@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>More texture from one example, without losing its contrast: histogram-preserving blending, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  input:disabled { opacity: .55; }
+  /* ---- This demo ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  canvas#view.probe { cursor: crosshair; touch-action: none; }
+  .controls select, .ckey select { font: inherit; font-size: .88rem; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; flex: 0 1 auto; }
+  /* Nine steps and the two arrows on one row of a phone: narrower buttons, closer together. */
+  @media (max-width: 560px) {
+    .embed .cnav { gap: 3px; padding: 8px 10px 0 6px; }
+    .embed .steps { gap: 3px; }
+    .embed .steps button, .embed .cnav .btn { min-width: 30px; padding: 3px 0; }
+  }
+  .ckey #gammaLabel, .ckey #sizeLabel { min-width: 230px; }
+  .ckey label output { min-width: 2.6em; }
+  .side .sw.a, .side .sw.b, .side .sw.c { border-radius: 50%; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>More texture from one example, without losing its contrast</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Eric Heitz and Fabrice Neyret's by-example noise (<a href="https://eheitzresearch.wordpress.com/722-2/">High-Performance By-Example Noise using a Histogram-Preserving Blending Operator</a>, 2018,
+    explained in <a href="https://www.highperformancegraphics.org/wp-content/uploads/2018/Papers-Session3/HPG2018_ByExampleNoise.pdf">their talk slides</a>)
+    makes an endless texture from one small example: a shifted copy of the example at every vertex of a triangle grid, and three copies blended in each triangle.
+    The hard part is the blend. A plain weighted average washes the picture out, and the authors' answer is a blend that keeps the example's histogram.
+    Brent Burley's <a href="https://jcgt.org/published/0008/04/02/paper.pdf">On Histogram-preserving Blending for Randomized Texture Tiling</a> (2019) restates it with one lookup table per channel and adds sharper weights against ghosts.
+    This page builds the method one step at a time, in greys.
+    <strong>The example textures, the hash, the measurements and every picture are this page's own.</strong>
+    Click through the steps, change the example and move the sliders.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" aria-label="A texture blended from one example"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this texture</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed (any text): it makes the example and the offsets of the grid</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label id="exLabel"><span class="lx">Example texture, made by this page from the seed: two-tone (two humps in the histogram), pebbles (lopsided), grain (bell-shaped) or bricks (a strong pattern, a failure case)</span><span class="ls">Example</span>
+      <select id="ex">
+        <option value="tone" title="Two humps in the histogram">Two-tone</option>
+        <option value="pebbles" title="A lopsided histogram">Pebbles</option>
+        <option value="grain" title="A bell-shaped histogram">Grain</option>
+        <option value="bricks" title="A strong pattern: a failure case">Bricks</option>
+      </select>
+    </label>
+    <label id="sizeLabel"><span class="lx">Side of a triangle, in pixels of the example (which is 64 wide)</span><span class="ls">Triangle side</span> <output id="sizeOut"></output>
+      <input type="range" id="size" min="16" max="64" step="4">
+    </label>
+    <label id="gammaLabel"><span class="lx">Exponent γ of the weights (steps 8 and 9)</span><span class="ls">Exponent γ</span> <output id="gammaOut"></output>
+      <input type="range" id="gamma" min="1" max="16" step="1">
+    </label>
+    <label id="pxLabel"><span class="lx">Probe, across (steps 3 to 8; or click the picture)</span><span class="ls">Probe x</span> <output id="pxOut"></output>
+      <input type="range" id="px" min="0" max="179" step="1">
+    </label>
+    <label id="pyLabel"><span class="lx">Probe, down</span><span class="ls">Probe y</span> <output id="pyOut"></output>
+      <input type="range" id="py" min="0" max="179" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the triangle grid and the probe on every step, the tile borders at step 2, and at step 5 the map of the summed squared weights)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>What to look for.</strong> With the two-tone example, step 4 turns the picture grey, step 6 brings the contrast back but keeps the in-between greys, and step 7 gives back the two tones.
+    With the grain example, whose histogram is already close to a bell curve, steps 6 and 7 look almost the same: that is the special case the method is built on.
+    The bricks show the limit that the authors state: the method is for random textures, and a strong pattern comes out broken, whatever the blend and however well the histogram is kept.
+    The repository's page on <a href="../specific/textures/">textures and sprites</a> has the guidelines on tiling and on hiding repetition, and the
+    <a href="textures.html#step=4">textures demo</a> shows how to make a texture tile in the first place.
+  </div>
+
+  <h2 data-full-only>The four examples, blended two ways</h2>
+  <p class="lede" data-full-only>Each example of this seed with the plain linear blend of step 4 and with the histogram-preserving blend and sharper weights of step 8. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://eheitzresearch.wordpress.com/722-2/" target="_blank" rel="noopener">Heitz and Neyret, By-Example Noise</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="histogram-blend.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Sources:
+      Eric Heitz and Fabrice Neyret, <a href="https://eheitzresearch.wordpress.com/722-2/">High-Performance By-Example Noise using a Histogram-Preserving Blending Operator</a> (High-Performance Graphics 2018; the project page with the abstract),
+      for the aim (a small example of a random texture in, an endless texture of the same look out), the kinds of input it suits, and the list of what a plain blend does wrong: ghosting, softened edges, lower contrast and colours that the input doesn't have.
+      Their <a href="https://www.highperformancegraphics.org/wp-content/uploads/2018/Papers-Session3/HPG2018_ByExampleNoise.pdf">HPG 2018 talk slides with speaker notes</a>,
+      for repetition as the problem of tiling (step 2); the triangle grid, the hash that gives each vertex a random offset into the example, the hexagonal patches this amounts to, and three reads instead of the four of a square grid (step 3);
+      the blend of the three reads with the barycentric coordinates as weights, and its uneven contrast that reveals the grid (step 4); contrast measured as variance, and the variance of a blend as the input's variance times the sum of the squared weights (step 5);
+      the variance-preserving blend in four moves (blend, centre on zero, scale, centre back), the remark that it is common knowledge and not theirs, and the two-tone example on which it restores the variance but not the look (step 6);
+      the Gaussian as the one case where keeping the variance keeps the histogram, the histogram transformation T and its inverse stored as lookup tables, and the operator T⁻¹ of the blended T values divided by the square root of the summed squared weights (step 7);
+      and the stated failure case, inputs with strong patterns (the bricks).
+      Brent Burley, <a href="https://jcgt.org/published/0008/04/02/paper.pdf">On Histogram-preserving Blending for Randomized Texture Tiling</a> (Journal of Computer Graphics Techniques 8(4), 2019),
+      for the per-channel form used here: the table built from the cumulative histogram followed by the Gaussian's inverse cumulative function (section 2 and Algorithm 1), the linear blend (equation 1), W as the square root of the summed squared weights (equation 2) and the linear contrast operator that follows it,
+      the order of operations of Algorithm 2, the “tiled, no blending” picture of step 3 (figures 1b and 4a), and the exponentiated weights of step 8 (section 5, equation 5) with the reported values: γ = 4 for most textures, ghosts at 2 and below and the tile structure at 8 and above in their figure 10.
+      The code here is a new implementation written from those descriptions; no shader code, text or image is copied from the sources.
+    </p>
+    <p>
+      What is this page's own:
+      <strong>The examples.</strong> Four textures of 64 by 64 pixels in 256 greys, made from the seed with value noise, a cellular pattern and a brick pattern; they wrap around, so the tiling of step 2 has no seams. The sources use photographs.
+      <strong>Greys only.</strong> The page works on one channel. Heitz and Neyret treat the three colour channels together with a 3D histogram transformation; Burley works per channel and, for the few textures where that tints the result, keeps the histogram of the luminance only. None of that is shown.
+      <strong>The grid and the hash.</strong> The side of a triangle (a slider; neither source fixes it), the integer hash, offsets in whole pixels so that no read needs filtering, and reads that wrap around the example.
+      <strong>The Gaussian and the tables.</strong> A standard Gaussian (mean 0, deviation 1) in floating point, as on the slides; Burley stores it around ½ with a deviation of ⅙ so that it fits a texture. A grey level maps to the middle of its share of the cumulative histogram, which keeps the lightest level finite; the way back goes through the Gaussian's cumulative function and a table of 8,192 entries, more than the example has pixels, so each grey in use comes back as itself.
+      Burley's truncated Gaussian and soft-clipping contrast operator (their section 3) are left out: they deal with clipping in fixed-point textures and tables, which floating point avoids here.
+      The variance-preserving blend of step 6 is cut off at black and white; the share of pixels cut off is shown.
+      <strong>The measurements.</strong> Every number in the pictures is computed here over 256 by 256 output pixels that contain the picture: the mean, the standard deviation, the variance kept for each sum of squared weights (step 5),
+      the share of pixels where one copy has over 90 % of the weight (step 8), and the histogram distance: the average distance, in grey levels out of 255, that the output's greys would have to move to match the example's histogram (the area between the two cumulative histograms).
+      They are not results of the sources, and they change with the seed. The lookup table can only tell apart greys that differ, so an example with exactly two grey values would not become Gaussian; the two-tone example has grain in each tone for that reason.
+      <strong>The probe</strong> and its arithmetic, the charts, and the choice of γ from 1 to 16 in whole steps.
+      <strong>Left out:</strong> filtering and mipmaps, colour, texture bombing, the 3D optimal transport, the timings, and the other uses of the blend that the slides list (normal maps, triplanar mapping).
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact picture.
+      See also the sibling demos, <a href="textures.html">A texture from functions</a>, <a href="herringbone-wang-tiles.html">A seamless world from hand-made tiles</a>
+      and <a href="wave-function-collapse.html">Wave Function Collapse</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Everything follows from the seed: a hash of the seed text makes the example texture and the offset of every
+// vertex of the grid. There is no Math.random anywhere in generation.
+// ---------------------------------------------------------------------------
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+const f2 = x => x.toFixed(2), f1 = x => x.toFixed(1);
+const signed = x => (x < 0 ? "−" : "+") + Math.abs(x).toFixed(2);
+const pct = x => Math.round(x * 100) + " %";
+const N = 64, MASK = N - 1;            // the example: 64 by 64 pixels, read with wrap-around
+const FIELD = 256;                     // the output is computed, and measured, over 256 by 256 pixels
+const ROW = Math.sqrt(3) / 2;          // height of a triangle with side 1
+
+function hashString(s) {               // FNV-1a, 32 bit: seed text to a number
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mix32(h) {                    // an integer mixer (this page's pick; any good one would do)
+  h ^= h >>> 16; h = Math.imul(h, 0x45d9f3b); h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 13;
+  return h >>> 0;
+}
+const hash2 = (i, j, salt) => mix32((mix32((i ^ salt) >>> 0) + Math.imul(j | 0, 0x9e3779b1)) >>> 0);
+const unit = h => h / 4294967296;
+
+// ---- The example textures (this page's own) ----
+const wrap = (i, p) => ((i % p) + p) % p;
+function vnoise(u, v, period, salt) {  // value noise that repeats after `period` cells
+  const x = u * period, y = v * period, x0 = Math.floor(x), y0 = Math.floor(y), sx = smooth(x - x0), sy = smooth(y - y0);
+  const at = (ix, iy) => unit(hash2(wrap(ix, period), wrap(iy, period), salt));
+  return lerp(lerp(at(x0, y0), at(x0 + 1, y0), sx), lerp(at(x0, y0 + 1), at(x0 + 1, y0 + 1), sx), sy);
+}
+function fbm(u, v, period, octaves, salt) {
+  let sum = 0, amp = 1, total = 0;
+  for (let o = 0; o < octaves; o++) { sum += amp * vnoise(u, v, period << o, salt + o * 7919); total += amp; amp *= 0.5; }
+  return sum / total;
+}
+const EXAMPLES = {
+  tone: { name: "Two-tone", note: "Two tones with some grain in each: the histogram has two humps." },
+  pebbles: { name: "Pebbles", note: "Light stones and dark gaps: a lopsided histogram." },
+  grain: { name: "Grain", note: "Summed noise: close to a bell curve, the easy case for a blend." },
+  bricks: { name: "Bricks", note: "A strong pattern. The sources say the method is for random textures; expect it to fail here." },
+};
+function makeExample(kind, seedH) {
+  const f = new Float64Array(N * N), salt = (seedH ^ hashString(kind)) >>> 0;
+  const each = fn => { for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) f[y * N + x] = fn((x + 0.5) / N, (y + 0.5) / N, x, y); };
+  if (kind === "tone") {
+    each((u, v) => fbm(u, v, 3, 3, salt));
+    const cut = Float64Array.from(f).sort()[Math.floor(N * N * 0.58)];      // 58 % dark, 42 % light
+    const base = Float64Array.from(f);
+    each((u, v, x, y) => {
+      const m = smooth((base[y * N + x] - cut) / 0.03 + 0.5);
+      return lerp(0.05 + 0.36 * fbm(u, v, 16, 2, salt + 11), 0.56 + 0.44 * fbm(u, v, 16, 2, salt + 23), m);
+    });
+  } else if (kind === "pebbles") {
+    const K = 5;
+    each((u, v) => {
+      const cx = Math.floor(u * K), cy = Math.floor(v * K);
+      let d1 = 9, d2 = 9, id = 0;
+      for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) {
+        const ix = cx + ox, iy = cy + oy, h = hash2(wrap(ix, K), wrap(iy, K), salt);
+        const px = ix + 0.15 + 0.7 * unit(h), py = iy + 0.15 + 0.7 * unit(mix32(h + 1));
+        const d = Math.hypot(u * K - px, v * K - py);
+        if (d < d1) { d2 = d1; d1 = d; id = h; } else if (d < d2) d2 = d;
+      }
+      const stone = 0.38 + 0.5 * unit(mix32(id + 2)), grain_ = fbm(u, v, 16, 2, salt + 5) - 0.5;
+      return 0.1 + smooth((d2 - d1 - 0.03) / 0.2) * (stone - 0.1) * (1 + 0.5 * grain_) + 0.1 * grain_;
+    });
+  } else if (kind === "grain") {
+    each((u, v) => fbm(u, v, 5, 4, salt));
+    let m = 0, q = 0;
+    for (const t of f) m += t; m /= f.length;
+    for (const t of f) q += (t - m) * (t - m); q = Math.sqrt(q / f.length);
+    for (let k = 0; k < f.length; k++) f[k] = 0.5 + (f[k] - m) / q * 0.17;
+  } else {
+    each((u, v, x, y) => {
+      const r = y >> 3, sx = (x + (r & 1) * 8) & MASK, grain_ = fbm(u, v, 32, 1, salt + 3) - 0.5;
+      if ((y & 7) === 0 || (sx & 15) === 0) return 0.82 + 0.12 * grain_;
+      return 0.2 + 0.32 * unit(hash2(sx >> 4, r, salt)) + 0.12 * grain_;
+    });
+  }
+  const bytes = new Uint8Array(N * N);
+  for (let k = 0; k < f.length; k++) bytes[k] = Math.round(clamp(f[k], 0, 1) * 255);
+  return bytes;
+}
+
+// ---- Histograms and the page's measurements ----
+function statsOf(bytes) {
+  const hist = new Uint32Array(256);
+  let sum = 0, sq = 0, levels = 0;
+  for (let k = 0; k < bytes.length; k++) { const b = bytes[k]; hist[b]++; sum += b; sq += b * b; }
+  for (let i = 0; i < 256; i++) if (hist[i]) levels++;
+  const n = bytes.length, mean = sum / n / 255;
+  return { hist, n, mean, sd: Math.sqrt(Math.max(0, sq / n / 65025 - mean * mean)), levels };
+}
+// Histogram distance: the area between the two cumulative histograms, in grey levels. It is the average distance
+// that the greys of one picture would have to move to get the histogram of the other.
+function distance(a, b) {
+  let ca = 0, cb = 0, d = 0;
+  for (let i = 0; i < 255; i++) { ca += a.hist[i] / a.n; cb += b.hist[i] / b.n; d += Math.abs(ca - cb); }
+  return d;
+}
+
+// ---- The Gaussian: its cumulative function by summing the bell curve, and the inverse by searching that table ----
+const PHI = (() => {
+  const n = 2400, lo = -6, st = 12 / n, t = new Float64Array(n + 1);
+  let acc = 0, prev = Math.exp(-lo * lo / 2);
+  for (let k = 1; k <= n; k++) { const z = lo + k * st, p = Math.exp(-z * z / 2); acc += (prev + p) / 2 * st; t[k] = acc; prev = p; }
+  for (let k = 0; k <= n; k++) t[k] /= acc;
+  return { t, lo, st, n };
+})();
+function phi(z) {
+  const f = clamp((z - PHI.lo) / PHI.st, 0, PHI.n), k = Math.min(PHI.n - 1, Math.floor(f));
+  return PHI.t[k] + (PHI.t[k + 1] - PHI.t[k]) * (f - k);
+}
+function invPhi(u) {
+  let a = 0, b = PHI.n;
+  while (b - a > 1) { const m = (a + b) >> 1; if (PHI.t[m] <= u) a = m; else b = m; }
+  const span = PHI.t[b] - PHI.t[a];
+  return PHI.lo + (a + (span > 0 ? (u - PHI.t[a]) / span : 0)) * PHI.st;
+}
+// The two lookup tables of step 7. T: grey level -> Gaussian value, through the cumulative histogram of the example.
+// INV: the way back. A Gaussian value goes through the Gaussian's cumulative function to a share from 0 to 1, and
+// the table holds the grey level at each share. It has more entries than the example has pixels, so every level
+// in use comes back as itself.
+const INV_SIZE = 8192;
+function tablesOf(st) {
+  const T = new Float64Array(256), cum = new Float64Array(256), INV = new Uint8Array(INV_SIZE);
+  let before = 0, last = 0;
+  for (let i = 0; i < 256; i++) {
+    T[i] = invPhi(clamp((before + st.hist[i] / 2) / st.n, 1e-6, 1 - 1e-6));   // the middle of this level's share
+    before += st.hist[i]; cum[i] = before;
+    if (st.hist[i]) last = i;
+  }
+  let level = 0;
+  for (let k = 0; k < INV_SIZE; k++) {
+    const target = (k + 0.5) / INV_SIZE * st.n;
+    while (level < last && cum[level] < target) level++;
+    INV[k] = level;
+  }
+  return { T, INV };
+}
+const invIndex = z => clamp(Math.floor(phi(z) * INV_SIZE), 0, INV_SIZE - 1);
+
+// ---- The triangle grid ----
+// Lattice coordinates (a, b): the point is a steps along the x axis and b steps along the direction 60 degrees
+// from it. The whole parts name a rhombus, which the diagonal a + b = 1 cuts into two triangles.
+function gridAt(x, y, g) {
+  const b = y / (g * ROW), a = x / g - b / 2;
+  const i0 = Math.floor(a), j0 = Math.floor(b), u = a - i0, v = b - j0;
+  return u + v < 1
+    ? { i: [i0, i0 + 1, i0], j: [j0, j0, j0 + 1], w: [1 - u - v, u, v] }
+    : { i: [i0 + 1, i0, i0 + 1], j: [j0 + 1, j0 + 1, j0], w: [u + v - 1, 1 - u, 1 - v] };
+}
+const vertexPos = (i, j, g) => [(i + j / 2) * g, j * g * ROW];
+function vertexOffset(i, j, seedH) {   // the random offset of a vertex: a hash of its index and the seed
+  const h = hash2(i, j, (seedH ^ 0x6f666673) >>> 0);
+  return [h & MASK, (h >>> 8) & MASK];
+}
+// For every output pixel: where its three reads land in the example, and the three weights.
+function geometryOf(seedH, g) {
+  const idx = new Uint16Array(FIELD * FIELD * 3), w = new Float32Array(FIELD * FIELD * 3);
+  for (let y = 0, p = 0; y < FIELD; y++) for (let x = 0; x < FIELD; x++) {
+    const t = gridAt(x + 0.5, y + 0.5, g);
+    for (let k = 0; k < 3; k++, p++) {
+      const o = vertexOffset(t.i[k], t.j[k], seedH);
+      idx[p] = ((y + o[1]) & MASK) * N + ((x + o[0]) & MASK);
+      w[p] = t.w[k];
+    }
+  }
+  return { idx, w };
+}
+function sharpen(w0, w1, w2, gamma, out) {   // weights raised to a power, then made to sum to 1 again
+  if (gamma !== 1) {
+    w0 = Math.pow(w0, gamma); w1 = Math.pow(w1, gamma); w2 = Math.pow(w2, gamma);
+    const s = w0 + w1 + w2; w0 /= s; w1 /= s; w2 /= s;
+  }
+  out[0] = w0; out[1] = w1; out[2] = w2;
+  return out;
+}
+// The blends. `mode` is tile, nearest, lin (plain average), var (keeps the variance) or hist (keeps the histogram).
+function blendOne(mode, x, w, exMean, tab) {      // x: three grey levels 0..255, w: three weights; returns 0..1 before clipping
+  const lin = (w[0] * x[0] + w[1] * x[1] + w[2] * x[2]) / 255;
+  if (mode === "lin") return lin;
+  const W = Math.sqrt(w[0] * w[0] + w[1] * w[1] + w[2] * w[2]);
+  if (mode === "var") return exMean + (lin - exMean) / W;
+  const z = (w[0] * tab.T[x[0]] + w[1] * tab.T[x[1]] + w[2] * tab.T[x[2]]) / W;
+  return tab.INV[invIndex(z)] / 255;
+}
+function fieldOf(D, mode, gamma) {
+  const out = new Uint8Array(FIELD * FIELD), ex = D.ex, { idx, w } = D.geo, x = [0, 0, 0], ww = [0, 0, 0];
+  let clipped = 0, solo = 0;
+  for (let p = 0, q = 0; p < out.length; p++, q += 3) {
+    if (mode === "tile") { out[p] = ex[((p >> 8) & MASK) * N + (p & MASK)]; continue; }
+    sharpen(w[q], w[q + 1], w[q + 2], gamma, ww);
+    const top = Math.max(ww[0], ww[1], ww[2]);
+    if (top > 0.9) solo++;
+    if (mode === "nearest") { out[p] = ex[idx[q + (ww[0] === top ? 0 : ww[1] === top ? 1 : 2)]]; continue; }
+    x[0] = ex[idx[q]]; x[1] = ex[idx[q + 1]]; x[2] = ex[idx[q + 2]];
+    const v = blendOne(mode, x, ww, D.exStats.mean, D.tab);
+    if (v < 0 || v > 1) clipped++;
+    out[p] = Math.round(clamp(v, 0, 1) * 255);
+  }
+  const st = statsOf(out);
+  return { bytes: out, st, dist: distance(st, D.exStats), clipped: clipped / out.length, solo: solo / out.length, mode, gamma };
+}
+// Step 5: the variance kept by the plain blend, for each sum of squared weights (measured here).
+function varianceBins(D, F) {
+  const BINS = 8, sum = new Float64Array(BINS), cnt = new Uint32Array(BINS), w = D.geo.w, m = D.exStats.mean, v0 = D.exStats.sd * D.exStats.sd;
+  for (let p = 0, q = 0; p < F.bytes.length; p++, q += 3) {
+    const s = w[q] * w[q] + w[q + 1] * w[q + 1] + w[q + 2] * w[q + 2];
+    const b = Math.min(BINS - 1, Math.floor((s - 1 / 3) / (2 / 3) * BINS)), d = F.bytes[p] / 255 - m;
+    sum[b] += d * d; cnt[b]++;
+  }
+  const out = [];
+  for (let b = 0; b < BINS; b++) if (cnt[b] > 200) out.push({ s: 1 / 3 + (b + 0.5) / BINS * (2 / 3), kept: v0 > 0 ? sum[b] / cnt[b] / v0 : 0 });
+  return out;
+}
+// The probe: the arithmetic of one output pixel.
+function probeOf(D, px, py, gamma) {
+  const t = gridAt(px + 0.5, py + 0.5, D.g), x = [], off = [], at = [];
+  for (let k = 0; k < 3; k++) {
+    const o = vertexOffset(t.i[k], t.j[k], D.seedH), ex_ = (px + o[0]) & MASK, ey = (py + o[1]) & MASK;
+    off.push(o); at.push([ex_, ey]); x.push(D.ex[ey * N + ex_]);
+  }
+  const w = sharpen(t.w[0], t.w[1], t.w[2], gamma, [0, 0, 0]);
+  const W = Math.sqrt(w[0] * w[0] + w[1] * w[1] + w[2] * w[2]);
+  const z = x.map(v => D.tab.T[v]), zb = (w[0] * z[0] + w[1] * z[1] + w[2] * z[2]) / W;
+  return { px, py, i: t.i, j: t.j, w0: t.w, w, W, off, at, x, z, zb,
+    lin: blendOne("lin", x, w, D.exStats.mean, D.tab), vr: blendOne("var", x, w, D.exStats.mean, D.tab), hs: blendOne("hist", x, w, D.exStats.mean, D.tab) };
+}
+
+// ---------------------------------------------------------------------------
+// Steps: [button label, title, text]. The text may contain links.
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Example", "Start from one small example",
+    "The method takes one small picture of a random-looking surface and makes as much texture with the same look as is needed. Heitz and Neyret name moss, granite, sand and bark as typical inputs. The examples here are made by this page from the seed, 64 by 64 pixels in greys. The histogram counts how often each grey occurs: the two-tone example has two humps, and that is where the blends of the later steps differ."],
+  ["Tiling", "Repeating it shows",
+    "The cheap way to cover a large area is to repeat a texture that tiles (the <a href=\"textures.html#step=4\">textures demo</a> shows how to make one tile). The histogram stays exactly the example's, but every copy is the same picture, and the eye finds the rows and columns of repeats at once."],
+  ["Triangle grid", "A random patch at every vertex of a triangle grid",
+    "Heitz and Neyret split the plane into a grid of triangles. A hash of each vertex's index gives the vertex a random offset into the example, so each vertex carries its own shifted copy, and every point reads the three copies of its triangle. Here each pixel shows only the copy of its nearest vertex: hexagonal patches that never line up into rows, with seams where they meet. Triangles need three reads for each pixel where squares need four."],
+  ["Linear blend", "Blend the three copies with the triangle's weights",
+    "Inside a triangle each vertex has a weight: 1 at the vertex, falling to 0 at the opposite side, and the three always sum to 1. The pixel is the weighted average of its three reads. The seams are gone, but the picture is washed out, shapes from one copy show faintly through another (ghosts), and a two-tone example gets greys that it never had. The histogram shows it: the output's bars pile up in the middle."],
+  ["Why it fades", "Averaging lowers the variance",
+    "Contrast can be measured as variance. Averaging independent values multiplies their variance by the sum of the squared weights: 1 at a vertex, 1/2 halfway along a side and 1/3 in the middle of a triangle. So the contrast isn't only lower, it changes across every triangle, which is why the grid shows through. The chart sets that prediction beside the variance measured on this picture."],
+  ["Keep variance", "Scale the blend back up",
+    "The variance can be repaired: take the example's mean away from the blend, divide by the square root of the sum of the squared weights, and add the mean back. The authors call this a variance-preserving blend and say it is common knowledge. The contrast returns, and for an example with a bell-shaped histogram (the grain) that is enough. The two-tone example still gets its in-between greys, now stretched, and some values pass black or white."],
+  ["Keep histogram", "Make the example Gaussian, blend, and map back",
+    "A bell-shaped (Gaussian) histogram is the one case where keeping the mean and the variance keeps the whole histogram. So a lookup table first maps the example's greys to Gaussian values, the three values are blended as in step 6, and the inverse table maps the result back to the example's greys. The output has only greys of the example, in nearly the same proportions: compare the bars with the line. (The match isn't exact, because the patches in view don't show every part of the example equally often; the unblended patches of step 3 are about as far off.)"],
+  ["Fewer ghosts", "Sharpen the weights",
+    "Ghosts remain where two or three copies have similar weights. Burley raises each weight to a power γ and divides by their sum, so that the largest weight wins sooner and more of each copy survives unmixed; the correction of steps 6 and 7 then uses the new weights. They report that γ = 4 suits most textures, and that in their example ghosts show at 2 and below and the grid of patches at 8 and above. Move the slider."],
+  ["Compare", "Four blends on the same grid",
+    "The same patches, blended four ways. The numbers are this page's measurements: the standard deviation as a share of the example's, and the histogram distance, which is how far the output's greys would have to move, on average, to match the example's histogram. Try the grain, where keeping the variance is already enough, and the bricks, where the last two keep the histogram and the courses of bricks still break at every patch: a histogram says nothing about pattern, and the authors say that the method is for random textures, not for strong patterns."],
+];
+const S = { EXAMPLE: 0, TILING: 1, GRID: 2, LINEAR: 3, WHY: 4, VARIANCE: 5, HISTOGRAM: 6, GHOSTS: 7, COMPARE: 8 };
+const MODES = ["tile", "tile", "nearest", "lin", "lin", "var", "hist", "hist", "hist"];
+const BLEND_NAMES = { lin: "Linear", var: "Keeps variance", hist: "Keeps histogram", tile: "Tiled", nearest: "Nearest copy" };
+const DEFAULTS = { seed: "lichen", step: 1, ex: "tone", size: 40, gamma: 4, px: 90, py: 84, inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0
+
+const cache = new Map();
+function cached(key, make) {
+  if (!cache.has(key)) { if (cache.size > 60) cache.clear(); cache.set(key, make()); }
+  return cache.get(key);
+}
+function derive(P) {
+  const seedH = hashString(P.seed), base = P.seed + "|" + P.ex;
+  const D = cached("D|" + base + "|" + P.size, () => {
+    const ex = cached("ex|" + base, () => makeExample(P.ex, seedH)), exStats = statsOf(ex);
+    return { seedH, kind: P.ex, g: P.size, ex, exStats, tab: tablesOf(exStats), geo: cached("geo|" + P.seed + "|" + P.size, () => geometryOf(seedH, P.size)), fields: new Map() };
+  });
+  D.field = (mode, gamma) => {
+    const g = mode === "tile" ? 1 : gamma, key = mode + "|" + g;
+    if (!D.fields.has(key)) D.fields.set(key, fieldOf(D, mode, g));
+    return D.fields.get(key);
+  };
+  return D;
+}
+const gammaAt = (P, s) => (s === S.GHOSTS ? P.gamma : 1);
+const compareList = P => [["lin", 1], ["var", 1], ["hist", 1], ["hist", P.gamma]];
+const compareName = ([mode, gamma], P) => BLEND_NAMES[mode] + (mode === "hist" && gamma === P.gamma ? ", γ = " + gamma : "");
+
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f7f5ef", face: "#ffffff", ink: "#1f2328", muted: "#5f6670", line: "#d8d3c5", bar: "#6f8fb3", ref: "#1f2328", accent: "#2b6cb0",
+    a: "#c2410c", b: "#1d6fb8", c: "#12805c", dot: "#b8770a" },
+  dark: { bg: "#1a1c22", face: "#22252d", ink: "#e6e8eb", muted: "#a2a9b3", line: "#343944", bar: "#5f7fa6", ref: "#f1f3f5", accent: "#6fa8f0",
+    a: "#ff9d5c", b: "#6fb3f2", c: "#4fd1a5", dot: "#f0b450" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+function T(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function para(ctx, s, x, y, w, o) {      // a paragraph, wrapped to a width; returns the y under it
+  const size = o.size || 12, lh = o.lh || Math.round(size * 1.35);
+  setFont(ctx, size, o.bold);
+  let line = "";
+  const flush = () => { T(ctx, line, x, y + lh / 2, o); y += lh; };
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    setFont(ctx, size, o.bold);
+    if (line && ctx.measureText(next).width > w) { flush(); line = word; } else line = next;
+  }
+  if (line) flush();
+  return y;
+}
+const head = (ctx, pal, s, x, y, w) => { T(ctx, s.toUpperCase(), x, y + 7, { size: 10, bold: true, color: pal.muted, max: w }); return y + 18; };
+const note = (ctx, pal, s, x, y, w) => para(ctx, s, x, y, w, { size: 11, color: pal.muted }) + 2;
+function row(ctx, pal, label, value, x, y, w) {
+  const used = T(ctx, value, x + w, y + 8, { size: 11.5, bold: true, color: pal.ink, align: "right" });
+  T(ctx, label, x, y + 8, { size: 11.5, color: pal.muted, max: w - used - 8 });
+  return y + 17;
+}
+function frame(ctx, pal, x, y, w, h) { ctx.fillStyle = pal.face; ctx.fillRect(x, y, w, h); ctx.strokeStyle = pal.line; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1); }
+const grey = v => "rgb(" + v + "," + v + "," + v + ")";
+function swatch(ctx, pal, v, x, y, s) { ctx.fillStyle = grey(v); ctx.fillRect(x, y, s, s); ctx.strokeStyle = pal.muted; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, s - 1, s - 1); }
+function disc(ctx, x, y, r, fill, label) {
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill();
+  ctx.lineWidth = 1.5; ctx.strokeStyle = "#ffffff"; ctx.stroke();
+  ctx.lineWidth = 0.75; ctx.strokeStyle = "#000000"; ctx.beginPath(); ctx.arc(x, y, r + 1, 0, Math.PI * 2); ctx.stroke();
+  if (label) T(ctx, label, x, y + 0.5, { size: Math.round(r * 1.5), bold: true, color: "#ffffff", align: "center" });
+}
+
+// A picture of grey levels, each pixel drawn `scale` screen pixels wide. `ramp` turns the levels into colours.
+function blit(ctx, bytes, sw, sx, sy, w, h, dx, dy, scale, ramp) {
+  const W = w * scale, img = ctx.createImageData(W, h * scale), d = img.data;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const v = bytes[(sy + y) * sw + sx + x], r = ramp ? ramp[v * 3] : v, g = ramp ? ramp[v * 3 + 1] : v, b = ramp ? ramp[v * 3 + 2] : v;
+    for (let yy = 0; yy < scale; yy++) {
+      let o = ((y * scale + yy) * W + x * scale) * 4;
+      for (let xx = 0; xx < scale; xx++, o += 4) { d[o] = r; d[o + 1] = g; d[o + 2] = b; d[o + 3] = 255; }
+    }
+  }
+  ctx.putImageData(img, dx, dy);
+}
+const HEAT = (() => {                  // dark blue (1/3) to pale yellow (1), for the map of the summed squared weights
+  const r = new Uint8Array(768), a = [24, 40, 92], b = [255, 240, 170];
+  for (let v = 0; v < 256; v++) for (let c = 0; c < 3; c++) r[v * 3 + c] = Math.round(lerp(a[c], b[c], v / 255));
+  return r;
+})();
+function squaredWeightBytes(D) {
+  return cached("w2|" + D.seedH + "|" + D.g, () => {
+    const out = new Uint8Array(FIELD * FIELD), w = D.geo.w;
+    for (let p = 0, q = 0; p < out.length; p++, q += 3) out[p] = Math.round(clamp((w[q] * w[q] + w[q + 1] * w[q + 1] + w[q + 2] * w[q + 2] - 1 / 3) * 1.5, 0, 1) * 255);
+    return out;
+  });
+}
+function clipTo(ctx, x, y, w, h, fn) { ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); fn(); ctx.restore(); }
+function strokeBoth(ctx, path, light) {   // a line that shows on dark and on light greys
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = "rgba(0,0,0,.55)"; ctx.lineWidth = light ? 2.5 : 4; ctx.stroke(path);
+  ctx.strokeStyle = "#ffd75e"; ctx.lineWidth = light ? 1 : 2; ctx.stroke(path);
+}
+function gridLines(ctx, ox, oy, texels, scale, g) {
+  const path = new Path2D(), at = (i, j) => { const p = vertexPos(i, j, g); return [ox + p[0] * scale, oy + p[1] * scale]; };
+  const jMax = Math.ceil(texels / (g * ROW)) + 1;
+  for (let j = -1; j <= jMax; j++) for (let i = Math.floor(-j / 2) - 1; i <= texels / g - j / 2 + 1; i++) {
+    const a = at(i, j), b = at(i + 1, j), c = at(i, j + 1);
+    path.moveTo(b[0], b[1]); path.lineTo(a[0], a[1]); path.lineTo(c[0], c[1]); path.lineTo(b[0], b[1]);
+  }
+  strokeBoth(ctx, path, true);
+}
+function probeMarks(ctx, pal, D, pr, ox, oy, scale) {
+  const path = new Path2D(), pts = [0, 1, 2].map(k => { const p = vertexPos(pr.i[k], pr.j[k], D.g); return [ox + p[0] * scale, oy + p[1] * scale]; });
+  path.moveTo(pts[0][0], pts[0][1]); path.lineTo(pts[1][0], pts[1][1]); path.lineTo(pts[2][0], pts[2][1]); path.closePath();
+  strokeBoth(ctx, path, false);
+  pts.forEach((p, k) => disc(ctx, p[0], p[1], 8, [pal.a, pal.b, pal.c][k], "ABC"[k]));
+  const x = ox + (pr.px + 0.5) * scale, y = oy + (pr.py + 0.5) * scale;
+  ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fillStyle = "#ffffff"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "#000000"; ctx.stroke();
+}
+function chip(ctx, s, x, y) {            // a label on top of a picture
+  setFont(ctx, 11.5, true);
+  const w = ctx.measureText(s).width + 12;
+  ctx.fillStyle = "rgba(0,0,0,.72)"; ctx.fillRect(x, y, w, 19);
+  T(ctx, s, x + 6, y + 10, { size: 11.5, bold: true, color: "#ffffff" });
+}
+
+// A histogram: bars for one picture, and a stepped line for the example. 64 bars of four grey levels each.
+function binsOf(st) { const out = new Float64Array(64); for (let i = 0; i < 256; i++) out[i >> 2] += st.hist[i] / st.n; return out; }
+function histo(ctx, pal, x, y, w, h, bars, ref) {
+  frame(ctx, pal, x, y, w, h);
+  const A = bars ? binsOf(bars) : null, B = ref ? binsOf(ref) : null, bw = (w - 2) / 64, base = y + h - 1, top = h - 6;
+  let peak = 0;
+  for (let k = 0; k < 64; k++) peak = Math.max(peak, A ? A[k] : 0, B ? B[k] : 0);
+  if (A) { ctx.fillStyle = pal.bar; for (let k = 0; k < 64; k++) { const hh = A[k] / peak * top; ctx.fillRect(x + 1 + k * bw, base - hh, bw, hh); } }
+  if (B) {
+    ctx.beginPath();
+    for (let k = 0; k < 64; k++) { const yy = base - B[k] / peak * top; if (k === 0) ctx.moveTo(x + 1, yy); else ctx.lineTo(x + 1 + k * bw, yy); ctx.lineTo(x + 1 + (k + 1) * bw, yy); }
+    ctx.strokeStyle = pal.ref; ctx.lineWidth = 1.25; ctx.stroke();
+  }
+  const rampG = ctx.createLinearGradient(x, 0, x + w, 0); rampG.addColorStop(0, "#000"); rampG.addColorStop(1, "#fff");
+  ctx.fillStyle = rampG; ctx.fillRect(x, y + h + 2, w, 5); ctx.strokeStyle = pal.line; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + h + 2.5, w - 1, 4);
+  return y + h + 12;
+}
+function measure(ctx, pal, D, F, x, y, w) {
+  y = row(ctx, pal, "Standard deviation", f2(F.st.sd) + " · " + pct(F.st.sd / D.exStats.sd) + " of example", x, y, w);
+  return row(ctx, pal, "Histogram distance", f1(F.dist) + " grey levels", x, y, w);
+}
+function outputHist(ctx, pal, D, F, x, y, w, h) {
+  y = head(ctx, pal, "Histogram (line: the example)", x, y, w);
+  y = histo(ctx, pal, x, y, w, h || 66, F.st, D.exStats);
+  return measure(ctx, pal, D, F, x, y, w);
+}
+function axes(ctx, pal, x, y, w, h, xl, yl) {   // a small chart frame with a label under and beside it; returns the plot rectangle
+  const L = 26, B = 15, R = { x: x + L, y: y + 2, w: w - L - 4, h: h - B - 4 };
+  frame(ctx, pal, R.x, R.y, R.w, R.h);
+  T(ctx, xl, R.x + R.w / 2, y + h - 6, { size: 10.5, color: pal.muted, align: "center", max: R.w });
+  ctx.save(); ctx.translate(x + 8, R.y + R.h / 2); ctx.rotate(-Math.PI / 2); T(ctx, yl, 0, 0, { size: 10.5, color: pal.muted, align: "center", max: R.h + 10 }); ctx.restore();
+  return R;
+}
+
+// ---- The panels beside the picture, one for each step ----
+function pExample(ctx, pal, D, P, x, y, w) {
+  y = head(ctx, pal, "Histogram of the example", x, y, w);
+  y = histo(ctx, pal, x, y, w, 96, D.exStats, null);
+  y = note(ctx, pal, "How often each grey occurs: black on the left, white on the right.", x, y, w) + 4;
+  y = row(ctx, pal, "Size", N + " × " + N + " pixels, 256 greys", x, y, w);
+  y = row(ctx, pal, "Mean", f2(D.exStats.mean), x, y, w);
+  y = row(ctx, pal, "Standard deviation", f2(D.exStats.sd), x, y, w);
+  y = row(ctx, pal, "Grey levels in use", D.exStats.levels + " of 256", x, y, w) + 6;
+  return note(ctx, pal, EXAMPLES[D.kind].name + ". " + EXAMPLES[D.kind].note + " Made by this page from the seed.", x, y, w);
+}
+function pTiling(ctx, pal, D, P, x, y, w, F, shown) {
+  y = head(ctx, pal, "One tile", x, y, w);
+  blit(ctx, D.ex, N, 0, 0, N, N, x, y, 2);
+  note(ctx, pal, "Every copy is this same picture of 64 by 64 pixels. The view holds " + f1(shown / N) + " copies each way.", x + 138, y + 2, w - 138);
+  y += 128 + 10;
+  return outputHist(ctx, pal, D, F, x, y, w, 66);
+}
+function pGrid(ctx, pal, D, P, x, y, w, F, shown, pr) {
+  y = head(ctx, pal, "The probe's three reads of the example", x, y, w);
+  blit(ctx, D.ex, N, 0, 0, N, N, x, y, 2);
+  pr.at.forEach((p, k) => disc(ctx, x + p[0] * 2 + 1, y + p[1] * 2 + 1, 7, [pal.a, pal.b, pal.c][k], "ABC"[k]));
+  let yy = y + 2;
+  pr.at.forEach((p, k) => {
+    disc(ctx, x + 146, yy + 8, 6, [pal.a, pal.b, pal.c][k], "ABC"[k]);
+    T(ctx, "vertex " + pr.i[k] + ", " + pr.j[k], x + 158, yy + 8, { size: 11.5, bold: true, color: pal.ink, max: w - 158 });
+    T(ctx, "offset " + pr.off[k][0] + ", " + pr.off[k][1], x + 158, yy + 23, { size: 11, color: pal.muted, max: w - 158 });
+    swatch(ctx, pal, pr.x[k], x + 158, yy + 31, 10);
+    T(ctx, "reads " + f2(pr.x[k] / 255), x + 173, yy + 36, { size: 11, color: pal.muted, max: w - 173 });
+    yy += 44;
+  });
+  y += 128 + 8;
+  y = note(ctx, pal, "The offset of a vertex is a hash of its index and the seed. Click the picture to move the probe.", x, y, w) + 4;
+  return outputHist(ctx, pal, D, F, x, y, w, 58);
+}
+function weightRows(ctx, pal, pr, x, y, w, withZ) {
+  const bx = x + (withZ ? 168 : 150), bw = w - (withZ ? 168 : 150);
+  for (let k = 0; k < 3; k++) {
+    disc(ctx, x + 7, y + 9, 6, [pal.a, pal.b, pal.c][k], "ABC"[k]);
+    T(ctx, f2(pr.w[k]) + " ×", x + 20, y + 9, { size: 11.5, bold: true, color: pal.ink });
+    swatch(ctx, pal, pr.x[k], x + 66, y + 3, 12);
+    T(ctx, withZ ? f2(pr.x[k] / 255) + " → " + signed(pr.z[k]) : f2(pr.x[k] / 255), x + 83, y + 9, { size: 11.5, color: pal.ink, max: bx - x - 87 });
+    ctx.fillStyle = pal.line; ctx.fillRect(bx, y + 4, bw, 10);
+    ctx.fillStyle = [pal.a, pal.b, pal.c][k]; ctx.fillRect(bx, y + 4, bw * pr.w[k], 10);
+    y += 19;
+  }
+  return y + 2;
+}
+function result(ctx, pal, text, v, x, y, w) {
+  swatch(ctx, pal, Math.round(clamp(v, 0, 1) * 255), x + w - 14, y + 2, 14);
+  T(ctx, text, x, y + 9, { size: 11.5, bold: true, color: pal.ink, max: w - 20 });
+  return y + 22;
+}
+function pLinear(ctx, pal, D, P, x, y, w, F, shown, pr) {
+  y = head(ctx, pal, "The blend at the probe: weight × grey", x, y, w);
+  y = weightRows(ctx, pal, pr, x, y, w, false);
+  y = result(ctx, pal, "Sum of the three: " + f2(pr.lin), pr.lin, x, y, w);
+  y = note(ctx, pal, "The weights are the probe's position inside its triangle. Click the picture to move the probe.", x, y, w) + 6;
+  return outputHist(ctx, pal, D, F, x, y, w, 84);
+}
+function pWhy(ctx, pal, D, P, x, y, w, F) {
+  y = head(ctx, pal, "The sum of the squared weights", x, y, w);
+  blit(ctx, squaredWeightBytes(D), FIELD, 0, 0, 112, 84, x, y, 1, HEAT);
+  [["1 at a vertex", 255], ["1/2 halfway on a side", 64], ["1/3 in the middle", 0]].forEach(([s, v], k) => {
+    ctx.fillStyle = "rgb(" + HEAT[v * 3] + "," + HEAT[v * 3 + 1] + "," + HEAT[v * 3 + 2] + ")"; ctx.fillRect(x + 122, y + 6 + k * 26, 12, 12);
+    ctx.strokeStyle = pal.muted; ctx.lineWidth = 1; ctx.strokeRect(x + 122.5, y + 6.5 + k * 26, 11, 11);
+    T(ctx, s, x + 140, y + 12 + k * 26, { size: 11, color: pal.ink, max: w - 140 });
+  });
+  y += 84 + 8;
+  y = head(ctx, pal, "Variance kept by the plain blend", x, y, w);
+  const R = axes(ctx, pal, x, y, w, 132, "sum of the squared weights", "variance kept"), X = s => R.x + (s - 0.25) / 0.8 * R.w, Y = v => R.y + R.h - v / 1.15 * R.h;
+  ctx.strokeStyle = pal.line; ctx.lineWidth = 1;
+  for (const v of [0.5, 1]) { ctx.beginPath(); ctx.moveTo(R.x, Math.round(Y(v)) + 0.5); ctx.lineTo(R.x + R.w, Math.round(Y(v)) + 0.5); ctx.stroke(); T(ctx, String(v), R.x - 3, Y(v), { size: 10, color: pal.muted, align: "right" }); }
+  for (const [s, t] of [[1 / 3, "1/3"], [0.5, "1/2"], [1, "1"]]) T(ctx, t, X(s), R.y + R.h - 7, { size: 10, color: pal.muted, align: "center" });
+  ctx.beginPath(); ctx.moveTo(X(1 / 3), Y(1 / 3)); ctx.lineTo(X(1), Y(1)); ctx.strokeStyle = pal.accent; ctx.lineWidth = 2; ctx.stroke();
+  const bins = varianceBins(D, F);
+  for (const b of bins) { ctx.beginPath(); ctx.arc(X(b.s), Y(Math.min(b.kept, 1.12)), 3.5, 0, Math.PI * 2); ctx.fillStyle = pal.dot; ctx.fill(); ctx.strokeStyle = pal.ink; ctx.lineWidth = 1; ctx.stroke(); }
+  y += 132 + 2;
+  y = note(ctx, pal, "Line: the prediction, variance × the sum. Dots: measured on this picture, as a share of the example's variance.", x, y, w) + 4;
+  y = row(ctx, pal, "Whole picture, variance kept", pct(F.st.sd * F.st.sd / (D.exStats.sd * D.exStats.sd)), x, y, w);
+  return row(ctx, pal, "Standard deviation", f2(F.st.sd) + " · " + pct(F.st.sd / D.exStats.sd) + " of example", x, y, w);
+}
+function pVariance(ctx, pal, D, P, x, y, w, F, shown, pr) {
+  y = head(ctx, pal, "At the probe", x, y, w);
+  y = row(ctx, pal, "Blend − the example's mean", f2(pr.lin) + " − " + f2(D.exStats.mean), x, y, w);
+  y = row(ctx, pal, "√ of the sum of squared weights", f2(pr.W), x, y, w) + 2;
+  y = result(ctx, pal, f2(D.exStats.mean) + (pr.lin < D.exStats.mean ? " − " : " + ") + f2(Math.abs(pr.lin - D.exStats.mean)) + " ÷ " + f2(pr.W) + " = " + f2(pr.vr) + (pr.vr < 0 || pr.vr > 1 ? " (cut off)" : ""), pr.vr, x, y, w);
+  y = note(ctx, pal, "Near a vertex the divisor is close to 1; in the middle of a triangle it is 0.58, so the difference from the mean grows by 1.7.", x, y, w) + 6;
+  y = outputHist(ctx, pal, D, F, x, y, w, 84);
+  return row(ctx, pal, "Cut off at black or white", f1(F.clipped * 100) + " % of the pixels", x, y, w);
+}
+function pHistogram(ctx, pal, D, P, x, y, w, F, shown, pr) {
+  y = head(ctx, pal, "Lookup table, and the example after it", x, y, w);
+  const cw = Math.floor((w - 8) / 2), ch = 92;
+  const R = axes(ctx, pal, x, y, cw, ch, "example's grey", "Gaussian value");
+  ctx.beginPath();
+  let first = true;
+  for (let i = 0; i < 256; i++) {
+    if (!D.exStats.hist[i]) continue;
+    const xx = R.x + 1 + i / 255 * (R.w - 2), yy = R.y + R.h / 2 - clamp(D.tab.T[i], -3, 3) / 3 * (R.h / 2 - 2);
+    if (first) { ctx.moveTo(xx, yy); first = false; } else ctx.lineTo(xx, yy);
+  }
+  ctx.strokeStyle = pal.accent; ctx.lineWidth = 2; ctx.stroke();
+  const R2 = axes(ctx, pal, x + cw + 8, y, cw, ch, "Gaussian value", "share"), ZB = 30, zb = new Float64Array(ZB);
+  for (let i = 0; i < 256; i++) if (D.exStats.hist[i]) zb[clamp(Math.floor((D.tab.T[i] + 3) / 6 * ZB), 0, ZB - 1)] += D.exStats.hist[i] / D.exStats.n;
+  const bellPeak = (phi(0.1) - phi(-0.1)), zPeak = Math.max(bellPeak, ...zb) * 1.08;
+  ctx.fillStyle = pal.bar;
+  for (let k = 0; k < ZB; k++) { const hh = zb[k] / zPeak * (R2.h - 2); ctx.fillRect(R2.x + 1 + k * (R2.w - 2) / ZB, R2.y + R2.h - 1 - hh, (R2.w - 2) / ZB, hh); }
+  ctx.beginPath();
+  for (let k = 0; k <= 60; k++) {
+    const z = -3 + k / 10, share = Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI) * (6 / ZB);
+    const xx = R2.x + 1 + k / 60 * (R2.w - 2), yy = R2.y + R2.h - 1 - share / zPeak * (R2.h - 2);
+    if (k) ctx.lineTo(xx, yy); else ctx.moveTo(xx, yy);
+  }
+  ctx.strokeStyle = pal.ref; ctx.lineWidth = 1.25; ctx.stroke();
+  y += ch + 6;
+  y = head(ctx, pal, "At the probe: weight × (grey → Gaussian)", x, y, w);
+  y = weightRows(ctx, pal, pr, x, y, w, true);
+  y = result(ctx, pal, "Sum ÷ " + f2(pr.W) + " = " + signed(pr.zb) + ", and back: " + f2(pr.hs), pr.hs, x, y, w) + 4;
+  return outputHist(ctx, pal, D, F, x, y, w, 62);
+}
+function pGhosts(ctx, pal, D, P, x, y, w, F) {
+  y = head(ctx, pal, "A weight before and after the power " + P.gamma, x, y, w);
+  const R = axes(ctx, pal, x, y, w, 118, "weight before (along one side of a triangle)", "after"), X = t => R.x + 1 + t * (R.w - 2), Y = t => R.y + R.h - 1 - t * (R.h - 2);
+  ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(1), Y(1)); ctx.strokeStyle = pal.muted; ctx.lineWidth = 1.25; ctx.stroke(); ctx.setLineDash([]);
+  ctx.beginPath();
+  for (let k = 0; k <= 100; k++) { const t = k / 100, a = Math.pow(t, P.gamma), b = Math.pow(1 - t, P.gamma), v = a / (a + b); if (k) ctx.lineTo(X(t), Y(v)); else ctx.moveTo(X(t), Y(v)); }
+  ctx.strokeStyle = pal.accent; ctx.lineWidth = 2; ctx.stroke();
+  y += 118 + 2;
+  y = note(ctx, pal, "Dashed: γ = 1, the weights of step 4. The steeper the curve, the narrower the band where copies mix.", x, y, w) + 4;
+  y = row(ctx, pal, "One copy weighs over 90 % in", pct(F.solo) + " of pixels", x, y, w);
+  y = row(ctx, pal, "The same with γ = 1", pct(D.field("hist", 1).solo) + " of pixels", x, y, w) + 6;
+  return outputHist(ctx, pal, D, F, x, y, w, 62);
+}
+function pCompare(ctx, pal, D, P, x, y, w) {
+  compareList(P).forEach((c, k) => {
+    const F = D.field(c[0], c[1]);
+    T(ctx, (k + 1) + ". " + compareName(c, P), x, y + 8, { size: 11.5, bold: true, color: pal.ink, max: w });
+    y = histo(ctx, pal, x, y + 18, w, 40, F.st, D.exStats);
+    T(ctx, "contrast " + pct(F.st.sd / D.exStats.sd), x, y + 7, { size: 11.5, color: pal.muted });
+    T(ctx, "distance " + f1(F.dist) + " grey levels", x + w, y + 7, { size: 11.5, color: pal.muted, align: "right" });
+    y += 22;
+  });
+  return note(ctx, pal, "Bars: the picture. Line: the example. Contrast: standard deviation as a share of the example's.", x, y, w);
+}
+const PANELS = [pExample, pTiling, pGrid, pLinear, pWhy, pVariance, pHistogram, pGhosts, pCompare];
+
+// Where the picture sits on the canvas: the rectangle of the main view, and how many output pixels it shows.
+function layoutOf(narrow) {
+  const width = narrow ? 372 : 700, pad = narrow ? 6 : 10, size = narrow ? 360 : 408;
+  return { width, pad, size, x: pad, y: 28, shown: size / 2, panelX: narrow ? pad : 432, panelW: narrow ? width - 2 * pad : 258 };
+}
+const showsProbe = (P, s) => s === S.GRID || s === S.LINEAR || s === S.VARIANCE || s === S.HISTOGRAM || (P.inside && s >= S.GRID && s < S.COMPARE);
+function draw(canvas, P, o) {
+  const t1 = performance.now(), pal = palette(), narrow = !!o.narrow, L = layoutOf(narrow), s = P.step, D = derive(P);
+  const F = s === S.COMPARE ? null : D.field(MODES[s], gammaAt(P, s)), pr = probeOf(D, P.px, P.py, gammaAt(P, s));
+  const go = ctx => {
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    T(ctx, EXAMPLES[D.kind].name + " example" + (narrow ? "" : " · seed “" + P.seed + "”"), L.pad, 13, { size: 12, bold: true, color: pal.ink, max: L.width * 0.62 });
+    T(ctx, "step " + (s + 1) + " of " + STEPS.length, L.width - L.pad, 13, { size: 12, color: pal.muted, align: "right", max: L.width * 0.3 });
+    const { x, y, size, shown } = L;
+    if (s === S.EXAMPLE) {
+      const sc = Math.floor(size / N), o_ = Math.floor((size - N * sc) / 2);
+      ctx.fillStyle = pal.face; ctx.fillRect(x, y, size, size);
+      blit(ctx, D.ex, N, 0, 0, N, N, x + o_, y + o_, sc);
+    } else if (s === S.COMPARE) {
+      const tile = (size - 8) / 2, tex = tile / 2;
+      compareList(P).forEach((c, k) => {
+        const tx = x + (k % 2) * (tile + 8), ty = y + (k >> 1) * (tile + 8);
+        blit(ctx, D.field(c[0], c[1]).bytes, FIELD, 0, 0, tex, tex, tx, ty, 2);
+        if (P.inside) clipTo(ctx, tx, ty, tile, tile, () => gridLines(ctx, tx, ty, tex, 2, D.g));
+        chip(ctx, (k + 1) + ". " + compareName(c, P), tx, ty);
+      });
+    } else {
+      if (s === S.WHY && P.inside) blit(ctx, squaredWeightBytes(D), FIELD, 0, 0, shown, shown, x, y, 2, HEAT);
+      else blit(ctx, F.bytes, FIELD, 0, 0, shown, shown, x, y, 2);
+      clipTo(ctx, x, y, size, size, () => {
+        if (s === S.TILING && P.inside) {
+          const path = new Path2D();
+          for (let k = N; k < shown; k += N) { path.moveTo(x + k * 2, y); path.lineTo(x + k * 2, y + size); path.moveTo(x, y + k * 2); path.lineTo(x + size, y + k * 2); }
+          strokeBoth(ctx, path, true);
+        }
+        if (s === S.GRID || (P.inside && s > S.GRID)) gridLines(ctx, x, y, shown, 2, D.g);
+        if (showsProbe(P, s)) probeMarks(ctx, pal, D, pr, x, y, 2);
+      });
+    }
+    ctx.strokeStyle = pal.line; ctx.lineWidth = 1; ctx.strokeRect(x - 0.5, y - 0.5, size + 1, size + 1);
+    const top = narrow ? y + size + 12 : y;
+    return PANELS[s](ctx, pal, D, P, L.panelX, top, L.panelW, F, shown, pr) + 8;
+  };
+  canvas.width = L.width; canvas.height = narrow ? 1100 : 450;
+  const bottom = go(canvas.getContext("2d"));
+  if (narrow) { canvas.height = Math.ceil(clamp(bottom, 400, 1100)); go(canvas.getContext("2d")); }   // measured once, then drawn at its own height
+  return { D, F, pr, L, ms: performance.now() - t1, bottom };
+}
+function drawMini(canvas, P, ex, mode, gamma) {
+  const D = derive({ ...P, ex });
+  canvas.width = 128; canvas.height = 128;
+  blit(canvas.getContext("2d"), D.field(mode, gamma).bytes, FIELD, 0, 0, 128, 128, 0, 0, 1);
+}
+
+// ---------------------------------------------------------------------------
+// The panel beside the picture (HTML): the legend and, with "show the inside", the numbers behind the probe
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(colour, text, cls) {
+  const li = el("li"), sw = el("span", null, "sw" + (cls ? " " + cls : ""));
+  sw.style.background = colour;
+  li.append(sw, el("span", text));
+  return li;
+}
+function renderSide(R) {
+  const side = $("side"), pal = palette(), { D, F, pr } = R, s = state.step;
+  side.textContent = "";
+  side.append(el("h3", "Legend"));
+  const legend = el("ul", null, "legend");
+  legend.style.gridTemplateColumns = "1fr";
+  legend.append(legendItem(pal.bar, "Bars: the histogram of the picture"), legendItem(pal.ref, "Line: the histogram of the example"));
+  if (s >= S.GRID) {
+    legend.append(legendItem("#ffd75e", "The triangle grid"));
+    legend.append(legendItem(pal.a, "A, B, C: the vertices of the probe's triangle", "a"), legendItem("#ffffff", "The probe: one output pixel", "round"));
+  }
+  if (s === S.WHY) legend.append(legendItem(pal.accent, "Predicted variance"), legendItem(pal.dot, "Measured variance", "round"));
+  side.append(legend);
+  side.append(el("h3", "Measured here"));
+  const list = el("ul");
+  list.append(el("li", "Example: mean " + f2(D.exStats.mean) + ", standard deviation " + f2(D.exStats.sd) + ", " + D.exStats.levels + " grey levels"));
+  const line = (name, f) => name + ": standard deviation " + f2(f.st.sd) + " (" + pct(f.st.sd / D.exStats.sd) + "), histogram distance " + f1(f.dist) + " grey levels";
+  if (s === S.COMPARE) compareList(state).forEach(c => list.append(el("li", line(compareName(c, state), D.field(c[0], c[1])))));
+  else if (s !== S.EXAMPLE) list.append(el("li", line("This picture", F)));
+  list.append(el("li", "Measured over " + FIELD + " × " + FIELD + " output pixels; greys from 0 (black) to 1 (white)."));
+  side.append(list);
+  if (!state.inside) return;
+  side.append(el("h3", "Inside: the probe at " + pr.px + ", " + pr.py));
+  const inner = el("ul");
+  for (let k = 0; k < 3; k++) {
+    inner.append(el("li", "ABC"[k] + ": vertex " + pr.i[k] + ", " + pr.j[k] + " · offset " + pr.off[k][0] + ", " + pr.off[k][1] + " · reads pixel " + pr.at[k][0] + ", " + pr.at[k][1] + " of the example, grey " + f2(pr.x[k] / 255)
+      + " · weight " + f2(pr.w0[k]) + (s === S.GHOSTS ? " → " + f2(pr.w[k]) : "") + " · Gaussian value " + signed(pr.z[k])));
+  }
+  inner.append(el("li", "Sum of the squared weights " + f2(pr.W * pr.W) + ", its square root " + f2(pr.W)));
+  inner.append(el("li", "Plain blend " + f2(pr.lin) + " · keeping the variance " + f2(pr.vr) + " · keeping the histogram " + f2(pr.hs)));
+  inner.append(el("li", "Lookup table: " + D.exStats.levels + " grey levels in use; the darkest maps to " + signed(D.tab.T[D.ex.reduce((a, b) => Math.min(a, b), 255)]) + ", the lightest to " + signed(D.tab.T[D.ex.reduce((a, b) => Math.max(a, b), 0)])));
+  side.append(inner);
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  const flag = k => (q.has(k) ? q.get(k) === "1" : DEFAULTS[k]);
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.ex = Object.prototype.hasOwnProperty.call(EXAMPLES, q.get("ex")) ? q.get("ex") : DEFAULTS.ex;
+  state.size = Math.round(numq("size", 16, 64) / 4) * 4;
+  state.gamma = Math.round(numq("gamma", 1, 16));
+  state.px = Math.round(numq("px", 0, 179));
+  state.py = Math.round(numq("py", 0, 179));
+  state.inside = flag("inside");
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, ex: state.ex, size: state.size, gamma: state.gamma, px: state.px, py: state.py, inside: state.inside ? 1 : 0 });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "A small picture of a random-looking surface, and its histogram.",
+  "Repeating the example keeps its histogram, but the repeats show.",
+  "Each vertex of a triangle grid carries its own shifted copy of the example.",
+  "A weighted average of three copies: no seams, but washed out, with ghosts.",
+  "A blend keeps only the sum of the squared weights of the variance.",
+  "Dividing by the root of that sum restores the contrast, not the two tones.",
+  "Map the greys to a Gaussian, blend, and map back: the histogram is kept.",
+  "Raising the weights to a power narrows the bands where copies mix.",
+  "The same patches, blended four ways, with this page's measurements.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["ex", "seed"], ["ex", "inside"], ["size", "ex"], ["ex", "size"], ["inside", "size"], ["ex", "inside"], ["ex", "inside"], ["gamma", "ex"], ["gamma", "ex"]];
+const CREDIT = ["Heitz and Neyret, By-Example Noise", "(2018)"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm"> ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryFor = "";
+function drawGallery() {
+  const box_ = $("gallery"), key = state.seed + "|" + state.size;
+  if (key === galleryFor) return;
+  galleryFor = key;
+  box_.textContent = "";
+  for (const ex of Object.keys(EXAMPLES)) for (const [mode, gamma, step, name] of [["lin", 1, S.LINEAR, "linear blend"], ["hist", 4, S.GHOSTS, "histogram kept, γ = 4"]]) {
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open the " + EXAMPLES[ex].name.toLowerCase() + " example with the " + name);
+    const cv = document.createElement("canvas");
+    drawMini(cv, state, ex, mode, gamma);
+    const label = document.createElement("span");
+    label.textContent = EXAMPLES[ex].name + ": " + name;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.ex = ex; state.step = step; if (step === S.GHOSTS) state.gamma = 4; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+  }
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const R = draw(view, state, { narrow: state.narrow }), { D, F, pr, ms } = R;
+  LAST.layout = R.L;
+  renderSide(R);
+  const s = state.step, [, title_, text_] = STEPS[s], name = EXAMPLES[D.kind].name.toLowerCase();
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title_;
+  $("stepText").innerHTML = state.embed ? text_.replace("<a ", '<a target="_blank" rel="noopener" ') : text_;
+  const numbers = f => "its standard deviation is " + f2(f.st.sd) + ", " + pct(f.st.sd / D.exStats.sd) + " of the example's " + f2(D.exStats.sd) + ", and its histogram is " + f1(f.dist) + " grey levels away from the example's";
+  const probe = "The probe at " + pr.px + ", " + pr.py + " reads greys " + pr.x.map(v => f2(v / 255)).join(", ") + " with weights " + pr.w.map(f2).join(", ");
+  const what = [
+    "The " + name + " example of seed " + state.seed + ", 64 by 64 pixels in greys, enlarged, and its histogram: mean " + f2(D.exStats.mean) + ", standard deviation " + f2(D.exStats.sd) + ", " + D.exStats.levels + " grey levels in use",
+    "The " + name + " example repeated as tiles: the same picture in every tile" + (state.inside ? ", with the tile borders drawn" : "") + ". The histogram is the example's",
+    "A grid of triangles with a side of " + state.size + " pixels over the output; each pixel shows the shifted copy of the example that belongs to its nearest vertex, so the picture is made of hexagonal patches with seams. " + probe.replace("reads greys", "is in the triangle of vertices A, B and C and reads greys"),
+    "The three copies of each triangle blended with the triangle's weights: no seams, but lower contrast; " + numbers(F || D.field("lin", 1)) + ". " + probe + ", which gives " + f2(pr.lin),
+    (state.inside ? "A map of the sum of the squared weights: 1 at the vertices, 1/3 in the middle of each triangle" : "The linear blend") + ", and a chart of the variance kept against the sum of the squared weights: the predicted line and the measured dots. The whole picture keeps " + (F ? pct(F.st.sd * F.st.sd / (D.exStats.sd * D.exStats.sd)) : "") + " of the example's variance",
+    "The variance-preserving blend: " + numbers(F || D.field("var", 1)) + "; " + (F ? f1(F.clipped * 100) : "") + " % of the pixels are cut off at black or white. " + probe + ": the plain blend " + f2(pr.lin) + " becomes " + f2(pr.vr),
+    "The histogram-preserving blend: " + numbers(F || D.field("hist", 1)) + ". A chart of the lookup table from greys to Gaussian values, and the histogram of the example after it beside a bell curve. " + probe + ", which gives " + f2(pr.hs),
+    "The histogram-preserving blend with the weights raised to the power " + state.gamma + ": " + numbers(F || D.field("hist", state.gamma)) + ". One copy has over 90 % of the weight in " + (F ? pct(F.solo) : "") + " of the pixels",
+    "Four pictures of the same patches: " + compareList(state).map(c => { const f = D.field(c[0], c[1]); return compareName(c, state).toLowerCase() + " (contrast " + pct(f.st.sd / D.exStats.sd) + ", histogram distance " + f1(f.dist) + ")"; }).join("; "),
+  ][s];
+  view.setAttribute("aria-label", what + ". Step " + (s + 1) + ": " + title_ + (state.inside ? ", with the inside shown" : ""));
+  view.classList.toggle("probe", s >= S.GRID && s < S.COMPARE);
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  const any = (a, b) => a <= state.hi && b >= state.lo;
+  $("gammaLabel").hidden = state.embed && !any(S.GHOSTS, S.COMPARE);
+  $("pxLabel").hidden = $("pyLabel").hidden = state.embed && !any(S.GRID, S.GHOSTS);
+  $("sizeLabel").hidden = state.embed && !any(S.GRID, S.COMPARE);
+  if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  $("ex").value = state.ex; $("ex").title = EXAMPLES[state.ex].note;
+  $("size").value = state.size; $("sizeOut").textContent = state.size + " px";
+  $("gamma").value = state.gamma; $("gammaOut").textContent = String(state.gamma);
+  $("px").value = state.px; $("pxOut").textContent = String(state.px);
+  $("py").value = state.py; $("pyOut").textContent = String(state.py);
+  $("inside").checked = state.inside;
+  $("budget").textContent = EXAMPLES[D.kind].name + " example, " + N + " × " + N + " pixels · triangles with a side of " + state.size + " pixels · three reads for each pixel";
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 120);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+const LAST = { layout: null };
+
+function bind() {
+  const go = d => { state.step = clamp(state.step + d, state.lo, state.hi); update(); };
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  $("reroll").addEventListener("click", () => {
+    // A new seed name. Only this choice isn't seeded.
+    state.seed = "s" + (crypto.getRandomValues(new Uint32Array(1))[0] % 100000); update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim().slice(0, 40) || DEFAULTS.seed; e.target.value = state.seed; update(); });
+  $("ex").addEventListener("change", e => { state.ex = e.target.value; update(); });
+  for (const id of ["size", "gamma", "px", "py"]) $(id).addEventListener("input", e => { state[id] = parseFloat(e.target.value); update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this texture"; }, 1500);
+  });
+  // Click or drag on the picture to move the probe (steps 3 to 8).
+  let dragging = false;
+  const moveProbe = e => {
+    const L = LAST.layout;
+    if (!L || state.step < S.GRID || state.step >= S.COMPARE) return false;
+    const r = view.getBoundingClientRect(), k = view.width / r.width;
+    const tx = Math.floor(((e.clientX - r.left) * k - L.x) / 2), ty = Math.floor(((e.clientY - r.top) * k - L.y) / 2);
+    if (tx < 0 || ty < 0 || tx >= L.shown || ty >= L.shown) return false;
+    const nx = clamp(tx, 0, 179), ny = clamp(ty, 0, 179);
+    if (nx !== state.px || ny !== state.py) { state.px = nx; state.py = ny; update(); }
+    return true;
+  };
+  view.addEventListener("pointerdown", e => { if (moveProbe(e)) { dragging = true; view.setPointerCapture(e.pointerId); } });
+  view.addEventListener("pointermove", e => { if (dragging) moveProbe(e); });
+  for (const type of ["pointerup", "pointercancel"]) view.addEventListener(type, () => { dragging = false; });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

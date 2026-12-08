@@ -53,6 +53,16 @@ Textures that cover large areas must tile, and then they must hide that they rep
 
 </div>
 
+A texture that is random rather than regular needs no tile at all. Heitz and Neyret split the plane into a grid of triangles, give each corner a copy of a small example at a random offset, and blend the three copies inside each triangle. A plain blend washes the result out, because averaging lowers the variance; restoring the variance isn't enough when the example's histogram has two peaks, so the example is first mapped to a Gaussian, blended there and mapped back with a lookup table ([Heitz and Neyret, 2018](https://eheitzresearch.wordpress.com/722-2/), [talk slides](https://www.highperformancegraphics.org/wp-content/uploads/2018/Papers-Session3/HPG2018_ByExampleNoise.pdf)). Burley restates the method precisely and shows that raising the blend weights to a power reduces ghosting, with an exponent of 4 for most textures ([Burley, 2019](https://jcgt.org/published/0008/04/02/paper.pdf)).
+
+<div class="demo" data-demo="histogram-blend" data-step="7" data-steps="3-9" markdown>
+
+[Interactive demo: more texture from one example, without losing its contrast, steps 3 to 9](../../demos/histogram-blend.html#step=7&steps=3-9)
+
+</div>
+
+The demo works in greys on four examples it makes itself, and maps to a plain Gaussian, as the slides do, without Burley's truncated Gaussian and soft clipping. Its numbers are its own measurements (Observed, in the demo): with a two-tone example, the plain blend keeps about half the example's variance, and only the histogram-preserving blend keeps both peaks. A histogram says nothing about pattern, though: on bricks the histogram is kept while the rows break.
+
 A large terrain is usually textured by splatting: tiling materials blended by masks. In Battlefield: Bad Company each material is a shader that computes its own mask from the height and slope at every pixel, artists paint masks where rules can't decide, craters write a destruction mask, and the materials are composited in a fixed order, with one compiled shader for each combination that overlaps on a patch ([Andersson, course notes](https://www.advances.realtimerendering.com/s2007/Andersson-TerrainRendering%28Siggraph07%29-CourseNotes.pdf)). Battlefield 3 composites the result into tiles of a virtual texture, reuses them from frame to frame and redoes them after destruction or editing ([Widmark, slides](https://media.contentapi.ea.com/content/dam/eacom/frostbite/files/gdc12-terrain-in-battlefield3.pdf)).
 
 <div class="demo" data-demo="terrain-splatting" data-step="3" data-steps="2-7" markdown>

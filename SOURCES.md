@@ -47,7 +47,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1660 sources.
+1661 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -265,7 +265,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Boris the Brave, Wave Function Collapse tips and tricks](https://www.boristhebrave.com/2020/02/08/wave-function-collapse-tips-and-tricks/) | [examples/bad-north](examples/bad-north/README.md), [examples/caves-of-qud](examples/caves-of-qud/README.md), [general/constraint-solving](general/constraint-solving.md), [specific/meshes](specific/meshes/README.md) | 2026-11-28 |
 | 7 | [Bostock, Visualizing Algorithms: Sampling (2014)](https://bost.ocks.org/mike/algorithms/#sampling) | [general/sampling](general/sampling.md), [general/search-based](general/search-based.md) | 2026-11-28 |
 | 7 | [Bourke, Polygonising a scalar field (Marching Cubes)](https://paulbourke.net/geometry/polygonise/) | [general/density-functions](general/density-functions.md), [specific/meshes](specific/meshes/README.md) | 2026-11-28 |
-| 7 | [Brent Burley, On Histogram-preserving Blending for Randomized Texture Tiling (JCGT, 2019)](https://jcgt.org/published/0008/04/02/paper.pdf) | [general/showcase](general/showcase.md) | 2026-12-08 |
+| 7 | [Brent Burley, On Histogram-preserving Blending for Randomized Texture Tiling (JCGT, 2019)](https://jcgt.org/published/0008/04/02/paper.pdf) | [general/showcase](general/showcase.md), [specific/textures](specific/textures/README.md) | 2026-12-08 |
 | 7 | [Brian Bucklew, Math for Game Developers: Tile-Based Map Generation using Wave Function Collapse in 'Caves of Qud' (GDC 2019)](https://www.gdcvault.com/play/1026263/Math-for-Game-Developers-Tile) | [examples/caves-of-qud](examples/caves-of-qud/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 7 | [Brian Walker, Procedural level design in Brogue and beyond (Roguelike Celebration, video)](https://www.youtube.com/watch?v=Uo9-IcHhq_w) | [examples/brogue](examples/brogue/README.md) | 2026-11-30 |
 | 7 | [Brogue CE 1.15.1, Architect.c](https://github.com/BrogueCE/BrogueCE/blob/v1.15.1/src/brogue/Architect.c) | [examples/brogue](examples/brogue/README.md), [general/cellular-automata](general/cellular-automata.md), [general/taxonomy](general/taxonomy.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-29 |
@@ -374,6 +374,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Grinblat and Bucklew, Warm Rocks for Cold Lizards: Generating Meaningful Quests in Caves of Qud (EXAG workshop, AIIDE 2020)](https://ceur-ws.org/Vol-2862/paper5.pdf) | [examples/caves-of-qud](examples/caves-of-qud/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-29 |
 | 7 | [Gustavson and McEwan, Tiling Simplex Noise and Flow Noise in Two and Three Dimensions (JCGT 2022)](https://jcgt.org/published/0011/01/02/paper.pdf) | [specific/textures](specific/textures/README.md) | 2026-11-30 |
 | 7 | [Heitz and Neyret, High-Performance By-Example Noise using a Histogram-Preserving Blending Operator (HPG 2018)](https://eheitzresearch.wordpress.com/722-2/) | [general/showcase](general/showcase.md), [specific/textures](specific/textures/README.md) | 2026-11-30 |
+| 7 | [Heitz and Neyret, High-Performance By-Example Noise using a Histogram-Preserving Blending Operator, talk slides with notes (HPG 2018)](https://www.highperformancegraphics.org/wp-content/uploads/2018/Papers-Session3/HPG2018_ByExampleNoise.pdf) | [specific/textures](specific/textures/README.md) | 2026-12-08 |
 | 7 | [Hello Games, Worlds Part II Update (5.50)](https://www.nomanssky.com/worlds-part-ii-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 7 | [Helping Players Hate (or Love) Their Nemesis](https://www.youtube.com/watch?v=p3ShGfJkLcU) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-02 |
 | 7 | [Horn, Dahlskog, Shaker, Smith and Togelius, A Comparative Evaluation of Procedural Level Generators in the Mario AI Framework (FDG 2014)](http://www.fdg2014.org/papers/fdg2014_paper_14.pdf) | [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-05 |
