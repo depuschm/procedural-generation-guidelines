@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noise that keeps to its band: wavelet noise, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  input:disabled { opacity: .55; }
+  .legend .sw.wide { width: 34px; }
+  .ckey label output { min-width: 3.6em; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Noise that keeps to its band: wavelet noise, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Fractal noise is a sum of layers, each meant to hold detail of one size. A layer of Perlin noise holds a much wider range of sizes than that,
+    so the layer nearest the size of a pixel is both needed and harmful.
+    <a href="https://research.pixar.com/docs/2005.SiggraphPapers.CD.pdf">Wavelet Noise</a> (Robert L. Cook and Tony DeRose, Pixar, SIGGRAPH 2005)
+    builds a layer that keeps to its band: random numbers, minus everything a half-size copy of them can hold.
+    This page builds it one piece at a time and puts it beside Perlin noise.
+    <strong>The random number generator, the tile sizes, the band weights, the scene, the colours and every measurement are this page's own.</strong>
+    Click through the steps, change the seed and move the sliders.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" aria-label="Wavelet noise"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this picture</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed (any text)</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label id="pxLabel"><span class="lx">Point, across (step 4), in places of the tile</span><span class="ls">Across</span> <output id="pxOut"></output>
+      <input type="range" id="px" min="1" max="6" step="0.05">
+    </label>
+    <label id="pyLabel"><span class="lx">Point, down (step 4), in places of the tile</span><span class="ls">Down</span> <output id="pyOut"></output>
+      <input type="range" id="py" min="1" max="6" step="0.05">
+    </label>
+    <label id="gainLabel"><span class="lx">Weight of each band, as a share of the band before it (step 5)</span><span class="ls">Each band ×</span> <output id="gainOut"></output>
+      <input type="range" id="gain" min="0.3" max="1.4" step="0.05">
+    </label>
+    <label class="check" id="normLabel"><input type="checkbox" id="norm"> <span class="lx">Scale the sum to a spread of 1 (step 5)</span><span class="ls">Scale to spread 1</span></label>
+    <label id="earlyLabel"><span class="lx">Perlin octaves dropped this many octaves early (step 6); below 0 they are kept longer</span><span class="ls">Perlin dropped early by</span> <output id="earlyOut"></output>
+      <input type="range" id="early" min="-1" max="2" step="0.25">
+    </label>
+    <label id="camLabel"><span class="lx">Camera, moved forward (step 6)</span><span class="ls">Camera</span> <output id="camOut"></output>
+      <input type="range" id="cam" min="0" max="60" step="1">
+    </label>
+    <label id="depthLabel"><span class="lx">Depth of the plane in the 3D tile (step 7), in places</span><span class="ls">Depth</span> <output id="depthOut"></output>
+      <input type="range" id="depth" min="0" max="16" step="0.25">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx" id="insideText">Show the inside</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Why it matters for octave counts.</strong> The noise guidelines say to choose the number of octaves for cost as well as detail, and to drop octaves whose waves are smaller than the sample spacing
+    (<a href="../general/noise/#sampling">NOISE-7</a>). That rule is easy to state and awkward to apply to Perlin noise, because an octave of it isn't one size of detail:
+    the paper's point is that the octave nearest the pixel size holds both detail the picture should have and detail it can't hold.
+    A band that keeps to its octave can be dropped at the pixel size with little of either problem. By this page's own measure (step 6), the gain on a 2D plane is real but moderate;
+    the paper reports that the problem is at its worst when 3D noise textures a surface (step 7).
+  </div>
+
+  <h2 data-full-only>Other seeds</h2>
+  <p class="lede" data-full-only>The same five bands with the same weights, from eight other seeds. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://research.pixar.com/docs/2005.SiggraphPapers.CD.pdf" target="_blank" rel="noopener">Cook and DeRose, Wavelet Noise</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="wavelet-noise.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Source:
+      Robert L. Cook and Tony DeRose, <a href="https://research.pixar.com/docs/2005.SiggraphPapers.CD.pdf">Wavelet Noise</a> (Pixar Animation Studios, SIGGRAPH 2005), for
+      the four steps of random tile, half-size tile, grown-back tile and their difference (Section 2 and Figure 2);
+      the growing weights ¼, ¾, ¾, ¼ of the quadratic B-spline (Equations 12 and 13) and the 32 shrinking weights (Equation 16; the numbers are those of the table in Appendix 1);
+      doing rows and then columns in 2D, and a third pass in 3D (Section 3.6);
+      random numbers on a bell curve with variance 1 (Section 4.2);
+      the copy of the tile shifted by an odd number of places and added, half the tile size made odd (Section 4.3 and Appendix 1), and the even tile size;
+      reading the tile with quadratic B-spline weights over three numbers per axis (Section 3.4 and Appendix 2);
+      the sum of bands, each with a weight, at doubling frequencies (Equation 1), with a shift per band so that bands don't line up (the footnote to Section 3.1; the shifts are this page's);
+      the variance of the sum as the variance of one band times the sum of the squared weights (Equation 39), the reported 0.265 for 2D noise, 0.210 for 3D noise and 0.296 for projected noise, and the division that brings the spread to 1 (Section 4.2 and Appendix 2);
+      dropping a band once its numbers are half a pixel apart, and fading it out on the way there (Sections 3.1 and 3.5);
+      the statement that a slice through a 3D band isn't one band, and the projection that reads the tile along the normal with a quadratic curve twice as wide, six numbers instead of three (Sections 3.7 and 4.1, Equations 32, 35 and 36, Figure 7);
+      and what a band's spectrum should look like, with Perlin noise beside it (Section 5.1 and Figure 8).
+      The Perlin noise beside it uses the fade curve of <a href="https://mrl.cs.nyu.edu/~perlin/paper445.pdf">Perlin's Improving Noise</a> (SIGGRAPH 2002).
+      The code here is a new implementation written from the paper's description; nothing is copied from it but the numbers of the two filters.
+    </p>
+    <p>
+      What is this page's own:
+      <strong>The numbers.</strong> A seeded generator (a hash of the seed text, mulberry32, and the Box–Muller transform), the 128 × 128 tile in 2D and the 64 × 64 × 64 tile in 3D, the shifts between bands, the band weights and every colour.
+      <strong>The Perlin noise.</strong> A 2D gradient noise with eight gradient directions picked by this page's hash. Its cell is 1.6 places of the tile, so that both noises have most of their power at the same wave length, and it is scaled to the same spread as a band. With another cell size the Perlin curves of steps 3 and 6 keep their shape and move along the axis.
+      <strong>The measurements.</strong> Every spectrum, share, spread and percentage on the page is computed here, on these tiles, with a Fourier transform written for the page; none is a result of the paper.
+      The variance of a band is measured at about 0.27 in 2D (the paper: 0.265), 0.20 for a slice through the 3D tile (the paper: 0.210) and 0.30 for the projection (the paper: 0.296); step 5 predicts with the paper's 0.265.
+      “Seen at half size” (the inside of steps 3 and 7) averages each picture with the same quadratic weights at twice the spacing.
+      <strong>The scene of step 6.</strong> The camera, the eleven bands of equal weight and the colours. One noise value is taken per pixel, with no averaging inside the pixel.
+      The size of a pixel on the ground is the larger of its width and its depth. A band fades out, in a straight line over one octave, between numbers one pixel apart and half a pixel apart; the paper says that it fades the band but not how.
+      Perlin octaves are faded the same way, moved by the slider. The paper says that Pixar's shaders dropped Perlin bands aggressively and doesn't give an amount, so the slider's 1 octave is this page's stand-in.
+      The plot's two measures are this page's: of the power that the whole sum has in the finest octave a pixel row can hold, the share that is still drawn, and, against the same amount, the power drawn above that limit, both along the depth direction and averaged over distance.
+      <strong>Left out:</strong> widening the curve when a renderer takes too few samples (Section 4.1), tiles picked by a hash and blended at their borders (Section 4.3), reshaping the values to another distribution, projections along a normal that isn't an axis of the tile, the paper's timings, and noise that fades in while zooming (Section 5.4).
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact picture.
+      See also the sibling demos, <a href="simplex-noise.html">Simplex noise, corner by corner</a>, <a href="terrain-pipeline.html">A world from one function</a>
+      and <a href="histogram-blend.html">More texture from one example, without losing its contrast</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// Seeded numbers (this page's own): a hash of the seed text, mulberry32, and Box-Muller for a bell curve.
+// There is no Math.random anywhere in generation.
+// ---------------------------------------------------------------------------
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const pct = v => (v >= 0.0995 ? Math.round(v * 100) : Math.round(v * 1000) / 10) + "%";
+const f2 = v => (Math.round(v * 100) / 100).toFixed(2);
+function hashString(s) { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return h >>> 0; }
+function mulberry32(a) { return function () { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function gaussians(seed, count) {
+  const rnd = mulberry32(seed), out = new Float32Array(count);
+  for (let i = 0; i < count; i += 2) {
+    const u = 1 - rnd(), v = rnd(), r = Math.sqrt(-2 * Math.log(u)), a = 2 * Math.PI * v;
+    out[i] = r * Math.cos(a); if (i + 1 < count) out[i + 1] = r * Math.sin(a);
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// The paper's two filters (Cook and DeRose 2005). Shrinking: 32 weights around each half-size place, the numbers of
+// the table in Appendix 1 (Equation 16). Growing: 1/4, 3/4, 3/4, 1/4 (Equations 12 and 13).
+// A half-size place sits midway between two full-size places, 2i - 1 and 2i.
+// ---------------------------------------------------------------------------
+const A_TAPS = [0.000334, -0.001528, 0.000410, 0.003545, -0.000938, -0.008233, 0.002172, 0.019120, -0.005040, -0.044412, 0.011655, 0.103311, -0.025936, -0.243780, 0.033979, 0.655340,
+  0.655340, 0.033979, -0.243780, -0.025936, 0.103311, 0.011655, -0.044412, -0.005040, 0.019120, 0.002172, -0.008233, -0.000938, 0.003546, 0.000410, -0.001528, 0.000334];
+const P_TAPS = [0.25, 0.75, 0.75, 0.25];
+const mod = (i, n) => ((i % n) + n) % n;
+function shrinkLine(src, so, ss, dst, d0, ds, n) {         // n numbers, a step of ss apart, to n / 2 numbers
+  for (let i = 0, h = n >> 1; i < h; i++) {
+    let sum = 0;
+    for (let m = -16; m < 16; m++) sum += A_TAPS[m + 16] * src[so + mod(2 * i + m, n) * ss];
+    dst[d0 + i * ds] = sum;
+  }
+}
+function growLine(src, so, ss, dst, d0, ds, n) {           // n / 2 numbers back to n
+  for (let m = 0, h = n >> 1; m < h; m++) {
+    const a = src[so + m * ss], b = src[so + ((m + 1) % h) * ss];
+    dst[d0 + 2 * m * ds] = P_TAPS[2] * a + P_TAPS[0] * b;
+    dst[d0 + (2 * m + 1) * ds] = P_TAPS[3] * a + P_TAPS[1] * b;
+  }
+}
+const oddShift = n => { let s = n >> 1; if (s % 2 === 0) s++; return s; };    // half the tile, made odd (Section 4.3)
+function tile2D(seed, n) {
+  const h = n >> 1, R = gaussians(seed, n * n), half = new Float32Array(n * h), rows = new Float32Array(n * n), down = new Float32Array(h * h);
+  const back = new Float32Array(n * n), left = new Float32Array(n * n), T = new Float32Array(n * n), tmp = new Float32Array(n);
+  for (let y = 0; y < n; y++) { shrinkLine(R, y * n, 1, half, y * h, 1, n); growLine(half, y * h, 1, rows, y * n, 1, n); }      // every row
+  for (let x = 0; x < n; x++) { shrinkLine(rows, x, n, tmp, 0, 1, n); growLine(tmp, 0, 1, back, x, n, n); }                    // then every column
+  for (let x = 0; x < h; x++) shrinkLine(half, x, h, down, x, h, n);                                                         // the half-size tile, for the picture
+  for (let i = 0; i < n * n; i++) left[i] = R[i] - back[i];
+  const s = oddShift(n);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) T[y * n + x] = left[y * n + x] + left[((y + s) % n) * n + (x + s) % n];
+  return { n, R, down, back, left, T, shift: s };
+}
+function tile3D(seed, n) {
+  const n2 = n * n, n3 = n2 * n, R = gaussians(seed, n3), a = new Float32Array(n3), tmp = new Float32Array(n), T = new Float32Array(n3);
+  a.set(R);
+  for (const stride of [1, n, n2]) {
+    const s1 = stride === 1 ? n : 1, s2 = stride === n2 ? n : n2;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const o = i * s1 + j * s2; shrinkLine(a, o, stride, tmp, 0, 1, n); growLine(tmp, 0, 1, a, o, stride, n); }
+  }
+  for (let i = 0; i < n3; i++) a[i] = R[i] - a[i];
+  const s = oddShift(n);
+  for (let z = 0; z < n; z++) for (let y = 0; y < n; y++) for (let x = 0; x < n; x++)
+    T[z * n2 + y * n + x] = a[z * n2 + y * n + x] + a[((z + s) % n) * n2 + ((y + s) % n) * n + (x + s) % n];
+  return { n, T };
+}
+
+// ---------------------------------------------------------------------------
+// Reading a tile: quadratic B-spline weights over the three nearest places of each axis (Section 3.4).
+// Place c is centred on the coordinate c. The projection of Section 3.7 uses the same curve at twice the width
+// along the normal, which reaches six places.
+// ---------------------------------------------------------------------------
+function weights3(u, w) { const mid = Math.ceil(u - 0.5), t = mid - (u - 0.5); w[0] = t * t / 2; w[2] = (1 - t) * (1 - t) / 2; w[1] = 1 - w[0] - w[2]; return mid; }
+const quad = t => { t = Math.abs(t); return t >= 1.5 ? 0 : t <= 0.5 ? 0.75 - t * t : (1.5 - t) * (1.5 - t) / 2; };   // the same weights, by distance to a place
+const WX = [0, 0, 0], WY = [0, 0, 0];
+function read2D(T, n, u, v) {
+  const mx = weights3(u, WX), my = weights3(v, WY), x0 = mod(mx - 1, n), x1 = mod(mx, n), x2 = mod(mx + 1, n);
+  let s = 0;
+  for (let j = 0; j < 3; j++) { const row = mod(my + j - 1, n) * n; s += WY[j] * (WX[0] * T[row + x0] + WX[1] * T[row + x1] + WX[2] * T[row + x2]); }
+  return s;
+}
+function depthWeights(w, projected) {          // [place, weight] along the normal
+  const out = [], reach = projected ? 3 : 1.5;
+  for (let k = Math.ceil(w - reach); k <= Math.floor(w + reach); k++) { const q = projected ? quad((k - w) / 2) : quad(k - w); if (q > 0) out.push([k, q]); }
+  return out;
+}
+function read3D(T, n, u, v, zw) {
+  const mx = weights3(u, WX), my = weights3(v, WY), x0 = mod(mx - 1, n), x1 = mod(mx, n), x2 = mod(mx + 1, n), n2 = n * n;
+  let s = 0;
+  for (const [k, wz] of zw) {
+    const zo = mod(k, n) * n2; let sl = 0;
+    for (let j = 0; j < 3; j++) { const row = zo + mod(my + j - 1, n) * n; sl += WY[j] * (WX[0] * T[row + x0] + WX[1] * T[row + x1] + WX[2] * T[row + x2]); }
+    s += wz * sl;
+  }
+  return s;
+}
+
+// ---------------------------------------------------------------------------
+// 2D Perlin noise for comparison: gradients on a square grid, blended with the 2002 fade curve.
+// The eight directions and the hash that picks them are this page's own.
+// ---------------------------------------------------------------------------
+const GX = [1, Math.SQRT1_2, 0, -Math.SQRT1_2, -1, -Math.SQRT1_2, 0, Math.SQRT1_2];
+function cornerHash(ix, iy, seed) { let h = Math.imul(ix, 0x27d4eb2d) ^ Math.imul(iy, 0x165667b1) ^ seed; h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12; h = Math.imul(h, 0x297a2d39); h ^= h >>> 15; return h >>> 0; }
+const fade = t => t * t * t * (t * (t * 6 - 15) + 10);
+function perlin2D(x, y, seed, period) {
+  const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
+  let xa = x0, xb = x0 + 1, ya = y0, yb = y0 + 1;
+  if (period) { xa = mod(xa, period); xb = mod(xb, period); ya = mod(ya, period); yb = mod(yb, period); }
+  const k00 = cornerHash(xa, ya, seed) & 7, k10 = cornerHash(xb, ya, seed) & 7, k01 = cornerHash(xa, yb, seed) & 7, k11 = cornerHash(xb, yb, seed) & 7;
+  const a = GX[k00] * fx + GX[(k00 + 6) & 7] * fy, b = GX[k10] * (fx - 1) + GX[(k10 + 6) & 7] * fy;
+  const c = GX[k01] * fx + GX[(k01 + 6) & 7] * (fy - 1), d = GX[k11] * (fx - 1) + GX[(k11 + 6) & 7] * (fy - 1);
+  const sx = fade(fx), sy = fade(fy), top = a + (b - a) * sx, bot = c + (d - c) * sx;
+  return top + (bot - top) * sy;
+}
+
+// ---------------------------------------------------------------------------
+// Measuring (all this page's own): a Fourier transform, and what it says about a pattern.
+// A pattern that repeats after n places is sampled twice per place; frequency k then means k waves per tile.
+// ---------------------------------------------------------------------------
+function fft(re, im, n, o, s) {
+  for (let i = 1, j = 0; i < n; i++) {
+    let bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit;
+    if (i < j) { const a = o + i * s, b = o + j * s; let t = re[a]; re[a] = re[b]; re[b] = t; t = im[a]; im[a] = im[b]; im[b] = t; }
+  }
+  for (let len = 2; len <= n; len <<= 1) {
+    const ang = -2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang);
+    for (let i = 0; i < n; i += len) {
+      let cr = 1, ci = 0;
+      for (let k = 0; k < len / 2; k++) {
+        const a = o + (i + k) * s, b = o + (i + k + len / 2) * s, xr = re[b] * cr - im[b] * ci, xi = re[b] * ci + im[b] * cr;
+        re[b] = re[a] - xr; im[b] = im[a] - xi; re[a] += xr; im[a] += xi;
+        const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t;
+      }
+    }
+  }
+}
+const BINS = 21;                       // quarter octaves of wave length, from 32 places per wave down to 1, and one bin for shorter waves
+function analyse(sample, n) {
+  const S = 2 * n, img = new Float32Array(S * S), re = new Float64Array(S * S), im = new Float64Array(S * S);
+  let mean = 0, sq = 0;
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const v = sample(x / 2, y / 2); img[y * S + x] = v; mean += v; sq += v * v; }
+  mean /= S * S; const variance = sq / (S * S) - mean * mean;
+  for (let i = 0; i < S * S; i++) re[i] = img[i] - mean;
+  for (let y = 0; y < S; y++) fft(re, im, S, y * S, 1);
+  for (let x = 0; x < S; x++) fft(re, im, S, x, S);
+  // power of each frequency as a share of the whole, then: shares below, in and above the band (waves 4 to 2 places long,
+  // measured by the larger of the two frequencies, as the band is a square ring), power per quarter octave, and
+  // the share with at most k waves along one axis (used by step 6).
+  const P = new Float64Array(S * S), lo = n / 4, hi = n / 2, shares = [0, 0, 0], hist = new Float64Array(BINS), along = new Float64Array(S / 2 + 1);
+  let total = 0;
+  for (let i = 0; i < S * S; i++) { P[i] = re[i] * re[i] + im[i] * im[i]; total += P[i]; }
+  for (let y = 0; y < S; y++) {
+    const ky = y < S / 2 ? y : S - y;
+    for (let x = 0; x < S; x++) {
+      const kx = x < S / 2 ? x : S - x, k = Math.max(kx, ky), p = (P[y * S + x] /= total);
+      if (!k) continue;
+      shares[k < lo ? 0 : k <= hi ? 1 : 2] += p;
+      hist[clamp(Math.floor(4 * Math.log2(k / n) + 1e-9) + BINS - 1, 0, BINS - 1)] += p;
+      along[ky] += p;
+    }
+  }
+  const cum = new Float64Array(S / 2 + 2);
+  for (let k = 0; k <= S / 2; k++) cum[k + 1] = cum[k] + along[k];
+  // the spectrum as a 128 x 128 picture, the longest waves at the centre
+  const f = S / 128, spec = new Float32Array(128 * 128); let top = 0;
+  for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) {
+    let p = 0;
+    for (let j = 0; j < f; j++) for (let i = 0; i < f; i++) p += P[mod(y * f + j - S / 2, S) * S + mod(x * f + i - S / 2, S)];
+    spec[y * 128 + x] = p; if (p > top) top = p;
+  }
+  for (let i = 0; i < spec.length; i++) spec[i] = clamp(1 + Math.log10(spec[i] / top + 1e-12) / 3.5, 0, 1);
+  // "seen at half size": the picture averaged with the same quadratic weights at twice the spacing
+  const ker = []; let ks = 0;
+  for (let m = -5; m <= 5; m++) { ker.push(quad(m / 4)); ks += quad(m / 4); }
+  const t1 = new Float32Array(S * S), low = new Float32Array(S * S); let lsq = 0;
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { let s = 0; for (let m = -5; m <= 5; m++) s += ker[m + 5] * img[y * S + mod(x + m, S)]; t1[y * S + x] = s / ks; }
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { let s = 0; for (let m = -5; m <= 5; m++) s += ker[m + 5] * t1[mod(y + m, S) * S + x]; s /= ks; low[y * S + x] = s; lsq += (s - mean) * (s - mean); }
+  return { n, S, img, low, variance, sd: Math.sqrt(variance), shares, hist, cum, spec, keep: Math.sqrt(lsq / (S * S) / variance) };
+}
+// The share of a pattern's power with at most q waves per place along one axis.
+function shareBelow(A, q) { const x = clamp(q * A.n, 0, A.S / 2), i = Math.floor(x), f = x - i; return A.cum[i + 1] + (A.cum[Math.min(A.S / 2 + 1, i + 2)] - A.cum[i + 1]) * f; }
+
+// ---------------------------------------------------------------------------
+// Step 6's rule and its two measures.
+// A band whose numbers are p pixels apart is drawn in full from p = 1 up and not at all below p = 1/2; in between
+// it fades in a straight line over the octave (the fade's shape is this page's choice). "early" moves that by octaves.
+// ---------------------------------------------------------------------------
+const fadeOf = (p, early) => clamp(Math.log2(p) + 1 - early, 0, 1);
+const SCENE = { first: -2, last: 8, gain: 1 };                     // band b has its numbers 2^-b apart, in units of the camera's height
+const CELL = 1.6;                                                      // a Perlin cell, in places: both noises then peak at the same wave length
+function trade(A, early, gain) {
+  // Averaged over distance (16 positions within an octave), for an endless run of bands:
+  // kept = power still drawn in the finest octave a pixel row can hold, over the power the full sum has there;
+  // fine = power drawn above that limit, over the same amount.
+  let kept = 0, fine = 0;
+  for (let i = 0; i < 16; i++) {
+    let k = 0, all = 0, f = 0;
+    for (let b = -14; b <= 14; b++) {
+      const p = Math.pow(2, i / 16 - b), w2 = Math.pow(gain, 2 * b), a = fadeOf(p, early), limit = 0.5 * p;
+      const top = shareBelow(A, limit) - shareBelow(A, limit / 2), above = 1 - shareBelow(A, limit);
+      k += a * a * w2 * top; all += w2 * top; f += a * a * w2 * above;
+    }
+    kept += k / all / 16; fine += f / all / 16;
+  }
+  return { kept, fine };
+}
+
+// ---------------------------------------------------------------------------
+// Everything a picture needs, cached by seed.
+// ---------------------------------------------------------------------------
+const N2 = 128, N3 = 64, VAR2 = 0.265, VAR3 = 0.210, VARP = 0.296;      // tile sizes (this page's), and the paper's variances of a band
+const cache = new Map();
+function memo(key, make) { if (!cache.has(key)) { if (cache.size > 40) cache.clear(); cache.set(key, make()); } return cache.get(key); }
+const seedOf = text => hashString(text);
+const tileFor = text => memo("t2|" + text, () => tile2D(seedOf(text), N2));
+const tile3For = text => memo("t3|" + text, () => tile3D(seedOf(text) ^ 0x3d3d3d, N3));
+const perlinSeed = text => seedOf(text) ^ 0x5eed;
+function spectraFor(text) {
+  return memo("s2|" + text, () => {
+    const t = tileFor(text), ps = perlinSeed(text), period = N2 / CELL;
+    return { W: analyse((u, v) => read2D(t.T, N2, u, v), N2), P: analyse((u, v) => perlin2D(u / CELL, v / CELL, ps, period), N2) };
+  });
+}
+function slicesFor(text, depth) {
+  return memo("s3|" + text + "|" + depth, () => {
+    const t = tile3For(text), zs = depthWeights(depth, false), zp = depthWeights(depth, true);
+    return { S: analyse((u, v) => read3D(t.T, N3, u, v, zs), N3), J: analyse((u, v) => read3D(t.T, N3, u, v, zp), N3), zs, zp };
+  });
+}
+function bandShifts(text, count) { const r = mulberry32(seedOf(text) ^ 0xb4d5); const out = []; for (let i = 0; i < count; i++) out.push([r() * N2, r() * N2]); return out; }
+const BANDS5 = 5;                                                      // step 5: numbers 32, 16, 8, 4 and 2 pixels apart
+function sumFor(text, gain, norm, size) {
+  return memo("m|" + text + "|" + gain + "|" + norm + "|" + size, () => {
+    const t = tileFor(text), sh = bandShifts(text, BANDS5), w = [], img = new Float32Array(size * size);
+    let w2 = 0;
+    for (let b = 0; b < BANDS5; b++) { w.push(Math.pow(gain, b)); w2 += w[b] * w[b]; }
+    const expected = Math.sqrt(VAR2 * w2), scale = norm ? 1 / expected : 1;
+    let sq = 0, mean = 0;
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      let s = 0;
+      for (let b = 0; b < BANDS5; b++) { const d = (32 >> b) * size / 256; s += w[b] * read2D(t.T, N2, x / d + sh[b][0], y / d + sh[b][1]); }
+      s *= scale; img[y * size + x] = s; sq += s * s; mean += s;
+    }
+    mean /= size * size;
+    const hist = new Float64Array(41);
+    for (let i = 0; i < img.length; i++) hist[clamp(Math.round(img[i] * 5) + 20, 0, 40)]++;
+    return { img, w, w2, expected: norm ? 1 : expected, raw: expected, measured: Math.sqrt(sq / (size * size) - mean * mean), hist, size, sh };
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Steps: [button label, title, text]
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Random tile", "A tile of seeded random numbers",
+    "Wavelet noise starts from a square tile filled with random numbers that follow a bell curve around zero. Here the tile is 128 by 128 numbers, and the seed decides every one of them. Nothing is smooth yet: each number is unrelated to its neighbours, so the tile holds detail of every size at once."],
+  ["Subtract", "Shrink, grow back, subtract",
+    "The tile is shrunk to half size with the paper's 32 weights, which give the half-size tile that stands in for it best, and grown back to full size with the weights ¼, ¾, ¾, ¼. The grown-back tile holds everything that a half-size tile can hold. Subtracting it from the first tile leaves only the detail that the half-size tile couldn't hold: one band of noise. The paper then adds a copy of the result shifted by an odd number of places, which evens out a small difference between even and odd places."],
+  ["Spectrum", "One band, beside Perlin noise",
+    "A spectrum shows how much of a picture is made of waves of each length and direction, with the longest waves at the centre. The wavelet tile's power sits in a square ring, in waves 2 to 4 places long, and little is left outside it. A Perlin noise scaled to peak at the same wave length spreads over more than two octaves, into longer and shorter waves. The spectra and the shares are computed on this page with a Fourier transform."],
+  ["Reading", "Reading the tile smoothly",
+    "Between its numbers, the tile is read as a weighted sum of the three nearest numbers along each axis, nine in all in 2D. The weights are pieces of parabolas, a quadratic B-spline: they always add up to 1 and change smoothly as the point moves, so neither the noise nor its slope has a jump. The paper picks this curve because it is also close to the filter a renderer uses to make a pixel."],
+  ["Bands", "Summing bands, with a known spread",
+    "A pattern is a sum of bands: the same tile read at double the frequency each time, each band with its own weight. Every band is made from bell-curve numbers by sums only, so the spread of the total can be worked out before anything is drawn: its variance is that of one band, 0.265 in the paper for 2D, times the sum of the squared weights. Dividing by the square root of that gives a pattern with a spread of 1, whatever the weights are."],
+  ["Horizon", "A plane to the horizon",
+    "On a plane that runs to the horizon, a pixel covers more and more ground with distance, and each wavelet band is dropped where its numbers get half a pixel apart: by then it has little left that a pixel could show. A Perlin octave is wider than one band, so the paper finds no good place to drop it: kept, part of it is too fine for the pixels and shimmers when the camera moves, and dropped early, as Pixar's shaders did, detail goes missing in the distance. Move the slider to drop the Perlin octaves earlier or later. The plot is this page's own measure of that trade: wavelet noise keeps more of the finest detail for the same amount that is too fine, by a moderate margin."],
+  ["Slice", "A slice or a projection",
+    "Surfaces are usually textured by cutting through 3D noise. A flat slice through a 3D band is no longer one band: long waves come back, and they show as coarse blotches. The paper projects instead: along the surface's normal it reads the tile with the same curve at twice the width, six numbers instead of three, which averages away the fast changes along the normal that caused them."],
+];
+const S = { TILE: 0, SUBTRACT: 1, SPECTRUM: 2, READ: 3, BANDS: 4, HORIZON: 5, SLICE: 6 };
+const DEFAULTS = { seed: "pebble", step: 1, px: 3.3, py: 2.65, gain: 0.7, norm: true, early: 1, cam: 0, depth: 5.25, inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0
+function tradeFor(text) {
+  return memo("tr|" + text, () => {
+    const sp = spectraFor(text), W = [], P = [];
+    for (let e = -1; e <= 2.001; e += 0.25) { W.push({ e, ...trade(sp.W, e, SCENE.gain) }); P.push({ e, ...trade(sp.P, e, SCENE.gain) }); }
+    return { W, P, here: W.find(q => q.e === 0) };
+  });
+}
+function derive(P) {
+  const s = P.step, D = { tile: tileFor(P.seed) };
+  if (s === S.SPECTRUM || s === S.HORIZON) D.sp = spectraFor(P.seed);
+  if (s === S.SPECTRUM) { const t = D.tile, ps = perlinSeed(P.seed); D.A = { ...D.sp.W, name: "Wavelet band", short: "Wavelet", key: "accent", sample: (u, v) => read2D(t.T, N2, u, v) }; D.B = { ...D.sp.P, name: "Perlin noise", short: "Perlin", key: "warm", sample: (u, v) => perlin2D(u / CELL, v / CELL, ps, N2 / CELL) }; }
+  if (s === S.READ) {
+    const wx = [0, 0, 0], wy = [0, 0, 0];
+    D.mx = weights3(P.px, wx); D.my = weights3(P.py, wy); D.wx = wx; D.wy = wy; D.value = read2D(D.tile.T, N2, P.px, P.py);
+  }
+  if (s === S.BANDS) D.sum = sumFor(P.seed, P.gain, P.norm, 256);
+  if (s === S.HORIZON) { D.tr = tradeFor(P.seed); D.perlin = D.tr.P.find(q => Math.abs(q.e - P.early) < 0.01) || trade(D.sp.P, P.early, SCENE.gain); }
+  if (s === S.SLICE) {
+    const sl = slicesFor(P.seed, P.depth), t = tile3For(P.seed);
+    D.sl = sl;
+    D.A = { ...sl.S, name: "A slice", short: "Slice", key: "warm", sample: (u, v) => read3D(t.T, N3, u, v, sl.zs) };
+    D.B = { ...sl.J, name: "Projected", short: "Projected", key: "accent", sample: (u, v) => read3D(t.T, N3, u, v, sl.zp) };
+  }
+  return D;
+}
+
+// ---------------------------------------------------------------------------
+// Drawing. Text is drawn at its real size, so a narrow page gets a narrower, taller picture instead of a scaled-down one.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f7f5ef", face: "#ffffff", ink: "#1f2328", muted: "#676e79", line: "#e0dbce", soft: "#ece8dc", edge: "#b9b19c", accent: "#2b6cb0", warm: "#b8560f", ok: "#2f8f4e",
+    neg: [36, 99, 170], mid: [250, 248, 243], pos: [186, 80, 14], specLo: [250, 248, 243], specHi: [22, 38, 66], sky: [[168, 198, 226], [226, 234, 238]], ground: [[66, 54, 42], [240, 226, 188]] },
+  dark: { bg: "#1a1c22", face: "#262a33", ink: "#e6e8eb", muted: "#a2a9b3", line: "#2c313a", soft: "#272b34", edge: "#6b7180", accent: "#6fa8f0", warm: "#f0a060", ok: "#62c487",
+    neg: [120, 176, 246], mid: [24, 26, 32], pos: [246, 164, 96], specLo: [24, 26, 32], specHi: [255, 226, 160], sky: [[16, 24, 40], [44, 56, 76]], ground: [[26, 22, 18], [208, 192, 152]] },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+function setFont(ctx, size, bold, mono) { ctx.font = (bold ? "600 " : "") + size + "px " + (mono ? MONO : SANS); }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+function T(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 11.5, o.bold, o.mono);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function para(ctx, s, x, y, w, o) {      // a paragraph, wrapped to a width; returns the y under it
+  setFont(ctx, o.size || 11, o.bold, o.mono);
+  const lh = (o.size || 11) + 4, words = s.split(" "); let line = "";
+  ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillStyle = o.color;
+  for (const word of words) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { ctx.fillText(line, x, y + lh / 2); y += lh; line = word; } else line = next;
+  }
+  if (line) { ctx.fillText(line, x, y + lh / 2); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function rect(ctx, x, y, w, h, fill, stroke, width, dash) {
+  ctx.save();
+  if (fill) { ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash); ctx.strokeRect(x, y, w, h); }
+  ctx.restore();
+}
+function poly(ctx, pts, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1.5; ctx.lineJoin = "round"; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke(); ctx.restore();
+}
+function dot(ctx, x, y, r, fill, stroke) { ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.stroke(); } }
+const rgb = c => "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")";
+const mix = (a, b, t) => [Math.round(a[0] + (b[0] - a[0]) * t), Math.round(a[1] + (b[1] - a[1]) * t), Math.round(a[2] + (b[2] - a[2]) * t)];
+const pack = c => (255 << 24 | c[2] << 16 | c[1] << 8 | c[0]) >>> 0;
+const lutCache = {};
+function lut(kind) {                    // 256 colours: "div" runs from below zero through zero to above, "spec" and "ground" from low to high
+  const key = kind + themeName(); if (lutCache[key]) return lutCache[key];
+  const pal = palette(), out = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    const t = i / 255;
+    out[i] = pack(kind === "div" ? (t < 0.5 ? mix(pal.neg, pal.mid, t * 2) : mix(pal.mid, pal.pos, t * 2 - 1)) : kind === "spec" ? mix(pal.specLo, pal.specHi, t) : mix(pal.ground[0], pal.ground[1], t));
+  }
+  return (lutCache[key] = out);
+}
+const divColour = (pal, v, range) => { const t = clamp(v / range * 0.5 + 0.5, 0, 1); return t < 0.5 ? mix(pal.neg, pal.mid, t * 2) : mix(pal.mid, pal.pos, t * 2 - 1); };
+function picture(w, h, colourAt) {      // an off-screen picture; colourAt(x, y) returns a packed colour
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const ctx = c.getContext("2d"), id = ctx.createImageData(w, h), px = new Uint32Array(id.data.buffer);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) px[y * w + x] = colourAt(x, y);
+  ctx.putImageData(id, 0, 0);
+  return c;
+}
+const signed = (kind, range) => { const L = lut(kind); return v => L[clamp(Math.round((v / range * 0.5 + 0.5) * 255), 0, 255)]; };
+function show(ctx, pal, cnv, x, y, w, h) { ctx.imageSmoothingEnabled = false; ctx.drawImage(cnv, x, y, w, h); rect(ctx, x - 0.5, y - 0.5, w + 1, h + 1, null, pal.edge, 1); }
+const HEAD = 16;
+const head = (ctx, pal, s, x, y, w, colour) => T(ctx, s, x, y + 7, { size: 11.5, bold: true, color: colour || pal.ink, max: w });
+const sub = (ctx, pal, s, x, y, w) => T(ctx, s, x, y + 8, { size: 10.5, color: pal.muted, max: w });
+function flow(items, x0, y0, W, gap) {   // lay blocks out left to right, wrapping to the width; returns the y under them
+  let x = x0, y = y0, rowH = 0;
+  for (const it of items) {
+    if (x > x0 && x + it.w > x0 + W + 0.5) { x = x0; y += rowH + gap; rowH = 0; }
+    it.draw(x, y); x += it.w + gap; rowH = Math.max(rowH, it.h);
+  }
+  return y + rowH;
+}
+const bell = (x, sd) => Math.exp(-x * x / (2 * sd * sd)) / (sd * Math.sqrt(2 * Math.PI));
+// A histogram of 41 bars for values from -4 to 4, with the bell curve of a given spread over it.
+function histogram(ctx, pal, hist, count, sd, x, y, w, h) {
+  rect(ctx, x, y, w, h, pal.face, pal.line, 1);
+  const bw = w / 41, top = Math.max(0.42, bell(0, sd) * 1.08), yOf = d => y + h - 1 - (h - 6) * Math.min(1, d / top);
+  ctx.fillStyle = pal.edge;
+  for (let i = 0; i < 41; i++) { const d = hist[i] / count / 0.2, yy = yOf(d); ctx.fillRect(x + i * bw + 0.5, yy, bw - 1, y + h - 1 - yy); }
+  const pts = []; for (let i = 0; i <= 80; i++) { const v = -4.1 + i * 8.2 / 80; pts.push([x + (v + 4.1) / 8.2 * w, yOf(bell(v, sd))]); }
+  poly(ctx, pts, pal.accent, 1.6);
+  for (const v of [-4, -2, 0, 2, 4]) T(ctx, String(v), x + (v + 4.1) / 8.2 * w, y + h + 8, { size: 10, color: pal.muted, align: "center" });
+  return y + h + 16;
+}
+
+// ---- Step 1: the random tile ----
+function mTile(ctx, pal, D, P, x, y, W, narrow) {
+  const R = D.tile.R, col = signed("div", 3), k = narrow ? 2 : 3, size = N2 * k, cell = narrow ? 26 : 22, rw = narrow ? W : W - size - 14, hh = narrow ? 150 : 112;
+  return flow([
+    { w: size, h: HEAD + size + 16, draw: (x, y) => {
+      head(ctx, pal, "The tile: 128 × 128 random numbers", x, y, size);
+      show(ctx, pal, picture(N2, N2, (i, j) => col(R[j * N2 + i])), x, y + HEAD, size, size);
+      rect(ctx, x - 1, y + HEAD - 1, 8 * k + 2, 8 * k + 2, null, pal.ink, 2);
+      sub(ctx, pal, "blue below zero, orange above", x, y + HEAD + size + 2, size);
+    } },
+    { w: rw, h: HEAD + 8 * cell + 20 + HEAD + hh + 50, draw: (x, y) => {
+      head(ctx, pal, "Its top-left corner, enlarged", x, y, rw);
+      for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) {
+        const v = R[j * N2 + i]; rect(ctx, x + i * cell, y + HEAD + j * cell, cell, cell, rgb(divColour(pal, v, 3)));
+        if (P.inside) T(ctx, v.toFixed(1), x + i * cell + cell / 2, y + HEAD + j * cell + cell / 2 + 0.5, { size: narrow ? 9.5 : 8.5, color: pal.ink, align: "center" });
+      }
+      rect(ctx, x - 0.5, y + HEAD - 0.5, 8 * cell + 1, 8 * cell + 1, null, pal.ink, 1.5);
+      if (!narrow) para(ctx, P.inside ? "8 × 8 of the 16,384 numbers." : "8 × 8 of the 16,384 numbers. “Show the inside” prints them.", x + 8 * cell + 10, y + HEAD, rw - 8 * cell - 10, { size: 10.5, color: pal.muted });
+      else sub(ctx, pal, "8 × 8 of the 16,384 numbers", x, y + HEAD + 8 * cell + 2, rw);
+      const y1 = y + HEAD + 8 * cell + (narrow ? 22 : 10);
+      head(ctx, pal, "How often each value occurs", x, y1, rw);
+      const hist = new Float64Array(41); let m = 0, sq = 0;
+      for (let i = 0; i < R.length; i++) { hist[clamp(Math.round(R[i] * 5) + 20, 0, 40)]++; m += R[i]; sq += R[i] * R[i]; }
+      m /= R.length; D.mean = m; D.variance = sq / R.length - m * m;
+      const yy = histogram(ctx, pal, hist, R.length, 1, x, y1 + HEAD, rw, hh);
+      const y2 = para(ctx, "Bars: this tile. Line: the bell curve with mean 0 and variance 1.", x, yy, rw, { color: pal.muted, size: 10.5 });
+      para(ctx, "Measured here: mean " + f2(m) + ", variance " + f2(D.variance) + ".", x, y2, rw, { color: pal.ink, size: 10.5 });
+    } },
+  ], x, y, W, 14);
+}
+
+// ---- Step 2: shrink, grow back, subtract ----
+function mSubtract(ctx, pal, D, P, x, y, W, narrow) {
+  const t = D.tile, col = signed("div", 3), box = 160, k = 5;
+  const part = (title, colour, src, n, size, note) => ({ w: box, h: HEAD + box + 16, draw: (x, y) => {
+    head(ctx, pal, title, x, y, box, colour);
+    if (size < 32) rect(ctx, x - 0.5, y + HEAD - 0.5, box + 1, box + 1, null, pal.line, 1, [3, 3]);
+    show(ctx, pal, picture(size, size, (i, j) => col(src[j * n + i])), x, y + HEAD, size * k, size * k);
+    sub(ctx, pal, note, x, y + HEAD + box + 2, box);
+  } });
+  const pw = narrow ? W : 428, fw = narrow ? W : 240, ph = 176;
+  const y1 = flow([
+    part("1 · The tile", null, t.R, N2, 32, "32 × 32 of its numbers"),
+    part("2 · Half size", null, t.down, N2 / 2, 16, "the same corner: 16 × 16"),
+    part("3 · Grown back", pal.accent, t.back, N2, 32, "all that half size can hold"),
+    part("4 · What is left", pal.warm, t.left, N2, 32, "1 minus 3: one band"),
+  ], x, y, W, narrow ? 12 : 13.3);
+  return flow([
+    { w: pw, h: HEAD + ph + 4, draw: (x, y) => {
+      head(ctx, pal, "The first row of numbers", x, y, pw);
+      const yy = y + HEAD, mid = yy + ph / 2 - 8, sc = (ph / 2 - 14) / 3.2, xs = i => x + 8 + i * (pw - 16) / 31, ys = v => mid - clamp(v, -3.2, 3.2) * sc;
+      rect(ctx, x, yy, pw, ph - 18, pal.face, pal.line, 1);
+      seg(ctx, x, mid, x + pw, mid, pal.line, 1);
+      const line = (src, colour, width, dash) => poly(ctx, Array.from({ length: 32 }, (_, i) => [xs(i), ys(src[i])]), colour, width, dash);
+      line(t.R, pal.edge, 1.2); line(t.back, pal.accent, 1.8); line(t.left, pal.warm, 1.8);
+      if (P.inside) line(t.T, pal.ok, 1.4, [4, 3]);
+      let lx = x; const key = (s, colour) => { seg(ctx, lx, yy + ph - 8, lx + 14, yy + ph - 8, colour, 2); lx += 18; lx += T(ctx, s, lx, yy + ph - 8, { size: 10.5, color: pal.muted }) + 10; };
+      key("tile", pal.edge); key("grown back", pal.accent); key("what is left", pal.warm); if (P.inside) key(narrow ? "+ copy" : "with the shifted copy added", pal.ok);
+    } },
+    { w: fw, h: HEAD + ph + 4, draw: (x, y) => {
+      head(ctx, pal, "The 32 weights for shrinking", x, y, fw);
+      const yy = y + HEAD, base = yy + 62, st = (fw - 12) / 32;
+      seg(ctx, x, base, x + fw, base, pal.line, 1);
+      A_TAPS.forEach((a, i) => { const cx = x + 6 + (i + 0.5) * st; seg(ctx, cx, base, cx, base - a * 84, pal.ink, 2); dot(ctx, cx, base - a * 84, 1.8, pal.ink); });
+      sub(ctx, pal, "largest: 0.655, twice; they add up to 1", x, yy + 86, fw);
+      head(ctx, pal, "The 4 weights for growing", x, yy + 106, fw);
+      const b2 = yy + 106 + HEAD + 40;
+      seg(ctx, x, b2, x + fw, b2, pal.line, 1);
+      P_TAPS.forEach((p, i) => { const cx = x + 30 + i * 44; seg(ctx, cx, b2, cx, b2 - p * 44, pal.ink, 2); dot(ctx, cx, b2 - p * 44, 2.4, pal.ink); T(ctx, ["¼", "¾", "¾", "¼"][i], cx + 7, b2 - p * 44, { size: 11, color: pal.muted }); });
+    } },
+  ], x, y1 + 8, W, 12);
+}
+
+// ---- Steps 3 and 7: two patterns, their spectra, and where their power lies ----
+function mSpectra(ctx, pal, D, P, x, y, W, narrow, o) {
+  const A = D.A, B = D.B, rw = narrow ? W : 400, cs = lut("spec");
+  const grid = { w: 266, h: 2 * (HEAD + 128 + 16) + 4, draw: (x, y) => {
+    [A, B].forEach((Q, r) => {
+      const yy = y + r * (HEAD + 128 + 20), col = signed("div", 3 * Q.sd);
+      head(ctx, pal, Q.name + (P.inside ? ", at half size" : ""), x, yy, 128, pal[Q.key]);
+      show(ctx, pal, P.inside ? picture(64, 64, (i, j) => col(Q.low[j * Q.S + i])) : picture(128, 128, (i, j) => col(Q.sample(i / 4, j / 4))), x, yy + HEAD, 128, 128);
+      sub(ctx, pal, P.inside ? pct(Q.keep) + " of the spread is left" : "32 × 32 places", x, yy + HEAD + 130, 128);
+      head(ctx, pal, "Its spectrum", x + 138, yy, 128);
+      show(ctx, pal, picture(128, 128, (i, j) => cs[Math.round(Q.spec[j * 128 + i] * 255)]), x + 138, yy + HEAD, 128, 128);
+      for (const half of [16, 32]) rect(ctx, x + 138 + 64 - half + 0.5, yy + HEAD + 64 - half + 0.5, 2 * half, 2 * half, null, pal.muted, 1, [3, 3]);
+      sub(ctx, pal, "dashes: the band", x + 138, yy + HEAD + 130, 128);
+    });
+  } };
+  const right = { w: rw, h: 0, draw: (x, y) => {
+    head(ctx, pal, "Power by wave length, in quarter octaves", x, y, rw);
+    const cx = x + 30, cw = rw - 36, cy = y + HEAD + 4, ch = narrow || (o && o.extra) ? 132 : 196, top = Math.ceil(Math.max(...A.hist, ...B.hist) * 20) / 20, bw = cw / BINS;
+    rect(ctx, cx, cy, cw, ch, pal.face, pal.line, 1);
+    rect(ctx, cx + 12 * bw, cy + 1, 4 * bw, ch - 2, pal.soft);
+    T(ctx, "the band", cx + 14 * bw, cy + 9, { size: 10, color: pal.muted, align: "center" });
+    for (const [v, s] of [[0, "0"], [top, pct(top)]]) T(ctx, s, cx - 4, cy + ch - v / top * (ch - 4) - (v ? -5 : 4), { size: 10, color: pal.muted, align: "right" });
+    for (const Q of [B, A]) {
+      const pts = [[cx, cy + ch]];
+      for (let i = 0; i < BINS; i++) { const yy = cy + ch - Q.hist[i] / top * (ch - 4); pts.push([cx + i * bw, yy], [cx + (i + 1) * bw, yy]); }
+      pts.push([cx + cw, cy + ch]);
+      ctx.save(); ctx.globalAlpha = 0.16; ctx.fillStyle = pal[Q.key]; ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.fill(); ctx.restore();
+      poly(ctx, pts.slice(1, -1), pal[Q.key], 1.8);
+    }
+    [32, 16, 8, 4, 2, 1].forEach((v, i) => { seg(ctx, cx + i * 4 * bw, cy + ch, cx + i * 4 * bw, cy + ch + 3, pal.muted, 1); T(ctx, String(v), cx + i * 4 * bw, cy + ch + 10, { size: 10, color: pal.muted, align: "center" }); });
+    T(ctx, "places per wave: long waves on the left, short on the right", cx, cy + ch + 24, { size: 10.5, color: pal.muted, max: cw });
+    // the shares
+    let ty = cy + ch + 42; const c1 = x + 78, cg = (rw - 82) / 3;
+    T(ctx, "Share in", x, ty, { size: 10.5, color: pal.muted, max: 76 });
+    ["longer waves", "in the band", "shorter waves"].forEach((s, i) => T(ctx, s, c1 + (i + 1) * cg, ty, { size: 10.5, color: pal.muted, align: "right", max: cg - 4 }));
+    for (const Q of [A, B]) {
+      ty += 16; T(ctx, Q.short, x, ty, { size: 11, bold: true, color: pal[Q.key] });
+      Q.shares.forEach((v, i) => T(ctx, pct(v), c1 + (i + 1) * cg, ty, { size: 11, color: pal.ink, align: "right" }));
+    }
+    ty = para(ctx, "Computed on this page. The band is waves 2 to 4 places long, measured along the axis where they are shorter.", x, ty + 12, rw, { size: 10.5, color: pal.muted });
+    if (o && o.extra) ty = o.extra(x, ty + 6, rw);
+    right.h = ty - y;
+  } };
+  return flow([grid, right], x, y, W, 14);
+}
+function depthDiagram(ctx, pal, D, P, x, y, w) {
+  head(ctx, pal, "Weights along the normal", x, y, w);
+  const base = y + HEAD + 44, st = Math.min(30, (w / 2 - 20) / 6);
+  [[D.sl.zs, "slice: 3 numbers", pal.warm, 1], [D.sl.zp, "projection: 6", pal.accent, 1]].forEach(([zw, name, colour], r) => {
+    const ox = x + r * (w / 2) + 6 + 3 * st, c0 = Math.round(P.depth);
+    seg(ctx, x + r * (w / 2), base, x + r * (w / 2) + w / 2 - 10, base, pal.line, 1);
+    for (const [k, q] of zw) { const cx = ox + (k - P.depth) * st; seg(ctx, cx, base, cx, base - q * 52, colour, 2.4); dot(ctx, cx, base - q * 52, 2.2, colour); }
+    dot(ctx, ox, base, 3, null, pal.ink);
+    T(ctx, name, x + r * (w / 2), base + 12, { size: 10.5, color: pal.muted, max: w / 2 - 8 });
+  });
+  return base + 22;
+}
+
+// ---- Step 4: reading the tile ----
+function mRead(ctx, pal, D, P, x, y, W, narrow) {
+  const t = D.tile.T, col = signed("div", 2), cell = 38, size = 8 * cell, px = (P.px + 0.5) * cell, py = (P.py + 0.5) * cell, ph = 72;
+  const cross = (x, y) => { seg(ctx, x - 8, y, x + 8, y, pal.ink, 1.5); seg(ctx, x, y - 8, x, y + 8, pal.ink, 1.5); dot(ctx, x, y, 3.5, pal.face, pal.ink); };
+  return flow([
+    { w: size, h: HEAD + size + 6 + ph + 16, draw: (x, y) => {
+      head(ctx, pal, "Nine numbers around the point", x, y, size);
+      for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) rect(ctx, x + i * cell, y + HEAD + j * cell, cell, cell, rgb(divColour(pal, t[j * N2 + i], 2)));
+      for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) {
+        const w = D.wx[i] * D.wy[j], cx = x + (D.mx - 1 + i + 0.5) * cell, cy = y + HEAD + (D.my - 1 + j + 0.5) * cell;
+        if (P.inside) T(ctx, w.toFixed(2).replace(/^0/, ""), cx, cy + 0.5, { size: 11, bold: true, color: pal.ink, align: "center" });
+        else dot(ctx, cx, cy, 1 + 20 * Math.sqrt(w), null, pal.ink);
+      }
+      rect(ctx, x + (D.mx - 1) * cell, y + HEAD + (D.my - 1) * cell, 3 * cell, 3 * cell, null, pal.ink, 2);
+      rect(ctx, x - 0.5, y + HEAD - 0.5, size + 1, size + 1, null, pal.edge, 1);
+      cross(x + px, y + HEAD + py);
+      // the weight curves across, on the same scale as the columns above
+      const yy = y + HEAD + size + 6, xs = u => x + (u + 0.5) * cell, ys = v => yy + ph - 5 - v * (ph - 12) / 0.75;
+      rect(ctx, x, yy, size, ph, pal.face, pal.line, 1);
+      for (let c = 0; c < 8; c++) {
+        const hot = Math.abs(c - D.mx) <= 1, pts = [];
+        for (let q = 0; q <= 48; q++) { const u = c - 1.5 + q / 16; if (u >= -0.5 && u <= 7.5) pts.push([xs(u), ys(quad(u - c))]); }
+        poly(ctx, pts, hot ? pal.accent : pal.edge, hot ? 2 : 1);
+      }
+      seg(ctx, xs(P.px), yy + 2, xs(P.px), yy + ph - 2, pal.ink, 1, [3, 3]);
+      D.wx.forEach(w => dot(ctx, xs(P.px), ys(w), 3.2, pal.accent, pal.ink));
+      sub(ctx, pal, "one weight curve per column; the point takes three heights", x, yy + ph + 2, size);
+    } },
+    { w: size, h: HEAD + size + 6 + ph + 16, draw: (x, y) => {
+      head(ctx, pal, "The same corner, read smoothly", x, y, size);
+      show(ctx, pal, picture(size, size, (i, j) => col(read2D(t, N2, (i + 0.5) / cell - 0.5, (j + 0.5) / cell - 0.5))), x, y + HEAD, size, size);
+      cross(x + px, y + HEAD + py);
+      let yy = y + HEAD + size + 8;
+      yy = para(ctx, "Weights across: " + D.wx.map(f2).join(" + ") + " = 1", x, yy, size, { size: 11, color: pal.ink });
+      yy = para(ctx, "Weights down: " + D.wy.map(f2).join(" + ") + " = 1", x, yy, size, { size: 11, color: pal.ink });
+      yy = para(ctx, "Value at the point: " + f2(D.value), x, yy, size, { size: 11, color: pal.ink, bold: true });
+      para(ctx, (P.inside ? "Each number's weight is one of each, multiplied." : "A bigger ring is a bigger weight.") + " Blue is below zero, orange above.", x, yy + 2, size, { size: 10.5, color: pal.muted });
+    } },
+  ], x, y, W, narrow ? 12 : 40);
+}
+
+// ---- Step 5: bands, and a spread known before drawing ----
+function mBands(ctx, pal, D, P, x, y, W, narrow) {
+  const M = D.sum, t = D.tile.T, col1 = signed("div", 1.6), col = signed("div", 3), aw = narrow ? W : 118, hw = narrow ? W : 280, wmax = Math.max(1, ...M.w);
+  const thumb = b => picture(64, 64, (i, j) => { const d = 32 >> b; return col1(read2D(t, N2, i / d + M.sh[b][0], j / d + M.sh[b][1])); });
+  return flow([
+    { w: aw, h: narrow ? HEAD + 64 + 30 : HEAD + 5 * 71, draw: (x, y) => {
+      head(ctx, pal, narrow ? "Five bands, each with a weight" : "Bands × weights", x, y, aw);
+      for (let b = 0; b < BANDS5; b++) {
+        const bx = narrow ? x + b * (64 + (W - 320) / 4) : x, by = narrow ? y + HEAD : y + HEAD + b * 71;
+        show(ctx, pal, thumb(b), bx, by, 64, 64);
+        if (narrow) { rect(ctx, bx, by + 68, 64 * M.w[b] / wmax, 6, pal.accent); T(ctx, "× " + f2(M.w[b]), bx, by + 84, { size: 10.5, color: pal.ink }); }
+        else { rect(ctx, bx + 70, by + 4, 44 * M.w[b] / wmax, 8, pal.accent); T(ctx, "× " + f2(M.w[b]), bx + 70, by + 24, { size: 11, color: pal.ink }); T(ctx, (32 >> b) + " px", bx + 70, by + 40, { size: 10, color: pal.muted }); T(ctx, "apart", bx + 70, by + 52, { size: 10, color: pal.muted }); }
+      }
+    } },
+    { w: 256, h: HEAD + 256 + 16, draw: (x, y) => {
+      head(ctx, pal, P.norm ? "The sum, scaled to a spread of 1" : "The sum, as it comes", x, y, 256);
+      show(ctx, pal, picture(256, 256, (i, j) => col(M.img[j * 256 + i])), x, y + HEAD, 256, 256);
+      sub(ctx, pal, "the colours run from −3 to 3", x, y + HEAD + 258, 256);
+    } },
+    { w: hw, h: HEAD + 150 + 110, draw: (x, y) => {
+      head(ctx, pal, "Values of the sum", x, y, hw);
+      let yy = histogram(ctx, pal, M.hist, M.img.length, M.expected, x, y + HEAD, hw, 150);
+      yy = para(ctx, "Bars: this picture. Line: the bell curve expected before drawing.", x, yy, hw, { size: 10.5, color: pal.muted });
+      yy = para(ctx, "Squared weights, summed: " + f2(M.w2) + ". Expected spread: √(0.265 × " + f2(M.w2) + ") = " + f2(M.raw) + (P.norm ? ", and 1 after dividing by it." : "."), x, yy + 4, hw, { size: 11, color: pal.ink });
+      para(ctx, "Measured in this picture: " + f2(M.measured) + " (computed here).", x, yy + 2, hw, { size: 11, color: pal.ink });
+    } },
+  ], x, y, W, 13);
+}
+
+// ---- Step 6: a plane to the horizon ----
+function scene(P, D, kind, w, h, pal) {
+  const t = D.tile.T, ps = perlinSeed(P.seed), n = SCENE.last - SCENE.first + 1, sh = bandShifts(P.seed + "/plane", n), horizon = Math.round(h * 0.15), f = 0.9 * w, camZ = P.cam * 0.01;
+  const amp = Math.sqrt(VAR2 / D.sp.P.variance), early = kind === "P" ? P.early : 0, ground = lut("ground"), wt = [], dist = [];
+  let w2 = 0; for (let i = 0; i < n; i++) { wt.push(Math.pow(SCENE.gain, i)); w2 += wt[i] * wt[i]; dist.push(Math.pow(2, -(SCENE.first + i))); }
+  const norm = 1 / Math.sqrt(VAR2 * w2), act = new Float64Array(n), odd = pal.neg, even = pal.pos;
+  return picture(w, h, (x, y) => {
+    const dy = y + 0.5 - horizon;
+    if (dy <= 0) return pack(mix(pal.sky[0], pal.sky[1], (y + 0.5) / horizon));
+    if (x === 0) { const zr = f / dy, foot = Math.max(zr / f, zr * zr / f); for (let i = 0; i < n; i++) act[i] = fadeOf(dist[i] / foot, early) * wt[i]; }
+    const wx = (x + 0.5 - w / 2) / dy, wz = f / dy + camZ;
+    let s = 0, finest = -1;
+    for (let i = 0; i < n; i++) {
+      if (!act[i]) continue;
+      finest = i;
+      if (P.inside) continue;
+      s += act[i] * (kind === "W" ? read2D(t, N2, wx / dist[i] + sh[i][0], wz / dist[i] + sh[i][1]) : amp * perlin2D(wx / (dist[i] * CELL) + sh[i][0], wz / (dist[i] * CELL) + sh[i][1], ps + i, 0));
+    }
+    if (P.inside) return finest < 0 ? pack(pal.mid) : pack(mix(pal.mid, finest % 2 ? odd : even, 0.25 + 0.75 * act[finest] / wt[finest]));
+    return ground[clamp(Math.round((s * norm / 5 + 0.5) * 255), 0, 255)];
+  });
+}
+function mHorizon(ctx, pal, D, P, x, y, W, narrow) {
+  const pw = narrow ? W : 236, ph = narrow ? 200 : 330, rw = narrow ? W : 182, tr = D.tr, e = P.early;
+  const how = e === 0 ? "dropped at the same size" : "dropped " + Math.abs(e) + (Math.abs(e) === 1 ? " octave " : " octaves ") + (e > 0 ? "early" : "late");
+  const one = (kind, title, note, key) => ({ w: pw, h: HEAD + ph + 16, draw: (x, y) => {
+    head(ctx, pal, title, x, y, pw, pal[key]);
+    show(ctx, pal, memo(["sc", kind, P.seed, P.cam, P.inside, kind === "P" ? P.early : 0, pw, ph, themeName()].join("|"), () => scene(P, D, kind, pw, ph, pal)), x, y + HEAD, pw, ph);
+    sub(ctx, pal, P.inside ? "stripes: the finest band still drawn" : note, x, y + HEAD + ph + 2, pw);
+  } });
+  return flow([
+    one("W", "Wavelet noise", "bands dropped at the pixel size", "accent"),
+    one("P", "Perlin noise", "octaves " + how, "warm"),
+    { w: rw, h: 0, draw(x, y) {
+      head(ctx, pal, "The trade, measured here", x, y, rw);
+      const cx = x + 26, cy = y + HEAD + 4, cw = rw - 32, ch = 150, xmax = 0.5, xs = v => cx + Math.min(1, v / xmax) * cw, ys = v => cy + ch - Math.min(1, v) * ch;
+      rect(ctx, cx, cy, cw, ch, pal.face, pal.line, 1);
+      for (const v of [0, 0.5, 1]) T(ctx, pct(v), cx - 4, ys(v) + (v === 1 ? 5 : v ? 0 : -4), { size: 10, color: pal.muted, align: "right" });
+      for (const v of [0, 0.25, 0.5]) T(ctx, pct(v), xs(v), cy + ch + 9, { size: 10, color: pal.muted, align: v ? (v === 0.5 ? "right" : "center") : "left" });
+      poly(ctx, tr.P.map(q => [xs(q.fine), ys(q.kept)]), pal.warm, 1.8);
+      poly(ctx, tr.W.map(q => [xs(q.fine), ys(q.kept)]), pal.accent, 1.8, [4, 3]);
+      dot(ctx, xs(D.perlin.fine), ys(D.perlin.kept), 4.5, pal.warm, pal.ink);
+      dot(ctx, xs(tr.here.fine), ys(tr.here.kept), 4.5, pal.accent, pal.ink);
+      T(ctx, "↑ finest detail still drawn", cx + 4, cy + 10, { size: 10, color: pal.muted, max: cw - 8 });
+      T(ctx, "too fine for the pixels →", cx + cw - 4, cy + ch - 9, { size: 10, color: pal.muted, align: "right", max: cw - 8 });
+      let ty = cy + ch + 22;
+      ty = para(ctx, "Wavelet: " + pct(tr.here.kept) + " drawn, " + pct(tr.here.fine) + " too fine.", x, ty, rw, { size: 11, color: pal.accent, bold: true });
+      ty = para(ctx, "Perlin, " + how.replace("dropped ", "") + ": " + pct(D.perlin.kept) + " drawn, " + pct(D.perlin.fine) + " too fine.", x, ty + 2, rw, { size: 11, color: pal.warm, bold: true });
+      this.h = para(ctx, "Up and left is better. Lines: every setting of the slider (Perlin) and the same shift applied to wavelet noise (dashed). Averaged over distance.", x, ty + 4, rw, { size: 10.5, color: pal.muted }) - y;
+    } },
+  ], x, y, W, 13);
+}
+
+const MAIN = [mTile, mSubtract, mSpectra, mRead, mBands, mHorizon, (ctx, pal, D, P, x, y, W, narrow) => mSpectra(ctx, pal, D, P, x, y, W, narrow, { extra: (x, y, w) => depthDiagram(ctx, pal, D, P, x, y, w) })];
+const HEADLINE = ["128 × 128 random numbers", "Random tile, minus what half size can hold", "A band of wavelet noise beside Perlin noise", "Quadratic weights over 3 × 3 numbers", "Five bands, summed", "Bands dropped at the pixel size", "A plane through a 3D tile"];
+function draw(canvas, P, o) {
+  const t1 = performance.now(), pal = palette(), narrow = !!o.narrow, width = narrow ? 372 : 700, s = P.step, D = derive(P), pad = narrow ? 6 : 10;
+  const go = ctx => {
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    T(ctx, (narrow ? "" : "Seed “" + P.seed + "” · ") + HEADLINE[s], pad, 13, { size: 12, bold: true, color: pal.ink, max: width - 2 * pad - 84 });
+    T(ctx, "step " + (s + 1) + " of " + STEPS.length, width - pad, 13, { size: 12, color: pal.muted, align: "right" });
+    return MAIN[s](ctx, pal, D, P, pad, 28, width - 2 * pad, narrow) + 6;
+  };
+  canvas.width = width; canvas.height = narrow ? 1500 : 450;
+  const height = go(canvas.getContext("2d"));
+  if (narrow) { canvas.height = Math.ceil(clamp(height, 260, 1500)); go(canvas.getContext("2d")); }   // measured once, then drawn at its own height
+  return { D, ms: performance.now() - t1, bottom: height };
+}
+// Gallery: the five bands of step 5 from another seed, small.
+function drawMini(canvas, text) {
+  const M = sumFor(text, DEFAULTS.gain, true, 128), col = signed("div", 3);
+  canvas.width = 128; canvas.height = 128;
+  canvas.getContext("2d").drawImage(picture(128, 128, (i, j) => col(M.img[j * 128 + i])), 0, 0);
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the numbers behind the step.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function renderSide(D) {
+  const box_ = $("side"), s = state.step, P = state, pal = palette();
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  const add = (css, text, wide) => { const li = el("li"), sw = el("span", null, "sw" + (wide ? " wide" : "")); sw.style.background = css; li.append(sw, el("span", text)); lg.append(li); };
+  const ramp = "linear-gradient(90deg," + rgb(pal.neg) + "," + rgb(pal.mid) + "," + rgb(pal.pos) + ")";
+  if (s !== S.HORIZON || P.inside) add(s === S.HORIZON ? "linear-gradient(90deg," + rgb(pal.neg) + " 50%," + rgb(pal.pos) + " 50%)" : ramp, s === S.HORIZON ? "Finest band drawn, odd and even" : "Below zero, zero, above", true);
+  if (s === S.HORIZON && !P.inside) add("linear-gradient(90deg," + rgb(pal.ground[0]) + "," + rgb(pal.ground[1]) + ")", "Ground: low to high", true);
+  if (s === S.SPECTRUM || s === S.SLICE) add("linear-gradient(90deg," + rgb(pal.specLo) + "," + rgb(pal.specHi) + ")", "Spectrum: little to much power", true);
+  if (s === S.SUBTRACT) { add(pal.accent, "Grown back"); add(pal.warm, "What is left"); }
+  if (s === S.SPECTRUM || s === S.HORIZON) { add(pal.accent, "Wavelet noise"); add(pal.warm, "Perlin noise"); }
+  if (s === S.SLICE) { add(pal.warm, "Slice"); add(pal.accent, "Projection"); }
+  if (s === S.READ) add(pal.accent, "The three curves in use");
+  if (s === S.BANDS || s === S.TILE) add(pal.accent, "Expected bell curve");
+  box_.append(lg);
+  const p = t => box_.append(el("p", t));
+  box_.append(el("h3", "This picture"));
+  const t = D.tile;
+  if (s === S.TILE) { p("16,384 numbers from the seed “" + P.seed + "”. Mean " + f2(D.mean) + ", variance " + f2(D.variance) + " (computed here)."); }
+  if (s === S.SUBTRACT) {
+    let a = 0, b = 0; for (let i = 0; i < t.left.length; i++) { a += t.left[i] * t.left[i]; b += t.T[i] * t.T[i]; }
+    p("Variance of the numbers: 1 in the tile, " + f2(a / t.left.length) + " in what is left, " + f2(b / t.T.length) + " after the copy shifted by " + t.shift + " places is added (computed here).");
+  }
+  if (s === S.SPECTRUM) { p("In the band: wavelet " + pct(D.A.shares[1]) + ", Perlin " + pct(D.B.shares[1]) + " of the power (computed here)."); p("The Perlin cell is " + CELL + " places wide, this page's choice, so that both peak at the same wave length."); }
+  if (s === S.READ) p("Point at " + P.px.toFixed(2) + " across and " + P.py.toFixed(2) + " down. Value " + f2(D.value) + ", from the numbers of places " + (D.mx - 1) + " to " + (D.mx + 1) + " across and " + (D.my - 1) + " to " + (D.my + 1) + " down.");
+  if (s === S.BANDS) { p("Weights " + D.sum.w.map(f2).join(", ") + ". Expected spread " + f2(D.sum.expected) + ", measured " + f2(D.sum.measured) + " (computed here)."); p("The coarsest band has only 8 numbers across the picture, so the measured spread moves a little with the seed."); }
+  if (s === S.HORIZON) {
+    p("Eleven bands of equal weight; one noise value per pixel.");
+    p("Wavelet: " + pct(D.tr.here.kept) + " of the finest detail drawn, " + pct(D.tr.here.fine) + " too fine. Perlin: " + pct(D.perlin.kept) + " and " + pct(D.perlin.fine) + ". Both are this page's measures, computed from the spectra of step 3.");
+  }
+  if (s === S.SLICE) {
+    p("Plane at depth " + P.depth + " in a 64 × 64 × 64 tile. Longer waves than the band: slice " + pct(D.A.shares[0]) + ", projection " + pct(D.B.shares[0]) + " of the power (computed here).");
+    p("Variance: slice " + f2(D.A.variance) + " (the paper: 0.210), projection " + f2(D.B.variance) + " (the paper: 0.296).");
+  }
+  if (!P.inside) return;
+  box_.append(el("h3", "Inside"));
+  if (s === S.TILE) p("First numbers of the tile: " + Array.from(t.R.subarray(0, 8)).map(v => v.toFixed(3)).join(", ") + ". The generator is this page's own: a hash of the seed, mulberry32 and the Box–Muller transform.");
+  if (s === S.SUBTRACT) p("The dashed line is the tile that the later steps read: what is left, plus a copy of it shifted by " + t.shift + " places along each axis.");
+  if (s === S.SPECTRUM || s === S.SLICE) p("Each picture is averaged with the quadratic weights at twice the spacing, which is what a tile of half the size could hold. Left of the spread: " + D.A.short.toLowerCase() + " " + pct(D.A.keep) + ", " + D.B.short.toLowerCase() + " " + pct(D.B.keep) + " (computed here).");
+  if (s === S.READ) p("Weights across: " + D.wx.map(f2).join(", ") + ". Down: " + D.wy.map(f2).join(", ") + ". Each of the nine numbers is weighted by the product of one of each.");
+  if (s === S.BANDS) p("Each band is the tile read with its numbers 32, 16, 8, 4 and 2 pixels apart, moved by a seeded shift so that the bands don't line up.");
+  if (s === S.HORIZON) p("Each stripe is the ground on which one band is the finest still drawn; it fades towards the far edge of its stripe. Perlin's stripes move with the slider.");
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  const flag = k => (q.has(k) ? q.get(k) === "1" : DEFAULTS[k]);
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.px = Math.round(numq("px", 1, 6) * 20) / 20;
+  state.py = Math.round(numq("py", 1, 6) * 20) / 20;
+  state.gain = Math.round(numq("gain", 0.3, 1.4) * 20) / 20;
+  state.early = Math.round(numq("early", -1, 2) * 4) / 4;
+  state.cam = Math.round(numq("cam", 0, 60));
+  state.depth = Math.round(numq("depth", 0, 16) * 4) / 4;
+  state.norm = flag("norm");
+  state.inside = flag("inside");
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, px: state.px, py: state.py, gain: state.gain, norm: state.norm ? 1 : 0, early: state.early, cam: state.cam, depth: state.depth, inside: state.inside ? 1 : 0 });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "Bell-curve numbers from the seed, each unrelated to its neighbours.",
+  "Take away all that a half-size tile can hold, and one band of detail is left.",
+  "The wavelet band stays in its ring; Perlin noise spreads to longer and shorter waves.",
+  "Nine numbers, weighted by pieces of parabolas that always add up to 1.",
+  "The weights give the spread of the sum before anything is drawn.",
+  "Each band is dropped at the pixel size; Perlin octaves dropped early lose detail in the distance.",
+  "A slice lets long waves back in; six numbers along the normal keep them out.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["seed", "inside"], ["seed", "inside"], ["inside", "seed"], ["px", "py"], ["gain", "norm"], ["early", "cam"], ["depth", "inside"]];
+const CREDIT = ["Cook and DeRose, Wavelet Noise", "(SIGGRAPH 2005)"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm"> ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+const WORDS = ["pebble", "moss", "ember", "tide", "quartz", "fern", "dune", "slate", "lichen", "cinder", "brine", "thistle"];
+let galleryTimer = 0, renderCount = 0, galleryFor = "";
+function drawGallery() {
+  const box_ = $("gallery"), key = state.seed + "|" + themeName();
+  if (key === galleryFor) return;
+  galleryFor = key;
+  box_.textContent = "";
+  for (const name of WORDS.filter(w => w !== state.seed).slice(0, 8)) {
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + name);
+    const cv = document.createElement("canvas");
+    drawMini(cv, name);
+    const label = document.createElement("span");
+    label.textContent = name;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = name; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+  }
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+const INSIDE_TEXT = ["print the numbers of the corner", "the tile after the shifted copy is added", "both pictures as a half-size tile would hold them", "the nine weights as numbers", "how the bands are placed", "which band is the finest still drawn", "both pictures as a half-size tile would hold them"];
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const { D, ms } = draw(view, state, { narrow: state.narrow });
+  renderSide(D);
+  const s = state.step, [, title_, text_] = STEPS[s], e = state.early;
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title_;
+  $("stepText").textContent = text_;
+  const how = e === 0 ? "at the same size" : Math.abs(e) + (Math.abs(e) === 1 ? " octave " : " octaves ") + (e > 0 ? "early" : "late");
+  const what = [
+    () => "A tile of 128 by 128 random numbers from the seed " + state.seed + ", its top-left corner of 8 by 8 numbers enlarged, and a histogram of the values against a bell curve: mean " + f2(D.mean) + ", variance " + f2(D.variance),
+    () => "Four pictures of the same corner: the random tile, the tile at half size, the half-size tile grown back, and the tile minus the grown-back tile; under them the first row of numbers as three lines, and the 32 weights for shrinking and 4 weights for growing",
+    () => "A band of wavelet noise and a Perlin noise, each beside its spectrum, and a chart of power by wave length. In the band of waves 2 to 4 places long: wavelet " + pct(D.A.shares[1]) + ", Perlin " + pct(D.B.shares[1]) + "; in longer waves: " + pct(D.A.shares[0]) + " and " + pct(D.B.shares[0]) + "; in shorter waves: " + pct(D.A.shares[2]) + " and " + pct(D.B.shares[2]) + ", all computed on this page",
+    () => "A corner of the tile as squares with a point at " + state.px.toFixed(2) + " across and " + state.py.toFixed(2) + " down and the nine numbers around it marked, the same corner read smoothly, with the value " + f2(D.value) + " at the point, and the weight curves along one axis: " + D.wx.map(f2).join(", "),
+    () => "Five bands with the weights " + D.sum.w.map(f2).join(", ") + ", their sum" + (state.norm ? " scaled to a spread of 1" : ", not scaled") + ", and a histogram of the sum against the bell curve expected before drawing: expected spread " + f2(D.sum.expected) + ", measured " + f2(D.sum.measured),
+    () => "Two pictures of a plane that runs to the horizon, one textured with wavelet noise and one with Perlin noise whose octaves are dropped " + how + (state.inside ? ", drawn as stripes that show the finest band still drawn" : "") + ", and a plot of this page's measure: wavelet " + pct(D.tr.here.kept) + " of the finest detail drawn and " + pct(D.tr.here.fine) + " too fine for the pixels, Perlin " + pct(D.perlin.kept) + " and " + pct(D.perlin.fine),
+    () => "A flat slice through a 3D band of wavelet noise at depth " + state.depth + " and the same band projected onto the plane, each beside its spectrum, and a chart of power by wave length. In waves longer than the band: slice " + pct(D.A.shares[0]) + ", projection " + pct(D.B.shares[0]) + " of the power, computed on this page",
+  ][s]();
+  view.setAttribute("aria-label", what + ". Step " + (s + 1) + ": " + title_ + (state.inside && s !== S.HORIZON ? ", with the inside shown: " + INSIDE_TEXT[s] : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  const any = (...list) => list.some(q => q >= state.lo && q <= state.hi);
+  $("pxLabel").hidden = $("pyLabel").hidden = state.embed && !any(S.READ);
+  $("gainLabel").hidden = $("normLabel").hidden = state.embed && !any(S.BANDS);
+  $("earlyLabel").hidden = $("camLabel").hidden = state.embed && !any(S.HORIZON);
+  $("depthLabel").hidden = state.embed && !any(S.SLICE);
+  if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  $("px").value = state.px; $("pxOut").textContent = state.px.toFixed(2);
+  $("py").value = state.py; $("pyOut").textContent = state.py.toFixed(2);
+  $("gain").value = state.gain; $("gainOut").textContent = state.gain.toFixed(2);
+  $("early").value = e; $("earlyOut").textContent = e === 0 ? "0" : (e > 0 ? "" : "−") + Math.abs(e) + " oct.";
+  $("cam").value = state.cam; $("camOut").textContent = "+" + (state.cam * 0.01).toFixed(2);
+  $("depth").value = state.depth; $("depthOut").textContent = state.depth.toFixed(2);
+  $("norm").checked = state.norm;
+  $("inside").checked = state.inside;
+  $("insideText").textContent = "Show the inside (this step: " + INSIDE_TEXT[s] + ")";
+  $("budget").textContent = "Seed “" + state.seed + "” · " + (s === S.SLICE ? "tile of 64 × 64 × 64 numbers" : "tile of 128 × 128 numbers") + (s === S.HORIZON ? " · 11 bands, one value per pixel" : "");
+  $("summary").textContent = "computed and drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 150);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  const go = d => { state.step = clamp(state.step + d, state.lo, state.hi); update(); };
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  const setSeed = text => { state.seed = text; update(); };
+  $("reroll").addEventListener("click", () => {
+    // A new seed name. Only this choice isn't seeded.
+    const r = crypto.getRandomValues(new Uint32Array(2));
+    setSeed(WORDS[r[0] % WORDS.length] + "-" + (r[1] % 900 + 100));
+  });
+  $("seed").addEventListener("change", e => { setSeed(e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  for (const id of ["px", "py", "gain", "early", "cam", "depth"]) $(id).addEventListener("input", e => { state[id] = parseFloat(e.target.value); update(); });
+  $("norm").addEventListener("change", e => { state.norm = e.target.checked; update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this picture"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

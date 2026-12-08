@@ -48,6 +48,14 @@ Ridged noise has its crests where the underlying noise crosses zero, so it forms
 
 </div>
 
+Octaves finer than a pixel can't be drawn, and keeping them makes the picture alias. A band of Perlin noise holds a much wider range of frequencies than its octave, so the band at the pixel size holds both detail that should be drawn and detail too fine to draw: leaving it out loses detail, keeping it aliases, and film production fades bands out early, so detail disappears into the distance. Wavelet noise builds each band from a tile of random numbers minus a shrunk and regrown copy of itself, which leaves almost nothing outside the band, so a band can be dropped where it becomes too fine. The paper also shows that a flat slice through 3D noise is not limited to one band even when the 3D noise is, and projects the noise onto the surface instead ([Cook and DeRose, Wavelet Noise](https://research.pixar.com/docs/2005.SiggraphPapers.CD.pdf)). On the demo's plane to the horizon the gain it measures is moderate: about 1.2 times as much fine detail for the same aliasing.
+
+<div class="demo" data-demo="wavelet-noise" data-step="6" data-steps="1-7" markdown>
+
+[Interactive demo: noise that keeps to its band, steps 1 to 7](../demos/wavelet-noise.html#step=6&steps=1-7)
+
+</div>
+
 Noise doesn't have to be a height. In a flow field, a grid of angles laid over a picture, each noise value becomes an angle, and a curve is drawn by reading the angle under it, taking a small step that way, and reading again. Because the noise is continuous, the curves bend smoothly and don't cross; rounding the angles to a few directions gives sharp bends instead. Tyler Hobbs, who uses flow fields in much of his generative art, finds Perlin noise overdone for this and recommends inventing other ways to set the angles ([Hobbs, Flow Fields](https://www.tylerxhobbs.com/words/flow-fields)).
 
 <div class="demo" data-demo="flow-fields" data-step="4" data-steps="3-7" markdown>
