@@ -51,7 +51,15 @@ The third demo goes back to the oldest generator in this list, Ballblazer's riff
 
 </div>
 
-The fourth demo follows a patent for music that changes only where its composer allows, with a fight score of its own. The composer marks decision points, places where several actions would sound right; the game sets a value, and at the next decision point whose hook matches it the music jumps, brings a part in or changes key. A transition is written from points in the fight to victory music and another to defeat music, so the change sounds composed rather than cut ([Land and McConnell, US patent 5,315,057](https://patents.google.com/patent/US5315057A/en)).
+The fourth demo takes a second technique from the same paper, stochastic binary subdivision, with a kit, a melody and sounds of its own. A bar is split in two, and each half again, with a set chance, down to a shortest note, so notes start where a listener expects them and seldom run past a stronger beat. Where several instruments want to play, the one listed first does, and a melody line is either a pitch or a step up or down in a scale ([Langston, 1989](https://www.langston.com/Papers/amc.pdf)).
+
+<div class="demo" data-demo="binary-rhythms" data-step="6" data-steps="1-12" markdown>
+
+[Interactive demo: rhythms made by halving a bar, steps 1 to 12](../../demos/binary-rhythms.html#step=6&steps=1-12)
+
+</div>
+
+The fifth demo follows a patent for music that changes only where its composer allows, with a fight score of its own. The composer marks decision points, places where several actions would sound right; the game sets a value, and at the next decision point whose hook matches it the music jumps, brings a part in or changes key. A transition is written from points in the fight to victory music and another to defeat music, so the change sounds composed rather than cut ([Land and McConnell, US patent 5,315,057](https://patents.google.com/patent/US5315057A/en)).
 
 <div class="demo" data-demo="music-hooks" data-step="5" data-steps="3-6" markdown>
 
