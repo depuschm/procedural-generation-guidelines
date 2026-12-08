@@ -57,6 +57,14 @@ Star Control II shows these costs in one place. Its generator has Park and Mille
 
 </div>
 
+Space Engineers shows what one stream per place costs. Each cell of its asteroid field seeds one stream, and its candidates read from it in turn: a candidate that is vetoed, for example because a planet is there, reads only its position, while a kept one also reads its size, type and seed. So one veto changes every asteroid after it in the cell ([SpaceEngineers repository](https://github.com/KeenSoftwareHouse/SpaceEngineers)). A seed for each candidate, from the cell's seed and the candidate's index, would keep the change to the vetoed candidate ([`SEED-3`](#SEED-3)). The demo shows both, in two dimensions:
+
+<div class="demo" data-demo="recipe-asteroids" data-step="3" data-steps="1-3" markdown>
+
+[Interactive demo: asteroids kept as a recipe, one stream per cell, steps 1 to 3](../demos/recipe-asteroids.html#step=3&steps=1-3)
+
+</div>
+
 Floating-point maths breaks a seed in a quieter way. The basic operations are correctly rounded, but the order of additions, the precision of intermediate results, fused multiply-add, the maths library's sine and the flushing of tiny values to zero can each change the last bit of a result, and an error of one unit in the last place can flip a decision, after which the worlds diverge ([Dawson, Floating-Point Determinism](https://randomascii.wordpress.com/2013/07/16/floating-point-determinism/)). The demo emulates each cause on one seed, magnifying the difference on purpose so that the splits are easy to see; step 9 makes the decisions in integers instead ([`SEED-9`](#SEED-9)):
 
 <div class="demo" data-demo="float-seeds" data-step="2" data-steps="1-10" markdown>

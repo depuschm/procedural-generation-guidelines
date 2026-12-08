@@ -42,6 +42,14 @@ A field made of many shapes can skip most of its evaluations. As of 2015, Dreams
 
 </div>
 
+Space Engineers skips work by block instead. Each asteroid is two filled and two removed shapes whose surfaces noise pushes in and out by at most a set amount, so every shape has bounds. Asked for a block of voxels, the provider marks it empty or full from those bounds without reading any noise, and evaluates sample by sample only the blocks that a surface may cross; the detail noise is read only within 6 m of a surface ([SpaceEngineers repository](https://github.com/KeenSoftwareHouse/SpaceEngineers)). The demo below does this in two dimensions, with shapes and noise of its own ([`DENS-12`](#DENS-12)).
+
+<div class="demo" data-demo="recipe-asteroids" data-step="7" data-steps="6-8" markdown>
+
+[Interactive demo: asteroids kept as a recipe, noise, bounds and levels of detail, steps 6 to 8](../demos/recipe-asteroids.html#step=7&steps=6-8)
+
+</div>
+
 Minecraft's set of functions changes between versions. Java Edition 26.3 (September 2026) replaced `y_clamped_gradient` with `gradient`, renamed `cache_once` to `cache`, removed `cache_2d`, `flat_cache` and `shifted_noise` (the `noise` function gained shift fields instead), and switched evaluation to single precision. Java Edition 26.4, in pre-release now, replaces `interpolated` with `upscale` and adds `domain_warp`. `range_choice` and `spline` remain ([Minecraft Wiki, Density function](https://minecraft.wiki/w/Density_function)).
 
 The demo below builds an overworld in the manner of Minecraft from one density function: splines that turn climate noises into a height offset and a factor, a height bias plus 3D noise, solid wherever the density is above zero, and caves as more terms of the same function.

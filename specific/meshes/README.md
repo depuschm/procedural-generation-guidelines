@@ -30,6 +30,14 @@ A program can build a 3D model in three main ways. It can run modelling operatio
 
 </div>
 
+Space Engineers keeps each asteroid as the recipe for such a field: two filled and two removed noisy shapes drawn from the asteroid's seed. It saves the generator version, the seed and the size, plus the blocks that players changed; every other block is generated again from the recipe when it is read ([SpaceEngineers repository](https://github.com/KeenSoftwareHouse/SpaceEngineers), [`MESH-7`](#MESH-7)). The demo below shows the stored edits, the ores and the table of generator versions in two dimensions, with shapes of its own.
+
+<div class="demo" data-demo="recipe-asteroids" data-step="9" data-steps="9-11" markdown>
+
+[Interactive demo: asteroids kept as a recipe, edits, ores and versions, steps 9 to 11](../../demos/recipe-asteroids.html#step=9&steps=9-11)
+
+</div>
+
 **Models from parts.** Parts need rules for where they attach and which of them go together. Kalogerakis et al. mark slots on each part and learn from examples which parts combine ([Kalogerakis et al.](https://kalo-ai.github.io/papers/ShapeSynthesis/ShapeSynthesis.pdf)), and Borderlands 3's parts list the parts they need and those they exclude ([BLCMods, Borderlands 3 parts](https://github.com/BLCM/BLCMods/wiki/Borderlands-3-Item-and-Weapon-Parts)); the [gun demo](../../demos/borderlands-guns.html) shows weighted parts for each slot. A creature also needs a skeleton. Spore wraps a metaball skin around a spine that the player shapes, and tags each bone with what it can do, so that animations can find hands and mouths on any body ([Rigblocks, slides](https://www.cs.cmu.edu/~ajw/s2007/0248-Rigblocks-slides.pdf), [Hecker et al.](https://www.cse.chalmers.se/edu/year/2011/course/TDA361/Advanced%20Computer%20Graphics/027-hecker%20copy.pdf)). The [walking demo](../../demos/procedural-walk.html) ends with a creature built from a seed.
 
 A generator can make the skeleton too. No Man's Sky's animals start from "blueprints", templates based on the few kinds of skeleton that real animals share, with the length of limbs and the number of vertebrae left to vary, and parts, colours and markings that vary on each blueprint ([Game Informer, Creature Features](https://gameinformer.com/b/features/archive/2014/12/24/a-look-at-no-mans-skys-creature-features), [`MESH-15`](#MESH-15)). The demo below builds animals that way from five templates of its own: proportions drawn within limits, a skin and parts hung on the bones, and a tag on every bone saying what it does, as Spore's bodies have ([Hecker et al., 2008](https://doi.org/10.1145/1360612.1360626)).
