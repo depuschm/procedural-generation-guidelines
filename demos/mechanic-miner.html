@@ -257,6 +257,7 @@
     <ul>
       <li><strong>The engine.</strong> A screen of 18 × 10 tiles of 8 pixels, a player of 6 × 12 pixels, and frames of 16 ms, chosen so that the paper's 64 ms and 256 ms are 4 and 16 frames. Run speed 1 pixel a frame, jump speed 3.5, gravity 0.25 a frame, a speed limit of 8 up or down. The 15 variables and their names are made up for this page, and its search never looks outside them; the paper's search covered a real library, with far more fields.</li>
       <li><strong>Collisions, where the exploits come from.</strong> The player moves in steps of at most one pixel, and a step is blocked when the leading edge of its box would enter a solid tile. A player who is already inside a tile can therefore move within it and out of it. Being inside a tile counts as standing on the floor, a choice made so that an exploit like the one the paper reports could exist here; it is not Flixel's rule. A box with no width or no height, or a negative one, overlaps nothing. Without <code>world.wrapX</code> the left and right screen edges are walls; above and below the screen there is nothing, and a player who leaves that way is gone.</li>
+      <li><strong>The label “collision code”.</strong> This page's own, and not in the paper. A kept candidate gets it when, in any frame of the replay of its shortest solution, the player's box overlaps a block, has a width or a height of zero or less, or has moved since the frame before by more than its speed allows along a straight path that crosses a block; the others are labelled “plays fair”. The last case is a button that writes to <code>player.x</code> or <code>player.y</code>: the engine checks collisions only when the player moves by its speed, so a change of position skips the check. In those frames the player is drawn as an empty, hatched box, for seven frames more after a jump so that it can be seen, and also while a button has switched <code>world.solid</code> off. Going round through joined screen edges is not a jump. The label is worked out from the replay and changes neither the search nor the scores.</li>
       <li><strong>The candidates.</strong> Every variable with every modifier of its type: 11 numbers × 3 and 4 booleans × 1, 37 in all, and step 5 tries them all. The paper picks fields at random and evolves, because it can't try everything.</li>
       <li><strong>No bounce.</strong> <code>player.bounce</code> starts at 0, and doubling, halving or negating 0 gives 0, so no candidate here makes the player bounce. The paper's third mechanic, in its Figure 4, is written as adding 1 to the player's elasticity, a modifier beyond the ones its text lists; this demo keeps to the listed ones.</li>
       <li><strong>The simulated player's actions.</strong> Seven, each held for 4 frames: wait, left, right, jump, jump left, jump right, and the button. A jump is pressed on the first frame only. The paper's five actions are larger steps, which is why its limit is ten of them and this demo's is 60. The actions are tried in a fixed order, so the shortest sequence found is always the same one.</li>
@@ -403,6 +404,34 @@ function move(L, v, axis, d) {
   }
   return 0;
 }
+// For the pictures and the labels only, never for the engine: is the player somewhere a stricter engine would not allow?
+// "size": the box has a width or a height of zero or less. "off": it overlaps a block while world.solid is false.
+// "in": it overlaps a block that is solid. "jump": since the frame before (prev), its position changed by more than
+// its speed allows, and the straight path between the two positions crosses a block. "" otherwise.
+// A block is a tile drawn as solid, whatever world.solid says.
+function overBlock(L, x, y, w, h, wrap) {
+  const c0 = Math.floor(x / TILE), c1 = Math.ceil((x + w) / TILE) - 1;
+  const r0 = Math.max(0, Math.floor(y / TILE)), r1 = Math.min(ROWS - 1, Math.ceil((y + h) / TILE) - 1);
+  for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+    let cc = c;
+    if (cc < 0 || cc >= COLS) { if (!wrap) continue; cc = ((cc % COLS) + COLS) % COLS; }
+    if (L.tiles[r * COLS + cc] === SOLID) return true;
+  }
+  return false;
+}
+function looseKind(L, v, prev) {
+  const w = v[PW], h = v[PH], wrap = v[WRAP] !== 0;
+  if (!(w > 0 && h > 0)) return "size";
+  if (overBlock(L, v[X], v[Y], w, h, wrap)) return v[SOLIDS] !== 0 ? "in" : "off";
+  if (!prev || v[ALIVE] === 0) return "";
+  let dx = v[X] - prev[X];
+  const dy = v[Y] - prev[Y];
+  if (wrap) dx -= Math.round(dx / WPX) * WPX;               // joined edges: going round is not a jump
+  if (Math.abs(dx) <= Math.abs(v[RUN]) + 0.01 && Math.abs(dy) <= Math.abs(v[MAXFALL]) + 0.01) return "";   // an ordinary, checked move
+  const n = Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)));
+  for (let i = 1; i < n; i++) if (overBlock(L, v[X] - dx * i / n, v[Y] - dy * i / n, w, h, wrap)) return "jump";
+  return "";
+}
 // One frame. dir is -1, 0 or +1 (the direction keys) and jump says whether the jump key was pressed this frame.
 function frame(L, v, dir, jump) {
   if (v[ALIVE] === 0) return;
@@ -539,6 +568,20 @@ function replay(L, trace, react, mech) {
     won = act(L, v, trace[k], react, mech, () => { frames.push(Float64Array.from(v)); acts.push(k); });
   }
   return { frames, acts, won, dead: v[ALIVE] === 0, trace, react };
+}
+
+// In how many frames of a replay is the player inside a block, without a size, or just across a block in one jump? More than none: the run "uses the collision code".
+function collisionFrames(L, rep) {
+  let n = 0;
+  rep.frames.forEach((v, i) => { if (looseKind(L, v, rep.frames[i - 1])) n++; });
+  return n;
+}
+// What the picture shows at frame f of a replay: the same, and a jump stays shown for the 7 frames after it, to be seen.
+function shownKind(L, rep, f) {
+  const i = Math.min(f, rep.frames.length - 1), now = looseKind(L, rep.frames[i], rep.frames[i - 1]);
+  if (now) return now;
+  for (let j = i - 1; j > 0 && j >= i - 7; j--) if (looseKind(L, rep.frames[j], rep.frames[j - 1]) === "jump") return "jump";
+  return "";
 }
 
 // ---------------------------------------------------------------------------
@@ -706,15 +749,15 @@ const STEPS = [
   ["Engine", "A small engine and its variables",
     "A tiny platform game: the player runs, jumps and falls on a grid of tiles. Everything the engine knows is a short list of named variables, shown beside the picture. That list is all that reflection gave Mechanic Miner: the fields in the game's code, with no idea what any of them means. The paper's game was written with the Flixel-Android library; this engine, its 15 variables and their names are the demo's own. Press Play: the player can't get past the wall."],
   ["Mechanic", "A mechanic is a button that changes one variable",
-    "Pick one variable and one modifier: double it, halve it or multiply it by −1 if it is a number, invert it if it is true or false. That is the whole set the paper lists. The first press of the button applies the modifier and the second undoes it. Nobody tells the generator what a button means: most candidates do nothing useful, and a few do. Choose another one and press Play."],
+    "Pick one variable and one modifier: double it, halve it or multiply it by −1 if it is a number, invert it if it is true or false. That is the whole set the paper lists. The first press of the button applies the modifier and the second undoes it. Nobody tells the generator what a button means: most candidates do nothing useful, and a few do. Where the player passes through a block or stands inside one, that is this engine's collision code, loose on purpose, the kind of exploit the paper reports in its own game; the player is then drawn hatched. Choose another one and press Play."],
   ["Player", "A simulated player tries every short sequence",
     "To judge a candidate, a simulated player searches breadth-first: every sequence of one action, then of two, and so on up to a limit. A state that lands where an equal or shorter sequence has already been is skipped, which keeps the search small. An action here holds some keys for 4 frames (64 ms): a direction, a jump, both, nothing, or the button. The paper's actions are larger: each runs until it reaches nothing new. Move the slider to let the search grow."],
   ["Blocked", "A test level the player can't finish",
     "The test level puts the exit behind a wall that is too high to jump, with a hole at its foot that is too low to walk through. Without a button the search runs out of new states and never touches the exit; the cells it reached are coloured. The paper's sample level is the same idea, a tower of blocks between the start and the exit. Lower the wall to two tiles: the player gets over it, and then no candidate can prove anything."],
   ["Keep", "Try every candidate and keep what reaches the exit",
-    "The same search now runs once for every candidate, with the button as one more action. A candidate is kept when the player reaches the exit with it, because they couldn't without it; the paper calls such a mechanic usable. Some of the kept ones are what a designer might have thought of. Others exploit this engine's collision code, and the paper reports the same of its own game. Click a candidate to select it."],
+    "The same search now runs once for every candidate, with the button as one more action. A candidate is kept when the player reaches the exit with it, because they couldn't without it; the paper calls such a mechanic usable. Some of the kept ones are what a designer might have thought of. Others get there by jumping across blocks, standing inside one or losing their size: this engine's collision code is loose on purpose, and the paper reports the same kind of exploit in its own game. Those are labelled “collision code”. Click a candidate to select it."],
   ["Score", "Score a kept mechanic by how much of the level it reached",
-    "The paper makes the fitness of a mechanic proportional to how much of the level the player could reach before the exit. Here that is the share of open cells the player's centre passed through when the search first touched the exit. A button that takes the player almost straight there has seen little of the level and scores low. The score can't tell a clear mechanic from a confusing one: the players in the paper's small pilot study couldn't describe what halving player.y does, and didn't enjoy it."],
+    "The paper makes the fitness of a mechanic proportional to how much of the level the player could reach before the exit. Here that is the share of open cells the player's centre passed through when the search first touched the exit. A button that takes the player almost straight there has seen little of the level and scores low. The score doesn't look at how the exit was reached: a run that passes through a block, which this engine's deliberately loose collision code allows as the paper's game allowed its teleport into a wall, counts like any other. Nor can the score tell a clear mechanic from a confusing one: the players in the paper's small pilot study couldn't describe what halving player.y does, and didn't enjoy it."],
   ["Evolve", "Search the candidates by evolution",
     "Mechanic Miner doesn't try every field of the game and its library. It evolves a population of mechanics: 100 of them for 15 generations in the paper. A mutation swaps the modifier or moves to another field of the same class, two mechanics on fields of the same type are crossed, and a tenth of each generation is new. Here the population is 10, for 6 generations. With only 37 candidates it is cheaper to try them all, so this step shows how the search moves, not a saving."],
   ["Levels", "Evolve levels that need the button",
@@ -722,7 +765,7 @@ const STEPS = [
   ["Reactions", "Play it again with slower reactions",
     "A third simulation lets the engine run longer between the player's actions: 256 ms instead of 64 ms in the paper, which is 16 frames instead of 4 here. The paper penalises levels that the slow player can still finish, which is its way to set how hard a level is. The other setting here does the opposite and penalises levels the slow player can't finish. Two players are drawn: the fast one and, where it finishes, the slow one."],
   ["Found", "What this seed found",
-    "Every kept mechanic for this seed, in order of score, each replaying its shortest solution of the test level. Passing the test only shows that a button is useful on that level. Whether a player can understand it, and whether it makes other levels trivial, the test doesn't say; the paper's own pilot study raised that doubt about judging by usefulness alone."],
+    "Every kept mechanic for this seed, in order of score, each replaying its shortest solution of the test level. Where a player passes through a block or stands inside one, the replay is not broken: that is this engine's deliberate looseness, the kind of exploit the paper reports, and those mechanics are labelled “collision code”. Passing the test only shows that a button is useful on that level. Whether a player can understand it, and whether it makes other levels trivial, the test doesn't say; the paper's own pilot study raised that doubt about judging by usefulness alone."],
 ];
 const SHORT = [
   "Its whole state is a list of named variables, as reflection would find them.",
@@ -770,11 +813,15 @@ function getAll(seed, wall) {            // every candidate on the test level
     const kept = base.reached ? [] : CANDIDATES.filter(m => results[m.n].reached).sort((a, b) => results[b.n].share - results[a.n].share || a.n - b.n);
     const rank = new Map(kept.map((m, i) => [m.id, i + 1]));
     const score = m => (rank.has(m.id) ? results[m.n].share : 0);
-    return { base, results, kept, rank, score };
+    // The page's own label: a kept candidate "uses the collision code" when its winning replay is, at any frame,
+    // inside a block or without a size. It changes nothing above: not the search, the scores or the order.
+    const L = getSample(seed, wall), viaCollision = new Set(kept.filter(m => collisionFrames(L, replay(L, results[m.n].trace, FAST, m)) > 0).map(m => m.id));
+    return { base, results, kept, rank, score, viaCollision };
   });
 }
 const getEvoM = (seed, wall) => cached("E|" + seed + "|" + wall, () => evolveMechanics(seed, getAll(seed, wall).score));
 const getEvoL = (seed, m, ttl, tmu, slowMode) => cached("V|" + [seed, m.id, ttl, tmu, slowMode].join("|"), () => evolveLevels(seed, m, { fast: FAST, slow: SLOWR, ttl, tmu, slowMode }));
+const collisionCount = a => { const n = a.viaCollision.size; return n + " of " + a.kept.length + " kept candidates get" + (a.kept.length === 1 ? "s" : "") + " past the wall through the collision code"; };
 const pressFrames = rep => { const out = []; rep.trace.forEach((a, k) => { if (a === A_BUTTON) out.push(rep.acts.indexOf(k)); }); return out.filter(f => f >= 0); };
 
 function buildScene(P) {
@@ -796,13 +843,14 @@ function buildScene(P) {
       sc.mech = m; sc.base = getBase(P.seed, P.wall); sc.res = getOne(P.seed, P.wall, m);
       sc.kept = sc.res.reached && !sc.base.reached;
       sc.rep = replay(L, sc.kept ? sc.res.trace : scriptedRun(L, m), FAST, m);
+      if (sc.kept) sc.loose = collisionFrames(L, sc.rep);
     }
     if (s === S.PLAYER) sc.srch = cached("P|" + P.seed + "|" + P.wall + "|" + P.depth, () => search(L, null, FAST, { depth: P.depth, keep: true }));
     if (s === S.BLOCKED) sc.srch = cached("P|" + P.seed + "|" + P.wall + "|all", () => search(L, null, FAST, { keep: true }));
     if (s === S.KEEP || s === S.SCORE || s === S.EVOLVE || s === S.FOUND) { sc.all = getAll(P.seed, P.wall); sc.mech = m; }
     if (s === S.SCORE) {
       sc.res = sc.all.results[m.n]; sc.kept = sc.all.rank.has(m.id);
-      if (sc.kept) sc.rep = replay(L, sc.res.trace, FAST, m);
+      if (sc.kept) { sc.rep = replay(L, sc.res.trace, FAST, m); sc.loose = collisionFrames(L, sc.rep); }
     }
     if (s === S.EVOLVE) sc.evoM = getEvoM(P.seed, P.wall);
     if (s === S.FOUND) sc.reps = sc.all.kept.slice(0, 18).map(k => replay(L, sc.all.results[k.n].trace, FAST, k));
@@ -908,12 +956,22 @@ function drawLevel(ctx, pal, L, ox, oy, k, o) {
 function drawPlayer(ctx, pal, v, ox, oy, k, colour, o) {
   o = o || {};
   const x0 = Math.min(v[X], v[X] + v[PW]), y0 = Math.min(v[Y], v[Y] + v[PH]), w = Math.abs(v[PW]), h = Math.abs(v[PH]);
-  const x = ox + x0 * k, y = oy + y0 * k, dead = v[ALIVE] === 0, odd = !(v[PW] > 0 && v[PH] > 0);
+  const x = ox + x0 * k, y = oy + y0 * k, dead = v[ALIVE] === 0;
   ctx.save();
   ctx.beginPath(); ctx.rect(ox, oy, WPX * k, HPX * k); ctx.clip();
   if (dead) ctx.globalAlpha = 0.4;
-  if (odd) { ctx.strokeStyle = colour; ctx.lineWidth = Math.max(1, k * 0.4); ctx.setLineDash([k, k]); ctx.strokeRect(x, y, Math.max(w * k, 1), Math.max(h * k, 1)); ctx.setLineDash([]); }
-  else {
+  if (o.loose) {                         // inside a block, or a size of zero or less: an empty, hatched box with a dashed edge
+    const bw = Math.max(w * k, 3), bh = Math.max(h * k, 3), big = k >= 2, lw = big ? Math.max(1.5, k * 0.42) : 1.25;
+    ctx.fillStyle = pal.bg; ctx.fillRect(x, y, bw, bh);
+    if (big) {
+      ctx.save(); ctx.beginPath(); ctx.rect(x, y, bw, bh); ctx.clip();
+      ctx.strokeStyle = colour; ctx.lineWidth = Math.max(1, k * 0.26); ctx.beginPath();
+      for (let d = -bh; d < bw; d += 1.7 * k) { ctx.moveTo(x + d, y + bh); ctx.lineTo(x + d + bh, y); }
+      ctx.stroke(); ctx.restore();
+      ctx.setLineDash([1.3 * k, 0.9 * k]);
+    }
+    ctx.strokeStyle = colour; ctx.lineWidth = lw; ctx.strokeRect(x + lw / 2, y + lw / 2, bw - lw, bh - lw); ctx.setLineDash([]);
+  } else {
     ctx.fillStyle = colour; rr(ctx, x, y, w * k, h * k, Math.min(1.2 * k, w * k / 2, h * k / 2)); ctx.fill();
     if (k >= 2 && !o.plain) {
       const e = Math.max(1, Math.min(w, h) * k * 0.2), ey = y + Math.min(h * k * 0.3, 3.2 * k), dx = (v[VX] > 0 ? 1 : v[VX] < 0 ? -1 : 0) * 0.6 * k;
@@ -984,11 +1042,27 @@ const fmt = x => (Number.isInteger(x) ? String(x) : String(Math.round(x * 1000) 
 const pct = x => Math.round(x * 100) + "%";
 const shortName = m => m.mod.sign + " " + m.field.name.split(".")[1];
 
+// What the plate says while the player is drawn hatched: [wide, narrow] for each kind that looseKind returns.
+const MOMENT = {
+  in: ["inside a block: this engine's collision lets it out", "inside a block: the engine lets it out"],
+  off: ["blocks switched off: the player walks through them", "blocks are off: it walks through"],
+  size: ["a size of zero or less: no block can stop it", "size of 0 or less: nothing stops it"],
+  jump: ["jumped across a block: a change of position skips the collision check", "jumped across a block: no check"],
+};
+function looseIcon(ctx, colour, x, y, s) {   // the sign of the label "collision code": a small empty box with a dashed edge
+  ctx.strokeStyle = colour; ctx.lineWidth = 1.25; ctx.setLineDash([2, 1.5]); ctx.strokeRect(x + 0.5, y + 0.5, s - 1, s - 1); ctx.setLineDash([]);
+}
+function looseTag(ctx, pal, via, cx, y, size) {   // under a small picture: "collision code" with its sign, or "plays fair"
+  setFont(ctx, size, via);
+  const text = via ? "collision code" : "plays fair", w = ctx.measureText(text).width, ic = via ? size - 1 : 0, x = cx - (w + (via ? ic + 3 : 0)) / 2;
+  if (via) looseIcon(ctx, pal.text, x, y - ic / 2, ic);
+  T(ctx, text, x + (via ? ic + 3 : 0), y + 0.5, { size, bold: via, colour: via ? pal.text : pal.muted });
+}
 // The steps drawn as a level with a strip under it.
 function drawLevelStep(ctx, pal, sc, P, f, W, narrow) {
   const k = W / WPX, s = sc.step, L = sc.L, inside = P.inside;
   const o = { grid: inside, numbers: inside };
-  let cap = "", capShort = "";
+  let cap = "", capShort = "", moment = "";
   if (s === S.PLAYER || s === S.BLOCKED) {
     const r = sc.srch;
     sc.heatMax = Math.max(1, r.depth);
@@ -1023,8 +1097,10 @@ function drawLevelStep(ctx, pal, sc, P, f, W, narrow) {
     for (const [rep, fixed] of reps) {
       if (!rep) continue;
       const v = rep.frames[Math.min(f, rep.frames.length - 1)], colour = fixed || (v[TOG] !== 0 ? pal.on : pal.player);
+      const loose = shownKind(L, rep, f);
+      if (loose && !moment && v[ALIVE] !== 0) moment = loose;
       drawTrail(ctx, rep, f, 0, 0, k, fixed || pal.player, Math.max(1, k * 0.36));
-      drawPlayer(ctx, pal, v, 0, 0, k, colour, { box: inside });
+      drawPlayer(ctx, pal, v, 0, 0, k, colour, { box: inside, loose });
       if (inside && v[ALIVE] !== 0 && (v[VX] !== 0 || v[VY] !== 0)) {
         const cx = (v[X] + v[PW] / 2) * k, cy = (v[Y] + v[PH] / 2) * k;
         ctx.strokeStyle = pal.text; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + v[VX] * 4 * k, cy + v[VY] * 4 * k); ctx.stroke();
@@ -1057,8 +1133,21 @@ function drawLevelStep(ctx, pal, sc, P, f, W, narrow) {
     }
   }
   if (cap) plate(ctx, pal, narrow ? capShort : cap, narrow ? 4 : 10, TILE * k / 2, { size: narrow ? 10 : 12.5, bold: true, max: W - (narrow ? 22 : 34) });
+  // On the floor row: what the hatched player means at this moment, and the label of a kept candidate's run.
+  const fy = HPX * k - TILE * k / 2, edge = narrow ? 4 : 10, size = narrow ? 10 : 12;
+  let bw = 0;
+  if (sc.loose != null) {
+    const via = sc.loose > 0, text = via ? (narrow ? "collision code" : "uses the collision code") : "plays fair";
+    setFont(ctx, size, true);
+    bw = ctx.measureText(text).width + 14 + (via ? size + 3 : 0);
+    ctx.fillStyle = pal.plate; rr(ctx, W - edge - bw, fy - (size + 9) / 2, bw, size + 9, 5); ctx.fill();
+    if (via) looseIcon(ctx, pal.text, W - edge - bw + 7, fy - size / 2 + 1, size - 2);
+    T(ctx, text, W - edge - 7, fy + 0.5, { size, bold: true, colour: via ? pal.text : pal.muted, align: "right" });
+  }
+  const note = moment ? MOMENT[moment][narrow ? 1 : 0] : "";
+  if (note) plate(ctx, pal, note, edge, fy, { size, bold: true, max: W - 2 * edge - bw - 22 });
   drawStrip(ctx, pal, sc, f, W, HPX * k, narrow);
-  sc.caption = cap;
+  sc.caption = cap + (note ? ". At this frame: " + MOMENT[moment][0] : "");
 }
 // Small pictures of the test level, one per candidate or per kept mechanic.
 function gridLayout(sc, W, narrow) {
@@ -1070,7 +1159,9 @@ function drawGridStep(ctx, pal, sc, P, f, W, H, narrow) {
   const g = gridLayout(sc, W, narrow), s = sc.step, all = sc.all, L = sc.L;
   ctx.fillStyle = pal.strip; ctx.fillRect(0, 0, W, H);
   if (s === S.FOUND) {
-    const head = all.base.reached ? "The level can be finished without a button, so nothing is kept" : all.kept.length + " of " + CANDIDATES.length + " candidates kept for this seed" + (all.kept.length > 18 ? ", the best 18 shown" : "") + (narrow ? "" : ", best score first");
+    const nv = all.viaCollision.size;
+    const head = all.base.reached ? "The level can be finished without a button, so nothing is kept" : narrow ? all.kept.length + " of " + CANDIDATES.length + " kept · " + nv + " through the collision code"
+      : all.kept.length + " of " + CANDIDATES.length + " candidates kept" + (all.kept.length > 18 ? " (the best 18 shown)" : "") + ", best score first · " + nv + " get" + (nv === 1 ? "s" : "") + " past the wall through the collision code";
     T(ctx, head, 10, 19, { size: narrow ? 11 : 13, bold: true, colour: pal.text, max: W - 20 });
   }
   g.items.forEach((m, i) => {
@@ -1080,19 +1171,22 @@ function drawGridStep(ctx, pal, sc, P, f, W, H, narrow) {
     if (s === S.FOUND) {
       const rep = sc.reps[i], v = rep.frames[Math.min(f, rep.frames.length - 1)];
       drawTrail(ctx, rep, f, x + pad, y + pad, k, pal.player, 1);
-      drawPlayer(ctx, pal, v, x + pad, y + pad, k, v[TOG] !== 0 ? pal.on : pal.player, { plain: true });
+      drawPlayer(ctx, pal, v, x + pad, y + pad, k, v[TOG] !== 0 ? pal.on : pal.player, { plain: true, loose: shownKind(L, rep, f) });
     }
     ctx.strokeStyle = sel ? pal.accent : kept ? pal.exit : pal.line; ctx.lineWidth = sel ? 3 : kept ? 2 : 1;
     ctx.strokeRect(x + pad, y + pad, tw, th);
     const ty = y + pad + th + 11, cx = x + g.cw / 2;
     if (s === S.KEEP) {
       T(ctx, shortName(m), cx, ty, { size: 10.5, bold: true, colour: pal.text, align: "center", max: g.cw - 4, shrink: true });
-      T(ctx, kept ? "kept · score " + pct(res.share) : all.base.reached ? "not needed" : "not kept", cx, ty + 13, { size: 10, colour: kept ? pal.exit : pal.muted, bold: kept, align: "center", max: g.cw - 4 });
+      T(ctx, kept ? "kept · score " + pct(res.share) : all.base.reached ? "not needed" : "not kept", cx, ty + 11.5, { size: 10, colour: kept ? pal.exit : pal.muted, bold: kept, align: "center", max: g.cw - 4 });
+      if (kept) looseTag(ctx, pal, all.viaCollision.has(m.id), cx, ty + 22.5, 9);
       if (P.inside) T(ctx, res.nodes + " states" + (res.reached ? ", " + res.trace.length + " act." : ""), cx, ty - 21, { size: 9, colour: pal.text, align: "center", max: g.cw - 6 });
     } else {
+      const dy = narrow ? 13 : 14;
       T(ctx, (i + 1) + ". " + shortName(m), cx, ty, { size: 11, bold: true, colour: pal.text, align: "center", max: g.cw - 4, shrink: true });
-      T(ctx, "score " + pct(res.share), cx, ty + 14, { size: 10.5, colour: pal.exit, bold: true, align: "center", max: g.cw - 4 });
-      T(ctx, res.trace.length + " actions, " + res.uses + (res.uses === 1 ? " press" : " presses"), cx, ty + 28, { size: 10, colour: pal.muted, align: "center", max: g.cw - 4 });
+      T(ctx, "score " + pct(res.share), cx, ty + dy, { size: 10.5, colour: pal.exit, bold: true, align: "center", max: g.cw - 4 });
+      T(ctx, res.trace.length + " actions, " + res.uses + (res.uses === 1 ? " press" : " presses"), cx, ty + 2 * dy, { size: 10, colour: pal.muted, align: "center", max: g.cw - 4 });
+      looseTag(ctx, pal, all.viaCollision.has(m.id), cx, ty + 3 * dy, 10);
     }
   });
   if (s === S.FOUND && !g.items.length) T(ctx, "Raise the wall to three tiles or more.", 10, 60, { size: 12, colour: pal.muted });
@@ -1184,11 +1278,13 @@ function legendFor(sc, pal) {
   add("", pal.exit, "the exit");
   add("dot", pal.player, "the player" + (sc.mech && s !== S.KEEP ? ", button off" : ""));
   if (sc.mech && s !== S.KEEP) add("dot", pal.on, "the player, button on");
+  if (sc.mech && (sc.rep || sc.reps)) add("ring dash", pal.player, "hatched player: inside a block, a size of zero or less, or just jumped across a block");
   if (sc.rep2) add("dot", pal.slow, "the slow player (16 frames an action)");
   if (sc.rep || sc.reps) add("ln", pal.player, "path of the player's centre; dotted where it jumps");
   if (s === S.PLAYER || s === S.BLOCKED || s === S.KEEP || (s === S.SCORE && sc.kept)) add("", ramp, "cell first reached early … late in the search");
   if (s === S.PLAYER || (s === S.BLOCKED && state.inside)) add("dot", pal.muted, "a state the search kept");
   if (s === S.KEEP || s === S.FOUND) { add("ring thick", pal.exit, "kept: reaches the exit"); add("ring thick", pal.accent, "the selected mechanic"); }
+  if (s === S.KEEP || s === S.FOUND || sc.loose != null) add("ring dash", pal.text, "“collision code”: the winning run is inside a block, has no size or jumps across a block");
   if (sc.rep) { add("", pal.act.move, "action: left or right"); add("", pal.act.jump, "action: a jump"); if (sc.mech) add("", pal.act.button, "action: the button"); add("", pal.act.wait, "action: wait"); }
   if (state.inside && sc.best && sc.best.g) add("ring dash", pal.accent, "the shapes the level is made of");
   return L;
@@ -1232,6 +1328,8 @@ function renderSide(sc) {
     out.push(CANDIDATES.length + " candidates: 11 numbers × 3 modifiers, and 4 true-or-false variables × 1");
     out.push("The search with this button: " + r.nodes + " states kept, " + r.skipped + " skipped, " + r.frames.toLocaleString("en") + " frames simulated" + (r.reached ? ", exit reached after " + r.trace.length + " actions" : ", exit not reached"));
     if (r.reached) out.push("Shortest sequence: " + r.trace.map(a => ACTIONS[a].sym).join(" "));
+    if (sc.loose != null) out.push(sc.loose > 0 ? "This run uses the collision code: the player is inside a block, has a size of zero or less or has just jumped across a block in " + sc.loose + " of its " + sc.rep.frames.length + " frames. This engine allows that on purpose"
+      : "This run plays fair: the player is never inside a block, always has a size and never jumps across a block");
   }
   if (s === S.PLAYER || s === S.BLOCKED) {
     const r = sc.srch;
@@ -1247,7 +1345,8 @@ function renderSide(sc) {
   if (s === S.KEEP || s === S.FOUND || s === S.EVOLVE) {
     const a = sc.all;
     out.push(a.base.reached ? "The player finishes this level without a button, so no candidate is kept" : "Kept: " + a.kept.length + " of " + CANDIDATES.length + " candidates");
-    a.kept.slice(0, s === S.EVOLVE ? 5 : 40).forEach((m, i) => out.push((i + 1) + ". " + mechLabel(m) + ": score " + pct(a.results[m.n].share) + ", " + a.results[m.n].trace.length + " actions, " + presses(a.results[m.n].uses) + (P.inside ? " · " + a.results[m.n].trace.map(t => ACTIONS[t].sym).join("") : "")));
+    if (a.kept.length) out.push(collisionCount(a) + "; the others play fair");
+    a.kept.slice(0, s === S.EVOLVE ? 5 : 40).forEach((m, i) => out.push((i + 1) + ". " + mechLabel(m) + ": score " + pct(a.results[m.n].share) + ", " + a.results[m.n].trace.length + " actions, " + presses(a.results[m.n].uses) + (a.viaCollision.has(m.id) ? " · collision code" : " · plays fair") + (P.inside ? " · " + a.results[m.n].trace.map(t => ACTIONS[t].sym).join("") : "")));
     if (s === S.EVOLVE) {
       out.push("Tried by the evolution: " + sc.evoM.tried + " different candidates in " + (MEVO.gens + 1) + " populations of " + MEVO.pop);
       if (P.inside) sc.evoM.history.forEach((h, g) => out.push("Generation " + g + ": " + h.pop.map(p => shortName(p.m)).join(", ")));
@@ -1274,8 +1373,8 @@ function renderSide(sc) {
 }
 function describe(sc) {
   const s = sc.step, a = sc.all;
-  if (s === S.KEEP) return a.base.reached ? "the level needs no button, so none of the " + CANDIDATES.length + " candidates is kept" : CANDIDATES.length + " candidates tried on the test level, " + a.kept.length + " kept";
-  if (s === S.FOUND) return a.kept.length + " kept mechanics" + (a.kept.length ? ", the best " + mechLabel(a.kept[0]) + " with score " + pct(a.results[a.kept[0].n].share) : "");
+  if (s === S.KEEP) return a.base.reached ? "the level needs no button, so none of the " + CANDIDATES.length + " candidates is kept" : CANDIDATES.length + " candidates tried on the test level, " + a.kept.length + " kept; " + collisionCount(a);
+  if (s === S.FOUND) return a.kept.length + " kept mechanics" + (a.kept.length ? ", the best " + mechLabel(a.kept[0]) + " with score " + pct(a.results[a.kept[0].n].share) + "; " + collisionCount(a) : "");
   if (s === S.EVOLVE) { const last = sc.evoM.history[MEVO.gens].pop[0]; return "a population of " + MEVO.pop + " mechanics over " + MEVO.gens + " generations, ending with " + mechLabel(last.m) + (last.fit > 0 ? " at score " + pct(last.fit) : ""); }
   return sc.caption || "";
 }
@@ -1329,7 +1428,8 @@ function syncCompact() {
   if (!CL.on) return;
   const s = state.step, cap = $("ccap"), b = $("moreBtn");
   cap.textContent = "";
-  cap.append(el("strong", (s + 1) + ". " + STEPS[s][1] + "."), " " + SHORT[s]);
+  const all = s === S.KEEP ? scene().all : null;
+  cap.append(el("strong", (s + 1) + ". " + STEPS[s][1] + "."), " " + (all && all.kept.length ? all.kept.length + " of " + CANDIDATES.length + " are kept; " + all.viaCollision.size + " of those get through this engine's loose collision code." : SHORT[s]));
   $("more").hidden = !state.more;
   b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
   b.title = state.more ? "" : "The full explanation, the legend, the numbers, the seed and the other settings";
