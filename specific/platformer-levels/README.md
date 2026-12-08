@@ -29,6 +29,14 @@ The demo below follows Launchpad from rhythm to coins: 100 rhythms, a grammar ov
 
 </div>
 
+Sure Footing gives each of the two steps its own budget. The action budget is spent on a grammar's rules, each with a cost; the geometry budget buys dearer, harder variants of the hand-made chunk for each action; and a second pass puts coins and obstacles only on the platforms designers marked ([Dewsbury et al., 2016](https://pcgworkshop.com/archive/dewsbury2016scalable.pdf)). The demo below shows the chunks, the geometry budget and the second pass, with chunks and costs of its own; the whole generator is on the [Sure Footing](../../examples/sure-footing/README.md) page.
+
+<div class="demo" data-demo="budget-sprints" data-step="6" data-steps="5-7" markdown>
+
+[Interactive demo: sprints from two budgets, steps 5 to 7](../../demos/budget-sprints.html#step=6&steps=5-7)
+
+</div>
+
 Other generators get the order of challenges from data. Dahlskog and Togelius analysed Super Mario Bros. into 23 patterns, and then into patterns at three scales: single vertical slices, designed features such as gaps and valleys, and sequences of features, including ones where a feature "first appears in a simpler form and then in a more complex form" ([Dahlskog and Togelius, 2012](https://julian.togelius.com/Dahlskog2012Patterns.pdf); [2014](https://julian.togelius.com/Dahlskog2014Multi.pdf)). With Nelson, they rebuilt levels slice by slice from n-grams of the slices before ([Dahlskog, Togelius and Nelson](https://www.kmjn.org/publications/NgramLevels_MT14.pdf)), and Summerville and Mateas trained LSTM networks on single tiles read column by column ([Summerville and Mateas](https://arxiv.org/abs/1603.00930)). More on learned levels is in [machine learning](../../general/machine-learning.md).
 
 <div class="demo" data-demo="ngram-levels" data-step="5" data-steps="1-11" markdown>

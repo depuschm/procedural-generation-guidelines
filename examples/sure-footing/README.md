@@ -49,6 +49,14 @@ The shipped game as Thompson's article of June 2018 describes it, at version 1.0
 
 Several things are not in any source: the grammars and costs of the 17 action generators that shipped, the budgets and growth of each running pace, what the level generator reads about the player when it swaps generators, and how a sprint is known to be playable. The 2016 paper calls its sprints "verified", but describes no check, such as a simulated player ([Dewsbury et al., 2016](https://pcgworkshop.com/archive/dewsbury2016scalable.pdf)). The article's introduction says the system "tweaks parameters based on player performance"; its body names only the swap of action generators and the boss's permission, and calls an adaptive system for the difficulty settings research still in progress ([Thompson, 2018](https://www.gamedeveloper.com/design/keep-running-procedural-level-generation-in-sure-footing)).
 
+The demo below builds sprints this way, from the two grammars of the 2016 paper to the sectors and tunnels of the 2018 article, and fills these gaps with its own numbers: the cost of every rule and chunk, the chunks themselves, the budgets and growth of four running paces, and the sector names ([Dewsbury et al., 2016](https://pcgworkshop.com/archive/dewsbury2016scalable.pdf); [Thompson, 2018](https://www.gamedeveloper.com/design/keep-running-procedural-level-generation-in-sure-footing)).
+
+<div class="demo" data-demo="budget-sprints" data-step="6" data-steps="1-10" markdown>
+
+[Interactive demo: sprints from two budgets, steps 1 to 10](../../demos/budget-sprints.html#step=6&steps=1-10)
+
+</div>
+
 ### Who decides what
 
 | Part | Who decides it | Evidence | Source |
@@ -68,6 +76,14 @@ Several things are not in any source: the grammars and costs of the 17 action ge
 | --- | --- | --- | --- |
 | Can players tell? (2014 prototype, AISB 2015) | At the GameCity festival in 2014, six levels exported from the generator and six levels of the same length built by one author, from the same prefabs. Each player played three levels, at least one of each kind, then labelled each as made by a person, generated, or unsure, and gave reasons (Developer) | 45 people took part. The average success rate was 25%; 29% identified no level correctly and 13% identified all of them. Guesses that a level was made by a person were right more often than guesses that it was generated. Players named pace and difficulty most often as reasons, then variety and where items were. The authors note that one of them wrote the generator and the other the levels, that the generator could only vary one template, and that later studies should add purely random generators between the two | [Thompson and Watling, 2015](https://www.cs.kent.ac.uk/events/2015/AISB2015/proceedings/aiAndGames/AI-games-15_submission_02--discerning.pdf) |
 | Expressive range (2016 research build) | 5,000 generated sprints from the four action generators (Random, Safe-Random, Intensity and Height Intensity) and the one geometry generator, under three set-ups: fixed budgets; an action budget rising from 1 to 25 with a fixed geometry budget; and a fixed action budget with a geometry budget rising from 25 to 75. Eight metrics, each defined in one line, with linearity and leniency taken from Smith and Whitehead (Developer) | Random and Safe-Random gave similar ranges, Safe-Random a little narrower. The two intensity grammars gave a very different range, with a narrower linearity and higher leniency, which the paper reads as more demanding. A rising action budget moved the range and made sprints longer, while how much they climbed came mostly from the grammar. A rising geometry budget left linearity and leniency much as with fixed budgets, but packed more content into the same space | [Dewsbury et al., 2016](https://pcgworkshop.com/archive/dewsbury2016scalable.pdf) |
+
+The demo's last step repeats the paper's three set-ups on its own generator and plots linearity against leniency for each grammar. Its numbers are not the paper's, since the paper gives no formula for its leniency and its chunks and costs are unknown ([Dewsbury et al., 2016](https://pcgworkshop.com/archive/dewsbury2016scalable.pdf)). On the demo's generator, Height Intensity comes out less linear than Safe Random, and leniency rises with the geometry budget, because only its dearer chunks have gaps and obstacles.
+
+<div class="demo" data-demo="budget-sprints" data-step="11" data-steps="11-11" markdown>
+
+[Interactive demo: sprints from two budgets, step 11](../../demos/budget-sprints.html#step=11&steps=11-11)
+
+</div>
 
 ## Versions
 
