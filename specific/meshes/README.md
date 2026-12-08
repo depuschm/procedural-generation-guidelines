@@ -42,6 +42,14 @@ A generator can make the skeleton too. No Man's Sky's animals start from "bluepr
 
 **Finishing.** Nobody cleans up a generated model by hand, so the program must also make it cheap to draw. Spore bakes each creation into one mesh, one texture page and one material, with levels of detail ([Rigblocks, slides](https://www.cs.cmu.edu/~ajw/s2007/0248-Rigblocks-slides.pdf)), and simplifiers remove triangles in the order of least error ([Garland and Heckbert](https://www.cs.cmu.edu/~garland/Papers/quadrics.pdf), [meshoptimizer](https://github.com/zeux/meshoptimizer)). When this runs on the player's machine it costs loading time: .kkrieger, which computes everything when it starts, gave up mesh optimisation for that reason ([Wen, 2005](https://www.gamedeveloper.com/design/interview-frugal-fragging-with-i-kkrieger-i-)).
 
+The demo below simplifies a generated terrain the way Garland and Heckbert describe: a plane for every triangle, a quadric for every vertex, the pairs that may be merged, a target and a cost for each pair, and the cheapest pair contracted first until the mesh is small enough. Later steps compare solved and fixed placement by an error measured from sampled points, and show folded triangles, planes that hold an open border, and separate parts that join ([Garland and Heckbert](https://www.cs.cmu.edu/~garland/Papers/quadrics.pdf)).
+
+<div class="demo" data-demo="mesh-simplify" data-step="8" data-steps="5-9" markdown>
+
+[Interactive demo: a mesh that loses its cheapest edges first, steps 5 to 9](../../demos/mesh-simplify.html#step=8&steps=5-9)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |

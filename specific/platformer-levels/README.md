@@ -47,6 +47,14 @@ The demo below makes a run of rooftops that way, one building ahead of the runne
 
 </div>
 
+The next demo grows a level by occupancy-regulated extension, with a library of chunks of its own: it chooses an anchor, tests every chunk against the level at each of the chunk's anchors, picks one that fits by weight and pastes it, adds a free anchor when nothing fits, then extends the ground, fixes tiles that don't exist and thins out bonuses and creatures. Its last step adds what the method lacks, a reach check of the demo's own that marks the anchors a simple runner can never get to ([Mawhorter and Mateas](https://www.cs.hmc.edu/~pmawhorter/research/papers/procedural_level_generation_using_occupancy_regulated_extension-Mawhorter_Mateas-2010.pdf)).
+
+<div class="demo" data-demo="ore-levels" data-step="14" data-steps="1-14" markdown>
+
+[Interactive demo: a level grown from where the player might stand, steps 1 to 14](../../demos/ore-levels.html#step=14&steps=1-14)
+
+</div>
+
 The 2010 Mario AI Championship compared six generators by asking players which of two levels was more fun. Ben Weber's multi-pass generator, which walks the level from left to right once for each kind of component, won by one vote, and the organisers noted that "the simplest solution won" ([Shaker et al., 2011](https://julian.togelius.com/Shaker2011The.pdf)).
 
 ## Techniques
