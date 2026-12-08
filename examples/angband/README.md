@@ -134,7 +134,7 @@ What other generators can learn from this one.
 
 ## Tutorials and further reading
 
-- `9` [Procedural Content Generation for Games: A Survey](https://atlarge-research.com/pdfs/2013-hendrikx-procedural.pdf) (Hendrikx, van der Meijden, van der Velden and Iosup, 2013) (Analysis): section 4.2.1 on dungeons in Angband and its variants Sangband and NPPAngband, and section 5 on Rogue's descendants, Moria and Angband among them. It calls Angband a MUD, a multi-user game, which it isn't.
+- `9` [Procedural Content Generation for Games: A Survey](https://atlarge-research.com/pdfs/2013-hendrikx-procedural.pdf) (Hendrikx, Meijer, Van der Velden and Iosup, 2013) (Analysis): section 4.2.1 on dungeons in Angband and its variants Sangband and NPPAngband, and section 5 on Rogue's descendants, Moria and Angband among them. It calls Angband a MUD, a multi-user game, which it isn't.
 - `6` [Debug Commands](https://angband.readthedocs.io/en/latest/hacking/debug.html) (Angband developer documentation) (Developer): the commands that collect statistics on generated monsters and objects, on disconnected levels and on pits.
 - `6` [Options](https://angband.readthedocs.io/en/latest/option.html) (Angband manual) (Developer): the birth options that change generation: connected stairs, persistent levels, level feelings, lost artifacts and random artifacts.
 - `5` [Unangband Dungeon Generation - Part One (History & Manifesto)](https://roguelikedeveloper.blogspot.com/2007/11/unangband-dungeon-generation-part-one.html) (Andrew Doull, 2007) (Developer): how a variant grew its own generator from Angband's: terrain, lakes, rivers, room descriptions, a wilderness of 64 dungeons, and what passed between variants.
