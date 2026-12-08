@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A level searched block by block with a player AI: a depth-first search that proves each level by play</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 420px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 260px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend canvas { width: 22px; height: 22px; flex: none; border-radius: 3px; }
+  .queue { display: flex; flex-wrap: wrap; gap: 4px; }
+  .queue span { background: var(--chip); border: 1px solid var(--border); border-radius: 4px; padding: 0 6px; font-variant-numeric: tabular-nums; }
+  .queue span.done { opacity: .45; }
+  .num { font-variant-numeric: tabular-nums; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  .controls select, .ckey select { font: inherit; font-size: .86rem; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; }
+  .ckey select { flex: 1 1 auto; }
+  .controls select:focus-visible, .ckey select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .controls .row input[type="range"] { flex: 1 1 auto; min-width: 0; }
+  .ckey .row input[type="range"] { min-width: 60px; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  .controls label.check { align-self: center; }
+  .board { flex: 2.4 1 520px; }            /* the picture holds small text, so it gets most of a wide page */
+  .cnav.tighter .btn .nm { display: none; }  /* fourteen steps: with only numbers on the buttons, Previous and Next shrink to arrows so that one row is enough */
+  .cnav.tighter .btn { min-width: 36px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>A level searched block by block with a player AI</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    A platformer level made by a program has to be possible to finish. One way to be sure is to let a computer player finish it, and to build the level around what that player can do: add one block, ask the player whether it can still get there, and take the block away again when the answer is no.
+    This page builds such a generator step by step, after Jordan Fisher,
+    <a href="https://www.gamedeveloper.com/design/how-to-make-insane-procedural-platformer-levels">How to Make Insane, Procedural Platformer Levels</a> (Game Developer, 2012), on Cloudberry Kingdom.
+    The search is the article's. The runner, its movement, the player AI and the pictures were made for this page. Click through the steps, move the sliders and change the seed.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="420" role="img" aria-label="A platformer level searched block by block with a player AI"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this level</button>
+  </div>
+
+  <div class="controls">
+    <label><span>Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label id="tLabel"><span class="lx">Tried block to watch, in the order of the search (steps 4 to 7)</span><span class="ls">Tried block</span> <output id="tOut"></output>
+      <input type="range" id="t" min="0" max="300" step="1">
+    </label>
+    <label id="tickLabel"><span class="lx">Time in the player AI's run, in ticks (step 9)</span><span class="ls">Time</span> <output id="tickOut"></output>
+      <input type="range" id="tick" min="0" max="200" step="1">
+    </label>
+    <label id="jumpLabel"><span class="lx">The runner's jump: its speed upwards at take-off, in cells per tick</span><span class="ls">Jump</span> <output id="jumpOut"></output>
+      <input type="range" id="jump" min="2" max="4" step="1">
+    </label>
+    <label id="runLabel"><span class="lx">The runner's top speed, in cells per tick</span><span class="ls">Top speed</span> <output id="runOut"></output>
+      <input type="range" id="run" min="1" max="3" step="1">
+    </label>
+    <label id="triesLabel"><span class="lx">Failed blocks at one node before the search backs up (10 in the article)</span><span class="ls">Tries</span> <output id="triesOut"></output>
+      <input type="range" id="tries" min="1" max="20" step="1">
+    </label>
+    <label id="diffLabel"><span class="lx">Difficulty (steps 10 and 13)</span><span class="ls">Difficulty</span> <output id="diffOut"></output>
+      <input type="range" id="diff" min="1" max="5" step="1">
+    </label>
+    <label id="preferLabel"><span class="lx">The heuristic's preferred kind of block (step 11)</span><span class="ls">Blocks</span>
+      <select id="prefer">
+        <option value="mixed">No preference</option>
+        <option value="long">Long blocks</option>
+        <option value="short">Short blocks</option>
+      </select>
+    </label>
+    <label class="check" id="minspeedLabel"><input type="checkbox" id="minspeed"> <span class="lx">The player AI never runs forward at less than half speed (step 12)</span><span class="ls">Never under half speed</span></label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (every cell the player AI can get to, and what the search refused)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>What does this generator know?</strong> Nothing about good levels, and it doesn't need rules for jumps either. It knows one thing for certain: for the finished level there is a list of inputs that takes the runner from the start to the final block, because the player AI found it.
+    Compare <a href="ore-levels.html">a level grown from where the player might stand</a>, which places pieces where they fit and can't promise that the level can be finished.
+    The price here is a search that can run into dead ends, and a level that is only as fair as the computer player is close to a human one.
+  </div>
+
+  <h2 data-full-only>Same settings, twelve seeds</h2>
+  <p class="lede" data-full-only>The finished level of each seed, with the player AI's path and the obstacles. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://www.gamedeveloper.com/design/how-to-make-insane-procedural-platformer-levels" target="_blank" rel="noopener">Fisher, How to Make Insane, Procedural Platformer Levels</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="player-ai-levels.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Method: Jordan Fisher,
+      <a href="https://www.gamedeveloper.com/design/how-to-make-insane-procedural-platformer-levels">How to Make Insane, Procedural Platformer Levels</a> (Game Developer, 10 May 2012), written while Cloudberry Kingdom was in development.
+      From the article: a level that starts as an empty level with a start block and a final block, and a recursive procedure that completes it (the appendix);
+      working out in advance where a player standing on a block can get to, and using it to place blocks (“Design Requirement #1”);
+      the observation that the same gap can be possible at full speed and impossible from a standstill, so that the state a player arrives in matters (the same section);
+      the space of levels as a tree whose root is the empty level and whose children add one block, searched depth first (the same section);
+      adding a block chosen by a heuristic, asking the player AI whether the block can be reached from the start, then whether the final block can be reached, and otherwise going one level deeper (the appendix);
+      remembering the blocks that failed, giving up at a node after 10 of them, and removing the block that led there, over several levels if need be (the appendix and footnote 2);
+      the player AI's run as the proof that a level can be finished, and as something to show to a stuck player (“Design Requirement #1”);
+      adding obstacles afterwards, only where they don't interfere with the player AI's path (the same section);
+      a preference for one kind of block over another, and a player AI that never runs forward at less than half speed, as two examples of settings that change how the levels look (“Design Requirement #2”);
+      one difficulty rating in front of all the settings, with the distance between blocks, half or full jumps and the number and closeness of obstacles among the things it sets (“Design Requirement #3”);
+      new levels for a hero with a different speed and jump, with no other work (“Why Should You Make a Random Platformer?” and the section after it);
+      and the value of tools that step through the search (footnote 3). Nothing is copied from the article: the code is a new implementation, and no art from the game is used.
+    </p>
+    <p>
+      <strong>What is this page's own</strong>, because the article gives no numbers and no code for it. None of it is Cloudberry Kingdom's.
+      The level: a grid of 80 by 22 cells, blocks one cell thick, a start block 6 cells wide, a final block 5 cells wide in one of nine rows chosen by the seed, solid side walls and ceiling, and a pit below.
+      The runner: one cell wide and two tall, moving in ticks. On the ground it changes its speed by at most one cell per tick, up to its top speed (2 by default), and can start a high jump, which leaves the ground at the jump setting (2 cells per tick by default), or a low jump at one less. Gravity takes one cell per tick off its upward speed, down to a fall of 4. In the air it can brake but not speed up. A wall stops it, a block overhead ends its rise, and landing ends the tick.
+      The player AI: a breadth-first search from the start over every state of the runner (column, row, speed, and either standing or its vertical speed), trying every input at every tick. It is exact for this runner, which a real game's player AI can't be, and it returns the route with the fewest ticks.
+      The heuristic: it always extends from the block added last. It draws a width, a rise or drop, and a gap that is a share of the furthest jump at full speed for that rise, taken from the table of step 2; the share can be more than 100%, so some proposals are out of reach. About one proposal in thirty, and one in five when there is no room ahead, is a block above and behind, to climb on the spot; and four times in ten, a rise or drop that leads away from the final block's row is drawn again towards it. A block may not touch another block, lie in the top 5 rows or the bottom row, or reach past the final block.
+      The limits: the search stops after 300 tried blocks, and a level 12 blocks deep is treated as a dead end. The article has neither, and a turn in which no block fits counts as a failed try here.
+      The obstacles: sparks one cell in size, drawn near random points of the path and refused inside a block, in the columns of the start block, in the top or bottom row, next to another spark, or closer than the margin to any cell the runner's body passes through.
+      The difficulty table: five levels that set the share of the furthest jump, the width of blocks, the largest rise and drop, the number of sparks and their margin. The article speaks of hundreds of parameters for interest and thousands for difficulty, tuned by playtesters over three years; nothing of that is modelled here.
+      The preference for long or short blocks stands in for the article's kinds of block, which this page doesn't have. The article also discusses moving blocks, which can cross a jump in mid-flight; this page has only fixed blocks.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact level and this exact search.
+      See also <a href="ore-levels.html">a level grown from where the player might stand</a>, which checks nothing while it builds, <a href="rhythm-levels.html">rhythm-based platformer levels</a>, which can be played by construction, and <a href="rooftop-run.html">an endless run sized from speed</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every part of the generator has its own stream, made from the seed text.
+// Nothing here uses Math.random.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+
+// ---------------------------------------------------------------------------
+// The level and the runner's physics. All of it is this page's own: the article describes no numbers.
+// A level is a grid of cells. A block is one cell thick and w cells wide. The runner is one cell wide and
+// two tall, and (x, y) is the cell of its feet; rows count downwards. The side walls and the ceiling are
+// solid, and falling below the last row is the end of the runner.
+// ---------------------------------------------------------------------------
+const COLS = 80, ROWS = 22, VT = 4;                 // VT: the fastest fall, in cells per tick
+const START = { x: 1, y: 15, w: 6 }, FINAL_X = 73, FINAL_W = 5;
+const NV = 7, NM = 10, NSTATE = COLS * ROWS * NV * NM;
+
+function newLevel() { return { blocks: [], solid: new Int16Array(COLS * ROWS), haz: null }; }
+function addBlock(L, b) { L.blocks.push(b); for (let i = 0; i < b.w; i++) L.solid[b.x + i + b.y * COLS] = L.blocks.length; }
+function removeBlock(L) { const b = L.blocks.pop(); for (let i = 0; i < b.w; i++) L.solid[b.x + i + b.y * COLS] = 0; return b; }
+const finalRow = seed => 5 + hashString(seed + "|final") % 9;
+function baseLevel(seed) {
+  const L = newLevel();
+  addBlock(L, { x: START.x, y: START.y, w: START.w });
+  addBlock(L, { x: FINAL_X, y: finalRow(seed), w: FINAL_W });
+  return L;
+}
+const sol = (L, x, y) => x < 0 || x >= COLS || y < 0 ? 1 : y >= ROWS ? 0 : L.solid[x + y * COLS];
+const bodyFree = (L, x, y) => !sol(L, x, y) && !sol(L, x, y - 1);
+const hurts = (L, x, y) => L.haz !== null && (L.haz[x + y * COLS] === 1 || (y > 0 && L.haz[x + (y - 1) * COLS] === 1));
+
+// One tick of the runner. On the ground the input changes the speed by one (dir) and may start a low (1) or
+// a high (2) jump. In the air the runner can't speed up: dir other than 0 brakes by one. The move is then
+// made one cell at a time, sideways before up or down; a wall stops the run, a block overhead stops the rise,
+// and landing ends the tick. The result is left in T. Returns false if the runner is lost.
+const T = { x: 0, y: 0, v: 0, vy: 0, g: 0 };
+function tick(L, ph, x, y, v, vy, g, dir, jump, trail) {
+  if (g) {
+    v += dir; if (v > ph.run) v = ph.run; else if (v < -ph.run) v = -ph.run;
+    if (jump) { vy = jump === 2 ? ph.jump : ph.jump - 1; g = 0; }
+  } else if (dir && v) v -= v > 0 ? 1 : -1;
+  const av = v < 0 ? -v : v, sx = v > 0 ? 1 : -1, up = vy > 0;
+  let avy = g ? 0 : vy < 0 ? -vy : vy, hstop = false;
+  const n = av > avy ? av : avy;
+  for (let i = 1; i <= n; i++) {
+    if (!hstop && Math.floor(i * av / n) > Math.floor((i - 1) * av / n)) {
+      if (bodyFree(L, x + sx, y)) {
+        x += sx;
+        if (trail) trail.push(x, y, 0);
+        if (hurts(L, x, y)) return false;
+        if (g && !sol(L, x, y + 1)) { g = 0; vy = 0; }
+      } else { v = 0; hstop = true; }
+    }
+    if (!g && avy && Math.floor(i * avy / n) > Math.floor((i - 1) * avy / n)) {
+      if (up) {
+        if (bodyFree(L, x, y - 1)) { y--; if (trail) trail.push(x, y, 1); if (hurts(L, x, y)) return false; }
+        else { vy = 0; avy = 0; }
+      } else if (sol(L, x, y + 1)) { g = 1; vy = 0; break; }
+      else { y++; if (y >= ROWS) return false; if (trail) trail.push(x, y, 2); if (hurts(L, x, y)) return false; }
+    }
+  }
+  if (!g) vy = vy - 1 < -VT ? -VT : vy - 1;
+  T.x = x; T.y = y; T.v = v; T.vy = vy; T.g = g;
+  return true;
+}
+
+// ---------------------------------------------------------------------------
+// The player AI: a breadth-first search over every state the runner can be in (column, row, speed, and
+// either "on the ground" or the vertical speed), from the start position, trying every input at every tick.
+// It answers the two questions the design search asks: which blocks can the runner stand on, and how.
+// minv > 0 is the preference of step 12: never brake below this speed, and speed up until it is reached.
+// ---------------------------------------------------------------------------
+const B = { par: new Int32Array(NSTATE), act: new Uint8Array(NSTATE), q: new Int32Array(NSTATE) };
+const enc = (x, y, v, vy, g) => ((x * ROWS + y) * NV + v + 3) * NM + (g ? 0 : vy + VT + 1);
+const startState = () => [START.x + 1, START.y - 1, 0, 0, 1];
+function bfs(L, ph, o) {
+  o = o || {};
+  const par = B.par, act = B.act, q = B.q, minv = o.minv || 0, cells = o.cells || null, trail = cells ? [] : null;
+  par.fill(0);
+  const on = new Int32Array(L.blocks.length + 1);      // for every block: the first state found standing on it, plus 1
+  const init = o.init || startState();
+  let head = 0, tail = 0;
+  const s0 = enc(init[0], init[1], init[2], init[3], init[4]);
+  par[s0] = -1; q[tail++] = s0;
+  while (head < tail) {
+    const s = q[head++];
+    let r = s, m = r % NM; r = (r - m) / NM;
+    const v = r % NV - 3; r = (r - v - 3) / NV;
+    const y = r % ROWS, x = (r - y) / ROWS, g = m === 0 ? 1 : 0, vy = g ? 0 : m - VT - 1;
+    if (g) {
+      const b = L.solid[x + (y + 1) * COLS];
+      if (b && !on[b]) on[b] = s + 1;
+      if (cells) cells[x + y * COLS] |= 4;
+    }
+    const na = g ? 9 : 2;
+    for (let a = 0; a < na; a++) {
+      const dir = g ? (a / 3 | 0) - 1 : a, jump = g ? a % 3 : 0;
+      if (minv) {
+        if (g) { const v2 = clamp(v + dir, -ph.run, ph.run); if (v2 < minv && v2 <= v) continue; if (jump && v2 < minv) continue; }
+        else if (dir && v - 1 < minv) continue;
+      }
+      if (trail) trail.length = 0;
+      if (!tick(L, ph, x, y, v, vy, g, dir, jump, trail)) continue;
+      if (trail) for (let i = 0; i < trail.length; i += 3) cells[trail[i] + trail[i + 1] * COLS] |= trail[i + 2] ? (trail[i + 2] === 2 ? 3 : 1) : (T.g || g ? 1 : 3);
+      const t = enc(T.x, T.y, T.v, T.vy, T.g);
+      if (par[t] === 0) { par[t] = s + 1; act[t] = a; q[tail++] = t; }
+    }
+  }
+  return { on, states: tail };
+}
+// The inputs that lead to a state of the last search, from the start: one [dir, jump] for every tick.
+function inputsTo(s) {
+  const out = [];
+  while (B.par[s] > 0) { const p = B.par[s] - 1, a = B.act[s], g = p % NM === 0; out.push(g ? [(a / 3 | 0) - 1, a % 3] : [a, 0]); s = p; }
+  return out.reverse();
+}
+// Play a list of inputs: the runner's position after every tick, the cells its body passed through, and how it ended.
+function play(L, ph, inputs, init) {
+  let [x, y, v, vy, g] = init || startState();
+  const pos = [{ x, y, v, vy, g, jump: 0 }], body = new Uint8Array(COLS * ROWS), trail = [];
+  const mark = (cx, cy) => { body[cx + cy * COLS] = 1; if (cy > 0) body[cx + (cy - 1) * COLS] = 1; };
+  mark(x, y);
+  let alive = true;
+  for (const [dir, jump] of inputs) {
+    trail.length = 0;
+    alive = tick(L, ph, x, y, v, vy, g, dir, jump, trail);
+    for (let i = 0; i < trail.length; i += 3) mark(trail[i], trail[i + 1]);
+    if (!alive) break;
+    x = T.x; y = T.y; v = T.v; vy = T.vy; g = T.g;
+    pos.push({ x, y, v, vy, g, jump: jump, sub: trail.slice() });
+  }
+  return { pos, body, alive, on: alive && g ? sol(L, x, y + 1) : 0 };
+}
+
+// ---------------------------------------------------------------------------
+// Destinations, worked out once for each kind of runner: every cell the runner can come down into or
+// move sideways into after leaving the edge of a block, with nothing else in the way.
+// ---------------------------------------------------------------------------
+const ENV = { ox: 22, oy: 11 };
+const envCache = new Map();
+function envelope(ph, speed, minv) {
+  const key = ph.jump + "|" + ph.run + "|" + speed + "|" + (minv || 0);
+  let e = envCache.get(key);
+  if (e) return e;
+  const L = newLevel(), runUp = speed === "any";
+  addBlock(L, runUp ? { x: ENV.ox - 5, y: ENV.oy + 1, w: 6 } : { x: ENV.ox, y: ENV.oy + 1, w: 1 });
+  const cells = new Uint8Array(COLS * ROWS);
+  bfs(L, ph, { init: [ENV.ox, ENV.oy, runUp ? 0 : speed, 0, 1], cells, minv });
+  const far = {};                                   // for a rise of dy rows: the furthest column to come down in
+  let top = 0;
+  for (let y = 0; y < ROWS; y++) for (let x = ENV.ox + 1; x < COLS; x++) if (cells[x + y * COLS] & 2) {
+    const dy = ENV.oy - y;
+    if (!(dy in far) || x - ENV.ox > far[dy]) far[dy] = x - ENV.ox;
+    if (dy > top) top = dy;
+  }
+  e = { cells, far, top };
+  envCache.set(key, e);
+  return e;
+}
+
+// ---------------------------------------------------------------------------
+// The design search, in the shape of the article's appendix: a level is completed by adding one block that
+// the player AI can reach, and then completing the level that results. A node of the tree gives up after
+// `tries` failed blocks, and its parent then removes the block that led to it.
+// The heuristic that proposes blocks, the difficulty table, the limits and the hazards are this page's own.
+// ---------------------------------------------------------------------------
+const CAP = 300, MAX_DEPTH = 12;
+const DIFF = [null,
+  { f: [0.30, 0.80], mixed: [4, 8], long: [7, 10], short: [2, 3], up: 2, down: 3, haz: 2, margin: 2 },
+  { f: [0.45, 1.00], mixed: [3, 7], long: [6, 9], short: [2, 3], up: 3, down: 4, haz: 5, margin: 2 },
+  { f: [0.60, 1.20], mixed: [2, 6], long: [6, 9], short: [1, 2], up: 4, down: 5, haz: 9, margin: 1 },
+  { f: [0.70, 1.30], mixed: [2, 5], long: [5, 8], short: [1, 2], up: 5, down: 6, haz: 13, margin: 1 },
+  { f: [0.80, 1.40], mixed: [1, 4], long: [5, 7], short: [1, 1], up: 6, down: 6, haz: 18, margin: 0 },
+];
+const physOf = P => ({ jump: P.jump, run: P.run });
+const halfSpeed = P => Math.ceil(P.run / 2);
+const minvOf = P => P.minspeed ? halfSpeed(P) : 0;
+
+function heuristic(L, prev, tried, rng, P, env) {
+  const d = DIFF[P.diff], [w0, w1] = d[P.prefer], finalY = L.blocks[1].y;
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const w = w0 + Math.floor(rng() * (w1 - w0 + 1));
+    let x, y, dy, back = rng() < (prev.x + prev.w + w + 1 > FINAL_X - 1 ? 0.2 : 0.03);      // no room ahead: climb
+    const up = Math.min(d.up, env.top), need = prev.y - finalY;
+    dy = Math.floor(rng() * (up + d.down + 1)) - d.down;
+    if (rng() < 0.55 && dy * need < 0) dy = Math.floor(rng() * ((need > 0 ? up : d.down) + 1)) * (need > 0 ? 1 : -1);      // aim for the final block's row
+    if (back) { dy = clamp(Math.abs(dy), 2, Math.max(2, up)); x = prev.x - w - Math.floor(rng() * 3); }   // a block above and behind this one: a way to climb on the spot
+    else {
+      const far = env.far[dy] || 1, f = d.f[0] + rng() * (d.f[1] - d.f[0]);
+      x = prev.x + prev.w + Math.max(dy === 0 ? 1 : 0, Math.round(f * (far - 1)));
+    }
+    y = prev.y - dy;
+    if (y < 5 || y > ROWS - 2 || x < 0 || x + w > FINAL_X - 1) continue;
+    if (tried.some(b => b && b.x === x && b.y === y && b.w === w)) continue;
+    let clear = true;
+    for (let cy = y - 1; cy <= y + 1 && clear; cy++) for (let cx = x - 1; cx <= x + w; cx++) if (sol(L, cx, cy) && cx >= 0 && cy >= 0) { clear = false; break; }
+    if (!clear) continue;
+    return { x, y, w, dy, back };
+  }
+  return null;
+}
+
+function design(P) {
+  const ph = physOf(P), minv = minvOf(P), env = envelope(ph, ph.run, 0), rng = mulberry32(hashString(P.seed + "|design"));
+  const L = baseLevel(P.seed), tries = [], S = { tries, result: "", backups: 0, states: 0, deepest: 0, inputs: null };
+  function complete(prev, parent, depth) {
+    const tried = [];
+    while (tried.length < P.tries) {
+      if (tries.length >= CAP) { S.result = "cap"; return false; }
+      const nb = heuristic(L, prev, tried, rng, P, env);
+      const t = { n: tries.length + 1, parent, depth, k: tried.length + 1, block: nb, why: "none", final: false, dead: 0, states: 0 };
+      tries.push(t);
+      if (nb) {
+        addBlock(L, nb);
+        const r = bfs(L, ph, { minv });
+        t.states = r.states; S.states += r.states;
+        if (r.on[L.blocks.length]) {
+          t.why = "ok";
+          if (depth + 1 > S.deepest) S.deepest = depth + 1;
+          if (r.on[2]) { t.final = true; S.inputs = inputsTo(r.on[2] - 1); S.result = "done"; return true; }
+          if (depth + 1 >= MAX_DEPTH) t.why = "deep";
+          else if (complete(nb, t.n, depth + 1)) return true;
+          else if (S.result) return false;
+          else { t.dead = tries.length; S.backups++; }      // every block under this one failed: remove it
+        } else t.why = "far";
+        removeBlock(L);
+      }
+      tried.push(nb);
+    }
+    return false;
+  }
+  if (!complete(L.blocks[0], 0, 0) && !S.result) S.result = "gaveup";
+  S.L = L;
+  return S;
+}
+// The level as it is when try n is made: the blocks above it in the tree, and the tried block last.
+function chainOf(S, n) {
+  const out = [];
+  for (let t = S.tries[n - 1]; t; t = S.tries[t.parent - 1]) out.push(t);
+  return out.reverse();
+}
+function levelAt(P, S, n, withTried) {
+  const L = baseLevel(P.seed), chain = n ? chainOf(S, n) : [];
+  chain.forEach((t, i) => { if (t.block && (i < chain.length - 1 || withTried)) addBlock(L, t.block); });
+  return L;
+}
+
+// Obstacles: sparks put near the runner's path, but never closer to it than the margin. A cell is refused when
+// it is in a block, too close to any cell the runner's body passes through, or beside another spark.
+function hazards(P, L, run) {
+  const d = DIFF[P.diff], rng = mulberry32(hashString(P.seed + "|hazards")), haz = new Uint8Array(COLS * ROWS), placed = [], refused = [];
+  const near = (x, y, r, a) => { for (let cy = y - r; cy <= y + r; cy++) for (let cx = x - r; cx <= x + r; cx++) if (cx >= 0 && cx < COLS && cy >= 0 && cy < ROWS && a[cx + cy * COLS]) return true; return false; };
+  for (let i = 0; i < d.haz * 12 && placed.length < d.haz; i++) {
+    const p = run.pos[Math.floor(rng() * run.pos.length)], x = p.x + Math.floor(rng() * 9) - 4, y = p.y - 1 + Math.floor(rng() * 9) - 4;
+    if (x < START.x + START.w || x >= COLS || y < 1 || y >= ROWS - 1 || L.solid[x + y * COLS] || near(x, y, 1, haz)) continue;
+    if (near(x, y, d.margin, run.body)) { if (near(x, y, 0, run.body) && refused.length < 40) refused.push({ x, y }); continue; }
+    haz[x + y * COLS] = 1; placed.push({ x, y });
+  }
+  return { haz, placed, refused };
+}
+// Everything about one level: the search, the path that proves it, and the obstacles.
+function build(P) {
+  const S = design(P), ph = physOf(P), out = { S, L: S.L, ph, done: S.result === "done" };
+  if (out.done) {
+    out.run = play(S.L, ph, S.inputs);
+    out.H = hazards(P, S.L, out.run);
+    const withHaz = { blocks: S.L.blocks, solid: S.L.solid, haz: out.H.haz };
+    out.proof = play(withHaz, ph, S.inputs);
+    out.proved = out.proof.alive && out.proof.on === 2;
+    out.used = new Set(out.run.pos.filter(p => p.g).map(p => S.L.solid[p.x + (p.y + 1) * COLS]));
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// The steps
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Start", "Start with an empty level, a start block and a final block",
+   "The generator begins with nothing but the two ends: a block to start on and a block to get to. Its whole job is to add blocks in between until a player can go from one to the other. The article's appendix starts the same way. The grid, the runner and every number of its movement are this demo's own."],
+  ["Destinations", "Work out where the runner can get to from a block",
+   "The side that designs the level needs some idea of what is possible. The article's simplest tool is to work out once, from the player's physics, every place a player standing on a block can jump to, and to put each new block within that range of another. The table lists, for each rise or drop, the furthest column this runner can come down in. This demo's heuristic uses it only as a rough guide."],
+  ["Context", "The same gap can be possible or not, depending on how the runner arrives",
+   "The article then shows why such a table is not enough: a player who had to stop before a gap jumps less far than one who arrives at full speed. So the designer would have to know what state the player is in on every block, and once blocks move, the whole flight as well. This runner can't speed up in the air, so a jump from a standstill is usually much shorter than a running one. The article's answer is to stop predicting and to ask a player AI."],
+  ["Tree", "See all possible levels as a tree, and search it depth first",
+   "The article puts every possible level into one tree. The root is the empty level, and each child is its parent with one more block. The design AI searches this tree depth first: it adds a block, then a block to that, and so on, until it comes to a level that can be finished. In the diagram every mark is one block that was tried, drawn one row lower for every block already in the level."],
+  ["Try a block", "Propose a block, and ask the player AI whether it can get there",
+   "At each node a heuristic proposes one new block, and the block is added to the level. The player AI then plays the level from the very start and says whether it can stand on the new block. If it can't, the block is removed and remembered, so that it isn't proposed again. The player AI here is a breadth-first search over every state the runner can be in, and the heuristic is a random offset from the last block. Both are this demo's own."],
+  ["Done or deeper", "If the final block can be reached, stop; otherwise go one block deeper",
+   "When the new block can be reached, the design AI asks a second question: can the player AI now get to the final block too? If so, the level is complete. If not, the search goes one level down the tree and does the same again with the new block in place. These two questions are the whole test in the article's appendix."],
+  ["Back up", "After ten failed blocks, delete the last block and back up",
+   "A node doesn't try for ever. In the article's appendix, once 10 blocks have failed at one node, the search returns to the parent, which removes the block that led there and tries a different one. A footnote adds that the search may have to back up several levels. So a block that can be reached can still be a dead end, and only the search finds that out."],
+  ["Whole search", "Look back at the whole search, and see when it gives up",
+   "The article's author stresses tools that show how a level came about: stepping through the depth-first search and seeing the level at every step. This is the whole search for this seed. The article only says that the search gets to a complete level eventually, in theory. This demo stops after 300 tried blocks, treats a level 12 blocks deep as a dead end, and says so when it gives up."],
+  ["Proof", "The player AI's own run is the proof that the level can be finished",
+   "The search ends with a set of blocks and one way through them: the inputs with which the player AI got to the final block. The article's point is that the AI proves a level possible by beating it, and that a player who is stuck can be shown the AI's run. Move the time slider to watch it.",
+   { before: " Compare ", text: "a level grown from where the player might stand", href: "ore-levels.html", after: ", a method that puts hand-made pieces where they fit and can't promise that the level can be finished." }],
+  ["Obstacles", "Add obstacles last, only where they don't touch the AI's path",
+   "With the skeleton of blocks in hand, the article adds obstacles all over the level, and makes sure that none of them gets in the way of the player AI's successful path. The obstacles here are sparks: each is put near the path, and refused if it is closer than a margin to any cell the runner's body passes through. Only that one path is guaranteed. Other ways through may now be closed."],
+  ["Block preference", "A preference for one kind of block changes the look of the level",
+   "The tree is far too large to search evenly, so the heuristic that picks the branches decides what the levels look like. The article's first example is a plain preference for one kind of block over another: turn it round and the levels come out quite different. This demo has only one kind of block, so its preference is for long or for short ones. The search and the player AI stay the same."],
+  ["Half speed", "Restrict the player AI, and the levels get more flow",
+   "The other place for a preference is the player AI that tests each branch. The article's example: never let it run forward at less than half speed, which leads to levels with more flow. The AI here then has to speed up until it is at half speed and may never brake below it, so every block that needs a stop or a step back is refused. The heuristic proposes the same kinds of block as before; fewer of them pass."],
+  ["Difficulty", "Put every setting behind one difficulty dial",
+   "The article lists the questions that set the difficulty: how far apart the blocks are, whether a jump needs its full height, how many obstacles there are and how close the player has to get to them. After three years and a great deal of playtesting, the game's many parameters were lined up along one scale, a single difficulty rating. The table here, five levels with a handful of numbers, is this demo's own and far smaller."],
+  ["New physics", "Change the runner, and the same search makes levels for it",
+   "Because every level is proved by a player with the game's own physics, changing the physics changes the levels with no other work. The article's author can design a new hero, with its own speed and jump, hand it to the AI and play levels made for it. Change the jump or the top speed: the first picture is the level made for the standard runner, tried by yours, and the second is the level made for yours."],
+];
+const S_ = { START: 0, DEST: 1, CONTEXT: 2, TREE: 3, TRY: 4, DEEPER: 5, BACK: 6, WHOLE: 7, PROOF: 8, HAZ: 9, PREFER: 10, SPEED: 11, DIFF: 12, PHYS: 13 };
+const PREFER_NAME = { mixed: "no preference", long: "long blocks", short: "short blocks" };
+const PREFERS = ["mixed", "long", "short"];
+
+const DEFAULTS = { seed: "spigot", step: 8, t: 0, tick: 0, jump: 2, run: 2, tries: 10, diff: 3, prefer: "mixed", minspeed: false, inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0, the address from 1
+
+const fmt = n => String(n).replace(/\B(?=(\d{3})+$)/g, ",");
+const plural = (n, word, many) => fmt(n) + " " + (n === 1 ? word : many || word + "s");
+const pct = x => Math.round(x * 100) + "%";
+const jumpHeight = j => j * (j + 1) / 2;
+const runnerName = P => "jump " + P.jump + ", top speed " + P.run;
+
+// ---------------------------------------------------------------------------
+// Everything a step's picture and side panel need, worked out once per render. A search takes a few
+// milliseconds, so levels are kept by their settings and the level "as it was at try n" is rebuilt from the log.
+// ---------------------------------------------------------------------------
+const builtCache = new Map();
+function built(P) {
+  const key = [P.seed, P.jump, P.run, P.tries, P.diff, P.prefer, P.minspeed ? 1 : 0].join("|");
+  let b = builtCache.get(key);
+  if (!b) { if (builtCache.size > 80) builtCache.clear(); b = build(P); builtCache.set(key, b); }
+  return b;
+}
+function tally(S) {
+  let ok = 0, far = 0, none = 0, deep = 0;
+  for (const t of S.tries) { if (t.why === "ok") ok++; else if (t.why === "far") far++; else if (t.why === "none") none++; else deep++; }
+  return { n: S.tries.length, ok, far, none, deep };
+}
+const resultText = S => S.result === "done" ? "finished" : S.result === "cap" ? "gave up at " + CAP + " tried blocks" : "gave up: every block tried at the root failed";
+function reachOf(P, L) {
+  const cells = new Uint8Array(COLS * ROWS), r = bfs(L, physOf(P), { minv: minvOf(P), cells });
+  return { cells, on: r.on, states: r.states };
+}
+function compute(P) {
+  const s = P.step, Bd = built(P), S = Bd.S, N = S.tries.length, D = { B: Bd, S, N, tally: tally(S) };
+  const manual = P.t >= 1 ? clamp(P.t, 1, N) : 0;
+  if (s === S_.START) { D.L = baseLevel(P.seed); D.R = reachOf(P, D.L); }
+  if (s === S_.DEST || s === S_.CONTEXT) {
+    const ph = physOf(P);
+    D.any = envelope(ph, "any", 0); D.stand = envelope(ph, 0, 0); D.full = envelope(ph, P.run, 0);
+  }
+  if (s === S_.TREE || s === S_.TRY || s === S_.DEEPER) {
+    let auto = N;
+    if (s === S_.TRY) { const f = S.tries.find(t => t.why === "far"); auto = f ? f.n : 1; }
+    if (s === S_.DEEPER) { const f = S.tries.filter(t => t.why === "ok"); auto = f.length ? f[f.length - 1].n : N; }
+    D.t = manual || auto; D.auto = !manual;
+    D.try = S.tries[D.t - 1];
+    D.L = levelAt(P, S, D.t, true);
+    D.R = reachOf(P, D.L);
+    D.sibs = S.tries.filter(t => t.parent === D.try.parent);
+  }
+  if (s === S_.BACK) {
+    const dead = S.tries.filter(t => t.dead);
+    D.deadAll = dead;
+    D.dead = dead.length ? (manual ? dead.find(t => t.n >= manual) || dead[dead.length - 1] : dead[0]) : null;
+    D.auto = !manual;
+    if (D.dead) {
+      D.t = D.dead.n;
+      D.L = levelAt(P, S, D.dead.n, true);
+      D.kids = S.tries.filter(t => t.parent === D.dead.n);
+      D.next = S.tries[D.dead.dead] || null;                  // the try made right after backing up
+    } else { D.t = N; D.L = S.result === "done" ? Bd.L : levelAt(P, S, N, false); }
+    D.R = reachOf(P, D.L);
+  }
+  if (s === S_.WHOLE) { D.t = N; D.L = Bd.done ? Bd.L : levelAt(P, S, N, false); D.R = reachOf(P, D.L); }
+  if (s === S_.PROOF && Bd.done) D.k = P.tick >= 1 ? clamp(P.tick, 1, Bd.run.pos.length - 1) : 0;
+  if (s === S_.HAZ && Bd.done) {
+    const m = DIFF[P.diff].margin, band = new Uint8Array(COLS * ROWS);
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+      let hit = false;
+      for (let cy = y - m; cy <= y + m && !hit; cy++) for (let cx = x - m; cx <= x + m; cx++) if (cx >= 0 && cx < COLS && cy >= 0 && cy < ROWS && Bd.run.body[cx + cy * COLS]) { hit = true; break; }
+      band[x + y * COLS] = hit ? (Bd.run.body[x + y * COLS] ? 2 : 1) : 0;
+    }
+    D.band = band;
+  }
+  if (s === S_.PREFER) D.variants = PREFERS.map(prefer => ({ P: { ...P, prefer }, name: PREFER_NAME[prefer], on: prefer === P.prefer }));
+  if (s === S_.SPEED) D.variants = [false, true].map(minspeed => ({ P: { ...P, minspeed }, name: minspeed ? "Never under half speed (" + halfSpeed(P) + " of " + P.run + ")" : "No restriction", on: minspeed === P.minspeed }));
+  if (s === S_.PHYS) {
+    const std = { ...P, jump: DEFAULTS.jump, run: DEFAULTS.run };
+    D.same = P.jump === std.jump && P.run === std.run;
+    D.std = built(std);
+    D.stdR = reachOf(P, D.std.L);                              // this runner, on the level made for the standard one
+    if (D.stdR.on[2]) D.stdRun = play(D.std.L, physOf(P), inputsTo(D.stdR.on[2] - 1));
+  }
+  if (D.variants) for (const v of D.variants) v.B = built(v.P);
+  return D;
+}
+
+// ---------------------------------------------------------------------------
+// Drawing. Text is drawn at its real size, so a narrow page gets a narrower, taller picture instead of a scaled-down one.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f7f5ef", card: "#ffffff", ink: "#1f2328", muted: "#5f6670", edge: "#b9b3a4", line: "#d5cfc0", soft: "#ece8de", sky: "#e4ebf1",
+    accent: "#2b6cb0", bad: "#d6272b", ok: "#2b8a3e", warn: "#c2255c",
+    block: "#56677a", blockTop: "#8496aa", start: "#2a9d8f", final: "#d99a06", flag: "#c2255c", runner: "#1f2328", eye: "#ffffff",
+    reach: "rgba(43,108,176,0.16)", land: "rgba(43,108,176,0.42)", path: "#2b6cb0", haz: "#e8590c", hazCore: "#ffe066", band: "rgba(232,89,12,0.13)", ghost: "#a3a9b3",
+  },
+  dark: {
+    bg: "#1a1c22", card: "#22262e", ink: "#e6e8eb", muted: "#a2a9b3", edge: "#4a505c", line: "#3a3f4b", soft: "#272b34", sky: "#252a34",
+    accent: "#6fa8f0", bad: "#ff6b6b", ok: "#51cf66", warn: "#ff6b9d",
+    block: "#8a9bb0", blockTop: "#c3d0de", start: "#5fd3c2", final: "#ffd43b", flag: "#ff6b9d", runner: "#f1f3f5", eye: "#1a1c22",
+    reach: "rgba(111,168,240,0.17)", land: "rgba(111,168,240,0.45)", path: "#6fa8f0", haz: "#ff922b", hazCore: "#fff3bf", band: "rgba(255,146,43,0.14)", ghost: "#7b838f",
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function txt(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function wrap(ctx, s, maxW) {
+  const lines = [""];
+  for (const word of s.split(" ")) {
+    const cur = lines[lines.length - 1], next = cur ? cur + " " + word : word;
+    if (cur && ctx.measureText(next).width > maxW) lines.push(word); else lines[lines.length - 1] = next;
+  }
+  return lines;
+}
+// A paragraph of small text; returns the y below it.
+function para(ctx, pal, s, x, y, w, o) {
+  o = o || {};
+  setFont(ctx, o.size || 12, o.bold);
+  const lh = Math.round((o.size || 12) * 1.4);
+  for (const line of wrap(ctx, s, w)) { txt(ctx, line, x, y + lh / 2, { size: o.size || 12, bold: o.bold, color: o.color || pal.muted }); y += lh; }
+  return y;
+}
+const head = (ctx, pal, s, W) => para(ctx, pal, s, 10, 8, W - 20, { size: 13, bold: true, color: pal.ink }) + 5;
+// A column of short paragraphs. An item is a text, { b: bold text } or { c: colour, t: text } with a colour square.
+function panel(ctx, pal, items, x, y, w) {
+  for (const it of items) {
+    if (!it) continue;
+    if (typeof it === "string") y = para(ctx, pal, it, x, y, w, { size: 11 }) + 4;
+    else if (it.b) y = para(ctx, pal, it.b, x, y, w, { size: 11, bold: true, color: it.color || pal.ink }) + 4;
+    else { ctx.fillStyle = it.c; if (it.ring) { ctx.strokeStyle = it.c; ctx.lineWidth = 2; ctx.strokeRect(x + 1, y + 4, 8, 8); } else ctx.fillRect(x, y + 3, 10, 10); y = para(ctx, pal, it.t, x + 16, y, w - 16, { size: 11 }) + 4; }
+  }
+  return y;
+}
+
+// ---- The pieces of a picture: all drawings are this page's own ----
+function drawBlock(ctx, pal, b, kind, x0, y0, cs) {
+  const x = x0 + b.x * cs, y = y0 + b.y * cs, w = b.w * cs;
+  ctx.fillStyle = kind === 0 ? pal.start : kind === 1 ? pal.final : pal.block;
+  ctx.fillRect(x + 0.5, y, w - 1, cs);
+  if (kind > 1) { ctx.fillStyle = pal.blockTop; ctx.fillRect(x + 0.5, y, w - 1, Math.max(1, cs * 0.28)); }
+}
+function drawFlag(ctx, pal, b, x0, y0, cs) {
+  const x = x0 + (b.x + b.w - 1.5) * cs, y = y0 + b.y * cs;
+  ctx.strokeStyle = pal.ink; ctx.lineWidth = Math.max(1, cs / 6);
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 3 * cs); ctx.stroke();
+  ctx.fillStyle = pal.flag;
+  ctx.beginPath(); ctx.moveTo(x, y - 3 * cs); ctx.lineTo(x + 1.6 * cs, y - 2.4 * cs); ctx.lineTo(x, y - 1.8 * cs); ctx.closePath(); ctx.fill();
+}
+function drawRunner(ctx, pal, x, y, x0, y0, cs, color) {
+  const px = x0 + x * cs, py = y0 + (y - 1) * cs;
+  ctx.fillStyle = color || pal.runner;
+  ctx.fillRect(px + cs * 0.1, py + cs * 0.1, cs * 0.8, cs * 1.9);
+  if (cs >= 6) { ctx.fillStyle = pal.eye; ctx.fillRect(px + cs * 0.55, py + cs * 0.4, cs * 0.25, cs * 0.3); }
+}
+function drawSpark(ctx, pal, x, y, x0, y0, cs) {
+  const cx = x0 + (x + 0.5) * cs, cy = y0 + (y + 0.5) * cs, r = cs * 0.5, q = r * 0.4;
+  ctx.fillStyle = pal.haz;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - r); ctx.lineTo(cx + q, cy - q); ctx.lineTo(cx + r, cy); ctx.lineTo(cx + q, cy + q);
+  ctx.lineTo(cx, cy + r); ctx.lineTo(cx - q, cy + q); ctx.lineTo(cx - r, cy); ctx.lineTo(cx - q, cy - q);
+  ctx.closePath(); ctx.fill();
+  if (cs >= 6) { ctx.fillStyle = pal.hazCore; ctx.fillRect(cx - cs * 0.12, cy - cs * 0.12, cs * 0.24, cs * 0.24); }
+}
+function cross(ctx, cx, cy, r, color, lw) {
+  ctx.strokeStyle = color; ctx.lineWidth = lw || 1.5;
+  ctx.beginPath(); ctx.moveTo(cx - r, cy - r); ctx.lineTo(cx + r, cy + r); ctx.moveTo(cx + r, cy - r); ctx.lineTo(cx - r, cy + r); ctx.stroke();
+}
+function drawCells(ctx, pal, cells, x0, y0, cs, c0, c1, r0, r1, landOnly) {
+  for (let y = r0; y < r1; y++) for (let x = c0; x < c1; x++) {
+    const f = cells[x + y * COLS];
+    if (f & 1 && !landOnly) { ctx.fillStyle = pal.reach; ctx.fillRect(x0 + (x - c0) * cs, y0 + (y - 1 - r0) * cs, cs, cs * 2); }
+  }
+  for (let y = r0; y < r1; y++) for (let x = c0; x < c1; x++) if (cells[x + y * COLS] & 4) { ctx.fillStyle = pal.ok; ctx.fillRect(x0 + (x - c0) * cs, y0 + (y + 1 - r0) * cs - Math.max(1.5, cs / 4), cs, Math.max(1.5, cs / 4)); }
+}
+// The runner's path: a line through every cell its feet were in, with a dot at the end of every tick.
+function drawRun(ctx, pal, run, x0, y0, cs, o) {
+  o = o || {};
+  const upto = o.upto || run.pos.length - 1, lw = Math.max(1.2, cs / 4.5);
+  ctx.lineJoin = "round"; ctx.lineCap = "round";
+  let px = x0 + (run.pos[0].x + 0.5) * cs, py = y0 + run.pos[0].y * cs;
+  for (let i = 1; i <= upto; i++) {
+    const p = run.pos[i];
+    ctx.strokeStyle = o.color ? o.color(p) : pal.path; ctx.lineWidth = lw;
+    ctx.beginPath(); ctx.moveTo(px, py);
+    for (let j = 0; j < p.sub.length; j += 3) {
+      if (p.sub[j + 2] === 0 && j + 5 < p.sub.length && p.sub[j + 5] !== 0) continue;      // sideways, then up or down: one diagonal
+      px = x0 + (p.sub[j] + 0.5) * cs; py = y0 + p.sub[j + 1] * cs; ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    if (o.dots && cs >= 6) { ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.arc(px, py, lw * 0.95, 0, 7); ctx.fill(); }
+  }
+}
+// A whole level, cs pixels to a cell.
+function strip(ctx, pal, x0, y0, cs, L, o) {
+  o = o || {};
+  const w = COLS * cs, h = ROWS * cs;
+  ctx.fillStyle = pal.sky; ctx.fillRect(x0, y0, w, h);
+  ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, w, h); ctx.clip();
+  if (o.band) for (let i = 0; i < COLS * ROWS; i++) if (o.band[i] === 1) { ctx.fillStyle = pal.band; ctx.fillRect(x0 + (i % COLS) * cs, y0 + ((i / COLS) | 0) * cs, cs, cs); }
+  if (o.body) for (let i = 0; i < COLS * ROWS; i++) if (o.body[i]) { ctx.fillStyle = pal.reach; ctx.fillRect(x0 + (i % COLS) * cs, y0 + ((i / COLS) | 0) * cs, cs, cs); }
+  if (o.cells) drawCells(ctx, pal, o.cells, x0, y0, cs, 0, COLS, 0, ROWS, false);
+  for (const g of o.ghosts || []) {
+    ctx.strokeStyle = pal.bad; ctx.lineWidth = 1; ctx.setLineDash([3, 2]);
+    ctx.strokeRect(x0 + g.x * cs + 0.5, y0 + g.y * cs + 0.5, g.w * cs - 1, cs - 1); ctx.setLineDash([]);
+  }
+  L.blocks.forEach((b, i) => {
+    if (o.skip === i) return;
+    ctx.globalAlpha = o.used && !o.used.has(i + 1) ? 0.4 : 1;
+    drawBlock(ctx, pal, b, i, x0, y0, cs);
+    ctx.globalAlpha = 1;
+  });
+  if (o.cells) drawCells(ctx, pal, o.cells, x0, y0, cs, 0, COLS, 0, ROWS, true);
+  drawFlag(ctx, pal, L.blocks[1], x0, y0, cs);
+  if (o.cand) {
+    const b = o.cand.block, c = o.cand.ok ? pal.ok : pal.bad;
+    ctx.fillStyle = c; ctx.globalAlpha = 0.85; ctx.fillRect(x0 + b.x * cs, y0 + b.y * cs, b.w * cs, cs); ctx.globalAlpha = 1;
+    ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.strokeRect(x0 + b.x * cs - 3, y0 + b.y * cs - 3, b.w * cs + 6, cs + 6);
+    if (o.cand.cross) cross(ctx, x0 + (b.x + b.w / 2) * cs, y0 + (b.y + 0.5) * cs, Math.max(5, cs * 0.9), pal.bad, 2.5);
+  }
+  if (o.ring) {
+    const b = L.blocks[1];
+    ctx.strokeStyle = o.ring === "ok" ? pal.ok : pal.bad; ctx.lineWidth = 2; ctx.setLineDash(o.ring === "ok" ? [] : [4, 3]);
+    ctx.strokeRect(x0 + b.x * cs - 3, y0 + (b.y - 3.4) * cs, b.w * cs + 6, 4.4 * cs + 3); ctx.setLineDash([]);
+  }
+  if (o.run) drawRun(ctx, pal, o.run, x0, y0, cs, o.runOpt);
+  for (const h of o.refused || []) cross(ctx, x0 + (h.x + 0.5) * cs, y0 + (h.y + 0.5) * cs, Math.max(1.5, cs * 0.3), pal.bad, 1.2);
+  for (const h of o.haz || []) drawSpark(ctx, pal, h.x, h.y, x0, y0, cs);
+  if (o.runner) drawRunner(ctx, pal, o.runner.x, o.runner.y, x0, y0, cs);
+  ctx.restore();
+  ctx.strokeStyle = pal.edge; ctx.lineWidth = 1; ctx.strokeRect(x0 + 0.5, y0 + 0.5, w - 1, h - 1);
+  return y0 + h;
+}
+const stripGeom = (W, narrow) => ({ x: 10, cs: (W - 20) / COLS });
+
+// The search as a tree: tried blocks from left to right in the order they were tried, one row lower for
+// every block already in the level. A line joins each tried block to the level it was added to.
+function drawTree(ctx, pal, S, x, y, w, h, o) {
+  o = o || {};
+  const N = S.tries.length, maxDepth = S.tries.reduce((a, t) => Math.max(a, t.depth), 0), rows = maxDepth + 2;
+  const dx = Math.min(22, (w - 14) / Math.max(1, N)), dy = Math.min(19, (h - 10) / (rows - 1));
+  const px = n => x + 7 + n * dx, py = r => y + 5 + r * dy, r0 = clamp(dx * 0.36, 1.2, 4.5);
+  const finalChain = new Set(S.result === "done" ? chainOf(S, N).map(t => t.n) : []);
+  const curChain = new Set(o.cur ? chainOf(S, o.cur).map(t => t.n) : []);
+  const inDead = n => { for (let t = S.tries[n - 1]; t; t = S.tries[t.parent - 1]) if (t.n === o.dead) return true; return false; };
+  const edge = (t, color, lw) => {
+    ctx.strokeStyle = color; ctx.lineWidth = lw;
+    ctx.beginPath(); ctx.moveTo(px(t.parent), py(t.depth)); ctx.lineTo(px(t.n), py(t.depth)); ctx.lineTo(px(t.n), py(t.depth + 1)); ctx.stroke();
+  };
+  for (const t of S.tries) edge(t, pal.line, 1);
+  if (o.dead) for (const t of S.tries) if (t.n !== o.dead && inDead(t.n)) edge(t, pal.bad, 1.2);
+  for (const t of S.tries) if (finalChain.has(t.n) && !o.cur) edge(t, pal.accent, 2);
+  for (const t of S.tries) if (curChain.has(t.n)) edge(t, pal.ink, 2);
+  ctx.fillStyle = pal.start; ctx.fillRect(px(0) - 4, py(0) - 4, 8, 8);
+  for (const t of S.tries) {
+    const cx = px(t.n), cy = py(t.depth + 1);
+    if (t.why === "ok" || t.why === "deep") {
+      const good = !t.dead && t.why === "ok" && finalChain.has(t.n);
+      ctx.beginPath(); ctx.arc(cx, cy, r0, 0, 7);
+      ctx.fillStyle = good ? pal.accent : t.dead || t.why === "deep" ? pal.bg : pal.muted; ctx.fill();
+      if (!good) { ctx.strokeStyle = t.dead || t.why === "deep" ? pal.bad : pal.muted; ctx.lineWidth = 1.5; ctx.stroke(); }
+      if (t.final) { ctx.strokeStyle = pal.final; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, r0 + 3, 0, 7); ctx.stroke(); }
+    } else if (t.why === "far") cross(ctx, cx, cy, Math.max(1.2, r0 * 0.8), pal.bad, dx < 5 ? 1 : 1.6);
+    else { ctx.fillStyle = pal.ghost; ctx.fillRect(cx - Math.max(1, r0 * 0.5), cy - Math.max(1, r0 * 0.5), Math.max(2, r0), Math.max(2, r0)); }
+  }
+  if (o.cur) {
+    const t = S.tries[o.cur - 1];
+    ctx.strokeStyle = pal.ink; ctx.lineWidth = 2; ctx.strokeRect(px(t.n) - r0 - 3.5, py(t.depth + 1) - r0 - 3.5, 2 * r0 + 7, 2 * r0 + 7);
+  }
+  return py(rows - 1) + 8;
+}
+const TREE_NOTE = "Left to right: the blocks in the order they were tried. One row down: one more block in the level.";
+
+// Where the runner can get to from the edge of a block: a close-up of an envelope.
+function drawEnvelope(ctx, pal, env, x, y, w, o) {
+  const top = Math.max(env.top, o.top || 0), c0 = ENV.ox - (o.left || 2), c1 = Math.min(COLS, ENV.ox + o.far + 3), r0 = Math.max(1, ENV.oy - top - 3), r1 = Math.min(ROWS, ENV.oy + (o.down || 7));
+  const cs = clamp(Math.floor(w / (c1 - c0)), 4, 16), W2 = (c1 - c0) * cs, H2 = (r1 - r0) * cs;
+  ctx.fillStyle = pal.sky; ctx.fillRect(x, y, W2, H2);
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, W2, H2); ctx.clip();
+  for (let r = r0; r < r1; r++) for (let c = c0; c < c1; c++) {
+    const f = env.cells[c + r * COLS];
+    if (f & 1) { ctx.fillStyle = pal.reach; ctx.fillRect(x + (c - c0) * cs, y + (r - 1 - r0) * cs, cs, cs * 2); }
+  }
+  for (let r = r0; r < r1; r++) for (let c = c0; c < c1; c++) if (env.cells[c + r * COLS] & 2) {
+    ctx.fillStyle = pal.land; ctx.fillRect(x + (c - c0) * cs + cs * 0.3, y + (r - r0) * cs + cs * 0.55, cs * 0.4, cs * 0.4);
+  }
+  const X = c => x + (c - c0) * cs, Y = r => y + (r - r0) * cs;
+  ctx.fillStyle = pal.start; ctx.fillRect(X(o.blockX), Y(ENV.oy + 1), o.blockW * cs, cs);
+  if (o.target) {
+    const b = o.target, c = o.target.ok ? pal.ok : pal.bad;
+    ctx.fillStyle = pal.block; ctx.fillRect(X(b.x), Y(b.y), b.w * cs, cs);
+    ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.strokeRect(X(b.x) - 2, Y(b.y) - 2, b.w * cs + 4, cs + 4);
+  }
+  drawRunner(ctx, pal, ENV.ox - c0, ENV.oy - r0, x, y, cs);
+  if (o.arrow) {
+    ctx.strokeStyle = pal.ink; ctx.fillStyle = pal.ink; ctx.lineWidth = 1.5;
+    const ax = X(ENV.ox) - 2, ay = Y(ENV.oy - 2.6), len = o.arrow * cs * 1.1;
+    ctx.beginPath(); ctx.moveTo(ax - len, ay); ctx.lineTo(ax, ay); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ax + 4, ay); ctx.lineTo(ax - 3, ay - 4); ctx.lineTo(ax - 3, ay + 4); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+  ctx.strokeStyle = pal.edge; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, W2 - 1, H2 - 1);
+  return { bottom: y + H2, width: W2 };
+}
+
+// ---- Layout shared by most steps: a heading, the level, and under it one or two columns ----
+function scene(ctx, pal, W, narrow, title, L, o) {
+  const y0 = head(ctx, pal, title, W), g = stripGeom(W, narrow);
+  const y = strip(ctx, pal, g.x, y0, g.cs, L, o) + 9;
+  return { y, y0, g, cols: narrow ? [{ x: 10, w: W - 20 }, { x: 10, w: W - 20 }] : [{ x: 10, w: 424 }, { x: 452, w: 238 }] };
+}
+const prevOf = (S, t) => t.parent ? S.tries[t.parent - 1].block : START;
+function blockText(S, t) {
+  if (!t.block) return "No block fits here: every position the heuristic drew was outside the level, on another block or already tried.";
+  const b = t.block, p = prevOf(S, t), gap = b.x - (p.x + p.w), rise = p.y - b.y;
+  const where = b.back ? "above and behind the last block, " + rise + " rows up" : "a gap of " + gap + (rise > 0 ? " and a rise of " + rise : rise < 0 ? " and a drop of " + (-rise) : ", on the same row");
+  return "A block " + plural(b.w, "cell") + " wide in column " + b.x + ", row " + b.y + ": " + where + ".";
+}
+const WHY = { ok: "The runner can stand on it.", far: "The runner can't get onto it.", none: "Nothing to test.", deep: "The runner can stand on it, but the level is " + MAX_DEPTH + " blocks deep: a dead end." };
+function nodeLine(D, t) {
+  const marks = D.sibs.filter(u => u.n <= t.n).map(u => u.k + (u.why === "ok" && !u.dead ? " ✓" : " ✗")).join("   ");
+  return "At this node, of up to " + state.tries + ": " + marks;
+}
+function searchScene(ctx, D, P, W, pal, narrow, title, so, to, items) {
+  const sc = scene(ctx, pal, W, narrow, title, D.L, so), [a, b] = sc.cols;
+  let y = drawTree(ctx, pal, D.S, a.x, sc.y, a.w, narrow ? 150 : 420 - sc.y - 40, to);
+  y = para(ctx, pal, TREE_NOTE, a.x, y, a.w, { size: 10 });
+  if (narrow) return panel(ctx, pal, items, b.x, y + 8, b.w) + 6;
+  panel(ctx, pal, items, b.x, sc.y, b.w);
+  return 420;
+}
+function gaveUp(ctx, D, P, W, pal, narrow, title) {
+  const S = D.S, L = levelAt(P, S, S.tries.length, false), sc = scene(ctx, pal, W, narrow, title, L, {}), [a, b] = sc.cols;
+  let y = drawTree(ctx, pal, S, a.x, sc.y, a.w, narrow ? 150 : 420 - sc.y - 40, {});
+  const items = [{ b: "The search " + resultText(S) + ".", color: pal.bad }, "There is no finished level for this seed and these settings, so there is no path to show. The picture is the level as the search left it.", "Change the seed, allow more tries at a node, or lower the difficulty."];
+  if (narrow) return panel(ctx, pal, items, b.x, y + 8, b.w) + 6;
+  panel(ctx, pal, items, b.x, sc.y, b.w);
+  return 420;
+}
+
+// ---- Step 1: start and finish ----
+function paintStart(ctx, D, P, W, H, pal, narrow) {
+  const L = D.L, f = L.blocks[1], far = envelope(physOf(P), P.run, 0).far[0] || 0, dist = f.x - (START.x + START.w), rise = START.y - f.y;
+  const sc = scene(ctx, pal, W, narrow, "An empty level: a start block, a final block and nothing in between", L, { runner: { x: START.x + 1, y: START.y - 1 }, cells: P.inside ? D.R.cells : null });
+  const g = sc.g, ay = sc.y0 + (Math.max(START.y, f.y) + 3) * g.cs, ax0 = g.x + (START.x + START.w) * g.cs, ax1 = g.x + f.x * g.cs;
+  ctx.strokeStyle = pal.muted; ctx.lineWidth = 1; ctx.setLineDash([4, 3]);
+  ctx.beginPath(); ctx.moveTo(ax0, ay); ctx.lineTo(ax1, ay); ctx.moveTo(ax0, ay - 5); ctx.lineTo(ax0, ay + 5); ctx.moveTo(ax1, ay - 5); ctx.lineTo(ax1, ay + 5); ctx.stroke(); ctx.setLineDash([]);
+  txt(ctx, dist + " cells", (ax0 + ax1) / 2, ay + 10, { size: 11, color: pal.muted, align: "center" });
+  const [a, b] = sc.cols;
+  const y1 = panel(ctx, pal, [{ b: "The level" }, COLS + " by " + ROWS + " cells. The start block is " + START.w + " cells wide. The final block, with the flag, is " + FINAL_W + " cells wide, " + dist + " cells further on and " + (rise > 0 ? plural(rise, "row") + " higher" : rise < 0 ? plural(-rise, "row") + " lower" : "on the same row") + ". Its row comes from the seed."], a.x, sc.y, a.w);
+  const y2 = panel(ctx, pal, [{ b: "The runner" }, "One cell wide and two tall. It runs at up to " + plural(P.run, "cell") + " a tick and jumps " + plural(jumpHeight(P.jump), "cell") + " high. Its furthest jump on the level lands " + far + " cells on, so the final block is out of reach."], b.x, narrow ? y1 + 4 : sc.y, b.w);
+  let y = Math.max(y1, y2) + 6;
+  ctx.strokeStyle = pal.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(10, y + 0.5); ctx.lineTo(W - 10, y + 0.5); ctx.stroke();
+  y = panel(ctx, pal, [{ b: "The plan, in the steps that follow" },
+    "1. Propose one more block, and let a player AI play the level from the start. If it can't get onto the block, take the block away again.",
+    "2. If it can, and it can get to the final block as well, the level is finished. If not, do the same again on the level with the new block in it.",
+    "3. After " + plural(P.tries, "failed block") + " on one level, give that level up: go back, take away the block that led to it, and try another."], 10, y + 8, W - 20);
+  return y + 4;
+}
+
+// ---- Step 2: destinations ----
+function riseTable(ctx, pal, env, other, x, y, w) {
+  const dys = Object.keys(env.far).map(Number).filter(d => d >= -6).sort((p, q) => q - p), max = Math.max(...dys.map(d => env.far[d]), 1), bw = w - 78;
+  txt(ctx, "Rise", x, y + 6, { size: 10, bold: true, color: pal.ink });
+  txt(ctx, "Furthest column to come down in", x + 40, y + 6, { size: 10, bold: true, color: pal.ink });
+  y += 16;
+  for (const d of dys) {
+    txt(ctx, (d > 0 ? "+" : d < 0 ? "−" : "") + Math.abs(d), x + 22, y + 6, { size: 10, color: pal.muted, align: "right" });
+    ctx.fillStyle = d === 0 ? pal.accent : pal.land; ctx.fillRect(x + 40, y + 1.5, bw * env.far[d] / max, 9);
+    if (other && other.far[d]) { ctx.fillStyle = pal.ink; ctx.fillRect(x + 40 + bw * other.far[d] / max - 1, y, 2, 12); }
+    txt(ctx, String(env.far[d]), x + 44 + bw * env.far[d] / max, y + 6, { size: 10, color: pal.ink });
+    y += 13;
+  }
+  return y + 2;
+}
+function paintDest(ctx, D, P, W, H, pal, narrow) {
+  const y0 = head(ctx, pal, "Every cell this runner can get to from a block, worked out once", W), far = Math.max(...Object.values(D.any.far));
+  const e = drawEnvelope(ctx, pal, D.any, 10, y0, narrow ? W - 20 : 424, { left: 7, far, blockX: ENV.ox - 5, blockW: 6, down: 8 });
+  const x = narrow ? 10 : Math.max(452, 10 + e.width + 14), w = W - 10 - x;
+  let y = narrow ? e.bottom + 10 : y0;
+  y = riseTable(ctx, pal, D.any, D.stand, x, y, w);
+  y = panel(ctx, pal, [{ c: pal.reach, t: "The runner's body can be here." }, { c: pal.land, t: "It can come down here: a block just below would catch it." }, { c: pal.ink, t: "In the table: how far it gets with no room for a run-up." },
+    "Jump " + P.jump + ": " + plural(jumpHeight(P.jump), "cell") + " high, or " + jumpHeight(P.jump - 1) + " with a low jump. Top speed " + P.run + "."], x, y + 4, w);
+  return Math.max(y, e.bottom) + 8;
+}
+
+// ---- Step 3: context ----
+function paintContext(ctx, D, P, W, H, pal, narrow) {
+  const y0 = head(ctx, pal, "The same gap, from a standstill and at full speed", W), fs = D.stand.far[0] || 0, ff = D.full.far[0] || 0;
+  const tx = ENV.ox + Math.max(ff - 1, 2), target = { x: tx, y: ENV.oy + 1, w: 3 }, gap = tx - ENV.ox - 1;
+  const hit = env => { for (let i = 0; i < target.w; i++) if (env.cells[tx + i + ENV.oy * COLS] & 2) return true; return false; };
+  const far = Math.max(...Object.values(D.full.far), tx + 3 - ENV.ox), w = narrow ? W - 20 : 334;
+  const one = (env, x, y, label, speed) => {
+    const ok = hit(env);
+    y = para(ctx, pal, label, x, y, w, { size: 12, bold: true, color: pal.ink }) + 3;
+    const e = drawEnvelope(ctx, pal, env, x, y, w, { left: 3, far, top: D.full.top, blockX: ENV.ox, blockW: 1, down: 6, target: { ...target, ok }, arrow: speed });
+    return para(ctx, pal, (ok ? "It lands on the block: " : "It falls short: ") + "its furthest jump on the level comes down " + plural(env.far[0] || 0, "cell") + " on.", x, e.bottom + 4, w, { size: 11, color: ok ? pal.ok : pal.bad });
+  };
+  const ya = one(D.stand, 10, y0, "Standing still on the edge", 0);
+  const yb = one(D.full, narrow ? 10 : 356, narrow ? ya + 10 : y0, "Arriving at full speed, " + plural(P.run, "cell") + " a tick", P.run);
+  let y = Math.max(ya, yb) + 8;
+  const fw = narrow ? W - 20 : 420, unit = (fw - 150) / Math.max(ff, 1);
+  txt(ctx, "Furthest jump on the level, by the speed the runner arrives with", 10, y + 6, { size: 10, bold: true, color: pal.ink }); y += 16;
+  for (let v = 0; v <= P.run; v++) {
+    const f = v === 0 ? fs : envelope(physOf(P), v, 0).far[0] || 0;
+    txt(ctx, v === 0 ? "standing" : "speed " + v, 10, y + 6, { size: 10, color: pal.muted });
+    ctx.fillStyle = v === P.run ? pal.accent : pal.land; ctx.fillRect(70, y + 1.5, unit * f, 9);
+    txt(ctx, plural(f, "cell"), 76 + unit * f, y + 6, { size: 10, color: pal.ink });
+    y += 13;
+  }
+  y += 6;
+  return para(ctx, pal, "The gap is " + plural(gap, "cell") + " in both pictures, and the runner can't speed up in the air. " + (fs === ff ? "With this top speed a standing jump is already as fast as a running one, so both land." : "From a standstill it takes off at speed 1, so a table of gaps alone can't say whether this block is in reach."), 10, y, W - 20, { size: 11 }) + 8;
+}
+
+// ---- Steps 4 to 8: the search ----
+function paintTree(ctx, D, P, W, H, pal, narrow) {
+  const S = D.S, t = D.try, chain = chainOf(S, D.t).length;
+  const title = D.auto ? "The search for this seed: " + plural(D.N, "block") + " tried, " + resultText(S) : "Tried block " + D.t + " of " + D.N + ": one more block on a level of " + plural(t.depth, "block");
+  const items = [{ b: "Block " + D.t + " of " + D.N }, "It was tried on a level with " + plural(t.depth, "block") + " between start and finish, so it sits in row " + (t.depth + 1) + " of the tree.",
+    { c: pal.accent, t: "A block of the finished level." }, { c: pal.muted, t: "Reached, but not on the way to the end." }, { c: pal.bad, ring: true, t: "Reached, and later removed." }, { c: pal.bad, t: "A cross: the runner can't get onto it." }, { c: pal.ghost, t: "A small square: no block fitted." }];
+  return searchScene(ctx, D, P, W, pal, narrow, title, { cand: t.block ? { block: t.block, ok: t.why !== "far" } : null, skip: t.block ? D.L.blocks.length - 1 : -1, cells: P.inside ? D.R.cells : null }, { cur: D.auto ? 0 : D.t }, items);
+}
+function paintTry(ctx, D, P, W, H, pal, narrow) {
+  const S = D.S, t = D.try, ok = t.why === "ok" || t.why === "deep";
+  const title = "Tried block " + D.t + " of " + D.N + ": " + (t.block ? (ok ? "the player AI can get there" : "the player AI can't get there") : "the heuristic has nothing to propose");
+  const items = [{ b: "The proposal" }, blockText(S, t), t.block ? { b: WHY[t.why], color: ok ? pal.ok : pal.bad } : null,
+    t.block ? "The player AI looked at " + plural(t.states, "state") + " of the runner, from the start of the level." : null, nodeLine(D, t),
+    { c: pal.reach, t: "Cells the runner can get to." }, { c: pal.ok, t: "Cells it can stand on." }];
+  return searchScene(ctx, D, P, W, pal, narrow, title, { cand: t.block ? { block: t.block, ok } : null, skip: t.block ? D.L.blocks.length - 1 : -1, cells: D.R.cells }, { cur: D.t }, items);
+}
+function paintDeeper(ctx, D, P, W, H, pal, narrow) {
+  const S = D.S, t = D.try, ok = t.why === "ok" || t.why === "deep", fin = t.final;
+  const title = "Tried block " + D.t + " of " + D.N + ": " + (!ok ? "not reached, so the second question isn't asked" : fin ? "the final block is in reach, and the level is complete" : "reached, but the final block isn't, so the search goes deeper");
+  const went = S.tries.filter(u => u.why === "ok" && !u.final).length;
+  const items = [{ b: "1. Can the runner stand on the new block?" }, { b: ok ? "Yes." : "No: remove it and try another.", color: ok ? pal.ok : pal.bad },
+    { b: "2. Can it now get to the final block?" }, ok ? { b: fin ? "Yes: the level is complete." : t.why === "deep" ? "No, and the level is already " + MAX_DEPTH + " blocks deep." : "No: complete this level in the same way, one row down the tree.", color: fin ? pal.ok : pal.bad } : "Not asked.",
+    "In this search the answers were “yes, no” " + plural(went, "time") + " and “yes, yes” " + (S.result === "done" ? "once, at the end." : "never.")];
+  return searchScene(ctx, D, P, W, pal, narrow, title, { cand: t.block ? { block: t.block, ok } : null, skip: t.block ? D.L.blocks.length - 1 : -1, cells: D.R.cells, ring: ok ? (fin ? "ok" : "bad") : null }, { cur: D.t }, items);
+}
+function paintBack(ctx, D, P, W, H, pal, narrow) {
+  const S = D.S, d = D.dead;
+  if (!d) {
+    const done = S.result === "done";
+    const items = done ? [{ b: "This search never backed up." }, "Every block that the runner could get onto led to the end, so no node used up its " + plural(P.tries, "try", "tries") + ".", "Tick “never under half speed”, lower the tries at a node, or try another seed."]
+      : [{ b: "The search " + resultText(S) + ".", color: pal.bad }, (S.result === "gaveup" ? "No block was reached and then removed: the empty level itself used up its " + plural(P.tries, "try", "tries") + ", and there is nothing above it to back up to." : "No block was reached and then removed before the limit of " + CAP + " tried blocks."), "Allow more tries at a node, or try another seed."];
+    return searchScene(ctx, D, P, W, pal, narrow, done ? "No dead end in this search: " + plural(D.N, "block") + " tried, none removed after it was reached" : "Nowhere to back up to: the search " + resultText(S), { cells: P.inside ? D.R.cells : null }, {}, items);
+  }
+  const far = D.kids.filter(k => k.why === "far").length, none = D.kids.filter(k => k.why === "none").length, sub = D.kids.length - far - none;
+  const title = "The block of try " + d.n + " could be reached, but " + (D.kids.length === 1 ? "the one block" : "all " + D.kids.length + " blocks") + " tried after it failed";
+  const items = [{ b: "A dead end", color: pal.bad }, "After block " + d.n + ": " + far + " out of reach, " + none + " with no room" + (sub ? ", and " + sub + " that could be reached but failed further down" : "") + ".",
+    "The search removes block " + d.n + (D.next ? " and goes on with try " + D.next.n + ", " + (D.next.depth === d.depth ? "at the same node as block " + d.n + "." : D.next.depth < d.depth ? plural(d.depth - D.next.depth, "level") + " further up: that node had used up its tries too." : "one level down.") : ", and there the search ended."),
+    D.deadAll.length > 1 ? "This search backed up " + D.deadAll.length + " times, at tries " + D.deadAll.map(u => u.n).slice(0, 8).join(", ") + (D.deadAll.length > 8 ? " and more" : "") + "." : "This search backed up once.",
+    { c: pal.bad, ring: true, t: "Dashed: the blocks tried after it." }];
+  return searchScene(ctx, D, P, W, pal, narrow, title, { cand: { block: d.block, ok: false, cross: true }, skip: D.L.blocks.length - 1, ghosts: D.kids.filter(k => k.block).map(k => k.block), cells: P.inside ? D.R.cells : null }, { cur: d.n, dead: d.n }, items);
+}
+function paintWhole(ctx, D, P, W, H, pal, narrow) {
+  const S = D.S, c = D.tally, done = S.result === "done";
+  const title = done ? "The whole search: " + plural(c.n, "block") + " tried for a level of " + plural(D.B.L.blocks.length - 2, "block") : "The search " + resultText(S);
+  const items = [{ b: done ? "Finished" : "Gave up", color: done ? pal.ok : pal.bad },
+    plural(c.n, "block") + " tried: " + (c.ok + c.deep) + " reached, " + c.far + " out of reach, " + c.none + " with no room.",
+    "Backed up " + plural(S.backups, "time") + ". Deepest level: " + plural(S.deepest, "block") + ".",
+    "The player AI looked at " + fmt(S.states) + " states in " + plural(c.n - c.none, "search", "searches") + ".",
+    done ? null : "The limit is " + CAP + " tried blocks, and each node gets " + plural(P.tries, "try", "tries") + ". The picture shows the level as the search left it."];
+  return searchScene(ctx, D, P, W, pal, narrow, title, { cells: P.inside ? D.R.cells : null }, {}, items);
+}
+
+// ---- Step 9: the proof ----
+function timeline(ctx, pal, run, ph, x, y, w, k) {
+  const n = run.pos.length - 1, dx = w / n, h = 52, mid = y + 8 + h / 2, unit = (h / 2 - 3) / Math.max(1, ph.run);
+  ctx.fillStyle = pal.card; ctx.fillRect(x, y + 8, w, h);
+  for (let i = 1; i <= n; i++) if (!run.pos[i].g) { ctx.fillStyle = pal.reach; ctx.fillRect(x + (i - 1) * dx, y + 8, dx, h); }
+  ctx.strokeStyle = pal.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, mid); ctx.lineTo(x + w, mid); ctx.stroke();
+  ctx.strokeStyle = pal.path; ctx.lineWidth = 2; ctx.beginPath();
+  for (let i = 1; i <= n; i++) { const yy = mid - run.pos[i].v * unit; if (i === 1) ctx.moveTo(x, yy); ctx.lineTo(x + (i - 1) * dx, yy); ctx.lineTo(x + i * dx, yy); }
+  ctx.stroke();
+  for (let i = 1; i <= n; i++) if (run.pos[i].jump) {
+    const cx = x + (i - 0.5) * dx, hi = run.pos[i].jump === 2;
+    ctx.fillStyle = hi ? pal.warn : pal.final; ctx.beginPath(); ctx.moveTo(cx, y + 9); ctx.lineTo(cx - 4, y + 9 + (hi ? 9 : 6)); ctx.lineTo(cx + 4, y + 9 + (hi ? 9 : 6)); ctx.closePath(); ctx.fill();
+  }
+  if (k) { ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x + k * dx, y + 4); ctx.lineTo(x + k * dx, y + h + 12); ctx.stroke(); }
+  ctx.strokeStyle = pal.edge; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 8.5, w - 1, h - 1);
+  txt(ctx, "tick 0", x, y + h + 18, { size: 10, color: pal.muted });
+  txt(ctx, "tick " + n, x + w, y + h + 18, { size: 10, color: pal.muted, align: "right" });
+  txt(ctx, "speed over time", x + w / 2, y + h + 18, { size: 10, color: pal.muted, align: "center" });
+  return y + h + 28;
+}
+function paintProof(ctx, D, P, W, H, pal, narrow) {
+  const Bd = D.B;
+  if (!Bd.done) return gaveUp(ctx, D, P, W, pal, narrow, "No proof: the search " + resultText(D.S));
+  const run = Bd.run, n = run.pos.length - 1, k = D.k, p = run.pos[k || n], jumps = run.pos.filter(q => q.jump), blocks = Bd.L.blocks.length - 2, unused = Bd.L.blocks.length - Bd.used.size;
+  const title = k ? "Tick " + k + " of " + n + " of the player AI's run" : "The player AI's run: from the start to the final block in " + n + " ticks";
+  const sc = scene(ctx, pal, W, narrow, title, Bd.L, { run, runOpt: { dots: true, upto: k || n }, runner: p, used: Bd.used, body: P.inside ? run.body : null }), [a, b] = sc.cols;
+  const y1 = timeline(ctx, pal, run, Bd.ph, a.x, sc.y, a.w, k);
+  const items = [{ b: "The proof" }, n + " ticks of input: " + plural(jumps.filter(q => q.jump === 2).length, "high jump") + " and " + plural(jumps.filter(q => q.jump === 1).length, "low jump", "low jumps") + ". Played again from the start, it ends on the final block.",
+    unused ? plural(unused, "block") + " of " + blocks + " " + (unused === 1 ? "is" : "are") + " never touched (pale): the search put " + (unused === 1 ? "it" : "them") + " there, and the fastest route skips " + (unused === 1 ? "it" : "them") + "." : "The run touches all " + blocks + " blocks.",
+    k ? "Now: column " + p.x + ", row " + p.y + ", speed " + p.v + ", " + (p.g ? "on the ground." : "in the air.") : null,
+    { c: pal.warn, t: "High jump." }, { c: pal.final, t: "Low jump." }, { c: pal.reach, t: "In the chart: in the air." }];
+  if (narrow) return panel(ctx, pal, items, b.x, y1 + 4, b.w) + 6;
+  panel(ctx, pal, items, b.x, sc.y, b.w);
+  para(ctx, pal, "The line is the path of the runner's feet, with a dot for every tick.", a.x, y1 + 2, a.w, { size: 10 });
+  return 420;
+}
+
+// ---- Step 10: obstacles ----
+function paintHaz(ctx, D, P, W, H, pal, narrow) {
+  const Bd = D.B;
+  if (!Bd.done) return gaveUp(ctx, D, P, W, pal, narrow, "No obstacles: the search " + resultText(D.S));
+  const d = DIFF[P.diff], Hz = Bd.H;
+  const title = plural(Hz.placed.length, "spark") + (d.margin ? ", none closer than " + plural(d.margin, "cell") + " to the player AI's path" : ", none in a cell that the player AI's run passes through");
+  const sc = scene(ctx, pal, W, narrow, title, Bd.L, { run: Bd.run, haz: Hz.placed, band: P.inside ? D.band : null, body: P.inside ? Bd.run.body : null, refused: P.inside ? Hz.refused : null }), [a, b] = sc.cols;
+  const y1 = panel(ctx, pal, [{ b: "Placed last" }, "Each spark is drawn near a random point of the path. It is refused in a block, beside another spark, or " + (d.margin ? "within " + plural(d.margin, "cell") + " of" : "on") + " a cell that the runner's body passes through.",
+    { b: Bd.proved ? "Played again with the sparks in place, the run still ends on the final block." : "The run no longer works.", color: Bd.proved ? pal.ok : pal.bad }], a.x, sc.y, a.w);
+  const y2 = panel(ctx, pal, [{ b: "What is guaranteed" }, "Only this one run. A spark may close another way through, and a human player needs more room than the AI: the margin is part of the difficulty.",
+    P.inside ? { c: pal.reach, t: "Cells the runner's body passes through." } : null, P.inside && d.margin ? { c: pal.band, t: "The margin around them." } : null, P.inside ? { c: pal.bad, t: "A cross: a spark refused on the path itself (" + Hz.refused.length + ")." } : null], b.x, narrow ? y1 + 4 : sc.y, b.w);
+  return Math.max(y1, y2) + 6;
+}
+
+// ---- Steps 11, 12 and 14: the same seed with one setting changed ----
+function variantLine(Bd) {
+  const S = Bd.S;
+  return Bd.done ? plural(Bd.L.blocks.length - 2, "block") + ", " + plural(S.tries.length, "block") + " tried, " + plural(S.backups, "back-up") + ", " + (Bd.run.pos.length - 1) + " ticks" : resultText(S) + " after " + plural(S.tries.length, "tried block");
+}
+function multi(ctx, pal, W, narrow, title, rows) {
+  let y = head(ctx, pal, title, W);
+  const side = !narrow && rows.length > 2, cs = narrow ? (W - 20) / COLS : side ? 5 : 7.7, sw = COLS * cs, sh = ROWS * cs;
+  for (const r of rows) {
+    if (!side) { const wd = txt(ctx, r.name, 10, y + 8, { size: 12, bold: true, color: r.on ? pal.accent : pal.ink }); if (narrow) y = para(ctx, pal, r.line, 10, y + 17, W - 20, { size: 11 }) + 2; else { txt(ctx, r.line, 10 + wd + 10, y + 8, { size: 11, color: pal.muted }); y += 18; } }
+    strip(ctx, pal, 10, y, cs, r.L, r.o);
+    if (r.on) { ctx.strokeStyle = pal.accent; ctx.lineWidth = 2; ctx.strokeRect(9, y - 1, sw + 2, sh + 2); }
+    if (side) { const x = 10 + sw + 14, w = W - 10 - x; panel(ctx, pal, [{ b: r.name, color: r.on ? pal.accent : pal.ink }, r.line, r.note || null], x, y + 2, w); }
+    y += sh + (side ? 12 : 7);
+  }
+  return y;
+}
+const slowColor = (pal, P) => p => Math.abs(p.v) < halfSpeed(P) || p.v < 0 ? pal.warn : pal.path;
+function paintPrefer(ctx, D, P, W, H, pal, narrow) {
+  const rows = D.variants.map(v => ({ name: v.name.charAt(0).toUpperCase() + v.name.slice(1), on: v.on, L: v.B.L, line: variantLine(v.B),
+    note: "Widths of " + DIFF[P.diff][v.P.prefer].join(" to ") + " cells at this difficulty.", o: v.B.done ? { run: v.B.run } : {} }));
+  if (narrow) rows.forEach(r => { r.line += ". " + r.note; });
+  return multi(ctx, pal, W, narrow, "One seed, three preferences of the heuristic", rows);
+}
+function paintSpeed(ctx, D, P, W, H, pal, narrow) {
+  const rows = D.variants.map(v => {
+    const slow = v.B.done ? v.B.run.pos.filter(p => Math.abs(p.v) < halfSpeed(P) || p.v < 0).length - 1 : 0;
+    return { name: v.name, on: v.on, L: v.B.L, line: variantLine(v.B) + (v.B.done ? ", " + Math.max(0, slow) + " of them slow or backwards" : ""), o: v.B.done ? { run: v.B.run, runOpt: { color: slowColor(pal, P), dots: true } } : {} };
+  });
+  return multi(ctx, pal, W, narrow, "One seed, with and without a restriction on the player AI", rows);
+}
+function paintPhys(ctx, D, P, W, H, pal, narrow) {
+  const can = !!D.stdR.on[2], me = D.B;
+  const rows = [
+    { name: "Made for the standard runner (" + runnerName(DEFAULTS) + ")", on: false, L: D.std.L, line: D.same ? "this is the runner you have now: change the jump or the top speed" : can ? "your runner can finish it too, in " + (D.stdRun.pos.length - 1) + " ticks" : D.std.done ? "your runner can't finish it" : "the search " + resultText(D.std.S),
+      o: { cells: can || !D.std.done ? null : D.stdR.cells, run: can ? D.stdRun : null, ring: D.std.done && !D.same ? (can ? "ok" : "bad") : null } },
+    { name: "Made for your runner (" + runnerName(P) + ")", on: true, L: me.L, line: variantLine(me), o: me.done ? { run: me.run } : {} }];
+  return multi(ctx, pal, W, narrow, "One seed, two runners: every level is made for the runner that proves it", rows);
+}
+
+// ---- Step 13: difficulty ----
+function paintDiff(ctx, D, P, W, H, pal, narrow) {
+  const Bd = D.B, d = DIFF[P.diff];
+  const title = "Difficulty " + P.diff + " of 5: " + (Bd.done ? plural(Bd.L.blocks.length - 2, "block") + ", " + plural(Bd.H.placed.length, "spark") + ", " + plural(D.N, "block") + " tried" : "the search " + resultText(D.S));
+  const sc = scene(ctx, pal, W, narrow, title, Bd.done ? Bd.L : levelAt(P, D.S, D.N, false), Bd.done ? { run: Bd.run, haz: Bd.H.placed, cells: null } : {});
+  const x = 10, w = W - 20, lw = narrow ? 112 : 250, cw = (w - lw) / 5, fs = narrow ? 10 : 11;
+  let y = sc.y;
+  const rowsT = [["Difficulty", k => String(k)], [narrow ? "Gap, % of furthest" : "Gap, as a share of the furthest jump at full speed", k => pct(DIFF[k].f[0]).replace("%", "") + "–" + (narrow ? pct(DIFF[k].f[1]).replace("%", "") : pct(DIFF[k].f[1]))],
+    [narrow ? "Block width, cells" : "Width of a block, in cells (" + PREFER_NAME[P.prefer] + ")", k => DIFF[k][P.prefer][0] === DIFF[k][P.prefer][1] ? String(DIFF[k][P.prefer][0]) : DIFF[k][P.prefer].join("–")],
+    [narrow ? "Rise / drop, up to" : "Largest rise and drop between blocks, in rows", k => DIFF[k].up + " / " + DIFF[k].down], ["Sparks", k => String(DIFF[k].haz)], [narrow ? "Margin, cells" : "Margin between a spark and the path, in cells", k => String(DIFF[k].margin)]];
+  ctx.fillStyle = pal.soft; ctx.fillRect(x + lw + (P.diff - 1) * cw, y - 2, cw, rowsT.length * 17 + 4);
+  ctx.strokeStyle = pal.accent; ctx.lineWidth = 1.5; ctx.strokeRect(x + lw + (P.diff - 1) * cw, y - 2, cw, rowsT.length * 17 + 4);
+  rowsT.forEach(([label, f], i) => {
+    txt(ctx, label, x, y + 8, { size: fs, bold: i === 0, color: i === 0 ? pal.ink : pal.muted });
+    for (let k = 1; k <= 5; k++) txt(ctx, f(k), x + lw + (k - 0.5) * cw, y + 8, { size: fs, bold: i === 0 || k === P.diff, color: k === P.diff ? pal.ink : pal.muted, align: "center" });
+    y += 17;
+  });
+  return para(ctx, pal, "A gap of more than 100% can't be jumped, so at every difficulty some proposals are bound to fail. The rise is also limited by the jump: " + plural(jumpHeight(P.jump), "cell") + " for this runner.", x, y + 6, w, { size: 11 }) + 8;
+}
+
+const PAINT = [paintStart, paintDest, paintContext, paintTree, paintTry, paintDeeper, paintBack, paintWhole, paintProof, paintHaz, paintPrefer, paintSpeed, paintDiff, paintPhys];
+
+function draw(canvas, P, o) {
+  const t0 = performance.now(), D = compute(P), pal = palette(), narrow = !!o.narrow, W = narrow ? 372 : 700;
+  const paint = ctx => {
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    return PAINT[P.step](ctx, D, P, W, 420, pal, narrow);
+  };
+  canvas.width = W; canvas.height = narrow ? 1500 : 420;
+  const height = paint(canvas.getContext("2d"));
+  if (narrow) { canvas.height = Math.ceil(clamp(height, 200, 1500)); paint(canvas.getContext("2d")); }   // measured once, then drawn at its own height
+  return { D, ms: performance.now() - t0, height };
+}
+// Gallery: the finished level of a seed.
+function drawMini(canvas, P) {
+  const pal = palette(), Bd = built(P), cs = 4;
+  canvas.width = COLS * cs + 8; canvas.height = ROWS * cs + 8;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = pal.card; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  strip(ctx, pal, 4, 4, cs, Bd.done ? Bd.L : levelAt(P, Bd.S, Bd.S.tries.length, false), Bd.done ? { run: Bd.run, haz: Bd.H.placed } : {});
+  return Bd;
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the generator's internal state in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendDraw(pal, text, paint) {
+  const li = el("li"), cv = document.createElement("canvas");
+  cv.width = cv.height = 22; cv.setAttribute("aria-hidden", "true");
+  const ctx = cv.getContext("2d");
+  ctx.fillStyle = pal.sky; ctx.fillRect(0, 0, 22, 22);
+  paint(ctx);
+  li.append(cv, el("span", text));
+  return li;
+}
+function renderSide(D) {
+  const box = $("side"), s = state.step, pal = palette(), P = state, S = D.S, c = D.tally;
+  box.textContent = "";
+  box.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  const bar = (color, text, top) => legendDraw(pal, text, ctx => { ctx.fillStyle = color; ctx.fillRect(2, 9, 18, 6); if (top) { ctx.fillStyle = top; ctx.fillRect(2, 9, 18, 2); } });
+  const fill = (color, text) => legendDraw(pal, text, ctx => { ctx.fillStyle = color; ctx.fillRect(0, 0, 22, 22); });
+  const searching = s >= S_.TREE && s <= S_.WHOLE;
+  lg.append(bar(pal.start, "Start block"));
+  if (s !== S_.DEST && s !== S_.CONTEXT) lg.append(legendDraw(pal, "Final block", ctx => { ctx.fillStyle = pal.final; ctx.fillRect(2, 14, 18, 5); ctx.fillStyle = pal.ink; ctx.fillRect(13, 3, 1.5, 11); ctx.fillStyle = pal.flag; ctx.fillRect(14, 3, 6, 5); }));
+  if (s >= S_.CONTEXT) lg.append(bar(pal.block, "Block", pal.blockTop));
+  lg.append(legendDraw(pal, "The runner", ctx => drawRunner(ctx, pal, 0, 1, 7, 2, 9)));
+  if (searching) lg.append(legendDraw(pal, "Tried: in reach", ctx => { ctx.fillStyle = pal.ok; ctx.fillRect(4, 9, 14, 5); ctx.strokeStyle = pal.ok; ctx.lineWidth = 2; ctx.strokeRect(2, 7, 18, 9); }),
+    legendDraw(pal, "Tried: refused", ctx => { ctx.fillStyle = pal.bad; ctx.fillRect(4, 9, 14, 5); ctx.strokeStyle = pal.bad; ctx.lineWidth = 2; ctx.strokeRect(2, 7, 18, 9); }));
+  if (s === S_.BACK) lg.append(legendDraw(pal, "Tried after it", ctx => { ctx.strokeStyle = pal.bad; ctx.setLineDash([3, 2]); ctx.strokeRect(2.5, 8.5, 17, 6); }));
+  if (s === S_.DEST || s === S_.CONTEXT || s === S_.TRY || s === S_.DEEPER || state.inside) lg.append(fill(pal.reach, "The runner can be here"));
+  if (s === S_.DEST || s === S_.CONTEXT) lg.append(legendDraw(pal, "It can come down here", ctx => { ctx.fillStyle = pal.reach; ctx.fillRect(0, 0, 22, 22); ctx.fillStyle = pal.land; ctx.fillRect(7, 9, 8, 8); }));
+  if (s === S_.TRY || s === S_.DEEPER || (state.inside && (s === S_.START || searching))) lg.append(legendDraw(pal, "It can stand here", ctx => { ctx.fillStyle = pal.block; ctx.fillRect(2, 11, 18, 6); ctx.fillStyle = pal.ok; ctx.fillRect(2, 8, 18, 3); }));
+  if (s >= S_.PROOF) lg.append(legendDraw(pal, "The AI's path", ctx => { ctx.strokeStyle = pal.path; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(2, 17); ctx.quadraticCurveTo(11, -4, 20, 17); ctx.stroke(); }));
+  if (s === S_.SPEED) lg.append(legendDraw(pal, "Under half speed", ctx => { ctx.strokeStyle = pal.warn; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(2, 17); ctx.quadraticCurveTo(11, -4, 20, 17); ctx.stroke(); }));
+  if (s === S_.HAZ || s === S_.DIFF) lg.append(legendDraw(pal, "Spark", ctx => drawSpark(ctx, pal, 0, 0, 4, 4, 14)));
+  box.append(lg);
+
+  box.append(el("h3", "Inside"));
+  const p = text => box.append(el("p", text, "num"));
+  const searchLine = "Search: " + plural(c.n, "block") + " tried, " + (c.ok + c.deep) + " reached, " + c.far + " out of reach, " + c.none + " with no room; " + plural(S.backups, "back-up") + "; " + resultText(S) + ".";
+  p("Runner: " + runnerName(P) + (P.minspeed ? ", never under half speed" : "") + ". Heuristic: " + PREFER_NAME[P.prefer] + ", difficulty " + P.diff + ", " + plural(P.tries, "try", "tries") + " at a node.");
+  if (s === S_.DEST || s === S_.CONTEXT) {
+    p("Furthest jump on the level: " + (D.full.far[0] || 0) + " cells at full speed, " + (D.stand.far[0] || 0) + " from a standstill with no run-up. Highest block it can get onto: " + D.full.top + " rows up.");
+    p("The heuristic reads the gap for a new block from the full-speed table: " + pct(DIFF[P.diff].f[0]) + " to " + pct(DIFF[P.diff].f[1]) + " of the furthest jump at difficulty " + P.diff + ".");
+    return;
+  }
+  p(searchLine);
+  if (s === S_.START) p("From the start block alone the player AI finds " + plural(D.R.states, "state") + " of the runner.");
+  if (s >= S_.TREE && s <= S_.DEEPER) {
+    const t = D.try;
+    p("Tried block " + D.t + (D.auto ? " (chosen for this step)" : "") + ": try " + t.k + " at its node, depth " + t.depth + ". " + blockText(S, t) + " " + WHY[t.why]);
+    p("Player AI on this level: " + plural(D.R.states, "state") + "; " + (D.R.on[2] ? "the final block is in reach." : "the final block is not in reach."));
+  }
+  if (s === S_.BACK && D.dead) p("Dead end shown: block " + D.dead.n + " at depth " + D.dead.depth + ", removed after try " + D.dead.dead + ".");
+  if (s === S_.WHOLE) p("Player AI: " + fmt(S.states) + " states in all, " + (c.n - c.none ? fmt(Math.round(S.states / (c.n - c.none))) : 0) + " for an average search.");
+  if (s >= S_.PROOF && D.B.done) {
+    const B2 = D.B;
+    p("Level: " + plural(B2.L.blocks.length - 2, "block") + ", " + (B2.used.size - 2) + " of them touched by the run of " + (B2.run.pos.length - 1) + " ticks. Sparks: " + B2.H.placed.length + ", with a margin of " + DIFF[P.diff].margin + ". Replay with sparks: " + (B2.proved ? "ends on the final block." : "fails."));
+  }
+  if (D.variants) for (const v of D.variants) p(v.name.charAt(0).toUpperCase() + v.name.slice(1) + ": " + variantLine(v.B) + ".");
+  if (s === S_.PHYS) p("Standard runner's level, tried by this runner: " + (D.stdR.on[2] ? "can be finished." : "can't be finished.") + " This runner's own level: " + variantLine(D.B) + ".");
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce levels)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const num = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(num("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.t = Math.round(num("t", 0, CAP));
+  state.tick = Math.round(num("tick", 0, 999));
+  state.jump = Math.round(num("jump", 2, 4));
+  state.run = Math.round(num("run", 1, 3));
+  state.tries = Math.round(num("tries", 1, 20));
+  state.diff = Math.round(num("diff", 1, 5));
+  state.prefer = PREFERS.includes(q.get("prefer")) ? q.get("prefer") : DEFAULTS.prefer;
+  state.minspeed = q.get("minspeed") === "1";
+  state.inside = q.get("inside") === "1";
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, t: state.t, tick: state.tick, jump: state.jump, run: state.run, tries: state.tries, diff: state.diff, prefer: state.prefer, minspeed: state.minspeed ? 1 : 0, inside: state.inside ? 1 : 0 });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+
+function buildStepButtons() {
+  const box = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "The search has to fill the space between the two with blocks.",
+  "The table of jumps guides the heuristic, and nothing more.",
+  "How far a jump goes depends on the speed the runner arrives with.",
+  "Each row down is a level with one more block.",
+  "The player AI plays from the start and says yes or no.",
+  "Two questions decide: stop, go deeper, or try another block.",
+  "A block that can be reached can still lead nowhere.",
+  "Every tried block of this seed, in order.",
+  "The inputs that beat the level come out of the search.",
+  "A spark may go anywhere except near the path that proves the level.",
+  "The heuristic's taste decides what the levels look like.",
+  "A stricter player AI refuses more blocks, and the path flows.",
+  "One number sets the gaps, the block sizes and the sparks.",
+  "A different runner gets different levels from the same seed.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["seed", "inside"], ["jump", "run"], ["jump", "run"], ["t", "seed"], ["t", "seed"], ["t", "seed"], ["t", "tries"], ["tries", "seed"], ["tick", "inside"], ["diff", "inside"], ["prefer", "seed"], ["minspeed", "seed"], ["diff", "seed"], ["jump", "run"]];
+const CREDIT = ["Fisher", "How to Make Insane, Procedural Platformer Levels"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk("span", "num", String(i + 1)), mk("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk("div", "cnav"), key = mk("div", "ckey"), cap_ = mk("p", "ccap"), foot = mk("div", "cfoot"), more = mk("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm">, ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk("div"), right = mk("div");
+  left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  if (!nav) return;
+  nav.classList.remove("tight", "tighter");
+  if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("tight");
+  if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const c = $("ccap");
+  c.textContent = "";
+  c.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryKey = "";
+function drawGallery() {
+  const key = [state.seed, state.jump, state.run, state.tries, state.diff, state.prefer, state.minspeed, themeName()].join("|");
+  if (key === galleryKey) return;             // the gallery shows finished levels, so the step doesn't change it
+  galleryKey = key;
+  const box = $("gallery");
+  box.textContent = "";
+  for (let i = 1; i <= 12; i++) {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    const cv = document.createElement("canvas");
+    const Bd = drawMini(cv, { ...state, seed });
+    const label = document.createElement("span");
+    label.textContent = seed + ": " + (Bd.done ? plural(Bd.S.tries.length, "block") + " tried, " + plural(Bd.S.backups, "back-up") : "gave up");
+    b.setAttribute("aria-label", "Open seed " + seed + ", " + label.textContent);
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; state.t = 0; state.tick = 0; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box.appendChild(b);
+  }
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+
+function describe(D) {
+  const s = state.step, P = state, S = D.S, Bd = D.B, res = resultText(S);
+  const lvl = Bd.done ? "a side-view level of " + plural(Bd.L.blocks.length - 2, "block") + " between a start block and a final block" : "an unfinished side-view level";
+  if (s === S_.START) return "An empty level of " + COLS + " by " + ROWS + " cells with a start block on the left, a final block with a flag on the right and the runner on the start block";
+  if (s === S_.DEST) return "A close-up of a block with every cell the runner can get to from it marked, and a table of the furthest landing for each rise and drop: " + (D.full.far[0] || 0) + " cells on the level at full speed";
+  if (s === S_.CONTEXT) return "Two close-ups of the same gap: from a standstill the runner's furthest jump comes down " + (D.stand.far[0] || 0) + " cells on, at full speed " + (D.full.far[0] || 0) + " cells on";
+  if (s === S_.TREE) return "The level at tried block " + D.t + " of " + D.N + ", and the search drawn as a tree with one mark for each tried block, one row lower for every block already in the level; the search " + res;
+  if (s === S_.TRY) return "The level with tried block " + D.t + " of " + D.N + " and every cell the player AI can get to. " + blockText(S, D.try) + " " + WHY[D.try.why];
+  if (s === S_.DEEPER) return "The level with tried block " + D.t + " of " + D.N + ". " + WHY[D.try.why] + " " + (D.try.final ? "The final block is in reach, so the level is complete" : D.try.why === "ok" ? "The final block is not in reach, so the search goes one level deeper" : "The second question is not asked");
+  if (s === S_.BACK) return D.dead ? "The level with the block of try " + D.dead.n + ", which could be reached but is removed because all " + D.kids.length + " blocks tried after it failed, and the search tree with that dead end marked" : "A search that never backed up: " + plural(D.N, "tried block") + ", and the search " + res;
+  if (s === S_.WHOLE) return "The whole search as a tree: " + plural(D.N, "tried block") + ", " + plural(S.backups, "back-up") + ", deepest level " + plural(S.deepest, "block") + "; the search " + res;
+  if (!Bd.done && s !== S_.PREFER && s !== S_.SPEED && s !== S_.PHYS) return "The search " + res + ", so there is no finished level to show";
+  if (s === S_.PROOF) return lvl + " with the path of the player AI's run of " + (Bd.run.pos.length - 1) + " ticks" + (D.k ? ", shown up to tick " + D.k : "") + ", and its speed over time";
+  if (s === S_.HAZ) return lvl + " with " + plural(Bd.H.placed.length, "spark") + " placed away from the player AI's path, margin " + DIFF[P.diff].margin;
+  if (s === S_.PREFER || s === S_.SPEED) return (s === S_.PREFER ? "Three levels" : "Two levels") + " from the same seed. " + D.variants.map(v => v.name + ": " + variantLine(v.B)).join(". ");
+  if (s === S_.DIFF) return lvl + " at difficulty " + P.diff + " of 5 with " + plural(Bd.H.placed.length, "spark") + ", and the table of what each difficulty sets";
+  return "Two levels from the same seed: the one made for the standard runner, which this runner " + (D.stdR.on[2] ? "can" : "can't") + " finish, and the one made for this runner: " + variantLine(Bd);
+}
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const { D, ms } = draw(view, state, { narrow: state.narrow });
+  renderSide(D);
+  const s = state.step, [, title, text] = STEPS[s], S = D.S, Bd = D.B;
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  const link = STEPS[s][3];                    // a step may end with a link to another demo
+  if (link) {
+    const a = el("a", link.text);
+    a.href = link.href;
+    if (state.embed) { a.target = "_blank"; a.rel = "noopener"; }
+    $("stepText").append(link.before, a, link.after);
+  }
+  view.setAttribute("aria-label", describe(D) + ". Step " + (s + 1) + ": " + title + ", seed " + state.seed + ", " + runnerName(state) + ", difficulty " + state.diff + (state.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  const any = (a, b) => a <= state.hi && b >= state.lo;
+  $("tLabel").hidden = state.embed && !any(S_.TREE, S_.BACK);
+  $("tickLabel").hidden = state.embed && !any(S_.PROOF, S_.PROOF);
+  $("seed").value = state.seed;
+  const N = D.N, tv = clamp(state.t, 0, N), shown = D.t || 0;
+  $("t").max = N; $("t").value = tv; $("tOut").textContent = tv ? tv + " of " + N : "auto" + (shown && s >= S_.TREE && s <= S_.BACK ? " (" + shown + ")" : ""); $("t").disabled = s < S_.TREE || s > S_.BACK;
+  const ticks = Bd.done ? Bd.run.pos.length - 1 : 0, kv = clamp(state.tick, 0, ticks);
+  $("tick").max = ticks; $("tick").value = kv; $("tickOut").textContent = kv ? kv + " of " + ticks : "whole run"; $("tick").disabled = s !== S_.PROOF || !Bd.done;
+  $("jump").value = state.jump; $("jumpOut").textContent = state.jump + " (" + jumpHeight(state.jump) + " high)";
+  $("run").value = state.run; $("runOut").textContent = String(state.run);
+  $("tries").value = state.tries; $("triesOut").textContent = String(state.tries);
+  $("diff").value = state.diff; $("diffOut").textContent = state.diff + " of 5";
+  $("prefer").value = state.prefer;
+  $("minspeed").checked = state.minspeed;
+  $("inside").checked = state.inside;
+  $("budget").textContent = COLS + " × " + ROWS + " cells · " + runnerName(state) + " · " + plural(N, "block") + " tried, " + plural(S.backups, "back-up") + " · " + resultText(S);
+  $("summary").textContent = "searched and drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 150);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => { state.step = Math.max(state.lo, state.step - 1); update(); });
+  $("next").addEventListener("click", () => { state.step = Math.min(state.hi, state.step + 1); update(); });
+  const fresh = () => { state.t = 0; state.tick = 0; };      // a new search: the try and the tick to watch start again at "auto"
+  $("reroll").addEventListener("click", () => {
+    const words = ["anvil", "beacon", "cobble", "drift", "ember", "flume", "girder", "harbor", "lantern", "mortar", "pylon", "quarry", "rivet", "sprocket", "trestle", "winch"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    fresh(); update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; fresh(); update(); });
+  $("prefer").addEventListener("change", e => { state.prefer = PREFERS.includes(e.target.value) ? e.target.value : DEFAULTS.prefer; fresh(); update(); });
+  for (const id of ["t", "tick"]) $(id).addEventListener("input", e => { state[id] = parseInt(e.target.value, 10); update(); });
+  for (const id of ["jump", "run", "tries", "diff"]) $(id).addEventListener("input", e => { state[id] = parseInt(e.target.value, 10); fresh(); update(); });
+  $("minspeed").addEventListener("change", e => { state.minspeed = e.target.checked; fresh(); update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this level"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") { state.step = Math.min(state.hi, state.step + 1); update(); }
+    if (e.key === "ArrowLeft") { state.step = Math.max(state.lo, state.step - 1); update(); }
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

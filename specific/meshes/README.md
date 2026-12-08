@@ -40,6 +40,14 @@ A generator can make the skeleton too. No Man's Sky's animals start from "bluepr
 
 </div>
 
+Karl Sims made the skeleton part of what evolves. A body is written as a directed graph: each node describes a part and its joint, and each connection places a child on its parent, so that one node can grow several copies of a limb. A node that points to itself makes a chain up to its recursive limit, a reflected connection mirrors a whole limb, and a terminal-only connection adds a hand or a tail at the end of a chain ([Sims, 1994](https://www.karlsims.com/papers/siggraph94.pdf)). The second demo grows such graphs into bodies of boxes, then breeds them, with the reader choosing the parents in place of the paper's simulated fitness.
+
+<div class="demo" data-demo="creature-graphs" data-step="7" data-steps="1-8" markdown>
+
+[Interactive demo: bodies grown from a graph, steps 1 to 8](../../demos/creature-graphs.html#step=7&steps=1-8)
+
+</div>
+
 **Finishing.** Nobody cleans up a generated model by hand, so the program must also make it cheap to draw. Spore bakes each creation into one mesh, one texture page and one material, with levels of detail ([Rigblocks, slides](https://www.cs.cmu.edu/~ajw/s2007/0248-Rigblocks-slides.pdf)), and simplifiers remove triangles in the order of least error ([Garland and Heckbert](https://www.cs.cmu.edu/~garland/Papers/quadrics.pdf), [meshoptimizer](https://github.com/zeux/meshoptimizer)). When this runs on the player's machine it costs loading time: .kkrieger, which computes everything when it starts, gave up mesh optimisation for that reason ([Wen, 2005](https://www.gamedeveloper.com/design/interview-frugal-fragging-with-i-kkrieger-i-)).
 
 The demo below simplifies a generated terrain the way Garland and Heckbert describe: a plane for every triangle, a quadric for every vertex, the pairs that may be merged, a target and a cost for each pair, and the cheapest pair contracted first until the mesh is small enough. Later steps compare solved and fixed placement by an error measured from sampled points, and show folded triangles, planes that hold an open border, and separate parts that join ([Garland and Heckbert](https://www.cs.cmu.edu/~garland/Papers/quadrics.pdf)).

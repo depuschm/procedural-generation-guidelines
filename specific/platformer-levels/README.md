@@ -55,6 +55,14 @@ The next demo grows a level by occupancy-regulated extension, with a library of 
 
 </div>
 
+The demo after it gets its guarantee the way Cloudberry Kingdom does, from a player AI, with a runner, physics and heuristics of its own. A depth-first search adds one block at a time and keeps it only if the player AI can still reach it from the start; after ten failed blocks at a node it deletes the last block and backs up. The AI's own run is the proof that the level can be finished, and obstacles are added last, only where they keep clear of that run ([Fisher](https://www.gamedeveloper.com/design/how-to-make-insane-procedural-platformer-levels)).
+
+<div class="demo" data-demo="player-ai-levels" data-step="7" data-steps="4-10" markdown>
+
+[Interactive demo: a level searched block by block with a player AI, steps 4 to 10](../../demos/player-ai-levels.html#step=7&steps=4-10)
+
+</div>
+
 The 2010 Mario AI Championship compared six generators by asking players which of two levels was more fun. Ben Weber's multi-pass generator, which walks the level from left to right once for each kind of component, won by one vote, and the organisers noted that "the simplest solution won" ([Shaker et al., 2011](https://julian.togelius.com/Shaker2011The.pdf)).
 
 ## Techniques
