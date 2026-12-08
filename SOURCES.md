@@ -45,7 +45,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1633 sources.
+1640 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -334,6 +334,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Eddy Boxerman, Deep Dive: Physics-based animation in Gibbon: Beyond the Trees (Game Developer, 2022)](https://www.gamedeveloper.com/programming/deep-dive-physics-based-animation-in-gibbon-beyond-the-trees) | [examples/gibbon-beyond-the-trees](examples/gibbon-beyond-the-trees/README.md), [general/search-based](general/search-based.md), [specific/animation](specific/animation/README.md) | 2026-12-05 |
 | 7 | [Emily Short, Beyond Branching: Quality-Based, Salience-Based, and Waypoint Narrative Structures (2016)](https://emshort.blog/2016/04/12/beyond-branching-quality-based-and-salience-based-narrative-structures/) | [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 7 | [Epic Games, Procedural Content Generation Overview (Unreal Engine 5.9)](https://dev.epicgames.com/documentation/unreal-engine/procedural-content-generation-overview-for-unreal-engine) | [specific/vegetation](specific/vegetation/README.md) | 2026-12-02 |
+| 7 | [Erik de Neve, Unreal Animating Real-time Textures manual (Epic, 1998; zx.net.nz mirror of unreal.epicgames.com)](https://www.zx.net.nz/mirror/unreal.epicgames.com/Fire/AnimatingTextures.htm) | [examples/unreal](examples/unreal/README.md), [general/simulation](general/simulation.md), [specific/textures](specific/textures/README.md) | 2026-12-08 |
 | 7 | [Esri, Blocks (ArcGIS CityEngine documentation)](https://doc.arcgis.com/en/cityengine/latest/help/help-layers-block-parameters.htm) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 7 | [Evans and Short, Versu—A Simulationist Storytelling System (IEEE TCIAIG 2014)](https://www.cs.uky.edu/~sgware/reading/papers/evans2014versu.pdf) | [specific/characters](specific/characters/README.md) | 2026-12-02 |
 | 7 | [Event Types](https://wildermyth.com/wiki/Event_Types) | [examples/wildermyth](examples/wildermyth/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
@@ -383,11 +384,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Infinite Refraction, generate.lp](https://raw.githubusercontent.com/edbutler/infinite-refraction/61535d5fdbeddfec3865683ee598fd2f4e4825e1/generator/refraction/generate.lp) | [examples/infinite-refraction](examples/infinite-refraction/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-12-06 |
 | 7 | [Infinite Refraction, progression.js](https://raw.githubusercontent.com/edbutler/infinite-refraction/61535d5fdbeddfec3865683ee598fd2f4e4825e1/game/js/progression.js) | [examples/infinite-refraction](examples/infinite-refraction/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-06 |
 | 7 | [Infinite Refraction, README](https://raw.githubusercontent.com/edbutler/infinite-refraction/61535d5fdbeddfec3865683ee598fd2f4e4825e1/README.md) | [examples/infinite-refraction](examples/infinite-refraction/README.md) | 2026-12-06 |
-| 7 | [Ingold, Ideas and dynamic conversation in Heaven's Vault (Game Developer, 2018)](https://www.gamedeveloper.com/business/ideas-and-dynamic-conversation-in-heaven-s-vault) | [general/showcase](general/showcase.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-04 |
+| 7 | [Ingold, Ideas and dynamic conversation in Heaven's Vault (Game Developer, 2018)](https://www.gamedeveloper.com/business/ideas-and-dynamic-conversation-in-heaven-s-vault) | [examples/heavens-vault](examples/heavens-vault/README.md), [general/showcase](general/showcase.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-04 |
 | 7 | [Inigo Quilez, Bandlimiting](https://iquilezles.org/articles/bandlimiting/) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 7 | [Inigo Quilez, home page](https://iquilezles.org/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 7 | [Inigo Quilez, Texture repetition](https://iquilezles.org/articles/texturerepetition/) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
-| 7 | [inkle, Writing with ink (ink documentation)](https://github.com/inkle/ink/blob/master/Documentation/WritingWithInk.md) | [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-04 |
+| 7 | [inkle, Writing with ink (ink documentation)](https://github.com/inkle/ink/blob/master/Documentation/WritingWithInk.md) | [examples/heavens-vault](examples/heavens-vault/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-04 |
 | 7 | [Jakobsson and Therrien, The Rain World Animation Process (GDC 2016, video)](https://www.youtube.com/watch?v=sVntwsrjNe4) | [examples/rain-world](examples/rain-world/README.md), [specific/animation](specific/animation/README.md) | 2026-12-02 |
 | 7 | [Jakobsson, devlog, 24 July 2014](https://candlesign.github.io/Rain-World-Devlog/Pages/034#660) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 7 | [Jakobsson, devlog, 5 January 2016](https://candlesign.github.io/Rain-World-Devlog/Pages/075#1490) | [examples/rain-world](examples/rain-world/README.md), [specific/characters](specific/characters/README.md) | 2026-12-01 |
@@ -806,6 +807,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Brotato Wiki, Waves (last edited December 2025)](https://brotato.wiki.spellsandguns.com/Waves) | [examples/brotato](examples/brotato/README.md), [examples/vampire-survivors](examples/vampire-survivors/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
 | 6 | [Bruce et al., Genie: Generative Interactive Environments (2024)](https://arxiv.org/abs/2402.15391) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 6 | [Bruins, Procedural patterns to use with Tilemaps, part 2 (Unity, 2018)](https://unity.com/blog/engine-platform/procedural-patterns-to-use-with-tilemaps-part-2) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
+| 6 | [Bryant Francis, Knockin' on Heaven's Vault: how inkle designed its first 3D game (Game Developer, 2019)](https://www.gamedeveloper.com/design/knockin-on-i-heaven-s-vault-i-how-inkle-designed-its-first-3d-game) | [examples/heavens-vault](examples/heavens-vault/README.md), [specific/quests](specific/quests/README.md) | 2026-12-08 |
 | 6 | [Brzozowski, Areas of influence and other overworld features (17 March 2016)](https://keeperrl.com/areas-of-influence-and-other-overworld-features/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 6 | [Brzozowski, Development continues (12 February 2016)](https://keeperrl.com/development-continues/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 6 | [Brzozowski, Keeper vs Keeper (24 March 2016)](https://keeperrl.com/keeper-vs-keeper/) | [examples/keeperrl](examples/keeperrl/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-12-02 |
@@ -952,6 +954,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Epic Games, Using Shape Grammar with PCG in Unreal Engine (UE 5.9)](https://dev.epicgames.com/documentation/unreal-engine/using-shape-grammar-with-pcg-in-unreal-engine) | [general/grammars](general/grammars.md) | 2026-12-06 |
 | 6 | [Eric Wohllaib, Procedural Grass in 'Ghost of Tsushima' (GDC 2021, video)](https://www.youtube.com/watch?v=Ibe1JBF5i5Y) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-30 |
 | 6 | [Erich Schaefer, Postmortem: Blizzard's Diablo II (Game Developer Magazine, October 2000)](https://www.gamedeveloper.com/design/postmortem-blizzard-s-i-diablo-ii-i-) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
+| 6 | [Erik de Neve, Unreal Animating Real-time Textures manual (Unreal Archive copy)](https://unrealarchive.org/unreal-tournament/documents/reference/unrealed/unreal-animating-real-time-textures-manual/index.html) | [examples/unreal](examples/unreal/README.md) | 2026-12-08 |
 | 6 | [ESA, Hipparcos (mission page)](https://www.cosmos.esa.int/web/hipparcos) | [specific/space](specific/space/README.md) | 2026-12-05 |
 | 6 | [Esri, CGA Shape Grammar Reference (ArcGIS CityEngine 2026.1)](https://doc.arcgis.com/en/cityengine/latest/cga/cityengine-cga-introduction.htm) | [general/grammars](general/grammars.md), [specific/cities](specific/cities/README.md) | 2026-11-28 |
 | 6 | [Esri, Generate street networks (ArcGIS CityEngine documentation)](https://doc.arcgis.com/en/cityengine/latest/help/help-grow-a-street.htm) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
@@ -1081,7 +1084,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Indreams, Sculpt Mode shapes](https://docs.indreams.me/en/create/resources/edit-mode-guide/sculpt/shapes) | [examples/dreams](examples/dreams/README.md) | 2026-12-06 |
 | 6 | [Infinite Refraction, config.lp](https://raw.githubusercontent.com/edbutler/infinite-refraction/61535d5fdbeddfec3865683ee598fd2f4e4825e1/generator/refraction/config.lp) | [examples/infinite-refraction](examples/infinite-refraction/README.md) | 2026-12-06 |
 | 6 | [Infinite Refraction, graphlets.lp](https://raw.githubusercontent.com/edbutler/infinite-refraction/61535d5fdbeddfec3865683ee598fd2f4e4825e1/generator/refraction/graphlets.lp) | [examples/infinite-refraction](examples/infinite-refraction/README.md) | 2026-12-06 |
-| 6 | [Ingold, Designing investigative conversations (Game Developer, 2019)](https://www.gamedeveloper.com/design/designing-investigate-conversations) | [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-04 |
+| 6 | [Ingold, Designing investigative conversations (Game Developer, 2019)](https://www.gamedeveloper.com/design/designing-investigate-conversations) | [examples/heavens-vault](examples/heavens-vault/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-04 |
 | 6 | [Inigo Quilez, Gradient noise derivatives](https://iquilezles.org/articles/gradientnoise/) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [general/noise](general/noise.md) | 2026-11-28 |
 | 6 | [Inigo Quilez, I painted a Landscape with Mathematics (video)](https://www.youtube.com/watch?v=BFld4EBO2RE) | [general/showcase](general/showcase.md) | 2026-11-29 |
 | 6 | [Inigo Quilez, Palettes](https://iquilezles.org/articles/palettes/) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
@@ -1121,6 +1124,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [John Harris, How moving from 2D to 3D shaped the design of Risk of Rain 2 (Game Developer, 2019)](https://www.gamedeveloper.com/design/how-moving-from-2d-to-3d-shaped-the-design-of-i-risk-of-rain-2-i-) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
 | 6 | [John Harris, Tapping into the potential of procedural generation in Caves of Qud (Game Developer, March 2022)](https://www.gamedeveloper.com/design/tapping-into-the-potential-of-procedural-generation-in-caves-of-qud) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 6 | [John Harris, Why Risk of Rain Returns is taking the series back to 2D (Game Developer, 2024)](https://www.gamedeveloper.com/design/risk-of-rain-interview) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
+| 6 | [Jon Ingold, 'Heaven's Vault': Creating a Dynamic Detective Story (GDC 2018, session page)](https://gdcvault.com/play/1025149/-Heaven-s-Vault-Creating) | [examples/heavens-vault](examples/heavens-vault/README.md) | 2026-12-08 |
+| 6 | [Jon Ingold, Authored embellishments to procedural narrative (2017)](https://www.gamedeveloper.com/design/authored-embellishments-to-procedural-narrative) | [examples/heavens-vault](examples/heavens-vault/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-08 |
+| 6 | [Jon Ingold, Dreaming Spires: Dynamic Narrative, Layer by Layer (2020)](https://www.gamedeveloper.com/design/dreaming-spires-dynamic-narrative-layer-by-layer) | [examples/heavens-vault](examples/heavens-vault/README.md), [specific/quests](specific/quests/README.md) | 2026-12-08 |
 | 6 | [Joris Dormans, Engineering Emergence: Applied Theory for Game Design (PhD thesis, University of Amsterdam, 2012)](https://eprints.illc.uva.nl/id/eprint/2118/1/DS-2012-12.text.pdf) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
 | 6 | [Joris Dormans, Generating World Maps for Unexplored 2 (Ludomotion, 2019)](https://www.ludomotion.com/blogs/generating-world-maps/) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
 | 6 | [Joris Dormans, How Unexplored: Unlocked Edition Generates a Startling Amount of Surprising Dungeons (Xbox Wire, 2019)](https://news.xbox.com/en-us/2019/02/22/unexplored-unlocked-edition-dungeons/) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
@@ -1579,6 +1585,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Thomas Harris, AOE2 Random Map Scripting Part 2 – Arabia (2021)](https://twharris.dev/2021/05/02/aoe2-random-map-scripting-part-2-arabia/) | [examples/age-of-empires](examples/age-of-empires/README.md), [general/sampling](general/sampling.md), [specific/vegetation](specific/vegetation/README.md) | 2026-12-02 |
 | 6 | [Thompson, Building the AI of F.E.A.R. with Goal Oriented Action Planning (Game Developer, 2020)](https://www.gamedeveloper.com/design/building-the-ai-of-f-e-a-r-with-goal-oriented-action-planning) | [examples/fear](examples/fear/README.md) | 2026-12-05 |
 | 6 | [Thompson, How Forza's Drivatar Actually Works (Game Developer, 2021)](https://www.gamedeveloper.com/design/how-forza-s-drivatar-actually-works) | [examples/forza](examples/forza/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-04 |
+| 6 | [Tim Sweeney, Unreal Textures (Epic, 1998; zx.net.nz mirror of unreal.epicgames.com)](https://www.zx.net.nz/mirror/unreal.epicgames.com/Texture.htm) | [examples/unreal](examples/unreal/README.md), [specific/textures](specific/textures/README.md) | 2026-12-08 |
 | 6 | [tModLoader docs, ModSystem class reference](https://docs.tmodloader.net/docs/stable/class_mod_system.html) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
 | 6 | [tModLoader wiki, Vanilla World Generation Steps](https://github.com/tModLoader/tModLoader/wiki/Vanilla-World-Generation-Steps) | [examples/terraria](examples/terraria/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-28 |
 | 6 | [tModLoader wiki, World Generation](https://github.com/tModLoader/tModLoader/wiki/World-Generation) | [examples/terraria](examples/terraria/README.md), [specific/dungeons](specific/dungeons/README.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
@@ -1685,7 +1692,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-2284 sources.
+2290 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1743,6 +1750,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Andrew Apted, OBLIGE Glossary](https://oblige.sourceforge.net/doc_glossary.html) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
 | 5 | [Andrew Apted, OBLIGE Usage](https://oblige.sourceforge.net/doc_usage.html) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
 | 5 | [Andrew Doull, Unangband Dungeon Generation - Part One (History & Manifesto) (Ascii Dreams, 2007)](https://roguelikedeveloper.blogspot.com/2007/11/unangband-dungeon-generation-part-one.html) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 5 | [Andrew Plotkin, Heaven's Vault: design ruminations (2019)](https://blog.zarfhome.com/2019/05/heavens-vault-design-ruminations) | [examples/heavens-vault](examples/heavens-vault/README.md) | 2026-12-08 |
 | 5 | [Andy Kelly, David Braben on the ambitious future of Elite: Dangerous (PC Gamer, 2014)](https://www.pcgamer.com/david-braben-on-the-ambitious-future-of-elite-dangerous/) | [examples/elite-dangerous](examples/elite-dangerous/README.md) | 2026-12-05 |
 | 5 | [Andy Kelly, Planetary landings are coming to Elite: Dangerous this year (PC Gamer, 2015)](https://www.pcgamer.com/planetary-landings-are-coming-to-elite-dangerous-this-year/) | [examples/elite-dangerous](examples/elite-dangerous/README.md) | 2026-12-05 |
 | 5 | [Angband 3.0.9, src/generate.c (GitHub)](https://github.com/angband/angband/blob/v3.0.9/src/generate.c) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
@@ -2012,6 +2020,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Ego (te4.org wiki)](https://te4.org/wiki/Ego) | [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md), [specific/items](specific/items/README.md) | 2026-12-04 |
 | 5 | [elexis, Delete BaseHeight property from random map JSON files (2018)](https://gitea.wildfiregames.com/0ad/0ad/commit/c5b7ecefa146c8aaa051789d33fc062cabcdf655) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 5 | [elexis, Separate rmgen from rmgen-common (2018)](https://gitea.wildfiregames.com/0ad/0ad/commit/e5349abdcd3e995c7703bdb324d03f4f197f6942) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 5 | [Emily Short, Heaven's Vault (inkle) (2019)](https://emshort.blog/2019/07/23/heavens-vault-inkle/) | [examples/heavens-vault](examples/heavens-vault/README.md) | 2026-12-08 |
 | 5 | [Emmett Lalish and contributors, Manifold (GitHub)](https://github.com/elalish/manifold) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
 | 5 | [Endurance Update](https://www.nomanssky.com/endurance-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-12-05 |
 | 5 | [Engadget, 2014](https://www.engadget.com/2014-03-17-rogue-legacy-dubbed-a-descendent-of-dark-souls-2d.html) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
@@ -2125,6 +2134,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Game Developer, 2018](https://www.gamedeveloper.com/game-platforms/road-to-the-igf-subset-games-i-into-the-breach-i-) | [examples/into-the-breach](examples/into-the-breach/README.md), [examples/spelunky](examples/spelunky/README.md), [specific/puzzles](specific/puzzles/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
 | 5 | [Game Developer, 2018 (Harris)](https://www.gamedeveloper.com/business/how-subset-games-made-the-jump-from-i-ftl-i-to-i-into-the-breach-i-) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 5 | [Game Developer, 2021](https://www.gamedeveloper.com/game-platforms/-i-middle-earth-shadow-of-mordor-i-has-lost-its-online-features-including-vendetta-missions) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
+| 5 | [Game Developer, How inkle developed its own ancient language for Heaven's Vault (2019)](https://www.gamedeveloper.com/design/how-inkle-developed-its-own-ancient-language-for-i-heaven-s-vault-i-) | [examples/heavens-vault](examples/heavens-vault/README.md) | 2026-12-08 |
 | 5 | [Game Developer, Video: Animating Rain World and its many squishy, stretchy creatures (2017)](https://www.gamedeveloper.com/art/video-animating-i-rain-world-i-and-its-many-squishy-stretchy-creatures) | [examples/rain-world](examples/rain-world/README.md), [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 5 | [Game Developer, Video: How abstraction gave Proteus its voice (Ed Key, GDC Europe 2012)](https://www.gamedeveloper.com/design/video-how-abstraction-gave-i-proteus-i-its-voice) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [Game Informer, Turn 10 Talks Drivatars, Cars, And Cloud Power In Forza 5 (2013)](https://gameinformer.com/games/forza_motorsport_5/b/xboxone/archive/2013/06/12/turn-10-talks-drivatars-cars-and-cloud-power-in-forza-5) | [examples/forza](examples/forza/README.md) | 2026-12-04 |
@@ -3404,6 +3414,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Hades Wiki, Saving your Progress](https://hades.fandom.com/wiki/Saving_your_Progress) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 4 | [Hades Wiki, Thanatos](https://hades.fandom.com/wiki/Thanatos) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 4 | [Hardwidge, How AI in Games Works, page 3 (bit-tech, 2009)](https://www.bit-tech.net/reviews/gaming/how-ai-in-games-works/3/) | [examples/fear](examples/fear/README.md) | 2026-12-05 |
+| 4 | [Heaven's Vault (Wikipedia)](https://en.wikipedia.org/wiki/Heaven%27s_Vault) | [examples/heavens-vault](examples/heavens-vault/README.md) | 2026-12-08 |
 | 4 | [Hello Games, Holiday Expeditions 2026](https://www.nomanssky.com/news/holiday-expeditions-2026/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 4 | [her website](https://lizengland.com/blog/) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
 | 4 | [Hero](https://wildermyth.com/wiki/Hero) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
@@ -3823,6 +3834,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Unciv release 5.0.4](https://github.com/yairm210/Unciv/releases/tag/5.0.4) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
 | 4 | [unciv-loof, Reorder map types based on popularity poll (Unciv pull request #15112)](https://github.com/yairm210/Unciv/pull/15112) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
 | 4 | [unciv-loof, Spiral map type (Unciv pull request #15108)](https://github.com/yairm210/Unciv/pull/15108) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
+| 4 | [Unreal Wiki, FireTexture (2007 copy of the old wiki)](https://beyondunrealwiki.github.io/pages/firetexture.html) | [examples/unreal](examples/unreal/README.md) | 2026-12-08 |
+| 4 | [Unreal, 1998 video game (Wikipedia)](https://en.wikipedia.org/wiki/Unreal_%281998_video_game%29) | [examples/unreal](examples/unreal/README.md) | 2026-12-08 |
 | 4 | [UploadVR, Townscaper VR arrives this October](https://www.uploadvr.com/townscaper-vr-arrives-october/) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
 | 4 | [UW CSE News, 2015](https://news.cs.washington.edu/2015/01/21/uw-cses-center-for-game-science-releases-refraction-2-for-ipad/) | [examples/infinite-refraction](examples/infinite-refraction/README.md) | 2026-12-06 |
 | 4 | [Valve, July 29th Update](https://www.l4d.com/blog/post.php?id=5957) | [examples/left-4-dead](examples/left-4-dead/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-02 |

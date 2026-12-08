@@ -148,6 +148,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [Battlefield: Bad Company and Battlefield 3](examples/battlefield/README.md) | Hand-made terrain textured during play from computed, painted and crater masks, with undergrowth scattered from the same masks |
 |  | [.kkrieger](examples/kkrieger/README.md) | A game of 96 KB whose textures, meshes and music are recipes of operators, run when it starts |
 |  | [Quake III Arena](examples/quake-iii-arena/README.md) | Bot item preferences as hand-written fuzzy weight trees, bred offline by a genetic algorithm from duels between bots, compared with the developer's thesis |
+|  | [Unreal](examples/unreal/README.md) | Fire, water and ice textures computed every frame while they are on screen, from sparks and drops that designers paint, instead of stored as frames |
 | Racing | [Forza: Drivatars](examples/forza/README.md) | AI drivers that learn how each player drives and race in other players' games, with griefing left out of the training |
 |  | [Gran Turismo: GT Sophy](examples/gt-sophy/README.md) | An opponent trained by deep reinforcement learning, with a reward rebuilt until it raced fairly, shipped in Gran Turismo 7 |
 | Sandbox and survival | [Minecraft](examples/minecraft/README.md) | Infinite voxel worlds from density functions, multi-noise biomes and noise caves, and how they changed over the years |
@@ -197,6 +198,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [Overgrowth](examples/overgrowth/README.md) | Characters animated from a few key poses, blended, fitted to speed, corrected by IK and balance, and active ragdolls weighted bone by bone, from open-source code |
 | Platform and adventure games | [Canabalt](examples/canabalt/README.md) | An endless city built one building at a time, with each gap, width and climb sized from the runner's current speed |
 |  | [Gibbon: Beyond the Trees](examples/gibbon-beyond-the-trees/README.md) | Procedural animation of a swinging gibbon in levels of detail, with each flight between handholds chosen by scoring random arcs |
+|  | [Heaven's Vault](examples/heavens-vault/README.md) | Conversations offered from over 10,000 written lines by a model of what the player knows, and generated artefacts with hand-written lines for those whose attributes match |
 | Immersive sims | [Shadows of Doubt](examples/shadows-of-doubt/README.md) | A city of blocks with furnished interiors, citizens with routines and memories, and murders whose clues are what the simulation leaves |
 | Interactive fiction | [Voyageur](examples/voyageur/README.md) | Planet descriptions from a grammar that keeps the text consistent with a model of the planet |
 | Tools and other media | [ANGELINA](examples/angelina/README.md) | An automated game designer that evolves rules, map and layout together and judges them in simulated play, and later themes its games from news articles or a word, from the developers' papers |

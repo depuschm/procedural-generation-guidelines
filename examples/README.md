@@ -62,6 +62,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists, or 
 - [Battlefield: Bad Company and Battlefield 3](battlefield/README.md) (first-person shooters): hand-made terrain textured during play by material shaders that compute their own masks from slope and height and combine them with painted and destruction masks in a fixed order, and undergrowth scattered from the same masks on a jittered grid seeded by each cell; Battlefield 3 caches the result in a virtual texture.
 - [.kkrieger](kkrieger/README.md) (first-person shooter, demoscene): a game of 96 KB whose textures, meshes, animation and music are built at start-up from the artists' recipes of operators, with the tools released as open source.
 - [Quake III Arena](quake-iii-arena/README.md) (first-person shooter): bot characters whose item and weapon preferences are trees of fuzzy weights written by hand, and a genetic algorithm in the released code that breeds the item weights offline from duels between bots of one character, compared step by step with the bot author's thesis.
+- [Unreal](unreal/README.md) (first-person shooter): animated fire, water and ice textures computed while the game runs instead of stored as frames: designers paint sparks and drops in the editor, fire and water textures build each frame from the last while they are on screen, everything wraps so that they tile, a texture takes about 4 KB on disk, and they keep no mipmaps.
 
 ### Racing
 
@@ -138,6 +139,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists, or 
 
 - [Canabalt](canabalt/README.md) (endless runner, platform): an endless city of rooftops, built one building at a time as the last one scrolls away, with each gap, width and climb sized from the runner's current speed, a special building every few buildings unless the numbers would make it unfair, and forgiving collision; from the designer's article and two releases of the code.
 - [Gibbon: Beyond the Trees](gibbon-beyond-the-trees/README.md) (adventure, platform): procedural animation of a swinging gibbon, which reaches with its arm at right angles to its velocity, built in levels of detail from the centre of mass to the bones, with each flight chosen by scoring random arcs.
+- [Heaven's Vault](heavens-vault/README.md) (adventure, archaeological science fiction): conversations offered from over 10,000 written lines by a model of what the player knows, each line valid between what it needs and what makes it redundant, with recent discoveries raised and investigations cut to a shuffled three; artefacts generated on demand from a model of how objects moved around the Nebula, with hand-written "icing" for those whose attributes match; from the writer's posts, two of them from before release.
 
 ### Immersive sims
 
