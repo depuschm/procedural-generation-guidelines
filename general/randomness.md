@@ -73,6 +73,14 @@ Floating-point maths breaks a seed in a quieter way. The basic operations are co
 
 </div>
 
+A game also has to decide which results survive a reload. Stardew Valley rolls the day's luck each morning, one of 201 values, and it "does not change if the day is restarted"; a Skull Cavern shaft's drop is set by the floor, the day and the seed; but most containers in the mines "respawn every time a floor is entered" ([Stardew Valley Wiki, Luck](https://stardewvalleywiki.com/Luck), [Skull Cavern](https://stardewvalleywiki.com/Skull_Cavern), [The Mines](https://stardewvalleywiki.com/The_Mines)). In the demo, each roll is a hash of the seed, a name for the roll and what it is about (the day, the floor or the entry), which is the demo's method, not the game's; restarting the day keeps the day's results, and entering a floor again rolls its filling again ([`SEED-17`](#SEED-17), [`SEED-3`](#SEED-3)):
+
+<div class="demo" data-demo="stardew-floors" data-step="1" data-steps="1-4" markdown>
+
+[Interactive demo: mine floors that change each day, steps 1 to 4](../demos/stardew-floors.html#step=1&steps=1-4)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |

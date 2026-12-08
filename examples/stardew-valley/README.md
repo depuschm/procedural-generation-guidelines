@@ -51,7 +51,13 @@ The steps in the order the game runs them, for version 1.6.15. Steps 1 to 3 foll
 | 16 | The way down. When a floor loads, there is a 95% chance that a ladder tries to appear on a random tile, placed only if the tile is free. Each monster killed has a 15% chance to drop a ladder. Each rock broken has a base chance of 2%, shifted by luck, plus one divided by the number of rocks left, plus 4% once no monsters remain, so the chance rises steeply as the last rocks are broken. In the Skull Cavern, 20% of the ladders that come from rocks are shafts that drop x floors, x from 3 to 8, or 2x − 1 floors 10% of the time; the drop is "predetermined based on the mine floor, game day, and Random Seed", so luck doesn't change it | [Dungeons](../../specific/dungeons/README.md) | Wiki | [Stardew Valley Wiki, The Mines](https://stardewvalleywiki.com/The_Mines), [Skull Cavern](https://stardewvalleywiki.com/Skull_Cavern) |
 | 17 | Every tenth floor of the Mines is a reward floor, with no monsters and usually one chest whose item each player can take once. With remixed mine rewards, each reward floor draws its item from a list for that floor; some floors are unchanged, and every floor can still give its normal reward. Barone: remixing "adds randomized variety to what you can get out of the mine chests" | [Items](../../specific/items/README.md) | Wiki, Developer | [Stardew Valley Wiki, The Mines](https://stardewvalleywiki.com/The_Mines), [ConcernedApe, 1.5 update out now](https://www.stardewvalley.net/stardew-valley-1-5-update-out-now-on-pc/) |
 
-No demo in this repository shows Stardew Valley's daily rolls or its mine floors yet.
+The demo below follows steps 4 and 11 to 17 for version 1.6.15, from the wiki's pages on [Luck](https://stardewvalleywiki.com/Luck), [The Mines](https://stardewvalleywiki.com/The_Mines) and the [Skull Cavern](https://stardewvalleywiki.com/Skull_Cavern): the day's luck, the layout set by the floor's number, the special floors fixed for the day, the filling rolled again on every entry, the chance of a ladder, the shafts' drops and the reward floors. It is a diagram, not the game: its layouts, tiles, densities and the way it keys its rolls are its own. Step 9 is the demo's own illustration of the 1.6 changelog's "simple repeating patterns", a key made by adding the day and the floor next to a hash; neither is the game's formula ([ConcernedApe, 1.6 changelog](https://www.stardewvalley.net/stardew-valley-1-6-update-full-changelog/)).
+
+<div class="demo" data-demo="stardew-floors" data-step="1" data-steps="1-9" markdown>
+
+[Interactive demo: mine floors that change each day, steps 1 to 9](../../demos/stardew-floors.html#step=1&steps=1-9)
+
+</div>
 
 ## Versions
 
