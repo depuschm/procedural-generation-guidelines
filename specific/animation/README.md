@@ -31,6 +31,16 @@ Inverse kinematics is the core tool. Given where a hand or foot should be, it fi
 
 </div>
 
+The Jacobian methods differ in how they turn the error into a change of every angle. The transpose takes a step along the transposed Jacobian; the pseudoinverse takes the smallest change that solves the linear approximation, but makes very large changes near a singularity, as when the chain is stretched out; damped least squares adds a damping constant that keeps those changes small. Buss reports that the pseudoinverse worked very poorly when targets were out of reach, while damped least squares can still perform well there ([Buss, 2009](https://mathweb.ucsd.edu/~sbuss/ResearchWeb/ikmethods/iksurvey.pdf)). In the FABRIK paper's own measurements on a chain of 10 joints, FABRIK needed fewer iterations than CCD and far fewer than the Jacobian methods, both for targets in reach and out of reach ([Aristidou and Lasenby, 2011](https://www.andreasaristidou.com/publications/papers/FABRIK.pdf), Table 1).
+
+<div class="demo" data-demo="ik-solvers" data-step="3" data-steps="2-10" markdown>
+
+[Interactive demo: one chain, five ways to reach, steps 2 to 10](../../demos/ik-solvers.html#step=3&steps=2-10)
+
+</div>
+
+The demo solves a flat chain, without joint limits, and its tolerance, step sizes and stopping rule are its own. Its count of iterations keeps the paper's order for FABRIK, CCD and the transpose, but damped least squares and the pseudoinverse need about as few iterations as CCD for targets in reach, where the paper's Jacobian methods needed around a thousand; the paper's 3D chain, its damping constant of 1.1 and its much tighter tolerance may explain the gap (Observed in the demo, against [Aristidou and Lasenby, 2011](https://www.andreasaristidou.com/publications/papers/FABRIK.pdf)).
+
 Walking needs more than IK. A stepping system decides when each foot lifts and where it lands, keeps planted feet from sliding, and moves the body to stay over its feet. Spore sets for each foot the share of the cycle it spends on the ground and the moment it starts its step ([Hecker et al., 2008](https://doi.org/10.1145/1360612.1360626)). Grow Home's robot plans where its leading foot will land, then moves its unbalanced body towards the middle of its feet to regain its balance ([Rock Paper Shotgun, How Grow Home uses maths](https://www.rockpapershotgun.com/how-grow-home-uses-maths-to-generate-a-personality)). Physics-based characters go one step further: their joints are motors that try to reach target poses, and balance comes from control, not from a recorded clip ([Yin, Loken and van de Panne, 2007](https://www.cs.ubc.ca/~van/papers/Simbicon.htm)).
 
 <div class="demo" data-demo="procedural-walk" data-step="6" data-steps="5-8" markdown>
