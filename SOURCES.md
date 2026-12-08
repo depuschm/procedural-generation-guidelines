@@ -7,7 +7,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Start here (9–10)
 
-31 sources.
+33 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -17,8 +17,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 9 | [Aristidou, Lasenby, Chrysanthou and Shamir, Inverse Kinematics Techniques in Computer Graphics: A Survey (Computer Graphics Forum 2018, authors' copy)](https://www.andreasaristidou.com/publications/papers/IK_survey.pdf) | [general/showcase](general/showcase.md), [specific/animation](specific/animation/README.md) | 2026-12-08 |
 | 9 | [Bridson, Fast Poisson Disk Sampling in Arbitrary Dimensions (SIGGRAPH 2007 sketch)](https://www.cs.ubc.ca/~rbridson/docs/bridson-siggraph07-poissondisk.pdf) | [general/sampling](general/sampling.md), [specific/vegetation](specific/vegetation/README.md) | 2026-12-05 |
 | 9 | [Compton, So you want to build a generator...](https://galaxykate0.tumblr.com/post/139774965871/so-you-want-to-build-a-generator) | [general/constraint-solving](general/constraint-solving.md), [general/grammars](general/grammars.md), [general/reading-list](general/reading-list.md), [general/showcase](general/showcase.md), [general/taxonomy](general/taxonomy.md) | 2026-11-28 |
-| 9 | [Efros and Freeman, Image Quilting for Texture Synthesis and Transfer (SIGGRAPH 2001)](https://people.eecs.berkeley.edu/~efros/research/quilting.html) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
-| 9 | [Efros and Leung, Texture Synthesis by Non-parametric Sampling (ICCV 1999)](https://people.eecs.berkeley.edu/~efros/research/EfrosLeung.html) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
+| 9 | [Efros and Freeman, Image Quilting for Texture Synthesis and Transfer (SIGGRAPH 2001)](https://people.eecs.berkeley.edu/~efros/research/quilting.html) | [specific/textures](specific/textures/README.md) | 2026-12-08 |
+| 9 | [Efros and Freeman, Image Quilting for Texture Synthesis and Transfer (SIGGRAPH 2001, authors' copy)](https://people.eecs.berkeley.edu/~efros/research/quilting/quilting.pdf) | [specific/textures](specific/textures/README.md) | 2026-12-08 |
+| 9 | [Efros and Leung, Texture Synthesis by Non-parametric Sampling (ICCV 1999)](https://people.eecs.berkeley.edu/~efros/research/EfrosLeung.html) | [specific/textures](specific/textures/README.md) | 2026-12-08 |
+| 9 | [Efros and Leung, Texture Synthesis by Non-parametric Sampling (ICCV 1999, authors' copy)](https://people.eecs.berkeley.edu/~efros/research/NPS/efros-iccv99.pdf) | [specific/textures](specific/textures/README.md) | 2026-12-08 |
 | 9 | [Hecker, Raabe, Enslow, DeWeese, Maynard and van Prooijen, Real-time Motion Retargeting to Highly Varied User-Created Morphologies (SIGGRAPH 2008)](https://doi.org/10.1145/1360612.1360626) | [examples/spore](examples/spore/README.md), [specific/animation](specific/animation/README.md), [specific/meshes](specific/meshes/README.md) | 2026-11-29 |
 | 9 | [Hendrikx et al., Procedural Content Generation for Games: A Survey (authors' copy)](https://atlarge-research.com/pdfs/2013-hendrikx-procedural.pdf) | [examples/angband](examples/angband/README.md), [examples/elite](examples/elite/README.md), [examples/rogue](examples/rogue/README.md), [examples/ultima-online](examples/ultima-online/README.md), [general/reading-list](general/reading-list.md), [general/taxonomy](general/taxonomy.md), [specific/animation](specific/animation/README.md), [specific/behaviour](specific/behaviour/README.md), [specific/characters](specific/characters/README.md), [specific/derived-content](specific/derived-content/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md), [specific/game-design](specific/game-design/README.md), [specific/meshes](specific/meshes/README.md), [specific/puzzles](specific/puzzles/README.md), [specific/sound-and-music](specific/sound-and-music/README.md), [specific/textures](specific/textures/README.md) | 2026-12-08 |
 | 9 | [Ju, Losasso, Schaefer and Warren, Dual Contouring of Hermite Data (SIGGRAPH 2002)](https://www.cse.wustl.edu/~taoju/research/dualContour.pdf) | [specific/meshes](specific/meshes/README.md) | 2026-12-04 |
