@@ -84,6 +84,16 @@ The demo below runs the same loop with a small game of its own: three species, a
 | Later jams (2014) | Two more Ludum Dare entries, in April and August 2014. Over 30 games each, its developers would show 33% of ANGELINA1's games, 60% of ANGELINA3's and 80% of the 3D version's. Cook writes that Wheel And Steal, made during an interview, came when ANGELINA "had learned a lot more from its Twitter followers" (Developer) | [Cook et al., Part II](https://research.gold.ac.uk/id/eprint/18949/1/COM-Cook2016b.pdf), [Wheel And Steal](https://gamesbyangelina.itch.io/wheel-and-steal) |
 | Continuous ANGELINA (2017 to 2018) | A new version that works continuously instead of once per game. Games are JSON files with sections inspired by PuzzleScript, and separate activities design rulesets from a catalogue of rule patterns, levels by evolving shapes with light weighting for symmetry, tested by MCTS agents, and, least developed so far, new mechanics. Before Venturing Forth has rules Cook gave it and levels it designed; two more were designed live at Rezzed in 2018, and a small player app runs them (Developer) | [Cook, 2017](https://cdn.aaai.org/ojs/12967/12967-52-16484-1-2-20201228.pdf), [The ANGELINA Game Player](https://gamesbyangelina.itch.io/player) |
 
+The second half of the Mechanic Miner paper evolves levels for a mechanic it found. A level loses fitness if the player can finish it without the mechanic; otherwise half its score comes from how close the shortest solution is to a target length and half from how close the number of uses is to a target, and a third run with slower reactions can penalise levels that are too easy ([Cook et al., 2013](https://www.possibilityspace.org/papers/evo13.pdf)).
+
+<div class="demo" data-demo="mechanic-miner" data-step="9" data-steps="8-10" markdown>
+
+[Interactive demo: levels that need the button, steps 8 to 10](../../demos/mechanic-miner.html#step=9&steps=8-10)
+
+</div>
+
+The demo's engine, actions and levels are its own, so its target length of 28 actions is not comparable with the paper's 6. By default it penalises levels a slow player can still finish, as the paper does, and a setting turns that the other way (Observed in the demo).
+
 ## Lessons
 
 What other generators can learn from this one. Lessons that no rule covers yet say so.

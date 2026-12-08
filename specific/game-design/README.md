@@ -66,6 +66,16 @@ In the next demo, each candidate room, layout and rule set is checked on its own
 
 **What went wrong.** The sources are frank about failures. Of 100 random ANGELINA designs, none passed every check, and only 3 were playable even when judged leniently ([Cook et al., Part I](https://research.gold.ac.uk/id/eprint/17349/1/COM-Cook2016a.pdf)). The winnable grid games that Togelius and Schmidhuber evolved were typically very easy ([Togelius and Schmidhuber](https://julian.togelius.com/Togelius2008An.pdf)). Several evolved VGDL games needed superhuman reactions, or had outcomes that the player's actions didn't change ([Nielsen et al.](https://www.kmjn.org/publications/GeneratingVGDL_CIG15.pdf)). Ludi once came one mutation away from rediscovering Gonnect, one of the best connection games, and evolution gives no guarantee that it will ever try that mutation ([PCG book, chapter 6](https://www.pcgbook.com/chapter06.pdf)). And a mechanic that is useful, such as one that teleports the player to the exit, can still ruin a game ([PCG book, chapter 6](https://www.pcgbook.com/chapter06.pdf)).
 
+Mechanic Miner tested both halves of that problem. It changes one variable of a game engine, found by reflection, and keeps the change only when a simulated player, trying every short sequence of actions, reaches an exit it couldn't reach before. It then scores the change by how much of the level the player could reach on the way, so that a mechanic that goes straight to the exit scores low ([Cook et al., 2013](https://www.possibilityspace.org/papers/evo13.pdf)).
+
+<div class="demo" data-demo="mechanic-miner" data-step="6" data-steps="1-7" markdown>
+
+[Interactive demo: a button that changes one number, steps 1 to 7](../../demos/mechanic-miner.html#step=6&steps=1-7)
+
+</div>
+
+The engine, its variables and the test level are the demo's own; the modifiers are the paper's: double, halve or negate a number, or invert a boolean. A score that grows with the share of the level reached can't hold back a mechanic that reaches everywhere, though the paper says its measure avoids those too; the demo keeps the score as the paper states it and says so (Observed in the demo, against [Cook et al., 2013](https://www.possibilityspace.org/papers/evo13.pdf)).
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |
