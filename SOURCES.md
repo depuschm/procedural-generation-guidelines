@@ -45,7 +45,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1653 sources.
+1657 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -504,6 +504,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Obsidian v21 build 2025.12.26, scripts/quest.lua (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/scripts/quest.lua) | [examples/obsidian](examples/obsidian/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
 | 7 | [Obsidian wiki, Shape Grammars (GitHub)](https://github.com/obsidian-level-maker/Obsidian/wiki/Shape-Grammars) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
 | 7 | [Ohlarik, Precisions, Precisions (AGI, 2008)](https://help.agi.com/AGIComponents/html/BlogPrecisionsPrecisions.htm) | [specific/space](specific/space/README.md) | 2026-12-05 |
+| 7 | [Oolite 1.92.1, OOPlanetTextureGenerator.m (source code)](https://raw.githubusercontent.com/OoliteProject/oolite/1.92.1/src/Core/Materials/OOPlanetTextureGenerator.m) | [examples/elite](examples/elite/README.md), [examples/oolite](examples/oolite/README.md), [general/noise](general/noise.md), [specific/space](specific/space/README.md), [specific/textures](specific/textures/README.md) | 2026-12-08 |
 | 7 | [OpenTTD 15.3, src/genworld.cpp (GitHub)](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/genworld.cpp) | [examples/openttd](examples/openttd/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
 | 7 | [OpenTTD 15.3, src/industry_cmd.cpp (GitHub)](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/industry_cmd.cpp) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
 | 7 | [OpenTTD 15.3, src/landscape.cpp (GitHub)](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/landscape.cpp) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
@@ -1363,6 +1364,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Official Enter the Gungeon Wiki, Secret Rooms](https://enterthegungeon.wiki.gg/wiki/Secret_Rooms) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 6 | [Olsen, Realtime Procedural Terrain Generation (2004)](https://web.mit.edu/cesium/Public/terrain.pdf) | [general/cellular-automata](general/cellular-automata.md), [general/simulation](general/simulation.md) | 2026-11-28 |
 | 6 | [Ondřej Nepožitek, Edgar (Edgar-DotNet)](https://github.com/OndrejNepozitek/Edgar-DotNet) | [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
+| 6 | [Oolite 1.92.1, CHANGELOG.TXT](https://raw.githubusercontent.com/OoliteProject/oolite/1.92.1/Doc/CHANGELOG.TXT) | [examples/elite](examples/elite/README.md), [examples/oolite](examples/oolite/README.md) | 2026-12-08 |
+| 6 | [Oolite 1.92.1, OOPlanetEntity.m (source code)](https://raw.githubusercontent.com/OoliteProject/oolite/1.92.1/src/Core/Entities/OOPlanetEntity.m) | [examples/oolite](examples/oolite/README.md), [general/randomness](general/randomness.md) | 2026-12-08 |
+| 6 | [Oolite 1.92.1, OOStandaloneAtmosphereGenerator.m (source code)](https://raw.githubusercontent.com/OoliteProject/oolite/1.92.1/src/Core/Materials/OOStandaloneAtmosphereGenerator.m) | [examples/oolite](examples/oolite/README.md) | 2026-12-08 |
 | 6 | [OpenTTD 15.3, changelog.md (GitHub)](https://github.com/OpenTTD/OpenTTD/blob/15.3/changelog.md) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
 | 6 | [OpenTTD wiki, New game](https://wiki.openttd.org/en/Manual/New%20game) | [examples/openttd](examples/openttd/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
 | 6 | [OpenTTD wiki, Towns](https://wiki.openttd.org/en/Manual/Towns) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
@@ -1705,7 +1709,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-2302 sources.
+2305 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -2033,6 +2037,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Ego (te4.org wiki)](https://te4.org/wiki/Ego) | [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md), [specific/items](specific/items/README.md) | 2026-12-04 |
 | 5 | [elexis, Delete BaseHeight property from random map JSON files (2018)](https://gitea.wildfiregames.com/0ad/0ad/commit/c5b7ecefa146c8aaa051789d33fc062cabcdf655) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 5 | [elexis, Separate rmgen from rmgen-common (2018)](https://gitea.wildfiregames.com/0ad/0ad/commit/e5349abdcd3e995c7703bdb324d03f4f197f6942) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 5 | [Elite Wiki, Planetinfo.plist](https://wiki.alioth.net/index.php/Planetinfo.plist) | [examples/oolite](examples/oolite/README.md) | 2026-12-08 |
 | 5 | [Emily Short, Heaven's Vault (inkle) (2019)](https://emshort.blog/2019/07/23/heavens-vault-inkle/) | [examples/heavens-vault](examples/heavens-vault/README.md) | 2026-12-08 |
 | 5 | [Emmett Lalish and contributors, Manifold (GitHub)](https://github.com/elalish/manifold) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
 | 5 | [Endurance Update](https://www.nomanssky.com/endurance-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-12-05 |
@@ -3332,6 +3337,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Elite Wiki, Galactic Hyperdrive](https://wiki.alioth.net/index.php/Galactic_Hyperdrive) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 4 | [Elite Wiki, Galaxy Seeds](https://wiki.alioth.net/index.php/Galaxy_Seeds) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 4 | [Elite Wiki, Geography](https://wiki.alioth.net/index.php/Geography) | [examples/elite](examples/elite/README.md), [general/sampling](general/sampling.md) | 2026-11-29 |
+| 4 | [Elite Wiki, Oolite](https://wiki.alioth.net/index.php/Oolite) | [examples/oolite](examples/oolite/README.md) | 2026-12-08 |
 | 4 | [Encounter Consistency](https://wildermyth.com/wiki/Encounter_Consistency) | [examples/wildermyth](examples/wildermyth/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
 | 4 | [Enemy force](https://wildermyth.com/wiki/Enemy_force) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 4 | [Engadget, F.E.A.R. SDK and standalone server released (2005)](https://www.engadget.com/2005-11-23-f-e-a-r-sdk-and-standalone-server-released.html) | [examples/fear](examples/fear/README.md) | 2026-12-05 |
@@ -3914,6 +3920,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Wikipedia, Looter shooter](https://en.wikipedia.org/wiki/Looter_shooter) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [Wikipedia, Microsoft FreeCell](https://en.wikipedia.org/wiki/Microsoft_FreeCell) | [examples/freecell](examples/freecell/README.md) | 2026-12-08 |
 | 4 | [Wikipedia, Minecraft](https://en.wikipedia.org/wiki/Minecraft) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
+| 4 | [Wikipedia, Oolite (video game)](https://en.wikipedia.org/wiki/Oolite_%28video_game%29) | [examples/oolite](examples/oolite/README.md) | 2026-12-08 |
 | 4 | [Wikipedia, OpenSimplex noise](https://en.wikipedia.org/wiki/OpenSimplex_noise) | [general/noise](general/noise.md) | 2026-11-28 |
 | 4 | [Wikipedia, Pixel Dungeon (with a section on Shattered Pixel Dungeon)](https://en.wikipedia.org/wiki/Pixel_Dungeon) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
 | 4 | [Wikipedia, Proteus (video game)](https://en.wikipedia.org/wiki/Proteus_%28video_game%29) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
