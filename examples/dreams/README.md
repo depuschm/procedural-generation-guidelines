@@ -46,11 +46,27 @@ The steps as of the 2015 talk, in the order the engine runs them, for engine 4, 
 | 10 | Drawing: a cut through the hierarchy by level of detail; then each point is splatted with a 64-bit atomic minimum of depth and ID into a 1080p buffer, tens of millions of points a frame, with subpixel jitter and stochastic alpha. A G-buffer, deferred lighting and heavy temporal anti-aliasing follow. Artists can turn the density of points down, and each point then becomes the seed of a textured quad; the largest strokes, "megasplats", were drawn as flat quads. The talk sums up the engine as "a cloud of clouds of point clouds". In the shipped game the drawn units are flecks, with 16 fleck types and a looseness setting that roughens them | Point splatting (no page covers it yet) | Developer, as of 2015; Official data, shipped game | [Evans, slides 116 to 118, 123 and 125](https://advances.realtimerendering.com/s2015/AlexEvans_SIGGRAPH-2015-sml.pdf), [Indreams, Flecks](https://docs.indreams.me/en/create/resources/edit-mode-guide/sculpt/flecks), [Indreams, Sculpt Mode tools](https://docs.indreams.me/en/create/resources/edit-mode-guide/sculpt/tools) |
 | 11 | As of 2015 the distance field is also used for collision, which the talk leaves for "another talk". In the shipped game the physics heatmap shows each object "represented by a collection of spheres". Very thin sculptures need many spheres, and a sculpture's physics cost can be set to high, medium or low | [Finishing and cost](../../specific/meshes/README.md#finishing-and-cost) | Developer, as of 2015; Official data, shipped game | [Evans, slide 110](https://advances.realtimerendering.com/s2015/AlexEvans_SIGGRAPH-2015-sml.pdf), [Indreams, Heatmaps](https://docs.indreams.me/en/create/resources/edit-mode-guide/play-test/heatmaps) |
 
-The demo below doesn't follow the talk. On shapes of its own, it shows a field made from distance functions joined by a smooth minimum (step 1), the marching squares that engine 1 used in 3D as marching cubes (steps 3 to 5), and the dual methods that it tried next (steps 6 and 7) ([Evans, slides 39 to 49](https://advances.realtimerendering.com/s2015/AlexEvans_SIGGRAPH-2015-sml.pdf)).
+The demo below follows steps 1 to 7 in 2D, with shapes of its own: the list of edits, the hard and the soft blend, brute force, a coarse grid with a list of edits for each cell, the refinement, the max norm and the margins ([Evans, slides 7 to 38](https://advances.realtimerendering.com/s2015/AlexEvans_SIGGRAPH-2015-sml.pdf)).
+
+<div class="demo" data-demo="dreams-edits" data-step="6" data-steps="1-9" markdown>
+
+[Interactive demo: a sculpture from a list of edits, from the list to the margins, steps 1 to 9](../../demos/dreams-edits.html#step=6&steps=1-9)
+
+</div>
+
+The next demo doesn't follow the talk. On shapes of its own, it shows a field made from distance functions joined by a smooth minimum (step 1), the marching squares that engine 1 used in 3D as marching cubes (steps 3 to 5), and the dual methods that it tried next (steps 6 and 7) ([Evans, slides 39 to 49](https://advances.realtimerendering.com/s2015/AlexEvans_SIGGRAPH-2015-sml.pdf)).
 
 <div class="demo" data-demo="meshing" data-step="1" data-steps="1-7" markdown>
 
 [Interactive demo: a field from distance functions, marching cubes and dual methods, steps 1 to 7](../../demos/meshing.html#step=1&steps=1-7)
+
+</div>
+
+Steps 8 to 10, the points made from the field, their clusters along a Hilbert curve, the levels of detail thinned by Russian roulette and the splats, are the later steps of the first demo, again in 2D ([Evans, slides 110 to 118](https://advances.realtimerendering.com/s2015/AlexEvans_SIGGRAPH-2015-sml.pdf)).
+
+<div class="demo" data-demo="dreams-edits" data-step="10" data-steps="8-12" markdown>
+
+[Interactive demo: points, clusters, levels of detail and splats from a list of edits, steps 8 to 12](../../demos/dreams-edits.html#step=10&steps=8-12)
 
 </div>
 

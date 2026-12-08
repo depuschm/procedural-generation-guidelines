@@ -34,6 +34,14 @@ Noise is slow, and the cost grows with every module. Each octave of each fractal
 
 </div>
 
+A field made of many shapes can skip most of its evaluations. As of 2015, Dreams kept each sculpture as a list of 1 to 100,000 shapes, joined by a soft minimum that equals the hard minimum once two values are more than a radius apart. Its evaluator starts from a coarse grid, gives each cell a list of the shapes that could still affect it, and splits the cells near the surface while shortening their lists; on test models that saved well over 99% of the work of evaluating every shape everywhere ([Evans, slides 22 to 34](https://advances.realtimerendering.com/s2015/AlexEvans_SIGGRAPH-2015-sml.pdf)).
+
+<div class="demo" data-demo="dreams-edits" data-step="6" data-steps="3-7" markdown>
+
+[Interactive demo: the soft blend, brute force and an evaluator that culls edits per cell, steps 3 to 7](../demos/dreams-edits.html#step=6&steps=3-7)
+
+</div>
+
 Minecraft's set of functions changes between versions. Java Edition 26.3 (September 2026) replaced `y_clamped_gradient` with `gradient`, renamed `cache_once` to `cache`, removed `cache_2d`, `flat_cache` and `shifted_noise` (the `noise` function gained shift fields instead), and switched evaluation to single precision. Java Edition 26.4, in pre-release now, replaces `interpolated` with `upscale` and adds `domain_warp`. `range_choice` and `spline` remain ([Minecraft Wiki, Density function](https://minecraft.wiki/w/Density_function)).
 
 The demo below builds an overworld in the manner of Minecraft from one density function: splines that turn climate noises into a height offset and a factor, a height bias plus 3D noise, solid wherever the density is above zero, and caves as more terms of the same function.
