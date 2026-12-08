@@ -47,6 +47,14 @@ No Second Chance's generate button, as the 2017 and 2018 papers describe it ([Ne
 | 8 | Showing the playtest isn't needed: the games could be made silently, and more cheaply. The authors show it as "Hollywood AI", to make visible what the software is doing, and because it can be fun to watch games being made and played at speed | [Generator and player share the design](../../specific/game-design/README.md) | Developer (2017) | [Nelson et al., ICCC 2017](https://www.kmjn.org/publications/FluidicGames_ICCC17.pdf) |
 | 9 | The chosen game is offered to the player as a starting point for their own design. Cook described the aim in 2016 as "flawed gems", games with "the seed of a good idea" whose design is broken or incomplete, so that the player has something to improve; the 2017 paper calls the generator a form of brainstorming | [Generator and player share the design](../../specific/game-design/README.md) | Developer (2016, 2017) | [Cook, 2016](https://www.gamedeveloper.com/design/deep-space-exploration-generating-design-challenges), [Nelson et al., ICCC 2017](https://www.kmjn.org/publications/FluidicGames_ICCC17.pdf) |
 
+<div class="demo" data-demo="near-miss-games" data-step="7" data-steps="1-8" markdown>
+
+[Interactive demo: Breed four games, keep the near miss, steps 1 to 8](../../demos/near-miss-games.html#step=7&steps=1-8)
+
+</div>
+
+The demo follows steps 2 to 9 in a small space of ball-catching games of its own, with 20 values in five groups and eight presets. The papers don't list the groups, the heuristics or how the playtester plays, so these are the demo's own, and so are its choices for ties, for four wins and for a game with no catch, which the rule as worded can keep.
+
 ### Wevva's inspiration button
 
 Wevva, the app that shipped, had a generator of its own in the versions described in 2017. The sources describe it in two different ways, and the 2018 paper on the released version doesn't mention it.
@@ -57,6 +65,14 @@ Wevva, the app that shipped, had a generator of its own in the versions describe
 | Wevva as described in 2017 | The button sets the parameters "in a varied way", but so that the scoring by clusters of balls stays balanced in expected score. The team did this by simulating novice players and counting how often clusters of each size and type formed. No source says how this relates to the perturbation above | Developer (2017) | [Nelson et al., ICCC 2017](https://www.kmjn.org/publications/FluidicGames_ICCC17.pdf), [Nelson et al., MICI 2017](https://ceur-ws.org/Vol-1907/13_mici_nelson.pdf) |
 | AI players (2017) | Each of the four built-in games has its own AI player, shown as a gloved hand that helps the player, with a slider for how much it helps. The team included it partly so that the generator could play and test new games, but called that use "still an open challenge": the games call for different strategies, and a phone's limits make heavier methods, such as neural networks or large simulations, hard to use | Developer (2017) | [Gaudl et al., arXiv](https://arxiv.org/abs/1803.01403), [Nelson et al., ICCC 2017](https://www.kmjn.org/publications/FluidicGames_ICCC17.pdf) |
 | Released version (by 2018) | 47 parameters on 33 design screens, not counting audio, summed up on one 3 × 3 overview; 28 games in four packs: simple, fast, skilful and tricky. The paper doesn't describe a generator in this version | Developer (2018) | [Colton et al., ICCC 2018](https://www.kmjn.org/publications/ParameterDesign_ICCC18.pdf) |
+
+<div class="demo" data-demo="near-miss-games" data-step="9" data-steps="9-10" markdown>
+
+[Interactive demo: Breed four games, keep the near miss, steps 9 and 10](../../demos/near-miss-games.html#step=9&steps=9-10)
+
+</div>
+
+The demo's step 9 follows the alpha version's button: a random game with up to half of its values changed. Step 10 presses both buttons many times in the demo's own space, with its own bot; the counts are not evidence about the two apps.
 
 ### Who decides what
 
