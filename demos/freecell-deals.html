@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A deal from its number: how Microsoft FreeCell shuffles, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  input:disabled { opacity: .55; }
+  .side pre.rows { margin: 2px 0 6px; font: .86em/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; }
+  .presets { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .presets .btn { padding: 4px 10px; font-size: .82rem; font-variant-numeric: tabular-nums; }
+  .ckey #drawLabel, .ckey #dealtLabel, .ckey #moveLabel, .ckey #effortLabel { min-width: 230px; }
+  .ckey label output { min-width: 4.4em; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>A deal from its number: how Microsoft FreeCell shuffles, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Every game of Microsoft FreeCell (Jim Horne, 1992) has a number, and the number is the seed of the whole layout.
+    Horne gave away the dealing routine in an e-mail that Michael Keller's site publishes: <a href="http://solitairelaboratory.com/mshuffle.txt">the FreeCell shuffle</a>.
+    It leaves out one thing, the constants of the random number generator in Microsoft's C library; this page takes them from a third-party reimplementation,
+    <a href="https://raw.githubusercontent.com/shlomif/pysol_cards/9355e1e2bd3228e2a76b292c301493a1dfdea77c/code/pysol_cards/random.py">pysol_cards</a>,
+    and checks them against a layout printed in <a href="http://solitairelaboratory.com/fcfaq.html">Keller's FreeCell FAQ</a>.
+    The page deals a number the same way, one step at a time, and then shows what numbered deals made possible.
+    <strong>The drawings of the cards, the pictures and the small solver of step 9 are this page's own.</strong>
+    Click through the steps, type a deal number and move the sliders.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" aria-label="A FreeCell deal"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this deal</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Deal number, 1 to 1,000,000 (the page accepts up to 2,147,483,647, and turns other text into a number)</span><span class="ls">Deal</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" inputmode="numeric" aria-label="Deal number"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label id="drawLabel"><span class="lx">Draw (step 5): which of the 52 draws to look at</span><span class="ls">Draw</span> <output id="drawOut"></output>
+      <input type="range" id="draw" min="1" max="52" step="1">
+    </label>
+    <label id="dealtLabel"><span class="lx">Draws done (step 6)</span><span class="ls">Draws done</span> <output id="dealtOut"></output>
+      <input type="range" id="dealt" min="0" max="52" step="1">
+    </label>
+    <label id="moveLabel"><span class="lx">Move of the solution (step 9)</span><span class="ls">Move</span> <output id="moveOut"></output>
+      <input type="range" id="move" min="0" max="1" step="1">
+    </label>
+    <label id="effortLabel"><span class="lx">Budget of the search (step 9): positions it may try</span><span class="ls">Budget</span> <output id="effortOut"></output>
+      <input type="range" id="effort" min="0" max="4" step="1">
+    </label>
+    <label class="check" id="altLabel"><input type="checkbox" id="alt"> <span class="lx">Other constants in the generator (step 8): the check then fails</span><span class="ls">Other constants</span></label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (cards as the numbers 0 to 51 that the code uses, and the generator's numbers behind each draw)</span><span class="ls">Show the inside</span></label>
+    <div class="presets" id="presets" role="group" aria-label="Deals the sources mention">
+      <span>Deals the sources mention</span>
+      <span class="row">
+        <button class="btn" type="button" data-deal="1" title="The first deal">1</button>
+        <button class="btn" type="button" data-deal="11982" title="Keller's FAQ: the one deal of the first 32,000 that can't be won">11982</button>
+        <button class="btn" type="button" data-deal="94717719" title="Keller's FAQ prints the layout of this deal">94717719</button>
+      </span>
+    </div>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Why number the deals?</strong> Keller's FAQ says that Horne numbered them so that players could swap the numbers of hard deals and play through all of them in order.
+    That works because the number is the seed itself and nothing else goes into the deal, and because the shuffle and the generator were never changed: later Windows versions only added numbers after the old ones.
+    It also means that the whole set can be checked, by people and by programs, which is how the one deal of the first 32,000 that can't be won was found.
+    The repository's page on <a href="../examples/freecell/">Microsoft FreeCell</a> gives the sources for each of these statements, and the
+    <a href="../general/randomness/#seeds-as-a-feature">randomness guidelines</a> have the rules on seeds that players share.
+  </div>
+
+  <h2 data-full-only>The next twelve numbers</h2>
+  <p class="lede" data-full-only>The twelve deals after this one. Neighbouring numbers give layouts with nothing in common, except that the first card moves 3 or 4 places along the deck with each number (step 4 shows why). Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="http://solitairelaboratory.com/mshuffle.txt" target="_blank" rel="noopener">Horne, the FreeCell shuffle</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="freecell-deals.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Sources:
+      Jim Horne's e-mail with the dealing code, <a href="http://solitairelaboratory.com/mshuffle.txt">the FreeCell shuffle</a> (undated, published on Solitaire Laboratory with his permission; Developer),
+      for the numbering of the cards from 0 to 51 by rank and then by suit, the deck that starts in that order, the deal number passed to <code>srand()</code>,
+      the loop of 52 draws that takes the remainder of <code>rand()</code> by the cards left and moves the last card into the gap, the deal to the eight columns in turn,
+      and the warning that all of it depends on the <code>rand()</code> and <code>srand()</code> of Microsoft's compilers.
+      <a href="https://raw.githubusercontent.com/shlomif/pysol_cards/9355e1e2bd3228e2a76b292c301493a1dfdea77c/code/pysol_cards/random.py">pysol_cards, random.py</a> (Shlomi Fish, a third-party reimplementation; Analysis),
+      for what Horne's e-mail leaves out: the state that starts as the deal number, the multiplier 214,013, the increment 2,531,011, and bits 16 to 30 as the result.
+      Michael Keller's <a href="http://solitairelaboratory.com/fcfaq.html">FreeCell FAQ</a> (Solitaire Laboratory, revised 3 April 2026; Analysis),
+      for the ranges of 1 to 32,000 and, from Windows XP, 1 to 1,000,000, the reason Horne numbered the deals, the statement that the deals are random and not checked,
+      the printed layout of deal 94717719 used in step 8, the Internet FreeCell Project and its 100 consecutive deals for each volunteer, deal 11982, and the counts of 8 in a million and 1,282 in 100 million.
+      Shlomi Fish's <a href="https://fc-solve.shlomifish.org/charts/fc-pro--4fc-deals-solvability--report/">solvability report</a> (Freecell Solver site; Analysis) for the 102,075 deals of FreeCell Pro's whole range.
+      The repository's page <a href="../examples/freecell/">Microsoft FreeCell</a> describes the game's generation with these sources and the evidence for each step.
+      The code here is a new implementation written from those descriptions; nothing is copied from the game or from the sources.
+    </p>
+    <p>
+      What is this page's own:
+      <strong>The pictures.</strong> The drawings of the cards and suits, the colours, the bit diagrams and every layout of the page. The game draws its cards with its own card library, which numbers the cards differently, as Horne notes.
+      <strong>Text as a deal number.</strong> A whole number from 1 to 2,147,483,647 is used as it is. Anything else (a word, 0, a negative number) is hashed to a number from 1 to 1,000,000; that rule is this page's and no FreeCell program's.
+      The four hand-made deals, −1 to −4, can't be shown: no source read for the page gives their layouts.
+      Numbers above 1,000,000 are accepted so that step 8 can run its check; the page says nothing about which program deals them.
+      <strong>“Random”</strong> picks a number from 1 to 32,000, the range of the first versions.
+      <strong>Observations computed here.</strong> That the first random number of the next deal is 3 or 4 higher (step 4), the number of cards that two deals have in the same place and the average of 1 for unrelated shuffles (step 7),
+      and the check of step 8, with its second set of constants (1,103,515,245 and 12,345), which stands for “any other generator”.
+      <strong>The solver of step 9.</strong> A best-first search written for this page: it scores a position by the cards not yet home, the cards that lie on a lower card of their column, the free cells in use and the empty columns,
+      tries up to 4,000 positions, and then starts again with a seeded disturbance of the scores until the budget is spent.
+      Cards move one at a time under the usual rules, with four free cells; a run of cards is moved through the open cells and empty columns. Its solutions are long, and when it finds none, that says nothing about the deal.
+      That deal 11982 can't be won is Keller's report of the work of others, not a result of this search.
+      <strong>Left out:</strong> the game itself (play, the supermove, the statistics), FreeCell Pro's numbers above 2,147,483,647, for which pysol_cards changes the generator's output, and Microsoft Solitaire Collection, whose numbering the sources don't describe.
+    </p>
+    <p>
+      Everything is deterministic: the deal number and all settings are stored in the page's address, so a copied link reproduces this exact picture.
+      See also the sibling demos, <a href="balatro-seed.html">One seed, a stream for each kind of draw</a>, <a href="float-seeds.html">One bit apart: floats that break a seed</a>
+      and <a href="solver-puzzles.html">Fair puzzles from a solver</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// The deal (Horne's loop) and the generator (constants from pysol_cards). Everything follows from the deal number:
+// there is no Math.random anywhere in generation.
+// ---------------------------------------------------------------------------
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+const fmt = n => Math.round(n).toLocaleString("en-US");
+const MAX_DEAL = 2147483647, XP_DEALS = 1000000, FIRST_DEALS = 32000;
+const MS_RAND = { mul: 214013, add: 2531011 };          // Microsoft's rand(), by pysol_cards (Analysis)
+const OTHER_RAND = { mul: 1103515245, add: 12345 };     // this page's pick for "some other generator" in step 8
+function nextState(state, lcg) { return (Math.imul(state, lcg.mul) + lcg.add) >>> 0; }   // the lowest 32 bits
+const outputOf = state => (state >>> 16) & 0x7fff;       // bits 16 to 30
+function dealOf(number, lcg) {
+  lcg = lcg || MS_RAND;
+  const deck = [], draws = [], cols = [[], [], [], [], [], [], [], []];
+  for (let i = 0; i < 52; i++) deck.push(i);            // card number = rank * 4 + suit
+  let state = number >>> 0, left = 52;                  // srand(number)
+  for (let i = 0; i < 52; i++) {
+    const before = state; state = nextState(state, lcg);
+    const out = outputOf(state), j = out % left, card = deck[j], last = deck[left - 1];
+    cols[i % 8].push(card);                             // the eight columns in turn, one row at a time
+    deck[j] = last; left--;                             // the last card moves into the gap
+    draws.push({ i, before, state, out, left: left + 1, j, card, last, col: i % 8, row: i >> 3 });
+  }
+  return { number, cols, draws, flat: draws.map(d => d.card) };
+}
+function deckBefore(deal, i) {                           // the deck as it is before draw i (from 0)
+  const deck = []; for (let k = 0; k < 52; k++) deck.push(k);
+  let left = 52;
+  for (let k = 0; k < i; k++) { deck[deal.draws[k].j] = deck[left - 1]; left--; }
+  return deck.slice(0, left);
+}
+const dealCache = new Map();
+function cachedDeal(n) { if (!dealCache.has(n)) { if (dealCache.size > 400) dealCache.clear(); dealCache.set(n, dealOf(n)); } return dealCache.get(n); }
+const samePlaces = (a, b) => a.flat.reduce((n, c, i) => n + (c === b.flat[i] ? 1 : 0), 0);
+
+// Text to a deal number. A whole number in range is used as it is; anything else is hashed (this page's own rule).
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function dealNumber(text) {
+  const t = String(text).trim().replace(/^#/, "").replace(/[,\s]/g, "");
+  if (/^\d{1,10}$/.test(t)) { const n = parseInt(t, 10); if (n >= 1 && n <= MAX_DEAL) return { n, typed: true }; }
+  return { n: 1 + hashString(String(text).trim()) % XP_DEALS, typed: false, handmade: /^-[1-4]$/.test(t) };
+}
+
+// Cards: number = rank * 4 + suit, suits in the order clubs, diamonds, hearts, spades (Horne).
+const RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+const RANK_NAMES = ["ace", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "jack", "queen", "king"];
+const SUIT_NAMES = ["clubs", "diamonds", "hearts", "spades"], SUIT_CHARS = ["♣", "♦", "♥", "♠"];
+const rankOf = c => c >> 2, suitOf = c => c & 3, isRed = c => (c & 3) === 1 || (c & 3) === 2;
+const cardName = c => RANK_NAMES[rankOf(c)] + " of " + SUIT_NAMES[suitOf(c)];
+const cardShort = c => RANKS[rankOf(c)] + SUIT_CHARS[suitOf(c)];
+// The layout of deal 94717719 as Keller's FAQ prints it (T is a ten), row by row.
+const FAQ_DEAL = 94717719;
+const FAQ_ROWS = ["7D AH AS TD 6C TC JH AC", "2S 4H 2C 3C TH 5H 9C 7H", "9H KH 3H AD 9D 8S JD 7C", "5C 4D 8C 6D QS 5D KS 7S", "9S 8D JC 6H 4S 3S QH 2D", "TS QD 8H QC 2H 6S JS KC", "3D KD 4C 5S"];
+const FAQ_FLAT = FAQ_ROWS.join(" ").split(" ").map(t => "A23456789TJQK".indexOf(t[0]) * 4 + "CDHS".indexOf(t[1]));
+const NO_WIN = 11982;                  // Keller's FAQ: the one deal of the first 32,000 that can't be won
+
+// ---------------------------------------------------------------------------
+// Step 9: this page's own small solver. Best-first search with a budget of positions, four free cells, the usual
+// rules, one card at a time (a run of cards is moved through the open cells and empty columns).
+// It can report a solution or "none found within the budget", never "can't be won".
+// ---------------------------------------------------------------------------
+const fits = (c, onto) => rankOf(c) + 1 === rankOf(onto) && isRed(c) !== isRed(onto);
+const ATTEMPT = 4000;                  // positions tried before the search starts again
+function disturb(key, salt) {          // a seeded number from 0 to 1 for a position: later attempts explore in another order
+  let h = 0x811c9dc5 ^ salt;
+  for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12;
+  return (h >>> 0) / 4294967296;
+}
+function searchOnce(cols0, budget, salt) {
+  const keyOf = s => s.cols.map(c => String.fromCharCode(...c.map(x => x + 48))).sort().join("|") + "/" + s.free.slice().sort((a, b) => a - b).join(",");
+  const home = s => s.found[0] + s.found[1] + s.found[2] + s.found[3];
+  // A card may go home by itself when no card of the other colour could still need it as a place to sit.
+  const safe = (s, c) => { const r = rankOf(c), red = isRed(c); let m = 99; for (let u = 0; u < 4; u++) if ((u === 1 || u === 2) !== red) m = Math.min(m, s.found[u]); return r <= 1 || r <= m; };
+  function settle(s) {
+    for (let again = true; again;) {
+      again = false;
+      for (let k = 0; k < 8; k++) {
+        const col = s.cols[k]; if (!col.length) continue;
+        const c = col[col.length - 1];
+        if (s.found[suitOf(c)] === rankOf(c) && safe(s, c)) { s.cols[k] = col.slice(0, -1); s.found[suitOf(c)]++; s.moves.push([c, k, "home"]); again = true; }
+      }
+      for (let f = 0; f < s.free.length; f++) {
+        const c = s.free[f];
+        if (s.found[suitOf(c)] === rankOf(c) && safe(s, c)) { s.free = s.free.filter((x, i) => i !== f); f--; s.found[suitOf(c)]++; s.moves.push([c, "cell", "home"]); again = true; }
+      }
+    }
+  }
+  // The score of a position, lower is better: cards not home, cards lying on a lower card of their column,
+  // half a point for each free cell in use, and one point off for each empty column.
+  function score(s) {
+    let h = 52 - home(s) + s.free.length * 0.5;
+    for (const col of s.cols) {
+      if (!col.length) { h -= 1; continue; }
+      let low = 99;
+      for (const c of col) { const r = rankOf(c); if (r > low) h += 1; else low = r; }
+    }
+    return h;
+  }
+  const child = s => ({ cols: s.cols.slice(), free: s.free, found: s.found.slice(), g: 0, parent: s, moves: [] });
+  function expand(s) {
+    const out = [], empties = [];
+    s.cols.forEach((c, k) => { if (!c.length) empties.push(k); });
+    const emptyAt = empties.length ? empties[0] : -1;
+    for (let k = 0; k < 8; k++) {
+      const col = s.cols[k], len = col.length; if (!len) continue;
+      const c = col[len - 1];
+      if (s.found[suitOf(c)] === rankOf(c)) { const n = child(s); n.cols[k] = col.slice(0, -1); n.found[suitOf(c)]++; n.moves = [[c, k, "home"]]; out.push(n); }
+      if (s.free.length < 4) { const n = child(s); n.cols[k] = col.slice(0, -1); n.free = s.free.concat(c); n.moves = [[c, k, "cell"]]; out.push(n); }
+      let run = 1; while (run < len && fits(col[len - run], col[len - run - 1])) run++;
+      for (let t = 0; t < 8; t++) {
+        if (t === k) continue;
+        const dst = s.cols[t];
+        if (!dst.length && t !== emptyAt) continue;
+        const spots = [];
+        for (let f = s.free.length; f < 4; f++) spots.push("cell");
+        for (const e of empties) if (e !== t) spots.push(e);
+        for (let m = 1; m <= Math.min(run, spots.length + 1); m++) {
+          const base = col[len - m];
+          if (dst.length ? !fits(base, dst[dst.length - 1]) : m === len) continue;
+          const n = child(s), mv = [];
+          for (let q = 0; q < m - 1; q++) mv.push([col[len - 1 - q], k, spots[q]]);     // the cards above, out of the way
+          mv.push([base, k, t]);
+          for (let q = m - 2; q >= 0; q--) mv.push([col[len - 1 - q], spots[q], t]);      // and back on top
+          n.cols[k] = col.slice(0, len - m); n.cols[t] = dst.concat(col.slice(len - m)); n.moves = mv; out.push(n);
+          if (dst.length) break;
+        }
+      }
+    }
+    for (let f = 0; f < s.free.length; f++) {
+      const c = s.free[f], rest = s.free.filter((x, i) => i !== f);
+      if (s.found[suitOf(c)] === rankOf(c)) { const n = child(s); n.free = rest; n.found[suitOf(c)]++; n.moves = [[c, "cell", "home"]]; out.push(n); }
+      for (let t = 0; t < 8; t++) {
+        const dst = s.cols[t];
+        if (dst.length ? fits(c, dst[dst.length - 1]) : t === emptyAt) { const n = child(s); n.free = rest; n.cols[t] = dst.concat(c); n.moves = [[c, "cell", t]]; out.push(n); }
+      }
+    }
+    return out;
+  }
+  // A binary heap on the score; among equal scores, the newest position first.
+  const heap = []; let serial = 0;
+  const less = (a, b) => a.f < b.f || (a.f === b.f && a.n > b.n);
+  const push = s => { s.n = serial++; let i = heap.push(s) - 1; while (i) { const p = (i - 1) >> 1; if (!less(heap[i], heap[p])) break; [heap[i], heap[p]] = [heap[p], heap[i]]; i = p; } };
+  const pop = () => {
+    const top = heap[0], last = heap.pop();
+    if (heap.length) {
+      heap[0] = last;
+      for (let i = 0; ;) { let m = i; const l = 2 * i + 1, r = l + 1; if (l < heap.length && less(heap[l], heap[m])) m = l; if (r < heap.length && less(heap[r], heap[m])) m = r; if (m === i) break; [heap[i], heap[m]] = [heap[m], heap[i]]; i = m; }
+    }
+    return top;
+  };
+  const start = { cols: cols0.map(c => c.slice()), free: [], found: [0, 0, 0, 0], g: 0, parent: null, moves: [] };
+  settle(start); start.f = score(start);
+  const seen = new Set([keyOf(start)]);
+  push(start);
+  let tried = 0, goal = home(start) === 52 ? start : null;
+  while (!goal && heap.length && tried < budget) {
+    const s = pop(); tried++;
+    for (const n of expand(s)) {
+      settle(n);
+      const key = keyOf(n); if (seen.has(key)) continue;
+      seen.add(key);
+      n.g = s.g + n.moves.length; n.f = score(n) + n.g * 0.2 + (salt ? 2 * disturb(key, salt) : 0);
+      if (home(n) === 52) { goal = n; break; }
+      push(n);
+    }
+  }
+  const moves = [];
+  for (let s = goal; s; s = s.parent) moves.unshift(...s.moves);
+  return { solved: !!goal, moves, tried };
+}
+function solve(cols, budget) {
+  const t0 = performance.now(), attempts = [];
+  let tried = 0, found = null;
+  for (let k = 0; !found && tried < budget; k++) {
+    const r = searchOnce(cols, Math.min(ATTEMPT, budget - tried), k);
+    tried += r.tried; attempts.push({ tried: r.tried, solved: r.solved });
+    if (r.solved) found = r;
+    else if (r.tried < Math.min(ATTEMPT, budget - (tried - r.tried))) break;      // ran out of positions to try
+  }
+  return { solved: !!found, moves: found ? found.moves : [], tried, attempts, budget, ms: performance.now() - t0 };
+}
+// Play a list of moves under the rules, one card at a time, up to a given move. Returns null if a move isn't allowed.
+function playTo(cols0, moves, upTo) {
+  const s = { cols: cols0.map(c => c.slice()), free: [], found: [0, 0, 0, 0] };
+  for (let i = 0; i < upTo; i++) {
+    const [c, from, to] = moves[i];
+    if (from === "cell") { const f = s.free.indexOf(c); if (f < 0) return null; s.free.splice(f, 1); }
+    else { const col = s.cols[from]; if (!col.length || col[col.length - 1] !== c) return null; col.pop(); }
+    if (to === "home") { if (s.found[suitOf(c)] !== rankOf(c)) return null; s.found[suitOf(c)]++; }
+    else if (to === "cell") { if (s.free.length >= 4) return null; s.free.push(c); }
+    else { const dst = s.cols[to]; if (dst.length && !fits(c, dst[dst.length - 1])) return null; dst.push(c); }
+  }
+  return s;
+}
+const BUDGETS = [4000, 8000, 16000, 32000, 64000];
+const solveCache = new Map();
+function cachedSolve(n, budget) {
+  const key = n + "|" + budget;
+  if (!solveCache.has(key)) {
+    if (solveCache.size > 40) solveCache.clear();
+    const r = solve(cachedDeal(n).cols, budget);
+    if (r.solved && !playTo(cachedDeal(n).cols, r.moves, r.moves.length)) { r.solved = false; r.moves = []; }   // never report a line of play that the rules don't allow
+    solveCache.set(key, r);
+  }
+  return solveCache.get(key);
+}
+
+// ---------------------------------------------------------------------------
+// Steps: [button label, title, text]
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Number", "The deal number",
+    "Every game of Microsoft FreeCell has a number, and the number is all the game needs to make the layout: it is the seed. New Game picked one from 1 to 32,000 at random, or the player typed one in, and from Windows XP the numbers go up to 1,000,000. The picture shows where this number sits in those ranges and the layout it names. The next steps build that layout."],
+  ["Deck", "The deck, in a fixed order",
+    "The code numbers the 52 cards from 0 to 51, by rank and then by suit: the aces of clubs, diamonds, hearts and spades are 0 to 3, the twos are 4 to 7, and so on up to the kings at 48 to 51. Every deal starts from the deck in this order, so the random numbers are the only thing that differs between two deals."],
+  ["Seeding", "The number seeds the generator",
+    "Just before the shuffle, the code passes the deal number to srand(), the seeding function of Microsoft's C library, and the number becomes the generator's state. Nothing else goes in: no clock, and no memory of the deals played before. The picture shows the state as 32 bits; the numbers next to this one start only a bit or two away."],
+  ["Generator", "The generator",
+    "Each call to rand() multiplies the state by 214,013, adds 2,531,011 and keeps the lowest 32 bits; it returns bits 16 to 30 of the new state, a number from 0 to 32,767. Horne's e-mail doesn't give these constants: they come from pysol_cards, a third-party reimplementation. The last column shows the next deal number: its first random number is only 3 or 4 higher, and from the second call on the two have nothing in common."],
+  ["One draw", "One draw",
+    "A draw divides the next random number by the number of cards still in the deck. The remainder is a place in the deck: the card there is dealt, and the last card of the deck moves into the gap. The deck gets one card shorter and never has a hole, so no card can be drawn twice. Move the slider to step through the 52 draws."],
+  ["The deal", "52 draws, dealt row by row",
+    "The same loop deals as it draws: one card after another goes to the eight columns in turn, one row at a time. After 52 draws the first four columns hold seven cards and the other four hold six. Nothing looks at the result: there is no test and no second try."],
+  ["Same and next", "Same number, same deal; next number, another deal",
+    "Deal the same number again and all 52 cards land in the same places: that is what lets players swap numbers. The next number gives a layout with nothing in common. On average about one card of the 52 lands in the same place, which is what two unrelated shuffles would give."],
+  ["Check", "A check against a printed deal",
+    "Keller's FAQ prints the layout of deal 94717719. This page's loop, with the constants from pysol_cards, deals the same 52 cards to the same places. Horne's e-mail gives the loop but not the constants, so this comparison is how they are confirmed. Tick “Other constants” to run the same loop with another generator."],
+  ["Solver", "A small solver",
+    "Nothing in the game checks that a deal can be won. This page's own search plays the deal: it tries positions, the best-looking first, up to a budget, and either finds a way to win or stops. “No solution found” is not “can't be won”: to say that, a search has to try every position. That deal 11982 is the only one of the first 32,000 that can't be won comes from Keller's FAQ, not from this search."],
+  ["Every deal", "Every deal can be checked",
+    "Because every deal has a number, the whole set can be gone through. Volunteers took 100 consecutive deals each, one block of the picture, and solved all of the first 32,000 by hand except 11982; solvers later went through ever larger ranges. The counts are those that Keller's FAQ and Shlomi Fish report, not results of this page."],
+];
+const S = { NUMBER: 0, DECK: 1, SEEDING: 2, GENERATOR: 3, DRAW: 4, DEAL: 5, SAME: 6, CHECK: 7, SOLVER: 8, ALL: 9 };
+const DEFAULTS = { seed: "617", step: 1, draw: 1, dealt: 52, move: 0, effort: 3, alt: false, inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0
+function derive(P) {
+  const num = dealNumber(P.seed), n = num.n, deal = cachedDeal(n), otherN = n < MAX_DEAL ? n + 1 : n - 1, other = cachedDeal(otherN);
+  const D = { num, n, deal, otherN, other, same: samePlaces(deal, other) };
+  if (P.step === S.SOLVER) { D.sol = cachedSolve(n, BUDGETS[P.effort]); D.move = clamp(P.move, 0, D.sol.moves.length); D.pos = playTo(deal.cols, D.sol.moves, D.move); }
+  if (P.step === S.CHECK) { D.check = P.alt ? dealOf(FAQ_DEAL, OTHER_RAND) : cachedDeal(FAQ_DEAL); D.agree = D.check.flat.reduce((k, c, i) => k + (c === FAQ_FLAT[i] ? 1 : 0), 0); }
+  return D;
+}
+
+// ---------------------------------------------------------------------------
+// Drawing. Text is drawn at its real size, so a narrow page gets a narrower, taller picture instead of a scaled-down one.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f7f5ef", face: "#ffffff", ink: "#1f2328", muted: "#676e79", line: "#e0dbce", soft: "#ece8dc", edge: "#b9b19c",
+    red: "#c0261f", black: "#1f2328", ok: "#2f8f4e", warn: "#c0392b", accent: "#2b6cb0", on: "#ffffff", bit: "#8b93a1", hot: "#b8770a" },
+  dark: { bg: "#1a1c22", face: "#262a33", ink: "#e6e8eb", muted: "#a2a9b3", line: "#2c313a", soft: "#272b34", edge: "#6b7180",
+    red: "#ff8076", black: "#e6e8eb", ok: "#62c487", warn: "#f0766c", accent: "#6fa8f0", on: "#0d1117", bit: "#7d8594", hot: "#f0b450" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+function setFont(ctx, size, bold, mono) { ctx.font = (bold ? "600 " : "") + size + "px " + (mono ? MONO : SANS); }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+function T(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold, o.mono);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function para(ctx, s, x, y, w, o) {      // a paragraph, wrapped to a width; returns the y under it
+  setFont(ctx, o.size || 12, o.bold, o.mono);
+  const lh = o.lh || Math.round((o.size || 12) * 1.35);
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T(ctx, line, x, y + lh / 2, o); y += lh; line = word; setFont(ctx, o.size || 12, o.bold, o.mono); } else line = next;
+  }
+  if (line) { T(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function box(ctx, x, y, w, h, fill, stroke, width, r, dash) {
+  ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, r == null ? 4 : r);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash); ctx.stroke(); }
+  ctx.restore();
+}
+function arrowTo(ctx, x1, y1, x2, y2, colour, width) {     // a line with a head at its end
+  const a = Math.atan2(y2 - y1, x2 - x1), h = 7;
+  seg(ctx, x1, y1, x2 - Math.cos(a) * 4, y2 - Math.sin(a) * 4, colour, width || 1.6);
+  ctx.save(); ctx.fillStyle = colour; ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - h * Math.cos(a - 0.45), y2 - h * Math.sin(a - 0.45)); ctx.lineTo(x2 - h * Math.cos(a + 0.45), y2 - h * Math.sin(a + 0.45)); ctx.closePath(); ctx.fill(); ctx.restore();
+}
+// The four suits, drawn as shapes so that they look the same with every font.
+function suit(ctx, s, x, y, r, colour) {
+  ctx.save(); ctx.fillStyle = colour; ctx.beginPath();
+  if (s === 1) { ctx.moveTo(x, y - r * 1.2); ctx.lineTo(x + r * 0.9, y); ctx.lineTo(x, y + r * 1.2); ctx.lineTo(x - r * 0.9, y); ctx.closePath(); }
+  else if (s === 2) {
+    ctx.moveTo(x, y + r * 1.1);
+    ctx.bezierCurveTo(x - r * 2.0, y - r * 0.2, x - r * 0.9, y - r * 1.7, x, y - r * 0.5);
+    ctx.bezierCurveTo(x + r * 0.9, y - r * 1.7, x + r * 2.0, y - r * 0.2, x, y + r * 1.1);
+  } else if (s === 3) {
+    ctx.moveTo(x, y - r * 1.2);
+    ctx.bezierCurveTo(x + r * 2.0, y + r * 0.1, x + r * 0.9, y + r * 1.35, x + r * 0.15, y + r * 0.5);
+    ctx.lineTo(x + r * 0.5, y + r * 1.2); ctx.lineTo(x - r * 0.5, y + r * 1.2); ctx.lineTo(x - r * 0.15, y + r * 0.5);
+    ctx.bezierCurveTo(x - r * 0.9, y + r * 1.35, x - r * 2.0, y + r * 0.1, x, y - r * 1.2);
+  } else {
+    const q = r * 0.52;
+    ctx.arc(x, y - r * 0.62, q, 0, 7); ctx.closePath();
+    ctx.moveTo(x - r * 0.58 + q, y + r * 0.12); ctx.arc(x - r * 0.58, y + r * 0.12, q, 0, 7); ctx.closePath();
+    ctx.moveTo(x + r * 0.58 + q, y + r * 0.12); ctx.arc(x + r * 0.58, y + r * 0.12, q, 0, 7); ctx.closePath();
+    ctx.moveTo(x, y - r * 0.2); ctx.lineTo(x + r * 0.45, y + r * 1.2); ctx.lineTo(x - r * 0.45, y + r * 1.2); ctx.closePath();
+  }
+  ctx.fill(); ctx.restore();
+}
+const inkOf = (pal, c) => (isRed(c) ? pal.red : pal.black);
+// A card's rank and suit as a piece of text on the canvas; returns its width.
+function cardText(ctx, pal, c, x, y, size, align) {
+  setFont(ctx, size, true);
+  const label = RANKS[rankOf(c)], tw = ctx.measureText(label).width, r = size * 0.36, total = tw + 2 + 2 * r;
+  const x0 = align === "right" ? x - total : align === "center" ? x - total / 2 : x;
+  T(ctx, label, x0, y, { size, bold: true, color: inkOf(pal, c) });
+  suit(ctx, suitOf(c), x0 + tw + 2 + r, y, r, inkOf(pal, c));
+  return total;
+}
+// One card. o: ring (a colour), dash, dim, order (a small number at the left), num (show the card's number), labelH.
+function cardBox(ctx, pal, c, x, y, w, h, o) {
+  o = o || {};
+  ctx.save();
+  if (o.dim) ctx.globalAlpha = o.dim;
+  box(ctx, x + 0.5, y + 0.5, w - 1, h - 1, pal.face, o.ring || pal.edge, o.ring ? 2 : 1, 4, o.dash);
+  const cy = y + (o.labelH || h) / 2 + 0.5;
+  let left = x, width = w;
+  let size = w >= 46 ? 13 : w >= 33 ? 12 : 10.5;
+  if (o.order != null) { T(ctx, String(o.order), x + 2.5, cy, { size: w >= 46 ? 8.5 : 7.5, color: pal.muted }); left += w >= 46 ? 10 : 9; width -= w >= 46 ? 11 : 9; if (w < 46) size = 11; }
+  if (o.num) T(ctx, String(c), left + width / 2, cy, { size, bold: true, color: inkOf(pal, c), align: "center" });
+  else cardText(ctx, pal, c, left + width / 2, cy, size, "center");
+  ctx.restore();
+}
+const slot = (ctx, pal, x, y, w, h) => box(ctx, x + 0.5, y + 0.5, w - 1, h - 1, null, pal.edge, 1, 4, [3, 3]);
+// A deal in eight columns. o: count (cards dealt so far), ring(i, card), order, num, ch, heads.
+function tableau(ctx, pal, flat, x, y, w, o) {
+  o = o || {};
+  const gap = w >= 400 ? 3 : 2, cw = Math.floor((w - 7 * gap) / 8), ch = o.ch || 22, step = ch + 2, x0 = x + Math.floor((w - 8 * cw - 7 * gap) / 2);
+  if (o.heads) { for (let k = 0; k < 8; k++) T(ctx, String(k + 1), x0 + k * (cw + gap) + cw / 2, y + 6, { size: 10, color: pal.muted, align: "center" }); y += 14; }
+  for (let i = 0; i < 52; i++) {
+    const cx = x0 + (i % 8) * (cw + gap), cy = y + (i >> 3) * step;
+    if (o.count != null && i >= o.count) { ctx.save(); ctx.globalAlpha = 0.6; slot(ctx, pal, cx, cy, cw, ch); ctx.restore(); continue; }
+    const ring = o.ring && o.ring(i, flat[i]);
+    cardBox(ctx, pal, flat[i], cx, cy, cw, ch, { ring: ring && ring.colour, dash: ring && ring.dash, order: o.order ? i + 1 : null, num: o.num });
+  }
+  return y + 7 * step;
+}
+const title = (ctx, pal, s, x, y, w) => { T(ctx, s, x, y + 8, { size: 11.5, bold: true, color: pal.ink, max: w }); return y + 20; };
+const note = (ctx, pal, s, x, y, w, o) => para(ctx, s, x, y, w, { size: 11, color: pal.muted, ...(o || {}) });
+function row(ctx, pal, label, value, x, y, w, o) {
+  o = o || {};
+  const vw = o.card != null ? cardText(ctx, pal, o.card, x + w, y + 8, 11.5, "right")
+    : T(ctx, value, x + w, y + 8, { size: 11, bold: true, mono: o.mono, color: o.color || pal.ink, align: "right", max: w * 0.72 });
+  T(ctx, label, x, y + 8, { size: 11, color: pal.muted, max: w - vw - 8 });
+  return y + 17;
+}
+const head = (ctx, pal, s, x, y) => { T(ctx, s.toUpperCase(), x, y + 6, { size: 9.5, bold: true, color: pal.muted }); return y + 16; };
+// A state as 32 bit cells, the highest bit at the left. hot: mark bits 16 to 30, the ones rand() returns.
+function bits(ctx, pal, value, x, y, cell, hot) {
+  for (let b = 31; b >= 0; b--) {
+    const k = 31 - b, cx = x + k * cell + Math.floor(k / 8) * 3, on = (value >>> b) & 1, isHot = hot && b >= 16 && b <= 30;
+    ctx.fillStyle = on ? (isHot ? pal.hot : pal.bit) : pal.soft;
+    ctx.fillRect(cx, y, cell - 1, cell + 3);
+    if (!on) { ctx.strokeStyle = isHot ? pal.hot : pal.edge; ctx.lineWidth = 1; ctx.strokeRect(cx + 0.5, y + 0.5, cell - 2, cell + 2); }
+  }
+  return 32 * cell + 9;
+}
+
+// ---- Step 1: the deal number ----
+function mNumber(ctx, pal, D, P, x, y, w) {
+  T(ctx, "Deal " + D.n, x + 2, y + 18, { size: 26, bold: true, color: pal.ink, max: w - 4 });
+  y += 40;
+  const bar = (label, max, mark, zoomTo) => {
+    T(ctx, label, x + 2, y + 7, { size: 11, color: pal.muted, max: w - 4 });
+    y += 16;
+    box(ctx, x + 0.5, y + 0.5, w - 1, 13, pal.soft, pal.edge, 1, 3);
+    if (zoomTo) { ctx.fillStyle = pal.accent; ctx.fillRect(x + 1, y + 1, Math.max(3, (w - 2) * zoomTo / max), 12); }
+    if (mark <= max) {
+      const mx = x + 1 + (w - 2) * (mark - 1) / (max - 1);
+      ctx.fillStyle = pal.warn; ctx.beginPath(); ctx.moveTo(mx, y + 13); ctx.lineTo(mx - 6, y + 24); ctx.lineTo(mx + 6, y + 24); ctx.closePath(); ctx.fill();
+      seg(ctx, mx, y - 2, mx, y + 15, pal.warn, 2);
+      const right = mx > x + w / 2;
+      T(ctx, "deal " + D.n, mx + (right ? -10 : 10), y + 22, { size: 10.5, bold: true, color: pal.ink, align: right ? "right" : "left" });
+    } else {
+      T(ctx, "deal " + D.n + " is beyond this range", x + w - 2, y + 22, { size: 10.5, bold: true, color: pal.ink, align: "right" });
+    }
+    y += 34;
+  };
+  bar("From Windows XP: 1 to 1,000,000 (the blue part is the first 32,000)", XP_DEALS, D.n, FIRST_DEALS);
+  bar("The first versions: 1 to 32,000", FIRST_DEALS, D.n, 0);
+  y = title(ctx, pal, "The layout that this number names", x + 2, y, w - 4);
+  return tableau(ctx, pal, D.deal.flat, x, y, w, { num: P.inside }) + 4;
+}
+
+// ---- Step 2: the deck ----
+function deckGrid(ctx, pal, cards, x, y, w, per, o) {       // cards in reading order, each with its place number above
+  o = o || {};
+  const cell = Math.floor(w / per), ch = o.ch || 22, rh = ch + 16, total = o.total || cards.length, x0 = x + Math.floor((w - per * cell) / 2);
+  const at = i => ({ x: x0 + (i % per) * cell, y: y + Math.floor(i / per) * rh + 12 });
+  for (let i = 0; i < total; i++) {
+    const p = at(i);
+    T(ctx, String(i), p.x + (cell - 2) / 2, p.y - 6, { size: 9, mono: true, color: pal.muted, align: "center" });
+    if (i >= cards.length) { ctx.save(); ctx.globalAlpha = 0.6; slot(ctx, pal, p.x, p.y, cell - 2, ch); ctx.restore(); continue; }
+    const ring = o.ring && o.ring(i, cards[i]);
+    cardBox(ctx, pal, cards[i], p.x, p.y, cell - 2, ch, { ring: ring && ring.colour, dash: ring && ring.dash, num: o.num });
+  }
+  return { bottom: y + Math.ceil(total / per) * rh, at, cell, ch };
+}
+function mDeck(ctx, pal, D, P, x, y, w, narrow) {
+  y = title(ctx, pal, "The deck before the shuffle, in places 0 to 51", x + 2, y, w - 4);
+  const all = []; for (let i = 0; i < 52; i++) all.push(i);
+  const ex = D.deal.draws[0].card;
+  const g = deckGrid(ctx, pal, all, x, y, w, 8, { ch: narrow ? 24 : 28, ring: i => (i === ex ? { colour: pal.accent } : null), num: P.inside });
+  y = g.bottom + 2;
+  return note(ctx, pal, "Outlined: card " + ex + ". " + ex + " ÷ 4 = " + rankOf(ex) + " remainder " + suitOf(ex) + ", so it is rank " + rankOf(ex) + " (the " + RANK_NAMES[rankOf(ex)] + ") of suit " + suitOf(ex) + " (" + SUIT_NAMES[suitOf(ex)] + "). It will be the first card of this deal.", x + 2, y, w - 4) + 4;
+}
+
+// ---- Step 3: seeding ----
+function mSeeding(ctx, pal, D, P, x, y, w, narrow) {
+  y = title(ctx, pal, "srand(" + D.n + "): the deal number becomes the generator's state", x + 2, y, w - 4);
+  const cell = narrow ? 10 : 10, lw = 96;
+  const rows = [D.n - 1, D.n, D.n + 1].filter(v => v >= 1 && v <= MAX_DEAL);
+  for (const v of rows) {
+    const me = v === D.n;
+    if (narrow) { T(ctx, "Deal " + v, x + 2, y + 8, { size: 11.5, bold: me, color: me ? pal.ink : pal.muted }); y += 17; bits(ctx, pal, v, x + 2, y, cell, false); y += cell + 12; }
+    else { T(ctx, "Deal " + v, x + 2, y + cell / 2 + 2, { size: 11.5, bold: me, color: me ? pal.ink : pal.muted, max: lw - 6 }); bits(ctx, pal, v, x + lw, y, cell, false); y += cell + 12; }
+    if (me) box(ctx, (narrow ? x : x + lw - 2) - 1.5, y - cell - 15.5, 32 * cell + 12, cell + 9, null, pal.accent, 1.5, 3);
+  }
+  y = note(ctx, pal, "Each row is a state of 32 bits, the highest at the left; a filled cell is a 1. The outlined row is this deal's.", x + 2, y + 2, w - 4) + 14;
+  // What goes in, and what comes out
+  y = title(ctx, pal, "Everything a deal is made from", x + 2, y, w - 4);
+  const item = (t, sub) => {
+    ctx.save(); ctx.strokeStyle = pal.ok; ctx.lineWidth = 2.2; ctx.lineJoin = "round"; ctx.beginPath(); ctx.moveTo(x + 5, y + 8); ctx.lineTo(x + 9, y + 12); ctx.lineTo(x + 16, y + 3); ctx.stroke(); ctx.restore();
+    const tw = T(ctx, t, x + 24, y + 8, { size: 12, bold: true, color: pal.ink });
+    T(ctx, sub, x + 30 + tw, y + 8, { size: 11, color: pal.muted, max: w - 34 - tw });
+    y += 19;
+  };
+  item("The deal number", "the seed");
+  item("The deck in its fixed order", "step 2");
+  item("The generator's two constants", "step 4");
+  y = note(ctx, pal, "Nothing else appears in Horne's loop: no clock and no record of earlier games.", x + 2, y + 2, w - 4) + 12;
+  const bw = Math.floor((w - 40) / 3), bh = 54, by = y;
+  const part = (k, top, mid, low, colour) => {
+    const bx = x + k * (bw + 20);
+    box(ctx, bx + 0.5, by + 0.5, bw - 1, bh - 1, pal.face, colour, 1.5, 6);
+    T(ctx, top, bx + bw / 2, by + 13, { size: 10.5, color: pal.muted, align: "center", max: bw - 8 });
+    T(ctx, mid, bx + bw / 2, by + 30, { size: 13, bold: true, color: pal.ink, align: "center", max: bw - 8 });
+    T(ctx, low, bx + bw / 2, by + 44, { size: 10, color: pal.muted, align: "center", max: bw - 8 });
+    if (k < 2) arrowTo(ctx, bx + bw + 3, by + bh / 2, bx + bw + 18, by + bh / 2, pal.muted, 1.6);
+  };
+  part(0, "goes in", "Deal " + D.n, "and the fixed deck", pal.accent);
+  part(1, "the loop", "52 draws", "steps 4 to 6", pal.edge);
+  part(2, "comes out", "one layout", "always the same", pal.edge);
+  return by + bh + 8;
+}
+
+// ---- Step 4: the generator ----
+function mGenerator(ctx, pal, D, P, x, y, w, narrow) {
+  box(ctx, x + 0.5, y + 0.5, w - 1, 43, pal.face, pal.edge, 1, 6);
+  T(ctx, "state ← (state × 214,013 + 2,531,011), lowest 32 bits", x + 10, y + 14, { size: narrow ? 11.5 : 12.5, bold: true, color: pal.ink, max: w - 20 });
+  T(ctx, "rand() = bits 16 to 30 of the state: 0 to 32,767", x + 10, y + 31, { size: narrow ? 11.5 : 12.5, bold: true, color: pal.hot, max: w - 20 });
+  y += 52;
+  const cell = narrow ? 7 : 9, lw = narrow ? 14 : 44, bx = x + lw, bw = 32 * cell + 9, ow = Math.floor((w - lw - bw) / 2);
+  const c1 = bx + bw + ow - 2, c2 = x + w - 2;
+  T(ctx, narrow ? "" : "call", x + 2, y + 7, { size: 10, color: pal.muted });
+  T(ctx, narrow ? "state after the call; rand() for deals" : "state after the call", bx, y + 7, { size: 10, color: pal.muted, max: bw - 4 });
+  T(ctx, (narrow ? "" : "deal ") + D.n, c1, y + 7, { size: narrow ? 9 : 10, bold: true, color: pal.ink, align: "right", max: ow - 4 });
+  T(ctx, (narrow ? "" : "deal ") + D.otherN, c2, y + 7, { size: narrow ? 9 : 10, color: pal.muted, align: "right", max: ow - 4 });
+  y += 17;
+  T(ctx, narrow ? "0" : "seed", x + 2, y + cell / 2 + 2, { size: 10.5, color: pal.muted });
+  bits(ctx, pal, D.n, bx, y, cell, false);
+  T(ctx, "–", c1, y + cell / 2 + 2, { size: 11, color: pal.muted, align: "right" }); T(ctx, "–", c2, y + cell / 2 + 2, { size: 11, color: pal.muted, align: "right" });
+  y += cell + 9;
+  for (let k = 0; k < 8; k++) {
+    const d = D.deal.draws[k], e = D.other.draws[k];
+    T(ctx, String(k + 1), x + 2, y + cell / 2 + 2, { size: 10.5, color: pal.muted });
+    bits(ctx, pal, d.state, bx, y, cell, true);
+    T(ctx, fmt(d.out), c1, y + cell / 2 + 2, { size: 11.5, bold: true, mono: true, color: pal.ink, align: "right" });
+    T(ctx, fmt(e.out), c2, y + cell / 2 + 2, { size: 11.5, mono: true, color: pal.muted, align: "right" });
+    y += cell + 9;
+  }
+  // bit 31 is the leftmost cell, so bits 30 to 16 are cells 1 to 15
+  const hx1 = bx + cell, hx2 = bx + 16 * cell + 3 + cell - 1;
+  seg(ctx, hx1, y + 1.5, hx2, y + 1.5, pal.hot, 2);
+  T(ctx, "bits 30 to 16: the number returned", hx1, y + 11, { size: 10, color: pal.hot });
+  y += 22;
+  return note(ctx, pal, "The first calls of deal " + D.n + " and deal " + D.otherN + " return " + fmt(D.deal.draws[0].out) + " and " + fmt(D.other.draws[0].out) + ": one more in the seed adds 214,013 to the state, which is 3 or 4 in the bits that are returned. The second multiplication spreads that difference over all the bits.", x + 2, y, w - 4) + 4;
+}
+
+// ---- Step 5: one draw ----
+function mDraw(ctx, pal, D, P, x, y, w, narrow) {
+  const i = P.draw - 1, d = D.deal.draws[i], deck = deckBefore(D.deal, i);
+  y = title(ctx, pal, "Draw " + P.draw + " of 52: rand() returns " + fmt(d.out) + ", and " + fmt(d.out) + " mod " + d.left + " = " + d.j, x + 2, y, w - 4);
+  const moved = d.j !== d.left - 1;
+  const g = deckGrid(ctx, pal, deck, x, y, w, narrow ? 10 : 13, { total: 52, num: P.inside,
+    ring: k => (k === d.j ? { colour: pal.accent } : k === d.left - 1 ? { colour: pal.warn, dash: [4, 2] } : null) });
+  if (moved) {
+    const a = g.at(d.left - 1), b = g.at(d.j), w2 = (g.cell - 2) / 2;
+    if (a.y === b.y) {      // same row: along the gap under the cards
+      const ly = a.y + g.ch + 3.5;
+      seg(ctx, a.x + w2, a.y + g.ch, a.x + w2, ly, pal.warn, 1.6); seg(ctx, a.x + w2, ly, b.x + w2, ly, pal.warn, 1.6);
+      arrowTo(ctx, b.x + w2, ly + 0.5, b.x + w2, b.y + g.ch - 1, pal.warn, 1.6);
+    } else arrowTo(ctx, a.x + w2, a.y - 1, b.x + w2, b.y + g.ch + 1, pal.warn, 1.6);
+  }
+  y = g.bottom + 2;
+  y = note(ctx, pal, "The deck before the draw, " + plural(d.left, "card") + " in places 0 to " + (d.left - 1) + ". Place " + d.j + " is dealt" + (moved ? "; the last card, in place " + (d.left - 1) + ", moves into the gap." : ", and it is the last place, so nothing moves."), x + 2, y, w - 4) + 8;
+  y = title(ctx, pal, "The card goes to column " + (d.col + 1) + ", row " + (d.row + 1), x + 2, y, w - 4);
+  return tableau(ctx, pal, D.deal.flat, x, y, w, { count: i + 1, num: P.inside, ch: narrow ? 22 : 20, ring: k => (k === i ? { colour: pal.accent } : null) }) + 4;
+}
+
+// ---- Step 6: the deal ----
+function mDeal(ctx, pal, D, P, x, y, w, narrow) {
+  y = title(ctx, pal, P.dealt === 52 ? "All 52 draws: the layout of deal " + D.n : plural(P.dealt, "draw") + " of 52 done", x + 2, y, w - 4);
+  y = tableau(ctx, pal, D.deal.flat, x, y, w, { count: P.dealt, order: true, heads: true, num: P.inside, ch: narrow ? 26 : 30, ring: k => (k === P.dealt - 1 && P.dealt < 52 ? { colour: pal.accent } : null) }) + 4;
+  y = note(ctx, pal, "The small number in each card is its draw. Draws 1 to 8 make the first row, 9 to 16 the second, and the last four cards go to columns 1 to 4.", x + 2, y, w - 4) + 8;
+  // the 52 random numbers, as a strip: each one's remainder against the cards that were left
+  y = title(ctx, pal, "The 52 remainders: the place picked, against the cards left", x + 2, y, w - 4);
+  const bw = Math.floor(w / 52), h = 52, x0 = x + Math.floor((w - 52 * bw) / 2);
+  for (let k = 0; k < 52; k++) {
+    const d = D.deal.draws[k], bx = x0 + k * bw, full = h * d.left / 52;
+    ctx.fillStyle = pal.soft; ctx.fillRect(bx, y + h - full, bw - 1, full);
+    ctx.fillStyle = k < P.dealt ? pal.accent : pal.edge; ctx.fillRect(bx, y + h - h * (d.j + 1) / 52, bw - 1, 3);
+  }
+  return y + h + 6;
+}
+
+// ---- Step 7: the same number, and the next ----
+function mSame(ctx, pal, D, P, x, y, w, narrow) {
+  const half = narrow ? w : Math.floor((w - 16) / 2), x2 = narrow ? x : x + half + 16;
+  const ring = i => (D.deal.flat[i] === D.other.flat[i] ? { colour: pal.ok } : null);
+  title(ctx, pal, "Deal " + D.n, x + 2, y, half - 4);
+  let b1 = tableau(ctx, pal, D.deal.flat, x, y + 20, half, { ring, num: P.inside });
+  let y2 = narrow ? b1 + 8 : y;
+  title(ctx, pal, "Deal " + D.otherN + (D.otherN > D.n ? ", the next number" : ", the number before"), x2 + 2, y2, half - 4);
+  const b2 = tableau(ctx, pal, D.other.flat, x2, y2 + 20, half, { ring, num: P.inside });
+  y = Math.max(b1, b2) + 10;
+  // left: the counts; right: the same count for the numbers that follow
+  let ly = y;
+  ly = row(ctx, pal, "Dealt twice", "52 of 52 cards in the same place", x + 2, ly, half - 4, { color: pal.ok });
+  ly = row(ctx, pal, "Against deal " + D.otherN, D.same + " of 52 in the same place", x + 2, ly, half - 4);
+  ly = row(ctx, pal, "First random numbers", fmt(D.deal.draws[0].out) + " and " + fmt(D.other.draws[0].out), x + 2, ly, half - 4);
+  ly = note(ctx, pal, "A green outline marks a card that both deals put in the same place. From one number to the next, the first card moves 3 or 4 places along the deck (step 4); nothing after it is related.", x + 2, ly + 4, half - 4) + 4;
+  let ry = narrow ? ly + 8 : y;
+  const N = 24, counts = [];
+  for (let k = 1; k <= N; k++) { const m = D.n + k <= MAX_DEAL ? D.n + k : D.n - k; counts.push(m >= 1 ? samePlaces(D.deal, cachedDeal(m)) : 0); }
+  ry = title(ctx, pal, "The same count for " + N + " numbers " + (D.otherN > D.n ? "after" : "before") + " this one", x2 + 2, ry, half - 4);
+  const top = Math.max(4, ...counts), ch = 62, bw = Math.floor((half - 20) / N), cx = x2 + 18;
+  for (let v = 0; v <= top; v += top > 6 ? 2 : 1) { const gy = ry + ch - ch * v / top; seg(ctx, cx, gy + 0.5, cx + N * bw, gy + 0.5, pal.line, 1); T(ctx, String(v), cx - 5, gy, { size: 9.5, color: pal.muted, align: "right" }); }
+  counts.forEach((v, k) => { ctx.fillStyle = k === 0 ? pal.ink : pal.accent; const bh = Math.max(v ? 2 : 0, ch * v / top); ctx.fillRect(cx + k * bw + 1, ry + ch - bh, bw - 2, bh); });
+  const avgY = ry + ch - ch / top;
+  seg(ctx, cx, avgY + 0.5, cx + N * bw, avgY + 0.5, pal.warn, 1.3, [5, 3]);
+  ry += ch + 4;
+  T(ctx, (D.otherN > D.n ? "+" : "−") + "1", cx + bw / 2, ry + 5, { size: 9.5, color: pal.muted, align: "center" }); T(ctx, (D.otherN > D.n ? "+" : "−") + N, cx + N * bw - bw / 2, ry + 5, { size: 9.5, color: pal.muted, align: "center" });
+  ry = note(ctx, pal, "Dashed: 1, the average for two unrelated shuffles (52 places, 1 chance in 52 each). These " + N + " deals average " + (counts.reduce((a, b) => a + b, 0) / N).toFixed(1) + ".", x2 + 2, ry + 12, half - 4);
+  return Math.max(ly, ry) + 4;
+}
+
+// ---- Step 8: the check against the FAQ ----
+function mCheck(ctx, pal, D, P, x, y, w, narrow) {
+  const half = narrow ? w : Math.floor((w - 16) / 2), x2 = narrow ? x : x + half + 16;
+  const ring = i => (D.check.flat[i] === FAQ_FLAT[i] ? { colour: pal.ok } : { colour: pal.warn, dash: [4, 2] });
+  title(ctx, pal, "This page's loop, deal " + FAQ_DEAL + (P.alt ? ", with other constants" : ""), x + 2, y, half - 4);
+  const b1 = tableau(ctx, pal, D.check.flat, x, y + 20, half, { ring, num: P.inside });
+  const y2 = narrow ? b1 + 8 : y;
+  title(ctx, pal, "Deal " + FAQ_DEAL + " as Keller's FAQ prints it", x2 + 2, y2, half - 4);
+  const b2 = tableau(ctx, pal, FAQ_FLAT, x2, y2 + 20, half, { ring, num: P.inside });
+  y = Math.max(b1, b2) + 10;
+  const good = D.agree === 52;
+  let ly = y;
+  box(ctx, x + 0.5, ly + 0.5, half - 1, 33, pal.face, good ? pal.ok : pal.warn, 2, 6);
+  T(ctx, D.agree + " of 52 cards in the same place", x + 12, ly + 17, { size: 14, bold: true, color: pal.ink, max: half - 24 });
+  ly += 42;
+  const lcg = P.alt ? OTHER_RAND : MS_RAND;
+  ly = row(ctx, pal, "Multiplier", fmt(lcg.mul), x + 2, ly, half - 4, { mono: true });
+  ly = row(ctx, pal, "Added", fmt(lcg.add), x + 2, ly, half - 4, { mono: true });
+  ly = row(ctx, pal, "Returned", "bits 16 to 30", x + 2, ly, half - 4);
+  ly = row(ctx, pal, "Constants from", P.alt ? "this page's pick" : "pysol_cards (Analysis)", x + 2, ly, half - 4);
+  let ry = narrow ? ly + 8 : y;
+  ry = note(ctx, pal, good
+    ? "Horne's e-mail gives the loop and says that it depends on the rand() of Microsoft's compilers, but not what that function computes. pysol_cards gives the constants. Together they deal the layout that the FAQ prints, card for card: that is the evidence for step 4."
+    : "The same loop with a different multiplier and increment deals another game: " + D.agree + " of the 52 cards agree with the printed layout, about what chance gives. The numbers 214,013 and 2,531,011 are part of what a deal number means.", x2 + 2, ry, half - 4, { color: pal.ink }) + 6;
+  ry = note(ctx, pal, "This picture is the same for every deal number: it always deals " + FAQ_DEAL + ", a number far above the 1,000,000 of Windows XP. The FAQ gives it as a deal that solvers found very hard.", x2 + 2, ry, half - 4);
+  return Math.max(ly, ry) + 4;
+}
+
+// ---- Step 9: the solver ----
+const moveText = (mv) => {
+  const [c, from, to] = mv;
+  return cardShort(c) + ": " + (from === "cell" ? "a free cell" : "column " + (from + 1)) + " → " + (to === "home" ? "home" : to === "cell" ? "a free cell" : "column " + (to + 1));
+};
+function mSolver(ctx, pal, D, P, x, y, w, narrow) {
+  const sol = D.sol, pos = D.pos, last = D.move ? sol.moves[D.move - 1] : null;
+  const colour = sol.solved ? pal.ok : pal.hot;
+  box(ctx, x + 0.5, y + 0.5, w - 1, 25, pal.face, colour, 2, 6);
+  T(ctx, sol.solved ? "Solved in " + plural(sol.moves.length, "move") + ", after " + plural(sol.tried, "position").replace(/^\d+/, fmt(sol.tried))
+    : "No solution found within " + fmt(sol.budget) + " positions", x + 10, y + 13, { size: 12.5, bold: true, color: pal.ink, max: w - 20 });
+  y += 32;
+  const gap = w >= 400 ? 3 : 2, cw = Math.floor((w - 7 * gap) / 8), ch = 22, x0 = x + Math.floor((w - 8 * cw - 7 * gap) / 2), colX = k => x0 + k * (cw + gap);
+  T(ctx, "Free cells", colX(0), y + 6, { size: 10, color: pal.muted }); T(ctx, "Home, by suit", colX(4), y + 6, { size: 10, color: pal.muted });
+  T(ctx, D.move ? "after move " + D.move + " of " + sol.moves.length : "the deal", x + w - 2, y + 6, { size: 10, bold: true, color: pal.ink, align: "right" });
+  y += 14;
+  const ringOf = c => (last && last[0] === c ? pal.accent : null);
+  for (let k = 0; k < 4; k++) {
+    slot(ctx, pal, colX(k), y, cw, ch);
+    if (pos.free[k] != null) cardBox(ctx, pal, pos.free[k], colX(k), y, cw, ch, { ring: ringOf(pos.free[k]), num: P.inside });
+    slot(ctx, pal, colX(4 + k), y, cw, ch);
+    if (pos.found[k]) { const c = (pos.found[k] - 1) * 4 + k; cardBox(ctx, pal, c, colX(4 + k), y, cw, ch, { ring: ringOf(c), num: P.inside }); }
+    else { ctx.save(); ctx.globalAlpha = 0.45; suit(ctx, k, colX(4 + k) + cw / 2, y + ch / 2, 5, inkOf(pal, k)); ctx.restore(); }
+  }
+  y += ch + 10;
+  const longest = Math.max(7, ...pos.cols.map(c => c.length)), room = narrow ? 300 : 450 - y - 8;
+  const step = clamp(Math.floor((room - ch) / (longest - 1)), 12, ch + 2);
+  pos.cols.forEach((col, k) => {
+    if (!col.length) slot(ctx, pal, colX(k), y, cw, ch);
+    col.forEach((c, r) => cardBox(ctx, pal, c, colX(k), y + r * step, cw, ch, { ring: ringOf(c), num: P.inside, labelH: r < col.length - 1 ? Math.min(ch, step + 1) : ch }));
+  });
+  return y + (longest - 1) * step + ch + 6;
+}
+
+// ---- Step 10: every deal can be checked ----
+function mAll(ctx, pal, D, P, x, y, w, narrow) {
+  y = title(ctx, pal, "The first 32,000 deals: 320 blocks of 100", x + 2, y, w - 4);
+  const across = narrow ? 16 : 20, down = 320 / across, px = 2, bs = 10 * px + 1, x0 = x + Math.floor((w - across * bs) / 2);
+  const place = n => { const b = Math.floor((n - 1) / 100), k = (n - 1) % 100; return { bx: x0 + (b % across) * bs, by: y + Math.floor(b / across) * bs, x: x0 + (b % across) * bs + (k % 10) * px, y: y + Math.floor(b / across) * bs + Math.floor(k / 10) * px }; };
+  for (let b = 0; b < 320; b++) { ctx.fillStyle = (b % across + Math.floor(b / across)) % 2 ? pal.soft : pal.line; ctx.fillRect(x0 + (b % across) * bs, y + Math.floor(b / across) * bs, 10 * px, 10 * px); }
+  const mark = (n, colour, label, below) => {
+    const p = place(n);
+    box(ctx, p.bx - 1, p.by - 1, 10 * px + 2, 10 * px + 2, null, colour, 2, 2);
+    ctx.fillStyle = colour; ctx.fillRect(p.x - 1, p.y - 1, px + 2, px + 2);
+    const right = p.bx > x + w / 2, ty = below ? p.by + 10 * px + 11 : p.by - 9;
+    setFont(ctx, 10.5, true); const tw = ctx.measureText(label).width, tx = right ? p.bx + 10 * px - tw : p.bx;
+    box(ctx, tx - 4, ty - 8, tw + 8, 16, pal.bg, colour, 1, 4);
+    T(ctx, label, tx, ty, { size: 10.5, bold: true, color: pal.ink });
+  };
+  mark(NO_WIN, pal.warn, "deal 11982: can't be won (Keller's FAQ)", false);
+  if (D.n <= FIRST_DEALS && D.n !== NO_WIN) mark(D.n, pal.accent, "deal " + D.n, true);
+  y += down * bs + 4;
+  return note(ctx, pal, "Each square is a block of 100 consecutive deals, the share of one volunteer of the Internet FreeCell Project; the dot is the deal inside its block. " + (D.n <= FIRST_DEALS ? "" : "Deal " + D.n + " lies outside the first 32,000. "), x + 2, y, w - 4) + 4;
+}
+const MAIN = [mNumber, mDeck, mSeeding, mGenerator, mDraw, mDeal, mSame, mCheck, mSolver, mAll];
+const FULL = [false, false, false, false, false, false, true, true, false, false];   // steps that use the whole width
+
+// ---- The panel beside the picture: the numbers behind the step, and more of them with "show the inside" ----
+function insideDraws(ctx, pal, D, from, count, x, y, w) {
+  y = head(ctx, pal, "Inside: the draws", x, y);
+  for (let k = from; k < Math.min(52, from + count); k++) {
+    const d = D.deal.draws[k];
+    T(ctx, String(k + 1).padStart(2, " ") + "  " + String(d.out).padStart(5, " ") + " mod " + String(d.left).padStart(2, " ") + " = " + String(d.j).padStart(2, " "), x, y + 7, { size: 10.5, mono: true, color: pal.ink });
+    cardText(ctx, pal, d.card, x + w, y + 7, 11, "right");
+    y += 15;
+  }
+  return y + 2;
+}
+function drawPanel(ctx, pal, D, P, x, y, w) {
+  const s = P.step, R = (l, v, o) => { y = row(ctx, pal, l, v, x, y, w, o); }, H = t => { y = head(ctx, pal, t, x, y); }, N = (t, o) => { y = note(ctx, pal, t, x, y + 2, w, o) + 4; };
+  if (s === S.NUMBER) {
+    H("The number");
+    R("Typed", "“" + P.seed + "”"); R("Deal number", String(D.n), { mono: true });
+    R("In the first 32,000", D.n <= FIRST_DEALS ? "yes" : "no");
+    R("In Windows XP's million", D.n <= XP_DEALS ? "yes" : "no");
+    if (D.num.handmade) N("Deals −1 to −4 were made by hand, and no source read for this page gives their layouts. The page deals " + D.n + " instead.", { color: pal.ink });
+    else if (!D.num.typed) N("“" + P.seed + "” is not a whole number from 1 to 2,147,483,647, so this page turns it into a number from 1 to 1,000,000 with a hash. That rule is this page's own.", { color: pal.ink });
+    else if (D.n > XP_DEALS) N("Windows XP stops at 1,000,000. This page still runs the same loop on larger numbers, because step 8 needs one.", { color: pal.ink });
+    N("New Game picked a number at random and kept no record of the deals played, so a number could come up again (Keller's FAQ).");
+    N("The first card dealt is the " + cardName(D.deal.flat[0]) + ", the last the " + cardName(D.deal.flat[51]) + ".");
+  } else if (s === S.DECK) {
+    H("Card number = rank × 4 + suit");
+    for (let u = 0; u < 4; u++) { T(ctx, "Suit " + u, x, y + 8, { size: 11, color: pal.muted }); suit(ctx, u, x + w - 62, y + 8, 4.4, inkOf(pal, u)); T(ctx, SUIT_NAMES[u], x + w, y + 8, { size: 11, bold: true, color: pal.ink, align: "right" }); y += 17; }
+    R("Rank 0", "ace"); R("Ranks 1 to 9", "two to ten"); R("Ranks 10, 11, 12", "jack, queen, king");
+    N("The order of the suits and the numbering are those of Horne's code. They note that the game's own card library numbers the cards differently, and that the code is there to give the idea.");
+  } else if (s === S.SEEDING) {
+    H("Seeding");
+    R("Call", "srand(" + D.n + ")", { mono: true }); R("State", String(D.n), { mono: true }); R("In hexadecimal", "0x" + D.n.toString(16).toUpperCase().padStart(8, "0"), { mono: true });
+    N("The call is in Horne's code (Developer). That the state is then the number itself is how pysol_cards rebuilds the library (Analysis).");
+    N("Horne warned that the deals depend on the rand() and srand() built into Microsoft's compilers, and believed that these work the same in all of them.");
+  } else if (s === S.GENERATOR) {
+    H("Microsoft's rand(), by pysol_cards");
+    R("Multiply by", "214,013", { mono: true }); R("Add", "2,531,011", { mono: true }); R("Keep", "the lowest 32 bits"); R("Return", "bits 16 to 30"); R("Range", "0 to 32,767");
+    N("Evidence: Analysis. Neither Horne's e-mail nor Keller's FAQ gives these numbers; step 8 checks them against a printed deal.");
+    N("Keller writes that the algorithm can deal over 2 billion different numbered deals before it repeats.");
+  } else if (s === S.DRAW) {
+    const d = D.deal.draws[P.draw - 1];
+    H("Draw " + P.draw + " of 52");
+    R("State before", String(d.before), { mono: true }); R("State after", String(d.state), { mono: true }); R("rand() returns", fmt(d.out), { mono: true });
+    R("Cards left", String(d.left)); R("Remainder: the place", String(d.j)); R("Card dealt", "", { card: d.card });
+    if (d.j !== d.left - 1) R("Last card, into the gap", "", { card: d.last }); else R("Last card", "is the one dealt");
+    R("Goes to", "column " + (d.col + 1) + ", row " + (d.row + 1));
+    if (!P.inside) N("The remainder favours the low places a little: 32,768 isn't a multiple of most deck sizes. The example page works out that the bias is at most one part in 630.");
+  } else if (s === S.DEAL) {
+    H("The deal");
+    R("Draws done", P.dealt + " of 52"); R("Columns 1 to 4", "7 cards"); R("Columns 5 to 8", "6 cards"); R("Calls to rand()", String(P.dealt)); R("Checks of the result", "none");
+    if (!P.inside) { N("The strip under the layout has one bar per draw: its height is the number of cards left, and the mark is the place that the remainder picked."); N("The deals are random: not built backwards from a solution and not chosen by hand (Keller's FAQ)."); }
+  } else if (s === S.SOLVER) {
+    const sol = D.sol;
+    H("This page's search");
+    R("Result", sol.solved ? "solved" : "no solution found", { color: sol.solved ? pal.ok : pal.hot });
+    if (sol.solved) R("Moves, one card each", String(sol.moves.length));
+    R("Positions tried", fmt(sol.tried)); R("Budget", fmt(sol.budget)); R("Attempts", String(sol.attempts.length));
+    if (sol.solved) {
+      H("Moves");
+      for (let k = Math.max(0, Math.min(D.move - 3, sol.moves.length - 6)), e = Math.min(sol.moves.length, k + 6); k < e; k++) {
+        const mv = sol.moves[k], cur = k === D.move - 1;
+        T(ctx, String(k + 1), x + 18, y + 7, { size: 10.5, mono: true, color: pal.muted, align: "right" });
+        const cwid = cardText(ctx, pal, mv[0], x + 24, y + 7, 11);
+        T(ctx, (mv[1] === "cell" ? "cell" : "col. " + (mv[1] + 1)) + " → " + (mv[2] === "home" ? "home" : mv[2] === "cell" ? "cell" : "col. " + (mv[2] + 1)), x + 30 + cwid, y + 7, { size: 10.5, bold: cur, color: cur ? pal.ink : pal.muted });
+        if (cur) seg(ctx, x + 1, y + 1, x + 1, y + 14, pal.accent, 2);
+        y += 15;
+      }
+      y += 2;
+    } else N("This is not proof that the deal can't be won: the search stopped at its budget. A larger budget, or a better solver, may still find a way.", { color: pal.ink });
+    if (D.n === NO_WIN) N("Keller's FAQ reports that 11982 is the one deal of the first 32,000 that can't be won: volunteers and at least eight solvers failed on it. That is the FAQ's statement; this search only ran out of budget.", { color: pal.ink });
+    if (P.inside) { H("Inside: the attempts"); sol.attempts.slice(0, 6).forEach((a, k) => R("Attempt " + (k + 1), fmt(a.tried) + (a.solved ? ", solved" : ", nothing"))); if (sol.attempts.length > 6) R("…and", (sol.attempts.length - 6) + " more"); }
+    else N("Every move is one card under the usual rules, with four free cells. The solutions are long: the search stops at the first one it finds.");
+  } else if (s === S.ALL) {
+    H("Deals that can't be won, four free cells");
+    const F = (range, count, who) => { T(ctx, range, x, y + 8, { size: 11, color: pal.muted }); T(ctx, count, x + w, y + 8, { size: 11.5, bold: true, color: pal.ink, align: "right" }); y += 16; y = note(ctx, pal, who, x, y, w, { size: 10 }) + 6; };
+    F("1 to 32,000", "1", "Deal 11982. The Internet FreeCell Project, 1994 to 1995, by hand (Keller's FAQ)");
+    F("1 to 1,000,000", "8", "Windows XP's range, counted in Keller's FAQ");
+    F("1 to 100,000,000", "1,282", "About 1 in 78,000. Ryan L. Miller with Tom Holroyd's Patsolve (Keller's FAQ)");
+    F("1 to 8,589,934,591", "102,075", "About 1 in 84,000. Theodore Pringle and Shlomi Fish, finished in 2018 (Fish's report)");
+    N("These are the sources' findings. This page checked none of them.", { color: pal.ink });
+  }
+  if (P.inside && s !== S.SOLVER && s !== S.ALL && s !== S.NUMBER) y = insideDraws(ctx, pal, D, s === S.DRAW ? clamp(P.draw - 3, 0, 47) : s === S.DEAL ? clamp(P.dealt - 5, 0, 46) : 0, s === S.DECK || s === S.GENERATOR ? 4 : s === S.DRAW ? 5 : 6, x, y, w);
+  if (P.inside && s === S.NUMBER) y = insideDraws(ctx, pal, D, 0, 6, x, y, w);
+  return y;
+}
+
+function draw(canvas, P, o) {
+  const t1 = performance.now(), pal = palette(), narrow = !!o.narrow, width = narrow ? 372 : 700, s = P.step, D = derive(P);
+  const pad = narrow ? 6 : 10, full = FULL[s], mainW = narrow ? width - 2 * pad : full ? width - 2 * pad : 440, panelX = narrow ? pad : 468, panelW = narrow ? width - 2 * pad : 222;
+  const go = ctx => {
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    T(ctx, (s === S.CHECK ? "Deal " + FAQ_DEAL : "Deal " + D.n) + (narrow ? "" : " · Microsoft FreeCell's shuffle"), pad, 13, { size: 12, bold: true, color: pal.ink, max: width * 0.62 });
+    T(ctx, "step " + (s + 1) + " of " + STEPS.length, width - pad, 13, { size: 12, color: pal.muted, align: "right", max: width * 0.3 });
+    const bottom = MAIN[s](ctx, pal, D, P, pad, 30, mainW, narrow);
+    if (full) return bottom;
+    if (!narrow) { seg(ctx, 456.5, 28, 456.5, 442, pal.line, 1); return Math.max(bottom, drawPanel(ctx, pal, D, P, panelX, 32, panelW)); }
+    seg(ctx, pad, bottom + 0.5, width - pad, bottom + 0.5, pal.line, 1);
+    return drawPanel(ctx, pal, D, P, panelX, bottom + 10, panelW) + 6;
+  };
+  canvas.width = width; canvas.height = narrow ? 1400 : 450;
+  const height = go(canvas.getContext("2d"));
+  if (narrow) { canvas.height = Math.ceil(clamp(height, 260, 1400)); go(canvas.getContext("2d")); }   // measured once, then drawn at its own height
+  return { D, ms: performance.now() - t1, bottom: height };
+}
+// Gallery: one deal, small.
+function drawMini(canvas, n) {
+  const pal = palette();
+  canvas.width = 210; canvas.height = 146;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 210, 146);
+  tableau(ctx, pal, cachedDeal(n).flat, 3, 3, 204, { ch: 18 });
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the deal in words.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 36; c.height = 36; c.style.width = "18px"; c.style.height = "18px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2);
+  draw_(ctx, pal);
+  li.append(c, el("span", text));
+  return li;
+}
+const rowsText = flat => { const out = []; for (let r = 0; r < 7; r++) out.push(flat.slice(r * 8, r * 8 + 8).map(cardShort).join(" ")); return out; };
+function renderSide(D) {
+  const box_ = $("side"), s = state.step, P = state;
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  const add = (fn, text) => lg.append(legendItem(fn, text));
+  const ringed = (colour, dash) => (ctx, pal) => box(ctx, 2.5, 4.5, 13, 9, pal.face, pal[colour], 2, 2, dash);
+  add((ctx, pal) => { suit(ctx, 0, 5, 9, 3.2, pal.black); suit(ctx, 3, 13, 9, 3.2, pal.black); }, "Clubs, spades");
+  add((ctx, pal) => { suit(ctx, 1, 5, 9, 3.2, pal.red); suit(ctx, 2, 13, 9, 3.2, pal.red); }, "Diamonds, hearts");
+  if (s === S.DECK) add(ringed("accent"), "The first card dealt");
+  if (s === S.SEEDING || s === S.GENERATOR) { add((ctx, pal) => { ctx.fillStyle = pal.bit; ctx.fillRect(5, 3, 8, 12); }, "A bit that is 1"); add((ctx, pal) => { ctx.fillStyle = pal.soft; ctx.fillRect(5, 3, 8, 12); ctx.strokeStyle = pal.line; ctx.strokeRect(5.5, 3.5, 7, 11); }, "A bit that is 0"); }
+  if (s === S.GENERATOR) add((ctx, pal) => { ctx.fillStyle = pal.hot; ctx.fillRect(5, 3, 8, 12); }, "Returned by rand()");
+  if (s === S.DRAW) { add(ringed("accent"), "The card dealt"); add(ringed("warn", [3, 2]), "The last card"); }
+  if (s === S.DRAW || s === S.DEAL) add((ctx, pal) => box(ctx, 2.5, 4.5, 13, 9, null, pal.edge, 1, 2, [3, 2]), "An empty place");
+  if (s === S.DEAL) add((ctx, pal) => { ctx.fillStyle = pal.soft; ctx.fillRect(6, 2, 6, 14); ctx.fillStyle = pal.accent; ctx.fillRect(6, 7, 6, 3); }, "Place picked");
+  if (s === S.SAME || s === S.CHECK) add(ringed("ok"), "Same card, same place");
+  if (s === S.CHECK) add(ringed("warn", [3, 2]), "Different");
+  if (s === S.SOLVER) add(ringed("accent"), "The card just moved");
+  if (s === S.ALL) { add((ctx, pal) => box(ctx, 3, 3, 12, 12, pal.soft, pal.warn, 2, 2), "Deal 11982's block"); add((ctx, pal) => box(ctx, 3, 3, 12, 12, pal.soft, pal.accent, 2, 2), "This deal's block"); }
+  box_.append(lg);
+  const p = t => box_.append(el("p", t));
+  box_.append(el("h3", s === S.CHECK ? "Deal " + FAQ_DEAL : "This deal"));
+  if (s === S.CHECK) {
+    p("Dealt here" + (P.alt ? " with other constants" : "") + ", row by row:");
+    box_.append(el("pre", rowsText(D.check.flat).join("\n"), "rows"));
+    p("Printed in Keller's FAQ:");
+    box_.append(el("pre", rowsText(FAQ_FLAT).join("\n"), "rows"));
+    p(D.agree + " of 52 cards are in the same place.");
+  } else {
+    p("Deal " + D.n + (D.num.typed ? "" : ", made from the text “" + P.seed + "” by this page's own rule") + ", row by row:");
+    box_.append(el("pre", rowsText(D.deal.flat).join("\n"), "rows"));
+    if (s === S.SAME) p("Deal " + D.otherN + " has " + plural(D.same, "card") + " in the same place.");
+    if (s === S.SOLVER) p(D.sol.solved ? "This page's search won it in " + plural(D.sol.moves.length, "move") + " after trying " + fmt(D.sol.tried) + " positions." : "This page's search found no solution within " + fmt(D.sol.budget) + " positions. That doesn't show that there is none.");
+    if (s === S.SOLVER && D.move) p("Move " + D.move + ": " + moveText(D.sol.moves[D.move - 1]) + ".");
+  }
+  if (!P.inside) return;
+  box_.append(el("h3", "Inside"));
+  p("Cards are drawn as the numbers the code uses: rank × 4 + suit, from 0 for the ace of clubs to 51 for the king of spades. The panel lists draws as the random number, the cards left, the remainder and the card.");
+  const d = D.deal.draws;
+  p("First draws: " + d.slice(0, 5).map(q => q.out + " mod " + q.left + " = " + q.j + " → " + cardShort(q.card)).join("; ") + ".");
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the deal number and settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  const flag = k => (q.has(k) ? q.get(k) === "1" : DEFAULTS[k]);
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.draw = Math.round(numq("draw", 1, 52));
+  state.dealt = Math.round(numq("dealt", 0, 52));
+  state.move = Math.round(numq("move", 0, 9999));
+  state.effort = Math.round(numq("effort", 0, BUDGETS.length - 1));
+  state.alt = flag("alt");
+  state.inside = flag("inside");
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, draw: state.draw, dealt: state.dealt, move: state.move, effort: state.effort, alt: state.alt ? 1 : 0, inside: state.inside ? 1 : 0 });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "The number is the seed: 1 to 32,000 at first, up to 1,000,000 from Windows XP.",
+  "The cards are numbered 0 to 51, by rank and then by suit, and start in that order.",
+  "srand() takes the deal number, and nothing else goes in.",
+  "Multiply by 214,013, add 2,531,011, and return bits 16 to 30.",
+  "The remainder picks a card, and the last card of the deck fills the gap.",
+  "Eight columns in turn, one row at a time; nothing checks the result.",
+  "The same number deals the same 52 cards; the next number deals another game.",
+  "The loop deals the layout of deal 94717719 that Keller's FAQ prints.",
+  "This page's own search, with a budget: “none found” isn't “can't be won”.",
+  "One of the first 32,000 can't be won, by Keller's FAQ: deal 11982.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["seed", "inside"], ["seed", "inside"], ["seed", "inside"], ["seed", "inside"], ["draw", "seed"], ["dealt", "inside"], ["seed", "inside"], ["alt", "inside"], ["move", "effort"], ["seed"]];
+const CREDIT = ["Horne, the FreeCell shuffle", "and Keller's FreeCell FAQ"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm"> ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the deal number and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryFor = "";
+function drawGallery() {
+  const box_ = $("gallery"), D = dealNumber(state.seed), key = D.n + "|" + themeName();
+  if (key === galleryFor) return;
+  galleryFor = key;
+  box_.textContent = "";
+  for (let k = 1; k <= 12; k++) {
+    const n = D.n + k <= MAX_DEAL ? D.n + k : D.n - k;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open deal " + n);
+    const cv = document.createElement("canvas");
+    drawMini(cv, n);
+    const label = document.createElement("span");
+    label.textContent = "Deal " + n;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = String(n); update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+  }
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const { D, ms } = draw(view, state, { narrow: state.narrow });
+  renderSide(D);
+  const s = state.step, [, title_, text_] = STEPS[s], n = D.n, d = D.deal.draws[state.draw - 1];
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title_;
+  $("stepText").textContent = text_;
+  const layout = flat => "the layout, row by row: " + rowsText(flat).join("; ");
+  const what = [
+    "Deal number " + n + " on two bars, one for the range 1 to 1,000,000 and one for 1 to 32,000, and " + layout(D.deal.flat),
+    "The 52 cards in their starting order with their numbers from 0 to 51, aces first and kings last, each rank in the order clubs, diamonds, hearts, spades; card " + D.deal.flat[0] + ", the " + cardName(D.deal.flat[0]) + ", is outlined",
+    "The deal numbers around " + n + " as 32 bits each, and a diagram: the deal number and the fixed deck go in, 52 draws follow, and one layout comes out",
+    "The formula of the generator and the state after each of the first eight calls as 32 bits, with bits 16 to 30 marked. Deal " + n + " gets " + D.deal.draws.slice(0, 8).map(q => q.out).join(", ") + "; deal " + D.otherN + " gets " + D.other.draws.slice(0, 8).map(q => q.out).join(", "),
+    "Draw " + state.draw + " of 52: the generator returns " + d.out + ", " + d.left + " cards are left, the remainder is " + d.j + ", and the " + cardName(d.card) + " in that place goes to column " + (d.col + 1) + ", row " + (d.row + 1) + (d.j !== d.left - 1 ? "; the last card, the " + cardName(d.last) + ", moves into the gap" : ""),
+    "The layout of deal " + n + " after " + plural(state.dealt, "draw") + ", each card with the number of its draw, and a strip of the 52 places picked; " + layout(D.deal.flat),
+    "Deal " + n + " and deal " + D.otherN + " side by side: " + plural(D.same, "card") + " of 52 in the same place, and a chart of that count for the next 24 numbers",
+    D.check ? "Deal " + FAQ_DEAL + " as this page deals it" + (state.alt ? " with other constants" : "") + " beside the layout printed in Keller's FAQ: " + D.agree + " of 52 cards in the same place" : "",
+    D.sol ? "A FreeCell board with deal " + n + (D.move ? " after move " + D.move + " of " + D.sol.moves.length : " as dealt") + ". This page's search " + (D.sol.solved ? "solved it in " + D.sol.moves.length + " moves after trying " + D.sol.tried + " positions" : "found no solution within " + D.sol.budget + " positions, which doesn't show that there is none") : "",
+    "The first 32,000 deals as 320 blocks of 100, with deal 11982 marked, the one that Keller's FAQ reports can't be won" + (n <= FIRST_DEALS ? ", and deal " + n + " marked" : "") + "; and the counts of deals that can't be won in four ranges, from the sources",
+  ][s];
+  view.setAttribute("aria-label", what + ". Step " + (s + 1) + ": " + title_ + (state.inside ? ", with cards shown as numbers" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  const any = (...list) => list.some(q => q >= state.lo && q <= state.hi);
+  $("drawLabel").hidden = state.embed && !any(S.DRAW);
+  $("dealtLabel").hidden = state.embed && !any(S.DEAL);
+  $("moveLabel").hidden = $("effortLabel").hidden = state.embed && !any(S.SOLVER);
+  $("altLabel").hidden = state.embed && !any(S.CHECK);
+  if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  $("draw").value = state.draw; $("drawOut").textContent = state.draw + " of 52";
+  $("dealt").value = state.dealt; $("dealtOut").textContent = state.dealt + " of 52";
+  const moves = D.sol ? D.sol.moves.length : 0;
+  $("move").max = Math.max(1, moves); $("move").disabled = !moves; $("move").value = D.sol ? D.move : 0;
+  $("moveOut").textContent = !D.sol ? "step 9 only" : moves ? D.move + " of " + moves : "no solution";
+  $("effort").value = state.effort; $("effortOut").textContent = fmt(BUDGETS[state.effort]);
+  $("alt").checked = state.alt;
+  $("inside").checked = state.inside;
+  $("budget").textContent = "Deal " + n + (D.num.typed ? "" : " (from “" + state.seed + "”)") + " · 52 calls to rand() · first card " + cardShort(D.deal.flat[0]) + ", last card " + cardShort(D.deal.flat[51]);
+  $("summary").textContent = (D.sol ? "search took " + Math.round(D.sol.ms) + " ms · " : "") + "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 120);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  const go = d => { state.step = clamp(state.step + d, state.lo, state.hi); update(); };
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  const setSeed = text => { state.seed = text; state.move = 0; update(); };
+  $("reroll").addEventListener("click", () => {
+    // A new number from 1 to 32,000, as New Game picked one in the first versions. Only this choice isn't seeded.
+    setSeed(String(1 + crypto.getRandomValues(new Uint32Array(1))[0] % FIRST_DEALS));
+  });
+  $("seed").addEventListener("change", e => { setSeed(e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  document.querySelectorAll("[data-deal]").forEach(b => b.addEventListener("click", () => setSeed(b.dataset.deal)));
+  for (const id of ["draw", "dealt", "move", "effort"]) $(id).addEventListener("input", e => { state[id] = parseFloat(e.target.value); update(); });
+  $("alt").addEventListener("change", e => { state.alt = e.target.checked; update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this deal"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

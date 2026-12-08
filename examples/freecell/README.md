@@ -38,6 +38,14 @@ The dealing routine is the one in Horne's e-mail. Keller's FAQ says that FreeCel
 | 6 | No check. The deals are random: they aren't built backwards from a solution, as an urban legend has it, and they aren't chosen by hand. The rules do the work instead. Paul Alfille made FreeCell from Baker's Game by letting cards be packed in alternate colours, which makes nearly every deal winnable. One of the 32,000, deal 11982, can't be won. The help file says only that it "is believed (though not proven)" that every game is winnable. Keller writes that Horne already knew that impossible deals could be constructed, and worded the claim to challenge players to find them, while meaning that the 32,000 deals could all be won | [Puzzles: solvability](../../specific/puzzles/README.md#solvability-and-uniqueness) | Analysis | [Keller, FreeCell FAQ](http://solitairelaboratory.com/fcfaq.html) |
 | 7 | Hand-made deals outside the range. Windows 95 added deals −1 and −2, which can't be won, as a joke. Windows Vista added −3 and −4, which play themselves. These four are the only deals chosen on purpose | Hand-made content | Analysis | [Keller, FreeCell FAQ](http://solitairelaboratory.com/fcfaq.html) |
 
+<div class="demo" data-demo="freecell-deals" data-step="5" data-steps="1-8" markdown>
+
+[Interactive demo: A deal from its number, steps 1 to 8](../../demos/freecell-deals.html#step=5&steps=1-8)
+
+</div>
+
+The demo runs steps 1 to 5 with the constants from pysol_cards and draws the cards in its own style; it doesn't use the game's card library. Its deals 1, 617 and 94717719 are the same, card for card, as a separate implementation of Horne's loop with those constants, and its deal 94717719 is the layout printed in Keller's FAQ (checked for this page). Text that isn't a deal number is turned into a number from 1 to 1,000,000 by the demo's own rule, and the four hand-made deals can't be shown, because no source read for this page gives their layouts. That the first random number of the next deal is only 3 or 4 higher, and that neighbouring deals have about one card in the same place, as unrelated shuffles would, are computed in the demo (Observed, in the demo).
+
 ### What players and solvers found
 
 Every deal has a number, so the whole set can be checked, and it was: first by hand, then by solvers over ever larger ranges. Counts are of deals that can't be won with four free cells.
@@ -48,6 +56,14 @@ Every deal has a number, so the whole set can be checked, and it was: first by h
 | 1 to 1,000,000 (Windows XP's range) | 8 | Counted in Keller's FAQ. Adrian Ettlinger had analysed the first 20 million deals with Don Woods' solver, extended, in FreeCell Pro, and his list of unsolvable deals starts with 11982 | Analysis | [Keller, FreeCell FAQ](http://solitairelaboratory.com/fcfaq.html) |
 | 1 to 100,000,000 (FreeCell Pro) | 1,282, about one in 78,000 | Ryan L. Miller, running Tom Holroyd's Patsolve in FreeCell Pro for more than 22 days of computing time, with help from others | Analysis | [Keller, FreeCell FAQ](http://solitairelaboratory.com/fcfaq.html) |
 | 1 to 8,589,934,591 (all of FreeCell Pro's range) | 102,075, about one in 84,000; six of them can't be won with five free cells either | Theodore Pringle ran a solver over the whole range; Shlomi Fish settled the last nine undecided deals in 2018, with a solver that searches every position | Analysis, Wiki | [Fish, solvability report](https://fc-solve.shlomifish.org/charts/fc-pro--4fc-deals-solvability--report/), [Wikipedia, FreeCell](https://en.wikipedia.org/wiki/FreeCell) |
+
+<div class="demo" data-demo="freecell-deals" data-step="10" data-steps="9-10" markdown>
+
+[Interactive demo: A deal from its number, steps 9 and 10](../../demos/freecell-deals.html#step=10&steps=9-10)
+
+</div>
+
+The solver of step 9 is the demo's own best-first search with a budget of positions, not one of the solvers in the table. When it finds no solution, as for deal 11982, that says nothing about the deal; that 11982 can't be won is Keller's report of others' work. Step 10 shows the counts from the sources; the demo checks none of them.
 
 ## Versions
 
