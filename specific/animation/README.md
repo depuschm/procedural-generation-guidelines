@@ -49,6 +49,16 @@ Walking needs more than IK. A stepping system decides when each foot lifts and w
 
 </div>
 
+SIMBICON shows how little such a controller needs. Four target poses take turns, two of them ended by a timer and two by the swing foot touching the ground. The torso and the swing hip aim at angles measured against the world, and the stance hip takes up the difference. The swing hip's target then moves with the distance and speed of the centre of mass, so that the next step lands where the body is falling ([Yin, Loken and van de Panne, 2007](https://www.cs.ubc.ca/~van/papers/Simbicon.htm)).
+
+<div class="demo" data-demo="simbicon-walk" data-step="5" data-steps="2-9" markdown>
+
+[Interactive demo: a walk that keeps its balance, steps 2 to 9](../../demos/simbicon-walk.html#step=5&steps=2-9)
+
+</div>
+
+The body's masses and lengths, the motors' gains and the walk's target poses are the paper's; the simulator, the joint limits and the start pose are the demo's own. On the demo's default walker, the speed term alone decides whether it stays up, and steps down of more than 5 cm trip most seeds, where the paper's walker took unseen steps of 20 cm (Observed in the demo, against [Yin, Loken and van de Panne, 2007](https://www.cs.ubc.ca/~van/papers/Simbicon.htm)).
+
 A generator's animals need the same: no animator will ever see most of them. No Man's Sky's art director said in 2014 that the team made "a template animation and if it's a large creature it gets a lumber" ([Game Informer, Creature Features](https://gameinformer.com/b/features/archive/2014/12/24/a-look-at-no-mans-skys-creature-features)), and a report of his 2015 talk says that similar animals share a rig, as the shark's serves dolphins and whales ([GamesBeat, GDC 2015 report](https://gamesbeat.com/unraveling-the-mysteries-of-no-mans-skys-18-quintillion-planets/)). The demo below fits one walk cycle, which names no bone, to animals built from templates, with legs grouped by length as Spore groups them ([`ANIM-8`](#ANIM-8), [`ANIM-11`](#ANIM-11)).
 
 <div class="demo" data-demo="creature-blueprints" data-step="5" data-steps="5-6" markdown>
