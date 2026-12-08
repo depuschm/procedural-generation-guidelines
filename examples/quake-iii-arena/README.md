@@ -48,6 +48,14 @@ The breeding as the 1.32 source release implements it, with what the thesis of 2
 
 So in the thesis, genetic selection is a way to balance hand-written preferences by letting bots play each other, with time sped up. In the 1.32 code, every operator is there, and the steps above show where each one does something other than the thesis, or its own comment, describes: selection by client number rather than by chance, nested weights copied from one parent, a minimum raised to the average, an evaluation that doesn't interpolate, and a run whose state, as far as this page can trace, doesn't survive the restart after each match and is never written out.
 
+The demo below follows these steps with items, bots and duels of its own, and at every step a switch between what the thesis describes and what the 1.32 code does ([van Waveren, 2001](https://fabiensanglard.net/fd_proxy/quake3/The-Quake-III-Arena-Bot.pdf), [be_ai_gen.c](https://raw.githubusercontent.com/id-Software/Quake-III-Arena/dbe4ddb10315479fc00086f08e25d968b4b43c49/code/botlib/be_ai_gen.c), [be_ai_weight.c](https://raw.githubusercontent.com/id-Software/Quake-III-Arena/dbe4ddb10315479fc00086f08e25d968b4b43c49/code/botlib/be_ai_weight.c)).
+
+<div class="demo" data-demo="quake-bot-breeding" data-step="6" data-steps="1-12" markdown>
+
+[Interactive demo: bot tastes bred as the thesis describes and as the code does, steps 1 to 12](../../demos/quake-bot-breeding.html#step=6&steps=1-12)
+
+</div>
+
 ### Who decides what
 
 | Part | Who decides it | Evidence | Source |

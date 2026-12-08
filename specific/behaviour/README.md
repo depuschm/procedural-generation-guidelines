@@ -43,6 +43,14 @@ The demo below trains a small network that way, in a toy skirmish with units of 
 
 </div>
 
+Sometimes only the numbers are searched. Quake III Arena's bot characters choose items by hand-written trees of fuzzy weights, and the released code breeds the weights of one character offline: bots of that character duel, the weights of two bots chosen by rank are averaged into a third bot's, and the result is mutated within ranges that the designers set ([van Waveren, 2001](https://fabiensanglard.net/fd_proxy/quake3/The-Quake-III-Arena-Bot.pdf), [be_ai_gen.c](https://raw.githubusercontent.com/id-Software/Quake-III-Arena/dbe4ddb10315479fc00086f08e25d968b4b43c49/code/botlib/be_ai_gen.c), [be_ai_weight.c](https://raw.githubusercontent.com/id-Software/Quake-III-Arena/dbe4ddb10315479fc00086f08e25d968b4b43c49/code/botlib/be_ai_weight.c)). The demo below shows the selection, the averaging and the mutation, as the thesis describes them and as the code does them.
+
+<div class="demo" data-demo="quake-bot-breeding" data-step="7" data-steps="6-8" markdown>
+
+[Interactive demo: parents, a child, averaging and mutation in Quake III Arena's bot code, steps 6 to 8](../../demos/quake-bot-breeding.html#step=7&steps=6-8)
+
+</div>
+
 **Learned from the player.** Black & White's creature learns what to do and what it likes from the player's rewards and punishments; its desires are perceptrons and its opinions decision trees, and it "needed to learn immediately from a single piece of player feedback" ([Eurogamer](https://www.eurogamer.net/black-and-white-lionhead-peter-moylneux-retrospective-google-deepmind-gemini-ai)). Forza's Drivatars imitate each player's driving: the original patent records a player's racing lines for each segment of a track, keeps their mistakes, and for a segment it hasn't seen combines the lines of similar ones ([US 7,090,576](https://patents.google.com/patent/US7090576B2/en)). Dynamic scripting changes the weights of rules that designers wrote after each fight, so that an opponent adapts in a few encounters and its scripts stay readable ([Spronck et al.](https://www.spronck.net/pubs/OnlineAdaptationOfGameOpponentAIWithDynamicScripting.pdf)).
 
 Two demos show this kind of learning with tracks, arenas and rules of their own. The first records a simulated player's laps by turn type and replays them on a track the player never drove; the second draws an opponent's script from weighted rules and changes the weights after every fight.

@@ -51,6 +51,14 @@ A search can also be small enough to run at every move. Gibbon: Beyond the Trees
 
 </div>
 
+A search's result is only worth as much as the record kept of it. Quake III Arena's 1.32 code has every part of a run that breeds its bots' item weights, and a console variable naming the file for the best bot's weights, but the call that would write them is commented out ([ai_main.c](https://raw.githubusercontent.com/id-Software/Quake-III-Arena/dbe4ddb10315479fc00086f08e25d968b4b43c49/code/game/ai_main.c), [be_ai_goal.c](https://raw.githubusercontent.com/id-Software/Quake-III-Arena/dbe4ddb10315479fc00086f08e25d968b4b43c49/code/botlib/be_ai_goal.c), [be_ai_weight.c](https://raw.githubusercontent.com/id-Software/Quake-III-Arena/dbe4ddb10315479fc00086f08e25d968b4b43c49/code/botlib/be_ai_weight.c)); see [`SBS-10`](#SBS-10).
+
+<div class="demo" data-demo="quake-bot-breeding" data-step="11" data-steps="9-12" markdown>
+
+[Interactive demo: rounds of breeding, the weights bred, saving and the restart, from Quake III Arena's bot code, steps 9 to 12](../demos/quake-bot-breeding.html#step=11&steps=9-12)
+
+</div>
+
 When the space is small enough, the search can simply try everything. Game-O-Matic's 2013 version completes a game for every combination of micro-rhetorics, one for each verb, and keeps the one whose win, lose and structure recipes score highest in total; the 2012 version picked one micro-rhetoric per verb at random ([Treanor, 2013](https://escholarship.org/content/qt1mn3x85g/qt1mn3x85g.pdf), [Treanor et al., 2012](https://www.pcgworkshop.com/archive/treanor2012gameomatic.pdf)).
 
 <div class="demo" data-demo="concept-map-games" data-step="12" data-steps="5-12" markdown>
