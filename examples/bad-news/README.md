@@ -50,6 +50,14 @@ Bad News in its final form, as the dissertation of 2018 describes it, with value
 
 The characters page's demo builds a much smaller town in some of these ways: its [steps 1, 2 and 4](../../demos/characters-town.html#step=1&steps=1-4) make people from the jobs a town needs, give a child one parent's value plus a little noise, and give a child named after a parent a numeral, after Talk of the Town. Its traits, names and numbers are the demo's own, and its step 3 and later steps follow other games ([characters and NPCs](../../specific/characters/README.md)).
 
+The demo below follows Talk of the Town and Bad News more closely, on a town of its own: the quadtree plat, the founding, businesses and a downtown, people made to fill jobs, inheritance and names, the few days a year simulated in full, implanted knowledge, the last week, and the choice of the deceased. Its traits, business types, first names, surnames and most rates are its own. In a town this small nobody is known by most residents, so its last step picks the most widely known resident who is home alone and has a relative in town ([Ryan, 2018](https://escholarship.org/content/qt1340j5h2/qt1340j5h2.pdf), [basic_config.py](https://raw.githubusercontent.com/james-owen-ryan/talktown/e8751ffa05def902dbc956852dad10e866b578d8/config/basic_config.py), [town.py](https://raw.githubusercontent.com/james-owen-ryan/talktown/e8751ffa05def902dbc956852dad10e866b578d8/town.py)).
+
+<div class="demo" data-demo="town-history" data-step="1" data-steps="1-10" markdown>
+
+[Interactive demo: a town with 140 years behind it, steps 1 to 10](../../demos/town-history.html#step=1&steps=1-10)
+
+</div>
+
 So, in Bad News, the job recipes, the business types, the heritabilities and distributions, the name lists, the premise and the one scripted scene, in which the actor plays the mortician who sends the player off, are made by hand. The plat, the residents and their families, homes, jobs, relationships and beliefs, and the choice of the deceased and the next of kin are generated anew for every performance. The stories the player hears are chosen and told by people, from what that town's history happened to produce ([Ryan, 2018, chapters 9 and 10](https://escholarship.org/content/qt1340j5h2/qt1340j5h2.pdf)).
 
 ## Versions

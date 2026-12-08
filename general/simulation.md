@@ -62,6 +62,14 @@ Veloren runs the same equation over its whole map before play, and solves it fro
 
 </div>
 
+Talk of the Town, the simulation under [Bad News](../examples/bad-news/README.md), keeps 140 years of a town's history short another way. Every timestep advances the date, lets businesses open and close and delivers births, but the rest of life runs only on some timesteps, at a chance set by one number: 3.6 timesteps a year in the Bad News setting, against 10 by default. On those, each change in how much one person likes another is multiplied by the time since the last simulated timestep ([basic_config.py](https://raw.githubusercontent.com/james-owen-ryan/talktown/e8751ffa05def902dbc956852dad10e866b578d8/config/basic_config.py), [simulation.py](https://raw.githubusercontent.com/james-owen-ryan/talktown/e8751ffa05def902dbc956852dad10e866b578d8/simulation.py)). Knowledge is not simulated at all until the last week; it is implanted ([Ryan, 2018](https://escholarship.org/content/qt1340j5h2/qt1340j5h2.pdf)).
+
+<div class="demo" data-demo="town-history" data-step="7" data-steps="7-9" markdown>
+
+[Interactive demo: a town with 140 years behind it, few days simulated, implanted knowledge, steps 7 to 9](../demos/town-history.html#step=7&steps=7-9)
+
+</div>
+
 **Accretion.** Dole's 1969 program grows a planetary system from nuclei injected into a cloud of dust and gas one at a time; each grows to completion, sweeping up the material within its reach, before the next is injected, so every nucleus changes the cloud for the ones after it. Each series of random numbers gives a different system ([Dole, 1969](https://www.rand.org/pubs/papers/P4226.html)). See [space](../specific/space/README.md).
 
 <div class="demo" data-demo="planet-accretion" data-step="5" data-steps="1-7" markdown>

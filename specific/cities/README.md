@@ -60,6 +60,14 @@ The same demo then takes the areas that the roads enclose as blocks, cuts them i
 
 </div>
 
+A town can also start from blocks, with streets added later. Talk of the Town samples points around three centres in a square and cuts it with a quadtree, splitting any cell that holds more than one point, at most three times; the smallest cells are blocks, and the larger ones are tracts, which farms and a cemetery take when the town is founded ([Ryan, 2018](https://escholarship.org/content/qt1340j5h2/qt1340j5h2.pdf), [town.py](https://raw.githubusercontent.com/james-owen-ryan/talktown/e8751ffa05def902dbc956852dad10e866b578d8/town.py), [pyqtree](https://raw.githubusercontent.com/james-owen-ryan/talktown/e8751ffa05def902dbc956852dad10e866b578d8/pyqtree/__init__.py), [simulation.py](https://raw.githubusercontent.com/james-owen-ryan/talktown/e8751ffa05def902dbc956852dad10e866b578d8/simulation.py)). Each new business takes a lot near the others, so a downtown grows. The demo below is a small model of that plat, not a general city generator; its business types and their dates are its own.
+
+<div class="demo" data-demo="town-history" data-step="1" data-steps="1-3" markdown>
+
+[Interactive demo: a town with 140 years behind it, the plat and the downtown, steps 1 to 3](../../demos/town-history.html#step=1&steps=1-3)
+
+</div>
+
 **Buildings.** A lot's outline is the start of a shape grammar. The building's type and height come from the zone, its mass model from the outline, and its façades and roofs from rules that split the mass model's faces ([Müller et al.](https://peterwonka.net/Publications/pdfs/2006.SG.Mueller.ProceduralModelingOfBuildings.final.pdf); see [grammars](../../general/grammars.md)). Interiors are planned as a list of rooms and connections first, then laid out on the floor ([Merrell et al.](https://paulmerrell.org/floorplan-final.pdf), [Jefferies, Shadows of Doubt](https://colepowered.com/shadows-of-doubt-devblog-13-creating-procedural-interiors/)).
 
 The demo below fills the addresses of a hand-drawn floor plan with rooms in the manner of Shadows of Doubt: a hallway where the entrance is far from a corner, the rooms in order of importance, every free spot ranked by floor space, shape and windows, rules for which rooms may open onto which, and doors ([`CITY-14`](#CITY-14)).
