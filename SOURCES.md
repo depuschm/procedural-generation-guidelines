@@ -1692,7 +1692,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-2290 sources.
+2289 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -3342,7 +3342,6 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [FTL: Hyperspace, documentation home](https://ftl-hyperspace.github.io/FTL-Hyperspace/en/) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 4 | [FTL: Hyperspace, Features](https://ftl-hyperspace.github.io/FTL-Hyperspace/en/features/) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 4 | [Funcom, Anarchy Online: Music Collection (Steam, 2017)](https://store.steampowered.com/app/663420/Anarchy_Online_Music_Collection/) | [examples/anarchy-online](examples/anarchy-online/README.md) | 2026-12-08 |
-| 4 | [Funcom, Anarchy Online: Shadowlands Blueprint #3 (GamesXtreme repost, undated)](https://www.gamesxtreme.com/article/1154/anarchy-online-shadowlands-blueprint-3) | [examples/anarchy-online](examples/anarchy-online/README.md) | 2026-12-08 |
 | 4 | [Game Developer, 2015](https://www.gamedeveloper.com/business/-i-darkest-dungeon-i-designing-for-despair-and-kicking-you-when-you-re-down) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 4 | [Game Developer, 2018 (Francis)](https://www.gamedeveloper.com/design/-i-into-the-breach-s-i-designers-explain-how-to-follow-up-from-a-hit-game) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 4 | [Game Developer, 2019](https://www.gamedeveloper.com/design/behind-the-mashed-up-roguelike-charm-of-i-twinfold-i-) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
