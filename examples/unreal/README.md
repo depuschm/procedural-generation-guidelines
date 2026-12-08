@@ -47,7 +47,13 @@ The textures as the two manuals describe them, for Unreal as released in May 199
 | 12 | **Colour.** Unreal's textures are 8-bit, with a palette of 256 colours, and each texture may have its own palette. De Neve writes that how good a fire or water looks depends almost entirely on its palette. Colour 0 makes a hole in masked and transparent surfaces, so palettes usually fade to black at colour 0. A wave texture's shading keeps part of the palette for the highlight | Values coloured through a palette (compare the [procedural palette](../../specific/textures/README.md#techniques)) | Developer (de Neve, 1998; Sweeney, 1998) | [de Neve, 1998](https://www.zx.net.nz/mirror/unreal.epicgames.com/Fire/AnimatingTextures.htm), [Sweeney, 1998](https://www.zx.net.nz/mirror/unreal.epicgames.com/Texture.htm) |
 | 13 | **On screen.** The animated textures keep no mipmaps, the smaller versions of a texture used at a distance, while the editor makes mipmaps for every texture it imports. De Neve writes that most effects look smooth and scale well without them. Sweeney adds that procedural textures can also serve as macrotextures or microtextures, the large and fine patterns that Unreal blends over a surface's texture | [Detail and mapping](../../specific/textures/README.md#detail-and-mapping) | Developer (de Neve, 1998; Sweeney, 1998) | [de Neve, 1998](https://www.zx.net.nz/mirror/unreal.epicgames.com/Fire/AnimatingTextures.htm), [Sweeney, 1998](https://www.zx.net.nz/mirror/unreal.epicgames.com/Texture.htm) |
 
-So in Unreal, designers place the sources and choose the look, and the engine makes every frame while the texture is in view. The manuals leave out exactly how it does that. No demo in this repository shows these textures yet.
+So in Unreal, designers place the sources and choose the look, and the engine makes every frame while the texture is in view. The manuals leave out exactly how it does that, so the demo below follows the manuals' settings with update rules of its own: an 8-bit texture and its palette, fire from seven kinds of spark, warming up, the spark budget, updates only in view and between two rates, water from drops, and the wet and ice distortions ([de Neve, 1998](https://www.zx.net.nz/mirror/unreal.epicgames.com/Fire/AnimatingTextures.htm)).
+
+<div class="demo" data-demo="spark-textures" data-step="2" data-steps="1-9" markdown>
+
+[Interactive demo: fire and water textures from sparks and drops, steps 1 to 9](../../demos/spark-textures.html#step=2&steps=1-9)
+
+</div>
 
 ### Who decides what
 

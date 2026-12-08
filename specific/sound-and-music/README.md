@@ -67,6 +67,14 @@ The fifth demo follows a patent for music that changes only where its composer a
 
 </div>
 
+The sixth demo strings music from samples, as Anarchy Online's SIM tool did, with samples and a graph of its own. Each sample lists the samples that may follow it, the next one starts on the beat while the reverb of the last rings out, a layer is an endless walk on that graph, and a change of layer takes a direct transition or the shortest path to the new layer ([Lagim, 2002](https://www.gamedeveloper.com/audio/the-music-of-i-anarchy-online-i-creating-music-for-mmogs); [`AUDIO-6`](#AUDIO-6)).
+
+<div class="demo" data-demo="sample-layers" data-step="5" data-steps="2-5" markdown>
+
+[Interactive demo: music strung from samples, steps 2 to 5](../../demos/sample-layers.html#step=5&steps=2-5)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |

@@ -42,6 +42,14 @@ The music of the launch version of 2001, as Lagim describes it in 2002. Steps 1 
 | 7 | The lag. Samples change only at set points, so changing layer takes a few seconds. The combat music can go on for a few seconds after the enemy is dead, or before the "death" layer starts when the player dies. The team knew this and accepted it. The tool, but not the game, could also cross-fade samples at markers of the chord progression in the sound file, which would allow faster changes | [Music that can't move at once](../../specific/sound-and-music/README.md#music) | Developer (2002) | [Lagim, 2002](https://www.gamedeveloper.com/audio/the-music-of-i-anarchy-online-i-creating-music-for-mmogs) |
 | 8 | Silence. Music that played endlessly in one place was judged a bad idea, so the music fades out and comes back at regular intervals. The player has time to take in the music, then hears the sounds of the world alone. Lagim calls the balance between music and silence the key: short pauses make the music annoying, long ones make it ineffective. When music starts, it fades in very slowly, because players take music that starts up as a sign that something is about to happen | [Long listening](../../specific/sound-and-music/README.md#music) | Developer (2002) | [Lagim, 2002](https://www.gamedeveloper.com/audio/the-music-of-i-anarchy-online-i-creating-music-for-mmogs) |
 
+The demo below walks through the eight steps with samples, a graph, tempi and a fight of its own, since the article gives none of them: samples with a reverb tail, the lists of what may follow, the next sample on the beat over the reverb, a layer as an endless walk, a change of layer by a direct transition or the shortest path, combat layers that follow the fight and the size of the enemy, the lag at the end of a sample, and music and silence in turn ([Lagim, 2002](https://www.gamedeveloper.com/audio/the-music-of-i-anarchy-online-i-creating-music-for-mmogs)).
+
+<div class="demo" data-demo="sample-layers" data-step="4" data-steps="1-9" markdown>
+
+[Interactive demo: music strung from samples, steps 1 to 9](../../demos/sample-layers.html#step=4&steps=1-9)
+
+</div>
+
 ### Who decides what
 
 | Part | Who decides it | Evidence | Source |

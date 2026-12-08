@@ -37,6 +37,14 @@ Not every procedural texture is a function of the point. Space Nerds In Space's 
 
 </div>
 
+Unreal (1998) ran some of its textures as processes during play. Fire, water and wet textures are updated while they are in view, each new frame computed from the last: fire from sparks that designers place, water from drops on a simulated surface shaded through the palette, and wet and ice textures that distort another image. Their look depends almost entirely on the palette ([de Neve, 1998](https://www.zx.net.nz/mirror/unreal.epicgames.com/Fire/AnimatingTextures.htm)). The demo below shows the water, wet, ice and palette steps with update rules of its own.
+
+<div class="demo" data-demo="spark-textures" data-step="7" data-steps="6-9" markdown>
+
+[Interactive demo: fire and water textures from sparks and drops, steps 6 to 9](../../demos/spark-textures.html#step=7&steps=6-9)
+
+</div>
+
 Synthesis from an example works the other way round: it takes a picture and makes more of it. Efros and Leung grow the output one pixel at a time from matching neighbourhoods in the example ([Efros and Leung, 1999](https://people.eecs.berkeley.edu/~efros/research/EfrosLeung.html), [paper](https://people.eecs.berkeley.edu/~efros/research/NPS/efros-iccv99.pdf)); image quilting copies whole patches and cuts the seams between them ([Efros and Freeman, 2001](https://people.eecs.berkeley.edu/~efros/research/quilting.html), [paper](https://people.eecs.berkeley.edu/~efros/research/quilting/quilting.pdf)); the overlapping model of WFC allows only patterns that occur in the example ([Gumin, WaveFunctionCollapse](https://github.com/mxgmn/WaveFunctionCollapse)). The survey by Wei and others sums up the trade-off: a procedural texture is a small function that needs little memory and runs only where the surface is visible, but it's hard to make it match a given look, which is exactly what synthesis from an example does well ([Wei et al., 2009](https://diglib.eg.org/items/95f4e964-c6cb-4fd0-9b72-ca150a0b249c)).
 
 <div class="demo" data-demo="textures" data-step="8" data-steps="6-10" markdown>
