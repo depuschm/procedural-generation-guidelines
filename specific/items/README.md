@@ -38,6 +38,14 @@ Part systems build an item from slots. Borderlands' artists design "bits and par
 
 </div>
 
+In Galactic Arms Race, each weapon is a small network that takes a particle's position relative to the ship and its distance from the ship, and returns the particle's velocity and colour on every frame. Firing a weapon raises its fitness and lowers the fitness of the others in the arsenal by the same amount. A new weapon is usually the child of two parents picked with chances in proportion to fitness, and the starter weapons, which shoot in a straight line, can't breed ([Stanley and Hastings, US 11,007,441 B2](https://patents.google.com/patent/US11007441B2/en)). Children are crossed and mutated as in NEAT, which lines up genes by their historical markings and adds connections and nodes ([Stanley and Miikkulainen, NEAT](https://nn.cs.utexas.edu/downloads/papers/stanley.ec02.pdf)), and the Weapons Lab lets a person change a weapon's weights by hand ([Hastings and Stanley, Weapons Lab](https://www.pcgworkshop.com/archive/hastings2010interactive.pdf)). The demo below follows the patent's example with a simulated player of its own, whose arsenal drifts towards their taste; nothing in it comes from the game.
+
+<div class="demo" data-demo="weapon-evolution" data-step="6" data-steps="1-7" markdown>
+
+[Interactive demo: weapons bred from what the player fires, steps 1 to 7](../../demos/weapon-evolution.html#step=6&steps=1-7)
+
+</div>
+
 Drop tables and item pools decide what appears at all. Minecraft's loot tables are data files with pools, weighted entries, conditions and nested tables ([Minecraft Wiki, Loot table](https://minecraft.wiki/w/Loot_table)). The Binding of Isaac keeps a pool for each kind of room and lowers an item's weight, or removes it, once the player has seen it ([Isaac Wiki, Item Pool](https://bindingofisaacrebirth.wiki.gg/wiki/Item_Pool)). Hearthstone publishes the average chance of each rarity, and adds a guarantee that ends a long run of bad luck ([Blizzard Support, Hearthstone Shop](https://us.support.blizzard.com/en/help/article/32545)).
 
 The chance of each rarity can also follow the player's progress rather than the source. Brotato rolls the tier of every shop offer from the wave number: each tier opens at a set wave, gains a fixed chance each wave up to a cap, and the player's Luck multiplies those chances, still under the caps ([Brotato Wiki, Shop](https://brotato.wiki.spellsandguns.com/Shop), Wiki).

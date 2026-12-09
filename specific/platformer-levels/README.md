@@ -29,6 +29,14 @@ The demo below follows Launchpad from rhythm to coins: 100 rhythms, a grammar ov
 
 </div>
 
+Rhythm groups can also come from the score alone. Sorenson and Pasquier evolve a level as a list of platform offsets with a genetic algorithm. They rate each jump by its distance less the room to land at both ends, and add that challenge up over time, less a constant decay, as the player's anxiety. Fun as a match between challenge and a constant skill gives levels of nearly constant challenge; fun gained while anxiety climbs to an upper threshold and then while it falls to a lower one gives levels with clear rhythm groups ([Sorenson and Pasquier, The Evolution of Fun](https://computationalcreativity.net/iccc2010/papers/sorenson-pasquier.pdf)). Their entry to the 2010 Mario AI Championship found rhythm groups at periods of low challenge and scored each against an ideal amount of challenge ([Shaker et al., 2011](https://julian.togelius.com/Shaker2011The.pdf)). The demo below runs all three fitness functions on block levels; its search is far shorter than the paper's, and its thresholds and timing are its own.
+
+<div class="demo" data-demo="challenge-rhythm" data-step="6" data-steps="1-7" markdown>
+
+[Interactive demo: levels bred for a rhythm of challenge, steps 1 to 7](../../demos/challenge-rhythm.html#step=6&steps=1-7)
+
+</div>
+
 Sure Footing gives each of the two steps its own budget. The action budget is spent on a grammar's rules, each with a cost; the geometry budget buys dearer, harder variants of the hand-made chunk for each action; and a second pass puts coins and obstacles only on the platforms designers marked ([Dewsbury et al., 2016](https://pcgworkshop.com/archive/dewsbury2016scalable.pdf)). The demo below shows the chunks, the geometry budget and the second pass, with chunks and costs of its own; the whole generator is on the [Sure Footing](../../examples/sure-footing/README.md) page.
 
 <div class="demo" data-demo="budget-sprints" data-step="6" data-steps="5-7" markdown>

@@ -61,6 +61,14 @@ A fourth demo follows Linjat: a solver that imitates players grades a puzzle by 
 
 </div>
 
+A model of a person can rate a generated Sudoku. Solo starts from a filled grid and removes clues "for as long as the solver reports that it's still soluble" ([Tatham, Puzzle generation](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/writing.html#writing-generation)). Pelánek's model then solves it as a person might: it applies the simplest technique that works, picks at random where that technique applies in several places, and, when no simple technique works, scores each empty cell by how many simple steps it takes to refute its wrong values. Over many runs, the number of places where a simple step applies and the sum of the refutation scores each correlate with human solving times at 0.67 to 0.83, against about 0.25 for the number of givens ([Pelánek, Sudoku](https://www.fi.muni.cz/~xpelanek/publications/flairs-sudoku.pdf)). The demo below follows the model with naked and hidden singles only, and ends with two puzzles that have the same number of clues but different curves; its grids are its own.
+
+<div class="demo" data-demo="sudoku-difficulty" data-step="3" data-steps="1-6" markdown>
+
+[Interactive demo: how hard a Sudoku is for a person, steps 1 to 6](../../demos/sudoku-difficulty.html#step=3&steps=1-6)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |
