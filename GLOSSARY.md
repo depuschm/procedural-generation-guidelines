@@ -44,6 +44,7 @@ When a guideline introduces an abbreviation that readers may not know, add a row
 | GPT | Generative pre-trained transformer: a kind of large language model trained to predict the next piece of text | [Machine learning](general/machine-learning.md) |
 | GVGAI | General Video Game AI: a framework and competition in which agents play, and generators make, games written in VGDL | [Game rules and whole games](specific/game-design/README.md) |
 | HLSL | High-Level Shading Language: the language of shaders for Direct3D | [Noise](general/noise.md) |
+| HTN | Hierarchical task network: a planner that decomposes a task into subtasks through methods written by hand until only primitive tasks remain | [Killzone 2's multiplayer bots](examples/killzone-2/README.md) |
 | ICCV | International Conference on Computer Vision | [Textures and sprites](specific/textures/README.md) |
 | ICIDS | International Conference on Interactive Digital Storytelling: a yearly academic conference on interactive narrative | [Quests, stories and histories](specific/quests/README.md) |
 | ICLR | International Conference on Learning Representations: a yearly machine learning conference | [Machine learning](general/machine-learning.md) |

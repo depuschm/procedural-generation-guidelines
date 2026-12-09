@@ -145,6 +145,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [Left 4 Dead](examples/left-4-dead/README.md) | Hand-made maps and an AI Director that paces the Infected and places items during play from the Survivors' intensity |
 |  | [Risk of Rain 2](examples/risk-of-rain-2/README.md) | Directors that buy monsters, elites and chests from credit budgets that grow with time |
 |  | [F.E.A.R.](examples/fear/README.md) | Enemies that plan short sequences of actions during play with A*, from goals and actions that designers give each kind of character |
+|  | [Killzone 2: multiplayer bots](examples/killzone-2/README.md) | Bots planned in three layers: a commander per faction that turns five game modes into objectives and squads, and squads and bots that replan with an HTN planner, over areas clustered from each level's waypoints |
 |  | [Battlefield: Bad Company and Battlefield 3](examples/battlefield/README.md) | Hand-made terrain textured during play from computed, painted and crater masks, with undergrowth scattered from the same masks |
 |  | [.kkrieger](examples/kkrieger/README.md) | A game of 96 KB whose textures, meshes and music are recipes of operators, run when it starts |
 |  | [Quake III Arena](examples/quake-iii-arena/README.md) | Bot item preferences as hand-written fuzzy weight trees, bred offline by a genetic algorithm from duels between bots, compared with the developer's thesis |
@@ -204,6 +205,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [Cloudberry Kingdom](examples/cloudberry-kingdom/README.md) | Fast platformer levels built block by block by a depth-first search that keeps a block only if a player AI can still reach it, with thousands of parameters behind one difficulty rating |
 |  | [Gibbon: Beyond the Trees](examples/gibbon-beyond-the-trees/README.md) | Procedural animation of a swinging gibbon in levels of detail, with each flight between handholds chosen by scoring random arcs |
 |  | [Heaven's Vault](examples/heavens-vault/README.md) | Conversations offered from over 10,000 written lines by a model of what the player knows, and generated artefacts with hand-written lines for those whose attributes match |
+|  | [Infinite Mario Bros](examples/infinite-mario-bros/README.md) | Side-scrolling levels built left to right from five kinds of segment whose weights follow one difficulty number, with seeds and difficulty set by a world map of noise and roads; the base of the Mario AI Benchmark, from the public-domain source |
 |  | [INSIDE](examples/inside/README.md) | The Huddle, a creature whose core is 26 physics bodies joined by springs that many systems push at once, with leg clips blended and timed from the simulation and arms aimed by an arm manager and placed by IK |
 |  | [Sure Footing](examples/sure-footing/README.md) | An endless runner whose sprints come from a grammar of actions under an action budget, built from hand-made chunks chosen under a geometry budget, with budgets that grow during a run |
 | Immersive sims | [Shadows of Doubt](examples/shadows-of-doubt/README.md) | A city of blocks with furnished interiors, citizens with routines and memories, and murders whose clues are what the simulation leaves |
@@ -215,6 +217,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [Gamika fluidic games](examples/gamika/README.md) | Phone apps whose games are points in one parameter space; No Second Chance breeds two preset games, filters them, has a bot play four at 8x speed and keeps the one it nearly wins, from the developers' papers |
 |  | [METAGAME](examples/metagame/README.md) | Chess-like games sampled from a stochastic grammar, with the piece names generated first and goals that can't matter redrawn, to test programs that play games they haven't seen, from the developer's reports, thesis and code |
 |  | [Obsidian](examples/obsidian/README.md) | A level generator for Doom: rooms grown by a shape grammar, quests cut into the finished rooms, and supplies set by simulated fights, from open-source code |
+|  | [Roblox smooth terrain](examples/roblox-terrain/README.md) | Voxel terrain that creators sculpt, script, import or generate, meshed with one vertex per cell and moved by each material's own rule, with skirts between levels of detail, from the engine developer's posts and 2020 talk |
 |  | [SpaceEngine](examples/spaceengine/README.md) | A universe simulator: real catalogues first, then stars in a tree ordered by brightness, each with a seed and a name from its address, from the developers' own posts |
 
 To add an example, copy [`examples/_template`](examples/_template/README.md).
