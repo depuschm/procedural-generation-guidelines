@@ -61,6 +61,22 @@ Where the thesis and the talk differ: the prototype played Capture and Hold only
 
 What the sources found don't say: how many bots Skirmish allows, whether the bots have difficulty settings, how the squad and the strategy choose a sub-objective, or what the drones are. The talk's slides on defending in Search and Destroy and on attack waves in Assassination are screenshots without text ([Straatman et al., slides](https://www.guerrilla-games.com/media/News/Files/GAIC09_Killzone2Bots_StraatmanChampandard.pdf)).
 
+The demo below follows both sources on a small level of its own, with two sides in two colours. Its first six steps are the strategy layer: waypoints clustered into areas, a commander that turns Capture and Hold into objectives, squads for 1 to 14 bots, an influence map, and corridors that keep squads apart ([Straatman et al., slides](https://www.guerrilla-games.com/media/News/Files/GAIC09_Killzone2Bots_StraatmanChampandard.pdf), [Verweij, 2007](https://www.guerrilla-games.com/media/News/Files/VUA07_Verweij_Hierarchically-Layered-MP-Bot_System.pdf)). The talk names what counts in each choice but gives no formulas, so every weight and constant is the demo's own; steps that follow only the thesis say "in the prototype".
+
+<div class="demo" data-demo="killzone-bots" data-step="4" data-steps="1-6" markdown>
+
+[Interactive demo: bots planned in three layers, steps 1 to 6](../../demos/killzone-bots.html#step=4&steps=1-6)
+
+</div>
+
+Its last three steps are the bot's planner and the layers together. A plan is decomposed from the root task, taking the first branch whose preconditions hold and backtracking when a task can't be done; planning five times a second, a continue branch keeps the current plan so that the bot doesn't twitch between plans; and a short match runs all three layers, with orders going down and failures going up ([Straatman et al., slides](https://www.guerrilla-games.com/media/News/Files/GAIC09_Killzone2Bots_StraatmanChampandard.pdf), [Verweij, 2007](https://www.guerrilla-games.com/media/News/Files/VUA07_Verweij_Hierarchically-Layered-MP-Bot_System.pdf)). Its domain has 7 methods, not the game's 360, and its squads have no planner of their own.
+
+<div class="demo" data-demo="killzone-bots" data-step="7" data-steps="7-9" markdown>
+
+[Interactive demo: bots planned in three layers, steps 7 to 9](../../demos/killzone-bots.html#step=7&steps=7-9)
+
+</div>
+
 ## Versions
 
 | Version | What changed in generation | Source |
