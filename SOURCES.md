@@ -765,7 +765,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Angband 4.2.6, src/obj-make.c (GitHub)](https://github.com/angband/angband/blob/4.2.6/src/obj-make.c) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 6 | [Angband developer documentation, Debug Commands (Read the Docs, latest)](https://angband.readthedocs.io/en/latest/hacking/debug.html) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 6 | [Angband manual, Exploring the Dungeon (Read the Docs, latest)](https://angband.readthedocs.io/en/latest/dungeon.html) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
-| 6 | [Angband manual, Options (Read the Docs, latest)](https://angband.readthedocs.io/en/latest/option.html) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 6 | [Angband manual, Options (Read the Docs, latest)](https://angband.readthedocs.io/en/latest/option.html) | [examples/angband](examples/angband/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-29 |
 | 6 | [Angband manual, Version Information (Read the Docs, latest)](https://angband.readthedocs.io/en/latest/version.html) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 6 | [Angband Releases: 2.4.frog-knows (official site)](https://rephial.org/release/2.4.fk) | [examples/angband](examples/angband/README.md), [examples/rogue](examples/rogue/README.md), [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md) | 2026-11-29 |
 | 6 | [Angband Releases: 3.3.0 (official site)](https://rephial.org/release/3.3.0) | [examples/angband](examples/angband/README.md), [examples/rogue](examples/rogue/README.md), [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md) | 2026-11-29 |
@@ -886,7 +886,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Compton et al., Creating Spherical Worlds (slides)](https://www.cs.cmu.edu/~ajw/s2007/0251-SphericalWorlds-slides.pdf) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 6 | [ConcernedApe, Dev Update #26 (2015)](https://www.stardewvalley.net/dev-update-26/) | [examples/stardew-valley](examples/stardew-valley/README.md), [general/taxonomy](general/taxonomy.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-08 |
 | 6 | [ConcernedApe, Stardew Valley 1-year Anniversary (2017)](https://www.stardewvalley.net/stardew-valley-1-year-anniversary/) | [examples/stardew-valley](examples/stardew-valley/README.md) | 2026-12-08 |
-| 6 | [ConcernedApe, Stardew Valley 1.4 Update full changelog (2019)](https://www.stardewvalley.net/stardew-valley-1-4-update-full-changelog/) | [examples/stardew-valley](examples/stardew-valley/README.md) | 2026-12-08 |
+| 6 | [ConcernedApe, Stardew Valley 1.4 Update full changelog (2019)](https://www.stardewvalley.net/stardew-valley-1-4-update-full-changelog/) | [examples/stardew-valley](examples/stardew-valley/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-08 |
 | 6 | [ConcernedApe, Stardew Valley 1.5 Update full changelog (2020)](https://www.stardewvalley.net/stardew-valley-1-5-update-full-changelog/) | [examples/stardew-valley](examples/stardew-valley/README.md) | 2026-12-08 |
 | 6 | [ConcernedApe, Stardew Valley 1.6 Update full changelog (2024)](https://www.stardewvalley.net/stardew-valley-1-6-update-full-changelog/) | [examples/stardew-valley](examples/stardew-valley/README.md), [general/randomness](general/randomness.md) | 2026-12-08 |
 | 6 | [Condor, original Diablo pitch document (1994, published by David Brevik 2016)](https://www.graybeardgames.com/download/diablo_pitch.pdf) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
@@ -2887,7 +2887,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Stardew Valley Wiki, Remixed Bundles](https://stardewvalleywiki.com/Remixed_Bundles) | [examples/stardew-valley](examples/stardew-valley/README.md) | 2026-12-08 |
 | 5 | [Stardew Valley Wiki, Traveling Cart](https://stardewvalleywiki.com/Traveling_Cart) | [examples/stardew-valley](examples/stardew-valley/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-08 |
 | 5 | [Stardew Valley Wiki, Version History](https://stardewvalleywiki.com/Version_History) | [examples/stardew-valley](examples/stardew-valley/README.md) | 2026-12-08 |
-| 5 | [Stardew Valley Wiki, Volcano Dungeon](https://stardewvalleywiki.com/Volcano_Dungeon) | [examples/stardew-valley](examples/stardew-valley/README.md) | 2026-12-08 |
+| 5 | [Stardew Valley Wiki, Volcano Dungeon](https://stardewvalleywiki.com/Volcano_Dungeon) | [examples/stardew-valley](examples/stardew-valley/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-08 |
 | 5 | [Stardew Valley Wiki, Weather](https://stardewvalleywiki.com/Weather) | [examples/stardew-valley](examples/stardew-valley/README.md) | 2026-12-08 |
 | 5 | [Steam forum, HyperRogue: Procedural generation consistent? (2017)](https://steamcommunity.com/app/342610/discussions/0/1470840994970724215/) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-03 |
 | 5 | [Steam, Caves of Qud (store page)](https://store.steampowered.com/app/333640/Caves_of_Qud/) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
