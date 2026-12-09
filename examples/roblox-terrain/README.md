@@ -58,11 +58,27 @@ The first demo shows, on shapes of its own and in two dimensions, the family of 
 
 </div>
 
-The second demo is the textures page's demo of a random patch at every vertex of a triangle grid, blended by the triangle's weights, with the contrast that a linear blend loses and that a histogram-preserving blend keeps. Roblox's detiling works in the same way, on the terrain's own triangles, with a shift and a rotation from each vertex's seed ([Kapoulkine, 2020, slides 25 and 29](https://zeux.io/data/siggraph2020.pdf)). The demo works in greys on a regular grid of its own, without rotation, and its blend follows Heitz and Neyret, whom the slides don't cite.
+The second demo follows Roblox's own design, in two dimensions and from the sources' words as of 2017 and 2020, not from the engine's code. Its voxels hold a material and an occupancy, each cell that the surface crosses gets one vertex with the dominant material, and each material then moves its vertex by its own rule: Shift, Cubify, Quantize or Barrel ([Kapoulkine, Voxel terrain: storage](https://zeux.io/2017/03/27/voxel-terrain-storage/), [Kapoulkine, 2020, slides 15 to 19](https://zeux.io/data/siggraph2020.pdf)). The slides give only the names of the rules, so every formula in the demo is its own, and so is the way occupancy places the points on a cell's edges.
+
+<div class="demo" data-demo="roblox-voxels" data-step="5" data-steps="1-5" markdown>
+
+[Interactive demo: voxels that the material shapes, steps 1 to 5](../../demos/roblox-voxels.html#step=5&steps=1-5)
+
+</div>
+
+The third demo is the textures page's demo of a random patch at every vertex of a triangle grid, blended by the triangle's weights, with the contrast that a linear blend loses and that a histogram-preserving blend keeps. Roblox's detiling works in the same way, on the terrain's own triangles, with a shift and a rotation from each vertex's seed ([Kapoulkine, 2020, slides 25 and 29](https://zeux.io/data/siggraph2020.pdf)). The demo works in greys on a regular grid of its own, without rotation, and its blend follows Heitz and Neyret, whom the slides don't cite.
 
 <div class="demo" data-demo="histogram-blend" data-step="4" data-steps="3-7" markdown>
 
 [Interactive demo: more texture from one example, without losing its contrast, steps 3 to 7](../../demos/histogram-blend.html#step=4&steps=3-7)
+
+</div>
+
+The second demo's later steps show the rest of Roblox's pipeline: coarser copies of the voxels, chunks that split near the camera and leave cracks where two levels meet, skirts that hide them, grass placed from seeds on the vertices, and collision built from the drawn mesh only for the chunks that something touches ([Kapoulkine, 2020, slides 11, 34 to 38 and 48](https://zeux.io/data/siggraph2020.pdf), [Kapoulkine, Voxel terrain: physics](https://zeux.io/2017/12/30/voxel-terrain-physics/)). The skirts' shape, the seeds and the ball are the demo's own.
+
+<div class="demo" data-demo="roblox-voxels" data-step="8" data-steps="6-10" markdown>
+
+[Interactive demo: voxels that the material shapes, steps 6 to 10](../../demos/roblox-voxels.html#step=8&steps=6-10)
 
 </div>
 
