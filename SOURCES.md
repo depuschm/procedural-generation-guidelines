@@ -47,7 +47,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1683 sources.
+1686 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -319,6 +319,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Cubiomes (C library mimicking Minecraft biome and structure generation)](https://github.com/Cubitect/cubiomes) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/structures](examples/minecraft/structures.md) | 2026-11-28 |
 | 7 | [Dahlskog and Togelius, A Multi-level Level Generator (CIG 2014)](https://julian.togelius.com/Dahlskog2014Multi.pdf) | [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-05 |
 | 7 | [Dahlskog, Togelius and Nelson, Linear levels through n-grams (MindTrek 2014)](https://www.kmjn.org/publications/NgramLevels_MT14.pdf) | [general/machine-learning](general/machine-learning.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-05 |
+| 7 | [Dale and Reiter, Computational Interpretations of the Gricean Maxims in the Generation of Referring Expressions (Cognitive Science 19(2), 1995)](https://arxiv.org/abs/cmp-lg/9504020) | [general/showcase](general/showcase.md) | 2026-12-09 |
 | 7 | [Daniel Holden, Learned Motion Matching (2020)](https://theorangeduck.com/page/learned-motion-matching) | [specific/animation](specific/animation/README.md) | 2026-11-30 |
 | 7 | [Daniel Holden, Spring-It-On: The Game Developer's Spring-Roll-Call (2021)](https://theorangeduck.com/page/spring-roll-call) | [examples/the-last-of-us-part-ii](examples/the-last-of-us-part-ii/README.md), [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 7 | [Darius Kazemi, Spelunky Generator Lessons, part 1](https://tinysubversions.com/spelunkyGen/) | [examples/delver](examples/delver/README.md), [examples/spelunky](examples/spelunky/README.md), [general/agents](general/agents.md), [general/showcase](general/showcase.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
@@ -369,7 +370,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Game Developer, 2018](https://www.gamedeveloper.com/design/devs-weigh-in-on-the-best-ways-to-use-but-not-abuse-procedural-generation) | [examples/into-the-breach](examples/into-the-breach/README.md), [examples/spelunky](examples/spelunky/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
 | 7 | [gaseous-giganticus(1) manual page (Cameron)](https://raw.githubusercontent.com/smcameron/gaseous-giganticus/f08cc5d683197481e9a3bde2e7b76afff8762c34/gaseous-giganticus.1) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md), [general/noise](general/noise.md), [general/simulation](general/simulation.md), [specific/textures](specific/textures/README.md) | 2026-12-06 |
 | 7 | [gaseous-giganticus, gaseous-giganticus.c (Cameron)](https://raw.githubusercontent.com/smcameron/gaseous-giganticus/f08cc5d683197481e9a3bde2e7b76afff8762c34/gaseous-giganticus.c) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md) | 2026-12-06 |
-| 7 | [Gatt and Krahmer, Survey of the State of the Art in Natural Language Generation (arXiv 2017)](https://arxiv.org/abs/1703.09902) | [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-04 |
+| 7 | [Gatt and Krahmer, Survey of the State of the Art in Natural Language Generation (arXiv 2017)](https://arxiv.org/abs/1703.09902) | [general/showcase](general/showcase.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-04 |
 | 7 | [Gatys, Ecker and Bethge, Texture Synthesis Using Convolutional Neural Networks (2015)](https://arxiv.org/abs/1505.07376) | [specific/textures](specific/textures/README.md) | 2026-11-30 |
 | 7 | [GDC, Evolving Worlds from Chaos](https://www.youtube.com/watch?v=9j3I3owY8a8) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 7 | [Geijtenbeek, van de Panne and van der Stappen, Flexible Muscle-Based Locomotion for Bipedal Creatures (SIGGRAPH Asia 2013)](https://www.goatstream.com/research/papers/SA2013/) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
@@ -447,6 +448,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Kreminski, Dickinson and Wardrip-Fruin, Felt: A Simple Story Sifter (ICIDS 2019)](https://mkremins.github.io/publications/Felt_SimpleStorySifter.pdf) | [general/showcase](general/showcase.md), [specific/derived-content](specific/derived-content/README.md), [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 7 | [Lane and Prusinkiewicz, Generating Spatial Distributions for Multilevel Models of Plant Communities (Graphics Interface 2002)](https://algorithmicbotany.org/papers/eco.gi2002.pdf) | [examples/horizon-zero-dawn](examples/horizon-zero-dawn/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 7 | [Latitude, What goes into the Context sent to the AI? (AI Dungeon help)](https://help.voyage.io/faq/what-goes-into-the-context-sent-to-the-ai) | [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-04 |
+| 7 | [Lechner et al., Procedural Modeling of Urban Land Use (NC State University technical report, 2007)](https://arxiv.org/abs/2510.15877) | [general/showcase](general/showcase.md) | 2026-12-09 |
 | 7 | [Lee Hutchinson, War Stories: How Star Control II was almost a much more boring game (Ars Technica, 2018)](https://arstechnica.com/gaming/2018/12/video-how-star-control-ii-was-almost-a-much-more-boring-game/) | [examples/star-control-ii](examples/star-control-ii/README.md) | 2026-12-06 |
 | 7 | [Lengyel, The Transvoxel Algorithm for Voxel Terrain](https://transvoxel.org/) | [specific/meshes](specific/meshes/README.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
 | 7 | [Lim, Baumgarten and Colton, Evolving Behaviour Trees for the Commercial Game DEFCON (EvoGames 2010)](http://ccg.doc.gold.ac.uk/ccg_old/papers/lim_evogames10.pdf) | [specific/behaviour](specific/behaviour/README.md) | 2026-12-04 |
@@ -604,7 +606,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Simon Tatham, How to write a new puzzle: Choosing a puzzle (developer documentation)](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/writing.html#writing-editorial) | [examples/simon-tathams-puzzles](examples/simon-tathams-puzzles/README.md) | 2026-12-05 |
 | 7 | [Simon Tatham, Writing a soluble-grid generator for Mines (2019)](https://www.chiark.greenend.org.uk/~sgtatham/quasiblog/mines-solver/) | [examples/simon-tathams-puzzles](examples/simon-tathams-puzzles/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-05 |
 | 7 | [SimonCeder, Regions part 1 (Unciv pull request #5556)](https://github.com/yairm210/Unciv/pull/5556) | [examples/civilization](examples/civilization/README.md), [examples/freeciv](examples/freeciv/README.md), [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
-| 7 | [Simple rules yield complex food webs](https://www.nature.com/articles/35004572) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-02 |
+| 7 | [Simple rules yield complex food webs](https://www.nature.com/articles/35004572) | [general/showcase](general/showcase.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-02 |
 | 7 | [Simulating Mechanics to Study Emergence in Games](https://cdn.aaai.org/ojs/12477/12477-52-16005-1-2-20201228.pdf) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
 | 7 | [Smith and Whitehead, Analyzing the Expressive Range of a Level Generator (PCG Workshop 2010, archive copy)](https://www.pcgworkshop.com/archive/smith2010analyzing.pdf) | [examples/sure-footing](examples/sure-footing/README.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-05 |
 | 7 | [Smith, Butler and Popovic, Quantifying over Play: Constraining Undesirable Solutions in Puzzle Design (FDG 2013)](https://adamsmith.as/papers/fdg2013_shortcuts.pdf) | [examples/infinite-refraction](examples/infinite-refraction/README.md), [general/constraint-solving](general/constraint-solving.md), [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
@@ -1209,6 +1211,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Kun, The Cellular Automaton Method for Cave Generation (2012)](https://www.jeremykun.com/2012/07/29/the-cellular-automaton-method-for-cave-generation/) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 6 | [Kybartas and Bidarra, A Survey on Story Generation Techniques for Authoring Computational Narratives (TCIAIG 2017, accepted manuscript)](https://pure.tudelft.nl/ws/files/44107261/10021770_Survey.pdf) | [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 6 | [Lague, Hydraulic-Erosion (GitHub)](https://github.com/SebLague/Hydraulic-Erosion) | [general/simulation](general/simulation.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
+| 6 | [Lechner, Watson, Wilensky and Felsen, Procedural City Modeling (1st Midwestern Graphics Conference, 2003)](https://arxiv.org/abs/2507.18899) | [general/showcase](general/showcase.md) | 2026-12-09 |
 | 6 | [Left 4 Dead 2 interview with Doug Lombardi, page 2](https://www.eurogamer.net/left-4-dead-2-interview?page=2) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 6 | [LevelEV.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/EVs/LevelEV.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 6 | [libnoise, Cache module](https://libnoise.sourceforge.net/docs/classnoise_1_1module_1_1Cache.html) | [general/density-functions](general/density-functions.md) | 2026-11-28 |
@@ -1737,7 +1740,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-2349 sources.
+2350 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1897,7 +1900,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Brzozowski, UMG online playground](https://keeperrl.com/~michal/umg/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 5 | [Caligari87, fan-maintained OBLIGE 7.70 repository (GitHub)](https://github.com/caligari87/Oblige) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
 | 5 | [Caliko (FABRIK in Java, GitHub)](https://github.com/FedUni/caliko) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
-| 5 | [Camacho, Guimerà and Amaral](https://arxiv.org/abs/cond-mat/0102127) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
+| 5 | [Camacho, Guimerà and Amaral](https://arxiv.org/abs/cond-mat/0102127) | [general/showcase](general/showcase.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
 | 5 | [Canabalt HaxeFlixel port, Bomb.hx](https://raw.githubusercontent.com/ninjamuffin99/canabalt-hf/a1f44cc39275474b644cea63b30a553c71f235fc/source/Bomb.hx) | [examples/canabalt](examples/canabalt/README.md) | 2026-12-06 |
 | 5 | [Canabalt HaxeFlixel port, DemoMgr.hx](https://raw.githubusercontent.com/ninjamuffin99/canabalt-hf/a1f44cc39275474b644cea63b30a553c71f235fc/source/DemoMgr.hx) | [examples/canabalt](examples/canabalt/README.md) | 2026-12-06 |
 | 5 | [Canabalt HaxeFlixel port, LICENSE.md](https://raw.githubusercontent.com/ninjamuffin99/canabalt-hf/a1f44cc39275474b644cea63b30a553c71f235fc/LICENSE.md) | [examples/canabalt](examples/canabalt/README.md) | 2026-12-06 |
@@ -2839,6 +2842,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Shattered Pixel Dungeon 4.0.3, VaultLevel.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/VaultLevel.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
 | 5 | [Shlomi Fish, Report: The solvability statistics of the Freecell Pro 4-Freecells Deals (2016, updated 2018)](https://fc-solve.shlomifish.org/charts/fc-pro--4fc-deals-solvability--report/) | [examples/freecell](examples/freecell/README.md) | 2026-12-08 |
 | 5 | [Show HN: Linjat, a small puzzle game (4 February 2019)](https://news.ycombinator.com/item?id=19075490) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
+| 5 | [Shuda and Thawonmas, comic generation from game logs (in Japanese, with an English abstract, 2009)](https://ice.ci.ritsumei.ac.jp/~ruck/PAP/gas09-shuda.pdf) | [general/showcase](general/showcase.md) | 2026-12-09 |
 | 5 | [Sid Meier, memoir excerpt on the making of Civilization (PCGamesN, 2020)](https://www.pcgamesn.com/sid-meiers-memoir-civilization) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
 | 5 | [SideFX, Houdini 22.0 documentation, Groups](https://www.sidefx.com/docs/houdini/model/groups.html) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
 | 5 | [SideFX, Houdini Engine (product page)](https://www.sidefx.com/products/houdini-engine/) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
@@ -2954,7 +2958,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Terraria Wiki, 1.4.5.0 (Bigger and Boulder)](https://terraria.wiki.gg/wiki/1.4.5.0) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
 | 5 | [Terraria Wiki, Desktop version history](https://terraria.wiki.gg/wiki/Desktop_version_history) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
 | 5 | [Terraria Wiki, Secret world seeds](https://terraria.wiki.gg/wiki/Secret_world_seeds) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
-| 5 | [Thawonmas and Shuda, Comic Layout for Automatic Comic Generation from Game Log (IFIP, 2008)](https://rd.springer.com/content/pdf/10.1007/978-0-387-09701-5_10.pdf) | [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
+| 5 | [Thawonmas and Shuda, Comic Layout for Automatic Comic Generation from Game Log (IFIP, 2008)](https://rd.springer.com/content/pdf/10.1007/978-0-387-09701-5_10.pdf) | [general/showcase](general/showcase.md), [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
 | 5 | [The Arreat Summit (Blizzard), Diablo II: Lord of Destruction, Basics](https://classic.battle.net/diablo2exp/basics/) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 5 | [The Coding Train, Coding Challenge 11: 3D Terrain Generation with Perlin Noise](https://thecodingtrain.com/challenges/11-3d-terrain-generation-with-perlin-noise) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 5 | [The Laws of Online World Design](https://www.raphkoster.com/games/laws-of-online-world-design/the-laws-of-online-world-design/) | [examples/ultima-online](examples/ultima-online/README.md) | 2026-12-02 |
