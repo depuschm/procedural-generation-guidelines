@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Levels from weighted segments: how Infinite Mario Bros builds a level, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  input:disabled { opacity: .55; }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .controls .row input[type="range"] { flex: 1 1 auto; min-width: 0; }
+  .ckey label output { min-width: 3.2em; }
+  .ckey #posLabel output, .ckey #sampleLabel output { min-width: 7.6em; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  canvas#view { touch-action: manipulation; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Levels from weighted segments: how Infinite Mario Bros builds a level, step by step</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Infinite Mario Bros (Markus Persson, 2006) builds every side-scrolling level in one pass from left to right. Five kinds of segment are drawn by weights that follow one difficulty number,
+    each kind has a short builder with fixed bounds, and nothing tests the finished level. A world map of noise and roads gives each level its seed, its type and its difficulty.
+    Persson released the code as public domain; this page follows the rules of
+    <a href="https://raw.githubusercontent.com/josago/ATAA2014/0fb05f28d1a5e5462d3c8ebf0523f1846065589d/src/com/mojang/mario/level/LevelGenerator.java">LevelGenerator.java</a> and
+    <a href="https://raw.githubusercontent.com/josago/ATAA2014/0fb05f28d1a5e5462d3c8ebf0523f1846065589d/src/com/mojang/mario/MapScene.java">MapScene.java</a> in a third-party copy.
+    <strong>The random numbers, the noise, every colour and shape and all counts are this page's own, so these levels are not the game's levels, and the page uses none of the game's art.</strong>
+    Click through the steps, move the difficulty and change the seed.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" aria-label="A level built from weighted segments"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this level</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed (any text)</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label id="dLabel"><span class="lx">Difficulty, 1 to 10: the world's number, plus 1 or 2 for a castle</span><span class="ls">Difficulty</span> <output id="dOut"></output>
+      <input type="range" id="d" min="1" max="10" step="1">
+    </label>
+    <label id="typeLabel"><span class="lx">Type of level</span><span class="ls">Type</span>
+      <select id="type" aria-label="Type of level"><option value="0">Overground</option><option value="1">Underground</option><option value="2">Castle</option></select>
+    </label>
+    <label id="builtLabel"><span class="lx">Segments placed (step 2)</span><span class="ls">Segments</span> <output id="builtOut"></output>
+      <span class="row"><input type="range" id="built" min="0" max="40" step="1" aria-label="Segments placed"><button class="btn" id="play" type="button">Play</button></span>
+    </label>
+    <label id="sampleLabel"><span class="lx">Sample (step 3), or decorated stretch (step 5)</span><span class="ls">Sample</span> <output id="sampleOut"></output>
+      <input type="range" id="sample" min="1" max="12" step="1">
+    </label>
+    <label id="posLabel"><span class="lx">Scroll along the level (steps 4, 7, 9 and 11)</span><span class="ls">Scroll</span> <output id="posOut"></output>
+      <input type="range" id="pos" min="0" max="284" step="1">
+    </label>
+    <label id="worldLabel"><span class="lx">World, 1 to 8 (steps 8 to 10)</span><span class="ls">World</span> <output id="worldOut"></output>
+      <input type="range" id="world" min="1" max="8" step="1">
+    </label>
+    <label id="pickLabel"><span class="lx">Level on the map (steps 8 and 9); or click one on the map</span><span class="ls">Level</span> <output id="pickOut"></output>
+      <input type="range" id="pick" min="1" max="12" step="1">
+    </label>
+    <label id="visitLabel"><span class="lx">Visit (step 9): how many times the level has been entered</span><span class="ls">Visit</span> <output id="visitOut"></output>
+      <input type="range" id="visit" min="2" max="9" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (where segments begin, the corners of the last pass, the map's lattice and the walk's counts)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>No test, only bounds.</strong> Many level generators check their output: they search for a path, run a player, or throw levels away. This one does none of that.
+    A gap is never wider than 3 tiles, two segments never differ in height by more than 3, and a tube is never taller than 3, and those bounds are the whole guarantee.
+    The repository's page on <a href="../examples/infinite-mario-bros/">Infinite Mario Bros</a> gives the source for every number here, and the page on
+    <a href="../specific/platformer-levels/">platformer levels</a> has the rules on sizing pieces from the avatar's movement. For the opposite approach, see
+    <a href="player-ai-levels.html">a level searched block by block with a player AI</a>.
+  </div>
+
+  <h2 data-full-only>Eight more seeds</h2>
+  <p class="lede" data-full-only>Whole levels at this difficulty and type, from the seeds next to this one, each as a strip of 320 columns with the kinds of its segments on top. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Rules: <a href="https://raw.githubusercontent.com/josago/ATAA2014/0fb05f28d1a5e5462d3c8ebf0523f1846065589d/src/com/mojang/mario/level/LevelGenerator.java" target="_blank" rel="noopener">Persson, Infinite Mario Bros</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="segment-weights.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Sources:
+      <a href="https://raw.githubusercontent.com/josago/ATAA2014/0fb05f28d1a5e5462d3c8ebf0523f1846065589d/src/com/mojang/mario/level/LevelGenerator.java">LevelGenerator.java</a>
+      (Markus Persson, Infinite Mario Bros, 2006, public domain, in the third-party copy josago/ATAA2014 at commit 0fb05f2; Developer: source code),
+      for the size of 320 × 15 tiles; the five kinds of segment and their weights 20, 10, 2 + d, 2 × d and 5 × d − 10, with negative weights counted as 0 and no hills outside overground levels;
+      the safe start of 10 to 14 tiles and the loop that adds segments while the level is shorter than 256; the ground's top on one of the bottom four rows, drawn by each segment;
+      every bound of the five builders in step 3; the chances of (d + 1) in 35 for an enemy, d in 35 for wings and (d + 1) in 11 for the enemy in a tube, and the number of kinds by difficulty;
+      where lines of enemies are laid; the coin row and the block row with their cuts and their least lengths, and the chances of the five block tiles; the flat end with the exit 8 tiles in;
+      the solid first column and the ceiling; and the last pass that picks a tile from four corners.
+      <a href="https://raw.githubusercontent.com/josago/ATAA2014/0fb05f28d1a5e5462d3c8ebf0523f1846065589d/src/com/mojang/mario/MapScene.java">MapScene.java</a> (same author and copy; Developer: source code),
+      for the map of 21 × 16 tiles of which 20 × 15 are shown, water where one noise field minus another is positive, up to 12 levels in 100 tries on a lattice every 3 tiles,
+      the roads with one bend to the nearest joined level, the dead ends, the walk that numbers levels and turns one in four into a castle, the farthest dead end as the last castle,
+      the retry from the same seed, each world's seed as the next number of the map's generator, and a level's seed, type and difficulty.
+      <a href="https://raw.githubusercontent.com/josago/ATAA2014/0fb05f28d1a5e5462d3c8ebf0523f1846065589d/src/com/mojang/mario/level/BgLevelGenerator.java">BgLevelGenerator.java</a> (same copy), for backgrounds that come from a generator without a fixed seed, as skylines whose height changes from column to column.
+      <a href="https://julian.togelius.com/Togelius2010The.pdf">The 2009 Mario AI Competition</a> (Julian Togelius, Sergey Karakovskiy and Robin Baumgarten, IEEE CEC 2010), for the sentence quoted in step 11, and
+      <a href="https://julian.togelius.com/Karakovskiy2012The.pdf">The Mario AI Benchmark and Competitions</a> (Sergey Karakovskiy and Julian Togelius, IEEE TCIAIG, 2012), for the benchmark built on the game and its generator.
+      The repository's page <a href="../examples/infinite-mario-bros/">Infinite Mario Bros</a> describes the game's generation with these sources and the evidence for each step.
+      The code here is a new implementation written from those rules; nothing is copied from the game or from the sources.
+    </p>
+    <p>
+      What is this page's own:
+      <strong>The random numbers.</strong> The game uses Java's generator; this page hashes the seed text and uses a generator of its own (mulberry32), so no level or map here is one the game would make.
+      A level's seed on the map follows the game's formula, world seed × column × row + 31,871 × column + 21,871 × row, but in 32 bits instead of 64.
+      <strong>The noise.</strong> Value noise in 8 octaves stands in for the game's Perlin noise, so the maps differ from the game's in shape and in how often a level fits.
+      <strong>Everything drawn.</strong> All colours, the plain blocks, the rim that shows the last pass (a quarter of a tile for each corner that isn't solid), the marks on the five block tiles, the flag for the exit,
+      the shapes and letters for the kinds of enemy, the stalk for the enemy in a tube, the map's circles, and the look of the backgrounds, which are also not scrolled here.
+      The game's art is Nintendo's and none of it is used.
+      <strong>The names.</strong> “Kind A” to “kind D” for the enemies, “first pair”, “second pair” and “fifth tile” for the blocks, which the code doesn't name.
+      <strong>The way the steps are shown.</strong> The slider that adds segments one by one, the samples of step 3 (single calls of a builder, each with a seed from the page's seed, the kind and the sample number),
+      and the visit counter of step 9, which stands in for the unseeded stream of the backgrounds so that a link reproduces the picture.
+      <strong>The third map of step 10</strong>, a retry with the seed plus 1: the game never does this.
+      <strong>Counts computed here</strong>, with this page's random numbers and noise, never the game's results: the share of columns in step 1 and the enemies and tiles of lines in step 4 (means of 200 levels at each difficulty),
+      the counts of tiles by kind in step 7, the comparison of two builds in step 9, the 1,000 maps of step 10, and the counts beside each level in step 11.
+      <strong>Left out:</strong> play itself, the sprites and their behaviour, what each block holds, the map's decorations beyond a dot, and the rule that a level must be cleared before the player can walk on.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact picture.
+      See also the sibling demos, <a href="rhythm-levels.html">Rhythm-based platformer levels</a>, <a href="ngram-levels.html">Levels from n-grams of vertical slices</a>
+      and <a href="player-ai-levels.html">A level searched block by block with a player AI</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// The generators. They follow the rules of Infinite Mario Bros' LevelGenerator and MapScene (the bounds, the
+// weights, the order of the passes), written anew for this page and driven by this page's own random numbers,
+// so the levels here are not the game's levels. There is no Math.random anywhere in generation.
+// ---------------------------------------------------------------------------
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+const pct = x => Math.round(x * 100) + "%";
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function RNG(seed) {                   // this page's generator (mulberry32), not Java's
+  let a = seed >>> 0;
+  const f = () => {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  f.int = n => Math.floor(f() * n);                    // a whole number from 0 to n - 1
+  f.u32 = () => Math.floor(f() * 4294967296) >>> 0;
+  return f;
+}
+
+const LW = 320, LH = 15, SEG_STOP = LW - 64;
+const STRAIGHT = 0, HILLS = 1, TUBES = 2, JUMP = 3, CANNONS = 4, START = 5, END = 6;
+const KIND_NAMES = ["straight", "hills", "tubes", "jump", "cannons", "start", "end"];
+const KIND_LONG = ["Straight ground", "Hills", "Tubes", "Jumps", "Cannons"];
+const FORMULAS = ["20", "10", "2 + d", "2 × d", "5 × d − 10"];
+const TYPE_NAMES = ["overground", "underground", "castle"];
+const EMPTY = 0, GROUND = 1, HILL = 2, TUBE = 3, CANNON = 4, STAIR = 5, COIN = 6, BLOCK = 7;
+
+function weightsOf(d, type) {
+  const w = [20, type === 0 ? 10 : 0, 2 + d, 2 * d, Math.max(0, 5 * d - 10)];
+  let total = 0; const from = w.map(v => { const a = total; total += v; return a; });
+  return { w, from, total };
+}
+
+function newGrid(w, h) {
+  return { w, h, t: new Uint8Array(w * h), a: new Uint8Array(w * h), c: null, enemies: new Map(), lines: [], decos: [], segs: [], ceil: [] };
+}
+const at = (g, x, y) => (x < 0 || y < 0 || x >= g.w || y >= g.h ? EMPTY : g.t[y * g.w + x]);
+function put(g, x, y, kind, aux) { if (x < 0 || y < 0 || x >= g.w || y >= g.h) return; g.t[y * g.w + x] = kind; g.a[y * g.w + x] = aux || 0; }
+function ground(g, x0, x1, top) { for (let x = x0; x < x1; x++) for (let y = top; y < g.h; y++) put(g, x, y, GROUND); }
+const groundTop = (g, r) => g.h - 1 - r.int(4);          // the ground's top row: one of the bottom four
+
+// A line of enemies: every tile from x0 up to x1 gets one with a chance of (d + 1) in 35.
+function enemyLine(g, r, d, x0, x1, y, where) {
+  if (x1 <= x0) return null;
+  const line = { x0, x1, y, where, n: 0 };
+  for (let x = x0; x < x1; x++) {
+    if (r.int(35) >= d + 1) continue;
+    const kind = d < 1 ? 2 : d < 3 ? r.int(3) : r.int(4);
+    g.enemies.set(x * 32 + y, { x, y, kind, wings: r.int(35) < d });
+  }
+  g.lines.push(line);
+  return line;
+}
+// Decoration of the stretch x0..x1 whose ground top is on row `top`: enemies, a coin row and a block row.
+function decorate(g, r, d, x0, x1, top, where) {
+  if (top < 1) return;
+  const deco = { x0, x1, top, where, coins: null, blocks: null };
+  deco.line = enemyLine(g, r, d, x0 + 1, x1 - 1, top - 1, where);
+  const row = (up, least) => {
+    const s = r.int(4), e = r.int(4), a = x0 + 1 + s, b = x1 - 1 - e;
+    return { up, y: top - up, s: s + 1, e: e + 1, a, b, n: Math.max(0, b - a), kept: top - up > 0 && b - a >= least, least, high: top - up <= 0 };
+  };
+  const coins = deco.coins = row(2, 2);
+  if (coins.kept) for (let x = coins.a; x < coins.b; x++) put(g, x, coins.y, COIN);
+  const blocks = deco.blocks = row(4, 3);
+  blocks.kinds = [0, 0, 0, 0, 0];
+  if (blocks.kept) for (let x = blocks.a; x < blocks.b; x++) {
+    let v = 4;                                           // five block tiles, which the code doesn't name
+    if (x !== x0 + 1 && x !== x1 - 2 && r.int(3) === 0) v = r.int(4) === 0 ? 1 : 0;
+    else if (r.int(4) === 0) v = r.int(4) === 0 ? 3 : 2;
+    put(g, x, blocks.y, BLOCK, v); blocks.kinds[v]++;
+  }
+  g.decos.push(deco);
+}
+
+function buildStraight(g, r, d, xo, room, safe) {
+  const len = Math.min(room, safe ? 10 + r.int(5) : 2 + r.int(10)), top = groundTop(g, r);
+  ground(g, xo, xo + len, top);
+  if (!safe && len > 5) decorate(g, r, d, xo, xo + len, top, "a straight segment");
+  return { kind: safe ? START : STRAIGHT, x: xo, len, top };
+}
+function buildHills(g, r, d, xo, room) {
+  const len = Math.min(room, 10 + r.int(10)), top = groundTop(g, r), hills = [];
+  ground(g, xo, xo + len, top);
+  enemyLine(g, r, d, xo + 1, xo + len - 1, top - 1, "the ground of a hill segment");
+  const edge = new Uint8Array(len + 2);
+  let h = top;
+  for (;;) {
+    h -= 2 + r.int(3);                                   // each top 2 to 4 above the last
+    if (h <= 0) break;
+    const l = 3 + r.int(5), x0 = xo + 1 + r.int(len - l - 2), i = x0 - xo;
+    if (edge[i] || edge[i + l] || edge[i - 1] || edge[i + l + 1]) break;
+    edge[i] = edge[i + l] = 1;
+    enemyLine(g, r, d, x0, x0 + l, h - 1, "a hilltop");
+    const last = r.int(4) === 0;
+    if (last) decorate(g, r, d, x0 - 1, x0 + l + 1, h, "a hilltop");
+    for (let x = x0; x < x0 + l; x++) for (let y = h; y < top; y++) {
+      const here = at(g, x, y), aux = (x === x0 ? 1 : 0) | (x === x0 + l - 1 ? 2 : 0) | (y === h ? 4 : 0);
+      if (here === EMPTY) put(g, x, y, HILL, aux);
+      else if (here === HILL && (g.a[y * g.w + x] === 5 || g.a[y * g.w + x] === 6)) g.a[y * g.w + x] |= 8;   // a lower hill's top corner, covered
+    }
+    hills.push({ x: x0, l, h, decorated: last });
+    if (last) break;
+  }
+  return { kind: HILLS, x: xo, len, top, hills };
+}
+function buildTubes(g, r, d, xo, room) {
+  const len = Math.min(room, 5 + r.int(10)), top = groundTop(g, r), tubes = [];
+  let xt = xo + 1 + r.int(4), tt = top - 2 - r.int(2);
+  for (let x = xo; x < xo + len; x++) {
+    if (x > xt + 1) { xt += 3 + r.int(4); tt = top - 2 - r.int(2); }
+    if (xt >= xo + len - 2) xt += 10;                    // no tube in the last two columns
+    if (x === xt) tubes.push({ x, top: tt, plant: r.int(11) < d + 1 });
+    for (let y = 0; y < g.h; y++) {
+      if (y >= top) put(g, x, y, GROUND);
+      else if ((x === xt || x === xt + 1) && y >= tt) put(g, x, y, TUBE, (x - xt) | (y === tt ? 2 : 0));
+    }
+  }
+  return { kind: TUBES, x: xo, len, top, tubes };
+}
+function buildJump(g, r, d, xo) {
+  const run = 2 + r.int(4), gap = 2 + r.int(2), len = 2 * run + gap, stairs = r.int(3) === 0, top = groundTop(g, r);
+  for (let x = xo; x < xo + len; x++) {
+    const k = x - xo, m = xo + len - 1 - x;              // columns from the left and from the right end
+    if (k >= run && m >= run) continue;                  // the gap: no ground at all
+    for (let y = top; y < g.h; y++) put(g, x, y, GROUND);
+    if (stairs) for (let j = 1; j < (k < run ? k : m); j++) put(g, x, top - j, STAIR);
+  }
+  return { kind: JUMP, x: xo, len, top, run, gap, stairs };
+}
+function buildCannons(g, r, d, xo, room) {
+  const len = Math.min(room, 2 + r.int(10)), top = groundTop(g, r), cannons = [];
+  let xc = xo + 1 + r.int(4);
+  for (let x = xo; x < xo + len; x++) {
+    if (x > xc) xc += 2 + r.int(4);
+    if (xc === xo + len - 1) xc += 10;                   // no cannon in the last column
+    const ct = top - 1 - r.int(4);
+    for (let y = top; y < g.h; y++) put(g, x, y, GROUND);
+    if (x === xc) { for (let y = ct; y < top; y++) put(g, x, y, CANNON, Math.min(2, y - ct)); cannons.push({ x, top: ct }); }
+  }
+  return { kind: CANNONS, x: xo, len, top, cannons };
+}
+const BUILDERS = [buildStraight, buildHills, buildTubes, buildJump, buildCannons];
+
+// The last pass: a corner of the grid is solid when the four tiles around it are all ground (tiles beyond the
+// edges count as copies of the edge); each ground tile then gets a look from its four corners.
+function fixWalls(g) {
+  const w = g.w, h = g.h, cw = w + 1, solid = new Uint8Array(cw * (h + 1));
+  const isG = (x, y) => g.t[clamp(y, 0, h - 1) * w + clamp(x, 0, w - 1)] === GROUND;
+  for (let y = 0; y <= h; y++) for (let x = 0; x <= w; x++) solid[y * cw + x] = isG(x - 1, y - 1) && isG(x, y - 1) && isG(x - 1, y) && isG(x, y) ? 1 : 0;
+  g.c = new Uint8Array(w * h); g.solid = solid;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (g.t[y * w + x] !== GROUND) continue;
+    g.c[y * w + x] = solid[y * cw + x] | (solid[y * cw + x + 1] << 1) | (solid[(y + 1) * cw + x] << 2) | (solid[(y + 1) * cw + x + 1] << 3);
+  }
+}
+// What the corners make of a ground tile: 0 left plain, 1 fill, 2 edge, 3 outer corner, 4 inner corner.
+function cornerClass(mask) {
+  if (mask === 0) return 0;
+  if (mask === 15 || mask === 6 || mask === 9) return 1;
+  const n = (mask & 1) + ((mask >> 1) & 1) + ((mask >> 2) & 1) + ((mask >> 3) & 1);
+  return n === 2 ? 2 : n === 1 ? 3 : 4;
+}
+
+// stage 0: the start and the segments; 1: and the flat end; 2: and the ceiling and wall; 3: and the last pass.
+function makeLevel(seed, d, type, stage) {
+  if (stage == null) stage = 3;
+  const g = newGrid(LW, LH), r = RNG(seed), W = weightsOf(d, type);
+  g.seed = seed >>> 0; g.d = d; g.type = type; g.weights = W;
+  let len = 0;
+  const first = buildStraight(g, r, d, 0, LW, true);
+  g.segs.push(first); len += first.len;
+  while (len < SEG_STOP) {
+    const t = r.int(W.total);
+    let kind = 0;
+    for (let i = 0; i < 5; i++) if (W.w[i] > 0 && t >= W.from[i]) kind = i;
+    const s = BUILDERS[kind](g, r, d, len, LW - len);
+    s.draw = t; g.segs.push(s); len += s.len;
+  }
+  g.segEnd = len;
+  if (stage >= 1) {
+    const top = groundTop(g, r);
+    ground(g, len, LW, top);
+    g.exit = { x: len + 8, y: top };
+    g.segs.push({ kind: END, x: len, len: LW - len, top });
+  }
+  if (stage >= 2 && type !== 0) {
+    let depth = 0, left = 0;
+    for (let x = 0; x < LW; x++) {
+      if (x > 4) {
+        if (left === 0) { depth = r.int(4); left = 5 + r.int(4); g.ceil.push({ x, depth: depth + 1, n: 0 }); }
+        left--; g.ceil[g.ceil.length - 1].n++;
+        for (let y = 0; y <= depth; y++) put(g, x, y, GROUND);
+      }
+      if (x < 1) for (let y = 0; y < LH; y++) put(g, x, y, GROUND);
+    }
+  }
+  if (stage >= 3) fixWalls(g);
+  return g;
+}
+// One segment on its own, for the step that shows the builders.
+function makePiece(seed, kind, d, width) {
+  const g = newGrid(width, LH), r = RNG(seed);
+  const s = BUILDERS[kind](g, r, d, 1, width - 2, false);
+  g.segs.push(s); g.type = 0; g.d = d;
+  fixWalls(g);
+  return g;
+}
+// What a level holds, for the counts.
+function census(g) {
+  const c = { segs: [0, 0, 0, 0, 0], cols: [0, 0, 0, 0, 0], lineTiles: 0, lineEnemies: 0, plants: 0, tubes: 0, cannons: 0, hills: 0, jumps: 0, gapMin: 99, gapMax: 0, tubeMin: 99, tubeMax: 0, hillMin: 99, hillMax: 0, winged: 0, coins: 0, blocks: 0 };
+  for (const s of g.segs) {
+    if (s.kind > 4) continue;
+    c.segs[s.kind]++; c.cols[s.kind] += s.len;
+    if (s.kind === JUMP) { c.jumps++; c.gapMin = Math.min(c.gapMin, s.gap); c.gapMax = Math.max(c.gapMax, s.gap); }
+    if (s.kind === TUBES) for (const t of s.tubes) { c.tubes++; if (t.plant) c.plants++; const h = s.top - t.top; c.tubeMin = Math.min(c.tubeMin, h); c.tubeMax = Math.max(c.tubeMax, h); }
+    if (s.kind === CANNONS) c.cannons += s.cannons.length;
+    if (s.kind === HILLS) for (const hl of s.hills) { c.hills++; c.hillMin = Math.min(c.hillMin, hl.l); c.hillMax = Math.max(c.hillMax, hl.l); }
+  }
+  const seen = new Set();
+  for (const l of g.lines) for (let x = l.x0; x < l.x1; x++) seen.add(x * 32 + l.y);
+  c.lineTiles = seen.size; c.lineEnemies = g.enemies.size;
+  for (const e of g.enemies.values()) if (e.wings) c.winged++;
+  for (const dc of g.decos) { if (dc.coins.kept) c.coins += dc.coins.n; if (dc.blocks.kept) c.blocks += dc.blocks.n; }
+  return c;
+}
+const STAT_N = 200;
+const statCache = new Map();
+function statsFor(type) {                                // means over STAT_N levels at each difficulty, computed here
+  if (statCache.has(type)) return statCache.get(type);
+  const out = [];
+  for (let d = 1; d <= 10; d++) {
+    const sum = { segs: [0, 0, 0, 0, 0], cols: [0, 0, 0, 0, 0], lineTiles: 0, lineEnemies: 0, plants: 0, nsegs: 0, ncols: 0, winged: 0, gapMin: 99, gapMax: 0 };
+    for (let i = 0; i < STAT_N; i++) {
+      const c = census(makeLevel(hashString("count/" + i), d, type, 0));
+      for (let k = 0; k < 5; k++) { sum.segs[k] += c.segs[k]; sum.cols[k] += c.cols[k]; sum.nsegs += c.segs[k]; sum.ncols += c.cols[k]; }
+      sum.lineTiles += c.lineTiles; sum.lineEnemies += c.lineEnemies; sum.plants += c.plants; sum.winged += c.winged;
+      if (c.jumps) { sum.gapMin = Math.min(sum.gapMin, c.gapMin); sum.gapMax = Math.max(sum.gapMax, c.gapMax); }
+    }
+    out.push({ d, segShare: sum.segs.map(v => v / sum.nsegs), colShare: sum.cols.map(v => v / sum.ncols), lineTiles: sum.lineTiles / STAT_N, lineEnemies: sum.lineEnemies / STAT_N, plants: sum.plants / STAT_N, winged: sum.winged / STAT_N, segs: sum.nsegs / STAT_N, gapMin: sum.gapMin, gapMax: sum.gapMax });
+  }
+  statCache.set(type, out);
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// The world map: water from the difference of two noise fields, levels on a lattice, roads with one bend,
+// dead ends, and the walk that numbers the levels. The noise here is this page's own (value noise, 8 octaves).
+// ---------------------------------------------------------------------------
+const MW = 21, MH = 16, GRASS = 0, WATER = 1, LEVEL = 2, ROAD = 3, DECOR = 4;
+function lattice(seed, ix, iy) {
+  let h = Math.imul(ix, 0x27d4eb2d) ^ Math.imul(iy, 0x165667b1) ^ seed;
+  h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); h = Math.imul(h ^ (h >>> 12), 0x297a2d39); h ^= h >>> 15;
+  return (h >>> 0) / 2147483648 - 1;
+}
+function valueNoise(seed, x, y) {
+  const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
+  const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+  const a = lattice(seed, ix, iy), b = lattice(seed, ix + 1, iy), c = lattice(seed, ix, iy + 1), e = lattice(seed, ix + 1, iy + 1);
+  return a + (b - a) * sx + (c - a) * sy + (a - b - c + e) * sx * sy;
+}
+function octaves(seed, x, y) {                           // 8 octaves, each half the size and half the weight of the last
+  let n = 0;
+  for (let i = 0; i < 8; i++) { const size = 64 / (1 << i); n += valueNoise(seed + i, x / size, y / size) / (1 << i); }
+  return n;
+}
+function makeMap(worldSeed) {
+  const r = RNG(worldSeed), s0 = r.u32(), s1 = r.u32(), s2 = r.u32();
+  const M = { seed: worldSeed >>> 0, tile: new Uint8Array(MW * MH), data: new Int16Array(MW * MH), td: new Float32Array(MW * MH), count: new Int16Array(MW * MH).fill(-1), roads: [] };
+  const I = (x, y) => y * MW + x, inside = (x, y) => x >= 0 && y >= 0 && x < MW && y < MH;
+  const xo0 = r() * 512, yo0 = r() * 512, xo1 = r() * 512, yo1 = r() * 512;
+  for (let x = 0; x < MW; x++) for (let y = 0; y < MH; y++) {
+    const td = octaves(s0, x * 10 + xo0, y * 10 + yo0) - octaves(s1, x * 10 + xo1, y * 10 + yo1);
+    M.td[I(x, y)] = td; M.tile[I(x, y)] = td > 0 ? WATER : GRASS;
+  }
+  // Up to 12 levels: 100 tries at random points of a lattice every 3 tiles, each kept only on grass.
+  let lowX = 9999, lowY = 9999, placed = 0, tries = 0;
+  for (; tries < 100 && placed < 12; tries++) {
+    const x = r.int(6) * 3 + 2, y = r.int(5) * 3 + 1;
+    if (M.tile[I(x, y)] !== GRASS) continue;
+    if (x < lowX) { lowX = x; lowY = y; }
+    M.tile[I(x, y)] = LEVEL; M.data[I(x, y)] = -1; placed++;
+  }
+  M.placed = placed; M.tries = tries; M.ok = false; M.levels = []; M.rng = r;
+  if (!placed) { M.why = "no level fits on the grass"; return M; }
+  M.data[I(lowX, lowY)] = -2;                            // the leftmost level is joined first
+  M.first = { x: lowX, y: lowY };
+  const road = (x, y) => { M.tile[I(x, y)] = ROAD; M.data[I(x, y)] = 0; };
+  for (;;) {
+    let sx = -1, sy = -1;
+    scan: for (let x = 0; x < MW; x++) for (let y = 0; y < MH; y++) if (M.tile[I(x, y)] === LEVEL && M.data[I(x, y)] === -1) { sx = x; sy = y; break scan; }
+    if (sx < 0) break;
+    let best = 10000, tx = 0, ty = 0;
+    for (let x = 0; x < MW; x++) for (let y = 0; y < MH; y++) if (M.tile[I(x, y)] === LEVEL && M.data[I(x, y)] === -2) {
+      const dd = (sx - x) * (sx - x) + (sy - y) * (sy - y);
+      if (dd < best) { best = dd; tx = x; ty = y; }
+    }
+    // A road with one bend, across first or down first; it turns everything on its way into road, other levels too.
+    const across = r() < 0.5; let x = sx, y = sy;
+    const goX = () => { while (x !== tx) { road(x, y); x += x > tx ? -1 : 1; } }, goY = () => { while (y !== ty) { road(x, y); y += y > ty ? -1 : 1; } };
+    if (across) { goX(); goY(); } else { goY(); goX(); }
+    M.roads.push({ sx, sy, tx, ty, across });
+    M.tile[I(sx, sy)] = LEVEL; M.data[I(sx, sy)] = -2;
+  }
+  // Dead ends: levels with exactly one road tile among their eight neighbours. The first one found is the start.
+  let cx = -1, cy = -1; M.caps = [];
+  for (let x = 0; x < MW; x++) for (let y = 0; y < MH; y++) if (M.tile[I(x, y)] === LEVEL) {
+    let roads = 0;
+    for (let xx = x - 1; xx <= x + 1; xx++) for (let yy = y - 1; yy <= y + 1; yy++) if (inside(xx, yy) && M.tile[I(xx, yy)] === ROAD) roads++;
+    if (roads === 1) { if (cx < 0) { cx = x; cy = y; } M.data[I(x, y)] = 0; M.caps.push({ x, y }); } else M.data[I(x, y)] = 1;
+  }
+  if (cx < 0) { M.why = "no level is a dead end"; return M; }
+  M.start = { x: cx, y: cy };
+  // The walk. Its count grows by 0, 1, 1 or 2 for a step left, up, right or down, as the order of the code's calls has it.
+  let id = 0, far = 0, fx = 0, fy = 0;
+  const walk = (x, y, dir, depth) => {
+    if (!inside(x, y)) return;
+    const i = I(x, y), t = M.tile[i];
+    if (t !== ROAD && t !== LEVEL) return;
+    if (t === ROAD) { if (M.data[i] === 1) return; M.data[i] = 1; }
+    else if (M.data[i] > 0) { if (id !== 0 && r.int(4) === 0) M.data[i] = -3; else M.data[i] = ++id; }
+    else if (depth > 0) { M.data[i] = -1; M.count[i] = depth; if (depth > far) { far = depth; fx = x; fy = y; } }
+    if (dir !== 2) walk(x - 1, y, 0, depth++);
+    if (dir !== 3) walk(x, y - 1, 1, depth++);
+    if (dir !== 0) walk(x + 1, y, 2, depth++);
+    if (dir !== 1) walk(x, y + 1, 3, depth++);
+  };
+  walk(cx, cy, -1, 0);
+  M.numbered = id;
+  if (fx === 0) { M.why = "the walk reaches no second dead end"; }
+  else { M.ok = true; M.far = { x: fx, y: fy }; M.data[I(fx, fy)] = -2; }
+  M.data[I(cx, cy)] = -11;
+  for (let x = 0; x < MW; x++) for (let y = 0; y < MH; y++) {
+    if (M.tile[I(x, y)] === GRASS && !(M.far && x === M.far.x && y === M.far.y - 1) && octaves(s2, x * 10 + xo0, y * 10 + yo0) > 0) M.tile[I(x, y)] = DECOR;
+    if (M.tile[I(x, y)] !== LEVEL) continue;
+    const v = M.data[I(x, y)];
+    M.levels.push({ x, y, v, mark: v === -11 ? "S" : v === -2 ? "X" : v === -1 ? "?" : v === -3 ? "#" : v > 0 ? String(v) : "·", enter: v !== 0 && v > -10, count: M.count[I(x, y)] });
+  }
+  const rank = l => (l.v > 0 ? l.v : l.v === -3 ? 100 : l.v === -1 ? 200 : 300);
+  M.enter = M.levels.filter(l => l.enter).sort((a, b) => rank(a) - rank(b) || a.x - b.x || a.y - b.y);
+  return M;
+}
+// The eight worlds of a game: each world's seed is the next number of the generator that made the map before it.
+const worldCache = new Map();
+function worldsOf(seedText) {
+  if (worldCache.has(seedText)) return worldCache.get(seedText);
+  let r = RNG(hashString(seedText)); const out = [];
+  for (let w = 0; w < 8; w++) { const M = makeMap(r.u32()); M.world = w + 1; r = M.rng; out.push(M); }
+  if (worldCache.size > 40) worldCache.clear();
+  worldCache.set(seedText, out);
+  return out;
+}
+// What the map passes to the level generator for the level at (x, y).
+function levelInputs(M, l) {
+  const seed = (Math.imul(Math.imul(M.seed, l.x), l.y) + l.x * 31871 + l.y * 21871) >>> 0;
+  let type = 0, d = M.world, bonus = 0;
+  const under = l.v > 1 && RNG((M.seed + l.x * 313211 + l.y * 534321) >>> 0).int(3) === 0;
+  if (under) type = 1;
+  if (l.v < 0) { type = 2; bonus = l.v === -2 ? 2 : l.v === -3 ? 1 : 0; d += bonus; }
+  return { seed, type, d, bonus, under, name: M.world + "-" + l.mark };
+}
+// Backgrounds: two skylines whose height changes from column to column, from a stream of their own.
+function makeBackdrop(stream, cols) {
+  const r = RNG(stream), layer = (range, offs, wide) => {
+    const out = []; let h = offs + r.int(range);
+    for (let x = 0; x < cols; x += wide) { let n = h; while (n === h) n = offs + r.int(range); h = n; out.push(h); }
+    return { wide, h: out };
+  };
+  return [layer(4, 7, 4), layer(5, 3, 3)];
+}
+const MAP_N = 1000;
+let mapStatCache = null;
+function mapStats() {                                    // how often this page's maps pass the game's test, computed here
+  if (mapStatCache) return mapStatCache;
+  const c = { n: MAP_N, ok: 0, retry: 0, odd: 0, levels: 0 };
+  for (let i = 0; i < MAP_N; i++) {
+    const M = makeMap(hashString("map/" + i));
+    if (M.ok) { c.ok++; c.levels += M.levels.length; } else if (M.start) c.retry++; else c.odd++;
+  }
+  return (mapStatCache = c);
+}
+
+// ---------------------------------------------------------------------------
+// Steps and state
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Mix", "Five kinds of segment, weighted by one number",
+    "A level is a row of segments of five kinds: straight ground, hills, tubes, jumps and cannons. Straight ground weighs 20 and hills 10 at every difficulty; tubes weigh 2 + d, jumps 2 × d and cannons 5 × d − 10, where a negative weight counts as 0, so cannons start at difficulty 3. Underground levels and castles have no hills. Move the difficulty: no piece changes, only the mix does."],
+  ["One pass", "One pass, from left to right",
+    "Every level starts with a safe straight of 10 to 14 tiles. Then segments are added one after another while the level is shorter than 256 of its 320 tiles: each draws its kind by weight, and its own ground height on the bottom four rows. No segment looks at the one before it, so the ground steps up or down by up to 3 tiles where two meet. Move the slider, or press Play, to add the segments one by one."],
+  ["Builders", "Five builders, each with its bounds",
+    "Each kind has a short builder that draws its sizes from fixed ranges. Straight ground is 2 to 11 tiles. Hills are 10 to 19 tiles, with stacked hills 3 to 7 wide, each top 2 to 4 above the last. Tubes are 2 wide and 2 or 3 tall, 1 to 4 apart; a jump is a gap of 2 or 3 between two runs of 2 to 5, with stairs one time in three; cannons are 1 to 4 tall and 2 to 5 apart. Whether a level can be finished rests on these bounds alone."],
+  ["Enemies", "Enemies along lines",
+    "Enemies are laid along lines: each tile of a line gets one with a chance of (d + 1) in 35, and it has wings with a chance of d in 35. Its kind is one of three at difficulties 1 and 2, and one of four from 3. Lines lie only on the ground of hill segments, on hilltops and on decorated stretches, and those get rarer as tubes, jumps and cannons take a larger share. So the number of enemies in a level, counted here over 200 levels, grows more slowly than the chance per tile."],
+  ["Decoration", "Coins and blocks over a stretch",
+    "A straight segment longer than 5 tiles is decorated, and one time in four a hill is, on its top. The stretch gets a line of enemies, a row of coins 2 tiles above the ground and a row of blocks 4 tiles above it. Each row is cut short by 1 to 4 tiles at each end, and left out if fewer than 2 coins or 3 blocks would remain. The slider goes through the decorated stretches of this level."],
+  ["End, ceiling", "A flat end, and a ceiling by type",
+    "Where the segments stop, the rest of the level is flat ground at a height of its own, 46 to 64 tiles long, and the exit stands 8 tiles into it. Underground levels and castles then get a solid first column and, from column 5 on, a ceiling 1 to 4 tiles deep, with a new depth drawn every 5 to 8 columns. Switch the type to see it."],
+  ["Last pass", "One plain tile, then a pass for the edges",
+    "Every builder writes ground, ceiling and wall as one plain tile. A last pass marks each corner of the grid as solid when the four tiles around it are all ground, and then gives each ground tile an edge, a corner or a fill tile from its four corners. So no builder has to know what stands next to its segment. Hills, tubes, cannons, stairs, coins and blocks are other tiles and stay as they are."],
+  ["World map", "A world map gives each level its inputs",
+    "Each of the eight worlds has a map. A tile is water where one noise field minus another is positive; up to 12 levels are placed on a lattice, on grass only, and each is joined to the nearest level already joined by a road with one bend. A walk from the first dead end numbers the levels and turns some into castles, and the dead end it counts as farthest is the world's last castle. A level's seed comes from the world's seed and its place on the map; its difficulty is the world's number, plus 1 or 2 for a castle. Click a level."],
+  ["Same level", "Same place, same level",
+    "Losing a life returns the player to the map, and entering the same place builds the level again from the same seed: every tile and every enemy is the same. The backgrounds are not. They come from a generator without a fixed seed, so they change with every visit. Here the number of the visit stands in for that unseeded stream."],
+  ["Retry", "A retry from the same seed",
+    "The map has one test: if the walk finds no second dead end, there is no last castle, and the map is made again. But the retry starts from the same seed, and nothing limits the tries, so it would build the same map and fail in the same way. A retry needs a seed of its own and a limit. The third map shows what a new seed gives; that one is this page's addition, not the game's."],
+  ["One dial", "Difficulty is the only dial",
+    "The same seed at difficulties 1, 5 and 10. A gap is 2 or 3 tiles wide, a tube 2 or 3 tall and a hill 3 to 7 wide at every difficulty: only how often each kind comes changes, and how often enemies do. The 2006 code never tests a level. Of the 2009 Mario AI Competition, whose levels came from this generator, Togelius, Karakovskiy and Baumgarten wrote that “all the levels could be cleared by constantly running right and jumping at the right moments”."],
+];
+const S = { MIX: 0, PASS: 1, PIECES: 2, ENEMIES: 3, DECO: 4, END: 5, FIX: 6, MAP: 7, SAME: 8, RETRY: 9, DIAL: 10 };
+const DEFAULTS = { seed: "lantern", step: 1, d: 3, type: 0, pos: 40, built: 6, sample: 1, world: 1, pick: 1, visit: 2, inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0
+const PIECE_W = [13, 21, 16, 15, 13];
+const levelCache = new Map();
+function level(seed, d, type) {
+  const key = seed + "|" + d + "|" + type;
+  if (!levelCache.has(key)) { if (levelCache.size > 60) levelCache.clear(); levelCache.set(key, makeLevel(seed, d, type)); }
+  return levelCache.get(key);
+}
+function derive(P) {
+  const seed = hashString(P.seed), s = P.step, D = { seed, W: weightsOf(P.d, P.type) };
+  if (s === S.MIX || s === S.ENEMIES || s === S.DIAL) D.stats = statsFor(P.type);
+  if (s === S.PASS) { D.L0 = makeLevel(seed, P.d, P.type, 0); D.built = clamp(P.built, 0, D.L0.segs.length); }
+  if (s === S.ENEMIES || s === S.DECO || s === S.END || s === S.FIX) D.L = level(seed, P.d, P.type);
+  if (s === S.PIECES) D.pieces = PIECE_W.map((w, k) => makePiece(hashString(P.seed + "/piece/" + k + "/" + P.sample), k, P.d, w));
+  if (s === S.MAP || s === S.SAME || s === S.RETRY) {
+    D.worlds = worldsOf(P.seed); D.M = D.worlds[P.world - 1]; D.picks = D.M.enter || [];
+    D.pick = clamp(P.pick, 1, Math.max(1, D.picks.length)); D.sel = D.picks[D.pick - 1] || null;
+    if (D.sel) { D.inp = levelInputs(D.M, D.sel); D.L = level(D.inp.seed, D.inp.d, D.inp.type); }
+  }
+  if (s === S.SAME && D.sel) {
+    const again = makeLevel(D.inp.seed, D.inp.d, D.inp.type); let same = 0;
+    for (let i = 0; i < again.t.length; i++) if (again.t[i] === D.L.t[i] && again.a[i] === D.L.a[i]) same++;
+    D.sameCells = same; D.sameEnemies = again.enemies.size === D.L.enemies.size && [...again.enemies.keys()].every(k => D.L.enemies.has(k));
+    D.bg1 = makeBackdrop(hashString("visit/1/" + D.inp.seed), LW); D.bg2 = makeBackdrop(hashString("visit/" + P.visit + "/" + D.inp.seed), LW);
+    let diff = 0, all = 0;
+    for (let l = 0; l < 2; l++) for (let i = 0; i < D.bg1[l].h.length; i++) { all++; if (D.bg1[l].h[i] !== D.bg2[l].h[i]) diff++; }
+    D.bgDiff = diff; D.bgAll = all;
+  }
+  if (s === S.RETRY) {
+    D.again = makeMap(D.M.seed); D.other = makeMap((D.M.seed + 1) >>> 0); D.mapStats = mapStats();
+    let same = 0; for (let i = 0; i < MW * MH; i++) if (D.again.tile[i] === D.M.tile[i] && D.again.data[i] === D.M.data[i]) same++;
+    D.sameTiles = same;
+  }
+  if (s === S.DIAL) D.rows = [1, 5, 10].map(d => level(seed, d, P.type));
+  return D;
+}
+
+// ---------------------------------------------------------------------------
+// Drawing. Text is drawn at its real size, so a narrow page gets a narrower, taller picture instead of a scaled-down one.
+// Every colour and shape is this page's own: plain blocks and simple marks, none of the game's art.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f7f5ef", face: "#ffffff", ink: "#1f2328", muted: "#676e79", line: "#e0dbce", soft: "#ece8dc", edge: "#b9b19c", accent: "#2b6cb0", on: "#ffffff", ok: "#2f8f4e", warn: "#c0392b", hot: "#b8770a",
+    kinds: ["#7f8898", "#4f9d5b", "#2f7fc4", "#d97f12", "#b0478f", "#d3cdbb", "#d3cdbb"], bandInk: "#ffffff", lineBand: "rgba(43,108,176,.30)",
+    sky: ["#dcedf8", "#e4e7ee", "#eee7e4"], far: ["#c9e0ee", "#d6dae4", "#e2d8d4"], near: ["#b4d3e6", "#c6ccd9", "#d5c8c3"],
+    ground: ["#a8713d", "#5d7896", "#807c84"], rim: ["#5aa84f", "#a9c3dc", "#c3bec6"], gline: ["#8a5a2e", "#4a627c", "#67646b"],
+    hill: "#8fcb7d", hillTop: "#b9e3a8", hillEdge: "#4c8f42", tube: "#2f8f83", tubeCap: "#4cbcac", tubeEdge: "#1d6259", cannon: "#4a4f5c", cannonLt: "#9aa0ad",
+    stair: "#c59a5a", stairEdge: "#8a6a38", coin: "#f2c230", coinEdge: "#a87908", block: "#de9548", blockEdge: "#8f5318", enemy: "#c0392b", enemyEdge: "#6f1a12", plant: "#7a3fb0",
+    water: "#9cc9ee", grass: "#cfe6bb", decor: "#8dbf73", road: "#e9d28f", roadEdge: "#b89a4a" },
+  dark: { bg: "#1a1c22", face: "#262a33", ink: "#e6e8eb", muted: "#a2a9b3", line: "#2c313a", soft: "#272b34", edge: "#6b7180", accent: "#6fa8f0", on: "#0d1117", ok: "#62c487", warn: "#f0766c", hot: "#f0b450",
+    kinds: ["#8a93a3", "#5fb36c", "#5b9fe0", "#f0a444", "#d274b4", "#4a4f5a", "#4a4f5a"], bandInk: "#0d1117", lineBand: "rgba(111,168,240,.34)",
+    sky: ["#1b2a3a", "#191c24", "#231d1f"], far: ["#22364a", "#20242e", "#2c2427"], near: ["#2a425a", "#282d39", "#362c30"],
+    ground: ["#93633a", "#4a6482", "#6a676e"], rim: ["#55a44b", "#8fb0cf", "#aaa5ad"], gline: ["#6f4925", "#384d66", "#525057"],
+    hill: "#3f8139", hillTop: "#62a858", hillEdge: "#27562a", tube: "#2a8a7e", tubeCap: "#45b5a5", tubeEdge: "#17534b", cannon: "#9aa0ad", cannonLt: "#30343d",
+    stair: "#b38a50", stairEdge: "#6f5429", coin: "#f2c230", coinEdge: "#8a6406", block: "#d98a3a", blockEdge: "#7a4514", enemy: "#ff8076", enemyEdge: "#7a1f16", plant: "#c79bf0",
+    water: "#254a6e", grass: "#2f4a2c", decor: "#4f7a45", road: "#a89358", roadEdge: "#6f5f33" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+function setFont(ctx, size, bold, mono) { ctx.font = (bold ? "600 " : "") + size + "px " + (mono ? MONO : SANS); }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+function T(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold, o.mono);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function para(ctx, s, x, y, w, o) {      // a paragraph, wrapped to a width; returns the y under it
+  setFont(ctx, o.size || 12, o.bold, o.mono);
+  const lh = o.lh || Math.round((o.size || 12) * 1.35);
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T(ctx, line, x, y + lh / 2, o); y += lh; line = word; setFont(ctx, o.size || 12, o.bold, o.mono); } else line = next;
+  }
+  if (line) { T(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function box(ctx, x, y, w, h, fill, stroke, width, r, dash) {
+  ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, r == null ? 4 : r);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash); ctx.stroke(); }
+  ctx.restore();
+}
+const head = (ctx, pal, s, x, y, w) => { T(ctx, s, x, y + 7, { size: 11.5, bold: true, color: pal.ink, max: w }); return y + 18; };
+const note = (ctx, pal, s, x, y, w, o) => para(ctx, s, x, y, w, { size: 11, color: pal.muted, ...(o || {}) });
+function kv(ctx, pal, label, value, x, y, w) {
+  const vw = T(ctx, value, x + w, y + 8, { size: 11.5, color: pal.ink, align: "right", max: w * 0.66 });
+  T(ctx, label, x, y + 8, { size: 11.5, color: pal.muted, max: w - vw - 8 });
+  return y + 17;
+}
+function bracket(ctx, pal, x1, x2, y, label, colour, above) {       // a measure with ticks at both ends and its label
+  seg(ctx, x1 + 0.5, y, x2 - 0.5, y, colour, 1.5); seg(ctx, x1 + 0.5, y - 3, x1 + 0.5, y + 3, colour, 1.5); seg(ctx, x2 - 0.5, y - 3, x2 - 0.5, y + 3, colour, 1.5);
+  if (label) T(ctx, label, (x1 + x2) / 2, y + (above ? -8 : 9), { size: 10.5, color: colour, align: "center", bold: true });
+}
+const kindInk = (pal, k) => (k >= 5 ? pal.ink : pal.bandInk);
+
+// One tile. Ground is one plain block before the last pass; after it, each quarter of a ground tile is drawn
+// as fill where its corner is solid and as rim where it is not.
+function tilePaint(ctx, pal, g, x, y, px, py, ts, fixed) {
+  const i = y * g.w + x, k = g.t[i], a = g.a[i], ty = g.type || 0;
+  if (!k) return;
+  if (k === GROUND) {
+    const m = fixed && g.c ? g.c[i] : 0;
+    ctx.fillStyle = pal.ground[ty]; ctx.fillRect(px, py, ts, ts);
+    if (!fixed || m === 0) { if (ts >= 7) { ctx.strokeStyle = pal.gline[ty]; ctx.lineWidth = 1; ctx.strokeRect(px + 0.5, py + 0.5, ts - 1, ts - 1); } return; }
+    if (cornerClass(m) === 1) return;
+    const h1 = Math.floor(ts / 2), h2 = ts - h1;
+    ctx.fillStyle = pal.rim[ty];
+    if (!(m & 1)) ctx.fillRect(px, py, h1, h1);
+    if (!(m & 2)) ctx.fillRect(px + h1, py, h2, h1);
+    if (!(m & 4)) ctx.fillRect(px, py + h1, h1, h2);
+    if (!(m & 8)) ctx.fillRect(px + h1, py + h1, h2, h2);
+  } else if (k === HILL) {
+    const e = Math.max(1, Math.round(ts * 0.15));
+    ctx.fillStyle = pal.hill; ctx.fillRect(px, py, ts, ts);
+    if (a & 4) { ctx.fillStyle = pal.hillTop; ctx.fillRect(px, py, ts, Math.max(2, Math.round(ts * 0.3))); }
+    ctx.fillStyle = pal.hillEdge;
+    if (a & 1) ctx.fillRect(px, py, e, ts);
+    if (a & 2) ctx.fillRect(px + ts - e, py, e, ts);
+    if (a & 8) ctx.fillRect(a & 1 ? px : px + ts - Math.round(ts * 0.45), py, Math.round(ts * 0.45), Math.round(ts * 0.45));
+  } else if (k === TUBE) {
+    const right = a & 1, cap = a & 2, inset = cap || ts < 7 ? 0 : Math.max(1, Math.round(ts * 0.12)), e = Math.max(1, Math.round(ts * 0.15));
+    ctx.fillStyle = cap ? pal.tubeCap : pal.tube; ctx.fillRect(right ? px : px + inset, py, ts - inset, ts);
+    ctx.fillStyle = pal.tubeEdge; ctx.fillRect(right ? px + ts - inset - e : px + inset, py, e, ts);
+    if (cap && ts >= 7) ctx.fillRect(px, py + ts - 1, ts, 1);
+  } else if (k === CANNON) {
+    ctx.fillStyle = pal.cannon;
+    if (a === 1) ctx.fillRect(px + Math.round(ts * 0.22), py, ts - 2 * Math.round(ts * 0.22), ts); else ctx.fillRect(px, py, ts, ts);
+    if (a === 0 && ts >= 6) { ctx.fillStyle = pal.cannonLt; ctx.beginPath(); ctx.arc(px + ts / 2, py + ts / 2, ts * 0.24, 0, 7); ctx.fill(); }
+  } else if (k === STAIR) {
+    ctx.fillStyle = pal.stair; ctx.fillRect(px, py, ts, ts);
+    if (ts >= 7) { ctx.strokeStyle = pal.stairEdge; ctx.lineWidth = 1; ctx.strokeRect(px + 0.5, py + 0.5, ts - 1, ts - 1); }
+  } else if (k === COIN) {
+    ctx.fillStyle = pal.coin; ctx.beginPath(); ctx.arc(px + ts / 2, py + ts / 2, Math.max(1.5, ts * 0.32), 0, 7); ctx.fill();
+    if (ts >= 9) { ctx.strokeStyle = pal.coinEdge; ctx.lineWidth = 1; ctx.stroke(); }
+  } else if (k === BLOCK) {
+    ctx.fillStyle = pal.block; ctx.fillRect(px, py, ts, ts);
+    if (ts >= 7) { ctx.strokeStyle = pal.blockEdge; ctx.lineWidth = 1; ctx.strokeRect(px + 0.5, py + 0.5, ts - 1, ts - 1); }
+    if (ts >= 12 && a < 4) {                              // the five block tiles, told apart by a mark of this page's own
+      const cx = px + ts / 2, cy = py + ts / 2, q = ts * 0.2;
+      ctx.fillStyle = ctx.strokeStyle = pal.blockEdge; ctx.lineWidth = 1.5;
+      if (a < 2) { ctx.beginPath(); ctx.arc(cx, cy, a ? q * 1.3 : q * 0.8, 0, 7); if (a) ctx.stroke(); else ctx.fill(); }
+      else { ctx.beginPath(); ctx.moveTo(cx - q, cy); ctx.lineTo(cx + q, cy); if (a === 3) { ctx.moveTo(cx, cy - q); ctx.lineTo(cx, cy + q); } ctx.stroke(); }
+    }
+  }
+}
+// Enemies as plain shapes: a circle, a square, a triangle and a spiked diamond; two strokes for wings.
+function enemyPaint(ctx, pal, kind, wings, cx, cy, ts) {
+  const r = Math.max(2, ts * 0.4);
+  ctx.save(); ctx.fillStyle = pal.enemy; ctx.strokeStyle = pal.enemyEdge; ctx.lineWidth = 1; ctx.beginPath();
+  if (kind === 0) ctx.arc(cx, cy, r, 0, 7);
+  else if (kind === 1) ctx.rect(cx - r * 0.85, cy - r * 0.85, r * 1.7, r * 1.7);
+  else if (kind === 2) { ctx.moveTo(cx, cy - r); ctx.lineTo(cx + r, cy + r * 0.85); ctx.lineTo(cx - r, cy + r * 0.85); ctx.closePath(); }
+  else for (let i = 0; i < 8; i++) { const q = i * Math.PI / 4, rr = i % 2 ? r * 0.55 : r * 1.1; ctx[i ? "lineTo" : "moveTo"](cx + Math.sin(q) * rr, cy - Math.cos(q) * rr); }
+  ctx.closePath(); ctx.fill(); if (ts >= 9) ctx.stroke();
+  if (wings) {
+    ctx.strokeStyle = pal.ink; ctx.lineWidth = ts >= 9 ? 1.5 : 1; ctx.beginPath();
+    ctx.moveTo(cx - r * 0.5, cy - r * 0.9); ctx.lineTo(cx - r * 1.3, cy - r * 1.8); ctx.moveTo(cx + r * 0.5, cy - r * 0.9); ctx.lineTo(cx + r * 1.3, cy - r * 1.8); ctx.stroke();
+  }
+  ctx.restore();
+}
+function plantPaint(ctx, pal, cx, topY, ts) {             // the enemy a tube can hold: a stalk with a head, this page's mark
+  ctx.save(); ctx.strokeStyle = ctx.fillStyle = pal.plant; ctx.lineWidth = Math.max(1, ts * 0.15);
+  ctx.beginPath(); ctx.moveTo(cx, topY); ctx.lineTo(cx, topY - ts * 0.5); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, topY - ts * 0.7, Math.max(1.5, ts * 0.32), 0, 7); ctx.fill(); ctx.restore();
+}
+function backdropPaint(ctx, pal, bd, ty, x, y, ts, c0, cols, rows) {
+  [pal.far[ty], pal.near[ty]].forEach((colour, l) => {
+    const L = bd[l]; ctx.fillStyle = colour;
+    for (let i = Math.floor(c0 / L.wide); i * L.wide < c0 + cols && i < L.h.length; i++) ctx.fillRect(x + (i * L.wide - c0) * ts, y + (rows - L.h[i]) * ts, L.wide * ts, L.h[i] * ts);
+  });
+}
+function segBand(ctx, pal, g, x, y, ts, c0, cols, upto, h) {
+  for (const s of g.segs) {
+    if (s.x + s.len <= c0 || s.x >= c0 + cols || s.x >= upto) continue;
+    const a = Math.max(s.x, c0), b = Math.min(s.x + s.len, c0 + cols), w = (b - a) * ts - 1, px = x + (a - c0) * ts;
+    ctx.fillStyle = pal.kinds[s.kind]; ctx.fillRect(px, y, w, h);
+    if (h < 10) continue;
+    setFont(ctx, 9.5, true);
+    const name = KIND_NAMES[s.kind], label = ctx.measureText(name).width <= w - 4 ? name : w >= 9 ? name[0] : "";
+    if (label) T(ctx, label, px + w / 2, y + h / 2 + 0.5, { size: 9.5, bold: true, color: kindInk(pal, s.kind), align: "center" });
+  }
+}
+// A window on a level: columns c0 to c0 + cols - 1 at ts pixels a tile. Returns the y under it.
+function drawWindow(ctx, pal, g, x, y, ts, c0, cols, o) {
+  o = o || {};
+  const w = cols * ts, h = g.h * ts, upto = o.upto == null ? g.w : o.upto, ty = g.type || 0, last = Math.min(c0 + cols, g.w);
+  if (o.band) { segBand(ctx, pal, g, x, y, ts, c0, cols, upto, o.band); y += o.band + 2; }
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  ctx.fillStyle = pal.sky[ty]; ctx.fillRect(x, y, w, h);
+  if (o.backdrop) backdropPaint(ctx, pal, o.backdrop, ty, x, y, ts, c0, cols, g.h);
+  for (let cx = c0; cx < Math.min(last, upto); cx++) for (let r = 0; r < g.h; r++) tilePaint(ctx, pal, g, cx, r, x + (cx - c0) * ts, y + r * ts, ts, o.fixed !== false);
+  if (o.lines) { ctx.fillStyle = pal.lineBand; for (const l of g.lines) if (l.x1 > c0 && l.x0 < last) ctx.fillRect(x + (l.x0 - c0) * ts, y + l.y * ts, (l.x1 - l.x0) * ts, ts); }
+  if (g.exit && g.exit.x >= c0 && g.exit.x < last) {      // the exit: a pole with a flag, this page's mark
+    const ex = x + (g.exit.x - c0 + 0.5) * ts, ey = y + g.exit.y * ts;
+    seg(ctx, ex, ey, ex, ey - ts * 5, pal.ink, Math.max(1.5, ts * 0.2));
+    ctx.fillStyle = pal.warn; ctx.beginPath(); ctx.moveTo(ex, ey - ts * 5); ctx.lineTo(ex + ts * 2, ey - ts * 4.2); ctx.lineTo(ex, ey - ts * 3.4); ctx.closePath(); ctx.fill();
+  }
+  if (o.enemies !== false) {
+    for (const e of g.enemies.values()) if (e.x >= c0 && e.x < Math.min(last, upto)) enemyPaint(ctx, pal, e.kind, e.wings, x + (e.x - c0 + 0.5) * ts, y + (e.y + 0.5) * ts, ts);
+    for (const s of g.segs) if (s.tubes && s.x < upto) for (const t of s.tubes) if (t.plant && t.x + 1 >= c0 && t.x < last) plantPaint(ctx, pal, x + (t.x + 1 - c0) * ts, y + t.top * ts, ts);
+  }
+  if (o.inside) for (const s of g.segs) if (s.x > c0 && s.x < Math.min(last, upto)) seg(ctx, x + (s.x - c0) * ts + 0.5, y, x + (s.x - c0) * ts + 0.5, y + h, pal.ink, 1, [3, 3]);
+  if (o.corners && g.solid) {                             // the corners of the last pass: filled where solid
+    for (let cy = 0; cy <= g.h; cy++) for (let cx = c0; cx <= last; cx++) {
+      const sol = g.solid[cy * (g.w + 1) + cx], near = at(g, cx - 1, cy - 1) === GROUND || at(g, cx, cy - 1) === GROUND || at(g, cx - 1, cy) === GROUND || at(g, cx, cy) === GROUND;
+      if (!near) continue;
+      ctx.beginPath(); ctx.arc(x + (cx - c0) * ts, y + cy * ts, sol ? 2 : 1.6, 0, 7);
+      if (sol) { ctx.fillStyle = pal.ink; ctx.fill(); } else { ctx.fillStyle = pal.face; ctx.fill(); ctx.strokeStyle = pal.ink; ctx.lineWidth = 1; ctx.stroke(); }
+    }
+  }
+  ctx.restore();
+  ctx.strokeStyle = pal.edge; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+  y += h;
+  if (o.ruler) {
+    for (let cx = Math.ceil(c0 / 10) * 10; cx < last; cx += 10) {
+      const px = x + (cx - c0) * ts;
+      seg(ctx, px + 0.5, y, px + 0.5, y + 3, pal.edge, 1);
+      if (px + 14 < x + w) T(ctx, String(cx), px + 3, y + 8, { size: 9.5, color: pal.muted });
+    }
+    y += 14;
+  }
+  return y;
+}
+// The whole level as a strip: the kinds of the segments on top, then every tile as a small mark.
+function overview(ctx, pal, g, x, y, w, o) {
+  o = o || {};
+  const px = w / g.w, pv = o.pv || 2, upto = o.upto == null ? g.w : o.upto, ty = g.type || 0, hh = g.h * pv;
+  for (const s of g.segs) if (s.x < upto) { ctx.fillStyle = pal.kinds[s.kind]; ctx.fillRect(x + s.x * px, y, Math.max(1, s.len * px - 0.5), 5); }
+  y += 7;
+  ctx.fillStyle = pal.sky[ty]; ctx.fillRect(x, y, w, hh);
+  const colour = [null, pal.ground[ty], pal.hill, pal.tube, pal.cannon, pal.stair, pal.coin, pal.block];
+  for (let cx = 0; cx < Math.min(g.w, upto); cx++) for (let r = 0; r < g.h; r++) { const k = g.t[r * g.w + cx]; if (k) { ctx.fillStyle = colour[k]; ctx.fillRect(x + cx * px, y + r * pv, px + 0.4, pv); } }
+  if (o.enemies) { ctx.fillStyle = pal.enemy; for (const e of g.enemies.values()) ctx.fillRect(x + e.x * px - 0.5, y + e.y * pv - 1, 2.5, 3); }
+  ctx.strokeStyle = pal.edge; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, hh - 1);
+  if (o.frame) { ctx.strokeStyle = pal.accent; ctx.lineWidth = 2; ctx.strokeRect(x + o.frame[0] * px, y - 1, o.frame[1] * px, hh + 2); }
+  let b = y + hh;
+  if (o.marks) {
+    for (const m of o.marks) { const mx = x + m.col * px; seg(ctx, mx, y - 8, mx, b + 3, pal.ink, 1, [3, 2]); T(ctx, m.label, clamp(mx, x + 2, x + w - 2), b + 10, { size: 9.5, color: pal.muted, align: m.col > g.w * 0.9 ? "right" : m.col < g.w * 0.1 ? "left" : "center" }); }
+    b += 16;
+  }
+  return b + 2;
+}
+// The bar of the weights: each kind's range of the draw, with a mark where a draw fell.
+function weightBar(ctx, pal, W, x, y, w, h, draw) {
+  for (let k = 0; k < 5; k++) {
+    if (!W.w[k]) continue;
+    const a = x + W.from[k] / W.total * w, bw = W.w[k] / W.total * w;
+    ctx.fillStyle = pal.kinds[k]; ctx.fillRect(a, y, bw - 1, h);
+    const label = pct(W.w[k] / W.total);
+    setFont(ctx, 10.5, true);
+    if (h >= 14 && ctx.measureText(label).width < bw - 6) T(ctx, label, a + bw / 2, y + h / 2 + 0.5, { size: 10.5, bold: true, color: pal.bandInk, align: "center" });
+  }
+  if (draw != null) {
+    const mx = x + (draw + 0.5) / W.total * w;
+    ctx.fillStyle = pal.ink; ctx.beginPath(); ctx.moveTo(mx, y + h + 1); ctx.lineTo(mx - 5, y + h + 9); ctx.lineTo(mx + 5, y + h + 9); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(mx, y - 1); ctx.lineTo(mx - 5, y - 9); ctx.lineTo(mx + 5, y - 9); ctx.closePath(); ctx.fill();
+  }
+}
+
+function mMix(ctx, pal, D, P, x, y, w, narrow) {
+  const W = D.W, st = D.stats[P.d - 1], lw = narrow ? w : 404, y0 = y;
+  y = head(ctx, pal, "Difficulty " + P.d + ", " + TYPE_NAMES[P.type] + ": the weights add up to " + W.total, x, y, lw);
+  weightBar(ctx, pal, W, x, y + 2, lw, 26);
+  y += 30;
+  for (let k = 0; k <= 5; k++) {                          // the numbers of the draw where one range ends and the next begins
+    if (k < 5 && !W.w[k]) continue;
+    const v = k < 5 ? W.from[k] : W.total, tx = x + v / W.total * lw;
+    T(ctx, String(v), clamp(tx, x, x + lw), y + 6, { size: 9.5, color: pal.muted, align: v === 0 ? "left" : v === W.total ? "right" : "center" });
+  }
+  y += 16;
+  y = note(ctx, pal, "A segment draws a whole number from 0 to " + (W.total - 1) + " and takes the kind whose range holds it.", x, y, lw) + 8;
+  const cF = x + (narrow ? 118 : 138), cW = x + lw - (narrow ? 132 : 150), cS = x + lw - (narrow ? 74 : 84), cM = x + lw;
+  T(ctx, "Kind", x + 17, y + 6, { size: 10, color: pal.muted, bold: true }); T(ctx, "Weight", cW, y + 6, { size: 10, color: pal.muted, bold: true, align: "right" });
+  T(ctx, "Share", cS, y + 6, { size: 10, color: pal.muted, bold: true, align: "right" }); T(ctx, "Of columns*", cM, y + 6, { size: 10, color: pal.muted, bold: true, align: "right" });
+  y += 16;
+  for (let k = 0; k < 5; k++) {
+    seg(ctx, x, y - 0.5, x + lw, y - 0.5, pal.line, 1);
+    const off = !W.w[k], ink = off ? pal.muted : pal.ink;
+    ctx.fillStyle = pal.kinds[k]; ctx.globalAlpha = off ? 0.35 : 1; ctx.fillRect(x, y + 4, 11, 11); ctx.globalAlpha = 1;
+    T(ctx, KIND_LONG[k], x + 17, y + 10, { size: 11.5, color: ink, max: cF - x - 20 });
+    T(ctx, k === 1 && P.type ? "0 here" : FORMULAS[k], cF, y + 10, { size: 11.5, color: pal.muted, max: cW - cF - 30 });
+    T(ctx, String(W.w[k]), cW, y + 10, { size: 11.5, color: ink, align: "right", bold: true });
+    T(ctx, pct(W.w[k] / W.total), cS, y + 10, { size: 11.5, color: ink, align: "right", bold: true });
+    T(ctx, pct(st.colShare[k]), cM, y + 10, { size: 11.5, color: ink, align: "right" });
+    y += 20;
+  }
+  y = note(ctx, pal, "* The share of a level's columns that each kind fills, mean of " + STAT_N + " levels built here. A hill segment is long and a jump is short, so the two shares differ.", x, y + 5, lw);
+  // every difficulty at once
+  const cx = narrow ? x : x + lw + 34, cw = narrow ? w : w - lw - 34, ch = narrow ? 130 : 200;
+  let cy = narrow ? y + 12 : y0;
+  cy = head(ctx, pal, "The shares at every difficulty", cx, cy, cw) + 2;
+  const colW = Math.floor(cw / 10), bw = colW - 5;
+  for (let d = 1; d <= 10; d++) {
+    const Wd = weightsOf(d, P.type), bx = cx + (d - 1) * colW;
+    let by = cy + ch;
+    for (let k = 0; k < 5; k++) { const hh = Wd.w[k] / Wd.total * ch; ctx.fillStyle = pal.kinds[k]; ctx.fillRect(bx, by - hh, bw, Math.max(0, hh - 1)); by -= hh; }
+    if (d === P.d) { ctx.strokeStyle = pal.ink; ctx.lineWidth = 2; ctx.strokeRect(bx - 2, cy - 2, bw + 4, ch + 3); }
+    T(ctx, String(d), bx + bw / 2, cy + ch + 10, { size: 10.5, color: d === P.d ? pal.ink : pal.muted, bold: d === P.d, align: "center" });
+  }
+  T(ctx, "difficulty", cx + (colW * 10 - 5) / 2, cy + ch + 24, { size: 10, color: pal.muted, align: "center" });
+  cy = note(ctx, pal, (P.type ? "No hills in an " + (P.type === 1 ? "underground level" : "castle").replace(/^c/, "c") + ". " : "") + "Cannons weigh 5 × d − 10: nothing below difficulty 3, then the fastest-growing share.", cx, cy + ch + 36, cw);
+  return Math.max(y, cy) + 4;
+}
+
+function mPass(ctx, pal, D, P, x, y, w, narrow) {
+  const g = D.L0, n = g.segs.length, k = D.built, lastS = k ? g.segs[k - 1] : null, headX = lastS ? lastS.x + lastS.len : 0;
+  const ts = 10, cols = Math.floor(w / ts), c0 = clamp(headX - cols + 12, 0, LW - cols), ww = cols * ts;
+  T(ctx, "The whole level, 320 columns" + (narrow ? "" : "; the frame is the part shown below"), x, y + 6, { size: 10.5, color: pal.muted, max: ww });
+  y = overview(ctx, pal, g, x, y + 14, ww, { upto: headX, frame: [c0, cols], marks: [{ col: SEG_STOP, label: narrow ? "256" : "256: no segment starts after this" }, { col: LW, label: "320" }] });
+  const wy = y + 4;
+  y = drawWindow(ctx, pal, g, x, wy, ts, c0, cols, { band: 14, upto: headX, ruler: true, fixed: false, inside: P.inside });
+  if (k < n) {
+    const hx = x + (headX - c0) * ts;
+    seg(ctx, hx + 0.5, wy + 16, hx + 0.5, wy + 16 + LH * ts, pal.accent, 2);
+    T(ctx, "the next segment starts here", Math.min(hx + 6, x + ww - 150), wy + 26, { size: 10.5, bold: true, color: pal.accent });
+  }
+  y += 4;
+  const tw = narrow ? w : w - 250;
+  if (!lastS) y = note(ctx, pal, "Nothing is placed yet. Move the slider to add the first segment.", x, y, tw, { color: pal.ink });
+  else if (lastS.kind === START) y = note(ctx, pal, "Segment 1 of " + n + " is always a safe straight, 10 to 14 tiles: here " + lastS.len + ", with ground " + (LH - lastS.top) + " thick, no enemies and no decoration. No kind is drawn for it.", x, y, tw, { color: pal.ink });
+  else {
+    y = note(ctx, pal, "Segment " + k + " of " + n + " drew " + lastS.draw + ", from 0 to " + (g.weights.total - 1) + ": " + KIND_NAMES[lastS.kind] + ". It is " + plural(lastS.len, "tile") + " long, on ground " + (LH - lastS.top) + " thick. The level is now " + headX + " long"
+      + (k === n ? ", 256 or more, so no more segments are added." : "."), x, y, tw, { color: pal.ink });
+    const bx = narrow ? x : x + w - 236, by = narrow ? y + 6 : y - 30, bw = narrow ? w : 236;
+    weightBar(ctx, pal, g.weights, bx, by, bw, 14, lastS.draw);
+    if (narrow) y = by + 26;
+  }
+  return y + 6;
+}
+
+const PIECE_TEXT = [
+  "2 to 11 tiles. One longer than 5 is decorated (step 5).",
+  "10 to 19 tiles. Hills 3 to 7 wide, each top 2 to 4 above the last. Overground only.",
+  "5 to 14 tiles. Tubes 2 wide, 2 or 3 tall, 1 to 4 apart.",
+  "A gap of 2 or 3 between two runs of 2 to 5. Stairs one time in three.",
+  "2 to 11 tiles. Cannons 1 to 4 tall, 2 to 5 apart.",
+];
+const listOf = a => (a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]);
+const heights = (list, top) => listOf([...new Set(list.map(t => top - t.top))].sort((a, b) => a - b));
+function pieceFacts(s) {
+  if (s.kind === STRAIGHT) return s.len + " tiles" + (s.len > 5 ? ", decorated" : ", bare");
+  if (s.kind === HILLS) return s.len + " tiles, " + (s.hills.length ? plural(s.hills.length, "hill") + ", " + listOf(s.hills.map(h => h.l)) + " wide" : "no hill");
+  if (s.kind === TUBES) return s.len + " tiles, " + (s.tubes.length ? plural(s.tubes.length, "tube") + ", " + heights(s.tubes, s.top) + " tall" : "no tube");
+  if (s.kind === JUMP) return "runs of " + s.run + ", a gap of " + s.gap + (s.stairs ? ", with stairs" : "");
+  return s.len + " tiles, " + (s.cannons.length ? plural(s.cannons.length, "cannon") + ", " + heights(s.cannons, s.top) + " tall" : "no cannon");
+}
+function mPieces(ctx, pal, D, P, x, y, w, narrow) {
+  const ts = 8, gap = narrow ? 8 : 14;
+  const rows = narrow ? [[0, 1], [2, 3, 4]] : [[0, 1, 2, 3, 4]];
+  for (const row of rows) {
+    let px = x, bottom = y;
+    for (const k of row) {
+      const g = D.pieces[k], s = g.segs[0], cw = PIECE_W[k] * ts;
+      ctx.fillStyle = pal.kinds[k]; ctx.fillRect(px, y, cw, 16);
+      T(ctx, KIND_LONG[k], px + cw / 2, y + 8.5, { size: 10.5, bold: true, color: pal.bandInk, align: "center", max: cw - 6 });
+      let by = drawWindow(ctx, pal, g, px, y + 18, ts, 0, PIECE_W[k], { inside: P.inside });
+      bracket(ctx, pal, px + ts, px + (1 + s.len) * ts, by + 6, plural(s.len, "tile"), pal.muted);
+      by = para(ctx, PIECE_TEXT[k], px, by + 24, cw, { size: 10.5, color: pal.ink, lh: 14 });
+      by = para(ctx, "This one: " + pieceFacts(s) + ".", px, by + 4, cw, { size: 10.5, color: pal.muted, lh: 14 });
+      if (k === HILLS && P.type) by = para(ctx, "Left out of this level's type.", px, by + 4, cw, { size: 10.5, color: pal.warn, lh: 14 });
+      bottom = Math.max(bottom, by); px += cw + gap;
+    }
+    y = bottom + 12;
+  }
+  return y - 6;
+}
+
+function mEnemies(ctx, pal, D, P, x, y, w, narrow) {
+  const g = D.L, ts = 10, cols = Math.floor(w / ts), c0 = clamp(P.pos, 0, LW - cols), ww = cols * ts, c = census(g);
+  y = overview(ctx, pal, g, x, y, ww, { enemies: true, frame: [c0, cols] });
+  y = drawWindow(ctx, pal, g, x, y + 2, ts, c0, cols, { band: 12, lines: true, ruler: true, inside: P.inside });
+  T(ctx, "This level: " + plural(c.lineEnemies, "enemy").replace("enemys", "enemies") + " on " + c.lineTiles + " tiles of lines (shaded)" + (narrow ? "" : ", " + c.winged + " with wings, and " + c.plants + " in " + plural(c.tubes, "tube")), x, y + 6, { size: 11, color: pal.ink, max: ww });
+  y += 20;
+  // the chart: bars for the count, a line for the chance, both relative to difficulty 1
+  const st = D.stats, lm = narrow ? 58 : 92, cx = x + lm, cw = ww - lm, ch = narrow ? 84 : 76, gw = cw / 10, top = 5.8, base = y + 14 + ch;
+  ctx.fillStyle = pal.enemy; ctx.fillRect(x, y + 1, 10, 10);
+  let lx = x + 14 + T(ctx, narrow ? "enemies per level, mean of " + STAT_N : "enemies on lines per level, mean of " + STAT_N + " levels built here", x + 14, y + 6, { size: 10.5, color: pal.ink }) + 14;
+  if (narrow) { y += 14; lx = x; }
+  seg(ctx, lx, y + 6, lx + 16, y + 6, pal.ink, 2); ctx.fillStyle = pal.ink; ctx.beginPath(); ctx.arc(lx + 8, y + 6, 3, 0, 7); ctx.fill();
+  T(ctx, "chance per tile, (d + 1) in 35" + (narrow ? "" : " · both as multiples of difficulty 1"), lx + 21, y + 6, { size: 10.5, color: pal.ink, max: x + ww - lx - 21 });
+  const base2 = narrow ? base + 14 : base;
+  for (const m of [1, 3, 5]) { const gy = base2 - m / top * ch; seg(ctx, cx, gy + 0.5, cx + cw, gy + 0.5, pal.line, 1); T(ctx, "×" + m, cx - 6, gy, { size: 9.5, color: pal.muted, align: "right" }); }
+  seg(ctx, cx, base2 + 0.5, cx + cw, base2 + 0.5, pal.edge, 1);
+  ctx.save(); ctx.strokeStyle = pal.ink; ctx.lineWidth = 2; ctx.beginPath();
+  for (let d = 1; d <= 10; d++) { const px = cx + (d - 0.5) * gw, py = base2 - (d + 1) / 2 / top * ch; ctx[d === 1 ? "moveTo" : "lineTo"](px, py); }
+  ctx.stroke(); ctx.restore();
+  for (let d = 1; d <= 10; d++) {
+    const q = st[d - 1], rel = q.lineEnemies / st[0].lineEnemies, px = cx + (d - 0.5) * gw, bw = Math.min(30, gw * 0.5), hh = rel / top * ch;
+    ctx.fillStyle = pal.enemy; ctx.globalAlpha = d === P.d ? 1 : 0.6; ctx.fillRect(px - bw / 2, base2 - hh, bw, hh); ctx.globalAlpha = 1;
+    ctx.fillStyle = pal.ink; ctx.beginPath(); ctx.arc(px, base2 - (d + 1) / 2 / top * ch, 3, 0, 7); ctx.fill();
+    T(ctx, String(d), px, base2 + 10, { size: 10.5, color: d === P.d ? pal.ink : pal.muted, bold: d === P.d, align: "center" });
+    T(ctx, q.lineEnemies.toFixed(0), px, base2 + 25, { size: 10.5, color: pal.ink, bold: d === P.d, align: "center" });
+    T(ctx, q.lineTiles.toFixed(0), px, base2 + 40, { size: 10.5, color: pal.muted, bold: d === P.d, align: "center" });
+  }
+  T(ctx, "difficulty", cx - 6, base2 + 10, { size: 10, color: pal.muted, align: "right" });
+  T(ctx, "enemies", cx - 6, base2 + 25, { size: 10, color: pal.muted, align: "right" });
+  T(ctx, narrow ? "line tiles" : "tiles of lines", cx - 6, base2 + 40, { size: 10, color: pal.muted, align: "right" });
+  return base2 + 50;
+}
+
+function mDeco(ctx, pal, D, P, x, y, w, narrow) {
+  const g = D.L, n = g.decos.length;
+  if (!n) return note(ctx, pal, "This level has no decorated stretch: no straight segment is longer than 5 tiles and no hill drew a decoration. Try another seed or a lower difficulty.", x, y + 10, Math.min(w, 420), { color: pal.ink }) + 10;
+  const i = (P.sample - 1) % n, dc = g.decos[i], ts = 20, cols = Math.min(Math.floor((narrow ? w : 330) / ts), dc.x1 - dc.x0 + 5), c0 = clamp(dc.x0 - 2, 0, LW - cols), wx = x, wy = y;
+  const bottom = drawWindow(ctx, pal, g, wx, wy, ts, c0, cols, { lines: true, inside: P.inside });
+  const X = cx => wx + (cx - c0) * ts, Y = r => wy + r * ts;
+  seg(ctx, X(dc.x0), Y(dc.top) + 1, X(dc.x1), Y(dc.top) + 1, pal.accent, 3);
+  const cut = (row, colour) => {                          // the tiles cut from each end, and the whole row when it is left out
+    if (row.high) return;
+    ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = 1.5; ctx.setLineDash([3, 2]);
+    for (let cx = dc.x0; cx < dc.x1; cx++) if (!row.kept || cx < row.a || cx >= row.b) if (cx >= c0 && cx < c0 + cols) ctx.strokeRect(X(cx) + 3.5, Y(row.y) + 3.5, ts - 7, ts - 7);
+    ctx.restore();
+    T(ctx, row.up === 2 ? "coins" : "blocks", X(dc.x1) + 4, Y(row.y) + ts / 2, { size: 10.5, bold: true, color: colour, max: (c0 + cols - dc.x1) * ts - 6 });
+  };
+  cut(dc.coins, dc.coins.kept ? pal.muted : pal.warn); cut(dc.blocks, dc.blocks.kept ? pal.muted : pal.warn);
+  // the numbers
+  const px = narrow ? x : x + 330 + 16, pw = narrow ? w : w - 346;
+  let py = narrow ? bottom + 10 : y;
+  py = head(ctx, pal, "Decorated stretch " + (i + 1) + " of " + n + ": " + dc.where, px, py, pw);
+  py = kv(ctx, pal, "Stretch (blue line)", "columns " + dc.x0 + " to " + (dc.x1 - 1) + ", " + plural(dc.x1 - dc.x0, "tile"), px, py, pw);
+  const en = [...g.enemies.values()].filter(e => e.y === dc.top - 1 && e.x > dc.x0 && e.x < dc.x1 - 1).length;
+  py = kv(ctx, pal, "Line of enemies (shaded)", plural(dc.x1 - dc.x0 - 2, "tile") + ", " + plural(en, "enemy").replace("enemys", "enemies"), px, py, pw);
+  const rowText = (row, what) => (row.high ? "too close to the top row: left out" : "cut " + row.s + " left, " + row.e + " right: " + (row.kept ? plural(row.n, what) : row.n + " left, fewer than " + row.least + ": left out"));
+  py = kv(ctx, pal, "Coin row, 2 up", rowText(dc.coins, "coin"), px, py, pw);
+  py = kv(ctx, pal, "Block row, 4 up", rowText(dc.blocks, "block"), px, py, pw);
+  if (dc.blocks.kept) { const q = dc.blocks.kinds; py = kv(ctx, pal, "Its five block tiles", "first pair " + (q[0] + q[1]) + " · second pair " + (q[2] + q[3]) + " · fifth " + q[4], px, py, pw); }
+  py = note(ctx, pal, "Dashed squares are the tiles cut from a row, 1 to 4 at each end. A block is of the first pair one time in three, but never in the two columns next to the ends; otherwise of the second pair one time in four; otherwise the fifth tile. The code doesn't name its block tiles, so the marks on them here are this page's.", px, py + 6, pw);
+  return Math.max(bottom, py) + 6;
+}
+
+function mEnd(ctx, pal, D, P, x, y, w, narrow) {
+  const g = D.L, ts = narrow ? 5 : 10, cols = Math.floor(w / ts), ww = cols * ts, ty = g.type;
+  y = head(ctx, pal, "The first " + cols + " columns" + (ty ? ": a solid first column, and a ceiling from column 5" : ": overground, so no wall and no ceiling"), x, y, ww);
+  const hy = y;
+  y = drawWindow(ctx, pal, g, x, y, ts, 0, cols, { band: narrow ? 8 : 12, ruler: true, inside: P.inside });
+  const wy = hy + (narrow ? 10 : 14);
+  if (ty) for (const c of g.ceil) {
+    if (c.x >= cols) break;
+    const a = x + c.x * ts, b = x + Math.min(cols, c.x + c.n) * ts, cy = wy + c.depth * ts + (narrow ? 9 : 8);
+    seg(ctx, a + 1.5, cy - (narrow ? 6 : 5), a + 1.5, cy + 4, pal.ink, 1);
+    if (b - a >= 12) T(ctx, String(c.depth), (a + b) / 2, cy, { size: 10, bold: true, color: pal.ink, align: "center" });
+  }
+  if (ty) T(ctx, "The numbers are the ceiling's depths, 1 to 4, each kept for 5 to 8 columns.", x, y + 6, { size: 10.5, color: pal.muted, max: ww });
+  else T(ctx, "Switch the type to underground or castle to add them.", x, y + 6, { size: 10.5, color: pal.muted, max: ww });
+  y += 18;
+  const flat = LW - g.segEnd, c0 = LW - cols;
+  y = head(ctx, pal, (narrow ? "The end: segments stop at column " + g.segEnd : "The last " + cols + " columns: segments stop at column " + g.segEnd + ", then " + flat + " flat tiles"), x, y, ww);
+  const ty2 = y;
+  y = drawWindow(ctx, pal, g, x, y, ts, c0, cols, { band: narrow ? 8 : 12, ruler: true, inside: P.inside });
+  const by = ty2 + (narrow ? 10 : 14) + (g.exit.y - 7) * ts, fx = x + Math.max(0, g.segEnd - c0) * ts, ex = x + (g.exit.x - c0) * ts;
+  bracket(ctx, pal, fx, x + ww, by + ts * 3.5, "flat run: " + flat + " tiles (46 to 64)", pal.ink, true);
+  if (g.segEnd >= c0) bracket(ctx, pal, fx, ex, by + ts * 5.5, narrow ? "" : "exit: 8 tiles in", pal.warn, true);
+  return y + 2;
+}
+
+function mFix(ctx, pal, D, P, x, y, w, narrow) {
+  const g = D.L, ts = 12, cols = Math.floor(w / ts), c0 = clamp(P.pos, 0, LW - cols), ww = cols * ts;
+  T(ctx, "Before: one plain tile for all ground" + (g.type ? ", ceiling and wall" : ""), x, y + 6, { size: 11, bold: true, color: pal.ink, max: ww });
+  y = drawWindow(ctx, pal, g, x, y + 15, ts, c0, cols, { fixed: false, enemies: false, inside: P.inside });
+  T(ctx, "After the last pass: fill inside, a rim where a corner isn't solid" + (P.inside ? " (dots: the corners)" : ""), x, y + 10, { size: 11, bold: true, color: pal.ink, max: ww });
+  y = drawWindow(ctx, pal, g, x, y + 19, ts, c0, cols, { fixed: true, enemies: false, inside: P.inside, corners: P.inside });
+  return y + 4;
+}
+
+function mapPaint(ctx, pal, M, x, y, ts, o) {
+  o = o || {};
+  const I = (tx, ty) => ty * MW + tx, cx = tx => x + (tx + 0.5) * ts, cy = ty => y + (ty + 0.5) * ts;
+  for (let tx = 0; tx < 20; tx++) for (let ty = 0; ty < 15; ty++) {
+    const t = M.tile[I(tx, ty)];
+    ctx.fillStyle = t === WATER ? pal.water : pal.grass; ctx.fillRect(x + tx * ts, y + ty * ts, ts, ts);
+    if (t === DECOR && ts >= 9) { ctx.fillStyle = pal.decor; ctx.beginPath(); ctx.arc(cx(tx), cy(ty), ts * 0.2, 0, 7); ctx.fill(); }
+  }
+  if (o.inside) for (let tx = 2; tx < 20; tx += 3) for (let ty = 1; ty < 15; ty += 3) { seg(ctx, cx(tx) - 3, cy(ty), cx(tx) + 3, cy(ty), pal.ink, 1); seg(ctx, cx(tx), cy(ty) - 3, cx(tx), cy(ty) + 3, pal.ink, 1); }
+  const way = (tx, ty) => tx >= 0 && ty >= 0 && tx < MW && ty < MH && (M.tile[I(tx, ty)] === ROAD || M.tile[I(tx, ty)] === LEVEL);
+  for (const [colour, width] of [[pal.roadEdge, ts * 0.42], [pal.road, ts * 0.42 - 2]]) {
+    ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = Math.max(1.5, width); ctx.lineCap = "round"; ctx.beginPath();
+    for (let tx = 0; tx < 20; tx++) for (let ty = 0; ty < 15; ty++) if (M.tile[I(tx, ty)] === ROAD) {
+      for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) if (way(tx + dx, ty + dy)) { ctx.moveTo(cx(tx), cy(ty)); ctx.lineTo(cx(tx + dx), cy(ty + dy)); }
+    }
+    ctx.stroke(); ctx.restore();
+  }
+  for (const l of M.levels) {
+    const r = l.mark === "·" ? ts * 0.2 : ts * 0.43, fill = l.mark === "X" ? pal.warn : l.mark === "S" ? pal.accent : l.mark === "#" || l.mark === "?" ? pal.hot : pal.face;
+    ctx.beginPath(); ctx.arc(cx(l.x), cy(l.y), r, 0, 7); ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = pal.ink; ctx.lineWidth = 1; ctx.stroke();
+    if (l.mark !== "·" && ts >= 10) T(ctx, l.mark, cx(l.x), cy(l.y) + 0.5, { size: Math.max(8.5, ts * 0.52), bold: true, color: fill === pal.face ? pal.ink : pal.on, align: "center" });
+    if (o.inside && l.count > 0 && ts >= 14) T(ctx, String(l.count), cx(l.x) + ts * 0.5, cy(l.y) - ts * 0.5, { size: 9.5, bold: true, color: pal.ink });
+    if (o.sel && o.sel.x === l.x && o.sel.y === l.y) { ctx.beginPath(); ctx.arc(cx(l.x), cy(l.y), r + 3.5, 0, 7); ctx.strokeStyle = pal.ink; ctx.lineWidth = 2.5; ctx.stroke(); }
+  }
+  ctx.strokeStyle = pal.edge; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, 20 * ts - 1, 15 * ts - 1);
+  return y + 15 * ts;
+}
+const HIT = { on: false };
+const typeWhy = (inp, l) => (inp.type === 2 ? "castle" : inp.type === 1 ? "underground (1 chance in 3)" : l.v === 1 ? "overground (level 1 always is)" : "overground (2 chances in 3)");
+function mMap(ctx, pal, D, P, x, y, w, narrow) {
+  const M = D.M, ts = narrow ? Math.floor(w / 20) : 21, mw = 20 * ts;
+  const bottom = mapPaint(ctx, pal, M, x, y, ts, { inside: P.inside, sel: D.sel });
+  HIT.on = true; HIT.x = x; HIT.y = y; HIT.ts = ts; HIT.picks = D.picks;
+  const px = narrow ? x : x + mw + 16, pw = narrow ? w : w - mw - 16;
+  let py = narrow ? bottom + 8 : y;
+  py = head(ctx, pal, "World " + M.world + " of 8", px, py, pw);
+  py = kv(ctx, pal, "World seed", String(M.seed), px, py, pw);
+  py = kv(ctx, pal, "Levels placed", M.placed + " in " + plural(M.tries, "try").replace("trys", "tries"), px, py, pw);
+  py = kv(ctx, pal, "Roads", String(M.roads.length), px, py, pw);
+  py = kv(ctx, pal, "Dead ends", M.caps ? String(M.caps.length) : "none", px, py, pw);
+  if (!M.ok) py = note(ctx, pal, "This map has no last castle: " + M.why + ". Step 10 shows what the game's retry would do.", px, py + 4, pw, { color: pal.warn });
+  if (D.sel) {
+    const inp = D.inp, l = D.sel;
+    py = head(ctx, pal, "Level " + inp.name + (l.mark === "X" ? ", the last castle" : l.mark === "#" ? ", a castle on the way" : l.mark === "?" ? ", a castle at a dead end" : ""), px, py + 8, pw);
+    py = kv(ctx, pal, "Place on the map", "column " + l.x + ", row " + l.y, px, py, pw);
+    py = kv(ctx, pal, "Seed", String(inp.seed), px, py, pw);
+    py = kv(ctx, pal, "Type", typeWhy(inp, l), px, py, pw);
+    py = kv(ctx, pal, "Difficulty", inp.d + (inp.bonus ? " = world " + M.world + " + " + inp.bonus : " = the world's number"), px, py, pw);
+    py = note(ctx, pal, "The seed is the world's seed × column × row + 31,871 × column + 21,871 × row, kept to 32 bits here.", px, py + 3, pw);
+  } else py = note(ctx, pal, "No level of this map can be entered.", px, py + 6, pw);
+  let yy = Math.max(bottom, py) + 8;
+  if (D.sel) {
+    T(ctx, "Level " + D.inp.name + ", built from those three numbers", x, yy + 6, { size: 10.5, color: pal.muted, max: w });
+    yy = overview(ctx, pal, D.L, x, yy + 14, w, { enemies: true });
+  }
+  return yy;
+}
+
+function mSame(ctx, pal, D, P, x, y, w, narrow) {
+  if (!D.sel) return note(ctx, pal, "No level of this world's map can be entered. Pick another world.", x, y + 10, Math.min(w, 420), { color: pal.ink }) + 10;
+  const g = D.L, ts = 10, cols = Math.floor(w / ts), c0 = clamp(P.pos, 0, LW - cols), ww = cols * ts, inp = D.inp;
+  T(ctx, "Level " + inp.name + ", first visit · seed " + inp.seed, x, y + 6, { size: 11, bold: true, color: pal.ink, max: ww });
+  y = drawWindow(ctx, pal, g, x, y + 15, ts, c0, cols, { backdrop: D.bg1, inside: P.inside });
+  T(ctx, "Visit " + P.visit + ", after a lost life · the same seed " + inp.seed, x, y + 10, { size: 11, bold: true, color: pal.ink, max: ww });
+  y = drawWindow(ctx, pal, g, x, y + 19, ts, c0, cols, { backdrop: D.bg2, inside: P.inside, ruler: true });
+  y = note(ctx, pal, "Built twice here: " + D.sameCells.toLocaleString("en-US") + " of 4,800 tiles are the same, and " + (D.sameEnemies ? "all " + D.L.enemies.size + " enemies stand in the same places" : "the enemies differ") + ". The two backgrounds differ in " + D.bgDiff + " of their " + D.bgAll + " columns.", x, y + 2, ww, { color: pal.ink });
+  return y + 4;
+}
+
+function mRetry(ctx, pal, D, P, x, y, w, narrow) {
+  const ts = narrow ? 12 : 11, mw = 20 * ts, gap = narrow ? 0 : Math.floor((w - 3 * mw) / 2);
+  const verdict = M => (M.ok ? "Passes: the last castle X is the farthest of " + plural(M.caps.length, "dead end") + "." : "Fails: " + M.why + ".");
+  const items = [
+    [D.M, "First try: world seed " + D.M.seed, verdict(D.M)],
+    [D.again, "A retry from the same seed", D.sameTiles + " of 336 tiles are the same" + (D.M.ok ? ": had the first try failed, so would this one." : ": it fails again, and nothing stops the tries.")],
+    [D.other, "A retry with its own seed", "Seed " + D.other.seed + ", this page's addition: another map. " + verdict(D.other)],
+  ];
+  let bottom = y;
+  items.forEach(([M, title, text], i) => {
+    const mx = narrow ? x : x + i * (mw + gap), my = narrow ? bottom + (i ? 10 : 0) : y;
+    T(ctx, title, mx, my + 6, { size: 11, bold: true, color: i === 2 ? pal.muted : pal.ink, max: narrow ? w : mw });
+    let by = mapPaint(ctx, pal, M, mx, my + 15, ts, { inside: P.inside });
+    if (!M.ok) { ctx.strokeStyle = pal.warn; ctx.lineWidth = 2; ctx.strokeRect(mx + 1, my + 16, mw - 2, 15 * ts - 2); }
+    by = para(ctx, text, mx, by + 4, narrow ? w : mw, { size: 10.5, color: M.ok ? pal.ink : pal.warn, lh: 14 });
+    bottom = Math.max(bottom, by);
+  });
+  const c = D.mapStats;
+  const N = v => v.toLocaleString("en-US");
+  y = note(ctx, pal, "Counted here, with this page's own noise: of " + N(c.n) + " maps, " + (c.ok === c.n ? "all " : "") + N(c.ok) + " have a last castle and " + (c.retry ? N(c.retry) : "none") + " would be sent to the retry."
+    + (c.odd ? " " + N(c.odd) + " have no level at all or no dead end, which the code has no test for." : "") + " So the retry is rare at best. The point is that it could never help: the same seed can only build the same map.", x, bottom + 10, w, { color: pal.ink });
+  return y + 4;
+}
+
+function mDial(ctx, pal, D, P, x, y, w, narrow) {
+  const ts = 7, cols = Math.floor(w / ts), c0 = clamp(P.pos, 0, LW - cols), ww = cols * ts;
+  D.rows.forEach((g, i) => {
+    const c = census(g), d = [1, 5, 10][i];
+    const parts = [plural(c.jumps, "jump") + (c.jumps ? ", gaps " + (c.gapMin === c.gapMax ? c.gapMin : c.gapMin + " to " + c.gapMax) + " wide" : ""), plural(c.tubes, "tube") + (c.tubes ? ", " + (c.tubeMin === c.tubeMax ? c.tubeMin : c.tubeMin + " to " + c.tubeMax) + " tall" : ""),
+      plural(c.hills, "hill") + (c.hills ? ", " + c.hillMin + " to " + c.hillMax + " wide" : ""), plural(c.cannons, "cannon"), plural(c.lineEnemies + c.plants, "enemy").replace("enemys", "enemies")];
+    const lw = T(ctx, "Difficulty " + d, x, y + 6, { size: 11, bold: true, color: pal.ink });
+    if (narrow) { y += 14; y = para(ctx, parts.join(" · "), x, y, ww, { size: 10.5, color: pal.muted, lh: 14 }) - 14; }
+    else T(ctx, "whole level: " + parts.join(" · "), x + lw + 10, y + 6, { size: 10.5, color: pal.muted, max: ww - lw - 10 });
+    y = drawWindow(ctx, pal, g, x, y + 15, ts, c0, cols, { band: 5, inside: P.inside }) + 6;
+  });
+  const q = [0, 4, 9].map(i => D.stats[i]), lo = Math.min(...q.map(v => v.gapMin)), hi = Math.max(...q.map(v => v.gapMax));
+  y = para(ctx, "Columns " + c0 + " to " + (c0 + cols - 1) + " of the same seed, three times. In " + STAT_N + " levels built here at each of the three difficulties, every gap is " + lo + " or " + hi + " wide.", x, y - 3, ww, { size: 10, color: pal.muted, lh: 13 });
+  return y + 2;
+}
+
+const MAIN = [mMix, mPass, mPieces, mEnemies, mDeco, mEnd, mFix, mMap, mSame, mRetry, mDial];
+const WIDE_H = 450;
+function draw(canvas, P, o) {
+  const t1 = performance.now(), pal = palette(), narrow = !!o.narrow, width = narrow ? 372 : 700, s = P.step, D = derive(P);
+  const pad = narrow ? 6 : 10;
+  const mapStep = s === S.MAP || s === S.SAME || s === S.RETRY;
+  const go = ctx => {
+    HIT.on = false;
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const what = mapStep ? "Seed “" + P.seed + "” · world " + P.world + " of 8" : s === S.DIAL ? "Seed “" + P.seed + "” · " + TYPE_NAMES[P.type] : "Seed “" + P.seed + "” · difficulty " + P.d + " · " + TYPE_NAMES[P.type];
+    T(ctx, what, pad, 13, { size: 12, bold: true, color: pal.ink, max: width * 0.66 });
+    T(ctx, "step " + (s + 1) + " of " + STEPS.length, width - pad, 13, { size: 12, color: pal.muted, align: "right", max: width * 0.3 });
+    return MAIN[s](ctx, pal, D, P, pad, 28, width - 2 * pad, narrow);
+  };
+  canvas.width = width; canvas.height = narrow ? 1600 : WIDE_H;
+  const height = go(canvas.getContext("2d"));
+  if (narrow) { canvas.height = Math.ceil(clamp(height + 4, 200, 1600)); go(canvas.getContext("2d")); }   // measured once, then drawn at its own height
+  return { D, ms: performance.now() - t1, bottom: height };
+}
+function drawMini(canvas, seedText, d, type) {
+  const pal = palette(), g = level(hashString(seedText), d, type);
+  canvas.width = 320; canvas.height = 40;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 320, 40);
+  overview(ctx, pal, g, 0, 1, 320, { enemies: true });
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend and inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 36; c.height = 36; c.style.width = "18px"; c.style.height = "18px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2);
+  draw_(ctx, pal);
+  li.append(c, el("span", text));
+  return li;
+}
+const ENEMY_NAMES = ["kind A", "kind B", "kind C", "kind D, from difficulty 3"];
+function renderSide(D) {
+  const box_ = $("side"), s = state.step, P = state;
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  const add = (fn, text) => lg.append(legendItem(fn, text));
+  const sw = colour => (ctx, pal) => { ctx.fillStyle = typeof colour === "function" ? colour(pal) : colour; ctx.fillRect(2, 2, 14, 14); };
+  const tile = (kind, aux, fixedMask) => (ctx, pal) => {
+    const g = newGrid(1, 1); g.type = P.type; g.t[0] = kind; g.a[0] = aux || 0;
+    if (fixedMask != null) g.c = new Uint8Array([fixedMask]);
+    ctx.fillStyle = pal.sky[P.type]; ctx.fillRect(1, 1, 16, 16); tilePaint(ctx, pal, g, 0, 0, 2, 2, 14, fixedMask != null);
+  };
+  const mapStep = s === S.MAP || s === S.SAME || s === S.RETRY;
+  if (s !== S.MAP && s !== S.RETRY) {
+    for (let k = 0; k < 5; k++) add(sw(pal => pal.kinds[k]), KIND_LONG[k]);
+    if (s !== S.MIX) {
+      add(sw(pal => pal.kinds[5]), "Start and end");
+      add(tile(GROUND, 0, s === S.PASS ? null : 12), s === S.PASS ? "Ground, plain" : "Ground, with its rim");
+      add(tile(HILL, 4), "Hill"); add(tile(TUBE, 2), "Tube"); add(tile(CANNON, 0), "Cannon"); add(tile(STAIR), "Stair"); add(tile(COIN), "Coin"); add(tile(BLOCK, 4), "Block");
+      for (let k = 0; k < 4; k++) add((ctx, pal) => enemyPaint(ctx, pal, k, false, 9, 9, 14), "Enemy, " + ENEMY_NAMES[k]);
+      add((ctx, pal) => enemyPaint(ctx, pal, 0, true, 9, 11, 12), "With wings");
+      add((ctx, pal) => plantPaint(ctx, pal, 9, 17, 14), "Enemy in a tube");
+    }
+  }
+  if (s === S.MAP || s === S.RETRY) {
+    const node = (mark, fillOf) => (ctx, pal) => { const f = fillOf(pal); ctx.beginPath(); ctx.arc(9, 9, 7.5, 0, 7); ctx.fillStyle = f; ctx.fill(); ctx.strokeStyle = pal.ink; ctx.lineWidth = 1; ctx.stroke(); T(ctx, mark, 9, 9.5, { size: 10, bold: true, color: f === pal.face ? pal.ink : pal.on, align: "center" }); };
+    add(sw(pal => pal.water), "Water"); add(sw(pal => pal.grass), "Grass"); add(sw(pal => pal.road), "Road");
+    add(node("S", pal => pal.accent), "Start: the first dead end"); add(node("1", pal => pal.face), "Numbered level");
+    add(node("#", pal => pal.hot), "Castle on the way"); add(node("?", pal => pal.hot), "Castle at a dead end"); add(node("X", pal => pal.warn), "Last castle");
+  }
+  box_.append(lg);
+  const p = t => box_.append(el("p", t));
+  if (s === S.MIX) p("Shapes, colours and names of the pieces are this page's own; the weights are the game's.");
+  if (s === S.ENEMIES) p("The code has a case for difficulty 0, with one kind of enemy only, but the map never passes a difficulty below 1. A tube holds an enemy of its own with a chance of (d + 1) in 11: " + D.stats[P.d - 1].plants.toFixed(1) + " a level at this difficulty, mean of " + STAT_N + " built here.");
+  if (s === S.FIX && D.L) {
+    const n = [0, 0, 0, 0, 0]; let all = 0;
+    for (let i = 0; i < D.L.t.length; i++) if (D.L.t[i] === GROUND) { n[cornerClass(D.L.c[i])]++; all++; }
+    p("Of this level's " + all + " ground tiles, the pass makes " + n[1] + " fill, " + n[2] + " edges, " + n[3] + " outer corners and " + n[4] + " inner corners, and leaves " + n[0] + " plain.");
+  }
+  if (!P.inside) return;
+  box_.append(el("h3", "Inside"));
+  const g = D.L || D.L0;
+  if (s === S.MAP || s === S.RETRY) {
+    p("Crosses mark the 30 lattice points where a level may stand. The small numbers are the walk's counts at the dead ends: a step left adds 0, a step up or right 1 and a step down 2, as the order of the code's calls has it.");
+    p("Levels of world " + D.M.world + ": " + D.M.levels.map(l => l.mark + " at " + l.x + "," + l.y).join("; ") + ".");
+  } else if (s === S.MIX) {
+    p("Ranges of the draw: " + D.W.w.map((v, k) => (v ? KIND_NAMES[k] + " " + D.W.from[k] + " to " + (D.W.from[k] + v - 1) : KIND_NAMES[k] + " none")).join("; ") + ".");
+    p("Measured here at this difficulty: " + D.stats[P.d - 1].segs.toFixed(1) + " segments a level; shares of segments " + D.stats[P.d - 1].segShare.map(pct).join(" / ") + ".");
+  } else if (s === S.PIECES) {
+    p("Dashed lines are where a segment begins. Each sample is one call of a builder with a seed made from the page's seed, the kind and the sample number.");
+  } else if (g) {
+    p("Dashed lines are where a segment begins." + (s === S.FIX ? " Dots are the grid's corners: filled where the four tiles around are all ground." : ""));
+    const list = g.segs.filter(q => q.kind < 5).slice(0, s === S.PASS ? D.built ? D.built - 1 : 0 : 12);
+    if (list.length) p("Draws and lengths: " + list.map(q => q.draw + " → " + KIND_NAMES[q.kind] + " " + q.len).join("; ") + (list.length < g.segs.filter(q => q.kind < 5).length ? "; …" : "."));
+  }
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  const flag = k => (q.has(k) ? q.get(k) === "1" : DEFAULTS[k]);
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.d = Math.round(numq("d", 1, 10));
+  state.type = Math.round(numq("type", 0, 2));
+  state.pos = Math.round(numq("pos", 0, 284));
+  state.built = Math.round(numq("built", 0, 99));
+  state.sample = Math.round(numq("sample", 1, 12));
+  state.world = Math.round(numq("world", 1, 8));
+  state.pick = Math.round(numq("pick", 1, 12));
+  state.visit = Math.round(numq("visit", 2, 9));
+  state.inside = flag("inside");
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, d: state.d, type: state.type, pos: state.pos, built: state.built, sample: state.sample, world: state.world, pick: state.pick, visit: state.visit, inside: state.inside ? 1 : 0 });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "Straight 20, hills 10, tubes 2 + d, jumps 2 × d, cannons 5 × d − 10: only the mix follows the difficulty.",
+  "A safe start, then segments by weight until the level is 256 long; none looks at the one before.",
+  "Each builder draws its sizes from fixed ranges, and those bounds are the only safeguard.",
+  "Each tile of a line gets an enemy with a chance of (d + 1) in 35, but lines get rarer.",
+  "A coin row 2 up and a block row 4 up, each cut by 1 to 4 tiles at each end.",
+  "A flat run of 46 to 64 tiles with the exit 8 tiles in; a wall and a ceiling by type.",
+  "Builders write one plain tile; a last pass picks edges and corners from each tile's four corners.",
+  "Noise for water, levels on a lattice, roads, dead ends: the map gives each level its seed, type and difficulty.",
+  "The level comes back tile for tile; the backgrounds, from an unseeded stream, don't.",
+  "The map is made again from the same seed, with no limit, so a failure would repeat.",
+  "Gaps, tubes and hills keep their sizes; only how often they come changes.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["d", "type"], ["built", "seed"], ["sample", "seed"], ["d", "pos"], ["sample", "seed"], ["type", "seed"], ["pos", "inside"], ["world", "pick"], ["visit", "pick"], ["world", "seed"], ["pos", "type"]];
+const CREDIT = ["Persson, Infinite Mario Bros", "(LevelGenerator.java)"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm"> ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Rules: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryFor = "", playTimer = 0;
+function drawGallery() {
+  const box_ = $("gallery"), key = [state.seed, state.d, state.type, themeName()].join("|");
+  if (key === galleryFor) return;
+  galleryFor = key;
+  box_.textContent = "";
+  for (let k = 1; k <= 8; k++) {
+    const name = state.seed + "-" + k;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open the level of seed " + name);
+    const cv = document.createElement("canvas");
+    drawMini(cv, name, state.d, state.type);
+    const label = document.createElement("span");
+    label.textContent = "Seed “" + name + "”";
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = name.slice(0, 40); update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+  }
+}
+function stopPlay() { clearInterval(playTimer); playTimer = 0; $("play").textContent = "Play"; }
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  if (state.step !== S.PASS && playTimer) stopPlay();
+  const { D, ms } = draw(view, state, { narrow: state.narrow });
+  renderSide(D);
+  const s = state.step, [, title_, text_] = STEPS[s];
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title_;
+  $("stepText").textContent = text_;
+  const cols = Math.floor((state.narrow ? 360 : 680) / (s === S.DIAL ? 7 : s === S.FIX ? 12 : 10)), c0 = clamp(state.pos, 0, LW - cols);
+  const lev = g => "a side view of columns " + c0 + " to " + (c0 + cols - 1) + " of a level of 320 columns and 15 rows";
+  const what = [
+    () => "The weights of the five kinds of segment at difficulty " + state.d + ", " + TYPE_NAMES[state.type] + ": " + D.W.w.map((v, k) => KIND_NAMES[k] + " " + v + ", " + pct(v / D.W.total)).join("; ") + "; and a chart of the shares at difficulties 1 to 10",
+    () => "A level being built from left to right: " + D.built + " of " + D.L0.segs.length + " segments placed" + (D.built ? ", the last one " + KIND_NAMES[D.L0.segs[D.built - 1].kind] + ", " + D.L0.segs[D.built - 1].len + " tiles long" : ""),
+    () => "One sample of each of the five kinds of segment with its bounds: " + D.pieces.map((g, k) => KIND_NAMES[k] + ", " + pieceFacts(g.segs[0])).join("; "),
+    () => "Enemies on their lines, in " + lev() + " with " + D.L.enemies.size + " enemies, and a chart: mean enemies per level at difficulties 1 to 10, " + D.stats.map(q => q.lineEnemies.toFixed(0)).join(", ") + ", against a chance per tile that grows 5.5 times",
+    () => (D.L.decos.length ? "Decorated stretch " + ((state.sample - 1) % D.L.decos.length + 1) + " of " + D.L.decos.length + ", enlarged: its line of enemies, its coin row 2 tiles up and its block row 4 tiles up, with the tiles cut from each end" : "This level has no decorated stretch"),
+    () => "The first and the last columns of the level: " + (state.type ? "a solid first column and a ceiling 1 to 4 deep from column 5" : "no ceiling overground") + "; segments stop at column " + D.L.segEnd + ", then " + (LW - D.L.segEnd) + " flat tiles with the exit 8 tiles in",
+    () => "The same part of the level twice, " + lev() + ": above with all ground as one plain tile, below after the last pass, with fill inside and a rim along the edges",
+    () => "The map of world " + state.world + ": water, grass, " + D.M.roads.length + " roads and the levels " + D.M.levels.map(l => l.mark).join(", ") + (D.sel ? ". Selected: level " + D.inp.name + ", seed " + D.inp.seed + ", " + TYPE_NAMES[D.inp.type] + ", difficulty " + D.inp.d : ""),
+    () => (D.sel ? "Level " + D.inp.name + " on its first visit and on visit " + state.visit + ", " + lev() + ": the same tiles and enemies, different backgrounds" : "No level to enter in this world"),
+    () => "Three maps: world " + state.world + " as first made, the same seed again, identical, and a new seed, which gives another map. " + (D.M.ok ? "The map passes the test for a last castle" : "The map fails the test: " + D.M.why),
+    () => "The same seed at difficulties 1, 5 and 10, " + lev() + ", one above the other",
+  ][s]();
+  view.setAttribute("aria-label", what + ". Step " + (s + 1) + ": " + title_ + (state.inside ? ", with the inside shown" : ""));
+  view.style.cursor = HIT.on ? "pointer" : "";
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  const any = (...list) => list.some(q => q >= state.lo && q <= state.hi);
+  $("builtLabel").hidden = state.embed && !any(S.PASS);
+  $("sampleLabel").hidden = state.embed && !any(S.PIECES, S.DECO);
+  $("posLabel").hidden = state.embed && !any(S.ENEMIES, S.FIX, S.SAME, S.DIAL);
+  $("worldLabel").hidden = $("pickLabel").hidden = state.embed && !any(S.MAP, S.SAME, S.RETRY);
+  $("visitLabel").hidden = state.embed && !any(S.SAME);
+  $("dLabel").hidden = $("typeLabel").hidden = state.embed && !any(S.MIX, S.PASS, S.PIECES, S.ENEMIES, S.DECO, S.END, S.FIX, S.DIAL);
+  if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  $("d").value = state.d; $("dOut").textContent = String(state.d);
+  $("type").value = String(state.type);
+  $("pos").value = state.pos; $("posOut").textContent = "from column " + c0;
+  const nseg = D.L0 ? D.L0.segs.length : 40;
+  $("built").max = nseg; $("built").value = D.L0 ? D.built : Math.min(state.built, nseg); $("builtOut").textContent = D.L0 ? D.built + " of " + nseg : "step 2 only";
+  $("sample").value = state.sample; $("sampleOut").textContent = s === S.DECO && D.L.decos.length ? "stretch " + ((state.sample - 1) % D.L.decos.length + 1) + " of " + D.L.decos.length : "sample " + state.sample;
+  $("world").value = state.world; $("worldOut").textContent = state.world + " of 8";
+  const np = D.picks ? D.picks.length : 12;
+  $("pick").max = Math.max(1, np); $("pick").value = D.picks ? D.pick : Math.min(state.pick, np); $("pickOut").textContent = D.sel ? D.inp.name : D.picks ? "none" : "steps 8 to 10";
+  $("visit").value = state.visit; $("visitOut").textContent = String(state.visit);
+  $("inside").checked = state.inside;
+  const g = D.L || D.L0;
+  $("budget").textContent = g ? "Level seed " + g.seed + " · " + TYPE_NAMES[g.type] + ", difficulty " + g.d + " · " + g.segs.filter(q => q.kind < 5).length + " segments after the start, ending at column " + g.segEnd
+    : s === S.MIX ? "Weights " + D.W.w.join(", ") + " · total " + D.W.total : "Seed “" + state.seed + "”";
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 120);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  const go = d => { state.step = clamp(state.step + d, state.lo, state.hi); update(); };
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  const setSeed = text => { state.seed = text; update(); };
+  $("reroll").addEventListener("click", () => {
+    // A new seed name. Only this choice isn't seeded.
+    const words = ["amber", "birch", "cobalt", "dune", "ember", "fjord", "garnet", "harbor", "indigo", "juniper", "kelp", "lumen", "maple", "nectar", "onyx", "pebble", "quartz", "raven", "sable", "tundra"];
+    const r = crypto.getRandomValues(new Uint32Array(2));
+    setSeed(words[r[0] % words.length] + "-" + (r[1] % 1000));
+  });
+  $("seed").addEventListener("change", e => { setSeed(e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  for (const id of ["d", "pos", "built", "sample", "world", "pick", "visit"]) $(id).addEventListener("input", e => { state[id] = parseFloat(e.target.value); if (id === "built" && playTimer) stopPlay(); update(); });
+  $("type").addEventListener("change", e => { state.type = clamp(parseInt(e.target.value, 10) || 0, 0, 2); update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  $("play").addEventListener("click", () => {
+    if (playTimer) { stopPlay(); return; }
+    const n = () => makeLevel(hashString(state.seed), state.d, state.type, 0).segs.length;
+    if (state.step !== S.PASS) { state.step = clamp(S.PASS, state.lo, state.hi); }
+    if (state.built >= n()) state.built = 0;
+    $("play").textContent = "Pause";
+    playTimer = setInterval(() => { if (state.step !== S.PASS || state.built >= n()) { stopPlay(); return; } state.built++; update(); }, 420);
+    update();
+  });
+  view.addEventListener("click", e => {
+    if (!HIT.on || !HIT.picks.length) return;
+    const r = view.getBoundingClientRect(), k = view.width / r.width, mx = (e.clientX - r.left) * k, my = (e.clientY - r.top) * k;
+    let best = -1, bd = 1.2;
+    HIT.picks.forEach((l, i) => { const dd = Math.hypot((mx - HIT.x) / HIT.ts - l.x - 0.5, (my - HIT.y) / HIT.ts - l.y - 0.5); if (dd < bd) { bd = dd; best = i; } });
+    if (best >= 0) { state.pick = best + 1; update(); }
+  });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this level"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
