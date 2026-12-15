@@ -172,6 +172,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [OpenTTD](examples/openttd/README.md) | Heightmaps from value noise, rivers, and towns that grow along their own roads, from open-source code |
 |  | [KeeperRL](examples/keeperrl/README.md) | A world map and sites built from composable level makers and a map scripting language, from open-source code |
 |  | [Creatures](examples/creatures/README.md) | Creatures whose brains and chemistry grow from genomes that breed and mutate, and who learn from the player's strokes and slaps |
+|  | [Evolution](examples/evolution/README.md) | Creatures the player builds from joints, bones and muscles, which learn to run, jump, climb or fly during play by evolving the weights of a fixed neural network; the best runs are kept as recordings because the physics isn't deterministic |
 |  | [Hammurabi](examples/hammurabi/README.md) | Viziers whose reports, advice and decisions come from one tagged grammar each |
 |  | [Space Nerds In Space](examples/space-nerds-in-space/README.md) | Planet textures made offline: gas giants from particles moved through a curl-noise field, earthlike planets from real elevation data |
 |  | [Stardew Valley](examples/stardew-valley/README.md) | Hand-made mine floors filled with random rocks, ores, monsters and ladders on each visit, and results rolled from the save's seed and fixed for each day |
