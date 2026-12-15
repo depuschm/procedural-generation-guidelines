@@ -64,6 +64,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists, or 
 - [.kkrieger](kkrieger/README.md) (first-person shooter, demoscene): a game of 96 KB whose textures, meshes, animation and music are built at start-up from the artists' recipes of operators, with the tools released as open source.
 - [Quake III Arena](quake-iii-arena/README.md) (first-person shooter): bot characters whose item and weapon preferences are trees of fuzzy weights written by hand, and a genetic algorithm in the released code that breeds the item weights offline from duels between bots of one character, compared step by step with the bot author's thesis.
 - [Unreal](unreal/README.md) (first-person shooter): animated fire, water and ice textures computed while the game runs instead of stored as frames: designers paint sparks and drops in the editor, fire and water textures build each frame from the last while they are on screen, everything wraps so that they tile, a texture takes about 4 KB on disk, and they keep no mipmaps.
+- [Ghost Recon Wildlands](ghost-recon-wildlands/README.md) (third-person tactical shooter, open world): millions of trees, bushes and rocks placed offline by small Houdini tools, each a mask derived from the terrain plus rules per biome, with big trees that spawn smaller ones, a monthly cache of points, and a daily pass that snaps them to the ground, clears roads, rivers and villages and lets rocks delete vegetation, then sets level-of-detail distances by density.
 
 ### Racing
 
@@ -116,11 +117,13 @@ Grouped by genre, using the genres that each game's Wikipedia article lists, or 
 ### Board games
 
 - [Yavalath](yavalath/README.md) (abstract board game): a game whose rules a program wrote: Cameron Browne's Ludi bred new rule sets from 79 known games, repaired, named, timed and judged each one by self-play, and its losing condition grew from a rule that could never fire until one number mutated.
+- [Lichess puzzles](lichess-puzzles/README.md) (chess puzzle trainer, web): tactical puzzles mined from players' analysed games instead of constructed; a trigger in the stored evaluations proposes candidates, Stockfish keeps lines where every move of the solver's is an only move by a margin of win chance, each attempt is a Glicko-2 game between player and puzzle, and weighted votes keep or remove the tagger's themes; 6,217,718 puzzles published under CC0 in December 2026.
 
 ### Puzzle games
 
 - [Simon Tatham's Portable Puzzle Collection](simon-tathams-puzzles/README.md) (puzzle, on its home page): 40 small puzzles, each generated when a game starts from a seed that players can share, by methods its author lists for developers: reverse play, a solver that tweaks a grid until it can finish, or clues removed while the solver still succeeds, under a written policy of fairness.
 - [Mini Metro](mini-metro/README.md) (puzzle, strategy): a subway game whose cities grow at random and whose music has no loops: each line plays a note and a rhythm from the city's own series, timed to one clock that also sets when passengers appear and board.
+- [Mini Motorways](mini-motorways/README.md) (puzzle, strategy): Mini Metro's road-building sequel, whose houses and buildings appear at random and whose music follows the cars that buildings request: a sequence for each colour group, chords searched for by the notes they share with the last, code with callbacks for each city in place of data, and car horns that play on the beat when a driver runs out of "generosity".
 - [The Witness](the-witness/README.md) (puzzle, exploration): an island of more than 650 hand-made puzzles, and one timed section, the Challenge, whose puzzles are generated each time from short random recipes and kept only if a solver finds a solution; two decoy panels in a set are kept only if it finds none.
 - [Infinite Refraction](infinite-refraction/README.md) (educational puzzle, research): a version of Refraction whose fraction puzzles are generated offline by an answer set solver, each solvable with only one network of beams, and given in an order chosen from the features of their solutions and a model of the player; tested against the hand-made original with 2,377 players.
 - [Linjat](linjat/README.md) (logic puzzle, web): line puzzles generated offline by a solver that imitates players, a generator that adds the least informative dots until that solver can finish, and a pool of hill climbers; a player found that the unique solution was a shortcut, and the generator was changed in May 2019 to close it.
@@ -156,6 +159,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists, or 
 
 ### Interactive fiction
 
+- [Façade](facade/README.md) (interactive drama, Windows 2005, Mac OS X 2006): typed text turned into about 30 discourse acts by tiers of rules, beats that reorder, interrupt and resume their short joint exchanges, global mix-ins that go a tier deeper each time a topic returns, and a drama manager that picks the next beat to fit a tension arc, from the developers' papers.
 - [Voyageur](voyageur/README.md) (interactive fiction, role-playing, on its itch.io page): a galaxy for each game, and a paragraph for every planet from Improv, a grammar library that keeps the text consistent with a model of the planet.
 
 ### Tools and other media

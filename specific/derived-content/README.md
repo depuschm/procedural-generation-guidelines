@@ -142,6 +142,7 @@ Rules on causes and story sifting are in [quests, stories and histories](../ques
 | SimCity 2000 (Maxis, 1993) | Newspapers made of prewritten articles with variable terms, including opinion polls that point to the city's problems, in place of the first game's score (Wiki) | [Wikipedia, SimCity 2000](https://en.wikipedia.org/wiki/SimCity_2000) |
 | Sheldon County (James Ryan, research project from 2018) | A podcast generated for each listener from the simulated history of a county, with a narrator that selects what to tell (Developer, dissertation) | [Ryan](https://escholarship.org/content/qt1340j5h2/qt1340j5h2.pdf) |
 | [KeeperRL](../../examples/keeperrl/README.md) | Places dungeons that other players retired as main villains in a new campaign, at least 40 tiles from home, and keeps the game complete without them | [KeeperRL 1.0, campaign_builder.cpp](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/campaign_builder.cpp), [Brzozowski, Keeper vs Keeper](https://keeperrl.com/keeper-vs-keeper/) |
+| [Lichess puzzles](../../examples/lichess-puzzles/README.md) | Puzzles cut from players' own games: each comes from the moment one player's move gave the other a forced win, keeps a link to its game, and is posted once per game (Developer: source code at commit 8e24b6d; Official data) | [generator.py](https://raw.githubusercontent.com/ornicar/lichess-puzzler/8e24b6d5e2b9618e41581a327926e4ac67c610a2/generator/generator.py), [Lichess database, puzzles](https://database.lichess.org/#puzzles) |
 
 ## Tutorials and further reading
 
