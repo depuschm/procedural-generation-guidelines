@@ -47,7 +47,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1738 sources.
+1740 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -672,6 +672,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Supergiant Games, Hades: Latest Updates (patch notes, 2020 to 2021)](https://www.supergiantgames.com/blog/hades-updates/) | [examples/hades](examples/hades/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
 | 7 | [Supergiant Games, Hades: The Welcome to Hell Update patch notes (2019)](https://www.supergiantgames.com/blog/hades-welcome-to-hell-update-patch-notes/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 7 | [Sébastien Bénard, The Level Design of Dead Cells (deepnight.net, 2020 repost with comments)](https://deepnight.net/tutorial/the-level-design-of-dead-cells-a-hybrid-approach/) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
+| 7 | [Tanaka, Making Trico Move: procedural animation in The Last Guardian (CEDEC 2017, fan translation of genDESIGN's slides)](https://docs.google.com/presentation/d/1cYDabTQGYe09w3PyUU4XLrDn2fHy9X5eJIFUjVDt89U/htmlpresent) | [examples/the-last-guardian](examples/the-last-guardian/README.md), [general/simulation](general/simulation.md), [specific/animation](specific/animation/README.md) | 2026-12-15 |
 | 7 | [Terrain in Battlefield 3: A Modern, Complete and Scalable System (slides)](https://media.contentapi.ea.com/content/dam/eacom/frostbite/files/gdc12-terrain-in-battlefield3.pdf) | [examples/battlefield](examples/battlefield/README.md), [specific/terrain](specific/terrain/README.md), [specific/textures](specific/textures/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-12-06 |
 | 7 | [Terrain Rendering in Frostbite using Procedural Shader Splatting (slides)](https://www.advances.realtimerendering.com/s2007/Andersson-TerrainRendering%28Siggraph07%29.pdf) | [examples/battlefield](examples/battlefield/README.md) | 2026-12-06 |
 | 7 | [Terraria Wiki, World generation](https://terraria.wiki.gg/wiki/World_generation) | [examples/terraria](examples/terraria/README.md), [general/density-functions](general/density-functions.md), [specific/caves](specific/caves/README.md), [specific/terrain](specific/terrain/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
@@ -1703,6 +1704,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Tyler Hobbs, Probability Distributions for Algorithmic Artists](https://www.tylerxhobbs.com/words/probability-distributions-for-algorithmic-artists) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [Ubisoft News, 2021](https://news.ubisoft.com/en-us/article/4po3S9Pwp1YcgBmGPmQxAh/watch-dogs-legion-the-tools-that-built-london) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md), [specific/characters](specific/characters/README.md) | 2026-12-10 |
 | 6 | [Ubisoft News, 2023](https://news.ubisoft.com/en-us/article/7b1jdUkg7ctAgg2NqW4tsy/how-watch-dogs-legion-told-a-story-without-a-main-character) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md), [specific/quests](specific/quests/README.md) | 2026-12-11 |
+| 6 | [Ueda and Tanaka, Special symposium with the staff of The Last Guardian, part 4 (genDESIGN, 2018)](https://gendesign.co.jp/qa_01/interview04en.html) | [examples/the-last-guardian](examples/the-last-guardian/README.md), [general/simulation](general/simulation.md), [specific/animation](specific/animation/README.md) | 2026-12-15 |
 | 6 | [UFOpaedia, Battlescape Map Generation (original UFO/TFTD)](https://www.ufopaedia.org/index.php/Battlescape_Map_Generation) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 6 | [UFOpaedia, Ruleset Reference Nightly (OpenXcom): Mission Scripts](https://www.ufopaedia.org/index.php/Ruleset_Reference_Nightly_%28OpenXcom%29#Mission_Scripts) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 6 | [Ultima Online at 20: Classic Game Postmortem (GDC)](https://www.raphkoster.com/games/presentations/ultima-online-at-20-classic-game-postmortem-gdc/) | [examples/ultima-online](examples/ultima-online/README.md) | 2026-12-01 |
@@ -1792,7 +1794,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-2432 sources.
+2437 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1941,6 +1943,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Brotato Wiki, Materials (last edited November 2025)](https://brotato.wiki.spellsandguns.com/Materials) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 5 | [Brotato Wiki, Trees (last edited November 2024)](https://brotato.wiki.spellsandguns.com/Trees) | [examples/brotato](examples/brotato/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
 | 5 | [Brotato Wiki, Upgrades (last edited January 2025)](https://brotato.wiki.spellsandguns.com/Upgrades) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 5 | [Brotherson, The little details that make The Last Guardian an adventure to savour on PS4 (PlayStation Blog, 2016)](https://blog.playstation.com/archive/2016/11/22/the-little-details-that-make-the-last-guardian-an-adventure-to-savour-on-ps4/) | [examples/the-last-guardian](examples/the-last-guardian/README.md) | 2026-12-15 |
 | 5 | [Bryant Francis, Vampire Survivors development sounds like an open source-fueled fever dream (Game Developer, 14 August 2024)](https://www.gamedeveloper.com/design/vampire-survivors-development-sounds-like-an-open-source-fueled-fever-dream) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 5 | [Brzozowski, Campaign progress (3 March 2016)](https://keeperrl.com/campaign-progress/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 5 | [Brzozowski, KeeperRL Alpha 27 is released! (27 March 2019)](https://keeperrl.com/keeperrl-alpha-27-is-released/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
@@ -2190,6 +2193,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Factorio Wiki, Vulcanus](https://wiki.factorio.com/Vulcanus) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
 | 5 | [Factorio Wiki, Vulcanus: Biomes](https://wiki.factorio.com/Vulcanus#Biomes) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
 | 5 | [Factorio Wiki, Vulcanus: Demolisher territories](https://wiki.factorio.com/Vulcanus#Demolisher_territories) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
+| 5 | [Famitsu, report on the CEDEC 2017 talk on Trico's procedural animation (2017, in Japanese)](https://www.famitsu.com/news/201709/01140918.html) | [examples/the-last-guardian](examples/the-last-guardian/README.md) | 2026-12-15 |
 | 5 | [Farbrausch, fr_public, v2/README.txt (GitHub)](https://github.com/farbrausch/fr_public/blob/master/v2/README.txt) | [examples/kkrieger](examples/kkrieger/README.md) | 2026-12-02 |
 | 5 | [fast-check documentation](https://fast-check.dev/) | [general/agents](general/agents.md), [general/cellular-automata](general/cellular-automata.md), [general/constraint-solving](general/constraint-solving.md), [general/grammars](general/grammars.md), [general/noise](general/noise.md), [general/sampling](general/sampling.md), [general/search-based](general/search-based.md), [general/simulation](general/simulation.md), [specific/animation](specific/animation/README.md), [specific/characters](specific/characters/README.md), [specific/cities](specific/cities/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md), [specific/game-design](specific/game-design/README.md), [specific/quests](specific/quests/README.md), [specific/textures](specific/textures/README.md) | 2026-11-28 |
 | 5 | [FastNoise2](https://github.com/Auburn/FastNoise2) | [general/density-functions](general/density-functions.md), [general/noise](general/noise.md) | 2026-11-28 |
@@ -3096,6 +3100,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [trimesh 5.2.2 documentation, trimesh.collision](https://trimesh.org/trimesh.collision.html) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
 | 5 | [Tulleken, Poisson Disk Sampling (Dev.Mag, 2008)](http://devmag.org.za/2009/05/03/poisson-disk-sampling/) | [general/sampling](general/sampling.md) | 2026-11-28 |
 | 5 | [Ubisoft, The Convergence of AI and Creativity: Introducing Ghostwriter (2023)](https://news.ubisoft.com/en-us/article/7Cm07zbBGy4Xml6WgYi25d/the-convergence-of-ai-and-creativity-introducing-ghostwriter) | [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-04 |
+| 5 | [Ueda and Tanaka, Special symposium with the staff of The Last Guardian, part 3 (genDESIGN, 2018)](https://gendesign.co.jp/qa_01/interview03en.html) | [examples/the-last-guardian](examples/the-last-guardian/README.md) | 2026-12-15 |
 | 5 | [UFOpaedia, MAPS](https://www.ufopaedia.org/index.php/MAPS) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 5 | [UFOpaedia, ROUTES.DAT](https://www.ufopaedia.org/index.php/ROUTES.DAT) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 5 | [UFOpaedia, Ruleset Reference Nightly (OpenXcom): Map Blocks](https://www.ufopaedia.org/index.php/Ruleset_Reference_Nightly_%28OpenXcom%29#Map_Blocks) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
@@ -3534,6 +3539,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Game Developer, Video: A postmortem look at the making of Spelunky HD (2017)](https://www.gamedeveloper.com/design/video-a-postmortem-look-at-the-making-of-i-spelunky-i-hd) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 4 | [Game Developer, Video: An indie approach to procedural animation (2014)](https://www.gamedeveloper.com/design/video-an-indie-approach-to-procedural-animation) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
 | 4 | [Game Informer, 2024](https://gameinformer.com/news/2024/04/05/footage-of-monoliths-canceled-nolan-batman-game-that-became-shadow-of-mordor) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
+| 4 | [Game Watch, report on Tanaka's CEDEC 2021 talk on animating giant characters (2021, in Japanese)](https://game.watch.impress.co.jp/docs/news/1345995.html) | [examples/the-last-guardian](examples/the-last-guardian/README.md) | 2026-12-15 |
 | 4 | [GameOverScreen.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/Screens/GameOverScreen.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 4 | [gameplay.tips, Balatro – RNG Mechanics Guide (2024)](https://gameplay.tips/guides/balatro-rng-mechanics-guide.html) | [examples/balatro](examples/balatro/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
 | 4 | [Gameranx, Enter the Gungeon Interview With Dodge Roll's Dave Crooks (April 2016)](https://gameranx.com/features/id/48447/article/enter-the-gungeon-interview-with-dodge-rolls-dave-crooks-the-past-present-and-future/) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
@@ -3556,6 +3562,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Gearbox, 1.5.1 Update (Steam, 30 November 2026)](https://steamcommunity.com/games/632360/announcements/detail/680768104678034191) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
 | 4 | [Gearbox, Seekers of the Storm Dev Diary (Steam, 10 November 2023)](https://steamcommunity.com/games/632360/announcements/detail/3778017276247723534) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
 | 4 | [Gematsu, Gibbon: Beyond the Trees now available for Switch, launches May 18 for PC (2022)](https://www.gematsu.com/2022/05/gibbon-beyond-the-trees-now-available-for-switch-launches-may-18-for-pc) | [examples/gibbon-beyond-the-trees](examples/gibbon-beyond-the-trees/README.md) | 2026-12-05 |
+| 4 | [genDESIGN, Special symposium with the staff of The Last Guardian, part 1: Projection Trico (2018)](https://gendesign.co.jp/qa_01/interview01en.html) | [examples/the-last-guardian](examples/the-last-guardian/README.md) | 2026-12-15 |
 | 4 | [Generic Campaign](https://wildermyth.com/wiki/Generic_Campaign) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 4 | [Ghost Ship Games, 2018 Roadmap Revealed (Steam, 29 August 2018)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/1707314854877092386) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 4 | [Ghost Ship Games, DRG: Survivor, DarkSwarm, and SpellRogue announced from Ghost Ship Publishing (Steam, 3 March 2023)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/3662027393121456129) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
