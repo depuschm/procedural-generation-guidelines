@@ -47,7 +47,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1704 sources.
+1705 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -392,6 +392,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Horn, Dahlskog, Shaker, Smith and Togelius, A Comparative Evaluation of Procedural Level Generators in the Mario AI Framework (FDG 2014)](http://www.fdg2014.org/papers/fdg2014_paper_14.pdf) | [examples/infinite-mario-bros](examples/infinite-mario-bros/README.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-05 |
 | 7 | [Howard Wen, Interview: Frugal Fragging with .kkrieger (Game Developer, 2005)](https://www.gamedeveloper.com/design/interview-frugal-fragging-with-i-kkrieger-i-) | [examples/kkrieger](examples/kkrieger/README.md), [specific/meshes](specific/meshes/README.md) | 2026-12-12 |
 | 7 | [Hořeňovský, P2059R0, Make Pseudo-random Numbers Portable (WG21)](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2020/p2059r0.pdf) | [general/randomness](general/randomness.md) | 2026-11-28 |
+| 7 | [Humphreys, Exploring HTN Planners through Example (Game AI Pro, chapter 12, 2013)](https://www.gameaipro.com/GameAIPro/GameAIPro_Chapter12_Exploring_HTN_Planners_through_Example.pdf) | [specific/behaviour](specific/behaviour/README.md) | 2026-12-15 |
 | 7 | [HyperRogue 13.1p, barriers.cpp (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/barriers.cpp) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
 | 7 | [HyperRogue 13.1p, bigstuff.cpp (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/bigstuff.cpp) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
 | 7 | [HyperRogue 13.1p, cell.cpp (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/cell.cpp) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
@@ -438,7 +439,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Josh Ge, Mapgen: Tunneling Algorithm (2014)](https://www.gridsagegames.com/blog/2014/06/mapgen-tunneling-algorithm/) | [examples/cogmind](examples/cogmind/README.md), [examples/rogue](examples/rogue/README.md), [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md), [general/agents](general/agents.md) | 2026-11-29 |
 | 7 | [Josh Ge, Roguelike Level Design Addendum: Procedural Layouts (2019)](https://www.gridsagegames.com/blog/2019/03/roguelike-level-design-addendum-procedural-layouts/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 7 | [Josh Ge, Working with Seeds (2017)](https://www.gridsagegames.com/blog/2017/05/working-seeds/) | [examples/cogmind](examples/cogmind/README.md), [examples/rogue](examples/rogue/README.md), [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md), [general/randomness](general/randomness.md) | 2026-11-29 |
-| 7 | [Kapoulkine, Voxel terrain: storage](https://zeux.io/2017/03/27/voxel-terrain-storage/) | [examples/roblox-terrain](examples/roblox-terrain/README.md) | 2026-12-09 |
+| 7 | [Kapoulkine, Voxel terrain: storage](https://zeux.io/2017/03/27/voxel-terrain-storage/) | [examples/roblox-terrain](examples/roblox-terrain/README.md), [specific/meshes](specific/meshes/README.md) | 2026-12-09 |
 | 7 | [Karakovskiy and Togelius, The Mario AI Benchmark and Competitions (2012)](https://julian.togelius.com/Karakovskiy2012The.pdf) | [examples/infinite-mario-bros](examples/infinite-mario-bros/README.md) | 2026-12-09 |
 | 7 | [Keen Software House, SpaceEngineers source code (GitHub, archived; mods-only licence)](https://github.com/KeenSoftwareHouse/SpaceEngineers) | [examples/space-engineers](examples/space-engineers/README.md), [general/density-functions](general/density-functions.md), [general/noise](general/noise.md), [general/randomness](general/randomness.md), [specific/meshes](specific/meshes/README.md), [specific/space](specific/space/README.md) | 2026-12-08 |
 | 7 | [KeeperRL 1.0 hotfix 19, campaign.cpp (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/campaign.cpp) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
@@ -649,7 +650,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Stone Soup team, advanced.txt (level design documentation, 0.35.0)](https://github.com/crawl/crawl/blob/0.35.0/crawl-ref/docs/develop/levels/advanced.txt) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-04 |
 | 7 | [Stone Soup team, changelog.txt (0.35.0)](https://github.com/crawl/crawl/blob/0.35.0/crawl-ref/docs/changelog.txt) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md), [examples/rogue](examples/rogue/README.md), [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md) | 2026-12-04 |
 | 7 | [Stone Soup team, introduction.txt (level design documentation, 0.35.0)](https://github.com/crawl/crawl/blob/0.35.0/crawl-ref/docs/develop/levels/introduction.txt) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-04 |
-| 7 | [Straatman, Verweij and Champandard, Killzone 2 Multiplayer Bots, slides as PowerPoint (2009)](https://www.guerrilla-games.com/media/News/Files/GAIC09_Killzone2Bots_StraatmanChampandard.ppt) | [examples/killzone-2](examples/killzone-2/README.md) | 2026-12-09 |
+| 7 | [Straatman, Verweij and Champandard, Killzone 2 Multiplayer Bots, slides as PowerPoint (2009)](https://www.guerrilla-games.com/media/News/Files/GAIC09_Killzone2Bots_StraatmanChampandard.ppt) | [examples/killzone-2](examples/killzone-2/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-09 |
 | 7 | [Summerville and Mateas, Super Mario as a String: Platformer Level Generation Via LSTMs (2016)](https://arxiv.org/abs/1603.00930) | [general/machine-learning](general/machine-learning.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-11-28 |
 | 7 | [Supergiant Games, Hades: Latest Updates (patch notes, 2020 to 2021)](https://www.supergiantgames.com/blog/hades-updates/) | [examples/hades](examples/hades/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
 | 7 | [Supergiant Games, Hades: The Welcome to Hell Update patch notes (2019)](https://www.supergiantgames.com/blog/hades-welcome-to-hell-update-patch-notes/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
@@ -1654,7 +1655,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [tModLoader wiki, World Generation](https://github.com/tModLoader/tModLoader/wiki/World-Generation) | [examples/terraria](examples/terraria/README.md), [specific/dungeons](specific/dungeons/README.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
 | 6 | [Tobias Mansfield-Williams, Procedural City Generation (tmwhere)](https://www.tmwhere.com/city_generation.html) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 6 | [Togelius et al., Procedural Content Generation: Goals, Challenges and Actionable Steps](https://julian.togelius.com/Togelius2013Procedural.pdf) | [general/reading-list](general/reading-list.md) | 2026-12-01 |
-| 6 | [Togelius, Karakovskiy and Baumgarten, The 2009 Mario AI Competition (2010)](https://julian.togelius.com/Togelius2010The.pdf) | [examples/infinite-mario-bros](examples/infinite-mario-bros/README.md) | 2026-12-09 |
+| 6 | [Togelius, Karakovskiy and Baumgarten, The 2009 Mario AI Competition (2010)](https://julian.togelius.com/Togelius2010The.pdf) | [examples/infinite-mario-bros](examples/infinite-mario-bros/README.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-09 |
 | 6 | [TOGoS and others, Friday Facts #282 – 0.17 in sight](https://factorio.com/blog/post/fff-282) | [examples/factorio](examples/factorio/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-01 |
 | 6 | [Tom Coxon, Flow in Procedural Generation (PROCJAM 2014, slides)](https://bytten-studio.com/downloads/talks/talk-tomc-2014-11-08.pdf) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
 | 6 | [Tom Coxon, Metazelda LinearDungeonGenerator.java](https://github.com/tcoxon/metazelda/blob/6914806c623bd3266a693b81a55af0b18cafb863/src/net/bytten/metazelda/generators/LinearDungeonGenerator.java) | [examples/lennas-inception](examples/lennas-inception/README.md), [general/search-based](general/search-based.md) | 2026-12-05 |
@@ -1758,7 +1759,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-2374 sources.
+2376 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -2854,6 +2855,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Shadows of Doubt Wiki, Jobs](https://shadows-of-doubt.fandom.com/wiki/Jobs) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 5 | [Sharp, This Week In Veloren 38: Rivers update (2019)](https://veloren.net/blog/devblog-38/) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
 | 5 | [Shattered Pixel Dungeon 4.0.3, ConnectionRoom.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/rooms/connection/ConnectionRoom.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 5 | [Shattered Pixel Dungeon 4.0.3, DungeonTileSheet.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/tiles/DungeonTileSheet.java) | [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-15 |
+| 5 | [Shattered Pixel Dungeon 4.0.3, DungeonWallsTilemap.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/tiles/DungeonWallsTilemap.java) | [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-15 |
 | 5 | [Shattered Pixel Dungeon 4.0.3, Ghost.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/actors/mobs/npcs/Ghost.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
 | 5 | [Shattered Pixel Dungeon 4.0.3, GridBuilder.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/builders/GridBuilder.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
 | 5 | [Shattered Pixel Dungeon 4.0.3, HallsLevel.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/HallsLevel.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
