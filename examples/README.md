@@ -118,6 +118,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists, or 
 
 - [Yavalath](yavalath/README.md) (abstract board game): a game whose rules a program wrote: Cameron Browne's Ludi bred new rule sets from 79 known games, repaired, named, timed and judged each one by self-play, and its losing condition grew from a rule that could never fire until one number mutated.
 - [Lichess puzzles](lichess-puzzles/README.md) (chess puzzle trainer, web): tactical puzzles mined from players' analysed games instead of constructed; a trigger in the stored evaluations proposes candidates, Stockfish keeps lines where every move of the solver's is an only move by a margin of win chance, each attempt is a Glicko-2 game between player and puzzle, and weighted votes keep or remove the tagger's themes; 6,217,718 puzzles published under CC0 in December 2026.
+- [Ludii's reconstructions of ancient games](ludii-reconstructions/README.md) (Digital Ludeme Project, Ludus Coriovalli, 2026): rules for a Roman stone with an unknown pattern of lines, inferred by enumerating 130 configurations over six readings of the board, playing each 1,000 times with Alpha-Beta agents, mirroring the games to take out symmetry, and keeping the nine blocking games whose use of the lines matched the wear; Ludii's code also has a sampler that fills gaps in incomplete rule sets with parts of culturally and conceptually similar games.
 
 ### Puzzle games
 

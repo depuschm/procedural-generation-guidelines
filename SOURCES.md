@@ -47,7 +47,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1740 sources.
+1752 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -86,6 +86,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Cook and Colton, Multi-Faceted Evolution Of Simple Arcade Games (CIG 2011, author's copy)](https://www.possibilityspace.org/papers/cig11.pdf) | [examples/angelina](examples/angelina/README.md), [general/search-based](general/search-based.md) | 2026-12-06 |
 | 8 | [Cook and DeRose, Wavelet Noise (Pixar, SIGGRAPH 2005)](https://research.pixar.com/docs/2005.SiggraphPapers.CD.pdf) | [general/noise](general/noise.md), [general/showcase](general/showcase.md) | 2026-12-08 |
 | 8 | [Cook, Colton and Gow, The ANGELINA Videogame Design System, Part I (authors' manuscript)](https://research.gold.ac.uk/id/eprint/17349/1/COM-Cook2016a.pdf) | [examples/angelina](examples/angelina/README.md), [general/search-based](general/search-based.md), [specific/game-design](specific/game-design/README.md) | 2026-12-12 |
+| 8 | [Crist et al., Ludus Coriovalli: using artificial intelligence-driven simulations to identify rules for an ancient board game (Antiquity 100(409), 2026)](https://www.cambridge.org/core/journals/antiquity/article/ludus-coriovalli-using-artificial-intelligencedriven-simulations-to-identify-rules-for-an-ancient-board-game/E5644BD43F8A5DC86DD1183A3E645ED9) | [examples/ludii-reconstructions](examples/ludii-reconstructions/README.md), [general/search-based](general/search-based.md), [general/taxonomy](general/taxonomy.md), [specific/game-design](specific/game-design/README.md) | 2026-12-15 |
 | 8 | [Daniel Lemire, Fast Random Integer Generation in an Interval (ACM TOMACS, 2019)](https://arxiv.org/abs/1805.10941) | [general/randomness](general/randomness.md), [general/showcase](general/showcase.md) | 2026-12-06 |
 | 8 | [Debenham, What’s coming in Shattered Pixel Dungeon v0.6.0 pt.1 (2017)](https://shatteredpixel.com/blog/whats-coming-in-shattered-pixel-dungeon-v060.html) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
 | 8 | [Dole, Formation of Planetary Systems by Aggregation: A Computer Simulation (RAND P-4226, 1969)](https://www.rand.org/pubs/papers/P4226.html) | [general/showcase](general/showcase.md), [general/simulation](general/simulation.md), [specific/space](specific/space/README.md) | 2026-12-05 |
@@ -326,6 +327,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Cordonnier et al., Large Scale Terrain Generation from Tectonic Uplift and Fluvial Erosion (Eurographics 2016)](https://www.cs.purdue.edu/homes/bbenes/papers/Cordonier16CGF.pdf) | [examples/veloren](examples/veloren/README.md), [general/simulation](general/simulation.md) | 2026-11-28 |
 | 7 | [cppreference, Pseudo-random number generation](https://en.cppreference.com/cpp/numeric/random) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 7 | [Craddock, Procedural Dungeons of Doom: The Making of Rogue, chapter 2 (Episodic Content, 2016)](https://episodiccontentmag.com/2016/06/10/rogue_chapter2/) | [examples/rogue](examples/rogue/README.md), [general/randomness](general/randomness.md) | 2026-11-29 |
+| 7 | [Crist, Piette, Soemers, Stephenson and Browne, The Ludii Games Database (Digital Humanities Quarterly 18(4), 2024)](https://dhq.digitalhumanities.org/vol/18/4/000756/000756.html) | [examples/ludii-reconstructions](examples/ludii-reconstructions/README.md) | 2026-12-15 |
+| 7 | [Crist, Piette, Soemers, Stephenson and Browne, The Ludii Games Database (Digital Humanities Quarterly 18(4), 2024), paragraph 22](https://dhq.digitalhumanities.org/vol/18/4/000756/000756.html#p22) | [examples/ludii-reconstructions](examples/ludii-reconstructions/README.md) | 2026-12-15 |
+| 7 | [Crist, Piette, Soemers, Stephenson and Browne, The Ludii Games Database (Digital Humanities Quarterly 18(4), 2024), paragraph 23](https://dhq.digitalhumanities.org/vol/18/4/000756/000756.html#p23) | [examples/ludii-reconstructions](examples/ludii-reconstructions/README.md) | 2026-12-15 |
+| 7 | [Crist, Piette, Soemers, Stephenson and Browne, The Ludii Games Database (Digital Humanities Quarterly 18(4), 2024), paragraph 43](https://dhq.digitalhumanities.org/vol/18/4/000756/000756.html#p43) | [examples/ludii-reconstructions](examples/ludii-reconstructions/README.md) | 2026-12-15 |
+| 7 | [Crist, Piette, Soemers, Stephenson and Browne, The Ludii Games Database (Digital Humanities Quarterly 18(4), 2024), paragraph 44](https://dhq.digitalhumanities.org/vol/18/4/000756/000756.html#p44) | [examples/ludii-reconstructions](examples/ludii-reconstructions/README.md) | 2026-12-15 |
+| 7 | [Crist, Piette, Soemers, Stephenson and Browne, The Ludii Games Database (Digital Humanities Quarterly 18(4), 2024), paragraph 52](https://dhq.digitalhumanities.org/vol/18/4/000756/000756.html#p52) | [examples/ludii-reconstructions](examples/ludii-reconstructions/README.md), [specific/game-design](specific/game-design/README.md) | 2026-12-15 |
 | 7 | [Cubiomes (C library mimicking Minecraft biome and structure generation)](https://github.com/Cubitect/cubiomes) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/structures](examples/minecraft/structures.md) | 2026-11-28 |
 | 7 | [Dahlskog and Togelius, A Multi-level Level Generator (CIG 2014)](https://julian.togelius.com/Dahlskog2014Multi.pdf) | [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-05 |
 | 7 | [Dahlskog, Togelius and Nelson, Linear levels through n-grams (MindTrek 2014)](https://www.kmjn.org/publications/NgramLevels_MT14.pdf) | [general/machine-learning](general/machine-learning.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-05 |
@@ -486,6 +493,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Luanti Documentation, Map generator](https://docs.luanti.org/for-creators/mapgen/) | [examples/luanti](examples/luanti/README.md) | 2026-12-13 |
 | 7 | [Luanti Documentation, Map Generator Evolution](https://docs.luanti.org/about/history/mapgen-evolution/) | [examples/luanti](examples/luanti/README.md) | 2026-12-13 |
 | 7 | [Lucas and Volz, Tile Pattern KL-Divergence for Analysing and Evolving Game Levels (GECCO 2019)](https://arxiv.org/abs/1905.05077) | [general/machine-learning](general/machine-learning.md), [general/showcase](general/showcase.md) | 2026-12-08 |
+| 7 | [Ludii source, ReconstructionGenerator.java (commit 8ba67089)](https://raw.githubusercontent.com/Ludeme/Ludii/8ba67089dd65129c9256031f00c5a32b4618da76/Mining/src/reconstruction/ReconstructionGenerator.java) | [examples/ludii-reconstructions](examples/ludii-reconstructions/README.md), [general/taxonomy](general/taxonomy.md), [specific/game-design](specific/game-design/README.md) | 2026-12-15 |
 | 7 | [Luo and Reiss, Procedural Music Generation Systems in Games (AES AIMLA 2025, arXiv)](https://arxiv.org/abs/2512.12834) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 7 | [Making Discrete Overland Tiles](http://yonderinglands.blogspot.com/2018/01/making-discrete-overland-tiles.html) | [examples/wildermyth](examples/wildermyth/README.md), [general/sampling](general/sampling.md) | 2026-12-02 |
 | 7 | [Marek Rosa, Space Engineers: Super-large worlds, Procedural asteroids and Exploration (17 December 2014)](https://blog.marekrosa.org/2014/12/space-engineers-super-large-worlds_17/) | [examples/space-engineers](examples/space-engineers/README.md), [general/density-functions](general/density-functions.md), [specific/meshes](specific/meshes/README.md), [specific/space](specific/space/README.md) | 2026-12-08 |
@@ -872,6 +880,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Brzozowski, Steeds and z-level overhaul (4 February 2022)](https://keeperrl.com/steeds-and-z-level-overhaul/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 6 | [Brzozowski, Warlord mode and moddable map generation (24 September 2020)](https://keeperrl.com/warlord-mode-and-moddable-map-generation/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 6 | [Buck, Mazes for Programmers (Pragmatic Bookshelf)](https://pragprog.com/titles/jbmaze/mazes-for-programmers/) | [general/agents](general/agents.md), [general/reading-list](general/reading-list.md) | 2026-11-28 |
+| 6 | [Cameron Browne, Modern Techniques for Ancient Games (IEEE CIG 2018)](https://arxiv.org/abs/2101.10066) | [examples/ludii-reconstructions](examples/ludii-reconstructions/README.md) | 2026-12-15 |
 | 6 | [Cameron, Planetary Rings in Space Nerds In Space (slides)](https://smcameron.github.io/space-nerds-in-space/planetary-rings/example/slideshow.html) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md) | 2026-12-06 |
 | 6 | [Canabalt HaxeFlixel port, Player.hx](https://raw.githubusercontent.com/ninjamuffin99/canabalt-hf/a1f44cc39275474b644cea63b30a553c71f235fc/source/Player.hx) | [examples/canabalt](examples/canabalt/README.md) | 2026-12-06 |
 | 6 | [Canabalt HaxeFlixel port, PlayState.hx](https://raw.githubusercontent.com/ninjamuffin99/canabalt-hf/a1f44cc39275474b644cea63b30a553c71f235fc/source/PlayState.hx) | [examples/canabalt](examples/canabalt/README.md) | 2026-12-06 |
@@ -1289,7 +1298,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Ludeon, Odyssey preview #1: Map features, landmarks, and biomes (2025)](https://ludeon.com/blog/2025/06/odyssey-preview-1-map-features-landmarks-and-biomes/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 6 | [Ludeon, RimWorld official site](https://rimworldgame.com/) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 6 | [Ludeon, Update 1.2 notes (2020)](https://ludeon.com/blog/2020/08/1-2-update-with-new-quests-psycasts-gear-and-more/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 6 | [Ludii game file, Ludus Coriovalli.lud (commit 8ba67089)](https://raw.githubusercontent.com/Ludeme/Ludii/8ba67089dd65129c9256031f00c5a32b4618da76/Common/res/lud/board/hunt/Ludus%20Coriovalli.lud) | [examples/ludii-reconstructions](examples/ludii-reconstructions/README.md) | 2026-12-15 |
 | 6 | [Ludii Portal (Digital Ludeme Project)](https://ludii.games/) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 6 | [Ludii source, CompleterWithPrepro.java (commit 8ba67089)](https://raw.githubusercontent.com/Ludeme/Ludii/8ba67089dd65129c9256031f00c5a32b4618da76/Mining/src/reconstruction/completer/CompleterWithPrepro.java) | [examples/ludii-reconstructions](examples/ludii-reconstructions/README.md) | 2026-12-15 |
+| 6 | [Ludii source, MuseumXPSymetries.java (commit 8ba67089)](https://raw.githubusercontent.com/Ludeme/Ludii/8ba67089dd65129c9256031f00c5a32b4618da76/Mining/src/reconstruction/output/MuseumXPSymetries.java) | [examples/ludii-reconstructions](examples/ludii-reconstructions/README.md) | 2026-12-15 |
 | 6 | [Manabe and Miyake, Game Balancing using Genetic Algorithms to Generate Player Agents (Game AI Pro Online Edition, 2021)](https://www.gameaipro.com/GameAIProOnlineEdition2021/GameAIProOnlineEdition2021_Chapter17_Game_Balancing_using_Genetic_Algorithms_to_Generate_Player_Agents.pdf) | [specific/behaviour](specific/behaviour/README.md) | 2026-12-04 |
 | 6 | [mapbox/delaunator (GitHub)](https://github.com/mapbox/delaunator) | [general/sampling](general/sampling.md) | 2026-11-28 |
 | 6 | [Marian Kleineberg, Infinite procedurally generated city with the Wave Function Collapse algorithm](https://marian42.de/article/wfc/) | [general/constraint-solving](general/constraint-solving.md), [general/showcase](general/showcase.md), [specific/cities](specific/cities/README.md) | 2026-11-28 |
@@ -1794,7 +1806,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-2437 sources.
+2448 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -2039,6 +2051,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Cook, Colton and Gow, Nobody's A Critic (ICCC 2013)](https://www.possibilityspace.org/papers/iccc13.pdf) | [examples/angelina](examples/angelina/README.md) | 2026-12-06 |
 | 5 | [Cook, PhD thesis record (Imperial College London)](https://spiral.imperial.ac.uk/entities/publication/b8966754-d627-4f98-a3ec-8f8b6f85eb84) | [examples/angelina](examples/angelina/README.md) | 2026-12-06 |
 | 5 | [Cook, Puck: A Slow and Personal Automated Game Designer (AIIDE 2022, abstract page)](https://ojs.aaai.org/index.php/AIIDE/article/view/21968) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 5 | [CORDIS, Digital Ludeme Project final report (grant 771292)](https://cordis.europa.eu/project/id/771292/reporting) | [examples/ludii-reconstructions](examples/ludii-reconstructions/README.md) | 2026-12-15 |
 | 5 | [Couture, Road to the IGF](https://www.gamedeveloper.com/business/road-to-the-igf-videocult-s-i-rain-world-i-) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 5 | [Craft of Exile, Basics](https://www.craftofexile.com/basics) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 5 | [Craig Pearson, Interview: Subset Games Talk FTL (Rock Paper Shotgun, 2012)](https://www.rockpapershotgun.com/interview-subset-games-talk-ftl) | [examples/ftl](examples/ftl/README.md), [examples/spelunky](examples/spelunky/README.md) | 2026-11-30 |
@@ -2421,6 +2434,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Lee et al., A Vision-based Reinforcement Learning Agent for Competitive Racing in Gran Turismo 7 (arXiv, 2025)](https://arxiv.org/abs/2504.09021) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
 | 5 | [Lee Hutchinson, Elite: Dangerous 2.3 adds camera, multicrew and a certain 7 exoplanets (Ars Technica, 2017)](https://arstechnica.com/gaming/2017/02/elite-dangerous-2-3-expansion-adds-camera-multicrew-and-a-certain-7-exoplanets/) | [examples/elite-dangerous](examples/elite-dangerous/README.md) | 2026-12-05 |
 | 5 | [LegendsViewer-Next](https://github.com/Kromtec/LegendsViewer-Next) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-11-28 |
+| 5 | [Leiden University, Researchers crack the rules of unknown board game from the Roman period (2026)](https://www.universiteitleiden.nl/en/news/2026/02/researchers-crack-the-rules-of-unknown-board-game-from-the-roman-period) | [examples/ludii-reconstructions](examples/ludii-reconstructions/README.md) | 2026-12-15 |
 | 5 | [libnoise](https://libnoise.sourceforge.net/) | [general/noise](general/noise.md) | 2026-11-28 |
 | 5 | [libnoise, Billow module reference](https://libnoise.sourceforge.net/docs/classnoise_1_1module_1_1Billow.html) | [general/noise](general/noise.md) | 2026-11-28 |
 | 5 | [libnoise, Example: Perlin worms](https://libnoise.sourceforge.net/examples/worms/index.html) | [specific/caves](specific/caves/README.md) | 2026-11-28 |
@@ -2479,10 +2493,15 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Ludeon, Build 254 released (2013)](https://ludeon.com/blog/2013/11/build-254-released/) | [examples/rimworld](examples/rimworld/README.md), [specific/quests](specific/quests/README.md) | 2026-11-30 |
 | 5 | [Ludeon, He's Got a History (2013)](https://ludeon.com/blog/2013/06/hes-got-a-history/) | [examples/rimworld](examples/rimworld/README.md), [specific/characters](specific/characters/README.md) | 2026-11-30 |
 | 5 | [Ludeon, Ludeon Studios Exists (2013)](https://ludeon.com/blog/2013/06/ludeon-studios-exists/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 5 | [Ludii pending reconstruction, Ludus Coriovalli.lud (commit 8ba67089)](https://raw.githubusercontent.com/Ludeme/Ludii/8ba67089dd65129c9256031f00c5a32b4618da76/Common/res/lud/reconstruction/pending/board/hunt/Ludus%20Coriovalli.lud) | [examples/ludii-reconstructions](examples/ludii-reconstructions/README.md) | 2026-12-15 |
+| 5 | [Ludii Portal, Ludus Coriovalli](https://ludii.games/details.php?keyword=Ludus%20Coriovalli) | [examples/ludii-reconstructions](examples/ludii-reconstructions/README.md) | 2026-12-15 |
 | 5 | [Ludii Portal, Yavalath (Digital Ludeme Project)](https://ludii.games/details.php?keyword=Yavalath) | [examples/yavalath](examples/yavalath/README.md) | 2026-12-05 |
+| 5 | [Ludii reconstruction output, Haretavl (Horsens).lud (commit 8ba67089)](https://raw.githubusercontent.com/Ludeme/Ludii/8ba67089dd65129c9256031f00c5a32b4618da76/Common/res/lud/reconstruction/done/board/hunt/Haretavl%20%28Horsens%29.lud) | [examples/ludii-reconstructions](examples/ludii-reconstructions/README.md) | 2026-12-15 |
+| 5 | [Ludii source, Concept.java (commit 8ba67089)](https://raw.githubusercontent.com/Ludeme/Ludii/8ba67089dd65129c9256031f00c5a32b4618da76/Core/src/other/concept/Concept.java) | [examples/ludii-reconstructions](examples/ludii-reconstructions/README.md) | 2026-12-15 |
 | 5 | [Ludii tutorials](https://ludiitutorials.readthedocs.io/) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 5 | [Ludomotion, Rooms Remade Update (version 1.12) (Steam news, 2017)](https://store.steampowered.com/news/app/506870/view/3044845282390766097) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
 | 5 | [Ludomotion, Unexplored on Steam](https://store.steampowered.com/app/506870/Unexplored/) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
+| 5 | [Maastricht University, Thanks to AI, we can play a Roman game again (2026)](https://www.maastrichtuniversity.nl/news/thanks-ai-we-can-play-roman-game-again) | [examples/ludii-reconstructions](examples/ludii-reconstructions/README.md) | 2026-12-15 |
 | 5 | [Machinations documentation](https://machinations.io/docs) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
 | 5 | [Maher, Elite (or, The Universe on 32 K Per Day) (The Digital Antiquarian, 2013)](https://www.filfre.net/2013/12/elite/) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 5 | [Maher, Part 3](https://www.filfre.net/2024/02/the-rise-of-pomg-part-3-competition-and-conflict/) | [examples/ultima-online](examples/ultima-online/README.md) | 2026-12-01 |
@@ -3373,6 +3392,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Angband Releases: 4.2.1 (official site)](https://rephial.org/release/4.2.1) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 4 | [Angband Releases: 4.2.3 (official site)](https://rephial.org/release/4.2.3) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 4 | [AngbandPlus, the Angband Variant Repository (Nick McConnell)](https://nickmcconnell.github.io/AngbandPlus/) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 4 | [Antiquity news, AI simulation helps calculate the rules of an unknown Roman board game (2026)](https://antiquity.ac.uk/news/2026/ai-simulation-helps-calculate-rules-unknown-roman-board-game) | [examples/ludii-reconstructions](examples/ludii-reconstructions/README.md) | 2026-12-15 |
 | 4 | [Anuken, Arc framework at 7445105cd2, Ridged.java (GitHub)](https://github.com/Anuken/Arc/blob/7445105cd2/arc-core/src/arc/util/noise/Ridged.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
 | 4 | [ApacheThunder, ExpandTheGungeon (mod source code)](https://github.com/ApacheThunder/ExpandTheGungeon) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 4 | [Attendee's notes, GDC 2017 Part II: Main Conference Notes (blog)](https://blather-rinse-repeat.blogspot.com/2018/11/gdc-2017-part-ii-main-conference-notes.html) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
@@ -3712,6 +3732,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Ludeon, RimWorld first pre-alpha released (2013)](https://ludeon.com/blog/2013/11/rimworld-first-pre-alpha-released/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 4 | [Ludeon, RimWorld name change (2013)](https://ludeon.com/blog/2013/09/rimworld-name-change/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 4 | [Ludeon, Update 1.6.4850 released (2026)](https://ludeon.com/blog/2026/06/update-1-6-4850-released/) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 4 | [Ludii licence, CC BY-NC-ND 4.0 (commit 8ba67089)](https://raw.githubusercontent.com/Ludeme/Ludii/8ba67089dd65129c9256031f00c5a32b4618da76/LICENSE) | [examples/ludii-reconstructions](examples/ludii-reconstructions/README.md) | 2026-12-15 |
+| 4 | [Ludii source, FVector.java (commit 8ba67089)](https://raw.githubusercontent.com/Ludeme/Ludii/8ba67089dd65129c9256031f00c5a32b4618da76/Common/src/main/collections/FVector.java) | [examples/ludii-reconstructions](examples/ludii-reconstructions/README.md) | 2026-12-15 |
+| 4 | [Ludii trial file, Ludus Coriovalli Alpha-Beta trial 0 (commit 8ba67089)](https://raw.githubusercontent.com/Ludeme/Ludii/8ba67089dd65129c9256031f00c5a32b4618da76/Mining/res/trials/Ludus%20Coriovalli/Ruleset_Haretavl%20Four%20Dogs%20Two%20Hares%20Starting%20Position%201%20-%20No%20Extension%20Joined%20Diagonal%20%28Suggested%29/Alpha-BetaTrial_0.txt) | [examples/ludii-reconstructions](examples/ludii-reconstructions/README.md) | 2026-12-15 |
 | 4 | [Ludomotion (studio home page)](https://www.ludomotion.com/) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
 | 4 | [Ludomotion, Cyclic Dungeon Generation explained in 47 seconds (video, 2017)](https://www.youtube.com/watch?v=_wvkTT-6P3Q) | [examples/unexplored](examples/unexplored/README.md) | 2026-12-01 |
 | 4 | [Ludomotion, Dark Ritual DLC Coming Soon (Steam news, 2017)](https://store.steampowered.com/news/app/506870/view/2095718613785411607) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
