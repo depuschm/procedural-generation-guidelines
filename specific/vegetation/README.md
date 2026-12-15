@@ -55,6 +55,14 @@ Small plants can also be placed during play, a cell at a time, from the masks th
 
 </div>
 
+Placement can also be baked offline and cleared afterwards. In Ghost Recon Wildlands, the rock and vegetation tools apply their rules for each biome to the bare terrain, without regard for roads or villages; the points of every tool are kept in a cache, and a later pass deletes what stands where a tool changed the ground, such as vegetation on roads, rivers and settlements, then settles overlaps by group: bridges delete rocks and rocks delete vegetation ([Werle and Martinez](https://666uille.wordpress.com/wp-content/uploads/2017/03/gdc2017_ghostreconwildlands_terrainandtechnologytools-onlinevideos1.pdf)). Cleda describes the vegetation rules in layers and the trees as a cascade, in which big trees spawn medium trees, which spawn small trees and bushes ([Cleda, 80 Level](https://80.lv/articles/vegetation-generation-in-ghost-recon-wildlands)). The demo below follows that order on an island of its own, and compares it with rules that read the roads and rocks themselves, as [`VEG-9`](#VEG-9) asks.
+
+<div class="demo" data-demo="placement-passes" data-step="7" data-steps="6-9" markdown>
+
+[Interactive demo: a cached placement cleared in one later pass, steps 6 to 9](../../demos/placement-passes.html#step=7&steps=6-9)
+
+</div>
+
 The local-to-global way simulates plants that grow, compete and die. In Deussen et al.'s ecosystem, the smaller of two overlapping plants is dominated and dies, which thins a dense random field into a natural distribution ([Deussen et al.](https://algorithmicbotany.org/papers/ecosys.sig98.pdf)). Competition alone spreads plants out too evenly, so Lane and Prusinkiewicz sow new plants near their parents, which makes species form clusters ([Lane and Prusinkiewicz](https://algorithmicbotany.org/papers/eco.gi2002.pdf)). Unreal Engine's experimental procedural foliage tool runs such a simulation for a set number of years, with a collision radius and a shade radius for each type, and a priority that decides which plant survives an overlap ([Epic, Procedural Foliage Tool](https://dev.epicgames.com/documentation/unreal-engine/procedural-foliage-tool-in-unreal-engine)).
 
 <div class="demo" data-demo="space-colonization" data-step="10" data-steps="7-10" markdown>

@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plants placed per biome, then cleared in one pass</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 480px; max-width: 720px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 260px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 2px 8px; }
+  .rows { margin: 4px 0 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+  .rows li { padding: 2px 0; border-top: 1px solid var(--border); }
+  .rows li.win { font-weight: 600; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 10px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.dot { width: 12px; height: 12px; border-radius: 50%; }
+  .legend .sw.ln { height: 4px; border: 0; }
+  .legend .sw.ring { background: none !important; border: 1.5px solid var(--muted); }
+  .queue { display: flex; flex-wrap: wrap; gap: 4px; }
+  .queue span { background: var(--chip); border: 1px solid var(--border); border-radius: 4px; padding: 0 6px; font-variant-numeric: tabular-nums; }
+  .num { font-variant-numeric: tabular-nums; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, select:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label, .controls .field { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .field .row { flex-wrap: nowrap; }
+  .field input[type="range"] { flex: 1 1 auto; min-width: 60px; }
+  .board .field { display: flex; flex-direction: row; align-items: center; gap: 10px; margin: 8px 2px 0; font-size: .88rem; color: var(--muted); }
+  .board .field .row { flex: 1 1 auto; min-width: 0; order: -1; }
+  .board .field output { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .board .lng { display: none; }
+  .board .sht { display: inline; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+  footer ul { margin: 0 0 8px; padding-left: 20px; }
+  footer li { margin: 0 0 4px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, and everything else behind "More". ---- */
+  .sht { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; background: var(--stage, var(--chip)); border-bottom: 1px solid var(--border); }
+  .embed .board { max-width: none; }
+  .embed canvas#view { width: min(100%, calc(450px * var(--ar, 1))); margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .n { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav .btn { border-radius: 8px; }
+  .cnav.fit1 .steps button[aria-pressed="false"] .nm, .cnav.fit2 .btn .nm, .cnav.fit3 .steps button .nm { display: none; }
+  .cnav.fit1 .steps button, .cnav.fit2 .btn { min-width: 34px; padding: 3px 8px; }
+  .cnav.fit3 { flex-wrap: wrap; row-gap: 4px; }   /* nine steps on a phone: the row may wrap rather than scroll */
+  .cnav.fit3 .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey select { font: inherit; font-size: .84rem; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1 1 auto; }
+  .ckey label, .ckey .field { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; min-width: 0; font-size: .84rem; color: var(--muted); }
+  .ckey .field { flex: 1 1 300px; max-width: 430px; }
+  .ckey .field .row { flex: 1 1 auto; min-width: 0; order: -1; }
+  .ckey .field > span:first-child { white-space: nowrap; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .lng { display: none; }
+  .ckey .sht { display: inline; white-space: nowrap; }
+  .ckey output { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 2.3em; text-align: right; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .embed .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible, .embed select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore h4 { margin: 14px 0 6px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .embed .explain, .embed .side { border: 0; background: none; padding: 0; }
+  .embed .meta { margin: 10px 0 0; }
+  .embed .controls { margin: 0; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) { .embed .credit .nm { display: none; } }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+</style>
+
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Plants placed per biome, then cleared in one pass</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Ghost Recon Wildlands placed its rocks, trees and bushes with rules that know nothing about roads or villages, and removed what was in the way afterwards, in one later pass.
+    Its developers call this a "subtractive workflow". This page rebuilds the order of those passes on a small invented island, one idea at a time, after the talk
+    <a href="https://666uille.wordpress.com/wp-content/uploads/2017/03/gdc2017_ghostreconwildlands_terrainandtechnologytools-onlinevideos1.pdf">Ghost Recon Wildlands: Terrain Tools and Technology</a>
+    (Guillaume Werlé and Benoit Martinez, GDC 2017) and the interview
+    <a href="https://80.lv/articles/vegetation-generation-in-ghost-recon-wildlands">Vegetation Generation in Ghost Recon Wildlands</a> (Maximilien Cleda, 80 Level, 2017).
+    It follows what they say, not the game's tools: the island, the rules' numbers and the way points are scattered are this page's own. Click through the steps and change the settings.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="720" height="400" role="img" aria-label="An invented island"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this picture</button>
+  </div>
+
+  <div class="controls" id="controls">
+    <label>Seed
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll">Random</button></span>
+    </label>
+    <label class="check" id="insideLabel"><input type="checkbox" id="inside"> <span>Show the inside<span class="lng" id="insideWhat"></span></span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Why does the same address always give the same island?</strong> Every random choice is a hash of the seed and of what is being decided: the cell of the noise, the number of the candidate point, the child of a tree.
+    Nothing reads a clock. The rock rule and the plant rules never read the road, so moving the road can't change what they placed: only the clearing pass has to run again. Step 9 counts that.
+  </div>
+
+  <h2 data-full-only>Same step and settings, twelve seeds</h2>
+  <p class="lede" data-full-only>The rules are the same in every picture. Only the seed differs. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only><a id="openFull" data-open-full target="_blank" rel="noopener" href="placement-passes.html">Open full demo</a></p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. It follows two sources:
+      Guillaume Werlé and Benoit Martinez, <a href="https://666uille.wordpress.com/wp-content/uploads/2017/03/gdc2017_ghostreconwildlands_terrainandtechnologytools-onlinevideos1.pdf">Ghost Recon Wildlands: Terrain Tools and Technology</a> (GDC 2017, the slides with speaker notes; "the talk" below), and
+      Maximilien Cleda interviewed by Kirill Tokarev, <a href="https://80.lv/articles/vegetation-generation-in-ghost-recon-wildlands">Vegetation Generation in Ghost Recon Wildlands</a> (80 Level, 27 April 2017; "the interview" below).
+      Both are statements by the developers, from 2017. The repository's page on the game, <a href="../examples/ghost-recon-wildlands/">Ghost Recon Wildlands</a>, summarises them, and
+      <a href="../specific/vegetation/">Vegetation</a> has the rules on where plants may grow.
+      Nothing is copied from the game, the talk or the interview: no art, maps, names, places, pictures or code.
+    </p>
+    <p>
+      What each step takes from the sources.
+      Step 1 (the talk, slide 74): the terrain is the first layer, and the other layers are built on top of it.
+      Step 2 (the talk, slide 75): information worked out from the terrain and reused by many tools: roughness from the elevation, for placing rocks and vegetation; wetness from the river, materials and some objects, for the vegetation rules; a mask from averaging the sun, to drive vegetation; and a water flow mask that is kept up to date.
+      Step 3 (the talk, slide 91): the rock tool defines a distribution mask, from inputs that include the flow map and roughness and a "post filter", and then applies rules inside it: models, alignment relative to the slope, a scale factor, and density or minimum distance.
+      Step 4 (the talk, slides 93 and 95; the interview): the vegetation tool works like the rock tool but is its own tool; its first layer of rules is density, scale, slope and the space between plants, then the sun and which species grow on which ground material; and the artists write rules per biome without having to consider villages or roads.
+      Step 5 (the interview): the "cascade": big trees spawn medium trees, which spawn small trees and bushes.
+      Step 6 (the talk, slides 77 to 82, 84, 87, 88 and 95): roads are found by pathfinding between waypoints, and a road's outputs include a height field that is stamped into the terrain and bridges where the cheapest path goes over a river; streams and rivers are carved; a settlement tool generates villages; other tools place power lines; and every tool was used on its own, on the raw base terrain, without regard for what the others place.
+      Step 7 (the talk, slide 95; the interview): all points of every tool are kept in a "point cache"; a compiler first checks the instances against the terrain and deletes unwanted objects in the areas that tools terraformed: vegetation on roads, rivers and settlements. The interview says that roads, railways, water areas and footpaths are removed automatically.
+      Step 8 (the talk, slide 95): then all groups of instances are checked against each other: bridges and tunnels delete rocks, rocks delete vegetation, and power lines can't go through trees.
+      Step 9 (the talk, slides 92 and 95): the name "subtractive workflow" and its reason, that it is very complex to mix procedural content and manual control, so the necessary exclusion is done in a later integration process; that when the terrain changes the placement needn't be worked out again in full; and that the rock tool can, if needed, consider the results of other tools to keep rocks off roads and buildings.
+      Step 10 (the talk, slide 96; the interview): the density of vegetation and rocks around each object sets a multiplier for its level-of-detail distances, so that the same asset has different values in different places and dense places switch sooner to the last, simplest model. The numbers on the slide's map (Developer, 2017): a search range of 95 m, the maximum distance times 1 below 1,500K triangles and times 0.33 above 4,500K, and 3,198,503 of 4,817,001 entities scaled, 66.4%.
+    </p>
+    <p>What the sources don't say, and is therefore this page's own. Neither source describes how points are scattered inside a mask, how the children of the cascade are placed, how the biomes are mapped, or any rule's numbers:</p>
+    <ul>
+      <li><strong>The island.</strong> A grid of 180 × 100 cells, 4 pixels each; one pixel stands for 2 m, so the picture is 1,440 m wide. The height is five layers of value noise that fall off towards the edge, the largest piece of land is kept, and the land's heights are bent so that the lowlands are flatter (raised to the power 1.35), and the highest point is set to 120 m. The game's ground was made in World Machine and by hand; nothing here resembles it.</li>
+      <li><strong>The four fields (step 2).</strong> Roughness is the spread (standard deviation) of the heights in a 5 × 5 window. Water flow counts the cells that drain through each cell, after filling the hollows, shown on a logarithmic scale; the river is the largest stream, followed upstream from its mouth while enough cells drain into it. Wetness falls off with the distance from that river, plus a little of the flow. Sunlight is the direct light on the slope averaged over five positions of the sun from east through south to west, without cast shadows. The talk names the fields and what they are made from, not these formulas, and its water flow mask first came from World Machine.</li>
+      <li><strong>Materials and biomes.</strong> Three ground materials from height, slope and roughness: sand below 5 m, scree where the slope is above 32° or the ground is very rough, soil elsewhere. Three biomes by height with a noisy border: Strand, Greenwood and Highfell. The names are invented. The game had 143 materials and 11 biomes.</li>
+      <li><strong>The rock rule (step 3).</strong> The mask is the larger of two ramps, one of roughness and one of water flow, on land above 2 m, spread once over 3 × 3 cells as its "post filter", without lowering any cell. Candidates sit on a jittered grid 7 pixels apart and are visited in an order set by the seed; one is kept with a chance of half the mask's value, if no kept rock is closer than 11 pixels. A rock's footprint is a circle 2 to 6 pixels in radius, larger on rougher ground, and it is drawn as an oval whose long side follows the contour. Occlusion, curvature and materials, which the slide also lists for the mask, aren't used.</li>
+      <li><strong>The plant rules (step 4).</strong> Candidates on a jittered grid 8 pixels apart, in an order set by the seed. Strand: 20% of candidates, at least 22 pixels apart, slopes up to 18°, on sand or soil. Greenwood: 34%, 19 pixels, 26°, on soil. Highfell: 16%, 24 pixels, 34°, on soil or scree. Wetness multiplies the chance by 0.5 to 1.5, and sunlight makes a tree up to 40% larger. The delete threshold between combined rules, which the interview mentions, isn't here.</li>
+      <li><strong>The cascade (step 5).</strong> A big tree tries to place one or two medium trees 7 to 15 pixels away, and a medium tree two small ones 4 to 9 pixels away, four tries each, under the parent's slope and material rule, with medium trees at least 7 pixels apart and 6 from any big tree, and small ones 4.5 apart and 4 from any medium tree. "Small trees and bushes" are one kind here.</li>
+      <li><strong>The layout (step 6).</strong> The village is put beside the middle of the river on fairly flat ground; the road is a cheapest path over the grid's eight directions that pays extra for slope and for the sand of the shore (far simpler than the game's pathfinding), from a landing on the coast to the village, across the river on a straight bridge and on to a second landing; the power line runs straight from the village to a mast on high ground at least some way off, where the game's power lines follow its roads. "Move the road" crosses the river somewhere else. The river bed, the road and the village pad only mark cells: this page doesn't change the heights, though the game's tools do. Wetness (step 2) already uses the river's course, so trees are denser along the water before the bed exists; in the game, a rule can also exclude river beds by material, as the interview says.</li>
+      <li><strong>What the clearing pass deletes (step 7).</strong> A plant is deleted when the cell under its stem is road, river bed or village pad. A rock is deleted when its centre or the edge of its footprint is on the road or the pad; rocks may stay in the river. Where the road crosses the river on its bridge there are no road cells, because a bridge is an object and not changed ground. The talk names vegetation and ends its list with "etc."; clearing rocks in the same pass is this page's choice. Snapping every point to the ground, the first thing the game's compiler does, isn't shown, because this map has no height to snap to.</li>
+      <li><strong>The priorities (step 8).</strong> The order is the talk's. The sizes are not: the bridge deletes rocks whose footprint comes within 7 pixels of its centre line; a rock that is left deletes plants whose stem is inside its footprint plus 1 pixel; the power line deletes big and medium trees within 8 pixels of the wire and leaves small ones. The talk says only that power lines can't go through trees; that the trees give way is this page's reading. There are no tunnels.</li>
+      <li><strong>The comparison (step 9).</strong> "Additive" is this page's name and construction, not the developers': the same rules, but each one tests the road, river bed, village, rocks and power line before it accepts a point. The counts are of this page's own rules and of the points they place, computed in your browser. They say nothing about the cost of either way in the game.</li>
+      <li><strong>The detail multiplier (step 10).</strong> Triangles per object: 6,000 for a big tree, 2,500 for a medium one, 600 for a small one and 900 for a rock. The multiplier is 1 up to 50K triangles within the range, 0.33 from 150K, and a straight line in between. The slide gives the two ends of its scale and not what happens between them, and its thresholds are far higher because the game's objects are far denser.</li>
+      <li><strong>Left out.</strong> Grass, manual exclusion curves, presets, the tools' other inputs and outputs, railways, footpaths, fields, the daily and monthly schedule of the passes, and the impostors.</li>
+    </ul>
+    <p>
+      Checked here on every render and shown beside the picture: after the clearing pass no plant's stem is on a road, river or village cell, and after the priorities no plant's stem is inside a rock's footprint.
+    </p>
+    <p>
+      Everything is deterministic: the seed, the step and the settings are stored in the page's address, so a copied link reproduces this exact picture.
+      See also the sibling demos <a href="density-dithering.html">density maps turned into plants</a> and <a href="terrain-splatting.html">masks per cell</a>, which show how one tool decides where to place; this page is about the order of several tools.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice is a hash of the seed and of what is being decided.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function hash3(a, b, c) {              // three integers to a number in [0, 1)
+  let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul((b + 0x7f4a7c15) | 0, 0xc2b2ae35) ^ Math.imul((c + 0x165667b1) | 0, 0x27d4eb2f);
+  h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12; h = Math.imul(h, 0x297a2d39); h ^= h >>> 15;
+  return (h >>> 0) / 4294967296;
+}
+function shuffled(n, seed, name) {     // the numbers 0 to n - 1 in an order set by the seed
+  const rand = mulberry32(hashString(seed + "/" + name)), a = new Int32Array(n);
+  for (let i = 0; i < n; i++) a[i] = i;
+  for (let i = n - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ramp = (x, a, b) => clamp((x - a) / (b - a), 0, 1);
+
+// ---------------------------------------------------------------------------
+// The grid. One cell is 4 pixels, one pixel stands for 2 metres.
+// ---------------------------------------------------------------------------
+const GW = 180, GH = 100, CELL = 4, VW = GW * CELL, VH = GH * CELL, MPP = 2, CM = CELL * MPP, PEAK = 120;
+const N8 = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, Math.SQRT2], [-1, 1, Math.SQRT2], [1, -1, Math.SQRT2], [-1, -1, Math.SQRT2]];
+const cellAt = (x, y) => clamp(Math.floor(y / CELL), 0, GH - 1) * GW + clamp(Math.floor(x / CELL), 0, GW - 1);
+const cx = c => (c % GW + 0.5) * CELL, cy = c => (Math.floor(c / GW) + 0.5) * CELL;
+
+function Heap() { this.k = []; this.v = []; }             // a binary heap of (key, value), smallest key first, ties by value
+Heap.prototype.less = function (i, j) { return this.k[i] < this.k[j] || (this.k[i] === this.k[j] && this.v[i] < this.v[j]); };
+Heap.prototype.swap = function (i, j) { const k = this.k[i], v = this.v[i]; this.k[i] = this.k[j]; this.v[i] = this.v[j]; this.k[j] = k; this.v[j] = v; };
+Heap.prototype.push = function (key, val) {
+  let i = this.k.length; this.k.push(key); this.v.push(val);
+  while (i > 0) { const p = (i - 1) >> 1; if (!this.less(i, p)) break; this.swap(i, p); i = p; }
+};
+Heap.prototype.pop = function () {
+  const n = this.k.length - 1; this.swap(0, n);
+  this.key = this.k.pop(); const val = this.v.pop();
+  for (let i = 0; ;) {
+    const l = 2 * i + 1, r = l + 1; let m = i;
+    if (l < n && this.less(l, m)) m = l;
+    if (r < n && this.less(r, m)) m = r;
+    if (m === i) break; this.swap(i, m); i = m;
+  }
+  return val;
+};
+
+function Grid(size) { this.s = size; this.m = new Map(); }  // points in buckets, for "is anything closer than d?"
+Grid.prototype.add = function (o) {
+  const k = Math.floor(o.x / this.s) + 1000 * Math.floor(o.y / this.s);
+  const b = this.m.get(k); if (b) b.push(o); else this.m.set(k, [o]);
+};
+Grid.prototype.find = function (x, y, test) {             // the first point in the nine buckets around (x, y) that passes the test
+  const bx = Math.floor(x / this.s), by = Math.floor(y / this.s);
+  for (let j = by - 1; j <= by + 1; j++) for (let i = bx - 1; i <= bx + 1; i++) {
+    const b = this.m.get(i + 1000 * j); if (!b) continue;
+    for (const o of b) if (test(o, Math.hypot(o.x - x, o.y - y))) return o;
+  }
+  return null;
+};
+Grid.prototype.near = function (x, y, d) { return !!this.find(x, y, (o, dist) => dist < d); };
+
+// ---------------------------------------------------------------------------
+// Step 1: the ground. Step 2: the fields derived from it once.
+// ---------------------------------------------------------------------------
+const MATS = ["sand", "soil", "scree"];
+function buildWorld(seed) {
+  const s0 = hashString(seed + "/ground"), rand = mulberry32(s0), n = GW * GH;
+  const vn = (x, y, salt) => {
+    const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy), s = salt ^ s0;
+    return lerp(lerp(hash3(xi, yi, s), hash3(xi + 1, yi, s), u), lerp(hash3(xi, yi + 1, s), hash3(xi + 1, yi + 1, s), u), v);
+  };
+  const fbm = (x, y) => { let s = 0, a = 0.5, f = 1; for (let o = 0; o < 5; o++) { s += a * vn(x * f, y * f, o + 1); a *= 0.5; f *= 2; } return s / 0.96875; };
+  const ox = rand() * 100, oy = rand() * 100, mx = GW * (0.47 + 0.06 * rand()), my = GH * (0.47 + 0.06 * rand()), rx = GW * (0.44 + 0.04 * rand()), ry = GH * (0.45 + 0.04 * rand());
+  const h = new Float32Array(n);
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+    const d = Math.hypot((x - mx) / rx, (y - my) / ry) + 0.3 * (vn(x / 22 + 31, y / 22 + 17, 9) - 0.5);
+    h[y * GW + x] = (fbm(x / 30 + ox, y / 30 + oy) + 0.22) * clamp(1 - Math.pow(Math.max(d, 0), 2.3), 0, 1) - 0.2;
+  }
+  // Keep the largest piece of land; the rest becomes sea.
+  const comp = new Int32Array(n).fill(-1); let best = -1, bestSize = 0;
+  for (let c = 0; c < n; c++) {
+    if (h[c] <= 0 || comp[c] >= 0) continue;
+    const stack = [c]; comp[c] = c; let size = 0;
+    while (stack.length) {
+      const k = stack.pop(), kx = k % GW, ky = Math.floor(k / GW); size++;
+      for (const [dx, dy] of N8) { const x = kx + dx, y = ky + dy; if (x < 0 || y < 0 || x >= GW || y >= GH) continue; const m = y * GW + x; if (h[m] > 0 && comp[m] < 0) { comp[m] = c; stack.push(m); } }
+    }
+    if (size > bestSize) { bestSize = size; best = c; }
+  }
+  let top = 0, summit = 0;
+  for (let c = 0; c < n; c++) { if (h[c] > 0 && comp[c] !== best) h[c] = -0.02; if (h[c] > top) { top = h[c]; summit = c; } }
+  const land = new Uint8Array(n), Hm = new Float32Array(n);
+  for (let c = 0; c < n; c++) { if (h[c] > 0) { h[c] = Math.pow(h[c] / top, 1.35); land[c] = 1; Hm[c] = h[c] * PEAK; } }
+  const at = (x, y) => Hm[clamp(y, 0, GH - 1) * GW + clamp(x, 0, GW - 1)];
+
+  // Slope, and the direction of the steepest climb.
+  const gx = new Float32Array(n), gy = new Float32Array(n), slope = new Float32Array(n), shade = new Float32Array(n), sun = new Float32Array(n);
+  const suns = [0.1, 0.3, 0.5, 0.7, 0.9].map(t => { const az = Math.PI * t, alt = (20 + 40 * Math.sin(Math.PI * t)) * Math.PI / 180; return [Math.cos(az) * Math.cos(alt), Math.sin(az) * Math.cos(alt), Math.sin(alt)]; });
+  let sunLo = 9, sunHi = 0;
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+    const c = y * GW + x, dx = (at(x + 1, y) - at(x - 1, y)) / (2 * CM), dy = (at(x, y + 1) - at(x, y - 1)) / (2 * CM), len = Math.hypot(dx, dy, 1);
+    gx[c] = dx; gy[c] = dy; slope[c] = Math.atan(Math.hypot(dx, dy)) * 180 / Math.PI;
+    shade[c] = (dx * 0.35 + dy * 0.35 + 0.75) / len / 0.75;                     // light from the top left, for the picture only
+    let s = 0; for (const l of suns) s += Math.max(0, (-dx * l[0] - dy * l[1] + l[2]) / len);
+    sun[c] = s / suns.length; if (land[c]) { sunLo = Math.min(sunLo, sun[c]); sunHi = Math.max(sunHi, sun[c]); }
+  }
+  for (let c = 0; c < n; c++) sun[c] = land[c] ? (sun[c] - sunLo) / (sunHi - sunLo || 1) : 0;
+
+  // Roughness: the spread of the heights in a 5 x 5 window.
+  const rough = new Float32Array(n), vals = [];
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+    const c = y * GW + x; if (!land[c]) continue;
+    let s = 0, s2 = 0;
+    for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const v = at(x + i, y + j); s += v; s2 += v * v; }
+    rough[c] = Math.sqrt(Math.max(0, s2 / 25 - (s / 25) * (s / 25))); vals.push(rough[c]);
+  }
+  vals.sort((a, b) => a - b); const r95 = vals[Math.floor(vals.length * 0.95)] || 1;
+  for (let c = 0; c < n; c++) rough[c] = clamp(rough[c] / r95, 0, 1);
+
+  // Water flow: fill the hollows from the sea inwards, then count the cells that drain through each cell.
+  const recv = new Int32Array(n).fill(-1), seen = new Uint8Array(n), order = [], heap = new Heap();
+  for (let c = 0; c < n; c++) if (!land[c]) { seen[c] = 1; heap.push(h[c], c); }
+  while (heap.k.length) {
+    const c = heap.pop(), level = heap.key, kx = c % GW, ky = Math.floor(c / GW);
+    if (land[c]) order.push(c);
+    for (const [dx, dy] of N8) {
+      const x = kx + dx, y = ky + dy; if (x < 0 || y < 0 || x >= GW || y >= GH) continue;
+      const m = y * GW + x; if (seen[m]) continue;
+      seen[m] = 1; recv[m] = c; heap.push(Math.max(h[m], level), m);
+    }
+  }
+  const acc = new Float32Array(n); let accMax = 1, mouth = order[0];
+  for (const c of order) acc[c] = 1;
+  for (let i = order.length - 1; i >= 0; i--) { const c = order[i], r = recv[c]; if (r >= 0 && land[r]) acc[r] += acc[c]; if (acc[c] > accMax) { accMax = acc[c]; mouth = c; } }
+  const flow = new Float32Array(n);
+  for (let c = 0; c < n; c++) flow[c] = land[c] ? Math.log(acc[c]) / Math.log(accMax) : 0;
+  // The river: the largest stream, followed upstream from its mouth.
+  const donors = c => { const kx = c % GW, ky = Math.floor(c / GW), out = []; for (const [dx, dy] of N8) { const x = kx + dx, y = ky + dy; if (x < 0 || y < 0 || x >= GW || y >= GH) continue; const m = y * GW + x; if (recv[m] === c) out.push(m); } return out; };
+  let river = [];
+  for (const least of [Math.max(30, accMax * 0.05), 14, 5]) {
+    river = [mouth];
+    for (let c = mouth; ;) { let next = -1; for (const m of donors(c)) if (next < 0 || acc[m] > acc[next]) next = m; if (next < 0 || acc[next] < least) break; river.push(next); c = next; }
+    if (river.length >= 26) break;
+  }
+  river.reverse();                                                             // from the source to the mouth
+  const riverMask = new Uint8Array(n), riverDist = new Float32Array(n).fill(1e9);
+  river.forEach((c, i) => {
+    const kx = c % GW, ky = Math.floor(c / GW), wide = i > river.length * 0.55;
+    for (const [dx, dy, d] of [[0, 0, 0]].concat(N8)) { if (d > 1 && !wide) continue; const x = kx + dx, y = ky + dy; if (x >= 0 && y >= 0 && x < GW && y < GH && land[y * GW + x]) riverMask[y * GW + x] = 1; }
+  });
+  const wet = new Float32Array(n);
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+    const c = y * GW + x; if (!land[c]) continue;
+    let d = 1e9; for (const r of river) d = Math.min(d, Math.hypot(r % GW - x, Math.floor(r / GW) - y));
+    riverDist[c] = d; wet[c] = clamp(Math.exp(-d / 5) + 0.35 * flow[c] * flow[c], 0, 1);
+  }
+
+  // Ground materials and biomes (this page's own).
+  const mat = new Uint8Array(n), biome = new Uint8Array(n);
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+    const c = y * GW + x; if (!land[c]) continue;
+    mat[c] = Hm[c] < 5 ? 0 : slope[c] > 32 || rough[c] > 0.9 ? 2 : 1;
+    const b = Hm[c] + 22 * (vn(x / 13 + 5, y / 13 + 9, 21) - 0.5);
+    biome[c] = b < 13 ? 0 : b < 50 ? 1 : 2;
+  }
+  return { seed, h, Hm, land, gx, gy, slope, shade, sun, rough, flow, wet, acc, accMax, river, riverMask, riverDist, mat, biome, summit, landCells: order.length };
+}
+
+// ---------------------------------------------------------------------------
+// Step 3: the rock tool. A mask of where the rules apply, then the rules inside it.
+// "excl" is only used by the additive order of step 9: a test the tool runs before it accepts a point.
+// ---------------------------------------------------------------------------
+function rockMask(world) {
+  const n = GW * GH, raw = new Float32Array(n), out = new Float32Array(n);
+  for (let c = 0; c < n; c++) if (world.land[c] && world.Hm[c] > 2) raw[c] = Math.max(ramp(world.rough[c], 0.55, 0.95), ramp(world.flow[c], 0.4, 0.62));
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {            // the "post filter": spread once over 3 x 3 cells, without lowering any cell
+    const c = y * GW + x; if (!raw[c] && !world.land[c]) continue;
+    let s = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) s += raw[clamp(y + j, 0, GH - 1) * GW + clamp(x + i, 0, GW - 1)];
+    out[c] = world.land[c] && world.Hm[c] > 2 ? Math.max(raw[c], s / 9) : 0;
+  }
+  return out;
+}
+const ROCK = { pitch: 7, chance: 0.5, min: 11 };
+const TALLY = { n: 0 };                                   // candidate points a tool looked at, for step 9
+function runRocks(world, mask, dens, excl) {
+  const sh = hashString(world.seed + "/rocks"), nx = Math.ceil(VW / ROCK.pitch), ny = Math.ceil(VH / ROCK.pitch), grid = new Grid(24), out = [];
+  for (const k of shuffled(nx * ny, world.seed, "rock-order")) {
+    const x = (k % nx + hash3(k, 1, sh)) * ROCK.pitch, y = (Math.floor(k / nx) + hash3(k, 2, sh)) * ROCK.pitch;
+    if (x >= VW || y >= VH) continue;
+    const c = cellAt(x, y), m = mask[c]; if (m <= 0) continue;
+    TALLY.n++;
+    const r = 3.4 * lerp(0.65, 1.45, world.rough[c]) * lerp(0.85, 1.15, hash3(k, 3, sh));
+    if (excl && excl(x, y, r)) continue;
+    if (hash3(k, 4, sh) >= ROCK.chance * dens * m) continue;
+    if (grid.near(x, y, ROCK.min)) continue;
+    const o = { x, y, r, a: Math.atan2(world.gy[c], world.gx[c]) + Math.PI / 2, key: "r" + k, del: 0 };
+    grid.add(o); out.push(o);
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Steps 4 and 5: the plant tool. One rule per biome, then the cascade.
+// ---------------------------------------------------------------------------
+const BIOMES = [
+  { name: "Strand", density: 0.20, min: 22, slope: 18, mats: [0, 1], kids: [1, 2] },
+  { name: "Greenwood", density: 0.34, min: 19, slope: 26, mats: [1], kids: [2, 2] },
+  { name: "Highfell", density: 0.16, min: 24, slope: 34, mats: [1, 2], kids: [1, 2] },
+];
+const PLANT = { pitch: 8, radius: [4.6, 3.1, 1.9], wet: [0.5, 1.5], kidDist: [[7, 15], [4, 9]], kidMin: [7, 4.5], kidClear: [6, 4], tries: 4 };
+const LEVELS = ["big tree", "medium tree", "small tree or bush"];
+function runPlants(world, dens, excl) {
+  const sh = hashString(world.seed + "/plants"), nx = VW / PLANT.pitch, ny = VH / PLANT.pitch, grids = [new Grid(24), new Grid(24), new Grid(24)], out = [];
+  const ok = (x, y, rule, lv) => {
+    if (x < 0 || y < 0 || x >= VW || y >= VH) return false;
+    const c = cellAt(x, y);
+    return !!world.land[c] && world.slope[c] <= rule.slope && rule.mats.includes(world.mat[c]) && !(excl && excl(x, y, lv));
+  };
+  const add = (x, y, lv, b, key, parent) => {
+    const o = { x, y, lv, b, r: PLANT.radius[lv] * lerp(0.8, 1.12, world.sun[cellAt(x, y)]), key, parent, del: 0 };
+    grids[lv].add(o); out.push(o); return o;
+  };
+  for (const k of shuffled(nx * ny, world.seed, "plant-order")) {              // level 1: big trees, by the biome's rule
+    const x = (k % nx + hash3(k, 1, sh)) * PLANT.pitch, y = (Math.floor(k / nx) + hash3(k, 2, sh)) * PLANT.pitch, c = cellAt(x, y);
+    if (!world.land[c]) continue;
+    const b = world.biome[c], rule = BIOMES[b]; TALLY.n++;
+    if (!ok(x, y, rule, 0)) continue;
+    if (hash3(k, 3, sh) >= rule.density * dens * lerp(PLANT.wet[0], PLANT.wet[1], world.wet[c])) continue;
+    if (grids[0].near(x, y, rule.min)) continue;
+    add(x, y, 0, b, "p" + k, null);
+  }
+  for (let lv = 1; lv <= 2; lv++) {                                             // levels 2 and 3: every plant of the level above spawns a few
+    const parents = out.filter(p => p.lv === lv - 1), [d0, d1] = PLANT.kidDist[lv - 1];
+    parents.forEach(p => {
+      const rule = BIOMES[p.b];
+      for (let j = 0; j < rule.kids[lv - 1]; j++) for (let t = 0; t < PLANT.tries; t++) {
+        const id = hashString(p.key + "/" + j + "/" + t), a = 2 * Math.PI * hash3(id, 11, sh), d = lerp(d0, d1, hash3(id, 12, sh));
+        const x = p.x + Math.cos(a) * d, y = p.y + Math.sin(a) * d; TALLY.n++;
+        if (!ok(x, y, rule, lv) || grids[lv].near(x, y, PLANT.kidMin[lv - 1]) || grids[lv - 1].near(x, y, PLANT.kidClear[lv - 1])) continue;
+        add(x, y, lv, p.b, p.key + "/" + j, p); break;
+      }
+    });
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Step 6: the layout that other tools add: a river bed, a village, a road with a bridge, a power line.
+// ---------------------------------------------------------------------------
+const ROAD = 1, RIVER = 2, VILLAGE = 4, PAD = 6.5, BRIDGE_HALF = 7, WIRE_HALF = 8;
+function roadCosts(world, from, blocked) {                 // cheapest paths from one cell over land, paying for slope and for sand
+  const n = GW * GH, dist = new Float64Array(n).fill(Infinity), prev = new Int32Array(n).fill(-1), heap = new Heap();
+  dist[from] = 0; heap.push(0, from);
+  while (heap.k.length) {
+    const c = heap.pop(); if (heap.key > dist[c]) continue;
+    const kx = c % GW, ky = Math.floor(c / GW);
+    for (const [dx, dy, d] of N8) {
+      const x = kx + dx, y = ky + dy; if (x < 0 || y < 0 || x >= GW || y >= GH) continue;
+      const m = y * GW + x; if (!world.land[m] || blocked[m]) continue;
+      const grade = Math.abs(world.Hm[m] - world.Hm[c]) / (d * CM), cost = dist[c] + d * (1 + (grade / 0.2) * (grade / 0.2) + (world.mat[m] === 0 ? 2.5 : 0));   // slopes cost more, and so does the sand of the shore
+      if (cost < dist[m]) { dist[m] = cost; prev[m] = c; heap.push(cost, m); }
+    }
+  }
+  return { dist, prev };
+}
+function pathTo(map, c) { const out = []; for (; c >= 0; c = map.prev[c]) out.push(c); return out; }   // from c back to the map's start
+function lineCells(a, b) {
+  const ax = a % GW, ay = Math.floor(a / GW), bx = b % GW, by = Math.floor(b / GW), steps = Math.max(Math.abs(bx - ax), Math.abs(by - ay)), out = [];
+  for (let i = 0; i <= steps; i++) { const c = Math.round(lerp(ay, by, i / (steps || 1))) * GW + Math.round(lerp(ax, bx, i / (steps || 1))); if (out[out.length - 1] !== c) out.push(c); }
+  return out;
+}
+function buildLayout(world, route) {
+  const rp = world.river, L = rp.length, n = GW * GH, rand = mulberry32(hashString(world.seed + "/layout"));
+  const px = c => c % GW, py = c => Math.floor(c / GW);
+  const normal = i => { const a = rp[Math.max(0, i - 3)], b = rp[Math.min(L - 1, i + 3)], tx = px(b) - px(a), ty = py(b) - py(a), len = Math.hypot(tx, ty) || 1; return [-ty / len, tx / len]; };
+  const off = (i, nrm, d) => { const x = Math.round(px(rp[i]) + nrm[0] * d), y = Math.round(py(rp[i]) + nrm[1] * d); return x < 1 || y < 1 || x >= GW - 1 || y >= GH - 1 ? -1 : y * GW + x; };
+  const free = c => c >= 0 && world.land[c] && !world.riverMask[c];
+  const padOk = (c, steep) => {
+    if (!free(c)) return false;
+    let s = 0, k = 0;
+    for (let j = -6; j <= 6; j++) for (let i = -6; i <= 6; i++) {
+      if (Math.hypot(i, j) > PAD) continue;
+      const x = px(c) + i, y = py(c) + j; if (x < 0 || y < 0 || x >= GW || y >= GH) return false;
+      const m = y * GW + x; if (!world.land[m] || world.riverMask[m]) return false;
+      s += world.slope[m]; k++;
+    }
+    return s / k < steep;
+  };
+  // The village: beside the middle of the river, on the flattest side that fits.
+  let site = null;
+  const mids = []; for (let i = Math.floor(L * 0.3); i <= Math.floor(L * 0.7); i++) mids.push(i);
+  mids.sort((a, b) => Math.abs(a - L * 0.5) - Math.abs(b - L * 0.5) || a - b);
+  const jitter = Math.floor(rand() * 5), signs = rand() < 0.5 ? [1, -1] : [-1, 1];
+  search: for (const steep of [11, 18, 90]) for (let q = 0; q < mids.length; q++) {
+    const i = mids[(q + jitter) % mids.length];
+    for (const sg of signs) for (const d of [10, 11, 12, 9]) {
+      const nrm = normal(i).map(v => v * sg), v = off(i, nrm, d), a = off(i, nrm, 4), b = off(i, nrm, -4);
+      if (v >= 0 && padOk(v, steep) && free(a) && free(b)) { site = { i, v, a, b }; break search; }
+    }
+  }
+  if (!site) {                                              // no bank fits (a very short river): the flattest land cell, and no bridge
+    let v = world.summit, bestS = 1e9;
+    for (let c = 0; c < n; c++) if (padOk(c, 90) && world.slope[c] + hash3(c, 5, 1) < bestS) { bestS = world.slope[c] + hash3(c, 5, 1); v = c; }
+    site = { i: -1, v, a: -1, b: -1 };
+  }
+  const V = site.v, fromV = roadCosts(world, V, world.riverMask);
+  let A = site.a, B = site.b, moved = false;
+  if (route && site.i >= 0) {                               // "Move the road": cross the river somewhere else
+    const cand = []; for (let i = Math.floor(L * 0.18); i <= Math.floor(L * 0.9); i++) if (Math.abs(i - site.i) >= 9) cand.push(i);
+    cand.sort((p, q) => Math.abs(q - site.i) - Math.abs(p - site.i) || p - q);
+    for (const i of cand) {
+      const nrm = normal(i), p = off(i, nrm, 4), q = off(i, nrm, -4);
+      if (!free(p) || !free(q) || fromV.dist[p] === Infinity || fromV.dist[q] === Infinity) continue;
+      const far = c => Math.hypot(px(c) - px(V), py(c) - py(V)) > PAD + 2;
+      if (!far(p) || !far(q)) continue;
+      if (fromV.dist[p] <= fromV.dist[q]) { A = p; B = q; } else { A = q; B = p; }
+      moved = true; break;
+    }
+  }
+  // The two landings: coast cells far from the village that a road reaches without a long detour, one on each bank. They don't depend on the route.
+  const coast = []; for (let c = 0; c < n; c++) if (world.land[c] && !world.riverMask[c]) { const x = px(c), y = py(c); if (!world.land[c - 1] || !world.land[c + 1] || !world.land[c - GW] || !world.land[c + GW]) if (x > 0 && y > 0) coast.push(c); }
+  const fromB0 = site.b >= 0 ? roadCosts(world, site.b, world.riverMask) : fromV, fromB = B === site.b ? fromB0 : roadCosts(world, B, world.riverMask);
+  const farthest = (mine, other, ref) => { let best = -1, bd = -1e9; for (const c of coast) { if (mine.dist[c] === Infinity || mine.dist[c] > other.dist[c]) continue; const d = 2.2 * Math.hypot(px(c) - px(ref), py(c) - py(ref)) - mine.dist[c]; if (d > bd) { bd = d; best = c; } } return best; };   // far away, but not by a long way round
+  let land1 = farthest(fromV, fromB0, site.b >= 0 ? site.b : V), land2 = site.b >= 0 ? farthest(fromB0, fromV, V) : -1;
+  if (land1 < 0) land1 = V;
+  // The road: landing 1, village, bank, bridge, other bank, landing 2.
+  let road = pathTo(fromV, land1), bridgeCells = [];
+  if (A >= 0 && B >= 0 && land2 >= 0 && fromB.dist[land2] < Infinity) {
+    const toA = pathTo(fromV, A).reverse(), span = lineCells(A, B), toL2 = pathTo(fromB, land2).reverse();
+    bridgeCells = span.filter(c => world.riverMask[c]);
+    road = road.concat(toA.slice(1), span.slice(1), toL2.slice(1));
+  }
+  const mask = new Uint8Array(n);
+  for (const c of road) for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = px(c) + dx, y = py(c) + dy; if (x >= 0 && y >= 0 && x < GW && y < GH && world.land[y * GW + x] && !world.riverMask[y * GW + x]) mask[y * GW + x] |= ROAD; }   // the bridge isn't ground: over the river bed there are no road cells
+  for (let c = 0; c < n; c++) {
+    if (world.riverMask[c]) mask[c] |= RIVER;
+    if (world.land[c] && Math.hypot(px(c) - px(V), py(c) - py(V)) <= PAD) mask[c] |= VILLAGE;
+  }
+  let bridge = null;
+  if (bridgeCells.length) {
+    const span = lineCells(A, B), i0 = Math.max(0, span.indexOf(bridgeCells[0]) - 1), i1 = Math.min(span.length - 1, span.indexOf(bridgeCells[bridgeCells.length - 1]) + 1);
+    bridge = { x0: cx(span[i0]), y0: cy(span[i0]), x1: cx(span[i1]), y1: cy(span[i1]) };
+  }
+  // Houses on the pad, and the power line to the summit.
+  const houses = [], vx = cx(V), vy = cy(V), vi = road.indexOf(V), ra = road[Math.max(0, vi - 3)], rb = road[Math.min(road.length - 1, vi + 3)], turn = Math.atan2(cy(rb) - cy(ra), cx(rb) - cx(ra));
+  for (let t = 0; t < 90 && houses.length < 11; t++) {
+    const a = rand() * 2 * Math.PI, d = Math.sqrt(rand()) * (PAD * CELL - 6), x = vx + Math.cos(a) * d, y = vy + Math.sin(a) * d, w = 7 + rand() * 3, tilt = turn + (rand() - 0.5) * 0.3;
+    if (mask[cellAt(x, y)] & ROAD || houses.some(o => Math.hypot(o.x - x, o.y - y) < 10.5)) continue;
+    houses.push({ x, y, w, h: 5.5, a: tilt });
+  }
+  let mast = world.summit, mastScore = -1;                  // the power line ends at a mast on high ground away from the village
+  for (let c = 0; c < n; c++) if (world.land[c]) { const sc = world.Hm[c] * Math.min(1, Math.hypot(cx(c) - vx, cy(c) - vy) / 240); if (sc > mastScore) { mastScore = sc; mast = c; } }
+  const sx = cx(mast), sy = cy(mast), len = Math.hypot(sx - vx, sy - vy) || 1, ux = (sx - vx) / len, uy = (sy - vy) / len, pylons = [];
+  const start = Math.min(PAD * CELL, len), count = Math.max(1, Math.round((len - start) / 36));
+  for (let i = 0; i <= count; i++) { const d = lerp(start, len, i / count); pylons.push({ x: vx + ux * d, y: vy + uy * d }); }
+  const wire = { x0: pylons[0].x, y0: pylons[0].y, x1: sx, y1: sy };
+  return { route: moved ? 1 : 0, V, vx, vy, road, mask, bridge, houses, pylons, wire, land1, land2 };
+}
+function segDist(px, py, s) {
+  const dx = s.x1 - s.x0, dy = s.y1 - s.y0, t = clamp(((px - s.x0) * dx + (py - s.y0) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+  return Math.hypot(px - s.x0 - dx * t, py - s.y0 - dy * t);
+}
+// The tests that decide what gives way. The clearing pass and the additive tools share them, so the two orders differ only in when they ask.
+const TEST = {
+  plantOnGround: (lay, x, y) => lay.mask[cellAt(x, y)] !== 0,
+  rockOnGround: (lay, x, y, r) => [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].some(([dx, dy]) => lay.mask[cellAt(x + dx, y + dy)] & (ROAD | VILLAGE)),
+  rockUnderBridge: (lay, x, y, r) => !!lay.bridge && segDist(x, y, lay.bridge) < BRIDGE_HALF + r,
+  stemInRock: (rockGrid, x, y) => !!rockGrid.find(x, y, (o, d) => d < o.r + 1),
+  treeUnderWire: (lay, x, y, lv) => lv < 2 && segDist(x, y, lay.wire) < WIRE_HALF,
+};
+const CAUSE = { GROUND: 1, BRIDGE: 2, ROCK: 3, WIRE: 4 };
+
+// Steps 7 and 8: the integration pass over the cached points. First against the ground, then group against group.
+function integrate(lay, rocks0, plants0) {
+  const rocks = rocks0.map(o => Object.assign({}, o, { del: 0 })), plants = plants0.map(o => Object.assign({}, o, { del: 0 }));
+  for (const o of plants) if (TEST.plantOnGround(lay, o.x, o.y)) o.del = CAUSE.GROUND;
+  for (const o of rocks) if (TEST.rockOnGround(lay, o.x, o.y, o.r)) o.del = CAUSE.GROUND;
+  for (const o of rocks) if (!o.del && TEST.rockUnderBridge(lay, o.x, o.y, o.r)) o.del = CAUSE.BRIDGE;          // bridges delete rocks
+  const grid = new Grid(24); for (const o of rocks) if (!o.del) grid.add(o);
+  for (const o of plants) if (!o.del && TEST.stemInRock(grid, o.x, o.y)) o.del = CAUSE.ROCK;                     // rocks delete vegetation
+  for (const o of plants) if (!o.del && TEST.treeUnderWire(lay, o.x, o.y, o.lv)) o.del = CAUSE.WIRE;             // the power line is kept clear of trees
+  return { rocks, plants };
+}
+// Step 9, the other order: every rule reads the layout itself before it accepts a point.
+function additive(world, mask, lay, P) {
+  const rocks = runRocks(world, mask, P.rock / 100, (x, y, r) => TEST.rockOnGround(lay, x, y, r) || TEST.rockUnderBridge(lay, x, y, r));
+  const grid = new Grid(24); for (const o of rocks) grid.add(o);
+  const plants = runPlants(world, P.veg / 100, (x, y, lv) => TEST.plantOnGround(lay, x, y) || TEST.stemInRock(grid, x, y) || TEST.treeUnderWire(lay, x, y, lv));
+  return { rocks, plants };
+}
+// What each way has to know. Counted from these tables, not typed in.
+const RULE_SETS = ["the rock rule"].concat(BIOMES.map(b => b.name + " plants"));
+const PASS_CHECKS = [["plants", "road"], ["plants", "river bed"], ["plants", "village"], ["rocks", "road"], ["rocks", "village"], ["rocks", "bridge"], ["plants", "rocks"], ["trees", "power line"]];
+const ADDITIVE_READS = [["road", "village", "bridge"]].concat(BIOMES.map(() => ["road", "river bed", "village", "rocks", "power line"]));
+// The two checks of the brief, counted on every render.
+function verify(lay, rocks, plants) {
+  const grid = new Grid(24); for (const o of rocks) if (!o.del) grid.add(o);
+  let onGround = 0, inRock = 0, rocksOnGround = 0;
+  for (const o of plants) if (!o.del) { if (TEST.plantOnGround(lay, o.x, o.y)) onGround++; if (TEST.stemInRock(grid, o.x, o.y)) inRock++; }
+  for (const o of rocks) if (!o.del && TEST.rockOnGround(lay, o.x, o.y, o.r)) rocksOnGround++;
+  return { onGround, inRock, rocksOnGround };
+}
+const posKey = o => (o.lv == null ? "r" : o.lv) + ":" + o.x.toFixed(2) + "," + o.y.toFixed(2);
+function differ(a, b) { const sa = new Set(a.map(posKey)), sb = new Set(b.map(posKey)); let n = 0; for (const k of sa) if (!sb.has(k)) n++; for (const k of sb) if (!sa.has(k)) n++; return n; }
+
+// Step 10: a multiplier for each object's level-of-detail distances, from the triangles around it.
+const TRIS = { plant: [6000, 2500, 600], rock: 900 }, LOD = { lo: 50000, hi: 150000, min: 0.33 };
+function lodPass(objects, rangeM) {
+  const R = rangeM / MPP, grid = new Map(), key = (x, y) => Math.floor(x / R) + 1000 * Math.floor(y / R);
+  for (const o of objects) { o.tris = o.lv == null ? TRIS.rock : TRIS.plant[o.lv]; const k = key(o.x, o.y), b = grid.get(k); if (b) b.push(o); else grid.set(k, [o]); }
+  let scaled = 0, densest = null;
+  for (const o of objects) {
+    let sum = 0; const bx = Math.floor(o.x / R), by = Math.floor(o.y / R);
+    for (let j = by - 1; j <= by + 1; j++) for (let i = bx - 1; i <= bx + 1; i++) { const b = grid.get(i + 1000 * j); if (b) for (const q of b) if (Math.hypot(q.x - o.x, q.y - o.y) <= R) sum += q.tris; }
+    o.around = sum; o.mult = lerp(1, LOD.min, ramp(sum, LOD.lo, LOD.hi));
+    if (o.mult < 1) scaled++;
+    if (!densest || sum > densest.around) densest = o;
+  }
+  return { scaled, densest, R };
+}
+
+// ---------------------------------------------------------------------------
+// Steps
+// ---------------------------------------------------------------------------
+const S = { GROUND: 0, FIELDS: 1, ROCKS: 2, RULES: 3, CASCADE: 4, LAYOUT: 5, CLEAR: 6, PRIOR: 7, ORDER: 8, LOD: 9 };
+const STEPS = [
+  ["Ground", "An island's heights",
+    "Everything starts from a height map: one height for each cell of a grid. This island is layered noise that falls away towards the edges, and the seed decides its shape; lighter ground is higher. In Ghost Recon Wildlands the terrain is the first layer, and every other layer is built on it (Developer, 2017). The island and the way it is made are this page's own."],
+  ["Fields", "Fields worked out once from the ground",
+    "The talk lists information that is worked out from the terrain and then reused by many tools: roughness from the elevation, wetness from the river, a mask from averaging the sun, and a water flow mask (Developer, 2017). Here each one is a number per cell, computed once and kept. A stronger colour means more. The formulas are this page's own; choose a field to see it large."],
+  ["Rocks", "The rock tool: a mask, then rules",
+    "The rock tool first makes a mask of where its rules apply, here from roughness and water flow. Inside the mask, rules decide the rest: how dense, how far apart, how large, and how a rock is turned to the slope. Its result is a list of points, each with a footprint. The talk names these inputs and rules (Developer, 2017); the numbers and the way points are scattered are this page's own."],
+  ["Plant rules", "Plant rules per biome, on bare ground",
+    "The plant tool is a separate tool that works the same way. Each of this island's three biomes has its own rule: a density, a minimum distance, a steepest slope and the ground materials it accepts, with more trees where it is wet. The tool sees only the ground and its fields. No road, village or rock exists for it, which is what the talk calls a subtractive workflow: artists write rules for the biomes freely (Developer, 2017). This step places only the big trees."],
+  ["Cascade", "Big trees spawn smaller ones",
+    "Cleda describes the placement as a cascade: big trees spawn medium trees, which spawn small trees and bushes (Developer, 2017). Here every big tree tries to put one or two medium trees around itself, and every medium tree two small ones, under the same slope and material rule. How children are placed around a parent isn't in the sources, so the counts and distances are this page's own. Some trees now stand on rocks, and nobody has checked."],
+  ["Layout", "A river bed, a road and a village arrive",
+    "Other tools change the ground. A river bed is dug along the water's course, a village gets a flat pad, a road joins two landings through the village and crosses the river on a bridge, and a power line runs to a mast on high ground. They didn't look at the plants, and the plant and rock tools didn't look at them, so trees stand in the street and in the river. The layout is this page's own, from the seed. Tick \"Move the road\" for a second route."],
+  ["Clearing", "One pass clears the changed ground",
+    "The points of every tool are kept in a cache. A later integration pass checks each point against the ground and deletes what stands where a tool changed it: the talk names vegetation on roads, rivers and settlements (Developer, 2017). Crosses mark what was deleted. Rocks on the road and the village pad go in the same pass here, which is this page's choice. Move the road: the cache stays as it is, and only this pass runs again."],
+  ["Priorities", "Groups of objects settle overlaps in a fixed order",
+    "Then the pass checks whole groups of objects against each other. In the talk, bridges and tunnels delete rocks, rocks delete vegetation, and power lines can't go through trees (Developer, 2017). Here the bridge deletes the rocks under it, every rock that is left deletes the plants whose stem is in its footprint, and the power line deletes the big and medium trees in a strip under the wire. The order is the talk's; the sizes are this page's own."],
+  ["Order", "Clearing afterwards, or teaching every rule",
+    "Switch between two orders of work. Subtractive, as in the talk: rules first, one clearing pass afterwards. Additive, built here for comparison: every rule reads the road, river bed, village, rocks and power line itself before it accepts a point. Both keep the changed ground clear, but the results aren't identical, and the number of rules that must know the layout differs. The panel counts both, and what runs again when the road moves. The talk adds that its rock tool can read other tools' results if needed (Developer, 2017)."],
+  ["Detail", "Shorter detail distances where objects are dense",
+    "With every point known, one more pass adds up what stands around each object and gives it a multiplier for its level-of-detail distances, so that dense places switch to simpler models sooner (Developer, 2017). The talk's slide shows a search range of 95 m, a multiplier of 1 below 1,500K triangles and of 0.33 above 4,500K. This page keeps the range and the two multipliers; the triangles per object, the two thresholds and the straight line between them are its own."],
+];
+// The one short sentence of the compact embedded layout.
+const SHORT = [
+  "One height per cell: every later step reads it.",
+  "Roughness, wetness, sunlight and water flow are computed once and read by every tool.",
+  "A mask from roughness and water flow says where; rules inside it place the rocks.",
+  "Each biome has its own rule, and none of them knows about roads, villages or rocks.",
+  "Each big tree places medium trees around itself, and each medium tree small ones.",
+  "Other tools add a river bed, a road, a village and a power line, straight through the trees.",
+  "One later pass deletes the plants on roads, river and village; the cached points stay as they are.",
+  "Bridge over rocks, rocks over plants, and the power line kept clear of trees.",
+  "Both orders clear the ground; they differ in how many rules must know the layout.",
+  "The more triangles stand around an object, the sooner it switches to a simpler model.",
+];
+const SLIDERS = [
+  ["rock", 20, 200, 10, 100, "Rock density (percent of the rule's)", "Rocks", v => v + "%", [2, 3, 4, 5, 6, 7, 8, 9]],
+  ["veg", 20, 200, 10, 100, "Plant density (percent of each biome's rule)", "Plants", v => v + "%", [3, 4, 5, 6, 7, 8, 9]],
+  ["range", 30, 200, 5, 95, "Search range around each object", "Range", v => v + " m", [9]],
+];
+const SELECTS = [
+  ["field", "all", "Field shown", "Field", [["all", "All four"], ["rough", "Roughness"], ["wet", "Wetness"], ["sun", "Sunlight"], ["flow", "Water flow"]], [1]],
+  ["order", "sub", "Order of work", "Order", [["sub", "Subtractive: clear afterwards"], ["add", "Additive: rules read the layout"]], [8]],
+];
+const CHECKS = [
+  ["route", 0, "Move the road (a second route and bridge)", "Move the road", [5, 6, 7, 8, 9]],
+];
+const INSIDE = [" (the ground materials)", "", " (the rock tool's mask)", " (the biomes)", " (which parent spawned which plant)", " (the cells that tools changed)", " (the cells that tools changed)", " (footprints, the bridge's reach and the strip under the wire)", " (the points that only this order has)", " (the search range around the densest spot)"];
+const FIELD_NAME = { rough: "Roughness", wet: "Wetness", sun: "Sunlight", flow: "Water flow" };
+const DEFAULTS = { seed: "holm", step: 1 };
+const state = { seed: DEFAULTS.seed, step: 0, inside: false, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "" };
+
+// ---------------------------------------------------------------------------
+// The scene for a state: everything the current step needs, worked out in the order of the steps.
+// ---------------------------------------------------------------------------
+const MEMO = new Map();
+function memo(name, key, make, keep) {
+  if (!keep) return make();
+  const hit = MEMO.get(name); if (hit && hit.key === key) return hit.value;
+  const value = make(); MEMO.set(name, { key, value }); return value;
+}
+const alive = list => list.filter(o => !o.del);
+function buildScene(P, keep) {
+  const s = P.step, sc = {}, kTools = P.seed + "|" + P.rock + "|" + P.veg, kAll = kTools + "|" + P.route;
+  const world = sc.world = memo("world", P.seed, () => buildWorld(P.seed), keep);
+  if (s < S.ROCKS) return sc;
+  sc.mask = memo("mask", P.seed, () => rockMask(world), keep);
+  sc.rocks = memo("rocks", P.seed + "|" + P.rock, () => runRocks(world, sc.mask, P.rock / 100), keep);
+  if (s < S.RULES) return sc;
+  sc.plants = memo("plants", P.seed + "|" + P.veg, () => runPlants(world, P.veg / 100), keep);
+  if (s < S.LAYOUT) return sc;
+  sc.lay = memo("lay" + P.route, P.seed, () => buildLayout(world, P.route), keep);
+  sc.res = memo("res", kAll, () => integrate(sc.lay, sc.rocks, sc.plants), keep);
+  sc.check = verify(sc.lay, sc.res.rocks, sc.res.plants);
+  if (s === S.ORDER && (keep || P.order === "add")) sc.cmp = memo("cmp", kAll, () => {      // the gallery only needs it for the additive pictures
+    const t0 = TALLY.n, add = additive(world, sc.mask, sc.lay, P), tried = TALLY.n - t0;
+    const lay2 = memo("lay" + (1 - P.route), P.seed, () => buildLayout(world, 1 - P.route), keep), canMove = lay2.route !== sc.lay.route;
+    const res2 = integrate(lay2, sc.rocks, sc.plants), add2 = canMove ? additive(world, sc.mask, lay2, P) : add;
+    const subNow = alive(sc.res.rocks).concat(alive(sc.res.plants)), addNow = add.rocks.concat(add.plants);
+    const keysSub = new Set(subNow.map(posKey)), keysAdd = new Set(addNow.map(posKey));
+    return {
+      add, tried, canMove, check: verify(sc.lay, add.rocks, add.plants),
+      onlySub: subNow.filter(o => !keysAdd.has(posKey(o))), onlyAdd: addNow.filter(o => !keysSub.has(posKey(o))),
+      subMove: differ(subNow, alive(res2.rocks).concat(alive(res2.plants))), addMove: differ(addNow, add2.rocks.concat(add2.plants)),
+    };
+  }, keep);
+  if (s === S.LOD) {
+    sc.objects = alive(sc.res.rocks).concat(alive(sc.res.plants)).map(o => Object.assign({}, o));
+    sc.lod = lodPass(sc.objects, P.range);
+  }
+  return sc;
+}
+
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f5f2ea", sea: [205, 224, 234], coast: [96, 112, 124], land: [[0, [238, 230, 208]], [0.3, [228, 221, 196]], [0.6, [210, 201, 178]], [0.85, [190, 181, 167]], [1, [226, 223, 216]]],
+    text: "#1f2328", plate: "rgba(250,248,242,.9)", halo: "#fbfaf7", river: "#2f7fd0", road: "#fffdf8", roadEdge: "#4d433b", pad: "rgba(120,90,60,.22)", house: "#b4472f", houseEdge: "#5b2015", wire: "#6d28d9", bridge: "#fffdf8",
+    rock: "#8a7d6e", rockEdge: "#3f362e", plants: ["#8f9d1c", "#1e8744", "#167c89"], plantEdge: "#16301f", link: "rgba(31,35,40,.55)",
+    del: ["", "#d11f2d", "#be185d", "#c2410c", "#6d28d9"], ground: "209,31,45", maskTint: "109,40,217", only: "#0369a1",
+    fieldBase: [244, 241, 234], fields: { rough: [120, 66, 18], wet: [20, 86, 176], sun: [176, 98, 0], flow: [6, 110, 100] },
+    mats: ["226,196,120", "150,170,110", "130,124,140"], biomes: ["214,170,40", "40,150,80", "40,120,170"], lod: [[37, 99, 235], [202, 138, 4], [220, 38, 38]] },
+  dark: { bg: "#181b21", sea: [22, 33, 43], coast: [120, 140, 154], land: [[0, [58, 56, 46]], [0.3, [66, 65, 53]], [0.6, [78, 76, 64]], [0.85, [94, 90, 82]], [1, [124, 121, 114]]],
+    text: "#e6e8eb", plate: "rgba(24,27,33,.9)", halo: "#15171c", river: "#4a9be8", road: "#e9e4d8", roadEdge: "#14110e", pad: "rgba(230,200,160,.2)", house: "#e0745a", houseEdge: "#3a140c", wire: "#b794f6", bridge: "#e9e4d8",
+    rock: "#a89a88", rockEdge: "#211c17", plants: ["#c3cf4a", "#49b96c", "#44b9c6"], plantEdge: "#0c1a11", link: "rgba(230,232,235,.6)",
+    del: ["", "#ff6b6b", "#f472b6", "#fb923c", "#b794f6"], ground: "255,107,107", maskTint: "183,148,246", only: "#38bdf8",
+    fieldBase: [36, 40, 47], fields: { rough: [232, 170, 110], wet: [110, 175, 255], sun: [250, 200, 80], flow: [80, 215, 195] },
+    mats: ["226,196,120", "150,180,110", "160,150,180"], biomes: ["230,190,60", "70,190,110", "70,160,220"], lod: [[96, 165, 250], [234, 179, 8], [248, 113, 113]] },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const FONT = "system-ui, -apple-system, 'Segoe UI', sans-serif";
+const rgb = c => "rgb(" + Math.round(c[0]) + "," + Math.round(c[1]) + "," + Math.round(c[2]) + ")";
+const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+function stops(list, t) { for (let i = 1; i < list.length; i++) if (t <= list[i][0]) return mix(list[i - 1][1], list[i][1], (t - list[i - 1][0]) / (list[i][0] - list[i - 1][0])); return list[list.length - 1][1]; }
+const lodColour = (pal, mult) => { const t = (1 - mult) / (1 - LOD.min); return t < 0.5 ? mix(pal.lod[0], pal.lod[1], t * 2) : mix(pal.lod[1], pal.lod[2], t * 2 - 1); };
+
+// The ground as an image: height tints with a little shading, or one field as a ramp of one colour.
+function terrainCanvas(world, pal, w, h, field) {
+  const can = document.createElement("canvas"); can.width = w; can.height = h;
+  const ctx = can.getContext("2d"), img = ctx.createImageData(w, h), d = img.data, isLand = new Uint8Array(w * h), F = field ? world[field] : null, hue = field ? pal.fields[field] : null;
+  for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) {
+    const fx = clamp((px + 0.5) * GW / w - 0.5, 0, GW - 1.001), fy = clamp((py + 0.5) * GH / h - 0.5, 0, GH - 1.001), x0 = Math.floor(fx), y0 = Math.floor(fy), u = fx - x0, v = fy - y0, c = y0 * GW + x0;
+    const bil = a => lerp(lerp(a[c], a[c + 1], u), lerp(a[c + GW], a[c + GW + 1], u), v);
+    const hh = bil(world.h), o = (py * w + px) * 4; let col;
+    if (hh <= 0) col = pal.sea;
+    else { isLand[py * w + px] = 1; col = F ? mix(pal.fieldBase, hue, clamp(bil(F), 0, 1)) : stops(pal.land, clamp(hh, 0, 1)).map(ch => ch * clamp(bil(world.shade), 0.72, 1.16)); }
+    d[o] = col[0]; d[o + 1] = col[1]; d[o + 2] = col[2]; d[o + 3] = 255;
+  }
+  for (let py = 1; py < h - 1; py++) for (let px = 1; px < w - 1; px++) {      // the coast line
+    const i = py * w + px; if (!isLand[i] || (isLand[i - 1] && isLand[i + 1] && isLand[i - w] && isLand[i + w])) continue;
+    const o = i * 4; d[o] = pal.coast[0]; d[o + 1] = pal.coast[1]; d[o + 2] = pal.coast[2];
+  }
+  ctx.putImageData(img, 0, 0);
+  return can;
+}
+function smooth(pts, times) {                               // Chaikin's corner cutting, for the river and the road
+  for (let t = 0; t < times; t++) {
+    const out = [pts[0]];
+    for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1]; out.push({ x: lerp(a.x, b.x, 0.25), y: lerp(a.y, b.y, 0.25) }, { x: lerp(a.x, b.x, 0.75), y: lerp(a.y, b.y, 0.75) }); }
+    out.push(pts[pts.length - 1]); pts = out;
+  }
+  return pts;
+}
+function strokePath(ctx, pts, colour, width, dash) {
+  if (pts.length < 2) return;
+  ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+  ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.lineJoin = ctx.lineCap = "round"; ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]);
+}
+const cellsToPts = cells => cells.map(c => ({ x: cx(c), y: cy(c) }));
+function tintCells(ctx, test, colour) {                      // a see-through colour on the cells where test(c) gives a strength above 0
+  for (let c = 0; c < GW * GH; c++) { const a = test(c); if (a > 0) { ctx.fillStyle = "rgba(" + colour(c) + "," + a.toFixed(3) + ")"; ctx.fillRect((c % GW) * CELL, Math.floor(c / GW) * CELL, CELL, CELL); } }
+}
+function label(ctx, pal, text, x, y, ts, align) {
+  ctx.font = "600 " + Math.round(12 * ts) + "px " + FONT; ctx.textAlign = align || "center"; ctx.textBaseline = "middle";
+  const w = ctx.measureText(text).width, pad = 4 * ts, left = align === "left" ? x : x - w / 2;
+  x += clamp(left, pad, VW - w - pad) - left; y = clamp(y, 9 * ts, VH - 9 * ts);
+  ctx.lineWidth = 3.5 * ts; ctx.strokeStyle = pal.halo; ctx.lineJoin = "round"; ctx.strokeText(text, x, y);
+  ctx.fillStyle = pal.text; ctx.fillText(text, x, y);
+}
+function chip(ctx, pal, text, ts, bar) {                     // a line of numbers at the bottom left, over the sea
+  if (!text) return;
+  ctx.font = "600 " + Math.round(12 * ts) + "px " + FONT; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  const barW = bar ? 74 * ts : 0, w = Math.min(VW - 12, ctx.measureText(text).width + 14 * ts + barW), hgt = 22 * ts, x = 6, y = VH - hgt - 6;
+  ctx.fillStyle = pal.plate; ctx.beginPath(); ctx.roundRect(x, y, w, hgt, 6); ctx.fill();
+  if (bar) { const g = ctx.createLinearGradient(x + 7 * ts, 0, x + 7 * ts + barW - 8 * ts, 0); [1, 0.665, LOD.min].forEach((m, i) => g.addColorStop(i / 2, rgb(lodColour(pal, m)))); ctx.fillStyle = g; ctx.fillRect(x + 7 * ts, y + 6 * ts, barW - 8 * ts, hgt - 12 * ts); }
+  ctx.fillStyle = pal.text; ctx.fillText(text, x + 7 * ts + barW, y + hgt / 2 + 0.5, w - 14 * ts - barW);
+}
+function drawRock(ctx, pal, o, colour) {
+  ctx.beginPath(); ctx.ellipse(o.x, o.y, o.r, o.r * 0.64, o.a, 0, 2 * Math.PI);
+  ctx.fillStyle = colour || pal.rock; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = pal.rockEdge; ctx.stroke();
+}
+function drawPlant(ctx, pal, o, colour) {
+  ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, 2 * Math.PI);
+  ctx.globalAlpha = o.lv === 2 ? 0.92 : 1; ctx.fillStyle = colour || pal.plants[o.b]; ctx.fill(); ctx.globalAlpha = 1;
+  if (o.lv < 2) { ctx.lineWidth = o.lv === 0 ? 1.2 : 0.7; ctx.strokeStyle = pal.plantEdge; ctx.stroke(); }
+  if (o.lv === 0) { ctx.beginPath(); ctx.arc(o.x, o.y, 1, 0, 2 * Math.PI); ctx.fillStyle = pal.plantEdge; ctx.fill(); }
+}
+function drawCross(ctx, o, colour) {
+  const r = Math.max(2.4, o.r * 0.8);
+  ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, 2 * Math.PI); ctx.lineWidth = 0.8; ctx.strokeStyle = colour; ctx.globalAlpha = 0.55; ctx.stroke(); ctx.globalAlpha = 1;
+  ctx.beginPath(); ctx.moveTo(o.x - r, o.y - r); ctx.lineTo(o.x + r, o.y + r); ctx.moveTo(o.x + r, o.y - r); ctx.lineTo(o.x - r, o.y + r);
+  ctx.lineWidth = 1.5; ctx.lineCap = "round"; ctx.strokeStyle = colour; ctx.stroke();
+}
+function drawLayout(ctx, pal, world, lay, under) {
+  if (under) {                                               // below the plants: the river bed, the village pad and the road
+    strokePath(ctx, smooth(cellsToPts(world.river), 2), pal.river, 7);
+    ctx.beginPath(); ctx.arc(lay.vx, lay.vy, PAD * CELL, 0, 2 * Math.PI); ctx.fillStyle = pal.pad; ctx.fill();
+    const road = smooth(cellsToPts(lay.road), 2);
+    strokePath(ctx, road, pal.roadEdge, 7.5); strokePath(ctx, road, pal.road, 5);
+    for (const c of [lay.land1, lay.land2]) if (c >= 0) { ctx.fillStyle = pal.roadEdge; ctx.fillRect(cx(c) - 4, cy(c) - 4, 8, 8); ctx.fillStyle = pal.road; ctx.fillRect(cx(c) - 2.5, cy(c) - 2.5, 5, 5); }
+    if (lay.bridge) { const b = [{ x: lay.bridge.x0, y: lay.bridge.y0 }, { x: lay.bridge.x1, y: lay.bridge.y1 }]; ctx.lineCap = "butt"; strokePath(ctx, b, pal.roadEdge, 10.5); strokePath(ctx, b, pal.bridge, 7); }
+    for (const o of lay.houses) { ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(o.a); ctx.fillStyle = pal.house; ctx.fillRect(-o.w / 2, -o.h / 2, o.w, o.h); ctx.lineWidth = 1; ctx.strokeStyle = pal.houseEdge; ctx.strokeRect(-o.w / 2, -o.h / 2, o.w, o.h); ctx.restore(); }
+  } else {                                                   // above them: the power line
+    strokePath(ctx, [{ x: lay.vx, y: lay.vy }, { x: lay.wire.x1, y: lay.wire.y1 }], pal.wire, 1.6);
+    for (const p of lay.pylons) { ctx.fillStyle = pal.halo; ctx.fillRect(p.x - 3.5, p.y - 3.5, 7, 7); ctx.fillStyle = pal.wire; ctx.fillRect(p.x - 2.5, p.y - 2.5, 5, 5); }
+  }
+}
+function drawFields(ctx, pal, sc, st, thumb, ts) {
+  const one = st.field !== "all", names = one ? [st.field] : ["rough", "wet", "sun", "flow"], k = thumb ? 0.5 : 1;
+  names.forEach((f, i) => {
+    const w = one ? VW : VW / 2, h = one ? VH : VH / 2, x = one ? 0 : (i % 2) * w, y = one ? 0 : Math.floor(i / 2) * h;
+    ctx.drawImage(terrainCanvas(sc.world, pal, Math.round(w * k), Math.round(h * k), f), x, y, w, h);
+    if (!thumb) label(ctx, pal, FIELD_NAME[f], x + 8, y + 12 * ts, ts, "left");
+  });
+  if (!one) { ctx.fillStyle = pal.halo; ctx.fillRect(VW / 2 - 1, 0, 2, VH); ctx.fillRect(0, VH / 2 - 1, VW, 2); }
+}
+let viewTextScale = 1;
+function draw(canvas, sc, st, thumb) {
+  const ctx = canvas.getContext("2d"), pal = PALETTES[st.themeName || themeName()], k = canvas.width / VW, s = st.step, world = sc.world, ts = thumb ? 1 : viewTextScale, inside = st.inside && !thumb;
+  ctx.setTransform(k, 0, 0, k, 0, 0); ctx.clearRect(0, 0, VW, VH); ctx.imageSmoothingEnabled = true;
+  if (s === S.FIELDS) { drawFields(ctx, pal, sc, st, thumb, ts); return; }
+  const tk = thumb ? 0.5 : 1;
+  ctx.drawImage(memo("terrain" + tk, world.seed + "|" + (pal === PALETTES.dark), () => terrainCanvas(world, pal, VW * tk, VH * tk, null), !thumb), 0, 0, VW, VH);
+  if (s === S.LOD) { ctx.fillStyle = pal.halo; ctx.globalAlpha = 0.45; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }
+  // The inside, under the points.
+  if (inside && s === S.GROUND) tintCells(ctx, c => world.land[c] ? 0.62 : 0, c => pal.mats[world.mat[c]]);
+  if (inside && s === S.ROCKS) tintCells(ctx, c => sc.mask[c] * 0.62, () => pal.maskTint);
+  if (inside && (s === S.RULES)) tintCells(ctx, c => world.land[c] ? 0.36 : 0, c => pal.biomes[world.biome[c]]);
+  if (inside && (s === S.LAYOUT || s === S.CLEAR)) tintCells(ctx, c => sc.lay.mask[c] ? 0.4 : 0, () => pal.ground);
+  if (s >= S.ROCKS && s < S.LAYOUT) strokePath(ctx, smooth(cellsToPts(world.river), 2), pal.river, 1.6);
+  if (s >= S.LAYOUT) drawLayout(ctx, pal, world, sc.lay, true);
+  if (inside && s === S.PRIOR) {
+    if (sc.lay.bridge) strokePath(ctx, [{ x: sc.lay.bridge.x0, y: sc.lay.bridge.y0 }, { x: sc.lay.bridge.x1, y: sc.lay.bridge.y1 }], "rgba(" + pal.ground + ",.3)", 2 * BRIDGE_HALF);
+    ctx.lineCap = "butt"; strokePath(ctx, [{ x: sc.lay.wire.x0, y: sc.lay.wire.y0 }, { x: sc.lay.wire.x1, y: sc.lay.wire.y1 }], "rgba(" + pal.maskTint + ",.28)", 2 * WIRE_HALF);
+  }
+  // The points: rocks first, then small plants, medium ones and big ones.
+  let rocks = [], plants = [], gone = [];
+  if (s >= S.ROCKS && s <= S.LAYOUT) { rocks = sc.rocks; plants = s >= S.RULES ? sc.plants.filter(p => s > S.RULES || p.lv === 0) : []; }
+  if (s === S.CLEAR) { rocks = sc.res.rocks.filter(o => o.del !== CAUSE.GROUND); plants = sc.res.plants.filter(o => o.del !== CAUSE.GROUND); gone = sc.res.rocks.concat(sc.res.plants).filter(o => o.del === CAUSE.GROUND); }
+  if (s === S.PRIOR) { rocks = alive(sc.res.rocks); plants = alive(sc.res.plants); gone = sc.res.rocks.concat(sc.res.plants).filter(o => o.del > CAUSE.GROUND); }
+  if (s === S.ORDER) { const r = st.order === "add" ? sc.cmp.add : { rocks: alive(sc.res.rocks), plants: alive(sc.res.plants) }; rocks = r.rocks; plants = r.plants; }
+  if (s === S.LOD) { rocks = sc.objects.filter(o => o.lv == null); plants = sc.objects.filter(o => o.lv != null); }
+  const tint = s === S.LOD ? o => rgb(lodColour(pal, o.mult)) : () => null;
+  if (inside && s === S.CASCADE) for (const p of plants) if (p.parent) strokePath(ctx, [p, p.parent], pal.link, 1.1);
+  for (const o of rocks) drawRock(ctx, pal, o, tint(o));
+  if (inside && s === S.PRIOR) for (const o of rocks) { ctx.beginPath(); ctx.arc(o.x, o.y, o.r + 1, 0, 2 * Math.PI); ctx.lineWidth = 0.8; ctx.strokeStyle = pal.del[CAUSE.ROCK]; ctx.stroke(); }
+  for (let lv = 2; lv >= 0; lv--) for (const o of plants) if (o.lv === lv) drawPlant(ctx, pal, o, tint(o));
+  if (s >= S.LAYOUT) drawLayout(ctx, pal, world, sc.lay, false);
+  for (const o of gone) drawCross(ctx, o, pal.del[o.del]);
+  if (inside && s === S.ORDER) for (const o of (st.order === "add" ? sc.cmp.onlyAdd : sc.cmp.onlySub)) { ctx.beginPath(); ctx.arc(o.x, o.y, o.r + 2.2, 0, 2 * Math.PI); ctx.lineWidth = 1.4; ctx.strokeStyle = pal.only; ctx.stroke(); }
+  if (inside && s === S.LOD && sc.lod.densest) { const o = sc.lod.densest; ctx.beginPath(); ctx.arc(o.x, o.y, sc.lod.R, 0, 2 * Math.PI); ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]); ctx.strokeStyle = pal.text; ctx.stroke(); ctx.setLineDash([]); }
+  if (thumb) return;
+  if (s >= S.LAYOUT && s <= S.ORDER) {
+    const lay = sc.lay;
+    const bm = lay.bridge ? { x: (lay.bridge.x0 + lay.bridge.x1) / 2, y: (lay.bridge.y0 + lay.bridge.y1) / 2 } : { x: lay.vx, y: lay.vy + 1 }, bd = Math.hypot(lay.vx - bm.x, lay.vy - bm.y) || 1;
+    label(ctx, pal, "village", lay.vx + (lay.vx - bm.x) / bd * (PAD * CELL + 22 * ts), lay.vy + (lay.vy - bm.y) / bd * (PAD * CELL + 9 * ts), ts);
+    if (lay.bridge) { const bx = (lay.bridge.x0 + lay.bridge.x1) / 2, by = (lay.bridge.y0 + lay.bridge.y1) / 2, d = Math.hypot(bx - lay.vx, by - lay.vy) || 1; label(ctx, pal, "bridge", bx + (bx - lay.vx) / d * 26 * ts, by + (by - lay.vy) / d * 15 * ts, ts); }
+    const m = lay.pylons[Math.floor(lay.pylons.length * 0.6)]; label(ctx, pal, "power line", m.x + 6 * ts, m.y - 11 * ts, ts, "left");
+  }
+  chip(ctx, pal, chipText(sc, st), ts, s === S.LOD);
+}
+const num = n => Math.round(n).toLocaleString("en-GB");
+const pl = (n, word) => num(n) + " " + word + (n === 1 ? "" : "s");
+const count = (list, test) => list.reduce((n, o) => n + (test(o) ? 1 : 0), 0);
+function chipText(sc, st) {
+  const s = st.step;
+  if (s === S.GROUND) return "1,440 m across · highest point " + PEAK + " m";
+  if (s === S.ROCKS) return num(sc.rocks.length) + " rocks";
+  if (s === S.RULES) return num(count(sc.plants, p => p.lv === 0)) + " big trees, " + num(sc.rocks.length) + " rocks";
+  if (s === S.CASCADE) return [0, 1, 2].map(lv => num(count(sc.plants, p => p.lv === lv)) + [" big", " medium", " small"][lv]).join(" · ");
+  const g = o => o.del === CAUSE.GROUND, R = sc.res;
+  if (s === S.LAYOUT) return num(count(R.plants, g)) + " plants and " + num(count(R.rocks, g)) + " rocks are in the way";
+  if (s === S.CLEAR) return "Cleared: " + num(count(R.plants, g)) + " plants, " + num(count(R.rocks, g)) + " rocks";
+  if (s === S.PRIOR) return "Bridge: −" + pl(count(R.rocks, o => o.del === CAUSE.BRIDGE), "rock") + " · rocks: −" + pl(count(R.plants, o => o.del === CAUSE.ROCK), "plant") + " · power line: −" + pl(count(R.plants, o => o.del === CAUSE.WIRE), "tree");
+  if (s === S.ORDER) { const r = st.order === "add" ? sc.cmp.add : { rocks: alive(R.rocks), plants: alive(R.plants) }; return (st.order === "add" ? "Additive: " : "Subtractive: ") + num(r.plants.length) + " plants, " + num(r.rocks.length) + " rocks"; }
+  if (s === S.LOD) return "×1 to ×" + LOD.min + " · " + Math.round(100 * sc.lod.scaled / (sc.objects.length || 1)) + "% of objects scaled";
+  return "";
+}
+
+// ---------------------------------------------------------------------------
+// The side panel: the legend, and the numbers computed for this step
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+const pct = (a, b) => Math.round(100 * a / (b || 1)) + "%";
+function legendItems(sc) {
+  const s = state.step, pal = palette(), out = [], rgbs = v => "rgb(" + v + ")";
+  if (s === S.GROUND) { out.push(["", rgb(pal.land[0][1]), "low ground"], ["", rgb(pal.land[3][1]), "high ground"], ["", rgb(pal.sea), "sea"]); if (state.inside) MATS.forEach((m, i) => out.push(["", rgbs(pal.mats[i]), "material: " + m])); }
+  if (s === S.FIELDS) for (const f of Object.keys(FIELD_NAME)) out.push(["", rgb(pal.fields[f]), FIELD_NAME[f].toLowerCase() + ": more"]);
+  if (s >= S.ROCKS && s !== S.LOD) out.push(["", pal.rock, "rock, with its footprint"]);
+  if (s === S.ROCKS && state.inside) out.push(["", rgbs(pal.maskTint), "the rock tool's mask"]);
+  if (s >= S.RULES && s !== S.LOD) BIOMES.forEach((b, i) => out.push(["dot", pal.plants[i], b.name + " plants"]));
+  if (s === S.RULES && state.inside) BIOMES.forEach((b, i) => out.push(["", rgbs(pal.biomes[i]), "biome: " + b.name]));
+  if (s >= S.CASCADE && s !== S.LOD) out.push(["dot ring", "", "a larger circle is a bigger plant"]);
+  if (s >= S.ROCKS && s < S.LAYOUT) out.push(["ln", pal.river, "where the water runs"]);
+  if (s >= S.LAYOUT) out.push(["ln", pal.river, "river bed"], ["", pal.road, "road and bridge"], ["", pal.house, "village"], ["ln", pal.wire, "power line"]);
+  if ((s === S.LAYOUT || s === S.CLEAR) && state.inside) out.push(["", "rgba(" + pal.ground + ",.5)", "cells that tools changed"]);
+  if (s === S.CLEAR) out.push(["ln", pal.del[1], "✕ deleted: on changed ground"]);
+  if (s === S.PRIOR) out.push(["ln", pal.del[2], "✕ rock deleted by the bridge"], ["ln", pal.del[3], "✕ plant deleted by a rock"], ["ln", pal.del[4], "✕ tree deleted by the power line"]);
+  if (s === S.ORDER && state.inside) out.push(["dot ring", "", "only this order has it"]);
+  if (s === S.LOD) out.push(["dot", rgb(pal.lod[0]), "multiplier 1: full distances"], ["dot", rgb(pal.lod[1]), "in between"], ["dot", rgb(pal.lod[2]), "multiplier " + LOD.min + ": shortest"]);
+  return out;
+}
+function numbers(sc) {
+  const s = state.step, w = sc.world, out = [], g = o => o.del === CAUSE.GROUND;
+  const landShare = arr => [0, 1, 2].map(i => { let n = 0; for (let c = 0; c < GW * GH; c++) if (w.land[c] && arr[c] === i) n++; return pct(n, w.landCells); });
+  if (s === S.GROUND) {
+    out.push("Land: " + pct(w.landCells, GW * GH) + " of the picture, " + num(w.landCells) + " cells of 8 m");
+    const m = landShare(w.mat), b = landShare(w.biome);
+    out.push("Materials (this page's own): sand " + m[0] + ", soil " + m[1] + ", scree " + m[2] + " of the land");
+    out.push("Biomes (this page's own): " + BIOMES.map((x, i) => x.name + " " + b[i]).join(", "));
+  }
+  if (s === S.FIELDS) {
+    const mean = a => { let t = 0; for (let c = 0; c < GW * GH; c++) if (w.land[c]) t += a[c]; return (t / w.landCells).toFixed(2); };
+    out.push("Mean over the land, from 0 to 1: roughness " + mean(w.rough) + ", wetness " + mean(w.wet) + ", sunlight " + mean(w.sun) + ", water flow " + mean(w.flow));
+    out.push("The river: " + w.river.length + " cells long; at its mouth " + num(w.accMax) + " cells drain through it, " + pct(w.accMax, w.landCells) + " of the land");
+    out.push("Computed once: " + num(4 * w.landCells) + " numbers, which every later step reads and none changes");
+  }
+  if (s === S.ROCKS) {
+    let cover = 0; for (let c = 0; c < GW * GH; c++) if (sc.mask[c] > 0.05) cover++;
+    const rs = sc.rocks.map(o => o.r);
+    out.push("The mask covers " + pct(cover, w.landCells) + " of the land");
+    out.push("Rocks placed: " + num(sc.rocks.length) + (rs.length ? ", footprints " + Math.round(2 * Math.min(...rs) * MPP) + " to " + Math.round(2 * Math.max(...rs) * MPP) + " m across" : ""));
+    out.push("Rule (this page's own): a candidate every " + ROCK.pitch * MPP + " m, kept with a chance of " + Math.round(ROCK.chance * state.rock) + "% of the mask's value, at least " + ROCK.min * MPP + " m apart");
+  }
+  if (s === S.RULES) BIOMES.forEach((b, i) => out.push(b.name + ": " + Math.round(b.density * state.veg) + "% of candidates, at least " + b.min * MPP + " m apart, slope up to " + b.slope + "°, on " + b.mats.map(m => MATS[m]).join(" or ") + " → " + num(count(sc.plants, p => p.lv === 0 && p.b === i)) + " big trees"));
+  if (s === S.RULES) out.push("What the rules read: slope, material, wetness, sunlight. What they don't: roads, villages, rocks");
+  if (s === S.CASCADE) {
+    const grid = new Grid(24); for (const o of sc.rocks) grid.add(o);
+    BIOMES.forEach((b, i) => out.push(b.name + ": " + [0, 1, 2].map(lv => num(count(sc.plants, p => p.b === i && p.lv === lv)) + [" big", " medium", " small"][lv]).join(", ") + " · each big tree tries " + b.kids[0] + " medium, each medium " + b.kids[1] + " small"));
+    out.push("Plants in all: " + num(sc.plants.length) + " · with their stem inside a rock's footprint: " + num(count(sc.plants, p => TEST.stemInRock(grid, p.x, p.y))) + " (nobody has checked yet)");
+  }
+  if (s === S.LAYOUT) {
+    const bit = b => count(sc.plants, p => sc.lay.mask[cellAt(p.x, p.y)] & b);
+    out.push("Plants on changed ground: " + num(count(sc.res.plants, g)) + " of " + num(sc.plants.length) + " (road " + bit(ROAD) + ", river bed " + bit(RIVER) + ", village " + bit(VILLAGE) + "; a cell can be two of these)");
+    out.push("Rocks on the road or the village pad: " + num(count(sc.res.rocks, g)) + " of " + num(sc.rocks.length));
+    out.push("The road: " + num(sc.lay.road.length * CM) + " m of cells" + (sc.lay.bridge ? ", with a bridge of " + Math.round(Math.hypot(sc.lay.bridge.x1 - sc.lay.bridge.x0, sc.lay.bridge.y1 - sc.lay.bridge.y0) * MPP) + " m" : ", and no bridge on this island"));
+  }
+  if (s === S.CLEAR) {
+    out.push("Points in the cache: " + num(sc.plants.length) + " plants, " + num(sc.rocks.length) + " rocks · all of them checked against the ground");
+    out.push("Deleted: " + num(count(sc.res.plants, g)) + " plants, " + num(count(sc.res.rocks, g)) + " rocks");
+    const left = count(sc.res.plants, o => o.del !== CAUSE.GROUND && TEST.plantOnGround(sc.lay, o.x, o.y));
+    out.push("Check: plants left with their stem on a road, river or village cell: " + left);
+  }
+  if (s === S.PRIOR) {
+    const R = sc.res;
+    out.push("1. The bridge deleted " + pl(count(R.rocks, o => o.del === CAUSE.BRIDGE), "rock"));
+    out.push("2. The " + num(alive(R.rocks).length) + " rocks that are left deleted " + pl(count(R.plants, o => o.del === CAUSE.ROCK), "plant"));
+    out.push("3. The power line deleted " + pl(count(R.plants, o => o.del === CAUSE.WIRE), "big or medium tree"));
+    out.push("Check: plants left with their stem in a rock's footprint: " + sc.check.inRock + " · on a road, river or village cell: " + sc.check.onGround);
+    out.push("Left: " + num(alive(R.plants).length) + " of " + num(R.plants.length) + " plants, " + num(alive(R.rocks).length) + " of " + num(R.rocks.length) + " rocks");
+  }
+  if (s === S.ORDER) {
+    const c = sc.cmp, add = state.order === "add", reads = ADDITIVE_READS.reduce((n, r) => n + r.length, 0), all = sc.plants.length + sc.rocks.length;
+    out.push((add ? "Additive" : "Subtractive") + ": " + (add ? num(c.add.plants.length) + " plants, " + num(c.add.rocks.length) : num(alive(sc.res.plants).length) + " plants, " + num(alive(sc.res.rocks).length)) + " rocks; the other order: " + (add ? num(alive(sc.res.plants).length) + " plants, " + num(alive(sc.res.rocks).length) : num(c.add.plants.length) + " plants, " + num(c.add.rocks.length)) + " rocks");
+    out.push("Points only the subtractive result has: " + num(c.onlySub.length) + " · only the additive: " + num(c.onlyAdd.length));
+    out.push("Rules that read the layout: " + (add ? RULE_SETS.length + " of " + RULE_SETS.length + ", with " + reads + " inputs between them" : "0 of " + RULE_SETS.length + "; one pass holds all " + PASS_CHECKS.length + " checks"));
+    out.push(!c.canMove ? "This island has no second place for the bridge, so the road can't move"
+      : add ? "If the road moves: all " + RULE_SETS.length + " rules run again and look at " + num(c.tried) + " candidate points; " + num(c.addMove) + " points come out different"
+        : "If the road moves: no rule runs again and no point is placed again; the pass checks the " + num(all) + " cached points, and " + num(c.subMove) + " of them change between kept and deleted");
+    const ch = add ? c.check : sc.check;
+    out.push("Check, this order: plants on a road, river or village cell: " + ch.onGround + " · with their stem in a rock's footprint: " + ch.inRock);
+  }
+  if (s === S.LOD) {
+    const L = sc.lod, n = sc.objects.length, d = L.densest;
+    out.push("Objects: " + num(n) + " · with a multiplier below 1: " + num(L.scaled) + " (" + pct(L.scaled, n) + ")");
+    if (d) out.push("Densest spot: " + num(d.around / 1000) + "K triangles within " + state.range + " m, multiplier " + d.mult.toFixed(2));
+    out.push("This page's scale: multiplier 1 up to " + LOD.lo / 1000 + "K triangles, " + LOD.min + " from " + LOD.hi / 1000 + "K");
+    out.push("The slide's scale (Developer, 2017): range 95 m, multiplier 1 below 1,500K triangles, 0.33 above 4,500K; 66.4% of its 4,817,001 entities scaled");
+  }
+  return out;
+}
+function renderSide(sc) {
+  const side = $("side"); side.textContent = "";
+  side.append(el("h3", "Legend"));
+  const ul = el("ul", null, "legend");
+  for (const [cls, colour, text] of legendItems(sc)) { const li = el("li"), sw = el("span", null, "sw " + cls); if (colour) sw.style.background = colour; li.append(sw, el("span", text)); ul.append(li); }
+  side.append(ul, el("h3", state.step === S.RULES ? "The three rules, and what they placed" : "Computed here, for this picture"));
+  const rows = el("ul", null, "rows"); for (const t of numbers(sc)) rows.append(el("li", t));
+  side.append(rows);
+}
+function describe(sc) {
+  const s = state.step, w = sc.world;
+  if (s === S.GROUND) return "an island that covers " + pct(w.landCells, GW * GH) + " of the picture" + (state.inside ? ", tinted by ground material" : "");
+  if (s === S.FIELDS) return state.field === "all" ? "four small maps of the island: roughness, wetness, sunlight and water flow" : "a map of " + FIELD_NAME[state.field].toLowerCase() + " over the island";
+  if (s === S.ROCKS) return sc.rocks.length + " rocks on rough ground and in gullies" + (state.inside ? ", over the tool's mask" : "");
+  if (s === S.RULES) return count(sc.plants, p => p.lv === 0) + " big trees placed by three biome rules, and " + sc.rocks.length + " rocks; no road exists yet";
+  if (s === S.CASCADE) return sc.plants.length + " plants: big trees with medium and small ones around them";
+  if (s === S.LAYOUT) return "a river bed, a village, a road" + (sc.lay.bridge ? " with a bridge" : "") + " and a power line laid over " + sc.plants.length + " plants; " + count(sc.res.plants, o => o.del === CAUSE.GROUND) + " plants stand in the way";
+  if (s === S.CLEAR) return count(sc.res.plants, o => o.del === CAUSE.GROUND) + " plants and " + count(sc.res.rocks, o => o.del === CAUSE.GROUND) + " rocks crossed out on the road, river bed and village";
+  if (s === S.PRIOR) return pl(count(sc.res.rocks, o => o.del === CAUSE.BRIDGE), "rock") + " crossed out under the bridge, " + pl(count(sc.res.plants, o => o.del === CAUSE.ROCK), "plant") + " on rocks and " + pl(count(sc.res.plants, o => o.del === CAUSE.WIRE), "tree") + " under the power line";
+  if (s === S.ORDER) return "the " + (state.order === "add" ? "additive" : "subtractive") + " result, which differs from the other order in " + (sc.cmp.onlySub.length + sc.cmp.onlyAdd.length) + " points";
+  return sc.objects.length + " objects coloured by their level-of-detail multiplier, " + pct(sc.lod.scaled, sc.objects.length) + " of them below 1";
+}
+
+// ---------------------------------------------------------------------------
+// The compact embedded layout (embed=1): the picture, one row of steps, a caption, the step's key
+// controls, and everything else behind "More".
+// ---------------------------------------------------------------------------
+const CL = { on: false, placed: "" };
+function applyCompact() {
+  if (!state.embed || CL.on) return;
+  CL.on = true;
+  const mk = (tag, cls, html) => { const e = el(tag, null, cls); if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  [...$("steps").children].forEach((b, i) => {
+    b.innerHTML = '<span class="n">' + (i + 1) + '</span><span class="nm"> ' + STEPS[i][0] + "</span>";
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk("div", "cnav"), cap = mk("p", "ccap"), key = mk("div", "ckey"), foot = mk("div", "cfoot"), more = mk("div", "cmore");
+  cap.id = "ccap"; key.id = "ckey"; more.id = "more";
+  cap.setAttribute("aria-live", "polite"); cap.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit");
+  const open = $("openFull"); credit.innerHTML = CREDIT; credit.append(" · ", open);
+  foot.append(moreBtn, credit);
+  const left = mk("div"), right = mk("div");
+  left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap, key, foot, more);
+  Object.assign(CL, { nav, key, controls, order: [...controls.children] });
+  view.style.setProperty("--ar", (view.width / view.height).toFixed(4));   // before the first drawing, which reads the picture's width
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitSteps);
+}
+// Show as much of the step row as fits: all names, then only the current step's name, then no "Previous" and "Next", then numbers only.
+function fitSteps() {
+  if (!CL.on) return;
+  CL.nav.classList.remove("fit1", "fit2", "fit3");
+  for (const c of ["fit1", "fit2", "fit3"]) { if (CL.nav.scrollWidth <= CL.nav.clientWidth) break; CL.nav.classList.add(c); }
+}
+function syncCompact() {
+  if (!CL.on) return;
+  const s = state.step, cap = $("ccap"), b = $("moreBtn");
+  cap.textContent = "";
+  cap.append(el("strong", (s + 1) + ". " + STEPS[s][1] + "."), " " + SHORT[s]);
+  $("more").hidden = !state.more;
+  b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the numbers, the seed and the other settings";
+  view.style.setProperty("--ar", (view.width / view.height).toFixed(4));
+  document.querySelector(".stage").style.setProperty("--stage", palette().bg);
+  const keys = KEYS[s], sig = keys.join();                   // move controls only when the step's key controls change
+  if (sig !== CL.placed) {
+    CL.placed = sig;
+    for (const id of keys) CL.key.append($(id));
+    for (const node of CL.order) if (!keys.includes(node.id)) CL.controls.append(node);
+  }
+  fitSteps();
+}
+// The controls that matter most at each step, most important first.
+const KEYS = [["insideLabel"], ["fieldLabel"], ["rockLabel", "insideLabel"], ["vegLabel", "insideLabel"], ["insideLabel", "vegLabel"], ["routeLabel", "insideLabel"], ["routeLabel", "insideLabel"], ["insideLabel", "routeLabel"], ["orderLabel", "routeLabel"], ["rangeLabel", "insideLabel"]];
+const TALK = "https://666uille.wordpress.com/wp-content/uploads/2017/03/gdc2017_ghostreconwildlands_terrainandtechnologytools-onlinevideos1.pdf";
+const CREDIT = "<a href=\"" + TALK + "\" target=\"_blank\" rel=\"noopener\">Werlé and Martinez<span class=\"nm\">, Ghost Recon Wildlands (GDC 2017)</span></a>";
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and the settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+function applyTheme() {
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+}
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (key, def, lo, hi) => { const v = parseFloat(q.get(key)); return Number.isFinite(v) ? clamp(Math.round(v), lo, hi) : def; };
+  state.seed = q.get("seed") || DEFAULTS.seed;
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");     // optional range of steps, such as steps=3-5 (numbered from 1)
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(numq("step", DEFAULTS.step, 1, STEPS.length) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  applyTheme();
+  for (const [id, lo, hi, st, def] of SLIDERS) state[id] = Math.round(numq(id, def, lo, hi) / st) * st;
+  for (const [id, def, , , opts] of SELECTS) state[id] = opts.some(o => o[0] === q.get(id)) ? q.get(id) : def;
+  for (const [id, def] of CHECKS) state[id] = q.has(id) ? (q.get(id) === "1" ? 1 : 0) : def;
+  state.inside = q.get("inside") === "1";
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, inside: state.inside ? 1 : 0 });
+  for (const sl of SLIDERS) q.set(sl[0], state[sl[0]]);
+  for (const sl of SELECTS) q.set(sl[0], state[sl[0]]);
+  for (const c of CHECKS) q.set(c[0], state[c[0]] ? 1 : 0);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) { q.set("embed", 1); if (state.more) q.set("more", 1); }
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function setStep(i) { state.step = clamp(i, state.lo, state.hi); update(); }
+function buildStepButtons() {
+  const box = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => setStep(i));
+    box.appendChild(b);
+  });
+}
+function buildControls() {                                   // every setting of the tables above, as a labelled control
+  const before = $("insideLabel");
+  for (const [id, lo, hi, st, , lng, sht] of SLIDERS) {
+    const f = el("div", null, "field"); f.id = id + "Label";
+    f.innerHTML = '<span><span class="lng">' + lng + '</span><span class="sht">' + sht + '</span> <output id="' + id + 'Out"></output></span><span class="row"><input type="range" id="' + id + '" min="' + lo + '" max="' + hi + '" step="' + st + '" aria-label="' + lng + '"></span>';
+    before.before(f);
+    f.querySelector("input").addEventListener("input", e => { state[id] = parseInt(e.target.value, 10); update(); });
+  }
+  for (const [id, , lng, sht, opts] of SELECTS) {
+    const f = el("label"); f.id = id + "Label";
+    f.innerHTML = '<span><span class="lng">' + lng + '</span><span class="sht">' + sht + '</span></span><select id="' + id + '">' + opts.map(o => '<option value="' + o[0] + '">' + o[1] + "</option>").join("") + "</select>";
+    before.before(f);
+    f.querySelector("select").addEventListener("change", e => { state[id] = e.target.value; update(); });
+  }
+  for (const [id, , lng, sht] of CHECKS) {
+    const f = el("label", null, "check"); f.id = id + "Label";
+    f.innerHTML = '<input type="checkbox" id="' + id + '"> <span><span class="lng">' + lng + '</span><span class="sht">' + sht + "</span></span>";
+    before.before(f);
+    f.querySelector("input").addEventListener("change", e => { state[id] = e.target.checked ? 1 : 0; update(); });
+  }
+}
+
+let galleryTimer = 0, renderCount = 0;
+function drawGallery() {
+  const box = $("gallery"), seeds = ["atoll", "bramble", "cairn", "dune", "eyot", "fjord", "gorse", "heath", "inlet", "juniper", "kelp", "lagoon"];
+  box.textContent = "";
+  for (const seed of seeds) {
+    const b = document.createElement("button"), c = document.createElement("canvas"), P = Object.assign({}, state, { seed, inside: false });
+    c.width = VW / 2; c.height = VH / 2;
+    draw(c, buildScene(P, false), P, true);
+    b.append(c, el("span", seed)); b.title = "Open seed " + seed;
+    b.addEventListener("click", () => { state.seed = seed; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box.append(b);
+  }
+}
+function update() {
+  const s = state.step;
+  viewTextScale = clamp(VW / (view.clientWidth || VW), 1, 1.9);
+  const t0 = performance.now(), sc = buildScene(state, true), t1 = performance.now();
+  draw(view, sc, state, false);
+  const ms = performance.now() - t1, [, title, text] = STEPS[s];
+  renderSide(sc);
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  $("seed").value = state.seed;
+  $("inside").checked = state.inside;
+  $("insideWhat").textContent = INSIDE[s];
+  $("insideLabel").hidden = s === S.FIELDS;
+  for (const [id, , , , , , , show, steps] of SLIDERS) { $(id).value = state[id]; $(id + "Out").textContent = show(state[id]); $(id + "Label").hidden = !steps.includes(s); }
+  for (const [id, , , , , steps] of SELECTS) { $(id).value = state[id]; $(id + "Label").hidden = !steps.includes(s); }
+  for (const [id, , , , steps] of CHECKS) { $(id).checked = !!state[id]; $(id + "Label").hidden = !steps.includes(s); }
+  const what = describe(sc), fmt = v => (v < 10 ? v.toFixed(1) : Math.round(v)) + " ms";
+  view.setAttribute("aria-label", "Step " + (s + 1) + ": " + title + ". Seed " + state.seed + ": " + what + ".");
+  $("budget").textContent = "Seed " + state.seed + " · one pixel is " + MPP + " m";
+  $("summary").textContent = what.charAt(0).toUpperCase() + what.slice(1) + " · worked out in " + fmt(t1 - t0) + ", drawn in " + fmt(ms);
+  syncCompact();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 250);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => setStep(state.step - 1));
+  $("next").addEventListener("click", () => setStep(state.step + 1));
+  $("reroll").addEventListener("click", () => {
+    const words = ["bay", "cape", "cove", "crag", "fen", "firth", "isle", "key", "ness", "reef", "skerry", "tarn"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside the generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000); update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim() || DEFAULTS.seed; update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => {
+    state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; applyTheme(); update();
+  }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this picture"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") setStep(state.step + 1);
+    if (e.key === "ArrowLeft") setStep(state.step - 1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  let resizeTimer = 0;                                        // labels on the picture grow on a narrow screen, so redraw when the width changes
+  window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (Math.abs(clamp(VW / (view.clientWidth || VW), 1, 1.9) - viewTextScale) > 0.02) update(); }, 120); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+buildControls();
+readHash();
+buildStepButtons();
+bind();
+applyCompact();
+update();
+</script>
+</body>
+</html>
