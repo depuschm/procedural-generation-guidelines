@@ -43,7 +43,15 @@ The second demo makes music from a network, as Mini Metro does, in an invented t
 
 </div>
 
-The third demo goes back to the oldest generator in this list, Ballblazer's riffology of 1984, with riffs of its own: a solo strung together from written phrases, the best of a few random draws at each join, a tempo and an energy that change bar by bar, and what ten minutes look like with and without a larger form ([Langston, 1989](https://www.langston.com/Papers/amc.pdf), [Ballblazer](../../examples/ballblazer/README.md)).
+The third demo takes the harmony of Mini Motorways, Mini Metro's sequel, with scales and sounds of its own. When the game asks for a new chord, it draws scales at random from a pool the composer chose until one shares the requested number of notes with the scale that is playing; after 100 draws it gives up and keeps the current one. The number asked for is a dial: one less than the number of colour groups, falling as the city gets busier, and never below one ([Vreeland, Postmortem: Mini Motorways](https://disasterpeace.com/blog/mini-motorways.postmortem), [Mini Motorways](../../examples/mini-motorways/README.md)).
+
+<div class="demo" data-demo="common-tone-chords" data-step="5" data-steps="2-7" markdown>
+
+[Interactive demo: chords chosen by the notes they share, steps 2 to 7](../../demos/common-tone-chords.html#step=5&steps=2-7)
+
+</div>
+
+The fourth demo goes back to the oldest generator in this list, Ballblazer's riffology of 1984, with riffs of its own: a solo strung together from written phrases, the best of a few random draws at each join, a tempo and an energy that change bar by bar, and what ten minutes look like with and without a larger form ([Langston, 1989](https://www.langston.com/Papers/amc.pdf), [Ballblazer](../../examples/ballblazer/README.md)).
 
 <div class="demo" data-demo="riffology" data-step="3" data-steps="1-9" markdown>
 
@@ -51,7 +59,7 @@ The third demo goes back to the oldest generator in this list, Ballblazer's riff
 
 </div>
 
-The fourth demo takes a second technique from the same paper, stochastic binary subdivision, with a kit, a melody and sounds of its own. A bar is split in two, and each half again, with a set chance, down to a shortest note, so notes start where a listener expects them and seldom run past a stronger beat. Where several instruments want to play, the one listed first does, and a melody line is either a pitch or a step up or down in a scale ([Langston, 1989](https://www.langston.com/Papers/amc.pdf)).
+The fifth demo takes a second technique from the same paper, stochastic binary subdivision, with a kit, a melody and sounds of its own. A bar is split in two, and each half again, with a set chance, down to a shortest note, so notes start where a listener expects them and seldom run past a stronger beat. Where several instruments want to play, the one listed first does, and a melody line is either a pitch or a step up or down in a scale ([Langston, 1989](https://www.langston.com/Papers/amc.pdf)).
 
 <div class="demo" data-demo="binary-rhythms" data-step="6" data-steps="1-12" markdown>
 
@@ -59,7 +67,15 @@ The fourth demo takes a second technique from the same paper, stochastic binary 
 
 </div>
 
-The fifth demo follows a patent for music that changes only where its composer allows, with a fight score of its own. The composer marks decision points, places where several actions would sound right; the game sets a value, and at the next decision point whose hook matches it the music jumps, brings a part in or changes key. A transition is written from points in the fight to victory music and another to defeat music, so the change sounds composed rather than cut ([Land and McConnell, US patent 5,315,057](https://patents.google.com/patent/US5315057A/en)).
+The sixth demo spreads strokes as evenly as possible, after Godfried Toussaint's paper on Euclidean rhythms. Bjorklund's algorithm, written for the timing systems of neutron accelerators, puts k strokes in n steps by moving the leftover groups after the leading ones, round by round, and these are the same subtractions as Euclid's algorithm for the greatest common divisor. Many rhythms played around the world come out of it, some started on another stroke: E(3, 8) is the Cuban tresillo, and the Bossa-Nova usually starts E(5, 16) on its third stroke. Unlike the halving demo, it draws no random numbers until its last step, where a seed picks a rhythm for each instrument of a kit ([Toussaint, 2005](https://archive.bridgesmathart.org/2005/bridges2005-47.pdf)).
+
+<div class="demo" data-demo="euclidean-rhythms" data-step="2" data-steps="1-7" markdown>
+
+[Interactive demo: rhythms spread as evenly as possible, steps 1 to 7](../../demos/euclidean-rhythms.html#step=2&steps=1-7)
+
+</div>
+
+The seventh demo follows a patent for music that changes only where its composer allows, with a fight score of its own. The composer marks decision points, places where several actions would sound right; the game sets a value, and at the next decision point whose hook matches it the music jumps, brings a part in or changes key. A transition is written from points in the fight to victory music and another to defeat music, so the change sounds composed rather than cut ([Land and McConnell, US patent 5,315,057](https://patents.google.com/patent/US5315057A/en)).
 
 <div class="demo" data-demo="music-hooks" data-step="5" data-steps="3-6" markdown>
 
@@ -67,7 +83,7 @@ The fifth demo follows a patent for music that changes only where its composer a
 
 </div>
 
-The sixth demo strings music from samples, as Anarchy Online's SIM tool did, with samples and a graph of its own. Each sample lists the samples that may follow it, the next one starts on the beat while the reverb of the last rings out, a layer is an endless walk on that graph, and a change of layer takes a direct transition or the shortest path to the new layer ([Lagim, 2002](https://www.gamedeveloper.com/audio/the-music-of-i-anarchy-online-i-creating-music-for-mmogs); [`AUDIO-6`](#AUDIO-6)).
+The eighth demo strings music from samples, as Anarchy Online's SIM tool did, with samples and a graph of its own. Each sample lists the samples that may follow it, the next one starts on the beat while the reverb of the last rings out, a layer is an endless walk on that graph, and a change of layer takes a direct transition or the shortest path to the new layer ([Lagim, 2002](https://www.gamedeveloper.com/audio/the-music-of-i-anarchy-online-i-creating-music-for-mmogs); [`AUDIO-6`](#AUDIO-6)).
 
 <div class="demo" data-demo="sample-layers" data-step="5" data-steps="2-5" markdown>
 

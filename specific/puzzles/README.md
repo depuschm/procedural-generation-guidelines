@@ -53,6 +53,22 @@ A fourth demo follows Linjat: a solver that imitates players grades a puzzle by 
 
 </div>
 
+A fifth demo searches the whole space, as Michael Fogleman did for the sliding-car puzzle Rush Hour, on boards of its own. It lists every way to place cars on a small board, keeps one position for each cluster of positions that can reach one another, searches each cluster breadth-first from its solved positions to find the one farthest away, and keeps that position only if removing any car changes its solution. On a 4 × 4 board the article finds 32 such puzzles, and so does the demo ([Fogleman, Solving Rush Hour](https://www.michaelfogleman.com/rush/), [`PUZZ-5`](#PUZZ-5)).
+
+<div class="demo" data-demo="car-puzzle-states" data-step="6" data-steps="1-9" markdown>
+
+[Interactive demo: sliding-car puzzles from their whole state space, steps 1 to 9](../../demos/car-puzzle-states.html#step=6&steps=1-9)
+
+</div>
+
+A sixth demo mines puzzles instead of building them, as Lichess does from played games, on a small tile game of its own: it looks for a jump in the scores stored after each move, then follows the line only while the solver has one move far better than the second best, trims it to end on the solver's move and refuses lines that are too short ([generator.py](https://raw.githubusercontent.com/ornicar/lichess-puzzler/8e24b6d5e2b9618e41581a327926e4ac67c610a2/generator/generator.py), [Lichess puzzles](../../examples/lichess-puzzles/README.md), [`PUZZ-19`](#PUZZ-19)).
+
+<div class="demo" data-demo="only-move-puzzles" data-step="3" data-steps="2-6" markdown>
+
+[Interactive demo: puzzles mined where only one move works, steps 2 to 6](../../demos/only-move-puzzles.html#step=3&steps=2-6)
+
+</div>
+
 **Making it the right difficulty.** What is hard for a computer and hard for a person differ: some small Sokoban puzzles that a computer solves at once by brute force take people hours ([Jarušek and Pelánek](https://www.fi.muni.cz/~xpelanek/publications/stairs2010-final.pdf)). Tatham's Sudoku generator grades a puzzle by the hardest kind of reasoning it needs ([Tatham, Solo](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/solo.html)). Pelánek models how people solve, step by step, and finds that difficulty comes both from how hard each step is and from how the steps depend on each other ([Pelánek, Sudoku](https://www.fi.muni.cz/~xpelanek/publications/flairs-sudoku.pdf)). Nikoli, a Japanese puzzle publisher, still makes its Sudoku by hand and argues that a generated puzzle can have one hard step at the start and nothing interesting after it ([Nikoli, Why hand made](https://www.nikoli.co.jp/en/puzzles/sudoku/why_hand_made/)).
 
 <div class="demo" data-demo="box-puzzles" data-step="9" data-steps="9-10" markdown>

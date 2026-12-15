@@ -45,6 +45,14 @@ The same idea makes names letter by letter ([`GRAM-9`](grammars.md#GRAM-9)). The
 
 </div>
 
+Lucas and Volz measure that kind of likeness directly. They count every window of 2 × 2 or 4 × 4 tiles in one example level and in a candidate, and score the candidate by two Kullback-Leibler divergences: one punishes leaving out the example's patterns, the other adding patterns the example doesn't have, and a weight sets the balance. A simple evolutionary algorithm that copies window-sized patches of the example reaches levels in its style within 10,000 tries, while flipping random tiles makes no progress with 4 × 4 windows. The score looks only at windows, so it can't tell whether a level can be finished; the paper leaves playtests to future work, and the demo adds a reach check of its own ([Lucas and Volz](https://arxiv.org/abs/1905.05077), [search-based generation](search-based.md)).
+
+<div class="demo" data-demo="pattern-divergence" data-step="5" data-steps="1-9" markdown>
+
+[Interactive demo: a level evolved to match an example's tile patterns, steps 1 to 9](../demos/pattern-divergence.html#step=5&steps=1-9)
+
+</div>
+
 Other ways to build side-view levels, from rhythms, patterns and critics, are in [platformer levels](../specific/platformer-levels/README.md).
 
 **Neural networks.** Summerville and Mateas trained LSTM networks on 39 levels read column by column, and found that how a level is turned into a sequence matters: networks that also learned the player's path made far more completable levels ([Summerville and Mateas](https://arxiv.org/abs/1603.00930)). Volz et al. trained a GAN on one level from the Video Game Level Corpus. The GAN often captured the level's structure but sometimes drew broken pieces, such as incomplete pipes, so they searched its inputs with an evolution strategy and scored candidates by their tiles and by an A* agent's play ([Volz et al.](https://arxiv.org/abs/1805.00728), [search-based generation](search-based.md)). Zhang et al. found most of their GAN's levels for a simplified Zelda unplayable, and repaired each one with a mixed-integer linear program that makes the fewest edits needed for playability, in 0.13 seconds on average ([Zhang et al.](https://arxiv.org/abs/2010.06627)). Reinforcement learning turns level design into a game, which lets a fast generator be trained with few or no examples ([Khalifa et al., PCGRL](https://arxiv.org/abs/2001.09212)).

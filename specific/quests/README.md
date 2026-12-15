@@ -61,6 +61,14 @@ The demo below paces a toy team in the manner of Left 4 Dead's Director: one int
 
 </div>
 
+Façade's drama manager paces a plot instead. When a beat ends, it keeps the unused beats whose preconditions hold, then only those in the highest priority tier, scores each by how well its effect on tension fits the slope of a target arc, multiplies the score by the beat's weight and draws one at random. Its authors tracked the distance between the tension played and the arc, and read a growing distance or an empty set of candidates as a sign that beats were missing ([Mateas and Stern, GDC 2003](https://faculty.cc.gatech.edu/~isbell/classes/reading/papers/MateasSternGDC03.pdf), [Façade](../../examples/facade/README.md)). The demo below runs that loop on beats of its own, then a thousand plays, as [`QUEST-23`](#QUEST-23) suggests.
+
+<div class="demo" data-demo="tension-beats" data-step="8" data-steps="3-9" markdown>
+
+[Interactive demo: story beats chosen to follow a tension arc, steps 3 to 9](../../demos/tension-beats.html#step=8&steps=3-9)
+
+</div>
+
 RimWorld's storytellers are directors that pace raids and other events from the colony's wealth and losses. Cassandra sends major threats in regular "on" phases, Phoebe leaves long quiet phases between them, and Randy rolls for everything.
 
 <div class="demo" data-demo="rimworld-storyteller" data-step="10" data-steps="5-10" markdown>

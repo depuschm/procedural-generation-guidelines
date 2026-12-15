@@ -60,6 +60,14 @@ Where the postmortem compares the two games. The left column is described in ful
 | Timing | Musical and responsive at once, in places by timing the game to the audio | Sounds that only the audio needs wait for the beat; the game is mostly not delayed for the music | [Vreeland, Postmortem](https://disasterpeace.com/blog/mini-motorways.postmortem) |
 | What success sounds like | Sounds that stand out, such as trains stopping and passengers boarding, show activity | "Success is the absence of sound": a wash of moving cars, without horns or warnings | [Vreeland, Postmortem](https://disasterpeace.com/blog/mini-motorways.postmortem) |
 
+The demo below follows the postmortem's Common Tone Chord Network with pools, scales, keys and sounds of its own: a pool of qualities with and without a key, the count of notes two scales share, random draws rejected until the count is right, the cap of 100 draws and the fallback to the scale that is playing, the number asked for as a dial, a second pool for the night, and a run of requests as the city gets busier ([Vreeland, Postmortem: Mini Motorways](https://disasterpeace.com/blog/mini-motorways.postmortem)).
+
+<div class="demo" data-demo="common-tone-chords" data-step="3" data-steps="1-7" markdown>
+
+[Interactive demo: chords chosen by the notes they share, steps 1 to 7](../../demos/common-tone-chords.html#step=3&steps=1-7)
+
+</div>
+
 What the sources found don't say: how the city places its houses and buildings, or how fast they appear; the tempo, and whether the music's clock is tied to the game's hours as in Mini Metro; how the number of active requests is turned into the music's intensity; which instructions choose the pitch and rhythm of each colour group's sequence; whether the "nighttime" and the day and night buckets of the postmortem mean night mode or a time of day in the game; what the Euclidean gates do in this code; whether the music's random choices are seeded, so that a recorded game or a daily challenge sounds the same each time; and whether the Apple Arcade, Steam and Switch versions differ in sound ([Vreeland, Postmortem](https://disasterpeace.com/blog/mini-motorways.postmortem), [Couture, Game Developer](https://www.gamedeveloper.com/design/turning-road-noise-into-music-mini-motorways)).
 
 ## Versions
