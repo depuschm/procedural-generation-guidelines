@@ -76,7 +76,7 @@ Delver uses the same 4 × 4 grid without a path drawn first. It grows the floor 
 
 </div>
 
-[Shattered Pixel Dungeon](../../examples/shattered-pixel-dungeon/README.md) starts from the rooms instead of a graph or a grid: a floor first decides which rooms it has, each room states how large it may be and how many connections it takes on each side, and a builder lays them out in free space along a loop or a figure eight; then each room paints itself ([Debenham, v0.6.0 pt.1, 2017](https://shatteredpixel.com/blog/whats-coming-in-shattered-pixel-dungeon-v060.html)):
+[Shattered Pixel Dungeon](../../examples/shattered-pixel-dungeon/README.md) starts from the rooms instead of a graph or a grid: a floor first decides which rooms it has, each room states how large it may be and how many connections it takes on each side, and a builder lays them out in free space along a loop or a figure eight; then each room paints itself ([Debenham, v0.6.0 pt.1, 2017](https://shatteredpixel.com/blog/whats-coming-in-shattered-pixel-dungeon-v060.html), [Shattered 4.0.3, RegularLevel.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/RegularLevel.java)):
 
 <div class="demo" data-demo="spd-floors" data-step="8" data-steps="4-12" markdown>
 
