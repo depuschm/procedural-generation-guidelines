@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which rules wore this board? Finding lost rules by simulated play, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 3.4em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Which rules wore this board?</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    A stone from Roman Heerlen has lines on top that match no known game, and beside one of them the surface is worn smoother.
+    Walter Crist and colleagues asked which rules would wear a board like that: they let computer players play 130 candidate rule sets and compared the lines used with the wear
+    (<a href="https://www.cambridge.org/core/journals/antiquity/article/ludus-coriovalli-using-artificial-intelligencedriven-simulations-to-identify-rules-for-an-ancient-board-game/E5644BD43F8A5DC86DD1183A3E645ED9">Antiquity, 2026</a>).
+    This page runs the same kind of search on a board where the answer is known, so you can see when it works and when it fails.
+    <strong>The leaf-shaped board, its wear and its 36 rule sets are this page's own, and so is every number: nothing here is the Roman stone or the study's result.</strong>
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" aria-label="A worn game board and the search for its rules"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this find</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed (any text): a new find</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label id="setLabel"><span class="lx">Rule set, 1 to 36 (steps 3 to 8)</span><span class="ls">Rule set</span> <output id="setOut"></output>
+      <input type="range" id="set" min="1" max="36" step="1">
+    </label>
+    <label id="moveLabel"><span class="lx">Move of the game (step 4)</span><span class="ls">Move</span> <output id="moveOut"></output>
+      <input type="range" id="move" min="0" max="40" step="1">
+    </label>
+    <label id="gameLabel"><span class="lx">Game, 1 to 20 of the 100 (step 4)</span><span class="ls">Game</span> <output id="gameOut"></output>
+      <input type="range" id="game" min="1" max="20" step="1">
+    </label>
+    <label id="gamesLabel"><span class="lx">Games counted (steps 5 and 6)</span><span class="ls">Games</span> <output id="gamesOut"></output>
+      <input type="range" id="games" min="1" max="100" step="1">
+    </label>
+    <label id="playersLabel"><span class="lx">Simulated players (steps 4 to 8 and 10)</span><span class="ls">Players</span>
+      <select id="players" aria-label="Simulated players">
+        <option value="0">Random moves</option>
+        <option value="1">Look 2 moves ahead</option>
+        <option value="2">Look 4 moves ahead</option>
+        <option value="3">Play like the people did</option>
+      </select>
+    </label>
+    <label id="peopleLabel"><span class="lx">The people who wore the board</span><span class="ls">People</span>
+      <select id="people" aria-label="The people who wore the board">
+        <option value="0">Practised: 1 careless move in 20</option>
+        <option value="1">Casual: 1 careless move in 5</option>
+        <option value="2">Beginners: 2 careless moves in 5</option>
+      </select>
+    </label>
+    <label id="errLabel"><span class="lx">Weathering: how far off each reading of the wear is</span><span class="ls">Weathering</span> <output id="errOut"></output>
+      <input type="range" id="err" min="0" max="50" step="5">
+    </label>
+    <label class="check"><input type="checkbox" id="mirror"> <span class="lx">Mirror the games so that they agree (steps 7 to 10)</span><span class="ls">Mirror the games</span></label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (gives away the hidden rules)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>What to take from it.</strong> A search like this always finds some rules that fit, so the best match alone proves little.
+    With players who play like the people did, and a clear find, the hidden rules often come first or close to it. With people who play carelessly, a strong computer player often points to the wrong rules.
+    The study's authors name this gap themselves: computer players are made to play well, while people also play for fun. They expect less of a gap in short, simple games; step 9 shows how much depends on that here.
+    The repository's page on <a href="../examples/ludii-reconstructions/">Ludii's reconstructions</a> describes the real study and its evidence.
+  </div>
+
+  <h2 data-full-only>Eight more finds</h2>
+  <p class="lede" data-full-only>The seeds next to this one, with the same people, players and weathering, and where each find's hidden rules came in the ranking. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://www.cambridge.org/core/journals/antiquity/article/ludus-coriovalli-using-artificial-intelligencedriven-simulations-to-identify-rules-for-an-ancient-board-game/E5644BD43F8A5DC86DD1183A3E645ED9" target="_blank" rel="noopener">Crist et al., Antiquity 2026</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="worn-board.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Sources:
+      <a href="https://www.cambridge.org/core/journals/antiquity/article/ludus-coriovalli-using-artificial-intelligencedriven-simulations-to-identify-rules-for-an-ancient-board-game/E5644BD43F8A5DC86DD1183A3E645ED9">Ludus Coriovalli: using artificial intelligence-driven simulations to identify rules for an ancient board game</a>
+      (Walter Crist, Éric Piette, Karen Jeneson, Dennis Soemers, Matthew Stephenson, Luk van Goor and Cameron Browne, Antiquity 100(409), 2026, CC BY 4.0; Developer),
+      for the idea and the order of the steps: wear from sliding pieces along lines as the evidence; candidate rule sets built by combining numbers of pieces, starts on or off the board, and which side moves first;
+      play by search agents, 1,000 games for each; the use of each line; games mirrored so that their use agrees, as a stand-in for people who favour one side; a filter that asked for one diagonal used at least twice the average;
+      six written criteria judged case by case, among them that the centre line is not used more than the average and that at most a third of the lines are unused; and the warning that people don't play like search agents.
+      <a href="https://raw.githubusercontent.com/Ludeme/Ludii/8ba67089dd65129c9256031f00c5a32b4618da76/Mining/src/reconstruction/output/MuseumXPSymetries.java">MuseumXPSymetries.java</a>
+      (Ludii's source code at commit 8ba67089; Developer), for how line use is counted: each game's steps along each line as a share of its steps, placements from the hand left out, each game mirrored only when that brings it closer to the running average, and the average then updated. This page mirrors one way, because its board has one axis; the code has two.
+      <a href="https://dhq.digitalhumanities.org/vol/18/4/000756/000756.html#p52">The Ludii Games Database</a> (Crist, Stephenson, Piette and Browne, Digital Humanities Quarterly 18(4), 2024; Developer), which names simulated play matched to use wear as a method being explored,
+      and <a href="https://arxiv.org/abs/2101.10066">Modern Techniques for Ancient Games</a> (Cameron Browne, 2018; Developer), for the wider plan of filling in lost rules by search.
+      The repository's page <a href="../examples/ludii-reconstructions/">Ludii's reconstructions of ancient games</a> describes the study with these sources.
+      The code here is a new implementation written from those descriptions; no code or text is copied from the sources.
+    </p>
+    <p>
+      What is this page's own:
+      <strong>The board and the find.</strong> The leaf with 11 points and 16 lines, the drawing of the stone, and the wear, which the page makes by playing one hidden rule set 100 times.
+      <strong>The rules.</strong> The 36 combinations, the names blockers and runners, the starting places, the choice between stepping any way and never stepping back, a win for the runners when the blockers can't move, and the limit of 40 moves.
+      The study's candidates also included games of three in a row and six readings of the board; this page has one kind of game and one board.
+      <strong>The people.</strong> Three kinds of player who look 4, 3 or 2 moves ahead and make a careless, random move 5%, 20% or 40% of the time; and a habit: 8 games in 10 are turned so that their busier half lies on the side these people favour.
+      <strong>The simulated players.</strong> A plain search over every line of play to a fixed depth, with positions kept in tables. The study used Alpha-Beta agents with one second per move; its article gives no depth. When the search ends early, a position is worth more to the blockers the fewer free steps the runners have.
+      From the hand, each piece goes where the runners' free steps change most in its side's favour.
+      <strong>Weathering</strong>, a random error on each line's reading.
+      <strong>The match score</strong>, the share of use and wear that lies on the same lines, and the checklist's four tests with their numbers. The article gives no wear figure per line and no single score.
+      <strong>The marks in steps 9 and 10</strong>, from finds this page makes for the purpose: every rule set hidden four times.
+      <strong>Left out:</strong> other readings of the board, other kinds of game, experts, and the chance that the true rules are on nobody's list.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact picture.
+      See also the sibling demos, <a href="board-games.html">New board games, judged by playing themselves</a>
+      and <a href="only-move-puzzles.html">Puzzles mined where only one move works</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// The board, the rules, the search and one game. The idea follows Crist and others (Antiquity, 2026) and the way
+// Ludii's code counts line use, written anew for this page. There is no Math.random anywhere in generation.
+// ---------------------------------------------------------------------------
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function RNG(seed) {                   // this page's generator (mulberry32)
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const popc = m => { let c = 0; while (m) { m &= m - 1; c++; } return c; };
+const low = m => 31 - Math.clz32(m & -m);          // index of the lowest set bit
+
+// The board: a leaf with a stem, a midrib and veins, 11 points and 16 lines. It is the same above and below its midrib.
+const PTS = [["A", -3.3, 0], ["B", -2.2, 0], ["C", -1.5, 1.1], ["D", -1.5, -1.1], ["E", -0.8, 0], ["F", 0.2, 1.45], ["G", 0.2, -1.45], ["H", 0.7, 0], ["I", 1.7, 1.0], ["J", 1.7, -1.0], ["K", 3, 0]];
+const N = PTS.length, ALL = (1 << N) - 1;
+const LINES = ["AB", "BC", "CF", "FI", "IK", "BD", "DG", "GJ", "JK", "BE", "EH", "HK", "EF", "EG", "HI", "HJ"].map(s => [s.charCodeAt(0) - 65, s.charCodeAt(1) - 65]);
+const E = LINES.length;
+const LINE_AT = new Int8Array(N * N).fill(-1), NEAR = new Array(N).fill(0);
+LINES.forEach(([a, b], i) => { LINE_AT[a * N + b] = LINE_AT[b * N + a] = i; NEAR[a] |= 1 << b; NEAR[b] |= 1 << a; });
+// Steps that never go back: towards the tip (K) or towards the stem (A).
+const TO_TIP = NEAR.map((m, i) => { let r = 0; for (let j = 0; j < N; j++) if (m >> j & 1 && PTS[j][1] > PTS[i][1]) r |= 1 << j; return r; });
+const TO_STEM = NEAR.map((m, i) => { let r = 0; for (let j = 0; j < N; j++) if (m >> j & 1 && PTS[j][1] < PTS[i][1]) r |= 1 << j; return r; });
+const MIRROR_P = PTS.map(p => PTS.findIndex(q => q[1] === p[1] && q[2] === -p[2]));
+const MIRROR = LINES.map(([a, b]) => LINE_AT[MIRROR_P[a] * N + MIRROR_P[b]]);       // the line that each line becomes
+const LINE_Y = LINES.map(([a, b]) => (PTS[a][2] + PTS[b][2]) / 2);
+const bits = s => [...s].reduce((m, c) => m | 1 << (c.charCodeAt(0) - 65), 0);
+
+// The candidate rule sets: every combination of four choices, 3 × 3 × 2 × 2 = 36.
+const PIECES = [[3, 1], [3, 2], [4, 2]], STARTS = ["stem", "tip", "hand"];
+const SETUP = [
+  { b: { 3: bits("BCD"), 4: bits("ABCD") }, r: { 1: bits("K"), 2: bits("IJ") } },      // blockers at the stem, runners at the tip
+  { b: { 3: bits("KIJ"), 4: bits("KIJH") }, r: { 1: bits("B"), 2: bits("CD") } },      // blockers at the tip, runners at the stem
+  null,                                                                                // all pieces in the hand, placed in turns
+];
+const RULES = [];
+PIECES.forEach(([nb, nr], pi) => STARTS.forEach((_, start) => [0, 1].forEach(fwd => [0, 1].forEach(first => {
+  RULES.push({ id: RULES.length, pi, nb, nr, start, fwd, first });                       // fwd 1: blockers never step back; first 1: runners begin
+}))));
+const NR = RULES.length, LIMIT = 40;     // the runners win if they are not blocked after 40 moves
+
+// Search. Positions are two bit masks; every position has a small index, so values and best moves are kept in tables.
+const RANK = [], COUNT = [];
+for (let k = 0; k <= 4; k++) { const r = new Int16Array(1 << N).fill(-1); let c = 0; for (let m = 0; m <= ALL; m++) if (popc(m) === k) r[m] = c++; RANK.push(r); COUNT.push(c); }
+class Solver {                            // one per number of pieces and step rule
+  constructor(nb, nr, stepB) { this.nb = nb; this.nr = nr; this.stepB = stepB; this.size = COUNT[nb] * COUNT[nr] * 2; this.values = []; this.best = []; }
+  index(b, r, side) { return (RANK[this.nb][b] * COUNT[this.nr] + RANK[this.nr][r]) * 2 + side; }
+  // Minimax value for the blockers, looking `depth` moves ahead. At the horizon: the fewer free steps the runners have, the better.
+  value(b, r, side, depth) {
+    const occ = b | r, step = side ? NEAR : this.stepB;
+    let any = false;
+    for (let m = side ? r : b; m; m &= m - 1) if (step[low(m)] & ~occ) { any = true; break; }
+    if (!any) return side ? 100 + depth : -100 - depth;
+    if (depth === 0) { let free = 0; for (let m = r; m; m &= m - 1) free += popc(NEAR[low(m)] & ~occ); return -free; }
+    const t = this.values[depth] || (this.values[depth] = new Int16Array(this.size).fill(-9999)), i = this.index(b, r, side);
+    if (t[i] !== -9999) return t[i];
+    let v = side ? 9999 : -9998;
+    for (let m = side ? r : b; m; m &= m - 1) {
+      const from = m & -m;
+      for (let to = step[low(m)] & ~occ; to; to &= to - 1) {
+        const mv = from | (to & -to), x = side ? this.value(b, r ^ mv, 0, depth - 1) : this.value(b ^ mv, r, 1, depth - 1);
+        if (side ? x < v : x > v) v = x;
+      }
+    }
+    return (t[i] = v);
+  }
+  // The moves a player considers: all legal ones at depth 0, else the best ones. They are kept one after another in POOL,
+  // each packed as from * 16 + to; the result is where they start and how many there are, packed as start * 32 + count.
+  moves(b, r, side, depth) {
+    const t = this.table(depth), i = this.index(b, r, side);
+    if (t[i] >= 0) return t[i];
+    const occ = b | r, step = side ? NEAR : this.stepB;
+    let n = 0, v = side ? 9999 : -9998;
+    for (let m = side ? r : b; m; m &= m - 1) {
+      const p = low(m);
+      for (let to = step[p] & ~occ; to; to &= to - 1) {
+        const q = low(to), mv = 1 << p | 1 << q;
+        if (depth > 0) {
+          const x = side ? this.value(b, r ^ mv, 0, depth - 1) : this.value(b ^ mv, r, 1, depth - 1);
+          if (side ? x < v : x > v) { v = x; n = 0; } else if (x !== v) continue;
+        }
+        LIST[n++] = p * 16 + q;
+      }
+    }
+    const start = POOL.length;
+    for (let k = 0; k < n; k++) POOL.push(LIST[k]);
+    return (t[i] = start * 32 + n);
+  }
+  table(depth) { return this.best[depth] || (this.best[depth] = new Int32Array(this.size).fill(-1)); }
+  list(b, r, side, depth) { const c = this.moves(b, r, side, depth); return POOL.slice(c >> 5, (c >> 5) + (c & 31)); }
+}
+const POOL = [], LIST = new Int16Array(32);
+const SOLVERS = new Map();
+function solverOf(R) {
+  const key = R.pi * 3 + (R.fwd ? (R.start === 1 ? 2 : 1) : 0);
+  if (!SOLVERS.has(key)) SOLVERS.set(key, new Solver(R.nb, R.nr, R.fwd ? (R.start === 1 ? TO_STEM : TO_TIP) : NEAR));
+  return SOLVERS.get(key);
+}
+// One game. A player looks `depth` moves ahead and picks among the best moves at random; with chance `slip` any legal move is played.
+function playGame(R, who, rnd, use, log) {
+  const S = solverOf(R), { depth, slip } = who, pick = a => a[a.length === 1 ? 0 : Math.floor(rnd() * a.length)];
+  let b = 0, r = 0, side = R.first, moves = 0;
+  if (SETUP[R.start]) { b = SETUP[R.start].b[R.nb]; r = SETUP[R.start].r[R.nr]; }
+  else {
+    let hb = R.nb, hr = R.nr;
+    while (hb || hr) {
+      if (side ? !hr : !hb) { side ^= 1; continue; }
+      const occ = b | r, any = depth === 0 || (slip > 0 && rnd() < slip);
+      let top = -1e9, spots = [];
+      for (let p = 0; p < N; p++) {
+        if (occ >> p & 1) continue;
+        let v = 0;
+        if (!any) { const rr = side ? r | 1 << p : r, o = occ | 1 << p; for (let m = rr; m; m &= m - 1) v += popc(NEAR[low(m)] & ~o); if (!side) v = -v; }
+        if (v > top) { top = v; spots = [p]; } else if (v === top) spots.push(p);
+      }
+      const p = pick(spots);
+      if (side) { r |= 1 << p; hr--; } else { b |= 1 << p; hb--; }
+      if (log) log.push({ side, from: -1, to: p, b, r });
+      side ^= 1;
+    }
+  }
+  if (log) log.start = log.length;
+  let blocked = -1;
+  const free = S.table(0), best = S.table(depth), rankB = RANK[R.nb], rankR = RANK[R.nr], per = COUNT[R.nr];
+  for (;;) {                             // a side that can't move is blocked, also right after the last move
+    const any = depth === 0 || (slip > 0 && rnd() < slip);
+    let list = (any ? free : best)[(rankB[b] * per + rankR[r]) * 2 + side];
+    if (list < 0) list = S.moves(b, r, side, any ? 0 : depth);
+    const n = list & 31;
+    if (!n) { blocked = side; break; }
+    if (moves === LIMIT) break;
+    const mv = POOL[(list >> 5) + (n === 1 ? 0 : (rnd() * n) | 0)], p = mv >> 4, q = mv & 15;
+    use[LINE_AT[p * N + q]]++;
+    if (side) r ^= 1 << p | 1 << q; else b ^= 1 << p | 1 << q;
+    if (log) log.push({ side, from: p, to: q, b, r });
+    moves++; side ^= 1;
+  }
+  return { moves, blocked, winner: blocked === 1 ? 0 : 1 };       // the blockers win only by blocking the runners
+}
+
+// ---------------------------------------------------------------------------
+// The find, the simulated use of each line, the match and the marks// ---------------------------------------------------------------------------
+// Players. The people of the find and the simulated players are set apart, because nobody knows how the people really played.
+const PEOPLE = [
+  { name: "practised", depth: 4, slip: 0.05 },
+  { name: "casual", depth: 3, slip: 0.2 },
+  { name: "beginners", depth: 2, slip: 0.4 },
+];
+const PLAYERS = [
+  { name: "random moves", depth: 0, slip: 0 },
+  { name: "look 2 moves ahead", depth: 2, slip: 0 },
+  { name: "look 4 moves ahead", depth: 4, slip: 0 },
+  { name: "play like the people", depth: -1, slip: 0 },
+];
+const playerOf = (k, people) => (PLAYERS[k].depth < 0 ? PEOPLE[people] : PLAYERS[k]);
+const HABIT = 0.8, FIND_GAMES = 100, SIM_GAMES = 100;
+const mirrored = u => { const o = new Array(E); for (let i = 0; i < E; i++) o[MIRROR[i]] = u[i]; return o; };
+const share = u => { let t = 0; for (let i = 0; i < E; i++) t += u[i]; return Array.from(u, v => (t ? v / t : 0)); };
+function gauss(rnd) { return Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd()); }
+
+// The find: many games of one hidden rule set by people who favour one side of the board, then a reading with errors.
+function makeFind(seedText, hidden, people, err) {
+  const rnd = RNG(hashString(seedText + "/find")), noise = RNG(hashString(seedText + "/stone"));
+  const R = RULES[hidden == null ? Math.floor(noise() * NR) : hidden], favour = noise() < 0.5 ? 1 : -1;
+  const total = new Array(E).fill(0), use = new Array(E); let moves = 0;
+  for (let g = 0; g < FIND_GAMES; g++) {
+    use.fill(0); moves += playGame(R, PEOPLE[people], rnd, use, null).moves;
+    let tilt = 0; for (let i = 0; i < E; i++) tilt += use[i] * LINE_Y[i];
+    const flip = rnd() < HABIT ? tilt * favour < 0 : rnd() < 0.5;
+    for (let i = 0; i < E; i++) total[flip ? MIRROR[i] : i] += use[i];
+  }
+  const real = share(total), wear = share(real.map(v => v * Math.exp(err * gauss(noise))));
+  return { R, favour, real, wear, moves };
+}
+// The use of each line over many simulated games of one rule set: the mean of the games' shares, as drawn and after mirroring.
+function simulate(seedText, R, who, games) {
+  const rnd = RNG(hashString(seedText + "/rules/" + R.id + "/" + who.depth + "/" + who.slip));
+  const plain = new Array(E).fill(0), avg = new Array(E).fill(0); let n = 0, turned = 0, wins = 0, moves = 0;
+  const use = new Array(E);
+  for (let g = 0; g < games; g++) {
+    use.fill(0);
+    const res = playGame(R, who, rnd, use, null);
+    wins += res.winner === 0; moves += res.moves;
+    if (!res.moves) continue;
+    let dA = 0, dB = 0;
+    for (let i = 0; i < E; i++) { const x = use[i] / res.moves, y = use[MIRROR[i]] / res.moves; dA += (x - avg[i]) * (x - avg[i]); dB += (y - avg[i]) * (y - avg[i]); }
+    const flip = n > 0 && dB < dA - 1e-12; turned += flip;
+    for (let i = 0; i < E; i++) { const x = use[i] / res.moves; plain[i] += x; avg[i] += ((flip ? use[MIRROR[i]] / res.moves : x) - avg[i]) / (n + 1); }
+    n++;
+  }
+  return { R, plain: plain.map(v => v / Math.max(1, n)), aligned: avg, turned, wins: wins / games, len: moves / games, games };
+}
+// The match: the share of use and of wear that lie on the same lines, with the whole board turned the better way.
+const overlap = (a, b) => { let s = 0; for (let i = 0; i < E; i++) s += Math.min(a[i], b[i]); return s; };
+function match(use, wear) { const m = mirrored(use), a = overlap(use, wear), b = overlap(m, wear); return b > a + 1e-12 ? { score: b, use: m, flip: true } : { score: a, use, flip: false }; }
+// The checklist, after the study's filter and written criteria, with this page's own numbers.
+function checklist(use, wear) {
+  const top = wear.indexOf(Math.max(...wear)), least = wear.indexOf(Math.min(...wear)), third = [...use].sort((a, b) => b - a)[2], unused = use.filter(v => v < 0.005).length;
+  const items = [
+    { ok: use[top] * E >= 1.5, text: "Most worn line, " + lineName(top) + ": at least 1.5 times the average use", got: (use[top] * E).toFixed(2) + " times" },
+    { ok: use[top] >= third - 1e-12, text: lineName(top) + " is among the three most used lines", got: ordinal(1 + use.filter(v => v > use[top] + 1e-12).length) },
+    { ok: use[least] * E <= 1, text: "Least worn line, " + lineName(least) + ": no more than the average use", got: (use[least] * E).toFixed(2) + " times" },
+    { ok: unused <= E / 3, text: "At most a third of the lines unused", got: unused + " of " + E },
+  ];
+  return { items, ok: items.every(c => c.ok) };
+}
+// Every candidate against one wear pattern. `pats` holds the simulated use of each rule set.
+function rankAll(pats, wear, mirror) {
+  const rows = pats.map(p => { const m = match(mirror ? p.aligned : p.plain, wear); return { R: p.R, p, score: m.score, use: m.use }; });
+  rows.forEach(r => { r.rank = 1 + rows.filter(q => q.score > r.score).length; });
+  return { rows, order: [...rows].sort((a, b) => b.score - a.score || a.R.id - b.R.id) };
+}
+// Test finds: every rule set takes a turn as the hidden one, TEST_REPS times, so the method can be marked against the truth.
+const TEST_REPS = 4;
+function makeTests(seedText, people, err) {
+  const out = [];
+  for (let k = 0; k < NR; k++) for (let r = 0; r < TEST_REPS; r++) out.push(makeFind(seedText + "/test/" + k + "/" + r, k, people, err));
+  return out;
+}
+function mark(tests, pats, mirror) {
+  const use = pats.map(p => (mirror ? p.aligned : p.plain)), use2 = use.map(mirrored), n = tests.length;
+  const M = { n, first: 0, top3: 0, ranks: [0, 0, 0, 0, 0], parts: [0, 0, 0, 0], grid: RULES.map(() => new Array(NR).fill(0)), best: 0, other: 0 };
+  for (const f of tests) {
+    let own = 0, win = -1, top = -1, other = -1; const s = new Array(NR);
+    for (let k = 0; k < NR; k++) {
+      const v = s[k] = Math.max(overlap(use[k], f.wear), overlap(use2[k], f.wear));
+      if (v > top) { top = v; win = k; }
+      if (k === f.R.id) own = v; else if (v > other) other = v;
+    }
+    let rank = 1; for (const v of s) if (v > own) rank++;
+    const W = RULES[win];
+    if (rank === 1) M.first++; if (rank <= 3) M.top3++;
+    M.ranks[rank <= 3 ? rank - 1 : rank <= 6 ? 3 : 4]++;
+    M.parts[0] += W.pi === f.R.pi; M.parts[1] += W.start === f.R.start; M.parts[2] += W.fwd === f.R.fwd; M.parts[3] += W.first === f.R.first;
+    M.grid[f.R.id][win]++; M.best += top; M.other += other;
+  }
+  M.best /= n; M.other /= n;
+  return M;
+}
+const lineName = i => String.fromCharCode(65 + LINES[i][0], 65 + LINES[i][1]);
+const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
+
+// ---------------------------------------------------------------------------
+// Names, steps and state
+// ---------------------------------------------------------------------------
+const START_LONG = ["blockers at the stem, runners at the tip", "blockers at the tip, runners at the stem", "all placed in turns"], START_SHORT = ["at the stem", "at the tip", "placed"];
+const setNo = R => "No. " + (R.id + 1);
+const vs = R => R.nb + " v " + R.nr;
+const longName = R => vs(R) + ", " + START_LONG[R.start] + ", blockers " + (R.fwd ? "never step back" : "step any way") + ", " + (R.first ? "runners" : "blockers") + " begin";
+const shortName = R => vs(R) + ", " + START_SHORT[R.start] + ", " + (R.fwd ? "never back" : "any way") + ", " + (R.first ? "runners" : "blockers") + " first";
+const tinyName = R => vs(R) + ", " + START_SHORT[R.start];
+const pct = (v, d) => (v > 0 && v < 0.005 && !d ? "<1%" : (100 * v).toFixed(d || 0) + "%");
+const careless = who => "1 careless move in " + Math.round(1 / who.slip);
+
+const PART_NAMES = ["the number of pieces", "where they start", "stepping back", "who begins"];
+const STEPS = [
+  ["Find", "A worn board and no rules",
+    () => "Someone slid pieces along these lines until the stone went smooth, but nobody wrote down the rules. The study behind this page had such a stone, with a smoother zone along one diagonal. This leaf and its wear are invented: the page secretly played one of its " + NR + " rule sets " + FIND_GAMES + " times, with " + PEOPLE[state.people].name + " players who favour one side of the board. The next steps try to find out which rule set it was."],
+  ["Wear", "The wear on each line, as a number",
+    () => "To compare wear with play, each of the " + E + " lines gets its share of all the wear. The leaf is the same above and below its midrib, so each line above is set against its mirror image below, and a find worn on one side shows at once. Every reading is a little off, by about " + state.err + "% of its value here. The article gives no number per line; it describes the wear with a microscope, a depth map and words, so these numbers are this page's shortcut."],
+  ["Rules", "Every combination of a few rules",
+    () => "The study combined known rules into 130 candidates: numbers of pieces, starts on or off the board, and which side begins. Here four choices make " + NR + ". In all of them a piece steps along a line to an empty point next to it. The blockers win when no runner can move, and the runners win if that hasn't happened after " + LIMIT + " moves."],
+  ["One game", "Computer players play one rule set",
+    () => { const who = playerOf(state.players, state.people); return (who.depth === 0 ? "Two simulated players play the chosen rule set, here with random moves." : "Two simulated players play the chosen rule set. Each looks " + who.depth + " moves ahead, assumes that the other side will answer with its best move, and picks one of its own best moves" + (who.slip ? ", with " + careless(who) : "") + ".") + " The study used Alpha-Beta agents, " + (who.depth === 0 ? "which search ahead" : "a faster form of the same search") + ", with one second per move. Every step slides a piece along one line and wears it a little."; }],
+  ["Line use", "Many games turn into use per line",
+    () => "One game says little, so each rule set is played " + SIM_GAMES + " times; the study played 1,000. For each game, count the share of its steps along each line, then average the games. Pieces placed from the hand don't slide, so they don't count. Drag Games from 1 upwards to see the pattern settle."],
+  ["Mirror", "Turn the games over so that they agree",
+    () => "The board has two equal halves, so simulated play uses both alike, while people may favour one: the study's authors mention right-handed players and where people sit. So a game is turned over whenever that brings it closer to the average of the games before it. Its rules stay the same, but now the use can lean to one side, as wear does. It can lean for the wrong rules too, so step 10 checks whether mirroring helps."],
+  ["Compare", "One rule set against the wear",
+    () => "The match is the share of use and wear that lies on the same lines: 100% would be the same pattern. That score is this page's own. The study first kept only the rule sets that used one diagonal at least twice as much as the average line, then judged each by hand against six written criteria. The checklist here copies that idea, with its own four tests."],
+  ["Ranking", "All " + NR + " rule sets, ranked",
+    () => { const D = NOW; return "Every rule set is played and scored against the find. The star marks the hidden rules, which a real search never gets to see. Here they come " + ordinal(D.rk.rows[D.find.R.id].rank) + " with a match of " + pct(D.rk.rows[D.find.R.id].score) + ". Strike them off the list and another rule set still matches " + pct(D.rk.order.find(r => r.R.id !== D.find.R.id).score) + ": a search like this always finds something that fits."; }],
+  ["Skill", "The players' skill changes the answer",
+    () => "Nobody knows how well the people played. Above, the same find is searched with four kinds of simulated player; below, " + NR * TEST_REPS + " other finds for each kind of people, all with known rules, mark every pairing. A strong simulated player is a better stand-in for practised people than for careless ones. The study's authors expect less of a gap in short, simple games; here the answer depends on it."],
+  ["How sure", "How often the search is right",
+    () => { const m = NOW.mark, gain = [1 / PIECES.length, 1 / STARTS.length, 1 / 2, 1 / 2].map((c, k) => (m.parts[k] / m.n - c) / (1 - c)), part = f => PART_NAMES[gain.indexOf(f(...gain))]; return "Hide each rule set " + TEST_REPS + " times and run the search on each of the " + m.n + " finds: the hidden rules come first in " + pct(m.first / m.n) + " of them and among the top three in " + pct(m.top3 / m.n) + ". Compared with luck, the wear says most about " + part(Math.max) + " and least about " + part(Math.min) + ". The study is as careful: nine rule sets fitted its stone, and the authors write that others they didn't test could fit too."; }],
+];
+const S = { FIND: 0, WEAR: 1, RULES: 2, GAME: 3, USE: 4, MIRROR: 5, COMPARE: 6, RANK: 7, SKILL: 8, SURE: 9 };
+const DEFAULTS = { seed: "gatehouse", step: 1, set: 17, move: 6, game: 1, games: 100, players: 2, people: 0, err: 15, mirror: true, inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0
+let NOW = null;                          // what the last render computed; the step texts read their numbers from it
+
+const CACHE = new Map();
+function memo(key, make) { if (!CACHE.has(key)) { if (CACHE.size > 160) CACHE.clear(); CACHE.set(key, make()); } return CACHE.get(key); }
+const findOf = (seed, people, err) => memo("find|" + seed + "|" + people + "|" + err, () => makeFind(seed, null, people, err / 100));
+const whoKey = who => who.depth + "/" + who.slip;
+const patsOf = (seed, who) => memo("pats|" + seed + "|" + whoKey(who), () => RULES.map(R => simulate(seed, R, who, SIM_GAMES)));
+const testsOf = (seed, people, err) => memo("tests|" + seed + "|" + people + "|" + err, () => makeTests(seed, people, err / 100));
+const markOf = (seed, people, players, err, mirror) => memo("mark|" + [seed, people, whoKey(playerOf(players, people)), err, mirror].join("|"), () => mark(testsOf(seed, people, err), patsOf(seed, playerOf(players, people)), mirror));
+// Game g of a rule set, move by move: the games before it are played too, so it is one of the games counted in step 5.
+function gameOf(seed, R, who, g) {
+  return memo("game|" + [seed, R.id, whoKey(who), g].join("|"), () => {
+    const rnd = RNG(hashString(seed + "/rules/" + R.id + "/" + who.depth + "/" + who.slip)), scrap = new Array(E).fill(0);
+    for (let k = 1; k < g; k++) playGame(R, who, rnd, scrap, null);
+    const log = [], use = new Array(E).fill(0), res = playGame(R, who, rnd, use, log);
+    return { log, use, ...res };
+  });
+}
+function derive(P) {
+  const D = { who: playerOf(P.players, P.people), R: RULES[P.set - 1] }, s = P.step;
+  D.find = findOf(P.seed, P.people, P.err);
+  if (s === S.GAME) {
+    D.game = gameOf(P.seed, D.R, D.who, P.game);
+    D.at = Math.min(P.move, D.game.moves);
+    const g = D.game, k = g.log.start + D.at, last = k > 0 ? g.log[k - 1] : null, setup = SETUP[D.R.start];
+    D.b = last ? last.b : setup.b[D.R.nb]; D.r = last ? last.r : setup.r[D.R.nr];
+    D.next = g.log[k] || null;
+    D.side = D.next ? D.next.side : g.blocked >= 0 ? g.blocked : last ? 1 - last.side : D.R.first;
+    const so = solverOf(D.R);
+    D.legal = so.list(D.b, D.r, D.side, 0).map(mv => {
+      const p = mv >> 4, q = mv & 15, x = 1 << p | 1 << q;
+      return { p, q, v: D.who.depth ? (D.side ? so.value(D.b, D.r ^ x, 0, D.who.depth - 1) : so.value(D.b ^ x, D.r, 1, D.who.depth - 1)) : null };
+    });
+    const best = D.who.depth ? (D.side ? Math.min : Math.max)(...D.legal.map(m => m.v)) : null;
+    D.legal.forEach(m => { m.best = !D.who.depth || m.v === best; m.played = !!D.next && D.next.from === m.p && D.next.to === m.q; });
+  }
+  if (s === S.USE || s === S.MIRROR) D.sim = P.games === SIM_GAMES ? patsOf(P.seed, D.who)[D.R.id] : simulate(P.seed, D.R, D.who, P.games);
+  if (s === S.MIRROR) { D.mPlain = match(D.sim.plain, D.find.wear); D.mAlign = match(D.sim.aligned, D.find.wear); }
+  if (s >= S.COMPARE) { D.pats = patsOf(P.seed, D.who); D.rk = rankAll(D.pats, D.find.wear, P.mirror); D.rk.rows.forEach(r => { r.check = checklist(r.use, D.find.wear); }); }
+  if (s === S.SKILL) {
+    D.byPlayer = PLAYERS.map((_, k) => rankAll(patsOf(P.seed, playerOf(k, P.people)), D.find.wear, P.mirror));
+    D.table = PEOPLE.map((_, pe) => PLAYERS.map((_, k) => markOf(P.seed, pe, k, P.err, P.mirror)));
+  }
+  if (s === S.SURE) { D.mark = markOf(P.seed, P.people, P.players, P.err, P.mirror); D.markOther = markOf(P.seed, P.people, P.players, P.err, !P.mirror); }
+  return D;
+}
+
+// ---------------------------------------------------------------------------
+// Drawing. Text is drawn at its real size, so a narrow page gets a narrower, taller picture instead of a scaled-down one.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f7f5ef", face: "#ffffff", ink: "#1f2328", muted: "#656c77", line: "#e0dbce", soft: "#f0ede3", edge: "#b9b19c", accent: "#2b6cb0", on: "#ffffff", ok: "#2a7f45", warn: "#b83227",
+    wear: "#2b6cb0", wearBg: "#cfe0f3", use: "#b4560c", useBg: "#f8dcc2", heat: "43,108,176", star: "#8a5a00", sel: "rgba(43,108,176,.12)", chip: "rgba(255,255,255,.9)",
+    slab: "#d8cfbc", slabEdge: "#a89c82", grain: "#9a8d72", grain2: "#c3b89f", polish: "#f6f1e6", cut: "#4a4233", mark: "#4a4233", blocker: "#2f3b4c", runner: "#ffffff", runnerRim: "#b83227", track: "#c9c1ad" },
+  dark: { bg: "#1a1c22", face: "#22252d", ink: "#e6e8eb", muted: "#a2a9b3", line: "#343944", soft: "#282c35", edge: "#6b7180", accent: "#6fa8f0", on: "#0d1117", ok: "#62c487", warn: "#f0766c",
+    wear: "#6fa8f0", wearBg: "#2c4c77", use: "#f2a154", useBg: "#5a3a1c", heat: "111,168,240", star: "#f0c45a", sel: "rgba(111,168,240,.16)", chip: "rgba(26,28,34,.88)",
+    slab: "#59544a", slabEdge: "#857d6d", grain: "#34302a", grain2: "#7a7364", polish: "#b9af9a", cut: "#100e0b", mark: "#f3ede0", blocker: "#cfd6e2", runner: "#22252d", runnerRim: "#f0766c", track: "#4a4f5b" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+function T(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function para(ctx, s, x, y, w, o) {      // a paragraph, wrapped to a width; returns the y under it
+  setFont(ctx, o.size || 12, o.bold);
+  const lh = o.lh || Math.round((o.size || 12) * 1.35);
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T(ctx, line, x, y + lh / 2, o); y += lh; line = word; setFont(ctx, o.size || 12, o.bold); } else line = next;
+  }
+  if (line) { T(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash); else ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function box(ctx, x, y, w, h, fill, stroke, width, r, dash) {
+  ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, r == null ? 4 : r);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash); ctx.stroke(); }
+  ctx.restore();
+}
+function star(ctx, x, y, r, colour) {
+  ctx.beginPath();
+  for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, q = k % 2 ? r * 0.45 : r; ctx[k ? "lineTo" : "moveTo"](x + q * Math.cos(a), y + q * Math.sin(a)); }
+  ctx.closePath(); ctx.fillStyle = colour; ctx.fill();
+}
+const head = (ctx, pal, s, x, y, w) => { T(ctx, s, x, y + 7, { size: 12, bold: true, color: pal.ink, max: w }); return y + 19; };
+const note = (ctx, pal, s, x, y, w, o) => para(ctx, s, x, y, w, { size: 11, color: pal.muted, ...(o || {}) });
+
+// The board's place on the canvas. Its height is 0.53 of its width.
+function geo(x, y, w) { const s = w / 7.3; return { s, w, h: w * 0.53, X: p => x + (PTS[p][1] + 3.78) * s, Y: p => y + (1.93 - PTS[p][2]) * s }; }
+function tag(ctx, pal, s, x, y, colour, size) { setFont(ctx, size || 11, true); const w = ctx.measureText(s).width + 6; box(ctx, x - w / 2, y - 7, w, 14, pal.chip, null, 0, 3); T(ctx, s, x, y + 0.5, { size: size || 11, bold: true, color: colour, align: "center" }); }
+const PT_DIR = [[-1, 0], [-0.55, -1], [-0.7, -0.8], [-0.7, 0.8], [0, 1.1], [0, -1], [0, 1], [0, 1.1], [0.6, -0.9], [0.6, 0.9], [1, 0]];     // where a point's letter goes
+function letters(ctx, pal, g, d, size) { for (let p = 0; p < N; p++) T(ctx, PTS[p][0], g.X(p) + PT_DIR[p][0] * d, g.Y(p) + PT_DIR[p][1] * d, { size: size || 11, bold: true, color: pal.muted, align: "center" }); }
+
+// The stone: a slab with grain, smooth where a line is worn, and the lines cut into it.
+function stone(ctx, pal, x, y, w, wear, o) {
+  const g = geo(x, y, w), h = g.h, top = Math.max(...wear), cx = x + w / 2, cy = y + h / 2;
+  const rnd = RNG(hashString("slab/" + o.seed)), wob = Array.from({ length: 7 }, () => rnd() * Math.PI * 2);
+  const edge = a => 1 - 0.018 * (1 + Math.sin(3 * a + wob[0])) - 0.012 * (1 + Math.sin(5 * a + wob[1])) - 0.006 * (1 + Math.sin(11 * a + wob[2]));
+  const path = () => {
+    ctx.beginPath();
+    for (let k = 0; k <= 160; k++) {
+      const a = k / 160 * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), r = edge(a);
+      ctx[k ? "lineTo" : "moveTo"](cx + Math.sign(c) * Math.pow(Math.abs(c), 0.55) * w / 2 * r, cy + Math.sign(s) * Math.pow(Math.abs(s), 0.55) * h / 2 * r);
+    }
+    ctx.closePath();
+  };
+  ctx.save();
+  path(); ctx.fillStyle = pal.slab; ctx.fill(); ctx.strokeStyle = pal.slabEdge; ctx.lineWidth = o.mini ? 1 : 2; ctx.stroke(); ctx.clip();
+  const band = g.s * 0.34, strength = v => Math.pow(v, 1.25);
+  // polish: soft pale bands, wider and brighter with more wear
+  ctx.lineCap = "round";
+  for (const [f, a] of [[1, 0.16], [0.92, 0.17], [0.84, 0.18], [0.76, 0.2], [0.68, 0.22], [0.6, 0.25], [0.52, 0.3], [0.44, 0.35]]) LINES.forEach(([p, q], i) => {
+    const v = strength(wear[i] / top); ctx.globalAlpha = a * (0.12 + 0.88 * v); ctx.strokeStyle = pal.polish; ctx.lineWidth = Math.max(1, 2 * band * f * (0.12 + 0.88 * v));
+    ctx.beginPath(); ctx.moveTo(g.X(p), g.Y(p)); ctx.lineTo(g.X(q), g.Y(q)); ctx.stroke();
+  });
+  ctx.globalAlpha = 1;
+  // grain: specks that wear has rubbed away near a used line
+  const step = o.mini ? 5 : 6;
+  for (let gy = y + 3; gy < y + h; gy += step) for (let gx = x + 3; gx < x + w; gx += step) {
+    const u = rnd(), v = rnd(), t = rnd(), z = rnd(), px = gx + (u - 0.5) * step, py = gy + (v - 0.5) * step;
+    let rub = 0;
+    for (let i = 0; i < E; i++) {
+      const [p, q] = LINES[i], ax = g.X(p), ay = g.Y(p), bx = g.X(q) - ax, by = g.Y(q) - ay, k = clamp(((px - ax) * bx + (py - ay) * by) / (bx * bx + by * by), 0, 1);
+      const d = Math.hypot(px - ax - k * bx, py - ay - k * by), f = strength(wear[i] / top);
+      const r = d < band * (0.12 + 0.88 * f) ? 0.25 + 0.75 * f : 0; if (r > rub) rub = r;
+    }
+    if (t < rub) continue;
+    ctx.fillStyle = z < 0.6 ? pal.grain : pal.grain2; const q = o.mini ? 1 : z < 0.25 ? 2 : 1.3; ctx.fillRect(px, py, q, q);
+  }
+  ctx.restore();
+  LINES.forEach(([p, q]) => seg(ctx, g.X(p), g.Y(p), g.X(q), g.Y(q), pal.cut, o.mini ? 1 : 1.8));
+  for (let p = 0; p < N; p++) { ctx.beginPath(); ctx.arc(g.X(p), g.Y(p), o.mini ? 1.6 : Math.max(2.5, g.s * 0.04), 0, 7); ctx.fillStyle = pal.cut; ctx.fill(); }
+  return g;
+}
+// A plain board. `use` widens the lines; `under` draws a second pattern beneath as a pale band.
+function plain(ctx, pal, g, o) {
+  o = o || {};
+  const top = Math.max(1e-9, ...(o.use || [0]), ...(o.under || [0])), k = g.s * 0.42;
+  if (o.under) LINES.forEach(([p, q], i) => { if (o.under[i] > 0.002) seg(ctx, g.X(p), g.Y(p), g.X(q), g.Y(q), o.underColour, Math.max(1.5, 1.25 * k * o.under[i] / top)); });
+  LINES.forEach(([p, q]) => seg(ctx, g.X(p), g.Y(p), g.X(q), g.Y(q), pal.track, o.thin || 1.5));
+  if (o.use) LINES.forEach(([p, q], i) => { if (o.use[i] > 0.002) seg(ctx, g.X(p), g.Y(p), g.X(q), g.Y(q), o.colour, Math.max(1.2, (o.under ? 0.5 : 0.85) * k * o.use[i] / top)); });
+  for (let p = 0; p < N; p++) { ctx.beginPath(); ctx.arc(g.X(p), g.Y(p), o.dot || 4, 0, 7); ctx.fillStyle = pal.face; ctx.fill(); ctx.strokeStyle = pal.edge; ctx.lineWidth = 1.2; ctx.stroke(); }
+}
+function piece(ctx, pal, side, x, y, r) {      // blockers are filled squares, runners are rings
+  if (side) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = pal.runner; ctx.fill(); ctx.strokeStyle = pal.runnerRim; ctx.lineWidth = Math.max(1.8, r * 0.32); ctx.stroke(); }
+  else box(ctx, x - r * 0.95, y - r * 0.95, r * 1.9, r * 1.9, pal.blocker, pal.face, 1.2, r * 0.35);
+}
+const pieces = (ctx, pal, g, b, r, size) => { for (let p = 0; p < N; p++) { if (b >> p & 1) piece(ctx, pal, 0, g.X(p), g.Y(p), size); if (r >> p & 1) piece(ctx, pal, 1, g.X(p), g.Y(p), size); } };
+
+// Lines above the midrib to the left, their mirror images below it to the right, and the four lines of the midrib.
+const PAIRS = [1, 2, 12, 3, 14, 4].map(i => [i, MIRROR[i]]), RIB = [0, 9, 10, 11];
+function sides(ctx, pal, x, y, w, a, o) {      // a: { v, colour, bg, name }, o.b: a second pattern, drawn as a thin bar inside
+  const b = o.b, rh = o.rh || 24, cx = x + w / 2, gap = 27, room = b ? 50 : 34, half = w / 2 - gap - room, top = Math.max(...a.v, ...(b ? b.v : [0])) * 1.02, k = half / top;
+  T(ctx, o.left || "above the midrib", cx - gap, y + 6, { size: 11, color: pal.muted, align: "right" });
+  T(ctx, o.right || "below it", cx + gap, y + 6, { size: 11, color: pal.muted });
+  y += 16; const y0 = y, labels = [];
+  const bar = (i, dir, cy) => {
+    const x0 = cx + dir * gap, la = a.v[i] * k, h = b ? rh - 8 : rh - 9;
+    box(ctx, dir < 0 ? x0 - la : x0, cy - h / 2, Math.max(1, la), h, b ? a.bg : a.colour, b ? a.colour : null, 1, 2);
+    let end = la;
+    if (b) { const lb = b.v[i] * k; box(ctx, dir < 0 ? x0 - lb : x0, cy - 3, Math.max(1, lb), 6, b.colour, null, 0, 1); end = Math.max(la, lb); }
+    labels.push([b ? pct(a.v[i]).replace("%", "") + " / " + pct(b.v[i]).replace("%", "") : pct(a.v[i]), x0 + dir * (end + 5), cy + 0.5, dir < 0 ? "right" : "left"]);
+  };
+  for (const [u, d] of PAIRS) {
+    const cy = y + rh / 2;
+    T(ctx, lineName(u), cx - 3, cy + 0.5, { size: 11, bold: true, color: pal.ink, align: "right" }); T(ctx, lineName(d), cx + 3, cy + 0.5, { size: 11, bold: true, color: pal.ink });
+    bar(u, -1, cy); bar(d, 1, cy); y += rh;
+  }
+  const mean = k / E;
+  for (const dir of [-1, 1]) seg(ctx, cx + dir * (gap + mean), y0 - 1, cx + dir * (gap + mean), dir < 0 ? y : y + RIB.length * rh + 4, pal.ink, 1, [3, 3]);
+  y += 4;
+  RIB.forEach((i, n) => {
+    const cy = y + rh / 2; T(ctx, lineName(i), cx, cy + 0.5, { size: 11, bold: true, color: pal.ink, align: "center" }); bar(i, 1, cy);
+    if (!n) T(ctx, "along the midrib", cx - gap, cy + 0.5, { size: 11, color: pal.muted, align: "right" });
+    if (n === 1 && !o.noMean) T(ctx, "dashes: average", cx - gap, cy + 0.5, { size: 11, color: pal.muted, align: "right", max: w / 2 - gap });
+    y += rh;
+  });
+  for (const [s, lx, ly, al] of labels) { setFont(ctx, 11); const tw = ctx.measureText(s).width; ctx.fillStyle = pal.bg; ctx.fillRect(al === "right" ? lx - tw - 2 : lx - 2, ly - 7, tw + 4, 13); T(ctx, s, lx, ly, { size: 11, color: pal.ink, align: al }); }
+  return y;
+}
+const lean = v => { let up = 0, dn = 0; for (const [u, d] of PAIRS) { up += v[u]; dn += v[d]; } return { up, dn, gap: Math.abs(up - dn) }; };
+const oneSided = v => PAIRS.reduce((s, [u, d]) => s + Math.abs(v[u] - v[d]), 0);
+function key(ctx, pal, x, y, items) {          // a one-line legend: [draw kind, colour, text]
+  for (const [kind, colour, text, bg] of items) {
+    if (kind === "band") box(ctx, x, y - 5, 18, 10, bg, colour, 1, 2);
+    else if (kind === "bar") box(ctx, x, y - 3, 18, 6, colour, null, 0, 1);
+    else if (kind === "sq") { ctx.fillStyle = colour; ctx.fillRect(x + 5, y - 4.5, 9, 9); }
+    else if (kind === "dot") { ctx.beginPath(); ctx.arc(x + 9, y, 5, 0, 7); ctx.fillStyle = colour; ctx.fill(); }
+    else if (kind === "star") star(ctx, x + 9, y, 6.5, colour);
+    else if (kind === "b") piece(ctx, pal, 0, x + 9, y, 6.5);
+    else if (kind === "r") piece(ctx, pal, 1, x + 9, y, 6);
+    else T(ctx, kind, x + 9, y, { size: 12, bold: true, color: colour, align: "center" });
+    x += 23 + T(ctx, text, x + 23, y + 0.5, { size: 11, color: pal.ink }) + 14;
+  }
+  return x;
+}
+
+// Step 1: the find.
+function mFind(ctx, pal, D, P, x, y, w, narrow) {
+  const g = stone(ctx, pal, x, y, w, D.find.wear, { seed: P.seed });
+  y += g.h + 6;
+  const order = D.find.wear.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]);
+  if (P.inside) order.slice(0, 3).forEach(([v, i], n) => { const [p, q] = LINES[i]; tag(ctx, pal, ordinal(n + 1) + " " + lineName(i), (g.X(p) + g.X(q)) / 2, (g.Y(p) + g.Y(q)) / 2, pal.ink); });
+  if (P.inside) letters(ctx, { muted: pal.mark }, g, narrow ? 10 : 15);
+  y = para(ctx, "The stone is rough, except where pieces have slid along the lines. The wider and smoother the band, the more wear.", x, y, w, { size: 12, color: pal.ink });
+  return note(ctx, pal, P.inside ? "Inside: the hidden rules are " + setNo(D.find.R) + ": " + longName(D.find.R) + "." : "The rules that made this wear are hidden. The ranking in step 8 shows whether the search finds them.", x, y + 1, w);
+}
+// Step 2: the wear as numbers.
+function mWear(ctx, pal, D, P, x, y, w, narrow) {
+  const f = D.find, lw = narrow ? w : 330, rx = narrow ? x : x + 350, rw = narrow ? w : w - 350, y0 = y;
+  const g = stone(ctx, pal, x, y, lw, f.wear, { seed: P.seed });
+  letters(ctx, { muted: pal.mark }, g, 12);
+  y += g.h + 10;
+  const L = lean(f.wear), top = f.wear.indexOf(Math.max(...f.wear)), least = f.wear.indexOf(Math.min(...f.wear));
+  const rows = [["Most worn", lineName(top) + ", " + pct(f.wear[top], 1)], ["Least worn", lineName(least) + ", " + pct(f.wear[least], 1)], ["Above the midrib", pct(L.up)], ["Below it", pct(L.dn)], ["Along the midrib", pct(1 - L.up - L.dn)]];
+  const text = () => {
+    for (const [a, b] of rows) { T(ctx, a, x, y + 8, { size: 12, color: pal.muted }); T(ctx, b, x + 130, y + 8, { size: 12, bold: true, color: pal.ink }); y += narrow ? 18 : 22; }
+    y = note(ctx, pal, "Lines are named by the points they join: BC runs from B to C.", x, y + 4, lw);
+    if (P.inside) y = note(ctx, pal, "Inside: before weathering, " + lineName(top) + " had " + pct(f.real[top], 1) + " and " + lineName(least) + " " + pct(f.real[least], 1) + ".", x, y + 2, lw);
+    return y;
+  };
+  if (!narrow) text(); else text();
+  const y1 = narrow ? y + 8 : y0;
+  const yb = head(ctx, pal, "Share of all the wear, by line", rx, y1, rw);
+  const ye = sides(ctx, pal, rx, yb, rw, { v: f.wear, colour: pal.wear }, { rh: narrow ? 22 : 36 });
+  return Math.max(y, ye);
+}
+// Step 3: the candidates.
+function mRules(ctx, pal, D, P, x, y, w, narrow) {
+  const R = D.R, lab = 0, gw = narrow ? w : 478, cw = gw / 3, bw = cw - 14, bh = bw * 0.53, y0 = y, tall = narrow ? 0 : 18;
+  START_LONG.forEach((s, k) => { const on = R.start === k; const words = ["Blockers at the stem", "Blockers at the tip", "Placed in turns"][k]; T(ctx, words, x + lab + cw * (k + 0.5), y + 7, { size: narrow ? 11 : 12, bold: on, color: on ? pal.accent : pal.ink, align: "center", max: cw - 4 }); });
+  y += 18;
+  PIECES.forEach(([nb, nr], pi) => {
+    STARTS.forEach((_, k) => {
+      const cx = x + lab + cw * k, on = R.pi === pi && R.start === k, h = bh + 21 + tall;
+      box(ctx, cx + 3, y, cw - 6, h, on ? pal.sel : pal.face, on ? pal.accent : pal.line, on ? 2 : 1, 6);
+      const g = geo(cx + 7, y + 2 + tall * 0.4, bw); plain(ctx, pal, g, { thin: 1.2, dot: 2.5 });
+      const sz = narrow ? 5 : 6.5;
+      if (SETUP[k]) pieces(ctx, pal, g, SETUP[k].b[nb], SETUP[k].r[nr], sz);
+      T(ctx, nb + " v " + nr, cx + 11, y + h - 10, { size: 11, bold: true, color: on ? pal.accent : pal.ink });
+      const st = narrow ? 11 : 15;
+      if (!SETUP[k]) { let px = cx + cw - 12; for (let n = 0; n < nr; n++) { piece(ctx, pal, 1, px - 3, y + h - 10, sz - 0.5); px -= st; } for (let n = 0; n < nb; n++) { piece(ctx, pal, 0, px - 6, y + h - 10, sz - 0.5); px -= st; } }
+    });
+    y += bh + 27 + tall;
+  });
+  key(ctx, pal, x + 4, y + 8, [["b", null, "blockers"], ["r", null, "runners"]]);
+  let ry = narrow ? y + 24 : y0; const rx = narrow ? x : x + gw + 16, rw = narrow ? w : w - gw - 16;
+  const choice = (title, opts, sel) => {
+    ry = head(ctx, pal, title, rx, ry, rw);
+    const each = narrow ? (rw - 8) / 2 : rw;
+    opts.forEach((s, k) => { const on = k === sel, bx = narrow ? rx + k * (each + 8) : rx; box(ctx, bx, ry, each, 24, on ? pal.sel : pal.face, on ? pal.accent : pal.line, on ? 2 : 1, 6); T(ctx, (on ? "● " : "○ ") + s, bx + 8, ry + 12.5, { size: 12, bold: on, color: on ? pal.accent : pal.ink, max: each - 12 }); if (!narrow) ry += 29; });
+    ry += narrow ? 32 : 6;
+  };
+  choice("May blockers step back?", ["Any way they like", "Never back"], R.fwd);
+  choice("Who begins?", ["The blockers", "The runners"], R.first);
+  ry = para(ctx, PIECES.length + " × " + STARTS.length + " × 2 × 2 = " + NR + " rule sets", rx, ry, rw, { size: 13, bold: true, color: pal.ink }) + 6;
+  ry = para(ctx, setNo(R) + ": " + longName(R) + ".", rx, ry, rw, { size: 12, color: pal.ink }) + 4;
+  if (P.inside) ry = note(ctx, pal, "Inside: the hidden rules are " + setNo(D.find.R) + ".", rx, ry, rw) + 4;
+  if (!narrow) ry += 4;
+  ry = head(ctx, pal, "The same in all " + NR, rx, ry, rw);
+  ry = para(ctx, "A piece steps along a line to an empty point. The blockers win when no runner can move. The runners win if they last " + LIMIT + " moves.", rx, ry, rw, { size: 12, color: pal.ink });
+  return Math.max(y + 16, ry);
+}
+// Step 4: one game.
+const valueText = v => (v >= 100 ? "blockers win" : v <= -100 ? "blockers stuck" : "runners: " + -v + " free step" + (v === -1 ? "" : "s"));
+function mGame(ctx, pal, D, P, x, y, w, narrow) {
+  const G = D.game, lw = narrow ? w : 440, rx = narrow ? x : x + 456, rw = narrow ? w : w - 456, y0 = y;
+  T(ctx, setNo(D.R) + ": " + shortName(D.R), x, y + 7, { size: 12, color: pal.ink, max: lw }); y += 18;
+  const g = geo(x, y, lw), over = D.at >= G.moves;
+  plain(ctx, pal, g, { thin: 2, dot: 4.5 });
+  // slides so far, as orange widths, and the legal moves as arrows
+  const use = new Array(E).fill(0); G.log.slice(G.log.start, G.log.start + D.at).forEach(m => { use[LINE_AT[m.from * N + m.to]]++; });
+  LINES.forEach(([p, q], i) => { if (use[i]) seg(ctx, g.X(p), g.Y(p), g.X(q), g.Y(q), pal.useBg, Math.min(26, 5 + 3 * use[i])); });
+  LINES.forEach(([p, q]) => seg(ctx, g.X(p), g.Y(p), g.X(q), g.Y(q), pal.track, 2));
+  for (let p = 0; p < N; p++) { ctx.beginPath(); ctx.arc(g.X(p), g.Y(p), 4.5, 0, 7); ctx.fillStyle = pal.face; ctx.fill(); ctx.strokeStyle = pal.edge; ctx.lineWidth = 1.2; ctx.stroke(); }
+  const r = narrow ? 9 : 12;
+  if (!over) for (const m of [...D.legal].sort((a, b) => (a.played ? 1 : 0) - (b.played ? 1 : 0))) {
+    const ax = g.X(m.p), ay = g.Y(m.p), dx = g.X(m.q) - ax, dy = g.Y(m.q) - ay, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, col = m.played ? pal.use : m.best ? pal.ink : pal.edge, e = L - 9;
+    seg(ctx, ax + ux * (r + 2), ay + uy * (r + 2), ax + ux * (e - 5), ay + uy * (e - 5), col, m.played ? 4 : 2);
+    ctx.beginPath(); ctx.moveTo(ax + ux * e, ay + uy * e); ctx.lineTo(ax + ux * (e - 9) - uy * 5, ay + uy * (e - 9) + ux * 5); ctx.lineTo(ax + ux * (e - 9) + uy * 5, ay + uy * (e - 9) - ux * 5); ctx.closePath(); ctx.fillStyle = col; ctx.fill();
+  }
+  pieces(ctx, pal, g, D.b, D.r, r);
+  letters(ctx, pal, g, narrow ? 15 : 19);
+  y += g.h + 4;
+  // the game as a strip of moves
+  const cw = Math.min(16, lw / LIMIT), ch = 15;
+  for (let k = 0; k < LIMIT; k++) {
+    const m = G.log[G.log.start + k], cx = x + k * cw;
+    box(ctx, cx + 0.5, y, cw - 1.5, ch, k < D.at ? pal.useBg : pal.face, m ? pal.edge : pal.line, 1, 2);
+    if (m) { if (m.side) { ctx.beginPath(); ctx.arc(cx + cw / 2, y + ch / 2, Math.min(3, cw / 3.4), 0, 7); ctx.strokeStyle = pal.runnerRim; ctx.lineWidth = 1.5; ctx.stroke(); } else { ctx.fillStyle = pal.blocker; ctx.fillRect(cx + cw / 2 - Math.min(2.8, cw / 3.4), y + ch / 2 - Math.min(2.8, cw / 3.4), Math.min(5.6, cw / 1.7), Math.min(5.6, cw / 1.7)); } }
+  }
+  y += ch + 4;
+  const end = G.winner === 0 ? "The blockers win after move " + G.moves + ": no runner can move." : G.blocked === 0 ? "The runners win after move " + G.moves + ": the blockers have no move." : "The runners win: " + LIMIT + " moves and not blocked.";
+  T(ctx, "Move " + D.at + " of " + G.moves, x, y + 8, { size: 12, bold: true, color: pal.ink }); if (narrow) y = para(ctx, end, x, y + 18, lw, { size: 12, color: pal.ink }); else { T(ctx, end, x + lw, y + 8, { size: 12, color: pal.ink, align: "right", max: lw - 95 }); y += 18; }
+  if (G.log.start) y = note(ctx, pal, "Placed in turns before move 1: " + G.log.slice(0, G.log.start).map(m => PTS[m.to][0]).join(", ") + ".", x, y, lw);
+  if (!narrow || P.inside) {
+    y = head(ctx, pal, "Steps along each line in this game so far", x, y + 4, lw) + 2;
+    const cwid = lw / E, most = Math.max(4, ...use), hh = 58;
+    use.forEach((v, i) => { const cx = x + (i + 0.5) * cwid, h = hh * v / most; ctx.fillStyle = v ? pal.use : pal.line; ctx.fillRect(cx - cwid * 0.32, y + hh - h, cwid * 0.64, Math.max(1.5, h)); if (v) T(ctx, String(v), cx, y + hh - h - 7, { size: 11, color: pal.ink, align: "center" }); T(ctx, lineName(i), cx, y + hh + 9, { size: 11, color: pal.muted, align: "center" }); });
+    y += hh + 18;
+  }
+  // the moves on offer
+  let ry = narrow ? y + 6 : y0;
+  const sideName = D.side ? "runners" : "blockers";
+  if (over) {
+    ry = head(ctx, pal, "The game is over", rx, ry, rw);
+    ry = para(ctx, end + " Its " + G.moves + " steps are what this game adds to the wear.", rx, ry, rw, { size: 12, color: pal.ink });
+  } else {
+    ry = head(ctx, pal, "The " + sideName + " choose", rx, ry, rw);
+    if (D.who.depth === 0) ry = note(ctx, pal, "Every legal move is as likely as the others.", rx, ry, rw) + 3;
+    else ry = note(ctx, pal, "What each move leads to, " + D.who.depth + " moves ahead" + (P.inside ? ", with the search's number: the blockers want it high, the runners low" : "") + ".", rx, ry, rw) + 3;
+    for (const m of D.legal) {
+      if (m.played) box(ctx, rx, ry, rw, 19, pal.useBg, pal.use, 1, 4);
+      T(ctx, PTS[m.p][0] + " → " + PTS[m.q][0], rx + 6, ry + 10, { size: 12, bold: m.best, color: m.best ? pal.ink : pal.muted });
+      T(ctx, m.v == null ? "legal" : valueText(m.v), rx + 52, ry + 10, { size: 11, color: m.best ? pal.ink : pal.muted, max: rw - 76 });
+      if (P.inside && m.v != null) T(ctx, String(m.v).replace("-", "−"), rx + rw - 24, ry + 10, { size: 11, bold: true, color: m.best ? pal.ink : pal.muted, align: "right" });
+      T(ctx, m.played ? "▶" : m.best && D.who.depth ? "✓" : "", rx + rw - 7, ry + 10, { size: 12, bold: true, color: m.played ? pal.use : pal.ok, align: "right" });
+      ry += 20;
+    }
+    ry = note(ctx, pal, (D.who.depth ? "✓ as good as any other. " : "") + "▶ played" + (D.next && D.who.slip && !D.legal.find(m => m.played).best ? ", a careless move" : "") + ".", rx, ry + 2, rw);
+  }
+  return Math.max(y, ry);
+}
+const simLine = (sim, R) => sim.games + " game" + (sim.games === 1 ? "" : "s") + ", " + sim.len.toFixed(1) + " moves on average. The blockers win " + pct(sim.wins) + ".";
+// Step 5: use per line.
+function mUse(ctx, pal, D, P, x, y, w, narrow) {
+  const sim = D.sim, lw = narrow ? w : 350, rx = narrow ? x : x + 366, rw = narrow ? w : w - 366, y0 = y;
+  y = para(ctx, setNo(D.R) + ": " + shortName(D.R), x, y, lw, { size: 12, color: pal.ink }) + 2;
+  const g = geo(x, y, lw); plain(ctx, pal, g, { use: sim.plain, colour: pal.use, dot: 4 }); letters(ctx, pal, g, 14);
+  y += g.h + 6;
+  y = para(ctx, simLine(sim), x, y, lw, { size: 12, color: pal.ink }) + 4;
+  if (!narrow || P.inside) {
+    y = note(ctx, pal, "Each small bar is one game: its number of moves, from the first game to the last counted.", x, y, lw) + 3;
+    const lens = gameLengths(P.seed, D.R, D.who), bw = lw / SIM_GAMES;
+    for (let k = 0; k < SIM_GAMES; k++) { const h = 60 * lens[k].moves / LIMIT; ctx.fillStyle = k < P.games ? (lens[k].winner ? pal.use : pal.blocker) : pal.line; ctx.fillRect(x + k * bw, y + 60 - h, Math.max(1, bw - 0.8), Math.max(1, h)); }
+    y += 66; y = key(ctx, pal, x, y + 5, [["bar", pal.blocker, "blockers won"], ["bar", pal.use, "runners won"]]) && y + 14;
+  }
+  const yb = head(ctx, pal, "Average share of a game's steps, by line", rx, narrow ? y + 6 : y0, rw);
+  return Math.max(y, sides(ctx, pal, rx, yb, rw, { v: sim.plain, colour: pal.use }, { rh: narrow ? 22 : 36 }));
+}
+const gameLengths = (seed, R, who) => memo("len|" + [seed, R.id, whoKey(who)].join("|"), () => { const rnd = RNG(hashString(seed + "/rules/" + R.id + "/" + who.depth + "/" + who.slip)), scrap = new Array(E).fill(0); return Array.from({ length: SIM_GAMES }, () => playGame(R, who, rnd, scrap, null)); });
+// Step 6: mirrored games.
+function mMirror(ctx, pal, D, P, x, y, w, narrow) {
+  const sim = D.sim, lw = narrow ? w : 300, rx = narrow ? x : x + 320, rw = narrow ? w : w - 320, y0 = y, A = lean(sim.plain), B = lean(sim.aligned), n = sim.games;
+  const one = (title, v, L, m) => {
+    y = head(ctx, pal, title, x, y, lw) - 2;
+    const g = geo(x + (narrow ? 20 : 6), y, narrow ? w - 40 : lw - 12); plain(ctx, pal, g, { use: v, colour: pal.use, dot: 3 }); y += g.h + 1;
+    T(ctx, "above " + pct(L.up) + " · below " + pct(L.dn) + " · match with the find " + pct(m.score), x, y + 7, { size: 11, color: pal.ink, max: lw }); y += 21;
+  };
+  one("As played", sim.plain, A, D.mPlain);
+  one("Mirrored: " + sim.turned + " of " + n + " games turned over", sim.aligned, B, D.mAlign);
+  let ry = narrow ? y + 4 : y0;
+  ry = head(ctx, pal, "Use by line: mirrored, and as played", rx, ry, rw);
+  key(ctx, pal, rx, ry + 5, [["band", pal.use, "as played", pal.useBg], ["bar", pal.use, "mirrored"]]); ry += 17;
+  ry = sides(ctx, pal, rx, ry, rw, { v: sim.plain, colour: pal.use, bg: pal.useBg }, { b: { v: sim.aligned, colour: pal.use }, rh: narrow ? 22 : 32 });
+  ry = note(ctx, pal, "How one-sided: as played " + pct(oneSided(sim.plain)) + ", mirrored " + pct(oneSided(sim.aligned)) + ", the find " + pct(oneSided(D.find.wear)) + ".", rx, ry + 5, rw);
+  return Math.max(y, ry);
+}
+// Step 7: one rule set against the wear.
+function mCompare(ctx, pal, D, P, x, y, w, narrow) {
+  const r = D.rk.rows[D.R.id], wear = D.find.wear, lw = narrow ? w : 340, rx = narrow ? x : x + 356, rw = narrow ? w : w - 356, y0 = y;
+  y = para(ctx, setNo(D.R) + ": " + shortName(D.R), x, y, lw, { size: 12, color: pal.ink }) + 1;
+  const g = geo(x, y, lw); plain(ctx, pal, g, { under: wear, underColour: pal.wearBg, use: r.use, colour: pal.use, dot: 3.5 }); letters(ctx, pal, g, 13);
+  y += g.h + 3;
+  T(ctx, "Match " + pct(r.score), x, y + 10, { size: 17, bold: true, color: pal.ink }); T(ctx, ordinal(r.rank) + " of " + NR, x + 108, y + 11, { size: 12, color: pal.muted }); y += 26;
+  y = head(ctx, pal, "Checklist: " + r.check.items.filter(c => c.ok).length + " of " + r.check.items.length + " tests passed", x, y, lw);
+  for (const c of r.check.items) {
+    T(ctx, c.ok ? "✓" : "✗", x + 7, y + 8, { size: 13, bold: true, color: c.ok ? pal.ok : pal.warn, align: "center" });
+    const yy = para(ctx, c.text + " (" + c.got + ")", x + 20, y, lw - 20, { size: 11.5, color: pal.ink, lh: 15 }); y = yy + 4;
+  }
+  if (P.inside) y = note(ctx, pal, "Inside: the smaller number of each pair, added up: " + wear.map((v, i) => (100 * Math.min(v, r.use[i])).toFixed(1)).join(" + ") + " = " + (100 * r.score).toFixed(1) + ".", x, y + 2, lw);
+  let ry = narrow ? y + 6 : y0;
+  ry = head(ctx, pal, "Wear and use, in % of the total", rx, ry, rw);
+  key(ctx, pal, rx, ry + 5, [["band", pal.wear, "wear of the find", pal.wearBg], ["bar", pal.use, "use of this rule set"]]); ry += 17;
+  ry = sides(ctx, pal, rx, ry, rw, { v: wear, colour: pal.wear, bg: pal.wearBg }, { b: { v: r.use, colour: pal.use }, rh: narrow ? 22 : 33 });
+  return Math.max(y, ry);
+}
+// Step 8: the ranking.
+function mRank(ctx, pal, D, P, x, y, w, narrow) {
+  const rk = D.rk, hid = D.find.R.id, lw = narrow ? w : 372, rx = narrow ? x : x + 392, rw = narrow ? w : w - 392, y0 = y;
+  const lo = rk.order[NR - 1].score, hi = rk.order[0].score, lab = narrow ? 82 : 96, cw = (lw - lab) / 4, rh = narrow ? 30 : 37;
+  T(ctx, "Any way", x + lab + cw, y + 7, { size: 12, bold: true, color: pal.ink, align: "center" }); T(ctx, "Never back", x + lab + 3 * cw, y + 7, { size: 12, bold: true, color: pal.ink, align: "center" }); y += 16;
+  for (let c = 0; c < 4; c++) T(ctx, c % 2 ? "runners" : "blockers", x + lab + (c + 0.5) * cw, y + 6, { size: 11, color: pal.muted, align: "center" });
+  T(ctx, "begin:", x, y + 6, { size: 11, color: pal.muted }); y += 15;
+  for (let row = 0; row < 9; row++) {
+    const R0 = RULES[row * 4]; if (row && row % 3 === 0) y += 4;
+    T(ctx, vs(R0), x, y + rh / 2, { size: 12, bold: true, color: pal.ink }); T(ctx, narrow ? STARTS[R0.start].replace("hand", "placed") : START_SHORT[R0.start], x + 36, y + rh / 2, { size: 11, color: pal.ink });
+    for (let c = 0; c < 4; c++) {
+      const r = rk.rows[row * 4 + c], f = (r.score - lo) / Math.max(1e-9, hi - lo), cx = x + lab + c * cw, h = r.R.id === hid;
+      box(ctx, cx + 1.5, y + 1.5, cw - 3, rh - 3, pal.face, null, 0, 4); box(ctx, cx + 1.5, y + 1.5, cw - 3, rh - 3, "rgba(" + pal.heat + "," + (0.04 + 0.5 * f * f).toFixed(3) + ")", h ? pal.star : r.R.id === P.set - 1 ? pal.accent : pal.line, h ? 2.5 : r.R.id === P.set - 1 ? 2 : 1, 4);
+      T(ctx, pct(r.score), cx + cw / 2, y + rh / 2 - (narrow ? 0 : 5), { size: 12, bold: r.rank <= 3, color: pal.ink, align: "center" });
+      if (!narrow) T(ctx, ordinal(r.rank), cx + cw / 2, y + rh / 2 + 9, { size: 10.5, bold: r.rank <= 3, color: r.rank <= 3 ? pal.ink : pal.muted, align: "center" });
+      if (r.check.ok) T(ctx, "✓", cx + cw - 10, y + rh / 2, { size: 11, bold: true, color: pal.ok, align: "center" });
+      if (h) star(ctx, cx + (narrow ? 10 : 11), y + rh / 2, narrow ? 5.5 : 6.5, pal.star);
+    }
+    y += rh;
+  }
+  y += 12; key(ctx, pal, x, y, [["star", pal.star, "the hidden rules"], ["✓", pal.ok, "passes the checklist (" + rk.rows.filter(r => r.check.ok).length + ")"]]); y += 10;
+  let ry = narrow ? y + 8 : y0; const top = rk.order.slice(0, 7); if (!top.some(r => r.R.id === hid)) top.push(rk.rows[hid]);
+  ry = head(ctx, pal, "The best matches", rx, ry, rw);
+  for (const r of top) {
+    const h = r.R.id === hid;
+    T(ctx, ordinal(r.rank), rx, ry + 8, { size: 12, bold: true, color: pal.ink }); if (h) star(ctx, rx + 39, ry + 8, 6.5, pal.star);
+    para(ctx, setNo(r.R) + ": " + vs(r.R) + ", " + START_SHORT[r.R.start], rx + 50, ry, rw - 84, { size: 12, bold: h, color: pal.ink });
+    T(ctx, pct(r.score), rx + rw, ry + 8, { size: 12, bold: true, color: pal.ink, align: "right" });
+    T(ctx, (r.R.fwd ? "never back" : "any way") + ", " + (r.R.first ? "runners" : "blockers") + " begin", rx + 50, ry + 23, { size: 11, color: pal.muted, max: rw - 50 });
+    if (P.inside) T(ctx, "wins " + pct(r.p.wins), rx + rw, ry + 23, { size: 11, color: pal.muted, align: "right" });
+    box(ctx, rx + 50, ry + 32, rw - 50, 5, pal.soft, null, 0, 2); box(ctx, rx + 50, ry + 32, (rw - 50) * r.score, 5, pal.wear, null, 0, 2);
+    ry += 45;
+  }
+  const near = rk.order.filter(r => r.score > hi - 0.03).length;
+  ry = note(ctx, pal, (near === 1 ? "No other rule set is within 3 points of the best." : near + " rule sets lie within 3 points of each other at the top.") + (P.inside ? " Wins: the blockers' share of the simulated games." : ""), rx, ry + 1, rw);
+  return Math.max(y, ry);
+}
+// Step 9: skill.
+const PL_SHORT = ["Random moves", "2 moves ahead", "4 moves ahead", "Like the people"], PE_SHORT = ["Practised", "Casual", "Beginners"];
+function mSkill(ctx, pal, D, P, x, y, w, narrow) {
+  const hid = D.find.R.id, cols = narrow ? 2 : 4, cw = w / cols;
+  y = head(ctx, pal, "This find, searched with four kinds of simulated player", x, y, w);
+  const y0 = y, bh = 126;
+  D.byPlayer.forEach((rk, k) => {
+    const cx = x + (k % cols) * cw, cy = y0 + Math.floor(k / cols) * (bh + 8), on = k === P.players, r = rk.rows[hid], in3 = r.rank <= 3;
+    box(ctx, cx + 2, cy, cw - 6, bh, on ? pal.sel : pal.face, on ? pal.accent : pal.line, on ? 2 : 1, 6);
+    T(ctx, PL_SHORT[k], cx + 10, cy + 13, { size: 12, bold: true, color: on ? pal.accent : pal.ink, max: cw - 20 });
+    star(ctx, cx + 16, cy + 33, 6.5, pal.star); T(ctx, "hidden rules: " + ordinal(r.rank), cx + 27, cy + 33.5, { size: 12, bold: in3, color: in3 ? pal.ok : pal.warn, max: cw - 36 });
+    rk.order.slice(0, 4).forEach((q, n) => {
+      const yy = cy + 54 + n * 18, h = q.R.id === hid;
+      if (h) star(ctx, cx + 16, yy, 5.5, pal.star); else T(ctx, String(n + 1), cx + 16, yy + 0.5, { size: 11, color: pal.muted, align: "center" });
+      T(ctx, setNo(q.R) + ", " + vs(q.R), cx + 27, yy + 0.5, { size: 11, bold: h, color: pal.ink, max: cw - 70 }); T(ctx, pct(q.score), cx + cw - 12, yy + 0.5, { size: 11, bold: h, color: pal.ink, align: "right" });
+    });
+  });
+  y = y0 + Math.ceil(4 / cols) * (bh + 8) + 6;
+  const n = D.table[0][0].n;
+  y = head(ctx, pal, narrow ? "Hidden rules first / in the top three, " + n + " finds a row" : "Test finds: how often the hidden rules come first, and in the top three (" + n + " finds a row)", x, y, w);
+  const lab = narrow ? 74 : 132, tw = (w - lab) / 4, rh = narrow ? 44 : 50;
+  T(ctx, narrow ? "People" : "The people were", x, y + 7, { size: 11, color: pal.muted });
+  PL_SHORT.forEach((s, k) => T(ctx, narrow ? ["Random", "2 ahead", "4 ahead", "Like them"][k] : s, x + lab + (k + 0.5) * tw, y + 7, { size: 11, bold: k === P.players, color: k === P.players ? pal.accent : pal.ink, align: "center", max: tw }));
+  y += 17;
+  D.table.forEach((row, pe) => {
+    const on = pe === P.people; T(ctx, PE_SHORT[pe], x, y + rh / 2 - (narrow ? 0 : 7), { size: 12, bold: true, color: on ? pal.accent : pal.ink });
+    if (!narrow) T(ctx, Math.round(100 * PEOPLE[pe].slip) + "% careless moves", x, y + rh / 2 + 8, { size: 11, color: pal.muted, max: lab - 6 });
+    const best = Math.max(...row.slice(0, 3).map(m => m.first));
+    row.forEach((m, k) => {
+      const cx = x + lab + k * tw, a = m.first / m.n, b = m.top3 / m.n, now = on && k === P.players;
+      box(ctx, cx + 2, y + 2, tw - 4, rh - 4, pal.face, now ? pal.accent : pal.line, now ? 2.5 : 1, 5);
+      T(ctx, pct(a), cx + (narrow ? tw / 2 : 12), y + (narrow ? 13 : 15), { size: narrow ? 12 : 15, bold: true, color: pal.ink, align: narrow ? "center" : "left" });
+      if (narrow) T(ctx, "/ " + pct(b), cx + tw / 2, y + 25.5, { size: 11, color: pal.muted, align: "center" });
+      else T(ctx, "top three " + pct(b), cx + tw - 10, y + 15.5, { size: 11, color: pal.muted, align: "right" });
+      const bx = cx + 10, bw = tw - 20, bh2 = narrow ? 5 : 9, by = y + rh - (narrow ? 10 : 17);
+      box(ctx, bx, by, bw, bh2, pal.soft, null, 0, 2); box(ctx, bx, by, bw * b, bh2, pal.wearBg, pal.wear, 1, 2); box(ctx, bx, by, bw * a, bh2, pal.wear, null, 0, 2);
+    });
+    y += rh;
+  });
+  return note(ctx, pal, "Picking at random would come first in " + pct(1 / NR) + " and reach the top three in " + pct(3 / NR) + ". A real study can't use the last column: nobody saw those people play.", x, y + 5, w);
+}
+// Step 10: how sure.
+function mSure(ctx, pal, D, P, x, y, w, narrow) {
+  const m = D.mark, lw = narrow ? w : 352, rx = narrow ? x : x + 376, rw = narrow ? w : w - 376, y0 = y, lab = 30, cell = (lw - lab) / NR;
+  y = head(ctx, pal, "Hidden rule set (row), and the one that came first", x, y, lw);
+  PIECES.forEach(([a, b], k) => T(ctx, a + " v " + b, x + lab + (k * 12 + 6) * cell, y + 6, { size: 11, bold: true, color: pal.ink, align: "center" })); y += 15;
+  const gy = y, side = cell * NR;
+  box(ctx, x + lab, gy, side, side, pal.face, null, 0, 0);
+  for (let k = 0; k < 9; k++) if ((k % 2) === 0) { ctx.fillStyle = pal.soft; ctx.fillRect(x + lab, gy + k * 4 * cell, side, 4 * cell); }
+  for (let k = 0; k <= 9; k++) { const c = k % 3 ? pal.line : pal.edge; seg(ctx, x + lab + k * 4 * cell, gy, x + lab + k * 4 * cell, gy + side, c, 1); seg(ctx, x + lab, gy + k * 4 * cell, x + lab + side, gy + k * 4 * cell, c, 1); }
+  m.grid.forEach((row, a) => row.forEach((v, b) => {
+    if (!v) return; const f = Math.sqrt(v / TEST_REPS) * (cell - 1), cx = x + lab + (b + 0.5) * cell, cy = gy + (a + 0.5) * cell;
+    if (a === b) { ctx.fillStyle = pal.wear; ctx.fillRect(cx - f / 2, cy - f / 2, f, f); } else { ctx.beginPath(); ctx.arc(cx, cy, Math.max(1.5, f / 2), 0, 7); ctx.fillStyle = pal.use; ctx.fill(); }
+  }));
+  PIECES.forEach(([a, b], k) => T(ctx, a + "v" + b, x + lab - 5, gy + (k * 12 + 6) * cell, { size: 11, bold: true, color: pal.ink, align: "right" }));
+  y = gy + side + 9; key(ctx, pal, x + lab, y, [["sq", pal.wear, "found"], ["dot", pal.use, "another rule set came first"]]); y += 9;
+  if (!narrow || P.inside) y = note(ctx, pal, "Each block of 4 × 4 shares pieces and start." + (P.inside ? " Inside it: any way or never back, then blockers or runners begin." : ""), x + lab, y, lw - lab);
+  let ry = narrow ? y + 8 : y0;
+  const bar = (label, v, chance, strong) => {
+    T(ctx, label, rx, ry + 9, { size: 12, color: pal.ink, max: 128 }); const bx = rx + 132, bw = rw - 132 - 38;
+    box(ctx, bx, ry + 3, bw, 12, pal.soft, null, 0, 2); box(ctx, bx, ry + 3, Math.max(1, bw * v), 12, strong ? pal.wear : pal.edge, null, 0, 2);
+    if (chance) seg(ctx, bx + bw * chance, ry, bx + bw * chance, ry + 18, pal.ink, 1.5, [3, 2]);
+    T(ctx, pct(v), rx + rw, ry + 9.5, { size: 12, bold: true, color: pal.ink, align: "right" }); ry += 20;
+  };
+  ry = head(ctx, pal, "Where the hidden rules end up", rx, ry, rw);
+  ["1st", "2nd", "3rd", "4th to 6th", "7th or lower"].forEach((s, k) => bar(s, m.ranks[k] / m.n, 0, k < 3)); ry += 7;
+  ry = head(ctx, pal, "What the winner gets right (dashes: by luck)", rx, ry, rw);
+  bar("Number of pieces", m.parts[0] / m.n, 1 / PIECES.length, true); bar("Where they start", m.parts[1] / m.n, 1 / STARTS.length, true); bar("Stepping back", m.parts[2] / m.n, 1 / 2, true); bar("Who begins", m.parts[3] / m.n, 1 / 2, true); ry += 7;
+  const A = P.mirror ? m : D.markOther, B = P.mirror ? D.markOther : m;
+  ry = head(ctx, pal, "Hidden rules first", rx, ry, rw);
+  bar("Games mirrored", A.first / A.n, 0, P.mirror); bar("Games as played", B.first / B.n, 0, !P.mirror); ry += 5;
+  ry = para(ctx, "The best match averages " + pct(m.best) + ". The best wrong one averages " + pct(m.other) + ".", rx, ry, rw, { size: 12, color: pal.ink });
+  return Math.max(y, ry);
+}
+
+const MAIN = [mFind, mWear, mRules, mGame, mUse, mMirror, mCompare, mRank, mSkill, mSure];
+const WIDE_H = 450;
+function draw(canvas, P, o) {
+  const t1 = performance.now(), pal = palette(), narrow = !!o.narrow, width = narrow ? 372 : 700, s = P.step, D = derive(P);
+  const pad = narrow ? 8 : 12;
+  const go = ctx => {
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const who = s >= S.GAME && s !== S.SKILL ? " · players: " + PL_SHORT[P.players].toLowerCase() : "";
+    T(ctx, "Find “" + P.seed + "”" + who, pad, 13, { size: 12, bold: true, color: pal.ink, max: width * 0.72 });
+    T(ctx, "step " + (s + 1) + " of " + STEPS.length, width - pad, 13, { size: 12, color: pal.muted, align: "right", max: width * 0.26 });
+    return MAIN[s](ctx, pal, D, P, pad, 27, width - 2 * pad, narrow);
+  };
+  canvas.width = width; canvas.height = narrow ? 1700 : WIDE_H;
+  const height = go(canvas.getContext("2d"));
+  if (narrow) { canvas.height = Math.ceil(clamp(height + 8, 200, 1700)); go(canvas.getContext("2d")); }   // measured once, then drawn at its own height
+  return { D, ms: performance.now() - t1, bottom: height };
+}
+
+function drawMini(canvas, seedText) {
+  const pal = palette(), P = state, f = findOf(seedText, P.people, P.err), rk = rankAll(patsOf(seedText, playerOf(P.players, P.people)), f.wear, P.mirror);
+  canvas.width = 300; canvas.height = 168;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 300, 168);
+  stone(ctx, pal, 6, 6, 288, f.wear, { seed: seedText, mini: true });
+  return rk.rows[f.R.id].rank;
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend and inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag_, text, cls) { const e = document.createElement(tag_); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 56; c.height = 36; c.style.width = "28px"; c.style.height = "18px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2);
+  draw_(ctx, pal);
+  li.append(c, el("span", text));
+  return li;
+}
+function renderSide(D) {
+  const box_ = $("side"), s = state.step, P = state;
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  const add = (fn, text) => lg.append(legendItem(fn, text));
+  const bar = (key_, bg) => (ctx, pal) => (bg ? box(ctx, 2, 4, 24, 10, pal[bg], pal[key_], 1, 2) : box(ctx, 2, 6, 24, 6, pal[key_], null, 0, 1));
+  if (s === S.FIND || s === S.WEAR) {
+    add((ctx, pal) => { ctx.fillStyle = pal.slab; ctx.fillRect(0, 0, 28, 18); ctx.fillStyle = pal.grain; for (let k = 0; k < 16; k++) ctx.fillRect((k * 7) % 27, (k * 11) % 17, 1.5, 1.5); }, "Rough stone, never rubbed");
+    add((ctx, pal) => { ctx.fillStyle = pal.slab; ctx.fillRect(0, 0, 28, 18); seg(ctx, 0, 9, 28, 9, pal.polish, 12); seg(ctx, 0, 9, 28, 9, pal.cut, 1.8); }, "A line with worn stone beside it");
+  }
+  if (s === S.RULES || s === S.GAME) { add((ctx, pal) => piece(ctx, pal, 0, 14, 9, 6.5), "Blocker"); add((ctx, pal) => piece(ctx, pal, 1, 14, 9, 6), "Runner"); }
+  if (s === S.GAME) {
+    add((ctx, pal) => seg(ctx, 3, 9, 25, 9, pal.use, 4), "The move played next"); add((ctx, pal) => seg(ctx, 3, 9, 25, 9, pal.ink, 2), "As good as any other move");
+    add((ctx, pal) => seg(ctx, 3, 9, 25, 9, pal.edge, 2), "A legal but worse move"); add((ctx, pal) => seg(ctx, 4, 9, 24, 9, pal.useBg, 10), "Wear of this game so far");
+  }
+  if (s === S.USE) add(bar("use"), "Share of the steps along a line");
+  if (s === S.MIRROR) { add(bar("use", "useBg"), "Games as played"); add(bar("use"), "Games mirrored"); }
+  if (s === S.COMPARE) { add(bar("wear", "wearBg"), "Wear of the find"); add(bar("use"), "Use of the rule set"); }
+  if (s >= S.RANK && s !== S.SURE) add((ctx, pal) => star(ctx, 14, 9, 7, pal.star), "The hidden rules");
+  if (s === S.RANK) add((ctx, pal) => T(ctx, "✓", 14, 9, { size: 12, bold: true, color: pal.ok, align: "center" }), "Passes the checklist");
+  if (s === S.SKILL) { add(bar("wear"), "Hidden rules first"); add(bar("wear", "wearBg"), "Hidden rules in the top three"); }
+  if (s === S.SURE) { add((ctx, pal) => { ctx.fillStyle = pal.wear; ctx.fillRect(9, 4, 10, 10); }, "Hidden rules found"); add((ctx, pal) => { ctx.beginPath(); ctx.arc(14, 9, 5, 0, 7); ctx.fillStyle = pal.use; ctx.fill(); }, "Another rule set came first"); }
+  box_.append(lg);
+  const p = t => box_.append(el("p", t));
+  const f = D.find, R = D.R, who = D.who, w = PEOPLE[P.people];
+  if (s === S.FIND) p("The people: " + w.name + ", looking " + w.depth + " moves ahead, with " + careless(w) + ". " + Math.round(HABIT * 10) + " games in 10 have their busier half on the side these people favour. All of that is this page's own.");
+  if (s === S.WEAR) p("Weathering changes only how the wear is read, not the games behind it.");
+  if (s === S.RULES) p("The study also tried games of three in a row and six readings of its board. The nine rule sets that fitted its stone are all blocking games, seven of them with four pieces against two.");
+  if (s === S.GAME) p("From the hand, pieces are placed in turns before the first step. A move that leaves the runners fewer free steps is worth more to the blockers, which is this page's choice.");
+  if (s === S.USE) p("The first game counted is game 1 of step 4.");
+  if (s === S.MIRROR) p("In the study one of the nine rule sets fitted only after mirroring; the other eight fitted either way. Step 10 compares both ways here.");
+  if (s === S.COMPARE) p("The study's six criteria are about its own stone: for example, its centre line had to be used no more than the average, and up to a third of the lines could be unused.");
+  if (s === S.RANK) p("The table and the list hold the same scores. A tick is a yes or no; the match is a degree.");
+  if (s === S.SKILL) p("“Like the people” gives the simulated players the same look-ahead and the same share of careless moves as the people. Practised people look as far ahead as the strongest simulated player, so they are its easiest case.");
+  if (s === S.SURE) p("In these finds the true rules are always among the candidates. For a real stone nobody can promise that.");
+  if (!P.inside) return;
+  box_.append(el("h3", "Inside"));
+  if (s === S.FIND || s === S.RANK) p("Hidden: " + setNo(f.R) + ", " + longName(f.R) + ". Played " + FIND_GAMES + " times with " + f.moves + " steps in all; the favoured side is " + (f.favour > 0 ? "above" : "below") + " the midrib.");
+  if (s === S.WEAR) p("Read, and before weathering: " + f.wear.map((v, i) => lineName(i) + " " + pct(v, 1) + " (" + pct(f.real[i], 1) + ")").join(", ") + ".");
+  if (s === S.RULES) p("Never back means every blocker's step must lead towards the tip, or towards the stem when the blockers start at the tip. Blockers without a legal step lose.");
+  if (s === S.GAME) p("Moves: " + D.game.log.slice(D.game.log.start).map(m => PTS[m.from][0] + PTS[m.to][0]).join(" ") + ".");
+  if (s === S.MIRROR) p("One-sided means the difference between a line and its mirror image, added up over the six pairs.");
+  if (s === S.USE || s === S.MIRROR) p("Shares" + (s === S.MIRROR ? " after mirroring" : "") + ": " + (s === S.USE ? D.sim.plain : D.sim.aligned).map((v, i) => lineName(i) + " " + pct(v, 1)).join(", ") + ".");
+  if (s === S.COMPARE) p("Wear and use: " + f.wear.map((v, i) => lineName(i) + " " + pct(v, 1) + " and " + pct(D.rk.rows[R.id].use[i], 1)).join(", ") + ".");
+  if (s === S.RANK) p("All scores: " + D.rk.order.map(r => (r.R.id + 1) + ": " + pct(r.score, 1)).join(", ") + ".");
+  if (s === S.SKILL) p("Ranks of the hidden rules: " + D.byPlayer.map((rk, k) => PL_SHORT[k].toLowerCase() + " " + rk.rows[f.R.id].rank).join(", ") + ".");
+  if (s === S.SURE) p("Found, out of " + TEST_REPS + ": " + D.mark.grid.map((row, k) => (k + 1) + ": " + row[k]).join(", ") + ".");
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  const flag = k => (q.has(k) ? q.get(k) === "1" : DEFAULTS[k]);
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.set = Math.round(numq("set", 1, NR));
+  state.move = Math.round(numq("move", 0, LIMIT));
+  state.game = Math.round(numq("game", 1, 20));
+  state.games = Math.round(numq("games", 1, SIM_GAMES));
+  state.players = Math.round(numq("players", 0, PLAYERS.length - 1));
+  state.people = Math.round(numq("people", 0, PEOPLE.length - 1));
+  state.err = 5 * Math.round(numq("err", 0, 50) / 5);
+  state.mirror = flag("mirror");
+  state.inside = flag("inside");
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, set: state.set, move: state.move, game: state.game, games: state.games, players: state.players, people: state.people, err: state.err, mirror: state.mirror ? 1 : 0, inside: state.inside ? 1 : 0 });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  () => "Pieces slid along these lines until the stone went smooth, and nobody wrote down the rules.",
+  () => "Each line gets its share of all the wear, set against its mirror image.",
+  () => "Four choices, combined in every way, give " + NR + " candidate rule sets.",
+  () => { const who = playerOf(state.players, state.people); return who.depth ? "Each player looks " + who.depth + " moves ahead and picks one of its best moves." : "Here both players pick any legal move at random."; },
+  () => "The more games are counted, the steadier the use of each line becomes.",
+  () => "Turned over to agree with each other, the games can wear one side more, as people may.",
+  () => "The match is the share of wear and use that lies on the same lines.",
+  () => "The hidden rules (★) come " + ordinal(NOW.rk.rows[NOW.find.R.id].rank) + " of " + NR + " with a match of " + pct(NOW.rk.rows[NOW.find.R.id].score) + ".",
+  () => "Looking 4 moves ahead finds the rules in " + pct(NOW.table[0][2].first / NOW.table[0][2].n) + " of finds worn by practised people, and in " + pct(NOW.table[2][2].first / NOW.table[2][2].n) + " of those worn by beginners.",
+  () => "Over " + NOW.mark.n + " finds, the hidden rules come first in " + pct(NOW.mark.first / NOW.mark.n) + " and in the top three in " + pct(NOW.mark.top3 / NOW.mark.n) + ".",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["seed", "err"], ["err", "seed"], ["set"], ["move", "game"], ["games", "set"], ["set", "games"], ["set", "mirror"], ["seed", "players"], ["people", "err"], ["people", "players"]];
+const CREDIT = ["Crist et al., Antiquity 2026", "(Ludus Coriovalli)"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm"> ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout() {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step]());
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryFor = "";
+function drawGallery() {
+  const box_ = $("gallery"), key_ = [state.seed, state.people, state.players, state.err, state.mirror, themeName()].join("|");
+  if (key_ === galleryFor) return;
+  galleryFor = key_;
+  box_.textContent = "";
+  for (let k = 1; k <= 8; k++) {
+    const name = state.seed.slice(0, 38) + "-" + k;
+    const b = document.createElement("button");
+    const cv = document.createElement("canvas");
+    const rank = drawMini(cv, name);
+    const label = document.createElement("span");
+    label.textContent = "Find “" + name + "” · hidden rules came " + ordinal(rank);
+    b.setAttribute("aria-label", "Open the find " + name + ", whose hidden rules came " + ordinal(rank) + " in the ranking");
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = name; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+  }
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const { D, ms } = draw(view, state, { narrow: state.narrow });
+  NOW = D;
+  renderSide(D);
+  const s = state.step, [, title_, text_] = STEPS[s], f = D.find, R = D.R;
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title_;
+  $("stepText").textContent = text_();
+  const shares = v => v.map((x, i) => [x, i]).sort((a, b) => b[0] - a[0]).slice(0, 4).map(([x, i]) => lineName(i) + " " + pct(x)).join(", ");
+  const what = [
+    () => "A stone slab with a leaf-shaped board of " + N + " points and " + E + " lines cut into it. The stone is worn smooth along some lines, most along " + shares(f.wear),
+    () => "The worn board, and its wear as a share for each line, above and below the midrib. Most worn: " + shares(f.wear),
+    () => "Nine small boards for three numbers of pieces and three starts, and two further choices. Selected: " + setNo(R) + ", " + longName(R),
+    () => "One game of " + setNo(R) + " at move " + D.at + " of " + D.game.moves + ". Blockers on " + PTS.filter((_, p) => D.b >> p & 1).map(p => p[0]).join(", ") + "; runners on " + PTS.filter((_, p) => D.r >> p & 1).map(p => p[0]).join(", ") + (D.next ? ". Next move: " + PTS[D.next.from][0] + " to " + PTS[D.next.to][0] : ". The game is over") + ". The " + (D.game.winner ? "runners" : "blockers") + " win",
+    () => "Use of each line over " + D.sim.games + " games of " + setNo(R) + ". Most used: " + shares(D.sim.plain),
+    () => "Use of each line before and after mirroring " + D.sim.turned + " of " + D.sim.games + " games. One-sidedness goes from " + pct(oneSided(D.sim.plain)) + " to " + pct(oneSided(D.sim.aligned)),
+    () => setNo(R) + " against the wear: match " + pct(D.rk.rows[R.id].score) + ", " + ordinal(D.rk.rows[R.id].rank) + " of " + NR + ", with " + D.rk.rows[R.id].check.items.filter(c => c.ok).length + " of 4 tests passed",
+    () => "A table and a list of all " + NR + " rule sets by match. Best: " + D.rk.order.slice(0, 3).map(r => setNo(r.R) + " " + pct(r.score)).join(", ") + ". The hidden rules, " + setNo(f.R) + ", come " + ordinal(D.rk.rows[f.R.id].rank),
+    () => "The hidden rules come " + D.byPlayer.map((rk, k) => ordinal(rk.rows[f.R.id].rank) + " with " + (k === 3 ? "players like the people" : PL_SHORT[k].toLowerCase())).join(", ") + ". Over test finds they come first in: " + D.table.map((row, pe) => PE_SHORT[pe].toLowerCase() + (pe === 2 ? " " : " people ") + row.map((m, k) => pct(m.first / m.n) + " (" + PL_SHORT[k].toLowerCase() + ")").join(", ")).join("; "),
+    () => "A grid of hidden rule sets against the ones that came first, over " + D.mark.n + " finds: " + pct(D.mark.first / D.mark.n) + " come first, " + pct(D.mark.top3 / D.mark.n) + " in the top three. The winner has the right pieces in " + pct(D.mark.parts[0] / D.mark.n) + ", the right start in " + pct(D.mark.parts[1] / D.mark.n) + ", the right step rule in " + pct(D.mark.parts[2] / D.mark.n) + " and the right side to begin in " + pct(D.mark.parts[3] / D.mark.n),
+  ][s]();
+  view.setAttribute("aria-label", what + ". Step " + (s + 1) + ": " + title_ + (state.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  const any = (a, b) => state.lo <= b && state.hi >= a;
+  $("setLabel").hidden = state.embed && !any(S.RULES, S.RANK);
+  $("moveLabel").hidden = $("gameLabel").hidden = state.embed && !any(S.GAME, S.GAME);
+  $("gamesLabel").hidden = state.embed && !any(S.USE, S.MIRROR);
+  $("playersLabel").hidden = state.embed && !any(S.GAME, S.SURE);
+  if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  for (const id of ["set", "move", "game", "games", "players", "people", "err"]) $(id).value = String(state[id]);
+  $("setOut").textContent = "No. " + state.set; $("moveOut").textContent = String(state.move); $("gameOut").textContent = String(state.game);
+  $("gamesOut").textContent = String(state.games); $("errOut").textContent = state.err + "%";
+  $("mirror").checked = state.mirror; $("inside").checked = state.inside;
+  $("budget").textContent = "Find “" + state.seed + "” · people: " + PEOPLE[state.people].name + " · players: " + PL_SHORT[state.players].toLowerCase() + " · weathering " + state.err + "%";
+  $("summary").textContent = "computed and drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 150);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  const go = d => { state.step = clamp(state.step + d, state.lo, state.hi); update(); };
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  const setSeed = text => { state.seed = text; update(); };
+  $("reroll").addEventListener("click", () => {
+    // A new seed name. Only this choice isn't seeded.
+    const words = ["amber", "birch", "cobalt", "dune", "ember", "fjord", "garnet", "harbor", "indigo", "juniper", "kelp", "lumen", "maple", "nectar", "onyx", "pebble", "quartz", "raven", "sable", "tundra"];
+    const r = crypto.getRandomValues(new Uint32Array(2));
+    setSeed(words[r[0] % words.length] + "-" + (r[1] % 1000));
+  });
+  $("seed").addEventListener("change", e => { setSeed(e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  for (const id of ["set", "move", "game", "games", "err"]) $(id).addEventListener("input", e => { state[id] = parseFloat(e.target.value); update(); });
+  for (const id of ["players", "people"]) $(id).addEventListener("change", e => { state[id] = parseInt(e.target.value, 10) || 0; update(); });
+  $("mirror").addEventListener("change", e => { state.mirror = e.target.checked; update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this find"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A 3D map grown from a path, and a crowd that runs straight at you: Megabonk's generator, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 4.2em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 8px; }
+  .controls .row input[type="range"] { flex: 1 1 60px; min-width: 0; }
+  #play { min-width: 6.2em; white-space: nowrap; line-height: 1.3; height: 32px; padding-top: 0; padding-bottom: 0; }
+  @media (max-width: 560px) { .embed .ccap { min-height: 4.4em; } .embed .ckey { min-height: 74px; align-content: flex-start; } }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>A 3D map grown from a path, and a crowd that runs straight at you</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Megabonk's developer has told in two videos how the game's maps and enemies work: a path between two points on a grid, a height for each tile, walls, textures, trees, rocks and chests,
+    then a crowd of physics bodies that only run straight at the player, climb the walls in their way and climb on each other
+    (<a href="https://www.youtube.com/watch?v=-sGBeJfB8MU">Dani, 2026</a>; <a href="https://www.youtube.com/watch?v=gnxnmw5ryhg">Game Devlog #1</a>).
+    This page runs the map's steps in the order the developer tells them, then the crowd's, on a small map of its own.
+    <strong>The developer tells the steps and the ideas, but gives no numbers and few rules. Every number, and every rule the steps call this page's own, was made up for this page. Nothing here is the game's code, art or maps.</strong>
+    Click through the steps, turn the map, and move the time once the crowd is running.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" aria-label="A 3D map grown from a path on a grid"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this map</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed (any text)</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label><span class="lx">Turn the map (seen from one of its four sides)</span><span class="ls">Turn the map</span> <output id="turnOut"></output>
+      <input type="range" id="turn" min="0" max="3" step="1">
+    </label>
+    <label><span class="lx">Winding: how much the costs of the tiles differ (from step 2)</span><span class="ls">Winding</span> <output id="windOut"></output>
+      <input type="range" id="wind" min="0" max="10" step="1">
+    </label>
+    <label><span class="lx">Hills: chance that a tile goes up or down (from step 3)</span><span class="ls">Hills</span> <output id="hillsOut"></output>
+      <input type="range" id="hills" min="0" max="100" step="5">
+    </label>
+    <label><span class="lx">Points thrown for trees and rocks (steps 5 and 6)</span><span class="ls">Points</span> <output id="propsOut"></output>
+      <input type="range" id="props" min="0" max="300" step="10">
+    </label>
+    <label><span class="lx">Chests (step 6)</span><span class="ls">Chests</span> <output id="chestsOut"></output>
+      <input type="range" id="chests" min="1" max="40" step="1">
+    </label>
+    <label><span class="lx">Time, in ticks (steps 7 to 9)</span><span class="ls">Time</span> <output id="tickOut"></output>
+      <span class="row"><button class="btn" id="play" type="button">▶ Play</button><input type="range" id="tick" min="0" max="240" step="1" aria-label="Time in ticks"></span>
+    </label>
+    <label><span class="lx">The player stands (steps 7 to 10)</span><span class="ls">Player</span>
+      <select id="spot" aria-label="Where the player stands">
+        <option value="0">On a wall top</option>
+        <option value="1">At B, the end of the path</option>
+        <option value="2">Halfway along the path</option>
+      </select>
+    </label>
+    <label><span class="lx">Enemies in the crowd (steps 7 to 10)</span><span class="ls">Enemies</span> <output id="crowdOut"></output>
+      <input type="range" id="crowd" min="50" max="600" step="50">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (costs, levels, wall shapes, dropped points, steps from A, directions, search counts)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>What the developer says, and what they leave open.</strong> The passes and the order they are told in, the choice of up, down or straight, chests at random, enemies as physics bodies that only move towards the player, one manager for all of them,
+    the climbing and the pile are the developer's. The videos don't say how the path is made to wind, what happens to tiles off the path, how heights are chosen, how the walls are built, where the props go or where the enemies appear.
+    This page read the videos as captions, without their pictures. The repository's page on <a href="../examples/megabonk/">Megabonk</a> gives the evidence for each step and what later patches changed.
+    For another level that starts from a path, see <a href="spelunky-rooms.html">A level from a path and room templates</a>.
+  </div>
+
+  <h2 data-full-only>Eight more maps</h2>
+  <p class="lede" data-full-only>The seeds next to this one, with the same settings, as step 5 leaves them. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Rules: <a href="https://www.youtube.com/watch?v=-sGBeJfB8MU" target="_blank" rel="noopener">Dani, 2026</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="path-heights-map.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Sources, both read as captions:
+      <a href="https://www.youtube.com/watch?v=-sGBeJfB8MU">I Secretly Made a Viral Game</a> (Dani, YouTube, 18 December 2026; Developer: video),
+      for the map: a grid, a simple pathfinding algorithm that finds a path from A to B, a third dimension in which each tile goes up, down or straight, a pass that fills in the walls and took two weeks instead of a day or two,
+      textures, trees and rocks sprinkled around, and chests placed at random all over the map; and for the enemies: physics instead of the built-in pathfinding, a central manager that ticks every enemy,
+      players out of reach on top of walls, enemies stuck at walls, a rule that makes an enemy next to a wall climb it, and enemies that then climbed on each other, which was kept as a feature.
+      <a href="https://www.youtube.com/watch?v=gnxnmw5ryhg">I'm Making Vampire Survivors but 3D, Game Devlog #1</a> (vedinad, the same developer's alias, YouTube, undated; Developer: video),
+      for the version with pathfinding that slowed down and jittered with 1,000 enemies, the bodies that do nothing but move towards the player, 3,000 of which ran more smoothly, one central controller, and the stacking that came out of the physics.
+      The repository's page <a href="../examples/megabonk/">Megabonk</a> describes the game's generation with these and other sources.
+      The code here is a new implementation written from that description; no code, art or text is copied from the game or the videos.
+    </p>
+    <p>
+      What is this page's own:
+      <strong>The grid and the points.</strong> 14 × 14 tiles, A in the second column and B in the last but one, each in a row drawn from the seed.
+      <strong>The path.</strong> A whole-number cost for every tile, 1 + winding² × v⁴ rounded, with v a random number from 0 to 1, and an A* search with moves to the four neighbours.
+      <strong>The heights.</strong> Levels from 0 to 6, on the path from 0 to 5, starting at 2; the Hills setting as the chance of a change, up and down equally likely on the path; ramps only where the path runs straight on, so a tile where it turns stays level;
+      off the path, growth outwards from random tiles already placed, with a change at 80% of that chance, about a third of the changes ramps of one level that always lead to a flat tile, and the rest cliffs of two or three levels, 60% of them up. At level 0 and at the top level a change turns round.
+      <strong>The walls.</strong> The comparison of each side's two ends, and the names of the shapes.
+      <strong>The props and chests.</strong> The reasons for dropping a point, 65% trees, one chest per tile, and the walk that tests which chests can be reached.
+      <strong>The crowd.</strong> Balls 0.4 tiles wide, 240 ticks, 0.075 tiles per tick forwards and 0.05 upwards while climbing; half that pace while touching another body; gravity; contacts that push two overlapping balls apart, mostly sideways; a wall is anything higher than about a third of a level;
+      everyone placed at tick 0 on tiles the walk from A reaches, at least 4.5 tiles from the player where there is room; no trees, rocks or chests in the way; and, in step 9, that a body climbs only others that rest on the map, directly or through more bodies, by one body's height at a time and no higher than the player's head.
+      “Beside the player” means within 1.5 tiles across and no more than half a level below the player's feet. Step 8 keeps climbing on bodies apart from climbing walls only to show one rule at a time: the developer got both at once.
+      <strong>The comparison in step 10.</strong> An A* search on the grid for every enemy from its first tile, counted in tiles opened. The developer's first version used pathfinding too, but the videos don't say how it searched.
+      <strong>The random numbers.</strong> The seed text is hashed, and each pass has its own stream of a generator of this page's own (mulberry32), so changing one pass doesn't change the draws of the others.
+      <strong>Everything drawn:</strong> the view, the colours, the shapes and the charts. <strong>Left out:</strong> spawning during play, the note in the captions about keeping enemies from clumping, which is garbled there, shrines and other events, weapons and everything else that makes it a game.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact picture.
+      See also the sibling demos, <a href="vs-waves.html">A wave every minute</a>, <a href="ror2-directors.html">Directors that buy monsters with credits</a>
+      and <a href="walkable-islands.html">Islands you can walk across</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// The generator and the crowd, written for this page. The order of the passes and the rules of the enemies follow
+// the developer's words; every number and every rule they don't state is this page's own.
+// There is no Math.random anywhere in generation, and the crowd uses only + − × ÷ and square roots.
+// ---------------------------------------------------------------------------
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function RNG(seed) {                   // this page's generator (mulberry32)
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const N = 14, NN = N * N;                                  // the grid
+const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];           // +x, +y, −x, −y
+const at = (x, y) => y * N + x, inMap = (x, y) => x >= 0 && y >= 0 && x < N && y < N;
+const nextTile = (t, d) => { const x = t % N + DIRS[d][0], y = (t / N | 0) + DIRS[d][1]; return inMap(x, y) ? at(x, y) : -1; };
+const LEVEL = 0.45, LOW = 0, PATH_TOP = 5, TOP = 6, START_LEVEL = 2;   // a level in tiles, and the range of levels
+
+// Steps 1 and 2: two points, a cost for every tile, and A* over the grid. With winding 0 every tile costs the same.
+function layPath(seedText, wind) {
+  const r = RNG(hashString(seedText + "/points"));
+  const A = at(1, 1 + Math.floor(r() * (N - 2))), B = at(N - 2, 1 + Math.floor(r() * (N - 2)));
+  const rc = RNG(hashString(seedText + "/cost")), cost = new Float64Array(NN);
+  for (let t = 0; t < NN; t++) { const v = rc(); cost[t] = 1 + Math.round(wind * wind * v * v * v * v); }
+  const bx = B % N, by = B / N | 0, far = t => Math.abs(t % N - bx) + Math.abs((t / N | 0) - by);
+  const g = new Float64Array(NN).fill(Infinity), from = new Int16Array(NN).fill(-1), closed = new Uint8Array(NN), open = [A];
+  let opened = 0;
+  g[A] = 0;
+  while (open.length) {                                    // the grid is small, so the open list is scanned in full
+    let k = 0;
+    for (let i = 1; i < open.length; i++) { const a = g[open[i]] + far(open[i]), b = g[open[k]] + far(open[k]); if (a < b - 1e-9 || (a < b + 1e-9 && far(open[i]) < far(open[k]))) k = i; }
+    const t = open.splice(k, 1)[0];
+    closed[t] = 1; opened++;
+    if (t === B) break;
+    for (let d = 0; d < 4; d++) {
+      const u = nextTile(t, d);
+      if (u < 0 || closed[u]) continue;
+      const c = g[t] + cost[u];
+      if (c < g[u] - 1e-9) { if (g[u] === Infinity) open.push(u); g[u] = c; from[u] = t; }
+    }
+  }
+  const path = [];
+  for (let t = B; t >= 0; t = from[t]) path.push(t);
+  path.reverse();
+  return { A, B, cost, path, closed, opened, total: g[B], shortest: far(A) + 1 };
+}
+
+// Step 3: a height for each tile. A tile is flat, or a ramp that rises by one level towards one side.
+// base: the level of its low end; up: the side it rises to, or -1; how: 0 straight, 1 up, 2 down, 3 cliff up, 4 cliff down.
+const dirOf = (t, u) => (u === t + 1 ? 0 : u === t + N ? 1 : u === t - 1 ? 2 : 3);
+function raise(seedText, P, hills) {
+  const r = RNG(hashString(seedText + "/heights"));
+  const base = new Int8Array(NN), up = new Int8Array(NN).fill(-1), how = new Uint8Array(NN), entry = new Int8Array(NN).fill(-1), done = new Uint8Array(NN), onPath = new Int16Array(NN).fill(-1);
+  const put = (t, b, u, h, d) => { base[t] = b; up[t] = u; how[t] = h; entry[t] = d; done[t] = 1; };
+  let level = START_LEVEL;
+  P.path.forEach((t, i) => {
+    onPath[t] = i;
+    const d = i ? dirOf(P.path[i - 1], t) : -1, roll = r(), way = r();
+    const straightOn = i > 0 && i < P.path.length - 1 && dirOf(t, P.path[i + 1]) === d;
+    if (!straightOn || roll >= hills) { put(t, level, -1, 0, d); return; }
+    let rise = way < 0.5 ? 1 : -1;
+    if (level + rise > PATH_TOP || level + rise < LOW) rise = -rise;
+    if (rise > 0) put(t, level, d, 1, d); else put(t, level - 1, (d + 2) % 4, 2, d);
+    level += rise;
+  });
+  // Off the path: spread outwards. Each tile continues from the tile that reached it and goes up, down or straight too,
+  // but here a change is often a cliff of two or three levels.
+  const edge = [...P.path];
+  while (edge.length) {
+    const k = Math.floor(r() * edge.length), t = edge[k], free = [];
+    for (let d = 0; d < 4; d++) { const u = nextTile(t, d); if (u >= 0 && !done[u]) free.push(d); }
+    if (!free.length) { edge[k] = edge[edge.length - 1]; edge.pop(); continue; }
+    const d = free[Math.floor(r() * free.length)], u = nextTile(t, d), v = nextTile(u, d), roll = r(), kind = r(), way = r(), size = r() < 0.5 ? 2 : 3;
+    const e = base[t] + (up[t] === d ? 1 : 0);
+    if (roll >= hills * 0.8) put(u, e, -1, 0, d);
+    else if (kind < 0.35 && v >= 0 && !done[v]) {          // a ramp always leads on to a flat tile
+      let rise = way < 0.5 ? 1 : -1;
+      if (e + rise > TOP || e + rise < LOW) rise = -rise;
+      if (rise > 0) put(u, e, d, 1, d); else put(u, e - 1, (d + 2) % 4, 2, d);
+      put(v, e + rise, -1, 0, d); edge.push(v);
+    } else {
+      let rise = way < 0.6 ? size : -size;
+      if (e + rise > TOP || e + rise < LOW) rise = -rise;
+      put(u, e + rise, -1, rise > 0 ? 3 : 4, d);
+    }
+    edge.push(u);
+  }
+  return { base, up, how, entry, onPath };
+}
+// The level of a tile's corner (cx, cy are 0 or 1), and of the two ends of one of its sides.
+const corner = (M, t, cx, cy) => M.base[t] + (M.up[t] === 0 ? cx : M.up[t] === 1 ? cy : M.up[t] === 2 ? 1 - cx : M.up[t] === 3 ? 1 - cy : 0);
+const side = (M, t, d) => (d === 0 ? [corner(M, t, 1, 0), corner(M, t, 1, 1)] : d === 1 ? [corner(M, t, 0, 1), corner(M, t, 1, 1)] : d === 2 ? [corner(M, t, 0, 0), corner(M, t, 0, 1)] : [corner(M, t, 0, 0), corner(M, t, 1, 0)]);
+// Step 4: every side where two tiles differ needs a wall, and the wall's shape follows both edges.
+function findWalls(M) {
+  const list = []; let flush = 0;
+  for (let t = 0; t < NN; t++) for (let d = 0; d < 2; d++) {
+    const u = nextTile(t, d);
+    if (u < 0) continue;
+    const a = side(M, t, d), b = side(M, u, (d + 2) % 4), g0 = a[0] - b[0], g1 = a[1] - b[1];
+    if (!g0 && !g1) { flush++; continue; }
+    list.push({ t, u, d, a, b, shape: g0 === g1 ? "box" : !g0 || !g1 ? "wedge" : g0 * g1 < 0 ? "cross" : "slant", high: Math.max(Math.abs(g0), Math.abs(g1)) });
+  }
+  return { list, flush };
+}
+// Walking routes: across a side where both edges meet, or down over an edge; never up a wall.
+function canStep(M, t, d) {
+  const u = nextTile(t, d);
+  if (u < 0) return 0;
+  const a = side(M, t, d), b = side(M, u, (d + 2) % 4);
+  return a[0] === b[0] && a[1] === b[1] ? 1 : b[0] <= a[0] && b[1] <= a[1] ? 2 : 0;
+}
+function walkFrom(M, start) {
+  const dist = new Int16Array(NN).fill(-1), queue = [start];
+  dist[start] = 0;
+  for (let i = 0; i < queue.length; i++) for (let d = 0; d < 4; d++) if (canStep(M, queue[i], d)) { const u = nextTile(queue[i], d); if (dist[u] < 0) { dist[u] = dist[queue[i]] + 1; queue.push(u); } }
+  return { dist, count: queue.length };
+}
+// Height of the ground in tiles at a point of the map.
+function ground(M, x, y) {
+  const tx = x < 0 ? 0 : x >= N ? N - 1 : x | 0, ty = y < 0 ? 0 : y >= N ? N - 1 : y | 0, t = ty * N + tx, u = M.up[t];
+  if (u < 0) return LEVEL * M.base[t];
+  return LEVEL * (M.base[t] + (u === 0 ? x - tx : u === 1 ? y - ty : u === 2 ? 1 - x + tx : 1 - y + ty));
+}
+// Step 5: props. Points are thrown at random; a point on the path, on a ramp or too close to another prop is left out.
+function placeProps(seedText, M, n) {
+  const r = RNG(hashString(seedText + "/props")), kept = [], out = [];
+  for (let i = 0; i < n; i++) {
+    const x = r() * N, y = r() * N, tree = r() < 0.65, size = 0.75 + r() * 0.5, shape = Math.floor(r() * 1e6), t = at(x | 0, y | 0);
+    const fx = x % 1, fy = y % 1, p = { x, y, tree, size, shape, t };
+    const why = M.onPath[t] >= 0 ? "path" : M.up[t] >= 0 ? "ramp" : fx < 0.2 || fx > 0.8 || fy < 0.2 || fy > 0.8 ? "edge" : kept.some(q => (q.x - x) * (q.x - x) + (q.y - y) * (q.y - y) < 0.3) ? "near" : "";
+    if (why) { p.why = why; out.push(p); } else kept.push(p);
+  }
+  return { kept, out };
+}
+// Step 6: chests, each on a random tile, at a point no prop has taken.
+function placeChests(seedText, M, props, n) {
+  const r = RNG(hashString(seedText + "/chests")), list = [], used = new Set();
+  for (let i = 0; i < n; i++) for (let k = 0; k < 40; k++) {
+    const t = Math.floor(r() * NN), x = t % N + 0.35 + r() * 0.3, y = (t / N | 0) + 0.35 + r() * 0.3;
+    if (used.has(t) || M.up[t] >= 0 || props.kept.some(q => (q.x - x) * (q.x - x) + (q.y - y) * (q.y - y) < 0.16)) continue;
+    used.add(t); list.push({ x, y, t }); break;
+  }
+  return list;
+}
+// Where the player stands: 0 a high tile no walking route reaches, 1 at B, 2 halfway along the path.
+function playerTile(P, M, walk, spot) {
+  if (spot === 1) return { t: P.B, top: false };
+  if (spot === 2) return { t: P.path[P.path.length >> 1], top: false };
+  let best = -1, score = -1e9;
+  for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) {
+    const t = at(x, y);
+    if (walk.dist[t] >= 0 || M.up[t] >= 0) continue;
+    let s = 0, n = 0;
+    for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (inMap(x + i, y + j)) { s += clamp(M.base[t] - M.base[at(x + i, y + j)], -3, 4); n++; }
+    s = s / n - 0.12 * Math.max(Math.abs(x - 6.5), Math.abs(y - 6.5));
+    if (s > score) { score = s; best = t; }
+  }
+  return best < 0 ? { t: P.path[P.path.length >> 1], top: false, none: true } : { t: best, top: true };
+}
+
+// ---------------------------------------------------------------------------
+// Steps 7 to 9: the crowd. Bodies are balls. One loop, the manager, moves every body once per tick:
+// a step straight towards the player, gravity, then contacts. mode 0: walls stop them; 1: next to a wall, climb;
+// 2: the test for "something solid ahead" no longer tells a wall from another body.
+// ---------------------------------------------------------------------------
+const R = 0.2, SPEED = 0.075, CLIMB = 0.05, FALL = 0.012, STEP_UP = 0.14, TICKS = 240, PR = 0.28, SHOULDER = 0.8, LIFT = 0.3, SINK = 0.05, PRESS = 0.5, PROP = 0.7;
+const ST = { RUN: 0, WALL: 1, CLIMB: 2, BODY: 3, WAIT: 4 };
+function startCrowd(seedText, M, walk, pt, n) {
+  const r = RNG(hashString(seedText + "/crowd")), px = pt % N + 0.5, py = (pt / N | 0) + 0.5, tiles = [], list = [];
+  for (let min = 4.5; min >= 0 && tiles.length < 40; min -= 1.5) {
+    tiles.length = 0;
+    for (let t = 0; t < NN; t++) { const dx = t % N + 0.5 - px, dy = (t / N | 0) + 0.5 - py; if (walk.dist[t] >= 0 && dx * dx + dy * dy >= min * min) tiles.push(t); }
+  }
+  for (let i = 0; i < n; i++) {
+    let best = null, gap = -1;
+    for (let k = 0; k < 6; k++) {                          // the most open of six random points
+      const t = tiles[Math.floor(r() * tiles.length)], x = t % N + 0.22 + r() * 0.56, y = (t / N | 0) + 0.22 + r() * 0.56;
+      let g = 9;
+      for (const q of list) { const d = (q.x - x) * (q.x - x) + (q.y - y) * (q.y - y); if (d < g) g = d; }
+      if (g > gap) { gap = g; best = { x, y, t }; }
+      if (gap > 0.17) break;
+    }
+    list.push(best);
+  }
+  return list;
+}
+const CELL = 0.4, CN = 35;           // a cell is as wide as a body
+const LAG = 8, SLOW = 0.2, NEAR = [0, 1, CN - 1, CN, CN + 1];
+function runCrowd(M, start, pt, mode, ticks) {
+  const n = start.length, X = new Float64Array(n), Y = new Float64Array(n), Z = new Float64Array(n), V = new Float64Array(n), OX = new Float64Array(n), OY = new Float64Array(n), rest = new Float64Array(n), S = new Uint8Array(n), held = new Uint8Array(n), touch = new Uint8Array(n), hang = new Float64Array(n), firm = new Uint8Array(n).fill(1), ahead = new Uint8Array(n), UX = new Float64Array(n), UY = new Float64Array(n);
+  const px = pt % N + 0.5, py = (pt / N | 0) + 0.5, pz = ground(M, px, py) + PR;
+  const pos = new Float32Array((ticks + 1) * n * 3), st = new Uint8Array((ticks + 1) * n), near = new Uint16Array(ticks + 1), count = [0, 1, 2, 3, 4].map(() => new Uint16Array(ticks + 1)), tests = new Uint32Array(ticks + 1);
+  const head = new Int16Array(CN * CN), next = new Int16Array(n);
+  start.forEach((p, i) => { X[i] = p.x; Y[i] = p.y; Z[i] = ground(M, p.x, p.y) + R; });
+  const cellOf = v => (v < 0 ? 0 : v >= N ? CN - 1 : Math.min(CN - 1, (v / CELL) | 0));
+  const bin = () => { head.fill(-1); for (let i = n - 1; i >= 0; i--) { const c = cellOf(Y[i]) * CN + cellOf(X[i]); next[i] = head[c]; head[c] = i; } };
+  const save = k => {
+    for (let i = 0; i < n; i++) {
+      const o = (k * n + i) * 3; pos[o] = X[i]; pos[o + 1] = Y[i]; pos[o + 2] = Z[i] - R;
+      if (S[i] === ST.RUN && k > LAG) {                    // hardly moved for a while: held up by the bodies in front
+        const p = o - LAG * n * 3, mx = X[i] - pos[p], my = Y[i] - pos[p + 1];
+        if (mx * mx + my * my < SLOW * SLOW) S[i] = ST.WAIT;
+      }
+      st[k * n + i] = S[i]; count[S[i]][k]++;
+      const dx = X[i] - px, dy = Y[i] - py; if (dx * dx + dy * dy <= 2.25 && Z[i] - R >= pz - PR - LEVEL / 2) near[k]++;
+    }
+  };
+  save(0);
+  const d2 = 4 * R * R;
+  for (let k = 1; k <= ticks; k++) {
+    bin();
+    for (let i = 0; i < n; i++) {                          // the manager: one pass over every enemy
+      let x = X[i], y = Y[i], z = Z[i];
+      const dx = px - x, dy = py - y, dz = pz - z, d = Math.sqrt(dx * dx + dy * dy), ux = d > 0.05 ? dx / d : 0, uy = d > 0.05 ? dy / d : 0;
+      const full = touch[i] ? SPEED * PRESS : SPEED, pace = dz < 0 ? full * d / Math.sqrt(d * d + dz * dz) : full;   // a body above the player heads down, not across
+      const foot = z - R + STEP_UP, sx = ux * pace, sy = uy * pace;
+      const wx = Math.abs(ux) > 0.25 && ground(M, x + sx + (ux > 0 ? R : -R), y) > foot, wy = Math.abs(uy) > 0.25 && ground(M, x, y + sy + (uy > 0 ? R : -R)) > foot;
+      let state = ST.RUN, climb = false;
+      if (wx || wy) { if (mode > 0) { climb = true; state = ST.CLIMB; } else state = ST.WALL; }
+      if (climb || held[i]) hang[i] = 0;
+      if (ahead[i] && !climb && d > PR + R && z < pz + PR + R && hang[i] <= 2 * R) { climb = true; state = ST.BODY; }   // a body ahead counts as a wall
+      if (climb) { V[i] = 0; z += CLIMB; if (state === ST.BODY) hang[i] += CLIMB; }
+      else { V[i] = held[i] ? -SINK : V[i] - FALL; z += V[i]; }
+      if (!wx) x += sx;
+      if (!wy) y += sy;
+      if (held[i] && state === ST.RUN) state = ST.BODY;
+      X[i] = OX[i] = x; Y[i] = OY[i] = y; Z[i] = z; S[i] = state; UX[i] = ux; UY[i] = uy; held[i] = touch[i] = ahead[i] = 0;
+    }
+    let t_ = 0;
+    bin();                                                 // contacts: overlapping balls push each other apart
+    for (let c = 0; c < CN * CN; c++) for (let i = head[c]; i >= 0; i = next[i]) for (let h = 0; h < 5; h++) {
+      const e = c + NEAR[h], a = c % CN;                   // the rest of this cell, and four of its neighbours: every pair once
+      if (e >= CN * CN || (h === 1 || h === 4 ? a === CN - 1 : h === 2 && a === 0)) continue;
+      for (let j = h ? head[e] : next[i]; j >= 0; j = next[j]) {
+        t_++;
+        const ex = X[j] - X[i], ey = Y[j] - Y[i], ez = Z[j] - Z[i], q = ex * ex + ey * ey + ez * ez;
+        if (q >= d2 || q < 1e-12) continue;
+        const l = Math.sqrt(q), m = (2 * R - l) / l * 0.5, mz = m * (Math.abs(ez) > SHOULDER * l ? 1 : LIFT);
+        X[i] -= ex * m; Y[i] -= ey * m; Z[i] -= ez * mz; X[j] += ex * m; Y[j] += ey * m; Z[j] += ez * mz;
+        touch[i] = touch[j] = 1;
+        if (mode === 2) {                                  // which of the two has the other in front of it, and resting on something?
+          const f = ex * UX[i] + ey * UY[i], g = -ex * UX[j] - ey * UY[j], w = 0.4 * (ex * ex + ey * ey);
+          if (f > 0 && f * f > w && ez > -0.6 * R && firm[j]) ahead[i] = 1;
+          if (g > 0 && g * g > w && ez < 0.6 * R && firm[i]) ahead[j] = 1;
+        }
+        if (ez > PROP * l) held[j] |= firm[i]; else if (ez < -PROP * l) held[i] |= firm[j];
+      }
+    }
+    tests[k] = t_;
+    for (let i = 0; i < n; i++) {
+      const ex = X[i] - px, ey = Y[i] - py, ez = Z[i] - pz, q = ex * ex + ey * ey + ez * ez;   // the player is solid
+      if (q < (R + PR) * (R + PR) && q > 1e-12) { const l = Math.sqrt(q), m = (R + PR - l) / l; X[i] += ex * m; Y[i] += ey * m; Z[i] += ez * m; if (ez > 0.4 * l) held[i] = 1; }
+      const foot = Z[i] - R + STEP_UP, ox = OX[i], oy = OY[i];     // walls are solid: a push ends at the face of the wall
+      let x = clamp(X[i], ox - R, ox + R), y = clamp(Y[i], oy - R, oy + R);
+      if (touch[i] || q < (R + PR) * (R + PR)) {
+      if (x > ox) { if (x + R > N) x = N - R; if (ground(M, x + R, oy) > foot) x = Math.min(x, Math.max(ox, Math.floor(x + R) - R)); }
+      else if (x < ox) { if (x < R) x = R; if (ground(M, x - R, oy) > foot) x = Math.max(x, Math.min(ox, Math.ceil(x - R) + R)); }
+      if (y > oy) { if (y + R > N) y = N - R; if (ground(M, x, y + R) > foot) y = Math.min(y, Math.max(oy, Math.floor(y + R) - R)); }
+      else if (y < oy) { if (y < R) y = R; if (ground(M, x, y - R) > foot) y = Math.max(y, Math.min(oy, Math.ceil(y - R) + R)); }
+      }
+      const floor = ground(M, x, y) + R; rest[i] = floor;
+      if (Z[i] <= floor) { Z[i] = floor; V[i] = hang[i] = 0; }
+      X[i] = x; Y[i] = y;
+    }
+    for (let i = 0; i < n; i++) firm[i] = held[i] || S[i] === ST.CLIMB || Z[i] <= rest[i] + 1e-6 ? 1 : 0;   // rests, through others, on the map
+    save(k);
+  }
+  return { n, ticks, pos, st, near, count, tests, mode };
+}
+// Step 10: one route search per enemy (A* over the walking routes), counted in tiles opened.
+function searchAll(M, start, pt) {
+  const heat = new Uint32Array(NN), cache = new Map(), px = pt % N, py = pt / N | 0, far = t => Math.abs(t % N - px) + Math.abs((t / N | 0) - py);
+  let total = 0, found = 0;
+  for (const p of start) {
+    let s = cache.get(p.t);
+    if (!s) {
+      const g = new Int16Array(NN).fill(-1), closed = [], shut = new Uint8Array(NN), open = [p.t];
+      g[p.t] = 0;
+      while (open.length) {
+        let k = 0;
+        for (let i = 1; i < open.length; i++) { const a = g[open[i]] + far(open[i]), b = g[open[k]] + far(open[k]); if (a < b || (a === b && far(open[i]) < far(open[k]))) k = i; }
+        const t = open.splice(k, 1)[0];
+        if (shut[t]) continue;
+        shut[t] = 1; closed.push(t);
+        if (t === pt) break;
+        for (let d = 0; d < 4; d++) if (canStep(M, t, d)) { const u = nextTile(t, d); if (!shut[u] && (g[u] < 0 || g[t] + 1 < g[u])) { g[u] = g[t] + 1; open.push(u); } }
+      }
+      s = { closed, ok: !!shut[pt] };
+      cache.set(p.t, s);
+    }
+    total += s.closed.length; if (s.ok) found++;
+    for (const t of s.closed) heat[t]++;
+  }
+  return { heat, total, found };
+}
+
+// ---------------------------------------------------------------------------
+// Steps and state
+// ---------------------------------------------------------------------------
+const plural = (n, word, many) => fmt(n) + " " + (n === 1 ? word : many || word + "s");
+const are = n => n + (n === 1 ? " is" : " are");
+const fmt = n => n.toLocaleString("en");
+const listOf = a => (a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]);
+// Each step: a short name, a title, and its text, with numbers computed from the current state.
+const STEPS = [
+  ["Grid", "A grid and two points",
+    D => "The developer starts from a grid and two points, A and B, and doesn't say what the two points are in the game. Here the grid has " + N + " × " + N + " tiles, with A near one side and B near the opposite one. A path between them needs at least " + D.P.shortest + " tiles, and " + (D.ways === 1 ? "only one path is" : fmt(D.ways) + " paths are") + " that short. Nothing so far says which way the map will go."],
+  ["Path", "A path from A to B",
+    D => "A simple pathfinding algorithm finds a path from A to B: that is all the developer says about it. On an empty grid such a search goes almost straight, so something has to make the path wind. This page's own way is a random cost for every tile, and an A* search for the cheapest path instead of the shortest. " + (D.P.path.length > D.P.shortest ? "At this winding the path takes " + D.P.path.length + " tiles instead of " + D.P.shortest + "." : "At this winding the path is still as short as it can be, " + D.P.shortest + " tiles.")],
+  ["Heights", "Each tile goes up, down or straight",
+    () => "The third dimension: the developer lets each tile go either up, down or straight. The source gives no chances, no step height and no rule for the tiles off the path, so the rest is this page's own. A path tile that changes is a ramp of one level, so the path can always be walked. The other tiles are filled in outwards from the path with the same three choices, but there a change can also be a cliff of two or three levels."],
+  ["Walls", "Fill in the walls",
+    D => "Tiles at different heights leave gaps, and a pass of its own fills them in. The developer expected a day or two for it and needed two weeks; how the walls are built isn't said. Here every side between two tiles is compared: " + fmt(D.W.flush) + " sides meet and " + fmt(D.W.list.length) + " need a wall. " + (!D.W.list.length ? "On flat ground there is nothing to fill in." : D.slanted ? "Beside a ramp a wall gets a slanted edge, so a box is not always enough: " + D.slanted + " of these walls have one." : "Without ramps beside them, all of these walls are plain boxes.")],
+  ["Props", "Textures, then trees and rocks",
+    D => "The ground gets its textures, and then trees and rocks are sprinkled around. No source says how their places are chosen. Here points are thrown at random, and a point is dropped if it falls on the path, on a ramp, near a tile's edge or close to another prop. Of " + plural(state.props, "point") + ", " + D.props.kept.length + " became " + (D.props.kept.length === 1 ? "a prop." : "props.")],
+  ["Chests", "Chests at random, reached or not",
+    D => "The developer placed the chests at random all over the map, and mentions no test of the places. Here a chest takes any level tile. A walk from A over level ground, ramps and drops, but never up a wall, reaches " + D.walk.count + " of the " + NN + " tiles, and " + (D.lost ? D.lost + " of the " + D.chests.length + " chests stand" + (D.lost === 1 ? "s" : "") + " where it doesn't lead." : "all " + D.chests.length + " chests are on them.") + " Players of the game can also jump, so this walk is a stricter test than play."],
+  ["Run", "Everyone runs straight at the player",
+    D => "The developer dropped pathfinding: each enemy is a physics body that only moves straight towards the player, and one central manager updates them all. Here " + D.C.n + " balls do that, with a small physics of this page's own. " + (D.now[ST.WALL] ? "A wall in the way stops them: at tick " + state.tick + ", " + are(D.now[ST.WALL]) + " held at a wall, " + D.now[ST.WAIT] + " wait behind others, and " + are(D.near) + " beside the player." : "At tick " + state.tick + " no wall holds any of them, and " + are(D.near) + " beside the player.") + " Move the time, or put the player somewhere else."],
+  ["Climb", "Next to a wall, climb",
+    D => "Players could stand on a wall and never be reached, so the developer added one rule: an enemy that is next to a wall climbs it. No route is planned; the enemy still only runs straight at the player. At tick " + state.tick + ", " + are(D.now[ST.CLIMB]) + " climbing and " + are(D.near) + " beside the player, against " + D.nearBefore + " at the same tick without the rule."],
+  ["Pile", "They climb on each other too",
+    D => "The rule had a side effect: enemies climbed on each other as well, and the developer kept it as a feature. Step 8 held it back by testing only for walls; here a body just ahead counts as a wall too. The crowd becomes its own ramp. At tick " + state.tick + ", " + are(D.near) + " beside the player, against " + D.nearBefore + " in step 8" + (D.top > 0 ? ", and the highest stands " + D.top.toFixed(1) + " levels above the player's feet." : ".")],
+  ["Cost", "One direction each, or one search each",
+    D => "If every enemy searched the grid for a route of its own, one decision for this crowd would open " + fmt(D.Q.total) + " tiles; running straight at the player takes " + plural(D.C.n, "direction") + ". " + (D.Q.found === 0 ? "No route leads to the player here, and a search that fails first opens every tile it can reach. " : D.Q.found < D.C.n ? "For " + (D.C.n - D.Q.found) + " of them no route exists, and a search that fails first opens every tile it can reach. " : "Every search here finds a route. ") + "Physics isn't free either: bodies must be tested for contact, up to " + fmt(D.maxTests) + " pairs in one tick of step 9. All of these are counts made on this page, not timings of the game."],
+];
+const S = { GRID: 0, PATH: 1, HEIGHT: 2, WALLS: 3, PROPS: 4, CHESTS: 5, RUN: 6, CLIMB: 7, PILE: 8, COST: 9 };
+const SPOTS = [["On a wall top", "on a wall top"], ["At B", "at B"], ["Halfway along the path", "halfway along the path"]];
+const DEFAULTS = { seed: "ravine", step: 1, wind: 6, hills: 40, props: 120, chests: 16, crowd: 300, tick: 190, spot: 0, turn: 0, inside: false };
+const LIMITS = { wind: [0, 10, 1], hills: [0, 100, 5], props: [0, 300, 10], chests: [1, 40, 1], crowd: [50, 600, 50], tick: [0, TICKS, 1], spot: [0, 2, 1], turn: [0, 3, 1] };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false, playing: false };   // state.step counts from 0
+const isCrowd = s => s >= S.RUN && s <= S.PILE;
+
+const memo = new Map(), crowds = new Map();                          // maps and crowds stay in memory, so the time slider only redraws
+function keep(key, make, box_, max) {
+  const m = box_ || memo;
+  if (!m.has(key)) { if (m.size >= (max || 200)) m.clear(); m.set(key, make()); }
+  return m.get(key);
+}
+function choose(n, k) { let v = 1; for (let i = 1; i <= k; i++) v = v * (n - k + i) / i; return Math.round(v); }
+function derive(Q) {
+  const D = {}, s = Q.step, mk = Q.seed + "|" + Q.wind, hk = mk + "|" + Q.hills;
+  D.P = keep("path|" + mk, () => layPath(Q.seed, Q.wind));
+  const dx = Math.abs(D.P.A % N - D.P.B % N), dy = Math.abs((D.P.A / N | 0) - (D.P.B / N | 0));
+  D.ways = choose(dx + dy, dx);
+  if (s === S.PATH) D.lengths = keep("lengths|" + Q.seed, () => Array.from({ length: 11 }, (_, w) => layPath(Q.seed, w).path.length));
+  D.M = keep("map|" + hk, () => raise(Q.seed, D.P, Q.hills / 100));
+  D.W = keep("walls|" + hk, () => findWalls(D.M));
+  D.slanted = D.W.list.filter(w => w.shape !== "box").length;
+  D.walk = keep("walk|" + hk, () => walkFrom(D.M, D.P.A));
+  if (s < S.RUN) {
+    D.props = placeProps(Q.seed, D.M, Q.props);
+    D.chests = placeChests(Q.seed, D.M, D.props, Q.chests);
+    D.lost = D.chests.filter(c => D.walk.dist[c.t] < 0).length;
+    return D;
+  }
+  D.pl = playerTile(D.P, D.M, D.walk, Q.spot);
+  const ck = hk + "|" + Q.crowd + "|" + D.pl.t;
+  D.start = keep("start|" + ck, () => startCrowd(Q.seed, D.M, D.walk, D.pl.t, Q.crowd));
+  const run = mode => keep("run" + mode + "|" + ck, () => runCrowd(D.M, D.start, D.pl.t, mode, TICKS), crowds, 8);
+  D.C = run(s === S.COST ? 2 : s - S.RUN);
+  if (s === S.COST) {
+    D.Q = keep("search|" + ck, () => searchAll(D.M, D.start, D.pl.t));
+    D.maxTests = Math.max(...D.C.tests); D.meanTests = Math.round(D.C.tests.reduce((a, b) => a + b, 0) / TICKS);
+    return D;
+  }
+  if (s > S.RUN) { D.before = run(s - S.RUN - 1); D.nearBefore = D.before.near[Q.tick]; }
+  D.now = D.C.count.map(c => c[Q.tick]); D.near = D.C.near[Q.tick];
+  const feet = ground(D.M, D.pl.t % N + 0.5, (D.pl.t / N | 0) + 0.5);
+  let hi = -9;
+  for (let i = 0; i < D.C.n; i++) hi = Math.max(hi, D.C.pos[(Q.tick * D.C.n + i) * 3 + 2]);
+  D.top = (hi - feet) / LEVEL;
+  return D;
+}
+
+// ---------------------------------------------------------------------------
+// Drawing: an axonometric view on the 2D canvas. Tiles are painted from the back row to the front row, and everything that
+// stands on them is painted between the rows, so near things cover far ones. Text is drawn at its real size, so a narrow
+// page gets a narrower, taller picture instead of a scaled-down one.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f6f3ec", ink: "#1f2328", muted: "#646b76", line: "#d8d2c3", accent: "#2b6cb0", on: "#ffffff", warn: "#b3261e", plate: "#ffffff",
+    levels: ["#6f9c93", "#88b098", "#a6c29d", "#c4cf9f", "#dccf99", "#e4b98a", "#db9a7c"],
+    blank: "#e9e4d6", path: "#f3e3b3", pathInk: "#8a6414", grass: "#4f7a52", pebble: "#a98c4e", rock: "#9a9488", leaf: ["#3f7d5c", "#5d8f4a", "#2f6e6a"], trunk: "#6d4c33", stone: "#b9a08a", seam: "rgba(60,35,20,.28)", edge: "rgba(50,45,30,.30)",
+    body: ["#6a3fa0", "#ffffff", "#f0a020", "#d6538f", "#cbb6e6"], bodyInk: ["#35185c", "#35185c", "#5f3a00", "#6b1240", "#35185c"], player: "#0b63c4", heat: ["#f1ebdd", "#d9651f"], chest: "#c98a1b", chestInk: "#5a3700", shapes: { box: "#8aa7c7", wedge: "#e0a24a", slant: "#c96a5c", cross: "#8d6bb0" }, shade: [0.72, 0.87] },
+  dark: { bg: "#181a20", ink: "#e6e8eb", muted: "#a5acb6", line: "#3a404c", accent: "#6fa8f0", on: "#0d1117", warn: "#f28b82", plate: "#23262f",
+    levels: ["#2c4a4b", "#385a50", "#4a6955", "#627658", "#7c7f5a", "#8f7856", "#996757"],
+    blank: "#353a45", path: "#a08a55", pathInk: "#f5dc96", grass: "#8fbf8b", pebble: "#d9c284", rock: "#8b8a86", leaf: ["#5aa17a", "#86b365", "#4f9d96"], trunk: "#a47c58", stone: "#6d5e53", seam: "rgba(0,0,0,.38)", edge: "rgba(0,0,0,.45)",
+    body: ["#b794f0", "#ffffff", "#ffc14d", "#ff8cc0", "#6d55a0"], bodyInk: ["#1b1030", "#5b3a96", "#3d2500", "#4a0f2d", "#120a22"], player: "#58b0ff", heat: ["#343945", "#e8853a"], chest: "#e5b04a", chestInk: "#2b1a00", shapes: { box: "#5f7ea3", wedge: "#d39a45", slant: "#cf7467", cross: "#a183cc" }, shade: [0.62, 0.80] },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const setFont = (ctx, size, bold) => { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; };
+const rgb = c => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
+const mixes = new Map();
+function mix(a, b, f) {                // a colour between a and b
+  const k = a + b + f;
+  if (!mixes.has(k)) { const p = rgb(a), q = rgb(b); mixes.set(k, "#" + p.map((v, i) => Math.round(v + (q[i] - v) * f).toString(16).padStart(2, "0")).join("")); }
+  return mixes.get(k);
+}
+const dim = (c, f) => mix("#000000", c, f);
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+function T(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 11.5, o.bold);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function para(ctx, s, x, y, w, o) {    // a paragraph, wrapped to a width; returns the y under it
+  setFont(ctx, o.size || 11.5, o.bold);
+  const lh = o.lh || 14; let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T(ctx, line, x, y + lh / 2, o); y += lh; line = word; } else line = next;
+  }
+  if (line) { T(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
+}
+function shape(ctx, pts, fill, stroke, width) {
+  ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.lineJoin = "round"; ctx.stroke(); }
+}
+function poly(ctx, pts, colour, width, dash) {
+  ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.setLineDash(dash || []);
+  ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = "butt";
+}
+const disc = (ctx, x, y, r, fill, stroke, w) => { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w || 1; ctx.stroke(); } };
+
+// The view: the map seen from one of four sides.
+function makeView(ox, oy, tw, turn) {
+  const th = tw / 2, zp = tw * 0.61, sc = tw * 0.7071;
+  const to = [(x, y) => [x, y], (x, y) => [N - y, x], (x, y) => [N - x, N - y], (x, y) => [y, N - x]][turn];
+  const back = [(a, b) => [a, b], (a, b) => [b, N - a], (a, b) => [N - a, N - b], (a, b) => [N - b, a]][turn];
+  const flat = (a, b, z) => [ox + (a - b) * tw / 2, oy + (a + b) * th / 2 - z * zp];
+  return { ox, oy, tw, th, zp, sc, to, back, flat, at: (x, y, z) => { const p = to(x, y); return flat(p[0], p[1], z); } };
+}
+const FLAT = { base: new Int8Array(NN), up: new Int8Array(NN).fill(-1), onPath: new Int16Array(NN).fill(-1) };
+// Paint the map M. o.top(t): the colour of a tile; o.face(t, u, d): the colour of a wall; o.gaps: leave the walls out;
+// o.over(t, mid, quad): anything to add on a tile; o.things: bodies, trees, chests and pins, each with x, y, z, r and paint.
+function drawMap(ctx, pal, V, M, o) {
+  const rows = Array.from({ length: 2 * N - 1 }, () => []);
+  for (const q of o.things || []) {
+    const p = V.to(q.x, q.y), r = q.r || 0;
+    q.a = p[0]; q.b = p[1];
+    let i = Math.min(N - 1, p[0] | 0), j = Math.min(N - 1, p[1] | 0);
+    const i1 = Math.min(N - 1, (p[0] + r) | 0), j1 = Math.min(N - 1, (p[1] + r) | 0), low = (a, b) => { const w = V.back(a, b); return ground(M, Math.min(w[0], N - 1e-6), Math.min(w[1], N - 1e-6)) <= q.z + 0.12; };
+    let d = i + j;                     // over the edge of a lower tile in front: painted after that tile
+    if (i1 > i && low(p[0] + r, p[1])) d++;
+    if (j1 > j && low(p[0], p[1] + r)) d++;
+    rows[Math.min(d, 2 * N - 2)].push(q);
+  }
+  const lv = (t, a, b) => { const w = V.back(a, b); return corner(M, t, w[0] - t % N, w[1] - (t / N | 0)); };
+  const rim = o.gaps ? null : -0.8;
+  for (let d = 0; d < 2 * N - 1; d++) {
+    for (let i = Math.max(0, d - N + 1); i <= Math.min(N - 1, d); i++) {
+      const j = d - i, c = V.back(i + 0.5, j + 0.5), t = at(c[0] | 0, c[1] | 0);
+      const l = [lv(t, i, j), lv(t, i + 1, j), lv(t, i + 1, j + 1), lv(t, i, j + 1)];
+      const quad = [V.flat(i, j, l[0] * LEVEL), V.flat(i + 1, j, l[1] * LEVEL), V.flat(i + 1, j + 1, l[2] * LEVEL), V.flat(i, j + 1, l[3] * LEVEL)];
+      // the two walls that face the viewer: right (towards i + 1) and left (towards j + 1)
+      for (let k = 0; k < 2; k++) {
+        const ni = i + 1 - k, nj = j + k, h0 = k ? l[3] : l[1], h1 = l[2], c0 = k ? [i, j + 1] : [i + 1, j], c1 = [i + 1, j + 1];
+        let u = -1, b0 = rim, b1 = rim;
+        if (ni < N && nj < N) { const w = V.back(ni + 0.5, nj + 0.5); u = at(w[0] | 0, w[1] | 0); b0 = lv(u, c0[0], c0[1]); b1 = lv(u, c1[0], c1[1]); }
+        if (o.gaps) { b0 = h0 - 0.3; b1 = h1 - 0.3; }
+        if (b0 >= h0 && b1 >= h1) continue;
+        b0 = Math.min(b0, h0); b1 = Math.min(b1, h1);
+        const col = o.face ? o.face(t, u, k) : null, fill = dim(col || o.top(t), pal.shade[k]);
+        const pts = [V.flat(c0[0], c0[1], h0 * LEVEL), V.flat(c1[0], c1[1], h1 * LEVEL), V.flat(c1[0], c1[1], b1 * LEVEL), V.flat(c0[0], c0[1], b0 * LEVEL)];
+        shape(ctx, pts, fill, pal.edge, 0.6);
+        if (o.seams) for (let L = Math.floor(Math.max(b0, b1)) + 1; L < Math.min(h0, h1); L++) { const p = V.flat(c0[0], c0[1], L * LEVEL), q = V.flat(c1[0], c1[1], L * LEVEL); seg(ctx, p[0], p[1], q[0], q[1], pal.seam, 1); }
+      }
+      const top = o.top(t), slope = l[0] + l[1] - l[2] - l[3], tilt = l[0] + l[3] - l[1] - l[2];
+      shape(ctx, quad, M.up[t] < 0 ? top : slope > 0 || tilt > 0 ? mix(top, "#ffffff", slope > 0 ? 0.16 : 0.08) : dim(top, 0.88), pal.edge, 0.7);
+      if (M.up[t] >= 0 && !o.plain) for (const f of [0.25, 0.5, 0.75]) {      // rungs across a ramp, so that a slope reads as one
+        const alongI = l[0] !== l[1], p = alongI ? [i + f, j + 0.12] : [i + 0.12, j + f], q = alongI ? [i + f, j + 0.88] : [i + 0.88, j + f], z = LEVEL * (l[0] + (alongI ? (l[1] - l[0]) : (l[3] - l[0])) * f);
+        const a = V.flat(p[0], p[1], z), b = V.flat(q[0], q[1], z); seg(ctx, a[0], a[1], b[0], b[1], pal.edge, 1.1);
+      }
+      if (o.over) o.over(t, V.flat(i + 0.5, j + 0.5, LEVEL * (l[0] + l[2]) / 2), quad, i, j);
+    }
+    rows[d].sort((p, q) => p.a + p.b - q.a - q.b || p.z - q.z);
+    for (const q of rows[d]) { const p = V.flat(q.a, q.b, q.z); q.paint(p[0], p[1], q); }
+  }
+}
+// Things that stand on the map, all shapes of this page's own.
+function hidden(V, M, x, y, z) {                 // does higher ground in front cover this point?
+  const p = V.to(x, y);
+  for (let f = 0.1; f < 5; f += 0.1) { if (p[0] + f >= N || p[1] + f >= N) return false; const w = V.back(p[0] + f, p[1] + f); if ((ground(M, w[0], w[1]) - z) * V.zp > f * V.th) return true; }
+  return false;
+}
+function pin(ctx, pal, V, M, t, letter) {
+  const x = t % N + 0.5, y = (t / N | 0) + 0.5, k = V.tw / 42, z = ground(M, x, y), behind = hidden(V, M, x, y, z);
+  return { x, y, z, r: 0.1, paint: (px, py) => {
+    if (behind) {                                // drawn dashed: the point is behind a wall
+      const r = Math.max(8, 10 * k);
+      seg(ctx, px, py, px, py - 24 * k, pal.ink, 1.4, [2, 3]);
+      ctx.setLineDash([3, 2.5]); disc(ctx, px, py - 30 * k, r, pal.plate, pal.accent, 1.6); ctx.setLineDash([]);
+      T(ctx, letter, px, py - 29.5 * k, { size: Math.max(11, 13 * k), bold: true, color: pal.accent, align: "center" });
+      return;
+    }
+    seg(ctx, px, py, px, py - 24 * k, pal.ink, 2);
+    disc(ctx, px, py, 2.5 * k, pal.ink);
+    disc(ctx, px, py - 30 * k, Math.max(8, 10 * k), pal.accent, pal.plate, 1.5);
+    T(ctx, letter, px, py - 29.5 * k, { size: Math.max(11, 13 * k), bold: true, color: pal.on, align: "center" });
+  } };
+}
+function prop(ctx, pal, V, M, p) {
+  return { x: p.x, y: p.y, z: ground(M, p.x, p.y), r: 0.15, paint: (px, py) => {
+    const u = V.tw / 42 * p.size;
+    if (p.tree) {
+      const c = pal.leaf[p.shape % 3], h = 15 + (p.shape >> 3) % 8;
+      seg(ctx, px, py, px, py - 9 * u, pal.trunk, 2.4 * u);
+      ctx.beginPath(); ctx.ellipse(px, py - (7 + h / 2) * u, 6.2 * u, h * 0.62 * u, 0, 0, 7); ctx.fillStyle = dim(c, 0.78); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(px - 1.6 * u, py - (8 + h / 2) * u, 4 * u, h * 0.48 * u, 0, 0, 7); ctx.fillStyle = c; ctx.fill();
+    } else {
+      const w = 6.5 * u, g = (p.shape % 5) * 0.5 * u;
+      shape(ctx, [[px - w, py + 1.5 * u], [px - w * 0.7, py - 5 * u - g], [px + w * 0.15, py - 7.5 * u], [px + w * 0.95, py - 3 * u - g], [px + w, py + 1.5 * u], [px, py + 3 * u]], dim(pal.rock, 0.8), pal.edge, 0.8);
+      shape(ctx, [[px - w, py + 1.5 * u], [px - w * 0.7, py - 5 * u - g], [px + w * 0.15, py - 7.5 * u], [px - w * 0.05, py - 1.5 * u]], pal.rock);
+    }
+  } };
+}
+function chestShape(ctx, pal, px, py, u) {
+  const w = 7 * u, h = 6 * u;
+  shape(ctx, [[px - w, py - 3 * u], [px, py], [px, py - h], [px - w, py - h - 3 * u]], pal.chest, pal.chestInk, 0.9);
+  shape(ctx, [[px + w, py - 3 * u], [px, py], [px, py - h], [px + w, py - h - 3 * u]], dim(pal.chest, 0.75), pal.chestInk, 0.9);
+  shape(ctx, [[px - w, py - h - 3 * u], [px, py - h], [px + w, py - h - 3 * u], [px, py - h - 6.5 * u]], mix(pal.chest, "#ffffff", 0.3), pal.chestInk, 0.9);
+  seg(ctx, px - w * 0.5, py - 1.5 * u, px - w * 0.5, py - 1.5 * u - h, pal.chestInk, 1.4);
+}
+function chest(ctx, pal, V, M, c, lost) {
+  return { x: c.x, y: c.y, z: ground(M, c.x, c.y), r: 0.15, paint: (px, py) => {
+    const u = Math.max(0.75, V.tw / 42);
+    chestShape(ctx, pal, px, py + 2 * u, u);
+    if (lost) lostMark(ctx, pal, px, py - 19 * u, 5.5 * u);
+  } };
+}
+function lostMark(ctx, pal, x, y, r) {           // no walk leads here: a crossed disc
+  disc(ctx, x, y, r + 1.5, pal.plate, pal.warn, 1.6);
+  seg(ctx, x - r * 0.55, y - r * 0.55, x + r * 0.55, y + r * 0.55, pal.warn, 2); seg(ctx, x - r * 0.55, y + r * 0.55, x + r * 0.55, y - r * 0.55, pal.warn, 2);
+}
+// A body: a ball whose fill and mark both show its state.
+function ball(ctx, pal, x, y, r, st) {
+  disc(ctx, x, y, r, pal.body[st], pal.bodyInk[st], st === ST.WALL ? 1.6 : 1);
+  if (st === ST.WALL) seg(ctx, x - r * 0.5, y, x + r * 0.5, y, pal.bodyInk[st], 1.6);
+  else if (st === ST.CLIMB) shape(ctx, [[x, y - r * 0.6], [x + r * 0.55, y + r * 0.35], [x - r * 0.55, y + r * 0.35]], pal.bodyInk[st]);
+  else if (st === ST.BODY) disc(ctx, x, y, r * 0.32, pal.bodyInk[st]);
+}
+function hero(ctx, pal, V, M, t) {
+  const x = t % N + 0.5, y = (t / N | 0) + 0.5;
+  return { x, y, z: ground(M, x, y), r: 0.25, paint: (px, py) => {
+    const u = V.tw / 42;
+    shape(ctx, [[px - 6 * u, py + 1 * u], [px + 6 * u, py + 1 * u], [px + 3.6 * u, py - 12 * u], [px - 3.6 * u, py - 12 * u]], pal.player, pal.plate, 1);
+    disc(ctx, px, py - 16 * u, 5 * u, pal.player, pal.plate, 1);
+  } };
+}
+function heroFlag(ctx, pal, V, M, t, top) {      // drawn last, so the player can be found under a pile
+  const p = V.at(t % N + 0.5, (t / N | 0) + 0.5, ground(M, t % N + 0.5, (t / N | 0) + 0.5)), y = Math.min(p[1] - 38, top - 12);
+  seg(ctx, p[0], p[1] - 20 * V.tw / 42, p[0], y + 7, pal.player, 1.6, [3, 2]);
+  setFont(ctx, 11.5, true);
+  const w = ctx.measureText("player").width + 12;
+  ctx.beginPath(); ctx.roundRect(p[0] - w / 2, y - 8, w, 16, 4); ctx.fillStyle = pal.player; ctx.fill();
+  T(ctx, "player", p[0], y + 0.5, { bold: true, color: themeName() === "dark" ? "#0d1117" : "#ffffff", align: "center" });
+}
+function hatch(ctx, quad, colour) {              // three strokes across a tile
+  const m = (p, q, f) => [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f];
+  for (const f of [0.25, 0.5, 0.75]) { const a = m(quad[0], quad[1], f), b = m(quad[3], quad[2], f); seg(ctx, a[0], a[1], b[0], b[1], colour, 1); }
+}
+
+// ---------------------------------------------------------------------------
+// The picture of each step: the map, then up to four small blocks of text and charts in its empty corners.
+// ---------------------------------------------------------------------------
+const lineOn = (ctx, pal, s, x, y, w, o) => T(ctx, s, x, y, { color: pal.ink, max: w, ...(o || {}) });
+function headed(ctx, pal, title, x, y, w) { T(ctx, title, x, y + 7, { bold: true, color: pal.ink, max: w }); return y + 17; }
+function rowsOf(ctx, pal, rows, x, y, w) {       // label on the left, number on the right
+  for (const [a, b, mark] of rows) {
+    let x0 = x;
+    if (mark) { mark(x + 7, y + 7); x0 += 20; }
+    setFont(ctx, 11.5, true); const nw = ctx.measureText(b).width;
+    T(ctx, a, x0, y + 7, { color: pal.muted, max: w - (x0 - x) - nw - 6 });
+    T(ctx, b, x + w, y + 7, { bold: true, color: pal.ink, align: "right" });
+    y += 15;
+  }
+  return y;
+}
+function bars(ctx, pal, vals, x, y, w, h, on, label) {
+  const top = Math.max(...vals), bw = w / vals.length;
+  vals.forEach((v, i) => {
+    const bh = (h - 26) * v / top, x0 = x + i * bw + 1.5;
+    ctx.fillStyle = i === on ? pal.accent : mix(pal.muted, pal.bg, 0.55); ctx.fillRect(x0, y + h - 13 - bh, bw - 3, bh);
+    if (i === on || i === 0) T(ctx, String(v), x0 + bw / 2 - 1.5, y + h - 20 - bh, { size: 11, bold: i === on, color: pal.ink, align: "center" });
+    if (i % 5 === 0 || i === on) T(ctx, label(i), x0 + bw / 2 - 1.5, y + h - 5, { size: 11, bold: i === on, color: i === on ? pal.ink : pal.muted, align: "center" });
+  });
+}
+function profile(ctx, pal, D, x, y, w, h) {      // the heights along the path
+  const p = D.P.path, n = p.length, y0 = y + h - 13, hs = [];
+  p.forEach((t, i) => { const d = i < n - 1 ? dirOf(t, p[i + 1]) : i ? dirOf(p[i - 1], t) : 0, a = i ? side(D.M, t, (dirOf(p[i - 1], t) + 2) % 4)[0] : D.M.base[t], b = side(D.M, t, d)[0]; hs.push([i, a], [i + 1, b]); });
+  const px = v => x + 9 + v / n * (w - 9), py = v => y0 - v / 5 * (h - 20);
+  for (let v = 0; v <= 5; v++) seg(ctx, x + 9, Math.round(py(v)) + 0.5, x + w, Math.round(py(v)) + 0.5, pal.line, 1);
+  T(ctx, "5", x + 5, py(5), { size: 11, color: pal.muted, align: "right" }); T(ctx, "0", x + 5, py(0), { size: 11, color: pal.muted, align: "right" });
+  shape(ctx, [[px(0), y0], ...hs.map(q => [px(q[0]), py(q[1])]), [px(n), y0]], mix(pal.path, pal.bg, 0.2));
+  poly(ctx, hs.map(q => [px(q[0]), py(q[1])]), pal.pathInk, 2);
+  T(ctx, "A", px(0), y + h - 4, { size: 11, bold: true, color: pal.accent }); T(ctx, "B", x + w, y + h - 4, { size: 11, bold: true, color: pal.accent, align: "right" });
+}
+function timeline(ctx, pal, D, P, x, y, w, h) {  // how many are beside the player, tick by tick
+  const y0 = y + h - 14, C = D.C, px = k => x + k / TICKS * w, py = v => y0 - v / C.n * (h - 22);
+  seg(ctx, x, y0 + 0.5, x + w, y0 + 0.5, pal.muted, 1); seg(ctx, x, py(C.n), x + w, py(C.n), pal.line, 1);
+  const curve = (a, colour, width, dash) => { const pts = []; for (let k = 0; k <= TICKS; k += 5) pts.push([px(k), py(a[k])]); poly(ctx, pts, colour, width, dash); };
+  if (D.before) curve(D.before.near, pal.muted, 1.5, [2, 3]);
+  if (C.mode === 0) curve(C.count[ST.WALL].map((v, k) => v + C.count[ST.WAIT][k]), pal.warn, 1.6, [5, 3]);
+  curve(C.near, pal.accent, 2.4);
+  seg(ctx, px(P.tick), y + 6, px(P.tick), y0, pal.ink, 1.2);
+  T(ctx, "tick 0", x, y + h - 5, { size: 11, color: pal.muted }); T(ctx, String(TICKS), x + w, y + h - 5, { size: 11, color: pal.muted, align: "right" });
+  if (P.tick > 60 && P.tick < 205) T(ctx, String(P.tick), px(P.tick), y + h - 5, { size: 11, bold: true, color: pal.ink, align: "center" });
+  T(ctx, String(C.n), x, py(C.n) + 7, { size: 11, color: pal.muted });
+}
+const key = (ctx, pal, kind) => (x, y) => (kind === "path" ? poly(ctx, [[x - 7, y], [x + 7, y]], pal.pathInk, 2.6) : kind === "now" ? poly(ctx, [[x - 7, y], [x + 7, y]], pal.accent, 2.4) : kind === "wall" ? poly(ctx, [[x - 7, y], [x + 7, y]], pal.warn, 1.6, [5, 3]) : poly(ctx, [[x - 7, y], [x + 7, y]], pal.muted, 1.5, [2, 3]));
+
+function paintStep(ctx, pal, D, P, V, corners) {
+  const s = P.step, M = D.M, things = [], k = V.tw / 42, small = { size: V.tw < 36 ? 9 : 11, align: "center", bold: true };
+  const levelTop = t => pal.levels[M.base[t]];
+  const onPath = t => D.P.closed && M.onPath[t] >= 0;
+  const pathLine = m => {                        // drawn in pieces, tile by tile, so walls in front can hide it
+    return (t, mid, quad) => {
+      const i = M.onPath[t]; if (i < 0) return;
+      const piece = u => { const d = dirOf(t, u), c = side(m, t, d), x = t % N + 0.5 + DIRS[d][0] * 0.5, y = (t / N | 0) + 0.5 + DIRS[d][1] * 0.5, q = V.at(x, y, LEVEL * (c[0] + c[1]) / 2); poly(ctx, [mid, q], pal.pathInk, 2.6 * Math.max(0.8, k)); };
+      if (i) piece(D.P.path[i - 1]);
+      if (i < D.P.path.length - 1) piece(D.P.path[i + 1]);
+    };
+  };
+  const xray = () => {                           // the path and the two points again, faint, where walls hide them
+    const pts = []; D.P.path.forEach((t, i) => { const x = t % N + 0.5, y = (t / N | 0) + 0.5; if (i) { const u = D.P.path[i - 1], d = dirOf(t, u), q = side(M, t, d); pts.push(V.at(x + DIRS[d][0] * 0.5, y + DIRS[d][1] * 0.5, LEVEL * (q[0] + q[1]) / 2)); } pts.push(V.at(x, y, ground(M, x, y))); });
+    poly(ctx, pts, pal.pathInk, 1.4, [2, 4]);
+    for (const [t, l] of [[D.P.A, "A"], [D.P.B, "B"]]) { const q = pin(ctx, pal, V, M, t, l), p = V.at(q.x, q.y, q.z); q.paint(p[0], p[1]); }
+  };
+  const c = corners;
+  if (s === S.GRID || s === S.PATH) {
+    const cost = t => D.P.cost[t], path = s === S.PATH, line = pathLine(FLAT);
+    things.push(pin(ctx, pal, V, FLAT, D.P.A, "A"), pin(ctx, pal, V, FLAT, D.P.B, "B"));
+    drawMap(ctx, pal, V, FLAT, {
+      top: t => (!path ? ((t % N + (t / N | 0)) % 2 ? pal.blank : mix(pal.blank, pal.bg, 0.35)) : onPath(t) ? pal.path : P.inside && D.P.closed[t] ? mix(pal.blank, pal.accent, 0.28) : mix(pal.blank, pal.levels[TOP], Math.min(1, (cost(t) - 1) / 60) * 0.85)), things,
+      over: (t, mid, quad) => {
+        if (path) { if (P.inside) T(ctx, String(cost(t)), mid[0], mid[1], { ...small, bold: onPath(t), color: pal.ink }); else line(t, mid, quad); }
+        else if (P.inside && (t < N || t % N === 0)) T(ctx, t < N ? String(t % N) : String(t / N | 0), mid[0], mid[1], { ...small, color: pal.muted });
+      } });
+    if (!path) {
+      c.push(["The grid", (x, y, w) => rowsOf(ctx, pal, [["Tiles", N + " × " + N + " = " + NN], ["A stands on", "column " + D.P.A % N + ", row " + (D.P.A / N | 0)], ["B stands on", "column " + D.P.B % N + ", row " + (D.P.B / N | 0)]], x, y, w)],
+        null, ["From A to B", (x, y, w) => rowsOf(ctx, pal, [["Shortest path", D.P.shortest + " tiles"], ["Paths that short", fmt(D.ways)]], x, y, w)]);
+    } else {
+      c.push(["The path", (x, y, w) => rowsOf(ctx, pal, [["Its length", D.P.path.length + " tiles"], ["Shortest possible", D.P.shortest + " tiles"], ["Cost paid", fmt(D.P.total + cost(D.P.A))], ["Tiles the search opened", String(D.P.opened)]], x, y, w)],
+        ["Cost of a tile", (x, y, w) => {
+          for (let i = 0; i < 40; i++) { ctx.fillStyle = mix(pal.blank, pal.levels[TOP], Math.min(1, i / 23) * 0.85); ctx.fillRect(x + i * w / 40, y + 1, w / 40 + 0.5, 11); }
+          T(ctx, "1, cheap", x, y + 21, { size: 11, color: pal.muted }); T(ctx, "40 or more", x + w, y + 21, { size: 11, color: pal.muted, align: "right" });
+          return P.inside ? rowsOf(ctx, pal, [["Opened by the search", "", (a, b) => shape(ctx, [[a - 7, b - 5], [a + 7, b - 5], [a + 7, b + 5], [a - 7, b + 5]], mix(pal.blank, pal.accent, 0.28), pal.edge)]], x, y + 31, w) : y + 28;
+        }],
+        ["Length at winding 0 to 10", (x, y, w) => { bars(ctx, pal, D.lengths, x, y, w, 78, P.wind, String); return y + 78; }]);
+    }
+    return;
+  }
+  if (s <= S.WALLS) {
+    const line = pathLine(M), walls = s === S.WALLS;
+    const kind = new Map(D.W.list.map(w => [w.t + "|" + w.u, w.shape]));
+    drawMap(ctx, pal, V, M, {
+      top: levelTop, plain: !walls && P.inside, gaps: !walls, seams: walls && !P.inside, things,
+      face: walls ? (t, u) => (P.inside ? (u < 0 ? pal.blank : pal.shapes[kind.get(Math.min(t, u) + "|" + Math.max(t, u))]) : pal.stone) : null,
+      over: (t, mid, quad) => {
+        if (!walls && P.inside) {
+          T(ctx, String(M.base[t]) + (M.up[t] >= 0 ? "½" : ""), mid[0], mid[1], { ...small, color: themeName() === "dark" ? "#ffffff" : pal.ink });
+          if (M.entry[t] >= 0) { const d = M.entry[t], q = side(M, t, (d + 2) % 4), e = V.at(t % N + 0.5 - DIRS[d][0] * 0.42, (t / N | 0) + 0.5 - DIRS[d][1] * 0.42, LEVEL * (q[0] + q[1]) / 2); disc(ctx, e[0], e[1], 2, onPath(t) ? pal.pathInk : pal.ink); }
+        } else line(t, mid, quad);
+      } });
+    xray();
+    const tally = path => { const n = [0, 0, 0, 0, 0]; for (let t = 0; t < NN; t++) if ((M.onPath[t] >= 0) === path) n[M.how[t]]++; return n; };
+    if (!walls) {
+      const a = tally(true), b = tally(false);
+      c.push(["On the path", (x, y, w) => rowsOf(ctx, pal, [["Straight", String(a[0])], ["Up, a ramp", String(a[1])], ["Down, a ramp", String(a[2])]], x, y, w)],
+        ["Off the path", (x, y, w) => rowsOf(ctx, pal, [["Straight", String(b[0])], ["A ramp, up or down", b[1] + " + " + b[2]], ["A cliff, up or down", b[3] + " + " + b[4]]], x, y, w)],
+        ["Level along the path", (x, y, w) => { profile(ctx, pal, D, x, y, w, 78); return y + 78; }],
+        ["Level of a tile", (x, y, w) => { const bw = w / pal.levels.length; pal.levels.forEach((l, i) => { ctx.fillStyle = l; ctx.fillRect(x + i * bw, y + 2, bw, 13); T(ctx, String(i), x + (i + 0.5) * bw, y + 24, { size: 11, color: pal.muted, align: "center" }); });
+          return P.inside ? para(ctx, "A dot marks the side a tile was entered from.", x, y + 34, w, { size: 11, color: pal.muted }) : y + 32; }]);
+    } else {
+      const n = { box: 0, wedge: 0, slant: 0, cross: 0 }; D.W.list.forEach(w => n[w.shape]++);
+      const high = D.W.list.reduce((m, w) => Math.max(m, w.high), 0);
+      const icon = f => (x, y) => { const q = { box: [[-6, -5], [6, -5], [6, 5], [-6, 5]], wedge: [[-6, -5], [6, 5], [-6, 5]], slant: [[-6, -5], [6, -1], [6, 5], [-6, 5]], cross: [[-6, -5], [6, 5], [6, -5], [-6, 5]] }[f]; shape(ctx, q.map(p => [x + p[0], y + p[1]]), pal.shapes[f], pal.ink, 0.8); };
+      c.push(["Sides between two tiles", (x, y, w) => rowsOf(ctx, pal, [["They meet", String(D.W.flush)], ["They need a wall", String(D.W.list.length)], ["Highest wall", plural(high, "level")]], x, y, w)], null,
+        ["Shapes the walls need", (x, y, w) => rowsOf(ctx, pal, [["Box", String(n.box), icon("box")], ["Wedge, one end at 0", String(n.wedge), icon("wedge")], ["Slanted edge", String(n.slant), icon("slant")]].concat(n.cross ? [["Crossed edges", String(n.cross), icon("cross")]] : []), x, y, w)]);
+    }
+    return;
+  }
+  // From here on the ground has its textures.
+  const crowd = s >= S.RUN, ground_ = t => (crowd ? mix(levelTop(t), pal.blank, 0.45) : levelTop(t));
+  const tex = (t, i) => ((hashString("tile" + t * 7 + "/" + i)) % 1000) / 1000;
+  const lost = t => D.walk.dist[t] < 0;
+  const heat = s === S.COST ? Math.max(1, ...D.Q.heat) : 1;
+  const over = (t, mid, quad) => {
+    const x0 = t % N, y0 = t / N | 0;
+    if (s === S.COST) { if (P.inside && D.Q.heat[t]) T(ctx, String(D.Q.heat[t]), mid[0], mid[1], { ...small, color: D.Q.heat[t] > heat * 0.55 ? "#1f2328" : pal.ink }); return; }
+    if (crowd && P.inside && t !== D.pl.t) {     // the inside of steps 7 to 9: the direction every tile gives, straight at the player
+      const cx = x0 + 0.5, cy = y0 + 0.5, dx = D.pl.t % N + 0.5 - cx, dy = (D.pl.t / N | 0) + 0.5 - cy, l = Math.sqrt(dx * dx + dy * dy), z = ground(M, cx, cy), f = (a, side_) => V.at(cx + (dx * a - dy * side_) / l, cy + (dy * a + dx * side_) / l, z);
+      poly(ctx, [f(-0.3, 0), f(0.3, 0)], pal.ink, 1.3); shape(ctx, [f(0.36, 0), f(0.12, 0.14), f(0.12, -0.14)], pal.ink); return;
+    }
+    if (s === S.CHESTS && P.inside) { if (!lost(t)) T(ctx, String(D.walk.dist[t]), mid[0], mid[1], { ...small, color: themeName() === "dark" ? "#ffffff" : pal.ink }); else hatch(ctx, quad, pal.warn); return; }
+    for (let i = 0; i < (crowd ? 3 : 5); i++) {
+      const x = x0 + 0.1 + 0.8 * tex(t, i), y = y0 + 0.1 + 0.8 * tex(t, i + 9), p = V.at(x, y, ground(M, x, y));
+      if (onPath(t)) { ctx.fillStyle = pal.pebble; ctx.fillRect(p[0] - 1, p[1] - 0.5, 2.2 * k, 1.3 * k); }
+      else { ctx.globalAlpha = crowd ? 0.4 : 0.75; seg(ctx, p[0], p[1], p[0] - 1.2 * k, p[1] - 3.4 * k, pal.grass, 1); seg(ctx, p[0], p[1], p[0] + 1.4 * k, p[1] - 3 * k, pal.grass, 1); ctx.globalAlpha = 1; }
+    }
+    if (s === S.CHESTS && lost(t)) hatch(ctx, quad, pal.seam);
+  };
+  if (!crowd) {
+    if (s === S.PROPS || !P.inside) for (const p of D.props.kept) things.push(prop(ctx, pal, V, M, p));
+    if (s === S.PROPS && P.inside) for (const p of D.props.out) things.push({ x: p.x, y: p.y, z: ground(M, p.x, p.y), r: 0.1, paint: (x, y) => dropMark(ctx, pal, x, y, p.why) });
+    if (s === S.CHESTS) for (const q of D.chests) things.push(chest(ctx, pal, V, M, q, lost(q.t)));
+  }
+  let highest = 1e9;
+  const br = R * V.sc;
+  if (isCrowd(s)) {
+    const C = D.C, o = P.tick * C.n;
+    things.push(hero(ctx, pal, V, M, D.pl.t));
+    const hx = D.pl.t % N + 0.5, hy = (D.pl.t / N | 0) + 0.5, hp = V.at(hx, hy, 0);
+    for (let i = 0; i < C.n; i++) {
+      const x = C.pos[(o + i) * 3], y = C.pos[(o + i) * 3 + 1], z = C.pos[(o + i) * 3 + 2], st = C.st[o + i];
+      const p = V.at(x, y, z);
+      if (Math.abs(p[0] - hp[0]) < 24) highest = Math.min(highest, p[1] - 2 * br);
+      things.push({ x, y, z, r: R, paint: (a, b) => {
+        const cy = b - R * V.zp;
+        if (P.inside) disc(ctx, a, cy, br * 0.5, pal.body[st], pal.bodyInk[st], 0.8); else ball(ctx, pal, a, cy, br, st);
+      } });
+    }
+  } else if (s === S.COST) {
+    things.push(hero(ctx, pal, V, M, D.pl.t));
+    if (!P.inside) for (const p of D.start) things.push({ x: p.x, y: p.y, z: ground(M, p.x, p.y), r: 0.1, paint: (a, b) => disc(ctx, a, b - 2.4 * k, 2.6 * k, pal.body[0], pal.bodyInk[0], 0.7) });
+  }
+  drawMap(ctx, pal, V, M, { top: t => (s === S.COST ? mix(pal.heat[0], pal.heat[1], Math.round(D.Q.heat[t] / heat * 20) / 20 * 0.85) : onPath(t) ? (crowd ? mix(pal.path, pal.blank, 0.25) : pal.path) : ground_(t)), face: () => (s === S.COST ? pal.blank : crowd ? mix(pal.stone, pal.blank, 0.25) : pal.stone), seams: s !== S.COST, over, things });
+  if (!crowd) xray();
+  if (crowd) heroFlag(ctx, pal, V, M, D.pl.t, highest);
+  if (s === S.PROPS) {
+    const kept = D.props.kept, trees = kept.filter(p => p.tree).length, why = { path: 0, ramp: 0, edge: 0, near: 0 };
+    D.props.out.forEach(p => why[p.why]++);
+    const m = w => (P.inside ? (x, y) => dropMark(ctx, pal, x, y, w) : null);
+    c.push(["Points thrown", (x, y, w) => rowsOf(ctx, pal, [["Thrown", String(P.props)], ["Trees", String(trees)], ["Rocks", String(kept.length - trees)]], x, y, w)], null,
+      ["Points dropped", (x, y, w) => rowsOf(ctx, pal, [["On the path", String(why.path), m("path")], ["On a ramp", String(why.ramp), m("ramp")], ["Near a tile's edge", String(why.edge), m("edge")], ["Close to a prop", String(why.near), m("near")]], x, y, w)]);
+  } else if (s === S.CHESTS) {
+    c.push(["Chests", (x, y, w) => rowsOf(ctx, pal, [["Placed", String(D.chests.length)], ["Reached by a walk", String(D.chests.length - D.lost), (a, b) => chestShape(ctx, pal, a, b + 6, 0.9)], ["Not reached", String(D.lost), (a, b) => lostMark(ctx, pal, a, b, 5)]], x, y, w)], null,
+      ["The walk from A", (x, y, w) => { y = rowsOf(ctx, pal, [["Tiles it reaches", String(D.walk.count)], ["Tiles it doesn't", String(NN - D.walk.count), (a, b) => { const q = [[a - 7, b - 5], [a + 7, b - 5], [a + 7, b + 5], [a - 7, b + 5]]; shape(ctx, q, pal.levels[4], pal.edge); hatch(ctx, q, P.inside ? pal.warn : pal.ink); }]], x, y, w);
+        return P.inside ? para(ctx, "On the tiles: steps from A.", x, y + 2, w, { size: 11, color: pal.muted }) : y; }]);
+  } else if (isCrowd(s)) {
+    const b = st => (x, y) => ball(ctx, pal, x, y, 6, st), n = D.now;
+    c.push(["At tick " + P.tick + " of " + TICKS, (x, y, w) => rowsOf(ctx, pal, [["Running", String(n[ST.RUN]), b(ST.RUN)], ["Waiting behind others", String(n[ST.WAIT]), b(ST.WAIT)], s === S.RUN ? ["Held at a wall", String(n[ST.WALL]), b(ST.WALL)] : ["Climbing a wall", String(n[ST.CLIMB]), b(ST.CLIMB)], [s === S.PILE ? "On or up another body" : "On top of another body", String(n[ST.BODY]), b(ST.BODY)]], x, y, w)], null,
+      ["Bodies over time", (x, y, w) => { timeline(ctx, pal, D, P, x, y, w, 80); return y + 80; }],
+      ["Lines of the chart", (x, y, w) => rowsOf(ctx, pal, [["Beside the player", String(D.near), key(ctx, pal, "now")]].concat(s === S.RUN ? [["At a wall or waiting", String(n[ST.WALL] + n[ST.WAIT]), key(ctx, pal, "wall")]] : [["The same in step " + s, String(D.nearBefore), key(ctx, pal, "before")]]), x, y, w)]);
+  } else {
+    const sum = D.Q.total, big = Math.log10(Math.max(sum, D.maxTests, 10));
+    const bar = (label, v, colour) => (x, y, w) => { T(ctx, label, x, y + 6, { color: pal.muted, max: w }); const l = Math.max(2, (w - 52) * Math.log10(Math.max(v, 1)) / big); ctx.fillStyle = colour; ctx.fillRect(x, y + 14, l, 10); T(ctx, fmt(v), x + l + 5, y + 19.5, { bold: true, color: pal.ink }); return y + 29; };
+    c.push(["Searches", (x, y, w) => rowsOf(ctx, pal, [["Enemies", String(D.C.n), (a, b) => disc(ctx, a, b, 3, pal.body[0], pal.bodyInk[0], 0.7)], ["Find a route", String(D.Q.found)], ["Find none", String(D.C.n - D.Q.found)]], x, y, w)],
+      ["Searches that open a tile", (x, y, w) => { for (let i = 0; i <= 20; i++) { ctx.fillStyle = mix(pal.heat[0], pal.heat[1], i / 20 * 0.85); ctx.fillRect(x + i * w / 21, y + 1, w / 21 + 0.5, 11); } T(ctx, "0", x, y + 21, { size: 11, color: pal.muted }); T(ctx, fmt(heat), x + w, y + 21, { size: 11, color: pal.muted, align: "right" }); return y + 28; }],
+      ["One decision each (log scale)", (x, y, w) => bar("A direction each", D.C.n, pal.accent)(x, bar("A search each: tiles opened", sum, pal.heat[1])(x, y, w), w)],
+      ["Physics, in one tick", (x, y, w) => bar("At the busiest tick", D.maxTests, pal.muted)(x, bar("Pairs tested, on average", D.meanTests, pal.muted)(x, y, w), w)]);
+  }
+}
+function dropMark(ctx, pal, x, y, why) {         // a dropped point: a letter for the reason
+  disc(ctx, x, y, 6, pal.plate, pal.warn, 1.2);
+  T(ctx, { path: "p", ramp: "r", edge: "e", near: "n" }[why], x, y, { size: 10.5, bold: true, color: pal.warn, align: "center" });
+}
+const WIDE_H = 450, NARROW_H = 470;
+function draw(canvas, P, o) {
+  const t1 = performance.now(), pal = palette(), narrow = !!o.narrow, width = narrow ? 372 : 700, D = derive(P), s = P.step;
+  const go = ctx => {
+    const corners = [], tw = narrow ? 25.8 : 42, V = makeView(width / 2, narrow ? 84 : 116, tw, P.turn);
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    paintStep(ctx, pal, D, P, V, corners);
+    const pad = narrow ? 6 : 10;
+    T(ctx, "Seed “" + P.seed + "”" + (s === S.GRID ? "" : s === S.PATH ? " · winding " + P.wind : s < S.RUN ? " · hills " + P.hills + "%" : " · player " + (D.pl.none ? "halfway along the path, no wall top here" : SPOTS[P.spot][1])), pad, 13, { size: 12, bold: true, color: pal.ink, max: width * 0.7 });
+    T(ctx, "step " + (s + 1) + " of " + STEPS.length, width - pad, 13, { size: 12, color: pal.muted, align: "right" });
+    if (!narrow) {                     // top left, top right, bottom left, bottom right
+      const w = 178, spots = [[pad, 30], [width - pad - w, 30], [pad, 348], [width - pad - w, 348]];
+      corners.forEach((c, i) => { if (c) c[1](spots[i][0], headed(ctx, pal, c[0], spots[i][0], spots[i][1], w), w); });
+      return;
+    }
+    let y = 282; const list = corners.filter(Boolean), w = 172;
+    for (let i = 0; i < list.length; i += 2) y = Math.max(...[0, 1].map(j => (list[i + j] ? list[i + j][1](pad + j * (w + 16), headed(ctx, pal, list[i + j][0], pad + j * (w + 16), y, w), w) : 0))) + 8;
+  };
+  canvas.width = width; canvas.height = narrow ? NARROW_H : WIDE_H;
+  go(canvas.getContext("2d"));
+  return { D, ms: performance.now() - t1 };
+}
+function drawMini(canvas, seedText) {
+  const pal = palette(), P = { ...state, seed: seedText, step: S.PROPS, inside: false }, D = derive(P);
+  canvas.width = 300; canvas.height = 196;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 300, 196);
+  paintStep(ctx, pal, D, P, makeView(150, 46, 20.6, state.turn), []);
+  return D;
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend and inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 56; c.height = 40; c.style.width = "28px"; c.style.height = "20px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2);
+  draw_(ctx, pal);
+  li.append(c, el("span", text));
+  return li;
+}
+function renderSide(D) {
+  const box_ = $("side"), s = state.step, P = state;
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend");
+  const add = (fn, text) => lg.append(legendItem(fn, text));
+  const tile = (ctx, pal, colour) => shape(ctx, [[14, 3], [26, 9], [14, 15], [2, 9]], colour, pal.edge, 0.8);
+  if (s < S.RUN) add((ctx, pal) => { disc(ctx, 14, 9, 7.5, pal.accent); T(ctx, "A", 14, 9.5, { size: 11, bold: true, color: pal.on, align: "center" }); }, "The two points, A and B");
+  if (s >= S.HEIGHT && s < S.RUN) add((ctx, pal) => { ctx.setLineDash([3, 2.5]); disc(ctx, 14, 9, 7.5, pal.plate, pal.accent, 1.6); ctx.setLineDash([]); T(ctx, "A", 14, 9.5, { size: 11, bold: true, color: pal.accent, align: "center" }); }, "A point behind a wall");
+  if (s === S.PATH) { add((ctx, pal) => tile(ctx, pal, mix(pal.blank, pal.levels[TOP], 0.7)), "A tile that costs more"); if (P.inside) add((ctx, pal) => tile(ctx, pal, mix(pal.blank, pal.accent, 0.28)), "A tile the search opened"); }
+  if (s >= S.PATH && s !== S.COST) add((ctx, pal) => { tile(ctx, pal, s > S.PATH && s < S.PROPS ? pal.levels[2] : pal.path); if (s < S.PROPS) poly(ctx, [[8, 12], [20, 6]], pal.pathInk, 2.5); }, "The path");
+  if (s >= S.HEIGHT && s !== S.COST) add((ctx, pal) => { shape(ctx, [[14, 3], [26, 6], [14, 14], [2, 11]], pal.levels[3], pal.edge, 0.8); for (const f of [0.3, 0.6]) seg(ctx, 14 - 11 * f, 4 + 7 * f, 25 - 10 * f, 6.5 + 6 * f, pal.edge, 1); }, "A ramp of one level");
+  if (s === S.WALLS && P.inside) for (const [k, t] of [["box", "Box: both ends alike"], ["wedge", "Wedge: one end meets"], ["slant", "Slanted: ends differ"], ["cross", "Crossed: each side higher at one end"]]) if (k !== "cross" || D.W.list.some(w => w.shape === k)) add((ctx, pal) => { ctx.fillStyle = pal.shapes[k]; ctx.fillRect(5, 3, 18, 13); }, t);
+  if (s === S.PROPS && P.inside) for (const [k, t] of [["path", "Dropped: on the path"], ["ramp", "Dropped: on a ramp"], ["edge", "Dropped: near a tile's edge"], ["near", "Dropped: close to a prop"]]) add((ctx, pal) => dropMark(ctx, pal, 14, 9, k), t);
+  if (s === S.CHESTS) { add((ctx, pal) => chestShape(ctx, pal, 14, 17, 1), "A chest"); add((ctx, pal) => lostMark(ctx, pal, 14, 9, 5.5), "No walk from A leads there"); add((ctx, pal) => { const q = [[14, 3], [26, 9], [14, 15], [2, 9]]; shape(ctx, q, pal.levels[4], pal.edge); hatch(ctx, q, P.inside ? pal.warn : pal.ink); }, "A tile the walk doesn't reach"); }
+  if (s >= S.RUN) {
+    if (s === S.COST) { if (!P.inside) add((ctx, pal) => disc(ctx, 14, 9, 4, pal.body[0], pal.bodyInk[0], 0.7), "An enemy, where it starts"); add((ctx, pal) => tile(ctx, pal, mix(pal.heat[0], pal.heat[1], 0.8)), "A tile many searches open"); }
+    else {
+      add((ctx, pal) => ball(ctx, pal, 14, 9, 7, ST.RUN), "Running");
+      add((ctx, pal) => ball(ctx, pal, 14, 9, 7, ST.WAIT), "Waiting behind others");
+      if (s === S.RUN) add((ctx, pal) => ball(ctx, pal, 14, 9, 7, ST.WALL), "Held at a wall"); else add((ctx, pal) => ball(ctx, pal, 14, 9, 7, ST.CLIMB), "Climbing a wall");
+      add((ctx, pal) => ball(ctx, pal, 14, 9, 7, ST.BODY), s === S.PILE ? "On another body, or climbing it" : "On top of another body");
+      if (P.inside) add((ctx, pal) => { seg(ctx, 4, 9, 18, 9, pal.ink, 1.6); shape(ctx, [[25, 9], [17, 5], [17, 13]], pal.ink); }, "Straight at the player");
+    }
+    add((ctx, pal) => { ctx.beginPath(); ctx.roundRect(2, 3, 24, 13, 3); ctx.fillStyle = pal.player; ctx.fill(); }, "The player");
+  }
+  box_.append(lg);
+  const p = t => box_.append(el("p", t));
+  if (s === S.PATH) p("The search is this page's choice too: the developer names no algorithm.");
+  if (s === S.HEIGHT) p("Tiles float here because no wall has been built yet.");
+  if (s === S.WALLS) p("Turn the map to see the walls that face away. The rim of the map is closed as well, but not counted.");
+  if (s === S.PROPS) p("The textures are drawn by code: tufts of grass, pebbles on the path and a line on the walls at every level.");
+  if (s === S.CHESTS && !P.inside) p("“Show the inside” takes the trees and rocks away and writes the steps from A on the tiles.");
+  if (isCrowd(s)) {
+    p("“Beside the player”: within 1.5 tiles, and no more than half a level below the player's feet.");
+    p("Trees, rocks and chests are left out so the crowd can be seen; they don't stop anyone here.");
+    if (D.pl.none) p("With these settings every tile can be walked to, so there is no wall top and the player stands halfway along the path.");
+  }
+  if (s === S.RUN) p("The bodies at a wall also stack up a little: the developer calls the mountain that comes out of the physics alone a happy accident.");
+  if (s === S.COST) p("In the developer's first version, with pathfinding, 1,000 enemies slowed the game down; with physics, 3,000 ran more smoothly.");
+  if (!P.inside) return;
+  box_.append(el("h3", "Inside"));
+  if (s === S.GRID) p("The numbers along two sides are the columns and rows. The rows of A and B come from the stream “" + P.seed + "/points”.");
+  else if (s === S.PATH) p("The numbers are the costs: 1 + winding² × v⁴, rounded, with v from 0 to 1. The path's " + D.P.path.length + " tiles cost " + fmt(D.P.total + D.P.cost[D.P.A]) + " in all, and the search opened " + D.P.opened + " of " + NN + " tiles to be sure that nothing is cheaper.");
+  else if (s === S.HEIGHT) p("The numbers are levels; ½ marks a ramp from that level to the next. The path's tiles are placed first, in order, then the others outwards.");
+  else if (s === S.WALLS) p("Each side compares the levels at its two ends, first those of one tile, then those of the other: " + ["box", "wedge", "slant", "cross"].map(k => D.W.list.find(w => w.shape === k)).filter(Boolean).map(w => w.a.join(" and ") + " against " + w.b.join(" and ") + " makes a " + ({ box: "box", wedge: "wedge", slant: "slanted wall", cross: "crossed pair" })[w.shape]).join("; ") + "; and so on for all " + (D.W.list.length + D.W.flush) + " sides.");
+  else if (s === S.PROPS) p("Each letter is a dropped point and its reason: p on the path, r on a ramp, e near a tile's edge, n close to a prop that was there first.");
+  else if (s === S.CHESTS) p("With " + D.walk.count + " of " + NN + " tiles in reach, about " + Math.round(100 * (1 - D.walk.count / NN)) + "% of chests thrown anywhere would be lost to a walker; here it is " + D.lost + " of " + D.chests.length + ".");
+  else if (isCrowd(s)) {
+    p("The arrows are all the crowd is told: on every tile, the direction straight at the player, whatever stands between. The manager's loop moves every body one step along it, then lifts it, lets it fall or stops it. Bodies are drawn small here.");
+    p("In this tick the physics tested " + fmt(D.C.tests[P.tick]) + " pairs of bodies for contact.");
+  } else {
+    p("The numbers count the searches that opened each tile. " + D.Q.found + " of " + D.C.n + " searches found a route; on average each opened " + (D.Q.total / D.C.n).toFixed(1) + " tiles.");
+    p("This page's own remark: one search that spreads from the player would serve the whole crowd, with at most " + NN + " tiles.");
+  }
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  const flag = k => (q.has(k) ? q.get(k) === "1" : DEFAULTS[k]);
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  for (const k in LIMITS) { const [lo, hi, by] = LIMITS[k]; state[k] = clamp(Math.round(numq(k, lo, hi) / by) * by, lo, hi); }
+  state.inside = flag("inside");
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1 });
+  for (const k in LIMITS) q.set(k, state[k]);
+  q.set("inside", state.inside ? 1 : 0);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash(keepAddress) {
+  if (!keepAddress) history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; state.playing = false; update(); });
+    box_.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  () => "Two points on a grid, and nothing yet that says how to get from one to the other.",
+  D => (D.P.path.length > D.P.shortest ? "Random costs make the search take detours: " + D.P.path.length + " tiles, when " + D.P.shortest + " would do." : "No detour pays off here: the path takes " + D.P.shortest + " tiles, as few as it can."),
+  D => (D.W.list.length ? "The path gets ramps, the rest gets cliffs too, and gaps open between the tiles." : "With no chance of a change, every tile stays level."),
+  D => (D.W.list.length ? "At " + fmt(D.W.list.length) + " sides between two tiles the heights differ, and each needs a wall." : "On flat ground there is nothing to fill in."),
+  () => "Scattered last, away from the path and the ramps.",
+  D => (D.lost ? D.lost + " of " + D.chests.length + " chests stand" + (D.lost === 1 ? "s" : "") + " where no walk from A leads." : "This time a walk from A leads to every chest."),
+  D => (D.now[ST.WALL] ? "Whoever has a wall in the way is stuck: " + are(D.now[ST.WALL]) + " at one now, and " + D.now[ST.WAIT] + " wait behind." : "No route is planned: each enemy knows only the player's direction."),
+  D => "One more rule, and " + D.near + " are beside the player now, against " + D.nearBefore + " without it.",
+  D => "Another body counts as a wall too, so the crowd becomes its own ramp.",
+  D => fmt(D.Q.total) + " tiles opened by searches, or " + fmt(D.C.n) + " directions.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["seed", "turn"], ["wind", "inside"], ["hills", "inside"], ["turn", "inside"], ["props", "inside"], ["chests", "inside"], ["tick", "spot"], ["tick", "spot"], ["tick", "crowd"], ["spot", "crowd"]];
+const CREDIT = ["Dani, 2026", "(I Secretly Made a Viral Game, on Megabonk)"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm"> ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Rules: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout(D) {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step](D));
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryFor = "";
+function drawGallery() {
+  const box_ = $("gallery"), key = [state.seed, state.wind, state.hills, state.props, state.turn, themeName()].join("|");
+  if (key === galleryFor) return;
+  galleryFor = key;
+  box_.textContent = "";
+  for (let k = 1; k <= 8; k++) {
+    const name = state.seed + "-" + k;
+    const b = document.createElement("button");
+    const cv = document.createElement("canvas");
+    const D = drawMini(cv, name), label = document.createElement("span");
+    label.textContent = "Seed “" + name + "” · path of " + D.P.path.length + " · " + D.W.list.length + " walls";
+    b.setAttribute("aria-label", "Open the map of seed " + name + ", with a path of " + D.P.path.length + " tiles");
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = name.slice(0, 40); state.playing = false; if (state.step < S.PROPS) state.step = clamp(S.PROPS, state.lo, state.hi); update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+  }
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+
+function describe(D) {                 // the picture in words, for the canvas label
+  const s = state.step, M = D.M;
+  if (s === S.GRID) return "An empty grid of " + N + " by " + N + " tiles in perspective, with a pin A in column " + D.P.A % N + ", row " + (D.P.A / N | 0) + " and a pin B in column " + D.P.B % N + ", row " + (D.P.B / N | 0);
+  if (s === S.PATH) return "The grid with a path of " + D.P.path.length + " tiles from A to B, where the shortest has " + D.P.shortest + "; darker tiles cost more";
+  if (s === S.HEIGHT) return "The tiles float at levels from " + Math.min(...M.base) + " to " + Math.max(...M.base) + " with gaps between them, and " + M.up.filter(u => u >= 0).length + " are ramps";
+  if (s === S.WALLS) return "The same tiles joined by " + D.W.list.length + " walls, " + D.slanted + " of them with a slanted edge";
+  if (s === S.PROPS) return "The map with textures and " + D.props.kept.filter(p => p.tree).length + " trees and " + D.props.kept.filter(p => !p.tree).length + " rocks" + (state.inside ? ", and a mark for each of " + D.props.out.length + " dropped points" : "");
+  if (s === S.CHESTS) return "The map with " + D.chests.length + " chests, " + D.lost + " of them marked because no walk from A leads there";
+  const where = "the player stands " + (D.pl.none ? "halfway along the path" : SPOTS[state.spot][1]);
+  if (s === S.COST) return "The map from above, shaded by how many of " + D.C.n + " searches opened each tile; " + where + "; " + D.Q.found + " searches find a route, and all of them open " + D.Q.total + " tiles";
+  return "A crowd of " + D.C.n + " balls on the map at tick " + state.tick + "; " + where + "; " + D.now[ST.RUN] + " running, " + D.now[ST.WAIT] + " waiting behind others, " + (s === S.RUN ? D.now[ST.WALL] + " held at a wall" : D.now[ST.CLIMB] + " climbing a wall") + ", " + D.now[ST.BODY] + " on another body, " + D.near + " beside the player";
+}
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const ended = state.playing && state.tick >= TICKS;                // played to the end, not stopped by the reader
+  if (!isCrowd(state.step) || state.tick >= TICKS) state.playing = false;
+  const { D, ms } = draw(view, state, { narrow: state.narrow }), s = state.step, playing = state.playing;
+  $("tick").value = state.tick; $("tickOut").textContent = state.tick + " of " + TICKS;
+  $("play").textContent = playing ? "❚❚ Pause" : state.tick >= TICKS ? "↺ Replay" : "▶ Play";
+  $("play").setAttribute("aria-pressed", String(playing));
+  if (!playing || renderCount === 0) {
+    renderSide(D);
+    const [, title_, text_] = STEPS[s];
+    $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title_;
+    $("stepText").textContent = text_(D);
+    view.setAttribute("aria-label", describe(D) + ". Step " + (s + 1) + ": " + title_ + (state.inside ? ", with the inside shown" : ""));
+    [...$("steps").children].forEach((b, i) => {
+      b.setAttribute("aria-pressed", String(i === s));
+      b.hidden = i < state.lo || i > state.hi;
+    });
+    $("prev").disabled = s <= state.lo;
+    $("next").disabled = s >= state.hi;
+    // Embedded, the settings that no step of the range uses are left out.
+    const any = (a, b) => state.lo <= b && state.hi >= a, need = { wind: [S.PATH, S.COST], hills: [S.HEIGHT, S.COST], props: [S.PROPS, S.CHESTS], chests: [S.CHESTS, S.CHESTS], tick: [S.RUN, S.PILE], spot: [S.RUN, S.COST], crowd: [S.RUN, S.COST] };
+    for (const k in need) $(k).closest("label").hidden = state.embed && !any(...need[k]);
+    if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+    for (const k in LIMITS) $(k).value = String(state[k]);
+    $("turnOut").textContent = (state.turn + 1) + " of 4"; $("windOut").textContent = String(state.wind); $("hillsOut").textContent = state.hills + "%";
+    $("propsOut").textContent = String(state.props); $("chestsOut").textContent = String(state.chests); $("crowdOut").textContent = String(state.crowd);
+    $("inside").checked = state.inside;
+    $("budget").textContent = "Path of " + D.P.path.length + " tiles · " + plural(D.W.list.length, "wall") + " · a walk from A reaches " + D.walk.count + " of " + NN + " tiles";
+    $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+    syncLayout(D);
+    writeHash(ended);                  // playing never changes the address by itself: it keeps the tick it started from
+    clearTimeout(galleryTimer);
+    if (!state.embed) galleryTimer = setTimeout(drawGallery, 150);
+  }
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount, tick: state.tick, playing };
+}
+// Play: one tick of the crowd per frame of the screen. The tick, not the clock, decides the picture.
+function tick() {
+  if (!state.playing) return;
+  state.tick = Math.min(TICKS, state.tick + 1); update();
+  if (state.playing) requestAnimationFrame(tick);
+}
+function togglePlay() {
+  state.playing = !state.playing;
+  if (state.playing && state.tick >= TICKS) state.tick = 0;
+  update();
+  if (state.playing) requestAnimationFrame(tick);
+}
+
+function bind() {
+  const go = d => { state.step = clamp(state.step + d, state.lo, state.hi); state.playing = false; update(); };
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  const setSeed = text => { state.seed = text; state.playing = false; update(); };
+  $("reroll").addEventListener("click", () => {
+    // A new seed name. Only this choice isn't seeded.
+    const words = ["amber", "birch", "cobalt", "dune", "ember", "fjord", "garnet", "harbor", "indigo", "juniper", "kelp", "lumen", "maple", "nectar", "onyx", "pebble", "quartz", "raven", "sable", "tundra"];
+    const r = crypto.getRandomValues(new Uint32Array(2));
+    setSeed(words[r[0] % words.length] + "-" + (r[1] % 1000));
+  });
+  $("seed").addEventListener("change", e => { setSeed(e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  for (const id in LIMITS) $(id).addEventListener(id === "spot" ? "change" : "input", e => { state.playing = false; state[id] = clamp(parseInt(e.target.value, 10) || 0, LIMITS[id][0], LIMITS[id][1]); update(); });
+  $("play").addEventListener("click", togglePlay);
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; state.playing = false; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    writeHash();
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this map"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); state.playing = false; if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
