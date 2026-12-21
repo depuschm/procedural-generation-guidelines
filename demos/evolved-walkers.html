@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creatures that learn to move: a neural network trained by a genetic algorithm, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label, .controls .field { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .controls input[type="range"] { accent-color: var(--accent); }
+  .controls .field input[type="range"] { flex: 1 1 100px; min-width: 80px; }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label, .ckey .field { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 3.6em; }
+  #play { min-width: 5.9em; border-radius: 8px; font-weight: 600; white-space: nowrap; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 8px; }
+  .side p { margin-bottom: 6px; }
+  @media (max-width: 560px) {
+    .ccap { min-height: 4.4em; }
+    .ckey { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .ckey label, .ckey .field { max-width: none; min-height: 34px; }
+  }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Creatures that learn to move</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Nobody animates these creatures. Each has a body that never changes and a small neural network, its brain, that drives its muscles. A genetic algorithm looks for the weights of that network, by trying many and breeding the ones that get furthest.
+    This is how <a href="https://keiwando.com/evolution/">Evolution</a>, a sandbox simulator by Keiwan Donyagard, teaches the creatures that its players build, and this page follows the <a href="https://raw.githubusercontent.com/keiwando/evolution/bf7be3c03d400f697b27916356b83e1d72afffd8/Assets/Scripts/Controllers/Evolution.cs">code of its version 4.0.5</a>, one part at a time.
+    <strong>The four bodies, the physics, the times and the target distance are this page's own, and every score is measured here, not in the game.</strong>
+    Click through the steps, press Play, and change the body or the seed.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" aria-label="Creatures whose muscles are driven by an evolved neural network"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this picture</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed (any text)</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <div class="field"><span class="lx">Time in the run <output id="tOut"></output></span>
+      <span class="row"><button class="btn" id="play" type="button">▶ Play</button><input type="range" id="t" min="0" max="300" step="1" aria-label="Time in the run, in steps of a fiftieth of a second"></span>
+    </div>
+    <label><span class="lx">Body</span><span class="ls">Body</span>
+      <select id="body" aria-label="Body"></select>
+    </label>
+    <label><span class="lx">Signal held in one muscle, from −1 (pull) to +1 (push)</span><span class="ls">Signal</span> <output id="sigOut"></output>
+      <input type="range" id="sig" min="-1" max="1" step="0.1">
+    </label>
+    <label><span class="lx">Muscle that gets the signal</span><span class="ls">Muscle</span> <output id="musOut"></output>
+      <input type="range" id="mus" min="1" max="5" step="1">
+    </label>
+    <label><span class="lx">Creature of the first generation</span><span class="ls">Creature</span> <output id="whoOut"></output>
+      <input type="range" id="who" min="1" max="20" step="1">
+    </label>
+    <label><span class="lx">Generation</span><span class="ls">Generation</span> <output id="genOut"></output>
+      <input type="range" id="gen" min="1" max="25" step="1">
+    </label>
+    <label><span class="lx">Generation whose best is replayed</span><span class="ls">Generation</span> <output id="bestOut"></output>
+      <input type="range" id="best" min="1" max="25" step="1">
+    </label>
+    <label><span class="lx">Pair of parents</span><span class="ls">Pair</span> <output id="pairOut"></output>
+      <input type="range" id="pair" min="1" max="10" step="1">
+    </label>
+    <label><span class="lx">Mutation rate, the chance of a child to mutate</span><span class="ls">Mutation</span> <output id="mutOut"></output>
+      <input type="range" id="mut" min="0" max="100" step="10">
+    </label>
+    <label class="check"><input type="checkbox" id="keep"> <span class="lx">Keep the best two unchanged</span><span class="ls">Keep the best two</span></label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (forces, node values, weights and all scores)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>How this differs from the game.</strong> The game runs 10 creatures for 10 seconds by default and shows the search as it happens. Here 20 creatures run for 6 seconds over 25 generations, all worked out before the picture is drawn.
+    The game uses Unity's physics engine, with rigid bones, and its developer says that this physics isn't deterministic. Here the joints are points with weight, the bones only keep their length, and a run always repeats exactly.
+    The method of the search is the game's, and so are gravity, the strength of the muscles, their springs and the length of a physics step. The repository's page on <a href="../examples/evolution/">Evolution</a> has the evidence for each part,
+    and the page on <a href="../specific/behaviour/">behaviour</a> has the rules on fitness functions and on describing a body to a brain.
+  </div>
+
+  <h2 data-full-only>Six more seeds</h2>
+  <p class="lede" data-full-only>The best creature of generation 25 for six more seeds, with the body and the settings chosen above, at the end of its run. The numbers are the best score of the first and of the last generation. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://raw.githubusercontent.com/keiwando/evolution/bf7be3c03d400f697b27916356b83e1d72afffd8/Assets/Scripts/Controllers/Evolution.cs" target="_blank" rel="noopener">Keiwan Donyagard, Evolution 4.0.5</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="evolved-walkers.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Sources, all by Keiwan Donyagard (Developer; the code was read at commit bf7be3c, version 4.0.5):
+      <a href="https://raw.githubusercontent.com/keiwando/evolution/bf7be3c03d400f697b27916356b83e1d72afffd8/Assets/Scripts/Controllers/Evolution.cs">Evolution.cs</a> for the loop: random first brains, a run for each, the best two kept, pairs of parents, two children for each pair, and the chance to mutate;
+      <a href="https://raw.githubusercontent.com/keiwando/evolution/bf7be3c03d400f697b27916356b83e1d72afffd8/Assets/Scripts/Data/SimulationSettings.cs">SimulationSettings.cs</a> for the defaults;
+      <a href="https://raw.githubusercontent.com/keiwando/evolution/bf7be3c03d400f697b27916356b83e1d72afffd8/Assets/Scripts/Creature/Brains/UniversalBrain.cs">UniversalBrain.cs</a> and
+      <a href="https://raw.githubusercontent.com/keiwando/evolution/bf7be3c03d400f697b27916356b83e1d72afffd8/Assets/Scripts/Creature/Creature.cs">Creature.cs</a> for the eleven inputs and the output that aims a ray;
+      <a href="https://raw.githubusercontent.com/keiwando/evolution/bf7be3c03d400f697b27916356b83e1d72afffd8/Assets/Scripts/Data/FeedForwardNetwork.cs">FeedForwardNetwork.cs</a> for the network: weights between −3 and 3 at the start, no bias, a sigmoid after each layer, and
+      <a href="https://raw.githubusercontent.com/keiwando/evolution/bf7be3c03d400f697b27916356b83e1d72afffd8/Assets/Scripts/Data/NeuralNetworkSettings.cs">NeuralNetworkSettings.cs</a> for its one hidden layer of 10 nodes;
+      <a href="https://raw.githubusercontent.com/keiwando/evolution/bf7be3c03d400f697b27916356b83e1d72afffd8/Assets/Scripts/Creature/Brains/Brain.cs">Brain.cs</a> and
+      <a href="https://raw.githubusercontent.com/keiwando/evolution/bf7be3c03d400f697b27916356b83e1d72afffd8/Assets/Scripts/Creature/Body/Muscle.cs">Muscle.cs</a> for the muscles: the sign and size of a signal, the strength of 1,500 and the spring;
+      <a href="https://raw.githubusercontent.com/keiwando/evolution/bf7be3c03d400f697b27916356b83e1d72afffd8/Assets/Scripts/Util/RunningObjectiveTracker.cs">RunningObjectiveTracker.cs</a> for the score of the running task;
+      <a href="https://raw.githubusercontent.com/keiwando/evolution/bf7be3c03d400f697b27916356b83e1d72afffd8/Assets/Scripts/Util/Selection.cs">Selection.cs</a>,
+      <a href="https://raw.githubusercontent.com/keiwando/evolution/bf7be3c03d400f697b27916356b83e1d72afffd8/Assets/Scripts/Util/Recombination.cs">Recombination.cs</a>,
+      <a href="https://raw.githubusercontent.com/keiwando/evolution/bf7be3c03d400f697b27916356b83e1d72afffd8/Assets/Scripts/Util/Mutation.cs">Mutation.cs</a> and
+      <a href="https://raw.githubusercontent.com/keiwando/evolution/bf7be3c03d400f697b27916356b83e1d72afffd8/Assets/Scripts/Util/GaussianPRNG.cs">GaussianPRNG.cs</a> for the draw by rank, the single cut and the changes of the weights;
+      and <a href="https://raw.githubusercontent.com/keiwando/evolution/bf7be3c03d400f697b27916356b83e1d72afffd8/Assets/Scripts/Scenes/ScenePhysicsConfiguration.cs">ScenePhysicsConfiguration.cs</a> for gravity.
+      From the FAQ: <a href="https://keiwando.com/evolution/faq/muscles/">how the muscles work</a>, <a href="https://keiwando.com/evolution/faq/fitness/">what fitness means</a>,
+      <a href="https://keiwando.com/evolution/faq/fitness-drop/">why a kept brain can score less</a>, and <a href="https://keiwando.com/evolution/faq/glitch/">two unconnected bones and a muscle</a>, the source of step 10 and of its quotation.
+      The repository's page <a href="../examples/evolution/">Evolution</a> describes the game with these sources.
+      The code here is a new implementation written from that description; no code, art or creature is copied.
+    </p>
+    <p>
+      What is this page's own:
+      <strong>The bodies</strong>, their names and sizes, and the two posts of step 10.
+      <strong>The physics.</strong> A Verlet scheme: masses at the joints (1 for a joint, and 1 for a bone, half at each end), two smaller steps for each step of 0.02 seconds, four rounds of corrections that keep the bones their length and the joints above the ground, and a grip of 0.9 of the pressure on the ground. Bones pass through one another and through the ground, and only joints touch it.
+      <strong>The sizes.</strong> 20 creatures, 25 generations, runs of 6 seconds, and a target of 60 units for 100%; the game's code asks for 55 units for each second.
+      <strong>Order.</strong> The game ranks parents by a score capped at 100% and picks the best by the uncapped one. Here both use the uncapped score, and equal scores keep the order of the creatures.
+      <strong>The random numbers.</strong> The seed text and the body are hashed into one stream of a generator of this page's own (mulberry32). Exponential, sine, logarithm and angle are built from +, −, ×, ÷ and √, so that a link should give the same creatures in every browser.
+      <strong>Step 10</strong> turns off the spring of a muscle to stand for “no limit”. In the game the spring is always on, and the trick works all the same.
+      <strong>Everything measured</strong>: all distances, scores and counts.
+      <strong>Everything drawn</strong>: the bodies, the charts and the colours.
+      <strong>Left out:</strong> the tasks other than running, muscles that can only pull or share a signal, wings, penalties for joints that touch the ground, batches, the other ways of selecting, crossing and mutating, and recordings.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact picture.
+      See also the sibling demos, <a href="creature-graphs.html">Bodies grown from a graph</a>, where the body evolves, <a href="simbicon-walk.html">a walker with a controller written by hand</a>,
+      and <a href="weapon-evolution.html">Weapons bred from what the player fires</a>, where the network's shape evolves too.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Numbers. A small difference in one number soon changes a whole run, so everything here is built from
+// +, −, ×, ÷ and √ alone, which browsers round alike, so that the same address evolves the same creatures.
+// There is no Math.random anywhere in the generation.
+// ---------------------------------------------------------------------------
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function RNG(seed) {                   // this page's generator (mulberry32)
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const PI = 3.141592653589793;
+function sigmoid(x) {                  // 1 / (1 + e^−x)
+  if (x > 24) return 1;
+  if (x < -24) return 0;
+  const y = x / -256;
+  let e = 1 + y * (1 + y * (0.5 + y * (1 / 6 + y / 24)));
+  e *= e; e *= e; e *= e; e *= e; e *= e; e *= e; e *= e; e *= e;
+  return 1 / (1 + e);
+}
+function turnOf(x, y) {                // the angle of a direction as a share of a full turn, 0 to 1, from straight up, anticlockwise
+  const ax = Math.abs(x), ay = Math.abs(y);
+  if (ax + ay === 0) return 0;
+  const steep = ay >= ax, q = steep ? ax / ay : ay / ax, u = q / (1 + Math.sqrt(1 + q * q)), z = u * u;
+  let a = 2 * u * (1 + z * (-1 / 3 + z * (1 / 5 + z * (-1 / 7 + z * (1 / 9 + z * (-1 / 11 + z * (1 / 13 - z / 15)))))));
+  if (!steep) a = PI / 2 - a;          // from the vertical
+  if (y < 0) a = PI - a;
+  a /= 2 * PI;
+  return x > 0 && a > 0 ? 1 - a : a;
+}
+function sinTurn(t) {                  // the sine of a share of a full turn
+  t -= Math.floor(t);
+  let s = 1;
+  if (t >= 0.5) { t -= 0.5; s = -1; }
+  if (t > 0.25) t = 0.5 - t;
+  const x = 2 * PI * t, z = x * x;
+  return s * x * (1 + z * (-1 / 6 + z * (1 / 120 + z * (-1 / 5040 + z * (1 / 362880 - z / 39916800)))));
+}
+function ln(u) {
+  let k = 0;
+  while (u < 0.7071) { u *= 2; k++; }
+  const t = (u - 1) / (u + 1), z = t * t;
+  return 2 * t * (1 + z * (1 / 3 + z * (1 / 5 + z * (1 / 7 + z * (1 / 9 + z / 11))))) - k * 0.6931471805599453;
+}
+function gaussian(r) {                 // normal numbers, mean 0 and standard deviation 1, two at a time (Box and Muller)
+  let spare = null;
+  return () => {
+    if (spare !== null) { const z = spare; spare = null; return z; }
+    let u;
+    do u = r(); while (u === 0);
+    const v = r(), m = Math.sqrt(-2 * ln(u));
+    spare = m * sinTurn(v);
+    return m * sinTurn(v + 0.25);
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Bodies: this page's own. Joints as [x, y], bones as pairs of joints, muscles as pairs of bones.
+// ---------------------------------------------------------------------------
+const HOOP = [[3, 1.5], [3, -1.5], [0.4, -3], [-2.6, -1.5], [-2.6, 1.5], [0.4, 3]];
+const BODIES = [
+  { id: "table", name: "Four legs", joints: [[-3, 4], [3, 4], [-4, 0], [-1.8, 0], [1.8, 0], [4, 0]], bones: [[0, 1], [0, 2], [0, 3], [1, 4], [1, 5]], muscles: [[0, 1], [0, 2], [0, 3], [0, 4]] },
+  { id: "biped", name: "Two legs", joints: [[0, 7], [-1.6, 3.6], [-2.2, 0], [1.6, 3.6], [2.2, 0], [0, 10]], bones: [[0, 5], [0, 1], [1, 2], [0, 3], [3, 4]], muscles: [[1, 3], [0, 1], [0, 3], [1, 2], [3, 4]] },
+  { id: "worm", name: "Caterpillar", joints: [[-5, 0], [-2.5, 1], [0, 0], [2.5, 1], [5, 0]], bones: [[0, 1], [1, 2], [2, 3], [3, 4]], muscles: [[0, 1], [1, 2], [2, 3]] },
+  { id: "hoop", name: "Hoop", joints: HOOP, bones: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0]], muscles: [[0, 3], [1, 4], [2, 5]] },
+];
+// Step 10: two posts and one muscle, loose or joined by a third bone, and a muscle that springs back or doesn't.
+const POSTS = { joints: [[-3, 0], [-4, 4], [3, 0], [2, 4]], muscles: [[0, 1]] };
+const LOOSE = [[0, 1], [2, 3]], JOINED = [[0, 1], [2, 3], [1, 3]];
+const VARIANTS = [
+  { id: "loose-free", name: "Loose, no limit", ...POSTS, bones: LOOSE, spring: false },
+  { id: "loose-spring", name: "Loose, springs back", ...POSTS, bones: LOOSE },
+  { id: "joined-free", name: "Joined, no limit", ...POSTS, bones: JOINED, spring: false },
+  { id: "joined-spring", name: "Joined, springs back", ...POSTS, bones: JOINED },
+];
+
+// ---------------------------------------------------------------------------
+// The physics: point masses at the joints, moved in fixed steps, with the bones and the ground put right by
+// correcting positions (a Verlet scheme). Gravity, muscle strength and spring are the game's numbers.
+// ---------------------------------------------------------------------------
+const GRAVITY = 50, STRENGTH = 1500, SPRING = 1000, DAMPER = 50, REACH = 20, SMOOTH = 0.1;       // from the game's code
+const STEP = 0.02, SUBSTEPS = 2, SOLVES = 4, RADIUS = 0.5, GRIP = 0.9, DROP = 0.5;               // STEP and DROP are the game's too
+const RUN = 300, TARGET = 60;          // one run: 300 steps of 0.02 s, 6 seconds; 60 units to the right count as 100%
+const INPUTS = 11, HIDDEN = 10;
+function prepare(b) {
+  const nj = b.joints.length, nb = b.bones.length, nm = b.muscles.length, no = nm + 1;
+  const mass = new Float64Array(nj).fill(1);               // a joint weighs 1, and a bone 1, half at each end
+  for (const [i, j] of b.bones) { mass[i] += 0.5; mass[j] += 0.5; }
+  const low = Math.min(...b.joints.map(p => p[1]));
+  const x0 = Float64Array.from(b.joints, p => p[0]), y0 = Float64Array.from(b.joints, p => p[1] - low + RADIUS + DROP);
+  const dist = (ax, ay, bx, by) => Math.sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by));
+  const ends = b.muscles.map(([p, q]) => [...b.bones[p], ...b.bones[q]]);
+  return {
+    ...b, nj, nb, nm, no, x0, y0, ends, spring: b.spring !== false, weights: INPUTS * HIDDEN + HIDDEN * no,
+    inv: mass.map(m => 1 / m), start: x0.reduce((a, v) => a + v, 0) / nj,
+    len2: Float64Array.from(b.bones, ([i, j]) => (x0[i] - x0[j]) * (x0[i] - x0[j]) + (y0[i] - y0[j]) * (y0[i] - y0[j])),        // squared lengths
+    rest: Float64Array.from(ends, ([a, c, d, e]) => dist((x0[a] + x0[c]) / 2, (y0[a] + y0[c]) / 2, (x0[d] + x0[e]) / 2, (y0[d] + y0[e]) / 2)),
+  };
+}
+const PREPARED = new Map([...BODIES, ...VARIANTS].map(b => [b.id, prepare(b)]));
+
+// One run of a body. w: the brain's weights, or null with a fixed signal for every muscle in `hold`.
+// With `rec`, every step's positions, senses and signals are kept, for the pictures and the replays.
+function simulate(B, w, steps, rec, hold) {
+  const { nj, nb, nm, no, inv, len2, rest, ends } = B, h = STEP / SUBSTEPS, k = B.spring ? SPRING : 0;
+  const x = B.x0.slice(), y = B.y0.slice(), vx = new Float64Array(nj), vy = new Float64Array(nj), ox = new Float64Array(nj), oy = new Float64Array(nj);
+  const fx = new Float64Array(nj), fy = new Float64Array(nj), press = new Float64Array(nj), touch = new Uint8Array(nj);
+  const bi = new Int32Array(nb), bj = new Int32Array(nb), share = new Float64Array(nb);
+  for (let b = 0; b < nb; b++) { bi[b] = B.bones[b][0]; bj[b] = B.bones[b][1]; share[b] = 1 / (inv[bi[b]] + inv[bj[b]]); }
+  const inp = new Float64Array(INPUTS), hid = new Float64Array(HIDDEN), out = new Float64Array(no), force = new Float64Array(nm);
+  const W1 = new Float64Array(INPUTS * HIDDEN), W2 = new Float64Array(HIDDEN * no);              // the weights, sorted by the node they lead to
+  if (w) {
+    for (let i = 0; i < INPUTS; i++) for (let n = 0; n < HIDDEN; n++) W1[n * INPUTS + i] = w[i * HIDDEN + n];
+    for (let i = 0; i < HIDDEN; i++) for (let n = 0; n < no; n++) W2[n * HIDDEN + i] = w[INPUTS * HIDDEN + i * no + n];
+  }
+  let ray = 0;                          // where the movable ray points, as a share of a full turn from "forward"
+  const n1 = steps + 1, F = n => new Float64Array(rec ? n1 * n : 0);
+  const R = { B, steps, dist: 0, x: F(nj), y: F(nj), inp: F(INPUTS), hid: F(HIDDEN), out: F(no), sig: F(nm), ray: F(1), mx: F(1), my: F(1) };      // one row for each step
+  for (let t = 0; ; t++) {
+    if (t === steps && !rec) break;
+    // The senses: eleven numbers that mean the same for every body.
+    let mx = 0, my = 0, low = Infinity, sx = 0, sy = 0, on = 0, spin = 0, tilt = 0;
+    for (let i = 0; i < nj; i++) { mx += x[i]; my += y[i]; if (y[i] < low) low = y[i]; sx += vx[i]; sy += vy[i]; on += touch[i]; }
+    mx /= nj; my /= nj;
+    for (let b = 0; b < nb; b++) {
+      const i = bi[b], j = bj[b], dx = x[j] - x[i], dy = y[j] - y[i];
+      spin += (dx * (vy[j] - vy[i]) - dy * (vx[j] - vx[i])) / (dx * dx + dy * dy);
+      tilt += turnOf(dx, dy) - 0.5;
+    }
+    const slant = my * 1.4142135623730951, aim = sinTurn(ray);
+    inp[0] = low;                                           // from the lowest joint down to the ground
+    inp[1] = 0; inp[4] = 0;                                 // level rays, forward and back: on flat ground they hit nothing, which reads 0
+    inp[2] = inp[3] = slant <= REACH ? slant : 0;           // rays 45 degrees down, forward and back
+    inp[5] = aim < 0 && my <= REACH * -aim ? my / -aim : 0; // the ray that the brain aims itself
+    inp[6] = sx / nj; inp[7] = sy / nj; inp[8] = spin / nb; inp[9] = on; inp[10] = tilt / nb;
+    if (w) {
+      for (let n = 0; n < HIDDEN; n++) {
+        const o = n * INPUTS;
+        hid[n] = sigmoid(inp[0] * W1[o] + inp[2] * W1[o + 2] + inp[3] * W1[o + 3] + inp[5] * W1[o + 5] + inp[6] * W1[o + 6] + inp[7] * W1[o + 7] + inp[8] * W1[o + 8] + on * W1[o + 9] + inp[10] * W1[o + 10]);
+      }
+      for (let n = 0; n < no; n++) {
+        const o = n * HIDDEN;
+        let s = 0;
+        for (let i = 0; i < HIDDEN; i++) s += hid[i] * W2[o + i];
+        out[n] = sigmoid(s);
+      }
+    }
+    for (let m = 0; m < nm; m++) force[m] = w ? 2 * out[m] - 1 : hold[m];                         // below 0 pulls, above 0 pushes
+    if (rec) {
+      R.x.set(x, t * nj); R.y.set(y, t * nj); R.inp.set(inp, t * INPUTS); R.hid.set(hid, t * HIDDEN); R.out.set(out, t * no); R.sig.set(force, t * nm);
+      R.ray[t] = ray; R.mx[t] = mx; R.my[t] = my;
+    }
+    if (t === steps) break;
+    if (w) ray = SMOOTH * out[nm] + (1 - SMOOTH) * ray;
+    touch.fill(0);
+    for (let s = 0; s < SUBSTEPS; s++) {
+      for (let i = 0; i < nj; i++) { fx[i] = 0; fy[i] = 0; press[i] = 0; }
+      for (let m = 0; m < nm; m++) {                        // a muscle acts on the centres of its two bones, along the line between them
+        const e = ends[m], a = e[0], b = e[1], c = e[2], d = e[3];
+        const dx = (x[c] + x[d] - x[a] - x[b]) / 2, dy = (y[c] + y[d] - y[a] - y[b]) / 2, l = Math.sqrt(dx * dx + dy * dy) + 1e-9, ux = dx / l, uy = dy / l;
+        const away = ((vx[c] + vx[d] - vx[a] - vx[b]) * ux + (vy[c] + vy[d] - vy[a] - vy[b]) * uy) / 2;
+        const f = (force[m] * STRENGTH - k * (l - rest[m]) - DAMPER * away) / 2, gx = f * ux, gy = f * uy;
+        fx[a] -= gx; fy[a] -= gy; fx[b] -= gx; fy[b] -= gy; fx[c] += gx; fy[c] += gy; fx[d] += gx; fy[d] += gy;
+      }
+      for (let i = 0; i < nj; i++) {
+        ox[i] = x[i]; oy[i] = y[i];
+        x[i] += h * (vx[i] + h * fx[i] * inv[i]); y[i] += h * (vy[i] + h * (fy[i] * inv[i] - GRAVITY));
+      }
+      for (let n = 0; n < SOLVES; n++) {
+        for (let b = 0; b < nb; b++) {                      // bones keep their length
+          const i = bi[b], j = bj[b], dx = x[j] - x[i], dy = y[j] - y[i], l2 = dx * dx + dy * dy, q = (l2 - len2[b]) / (l2 + len2[b]) * share[b];
+          const qi = q * inv[i], qj = q * inv[j];
+          x[i] += dx * qi; y[i] += dy * qi; x[j] -= dx * qj; y[j] -= dy * qj;
+        }
+        for (let i = 0; i < nj; i++) if (y[i] < RADIUS) {   // the ground holds joints up, and grips them in proportion to the pressure
+          press[i] += RADIUS - y[i]; y[i] = RADIUS; touch[i] = 1;
+          const slide = x[i] - ox[i], most = GRIP * press[i];
+          x[i] = slide > most ? x[i] - most : slide < -most ? x[i] + most : ox[i];
+        }
+      }
+      for (let i = 0; i < nj; i++) { vx[i] = (x[i] - ox[i]) / h; vy[i] = (y[i] - oy[i]) / h; }
+    }
+  }
+  let end = 0;
+  for (let i = 0; i < nj; i++) end += x[i];
+  R.dist = end / nj - B.start;
+  return R;
+}
+const fitnessOf = dist => Math.max(0, dist / TARGET);
+
+// ---------------------------------------------------------------------------
+// The genetic algorithm, one generation at a time: keep the best two, draw parents by rank, cut once, mutate.
+// ---------------------------------------------------------------------------
+const POP = 20, GENS = 25, KEEP = 2;
+function breeder(B, seedText, mut, keep) {
+  const r = RNG(hashString(seedText + "/" + B.id.replace(/-.*/, "") + "/weights")), normal = gaussian(r), n = B.weights;
+  const gens = [];
+  const random = () => { const w = new Float64Array(n); for (let i = 0; i < n; i++) w[i] = 6 * r() - 3; return w; };
+  let made = Array.from({ length: POP }, () => ({ w: random(), kind: "random" }));            // the creatures of the generation to come
+  function next() {
+    const all = made;
+    for (const c of all) if (c.dist === undefined) { c.dist = simulate(B, c.w, RUN, false).dist; c.fit = fitnessOf(c.dist); }
+    const order = all.map((c, i) => i).sort((a, b) => all[b].fit - all[a].fit || a - b);         // best first
+    const rank = new Int32Array(POP); order.forEach((c, i) => { rank[c] = i; });
+    const G = { all, order, rank, best: all[order[0]].fit, mean: all.reduce((s, c) => s + c.fit, 0) / POP, pairs: [], mutated: 0 };
+    // The chance of being a parent is the rank counted from the worst: 0 for the worst, POP − 1 for the best.
+    const total = POP * (POP - 1) / 2;
+    const draw = () => { let u = Math.floor(r() * total); for (let i = 0; i < POP; i++) { u -= POP - 1 - i; if (u < 0) return order[i]; } return order[0]; };
+    made = [];
+    if (keep) for (let i = 0; i < KEEP; i++) { const c = all[order[i]]; made.push({ w: c.w, dist: c.dist, fit: c.fit, kind: "kept", from: order[i] }); }
+    while (made.length < POP) {
+      const a = draw(), b = draw(), cut = 1 + Math.floor(r() * (n - 1)), pair = { a, b, cut, children: [] };
+      for (const [p, q] of [[a, b], [b, a]]) {
+        const before = new Float64Array(n);
+        for (let i = 0; i < n; i++) before[i] = (i < cut ? all[p] : all[q]).w[i];
+        const child = { w: before, before, kind: "child", pair: G.pairs.length, changed: 0 };
+        if (r() < mut) {
+          child.w = before.slice(); child.mutated = true; G.mutated++;
+          for (let i = 0; i < n; i++) if (Math.floor(r() * 99) + 1 > 25) { child.w[i] += normal(); child.changed++; }      // 74 chances in 99, as the game's code draws it
+        }
+        pair.children.push(made.length); made.push(child);
+      }
+      G.pairs.push(pair);
+    }
+    gens.push(G);
+  }
+  return { B, gens, first: made, upTo(g) { while (gens.length < g) next(); return gens; } };
+}
+
+// ---------------------------------------------------------------------------
+// Steps and state. A step's text may be a function, so that every number in it comes from the current state.
+// ---------------------------------------------------------------------------
+const S = { BODY: 0, BRAIN: 1, RUN: 2, SCORE: 3, PARENTS: 4, CROSS: 5, MUTATE: 6, GENS: 7, BODIES: 8, HOLE: 9 };
+const STEPS = [
+  ["Body", "A body with muscles that push and pull",
+    "Joints are hinges that turn freely, bones are rigid links between two joints, and each muscle joins the middles of two bones. One muscle does the work of a pair: a signal from −1 to +1 makes it pull or push with a share of its strength, while a spring draws it back to its resting length. In the game the player builds the body, and it never changes during the search. Here you pick one of four."],
+  ["Brain", "Eleven senses in, one signal per muscle out",
+    D => "Fifty times a second the brain reads eleven numbers that mean the same for any body: the height of the lowest joint, five distances along rays, the mean speeds, turning and tilt, and the joints on the ground. Ten hidden nodes turn them into one signal for each muscle, plus one that aims the fifth ray. Change the body and only the outputs change: this one has " + D.B.nm + " muscles, so " + D.B.no + " outputs and " + D.B.weights + " weights. On flat ground the two level rays hit nothing and read 0."],
+  ["One run", "Random weights, one run of six seconds",
+    D => "The weights are the only thing the search can change. The first brains are random: each of the " + D.B.weights + " weights is drawn between −3 and 3. The creature then has 6 seconds, and its score is how far the mean of its joints moved to the right, as a share of a target of " + TARGET + " units, or 0 if it moved left. Creature " + D.P.who + " ends at " + units(D.R.dist) + ", a score of " + pc(fitnessOf(D.R.dist)) + "."],
+  ["Score", "Twenty creatures, scored by distance alone",
+    D => "A generation is " + POP + " creatures with the same body and different weights. They run at the same time without touching one another. Only the distance counts: nothing rewards an upright walk, a steady gait or the use of legs. In generation " + D.P.gen + " the best scores " + pc(D.G.best) + " and the mean is " + pc(D.G.mean) + "."],
+  ["Parents", "Keep the best two, draw parents by rank",
+    D => (D.P.keep ? "The two best creatures go into generation " + (D.g + 1) + " unchanged. The other " + (POP - KEEP) + " places are" : "Nothing is kept here, so all " + POP + " places of generation " + (D.g + 1) + " are") + " filled by pairs of parents. A creature's chance to be drawn follows its rank: " + (POP - 1) + " parts for the best, " + (POP - 2) + " for the second, down to 0 for the worst. Only the order counts, not how far ahead the best one is, and a creature can be drawn many times."],
+  ["Crossover", "One cut, two children",
+    D => "A brain is one long list of weights, which makes breeding simple. The two lists are cut at the same random place, here after weight " + D.pair.cut + " of " + D.B.weights + ", and the tails are swapped, so each pair gives two children. The network's shape never changes, so every child is a brain that runs."],
+  ["Mutation", "Large random changes to some children",
+    D => "Each child has a chance of " + D.P.mut + "% to mutate at all. If it does, about three weights in four each get a random number from a normal distribution with mean 0 and standard deviation 1. That is a big change" + tally(D) + " The better the parents become, the rarer a mutation that beats them, but the search needs only those few."],
+  ["Generations", "Twenty-five generations, and a replay of the best",
+    D => "Score, keep, pair, cut, mutate, and start again. The best score goes from " + pc(D.gens[0].best) + " to " + pc(D.gens[GENS - 1].best) + " over " + GENS + " generations, mostly in jumps when a lucky child appears." + (D.P.keep ? " It never falls, because the two best are kept and a run here always repeats exactly, which the game's physics doesn't promise." : " With nothing kept, the best brain can be lost, and the curve falls again.") + " The replay sets the best of the first generation against the best of generation " + D.P.best + "."],
+  ["Other bodies", "The same settings, four bodies",
+    "The senses mean the same for every body, so nothing has to be set up again. With the same settings and the same algorithm each body finds its own way to move, and none of these ways was described anywhere. The body decides what can be found, and how far it gets."],
+  ["Loophole", "Nobody asked for walking",
+    D => "Two posts and a muscle, in four versions: loose or joined by a third bone, with a muscle that springs back or has no limit. When the posts are loose and nothing limits the muscle, it shoves one post away without end, and the score, the mean of the joints, follows at half the speed. In the first generation the best of these already scores " + pc(D.lanes[0].gens[0].best) + ", against " + pc(D.lanes[3].gens[0].best) + " for the joined pair with a spring. The developer on such creatures: “we never properly asked for 'natural' gaits only”."],
+];
+const tally = D => D.G.mutated ? ": of the " + D.G.mutated + " children of generation " + (D.g + 1) + " that mutate, " + D.worse + (D.worse === 1 ? " does" : " do") + " worse than both parents and " + D.better + (D.better === 1 ? " does" : " do") + " better." : ". Here no child of generation " + (D.g + 1) + " mutates.";
+const DEFT = [RUN, 30, RUN, RUN, RUN, RUN, RUN, RUN, RUN, RUN];             // the moment shown when a step opens
+const DEFAULTS = { seed: "burrow-15", step: 1, body: "table", sig: 0.8, mus: 1, who: 1, gen: 1, pair: 1, best: GENS, mut: 50, keep: true, inside: false };
+const state = { ...DEFAULTS, step: 0, t: RUN, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false, playing: false };      // state.step counts from 0
+
+const evoCache = new Map(), runCache = new Map();
+function keepIn(map, key, most, make) {
+  if (map.has(key)) return map.get(key);
+  if (map.size >= most) map.delete(map.keys().next().value);
+  const v = make(); map.set(key, v); return v;
+}
+const evoKey = (id, P) => [id, P.seed, P.mut, P.keep ? 1 : 0].join("|");
+const evolution = (id, P) => keepIn(evoCache, evoKey(id, P), 24, () => breeder(PREPARED.get(id), P.seed, P.mut / 100, P.keep));
+const replay = (id, P, w, tag) => keepIn(runCache, evoKey(id, P) + "|" + tag, 120, () => simulate(PREPARED.get(id), w, RUN, true));
+function lane(id, P, g) {              // the best creature of a generation, with its replay and the scores of the whole search
+  const gens = evolution(id, P).upTo(GENS), G = gens[g - 1], i = G.order[0];
+  return { B: PREPARED.get(id), gens, G, i, fit: G.best, R: replay(id, P, G.all[i].w, g + "/" + i) };
+}
+function derive(P) {                   // everything the current step needs, and no more
+  const s = P.step, id = P.body, B = PREPARED.get(id), D = { P, B };
+  if (s === S.BODY) {
+    const hold = new Float64Array(B.nm); D.m = Math.min(P.mus, B.nm) - 1; hold[D.m] = P.sig;
+    D.R = keepIn(runCache, id + "|hold|" + D.m + "|" + P.sig, 120, () => simulate(B, null, 100, true, hold));
+  } else if (s === S.BRAIN || s === S.RUN) {
+    D.w = evolution(id, P).first[P.who - 1].w;
+    D.R = replay(id, P, D.w, "1/" + (P.who - 1));
+  } else if (s === S.SCORE) {
+    D.gens = evolution(id, P).upTo(P.gen); D.G = D.gens[P.gen - 1]; D.g = P.gen;
+    D.runs = D.G.all.map((c, i) => replay(id, P, c.w, P.gen + "/" + i));
+  } else if (s <= S.MUTATE) {
+    D.g = Math.min(P.gen, GENS - 1); D.gens = evolution(id, P).upTo(D.g + 1); D.G = D.gens[D.g - 1]; D.next = D.gens[D.g];
+    D.p = Math.min(P.pair, D.G.pairs.length); D.pair = D.G.pairs[D.p - 1];
+    D.kids = 2 * D.G.pairs.length; D.better = D.worse = 0;                                     // mutated children against both their parents
+    for (const q of D.G.pairs) for (const c of q.children) {
+      const k = D.next.all[c], a = D.G.all[q.a].fit, b = D.G.all[q.b].fit;
+      if (k.mutated && k.fit > Math.max(a, b)) D.better++; else if (k.mutated && k.fit < Math.min(a, b)) D.worse++;
+    }
+  } else if (s === S.GENS) {
+    D.lanes = [lane(id, P, 1), lane(id, P, P.best)]; D.gens = D.lanes[1].gens; D.G = D.lanes[1].G;
+  } else D.lanes = (s === S.BODIES ? BODIES : VARIANTS).map(b => lane(b.id, P, P.best));
+  return D;
+}
+
+// ---------------------------------------------------------------------------
+// Drawing. Text is drawn at its real size, so a narrow page gets a narrower picture instead of a scaled-down one.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f7f5ef", face: "#ffffff", ink: "#1f2328", muted: "#5f6670", line: "#e0dbce", soft: "#eeebe1", edge: "#b0a995", ground: "#e4dfd0", accent: "#2b6cb0", ghost: "#9aa0a8", pull: "#b8390f", push: "#1c63b0", a: "#7440b8", b: "#0b7566", kept: "#8a5a00", bone: "#2a3140" },
+  dark: { bg: "#1a1c22", face: "#22252d", ink: "#e6e8eb", muted: "#a2a9b3", line: "#343944", soft: "#282c35", edge: "#6b7180", ground: "#2c303a", accent: "#6fa8f0", ghost: "#6d7480", pull: "#f58d68", push: "#74b0f5", a: "#c39df5", b: "#57c9b3", kept: "#e8b455", bone: "#dfe3ea" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function T(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold);
+  if (o.max && ctx.measureText(s).width > o.max) { while (s.length > 1 && ctx.measureText(s + "…").width > o.max) s = s.slice(0, -1); s += "…"; }
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  const tw = ctx.measureText(s).width;
+  if (o.back) { ctx.fillStyle = o.back; ctx.fillRect(o.align === "right" ? x - tw - 2 : o.align === "center" ? x - tw / 2 - 2 : x - 2, y - (o.size || 12) * 0.62, tw + 4, (o.size || 12) * 1.24); }
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return tw;
+}
+function para(ctx, s, x, y, w, o) {    // a paragraph, wrapped to a width; returns the y under it
+  setFont(ctx, o.size || 12, o.bold);
+  const lh = Math.round((o.size || 12) * 1.35);
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T(ctx, line, x, y + lh / 2, o); y += lh; line = word; } else line = next;
+  }
+  if (line) { T(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function box(ctx, x, y, w, h, fill, stroke, width, r) {
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, r == null ? 4 : r);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.stroke(); }
+}
+function poly(ctx, pts, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.lineJoin = "round"; ctx.setLineDash(dash || []);
+  ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke(); ctx.restore();
+}
+function dot(ctx, x, y, r, fill, stroke) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.stroke(); } }
+function arrow(ctx, x, y, dx, dy, r, colour) {      // a small triangle at (x, y) that points along (dx, dy)
+  const l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l;
+  ctx.fillStyle = colour; ctx.beginPath(); ctx.moveTo(x + ux * r, y + uy * r); ctx.lineTo(x - ux * r - uy * r, y - uy * r + ux * r); ctx.lineTo(x - ux * r + uy * r, y - uy * r - ux * r); ctx.fill();
+}
+const minus = s => String(s).replace("-", "−");
+const pc = v => Math.round(100 * v) + "%";
+const pc1 = v => (100 * v).toFixed(1).replace(/\.0$/, "") + "%";
+const f1 = v => minus((Math.abs(v) < 0.05 ? 0 : v).toFixed(1));
+const f2 = v => minus((Math.abs(v) < 0.005 ? 0 : v).toFixed(2));
+const plus = s => (/^[−0]/.test(s) && !/^0\.\d*[1-9]/.test(s) ? s : "+" + s);
+const units = v => plus(f1(v)) + " units";
+const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+const act = v => (Math.abs(v) < 0.005 ? "rest" : v < 0 ? "pull " + pc(-v) : "push " + pc(v));
+
+// A pulling muscle is a solid line, a pushing one is dashed; thicker means stronger.
+function muscleLine(ctx, pal, x1, y1, x2, y2, sig, k, arrows) {
+  const a = Math.abs(sig), colour = a < 0.005 ? pal.edge : sig < 0 ? pal.pull : pal.push, w = Math.min(Math.max(1, (0.12 + 0.3 * a) * k), 3 + 3.5 * a);
+  seg(ctx, x1, y1, x2, y2, colour, w, sig > 0 ? [Math.max(3, w * 1.4), Math.max(2, w * 0.8)] : null);
+  if (arrows && a >= 0.005) {
+    const dx = x2 - x1, dy = y2 - y1, q = sig < 0 ? 0.3 : 0.16, r = 5 + 4 * a, e = sig < 0 ? 1 : -1;
+    arrow(ctx, x1 + dx * q, y1 + dy * q, e * dx, e * dy, r, colour); arrow(ctx, x2 - dx * q, y2 - dy * q, -e * dx, -e * dy, r, colour);
+  }
+}
+// One body at row t of a run. V: the view, with X and Y from units to pixels and k pixels for a unit.
+function creature(ctx, pal, R, t, V, o) {
+  o = o || {};
+  const B = R.B, n = t * B.nj, X = i => V.X(R.x[n + i] - B.start), Y = i => V.Y(R.y[n + i]);
+  ctx.save(); ctx.lineCap = "round"; if (o.alpha) ctx.globalAlpha = o.alpha;
+  const muscles = () => B.ends.forEach((e, m) => muscleLine(ctx, pal, (X(e[0]) + X(e[1])) / 2, (Y(e[0]) + Y(e[1])) / 2, (X(e[2]) + X(e[3])) / 2, (Y(e[2]) + Y(e[3])) / 2, R.sig[t * B.nm + m], V.k, o.arrows));
+  if (!o.bare && !o.over) muscles();
+  for (const [i, j] of B.bones) seg(ctx, X(i), Y(i), X(j), Y(j), o.colour || pal.bone, o.bare ? Math.max(1.2, 0.22 * V.k) : Math.max(2, 0.4 * V.k));
+  if (!o.bare) for (let i = 0; i < B.nj; i++) dot(ctx, X(i), Y(i), Math.max(1.8, RADIUS * V.k), o.colour || pal.bone);
+  if (o.arrows) for (let i = 0; i < B.nj; i++) dot(ctx, X(i), Y(i), Math.max(1.5, RADIUS * V.k - 3), pal.bg);
+  if (o.over) muscles();
+  if (o.numbers) B.ends.forEach((e, m) => {
+    const cx = 0.19 * (X(e[0]) + X(e[1])) + 0.31 * (X(e[2]) + X(e[3])), cy = 0.19 * (Y(e[0]) + Y(e[1])) + 0.31 * (Y(e[2]) + Y(e[3]));      // nearer to the second bone, where muscles that share a bone are apart
+    dot(ctx, cx, cy, 9, m === o.pick ? pal.ink : pal.face, m === o.pick ? pal.ink : pal.edge); T(ctx, String(m + 1), cx, cy + 0.5, { size: 11.5, bold: true, color: m === o.pick ? pal.bg : pal.ink, align: "center" });
+  });
+  ctx.restore();
+}
+// A stretch of flat ground with a ruler, seen from the side. lo and hi are units from the start.
+function scene(ctx, pal, x, y, w, h, lo, hi, o) {
+  o = o || {};
+  const gy = y + h - (o.noRuler ? 6 : 16), k = Math.min(w / (hi - lo), o.tall ? (gy - y - 3) / o.tall : 99), x0 = x + (w - k * (hi - lo)) * (o.tall ? 0.2 : 0.5);      // spare room goes mostly to the right, where they are heading
+  const V = { X: v => x0 + (v - lo) * k, Y: v => gy - v * k, k, gy, lo: lo - (x0 - x) / k, hi: hi + (x0 - x) / k };
+  box(ctx, x, y, w, h, pal.face, null, 0, 3);
+  ctx.fillStyle = pal.ground; ctx.fillRect(x, gy, w, y + h - gy);
+  if (!o.noRuler) {
+    const every = [1, 2, 5, 10, 20, 50].find(e => e * k >= 34) || 50;
+    for (let u = Math.ceil(V.lo / every) * every; u <= V.hi; u += every) {
+      const px = V.X(u);
+      seg(ctx, px, gy, px, gy + 3, pal.edge, 1);
+      if (px > x + 12 && px < x + w - 12) T(ctx, u === 0 ? "start" : minus(u), px, gy + 10, { size: 11, color: pal.muted, align: "center" });
+    }
+  }
+  if (!o.plain) seg(ctx, V.X(0), y + 2, V.X(0), gy, pal.edge, 1, [3, 3]);
+  seg(ctx, x, gy, x + w, gy, pal.edge, 1.5);
+  return V;
+}
+function clipTo(ctx, x, y, w, h, fn) { ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); fn(); ctx.restore(); }
+// Faint poses once a second, then the pose at row t, and a flag on the mean of the joints, which is what the score measures.
+function strobe(ctx, pal, R, t, V, x, y, w, h, o) {
+  o = o || {};
+  clipTo(ctx, x, y, w, h, () => {
+    for (let q = 0; q < t; q += 50) creature(ctx, pal, R, q, V, { bare: true, alpha: 0.32 });
+    creature(ctx, pal, R, t, V, { over: o.over });
+  });
+  const d = R.mx[t] - R.B.start, px = clamp(V.X(d), x + 2, x + w - 2);
+  seg(ctx, px, y + (o.flag ? 15 : 5), px, V.gy, pal.accent, 1.2, [2, 2]);
+  if (!o.flag) arrow(ctx, px, y + 5, 0, 1, 4.5, pal.accent);
+  const roof = (V.gy - y) / V.k;        // bodies that have left the picture upwards get a sign
+  let up = -1; for (let i = 0; i < R.B.nj; i++) { const h_ = R.y[t * R.B.nj + i]; if (h_ > roof && (up < 0 || h_ > R.y[t * R.B.nj + up])) up = i; }
+  if (up >= 0) {
+    const ux = clamp(V.X(R.x[t * R.B.nj + up] - R.B.start), x + 8, x + w - 8), right = ux > x + w * 0.6;
+    arrow(ctx, ux, y + 6, 0, -1, 5, pal.ink); T(ctx, Math.round(R.y[t * R.B.nj + up]) + " units up", ux + (right ? -9 : 9), y + 9, { size: 11, color: pal.ink, align: right ? "right" : "left", back: pal.face });
+  }
+  if (o.flag) { const right = px < x + w * 0.62; T(ctx, o.flag, px + (right ? 5 : -5), y + 9, { size: 11.5, bold: true, color: pal.accent, align: right ? "left" : "right", back: pal.face }); }
+}
+const span = (runs, every) => {        // from the leftmost to the rightmost joint over whole runs, in units from the start
+  let lo = 0, hi = 0;
+  for (const R of runs) for (let i = 0; i < R.x.length; i++) { const v = R.x[i] - R.B.start; if (v < lo) lo = v; if (v > hi) hi = v; }
+  return [Math.floor(lo - 2), Math.ceil(hi + 2)];
+};
+const tall = runs => {                 // the highest joint over whole runs, up to 14 units: a rare high jump may leave the picture
+  let top = 5; for (const R of runs) for (let i = 0; i < R.y.length; i++) if (R.y[i] > top) top = R.y[i];
+  return Math.min(top, 13.4) + RADIUS;
+};
+const head = (ctx, pal, s, x, y, w, o) => T(ctx, s, x, y, { size: 12, bold: true, color: pal.ink, max: w, ...(o || {}) });
+
+// Step 1: a body, one muscle held at a signal, and the two forces in that muscle.
+function mBody(ctx, pal, D, x, y, w, h, narrow) {
+  const B = D.B, P = D.P, R = D.R, t = R.steps, m = D.m, sw = narrow ? w : 420, sh = narrow ? 268 : h, sig = P.sig;
+  // room for the body as built and as it is now, which may have fallen over
+  let up = 0, right = 0; for (const q of [0, t]) for (let i = q * B.nj; i < (q + 1) * B.nj; i++) { up = Math.max(up, R.y[i]); right = Math.max(right, R.x[i] - B.start + 1); }
+  let left = 0; for (const q of [0, t]) for (let i = q * B.nj; i < (q + 1) * B.nj; i++) left = Math.max(left, B.start - R.x[i] + 1);
+  const half = Math.max(...B.x0.map(v => Math.abs(v - B.start))) + 3, wide = Math.max(2 * half, left + right), k = Math.min(32, (sh - 44) / (up + 0.6), sw / wide), mid0 = clamp(0, right - sw / 2 / k, sw / 2 / k - left);
+  const V = scene(ctx, pal, x, y, sw, sh, mid0 - sw / 2 / k, mid0 + sw / 2 / k, { noRuler: true, plain: true });
+  clipTo(ctx, x, y, sw, sh, () => { creature(ctx, pal, R, 0, V, { bare: true, alpha: 0.55, colour: pal.ghost }); creature(ctx, pal, R, t, V, { arrows: true, numbers: true, pick: m, over: true }); });
+  // what is what, along the top of the scene
+  let lx = x + 10; const ly = y + 12;
+  dot(ctx, lx + 5, ly, 5, pal.bone); dot(ctx, lx + 5, ly, 2.5, pal.face); lx += 14; lx += T(ctx, "joint, a hinge", lx, ly, { size: 11.5, color: pal.ink }) + 14;
+  seg(ctx, lx, ly, lx + 16, ly, pal.bone, 5); lx += 21; lx += T(ctx, "bone", lx, ly, { size: 11.5, color: pal.ink }) + 14;
+  seg(ctx, lx, ly, lx + 16, ly, pal.edge, 2.5); lx += 21; lx += T(ctx, "muscle", lx, ly, { size: 11.5, color: pal.ink }) + 14;
+  seg(ctx, lx, ly, lx + 16, ly, pal.ghost, 1.6); T(ctx, "as built", lx + 21, ly, { size: 11.5, color: pal.muted });
+
+  const px = narrow ? x : x + sw + 14, pw = narrow ? w : w - sw - 14; let py = narrow ? y + sh + 14 : y + 8;
+  const e = B.ends[m], n = t * B.nj, len = Math.hypot((R.x[n + e[0]] + R.x[n + e[1]] - R.x[n + e[2]] - R.x[n + e[3]]) / 2, (R.y[n + e[0]] + R.y[n + e[1]] - R.y[n + e[2]] - R.y[n + e[3]]) / 2);
+  const colour = sig < 0 ? pal.pull : sig > 0 ? pal.push : pal.muted, gap = narrow ? 0 : 14;
+  head(ctx, pal, "Muscle " + (m + 1) + " of " + B.nm + ", held at " + plus(f1(sig)) + " for 2 s", px, py, pw); py += 16 + gap / 2;
+  const L = Math.max(len, B.rest[m]) * 1.12, ku = (pw - 20) / L, mid = px + pw / 2;
+  const row = (label, l, s) => {
+    T(ctx, label, px, py + 6, { size: 11.5, color: pal.ink }); py += narrow ? 15 : 18;
+    const a = mid - l * ku / 2, b = mid + l * ku / 2, cy = py + 11;
+    muscleLine(ctx, pal, a, cy, b, cy, s, 11, true); seg(ctx, a, py, a, py + 22, pal.bone, 5); seg(ctx, b, py, b, py + 22, pal.bone, 5);
+    py += (narrow ? 28 : 34) + gap / 2;
+  };
+  row("As built: " + f1(B.rest[m]) + " units", B.rest[m], 0);
+  row("Now: " + f1(len) + " units" + (sig < 0 ? ", pulling its bones together" : sig > 0 ? ", pushing its bones apart" : ", at rest"), len, sig);
+  // the two forces, on one axis
+  const F = sig * STRENGTH, G = SPRING * (B.rest[m] - len), top = 2000, half2 = pw / 2 - 4, bar = v => clamp(v / top, -1, 1) * half2;
+  const force = v => Math.round(Math.abs(v)).toLocaleString("en");
+  T(ctx, "← pulls", px, py + 6, { size: 11, color: pal.muted }); T(ctx, "force", mid, py + 6, { size: 11, color: pal.muted, align: "center" }); T(ctx, "pushes →", px + pw, py + 6, { size: 11, color: pal.muted, align: "right" }); py += 16;
+  for (const [label, v, c] of [["Signal " + plus(f1(sig)) + " × " + STRENGTH.toLocaleString("en"), F, colour], ["Spring, back to its length", G, pal.kept]]) {
+    ctx.fillStyle = c; ctx.fillRect(v < 0 ? mid + bar(v) : mid, py, Math.abs(bar(v)), narrow ? 10 : 14); seg(ctx, mid, py - 3, mid, py + (narrow ? 10 : 14), pal.ink, 1); py += narrow ? 17 : 23;
+    T(ctx, label + (Math.abs(v) < 0.5 ? ": 0" : ": " + (v < 0 ? "pulls " : "pushes ") + force(v)), px, py, { size: 11.5, color: pal.ink, max: pw }); py += narrow ? 11 : 17;
+  }
+  if (!narrow) para(ctx, "The rest is held by the bones, the ground and the weight of the body.", px, py, pw, { size: 11.5, color: pal.muted });
+}
+
+// Step 2: the senses, the hidden nodes and the outputs at one moment of a run.
+const SENSES = [["Height of the lowest joint", "Lowest joint", 2], ["Ray, level forward", "Ray forward", 1], ["Ray, down and forward", "Ray down, fwd", 1], ["Ray, down and back", "Ray down, back", 1], ["Ray, level back", "Ray back", 1], ["Ray the brain aims", "Aimed ray", 1],
+  ["Speed forward", "Speed forward", 1], ["Speed upward", "Speed upward", 1], ["Turning", "Turning", 2], ["Joints on the ground", "On the ground", 0], ["Tilt", "Tilt", 2]];
+function mBrain(ctx, pal, D, x, y, w, h, narrow) {
+  const B = D.B, R = D.R, t = D.P.t, sw = narrow ? w : 238, sh = narrow ? 128 : 226, cxu = R.mx[t] - B.start, cy = R.my[t], wide = narrow ? 34 : 17;
+  const V = scene(ctx, pal, x, y, sw, sh, cxu - wide / 2, cxu + wide / 2);
+  clipTo(ctx, x, y, sw, sh, () => {
+    const ox = V.X(cxu), oy = V.Y(cy), rays = [[1, 0, R.inp[t * INPUTS + 1]], [1, -1, R.inp[t * INPUTS + 2]], [-1, -1, R.inp[t * INPUTS + 3]], [-1, 0, R.inp[t * INPUTS + 4]]];
+    creature(ctx, pal, R, t, V, {});
+    for (const [dx, dy, d] of rays) { const l = Math.hypot(dx, dy), q = (d || REACH) * V.k / l; seg(ctx, ox, oy, ox + dx * q, oy - dy * q, d ? pal.kept : pal.ghost, 1.6, d ? null : [2, 4]); if (d) dot(ctx, ox + dx * q, oy - dy * q, 3, pal.kept); }
+    const a = 2 * PI * R.ray[t], hit = R.inp[t * INPUTS + 5], q = (hit || REACH) * V.k;
+    seg(ctx, ox, oy, ox + Math.cos(a) * q, oy - Math.sin(a) * q, hit ? pal.a : pal.ghost, 2, hit ? [6, 3] : [2, 4]); if (hit) dot(ctx, ox + Math.cos(a) * q, oy - Math.sin(a) * q, 3, pal.a);
+    if (!hit) arrow(ctx, ox + Math.cos(a) * 26, oy - Math.sin(a) * 26, Math.cos(a), -Math.sin(a), 5, pal.a);
+    dot(ctx, ox, oy, 3.5, pal.face, pal.kept);
+  });
+  let ny = y;
+  if (!narrow) {
+    let ly = y + sh + 14; const item = (c, dash, s) => { seg(ctx, x + 2, ly, x + 24, ly, c, 2, dash); T(ctx, s, x + 31, ly, { size: 11.5, color: pal.ink, max: sw - 32 }); ly += 18; };
+    item(pal.kept, null, "ray that hits the ground"); item(pal.ghost, [2, 4], "ray that hits nothing: reads 0"); item(pal.a, [6, 3], "the ray that the brain aims");
+    para(ctx, "Creature " + D.P.who + " of generation 1, with random weights, after " + (t * STEP).toFixed(2) + " s. In the network, thick lines are strong weights and dashed ones are negative, and a hidden node is filled by its value, from 0 to 1.", x, ly - 2, sw, { size: 11.5, color: pal.muted });
+  } else ny = y + sh + 8;
+  const nh = y + h - ny, nx = narrow ? x : x + sw + 14, nw = narrow ? w : w - sw - 14, rh = (nh - 18) / INPUTS;
+  const xi = nx + (narrow ? 152 : 192), xh = nx + (narrow ? 214 : 262), xo = nx + (narrow ? 276 : 334);
+  const yi = i => ny + 18 + rh * (i + 0.5), yh = n => ny + 18 + (nh - 18) * (n + 0.5) / HIDDEN, yo = n => ny + 18 + (nh - 18) * (n + 0.5) / B.no;
+  T(ctx, "11 senses", xi, ny + 7, { size: 11.5, bold: true, color: pal.muted, align: "right" }); T(ctx, "10 hidden", xh, ny + 7, { size: 11.5, bold: true, color: pal.muted, align: "center" }); T(ctx, B.no + " outputs", xo - 8, ny + 7, { size: 11.5, bold: true, color: pal.muted });
+  const link = (v, x1, y1, x2, y2) => { ctx.save(); ctx.globalAlpha = clamp(Math.abs(v) / 3, 0.05, 1) * 0.55; seg(ctx, x1, y1, x2, y2, pal.ink, 0.4 + Math.abs(v) * 0.45, v < 0 ? [3, 3] : null); ctx.restore(); };
+  for (let i = 0; i < INPUTS; i++) for (let n = 0; n < HIDDEN; n++) link(D.w[i * HIDDEN + n], xi + 5, yi(i), xh, yh(n));
+  for (let i = 0; i < HIDDEN; i++) for (let n = 0; n < B.no; n++) link(D.w[INPUTS * HIDDEN + i * B.no + n], xh, yh(i), xo, yo(n));
+  for (let i = 0; i < INPUTS; i++) {
+    const v = R.inp[t * INPUTS + i], [long, short, digits] = SENSES[i], idle = i === 1 || i === 4;
+    T(ctx, narrow ? short : long, nx, yi(i), { size: narrow ? 11 : 11.5, color: idle ? pal.muted : pal.ink }); T(ctx, minus(v.toFixed(digits)).replace(/^−(0(\.0+)?)$/, "$1"), xi - 9, yi(i), { size: 11.5, bold: true, color: idle ? pal.muted : pal.ink, align: "right" });
+    dot(ctx, xi + 3, yi(i), 4, idle ? pal.face : pal.kept, pal.kept);
+  }
+  for (let n = 0; n < HIDDEN; n++) {
+    const v = R.hid[t * HIDDEN + n], r = narrow ? 9 : 11;
+    dot(ctx, xh, yh(n), r, pal.face, pal.edge); ctx.save(); ctx.globalAlpha = 0.85; dot(ctx, xh, yh(n), Math.max(0.5, (r - 2) * Math.sqrt(v)), pal.edge); ctx.restore();     // the filled part grows with the node's value, 0 to 1
+    if (D.P.inside) T(ctx, f2(v), xh, yh(n) + r + 6, { size: 11, color: pal.ink, align: "center", back: pal.bg });
+  }
+  for (let n = 0; n < B.no; n++) {
+    const v = R.out[t * B.no + n], last = n === B.nm, sig = 2 * v - 1, c = last ? pal.a : sig < 0 ? pal.pull : pal.push, tx = xo + 14;
+    dot(ctx, xo, yo(n), 7, c);
+    T(ctx, last ? "Aim the ray" : "Muscle " + (n + 1), tx, yo(n) - 7, { size: 11.5, color: pal.ink, max: nx + nw - tx }); T(ctx, last ? Math.round(360 * v) + "°" : act(sig), tx, yo(n) + 8, { size: 11.5, bold: true, color: c, max: nx + nw - tx });
+  }
+}
+
+// Step 3: one run as poses, its distance over time, and what each muscle was told.
+function mRun(ctx, pal, D, x, y, w, h, narrow) {
+  const R = D.R, B = D.B, t = D.P.t, sh = narrow ? 212 : 210;
+  let [lo, hi] = span([R]); const least = narrow ? 24 : 44; if (hi - lo < least) { const c = (lo + hi) / 2; lo = c - least / 2; hi = c + least / 2; }
+  const V = scene(ctx, pal, x, y, w, sh, lo, hi, { tall: tall([R]) });
+  strobe(ctx, pal, R, t, V, x, y, w, sh, { flag: units(R.mx[t] - B.start) });
+  const ml = narrow ? 58 : 74, x0 = x + ml, x1 = x + w - 8, X = q => x0 + (x1 - x0) * q / RUN, y0 = y + sh + 22, ch = narrow ? 104 : 78;
+  let a = -1, b = 1; for (let q = 0; q <= RUN; q++) { const d = R.mx[q] - B.start; a = Math.min(a, d); b = Math.max(b, d); }
+  const Y = v => y0 + ch - 4 - (ch - 8) * (v - a) / (b - a);
+  head(ctx, pal, narrow ? "Distance" : "Distance of the mean of the joints, in units", x, y0 - 11, w);
+  box(ctx, x0, y0, x1 - x0, ch, pal.face, null, 0, 0); seg(ctx, x0, Y(0), x1, Y(0), pal.edge, 1, [3, 3]); T(ctx, "start", x0 - 6, Y(0), { size: 11, color: pal.muted, align: "right" });
+  if (Math.abs(Y(b) - Y(0)) > 13) T(ctx, plus(f1(b)), x0 - 6, Y(b) + 2, { size: 11, color: pal.muted, align: "right" });
+  if (Math.abs(Y(a) - Y(0)) > 13) T(ctx, f1(a), x0 - 6, Y(a) - 2, { size: 11, color: pal.muted, align: "right" });
+  poly(ctx, Array.from({ length: RUN + 1 }, (_, q) => [X(q), Y(R.mx[q] - B.start)]), pal.accent, 2);
+  let my = y0 + ch + 20; const mh = Math.min(narrow ? 22 : 16, (y + h - 16 - my) / B.nm);
+  head(ctx, pal, narrow ? "Signals: above the line pushes, below pulls" : "Signal to each muscle: above the line it pushes, below it pulls", x, my - 10, w);
+  for (let m = 0; m < B.nm; m++) {
+    T(ctx, "Muscle " + (m + 1), x0 - 6, my + mh / 2, { size: 11, color: pal.muted, align: "right" });
+    ctx.fillStyle = m % 2 ? pal.soft : pal.face; ctx.fillRect(x0, my, x1 - x0, mh);
+    for (let c = Math.ceil(x0); c < x1; c++) { const s = R.sig[Math.min(RUN, Math.floor((c - x0) / (x1 - x0) * RUN)) * B.nm + m], e = s * (mh / 2 - 1); ctx.fillStyle = s < 0 ? pal.pull : pal.push; ctx.fillRect(c, s < 0 ? my + mh / 2 : my + mh / 2 - e, 1, Math.abs(e)); }      // one column of pixels at a time
+    my += mh;
+  }
+  for (let q = 0; q <= RUN; q += 50) T(ctx, q / 50 + (q ? "" : " s"), X(q), my + 8, { size: 11, color: pal.muted, align: "center" });
+  seg(ctx, X(t), y0 - 2, X(t), my, pal.ink, 1.2);
+}
+
+// Step 4: the whole generation at once, and a bar for each creature.
+function bars(ctx, pal, x, y, w, h, list, top, o) {
+  const cw = w / list.length;
+  seg(ctx, x, y + h + 0.5, x + w, y + h + 0.5, pal.edge, 1);
+  if (o.line != null) seg(ctx, x, y + h - h * o.line / top, x + w, y + h - h * o.line / top, pal.kept, 1.2, [5, 3]);
+  list.forEach((c, i) => {
+    const cx = x + cw * (i + 0.5), bh = h * clamp(c.v / top, 0, 1);
+    ctx.fillStyle = c.colour; ctx.fillRect(cx - cw * 0.34, y + h - bh, cw * 0.68, bh);
+    if (o.values) T(ctx, o.values(c), cx, y + h - bh - 7, { back: o.back, size: o.size || 11, bold: c.bold, color: c.bold ? pal.ink : pal.muted, align: "center" });
+  });
+}
+function mScore(ctx, pal, D, x, y, w, h, narrow) {
+  const t = D.P.t, sh = narrow ? 230 : 214, runs = D.runs, d = runs.map(R => R.mx[t] - R.B.start);
+  let lead = 0; d.forEach((v, i) => { if (v > d[lead]) lead = i; });
+  const [lo, hi] = span(runs), V = scene(ctx, pal, x, y, w, sh, lo, hi, { tall: tall(runs) });
+  clipTo(ctx, x, y, w, sh, () => { runs.forEach((R, i) => { if (i !== lead) creature(ctx, pal, R, t, V, { bare: true, alpha: 0.42 }); }); creature(ctx, pal, runs[lead], t, V, {}); });
+  const px = V.X(d[lead]), right = px < x + w * 0.6;
+  seg(ctx, px, y + 15, px, V.gy, pal.accent, 1.2, [2, 2]);
+  T(ctx, "creature " + (lead + 1) + " leads: " + units(d[lead]), px + (right ? 5 : -5), y + 9, { size: 11.5, bold: true, color: pal.accent, align: right ? "left" : "right", back: pal.face });
+  const by = y + sh + (narrow ? 34 : 40), bh = h - sh - (narrow ? 72 : 78), top = Math.max(0.12, ...D.G.all.map(c => c.fit)) * 1.02;
+  head(ctx, pal, t === RUN ? "Score of each creature" : "Score so far, " + (t * STEP).toFixed(2) + " s into the run", x, by - (narrow ? 22 : 26), w * 0.7);
+  const mean = d.reduce((s, v) => s + fitnessOf(v), 0) / POP;
+  bars(ctx, pal, x, by, w, bh, d.map((v, i) => ({ v: fitnessOf(v), i, colour: i === lead ? pal.accent : pal.ghost, bold: i === lead })), top, { line: mean, back: pal.bg, values: c => (narrow ? String(Math.round(100 * c.v)) : pc(c.v)) });
+  T(ctx, "- - mean " + pc(mean), x + w, by - (narrow ? 22 : 26), { size: 11.5, bold: true, color: pal.kept, align: "right" });
+  for (let i = 0; i < POP; i++) T(ctx, String(i + 1), x + w * (i + 0.5) / POP, by + bh + 11, { size: 11, bold: i === lead, color: i === lead ? pal.ink : pal.muted, align: "center" });
+  T(ctx, narrow ? "creature number; score in %, 0 if it moved left" : "creature number · 100% is " + TARGET + " units in 6 s, and a creature that ends left of the start scores 0", x + w / 2, by + bh + 27, { size: 11, color: pal.muted, align: "center", max: w });
+}
+
+// Step 5: the creatures by rank, their chances, and the pairs that make the next generation.
+function mParents(ctx, pal, D, x, y, w, h, narrow) {
+  const G = D.G, cw = w / POP, X = i => x + cw * (i + 0.5), keep = D.P.keep, sel = D.pair, sz = narrow ? 10.5 : 11;
+  const rk = c => G.rank[c], bh = narrow ? 74 : 70, by = y + 34, top = Math.max(0.05, G.best) * 1.02;
+  head(ctx, pal, "Generation " + D.g + ", best on the left: score" + (narrow ? " in %" : ""), x, y + 8, w);
+  bars(ctx, pal, x, by, w, bh, G.order.map((c, i) => ({ v: G.all[c].fit, colour: c === sel.a ? pal.a : c === sel.b ? pal.b : keep && i < KEEP ? pal.kept : pal.ghost, bold: c === sel.a || c === sel.b })), top, { size: sz, values: c => (narrow ? String(Math.round(100 * c.v)) : pc(c.v)) });
+  const cy = by + bh + 34, ch = narrow ? 48 : 46, total = POP * (POP - 1) / 2;
+  T(ctx, "Chance to be drawn each time, by rank", x, cy - 21, { size: 12, bold: true, color: pal.ink }); 
+  G.order.forEach((c, i) => {
+    const p = POP - 1 - i, q = ch * p / (POP - 1);
+    ctx.fillStyle = pal.soft; ctx.fillRect(X(i) - cw * 0.34, cy, cw * 0.68, ch); ctx.fillStyle = c === sel.a ? pal.a : c === sel.b ? pal.b : pal.edge; ctx.fillRect(X(i) - cw * 0.34, cy + ch - q, cw * 0.68, q);
+    const s = (100 * p / total).toFixed(narrow ? 0 : 1); T(ctx, narrow ? s : s + "%", X(i), cy + ch + 9, { size: sz, color: pal.muted, align: "center" });
+  });
+  const ly = cy + ch + 18, ny = y + h - (narrow ? 62 : 58), nh = 22;
+  const line = (c, slot, colour, wd, al, dash) => { ctx.save(); ctx.globalAlpha = al; ctx.strokeStyle = colour; ctx.lineWidth = wd; ctx.setLineDash(dash || []); const x1 = X(rk(c)), x2 = x + cw * slot; ctx.beginPath(); ctx.moveTo(x1, ly); ctx.bezierCurveTo(x1, ly + (ny - ly) * 0.55, x2, ny - (ny - ly) * 0.55, x2, ny - 2); ctx.stroke(); ctx.restore(); };
+  const slotOf = p => p.children[0];
+  G.pairs.forEach(p => { if (p !== sel) { line(p.a, slotOf(p) + 0.8, pal.muted, 1, 0.4); line(p.b, slotOf(p) + 1.2, pal.muted, 1, 0.4); } });
+  if (keep) for (let i = 0; i < KEEP; i++) line(G.order[i], i + 0.5, pal.kept, 2.5, 1);
+  line(sel.a, slotOf(sel) + 0.8, pal.a, 3, 1); line(sel.b, slotOf(sel) + 1.2, pal.b, 3, 1, [7, 4]);
+  if (keep) for (let i = 0; i < KEEP; i++) { box(ctx, x + cw * i + 1.5, ny, cw - 3, nh, pal.face, pal.kept, 2, 3); T(ctx, narrow ? "=" : "kept", X(i), ny + nh / 2, { size: 11, bold: true, color: pal.kept, align: "center" }); }
+  G.pairs.forEach((p, i) => { const on = p === sel, sx = x + cw * slotOf(p) + 1.5; box(ctx, sx, ny, 2 * cw - 3, nh, on ? pal.ink : pal.face, on ? pal.ink : pal.edge, 1, 3); T(ctx, narrow ? String(i + 1) : "pair " + (i + 1), sx + cw - 1.5, ny + nh / 2, { size: 11, bold: on, color: on ? pal.bg : pal.ink, align: "center" }); });
+  const rank = c => "rank " + (rk(c) + 1), times = c => G.pairs.reduce((s, p) => s + (p.a === c ? 1 : 0) + (p.b === c ? 1 : 0), 0);
+  let ty = ny + nh + 12;
+  if (narrow) {
+    T(ctx, "Pair " + D.p + ": A " + rank(sel.a) + ", B " + rank(sel.b) + (sel.a === sel.b ? " (itself)" : "") + " → 2 children", x, ty, { size: 11.5, bold: true, color: pal.ink, max: w }); ty += 16;
+    T(ctx, "The best was drawn " + plural(times(G.order[0]), "time") + " in " + 2 * G.pairs.length + " draws.", x, ty, { size: 11, color: pal.muted, max: w });
+  } else {
+    let tx = x; tx += T(ctx, "Pair " + D.p + ": ", tx, ty, { size: 12, bold: true, color: pal.ink }); tx += T(ctx, "parent A, " + rank(sel.a), tx, ty, { size: 12, bold: true, color: pal.a }); tx += T(ctx, "  ×  ", tx, ty, { size: 12, color: pal.ink }); tx += T(ctx, "parent B, " + rank(sel.b), tx, ty, { size: 12, bold: true, color: pal.b });
+    T(ctx, (sel.a === sel.b ? " (the same one)" : "") + ", two children for generation " + (D.g + 1), tx, ty, { size: 12, color: pal.ink });
+    ty += 17; T(ctx, "The best creature was drawn " + plural(times(G.order[0]), "time") + " in " + 2 * G.pairs.length + " draws; " + G.order.filter(c => !times(c) && !(keep && rk(c) < KEEP)).length + " creatures leave nothing behind.", x, ty, { size: 11.5, color: pal.muted, max: w });
+  }
+}
+
+// The weights of a brain as bars above and below a line.
+function strip(ctx, pal, w, x, y, wd, h, top, colourOf) {
+  const cw = wd / w.length, mid = y + h / 2;
+  ctx.fillStyle = pal.face; ctx.fillRect(x, y, wd, h);
+  for (let i = 0; i < w.length; i++) { const e = clamp(w[i] / top, -1, 1) * h / 2; ctx.fillStyle = colourOf(i); ctx.fillRect(x + i * cw + 0.3, e > 0 ? mid - e : mid, Math.max(0.8, cw - 0.6), Math.abs(e)); }
+  seg(ctx, x, mid, x + wd, mid, pal.edge, 1);
+}
+const topOf = lists => lists.reduce((m, w) => w.reduce((a, v) => Math.max(a, Math.abs(v)), m), 3);
+// Step 6: two parents, one cut, two children.
+function mCross(ctx, pal, D, x, y, w, h, narrow) {
+  const { a, b, cut, children } = D.pair, A = D.G.all[a], C = D.G.all[b], kids = children.map(c => ({ w: D.next.all[c].before })), n = D.B.weights, cx = x + w * cut / n, top = topOf([A.w, C.w]);
+  const rank = c => ", rank " + (D.G.rank[c] + 1) + ", score " + pc(D.G.all[c].fit), split = x + w * INPUTS * HIDDEN / n, rh = (h - 44) / 4, bh = rh - 24;
+  const rows = [["Parent A" + rank(a), A.w, () => pal.a], ["Parent B" + (a === b ? ", the same creature" : "") + rank(b), C.w, () => pal.b], ["Child 1: " + (narrow ? "A, then B" : "the start of A, the end of B"), kids[0].w, i => (i < cut ? pal.a : pal.b)], ["Child 2: " + (narrow ? "B, then A" : "the start of B, the end of A"), kids[1].w, i => (i < cut ? pal.b : pal.a)]];
+  rows.forEach(([label, list, colour], i) => {
+    const ry = y + i * rh + (i > 1 ? 14 : 0);
+    T(ctx, label, x, ry + 9, { size: 12, bold: true, color: i === 0 ? pal.a : i === 1 ? pal.b : pal.ink, max: w * 0.75 });
+    strip(ctx, pal, list, x, ry + 19, w, bh, top, colour);
+    seg(ctx, cx, ry + 17, cx, ry + 21 + bh, pal.ink, 2, [6, 4]);
+    if (i > 1) { const l = i === 2 ? ["A", "B"] : ["B", "A"]; [[x + 4, "left", l[0]], [x + w - 4, "right", l[1]]].forEach(([px, al, s]) => T(ctx, s, px, ry + 27, { size: 12, bold: true, color: s === "A" ? pal.a : pal.b, align: al, back: pal.face })); }
+  });
+  const right = cx < x + w / 2; T(ctx, narrow ? "cut after " + cut : "cut after weight " + cut, cx + (right ? 6 : -6), y + 2 * rh + 4, { size: 12, bold: true, color: pal.ink, align: right ? "left" : "right", back: pal.bg });
+  const fy = y + 4 * rh + 22;
+  seg(ctx, x + 1, fy, split - 3, fy, pal.edge, 1.5); seg(ctx, split + 3, fy, x + w - 1, fy, pal.edge, 1.5);
+  T(ctx, INPUTS * HIDDEN + " weights, senses to hidden nodes", (x + split) / 2, fy + 11, { size: 11, color: pal.muted, align: "center", max: split - x - 4 });
+  T(ctx, narrow ? n - INPUTS * HIDDEN + " to outputs" : n - INPUTS * HIDDEN + ", hidden nodes to outputs", (split + x + w) / 2, fy + 11, { size: 11, color: pal.muted, align: "center", max: x + w - split });
+}
+// Step 7: the two children before and after mutation, and how they score.
+function mMutate(ctx, pal, D, x, y, w, h, narrow) {
+  const { a, b, children } = D.pair, kids = children.map(c => D.next.all[c]), top = topOf(kids.flatMap(k => [k.w, k.before])), fa = D.G.all[a].fit, fb = D.G.all[b].fit;
+  const fh = narrow ? 128 : 116, rh = (h - fh) / 2, n = D.B.weights;
+  kids.forEach((k, i) => {
+    const ry = y + i * rh, bh = (rh - 34) / 2;
+    T(ctx, "Child " + (i + 1) + (k.mutated ? " mutates: " + k.changed + " of " + n + " weights change" : " isn't mutated"), x, ry + 9, { size: 12, bold: true, color: pal.ink, max: w });
+    strip(ctx, pal, k.before, x, ry + 19, w, bh, top, () => pal.ghost);
+    strip(ctx, pal, k.w, x, ry + 23 + bh, w, bh, top, j => (k.w[j] !== k.before[j] ? pal.kept : pal.ghost));
+    T(ctx, "before", x + w - 4, ry + 26, { size: 11, color: pal.muted, align: "right", back: pal.face }); T(ctx, "after", x + w - 4, ry + 30 + bh, { size: 11, bold: true, color: k.mutated ? pal.kept : pal.muted, align: "right", back: pal.face });
+  });
+  const fy = y + h - fh + 6, best = Math.max(fa, fb), rows = [["Parent A", fa, pal.a], ["Parent B", fb, pal.b], ["Child 1", kids[0].fit, pal.ink], ["Child 2", kids[1].fit, pal.ink]], full = Math.max(0.05, ...rows.map(r => r[1])), lw = 58, bw = narrow ? w - lw - 84 : 280;
+  head(ctx, pal, "Scores in 6-second runs", x, fy + 5, w);
+  rows.forEach(([s, v, c], i) => {
+    const ry = fy + 24 + i * 19;
+    T(ctx, s, x, ry, { size: 11.5, color: pal.ink }); ctx.fillStyle = c; ctx.fillRect(x + lw, ry - 6, Math.max(1, bw * v / full), 12);
+    T(ctx, pc1(v) + (i > 1 && v > best ? (narrow ? " ▲" : " ▲ beats both parents") : ""), x + lw + bw * v / full + 6, ry, { size: 11.5, bold: true, color: pal.ink });
+  });
+  seg(ctx, x + lw + bw * best / full, fy + 15, x + lw + bw * best / full, fy + 90, pal.edge, 1, [3, 3]);
+  const mutants = D.G.mutated + " of " + D.kids + " children mutate";
+  if (narrow) T(ctx, mutants + ": " + D.worse + " worse than both parents, " + D.better + " better", x, fy + 106, { size: 11, color: pal.muted, max: w });
+  else para(ctx, D.G.mutated ? mutants + " here. Of these, " + D.worse + (D.worse === 1 ? " does" : " do") + " worse than both parents and " + D.better + " better." : "No child mutates here.", x + 534, fy + 14, w - 534, { size: 12, color: pal.ink });
+}
+
+// The best and the mean score of every generation.
+function curve(ctx, pal, x, y, w, h, gens, o) {
+  o = o || {};
+  const top = o.top || Math.max(0.1, ...gens.map(g => g.best)) * 1.08, X = g => x + 5 + (w - 10) * (g - 1) / (GENS - 1), Y = v => y + h - 2 - (h - 4) * Math.min(v, top) / top;
+  box(ctx, x, y, w, h, pal.face, null, 0, 0);
+  if (o.axis) for (let v = 0; v <= top; v += top > 0.95 ? 0.25 : top > 0.45 ? 0.2 : top > 0.2 ? 0.1 : 0.05) { seg(ctx, x, Y(v), x + w, Y(v), pal.line, 1); T(ctx, pc(v), x - 5, Y(v), { size: 11, color: pal.muted, align: "right" }); }
+  else if (top > 1) { seg(ctx, x, Y(1), x + w, Y(1), pal.edge, 1, [2, 3]); if (gens[5].best < 0.75 * top) T(ctx, "100%", x + 3, Y(1) + (Y(1) > y + 14 ? -7 : 8), { size: 11, color: pal.muted }); }
+  if (o.dots) gens.forEach((g, i) => g.all.forEach(c => { ctx.save(); ctx.globalAlpha = 0.6; dot(ctx, X(i + 1), Y(c.fit), 1.6, pal.muted); ctx.restore(); }));
+  if (o.mark) seg(ctx, X(o.mark), y, X(o.mark), y + h, pal.ink, 1.2);
+  poly(ctx, gens.map((g, i) => [X(i + 1), Y(g.mean)]), pal.kept, o.axis ? 2 : 1.4, [4, 3]); poly(ctx, gens.map((g, i) => [X(i + 1), Y(g.best)]), pal.accent, o.axis ? 2.5 : 1.8);
+  if (o.mark) dot(ctx, X(o.mark), Y(gens[o.mark - 1].best), 3.5, pal.accent);
+  return { X, Y, top };
+}
+// Step 8: the curve of the whole search, and two replays.
+function mGens(ctx, pal, D, x, y, w, h, narrow) {
+  const P = D.P, ml = 38, ch = narrow ? 150 : 158, gens = D.gens, first = D.lanes[0], now = D.lanes[1];
+  T(ctx, "— best", x + ml, y + 8, { size: 12, bold: true, color: pal.accent }); T(ctx, "- - mean of " + POP, x + ml + 58, y + 8, { size: 12, bold: true, color: pal.kept });
+  T(ctx, "generation " + P.best + ": best " + pc(now.fit) + (narrow ? "" : ", mean " + pc(D.G.mean)), x + w, y + 8, { size: 12, bold: true, color: pal.ink, align: "right" });
+  const c = curve(ctx, pal, x + ml, y + 19, w - ml, ch, gens, { axis: true, mark: P.best, dots: P.inside });
+  for (let g = 1; g <= GENS; g += g === 1 ? 4 : 5) T(ctx, String(g), c.X(g), y + ch + 29, { size: 11, color: pal.muted, align: "center" });
+  const top = y + ch + 44, lh = (y + h - top) / 2, [lo, hi] = span([first.R, now.R]), tops = tall([first.R, now.R]);
+  [first, now].forEach((L, i) => {
+    const ly = top + i * lh, t = P.t, V = scene(ctx, pal, x, ly + 17, w, lh - 21, lo, hi, { tall: tops });
+    T(ctx, "Best of generation " + (i ? P.best : 1), x, ly + 8, { size: 12, bold: true, color: pal.ink }); T(ctx, units(L.R.mx[t] - L.B.start) + " = " + pc(fitnessOf(L.R.mx[t] - L.B.start)), x + w, ly + 8, { size: 12, bold: true, color: pal.accent, align: "right" });
+    strobe(ctx, pal, L.R, t, V, x, ly + 17, w, lh - 21);
+  });
+}
+// Steps 9 and 10: four searches with the same settings, one lane each.
+function mLanes(ctx, pal, D, x, y, w, h, narrow) {
+  const hole = D.P.step === S.HOLE, t = D.P.t, P = D.P, L = D.lanes, [lo, hi] = span(L.map(l => l.R)), tops = tall(L.map(l => l.R)), n = L.length, lh = h / n, cw = narrow ? 0 : 128, iw = hole ? (narrow ? 44 : 58) : 0, sw = w - cw - iw - (cw ? 10 : 0), top = Math.max(...L.map(l => l.gens[GENS - 1].best), 0.1) * 1.08;
+  L.forEach((l, i) => {
+    const ly = y + i * lh, sy = ly + 18, sh = lh - 24, d = l.R.mx[t] - l.B.start, sx = x + iw;
+    T(ctx, l.B.name, x, ly + 9, { size: 12, bold: true, color: pal.ink });
+    T(ctx, narrow ? pc(l.gens[0].best) + " → " + pc(l.fit) : units(d) + " = " + pc(fitnessOf(d)), sx + sw, ly + 9, { size: 12, bold: true, color: pal.accent, align: "right" });
+    if (hole) {                         // the body as built, larger than in the lane
+      const k = narrow ? 4.4 : 6, V = { X: v => x + iw / 2 - 2 + v * k, Y: v => sy + sh - 16 - v * k + 2, k };
+      creature(ctx, pal, l.R, 0, V, { bare: true }); const e = l.B.ends[0], yy = l.R.y, xx = l.R.x, st = l.B.start;
+      seg(ctx, V.X((xx[e[0]] + xx[e[1]]) / 2 - st), V.Y((yy[e[0]] + yy[e[1]]) / 2), V.X((xx[e[2]] + xx[e[3]]) / 2 - st), V.Y((yy[e[2]] + yy[e[3]]) / 2), pal.muted, l.B.spring ? 2.5 : 1.5, l.B.spring ? null : [2, 3]);
+    }
+    const V = scene(ctx, pal, sx, sy, sw, sh, lo, hi, { tall: tops });
+    strobe(ctx, pal, l.R, t, V, sx, sy, sw, sh);
+    if (cw) {
+      const c = curve(ctx, pal, x + w - cw, sy, cw, sh, l.gens, { top, mark: P.best, dots: P.inside });
+      T(ctx, "best " + pc(l.gens[0].best) + " → " + pc(l.gens[GENS - 1].best), x + w, ly + 9, { size: 11.5, bold: true, color: pal.ink, align: "right" });
+    }
+  });
+}
+
+const MAIN = [mBody, mBrain, mRun, mScore, mParents, mCross, mMutate, mGens, mLanes, mLanes];
+const WIDE = [700, 450], NARROW = [372, 520];
+function heading(D) {                  // the line at the top of the picture
+  const P = D.P, s = P.step, B = D.B, time = (P.t * STEP).toFixed(2) + " s";
+  if (s === S.BODY) return B.name + ": " + B.nj + " joints, " + B.nb + " bones, " + B.nm + " muscles";
+  if (s === S.BRAIN) return B.name + " · creature " + P.who + " at " + time;
+  if (s === S.RUN) return B.name + " · creature " + P.who + " · " + time;
+  if (s === S.SCORE) return B.name + " · generation " + P.gen + " · " + time;
+  if (s === S.PARENTS) return B.name + " · from generation " + D.g + " to " + (D.g + 1);
+  if (s === S.CROSS || s === S.MUTATE) return B.name + " · generation " + D.g + " to " + (D.g + 1) + " · pair " + D.p;
+  if (s === S.GENS) return B.name + " · " + GENS + " generations · replay at " + time;
+  return "Best of generation " + P.best + ", at " + time;
+}
+function draw(canvas, P, o) {
+  const t0 = performance.now(), D = derive(P), t1 = performance.now(), pal = palette(), [w, h] = o.narrow ? NARROW : WIDE, pad = o.narrow ? 6 : 10;
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, w, h);
+  T(ctx, heading(D), pad, 13, { size: 12.5, bold: true, color: pal.ink, max: w * 0.74 });
+  T(ctx, "step " + (P.step + 1) + " of " + STEPS.length, w - pad, 13, { size: 12, color: pal.muted, align: "right" });
+  MAIN[P.step](ctx, pal, D, pad, 26, w - 2 * pad, h - 26 - 8, o.narrow);
+  return { D, search: t1 - t0, ms: performance.now() - t0 };
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend and inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 56; c.height = 36; c.style.width = "28px"; c.style.height = "18px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2);
+  draw_(ctx, pal);
+  li.append(c, el("span", text));
+  return li;
+}
+function renderSide(D) {
+  const side = $("side"), s = state.step, P = state, B = D.B;
+  side.textContent = "";
+  side.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend"), add = (fn, text) => lg.append(legendItem(fn, text)), p = t => side.append(el("p", t));
+  const poses = s === S.RUN || s >= S.GENS;
+  if (s <= S.SCORE || s >= S.GENS) {
+    add((ctx, pal) => muscleLine(ctx, pal, 2, 9, 26, 9, -0.8, 11), "Muscle that pulls"); add((ctx, pal) => muscleLine(ctx, pal, 2, 9, 26, 9, 0.8, 11), "Muscle that pushes");
+    add((ctx, pal) => { seg(ctx, 5, 9, 23, 9, pal.bone, 4); dot(ctx, 5, 9, 4, pal.bone); dot(ctx, 23, 9, 4, pal.bone); }, "Bone and joints");
+  }
+  if (poses) { add((ctx, pal) => { ctx.globalAlpha = 0.4; seg(ctx, 5, 14, 23, 4, pal.bone, 2); }, "Pose at each second before"); add((ctx, pal) => { seg(ctx, 14, 4, 14, 17, pal.accent, 1.2, [2, 2]); arrow(ctx, 14, 4, 0, 1, 4, pal.accent); }, "Mean of the joints: the score"); }
+  if (s >= S.PARENTS && s <= S.MUTATE) { add((ctx, pal) => { ctx.fillStyle = pal.a; ctx.fillRect(7, 3, 14, 12); }, "Parent A"); add((ctx, pal) => { ctx.fillStyle = pal.b; ctx.fillRect(7, 3, 14, 12); }, "Parent B"); }
+  if (s === S.PARENTS) add((ctx, pal) => box(ctx, 6, 3, 16, 12, pal.face, pal.kept, 2, 3), "Kept unchanged");
+  if (s === S.MUTATE) add((ctx, pal) => { ctx.fillStyle = pal.kept; ctx.fillRect(7, 3, 14, 12); }, "Changed weight");
+  if (s === S.SCORE || s >= S.GENS) add((ctx, pal) => poly(ctx, [[2, 13], [26, 5]], pal.kept, 2, [4, 3]), "Mean of the generation");
+  if (s >= S.GENS) add((ctx, pal) => poly(ctx, [[2, 13], [26, 5]], pal.accent, 2.5), "Best of the generation");
+  side.append(lg);
+  if (s === S.BODY) p("Strength " + STRENGTH.toLocaleString("en") + ", spring " + SPRING.toLocaleString("en") + " for each unit of stretch and gravity " + GRAVITY + " are the game's numbers. The body is this page's own.");
+  if (s === S.BRAIN) p("An output between 0 and 1 becomes a signal between −1 and +1. The aimed ray turns slowly: each step moves it a tenth of the way to the angle the brain asks for.");
+  if (s === S.RUN) p("The same address always gives the same run, because this page's physics uses fixed steps and no randomness of its own.");
+  if (s === S.SCORE) p("The game's own target for 100% is " + 55 * RUN * STEP + " units in 6 seconds, which its developer calls “quite arbitrary”. These bodies are slower, so this page uses " + TARGET + ".");
+  if (s === S.PARENTS) p("The game offers three other ways to draw parents: all alike, in proportion to the score, or the best of three drawn at random. This one is its default.");
+  if (s === S.CROSS) p("Each bar is one weight, up for positive and down for negative. The first " + INPUTS * HIDDEN + " lead from the senses to the hidden nodes, the last " + (B.weights - INPUTS * HIDDEN) + " to the outputs.");
+  if (s === S.MUTATE) p("Set the mutation rate to 0% and look at step 8: crossover alone only reshuffles the weights of the first generation, so the search gets stuck early.");
+  if (s === S.GENS) p("Turn off “Keep the best two” to see the best brain get lost and the curve fall.");
+  if (s === S.BODIES) p("Each body has its own random weights from the same seed. Scores can be compared because all four have the same target and time.");
+  if (s === S.HOLE) p("“No limit” turns off the spring that draws a muscle back. In the game that spring stays on and its creatures still find the trick; this page's simpler physics shows it only without the spring.");
+  if (!P.inside) return;
+  side.append(el("h3", "Inside"));
+  const t = P.t, row = (list, n, k) => Array.from(list.subarray(k * n, k * n + n));
+  if (s === S.BODY) p("Resting lengths: " + Array.from(B.rest, v => f1(v)).join(", ") + " units. Mass: 1 for a joint and 1 for a bone. The signal of every other muscle is 0. Each step of " + STEP + " s is " + SUBSTEPS + " smaller ones, with " + SOLVES + " rounds of corrections that keep the bones their length.");
+  if (s === S.BRAIN) { p("Hidden nodes: " + row(D.R.hid, HIDDEN, t).map(f2).join(", ") + "."); p("Outputs: " + row(D.R.out, B.no, t).map(f2).join(", ") + ". The ray now points at " + Math.round(360 * D.R.ray[t]) + "° from forward."); }
+  if (s === S.RUN) p("The first weights: " + Array.from(D.w.subarray(0, 12), v => f2(v)).join(", ") + ", …");
+  if (s === S.SCORE) p("Final distances: " + D.G.all.map((c, i) => (i + 1) + ": " + f1(c.dist)).join("; ") + ".");
+  if (s === S.PARENTS) p("Pairs, by rank: " + D.G.pairs.map((q, i) => (i + 1) + ": " + (D.G.rank[q.a] + 1) + " × " + (D.G.rank[q.b] + 1)).join("; ") + ".");
+  if (s === S.CROSS) { const c = D.pair.cut, A = D.G.all[D.pair.a].w, C = D.G.all[D.pair.b].w, lo = Math.max(0, c - 3), hi = Math.min(B.weights, c + 3); p("Weights " + (lo + 1) + " to " + hi + ", around the cut. Parent A: " + Array.from(A.subarray(lo, hi), f2).join(", ") + ". Parent B: " + Array.from(C.subarray(lo, hi), f2).join(", ") + ". Child 1: " + Array.from(D.next.all[D.pair.children[0]].before.subarray(lo, hi), f2).join(", ") + "."); }
+  if (s === S.MUTATE) p("Scores of generation " + (D.g + 1) + (D.P.keep ? ", kept creatures first: " : ": ") + D.next.all.map(c => pc(c.fit) + (c.mutated ? "*" : "")).join(", ") + ". A star marks a mutated child.");
+  if (s === S.GENS) p("Best of each generation: " + D.gens.map((g, i) => (i + 1) + ": " + pc(g.best)).join("; ") + ". The dots in the picture are the scores of all " + POP + " creatures.");
+  if (s >= S.BODIES) for (const l of D.lanes) p(l.B.name + ": " + [1, 5, 10, 15, 20, 25].map(g => g + ": " + pc(l.gens[g - 1].best)).join("; ") + ".");
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi, def) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : def == null ? DEFAULTS[k] : def; };
+  const flag = k => (q.has(k) ? q.get(k) === "1" : DEFAULTS[k]);
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";     // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  state.body = BODIES.some(b => b.id === q.get("body")) ? q.get("body") : DEFAULTS.body;
+  state.sig = Math.round(numq("sig", -1, 1) * 10) / 10;
+  state.mus = Math.round(numq("mus", 1, 5)); state.who = Math.round(numq("who", 1, POP));
+  state.gen = Math.round(numq("gen", 1, GENS)); state.best = Math.round(numq("best", 1, GENS)); state.pair = Math.round(numq("pair", 1, POP / 2));
+  state.mut = Math.round(numq("mut", 0, 100) / 10) * 10;
+  state.keep = flag("keep"); state.inside = flag("inside");
+  state.t = Math.round(numq("t", 0, RUN * STEP, DEFT[state.step] * STEP) / STEP);
+  state.playing = false;
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, body: state.body, sig: state.sig, mus: state.mus, who: state.who, t: (state.t * STEP).toFixed(2), gen: state.gen, pair: state.pair, best: state.best, mut: state.mut, keep: state.keep ? 1 : 0, inside: state.inside ? 1 : 0 });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function setStep(i) {                  // each step opens at its own moment of the run
+  i = clamp(i, state.lo, state.hi);
+  if (i !== state.step) { state.step = i; state.playing = false; state.t = DEFT[i]; }
+  update();
+}
+function buildStepButtons() {
+  STEPS.forEach(([short], i) => {
+    const b = el("button", (i + 1) + ". " + short);
+    b.type = "button"; b.dataset.step = i;
+    b.addEventListener("click", () => setStep(i));
+    $("steps").appendChild(b);
+  });
+  for (const b of BODIES) { const o = el("option", b.name); o.value = b.id; $("body").append(o); }
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "Each muscle can pull its two bones together or push them apart.",
+  "The senses mean the same for any body; only the outputs depend on its muscles.",
+  "The first brains are random, and most of them get nowhere.",
+  "The same body with twenty brains, and only the distance to the right counts.",
+  () => (state.keep ? "The two best go on unchanged, and every" : "Nothing is kept, and every") + " parent is drawn with a chance that follows its rank.",
+  "Both lists of weights are cut at one place, and the tails change sides.",
+  "The better the parents become, the rarer a mutation that beats them.",
+  "Random twitching turns into a way to move, in jumps.",
+  "One algorithm and one set of senses, and each body finds its own way to move.",
+  "Loose parts and a muscle without a limit score high without any walking.",
+];
+// The controls of each step. The first two are the key controls of the compact layout.
+const USES = [["body", "sig", "mus"], ["play", "body", "who"], ["who", "play", "body"], ["gen", "play", "body", "mut", "keep"], ["pair", "gen", "body", "mut", "keep"], ["pair", "gen", "body", "mut", "keep"], ["gen", "mut", "pair", "body", "keep"], ["best", "play", "body", "mut", "keep"], ["best", "play", "mut", "keep"], ["best", "play", "mut", "keep"]];
+const CREDIT = ["Keiwan Donyagard, Evolution 4.0.5", "(source code)"];
+const LAY = { order: [], placed: -1 }, fieldOf = id => $(id).closest("label, .field");
+function applyLayout() {
+  LAY.order = [...document.querySelector(".controls").children]; LAY.controls = document.querySelector(".controls");
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = LAY.controls;
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm"> ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout() {
+  const uses = USES[state.step];
+  if (state.embed) {
+    const cap_ = $("ccap");
+    cap_.textContent = "";
+    cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + (typeof SHORT[state.step] === "function" ? SHORT[state.step]() : SHORT[state.step]));
+    view.parentElement.style.background = palette().bg;
+    $("more").hidden = !state.more;
+    const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+    b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+    fitNav();
+  }
+  if (LAY.placed === state.step) return;    // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const always = [fieldOf("seed"), fieldOf("inside")], shown = uses.map(fieldOf);
+  for (const node of LAY.order) node.hidden = !always.includes(node) && !shown.includes(node);
+  if (!state.embed) return;
+  const keys = shown.slice(0, 2);
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, galleryRun = 0, renderCount = 0, galleryFor = "";
+function drawGallery() {               // one search per tick of the timer, so the page stays responsive
+  const grid = $("gallery"), key = [state.seed, state.body, state.mut, state.keep, themeName()].join("|"), mine = ++galleryRun;
+  if (key === galleryFor) return;
+  galleryFor = key; grid.textContent = "";
+  const next = k => {
+    if (k > 6) return;
+    if (mine !== galleryRun) { galleryFor = ""; return; }
+    const seed = (state.seed + "-" + k).slice(0, 40), L = lane(state.body, { ...state, seed }, GENS), pal = palette();
+    const b = el("button"), cv = el("canvas"), first = pc(L.gens[0].best), last = pc(L.fit);
+    b.type = "button"; cv.width = 300; cv.height = 90;
+    const ctx = cv.getContext("2d"), V = scene(ctx, pal, 0, 0, 300, 90, ...span([L.R]), { tall: tall([L.R]), noRuler: true });
+    strobe(ctx, pal, L.R, RUN, V, 0, 0, 300, 90);
+    b.setAttribute("aria-label", "Open seed " + seed + ": best score from " + first + " to " + last);
+    b.append(cv, el("span", "“" + seed + "” · " + first + " → " + last));
+    b.addEventListener("click", () => { state.seed = seed; state.playing = false; if (state.step < S.GENS || state.step === S.HOLE) setStep(S.GENS); else update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    grid.appendChild(b);
+    galleryTimer = setTimeout(() => next(k + 1), 40);
+  };
+  next(1);
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+function describe(D) {                 // the picture in words, for the canvas label
+  const P = state, s = P.step, B = D.B, time = (P.t * STEP).toFixed(2) + " seconds";
+  if (s === S.BODY) return "A side view of the body “" + B.name + "” with " + B.nj + " joints, " + B.nb + " bones and " + B.nm + " numbered muscles. Muscle " + (D.m + 1) + " is held at a signal of " + f1(P.sig) + ", and two bars compare its force with its spring";
+  if (s === S.BRAIN) return "The body “" + B.name + "” at " + time + " with five rays, next to its network: " + SENSES.map((q, i) => q[0] + " " + minus(D.R.inp[P.t * INPUTS + i].toFixed(q[2]))).join(", ") + "; " + Array.from({ length: B.nm }, (_, m) => "muscle " + (m + 1) + " " + act(D.R.sig[P.t * B.nm + m])).join(", ");
+  if (s === S.RUN) return "Creature " + P.who + " with random weights at " + time + ", " + units(D.R.mx[P.t] - B.start) + " from the start, above charts of its distance and its muscle signals over time";
+  if (s === S.SCORE) return "Twenty creatures of generation " + P.gen + " on one stretch of ground at " + time + ", with a bar for each score; final best " + pc(D.G.best) + ", mean " + pc(D.G.mean);
+  if (s === S.PARENTS) return "Generation " + D.g + " sorted by score, the chance of each to be drawn, and lines to the next generation; pair " + D.p + " joins rank " + (D.G.rank[D.pair.a] + 1) + " and rank " + (D.G.rank[D.pair.b] + 1);
+  if (s === S.CROSS) return "Two parents and two children as rows of " + B.weights + " weights, cut after weight " + D.pair.cut;
+  if (s === S.MUTATE) return "Two children before and after mutation: " + D.pair.children.map((c, i) => "child " + (i + 1) + (D.next.all[c].mutated ? " with " + D.next.all[c].changed + " changed weights" : " unchanged") + ", score " + pc(D.next.all[c].fit)).join("; ");
+  if (s === S.GENS) return "Best and mean score over " + GENS + " generations, from " + pc(D.gens[0].best) + " to " + pc(D.gens[GENS - 1].best) + ", and replays of the best of generation 1 and of generation " + P.best + " at " + time;
+  return "Four lanes with the best creature of generation " + P.best + " at " + time + ": " + D.lanes.map(l => l.B.name + " " + units(l.R.mx[P.t] - l.B.start)).join("; ");
+}
+function applyTheme() {                // "" follows the system (Auto) and writes no theme to the address
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+}
+function update() {
+  const s = state.step, playing = state.playing;
+  applyTheme();
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const { D, ms, search } = draw(view, state, { narrow: state.narrow });
+  const time = (state.t * STEP).toFixed(2) + " s";
+  $("t").value = state.t; $("tOut").textContent = time;
+  $("play").textContent = playing ? "❚❚ Pause" : state.t >= RUN ? "↺ Replay" : "▶ Play"; $("play").setAttribute("aria-pressed", String(playing));
+  if (s === S.BRAIN || !playing || renderCount === 0) renderSide(D);
+  if (!playing || renderCount === 0) {
+    const [, title, text] = STEPS[s];
+    $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+    $("stepText").textContent = typeof text === "function" ? text(D) : text;
+    view.setAttribute("aria-label", describe(D) + ". Step " + (s + 1) + ": " + title + (state.inside ? ", with the inside shown" : "") + ".");
+    [...$("steps").children].forEach((b, i) => { b.setAttribute("aria-pressed", String(i === s)); b.hidden = i < state.lo || i > state.hi; });
+    $("prev").disabled = s <= state.lo; $("next").disabled = s >= state.hi;
+    if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+    const breeding = s >= S.PARENTS && s <= S.MUTATE;
+    $("body").value = state.body;
+    $("sig").value = state.sig; $("sigOut").textContent = state.sig === 0 ? "0, rest" : plus(f1(state.sig)) + (state.sig < 0 ? ", pull" : ", push");
+    $("mus").max = D.B.nm; $("mus").value = Math.min(state.mus, D.B.nm); $("musOut").textContent = Math.min(state.mus, D.B.nm) + " of " + D.B.nm;
+    $("who").value = state.who; $("whoOut").textContent = state.who + " of " + POP;
+    $("gen").max = breeding ? GENS - 1 : GENS; $("gen").value = breeding ? D.g : state.gen; $("genOut").textContent = breeding ? D.g + " → " + (D.g + 1) : state.gen + " of " + GENS;
+    $("best").value = state.best; $("bestOut").textContent = state.best + " of " + GENS;
+    const pairs = state.keep ? (POP - KEEP) / 2 : POP / 2;
+    $("pair").max = pairs; $("pair").value = Math.min(state.pair, pairs); $("pairOut").textContent = Math.min(state.pair, pairs) + " of " + pairs;
+    $("mut").value = state.mut; $("mutOut").textContent = state.mut + "%";
+    $("keep").checked = state.keep; $("inside").checked = state.inside;
+    $("budget").textContent = "Seed “" + state.seed + "”" + (s < S.SCORE ? "" : " · mutation " + state.mut + "% · " + (state.keep ? "best two kept" : "nothing kept")) + (s >= S.GENS ? " · " + (POP + (GENS - 1) * (POP - (state.keep ? KEEP : 0))).toLocaleString("en") + " brains tried" + (s > S.GENS ? " for each body" : "") : "");
+    $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms" + (search > 20 ? ", " + Math.round(search) + " of them for the search" : "");
+    syncLayout();
+    writeHash();                        // while a replay plays, the address keeps the moment it started from
+    clearTimeout(galleryTimer); galleryRun++;
+    if (!state.embed) galleryTimer = setTimeout(drawGallery, 500);
+  }
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount, playing };
+}
+
+// Play: the screen's clock only decides how many steps of the finished run to move on. The step number decides the picture.
+let lastTick = 0, carry = 0;
+function tick(now) {
+  if (!state.playing) return;
+  carry += Math.min(0.1, Math.max(0, now - lastTick) / 1000) / STEP; lastTick = now;
+  const n = Math.floor(carry); carry -= n;
+  if (n) { state.t = Math.min(RUN, state.t + n); if (state.t >= RUN) state.playing = false; update(); }
+  if (state.playing) requestAnimationFrame(tick);
+}
+function togglePlay() {
+  state.playing = !state.playing;
+  if (state.playing && state.t >= RUN) state.t = 0;
+  update();
+  if (state.playing) { lastTick = performance.now(); carry = 0; requestAnimationFrame(tick); }
+}
+
+function bind() {
+  $("prev").addEventListener("click", () => setStep(state.step - 1));
+  $("next").addEventListener("click", () => setStep(state.step + 1));
+  const change = fn => { state.playing = false; fn(); update(); };
+  $("reroll").addEventListener("click", () => {
+    // A new seed name. Only this choice isn't seeded.
+    const words = ["amble", "bound", "canter", "dash", "gallop", "hop", "jog", "leap", "lurch", "march", "prance", "ramble", "roll", "scurry", "shuffle", "stride", "stroll", "toddle", "trot", "waddle"];
+    const r = crypto.getRandomValues(new Uint32Array(2));
+    change(() => { state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000); });
+  });
+  $("seed").addEventListener("change", e => { change(() => { state.seed = e.target.value.trim().slice(0, 40) || DEFAULTS.seed; }); e.target.value = state.seed; });
+  for (const id of ["sig", "mus", "who", "gen", "pair", "best", "mut", "t"]) $(id).addEventListener("input", e => change(() => { state[id] = parseFloat(e.target.value); }));
+  for (const id of ["keep", "inside"]) $(id).addEventListener("change", e => change(() => { state[id] = e.target.checked; }));
+  $("body").addEventListener("change", e => change(() => { state.body = e.target.value; }));
+  $("play").addEventListener("click", togglePlay);
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => change(() => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; })));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this picture"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") setStep(state.step + 1);
+    if (e.key === "ArrowLeft") setStep(state.step - 1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

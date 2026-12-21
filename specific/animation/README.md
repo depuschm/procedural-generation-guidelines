@@ -83,6 +83,14 @@ Swinging is a ballistic problem as much as a pose problem. Gibbon: Beyond the Tr
 
 </div>
 
+**Layers need an order.** In The Last Guardian, each frame corrects the keyframed clip from the main parts to the details, for example "body -> legs -> head -> fingers" ([Tanaka, CEDEC 2017](https://docs.google.com/presentation/d/1cYDabTQGYe09w3PyUU4XLrDn2fHy9X5eJIFUjVDt89U/htmlpresent)). Each layer can then work on what the ones before it have settled ([`ANIM-19`](#ANIM-19)). The last step of the demo below lets you break this: with the back bent after the legs are placed, planted feet slide and miss the ground, although every layer still does its own job.
+
+<div class="demo" data-demo="creature-layers" data-step="10" data-steps="8-10" markdown>
+
+[Interactive demo: a big creature moved by layers in a fixed order, steps 8 to 10](../../demos/creature-layers.html#step=10&steps=8-10)
+
+</div>
+
 Motion matching sits at the other end. It doesn't make poses: it keeps searching a database of motion capture for the frame that best matches both the current pose and the path the game plans for the character, and blends to it ([Clavet, GDC 2016](https://www.gdcvault.com/play/1022985/Motion-Matching-and-The-Road)). Its memory grows with the amount of data ([Holden, Learned Motion Matching](https://theorangeduck.com/page/learned-motion-matching)), and it needs recordings of the body it animates, which a generated creature doesn't have ([IK survey, section 9.3](https://www.andreasaristidou.com/publications/papers/IK_survey.pdf)).
 
 The demo below shows the difference. Every other demo on this page makes poses; this one chooses them, from a library of clips that code writes for a made-up creature, then corrects the choice with steering, time scaling and feet pinned by IK, as [The Last of Us Part II](../../examples/the-last-of-us-part-ii/README.md) does.

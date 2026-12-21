@@ -85,7 +85,15 @@ The same demo reproduces the commander bug with a unit of its own that bursts wh
 
 </div>
 
-A second demo shows the racing case on a toy track: a search finds exactly what each reward pays for, including the loophole in a rule that judges fault and the timid driving that a large contact penalty causes, until a small penalty for any contact and a larger one for the worst make it race cleanly.
+In the demo below, a genetic algorithm trains small networks to move simple bodies, scored by distance alone. Step 8 shows the search at work, and step 10 shows loose parts with a muscle between them that beat every walker without a step ([Evolution FAQ, glitch](https://keiwando.com/evolution/faq/glitch/)).
+
+<div class="demo" data-demo="evolved-walkers" data-step="10" data-steps="8-10" markdown>
+
+[Interactive demo: creatures that learn to move, steps 8 to 10](../../demos/evolved-walkers.html#step=10&steps=8-10)
+
+</div>
+
+Another demo shows the racing case on a toy track: a search finds exactly what each reward pays for, including the loophole in a rule that judges fault and the timid driving that a large contact penalty causes, until a small penalty for any contact and a larger one for the worst make it race cleanly.
 
 <div class="demo" data-demo="race-reward" data-step="8" data-steps="6-9" markdown>
 
