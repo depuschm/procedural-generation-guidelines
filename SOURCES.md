@@ -47,7 +47,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-1775 sources.
+1784 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -263,6 +263,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Art Direction Bootcamp: How I Learned to Love Procedural Art (GDC Vault)](https://gdcvault.com/play/1021805/Art-Direction-Bootcamp-How-I) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-12-05 |
 | 7 | [Barnes, Lehman and Mulla, Priority-Flood (arXiv, 2014)](https://arxiv.org/abs/1511.04463) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-04 |
 | 7 | [Berg, Rendering a Galaxy with the Density Wave Theory (beltoforion.de)](https://beltoforion.de/en/spiral_galaxy_renderer/) | [specific/space](specific/space/README.md) | 2026-12-05 |
+| 7 | [Bippinbits, Dome Keeper: A Keeper's Duty - Out Now! (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/4396159337027279925) | [examples/dome-keeper](examples/dome-keeper/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-21 |
+| 7 | [Bippinbits, Dome Keeper: Hotfix For Unbalanced Wave Generation (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/3482999795548098871) | [examples/dome-keeper](examples/dome-keeper/README.md), [specific/quests](specific/quests/README.md) | 2026-12-21 |
 | 7 | [BLCMods Wiki, Borderlands 3 Item and Weapon Parts](https://github.com/BLCM/BLCMods/wiki/Borderlands-3-Item-and-Weapon-Parts) | [examples/borderlands](examples/borderlands/README.md), [examples/diablo](examples/diablo/README.md), [general/constraint-solving](general/constraint-solving.md), [specific/meshes](specific/meshes/README.md) | 2026-11-30 |
 | 7 | [BLCMods Wiki, Understanding Item and Weapon Parts Definitions (Borderlands 2 and The Pre-Sequel)](https://github.com/BLCM/BLCMods/wiki/Understanding-Item-and-Weapon-Parts-Definitions) | [examples/borderlands](examples/borderlands/README.md), [examples/diablo](examples/diablo/README.md) | 2026-11-30 |
 | 7 | [Blizzard Entertainment, US 10,456,680 B2: Determining play of the game based on gameplay events (Google Patents)](https://patents.google.com/patent/US10456680B2/en) | [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
@@ -338,6 +340,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Dahlskog and Togelius, A Multi-level Level Generator (CIG 2014)](https://julian.togelius.com/Dahlskog2014Multi.pdf) | [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-05 |
 | 7 | [Dahlskog, Togelius and Nelson, Linear levels through n-grams (MindTrek 2014)](https://www.kmjn.org/publications/NgramLevels_MT14.pdf) | [general/machine-learning](general/machine-learning.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-05 |
 | 7 | [Dale and Reiter, Computational Interpretations of the Gricean Maxims in the Generation of Referring Expressions (Cognitive Science 19(2), 1995)](https://arxiv.org/abs/cmp-lg/9504020) | [general/showcase](general/showcase.md) | 2026-12-09 |
+| 7 | [Dani, I Secretly Made a Viral Game (YouTube, 18 December 2026)](https://www.youtube.com/watch?v=-sGBeJfB8MU) | [examples/megabonk](examples/megabonk/README.md), [examples/vampire-survivors](examples/vampire-survivors/README.md), [specific/behaviour](specific/behaviour/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-21 |
 | 7 | [Daniel Holden, Learned Motion Matching (2020)](https://theorangeduck.com/page/learned-motion-matching) | [specific/animation](specific/animation/README.md) | 2026-11-30 |
 | 7 | [Daniel Holden, Spring-It-On: The Game Developer's Spring-Roll-Call (2021)](https://theorangeduck.com/page/spring-roll-call) | [examples/the-last-of-us-part-ii](examples/the-last-of-us-part-ii/README.md), [specific/animation](specific/animation/README.md) | 2026-12-21 |
 | 7 | [Darius Kazemi, Spelunky Generator Lessons, part 1](https://tinysubversions.com/spelunkyGen/) | [examples/delver](examples/delver/README.md), [examples/spelunky](examples/spelunky/README.md), [general/agents](general/agents.md), [general/showcase](general/showcase.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-20 |
@@ -833,6 +836,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Benjamin Jillich, Motion Matching in O3DE, a Data-Driven Animation Technique (2022)](https://docs.o3de.org/blog/posts/blog-motionmatching/) | [examples/the-last-of-us-part-ii](examples/the-last-of-us-part-ii/README.md) | 2026-12-06 |
 | 6 | [bfxr2 (GitHub)](https://github.com/increpare/bfxr2) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 6 | [Biofeedback in Gameplay](https://steamcdn-a.akamaihd.net/apps/valve/2011/ValveBiofeedback-Ambinder.pdf) | [examples/left-4-dead](examples/left-4-dead/README.md), [specific/quests](specific/quests/README.md) | 2026-12-04 |
+| 6 | [Bippinbits, Dome Keeper: v4.1 Update to "A Keeper's Duty" (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/4544786821149540014) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
 | 6 | [BLCMods Wiki, Understanding Borderlands Weight and Probability Values](https://github.com/BLCM/BLCMods/wiki/Understanding-Borderlands-Weight-and-Probability-Values) | [examples/borderlands](examples/borderlands/README.md), [specific/items](specific/items/README.md) | 2026-11-30 |
 | 6 | [Blender 5.3 Manual, Geometry Nodes: Introduction](https://docs.blender.org/manual/en/latest/modeling/geometry_nodes/introduction.html) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
 | 6 | [Blender 5.3 Manual, Modifiers: Introduction](https://docs.blender.org/manual/en/latest/modeling/modifiers/introduction.html) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
@@ -1216,7 +1220,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [jbytheway, Support for mutable overmap specials and unhardcode anthills (pull request #51317, 2021)](https://github.com/CleverRaven/Cataclysm-DDA/pull/51317) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 6 | [Jeremy Peel, Making it in Unreal: how Minecraft met Left 4 Dead in the caves of Deep Rock Galactic (PCGamesN, 5 March 2018)](https://www.pcgamesn.com/deep-rock-galactic/deep-rock-galactic-unreal-engine-4) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md), [examples/left-4-dead](examples/left-4-dead/README.md), [examples/luanti](examples/luanti/README.md), [examples/minecraft](examples/minecraft/README.md), [general/taxonomy](general/taxonomy.md), [specific/caves](specific/caves/README.md), [specific/meshes](specific/meshes/README.md) | 2026-11-30 |
 | 6 | [Joel Couture, Road to the IGF: Nolla Games' Noita (Game Developer, 2019)](https://www.gamedeveloper.com/game-platforms/road-to-the-igf-nolla-games-i-noita-i-) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
-| 6 | [John Harris, How moving from 2D to 3D shaped the design of Risk of Rain 2 (Game Developer, 2019)](https://www.gamedeveloper.com/design/how-moving-from-2d-to-3d-shaped-the-design-of-i-risk-of-rain-2-i-) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
+| 6 | [John Harris, How moving from 2D to 3D shaped the design of Risk of Rain 2 (Game Developer, 2019)](https://www.gamedeveloper.com/design/how-moving-from-2d-to-3d-shaped-the-design-of-i-risk-of-rain-2-i-) | [examples/megabonk](examples/megabonk/README.md), [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
 | 6 | [John Harris, Tapping into the potential of procedural generation in Caves of Qud (Game Developer, March 2022)](https://www.gamedeveloper.com/design/tapping-into-the-potential-of-procedural-generation-in-caves-of-qud) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 6 | [John Harris, Why Risk of Rain Returns is taking the series back to 2D (Game Developer, 2024)](https://www.gamedeveloper.com/design/risk-of-rain-interview) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
 | 6 | [Jon Ingold, 'Heaven's Vault': Creating a Dynamic Detective Story (GDC 2018, session page)](https://gdcvault.com/play/1025149/-Heaven-s-Vault-Creating) | [examples/heavens-vault](examples/heavens-vault/README.md) | 2026-12-08 |
@@ -1772,6 +1776,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Vampire Survivors Wiki, Mad Forest (last edited October 2026)](https://vampire.survivors.wiki/w/Mad_Forest) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 6 | [Vampire Survivors Wiki, Stages (last edited November 2026)](https://vampire.survivors.wiki/w/Stages) | [examples/vampire-survivors](examples/vampire-survivors/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
 | 6 | [Varadhan et al., Efficient Max-Norm Distance Computation and Reliable Voxelization (2003)](https://gamma.cs.unc.edu/RECONS/maxnorm.pdf) | [examples/dreams](examples/dreams/README.md) | 2026-12-06 |
+| 6 | [vedinad, I'm Making Vampire Survivors but 3D, Game Devlog #1 (YouTube, 2025)](https://www.youtube.com/watch?v=gnxnmw5ryhg) | [examples/megabonk](examples/megabonk/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-21 |
+| 6 | [vedinad, Megabonk H A T S, 1.0.64 to 1.0.69 (Steam, 2026)](https://steamcommunity.com/games/3405340/announcements/detail/529869613052201992) | [examples/megabonk](examples/megabonk/README.md) | 2026-12-21 |
+| 6 | [vedinad, Megabonk News (Steam, July 2025)](https://steamcommunity.com/games/3405340/announcements/detail/543364553681928641) | [examples/megabonk](examples/megabonk/README.md) | 2026-12-21 |
+| 6 | [vedinad, Megabonk Patch #2, 1.0.4 and 1.0.7 (Steam, September 2025)](https://steamcommunity.com/games/3405340/announcements/detail/534362428708750168) | [examples/megabonk](examples/megabonk/README.md) | 2026-12-21 |
+| 6 | [vedinad, Megabonk Spooky Update (Steam, December 2025)](https://steamcommunity.com/games/3405340/announcements/detail/523110495538905881) | [examples/megabonk](examples/megabonk/README.md) | 2026-12-21 |
 | 6 | [Veloren 0.18.0, server/src/settings/mod.rs (GitLab)](https://gitlab.com/veloren/veloren/-/blob/v0.18.0/server/src/settings/mod.rs) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
 | 6 | [Veloren 0.18.0, server/src/terrain_persistence.rs (GitLab)](https://gitlab.com/veloren/veloren/-/blob/v0.18.0/server/src/terrain_persistence.rs) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
 | 6 | [Veloren 0.18.0, voxygen/src/mesh/greedy.rs (GitLab)](https://gitlab.com/veloren/veloren/-/blob/v0.18.0/voxygen/src/mesh/greedy.rs) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
@@ -1829,7 +1838,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-2488 sources.
+2554 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1868,6 +1877,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [80 Level, Island Architect (2025)](https://80.lv/articles/island-architect-townscaper-inspired-city-builder-on-custom-engine) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
 | 5 | [A Mixed-Initiative Tool for Designing Level Progressions in Games](https://adamsmith.as/papers/uist2013_progression.pdf) | [examples/infinite-refraction](examples/infinite-refraction/README.md) | 2026-12-06 |
 | 5 | [Aaron Potter, Film Stories, Walking the voxelated city streets in Shadows of Doubt (2022)](https://filmstories.co.uk/gaming/walking-the-voxelated-city-streets-in-shadows-of-doubt-a-fully-simulated-detective-thriller/) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
+| 5 | [Abbie Stone, Megabonk review (PC Gamer, 2026)](https://www.pcgamer.com/games/roguelike/megabonk-review/) | [examples/megabonk](examples/megabonk/README.md) | 2026-12-21 |
 | 5 | [Accidental Noise Library](https://accidentalnoise.sourceforge.net/) | [general/noise](general/noise.md) | 2026-11-28 |
 | 5 | [Adams, Villains in Dwarf Fortress (Roguelike Celebration 2018)](https://www.youtube.com/watch?v=4-7TtPX5uhg) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-29 |
 | 5 | [Advances in Real-Time Rendering in Games, SIGGRAPH 2015 (course page)](https://advances.realtimerendering.com/s2015/index.html) | [examples/dreams](examples/dreams/README.md) | 2026-12-06 |
@@ -1942,6 +1952,22 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Beyond Update](https://www.nomanssky.com/beyond-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-12-05 |
 | 5 | [bfxr2, library README](https://github.com/increpare/bfxr2/blob/main/lib/README.md) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [Bhernardo Viana, Music of the Urban Commute: Designing Mini Metro's Soundtrack (Kill Screen, 2016)](https://www.killscreen.com/music-urban-commute-designing-mini-metros-soundtrack/) | [examples/mini-metro](examples/mini-metro/README.md) | 2026-12-05 |
+| 5 | [Bippinbits, Dome Keeper: A Keeper's Duty Beta: Patch #6 (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/4360131627004854508) | [examples/dome-keeper](examples/dome-keeper/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-21 |
+| 5 | [Bippinbits, Dome Keeper: Caves & Critters Update Available Now (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/3496511138517853772) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 5 | [Bippinbits, Dome Keeper: Dig into the new Dome Keeper update in our Public Beta! (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/6850618508621506571) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 5 | [Bippinbits, Dome Keeper: Dome Improvement: Gadgets Galore! (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/3392925899891650235) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 5 | [Bippinbits, Dome Keeper: Dome Keeper 2.4 "Springloaded" Update Coming Tue., March 7! (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/3663152658901958057) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 5 | [Bippinbits, Dome Keeper: Dome Keeper Multiplayer Update! (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/499455821076234711) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 5 | [Bippinbits, Dome Keeper: Dome Keeper Patch 3 (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/3300600114600176753) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 5 | [Bippinbits, Dome Keeper: Dome Keeper Patch 4 (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/5594059048808855802) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 5 | [Bippinbits, Dome Keeper: Hotfix for Springloaded (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/3674412925817957126) | [examples/dome-keeper](examples/dome-keeper/README.md), [specific/quests](specific/quests/README.md) | 2026-12-21 |
+| 5 | [Bippinbits, Dome Keeper: It's Dome Keeper's Second Birthday! (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/4673137508062083951) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 5 | [Bippinbits, Dome Keeper: Run for Color: Dome Keeper's color scheme swap secrets (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/3369276928271623257) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 5 | [Bippinbits, Dome Keeper: The Lost Keepers Patch v5.0.2 (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/501730356423033482) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 5 | [Bippinbits, Dome Keeper: v2.4 “Springloaded” Update out now and Prestige Season 3 Starts (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/3668782792567448910) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 5 | [Bippinbits, Dome Keeper: V2.5 “Re-Assessor” Update out now, and Prestige Season 4 is on! (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/3716076292751694859) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 5 | [Bippinbits, Dome Keeper: V3 “Double Dome” Update is out now! (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/3731852209660535303) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 5 | [Bippinbits, Dome Romantik Post Mortem (Ludum Dare 48, 2021)](https://ldjam.com/events/ludum-dare/48/dome-romantik/dome-romantik-post-mortem) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
 | 5 | [BLCMods Wiki, Understanding BL3 Item Serial Numbers](https://github.com/BLCM/BLCMods/wiki/Understanding-BL3-Item-Serial-Numbers) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 5 | [Blender Extensions, Sapling Tree Gen](https://extensions.blender.org/add-ons/sapling-tree-gen/) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 5 | [Blobfish, Brotato Demo Update 0.1.1 (Steam, 16 June 2022)](https://steamcommunity.com/games/1942280/announcements/detail/5974602444916618654) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
@@ -2146,6 +2172,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [DFHack, export-worldgen](https://docs.dfhack.org/en/stable/docs/tools/export-worldgen.html) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
 | 5 | [dgreenheck/ez-tree (GitHub)](https://github.com/dgreenheck/ez-tree) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 5 | [Dias, Voyageur (itch.io)](https://brunodias.itch.io/voyageur) | [examples/voyageur](examples/voyageur/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md), [specific/space](specific/space/README.md) | 2026-12-04 |
+| 5 | [Dome Keeper on Steam (store page)](https://store.steampowered.com/app/1637320/Dome_Keeper/) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
 | 5 | [Doom Wiki, ObHack](https://doomwiki.org/wiki/ObHack) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
 | 5 | [Doom Wiki, OBSIDIAN](https://doomwiki.org/wiki/OBSIDIAN) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
 | 5 | [Doom Wiki, SLIGE](https://doomwiki.org/wiki/SLIGE) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
@@ -2583,6 +2610,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Mega Crit, Slay the Spire Weekly Patch 30: Skewer (Steam, 22 June 2018)](https://steamcommunity.com/games/646570/announcements/detail/1699428479880368388) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 5 | [Mega Crit, Slay the Spire Weekly Patch 3: Balance Balance Balance (Steam, 8 December 2017)](https://steamcommunity.com/games/646570/announcements/detail/1462971926879287268) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 5 | [Mega Crit, Slay the Spire Weekly Patch 50: The Final Act (Steam, 16 November 2018)](https://steamcommunity.com/games/646570/announcements/detail/2535985526469289504) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
+| 5 | [Megabonk on Steam (store page)](https://store.steampowered.com/app/3405340/Megabonk/) | [examples/megabonk](examples/megabonk/README.md) | 2026-12-21 |
 | 5 | [METAGAME: Game-playing workbench (CMU AI Repository)](https://www.cs.cmu.edu/Groups/AI/areas/games/metagame/0.html) | [examples/metagame](examples/metagame/README.md) | 2026-12-06 |
 | 5 | [mewo2, terrain: terrain.js (GitHub)](https://github.com/mewo2/terrain/blob/master/terrain.js) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
 | 5 | [Michael Cook, Generative Forensics: Procedural Generation and Information Games (arXiv, 2020)](https://arxiv.org/abs/2004.01768) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-02 |
@@ -3210,6 +3238,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Vampire Survivors Wiki, Green Acres (last edited August 2026)](https://vampire.survivors.wiki/w/Green_Acres) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 5 | [Vampire Survivors Wiki, Random Events (last edited November 2026)](https://vampire.survivors.wiki/w/Random_Events) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 5 | [Vampire Survivors Wiki, Version history (last edited August 2026)](https://vampire.survivors.wiki/w/Version_history) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
+| 5 | [vedinad, Megabonk Christmas Patch v1.0.49 (Steam, December 2025)](https://steamcommunity.com/games/3405340/announcements/detail/541125441744800069) | [examples/megabonk](examples/megabonk/README.md) | 2026-12-21 |
+| 5 | [vedinad, Megabonk v1.0.12 (Steam, October 2025)](https://steamcommunity.com/games/3405340/announcements/detail/534363696967712872) | [examples/megabonk](examples/megabonk/README.md) | 2026-12-21 |
+| 5 | [vedinad, Megabonk v1.0.17 Patch (Steam, October 2025)](https://steamcommunity.com/games/3405340/announcements/detail/820342992929818451) | [examples/megabonk](examples/megabonk/README.md) | 2026-12-21 |
 | 5 | [Veloren 0.18.0, assets/world/features.ron (GitLab)](https://gitlab.com/veloren/veloren/-/blob/v0.18.0/assets/world/features.ron) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
 | 5 | [Veloren 0.18.0, common/src/spot.rs (GitLab)](https://gitlab.com/veloren/veloren/-/blob/v0.18.0/common/src/spot.rs) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
 | 5 | [Veloren 0.18.0, README.md (GitLab)](https://gitlab.com/veloren/veloren/-/blob/v0.18.0/README.md) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
@@ -3458,6 +3489,31 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Bayer, rogue-monster (GitHub)](https://github.com/anderoonies/rogue-monster) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 4 | [Bell and Braben, Elite Interview Part One (Channel 4 Bits, 2000, Bell's archive)](http://www.elitehomepage.org/archive/c0122000.txt) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 4 | [Biome](https://wildermyth.com/wiki/Biome) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
+| 4 | [Bippinbits (studio site)](https://bippinbits.com/) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 4 | [Bippinbits, Dome Keeper (game page)](https://bippinbits.com/games/dome-keeper) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 4 | [Bippinbits, Dome Keeper: A KEEPER'S DUTY (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/4218259360233871132) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 4 | [Bippinbits, Dome Keeper: A Keeper's Duty Beta: Patch #1 (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/4256546298572807141) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 4 | [Bippinbits, Dome Keeper: A Keeper's Duty Beta: Patch #4 (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/7089312000168503815) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 4 | [Bippinbits, Dome Keeper: A Keeper's Duty: Patch #1 (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/4360132260993652641) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 4 | [Bippinbits, Dome Keeper: A Keeper's Duty: Patch #2 (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/4360132260998202387) | [examples/dome-keeper](examples/dome-keeper/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-21 |
+| 4 | [Bippinbits, Dome Keeper: A Keeper's Duty: Patch #3 (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/4360132261001182280) | [examples/dome-keeper](examples/dome-keeper/README.md), [specific/quests](specific/quests/README.md) | 2026-12-21 |
+| 4 | [Bippinbits, Dome Keeper: Celebrate Scream Fest with the Skeleton Keeper Suit & Flaming Skull Pet! (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/3409813763388467185) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 4 | [Bippinbits, Dome Keeper: Dome Keeper 2.5 “Re-Assessor” Update coming soon (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/6868594292310242351) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 4 | [Bippinbits, Dome Keeper: Dome Keeper Demo out now! (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/3327610387977314954) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 4 | [Bippinbits, Dome Keeper: Dome Keeper Hotfix for Patch 5 (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/3392925899892285107) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 4 | [Bippinbits, Dome Keeper: Dome Keeper Patch 2 (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/3300600114578590248) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 4 | [Bippinbits, Dome Keeper: Introducing The Lost Keepers! (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/497225487832056651) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 4 | [Bippinbits, Dome Keeper: Patch v5.0.7 is here! (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/715659582307828525) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 4 | [Bippinbits, Dome Keeper: The Assessor Available Now! (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/3428955345103485749) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 4 | [Bippinbits, Dome Keeper: The Future of Dome Keeper (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/3649653272217113581) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 4 | [Bippinbits, Dome Keeper: V 2.6 Mod Support Update is out now! (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/3649653272173229011) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 4 | [Bippinbits, Dome Keeper: v2.5.1 Patch for Re-Assessor (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/3716076926714529961) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 4 | [Bippinbits, Dome Keeper: v2.6.3 Patch for World issues (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/3676676771773766831) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 4 | [Bippinbits, Dome Keeper: v4.2 Update to "A Keeper's Duty" (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/4471607136529416878) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 4 | [Bippinbits, Dome Keeper: v4.2.1 Patch to "A Keeper's Duty" (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/528707571483148471) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 4 | [Bippinbits, Dome Keeper: “Hard Pressed” Update and Prestige Season 2 Starts (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/3649634951896445163) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 4 | [Bippinbits, Dome Romantik (itch.io)](https://bippinbits.itch.io/dome-romantik) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 4 | [Bippinbits, Dome Romantik devlog: A glimpse into the Future (itch.io)](https://bippinbits.itch.io/dome-romantik/devlog/277346/a-glimpse-into-the-future) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
 | 4 | [bit-tech, Faliszek interview 2009](https://www.bit-tech.net/reviews/gaming/pc/left-4-dead-2-interview-a-chat-with-chet/2/) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-02 |
 | 4 | [bit-tech, Procedural Textures: Gaming's Future (interview with Allegorithmic, 2006)](https://www.bit-tech.net/reviews/gaming/Procedural_Textures_Future_Gam/2/) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 4 | [Blobfish, Patch 1.1.11 (Steam, 19 June 2025)](https://steamcommunity.com/games/1942280/announcements/detail/499450652730065116) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
@@ -3557,6 +3613,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [dinodeck, rogue_dungeon_gen (C#, How to Make an RPG)](https://github.com/dinodeck/rogue_dungeon_gen) | [examples/rogue](examples/rogue/README.md) | 2026-12-01 |
 | 4 | [Dinosaur Polo Club, Mini Motorways presskit](https://dinopoloclub.com/press/mini-motorways/) | [examples/mini-motorways](examples/mini-motorways/README.md) | 2026-12-15 |
 | 4 | [Dinosaur Polo Club, The Miniversary Update is Out Now (2023)](https://dinopoloclub.com/2023/07/24/the-miniversary-update-is-out-now-available-for-mini-metro-mini-motorways/) | [examples/mini-motorways](examples/mini-motorways/README.md) | 2026-12-15 |
+| 4 | [Dome Keeper Wiki, Caves](https://domekeeper.wiki.gg/wiki/Caves) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
 | 4 | [Dreamschool, Dreams under the Hood #2 with Alex Evans (fan summary, 2019)](https://dreamskool.wordpress.com/2019/11/27/dreams-under-the-hood-2-with-alex-evans/) | [examples/dreams](examples/dreams/README.md) | 2026-12-06 |
 | 4 | [DualShockers, Bytten Studio announces split from Chucklefish (2019)](https://www.dualshockers.com/lennas-inception-first-trailer/) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
 | 4 | [Dwarf Fortress Wiki, Engraving](https://dwarffortresswiki.org/index.php/Engraving) | [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
@@ -3726,6 +3783,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Josh Ge, Year 9 of the Cogmind (2022)](https://www.gridsagegames.com/blog/2022/12/year-9-of-the-cogmind/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 4 | [Joshua Skelton, Delver (project page)](https://joshuaskelton.com/projects/delver/) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 4 | [Kapoulkine, About](https://zeux.io/about/) | [examples/roblox-terrain](examples/roblox-terrain/README.md) | 2026-12-09 |
+| 4 | [Katharine Castle, Dome Keeper review (Rock Paper Shotgun, 2022)](https://www.rockpapershotgun.com/dome-keeper-review) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
 | 4 | [kchapelier, procedural-generation (GitHub list)](https://github.com/kchapelier/procedural-generation) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 4 | [KeeperRL 1.0 hotfix 19, COPYING-MEDIA.txt (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/COPYING-MEDIA.txt) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 4 | [KeeperRL 1.0 hotfix 19, data_free/game_config/building_info.txt (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/data_free/game_config/building_info.txt) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-04 |
@@ -3742,6 +3800,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Keiwan Donyagard, Evolution FAQ: System requirements](https://keiwando.com/evolution/faq/system-requirements/) | [examples/evolution](examples/evolution/README.md) | 2026-12-15 |
 | 4 | [Keiwan Donyagard, Evolution FAQ: The Best Creature is not being selected correctly](https://keiwando.com/evolution/faq/best-creature-not-moving/) | [examples/evolution](examples/evolution/README.md) | 2026-12-15 |
 | 4 | [Keiwan Donyagard, Evolution on itch.io](https://keiwan.itch.io/evolution) | [examples/evolution](examples/evolution/README.md) | 2026-12-15 |
+| 4 | [Ken Allsop, Dome Keeper (PCGamesN, 2022)](https://www.pcgamesn.com/dome-keeper/terraria-meets-aliens) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 4 | [Ken Allsop, New indie roguelike Megabonk defies launch warnings (PCGamesN, 2025)](https://www.pcgamesn.com/megabonk/new-action-roguelike-out-now) | [examples/megabonk](examples/megabonk/README.md) | 2026-12-21 |
 | 4 | [Kongregate, Refraction](https://www.kongregate.com/en/games/gamescience/refraction) | [examples/infinite-refraction](examples/infinite-refraction/README.md) | 2026-12-06 |
 | 4 | [Kotaku, 2019](https://kotaku.com/the-creators-of-into-the-breach-came-very-close-to-givi-1833498295) | [examples/into-the-breach](examples/into-the-breach/README.md), [examples/spelunky](examples/spelunky/README.md) | 2026-12-02 |
 | 4 | [Kris Graft, Spelunky's new Daily Challenge destined to infuriate, engage players (Game Developer, 2013)](https://www.gamedeveloper.com/business/-i-spelunky-i-s-new-daily-challenge-destined-to-infuriate-engage-players) | [examples/spelunky](examples/spelunky/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-11-28 |
@@ -3904,6 +3964,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [OpenXcom 4a4bae5, UFO rulesets, ufos.rul](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/bin/standard/xcom1/ufos.rul) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 4 | [OpenXcom 4a4bae5, UFO rulesets, ufoTrajectories.rul](https://github.com/OpenXcom/OpenXcom/blob/4a4bae5fa2e5a09282928e84943fc84b093e34ff/bin/standard/xcom1/ufoTrajectories.rul) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 4 | [Orteil, Nested](https://orteil.dashnet.org/nested) | [general/showcase](general/showcase.md) | 2026-11-28 |
+| 4 | [Output Lag, Megabonk's secret developer is DaniDev (2026)](https://outputlag.com/news/megabonks-secret-developer-is-danidev-who-built-the-hit-to-beat-a-commenters-dare/) | [examples/megabonk](examples/megabonk/README.md) | 2026-12-21 |
 | 4 | [Overgrowth source code at commit 245fe48, engine.cpp](https://raw.githubusercontent.com/WolfireGames/overgrowth/245fe4828631c84c0023d29d1525f5716ccb6106/Source/Main/engine.cpp) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
 | 4 | [Overgrowth source code at commit 245fe48, io_anm add-on manifest (__init__.py)](https://raw.githubusercontent.com/WolfireGames/overgrowth/245fe4828631c84c0023d29d1525f5716ccb6106/Data/BlenderScript/addons/io_anm/__init__.py) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
 | 4 | [Overgrowth source code at commit 245fe48, settings_screen.cpp](https://raw.githubusercontent.com/WolfireGames/overgrowth/245fe4828631c84c0023d29d1525f5716ccb6106/Source/GUI/dimgui/settings_screen.cpp) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
@@ -4257,6 +4318,15 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [0ad/0ad on GitHub (archived mirror)](https://github.com/0ad/0ad) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 3 | [Age of Empires Forum, Guides and Ressources for RMS (2024)](https://forums.ageofempires.com/t/guides-and-ressources-for-rms/261354) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 3 | [Age of Kings Heaven, Random Map Scripting Guide (RMSG) listing](https://aok.heavengames.com/blacksmith/showfile.php?fileid=11773) | [examples/0-ad](examples/0-ad/README.md), [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
+| 3 | [Bippinbits, Dome Keeper: A Design For Life: Dome Keeper's Design Inspirations! (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/3298345868494364310) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 3 | [Bippinbits, Dome Keeper: Dome Improvement: Redesigning Primary Gadgets With Combat Abilities! (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/3298345868515675263) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 3 | [Bippinbits, Dome Keeper: Dome Keeper Patch 1 (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/3275829772723301910) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 3 | [Bippinbits, Dome Keeper: Multiplayer & The Lost Keepers Have LANDED! (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/497225487832057864) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 3 | [Bippinbits, Dome Keeper: Out Now – A brand new demo for Dome Keeper! (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/4471605233526505491) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 3 | [Bippinbits, Dome Keeper: Patch Notes for v5.0.8! (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/675130991105278158) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 3 | [Bippinbits, Dome Keeper: The Lost Keepers Patch v5.0.4 (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/705520776093106484) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 3 | [Bippinbits, Dome Keeper: v3.0.2 Fixes, Balance and Improvements (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/3757749174989932478) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 3 | [Bippinbits, Dome Keeper: v3.1.3 Christmouse - Last Fixmas (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/3892862875845392034) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
 | 3 | [Brogue Wiki, History of Brogue](https://brogue.fandom.com/wiki/History_of_Brogue) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 3 | [Brogue Wiki, Sunday Seed Contest](https://brogue.fandom.com/wiki/Sunday_Seed_Contest) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 3 | [Chucklefish (mollygos), 7th July – Trippy Terrains (Starbound dev blog, 2015)](https://playstarbound.com/7th-july-trippy-terrains/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
@@ -4275,6 +4345,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Game Developer, Will Wright's Future Of Content GDC Talk Analyzed (2005)](https://www.gamedeveloper.com/game-platforms/will-wright-s-future-of-content-gdc-talk-analyzed) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 3 | [GameGrin, Space Engineers: Update 01.062 Brings Super Large Worlds (28 December 2014)](https://www.gamegrin.com/news/space-engineers-update-01.062-brings-super-large-worlds/) | [examples/space-engineers](examples/space-engineers/README.md) | 2026-12-08 |
 | 3 | [GamesBeat, Roblox moves from blocky to smooth 3D terrain (2015)](https://gamesbeat.com/roblox-user-generated-world-moves-from-blocky-to-smooth-3d-terrain/) | [examples/roblox-terrain](examples/roblox-terrain/README.md) | 2026-12-09 |
+| 3 | [Godot Engine showcase, Dome Keeper](https://godotengine.org/showcase/dome-keeper/) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
 | 3 | [Jim Rossignol, Some Time With: Cube World (Alpha) (Rock Paper Shotgun, 2013)](https://www.rockpapershotgun.com/some-time-with-cube-world) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 3 | [John Walker, Impressions: Delver Alpha (Rock Paper Shotgun, 10 September 2013)](https://www.rockpapershotgun.com/impressions-delver-alpha) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 3 | [Justin Olivetti, Jukebox Heroes: Anarchy Online's soundtrack (Engadget, 2012)](https://www.engadget.com/2012-12-18-jukebox-heroes-anarchy-onlines-soundtrack.html) | [examples/anarchy-online](examples/anarchy-online/README.md) | 2026-12-08 |
@@ -4289,6 +4360,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Overgrowth website (Wolfire Games)](https://overgrowth.wolfire.com/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
 | 3 | [Random Biome Library (0 A.D. wiki)](https://gitea.wildfiregames.com/0ad/0ad/wiki/Random_Biome_Library) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 3 | [Random Map Scripting Functions (0 A.D. wiki, 2004-2005 design)](https://gitea.wildfiregames.com/0ad/0ad/wiki/Random_Map_Scripting_Functions) | [examples/0-ad](examples/0-ad/README.md), [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
+| 3 | [Raw Fury, Dome Keeper](https://rawfury.com/games/dome-keeper/) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
 | 3 | [RogueBasin, Brogue CE](https://www.roguebasin.com/index.php/Brogue_Community_Edition) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 3 | [RogueBasin, FAngband](https://www.roguebasin.com/index.php/FAngband) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 3 | [RogueBasin, NPPAngband](https://www.roguebasin.com/index.php/NPPAngband) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
@@ -4318,6 +4390,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Treanor, curriculum vitae (American University)](https://www.american.edu/uploads/docs/treanorcv1.pdf) | [examples/game-o-matic](examples/game-o-matic/README.md) | 2026-12-06 |
 | 3 | [Tyler Fischer, Forgotten Wii U Game Stealth Released on Nintendo Switch 13 Years Later (ComicBook.com, 2026)](https://comicbook.com/gaming/news/forgotten-wii-u-game-stealth-released-on-nintendo-switch-13-years-later/) | [examples/cloudberry-kingdom](examples/cloudberry-kingdom/README.md) | 2026-12-08 |
 | 3 | [Unciv, initial commit](https://github.com/yairm210/Unciv/commit/45b4131c0b7c9aa9c63cfca26ac744056aa70b71) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
+| 3 | [vedinad, MEGABONK - OUT NOW!! (Steam, September 2025)](https://steamcommunity.com/games/3405340/announcements/detail/534361794856092929) | [examples/megabonk](examples/megabonk/README.md) | 2026-12-21 |
+| 3 | [vedinad, Megabonk on Steam Deck! (Steam, February 2025)](https://steamcommunity.com/games/3405340/announcements/detail/511824774162287360) | [examples/megabonk](examples/megabonk/README.md) | 2026-12-21 |
+| 3 | [vedinad, Megabonk Spooky Update Fixes (Steam, December 2025)](https://steamcommunity.com/games/3405340/announcements/detail/523110495538906048) | [examples/megabonk](examples/megabonk/README.md) | 2026-12-21 |
 | 3 | [Video Dev Diary: Random Level Generation](https://www.pathofexile.com/forum/view-thread/55129) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-02 |
 | 3 | [Wollay, Xbox controller menus (2026)](https://wollay.com/blog/xbox-controller-menus/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 3 | [Worthplaying, F.E.A.R. v1.02 SDK and server files available (2005)](https://worthplaying.com/article/2005/11/23/news/29233-fear-v102-sdk-win32linux-server-files-available-now) | [examples/fear](examples/fear/README.md) | 2026-12-05 |

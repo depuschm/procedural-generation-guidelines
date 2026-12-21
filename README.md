@@ -129,6 +129,8 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [Hades](examples/hades/README.md) | Hand-made chambers with rewards shown on the doors, boons from pools, and story events chosen by requirements and priority |
 |  | [Brotato](examples/brotato/README.md) | Hand-made waves, and a shop whose offers, tiers and prices are drawn from the wave number, the character and the player's Luck |
 |  | [Vampire Survivors](examples/vampire-survivors/README.md) | Hand-made waves refilled to a minimum each minute, and level-up offers and chests drawn by weight and Luck |
+|  | [Megabonk](examples/megabonk/README.md) | 3D maps from a path on a grid, a height for each tile, walls and scattered props, and a swarm of physics-driven enemies |
+|  | [Dome Keeper](examples/dome-keeper/README.md) | A new mine for every run, waves of monsters drawn from a budget, and four years of patch notes on tuning both |
 |  | [Delver](examples/delver/README.md) | Floors of hand-made chunks placed by matching exits, with generated rooms in the same slots, from open-source engine code |
 |  | [Balatro](examples/balatro/README.md) | A seed that players can share, a separate random stream for each kind of draw, and shops drawn by weight and rarity |
 | Action RPGs and dungeon crawlers | [Diablo](examples/diablo/README.md) | Sixteen levels from four stage generators, rebuilt from their seeds, and loot from item levels and affixes |
