@@ -90,6 +90,7 @@ Deep Rock Galactic builds its caves from hand-made room templates instead: each 
 
 ### Filling caves
 
+- `5` `CAVE-9` **Mark what lies below with something that grows only above it, so that players can learn to read the surface.** Hytale's dark ash trees look for empty blocks under the ground when they are placed, and stand above caves with special resources; the studio wants players to learn the sign. Minecraft's azalea trees "subtly indicate the presence of lush caves below", with roots that reach down to the cave. ([Hytale, The Future of World Generation](https://hytale.com/news/2026/1/the-future-of-world-generation), [Minecraft.net, Rooted Dirt, 2022](https://www.minecraft.net/en-us/article/block-week--rooted-dirt), [Minecraft Wiki, Azalea tree](https://minecraft.wiki/w/Azalea_tree))
 - `5` `CAVE-8` **Decide what fills each open space, such as air, water or lava, in its own step after the caves are shaped, and keep solid barriers between bodies of fluid with different levels.** Minecraft's aquifers do this for every non-solid block and add stone rims where two fluid bodies meet. ([Minecraft Wiki, Cave](https://minecraft.wiki/w/Cave))
 
 ## How to check
