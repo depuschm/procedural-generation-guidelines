@@ -30,6 +30,14 @@ Affix systems put the randomness in the modifiers. In *Diablo II*, the base item
 
 Budget systems put a price on every stat and give each item an amount to spend. Path of Exile assigns every stat an "effectiveness" cost and lets each level of item modifier spend a set amount, so that making fire damage cheaper or dearer changes every fire item in the game at once ([Wilson, Dev Diary: Balancing](https://www.pathofexile.com/forum/view-thread/55099)). Noita gives a wand a budget from its tier, from 30 or 35 points at tier 1 to 120 at tier 6, and spends it on stats drawn from weighted distributions ([Noita Wiki, Wand Generation](https://noita.wiki.gg/wiki/Wand_Generation), [Noita](../../examples/noita/README.md#how-it-works)).
 
+The demo works through a system like the one in Path of Exile: prices as ratios, a total that grows with the player's level, a share for each thing, and points turned into numbers on items, monsters and skills. The developer's diary gives some ratios and worked examples but no formulas, so the curve is the demo's own fit; it comes within about 1% of the diary's six printed budgets ([Dev Diary: Balancing Path of Exile](https://www.pathofexile.com/forum/view-thread/55099)):
+
+<div class="demo" data-demo="stat-budget" data-step="9" data-steps="1-10" markdown>
+
+[Interactive demo: every stat has a price, steps 1 to 10](../../demos/stat-budget.html#step=9&steps=1-10)
+
+</div>
+
 Part systems build an item from slots. Borderlands' artists design "bits and parts and pieces" that are mixed and matched into guns, and each of Borderlands 2's eight manufacturers has a visual style that shows how its guns play ([Kill Screen, Gearbox interview](https://www.killscreen.com/interview-gearbox-software-explains-their-love-guns-and-borderlands-2/)). Galactic Arms Race goes further and evolves new weapons from the ones players use, as described in [search-based generation](../../general/search-based.md#used-in).
 
 <div class="demo" data-demo="borderlands-guns" data-step="5" data-steps="4-8" data-hash="rarity=4" markdown>

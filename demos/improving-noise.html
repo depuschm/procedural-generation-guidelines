@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perlin noise, repaired by its inventor</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 260px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend i { width: 22px; height: 22px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .num { font-variant-numeric: tabular-nums; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .row input[type="range"] { flex: 1 1 auto; min-width: 70px; }
+  .controls div.row { align-self: end; }
+  code { font-size: .92em; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  input:disabled { opacity: .55; }
+  .ckey label output { min-width: 2.6em; }
+  /* ---- This demo: text on the canvas, so on a phone the picture is drawn narrow at full text size instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; width: 100%; }
+  .embed.narrow .ccap { min-height: 5.8em; }
+  .embed.narrow .ckey { min-height: 74px; align-content: flex-start; }
+  /* All ten steps in one frame: numbers only, and arrows without words, so the row stays on one line. */
+  .cnav.tighter .btn .nm { display: none; }
+  .cnav.tighter .btn { min-width: 34px; }
+  .cnav.tighter .steps button { min-width: 30px; padding: 3px 6px; }
+  canvas#view.pick { cursor: crosshair; }
+  select { font: inherit; font-size: .88rem; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .ckey select { font-size: .84rem; padding: 3px 6px; flex: 1 1 auto; }
+  .side table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; margin: 2px 0 6px; }
+  .side th, .side td { text-align: right; padding: 1px 6px 1px 0; border-bottom: 1px solid var(--border); font-weight: 400; }
+  .side th { color: var(--muted); font-size: .78rem; vertical-align: bottom; }
+  .side th:first-child, .side td:first-child { text-align: left; }
+  .side tr.now td { font-weight: 700; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Perlin noise, repaired by its inventor</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Perlin noise turns a position into a smooth random value, and much game terrain and texture starts from it. In 2002 Ken Perlin published
+    <a href="https://mrl.cs.nyu.edu/~perlin/paper445.pdf">Improving Noise</a>, a two-page paper that repairs two defects of his own method, 17 years after it appeared.
+    This page builds the original in three dimensions, shows each defect and its repair, and then counts what the repair changes.
+    Click through the steps, move the point Q, turn the light and change the seed.
+    <strong>The pictures, the measurements and the shuffled tables are this page's own.</strong>
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" aria-label="Diagram of three-dimensional Perlin noise"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this picture</button>
+  </div>
+
+  <div class="controls">
+    <label><span>Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label><span class="lx">Q across, x (steps 1 to 3)</span><span class="ls">Q across, x</span> <output id="pxOut"></output>
+      <input type="range" id="px" min="0.05" max="2.95" step="0.05">
+    </label>
+    <label><span class="lx">Q up, y (steps 1 to 3), and the height of the line (step 5)</span><span class="ls" id="pyName">Q up, y</span> <output id="pyOut"></output>
+      <input type="range" id="py" min="0.05" max="2.95" step="0.05">
+    </label>
+    <label><span class="lx">Slice at z, which is also Q's z</span><span class="ls">Slice at z</span> <output id="pzOut"></output>
+      <input type="range" id="pz" min="0" max="2.95" step="0.05">
+    </label>
+    <label><span class="lx">Corner to look up (step 2)</span><span class="ls">Corner</span> <output id="cornerOut"></output>
+      <input type="range" id="corner" min="1" max="8" step="1">
+    </label>
+    <label><span class="lx">Place in the cell, t (step 4)</span><span class="ls">Place t</span> <output id="tOut"></output>
+      <input type="range" id="t" min="0" max="1" step="0.02">
+    </label>
+    <label><span class="lx">Direction the light comes from (step 6)</span><span class="ls">Light from</span> <output id="lightOut"></output>
+      <input type="range" id="light" min="0" max="345" step="15">
+    </label>
+    <label><span class="lx">Strong pair, 1 is the strongest (step 7)</span><span class="ls">Pair</span> <output id="pairOut"></output>
+      <input type="range" id="pair" min="1" max="10" step="1">
+    </label>
+    <label><span class="lx">Directions in the list (step 8)</span><span class="ls">List</span>
+      <select id="set">
+        <option value="16">16, as in the code</option>
+        <option value="12">12, modulo 12</option>
+      </select>
+    </label>
+    <label><span class="lx">Direction to point out (step 8)</span><span class="ls">Direction</span> <output id="lowOut"></output>
+      <input type="range" id="low" min="0" max="15" step="1">
+    </label>
+    <label><span class="lx">A value counts as strong above (step 9)</span><span class="ls">Strong above</span> <output id="thrOut"></output>
+      <input type="range" id="thr" min="0.28" max="0.6" step="0.01">
+    </label>
+    <label><span class="lx">How far P is shuffled (step 10)</span><span class="ls">Shuffle P</span> <output id="mixOut"></output>
+      <input type="range" id="mix" min="0" max="255" step="5">
+    </label>
+    <label><span class="lx">What differs between old and new (steps 9 and 10); if only the gradients do, both use the new curve</span><span class="ls">Compare</span>
+      <select id="cmp">
+        <option value="grads">Only the gradients</option>
+        <option value="all">Gradients and curve</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" id="cells"> <span class="lx">Draw the cell faces over the pictures (steps 6, 9 and 10)</span><span class="ls">Mark the cell faces</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>What this page found when it counted.</strong> The repair of the curve holds up fully: with the new curve the second derivative is zero on both sides of every cell face, so the lines in the shading go.
+    The repair of the gradients works where the paper says the trouble is: spots right between two neighbours along an axis get weaker. But it doesn't make strong values rarer overall. Elsewhere in a cell the 12 directions line up as often as random ones,
+    and over the whole volume both noises have about as many strong values (step 9). The gain that needs no measuring is simplicity: one table less, no multiplications in the dot products, and a noise that is the same everywhere once P is.
+  </div>
+
+  <h2 data-full-only>Twelve seeds</h2>
+  <p class="lede" data-full-only>The seed shuffles P and, for the old noise, fills G. The curves, the 12 directions and the method never change. Click a picture to open its seed.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://mrl.cs.nyu.edu/~perlin/paper445.pdf" target="_blank" rel="noopener">Ken Perlin, Improving Noise</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="improving-noise.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Sources: Ken Perlin,
+      <a href="https://mrl.cs.nyu.edu/~perlin/paper445.pdf">Improving Noise</a> (SIGGRAPH 2002, two pages), and his
+      <a href="https://mrl.cs.nyu.edu/~perlin/noise/">reference implementation in Java</a>.
+    </p>
+    <p>
+      <strong>From the paper.</strong> The original method: a gradient at each of the eight corners of the cell around a point, picked as G[P[P[P[i] + j] + k]] from a shuffled table P and a table G of random directions of length 1,
+      the dot product of each gradient with the offset from its corner, and a blend along the three axes with 3<em>t</em>² − 2<em>t</em>³.
+      The first defect: the second derivative of that curve, 6 − 12<em>t</em>, is not zero at 0 or 1, which shows on a displaced, shaded surface along the cell faces (the paper's figure 1, a displaced block); and its repair, 6<em>t</em>⁵ − 15<em>t</em>⁴ + 10<em>t</em>³.
+      The second defect, in the paper's explanation: the directions are spread evenly over a sphere but the grid is shorter along its axes than along its diagonals, so neighbouring gradients that lie almost along an axis now and then line up and make unusually high values.
+      Its repair: the 12 directions from a cube's centre to its edges, chosen by the hash modulo 12, or by its lowest four bits from a list padded to 16 with four of the 12 again; that they avoid the axes and the long diagonals; and that the dot products need no multiplication.
+      Also the closing point about one standard order for P. The paper reports that the new noise ran about ten percent faster in C on a Pentium 3; this page doesn't time anything.
+    </p>
+    <p>
+      <strong>From the reference implementation.</strong> The order of the four extra directions (1, 1, 0), (0, −1, 1), (−1, 1, 0) and (0, −1, −1) at places 12 to 15; the paper lists the same four with the middle two the other way round. Also the table's size, 256, after which the noise repeats, and gradients that are √2 long.
+      <strong>No code and no table were copied</strong>: the functions here are written from the paper's description. With the reference implementation's own table P, which is not in this file, and gradients √2 long, they returned exactly the values of its Java program at 200,000 random points.
+    </p>
+    <p>
+      <strong>This page's own choices.</strong> P is shuffled by this page's generator from the seed, so the same coordinates do not give the reference values. G has 256 directions, a number the paper doesn't give. The new gradients are shrunk to length 1, because the old ones have that length;
+      with the reference code's length, every new value would be √2 times larger. Also this page's: the point Q, the slices, the scale of the pictures, the colours, the lit surface with its light and shine, the ring of 20° around each axis, the search for strong pairs in a block of 16 × 16 × 16 cells,
+      the arithmetic of two arrows that face each other, and the partial shuffle of step 10, which stops the shuffle after so many swaps.
+    </p>
+    <p>
+      <strong>Everything measured is this page's, not the paper's.</strong> The paper shows pictures and gives no counts.
+      The break in the shading (step 6) is the difference between the slope of the brightness just after and just before a cell face, with brightness from 0 to 1 and one cell as the unit of length.
+      The counts of step 9 take 2,500 random points on the grid's edges and 2,500 anywhere in space for each of 40 seeds made from this one, the same points for both noises. With gradients of the same length both noises have the same average strength in theory, so their strong values can be compared directly.
+      The paper calls the four extra directions a regular tetrahedron. They cancel out, but the six distances between them are not equal: two are 2 and four are √6 ≈ 2.45. In the padded list 12 of the 16 directions use the y axis, but only 10 use x and 10 use z, so the slopes along y come out a little steeper (see “Inside” at step 8). It is too small to notice in a picture.
+    </p>
+    <p>
+      <strong>What is left out.</strong> Octaves, 2D and 4D noise, speed, and how this noise compares with simplex noise, Perlin's other method.
+      For that, and for the same ideas in two dimensions, see the sibling demo <a href="simplex-noise.html">Simplex noise, corner by corner</a>; for a noise that keeps to one band of detail, <a href="wavelet-noise.html">Noise that keeps to its band</a>.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact picture.
+      The demo serves the <a href="../general/noise/">noise</a> page (rules NOISE-1 and NOISE-2).
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// Seeded randomness: every random choice comes from the seed, never from the clock or the browser.
+// ---------------------------------------------------------------------------
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function RNG(seed) {                   // this page's generator (mulberry32)
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const TAU = 6.283185307179586;
+
+// ---------------------------------------------------------------------------
+// The two blending curves, each with its first and second derivative.
+// ---------------------------------------------------------------------------
+const CURVES = {
+  old: { s: t => t * t * (3 - 2 * t), d1: t => 6 * t * (1 - t), d2: t => 6 - 12 * t },
+  new: { s: t => t * t * t * (10 + t * (6 * t - 15)), d1: t => 30 * t * t * (1 - t) * (1 - t), d2: t => 60 * t * (1 - t) * (1 - 2 * t) },
+};
+
+// ---------------------------------------------------------------------------
+// The two sets of gradients.
+// New: from a cube's centre to the middles of its twelve edges. Two of the three parts are 1 or -1, the third is 0.
+// The four extra entries that fill the list up to 16 are four of the twelve again; which four is the paper's choice,
+// and their order is the one the reference implementation's bit tests give.
+// ---------------------------------------------------------------------------
+const EDGES = [];
+for (const [a, b] of [[0, 1], [0, 2], [1, 2]]) for (const second of [1, -1]) for (const first of [1, -1]) {
+  const v = [0, 0, 0]; v[a] = first; v[b] = second; EDGES.push(v);
+}
+const EXTRA = [0, 9, 1, 11];
+for (const k of EXTRA) EDGES.push(EDGES[k]);
+// The new directions as a table of 256, so both noises run through the same code. `length` scales the vectors: they are
+// sqrt(2) long as the paper writes them, and this page shrinks them to 1 so that old and new values can be compared.
+function edgeTable(count, length) {
+  const G = new Float64Array(768), f = length / Math.SQRT2;
+  for (let h = 0; h < 256; h++) for (let c = 0; c < 3; c++) G[h * 3 + c] = EDGES[h % count][c] * f;
+  return G;
+}
+const NEW16 = edgeTable(16, 1), NEW12 = edgeTable(12, 1);
+
+// The random tables of one seed: P, the numbers 0 to 255 in a shuffled order, and G, 256 directions spread evenly over a sphere.
+// `swaps` stops the shuffle early (step 10); 255 swaps finish it.
+const makers = new Map();
+function makerOf(seed, swaps = 255) {
+  const key = swaps + "|" + seed;
+  let M = makers.get(key);
+  if (M) return M;
+  const P = new Uint8Array(256), G = new Float64Array(768), rp = RNG(hashString(seed + "/P")), rg = RNG(hashString(seed + "/G"));
+  for (let i = 0; i < 256; i++) P[i] = i;
+  for (let i = 255, n = 0; i > 0 && n < swaps; i--, n++) { const j = Math.floor(rp() * (i + 1)), t = P[i]; P[i] = P[j]; P[j] = t; }
+  for (let i = 0; i < 256; i++) {      // a height spread evenly from -1 to 1 and an even angle give an even spread over the sphere
+    const z = 2 * rg() - 1, a = TAU * rg(), r = Math.sqrt(1 - z * z);
+    G[i * 3] = r * Math.cos(a); G[i * 3 + 1] = r * Math.sin(a); G[i * 3 + 2] = z;
+  }
+  M = { P, G, hash: (i, j, k) => P[(P[(P[i & 255] + j) & 255] + k) & 255] };
+  makers.set(key, M);
+  if (makers.size > 120) makers.delete(makers.keys().next().value);
+  return M;
+}
+
+// Noise at any point in space: eight corners, eight dot products, one blend. The three look-ups are written into H first,
+// so two noises with the same P can share them.
+const H8 = new Int32Array(8);
+function lookUp(P, i, j, k, H) {
+  for (let a = 0; a < 2; a++) {
+    const A = P[(i + a) & 255] + j;
+    for (let b = 0; b < 2; b++) {
+      const B = P[(A + b) & 255] + k;
+      H[a + 2 * b] = P[B & 255] * 3; H[a + 2 * b + 4] = P[(B + 1) & 255] * 3;
+    }
+  }
+}
+function blend8(G, H, u, v, w, su, sv, sw) {
+  let q = H[0]; const n0 = G[q] * u + G[q + 1] * v + G[q + 2] * w;
+  q = H[1]; const n1 = G[q] * (u - 1) + G[q + 1] * v + G[q + 2] * w;
+  q = H[2]; const n2 = G[q] * u + G[q + 1] * (v - 1) + G[q + 2] * w;
+  q = H[3]; const n3 = G[q] * (u - 1) + G[q + 1] * (v - 1) + G[q + 2] * w;
+  q = H[4]; const n4 = G[q] * u + G[q + 1] * v + G[q + 2] * (w - 1);
+  q = H[5]; const n5 = G[q] * (u - 1) + G[q + 1] * v + G[q + 2] * (w - 1);
+  q = H[6]; const n6 = G[q] * u + G[q + 1] * (v - 1) + G[q + 2] * (w - 1);
+  q = H[7]; const n7 = G[q] * (u - 1) + G[q + 1] * (v - 1) + G[q + 2] * (w - 1);
+  const a = n0 + (n1 - n0) * su, b = n2 + (n3 - n2) * su, c = n4 + (n5 - n4) * su, d = n6 + (n7 - n6) * su;
+  const near = a + (b - a) * sv, far = c + (d - c) * sv;
+  return near + (far - near) * sw;
+}
+function noise3(P, G, curve, x, y, z) {
+  const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), u = x - i, v = y - j, w = z - k;
+  lookUp(P, i, j, k, H8);
+  return blend8(G, H8, u, v, w, curve.s(u), curve.s(v), curve.s(w));
+}
+
+// The same noise on one flat slice, z fixed. The blend along z is done once for every column of the grid, which leaves a
+// slanted plane c + gx·u + gy·v at each grid point; four of those are blended per pixel. It also gives the slopes.
+const slices = new Map();
+function sliceOf(key, M, G, curve, z, LAT = 64) {   // LAT: how many grid points a side; key null: don't keep it
+  let S = key && slices.get(key);
+  if (S) return S;
+  const c = new Float64Array(LAT * LAT), gx = new Float64Array(LAT * LAT), gy = new Float64Array(LAT * LAT), k = Math.floor(z), w = z - k, sw = curve.s(w);
+  for (let j = 0; j < LAT; j++) for (let i = 0; i < LAT; i++) {
+    const h0 = M.hash(i, j, k) * 3, h1 = M.hash(i, j, k + 1) * 3, q = j * LAT + i;
+    c[q] = (1 - sw) * G[h0 + 2] * w + sw * G[h1 + 2] * (w - 1);
+    gx[q] = (1 - sw) * G[h0] + sw * G[h1];
+    gy[q] = (1 - sw) * G[h0 + 1] + sw * G[h1 + 1];
+  }
+  const s = curve.s, d1 = curve.d1, d2 = curve.d2;
+  const value = (x, y) => {
+    const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, q = j * LAT + i, r = q + LAT, su = s(u), sv = s(v);
+    const a = c[q] + gx[q] * u + gy[q] * v, b = c[q + 1] + gx[q + 1] * (u - 1) + gy[q + 1] * v;
+    const d = c[r] + gx[r] * u + gy[r] * (v - 1), e = c[r + 1] + gx[r + 1] * (u - 1) + gy[r + 1] * (v - 1);
+    const low = a + (b - a) * su, high = d + (e - d) * su;
+    return low + (high - low) * sv;
+  };
+  // value and the two slopes, written into out[0..2]
+  const slopes = (x, y, out) => {
+    const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, q = j * LAT + i, r = q + LAT, su = s(u), sv = s(v);
+    const a = c[q] + gx[q] * u + gy[q] * v, b = c[q + 1] + gx[q + 1] * (u - 1) + gy[q + 1] * v;
+    const d = c[r] + gx[r] * u + gy[r] * (v - 1), e = c[r + 1] + gx[r + 1] * (u - 1) + gy[r + 1] * (v - 1);
+    const low = a + (b - a) * su, high = d + (e - d) * su;
+    const xl = gx[q] + (gx[q + 1] - gx[q]) * su, xh = gx[r] + (gx[r + 1] - gx[r]) * su, yl = gy[q] + (gy[q + 1] - gy[q]) * su, yh = gy[r] + (gy[r + 1] - gy[r]) * su;
+    out[0] = low + (high - low) * sv;
+    out[1] = xl + (xh - xl) * sv + d1(u) * ((b - a) * (1 - sv) + (e - d) * sv);
+    out[2] = yl + (yh - yl) * sv + d1(v) * (high - low);
+  };
+  // along a line at height y, in cell i at t from 0 to 1: the value and its second derivative along x
+  const along = (i, t, y) => {
+    const j = Math.floor(y), v = y - j, sv = s(v), q = j * LAT + i, r = q + LAT, mix = (a, b) => a + (b - a) * sv;
+    const left = mix(c[q] + gx[q] * t + gy[q] * v, c[r] + gx[r] * t + gy[r] * (v - 1));
+    const right = mix(c[q + 1] + gx[q + 1] * (t - 1) + gy[q + 1] * v, c[r + 1] + gx[r + 1] * (t - 1) + gy[r + 1] * (v - 1));
+    const turn = mix(gx[q + 1], gx[r + 1]) - mix(gx[q], gx[r]);
+    return [left + (right - left) * s(t), d2(t) * (right - left) + 2 * d1(t) * turn];
+  };
+  S = { value, slopes, along };
+  if (key) slices.set(key, S);
+  if (slices.size > 90) slices.delete(slices.keys().next().value);
+  return S;
+}
+// A slice by names: gradients "old" or "new", curve "old" or "new".
+const tableOf = (M, grads) => (grads === "old" ? M.G : NEW16);
+const slice = (seed, grads, curve, z, swaps = 255) => { const M = makerOf(seed, swaps); return sliceOf([grads, curve, z, swaps, seed].join("|"), M, tableOf(M, grads), CURVES[curve], z); };
+
+// Everything the original noise works out for one point, kept for the pictures and the numbers beside them.
+function inspect(M, G, curve, x, y, z) {
+  const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), u = x - i, v = y - j, w = z - k, corners = [];
+  for (let n = 0; n < 8; n++) {
+    const a = n & 1, b = (n >> 1) & 1, c = n >> 2, ci = i + a, cj = j + b, ck = k + c;
+    const e1 = ci & 255, p1 = M.P[e1], e2 = (p1 + cj) & 255, p2 = M.P[e2], e3 = (p2 + ck) & 255, h = M.P[e3];
+    const g = [G[h * 3], G[h * 3 + 1], G[h * 3 + 2]], d = [u - a, v - b, w - c];
+    corners.push({ n: n + 1, a, b, c, i: ci, j: cj, k: ck, e1, p1, e2, p2, e3, h, g, d, dot: g[0] * d[0] + g[1] * d[1] + g[2] * d[2] });
+  }
+  const s = [curve.s(u), curve.s(v), curve.s(w)], mix = (a, b, t) => a + (b - a) * t;
+  const four = [0, 1, 2, 3].map(q => mix(corners[q * 2].dot, corners[q * 2 + 1].dot, s[0]));
+  const two = [0, 1].map(q => mix(four[q * 2], four[q * 2 + 1], s[1]));
+  return { i, j, k, u, v, w, corners, s, four, two, value: mix(two[0], two[1], s[2]) };
+}
+
+// ---------------------------------------------------------------------------
+// Step 6: a surface lit from one side. The brightness is smooth in the slopes, so any line in it comes from the noise.
+// ---------------------------------------------------------------------------
+const RELIEF = 0.95, LIGHT_UP = 0.62;   // how strongly the noise displaces the surface; how high the light stands
+function lamp(deg) {
+  const a = deg * TAU / 360, up = LIGHT_UP, side = Math.sqrt(1 - up * up), lx = Math.cos(a) * side, ly = Math.sin(a) * side;
+  const hl = Math.hypot(lx, ly, up + 1), hx = lx / hl, hy = ly / hl, hz = (up + 1) / hl;   // halfway between the light and the eye, for the shine
+  return (sx, sy) => {
+    const nx = -RELIEF * sx, ny = -RELIEF * sy, len = Math.sqrt(nx * nx + ny * ny + 1), facing = (nx * lx + ny * ly + up) / len, shine = (nx * hx + ny * hy + hz) / len;
+    const soft = 0.5 + 0.5 * facing, s2 = shine * shine, s4 = s2 * s2, s8 = s4 * s4, s16 = s8 * s8;
+    return 0.72 * soft * soft * soft + 0.42 * s16 * s8;
+  };
+}
+// How much the brightness changes pace at the cell faces: the difference between its slope just after and just before a
+// face, on average and at most, over points on the faces of a block of cells.
+function kinks(S, light, w, h, per) {
+  const out = [0, 0, 0], e = 0.001;
+  const at = (x, y) => { S.slopes(x, y, out); return light(out[1], out[2]); };
+  let sum = 0, worst = 0, n = 0;
+  const add = (f, f1, f2, b1, b2) => { const ahead = (-3 * f + 4 * f1 - f2) / (2 * e), behind = (3 * f - 4 * b1 + b2) / (2 * e), d = Math.abs(ahead - behind); sum += d; worst = Math.max(worst, d); n++; };
+  for (let i = 1; i < w; i++) for (let k = 0; k < h * per; k++) { const y = (k + 0.5) / per; add(at(i, y), at(i + e, y), at(i + 2 * e, y), at(i - e, y), at(i - 2 * e, y)); }
+  for (let j = 1; j < h; j++) for (let k = 0; k < w * per; k++) { const x = (k + 0.5) / per; add(at(x, j), at(x, j + e), at(x, j + 2 * e), at(x, j - e), at(x, j - 2 * e)); }
+  return { mean: sum / n, worst, n };
+}
+
+// ---------------------------------------------------------------------------
+// Step 7: the strongest spots between two neighbours along an axis, in a block of cells of the old noise.
+// Halfway between two neighbours only those two gradients count, a half each, whatever the curve.
+// ---------------------------------------------------------------------------
+const BLOCK = 16, NEAR_AXIS = 20;       // cells along the block's side; "near an axis" means within this many degrees
+const pairLists = new Map();
+function strongPairs(seed) {
+  let L = pairLists.get(seed);
+  if (L) return L;
+  const M = makerOf(seed), G = M.G, all = [];
+  for (let i = 0; i < BLOCK; i++) for (let j = 0; j < BLOCK; j++) for (let k = 0; k < BLOCK; k++) {
+    const a = M.hash(i, j, k);
+    for (let axis = 0; axis < 3; axis++) {
+      const b = M.hash(i + (axis === 0), j + (axis === 1), k + (axis === 2)), ga = G[a * 3 + axis], gb = G[b * 3 + axis], value = 0.25 * (ga - gb);
+      if (value > 0.42) all.push({ at: [i, j, k], axis, a, b, value, ta: Math.acos(ga) * 360 / TAU, tb: Math.acos(-gb) * 360 / TAU });
+    }
+  }
+  all.sort((p, q) => q.value - p.value);
+  L = { top: all.slice(0, 10), pairs: BLOCK * BLOCK * BLOCK * 3 };
+  pairLists.set(seed, L);
+  if (pairLists.size > 30) pairLists.delete(pairLists.keys().next().value);
+  return L;
+}
+function nearAxis(G) {
+  const lim = Math.cos(NEAR_AXIS * TAU / 360);
+  let n = 0;
+  for (let h = 0; h < 256; h++) if (Math.max(Math.abs(G[h * 3]), Math.abs(G[h * 3 + 1]), Math.abs(G[h * 3 + 2])) > lim) n++;
+  return n;
+}
+
+// ---------------------------------------------------------------------------
+// Step 8: does the padding to 16 favour a direction? The mean squared slope along each axis, over many seeds.
+// ---------------------------------------------------------------------------
+const MEASURE_SEEDS = 40;
+const tilts = new Map();
+function tiltOf(seed, count) {
+  const key = count + "|" + seed;
+  let T = tilts.get(key);
+  if (T) return T;
+  const G = count === 12 ? NEW12 : NEW16, sum = [0, 0, 0], curve = CURVES.new, e = 0.001, per = 1000;
+  for (let n = 0; n < MEASURE_SEEDS; n++) {
+    const P = makerOf(seed + "/count/" + n).P, r = RNG(hashString(seed + "/points/" + n));
+    for (let q = 0; q < per; q++) {
+      const u = r(), v = r(), w = r(), su = curve.s(u), sv = curve.s(v), sw = curve.s(w);     // a random cell, and a random place in it
+      lookUp(P, Math.floor(r() * 256), Math.floor(r() * 256), Math.floor(r() * 256), H8);
+      const at = blend8(G, H8, u, v, w, su, sv, sw), a = blend8(G, H8, u + e, v, w, curve.s(u + e), sv, sw) - at;
+      const b = blend8(G, H8, u, v + e, w, su, curve.s(v + e), sw) - at, c = blend8(G, H8, u, v, w + e, su, sv, curve.s(w + e)) - at;
+      sum[0] += a * a; sum[1] += b * b; sum[2] += c * c;
+    }
+  }
+  const mean = (sum[0] + sum[1] + sum[2]) / 3;
+  T = sum.map(v => v / mean);
+  tilts.set(key, T);
+  if (tilts.size > 20) tilts.delete(tilts.keys().next().value);
+  return T;
+}
+
+// ---------------------------------------------------------------------------
+// Step 9: how many values are extreme? Counted at random points on the grid's edges and anywhere in space, over many seeds,
+// for the old and the new gradients. Both have length 1 here, which gives both noises the same average strength in theory.
+// ---------------------------------------------------------------------------
+const PER_SEED = 2500, BIN = 0.01, BINS = 80;
+const counts = new Map();
+function countExtremes(seed, oldCurve) {
+  const key = oldCurve + "|" + seed;
+  let C = counts.get(key);
+  if (C) return C;
+  const hist = { edge: { old: new Float64Array(BINS), new: new Float64Array(BINS) }, all: { old: new Float64Array(BINS), new: new Float64Array(BINS) } };
+  const top = { edge: { old: 0, new: 0 }, all: { old: 0, new: 0 } }, power = { old: 0, new: 0 };
+  const put = (where, which, v) => { const a = v < 0 ? -v : v, b = Math.floor(a / BIN); hist[where][which][b < BINS ? b : BINS - 1]++; if (a > top[where][which]) top[where][which] = a; };
+  const cs = CURVES[oldCurve].s, ns = CURVES.new.s;
+  for (let n = 0; n < MEASURE_SEEDS; n++) {
+    const M = makerOf(seed + "/count/" + n), P = M.P, G = M.G, r = RNG(hashString(seed + "/points/" + n));
+    for (let q = 0; q < PER_SEED; q++) {
+      // anywhere: a random cell and a random place in it, the same for both noises
+      const u = r(), v = r(), w = r();
+      lookUp(P, Math.floor(r() * 256), Math.floor(r() * 256), Math.floor(r() * 256), H8);
+      const o = blend8(G, H8, u, v, w, cs(u), cs(v), cs(w)), m = blend8(NEW16, H8, u, v, w, ns(u), ns(v), ns(w));
+      put("all", "old", o); put("all", "new", m); power.old += o * o; power.new += m * m;
+      // on an edge of the same cell, where only the edge's two ends count: from corner 0 along x, y or z
+      const axis = Math.floor(r() * 3), t = r(), a = H8[0] + axis, b = H8[1 << axis] + axis;
+      const oa = G[a] * t, ob = G[b] * (t - 1), na = NEW16[a] * t, nb = NEW16[b] * (t - 1);
+      put("edge", "old", oa + (ob - oa) * cs(t)); put("edge", "new", na + (nb - na) * ns(t));
+    }
+  }
+  const total = MEASURE_SEEDS * PER_SEED;
+  // share[where][which][b]: the share of points at or above b * BIN
+  const share = {};
+  for (const where of ["edge", "all"]) { share[where] = {}; for (const which of ["old", "new"]) { const h = hist[where][which], s = new Float64Array(BINS + 1); for (let b = BINS - 1; b >= 0; b--) s[b] = s[b + 1] + h[b] / total; share[where][which] = s; } }
+  C = { share, top, total, rms: { old: Math.sqrt(power.old / total), new: Math.sqrt(power.new / total) } };
+  counts.set(key, C);
+  if (counts.size > 20) counts.delete(counts.keys().next().value);
+  return C;
+}
+
+// ---------------------------------------------------------------------------
+// Steps
+// ---------------------------------------------------------------------------
+const pct = v => (v * 100 >= 0.0005 && v * 100 < 0.1 ? (v * 100).toFixed(3) : (v * 100).toFixed(2)) + "%";
+const f3 = v => (Math.abs(v) < 0.0005 ? 0 : v).toFixed(3).replace("-", "−");
+const f2 = v => (Math.abs(v) < 0.005 ? 0 : v).toFixed(2).replace("-", "−");
+const f1 = v => (Math.abs(v) < 0.05 ? 0 : v).toFixed(1).replace("-", "−");
+const vec = (g, f = f2) => "(" + g.map(f).join(", ") + ")";
+// Does the count of step 9 differ? Within a tenth of each other is called about the same.
+function verdict({ old: o, new: n }) {
+  if (o === 0 && n === 0) return "neither noise has any";
+  if (n === 0) return "the new noise has none";
+  if (o === 0) return "only the new noise has any";
+  if ((o + n) * MEASURE_SEEDS * PER_SEED < 60) return "both have too few to compare";
+  const r = n / o;
+  return r > 0.9 && r < 1.1 ? "the two have about as many" : r < 1 ? "the new noise has fewer" : "the new noise has more";
+}
+const STEPS = [
+  ["Cell", "A point, its cube and the cube's eight corners",
+   "Perlin's noise gives every point in space a value. Space is cut into cubes one unit wide, and a point Q reads only the eight corners of the cube it is in. Each corner has a gradient, an arrow along which the value climbs. The flat picture is a slice through this noise at Q's z: click or drag in it to move Q."],
+  ["Hash", "Three look-ups give a corner its gradient",
+   "No arrow is stored for a corner; it is worked out again each time. The table P holds the numbers 0 to 255 in an order the seed has shuffled. Look up the corner's i, add j and look up again, then add k and look up once more. The result picks one arrow from a second table, G, so the same corner always gets the same arrow."],
+  ["Blend", "Eight dot products, blended down to one value",
+   "Each corner multiplies its gradient with the offset from the corner to Q, a dot product: above zero when Q lies the way the arrow points, below zero when it lies the other way. The eight results are blended in pairs along x, then along y, then along z. How far a blend leans to one side comes from a curve s(t), where t is Q's place in the cell from 0 to 1."],
+  ["Curve", "The old curve ends with a bend, the new one doesn't",
+   "The original blends with 3t² − 2t³. The curve is flat at both ends, but its second derivative, 6 − 12t, is not zero there: it is still bending when it meets the next cell. The new curve, 6t⁵ − 15t⁴ + 10t³, has a first and a second derivative of zero at both ends. The price is a steeper middle."],
+  ["Line", "Along a line: jumps at the cell faces",
+   "Walk along a straight line through the noise and plot its second derivative, which says how fast the slope is changing. With the old curve it jumps where the line enters another cell. With the new curve it is zero on both sides of every face, so there is nothing to jump. The noise itself, at the top, differs only a little."],
+  ["Creases", "On a lit surface, the jumps show as lines",
+   "The same slice, pushed up into a surface and lit from one side. Light shows the slope, so where the slope suddenly changes pace, the shading does too, and with the old curve straight lines run along the cell faces. With the new curve these lines are gone. The bumps still sit on the grid; only the break in the shading has been repaired."],
+  ["Clumps", "Random gradients, and neighbours that face each other",
+   "The old gradients are random directions, spread evenly over a sphere. The grid is not even: neighbours are nearer along an axis than across a face or through the cube. Two neighbours along an axis that happen to face each other make a strong spot by themselves. The slice shows one of the ten strongest such pairs in a block of 16 × 16 × 16 cells of this seed."],
+  ["Twelve", "Twelve fixed directions instead of random ones",
+   "The new noise lets each corner choose from 12 directions: from a cube's centre to the middles of its edges. None of them runs along an axis or a long diagonal, and because every part is 1, −1 or 0, the dot product needs no multiplication. Four directions are listed twice, which makes 16, so the lowest four bits of the hash can choose without a division by 12."],
+  ["Count", "Fewer extreme values? A count over many seeds",
+   D => "The paper says that the new directions clump less, and shows it with two pictures. This page counts instead, over " + MEASURE_SEEDS + " seeds. For values stronger than " + state.thr.toFixed(2) + ": on the grid's edges, right between two neighbours, " + verdict(D.at.edge) + "; anywhere in space, " + verdict(D.at.all) + ". Along an edge the new noise can never pass 0.25 × √2 ≈ " + (0.25 * Math.SQRT2).toFixed(3) + ", where the old one can come close to 0.5."],
+  ["Seed", "What the seed still does: shuffle one table",
+   "The old noise needs two random tables, P and G. The new one needs only P. Pull the shuffle back to zero, so that P counts 0, 1, 2 and so on, and both pictures turn into diagonal stripes: the shuffle is where the disorder comes from. The paper ends on this point: once one order for P is agreed on, noise is the same on every machine."],
+];
+const ST = { CELL: 0, HASH: 1, BLEND: 2, CURVE: 3, LINE: 4, CREASE: 5, CLUMP: 6, TWELVE: 7, COUNT: 8, SEED: 9 };
+
+const DEFAULTS = { seed: "lattice", step: 6, px: 1.65, py: 1.3, pz: 1.35, corner: 1, t: 0, light: 45, pair: 1, set: "16", low: 0, thr: 0.4, mix: 255, cmp: "grads", cells: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "" };   // state.step counts from 0, the address from 1
+
+// ---------------------------------------------------------------------------
+// Drawing. Fields are painted point by point into a small image and scaled up; the rest is plain lines and text.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: {
+    bg: "#f4f1ea", text: "#5a616b", ink: "#1f2328", halo: "rgba(255,255,255,.88)", panel: "#fffdf8", edge: "#cfc9bb",
+    zero: [246, 243, 235], neg: [30, 96, 176], pos: [212, 80, 16], grid: "rgba(31,35,40,.38)", faint: "rgba(31,35,40,.16)", cell: "#1f2328",
+    mark: "#0b3d91", old: "#a61e4d", new: "#087f5b", pick: "#5f3dc4", low: [70, 62, 56], high: [250, 246, 238], spot: [214, 64, 0], pit: [0, 92, 200], tab0: [255, 253, 248], tab1: [120, 116, 108],
+  },
+  dark: {
+    bg: "#1a1c22", text: "#a9b0ba", ink: "#e6e8eb", halo: "rgba(0,0,0,.78)", panel: "#22252d", edge: "#3b404b",
+    zero: [28, 30, 37], neg: [84, 156, 240], pos: [255, 140, 48], grid: "rgba(230,232,235,.42)", faint: "rgba(230,232,235,.18)", cell: "#ffffff",
+    mark: "#ffffff", old: "#faa2c1", new: "#63e6be", pick: "#b197fc", low: [30, 29, 32], high: [226, 222, 214], spot: [255, 146, 43], pit: [92, 170, 255], tab0: [34, 37, 45], tab1: [150, 156, 168],
+  },
+};
+const CLAY = { dark: [24, 20, 24], lit: [255, 226, 190] };    // the lit surface looks the same in both themes
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const rgbOf = c => "rgb(" + c.map(Math.round).join(",") + ")";
+const mix3 = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+
+const surfaces = new Map();
+function surface(w, h) {
+  const key = w + "x" + h;
+  let o = surfaces.get(key);
+  if (!o) { const cv = document.createElement("canvas"); cv.width = w; cv.height = h; const ctx = cv.getContext("2d"); o = { cv, ctx, img: ctx.createImageData(w, h) }; surfaces.set(key, o); }
+  return o;
+}
+// Paints colour(x, y, rgb) over w x h points. (x0, y0) is the grid position of the top left corner, and y grows upwards.
+function paint(w, h, x0, y0, unit, colour) {
+  const o = surface(w, h), d = o.img.data, rgb = [0, 0, 0];
+  let p = 0;
+  for (let b = 0; b < h; b++) {
+    const y = y0 - (b + 0.5) * unit;
+    for (let a = 0; a < w; a++) { colour(x0 + (a + 0.5) * unit, y, rgb); d[p++] = rgb[0]; d[p++] = rgb[1]; d[p++] = rgb[2]; d[p++] = 255; }
+  }
+  o.ctx.putImageData(o.img, 0, 0);
+  return o.cv;
+}
+// Colour of a value: blue below zero, orange above.
+const STRENGTH = 1.7;
+function signed(pal, value) {
+  const Z = pal.zero, A = pal.pos, B = pal.neg;
+  return (x, y, rgb) => { const v = value(x, y), to = v > 0 ? A : B, k = Math.pow(Math.min(1, Math.abs(v) * STRENGTH), 0.8); rgb[0] = Z[0] + (to[0] - Z[0]) * k; rgb[1] = Z[1] + (to[1] - Z[1]) * k; rgb[2] = Z[2] + (to[2] - Z[2]) * k; };
+}
+const valueColour = (pal, v) => rgbOf(mix3(pal.zero, v > 0 ? pal.pos : pal.neg, Math.pow(Math.min(1, Math.abs(v) * STRENGTH), 0.8)));
+// Grey, as in the paper's pictures; values stronger than `thr` in colour if it is given.
+function greys(pal, value, thr) {
+  const L = pal.low, H = pal.high;
+  return (x, y, rgb) => {
+    const v = value(x, y), k = clamp(0.5 + v * 0.95, 0, 1), c = thr && v > thr ? pal.spot : thr && v < -thr ? pal.pit : null;
+    if (c) { rgb[0] = c[0]; rgb[1] = c[1]; rgb[2] = c[2]; } else { rgb[0] = L[0] + (H[0] - L[0]) * k; rgb[1] = L[1] + (H[1] - L[1]) * k; rgb[2] = L[2] + (H[2] - L[2]) * k; }
+  };
+}
+function clay(S, light) {
+  const out = [0, 0, 0], A = CLAY.dark, B = CLAY.lit;
+  return (x, y, rgb) => { S.slopes(x, y, out); const k = Math.min(1, light(out[1], out[2])); rgb[0] = A[0] + (B[0] - A[0]) * k; rgb[1] = A[1] + (B[1] - A[1]) * k; rgb[2] = A[2] + (B[2] - A[2]) * k; };
+}
+
+function T(ctx, text, x, y, o = {}) {
+  ctx.font = (o.bold ? "600 " : "") + (o.size || 13) + "px system-ui, sans-serif"; ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  if (o.halo) { ctx.strokeStyle = o.halo; ctx.lineWidth = 3.5; ctx.lineJoin = "round"; ctx.strokeText(text, x, y, o.max); }
+  ctx.fillStyle = o.color; ctx.fillText(text, x, y, o.max);
+}
+function line(ctx, x0, y0, x1, y1, colour, width, dash) {
+  ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.setLineDash(dash || []); ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function path(ctx, points, colour, width, dash) {
+  ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.lineJoin = "round"; ctx.setLineDash(dash || []); ctx.beginPath();
+  points.forEach(([x, y], k) => { if (k) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+  ctx.stroke(); ctx.setLineDash([]);
+}
+function disc(ctx, x, y, r, fill, ring, width = 2) {
+  ctx.beginPath(); ctx.arc(x, y, r, 0, TAU);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (ring) { ctx.strokeStyle = ring; ctx.lineWidth = width; ctx.stroke(); }
+}
+function box(ctx, x, y, w, h, fill, stroke, width = 1, r = 5) {
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); }
+}
+function arrow(ctx, x, y, dx, dy, colour, width, halo) {
+  const len = Math.hypot(dx, dy);
+  if (len < 3) { disc(ctx, x, y, width + 1, colour, halo); return; }
+  const ux = dx / len, uy = dy / len, hd = Math.min(4 + width * 2.2, len * 0.55);
+  const shaft = () => { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + dx - ux * hd * 0.6, y + dy - uy * hd * 0.6); ctx.stroke(); };
+  const head = () => { ctx.beginPath(); ctx.moveTo(x + dx, y + dy); ctx.lineTo(x + dx - ux * hd - uy * hd * 0.55, y + dy - uy * hd + ux * hd * 0.55); ctx.lineTo(x + dx - ux * hd + uy * hd * 0.55, y + dy - uy * hd - ux * hd * 0.55); ctx.closePath(); };
+  ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.setLineDash([]);
+  if (halo) { ctx.strokeStyle = halo; ctx.lineWidth = width + 3; shaft(); head(); ctx.lineWidth = 3; ctx.stroke(); }
+  ctx.strokeStyle = colour; ctx.fillStyle = colour; ctx.lineWidth = width; shaft(); head(); ctx.fill(); ctx.lineCap = "butt";
+}
+function badge(ctx, pal, x, y, text, colour, size = 12) {
+  disc(ctx, x, y, size * 0.75, colour, pal.halo);
+  T(ctx, text, x, y + 0.5, { size, bold: true, align: "center", color: themeName() === "dark" ? "#15171c" : "#ffffff" });
+}
+function pointQ(ctx, pal, x, y, left, below) {
+  disc(ctx, x, y, 5.5, pal.mark, pal.halo);
+  T(ctx, "Q", x + (left ? -9 : 9), y + (below ? 12 : -10), { size: 14, bold: true, color: pal.ink, halo: pal.halo, align: left ? "right" : "left" });
+}
+// A cube seen from the front, a little from the right and from above: x to the right, y up, z towards the reader.
+function eyeOf(cx, cy, S, yaw = 30, pitch = 20) {
+  const a = yaw * TAU / 360, b = pitch * TAU / 360, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
+  const at = (x, y, z) => { const X = x * ca - z * sa, D = x * sa + z * ca; return [cx + X * S, cy - (y * cb - D * sb) * S, y * sb + D * cb]; };   // the third number is larger nearer the reader
+  return { at, S, dir: (x, y, z) => { const p = at(x, y, z); return [p[0] - cx, p[1] - cy, p[2]]; } };
+}
+// The slice's grid lines inside a picture that shows grid positions x0.. and y0.. (downwards) at S pixels a cell.
+function gridLines(ctx, x, y, w, h, x0, y0, S, colour, width) {
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.beginPath();
+  for (let i = Math.ceil(x0); (i - x0) * S <= w + 0.5; i++) { ctx.moveTo(x + (i - x0) * S, y); ctx.lineTo(x + (i - x0) * S, y + h); }
+  for (let j = Math.floor(y0); (y0 - j) * S <= h + 0.5; j--) { ctx.moveTo(x, y + (y0 - j) * S); ctx.lineTo(x + w, y + (y0 - j) * S); }
+  ctx.stroke(); ctx.restore();
+}
+
+const WIDE = [700, 450], SLIM = [372, 560];
+let pickArea = null;                    // step 1: where a click moves Q
+
+const DRAW = [];
+// Step 1: the slice on the left, Q's cube with its eight gradients on the right.
+DRAW[ST.CELL] = (ctx, pal, P, D, W, H, slim) => {
+  const S = slim ? 78 : 130, x0 = slim ? (W - 3 * S) / 2 : 12, y0 = slim ? 26 : 38, w = 3 * S, I = D.I, field = slice(P.seed, "old", "old", P.pz);
+  const X = v => x0 + v * S, Y = v => y0 + w - v * S;
+  T(ctx, slim ? "Slice at z = " + f2(P.pz) : "A slice through the noise, at z = " + f2(P.pz), x0, y0 - 14, { bold: true, color: pal.ink, max: w });
+  ctx.drawImage(paint(w >> 1, w >> 1, 0, 3, 2 / S, signed(pal, field.value)), x0, y0, w, w);
+  gridLines(ctx, x0, y0, w, w, 0, 3, S, pal.grid, 1);
+  ctx.strokeStyle = pal.cell; ctx.lineWidth = 2.5; ctx.strokeRect(X(I.i), Y(I.j + 1), S, S);
+  pointQ(ctx, pal, X(P.px), Y(P.py), P.px > 2.7, P.py > 2.7);
+  if (!slim) { T(ctx, "Click or drag here to move Q.", x0, y0 + w + 11, { size: 12, color: pal.text }); T(ctx, "x →   y ↑", x0 + w, y0 + w + 11, { size: 12, color: pal.text, align: "right" }); }
+  pickArea = { x: x0, y: y0, S, h: w };
+  // the cube
+  const C = slim ? 104 : 142, ox = slim ? W / 2 + 4 : 568, oy = slim ? 402 : 200, E = eyeOf(ox, oy, C), at = (a, b, c) => E.at(a - 0.5, b - 0.5, c - 0.5);
+  T(ctx, slim ? "Q's cube: eight corners, eight gradients" : "Q's cube and its eight gradients", slim ? W / 2 : 568, slim ? 278 : 24, { bold: true, color: pal.ink, align: "center" });
+  const bars = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
+  const spot = I.corners.map(c => at(c.a, c.b, c.c)), back = spot.reduce((m, p, k) => (p[2] < spot[m][2] ? k : m), 0);
+  const bar = ([a, b]) => { const hid = a === back || b === back; line(ctx, spot[a][0], spot[a][1], spot[b][0], spot[b][1], hid ? pal.grid : pal.cell, hid ? 1.2 : 1.8, hid ? [4, 4] : null); };
+  const grad = c => { const k = c.n - 1, d = E.dir(...c.g.map(v => v * 0.36)); arrow(ctx, spot[k][0], spot[k][1], d[0], d[1], pal.pick, 2.6, pal.halo); };
+  const label = c => { const k = c.n - 1; badge(ctx, pal, spot[k][0], spot[k][1], String(c.n), pal.cell === "#ffffff" ? "#ced4da" : "#495057", 11); };
+  bars.forEach(bar);
+  I.corners.forEach(c => { if (c.c === 0) grad(c); });
+  I.corners.forEach(c => { if (c.c === 0) label(c); });
+  // the slice inside the cube: the same picture, tilted
+  const tile = paint(60, 60, I.i, I.j + 1, 1 / 60, signed(pal, field.value)), o = at(0, 1, I.w), r = at(1, 1, I.w), u = at(0, 0, I.w);
+  ctx.save(); ctx.globalAlpha = 0.88; ctx.transform((r[0] - o[0]) / 60, (r[1] - o[1]) / 60, (u[0] - o[0]) / 60, (u[1] - o[1]) / 60, o[0], o[1]); ctx.drawImage(tile, 0, 0); ctx.restore();
+  const v = at(1, 0, I.w);
+  path(ctx, [o, r, v, u, o], pal.cell, 1.5);
+  const q = at(I.u, I.v, I.w);
+  pointQ(ctx, pal, q[0], q[1]);
+  bars.forEach(b => { if (b[0] >= 4 && b[1] >= 4) bar(b); });
+  [[0.5, 0, 1, 0, 14, "x"], [0, 0.5, 1, -12, 0, "y"], [1, 0, 0.5, 12, 8, "z"]].forEach(([a, b, c, dx, dy, name]) => { const p = at(a, b, c); T(ctx, name, p[0] + dx, p[1] + dy, { size: 13, bold: true, color: pal.text, align: "center" }); });
+  I.corners.forEach(c => { if (c.c === 1) grad(c); });
+  I.corners.forEach(c => { if (c.c === 1) label(c); });
+  const ty = slim ? 525 : 366, tx = slim ? W / 2 : 568;
+  T(ctx, "Q = " + vec([P.px, P.py, P.pz]) + " is in cell (" + [I.i, I.j, I.k].join(", ") + ")", tx, ty, { size: 12.5, color: pal.ink, align: "center" });
+  T(ctx, "the noise at Q is " + f3(I.value), tx, ty + 20, { size: 13, bold: true, color: pal.ink, align: "center" });
+  if (!slim) T(ctx, "arrows: gradients of length 1", tx, ty + 42, { size: 12, color: pal.text, align: "center" });
+};
+
+// Step 2: the table P as a square of 256 shades, and the three look-ups for one corner.
+DRAW[ST.HASH] = (ctx, pal, P, D, W, H, slim) => {
+  const S = slim ? 13.5 : 24, x0 = slim ? (W - 16 * S) / 2 : 12, y0 = slim ? 28 : 44, M = D.M, c = D.I.corners[P.corner - 1];
+  T(ctx, slim ? "P: 0 to 255 in the seed's order" : "P: the numbers 0 to 255 in the seed's order", x0, y0 - 13, { bold: true, color: pal.ink, max: 16 * S });
+  for (let e = 0; e < 256; e++) { ctx.fillStyle = rgbOf(mix3(pal.tab0, pal.tab1, M.P[e] / 255)); ctx.fillRect(x0 + (e % 16) * S, y0 + (e >> 4) * S, S - 0.8, S - 0.8); }
+  const mid = e => [x0 + (e % 16 + 0.5) * S - 0.4, y0 + ((e >> 4) + 0.5) * S - 0.4], stops = [c.e1, c.e2, c.e3];
+  for (let k = 0; k < 2; k++) { const a = mid(stops[k]), b = mid(stops[k + 1]), len = Math.hypot(b[0] - a[0], b[1] - a[1]); if (len > 30) { const f = 13 / len; arrow(ctx, a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, (b[0] - a[0]) * (1 - 2 * f), (b[1] - a[1]) * (1 - 2 * f), pal.pick, 2, pal.halo); } }
+  stops.forEach((e, k) => {
+    const m = mid(e), same = stops.slice(0, k).filter(q => q === e).length;
+    ctx.strokeStyle = pal.pick; ctx.lineWidth = 2.5; ctx.strokeRect(m[0] - S / 2, m[1] - S / 2, S - 0.8, S - 0.8);
+    badge(ctx, pal, m[0] + same * 14, m[1], String(k + 1), pal.pick, slim ? 11 : 12);
+  });
+  T(ctx, slim ? "Entry 0 top left, 16 a row; darker or stronger = larger" : "Entry 0 is at the top left, 16 to a row. Stronger shade: larger number.", slim ? W / 2 : x0, y0 + 16 * S + 11, { size: slim ? 11.5 : 12, color: pal.text, align: slim ? "center" : "left", max: slim ? W - 12 : 16 * S });
+  // the chain
+  const x = slim ? 10 : 414, w = slim ? W - 20 : 276, rh = slim ? 50 : 62;
+  let y = slim ? 290 : 44;
+  T(ctx, "Corner " + c.n + ": (i, j, k) = (" + [c.i, c.j, c.k].join(", ") + ")", x, y - 13, { bold: true, color: pal.ink });
+  const wrap = (a, b) => (a + b > 255 ? " − 256" : "");
+  [["look up i", "P[" + c.i + "] = ", c.p1], ["add j, look up again", "P[" + c.p1 + " + " + c.j + wrap(c.p1, c.j) + "] = ", c.p2], ["add k, look up again", "P[" + c.p2 + " + " + c.k + wrap(c.p2, c.k) + "] = ", c.h]].forEach(([what, sum, res], k) => {
+    box(ctx, x, y, w, rh - 10, pal.panel, pal.edge);
+    badge(ctx, pal, x + 18, y + (rh - 10) / 2, String(k + 1), pal.pick, 12);
+    T(ctx, what, x + 36, y + (rh - 10) / 2 - 10, { size: 12, color: pal.text });
+    T(ctx, sum, x + 36, y + (rh - 10) / 2 + 9, { size: 14, color: pal.ink });
+    const tw = ctx.measureText(sum).width;
+    T(ctx, String(res), x + 36 + tw, y + (rh - 10) / 2 + 9, { size: 15, bold: true, color: pal.pick });
+    y += rh;
+  });
+  const gh = slim ? 96 : 146;
+  box(ctx, x, y, w, gh, pal.panel, pal.pick, 1.6);
+  T(ctx, "Gradient number " + c.h + " of G", x + 12, y + 18, { size: 14, bold: true, color: pal.ink });
+  T(ctx, vec(c.g), x + 12, y + 39, { size: 14, color: pal.ink });
+  T(ctx, slim ? "random, length 1" : "one of 256 random", x + 12, y + 60, { size: 12, color: pal.text });
+  if (!slim) { T(ctx, "arrows of length 1", x + 12, y + 77, { size: 12, color: pal.text }); T(ctx, "= P[P[P[i] + j] + k]", x + 12, y + 108, { size: 13, bold: true, color: pal.pick }); T(ctx, "is the whole hash", x + 12, y + 126, { size: 12, color: pal.text }); }
+  else T(ctx, "hash: P[P[P[i] + j] + k]", x + 12, y + 80, { size: 12.5, bold: true, color: pal.pick });
+  // the gradient, with the three axes it is made of
+  const E = eyeOf(x + w - (slim ? 58 : 66), y + gh / 2 + 4, slim ? 34 : 46);
+  [[1, 0, 0, "x"], [0, 1, 0, "y"], [0, 0, 1, "z"]].forEach(([a, b, d, name]) => { const p = E.at(a, b, d), o = E.at(-a, -b, -d); line(ctx, o[0], o[1], p[0], p[1], pal.grid, 1); const q = E.at(a * 1.22, b * 1.22, d * 1.22); T(ctx, name, q[0], q[1], { size: 12, color: pal.text, align: "center" }); });
+  const o = E.at(0, 0, 0), d = E.dir(...c.g); arrow(ctx, o[0], o[1], d[0], d[1], pal.pick, 3, pal.halo);
+};
+
+// Step 3: eight dot products and the three rounds of blending, as a tree.
+DRAW[ST.BLEND] = (ctx, pal, P, D, W, H, slim) => {
+  const I = D.I, top = slim ? 74 : 62, rh = slim ? 58 : 47, bh = 30, cols = slim ? [8, 128, 212, 296] : [10, 336, 466, 596], bw = slim ? 68 : 94, first = slim ? 94 : 276;
+  const heads = slim ? [["gradient ·", "offset"], ["along x", "s = " + f2(I.s[0])], ["along y", "s = " + f2(I.s[1])], ["along z", "s = " + f2(I.s[2])]]
+    : [["Eight corners: gradient · offset to Q", ""], ["blend along x", "t = " + f2(I.u) + ", s = " + f2(I.s[0])], ["along y", "t = " + f2(I.v) + ", s = " + f2(I.s[1])], ["along z", "t = " + f2(I.w) + ", s = " + f2(I.s[2])]];
+  heads.forEach(([a, b], k) => { T(ctx, a, cols[k], slim ? 20 : 18, { size: slim ? 12.5 : 13, bold: true, color: pal.ink, max: k ? bw + (slim ? 8 : 34) : first }); if (b) T(ctx, b, cols[k], slim ? 38 : 36, { size: slim ? 11.5 : 12, color: pal.text }); });
+  const yOf = [n => top + n * rh, n => top + (n * 2 + 0.5) * rh, n => top + (n * 4 + 1.5) * rh, () => top + 3.5 * rh];
+  const values = [I.corners.map(c => c.dot), I.four, I.two, [I.value]];
+  // the links: the wider the line, the more that value counts
+  for (let k = 0; k < 3; k++) values[k].forEach((v, n) => {
+    const s = I.s[k], weight = n & 1 ? s : 1 - s, x0 = cols[k] + (k ? bw : first), y0 = yOf[k](n) + bh / 2, x1 = cols[k + 1], y1 = yOf[k + 1](n >> 1) + bh / 2, m = (x0 + x1) / 2;
+    ctx.strokeStyle = pal.pick; ctx.lineWidth = 0.8 + 6 * weight; ctx.globalAlpha = 0.25 + 0.55 * weight; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.bezierCurveTo(m, y0, m, y1, x1, y1); ctx.stroke(); ctx.globalAlpha = 1;
+  });
+  const chip = (x, y, w, v, big) => { box(ctx, x, y, w, bh, pal.panel, pal.edge, 1.2); ctx.fillStyle = valueColour(pal, v); ctx.beginPath(); ctx.roundRect(x + 4, y + 4, 14, bh - 8, 3); ctx.fill(); ctx.strokeStyle = pal.edge; ctx.lineWidth = 1; ctx.stroke(); T(ctx, f3(v), x + w - 6, y + bh / 2 + 0.5, { size: big ? 15 : slim ? 12.5 : 14, bold: big, color: pal.ink, align: "right" }); };
+  I.corners.forEach((c, n) => {
+    const y = yOf[0](n);
+    if (slim) { chip(cols[0], y, first, c.dot); badge(ctx, pal, cols[0] + 32, y + bh / 2, String(c.n), pal.cell === "#ffffff" ? "#ced4da" : "#495057", 11); return; }
+    chip(cols[0], y, first, c.dot);
+    badge(ctx, pal, cols[0] + 34, y + bh / 2, String(c.n), pal.cell === "#ffffff" ? "#ced4da" : "#495057", 11);
+    T(ctx, vec(c.g, f1) + " · " + vec(c.d, f1), cols[0] + 48, y + bh / 2 + 0.5, { size: 11.5, color: pal.text, max: 164 });
+  });
+  I.four.forEach((v, n) => chip(cols[1], yOf[1](n), bw, v)); I.two.forEach((v, n) => chip(cols[2], yOf[2](n), bw, v));
+  chip(cols[3], yOf[3](0), bw, I.value, true);
+  T(ctx, "the noise", cols[3] + bw / 2, yOf[3](0) + bh + 14, { size: 12.5, bold: true, color: pal.ink, align: "center" });
+  T(ctx, "at Q", cols[3] + bw / 2, yOf[3](0) + bh + 30, { size: 12.5, bold: true, color: pal.ink, align: "center" });
+  T(ctx, slim ? "Wider line: that value counts for more. Drawn with the old curve." : "The wider the line, the more that value counts. Colour: blue below zero, orange above.", slim ? 8 : 12, H - 12, { size: slim ? 11.5 : 12, color: pal.text, max: W - 20 });
+};
+
+// A chart frame with a zero line and labels; returns the two scales.
+function frame(ctx, pal, x, y, w, h, x0, x1, y0, y1, ticksX, ticksY, name) {
+  box(ctx, x, y, w, h, pal.panel, pal.edge, 1, 2);
+  const X = v => x + (v - x0) / (x1 - x0) * w, Y = v => y + h - (v - y0) / (y1 - y0) * h;
+  for (const [v, t] of ticksY) { line(ctx, x, Y(v), x + w, Y(v), v === 0 ? pal.grid : pal.faint, 1); T(ctx, t, x - 9, Y(v), { size: 11, color: pal.text, align: "right" }); }
+  for (const [v, t] of ticksX) { if (t !== "") T(ctx, t, X(v), y + h + 12, { size: 11, color: pal.text, align: "center" }); }
+  if (name) T(ctx, name, x, y - 12, { bold: true, color: pal.ink });
+  return { X, Y };
+}
+const curvePoints = (F, X, Y, n = 60) => Array.from({ length: n + 1 }, (_, k) => [X(k / n), Y(F(k / n))]);
+const DASH = [7, 4];
+
+// Step 4: the two curves, and their second derivatives.
+DRAW[ST.CURVE] = (ctx, pal, P, D, W, H, slim) => {
+  const t = P.t, O = CURVES.old, N = CURVES.new, w = slim ? W - 52 : 296, h = slim ? 176 : 318, x1 = 40, y1 = 44, x2 = slim ? 40 : 392, y2 = slim ? 288 : 44;
+  const tx = [[0, "0"], [0.25, ""], [0.5, "½"], [0.75, ""], [1, "1"]];
+  const a = frame(ctx, pal, x1, y1, w, h, 0, 1, 0, 1, tx, [[0, "0"], [0.5, "0.5"], [1, "1"]], "The curve s(t)");
+  const b = frame(ctx, pal, x2, y2, w, h, 0, 1, -8, 8, tx, [[-6, "−6"], [0, "0"], [6, "6"]], "Its second derivative");
+  for (const [F, k] of [["s", a], ["d2", b]]) {
+    line(ctx, k.X(t), F === "s" ? y1 : y2, k.X(t), (F === "s" ? y1 : y2) + h, pal.pick, 1.2, [3, 3]);
+    path(ctx, curvePoints(N[F], k.X, k.Y), pal.new, 3); path(ctx, curvePoints(O[F], k.X, k.Y), pal.old, 3, DASH);
+  }
+  // the ends, where one cell meets the next
+  for (const e of [0, 1]) { disc(ctx, b.X(e), b.Y(O.d2(e)), 6, pal.old, pal.halo); disc(ctx, b.X(e), b.Y(N.d2(e)), 6, pal.new, pal.halo); }
+  T(ctx, "old: 6 at this end", b.X(0) + 12, b.Y(6) - 12, { size: 12, bold: true, color: pal.old, halo: pal.halo }); T(ctx, "old: −6 at this end", b.X(1) - 12, b.Y(-6) + 13, { size: 12, bold: true, color: pal.old, align: "right", halo: pal.halo });
+  T(ctx, "new: 0", b.X(0) + 10, b.Y(0) + 13, { size: 12, bold: true, color: pal.new, halo: pal.halo }); T(ctx, "new: 0", b.X(1) - 10, b.Y(0) - 13, { size: 12, bold: true, color: pal.new, align: "right", halo: pal.halo });
+  disc(ctx, a.X(t), a.Y(O.s(t)), 5, pal.old, pal.halo); disc(ctx, a.X(t), a.Y(N.s(t)), 5, pal.new, pal.halo);
+  if (t > 0 && t < 1) { disc(ctx, b.X(t), b.Y(O.d2(t)), 5, pal.old, pal.halo); disc(ctx, b.X(t), b.Y(N.d2(t)), 5, pal.new, pal.halo); }
+  const row = (y, dash, colour, text) => { line(ctx, x1, y, x1 + 30, y, colour, 3, dash); T(ctx, text, x1 + 38, y, { size: slim ? 11.5 : 13, color: pal.ink, max: W - x1 - 46 }); };
+  const say = C => "s = " + f3(C.s(t)) + (slim ? ", 2nd derivative " : ",  second derivative = ") + f2(C.d2(t));
+  const y = slim ? 500 : 398;
+  row(y, DASH, pal.old, (slim ? "old  " : "old: 3t² − 2t³          at t = " + f2(t) + ":  ") + say(O));
+  row(y + (slim ? 20 : 24), null, pal.new, (slim ? "new  " : "new: 6t⁵ − 15t⁴ + 10t³    at t = " + f2(t) + ":  ") + say(N));
+  if (slim) T(ctx, "at t = " + f2(t), x1, y + 42, { size: 11.5, color: pal.text });
+};
+
+// Step 5: the noise along one straight line, and its second derivative with each curve.
+DRAW[ST.LINE] = (ctx, pal, P, D, W, H, slim) => {
+  const n = slim ? 5 : 8, x = 40, w = W - x - 12, A = slice(P.seed, "old", "old", P.pz), B = slice(P.seed, "old", "new", P.pz), k = 30;
+  const run = (S, part) => { const out = []; for (let i = 0; i < n; i++) { const cell = []; for (let q = 0; q <= k; q++) cell.push([i + q / k, S.along(i, q / k, P.py)[part]]); out.push(cell); } return out; };
+  const va = run(A, 0), vb = run(B, 0), da = run(A, 1), db = run(B, 1);
+  const top = Math.max(0.3, ...va.flat().concat(vb.flat()).map(p => Math.abs(p[1]))) * 1.1, high = Math.max(4, Math.ceil(1.08 * Math.max(...da.flat().concat(db.flat()).map(p => Math.abs(p[1])))));
+  const hs = slim ? [106, 142, 142] : [84, 116, 116], ys = slim ? [40, 188, 372] : [32, 154, 308], faces = Array.from({ length: n + 1 }, (_, i) => [i, ""]);
+  const names = slim ? ["The noise along the line", "Second derivative, old curve", "Second derivative, new curve"] : ["The noise along the line y = " + f2(P.py) + ", z = " + f2(P.pz), "Its second derivative, with the old curve", "Its second derivative, with the new curve"];
+  const jumps = []; for (let i = 1; i < n; i++) jumps.push(Math.abs(da[i][0][1] - da[i - 1][k][1]));
+  D.jumps = jumps; D.lineTop = high;
+  const F = ys.map((y, q) => { const m = q ? high : top; return frame(ctx, pal, x, y, w, hs[q], 0, n, -m, m, faces, q ? [[-high * 0.8, "−" + (high * 0.8).toFixed(0)], [0, "0"], [high * 0.8, (high * 0.8).toFixed(0)]] : [[0, "0"]], names[q]); });
+  F.forEach((f, q) => { for (let i = 0; i <= n; i++) line(ctx, f.X(i), ys[q], f.X(i), ys[q] + hs[q], pal.grid, 1, [2, 3]); });
+  T(ctx, slim ? "old dashed" : "old curve", W - (slim ? 78 : 92), ys[0] - 12, { size: 11.5, bold: true, color: pal.old, align: "right" }); T(ctx, slim ? "new solid" : "new curve", W - 12, ys[0] - 12, { size: 11.5, bold: true, color: pal.new, align: "right" });
+  if (!slim) line(ctx, W - 182, ys[0] - 12, W - 156, ys[0] - 12, pal.old, 2.5, DASH);
+  const go = (f, cells, colour, width, dash) => path(ctx, cells.flat().map(p => [f.X(p[0]), f.Y(p[1])]), colour, width, dash);
+  go(F[0], vb, pal.new, 2.2); go(F[0], va, pal.old, 2.2, DASH);
+  da.forEach(c => go(F[1], [c], pal.old, 2.4)); db.forEach(c => go(F[2], [c], pal.new, 2.4));
+  for (let i = 1; i < n; i++) {
+    const l = F[1].Y(da[i - 1][k][1]), r = F[1].Y(da[i][0][1]);
+    line(ctx, F[1].X(i), l, F[1].X(i), r, pal.old, 5); disc(ctx, F[1].X(i), l, 3.6, pal.panel, pal.old); disc(ctx, F[1].X(i), r, 3.6, pal.panel, pal.old);
+    disc(ctx, F[2].X(i), F[2].Y(0), 4, pal.new, pal.halo);
+  }
+  T(ctx, "largest jump: " + f1(Math.max(...jumps)), W - 12, ys[1] - 12, { size: 12, bold: true, color: pal.old, align: "right" });
+  T(ctx, slim ? "no jump" : "0 at every face: no jump", W - 12, ys[2] - 12, { size: 12, bold: true, color: pal.new, align: "right" });
+  T(ctx, slim ? "Dotted lines: faces between cells" : "Dotted lines: the faces between cells, one unit apart. Thick bars: jumps.", x, H - (slim ? 22 : 12), { size: slim ? 11.5 : 12, color: pal.text });
+};
+
+// Step 6: the slice as a lit surface, with each curve.
+DRAW[ST.CREASE] = (ctx, pal, P, D, W, H, slim) => {
+  const w = slim ? 356 : 336, h = slim ? 222 : 376, S = slim ? 89 : 84, light = lamp(P.light), x0 = 0.35, gap = slim ? 0 : 352;
+  D.kinks = [];
+  ["old", "new"].forEach((curve, q) => {
+    const x = 8 + q * gap, y = slim ? 24 + q * 276 : 30, field = slice(P.seed, "old", curve, P.pz), y0 = 0.35 + h / S;
+    T(ctx, (q ? "New curve" : "Old curve") + ", same gradients", x, y - 13, { bold: true, color: q ? pal.new : pal.old });
+    ctx.drawImage(paint(w, h, x0, y0, 1 / S, clay(field, light)), x, y);
+    if (P.cells) gridLines(ctx, x, y, w, h, x0, y0, S, "rgba(120,220,255,.75)", 1);
+    else {   // short marks at the rim say where the cell faces are, without covering them
+      ctx.strokeStyle = pal.ink; ctx.lineWidth = 2; ctx.beginPath();
+      for (let i = Math.ceil(x0); (i - x0) * S < w; i++) { const m = x + (i - x0) * S; ctx.moveTo(m, y + h); ctx.lineTo(m, y + h + 6); }
+      for (let j = Math.floor(y0); (y0 - j) * S < h; j--) { const m = y + (y0 - j) * S; ctx.moveTo(x - 6, m); ctx.lineTo(x, m); }
+      ctx.stroke();
+    }
+    const K = kinks(field, light, 5, 5, 12); D.kinks.push(K);
+    T(ctx, (slim ? "break at a face, on average: " : "break in the shading at a face, on average: ") + K.mean.toFixed(2), x, y + h + (slim ? 17 : 19), { size: slim ? 12 : 12.5, color: pal.ink, max: w });
+    // which way the light comes from
+    const lx = x + w - 24, ly = y + 24, a = P.light * TAU / 360;
+    disc(ctx, lx, ly, 16, "rgba(0,0,0,.45)"); arrow(ctx, lx + Math.cos(a) * 12, ly - Math.sin(a) * 12, -Math.cos(a) * 20, Math.sin(a) * 20, "#ffe066", 2.2);
+  });
+};
+
+// Step 7: the 256 random directions, and a strong pair of neighbours.
+DRAW[ST.CLUMP] = (ctx, pal, P, D, W, H, slim) => {
+  const M = D.M, G = M.G, r = slim ? 78 : 112, cx = slim ? 94 : 136, cy = slim ? 118 : 160, E = eyeOf(cx, cy, r, 28, 22), lim = Math.cos(NEAR_AXIS * TAU / 360);
+  T(ctx, slim ? "G: 256 random directions" : "G: 256 random directions on a sphere", 10, 16, { bold: true, color: pal.ink });
+  disc(ctx, cx, cy, r, pal.panel, pal.edge, 1.5);
+  const dots = [];
+  for (let h = 0; h < 256; h++) { const g = [G[h * 3], G[h * 3 + 1], G[h * 3 + 2]], p = E.at(...g); dots.push([p, Math.max(...g.map(Math.abs)) > lim]); }
+  const spots = front => { for (const [p, near] of dots) if ((p[2] > 0) === front) { if (near) disc(ctx, p[0], p[1], front ? 4.2 : 3, front ? pal.old : null, pal.old, 1.4); else disc(ctx, p[0], p[1], front ? 2.6 : 1.8, front ? pal.text : pal.edge); } };
+  spots(false);
+  [[1, 0, 0, "x"], [0, 1, 0, "y"], [0, 0, 1, "z"]].forEach(([a, b, c, name]) => {
+    const p = E.at(a * 1.1, b * 1.1, c * 1.1), o = E.at(-a * 1.1, -b * 1.1, -c * 1.1), l = E.at(a * 1.2, b * 1.2, c * 1.2); line(ctx, o[0], o[1], p[0], p[1], pal.grid, 1.2); T(ctx, name, l[0], l[1], { size: 13, bold: true, color: pal.ink, align: "center", halo: pal.halo });
+    // a ring around the axis's end on the reader's side, NEAR_AXIS degrees wide
+    const s = E.dir(a, b, c)[2] > 0 ? 1 : -1, ring = [], sa = Math.sin(NEAR_AXIS * TAU / 360);
+    for (let q = 0; q <= 40; q++) { const f = q * TAU / 40, u = Math.cos(f) * sa, v = Math.sin(f) * sa, g = a ? [s * lim, u, v] : b ? [u, s * lim, v] : [u, v, s * lim]; ring.push(E.at(...g)); }
+    path(ctx, ring, pal.old, 1.3, [3, 3]);
+  });
+  spots(true);
+  D.near = nearAxis(G);
+  const tx = slim ? 196 : 10, ty = slim ? 48 : 292;
+  T(ctx, D.near + " of 256 lie within " + NEAR_AXIS + "°", tx, ty, { size: 12.5, color: pal.ink }); T(ctx, "of an axis (filled, larger dots)", tx, ty + 17, { size: slim ? 11 : 12.5, color: pal.ink, max: slim ? 170 : 280 });
+  // two gradients that face each other exactly, and nothing else: what they make halfway between them
+  const by = slim ? 100 : 336, bx = slim ? 196 : 10;
+  T(ctx, slim ? "Two facing arrows make:" : "Two arrows facing each other make, halfway:", bx, by, { size: 12.5, bold: true, color: pal.ink, max: slim ? 170 : 290 });
+  [["along an axis", 1, 0.5], ["across a face", 2, 0.25], ["through the cube", 3, 0.125]].forEach(([name, n, share], q) => {
+    const value = 2 * share * Math.sqrt(n) / 2, y = by + 22 + q * (slim ? 32 : 24);
+    if (slim) { T(ctx, name + ", " + Math.sqrt(n).toFixed(2), bx, y, { size: 11, color: pal.text }); ctx.fillStyle = pal.old; ctx.fillRect(bx, y + 8, value * 220, 9); T(ctx, value.toFixed(2), bx + value * 220 + 6, y + 13, { size: 12, bold: true, color: pal.ink }); }
+    else { T(ctx, name + ", " + Math.sqrt(n).toFixed(2) + " apart", bx, y, { size: 12, color: pal.text }); ctx.fillStyle = pal.old; ctx.fillRect(bx + 172, y - 6, value * 160, 12); T(ctx, value.toFixed(2), bx + 178 + value * 160, y, { size: 12.5, bold: true, color: pal.ink }); }
+  });
+  if (!slim) T(ctx, "(the other corners' arrows set to zero)", bx, by + 92, { size: 11.5, color: pal.text });
+  // the pair, in a slice along its edge
+  const L = strongPairs(P.seed), p = L.top[Math.min(P.pair, L.top.length) - 1], S = slim ? 84 : 96, pw = slim ? 356 : 380, ph = slim ? 232 : 336, px = slim ? 8 : 310, py = slim ? 262 : 30;
+  D.pair = p; D.pairs = L;
+  T(ctx, slim ? "Strong pair " + P.pair + " of this seed" : "Strong pair " + P.pair + ": two neighbours along the " + "xyz"[p.axis] + " axis", px, py - 14, { bold: true, color: pal.ink });
+  const u = p.axis, v = (u + 1) % 3, z = 3 - u - v, uv = (s, t) => { const q = [0, 0, 0]; q[u] = p.at[u] + s; q[v] = p.at[v] + t; q[z] = p.at[z]; return q; };
+  const left = 0.5 - pw / S / 2, up = ph / S / 2;
+  const field = signed(pal, (a, b) => { const q = uv(a, b); return noise3(M.P, G, CURVES.old, q[0] + 256, q[1] + 256, q[2] + 256); });
+  ctx.drawImage(paint(pw >> 1, ph >> 1, left, up, 2 / S, field), px, py, pw, ph);
+  gridLines(ctx, px, py, pw, ph, left, up, S, pal.grid, 1);
+  ctx.save(); ctx.beginPath(); ctx.rect(px, py, pw, ph); ctx.clip();
+  const X = a => px + (a - left) * S, Y = b => py + (up - b) * S;
+  for (let b = -2; b <= 2; b++) for (let a = -2; a <= 3; a++) {
+    const q = uv(a, b), h = M.hash(q[0] + 256, q[1] + 256, q[2] + 256) * 3, one = b === 0 && (a === 0 || a === 1);
+    if (!one) arrow(ctx, X(a), Y(b), G[h + u] * S * 0.4, -G[h + v] * S * 0.4, pal.text, 1.4, pal.halo);
+  }
+  for (const a of [0, 1]) { const q = uv(a, 0), h = M.hash(q[0], q[1], q[2]) * 3; arrow(ctx, X(a), Y(0), G[h + u] * S * 0.4, -G[h + v] * S * 0.4, pal.old, 4, pal.halo); disc(ctx, X(a), Y(0), 4, pal.old, pal.halo); }
+  ctx.strokeStyle = pal.ink; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(X(0.5), Y(0), S * 0.72, S * 0.46, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+  ctx.restore();
+  const qy = py + ph + 17;
+  T(ctx, slim ? f1(p.ta) + "° and " + f1(p.tb) + "° off the axis: " + f3(p.value) + " halfway (most: 0.5)" : "The two arrows are " + f1(p.ta) + "° and " + f1(p.tb) + "° off the axis.", px, qy, { size: slim ? 12 : 12.5, color: pal.ink, max: pw });
+  if (!slim) T(ctx, "The noise halfway between them: " + f3(p.value) + ", of 0.5 at most.", px, qy + 18, { size: 12.5, bold: true, color: pal.ink, max: pw });
+  else T(ctx, "Grey arrows: the other gradients in this slice", px, qy + 20, { size: 11.5, color: pal.text, max: pw });
+};
+
+// Step 8: the twelve directions, and the list of 16.
+const sum = g => { let s = ""; g.forEach((v, c) => { if (v) s += (s ? (v < 0 ? " − " : " + ") : v < 0 ? "−" : "") + "xyz"[c]; }); return s; };
+DRAW[ST.TWELVE] = (ctx, pal, P, D, W, H, slim) => {
+  const n = parseInt(P.set, 10), pick = P.low % n, twice = k => n === 16 && (k >= 12 || EXTRA.includes(k)), same = k => EDGES[k].join() === EDGES[pick].join();
+  const E = eyeOf(slim ? W / 2 : 160, slim ? 146 : 184, slim ? 80 : 108, 17, 14);
+  T(ctx, slim ? "From the centre to the 12 edges" : "From a cube's centre to its 12 edges", 12, 16, { bold: true, color: pal.ink });
+  const v = [], bars = [];
+  for (let q = 0; q < 8; q++) v.push(E.at(q & 1 ? 1 : -1, q & 2 ? 1 : -1, q & 4 ? 1 : -1));
+  const back = v.reduce((m, p, k) => (p[2] < v[m][2] ? k : m), 0);
+  for (let a = 0; a < 8; a++) for (const bit of [1, 2, 4]) if (!(a & bit)) bars.push([a, a | bit]);
+  bars.forEach(([a, b]) => { const hid = a === back || b === back; line(ctx, v[a][0], v[a][1], v[b][0], v[b][1], hid ? pal.grid : pal.cell, hid ? 1.2 : 1.6, hid ? [4, 4] : null); });
+  const order = Array.from({ length: 12 }, (_, k) => k).sort((a, b) => E.dir(...EDGES[a])[2] - E.dir(...EDGES[b])[2]), o = E.at(0, 0, 0);
+  for (const k of order) { const g = EDGES[k], d = E.dir(...g), on = same(k); arrow(ctx, o[0], o[1], d[0], d[1], on ? pal.pick : pal.new, on ? 4.5 : twice(k) ? 3.6 : 1.8, pal.halo); }
+  for (const k of order) if (twice(k)) { const p = E.at(...EDGES[k].map(q => q * 1.13)); T(ctx, "×2", p[0], p[1], { size: 12.5, bold: true, color: same(k) ? pal.pick : pal.new, align: "center", halo: pal.halo }); }
+  disc(ctx, o[0], o[1], 4, pal.ink);
+  [[1, 0, 0, "x"], [0, 1, 0, "y"], [0, 0, 1, "z"]].forEach(([a, b, c, name]) => { const p = E.at(a * 1.24, b * 1.24, c * 1.24), q = E.at(a, b, c); line(ctx, o[0], o[1], q[0], q[1], pal.grid, 1, [2, 4]); T(ctx, name, p[0], p[1], { size: 13, bold: true, color: pal.ink, align: "center", halo: pal.halo }); });
+  // how many of the listed directions use each axis
+  const use = [0, 0, 0]; for (let k = 0; k < n; k++) EDGES[k].forEach((q, c) => { if (q) use[c]++; });
+  D.use = use;
+  const uy = slim ? 282 : 362, more = rgbOf(pal.spot);
+  T(ctx, slim ? "Of the " + n + ", how many use" : "Of the " + n + " in the list, how many use each axis:", 12, uy, { size: 12.5, color: pal.ink });
+  use.forEach((q, c) => { const x = slim ? 182 + c * 66 : 12 + c * 104, y = slim ? uy : uy + 24; T(ctx, "xyz"[c] + ": " + q, x, y, { size: 13, bold: true, color: q > Math.min(...use) ? more : pal.ink }); if (!slim) { ctx.fillStyle = q > Math.min(...use) ? more : pal.new; ctx.fillRect(x + 38, y - 5, q * 4, 10); } });
+  if (!slim) T(ctx, n === 16 ? "The four extra ones lean to y: a small bias (see More)." : "Even, but 256 numbers don't divide evenly by 12.", 12, uy + 50, { size: 12, color: pal.text, max: 320 });
+  // the list
+  const x0 = slim ? 8 : 346, y0 = slim ? 328 : 32, rh = slim ? 26 : 51, cw = slim ? 178 : 172, rows = n / 2;
+  T(ctx, slim ? "Hash modulo " + n + " → gradient, dot product" : "Hash modulo " + n + " → gradient → dot product with (x, y, z)", x0, y0 - (slim ? 17 : 16), { size: slim ? 12.5 : 13, bold: true, color: pal.ink, max: slim ? 356 : 346 });
+  for (let k = 0; k < n; k++) {
+    const x = x0 + Math.floor(k / rows) * cw, y = y0 + (k % rows) * rh, on = k === pick, g = EDGES[k];
+    box(ctx, x, y, cw - 6, rh - 5, on ? pal.panel : null, on ? pal.pick : pal.edge, on ? 2.2 : 1);
+    T(ctx, String(k), x + 22, y + (rh - 5) / 2, { size: slim ? 12 : 13, bold: true, color: k >= 12 ? pal.new : pal.ink, align: "right" });
+    T(ctx, vec(g, q => String(q).replace("-", "−")), x + 30, y + (rh - 5) / 2 - (slim ? 0 : 9), { size: slim ? 11.5 : 14, color: pal.ink });
+    if (slim) T(ctx, sum(g), x + cw - 12, y + (rh - 5) / 2, { size: 11.5, color: on ? pal.pick : pal.text, align: "right", bold: on });
+    else T(ctx, "→ " + sum(g) + (k >= 12 ? "   again" : ""), x + 30, y + (rh - 5) / 2 + 10, { size: 12.5, color: on ? pal.pick : pal.text, bold: on });
+  }
+};
+
+// Step 9: strong values in one slice, and the count over many seeds.
+DRAW[ST.COUNT] = (ctx, pal, P, D, W, H, slim) => {
+  const oldCurve = P.cmp === "all" ? "old" : "new", C = D.C, b = Math.round(P.thr / BIN), w = slim ? 174 : 336, h = slim ? 176 : 184, S = slim ? 12 : 16;
+  ["old", "new"].forEach((which, q) => {
+    const x = slim ? 8 + q * 182 : 8 + q * 348, y = 28, field = slice(P.seed, which, which === "old" ? oldCurve : "new", P.pz);
+    T(ctx, (q ? "New" : "Old") + (slim ? " gradients" : " gradients" + (P.cmp === "all" ? " and " + (q ? "new" : "old") + " curve" : "")), x, y - 13, { bold: true, color: q ? pal.new : pal.old });
+    ctx.drawImage(paint(w, h, 0, h / S, 1 / S, greys(pal, field.value, P.thr)), x, y);
+    if (P.cells) gridLines(ctx, x, y, w, h, 0, h / S, S, pal.cell === "#ffffff" ? "rgba(0,0,0,.45)" : "rgba(0,0,0,.35)", 1);
+  });
+  T(ctx, slim ? "Coloured: stronger than " + P.thr.toFixed(2) : "One slice of this seed. Coloured: stronger than " + P.thr.toFixed(2) + ", above or below zero.", 8, 28 + h + 13, { size: slim ? 11.5 : 12, color: pal.text });
+  const cw = slim ? 318 : 292, ch = slim ? 92 : 132, max = { edge: 0.08, all: 0.16 };
+  ["edge", "all"].forEach((where, q) => {
+    const x = slim ? 44 : 44 + q * 350, y = slim ? 256 + q * 148 : 264, m = max[where], from = 0.28, to = 0.62;
+    const F = frame(ctx, pal, x, y, cw, ch, from, to, 0, m, [0.3, 0.4, 0.5, 0.6].map(v => [v, v.toFixed(1)]), [[0, "0%"], [m / 2, (m * 50).toFixed(0) + "%"], [m, (m * 100).toFixed(0) + "%"]], q ? "Anywhere in space" : slim ? "On the grid's edges" : "On the grid's edges, between two neighbours");
+    const run = which => { const out = []; for (let e = Math.round(from / BIN); e <= Math.round(to / BIN); e++) out.push([F.X(e * BIN), F.Y(Math.min(m, C.share[where][which][e]))]); return out; };
+    line(ctx, F.X(P.thr), y + (F.X(P.thr) > F.X(to) - 130 ? 62 : 0), F.X(P.thr), y + ch, pal.pick, 1.4, [3, 3]);   // stops below the numbers when it would cross them
+    path(ctx, run("new"), pal.new, 3); path(ctx, run("old"), pal.old, 3, DASH);
+    const o = C.share[where].old[b], n = C.share[where].new[b], right = F.X(to) - 8;
+    disc(ctx, F.X(P.thr), F.Y(Math.min(m, o)), 5, pal.old, pal.halo); disc(ctx, F.X(P.thr), F.Y(Math.min(m, n)), 5, pal.new, pal.halo);
+    T(ctx, "stronger than " + P.thr.toFixed(2) + ":", right, y + 14, { size: 12, color: pal.text, align: "right", halo: pal.halo });
+    T(ctx, "old " + pct(o), right, y + 32, { size: 13, bold: true, color: pal.old, align: "right", halo: pal.halo }); T(ctx, "new " + pct(n), right, y + 50, { size: 13, bold: true, color: pal.new, align: "right", halo: pal.halo });
+  });
+  T(ctx, slim ? "Share of points stronger than a value, " + MEASURE_SEEDS + " seeds" : "Share of random points stronger than the value below, over " + MEASURE_SEEDS + " seeds: old dashed, new solid.", slim ? 8 : 44, H - 14, { size: slim ? 11.5 : 12, color: pal.text, max: W - 20 });
+};
+
+// Step 10: the random tables each noise needs, and what comes out.
+DRAW[ST.SEED] = (ctx, pal, P, D, W, H, slim) => {
+  const oldCurve = P.cmp === "all" ? "old" : "new", M = makerOf(P.seed, P.mix), w = slim ? 174 : 336, h = slim ? 344 : 296, S = slim ? 7 : 8, cell = slim ? 4.5 : 5, ts = cell * 16;
+  D.M = M;
+  ["old", "new"].forEach((which, q) => {
+    const x = slim ? 8 + q * 182 : 8 + q * 348, y = 28;
+    T(ctx, q ? "New noise: one random table" : "Old noise: two random tables", x, y - 13, { size: slim ? 12 : 13, bold: true, color: q ? pal.new : pal.old, max: w });
+    for (let e = 0; e < 256; e++) { ctx.fillStyle = rgbOf(mix3(pal.tab0, pal.tab1, M.P[e] / 255)); ctx.fillRect(x + (e % 16) * cell, y + (e >> 4) * cell, cell, cell); }
+    ctx.strokeStyle = pal.edge; ctx.lineWidth = 1; ctx.strokeRect(x, y, ts, ts);
+    T(ctx, "P", x + ts + 6, y + 10, { size: 14, bold: true, color: pal.ink });
+    if (!q) {
+      const gx = x + ts + (slim ? 22 : 92);
+      for (let e = 0; e < 256; e++) { ctx.fillStyle = rgbOf([0, 1, 2].map(c => 128 + 100 * M.G[e * 3 + c])); ctx.fillRect(gx + (e % 16) * cell, y + (e >> 4) * cell, cell, cell); }
+      ctx.strokeRect(gx, y, ts, ts);
+      if (slim) { T(ctx, "P: 0 to 255, G: 256 arrows", x, y + ts + 13, { size: 11.5, color: pal.text, max: w }); }
+      else { T(ctx, "0 to 255,", x + ts + 6, y + 30, { size: 12, color: pal.text }); T(ctx, P.mix === 0 ? "in order" : P.mix < 255 ? "partly mixed" : "shuffled", x + ts + 6, y + 45, { size: 12, color: pal.text }); T(ctx, "G", gx + ts + 6, y + 10, { size: 14, bold: true, color: pal.ink }); T(ctx, "256 random", gx + ts + 6, y + 30, { size: 12, color: pal.text }); T(ctx, "directions", gx + ts + 6, y + 45, { size: 12, color: pal.text }); }
+    } else if (slim) { T(ctx, "+ 12 fixed", x + ts + 6, y + 30, { size: 11.5, color: pal.text }); T(ctx, "directions", x + ts + 6, y + 45, { size: 11.5, color: pal.text }); T(ctx, "the same P", x, y + ts + 13, { size: 11.5, color: pal.text }); }
+    else { T(ctx, "the same table, and the 12 fixed", x + ts + 6, y + 30, { size: 12, color: pal.text }); T(ctx, "directions, which need no table", x + ts + 6, y + 45, { size: 12, color: pal.text }); }
+    const field = slice(P.seed, which, which === "old" ? oldCurve : "new", P.pz, P.mix), py = y + ts + (slim ? 26 : 10);
+    ctx.drawImage(paint(w, h, 0, h / S, 1 / S, greys(pal, field.value)), x, py);
+    if (P.cells) gridLines(ctx, x, py, w, h, 0, h / S, S, "rgba(0,0,0,.35)", 1);
+  });
+  const share = Math.round(P.mix / 255 * 100);
+  T(ctx, P.mix === 0 ? "P in counting order: 0, 1, 2, …" : P.mix >= 255 ? (slim ? "P fully shuffled by the seed" : "P fully shuffled by the seed “" + P.seed + "”") : "P shuffled " + share + "% of the way", 8, H - (slim ? 40 : 14), { size: 12.5, bold: true, color: pal.ink, max: W - 20 });
+  if (slim) T(ctx, "Slices at z = " + f2(P.pz) + ", " + S + " pixels a cell", 8, H - 20, { size: 11.5, color: pal.text });
+};
+
+// Draws one picture and returns what it used, for the text beside it.
+const MINI = 150;
+function draw(canvas, P, opt) {
+  const pal = palette(), ctx = canvas.getContext("2d"), s = P.step;
+  if (opt.mini) {
+    canvas.width = canvas.height = MINI;
+    if (s === ST.CREASE) ctx.drawImage(paint(MINI, MINI, 0.35, 0.35 + MINI / 38, 1 / 38, clay(slice(P.seed, "old", "new", P.pz), lamp(P.light))), 0, 0);
+    else if (s <= ST.CLUMP) ctx.drawImage(paint(MINI, MINI, 0, MINI / 30, 1 / 30, signed(pal, slice(P.seed, "old", "old", P.pz).value)), 0, 0);
+    else ctx.drawImage(paint(MINI, MINI, 0, MINI / 10, 1 / 10, greys(pal, slice(P.seed, "new", "new", P.pz).value)), 0, 0);
+    return null;
+  }
+  const slim = !!opt.narrow, [W, H] = slim ? SLIM : WIDE;
+  canvas.width = W; canvas.height = H;
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, W, H);
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+  pickArea = null;
+  const M = makerOf(P.seed), D = { M, I: inspect(M, M.G, CURVES.old, P.px, P.py, P.pz), slim };
+  if (s === ST.COUNT) {
+    D.C = countExtremes(P.seed, P.cmp === "all" ? "old" : "new");
+    const b = Math.round(P.thr / BIN), q = w => ({ old: D.C.share[w].old[b], new: D.C.share[w].new[b] });
+    D.at = { edge: q("edge"), all: q("all") };
+  }
+  DRAW[s](ctx, pal, P, D, W, H, slim);
+  return D;
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend, and the numbers behind the step.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function chip(css, text) {
+  const li = el("li"), i = el("i");
+  i.style.background = css; i.setAttribute("aria-hidden", "true");
+  li.append(i, el("span", text));
+  return li;
+}
+function table(head, rows, now) {
+  const t = el("table"), h = el("tr");
+  for (const c of head) h.append(el("th", c));
+  t.append(h);
+  rows.forEach((r, k) => { const tr = el("tr"); if (k === now) tr.className = "now"; for (const c of r) tr.append(el("td", String(c))); t.append(tr); });
+  return t;
+}
+
+function renderSide(D) {
+  const box = $("side"), s = state.step, P = state, pal = palette(), I = D.I, M = D.M;
+  box.textContent = "";
+  box.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend"), add = (css, text) => lg.append(chip(css, text));
+  const dashed = c => "repeating-linear-gradient(90deg, " + c + " 0 6px, transparent 6px 10px) center / 100% 4px no-repeat", solid = c => "linear-gradient(" + c + ", " + c + ") center / 100% 4px no-repeat";
+  const ramp = () => add("linear-gradient(90deg, " + rgbOf(pal.neg) + ", " + rgbOf(pal.zero) + ", " + rgbOf(pal.pos) + ")", "Value: −, 0, +");
+  if (s === ST.CELL || s === ST.BLEND || s === ST.CLUMP) ramp();
+  if (s === ST.CELL) { add(pal.mark, "The point Q"); add(solid(pal.pick), "Arrow: a gradient"); add(solid(pal.cell), "Q's cell"); }
+  if (s === ST.HASH) { add("linear-gradient(90deg, " + rgbOf(pal.tab0) + ", " + rgbOf(pal.tab1) + ")", "P: 0 to 255"); add(pal.pick, "Look-ups 1, 2, 3"); }
+  if (s === ST.BLEND) add(solid(pal.pick), "Wider: counts more");
+  if (s === ST.CURVE || s === ST.LINE || s === ST.COUNT) { add(dashed(pal.old), "Old"); add(solid(pal.new), "New"); }
+  if (s === ST.LINE) add("repeating-linear-gradient(0deg, " + pal.grid + " 0 2px, transparent 2px 5px) center / 2px 100% no-repeat", "Cell face");
+  if (s === ST.CREASE) { add("linear-gradient(90deg, " + rgbOf(CLAY.dark) + ", " + rgbOf(CLAY.lit) + ")", "Turned away, facing the light"); add(solid(pal.ink), "Mark at the rim: a cell face"); add("#ffe066", "Where the light comes from"); }
+  if (s === ST.CLUMP) { add(pal.old, "Within " + NEAR_AXIS + "° of an axis"); add(solid(pal.old), "The two neighbours"); }
+  if (s === ST.TWELVE) { add(solid(pal.new), "A direction (×2: listed twice)"); add(solid(pal.pick), "The one pointed out"); if (P.set === "16") add(rgbOf(pal.spot), "Axis used more often"); }
+  if (s === ST.COUNT) { add(rgbOf(pal.spot), "Strong, above zero"); add(rgbOf(pal.pit), "Strong, below zero"); }
+  if (s === ST.SEED) { add("linear-gradient(90deg, " + rgbOf(pal.tab0) + ", " + rgbOf(pal.tab1) + ")", "P: 0 to 255"); add("linear-gradient(120deg, #e4806b, #7fd48f, #7b8ce6)", "G: colour = direction"); }
+  if (s >= ST.COUNT) add("linear-gradient(90deg, " + rgbOf(pal.low) + ", " + rgbOf(pal.high) + ")", "Value: low to high");
+  box.append(lg);
+
+  box.append(el("h3", "Inside"));
+  const p = text => box.append(el("p", text, "num"));
+  if (s === ST.CELL) {
+    p("Q = " + vec([P.px, P.py, P.pz]) + ". Rounded down, that is cell (" + [I.i, I.j, I.k].join(", ") + "); inside the cell Q is at " + vec([I.u, I.v, I.w]) + ".");
+    box.append(table(["Corner", "i, j, k", "Gradient"], I.corners.map(c => [c.n, [c.i, c.j, c.k].join(", "), vec(c.g)])));
+    p("The noise is 0 at every corner of the grid. At z = " + f2(P.pz) + " the slice " + (Number.isInteger(P.pz) ? "runs through corners, so the picture is 0 at every crossing." : "runs between two layers of corners, so the crossings in the picture needn't be 0."));
+  }
+  if (s === ST.HASH) {
+    box.append(table(["Corner", "i, j, k", "1", "2", "3 = hash"], I.corners.map(c => [c.n, [c.i, c.j, c.k].join(", "), c.p1, c.p2, c.h]), P.corner - 1));
+    p("P starts " + Array.from(M.P.slice(0, 10)).join(", ") + ", … for the seed “" + P.seed + "”. Every number from 0 to 255 is in it once.");
+    p("A sum above 255 starts again at 0, so the noise repeats after 256 cells.");
+  }
+  if (s === ST.BLEND) {
+    box.append(table(["Corner", "Offset to Q", "Dot product", "Share"], I.corners.map(c => [c.n, vec(c.d), f3(c.dot), ((c.a ? I.s[0] : 1 - I.s[0]) * (c.b ? I.s[1] : 1 - I.s[1]) * (c.c ? I.s[2] : 1 - I.s[2]) * 100).toFixed(1) + "%"])));
+    p("t is Q's place in the cell, " + vec([I.u, I.v, I.w]) + ", and the old curve turns it into s = " + vec(I.s, f3) + ". The shares add up to 100%.");
+    p("With the new curve the same eight values blend to " + f3(noise3(M.P, M.G, CURVES.new, P.px, P.py, P.pz)) + " instead of " + f3(I.value) + ".");
+  }
+  if (s === ST.CURVE) {
+    const O = CURVES.old, N = CURVES.new, t = P.t;
+    box.append(table(["At t = " + f2(t), "Old", "New"], [["the curve", f3(O.s(t)), f3(N.s(t))], ["1st derivative", f3(O.d1(t)), f3(N.d1(t))], ["2nd derivative", f3(O.d2(t)), f3(N.d2(t))]]));
+    p("Second derivatives: 6 − 12t for the old curve and 120t³ − 180t² + 60t for the new one.");
+    p("Steepest, at t = ½: " + O.d1(0.5) + " for the old curve, " + N.d1(0.5) + " for the new one. The new curve's third derivative still jumps at the ends, which this page can't make visible.");
+  }
+  if (s === ST.LINE) {
+    p("Jumps of the second derivative at the faces, with the old curve: " + D.jumps.map(f1).join(", ") + ". With the new curve: 0 at every face.");
+    p("Coming to a face from the left the old curve bends with −6, leaving it on the right with 6, and each is multiplied by a different pair of neighbours. So the two sides agree only by chance.");
+    p("Both curves use the old, random gradients here, so only the curve differs.");
+  }
+  if (s === ST.CREASE) {
+    const [a, b] = D.kinks, K = many(P);
+    p("Break in the shading at the faces of these cells: old curve " + a.mean.toFixed(3) + " on average and " + a.worst.toFixed(2) + " at most; new curve " + b.mean.toFixed(3) + " and " + b.worst.toFixed(2) + ". Measured at " + a.n + " points: the slope of the brightness just after a face minus the slope just before it.");
+    p("The same over " + MEASURE_SEEDS + " seeds: old curve " + K.old.toFixed(3) + " on average, new curve " + K.new.toFixed(3) + ".");
+    p("Height and slope have no break with either curve, so these are not folds in the surface: only the light shows them. The paper shows them on a displaced block.");
+  }
+  if (s === ST.CLUMP) {
+    const q = D.pair, L = D.pairs;
+    p(D.near + " of the 256 directions lie within " + NEAR_AXIS + "° of an axis; an even spread gives " + (256 * 3 * (1 - Math.cos(NEAR_AXIS * TAU / 360))).toFixed(0) + " on average.");
+    box.append(table(["Pair", "Along", "Angles", "Halfway"], L.top.map((r, k) => [k + 1, "xyz"[r.axis], f1(r.ta) + "°, " + f1(r.tb) + "°", f3(r.value)]), P.pair - 1));
+    p("Ten strongest of " + L.pairs.toLocaleString("en") + " pairs, cells 0 to " + BLOCK + ". Halfway along an edge only its two ends count, a half each, with either curve. Pair " + P.pair + " starts at corner (" + q.at.join(", ") + ").");
+  }
+  if (s === ST.TWELVE) {
+    const n = parseInt(P.set, 10), R = tiltOf(P.seed, n), c = I.corners[0];
+    p("Example: corner 1 of Q's cell has the hash " + c.h + ", and " + c.h + " modulo " + n + " is " + c.h % n + ", so its gradient is " + vec(EDGES[c.h % n], q => String(q).replace("-", "−")) + " and its dot product is " + sum(EDGES[c.h % n]) + ".");
+    p("Angle to the nearest axis: 45° for all twelve. Two neighbours along an axis can make at most 0.5 × cos 45° ≈ " + (0.5 * Math.SQRT1_2).toFixed(3) + " between them.");
+    if (n === 16) p("The four extra directions add up to zero, so they pull no way. But they are not the regular tetrahedron the paper calls them: two of the six distances between them are 2 and four are √6 ≈ " + Math.sqrt(6).toFixed(2) + ".");
+    p("Mean squared slope along x, y and z, measured over " + MEASURE_SEEDS + " seeds with 1.00 as the average: " + R.map(v => v.toFixed(2)).join(", ") + "." + (n === 16 ? " The lean to y is real but small." : " Even, apart from chance."));
+  }
+  if (s === ST.COUNT) {
+    const C = D.C, b = Math.round(P.thr / BIN), row = (name, w) => [name, pct(C.share[w].old[b]), pct(C.share[w].new[b])];
+    box.append(table(["Above " + P.thr.toFixed(2), "Old", "New"], [row("on an edge", "edge"), row("anywhere", "all")]));
+    box.append(table(["Largest found", "Old", "New"], [["on an edge", f3(C.top.edge.old), f3(C.top.edge.new)], ["anywhere", f3(C.top.all.old), f3(C.top.all.new)]]));
+    p(C.total.toLocaleString("en") + " random points in each place, the same for both noises. Average strength (root mean square) anywhere: " + f3(C.rms.old) + " old, " + f3(C.rms.new) + " new.");
+    p("Away from the edges four or eight gradients count, not two. The count says that there the 12 directions line up about as often as random ones.");
+    p("Move “Strong above” down to 0.30: on the edges the new noise then has more points above it, because its values gather just below its limit.");
+  }
+  if (s === ST.SEED) {
+    p("P now starts " + Array.from(M.P.slice(0, 12)).join(", ") + ", …");
+    p("With P in counting order the hash is just i + j + k, so all corners on a diagonal share one gradient.");
+    p("The reference implementation fixes P once and for all. This page shuffles P from the seed, so its values are not the reference ones, though the method is the same.");
+  }
+  if (s === ST.CURVE || s === ST.TWELVE) p(s === ST.CURVE ? "The seed plays no part in this step." : "The seed changes only the example and the measurement here.");
+}
+// Step 6: the break in the shading over many seeds, for the light and slice in use.
+const manyKinks = new Map();
+function many(P) {
+  const key = [P.seed, P.light, P.pz].join("|");
+  let K = manyKinks.get(key);
+  if (K) return K;
+  const light = lamp(P.light); K = { old: 0, new: 0 };
+  for (let n = 0; n < MEASURE_SEEDS; n++) {
+    const M = makerOf(P.seed + "/count/" + n);
+    for (const curve of ["old", "new"]) K[curve] += kinks(sliceOf(null, M, M.G, CURVES[curve], P.pz, 5), light, 4, 4, 5).mean / MEASURE_SEEDS;
+  }
+  manyKinks.set(key, K);
+  if (manyKinks.size > 60) manyKinks.delete(manyKinks.keys().next().value);
+  return K;
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and all settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+const RANGES = { px: [0.05, 2.95, 0.05], py: [0.05, 2.95, 0.05], pz: [0, 2.95, 0.05], corner: [1, 8, 1], t: [0, 1, 0.02], light: [0, 345, 15], pair: [1, 10, 1], low: [0, 15, 1], thr: [0.28, 0.6, 0.01], mix: [0, 255, 5] };
+const CHOICES = { set: ["16", "12"], cmp: ["grads", "all"] };
+const FLAGS = ["cells"];
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  const st = parseFloat(q.get("step"));
+  state.step = clamp(Math.round(Number.isFinite(st) ? st : DEFAULTS.step) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  for (const k of Object.keys(RANGES)) {
+    const [lo, hi, unit] = RANGES[k], n = parseFloat(q.get(k)), v = Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k];
+    state[k] = +(Math.round(v / unit) * unit).toFixed(2);
+  }
+  for (const k of Object.keys(CHOICES)) state[k] = CHOICES[k].includes(q.get(k)) ? q.get(k) : DEFAULTS[k];
+  for (const k of FLAGS) state[k] = q.has(k) && (q.get(k) === "1" || q.get(k) === "0") ? q.get(k) === "1" : DEFAULTS[k];
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1 });
+  for (const k of Object.keys(RANGES)) q.set(k, state[k]);
+  for (const k of Object.keys(CHOICES)) q.set(k, state[k]);
+  for (const k of FLAGS) q.set(k, state[k] ? 1 : 0);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+
+function buildStepButtons() {
+  const box = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  "Q's value comes from the gradients at the eight corners of the cube around it.",
+  "Look up i, add j and look up, add k and look up: the last number picks the arrow.",
+  "Each corner offers gradient · offset; pairs are blended along x, then y, then z.",
+  "At both ends the old curve is still bending (6 and −6); the new one is not (0 and 0).",
+  "The second derivative jumps at the cell faces with the old curve, and never with the new one.",
+  "The old curve leaves straight lines in the shading, in line with the marks; the new one doesn't.",
+  "Two neighbours along an axis whose arrows face each other make a strong spot by themselves.",
+  "Cube centre to edge middles: never along an axis, and the dot product is one sum.",
+  D => "Above " + state.thr.toFixed(2) + ": on the grid's edges " + verdict(D.at.edge) + "; anywhere in space " + verdict(D.at.all) + ".",
+  "The old noise needs two random tables, the new one only P: unshuffle it and stripes appear.",
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["px", "pz"], ["corner", "seed"], ["px", "py"], ["t"], ["py", "pz"], ["light", "cells"], ["pair", "seed"], ["low", "set"], ["thr", "pz"], ["mix", "seed"]];
+// The steps at which each control does something.
+const USED = { px: [0, 1, 2], py: [0, 1, 2, 4], pz: [0, 1, 2, 4, 5, 8, 9], corner: [1], t: [3], light: [5], pair: [6], set: [7], low: [7], thr: [8], mix: [9], cmp: [8, 9], cells: [5, 8, 9] };
+const usedAt = (id, s) => USED[id].includes(s);
+const CREDIT = ["Ken Perlin", "Improving Noise"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk("span", "num", String(i + 1)), mk("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk("div", "cnav"), key = mk("div", "ckey"), cap = mk("p", "ccap"), foot = mk("div", "cfoot"), more = mk("div", "cmore");
+  key.id = "ckey"; cap.id = "ccap"; more.id = "more";
+  cap.setAttribute("aria-live", "polite"); cap.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm">, ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk("div"), right = mk("div");
+  left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// A step's text or caption: fixed words, or words computed from what was just drawn.
+const said = (text, D) => (typeof text === "function" ? text(D) : text);
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout(D) {
+  if (!state.embed) return;
+  const cap = $("ccap");
+  cap.textContent = "";
+  cap.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + said(SHORT[state.step], D));
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+// The gallery draws twelve more seeds, one per time slice, and gives up as soon as anything changes.
+let galleryTimer = 0, galleryJob = 0, renderCount = 0;
+function drawGallery() {
+  const box = $("gallery"), job = ++galleryJob, P0 = { ...state };
+  box.textContent = "";
+  const todo = [];
+  for (let i = 1; i <= 12; i++) {
+    const seed = state.seed + "-" + i;
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Open seed " + seed);
+    const cv = document.createElement("canvas");
+    cv.width = cv.height = MINI;
+    const label = document.createElement("span");
+    label.textContent = seed;
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = seed; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box.appendChild(b);
+    todo.push({ cv, P: { ...P0, seed } });
+  }
+  const work = () => {
+    if (job !== galleryJob || !todo.length) return;
+    const item = todo.shift();
+    draw(item.cv, item.P, { mini: true });
+    galleryTimer = setTimeout(work, 0);
+  };
+  work();
+}
+
+const ARIA = [
+  (P, D) => "Left, a flat slice through old Perlin noise with the cell of the point Q outlined; right, Q's cube in perspective with a gradient arrow at each of its eight corners and the slice inside it. The noise at Q is " + f3(D.I.value),
+  (P, D) => { const c = D.I.corners[P.corner - 1]; return "The table P as a square of 256 shades with three entries joined by arrows: for corner " + [c.i, c.j, c.k].join(", ") + " the look-ups give " + [c.p1, c.p2, c.h].join(", ") + ", and gradient " + c.h + " is " + vec(c.g); },
+  (P, D) => "A tree: the eight corners' dot products " + D.I.corners.map(c => f3(c.dot)).join(", ") + " are blended to four values, then two, then " + f3(D.I.value),
+  P => "Two charts of the old and the new blending curve and of their second derivatives. At the ends the old second derivative is 6 and −6 and the new one 0. At t = " + f2(P.t) + " the curves are " + f3(CURVES.old.s(P.t)) + " and " + f3(CURVES.new.s(P.t)),
+  (P, D) => "Three charts along one line: the noise with both curves, almost the same; the second derivative with the old curve, which jumps at every cell face, by " + f1(Math.max(...D.jumps)) + " at most; and with the new curve, which is zero at every face",
+  (P, D) => "The same surface lit from " + P.light + " degrees with the old curve, where straight lines run along the cell faces, and with the new curve, without them. Break in the shading at a face: " + D.kinks[0].mean.toFixed(2) + " and " + D.kinks[1].mean.toFixed(2),
+  (P, D) => "A sphere with 256 random directions, " + D.near + " of them near an axis, and a slice of old noise with two neighbouring gradients that face each other, " + f1(D.pair.ta) + " and " + f1(D.pair.tb) + " degrees off the axis, and a strong spot of " + f3(D.pair.value) + " between them",
+  (P, D) => "A cube with 12 arrows from its centre to the middles of its edges, and the list of " + P.set + " directions with number " + (P.low % parseInt(P.set, 10)) + " pointed out: " + vec(EDGES[P.low % parseInt(P.set, 10)], String),
+  (P, D) => "Slices of the old and the new noise with values stronger than " + P.thr.toFixed(2) + " coloured, above two charts of the share of strong values. On the grid's edges: old " + pct(D.at.edge.old) + ", new " + pct(D.at.edge.new) + ". Anywhere: old " + pct(D.at.all.old) + ", new " + pct(D.at.all.new),
+  P => "The old noise with its two random tables and the new noise with one, both at high frequency, with P shuffled " + Math.round(P.mix / 255 * 100) + " percent of the way",
+];
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+let narrow = false;
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  narrow = isNarrow();
+  document.body.classList.toggle("narrow", narrow);
+  const s = state.step, t0 = performance.now(), D = draw(view, state, { narrow }), took = performance.now() - t0;
+  view.classList.toggle("pick", !!pickArea);
+  renderSide(D);
+  const [, title, text] = STEPS[s];
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = said(text, D);
+  view.setAttribute("aria-label", ARIA[s](state, D) + ". Step " + (s + 1) + ": " + title + ", seed " + state.seed + ".");
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  const out = { px: f2(state.px), py: f2(state.py), pz: f2(state.pz), corner: state.corner + " of 8", t: f2(state.t), light: state.light + "°", pair: state.pair + " of 10", low: String(state.low % parseInt(state.set, 10)), thr: state.thr.toFixed(2), mix: Math.round(state.mix / 255 * 100) + "%" };
+  for (const k of Object.keys(RANGES)) { $(k).value = state[k]; $(k + "Out").textContent = out[k]; }
+  $("pyName").textContent = s === ST.LINE ? "Line at y" : "Q up, y";
+  for (const k of Object.keys(CHOICES)) $(k).value = state[k];
+  for (const k of FLAGS) $(k).checked = state[k];
+  for (const k of Object.keys(USED)) {
+    $(k).disabled = !usedAt(k, s);
+    $(k).closest("label").hidden = state.embed && !usedAt(k, s);     // embedded: only the controls that do something at this step
+  }
+  $("budget").textContent = [
+    "original noise: old curve, 256 random gradients", "original noise: P and G from the seed", "original noise: 8 dot products, 7 blends", "the two curves: no noise in this step",
+    "old gradients with both curves", "old gradients with both curves", "old gradients", "the new gradients",
+    MEASURE_SEEDS + " seeds × " + PER_SEED.toLocaleString("en") + " points in each place", state.cmp === "all" ? "the whole old noise and the whole new noise" : "old and new gradients, new curve in both",
+  ][s];
+  $("summary").textContent = "drawn in " + (took < 10 ? took.toFixed(1) : String(Math.round(took))) + " ms";
+  syncLayout(D);
+  writeHash();
+  clearTimeout(galleryTimer); galleryJob++;
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 250);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  const go = d => { state.step = clamp(state.step + d, state.lo, state.hi); update(); };
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  $("reroll").addEventListener("click", () => {
+    const words = ["ash", "basalt", "clay", "drift", "ember", "flint", "grain", "haze", "inlet", "jade", "knoll", "loam", "marble", "nimbus", "ochre", "pumice", "quarry", "ripple", "slate", "tuff", "umber"];
+    const r = crypto.getRandomValues(new Uint32Array(2));   // only for picking a new seed name, never inside generation
+    state.seed = words[r[0] % words.length] + "-" + (r[1] % 1000);
+    update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim().slice(0, 40) || DEFAULTS.seed; update(); e.target.value = state.seed; });
+  for (const id of Object.keys(RANGES)) $(id).addEventListener("input", e => { state[id] = parseFloat(e.target.value); update(); });
+  for (const id of Object.keys(CHOICES)) $(id).addEventListener("change", e => { state[id] = e.target.value; update(); });
+  for (const id of FLAGS) $(id).addEventListener("change", e => { state[id] = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this picture"; }, 1500);
+  });
+  // Step 1: click in the slice, or drag with a mouse, to move Q. The sliders do the same from the keyboard.
+  let dragging = false;
+  const moveQ = e => {
+    const a = pickArea;
+    if (!a) return;
+    const r = view.getBoundingClientRect(), x = ((e.clientX - r.left) * view.width / r.width - a.x) / a.S, y = (a.y + a.h - (e.clientY - r.top) * view.height / r.height) / a.S;
+    if (!dragging && (x < 0 || y < 0 || x > 3 || y > 3)) return;
+    const snap = v => +(Math.round(clamp(v, 0.05, 2.95) / 0.05) * 0.05).toFixed(2);
+    if (snap(x) === state.px && snap(y) === state.py) return;
+    state.px = snap(x); state.py = snap(y);
+    update();
+  };
+  view.addEventListener("pointerdown", e => { moveQ(e); if (e.pointerType === "mouse" && e.button === 0 && pickArea && (e.offsetX * view.width / view.clientWidth) < pickArea.x + 3 * pickArea.S) dragging = true; });
+  view.addEventListener("pointermove", e => { if (dragging) moveQ(e); });
+  window.addEventListener("pointerup", () => { dragging = false; });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

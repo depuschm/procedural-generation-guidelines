@@ -22,6 +22,14 @@ Scope: coherent noise, meaning smooth pseudo-random functions of position, and t
 
 Coherent noise returns similar values for nearby positions and unrelated values for distant ones. Most kinds hash the corners of a lattice and interpolate between them. Value noise interpolates random values and tends to look blocky. Gradient noise, of which Perlin noise is the best-known kind, gives each lattice point a random gradient instead, so its value is zero at every lattice point. Simplex noise and OpenSimplex2 place the gradients on a simplex grid, which costs less in higher dimensions and has fewer axis-aligned artifacts. Cellular (Worley) noise measures the distance to the nearest random feature points, which gives cell-like patterns.
 
+Perlin repaired his own noise in 2002. The old fade curve left a break in the second derivative at the faces of the cells, which shows as straight lines on a lit surface, and the old random gradients could line up along an axis and make clumps; the new noise has a smoother curve and 12 fixed directions that avoid the axes ([Perlin, Improving Noise](https://mrl.cs.nyu.edu/~perlin/paper445.pdf), [reference implementation](https://mrl.cs.nyu.edu/~perlin/noise/)). The demo builds 3D noise from one cell and puts old and new side by side. Its measurements are its own: the lines go completely with the new curve, but the new directions remove the strongest values only along the edges of the grid. Anywhere else, both noises have about as many:
+
+<div class="demo" data-demo="improving-noise" data-step="6" data-steps="1-10" markdown>
+
+[Interactive demo: Perlin noise, repaired by its inventor, steps 1 to 10](../demos/improving-noise.html#step=6&steps=1-10)
+
+</div>
+
 Gustavson's paper explains the two-dimensional case step by step. It skews the plane so that its grid of triangles becomes a grid of squares, finds which triangle a point is in, and adds up one contribution from each of the triangle's three corners: the corner's gradient, damped by a falloff that depends only on the distance. Classic noise instead interpolates between the four corners of a square ([Gustavson, Simplex noise demystified](https://itn-web.it.liu.se/~stegu76/simplexnoise/simplexnoise.pdf)). The demo builds it one piece at a time. Its last step puts both noises side by side, each with a rose of slope directions; the roses are the demo's own measurement, not the paper's:
 
 <div class="demo" data-demo="simplex-noise" data-step="8" data-steps="1-10" markdown>

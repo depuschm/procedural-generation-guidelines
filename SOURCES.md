@@ -339,7 +339,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Cubiomes (C library mimicking Minecraft biome and structure generation)](https://github.com/Cubitect/cubiomes) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/structures](examples/minecraft/structures.md) | 2026-11-28 |
 | 7 | [Dahlskog and Togelius, A Multi-level Level Generator (CIG 2014)](https://julian.togelius.com/Dahlskog2014Multi.pdf) | [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-05 |
 | 7 | [Dahlskog, Togelius and Nelson, Linear levels through n-grams (MindTrek 2014)](https://www.kmjn.org/publications/NgramLevels_MT14.pdf) | [general/machine-learning](general/machine-learning.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-05 |
-| 7 | [Dale and Reiter, Computational Interpretations of the Gricean Maxims in the Generation of Referring Expressions (Cognitive Science 19(2), 1995)](https://arxiv.org/abs/cmp-lg/9504020) | [general/showcase](general/showcase.md) | 2026-12-09 |
+| 7 | [Dale and Reiter, Computational Interpretations of the Gricean Maxims in the Generation of Referring Expressions (Cognitive Science 19(2), 1995)](https://arxiv.org/abs/cmp-lg/9504020) | [general/showcase](general/showcase.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-09 |
 | 7 | [Dani, I Secretly Made a Viral Game (YouTube, 18 December 2026)](https://www.youtube.com/watch?v=-sGBeJfB8MU) | [examples/megabonk](examples/megabonk/README.md), [examples/vampire-survivors](examples/vampire-survivors/README.md), [specific/behaviour](specific/behaviour/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-21 |
 | 7 | [Daniel Holden, Learned Motion Matching (2020)](https://theorangeduck.com/page/learned-motion-matching) | [specific/animation](specific/animation/README.md) | 2026-11-30 |
 | 7 | [Daniel Holden, Spring-It-On: The Game Developer's Spring-Roll-Call (2021)](https://theorangeduck.com/page/spring-roll-call) | [examples/the-last-of-us-part-ii](examples/the-last-of-us-part-ii/README.md), [specific/animation](specific/animation/README.md) | 2026-12-21 |
@@ -1851,7 +1851,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-2556 sources.
+2557 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -2726,6 +2726,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Noitool, Noita seed tools](https://www.noitool.com/info) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
 | 5 | [Nolla Games, Noita - Epilogue 2 Update (devlog, 2024)](https://nollagames.itch.io/noita/devlog/711710/noita-epilogue-2-update) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
 | 5 | [Nolla Games, Noita release notes](https://noitagame.com/release_notes/) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
+| 5 | [Nonaka and Kuparinen, A modified niche model for generating food webs with stage-structured consumers (Ecology and Evolution, 2021)](https://pmc.ncbi.nlm.nih.gov/articles/PMC8093700/) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-22 |
 | 5 | [Notes on McKendrick's GDC 2017 talk (Jianshu, in Chinese)](https://www.jianshu.com/p/ea0fbd7abd6d) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [specific/meshes](specific/meshes/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
 | 5 | [Notes on Murray's GDC 2017 talk (Jianshu, in Chinese)](https://www.jianshu.com/p/91649b05d90d) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 5 | [NumPy, numpy.roll](https://numpy.org/doc/stable/reference/generated/numpy.roll.html) | [specific/textures](specific/textures/README.md) | 2026-11-29 |

@@ -3818,6 +3818,7 @@ These sites answer scripted requests with a bot check, so CI's link checks skip 
 | https://www.cs.ubc.ca/research/eyecatch/eyecatch.pdf | curl on 2026-12-21: HTTP 200, no redirect; PDF read; predictive movements refined as the estimate improves, a simple plan looks "unrealistic and robotic" | correcting a catch while it plays (ANIM-20) | specific/animation/README.md |
 | https://arxiv.org/abs/2008.04524 | curl on 2026-12-21: HTTP 200, no redirect; abstract page; PDF, section 7.1: the ball's position at the clip's ball contact time, correction so that the racket meets it | timing a hit from the clip's contact (ANIM-20) | specific/animation/README.md |
 | https://arxiv.org/abs/1903.10545 | curl on 2026-12-21: HTTP 200, no redirect; abstract page; PDF: agents with human-like behaviour, skill and style measured | test agents by skill and style (DESIGN-19) | specific/game-design/README.md |
+| https://pmc.ncbi.nlm.nih.gov/articles/PMC8093700/ | Europe PMC open-access full text on 2026-12-22 (the page itself answers curl with a browser check); "We discard disconnected webs … and webs with taxa not connected to a basal taxon" | webs with unfed species are thrown away | specific/ecosystems-and-economies/README.md |
 
 ## Only partly checked
 
