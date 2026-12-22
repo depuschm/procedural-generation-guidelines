@@ -1,0 +1,1671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The first yes wins: a behaviour tree, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey { min-height: 70px; align-content: flex-start; }
+  .ckey label output { min-width: 3em; }
+  .ckey label.wide { flex: 1 1 100%; max-width: none; min-height: 28px; }
+  .ckey label { min-height: 28px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .side .legend + p { margin-top: 10px; }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; }
+  /* The facts: a group of switches that looks like the labels beside it. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 4px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .controls .ctl.wide { grid-column: 1 / -1; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1 1 100%; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .chips button { font: inherit; font-size: .82rem; padding: 2px 9px; min-height: 28px; border-radius: 999px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; }
+  .chips button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .chips button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>The first yes wins</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    How does a character in a game decide what to do next? One well-known answer is a behaviour tree: a branching list of things to do, asked from the top, where the first entry that says yes runs.
+    Damian Isla described the one in Halo 2 in <a href="https://www.gamedeveloper.com/programming/gdc-2005-proceeding-handling-complexity-in-the-i-halo-2-i-ai">a paper of 2005</a>, with the tricks that keep a large tree cheap and clear.
+    This page builds such a tree for a night porter in a small hotel, with a leaking pipe, a telephone, a cat and a mouse.
+    <strong>The hotel, its jobs, its events and every count are this page's own; nothing here is from the game.</strong>
+    Click through the steps, switch the facts, and move through the night.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="400" role="img" aria-label="A list of jobs for a night porter, asked from the top"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this night</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed (any text)</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <div class="ctl wide" id="factsCtl" role="group" aria-label="Facts that are true"><span class="lx">What is true just now (steps 1 and 2)</span><span class="ls">True now</span>
+      <span class="chips" id="facts"></span>
+    </div>
+    <label><span class="lx">Order of the list (step 1)</span><span class="ls">Order of the list</span>
+      <select id="ord" aria-label="Order of the list">
+        <option value="0">Leak first</option>
+        <option value="1">Guest first</option>
+        <option value="2">Paper first</option>
+      </select>
+    </label>
+    <label><span class="lx">Where the porter is (step 2)</span><span class="ls">The porter is</span>
+      <select id="at" aria-label="Where the porter is">
+        <option value="0">at the desk</option>
+        <option value="1">upstairs</option>
+        <option value="2">in the cellar</option>
+      </select>
+    </label>
+    <label class="wide"><span class="lx">Minute of the night (steps 3, 4 and 10)</span><span class="ls">Minute</span> <output id="tOut"></output>
+      <input type="range" id="t" min="1" max="60" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="every"> <span class="lx">Ask the tree again at every minute (step 3)</span><span class="ls">Ask the tree again at every minute</span></label>
+    <label class="check"><input type="checkbox" id="tags"> <span class="lx">Compare the tags first (step 4)</span><span class="ls">Compare the tags first</span></label>
+    <label class="wide"><span class="lx">Minute of the cold night (step 5)</span><span class="ls">Minute</span> <output id="t5Out"></output>
+      <input type="range" id="t5" min="1" max="40" step="1">
+    </label>
+    <label><span class="lx">The list (step 5)</span><span class="ls">The list</span>
+      <select id="way" aria-label="The list">
+        <option value="0">As it is</option>
+        <option value="1">Boiler above Guest</option>
+        <option value="2">With a pointer</option>
+      </select>
+    </label>
+    <label class="wide"><span class="lx">Minute of the mouse (steps 6 and 7)</span><span class="ls">Mouse at</span> <output id="mOut"></output>
+      <input type="range" id="m" min="1" max="60" step="1">
+    </label>
+    <label class="wide"><span class="lx">How long the event's entry stays (step 6)</span><span class="ls">Entry stays</span> <output id="winOut"></output>
+      <input type="range" id="win" min="1" max="8" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="forced"> <span class="lx">Force the reaction (step 7)</span><span class="ls">Force the reaction</span></label>
+    <label class="wide"><span class="lx">Number of options (step 8)</span><span class="ls">Options</span> <output id="nOut"></output>
+      <input type="range" id="n" min="2" max="24" step="1">
+    </label>
+    <label class="wide"><span class="lx">Fixes made by the tuner (step 8)</span><span class="ls">Fixes</span> <output id="fixOut"></output>
+      <input type="range" id="fix" min="0" max="400" step="1">
+    </label>
+    <label class="wide"><span class="lx">Chance of a scene for each guest (step 9)</span><span class="ls">Chance</span> <output id="pOut"></output>
+      <input type="range" id="p" min="5" max="100" step="5">
+    </label>
+    <label class="wide"><span class="lx">At most this many at a time (step 9)</span><span class="ls">At most</span> <output id="capOut"></output>
+      <input type="range" id="cap" min="1" max="6" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="moment"> <span class="lx">Check the distance too (step 9)</span><span class="ls">Check the distance too</span></label>
+    <label class="wide"><span class="lx">Characters (step 10)</span><span class="ls">Characters</span> <output id="charsOut"></output>
+      <input type="range" id="chars" min="1" max="200" step="1">
+    </label>
+    <label class="wide"><span class="lx">Entries in the tree (step 10)</span><span class="ls">Entries</span> <output id="entsOut"></output>
+      <input type="range" id="ents" min="5" max="200" step="5">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (every answer, the events, the counts behind the picture)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>What a list can't do.</strong> Yes or no has no “a little”. If a small puddle may wait while a guest has waited long, a list needs an extra entry for each such case, and scores say it with one line.
+    The repository's page on <a href="../specific/behaviour/">generated behaviour</a> also has rules for characters that should have habits instead of always taking the best option.
+    See <a href="objects-that-advertise.html">Objects that offer, people who choose</a> for a day that runs on scores.
+  </div>
+  <div class="note" data-full-only>
+    <strong>What the porter knows.</strong> This porter always knows the facts. In Halo 2 a character decides mostly from its own list of what it has seen, which can be wrong, so that it can be tricked and surprised.
+    The page on <a href="../examples/halo/">Halo</a> describes that, and the squads and tasks of Halo 3, which this demo leaves out.
+  </div>
+
+  <h2 data-full-only>Eight more nights</h2>
+  <p class="lede" data-full-only>The jobs of eight other seeds, with the events above them. Hatched parts are ways between places. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="first-yes-wins.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. What follows the sources:
+      <strong>Steps 1 to 8 and 10</strong> follow Damian Isla, <a href="https://www.gamedeveloper.com/programming/gdc-2005-proceeding-handling-complexity-in-the-i-halo-2-i-ai">Handling Complexity in the Halo 2 AI</a> (Game Developers Conference, 2005; Developer):
+      relevance as a yes or no and the “prioritized-list”, where a more important entry “can always interrupt the winner on subsequent ticks”; a tree that is strictly a graph, because one behaviour can hang in several places;
+      tags with two common conditions, compared as bits before the full test; scores, which are hard to tune into an exact order “when there are twenty or more” choices;
+      impulses, entries that only refer to another behaviour, which may run in the impulse's place; stimulus behaviours, which an event adds to a fixed point of the tree for “one or two seconds”, and why forcing them is wrong;
+      and storage for the running path only, 100 characters × 4 layers × 64 bytes against 100 × 60 × 32.
+      <strong>Step 9</strong> follows Max Dyckhoff in <a href="https://halo.bungie.org/misc/kamikazegrunts.html">an interview of 2007</a> on halo.bungie.org, a fan site (Developer): a random choice behind conditions, then a check that not too many others are already doing it, with a limit that depends on the difficulty (“I think you'll only get one” on normal, “three” on legendary).
+      The code here is a new implementation written from these descriptions. No code, name, tree or map of the game is used.
+    </p>
+    <p>
+      What is this page's own:
+      <strong>the hotel</strong>, its jobs, their order, how long they take, the water, the patience of the phone, and one minute as a tick;
+      <strong>what the paper leaves open</strong>: a group says yes if one of its entries does, and if none does the porter goes on to the next group;
+      <strong>the comparisons</strong> with a porter who asks only between jobs, with a boiler moved up for good, and with a forced jump, and what each one costs;
+      <strong>the reaction</strong>, a jump of two minutes at most, which counts once for each mouse;
+      <strong>step 8's experiment</strong>: the options, situations with three options at once, a weight times an amount from 0.2 to 1, and the tuner. It is a simple program and says nothing exact about people. The paper gives no formula and no counts. It also mentions a bonus for the option that ran last, against flipping back and forth, which this page leaves out. The three small maps are examples;
+      <strong>the breakfast</strong>, its guests, the chance, the distances from 2.5 to 7.5 metres, and one round of asking in a fixed order. The interview gives no odds;
+      <strong>the random numbers</strong>: the seed text is hashed for a small generator (mulberry32).
+      <strong>Left out:</strong> the paper's other ways to choose, such as running entries in turn or drawing one at random, its styles, which allow or forbid entries for a whole squad, entries added for a kind of character, the notes that have to outlast a job, and everything about places, squads and orders.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact picture.
+      See also <a href="goal-planner.html">A plan from goals and actions</a>, where characters search for a plan instead of walking down a list.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// The tree, the night and the counts. Written for this page after the descriptions in the sources; the hotel,
+// its jobs and all numbers are this page's own. There is no Math.random anywhere in generation.
+// ---------------------------------------------------------------------------
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function RNG(seed) {                   // this page's generator (mulberry32)
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// --- The entries. A tag has six bits: three for where the porter is, three for what the porter knows of a guest. ---
+const DESK = 1, UP = 2, CELLAR = 4, SEES = 8, KNOWS = 16, NONE = 32, ANYWHERE = 7, ANYGUEST = 56, ANY = 63;
+const BITS = [[DESK, "at the desk"], [UP, "upstairs"], [CELLAR, "in the cellar"], [SEES, "sees a guest"], [KNOWS, "knows of one"], [NONE, "no guest"]];
+// name; tag; the rest of the test on the facts; the answer in words when that test says no
+const ENTRY = {
+  mend: { name: "Mend the pipe", tag: CELLAR | ANYGUEST, test: w => w.leak, no: "no leak" },
+  goCellar: { name: "Go to the cellar", tag: DESK | UP | ANYGUEST, go: "cellar" },
+  serve: { name: "Serve the guest", tag: DESK | SEES, test: w => !!w.guest, no: "no guest" },
+  goDesk: { name: "Go to the desk", tag: UP | CELLAR | ANYGUEST, go: "desk" },
+  answer: { name: "Answer the phone", tag: DESK | ANYGUEST, test: w => !!w.phone, no: "not ringing" },
+  light: { name: "Light the boiler", tag: CELLAR | ANYGUEST, test: w => w.out, no: "it is burning" },
+  goUp: { name: "Go upstairs", tag: DESK | CELLAR | ANYGUEST, go: "up" },
+  walk: { name: "Walk the corridor", tag: UP | ANYGUEST, test: w => w.due, no: "no round due" },
+  cat: { name: "Let the cat in", tag: DESK | NONE, test: w => w.cat, no: "no cat outside" },
+  shoes: { name: "Polish the shoes", tag: DESK | NONE, test: w => w.shoes > 0, no: "no dirty shoes" },
+  read: { name: "Read the paper", tag: DESK | NONE, test: () => true, no: "" },
+  jump: { name: "Jump onto a chair", tag: ANY, test: w => w.mouse, no: "no mouse" },
+};
+// The same entry can hang in several groups; there it asks about that group's reason to go.
+const K = (id, test, no) => ({ id, test: test || ENTRY[id].test, no: no || ENTRY[id].no, tag: ENTRY[id].tag });
+const GROUPS = {
+  leak: { name: "Leak", mark: "L", kids: [K("mend"), K("goCellar", w => w.leak, "no leak")] },
+  guest: { name: "Guest", mark: "G", kids: [K("serve"), { ...K("goDesk", w => !!w.guest, "no guest"), tag: UP | CELLAR | KNOWS }] },
+  phone: { name: "Phone", mark: "P", kids: [K("answer"), K("goDesk", w => !!w.phone, "not ringing")] },
+  boiler: { name: "Boiler", mark: "B", kids: [K("light"), K("goCellar", w => w.out, "it is burning")] },
+  round: { name: "Round", mark: "R", kids: [K("walk"), K("goUp", w => w.due, "no round due")] },
+  quiet: { name: "Quiet", mark: "Q", kids: [K("goDesk", () => true, ""), K("cat"), K("shoes"), K("read")] },
+};
+for (const id in GROUPS) { const g = GROUPS[id]; g.id = id; g.tag = g.kids.reduce((m, k) => m | k.tag, 0); }
+const ORDER = ["leak", "guest", "phone", "boiler", "round", "quiet"];
+const POINTER = { ptr: "boiler", id: "cold", name: "Cold guest", tag: ANYWHERE | SEES | KNOWS, test: w => !!w.guest && w.guest.kind === "cold", no: "no cold guest" };
+const MOUSE = { ev: true, id: "mouse", name: "Mouse", kid: K("jump") };
+// A tree is a list of group names, with the pointer and the event's entry where they belong.
+function treeOf(o) {
+  const list = o.swap ? ["leak", "boiler", "guest", "phone", "round", "quiet"] : ORDER.slice(), out = [];
+  for (const id of list) {
+    if (id === "guest" && o.pointer) out.push(POINTER);
+    out.push(GROUPS[id]);
+    if (id === "guest" && o.mouse) out.push(MOUSE);
+  }
+  return out;
+}
+const placeBit = p => (p === "desk" ? DESK : p === "up" ? UP : CELLAR);
+const guestBit = w => (!w.guest ? NONE : w.place === "desk" ? SEES : KNOWS);
+const bitsOf = w => placeBit(w.place) | guestBit(w);
+const fits = (tag, bits) => (tag & bits) === bits;      // both of the porter's two bits are allowed by the tag
+function placeNo(tag) {
+  const p = tag & ANYWHERE;
+  return p === DESK ? "not at the desk" : p === UP ? "not upstairs" : p === CELLAR ? "not in the cellar" : "already there";
+}
+// Walk down the tree from the top; the first yes wins. The trace keeps every answer; tests counts the full tests with
+// and without the tags, compares the tag comparisons.
+function march(tree, w, useTags) {
+  const bits = bitsOf(w), trace = new Map(), count = { full: 0, compared: 0 };
+  const leaf = (k, key) => {
+    if (useTags) { count.compared++; if (!fits(k.tag, bits)) { trace.set(key, { a: "tag" }); return false; } }
+    count.full++;
+    const yes = k.test(w) && fits(k.tag, bits);
+    trace.set(key, { a: yes ? "yes" : "no", why: yes ? "" : !k.test(w) ? k.no : !(k.tag & bits & ANYWHERE) ? placeNo(k.tag) : "guest first" });
+    return yes;
+  };
+  const group = (g, base) => {
+    if (useTags) { count.compared++; if (!fits(g.tag, bits)) { trace.set(base, { a: "tag" }); return null; } }
+    for (const k of g.kids) if (leaf(k, base + "/" + k.id)) { trace.set(base, { a: "yes" }); return k; }
+    trace.set(base, { a: "no" });
+    return null;
+  };
+  let win = null;
+  for (const n of tree) {
+    if (n.ptr) {
+      if (useTags) { count.compared++; if (!fits(n.tag, bits)) { trace.set(n.id, { a: "tag" }); continue; } }
+      count.full++;
+      if (!n.test(w)) { trace.set(n.id, { a: "no", why: n.no }); continue; }
+      const k = group(GROUPS[n.ptr], n.id + ">" + n.ptr);
+      trace.set(n.id, { a: k ? "yes" : "no", why: k ? "" : "it is burning" });
+      if (k) { win = { group: n.ptr, id: k.id, key: n.id + ">" + n.ptr + "/" + k.id, via: n.id }; break; }
+    } else if (n.ev) {
+      if (!w.mouse) { trace.set(n.id, { a: "off" }); continue; }
+      if (leaf(n.kid, n.id + "/jump")) { trace.set(n.id, { a: "yes" }); win = { group: "mouse", id: "jump", key: n.id + "/jump", via: "" }; break; }
+      trace.set(n.id, { a: "no" });
+    } else {
+      const k = group(n, n.id);
+      if (k) { win = { group: n.id, id: k.id, key: n.id + "/" + k.id, via: "" }; break; }
+    }
+  }
+  return { win, trace, count, bits };
+}
+
+// --- The night: a fixed list of events, moved a little by the seed, and the porter's work on them, minute by minute. ---
+const NIGHT = 60, RISE = 2, RINGS = 6, ARTICLE = 8, JUMP = 2;
+function makeNight(seedText) {
+  const r = RNG(hashString(seedText + "/night")), j = (a, b) => a + Math.floor(r() * (b - a + 1));
+  const round = j(8, 10), second = j(35, 36), leak = second + j(3, 4);
+  return {
+    len: NIGHT, shoes: j(8, 11),
+    events: [
+      { t: j(2, 4), what: "phone", n: j(2, 4) },
+      { t: round, what: "round", n: j(6, 7) },
+      { t: round + j(3, 4), what: "guest", kind: "key", n: j(3, 4) },
+      { t: j(22, 23), what: "cat" },
+      { t: j(26, 28), what: "boiler", n: j(4, 5) },
+      { t: second, what: "round", n: j(6, 7) },
+      { t: leak, what: "leak", n: j(5, 7) },
+      { t: leak + j(4, 5), what: "phone", n: j(2, 3) },
+      { t: j(51, 53), what: "guest", kind: "water", n: j(2, 4) },
+    ],
+  };
+}
+// Step 5's own short scene: the boiler goes out twice, each time with a guest at the desk.
+const COLD = 40;
+function makeColdNight(seedText) {
+  const r = RNG(hashString(seedText + "/cold")), j = (a, b) => a + Math.floor(r() * (b - a + 1));
+  const a = j(2, 3), b = j(20, 22);
+  return { len: COLD, shoes: 30, events: [
+    { t: a, what: "guest", kind: "key", n: j(3, 4) }, { t: a + 1, what: "boiler", n: j(4, 5) },
+    { t: b, what: "boiler", n: j(4, 5) }, { t: b + 1, what: "guest", kind: "cold", n: 1 },
+  ] };
+}
+// o: every (look again every minute, or only when a job is finished), tree options, tags, mouse (minute), win (minutes the entry stays), forced
+function simulate(night, o) {
+  const w = { place: "desk", leak: false, water: 0, out: false, guest: null, phone: null, due: false, cat: false, catIn: false, shoes: night.shoes, mouse: false };
+  const need = { mend: 0, light: 0, walk: 0 }, done = { mend: 0, light: 0, walk: 0 };
+  const mouseAt = o.mouse == null ? -1 : o.mouse, every = o.every !== false;
+  const tree = treeOf({ pointer: o.pointer, swap: o.swap, mouse: mouseAt >= 0 });
+  const rows = [], guests = [], st = { peak: 0, missed: 0, leakAt: -1, mendAt: -1, dry: -1, jumps: [], breaks: 0 };
+  let cur = null, curLeft = 0, hop = 0, forced = 0;
+  for (let t = 0; t < night.len; t++) {
+    const news = [];
+    for (const e of night.events) if (e.t === t) {
+      news.push(e);
+      if (e.what === "phone") { if (w.phone) st.missed++; w.phone = { since: t, p: 0, n: e.n }; }
+      if (e.what === "round") { w.due = true; need.walk = e.n; done.walk = 0; }
+      if (e.what === "guest") { w.guest = { kind: e.kind, since: t, p: 0, n: e.n, rec: { kind: e.kind, at: t, first: -1, end: -1 } }; guests.push(w.guest.rec); }
+      if (e.what === "boiler") { w.out = true; need.light = e.n; done.light = 0; }
+      if (e.what === "leak") { w.leak = true; need.mend = e.n; done.mend = 0; st.leakAt = t; }
+      if (e.what === "cat") w.cat = true;
+    }
+    if (t === mouseAt) { if (o.forced) forced = JUMP; }
+    w.mouse = mouseAt >= 0 && !o.forced && ((t >= mouseAt && t < mouseAt + o.win && !st.jumps.length) || hop > 0);
+    const m = march(tree, w, !!o.tags), snap = { place: w.place, leak: w.leak, water: w.water, out: w.out, guest: w.guest && { kind: w.guest.kind, p: w.guest.p, n: w.guest.n }, phone: !!w.phone, due: w.due, cat: w.cat, catIn: w.catIn, shoes: w.shoes, mouse: w.mouse };
+    let win = m.win, kept = false;
+    if (forced > 0) { win = { group: "mouse", id: "jump", key: "forced", via: "" }; forced--; }
+    else if (!every && cur && curLeft > 0) { win = cur; kept = true; }
+    const same = cur && cur.id === win.id && cur.group === win.group;
+    if (!same || (!kept && !every)) curLeft = win.id === "shoes" ? w.shoes : win.id === "read" ? ARTICLE : win.id === "mend" ? need.mend - done.mend : win.id === "light" ? need.light - done.light : win.id === "walk" ? need.walk - done.walk : win.id === "serve" ? w.guest.n - w.guest.p : win.id === "answer" ? w.phone.n - w.phone.p : win.id === "jump" ? JUMP : 1;
+    const cut = !!(cur && !same && rows.length && rows[rows.length - 1].left > 0);   // something unfinished was put down for this
+    if (cut) st.breaks++;
+    // what the work does
+    const id = win.id;
+    if (w.leak) { if (id === "mend") done.mend++; else { w.water += RISE; done.mend = 0; } } else if (w.water > 0) w.water--;
+    st.peak = Math.max(st.peak, w.water);
+    if (id === "mend" && done.mend >= need.mend) { w.leak = false; st.mendAt = t; }
+    if (w.guest) {
+      const g = w.guest;
+      if (id === "serve") { if (g.rec.first < 0) g.rec.first = t; if (g.kind !== "cold" || !w.out) g.p++; if (g.p >= g.n) { g.rec.end = t; w.guest = null; } } else g.p = 0;
+    }
+    if (w.phone) {
+      if (id === "answer") { w.phone.p++; if (w.phone.p >= w.phone.n) w.phone = null; }
+      else if (w.phone.p > 0 || t - w.phone.since + 1 >= RINGS) { w.phone = null; st.missed++; }
+    }
+    if (id === "light") { done.light++; if (done.light >= need.light) w.out = false; }
+    if (id === "walk") { done.walk++; if (done.walk >= need.walk) w.due = false; }
+    if (id === "cat") { w.cat = false; w.catIn = true; }
+    if (id === "shoes") w.shoes--;
+    if (ENTRY[id].go) w.place = ENTRY[id].go;
+    if (id === "jump") { if (!st.jumps.length || st.jumps[st.jumps.length - 1] !== t - 1) hop = JUMP; st.jumps.push(t); hop--; } else hop = 0;
+    curLeft--; cur = win;
+    const left = id === "read" ? 0 : id === "mend" ? (w.leak ? 1 : 0) : id === "light" ? (w.out ? 1 : 0) : id === "walk" ? (w.due ? 1 : 0) : id === "shoes" ? w.shoes : id === "serve" ? (w.guest ? 1 : 0) : id === "answer" ? (w.phone ? 1 : 0) : 0;
+    rows.push({ t, news, snap, m, win, kept, cut, left, water: w.water, forcedOver: win.key === "forced" ? m.win : null });
+  }
+  st.guests = guests;
+  return { rows, st, tree, night };
+}
+
+// Many nights, asked at every minute and only when a job is finished.
+const NIGHTS = 200;
+function manyNights(seedText) {
+  const a = { peak: 0, wait: 0, missed: 0, leak: 0, breaks: 0 }, b = { peak: 0, wait: 0, missed: 0, leak: 0, breaks: 0 };
+  let worse = 0;
+  for (let k = 0; k < NIGHTS; k++) {
+    const n = makeNight(seedText + "/" + k), x = simulate(n, {}).st, y = simulate(n, { every: false }).st;
+    for (const [q, z] of [[a, x], [b, y]]) { q.peak += z.peak / NIGHTS; q.missed += z.missed / NIGHTS; q.breaks += z.breaks / NIGHTS; q.leak += z.peak / RISE / NIGHTS; for (const g of z.guests) q.wait += ((g.first < 0 ? NIGHT : g.first) - g.at) / z.guests.length / NIGHTS; }
+    if (y.peak > x.peak) worse++;
+  }
+  return { every: a, done: b, worse };
+}
+// A mouse at every minute of the night: when does the porter jump, and what does a forced jump get in the way of?
+function everyMouse(night, win) {
+  const offered = [], over = [], base = simulate(night, { pointer: true });
+  for (let m = 0; m < night.len; m++) {
+    const s = simulate(night, { pointer: true, mouse: m, win });
+    offered.push(s.st.jumps.length ? s.st.jumps[0] - m : -1);
+    // a jump takes two minutes: what more important would run in them?
+    const g = base.rows.slice(m, m + JUMP).map(r => r.win.group).find(g => g === "leak" || g === "guest");
+    over.push(g || "");
+  }
+  return { offered, over, base };
+}
+
+// --- Scores. Every option has one weight; an option that wants to run scores its weight times an amount. ---
+const OPTIONS = ["Mend the pipe", "Serve the guest", "Answer the phone", "Light the boiler", "Walk the corridor", "Let the cat in", "Polish the shoes", "Sign for the post", "Lock the back door", "Bring in coal", "Lay the tables", "Order the bread",
+  "Fill the lamps", "Change a bulb", "Feed the cat", "Fold the towels", "Sort the keys", "Write the log", "Sweep the stairs", "Water the ferns", "Wind the clock", "Dust the frames", "Do the crossword", "Read the paper"];
+const STREAK = 100, FIX_MAX = 2000, LOW = 0.2;
+// A situation: three options want to run (two if there are only two), each with an amount from 0.2 to 1, or 1 if facts are yes or no.
+function situation(rnd, n, graded) {
+  const want = Math.min(3, n), ids = [];
+  while (ids.length < want) { const i = Math.floor(rnd() * n); if (!ids.includes(i)) ids.push(i); }
+  ids.sort((a, b) => a - b);
+  return ids.map(i => [i, graded ? LOW + (1 - LOW) * rnd() : 1]);
+}
+function best(sit, w) { let b = -1, s = -1; for (const [i, a] of sit) if (w[i] * a > s) { s = w[i] * a; b = i; } return [b, s]; }
+// The tuner: look at situations one after another; when the wrong option wins, raise the weight of the one that should
+// have won until it wins there by 5%. Stop when 100 situations in a row come out right.
+function tune(seedText, n, graded) {
+  const rnd = RNG(hashString(seedText + "/tune/" + n)), w = Array.from({ length: n }, () => 1 + 9 * rnd()), start = w.slice(), fixes = [];
+  let looked = 0, streak = 0;
+  while (streak < STREAK && fixes.length < FIX_MAX) {
+    const s = situation(rnd, n, graded), [b, top] = best(s, w); looked++;
+    if (b === s[0][0]) { streak++; continue; }
+    streak = 0;
+    const i = s[0][0]; w[i] = top / s[0][1] * 1.05;
+    fixes.push({ i, over: b, w: w[i], looked });
+  }
+  return { start, fixes, looked, w };
+}
+const TESTS = 400, TUNERS = 5;
+function shares(seedText, n, graded, tuned) {      // the share of 400 fixed situations in the wanted order, after every fix
+  const rnd = RNG(hashString(seedText + "/tests/" + n)), tests = Array.from({ length: TESTS }, () => situation(rnd, n, graded)), w = tuned.start.slice();
+  const one = () => { let ok = 0; for (const s of tests) if (best(s, w)[0] === s[0][0]) ok++; return ok / TESTS; };
+  const out = [one()];
+  for (const f of tuned.fixes) { w[f.i] = f.w; out.push(one()); }
+  return out;
+}
+function fixCurve(seedText, graded) {              // fixes needed for 2 to 24 options, the mean of 5 tuners
+  const out = [];
+  for (let n = 2; n <= OPTIONS.length; n++) { let s = 0; for (let k = 0; k < TUNERS; k++) s += tune(seedText + "/" + k, n, graded).fixes.length; out.push(s / TUNERS); }
+  return out;
+}
+
+// --- Breakfast: twelve guests, one broken coffee machine. ---
+const GUESTS = 12, SEATS = [], ROOM = [12, 5.4], DESK_AT = [0.7, 2.7], NEAR = 2.5, FAR = 7.5, MORNINGS = 2000;
+for (const ty of [0.95, 2.7, 4.45]) for (const tx of [2.6, 5.6, 8.6]) SEATS.push([tx - 0.75, ty], [tx + 0.75, ty]);
+SEATS.push([10.9, 1.8], [10.9, 3.6]);
+const seatDist = SEATS.map(([x, y]) => Math.hypot(x - DESK_AT[0], y - DESK_AT[1]));
+function breakfast(rnd, o) {
+  const seats = SEATS.map((_, i) => i), g = [];
+  for (let i = 0; i < GUESTS; i++) { const j = i + Math.floor(rnd() * (seats.length - i)); [seats[i], seats[j]] = [seats[j], seats[i]]; }
+  let alone = 0, both = 0;
+  for (let i = 0; i < GUESTS; i++) {
+    const d = seatDist[seats[i]], drawn = rnd() < o.p, suits = !o.moment || (d >= NEAR && d <= FAR), room = both < o.cap;
+    const why = !drawn ? "calm" : !suits ? "moment" : !room ? "full" : "scene";
+    if (drawn) alone++; if (why === "scene") both++;
+    g.push({ seat: seats[i], d, drawn, why });
+  }
+  return { g, alone, both };
+}
+function manyBreakfasts(seedText, o) {
+  const rnd = RNG(hashString(seedText + "/mornings")), alone = new Array(GUESTS + 1).fill(0), both = new Array(GUESTS + 1).fill(0), who = new Array(GUESTS).fill(0);
+  for (let k = 0; k < MORNINGS; k++) { const b = breakfast(rnd, o); alone[b.alone]++; both[b.both]++; b.g.forEach((q, i) => { if (q.why === "scene") who[i]++; }); }
+  return { alone, both, who };
+}
+
+// ---------------------------------------------------------------------------
+// Drawing helpers. Text is drawn at its real size, so a narrow page gets a narrower, taller picture instead of a scaled-down one.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f7f5ef", face: "#ffffff", ink: "#1f2328", muted: "#626974", line: "#ddd8ca", soft: "#efece2", edge: "#b3ab98", accent: "#2b6cb0", on: "#ffffff", ok: "#2a7f45", warn: "#b83228",
+    leak: "#257de0", guest: "#6a4ce2", phone: "#d99400", boiler: "#ee6420", round: "#00a383", quiet: "#7d8590", mouse: "#d9488a", sel: "rgba(43,108,176,.13)",
+    sky: "#c9d5e8", soil: "#cdbfa6", wall: "#f6ecd8", wall2: "#f1e4cb", cellar: "#dcd6cb", beam: "#a5835c", wood: "#b98d5c", wood2: "#8d6840", glass: "#9db9dc", water: "#5b9be0", metal: "#8c939d", skin: "#e2b48c", coat: "#1f6f68", coat2: "#154f4a", gown: "#f0f3fa", gownLine: "#7f8fc4", cat: "#4a4350", lamp: "#ffd873", moon: "#fff6d8", shoe: "#6b472d" },
+  dark: { bg: "#1a1c22", face: "#22252d", ink: "#e6e8eb", muted: "#a4abb6", line: "#363b46", soft: "#282c35", edge: "#6b7180", accent: "#6fa8f0", on: "#0d1117", ok: "#62c487", warn: "#f58a80",
+    leak: "#4a9bf5", guest: "#a08ff5", phone: "#e0a020", boiler: "#f07a38", round: "#19b598", quiet: "#8b929e", mouse: "#ea6a9f", sel: "rgba(111,168,240,.18)",
+    sky: "#10141f", soil: "#2a241d", wall: "#3a3544", wall2: "#423b45", cellar: "#2b2c33", beam: "#6b553d", wood: "#8a6a47", wood2: "#5d4630", glass: "#2c3f5e", water: "#3d82cf", metal: "#79808b", skin: "#dba57b", coat: "#2f9a90", coat2: "#1f6b64", gown: "#cfd6ea", gownLine: "#6d7fc0", cat: "#b3a7bd", lamp: "#ffd873", moon: "#f2e7c2", shoe: "#a87b55" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+let forcedFont = "";
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + (forcedFont || SANS); }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s.trimEnd() + "…";
+}
+const LABELS = [];                       // the boxes of all texts drawn, for the check on overlapping labels
+function T(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  const w = ctx.measureText(s).width, x0 = o.align === "right" ? x - w : o.align === "center" ? x - w / 2 : x, z = o.size || 12;
+  if (ctx.canvas === view) { const m = ctx.getTransform(); LABELS.push([s, m.a * x0 + m.e, m.d * (y - z * 0.42) + m.f, m.a * w, m.d * z * 0.84]); }
+  return w;
+}
+function textW(ctx, s, size, bold) { setFont(ctx, size, bold); return ctx.measureText(s).width; }
+function para(ctx, s, x, y, w, o) {      // a paragraph, wrapped to a width; returns the y under it
+  setFont(ctx, o.size || 12, o.bold);
+  const lh = o.lh || Math.round((o.size || 12) * 1.35);
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T(ctx, line, x, y + lh / 2, o); y += lh; line = word; setFont(ctx, o.size || 12, o.bold); } else line = next;
+  }
+  if (line) { T(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function box(ctx, x, y, w, h, fill, stroke, width, r, dash) {
+  ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, r == null ? 4 : r);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash); ctx.stroke(); }
+  ctx.restore();
+}
+function poly(ctx, pts, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.lineJoin = "round"; ctx.lineCap = dash ? "butt" : "round"; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke(); ctx.restore();
+}
+function area(ctx, pts, fill) { ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); }
+function dot(ctx, x, y, r, fill, stroke, width) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1.5; ctx.stroke(); } }
+function cross(ctx, x, y, r, colour, width) { seg(ctx, x - r, y - r, x + r, y + r, colour, width || 1.8); seg(ctx, x - r, y + r, x + r, y - r, colour, width || 1.8); }
+function tick(ctx, x, y, r, colour) { poly(ctx, [[x - r, y], [x - r * 0.25, y + r * 0.8], [x + r, y - r * 0.8]], colour, 2); }
+function play(ctx, x, y, r, colour) { area(ctx, [[x - r * 0.7, y - r], [x + r, y], [x - r * 0.7, y + r]], colour); }
+function lock(ctx, x, y, colour) { ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(x, y - 1.5, 2.6, Math.PI, 0); ctx.stroke(); ctx.fillStyle = colour; ctx.fillRect(x - 4, y - 1, 8, 5.5); ctx.restore(); }
+function mix(a, b, t) {                  // two #rrggbb colours, t of the first
+  const p = (s, i) => parseInt(s.slice(i, i + 2), 16), q = i => Math.round(p(a, i) * t + p(b, i) * (1 - t)).toString(16).padStart(2, "0");
+  return "#" + q(1) + q(3) + q(5);
+}
+const head = (ctx, pal, s, x, y, w) => { T(ctx, s, x, y + 7, { size: 11.5, bold: true, color: pal.ink, max: w }); return y + 17; };
+const plural = (n, word) => n.toLocaleString("en") + " " + word + (n === 1 ? "" : "s");
+const listOf = a => (a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]);
+const pct = v => (v > 0 && v < 0.001 ? "<0.1%" : v < 1 && v > 0.999 ? ">99.9%" : (v * 100).toFixed(v > 0 && v < 0.0995 ? 1 : 0) + "%");
+const fmt = v => Math.round(v).toLocaleString("en");
+const clock = t => "2:" + String(t).padStart(2, "0");
+const HITS = [];                         // clickable parts of the picture: [x, y, w, h, function]
+
+// The letter and colour of a group, always together.
+const MARK = { leak: "L", guest: "G", phone: "P", boiler: "B", round: "R", quiet: "Q", mouse: "M" };
+function chip(ctx, pal, g, x, y, s) {
+  box(ctx, x, y, s, s, mix(pal[g], pal.face, 0.3), pal[g], 1, 3);
+  T(ctx, MARK[g], x + s / 2, y + s / 2 + 0.5, { size: Math.min(10.5, s * 0.75), bold: true, color: pal.ink, align: "center" });
+}
+
+// ---------------------------------------------------------------------------
+// The tree. Boxes on the left are groups, rows on the right their entries.
+// ---------------------------------------------------------------------------
+const GAP = 5;
+function drawTree(ctx, pal, x, y, w, h, tree, m, o) {
+  const rows = tree.reduce((n, g) => n + (g.kids ? g.kids.length : 1), 0), rh = Math.min(23, (h - (tree.length - 1) * GAP) / rows), fs = rh < 16 ? 11 : 11.5;
+  const gw = o.narrow ? 80 : 89, x0 = x + 5, gx = x + 15, x1 = gx + gw + 7, x2 = x1 + 7, hasPtr = tree.some(n => n.ptr), right = x + w - (hasPtr ? 11 : 0), place = new Map();
+  const win = o.win || m.win, winKey = win ? win.key : "", winNode = winKey.split(/[/>]/)[0], quiet = !!o.idle;   // idle: nobody asks the tree at this minute
+  let cy = y, trunk = [], over = false;
+  // where everything goes
+  for (const n of tree) {
+    const k = n.kids ? n.kids.length : 1, top = cy, mid = top + k * rh / 2;
+    place.set(n.id, { x: gx, y: mid, w: gw, top, h: k * rh });
+    (n.kids || [null]).forEach((c, i) => place.set(c ? n.id + "/" + c.id : n.id + "/0", { x: x2, y: top + (i + 0.5) * rh, w: right - x2 }));
+    cy += k * rh + GAP;
+  }
+  const bottom = cy - GAP, endY = winNode && winNode !== "forced" && place.get(winNode) ? place.get(winNode).y : bottom;
+  seg(ctx, x0, y, x0, place.get(tree[tree.length - 1].id).y, pal.edge, 1.2, [3, 3]);
+  if (!quiet) seg(ctx, x0, y, x0, endY, pal.accent, 3);
+  dot(ctx, x0, y, 4, quiet ? pal.edge : pal.accent);
+  const leaf = (key, name, a, why, tag, extra) => {
+    const p = place.get(key), run = key === winKey.replace(/^cold>boiler\/.*/, "cold/0") && !(quiet && !o.kept), dim = !run && (!a || quiet) && !o.plain, ink = dim ? pal.muted : pal.ink;
+    ctx.save(); if (dim) ctx.globalAlpha = 0.74;
+    if (run) box(ctx, p.x, p.y - rh / 2 + 1, p.w, rh - 2, o.down ? pal.face : pal.accent, o.down ? pal.warn : pal.accent, 1.5, 4, o.down ? [4, 3] : null);
+    const on = run && !o.down ? pal.on : ink, mx = p.x + 8;
+    if (run) { if (o.down) cross(ctx, mx, p.y, 3.2, pal.warn); else play(ctx, mx, p.y, 4.5, on); }
+    else if (a === "no") cross(ctx, mx, p.y, 3, pal.warn); else if (a === "tag") lock(ctx, mx, p.y, pal.muted); else dot(ctx, mx, p.y, 1.6, pal.muted);
+    let rx = p.x + p.w - 5;
+    if (tag != null) {                    // six cells: where the porter may be, what the porter may know
+      const cw = o.narrow ? 8 : 9, ch = Math.min(11, rh - 5); rx -= 6 * cw + 4;
+      BITS.forEach(([b], i) => { const cx = p.x + p.w - 3 - (6 - i) * cw - (i < 3 ? 4 : 0), set = !!(tag & b), here = !!(m.bits & b);
+        box(ctx, cx, p.y - ch / 2, cw - 1.5, ch, set ? (here ? pal.ok : pal.edge) : pal.face, here ? pal.ok : pal.edge, here ? 1.6 : 1, 1.5); });
+      rx -= 4;
+    }
+    const nw = T(ctx, name, p.x + 18, p.y + 0.5, { size: fs, bold: run, color: on, max: rx - p.x - 18 });
+    let nx = p.x + 18 + nw + 6;
+    if (extra) { const ew = textW(ctx, extra, 10, true) + 9; box(ctx, nx, p.y - 7, ew, 14, run && !o.down ? pal.on : pal.soft, run && !o.down ? null : pal.edge, 1, 7); T(ctx, extra, nx + ew / 2, p.y + 0.5, { size: 10, bold: true, color: run && !o.down ? pal.accent : pal.ink, align: "center" }); nx += ew + 6; }
+    if (why && rx - nx > 24) T(ctx, why, rx, p.y + 0.5, { size: 10.5, color: run ? (o.down ? pal.warn : pal.on) : pal.muted, align: "right", max: rx - nx });
+    ctx.restore();
+  };
+  let after = false;                      // past the winner nothing is asked
+  for (const n of tree) {
+    const p = place.get(n.id), tr = m.trace.get(n.id), a = quiet ? null : tr ? tr.a : null, mine = winNode === n.id && !quiet, dim = !a && !mine && !(quiet && o.kept && winNode === n.id) && !o.plain, bh = Math.min(20, rh * (n.kids ? n.kids.length : 1) - 1);
+    if (!dim) seg(ctx, x0, p.y, gx, p.y, mine ? pal.accent : pal.edge, mine ? 3 : 1.4); else seg(ctx, x0, p.y, gx, p.y, pal.edge, 1.1, [3, 3]);
+    ctx.save(); if (dim) ctx.globalAlpha = 0.74;
+    const special = n.ptr || n.ev, colour = mine ? pal.accent : special ? pal[n.ptr || "mouse"] : pal.edge;
+    box(ctx, gx, p.y - bh / 2, gw, bh, mine ? mix(pal.accent, pal.face, 0.16) : pal.face, colour, mine ? 2 : special ? 1.5 : 1, 4, special && !mine ? [4, 2] : a === "tag" ? [2, 2] : null);
+    if (n.ptr) poly(ctx, [[gx + 5, p.y], [gx + 14, p.y], [gx + 10.5, p.y - 3.5], [gx + 14, p.y], [gx + 10.5, p.y + 3.5]], pal.ink, 1.5); else chip(ctx, pal, n.ev ? "mouse" : n.id, gx + 3, p.y - Math.min(7, bh / 2 - 2), Math.min(14, bh - 4));
+    T(ctx, n.name, gx + (n.ptr ? 19 : 21), p.y + 0.5, { size: n.ptr ? 10.5 : fs, bold: true, color: dim ? pal.muted : pal.ink, max: gw - (n.ptr ? 20 : 34) });
+    if (!n.ptr) { if (a === "no") cross(ctx, gx + gw - 8, p.y, 2.8, pal.warn); else if (a === "tag") lock(ctx, gx + gw - 8, p.y, pal.muted); else if (a === "yes") tick(ctx, gx + gw - 8, p.y, 3.6, pal.ok); }
+    ctx.restore();
+    if (n.kids) {
+      const kids = n.kids.map(c => place.get(n.id + "/" + c.id)), wi = n.kids.findIndex(c => n.id + "/" + c.id === winKey);
+      const lit = mine && wi >= 0, asked = a && a !== "tag";
+      seg(ctx, gx + gw, p.y, x1, p.y, lit ? pal.accent : pal.edge, lit ? 3 : 1.2, asked || lit ? null : [3, 3]);
+      seg(ctx, x1, kids[0].y, x1, kids[kids.length - 1].y, pal.edge, 1.2, asked && !lit ? null : [3, 3]);
+      kids.forEach((q, i) => seg(ctx, x1, q.y, x2, q.y, lit && i === wi ? pal.accent : pal.edge, lit && i === wi ? 3 : 1.2, asked && (!lit || i <= wi) ? null : [3, 3]));
+      if (lit) seg(ctx, x1, Math.min(kids[0].y, p.y), x1, Math.max(kids[wi].y, Math.min(p.y, kids[wi].y)), pal.accent, 3), p.y > kids[wi].y && seg(ctx, x1, kids[wi].y, x1, p.y, pal.accent, 3);
+      n.kids.forEach(c => {
+        const key = n.id + "/" + c.id, q = quiet ? null : m.trace.get(key), run = key === winKey;
+        const why = run ? (o.down ? "put down" : o.kept ? "goes on" : "yes") : !q ? "" : q.a === "tag" ? (o.narrow || o.cells ? "" : "tag doesn't fit") : q.why;
+        leaf(key, ENTRY[c.id].name, run ? "yes" : q ? q.a : null, why, o.cells ? c.tag : null, o.links ? o.links(c.id) : "");
+      });
+    } else {
+      seg(ctx, gx + gw, p.y, x2, p.y, mine ? pal.accent : pal.edge, mine ? 3 : 1.2, a && a !== "off" ? null : [3, 3]);
+      if (n.ptr) {
+        const run = win && win.via === n.id;
+        leaf(n.id + "/0", run ? ENTRY[win.id].name : "points to Boiler", a, run ? "yes, by the pointer" : tr && tr.a === "tag" ? "" : tr ? tr.why : "", o.cells ? n.tag : null);
+        const q = place.get("boiler/light"), r = place.get(n.id + "/0"), ax = x + w - 3, c = run ? pal.accent : pal.boiler;
+        poly(ctx, [[right + 1, r.y], [ax, r.y], [ax, q.y], [right + 3, q.y]], c, run ? 2.5 : 1.4, run ? null : [4, 2]); area(ctx, [[right + 1, q.y], [right + 7, q.y - 4], [right + 7, q.y + 4]], c);
+      } else {
+        const empty = !a || (a === "off");
+        place.set("mouse/jump", place.get(n.id + "/0"));
+        if (tr && tr.a === "off") { const q = place.get(n.id + "/0"); box(ctx, q.x, q.y - rh / 2 + 1.5, q.w, rh - 3, null, pal.mouse, 1, 4, [3, 3]); T(ctx, o.gone || "empty: no mouse now", q.x + 18, q.y + 0.5, { size: 10.5, color: pal.muted, max: q.w - 22 }); }
+        else leaf("mouse/jump", ENTRY.jump.name, a, o.left || (empty ? "" : m.trace.get("mouse/jump") ? "" : ""), o.cells ? ANY : null);
+      }
+    }
+  }
+  return { bottom, place, rh };
+}
+// The key to the marks, in one line that wraps when it must.
+function keyLine(ctx, pal, items, x, y, w) {
+  let cx = x;
+  for (const [fn, text, iw] of items) {
+    const tw = textW(ctx, text, 10.5) + (iw || 13) + 12;
+    if (cx > x && cx + tw - 10 > x + w) { cx = x; y += 15; }
+    fn(cx + 5, y + 7); T(ctx, text, cx + (iw || 13), y + 7.5, { size: 10.5, color: pal.muted }); cx += tw;
+  }
+  return y + 15;
+}
+const treeKey = (ctx, pal, o) => [
+  [(x, y) => cross(ctx, x, y, 3, pal.warn), "says no"],
+  ...(o && o.tags ? [[(x, y) => lock(ctx, x, y, pal.muted), "ruled out by tag"]] : []),
+  [(x, y) => play(ctx, x, y, 4.5, pal.accent), "says yes, runs"],
+  [(x, y) => { ctx.save(); ctx.globalAlpha = 0.74; dot(ctx, x, y, 1.6, pal.muted); ctx.restore(); }, "not asked"],
+  ...((o && o.more) || []),
+];
+
+// ---------------------------------------------------------------------------
+// The hotel, cut open: corridor, ground floor and cellar. Drawn 266 × 176 and scaled.
+// ---------------------------------------------------------------------------
+const FLOOR = { up: 66, desk: 118, cellar: 170 };
+function person(ctx, pal, x, y, o) {     // x: the middle, y: the floor
+  const c = o.coat, d = o.dir || 1;
+  ctx.save(); ctx.translate(x, y); ctx.scale(d, 1);
+  if (o.gown) { area(ctx, [[-6, -20], [6, -20], [8, -3], [-8, -3]], pal.gown); for (const k of [-3.5, 0.5, 4.5]) seg(ctx, k, -19, k * 1.25, -4, pal.gownLine, 1); seg(ctx, -3, -3, -3, 0, pal.skin, 2.5); seg(ctx, 3, -3, 3, 0, pal.skin, 2.5); }
+  else { seg(ctx, -2.6, -9, -2.6, 0, pal.coat2, 3.4); seg(ctx, 2.6, -9, 2.6, 0, pal.coat2, 3.4); box(ctx, -6, -21, 12, 13, c, null, 0, 3); dot(ctx, 1, -17.5, 0.9, pal.lamp); dot(ctx, 1, -13.5, 0.9, pal.lamp); }
+  const arm = (o.arm || [[4, -18], [8, -12]]); poly(ctx, arm, o.gown ? pal.gownLine : pal.coat2, 3); const e = arm[arm.length - 1]; dot(ctx, e[0], e[1], 1.7, pal.skin);
+  if (o.arm2) { poly(ctx, o.arm2, o.gown ? pal.gownLine : pal.coat2, 3); const f = o.arm2[o.arm2.length - 1]; dot(ctx, f[0], f[1], 1.7, pal.skin); }
+  dot(ctx, 0, -26, 5.4, pal.skin); dot(ctx, 2.6, -26.5, 0.8, "#33281f");
+  if (o.gown) { area(ctx, [[-5.4, -28], [5, -29], [-1, -37], [-9, -31]], pal.gownLine); dot(ctx, -9, -30.5, 1.8, pal.gown); }
+  else { box(ctx, -5, -34.5, 10, 5.5, c, null, 0, 1.5); seg(ctx, -5, -29.8, 5.6, -29.8, pal.lamp, 1.6); }
+  ctx.restore();
+}
+function bubble(ctx, pal, x, y, what) {
+  box(ctx, x - 12, y - 10, 24, 18, pal.face, pal.edge, 1, 6); area(ctx, [[x - 4, y + 7.5], [x + 3, y + 7.5], [x - 5, y + 13]], pal.face);
+  if (what === "key") { dot(ctx, x - 4.5, y - 1, 3, null, pal.phone, 1.8); seg(ctx, x - 1.5, y - 1, x + 7, y - 1, pal.phone, 1.8); seg(ctx, x + 5.5, y - 1, x + 5.5, y + 3, pal.phone, 1.8); }
+  if (what === "water") { area(ctx, [[x - 4, y - 5], [x + 4, y - 5], [x + 3, y + 5], [x - 3, y + 5]], pal.water); poly(ctx, [[x - 4, y - 7], [x - 3, y + 5], [x + 3, y + 5], [x + 4, y - 7]], pal.metal, 1.4); }
+  if (what === "cold") for (let k = 0; k < 3; k++) { const a = k * Math.PI / 3; seg(ctx, x - 6 * Math.cos(a), y - 1 - 6 * Math.sin(a), x + 6 * Math.cos(a), y - 1 + 6 * Math.sin(a), pal.leak, 1.6); }
+}
+function drawCat(ctx, pal, x, y, d) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(d, 1); ctx.fillStyle = pal.cat;
+  ctx.beginPath(); ctx.ellipse(0, -5, 6, 5, 0, 0, 7); ctx.fill(); dot(ctx, 5, -10, 3.6, pal.cat); area(ctx, [[2, -12], [3, -16], [5.4, -13]], pal.cat); area(ctx, [[5.4, -13], [8, -16], [8.4, -12]], pal.cat);
+  poly(ctx, [[-5, -3], [-10, -6], [-9, -12]], pal.cat, 2); dot(ctx, 6.4, -10.4, 0.8, pal.lamp); ctx.restore();
+}
+function drawHotel(ctx, pal, x, y, w, s) {
+  const k = w / 266; ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
+  ctx.beginPath(); ctx.roundRect(0, 0, 266, 176, 6); ctx.clip();
+  ctx.fillStyle = pal.sky; ctx.fillRect(0, 0, 266, 176); dot(ctx, 15, 22, 8, pal.moon); dot(ctx, 19, 19, 7, pal.sky);
+  ctx.fillStyle = pal.soil; ctx.fillRect(0, 118, 266, 58);
+  area(ctx, [[28, 20], [147, 2], [264, 20]], pal.beam);                    // roof
+  ctx.fillStyle = pal.wall; ctx.fillRect(34, 20, 224, 46); ctx.fillStyle = pal.wall2; ctx.fillRect(34, 66, 224, 52); ctx.fillStyle = pal.cellar; ctx.fillRect(34, 118, 224, 52);
+  // stairs, one flight behind the other
+  for (const [y0, y1] of [[66, 118], [118, 170]]) { const pts = [[206, y1]]; for (let i = 0; i < 6; i++) { const sx = 206 + i * 7.5, sy = y1 - (i + 1) * (y1 - y0) / 6; pts.push([sx, sy], [sx + 7.5, sy]); } pts.push([251, y1]); area(ctx, pts, pal.beam); }
+  for (const f of [20, 66, 118]) seg(ctx, 32, f, 260, f, pal.beam, 3.5); seg(ctx, 34, 20, 34, 170, pal.beam, 3.5); seg(ctx, 258, 20, 258, 170, pal.beam, 3.5); seg(ctx, 32, 170, 260, 170, pal.beam, 3.5);
+  // corridor: three doors, shoes, the round's clock
+  [52, 104, 156].forEach((dx, i) => { box(ctx, dx, 31, 22, 34, pal.wood, pal.wood2, 1, 2); dot(ctx, dx + 18, 49, 1.4, pal.lamp); T(ctx, String(i + 1), dx + 11, 39.5, { size: 9, bold: true, color: "#2c1f12", align: "center" }); });
+  const due = s.due; dot(ctx, 142, 34, 6.5, pal.face, due ? pal.round : pal.edge, due ? 2.5 : 1.2); seg(ctx, 142, 34, 142, 30, pal.ink, 1.3); seg(ctx, 142, 34, 145, 35.5, pal.ink, 1.3);
+  if (due) for (const q of [-1, 0, 1]) seg(ctx, 142 + q * 5, 25.5 - (q ? 0 : 1), 142 + q * 6.5, 22.8 - (q ? 0 : 1), pal.round, 1.6);
+  // front door and the cat
+  if (s.act === "cat") { box(ctx, 30, 82, 5, 35, pal.glass, null, 0, 1); area(ctx, [[36, 82], [46, 86], [46, 122], [36, 117]], pal.wood); } else { box(ctx, 30, 82, 8, 35, pal.wood, pal.wood2, 1, 1); dot(ctx, 36, 101, 1.2, pal.lamp); }
+  if (s.cat && s.act !== "cat") { drawCat(ctx, pal, 15, 117, 1); seg(ctx, 24, 98, 27, 95, pal.ink, 1.2); seg(ctx, 25, 103, 28.5, 102, pal.ink, 1.2); }
+  if (s.act === "cat") drawCat(ctx, pal, 60, 117, 1); else if (s.catIn) drawCat(ctx, pal, 190, 117, -1);
+  // keys on the wall, the desk with lamp and phone
+  box(ctx, 118, 74, 30, 13, pal.wood2, null, 0, 2); for (let i = 0; i < 5; i++) seg(ctx, 122 + i * 5.5, 77, 122 + i * 5.5, 83, pal.lamp, 1.4);
+  const act = s.act, p = s.place, coat = { coat: pal.coat };
+  const chair = (cx, fy) => { seg(ctx, cx - 7, fy - 12, cx + 7, fy - 12, pal.wood2, 3); seg(ctx, cx - 6, fy - 12, cx - 6, fy, pal.wood2, 2); seg(ctx, cx + 6, fy - 12, cx + 6, fy, pal.wood2, 2); };
+  const jump = (cx, fy) => { chair(cx, fy); person(ctx, pal, cx, fy - 13, { ...coat, arm: [[4, -18], [10, -27]], arm2: [[-4, -18], [-10, -27]] }); };
+  // the porter behind the desk is drawn first, so that the desk stands in front
+  if (p === "desk") {
+    if (act === "jump") jump(178, 118);
+    else if (act === "cat") person(ctx, pal, 76, 118, { ...coat, dir: -1, arm: [[4, -18], [11, -13]] });
+    else if (act === "goCellar") person(ctx, pal, 200, 118, { ...coat, arm: [[4, -18], [9, -13]] });
+    else if (act === "goUp") person(ctx, pal, 221, 101, { ...coat, arm: [[4, -18], [9, -15]] });
+    else if (act === "answer") person(ctx, pal, 146, 114, { ...coat, dir: -1, arm: [[4, -18], [9, -20], [5, -26]] });
+    else if (act === "serve") person(ctx, pal, 128, 114, { ...coat, dir: -1, arm: [[4, -18], [12, -16]] });
+    else if (act === "shoes") person(ctx, pal, 132, 114, { ...coat, dir: 1, arm: [[4, -18], [9, -16]] });
+    else person(ctx, pal, 128, 114, { ...coat, dir: -1, arm: [[4, -18], [9, -17]] });
+  }
+  box(ctx, 98, 95, 66, 23, pal.wood, pal.wood2, 1, 2); seg(ctx, 95, 95, 167, 95, pal.wood2, 3);
+  seg(ctx, 106, 94, 106, 86, pal.wood2, 1.6); area(ctx, [[101, 87], [111, 87], [109, 80], [103, 80]], pal.lamp);
+  if (p === "desk" && act === "read") { area(ctx, [[112, 82], [120, 84], [120, 95], [112, 93]], pal.face); area(ctx, [[120, 84], [128, 82], [128, 93], [120, 95]], pal.face); poly(ctx, [[112, 82], [120, 84], [128, 82], [128, 93], [120, 95], [112, 93], [112, 82]], pal.edge, 1); for (const q of [86, 88.5, 91]) { seg(ctx, 113.5, q, 118.5, q + 1, pal.muted, 0.8); seg(ctx, 121.5, q + 1, 126.5, q, pal.muted, 0.8); } }
+  if (p === "desk" && act === "shoes") { area(ctx, [[138, 94], [138, 88], [142, 88], [143, 91], [148, 92], [148, 94]], pal.shoe); }
+  const ring = s.phone && act !== "answer";
+  box(ctx, 152, 88, 11, 6, pal.warn, null, 0, 2); if (act !== "answer" || p !== "desk") box(ctx, 150.5, 85, 14, 3.4, pal.warn, null, 0, 1.6);
+  if (ring) for (const [a, b] of [[148, -1], [167, 1]]) { poly(ctx, [[a, 84], [a + 3 * b, 80]], pal.phone, 2); poly(ctx, [[a + 1 * b, 89], [a + 5 * b, 88]], pal.phone, 2); } if (ring) poly(ctx, [[157.5, 82], [157.5, 77.5]], pal.phone, 2);
+  if (s.shoes > 0) for (let i = 0; i < Math.min(3, Math.ceil(s.shoes / 4)); i++) { const q = 170 + i * 9; area(ctx, [[q, 117], [q, 111], [q + 3.5, 111], [q + 4, 114], [q + 8, 115], [q + 8, 117]], pal.shoe); }
+  if (s.guest) { person(ctx, pal, 80, 118, { gown: true, dir: 1, arm: [[4, -18], s.guest === "cold" ? [1, -13] : [10, -17]] }); bubble(ctx, pal, 70, 80 + 0, s.guest); }
+  // cellar: boiler, pipe, water
+  const lit = !s.out; box(ctx, 52, 130, 30, 38, pal.metal, pal.ink, 1, 8); seg(ctx, 67, 130, 67, 121, pal.metal, 5); box(ctx, 59, 147, 16, 12, lit ? pal.lamp : "#2b2b30", pal.ink, 1, 2);
+  if (lit) { area(ctx, [[62, 158], [64, 150], [67, 154], [69, 148], [72, 158]], pal.boiler); } else { cross(ctx, 67, 153, 3, "#c9ccd2", 1.4); }
+  dot(ctx, 67, 138, 3.6, pal.face, pal.ink, 1); seg(ctx, 67, 138, lit ? 69.4 : 64.6, 136.6, lit ? pal.ok : pal.warn, 1.3);
+  poly(ctx, [[67, 124], [160, 124], [160, 146], [204, 146]], pal.metal, 4);
+  const wet = Math.min(40, s.water * 2);
+  if (p === "cellar") {
+    if (act === "jump") jump(118, 170);
+    else if (act === "mend") person(ctx, pal, 146, 170, { ...coat, arm: [[4, -18], [12, -22]] });
+    else if (act === "light") person(ctx, pal, 95, 170, { ...coat, dir: -1, arm: [[4, -18], [11, -17]] });
+    else person(ctx, pal, 200, 170, { ...coat, arm: [[4, -18], [9, -13]] });
+    if (act === "light") { dot(ctx, 82, 152, 2, pal.boiler); }
+  }
+  if (s.leak) {
+    const held = act === "mend" && p === "cellar"; dot(ctx, 160, 146, 3.4, pal.warn);
+    if (held) { box(ctx, 155, 142.5, 10, 7, pal.phone, pal.ink, 1, 2); } else for (const [a, b] of [[160, 153], [156, 159], [164, 160], [160, 165], [153, 152], [167, 153]]) { area(ctx, [[a, b - 3.5], [a + 2.2, b + 1], [a, b + 2.8], [a - 2.2, b + 1]], pal.water); }
+  }
+  if (wet > 0) { ctx.save(); ctx.globalAlpha = 0.72; ctx.fillStyle = pal.water; ctx.fillRect(36, 168.5 - wet, 220, wet); ctx.restore(); }
+  if (p === "up") {
+    if (act === "jump") jump(118, 66);
+    else if (act === "walk") { const at = [140, 92, 190, 60, 140, 92, 190][s.beat % 7]; person(ctx, pal, at, 66, { ...coat, dir: s.beat % 2 ? -1 : 1, arm: [[4, -18], [9, -13]] }); const lx = at + (s.beat % 2 ? -10 : 10); box(ctx, lx - 2.5, 53, 5, 7, pal.lamp, pal.wood2, 1, 1); }
+    else person(ctx, pal, 212, 66, { ...coat, arm: [[4, -18], [9, -13]] });
+  }
+  if (s.mouse) { const fy = FLOOR[p], mx = p === "desk" ? 200 : p === "up" ? 146 : 134; ctx.save(); ctx.fillStyle = pal.mouse; ctx.beginPath(); ctx.ellipse(mx, fy - 3.4, 4.8, 3, 0, 0, 7); ctx.fill(); dot(ctx, mx - 4.4, fy - 4.6, 2, pal.mouse); dot(ctx, mx - 3.4, fy - 6.8, 1.4, pal.mouse); poly(ctx, [[mx + 4.6, fy - 3], [mx + 9, fy - 5], [mx + 12, fy - 2]], pal.mouse, 1.3); ctx.restore(); }
+  ctx.restore();
+  box(ctx, x + 0.5, y + 0.5, w - 1, 176 * k - 1, null, pal.edge, 1, 6);
+  return y + 176 * k;
+}
+const DOES = { mend: "mends the pipe", goCellar: "goes to the cellar", serve: "serves the guest", goDesk: "goes to the desk", answer: "answers the phone", light: "lights the boiler", goUp: "goes upstairs", walk: "walks the corridor", cat: "lets the cat in", shoes: "polishes the shoes", read: "reads the paper", jump: "jumps onto a chair" };
+const does = (win, s) => (win.id === "serve" && s.guest && s.guest.kind === "cold" && s.out ? "says sorry" : DOES[win.id]);
+const sceneOf = r => ({ ...r.snap, guest: r.snap.guest && r.snap.guest.kind, act: r.win.id, beat: r.t, mouse: r.snap.mouse || r.win.id === "jump", water: r.snap.water });
+// The facts as small signs: filled when they hold.
+function factRow(ctx, pal, x, y, w, on) {
+  let cx = x;
+  for (const [g, name, is] of on) {
+    const tw = textW(ctx, name, 10.5, is) + 22;
+    if (cx > x && cx + tw > x + w) { cx = x; y += 18; }
+    ctx.save(); if (!is) ctx.globalAlpha = 0.6; box(ctx, cx, y, tw, 15, is ? mix(pal[g], pal.face, 0.25) : null, is ? pal[g] : pal.edge, is ? 1.5 : 1, 7);
+    if (is) dot(ctx, cx + 8.5, y + 7.5, 3, pal[g]); else dot(ctx, cx + 8.5, y + 7.5, 2.6, null, pal.muted, 1);
+    T(ctx, name, cx + 15, y + 8, { size: 10.5, bold: is, color: is ? pal.ink : pal.muted }); ctx.restore(); cx += tw + 5;
+  }
+  return y + 18;
+}
+const factsOf = s => [["leak", "Leak", s.leak], ["guest", "Guest", !!s.guest], ["phone", "Phone", s.phone], ["boiler", "Boiler out", s.out], ["round", "Round due", s.due], ["quiet", "Cat", s.cat], ["quiet", "Shoes", s.shoes > 0]];
+
+// ---------------------------------------------------------------------------
+// The night as a strip: one block for each job, with the letter of its group.
+// ---------------------------------------------------------------------------
+const FLAG = { phone: "phone", round: "round", guest: "guest", boiler: "boiler", leak: "leak", cat: "quiet" };
+function scale(x, w, n, lab) { const x0 = x + lab, cw = (w - lab) / n; return { x0, cw, X: t => x0 + t * cw }; }
+const MARKS = [];                        // the boxes of the event flags and of the frame around the minute, for the same check as LABELS
+const FLAG_W = 11, FLAG_GAP = 13;
+function flags(ctx, pal, y, sc, night) { // one flag for each event; flags that would touch move apart, and each tip stays at its own minute
+  const groups = [], lo = sc.X(0) + FLAG_W / 2, hi = sc.X(night.len) - FLAG_W / 2;
+  const place = g => { g.x = clamp(g.want.reduce((a, v, i) => a + v - i * FLAG_GAP, 0) / g.want.length, lo, Math.max(lo, hi - (g.want.length - 1) * FLAG_GAP)); return g; };
+  for (const e of night.events.slice().sort((a, b) => a.t - b.t)) {
+    let g = place({ want: [sc.X(e.t + 0.5)], of: [e] });
+    while (groups.length && groups[groups.length - 1].x + groups[groups.length - 1].want.length * FLAG_GAP > g.x) { const h = groups.pop(); g = place({ want: [...h.want, ...g.want], of: [...h.of, ...g.of] }); }
+    groups.push(g);
+  }
+  for (const g of groups) g.of.forEach((e, i) => {
+    const k = FLAG[e.what], cx = g.x + i * FLAG_GAP, tip = g.want[i];
+    area(ctx, [[cx - 3, y + 10.5], [cx + 3, y + 10.5], [tip, y + 14]], pal[k]); chip(ctx, pal, k, cx - FLAG_W / 2, y, FLAG_W);
+    if (ctx.canvas === view) MARKS.push(["flag", cx - FLAG_W / 2, y, FLAG_W, 14, e.t]);
+  });
+}
+function lane(ctx, pal, x, y, h, sc, rows, o) {
+  let i = 0;
+  while (i < rows.length) {
+    let j = i + 1; while (j < rows.length && rows[j].win.id === rows[i].win.id && rows[j].win.group === rows[i].win.group) j++;
+    const g = rows[i].win.group, bx = sc.X(i), bw = (j - i) * sc.cw, go = !!ENTRY[rows[i].win.id].go, c = pal[g];
+    box(ctx, bx + 0.5, y, bw - 1, h, mix(c, pal.face, go ? 0.08 : 0.3), c, 1, 2);
+    if (go) { ctx.save(); ctx.beginPath(); ctx.rect(bx + 1, y + 1, bw - 2, h - 2); ctx.clip(); for (let q = bx - h; q < bx + bw; q += 4) seg(ctx, q, y + h, q + h, y, c, 1); ctx.restore(); }
+    else if (bw > 8.5) T(ctx, MARK[g], bx + bw / 2, y + h / 2 + 0.5, { size: Math.min(10.5, h - 2), bold: true, color: pal.ink, align: "center" });
+    if (rows[i].cut && o && o.cuts) area(ctx, [[bx - 3.5, y - 3], [bx + 3.5, y - 3], [bx, y + 2.5]], pal.ink);
+    i = j;
+  }
+  if (o && o.label) T(ctx, o.label, x, y + h / 2 + 0.5, { size: 10.5, bold: o.bold, color: o.bold ? pal.ink : pal.muted, max: sc.x0 - x - 4 });
+}
+function axis(ctx, pal, y, sc, n, step) { for (let t = 0; t < n; t += step) { seg(ctx, sc.X(t) + 0.5, y, sc.X(t) + 0.5, y + 3, pal.edge, 1); T(ctx, clock(t), sc.X(t) + 3, y + 8.5, { size: 10, color: pal.muted }); } }
+function cursor(ctx, pal, sc, t, y0, y1) { box(ctx, sc.X(t) - 1, y0, sc.cw + 2, y1 - y0, null, pal.ink, 1.8, 2); if (ctx.canvas === view) MARKS.push(["frame", sc.X(t) - 1.9, y0 - 0.9, sc.cw + 3.8, y1 - y0 + 1.8, t]); }
+
+// ---------------------------------------------------------------------------
+// Steps and state
+// ---------------------------------------------------------------------------
+const S = { LIST: 0, TREE: 1, TICK: 2, TAGS: 3, POINT: 4, EVENT: 5, FORCE: 6, SCORES: 7, CROWD: 8, NOTES: 9 };
+const STEPS = [
+  ["List", "A list, and the first yes wins"], ["Groups", "Groups turn the list into a tree"], ["Ticks", "Look again at every minute"], ["Tags", "Rule most of it out first"], ["Pointer", "An entry that only points"],
+  ["Event", "An event adds an entry for a moment"], ["Forced", "The same event, forced"], ["Scores", "Scores instead of a list"], ["Outburst", "An outburst at random, with checks"], ["Notes", "Notes only on what runs"],
+];
+const DEFAULTS = { seed: "late-guest", step: 1, facts: "PRCS", ord: 0, at: 0, t: 0, every: true, tags: true, t5: 0, way: 2, m: 0, win: 2, forced: true, n: 20, fix: 30, p: 30, cap: 3, moment: true, chars: 100, ents: 60, inside: false };
+const RANGES = { ord: [0, 2], at: [0, 2], t: [0, NIGHT], t5: [0, COLD], way: [0, 2], m: [0, NIGHT], win: [1, 8], n: [2, 24], fix: [0, 400], p: [5, 100], cap: [1, 6], chars: [1, 200], ents: [5, 200] };
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0
+const memo = new Map();
+function keep(key, make) { if (!memo.has(key)) { if (memo.size > 300) memo.clear(); memo.set(key, make()); } return memo.get(key); }
+
+// Steps 1 and 2: the facts that the visitor can switch.
+const FACTS = [["L", "leak", "Leak", "Does the pipe leak?"], ["G", "guest", "Guest", "Does a guest wait?"], ["P", "phone", "Phone", "Does the phone ring?"], ["B", "boiler", "Boiler out", "Is the boiler out?"], ["R", "round", "Round due", "Is a round due?"], ["C", "quiet", "Cat", "Is the cat outside?"], ["S", "quiet", "Shoes", "Are there dirty shoes?"]];
+const LIST = [["mend", "L"], ["serve", "G"], ["answer", "P"], ["light", "B"], ["walk", "R"], ["cat", "C"], ["shoes", "S"], ["read", ""]];
+const ORDERS = [["Leak first", [0, 1, 2, 3, 4, 5, 6, 7]], ["Guest first", [1, 0, 2, 3, 4, 5, 6, 7]], ["Paper first", [7, 0, 1, 2, 3, 4, 5, 6]]];
+const HOME = { mend: "cellar", serve: "desk", answer: "desk", light: "cellar", walk: "up", cat: "desk", shoes: "desk", read: "desk" };
+const PLACES = ["desk", "up", "cellar"], PLACE_NAME = ["at the desk", "upstairs", "in the cellar"];
+const worldOf = (facts, place) => ({ place, leak: facts.includes("L"), guest: facts.includes("G") ? { kind: "key" } : null, phone: facts.includes("P"), out: facts.includes("B"), due: facts.includes("R"), cat: facts.includes("C"), shoes: facts.includes("S") ? 10 : 0, mouse: false, water: facts.includes("L") ? 4 : 0 });
+function listRun(order, facts) { const i = order.findIndex(k => !LIST[k][1] || facts.includes(LIST[k][1])); return { at: i, id: LIST[order[i]][0], asked: i + 1 }; }
+function listWins(ord) {                 // all 128 situations of seven facts
+  return keep("wins|" + ord, () => { const n = new Array(LIST.length).fill(0); for (let b = 0; b < 128; b++) n[listRun(ORDERS[ord][1], FACTS.filter((_, i) => b >> i & 1).map(f => f[0]).join("")).at]++; return n; });
+}
+const PLAIN = treeOf({});
+function treeWins() {                    // the tree in all 128 situations, at each of three places
+  return keep("tree-wins", () => { const n = new Map(); for (const pl of PLACES) for (let b = 0; b < 128; b++) { const k = march(PLAIN, worldOf(FACTS.filter((_, i) => b >> i & 1).map(f => f[0]).join(""), pl), false).win.key; n.set(k, (n.get(k) || 0) + 1); } return n; });
+}
+const PLACES_OF = {};                    // in how many groups an entry hangs
+for (const id in GROUPS) for (const k of GROUPS[id].kids) (PLACES_OF[k.id] = PLACES_OF[k.id] || []).push(GROUPS[id].name);
+const LEAVES = Object.values(PLACES_OF).reduce((n, a) => n + a.length, 0), KINDS = Object.keys(PLACES_OF).length, NODES = 1 + ORDER.length + LEAVES;
+
+const nightOf = seed => keep("night|" + seed, () => makeNight(seed));
+const runOf = (seed, o) => keep("run|" + seed + JSON.stringify(o), () => simulate(nightOf(seed), o));
+const coldOf = (seed, way) => keep("cold|" + seed + way, () => simulate(makeColdNight(seed), { swap: way === 1, pointer: way === 2 }));
+const WAYS = ["As it is", "Boiler first", "With pointer"];
+const sum = (rows, k) => rows.reduce((q, r) => q + r.m.count[k], 0);
+function breakEven(D) { return D.cmp / (D.fullNo - D.fullYes); }
+function derive(P) {
+  const s = P.step, D = {}, night = nightOf(P.seed);
+  D.night = night;
+  if (s === S.LIST) { D.order = ORDERS[P.ord][1]; D.run = listRun(D.order, P.facts); D.wins = listWins(P.ord); D.w = worldOf(P.facts, HOME[D.run.id]); }
+  if (s === S.TREE) { D.w = worldOf(P.facts, PLACES[P.at]); D.m = march(PLAIN, D.w, false); }
+  if (s === S.TICK) { D.a = runOf(P.seed, {}); D.b = runOf(P.seed, { every: false }); D.t = P.t ? P.t - 1 : D.a.st.leakAt; D.run = P.every ? D.a : D.b; D.many = keep("many|" + P.seed, () => manyNights(P.seed)); }
+  if (s === S.TAGS) {
+    D.no = runOf(P.seed, {}); D.yes = runOf(P.seed, { tags: true }); D.run = P.tags ? D.yes : D.no;
+    const busy = r => r.t > 14 && r.snap.place === "desk" && (r.win.id === "shoes" || r.win.id === "read"), i = D.no.rows.findIndex(busy);
+    D.t = P.t ? P.t - 1 : i < 0 ? 0 : i; D.fullNo = sum(D.no.rows, "full"); D.fullYes = sum(D.yes.rows, "full"); D.cmp = sum(D.yes.rows, "compared");
+  }
+  if (s === S.POINT) { D.runs = [0, 1, 2].map(k => coldOf(P.seed, k)); D.run = D.runs[P.way]; D.t = P.t5 ? P.t5 - 1 : D.runs[0].st.guests[1].at + 1; }
+  if (s === S.EVENT || s === S.FORCE) {
+    D.all = keep("mouse|" + P.seed + "|" + P.win, () => everyMouse(night, P.win)); D.base = D.all.base;
+    const calm = D.base.rows.findIndex(r => r.t > 14 && r.snap.place === "desk" && r.win.group === "quiet" && r.win.id !== "goDesk" && D.all.offered[r.t] === 0);
+    D.at = P.m ? P.m - 1 : s === S.EVENT ? Math.max(0, calm) : D.base.st.mendAt - 1;
+    D.offer = runOf(P.seed, { pointer: true, mouse: D.at, win: P.win }); D.force = runOf(P.seed, { pointer: true, mouse: D.at, win: P.win, forced: true });
+    D.t = D.at; D.run = s === S.FORCE && P.forced ? D.force : D.offer; if (D.run === D.force) D.tree = D.run.tree.filter(n => !n.ev);   // forced: no entry is added
+    D.late = D.all.offered[D.at];
+    D.now = D.all.offered.filter(v => v === 0).length; D.later = D.all.offered.filter(v => v > 0).length; D.never = D.all.offered.filter(v => v < 0).length; D.over = D.all.over.filter(Boolean).length;
+  }
+  if (D.run && !D.tree) D.tree = D.run.tree;
+  if (s === S.SCORES) {
+    D.tuned = keep("tune|" + P.seed + P.n, () => tune(P.seed, P.n, true)); D.share = keep("share|" + P.seed + P.n, () => shares(P.seed, P.n, true, D.tuned));
+    D.three = keep("tune|" + P.seed + 3, () => tune(P.seed, 3, true)); D.share3 = keep("share|" + P.seed + 3, () => shares(P.seed, 3, true, D.three));
+    D.f = Math.min(P.fix, D.tuned.fixes.length); D.w = D.tuned.start.slice(); for (let i = 0; i < D.f; i++) D.w[D.tuned.fixes[i].i] = D.tuned.fixes[i].w;
+    D.curve = keep("curve|" + P.seed, () => fixCurve(P.seed, true)); D.flat = keep("flat|" + P.seed, () => fixCurve(P.seed, false));
+    D.worse = D.share.filter((v, i) => i && v < D.share[i - 1]).length;
+  }
+  if (s === S.CROWD) {
+    const o = { p: P.p / 100, cap: P.cap, moment: P.moment };
+    D.one = breakfast(RNG(hashString(P.seed + "/breakfast")), o); D.many = keep("break|" + P.seed + JSON.stringify(o), () => manyBreakfasts(P.seed, o));
+    const part = (h, a, b) => h.slice(a, b + 1).reduce((x, y) => x + y, 0) / MORNINGS;
+    D.none = [part(D.many.alone, 0, 0), part(D.many.both, 0, 0)]; D.most = [part(D.many.alone, 7, 12), part(D.many.both, 7, 12)]; D.above = part(D.many.alone, P.cap + 1, 12);
+  }
+  if (s === S.NOTES) {
+    D.hotels = Array.from({ length: 6 }, (_, i) => runOf(i ? P.seed + "/hotel/" + (i + 1) : P.seed, {})); let best = -1, at = 0; for (let t = 0; t < NIGHT; t++) { const v = new Set(D.hotels.map(h => h.rows[t].win.key)).size; if (v > best) { best = v; at = t; } }   // a minute with many different jobs
+    D.t = P.t ? P.t - 1 : at;
+    D.all = P.chars * P.ents * ENTRY_BYTES; D.path = P.chars * LEVELS * LEVEL_BYTES;
+  }
+  return D;
+}
+const ENTRY_BYTES = 32, LEVEL_BYTES = 64, LEVELS = 4;      // the paper's sizes and levels
+const bytes = v => (v < 1000 ? v + " bytes" : (v / 1000).toLocaleString("en", { maximumFractionDigits: v < 1e5 ? 1 : 0 }) + " KB");
+
+// --- a small table: rows of texts, the first row as a heading ---
+function table(ctx, pal, x, y, w, cols, rows, o) {
+  const rh = (o && o.rh) || 16;
+  rows.forEach((r, i) => {
+    if (o && o.on === i) box(ctx, x - 3, y, w + 6, rh, pal.sel, pal.accent, 1, 3);
+    r.forEach((c, k) => { const [cx, align] = cols[k]; T(ctx, c, x + cx, y + rh / 2, { size: i ? 11 : 10.5, bold: !i || !k || (o && o.boldCol === k), color: i ? pal.ink : pal.muted, align: align || "left" }); });
+    y += rh; if (!i) seg(ctx, x, y - 0.5, x + w, y - 0.5, pal.edge, 1);
+  });
+  return y;
+}
+
+// Step 1: the list.
+function mList(ctx, pal, D, P, x, y, w, narrow) {
+  const lw = narrow ? w : 404, rx = narrow ? x : x + 420, rw = narrow ? w : w - 420, y0 = y, rh = 40, n = LIST.length;
+  const cyOf = i => y0 + 8 + i * (rh + 4) + rh / 2, x0 = x + 6;
+  seg(ctx, x0, y0, x0, cyOf(n - 1), pal.edge, 1.2, [3, 3]); seg(ctx, x0, y0, x0, cyOf(D.run.at), pal.accent, 3); dot(ctx, x0, y0, 4, pal.accent);
+  D.order.forEach((k, i) => {
+    const [id, f] = LIST[k], cy = cyOf(i), run = i === D.run.at, asked = i <= D.run.at, fact = FACTS.find(q => q[0] === f), bx = x + 20, bw = lw - 20;
+    seg(ctx, x0, cy, bx, cy, run ? pal.accent : pal.edge, run ? 3 : 1.3, asked ? null : [3, 3]);
+    ctx.save(); if (!asked) ctx.globalAlpha = 0.72;
+    box(ctx, bx, cy - rh / 2, bw, rh, run ? pal.accent : pal.face, run ? pal.accent : pal.edge, run ? 2 : 1, 6);
+    const ink = run ? pal.on : pal.ink, sub = run ? pal.on : pal.muted;
+    T(ctx, String(i + 1), bx + 16, cy + 0.5, { size: 13, bold: true, color: sub, align: "center" });
+    T(ctx, ENTRY[id].name, bx + 32, cy - 8, { size: 13.5, bold: true, color: ink, max: bw - 120 });
+    T(ctx, fact ? fact[3] : "Always yes", bx + 32, cy + 9.5, { size: 11.5, color: sub, max: bw - 120 });
+    const ex = bx + bw - 12;
+    if (run) { play(ctx, ex - 66, cy, 5.5, ink); T(ctx, "yes, runs", ex, cy + 0.5, { size: 12, bold: true, color: ink, align: "right" }); }
+    else if (asked) { cross(ctx, ex - 22, cy, 4, pal.warn, 2.2); T(ctx, "no", ex, cy + 0.5, { size: 12, bold: true, color: pal.ink, align: "right" }); }
+    else T(ctx, "not asked", ex, cy + 0.5, { size: 11.5, color: pal.muted, align: "right" });
+    ctx.restore();
+    if (f) HITS.push([bx, cy - rh / 2, bw, rh, () => flipFact(f)]);
+  });
+  let ry = narrow ? cyOf(n - 1) + rh / 2 + 10 : y0 - 6;
+  ry = drawHotel(ctx, pal, narrow ? rx + rw * 0.1 : rx, ry, narrow ? rw * 0.8 : rw, { ...D.w, guest: D.w.guest && "key", phone: D.w.phone, act: D.run.id, beat: 0 }) + 8;
+  ry = para(ctx, "The porter " + DOES[D.run.id] + ".", rx, ry, rw, { size: 13, bold: true, color: pal.ink }) + 6;
+  ry = head(ctx, pal, "Who wins in all 128 situations", rx, ry, rw);
+  D.order.forEach((k, i) => {
+    const cy = ry + 7, v = D.wins[i], bx = rx + 114, bw = rw - 114 - 26;
+    T(ctx, ENTRY[LIST[k][0]].name, rx, cy, { size: 10.5, bold: i === D.run.at, color: i === D.run.at ? pal.ink : pal.muted, max: 110 });
+    box(ctx, bx, cy - 3.5, bw, 7, pal.soft, null, 0, 2); if (v) box(ctx, bx, cy - 3.5, Math.max(1.5, bw * v / 128), 7, i === D.run.at ? pal.accent : pal.edge, null, 0, 2);
+    T(ctx, String(v), rx + rw, cy, { size: 10.5, bold: i === D.run.at, color: pal.ink, align: "right" }); ry += 14.5;
+  });
+  return Math.max(ry, cyOf(n - 1) + rh / 2);
+}
+
+// Steps 2 to 7: the tree on the left, the hotel on the right, the night below.
+const LANES = { [S.TREE]: 0, [S.TICK]: 60, [S.TAGS]: 74, [S.POINT]: 76, [S.EVENT]: 60, [S.FORCE]: 76 };
+function mTree(ctx, pal, D, P, x, y, w, narrow) {
+  const s = P.step, r = D.run ? D.run.rows[D.t] : null, m = r ? r.m : D.m, win = r ? r.win : D.m.win, snap = r ? sceneOf(r) : { ...D.w, guest: D.w.guest && "key", act: win.id, beat: 1 };
+  const bottom = narrow ? 0 : WIDE_H - 4 - LANES[s], lw = narrow ? w : 404, rx = narrow ? x : x + 418, rw = narrow ? w : w - 418;
+  const tree = D.tree || PLAIN, forced = win.key === "forced", idle = !!(r && r.kept);
+  let ty = y, ry = narrow ? y : y - 6;
+  const drawRight = () => {
+    { const hw = narrow ? rw * 0.8 : s === S.TREE ? rw : rw * 0.93; ry = drawHotel(ctx, pal, rx + (rw - hw) / 2, ry, hw, snap) + 6; }
+    const what = (r ? clock(D.t) + "  " : "") + "The porter " + does(win, r ? r.snap : { guest: null }) + ".";
+    T(ctx, what, rx, ry + 7, { size: 12.5, bold: true, color: pal.ink, max: rw }); ry += 20;
+    if (r) ry = factRow(ctx, pal, rx, ry, rw, factsOf(r.snap)) + 4;
+  };
+  if (narrow) { drawRight(); ty = ry + 10; }
+  // the tree
+  const keyItems = treeKey(ctx, pal, { tags: s === S.TAGS && P.tags, more: s === S.TREE ? [[(a, b) => { box(ctx, a - 5, b - 6, 16, 12, pal.soft, pal.edge, 1, 6); T(ctx, "×3", a + 3, b + 0.5, { size: 9.5, bold: true, color: pal.ink, align: "center" }); }, "hangs in 3 groups", 20]]
+    : s === S.TAGS ? [] : [[(a, b) => { box(ctx, a - 5, b - 5, 13, 10, null, pal.muted, 1, 2); for (let q = 0; q < 3; q++) seg(ctx, a - 4 + q * 4, b + 4, a - 1 + q * 4, b - 4, pal.muted, 1); }, "on the way", 18]]  });
+  const treeTop = ty + (forced ? 24 : 0), treeH = narrow ? tree.reduce((n, g) => n + (g.kids ? g.kids.length : 1), 0) * 20 + (tree.length - 1) * GAP : bottom - ty - 22 - (forced ? 24 : 0);
+  if (forced) {
+    const bw = lw; box(ctx, x, ty - 4, bw, 21, mix(pal.mouse, pal.face, 0.22), pal.mouse, 2, 5); chip(ctx, pal, "mouse", x + 5, ty - 1, 15); play(ctx, x + 31, ty + 6.5, 4.5, pal.ink);
+    T(ctx, "Jump onto a chair", x + 41, ty + 7, { size: 11.5, bold: true, color: pal.ink }); T(ctx, "forced: the tree isn't asked", x + bw - 7, ty + 7, { size: 10.5, color: pal.ink, align: "right" });
+  }
+  
+  const L = drawTree(ctx, pal, x, treeTop, lw, treeH, tree, m, {
+    narrow, win: forced ? r.forcedOver : win, down: forced, idle, kept: r && r.kept, cells: s === S.TAGS,
+    links: s === S.TREE ? id => (PLACES_OF[id].length > 1 ? "×" + PLACES_OF[id].length : "") : null, gone: s === S.FORCE && P.forced ? "empty: the event forces the porter" : "empty now",
+  });
+  ty = keyLine(ctx, pal, keyItems, x + 1, L.bottom + (narrow ? 8 : 5), lw);
+  if (s === S.TAGS) { const cw = narrow ? 8 : 9, ex = x + lw - 3; ["D", "U", "C", "S", "K", "N"].forEach((c, i) => T(ctx, c, ex - (6 - i) * cw - (i < 3 ? 4 : 0) + cw / 2 - 0.5, treeTop - 8, { size: 9.5, bold: true, color: pal.muted, align: "center" })); }
+  if (!narrow) drawRight();
+  // the panel under the hotel
+  let py = narrow ? ty + 8 : ry + 2; const px = rx;
+  if (s === S.TREE) {
+    py = para(ctx, "Path: " + GROUPS[win.group].name + " → " + ENTRY[win.id].name, px, py, rw, { size: 12, color: pal.ink }) + 8;
+    py = head(ctx, pal, KINDS + " different entries, hung in " + LEAVES + " places", px, py, rw) + 2;
+    for (const id in PLACES_OF) if (PLACES_OF[id].length > 1) { T(ctx, ENTRY[id].name, px, py + 7, { size: 11.5, bold: id === win.id, color: pal.ink }); py = para(ctx, "in " + listOf(PLACES_OF[id]), px + 112, py, rw - 112, { size: 11.5, color: pal.muted }) + 4; }
+    if (!narrow) for (const [i, a, b] of [[1, 20, 46], [0, 66, 52], [2, 118, 52]]) HITS.push([rx + 40, y - 6 + a * rw / 266, rw - 45, b * rw / 266, () => { state.at = i; update(); }]);
+  }
+  if (s === S.TICK) {
+    const q = D.many, f = v => (v < 10 ? v.toFixed(1) : v.toFixed(0));
+    py = table(ctx, pal, px, py, rw, [[0], [rw - 72, "right"], [rw, "right"]], [["Mean of " + NIGHTS + " nights", "every min.", "when done"], ["Water, highest", f(q.every.peak) + " cm", f(q.done.peak) + " cm"], ["Guest waits", f(q.every.wait) + " min", f(q.done.wait) + " min"], ["Calls missed", f(q.every.missed), f(q.done.missed)], ["Jobs put down", f(q.every.breaks), f(q.done.breaks)]], { rh: 15.5, boldCol: P.every ? 1 : 2 });
+    { const wx = px + textW(ctx, "Jobs put down", 11, true) + 11, wy = py - 7.5; area(ctx, [[wx - 4, wy - 3], [wx + 4, wy - 3], [wx, wy + 3]], pal.ink); }
+  }
+  if (s === S.TAGS) {
+    py = head(ctx, pal, "The porter’s own two facts, in green", px, py, rw) + 1;
+    const half = rw / 2;
+    BITS.forEach(([b, name], i) => { const cx = px + (i < 3 ? 0 : half), cy = py + (i % 3) * 14 + 6, on = !!(m.bits & b); box(ctx, cx, cy - 5, 10, 10, on ? pal.ok : pal.face, on ? pal.ok : pal.edge, 1.4, 2); T(ctx, "DUCSKN"[i], cx + 21, cy + 0.5, { size: 10.5, bold: true, color: on ? pal.ink : pal.muted, align: "center" }); T(ctx, name, cx + 31, cy + 0.5, { size: 10.5, bold: on, color: on ? pal.ink : pal.muted, max: half - 33 }); });
+    py += 44; py = para(ctx, "A filled cell in the tree: the entry allows it.", px, py, rw, { size: 10.5, color: pal.muted }) + 2;
+  }
+  if (s === S.POINT) {
+    const c = g => (g.end < 0 ? "never" : g.end - g.at + 1 + " min"), g = k => D.runs.map(q => c(q.st.guests[k]));
+    py = table(ctx, pal, px, py, rw, [[0], [rw - 78, "right"], [rw, "right"]], [["From bell to done", "wants a key", "is cold"], ...WAYS.map((n, k) => [n, g(0)[k], g(1)[k]])], { rh: 15.5, on: P.way + 1 });
+  }
+  if (s === S.EVENT) {
+    py = head(ctx, pal, "A mouse at each of the " + NIGHT + " minutes", px, py, rw);
+    for (const [k, v, t] of [[0, D.now, "jumps at once"], [1, D.later, "jumps late"], [2, D.never, "doesn't jump"]]) { mouseMark(ctx, pal, px + 6, py + 7, k); T(ctx, t, px + 18, py + 7.5, { size: 11, color: pal.ink }); T(ctx, plural(v, "time"), px + 168, py + 7.5, { size: 11, bold: true, color: pal.ink, align: "right" }); py += 15; }
+  }
+  if (s === S.FORCE) {
+    const q = [D.base, D.offer, D.force], dry = v => (v.st.mendAt < 0 ? "never" : clock(v.st.mendAt)), g = v => { const k = v.st.guests.reduce((a, z) => a + ((z.end < 0 ? NIGHT : z.end) - z.at + 1), 0); return k + " min"; };
+    const cols = [[0], [rw - 104, "right"], [rw - 50, "right"], [rw, "right"]];
+    py = table(ctx, pal, px, py, rw, cols, [["", "no mouse", "offered", "forced"], ["Water, highest", ...q.map(v => v.st.peak + " cm")], ["Leak mended", ...q.map(dry)], ["Two guests take", ...q.map(g)]], { rh: 15.5, boldCol: P.forced ? 3 : 2 });
+  }
+  if (s === S.TREE) return Math.max(py, ty);
+  // the night below
+  let ly = narrow ? Math.max(py, ty) + 10 : bottom; const night = s === S.POINT ? D.run.night : D.night, n = night.len, sc = scale(x, w, n, narrow ? 63 : 84), y1 = ly, lh = 13;
+  if (s === S.TAGS) {
+    const top = Math.max(...D.no.rows.map(q => q.m.count.full)), hh = 37.5, base = ly + 16.5 + hh;          // the bars stay clear of the line of text above them
+    T(ctx, "Full tests", x, ly + 24, { size: 10.5, color: pal.ink, bold: true, max: sc.x0 - x - 4 }); T(ctx, narrow ? "a minute" : "in each minute", x, ly + 38, { size: 10.5, color: pal.muted, max: sc.x0 - x - 4 });
+    let kx = sc.x0; box(ctx, kx, ly, 9, 8, pal.soft, pal.edge, 1, 1); kx += 13; kx += T(ctx, (narrow ? "no tags: " : "without tags: ") + fmt(D.fullNo), kx, ly + 4.5, { size: 10.5, bold: !P.tags, color: pal.ink }) + 14;
+    box(ctx, kx, ly, 9, 8, pal.accent, null, 0, 1); kx += 13; kx += T(ctx, (narrow ? "tags: " : "with tags: ") + fmt(D.fullYes), kx, ly + 4.5, { size: 10.5, bold: P.tags, color: pal.ink }) + 8;
+    T(ctx, "+ " + fmt(D.cmp) + (narrow ? " compared" : " quick comparisons of a tag"), kx, ly + 4.5, { size: 10.5, color: pal.muted });
+    D.no.rows.forEach((q, i) => { const a = q.m.count.full, b = D.yes.rows[i].m.count.full, cx = sc.X(i), cw = sc.cw - 1; box(ctx, cx + 0.5, base - hh * a / top, cw, hh * a / top, pal.soft, pal.edge, 1, 0); ctx.fillStyle = pal.accent; if (P.tags) ctx.fillRect(cx + 0.5, base - hh * b / top, cw, hh * b / top); });
+    seg(ctx, sc.x0, base + 0.5, sc.X(n), base + 0.5, pal.edge, 1); axis(ctx, pal, base + 2, sc, n, narrow ? 20 : 10); cursor(ctx, pal, sc, D.t, ly + 16, base + 0.5); ly = base + 14;
+    T(ctx, String(top), sc.x0 - 4, ly - 14 - hh, { size: 10, color: pal.muted, align: "right" });
+  } else {
+    flags(ctx, pal, ly, sc, night); T(ctx, "Events", x, ly + 6, { size: 10.5, color: pal.muted }); ly += 17;
+    const y2 = ly;
+    if (s === S.TICK) { lane(ctx, pal, x, ly, lh, sc, D.a.rows, { label: narrow ? "each min." : "every minute", bold: P.every, cuts: true }); ly += lh + 3; lane(ctx, pal, x, ly, lh, sc, D.b.rows, { label: narrow ? "when done" : "when done", bold: !P.every }); ly += lh; }
+    if (s === S.POINT) D.runs.forEach((q, k) => { lane(ctx, pal, x, ly, lh, sc, q.rows, { label: narrow ? ["as it is", "boiler 1st", "pointer"][k] : WAYS[k].toLowerCase(), bold: k === P.way }); ly += lh + (k < 2 ? 3 : 0); });
+    if (s === S.EVENT) {
+      lane(ctx, pal, x, ly, lh, sc, D.offer.rows, { label: narrow ? "this night" : "this night", bold: true }); ly += lh + 3;
+      T(ctx, narrow ? "each min." : "each minute", x, ly + 6, { size: 10.5, color: pal.muted, max: sc.x0 - x - 3 }); D.all.offered.forEach((v, i) => mouseMark(ctx, pal, sc.X(i + 0.5), ly + 6, v === 0 ? 0 : v > 0 ? 1 : 2, narrow)); ly += 13;
+    }
+    if (s === S.FORCE) {
+      lane(ctx, pal, x, ly, lh, sc, D.offer.rows, { label: "offered", bold: !P.forced }); ly += lh + 3; lane(ctx, pal, x, ly, lh, sc, D.force.rows, { label: "forced", bold: P.forced }); ly += lh + 3;
+      T(ctx, narrow ? "blocks" : "in the way of", x, ly + 6, { size: 10.5, color: pal.muted }); D.all.over.forEach((g, i) => { if (!g) { dot(ctx, sc.X(i + 0.5), ly + 6, 1, pal.muted); return; } if (narrow) { ctx.fillStyle = pal[g]; ctx.fillRect(sc.X(i) + 0.5, ly + 1, sc.cw - 1, 10); } else T(ctx, MARK[g], sc.X(i + 0.5), ly + 6.5, { size: 10.5, bold: true, color: pal.warn, align: "center" }); }); ly += 12;
+    }
+    axis(ctx, pal, ly + 1, sc, n, narrow ? (n > 40 ? 20 : 10) : 10); cursor(ctx, pal, sc, D.t, y2 - 1, ly + 0.5); ly += 13;
+  }
+  const key = s === S.POINT ? "t5" : s === S.EVENT || s === S.FORCE ? "m" : "t";
+  HITS.push([sc.x0, y1, w - (sc.x0 - x), ly - y1, px_ => { state[key] = clamp(Math.floor((px_ - sc.x0) / sc.cw) + 1, 1, n); update(); }]);
+  return ly;
+}
+function mouseMark(ctx, pal, x, y, k, small) {      // 0: jumps at once, 1: jumps late, 2: doesn't
+  const r = small ? 2.2 : 3.6;
+  if (k === 0) dot(ctx, x, y, r, pal.mouse); else if (k === 1) dot(ctx, x, y, r, pal.face, pal.mouse, small ? 1.2 : 1.8); else seg(ctx, x - r, y, x + r, y, pal.muted, 1.6);
+}
+
+// Step 8: weights that a tuner moves until the order is right.
+const sci = v => { if (v < 1000) return v < 10 ? v.toFixed(1) : String(Math.round(v)); if (v < 1e6) return Math.round(v / 1000) + " thousand"; if (v < 1e9) return (v / 1e6).toFixed(v < 1e7 ? 1 : 0) + " million"; if (v < 1e12) return (v / 1e9).toFixed(v < 1e10 ? 1 : 0) + " billion"; return fmt(v / 1e12) + " trillion"; };
+function mScores(ctx, pal, D, P, x, y, w, narrow) {
+  const lw = narrow ? w : 306, rx = narrow ? x : x + 326, rw = narrow ? w : w - 326, y0 = y, n = P.n, last = D.f ? D.tuned.fixes[D.f - 1] : null;
+  y = head(ctx, pal, "Weights after " + D.f + (D.f === 1 ? " fix" : " fixes") + ", in the wanted order", x, y - 4, lw) + 2;
+  const rh = Math.min(20, 360 / n), lo = Math.log(Math.min(...D.w)), hi = Math.log(Math.max(...D.w)), span = Math.max(hi - lo, 0.5);
+  D.w.forEach((v, i) => {
+    const cy = y + rh / 2, up = last && last.i === i, down = last && last.over === i, bad = i + 1 < n && D.w[i + 1] > v;
+    if (up) box(ctx, x, cy - rh / 2 + 0.5, lw, rh - 1, pal.sel, null, 0, 3);
+    T(ctx, String(i + 1), x + 14, cy, { size: 10.5, color: pal.muted, align: "right" }); T(ctx, OPTIONS[i], x + 20, cy, { size: 10.5, bold: up, color: pal.ink, max: 108 });
+    const bx = x + 130, bw = lw - 130 - 66; box(ctx, bx, cy - 3.5, Math.max(2, 4 + (bw - 4) * (Math.log(v) - lo) / span), 7, up ? pal.accent : pal.edge, null, 0, 2);
+    T(ctx, sci(v), x + lw - 2, cy, { size: 10, color: pal.ink, align: "right" }); y += rh;
+  });
+  let ry = narrow ? y + 10 : y0 - 4;
+  // (a) the share of situations in the wanted order
+  ry = head(ctx, pal, "Situations that come out in the wanted order", rx, ry, rw) + 3;
+  const mx = Math.max(60, Math.ceil(Math.max(D.tuned.fixes.length, 40) / 50) * 50), px0 = rx + 34, px1 = rx + rw - 4, ph = 82, X = f => px0 + (px1 - px0) * f / mx, Y = v => ry + ph - ph * v;
+  for (const v of [0, 0.5, 1]) { seg(ctx, px0, Y(v) + 0.5, px1, Y(v) + 0.5, pal.line, 1); T(ctx, v * 100 + "%", px0 - 4, Y(v), { size: 10, color: pal.muted, align: "right" }); }
+  if (n !== 3) poly(ctx, [...D.share3.map((v, i) => [X(i), Y(v)]), [px1, Y(D.share3[D.share3.length - 1])]], pal.round, 1.6, [4, 3]);
+  poly(ctx, D.share.map((v, i) => [X(i), Y(v)]), pal.accent, 2);
+  dot(ctx, X(D.f), Y(D.share[D.f]), 4.5, pal.accent, pal.bg, 1.5);
+  const lx = X(D.f), right = lx < (px0 + px1) / 2; T(ctx, pct(D.share[D.f]) + " after " + D.f, clamp(lx, px0 + 4, px1 - 4), Y(D.share[D.f]) + (D.share[D.f] > 0.35 ? 15 : -13), { size: 11, bold: true, color: pal.ink, align: right ? "left" : "right" });
+  ry += ph + 3; T(ctx, "0", px0, ry + 6, { size: 10, color: pal.muted, align: "center" }); T(ctx, mx + " fixes", px1, ry + 6, { size: 10, color: pal.muted, align: "right" });
+  { let kx = px0 + 12; poly(ctx, [[kx, ry + 6], [kx + 16, ry + 6]], pal.accent, 2); kx += 20; kx += T(ctx, plural(n, "option"), kx, ry + 6.5, { size: 10.5, color: pal.ink }) + 12; if (n !== 3) { poly(ctx, [[kx, ry + 6], [kx + 16, ry + 6]], pal.round, 1.6, [4, 3]); kx += 20; T(ctx, "3 options", kx, ry + 6.5, { size: 10.5, color: pal.ink }); } }
+  ry += 19;
+  // (b) fixes needed, by the number of options
+  ry = head(ctx, pal, "Fixes needed (mean of " + TUNERS + " tuners)", rx, ry, rw) + 3;
+  const top = Math.max(...D.curve), qh = 62, U = k => px0 + (px1 - px0) * (k - 2) / (OPTIONS.length - 2), V = v => ry + qh - qh * v / top;
+  for (const v of [0, Math.round(top)]) { seg(ctx, px0, V(v) + 0.5, px1, V(v) + 0.5, pal.line, 1); T(ctx, String(v), px0 - 4, V(v), { size: 10, color: pal.muted, align: "right" }); }
+  seg(ctx, U(n), ry - 2, U(n), ry + qh, pal.edge, 1, [2, 2]);
+  poly(ctx, D.curve.map((v, i) => [U(i + 2), V(v)]), pal.accent, 2); poly(ctx, D.flat.map((v, i) => [U(i + 2), V(v)]), pal.boiler, 1.8, [6, 3]);
+  dot(ctx, U(n), V(D.curve[n - 2]), 3.5, pal.accent); dot(ctx, U(n), V(D.flat[n - 2]), 3.5, pal.boiler);
+  { const s1 = fmt(D.curve[n - 2]), al = n > 13 ? "right" : "left", off = n > 13 ? -7 : 7; T(ctx, s1, U(n) + off, Math.max(ry + 1, V(D.curve[n - 2]) - 7), { size: 11, bold: true, color: pal.ink, align: al }); if (V(D.flat[n - 2]) - V(D.curve[n - 2]) > 18) T(ctx, fmt(D.flat[n - 2]), U(n) + off, V(D.flat[n - 2]) - 8, { size: 11, bold: true, color: pal.ink, align: al }); }
+  ry += qh + 3; for (const k of [2, 8, 13, 18, 24]) T(ctx, String(k), U(k), ry + 6, { size: 10, color: pal.muted, align: "center" }); ry += 14;
+  { let kx = px0; poly(ctx, [[kx, ry + 6], [kx + 16, ry + 6]], pal.accent, 2); kx += 20; kx += T(ctx, "weight × amount", kx, ry + 6.5, { size: 10.5, color: pal.ink }) + 12; poly(ctx, [[kx, ry + 6], [kx + 16, ry + 6]], pal.boiler, 1.8, [6, 3]); kx += 20; T(ctx, "weight, if the answer is yes", kx, ry + 6.5, { size: 10.5, color: pal.ink, max: px1 - kx }); }
+  ry += 18;
+  // (c) what only scores can say
+  ry = head(ctx, pal, "Leak or guest? What only scores can say", rx, ry, rw) + 1;
+  const cells = 8, mw = narrow ? 76 : 74, gap = (rw - 14 - 3 * mw) / 2, mh = 60, names = ["a list", "one entry more", "scores"];
+  const pick = [(a, b) => a > 0, (a, b) => a > 4 || (a > 0 && b === 0), (a, b) => a > 0 && a * 5 >= b * 4];
+  names.forEach((nm, k) => {
+    const ox = rx + 14 + k * (mw + gap), cw = mw / cells, ch = mh / cells;
+    for (let a = 0; a < cells; a++) for (let b = 0; b < cells; b++) { const leak = pick[k](a, b), none = !a && !b; ctx.fillStyle = none ? pal.soft : mix(pal[leak ? "leak" : "guest"], pal.face, leak ? 0.62 : 0.3); ctx.fillRect(ox + a * cw, ry + mh - (b + 1) * ch, cw + 0.4, ch + 0.4); }
+    box(ctx, ox, ry, mw, mh, null, pal.edge, 1, 0);
+    const at = [[0.62, 0.45, 0.06, 0], [0.78, 0.45, 0.3, 0.3], [0.72, 0.72, 0.28, 0.22]][k];
+    T(ctx, "L", ox + mw * at[0], ry + mh * at[1], { size: 12, bold: true, color: pal.ink, align: "center" }); if (k) T(ctx, "G", ox + mw * at[2], ry + mh * at[3], { size: 12, bold: true, color: pal.ink, align: "center" }); else T(ctx, "G", ox - 0.5 + cw / 2, ry + mh * 0.45, { size: 10, bold: true, color: pal.ink, align: "center" });
+    T(ctx, nm, ox + mw / 2, ry + mh + 8, { size: 10.5, color: pal.ink, align: "center" });
+  });
+  ctx.save(); ctx.translate(rx + 5, ry + mh / 2); ctx.rotate(-Math.PI / 2); setFont(ctx, 10); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = pal.muted; ctx.fillText("wait →", 0, 0); ctx.restore();
+  ry += mh + 15; T(ctx, "to the right: deeper water; upwards: a longer wait", rx + 14, ry + 6, { size: 10.5, color: pal.muted, max: rw - 14 }); ry += 13;
+  return Math.max(y, ry);
+}
+
+// Step 9: breakfast.
+function room(ctx, pal, x, y, w, D, P, both) {
+  const k = w / ROOM[0], h = ROOM[1] * k, X = a => x + a * k, Y = b => y + b * k;
+  ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, 5); ctx.clip(); ctx.fillStyle = pal.wall; ctx.fillRect(x, y, w, h);
+  if (both && P.moment) { ctx.beginPath(); ctx.arc(X(DESK_AT[0]), Y(DESK_AT[1]), FAR * k, 0, 2 * Math.PI); ctx.moveTo(X(DESK_AT[0]) + NEAR * k, Y(DESK_AT[1])); ctx.arc(X(DESK_AT[0]), Y(DESK_AT[1]), NEAR * k, 0, 2 * Math.PI, true); ctx.fillStyle = mix(pal.round, pal.wall, 0.2); ctx.fill(); for (const r of [NEAR, FAR]) { ctx.beginPath(); ctx.arc(X(DESK_AT[0]), Y(DESK_AT[1]), r * k, 0, 7); ctx.strokeStyle = pal.round; ctx.lineWidth = 1.3; ctx.setLineDash([4, 3]); ctx.stroke(); ctx.setLineDash([]); } }
+  for (const ty of [0.95, 2.7, 4.45]) for (const tx of [2.6, 5.6, 8.6]) box(ctx, X(tx) - 9, Y(ty) - 9, 18, 18, pal.wood, pal.wood2, 1, 4);
+  box(ctx, X(10.9) - 8, Y(2.7) - 10, 16, 20, pal.wood, pal.wood2, 1, 4);
+  box(ctx, X(0.35), Y(1.6), 0.6 * k, 2.2 * k, pal.wood2, null, 0, 3);
+  ctx.restore(); box(ctx, x + 0.5, y + 0.5, w - 1, h - 1, null, pal.edge, 1, 5);
+  dot(ctx, X(0.3) + 1, Y(2.7), 6, pal.coat, pal.lamp, 1.5);
+  D.one.g.forEach((g, i) => {
+    const [a, b] = SEATS[g.seat], scene = both ? g.why === "scene" : g.drawn, cx = X(a), cy = Y(b);
+    if (scene) { const dx = X(1.1) - cx, dy = Y(DESK_AT[1]) - cy, l = Math.hypot(dx, dy); if (l > 24) { const ux = dx / l, uy = dy / l; seg(ctx, cx + ux * 11, cy + uy * 11, cx + ux * 24, cy + uy * 24, pal.warn, 2); area(ctx, [[cx + ux * 29, cy + uy * 29], [cx + ux * 22 - uy * 4, cy + uy * 22 + ux * 4], [cx + ux * 22 + uy * 4, cy + uy * 22 - ux * 4]], pal.warn); } }
+    guestMark(ctx, pal, cx, cy, scene ? "scene" : both ? g.why : "calm");
+  });
+  return y + h;
+}
+function guestMark(ctx, pal, x, y, why) {
+  if (why === "scene") { dot(ctx, x, y, 8.5, pal.warn); T(ctx, "!", x, y + 0.5, { size: 13, bold: true, color: pal.bg, align: "center" }); return; }
+  dot(ctx, x, y, 7.5, pal.gown, why === "calm" ? pal.edge : pal.warn, why === "calm" ? 1.2 : 1.8);
+  if (why === "moment") cross(ctx, x, y, 3, "#8a2a22", 1.8); if (why === "full") { seg(ctx, x - 3.4, y - 1.8, x + 3.4, y - 1.8, "#8a2a22", 1.8); seg(ctx, x - 3.4, y + 1.8, x + 3.4, y + 1.8, "#8a2a22", 1.8); }
+}
+function hist(ctx, pal, x, y, w, h, a, colour, top) {
+  const n = a.length, bw = (w - 4) / n; seg(ctx, x, y + h + 0.5, x + w, y + h + 0.5, pal.edge, 1);
+  a.forEach((v, i) => { const bh = (h - 13) * v / top, cx = x + 2 + (i + 0.5) * bw; if (v) box(ctx, cx - bw * 0.4, y + h - Math.max(1, bh), bw * 0.8, Math.max(1, bh), colour, null, 0, Math.min(2, bh / 2)); const s = v ? pct(v / MORNINGS) : ""; if (v / MORNINGS >= 0.01 || (v && w > 300 && bw > 24)) T(ctx, v / MORNINGS < 0.01 ? "<1%" : Math.round(100 * v / MORNINGS) + "%", cx, y + h - Math.max(1, bh) - 7, { size: 10, color: pal.ink, align: "center" }); T(ctx, String(i), cx, y + h + 8, { size: 10.5, color: pal.muted, align: "center" }); });
+  return y + h + 15;
+}
+function mCrowd(ctx, pal, D, P, x, y, w, narrow) {
+  const pw = narrow ? w : (w - 20) / 2, top = Math.max(...D.many.alone, ...D.many.both), y0 = y;
+  let end = 0;
+  const panel = (px, py, both) => {
+    const n = both ? D.one.both : D.one.alone, h = both ? D.many.both : D.many.alone;
+    py = head(ctx, pal, (both ? (P.moment ? "With both checks: " : "With the count alone: ") : "The draw alone: ") + (n ? plural(n, "guest") + (n === 1 ? " makes" : " make") + " a scene" : "nobody makes a scene"), px, py, pw) + 1;
+    py = room(ctx, pal, px, py, pw, D, P, both) + 7;
+    if (narrow && !both) py += 2;
+    if (narrow && both) py = roomKey(px, py, pw) + 4;
+    if (!narrow) py += 19;
+    py = head(ctx, pal, "Scenes at a time, in " + fmt(MORNINGS) + " breakfasts", px, py, pw);
+    py = hist(ctx, pal, px, py, pw, narrow ? 84 : 100, h, both ? pal.round : pal.quiet, top) + 3;
+    T(ctx, "Nobody: " + pct(D.none[both ? 1 : 0]) + "  ·  7 or more of 12: " + (D.most[both ? 1 : 0] ? pct(D.most[both ? 1 : 0]) : "never"), px, py + 7, { size: 11.5, bold: true, color: pal.ink, max: pw });
+    return py + 16;
+  };
+  const roomKey = (kx, ky, kw) => keyLine(ctx, pal, [[(a, b) => { ctx.save(); ctx.translate(a, b); ctx.scale(0.75, 0.75); guestMark(ctx, pal, 0, 0, "scene"); ctx.restore(); }, "makes a scene", 16], ...(P.moment ? [[(a, b) => { ctx.save(); ctx.translate(a, b); ctx.scale(0.8, 0.8); guestMark(ctx, pal, 0, 0, "moment"); ctx.restore(); }, "drawn, but too near or too far", 16]] : []), [(a, b) => { ctx.save(); ctx.translate(a, b); ctx.scale(0.8, 0.8); guestMark(ctx, pal, 0, 0, "full"); ctx.restore(); }, "drawn, but " + (P.cap === 1 ? "one is" : P.cap + " are") + " already at it", 16], ...(P.moment ? [[(a, b) => box(ctx, a - 5, b - 5, 11, 10, mix(pal.round, pal.wall, 0.3), pal.round, 1, 2, [2, 2]), "suits the moment", 16]] : [])], kx, ky, kw);
+  end = panel(x, y, false);
+  if (narrow) end = panel(x, end + 12, true); else { panel(x + pw + 20, y0, true); roomKey(x, y0 + 18 + ROOM[1] * pw / ROOM[0] + 5, w); }
+  return end;
+}
+
+// Step 10: one tree, six porters, and what they have to remember.
+function mNotes(ctx, pal, D, P, x, y, w, narrow) {
+  const lw = narrow ? w : 372, rx = narrow ? x : x + 388, rw = narrow ? w : w - 388, y0 = y, rowsAt = D.hotels.map(h => h.rows[D.t]);
+  y = head(ctx, pal, "One tree for all porters: " + NODES + " entries", x, y - 4, lw) + 6;
+  const none = { trace: new Map(), win: null, bits: 0 }, L = drawTree(ctx, pal, x, y, lw, narrow ? 280 : 276, PLAIN, none, { narrow, win: null, idle: true, plain: true });
+  const badge = (cx, cy, i) => { dot(ctx, cx, cy, 6.5, pal.accent); T(ctx, String(i + 1), cx, cy + 0.5, { size: 10, bold: true, color: pal.on, align: "center" }); };
+  const at = new Map(); rowsAt.forEach((r, i) => at.set(r.win.key, [...(at.get(r.win.key) || []), i])); for (const [key, a] of at) { const p = L.place.get(key); a.forEach((i, k) => badge(p.x + p.w - 9 - (a.length - 1 - k) * 15, p.y, i)); }
+  y = L.bottom + 4;
+  let ry = narrow ? y + 8 : y0 - 4;
+  ry = head(ctx, pal, "Six porters at " + clock(D.t) + ", with their notes", rx, ry, rw) + 3;
+  rowsAt.forEach((r, i) => {
+    const g = GROUPS[r.win.group], h = 38; badge(rx + 7, ry + h / 2 - 2, i);
+    let since = D.t; while (since > 0 && D.hotels[i].rows[since - 1].win.key === r.win.key) since--;
+    const cells = [["Porter", "awake"], [g.name, "says yes"], [ENTRY[r.win.id].name, "since " + clock(since)]], a0 = 10 + Math.ceil(textW(ctx, "Porter", 11, true)), wd = [a0, 60, rw - 20 - a0 - 60 - 8]; let cx = rx + 20;
+    cells.forEach(([a, b], k) => { box(ctx, cx, ry, wd[k], h - 5, k === 1 ? mix(pal[r.win.group], pal.face, 0.2) : pal.face, k === 1 ? pal[r.win.group] : pal.edge, 1.2, 4); T(ctx, a, cx + 6, ry + 10.5, { size: 11, bold: true, color: pal.ink, max: wd[k] - 9 }); T(ctx, b, cx + 6, ry + 24, { size: 10.5, color: pal.muted, max: wd[k] - 9 }); cx += wd[k] + 4; });
+    ry += h;
+  });
+  ry = para(ctx, "When a job ends, its notes go too. What must last longer needs a place outside the tree.", rx, ry + 2, rw, { size: 11, color: pal.muted });
+  // the bill
+  y = Math.max(y, ry) + (narrow ? 8 : 4);
+  y = head(ctx, pal, "Memory for " + plural(P.chars, "character") + " and a tree of " + plural(P.ents, "entry").replace("entrys", "entries"), x, y, w) + 3;
+  const top = Math.max(D.all, D.path), bx = narrow ? x : x + 168, bw = narrow ? w - 66 : w - 168 - 74;
+  for (const [nm, v, how, c] of [["Notes on every entry", D.all, P.chars + " × " + P.ents + " × " + ENTRY_BYTES + " bytes", pal.quiet], ["Notes on what runs", D.path, P.chars + " × " + LEVELS + " levels × " + LEVEL_BYTES + " bytes", pal.accent]]) {
+    if (narrow) { T(ctx, nm + ": " + how, x, y + 6, { size: 11, color: pal.ink, max: w }); y += 15; } else T(ctx, nm, x, y + 9, { size: 11.5, bold: true, color: pal.ink, max: 160 });
+    const len = Math.max(2, bw * v / top); box(ctx, bx, y + 1, len, 16, c, null, 0, 3); T(ctx, bytes(v), bx + len + 6, y + 9.5, { size: 11.5, bold: true, color: pal.ink });
+    if (!narrow) { const iw = textW(ctx, how, 10.5) + 14; if (len > iw) T(ctx, how, bx + 8, y + 9.5, { size: 10.5, color: c === pal.accent ? pal.on : themeName() === "dark" ? "#101216" : "#ffffff" }); else T(ctx, how, bx + len + 16 + textW(ctx, bytes(v), 11.5, true), y + 9.5, { size: 10.5, color: pal.muted }); }
+    y += 21;
+  }
+  return y;
+}
+
+const MAIN = [mList, mTree, mTree, mTree, mTree, mTree, mTree, mScores, mCrowd, mNotes];
+const WIDE_H = 414;
+function draw(canvas, P, o) {
+  const t1 = performance.now(), pal = palette(), narrow = !!o.narrow, width = narrow ? 372 : 700, s = P.step, D = derive(P);
+  const pad = narrow ? 6 : 10;
+  const go = ctx => {
+    LABELS.length = 0; MARKS.length = 0; HITS.length = 0;
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const what = [() => ORDERS[P.ord][0] + ", " + plural(D.run.asked, "question") + " asked", () => "The porter is " + PLACE_NAME[P.at], () => (P.every ? "Asks at every minute" : "Asks when a job is done"), () => "This minute: " + plural((P.tags ? D.yes : D.no).rows[D.t].m.count.full, "full test"),
+      () => "The list " + ["as it is", "with Boiler first", "with a pointer"][P.way], () => "Mouse at " + clock(D.at) + ", entry for " + P.win + " min", () => "Mouse at " + clock(D.at) + ", " + (P.forced ? "forced" : "offered"), () => P.n + " options, " + D.f + " of " + D.tuned.fixes.length + " fixes", () => "Chance " + P.p + "%, at most " + P.cap, () => "Six porters, one tree"][s]();
+    const seeded = what + (s < S.TICK ? "" : " · " + (s >= S.SCORES ? "seed" : "night") + " “" + P.seed + "”");      // left out when it doesn't fit; the field “Seed” shows it too
+    T(ctx, textW(ctx, seeded, 12, true) < width * 0.72 ? seeded : what, pad, 12, { size: 12, bold: true, color: pal.ink, max: width * 0.72 });
+    T(ctx, "step " + (s + 1) + " of " + STEPS.length, width - pad, 12, { size: 12, color: pal.muted, align: "right", max: width * 0.26 });
+    return MAIN[s](ctx, pal, D, P, pad, 31, width - 2 * pad, narrow);
+  };
+  canvas.width = width; canvas.height = narrow ? 1800 : WIDE_H;
+  const height = go(canvas.getContext("2d"));
+  if (narrow) { canvas.height = Math.ceil(clamp(height + 10, 200, 1800)); go(canvas.getContext("2d")); }   // measured once, then drawn at its own height
+  return { D, ms: performance.now() - t1, bottom: height };
+}
+function drawMini(canvas, seedText) {
+  const pal = palette(), r = runOf(seedText, {}), night = nightOf(seedText); canvas.width = 440; canvas.height = 52;
+  const ctx = canvas.getContext("2d"); ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 440, 52);
+  const sc = scale(6, 428, NIGHT, 0); flags(ctx, pal, 4, sc, night); lane(ctx, pal, 6, 23, 20, sc, r.rows, {});
+  return r;
+}
+
+// ---------------------------------------------------------------------------
+// Words. Every number in them comes from the current state.
+// ---------------------------------------------------------------------------
+const nm = id => "“" + ENTRY[id].name + "”";
+const minutes = n => plural(n, "minute");
+const fixes = n => fmt(n) + (n === 1 ? " fix" : " fixes");
+const mean = v => (v === 0 ? "none" : v < 10 ? v.toFixed(1) : fmt(v));
+const guestTime = q => q.st.guests.reduce((a, g) => a + (g.end < 0 ? NIGHT : g.end) - g.at + 1, 0);
+function harmOf(D) {                     // what the forced jump costs, against a night without a mouse
+  const a = D.base.st, f = D.force.st, out = [];
+  if (f.peak > a.peak) out.push("the water rises to " + f.peak + " cm instead of " + a.peak);
+  if (f.mendAt !== a.mendAt) out.push("the leak is mended at " + (f.mendAt < 0 ? "no time before 3:00" : clock(f.mendAt)) + " instead of " + clock(a.mendAt));
+  if (guestTime(D.force) > guestTime(D.base)) out.push("the two guests take " + minutes(guestTime(D.force)) + " instead of " + guestTime(D.base));
+  return listOf(out);
+}
+const TEXT = [
+  (P, D) => "A night porter in a small hotel has " + LIST.length + " jobs in an order of importance, and each asks one question that can only be answered with yes or no. The porter asks from the top and does the first job that says yes, so nothing below it is asked. "
+    + (P.ord === 2 ? "Here " + nm("read") + " stands at the top and always says yes, so in all 128 situations nothing else ever runs." : "Here that is " + nm(D.run.id) + ", after " + plural(D.run.asked, "question") + ". A job far down wins only when everything above it says no."),
+  (P, D) => "Some jobs take steps: to answer the phone, the porter must first be at the desk, so the list becomes a tree. A group, such as Phone, does nothing itself: it asks its own entries from the top and says yes if one of them does. The same entry can hang in several groups, as “Go to the desk” does in " + PLACES_OF.goDesk.length + ", and for that reason the paper calls its tree a graph. "
+    + "Here " + GROUPS[D.m.win.group].name + " is the first group to say yes, with " + nm(D.m.win.id) + ".",
+  (P, D) => (P.every ? "The porter walks down the tree again at every minute, and anything more important that says yes interrupts what is running. That puts down " + plural(D.a.st.breaks, "job") + " in this night, so the price is that jobs are done in pieces."
+    : "Here the porter asks the tree only when a job is finished, so whatever happens in between has to wait. No job is ever put down that way.")
+    + " The leak starts at " + clock(D.a.st.leakAt) + ", and the water rises to " + D.a.st.peak + " cm if the porter asks at every minute, and to " + D.b.st.peak + " cm if only when a job is done. Over " + NIGHTS + " nights the means are " + D.many.every.peak.toFixed(1) + " and " + D.many.done.peak.toFixed(1) + " cm.",
+  (P, D) => "Nearly every entry depends on the same two facts: where the porter is, and what the porter knows of a guest. So each entry can carry a tag of six cells, and comparing it with the porter's own two is one quick step. Only entries that fit get their full test. "
+    + "With the tags this hour takes " + fmt(D.fullYes) + " full tests instead of " + fmt(D.fullNo) + ", at the price of " + fmt(D.cmp) + " comparisons, which pays once a full test costs more than " + breakEven(D).toFixed(1) + " of them.",
+  (P, D) => "The boiler goes out twice while a guest waits: the first guest wants a key and should be served before the boiler, the second is cold and needs the boiler first. "
+    + ["In the list as it is, Guest stands above Boiler, so the porter says sorry to the cold guest until the end, and the boiler stays out. An extra entry that only points to the boiler would help, which the paper calls an impulse.",
+      "With Boiler above Guest for good, the cold guest is helped, but the first guest is done after " + minutes(D.runs[1].st.guests[0].end - D.runs[1].st.guests[0].at + 1) + " instead of " + (D.runs[0].st.guests[0].end - D.runs[0].st.guests[0].at + 1) + ". An extra entry that only points to the boiler would help both, which the paper calls an impulse.",
+      "One extra entry above Guest solves it: it tests for a cold guest and only points to the Boiler group further down, which then runs in its place. Both guests get the right order, and the rest of the list stays as it was. The paper calls such an entry an impulse."][P.way],
+  (P, D) => "A mouse runs past, and the event itself decides nothing: it adds one entry to the tree at a fixed place, below Leak and Guest, and takes it away after " + minutes(P.win) + ". Until then the entry is asked like any other. "
+    + (D.late === 0 ? "At " + clock(D.at) + " nothing above it says yes, so the porter jumps." : D.late > 0 ? "At " + clock(D.at) + " " + GROUPS[D.offer.rows[D.at].win.group].name + " comes first, and the porter jumps only " + minutes(D.late) + " later." : "At " + clock(D.at) + " the porter " + does(D.offer.rows[D.at].win, D.offer.rows[D.at].snap) + ", which is more important, and doesn't jump at all.")
+    + " A mouse at any of the " + NIGHT + " minutes makes the porter jump at once in " + D.now + " cases, late in " + D.later + " and never in " + D.never + (P.win > 3 && D.later ? "; a long offer brings late jumps, when the mouse is long gone." : "."),
+  (P, D) => {
+    const g = D.all.over[D.at], harm = harmOf(D);
+    return "The same mouse can come in two ways: offered as an entry in the tree, or forced, when the event itself makes the porter jump at once. "
+      + (g ? "At " + clock(D.at) + (D.base.rows[D.at].win.group === g ? " the porter " + does(D.base.rows[D.at].win, D.base.rows[D.at].snap) + ", and a forced jump drops that" : " nothing more important runs yet, but a minute later comes the " + g + ", and a forced jump is still going on then") + (harm ? ": " + harm + "." : ".") : "At " + clock(D.at) + " nothing more important runs, so both ways do the same.")
+      + " In " + D.over + " of the " + NIGHT + " minutes a forced jump gets in the way of a leak or a guest. The event could test for those itself, but then its code has to know everything that is more important, and be changed with every new entry.";
+  },
+  (P, D) => "The other way is to let every option give a number, and the highest wins; here it is a weight times an amount, such as how deep the water is. A simple tuner looks at one situation after another and raises a weight whenever the wrong option wins, until " + STREAK + " in a row are right. "
+    + (P.n === 3 ? "With 3 options that takes " + fixes(D.tuned.fixes.length) : "With 3 options that takes " + fixes(D.three.fixes.length) + ", with " + P.n + " it takes " + fmt(D.tuned.fixes.length)) + "; with yes or no instead of amounts, " + P.n + " options take " + mean(D.flat[P.n - 2]) + " on average. But scores can say what one entry in a list can't: that a puddle may wait when the guest has waited long.",
+  (P, D) => "At breakfast the coffee machine breaks, and each of " + GUESTS + " guests has a chance of " + P.p + "% to make a scene at the desk. On the right, each guest whose draw says yes first checks " + (P.moment ? "the moment, here not too near the desk and not too far, and then " : "") + (P.cap === 1 ? "that nobody is already at it. " : "that fewer than " + P.cap + " are already at it. ")
+    + "In " + fmt(MORNINGS) + " breakfasts " + (D.above ? "the draw alone goes over that limit in " + pct(D.above) + ", the checks never do. " : "neither goes over that limit. ")
+    + (pct(D.none[1]) !== pct(D.none[0]) ? "The checks cost something too: nobody makes a scene in " + pct(D.none[1]) + " instead of " + pct(D.none[0]) + (P.p < 100 ? ", and a higher chance makes that rarer while the limit still holds." : ".") : "Nobody makes a scene in " + pct(D.none[0]) + ", with the checks or without."),
+  (P, D) => "Six porters work in six hotels, and all of them use the same tree. A porter keeps notes only on the path that is running, so they grow with the depth of the tree and not with the number of its entries. "
+    + "For " + plural(P.chars, "character") + " and " + P.ents + " entries that is " + bytes(D.path) + " instead of " + bytes(D.all) + (P.chars === 100 && P.ents === 60 ? ", which is the paper's own example" : D.path > D.all ? ", so with so few entries it costs more" : "") + ". What has to last longer, such as when the last round was, needs a place outside the tree.",
+];
+const SHORT = [
+  (P, D) => (P.ord === 2 ? "“Read the paper” always says yes, so nothing else ever runs." : nm(D.run.id) + " says yes after " + plural(D.run.asked, "question") + "; the rest isn't asked."),
+  (P, D) => GROUPS[D.m.win.group].name + " says yes, because its entry " + nm(D.m.win.id) + " does.",
+  (P, D) => (D.b.st.peak <= D.a.st.peak ? "In this night the porter is free just in time, so the water stays low both ways." : P.every ? "The leak interrupts at once: " + D.a.st.peak + " cm of water, against " + D.b.st.peak + " when asked only between jobs." : "Asked only between jobs, the leak waits: " + D.b.st.peak + " cm of water instead of " + D.a.st.peak + "."),
+  (P, D) => fmt(D.fullYes) + " full tests with the tags, " + fmt(D.fullNo) + " without, in one hour.",
+  (P, D) => ["The cold guest gets only words, and the boiler stays out.", "The cold guest is helped, but now every guest waits for the boiler.", "A cold guest puts the boiler first; other guests still come before it."][P.way],
+  (P, D) => "At " + clock(D.at) + (D.late === 0 ? " nothing above it says yes, and the porter jumps." : D.late > 0 ? " the porter is busy, and jumps " + minutes(D.late) + " late." : " something more important runs, and the porter stays."),
+  (P, D) => { const g = D.all.over[D.at], a = D.base.st, f = D.force.st; return !g ? "At " + clock(D.at) + " nothing more important runs, so forcing changes nothing." : g === "leak" ? "Forced, the jump beats the leak: " + f.peak + " cm of water instead of " + a.peak + "." : "Forced, the jump beats the guest, who has to wait longer."; },
+  (P, D) => "The wanted order takes " + fixes(D.three.fixes.length) + " with 3 options" + (P.n === 3 ? "." : ", " + fmt(D.tuned.fixes.length) + " with " + P.n + "."),
+  (P, D) => (D.above ? "The draw alone goes over " + P.cap + " in " + pct(D.above) + " of breakfasts, the checks never." : "At this chance neither way goes over " + P.cap + "."),
+  (P, D) => bytes(D.path) + " of notes instead of " + bytes(D.all) + (D.path > D.all ? ": a small tree gains nothing." : ", because only the running path is kept."),
+];
+
+// ---------------------------------------------------------------------------
+// Side panel: legend and inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 56; c.height = 36; c.style.width = "28px"; c.style.height = "18px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2); draw_(ctx, pal); li.append(c, el("span", text)); return li;
+}
+function renderSide(D) {
+  const box_ = $("side"), s = state.step, P = state;
+  box_.textContent = ""; box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend"), add = (fn, text) => lg.append(legendItem(fn, text));
+  if (s <= S.FORCE || s === S.NOTES) {
+    if (s < S.NOTES) { add((c, pal) => cross(c, 14, 9, 4, pal.warn), "Says no"); add((c, pal) => { box(c, 3, 2, 22, 14, pal.accent, null, 0, 4); play(c, 14, 9, 4.5, pal.on); }, "Says yes and runs"); add((c, pal) => seg(c, 3, 9, 25, 9, pal.accent, 3), "The way that was asked"); add((c, pal) => seg(c, 3, 9, 25, 9, pal.edge, 1.3, [3, 3]), "Not asked"); }
+    if (s === S.TAGS) { add((c, pal) => lock(c, 14, 9, pal.muted), "Ruled out by its tag"); add((c, pal) => box(c, 10, 4, 8, 11, pal.ok, pal.ok, 1.4, 2), "Allowed, and so now"); add((c, pal) => box(c, 10, 4, 8, 11, pal.edge, pal.edge, 1, 2), "Allowed, not so now"); add((c, pal) => box(c, 10, 4, 8, 11, pal.face, pal.ok, 1.4, 2), "So now, not allowed"); }
+    if (s > S.LIST) for (const id of ORDER) add((c, pal) => chip(c, pal, id, 6, 1.5, 15), GROUPS[id].name);
+    if (s >= S.TICK && s <= S.FORCE && s !== S.TAGS) { add((c, pal) => { box(c, 3, 3, 22, 12, mix(pal.quiet, pal.face, 0.08), pal.quiet, 1, 2); for (let q = 0; q < 5; q++) seg(c, 4 + q * 4, 14, 9 + q * 4, 4, pal.quiet, 1); }, "On the way"); add((c, pal) => area(c, [[9, 5], [19, 5], [14, 12]], pal.ink), "A job is put down"); }
+    if (s === S.POINT) add((c, pal) => { poly(c, [[3, 4], [22, 4], [22, 14], [10, 14]], pal.accent, 2); area(c, [[6, 14], [11, 11], [11, 17]], pal.accent); }, "The pointer");
+    if (s === S.EVENT || s === S.FORCE) add((c, pal) => chip(c, pal, "mouse", 6, 1.5, 15), "The mouse's entry");
+    if (s === S.EVENT) [["Jumps at once", 0], ["Jumps late", 1], ["Doesn't jump", 2]].forEach(([t, k]) => add((c, pal) => mouseMark(c, pal, 14, 9, k), t));
+    if (s === S.NOTES) add((c, pal) => { dot(c, 14, 9, 7, pal.accent); T(c, "1", 14, 9.5, { size: 10, bold: true, color: pal.on, align: "center" }); }, "A porter");
+  }
+  if (s === S.SCORES) { add((c, pal) => seg(c, 3, 9, 25, 9, pal.accent, 2), "Weight × amount"); add((c, pal) => seg(c, 3, 9, 25, 9, pal.round, 1.6, [4, 3]), "3 options"); add((c, pal) => seg(c, 3, 9, 25, 9, pal.boiler, 1.8, [6, 3]), "Weight, yes or no"); add((c, pal) => { c.fillStyle = mix(pal.leak, pal.face, 0.62); c.fillRect(3, 3, 22, 12); }, "Leak first"); add((c, pal) => { c.fillStyle = mix(pal.guest, pal.face, 0.3); c.fillRect(3, 3, 22, 12); }, "Guest first"); }
+  if (s === S.CROWD) { add((c, pal) => guestMark(c, pal, 14, 9, "scene"), "Makes a scene"); add((c, pal) => guestMark(c, pal, 14, 9, "calm"), "Stays calm"); if (P.moment) add((c, pal) => guestMark(c, pal, 14, 9, "moment"), "Drawn, wrong moment"); add((c, pal) => guestMark(c, pal, 14, 9, "full"), "Drawn, limit reached"); }
+  box_.append(lg);
+  const p = t => box_.append(el("p", t));
+  if (s === S.LIST) p("Click a job in the picture, or a fact below it, to change the answer. The first yes rule is the paper's “prioritized-list”; the porter and the jobs are this page's own.");
+  if (s === S.TREE) p("What happens when a group has nothing to run isn't in the paper. Here the porter goes on to the next group.");
+  if (s === S.TICK) p("One tick of this story is a minute. A job takes a few of them, and the seed moves the events. " + NIGHTS + " other nights are counted, and in " + D.many.worse + " of them the water rises higher when the porter asks only between jobs.");
+  if (s === S.TAGS) p("The paper's tag has the same shape: driver, passenger or on foot, and seeing a target, knowing of one or knowing of none. The numbers here are this page's: the paper gives none for the saving.");
+  if (s === S.POINT) p("The paper's own case: fight rather than get into a vehicle nearby, unless the player sits in it. Its list has three lines: the impulse, the fight, the vehicle.");
+  if (s === S.EVENT) p("In Halo 2 the entry stays for one or two seconds. This page counts in minutes of the story, so 2 minutes stand for that, and longer offers are its own experiment.");
+  if (s === S.FORCE) p("What is lost is this page's rule: let go of the pipe and the mending starts over, and so does a talk that is cut short. The paper gives the reason in words: a decision isn't well thought out unless the whole tree has been asked.");
+  if (s === S.SCORES) p("Isla writes that tuning numbers to get an exact order is feasible for two or three choices, “but when there are twenty or more it is almost impossible”. That is about people. This tuner is a program and does get there, but its work grows quickly. A list needs " + P.n + " decisions: one place for each option. Someone who knows that the amounts stay between " + LOW + " and 1 could also make every weight " + (1 / LOW) + " times the next, but that is the list again, written in numbers.");
+  if (s === S.CROWD) p("Max Dyckhoff describes these checks for Halo 3, and thinks that the limit was one on normal and three on legendary. The chance, the distances and the breakfast are this page's.");
+  if (s === S.NOTES) p("The paper's figures: 100 characters, 60 entries of 32 bytes, against 4 levels of 64 bytes. It calls them about 192K and about 25K. This page's own tree has " + NODES + " entries, with the porter and the groups, on 3 levels.");
+  if (!P.inside) return;
+  box_.append(el("h3", "Inside"));
+  const traceText = (m, tree) => tree.map(n => { const a = m.trace.get(n.id), w = a ? { no: "no", yes: "yes", tag: "ruled out by tag", off: "empty" }[a.a] : "not asked"; return n.name + ": " + w + (a && a.why ? " (" + a.why + ")" : ""); }).join("; ") + ".";
+  if (s === S.LIST) p("Wins by place in the list, over all 128 combinations of the seven facts: " + D.wins.join(", ") + ". With facts that are independent and yes half of the time, each place wins half as often as the one above.");
+  if (s === S.TREE) { const w = treeWins(); p(traceText(D.m, PLAIN)); p("Wins over 128 combinations of facts at each of 3 places, " + 3 * 128 + " in all: " + ORDER.flatMap(g => GROUPS[g].kids.map(k => [g, k.id])).map(([g, k]) => GROUPS[g].name + " → " + ENTRY[k].name + " " + (w.get(g + "/" + k) || 0)).join("; ") + "."); }
+  if (s >= S.TICK && s <= S.FORCE) {
+    p("At " + clock(D.t) + ": " + (D.run.rows[D.t].win.key === "forced" ? "the event forces the porter to jump, and the tree isn't asked. What it would have said: " : "") + traceText(D.run.rows[D.t].m, D.tree));
+    const night = s === S.POINT ? D.run.night : D.night;
+    p("The events of the night: " + night.events.map(e => clock(e.t) + " " + ({ phone: "phone, a call of ", round: "round due, ", guest: "guest, a talk of ", boiler: "boiler out, ", leak: "leak, ", cat: "cat outside" })[e.what] + (e.n ? minutes(e.n) : "")).join("; ") + ". Dirty shoes: " + minutes(night.shoes) + " of work.");
+    if (s === S.TAGS) p("Tests per minute, without and with tags: " + D.no.rows.map((r, i) => r.m.count.full + "/" + D.yes.rows[i].m.count.full).join(" ") + ".");
+    else p("The jobs, minute by minute: " + D.run.rows.reduce((a, r) => { const l = a[a.length - 1]; if (l && l[0] === r.win.id) l[2] = r.t; else a.push([r.win.id, r.t, r.t]); return a; }, []).map(([id, a, b]) => clock(a) + (b > a ? "–" + clock(b).slice(2) : "") + " " + ENTRY[id].name).join("; ") + ".");
+  }
+  if (s === S.SCORES) {
+    p("A situation: three options want to run at once, drawn at random, each with an amount from " + LOW + " to 1. The wanted one is the highest in the list. Weights start between 1 and 10. When the wrong option wins, the weight of the wanted one is raised until it wins there by 5%. The tuner stops after " + STREAK + " right situations in a row. The two curves are the mean of " + TUNERS + " tuners.");
+    p("This tuner looked at " + fmt(D.tuned.looked) + " situations and ends with " + pct(D.share[D.share.length - 1]) + " of " + TESTS + " test situations right. Largest weight ÷ smallest at the end: " + sci(Math.max(...D.tuned.w) / Math.min(...D.tuned.w)) + ".");
+    p("The last fixes: " + (D.f ? D.tuned.fixes.slice(Math.max(0, D.f - 5), D.f).map(f => OPTIONS[f.i] + " above " + OPTIONS[f.over]).join("; ") : "none yet") + ".");
+    p("Fixes by number of options, 2 to 24, with amounts: " + D.curve.map(v => v.toFixed(0)).join(", ") + ". With yes or no: " + D.flat.map(v => v.toFixed(0)).join(", ") + ".");
+  }
+  if (s === S.CROWD) {
+    p("The guests are asked one after another. This morning: " + D.one.g.map((g, i) => (i + 1) + ": " + g.d.toFixed(1) + " m, " + ({ calm: "not drawn", moment: "drawn, wrong moment", full: "drawn, limit reached", scene: "makes a scene" })[g.why]).join("; ") + ".");
+    p("Suitable distance: " + NEAR + " to " + FAR + " m. Breakfasts with 0 to 12 scenes, draw alone: " + D.many.alone.join(", ") + "; with checks: " + D.many.both.join(", ") + ".");
+    p("The limit favours whoever is asked first. Scenes by the first to the twelfth guest asked: " + D.many.who.join(", ") + ".");
+  }
+  if (s === S.NOTES) { const b = P.chars * NODES * ENTRY_BYTES, q = P.chars * 3 * LEVEL_BYTES; p("Every entry: " + fmt(D.all) + " bytes. What runs: " + fmt(D.path) + " bytes. With this page's tree, " + NODES + " entries on 3 levels, " + P.chars + " porters would need " + fmt(b) + " or " + fmt(q) + " bytes."); p("The path is cheaper from " + (LEVELS * LEVEL_BYTES / ENTRY_BYTES + 1) + " entries up."); }
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+const FLAGS = ["every", "tags", "forced", "moment", "inside"];
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) { const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length); state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1; }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  for (const k in RANGES) state[k] = Math.round(numq(k, ...RANGES[k]));
+  for (const k of FLAGS) state[k] = q.get(k) === "1" ? true : q.get(k) === "0" ? false : DEFAULTS[k];
+  state.facts = /^(0|[LGPBRCS]+)$/.test(q.get("facts") || "") ? FACTS.map(f => f[0]).filter(c => q.get("facts").includes(c)).join("") : DEFAULTS.facts;
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, facts: state.facts || "0" });
+  for (const k in RANGES) if (!((k === "t" || k === "t5" || k === "m") && !state[k])) q.set(k, state[k]);     // a minute of 0 means: the step's own choice
+  for (const k of FLAGS) q.set(k, state[k] ? 1 : 0);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function flipFact(f) { state.facts = FACTS.map(q => q[0]).filter(c => (c === f) !== state.facts.includes(c)).join(""); update(); }
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short; b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+  for (const [f, , name] of FACTS) { const b = el("button", name); b.type = "button"; b.dataset.fact = f; b.addEventListener("click", () => flipFact(f)); $("facts").append(b); }
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["factsCtl", "ord"], ["factsCtl", "at"], ["t", "every"], ["t", "tags"], ["t5", "way"], ["m", "win"], ["m", "forced"], ["n", "fix"], ["p", "cap"], ["chars", "ents"]];
+const CREDIT = [["Isla, GDC 2005", "https://www.gamedeveloper.com/programming/gdc-2005-proceeding-handling-complexity-in-the-i-halo-2-i-ai"], ["Dyckhoff, 2007", "https://halo.bungie.org/misc/kamikazegrunts.html"]];
+const LAY = { order: [], placed: -1 };
+const holder = id => $(id).closest("label, .ctl");
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = ""; b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm")); b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), open = $("openFull");
+  credit.textContent = "";
+  CREDIT.forEach(([t, h], i) => { const a = mk_("a"); a.href = h; a.target = "_blank"; a.rel = "noopener"; a.textContent = t; credit.append(i ? ", " : "", a); });
+  credit.append(" · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout(D) {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step](state, D));
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(holder);
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryFor = "";
+function drawGallery() {
+  const box_ = $("gallery"), key = [state.seed, themeName()].join("|");
+  if (key === galleryFor) return;
+  galleryFor = key; box_.textContent = "";
+  for (let k = 1; k <= 8; k++) {
+    const name = state.seed + "-" + k, b = document.createElement("button"), cv = document.createElement("canvas"), r = drawMini(cv, name), label = document.createElement("span");
+    label.textContent = "“" + name + "” · " + plural(r.st.breaks, "job") + " put down · leak at " + clock(r.st.leakAt);
+    b.setAttribute("aria-label", "Open the night of seed " + name);
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = name.slice(0, 40); if (state.step < S.TICK || state.step > S.FORCE) state.step = clamp(S.TICK, state.lo, state.hi); state.t = 0; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+  }
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const { D, ms, bottom } = draw(view, state, { narrow: state.narrow });
+  renderSide(D);
+  const s = state.step, title_ = STEPS[s][1], P = state;
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title_;
+  $("stepText").textContent = TEXT[s](P, D);
+  view.setAttribute("aria-label", "Step " + (s + 1) + ": " + title_ + ". " + (s === S.LIST ? "A list of eight jobs beside a cut-open hotel. " : s <= S.FORCE ? "A tree of groups and entries beside a cut-open hotel" + (s === S.TREE ? ". " : ", with the night as a strip below. ") : "") + SHORT[s](P, D) + (P.inside ? " The inside is shown." : ""));
+  [...$("steps").children].forEach((b, i) => { b.setAttribute("aria-pressed", String(i === s)); b.hidden = i < state.lo || i > state.hi; });
+  $("prev").disabled = s <= state.lo; $("next").disabled = s >= state.hi;
+  if (document.activeElement !== $("seed")) $("seed").value = P.seed;
+  for (const b of $("facts").children) b.setAttribute("aria-pressed", String(P.facts.includes(b.dataset.fact)));
+  const T1 = s === S.TICK || s === S.TAGS || s === S.NOTES ? D.t : P.t ? P.t - 1 : -1, T5 = s === S.POINT ? D.t : P.t5 ? P.t5 - 1 : -1, M = s === S.EVENT || s === S.FORCE ? D.at : P.m ? P.m - 1 : -1;
+  for (const [id, v] of [["t", T1], ["t5", T5], ["m", M]]) { $(id).value = v < 0 ? 1 : v + 1; $(id + "Out").textContent = v < 0 ? "auto" : clock(v); }
+  for (const id of ["win", "n", "fix", "p", "cap", "chars", "ents"]) { $(id).value = P[id]; $(id + "Out").textContent = id === "win" ? P.win + " min" : id === "p" ? P.p + "%" : id === "fix" && s === S.SCORES ? String(D.f) : String(P[id]); }
+  for (const id of ["ord", "at", "way"]) $(id).value = String(P[id]);
+  for (const id of FLAGS) $(id).checked = P[id];
+  $("budget").textContent = [() => "All 128 situations counted", () => LEAVES + " places in the tree, " + KINDS + " different entries", () => NIGHTS + " nights counted", () => fmt(D.fullYes) + " full tests with tags, " + fmt(D.fullNo) + " without", () => "Two guests, three lists", () => NIGHT + " mice tried", () => "Forced: " + D.over + " of " + NIGHT + " minutes get in the way of something more important", () => fixes(D.tuned.fixes.length) + " in all, " + fmt(D.tuned.looked) + " situations looked at", () => fmt(MORNINGS) + " breakfasts counted", () => bytes(D.path) + " against " + bytes(D.all)][s]();
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout(D);
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 120);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount, labels: LABELS, bottom, ms };
+}
+
+function bind() {
+  const go = d => { state.step = clamp(state.step + d, state.lo, state.hi); update(); };
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  const setSeed = text => { state.seed = text; update(); };
+  $("reroll").addEventListener("click", () => {
+    // A new seed name. Only this choice isn't seeded.
+    const words = ["amber", "birch", "cobalt", "dune", "ember", "fjord", "garnet", "harbor", "indigo", "juniper", "kelp", "lumen", "maple", "nectar", "onyx", "pebble", "quartz", "raven", "sable", "tundra"];
+    const r = crypto.getRandomValues(new Uint32Array(2));
+    setSeed(words[r[0] % words.length] + "-" + (r[1] % 1000));
+  });
+  $("seed").addEventListener("change", e => { setSeed(e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  for (const id of ["t", "t5", "m", "win", "n", "fix", "p", "cap", "chars", "ents"]) $(id).addEventListener("input", e => { state[id] = clamp(Math.round(parseFloat(e.target.value)), ...RANGES[id]); update(); });
+  for (const id of ["ord", "at", "way"]) $(id).addEventListener("change", e => { state[id] = clamp(parseInt(e.target.value, 10) || 0, ...RANGES[id]); update(); });
+  for (const id of FLAGS) $(id).addEventListener("change", e => { state[id] = e.target.checked; update(); });
+  // the picture: click a job, a floor or a minute
+  const hit = e => { const r = view.getBoundingClientRect(), px = (e.clientX - r.left) * view.width / r.width, py = (e.clientY - r.top) * view.height / r.height; return [HITS.find(h => px >= h[0] && px <= h[0] + h[2] && py >= h[1] && py <= h[1] + h[3]), px]; };
+  view.addEventListener("click", e => { const [h, px] = hit(e); if (h) h[4](px); });
+  view.addEventListener("pointermove", e => { view.style.cursor = hit(e)[0] ? "pointer" : ""; });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this night"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A table of rules that fills up during play</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 2.2em; }
+  .ckey label.act { flex: 0 0 auto; }
+  .controls label.act .btn { align-self: flex-start; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .side .legend + p { margin-top: 10px; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; }
+  /* A control made of several parts, such as a number box with a slider. It looks like the labels beside it. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .controls .ctl .row { flex-wrap: nowrap; }
+  .controls .ctl input[type="range"] { flex: 1 1 auto; min-width: 60px; }
+  .ctl input[type="number"] { font: inherit; padding: 4px 6px; width: 4.6em; flex: none; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); }
+  .ctl select { flex: none; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .ctl input[type="number"] { font-size: .84rem; padding: 3px 6px; }
+  .ckey .ctl select { flex: none; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  /* The two words of a pair share one control. */
+  #pairCtl .row { flex-wrap: nowrap; min-width: 0; }
+  #pairCtl select { flex: 1 1 0; min-width: 0; }
+  .ckey #pairCtl { max-width: 330px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>A table of rules that fills up during play</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    In a crafting game, two things make a third, and somebody has to write down which. In Infinite Craft nobody does: when a player tries a new combination,
+    the game asks a language model what the result should be (<a href="https://www.pcgamer.com/this-browser-based-endless-crafting-game-starts-you-off-with-fire-and-water-but-it-quickly-escalates-to-god-the-big-bang-and-yin-yoda/">PC Gamer, 2024</a>).
+    This page follows that idea in a small made-up game, the word mill: why the first answer is best kept for everybody, who gets the credit, what steers the answers, and what it all costs.
+    <strong>No language model runs here, and no request leaves the page.</strong> A simple stand-in answers instead, and you can see how it decides.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="444" role="img" aria-label="A table of pairs of words, some with a recipe"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this table</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed (any text; it doesn't change step 1)</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <div class="ctl" id="pairCtl" role="group" aria-label="The two words"><span class="lx">The two words (steps 1 to 3)</span><span class="ls">Pair</span>
+      <span class="row"><select id="a" aria-label="First word"></select><span aria-hidden="true">+</span><select id="b" aria-label="Second word"></select></span>
+    </div>
+    <label><span class="lx">Requests for the same pair (step 3)</span><span class="ls">Requests</span> <output id="nOut"></output>
+      <input type="range" id="n" min="2" max="40" step="1">
+    </label>
+    <label><span class="lx">Move (steps 4 and 5)</span><span class="ls">Move</span> <output id="moveOut"></output>
+      <input type="range" id="move" min="1" max="36" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="store"> <span class="lx">Keep the answers for everybody (step 4)</span><span class="ls">Keep the answers</span></label>
+    <label class="check"><input type="checkbox" id="mark"> <span class="lx">Mark every new pair, not only new words (step 5)</span><span class="ls">Mark every new pair</span></label>
+    <label><span class="lx">Kind of examples (step 6)</span><span class="ls">Kind</span>
+      <select id="ex" aria-label="Kind of examples"></select>
+    </label>
+    <label><span class="lx">Examples in the prompt (step 6)</span><span class="ls">Examples</span> <output id="exnOut"></output>
+      <input type="range" id="exn" min="0" max="5" step="1">
+    </label>
+    <label><span class="lx">How closely the answers follow the average (step 7)</span><span class="ls">Closeness</span> <output id="lvlOut"></output>
+      <input type="range" id="lvl" min="1" max="6" step="1">
+    </label>
+    <label><span class="lx">Goal of the hunt (step 7)</span><span class="ls">Goal</span>
+      <select id="goal" aria-label="Goal of the hunt"></select>
+    </label>
+    <label><span class="lx">The filter refuses words this loud or louder (step 8)</span><span class="ls">Refuse loud from</span> <output id="loudOut"></output>
+      <input type="range" id="loud" min="4" max="10" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="keep"> <span class="lx">Keep refusals in the table (step 8)</span><span class="ls">Keep refusals</span></label>
+    <label><span class="lx">Answers that are a coined name (steps 9 and 10)</span><span class="ls">Coined names</span> <output id="coinOut"></output>
+      <input type="range" id="coin" min="0" max="20" step="5">
+    </label>
+    <label><span class="lx">Players (step 10)</span><span class="ls">Players</span> <output id="playersOut"></output>
+      <input type="range" id="players" min="1" max="200" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the numbers behind this step)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>What is known about the real game, and what isn't.</strong> Its developer, Neal Agarwal, told PC Gamer that the game asks Llama 2 “every time someone tries to craft something novel”.
+    That the answers are kept and served again is what others conclude from the outside: the same pair gives everybody the same result.
+    How the prompt reads, what exactly the filter refuses and what happens to a refusal aren't described in the sources read for this page, so steps 6 and 8 show models of the question and not of the game.
+  </div>
+  <div class="note" data-full-only>
+    <strong>Where the stand-in differs from a language model.</strong> It knows six numbers for each word and nothing else, so it can't make a pun, tell a story or use a name it has heard.
+    It never gives back one of the two words, and it refuses only where step 8 tells it to. The drift from examples, the closeness of the answers and the refusals are simple rules here. In a model they come out of training, and they have to be found by trying.
+  </div>
+
+  <h2 data-full-only>Eight more seeds</h2>
+  <p class="lede" data-full-only>The kinds of words that the 78 pairs give when each is asked once, with eight other seeds. Under each stands what Owl + Drum gives. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    <a href="https://www.pcgamer.com/this-browser-based-endless-crafting-game-starts-you-off-with-fire-and-water-but-it-quickly-escalates-to-god-the-big-bang-and-yin-yoda/" target="_blank" rel="noopener">PC Gamer, 2024</a>, <a href="https://quuxplusone.github.io/blog/2024/02/08/infinite-craft/" target="_blank" rel="noopener">O'Dwyer, 2024</a>
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="rules-on-request.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. What follows the sources:
+      <strong>The hand-made table</strong> (step 1): the numbers for Little Alchemy 2 are from Pan, Xie and Wilson, <a href="https://arxiv.org/abs/2501.18009">Large Language Models Think Too Fast To Explore Effectively</a> (2025), who count 720 elements and 3,452 working combinations out of 259,560.
+      <strong>Asking a model for each new pair</strong> (step 2) is what Infinite Craft's developer describes in <a href="https://www.pcgamer.com/this-browser-based-endless-crafting-game-starts-you-off-with-fire-and-water-but-it-quickly-escalates-to-god-the-big-bang-and-yin-yoda/">PC Gamer</a>.
+      <strong>Keeping the first answer</strong> (step 4) is inferred by Arthur O'Dwyer in <a href="https://quuxplusone.github.io/blog/2024/02/08/infinite-craft/">Infinite Craft</a> (2024), who notes that it gives every player the same result, saves cost and time, and lets the game spot a new element, and by Gallotta and others in <a href="https://arxiv.org/abs/2402.18659">Large Language Models and Games</a> (2024), “judging from gameplay”.
+      <strong>A mark for a new element</strong> (step 5): “First Discovery” is described by PC Gamer, O'Dwyer and <a href="https://debarghyadas.com/writes/infinite-craft/">Debarghya Das</a> (2024).
+      <strong>Examples that steer too much</strong> (step 6) are what the developer reported to <a href="https://www.eurogamer.net/behind-infinite-craft-one-of-the-internets-favourite-time-killers-its-creator-wrangles-with-ai-alchemy">Eurogamer</a> (2024): giving examples worked best, but one with comic heroes made the model turn everything into a pop culture reference.
+      <strong>Not too clever</strong> (step 7): in <a href="https://open.spotify.com/episode/5aXxrf1UmBGaG2TZibNFxo">The Orthogonal Bet</a> (2025) the developer said that with a model that is too smart the crafting gets too easy, and spoke of a “middle ground”.
+      <strong>Refusals</strong> (step 8): “Nothing” is described by Das and by the <a href="https://technicalinfinitecraft.miraheze.org/wiki/Nothing">players' wiki</a>, and the filter that is never finished by Eurogamer.
+      <strong>Growth level by level</strong> (step 9): the second table is Das's, copied unchanged, and the way of counting is the same.
+      <strong>Cost</strong> (step 10): O'Dwyer gives expense and speed as the reasons to keep answers, and the developer spoke of the cost to Eurogamer. The numbers under “Show the inside” are from the developer's posts of <a href="https://x.com/nealagarwal/status/1752735829754036305">31 January</a> and <a href="https://x.com/nealagarwal/status/1753456332143726908">2 February 2024</a>.
+    </p>
+    <p>
+      What is this page's own:
+      <strong>the word mill</strong>, its 72 words, their six numbers, the ten recipes, the players and their moves. They are everyday words, so some of them exist in real games too, but neither the set nor any recipe is taken from one;
+      <strong>the stand-in</strong>: the average of the numbers, the distance (the six differences added up) and the chance that halves with every point;
+      <strong>the pull of the examples</strong>, 10% each. It shows only the drift and not why examples helped;
+      <strong>the measures in step 7</strong>: an answer fits if it is one of the three words nearest to the average, a goal is easy if it takes five tries or fewer, and a hunt ends after 60. The simulated player knows the numbers, which no real player does;
+      <strong>the loudness filter</strong>, and the switch that keeps a refusal or not;
+      <strong>the coined names</strong> in steps 9 and 10, which keep the list from running out;
+      <strong>the crowd</strong>: up to 200 players with 50 moves each, one after another, who pick at random; and
+      <strong>the random numbers</strong>: each answer hangs on a hash of the seed, the pair and the number of the request, so switching a setting never changes the luck.
+      <strong>Left out:</strong> the wait for an answer, two players who ask for the same new pair at the same moment, a store that is cleared when the model is changed, and answers that turn out offensive.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact picture.
+      See also <a href="story-context.html">What the storyteller gets to read</a>, about a game that sends its story to a language model again on every turn.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// The word mill. The words, their numbers, the players and the stand-in that answers in place of a language model are
+// this page's own. What is done with the answers (ask once, look up later, mark who was first) follows the accounts
+// named in the footer. Nothing is sent anywhere, and there is no Math.random in it.
+// ---------------------------------------------------------------------------
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+function hashString(s) {               // FNV-1a, 32 bit, with the bits mixed once more at the end
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+const roll = text => hashString(text) / 4294967296;          // one number from 0 to 1 for a text such as "seed/ask/Owl+Drum/3"
+function RNG(seed) {                   // this page's generator (mulberry32), for the players' moves
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// 72 words of six kinds. The six numbers, from 0 to 10, say how warm, wet, alive, made by people, big and loud a thing is.
+const PROPS = ["warm", "wet", "alive", "made", "big", "loud"], LOUD = 5;
+const KINDS = ["Sky", "Shore", "Woods", "House", "Kitchen", "Fair", "Coined"], KIND_WORD = ["sky", "shore", "woods", "house", "kitchen", "fair"], COINED = 6;
+const WORDS = [
+  "Drizzle 3 9 0 0 6 2, Fog 3 7 0 0 8 0, Hail 1 8 0 0 5 7, Thunder 5 5 0 0 10 10, Rainbow 6 6 0 0 9 0, Heatwave 10 0 0 0 9 1, Frost 0 5 0 0 5 0, Breeze 5 1 0 0 6 3, Comet 2 0 0 0 9 1, Moonlight 2 1 0 0 8 0, Sunrise 8 2 0 0 10 0, Whirlwind 4 3 0 0 8 8",
+  "Harbour 4 8 2 8 9 5, Lagoon 7 10 3 0 8 1, Driftwood 3 6 2 0 4 0, Ferry 4 7 1 10 8 7, Lighthouse 5 4 0 10 8 2, Pebble 3 4 0 0 1 0, Seaweed 3 10 7 0 3 0, Whale 3 10 10 0 10 6, Crab 4 9 9 0 2 2, Waterfall 3 10 0 0 8 8, Puddle 3 10 0 0 2 1, Iceberg 0 9 0 0 10 2",
+  "Moss 3 7 8 0 1 0, Fern 4 6 9 0 3 0, Toad 3 8 10 0 1 4, Beehive 7 2 9 2 3 6, Hedgehog 5 2 10 0 2 2, Owl 5 2 10 0 3 5, Mushroom 3 6 8 0 1 0, Oak 5 4 9 0 9 1, Nettle 6 4 8 0 3 0, Woodpecker 6 1 10 1 2 8, Cricket 6 2 10 0 0 7, Bear 7 3 10 0 7 7",
+  "Lantern 7 0 0 9 2 0, Anvil 6 0 0 10 4 8, Kettle 9 7 0 10 2 5, Clock 3 0 0 10 2 4, Ladder 3 0 0 9 5 1, Chimney 8 1 0 10 6 1, Umbrella 3 6 0 10 3 1, Blanket 9 0 1 9 4 0, Bicycle 3 1 0 10 4 2, Windmill 4 2 0 10 9 4, Greenhouse 8 5 6 9 7 0, Foghorn 3 6 0 10 5 10",
+  "Soup 9 9 2 8 2 0, Porridge 8 7 3 7 1 0, Pickle 2 7 4 7 0 1, Honey 6 6 3 3 1 0, Pepper 8 0 4 3 0 0, Cheese 4 3 3 8 1 0, Jam 5 6 3 8 1 0, Toast 8 0 2 8 1 1, Lemonade 2 10 2 8 1 0, Cocoa 9 8 1 8 1 0, Dumpling 8 6 3 8 1 0, Popcorn 8 0 3 6 1 6",
+  "Drum 5 0 1 10 4 10, Parade 6 2 7 8 9 9, Carousel 6 1 2 10 8 7, Choir 6 1 9 6 6 8, Firework 10 0 0 10 8 10, Kite 4 1 0 9 3 1, Circus 7 1 7 9 10 8, Tuba 5 1 0 10 5 9, Bonfire 10 0 1 6 6 5, Puppet 4 0 3 10 2 2, Dance 8 1 10 4 5 6, Bell 3 0 0 10 3 9",
+].flatMap((line, kind) => line.split(", ").map(s => { const [name, ...v] = s.split(" "); return { name, kind, v: v.map(Number), head: name, tail: name.toLowerCase() }; }));
+const NW = WORDS.length, ID = Object.fromEntries(WORDS.map((w, i) => [w.name, i]));
+const START = ["Moss", "Bell", "Lantern", "Fog", "Soup", "Owl", "Pebble", "Kettle", "Drum", "Honey", "Ferry", "Frost"].map(n => ID[n]);
+const NS = START.length, isStart = new Uint8Array(NW); START.forEach(w => { isStart[w] = 1; });
+const GOALS = WORDS.map((_, i) => i).filter(i => !isStart[i]);
+const CELLS = START.flatMap((_, i) => Array.from({ length: i + 1 }, (_, j) => [i, j]));      // the 78 pairs of the twelve: row i, column j up to i
+// Step 1: recipes written by hand, as in games with a fixed table.
+const RECIPES = ["Bell Bell Clock", "Fog Bell Foghorn", "Drum Bell Parade", "Owl Moss Oak", "Honey Moss Beehive", "Owl Lantern Moonlight", "Ferry Lantern Lighthouse", "Drum Fog Thunder", "Honey Kettle Cocoa", "Frost Ferry Iceberg"]
+  .map(s => { const [a, b, c] = s.split(" ").map(n => ID[n]); return { i: START.indexOf(a), j: START.indexOf(b), c }; });
+const recipeAt = (i, j) => RECIPES.findIndex(r => r.i === Math.max(i, j) && r.j === Math.min(i, j));
+// Little Alchemy 2 as counted by Pan, Xie and Wilson (2025): 720 elements, 3,452 pairs that make something, of 259,560.
+const LA2 = { words: 720, works: 3452, pairs: 259560 };
+// Das (2024), level by level: elements before, pairs tried, elements that were new.
+const DAS = [[4, 6, 6], [10, 45, 20], [30, 435, 107], [137, 9316, 883]], DAS_END = 1020;
+
+// ---- The stand-in. Distances are kept in tenths, so that they stay whole numbers. ----
+const HALF = [Infinity, 4, 2, 1, 0.5, 0], LEVEL = 4;         // by level 1 to 6: how many points further off make a word half as likely
+const CURVE = HALF.map(h => Float64Array.from({ length: 601 }, (_, d) => (h === Infinity ? 1 : h === 0 ? (d ? 0 : 1) : 2 ** (-d / 10 / h))));
+const TENTHS = WORDS.map(w => w.v.map(x => x * 10));
+function mixOf(va, vb, pull) {                                // the average of two words, in tenths, pulled towards the examples
+  return va.map((x, i) => { let m = (x + vb[i]) * 5; if (pull) m += (pull.to[i] * 10 - m) * pull.part; return Math.round(m); });
+}
+function oddsOf(mix, a, b, level) {                           // how far off every word is, and its chance; never one of the two words
+  const d = new Int32Array(NW), p = new Float64Array(NW), curve = CURVE[level - 1]; let min = 1e9, sum = 0;
+  for (let w = 0; w < NW; w++) {
+    if (w === a || w === b) { d[w] = -1; continue; }
+    const t = TENTHS[w]; let s = 0; for (let i = 0; i < 6; i++) s += Math.abs(mix[i] - t[i]);
+    d[w] = s; if (s < min) min = s;
+  }
+  for (let w = 0; w < NW; w++) if (d[w] >= 0) { p[w] = curve[Math.min(600, d[w] - min)]; sum += p[w]; }
+  for (let w = 0; w < NW; w++) p[w] /= sum;
+  return { d, p };
+}
+function pick(p, r) { let last = 0; for (let w = 0; w < p.length; w++) if (p[w] > 0) { last = w; if (r < p[w]) return w; r -= p[w]; } return last; }
+const pairName = (a, b) => (a < b ? WORDS[a].name + "+" + WORDS[b].name : WORDS[b].name + "+" + WORDS[a].name);
+const oddsMemo = new Map();
+function odds(a, b, level) {                                  // for two of the 72 words, without examples
+  if (a > b) [a, b] = [b, a];
+  const key = (a * NW + b) * 8 + level; let o = oddsMemo.get(key);
+  if (!o) { o = oddsOf(mixOf(WORDS[a].v, WORDS[b].v), a, b, level); oddsMemo.set(key, o); }
+  return o;
+}
+const rollOf = (seed, a, b, k) => roll(seed + "/ask/" + pairName(a, b) + "/" + k);
+const ask = (seed, a, b, k, level) => pick(odds(a, b, level || LEVEL).p, rollOf(seed, a, b, k));      // the k-th request for this pair
+
+// ---- The players. Every move is one of the 78 pairs; the first words of the list are picked more often. ----
+const PLAYERS = ["Juno", "Pim", "Tove"], MOVES = 36, LONG = 200, SKEW = 1.9;
+function movesOf(seed, n) {
+  const r = RNG(hashString(seed + "/moves")), m = [];
+  for (let k = 1; k <= n; k++) { const who = Math.floor(r() * 3), a = Math.floor(NS * r() ** SKEW), b = Math.floor(NS * r() ** SKEW); m.push({ k, who, i: Math.max(a, b), j: Math.min(a, b) }); }
+  return m;
+}
+const cellOf = (i, j) => i * (i + 1) / 2 + j;
+// The same moves with one shared table and without it. A request for a pair always gets the same number, so the first answers agree.
+function playOf(seed) {
+  const table = new Map(), seen = new Map(), known = new Map(START.map(w => [w, null]));
+  return movesOf(seed, MOVES).map(m => {
+    const key = cellOf(m.i, m.j), a = START[m.i], b = START[m.j], hit = table.get(key) || null, before = seen.get(key) || [];
+    const shared = hit ? hit.word : ask(seed, a, b, 1), alone = ask(seed, a, b, before.length + 1);
+    const row = { ...m, key, a, b, hit, word: shared, alone, news: false, since: undefined };
+    if (!hit) { row.news = !known.has(shared); row.since = known.get(shared); if (row.news) known.set(shared, row); table.set(key, row); }
+    row.clash = before.find(q => q.who !== m.who && q.alone !== alone) || null;                // another player holds another answer
+    seen.set(key, [...before, row]);
+    return row;
+  });
+}
+function tally(rows) {
+  const clash = new Set(rows.filter(r => r.clash).map(r => r.key));
+  return { moves: rows.length, asked: rows.filter(r => !r.hit).length, found: rows.filter(r => r.hit).length, clash, fresh: rows.filter(r => r.news).length };
+}
+
+// ---- Step 6: examples in the prompt. Each one moves the average a tenth of the way towards the examples' answers. ----
+const PULL = 0.1;
+const SHOTS = [
+  ["Fair", 5, "Drum Kite Parade, Bell Bicycle Carousel, Comet Drum Firework, Bear Parade Circus, Bell Breeze Tuba"],
+  ["Kitchen", 4, "Honey Toast Jam, Honey Soup Porridge, Blanket Kettle Cocoa, Pepper Soup Dumpling, Cheese Lantern Toast"],
+  ["Woods", 2, "Moss Breeze Fern, Owl Pebble Hedgehog, Moss Puddle Toad, Frost Moss Nettle, Blanket Owl Bear"],
+  ["Sky", 0, "Drizzle Lantern Rainbow, Drum Fog Thunder, Owl Lantern Moonlight, Frost Pebble Hail, Breeze Lantern Sunrise"],
+  ["Mixed", -1, "Drum Kite Parade, Honey Toast Jam, Moss Breeze Fern, Drizzle Lantern Rainbow, Bicycle Umbrella Ladder"],
+].map(([name, kind, list]) => ({ name, kind, list: list.split(", ").map(s => s.split(" ").map(n => ID[n])) }));
+function pullOf(set, n) {
+  const list = SHOTS[set].list.slice(0, n);
+  return n ? { to: PROPS.map((_, i) => list.reduce((s, e) => s + WORDS[e[2]].v[i], 0) / n), part: PULL * n } : null;
+}
+function askAll(seed, pull) {                                 // one request for each of the 2,628 pairs of the 72 words
+  const out = new Uint8Array(NW * NW);
+  for (let a = 0; a < NW; a++) for (let b = a; b < NW; b++) {
+    const p = pull ? oddsOf(mixOf(WORDS[a].v, WORDS[b].v, pull), a, b, LEVEL).p : odds(a, b, LEVEL).p;
+    out[a * NW + b] = pick(p, rollOf(seed, a, b, 1));
+  }
+  return out;
+}
+const ALL_PAIRS = NW * (NW + 1) / 2;
+function compareKinds(seed, set, n) {
+  const base = askAll(seed, null), now = n ? askAll(seed, pullOf(set, n)) : base, was = new Array(6).fill(0), is = new Array(6).fill(0), kind = SHOTS[set].kind;
+  let changed = 0, others = 0, wasOut = 0, isOut = 0; const words0 = new Set(), words1 = new Set();
+  for (let a = 0; a < NW; a++) for (let b = a; b < NW; b++) {
+    const x = base[a * NW + b], y = now[a * NW + b];
+    was[WORDS[x].kind]++; is[WORDS[y].kind]++; words0.add(x); words1.add(y); if (x !== y) changed++;
+    if (kind >= 0 && WORDS[a].kind !== kind && WORDS[b].kind !== kind) { others++; if (WORDS[x].kind === kind) wasOut++; if (WORDS[y].kind === kind) isOut++; }
+  }
+  return { base, now, was, is, changed, others, wasOut, isOut, kind, distinct: [words0.size, words1.size] };
+}
+
+// ---- Step 7: how closely the stand-in follows the average, and how easy that makes a goal. ----
+const TRIES = 60, EASY = 5;
+const farOff = new Uint8Array(NW * NW * NW);                  // by pair and goal: how far the goal is from the pair's average, in half points
+for (let a = 0; a < NW; a++) for (let b = a; b < NW; b++) for (let g = 0; g < NW; g++) {
+  let s = 0; for (let i = 0; i < 6; i++) s += Math.abs(WORDS[a].v[i] + WORDS[b].v[i] - 2 * WORDS[g].v[i]);
+  farOff[(a * NW + b) * NW + g] = s;
+}
+function rulesAt(seed, level) {                               // the answer of every pair at this level, and how often it fits
+  const out = new Uint8Array(NW * NW); let fits = 0;
+  for (let a = 0; a < NW; a++) for (let b = a; b < NW; b++) {
+    const o = odds(a, b, level), w = pick(o.p, rollOf(seed, a, b, 1)); let nearer = 0;
+    for (let q = 0; q < NW; q++) if (o.d[q] >= 0 && o.d[q] < o.d[w]) nearer++;
+    if (nearer < 3) fits++;
+    out[a * NW + b] = w;
+  }
+  return { rules: out, fits: fits / ALL_PAIRS };
+}
+// A simulated player who knows the numbers: always the untried pair whose average lies nearest to the goal.
+function hunt(rules, goal, trace) {
+  const have = START.slice(), owned = isStart.slice(), pairs = []; let tries = 0;
+  const add = w => { for (const q of have) pairs.push(q < w ? q * NW + w : w * NW + q); };
+  START.forEach((w, i) => { for (let j = 0; j <= i; j++) pairs.push(Math.min(w, START[j]) * NW + Math.max(w, START[j])); });
+  while (tries < TRIES && pairs.length) {
+    let best = 0, near = 999;
+    for (let i = 0; i < pairs.length; i++) { const d = farOff[pairs[i] * NW + goal]; if (d < near) { near = d; best = i; } }
+    const pair = pairs[best], w = rules[pair]; pairs[best] = pairs[pairs.length - 1]; pairs.pop(); tries++;
+    if (trace) trace.push({ a: Math.floor(pair / NW), b: pair % NW, w, off: near / 2, news: !owned[w] });
+    if (w === goal) return tries;
+    if (!owned[w]) { owned[w] = 1; have.push(w); add(w); }
+  }
+  return 0;                                                   // not made in TRIES tries
+}
+function levelsOf(seed) {
+  return HALF.map((_, i) => {
+    const r = rulesAt(seed, i + 1), tries = GOALS.map(g => hunt(r.rules, g)), sorted = tries.map(t => t || Infinity).sort((x, y) => x - y);
+    return { ...r, tries, easy: tries.filter(t => t && t <= EASY).length, never: tries.filter(t => !t).length, median: sorted[Math.floor(sorted.length / 2)] };
+  });
+}
+
+// ---- Step 8: a filter that refuses loud answers. A refusal is kept in the table, or the pair stays open. ----
+const PLAYS = 200;
+function filtered(seed, moves, limit, keep) {
+  const table = new Map(), count = new Map(), refused = new Set(), later = new Set(); let requests = 0, nothing = 0;
+  for (const m of moves) {
+    const key = cellOf(m.i, m.j); let w = table.get(key);
+    if (w === undefined) {
+      const k = (count.get(key) || 0) + 1; count.set(key, k); requests++;
+      w = ask(seed, START[m.i], START[m.j], k);
+      if (WORDS[w].v[LOUD] >= limit) { w = -1; refused.add(key); }
+      if (w >= 0 || keep) table.set(key, w);
+      if (w >= 0 && refused.has(key)) later.add(key);
+    }
+    if (w < 0) nothing++;
+  }
+  let without = 0; for (const key of count.keys()) if (!(table.get(key) >= 0)) without++;
+  return { table, count, requests, nothing, without, later };
+}
+function filterStudy(seed, limit) {                           // the mean of many plays, each with other moves and other answers
+  const sum = [0, 1].map(() => ({ requests: 0, nothing: 0, without: 0, later: 0 }));
+  for (let p = 1; p <= PLAYS; p++) {
+    const s = p === 1 ? seed : seed + "~" + p, moves = movesOf(s, LONG);
+    [0, 1].forEach(keep => { const q = filtered(s, moves, limit, keep), t = sum[keep]; t.requests += q.requests; t.nothing += q.nothing; t.without += q.without; t.later += q.later.size; });
+  }
+  for (const t of sum) for (const k of Object.keys(t)) t[k] /= PLAYS;
+  return sum;
+}
+
+// ---- Steps 9 and 10: a list of 72 words runs out, so here the stand-in also coins names from the two words. ----
+function coiner(seed, share) {
+  const words = WORDS.slice(), byName = new Map(words.map((w, i) => [w.name, i]));
+  const answer = (a, b) => {
+    if (a > b) [a, b] = [b, a];
+    const A = words[a], B = words[b], id = A.name + "+" + B.name, mix = mixOf(A.v, B.v);
+    if (share && roll(seed + "/coin/" + id) * 100 < share) {
+      const [x, y] = roll(seed + "/order/" + id) < 0.5 ? [A, B] : [B, A], name = x.head + y.tail;
+      if (x.head.toLowerCase() !== y.tail) {
+        if (!byName.has(name)) { byName.set(name, words.length); words.push({ name, kind: COINED, v: mix.map(m => Math.round(m / 10)), head: x.head, tail: y.tail }); }
+        const w = byName.get(name); if (w !== a && w !== b) return w;
+      }
+    }
+    return pick((a < NW && b < NW ? odds(a, b, LEVEL) : oddsOf(mix, a, b, LEVEL)).p, roll(seed + "/ask/" + id + "/1"));
+  };
+  return { words, answer };
+}
+const GROW_MAX = 12000;
+function grow(seed, share) {                                  // every pair of different words, level by level, as Das counted
+  const C = coiner(seed, share), have = START.slice(0, 4), done = new Map(), levels = []; let seen = new Set(have);
+  for (let level = 1; level <= DAS.length; level++) {
+    const n = have.length, pairs = n * (n - 1) / 2, fresh = [], firsts = [];
+    if (pairs > GROW_MAX) break;
+    for (let i = 1; i < n; i++) for (let j = 0; j < i; j++) {
+      const a = Math.min(have[i], have[j]), b = Math.max(have[i], have[j]), key = a * 65536 + b; let w = done.get(key);
+      if (w === undefined) { w = C.answer(a, b); done.set(key, w); }
+      if (!seen.has(w)) { seen.add(w); fresh.push(w); firsts.push([i, j]); }
+    }
+    levels.push({ n, pairs, fresh: fresh.length, firsts });
+    have.push(...fresh);
+  }
+  return { levels, have, words: C.words };
+}
+const CROWD = 200, EACH = 50;
+function crowd(seed, share) {                                 // players join one after another; all share one table
+  const C = coiner(seed, share), table = new Map(), per = [], sum = [0]; let coined = 0;
+  for (let p = 1; p <= CROWD; p++) {
+    const r = RNG(hashString(seed + "/crowd/" + p)), have = START.slice(), own = new Set(have); let asked = 0;
+    for (let k = 0; k < EACH; k++) {
+      const x = have[Math.floor(r() * have.length)], y = have[Math.floor(r() * have.length)], key = Math.min(x, y) * 65536 + Math.max(x, y);
+      let w = table.get(key);
+      if (w === undefined) { asked++; w = C.answer(x, y); table.set(key, w); }
+      if (!own.has(w)) { own.add(w); have.push(w); }
+    }
+    per.push(asked); sum.push(sum[p - 1] + asked);
+  }
+  return { per, sum, words: C.words.length };
+}
+
+// ---------------------------------------------------------------------------
+// Steps and state
+// ---------------------------------------------------------------------------
+const num = n => n.toLocaleString("en"), plural = (n, word) => num(n) + " " + word + (n === 1 ? "" : "s");
+const pc = v => (v > 0 && v < 0.005 ? "less than 1%" : v < 1 && v > 0.995 ? "more than 99%" : Math.round(v * 100) + "%");
+const pc1 = v => (100 * v).toFixed(1) + "%";
+const some = (n, word) => (n ? (n === 1 ? "one " + word : n + " " + word + "s") : "no " + word);
+const one = v => (Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.round(v)) : v.toFixed(1));
+const nameOf = w => WORDS[w].name, sumOf = (a, b) => nameOf(a) + " + " + nameOf(b);
+const PC_LA2 = LA2.works / LA2.pairs;
+const closeness = l => (HALF[l - 1] === Infinity ? "any word can come out, whatever the pair" : HALF[l - 1] === 0 ? "only the nearest words come out" : "a word " + (HALF[l - 1] === 1 ? "1 point" : HALF[l - 1] === 0.5 ? "half a point" : HALF[l - 1] + " points") + " further off is half as likely");
+const EXTRA = NW - NS;                                        // the words that nobody has at the start
+
+const STEPS = [
+  ["Recipes", () => "A table made by hand: most pairs give nothing",
+    D => "In the word mill, a game made up for this page, a player puts in two words and gets one back, if its maker wrote a recipe for that pair. " + NS + " words make " + CELLS.length + " pairs, a word with itself included, and this table has " + RECIPES.length + " recipes, so the other " + (CELLS.length - RECIPES.length) + " pairs give nothing. "
+      + "Little Alchemy 2, a real game of this kind, has " + num(LA2.words) + " elements, and " + num(LA2.works) + " of its " + num(LA2.pairs) + " possible pairs make something: " + pc1(PC_LA2) + ".",
+    D => sumOf(D.a, D.b) + (D.r >= 0 ? " gives " + nameOf(RECIPES[D.r].c) + "; " : " has no recipe; ") + RECIPES.length + " of " + CELLS.length + " pairs have one."],
+  ["Ask", () => "Ask for an answer instead of writing it",
+    D => "Now nobody writes recipes: the pair goes off as a request, the answer is made at that moment, and every pair gives something. What answers here is a stand-in and not a language model. It takes the average of six hidden numbers of the two words and draws a word near it, where each point further off halves the chance. "
+      + "A real model has no such list and no such numbers: it has learned from a huge amount of text, it can write names that nobody listed, and nobody can simply look up why it gave an answer.",
+    D => sumOf(D.a, D.b) + " gives " + nameOf(D.w) + ". A stand-in answers here, not a language model."],
+  ["Again", D => (D.kinds.length > 1 ? "The same question, another answer" : "The same question, the same answer so far"),
+    (D, P) => "The answer is drawn, so it can change from one request to the next. Here " + sumOf(D.a, D.b) + " is asked " + P.n + " times and gets " + (D.kinds.length > 1 ? D.kinds.length + " different answers" : "the same answer each time") + "; over all " + CELLS.length + " pairs, the mean is " + D.mean.toFixed(1) + " different answers. Language models usually don't repeat themselves exactly either. In a game about rules that is a problem: two players try the same pair and learn two different rules.",
+    (D, P) => P.n + " requests for " + sumOf(D.a, D.b) + " give " + (D.kinds.length > 1 ? D.kinds.length + " different answers." : "one and the same answer.")],
+  ["Store", (D, P) => (P.store ? "Keep the first answer for everybody" : D.t.clash.size ? "Without the store, players learn different rules" : "Without the store, every move is a request"),
+    (D, P) => (P.store
+      ? "Three players share one table: every pair is looked up first, and only one that isn't there costs a request, whose answer is kept for everybody. The " + plural(D.t.moves, "move") + " so far took " + plural(D.t.asked, "request") + ", and " + (D.t.clash.size ? "without the store " + (D.t.clash.size === 1 ? "one pair" : D.t.clash.size + " pairs") + " would by now have given two players different answers. " : "nobody has met two rules for one pair. ")
+      : "The same players make the same moves, but nothing is kept, so each move is a request. After " + plural(D.t.moves, "move") + (D.t.clash.size ? ", two players hold different answers for " + (D.t.clash.size === 1 ? "one pair. " : D.t.clash.size + " pairs. ") : ", no two players hold different answers yet. "))
+      + "Players and researchers believe that Infinite Craft keeps its answers, because the same pair gives everybody the same result; in the sources read for this page, its developer doesn't confirm it.",
+    (D, P) => { const m = D.m, who = PLAYERS[m.who]; return "Move " + m.k + ": " + who + " tries " + sumOf(m.a, m.b) + (P.store ? (m.hit ? " and gets the stored answer, " + nameOf(m.word) + "." : ", which is new, so it is asked and kept: " + nameOf(m.word) + ".") : " and is told " + nameOf(m.alone) + (m.clash ? ", but " + PLAYERS[m.clash.who] + " was told " + nameOf(m.clash.alone) + "." : ".")); }],
+  ["First", (D, P) => (P.mark ? (D.t.asked > D.t.fresh ? "A mark for every new pair says too much" : "A mark for every new pair, and so far each gave a new word") : "Tell players when they are first with a word"),
+    (D, P) => "The table knows every word made so far, so the game can tell a player who makes a new one. Being first with a pair isn't the same: " + (D.t.asked > D.t.fresh ? "of the " + plural(D.t.asked, "new pair") + " in " + plural(D.t.moves, "move") + ", " + D.t.fresh + " gave a new word, and " + (D.t.asked - D.t.fresh) + " led to a word that was already known" : "so far " + (D.t.asked === 1 ? "the only new pair" : "each of the " + D.t.asked + " new pairs") + " gave a new word, but a new pair can also lead to a known one") + ". Infinite Craft shows “First Discovery” for a new element, not for a new pair. " + (D.thirds ? "New words here in the first, second and last " + MOVES / 3 + " moves: " + D.thirds[0].fresh + ", " + D.thirds[1].fresh + " and " + D.thirds[2].fresh + "." : "The counts so far stand under the moves."),
+    (D, P) => (P.mark ? plural(D.t.asked, "mark") + ", " + (D.t.asked - D.t.fresh || "none") + " of them for a word that was already known." : plural(D.t.asked, "new pair") + (D.t.asked > D.t.fresh ? ", but only " : " and ") + plural(D.t.fresh, "new word") + "; the star goes to the word.")],
+  ["Examples", (D, P) => (!P.exn ? "No examples in the prompt yet" : D.x.kind < 0 ? (P.exn === 1 ? "One example is enough to pull the answers" : "Mixed examples pull too, but less to one side") : "Examples pull the answers towards their kind"),
+    (D, P) => "The prompt, the text sent with every request, can hold examples of good answers. For Infinite Craft's developer, examples worked best, but one with two comic heroes made the model turn everything into pop culture. Here each example moves the average " + Math.round(PULL * 100) + "% of the way towards the example answers; that is this page's model of the report, and it leaves out what examples teach. "
+      + (!P.exn ? "Add some and compare the bars." : D.x.kind < 0 ? (P.exn === 1 ? "With one example, " : "These " + P.exn + " come from different kinds, yet ") + pc(D.x.changed / ALL_PAIRS) + " of the answers change; no kind gets more than " + pc(Math.max(...D.x.is) / ALL_PAIRS) + " of them."
+        : "With " + plural(P.exn, "example") + " about the " + KIND_WORD[D.x.kind] + ", " + pc(D.x.isOut / D.x.others) + " of the pairs that have nothing to do with it give a word from there, instead of " + pc(D.x.wasOut / D.x.others) + "."),
+    (D, P) => (!P.exn ? "Without examples, no kind of word gets more than " + pc(Math.max(...D.x.was) / ALL_PAIRS) + " of the answers." : D.x.kind < 0 ? pc(D.x.changed / ALL_PAIRS) + " of the answers change; the largest kind has " + pc(Math.max(...D.x.is) / ALL_PAIRS) + "." : "Words from the " + KIND_WORD[D.x.kind] + " are " + pc(D.x.is[D.x.kind] / ALL_PAIRS) + " of all answers; without examples, " + pc(D.x.was[D.x.kind] / ALL_PAIRS) + ".")],
+  ["Clever", () => "Clever enough, not too clever",
+    (D, P) => "The slider sets how closely the answers follow the average: at level " + P.lvl + ", " + closeness(P.lvl) + ". A simulated player who knows the numbers hunts each of the " + GOALS.length + " words that nobody has at the start, always with the pair that points best at it. Here " + pc(D.q.fits) + " of the answers fit, " + D.q.easy + " goals take " + EASY + " tries or fewer, and " + (D.q.never ? D.q.never + " can't be made in " + TRIES : "all of them can be made within " + TRIES) + ". "
+      + "Infinite Craft's developer wants a middle ground: smart enough that things happen as players expect, but not so easy that they can craft whatever they want.",
+    (D, P) => "Level " + P.lvl + ": " + pc(D.q.fits) + " of the answers fit, and " + D.q.easy + " of " + GOALS.length + " goals take at most " + EASY + " tries."],
+  ["Nothing", (D, P) => (P.keep ? "A refusal that is kept closes the pair for good" : "A refusal that isn't kept is asked again"),
+    (D, P) => "A filter checks each answer before the player sees it. Here it refuses words with " + P.loud + (P.loud < 10 ? " or more" : "") + " for loud, a harmless stand-in for what a real filter is about, and the player gets “Nothing”. "
+      + (P.keep ? "The refusal goes into the table, so after " + LONG + " moves " + (D.f.without ? some(D.f.without, "pair") + " of " + D.f.count.size + " will never give anything, although another draw might have passed. " : "none of the " + D.f.count.size + " pairs tried is closed, but one refusal is enough to close a pair. ") : "The pair stays open, so the next try is a new request: " + D.f.requests + " in " + LONG + " moves" + (D.f.requests > D.g.requests ? " instead of " + D.g.requests : ", as many as with refusals kept, because nobody came back to a refused pair") + (D.f.later.size ? ", and " + some(D.f.later.size, "pair") + " gave nothing to one try and a word to a later one. " : ". "))
+      + "The sources don't say what Infinite Craft does with a refusal; they do say that some pairs give “Nothing” there, and that its filter is never finished.",
+    (D, P) => (P.keep ? (D.f.without ? D.f.without + " of " + D.f.count.size + " pairs tried" + (D.f.without === 1 ? " gives" : " give") + " nothing for good, after " : "None of the " + D.f.count.size + " pairs tried is closed, after ") + D.f.requests + " requests." : D.f.requests + " requests" + (D.f.requests > D.g.requests ? " instead of " + D.g.requests : "") + ", and " + some(D.f.without, "pair") + " still without a word.")],
+  ["Growth", () => "The pairs grow much faster than the words",
+    (D, P) => "Start again with four words, try every pair, add what is new, and repeat, as Debarghya Das did with the four elements of Infinite Craft. " + (P.coin ? "A list of " + NW + " words would run out here, so from this step on the stand-in coins a name in " + P.coin + "% of its answers, such as " + D.sample + ". " : "The stand-in has only its " + NW + " words here, so it soon runs out of new ones; let it coin names with the slider. ")
+      + "The share of pairs that give something new falls from level to level, in both columns. But " + num(D.end) + " words already make " + num(D.end * (D.end - 1) / 2) + " pairs, so the table is never finished by trying everything" + (P.coin ? "." : ", unless the words run out as they do here."),
+    D => "The share of pairs that give something new falls from " + pc(D.g.levels[0].fresh / D.g.levels[0].pairs) + " to " + pc1(D.last.fresh / D.last.pairs) + ", in Das's search from 100% to " + pc1(DAS[3][2] / DAS[3][1]) + "."],
+  ["Cost", () => "The share of requests falls, their number still grows",
+    (D, P) => "Every request costs money and time; a lookup costs almost nothing. " + (P.players === 1 ? "One player with " + EACH + " moves needs " : num(P.players) + " players with " + EACH + " moves each make " + num(D.moves) + " moves and need ") + plural(D.asked, "request") + ", " + pc(D.asked / D.moves) + " of them. "
+      + (P.players > 10 ? "The first ten players needed " + D.first.toFixed(1) + " requests each, the last ten " + D.late.toFixed(1) + ": fewer, but not none, " : "Add more players: each newcomer needs fewer requests than the one before, on the whole, but not none, ")
+      + (P.coin ? "because every new word brings new pairs." : "although the " + num(ALL_PAIRS) + " pairs of " + NW + " words would be used up one day. A model that coins names never reaches that day."),
+    (D, P) => num(D.moves) + " moves, " + num(D.asked) + " requests (" + pc(D.asked / D.moves) + ")" + (P.players > 10 ? "; the last ten players still needed " + D.late.toFixed(1) + " each." : ".")],
+];
+const S = { RECIPES: 0, ASK: 1, AGAIN: 2, STORE: 3, FIRST: 4, EXAMPLES: 5, CLEVER: 6, NOTHING: 7, GROWTH: 8, COST: 9 };
+const DEFAULTS = { seed: "late mitten", step: 1, a: 5, b: 8, n: 20, move: MOVES, store: 1, mark: 0, ex: 0, exn: 3, lvl: LEVEL, goal: 57, loud: 7, keep: 1, coin: 10, players: 100, inside: false };
+const LIMITS = { a: [0, NS - 1], b: [0, NS - 1], n: [2, 40], move: [1, MOVES], store: [0, 1], mark: [0, 1], ex: [0, SHOTS.length - 1], exn: [0, 5], lvl: [1, HALF.length], goal: [0, GOALS.length - 1], loud: [4, 10], keep: [0, 1], coin: [0, 20], players: [1, CROWD] };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0
+
+const memo = new Map();
+function remember(key, make) { if (!memo.has(key)) { if (memo.size > 60) memo.clear(); memo.set(key, make()); } return memo.get(key); }
+const firstAnswers = seed => remember("first|" + seed, () => CELLS.map(([i, j]) => ask(seed, START[i], START[j], 1)));
+function derive(P) {
+  const s = P.step, D = { a: START[P.a], b: START[P.b] };
+  if (s === S.RECIPES) D.r = recipeAt(P.a, P.b);
+  if (s === S.ASK || s === S.AGAIN) { D.o = odds(D.a, D.b, LEVEL); D.all = firstAnswers(P.seed); D.w = D.all[cellOf(Math.max(P.a, P.b), Math.min(P.a, P.b))]; }
+  if (s === S.ASK) {
+    D.near = WORDS.map((_, w) => w).filter(w => D.o.d[w] >= 0).sort((x, y) => D.o.d[x] - D.o.d[y] || x - y);
+    D.mix = mixOf(WORDS[D.a].v, WORDS[D.b].v).map(v => v / 10); D.byKind = KIND_WORD.map((_, k) => D.all.filter(w => WORDS[w].kind === k).length);
+  }
+  if (s === S.AGAIN) {
+    D.list = Array.from({ length: P.n }, (_, k) => ask(P.seed, D.a, D.b, k + 1));
+    const c = new Map(); D.list.forEach(w => c.set(w, (c.get(w) || 0) + 1)); D.kinds = [...c].sort((x, y) => y[1] - x[1]);
+    D.spread = remember("spread|" + P.seed + "|" + P.n, () => CELLS.map(([i, j]) => { const q = new Set(); for (let k = 1; k <= P.n; k++) q.add(ask(P.seed, START[i], START[j], k)); return q.size; }));
+    D.mean = D.spread.reduce((x, y) => x + y, 0) / CELLS.length;
+  }
+  if (s === S.STORE || s === S.FIRST) {
+    D.play = remember("play|" + P.seed, () => playOf(P.seed)); D.rows = D.play.slice(0, P.move); D.m = D.rows[D.rows.length - 1]; D.t = tally(D.rows);
+    D.byPlayer = PLAYERS.map((_, w) => tally(D.rows.filter(r => r.who === w)));
+    if (P.move === MOVES) D.thirds = [0, 1, 2].map(i => tally(D.play.slice(i * MOVES / 3, (i + 1) * MOVES / 3)));
+  }
+  if (s === S.EXAMPLES) {
+    D.x = remember(["ex", P.seed, P.exn ? P.ex : 0, P.exn].join("|"), () => compareKinds(P.seed, P.ex, P.exn)); D.x.kind = SHOTS[P.ex].kind; D.shots = SHOTS[P.ex].list.slice(0, P.exn); D.pull = pullOf(P.ex, P.exn);
+    // A few pairs to look at, drawn from the seed among those without a word of the examples' kind.
+    D.sample = []; const r = RNG(hashString(P.seed + "/sample")), used = new Set();
+    while (D.sample.length < 10) { const a = Math.floor(r() * NW), b = Math.floor(r() * NW), lo = Math.min(a, b), hi = Math.max(a, b), key = lo * NW + hi; if (a === b || used.has(key) || WORDS[a].kind === D.x.kind || WORDS[b].kind === D.x.kind) continue; used.add(key); D.sample.push({ a, b, was: D.x.base[key], now: D.x.now[key] }); }
+  }
+  if (s === S.CLEVER) { D.levels = remember("levels|" + P.seed, () => levelsOf(P.seed)); D.q = D.levels[P.lvl - 1]; D.goal = GOALS[P.goal]; D.trace = []; D.made = hunt(D.q.rules, D.goal, D.trace); }
+  if (s === S.NOTHING) {
+    const moves = movesOf(P.seed, LONG), both = [0, 1].map(k => filtered(P.seed, moves, P.loud, k)); D.both = both; D.f = both[P.keep]; D.g = both[1 - P.keep];
+    D.study = remember("filter|" + P.seed + "|" + P.loud, () => filterStudy(P.seed, P.loud)); D.refusable = WORDS.map((_, w) => w).filter(w => WORDS[w].v[LOUD] >= P.loud);
+  }
+  if (s === S.GROWTH) {
+    D.g = remember("grow|" + P.seed + "|" + P.coin, () => grow(P.seed, P.coin)); D.last = D.g.levels[D.g.levels.length - 1]; D.end = D.g.have.length;
+    D.coined = D.g.have.filter(w => w >= NW).map(w => D.g.words[w].name); D.sample = D.coined.length ? D.coined[0] : "Mossbell";
+  }
+  if (s === S.COST) {
+    D.c = remember("crowd|" + P.seed + "|" + P.coin, () => crowd(P.seed, P.coin)); D.moves = P.players * EACH; D.asked = D.c.sum[P.players];
+    const mean = (x, y) => (D.c.sum[y] - D.c.sum[x]) / (y - x); D.first = mean(0, Math.min(10, P.players)); D.late = mean(Math.max(0, P.players - 10), P.players); D.mean = mean;
+  }
+  return D;
+}
+
+// ---------------------------------------------------------------------------
+// Drawing. Text is drawn at its real size, so a narrow page gets a narrower, taller picture instead of a scaled-down one.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f5f1e8", face: "#ffffff", ink: "#1f2328", muted: "#5d6069", line: "#ddd5c4", soft: "#ebe5d6", edge: "#9c947f", accent: "#2b6cb0", on: "#ffffff", ok: "#1f7a3f", warn: "#b3362b", sel: "#dbe9f8", star: "#a86600", bar: "#6b7280",
+    kinds: ["#2a68a5", "#0b7180", "#2f7a35", "#6d4a9c", "#a34c0b", "#b32a60", "#5d6069"], who: ["#2b6cb0", "#a34c0b", "#2f7a35"], fresh: "#c2560a", known: "#d9cfb8" },
+  dark: { bg: "#1b1a1d", face: "#29282d", ink: "#e8e7e6", muted: "#aeacb0", line: "#3d3b43", soft: "#242329", edge: "#77737f", accent: "#6fa8f0", on: "#0d1117", ok: "#62c487", warn: "#f58a7f", sel: "#26405f", star: "#f0b450", bar: "#a2a9b3",
+    kinds: ["#8fc0f2", "#5ed0de", "#86d08c", "#c9aef2", "#f2a765", "#ff93b8", "#b9b7bd"], who: ["#8fc0f2", "#f2a765", "#86d08c"], fresh: "#f59a4c", known: "#4a4750" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+let FONT = SANS;                       // a check of the layout sets another one
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + FONT; }
+function widthOf(ctx, s, size, bold) { setFont(ctx, size, bold); return ctx.measureText(s).width; }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+let labels = null;                     // when a check asks for it, every text drawn with its box
+function T(ctx, s, x, y, o) {
+  let size = o.size || 11.5;
+  s = String(s); setFont(ctx, size, o.bold);
+  if (o.max) { while (size > 10.5 && ctx.measureText(s).width > o.max) { size -= 0.5; setFont(ctx, size, o.bold); } s = fit(ctx, s, o.max); }
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  const w = ctx.measureText(s).width;
+  if (labels) { const x0 = o.align === "right" ? x - w : o.align === "center" ? x - w / 2 : x, h = size * 0.72; labels.push({ s, x: x0, y: y - h / 2, w, h }); }
+  return w;
+}
+function para(ctx, s, x, y, w, o) {      // a paragraph, wrapped to a width; returns the y under it
+  const size = o.size || 11.5, lh = o.lh || Math.round(size * 1.33);
+  setFont(ctx, size, o.bold);
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T(ctx, line, x, y + lh / 2, o); y += lh; line = word; setFont(ctx, size, o.bold); } else line = next;
+  }
+  if (line) { T(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function box(ctx, x, y, w, h, fill, stroke, width, r, dash) {
+  ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, r == null ? 4 : r);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash); ctx.stroke(); }
+  ctx.restore();
+}
+function shape(ctx, pts, fill) { ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); }
+function lines(ctx, c, w, ...paths) { ctx.save(); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineCap = ctx.lineJoin = "round"; for (const p of paths) { ctx.beginPath(); p.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); } ctx.restore(); }
+const cross = (ctx, x, y, r, c, w) => lines(ctx, c, w || 1.8, [[x - r, y - r], [x + r, y + r]], [[x - r, y + r], [x + r, y - r]]);
+function star(ctx, x, y, r, c, hollow) { const pts = Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.42 : r; return [x + q * Math.cos(a), y + q * Math.sin(a)]; }); if (hollow) lines(ctx, c, 1.4, [...pts, pts[0]]); else shape(ctx, pts, c); }
+function meter(ctx, pal, x, y, w, h, v, colour) { box(ctx, x, y, w, h, pal.soft, null, 0, 2); if (v > 0) box(ctx, x, y, Math.max(1.5, w * clamp(v, 0, 1)), h, colour, null, 0, 2); box(ctx, x + 0.5, y + 0.5, w - 1, h - 1, null, pal.line, 1, 2); }
+// Each kind of word has its own small sign, so the colour is never the only cue. (x, y) is the middle, s the size.
+function sign(ctx, pal, k, x, y, s, colour) {
+  const c = colour || pal.kinds[k], p = (...a) => a.map(([u, v]) => [x + u * s, y + v * s]), disc = (u, v, r) => { ctx.beginPath(); ctx.arc(x + u * s, y + v * s, r * s, 0, 7); ctx.fill(); };
+  ctx.save(); ctx.fillStyle = c;
+  if (k === 0) { disc(-0.25, 0.1, 0.2); disc(0.02, -0.1, 0.28); disc(0.28, 0.1, 0.2); ctx.fillRect(x - 0.25 * s, y + 0.05 * s, 0.53 * s, 0.25 * s); }
+  if (k === 1) for (const v of [-0.22, 0.2]) { ctx.strokeStyle = c; ctx.lineWidth = Math.max(1.5, s * 0.15); ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x - 0.42 * s, y + v * s); ctx.bezierCurveTo(x - 0.2 * s, y + (v - 0.34) * s, x - 0.06 * s, y + (v + 0.3) * s, x + 0.1 * s, y + v * s); ctx.bezierCurveTo(x + 0.2 * s, y + (v - 0.22) * s, x + 0.3 * s, y + (v - 0.1) * s, x + 0.42 * s, y + v * s); ctx.stroke(); }
+  if (k === 2) { ctx.beginPath(); ctx.moveTo(x - 0.32 * s, y + 0.4 * s); ctx.quadraticCurveTo(x - 0.52 * s, y - 0.3 * s, x + 0.4 * s, y - 0.42 * s); ctx.quadraticCurveTo(x + 0.42 * s, y + 0.42 * s, x - 0.32 * s, y + 0.4 * s); ctx.fill(); }
+  if (k === 3) shape(ctx, p([-0.45, 0], [0, -0.46], [0.45, 0], [0.32, 0], [0.32, 0.42], [-0.32, 0.42], [-0.32, 0]), c);
+  if (k === 4) { ctx.beginPath(); ctx.arc(x, y - 0.04 * s, 0.42 * s, 0, Math.PI); ctx.fill(); ctx.fillRect(x - 0.48 * s, y - 0.2 * s, 0.96 * s, 0.13 * s); }
+  if (k === 5) { shape(ctx, p([-0.22, -0.42], [0.46, -0.16], [-0.22, 0.12]), c); ctx.fillRect(x - 0.34 * s, y - 0.45 * s, 0.13 * s, 0.92 * s); }
+  if (k === COINED) { ctx.strokeStyle = c; ctx.lineWidth = Math.max(1.3, s * 0.12); for (const u of [-0.16, 0.16]) { ctx.beginPath(); ctx.arc(x + u * s, y, 0.24 * s, 0, 7); ctx.stroke(); } }
+  ctx.restore();
+}
+// A word with its sign in front; returns the whole width.
+function wordAt(ctx, pal, w, x, y, o) {
+  o = o || {}; const q = WORDS[w], s = o.icon || 12;
+  sign(ctx, pal, q.kind, x + s / 2, y, s, o.dim ? pal.edge : null);
+  return s + 4 + T(ctx, q.name, x + s + 4, y + 0.5, { size: o.size || 11.5, bold: o.bold, color: o.color || pal.ink, max: o.max ? o.max - s - 4 : 0 });
+}
+function badge(ctx, pal, who, x, y, r, named) {               // a player: a letter on a shape of their own
+  const c = pal.who[who];
+  if (who === 0) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = c; ctx.fill(); }
+  if (who === 1) box(ctx, x - r * 0.9, y - r * 0.9, r * 1.8, r * 1.8, c, null, 0, 1.5);
+  if (who === 2) shape(ctx, [[x, y - r * 1.25], [x + r * 1.25, y], [x, y + r * 1.25], [x - r * 1.25, y]], c);
+  T(ctx, PLAYERS[who][0], x, y + 0.5, { size: Math.max(10, r * 1.5), bold: true, color: pal.on, align: "center" });
+  return named ? r * 2 + 5 + T(ctx, PLAYERS[who], x + r + 5, y + 0.5, { size: 11.5, color: pal.ink }) : r * 2;
+}
+const head = (ctx, pal, s, x, y, w) => { T(ctx, s, x, y + 7, { size: 12, bold: true, color: pal.ink, max: w }); return y + 18; };
+const note = (ctx, pal, s, x, y, w, o) => para(ctx, s, x, y, w, { size: 11.5, color: pal.muted, ...(o || {}) });
+
+let hits = [];                         // places in the picture that can be clicked
+const hit = (x, y, w, h, tip, act) => hits.push({ x, y, w, h, tip, act });
+// The table of pairs: a row and a column for each of the twelve words, and only one half of it, because the order doesn't matter.
+// (x, y) is the corner of the first cell. The names stand before each row and on top of each column.
+function pairTable(ctx, pal, x, y, c, o) {
+  const [si, sj] = o.sel || [-1, -1];
+  CELLS.forEach(([i, j]) => {
+    const cx = x + j * c, cy = y + i * c, on = i === si && j === sj, band = si >= 0 && !on && ((i === si && j < sj) || (j === sj && i < si) || (i === si) || (j === sj));
+    box(ctx, cx + 0.5, cy + 0.5, c - 1, c - 1, on ? pal.sel : band && o.band ? pal.soft : pal.face, pal.line, 1, 2);
+    o.cell(i, j, cx, cy);
+    if (on) box(ctx, cx, cy, c, c, null, pal.accent, 2.4, 3);
+    if (o.tip) hit(cx, cy, c, c, sumOf(START[i], START[j]) + o.tip(i, j), o.act ? () => o.act(i, j) : null);
+  });
+  if (o.sel) { const cx = x + sj * c, cy = y + si * c; box(ctx, cx, cy, c, c, null, pal.accent, 2.4, 3); }
+  START.forEach((w, i) => {
+    const lit = i === si || i === sj;
+    T(ctx, nameOf(w), x - 5, y + i * c + c / 2 + 0.5, { size: 11.5, bold: i === si, color: i === si ? pal.accent : pal.ink, align: "right", max: 48 });
+    T(ctx, nameOf(w), x + i * c + 2, y + i * c - c / 2 + 1, { size: 11.5, bold: i === sj, color: i === sj ? pal.accent : lit ? pal.muted : pal.muted, max: 60 });
+  });
+  return y + NS * c;
+}
+const NAMES = 51;                      // the room for the names before the rows
+const setPair = (i, j) => { state.a = i; state.b = j; };
+
+function mRecipes(ctx, pal, D, P, x, y, w, narrow) {
+  const c = narrow ? 24 : 26.5, gw = NAMES + NS * c + 4, sel = [Math.max(P.a, P.b), Math.min(P.a, P.b)], y0 = y;
+  head(ctx, pal, "The table: 12 words, one cell for each pair", x, y, gw + 60);
+  let yb = pairTable(ctx, pal, x + NAMES, y + 37, c, { sel, band: true, act: setPair, cell: (i, j, cx, cy) => { const r = recipeAt(i, j); if (r >= 0) { box(ctx, cx + 2, cy + 2, c - 4, c - 4, pal.accent, null, 0, 3); T(ctx, r + 1, cx + c / 2, cy + c / 2 + 0.5, { size: 12, bold: true, color: pal.on, align: "center" }); } }, tip: (i, j) => { const r = recipeAt(i, j); return r < 0 ? ": nothing" : " = " + nameOf(RECIPES[r].c); } });
+  yb = note(ctx, pal, "Click a cell to try its pair. A number is a recipe of the list; an empty cell gives nothing.", x, yb + 8, narrow ? w : gw);
+  const rx = narrow ? x : x + gw + 34, rw = narrow ? w : x + w - rx; let ry = narrow ? yb + 10 : y0;
+  box(ctx, rx, ry, rw, 46, pal.face, D.r >= 0 ? pal.ok : pal.edge, 1.5, 7);
+  T(ctx, sumOf(D.a, D.b), rx + 10, ry + 14, { size: 12.5, bold: true, color: pal.ink });
+  if (D.r >= 0) { const q = T(ctx, "gives", rx + 10, ry + 32, { size: 12.5, color: pal.muted }); wordAt(ctx, pal, RECIPES[D.r].c, rx + 16 + q, ry + 32, { size: 13, bold: true, icon: 14 }); }
+  else { cross(ctx, rx + 15, ry + 32, 4, pal.warn); T(ctx, "nothing: no recipe", rx + 25, ry + 32.5, { size: 12.5, color: pal.warn, bold: true }); }
+  ry = head(ctx, pal, "The " + RECIPES.length + " recipes, written by hand", rx, ry + 56, rw);
+  RECIPES.forEach((r, i) => { const cy = ry + 7 + i * 15, on = i === D.r; T(ctx, i + 1, rx + 12, cy, { size: 11.5, bold: true, color: pal.accent, align: "right" }); T(ctx, sumOf(START[r.i], START[r.j]) + " =", rx + 18, cy, { size: 11.5, color: pal.ink, bold: on }); wordAt(ctx, pal, r.c, rx + 132, cy, { bold: on }); });
+  ry = head(ctx, pal, "Little Alchemy 2: " + pc1(PC_LA2) + " of the pairs", rx, ry + RECIPES.length * 15 + 9, rw);
+  const cols = 50, q = Math.min(5.4, rw / cols), full = Math.round(1000 * PC_LA2);
+  for (let i = 0; i < 1000; i++) { ctx.fillStyle = i < full ? pal.accent : pal.known; ctx.fillRect(rx + i % cols * q, ry + Math.floor(i / cols) * q, q - 1, q - 1); }
+  ry = note(ctx, pal, "Each square stands for 1 of 1,000 pairs: " + full + " of them make something. The real numbers are " + num(LA2.works) + " of " + num(LA2.pairs) + ".", rx, ry + 20 * q + 4, rw);
+  return Math.max(yb, ry);
+}
+
+function mAsk(ctx, pal, D, P, x, y, w, narrow) {
+  const lw = narrow ? w : 416, y0 = y, lab = narrow ? 37 : 44, cw = (lw - lab) / 4;
+  const cols = [[nameOf(D.a), WORDS[D.a]], [nameOf(D.b), WORDS[D.b]], ["average", null], [nameOf(D.w), WORDS[D.w]]];
+  T(ctx, "The hidden numbers", x, y + 7, { size: 12, bold: true, color: pal.ink });
+  T(ctx, "the answer", x + lab + 3 * cw, y + 7, { size: 11.5, color: pal.muted });
+  y += 24;
+  cols.forEach(([name, q], i) => { const cx = x + lab + i * cw; if (i === 3) box(ctx, cx - 5, y - 9, cw + 3, 17 + 6 * 17 + 2, pal.sel, null, 0, 5); if (q) wordAt(ctx, pal, ID[q.name], cx, y, { bold: true, icon: 10, max: cw - 1 }); else T(ctx, name, cx, y + 0.5, { size: 11.5, bold: true, color: pal.accent }); });
+  y += 17;
+  PROPS.forEach((p, i) => {
+    const cy = y + i * 17; T(ctx, p, x, cy, { size: 11.5, color: pal.muted });
+    cols.forEach(([, q], n) => { const v = q ? q.v[i] : D.mix[i], cx = x + lab + n * cw; meter(ctx, pal, cx, cy - 4.5, cw - 34, 9, v / 10, n === 2 ? pal.accent : q ? pal.kinds[q.kind] : pal.bar); T(ctx, one(v), cx + cw - 30, cy, { size: 11.5, color: pal.ink }); });
+  });
+  y = head(ctx, pal, "Nearest words", x, y + 6 * 17 + 3, 110);
+  T(ctx, "points off", x + 176, y - 11, { size: 11.5, color: pal.muted, align: "right" }); T(ctx, "chance to be drawn", x + 200, y - 11, { size: 11.5, color: pal.muted });
+  const rows = D.near.slice(0, 8), top = D.o.p[rows[0]]; let shown = 0;
+  if (!rows.includes(D.w)) rows[7] = D.w;
+  rows.forEach((q, i) => {
+    const cy = y + 6 + i * 16, on = q === D.w; shown += D.o.p[q];
+    if (on) box(ctx, x - 3, cy - 8, lw + 2, 16, pal.sel, null, 0, 4);
+    wordAt(ctx, pal, q, x, cy, { bold: on }); T(ctx, (D.o.d[q] / 10).toFixed(1), x + 176, cy, { size: 11.5, color: pal.ink, align: "right" });
+    const bw = narrow ? 70 : 110; meter(ctx, pal, x + 200, cy - 4.5, bw, 9, D.o.p[q], pal.bar); T(ctx, D.o.p[q] < 0.005 ? "<1%" : pc(D.o.p[q]), x + 206 + bw, cy, { size: 11.5, color: pal.ink });
+    if (on) T(ctx, "drawn", x + lw - 4, cy, { size: 11.5, bold: true, color: pal.accent, align: "right" });
+  });
+  y = y + 6 + 8 * 16; T(ctx, "The other " + (NW - 2 - 8) + " words share " + pc(Math.max(0, 1 - shown)) + ".", x, y, { size: 11.5, color: pal.muted });
+  y += 14;
+  box(ctx, x, y, lw - 4, 40, pal.face, pal.accent, 1.5, 7);
+  T(ctx, "stand-in", x + lw - 14, y + 20, { size: 11.5, color: pal.muted, align: "right" });
+  const q = T(ctx, sumOf(D.a, D.b) + " = ", x + 10, y + 20, { size: narrow ? 13 : 15, bold: true, color: pal.ink }); wordAt(ctx, pal, D.w, x + 14 + q, y + 20, { size: narrow ? 13 : 15, bold: true, icon: 16 });
+  y += 48;
+  const yl = note(ctx, pal, "Points off: the six differences added up. The two words themselves are left out.", x, y, lw - 4);
+  const rx = narrow ? x : x + lw + 18, rw = narrow ? w : x + w - rx; let ry = narrow ? yl + 10 : y0; const c = 15;
+  ry = head(ctx, pal, "Asked once, all " + CELLS.length + " pairs give a word", rx, ry, rw);
+  ry = pairTable(ctx, pal, rx + NAMES, ry + 14, c, { sel: [Math.max(P.a, P.b), Math.min(P.a, P.b)], act: setPair, cell: (i, j, cx, cy) => sign(ctx, pal, WORDS[D.all[cellOf(i, j)]].kind, cx + c / 2, cy + c / 2, 11), tip: (i, j) => " = " + nameOf(D.all[cellOf(i, j)]) });
+  ry = head(ctx, pal, "What kind of word comes out", rx, ry + 10, rw);
+  D.byKind.forEach((n, k) => { const cy = ry + 7 + k * 17; sign(ctx, pal, k, rx + 7, cy, 13); T(ctx, KINDS[k], rx + 19, cy, { size: 11.5, color: pal.ink }); meter(ctx, pal, rx + 74, cy - 4.5, rw - 100, 9, n / Math.max(...D.byKind), pal.kinds[k]); T(ctx, n, rx + rw, cy, { size: 11.5, color: pal.ink, align: "right" }); });
+  return Math.max(yl, ry + 6 * 17);
+}
+
+function mAgain(ctx, pal, D, P, x, y, w, narrow) {
+  const cols = narrow ? 3 : 4, gap = 5, lw = narrow ? w : 440, cw = (lw - gap * (cols - 1)) / cols, y0 = y, rows = Math.ceil(P.n / cols), ch = narrow ? 21 : 22;
+  const kindOf = new Map(D.kinds.map(([q], i) => [q, i]));
+  y = head(ctx, pal, sumOf(D.a, D.b) + ", asked " + P.n + " times", x, y, lw);
+  D.list.forEach((q, i) => { const cx = x + i % cols * (cw + gap), cy = y + Math.floor(i / cols) * ch, first = D.list.indexOf(q) === i; box(ctx, cx, cy, cw, ch - 3, first ? pal.face : pal.bg, first ? pal.accent : pal.line, first ? 1.6 : 1, 4); T(ctx, i + 1, cx + 16, cy + ch / 2 - 1, { size: 11, color: pal.muted, align: "right" }); wordAt(ctx, pal, q, cx + 20, cy + ch / 2 - 1.5, { max: cw - 21, bold: first, icon: 11 }); });
+  y += rows * ch + 3;
+  T(ctx, "Blue frame: an answer that hadn't come up before.", x, y + 5, { size: 11.5, color: pal.muted });
+  y += 18;
+  const rx = narrow ? x : x + lw + 24, rw = narrow ? w : x + w - rx; let ry = narrow ? y + 4 : y0;
+  ry = head(ctx, pal, D.kinds.length > 1 ? D.kinds.length + " different answers" : "Always the same answer", rx, ry, rw);
+  const max = 12, list = D.kinds.length > max ? D.kinds.slice(0, max - 1) : D.kinds;
+  list.forEach(([q, n], i) => { const cy = ry + 7 + i * 17; wordAt(ctx, pal, q, rx, cy, { max: 92 }); meter(ctx, pal, rx + 96, cy - 4.5, rw - 122, 9, n / P.n, pal.kinds[WORDS[q].kind]); T(ctx, n, rx + rw, cy, { size: 11.5, color: pal.ink, align: "right" }); });
+  if (D.kinds.length > max) T(ctx, "and " + (D.kinds.length - max + 1) + " more", rx, ry + 7 + (max - 1) * 17, { size: 11.5, color: pal.muted });
+  y = narrow ? ry + Math.min(max, D.kinds.length) * 17 + 10 : Math.max(y + 8, ry + Math.min(max, D.kinds.length) * 17 + 10);
+  y = head(ctx, pal, "All " + CELLS.length + " pairs: how many different answers do they get?", x, y, w);
+  const top = Math.max(...D.spread), slots = Math.max(10, top), bw = Math.min(46, w / slots), h = narrow ? 64 : clamp(WIDE_H - 8 - 52 - y, 50, 150), count = Array.from({ length: slots }, (_, i) => D.spread.filter(v => v === i + 1).length), most = Math.max(...count);
+  count.forEach((n, i) => { const bx = x + i * bw, bh = n / most * (h - 14), here = i + 1 === D.kinds.length; if (n) { box(ctx, bx + 2, y + h - bh, bw - 4, bh, here ? pal.accent : pal.bar, null, 0, 2); T(ctx, n, bx + bw / 2, y + h - bh - 7, { size: 11, color: pal.ink, bold: here, align: "center" }); } T(ctx, i + 1, bx + bw / 2, y + h + 10, { size: 11.5, color: here ? pal.accent : pal.muted, bold: here, align: "center" }); });
+  seg(ctx, x, y + h + 0.5, x + slots * bw, y + h + 0.5, pal.edge, 1);
+  return note(ctx, pal, "Below each bar: the number of different answers in " + P.n + " requests. Above it: how many pairs get that many. Blue: the pair chosen above. Mean: " + D.mean.toFixed(1) + ".", x, y + h + 20, w);
+}
+
+function mStore(ctx, pal, D, P, x, y, w, narrow) {
+  const lw = narrow ? w : 400, y0 = y, on = !!P.store, rh = narrow ? 19 : 21, shown = narrow ? 11 : 13, rows = D.rows.slice(-shown), xs = narrow ? [0, 20, 64, 172, 266] : [0, 22, 72, 190, 296];
+  y = head(ctx, pal, on ? "Look the pair up first, ask only if it's missing" : "No table: every move is a request", x, y, lw);
+  rows.forEach((r, i) => {
+    const cy = y + 9 + i * rh, now = i === rows.length - 1;
+    if (now) box(ctx, x - 3, cy - rh / 2, lw + 4, rh, pal.sel, pal.accent, 1.4, 4);
+    T(ctx, r.k, x + xs[0] + 15, cy, { size: 11.5, color: pal.muted, align: "right" });
+    if (narrow) badge(ctx, pal, r.who, x + 28, cy, 6.5); else badge(ctx, pal, r.who, x + xs[1] + 7, cy, 6.5, true);
+    T(ctx, sumOf(r.a, r.b), x + (narrow ? 42 : xs[2]), cy, { size: 11.5, color: pal.ink, bold: now, max: narrow ? 108 : 118 });
+    const tx = x + (narrow ? 154 : xs[3]), fromTable = on && r.hit;
+    if (on) T(ctx, r.hit ? "in the table" : "missing: ask", tx, cy, { size: 11.5, color: r.hit ? pal.ok : pal.muted, bold: !!r.hit });
+    else if (!narrow || !r.clash) T(ctx, "ask", tx, cy, { size: 11.5, color: pal.muted });
+    if (on) wordAt(ctx, pal, r.word, x + (narrow ? 250 : xs[4]), cy, { bold: now, dim: fromTable && !now, max: 96 });
+    else { const cw = wordAt(ctx, pal, r.alone, x + (narrow ? 182 : 216), cy, { bold: now, max: 92 }); if (r.clash) { const at = x + (narrow ? 188 : 222) + cw, room = x + lw - at, text = who => "≠ " + who + ": " + nameOf(r.clash.alone), who = PLAYERS[r.clash.who]; T(ctx, text(widthOf(ctx, text(who), 11.5, true) > room ? who[0] : who), at, cy, { size: 11.5, bold: true, color: pal.warn, max: room }); } }
+  });
+  y += shown * rh + 8;
+  const rx = narrow ? x : x + lw + 20, c = narrow ? 22 : 16.5; let ry = narrow ? y + 2 : y0;
+  const by = new Map(); D.rows.forEach(r => { if (!by.has(r.key)) by.set(r.key, r); });
+  ry = head(ctx, pal, on ? "The shared table: " + by.size + " of " + CELLS.length + " filled" : "Who holds an answer to which pair", rx, ry, narrow ? w : x + w - rx);
+  ry = pairTable(ctx, pal, rx + NAMES, ry + 14, c, { sel: [D.m.i, D.m.j], cell: (i, j, cx, cy) => { const r = by.get(cellOf(i, j)); if (!r) return; if (!on && D.t.clash.has(r.key)) { box(ctx, cx + 1, cy + 1, c - 2, c - 2, pal.warn, null, 0, 2); T(ctx, "≠", cx + c / 2, cy + c / 2 + 0.5, { size: 13, bold: true, color: pal.on, align: "center" }); } else badge(ctx, pal, r.who, cx + c / 2, cy + c / 2, c * 0.33); } });
+  ry = note(ctx, pal, "The letter: who asked first. The frame: the pair of this move." + (on ? "" : D.t.clash.size ? " ≠: two players hold different answers." : " No two players hold different answers so far."), rx, ry + 5, narrow ? w : x + w - rx);
+  y = narrow ? ry + 8 : Math.max(ry + 6, y0 + 18 + shown * rh + 14);
+  const t = D.t, cells = [["With the store", t.asked, 0, on], ["Without it", t.moves, t.clash.size, !on]], bx = x + 96, bw = narrow ? 120 : 250, cx = narrow ? x + 236 : x + 392;
+  T(ctx, "Requests in " + plural(t.moves, "move"), bx, y + 7, { size: 11.5, bold: true, color: pal.muted }); T(ctx, narrow ? "Two disagree" : "Pairs where two players disagree", narrow ? x + w : cx, y + 7, { size: 11.5, bold: true, color: pal.muted, align: narrow ? "right" : "left", max: narrow ? 116 : x + w - cx });
+  cells.forEach(([name, n, bad, cur], i) => {
+    const cy = y + 27 + i * 21; if (cur) box(ctx, x - 3, cy - 10, w + 6, 20, pal.sel, null, 0, 4);
+    T(ctx, name, x + 4, cy, { size: 11.5, bold: cur, color: pal.ink }); meter(ctx, pal, bx, cy - 5, bw, 10, n / MOVES, i ? pal.bar : pal.accent); T(ctx, n, bx + bw + 6, cy, { size: 12, bold: true, color: pal.ink });
+    T(ctx, bad, narrow ? x + w - 4 : cx, cy, { size: 12, bold: true, color: bad ? pal.warn : pal.ink, align: narrow ? "right" : "left" });
+  });
+  return y + 27 + 42;
+}
+
+function mFirst(ctx, pal, D, P, x, y, w, narrow) {
+  const cols = narrow ? 1 : 3, per = MOVES / cols, gap = 12, cw = (w - gap * (cols - 1)) / cols, rh = narrow ? 17 : 20;
+  y = head(ctx, pal, "The moves of step 4" + (P.mark ? ": a mark for every new pair" : ": a star for every new word"), x, y, w);
+  D.play.forEach((r, i) => {
+    const cx = x + Math.floor(i / per) * (cw + gap), cy = y + 8 + i % per * rh, gone = i >= P.move, now = i === P.move - 1, marked = !gone && !r.hit && (P.mark || r.news);
+    hit(cx, cy - rh / 2, cw, rh, "Go to move " + r.k, () => { state.move = r.k; });
+    if (now) box(ctx, cx - 3, cy - rh / 2, cw + 6, rh, pal.sel, pal.accent, 1.4, 4);
+    T(ctx, r.k, cx + 14, cy, { size: 11, color: pal.muted, align: "right" });
+    if (gone) { seg(ctx, cx + 20, cy, cx + cw - 4, cy, pal.line, 1, [2, 4]); return; }
+    badge(ctx, pal, r.who, cx + 25, cy, 6);
+    T(ctx, sumOf(r.a, r.b), cx + 37, cy, { size: 11.5, color: r.hit ? pal.muted : pal.ink, max: narrow ? 120 : 98 });
+    const mx = cx + (narrow ? 180 : 142); if (marked) star(ctx, mx, cy, r.news ? 6.2 : 5.6, r.news ? pal.star : pal.warn, !r.news); else if (!r.hit) { ctx.beginPath(); ctx.arc(mx, cy, 3, 0, 7); ctx.strokeStyle = pal.edge; ctx.lineWidth = 1.5; ctx.stroke(); } else T(ctx, "=", mx, cy, { size: 12, color: pal.muted, align: "center" });
+    T(ctx, nameOf(r.word), mx + 10, cy, { size: 11.5, bold: r.news, color: r.news ? pal.ink : pal.muted, max: cx + cw - mx - 10 });
+  });
+  y += per * rh + 6;
+  let cx = x; const row = [];
+  if (P.mark) row.push([12, "first with the pair and the word", kx => star(ctx, kx + 6, 0, 6, pal.star)], [12, "first with the pair, but the word was known", kx => star(ctx, kx + 6, 0, 5.6, pal.warn, true)]);
+  else row.push([12, "new word", kx => star(ctx, kx + 6, 0, 6, pal.star)], [10, "new pair, known word", kx => { ctx.beginPath(); ctx.arc(kx + 5, 0, 3, 0, 7); ctx.strokeStyle = pal.edge; ctx.lineWidth = 1.5; ctx.stroke(); }]);
+  row.push([10, "pair from the table", kx => T(ctx, "=", kx + 5, 0, { size: 12, color: pal.muted, align: "center" })]);
+  for (const [iw, text, fn] of row) { const need = iw + 5 + widthOf(ctx, text, 11.5); if (cx > x && cx + need > x + w) { cx = x; y += 16; } ctx.save(); ctx.translate(0, y + 6); const keep = labels; labels = null; fn(cx); labels = keep; ctx.restore(); T(ctx, text, cx + iw + 5, y + 6.5, { size: 11.5, color: pal.muted }); cx += need + 16; }
+  y += 22;
+  // The scores of the three, and how the new words thin out
+  const lw = narrow ? w : 372, tx = narrow ? [96, 170, 262] : [100, 190, 292], y0 = y;
+  ["moves", "new pairs", "new words"].forEach((s, i) => T(ctx, s, x + tx[i], y + 7, { size: 11.5, bold: true, color: pal.muted }));
+  D.byPlayer.forEach((t, i) => { const cy = y + 26 + i * 20; badge(ctx, pal, i, x + 9, cy, 7, true); [t.moves, t.asked, t.fresh].forEach((n, k) => { T(ctx, n, x + tx[k] + 14, cy, { size: 12.5, bold: k === (P.mark ? 1 : 2), color: pal.ink, align: "right" }); if (k === (P.mark ? 1 : 2)) star(ctx, x + tx[k] + 26, cy, 5.5, n ? pal.star : pal.edge, !n); }); });
+  const yl = y + 26 + 3 * 20 - 6;
+  const rx = narrow ? x : x + lw + 34, rw = narrow ? w : x + w - rx; let ry = narrow ? yl + 8 : y0;
+  T(ctx, "New words (filled) among the new pairs", rx, ry + 7, { size: 11.5, bold: true, color: pal.muted, max: rw });
+  [0, 1, 2].forEach(i => {
+    const part = tally(D.rows.filter(r => Math.floor((r.k - 1) * 3 / MOVES) === i)), cy = ry + 26 + i * 20, full = MOVES / 3, bw = rw - 128;
+    T(ctx, (i * full + 1) + " to " + (i + 1) * full, rx, cy, { size: 11.5, color: part.moves ? pal.ink : pal.muted }); if (!part.moves) return;
+    meter(ctx, pal, rx + 58, cy - 6, bw, 12, part.asked / full, pal.edge); box(ctx, rx + 58, cy - 6, Math.max(1, bw * part.fresh / full), 12, pal.star, null, 0, 2);
+    T(ctx, part.fresh + " of " + part.asked, rx + rw, cy, { size: 11.5, color: pal.ink, align: "right" });
+  });
+  return Math.max(yl, ry + 26 + 54);
+}
+
+function mExamples(ctx, pal, D, P, x, y, w, narrow) {
+  const cols = narrow ? 2 : 5, gap = 6, cw = (w - gap * (cols - 1)) / cols, k = D.x.kind, big = D.x.is.indexOf(Math.max(...D.x.is));
+  y = head(ctx, pal, "Examples in the prompt" + (P.exn ? "" : ": none"), x, y, w);
+  for (let i = 0; i < 5; i++) {
+    const e = D.shots[i], cx = x + i % cols * (cw + gap), cy = y + Math.floor(i / cols) * 40;
+    box(ctx, cx, cy, cw, 35, e ? pal.face : null, e ? pal.accent : pal.edge, e ? 1.5 : 1, 5, e ? null : [3, 4]);
+    if (e) { T(ctx, sumOf(e[0], e[1]), cx + 7, cy + 11, { size: 11.5, color: pal.ink, max: cw - 12 }); T(ctx, "=", cx + 7, cy + 25, { size: 11.5, color: pal.muted }); wordAt(ctx, pal, e[2], cx + 18, cy + 25, { bold: true }); }
+  }
+  y += (narrow ? 3 : 1) * 40 + 8;
+  const lw = narrow ? w : 312, y0 = y;
+  y = head(ctx, pal, "Kinds of answers, over all " + num(ALL_PAIRS) + " pairs", x, y, lw);
+  const most = Math.max(...D.x.was, ...D.x.is) / ALL_PAIRS, bw = lw - 74 - 38, rk = narrow ? 34 : 42, tall = P.exn ? 14 : 0;
+  KIND_WORD.forEach((_, i) => {
+    const cy = y + i * rk, on = i === k && P.exn > 0; if (on) box(ctx, x - 3, cy - 1, lw + 6, rk - 2, pal.sel, null, 0, 5);
+    sign(ctx, pal, i, x + 8, cy + rk / 2 - 2, 14); T(ctx, KINDS[i], x + 20, cy + rk / 2 - 1.5, { size: 12, bold: on, color: pal.ink });
+    [[D.x.was[i], pal.bar], [D.x.is[i], pal.kinds[i]]].forEach(([n, colour], q) => { if (q && !P.exn) return; const by = cy + rk / 2 - 7.5 - tall / 2 + q * 14; box(ctx, x + 74, by, Math.max(1.5, bw * n / ALL_PAIRS / most), 11, q ? colour : null, q ? null : colour, 1.4, 2); T(ctx, pc(n / ALL_PAIRS), x + 80 + bw * n / ALL_PAIRS / most, by + 6, { size: 11.5, bold: !!q, color: q ? pal.ink : pal.muted }); });
+  });
+  y += 6 * rk + 2;
+  y = note(ctx, pal, P.exn ? "Outlined bar: without examples. Filled bar: with them. Every pair gets the same random number both times." : "Outlined bar: the share of each kind without examples.", x, y, lw);
+  const rx = narrow ? x : x + lw + 24, rw = narrow ? w : x + w - rx; const rs = narrow ? 19 : 25; let ry = narrow ? y + 8 : y0;
+  ry = head(ctx, pal, k >= 0 ? D.sample.length + " pairs without a word from the " + KIND_WORD[k] : D.sample.length + " pairs, drawn at random", rx, ry, rw);
+  const ax = rx + 138, bx = ax + 94; T(ctx, "no examples", ax, ry + 6, { size: 11.5, color: pal.muted }); if (P.exn) T(ctx, "with them", bx + 14, ry + 6, { size: 11.5, color: pal.muted }); ry += 16;
+  D.sample.forEach((q, i) => {
+    const cy = ry + 8 + i * rs, moved = q.was !== q.now, to = moved && WORDS[q.now].kind === k; if (to) box(ctx, rx - 3, cy - 9.5, rw + 6, 18, pal.sel, null, 0, 4);
+    T(ctx, sumOf(q.a, q.b), rx, cy, { size: 11.5, color: pal.ink, max: 133 }); wordAt(ctx, pal, q.was, ax, cy, { max: 88, dim: moved, color: moved ? pal.muted : pal.ink });
+    if (P.exn) { if (moved) { T(ctx, "→", bx - 3, cy, { size: 12, color: pal.muted }); wordAt(ctx, pal, q.now, bx + 14, cy, { max: rx + rw - bx - 14, bold: true }); } else T(ctx, "the same", bx + 14, cy, { size: 11.5, color: pal.muted }); }
+  });
+  ry += D.sample.length * rs + 6;
+  if (P.exn) ry = para(ctx, k >= 0 ? "With the examples, " + pc(D.x.isOut / D.x.others) + " of all " + num(D.x.others) + " such pairs give a word from the " + KIND_WORD[k] + "; without them, " + pc(D.x.wasOut / D.x.others) + "." : "Of all pairs, " + pc(D.x.changed / ALL_PAIRS) + " change their answer. The largest kind is the " + KIND_WORD[big] + ", with " + pc(D.x.is[big] / ALL_PAIRS) + "; without examples it has " + pc(D.x.was[big] / ALL_PAIRS) + ".", rx, ry, rw, { size: 11.5, bold: true, color: pal.ink });
+  return Math.max(y, ry);
+}
+
+function mClever(ctx, pal, D, P, x, y, w, narrow) {
+  const lw = narrow ? w : 404, lab = 0, cw = (lw - lab) / HALF.length, y0 = y, h = narrow ? 62 : 74;
+  const bands = [
+    ["The answer fits: it is among the 3 nearest words", q => q.fits, q => Math.round(100 * q.fits) + "%", pal.ok],
+    ["Too easy? Goals made in " + EASY + " tries or fewer, of " + GOALS.length, q => q.easy / GOALS.length, q => q.easy, pal.star],
+    ["Out of reach: goals not made in " + TRIES + " tries, of " + GOALS.length, q => q.never / GOALS.length, q => q.never, pal.warn],
+  ];
+  const top = y;
+  bands.forEach(([text, v, label, colour]) => {
+    T(ctx, text, x + 2, y + 9, { size: 11.5, bold: true, color: pal.ink, max: lw - 4 }); y += 19; box(ctx, x + (P.lvl - 1) * cw + 3, y - 1, cw - 6, h, pal.sel, null, 0, 4);
+    D.levels.forEach((q, i) => { const bh = v(q) * (h - 14), bx = x + i * cw + cw * 0.24, on = i === P.lvl - 1; box(ctx, bx, y + h - Math.max(1.5, bh), cw * 0.52, Math.max(1.5, bh), colour, null, 0, 2); T(ctx, label(q), x + (i + 0.5) * cw, y + h - bh - 8, { size: 12, bold: on, color: pal.ink, align: "center" }); });
+    seg(ctx, x + 4, y + h + 0.5, x + lw - 4, y + h + 0.5, pal.edge, 1); y += h + 5;
+  });
+  box(ctx, x + (P.lvl - 0.5) * cw - 13, y, 26, 18, pal.accent, null, 0, 9);
+  D.levels.forEach((_, i) => { T(ctx, i + 1, x + (i + 0.5) * cw, y + 9, { size: 13, bold: true, color: i === P.lvl - 1 ? pal.on : pal.ink, align: "center" }); T(ctx, ["any word", "", "", "", "", "nearest"][i], x + (i + 0.5) * cw, y + 24, { size: 11.5, color: pal.muted, align: "center" }); hit(x + i * cw, top, cw, y + 30 - top, "Level " + (i + 1) + ": " + closeness(i + 1), () => { state.lvl = i + 1; }); });
+  seg(ctx, x + cw * 1.05, y + 24, x + cw * 4.95 - 6, y + 24, pal.muted, 1.2); shape(ctx, [[x + cw * 4.95, y + 24], [x + cw * 4.95 - 7, y + 20], [x + cw * 4.95 - 7, y + 28]], pal.muted);
+  y += 36;
+  y = note(ctx, pal, "The counts name no best level. Few goals out of reach, few of them made at once, and answers that make sense: how to weigh the three is up to the designer.", x, y, lw);
+  const rx = narrow ? x : x + lw + 24, rw = narrow ? w : x + w - rx; let ry = narrow ? y + 8 : y0;
+  T(ctx, "Hunt at level " + P.lvl + " for", rx, ry + 8, { size: 12, bold: true, color: pal.ink }); wordAt(ctx, pal, D.goal, rx + widthOf(ctx, "Hunt at level " + P.lvl + " for", 12, true) + 7, ry + 8, { size: 12, bold: true });
+  ry += 22; const max = 12, list = D.trace.length > max ? D.trace.slice(0, max - 2) : D.trace, last = D.trace[D.trace.length - 1];
+  const line = (q, k, cy) => { const won = q.w === D.goal; if (won) box(ctx, rx - 3, cy - 9, rw + 6, 18, pal.sel, pal.ok, 1.4, 4); T(ctx, k, rx + 15, cy, { size: 11.5, color: pal.muted, align: "right" }); T(ctx, sumOf(q.a, q.b), rx + 21, cy, { size: 11.5, color: pal.ink, max: 139 }); wordAt(ctx, pal, q.w, rx + 161, cy, { bold: won, max: rw - 161 }); };
+  list.forEach((q, i) => line(q, i + 1, ry + 8 + i * 18)); ry += list.length * 18;
+  if (D.trace.length > max) { T(ctx, "… " + (D.trace.length - max + 1) + " more tries …", rx + 21, ry + 8, { size: 11.5, color: pal.muted }); line(last, D.trace.length, ry + 26); ry += 36; }
+  T(ctx, D.made ? "Made in " + (D.made === 1 ? "one try." : "try " + D.made + ".") : "Not made in " + TRIES + " tries.", rx, ry + 12, { size: 12, bold: true, color: D.made ? pal.ok : pal.warn }); ry += 24;
+  ry = note(ctx, pal, "The player knows the numbers and always tries the pair whose average lies nearest to the goal.", rx, ry, rw) + 8;
+  if (!narrow && list.length < 12) ry = Math.max(ry, y0 + 312);
+  T(ctx, "Tries for this goal at every level", rx, ry + 7, { size: 11.5, bold: true, color: pal.ink }); ry += 18;
+  const tw = rw / HALF.length; D.levels.forEach((q, i) => { const t = q.tries[P.goal], on = i === P.lvl - 1, tx = rx + (i + 0.5) * tw; if (on) box(ctx, tx - tw / 2 + 2, ry - 2, tw - 4, 36, pal.sel, null, 0, 4); T(ctx, i + 1, tx, ry + 7, { size: 11.5, color: pal.muted, align: "center" }); T(ctx, t || "–", tx, ry + 24, { size: 12, bold: true, color: t ? pal.ink : pal.warn, align: "center" }); });
+  ry += 36; if (D.levels.some(q => !q.tries[P.goal])) { T(ctx, "–: not made in " + TRIES + " tries", rx, ry + 8, { size: 11.5, color: pal.muted }); ry += 14; }
+  return Math.max(y, ry);
+}
+
+function mNothing(ctx, pal, D, P, x, y, w, narrow) {
+  const c = narrow ? 24 : 27, gw = NAMES + NS * c + 4, y0 = y, keep = !!P.keep, f = D.f;
+  y = head(ctx, pal, "The shared table after " + LONG + " moves", x, y, gw);
+  y = pairTable(ctx, pal, x + NAMES, y + 16, c, { cell: (i, j, cx, cy) => {
+    const key = cellOf(i, j), n = f.count.get(key); if (!n) return; const q = f.table.get(key), mx = cx + c / 2, my = cy + c / 2;
+    if (q >= 0) sign(ctx, pal, WORDS[q].kind, mx - (n > 1 ? 4 : 0), my, 13);
+    else if (keep) { box(ctx, cx + 1, cy + 1, c - 2, c - 2, pal.warn, null, 0, 2); cross(ctx, mx, my, 5, pal.on, 2.2); }
+    else { box(ctx, cx + 2.5, cy + 2.5, c - 5, c - 5, null, pal.warn, 1.6, 2, [3, 2]); if (n < 2) cross(ctx, mx, my, 4, pal.warn); else cross(ctx, mx - 5, my, 3.2, pal.warn); }
+    if (n > 1) T(ctx, n, cx + c - 4, my + 0.5, { size: 11, bold: true, color: pal.ink, align: "right" });
+  }, tip: (i, j) => { const key = cellOf(i, j), n = f.count.get(key), q = f.table.get(key); return !n ? ": not tried" : (q >= 0 ? " = " + nameOf(q) : keep ? ": nothing, for good" : ": nothing so far") + ", " + plural(n, "request"); } });
+  let cx = x; y += 8;
+  const row = keep ? [[14, "“Nothing”, kept", kx => { box(ctx, kx, -7, 14, 14, pal.warn, null, 0, 2); cross(ctx, kx + 7, 0, 3.6, pal.on, 2); }], [12, "not tried", kx => box(ctx, kx, -6, 12, 12, pal.face, pal.line, 1, 2)]]
+    : [[14, "“Nothing” so far", kx => { box(ctx, kx, -7, 14, 14, null, pal.warn, 1.6, 2, [3, 2]); cross(ctx, kx + 7, 0, 3, pal.warn); }], [10, "requests, if more than 1", kx => { const k0 = labels; labels = null; T(ctx, "3", kx + 5, 0.5, { size: 11.5, bold: true, color: pal.ink, align: "center" }); labels = k0; }]];
+  let kx = x; KIND_WORD.forEach((_, k) => { sign(ctx, pal, k, kx + 7, y + 7, 13); kx += 18 + T(ctx, KINDS[k], kx + 17, y + 7.5, { size: 11.5, color: pal.muted }) + 9; }); y += 18;
+  for (const [iw, text, fn] of row) { const need = iw + 5 + widthOf(ctx, text, 11.5); if (cx > x && cx + need > x + (narrow ? w : gw + 10)) { cx = x; y += 17; } ctx.save(); ctx.translate(0, y + 7); fn(cx); ctx.restore(); T(ctx, text, cx + iw + 5, y + 7.5, { size: 11.5, color: pal.muted }); cx += need + 13; }
+  y += 20;
+  const rx = narrow ? x : x + gw + 34, rw = narrow ? w : x + w - rx; let ry = narrow ? y + 4 : y0;
+  ry = head(ctx, pal, "Refused: " + plural(D.refusable.length, "word") + ", loud " + P.loud + (P.loud < 10 ? " or more" : ""), rx, ry, rw);
+  ry = note(ctx, pal, D.refusable.slice(0, 14).map(nameOf).join(", ") + (D.refusable.length > 14 ? " and " + (D.refusable.length - 14) + " more" : "") + ".", rx, ry - 2, rw) + 10;
+  const xk = rx + rw - 76, xo = rx + rw - 4;
+  const block = (title, a, b, dig) => {
+    ry = head(ctx, pal, title, rx, ry, rw - 0); T(ctx, "kept", xk, ry + 7, { size: 11.5, bold: keep, color: keep ? pal.accent : pal.muted, align: "right" }); T(ctx, "not kept", xo, ry + 7, { size: 11.5, bold: !keep, color: keep ? pal.muted : pal.accent, align: "right" }); ry += 17;
+    const top = ry; box(ctx, keep ? xk - 36 : xo - 42, top - 1, 46, 4 * 17 + 2, pal.sel, null, 0, 4);
+    [["requests", "requests"], ["moves that give “Nothing”", "nothing"], ["pairs left without a word", "without"], ["first “Nothing”, later a word", "later"]].forEach(([text, k]) => { const v = q => { const n = q[k].size == null ? q[k] : q[k].size; return !dig || !n ? String(n) : n < 0.05 ? "<0.1" : n.toFixed(1); }; T(ctx, text, rx, ry + 8, { size: 11.5, color: pal.ink, max: xk - 40 - rx }); T(ctx, v(a), xk, ry + 8, { size: 12, bold: keep, color: pal.ink, align: "right" }); T(ctx, v(b), xo, ry + 8, { size: 12, bold: !keep, color: pal.ink, align: "right" }); ry += 17; });
+    ry += 10;
+  };
+  block("This play, " + LONG + " moves", D.both[1], D.both[0], false);
+  block("Mean of " + PLAYS + " such plays", D.study[1], D.study[0], true);
+  ry = note(ctx, pal, "Kept: fewer requests, but the pair is lost for everybody. Not kept: more requests, and what a pair gives can still change from nothing to a word.", rx, ry - 2, rw);
+  return Math.max(y, ry);
+}
+
+function mGrowth(ctx, pal, D, P, x, y, w, narrow) {
+  const lw = narrow ? w : 418, y0 = y, L = D.g.levels, half = (lw - 12) / 2, rh = narrow ? 46 : 48;
+  const block = (title, bx, rows, colour) => {
+    let ry = head(ctx, pal, title, bx, y0, half); const c = [half * 0.2, half * 0.52, half * 0.99];
+    ["words", "pairs", "new words"].forEach((s, i) => T(ctx, s, bx + c[i], ry + 6, { size: 11.5, color: pal.muted, align: "right", max: i ? 0 : 40 })); ry += 16;
+    for (let i = 0; i < 4; i++) {
+      const q = rows[i], cy = ry + i * rh; box(ctx, bx, cy, half, rh - 5, pal.face, pal.line, 1, 5);
+      if (!q) { T(ctx, i === L.length ? num(D.end) + " words, " + num(D.end * (D.end - 1) / 2) + " pairs:" : "", bx + 8, cy + 13, { size: 11.5, color: pal.muted, max: half - 12 }); T(ctx, i === L.length ? "too many to try here" : "", bx + 8, cy + 29, { size: 11.5, color: pal.muted }); continue; }
+      [q[0], q[1], q[2]].forEach((v, k) => T(ctx, num(v), bx + c[k] - (k === 2 ? 5 : 0), cy + 12, { size: 12.5, bold: k === 2, color: pal.ink, align: "right" }));
+      meter(ctx, pal, bx + 8, cy + 25, half - 64, 10, q[2] / q[1], colour); T(ctx, pc1(q[2] / q[1]), bx + half - 6, cy + 30, { size: 11.5, color: pal.ink, align: "right" });
+    }
+    return ry + 4 * rh;
+  };
+  block("This page", x, L.map(q => [q.n, q.pairs, q.fresh]), pal.fresh);
+  y = block("Das, in the real game", x + half + 12, DAS, pal.bar);
+  y = note(ctx, pal, "The bar: new words for every 100 pairs. Here and there, a pair is two different words, and each level tries again the pairs of the level before.", x, y + 2, lw);
+  y += 6;
+  const ends = [[pal.fresh, "here", D.end], [pal.bar, "Das", DAS_END]];
+  y = head(ctx, pal, "The next level would have", x, y, lw);
+  ends.forEach(([colour, name, n], i) => { const cy = y + 8 + i * 19; T(ctx, name, x, cy, { size: 11.5, color: pal.muted }); const q = n * (n - 1) / 2; box(ctx, x + 34, cy - 5, Math.max(2, (lw - 210) * Math.min(1, q / (DAS_END * (DAS_END - 1) / 2))), 10, colour, null, 0, 2); T(ctx, num(n) + " words, " + num(q) + " pairs", x + lw, cy, { size: 11.5, color: pal.ink, align: "right" }); });
+  y += 40;
+  const rx = narrow ? x : x + lw + 24, rw = narrow ? w : x + w - rx; let ry = narrow ? y + 4 : y0;
+  const n = D.last.n, side = Math.min(rw, 242);
+  ry = head(ctx, pal, "The last level, a dot for each pair", rx, ry, rw);
+  // The table of the last level: one cell for each pair, drawn at its own size first and then enlarged without smoothing.
+  const off = document.createElement("canvas"); off.width = off.height = n; const g = off.getContext("2d");
+  g.fillStyle = pal.known; for (let i = 1; i < n; i++) g.fillRect(0, i, i, 1);
+  g.fillStyle = pal.fresh; L.forEach(q => q.firsts.forEach(([i, j]) => g.fillRect(j, i, 1, 1)));
+  ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(off, rx, ry, side, side); ctx.restore();
+  L.forEach((q, i) => { const s = side * q.n / n; lines(ctx, pal.ink, 1, [[rx, ry + s], [rx + s, ry + s]]); if (i && i < L.length - 1 && s > 22) T(ctx, q.n + " words", rx + s + 5, ry + s - 5, { size: 11.5, color: pal.ink, max: rw - s - 6 > 60 ? 0 : 1 }); });
+  T(ctx, "last level: " + n + " words", rx + side, ry + side * 0.12, { size: 11.5, color: pal.muted, align: "right" });
+  ry += side + 6;
+  let cx = rx; [[pal.fresh, "a new word"], [pal.known, "a known word"]].forEach(([colour, text]) => { box(ctx, cx, ry + 2, 11, 11, colour, pal.edge, 1, 2); cx += 16 + T(ctx, text, cx + 16, ry + 8, { size: 11.5, color: pal.muted }) + 12; });
+  ry = note(ctx, pal, "Above each line: the pairs of an earlier level.", rx, ry + 18, rw) + 7;
+  ry = head(ctx, pal, "Coined names: " + (D.coined.length ? num(D.coined.length) : "none"), rx, ry, rw);
+  if (D.coined.length) ry = note(ctx, pal, D.coined.slice(0, 7).join(", ") + (D.coined.length > 7 ? " and " + num(D.coined.length - 7) + " more." : "."), rx, ry - 2, rw);
+  else ry = note(ctx, pal, "The stand-in can only answer with its " + NW + " words.", rx, ry - 2, rw);
+  return Math.max(y, ry);
+}
+
+function mCost(ctx, pal, D, P, x, y, w, narrow) {
+  const lw = narrow ? w : 420, ml = 44, y0 = y, h = narrow ? 180 : 236, top = CROWD * EACH, X = p => x + ml + (lw - ml - 8) * p / CROWD, Y = v => y0 + 26 + h - h * v / top;
+  head(ctx, pal, "Requests in all, as players join", x, y, lw);
+  for (let i = 0; i <= 4; i++) { const v = top * i / 4; seg(ctx, X(0), Math.round(Y(v)) + 0.5, X(CROWD), Math.round(Y(v)) + 0.5, pal.line, 1); T(ctx, num(v), X(0) - 5, Y(v), { size: 11.5, color: pal.muted, align: "right" }); }
+  for (let p = 0; p <= CROWD; p += 50) T(ctx, p, X(p), Y(0) + 11, { size: 11.5, color: pal.muted, align: "center" });
+  T(ctx, "players, " + EACH + " moves each" + (P.players < CROWD ? " (dotted: still to come)" : ""), X(CROWD / 2), Y(0) + 25, { size: 11.5, color: pal.muted, align: "center" });
+  const path = (from, to, f, colour, width, dash) => { ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.lineJoin = "round"; if (dash) ctx.setLineDash(dash); ctx.beginPath(); for (let p = from; p <= to; p++) (p === from ? ctx.moveTo(X(p), Y(f(p))) : ctx.lineTo(X(p), Y(f(p)))); ctx.stroke(); ctx.restore(); };
+  ctx.save(); ctx.beginPath(); ctx.moveTo(X(0), Y(0)); for (let p = 0; p <= P.players; p++) ctx.lineTo(X(p), Y(p * EACH)); for (let p = P.players; p >= 0; p--) ctx.lineTo(X(p), Y(D.c.sum[p])); ctx.closePath(); ctx.fillStyle = pal.sel; ctx.fill(); ctx.restore();
+  path(0, CROWD, p => p * EACH, pal.bar, 1, [2, 4]); path(0, P.players, p => p * EACH, pal.bar, 2, [6, 4]);
+  path(0, CROWD, p => D.c.sum[p], pal.accent, 1, [2, 4]); path(0, P.players, p => D.c.sum[p], pal.accent, 2.6);
+  seg(ctx, X(P.players), Y(0), X(P.players), Y(top), pal.accent, 1.2, [3, 3]);
+  const patch = (s, x1, y1, right) => { const tw = widthOf(ctx, s, 11.5, true); box(ctx, (right ? x1 - tw : x1) - 3, y1 - 8, tw + 6, 16, pal.bg, null, 0, 3); };      // the line of the players may pass behind a label
+  patch("without a store: every move", X(8), Y(top * 0.9)); patch("with a store (solid)", X(CROWD), Y(D.c.sum[CROWD]) + 20, true);
+  T(ctx, "without a store: every move", X(8), Y(top * 0.9), { size: 11.5, bold: true, color: pal.ink }); T(ctx, "(dashed)", X(8), Y(top * 0.9) + 15, { size: 11.5, color: pal.muted });
+  T(ctx, "with a store (solid)", X(CROWD), Y(D.c.sum[CROWD]) + 20, { size: 11.5, bold: true, color: pal.accent, align: "right" });
+  let yl = y0 + 26 + h + 42;
+  yl = head(ctx, pal, "Requests that each player needs, in groups of ten", x, yl, lw);
+  const bh = 58, gw = (lw - ml - 8) / 20;
+  for (let g = 0; g < 20; g++) { const m = D.mean(g * 10, g * 10 + 10), v = m / EACH * (bh - 14), dim = g * 10 >= P.players, bx = X(0) + g * gw; ctx.save(); if (dim) ctx.globalAlpha = 0.35; box(ctx, bx + 2, yl + bh - Math.max(1, v), gw - 4, Math.max(1, v), pal.accent, null, 0, 1); ctx.restore(); T(ctx, m < 0.5 ? "<1" : Math.round(m), bx + gw / 2, yl + bh - v - 7, { size: 11, color: dim ? pal.muted : pal.ink, align: "center" }); }
+  seg(ctx, X(0), yl + bh + 0.5, X(CROWD), yl + bh + 0.5, pal.edge, 1); T(ctx, "of " + EACH, X(0) - 5, yl + bh - 6, { size: 11.5, color: pal.muted, align: "right" });
+  yl += bh + 8;
+  const rx = narrow ? x : x + lw + 24, rw = narrow ? w : x + w - rx; let ry = narrow ? yl + 6 : y0;
+  box(ctx, rx, ry, rw, 62, pal.face, pal.accent, 1.5, 7);
+  T(ctx, plural(P.players, "player") + ", " + num(D.moves) + " moves", rx + 10, ry + 14, { size: 12, color: pal.muted }); T(ctx, plural(D.asked, "request"), rx + 10, ry + 32, { size: 15, bold: true, color: pal.accent });
+  T(ctx, num(D.moves - D.asked) + " answered from the table", rx + 10, ry + 50, { size: 12, color: pal.ink });
+  ry = head(ctx, pal, "The share falls, the number grows", rx, ry + 74, rw);
+  const c = [58, 128, 196, narrow ? 262 : rw - 2]; ["players", "moves", "requests", "share"].forEach((s, i) => T(ctx, s, rx + c[i], ry + 6, { size: 11.5, color: pal.muted, align: "right" })); ry += 16;
+  [1, 10, 50, 100, 200].forEach((p, i) => { const cy = ry + 8 + i * 18, on = p === P.players; if (on) box(ctx, rx - 2, cy - 9, rw + 4, 18, pal.sel, null, 0, 4); [num(p), num(p * EACH), num(D.c.sum[p]), pc(D.c.sum[p] / p / EACH)].forEach((s, k) => T(ctx, s, rx + c[k], cy, { size: 12, bold: k > 1, color: pal.ink, align: "right" })); hit(rx, cy - 9, rw, 18, plural(p, "player"), () => { state.players = p; }); });
+  ry += 5 * 18 + 10;
+  ry = note(ctx, pal, P.coin ? "The table holds " + num(D.c.words) + " words after " + CROWD + " players: the " + NW + " of the list and " + num(D.c.words - NW) + " coined ones. Set coined names to 0% to see the requests run dry." : "Without coined names there are only " + num(ALL_PAIRS) + " pairs to ask for, so the solid line flattens. A real model has no such end.", rx, ry, rw);
+  ry = note(ctx, pal, "The players pick two of their own words at random, which real players don't.", rx, ry + 6, rw);
+  return Math.max(yl, ry);
+}
+
+const MAIN = [mRecipes, mAsk, mAgain, mStore, mFirst, mExamples, mClever, mNothing, mGrowth, mCost];
+const WIDE_H = 444;
+const topline = P => (P.step === S.RECIPES ? "The word mill, with a table made by hand" : "The word mill · seed “" + P.seed + "”");
+function draw(canvas, P, o) {
+  const t1 = performance.now(), pal = palette(), narrow = !!o.narrow, width = narrow ? 372 : 700, s = P.step, D = derive(P), pad = narrow ? 6 : 8;
+  const go = ctx => {
+    hits = [];
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    T(ctx, topline(P), pad, 13, { size: 12, bold: true, color: pal.muted, max: width * 0.72 });
+    T(ctx, "step " + (s + 1) + " of " + STEPS.length, width - pad, 13, { size: 12, color: pal.muted, align: "right", max: width * 0.26 });
+    return MAIN[s](ctx, pal, D, P, pad, 28, width - 2 * pad, narrow);
+  };
+  canvas.width = width; canvas.height = narrow ? 1700 : WIDE_H;
+  const height = go(canvas.getContext("2d"));
+  if (narrow) { canvas.height = Math.ceil(clamp(height + 8, 200, 1700)); if (labels) labels.length = 0; go(canvas.getContext("2d")); }   // measured once, then drawn at its own height
+  return { D, ms: performance.now() - t1, bottom: height };
+}
+function drawMini(canvas, seedText) {    // a small table: what kind of word the 78 pairs give with this seed
+  const pal = palette(), ctx = (canvas.width = 300, canvas.height = 200, canvas.getContext("2d")), all = firstAnswers(seedText), c = 15.5, x = 58, y = 7;
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 300, 200);
+  CELLS.forEach(([i, j]) => { box(ctx, x + j * c + 0.5, y + i * c + 0.5, c - 1, c - 1, pal.face, pal.line, 1, 2); sign(ctx, pal, WORDS[all[cellOf(i, j)]].kind, x + (j + 0.5) * c, y + (i + 0.5) * c, 11); });
+  START.forEach((w, i) => T(ctx, nameOf(w), x - 5, y + (i + 0.5) * c, { size: 11.5, color: pal.muted, align: "right" }));
+  return { word: all[cellOf(DEFAULTS.b, DEFAULTS.a)], t: tally(playOf(seedText)) };
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend and inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 56; c.height = 40; c.style.width = "28px"; c.style.height = "20px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2);
+  draw_(ctx, pal);
+  li.append(c, el("span", text));
+  return li;
+}
+const listOf = a => (a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]);
+const numbersOf = w => nameOf(w) + ": " + WORDS[w].v.map((v, i) => PROPS[i] + " " + v).join(", ");
+function renderSide(D) {
+  const box_ = $("side"), s = state.step, P = state;
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend"), add = (fn, text) => lg.append(legendItem(fn, text));
+  if (s === S.RECIPES) { add((c, p) => { box(c, 6, 2, 16, 16, p.accent, null, 0, 3); T(c, "3", 14, 10.5, { size: 12, bold: true, color: p.on, align: "center" }); }, "A recipe, with its number in the list"); add((c, p) => box(c, 6, 2, 16, 16, p.face, p.line, 1, 2), "Nothing"); add((c, p) => box(c, 6, 2, 16, 16, null, p.accent, 2.4, 3), "The pair chosen"); }
+  if (s < S.GROWTH) KIND_WORD.forEach((k, i) => add((c, p) => sign(c, p, i, 14, 10, 15), "A word from the " + k));
+  if (s === S.GROWTH) { add((c, p) => box(c, 8, 4, 12, 12, p.fresh, p.edge, 1, 2), "A pair that gave a new word"); add((c, p) => box(c, 8, 4, 12, 12, p.known, p.edge, 1, 2), "A pair that gave a known word"); add((c, p) => seg(c, 3, 10, 25, 10, p.ink, 1), "Where an earlier level ended"); }
+  if (s === S.COST) { add((c, p) => seg(c, 3, 10, 25, 10, p.accent, 2.6), "Requests with a store"); add((c, p) => seg(c, 3, 10, 25, 10, p.bar, 2, [6, 4]), "Requests without one"); add((c, p) => seg(c, 3, 10, 25, 10, p.bar, 1, [2, 4]), "Players still to come"); add((c, p) => box(c, 5, 4, 18, 12, p.sel, null, 0, 1), "Answered from the table"); }
+  if (s === S.STORE || s === S.FIRST) PLAYERS.forEach((n, i) => add((c, p) => badge(c, p, i, 14, 10, 7), n));
+  if (s === S.STORE) add((c, p) => { box(c, 6, 2, 16, 16, p.warn, null, 0, 2); T(c, "≠", 14, 10.5, { size: 13, bold: true, color: p.on, align: "center" }); }, "Two players hold different answers");
+  if (s === S.FIRST) { add((c, p) => star(c, 14, 10, 7, p.star), "New word"); add((c, p) => star(c, 14, 10, 7, p.warn), "New pair, known word, marked all the same"); }
+  if (s === S.NOTHING) { add((c, p) => { box(c, 6, 2, 16, 16, p.warn, null, 0, 2); cross(c, 14, 10, 4, p.on, 2); }, "“Nothing”, kept for good"); add((c, p) => { box(c, 6, 2, 16, 16, null, p.warn, 1.6, 2, [3, 2]); cross(c, 14, 10, 4, p.warn); }, "“Nothing” so far"); }
+  box_.append(lg);
+  const p = t => box_.append(el("p", t));
+  if (s === S.ASK) { p("In other ways, too, a model differs from this stand-in. It may give back one of the two words, or refuse a long or odd pair, as researchers saw in Infinite Craft. And it knows how words sound and what stories they come from, which six numbers can't hold."); }
+  if (s === S.AGAIN) p("Some models can be set to repeat an answer more often. Keeping the first answer, as in the next step, doesn't depend on that.");
+  if (s === S.STORE) p("To make the same moves possible with and without the store, the three only combine the twelve words they all start with. In a real game they would go on with the new ones.");
+  if (s === S.FIRST) p("Here “first” means first of these three players. Click a move to go to it.");
+  if (s === S.EXAMPLES) p("Mixed examples aren't neutral either: they pull to the middle of the six numbers, and some kinds lie closer to it than others.");
+  if (s === S.CLEVER) p("The other steps use level " + LEVEL + ". A goal can be out of reach at level 6 because each pair then has hardly any choice, and some words are never the nearest. A real model that is too clever would fail in another way: it guesses what the player is after.");
+  if (s === S.NOTHING) p("The filter tests the word that comes out and not the two that go in. The moves are those of steps 4 and 5, which go on to " + LONG + ".");
+  if (s === S.GROWTH) p("A coined name joins the first part of one word and the last part of the other. It gets the average of their numbers, and can be combined again.");
+  if (s === S.COST) p("Click a row of the table to go to that number of players.");
+  if (!P.inside) return;
+  box_.append(el("h3", "Inside"));
+  if (s === S.RECIPES) { p("Pairs: " + NS + " × " + (NS + 1) + " / 2 = " + CELLS.length + ". In the same way, " + LA2.words + " × " + (LA2.words + 1) + " / 2 = " + num(LA2.words * (LA2.words + 1) / 2) + ", so the count for Little Alchemy 2 also includes a word with itself."); p("Share here: " + pc1(RECIPES.length / CELLS.length) + "; in Little Alchemy 2: " + (100 * PC_LA2).toFixed(2) + "%."); }
+  if (s === S.ASK || s === S.AGAIN) {
+    p(numbersOf(D.a) + "."); p(numbersOf(D.b) + ".");
+    p("Average: " + mixOf(WORDS[D.a].v, WORDS[D.b].v).map((v, i) => PROPS[i] + " " + one(v / 10)).join(", ") + ".");
+    if (s === S.ASK) p("Random number for “" + P.seed + "/ask/" + pairName(D.a, D.b) + "/1”: " + rollOf(P.seed, D.a, D.b, 1).toFixed(4) + ". The chances of all words, in the order of the list, are added up until the sum passes it.");
+    else p("Random numbers: " + D.list.slice(0, 20).map((_, k) => rollOf(P.seed, D.a, D.b, k + 1).toFixed(2)).join(", ") + (D.list.length > 20 ? " and " + (D.list.length - 20) + " more" : "") + ". The number depends on the seed, the pair and which request it is.");
+    p("All 72 words: " + WORDS.map(w => w.name + " " + w.v.join(" ")).join("; ") + ". (" + PROPS.join(", ") + ")");
+  }
+  if (s === S.STORE) { p("The table: " + [...new Map(D.rows.filter(r => !r.hit).map(r => [r.key, r])).values()].map(r => sumOf(r.a, r.b) + " = " + nameOf(r.word)).join("; ") + "."); p("Without the store, all answers: " + D.rows.map(r => r.k + " " + PLAYERS[r.who] + " " + nameOf(r.alone)).join("; ") + "."); }
+  if (s === S.FIRST) { const news = D.rows.filter(r => r.news), old = D.rows.filter(r => !r.hit && !r.news); p("New words, with who made them first: " + (news.map(r => nameOf(r.word) + " (" + PLAYERS[r.who] + ", move " + r.k + ")").join(", ") || "none") + "."); p("New pairs that led to a known word: " + (old.map(r => sumOf(r.a, r.b) + " = " + nameOf(r.word) + (r.since ? " (known since move " + r.since.k + ")" : " (a start word)")).join("; ") || "none") + "."); }
+  if (s === S.EXAMPLES) { p(D.pull ? "The average of the example answers: " + D.pull.to.map((v, i) => PROPS[i] + " " + one(v)).join(", ") + ". Each pair's average moves " + Math.round(100 * D.pull.part) + "% of the way towards it." : "No examples, no pull."); p("Answers without examples: " + KIND_WORD.map((k, i) => k + " " + D.x.was[i]).join(", ") + ". With them: " + KIND_WORD.map((k, i) => k + " " + D.x.is[i]).join(", ") + "."); p("Different words among the answers: " + D.x.distinct[0] + " without, " + D.x.distinct[1] + " with."); }
+  if (s === S.CLEVER) { D.levels.forEach((q, i) => p("Level " + (i + 1) + ", " + closeness(i + 1) + ": " + pc(q.fits) + " fit; half of the goals take " + (q.median === Infinity ? "more than " + TRIES : q.median) + " tries or " + (q.median === Infinity ? "aren't made" : "fewer") + "; " + q.never + " not made.")); p("Out of reach at level " + P.lvl + ": " + (listOf(GOALS.filter((_, i) => !D.q.tries[i]).map(nameOf)) || "none") + "."); }
+  if (s === S.NOTHING) { const q = [...D.f.count.keys()].sort((x, y) => x - y).filter(k => !(D.f.table.get(k) >= 0)); p("Pairs without a word: " + (q.map(k => sumOf(START[CELLS[k][0]], START[CELLS[k][1]])).join("; ") || "none") + "."); p("Refused words: " + D.refusable.map(w => nameOf(w) + " " + WORDS[w].v[LOUD]).join(", ") + "."); }
+  if (s === S.GROWTH) { p("Start: " + START.slice(0, 4).map(nameOf).join(", ") + ". " + D.g.levels.map((q, i) => "Level " + (i + 1) + ": " + q.n + " × " + (q.n - 1) + " / 2 = " + num(q.pairs) + " pairs, " + q.fresh + " new").join("; ") + "."); p("Levels with more than " + num(GROW_MAX) + " pairs aren't tried here."); p("In Das's later search, which picked pairs at random, the share settled at 10% to 15%."); }
+  if (s === S.COST) { p("Requests by the first ten players: " + D.c.per.slice(0, 10).join(", ") + "; by the last ten of " + CROWD + ": " + D.c.per.slice(-10).join(", ") + "."); p("On the day of release, Infinite Craft's developer counted 200,000 different combinations; two days later there were about 1,000 crafts per second."); }
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = k => { const [lo, hi] = LIMITS[k], v = parseFloat(q.get(k)); return Number.isFinite(v) ? clamp(Math.round(v), lo, hi) : DEFAULTS[k]; };
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  const st = parseFloat(q.get("step"));
+  state.step = clamp(Math.round(Number.isFinite(st) ? st : DEFAULTS.step) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  for (const k of Object.keys(LIMITS)) state[k] = numq(k);
+  state.inside = q.get("inside") === "1";
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1 });
+  for (const k of Object.keys(LIMITS)) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]);
+  if (state.inside) q.set("inside", 1);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function setStep(i) { state.step = i; update(); }
+function buildStepButtons() {
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => setStep(i));
+    $("steps").appendChild(b);
+  });
+}
+function buildMenus() {
+  const opt = (id, value, text) => { const o = document.createElement("option"); o.value = value; o.textContent = text; $(id).appendChild(o); };
+  START.forEach((w, i) => { opt("a", i, nameOf(w)); opt("b", i, nameOf(w)); });
+  SHOTS.forEach((q, i) => opt("ex", i, q.kind < 0 ? "One of each kind" : "The " + q.name.toLowerCase()));
+  GOALS.forEach((w, i) => opt("goal", i, nameOf(w)));
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["a"], ["a", "seed"], ["a", "n"], ["move", "store"], ["move", "mark"], ["ex", "exn"], ["lvl", "goal"], ["loud", "keep"], ["coin", "seed"], ["players", "coin"]];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]);
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), [a, b] = credit.querySelectorAll("a:not(#openFull)"), open = $("openFull");
+  credit.textContent = "";
+  credit.append(a, ", ", b, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout(title, short) {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + title + "."), " " + short);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label, .ctl"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryFor = "";
+function drawGallery() {
+  const box_ = $("gallery"), key = [state.seed, themeName()].join("|");
+  if (key === galleryFor) return;
+  galleryFor = key;
+  box_.textContent = "";
+  for (let i = 1; i <= 8; i++) {
+    const name = (state.seed + "-" + i).slice(0, 40), b = document.createElement("button"), cv = document.createElement("canvas"), q = drawMini(cv, name), label = document.createElement("span"), text = sumOf(START[DEFAULTS.a], START[DEFAULTS.b]) + " = " + nameOf(q.word);
+    label.textContent = "“" + name + "”: " + nameOf(q.word);
+    b.setAttribute("aria-label", "Open seed " + name + ", where " + text);
+    b.append(cv, label);
+    b.addEventListener("click", () => { Object.assign(state, { seed: name, a: DEFAULTS.a, b: DEFAULTS.b }); if (state.step === S.RECIPES) state.step = clamp(S.ASK, state.lo, state.hi); update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+  }
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+
+function alt(D, P) {                                                   // the picture in words
+  return [
+    () => "A table of the " + CELLS.length + " pairs of twelve words with " + RECIPES.length + " recipes in it: " + RECIPES.map(r => sumOf(START[r.i], START[r.j]) + " = " + nameOf(r.c)).join(", ") + ". " + sumOf(D.a, D.b) + (D.r < 0 ? " gives nothing" : " gives " + nameOf(RECIPES[D.r].c)) + ". Beside it 1,000 squares for the pairs of Little Alchemy 2, " + Math.round(1000 * PC_LA2) + " of them filled",
+    () => "The six numbers of " + nameOf(D.a) + " and " + nameOf(D.b) + ", their average, and the words nearest to it: " + D.near.slice(0, 8).map(w => nameOf(w) + " " + pc(D.o.p[w])).join(", ") + ". Drawn: " + nameOf(D.w) + ". Beside it, a table in which all " + CELLS.length + " pairs give a word",
+    () => sumOf(D.a, D.b) + " asked " + P.n + " times: " + D.kinds.map(([w, n]) => nameOf(w) + " " + n).join(", ") + ". Over all pairs, the mean is " + D.mean.toFixed(1) + " different answers",
+    () => "A log of moves up to move " + P.move + (P.store ? " with a shared table" : " without a store") + ". " + plural(P.store ? D.t.asked : D.t.moves, "request") + (P.store ? "; " + D.t.found + " moves answered from the table" : "; " + plural(D.t.clash.size, "pair") + " with different answers for two players"),
+    () => "The moves up to " + P.move + " with " + plural(D.t.asked, "new pair") + " and " + plural(D.t.fresh, "new word") + ". " + PLAYERS.map((n, i) => n + ": " + plural(D.byPlayer[i].asked, "new pair") + ", " + plural(D.byPlayer[i].fresh, "new word")).join("; "),
+    () => plural(P.exn, "example") + (P.exn ? ": " + D.shots.map(e => sumOf(e[0], e[1]) + " = " + nameOf(e[2])).join(", ") : "") + ". Kinds of answers without and with them: " + KINDS.slice(0, 6).map((k, i) => k + " " + pc(D.x.was[i] / ALL_PAIRS) + ", " + pc(D.x.is[i] / ALL_PAIRS)).join("; "),
+    () => "Bars for six levels. " + D.levels.map((q, i) => "Level " + (i + 1) + ": " + pc(q.fits) + " fit, " + q.easy + " goals made at once, " + q.never + " out of reach").join("; ") + ". One hunt for " + nameOf(D.goal) + ": " + (D.made ? "made in try " + D.made : "not made"),
+    () => "The table after " + LONG + " moves with a filter: " + D.f.requests + " requests, " + D.f.nothing + " moves that give nothing, " + D.f.without + " pairs without a word" + (P.keep ? "; refusals are kept" : "; refusals aren't kept"),
+    () => "Level by level, words, pairs and new words. Here: " + D.g.levels.map(q => [q.n, q.pairs, q.fresh].join(", ")).join("; ") + ". Das: " + DAS.map(q => q.join(", ")).join("; "),
+    () => "A chart of requests against players, with and without a store. At " + P.players + " players: " + num(D.asked) + " requests for " + num(D.moves) + " moves",
+  ][P.step]();
+}
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const { D, ms } = draw(view, state, { narrow: state.narrow }), s = state.step, title = STEPS[s][1](D, state);
+  renderSide(D);
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = STEPS[s][2](D, state);
+  view.setAttribute("aria-label", alt(D, state) + ". Step " + (s + 1) + ": " + title + (state.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  const any = (a, b) => state.lo <= b && state.hi >= a, show = (id, a, b) => { $(id).closest("label, .ctl").hidden = state.embed && !any(a, b); };
+  show("a", S.RECIPES, S.AGAIN); show("n", S.AGAIN, S.AGAIN); show("move", S.STORE, S.FIRST); show("store", S.STORE, S.STORE); show("mark", S.FIRST, S.FIRST); show("ex", S.EXAMPLES, S.EXAMPLES); show("exn", S.EXAMPLES, S.EXAMPLES);
+  show("lvl", S.CLEVER, S.CLEVER); show("goal", S.CLEVER, S.CLEVER); show("loud", S.NOTHING, S.NOTHING); show("keep", S.NOTHING, S.NOTHING); show("coin", S.GROWTH, S.COST); show("players", S.COST, S.COST);
+  if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  for (const k of ["a", "b", "ex", "goal", "n", "move", "exn", "lvl", "loud", "coin", "players"]) $(k).value = String(state[k]);
+  for (const k of ["store", "mark", "keep"]) $(k).checked = !!state[k];
+  $("nOut").textContent = state.n; $("moveOut").textContent = state.move + " of " + MOVES; $("exnOut").textContent = state.exn; $("lvlOut").textContent = state.lvl + " of " + HALF.length;
+  $("loudOut").textContent = state.loud; $("coinOut").textContent = state.coin + "%"; $("playersOut").textContent = state.players;
+  $("inside").checked = state.inside;
+  $("budget").textContent = "Seed “" + state.seed + "”, " + NW + " words, " + num(ALL_PAIRS) + " pairs. No request leaves this page.";
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout(title, STEPS[s][3](D, state));
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 120);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  const go = d => setStep(clamp(state.step + d, state.lo, state.hi));
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  $("reroll").addEventListener("click", () => {
+    // A new seed name. Only this choice isn't seeded.
+    const names = ["amber", "birch", "cobalt", "dune", "ember", "fjord", "garnet", "harbor", "indigo", "juniper", "kelp", "lumen", "maple", "nectar", "onyx", "pebble", "quartz", "raven", "sable", "tundra"];
+    const r = crypto.getRandomValues(new Uint32Array(2));
+    state.seed = names[r[0] % names.length] + "-" + (r[1] % 1000); update();
+  });
+  $("seed").addEventListener("change", e => { state.seed = e.target.value.trim().slice(0, 40) || DEFAULTS.seed; e.target.value = state.seed; update(); });
+  for (const id of ["n", "move", "exn", "lvl", "loud", "coin", "players"]) $(id).addEventListener("input", e => { state[id] = parseInt(e.target.value, 10); update(); });
+  for (const id of ["a", "b", "ex", "goal"]) $(id).addEventListener("change", e => { state[id] = parseInt(e.target.value, 10) || 0; update(); });
+  for (const id of ["store", "mark", "keep"]) $(id).addEventListener("change", e => { state[id] = e.target.checked ? 1 : 0; update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  // Pairs, moves, levels and rows in the picture can be clicked; the controls do the same.
+  const hitAt = e => { const r = view.getBoundingClientRect(), k = view.width / r.width, x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k; return hits.find(q => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h); };
+  view.addEventListener("click", e => { const q = hitAt(e); if (q && q.act) { q.act(); update(); } });
+  view.addEventListener("mousemove", e => { const q = hitAt(e); view.style.cursor = q && q.act ? "pointer" : ""; view.title = q ? q.tip : ""; });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this table"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+buildMenus();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

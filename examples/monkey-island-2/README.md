@@ -69,6 +69,14 @@ This demo plays the patent's idea with a fight score of its own. It isn't a scen
 
 </div>
 
+The town's music has a demo of its own, with another town, another tune and other bridges. Every place there plays a variation of one theme in one key, as García Jimeno describes for Woodtick. The demo covers steps 9 to 12: a loop that starts at a random place, a bridge drawn at random on the way in and one chosen by the bar on the way out, and parts that fade inside a room. It also compares the bridge with a cut and with a crossfade ([Zaarin, 2008](https://mixnmojo.com/features/sitefeatures/LucasArts-Secret-History-Monkey-Island-2-LeChucks-Revenge/9), [García Jimeno, 2025](https://uvadoc.uva.es/server/api/core/bitstreams/e88ee46b-922f-4f75-9fb6-0d53ad33d325/content)). Sound plays only when you press Play.
+
+<div class="demo" data-demo="town-in-one-key" data-step="4" data-steps="1-10" markdown>
+
+[Interactive demo: a town in one key, steps 1 to 10](../../demos/town-in-one-key.html#step=4&steps=1-10)
+
+</div>
+
 What the sources don't say: no source found says how much of the patent's command set the game of 1991 uses, how many segues Woodtick has, or how its random choices are drawn. McConnell speaks of music that "looped, transposed and branched off in many different directions" ([McConnell, Square Enix Music Online, 2011](https://squareenixmusic.com/features/interviews/petermcconnell.shtml)), but no source found names a scene of this game in which the key changes. We found nothing in the patent on what happens to a note that is sounding when the key changes. Nor did we find anything reliable on whether the Amiga and Macintosh versions behave like the PC version. Even the name has two explanations: "Interactive Music and Sound Effects system" from McConnell, and "interactive Music Streaming Engine" from Harlin ([McConnell, Game Informer, 2013](https://gameinformer.com/b/features/archive/2013/02/12/music-spotlight-sly-cooper-thieves-in-time-composer-peter-mcconnell), [Harlin, 2010](https://www.audiogang.org/interview-with-lucasarts-jesse-harlin/)).
 
 ### The patent and the game
