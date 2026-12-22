@@ -167,6 +167,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [Space Engineers](examples/space-engineers/README.md) | Asteroids made of a few noisy signed-distance shapes, generated near the player at the level of detail needed and kept only when players change them |
 | Simulation | [Dwarf Fortress](examples/dwarf-fortress/README.md) | A world from fields, erosion and rivers, then centuries of simulated history |
 |  | [RimWorld](examples/rimworld/README.md) | AI storytellers that deal out events from the colony's state, and a generated planet of hexagonal tiles |
+|  | [The Sims](examples/the-sims/README.md) | People who choose what to do during play from what the objects around them advertise, scored by need, personality and distance |
 |  | [Spore](examples/spore/README.md) | Creatures that walk with any body players build, planets and a galaxy, and procedural music |
 |  | [Elite](examples/elite/README.md) | Eight galaxies of 256 systems from three seed numbers, and galaxies chosen by eye |
 |  | [Elite Dangerous](examples/elite-dangerous/README.md) | A Milky Way of 400 billion systems generated from the top down, with real stars as fixed points, planets formed in a simulated disc, and planet terrain from noise |
@@ -177,6 +178,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [KeeperRL](examples/keeperrl/README.md) | A world map and sites built from composable level makers and a map scripting language, from open-source code |
 |  | [Creatures](examples/creatures/README.md) | Creatures whose brains and chemistry grow from genomes that breed and mutate, and who learn from the player's strokes and slaps |
 |  | [Evolution](examples/evolution/README.md) | Creatures the player builds from joints, bones and muscles, which learn to run, jump, climb or fly during play by evolving the weights of a fixed neural network; the best runs are kept as recordings because the physics isn't deterministic |
+|  | [Thrive: species that evolve around the player](examples/thrive/README.md) | A planet of linked habitats from a seed, and species that evolve in the background of play: a tree of niches per habitat, targeted mutations and one winner per niche, from open-source code |
 |  | [Hammurabi](examples/hammurabi/README.md) | Viziers whose reports, advice and decisions come from one tagged grammar each |
 |  | [Space Nerds In Space](examples/space-nerds-in-space/README.md) | Planet textures made offline: gas giants from particles moved through a curl-noise field, earthlike planets from real elevation data |
 |  | [Stardew Valley](examples/stardew-valley/README.md) | Hand-made mine floors filled with random rocks, ores, monsters and ladders on each visit, and results rolled from the save's seed and fixed for each day |
@@ -215,6 +217,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 | Platform and adventure games | [Canabalt](examples/canabalt/README.md) | An endless city built one building at a time, with each gap, width and climb sized from the runner's current speed |
 |  | [Cloudberry Kingdom](examples/cloudberry-kingdom/README.md) | Fast platformer levels built block by block by a depth-first search that keeps a block only if a player AI can still reach it, with thousands of parameters behind one difficulty rating |
 |  | [Gibbon: Beyond the Trees](examples/gibbon-beyond-the-trees/README.md) | Procedural animation of a swinging gibbon in levels of detail, with each flight between handholds chosen by scoring random arcs |
+|  | [Grow Home: a robot that walks without walk animations](examples/grow-home/README.md) | A robot whose steps come from planned footholds, springs and balance, with small corrections for the player, and a giant plant whose shoots the player steers while they grow |
 |  | [Heaven's Vault](examples/heavens-vault/README.md) | Conversations offered from over 10,000 written lines by a model of what the player knows, and generated artefacts with hand-written lines for those whose attributes match |
 |  | [Infinite Mario Bros](examples/infinite-mario-bros/README.md) | Side-scrolling levels built left to right from five kinds of segment whose weights follow one difficulty number, with seeds and difficulty set by a world map of noise and roads; the base of the Mario AI Benchmark, from the public-domain source |
 |  | [INSIDE](examples/inside/README.md) | The Huddle, a creature whose core is 26 physics bodies joined by springs that many systems push at once, with leg clips blended and timed from the simulation and arms aimed by an arm manager and placed by IK |
@@ -234,6 +237,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [METAGAME](examples/metagame/README.md) | Chess-like games sampled from a stochastic grammar, with the piece names generated first and goals that can't matter redrawn, to test programs that play games they haven't seen, from the developer's reports, thesis and code |
 |  | [Obsidian](examples/obsidian/README.md) | A level generator for Doom: rooms grown by a shape grammar, quests cut into the finished rooms, and supplies set by simulated fights, from open-source code |
 |  | [Roblox smooth terrain](examples/roblox-terrain/README.md) | Voxel terrain that creators sculpt, script, import or generate, meshed with one vertex per cell and moved by each material's own rule, with skirts between levels of detail, from the engine developer's posts and 2020 talk |
+|  | [Sid Meier's C.P.U. Bach: Baroque music composed on demand](examples/cpu-bach/README.md) | Baroque pieces composed note by note while they play: every nearby note is tried, rules reject, weighted tendencies score, and the best one wins |
 |  | [SpaceEngine](examples/spaceengine/README.md) | A universe simulator: real catalogues first, then stars in a tree ordered by brightness, each with a seed and a name from its address, from the developers' own posts |
 |  | [TNoodle](examples/tnoodle/README.md) | The official scramble program of the World Cube Association: draws a state with equal odds, solves it, plays the solution backwards, and refuses states that are too easy, from its open-source code and the regulations it carries out |
 

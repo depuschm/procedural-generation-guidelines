@@ -105,7 +105,7 @@ Where Shadows of Doubt's generator comes from, as far as sources say. Jefferies 
 | Game | Link to Shadows of Doubt | Evidence | Source |
 | --- | --- | --- | --- |
 | SimCity (Maxis) | An analogy for the floor plans: a floor is divided into addresses "kind of like in SimCity where you lay out residential, commercial and industrial zones". In 2018 rooms zoned for shops or homes were filled with businesses or apartments "in a similar way to SimCity" | Developer | [Jefferies, DevBlog 13](https://colepowered.com/shadows-of-doubt-devblog-13-creating-procedural-interiors/), [Jefferies, DevBlog 5](https://colepowered.com/shadows-of-doubt-devblog-5-pivot/) |
-| The Sims (Maxis) | An analogy for the citizens: in 2019 their behaviour moved to "a new sims-like stat system" of needs | Developer | [Jefferies, DevBlog 15](https://colepowered.com/shadows-of-doubt-devblog-15-moving-in-the-citizens/) |
+| [The Sims](../the-sims/README.md) (Maxis) | An analogy for the citizens: in 2019 their behaviour moved to "a new sims-like stat system" of needs | Developer | [Jefferies, DevBlog 15](https://colepowered.com/shadows-of-doubt-devblog-15-moving-in-the-citizens/) |
 | Concrete Jungle (ColePowered Games, 2015) | The studio's previous game, a city-themed game. Its building models were converted to voxels for Shadows of Doubt; no source links the two generators | Developer, Wiki | [Jefferies, DevBlog 5](https://colepowered.com/shadows-of-doubt-devblog-5-pivot/), [Wikipedia, Shadows of Doubt](https://en.wikipedia.org/wiki/Shadows_of_Doubt) |
 | Deus Ex and System Shock | Cited as inspirations for how the player handles objects, not for generation | Wiki | [Wikipedia, Shadows of Doubt](https://en.wikipedia.org/wiki/Shadows_of_Doubt) |
 
