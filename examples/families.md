@@ -36,6 +36,7 @@ flowchart LR
     g_frontier_elite_2["Frontier: Elite II<br/>1993"]
     g_frontier_first_encounters["Frontier: First Encounters<br/>1995"]
     g_oolite["Oolite<br/>2004"]
+    g_pioneer["Pioneer<br/>2008"]
     g_elite_dangerous["Elite Dangerous<br/>2014"]
   end
   subgraph f_civilization ["Civilization's family"]
@@ -100,6 +101,7 @@ flowchart LR
   subgraph f_spelunky ["Spelunky's family"]
     g_spelunky["Spelunky<br/>2008"]
     g_ftl["FTL: Faster Than Light<br/>2012"]
+    g_worm_run["Worm Run<br/>2013"]
     g_dead_cells["Dead Cells<br/>2017"]
     g_slay_the_spire["Slay the Spire<br/>2017"]
     g_hades["Hades<br/>2018"]
@@ -173,6 +175,7 @@ flowchart LR
   g_transport_tycoon_deluxe -->|rewrite| g_openttd
   g_civilization_iii -->|sequel| g_civilization_iv
   g_linley_crawl -->|fork| g_dcss
+  g_frontier_elite_2 -->|remake| g_pioneer
   g_diablo -->|influence| g_borderlands
   g_rogue -->|rewrite| g_brogue
   g_left_4_dead -->|sequel| g_left_4_dead_2
@@ -188,6 +191,7 @@ flowchart LR
   g_cataclysm -->|fork| g_cataclysm_dda
   g_diablo_2 -->|influence| g_path_of_exile
   g_dwarf_fortress -->|influence| g_rimworld
+  g_spelunky -->|influence| g_worm_run
   g_frontier_first_encounters -->|sequel| g_elite_dangerous
   g_openxcom -->|fork| g_openxcom_extended
   g_pixel_dungeon -->|fork| g_shattered_pixel_dungeon
@@ -223,7 +227,7 @@ flowchart LR
   g_borderlands_3 -->|sequel| g_borderlands_4
   g_civilization_vi -->|sequel| g_civilization_vii
   classDef page stroke-width:3px
-  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_oolite,g_elite_dangerous,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_minecraft,g_deep_rock_galactic,g_left_4_dead,g_ultima_online,g_path_of_exile,g_shadow_of_mordor,g_rogue_legacy,g_watch_dogs_legion,g_into_the_breach,g_darkest_dungeon,g_wildermyth,g_balatro,g_vampire_survivors,g_brotato,g_hades,g_risk_of_rain_2,g_openttd,g_cube_world,g_veloren,g_cataclysm_dda,g_civilization,g_freeciv,g_luanti,g_obsidian,g_shattered_pixel_dungeon,g_age_of_empires_ii,g_0_ad,g_openxcom,g_unciv,g_tales_of_maj_eyal,g_star_control_ii page
+  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_oolite,g_elite_dangerous,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_minecraft,g_deep_rock_galactic,g_left_4_dead,g_ultima_online,g_path_of_exile,g_shadow_of_mordor,g_rogue_legacy,g_watch_dogs_legion,g_into_the_breach,g_darkest_dungeon,g_wildermyth,g_balatro,g_vampire_survivors,g_brotato,g_hades,g_risk_of_rain_2,g_openttd,g_cube_world,g_veloren,g_cataclysm_dda,g_civilization,g_freeciv,g_luanti,g_obsidian,g_shattered_pixel_dungeon,g_age_of_empires_ii,g_0_ad,g_openxcom,g_unciv,g_tales_of_maj_eyal,g_star_control_ii,g_worm_run,g_pioneer page
 ```
 
 <!-- /lineage-tree -->
@@ -235,7 +239,7 @@ flowchart LR
 | Family | Games | Years | Table |
 | --- | --- | --- | --- |
 | Rogue's family | 17 | 1980 to 2020 | [Rogue's descendants](rogue/README.md#rogues-descendants) |
-| Elite's family | 5 | 1984 to 2014 | [Elite's family](elite/README.md#elites-family) |
+| Elite's family | 6 | 1984 to 2014 | [Elite's family](elite/README.md#elites-family) |
 | Civilization's family | 9 | 1991 to 2025 | [Family](civilization/README.md#family) |
 | Star Control II's family | 2 | 1992 to 2002 | [Family](star-control-ii/README.md#family) |
 | UFO: Enemy Unknown (X-COM: UFO Defense)'s family | 5 | 1994 to 2016 | [Family](openxcom/README.md#family) |
@@ -246,7 +250,7 @@ flowchart LR
 | Dwarf Fortress's family | 2 | 2006 to 2013 | [Dwarf Fortress's family](dwarf-fortress/README.md#dwarf-fortresss-family) |
 | OBLIGE Level Maker's family | 2 | 2007 to 2021 | [Family](obsidian/README.md#family) |
 | Left 4 Dead's family | 4 | 2008 to 2021 | [Family](left-4-dead/README.md#family) |
-| Spelunky's family | 8 | 2008 to 2024 | [Spelunky's family](spelunky/README.md#spelunkys-family) |
+| Spelunky's family | 9 | 2008 to 2024 | [Spelunky's family](spelunky/README.md#spelunkys-family) |
 | Minecraft's family | 3 | 2009 to 2018 | [Family](luanti/README.md#family) |
 | Cataclysm's family | 3 | 2010 to 2020 | [Family](cataclysm-dda/README.md#family) |
 | Pixel Dungeon's family | 2 | 2012 to 2014 | [Family](shattered-pixel-dungeon/README.md#family) |
