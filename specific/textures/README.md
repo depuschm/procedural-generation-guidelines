@@ -45,6 +45,14 @@ Unreal (1998) ran some of its textures as processes during play. Fire, water and
 
 </div>
 
+Between a simulated surface and a ready-made animation there is a third way. [Remember Me](../../examples/remember-me/README.md) (2013) keeps circles in a tiling texture, and each pixel stores how near it is to the centre of its circle, in which direction it lies, and a random start time that the whole circle shares. From these numbers and a clock, the game works out a ring in every circle. It reads the texture four times at slightly different speeds, so that the picture takes longer to repeat ([Lagarde, 2013](https://seblagarde.wordpress.com/2013/01/03/water-drop-2b-dynamic-rain-and-its-effects/)). The rings don't act on each other, as waves on a simulated surface do. The demo shows the stored numbers, one ring, what the start times change, and the four copies:
+
+<div class="demo" data-demo="rain-from-pictures" data-step="4" data-steps="2-5" markdown>
+
+[Interactive demo: rings on water from stored circles, steps 2 to 5](../../demos/rain-from-pictures.html#step=4&steps=2-5)
+
+</div>
+
 Synthesis from an example works the other way round: it takes a picture and makes more of it. Efros and Leung grow the output one pixel at a time from matching neighbourhoods in the example ([Efros and Leung, 1999](https://people.eecs.berkeley.edu/~efros/research/EfrosLeung.html), [paper](https://people.eecs.berkeley.edu/~efros/research/NPS/efros-iccv99.pdf)); image quilting copies whole patches and cuts the seams between them ([Efros and Freeman, 2001](https://people.eecs.berkeley.edu/~efros/research/quilting.html), [paper](https://people.eecs.berkeley.edu/~efros/research/quilting/quilting.pdf)); the overlapping model of WFC allows only patterns that occur in the example ([Gumin, WaveFunctionCollapse](https://github.com/mxgmn/WaveFunctionCollapse)). The survey by Wei and others sums up the trade-off: a procedural texture is a small function that needs little memory and runs only where the surface is visible, but it's hard to make it match a given look, which is exactly what synthesis from an example does well ([Wei et al., 2009](https://diglib.eg.org/items/95f4e964-c6cb-4fd0-9b72-ca150a0b249c)).
 
 <div class="demo" data-demo="textures" data-step="8" data-steps="6-10" markdown>

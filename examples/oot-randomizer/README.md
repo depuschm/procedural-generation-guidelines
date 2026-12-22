@@ -55,6 +55,14 @@ The sources leave some things open. The README says that seeds are "safe from th
 
 The study from 2021 gives numbers for the method, on five generated worlds of 10 to 50 regions with 5 to 30 key items, each run 100,000 times. Placing key items at random failed in 86% to 99.9% of the runs, depending on the world. Forward fill places each item where the player can already get with the items placed so far. None of its runs failed in four of the worlds, and 0.725% did in the fifth and largest. Assumed fill, the method of step 8, had no failures in the same four worlds and 0.002% in the largest. Forward fill crowded the key items together more, mostly towards the start. Assumed fill came close to random placement in this, but took longer: 64 ms for one run in the largest world, against 9.6 ms for forward fill. The authors add that their worlds are far simpler than that of Ocarina of Time, whose randomizer also has to deal with two ages and with warps ([Johnson et al., 2021](https://www.ece.lsu.edu/lpeng/papers/IEEE-Acc-21.pdf)).
 
+The demo below hides the tools of a harbour in these three ways. It needs no knowledge of the game. Steps 3 to 7 compare the ways and count 2,000 runs of each on three small worlds of the demo's own. One of them shows where forward fill fails: its start has so few free places that about half of the runs get stuck. The last three steps are about what comes after the placement: which tools are really needed, and hints that can be read in time.
+
+<div class="demo" data-demo="backwards-keys" data-step="5" data-steps="1-10" markdown>
+
+[Interactive demo: keys hidden backwards, steps 1 to 10](../../demos/backwards-keys.html#step=5&steps=1-10)
+
+</div>
+
 ## Versions
 
 The dates are those of the tagged commits. The changelog begins with 4.0.

@@ -85,6 +85,14 @@ The demo packs one such request by AI Dungeon's rules, from a story of its own a
 
 </div>
 
+**From words to a scene.** A dialogue that is written and recorded still has to be staged: which camera shows whom, who moves, and who looks where. For [The Witcher 3](../../examples/the-witcher-3/README.md) a generator could make a first version of that. It read who takes part, a few rules from film, and markers that were found in the recorded voices, and it filled the scene's timeline with the same kinds of events that designers place by hand ([Tomsinski, GDC 2016](https://www.gdcvault.com/play/1023285)). A first version was always changed by hand, and many dialogues didn't use the generator at all ([PC Gamer, 2016](https://www.pcgamer.com/most-of-the-witcher-3s-dialogue-scenes-was-animated-by-an-algorithm/)). The demo cuts between cameras, picks gestures by their tags, sets their speed and weight, makes other versions, and lets you change the result:
+
+<div class="demo" data-demo="scene-first-pass" data-step="5" data-steps="4-8" markdown>
+
+[Interactive demo: cameras, gestures and changes by hand, steps 4 to 8](../../demos/scene-first-pass.html#step=5&steps=4-8)
+
+</div>
+
 **Where the sources disagree.** Valve lets the most specific rule win and treats "not said yet" as one more criterion ([Ruskin](https://cdn.fastly.steamstatic.com/apps/valve/2012/GDC2012_Ruskin_Elan_DynamicDialog.pdf)); Yarn Spinner's default puts the least recently seen line before the best-scoring one ([Yarn Spinner, Saliency](https://docs.yarnspinner.dev/3.1/write-yarn-scripts/advanced-scripting/saliency)). And grammar authors count a grammar's power in outputs, "a day of authoring can yield billions or more outputs" ([Osborn, Ryan and Mateas](https://cdn.aaai.org/ojs/13001/13001-52-16518-1-2-20201228.pdf)), while Hammurabi's team found that many outputs didn't make text feel varied ([Lessard et al.](https://jonathanlessard.net/wp-content/uploads/2017/09/a67-lessard.pdf)). The last step of the saliency demo runs Yarn Spinner's four strategies over the same day of boats, Best against the default ([demo, step 12](../../demos/saliency-barks.html#step=12)).
 
 ## Techniques

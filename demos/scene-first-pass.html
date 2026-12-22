@@ -1,0 +1,1921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The first pass of a scene: a generator that fills a dialogue's timeline, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output, .ckey .ctl output { min-width: 3.4em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; }
+  canvas#view { touch-action: pan-y; }
+  canvas#view.edit { cursor: grab; }
+  /* A control made of several parts, such as a button with a slider. It looks like the labels beside it. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .controls .ctl .row { gap: 6px; }
+  .controls .ctl .row.one { flex-wrap: nowrap; }
+  .controls .ctl input[type="range"] { flex: 1 1 auto; min-width: 60px; }
+  .controls .ctl .btn { padding: 4px 10px; border-radius: 8px; white-space: nowrap; flex: none; }
+  .controls label.act .btn { align-self: flex-start; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1 1 260px; max-width: 420px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .ctl output { flex: none; display: inline-block; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey .ctl .row { gap: 5px; }
+  .ckey .ctl .btn { border-radius: 8px; padding: 3px 8px; white-space: nowrap; flex: none; }
+  .ckey .ctl.edits { flex: 0 1 auto; max-width: none; }
+  .ckey .ctl.edits .ls { display: none; }
+  .ckey .ctl .clips { flex: 1 1 auto; flex-wrap: nowrap; }
+  @media (max-width: 560px) { .ckey .ctl.edits .row { flex-wrap: nowrap; gap: 4px; } .ckey .ctl.edits .btn { padding: 3px 7px; } }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>The first pass of a scene</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Two people talk in a game. Somebody has to decide where the cameras stand, when to cut, which gesture goes with which word, and who looks where.
+    For the dialogues of The Witcher 3, designers could press a button that filled the scene's timeline with a first version, and then changed the same events by hand, as Piotr Tomsinski of the studio explained in
+    <a href="https://www.gdcvault.com/play/1023285">a talk at GDC 2016</a>. This page builds such a first pass for a short scene with two paper puppets.
+    <strong>The puppets, their script, the voices, the clips and the cameras are this page's own, and nothing here is from the game. Where the talk gives no method, the step says so and uses a simple rule of its own.</strong>
+    There is no sound. Press Play from step 2 on to watch the scene.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" aria-label="A generator that fills the timeline of a dialogue scene"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this scene</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed (any text)</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <div class="ctl"><span class="lx">Time in the scene <output id="tOut"></output></span>
+      <span class="row one"><button class="btn" id="play" type="button" aria-pressed="false">▶ Play</button><input type="range" id="t" min="0" max="1000" step="1" aria-label="Time in the scene"></span>
+    </div>
+    <label><span class="lx">Set (step 1): who stands and who sits</span><span class="ls">Set</span>
+      <select id="set" aria-label="Set"><option value="0">Both stand</option><option value="1">Wren sits</option><option value="2">Both sit</option></select>
+    </label>
+    <label><span class="lx">Who speaks first, and asks</span><span class="ls">First to speak</span>
+      <select id="first" aria-label="Who speaks first"><option value="0">Pim</option><option value="1">Wren</option></select>
+    </label>
+    <label><span class="lx">Recording (step 2)</span><span class="ls">Recording</span>
+      <select id="rec" aria-label="Recording"><option value="0">Stand-in voice</option><option value="1">The actors</option></select>
+    </label>
+    <label><span class="lx">Threshold for markers (step 3)</span><span class="ls">Threshold</span> <output id="thrOut"></output>
+      <input type="range" id="thr" min="30" max="95" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="rule"> <span class="lx">Keep cameras on one side of the line (step 4)</span><span class="ls">Keep to one side of the line</span></label>
+    <div class="ctl"><span class="lx">Tags of a clip (step 5)</span>
+      <span class="row clips"><select id="clip" aria-label="Clip"></select><button class="btn" id="untag" type="button">Take tags away</button></span>
+    </div>
+    <label><span class="lx">Ranges for speed and weight (step 6)</span><span class="ls">Ranges</span>
+      <select id="rng" aria-label="Ranges for speed and weight"><option value="0">As listed</option><option value="1">Always 1.0</option><option value="2">Wide: 0.3 to 1.8</option></select>
+    </label>
+    <div class="ctl"><span class="lx">Version of the scene (step 7) <output id="verOut"></output></span>
+      <span class="row one"><button class="btn" id="again" type="button">Press again</button><input type="range" id="ver" min="1" max="20" step="1" aria-label="Version of the scene"></span>
+    </div>
+    <label><span class="lx">Ready-made changes (step 8, and used in 9 and 10)</span><span class="ls">Scene</span>
+      <select id="level" aria-label="Ready-made changes"><option value="0">As generated</option><option value="1">Polished</option><option value="2">Own staging</option></select>
+    </label>
+    <div class="ctl edits"><span class="lx">Change the marked event</span>
+      <span class="row"><button class="btn" id="earlier" type="button" title="Move the marked event 0.1 s earlier" aria-label="Move 0.1 seconds earlier">◀</button><button class="btn" id="later" type="button" title="Move the marked event 0.1 s later" aria-label="Move 0.1 seconds later">▶</button><button class="btn" id="replace" type="button" title="Use the next clip that can go here">Replace</button><button class="btn" id="del" type="button">Delete</button><button class="btn" id="add" type="button" title="Add an event at the playhead, on the marked event's track">Add</button></span>
+    </div>
+    <label><span class="lx">Marked event (step 8)</span><span class="ls">Marked</span>
+      <select id="sel" aria-label="Marked event"></select>
+    </label>
+    <label class="act"><span class="lx">Your own changes</span><span class="ls">Changes</span>
+      <button class="btn" id="undo" type="button">Undo all of mine</button>
+    </label>
+    <label><span class="lx">Times of events are kept (step 9)</span><span class="ls">Times kept</span>
+      <select id="store" aria-label="How times are kept"><option value="0">In seconds</option><option value="1">As shares</option><option value="2">Shares, then checked</option></select>
+    </label>
+    <label><span class="lx">Jump from (step 10)</span><span class="ls">Jump from</span> <output id="fromOut"></output>
+      <input type="range" id="from" min="0" max="1000" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (markers, draws, cuts, counts and angles)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>How much did the button do?</strong> Less than the headlines said. <a href="https://www.pcgamer.com/most-of-the-witcher-3s-dialogue-scenes-was-animated-by-an-algorithm/">PC Gamer</a> reported that some dialogues would be “untouched by the human hand”.
+    Four days later the developer sent a correction: the generator made “a rough first pass”, which “was always tweaked and adjusted by hand - in all 1463 dialogues”, and in many the algorithm “wasn't used at all, as they demanded custom approach from the very beginning”.
+    So the first pass is the lowest level of work on a scene, and people decide for each scene how much more it gets. Step 8 lets you compare a scene that is close to the first pass with one that isn't.
+    The repository's page on <a href="../examples/the-witcher-3/">The Witcher 3</a> gives the evidence for each part.
+  </div>
+
+  <h2 data-full-only>Eight more seeds</h2>
+  <p class="lede" data-full-only>Three shots of each scene, its voices, and its tracks for the camera and the two bodies, with the settings chosen above. The seed changes the actors' timing and every draw of the generator. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://www.gdcvault.com/play/1023285" target="_blank" rel="noopener">Tomsinski, GDC 2016</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="scene-first-pass.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Sources:
+      <a href="https://www.gdcvault.com/play/1023285">Behind the Scenes of Cinematic Dialogues in ‘The Witcher 3: Wild Hunt’</a> (Piotr Tomsinski, CD Projekt RED, GDC 2016; Developer; read as a machine-made transcript),
+      for the generator that fills a timeline with basic events, its three inputs (the dialogue set, film rules such as the 180-degree rule and the establishing shot, and markers from the voices), its output (cameras, body and face animation, looks),
+      the length tied to the voices, stand-in voices for the timing, another version at the press of a button, faster work on existing events than on an empty timeline, events placed relative to the voice so that a scene fits 12 seconds of English and 14 of French,
+      the check of every language by hand, and frames that depend on the timeline alone so that a dialogue can be skipped.
+      <a href="https://cdprojektred.atlassian.net/wiki/spaces/W3REDkit/pages/136413290/HOW-TO+Use+CSV+files+for+animations">HOW-TO: Use CSV files for animations</a> (Adrian Fulneczek, REDkit documentation, 2024; Official data),
+      for the tables of clips by status, emotional state and pose, the tags that the scene generator needs, and the ranges for speed and weight.
+      <a href="https://cdprojektred.atlassian.net/wiki/spaces/W3REDkit/pages/28770374/HOW-TO+Create+a+scene">HOW-TO: Create a scene</a> (REDkit documentation, 2024; Official data), for ready-made dialogue sets with cameras and for events placed “in the exact percentage of each section”.
+      <a href="https://www.pcgamer.com/most-of-the-witcher-3s-dialogue-scenes-was-animated-by-an-algorithm/">PC Gamer</a> (Wes Fenlon, 2016, with the developer's note of 23 March), for the work by hand in all 1463 dialogues and the decisions that no algorithm made.
+      <a href="https://www.gameanim.com/2016/03/23/cinematic-dialogue-witcher-3/">Cinematic Dialogue in The Witcher 3</a> (Jonathan Cooper, Game Anim, 2016; Analysis), for markers that trigger camera cuts, idles and gestures.
+      The code here is a new implementation written from those descriptions; no code, text or data is copied from the sources or the game.
+    </p>
+    <p>
+      What is this page's own:
+      <strong>The scene.</strong> The script in English and German, Pim, Wren, the kite, the three sets, the moods “cross” and “worried”, and the six cameras with their places.
+      <strong>The voices.</strong> No recording exists. A rule draws the loudness from the text: a syllable lasts longer with more letters, and is louder with the stress marked in the script. The seed varies length and loudness for the actors; the stand-in voice is even and 12% faster.
+      <strong>The markers.</strong> The real tool uses MFCC, and no source says how it picks a marker. Here a marker is a peak of the loudness at or above the threshold, without a louder one within 0.28 seconds.
+      <strong>Everything between marker and event.</strong> The sources don't say how markers become cuts and gestures, how the tool chooses between clips that fit, or how it sets a value in a range. Here a cut goes to the speaker at the first marker of a line, and some long lines get a second one;
+      each sentence gets one gesture on its loudest marker, by its last character (question mark, exclamation mark or full stop); listeners get a Listen clip in most lines; and every choice is an equal draw, except that a clip isn't used twice in a row and a shot over the shoulder is drawn more often.
+      <strong>The clips.</strong> 16 for the body and 7 for the face, with invented names, tags and drawings. Most have the usual ranges of the documentation; “arms up”, “stamp”, “nod” and “fold arms” have narrower ones.
+      <strong>The two ready-made lists of changes</strong> in step 8, and the count of actions. An action moves, replaces, deletes or adds one event. Adding counts as one action although it needs a clip and a time, and each deletion counts although an editor may clear many events at once; both favour the empty timeline.
+      <strong>The check by hand</strong> in step 9, which a rule plays here: an event that misses its accent goes to the nearest marker of the same line within 0.6 seconds.
+      <strong>The trailing angles</strong> in step 10: at 30 frames a second, each angle covers part of the way to its target, with a time constant of 0.3 seconds.
+      <strong>The random numbers.</strong> Every draw is hashed from the seed, the version and the place it is for, so changing one setting leaves the other draws alone.
+    </p>
+    <p>
+      <strong>Left out:</strong> branching scripts, idles chosen from a tree, looks made from whole poses, lip shapes made by other software (the mouths here only follow the loudness), corrections with a control rig, light, props and effects.
+      Events are kept as shares of a line with the pause after it; the documentation speaks of a section, which can hold several lines.
+    </p>
+    <p>
+      Everything is deterministic: the seed, all settings and every change made by hand are stored in the page's address, so a copied link reproduces this exact picture. Play only moves the playhead and leaves the address as it is.
+      See also the sibling demos, <a href="dialogue-rules.html">Who says what: dialogue from a rule database</a>, <a href="shot-music.html">Music that follows a falling ball</a>
+      and <a href="story-context.html">What the storyteller gets to read</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// The generator. What it reads (a set, rules for cameras, markers from the voice), the tags, and the ranges for speed
+// and weight follow the talk and the documentation named in the footer. The script, the voices, the peak finder, the
+// cameras, the clips and every choice between things that fit are this page's own.
+// There is no Math.random anywhere in generation.
+// ---------------------------------------------------------------------------
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const mix = (a, b, f) => a + (b - a) * f;
+const smooth = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function RNG(seed) {                   // this page's generator (mulberry32)
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// The script. role 0 asks, role 1 lost the kite. Marks for the page's voice rule: - splits syllables,
+// ' stresses the next syllable and " makes it the main accent of its sentence.
+const SCRIPT = [
+  { role: 0, en: "'There you \"are! 'Where is the \"kite?", de: "'Da bist du \"ja! 'Wo ist denn der \"Dra-chen?" },
+  { role: 1, en: "It was \"here. I 'on-ly let \"go for a 'mo-ment.", de: "Er war doch \"hier. Ich ha-be nur 'kurz \"los-ge-las-sen." },
+  { role: 0, en: "'You let \"go?", de: "'Du hast \"los-ge-las-sen?" },
+  { role: 1, en: "The 'string was \"wet, and then the 'wind \"came.", de: "Die 'Schnur war \"nass, und dann kam der 'Wind." },
+  { role: 0, en: "So 'where did it \"fly?", de: "Und wo-'hin ist er ge-\"flo-gen?" },
+  { role: 1, en: "'O-ver the \"pond, and 'then … I did not \"look.", de: "'Ü-ber den \"Teich, und 'dann … ich ha-be nicht \"hin-ge-se-hen." },
+  { role: 0, en: "'Look \"up! It is 'in the \"tree!", de: "'Schau nach \"o-ben! Er hängt 'o-ben im \"Baum!" },
+];
+const LINES = SCRIPT.length;
+const plain = s => s.replace(/['"]/g, "").replace(/(\S)-(\S)/g, "$1$2").replace(/ …/g, " …");
+// Split a marked line into syllables, and the syllables into sentences.
+function parseLine(text) {
+  const syl = [], sents = [];
+  let first = 0;
+  const close = end => { sents.push({ from: first, to: syl.length - 1, kind: end === "!" ? "Shout" : end === "?" ? "Question" : "Talk" }); first = syl.length; };
+  for (const word of text.split(" ")) {
+    if (word === "…") { syl[syl.length - 1].end = "…"; close("."); continue; }
+    word.split("-").forEach((part, i, all) => {
+      const stress = part.includes("\"") ? 2 : part.includes("'") ? 1 : 0;
+      let txt = part.replace(/['"]/g, ""), end = "";
+      const m = /([.,!?])$/.exec(txt); if (m) { end = m[1]; txt = txt.slice(0, -1); }
+      syl.push({ txt, stress, end, wordStart: i === 0, wordEnd: i === all.length - 1 });
+      if (end && end !== ",") close(end);
+    });
+  }
+  return { syl, sents };
+}
+const PARSED = { en: SCRIPT.map(l => parseLine(l.en)), de: SCRIPT.map(l => parseLine(l.de)) };
+
+// A drawn "recording": every syllable is a bump whose length grows with its letters and whose height grows with its
+// stress. The seed varies both a little, as two actors would. The stand-in voice is even and never varies.
+const RATE = 50;                       // samples of the loudness curve per second
+const REC = [
+  { name: "a stand-in voice", short: "Stand-in voice", lang: "en", pace: 0.88, amp: [0.5, 0.58, 0.68], vary: 0 },
+  { name: "the actors' voices", short: "The actors", lang: "en", pace: 1, amp: [0.42, 0.72, 0.9], vary: 1 },
+  { name: "the German voices", short: "German actors", lang: "de", pace: 1, amp: [0.42, 0.72, 0.9], vary: 1 },
+];
+function makeVoice(seedText, rec, first) {
+  const r = REC[rec], rnd = RNG(hashString(seedText + "/voice/" + rec)), vary = () => (r.vary ? rnd() * 2 - 1 : 0);
+  const lines = [];
+  let t = 0.3;
+  PARSED[r.lang].forEach((pl, k) => {
+    const who = SCRIPT[k].role === 0 ? first : 1 - first, start = t, syl = [];
+    pl.syl.forEach((s, i) => {
+      const d = (0.1 + 0.024 * s.txt.length) * (s.stress ? 1.3 : 1) * (1 + 0.12 * vary()) * r.pace;
+      const kind = pl.sents.find(q => i >= q.from && i <= q.to).kind;
+      const amp = clamp(r.amp[s.stress] + 0.08 * vary() + (r.vary && kind === "Shout" ? 0.07 : 0), 0.1, 1);
+      syl.push({ ...s, i, t0: t, t1: t + d, amp });
+      t += d;
+      if (s.end === ",") t += 0.24 * r.pace; else if (s.end === "…") t += 0.7 * r.pace; else if (s.end && i < pl.syl.length - 1) t += 0.36 * r.pace;
+    });
+    const sents = pl.sents.map((q, i) => ({ ...q, i, line: k, who, t0: syl[q.from].t0, t1: syl[q.to].t1, mid: (syl[q.from].t0 + syl[q.to].t1) / 2 }));
+    lines.push({ k, who, t0: start, t1: t, syl, sents, text: plain(SCRIPT[k][r.lang]) });
+    t += (0.42 + 0.12 * vary()) * r.pace;
+  });
+  const L = t + 0.5, n = Math.ceil(L * RATE) + 1, raw = new Float32Array(n), loud = new Float32Array(n);
+  for (const line of lines) for (const s of line.syl) {
+    for (let i = Math.ceil(s.t0 * RATE); i <= s.t1 * RATE; i++) { const x = (i / RATE - s.t0) / (s.t1 - s.t0); raw[i] = Math.max(raw[i], s.amp * (0.3 + 0.7 * Math.sin(Math.PI * x))); }
+  }
+  for (let i = 0; i < n; i++) loud[i] = (raw[Math.max(0, i - 1)] + 2 * raw[i] + raw[Math.min(n - 1, i + 1)]) / 4;
+  // A line's slot runs from its start to the start of the next line; the first slot also holds the moment before it.
+  const cuts = [0, ...lines.slice(1).map(l => l.t0), L];
+  return { rec, lines, L, loud, cuts };
+}
+const lineAt = (V, t) => { let k = 0; while (k < LINES - 1 && t >= V.cuts[k + 1] - 1e-9) k++; return k; };
+const loudAt = (V, t) => V.loud[clamp(Math.round(t * RATE), 0, V.loud.length - 1)];
+// A time as a place in its line: the line and the share of its slot, and back again in any recording.
+const placeOf = (V, t) => { const k = lineAt(V, t); return [k, clamp((t - V.cuts[k]) / (V.cuts[k + 1] - V.cuts[k]), 0, 1)]; };
+const timeOf = (V, k, u) => V.cuts[k] + u * (V.cuts[k + 1] - V.cuts[k]);
+const warp = (A, B, t) => { const [k, u] = placeOf(A, t); return timeOf(B, k, u); };
+
+// This page's own peak finder: peaks at or above the threshold, the loudest first, none within MIN_GAP of a louder one.
+const MIN_GAP = 0.28;
+function findMarkers(V, thr) {
+  const all = [];
+  for (let i = 1; i < V.loud.length - 1; i++) if (V.loud[i] > V.loud[i - 1] && V.loud[i] >= V.loud[i + 1] && V.loud[i] > 0.2) all.push({ t: i / RATE, v: V.loud[i], why: "" });
+  const kept = [];
+  for (const p of [...all].sort((a, b) => b.v - a.v || a.t - b.t)) {
+    if (p.v < thr) { p.why = "quiet"; continue; }
+    if (kept.some(q => Math.abs(q.t - p.t) < MIN_GAP)) { p.why = "near"; continue; }
+    kept.push(p);
+  }
+  kept.sort((a, b) => a.t - b.t);
+  kept.forEach((m, i) => {
+    m.n = i + 1; m.line = lineAt(V, m.t);
+    const ln = V.lines[m.line];
+    m.sent = ln.sents.reduce((best, q) => (m.t >= q.t0 - 0.02 ? q.i : best), 0);
+    m.syl = ln.syl.reduce((best, s) => (Math.abs((s.t0 + s.t1) / 2 - m.t) < Math.abs((best.t0 + best.t1) / 2 - m.t) ? s : best), ln.syl[0]);
+  });
+  return { all, list: kept };
+}
+
+// ---- The stage -------------------------------------------------------------
+// Metres. The speakers stand on the x axis, so that axis is the line between them; the front is y < 0.
+const CAST = [{ name: "Pim", x: -0.75, face: 1 }, { name: "Wren", x: 0.75, face: -1 }];
+const SETS = [
+  { name: "Both stand", pose: ["standing", "standing"] },
+  { name: "Pim stands, Wren sits", pose: ["standing", "sitting"] },
+  { name: "Both sit", pose: ["sitting", "sitting"] },
+];
+const MOODS = ["cross", "worried"];    // of the one who asks, and of the one who lost the kite
+const TREE = { x: 1.9, y: 2.6, r: 1, z: 2.75 }, KITE = { x: 1.55, y: 2.3, z: 2.5 };
+const CAMS = [
+  { name: "Wide", x: 0.45, y: -3.7, tx: 0.45, ty: 0, F: 0.68, on: -1 },
+  { name: "Both", x: 0, y: -2.9, tx: 0, ty: 0, F: 0.95, on: -1 },
+  { name: "Pim", x: 1.62, y: -0.66, tx: -0.5, ty: 0.05, F: 0.95, on: 0, over: 1 },
+  { name: "Wren", x: -1.62, y: -0.66, tx: 0.5, ty: 0.05, F: 0.95, on: 1, over: 0 },
+  { name: "Pim, close", x: 0.5, y: -0.95, tx: -0.68, ty: 0, F: 1.3, on: 0 },
+  { name: "Wren, close", x: -0.5, y: -0.95, tx: 0.68, ty: 0, F: 1.3, on: 1 },
+];
+const LOOKS = ["other", "down", "aside", "tree"];
+
+// ---- The clips -------------------------------------------------------------
+// tags, a range for speed and one for weight: the columns that the documentation describes. "fits" is the pose and the
+// mood a clip was made for. to: a pose to blend towards; add: a change on top. Both are this page's drawings.
+const C_ = (name, tags, pose, mood, len, hit, o) => ({ name, tags, pose, mood, len, hit, sp: [0.72, 1], wt: [0.4, 1], to: null, add: null, osc: null, ...o });
+const BODY = [
+  C_("open palm", ["Talk"], "", "", 1.4, 0.4, { to: { ra: 64, re: 48, rs: 30 } }),
+  C_("hand on heart", ["Talk"], "", "worried", 1.5, 0.45, { to: { ra: 46, re: 122, rs: -32, lean: -3 } }),
+  C_("count off", ["Talk"], "", "", 1.6, 0.4, { to: { ra: 58, re: 78, rs: -8, la: 60, le: 62, ls: -8 }, osc: { re: [16, 3] } }),
+  C_("point ahead", ["Talk", "Question"], "", "cross", 1.2, 0.4, { to: { ra: 88, re: 3, rs: 0, lean: 6 } }),
+  C_("shrug", ["Talk", "Question"], "", "", 1.3, 0.45, { to: { ra: 36, re: 92, rs: 72, la: 36, le: 92, ls: 72, hop: 0.03, roll: 7 } }),
+  C_("palms up", ["Question"], "", "", 1.4, 0.45, { to: { ra: 60, re: 46, rs: 42, la: 60, le: 46, ls: 42 } }),
+  C_("lean in", ["Question", "Listen"], "", "", 1.6, 0.5, { to: { lean: 15, ra: 24, re: 34 } }),
+  C_("arms up", ["Shout"], "standing", "", 1.3, 0.4, { sp: [0.8, 1], wt: [0.6, 1], to: { ra: 150, re: 14, rs: 34, la: 150, le: 14, ls: 34 } }),
+  C_("stamp", ["Shout"], "standing", "", 1, 0.5, { sp: [0.85, 1], wt: [0.7, 1], to: { ra: 26, re: 74, la: 26, le: 74, lean: 7, hop: 0.05 }, osc: { hop: [0.04, 2] } }),
+  C_("arm out", ["Shout", "Talk"], "", "", 1.2, 0.4, { to: { ra: 98, re: 6, rs: 58 } }),
+  C_("nod", ["Listen", "Add"], "", "", 0.9, 0.45, { wt: [0.6, 1], add: {}, osc: { pitch: [15, 2] } }),
+  C_("head tilt", ["Listen"], "", "", 1.5, 0.5, { add: { roll: 15 } }),
+  C_("fold arms", ["Listen"], "standing", "cross", 1.9, 0.45, { wt: [0.8, 1], to: { ra: 54, re: 112, rs: -42, la: 47, le: 112, ls: -42 } }),
+  C_("hand flick", ["Add"], "", "", 0.6, 0.5, { add: { ra: 12, re: 34 } }),
+  C_("chin up", ["Add"], "", "", 0.7, 0.5, { add: { pitch: 11, lean: -4 } }),
+  C_("point up", [], "", "", 1.6, 0.35, { to: { ra: 142, re: 3, rs: 6, lean: -5 } }),
+];
+const F_ = (name, tags, len, hit, add) => ({ name, tags, pose: "", mood: "", len, hit, sp: [0.72, 1], wt: [0.5, 1], to: null, add, osc: null });
+const FACE = [
+  F_("brows up", ["Accent", "Question"], 0.7, 0.4, { brow: 0.8, eye: 0.15 }),
+  F_("head bob", ["Accent"], 0.55, 0.5, { pitch: -11 }),
+  F_("squint", ["Accent"], 0.7, 0.45, { eye: -0.55, brow: -0.35 }),
+  F_("one brow", ["Question"], 0.9, 0.45, { brow1: 1, roll: 5 }),
+  F_("wide eyes", ["Shout", "Question"], 0.8, 0.4, { eye: 0.6, brow: 1 }),
+  F_("big mouth", ["Shout"], 0.8, 0.45, { mouth: 0.6, slant: -12 }),
+  F_("smile", [], 1.3, 0.4, { smile: 1 }),
+];
+const BODY_TAGS = ["Talk", "Shout", "Listen", "Question", "Add"], FACE_TAGS = ["Accent", "Shout", "Question"];
+const CLIP_IDS = [...BODY.map((_, i) => "b" + i), ...FACE.map((_, i) => "f" + i)];
+const clipOf = id => (id[0] === "b" ? BODY : FACE)[+id.slice(1)];
+const RANGES = [
+  { name: "As listed for each clip", sp: c => c.sp, wt: c => c.wt },
+  { name: "Always 1.0", sp: () => [1, 1], wt: () => [1, 1] },
+  { name: "Wide: 0.3 to 1.8", sp: () => [0.3, 1.8], wt: () => [0.3, 1.8] },
+];
+const partOf = (P, who) => (who === P.first ? 0 : 1);
+const moodOf = (P, who) => MOODS[partOf(P, who)];
+const poseName = (P, who) => SETS[P.set].pose[who];
+const fits = (P, clip, who) => (!clip.pose || clip.pose === poseName(P, who)) && (!clip.mood || clip.mood === moodOf(P, who));
+
+// ---- The generator ---------------------------------------------------------
+// P: seed, ver, set, first, rule, off (clips without their tags), rng. Every draw is hashed from the seed, the version and
+// the place it is for, so changing one setting leaves the other draws alone.
+function generate(P, V, M) {
+  const E = [], U = key => RNG(hashString(P.seed + "/" + P.ver + "/" + key))();
+  const pick = (list, key) => list[Math.min(list.length - 1, Math.floor(U(key) * list.length))];
+  const marksOf = (k, s) => M.list.filter(m => m.line === k && (s == null || m.sent === s));
+  const loudest = list => list.reduce((a, b) => (!a || b.v > a.v ? b : a), null);
+
+  // Cameras: a wide shot first, then a cut at the first marker of a line to the one who speaks; a long line may get another.
+  const cams = [];
+  const cut = (id, t, cam) => {
+    const last = cams[cams.length - 1];
+    if (last && (t - last.t0 < 1 || cam === last.clip)) return;
+    cams.push({ id, tr: "cam", who: -1, t0: t, hit: t, clip: cam, back: !P.rule && cams.length > 0 && U(id + "/side") < 0.5, tag: "" });
+  };
+  cut("c0", 0, 0);
+  for (const ln of V.lines) {
+    const ms = marksOf(ln.k), own = [2 + ln.who, 2 + ln.who, 4 + ln.who, 1];
+    if (!ms.length) continue;
+    const m0 = ln.k === 0 ? ms.find(m => m.t > 1) : ms[0];
+    if (m0) cut("c" + (ln.k + 1), m0.t, pick(own, "cam" + ln.k));
+    const late = ms.filter(m => m.t > ln.t0 + 0.5 * (ln.t1 - ln.t0) && V.cuts[ln.k + 1] - m.t > 0.9);
+    if (ln.t1 - ln.t0 > 2 && late.length && U("again" + ln.k) < 0.6) cut("c" + (ln.k + 1) + "b", late[0].t, pick([4 + ln.who, 1], "camb" + ln.k));
+  }
+  E.push(...cams);
+
+  // One event from a clip: the stroke of the clip lands on the marker, whatever the speed.
+  const make = (id, tr, who, m, tag, list, pre, prev) => {
+    let can = list.map((c, i) => i).filter(i => !P.off.has(pre + i) && list[i].tags.includes(tag) && fits(P, list[i], who));
+    if (!can.length) return { id, none: true, tr, who, t: m.t, tag };
+    if (can.length > 1) can = can.filter(i => i !== prev);
+    const clip = pick(can, id + "/clip"), c = list[clip], rs = RANGES[P.rng].sp(c), rw = RANGES[P.rng].wt(c);
+    const speed = mix(rs[0], rs[1], U(id + "/speed")), weight = mix(rw[0], rw[1], U(id + "/weight")), len = c.len / speed;
+    return { id, tr, who, t0: Math.max(0, m.t - c.hit * len), hit: m.t, t1: Math.min(V.L, m.t + (1 - c.hit) * len), clip, speed, weight, tag, mark: m.n, can: can.length };
+  };
+  const none = [];
+  for (const who of [0, 1]) {
+    // Body: one gesture for each sentence of the speaker, by its kind, and one for the listener of a line.
+    const wants = [];
+    for (const ln of V.lines) {
+      if (ln.who === who) for (const q of ln.sents) { const m = loudest(marksOf(ln.k, q.i)); if (m) wants.push({ id: "b" + (ln.k + 1) + "abc"[q.i], m, tag: q.kind }); }
+      else { const m = loudest(marksOf(ln.k)); if (m && U("listen" + ln.k) < 0.85) wants.push({ id: "l" + (ln.k + 1), m, tag: "Listen" }); }
+    }
+    let prev = null; const row = [];
+    for (const w of wants) {
+      const e = make(w.id, "body", who, w.m, w.tag, BODY, "b", prev ? prev.clip : -1);
+      if (e.none) { none.push(e); continue; }
+      if (prev && prev.t1 > e.t0) { if (e.t0 < prev.hit + 0.12) { if (e.hit - 0.15 < prev.hit + 0.12) { none.push({ ...e, none: true, late: true }); continue; } e.t0 = prev.hit + 0.12; } prev.t1 = Math.min(prev.t1, e.t0); }
+      row.push(e); prev = e;
+    }
+    E.push(...row);
+    // Small additions of the speaker at other markers, on top of what is running.
+    const face = []; let prevAdd = -1;
+    for (const ln of V.lines) if (ln.who === who) for (const q of ln.sents) {
+      const ms = marksOf(ln.k, q.i), top = loudest(ms);
+      for (const m of ms) {
+        const id = (ln.k + 1) + "abc"[q.i] + (ms.indexOf(m) + 1);
+        if (m !== top && U("add" + id) < 0.6) { const e = make("a" + id, "add", who, m, "Add", BODY, "b", prevAdd); if (e.none) none.push(e); else { E.push(e); prevAdd = e.clip; } }
+        face.push({ id: "f" + id, m, tag: m === top && q.kind !== "Talk" ? q.kind : "Accent" });
+      }
+    }
+    // The face: Question or Shout on the loudest marker of such a sentence, Accent on the others.
+    let pf = null;
+    for (const w of face) {
+      const e = make(w.id, "face", who, w.m, w.tag, FACE, "f", pf ? pf.clip : -1);
+      if (e.none) { none.push(e); continue; }
+      if (pf && pf.t1 > e.t0) { if (e.hit - pf.hit < 0.35) { none.push({ ...e, none: true, late: true }); continue; } const t = Math.max(e.t0, pf.hit + 0.08); pf.t1 = Math.min(pf.t1, t); e.t0 = t; }
+      E.push(e); pf = e;
+    }
+    // Looks: at each other, with now and then a look away by someone who is telling something.
+    const look = (id, t, target) => E.push({ id, tr: "look", who, t0: t, hit: t, clip: target, tag: "" });
+    look("k" + who, 0, 0);
+    for (const ln of V.lines) if (ln.who === who) for (const q of ln.sents) {
+      const top = loudest(marksOf(ln.k, q.i)), id = (ln.k + 1) + "abc"[q.i];
+      if (q.kind === "Talk" && top && top.t - q.t0 > 0.35 && U("away" + id) < 0.55) { look("k" + id + "1", q.t0, pick([1, 1, 2], "at" + id)); look("k" + id + "2", top.t, 0); }
+    }
+  }
+  return { E, none };
+}
+// Sort events into tracks, and let every shot and look last until the next one on its track.
+const trackOf = e => (e.tr === "cam" ? "cam" : (e.tr === "add" ? "body" : e.tr) + e.who);
+function index(E, L) {
+  const by = { cam: [], body0: [], body1: [], add0: [], add1: [], face0: [], face1: [], look0: [], look1: [] };
+  for (const e of [...E].sort((a, b) => a.t0 - b.t0 || (a.id < b.id ? -1 : 1))) by[e.tr === "cam" ? "cam" : e.tr + e.who].push(e);
+  for (const k of ["cam", "look0", "look1"]) by[k].forEach((e, i) => { e.t1 = i + 1 < by[k].length ? by[k][i + 1].t0 : L; });
+  return by;
+}
+const camAt = (by, t) => { let c = null; for (const e of by.cam) if (e.t0 <= t + 1e-9) c = e; return c; };
+// On which side a camera shows Pim: the sign of (Pim - Wren) across the picture. It only depends on the side of the line.
+const swaps = cams => cams.filter((e, i) => i && !!e.back !== !!cams[i - 1].back).length;
+
+// ---- Changes made by hand --------------------------------------------------
+// A change belongs to one event: moved to a place [line, share in thousandths], replaced by another clip, deleted, or an
+// event that a person added. The same form holds the visitor's changes and the two ready-made lists below.
+const TRACKS = ["cam", "body0", "face0", "look0", "body1", "face1", "look1"];
+const clipCount = tr => (tr === "cam" ? CAMS.length : tr.startsWith("look") ? LOOKS.length : tr.startsWith("face") ? FACE.length : BODY.length);
+function applyEdits(E, V, maps) {
+  const out = E.map(e => ({ ...e })), byId = new Map(out.map(e => [e.id, e]));
+  for (const map of maps) for (const [id, given] of map) {
+    let e = byId.get(id);
+    const op = { ...given }, on = e ? trackOf(e) : op.a;
+    if (op.r != null && on && op.r >= clipCount(on)) delete op.r;      // an address can hold anything
+    if (op.a && !e) {
+      const tr = op.a, who = tr === "cam" ? -1 : +tr.slice(-1), kind = tr === "cam" ? "cam" : tr.slice(0, -1);
+      e = { id, tr: kind, who, clip: 0, t0: 0, hit: 0, t1: 0, speed: 1, weight: 1, tag: "", added: true, back: false };
+      byId.set(id, e); out.push(e);
+      if (op.r != null) e.clip = op.r;
+      shape(e, V);
+    } else if (!e) continue;
+    if (op.r != null && op.r !== e.clip) { e.clip = op.r; if (!e.added) e.replaced = true; if (e.tr === "cam") e.back = false; if (e.tr !== "cam" && e.tr !== "look") shape(e, V); }
+    if (op.m) {
+      const t = timeOf(V, op.m[0], op.m[1] / 1000), d = t - e.t0;
+      if (Math.abs(d) > 0.004) { e.t0 += d; e.hit += d; if (e.t1 != null) e.t1 = Math.min(V.L, e.t1 + d); if (!e.added) e.moved = true; }
+    }
+    if (op.d != null) e.deleted = !!op.d;
+  }
+  return out;
+}
+function shape(e, V) {                 // a hand-placed clip starts at t0 and runs at its own length
+  if (e.tr === "cam" || e.tr === "look") { e.hit = e.t0; return; }
+  const c = (e.tr === "face" ? FACE : BODY)[e.clip], len = c.len / (e.speed || 1);
+  if (e.replaced) { e.t0 = Math.max(0, e.hit - c.hit * len); e.t1 = Math.min(V.L, e.hit + (1 - c.hit) * len); }
+  else { e.hit = e.t0 + c.hit * len; e.t1 = Math.min(V.L, e.t0 + len); }
+}
+const isChanged = e => !!(e.added || e.moved || e.replaced || e.deleted);
+// One action moves, replaces, deletes or adds one event.
+function countActions(E) {
+  const n = { moved: 0, replaced: 0, deleted: 0, added: 0 };
+  for (const e of E) {
+    if (e.added) { if (!e.deleted) n.added++; continue; }
+    if (e.deleted) { n.deleted++; continue; }
+    if (e.moved) n.moved++;
+    if (e.replaced) n.replaced++;
+  }
+  n.pass = n.moved + n.replaced + n.deleted + n.added;
+  n.empty = E.filter(e => !e.deleted).length;
+  return n;
+}
+const LEVELS = ["As generated", "Polished", "Its own staging"];
+// The two ready-made lists of wishes, written for the script and applied to whatever scene the seed gives.
+function wishes(level, P, V, M, E) {
+  const map = new Map(), notes = [];
+  if (!level) return { map, notes };
+  const put = (id, op) => map.set(id, { ...(map.get(id) || {}), ...op });
+  const A = P.first, B = 1 - P.first, at = t => { const [k, u] = placeOf(V, clamp(t, 0, V.L - 0.05)); return [k, Math.round(u * 1000)]; };
+  const loud = (k, s) => { const q = V.lines[k].sents[s], m = M.list.filter(x => x.line === k && x.sent === s).reduce((a, b) => (!a || b.v > a.v ? b : a), null); return m ? m.t : q.t0 + 0.7 * (q.t1 - q.t0); };
+  const by = index(E, V.L), last = LINES - 1, up = loud(last, 0), tree = loud(last, 1), let_ = loud(2, 0), dare = V.lines[5].sents[1];
+  let n = 0;
+  const add = (tr, t, clip) => { n++; put("w" + n, { a: tr, r: clip, m: at(t) }); };
+  if (level === 1) {
+    const c1 = by.cam[1];
+    if (c1) { put(c1.id, { m: at(Math.min(c1.t0 + 0.4, by.cam[2] ? by.cam[2].t0 - 0.6 : V.L - 1)) }); notes.push("The wide shot at the start is held a little longer."); }
+    add("cam", let_ + 0.1, 4 + B); notes.push("A cut to " + CAST[B].name + "'s face when " + CAST[A].name + " asks “" + V.lines[2].text + "”");
+    const still = E.filter(e => (e.tr === "body" || e.tr === "add") && e.who === B && e.hit >= dare.t0 && e.hit <= dare.t1 + 0.05);
+    still.forEach(e => put(e.id, { d: 1 })); if (still.length) notes.push(CAST[B].name + " keeps still at “I did not look.”");
+    const g = E.find(e => e.id === "b" + (last + 1) + "a");
+    if (g) put(g.id, { r: 15 }); else add("body" + A, up - 0.5, 15);
+    notes.push(CAST[A].name + " points up at “Look up!”, with the clip that has no tag.");
+    add("look" + A, V.lines[last].t0 - 0.1, 3); add("look" + B, up + 0.25, 3); notes.push("Both look at the tree.");
+    const lastCam = by.cam.filter(e => e.t0 > up + 0.3)[0];
+    if (lastCam) put(lastCam.id, { r: 0 }); else add("cam", Math.max(up + 0.6, tree - 0.5), 0);
+    notes.push("The last shot is the wide one, so that the kite is in the picture.");
+    add("face" + B, tree + 0.2, 4); notes.push(CAST[B].name + "'s eyes widen when they see it.");
+  } else {
+    const keep = new Set(["c0", "k0", "k1"]);
+    E.forEach(e => { if (!keep.has(e.id)) put(e.id, { d: 1 }); });
+    add("look" + B, V.lines[1].t0, 1); add("look" + A, V.lines[4].t0, 2);
+    add("cam", dare.t0 - 0.3, 4 + B); add("body" + B, V.lines[5].t0 + 0.2, 1);
+    add("cam", V.lines[last].t0 - 0.3, 0); add("look" + A, V.lines[last].t0 - 0.4, 3); add("look" + B, up + 0.3, 3);
+    add("body" + A, up - 0.5, 15); add("face" + B, tree + 0.2, 4);
+    notes.push("One long wide shot, and hardly a gesture, until “I did not look.”", CAST[B].name + " looks at the ground nearly all the time.", "Everything the first pass put in between is deleted.");
+  }
+  return { map, notes };
+}
+
+// ---- Poses -----------------------------------------------------------------
+// Angles in degrees. r is the arm on the front side of the stage and l the one behind; a raises it from hanging, e bends the
+// elbow, s turns it from straight ahead to sideways.
+const ANGLES = { ra: "front arm", re: "front elbow", rs: "front arm's side turn", la: "back arm", le: "back elbow", ls: "back arm's side turn", lean: "body", roll: "head tilt", yaw: "head turn", pitch: "head nod" };
+function idle(P, who) {
+  const sit = poseName(P, who) === "sitting", cross = moodOf(P, who) === "cross";
+  const p = { ra: 10, re: 22, rs: 14, la: 10, le: 22, ls: 14, lean: 2, roll: 0, yaw: 0, pitch: 0, hop: 0, brow: 0, brow1: 0, slant: -9, eye: 1, mouth: 0, smile: -0.2 };
+  if (!cross) Object.assign(p, { ra: 27, re: 88, rs: -22, la: 27, le: 88, ls: -22, lean: 0, slant: 11, brow: 0.2, smile: -0.5 });
+  if (sit) Object.assign(p, cross ? { ra: 34, re: 38, la: 34, le: 38, rs: 4, ls: 4 } : { ra: 40, re: 62, la: 40, le: 62, rs: -14, ls: -14 });
+  return p;
+}
+const headZ = (P, who) => (poseName(P, who) === "sitting" ? 1.05 : 1.43);
+// The turn and nod of a head that looks at something, relative to the body.
+function lookAngles(P, who, target) {
+  const c = CAST[who], o = CAST[1 - who], hz = headZ(P, who);
+  const at = target === 0 ? [o.x, 0, headZ(P, 1 - who)] : target === 1 ? [c.x + c.face * 0.5, -0.16, 0.45] : target === 2 ? [c.x + c.face * 0.5, -1.1, hz - 0.15] : [KITE.x, KITE.y, KITE.z];
+  const f = (at[0] - c.x) * c.face, n = -at[1], d = Math.hypot(f, n);
+  return [clamp(Math.atan2(n, f) * 180 / Math.PI, -100, 100), clamp(Math.atan2(at[2] - hz, d) * 180 / Math.PI, -42, 42)];
+}
+// How strongly an event shows at time t: 0 at both ends, 1 around the stroke. It needs nothing but the event and the time.
+function envelope(e, t) {
+  if (t <= e.t0 || t >= e.t1) return 0;
+  const len = e.t1 - e.t0, a = clamp(e.hit - e.t0, 0.05, 0.6 * len), b = 0.38 * len;
+  return smooth((t - e.t0) / a) * smooth((e.t1 - t) / b);
+}
+const LOOK_TIME = 0.35;
+function poseAt(P, V, by, who, t) {
+  const p = idle(P, who), base = { ...p };
+  const looks = by["look" + who];
+  let k = -1; while (k + 1 < looks.length && looks[k + 1].t0 <= t) k++;
+  const to = lookAngles(P, who, k >= 0 ? looks[k].clip : 0), from = lookAngles(P, who, k > 0 ? looks[k - 1].clip : 0), f = k > 0 ? smooth((t - looks[k].t0) / LOOK_TIME) : 1;
+  p.yaw += mix(from[0], to[0], f); p.pitch += mix(from[1], to[1], f);
+  for (const tr of ["body", "add", "face"]) for (const e of by[tr + who]) {
+    const v = envelope(e, t) * e.weight; if (!v) continue;
+    const c = (tr === "face" ? FACE : BODY)[e.clip], x = (t - e.t0) / (e.t1 - e.t0);
+    if (c.to) for (const q in c.to) p[q] += v * (c.to[q] - base[q]);
+    if (c.add) for (const q in c.add) p[q] += v * c.add[q];
+    if (c.osc) for (const q in c.osc) p[q] += v * c.osc[q][0] * -Math.sin(Math.PI * 2 * c.osc[q][1] * x);
+  }
+  const ln = V.lines[lineAt(V, t)];
+  if (ln.who === who) p.mouth += loudAt(V, t);
+  return p;
+}
+// The other way: each angle trails behind its target, so a frame needs the frame before it.
+const FPS = 30, TRAIL = 0.3;           // frames per second, and the time constant of the trailing in seconds
+const STEP_F = 1 - Math.exp(-1 / FPS / TRAIL);
+function trailTo(P, V, by, t) {        // play from the start to t, frame by frame
+  const n = Math.round(t * FPS); let p = [poseAt(P, V, by, 0, 0), poseAt(P, V, by, 1, 0)];
+  const track = [p];
+  for (let i = 1; i <= n; i++) { const to = [0, 1].map(w => poseAt(P, V, by, w, i / FPS)); p = p.map((q, w) => follow(q, to[w])); track.push(p); }
+  return track;
+}
+function follow(p, to) { const q = { ...to }; for (const a in ANGLES) q[a] = p[a] + (to[a] - p[a]) * STEP_F; return q; }
+function farthest(a, b) {              // the angle that differs most between two poses of both figures
+  let best = { who: 0, angle: "ra", d: 0 };
+  for (const who of [0, 1]) for (const k in ANGLES) { const d = Math.abs(a[who][k] - b[who][k]); if (d > best.d) best = { who, angle: k, d }; }
+  return best;
+}
+
+// ---- Another recording -----------------------------------------------------
+const NEAR = 0.15, REACH = 0.6;        // seconds: still on an accent, and how far a check by hand moves an event
+function translate(E, A, MA, B, MB, store) {
+  const map = store === 0 ? t => t : t => warp(A, B, t), out = [];
+  const near = (list, t) => list.reduce((b, m) => (b == null || Math.abs(m.t - t) < Math.abs(b.t - t) ? m : b), null);
+  const n = { all: 0, wrong: 0, onMark: 0, missed: 0, fixed: 0, left: 0 };
+  for (const e of E) {
+    if (e.deleted) continue;
+    const q = { ...e, t0: Math.min(B.L, map(e.t0)), hit: Math.min(B.L, map(e.hit)), t1: Math.min(B.L, map(e.t1)) }, line = lineAt(A, e.hit);
+    n.all++;
+    const m = near(MA.list, e.hit); q.onMark = !!m && Math.abs(m.t - e.hit) < 0.03;
+    if (q.onMark) {
+      n.onMark++;
+      const mb = near(MB.list, q.hit); q.missed = !mb || Math.abs(mb.t - q.hit) > NEAR;
+      if (q.missed) n.missed++;
+      if (q.missed && store === 2) {
+        const own = near(MB.list.filter(x => x.line === line), q.hit);
+        if (own && Math.abs(own.t - q.hit) <= REACH) { const d = own.t - q.hit; q.t0 = Math.max(0, q.t0 + d); q.hit += d; q.t1 = Math.min(B.L, q.t1 + d); q.missed = false; q.fixed = true; n.fixed++; } else n.left++;
+      }
+    }
+    q.wrong = lineAt(B, q.hit) !== line; if (q.wrong) n.wrong++;
+    out.push(q);
+  }
+  return { E: out, n };
+}
+
+// ---------------------------------------------------------------------------
+// Drawing. Text is drawn at its real size, so a narrow page gets a narrower, taller picture instead of a scaled-down one.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f7f5ef", face: "#ffffff", ink: "#1f2328", muted: "#626974", line: "#e0dbce", soft: "#efebdf", edge: "#b3ab95", accent: "#2b6cb0", on: "#ffffff", ok: "#2a7f45", warn: "#c0392b", sel: "rgba(43,108,176,.12)", row: "#fdfcf9",
+    who: [{ fill: "#f7cfa9", ink: "#6b3206", line: "#c56a20" }, { fill: "#b2ddd9", ink: "#0a4a46", line: "#2a8a83" }], cam: { fill: "#d3d9e8", ink: "#27355a", line: "#6d7ca6" }, side: "rgba(42,127,69,.13)", grass: "#dfe6c8", tree: "#a9c48b" },
+  dark: { bg: "#1a1c22", face: "#22252d", ink: "#e6e8eb", muted: "#a5acb7", line: "#343944", soft: "#2a2e37", edge: "#6b7180", accent: "#6fa8f0", on: "#0d1117", ok: "#62c487", warn: "#f58478", sel: "rgba(111,168,240,.18)", row: "#1f2229",
+    who: [{ fill: "#70421d", ink: "#ffe2c6", line: "#e08a45" }, { fill: "#1d5a56", ink: "#d3f4f0", line: "#4fb9b1" }], cam: { fill: "#3a4562", ink: "#dfe7fb", line: "#8496c6" }, side: "rgba(98,196,135,.16)", grass: "#2b3326", tree: "#46603a" },
+};
+// The stage picture has its own paper colours: a day in the light theme, an evening in the dark one.
+const SCENERY = {
+  light: { sky: "#cfe4ee", hill: ["#b4cdb9", "#9dbb9c"], ground: "#bfd3a0", near: "#aec68d", trunk: "#8a6a4d", leaf: ["#7ea567", "#93b87a"], wall: "#e8d9bd", roof: "#a5563f", pond: "#9cc3d3", edge: "rgba(40,32,20,.55)", sub: "rgba(20,22,28,.78)" },
+  dark: { sky: "#2f3d55", hill: ["#2f4a4a", "#29403c"], ground: "#33442f", near: "#2b3b28", trunk: "#5b4636", leaf: ["#3f5c38", "#4c6d42"], wall: "#7b7263", roof: "#6b3a2d", pond: "#3f6072", edge: "rgba(0,0,0,.6)", sub: "rgba(8,9,12,.82)" },
+};
+const PUPPET = [
+  { coat: "#d9783a", arm: "#e08c50", leg: "#7a4a2b", head: "#f5e0b8", cap: "#8f3f22", hair: "#b98545", sub: "#ffc593" },
+  { coat: "#2f8f88", arm: "#3fa39b", leg: "#2c4b57", head: "#ecd0ae", cap: "#54406b", sub: "#94e0d8" },
+];
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s.trimEnd() + "…";
+}
+function T(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+const wide = (ctx, s, size, bold) => { setFont(ctx, size, bold); return ctx.measureText(s).width; };
+function para(ctx, s, x, y, w, o) {      // a paragraph, wrapped to a width; returns the y under it
+  setFont(ctx, o.size || 12, o.bold);
+  const lh = o.lh || Math.round((o.size || 12) * 1.35);
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T(ctx, line, x, y + lh / 2, o); y += lh; line = word; setFont(ctx, o.size || 12, o.bold); } else line = next;
+  }
+  if (line) { T(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function box(ctx, x, y, w, h, fill, stroke, width, r, dash) {
+  ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, Math.max(0.5, w), h, r == null ? 4 : r);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash); ctx.stroke(); }
+  ctx.restore();
+}
+function poly(ctx, pts, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.lineJoin = "round"; ctx.lineCap = "round"; if (dash) { ctx.setLineDash(dash); ctx.lineCap = "butt"; }
+  ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke(); ctx.restore();
+}
+function shapeOf(ctx, pts, fill, stroke, width) {
+  ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.lineJoin = "round"; ctx.stroke(); }
+}
+function dot(ctx, x, y, r, fill, stroke, w) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w || 1.5; ctx.stroke(); } }
+const tri = (ctx, x, y, r, fill) => shapeOf(ctx, [[x - r, y - r], [x + r, y - r], [x, y + r * 0.7]], fill);
+const head = (ctx, pal, s, x, y, w) => { T(ctx, s, x, y + 7, { size: 12, bold: true, color: pal.ink, max: w }); return y + 18; };
+const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+const listOf = a => (a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]);
+const sec = t => t.toFixed(1) + " s";
+const deg = d => (d < 0.05 ? "0°" : d < 1 ? "less than 1°" : Math.round(d) + "°");
+const camNo = e => (e.clip + 1) + (e.back ? "b" : "");
+const camSays = e => ["Wide", "Both speakers", "Pim, past Wren's shoulder", "Wren, past Pim's shoulder", "Pim, close", "Wren, close"][e.clip];
+const clipName = e => (e.tr === "cam" ? CAMS[e.clip].name : e.tr === "look" ? ["at " + CAST[1 - e.who].name, "down", "aside", "tree"][e.clip] : (e.tr === "face" ? FACE : BODY)[e.clip].name);
+
+// ---- The view through a camera ---------------------------------------------
+function lens(R, cam, P) {               // a pinhole camera without tilt, on the front side or mirrored to the back
+  const c = CAMS[cam.clip], m = cam.back ? -1 : 1, x = c.x, y = c.y * m, dx = c.tx - x, dy = c.ty * m - y, n = Math.hypot(dx, dy);
+  const f = [dx / n, dy / n], r = [f[1], -f[0]], low = c.on >= 0 ? headZ(P, c.on) - 0.12 : cam.clip === 1 ? 0.98 - 0.12 * SETS[P.set].pose.filter(p => p === "sitting").length : 1.2;
+  const px = c.F * Math.min(R.w, R.h * 1.85), cx = R.x + R.w / 2, cy = R.y + R.h * (cam.clip === 1 ? 0.52 : 0.5);
+  const pr = (wx, wy, wz) => { const a = wx - x, b = wy - y, d = Math.max(0.12, a * f[0] + b * f[1]), s = a * r[0] + b * r[1]; return [cx + s / d * px, cy - (wz - low) / d * px, px / d, a * f[0] + b * f[1]]; };
+  return { x, y, f, r, pr, px, cx, cy, h: low };
+}
+function strip(ctx, pts, w, fill, edge) { poly(ctx, pts, edge, w + Math.max(1.2, w * 0.18)); poly(ctx, pts, fill, w); }
+function puppet(ctx, L, who, p, P, pal2) {
+  const c = CAST[who], col = PUPPET[who], sit = poseName(P, who) === "sitting", hz = headZ(P, who), hip = sit ? 0.5 : 0.62, sh = hz - 0.32, rad = Math.PI / 180;
+  const mid = L.pr(c.x, 0, 1); if (mid[3] < 0.2) return;
+  const k = mid[2], A = p.lean * rad, edge = pal2.edge, frontNear = L.y < 0;
+  // a point of the upper body: ahead, towards the front of the stage, up; leaning turns it about the hip
+  const at = (fw, sd, z) => { const dz = z - hip; return L.pr(c.x + c.face * (fw * Math.cos(A) + dz * Math.sin(A)), -sd, hip + dz * Math.cos(A) - fw * Math.sin(A) + p.hop); };
+  const arm = front => {
+    const a = (front ? p.ra : p.la) * rad, e = (front ? p.re : p.le) * rad, s = (front ? p.rs : p.ls) * rad, sg = front ? 1 : -1;
+    const step = (q, ang, len) => [q[0] + Math.sin(ang) * Math.cos(s) * len, q[1] + sg * Math.sin(ang) * Math.sin(s) * len, q[2] - Math.cos(ang) * len];
+    const s0 = [0, sg * 0.17, sh], s1 = step(s0, a, 0.27), s2 = step(s1, a + e, 0.25), P3 = [s0, s1, s2].map(q => at(q[0], q[1], q[2]));
+    strip(ctx, P3, 0.105 * k, col.arm, edge); dot(ctx, P3[2][0], P3[2][1], 0.075 * k, col.head, edge, Math.max(0.8, 0.012 * k));
+    if (k > 45) { dot(ctx, P3[0][0], P3[0][1], 0.018 * k, "#c9a441"); dot(ctx, P3[1][0], P3[1][1], 0.018 * k, "#c9a441"); }
+  };
+  const leg = sd => {
+    const q = (fw, z) => L.pr(c.x + c.face * fw, -sd, z);
+    strip(ctx, sit ? [q(0, 0.42), q(0.34, 0.42), q(0.36, 0.04)] : [q(0, 0.6), q(0.02, 0.04)], 0.11 * k, col.leg, edge);
+  };
+  if (sit) { const a = L.pr(c.x, 0, 0.36), b = L.pr(c.x, 0, 0); ctx.fillStyle = pal2.trunk; ctx.fillRect(a[0] - 0.24 * k, a[1], 0.48 * k, b[1] - a[1]); ctx.strokeStyle = edge; ctx.lineWidth = 1; ctx.strokeRect(a[0] - 0.24 * k, a[1], 0.48 * k, b[1] - a[1]); }
+  leg(frontNear ? -0.1 : 0.1); arm(!frontNear); leg(frontNear ? 0.1 : -0.1);
+  const S = at(0, 0, sh + 0.06), H = sit ? L.pr(c.x, 0, 0.36) : at(0, 0, hip - 0.18), sw = 0.17 * k, hw = (sit ? 0.27 : 0.29) * k;
+  ctx.beginPath(); ctx.moveTo(S[0] - sw, S[1]); ctx.quadraticCurveTo(S[0], S[1] - 0.07 * k, S[0] + sw, S[1]); ctx.lineTo(H[0] + hw, H[1]); ctx.quadraticCurveTo(H[0], H[1] + 0.08 * k, H[0] - hw, H[1]); ctx.closePath();
+  ctx.fillStyle = col.coat; ctx.fill(); ctx.strokeStyle = edge; ctx.lineWidth = Math.max(1, 0.012 * k); ctx.stroke();
+  headOf(ctx, L, at(0.02, 0, hz), k, c, col, p, edge, who);
+  arm(frontNear);
+}
+// The head is a ball: eyes, brows, mouth and nose sit on it, so it reads from every side, and from behind it has no face.
+function headOf(ctx, L, C, k, c, col, p, edge, who) {
+  const rad = Math.PI / 180, R = 0.225 * k, y = p.yaw * rad, e = p.pitch * rad, lw = Math.max(1, 0.012 * k);
+  const h = [Math.cos(y) * c.face, -Math.sin(y)], q = [-Math.sin(y) * c.face, -Math.cos(y)];      // ahead, and towards the front side
+  const toCam = [L.x - c.x, L.y], tn = Math.hypot(toCam[0], toCam[1]); toCam[0] /= tn; toCam[1] /= tn;
+  const right = [-toCam[1], toCam[0]], roll = p.roll * rad * (h[0] * right[0] + h[1] * right[1] >= 0 ? 1 : -1);
+  const at = (a, b, rr) => {             // a point on the ball: a to the side, b up, both in degrees
+    const ca = Math.cos(a * rad) * Math.cos(b * rad), sa = Math.sin(a * rad) * Math.cos(b * rad), sb = Math.sin(b * rad);
+    const f = ca * Math.cos(e) - sb * Math.sin(e), z = ca * Math.sin(e) + sb * Math.cos(e), v = [h[0] * f + q[0] * sa, h[1] * f + q[1] * sa];
+    const X = (v[0] * right[0] + v[1] * right[1]) * R * (rr || 1), Y = -z * R * (rr || 1), front = v[0] * toCam[0] + v[1] * toCam[1];
+    return [C[0] + X * Math.cos(roll) - Y * Math.sin(roll), C[1] + X * Math.sin(roll) + Y * Math.cos(roll), front];
+  };
+  if (who === 1) { const b = at(180, 34, 1.12); dot(ctx, b[0], b[1], 0.42 * R, col.cap, edge, lw); }
+  const nose = at(0, -4, 1.2), n1 = at(0, 9), n2 = at(0, -15);
+  if (nose[2] <= 0.25 && nose[2] > -0.35) shapeOf(ctx, [n1, nose, n2], col.head, edge, lw);
+  dot(ctx, C[0], C[1], R, col.head, edge, lw);
+  // the cap: everything above a tilted circle on the ball
+  const rim = []; for (let a = 0; a <= 360; a += 15) rim.push(at(a, who ? 40 - 34 * (1 - Math.cos(a * rad)) / 2 : 36));
+  ctx.save(); ctx.beginPath(); ctx.arc(C[0], C[1], R + lw / 2, 0, 7); ctx.clip();
+  if (!who) for (let a = 105; a <= 255; a += 15) for (const q of [16, 0, -16, -32]) { const b = at(a, q); if (b[2] > -0.1 && (q > 0 || Math.abs(a - 180) < 78 + q * 1.1)) dot(ctx, b[0], b[1], R * 0.3, col.hair); }
+  if (who) { shapeOf(ctx, rim, col.cap); const t1 = at(0, 90, 1.3); ctx.beginPath(); ctx.ellipse(t1[0], t1[1], R * 1.12, R * 0.78, roll, 0, 7); ctx.fillStyle = col.cap; ctx.fill(); for (const a of [120, 150, 180, 210, 240]) { const b = at(a, 20); if (b[2] > 0) dot(ctx, b[0], b[1], R * 0.62, col.cap); } }
+  ctx.restore();
+  if (!who) {
+    const xs = rim.map(r => r[0]), l = rim[xs.indexOf(Math.min(...xs))], r = rim[xs.indexOf(Math.max(...xs))], top = at(180, 78, 2.1);
+    ctx.beginPath(); ctx.moveTo(l[0], l[1]); ctx.quadraticCurveTo((l[0] + top[0]) / 2 - 0.1 * R, (l[1] + top[1]) / 2 - 0.25 * R, top[0], top[1]); ctx.quadraticCurveTo((r[0] + top[0]) / 2 + 0.1 * R, (r[1] + top[1]) / 2 - 0.25 * R, r[0], r[1]);
+    const low = at(0, 36), m = low[2] > 0 ? low[1] : Math.max(...rim.map(z => z[1])); ctx.quadraticCurveTo((l[0] + r[0]) / 2, Math.max(m, (l[1] + r[1]) / 2 + 0.12 * R), l[0], l[1]); ctx.closePath();
+    ctx.fillStyle = col.cap; ctx.fill(); ctx.strokeStyle = edge; ctx.lineWidth = lw; ctx.stroke(); dot(ctx, top[0], top[1], 0.13 * R, "#f0c95c", edge, lw * 0.8);
+  }
+  const INK = "#2a211b";
+  for (const a of [92, 268]) { const b = at(a, 0, 1.02); if (b[2] > -0.12) { ctx.beginPath(); ctx.ellipse(b[0], b[1], 0.12 * R * clamp(Math.abs(b[2]) + 0.45, 0.45, 1), 0.2 * R, roll, 0, 7); ctx.fillStyle = col.head; ctx.fill(); ctx.strokeStyle = edge; ctx.lineWidth = lw; ctx.stroke(); } }
+  for (const sg of [-1, 1]) {
+    const E = at(sg * 30, 6); if (E[2] < 0.12) continue;
+    const near = at(sg * 30 + 8, 6), wX = clamp(Math.abs(near[0] - at(sg * 30 - 8, 6)[0]) / (0.28 * R), 0.3, 1), op = clamp(p.eye, 0.12, 1.7);
+    ctx.beginPath(); ctx.ellipse(E[0], E[1], 0.15 * R * wX * (0.8 + 0.2 * op), 0.18 * R * op, roll, 0, 7); ctx.fillStyle = INK; ctx.fill();
+    if (k > 90) dot(ctx, E[0] - 0.04 * R, E[1] - 0.07 * R * op, 0.04 * R, "#fff");
+    const up = 24 + 9 * p.brow + (sg > 0 ? 12 * p.brow1 : 0), b1 = at(sg * 16, up + p.slant * 0.6), b2 = at(sg * 46, up - p.slant * 0.6), bm = at(sg * 31, up + 3);
+    ctx.beginPath(); ctx.moveTo(b1[0], b1[1]); ctx.quadraticCurveTo(bm[0], bm[1], b2[0], b2[1]); ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.1, 0.075 * R); ctx.lineCap = "round"; ctx.stroke();
+  }
+  if (nose[2] > 0.25) shapeOf(ctx, [at(-7, -14), nose, at(7, -14)], "#e0a878", edge, lw * 0.7);
+  const open = clamp(p.mouth, 0, 1.3), top = [], bot = [];
+  for (let a = -24; a <= 24; a += 6) { const c1 = 1 - (a / 24) ** 2, u = at(a, -30 - p.smile * 6 * c1 + 2 * open * c1), d = at(a, -30 - p.smile * 6 * c1 - 19 * open * c1); if (u[2] > 0.08) { top.push(u); bot.unshift(d); } }
+  if (top.length > 2) { if (open > 0.08) shapeOf(ctx, [...top, ...bot], "#7c2b24", INK, Math.max(0.8, 0.04 * R)); else poly(ctx, top, INK, Math.max(1.1, 0.065 * R)); }
+}
+function kiteAt(ctx, L, S) {
+  const q = (dx, dz) => L.pr(KITE.x + dx * L.r[0], KITE.y + dx * L.r[1], KITE.z + dz), a = q(0, 0.42), b = q(0.3, 0.08), c = q(0, -0.42), d = q(-0.3, 0.08);
+  shapeOf(ctx, [a, b, c, d], "#d8453a", S.edge, 1); shapeOf(ctx, [a, b, q(0, 0.08)], "#f2c14e"); shapeOf(ctx, [c, d, q(0, 0.08)], "#f2c14e");
+  const tail = []; for (let i = 0; i <= 8; i++) tail.push(q(0.09 * Math.sin(i * 1.4), -0.42 - i * 0.09)); poly(ctx, tail, "#d8453a", Math.max(1, 0.02 * a[2]));
+}
+function drawView(ctx, pal, R, Q, t, cam, o) {     // Q: { P, V, by }; o: poses, sub(title), num
+  o = o || {};
+  const S = SCENERY[themeName()], P = Q.P;
+  ctx.save(); ctx.beginPath(); ctx.roundRect(R.x, R.y, R.w, R.h, 5); ctx.clip();
+  if (!cam) {
+    ctx.fillStyle = "#1c2028"; ctx.fillRect(R.x, R.y, R.w, R.h);
+    T(ctx, R.w > 150 ? "No camera event yet" : "no camera", R.x + R.w / 2, R.y + R.h / 2, { size: 12, color: "#c9ced6", align: "center", max: R.w - 8 });
+    ctx.restore(); box(ctx, R.x, R.y, R.w, R.h, null, pal.edge, 1, 5); return;
+  }
+  const L = lens(R, cam, P), turn = Math.atan2(L.f[0], L.f[1]);
+  ctx.fillStyle = S.sky; ctx.fillRect(R.x, R.y, R.w, R.h);
+  [[0.075, 3, 1.1], [0.035, 5, 0.3]].forEach(([hh, n, ph], i) => {
+    const pts = [[R.x, L.cy + 2]];
+    for (let x = 0; x <= R.w + 6; x += 6) { const a = turn + Math.atan((R.x + x - L.cx) / L.px); pts.push([R.x + x, L.cy - L.px * hh * (1.1 + 0.5 * Math.sin(n * a + ph) + 0.3 * Math.sin(2.3 * n * a + 2 * ph))]); }
+    pts.push([R.x + R.w, L.cy + 2]); shapeOf(ctx, pts, S.hill[i]);
+  });
+  ctx.fillStyle = S.ground; ctx.fillRect(R.x, L.cy, R.w, R.h);
+  const nearY = L.cy + L.h / 2.2 * L.px; ctx.fillStyle = S.near; ctx.fillRect(R.x, nearY, R.w, Math.max(0, R.y + R.h - nearY));
+  const things = [
+    { x: TREE.x, y: TREE.y, go: () => {
+      const a = L.pr(TREE.x, TREE.y, 0), b = L.pr(TREE.x, TREE.y, 2.2), k = a[2];
+      shapeOf(ctx, [[a[0] - 0.17 * k, a[1]], [a[0] + 0.17 * k, a[1]], [b[0] + 0.1 * k, b[1]], [b[0] - 0.1 * k, b[1]]], S.trunk, S.edge, 1);
+      for (const [dx, dz, r, i] of [[-0.6, 2.35, 0.55, 0], [0.62, 2.45, 0.6, 0], [0, 2.95, 0.78, 0], [-0.15, 2.65, 0.55, 1], [0.45, 3, 0.42, 1]]) dot(ctx, a[0] + dx * k, a[1] - dz * k, r * k, S.leaf[i]);
+      kiteAt(ctx, L, S);
+    } },
+    { x: -2.6, y: -8.5, go: () => { const a = L.pr(-2.6, -8.5, 0), k = a[2]; ctx.fillStyle = S.wall; ctx.fillRect(a[0] - 1.3 * k, a[1] - 1.7 * k, 2.6 * k, 1.7 * k); ctx.strokeStyle = S.edge; ctx.lineWidth = 1; ctx.strokeRect(a[0] - 1.3 * k, a[1] - 1.7 * k, 2.6 * k, 1.7 * k); shapeOf(ctx, [[a[0] - 1.6 * k, a[1] - 1.7 * k], [a[0] + 1.6 * k, a[1] - 1.7 * k], [a[0], a[1] - 2.9 * k]], S.roof, S.edge, 1); ctx.fillStyle = S.roof; ctx.fillRect(a[0] - 0.25 * k, a[1] - 0.95 * k, 0.5 * k, 0.95 * k); } },
+    { x: 1.8, y: -6.5, go: () => { const a = L.pr(1.8, -6.5, 0), k = a[2]; ctx.beginPath(); ctx.ellipse(a[0], a[1], 1.7 * k, 0.16 * k, 0, 0, 7); ctx.fillStyle = S.pond; ctx.fill(); } },
+    ...[0, 1].map(who => ({ x: CAST[who].x, y: 0, go: () => puppet(ctx, L, who, o.poses ? o.poses[who] : poseAt(P, Q.V, Q.by, who, t), P, S) })),
+  ];
+  things.map(g => ({ g, d: L.pr(g.x, g.y, 0)[3] })).filter(z => z.d > 0.2).sort((a, b) => b.d - a.d).forEach(z => z.g.go());
+  if (o.sub) {
+    const ln = Q.V.lines[lineAt(Q.V, t)], on = t >= ln.t0 - 0.05 && t <= ln.t1 + 0.15, size = 11.5;
+    if (on) {
+      const who = CAST[ln.who].name + ": ", ww = wide(ctx, who, size, true), room = R.w - 24, words = ln.text.split(" ");
+      let one = ln.text, two = "";                       // a long line is broken in two
+      if (ww + wide(ctx, one, size) > room) { let k = words.length - 1; while (k > 1 && ww + wide(ctx, words.slice(0, k).join(" "), size) > room * 0.75) k--; one = words.slice(0, k).join(" "); two = words.slice(k).join(" "); }
+      const tw = Math.min(room, Math.max(ww + wide(ctx, one, size), two ? wide(ctx, two, size) : 0)), x = R.x + (R.w - tw) / 2, y = R.y + R.h - (two ? 28 : 14);
+      box(ctx, x - 6, y - 9, tw + 12, two ? 32 : 18, S.sub, null, 0, 4); T(ctx, who, x, y, { size, bold: true, color: PUPPET[ln.who].sub }); T(ctx, one, x + ww, y, { size, color: "#fff", max: tw - ww + 1 });
+      if (two) T(ctx, two, x + tw / 2, y + 14, { size, color: "#fff", align: "center", max: tw + 1 });
+    }
+  }
+  ctx.restore(); box(ctx, R.x, R.y, R.w, R.h, null, pal.edge, 1, 5);
+}
+
+// ---- The stage from above ---------------------------------------------------
+function drawStage(ctx, pal, R, Q, t, o) {
+  o = o || {};
+  const s = Math.min(R.w / 8.4, R.h / 7.9), cx = R.x + R.w / 2 - 0.35 * s, cy = R.y + 3.65 * s + (R.h - 7.9 * s) / 2, X = x => cx + x * s, Y = y => cy - y * s;
+  ctx.save(); ctx.beginPath(); ctx.roundRect(R.x, R.y, R.w, R.h, 5); ctx.clip();
+  ctx.fillStyle = pal.grass; ctx.fillRect(R.x, R.y, R.w, R.h);
+  if (o.line) { ctx.fillStyle = pal.side; ctx.fillRect(R.x, Y(0), R.w, R.y + R.h - Y(0)); }
+  dot(ctx, X(TREE.x), Y(TREE.y), 1.05 * s, pal.tree); dot(ctx, X(TREE.x), Y(TREE.y), 0.15 * s, "#7b5b42");
+  shapeOf(ctx, [[X(KITE.x), Y(KITE.y) - 6], [X(KITE.x) + 5, Y(KITE.y)], [X(KITE.x), Y(KITE.y) + 6], [X(KITE.x) - 5, Y(KITE.y)]], "#d8453a", pal.ink, 1);
+  T(ctx, "tree", X(TREE.x) + 0.45 * s, Y(TREE.y) - 0.1 * s, { size: 11, color: pal.ink });
+  if (o.line) { seg(ctx, R.x + 4, Y(0), R.x + R.w - 4, Y(0), pal.accent, 1.5, [7, 4]); T(ctx, "line between them", R.x + R.w - 6, Y(0) - 9, { size: 11, color: pal.accent, align: "right" }); T(ctx, o.rule ? "all cameras on this side" : "front side", R.x + 6, R.y + R.h - 11, { size: 11, color: pal.ok }); if (!o.rule) T(ctx, "back side (b)", R.x + 6, R.y + 12, { size: 11, color: pal.warn }); }
+  const now = o.cam, glyph = (c, back, on, used) => {
+    const cam = CAMS[c], m = back ? -1 : 1, x = X(cam.x), y = Y(cam.y * m), dx = X(cam.tx) - x, dy = Y(cam.ty * m) - y, n = Math.hypot(dx, dy), u = [dx / n, dy / n], v = [-u[1], u[0]];
+    if (on) { const a = Math.atan(0.5 / cam.F), far = 9 * s; ctx.save(); ctx.globalAlpha = 0.28; shapeOf(ctx, [[x, y], ...[-a, a].map(b => [x + (u[0] * Math.cos(b) - u[1] * Math.sin(b)) * far, y + (u[0] * Math.sin(b) + u[1] * Math.cos(b)) * far])], pal.accent); ctx.restore(); }
+    const col = on ? pal.accent : used ? pal.ink : pal.muted, q = (a, b) => [x + u[0] * a + v[0] * b, y + u[1] * a + v[1] * b];
+    shapeOf(ctx, [q(-5, -4), q(3, -4), q(3, -2), q(8, -5), q(8, 5), q(3, 2), q(3, 4), q(-5, 4)], on || used ? col : pal.face, col, 1.2);
+    T(ctx, (c + 1) + (back ? "b" : ""), x - u[0] * 13 + (c === 0 ? 12 : 0), y - u[1] * 13 + (c === 0 ? m * -12 : 0), { size: 11, bold: on || used, color: col, align: "center" });
+  };
+  const list = o.cams || CAMS.map((_, i) => ({ clip: i, back: false })), seen = new Set();
+  for (const e of CAMS.map((_, i) => ({ clip: i, back: false }))) if (!list.some(q => q.clip === e.clip && !q.back)) glyph(e.clip, false, false, false);
+  for (const e of list) { const key = camNo(e); if (seen.has(key) || (now && key === camNo(now))) continue; seen.add(key); glyph(e.clip, e.back, false, !!o.cams); }
+  if (now) glyph(now.clip, now.back, true, true);
+  for (const who of [0, 1]) {
+    const c = CAST[who], x = X(c.x), y = Y(0); shapeOf(ctx, [[x + c.face * 13, y], [x + c.face * 4, y - 6], [x + c.face * 4, y + 6]], pal.who[who].line);
+    dot(ctx, x, y, 7.5, pal.who[who].fill, pal.who[who].line, 2); if (o.line) { const nw = wide(ctx, c.name, 11.5, true); ctx.fillStyle = pal.grass; ctx.fillRect(who ? x + 11 : x - 13 - nw, y - 7, nw + 4, 14); T(ctx, c.name, who ? x + 13 : x - 11, y, { size: 11.5, bold: true, color: pal.ink, align: who ? "left" : "right" }); }
+    else T(ctx, c.name, x - c.face * 2, y - 16, { size: 11.5, bold: true, color: pal.ink, align: "center" });
+  }
+  ctx.restore(); box(ctx, R.x, R.y, R.w, R.h, null, pal.edge, 1, 5);
+}
+
+// ---- The timeline -----------------------------------------------------------
+let HITS = [];                           // what a click or a drag in the picture can reach
+const ROW_NAMES = { cam: "Camera", body0: "Pim, body", face0: "Pim, face", look0: "Pim, look", body1: "Wren, body", face1: "Wren, face", look1: "Wren, look" };
+const ROW_SHORT = { cam: "Cam", body0: "P body", face0: "P face", look0: "P look", body1: "W body", face1: "W face", look1: "W look" };
+// o: x y w, V, M (markers or null), by (events by track), rows, rowH, voiceH, max (seconds on the axis), t, labels, style(e), pick, times
+function timeline(ctx, pal, o) {
+  const lw = o.lw != null ? o.lw : o.narrow ? 52 : 68, x0 = o.x + lw, x1 = o.x + o.w - 2, V = o.V, X = t => x0 + (x1 - x0) * t / (o.max || V.L), size = o.size || 11;
+  let y = o.y;
+  const yV = y, vh = o.voiceH;
+  const inkOf = who => pal.who[who];
+  // voice: the loudness of each line in its speaker's colour
+  T(ctx, o.voiceName || "Voice", x0 - 6, y + vh / 2, { size, color: pal.ink, align: "right", max: lw - 6 });
+  box(ctx, x0, y, X(V.L) - x0, vh, pal.row, pal.line, 1, 0);
+  for (const ln of V.lines) {
+    const base = y + vh - 1, a = Math.floor(ln.t0 * RATE), b = Math.ceil(ln.t1 * RATE), pts = [[X(a / RATE), base]];
+    for (let i = a; i <= b; i++) pts.push([X(i / RATE), base - V.loud[i] * (vh - (o.numbers === false ? 3 : 13))]);
+    pts.push([X(b / RATE), base]); shapeOf(ctx, pts, inkOf(ln.who).fill, inkOf(ln.who).line, 1);
+    if (ln.k) seg(ctx, X(V.cuts[ln.k]), y, X(V.cuts[ln.k]), y + vh, pal.edge, 1);
+    if (o.numbers !== false) T(ctx, String(ln.k + 1), X(V.cuts[ln.k]) + (ln.k ? 4 : 3), y + 7, { size: 11, bold: true, color: inkOf(ln.who).ink });
+  }
+  y += vh;
+  const rowsTop = y, nR = o.rows.length;
+  o.rows.forEach((key, i) => {
+    const ry = y + i * o.rowH;
+    if (i % 2 === 0) { ctx.fillStyle = pal.soft; ctx.fillRect(x0, ry, X(V.L) - x0, o.rowH); }
+    T(ctx, (o.narrow || lw < 60 ? ROW_SHORT : ROW_NAMES)[key], x0 - 6, ry + o.rowH / 2, { size, color: pal.ink, align: "right", max: lw - 6 });
+  });
+  const yEnd = y + nR * o.rowH;
+  if (o.lines) for (const ln of V.lines) if (ln.k) seg(ctx, X(V.cuts[ln.k]), rowsTop, X(V.cuts[ln.k]), yEnd, pal.edge, 1, [2, 3]);
+  if (o.M) for (const m of o.M.list) { if (nR) seg(ctx, X(m.t), rowsTop, X(m.t), yEnd, pal.accent, 0.8, [2, 2]); tri(ctx, X(m.t), yV + vh - 3, 3.4, pal.accent); }
+  if (o.empty) o.rows.forEach((key, i) => { ctx.fillStyle = i % 2 ? pal.bg : pal.soft; ctx.fillRect(X(V.L / 2) - 20, y + (i + 0.5) * o.rowH - 6, 40, 12); T(ctx, "empty", X(V.L / 2), y + (i + 0.5) * o.rowH, { size: 11, color: pal.muted, align: "center" }); });
+  if (o.by) o.rows.forEach((key, i) => {
+    const ry = y + i * o.rowH, whole = key === "cam" || key.startsWith("look");
+    const list = [...o.by[key], ...(key.startsWith("body") ? o.by["add" + key.slice(-1)] : [])];
+    for (const e of list) {
+      const st = (o.style && o.style(e)) || {}, col = e.tr === "cam" ? pal.cam : inkOf(e.who), small = e.tr === "add", bx0 = X(e.t0), bx1 = X(Math.min(o.max || V.L, e.t1));
+      const two = key.startsWith("body") && o.rowH >= 13, h = small ? Math.max(3, o.rowH * 0.24) : two ? o.rowH * 0.7 : o.rowH - (o.rowH > 13 ? 4 : 2), by = small ? ry + o.rowH - h - 1 : ry + (two ? 1 : (o.rowH - h) / 2);
+      ctx.save(); if (st.ghost) ctx.globalAlpha = 0.5;
+      const calm = whole && e.tr === "look" && e.clip === 0 && !st.stroke;
+      box(ctx, bx0 + 0.5, by, bx1 - bx0 - 1, h, st.fill === null || calm ? pal.row : st.fill || col.fill, st.stroke || col.line, st.width || 1, Math.min(3, h / 2), st.dash);
+      ctx.restore();
+      if (e.mark && !small && !st.quiet && o.rowH > 13 && h > 9) seg(ctx, X(e.hit), by + 1, X(e.hit), by + h - 1, col.line, 2);
+      if (st.dot) dot(ctx, X(e.hit), by + h / 2, 2.4, st.dot === "in" ? pal.ink : pal.face, pal.ink, 1.1);
+      if (o.labels && !small) {
+        const live = list.filter(q => q !== e && q.tr !== "add" && !q.deleted), under = e.deleted && live.some(q => q.t0 <= e.t0 && q.t1 > e.t0), next = live.reduce((a, q) => (q.t0 > e.t0 && (!a || q.t0 < a.t0) ? q : a), null), tx = Math.max(bx0 + 4, x0 + 3), room = Math.min(bx1, next ? X(next.t0) : bx1) - tx - 3, b = st.badge ? st.badge + " " : "";
+        const tries = e.tr === "cam" ? [camNo(e) + " " + clipName(e), camNo(e) + " " + CAMS[e.clip].name.split(",")[0], camNo(e)].map(q => b + q) : [b + clipName(e)];
+        let lab = tries.find(q => wide(ctx, q, 11) <= room) || (e.tr !== "cam" && room > 26 ? fit2(ctx, tries[0], room, 11) : st.badge && wide(ctx, st.badge, 11) <= room + 4 ? st.badge : "");
+        if (lab && !under) {
+          ctx.save();
+          if (e.mark) { ctx.fillStyle = st.fill || (st.fill === null ? pal.row : col.fill); ctx.fillRect(tx - 1, by + 1.5, wide(ctx, lab, 11) + 2, h - 3); }
+          T(ctx, lab, tx, by + h / 2 + 0.5, { size: 11, bold: lab === st.badge, color: calm || st.fill === null ? pal.muted : col.ink }); ctx.restore();
+        }
+      }
+      if (st.sel) box(ctx, bx0 - 1.5, by - 1.5, bx1 - bx0 + 3, h + 3, null, pal.accent, 2.4, 4);
+      if (o.pick) HITS.push({ kind: "event", id: e.id, x0: Math.min(bx0, (bx0 + bx1) / 2 - 4), x1: Math.max(bx1, (bx0 + bx1) / 2 + 4), y0: small ? by - 1 : ry, y1: small ? by + h + 1 : small ? by : ry + o.rowH, small });
+    }
+  });
+  y = yEnd;
+  // time axis
+  if (o.times !== false) {
+    seg(ctx, x0, y + 0.5, X(V.L), y + 0.5, pal.edge, 1);
+    const every = o.narrow ? 4 : 2;
+    for (let s = 0; s <= (o.max || V.L); s++) { seg(ctx, X(s), y, X(s), y + (s % every ? 3 : 5), pal.edge, 1); if (s % every === 0 && X(s) < x1 - 8) T(ctx, String(s), X(s), y + 11, { size: 11, color: pal.muted, align: "center" }); }
+    T(ctx, "seconds", x0 - 9, y + 10, { size: 11, color: pal.muted, align: "right", max: lw - 4 });
+    y += 17;
+  }
+  if (o.t != null) { const px = X(o.t); seg(ctx, px, yV - 2, px, yEnd, pal.warn, 1.6); shapeOf(ctx, [[px - 4.5, yV - 6], [px + 4.5, yV - 6], [px, yV + 1]], pal.warn); }
+  if (o.pick !== false && o.t != null) HITS.unshift({ kind: "time", x0: x0 - 4, x1: x1 + 2, y0: yV - 6, y1: yEnd + 16, from: x0, to: x1, max: o.max || V.L, L: V.L });
+  return { X, x0, x1, yV, rowsTop, yEnd, bottom: y };
+}
+function fit2(ctx, s, max, size) { setFont(ctx, size); return fit(ctx, s, max); }
+
+// ---- The steps ----------------------------------------------------------------
+const subOf = cam => (cam ? "Camera " + camNo(cam) + ": " + camSays(cam) : "No camera yet");
+const Q_ = (D, by) => ({ P: D.P, V: D.V, by });
+
+function mStage(ctx, pal, D, P, x, y, w, narrow) {
+  const lw = narrow ? w : 330, rx = narrow ? x : x + lw + 14, rw = narrow ? w : w - lw - 14, y0 = y;
+  y = head(ctx, pal, "The script: " + LINES + " lines", x, y, lw);
+  for (const ln of D.V.lines) {
+    T(ctx, (ln.k + 1) + "  " + CAST[ln.who].name, x + 2, y + 9, { size: 12, bold: true, color: pal.who[ln.who].line });
+    y = Math.max(y + 18, para(ctx, ln.text, x + 58, y + 1, lw - 62, { size: 12, color: pal.ink, lh: 16 })) + 3;
+  }
+  y = head(ctx, pal, "The set: " + SETS[P.set].name.toLowerCase().replace("pim", "Pim").replace("wren", "Wren"), x, y + 8, lw) + 2;
+  const cols = narrow ? [0, 62, 150, 238] : [0, 66, 160, 246];
+  ["", "place", "pose", "mood"].forEach((t, i) => T(ctx, t, x + cols[i], y + 7, { size: 11, color: pal.muted })); y += 16;
+  for (const who of [0, 1]) {
+    seg(ctx, x, y + 0.5, x + lw, y + 0.5, pal.line, 1);
+    T(ctx, CAST[who].name, x + 2, y + 11, { size: 12, bold: true, color: pal.who[who].line });
+    [who ? "right" : "left", poseName(P, who), moodOf(P, who)].forEach((t, i) => T(ctx, t, x + cols[i + 1], y + 11, { size: 12, color: pal.ink })); y += 21;
+  }
+  y = head(ctx, pal, "What each of the six cameras sees", x, y + 8, lw);
+  const cw = (lw - 12) / 3, ch = narrow ? 68 : 56;
+  CAMS.forEach((c, i) => {
+    const cx = x + (i % 3) * (cw + 6), cy = y + Math.floor(i / 3) * (ch + 18);
+    drawView(ctx, pal, { x: cx, y: cy, w: cw, h: ch }, Q_(D, D.by0), 0, { clip: i }, {});
+    T(ctx, (i + 1) + " " + c.name, cx + cw / 2, cy + ch + 8, { size: 11, color: pal.ink, align: "center", max: cw });
+  });
+  y += 2 * (ch + 18);
+  let ry = narrow ? y + 8 : y0;
+  ry = head(ctx, pal, "From above, with the cameras", rx, ry, rw);
+  const sh = narrow ? 200 : 200; drawStage(ctx, pal, { x: rx, y: ry, w: rw, h: sh }, Q_(D, D.by0), 0, {}); ry += sh + 8;
+  ry = head(ctx, pal, "Camera 1 sees the whole place", rx, ry, rw);
+  const vh = narrow ? 200 : 184; drawView(ctx, pal, { x: rx, y: ry, w: rw, h: vh }, Q_(D, D.by0), 0, { clip: 0 }, {});
+  return Math.max(y, ry + vh);
+}
+
+function mVoice(ctx, pal, D, P, x, y, w, narrow) {
+  const vw = narrow ? w : 330, vh = narrow ? 190 : 176, rx = narrow ? x : x + vw + 16, rw = narrow ? w : w - vw - 16, y0 = y;
+  y = head(ctx, pal, "Camera 1, and nobody moves yet", x, y, vw);
+  drawView(ctx, pal, { x, y, w: vw, h: vh }, Q_(D, D.by0), D.t, { clip: 0 }, { sub: true }); y += vh;
+  let ry = narrow ? y + 10 : y0; ry = head(ctx, pal, "Two recordings of the same " + LINES + " lines", rx, ry, rw);
+  const max = Math.max(...D.both.map(v => v.L));
+  D.both.forEach((v, i) => {
+    const on = i === P.rec, X = t => rx + (rw - 2) * t / max;
+    ry += 4; T(ctx, REC[i].short + (on ? " (used here)" : ""), rx, ry + 8, { size: 12, bold: on, color: on ? pal.ink : pal.muted }); T(ctx, sec(v.L), rx + rw - 2, ry + 8, { size: 12, bold: on, color: on ? pal.ink : pal.muted, align: "right" }); ry += 18;
+    box(ctx, rx, ry, X(v.L) - rx, 24, pal.row, on ? pal.accent : pal.edge, on ? 2 : 1, 3);
+    for (const ln of v.lines) { box(ctx, X(ln.t0), ry + 3, X(ln.t1) - X(ln.t0), 18, pal.who[ln.who].fill, pal.who[ln.who].line, 1, 2); T(ctx, String(ln.k + 1), (X(ln.t0) + X(ln.t1)) / 2, ry + 12.5, { size: 11, bold: true, color: pal.who[ln.who].ink, align: "center" }); }
+    ry += 30;
+  });
+  ry = para(ctx, "Orange: " + CAST[0].name + " speaks. Green: " + CAST[1].name + " speaks. The numbers are the lines of the script.", rx, ry + 2, rw, { size: 11.5, color: pal.muted, lh: 16 });
+  y = Math.max(y, ry) + 12;
+  y = head(ctx, pal, "The timeline: " + sec(D.V.L) + ", with only the voice on it", x, y, w) + 5;
+  const g = timeline(ctx, pal, { x, y, w, V: D.V, rows: TRACKS, rowH: 17, voiceH: 56, narrow, t: D.t, empty: true });
+  return g.bottom;
+}
+
+function mMarkers(ctx, pal, D, P, x, y, w, narrow) {
+  const V = D.V, k = lineAt(V, D.t), ln = V.lines[k], a = Math.max(0, ln.t0 - 0.25), b = Math.min(V.L, ln.t1 + 0.3), thr = P.thr / 100;
+  y = head(ctx, pal, "Line " + (k + 1) + " close up, " + CAST[ln.who].name + (narrow ? " speaks" : ": “" + ln.text + "”"), x, y, w);
+  const h = narrow ? 184 : 196, gx = x + 30, gw = w - 32, X = t => gx + gw * (t - a) / (b - a), base = y + h - 34, H = v => base - v * (h - 50);
+  box(ctx, gx, y, gw, h - 34, pal.row, pal.edge, 1, 0);
+  for (const v of [0, 0.5, 1]) { seg(ctx, gx, H(v), gx + gw, H(v), pal.line, 1); T(ctx, String(Math.round(v * 100)), gx - 5, H(v), { size: 11, color: pal.muted, align: "right" }); }
+  const pts = [[X(a), base]]; for (let i = Math.ceil(a * RATE); i <= b * RATE; i++) pts.push([X(i / RATE), H(V.loud[i])]); pts.push([X(b), base]);
+  shapeOf(ctx, pts, pal.who[ln.who].fill, pal.who[ln.who].line, 1.5);
+  const ends = [-1e9, -1e9];
+  for (const s of ln.syl) { const q = D.M.all.some(m => !m.why && Math.abs(m.t - (s.t0 + s.t1) / 2) < (s.t1 - s.t0) / 2); const size = narrow ? 11 : 12, sw = wide(ctx, s.txt, size, q) / 2, cx = X((s.t0 + s.t1) / 2), row = cx - sw > ends[0] + 4 ? 0 : 1; ends[row] = cx + sw; T(ctx, s.txt, cx, base + 12 + row * 13, { size, bold: q, color: q ? pal.accent : pal.ink, align: "center" }); }
+  seg(ctx, gx, H(thr), gx + gw, H(thr), pal.accent, 1.5, [6, 4]);
+  const tl = "threshold " + P.thr + "%"; const tw = wide(ctx, tl, 11, true); const spots = D.M.all.filter(m => m.t >= a && m.t <= b).flatMap(m => (m.why ? [[X(m.t), H(m.v), 5]] : [[X(m.t), H(m.v), 6], [X(m.t), H(m.v) - 11, 9]]));
+  const clear = (lx, ly) => !spots.some(([px, py, q]) => px > lx - q && px < lx + tw + 6 + q && py > ly - q && py < ly + 14 + q);
+  let lx = gx + gw - tw - 8, ly = H(thr) - 15;
+  find: for (const up of [-15, 1]) for (let q = gx + gw - tw - 8; q >= gx + 2; q -= 6) if (clear(q, H(thr) + up)) { lx = q; ly = H(thr) + up; break find; }
+  box(ctx, lx, ly, tw + 6, 14, pal.bg, null, 0, 3); T(ctx, tl, lx + 3, ly + 7, { size: 11, bold: true, color: pal.accent });
+  for (const m of D.M.all) if (m.t >= a && m.t <= b) { if (m.why) dot(ctx, X(m.t), H(m.v), 3.6, pal.bg, pal.muted, 1.4); else { dot(ctx, X(m.t), H(m.v), 4.6, pal.accent, pal.bg, 1.2); T(ctx, String(m.n), X(m.t), H(m.v) - 11, { size: 11.5, bold: true, color: pal.accent, align: "center" }); } }
+  y += h + 6;
+  const quiet = D.M.all.filter(m => m.why === "quiet").length, near = D.M.all.filter(m => m.why === "near").length;
+  const key = [["m", "marker: " + D.M.list.length], ["o", "peak left out: " + quiet + " too quiet, " + near + " too near a louder one"]];
+  let kx = x + 30; for (const [t, s] of key) { if (t === "m") dot(ctx, kx + 5, y + 7, 4.6, pal.accent); else dot(ctx, kx + 5, y + 7, 3.6, pal.bg, pal.muted, 1.4); kx += 14 + T(ctx, s, kx + 14, y + 7.5, { size: 11.5, color: pal.ink }) + 20; if (narrow) { kx = x + 30; y += 17; } }
+  y += narrow ? 6 : 24;
+  y = head(ctx, pal, "The whole recording: " + plural(D.M.list.length, "marker") + " (▼) in " + sec(V.L), x, y, w) + 5;
+  const g = timeline(ctx, pal, { x, y, w, V, M: D.M, rows: ["cam", "body0", "body1"], rowH: 20, voiceH: narrow ? 70 : 78, narrow, t: D.t, empty: true });
+  y = g.bottom + 4;
+  return para(ctx, "Every line without a marker will get no cut and no gesture: " + (D.bare.length ? "here " + (D.bare.length === 1 ? "line " : "lines ") + listOf(D.bare.map(q => String(q + 1))) + "." : "here every line has at least one."), x, y, w, { size: 11.5, color: pal.muted });
+}
+
+function mCameras(ctx, pal, D, P, x, y, w, narrow) {
+  const cam = camAt(D.by, D.t), cams = D.by.cam, half = narrow ? w : (w - 12) / 2, h = narrow ? 200 : 184, y0 = y;
+  y = head(ctx, pal, "From above: the cameras that this scene uses", x, y, half);
+  drawStage(ctx, pal, { x, y, w: half, h }, Q_(D, D.by), D.t, { line: true, rule: P.rule, cams, cam }); y += h;
+  let ry = narrow ? y + 10 : y0; const rx = narrow ? x : x + half + 12;
+  ry = head(ctx, pal, subOf(cam), rx, ry, half);
+  drawView(ctx, pal, { x: rx, y: ry, w: half, h }, Q_(D, D.by), D.t, cam, { sub: true }); y = Math.max(y, ry + h) + 9;
+  const n = swaps(cams);
+  y = head(ctx, pal, "The shots in order. Cuts that swap sides: " + n + " of " + (cams.length - 1), x, y, w);
+  const per = narrow ? 4 : Math.max(8, cams.length), gap = 5, tw = (w - gap * (per - 1)) / per, th = Math.min(62, tw * 0.62);
+  cams.forEach((e, i) => {
+    const cx = x + (i % per) * (tw + gap), cy = y + Math.floor(i / per) * (th + 21), prev = cams[i - 1], sw = prev && !!prev.back !== !!e.back;
+    drawView(ctx, pal, { x: cx, y: cy, w: tw, h: th }, Q_(D, D.by), (e.t0 + e.t1) / 2, e, {});
+    if (e === cam) box(ctx, cx, cy, tw, th, null, pal.warn, 2.4, 5);
+    const lab = (sw ? "⇄ " : "") + camNo(e) + " " + CAMS[e.clip].name.split(",")[0]; T(ctx, lab, cx + tw / 2, cy + th + 9, { size: 11, bold: !!sw, color: sw ? pal.warn : pal.ink, align: "center", max: tw + 3 });
+  });
+  y += Math.ceil(cams.length / per) * (th + 21) + (narrow ? 6 : 3);
+  const g = timeline(ctx, pal, { x, y: y + 6, w, V: D.V, M: D.M, by: D.by, rows: ["cam"], rowH: 22, voiceH: narrow ? 44 : 450 - (y + 6) - 22 - 20 - 20, narrow, t: D.t, labels: true });
+  y = g.bottom + 2;
+  T(ctx, P.rule ? "▼ marker   ⇄ the sides swap (none here)" : "▼ marker   ⇄ the sides swap   b: camera on the back side", x, y + 8, { size: 11, color: pal.muted, max: w });
+  return y + 16;
+}
+
+// Steps 5 to 7
+const tick = (ctx, x, y, c, w) => poly(ctx, [[x - 4, y], [x - 1, y + 3.5], [x + 4.5, y - 4]], c, w || 2);
+function clipTable(ctx, pal, D, P, x, y, w, kind, rowH) {
+  const lib = kind === "b" ? BODY : FACE, tags = kind === "b" ? BODY_TAGS : FACE_TAGS, tx = x + (kind === "b" ? 96 : 84), used = D.used, cw = kind === "b" ? Math.min(46, (w - 96 - 34) / tags.length) : Math.min(56, (w - 84 - 34) / tags.length);
+  T(ctx, kind === "b" ? "body clip" : "face clip", x + 4, y + 7, { size: 11, color: pal.muted });
+  tags.forEach((t, i) => T(ctx, t, tx + (i + 0.5) * cw, y + 7, { size: 11, color: pal.muted, align: "center" }));
+  T(ctx, "used", x + w - 3, y + 7, { size: 11, color: pal.muted, align: "right" }); y += 16;
+  lib.forEach((c, i) => {
+    const id = kind + i, off = P.off.has(id), ok = [0, 1].some(who => fits(P, c, who)), on = P.clip === id, n = used.get(id) || 0, cy = y + rowH / 2;
+    if (on) box(ctx, x, y, w, rowH, pal.sel, pal.accent, 1.5, 3); else if (i % 2 === 0) { ctx.fillStyle = pal.soft; ctx.fillRect(x, y, w, rowH); }
+    T(ctx, c.name, x + 4, cy + 0.5, { size: 11.5, bold: on, color: ok && !off && c.tags.length ? pal.ink : pal.muted, max: tx - x - 6 });
+    tags.forEach((t, j) => { if (!c.tags.includes(t)) return; const mx = tx + (j + 0.5) * cw; if (off) { seg(ctx, mx - 4, cy - 4, mx + 4, cy + 4, pal.warn, 1.8); seg(ctx, mx - 4, cy + 4, mx + 4, cy - 4, pal.warn, 1.8); } else tick(ctx, mx, cy, ok ? pal.ok : pal.muted); });
+    if (!c.tags.length) T(ctx, "no tag: for people only", tx + 4, cy + 0.5, { size: 11, color: pal.muted, max: x + w - 20 - tx }); 
+    T(ctx, !ok ? "no fit" : String(n), x + w - 3, cy + 0.5, { size: 11.5, bold: n > 0, color: n > 0 ? pal.ink : pal.muted, align: "right" });
+    HITS.push({ kind: "clip", id, x0: x, x1: x + w, y0: y, y1: y + rowH });
+    y += rowH;
+  });
+  return y;
+}
+function mTags(ctx, pal, D, P, x, y, w, narrow) {
+  const lw = narrow ? w : 372, rx = narrow ? x : x + lw + 12, rw = narrow ? w : w - lw - 12, y0 = y, cam = camAt(D.by, D.t);
+  y = clipTable(ctx, pal, D, P, x, y, lw, "b", 15);
+  let ry = narrow ? y + 8 : y0; ry = clipTable(ctx, pal, D, P, rx, ry, rw, "f", 15) + 6;
+  const vh = narrow ? 200 : y - ry; drawView(ctx, pal, { x: rx, y: ry, w: rw, h: vh }, Q_(D, D.by), D.t, cam, { sub: narrow || rw > 300 });
+  y = Math.max(y, ry + vh) + 14;
+  const mark = e => { const pre = e.tr === "face" ? "f" : "b"; return e.tr !== "cam" && pre + e.clip === P.clip ? { stroke: pal.accent, width: 2.4 } : null; };
+  const g = timeline(ctx, pal, { x, y, w, V: D.V, M: D.M, by: D.by, rows: ["body0", "face0", "body1", "face1"], rowH: 20, voiceH: 34, narrow, t: D.t, labels: true, style: mark });
+  // Where a sentence or a listener got nothing because no clip fits.
+  const nothing = (nx, by) => box(ctx, nx - 5, by, 10, 7, pal.bg, pal.warn, 1.4, 1, [3, 2]), none = D.none.filter(n => n.tr !== "add");
+  for (const n of none) nothing(g.X(n.t), g.rowsTop + ["body0", "face0", "body1", "face1"].indexOf(n.tr + n.who) * 20 + 12);
+  y = g.bottom;
+  if (none.length) { nothing(x + 6, y + 3); T(ctx, "no clip fits, so nothing happens", x + 15, y + 7, { size: 11, color: pal.warn }); if (narrow) y += 15; }
+  const lx = none.length && !narrow ? x + 15 + wide(ctx, "no clip fits, so nothing happens", 11) + 12 : x;
+  T(ctx, "✓ tag" + (P.off.size ? "   × tag taken away" : "") + (narrow ? "" : "   thick line in a bar: the clip's stroke, on a marker (▼)") , lx, y + 7, { size: 11, color: pal.muted, max: x + w - lx });
+  return y + 15;
+}
+
+function mRanges(ctx, pal, D, P, x, y, w, narrow) {
+  const e = D.gesture, half = narrow ? w : 226, y0 = y;
+  // left: every body event as a dot in the plane of speed and weight
+  y = head(ctx, pal, D.bodies.length ? "The " + plural(D.bodies.length, "body event") : "No body events", x, y, half);
+  const gx = x + 32, gw = half - 40, gh = narrow ? 170 : 168, lim = P.rng === 2 ? [0.2, 1.9] : [0.3, 1.1], X = v => gx + gw * (v - lim[0]) / (lim[1] - lim[0]), Y = v => y + gh - gh * (v - lim[0]) / (lim[1] - lim[0]);
+  box(ctx, gx, y, gw, gh, pal.row, pal.edge, 1, 0);
+  const ticks = P.rng === 2 ? [0.4, 1, 1.6] : [0.4, 0.72, 1];
+  for (const v of ticks) { seg(ctx, X(v), y, X(v), y + gh, pal.line, 1); T(ctx, String(v), X(v), y + gh + 9, { size: 11, color: pal.muted, align: "center" }); }
+  for (const v of P.rng === 2 ? ticks : [0.4, 0.6, 0.8, 1]) { seg(ctx, gx, Y(v), gx + gw, Y(v), pal.line, 1); T(ctx, String(v), gx - 4, Y(v), { size: 11, color: pal.muted, align: "right" }); }
+  if (e) { const c = clipOf("b" + e.clip), a = RANGES[P.rng].sp(c), b = RANGES[P.rng].wt(c); if (a[0] < a[1]) box(ctx, X(a[0]), Y(b[1]), X(a[1]) - X(a[0]), Y(b[0]) - Y(b[1]), pal.sel, pal.accent, 1.5, 2); }
+  for (const q of D.bodies) if (q !== e) dot(ctx, X(q.speed), Y(q.weight), 4, pal.who[q.who].fill, pal.who[q.who].line, 1.3);
+  if (e) { dot(ctx, X(e.speed), Y(e.weight), 5.5, pal.accent, pal.bg, 1.5); }
+  y += gh + 18; T(ctx, "across: speed    up: weight", gx, y + 5, { size: 11, color: pal.muted }); y += 14;
+  // right: the marked gesture at its stroke, with three weights
+  let ry = narrow ? y + 8 : y0; const rx = narrow ? x : x + half + 14, rw = narrow ? w : w - half - 14;
+  if (!e) { ry = para(ctx, "There is no body event to mark: no line has a marker, or no clip fits.", rx, ry + 20, rw, { size: 12, color: pal.ink }); y = Math.max(y, ry); }
+  else {
+    const c = BODY[e.clip], rs = RANGES[P.rng].sp(c), rwt = RANGES[P.rng].wt(c);
+    ry = head(ctx, pal, "The gesture nearest to the playhead: “" + c.name + "”, " + CAST[e.who].name, rx, ry, rw);
+    const three = [["weakest " + rwt[0], rwt[0]], ["here " + e.weight.toFixed(2), e.weight], ["strongest " + rwt[1], rwt[1]]], pw = (rw - 16) / 3, ph = narrow ? 116 : 142;
+    three.forEach(([label, wt], i) => {
+      const by = { ...D.by, body0: [], body1: [], add0: [], add1: [] }; by["body" + e.who] = [{ ...e, weight: wt }];
+      const px = rx + i * (pw + 8); drawView(ctx, pal, { x: px, y: ry, w: pw, h: ph }, Q_(D, by), e.hit + 0.02, { clip: 4 + e.who }, {});
+      if (i === 1) box(ctx, px, ry, pw, ph, null, pal.accent, 2.4, 5);
+      T(ctx, label, px + pw / 2, ry + ph + 10, { size: 11.5, bold: i === 1, color: i === 1 ? pal.accent : pal.ink, align: "center", max: pw });
+    });
+    ry += ph + 20;
+    const rowsY = ry, len = v => c.len / v, bars = [["slowest " + rs[0], rs[0]], ["here " + e.speed.toFixed(2), e.speed], ["fastest " + rs[1], rs[1]]], lwid = 84, bx = rx + lwid, room = rw - lwid - 46;
+    const back = Math.max(...bars.map(b => c.hit * len(b[1]))), ahead = Math.max(...bars.map(b => (1 - c.hit) * len(b[1]))), S = t => bx + room * (t + back) / (back + ahead);
+    bars.forEach(([label, v], i) => { const cy = ry + 7; T(ctx, label, bx - 6, cy, { size: 11.5, bold: i === 1, color: i === 1 ? pal.accent : pal.ink, align: "right" }); box(ctx, S(-c.hit * len(v)), ry + 1.5, S((1 - c.hit) * len(v)) - S(-c.hit * len(v)), 11, i === 1 ? pal.accent : pal.who[e.who].fill, pal.who[e.who].line, 1, 2); T(ctx, len(v).toFixed(2) + " s", rx + rw, cy, { size: 11.5, color: pal.ink, align: "right" }); ry += 15; });
+    seg(ctx, S(0), rowsY - 3, S(0), ry + 1, pal.warn, 1.5); T(ctx, "stroke on marker " + e.mark, S(0), ry + 9, { size: 11, color: pal.warn, align: "center" }); ry += 17;
+    y = Math.max(y, ry);
+  }
+  y += 10;
+  const g = timeline(ctx, pal, { x, y, w, V: D.V, M: D.M, by: D.by, rows: ["body0", "face0", "body1", "face1"], rowH: 23, voiceH: narrow ? 40 : 40, narrow, t: D.t, labels: true, style: q => (e && q.id === e.id ? { sel: true } : null) });
+  y = g.bottom;
+  T(ctx, "thick line in a bar: the stroke, on a marker (▼)" + (narrow ? "" : "   small bars: an Add clip on top   blue frame: the marked gesture"), x, y + 8, { size: 11, color: pal.muted, max: w });
+  return y + 16;
+}
+
+function mAgain(ctx, pal, D, P, x, y, w, narrow) {
+  const half = narrow ? w : (w - 12) / 2, h = narrow ? 180 : 133, two = [D.by, D.by2], y0 = y;
+  let yy = y;
+  two.forEach((by, i) => {
+    const vx = narrow ? x : x + i * (half + 12), cam = camAt(by, D.t); let vy = narrow ? yy : y0;
+    vy = head(ctx, pal, "Version " + (P.ver + i) + " at " + sec(D.t) + ", camera " + (cam ? camNo(cam) : "none"), vx, vy, half);
+    drawView(ctx, pal, { x: vx, y: vy, w: half, h }, Q_(D, by), D.t, cam, { sub: true }); yy = vy + h + 8;
+  });
+  y = yy;
+  const rowH = 12.6, rows = TRACKS;
+  two.forEach((by, i) => {
+    const d = i ? D.diff.b : D.diff.a;
+    y = head(ctx, pal, "Version " + (P.ver + i) + ": " + plural(d.size.all, "event") + ", " + d.changed.size + (i ? " not the same as in version " + P.ver : " not the same in version " + (P.ver + 1)), x, y, w);
+    const g = timeline(ctx, pal, { x, y: y + (i ? 0 : 3), w, V: D.V, by, rows, rowH, voiceH: 14, numbers: false, narrow, t: D.t, size: 11, times: i === 1, style: e => (d.changed.has(e.id) ? { quiet: true } : { fill: null, quiet: true, ghost: true }) });
+    y = g.bottom + 5;
+  });
+  T(ctx, "filled: differs   pale: the same event in both", x, y + 5, { size: 11, color: pal.muted, max: w });
+  return y + 13;
+}
+
+const BADGE = e => (e.deleted ? "×" : e.added ? "+" : (e.moved ? "↔" : "") + (e.replaced ? "↻" : ""));
+function mHand(ctx, pal, D, P, x, y, w, narrow) {
+  const cam = camAt(D.by, D.t), vw = narrow ? w : 312, vh = narrow ? 200 : 172, y0 = y, n = D.act;
+  drawView(ctx, pal, { x, y: y + 2, w: vw, h: vh }, Q_(D, D.by), D.t, cam, { sub: true }); y += vh + 2;
+  let ry = narrow ? y + 10 : y0; const rx = narrow ? x : x + vw + 14, rw = narrow ? w : w - vw - 14;
+  ry = head(ctx, pal, "Actions to reach the scene below", rx, ry, rw);
+  const max = Math.max(n.pass, n.empty, 1);
+  for (const [label, v, c, how] of [["from the first pass", n.pass, pal.accent, n.pass ? [n.moved ? n.moved + " moved" : "", n.replaced ? n.replaced + " replaced" : "", n.deleted ? n.deleted + " deleted" : "", n.added ? n.added + " added" : ""].filter(Boolean).join(", ") : "nothing changed yet"], ["from an empty timeline", n.empty, pal.muted, "every event placed by hand"]]) {
+    T(ctx, label, rx, ry + 8, { size: 12, color: pal.ink }); T(ctx, String(v), rx + rw - 2, ry + 8, { size: 13, bold: true, color: pal.ink, align: "right" }); ry += 17;
+    box(ctx, rx, ry, rw, 9, pal.face, pal.line, 1, 2); if (v) box(ctx, rx, ry, rw * v / max, 9, c, null, 0, 2); ry += 11;
+    T(ctx, how, rx, ry + 7, { size: 11, color: pal.muted, max: rw }); ry += 19;
+  }
+  const s = D.sel; ry += 2; box(ctx, rx, ry, rw, 52, pal.sel, pal.accent, 1.5, 5);
+  if (s) {
+    const what = ROW_NAMES[trackOf(s)] + ": " + (s.tr === "cam" ? camNo(s) + " " : "") + clipName(s) + (s.deleted ? " (deleted)" : "");
+    T(ctx, "Marked: " + what, rx + 8, ry + 12, { size: 12, bold: true, color: pal.ink, max: rw - 16 });
+    const [k, u] = placeOf(D.V, s.t0); T(ctx, "Starts at " + sec(s.t0) + ", kept as " + Math.round(u * 100) + "% of line " + (k + 1), rx + 8, ry + 27, { size: 11.5, color: pal.ink, max: rw - 16 });
+    T(ctx, s.deleted ? "Delete again to bring it back." : s.added ? "Added by hand." : s.tag ? "Made for the tag " + s.tag + (s.mark ? ", on marker " + s.mark : "") + "." : s.moved || s.replaced ? "Made by the generator, changed by hand." : "Made by the generator.", rx + 8, ry + 42, { size: 11.5, color: pal.muted, max: rw - 16 });
+  } else T(ctx, "Click an event below to mark it.", rx + 8, ry + 26, { size: 12, color: pal.ink, max: rw - 16 });
+  ry += 52; y = Math.max(y, ry) + 14;
+  const style = e => { const b = BADGE(e), st = { sel: s && e.id === s.id }; if (b) { st.badge = b; st.stroke = pal.ink; st.width = 1.8; } if (e.deleted) { st.ghost = true; st.dash = [3, 2]; st.fill = null; } return st; };
+  const g = timeline(ctx, pal, { x, y, w, V: D.V, M: D.M, by: D.byAll, rows: TRACKS, rowH: narrow ? 25 : 24.5, voiceH: 26, narrow, t: D.t, labels: true, pick: true, style });
+  y = g.bottom;
+  T(ctx, "↔ moved   ↻ replaced   + added   × deleted   blue frame: marked" + (narrow ? "" : "   (drag an event to move it)"), x, y + 7, { size: 11, color: pal.muted, max: w });
+  return y + 15;
+}
+
+function mLanguage(ctx, pal, D, P, x, y, w, narrow) {
+  const half = narrow ? w : (w - 12) / 2, h = narrow ? 180 : 125, y0 = y, N = D.tr.n, tB = D.tB, camA = camAt(D.by, D.t), camB = camAt(D.trBy, tB);
+  const [k, u] = placeOf(D.V, D.t), at = Math.round(u * 100) + "% of line " + (k + 1);
+  let yy = y;
+  [[D.V, D.by, D.t, camA, "English, " + sec(D.t)], [D.W, D.trBy, tB, camB, "German, " + sec(tB)]].forEach(([V, by, t, cam, label], i) => {
+    const vx = narrow ? x : x + i * (half + 12); let vy = narrow ? yy : y0;
+    vy = head(ctx, pal, label + ": " + at, vx, vy, half); drawView(ctx, pal, { x: vx, y: vy, w: half, h }, { P: D.P, V, by }, t, cam, { sub: true }); yy = vy + h + 8;
+  });
+  y = yy;
+  const cells = [["on a wrong line", N.wrong, N.all, N.wrong ? pal.warn : pal.ok], ["off their accent", N.missed - N.fixed, N.onMark, N.missed - N.fixed ? pal.warn : pal.ok]];
+  if (P.store === 2) cells.push(["moved by hand", N.fixed, N.missed, pal.accent]);
+  let cx = x; T(ctx, "German:", cx, y + 8, { size: 12, bold: true, color: pal.ink }); cx += 58;
+  for (const [label, v, of, c] of cells) {
+    const need = wide(ctx, v + " of " + of, 12.5, true) + 5 + wide(ctx, label, 12); if (cx > x + 58 && cx + need > x + w) { cx = x + 58; y += 17; }
+    cx += T(ctx, v + " of " + of, cx, y + 8, { size: 12.5, bold: true, color: c }) + 5; cx += T(ctx, label, cx, y + 8, { size: 12, color: pal.ink }) + 18;
+  }
+  y += 22;
+  const max = Math.max(D.V.L, D.W.L), rowH = narrow ? 12.6 : 12.3, rows = TRACKS;
+  const st = e => (e.wrong ? { stroke: pal.warn, width: 1.8, dot: e.onMark ? (e.missed ? "out" : "in") : "" } : { dot: e.onMark ? (e.missed ? "out" : "in") : "" });
+  const a = timeline(ctx, pal, { x, y, w, V: D.V, M: D.M, by: D.by, rows, rowH, voiceH: 24, voiceName: "English", max, narrow, t: D.t, times: false, lines: true, style: e => ({ dot: e.mark ? "in" : "" }) });
+  y = a.bottom; const gap = 17, yb = y + gap;
+  D.V.cuts.forEach((c, i) => seg(ctx, a.X(c), y + 1, a.X(D.W.cuts[i]), yb - 1, i === k || i === k + 1 ? pal.warn : pal.edge, i === k || i === k + 1 ? 1.6 : 1));
+  const b = timeline(ctx, pal, { x, y: yb, w, V: D.W, M: D.MW, by: D.trBy, rows, rowH, voiceH: 24, voiceName: "German", max, narrow, t: tB, lines: true, style: st, pick: false });
+  y = b.bottom;
+  T(ctx, "● stroke or cut on an accent (▼)   ○ off it" + (N.wrong ? "   red frame: on a wrong line" : ""), x, y + 6, { size: 11, color: pal.muted, max: w });
+  return y + 14;
+}
+
+function mJump(ctx, pal, D, P, x, y, w, narrow) {
+  const J = D.jump, cam = camAt(D.by, D.t), cols = narrow ? 2 : 4, gap = narrow ? 8 : 6, pw = (w - gap * (cols - 1) - (narrow ? 0 : 10)) / cols, ph = narrow ? 118 : 124;
+  const pics = [["played to " + sec(D.t), J.free], ["jumped to " + sec(D.t), J.free], ["played to " + sec(D.t), J.played], ["jumped to " + sec(D.t), J.jumped]];
+  const xs = i => x + (i % cols) * (pw + gap) + (!narrow && i > 1 ? 10 : 0);
+  const rowsY = [y, narrow ? y + ph + 52 : y];
+  T(ctx, "From the timeline alone", xs(0), rowsY[0] + 7, { size: 12, bold: true, color: pal.ink }); T(ctx, "With angles that trail behind", xs(2), rowsY[1] + 7, { size: 12, bold: true, color: pal.ink });
+  pics.forEach(([label, poses], i) => {
+    const r = i < 2 ? 0 : 1, py = rowsY[r] + 18, on = i === 3 && J.off.d >= 2;
+    drawView(ctx, pal, { x: xs(i), y: py, w: pw, h: ph }, Q_(D, D.by), D.t, cam, { poses }); if (on) box(ctx, xs(i), py, pw, ph, null, pal.warn, 2.4, 5);
+    T(ctx, label, xs(i) + pw / 2, py + ph + 9, { size: 11.5, color: pal.ink, align: "center" });
+    if (i % 2) T(ctx, i === 1 ? "0° off" : (J.off.d < 0.05 ? "0°" : deg(J.off.d)) + " off", xs(i) + pw / 2, py + ph + 24, { size: 12, bold: true, color: on ? pal.warn : pal.ok, align: "center" });
+  });
+  y = rowsY[1] + 18 + ph + 36;
+  const who = J.off.who, ang = J.off.angle, name = CAST[who].name + "'s " + ANGLES[ang];
+  y = head(ctx, pal, name + ", in degrees" + (J.off.d >= 0.05 ? " (the angle that is furthest off)" : ""), x, y, w) + 2;
+  const lw = narrow ? 52 : 68, gx = x + lw, gw = w - lw - 2, gh = narrow ? 116 : 108, vals = [...J.curve.free, ...J.curve.played, ...J.curve.jumped.map(q => q[1])], lo = Math.floor(Math.min(...vals) / 10) * 10 - 5, hi = Math.ceil(Math.max(...vals) / 10) * 10 + 5;
+  const X = t => gx + gw * t / D.V.L, Y = v => y + gh - (gh - 17) * (v - lo) / (hi - lo);
+  box(ctx, gx, y, gw, gh, pal.row, pal.edge, 1, 0);
+  const stepV = hi - lo > 120 ? 60 : hi - lo > 60 ? 30 : hi - lo > 30 ? 15 : 10; for (let v = Math.ceil(lo / stepV) * stepV; v <= hi; v += stepV) { seg(ctx, gx, Y(v), gx + gw, Y(v), pal.line, 1); T(ctx, v + "°", gx - 5, Y(v), { size: 11, color: pal.muted, align: "right" }); }
+  ctx.save(); ctx.beginPath(); ctx.rect(gx, y, gw, gh); ctx.clip();
+  poly(ctx, J.curve.free.map((v, i) => [X(i / FPS), Y(v)]), pal.ok, 2.4); poly(ctx, J.curve.played.map((v, i) => [X(i / FPS), Y(v)]), pal.ink, 1.3); poly(ctx, J.curve.jumped.map(q => [X(q[0]), Y(q[1])]), pal.warn, 2.4, [5, 3]);
+  ctx.restore();
+  const xa = X(D.from), xb = X(D.t); seg(ctx, xa, y, xa, y + gh, pal.muted, 1.2, [3, 3]); seg(ctx, xb, y, xb, y + gh, pal.warn, 1.6);
+  if (Math.abs(xb - xa) > 12) { const s = Math.sign(xb - xa), m = (xa + xb) / 2; seg(ctx, xa, y + 9, xb - 5 * s, y + 9, pal.warn, 1.4); shapeOf(ctx, [[xb, y + 9], [xb - 7 * s, y + 5], [xb - 7 * s, y + 13]], pal.warn); if (Math.abs(xb - xa) > 60) { ctx.fillStyle = pal.row; ctx.fillRect(m - 16, y + 3, 32, 12); T(ctx, "jump", m, y + 9, { size: 11, color: pal.warn, align: "center" }); } }
+  y += gh + 4;
+  let kx = narrow ? x : gx; for (const [c, s, d, ww] of [[pal.ok, "from the timeline", null, 2.4], [pal.ink, "trailing, played", null, 1.3], [pal.warn, "trailing, after the jump", [5, 3], 2.4]]) { seg(ctx, kx, y + 7, kx + 20, y + 7, c, ww, d); kx += 25 + T(ctx, s, kx + 25, y + 7.5, { size: 11, color: pal.ink }) + 14; if (narrow && kx > x + 200) { kx = x; y += 16; } }
+  y += 24;
+  const rows = ["cam", "body" + who, "face" + who, "look" + who];
+  const g = timeline(ctx, pal, { x, y: y + 4, w, V: D.V, by: D.by, rows, rowH: narrow ? 20 : Math.max(16, Math.min(20, (450 - y - 4 - 24 - 19 - 2) / 4)), voiceH: 24, narrow, t: D.t, labels: true, style: () => ({ quiet: true }) });
+  return g.bottom;
+}
+
+const MAIN = [mStage, mVoice, mMarkers, mCameras, mTags, mRanges, mAgain, mHand, mLanguage, mJump];
+const WIDE_H = 450;
+function draw(canvas, P, o) {
+  const t1 = performance.now(), pal = palette(), narrow = !!o.narrow, width = narrow ? 372 : 700, s = P.step, D = derive(P), pad = narrow ? 6 : 10;
+  const go = ctx => { HITS = []; ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height); return MAIN[s](ctx, pal, D, P, pad, 6, width - 2 * pad, narrow); };
+  canvas.width = width; canvas.height = narrow ? 1700 : WIDE_H;
+  const height = go(canvas.getContext("2d"));
+  if (narrow) { canvas.height = Math.ceil(clamp(height + 8, 200, 1700)); go(canvas.getContext("2d")); }   // measured once, then drawn at its own height
+  return { D, ms: performance.now() - t1, bottom: height };
+}
+// The gallery: three shots of a scene and its tracks.
+function drawMini(canvas, P) {
+  const pal = palette(), D = derive({ ...P, step: S.CAMS, t: 0 }), saved = HITS;
+  canvas.width = 300; canvas.height = 134; const ctx = canvas.getContext("2d"); ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 300, 134);
+  const c = D.by.cam, pickd = [c[0], c[Math.min(c.length - 1, Math.max(1, Math.round(c.length / 2)))], c[c.length - 1]];
+  pickd.forEach((e, i) => drawView(ctx, pal, { x: 4 + i * 98, y: 4, w: 95, h: 58 }, Q_(D, D.by), Math.min(e.t1 - 0.05, (e.t0 + e.t1) / 2), e, {}));
+  timeline(ctx, pal, { x: 4, y: 67, w: 292, lw: 0, V: D.V, by: D.by, rows: ["cam", "body0", "body1"], rowH: 13, voiceH: 22, numbers: false, times: false, narrow: false, pick: false });
+  HITS = saved;
+  return D;
+}
+
+// ---------------------------------------------------------------------------
+// Steps and state
+// ---------------------------------------------------------------------------
+const S = { STAGE: 0, VOICE: 1, MARKS: 2, CAMS: 3, TAGS: 4, RANGES: 5, AGAIN: 6, HAND: 7, LANG: 8, JUMP: 9 };
+const nameOf = who => CAST[who].name;
+const tagEffect = ch => [ch.other ? plural(ch.other, "event") + (ch.other === 1 ? " has" : " have") + " another clip" : "", ch.lost ? plural(ch.lost, "event") + (ch.lost === 1 ? " is" : " are") + " gone" : ""].filter(Boolean).join(" and ");
+// Each step: its short name, and functions for its title, its full text and its caption, so that they stay true in every state.
+const STEPS = [
+  ["Stage", () => "People set the stage first",
+    D => "The generator reads three things: the characters, as people set them up, some rules from film-making, and markers found in the voice recordings. A dialogue set is a template that lists the characters with their position, emotional state and pose, and it holds basic information about the cameras. Here two paper puppets, Pim and Wren, talk about a lost kite: " + nameOf(D.P.first) + " asks and is cross, " + nameOf(1 - D.P.first) + " lost it and is worried. The script, the three sets and the six cameras are this page's own.",
+    () => "Who stands where, in which pose and mood, and six cameras: all set by people."],
+  ["Voice", () => "The recording sets the length",
+    D => "The length of the timeline is tied to the voice recordings, so with " + REC[D.P.rec].name + " it is " + sec(D.V.L) + " long. Every other track is still empty. While the recordings were missing, designers used their own voice or text to speech, mostly for the timing, and a scene sometimes needed another round when the final ones arrived: here the two differ by " + sec(Math.abs(D.both[0].L - D.both[1].L)) + ". There is no sound on this page: the loudness is drawn from the text by this page's own rule, and the actors vary with the seed.",
+    D => "With " + REC[D.P.rec].name + " the timeline is " + sec(D.V.L) + " long, and all other tracks are still empty."],
+  ["Markers", () => "Accents in the voice become markers",
+    D => "The real tool runs the recordings through MFCC, a method from speech processing, and gets markers, or accents, that events can be matched with. No source explains how a marker is chosen, so this page has its own simple rule: a peak of the loudness at or above the threshold, and at least " + MIN_GAP + " s away from a louder one. At " + D.P.thr + "% that gives " + plural(D.M.list.length, "marker") + ". Move the threshold: a low one marks nearly every syllable, and a high one leaves whole lines without a marker.",
+    D => "At a threshold of " + D.P.thr + "%, " + (D.M.list.length === 1 ? "1 peak becomes a marker" : D.M.list.length + " peaks become markers") + (D.bare.length ? ", and " + plural(D.bare.length, "line") + " get" + (D.bare.length === 1 ? "s" : "") + " none." : ".")],
+  ["Cameras", D => (D.P.rule ? "Every cut stays on one side of the line" : "The same cuts without the side rule"),
+    D => { const n = swaps(D.by.cam), c = D.by.cam.length - 1;
+      return "The talk names two film rules: an establishing shot shows the place first, and the 180-degree rule keeps the camera on one side of the line between two speakers. "
+        + (D.P.rule ? "Here both hold, so Pim is on the left in every shot that shows the two; switch the second one off, and the same cuts may come from either side. " : c < 1 ? "Here the second one is off, but there is no cut that could break it. " : "Here the second one is off, and each camera after the first may stand on either side: " + n + " of " + plural(c, "cut") + (n === 1 ? " swaps" : " swap") + " the speakers' places, as if they had changed seats. ")
+        + "When to cut and to whom is this page's own rule: at the first marker of a line, to a shot of the speaker or of both. By the developer's note, no algorithm decided when to cut to a listener's reaction."; },
+    D => { const n = swaps(D.by.cam), c = D.by.cam.length - 1; return D.P.rule ? (c < 1 ? "There is only the wide shot, because no marker calls for a cut." : "First a wide shot, then cuts at markers to the speaker or to both, and Pim always stays on the left.") : c < 1 ? "The rule is off, but this scene has no cut." : "Cameras may now cross the line, and " + n + " of " + plural(c, "cut") + (n === 1 ? " makes" : " make") + " Pim and Wren swap places in the picture."; }],
+  ["Tags", () => "Only clips with a fitting tag are used",
+    D => { const c = clipOf(D.P.clip), n = D.P.off.size, ch = D.tagDiff;
+      return "Every clip stands in a table, and the generator only tries clips that have a tag there: Talk, Shout, Listen, Question or Add for the body, and Accent, Shout or Question for the face. Animators tag only the clips that they want it to use; “point up” has no tag here, because a pointing arm needs a person to aim it. "
+        + (n ? "With the tags of " + (n === 1 ? "“" + clipOf([...D.P.off][0]).name + "”" : n + " clips") + " taken away, " + (ch.other + ch.lost === 0 ? "nothing changes in this scene, because the generator had not used " + (n === 1 ? "it" : "them") + "." : tagEffect(ch) + ", compared with all tags in place.") : c.tags.length ? "Take the tags of “" + c.name + "” away, and see what the generator does without it." : "Mark a clip with a tag and take the tag away to see what the generator does without it.")
+        + " How the real tool chooses between clips that fit isn't stated; here it is an equal draw."; },
+    D => { const n = D.P.off.size, ch = D.tagDiff; return n ? "Without the tags of " + (n === 1 ? "“" + clipOf([...D.P.off][0]).name + "”" : n + " clips") + ", " + (ch.other + ch.lost === 0 ? "nothing changes in this scene." : tagEffect(ch) + ".") : "Take a clip's tags away, and the generator stops using it."; }],
+  ["Ranges", () => "Each clip allows a range of speed and weight",
+    D => { const e = D.gesture, what = D.P.rng === 1 ? "with both fixed at 1.0, two uses of a clip look alike" : D.P.rng === 2 ? "with this page's wide range, some gestures hardly show and others go too far" : "two uses of a clip differ a little, and none goes further than its table allows";
+      return "The tables also give each clip a range for its speed and one for its weight, which is how strongly it shows on top of the resting pose, and the generator sets values inside them. The documentation gives 0.72 to 1.0 as the usual speed, and 0.4 to 1.0 as the usual weight of a body clip (0.5 to 1.0 for the face). "
+        + (e ? "“" + BODY[e.clip].name + "” has speed " + e.speed.toFixed(2) + " and weight " + e.weight.toFixed(2) + " here; " + what : what[0].toUpperCase() + what.slice(1))
+        + ". No source says how the real tool picks a value; this page draws evenly inside the range and keeps the stroke on its marker."; },
+    D => { const e = D.gesture; return e ? "“" + BODY[e.clip].name + "” gets speed " + e.speed.toFixed(2) + " and weight " + e.weight.toFixed(2) + (D.P.rng === 1 ? ", as every clip does." : D.P.rng === 2 ? ", from this page's wide range." : ", drawn inside the ranges listed for that clip.") : "There is no gesture in this scene."; }],
+  ["Again", () => "Press again for another version",
+    D => "If designers didn't like a result, they pressed the button again and got another one. Versions " + D.P.ver + " and " + (D.P.ver + 1) + " have the same stage, recording, markers and rules, and only the draws differ: " + D.diff.b.changed.size + " of the " + D.diff.b.size.all + " events in version " + (D.P.ver + 1) + " are not in version " + D.P.ver + ", which has another clip or camera there, or nothing. A person judges which one is better. No source says where the real tool's randomness comes from; here a version is a number beside the seed, so it can be opened again.",
+    D => D.diff.b.changed.size + " of the " + D.diff.b.size.all + " events in version " + (D.P.ver + 1) + " are not in version " + D.P.ver + ", from the same voice and the same rules."],
+  ["By hand", D => (D.act.pass === 0 ? "The generator writes the events that people edit" : D.act.pass <= D.act.empty ? "People change the same events" : "This scene gains nothing from a first pass"),
+    D => { const n = D.act, m = D.many.map(q => q && [q.pass, q.empty].map(v => v.toFixed(0)));
+      return "The generator writes the same events that designers edit, and they found it much faster to fix events than to insert every one. "
+        + (n.pass === 0 ? "This is the scene as generated: click an event and change it, or drag it. " : "This scene is " + plural(n.pass, "action") + " away from the first pass and " + n.empty + " from an empty timeline, if one action moves, replaces, deletes or adds one event. ")
+        + "Over " + MANY + " seeds, this page's polished scene takes " + m[1][0] + " actions from the first pass against " + m[1][1] + " from an empty timeline, and the scene with its own staging " + m[2][0] + " against " + m[2][1] + ". By the developer's note, a first pass was always changed by hand, in all 1463 dialogues, and many dialogues never used the generator."; },
+    D => { const n = D.act; return n.pass === 0 ? "This is the first pass; click or drag any event to change it." : "This scene is " + plural(n.pass, "action") + " away from the first pass, and " + n.empty + " from an empty timeline."; }],
+  ["Language", D => ["In seconds, events slip in another language", "As shares of each line, events move with it", "As shares, and then checked by hand"][D.P.store],
+    D => { const n = D.tr.n, pct = Math.round((D.W.L / D.V.L - 1) * 100), longer = pct === 0 ? "about as long as" : Math.abs(pct) + "% " + (pct > 0 ? "longer than" : "shorter than");
+      return "The same lines in German are " + longer + " the English ones here (" + sec(D.W.L) + " and " + sec(D.V.L) + "); the talk's example is 14 seconds in French and 12 in English. "
+        + (D.P.store === 0 ? "If every event keeps its time in seconds, " + n.wrong + " of " + n.all + " fall on another line than the one they were made for, and " + n.missed + " of the " + n.onMark + " that sat on an accent are more than " + NEAR + " s away from one. "
+          : "Each event is kept as a share of its line, so an event at 30% stays at 30%, and " + (n.wrong ? n.wrong : "none") + " of the " + n.all + " falls on a wrong line. "
+            + (D.P.store === 1 ? "But " + n.missed + " of the " + n.onMark + " events that sat on an accent are more than " + NEAR + " s away from one, because German stresses other places: “go” ends its line, “losgelassen” is stressed at its start. "
+              : (n.missed === n.fixed ? "Somebody then moves the " + n.fixed + " that miss their accent to the nearest one in the line, played here by a rule. " : "Of the " + n.missed + " that miss their accent, somebody then moves " + n.fixed + " to the nearest one in the line, played here by a rule, and " + (n.missed - n.fixed) + (n.missed - n.fixed === 1 ? " finds" : " find") + " none within " + REACH + " s. ")))
+        + "The team still checked every language by hand, and could give one a timeline of its own."; },
+    D => { const n = D.tr.n; return D.P.store === 0 ? "Kept in seconds, " + n.wrong + " of " + n.all + " events land on a wrong line." : D.P.store === 1 ? (n.wrong ? n.wrong : "No") + " event lands on a wrong line, but " + n.missed + " of " + n.onMark + " miss the accent they were made for." : n.fixed + " events were moved to an accent by hand" + (n.missed - n.fixed ? ", and " + (n.missed - n.fixed) + " still miss" + (n.missed - n.fixed === 1 ? "es" : "") + " one." : ", and none is off now."); }],
+  ["Jump", () => "Every frame from the timeline alone",
+    D => { const J = D.jump, d = J.off.d;
+      return "Players can skip any part of a dialogue and the next frame must be right, so every system followed the timeline, and nothing in the animation could cool down by itself. A pose from the timeline depends only on the events and the time, so playing and jumping give the same picture; if every angle trails behind its target, each frame needs the one before. "
+        + (d < 0.05 ? "Move the two times apart to see what a jump does to it. " : "After a jump from " + sec(D.from) + " to " + sec(D.t) + ", " + CAST[J.off.who].name + "'s " + ANGLES[J.off.angle] + " is " + (d < 1 ? "less than 1°" : Math.round(d) + "°") + " off" + (d > 2 ? ", needs " + sec(J.settle) + " to come within 2°," : "") + " and would be right at once only if all " + J.frames + " frames from the start were played first. ")
+        + "The price of the timeline's way is that every soft start and end has to be part of an event."; },
+    D => { const d = D.jump.off.d; return d < 0.05 ? "Jumped or played, both ways agree here, because the two times are the same." : d < 2 ? "Here even the trailing pose is only " + (d < 1 ? "less than 1°" : Math.round(d) + "°") + " off after the jump; try another time." : "Played or jumped to, the pose from the timeline is the same; the trailing one is " + Math.round(d) + "° off."; }],
+];
+const DEFAULTS = { seed: "kite", step: 1, set: 0, first: 0, rec: 1, thr: 62, rule: 1, clip: "b9", rng: 0, ver: 1, level: 1, store: 1, t: 440, from: 120, inside: false };
+const state = { ...DEFAULTS, step: 0, off: new Set(), ed: new Map(), sel: "", clock: null, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0
+const VERSIONS = 20, MAX_EDITS = 80;
+
+// The visitor's changes in the address: one event after another, joined by _, as id.a<track>.r<clip>.m<line>-<share>.d<1 or 0>
+const packEdits = ed => [...ed].map(([id, o]) => [id, o.a ? "a" + TRACKS.indexOf(o.a) : "", o.r != null ? "r" + o.r : "", o.m ? "m" + o.m[0] + "-" + o.m[1] : "", o.d != null ? "d" + (o.d ? 1 : 0) : ""].filter(Boolean).join(".")).join("_");
+function unpackEdits(text) {
+  const ed = new Map();
+  for (const part of String(text || "").split("_").slice(0, MAX_EDITS)) {
+    const [id, ...ops] = part.split("."), o = {};
+    if (!/^[a-z][0-9a-z]{0,5}$/.test(id)) continue;
+    for (const q of ops) {
+      let m;
+      if ((m = /^a([0-6])$/.exec(q))) o.a = TRACKS[+m[1]]; else if ((m = /^r(\d{1,2})$/.exec(q))) o.r = +m[1];
+      else if ((m = /^m(\d)-(\d{1,4})$/.exec(q)) && +m[1] < LINES) o.m = [+m[1], clamp(+m[2], 0, 1000)]; else if ((m = /^d([01])$/.exec(q))) o.d = +m[1];
+    }
+    if (Object.keys(o).length) ed.set(id, o);
+  }
+  return ed;
+}
+
+// Results that several renders need are kept, a limited number of each.
+const memo = new Map();
+function keep(key, make) { if (!memo.has(key)) { if (memo.size > 160) memo.clear(); memo.set(key, make()); } return memo.get(key); }
+const voiceFor = (P, rec) => keep(["v", P.seed, rec, P.first].join("|"), () => makeVoice(P.seed, rec, P.first));
+const marksFor = (P, rec) => keep(["m", P.seed, rec, P.first, P.thr].join("|"), () => findMarkers(voiceFor(P, rec), P.thr / 100));
+const genFor = P => keep(["g", P.seed, P.ver, P.rec, P.first, P.thr, P.set, P.rule, [...P.off].join("."), P.rng].join("|"), () => generate(P, voiceFor(P, P.rec), marksFor(P, P.rec)));
+// The two ready-made lists over 100 seeds, with every other setting as it is now.
+const MANY = 100;
+const manyFor = P => keep(["n", P.seed, P.ver, P.rec, P.first, P.thr, P.set, P.rule, [...P.off].join("."), P.rng].join("|"), () => {
+  const sum = [null, { pass: 0, empty: 0 }, { pass: 0, empty: 0 }];
+  for (let i = 1; i <= MANY; i++) {
+    const q = { ...P, seed: P.seed + "-" + i }, V = makeVoice(q.seed, q.rec, q.first), M = findMarkers(V, q.thr / 100), G = generate(q, V, M);
+    for (const lv of [1, 2]) { const n = countActions(applyEdits(G.E, V, [wishes(lv, q, V, M, G.E).map])); sum[lv].pass += n.pass / MANY; sum[lv].empty += n.empty / MANY; }
+  }
+  return sum;
+});
+function versionDiff(a, b) {
+  const one = (x, y) => { const m = new Map(y.map(e => [e.id, e])); return { size: { all: x.length }, changed: new Set(x.filter(e => { const o = m.get(e.id); return !o || o.clip !== e.clip || !!o.back !== !!e.back; }).map(e => e.id)) }; };
+  return { a: one(a, b), b: one(b, a) };
+}
+function derive(P) {
+  const D = { P, both: [voiceFor(P, 0), voiceFor(P, 1)] }, s = P.step;
+  D.V = D.both[P.rec]; D.M = marksFor(P, P.rec);
+  D.t = P.clock != null ? clamp(P.clock, 0, D.V.L) : P.t / 1000 * D.V.L; D.from = P.from / 1000 * D.V.L;
+  D.bare = D.V.lines.map(l => l.k).filter(k => !D.M.list.some(m => m.line === k));
+  D.by0 = index([{ id: "c0", tr: "cam", who: -1, t0: 0, hit: 0, clip: 0 }, ...[0, 1].map(who => ({ id: "k" + who, tr: "look", who, t0: 0, hit: 0, clip: 0 }))], D.V.L);
+  if (s < S.CAMS) return D;
+  const G = genFor(P); D.G = G; D.none = G.none.filter(n => !n.late);
+  D.E = G.E.map(e => ({ ...e }));
+  if (s >= S.HAND) {
+    const w = wishes(P.level, P, D.V, D.M, G.E); D.notes = w.notes;
+    D.E = applyEdits(G.E, D.V, [w.map, P.ed]); D.act = countActions(D.E);
+  }
+  D.by = index(D.E.filter(e => !e.deleted), D.V.L);
+  if (s === S.TAGS) {
+    D.used = new Map(); for (const e of D.E) if (e.tr !== "cam" && e.tr !== "look") { const k = (e.tr === "face" ? "f" : "b") + e.clip; D.used.set(k, (D.used.get(k) || 0) + 1); }
+    const all = genFor({ ...P, off: new Set() }).E, m = new Map(D.E.map(e => [e.id, e])); D.tagDiff = { other: 0, lost: 0 };
+    for (const e of all) { const o = m.get(e.id); if (!o) D.tagDiff.lost++; else if (o.clip !== e.clip) D.tagDiff.other++; }
+  }
+  if (s === S.RANGES) {
+    D.bodies = D.E.filter(e => e.tr === "body" || e.tr === "add");
+    D.gesture = D.E.filter(e => e.tr === "body").reduce((a, e) => (!a || Math.abs(e.hit - D.t) < Math.abs(a.hit - D.t) ? e : a), null);
+  }
+  if (s === S.AGAIN) { const G2 = genFor({ ...P, ver: P.ver + 1 }); D.by2 = index(G2.E.map(e => ({ ...e })), D.V.L); D.diff = versionDiff(G.E, G2.E); }
+  if (s === S.HAND) {
+    const all = D.E.map(e => ({ ...e })), live = new Map(D.E.map(e => [e.id, e])); D.byAll = index(all, D.V.L);
+    for (const k in D.byAll) { for (const e of D.byAll[k]) if (!e.deleted) e.t1 = live.get(e.id).t1; D.byAll[k].sort((a, b) => (b.deleted ? 1 : 0) - (a.deleted ? 1 : 0) || a.t0 - b.t0); }
+    D.sel = all.find(e => e.id === P.sel) || null;
+    if (!D.sel) { const near = list => list.reduce((a, e) => (!a || Math.abs(e.hit - D.t) < Math.abs(a.hit - D.t) ? e : a), null); D.sel = near(all.filter(e => isChanged(e) && !e.deleted)) || near(all.filter(e => e.tr === "cam")) || near(all); }
+    D.many = manyFor({ ...P, clock: null });
+  }
+  if (s === S.LANG) {
+    D.W = voiceFor(P, 2); D.MW = marksFor(P, 2); D.tr = translate(D.E, D.V, D.M, D.W, D.MW, P.store); D.trBy = index(D.tr.E, D.W.L); D.tB = warp(D.V, D.W, D.t);
+  }
+  if (s === S.JUMP) {
+    const n = Math.round(D.V.L * FPS), it = Math.min(n, Math.round(D.t * FPS)), f0 = Math.min(n, Math.round(D.from * FPS));
+    const track = trailTo(P, D.V, D.by, D.V.L), free = [0, 1].map(w => poseAt(P, D.V, D.by, w, it / FPS)), played = track[it];
+    const jumped = it === f0 ? played : track[f0].map((p, w) => follow(p, free[w])), off = farthest(played, jumped);
+    const c = { free: [], played: [], jumped: [] };
+    for (let i = 0; i <= n; i++) { c.free.push(poseAt(P, D.V, D.by, off.who, i / FPS)[off.angle]); c.played.push(track[i][off.who][off.angle]); }
+    let q = jumped[off.who]; for (let i = it; i <= n; i++) { if (i > it) q = follow(q, poseAt(P, D.V, D.by, off.who, i / FPS)); c.jumped.push([i / FPS, q[off.angle]]); }
+    D.jump = { free, played, jumped, off, curve: c, frames: it, settle: off.d > 2 ? TRAIL * Math.log(off.d / 2) : 0 };
+  }
+  return D;
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend and inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 56; c.height = 36; c.style.width = "28px"; c.style.height = "18px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2);
+  draw_(ctx, pal);
+  li.append(c, el("span", text));
+  return li;
+}
+function renderSide(D) {
+  const box_ = $("side"), P = D.P, s = P.step;
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend"), add = (fn, text) => lg.append(legendItem(fn, text));
+  const bar = who => (ctx, pal) => box(ctx, 3, 4, 22, 10, pal.who[who].fill, pal.who[who].line, 1, 2);
+  add(bar(0), "Pim: voice and events"); add(bar(1), "Wren: voice and events");
+  if (s >= S.CAMS) add((ctx, pal) => box(ctx, 3, 4, 22, 10, pal.cam.fill, pal.cam.line, 1, 2), "Camera events");
+  if (s !== S.STAGE) add((ctx, pal) => { seg(ctx, 14, 5, 14, 17, pal.warn, 1.6); shapeOf(ctx, [[9.5, 1], [18.5, 1], [14, 8]], pal.warn); }, "The playhead");
+  if (s >= S.MARKS && s !== S.AGAIN && s !== S.JUMP) add((ctx, pal) => tri(ctx, 14, 9, 5, pal.accent), "A marker");
+  if (s === S.CAMS) { add((ctx, pal) => { ctx.fillStyle = pal.side; ctx.fillRect(2, 2, 24, 14); }, "The side the rule allows"); add((ctx, pal) => T(ctx, "⇄", 14, 9, { size: 13, bold: true, color: pal.warn, align: "center" }), "The speakers swap sides"); }
+  if (s === S.TAGS) { add((ctx, pal) => tick(ctx, 14, 9, pal.ok), "A tag"); add((ctx, pal) => tick(ctx, 14, 9, pal.muted), "A tag, but the clip doesn't fit this set"); add((ctx, pal) => box(ctx, 2, 3, 24, 12, pal.bg, pal.warn, 1.4, 3, [3, 2]), "No clip fits, so nothing happens"); }
+  if (s === S.RANGES) { add((ctx, pal) => dot(ctx, 14, 9, 4.5, pal.accent), "The marked gesture"); add((ctx, pal) => box(ctx, 3, 3, 22, 12, pal.sel, pal.accent, 1.5, 2), "Its clip's two ranges"); }
+  if (s === S.HAND) for (const [b, t] of [["↔", "Moved"], ["↻", "Replaced"], ["+", "Added"], ["×", "Deleted"]]) add((ctx, pal) => { box(ctx, 3, 3, 22, 12, pal.who[0].fill, pal.ink, 1.8, 3); T(ctx, b, 14, 9.5, { size: 11, bold: true, color: pal.ink, align: "center" }); }, t);
+  if (s === S.HAND) add((ctx, pal) => box(ctx, 3, 3, 22, 12, null, pal.accent, 2.4, 4), "The marked event");
+  if (s === S.LANG) { add((ctx, pal) => dot(ctx, 14, 9, 4, pal.ink), "On an accent"); add((ctx, pal) => dot(ctx, 14, 9, 4, pal.face, pal.ink, 1.4), "Off its accent"); }
+  if (s === S.JUMP) { add((ctx, pal) => poly(ctx, [[2, 12], [26, 6]], pal.ok, 2.4), "From the timeline"); add((ctx, pal) => poly(ctx, [[2, 12], [26, 6]], pal.ink, 1.3), "Trailing, played"); add((ctx, pal) => poly(ctx, [[2, 12], [26, 6]], pal.warn, 2.4, [5, 3]), "Trailing, after the jump"); }
+  box_.append(lg);
+  const p = t => box_.append(el("p", t));
+  const evt = e => clipName(e) + " " + e.t0.toFixed(2);
+  if (s === S.STAGE) p("The documentation has ready-made dialogue sets with places for characters and with cameras. The sets here only change who stands and who sits, and with that which clips fit.");
+  if (s === S.VOICE) p("“The actors” and the German voices are drawn, not recorded: a syllable's length grows with its letters, and its height with the stress marked in the script.");
+  if (s === S.CAMS) p("A “b” after a camera's number is the same camera on the back side of the line. The six cameras on the front side are this page's stand-in for the ones a dialogue set keeps ready.");
+  if (s === S.TAGS) p("“Fits” here means the pose and the mood in the clip's row. The documentation lists clips by status, emotional state and pose, and doesn't explain what the tag Add is for; here it marks small moves on top of another clip.");
+  if (s === S.AGAIN) p("PC Gamer saw two versions side by side in the talk, with small differences in head and body movements and in the pauses. Here the pale events keep their clip and differ only in speed and weight.");
+  if (s === S.HAND) {
+    p(P.level ? "This list of changes:" : "No ready-made list: this is the first pass" + (P.ed.size ? " with your changes." : "."));
+    if (D.notes.length) { const ul = el("ul"); ul.style.cssText = "list-style: disc; padding-left: 18px;"; for (const n of D.notes) ul.append(el("li", n)); box_.append(ul); }
+  }
+  if (s === S.LANG) p("An event is off its accent when no marker of the German recording is within " + NEAR + " s of its stroke or cut. Markers are found in both recordings with the same threshold.");
+  if (s === S.JUMP) p("From the timeline, a soft start is part of the event: its strength is a fixed curve over the event's length. Trailing motion settles by itself, but only while the scene plays frame after frame.");
+  if (!P.inside) return;
+  box_.append(el("h3", "Inside"));
+  const V = D.V, m = D.M;
+  if (s === S.STAGE) { p("Set " + (P.set + 1) + " of " + SETS.length + ". Pim at x = " + CAST[0].x + " m, Wren at x = " + CAST[1].x + " m, both at y = 0; the front is y < 0."); p("Cameras (x, y, picture width at 1 m): " + CAMS.map((c, i) => (i + 1) + ": " + c.x + ", " + c.y + ", " + (1 / c.F).toFixed(2) + " m").join("; ") + "."); }
+  if (s === S.VOICE) { p("Lines start at " + V.lines.map(l => l.t0.toFixed(2)).join(", ") + " s and last " + V.lines.map(l => (l.t1 - l.t0).toFixed(2)).join(", ") + " s."); p("A syllable lasts 0.1 s plus 0.024 s for each letter, 1.3 times that if stressed; the actors vary by up to 12%."); }
+  if (s === S.MARKS) p("Markers (time, loudness, syllable): " + (m.list.map(q => q.n + ": " + q.t.toFixed(2) + ", " + Math.round(q.v * 100) + ", “" + q.syl.txt + "”").join("; ") || "none") + ".");
+  if (s === S.CAMS) p("Cuts: " + D.by.cam.map(e => camNo(e) + " at " + e.t0.toFixed(2)).join(", ") + " s. A cut is left out if the last one is less than 1 s ago or shows the same camera.");
+  if (s === S.TAGS || s === S.RANGES) p("Events: " + D.E.filter(e => e.tr === "body" || e.tr === "add" || (s === S.TAGS && e.tr === "face")).map(e => CAST[e.who].name[0] + " " + e.tag + ": " + clipName(e) + (s === S.TAGS ? " (1 of " + e.can + " that fit)" : " " + e.speed.toFixed(2) + " × " + e.weight.toFixed(2)) + " at " + e.hit.toFixed(2)).join("; ") + ".");
+  if (s === S.TAGS && D.none.length) p("No clip fits: " + D.none.map(n => CAST[n.who].name[0] + " " + n.tag + " at " + n.t.toFixed(2)).join("; ") + ".");
+  if (s === S.AGAIN) p("Only in version " + (P.ver + 1) + ": " + (["cam", "body0", "body1", "add0", "add1", "face0", "face1", "look0", "look1"].flatMap(k => D.by2[k]).filter(e => D.diff.b.changed.has(e.id)).map(evt).join("; ") || "nothing") + ".");
+  if (s === S.HAND) { p("Changed events: " + (D.E.filter(isChanged).slice(0, 30).map(e => BADGE(e) + " " + ROW_SHORT[trackOf(e)] + " " + evt(e)).join("; ") || "none") + (D.E.filter(isChanged).length > 30 ? "; and " + (D.E.filter(isChanged).length - 30) + " more" : "") + "."); p("Over " + MANY + " seeds: polished " + D.many[1].pass.toFixed(1) + " against " + D.many[1].empty.toFixed(1) + " actions, own staging " + D.many[2].pass.toFixed(1) + " against " + D.many[2].empty.toFixed(1) + "."); }
+  if (s === S.LANG) { const n = D.tr.n; p("Lines start at (English / German): " + V.lines.map((l, i) => l.t0.toFixed(1) + " / " + D.W.lines[i].t0.toFixed(1)).join(", ") + " s."); p(n.all + " events, " + n.onMark + " on a marker; in German " + n.wrong + " on a wrong line, " + n.missed + " off their accent, " + n.fixed + " moved by hand, " + n.left + " without a near one."); }
+  if (s === S.JUMP) p("Angles (from the timeline / trailing, played / trailing, jumped): " + [0, 1].map(w => CAST[w].name + ": " + Object.keys(ANGLES).map(k => ANGLES[k] + " " + [D.jump.free, D.jump.played, D.jump.jumped].map(q => Math.round(q[w][k])).join("/")).join(", ")).join(". ") + ". Trailing time " + TRAIL + " s at " + FPS + " frames per second.");
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed, the settings and all changes live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  const int = (k, lo, hi) => Math.round(numq(k, lo, hi));
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(int("step", 1, STEPS.length) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.set = int("set", 0, SETS.length - 1); state.first = int("first", 0, 1); state.rec = int("rec", 0, 1); state.thr = int("thr", 30, 95); state.rule = int("rule", 0, 1);
+  state.clip = CLIP_IDS.includes(q.get("clip")) ? q.get("clip") : DEFAULTS.clip;
+  state.off = new Set((q.get("off") || "").split(".").filter(id => CLIP_IDS.includes(id) && clipOf(id).tags.length));
+  state.rng = int("rng", 0, RANGES.length - 1); state.ver = int("ver", 1, VERSIONS); state.level = int("level", 0, LEVELS.length - 1);
+  state.ed = unpackEdits(q.get("ed")); state.sel = /^[a-z][0-9a-z]{0,5}$/.test(q.get("sel") || "") ? q.get("sel") : "";
+  state.store = int("store", 0, 2); state.t = int("t", 0, 1000); state.from = int("from", 0, 1000);
+  state.inside = q.has("inside") ? q.get("inside") === "1" : DEFAULTS.inside;
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1 });
+  for (const k of ["set", "first", "rec", "thr", "rule", "clip"]) q.set(k, state[k]);
+  if (state.off.size) q.set("off", CLIP_IDS.filter(id => state.off.has(id)).join("."));
+  for (const k of ["rng", "ver", "level"]) q.set(k, state[k]);
+  if (state.ed.size) q.set("ed", packEdits(state.ed));
+  if (state.sel) q.set("sel", state.sel);
+  for (const k of ["store", "t", "from"]) q.set(k, state[k]);
+  q.set("inside", state.inside ? 1 : 0);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+  for (const [label, lib, k] of [["Body", BODY, "b"], ["Face", FACE, "f"]]) { const g = el("optgroup"); g.label = label; lib.forEach((c, i) => { const o = el("option", c.name); o.value = k + i; g.append(o); }); $("clip").append(g); }
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["set", "first"], ["rec", "t"], ["thr", "t"], ["rule", "t"], ["clip", "t"], ["rng", "t"], ["again", "t"], ["level", "del"], ["store", "t"], ["t", "from"]];
+const CREDIT = ["Tomsinski, GDC 2016", "(The Witcher 3)"];
+const LAY = { order: [], placed: -1 };
+const unitOf = id => $(id).closest("label, .ctl");
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]);
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm"> ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout(D) {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1](D) + "."), " " + STEPS[state.step][3](D));
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(unitOf);
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryFor = "";
+function drawGallery() {
+  const box_ = $("gallery"), key = [state.seed, state.set, state.first, state.rec, state.thr, state.rule, state.rng, state.ver, [...state.off].join("."), themeName()].join("|");
+  if (key === galleryFor) return;
+  galleryFor = key;
+  box_.textContent = "";
+  for (let k = 1; k <= 8; k++) {
+    const name = state.seed + "-" + k, b = document.createElement("button"), cv = document.createElement("canvas"), D = drawMini(cv, { ...state, clock: null, seed: name });
+    const label = document.createElement("span");
+    label.textContent = "Seed “" + name + "” · " + plural(D.by.cam.length, "shot") + ", " + plural(D.E.length, "event");
+    b.setAttribute("aria-label", "Open the scene of seed " + name + ", " + plural(D.E.length, "event"));
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = name.slice(0, 40); if (state.step < S.CAMS) state.step = clamp(S.CAMS, state.lo, state.hi); update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+  }
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+let NOW = null;                          // what the last render was made from
+function describe(D) {
+  const P = D.P, s = P.step, cam = D.by ? camAt(D.by, D.t) : null, shots = by => by.cam.map(e => camNo(e) + " " + CAMS[e.clip].name).join(", ");
+  return [
+    () => "A script of " + LINES + " lines between Pim and Wren, a set with Pim " + poseName(P, 0) + " and Wren " + poseName(P, 1) + ", the stage from above with six cameras, and the wide view of two paper puppets and a kite in a tree",
+    () => "A timeline of " + sec(D.V.L) + " with only the loudness of the " + LINES + " spoken lines, and the lengths of two recordings: " + D.both.map((v, i) => REC[i].short + " " + sec(v.L)).join(", "),
+    () => "The loudness of one line with a threshold of " + P.thr + "%, and the whole recording with " + plural(D.M.list.length, "marker"),
+    () => "The stage from above with the line between the speakers, the picture of camera " + (cam ? camNo(cam) : "none") + ", and the shots in order: " + shots(D.by) + ". " + swaps(D.by.cam) + " cuts swap the speakers' sides",
+    () => "Two tables of clips with their tags and how often each is used, and the tracks for body and face with " + D.E.filter(e => e.tr !== "cam" && e.tr !== "look").length + " events; without tags: " + ([...P.off].map(id => clipOf(id).name).join(", ") || "none taken away"),
+    () => D.gesture ? "The speed and weight of " + D.bodies.length + " body events as dots, and the gesture " + BODY[D.gesture.clip].name + " at three weights and three speeds; here speed " + D.gesture.speed.toFixed(2) + ", weight " + D.gesture.weight.toFixed(2) : "No body events in this scene",
+    () => "Versions " + P.ver + " and " + (P.ver + 1) + " side by side at " + sec(D.t) + ", with their timelines; " + D.diff.b.changed.size + " of " + D.diff.b.size.all + " events are new. Shots: " + shots(D.by) + "; and " + shots(D.by2),
+    () => "The scene as a full timeline with " + D.act.empty + " events, " + LEVELS[P.level].toLowerCase() + ": " + D.act.pass + " actions from the first pass, " + D.act.empty + " from an empty timeline. Marked: " + (D.sel ? ROW_NAMES[trackOf(D.sel)] + " " + clipName(D.sel) : "nothing"),
+    () => "The timeline under the English recording of " + sec(D.V.L) + " and under the German one of " + sec(D.W.L) + ", events kept " + (P.store ? "as shares" : "in seconds") + ": " + D.tr.n.wrong + " on a wrong line, " + (D.tr.n.missed - D.tr.n.fixed) + " off their accent",
+    () => "Four pictures at " + sec(D.t) + ", played and jumped to, from the timeline and with trailing angles, and a curve of " + CAST[D.jump.off.who].name + "'s " + ANGLES[D.jump.off.angle] + "; the trailing pose is " + deg(D.jump.off.d) + " off after the jump",
+  ][s]();
+}
+function update(o) {
+  o = o || {};
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  if (!o.playing) stopPlaying();
+  const { D, ms } = draw(view, state, { narrow: state.narrow }), s = state.step; NOW = D;
+  $("t").value = Math.round(D.t / D.V.L * 1000); $("tOut").textContent = sec(D.t);
+  if (o.playing) { window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount }; return; }   // while it plays, only the picture changes
+  renderSide(D);
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + STEPS[s][1](D);
+  $("stepText").textContent = STEPS[s][2](D);
+  view.setAttribute("aria-label", describe(D) + ". Step " + (s + 1) + ": " + STEPS[s][1](D) + (state.inside ? ", with the inside shown" : ""));
+  view.classList.toggle("edit", s === S.HAND);
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s)); b.title = i === s ? STEPS[i][1](D) : STEPS[i][0];
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  for (const k of ["set", "first", "rec", "clip", "rng", "level", "store"]) $(k).value = String(state[k]);
+  $("thr").value = state.thr; $("thrOut").textContent = state.thr + "%";
+  $("rule").checked = !!state.rule;
+  const c = clipOf(state.clip), gone = state.off.has(state.clip);
+  $("untag").disabled = !c.tags.length; $("untag").textContent = !c.tags.length ? "Has no tags" : gone ? "Give tags back" : "Take tags away";
+  $("ver").value = state.ver; $("verOut").textContent = String(state.ver); $("again").disabled = state.ver >= VERSIONS;
+  $("from").value = state.from; $("fromOut").textContent = sec(D.from);
+  $("inside").checked = state.inside;
+  $("undo").disabled = !state.ed.size;
+  if (s === S.HAND) {
+    const sel = $("sel"), list = TRACKS.flatMap(k => [...D.byAll[k], ...(k.startsWith("body") ? D.byAll["add" + k.slice(-1)] : [])]);
+    sel.textContent = "";
+    for (const e of list) { const op = el("option", ROW_SHORT[trackOf(e)] + " " + e.t0.toFixed(1) + " s: " + (BADGE(e) ? BADGE(e) + " " : "") + clipName(e)); op.value = e.id; sel.append(op); }
+    if (D.sel) sel.value = D.sel.id;
+    $("del").textContent = D.sel && D.sel.deleted ? "Restore" : "Delete";
+    for (const id of ["earlier", "later", "replace"]) $(id).disabled = !D.sel || !!D.sel.deleted;
+    $("del").disabled = !D.sel;
+  }
+  $("sel").closest("label").hidden = s !== S.HAND; $("del").closest(".ctl").hidden = s !== S.HAND; $("undo").closest("label").hidden = s !== S.HAND;
+  $("budget").textContent = "Seed “" + state.seed + "” · version " + state.ver + " · " + sec(D.V.L) + " · " + plural(D.M.list.length, "marker") + (D.by ? " · " + plural(D.E.filter(e => !e.deleted).length, "event") : "");
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout(D);
+  if (!o.dragging) writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 120);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+// ---- Playing: moves the playhead only while it runs, and never touches the address -------------------------
+let raf = 0, playFrom = 0, playStart = 0;
+function stopPlaying() { if (raf) cancelAnimationFrame(raf); raf = 0; state.clock = null; $("play").textContent = "▶ Play"; $("play").setAttribute("aria-pressed", "false"); }
+function startPlaying() {
+  playFrom = state.t / 1000 * NOW.V.L; if (playFrom > NOW.V.L - 0.3) playFrom = 0; playStart = 0;
+  $("play").textContent = "■ Stop"; $("play").setAttribute("aria-pressed", "true");
+  const tickOn = now => { if (!playStart) playStart = now; state.clock = playFrom + (now - playStart) / 1000; if (state.clock >= NOW.V.L) { update(); return; } raf = requestAnimationFrame(tickOn); update({ playing: true }); };
+  raf = requestAnimationFrame(tickOn);
+}
+
+// ---- Changing events --------------------------------------------------------
+function putEdit(id, op) {
+  const o = { ...(state.ed.get(id) || {}), ...op };
+  if (!state.ed.has(id) && state.ed.size >= MAX_EDITS) return;
+  state.ed.set(id, o);
+}
+function moveTo(e, t) { const [k, u] = placeOf(NOW.V, clamp(t, 0, NOW.V.L - 0.2)); putEdit(e.id, { m: [k, Math.round(u * 1000)] }); state.sel = e.id; }
+function nextClip(e) {
+  const n = clipCount(trackOf(e));
+  for (let i = 1; i <= n; i++) { const c = (e.clip + i) % n; if (e.tr === "cam" || e.tr === "look" || e.tr === "face" || fits(state, BODY[c], e.who)) return c; }
+  return e.clip;
+}
+function toggleTags(id) { if (!clipOf(id).tags.length) return; if (state.off.has(id)) state.off.delete(id); else state.off.add(id); }
+
+function bind() {
+  const go = d => { state.step = clamp(state.step + d, state.lo, state.hi); update(); };
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  const setSeed = text => { state.seed = text; update(); };
+  $("reroll").addEventListener("click", () => {
+    // A new seed name. Only this choice isn't seeded.
+    const words = ["amber", "birch", "cobalt", "dune", "ember", "fjord", "garnet", "harbor", "indigo", "juniper", "kelp", "lumen", "maple", "nectar", "onyx", "pebble", "quartz", "raven", "sable", "tundra"];
+    const r = crypto.getRandomValues(new Uint32Array(2));
+    setSeed(words[r[0] % words.length] + "-" + (r[1] % 1000));
+  });
+  $("seed").addEventListener("change", e => { setSeed(e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  for (const id of ["thr", "ver", "from", "t"]) $(id).addEventListener("input", e => { state[id] = parseInt(e.target.value, 10); update(); });
+  for (const id of ["set", "first", "rec", "rng", "level", "store"]) $(id).addEventListener("change", e => { state[id] = parseInt(e.target.value, 10) || 0; update(); });
+  $("clip").addEventListener("change", e => { state.clip = e.target.value; update(); });
+  $("sel").addEventListener("change", e => { state.sel = e.target.value; update(); });
+  $("rule").addEventListener("change", e => { state.rule = e.target.checked ? 1 : 0; update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  $("untag").addEventListener("click", () => { toggleTags(state.clip); update(); });
+  $("again").addEventListener("click", () => { state.ver = Math.min(VERSIONS, state.ver + 1); update(); });
+  $("play").addEventListener("click", () => { if (raf) update(); else startPlaying(); });
+  $("earlier").addEventListener("click", () => { const e = NOW.sel; if (e) moveTo(e, e.t0 - 0.1); update(); });
+  $("later").addEventListener("click", () => { const e = NOW.sel; if (e) moveTo(e, e.t0 + 0.1); update(); });
+  $("replace").addEventListener("click", () => { const e = NOW.sel; if (e) { putEdit(e.id, { r: nextClip(e) }); state.sel = e.id; } update(); });
+  $("del").addEventListener("click", () => { const e = NOW.sel; if (e) { if (state.ed.has(e.id) && state.ed.get(e.id).a) { state.ed.delete(e.id); state.sel = ""; } else { putEdit(e.id, { d: e.deleted ? 0 : 1 }); state.sel = e.id; } } update(); });
+  $("add").addEventListener("click", () => {
+    const tr = NOW.sel ? trackOf(NOW.sel) : "cam"; let n = 1; while (state.ed.has("n" + n)) n++;
+    const [k, u] = placeOf(NOW.V, Math.min(NOW.t, NOW.V.L - 0.2)); if (state.ed.size < MAX_EDITS) { state.ed.set("n" + n, { a: tr, r: 0, m: [k, Math.round(u * 1000)] }); state.sel = "n" + n; } update();
+  });
+  $("undo").addEventListener("click", () => { state.ed = new Map(); state.sel = ""; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this scene"; }, 1500);
+  });
+  // The picture: click a row of the table, click or drag an event, or drag the playhead.
+  const spot = e => { const r = view.getBoundingClientRect(); return [(e.clientX - r.left) * view.width / r.width, (e.clientY - r.top) * view.height / r.height]; };
+  const hitAt = (x, y) => { let best = null; for (const h of HITS) if (x >= h.x0 && x <= h.x1 && y >= h.y0 && y <= h.y1 && (!best || h.kind !== "time")) best = h; return best; };
+  let drag = null;
+  const scrub = x => { const h = drag.hit; state.t = Math.round(clamp((x - h.from) / (h.to - h.from) * h.max / h.L, 0, 1) * 1000); };
+  view.addEventListener("pointerdown", e => {
+    const [x, y] = spot(e), h = hitAt(x, y); if (!h) return;
+    if (h.kind === "clip") { state.clip = h.id; toggleTags(h.id); update(); return; }
+    drag = { hit: h, x, moved: false };
+    try { view.setPointerCapture(e.pointerId); } catch { /* not every pointer can be captured */ }
+    if (h.kind === "time") { scrub(x); update({ dragging: true }); return; }
+    const ev = Object.values(NOW.byAll).flat().find(q => q.id === h.id); drag.ev = ev; drag.t0 = ev.t0; state.sel = h.id;
+    const tl = HITS.find(q => q.kind === "time"); drag.scale = tl.max / (tl.to - tl.from); update({ dragging: true });
+  });
+  view.addEventListener("pointermove", e => {
+    if (!drag) return; const [x] = spot(e);
+    if (drag.hit.kind === "time") { scrub(x); update({ dragging: true }); return; }
+    if (!drag.moved && Math.abs(x - drag.x) < 4) return;
+    drag.moved = true; if (!drag.ev.deleted) { moveTo(drag.ev, drag.t0 + (x - drag.x) * drag.scale); update({ dragging: true }); }
+  });
+  const drop = () => { if (drag) { drag = null; update(); } };
+  view.addEventListener("pointerup", drop); view.addEventListener("pointercancel", drop);
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && raf) update(); });
+  darkQuery.addEventListener("change", () => update());
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

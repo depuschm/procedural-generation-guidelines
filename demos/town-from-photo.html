@@ -1,0 +1,1777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A town read from a photo: from an aerial image to buildings and trees, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 4.2em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .legend + p { margin-top: 10px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>A town read from a photo</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Most generators invent a place. This one has to match a picture: it finds the roofs and the trees on a photo from above, and builds what the photo doesn't show.
+    Microsoft Flight Simulator (2020) fills its world in this way. The steps for the buildings follow
+    <a href="https://s3.amazonaws.com/amz.xcdsystem.com/44ECEE4F-033C-295C-BAE73278B7F9CA1D_abstract_File16562/PaperUpload_22454_0620085101.pdf">a paper by the makers of its building generator</a>,
+    and those for the trees <a href="https://www.asobostudio.com/files/inline-images/Designing_Terrain_System_Fuentes_Lionel.pdf">the slides of a talk by its technical director</a>.
+    <strong>The town, its photo, the regions, the building types and all numbers without a source are invented here, and simple rules stand in for the trained models.</strong>
+    Click through the steps, make the reading stricter or looser, and send in a wrong number.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" aria-label="An aerial photo of an invented town, read into buildings and trees"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this town</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed (any text): another town and another photo</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label><span class="lx">Reading the roofs, from strict to loose (step 2; all later steps use the result)</span><span class="ls">Strict to loose</span> <output id="strictOut"></output>
+      <input type="range" id="strict" min="1" max="9" step="1">
+    </label>
+    <label><span class="lx">Building (steps 3, 5 and 6)</span><span class="ls">Building</span> <output id="bOut"></output>
+      <input type="range" id="b" min="1" max="40" step="1">
+    </label>
+    <label><span class="lx">Storeys that arrive from the shared map for one house (step 4)</span><span class="ls">Arrives</span> <output id="numOut"></output>
+      <input type="range" id="num" min="0" max="100" step="1" aria-label="Number of storeys that arrives">
+    </label>
+    <label><span class="lx">Limit of the check: refuse numbers above this (step 4)</span><span class="ls">Limit</span> <output id="limitOut"></output>
+      <input type="range" id="limit" min="2" max="40" step="1">
+    </label>
+    <label><span class="lx">Region (steps 5 to 10)</span><span class="ls">Region</span>
+      <select id="region" aria-label="Region">
+        <option value="0">Cold hills</option>
+        <option value="1">Dry coast</option>
+        <option value="2">Brick plain</option>
+      </select>
+    </label>
+    <label><span class="lx">How far the rules have run (step 6)</span><span class="ls">Rules run</span> <output id="stageOut"></output>
+      <input type="range" id="stage" min="0" max="6" step="1">
+    </label>
+    <label><span class="lx">Where a building's random choices start (step 7)</span><span class="ls">Choices</span>
+      <select id="order" aria-label="Where the random choices start">
+        <option value="place">From its position</option>
+        <option value="queue">One running sequence</option>
+      </select>
+    </label>
+    <label><span class="lx">Points per hectare, before the mask (steps 8 to 10)</span><span class="ls">Density</span> <output id="densityOut"></output>
+      <input type="range" id="density" min="100" max="1000" step="50">
+    </label>
+    <label class="check"><input type="checkbox" id="tint"> <span class="lx">Colour each tree from the photo under it (steps 9 and 10)</span><span class="ls">Colour from the photo</span></label>
+    <label><span class="lx">Trees are drawn up to this distance from the viewer (step 9)</span><span class="ls">Trees up to</span> <output id="distOut"></output>
+      <input type="range" id="dist" min="60" max="150" step="5">
+    </label>
+    <label><span class="lx">Width of the blend around the cloud (step 10)</span><span class="ls">Blend</span> <output id="blendOut"></output>
+      <input type="range" id="blend" min="0" max="12" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the answer key, the areas tested, the pixels used, the tree mask, the share of the stand-in, and the numbers behind each step)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>How close this is to the real thing.</strong> The paper describes the building maker's general system and says that it was used in the 2020 game; it doesn't list the game's own regions, types or rules.
+    It gives no way to check a height, and no source found says whether the game has one: step 4's check is this page's own. The slides name the stand-in pictures and what they must do, but not how they are made,
+    so step 10's way is this page's own too. The repository's page on <a href="../examples/microsoft-flight-simulator/">Microsoft Flight Simulator</a> gives the evidence for each step.
+    The rules behind the steps are on the pages about <a href="../general/grammars/">grammars</a>, <a href="../general/randomness/">randomness</a>, <a href="../general/sampling/">sampling</a> and <a href="../specific/vegetation/">vegetation</a>.
+  </div>
+
+  <h2 data-full-only>Eight more seeds</h2>
+  <p class="lede" data-full-only>Each photo has been read and built with the settings above. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Rules: <a href="https://s3.amazonaws.com/amz.xcdsystem.com/44ECEE4F-033C-295C-BAE73278B7F9CA1D_abstract_File16562/PaperUpload_22454_0620085101.pdf" target="_blank" rel="noopener">Hollosi et al., 2022</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="town-from-photo.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Sources:
+      <a href="https://s3.amazonaws.com/amz.xcdsystem.com/44ECEE4F-033C-295C-BAE73278B7F9CA1D_abstract_File16562/PaperUpload_22454_0620085101.pdf">Automated 3D Building Generation at Global Scale Based on Satellite Imagery</a>
+      (Arno Hollosi, Thomas Menzel-Berger, Hannes Walter and Daniel Lahm, Blackshark.ai, I/ITSEC 2022; Developer), for steps 2, 3, 5, 6 and 7: colour satellite images of 50 cm per pixel; footprints, roof type and colour, direction and height found by
+      trained models and older image processing, and mixed with other data such as OpenStreetMap; types by likelihood from region and facts inside limits; the shape grammar with its operators Extrude, CompSplit and Discard;
+      random choices that start from the object's position on the globe; and the sizes of about 100, about 30,000 and over 200,000 bytes for a building.
+      <a href="https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/10636209">US 10,636,209 B1</a> (Wolfgang Thaller and others, Bongfish, granted 2020; Developer; it doesn't name the game), for the roof colour rule that step 3 shortens, a colour of the region when
+      no useful one can be read, the number of storeys as a stored fact that can come from map data, and the operators RoofGabled, SubDiv and Repeat.
+      <a href="https://www.asobostudio.com/files/inline-images/Designing_Terrain_System_Fuentes_Lionel.pdf">Designing the Terrain System of Flight Simulator</a> (Lionel Fuentes, Asobo Studio, GDC 2022, slides; Developer), for steps 8, 9 and 10:
+      a tree mask for each tile, points from a Halton sequence that stay even at any density, no trees in water, trees coloured from the aerial image so that they fade into it, and artificial images blended with the real ones where these are missing or bad.
+      <a href="https://docs.flightsimulator.com/html/Content_Configuration/Environment/Vegetation/Biome_Definitions.htm">Biome Definitions</a> (SDK of the 2020 game; Official data), for plants per hectare and shares of species.
+      <a href="https://www.theregister.com/offbeat/2020/08/20/weve-heard-some-made-up-stories-but-this-is-ridiculous-microsoft-flight-simulator-bing-erect-huge-skyscraper-out-of-bad-data/1434713">The Register</a> (Thomas Claburn, 20 August 2020) and
+      <a href="https://www.pcgamer.com/heres-why-microsoft-flight-simulator-has-a-terrifying-australian-obelisk/">PC Gamer</a> (August 2020; both Observed), for the building of 212 storeys instead of two in step 4.
+      The code here is a new implementation written from these descriptions; no code, picture or text is copied from the sources.
+    </p>
+    <p>
+      What is this page's own:
+      <strong>The place and its photo.</strong> 220 by 125 metres with two streets, houses, a wood, a pond, two fields and one cloud, painted by code from the seed. It is no real place. The photo has no long shadows, so that no height can be read from it.
+      <strong>The reading.</strong> Step 2 tests each pixel's colour against five roof colours, joins neighbouring pixels into areas, throws away areas that are too small, too large or not like a rectangle, and fits the smallest rectangle to the rest.
+      Step 3 calls a roof a ridge roof when its two halves differ in brightness, hipped when its ends differ too, and flat otherwise. The real systems use trained models, which these rules replace.
+      <strong>The other maps.</strong> The storeys, the shapes of roads and water, and a coarse map of wood, town and fields come from invented maps, not from the photo.
+      <strong>The check</strong> in step 4: one limit for every building, and the middle number of the others in place of a refused one.
+      <strong>The types.</strong> Three regions, nine types, their odds, limits and wall colours, and the way the odds are multiplied by how well the roof fits.
+      <strong>The grammar's details.</strong> 3 metres for a storey, the roof slopes, the spacing of windows, and six random numbers for each building, and a door on the side that looks down the picture. The paper's Listing 1 draws a flat, overhanging top; a gabled roof operator is in the patent.
+      <strong>The bytes.</strong> Facts: 12 bytes, because an outline here is only a rectangle. The mesh: 16 bytes for each corner and 2 for each index, uncompressed.
+      <strong>The trees.</strong> The mask is a colour test on this photo; in the slides it is made ahead of time by machine learning. Bases 2 and 3, the shift by the seed, a mean of 3 by 3 pixels for the colour, the three kinds of tree and their shares are choices of this page.
+      <strong>The stand-in</strong> in step 10: squares of 8 metres copied from clear parts of the photo with the same kind of land, with the roads drawn on top. The slides also ask that altitude and slope change the picture; the ground here is flat, so that is left out.
+      In the slides, the ground and the trees' colours read the blended picture. Here the search for roofs and trees reads it too.
+      <strong>Everything counted</strong>: mistakes, storeys, faces, bytes, trees in squares, and colour differences are measured on this page, never results from the paper or the game.
+      <strong>Left out:</strong> heights of the ground, tiles and streaming, levels of detail, textures, photogrammetry and landmarks.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact picture.
+      See also the sibling demos, <a href="city-roads.html">Roads grown by an L-system</a>, <a href="sampling-and-voronoi.html">Points, cells and a map graph</a>
+      and <a href="forest-viability.html">Plants that compete, and a forest with an edge</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// The generator. The order of the work follows Hollosi and others (2022) for the buildings and Fuentes's slides (2022) for the
+// trees and the stand-in picture. The place, the photo, the simple ways of reading it, and every number that isn't marked as a
+// source's are this page's own. There is no Math.random anywhere in generation.
+// ---------------------------------------------------------------------------
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function RNG(seed) {                   // this page's generator (mulberry32)
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function hash2(s, x, y) {              // two whole numbers to 32 bits
+  let h = Math.imul(x | 0, 0x27d4eb2d) ^ Math.imul(y | 0, 0x165667b1) ^ s;
+  h = Math.imul(h ^ (h >>> 15), 0x85ebca6b); h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+const h01 = (s, x, y) => hash2(s, x, y) / 4294967296;
+function vnoise(s, x, y) {             // smooth noise from 0 to 1
+  const xi = Math.floor(x), yi = Math.floor(y), u = smooth(x - xi), v = smooth(y - yi);
+  return lerp(lerp(h01(s, xi, yi), h01(s, xi + 1, yi), u), lerp(h01(s, xi, yi + 1), h01(s, xi + 1, yi + 1), u), v);
+}
+
+// The picture: 50 cm per pixel, as the paper gives for satellite images; 220 by 125 metres is this page's choice.
+const PX = 0.5, W = 440, H = 250, N = W * H, WM = W * PX, HM = H * PX, HECTARES = WM * HM / 1e4;
+const FLOOR = 3;                       // metres per storey
+const SUN = (() => { const v = [-0.6, 0.5, 0.62], l = Math.hypot(...v); return v.map(c => c / l); })();   // towards the light: x to the right, y down the picture, z up
+const GRASS = 0, ROAD = 1, CROP = 2, SOIL = 3, WATER = 4, TREE = 5, ROOF = 6;
+const ROOFS = [[178, 94, 68], [140, 78, 62], [122, 95, 76], [98, 107, 121], [180, 180, 175]];   // tile red, dark red, brown, slate, light grey
+const ROOF_NAMES = ["tile red", "dark red", "brown", "slate", "light grey"];
+
+function corners(b, grow) {
+  const c = Math.cos(b.ang), s = Math.sin(b.ang), l = b.L / 2 + (grow || 0), d = b.D / 2 + (grow || 0);
+  return [[-l, -d], [l, -d], [l, d], [-l, d]].map(([u, v]) => [b.cx + u * c - v * s, b.cy + u * s + v * c]);
+}
+function apart(a, b, gap) {            // are two rectangles at least gap apart along one of their own axes?
+  for (const r of [a, b]) for (const t of [r.ang, r.ang + Math.PI / 2]) {
+    const x = Math.cos(t), y = Math.sin(t), p = corners(a).map(q => q[0] * x + q[1] * y), q = corners(b).map(q => q[0] * x + q[1] * y);
+    if (Math.min(...p) - Math.max(...q) > gap || Math.min(...q) - Math.max(...p) > gap) return true;
+  }
+  return false;
+}
+// Calls fn(pixel index, u, v) for each pixel inside a rectangle; u runs along the long side and v across it, in metres.
+function eachIn(b, fn) {
+  const cs = corners(b), c = Math.cos(b.ang), s = Math.sin(b.ang);
+  const x0 = clamp(Math.floor(Math.min(...cs.map(p => p[0])) / PX), 0, W - 1), x1 = clamp(Math.ceil(Math.max(...cs.map(p => p[0])) / PX), 0, W - 1);
+  const y0 = clamp(Math.floor(Math.min(...cs.map(p => p[1])) / PX), 0, H - 1), y1 = clamp(Math.ceil(Math.max(...cs.map(p => p[1])) / PX), 0, H - 1);
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    const dx = (x + 0.5) * PX - b.cx, dy = (y + 0.5) * PX - b.cy, u = dx * c + dy * s, v = -dx * s + dy * c;
+    if (Math.abs(u) <= b.L / 2 && Math.abs(v) <= b.D / 2) fn(y * W + x, u, v);
+  }
+}
+
+// ---- The invented place and its photo. Only step 1, the counts of mistakes and the "really" numbers look at the truth. ----
+function makeWorld(seedText) {
+  const s0 = hashString(seedText), rnd = RNG(s0), flip = rnd() < 0.5, U = (a, b) => a + rnd() * (b - a);
+  const mx = x => (flip ? WM - x : x);
+  const tilt = (rnd() < 0.5 ? -1 : 1) * U(0.1, 0.25);            // how far the streets lean
+  const dir = [Math.sin(tilt), Math.cos(tilt)], across = [Math.cos(tilt), -Math.sin(tilt)];
+  const hub = [97 + U(-3, 3), 62 + U(-7, 7)], lane = U(40, 44);
+  const line = (p, d, a, b, w) => ({ ax: p[0] + d[0] * a, ay: p[1] + d[1] * a, bx: p[0] + d[0] * b, by: p[1] + d[1] * b, w });
+  const roads = [line(hub, dir, -90, 90, 6.4), line([hub[0] + across[0] * lane, hub[1] + across[1] * lane], dir, -90, 90, 5.2), line(hub, across, -42, 130, 5.2)];
+  const pond = { x: U(30, 38), y: rnd() < 0.5 ? U(30, 40) : U(85, 95), rx: U(14, 18), ry: U(10, 13) };
+  const n = s => s0 ^ Math.imul(s, 0x9e3779b1), n1 = n(1), n2 = n(2), n3 = n(3), n4 = n(4), n5 = n(5), n6 = n(6), n7 = n(7);
+  const edge = y => 59 + 13 * (vnoise(n1, 0.5, y / 21) - 0.5) + 6 * (vnoise(n2, 0.5, y / 7) - 0.5);
+  const pondAt = (x, y) => { const a = (x - pond.x) / pond.rx, b = (y - pond.y) / pond.ry, q = Math.sqrt(a * a + b * b); return q > 1.4 ? q : q + 0.34 * (vnoise(n3, x / 7, y / 7) - 0.5); };
+  const fieldAt = (x, y) => { const q = (x - hub[0]) * across[0] + (y - hub[1]) * across[1]; return q > lane + 25; };
+  const upper = rnd() < 0.5;
+  const roadDist = (x, y) => {
+    let m = 1e9;
+    for (const r of roads) {
+      const dx = r.bx - r.ax, dy = r.by - r.ay, t = clamp(((x - r.ax) * dx + (y - r.ay) * dy) / (dx * dx + dy * dy), 0, 1), ex = x - r.ax - t * dx, ey = y - r.ay - t * dy;
+      m = Math.min(m, Math.sqrt(ex * ex + ey * ey) - r.w / 2);
+    }
+    return m;
+  };
+
+  // Houses on lots along the two streets, and a few bigger buildings.
+  const B = [];
+  const tryPut = (road, side, t, big) => {
+    const p0 = road ? [hub[0] + across[0] * lane, hub[1] + across[1] * lane] : hub, w = roads[road].w / 2;
+    const L = big === 1 ? U(19, 24) : big === 2 ? U(17, 22) : U(9.5, 14), D = big ? U(10.5, 13) : U(7.4, Math.min(10, L - 0.8));
+    const along = big ? true : rnd() < 0.55, deep = along ? D : L, off = w + U(2.6, 4.2) + deep / 2;
+    const cx = p0[0] + dir[0] * t + across[0] * side * off, cy = p0[1] + dir[1] * t + across[1] * side * off;
+    let a = Math.atan2(dir[1], dir[0]) + (along ? 0 : Math.PI / 2) + U(-0.05, 0.05);
+    const b = { cx, cy, L, D, ang: a };
+    const cs = corners(b, 1.5), rim = cs.flatMap(([x, y], i) => [0, 0.25, 0.5, 0.75].map(k => [lerp(x, cs[(i + 1) % 4][0], k), lerp(y, cs[(i + 1) % 4][1], k)]));
+    if (rim.some(([x, y]) => x < 1 || y < 2 || x > WM - 2 || y > HM - 2 || roadDist(x, y) < 0.6 || x < edge(y) + 1)) return false;
+    if (B.some(o => !apart(o, b, 2.6))) return false;
+    const roll = rnd();
+    b.roof = big === 1 ? (roll < 0.7 ? "flat" : "hip") : big === 2 ? (roll < 0.6 ? "flat" : "ridge") : roll < 0.58 ? "ridge" : roll < 0.84 ? "hip" : "flat";
+    b.storeys = big === 1 ? 4 + Math.floor(rnd() * 3) : big === 2 ? 1 + Math.floor(rnd() * 2) : rnd() < 0.62 ? 2 : rnd() < 0.7 ? 1 : 3;
+    const c = b.roof === "flat" ? (rnd() < 0.62 ? 4 : 3) : Math.floor(rnd() * 4), k = U(0.93, 1.07);
+    b.tone = c; b.col = ROOFS[c].map(v => v * k + U(-5, 5));
+    B.push(b); return true;
+  };
+  const bigs = [[0, 1], [1, 1], [1, 2]];
+  for (const [road, kind] of bigs) for (let k = 0; k < 14; k++) if (tryPut(road, rnd() < 0.5 ? -1 : 1, U(-52, 52), kind)) break;
+  for (const road of [0, 1]) for (const side of [-1, 1]) for (let t = -62 + U(0, 5); t < 62;) {
+    if (rnd() < 0.06) { t += 8; continue; }
+    t += tryPut(road, side, t, 0) ? U(13.5, 17) : 3;
+  }
+  if (flip) for (const b of B) { b.cx = WM - b.cx; b.ang = Math.PI - b.ang; }
+  B.sort((a, b) => a.cy - b.cy || a.cx - b.cx);
+
+  // The ground, pixel by pixel.
+  const water = new Uint8Array(N), wood = new Uint8Array(N), roadMap = new Uint8Array(N);          // two maps from another source than the photo: water and roads as shapes
+  const r = new Float32Array(N), g = new Float32Array(N), bl = new Float32Array(N), kind = new Uint8Array(N), bid = new Int16Array(N).fill(-1);
+  const put = (i, a, b, c) => { r[i] = a; g[i] = b; bl[i] = c; };
+  const fdir = [Math.cos(tilt + 0.2), Math.sin(tilt + 0.2)];
+  for (let py = 0, i = 0; py < H; py++) {
+    const y = (py + 0.5) * PX, e = edge(y);
+    for (let px = 0; px < W; px++, i++) {
+      const x = mx((px + 0.5) * PX), a = vnoise(n4, x / 17, y / 17) - 0.5, b = vnoise(n5, x / 4, y / 4) - 0.5, f = (h01(n6, px, py) - 0.5) * 12, t = a * 26 + b * 13 + f;
+      const pd = pondAt(x, y);
+      const rd = roadDist(x, y); if (rd < 0) roadMap[i] = 1;
+      if (pd < 1) { kind[i] = WATER; water[i] = 1; const bank = smooth((pd - 0.55) / 0.4); put(i, lerp(56, 66, bank) + f * 0.4, lerp(84, 92, bank) + b * 8 + f * 0.4, lerp(92, 56, bank) + f * 0.4); }
+      else if (x < e) { kind[i] = GRASS; wood[i] = 1; put(i, 52 + t * 0.4, 66 + t * 0.4, 36 + t * 0.3); }
+      else if (rd < 0) { kind[i] = ROAD; put(i, 152 + f * 0.7 + a * 8, 146 + f * 0.7 + a * 8, 134 + f * 0.7 + a * 8); }
+      else if (fieldAt(x, y)) {
+        const q = (x - hub[0]) * dir[0] + (y - hub[1]) * dir[1], u = (x * fdir[1] - y * fdir[0]), stripe = Math.sin(u * 2.2) * 7;
+        if ((q < 0) === upper) { kind[i] = SOIL; put(i, 160 + t * 0.6 + stripe, 132 + t * 0.6 + stripe, 93 + t * 0.5 + stripe); }
+        else { kind[i] = CROP; put(i, 176 + t * 0.6 + stripe, 173 + t * 0.6 + stripe, 98 + t * 0.4 + stripe * 0.6); }
+      } else { kind[i] = GRASS; put(i, 137 + t, 152 + t * 0.8, 95 + t * 0.7); }
+    }
+  }
+  // Bare patches in the gardens: ground that looks a little like a roof.
+  for (let k = 0, left = 4; k < 60 && left; k++) {
+    const p = { cx: U(68, 160), cy: U(8, HM - 8), L: U(6, 9), D: U(4.5, 6), ang: Math.atan2(dir[1], dir[0]) + U(-0.3, 0.3) };
+    if (corners(p, 1).some(([x, y]) => roadDist(x, y) < 0.5 || fieldAt(x, y) || x < edge(y) + 1)) continue;
+    if (flip) { p.cx = WM - p.cx; p.ang = Math.PI - p.ang; }
+    if (B.some(o => !apart(o, p, 1.5))) continue;
+    left--; const c = rnd() < 0.6 ? [150, 122, 88] : [160, 154, 138];
+    eachIn(p, i => { const f = (h01(n7, i, 1) - 0.5) * 22; kind[i] = SOIL; put(i, c[0] + f, c[1] + f, c[2] + f); });
+  }
+  // Roofs: each face is as bright as its angle to the light. A thin dark rim on the far side; no long shadows, so no heights can be read.
+  B.forEach((b, k) => {
+    eachIn({ ...b, cx: b.cx + 0.6, cy: b.cy - 0.5 }, i => { r[i] *= 0.62; g[i] *= 0.62; bl[i] *= 0.66; });
+    const c = Math.cos(b.ang), s = Math.sin(b.ang), li = (nu, nv) => 0.6 + 0.52 * Math.max(0, (nu * c - nv * s) * SUN[0] + (nu * s + nv * c) * SUN[1] + 0.8 * SUN[2]);
+    const up = 0.6 + 0.52 * SUN[2], face = [li(0, -0.6), li(0, 0.6), li(-0.6, 0), li(0.6, 0)];
+    eachIn(b, (i, u, v) => {
+      let q = up;
+      if (b.roof !== "flat") q = b.roof === "hip" && Math.abs(u) > b.L / 2 - (b.D / 2 - Math.abs(v)) ? face[u < 0 ? 2 : 3] : face[v < 0 ? 0 : 1];
+      else if (Math.min(b.L / 2 - Math.abs(u), b.D / 2 - Math.abs(v)) < 0.6) q = up * 1.08;
+      const f = (h01(n7, i, 2) - 0.5) * 13;
+      kind[i] = ROOF; bid[i] = k; put(i, b.col[0] * q + f, b.col[1] * q + f, b.col[2] * q + f);
+    });
+  });
+  // Tree crowns, seen from above: the wood, and single trees in the gardens.
+  const crowns = [];
+  const crown = (x, y, rad, hue, dim) => {
+    const cx = x / PX, cy = y / PX, q = rad / PX; crowns.push([x, y, rad]);
+    const col = [lerp(66, 128, hue) * dim, lerp(98, 112, hue) * dim, lerp(48, 50, hue) * dim];
+    for (let py = Math.max(0, Math.floor(cy - q)); py <= Math.min(H - 1, cy + q); py++) for (let px = Math.max(0, Math.floor(cx - q)); px <= Math.min(W - 1, cx + q); px++) {
+      const a = (px + 0.5 - cx) / q, b = (py + 0.5 - cy) / q, d = a * a + b * b, i = py * W + px, f = h01(n7, i, 3) - 0.5;
+      if (d > 1 + f * 0.5) continue;
+      const z = Math.sqrt(Math.max(0, 1 - d)), l = 0.62 + 0.52 * Math.max(0, a * SUN[0] + b * SUN[1] + z * SUN[2]) + f * 0.16;
+      kind[i] = TREE; put(i, col[0] * l, col[1] * l, col[2] * l);
+    }
+  };
+  for (let y = 0; y < HM + 3; y += 4.1) for (let x = -1; x < 76; x += 4.3) {
+    const a = x + U(-1.7, 1.7), b = y + U(-1.6, 1.6), rad = U(2.1, 3.3), dim = U(0.86, 1.14), q = rnd();
+    if (a > edge(b) || pondAt(a, b) < 1.05 + 0.1 * q) continue;
+    crown(mx(a), b, rad, smooth((vnoise(n4 ^ 77, a / 20, b / 20) - 0.42) * 3.2) * 0.85 + q * 0.12, dim);
+  }
+  for (let k = 0; k < 34; k++) {
+    const a = U(66, 162), b = U(4, HM - 4), rad = U(1.6, 2.8), q = rnd(), dim = U(0.9, 1.1);
+    if (roadDist(a, b) < 1.2 || fieldAt(a, b) || pondAt(a, b) < 1.2) continue;
+    if (bid[clamp(Math.floor(b / PX), 0, H - 1) * W + clamp(Math.floor(mx(a) / PX), 0, W - 1)] >= 0) continue;
+    crown(mx(a), b, rad, q * 0.5, dim);
+  }
+  // The cloud: over the edge of the wood and at least one house, away from the pond.
+  const clear = Uint8Array.from(kind), cloud = new Float32Array(N), centre = [71 + U(-2, 2), 0], rx = U(26, 29), ry = U(15, 18);
+  let best = null;
+  for (let k = 0; k < 24; k++) {
+    const cy = 14 + (HM - 28) * k / 23, far = Math.abs(cy - pond.y);
+    const hid = B.filter(b => Math.hypot((mx(b.cx) - centre[0]) / rx, (b.cy - cy) / ry) < 0.72).length;
+    const score = -Math.abs(hid - 2) * 10 - Math.max(0, 32 - far) - (cy < 20 || cy > HM - 20 ? 6 : 0) + h01(n7, k, 5) * 3;
+    if (!best || score > best.score) best = { score, cy };
+  }
+  centre[1] = best.cy;
+  for (let py = 0, i = 0; py < H; py++) for (let px = 0; px < W; px++, i++) {
+    const x = mx((px + 0.5) * PX), y = (py + 0.5) * PX;
+    const d0 = Math.hypot((x - centre[0]) / rx, (y - centre[1]) / ry); if (d0 > 1.5) continue;
+    const d = d0 + 0.5 * (vnoise(n1 ^ 5, x / 9, y / 9) - 0.5) + 0.2 * (vnoise(n2 ^ 5, x / 3.5, y / 3.5) - 0.5);
+    if (d > 1.15) continue;
+    const a = smooth((1.12 - d) / 0.3), w = 238 + 12 * (vnoise(n3 ^ 5, x / 6, y / 6) - 0.5);
+    cloud[i] = a; put(i, lerp(r[i], w, a), lerp(g[i], w + 2, a), lerp(bl[i], w + 5, a));
+  }
+  const pic = { r: Uint8ClampedArray.from(r), g: Uint8ClampedArray.from(g), b: Uint8ClampedArray.from(bl) };
+  const area = new Array(B.length).fill(0), under = new Array(B.length).fill(0);
+  for (let i = 0; i < N; i++) if (bid[i] >= 0) { area[bid[i]]++; if (cloud[i] > 0.5) under[bid[i]]++; }
+  B.forEach((b, k) => { b.px = area[k]; b.hidden = under[k] > area[k] * 0.4; });
+  // A third map from another source: the kind of land, coarse, in cells of 10 m.
+  const CELL = 10, cw = Math.ceil(WM / CELL), ch = Math.ceil(HM / CELL), land = new Uint8Array(cw * ch);
+  for (let cy = 0; cy < ch; cy++) for (let cx = 0; cx < cw; cx++) {
+    const c = [0, 0, 0, 0];
+    for (let q = 0; q < 25; q++) {
+      const x = mx(Math.min(WM - 0.3, (cx + 0.1 + 0.2 * (q % 5)) * CELL)), y = Math.min(HM - 0.3, (cy + 0.1 + 0.2 * Math.floor(q / 5)) * CELL);
+      c[x < edge(y) ? 0 : !fieldAt(x, y) ? 1 : ((x - hub[0]) * dir[0] + (y - hub[1]) * dir[1] < 0) === upper ? 3 : 2]++;
+    }
+    land[cy * cw + cx] = c.indexOf(Math.max(...c));                 // 0 wood, 1 town and gardens, 2 crop, 3 bare soil
+  }
+  const marks = { wood: [mx(18), pond.y > 62 ? 26 : 100], pond: [mx(pond.x), pond.y], cloud: [mx(centre[0]), centre[1]], fieldX: mx(196), upper, hub: [mx(hub[0]), hub[1]] };
+  return { seedText, s0, flip, pic, kind: clear, bid, cloud, B, crowns, water, wood, roadMap, land, cw, CELL, marks, roads: roads.map(q => ({ ...q, ax: mx(q.ax), bx: mx(q.bx) })), edge, mx, woodX: mx(30) };
+}
+
+// ---- Reading the photo. These simple rules stand in for the trained models of the real systems. ----
+// A pixel's colour as brightness and two colour differences, so that shade counts less than hue.
+const SAMPLES = ROOFS.map(c => { const l = (c[0] + c[1] + c[2]) / 3; return [l * 0.9, (c[0] - c[1]) / l * 100, (c[1] - c[2]) / l * 100]; });
+const STRICT = [3.5, 5, 7, 9, 11.5, 14.5, 18, 23, 29];             // how far a colour may be from a sample, for settings 1 to 9
+function blur(src, rad) {              // a box average, first along the rows and then down the columns
+  const mid = new Float32Array(N), out = new Float32Array(N), k = 2 * rad + 1;
+  for (let y = 0; y < H; y++) { let s = 0; const o = y * W; for (let x = -rad; x <= rad; x++) s += src[o + clamp(x, 0, W - 1)];
+    for (let x = 0; x < W; x++) { mid[o + x] = s / k; s += src[o + Math.min(W - 1, x + rad + 1)] - src[o + Math.max(0, x - rad)]; } }
+  for (let x = 0; x < W; x++) { let s = 0; for (let y = -rad; y <= rad; y++) s += mid[clamp(y, 0, H - 1) * W + x];
+    for (let y = 0; y < H; y++) { out[y * W + x] = s / k; s += mid[Math.min(H - 1, y + rad + 1) * W + x] - mid[Math.max(0, y - rad) * W + x]; } }
+  return out;
+}
+function softened(pic) {               // two softened copies, kept with the picture
+  if (!pic.s1) { pic.s1 = [blur(pic.r, 1), blur(pic.g, 1), blur(pic.b, 1)]; pic.s2 = [blur(pic.r, 3), blur(pic.g, 3), blur(pic.b, 3)]; }
+  return pic;
+}
+const AREA_MIN = 16, AREA_MAX = 420, FILL_MIN = 0.66, THIN_MAX = 4.2;
+function fitRect(px, lab, id) {                 // the smallest rectangle around a connected area, from a scan over angles
+  const rim = px.filter(i => lab[i - 1] !== id || lab[i + 1] !== id || lab[i - W] !== id || lab[i + W] !== id);
+  let best = null;
+  const test = deg => {
+    const c = Math.cos(deg * Math.PI / 180), s = Math.sin(deg * Math.PI / 180); let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9;
+    for (let k = 0; k < rim.length; k++) { const i = rim[k], x = (i % W) + 0.5, y = Math.floor(i / W) + 0.5, a = x * c + y * s, b = -x * s + y * c; if (a < a0) a0 = a; if (a > a1) a1 = a; if (b < b0) b0 = b; if (b > b1) b1 = b; }
+    const l = a1 - a0 + 0.7, d = b1 - b0 + 0.7, area = l * d;
+    if (!best || area < best.area - 1e-6) best = { area, deg, l, d, a: (a0 + a1) / 2, b: (b0 + b1) / 2, c, s };
+  };
+  for (let q = 0; q < 90; q += 3) test(q);
+  const at = best.deg; for (let q = -2; q <= 2; q++) test(at + q);
+  const { a, b, c, s, l, d } = best, long = l >= d;
+  let ang = (best.deg + (long ? 0 : 90)) * Math.PI / 180; if (ang >= Math.PI) ang -= Math.PI;
+  return { cx: (a * c - b * s) * PX, cy: (a * s + b * c) * PX, L: Math.max(l, d) * PX, D: Math.min(l, d) * PX, ang };
+}
+function findOutlines(world, pic, strict) {
+  softened(pic);
+  const [r, g, b] = pic.s1, tol = STRICT[strict - 1], t2 = tol * tol, raw = new Uint8Array(N), mask = new Uint8Array(N), lab = new Int32Array(N);
+  for (let i = 0; i < N; i++) {
+    const l = (r[i] + g[i] + b[i]) / 3, p = (r[i] - g[i]) / l * 100, q = (g[i] - b[i]) / l * 100;
+    for (let k = 0; k < SAMPLES.length; k++) { const s = SAMPLES[k], dl = (l - s[0]) * 0.18, dp = p - s[1], dq = q - s[2]; if (dl * dl + dp * dp + dq * dq < t2) { raw[i] = 1; break; } }
+  }
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {   // single specks go, small holes close
+    const i = y * W + x, s = raw[i] + raw[i - 1] + raw[i + 1] + raw[i - W] + raw[i + W] + raw[i - W - 1] + raw[i - W + 1] + raw[i + W - 1] + raw[i + W + 1];
+    mask[i] = s >= 5 ? 1 : 0;
+  }
+  const areas = [], stack = new Int32Array(N); let id = 0;
+  for (let i = 0; i < N; i++) if (mask[i] && !lab[i]) {
+    id++; let top = 0; const px = []; stack[top++] = i; lab[i] = id;
+    while (top) { const j = stack[--top], x = j % W; px.push(j);
+      if (x > 0 && mask[j - 1] && !lab[j - 1]) { lab[j - 1] = id; stack[top++] = j - 1; } if (x < W - 1 && mask[j + 1] && !lab[j + 1]) { lab[j + 1] = id; stack[top++] = j + 1; }
+      if (j >= W && mask[j - W] && !lab[j - W]) { lab[j - W] = id; stack[top++] = j - W; } if (j < N - W && mask[j + W] && !lab[j + W]) { lab[j + W] = id; stack[top++] = j + W; } }
+    const m2 = px.length * PX * PX, a = { id, m2, why: "" };
+    if (m2 < AREA_MIN) a.why = "small";
+    else if (m2 > AREA_MAX) a.why = "large";
+    else { a.rect = fitRect(px, lab, id); a.fill = m2 / (a.rect.L * a.rect.D); if (a.fill < FILL_MIN || a.rect.L / a.rect.D > THIN_MAX) a.why = "shape"; }
+    areas.push(a);
+  }
+  const outlines = areas.filter(a => !a.why).map(a => ({ ...a.rect, truth: -1 }));
+  outlines.sort((a, b) => a.cy - b.cy || a.cx - b.cx);
+  // Counting mistakes: the only place where the finder's work meets the truth.
+  const got = new Set();
+  for (const o of outlines) {
+    const c = new Map(); let n = 0;
+    eachIn(o, i => { n++; if (world.bid[i] >= 0) c.set(world.bid[i], (c.get(world.bid[i]) || 0) + 1); });
+    let k = -1, m = 0; for (const [q, v] of c) if (v > m) { m = v; k = q; }
+    if (k >= 0 && !got.has(k) && m / (n + world.B[k].px - m) >= 0.45) { o.truth = k; got.add(k); }
+  }
+  const hidden = world.B.filter((b, k) => b.hidden && !got.has(k)).length, missed = world.B.filter((b, k) => !b.hidden && !got.has(k)).length;
+  return { mask, lab, areas, outlines, got, hidden, missed, falseOnes: outlines.filter(o => o.truth < 0).length };
+}
+
+// Roof kind, colour and direction for one outline. The colour rule is a shorter form of the one in the patent.
+const FLAT_DIFF = 13, END_DIFF = 9;
+const greenish = (r, g, b) => g >= r - 2 && g - b > 16;
+function readRoof(pic, o) {
+  const z = [[0, 0], [0, 0], [0, 0], [0, 0]], all = [];                // brightness: middle of each half, ends of each half
+  let total = 0;
+  eachIn({ ...o, L: o.L - 1, D: o.D - 1 }, (i, u, v) => {
+    const r = pic.r[i], g = pic.g[i], b = pic.b[i], l = (r + g + b) / 3; total++;
+    if (greenish(r, g, b)) return;
+    all.push([l, r, g, b, i]);
+    if (Math.abs(v) < 0.5) return;
+    const end = Math.abs(u) > o.L / 2 - (o.D / 2 - Math.abs(v)), q = z[(v < 0 ? 0 : 1) + (end ? 2 : 0)]; q[0] += l; q[1]++;
+  });
+  const m = z.map(q => (q[1] ? q[0] / q[1] : 0));
+  const halves = m[0] - m[1], ends = ((z[0][1] && z[2][1] ? Math.abs(m[2] - m[0]) : 0) + (z[1][1] && z[3][1] ? Math.abs(m[3] - m[1]) : 0)) / 2;
+  const roof = Math.abs(halves) >= FLAT_DIFF ? (ends >= END_DIFF ? "hip" : "ridge") : ends >= END_DIFF ? "hip" : "flat";
+  all.sort((a, b) => b[0] - a[0]);
+  const keep = all.slice(0, Math.max(1, all.length >> 1)), fromPhoto = total > 0 && all.length >= total * 0.25;
+  const col = fromPhoto ? [1, 2, 3].map(k => Math.round(keep.reduce((s, p) => s + p[k], 0) / keep.length)) : ROOFS[0].slice();
+  return { roof, halves, ends, m, col, fromPhoto, used: keep.map(p => p[4]) };
+}
+const ROOF_WORD = { flat: "flat", ridge: "ridge", hip: "hipped" };
+
+// The shared map of storeys: one number for each real building. One entry is wrong (step 4).
+function median(a) { const s = [...a].sort((x, y) => x - y); return s.length ? s[(s.length - 1) >> 1] : 2; }
+function giveStoreys(world, outlines, num, limit) {
+  // The wrong entry: a two-storey house near the middle of the photo, not right behind a high building. If none was found, any real building.
+  let v = -1, dist = 1e9;
+  const front = o => world.B.reduce((s, b) => s + (b.cy > o.cy + 3 && b.cy < o.cy + 24 && Math.abs(b.cx - o.cx) < 13 ? b.storeys * 9 : 0), 0);
+  for (const any of [false, true]) { if (v >= 0) break; outlines.forEach((o, k) => {
+    if (o.truth < 0 || (!any && (world.B[o.truth].storeys !== 2 || world.B[o.truth].px > 700))) return;
+    const d = Math.hypot(o.cx - WM / 2, o.cy - HM * 0.62) + front(o); if (d < dist) { dist = d; v = k; }
+  }); }
+  const arrived = outlines.map((o, k) => (k === v ? num : o.truth < 0 ? null : world.B[o.truth].storeys));
+  const right = outlines.map(o => (o.truth < 0 ? null : world.B[o.truth].storeys));
+  const ok = arrived.filter((n, k) => n != null && n <= limit), mid = median(ok);
+  const used = arrived.map(n => (n == null || n > limit ? mid : n));
+  const refused = arrived.map((n, k) => n != null && n > limit), wronglyRefused = refused.filter((q, k) => q && arrived[k] === right[k]).length;
+  return { victim: v, arrived, right, used, refused, wronglyRefused, mid, none: arrived.filter(n => n == null).length };
+}
+
+// ---- Types: likelihoods from region and facts, inside limits. Regions, types, odds and limits are invented. ----
+const REGIONS = [{ name: "Cold hills", short: "hills" }, { name: "Dry coast", short: "coast" }, { name: "Brick plain", short: "plain" }];
+const TYPES = [
+  { tag: "T", name: "Timber house", s: [1, 3], a: [30, 270], odds: [9, 0.4, 1], fit: { ridge: 1.3, hip: 0.8, flat: 0.3 }, walls: [[128, 88, 58], [150, 106, 70], [108, 72, 52], [142, 60, 48]] },
+  { tag: "P", name: "Plaster villa", s: [1, 3], a: [30, 270], odds: [0.5, 9, 1], fit: { ridge: 0.7, hip: 1, flat: 1.4 }, walls: [[236, 226, 204], [232, 206, 160], [240, 236, 228], [226, 184, 150]] },
+  { tag: "B", name: "Brick house", s: [1, 3], a: [30, 270], odds: [1, 0.5, 8], fit: { ridge: 1.1, hip: 1.1, flat: 0.5 }, walls: [[168, 88, 68], [150, 78, 64], [184, 110, 84], [132, 74, 62]] },
+  { tag: "U", name: "Bungalow", s: [1, 1], a: [40, 270], odds: [1, 2, 4], fit: { ridge: 0.8, hip: 1.4, flat: 0.8 }, walls: [[222, 214, 200], [206, 188, 164], [196, 204, 200], [228, 220, 190]] },
+  { tag: "R", name: "Terrace", s: [2, 4], a: [90, 420], odds: [1, 1.5, 4], fit: { ridge: 1.2, hip: 0.6, flat: 0.8 }, walls: [[186, 126, 96], [212, 196, 168], [170, 104, 84], [198, 172, 138]] },
+  { tag: "F", name: "Flats", s: [3, 14], a: [70, 420], odds: [2, 5, 4], fit: { ridge: 0.5, hip: 1, flat: 2 }, walls: [[208, 206, 200], [196, 184, 168], [220, 214, 196], [178, 184, 188]] },
+  { tag: "W", name: "Workshop", s: [1, 2], a: [130, 420], odds: [5, 4, 5], fit: { ridge: 1, hip: 0.2, flat: 2 }, walls: [[150, 160, 166], [168, 172, 170], [140, 150, 146], [178, 170, 156]] },
+  { tag: "O", name: "Tower", s: [15, 250], a: [16, 420], odds: [1, 1, 1], fit: { ridge: 1, hip: 1, flat: 1 }, walls: [[158, 176, 190], [170, 184, 194], [148, 164, 180], [180, 190, 196]] },
+  { tag: "S", name: "Shed", s: [1, 2], a: [0, 60], odds: [0.6, 0.6, 0.6], fit: { ridge: 1, hip: 0.4, flat: 1 }, walls: [[140, 120, 98], [160, 150, 136], [128, 116, 104], [150, 134, 112]] },
+];
+function likelihoods(o, storeys, region) {
+  const area = o.L * o.D, rows = TYPES.map(t => ({ t, sOk: storeys >= t.s[0] && storeys <= t.s[1], aOk: area >= t.a[0] && area <= t.a[1], w: 0, p: 0 }));
+  let sum = 0;
+  for (const q of rows) if (q.sOk && q.aOk) { q.w = q.t.odds[region] * q.t.fit[o.roof]; sum += q.w; }
+  if (!sum) for (const q of rows) if (q.sOk) { q.w = q.t.odds[region]; sum += q.w; }        // nothing fits: the area limit gives way
+  for (const q of rows) q.p = sum ? q.w / sum : 0;
+  return rows;
+}
+function pickType(rows, roll) { let x = roll; for (let k = 0; k < rows.length; k++) { x -= rows[k].p; if (rows[k].p > 0 && x < 0) return k; } return rows.reduce((m, q, k) => (q.p > rows[m].p ? k : m), 0); }
+// The random choices of one building, always six numbers in this order.
+const CHOICES = ["type", "wall colour", "chimney", "shutters", "door", "windows"];
+const positionSeed = o => hash2(0x5eed, Math.round(o.cx * 2), Math.round(o.cy * 2));
+const sixRolls = r => CHOICES.map(() => r());
+function decide(o, storeys, region, rolls) {
+  const rows = likelihoods(o, storeys, region), type = pickType(rows, rolls[0]);
+  return { ...o, storeys, rows, rolls, type, wall: Math.floor(rolls[1] * 4), chimney: rolls[2] < 0.55, shutters: rolls[3] < 0.5, door: rolls[4], win: Math.floor(rolls[5] * 3) };
+}
+// Do two buildings look the same when built? Compared face by face, because not every choice shows on every type.
+function sameBuilt(a, b) { const p = mesh(a, 6), q = mesh(b, 6); return p.length === q.length && p.every((f, i) => f.p.every((c, j) => c.every((v, k) => v === q[i].p[j][k])) && f.c.every((v, k) => v === q[i].c[k])); }
+
+// ---- The shape grammar: outline, pulled up, split into top, sides and bottom, and on. Returns the faces after a number of stages. ----
+const STAGES = [
+  { rule: "Start with the outline", word: "footprint" },
+  { rule: "Pull it up to a block", word: "Extrude" },
+  { rule: "Split it into top, sides and bottom", word: "CompSplit" },
+  { rule: "Drop the bottom, add a roof", word: "Discard, RoofGabled" },
+  { rule: "Split the sides into storeys", word: "SubDiv" },
+  { rule: "Repeat windows, place a door", word: "Repeat" },
+  { rule: "Make the random choices", word: "" },
+];
+const shade = (c, n, k) => { const l = 0.62 + 0.46 * Math.max(0, n[0] * SUN[0] + n[1] * SUN[1] + n[2] * SUN[2]); return c.map(v => clamp(v * l * (k || 1), 0, 255)); };
+function mesh(b, stage) {
+  const F = [], c = Math.cos(b.ang), s = Math.sin(b.ang), hl = b.L / 2, hd = b.D / 2, h = b.storeys * FLOOR;
+  const at = (u, v, z) => [b.cx + u * c - v * s, b.cy + u * s + v * c, z], dirOf = (u, v, z) => [u * c - v * s, u * s + v * c, z];
+  const add = (p, n, col, k) => F.push({ p, n, c: shade(col, n), k });
+  const C = [[-hl, -hd], [hl, -hd], [hl, hd], [-hl, hd]], NW = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+  if (stage === 0) { add(C.map(q => at(q[0], q[1], 0)), [0, 0, 1], [240, 236, 226], "foot"); return F; }
+  const ty = TYPES[b.type == null ? 0 : b.type], plain = [214, 208, 198], wallC = stage < 4 || b.type == null ? plain : ty.walls[stage >= 6 ? b.wall : 0];
+  const parts = stage === 2, blank = [216, 218, 220];
+  if (stage < 3) {
+    if (stage >= 1) add(C.map(q => at(q[0], q[1], 0)), [0, 0, -1], parts ? [120, 120, 124] : blank, "bottom");
+    C.forEach((q, i) => { const e = C[(i + 1) % 4]; add([at(q[0], q[1], 0), at(e[0], e[1], 0), at(e[0], e[1], h), at(q[0], q[1], h)], dirOf(NW[i][0], NW[i][1], 0), parts ? [232, 176, 84] : blank, "side"); });
+    add(C.map(q => at(q[0], q[1], h)), [0, 0, 1], parts ? [120, 164, 214] : blank, "top");
+    return F;
+  }
+  const many = b.storeys > 40, down = NW.map(q => dirOf(q[0], q[1], 0)[1]), face = down.indexOf(Math.max(...down));    // the door goes on the side that looks down the picture
+  C.forEach((q, i) => {
+    const e = C[(i + 1) % 4], n = dirOf(NW[i][0], NW[i][1], 0), w = Math.hypot(e[0] - q[0], e[1] - q[1]);
+    const on = (t, z) => at(lerp(q[0], e[0], t / w), lerp(q[1], e[1], t / w), z);
+    const pane = (t0, t1, z0, z1, col, k) => add([on(t0, z0), on(t1, z0), on(t1, z1), on(t0, z1)], n, col, k);
+    if (stage === 3) { pane(0, w, 0, h, plain, "side"); return; }
+    for (let f = 0; f < b.storeys; f++) pane(0, w, f * FLOOR, (f + 1) * FLOOR, wallC, "storey");
+    if (stage < 5) return;
+    const ST = stage >= 6 ? b.win : 0, shed = ty.tag === "S", work = ty.tag === "W", step = work ? 5.5 : ty.tag === "F" || ty.tag === "O" ? 2.3 : 2.9;
+    const count = shed ? (i === face ? 1 : 0) : Math.max(1, Math.floor((w - 0.9) / step)), gap = w / count, dw = work ? 2.8 : 1.15;
+    const front = i === face, doorAt = front ? Math.min(count - 1, Math.floor((stage >= 6 ? b.door : 0.5) * count)) : -1;
+    const ww = work ? 2.6 : [1.15, 1.5, 0.95][ST], z0 = work ? 1.2 : [0.95, 1.05, 0.6][ST], z1 = work ? 2.4 : [2.3, 2.2, 2.45][ST], glass = [84, 104, 124];
+    for (let f = 0; f < b.storeys; f++) {
+      if (many) { pane(0.7, w - 0.7, f * FLOOR + 0.9, f * FLOOR + 2.4, glass, "window"); continue; }
+      for (let k = 0; k < count; k++) {
+        const m = (k + 0.5) * gap;
+        if (f === 0 && k === doorAt) { pane(m - dw / 2, m + dw / 2, 0, work ? 2.7 : 2.2, work ? [92, 98, 104] : [96, 66, 48], "door"); continue; }
+        pane(m - ww / 2, m + ww / 2, f * FLOOR + z0, f * FLOOR + z1, glass, "window");
+        if (stage >= 6 && b.shutters && !work && !shed && "TPB".includes(ty.tag)) for (const d of [-1, 1]) pane(m + d * (ww / 2 + 0.25) - 0.25, m + d * (ww / 2 + 0.25) + 0.25, f * FLOOR + z0, f * FLOOR + z1, [66, 96, 82], "shutter");
+      }
+    }
+  });
+  // The roof keeps the kind, colour and direction that were read from the photo.
+  const over = 0.45, rise = b.D * 0.36, L = hl + over, D = hd + over, z0 = h - over * 0.72, col = b.col;
+  const nz = 1 / Math.hypot(0.72, 1), nv = 0.72 * nz;
+  if (b.roof === "flat") { add(C.map(q => at(q[0], q[1], h)), [0, 0, 1], col, "roof"); add(C.map(q => at(q[0] * (1 - 1.2 / b.L), q[1] * (1 - 1.2 / b.D), h)), [0, 0, 1], col.map(v => v * 0.9), "roof"); }
+  else {
+    const e = b.roof === "hip" ? Math.max(0, hl - hd) : L, zr = b.roof === "hip" ? z0 + D * 0.72 : h + rise;
+    if (b.roof === "ridge") for (const d of [-1, 1]) add([at(d * hl, -hd, h), at(d * hl, hd, h), at(d * hl, 0, h + rise)], dirOf(d, 0, 0), wallC, "gable");
+    if (b.roof === "hip") for (const d of [-1, 1]) add([at(d * L, -D, z0), at(d * L, D, z0), at(d * e, 0, zr)], dirOf(d * nv, 0, nz), col, "roof");
+    for (const d of [-1, 1]) add([at(-L, d * D, z0), at(L, d * D, z0), at(e, 0, zr), at(-e, 0, zr)], dirOf(0, d * nv, nz), col, "roof");
+  }
+  if (stage >= 6 && b.chimney && b.roof !== "flat" && "TPBUR".includes(ty.tag)) {
+    const q = 0.45, u = hl * 0.35, zb = h + rise * 0.6, zt = h + rise + 1.1, S = [[-q, -q], [q, -q], [q, q], [-q, q]];
+    S.forEach((a, i) => { const e = S[(i + 1) % 4]; add([at(u + a[0], a[1], zb), at(u + e[0], e[1], zb), at(u + e[0], e[1], zt), at(u + a[0], a[1], zt)], dirOf(NW[i][0], NW[i][1], 0), [150, 92, 76], "chimney"); });
+    add(S.map(a => at(u + a[0], a[1], zt)), [0, 0, 1], [120, 78, 66], "chimney");
+  }
+  return F;
+}
+// Bytes, counted from this page's own data. Facts: centre 2 × 2, length and width 2, direction 1, storeys 1, roof kind 1, colour 3.
+const FACT_BYTES = 12;
+// A plain mesh: 16 bytes for each corner (three 4-byte coordinates and a 4-byte colour) and 2 bytes for each index of its triangles.
+const meshBytes = F => F.reduce((s, f) => s + f.p.length * 16 + (f.p.length - 2) * 3 * 2, 0);
+
+// ---- Trees: a mask from the photo, points from a sequence, no trees in water. ----
+function treeMask(world, pic, outlines) {
+  softened(pic);
+  const [r, g, b] = pic.s2, m = new Uint8Array(N); let n = 0;
+  for (let i = 0; i < N; i++) if (g[i] - b[i] > 17 && r[i] - g[i] < 24 && (r[i] + g[i] + b[i]) / 3 < 104) m[i] = 1;
+  for (const o of outlines) eachIn({ ...o, L: o.L + 1, D: o.D + 1 }, i => { m[i] = 0; });
+  for (let i = 0; i < N; i++) { if (world.roadMap[i]) m[i] = 0; n += m[i]; }
+  let wet = 0; for (let i = 0; i < N; i++) if (m[i] && world.water[i]) wet++;
+  return { m, m2: n * PX * PX, wet: wet * PX * PX };
+}
+function radical(i, base) { let f = 1, v = 0; while (i > 0) { f /= base; v += f * (i % base); i = Math.floor(i / base); } return v; }
+// The first n points of a Halton sequence (bases 2 and 3), shifted by the seed; or n plain random points.
+function points(world, n, plain) {
+  const r = RNG(world.s0 ^ (plain ? 0x1234567 : 0x7654321)), sx = r(), sy = r(), P = [];
+  for (let i = 1; i <= n; i++) P.push(plain ? [r() * WM, r() * HM] : [((radical(i, 2) + sx) % 1) * WM, ((radical(i, 3) + sy) % 1) * HM]);
+  return P;
+}
+const pixelAt = (x, y) => clamp(Math.floor(y / PX), 0, H - 1) * W + clamp(Math.floor(x / PX), 0, W - 1);
+// The kinds of tree: the region gives their shares, as a biome does in the game's files. The shares are invented.
+const KINDS = [{ name: "pointed", col: [44, 84, 54] }, { name: "round", col: [72, 124, 56] }, { name: "flat-topped", col: [92, 126, 62] }];
+const SHARES = [[0.8, 0.2, 0], [0.05, 0.35, 0.6], [0.12, 0.88, 0]];
+function plant(world, pic, mask, density, region, plain) {
+  const n = Math.round(density * HECTARES), trees = [], wet = [];
+  for (const [x, y] of points(world, n, plain)) {
+    const i = pixelAt(x, y);
+    if (!mask.m[i]) continue;
+    if (world.water[i]) { wet.push([x, y]); continue; }
+    const h = hash2(0x7ee, Math.round(x * 8), Math.round(y * 8)), a = (h & 1023) / 1024, q = ((h >>> 10) & 1023) / 1024, sh = SHARES[region], kind = a < sh[0] ? 0 : a < sh[0] + sh[1] ? 1 : 2;
+    let r = 0, g = 0, b = 0, c = 0;                                   // the photo's colour under the tree: the mean of 3 by 3 pixels
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const j = clamp(Math.floor(y / PX) + dy, 0, H - 1) * W + clamp(Math.floor(x / PX) + dx, 0, W - 1); r += pic.r[j]; g += pic.g[j]; b += pic.b[j]; c++; }
+    trees.push({ x, y, kind, h: (kind === 0 ? 7.2 : kind === 1 ? 6.2 : 6.6) * (0.8 + 0.4 * q), rad: (kind === 0 ? 1.7 : kind === 1 ? 2.1 : 2.6) * (0.85 + 0.3 * q), photo: [r / c, g / c, b / c] });
+  }
+  return { n, trees, wet };
+}
+// How even the trees stand: how many are in each square of 10 by 10 metres that is all wood.
+const SQUARE = 10;
+function squares(world, mask, trees) {
+  const out = [], q = SQUARE / PX, cols = Math.floor(W / q), at = new Map();
+  for (let y = 0; y + q <= H; y += q) for (let x = 0; x + q <= W; x += q) {
+    let n = 0; for (let b = 1; b < q; b += 3) for (let a = 1; a < q; a += 3) { const i = (y + b) * W + x + a; if (mask.m[i] && !world.water[i]) n++; }
+    if (n >= 48) { const c = { x: x * PX, y: y * PX, n: 0 }; at.set((y / q) * cols + x / q, c); out.push(c); }      // 49 test pixels in each
+  }
+  for (const t of trees) { const c = at.get(Math.floor(t.y / SQUARE) * cols + Math.floor(t.x / SQUARE)); if (c) c.n++; }
+  const v = out.map(c => c.n), mean = v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0;
+  return { list: out, min: v.length ? Math.min(...v) : 0, max: v.length ? Math.max(...v) : 0, mean, sd: v.length ? Math.sqrt(v.reduce((a, b) => a + (b - mean) ** 2, 0) / v.length) : 0 };
+}
+
+// ---- The stand-in: a guess for the part under the cloud, made from the other maps and from the rest of the photo. ----
+const EDGE_M = 1;                       // metres added around the white pixels before the blend starts
+function standIn(world, blend) {
+  const pic = softened(world.pic), [sr, sg, sb] = pic.s2, white = new Uint8Array(N), seen = new Uint8Array(N), stack = new Int32Array(N);
+  for (let i = 0; i < N; i++) white[i] = Math.min(sr[i], sg[i], sb[i]) > 196 && Math.max(sr[i], sg[i], sb[i]) - Math.min(sr[i], sg[i], sb[i]) < 26 ? 1 : 0;
+  for (let i = 0; i < N; i++) if (white[i] && !seen[i]) {              // only large white areas count as cloud
+    let top = 0; const px = []; stack[top++] = i; seen[i] = 1;
+    while (top) { const j = stack[--top], x = j % W; px.push(j); for (const k of [x > 0 ? j - 1 : -1, x < W - 1 ? j + 1 : -1, j - W, j + W]) if (k >= 0 && k < N && white[k] && !seen[k]) { seen[k] = 1; stack[top++] = k; } }
+    if (px.length * PX * PX < 150) for (const j of px) white[j] = 0;
+  }
+  const reach = (EDGE_M + blend) / PX, d = new Float32Array(N).fill(1e6);
+  let bx0 = W, bx1 = 0, by0 = H, by1 = 0;                               // the part of the picture that matters: the white area and a margin
+  for (let i = 0; i < N; i++) if (white[i]) { d[i] = 0; const x = i % W, y = (i - x) / W; if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y; }
+  const M = Math.ceil(reach) + 41; bx0 = Math.max(0, bx0 - M); bx1 = Math.min(W - 1, bx1 + M); by0 = Math.max(0, by0 - M); by1 = Math.min(H - 1, by1 + M);
+  const relax = (i, j, w) => { if (d[j] + w < d[i]) d[i] = d[j] + w; }, Q = Math.SQRT2;
+  for (let y = by0; y <= by1; y++) for (let x = bx0; x <= bx1; x++) { const i = y * W + x; if (x) relax(i, i - 1, 1); if (y) { relax(i, i - W, 1); if (x) relax(i, i - W - 1, Q); if (x < W - 1) relax(i, i - W + 1, Q); } }
+  for (let y = by1; y >= by0; y--) for (let x = bx1; x >= bx0; x--) { const i = y * W + x; if (x < W - 1) relax(i, i + 1, 1); if (y < H - 1) { relax(i, i + W, 1); if (x) relax(i, i + W - 1, Q); if (x < W - 1) relax(i, i + W + 1, Q); } }
+  // The painted picture: squares of 8 m copied from clear places with the same kind of land, then the roads from the road map.
+  const S = 16, rnd = RNG(world.s0 ^ 0xc10d), made = { r: new Uint8ClampedArray(N), g: new Uint8ClampedArray(N), b: new Uint8ClampedArray(N) }, shift = new Map();
+  const landAt = (x, y) => world.land[Math.min(Math.floor(y * PX / world.CELL), Math.ceil(HM / world.CELL) - 1) * world.cw + Math.min(Math.floor(x * PX / world.CELL), world.cw - 1)];
+  const plainAt = (i, k) => { const l = (sr[i] + sg[i] + sb[i]) / 3, gb = sg[i] - sb[i], rg = sr[i] - sg[i]; return k === 0 ? l < 104 && gb > 17 : k === 1 ? l > 104 && l < 165 && gb > 30 && rg < 2 : true; };
+  const source = (x, y, k) => {                                        // where to copy from
+    const key = (y >> 4) * 1000 + (x >> 4) + k * 1e6; if (shift.has(key)) return shift.get(key);
+    let out = null;
+    for (let t = 0; t < 160 && !out; t++) {
+      const a = Math.floor(rnd() * (W - S)), b = Math.floor(rnd() * (H - S)); let good = 0, n = 0;
+      for (let q = 0; q < S; q += 3) for (let p = 0; p < S; p += 3) { const i = (b + q) * W + a + p; n++; if (d[i] > 14 && landAt(a + p, b + q) === k && !world.roadMap[i] && !world.water[i] && plainAt(i, k)) good++; }
+      if (good >= n * (t < 80 ? 0.96 : 0.86)) out = [a - (x >> 4) * S, b - (y >> 4) * S];
+    }
+    shift.set(key, out); return out;
+  };
+  const flat = [[72, 92, 46], [137, 152, 95], [176, 173, 98], [156, 124, 95]], kindMade = new Uint8Array(N);
+  let road = [0, 0, 0], rn = 0; for (let i = 0; i < N; i += 7) if (world.roadMap[i] && d[i] > 14) { road[0] += pic.r[i]; road[1] += pic.g[i]; road[2] += pic.b[i]; rn++; }
+  road = rn ? road.map(v => v / rn) : [148, 145, 139];
+  const out = { r: Uint8ClampedArray.from(pic.r), g: Uint8ClampedArray.from(pic.g), b: Uint8ClampedArray.from(pic.b) }, alpha = new Float32Array(N);
+  let hole = 0, touched = 0;
+  for (let y = by0; y <= by1; y++) for (let x = bx0; x <= bx1; x++) {
+    const i = y * W + x; if (d[i] > reach + 40) continue;               // painted a little further than needed, so that it can be shown
+    const k = landAt(clamp(x + Math.round((vnoise(77, x / 9, y / 9) - 0.5) * 16), 0, W - 1), clamp(y + Math.round((vnoise(78, x / 9, y / 9) - 0.5) * 16), 0, H - 1));
+    kindMade[i] = world.roadMap[i] ? ROAD : [TREE, GRASS, CROP, SOIL][k];
+    if (world.roadMap[i]) { const f = (h01(world.s0, x, y) - 0.5) * 9; made.r[i] = road[0] + f; made.g[i] = road[1] + f; made.b[i] = road[2] + f; }
+    else { const q = source(x, y, k), j = q ? (y + q[1]) * W + x + q[0] : -1; if (q) { made.r[i] = pic.r[j]; made.g[i] = pic.g[j]; made.b[i] = pic.b[j]; } else { made.r[i] = flat[k][0]; made.g[i] = flat[k][1]; made.b[i] = flat[k][2]; } }
+    const a = d[i] <= EDGE_M / PX ? 1 : blend > 0 ? smooth(1 - (d[i] - EDGE_M / PX) / (blend / PX)) : 0;
+    alpha[i] = a; if (white[i]) hole++; if (a > 0.02 && !white[i]) touched++;
+    out.r[i] = lerp(pic.r[i], made.r[i], a); out.g[i] = lerp(pic.g[i], made.g[i], a); out.b[i] = lerp(pic.b[i], made.b[i], a);
+  }
+  let same = 0, area = 0;                                               // how often the guess names the right ground, by the truth
+  for (let i = 0; i < N; i++) if (white[i]) { area++; const t = world.kind[i], q = kindMade[i]; if (t === q || (world.water[i] && q === WATER) || (t === GRASS && q === TREE && landAt(i % W, Math.floor(i / W)) === 0)) same++; }
+  return { white, d, made, alpha, blended: out, hole: hole * PX * PX, touched: touched * PX * PX, right: area ? same / area : 1 };
+}
+
+// ---------------------------------------------------------------------------
+// State, and what follows from it. Everything heavy is kept by its key, so a slider only redoes what depends on it.
+// ---------------------------------------------------------------------------
+const S = { PHOTO: 0, FIND: 1, FACTS: 2, CHECK: 3, TYPE: 4, BUILD: 5, TWO: 6, TREES: 7, TINT: 8, CLOUD: 9 };
+const DEFAULTS = { seed: "millbrook", step: 1, strict: 5, b: 8, num: 212, limit: 12, region: 0, stage: 2, order: "place", density: 400, tint: true, dist: 90, blend: 5, inside: false };
+const LIMITS = { strict: [1, 9], b: [1, 40], num: [1, 250], limit: [2, 40], region: [0, 2], stage: [0, 6], density: [100, 1000], dist: [60, 150], blend: [0, 12] };
+const worlds = new Map(), reads = new Map();
+const keep = (map, key, max, make) => { if (map.has(key)) return map.get(key); const v = make(); map.set(key, v); if (map.size > max) map.delete(map.keys().next().value); return v; };
+const worldOf = seed => keep(worlds, seed, 6, () => makeWorld(seed));
+function guessOf(world, blend) { return keep(world.guess || (world.guess = new Map()), blend, 4, () => standIn(world, blend)); }
+function readOf(world, strict, blend) {   // blend null: the photo as it is
+  return keep(reads, world.seedText + "|" + strict + "|" + blend, 12, () => {
+    const pic = blend == null ? world.pic : guessOf(world, blend).blended, find = findOutlines(world, pic, strict);
+    find.outlines.forEach(o => Object.assign(o, readRoof(pic, o)));
+    return { pic, find, mask: treeMask(world, pic, find.outlines) };
+  });
+}
+function townOf(world, read, P) {
+  const o = read.find.outlines, st = giveStoreys(world, o, P.num, P.limit);
+  return { st, list: o.map((q, k) => decide(q, st.used[k], P.region, sixRolls(RNG(positionSeed(q))))) };
+}
+function sequenceTown(world, list, region, backwards) {   // choices drawn from one running sequence, in the order the machine happens to build
+  const r = RNG(0xabcdef), order = list.map((_, k) => k).sort((a, b) => (list[a].cx - list[b].cx) * (backwards ? -1 : 1)), out = [];
+  for (const k of order) out[k] = decide(list[k], list[k].storeys, region, sixRolls(r));
+  return out;
+}
+function derive(P) {
+  const world = worldOf(P.seed), read = readOf(world, P.strict, null), town = townOf(world, read, P), n = town.list.length, D = { world, read, find: read.find, town, n, st: town.st, k: n ? Math.min(P.b, n) - 1 : -1 };
+  D.sel = D.k >= 0 ? town.list[D.k] : null;
+  if (P.step === S.TWO) {
+    const seq = P.order === "queue";
+    D.A = seq ? sequenceTown(world, town.list, P.region, false) : town.list; D.Z = seq ? sequenceTown(world, town.list, P.region, true) : townOf(world, read, P).list;
+    D.differ = D.A.map((a, k) => !sameBuilt(a, D.Z[k])); D.nDiffer = D.differ.filter(Boolean).length;
+    D.meshBytes = D.A.reduce((s, b) => s + meshBytes(mesh(b, 6)), 0); D.factBytes = n * FACT_BYTES;
+  }
+  if (P.step >= S.TREES) D.wood = plant(world, read.pic, read.mask, P.density, P.region, false);
+  if (P.step === S.TREES) { D.plain = plant(world, read.pic, read.mask, P.density, P.region, true); D.sq = squares(world, read.mask, D.wood.trees); D.sqPlain = squares(world, read.mask, D.plain.trees); }
+  if (P.step === S.CLOUD) {
+    D.guess = guessOf(world, P.blend); D.read2 = readOf(world, P.strict, P.blend); D.town2 = townOf(world, D.read2, P); D.wood2 = plant(world, D.read2.pic, D.read2.mask, P.density, P.region, false);
+    const under = t => world.cloud[pixelAt(t.x, t.y)] > 0.5, pale = t => under(t) || (world.cloud[pixelAt(t.x, t.y)] > 0.12);
+    D.under1 = D.wood.trees.filter(under).length; D.under2 = D.wood2.trees.filter(under).length;
+    D.pale1 = D.wood.trees.filter(pale).length;
+    D.really = points(world, D.wood.n, false).filter(([x, y]) => { const i = pixelAt(x, y); return world.cloud[i] > 0.5 && world.wood[i] && !world.water[i]; }).length;
+  }
+  return D;
+}
+
+// ---------------------------------------------------------------------------
+// Drawing. Text is drawn at its real size, so a narrow page gets a narrower, taller picture instead of a scaled-down one.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f7f5ef", face: "#ffffff", ink: "#1f2328", muted: "#5f6670", line: "#d8d2c3", soft: "#ece8dc", accent: "#2b6cb0", on: "#ffffff", ok: "#2a7f45", warn: "#b93226", hot: "#a05f00", rowOn: "#e4eefa", sky: "#dfe8ee" },
+  dark: { bg: "#1a1c22", face: "#22252d", ink: "#e6e8eb", muted: "#a2a9b3", line: "#3a404c", soft: "#2a2e37", accent: "#6fa8f0", on: "#0d1117", ok: "#62c487", warn: "#f58b80", hot: "#f0b450", rowOn: "#263347", sky: "#2c343e" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const setFont = (ctx, size, bold) => { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; };
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+function T(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  if (o.halo) { ctx.strokeStyle = o.halo; ctx.lineWidth = 3; ctx.lineJoin = "round"; ctx.strokeText(s, x, y); }
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function para(ctx, s, x, y, w, o) {      // a paragraph, wrapped to a width; returns the y under it
+  setFont(ctx, o.size || 12, o.bold);
+  const lh = o.lh || Math.round((o.size || 12) * 1.35);
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T(ctx, line, x, y + lh / 2, o); y += lh; line = word; } else line = next;
+  }
+  if (line) { T(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function box(ctx, x, y, w, h, fill, stroke, width, r, dash) {
+  ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, r == null ? 4 : r);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash); ctx.stroke(); }
+  ctx.restore();
+}
+function trace(ctx, pts) { ctx.beginPath(); for (let i = 0; i < pts.length; i++) { if (i) ctx.lineTo(pts[i][0], pts[i][1]); else ctx.moveTo(pts[i][0], pts[i][1]); } ctx.closePath(); }
+function cross(ctx, x, y, r, colour, width) { seg(ctx, x - r, y - r, x + r, y + r, colour, width || 2); seg(ctx, x - r, y + r, x + r, y - r, colour, width || 2); }
+const head = (ctx, pal, s, x, y, w) => { T(ctx, s, x, y + 7, { size: 12, bold: true, color: pal.ink, max: w }); return y + 18; };
+const rgb = c => "rgb(" + (c[0] | 0) + "," + (c[1] | 0) + "," + (c[2] | 0) + ")";
+const rgba = (c, a) => "rgba(" + (c[0] | 0) + "," + (c[1] | 0) + "," + (c[2] | 0) + "," + a + ")";
+const plural = (n, one, many) => n + " " + (n === 1 ? one : many || one + "s");
+const pc = v => (v > 0 && v < 0.005 ? "<1%" : v < 1 && v >= 0.995 ? ">99%" : Math.round(v * 100) + "%");
+const big = n => Math.round(n).toLocaleString("en");
+const wordFor = n => ["no", "one", "two", "three", "four", "five", "six"][n] || String(n);
+// Labels and lines on the photo keep one look in both themes, because the photo does.
+const ONPIC = { plate: "rgba(18,20,24,.84)", text: "#ffffff", found: "#ffffff", missed: "#ffd84a", wrong: "#ff6a5a", dark: "rgba(10,12,16,.75)" };
+function chipAt(ctx, s, cx, cy, o) {     // the box of a label on the photo, centred if the limits allow it
+  setFont(ctx, o.size || 11.5, true);
+  const w = ctx.measureText(s).width + 12;
+  return [clamp(cx - w / 2, o.x0 == null ? -1e9 : o.x0, o.x1 == null ? 1e9 : o.x1 - w), cy - 8.5, w, 17];
+}
+const clearOf = (b, x, y) => x < b[0] - 8 || x > b[0] + b[2] + 8 || y < b[1] - 8 || y > b[1] + b[3] + 8;   // is a letter at x, y clear of a label's box?
+function chip(ctx, s, cx, cy, o) {
+  const q = o || {}, [x, , w, h] = chipAt(ctx, s, cx, cy, q);
+  box(ctx, x, cy - h / 2, w, h, q.fill || ONPIC.plate, q.stroke || null, 1.2, 5);
+  T(ctx, s, x + 6, cy + 0.5, { size: q.size || 11.5, bold: true, color: q.text || ONPIC.text });
+}
+function halo(ctx, pts, colour, width, dash) {
+  ctx.save(); ctx.lineJoin = "round"; trace(ctx, pts); ctx.strokeStyle = ONPIC.dark; ctx.lineWidth = width + 2; ctx.stroke();
+  if (dash) ctx.setLineDash(dash); trace(ctx, pts); ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.stroke(); ctx.restore();
+}
+// A picture as a canvas, kept with the picture.
+function canvasOf(pic, alphaOf) {
+  if (pic.cv) return pic.cv;
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const im = new ImageData(W, H), d = im.data;
+  for (let i = 0, j = 0; i < N; i++, j += 4) { d[j] = pic.r[i]; d[j + 1] = pic.g[i]; d[j + 2] = pic.b[i]; d[j + 3] = alphaOf ? alphaOf(i) : 255; }
+  c.getContext("2d").putImageData(im, 0, 0);
+  return (pic.cv = c);
+}
+function photoAt(ctx, cv, x, y, w, crop) { // the picture from above; crop in metres
+  const c = crop || { x: 0, y: 0, w: WM, h: HM }, h = w * c.h / c.w;
+  ctx.save(); ctx.imageSmoothingEnabled = w / (c.w / PX) < 2.4; ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(cv, c.x / PX, c.y / PX, c.w / PX, c.h / PX, x, y, w, h); ctx.restore();
+  return { h, k: w / c.w, at: (a, b) => [x + (a - c.x) * w / c.w, y + (b - c.y) * w / c.w] };
+}
+
+// Two ways to look at the town. A view turns metres into points on the canvas, and knows which faces can be seen.
+function tiltView(ox, oy, s, deg) {
+  const e = deg * Math.PI / 180, ky = Math.sin(e), kz = Math.cos(e);
+  return { P: p => [ox + p[0] * s, oy + p[1] * s * ky - p[2] * s * kz], sees: n => n[1] * kz + n[2] * ky > 1e-4, k: () => s, kz, height: HM * s * ky,
+    ground: (ctx, cv) => { ctx.save(); ctx.imageSmoothingQuality = "high"; ctx.transform(s * PX, 0, 0, s * ky * PX, ox, oy); ctx.drawImage(cv, 0, 0); ctx.restore(); } };
+}
+function turnedView(x, y, s, deg, cx, cy, yaw) {   // the same view, with the map turned around one point, which lands at x, y
+  const v = tiltView(0, 0, s, deg), c = Math.cos(yaw), q = Math.sin(yaw), ky = Math.sin(deg * Math.PI / 180), P = p => { const a = p[0] - cx, b = p[1] - cy, [m, n] = v.P([a * c - b * q, a * q + b * c, p[2]]); return [x + m, y + n]; };
+  return { ...v, P, sees: n => v.sees([n[0] * c - n[1] * q, n[0] * q + n[1] * c, n[2]]),
+    ground: (ctx, cv) => { ctx.save(); ctx.imageSmoothingQuality = "high"; ctx.translate(x, y); ctx.scale(s, s * ky); ctx.rotate(yaw); ctx.translate(-cx, -cy); ctx.scale(PX, PX); ctx.drawImage(cv, 0, 0); ctx.restore(); } };
+}
+function flyView(x, y, w, h, cam) {
+  const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch), X0 = x + w / 2, Y0 = y + h * cam.mid, f = cam.f;
+  const depth = (py, pz) => (cam.y - py) * cp + (cam.z - pz) * sp;
+  const groundY = sy => { const q = (Y0 - sy) / f, den = sp - q * cp; return den <= 1e-3 ? -1e9 : cam.y - cam.z * (cp + q * sp) / den; };   // which metre of the map a row of the picture shows
+  return { P: p => { const d = depth(p[1], p[2]); return [X0 + f * (p[0] - cam.x) / d, Y0 - f * ((cam.y - p[1]) * sp + (p[2] - cam.z) * cp) / d]; },
+    sees: (n, p) => n[0] * (cam.x - p[0]) + n[1] * (cam.y - p[1]) + n[2] * (cam.z - p[2]) > 0, k: (px, py) => f / depth(py, 0), kz: cp, groundY,
+    groundX: (sx, py) => cam.x + (sx - X0) * depth(py, 0) / f,
+    ground: (ctx, cv) => {
+      ctx.save(); ctx.imageSmoothingQuality = "medium";
+      for (let sy = Math.floor(y); sy < y + h; sy++) {
+        const a = groundY(sy), b = groundY(sy + 1); if (a < 0 || b > HM) continue;
+        const d = depth((a + b) / 2, 0), left = cam.x - (w / 2) * d / f, wide = w * d / f, r0 = clamp(a / PX, 0, H - 1), r1 = Math.min(H, Math.max(r0 + 1, b / PX));
+        const x0 = Math.max(0, left), x1 = Math.min(WM, left + wide); if (x1 <= x0) continue;
+        ctx.drawImage(cv, x0 / PX, r0, (x1 - x0) / PX, Math.max(0.5, Math.min(H - r0, r1 - r0)), x + (x0 - left) / wide * w, sy, (x1 - x0) / wide * w, 1.4);
+      }
+      ctx.restore();
+    } };
+}
+function drawFaces(ctx, view_, faces, o) {
+  const q = o || {};
+  for (const f of faces) {
+    if (!q.all && !view_.sees(f.n, f.p[0])) continue;
+    trace(ctx, f.p.map(view_.P)); ctx.fillStyle = q.alpha ? rgba(f.c, q.alpha) : rgb(f.c); ctx.fill();
+    if (f.k === "window" && !q.big) continue;
+    ctx.strokeStyle = f.k === "storey" ? "rgba(20,20,24,.28)" : "rgba(20,20,24,.5)"; ctx.lineWidth = q.big ? 1 : 0.5; ctx.stroke();
+  }
+}
+function drawTree(ctx, view_, t, tint, alpha) {
+  const [x, y] = view_.P([t.x, t.y, 0]), k = view_.k(t.x, t.y), v = k * view_.kz, c = tint ? t.photo : KINDS[t.kind].col, r = t.rad * k, h = t.h * v;
+  const lit = rgb(c.map(q => Math.min(255, q * 1.17))), dim = rgb(c.map(q => q * 0.83));
+  if (alpha != null) ctx.globalAlpha = alpha;
+  if (t.kind === 0) {
+    ctx.fillStyle = dim; trace(ctx, [[x - r, y - h * 0.1], [x + r, y - h * 0.1], [x, y - h]]); ctx.fill();
+    ctx.fillStyle = lit; trace(ctx, [[x - r, y - h * 0.1], [x + r * 0.05, y - h * 0.1], [x, y - h]]); ctx.fill();
+  } else {
+    const flat = t.kind === 2, ry = flat ? h * 0.2 : h * 0.4, cy = flat ? y - h * 0.8 : y - h * 0.58;
+    if (r > 2.5) { ctx.fillStyle = "rgb(84,66,50)"; ctx.fillRect(x - r * 0.09, cy, Math.max(1, r * 0.18), y - cy); }
+    ctx.fillStyle = dim; ctx.beginPath(); ctx.ellipse(x, cy, r, Math.max(ry, 0.8), 0, 0, 7); ctx.fill();
+    ctx.fillStyle = lit; ctx.beginPath(); ctx.ellipse(x - r * 0.2, cy - ry * 0.16, r * 0.72, Math.max(ry * 0.74, 0.6), 0, 0, 7); ctx.fill();
+  }
+  if (alpha != null) ctx.globalAlpha = 1;
+}
+// The town in one view: the picture as the ground, then buildings and trees from far to near.
+function drawTown(ctx, view_, cv, list, o) {
+  view_.ground(ctx, cv);
+  const items = [];
+  (list || []).forEach((b, k) => items.push({ y: b.cy, b, k }));
+  (o.trees || []).forEach(t => items.push({ y: t.y, t }));
+  items.sort((a, b) => a.y - b.y);
+  for (const q of items) {
+    if (q.b) { drawFaces(ctx, view_, mesh(q.b, o.stage == null ? 6 : o.stage)); if (o.after) o.after(q.b, q.k); }
+    else { let a = null; if (o.reach) { a = clamp((o.reach + 8 - (o.camY - q.t.y)) / 16, 0, 1); if (a <= 0) continue; if (a >= 1) a = null; } drawTree(ctx, view_, q.t, o.tint !== false, a); }
+  }
+}
+function within(poly, x, y) { let on = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) on = !on; } return on; }
+// Where each building's letter can stand: on its roof, at the spot nearest to the middle that nothing in front hides; null if all of it is hidden.
+function roofSpots(view_, list) {
+  const hull = list.map(b => mesh(b, 3).filter(f => view_.sees(f.n)).map(f => f.p.map(view_.P)));
+  return list.map((b, k) => {
+    const c = Math.cos(b.ang), s = Math.sin(b.ang); let best = null;
+    for (const u of [0, -0.22, 0.22, -0.4, 0.4]) for (const v of [0, -0.25, 0.25]) {
+      const [x, y] = view_.P([b.cx + u * b.L * c - v * b.D * s, b.cy + u * b.L * s + v * b.D * c, b.storeys * FLOOR + (b.roof === "flat" ? 0 : b.D * 0.2)]), far = Math.abs(u) + Math.abs(v);
+      if ((!best || far < best.far) && !hull.some((h, j) => list[j].cy > b.cy && j !== k && [[-4, -4], [4, -4], [-4, 4], [4, 4]].some(([p, q]) => h.some(f => within(f, x + p, y + q))))) best = { x, y, far };
+    }
+    return best;
+  });
+}
+// The chosen building: its edges, dashed where something in front may hide it, and its number on a stick.
+function pick(ctx, view_, b, name, lim) {
+  ctx.save(); ctx.lineJoin = "round";
+  for (const [c, w, d] of [[ONPIC.dark, 3.2, null], ["#7cc0ff", 1.6, [4, 3]]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.setLineDash(d || []); for (const f of mesh(b, 3)) if (view_.sees(f.n)) { trace(ctx, f.p.map(view_.P)); ctx.stroke(); } }
+  ctx.restore();
+  const [a, y] = view_.P([b.cx, b.cy, roofTop(b)]), o = { x0: lim.x0, x1: lim.x1, stroke: "#7cc0ff" };
+  const [cx, cy] = pickPlace(ctx, view_, b, name, lim);
+  seg(ctx, a, y, cx, cy, ONPIC.dark, 3.4); seg(ctx, a, y, cx, cy, "#7cc0ff", 1.6);
+  chip(ctx, name, cx, cy, o);
+}
+function pickPlace(ctx, view_, b, name, lim) {   // above the building if it is free there, or else beside or below it
+  const [a, y] = view_.P([b.cx, b.cy, roofTop(b)]), tries = [[0, -26], [-40, -20], [40, -20], [-46, 4], [46, 4], [-40, 24], [40, 24], [0, 34]].map(([p, q]) => [a + p, y + q]).filter(([p, q]) => q > lim.y0 + 10 && q < lim.y1 - 10 && p > lim.x0 + 16 && p < lim.x1 - 16);
+  const free = tries.find(([p, q]) => { const c = chipAt(ctx, name, p, q, lim); return !lim.spots.some(t => t && !clearOf(c, t.x, t.y)); });
+  return free || tries[0] || [a, y + 30];
+}
+const roofTop = b => b.storeys * FLOOR + (b.roof === "flat" ? 0 : b.D * 0.36);
+function clipTo(ctx, x, y, w, h, fn) { ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); fn(); ctx.restore(); }
+const none = (ctx, pal, D, x, y, w) => { y = para(ctx, "No building was found at this setting, so there is nothing to build here. Choose another setting in step 2.", x, y, w, { size: 13, color: pal.ink }) + 8; const w0 = Math.min(w, 620); return y + photoAt(ctx, canvasOf(D.world.pic), x + (w - w0) / 2, y, w0).h + 6; };
+
+// ---- Step 1: the photo ----
+function mPhoto(ctx, pal, D, P, x, y, w, narrow) {
+  const w0 = narrow ? w : 664, x0 = x + (w - w0) / 2, q = photoAt(ctx, canvasOf(D.world.pic), x0, y, w0), m = D.world.marks, B = D.world.B;
+  if (P.inside) B.forEach(b => halo(ctx, corners(b).map(c => q.at(...c)), b.hidden ? ONPIC.missed : ONPIC.found, narrow ? 1.2 : 1.6, b.hidden ? [4, 3] : null));
+  const lab = (s, at, dy) => { const [a, b] = q.at(...at); chip(ctx, s, a, b + (dy || 0), { x0: x0 + 3, x1: x0 + w0 - 3, size: narrow ? 11 : 11.5 }); };
+  lab("Wood", m.wood); lab("Pond", m.pond); lab("Cloud", m.cloud);
+  lab("Crop", [m.fieldX, m.upper ? HM - 22 : 22]); lab("Bare soil", [m.fieldX, m.upper ? 22 : HM - 22]);
+  const roof = B.filter(b => !b.hidden && b.L > 13 && Math.abs(b.cy - HM / 2) > 12).sort((a, b) => Math.abs(a.cx - WM / 2) - Math.abs(b.cx - WM / 2))[0] || B[0];
+  if (roof) lab("Roofs", [roof.cx, roof.cy]);
+  const rd = D.world.roads[2], t = 0.86; lab("Road", [lerp(rd.ax, rd.bx, t), lerp(rd.ay, rd.by, t)]);
+  y += q.h + 8;
+  const hid = B.filter(b => b.hidden).length;
+  return para(ctx, P.inside ? "The answer key: solid outlines are the " + plural(B.length - hid, "building") + " that can be seen" + (hid ? ", dashed yellow ones the " + plural(hid, "building") + " under the cloud" : "") + ". The later steps never read it, except to count mistakes."
+    : big(WM) + " by " + big(HM) + " metres, 50 cm to a pixel. Seen from straight above, a roof shows, but no wall, window or height.", x0, y, w0, { size: 12, color: pal.muted }) + 4;
+}
+
+// ---- Step 2: outlines ----
+const WHY = { small: "too small", large: "too large", shape: "no rectangle" };
+function mFind(ctx, pal, D, P, x, y, w, narrow) {
+  const w0 = narrow ? w : 620, x0 = x + (w - w0) / 2, f = D.find;
+  let cv = canvasOf(D.world.pic);
+  if (P.inside) cv = f.cv || (f.cv = (() => {
+    const c = document.createElement("canvas"); c.width = W; c.height = H; const im = new ImageData(W, H), d = im.data, by = f.areas.map(a => a.why);
+    const col = { "": [235, 238, 244], small: [120, 128, 142], large: [70, 92, 128], shape: [146, 110, 60] };
+    for (let i = 0, j = 0; i < N; i++, j += 4) { const q = f.lab[i] ? col[by[f.lab[i] - 1]] : [26, 29, 36], cut = f.lab[i] && by[f.lab[i] - 1] && ((i % W + Math.floor(i / W)) % 6 < 2) ? 0.6 : 1; d[j] = q[0] * cut; d[j + 1] = q[1] * cut; d[j + 2] = q[2] * cut; d[j + 3] = 255; }
+    c.getContext("2d").putImageData(im, 0, 0); return c;
+  })());
+  const q = photoAt(ctx, cv, x0, y, w0), lw = narrow ? 1.3 : 1.8;
+  D.world.B.forEach((b, k) => { if (!f.got.has(k) && !b.hidden) { halo(ctx, corners(b).map(c => q.at(...c)), ONPIC.missed, lw, [4, 3]); const [a, c] = q.at(b.cx, b.cy); T(ctx, "?", a, c + 0.5, { size: 13, bold: true, color: ONPIC.missed, align: "center", halo: ONPIC.dark }); } });
+  f.outlines.forEach(o => { const bad = o.truth < 0; halo(ctx, corners(o).map(c => q.at(...c)), bad ? ONPIC.wrong : P.inside ? "#7cc0ff" : ONPIC.found, lw); if (bad) { const [a, c] = q.at(o.cx, o.cy); cross(ctx, a, c, narrow ? 3 : 4.5, ONPIC.wrong, 2); } });
+  y += q.h + 7;
+  // the legend, with its counts
+  const seen = D.world.B.length - f.hidden, items = [
+    [c => { box(c, 0, 2, 20, 11, "#6d7c58", null); trace(c, [[3, 4], [17, 4], [17, 11], [3, 11]]); c.strokeStyle = P.inside ? "#7cc0ff" : "#fff"; c.lineWidth = 1.8; c.stroke(); }, "found: " + f.got.size + " of " + seen + " in sight"],
+    [c => { box(c, 0, 2, 20, 11, "#6d7c58", null); c.save(); c.setLineDash([3, 2]); trace(c, [[3, 4], [17, 4], [17, 11], [3, 11]]); c.strokeStyle = ONPIC.missed; c.lineWidth = 1.8; c.stroke(); c.restore(); }, "? missed: " + f.missed],
+    [c => { box(c, 0, 2, 20, 11, "#6d7c58", null); cross(c, 10, 7.5, 4, ONPIC.wrong, 2); }, "wrong outline: " + f.falseOnes]];
+  let cx = x0; const col = narrow ? w0 : w0 / 3;
+  for (const [fn, text] of items) { ctx.save(); ctx.translate(cx, y); fn(ctx); ctx.restore(); T(ctx, text, cx + 26, y + 8, { size: 12, color: pal.ink, max: col - 30 }); if (narrow) y += 17; else cx += col; }
+  if (!narrow) y += 20;
+  if (P.inside) { const n = k => f.areas.filter(a => a.why === k).length; y = para(ctx, "Bright: areas kept. Striped: areas thrown away, " + n("large") + " too large (blue), " + n("small") + " too small (grey), " + n("shape") + " not like a rectangle (brown).", x0, y, w0, { size: 12, color: pal.muted }); }
+  else y = para(ctx, "Under the cloud: " + plural(f.hidden, "building") + " that nothing on the photo gives away.", x0, y, w0, { size: 12, color: pal.muted });
+  return y + 4;
+}
+
+// ---- Step 3: facts of one building ----
+const dirText = o => { let d = Math.round(90 - o.ang * 180 / Math.PI); d = ((d % 180) + 180) % 180; return d + "°"; };   // 0° is up the picture
+function mFacts(ctx, pal, D, P, x, y, w, narrow) {
+  if (!D.sel) return none(ctx, pal, D, x, y, w);
+  const o = D.sel, gap = 14, wl = narrow ? w : 420, wr = narrow ? w : w - wl - gap, f = D.find, y0 = y;
+  let yl = head(ctx, pal, "The photo, with a ridge drawn on each roof", x, y, wl);
+  const q = photoAt(ctx, canvasOf(D.world.pic), x, yl, wl);
+  D.town.list.forEach((b, k) => {
+    const on = k === D.k, pts = corners(b).map(c => q.at(...c)); halo(ctx, pts, on ? "#7cc0ff" : ONPIC.found, on ? 2.6 : 1.1);
+    const c = Math.cos(b.ang), s = Math.sin(b.ang), e = b.roof === "hip" ? Math.max(0, b.L / 2 - b.D / 2) : b.L / 2, a1 = q.at(b.cx - c * e, b.cy - s * e), a2 = q.at(b.cx + c * e, b.cy + s * e);
+    if (b.roof !== "flat") seg(ctx, ...a1, ...a2, "#fff", 1.2);
+    if (b.roof === "hip") corners(b).forEach((p, i) => seg(ctx, ...q.at(...p), ...(i === 0 || i === 3 ? a1 : a2), "#fff", 0.9));
+  });
+  { const [a, b] = q.at(o.cx, o.cy - o.L / 2 - 5); chip(ctx, "Building " + (D.k + 1), a, b < yl + 10 ? q.at(o.cx, o.cy + o.L / 2 + 5)[1] : b, { x0: x + 2, x1: x + wl - 2 }); }
+  yl += q.h;
+  // the crop, turned so that the long side lies flat
+  const xr = narrow ? x : x + wl + gap; let yr = narrow ? yl + 12 : y;
+  yr = head(ctx, pal, "Building " + (D.k + 1) + " close up, turned", xr, yr, wr);
+  const ch = narrow ? 170 : q.h, k = Math.min((wr - 16) / (o.L + 3), (ch - 16) / (o.D + 3)), mx_ = xr + wr / 2, my = yr + ch / 2;
+  clipTo(ctx, xr, yr, wr, ch, () => {
+    ctx.save(); ctx.translate(mx_, my); ctx.rotate(-o.ang); ctx.scale(k * PX, k * PX); ctx.translate(-o.cx / PX, -o.cy / PX); ctx.imageSmoothingEnabled = false; ctx.drawImage(canvasOf(D.world.pic), 0, 0); 
+    if (P.inside) { const used = new Set(o.used); eachIn(o, i => { if (!used.has(i)) { ctx.fillStyle = "rgba(20,24,32,.72)"; ctx.fillRect(i % W, Math.floor(i / W), 1.03, 1.03); } }); }
+    ctx.restore();
+    const hw = o.L * k / 2, hh = o.D * k / 2; halo(ctx, [[mx_ - hw, my - hh], [mx_ + hw, my - hh], [mx_ + hw, my + hh], [mx_ - hw, my + hh]], "#7cc0ff", 2);
+    if (o.roof !== "flat") seg(ctx, mx_ - (o.roof === "hip" ? Math.max(0, hw - hh) : hw), my, mx_ + (o.roof === "hip" ? Math.max(0, hw - hh) : hw), my, "#fff", 1.6, [6, 4]);
+    chip(ctx, "brightness " + Math.round(o.m[0]), mx_, my - hh / 2); chip(ctx, "brightness " + Math.round(o.m[1]), mx_, my + hh / 2);
+  });
+  yr += ch; y = Math.max(yl, yr) + 8;
+  // the facts as a table
+  const st = D.st, rows = [
+    ["Outline", o.L.toFixed(1) + " × " + o.D.toFixed(1) + " m, direction " + dirText(o), "from the rectangle of step 2"],
+    ["Roof kind", ROOF_WORD[o.roof], "halves differ by " + Math.round(Math.abs(o.halves)) + ", ends by " + Math.round(o.ends) + " (limits " + FLAT_DIFF + " and " + END_DIFF + ")"],
+    ["Roof colour", o.col.join(", "), o.fromPhoto ? "mean of the brighter pixels, green left out" : "too few pixels left: a colour of the region instead", o.col],
+    ["Storeys", st.arrived[D.k] == null ? "no entry" : String(st.arrived[D.k]), "from a shared map: the photo has no heights"]];
+  const c1 = x + 86, c2 = narrow ? c1 : x + 312;
+  for (const [a, v, how, col] of rows) {
+    T(ctx, a, x, y + 9, { size: 12, color: pal.muted, max: 82 });
+    if (col) { box(ctx, c1, y + 3, 22, 12, rgb(col), pal.ink, 0.8, 2); T(ctx, v, c1 + 28, y + 9, { size: 12.5, bold: true, color: pal.ink }); } else T(ctx, v, c1, y + 9, { size: 12.5, bold: true, color: pal.ink, max: narrow ? w - 86 : 222 });
+    if (narrow) { y = para(ctx, how, c1, y + 17, w - 86, { size: 11.5, color: pal.muted }) + 4; } else { T(ctx, how, c2, y + 9, { size: 12, color: pal.muted, max: w - 312 }); y += 20; }
+    seg(ctx, x, y - 1, x + w, y - 1, pal.line);
+  }
+  const real = f.outlines.filter(q_ => q_.truth >= 0), right = real.filter(q_ => D.world.B[q_.truth].roof === q_.roof).length;
+  return para(ctx, (real.length ? "Roof kinds read right: " + right + " of the " + plural(real.length, "real building") + " found." : "") + (o.truth < 0 ? " This outline matches no building, and nothing in its facts says so." : "") + (P.inside ? " Darkened pixels aren't used for the colour." : ""), x, y + 6, w, { size: 12, color: pal.ink }) + 6;
+}
+
+// ---- Step 4: the wrong number ----
+function mCheck(ctx, pal, D, P, x, y, w, narrow) {
+  if (D.st.victim < 0) return none(ctx, pal, D, x, y, w);
+  const st = D.st, v = st.victim, raw = D.town.list.map((b, k) => ({ ...b, type: null, storeys: st.arrived[k] == null ? st.mid : st.arrived[k] })), good = D.town.list.map(b => ({ ...b, type: null }));
+  const ph = narrow ? 210 : 270, wS = narrow ? 0 : 118, gap = 10, wP = narrow ? w : (w - wS - gap * 2) / 2, me = raw[v], top = me.storeys * FLOOR;
+  const panel = (px, py, pw, title, list, hot) => {
+    py = head(ctx, pal, title, px, py, pw);
+    clipTo(ctx, px, py, pw, ph, () => {
+      ctx.fillStyle = pal.sky; ctx.fillRect(px, py, pw, ph);
+      const s = pw / 74, vw = tiltView(0, 0, s, 34), [a, b] = vw.P([me.cx, me.cy, 0]), ox = clamp(px + pw / 2 - a, px + pw - WM * s, px), oy = clamp(py + ph * 0.7 - b, py + ph - vw.height, py + ph * 0.36);
+      const view_ = tiltView(ox, oy, s, 34);
+      drawTown(ctx, view_, canvasOf(D.world.pic), list, { stage: 4 });
+      const q = list[v], pts = corners(q).map(c => view_.P([c[0], c[1], 0])); halo(ctx, pts, hot ? ONPIC.wrong : "#7cc0ff", 2);
+      const [ax, ay] = view_.P([q.cx, q.cy, roofTop(q)]), txt = plural(q.storeys, "storey") + (hot && ay < py + 8 ? ", " + big(q.storeys * FLOOR) + " m high ↑" : "");
+      const lab = { x0: px + 3, x1: px + pw - 3, stroke: hot ? ONPIC.wrong : "#7cc0ff" }, cy = clamp(ay - 12, py + 12, py + ph - 12), at = chipAt(ctx, txt, ax, cy, lab);
+      roofSpots(view_, list).forEach((t, k) => { if (t && k !== v && t.x > px + 7 && t.x < px + pw - 7 && t.y > py + 7 && t.y < py + ph - 7 && clearOf(at, t.x, t.y)) T(ctx, String(list[k].storeys), t.x, t.y, { size: 12, bold: true, color: "#fff", align: "center", halo: ONPIC.dark }); });
+      chip(ctx, txt, ax, cy, lab);
+    });
+    box(ctx, px, py, pw, ph, null, pal.line, 1, 0);
+    return py + ph;
+  };
+  const wrong = P.num !== st.right[v], y0 = y;
+  if (!narrow) {
+    let yy = head(ctx, pal, "To scale", x, y, wS);
+    clipTo(ctx, x, yy, wS, ph, () => {
+      ctx.fillStyle = pal.sky; ctx.fillRect(x, yy, wS, ph);
+      const s = Math.min((wS - 8) / WM, (ph - 14) / (Math.max(top, 30) * 0.83 + me.cy * 0.56)), gh = HM * s * Math.sin(34 * Math.PI / 180), view_ = tiltView(x + (wS - WM * s) / 2, yy + ph - gh - 4, s, 34);
+      const fine = s > 0.35; view_.ground(ctx, canvasOf(D.world.pic));
+      [...raw].sort((a, b) => a.cy - b.cy).forEach(b => drawFaces(ctx, view_, mesh(b, fine && b.storeys < 40 ? 3 : 1)));
+    });
+    box(ctx, x, yy, wS, ph, null, pal.line, 1, 0);
+  }
+  const xa = narrow ? x : x + wS + gap;
+  y = panel(xa, y, wP, "Built as it arrived", raw, wrong);
+  y = narrow ? panel(x, y + 10, wP, "Checked first", good, false) : panel(xa + wP + gap, y0, wP, "Checked first", good, false);
+  y += 10;
+  // every number that arrived, on one line (each step to the right multiplies)
+  y = head(ctx, pal, "All the numbers that arrived, and the limit", x, y, w);
+  const ax0 = x + 12, ax1 = x + w - 14, X = n => ax0 + (ax1 - ax0) * Math.log(n) / Math.log(250), base = y + 36, tally = new Map();
+  ctx.fillStyle = pal.soft; ctx.fillRect(X(P.limit + 0.5), y, ax1 + 8 - X(P.limit + 0.5), 36);
+  T(ctx, "refused", Math.min(ax1 + 4, Math.max(X(P.limit + 0.5) + 52, ax1 + 4)), y + 8, { size: 11.5, color: pal.muted, align: "right" });
+  seg(ctx, ax0 - 6, base, ax1 + 8, base, pal.muted);
+  seg(ctx, X(P.limit + 0.5), y - 2, X(P.limit + 0.5), base + 4, pal.warn, 2);
+  const count = new Map(); st.arrived.forEach(n => count.set(n, (count.get(n) || 0) + 1));
+  const up = Math.min(2.4, 24 / Math.max(1, ...count.values()));       // many equal numbers are stacked closer
+  st.arrived.forEach((n, k) => { if (n == null) return; const c = tally.get(n) || 0; tally.set(n, c + 1); const px = X(n), py = base - 5 - c * up;
+    if (k === v) return; ctx.beginPath(); ctx.arc(px, py, 3.2, 0, 7); ctx.fillStyle = st.refused[k] ? pal.warn : pal.accent; ctx.fill(); ctx.strokeStyle = pal.bg; ctx.lineWidth = 0.8; ctx.stroke(); });
+  { const px = X(P.num), c = tally.get(P.num) - 1 || 0, py = base - 9 - (c > 0 ? c * up + 4 : 0); trace(ctx, [[px, py - 6], [px + 6, py], [px, py + 6], [px - 6, py]]); ctx.fillStyle = pal.hot; ctx.fill(); ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.2; ctx.stroke(); }
+  for (const n of [1, 2, 3, 5, 10, 20, 50, 100, 200]) T(ctx, String(n), X(n), base + 10, { size: 11, color: pal.muted, align: "center" });
+  y = base + 20;
+  const other = st.refused.filter(Boolean).length - (st.refused[v] ? 1 : 0);
+  const s1 = !wrong ? "◆ This time the entry is right: " + P.num + " storeys." : st.refused[v] ? "◆ " + P.num + " is above the limit of " + P.limit + ". The middle number of the others, " + st.mid + ", is used instead" + (st.mid === st.right[v] ? "." : "; really it is " + st.right[v] + ".") : "◆ " + P.num + " is within the limit of " + P.limit + ", so it is built, although the house really has " + st.right[v] + ".";
+  return para(ctx, s1 + (other ? (st.refused[v] ? " The limit also refuses " : " The limit refuses ") + plural(other, "right number") + "." : " No right number is refused."), x, y, w, { size: 12, color: pal.ink }) + 6;
+}
+
+// ---- Step 5: types ----
+function mType(ctx, pal, D, P, x, y, w, narrow) {
+  if (!D.sel) return none(ctx, pal, D, x, y, w);
+  const cut = narrow ? { x0: D.world.flip ? WM - 178 : 56, w: 122 } : { x0: 0, w: WM }, s = w / cut.w, tall = Math.max(5, ...D.town.list.map(b => (roofTop(b) + 4) * 0.8 - b.cy * 0.6)) * s, view_ = tiltView(x - cut.x0 * s, y + Math.min(tall, 34), s, narrow ? 32 : 37), hT = Math.floor(Math.min(narrow ? 214 : 236, view_.height + Math.min(tall, 34)));
+  clipTo(ctx, x, y, w, hT, () => {
+    ctx.fillStyle = pal.sky; ctx.fillRect(x, y, w, hT);
+    drawTown(ctx, view_, canvasOf(D.world.pic), D.town.list, { stage: 4 });
+    const spots = roofSpots(view_, D.town.list).map((q, k) => (q && k !== D.k && q.y > y + 7 && q.y < y + hT - 7 && q.x > x + 7 && q.x < x + w - 7 ? q : null)), name = (D.k + 1) + ": " + TYPES[D.sel.type].tag;
+    const lim = { x0: x + 3, x1: x + w - 3, y0: y, y1: y + hT, spots }, at = chipAt(ctx, name, ...pickPlace(ctx, view_, D.sel, name, lim), lim);
+    spots.forEach((q, k) => { if (q && clearOf(at, q.x, q.y)) T(ctx, TYPES[D.town.list[k].type].tag, q.x, q.y, { size: narrow ? 11 : 13, bold: true, color: "#fff", align: "center", halo: ONPIC.dark }); });
+    pick(ctx, view_, D.sel, name, lim);
+  });
+  y += hT + 6;
+  const lists = REGIONS.map((_, r) => (r === P.region ? D.town.list : D.town.list.map((o, k) => decide(o, D.st.used[k], r, o.rolls)))), count = (r, t) => lists[r].filter(b => b.type === t).length;
+  const cName = x, cSt = narrow ? 0 : x + 122, cAr = narrow ? 0 : x + 208, cP = narrow ? x + 118 : x + 312, wP = narrow ? 92 : 118, cC = narrow ? x + 222 : x + 462, wC = (x + w - cC) / 3, area = D.sel.L * D.sel.D;
+  if (!narrow) box(ctx, x - 4, y - 1, cC - x - 8, 17 + 15 + TYPES.length * 14.6 + 4, pal.face, pal.line, 1, 5);
+  T(ctx, narrow ? "Building " + (D.k + 1) : "Building " + (D.k + 1) + ": " + plural(D.sel.storeys, "storey") + ", " + Math.round(area) + " m², " + ROOF_WORD[D.sel.roof] + " roof", x + (narrow ? 0 : 2), y + 8, { size: 12, bold: true, color: pal.ink, max: narrow ? 114 : cC - x - 16 });
+  T(ctx, narrow ? "Buildings by region" : "Buildings by type and region", cC, y + 8, { size: 12, bold: true, color: pal.ink, max: x + w - cC });
+  y += 17;
+  if (!narrow) { T(ctx, "storeys", cSt, y + 7, { size: 11, color: pal.muted }); T(ctx, "area, m²", cAr, y + 7, { size: 11, color: pal.muted }); }
+  T(ctx, "likelihood", cP, y + 7, { size: 11, color: pal.muted });
+  REGIONS.forEach((r, k) => T(ctx, r.short, cC + k * wC + 2, y + 7, { size: 11, bold: k === P.region, color: k === P.region ? pal.accent : pal.muted }));
+  y += 15;
+  const rh = 14.6;
+  ctx.fillStyle = pal.rowOn; ctx.fillRect(cC + P.region * wC - 3, y - 1, wC - 2, rh * TYPES.length + 2);
+  TYPES.forEach((t, k) => {
+    const q = D.sel.rows[k], out = q.p === 0, yy = y + k * rh, m = yy + rh / 2, mine = D.sel.type === k;
+    if (mine) box(ctx, x - 2, yy, (narrow ? cC - 8 : cC - 16) - x, rh, pal.rowOn, null, 0, 3);
+    T(ctx, t.tag, x + 2, m, { size: 12, bold: true, color: out ? pal.muted : pal.ink }); T(ctx, t.name, x + 17, m, { size: 12, bold: mine, color: out ? pal.muted : pal.ink, max: 98 });
+    if (!narrow) { T(ctx, (q.sOk ? "✓ " : "✗ ") + (t.s[0] === t.s[1] ? t.s[0] : t.s[0] + "–" + t.s[1]), cSt, m, { size: 11.5, color: q.sOk ? pal.ok : pal.warn }); T(ctx, (q.aOk ? "✓ " : "✗ ") + t.a[0] + "–" + t.a[1], cAr, m, { size: 11.5, color: q.aOk ? pal.ok : pal.warn }); }
+    if (out) T(ctx, "ruled out", cP, m, { size: 11, color: pal.muted }); else { ctx.fillStyle = mine ? pal.accent : pal.muted; ctx.fillRect(cP, m - 4, Math.max(1.5, (wP - (narrow ? 46 : 38)) * q.p), 8); T(ctx, pc(q.p) + (mine ? " ✓" : ""), cP + (wP - (narrow ? 46 : 38)) * q.p + 4, m, { size: 11.5, bold: mine, color: pal.ink }); }
+    REGIONS.forEach((r, j) => { const n = count(j, k), a = cC + j * wC + 2; if (!n) { T(ctx, "–", a, m, { size: 11.5, color: pal.muted }); return; } T(ctx, String(n), a, m, { size: 11.5, bold: j === P.region, color: pal.ink }); ctx.fillStyle = j === P.region ? pal.accent : pal.muted; ctx.fillRect(a + 17, m - 3.5, Math.min(wC - 26, n * (wC - 26) / Math.max(8, D.n * 0.7)), 7); });
+  });
+  return y + rh * TYPES.length + 8;
+}
+
+// ---- Step 6: the grammar ----
+function mBuild(ctx, pal, D, P, x, y, w, narrow) {
+  if (!D.sel) return none(ctx, pal, D, x, y, w);
+  const o = D.sel, wl = narrow ? w : 330, hl = narrow ? 220 : 262, y0 = y, st = P.stage, apart_ = st === 2;
+  y = head(ctx, pal, "Building " + (D.k + 1) + ": " + TYPES[o.type].name.toLowerCase() + ", " + plural(o.storeys, "storey"), x, y, wl);
+  clipTo(ctx, x, y, wl, hl, () => {
+    ctx.fillStyle = pal.sky; ctx.fillRect(x, y, wl, hl);
+    // seen from a corner, with the door's side on the left
+    const F0 = mesh({ ...o, storeys: 1 }, 1).filter(f => f.k === "side").sort((p, q) => q.n[1] - p.n[1])[0].n, yaw = Math.PI * 0.68 - Math.atan2(F0[1], F0[0]), top = o.storeys * FLOOR + (o.roof === "flat" ? 1 : o.D * 0.36 + 1.4) + 2.8;
+    const flat = turnedView(0, 0, 1, 32, o.cx, o.cy, yaw), pts = corners(o, 1.7).map(c => flat.P([c[0], c[1], 0])), wide = Math.max(...pts.map(p => p[0])), deep = Math.max(...pts.map(p => p[1])), tallK = top * flat.kz;
+    const s = Math.min((wl - 24) / (2 * wide), (hl - 34) / (tallK + deep * 2)), view_ = turnedView(x + wl / 2, y + hl - 24 - deep * s, s, 32, o.cx, o.cy, yaw);
+    view_.ground(ctx, canvasOf(D.world.pic));
+    const F = mesh(o, st);
+    if (!apart_) drawFaces(ctx, view_, F, { big: true });
+    else {                                                              // the parts, pulled away from each other
+      const g = 1.7, move = f => ({ ...f, p: f.p.map(p => [p[0] + (f.k === "side" ? f.n[0] * g : 0), p[1] + (f.k === "side" ? f.n[1] * g : 0), p[2] + (f.k === "top" ? 2.8 : 0)]) });
+      const M = F.map(move), back = M.filter(f => f.k === "side" && !view_.sees(f.n)), front = M.filter(f => f.k === "side" && view_.sees(f.n));
+      drawFaces(ctx, view_, M.filter(f => f.k === "bottom"), { all: true, big: true }); drawFaces(ctx, view_, back, { all: true, big: true, alpha: 0.75 }); drawFaces(ctx, view_, front, { big: true }); drawFaces(ctx, view_, M.filter(f => f.k === "top"), { big: true });
+      const mid = f => { const p = f.p.map(view_.P); return [p.reduce((a, q) => a + q[0], 0) / p.length, p.reduce((a, q) => a + q[1], 0) / p.length]; };
+      chip(ctx, "top", ...mid(M.find(f => f.k === "top"))); front.slice().sort((a, b) => mid(b)[1] - mid(a)[1]).slice(0, 1).forEach(f => chip(ctx, "sides", ...mid(f)));
+      const b = M.find(f => f.k === "bottom").p.map(view_.P).sort((p, q) => q[1] - p[1])[0]; seg(ctx, b[0], b[1] - 3, b[0], y + hl - 14, "#fff", 1.5); chip(ctx, "bottom", b[0], y + hl - 11);
+    }
+  });
+  box(ctx, x, y, wl, hl, null, pal.line, 1, 0);
+  let yr = narrow ? y + hl + 8 : y0; const xr = narrow ? x : x + wl + 16, wr = narrow ? w : w - wl - 16;
+  T(ctx, "The rules so far", xr, yr + 7, { size: 12, bold: true, color: pal.ink }); T(ctx, "faces", xr + wr, yr + 7, { size: 11.5, color: pal.muted, align: "right" }); yr += 18;
+  const rh = narrow ? 24 : 36;
+  STAGES.forEach((g, k) => {
+    const on = k === st, past = k <= st, m = yr + rh / 2;
+    if (on) box(ctx, xr - 4, yr + 1, wr + 8, rh - 3, pal.rowOn, pal.accent, 1.2, 5);
+    T(ctx, String(k), xr + 10, m, { size: 12, bold: true, color: past ? pal.accent : pal.muted, align: "center" });
+    if (narrow) T(ctx, g.rule, xr + 22, m, { size: 12, bold: on, color: past ? pal.ink : pal.muted, max: wr - 64 });
+    else { T(ctx, g.rule, xr + 24, m - 7, { size: 12.5, bold: on, color: past ? pal.ink : pal.muted, max: wr - 66 }); T(ctx, k === 6 ? "chimney, shutters, wall colour, doors, windows" : k === 0 ? "from step 2, on the photo" : "called " + g.word + (k >= 4 ? " in the patent" : k === 3 ? " in the sources" : " in the paper"), xr + 24, m + 8, { size: 11, color: pal.muted, max: wr - 66 }); }
+    if (past) T(ctx, big(mesh(o, k).length), xr + wr - 2, m, { size: 12, bold: on, color: pal.ink, align: "right" });
+    yr += rh;
+  });
+  y = Math.max(y + hl, yr) + 8;
+  const cut = narrow ? { x0: D.world.flip ? WM - 178 : 56, w: 122 } : { x0: 0, w: WM }, s = w / cut.w, hT = narrow ? 120 : 116, gh = HM * s * 0.5, view_ = tiltView(x - cut.x0 * s, clamp(y + hT * 0.66 - o.cy * s * 0.5, y + hT - gh, y + 14), s, 30);
+  clipTo(ctx, x, y, w, hT, () => { ctx.fillStyle = pal.sky; ctx.fillRect(x, y, w, hT); drawTown(ctx, view_, canvasOf(D.world.pic), D.town.list, { stage: st }); pick(ctx, view_, o, String(D.k + 1), { x0: x + 3, x1: x + w - 3, y0: y, y1: y + hT, spots: [{ x: x + 100, y: y + hT - 12 }, { x: x + 40, y: y + hT - 12 }, { x: x + 170, y: y + hT - 12 }] }); });
+  chip(ctx, "The same rules on every outline", x + 100, y + hT - 12, { x0: x + 3 });
+  return y + hT + 8;
+}
+
+// ---- Step 7: two machines ----
+function mTwo(ctx, pal, D, P, x, y, w, narrow) {
+  if (!D.sel) return none(ctx, pal, D, x, y, w);
+  const gap = 12, wp = narrow ? w : (w - gap) / 2, hp = narrow ? 172 : 238, seq = P.order === "queue";
+  const one = (px, py, title, list) => {
+    py = head(ctx, pal, title, px, py, wp);
+    clipTo(ctx, px, py, wp, hp, () => {
+      ctx.fillStyle = pal.sky; ctx.fillRect(px, py, wp, hp);
+      const c = { x0: D.world.flip ? WM - 178 : 56, w: 122 }, s = wp / c.w, e = narrow ? 30 : 40, view_ = tiltView(px - c.x0 * s, py + hp - HM * s * Math.sin(e * Math.PI / 180) + (narrow ? 8 : 16), s, e), marks = [];
+      drawTown(ctx, view_, canvasOf(D.world.pic), list, { after: (b, k) => { if (D.differ[k]) marks.push(view_.P([b.cx, b.cy, roofTop(b)])); } });
+      for (const m of marks) cross(ctx, m[0], m[1], 5, ONPIC.dark, 4.5); for (const m of marks) cross(ctx, m[0], m[1], 4.5, ONPIC.wrong, 2.2);
+    });
+    box(ctx, px, py, wp, hp, null, pal.line, 1, 0);
+    return py + hp;
+  };
+  const y0 = y; y = one(x, y, narrow ? "Machine A, from left to right" : "Machine A builds from left to right", D.A);
+  y = narrow ? one(x, y + 10, "Machine B, from right to left", D.Z) : one(x + wp + gap, y0, "Machine B builds from right to left", D.Z);
+  y += 8;
+  if (D.nDiffer) { cross(ctx, x + 7, y + 8, 4.5, pal.warn, 2.2); }
+  y = para(ctx, D.nDiffer ? D.nDiffer + " of " + D.n + " buildings came out different on the two machines." : "✓ " + (D.n === 1 ? "The only building" : "All " + D.n + " buildings") + " came out the same on both machines.", x + (D.nDiffer ? 20 : 0), y, w - 20, { size: 13, bold: true, color: D.nDiffer ? pal.warn : pal.ok }) + 6;
+  // bytes
+  const c = narrow ? [x, x + 92, x + 186, x + w] : [x, x + 220, x + 400, x + w], hdr = narrow ? ["What is sent", "a building", "this town", "the paper"] : ["What is sent", "for one building here", "for this town", "for one building in the paper"];
+  hdr.forEach((s, k) => T(ctx, s, k === 3 ? c[3] : c[k], y + 8, { size: narrow ? 11 : 11.5, color: pal.muted, align: k === 3 ? "right" : "left" })); y += 18; seg(ctx, x, y, x + w, y, pal.line); y += 3;
+  const row = (a, b, c_, d, strong) => { [a, b, c_, d].forEach((s, k) => T(ctx, s, k === 3 ? c[3] : c[k], y + 10, { size: narrow ? 11.5 : 12.5, bold: strong && k < 3, color: pal.ink, align: k === 3 ? "right" : "left", max: k === 0 ? c[1] - c[0] - 4 : null })); y += 21; seg(ctx, x, y, x + w, y, pal.line); y += 1; };
+  row(narrow ? "The facts" : "The facts of step 3", FACT_BYTES + " bytes", big(D.factBytes) + " bytes", narrow ? "about 100" : "about 100 bytes", true);
+  row(narrow ? "A plain mesh" : "A plain mesh of its faces", big(D.meshBytes / D.n) + " bytes", big(D.meshBytes) + " bytes", narrow ? "over 200,000" : "over 200,000 bytes", true);
+  row(narrow ? "Compressed" : "A compressed mesh", "not made", "not made", narrow ? "about 30,000" : "about 30,000 bytes", false);
+  y += 6;
+  if (P.inside && !narrow) { const o = D.sel, z = D.k; return para(ctx, "Building " + (z + 1) + ", the six numbers it drew: A " + D.A[z].rolls.map(v => v.toFixed(2)).join(" ") + ", B " + D.Z[z].rolls.map(v => v.toFixed(2)).join(" "), x, y, w, { size: 11.5, color: pal.muted }) + 4; }
+  return para(ctx, "Here the mesh is " + big(D.meshBytes / D.factBytes) + " times as big as the facts.", x, y, w, { size: 12, color: pal.ink }) + 6;
+}
+
+// ---- Step 8: trees ----
+function mTrees(ctx, pal, D, P, x, y, w, narrow) {
+  const gap = 12, wp = narrow ? w : (w - gap) / 2, cw = 86, chM = narrow ? 62 : 76, m = D.world.marks, x0 = D.world.flip ? WM - cw : 0, cy = clamp(m.pond[1] - chM / 2, 0, HM - chM), crop = { x: x0, y: cy, w: cw, h: chM };
+  let cv = canvasOf(D.world.pic);
+  if (P.inside) cv = D.read.mask.cv || (D.read.mask.cv = (() => { const c = document.createElement("canvas"); c.width = W; c.height = H; const im = new ImageData(W, H), d = im.data, M = D.read.mask.m; for (let i = 0, j = 0; i < N; i++, j += 4) { const wet = D.world.water[i], on = M[i], q = on ? (wet ? [196, 92, 84] : [96, 150, 92]) : wet ? [60, 88, 120] : [34, 37, 44]; d[j] = q[0]; d[j + 1] = q[1]; d[j + 2] = q[2]; d[j + 3] = 255; } c.getContext("2d").putImageData(im, 0, 0); return c; })());
+  const one = (px, py, title, set, sq) => {
+    py = head(ctx, pal, title, px, py, wp); let h = 0;
+    clipTo(ctx, px, py, wp, wp * chM / cw, () => {
+      const q = photoAt(ctx, cv, px, py, wp, crop); h = q.h; const inside = (a, b) => a > x0 - 3 && a < x0 + cw + 3 && b > cy - 3 && b < cy + chM + 3;
+      if (!P.inside) { ctx.fillStyle = "rgba(12,14,18,.38)"; ctx.fillRect(px, py, wp, h); }
+      if (P.inside) for (const c of sq.list) { if (!inside(c.x + 5, c.y + 5)) continue; const [a, b] = q.at(c.x, c.y); ctx.strokeStyle = "rgba(255,255,255,.6)"; ctx.lineWidth = 1; ctx.strokeRect(a, b, SQUARE * q.k, SQUARE * q.k); }
+      for (const t of set.trees) if (inside(t.x, t.y)) { const [a, b] = q.at(t.x, t.y); ctx.beginPath(); ctx.arc(a, b, Math.max(2.4, Math.min(1.5, D.gapR) * q.k), 0, 7); ctx.fillStyle = "rgb(150,214,120)"; ctx.fill(); ctx.strokeStyle = "rgba(10,26,10,.9)"; ctx.lineWidth = 1; ctx.stroke(); }
+      for (const [a0, b0] of set.wet) if (inside(a0, b0)) { const [a, b] = q.at(a0, b0); cross(ctx, a, b, 4, ONPIC.dark, 4); cross(ctx, a, b, 3.6, ONPIC.wrong, 2); }
+      if (P.inside) for (const c of sq.list) { if (!inside(c.x + 5, c.y + 5)) continue; const [a, b] = q.at(c.x + SQUARE / 2, c.y + SQUARE / 2); if (a > px + 10 && a < px + wp - 10 && b > py + 9 && b < py + h - 9) T(ctx, String(c.n), a, b, { size: 14, bold: true, color: "#fff", align: "center", halo: "rgba(8,10,14,.9)" }); }
+    });
+    box(ctx, px, py, wp, h, null, pal.line, 1, 0);
+    py = para(ctx, sq.list.length ? sq.min + " to " + sq.max + " trees in each square of 10 m" : "No whole square of 10 m is wood here", px, py + h + 6, wp, { size: 13, bold: true, color: pal.ink });
+    return para(ctx, plural(set.trees.length, "tree") + " planted on the whole photo; " + plural(set.wet.length, "point") + " refused in water (✗).", px, py + 1, wp, { size: 12, color: pal.muted });
+  };
+  const y0 = y; y = one(x, y, "Points of a Halton sequence", D.wood, D.sq);
+  y = Math.max(y, narrow ? one(x, y + 10, "Plain random points", D.plain, D.sqPlain) : one(x + wp + gap, y0, "Plain random points", D.plain, D.sqPlain));
+  return para(ctx, (P.inside ? "Green: the tree mask, read from the photo. Red: mask that lies in water. Each white square is 10 m wide, with its count." : big(D.wood.n) + " points on the whole photo, wood or not, in both pictures. Only those on the tree mask become trees."), x, y + 5, w, { size: 12, color: pal.muted }) + 6;
+}
+
+// ---- Step 9: the trees' colours, near and far ----
+const FLY = { z: 31, y: HM + 27, pitch: 0.455 };
+function offscreen(key, w, h) { const c = offscreen[key] || (offscreen[key] = document.createElement("canvas")); c.width = w; c.height = h; return c.getContext("2d", { willReadFrequently: true }); }
+function mTint(ctx, pal, D, P, x, y, w, narrow) {
+  const h = narrow ? 210 : 282, cam = { ...FLY, x: D.world.mx(narrow ? 46 : 56), f: narrow ? 330 : 540, mid: narrow ? 0.5 : 0.5 }, view_ = flyView(0, 0, w, h, cam), photo = canvasOf(D.world.pic), out = {};
+  const modes = [["photo", null], ["tint", true], ["list", false]];
+  for (const [name, tint] of modes) {
+    const c = offscreen(name, Math.round(w), h); c.fillStyle = pal.sky; c.fillRect(0, 0, w, h);
+    if (tint === null) view_.ground(c, photo); else drawTown(c, view_, photo, tint === P.tint ? D.town.list : null, { trees: D.wood.trees, tint, reach: P.dist, camY: cam.y });
+    out[name] = c.getImageData(0, 0, Math.round(w), h).data;
+  }
+  // mean colour of the wood, for bands of distance
+  const from = 40, step = 15, bands = Array.from({ length: 7 }, () => ({ n: 0, photo: [0, 0, 0], tint: [0, 0, 0], list: [0, 0, 0] })), RW = Math.round(w);
+  for (let sy = 0; sy < h; sy += 2) {
+    const gy = view_.groundY(sy + 0.5); if (gy < 0 || gy >= HM) continue; const d = cam.y - gy, k = Math.floor((d - from) / step); if (k < 0 || k > 6) continue;
+    for (let sx = 1; sx < RW; sx += 3) { const gx = view_.groundX(sx + 0.5, gy); if (gx < 0 || gx >= WM) continue; const i = pixelAt(gx, gy); if (!D.world.wood[i] || D.world.cloud[i] > 0.02) continue; const b = bands[k], j = (sy * RW + sx) * 4; b.n++; for (const [name] of modes) for (let q = 0; q < 3; q++) b[name][q] += out[name][j + q]; }
+  }
+  const list = bands.map((b, k) => ({ d0: from + k * step, d1: from + (k + 1) * step, n: b.n, photo: b.photo.map(v => v / b.n), tint: b.tint.map(v => v / b.n), list: b.list.map(v => v / b.n) })).filter(b => b.n > 60);
+  const off = (b, k) => (Math.abs(b[k][0] - b.photo[0]) + Math.abs(b[k][1] - b.photo[1]) + Math.abs(b[k][2] - b.photo[2])) / 3;
+  D.bands = list.map(b => ({ ...b, offTint: off(b, "tint"), offList: off(b, "list") }));
+  const inReach = D.bands.filter(b => b.d1 <= P.dist), mean = k => (inReach.length ? inReach.reduce((s, b) => s + b[k], 0) / inReach.length : null);
+  D.offTint = mean("offTint"); D.offList = mean("offList");
+  ctx.drawImage(offscreen[P.tint ? "tint" : "list"], x, y);
+  // the line where the trees end
+  const edgeY = (() => { let best = null; for (let sy = 0; sy < h; sy++) { const d = cam.y - view_.groundY(sy + 0.5); if (d <= P.dist && d > 0) { best = sy; break; } } return best; })();
+  D.ends = edgeY != null && edgeY > 14 && P.dist < cam.y - 4;
+  if (D.ends) { for (const a of [0, 1]) seg(ctx, x + (a ? w - 16 : 0), y + edgeY, x + (a ? w : 16), y + edgeY, "#ffffff", 2.5); chip(ctx, narrow ? "photo only beyond " + P.dist + " m" : "beyond " + P.dist + " m: only the photo", x + w - 90, y + edgeY - 13, { x1: x + w - 3 }); }
+  else chip(ctx, "trees all the way", x + w - 60, y + 14, { x1: x + w - 3 });
+  chip(ctx, P.tint ? "each tree has the photo's colour under it" : "each kind of tree has one colour", x + 10, y + h - 14, { x0: x + 3 });
+  y += h + 9;
+  y = head(ctx, pal, narrow ? "Mean colour of the wood, by distance" : "Mean colour of the wood in the picture, by distance", x, y, w);
+  const c0 = x + (narrow ? 98 : 208), cw = (x + w - c0) / Math.max(1, D.bands.length), rows = [[narrow ? "photo alone" : "The photo alone", "photo", null], [narrow ? "photo's colour" : "Trees, colour from the photo", "tint", "offTint"], [narrow ? "one per kind" : "Trees, one colour per kind", "list", "offList"]];
+  D.bands.forEach((b, k) => T(ctx, narrow ? String(b.d0) : b.d0 + "–" + b.d1 + " m", c0 + (k + 0.5) * cw, y + 6, { size: 11, color: pal.muted, align: "center" })); if (narrow) T(ctx, "from, m", x, y + 6, { size: 11, color: pal.muted }); y += 15;
+  for (const [name, key, o] of rows) {
+    const on = (name === "tint" && P.tint) || (name === "list" && !P.tint);
+    T(ctx, name, x, y + 11, { size: 12, bold: on, color: pal.ink, max: c0 - x - 4 });
+    D.bands.forEach((b, k) => { const a = c0 + k * cw; ctx.fillStyle = rgb(b[key]); ctx.fillRect(a + 1, y, cw - 2, 22); if (o) { const v = b[o]; T(ctx, v < 0.5 ? "<1" : String(Math.round(v)), a + cw / 2, y + 11.5, { size: 12, bold: true, color: "#fff", align: "center", halo: "rgba(0,0,0,.7)" }); } });
+    y += 24;
+  }
+  return para(ctx, "Numbers: how far the colour is from the photo's, on a scale from 0 to 255.", x, y + 3, w, { size: 12, color: pal.muted }) + 6;
+}
+
+// ---- Step 10: the hole under the cloud ----
+function mCloud(ctx, pal, D, P, x, y, w, narrow) {
+  const g = D.guess, gap = 8, w3 = (w - gap * 2) / 3;
+  if (!g.made.cv) canvasOf(g.made, i => (g.d[i] <= (EDGE_M + Math.max(P.blend, 0)) / PX + 1 ? 255 : 0));
+  const share = g.shareCv || (g.shareCv = (() => { const c = document.createElement("canvas"); c.width = W; c.height = H; const im = new ImageData(W, H), d = im.data; for (let i = 0, j = 0; i < N; i++, j += 4) { const v = 28 + 215 * g.alpha[i]; d[j] = d[j + 1] = d[j + 2] = v; d[j + 3] = 255; } c.getContext("2d").putImageData(im, 0, 0); return c; })());
+  const names = narrow ? ["Photo", P.inside ? "Share" : "Stand-in", "Blended"] : ["The photo as it is", P.inside ? "Share of the stand-in" : "The stand-in", "The two, blended"];
+  let h3 = 0;
+  names.forEach((s, k) => { const px = x + k * (w3 + gap), py = head(ctx, pal, s, px, y, w3); ctx.fillStyle = pal.soft; ctx.fillRect(px, py, w3, w3 * HM / WM); const q = photoAt(ctx, k === 0 ? canvasOf(D.world.pic) : k === 2 ? canvasOf(g.blended) : P.inside ? share : canvasOf(g.made), px, py, w3); h3 = q.h; box(ctx, px, py, w3, q.h, null, pal.line, 1, 0); });
+  y += 18 + h3 + 9;
+  const wp = narrow ? w : (w - 12) / 2, hp = narrow ? 164 : 178, m = D.world.marks.cloud, cw = 104;
+  const one = (px, py, title, list, trees, cv, lines) => {
+    py = head(ctx, pal, title, px, py, wp);
+    clipTo(ctx, px, py, wp, hp, () => {
+      ctx.fillStyle = pal.sky; ctx.fillRect(px, py, wp, hp);
+      const s = wp / cw, e = 36, ky = Math.sin(e * Math.PI / 180), x0 = clamp(m[0] - cw / 2, 0, WM - cw), oy = clamp(py + hp * 0.56 - m[1] * s * ky, py + hp - HM * s * ky, py + 26), view_ = tiltView(px - x0 * s, oy, s, e);
+      drawTown(ctx, view_, cv, list, { trees, tint: P.tint });
+      D.world.B.forEach((b, k) => { if (!b.hidden) return; const c = corners(b).map(q => view_.P([q[0], q[1], 0])); halo(ctx, c, ONPIC.missed, 1.6, [4, 3]); const [a, b2] = view_.P([b.cx, b.cy, 0]); T(ctx, "?", a, b2, { size: 14, bold: true, color: ONPIC.missed, align: "center", halo: ONPIC.dark }); });
+    });
+    box(ctx, px, py, wp, hp, null, pal.line, 1, 0); py += hp + 5;
+    for (const t of lines) py = para(ctx, t, px, py, wp, { size: 12, color: pal.ink }) + 1;
+    return py;
+  };
+  const f1 = D.find, f2 = D.read2.find, seen = D.world.B.length, y0 = y;
+  const l = (u, f) => ["Trees under the cloud: " + u + ", really " + D.really, "Buildings: " + f.got.size + " of " + seen + ", and " + plural(f.falseOnes, "wrong outline")];
+  y = one(x, y, "Built from the photo as it is", D.town.list, D.wood.trees, canvasOf(D.world.pic), l(D.under1, f1));
+  y = narrow ? one(x, y + 8, "Built from the blend", D.town2.list, D.wood2.trees, canvasOf(g.blended), l(D.under2, f2)) : one(x + wp + 12, y0, "Built from the blend", D.town2.list, D.wood2.trees, canvasOf(g.blended), l(D.under2, f2));
+  const lost = D.world.B.filter((b, k) => b.hidden && !f2.got.has(k)).length;
+  return para(ctx, lost ? "?: " + (lost === 1 ? "a house" : lost + " houses") + " under the cloud that no picture and no map here gives away." : "No building lies wholly under the cloud with this seed.", x, y + 2, w, { size: 12, color: pal.muted }) + 5;
+}
+
+const MAIN = [mPhoto, mFind, mFacts, mCheck, mType, mBuild, mTwo, mTrees, mTint, mCloud];
+const WIDE_H = 450;
+function draw(canvas, P, o) {
+  const t1 = performance.now(), pal = palette(), narrow = !!o.narrow, width = narrow ? 372 : 700, s = P.step, D = derive(P), pad = narrow ? 6 : 10;
+  D.gapR = Math.sqrt(1e4 / P.density) * 0.36;
+  const go = ctx => {
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const more = s >= S.TYPE && s !== S.TINT && s !== S.TREES ? " · " + REGIONS[P.region].name : "";
+    T(ctx, "Seed “" + P.seed + "”" + more, pad, 13, { size: 12, bold: true, color: pal.ink, max: width * 0.68 });
+    T(ctx, "step " + (s + 1) + " of " + STEPS.length, width - pad, 13, { size: 12, color: pal.muted, align: "right", max: width * 0.28 });
+    return MAIN[s](ctx, pal, D, P, pad, 26, width - 2 * pad, narrow);
+  };
+  canvas.width = width; canvas.height = narrow ? 1500 : WIDE_H;
+  const height = go(canvas.getContext("2d"));
+  if (narrow) { canvas.height = Math.ceil(clamp(height + 6, 200, 1500)); go(canvas.getContext("2d")); }   // measured once, then drawn at its own height
+  return { D, ms: performance.now() - t1, bottom: height };
+}
+function drawMini(canvas, P) {
+  const world = worldOf(P.seed), read = readOf(world, P.strict, null), town = townOf(world, read, P), pal = palette(), ctx = canvas.getContext("2d");
+  canvas.width = 330; canvas.height = 150; ctx.fillStyle = pal.sky; ctx.fillRect(0, 0, 330, 150);
+  const view_ = tiltView(0, 28, 1.5, 40);
+  drawTown(ctx, view_, canvasOf(world.pic), town.list, { trees: plant(world, read.pic, read.mask, P.density, P.region, false).trees, tint: true });
+  return { found: read.find.got.size, seen: world.B.filter(b => !b.hidden).length };
+}
+
+// ---------------------------------------------------------------------------
+// Steps: a short name, a title, one sentence for the compact view, and the full text. All of them follow the current state.
+// ---------------------------------------------------------------------------
+const wrongNow = (D, P) => D.st.victim >= 0 && P.num !== D.st.right[D.st.victim];
+const caught = (D, P) => D.st.victim >= 0 && D.st.refused[D.st.victim];
+const STEPS = [
+  ["Photo", "The photo from above", () => "Everything that follows is read from this picture and a few simple maps.",
+    () => "This is the input: a picture taken from straight above, painted here by code from the seed. It has the faults of a real one: trees hang over roofs, bare soil has the colour of a roof, and a cloud hides a part. The paper gives 50 cm per pixel for the satellite images it usually starts from, and so does this one. Look for what it can't tell you: walls, windows, and heights."],
+  ["Outlines", "Find the outlines of the buildings", () => "Pixels with a roof's colour are joined into areas, and a rectangle is fitted to each.",
+    (D, P) => "The real system finds buildings with trained models. Here a simple rule replaces them: test each pixel's colour, join neighbours into areas, throw away areas of the wrong size or shape, and fit a rectangle to the rest. Strict settings miss roofs, and loose ones take bare ground or a cloud's edge for a roof. At this setting it finds " + D.find.got.size + " of " + (D.world.B.length - D.find.hidden) + " buildings in sight and adds " + plural(D.find.falseOnes, "wrong outline") + ", and every later step builds on that."],
+  ["Roofs", "Read each roof, and look up the storeys", () => "The two halves of a ridge roof catch the light differently, so the photo gives its kind.",
+    () => "For each outline, the paper names roof type, colour, direction and height. Here the light gives the kind of roof: on a ridge roof one half is brighter, on a hipped roof the ends differ too, and a flat roof is even. The colour is the mean of the brighter pixels, with green left out, a shorter form of the patent's rule. The photo has no heights, so the storeys come from an invented shared map."],
+  ["Check", "Check a number before you build from it",
+    (D, P) => (D.st.victim < 0 ? "No building was found to check." : !wrongNow(D, P) ? "The entry for this house is right this time." : "A " + wordFor(D.st.right[D.st.victim]) + "-storey house arrives with " + plural(P.num, "storey") + ", and " + (caught(D, P) ? "a simple limit refuses the number." : "the limit lets it through.")),
+    (D, P) => "In 2020, players of the game found a tower in a low suburb, because a shared map listed a building with 212 storeys instead of two. No source says whether the game checks such numbers; here, a check of this page's own refuses every number above a limit and uses the middle number of the other buildings instead. " + (D.st.victim < 0 ? "At this setting of step 2 there is no building to check." : !wrongNow(D, P) ? "Right now the number is correct." : caught(D, P) ? "Now try 5: a wrong number that could be true passes." : "A wrong number that could be true passes, as you see.") + " A lower limit catches more, but refuses the right numbers of high buildings too."],
+  ["Type", "Choose a type for each outline", (D, P) => "The same outlines in " + REGIONS[P.region].name + ": odds from the region, limits from the facts.",
+    (D, P) => "The photo doesn't say what kind of building it shows. As in the paper, the region sets how common each type is, limits on storeys and area rule types out (“no 3-story skyscrapers or 100-floor bungalows”), and a random number picks among the rest. The roofs keep the colour and kind of the photo in every region. The limits don't replace step 4: with 212 storeys, only the tower would be left."],
+  ["Build", "Build it by splitting", (D, P) => "Rule " + P.stage + " of 6: " + STAGES[P.stage].rule.charAt(0).toLowerCase() + STAGES[P.stage].rule.slice(1) + ".",
+    () => "A shape grammar turns the facts into a building. Pull the outline up to a block, split the block into top, sides and bottom, drop the bottom, and go on splitting the rest: a roof on the top, storeys on the sides, windows on the storeys. The rules name no size of a building, so one set of rules fits every outline of its type. Slide through the rules and watch the number of faces grow."],
+  ["Machines", "Two machines build from the same facts",
+    (D, P) => (P.order === "place" ? "Each building's random choices start from its position, so the order doesn't matter." : D.nDiffer ? "All choices come from one running sequence, so the order of building changes them." : "All choices come from one running sequence."),
+    (D, P) => "In the paper's system the finished mesh is never sent: each machine gets the facts and runs the rules itself, and must end up with the same town. The paper starts a building's random choices from its position on the globe. The other way, drawing them one after another from one sequence, only works if every machine builds in the same order. Here the two build in opposite orders, and " + (D.nDiffer ? D.nDiffer + " of " + D.n + " buildings differ." : "no building differs.")],
+  ["Trees", "Plant trees where the photo shows them", (D) => (D.sq.list.length && D.sq.sd < D.sqPlain.sd ? "Points of a Halton sequence spread more evenly than random ones, at the same density." : "Points of a Halton sequence next to random ones, at the same density."),
+    (D) => "A mask says where the photo shows trees: in the slides machine learning makes it ahead of time, and here it is a test for dark green. The game takes points from a Halton sequence, a fixed list of positions that stays even however much of it you use, so the density can be changed while drawing. " + (D.sq.list.length ? "The squares of 10 m that are all wood get " + D.sq.min + " to " + D.sq.max + " trees each this way, and " + D.sqPlain.min + " to " + D.sqPlain.max + " with random points. " : "") + "The mask takes green water at the bank for trees, so a map of the water refuses those points."],
+  ["Colour", "A tree's colour: from the photo, or one for each kind", (D, P) => (!D.ends ? "With this distance, trees are drawn all the way" + (P.tint ? ", in the photo's colours." : ", in one colour for each kind.") : P.tint ? "Trees take the photo's colour under them, so it is hard to see where they end." : "With one colour for each kind, you can see where the trees end and the photo goes on."),
+    (D, P) => "The view is now from " + FLY.z + " m up, at the edge of the photo, and trees are only drawn up to a distance; beyond it, only the photo is left. When each tree takes the colour of the photo under it, the wood hardly changes its colour across that line: in the words of the slides, the trees “fade out naturally to the aerial”. Turn this " + (P.tint ? "off" : "on") + " to compare; the strip measures both ways. A tree also takes over the photo's faults, such as the white of a cloud."],
+  ["Cloud", "A stand-in where the photo has a hole", () => "Paint a guess for the part under the cloud, blend it in, and read the blend.",
+    (D, P) => "The slides ask for an artificial picture where the real one is missing or bad, blended with the real one; how it is made they don't say. Here it is copied from clear parts of the photo, guided by a coarse map of wood, town and fields. Here the search for roofs and trees then reads the blend (in the slides, the ground and the trees' colours do), and doesn't need to know which part is a guess: " + D.under2 + (D.under2 === 1 ? " tree stands" : " trees stand") + " under the cloud instead of " + D.under1 + ". But a guess finds no houses, and a wide blend paints over good photo."],
+];
+
+// ---------------------------------------------------------------------------
+// Side panel: legend and inside
+// ---------------------------------------------------------------------------
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0 inside, from 1 in the address
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 56; c.height = 36; c.style.width = "28px"; c.style.height = "18px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2);
+  draw_(ctx, pal);
+  li.append(c, el("span", text));
+  return li;
+}
+function renderSide(D) {
+  const box_ = $("side"), s = state.step, P = state, W_ = D.world;
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend"), add = (fn, text) => lg.append(legendItem(fn, text));
+  const sw = c => ctx => box(ctx, 3, 3, 22, 12, c, "rgba(120,120,120,.6)", 1, 2), rect = (c, dash) => ctx => { box(ctx, 0, 0, 28, 18, "#6d7c58", null, 0, 2); halo(ctx, [[6, 5], [22, 5], [22, 13], [6, 13]], c, 1.8, dash); };
+  const x_ = ctx => { box(ctx, 0, 0, 28, 18, "#6d7c58", null, 0, 2); cross(ctx, 14, 9, 4.5, ONPIC.wrong, 2.2); };
+  if (s === S.PHOTO) { add(sw("rgb(74,104,50)"), "Wood and garden trees"); add(sw("rgb(137,152,95)"), "Grass"); add(sw("rgb(152,146,134)"), "Road"); add(sw("rgb(160,132,93)"), "Bare soil"); add(sw("rgb(176,173,98)"), "Crop"); add(sw("rgb(58,86,88)"), "Water"); if (P.inside) { add(rect("#fff"), "A real building"); add(rect(ONPIC.missed, [3, 2]), "Hidden by the cloud"); } }
+  if (s === S.FIND) { add(rect(P.inside ? "#7cc0ff" : "#fff"), "Outline found"); add(rect(ONPIC.missed, [3, 2]), "Building missed"); add(x_, "Wrong outline: it matches no building"); }
+  if (s === S.FACTS) { add(rect("#fff"), "Outline, with its ridge"); add(rect("#7cc0ff"), "The building chosen"); }
+  if (s === S.CHECK) { add(ctx => { ctx.beginPath(); ctx.arc(14, 9, 4, 0, 7); ctx.fillStyle = palette().accent; ctx.fill(); }, "A number that is used"); add(ctx => { ctx.beginPath(); ctx.arc(14, 9, 4, 0, 7); ctx.fillStyle = palette().warn; ctx.fill(); }, "A number refused"); add(ctx => { trace(ctx, [[14, 3], [20, 9], [14, 15], [8, 9]]); ctx.fillStyle = palette().hot; ctx.fill(); ctx.strokeStyle = palette().ink; ctx.stroke(); }, "The number you set"); }
+  if (s === S.TYPE) TYPES.forEach(t => add(ctx => { box(ctx, 3, 2, 22, 14, rgb(t.walls[0]), "rgba(120,120,120,.6)", 1, 2); T(ctx, t.tag, 14, 9.5, { size: 11, bold: true, color: "#fff", align: "center", halo: ONPIC.dark }); }, t.name));
+  if (s === S.BUILD) { add(sw("rgb(120,164,214)"), "Top"); add(sw("rgb(232,176,84)"), "Sides"); add(sw("rgb(120,120,124)"), "Bottom"); add(rect("#7cc0ff"), "The building chosen"); }
+  if (s === S.TWO) add(x_, "Not the same on both machines");
+  if (s === S.TREES) { add(ctx => { ctx.beginPath(); ctx.arc(14, 9, 5, 0, 7); ctx.fillStyle = "rgb(150,214,120)"; ctx.fill(); ctx.strokeStyle = "rgba(10,26,10,.9)"; ctx.stroke(); }, "A tree"); add(x_, "Point refused: in water"); }
+  if (s === S.TINT || s === S.CLOUD) KINDS.forEach((k, i) => { if (SHARES[P.region][i]) add(ctx => { box(ctx, 0, 0, 28, 18, "#8f9f70", null, 0, 2); drawTree(ctx, { P: p => [p[0], p[1]], k: () => 2.4, kz: 1 }, { x: 14, y: 17, h: 6.4, rad: i === 2 ? 3.4 : 2.6, kind: i }, false, null); }, "A " + k.name + " tree, " + pc(SHARES[P.region][i]) + " here"); });
+  if (s === S.CLOUD) add(rect(ONPIC.missed, [3, 2]), "Really a house, hidden");
+  box_.append(lg);
+  const p = t => box_.append(el("p", t)), o = D.sel, st = D.st;
+  if (s === S.FIND) p("Colour test: a pixel passes if its colour is within " + STRICT[P.strict - 1] + " of one of five roof colours. Hue counts more than brightness, so that the dark half of a roof can pass too.");
+  if (s === S.FACTS && o) p("A direction of 0° points up the picture, 90° to the right.");
+  if (s === S.CHECK) p("The Register, a news site, puts the game's tower at just over 2,300 feet, about 700 m. At this page's 3 m per storey, 212 storeys make 636 m.");
+  if (s === S.TYPE) p("Regions, types, odds and limits are invented. The paper speaks of over a hundred types and lists none of them.");
+  if (s === S.TWO) p("The paper's sizes are averages over a real dataset, with free outlines and textures. Here a building is a rectangle in one colour per face, so compare the ratio, not the bytes.");
+  if (s === S.TREES) p("The game's files for add-ons give plants per hectare for each kind of land; the density slider uses the same unit.");
+  if (s === S.CLOUD) p("The stand-in names the right kind of ground on " + pc(D.guess.right) + " of the area that the cloud whitens out. It replaces or mixes " + big(D.guess.touched) + " m² of photo around it.");
+  if (!P.inside) return;
+  box_.append(el("h3", "Inside"));
+  const W2 = k => W_.B.filter(k).length;
+  if (s === S.PHOTO) p(W_.B.length + " buildings: " + W2(b => b.roof === "ridge") + " ridge, " + W2(b => b.roof === "hip") + " hipped and " + W2(b => b.roof === "flat") + " flat roofs, " + Math.min(...W_.B.map(b => b.storeys)) + " to " + Math.max(...W_.B.map(b => b.storeys)) + " storeys. " + W_.crowns.length + " tree crowns were painted. The cloud covers " + big(W_.cloud.reduce((a, c) => a + (c > 0.5), 0) * PX * PX) + " m².");
+  if (s === S.FIND) { const n = k => D.find.areas.filter(a => a.why === k).length; p(D.find.areas.length + " areas: " + n("") + " kept, " + n("large") + " above " + AREA_MAX + " m², " + n("small") + " under " + AREA_MIN + " m², " + n("shape") + " that fill less than " + pc(FILL_MIN) + " of their rectangle or are more than " + THIN_MAX + " times as long as wide."); }
+  if (s === S.FACTS && o) p("Middle of the two halves: " + o.m[0].toFixed(0) + " and " + o.m[1].toFixed(0) + "; their ends: " + o.m[2].toFixed(0) + " and " + o.m[3].toFixed(0) + ". The colour uses " + o.used.length + " pixels, the ones that aren't darkened in the close-up." + (o.truth >= 0 ? " Really: " + ROOF_WORD[W_.B[o.truth].roof] + ", " + W_.B[o.truth].L.toFixed(1) + " × " + W_.B[o.truth].D.toFixed(1) + " m." : ""));
+  if (s === S.CHECK) p("Arrived, building by building: " + st.arrived.map(n => (n == null ? "none" : n)).join(", ") + ". Used: " + st.used.join(", ") + ". Middle number of those that pass: " + st.mid + "." + (st.none ? " " + plural(st.none, "wrong outline") + " " + (st.none === 1 ? "has" : "have") + " no entry and " + (st.none === 1 ? "gets" : "get") + " that number too." : ""));
+  if (s === S.TYPE && o) { p("Building " + (D.k + 1) + ": random number " + o.rolls[0].toFixed(3) + " on " + o.rows.filter(q => q.p > 0).map(q => q.t.name + " " + q.p.toFixed(3)).join(", ") + "."); const t = likelihoods(o, 212, P.region).filter(q => q.p > 0).map(q => q.t.name.toLowerCase()); p("The same outline with 212 storeys: only " + t.join(", ") + "."); }
+  if (s === S.BUILD && o) p("Six random numbers: " + CHOICES.map((c, k) => c + " " + o.rolls[k].toFixed(2)).join(", ") + ". The first chose the type; the others are used at rule 6.");
+  if (s === S.TWO && o) p("Building " + (D.k + 1) + " draws, on machine A: " + D.A[D.k].rolls.map(v => v.toFixed(2)).join(", ") + "; on machine B: " + D.Z[D.k].rolls.map(v => v.toFixed(2)).join(", ") + ". They choose " + CHOICES.join(", ") + ".");
+  if (s === S.TREES) p("Trees per square of 10 m, over " + D.sq.list.length + " squares: Halton mean " + D.sq.mean.toFixed(1) + ", standard deviation " + D.sq.sd.toFixed(2) + "; random mean " + D.sqPlain.mean.toFixed(1) + ", standard deviation " + D.sqPlain.sd.toFixed(2) + ". Mask: " + big(D.read.mask.m2) + " m², of which " + big(D.read.mask.wet) + " m² lie in water.");
+  if (s === S.TINT) p(D.bands.map(b => b.d0 + "–" + b.d1 + " m: " + b.offTint.toFixed(1) + " and " + b.offList.toFixed(1)).join("; ") + " (difference from the photo with its own colour, and with one colour for each kind).");
+  if (s === S.CLOUD) p("White area: " + big(D.guess.hole) + " m². Trees whose colour is partly the cloud's: " + D.pale1 + " when the photo is read as it is.");
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  const flag = k => (q.has(k) ? q.get(k) === "1" : DEFAULTS[k]);
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  for (const k in LIMITS) state[k] = Math.round(numq(k, ...LIMITS[k]));
+  state.density = clamp(Math.round(state.density / 50) * 50, ...LIMITS.density); state.dist = clamp(Math.round(state.dist / 5) * 5, ...LIMITS.dist);
+  state.order = q.get("order") === "queue" ? "queue" : "place";
+  state.tint = flag("tint"); state.inside = flag("inside");
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1 });
+  for (const k in LIMITS) q.set(k, state[k]);
+  q.set("order", state.order); q.set("tint", state.tint ? 1 : 0); q.set("inside", state.inside ? 1 : 0);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+}
+// The slider for the wrong number moves in growing jumps: 1, 2, 3 … 20, then wider. The address keeps the number itself.
+const NUMS = (() => { const a = []; for (let n = 1; n <= 20; n++) a.push(n); for (let n = 22; n <= 40; n += 2) a.push(n); for (let n = 45; n <= 100; n += 5) a.push(n); for (let n = 110; n <= 200; n += 10) a.push(n); a.push(212, 220, 230, 240, 250); return a; })();
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["seed", "inside"], ["strict", "inside"], ["b", "inside"], ["num", "limit"], ["region", "b"], ["stage", "b"], ["order", "region"], ["density", "inside"], ["tint", "dist"], ["blend", "inside"]];
+const CREDIT = [["Hollosi et al., 2022", "(Blackshark.ai)", "https://s3.amazonaws.com/amz.xcdsystem.com/44ECEE4F-033C-295C-BAE73278B7F9CA1D_abstract_File16562/PaperUpload_22454_0620085101.pdf"],
+  ["Fuentes, GDC 2022", "(Asobo Studio)", "https://www.asobostudio.com/files/inline-images/Designing_Terrain_System_Fuentes_Lionel.pdf"],
+  ["The Register, 2020", "(the 212 storeys)", "https://www.theregister.com/offbeat/2020/08/20/weve-heard-some-made-up-stories-but-this-is-ridiculous-microsoft-flight-simulator-bing-erect-huge-skyscraper-out-of-bad-data/1434713"]];
+const creditOf = s => CREDIT[s >= S.TREES ? 1 : s === S.CHECK ? 2 : 0];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.id = "creditSource";
+  credit.textContent = "";
+  credit.append("Source: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout(D) {
+  if (!state.embed) return;
+  const cap_ = $("ccap"), c = creditOf(state.step), src = $("creditSource");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + (!D.n && [S.FACTS, S.TYPE, S.BUILD, S.TWO].includes(state.step) ? "At this setting of step 2, no building was found." : STEPS[state.step][2](D, state)));
+  src.href = c[2]; src.textContent = c[0]; src.append(el("span", " " + c[1], "nm"));
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryFor = "";
+function drawGallery() {
+  const box_ = $("gallery"), P = { ...state }, key = [P.seed, P.strict, P.region, P.num, P.limit, P.density, themeName()].join("|");
+  if (key === galleryFor) return;
+  galleryFor = key;
+  box_.textContent = "";
+  const next = k => {                       // one small town at a time, so that the page stays quick
+    if (k > 8 || galleryFor !== key) return;
+    const name = (P.seed + "-" + k).slice(0, 40), b = document.createElement("button"), cv = document.createElement("canvas"), label = document.createElement("span");
+    const m = drawMini(cv, { ...P, seed: name });
+    label.textContent = "Seed “" + name + "” · " + m.found + " of " + m.seen + " found";
+    b.setAttribute("aria-label", "Open the town of seed " + name + ", " + m.found + " of " + m.seen + " buildings in sight found");
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = name; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+    galleryTimer = setTimeout(() => next(k + 1), 15);
+  };
+  next(1);
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const { D, ms, bottom } = draw(view, state, { narrow: state.narrow });
+  renderSide(D);
+  const s = state.step, [, title_, , text_] = STEPS[s], P = state, f = D.find, o = D.sel;
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title_;
+  $("stepText").textContent = text_(D, P);
+  const empty = "No building was found at this setting, so there is nothing to build";
+  const what = [
+    () => "A photo from above of an invented town of " + D.world.B.length + " buildings between a wood with a pond and two fields, with a white cloud over the edge of the wood" + (P.inside ? "; the true outlines are drawn on it" : ""),
+    () => (P.inside ? "The areas with a roof's colour" : "The photo") + " with fitted rectangles: " + f.got.size + " of " + (D.world.B.length - f.hidden) + " buildings in sight found, " + f.missed + " missed, " + plural(f.falseOnes, "wrong outline") + ", " + f.hidden + " hidden by the cloud",
+    () => (o ? "Building " + (D.k + 1) + " of " + D.n + " on the photo and close up: " + ROOF_WORD[o.roof] + " roof, " + o.L.toFixed(1) + " by " + o.D.toFixed(1) + " metres, " + (D.st.arrived[D.k] == null ? "no entry for its storeys" : plural(D.st.arrived[D.k], "storey")) : empty),
+    () => (D.st.victim >= 0 ? "The town as plain blocks, twice. One house arrives with " + plural(P.num, "storey") + ". Left it is built as it arrived; right the check with a limit of " + P.limit + " leaves " + plural(D.st.used[D.st.victim], "storey") + ". Below, all the numbers on a line with the limit" : empty),
+    () => (o ? "The town in " + REGIONS[P.region].name + ", each building with the letter of its type: " + TYPES.map((t, k) => [t.name, D.town.list.filter(b => b.type === k).length]).filter(q => q[1]).map(q => q[0] + " " + q[1]).join(", ") + ". Building " + (D.k + 1) + " became: " + TYPES[o.type].name : empty),
+    () => (o ? "Building " + (D.k + 1) + " after rule " + P.stage + ", " + STAGES[P.stage].rule.toLowerCase() + ", with " + plural(mesh(o, P.stage).length, "face") + "; below, a part of the town after the same rule" : empty),
+    () => (o ? "The town built by two machines in opposite orders: " + (D.nDiffer ? D.nDiffer + " of " + D.n + " buildings differ and are marked with a cross" : "all " + D.n + " buildings are the same") + ". The facts take " + FACT_BYTES + " bytes for a building, its mesh " + big(D.meshBytes / D.n) + " on average" : empty),
+    () => "The wood and the pond from above, twice, with trees as dots: left " + D.wood.trees.length + " trees from a Halton sequence, " + D.sq.min + " to " + D.sq.max + " in each square of 10 metres; right " + D.plain.trees.length + " from random points, " + D.sqPlain.min + " to " + D.sqPlain.max,
+    () => "A view over the wood and the town from the edge of the photo. Trees are drawn up to " + P.dist + " metres, " + (P.tint ? "each in the colour of the photo under it" : "in one colour for each kind") + (D.offTint != null ? ". The wood's mean colour is off by " + D.offTint.toFixed(1) + " with the photo's colour and by " + D.offList.toFixed(1) + " with one colour for each kind" : ""),
+    () => "The photo, " + (P.inside ? "the share of the stand-in" : "the stand-in") + " and the blend; below, the town built from the photo as it is, with " + plural(D.under1, "tree") + " under the cloud, and from the blend, with " + D.under2 + "; really " + D.really,
+  ][s]();
+  view.setAttribute("aria-label", what + ". Step " + (s + 1) + ": " + title_ + (P.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  $("strict").value = P.strict; $("strictOut").textContent = P.strict + " of 9";
+  $("b").max = Math.max(1, D.n); $("b").value = Math.min(P.b, Math.max(1, D.n)); $("bOut").textContent = D.n ? (D.k + 1) + " of " + D.n : "none";
+  $("num").max = NUMS.length - 1; { let k = 0; NUMS.forEach((n, i) => { if (Math.abs(n - P.num) < Math.abs(NUMS[k] - P.num)) k = i; }); $("num").value = k; } $("num").setAttribute("aria-valuetext", plural(P.num, "storey")); $("numOut").textContent = String(P.num);
+  $("limit").value = P.limit; $("limitOut").textContent = String(P.limit);
+  $("region").value = String(P.region); $("order").value = P.order;
+  $("stage").value = P.stage; $("stageOut").textContent = P.stage + " of 6";
+  $("density").value = P.density; $("densityOut").textContent = P.density + " / ha";
+  $("tint").checked = P.tint; $("inside").checked = P.inside;
+  $("dist").value = P.dist; $("distOut").textContent = P.dist + " m";
+  $("blend").value = P.blend; $("blendOut").textContent = P.blend + " m";
+  $("budget").textContent = "Seed “" + P.seed + "” · " + f.got.size + " of " + (D.world.B.length - f.hidden) + " buildings in sight found" + (f.falseOnes ? ", " + f.falseOnes + " wrong" : "");
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout(D);
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 160);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount, ms, bottom };
+}
+
+function bind() {
+  const go = d => { state.step = clamp(state.step + d, state.lo, state.hi); update(); };
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  const setSeed = text => { state.seed = text; update(); };
+  $("reroll").addEventListener("click", () => {
+    // A new seed name. Only this choice isn't seeded.
+    const words = ["amber", "birch", "cobalt", "dune", "ember", "fjord", "garnet", "harbor", "indigo", "juniper", "kelp", "lumen", "maple", "nectar", "onyx", "pebble", "quartz", "raven", "sable", "tundra"];
+    const r = crypto.getRandomValues(new Uint32Array(2));
+    setSeed(words[r[0] % words.length] + "-" + (r[1] % 1000));
+  });
+  $("seed").addEventListener("change", e => { setSeed(e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  for (const id of ["strict", "b", "limit", "stage", "density", "dist", "blend"]) $(id).addEventListener("input", e => { state[id] = parseFloat(e.target.value); update(); });
+  $("num").addEventListener("input", e => { state.num = NUMS[clamp(parseInt(e.target.value, 10) || 0, 0, NUMS.length - 1)]; update(); });
+  $("region").addEventListener("change", e => { state.region = clamp(parseInt(e.target.value, 10) || 0, 0, 2); update(); });
+  $("order").addEventListener("change", e => { state.order = e.target.value === "queue" ? "queue" : "place"; update(); });
+  for (const id of ["tint", "inside"]) $(id).addEventListener("change", e => { state[id] = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this town"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

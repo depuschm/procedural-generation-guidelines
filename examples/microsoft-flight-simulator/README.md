@@ -54,11 +54,27 @@ Steps 1 to 3 run in the cloud, before anyone plays. Step 4 is the download. Step
 
 Photogrammetry cities are a special case. The trees that are part of such a mesh were "not good enough". Flattening the mesh during play was a problem, because its shape jumped when the level of detail changed. So the game draws its own trees on top ([Fuentes, GDC 2022](https://www.asobostudio.com/files/inline-images/Designing_Terrain_System_Fuentes_Lionel.pdf)).
 
+The demo below reads a small town from a photo and builds it in this order. The town, the photo, the regions and the building types are its own, and simple rules on colours stand in for the trained models:
+
+<div class="demo" data-demo="town-from-photo" data-step="6" data-steps="1-9" markdown>
+
+[Interactive demo: a town read from a photo, steps 1 to 9](../../demos/town-from-photo.html#step=6&steps=1-9)
+
+</div>
+
 ### Where the real data goes wrong
 
 Shortly after release, players found a huge tower in Fawkner, a low suburb of Melbourne. A user of OpenStreetMap had listed a building with 212 storeys instead of two. The error had since been fixed there, but not before the data went into the game and Bing Maps ([The Register, 20 August 2020](https://www.theregister.com/offbeat/2020/08/20/weve-heard-some-made-up-stories-but-this-is-ridiculous-microsoft-flight-simulator-bing-erect-huge-skyscraper-out-of-bad-data/1434713), [PC Gamer, 2020](https://www.pcgamer.com/heres-why-microsoft-flight-simulator-has-a-terrifying-australian-obelisk/)). This is what players and journalists worked out (Observed); no statement by the developers was found.
 
 Gaps in the images are filled with a guess, which can be wrong. Some military sites are pixelated on Bing Maps. Martial Bossard of Asobo gave an example a few days before release: a site in a forest near Bordeaux, which the reconstruction replaces with forest. In towns, it is more likely to use buildings ([t-online, 15 August 2020, in German](https://www.t-online.de/digital/aktuelles/id_88377450/interview-wir-bilden-im-flight-simulator-die-welt-ab-.html)).
+
+The demo's last step puts a cloud over the photo and fills the hole with a guess, blended in at the edges. The trees come back, but the houses under the cloud don't. The slides don't say how the game makes its artificial images, so the way used here is the demo's own. In [step 4](../../demos/town-from-photo.html#step=4), 212 storeys arrive for a house with two, and a simple limit refuses the number. No source we found says whether the game has such a check:
+
+<div class="demo" data-demo="town-from-photo" data-step="10" data-steps="10-10" markdown>
+
+[Interactive demo: a stand-in where the photo has a hole, step 10](../../demos/town-from-photo.html#step=10&steps=10-10)
+
+</div>
 
 The paper names a limit of the building method itself: it is only as varied as its regions. With one set of rules for each continent, family homes in India and Japan would look the same, and finer regions need more types. A landmark needs rules of its own or a ready-made model. And the library suits views from the air; close to the ground, its buildings would need another level of detail ([Hollosi et al., 2022](https://s3.amazonaws.com/amz.xcdsystem.com/44ECEE4F-033C-295C-BAE73278B7F9CA1D_abstract_File16562/PaperUpload_22454_0620085101.pdf)).
 
@@ -105,7 +121,7 @@ What other generators can learn from this one.
 | --- | --- | --- |
 | Send the facts about an object, not its mesh, and let each client build it from the same rules. Start its random choices from its position, so that all clients agree without talking to each other. Here, about 100 bytes stand in for a compressed mesh of about 30,000 | [`MESH-7`](../../specific/meshes/README.md#MESH-7), [`SEED-5`](../../general/randomness.md#SEED-5), [`TEX-13`](../../specific/textures/README.md#TEX-13) for textures | [Hollosi et al., 2022](https://s3.amazonaws.com/amz.xcdsystem.com/44ECEE4F-033C-295C-BAE73278B7F9CA1D_abstract_File16562/PaperUpload_22454_0620085101.pdf) |
 | Decide for each step whether it runs ahead of time or during play, by what it needs. Heavy work that must see much of the world goes ahead of time. Work that should be quick to change, and can manage with what is loaded, goes to the player's machine | [`TAX-3`](../../general/taxonomy.md#TAX-3) | [Fuentes, GDC 2022](https://www.asobostudio.com/files/inline-images/Designing_Terrain_System_Fuentes_Lionel.pdf) |
-| When real data can be missing or bad, generate a stand-in, blend the two into one result, and let every later step read that result. Later steps then don't need to know which parts are real | [Textures and sprites](../../specific/textures/README.md): no rule yet; [`SPACE-6`](../../specific/space/README.md#SPACE-6) on filling gaps between real stars | [Fuentes, GDC 2022](https://www.asobostudio.com/files/inline-images/Designing_Terrain_System_Fuentes_Lionel.pdf) |
+| When real data can be missing or bad, generate a stand-in, blend the two into one result, and let the later steps that use this data read only the blend. They then don't need to know which parts are real | [Textures and sprites](../../specific/textures/README.md): no rule yet; [`SPACE-6`](../../specific/space/README.md#SPACE-6) on filling gaps between real stars | [Fuentes, GDC 2022](https://www.asobostudio.com/files/inline-images/Designing_Terrain_System_Fuentes_Lionel.pdf) |
 | Look for impossible values in data from outside before you build from it. One wrong number in a shared map became a tower of 212 storeys among low houses | [Cities](../../specific/cities/README.md): no rule yet; [`ML-4`](../../general/machine-learning.md#ML-4) on checking what a model gives you | [The Register, 2020](https://www.theregister.com/offbeat/2020/08/20/weve-heard-some-made-up-stories-but-this-is-ridiculous-microsoft-flight-simulator-bing-erect-huge-skyscraper-out-of-bad-data/1434713) |
 | Give generated objects the colour of the image they stand on. Here, the trees then fade into the picture with distance | [Vegetation](../../specific/vegetation/README.md): no rule yet; [`VEG-5`](../../specific/vegetation/README.md#VEG-5) on smooth detail with distance | [Fuentes, GDC 2022](https://www.asobostudio.com/files/inline-images/Designing_Terrain_System_Fuentes_Lionel.pdf) |
 | Keep edits as shapes on top of the base data, not inside it. When the base is updated, the edits still apply | [`DENS-1`](../../general/density-functions.md#DENS-1), [`VEG-14`](../../specific/vegetation/README.md#VEG-14) | [Fuentes, GDC 2022](https://www.asobostudio.com/files/inline-images/Designing_Terrain_System_Fuentes_Lionel.pdf) |
