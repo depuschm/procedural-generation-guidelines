@@ -30,6 +30,7 @@ flowchart LR
     g_cogmind["Cogmind<br/>2015"]
     g_angband_4_2["Angband 4.2<br/>2020"]
     g_brogue_ce["Brogue: Community Edition<br/>2020"]
+    g_rift_wizard["Rift Wizard<br/>2021"]
   end
   subgraph f_elite ["Elite's family"]
     g_elite["Elite<br/>1984"]
@@ -112,6 +113,7 @@ flowchart LR
   subgraph f_minecraft ["Minecraft's family"]
     g_minecraft["Minecraft<br/>2009"]
     g_luanti["Luanti (Minetest)<br/>2010"]
+    g_vintage_story["Vintage Story<br/>2016"]
     g_deep_rock_galactic["Deep Rock Galactic<br/>2018"]
   end
   subgraph f_cataclysm ["Cataclysm's family"]
@@ -198,6 +200,7 @@ flowchart LR
   g_dungeonmaker -->|influence| g_cogmind
   g_left_4_dead -->|influence| g_vermintide
   g_civilization_v -->|sequel| g_civilization_vi
+  g_minecraft -->|influence| g_vintage_story
   g_xcom_enemy_unknown -->|sequel| g_xcom_2
   g_spelunky -->|influence| g_dead_cells
   g_left_4_dead -->|influence| g_dead_cells
@@ -219,6 +222,8 @@ flowchart LR
   g_left_4_dead -->|spiritual successor| g_back_4_blood
   g_darkest_dungeon -->|sequel| g_darkest_dungeon_2
   g_oblige -->|fork| g_obsidian
+  g_dcss -->|influence| g_rift_wizard
+  g_tales_of_maj_eyal -->|influence| g_rift_wizard
   g_magic_survival -->|based on| g_vampire_survivors
   g_vampire_survivors -->|influence| g_brotato
   g_risk_of_rain -->|remake| g_risk_of_rain_returns
@@ -227,7 +232,7 @@ flowchart LR
   g_borderlands_3 -->|sequel| g_borderlands_4
   g_civilization_vi -->|sequel| g_civilization_vii
   classDef page stroke-width:3px
-  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_oolite,g_elite_dangerous,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_minecraft,g_deep_rock_galactic,g_left_4_dead,g_left_4_dead_2,g_ultima_online,g_path_of_exile,g_shadow_of_mordor,g_rogue_legacy,g_watch_dogs_legion,g_into_the_breach,g_darkest_dungeon,g_wildermyth,g_balatro,g_vampire_survivors,g_brotato,g_hades,g_risk_of_rain_2,g_openttd,g_cube_world,g_veloren,g_cataclysm_dda,g_civilization,g_freeciv,g_luanti,g_obsidian,g_shattered_pixel_dungeon,g_age_of_empires_ii,g_0_ad,g_openxcom,g_unciv,g_tales_of_maj_eyal,g_star_control_ii,g_worm_run,g_pioneer page
+  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_oolite,g_elite_dangerous,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_minecraft,g_deep_rock_galactic,g_left_4_dead,g_left_4_dead_2,g_ultima_online,g_path_of_exile,g_shadow_of_mordor,g_rogue_legacy,g_watch_dogs_legion,g_into_the_breach,g_darkest_dungeon,g_wildermyth,g_balatro,g_vampire_survivors,g_brotato,g_hades,g_risk_of_rain_2,g_openttd,g_cube_world,g_veloren,g_cataclysm_dda,g_civilization,g_freeciv,g_luanti,g_vintage_story,g_obsidian,g_shattered_pixel_dungeon,g_age_of_empires_ii,g_0_ad,g_openxcom,g_unciv,g_tales_of_maj_eyal,g_rift_wizard,g_star_control_ii,g_worm_run,g_pioneer page
 ```
 
 <!-- /lineage-tree -->
@@ -238,7 +243,7 @@ flowchart LR
 
 | Family | Games | Years | Table |
 | --- | --- | --- | --- |
-| Rogue's family | 17 | 1980 to 2020 | [Rogue's descendants](rogue/README.md#rogues-descendants) |
+| Rogue's family | 18 | 1980 to 2021 | [Rogue's descendants](rogue/README.md#rogues-descendants) |
 | Elite's family | 6 | 1984 to 2014 | [Elite's family](elite/README.md#elites-family) |
 | Civilization's family | 9 | 1991 to 2025 | [Family](civilization/README.md#family) |
 | Star Control II's family | 2 | 1992 to 2002 | [Family](star-control-ii/README.md#family) |
@@ -251,7 +256,7 @@ flowchart LR
 | OBLIGE Level Maker's family | 2 | 2007 to 2021 | [Family](obsidian/README.md#family) |
 | Left 4 Dead's family | 4 | 2008 to 2021 | [Family](left-4-dead/README.md#family) |
 | Spelunky's family | 9 | 2008 to 2024 | [Spelunky's family](spelunky/README.md#spelunkys-family) |
-| Minecraft's family | 3 | 2009 to 2018 | [Family](luanti/README.md#family) |
+| Minecraft's family | 4 | 2009 to 2018 | [Family](luanti/README.md#family) |
 | Cataclysm's family | 3 | 2010 to 2020 | [Family](cataclysm-dda/README.md#family) |
 | Pixel Dungeon's family | 2 | 2012 to 2014 | [Family](shattered-pixel-dungeon/README.md#family) |
 | Cube World's family | 2 | 2013 to 2018 | [Family](veloren/README.md#family) |
