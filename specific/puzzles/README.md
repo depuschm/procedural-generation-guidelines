@@ -85,6 +85,14 @@ A model of a person can rate a generated Sudoku. Solo starts from a filled grid 
 
 </div>
 
+A score from a solver depends on the solver's own list of techniques. [SudokuWiki](../../examples/sudokuwiki/README.md) makes many puzzles and sorts them by such a score afterwards, and in March 2026 it restocked its daily Killer Sudoku because their grades "had drifted because of solver advances" ([What's New](https://www.sudokuwiki.org/Whats_New)). The demo below sorts 1,000 small Sudoku and then teaches the solver one more technique. Of the 31 puzzles that it couldn't finish before, 26 get a grade, and 6 others get a new score, although no puzzle has changed. The puzzles and the limits between the grades are the demo's own.
+
+<div class="demo" data-demo="graded-by-steps" data-step="10" data-steps="7-10" markdown>
+
+[Interactive demo: a batch sorted into grades, and the grades after a change to the solver, steps 7 to 10](../../demos/graded-by-steps.html#step=10&steps=7-10)
+
+</div>
+
 A game with chance and with thousands of levels can let a bot do the measuring. For [Candy Crush Saga](../../examples/candy-crush-saga/README.md), King trained a network on recorded moves of players and let it play each new level 100 or 1,000 times. A regression fitted on older levels then turned its success rate into the rate to expect from players ([Gudmundsson et al., 2018](https://gwern.net/doc/reinforcement-learning/imitation-learning/2018-gudmundsson.pdf)). The demo below shows why one attempt says little, how the curve is fitted, and how far its predictions miss on later levels. Its game is its own, and its players are simulated.
 
 <div class="demo" data-demo="learned-playtester" data-step="8" data-steps="7-9" markdown>

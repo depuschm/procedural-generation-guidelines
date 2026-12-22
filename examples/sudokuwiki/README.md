@@ -58,7 +58,15 @@ Steps 1 to 4 make a puzzle, and step 5 solves it. Steps 6 and 7 are two versions
 
 The paper works one Diabolical puzzle through the old score. It has 28 clues, and the other 53 cells fall in 21 rounds, 2.524 a round. Seven candidates removed by X-Wings earn 175 points, while 266 removed by naked singles earn 26.6. The points add up to 587.2, and "587.2 * (646.0 / 1000.0)" gives a final score of 379.0 ([Stuart, Sudoku Creation and Grading](https://www.sudokuwiki.org/Sudoku_Creation_and_Grading.pdf)). The paper doesn't explain the factor of 0.646; it is probably the one for how strung out the solve was, but that is this page's reading.
 
-Stuart gives three reasons for the change. Patterns that remove many candidates at once, such as the Swordfish, had pushed scores up, although Stuart had toned that down some years before. Very hard puzzles that need many chains scored too low. And the factor based on rounds had become hard to maintain across so many variants. The aim is "greater alignment with human solver's gut feel for a puzzle", and about four fifths of puzzles should keep their grade ([Stuart, Grading Puzzles](https://www.sudokuwiki.org/Grading_Puzzles)). The result isn't settled. In October 2026 a reader wrote that easy and moderate Killer Sudoku usually felt harder than tough or diabolical ones, and Stuart answered "That's concerning and I do want to fix it" and asked for examples ([Grading Puzzles, comments](https://www.sudokuwiki.org/Grading_Puzzles)).
+Stuart gives three reasons for the change. Patterns that remove many candidates at once, such as the Swordfish, had pushed scores up, although Stuart had toned that down some years before. Very hard puzzles that need many chains scored too low. And the factor based on rounds had become hard to maintain across so many variants. The aim is "greater alignment with human solver's gut feel for a puzzle", and about four fifths of puzzles should keep their grade ([Stuart, Grading Puzzles](https://www.sudokuwiki.org/Grading_Puzzles)). The result isn't settled. In October 2026 two readers wrote that easy and moderate Killer Sudoku usually felt harder than tough or diabolical ones, and Stuart answered "That's concerning and I do want to fix it" and asked for examples ([Grading Puzzles, comments](https://www.sudokuwiki.org/Grading_Puzzles)).
+
+The demo below puts both scores on the same solves, on 6 × 6 puzzles of its own. In step 4, two uses of the X-Wing pattern remove one candidate and five: the old score gives 25 and 125 points, the new one 100 for both. In step 8, what moves puzzles most between the two orders is something else, because 945 of the 1,000 puzzles need no pattern at all: the old score pays for every cell that a hidden single fills, and the new one only once for the step. The old factor for a strung-out solve and the limits between the grades are the demo's own, and neither score is tested against people.
+
+<div class="demo" data-demo="graded-by-steps" data-step="4" data-steps="1-10" markdown>
+
+[Interactive demo: a puzzle graded by the steps it takes, steps 1 to 10](../../demos/graded-by-steps.html#step=4&steps=1-10)
+
+</div>
 
 ### Variants
 

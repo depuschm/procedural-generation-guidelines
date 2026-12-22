@@ -54,6 +54,14 @@ The notes never list the generator's steps in order. The table puts what they sa
 
 The sources describe the chunks of 20XX in two ways. In March 2015, King called them "very loosely-defined" and said that the system chose where the enemies and platforms go ([Warp Zoned, 2015](https://www.warpzoned.com/2015/03/in-the-year-20xx-an-interview-with-chris-king-of-batterystaple-games/)). In June 2015, the notes called variable hazards the beginning of a rework that many chunks didn't have yet ([20XX notes for 0.72b](https://steamcommunity.com/games/322110/announcements/detail/166978691841169093)).
 
+The demo below tries out steps 3, 5, 6, 11 and 12 on a mail route over rope bridges, with pieces, birds and chances of its own. In step 6, out of 1,000 levels with number 6, 49 rise twice when each piece draws its rating alone, and all 1,000 do when the whole level is planned. The price is variety: only 2 orders of the ratings are left out of 64. The notes don't say how the planning works, so the method is the demo's own too. The rule about hard footing in step 8 comes from 20XX.
+
+<div class="demo" data-demo="level-difficulty-arc" data-step="6" data-steps="1-10" markdown>
+
+[Interactive demo: a level that rises twice, steps 1 to 10](../../demos/level-difficulty-arc.html#step=6&steps=1-10)
+
+</div>
+
 The sources leave a good deal open:
 
 - `7` How many chunks a short, medium or long level has, and how likely each rating is at each level number. The notes for 0.43 give one example with four main chunks and one mix, that of level 6 ([notes for 0.43](https://steamcommunity.com/games/1029210/announcements/detail/3273577972909480951)).

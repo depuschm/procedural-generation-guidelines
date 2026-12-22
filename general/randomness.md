@@ -57,6 +57,14 @@ Whole results raise the same question as numbers. The first acceptable draw from
 
 </div>
 
+If the conditions are few and known, a generator can often build them into the order of its choices, and then there is nothing to refuse or repair. [Chess960](../examples/chess960/README.md) draws one of 960 starts this way with a die: the two bishops first, each on its own colour, and the king last, between the rooks. Another method draws all pieces from a bag and repairs what is wrong with swaps, and some starts then have half the probability of the others ([Bodlaender, 2002](https://www.chessvariants.com/diffsetup.dir/fischer-random-setup.html)). The demo shows that repair on a garden with eight beds, tests four methods on up to 20,000 draws, and leaves out one unwanted row in a fair and in an unfair way:
+
+<div class="demo" data-demo="legal-random-start" data-step="8" data-steps="8-10" markdown>
+
+[Interactive demo: a repaired row, a test of the odds and a row left out, steps 8 to 10](../demos/legal-random-start.html#step=8&steps=8-10)
+
+</div>
+
 Star Control II shows these costs in one place. Its generator has Park and Miller's constants but an unsigned state, so about one draw in 90 comes out 2 higher than their method gives, and the sequences part for good. Its number of planets is a draw modulo 10, drawn again on 0, and its planet types are a byte modulo the number of types, which favours the first types in the list ([random2.c](https://sourceforge.net/p/sc2/uqm/ci/3ec5f474b366d7ecc72bec6dfe23367520a1918d/tree/sc2/src/libs/math/random2.c?format=raw), [orbits.c](https://sourceforge.net/p/sc2/uqm/ci/3ec5f474b366d7ecc72bec6dfe23367520a1918d/tree/sc2/src/uqm/planets/orbits.c?format=raw)).
 
 <div class="demo" data-demo="sc2-systems" data-step="4" data-steps="2-4" markdown>

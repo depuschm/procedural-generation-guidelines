@@ -97,6 +97,14 @@ The game those competitions modified, Infinite Mario Bros, has a generator simpl
 
 </div>
 
+When every piece is drawn alone, nothing watches over the level as a whole ([`PLAT-5`](#PLAT-5)). In [30XX](../../examples/30xx/README.md), levels are rows of pieces made in advance, each with a difficulty rating. Until 2022 each piece drew its rating alone, so a level could come out all hard, or with its hard pieces at the start. Since version 0.43 the generator looks at the entire level first: the ratings rise to a small boss, start lower after a rest, and rise again ([Batterystaple, 30XX 0.43, 2022](https://steamcommunity.com/games/1029210/announcements/detail/3273577972909480951)). The change was marked as experimental, and the notes don't say how the planning works. The demo shows one way to do it, on pieces of its own, and compares both ways in 1,000 levels:
+
+<div class="demo" data-demo="level-difficulty-arc" data-step="5" data-steps="3-6" markdown>
+
+[Interactive demo: ratings drawn one by one or planned for the whole level, steps 3 to 6](../../demos/level-difficulty-arc.html#step=5&steps=3-6)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |

@@ -4847,7 +4847,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Subset Games, post about the beacon map (X, 2 March 2020)](https://x.com/subsetgames/status/1234309658854084608) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 4 | [SudokuWiki, Sudoku Solver Version History](https://www.sudokuwiki.org/Sudoku_Solver___Version_History) | [examples/sudokuwiki](examples/sudokuwiki/README.md) | 2026-12-22 |
 | 4 | [SudokuWiki, Weekly Unsolvable Sudoku](https://www.sudokuwiki.org/Weekly-Sudoku.aspx) | [examples/sudokuwiki](examples/sudokuwiki/README.md) | 2026-12-22 |
-| 4 | [SudokuWiki, What's New](https://www.sudokuwiki.org/Whats_New) | [examples/sudokuwiki](examples/sudokuwiki/README.md) | 2026-12-22 |
+| 4 | [SudokuWiki, What's New](https://www.sudokuwiki.org/Whats_New) | [examples/sudokuwiki](examples/sudokuwiki/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-22 |
 | 4 | [Supergiant Games, Hades II: The Olympic Update (2024)](https://www.supergiantgames.com/blog/hades2-olympic-update/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 4 | [Supergiant Games, Hades II: The Warsong Update (2025)](https://www.supergiantgames.com/blog/hades2-warsong-update/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 4 | [Supergiant Games, Introducing 'Hades', Now in Early Access (2018)](https://www.supergiantgames.com/blog/introducing-hades-now-in-early-access/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |

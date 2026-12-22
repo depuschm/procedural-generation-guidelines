@@ -85,6 +85,14 @@ Cook, Gow and Colton's tool Danesh measures a generator in this way: it plots 2,
 
 </div>
 
+A generator can also check for sameness while it runs ([`TAX-6`](#TAX-6)). [Ultima Ratio Regum](../examples/ultima-ratio-regum/README.md), which draws the shields, books and thrones of its nations from text characters, has hidden functions that test whether a new result is "too much like something else", and if so, it is made again ([Thompson, interview with Johnson, 2021](https://www.gamedeveloper.com/design/the-10-year-journey-of-ultima-ratio-regum-the-culture-generating-roguelike)). The interview doesn't say how results are compared, so the demo uses a measure of its own: the share of cells that are the same. It fills 200 shelves with 12 jars, each shelf from one culture that can make a few hundred different jars. Drawn once each, 808 of the 2,400 jars are more than 75% like an earlier one on their shelf. With the test and at most 20 tries for each jar ([`TAX-4`](#TAX-4)), 3 are, at the price of 2,719 extra draws. The last step asks the opposite question, whether things from one maker are alike enough to be recognised:
+
+<div class="demo" data-demo="one-culture-many-things" data-step="9" data-steps="9-10" markdown>
+
+[Interactive demo: draw again what is too alike, and tell where a thing comes from, steps 9 and 10](../demos/one-culture-many-things.html#step=9&steps=9-10)
+
+</div>
+
 ## Techniques
 
 Compton's essay groups methods by how they work: distribution, parametric methods, tile-based methods, grammars, constraint solvers, and agents and simulations ([So you want to build a generator…](https://galaxykate0.tumblr.com/post/139774965871/so-you-want-to-build-a-generator)). In her GDC 2017 talk she also sorts them into additive methods, which build up content, and subtractive methods, which filter, rank or search it, such as generate-and-test ([Practical Procedural Generation for Everyone](https://www.youtube.com/watch?v=WumyfLEa6bU)). The families below follow the textbook's chapters. The linked ones have their own page, with a demo where one helps.

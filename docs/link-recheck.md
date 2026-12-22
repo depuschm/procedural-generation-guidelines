@@ -4526,6 +4526,8 @@ These sites answer scripted requests with a bot check, so CI's link checks skip 
 | https://www.markrjohnsongames.com/2026/01/04/ultima-ratio-regum-0-11-update-48-key-integration-padlock-integration-0-10-4d-release/ | curl on 2026-12-22: HTTP 200, no redirect; "this is how all the game's generators are originally created"; padlocks "will always show the same thing"; 0.10.4d "is now live" | step 14, At a glance (release, when), Lessons (store the choices) | examples/ultima-ratio-regum/README.md |
 | https://www.markrjohnsongames.com/2026/12/21/ultima-ratio-regum-0-11-update-72-actually-more-quest-generation/ | curl on 2026-12-22: HTTP 200, no redirect; dated December 21, 2026; speaks of "the 0.11 release" as still to come | note on evidence, At a glance (release) | examples/ultima-ratio-regum/README.md |
 | https://www.markrjohnsongames.com/games/ultima-ratio-regum/ | curl on 2026-12-22: HTTP 200, no redirect; "tasked with discovering a conspiracy via identifying procedurally-generated clues"; "designed to work on Windows 10 x64" | the introduction | examples/ultima-ratio-regum/README.md |
+| https://www.sudokuwiki.org/Sudoku6x6.aspx | curl on 2026-12-22: HTTP 200, no redirect; title "6x6 Sudoku Solver by Andrew Stuart" | The site's own solver for 6 × 6 Sudoku | demos/graded-by-steps.html |
+| https://bottosson.github.io/posts/oklab/ | curl on 2026-12-22: HTTP 200, no redirect; "A perceptual color space for image processing", Björn Ottosson, 2020; the matrices for linear sRGB to Oklab match the demo's | The colour distance between a seat's frame and cushion | demos/one-culture-many-things.html |
 
 ## Only partly checked
 
