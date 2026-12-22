@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A fair way to mix up a puzzle: random states against random moves, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .ckey .ctl { display: flex; align-items: center; gap: 10px; flex: 1 1 auto; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .ctl .row { flex-wrap: wrap; gap: 4px 6px; }
+  .seg.moves { flex-wrap: wrap; }
+  .seg.moves button { padding: 3px 0; min-width: 36px; min-height: 32px; font-variant-numeric: tabular-nums; }
+  .seg.moves button:disabled { opacity: .5; cursor: default; }
+  .ckey label output { min-width: 2.6em; }
+  .ckey label .row input[type="text"] { min-width: 60px; }
+  .controls .seg.moves button { min-width: 30px; }
+  .gallery button { font: inherit; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>A fair way to mix up a puzzle</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    At a cube competition, everyone in a group gets the same mixed-up puzzle, and nobody should get an easier one by the way it was made.
+    TNoodle, the scramble program of the World Cube Association (WCA), therefore doesn't make random moves on most puzzles. It
+    <a href="https://github.com/thewca/tnoodle/blob/v1.3.1/deployable-jar/src/main/resources/wca/readme-scramble.md">draws a random state</a> with equal odds, solves it, and plays the solution backwards.
+    This page shows why, on a puzzle small enough to list completely, so that most chances here are worked out exactly and not sampled.
+    <strong>The puzzle, its numbers and every chance and count about it are this page's own; no real puzzle is shown.</strong>
+    Click through the steps, turn the rings and move the sliders.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" aria-label="A small puzzle of two rings, and how fairly different programs mix it up"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this state</button>
+  </div>
+
+  <div class="controls">
+    <div class="ctl" role="group" aria-label="Turn a ring"><span class="lx">Turn a ring (step 1): the number is how many places it goes clockwise</span><span class="ls">Turn</span>
+      <span class="row"><span class="seg moves" id="moveButtons"></span><button class="btn" id="undo" type="button">Undo</button><button class="btn" id="clear" type="button">Solved</button></span>
+    </div>
+    <label><span class="lx">Seed (any text; only this page has one)</span><span class="ls">Demo seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed of this page"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label><span class="lx">Moves needed, to mark on the map (step 2)</span><span class="ls">Moves needed</span> <output id="dOut"></output>
+      <input type="range" id="d" min="0" max="9" step="1">
+    </label>
+    <label><span class="lx">Random moves (steps 3 and 10)</span><span class="ls">Random moves</span> <output id="nOut"></output>
+      <input type="range" id="n" min="1" max="40" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="skip"> <span class="lx">Random moves: never the same ring twice in a row (steps 3 and 10)</span><span class="ls">No ring twice in a row</span></label>
+    <label><span class="lx">Scramble, 1 to 20 of this seed (steps 3 to 5)</span><span class="ls">Scramble</span> <output id="kOut"></output>
+      <input type="range" id="k" min="1" max="20" step="1">
+    </label>
+    <label><span class="lx">Scramble moves played (step 5)</span><span class="ls">Moves played</span> <output id="pOut"></output>
+      <input type="range" id="p" min="0" max="9" step="1">
+    </label>
+    <label><span class="lx">Fixed length of every scramble (step 6)</span><span class="ls">Fixed length</span> <output id="lenOut"></output>
+      <input type="range" id="len" min="5" max="12" step="1">
+    </label>
+    <label><span class="lx">Fewest moves a state may need (steps 7 to 10)</span><span class="ls">Minimum</span> <output id="minOut"></output>
+      <input type="range" id="min" min="2" max="7" step="1">
+    </label>
+    <label><span class="lx">Sequences cut short by the bug (steps 9 and 10)</span><span class="ls">Cut short</span> <output id="cutOut"></output>
+      <input type="range" id="cut" min="0" max="100" step="5">
+    </label>
+    <label><span class="lx">Scrambles in the test (step 10)</span><span class="ls">Scrambles</span> <output id="sizeOut"></output>
+      <input type="range" id="size" min="0" max="6" step="1" aria-label="Scrambles in the test, from 50 to 3,000">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (exact chances, state numbers, tries, the parts of the test)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Why this page has a seed and the real program doesn't.</strong> A demo needs a seed in its address, so that a link shows the same picture again. A competition needs the opposite: whoever knew the seed would know the scrambles.
+    TNoodle draws from Java's <a href="https://github.com/thewca/tnoodle-lib/blob/v0.20.2/scrambles/src/main/java/org/worldcubeassociation/tnoodle/scrambles/Puzzle.java">SecureRandom</a>, a random source made for security, and asks for no seed and shows none.
+    And random moves aren't always wrong: for the 5x5x5 to 7x7x7 cubes, where random states are “impractical”, TNoodle makes 60, 80 or 100 of them, and the Megaminx has a pattern of moves of its own.
+    The repository's page on <a href="../examples/tnoodle/">TNoodle</a> gives the evidence for each step, and the page on <a href="../specific/puzzles/">puzzles</a> has the rules.
+  </div>
+
+  <h2 data-full-only>Eight more seeds</h2>
+  <p class="lede" data-full-only>The first scramble of the seeds next to this one, by the whole method: draw a state, refuse it if it needs fewer moves than the minimum chosen above, solve it in exactly nine moves, and play that backwards. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Source: <a href="https://github.com/thewca/tnoodle/blob/v1.3.1/deployable-jar/src/main/resources/wca/readme-scramble.md" target="_blank" rel="noopener">TNoodle's documentation</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="fair-scrambles.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Sources:
+      <a href="https://www.worldcubeassociation.org/regulations/history/official/2026-04-01#4b3">WCA Regulations, April 2026, 4b3</a> (Official data), for the definition of fair:
+      a random state from all states that require at least 2 moves to solve, with equal probability for each state; a minimum of 4 moves for the 2x2x2, 6 for the Pyraminx, 7 for the Skewb and 11 for the Square-1; and “sufficiently many random moves” for the largest cubes and the Megaminx.
+      <a href="https://github.com/thewca/tnoodle/blob/v1.3.1/deployable-jar/src/main/resources/wca/readme-scramble.md">TNoodle WCA Scramble Program</a> (version 1.3.1; Developer), for random states and a computed sequence, the length of 11 moves that hides easy states, and random moves where states are impractical.
+      The code of tnoodle-lib 0.20.2 (Developer):
+      <a href="https://github.com/thewca/tnoodle-lib/blob/v0.20.2/scrambles/src/main/java/org/worldcubeassociation/tnoodle/scrambles/Puzzle.java">Puzzle.java</a> for the loop that refuses and draws again, the random source, and random moves that skip redundant turns;
+      <a href="https://github.com/thewca/tnoodle-lib/blob/v0.20.2/scrambles/src/main/java/org/worldcubeassociation/tnoodle/puzzle/TwoByTwoCubePuzzle.java">TwoByTwoCubePuzzle.java</a> and
+      <a href="https://github.com/thewca/tnoodle-lib/blob/v0.20.2/scrambles/src/main/java/org/worldcubeassociation/tnoodle/puzzle/TwoByTwoSolver.java">TwoByTwoSolver.java</a> for the state drawn as numbers, the solution of an exact length without the same face twice in a row, and its inverse;
+      <a href="https://github.com/thewca/tnoodle-lib/blob/v0.20.2/scrambleanalysis/src/main/java/org/worldcubeassociation/tnoodle/scrambleanalysis/CubeTest.java">CubeTest.java</a> for chi-square tests at the level 0.01, and
+      <a href="https://github.com/thewca/tnoodle-lib/blob/v0.20.2/scrambleanalysis/src/test/java/org/worldcubeassociation/tnoodle/scrambleanalysis/CubeTestTest.java">CubeTestTest.java</a> for the test of the test.
+      <a href="https://arxiv.org/abs/2410.20630">Rubik's Cube Scrambling Requires at Least 26 Random Moves</a> (Yanlin Qu, Tomas Rokicki and Hillary Yang, 2024; Analysis), for independent random turns as a random walk, the total variation distance and its usual limit of one quarter, and the figure for 25 turns.
+      <a href="https://www.worldcubeassociation.org/incidents/28">WCA incident 28</a> (October 2018; Official data), for the scrambles cut short by a bug.
+      The repository's page <a href="../examples/tnoodle/">TNoodle</a> describes the program with these sources.
+      The code here is a new implementation written from that description; no code or text is copied from the sources, apart from the short quotations marked as such.
+    </p>
+    <p>
+      What is this page's own:
+      <strong>The puzzle.</strong> Seven discs on a ring of five and a ring of four that share two places, its moves and their names. All its 5,040 orders can be reached, which a search checks each time the page opens; on many puzzles only some can, and then a draw has to leave the others out.
+      <strong>Everything measured on it</strong>: the moves each state needs, the exact chances after random moves, after repairs and after cuts, the distances from equal odds, and which lengths work for every state. None of it is a figure for a real puzzle.
+      <strong>Readings.</strong> A turn of any number of places counts as one move. Among all solutions of a length, one is picked with equal odds; TNoodle takes the one that is easiest to perform by hand on the 2x2x2, and the first that its search finds on the Skewb.
+      <strong>The repair</strong> in step 8: independent random moves until the state passes. No source describes it; it is there as a contrast.
+      <strong>The bug</strong> in step 9: with the chance chosen, a finished sequence keeps only its first 1 to 8 moves, all equally likely. The real one came from solvers that ran at the same time and disturbed each other, and its cuts aren't described in detail.
+      <strong>The test</strong> in step 10: one chi-square test on the number of moves needed, with classes joined below 5 expected scrambles, and 100 repeats drawn from the exact chances. TNoodle's own test looks at the places and twists of the pieces of the 3x3x3 instead, with several tests at once.
+      <strong>The random numbers.</strong> The seed text is hashed, with one stream of mulberry32 for each scramble; values that would favour some numbers are drawn again. With perfect random bits the draw is exactly level; counted over all 4,294,967,296 starting values, this small generator gives every state its fair share to within 1%.
+      <strong>Everything drawn</strong>: the puzzle, the charts, the map and the colours.
+      <strong>Left out:</strong> padding, random orientation, the check for repeats within a set, secrecy, and how a person turns the pieces.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact picture.
+      See also the sibling demos, <a href="car-puzzle-states.html">Sliding-car puzzles from their whole state space</a>, <a href="ranged-dice.html">Dice from random bits</a>
+      and <a href="mazes.html">Mazes from random walks</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// The puzzle: seven numbered discs on two rings that cross at two places. Ring A holds five discs and ring B four,
+// and the two discs at the crossings belong to both. A move turns one ring clockwise by one or more places.
+// The puzzle is this page's own. There is no Math.random anywhere in generation.
+// ---------------------------------------------------------------------------
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function RNG(seed) {                   // this page's generator (mulberry32); below(n) gives every whole number under n the same odds, as far as the bits themselves are even
+  let a = seed >>> 0;
+  const bits = () => {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return (t ^ (t >>> 14)) >>> 0;
+  };
+  const next = () => bits() / 4294967296;
+  next.below = n => { const even = 4294967296 - 4294967296 % n; let x; do x = bits(); while (x >= even); return x % n; };   // the few values left over are drawn again
+  return next;
+}
+const DISCS = 7;
+const RINGS = [{ name: "A", at: [2, 5, 6, 0, 1] }, { name: "B", at: [5, 2, 3, 4] }];   // places in clockwise order; 2 and 5 are the crossings
+const MOVES = [];
+RINGS.forEach((r, ring) => { for (let turn = 1; turn < r.at.length; turn++) MOVES.push({ id: MOVES.length, ring, turn, name: r.name + turn }); });
+const INV = MOVES.map(m => MOVES.findIndex(q => q.ring === m.ring && q.turn === RINGS[m.ring].at.length - m.turn));
+const FACT = [1]; for (let i = 1; i <= DISCS; i++) FACT.push(FACT[i - 1] * i);
+const N = FACT[DISCS];                 // 5,040 arrangements
+// An arrangement is a list: the disc on each place. Its number is its place in the sorted list of all arrangements, so number 0 is the solved puzzle.
+function numberOf(p) { let r = 0; for (let i = 0; i < DISCS; i++) { let c = 0; for (let j = i + 1; j < DISCS; j++) if (p[j] < p[i]) c++; r += c * FACT[DISCS - 1 - i]; } return r; }
+function arrangement(r) { const left = [0, 1, 2, 3, 4, 5, 6], p = []; for (let i = 0; i < DISCS; i++) { const f = FACT[DISCS - 1 - i]; p.push(left.splice(Math.floor(r / f), 1)[0]); r %= f; } return p; }
+function turned(p, m) { const at = RINGS[m.ring].at, q = p.slice(); at.forEach((x, i) => { q[at[(i + m.turn) % at.length]] = p[x]; }); return q; }
+// Every move from every state, once.
+const NEXT = MOVES.map(() => new Int16Array(N));
+for (let s = 0; s < N; s++) { const p = arrangement(s); for (const m of MOVES) NEXT[m.id][s] = numberOf(turned(p, m)); }
+// The fewest moves from solved to every state: a search outwards from the solved puzzle. A move can be undone by one move, so it is also the fewest moves back.
+const DIST = new Int8Array(N).fill(-1), COUNT = [];
+{
+  let ring = [0]; DIST[0] = 0;
+  while (ring.length) {
+    COUNT.push(ring.length);
+    const next = [];
+    for (const s of ring) for (const m of MOVES) { const t = NEXT[m.id][s]; if (DIST[t] < 0) { DIST[t] = COUNT.length; next.push(t); } }
+    ring = next;
+  }
+}
+const D_MAX = COUNT.length - 1, REACHED = COUNT.reduce((a, b) => a + b, 0);
+const ORDER = Array.from({ length: N }, (_, s) => s).sort((a, b) => DIST[a] - DIST[b] || a - b);   // easy to hard, for the maps
+const keptFrom = min => COUNT.reduce((n, c, d) => n + (d >= min ? c : 0), 0);
+
+// ---- Exact chances. A list of 5,040 numbers, one for each state; no sampling. ----
+function fairChances(min) { const p = new Float64Array(N), k = keptFrom(min); for (let s = 0; s < N; s++) if (DIST[s] >= min) p[s] = 1 / k; return p; }
+// n random moves from solved. skip = false: independent moves, as in the paper. skip = true: never the same ring twice in a row.
+const walkCache = [[], []];
+function walk(n, skip) {
+  const c = walkCache[skip ? 1 : 0];
+  if (!c.length) { const a = new Float64Array(N); a[0] = 1; c.push(skip ? [a, new Float64Array(N)] : [a]); }
+  while (c.length <= n) {
+    const from = c[c.length - 1], to = from.map(() => new Float64Array(N)), first = c.length === 1;
+    from.forEach((p, last) => {
+      const use = skip && !first ? MOVES.filter(m => m.ring !== last) : MOVES;
+      for (const m of use) { const t = NEXT[m.id], out = to[skip ? m.ring : 0], w = 1 / use.length; for (let s = 0; s < N; s++) if (p[s]) out[t[s]] += p[s] * w; }
+    });
+    c.push(to);
+  }
+  const at = c[n];
+  if (at.length === 1) return at[0];
+  const p = new Float64Array(N); for (let s = 0; s < N; s++) p[s] = at[0][s] + at[1][s];
+  return p;
+}
+// How far a list of chances is from the fair one: total variation distance, over the states and over the number of moves needed.
+function measure(p, min) {
+  const fair = 1 / keptFrom(min), byDist = new Array(D_MAX + 1).fill(0); let tv = 0, hi = 0, hiAt = 0;
+  for (let s = 0; s < N; s++) { const f = DIST[s] >= min ? fair : 0; tv += Math.abs(p[s] - f); byDist[DIST[s]] += p[s]; if (p[s] > hi) { hi = p[s]; hiAt = s; } }
+  const share = COUNT.map((c, d) => (d >= min ? c * fair : 0));
+  return { byDist, share, tv: tv / 2, tvDist: byDist.reduce((a, v, d) => a + Math.abs(v - share[d]), 0) / 2, hi: hi / fair, hiAt };
+}
+// SEQ[L][ring][s]: how many sequences of L moves, never the same ring twice in a row, lead from solved to s and end with that ring.
+// Turned round, they are the solutions of s in L moves that start with that ring.
+const L_MAX = 12, SEQ = [[new Float64Array(N), new Float64Array(N)]];
+for (let L = 1; L <= L_MAX; L++) {
+  const out = [new Float64Array(N), new Float64Array(N)], from = SEQ[L - 1];
+  for (const m of MOVES) { const t = NEXT[m.id], a = L === 1 ? null : from[1 - m.ring]; if (!a) out[m.ring][t[0]] += 1; else for (let s = 0; s < N; s++) if (a[s]) out[m.ring][t[s]] += a[s]; }
+  SEQ.push(out);
+}
+const sequences = (s, L) => (L === 0 ? (s === 0 ? 1 : 0) : SEQ[L][0][s] + SEQ[L][1][s]);
+const COVER = SEQ.map((_, L) => { let n = 0; for (let s = 0; s < N; s++) if (sequences(s, L) > 0) n++; return n; });   // states with a sequence of exactly L moves
+const L_ALL = COVER.indexOf(N);        // the shortest length that works for every state
+// A solution of exactly L moves, one of all of them with equal odds; null if there is none.
+function solve(s, L, rnd) {
+  if (!sequences(s, L)) return null;
+  const out = []; let last = -1;
+  for (let left = L; left > 0; left--) {
+    const ways = MOVES.map(m => (m.ring === last ? 0 : left === 1 ? (NEXT[m.id][s] === 0 ? 1 : 0) : SEQ[left - 1][1 - m.ring][NEXT[m.id][s]]));
+    let x = rnd() * ways.reduce((a, b) => a + b, 0), pick = -1;
+    for (let i = 0; i < ways.length; i++) if (ways[i]) { pick = i; x -= ways[i]; if (x < 0) break; }
+    out.push(pick); s = NEXT[pick][s]; last = MOVES[pick].ring;
+  }
+  return out;
+}
+const backwards = seq => seq.map(m => INV[m]).reverse();       // the solution played backwards: the scramble
+const play = (seq, s) => seq.reduce((t, m) => NEXT[m][t], s || 0);
+const written = seq => (seq.length ? seq.map(m => MOVES[m].name).join(" ") : "no moves");
+
+// ---- The generators ----
+const drawState = rnd => rnd.below(N);     // one number, exactly equal odds
+// Refuse and draw again: every try, the refused ones included. There is no limit on the tries, as in the source.
+function drawUntil(min, rnd) { const tries = []; do tries.push(drawState(rnd)); while (DIST[tries[tries.length - 1]] < min); return tries; }
+// The wrong way: random moves are added to an easy state until it passes.
+function repair(min, rnd) { const s = drawState(rnd), added = []; let t = s; while (DIST[t] < min) { const m = rnd.below(MOVES.length); added.push(m); t = NEXT[m][t]; } return { from: s, added, state: t }; }
+function repairChances(min) {
+  let p = new Float64Array(N).fill(1 / N);
+  for (let round = 0; round < 2000; round++) {
+    let easy = 0; const q = new Float64Array(N);
+    for (let s = 0; s < N; s++) { if (DIST[s] >= min) q[s] += p[s]; else if (p[s]) { easy += p[s]; for (const m of MOVES) q[NEXT[m.id][s]] += p[s] / MOVES.length; } }
+    p = q; if (easy < 1e-13) break;
+  }
+  for (let s = 0; s < N; s++) if (DIST[s] < min) p[s] = 0;       // what rounding leaves behind
+  return p;
+}
+// The simulated bug: with some chance the finished sequence of L_ALL moves loses its end, and only 1 to L_ALL - 1 moves are left. Then the usual test.
+function cutTry(cut, min, rnd) {
+  const s = drawState(rnd), full = backwards(solve(s, L_ALL, rnd)), isCut = rnd() < cut, at = 1 + rnd.below(L_ALL - 1);
+  const seq = isCut ? full.slice(0, at) : full, state = play(seq);
+  return { drawn: s, full, isCut, seq, state, ok: DIST[state] >= min };
+}
+function cutUntil(cut, min, rnd) { for (;;) { const t = cutTry(cut, min, rnd); if (t.ok) return t; } }
+// Where the first q moves of a fair sequence of L_ALL moves lead, exactly.
+let prefixCache = null;
+function prefixChances() {
+  if (prefixCache) return prefixCache;
+  const total = new Float64Array(N);
+  let back = [new Float64Array(N), new Float64Array(N)];        // back[ring][x]: weight of all ways on from x when the last move was on that ring
+  for (let s = 0; s < N; s++) back[0][s] = back[1][s] = 1 / (N * sequences(s, L_ALL));
+  for (let q = L_ALL - 1; q >= 1; q--) {
+    const b = [new Float64Array(N), new Float64Array(N)];
+    for (const m of MOVES) { const t = NEXT[m.id], a = back[m.ring], out = b[1 - m.ring]; for (let x = 0; x < N; x++) out[x] += a[t[x]]; }
+    back = b;
+    for (let x = 0; x < N; x++) total[x] += (SEQ[q][0][x] * b[0][x] + SEQ[q][1][x] * b[1][x]) / (L_ALL - 1);
+  }
+  return (prefixCache = total);
+}
+function cutChances(cut, min) {
+  const pre = prefixChances(), p = new Float64Array(N); let sum = 0;
+  for (let s = 0; s < N; s++) if (DIST[s] >= min) sum += p[s] = (1 - cut) / N + cut * pre[s];
+  for (let s = 0; s < N; s++) p[s] /= sum;
+  return p;
+}
+
+// ---- The test: Pearson's chi-square on the number of moves needed ----
+function gammaQ(a, x) {                // the upper regularized incomplete gamma function
+  if (x <= 0) return 1;
+  let lg = 0, z = a; const c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.001208650973866179, -0.000005395239384953];
+  { let y = z, t = z + 5.5; t -= (z + 0.5) * Math.log(t); let ser = 1.000000000190015; for (const k of c) ser += k / ++y; lg = -t + Math.log(2.5066282746310005 * ser / z); }
+  if (x < a + 1) { let sum = 1 / a, term = sum; for (let n = 1; n < 500; n++) { term *= x / (a + n); sum += term; if (term < sum * 1e-15) break; } return 1 - sum * Math.exp(-x + a * Math.log(x) - lg); }
+  let b = x + 1 - a, f = 1 / 1e-300, d = 1 / b, h = d;
+  for (let i = 1; i < 500; i++) { const an = -i * (i - a); b += 2; d = an * d + b; if (Math.abs(d) < 1e-300) d = 1e-300; f = b + an / f; if (Math.abs(f) < 1e-300) f = 1e-300; d = 1 / d; const del = d * f; h *= del; if (Math.abs(del - 1) < 1e-15) break; }
+  return Math.exp(-x + a * Math.log(x) - lg) * h;
+}
+const ALPHA = 0.01;
+// Classes with fewer than 5 expected scrambles are joined to a neighbour.
+function classesFor(share, n) {
+  const groups = []; let g = null;
+  share.forEach((p, d) => { if (!p) return; if (!g) g = { from: d, to: d, p: 0 }; g.to = d; g.p += p; if (g.p * n >= 5) { groups.push(g); g = null; } });
+  if (g) { if (groups.length) { const l = groups[groups.length - 1]; l.to = g.to; l.p += g.p; } else groups.push(g); }
+  return groups;
+}
+function chiSquare(counts, share, n) {
+  const groups = classesFor(share, n);
+  let x2 = 0; for (const g of groups) { g.expected = g.p * n; g.seen = 0; for (let d = g.from; d <= g.to; d++) g.seen += counts[d]; g.part = (g.seen - g.expected) ** 2 / g.expected; x2 += g.part; }
+  const low = counts.reduce((a, c, d) => a + (share[d] ? 0 : c), 0);     // scrambles below the minimum: impossible for a fair generator
+  if (low) x2 = Infinity;
+  const df = groups.length - 1, p = df < 1 ? 1 : low ? 0 : gammaQ(df / 2, x2 / 2);
+  return { groups, x2, df, p, fails: p < ALPHA };
+}
+function tally(states) { const c = new Array(D_MAX + 1).fill(0); for (const s of states) c[DIST[s]]++; return c; }
+
+// ---------------------------------------------------------------------------
+// What each step shows, computed from the seed and the settings
+// ---------------------------------------------------------------------------
+const stream = (seed, name, k) => RNG(hashString(seed + "/" + name + "/" + k));   // one stream for each scramble and each job
+const S = { PUZZLE: 0, STATES: 1, WALK: 2, DRAW: 3, SOLVE: 4, LENGTH: 5, REFUSE: 6, REPAIR: 7, CUT: 8, TEST: 9 };
+const DRAWS = 1000, LISTED = 10, SHOWN = 40, REPEATS = 100, WALK_MAX = 40;
+const SIZES = [50, 100, 200, 500, 1000, 2000, 3000];
+const parseMoves = text => { const out = []; for (const m of String(text).toUpperCase().matchAll(/([AB])([1-4])/g)) { const k = MOVES.findIndex(q => q.name === m[0]); if (k >= 0 && out.length < 12) out.push(k); } return out; };
+const cache = new Map();
+function memo(key, make) { if (!cache.has(key)) { if (cache.size > 60) cache.clear(); cache.set(key, make()); } return cache.get(key); }
+const curve = skip => memo("curve" + skip, () => Array.from({ length: WALK_MAX + 1 }, (_, n) => measure(walk(n, skip), 0).tv));
+const firstDraw = (seed, k) => drawState(stream(seed, "draw", k));
+const walkSeq = (n, skip, rnd) => { const out = []; let last = -1; for (let i = 0; i < n; i++) { const use = skip && last >= 0 ? MOVES.filter(m => m.ring !== last) : MOVES, m = use[rnd.below(use.length)]; out.push(m.id); last = m.ring; } return out; };
+
+function derive(P) {
+  const D = {}, s = P.step;
+  if (s === S.PUZZLE) { D.seq = parseMoves(P.m); D.at = [0]; for (const m of D.seq) D.at.push(NEXT[m][D.at[D.at.length - 1]]); D.state = D.at[D.at.length - 1]; D.back = solve(D.state, DIST[D.state], stream(P.seed, "back", 1)); }
+  if (s === S.STATES) { const all = ORDER.filter(q => DIST[q] === P.d), want = Math.min(4, all.length); D.examples = Array.from({ length: want }, (_, i) => all[Math.floor((i + 0.5) * all.length / want)]); }
+  if (s === S.WALK) {
+    D.p = walk(P.n, P.skip); D.fit = measure(D.p, 0); D.seq = walkSeq(P.n, P.skip, stream(P.seed, "walk", P.k)); D.state = play(D.seq);
+    D.under = curve(P.skip).findIndex(v => v < 0.25);
+  }
+  if (s >= S.DRAW && s <= S.SOLVE) { D.state = firstDraw(P.seed, P.k); D.short = solve(D.state, DIST[D.state], stream(P.seed, "solve", P.k)); D.scramble = backwards(D.short); }
+  if (s === S.DRAW) { D.draws = memo("draws" + P.seed, () => Array.from({ length: DRAWS }, (_, i) => firstDraw(P.seed, i + 1))); D.counts = tally(D.draws); D.fit = measure(fairChances(0), 0); }
+  if (s === S.SOLVE) { D.played = Math.min(P.p, D.scramble.length); D.at = [0]; for (const m of D.scramble) D.at.push(NEXT[m][D.at[D.at.length - 1]]); }
+  if (s === S.LENGTH) D.rows = Array.from({ length: LISTED }, (_, i) => {
+    const q = firstDraw(P.seed, i + 1), short = solve(q, DIST[q], stream(P.seed, "solve", i + 1)), full = solve(q, P.len, stream(P.seed, "full", i + 1));
+    return { state: q, short: backwards(short), full: full && backwards(full), ways: sequences(q, P.len) };
+  });
+  if (s === S.REFUSE) {
+    D.runs = Array.from({ length: DRAWS }, (_, i) => drawUntil(P.min, stream(P.seed, "draw", i + 1)));
+    D.tries = D.runs.reduce((n, r) => n + r.length, 0); D.most = Math.max(...D.runs.map(r => r.length));
+    D.show = Math.max(0, D.runs.slice(0, SHOWN).findIndex(r => r.length > 1));
+    D.fit = measure(fairChances(P.min), P.min);
+  }
+  if (s === S.REPAIR) {
+    D.p = memo("repair" + P.min, () => repairChances(P.min)); D.fit = measure(D.p, P.min); D.fair = measure(fairChances(P.min), P.min);
+    D.fixes = []; for (let i = 1; i < 6000 && D.fixes.length < 12; i++) { const r = repair(P.min, stream(P.seed, "repair", i)); if (r.added.length && r.added.length <= 7) D.fixes.push({ ...r, k: i }); }
+    D.fixes.sort((a, b) => DIST[a.from] - DIST[b.from] || b.added.length - a.added.length || a.k - b.k);      // the easiest first
+  }
+  if (s === S.CUT) {
+    D.p = cutChances(P.cut / 100, P.min); D.fit = measure(D.p, P.min);
+    D.rows = Array.from({ length: 7 }, (_, i) => cutTry(P.cut / 100, P.min, stream(P.seed, "cut", i + 1)));
+  }
+  if (s === S.TEST) D.gens = tests(P);
+  return D;
+}
+// Step 10: one run of the test on each generator, then the same test repeated on fresh scrambles.
+function tests(P) {
+  return memo(["tests", P.seed, P.min, P.cut, P.n, P.skip, P.size].join("|"), () => {
+    const n = SIZES[P.size], min = P.min, share = measure(fairChances(min), min).share, wp = walk(P.n, P.skip);
+    let pass = 0; const w = new Float64Array(N); for (let s = 0; s < N; s++) if (DIST[s] >= min) pass += wp[s]; if (pass > 1e-9) for (let s = 0; s < N; s++) if (DIST[s] >= min) w[s] = wp[s] / pass;
+    const list = [
+      { name: "Draw, solve, refuse easy", good: true, p: fairChances(min), run: rnd => { const t = drawUntil(min, rnd); return t[t.length - 1]; } },
+      { name: "The same, " + P.cut + "% cut short", p: cutChances(P.cut / 100, min), good: P.cut === 0, run: rnd => cutUntil(P.cut / 100, min, rnd).state },
+      { name: "Easy states repaired", p: repairChances(min), run: rnd => repair(min, rnd).state },
+      { name: P.n + " random moves", p: pass > 1e-4 ? w : null, run: rnd => { for (;;) { const s = play(walkSeq(P.n, P.skip, rnd)); if (DIST[s] >= min) return s; } } },
+    ];
+    list.forEach((g, i) => {
+      if (!g.p) return;
+      const rnd = stream(P.seed, "test", i), counts = new Array(D_MAX + 1).fill(0);
+      for (let k = 0; k < n; k++) counts[DIST[g.run(rnd)]]++;
+      g.counts = counts; g.res = chiSquare(counts, share, n); g.fit = measure(g.p, min);
+      g.level = g.fit.tv < 0.001; g.good = !!g.good || g.level;      // enough random moves can be level too, and then the test has nothing to find
+      // The repeats draw only the number of moves, from the generator's exact chances.
+      const cum = []; g.fit.byDist.reduce((a, v, d) => (cum[d] = a + v), 0);
+      const again = stream(P.seed, "again", i); g.failed = 0;
+      for (let r = 0; r < REPEATS; r++) { const c = new Array(D_MAX + 1).fill(0); for (let k = 0; k < n; k++) { const x = again(); let d = min; while (d < D_MAX && x >= cum[d]) d++; c[d]++; } if (chiSquare(c, share, n).fails) g.failed++; }
+    });
+    return { list, share, n };
+  });
+}
+
+// ---------------------------------------------------------------------------
+// The steps: short name, title, and the text, whose numbers come from the current state
+// ---------------------------------------------------------------------------
+const num = v => Math.round(v).toLocaleString("en");
+const pc = v => (v <= 0 ? "0%" : v < 0.001 ? "<0.1%" : v < 0.1 ? (v * 100).toFixed(1) + "%" : Math.round(v * 100) + "%");
+const times = r => (r >= 9.95 ? "×" + Math.round(r) : r < 0.05 ? (r > 0 ? "~×0" : "×0") : "×" + r.toFixed(1));
+const plural = (n, word) => num(n) + " " + word + (n === 1 ? "" : "s");
+const often = r => (r >= 9.95 ? Math.round(r) : r.toFixed(1)) + " times";
+const lt1 = v => (v < 0.0005 ? "below 0.001" : v.toFixed(3));
+const STEPS = [
+  ["Puzzle", "A puzzle and a scramble", () =>
+    "Seven numbered discs sit on two rings that cross. A1 to A4 turn ring A clockwise by one to four places, and B1 to B3 turn ring B; the two discs at the crossings belong to both rings. A scramble is a list of such moves, played on the solved puzzle so that a whole group can start from the same mixed-up state. The question here is which list a program should hand out."],
+  ["States", "Every state, from easy to hard", () =>
+    "The discs can lie in " + num(N) + " orders, and a search outwards from the solved puzzle finds a way to all " + num(REACHED) + ". Each bar counts the states that need that many moves; the map has one cell for each state, sorted the same way. Few states are easy: only " + num(N - keptFrom(4)) + " need fewer than 4 moves, and none needs more than " + D_MAX + ". The regulations of the World Cube Association (WCA) ask for equal probability for each state, so every cell of the map should have the same chance."],
+  ["Random moves", "Random moves are not random states", (D, P) =>
+    "The simple way: start from the solved puzzle and make " + plural(P.n, "random move") + ". The chances are worked out exactly here, not sampled, and orange cells come too often, blue ones too rarely. The total variation distance puts it in one number, 0 for equal odds and 1 for no overlap: here it is " + lt1(D.fit.tv) + ". On the 3x3x3 cube, Qu, Rokicki and Yang show that 25 independent random turns still leave at least about 0.286, over the usual limit of 0.25."],
+  ["Draw", "Draw the state itself", (D, P) =>
+    "All " + num(N) + " orders stand in a list, and one number picks a line of it. No order is nearer to the start than another, so if the number is fair, every state has exactly the same chance. The bars count " + num(DRAWS) + " draws of this seed: they miss the fair share only by luck, which more draws even out. TNoodle, the WCA's scramble program, draws a 2x2x2 cube this way, with one number for the places of its corners and one for their twists."],
+  ["Solve", "Solve it, then play the solution backwards", (D) => {
+    const m = D.short && D.short.length ? MOVES[D.short[0]] : MOVES[0], len = RINGS[m.ring].at.length;
+    return "People can't be handed a state; they need moves. So a solver finds moves that solve the drawn state. Take them in reverse order and turn each one the rest of the way round: " + m.name + " becomes " + MOVES[INV[m.id]].name + ", because " + m.turn + " + " + (len - m.turn) + " = " + len + " places are a full turn. Played on a solved puzzle, that list gives exactly the drawn state."; }],
+  ["Length", "One length for all, so that it tells nothing", (D, P) =>
+    "The shortest scramble gives its state away: a short list means an easy puzzle. So the solver looks for a solution of one fixed length, even when a shorter one exists. No state here needs more than " + D_MAX + " moves, and all " + num(N) + " have a solution of exactly " + L_ALL + "; with " + P.len + " moves it works for " + num(COVER[P.len]) + ". TNoodle uses 11 moves for the 2x2x2, Pyraminx and Skewb, because that \u201cmakes it harder to distinguish scrambles by scramble length\u201d."],
+  ["Refuse", "Refuse easy states and draw again", (D, P) =>
+    "A state that can be solved in fewer than " + P.min + " moves is refused: the whole scramble is thrown away and a new state is drawn. Every try is a fresh, fair draw, so the " + num(keptFrom(P.min)) + " states that remain keep equal odds. It costs " + (N / keptFrom(P.min)).toFixed(2) + " tries on average here. The WCA's minimum is 2 moves, and between 4 and 11 for four puzzles; TNoodle's loop sets no limit on the tries."],
+  ["Repair", "The wrong way: repair an easy state", (D, P) =>
+    "It looks thriftier to keep the easy state and add random moves until it passes. But one move changes the number of moves needed by at most one, so every repaired state lands exactly on the minimum. States that need " + P.min + " moves then come " + often(D.fit.byDist[P.min] / D.fit.share[P.min]) + " as often as is fair, and the most favoured single state " + often(D.fit.hi) + ". This contrast is the page's own: TNoodle repairs nothing."],
+  ["Bug", "A quiet bug: every scramble passes, the odds don't", (D, P) =>
+    "Here a bug cuts " + P.cut + "% of the finished sequences short, at a random place. A cut sequence that still meets the minimum is handed out and looks like any other, but it was never drawn fairly, so easier states come up too often. In 2018 the WCA found 86 official Skewb scrambles that a bug in TNoodle had cut short; all of them met the minimum. The cuts here are a simulation, not that bug."],
+  ["Test", "Test the odds, and test the test", (D) =>
+    "No single scramble shows wrong odds, so a chi-square test compares the counts of " + num(D.gens.n) + " scrambles with the fair shares, and a p value below " + ALPHA + " fails. The first generator should pass, though about one fair run in a hundred fails by bad luck. The worse ones must fail, or the test is too weak: try fewer scrambles. TNoodle's own code checks its test on the 3x3x3 in the same way: 20,000 scrambles of 25 random moves have to fail."],
+];
+const DEFAULTS = { seed: "riverbed", step: 1, m: "A1B1A3B2A1", d: 4, n: 10, skip: false, k: 1, p: 9, len: 9, min: 5, cut: 50, size: 4, inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0
+
+// ---------------------------------------------------------------------------
+// Drawing. Text is drawn at its real size, so a narrow page gets a narrower, taller picture instead of a scaled-down one.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f7f5ef", face: "#ffffff", ink: "#1f2328", muted: "#646b76", line: "#e0dbce", soft: "#efebe0", edge: "#b9b19c", accent: "#2b6cb0", on: "#ffffff", ok: "#2a7f45", warn: "#c0392b",
+    ring: ["#00826c", "#8a3fb5"], chip: ["#d6efe8", "#ecdcf6"], disc: "#3c434e", discOn: "#ffffff", mid: "#c9c4b6", low: "#2f6fbd", high: "#c9600f", sel: "rgba(43,108,176,.12)" },
+  dark: { bg: "#1a1c22", face: "#262a33", ink: "#e6e8eb", muted: "#a2a9b3", line: "#343944", soft: "#23262e", edge: "#6b7180", accent: "#6fa8f0", on: "#0d1117", ok: "#62c487", warn: "#f0766c",
+    ring: ["#2fa893", "#a56fe0"], chip: ["#1c4038", "#3a2a4e"], disc: "#c5cad3", discOn: "#15171c", mid: "#565c69", low: "#5fa0f2", high: "#f08a35", sel: "rgba(111,168,240,.16)" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+function T(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function para(ctx, s, x, y, w, o) {      // a paragraph, wrapped to a width; returns the y under it
+  const size = o.size || 12, lh = o.lh || Math.round(size * 1.35);
+  setFont(ctx, size, o.bold);
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T(ctx, line, x, y + lh / 2, o); y += lh; line = word; setFont(ctx, size, o.bold); } else line = next;
+  }
+  if (line) { T(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function box(ctx, x, y, w, h, fill, stroke, width, r, dash) {
+  ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, r == null ? 4 : r);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash); ctx.stroke(); }
+  ctx.restore();
+}
+function poly(ctx, pts, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.lineJoin = "round"; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke(); ctx.restore();
+}
+const head = (ctx, pal, s, x, y, w) => { T(ctx, s, x, y + 7, { size: 12, bold: true, color: pal.ink, max: w }); return y + 19; };
+const note = (ctx, pal, s, x, y, w, o) => para(ctx, s, x, y, w, { size: 11, color: pal.muted, ...(o || {}) });
+const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+const mix = (a, b, t) => { const p = hex(a), q = hex(b); return "rgb(" + p.map((v, i) => Math.round(v + (q[i] - v) * t)).join(",") + ")"; };
+// Chance against the fair chance: grey is level, orange too often, blue too rarely; full colour at four times or a quarter.
+function levelColour(pal, r) {
+  if (Math.abs(r - 1) < 0.015) return pal.mid;
+  const t = r <= 0 ? 1 : Math.min(1, Math.abs(Math.log2(r)) / 2);
+  return mix(pal.mid, r > 1 ? pal.high : pal.low, 0.2 + 0.8 * t);
+}
+
+// The puzzle. The five places of ring A and the four of ring B are evenly spaced, and the crossings are places of both.
+const RB = Math.sin(Math.PI / 5) / Math.sin(Math.PI / 4), BX = Math.cos(Math.PI / 5) + RB * Math.cos(Math.PI / 4), MIDX = (BX + RB - 1) / 2;
+const PLACE = [180, 252, 324, 315, 45, 36, 108].map((a, i) => { const t = a * Math.PI / 180, b = i === 3 || i === 4; return [(b ? BX + RB * Math.cos(t) : Math.cos(t)) - MIDX, (b ? RB : 1) * Math.sin(t)]; });
+function puzzle(ctx, pal, s, cx, cy, R, o) {
+  o = o || {};
+  const p = arrangement(s), r = R * 0.33, big = R > 60;
+  ctx.save(); if (o.dim) ctx.globalAlpha = 0.5;
+  [[-MIDX, 1], [BX - MIDX, RB]].forEach(([x, q], i) => {
+    ctx.beginPath(); ctx.arc(cx + x * R, cy, q * R, 0, 7); ctx.strokeStyle = pal.ring[i]; ctx.lineWidth = big ? 5 : R > 30 ? 3 : 2; ctx.stroke();
+    if (R > 22) T(ctx, RINGS[i].name, cx + (x + (i ? 0.12 : -0.12)) * R, cy, { size: big ? 24 : R > 30 ? 13 : 11, bold: true, color: pal.ring[i], align: "center" });
+    if (big) {                                                   // which way a turn goes
+      const a = i ? 0 : 144 * Math.PI / 180, ax = cx + (x + q * Math.cos(a)) * R, ay = cy + q * Math.sin(a) * R, dx = -Math.sin(a), dy = Math.cos(a);
+      ctx.beginPath(); ctx.moveTo(ax + dx * 11, ay + dy * 11); ctx.lineTo(ax - dx * 5 + dy * 9, ay - dy * 5 - dx * 9); ctx.lineTo(ax - dx * 5 - dy * 9, ay - dy * 5 + dx * 9); ctx.closePath(); ctx.fillStyle = pal.ring[i]; ctx.fill();
+    }
+  });
+  PLACE.forEach(([x, y], i) => {
+    const home = p[i] === i, X = cx + x * R, Y = cy + y * R;
+    ctx.beginPath(); ctx.arc(X, Y, r, 0, 7); ctx.fillStyle = home ? pal.face : pal.disc; ctx.fill(); ctx.strokeStyle = home ? pal.edge : pal.disc; ctx.lineWidth = big ? 2 : 1; ctx.stroke();
+    T(ctx, String(p[i] + 1), X, Y + (big ? 1 : 0.5), { size: big ? 24 : Math.max(9.5, r * 1.3), bold: true, color: home ? pal.ink : pal.discOn, align: "center" });
+  });
+  ctx.restore();
+}
+// One move as a tag: the letter names the ring, so the colour is not the only cue.
+function tag(ctx, pal, m, x, y, w, o) {
+  o = o || {};
+  const h = o.h || 17, g = MOVES[m].ring;
+  box(ctx, x, y, w, h, o.ghost ? null : pal.chip[g], o.ghost ? pal.edge : pal.ring[g], 1, 3, o.ghost ? [2, 2] : null);
+  T(ctx, MOVES[m].name, x + w / 2, y + h / 2 + 0.5, { size: o.size || 11, bold: !o.ghost, color: o.ghost ? pal.muted : pal.ink, align: "center" });
+}
+function tags(ctx, pal, seq, x, y, w, o) { o = o || {}; const gap = o.gap == null ? 2 : o.gap; seq.forEach((m, i) => tag(ctx, pal, m, x + i * (w + gap), y, w, { ...o, ghost: o.keep != null && i >= o.keep })); return x + seq.length * (w + gap); }
+// Bars by the number of moves needed. got: what the generator does; fair: the fair share, drawn as a line across each bar.
+function bars(ctx, pal, x, y, w, h, o) {
+  const n = D_MAX + 1, bw = w / n, foot = o.ratio === false ? 15 : 28, y0 = y + 14, y1 = y + h - foot, top = Math.max(...o.got, ...(o.fair || [0])), Y = v => y1 - (y1 - y0) * v / top;
+  for (let d = 0; d < n; d++) {
+    const bx = x + d * bw, cx = bx + bw / 2, out = o.min != null && d < o.min, r = o.fair && o.fair[d] ? o.got[d] / o.fair[d] : 0;
+    if (out) { ctx.save(); ctx.beginPath(); ctx.rect(bx + 2, y0, bw - 4, y1 - y0); ctx.clip(); for (let q = -(y1 - y0); q < bw; q += 7) seg(ctx, bx + q, y1, bx + q + (y1 - y0), y0, pal.line, 1.5); ctx.restore(); }
+    if (d === o.sel) { ctx.fillStyle = pal.sel; ctx.fillRect(bx, y0 - 14, bw, y1 - y0 + 14 + foot); }
+    if (o.got[d] > 0) { const bh = Math.max(1.5, y1 - Y(o.got[d])); box(ctx, bx + 3, y1 - bh, bw - 6, bh, o.colour ? o.colour(d) : levelColour(pal, r), null, 0, [Math.min(4, bh), Math.min(4, bh), 0, 0]); }
+    if (o.fair && !out) { seg(ctx, bx + 0.5, Y(o.fair[d]), bx + bw - 0.5, Y(o.fair[d]), pal.bg, 4); seg(ctx, bx + 0.5, Y(o.fair[d]), bx + bw - 0.5, Y(o.fair[d]), pal.ink, 2); }
+    const barTop = Y(o.got[d]), line = o.fair && !out ? Y(o.fair[d]) : 1e9, text = out ? "" : o.label(o.got[d], d);
+    if (text) T(ctx, text, cx, labelY(barTop, line), { size: o.size || 10.5, color: pal.ink, align: "center" });
+    T(ctx, String(d), cx, y1 + 9, { size: 11, bold: true, color: d === o.sel ? pal.accent : out ? pal.muted : pal.ink, align: "center" });
+    if (o.ratio !== false) T(ctx, out ? "–" : times(r), cx, y1 + 22, { size: o.size || 10.5, color: out || Math.abs(r - 1) < 0.05 ? pal.muted : pal.ink, bold: !out && Math.abs(r - 1) >= 0.05, align: "center" });
+  }
+  seg(ctx, x, y1 + 0.5, x + w, y1 + 0.5, pal.edge, 1);
+  return y + h;
+}
+function keyLine(ctx, pal, x, y, text) { seg(ctx, x, y, x + 14, y, pal.ink, 2); return 18 + T(ctx, text, x + 18, y, { size: 10.5, color: pal.muted }); }
+const barLabel = v => (v >= 0.0045 ? pc(v) : v > 0 ? "~0" : "0");
+// A label belongs to its bar: it stands on it, and only moves above the line of the fair share when that is in the way.
+const labelY = (bar, line) => (line < bar + 3 && line > bar - 17 ? Math.min(line, bar) : bar) - 7;
+// The map: one cell for each state, filled column by column from the easiest state to the hardest.
+function stateMap(ctx, pal, x, y, w, narrow, o) {
+  const rows = narrow ? 72 : 40, cell = narrow ? 5 : 5, cols = Math.ceil(N / rows), first = []; let at = 0;
+  COUNT.forEach(c => { first.push(at); at += c; }); first.push(N);
+  const X = i => x + Math.floor(i / rows) * cell, few = first.findIndex((f, d) => (X(f) + X(f + COUNT[d] - 1) + cell) / 2 - x > 27);      // the first classes are too narrow for a label each
+  T(ctx, "0–" + (few - 1), x, y + 6, { size: 10.5, bold: true, color: o.sel != null && o.sel < few ? pal.accent : pal.ink });
+  for (let d = few; d <= D_MAX; d++) {
+    const a = X(first[d]), b = X(first[d + 1] - 1) + cell, last = d === D_MAX;
+    T(ctx, last ? String(d) : b - a > 100 ? "needs " + d + " moves" : String(d), last ? b : (a + b) / 2 - (d === D_MAX - 1 ? 4 : 0), y + 6, { size: 10.5, bold: true, color: d === o.sel ? pal.accent : pal.ink, align: last ? "right" : "center" });
+  }
+  y += 14;
+  for (let i = 0; i < N; i++) {
+    const s = ORDER[i], cx = X(i), cy = y + (i % rows) * cell, c = o.colour(s);
+    if (c) { ctx.fillStyle = c; ctx.fillRect(cx, cy, cell - 1, cell - 1); } else { ctx.fillStyle = pal.edge; ctx.fillRect(cx + 1.5, cy + 1.5, 1, 1); }
+  }
+  for (let d = 1; d <= D_MAX; d++) {                               // the borders between the classes, as steps
+    const f = first[d], bx = X(f) - 0.5, by = y + (f % rows) * cell - 0.5, end = y + rows * cell - 0.5;
+    if (f % rows) poly(ctx, [[bx + cell, y - 2], [bx + cell, by], [bx, by], [bx, end]], pal.ink, 1.2); else seg(ctx, bx, y - 2, bx, end, pal.ink, 1.2);
+  }
+  if (o.mark != null) { const i = ORDER.indexOf(o.mark), cx = X(i) + cell / 2 - 0.5, cy = y + (i % rows) * cell + cell / 2 - 0.5; box(ctx, cx - 6, cy - 6, 12, 12, pal.high, pal.bg, 2, 2); box(ctx, cx - 5, cy - 5, 10, 10, null, pal.ink, 1.5, 1); }
+  const end = y + rows * cell, right = x + cols * cell;
+  if (o.scale) {
+    const steps = 24;
+    if (!narrow) {
+      const lx = right + 7, top = y + 16, lh = 120;
+      for (let i = 0; i < steps; i++) { ctx.fillStyle = levelColour(pal, 2 ** (2 - 4 * i / (steps - 1))); ctx.fillRect(lx, top + i * lh / steps, 9, lh / steps + 0.5); }
+      T(ctx, "often", lx - 1, top - 9, { size: 10.5, color: pal.muted }); T(ctx, "×4", lx + 13, top + 6, { size: 10.5, color: pal.ink }); T(ctx, "fair", lx + 13, top + lh / 2, { size: 10.5, color: pal.ink }); T(ctx, "×¼", lx + 13, top + lh - 5, { size: 10.5, color: pal.ink });
+      T(ctx, "rare", lx - 1, top + lh + 9, { size: 10.5, color: pal.muted });
+    } else {
+      const lx = x + 70, lw = 150;
+      T(ctx, "too rare, ×¼", lx - 6, end + 9, { size: 10.5, color: pal.muted, align: "right" });
+      for (let i = 0; i < steps; i++) { ctx.fillStyle = levelColour(pal, 2 ** (4 * i / (steps - 1) - 2)); ctx.fillRect(lx + i * lw / steps, end + 5, lw / steps + 0.5, 8); }
+      T(ctx, "×4, too often", lx + lw + 6, end + 9, { size: 10.5, color: pal.muted });
+      return end + 18;
+    }
+  }
+  return end;
+}
+const chanceMap = (ctx, pal, x, y, w, narrow, p, min) => { const fair = 1 / keptFrom(min); return stateMap(ctx, pal, x, y, w, narrow, { scale: true, colour: s => (DIST[s] < min ? null : levelColour(pal, p[s] / fair)) }); };
+
+// Step 1: the puzzle, a list of moves, and the state after each.
+function mPuzzle(ctx, pal, D, P, x, y, w, narrow) {
+  const R = narrow ? 84 : 86, lw = narrow ? w : 330, need = DIST[D.state], y00 = y;
+  y = head(ctx, pal, D.seq.length ? "After " + plural(D.seq.length, "move") : "Solved", x, y, lw);
+  puzzle(ctx, pal, D.state, x + lw / 2 + (narrow ? 0 : 6), y + R + R * 0.34, R); y += 2 * R + R * 0.7 + 4;
+  const rx = narrow ? x : x + lw + 22, rw = narrow ? w : w - lw - 22; let ry = narrow ? y : y00;
+  ry = head(ctx, pal, "The scramble so far", rx, ry, rw);
+  if (D.seq.length) tags(ctx, pal, D.seq, rx, ry, Math.min(25, (rw - 24) / 12)); else T(ctx, "none yet: add a move under the picture", rx, ry + 9, { size: 11, color: pal.muted, max: rw });
+  ry += 28;
+  ry = head(ctx, pal, need ? "Needs " + plural(need, "move") + " to solve" : "Solved: every number is in its place", rx, ry, rw);
+  if (need) tags(ctx, pal, D.back, rx, ry, 25); else T(ctx, "1 to 7, clockwise from the left", rx, ry + 9, { size: 11, color: pal.muted, max: rw });
+  ry += 26;
+  ry = note(ctx, pal, need ? (need < D.seq.length ? "Shorter than the scramble: some of its moves undid others, or a shorter way exists." : "A shortest way back, found by searching all states.") : "The search in step 2 starts from this state.", rx, ry, rw);
+  if (!narrow) { puzzle(ctx, pal, 0, rx + 62, ry + 50, 32); T(ctx, "The solved puzzle:", rx + 134, ry + 28, { size: 11, bold: true, color: pal.ink }); para(ctx, "1 to 7, clockwise from the left. Discs at home are hollow, the others solid.", rx + 134, ry + 37, rw - 134, { size: 11, color: pal.muted }); }
+  else ry = note(ctx, pal, "Solved is 1 to 7, clockwise from the left. Discs at home are hollow, the others solid.", rx, ry + 2, rw);
+  y = Math.max(y, narrow ? ry + 6 : 0);
+  y = head(ctx, pal, "State by state" + (D.at.length > 6 ? ", the last six" : ""), x, y, w);
+  const show = D.at.map((s, i) => [s, i]).slice(-6), per = narrow ? 3 : 6, cw = w / per, r = narrow ? 26 : 25;
+  show.forEach(([s, i], j) => {
+    const cx = x + (j % per + 0.5) * cw, cy = y + Math.floor(j / per) * 108;
+    if (i) tag(ctx, pal, D.seq[i - 1], cx - 13, cy, 26); else T(ctx, "start", cx, cy + 9, { size: 11, color: pal.muted, align: "center" });
+    puzzle(ctx, pal, s, cx + 4, cy + 55, r);
+    if (j % per) { const ax = cx - cw / 2 + 1; poly(ctx, [[ax - 5, cy + 50], [ax + 1, cy + 55], [ax - 5, cy + 60]], pal.muted, 1.5); }
+    T(ctx, "needs " + DIST[s], cx, cy + 98, { size: 10.5, color: pal.muted, align: "center" });
+  });
+  return y + Math.ceil(show.length / per) * 108;
+}
+
+// Step 2: all states by the number of moves they need.
+function mStates(ctx, pal, D, P, x, y, w, narrow) {
+  const lw = narrow ? w : 400, y00 = y, d = P.d;
+  y = head(ctx, pal, "States by the number of moves they need", x, y, lw);
+  y = bars(ctx, pal, x, y, lw, narrow ? 150 : 162, { got: COUNT, ratio: false, sel: d, colour: q => (q === d ? pal.accent : pal.mid), label: v => num(v) }) + 4;
+  const rx = narrow ? x : x + lw + 16, rw = narrow ? w : w - lw - 16; let ry = narrow ? y + 2 : y00;
+  ry = head(ctx, pal, COUNT[d] === 1 ? "The only state that needs " + d : (D.examples.length < COUNT[d] ? D.examples.length + " of the " : "All ") + num(COUNT[d]) + " states that need " + d, rx, ry, rw);
+  const per = narrow ? 4 : 2, cw = rw / per;
+  D.examples.forEach((s, i) => puzzle(ctx, pal, s, rx + (i % per + 0.5) * cw, ry + 36 + Math.floor(i / per) * 82, narrow ? 21 : 27));
+  y = Math.max(y, narrow ? ry + 76 : 0);
+  y = head(ctx, pal, "The map: one cell for each of the " + num(N) + " states", x, y, w);
+  return stateMap(ctx, pal, x, y, w, narrow, { sel: d, colour: s => (DIST[s] === d ? pal.accent : DIST[s] % 2 ? pal.mid : mix(pal.mid, pal.bg, 0.4)) });
+}
+
+// Step 3: a fixed number of random moves.
+function mWalk(ctx, pal, D, P, x, y, w, narrow) {
+  const lw = narrow ? w : 400, f = D.fit, y00 = y;
+  y = head(ctx, pal, "Chance after " + plural(P.n, "random move"), x, y, lw - 74);
+  keyLine(ctx, pal, x + lw - 72, y - 12, "fair share");
+  y = bars(ctx, pal, x, y, lw, narrow ? 150 : 140, { got: f.byDist, fair: f.share, label: barLabel }) + 2;
+  // how the distance falls as moves are added
+  const rx = narrow ? x : x + lw + 20, rw = narrow ? w : w - lw - 20, ch = narrow ? 128 : 140; let ry = narrow ? y + 4 : y00;
+  ry = head(ctx, pal, "Distance from equal odds: " + lt1(f.tv), rx, ry, rw);
+  const x0 = rx + 24, x1 = rx + rw - 6, y0 = ry + 5, y1 = ry + ch - 26, X = n => x0 + (x1 - x0) * n / WALK_MAX, Y = v => y1 - (y1 - y0) * v;
+  box(ctx, x0, y0, x1 - x0, y1 - y0, pal.face, pal.line, 1, 0);
+  [0, 0.5, 1].forEach(v => { if (v === 0.5) seg(ctx, x0, Y(v), x1, Y(v), pal.line, 1); T(ctx, String(v), x0 - 5, Y(v), { size: 10.5, color: pal.muted, align: "right" }); });
+  seg(ctx, x0, Y(0.25), x1, Y(0.25), pal.muted, 1, [3, 3]); T(ctx, "usual limit, 0.25", x1 - 3, Y(0.25) - 7, { size: 10.5, color: pal.muted, align: "right" });
+  for (let n = 0; n <= WALK_MAX; n += 10) T(ctx, String(n), X(n), y1 + 9, { size: 10.5, color: pal.muted, align: "center" });
+  T(ctx, "moves", (X(20) + X(30)) / 2, y1 + 9, { size: 10.5, color: pal.muted, align: "center" });
+  poly(ctx, curve(!P.skip).map((v, n) => [X(n), Y(v)]), pal.edge, 1.5, [4, 3]); poly(ctx, curve(P.skip).map((v, n) => [X(n), Y(v)]), pal.ink, 2);
+  ctx.beginPath(); ctx.arc(X(P.n), Y(f.tv), 5, 0, 7); ctx.fillStyle = pal.accent; ctx.fill(); ctx.strokeStyle = pal.bg; ctx.lineWidth = 2; ctx.stroke();
+  T(ctx, P.skip ? "solid: no ring twice in a row" : "dashed: no ring twice in a row", x1, y1 + 21, { size: 10.5, color: pal.muted, align: "right", max: rw });
+  y = Math.max(y, narrow ? ry + ch + 4 : 0);
+  // one scramble of this seed
+  const lead = "One of them:", tw = narrow ? 0 : 74, sw = w - tw - (narrow ? 50 : 160), cw = 26, fits = P.n * cw <= sw + (narrow ? 50 : 40) ? P.n : Math.floor(sw / cw), rest = P.n - fits;
+  T(ctx, lead, x, y + 9, { size: 11, color: pal.muted });
+  if (narrow) { T(ctx, "needs " + DIST[D.state] + " moves", x + w, y + 9, { size: 11, bold: true, color: pal.ink, align: "right" }); y += 18; }
+  let end = tags(ctx, pal, D.seq.slice(0, fits), x + tw, y, cw - 2, { gap: 2 }) + 5;
+  if (rest) end += T(ctx, "+ " + rest + (narrow ? "" : " more"), end, y + 9, { size: 11, color: pal.muted }) + 8;
+  if (!narrow) T(ctx, "needs " + plural(DIST[D.state], "move"), end + 3, y + 9, { size: 11, bold: true, color: pal.ink });
+  y += 24;
+  return chanceMap(ctx, pal, x, y, w, narrow, D.p, 0);
+}
+
+// Step 4: one number picks the state.
+function mDraw(ctx, pal, D, P, x, y, w, narrow) {
+  const lw = narrow ? w : 250, rows = [-1, 0, 1].map(i => D.state + i), y00 = y;
+  y = head(ctx, pal, "Draw " + P.k + ": line " + num(D.state) + " of the list", x, y, lw);
+  rows.forEach((s, i) => {
+    const cy = y + 9 + i * 18; if (s < 0 || s >= N) return;
+    if (i === 1) box(ctx, x, cy - 9, lw - 4, 18, pal.sel, pal.accent, 1.5, 3);
+    T(ctx, num(s), x + 44, cy, { size: 11.5, bold: i === 1, color: i === 1 ? pal.ink : pal.muted, align: "right" });
+    T(ctx, arrangement(s).map(v => v + 1).join("  "), x + 62, cy, { size: 11.5, bold: i === 1, color: i === 1 ? pal.ink : pal.muted });
+    if (i === 1) T(ctx, "needs " + DIST[s], x + lw - 12, cy, { size: 11, bold: true, color: pal.ink, align: "right" });
+  });
+  y += 58; puzzle(ctx, pal, D.state, x + lw / 2, y + 50, 38); y += 106;
+  const rx = narrow ? x : x + lw + 20, rw = narrow ? w : w - lw - 20; let ry = narrow ? y + 4 : y00;
+  ry = head(ctx, pal, num(DRAWS) + " draws of this seed, by moves needed", rx, ry, rw - 74);
+  keyLine(ctx, pal, rx + rw - 72, ry - 12, "fair share");
+  ry = bars(ctx, pal, rx, ry, rw, 158, { got: D.counts.map(c => c / DRAWS), fair: D.fit.share, colour: () => pal.mid, ratio: false, label: v => num(v * DRAWS) });
+  y = Math.max(y, ry) + 4;
+  const seen = new Map(); D.draws.forEach(s => seen.set(s, (seen.get(s) || 0) + 1));
+  y = head(ctx, pal, "The same " + num(DRAWS) + " draws on the map: marked cells were drawn" + (narrow ? "" : ", " + num(seen.size) + " different ones"), x, y, w);
+  return stateMap(ctx, pal, x, y, w, narrow, { mark: D.state, colour: s => (seen.has(s) ? pal.disc : mix(pal.mid, pal.bg, 0.45)) });
+}
+
+// Step 5: the solution, and the same moves backwards.
+function mSolve(ctx, pal, D, P, x, y, w, narrow) {
+  const n = D.short.length, side = narrow ? w / 2 : 168, R = narrow ? 42 : 44, done = D.played === n, mx = narrow ? x : x + side + 8, mw = narrow ? w : w - 2 * side - 16;
+  T(ctx, "The state drawn", x + side / 2, y + 7, { size: 12, bold: true, color: pal.ink, align: "center" }); puzzle(ctx, pal, D.state, x + side / 2, y + 74, R);
+  T(ctx, "After " + D.played + " of " + n + " moves", x + w - side / 2, y + 7, { size: 12, bold: true, color: pal.ink, align: "center", max: side + 6 }); puzzle(ctx, pal, D.at[D.played], x + w - side / 2, y + 74, R);
+  T(ctx, "needs " + DIST[D.state], x + side / 2, y + 142, { size: 11, color: pal.muted, align: "center" });
+  T(ctx, done ? "✓ the drawn state" : "✗ not there yet", x + w - side / 2, y + 142, { size: 11.5, bold: true, color: done ? pal.ok : pal.muted, align: "center" });
+  let my = narrow ? y + 158 : y + 14;
+  const cw = Math.min(30, mw / Math.max(n, 1)), x0 = mx + (mw - cw * n) / 2, X = i => x0 + (i + 0.5) * cw;
+  T(ctx, "Solution, read from left to right", mx + mw / 2, my, { size: 11, color: pal.muted, align: "center" });
+  tags(ctx, pal, D.short, x0 + 1.5, my + 10, cw - 3, { gap: 3 });
+  for (let i = 0; i < n; i++) seg(ctx, X(i), my + 28, X(n - 1 - i), my + 76, pal.ring[MOVES[D.short[i]].ring], 1.3);
+  tags(ctx, pal, D.scramble, x0 + 1.5, my + 77, cw - 3, { gap: 3 });
+  T(ctx, "Scramble: reversed, each move turned back", mx + mw / 2, my + 105, { size: 11, color: pal.muted, align: "center" });
+  if (n) { const m = MOVES[D.short[0]], len = RINGS[m.ring].at.length; T(ctx, m.name + " then " + MOVES[INV[m.id]].name + ": " + m.turn + " + " + (len - m.turn) + " = " + len + " places, a full turn", mx + mw / 2, my + 123, { size: 11, color: pal.ink, align: "center", max: mw + 10 }); }
+  y = narrow ? my + 138 : y + 160;
+  y = head(ctx, pal, "The scramble, played on a solved puzzle", x, y + 4, w);
+  const per = narrow ? 3 : 5, sw = w / per, rowH = 106;
+  D.at.forEach((s, i) => {
+    const cx = x + (i % per + 0.5) * sw, cy = y + Math.floor(i / per) * rowH, off = i > D.played;
+    if (i === D.played) box(ctx, cx - sw / 2 + 3, cy - 2, sw - 6, rowH - 3, pal.sel, pal.accent, 1.5, 6);
+    ctx.save(); if (off) ctx.globalAlpha = 0.45;
+    if (i) tag(ctx, pal, D.scramble[i - 1], cx - 13, cy + 2, 26); else T(ctx, "solved", cx, cy + 11, { size: 11, color: pal.muted, align: "center" });
+    ctx.restore();
+    puzzle(ctx, pal, s, cx, cy + 61, narrow ? 27 : 30, { dim: off });
+  });
+  return y + Math.ceil(D.at.length / per) * rowH;
+}
+
+// Step 6: shortest scrambles beside scrambles of one length.
+function mLength(ctx, pal, D, P, x, y, w, narrow) {
+  if (narrow) {
+    y = head(ctx, pal, "Top: the shortest scramble · below: exactly " + P.len + " moves", x, y, w);
+    D.rows.forEach((r, i) => {
+      const cw = Math.min(26, (w - 70) / Math.max(9, P.len));
+      T(ctx, "No. " + (i + 1), x, y + 9, { size: 11, bold: true, color: pal.ink }); T(ctx, "needs " + DIST[r.state], x, y + 28, { size: 11, color: pal.muted });
+      tags(ctx, pal, r.short, x + 62, y, cw - 2, { gap: 2 });
+      if (r.full) tags(ctx, pal, r.full, x + 62, y + 19, cw - 2, { gap: 2 }); else T(ctx, "no solution of this length", x + 62, y + 28, { size: 11, bold: true, color: pal.warn });
+      y += 42; seg(ctx, x, y - 2.5, x + w, y - 2.5, pal.line, 1);
+    });
+  } else {
+    const xs = x + 112, xf = x + 360, cw = 26;
+    T(ctx, "State", x + 6, y + 7, { size: 11.5, bold: true, color: pal.muted }); T(ctx, "Its shortest scramble", xs, y + 7, { size: 12, bold: true, color: pal.ink }); T(ctx, "A scramble of exactly " + P.len + " moves", xf, y + 7, { size: 12, bold: true, color: pal.ink });
+    y += 18; seg(ctx, x, y - 0.5, x + w, y - 0.5, pal.edge, 1);
+    D.rows.forEach((r, i) => {
+      const ry = y + i * 24; if (i % 2 === 0) { ctx.fillStyle = pal.soft; ctx.fillRect(x, ry, w, 24); }
+      T(ctx, "No. " + (i + 1), x + 6, ry + 12, { size: 11, color: pal.ink }); T(ctx, "needs " + DIST[r.state], x + 48, ry + 12, { size: 11, color: pal.muted });
+      tags(ctx, pal, r.short, xs, ry + 3.5, cw - 2, { gap: 2 });
+      if (r.full) tags(ctx, pal, r.full, xf, ry + 3.5, cw - 2, { gap: 2 }); else T(ctx, "no solution of this length", xf, ry + 12, { size: 11, bold: true, color: pal.warn });
+    });
+    y += LISTED * 24;
+  }
+  y = head(ctx, pal, "States with a solution of exactly this length", x, y + 9, w);
+  const n = L_MAX, bw = w / n, h = narrow ? 92 : 104, y0 = y + 14, y1 = y + h - 15;
+  for (let L = 1; L <= n; L++) {
+    const bx = x + (L - 1) * bw, all = COVER[L] === N, bh = Math.max(1.5, (y1 - y0) * COVER[L] / N), on = L === P.len;
+    if (on) { ctx.fillStyle = pal.sel; ctx.fillRect(bx, y0 - 14, bw, h); }
+    box(ctx, bx + 4, y1 - bh, bw - 8, bh, on ? pal.accent : pal.mid, null, 0, [Math.min(4, bh), Math.min(4, bh), 0, 0]);
+    T(ctx, all ? (narrow ? "all" : "✓ all") : num(COVER[L]), bx + bw / 2, y1 - bh - 7, { size: 10.5, bold: all, color: all ? pal.ok : pal.ink, align: "center" });
+    T(ctx, String(L), bx + bw / 2, y1 + 9, { size: 11, bold: true, color: on ? pal.accent : pal.ink, align: "center" });
+  }
+  seg(ctx, x, y1 + 0.5, x + w, y1 + 0.5, pal.edge, 1);
+  return y + h;
+}
+
+// Step 7: refuse and draw again.
+function mRefuse(ctx, pal, D, P, x, y, w, narrow) {
+  const lw = narrow ? w : 330, y00 = y, run = D.runs[D.show], many = run.length > 3, list = many ? run.slice(0, 2).concat(run[run.length - 1]) : run;
+  y = head(ctx, pal, "Scramble " + (D.show + 1) + " took " + (run.length === 1 ? "1 try" : run.length + " tries"), x, y, lw);
+  const cw = lw / 3;
+  list.forEach((s, i) => {
+    const ok = DIST[s] >= P.min, cx = x + (i + 0.5) * cw;
+    puzzle(ctx, pal, s, cx, y + 32, 25, { dim: !ok });
+    T(ctx, "needs " + DIST[s], cx, y + 70, { size: 11, color: pal.ink, align: "center" });
+    T(ctx, ok ? "✓ kept" : "✗ refused", cx, y + 84, { size: 11, bold: true, color: ok ? pal.ok : pal.warn, align: "center" });
+    if (many && i === 2) T(ctx, "…", x + 2 * cw, y + 70, { size: 14, color: pal.muted, align: "center" });
+  });
+  y += 96;
+  y = head(ctx, pal, "Tries of the first " + SHOWN + " scrambles", x, y, lw);
+  const tw = lw / SHOWN, maxRows = clamp(Math.max(...D.runs.slice(0, SHOWN).map(r => r.length)), 3, 6), th = Math.min(12, 42 / maxRows), base = y + 46;
+  D.runs.slice(0, SHOWN).forEach((r, i) => {
+    if (r.length > maxRows) T(ctx, "+", x + i * tw + 4, base - 46, { size: 10.5, bold: true, color: pal.warn, align: "center" });
+    r.slice(-maxRows).forEach((s, j) => {
+      const bx = x + i * tw + 1, by = base - (j + 1) * th, ok = DIST[s] >= P.min;
+      if (ok) { ctx.fillStyle = pal.ok; ctx.fillRect(bx, by, 6, th - 1.5); } else box(ctx, bx + 0.5, by + 0.5, 5, th - 2.5, null, pal.warn, 1.2, 0);
+    });
+  });
+  seg(ctx, x, base + 0.5, x + lw, base + 0.5, pal.edge, 1);
+  y = base + 4;
+  ctx.fillStyle = pal.ok; ctx.fillRect(x, y + 5, 6, 5.5); let tx = x + 10 + T(ctx, "kept", x + 10, y + 8, { size: 10.5, color: pal.muted }) + 10; box(ctx, tx + 0.5, y + 5.5, 5, 4.5, null, pal.warn, 1.2, 0); T(ctx, "refused, then drawn again", tx + 10, y + 8, { size: 10.5, color: pal.muted });
+  y += 16;
+  const rx = narrow ? x : x + lw + 24, rw = narrow ? w : w - lw - 24; let ry = narrow ? y + 6 : y00;
+  ry = head(ctx, pal, "Chance after refusing", rx, ry, rw - 74);
+  keyLine(ctx, pal, rx + rw - 72, ry - 12, "fair share");
+  ry = bars(ctx, pal, rx, ry, rw, 142, { got: D.fit.byDist, fair: D.fit.share, min: P.min, label: barLabel });
+  ry = note(ctx, pal, num(DRAWS) + " scrambles took " + num(D.tries) + " draws, at most " + D.most + " for one.", rx, ry + 4, rw);
+  y = Math.max(y, ry) + 5;
+  return chanceMap(ctx, pal, x, y, w, narrow, memo("fair" + P.min, () => fairChances(P.min)), P.min);
+}
+
+// Step 8: repaired states against refused ones.
+function mRepair(ctx, pal, D, P, x, y, w, narrow) {
+  const lw = narrow ? w : (w - 24) / 2, y00 = y, bh = narrow ? 128 : 132;
+  y = head(ctx, pal, "Drawn again: level", x, y, lw - 74); keyLine(ctx, pal, x + lw - 72, y - 12, "fair share");
+  y = bars(ctx, pal, x, y, lw, bh, { got: D.fair.byDist, fair: D.fair.share, min: P.min, label: barLabel });
+  const rx = narrow ? x : x + lw + 24; let ry = narrow ? y + 6 : y00;
+  ry = head(ctx, pal, "Repaired: too many at " + P.min, rx, ry, lw - 74); keyLine(ctx, pal, rx + lw - 72, ry - 12, "fair share");
+  ry = bars(ctx, pal, rx, ry, lw, bh, { got: D.fit.byDist, fair: D.fit.share, min: P.min, label: barLabel });
+  y = Math.max(y, ry) + 5;
+  D.fixes.slice(0, 2).forEach((f, i) => {
+    const cw = narrow ? 24 : 26; let tx = x;
+    tx += T(ctx, (narrow ? "" : i ? "Another: " : "Easy state ") + "needs " + DIST[f.from], tx, y + 9, { size: 11, color: pal.ink }) + 8;
+    tx = tags(ctx, pal, f.added.slice(0, narrow ? 7 : 8), tx, y, cw - 2) + 6;
+    T(ctx, (narrow ? "→ " : "added → ") + "needs " + DIST[f.state] + (narrow ? "" : ", the minimum"), tx, y + 9, { size: 11, bold: true, color: pal.ink, max: x + w - tx });
+    y += 21;
+  });
+  return chanceMap(ctx, pal, x, y + 2, w, narrow, D.p, P.min);
+}
+
+// Step 9: sequences cut short that still pass.
+function mCut(ctx, pal, D, P, x, y, w, narrow) {
+  const lw = narrow ? w : 356, y00 = y, cw = narrow ? 23 : 24;
+  y = head(ctx, pal, "The first " + D.rows.length + " tries of this seed", x, y, lw);
+  D.rows.forEach((r, i) => {
+    const ry = y + i * 21.5, end = tags(ctx, pal, r.full, x, ry, cw - 2, { keep: r.seq.length });
+    const easy = DIST[r.state] < P.min;
+    T(ctx, "needs " + DIST[r.state], end + 4, ry + 9, { size: 11, color: pal.ink });
+    T(ctx, easy ? "✗ refused" : r.isCut ? "✓ cut!" : "✓", end + 58, ry + 9, { size: 11, bold: true, color: easy ? pal.muted : r.isCut ? pal.warn : pal.ok, max: x + lw - end - 56 });
+  });
+  y += D.rows.length * 21.5;
+  T(ctx, "Dashed moves were lost. “cut!”: passes, and is handed out.", x, y + 6, { size: 10.5, color: pal.muted, max: lw });
+  y += 14;
+  const rx = narrow ? x : x + lw + 14, rw = narrow ? w : w - lw - 14; let ry = narrow ? y + 6 : y00;
+  ry = head(ctx, pal, "Chance with " + P.cut + "% cut", rx, ry, rw - 74); keyLine(ctx, pal, rx + rw - 72, ry - 12, "fair share");
+  ry = bars(ctx, pal, rx, ry, rw, 146, { got: D.fit.byDist, fair: D.fit.share, min: P.min, label: barLabel });
+  y = Math.max(y, ry) + 6;
+  return chanceMap(ctx, pal, x, y, w, narrow, D.p, P.min);
+}
+
+// Step 10: the test, on four generators.
+const should = g => (!g.good ? "should fail" : g.level && g.fit.tv > 0 ? "level by now: should pass" : "should pass");
+function mTest(ctx, pal, D, P, x, y, w, narrow) {
+  const G = D.gens, rowH = narrow ? 176 : 92, bx = narrow ? x : x + 160, bw = narrow ? w : 226;
+  if (!narrow) {
+    T(ctx, "Generator", x, y + 7, { size: 11.5, bold: true, color: pal.muted }); T(ctx, "Counts of " + num(G.n), bx, y + 7, { size: 11.5, bold: true, color: pal.muted }); keyLine(ctx, pal, bx + bw - 76, y + 7, "expected");
+    T(ctx, "The test", x + 402, y + 7, { size: 11.5, bold: true, color: pal.muted }); T(ctx, "Fails in " + REPEATS + " repeats", x + w, y + 7, { size: 11.5, bold: true, color: pal.muted, align: "right" });
+    y += 17;
+  } else y = head(ctx, pal, "Counts of " + num(G.n) + " scrambles; the line is expected", x, y, w);
+  G.list.forEach((g, i) => {
+    const ry = y + i * rowH; seg(ctx, x, ry + 0.5, x + w, ry + 0.5, pal.line, 1);
+    const ty = narrow ? ry + 4 : ry + 14;
+    para(ctx, (i + 1) + ". " + g.name, x, ty, narrow ? w : 146, { size: 12, bold: true, color: pal.ink });
+    if (!narrow) para(ctx, should(g), x, ty + 34, 146, { size: 11, color: pal.muted }); else T(ctx, should(g), x + w, ty + 8, { size: 11, color: pal.muted, align: "right" });
+    if (!g.p) { para(ctx, P.n + " moves can't reach a state that needs " + P.min + ". Raise the number of random moves.", bx, narrow ? ry + 40 : ry + 30, bw, { size: 11, color: pal.warn }); return; }
+    // expected and seen counts, for the classes of the test
+    const gs = g.res.groups, slot = bw / gs.length, y0 = (narrow ? ry + 22 : ry + 4) + 14, y1 = y0 + (narrow ? 62 : 56), top = Math.max(...gs.map(q => Math.max(q.seen, q.expected)));
+    gs.forEach((q, j) => {
+      const cx = bx + (j + 0.5) * slot, half = Math.min(24, slot / 2 - 3), bh = Math.max(1, (y1 - y0) * q.seen / top), ey = y1 - (y1 - y0) * q.expected / top;
+      box(ctx, cx - half, y1 - bh, 2 * half, bh, q.part > 6.6 ? levelColour(pal, q.seen / q.expected) : pal.mid, null, 0, [Math.min(3, bh), Math.min(3, bh), 0, 0]);
+      seg(ctx, cx - half - 2, ey, cx + half + 2, ey, pal.bg, 4); seg(ctx, cx - half - 2, ey, cx + half + 2, ey, pal.ink, 2);
+      T(ctx, num(q.seen), cx, labelY(y1 - bh, ey), { size: 10.5, color: pal.ink, align: "center" });
+      T(ctx, q.from === q.to ? String(q.from) : q.from + "–" + q.to, cx, y1 + 9, { size: 10.5, bold: true, color: pal.muted, align: "center" });
+    });
+    seg(ctx, bx, y1 + 0.5, bx + bw, y1 + 0.5, pal.edge, 1);
+    const cx = narrow ? x : x + 402, cy = narrow ? y1 + 22 : ry + 14, r = g.res, right = r.fails !== g.good;
+    const verdict = r.fails ? (g.good ? "✗ fails: a false alarm" : "✗ fails: caught") : g.good ? "✓ passes" : "✓ passes: missed";
+    T(ctx, verdict, cx, cy + 7, { size: 12.5, bold: true, color: right ? pal.ok : pal.warn });
+    T(ctx, "p " + (r.p < 0.0001 ? "< 0.0001" : "= " + r.p.toFixed(r.p < 0.01 ? 4 : 2)), cx, cy + 27, { size: 11, color: pal.ink });
+    T(ctx, "χ² = " + (r.x2 >= 1000 ? num(r.x2) : r.x2.toFixed(1)) + ", " + r.df + " deg. of freedom", cx, cy + 43, { size: 11, color: pal.muted, max: narrow ? 200 : 176 });
+    const fx = narrow ? x + 210 : x + w - 92, fy = narrow ? cy + 37 : ry + 34, fw = narrow ? w - 246 : 58;
+    box(ctx, fx, fy, fw, 11, pal.face, pal.edge, 1, 2); if (g.failed) box(ctx, fx, fy, Math.max(2, fw * g.failed / REPEATS), 11, pal.disc, null, 0, 2);
+    T(ctx, String(g.failed), x + w, fy + 6, { size: 12, bold: true, color: pal.ink, align: "right" });
+    if (narrow) T(ctx, "fails in " + REPEATS, x + w, fy - 9, { size: 10.5, color: pal.muted, align: "right" });
+  });
+  y += G.list.length * rowH;
+  seg(ctx, x, y + 0.5, x + w, y + 0.5, pal.line, 1);
+  return note(ctx, pal, "Minimum " + P.min + " moves for all four. Expected: the shares of a fair draw. " + (P.skip ? "Random moves: never the same ring twice in a row." : "Random moves: independent."), x, y + 6, w);
+}
+
+const MAIN = [mPuzzle, mStates, mWalk, mDraw, mSolve, mLength, mRefuse, mRepair, mCut, mTest];
+const WIDE_H = 450;
+const usesSeed = s => s !== S.PUZZLE && s !== S.STATES;
+function draw(canvas, P, o) {
+  const t1 = performance.now(), pal = palette(), narrow = !!o.narrow, width = narrow ? 372 : 700, s = P.step, D = derive(P);
+  const pad = narrow ? 6 : 10;
+  const go = ctx => {
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const what = s === S.PUZZLE ? "Seven discs on two rings" : s === S.STATES ? "All " + num(N) + " states" : "Demo seed “" + P.seed + "”" + (s >= S.WALK && s <= S.SOLVE ? " · scramble " + P.k : s >= S.REFUSE ? " · at least " + P.min + " moves" : "");
+    T(ctx, what, pad, 13, { size: 12, bold: true, color: pal.ink, max: width * 0.72 });
+    T(ctx, "step " + (s + 1) + " of " + STEPS.length, width - pad, 13, { size: 12, color: pal.muted, align: "right", max: width * 0.26 });
+    return MAIN[s](ctx, pal, D, P, pad, 27, width - 2 * pad, narrow);
+  };
+  canvas.width = width; canvas.height = narrow ? 1700 : WIDE_H;
+  const height = go(canvas.getContext("2d"));
+  if (narrow) { canvas.height = Math.ceil(clamp(height + 6, 200, 1700)); go(canvas.getContext("2d")); }   // measured once, then drawn at its own height
+  return { D, ms: performance.now() - t1, bottom: height };
+}
+// The scramble the whole method gives: draw, refuse, solve in the fixed length, play backwards.
+function finished(seed, k, min) { const t = drawUntil(min, stream(seed, "draw", k)), s = t[t.length - 1]; return { state: s, tries: t.length, seq: backwards(solve(s, L_ALL, stream(seed, "full", k))) }; }
+function drawMini(canvas, seedText, min) {
+  const pal = palette(), f = finished(seedText, 1, min);
+  canvas.width = 300; canvas.height = 128;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 300, 128);
+  puzzle(ctx, pal, f.state, 150, 50, 34);
+  tags(ctx, pal, f.seq, 150 - f.seq.length * 15 + 1, 102, 28, { h: 18, size: 12 });
+  return f;
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend and inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag_, text, cls) { const e = document.createElement(tag_); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 56; c.height = 36; c.style.width = "28px"; c.style.height = "18px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2);
+  draw_(ctx, pal);
+  li.append(c, el("span", text));
+  return li;
+}
+const cellMark = pick => (ctx, pal) => { ctx.fillStyle = pick(pal); ctx.fillRect(8, 3, 12, 12); };
+function renderSide(D) {
+  const box_ = $("side"), s = state.step, P = state;
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend"), add = (fn, text) => lg.append(legendItem(fn, text));
+  const chance = s === S.WALK || s === S.REFUSE || s === S.REPAIR || s === S.CUT;
+  if (s !== S.TEST) { add((ctx, pal) => tag(ctx, pal, 1, 1, 1, 26, { h: 16 }), "A move of ring A"); add((ctx, pal) => tag(ctx, pal, 5, 1, 1, 26, { h: 16 }), "A move of ring B"); }
+  if ([S.PUZZLE, S.STATES, S.DRAW, S.SOLVE, S.REFUSE].includes(s)) {
+    add((ctx, pal) => { ctx.beginPath(); ctx.arc(14, 9, 7.5, 0, 7); ctx.fillStyle = pal.face; ctx.fill(); ctx.strokeStyle = pal.edge; ctx.stroke(); T(ctx, "3", 14, 9.5, { size: 10.5, bold: true, color: pal.ink, align: "center" }); }, "Disc at home");
+    add((ctx, pal) => { ctx.beginPath(); ctx.arc(14, 9, 7.5, 0, 7); ctx.fillStyle = pal.disc; ctx.fill(); T(ctx, "3", 14, 9.5, { size: 10.5, bold: true, color: pal.discOn, align: "center" }); }, "Disc away from home");
+  }
+  if (chance || s === S.TEST) { add(cellMark(pal => levelColour(pal, 4)), "Too often"); add(cellMark(pal => pal.mid), "As often as is fair"); add(cellMark(pal => levelColour(pal, 0.25)), "Too rarely"); }
+  if (chance || s === S.DRAW || s === S.TEST) add((ctx, pal) => seg(ctx, 2, 9, 26, 9, pal.ink, 2), s === S.TEST ? "Count to expect" : "Fair share");
+  if (s === S.DRAW) { add(cellMark(pal => pal.disc), "Drawn at least once"); add(cellMark(pal => pal.high), "This draw"); }
+  if (s === S.STATES || s === S.LENGTH) add(cellMark(pal => pal.accent), s === S.STATES ? "The number chosen" : "The length chosen");
+  if (s === S.REFUSE || s === S.REPAIR || s === S.CUT) add((ctx, pal) => { ctx.fillStyle = pal.edge; [6, 12, 18].forEach(q => [4, 9, 14].forEach(r => ctx.fillRect(q, r, 1.5, 1.5))); }, "Refused states");
+  if (s === S.CUT) add((ctx, pal) => tag(ctx, pal, 1, 1, 1, 26, { h: 16, ghost: true }), "Move lost to the bug");
+  box_.append(lg);
+  const p = t => box_.append(el("p", t));
+  if (s === S.PUZZLE) p("A4 undoes A1, and B2 undoes itself. The number after the letter is how many places the ring turns clockwise.");
+  if (s === S.WALK) p((D.under > 0 ? "On this small puzzle the distance falls under 0.25 at " + D.under + " moves" : "The distance stays above 0.25 here") + ". The 3x3x3 has about 43 quintillion states, so its paper could only show a lower bound.");
+  if (s >= S.WALK) p("The seed belongs to this page, so that a link shows the same picture again. TNoodle asks for no seed and shows none: whoever knew it would know the scrambles.");
+  if (s === S.REFUSE) p("In the words of the regulations, a state “must require at least” that many moves to solve. TNoodle tests the finished scramble: a solver looks for a solution of one move fewer, and if there is one, the scramble is refused.");
+  if (s === S.CUT) p("In the incident, the solution lengths of one large competition gave it away: 51 of its Skewb scrambles needed only 7 moves, where about 20 were expected.");
+  if (s === S.TEST) p("TNoodle's test counts how many pieces are turned and where each piece ends up on the 3x3x3. This page counts the moves needed instead, because here every state can be searched.");
+  if (!P.inside) return;
+  box_.append(el("h3", "Inside"));
+  const chances = f => f.byDist.map((v, d) => d + ": " + (v * 100).toFixed(2) + "% (" + (f.share[d] * 100).toFixed(2) + "%)").join("; ");
+  if (s === S.PUZZLE) {
+    p("Order now: " + arrangement(D.state).map(v => v + 1).join(" ") + ", which is number " + num(D.state) + " in the sorted list from 0 to " + num(N - 1) + ". The places are read clockwise from the left.");
+    p("Numbers passed on the way: " + D.at.map(num).join(", ") + ".");
+    p("Sequences of " + D.seq.length + " moves that lead here without turning one ring twice in a row: " + num(sequences(D.state, D.seq.length)) + ".");
+  } else if (s === S.STATES) {
+    p("States by moves needed: " + COUNT.map((c, d) => d + ": " + num(c)).join("; ") + ". Together " + num(REACHED) + " = 1 × 2 × 3 × 4 × 5 × 6 × 7, so no order is out of reach.");
+    p("That isn't so on every puzzle. Where only some states can be reached, TNoodle redraws one part of the state until it is possible.");
+    p("States on show: " + D.examples.map(q => "number " + num(q)).join(", ") + ".");
+  } else if (s === S.WALK) {
+    p("Chance by moves needed, with the fair share in brackets: " + chances(D.fit) + ".");
+    p("Distance over all states: " + D.fit.tv.toFixed(4) + ". Counted only by moves needed: " + D.fit.tvDist.toFixed(4) + ", which can't be larger; the paper uses that smaller number.");
+    p("The commonest state needs " + DIST[D.fit.hiAt] + " moves and comes " + often(D.fit.hi) + " as often as is fair. The solved puzzle itself: " + times(D.p[0] * N) + ".");
+    p("Distance after 0, 5, 10, … moves: " + curve(P.skip).filter((_, n) => n % 5 === 0).map(v => v.toFixed(3)).join(", ") + ".");
+  } else if (s === S.DRAW) {
+    p("Chance of each state: exactly 1 in " + num(N) + ". The generator gives whole numbers from 0 to 4,294,967,295; the last " + (4294967296 % N) + " of them are drawn again, so that every state gets " + num(Math.floor(4294967296 / N)) + " of the rest.");
+    p("Draws 1 to 20: " + D.draws.slice(0, 20).map(num).join(", ") + ".");
+    p("Counts by moves needed: " + D.counts.map((c, d) => d + ": " + c + " (" + (DRAWS * D.fit.share[d]).toFixed(1) + ")").join("; ") + ".");
+  } else if (s === S.SOLVE) {
+    p("Moves still needed along the solution: " + D.short.reduce((a, m) => { a.push(NEXT[m][a[a.length - 1]]); return a; }, [D.state]).map(q => DIST[q]).join(", ") + ".");
+    p("Shortest solutions of this state: " + num(sequences(D.state, DIST[D.state])) + ". One of them is taken, with equal odds. State numbers of the scramble: " + D.at.map(num).join(", ") + ".");
+    p("Check: solved, then " + written(D.scramble) + ", gives number " + num(play(D.scramble)) + "; drawn was number " + num(D.state) + ".");
+  } else if (s === S.LENGTH) {
+    p("Solutions of exactly " + P.len + " moves for the ten states: " + D.rows.map((r, i) => (i + 1) + ": " + num(r.ways)).join("; ") + ". One of them is picked with equal odds, which is this page's choice. No ring turns twice in a row, as such moves would merge into one.");
+    p("Check: " + D.rows.filter(r => play(r.short) === r.state && (!r.full || play(r.full) === r.state)).length + " of " + D.rows.length + " rows give the same state on both sides.");
+  } else if (s === S.REFUSE) {
+    p("Refused: " + num(N - keptFrom(P.min)) + " of " + num(N) + " states, " + pc(1 - keptFrom(P.min) / N) + ". Each state that is left has 1 chance in " + num(keptFrom(P.min)) + ". Tries on average: " + num(N) + " / " + num(keptFrom(P.min)) + " = " + (N / keptFrom(P.min)).toFixed(3) + "; in this run " + (D.tries / DRAWS).toFixed(3) + ".");
+    p("Scramble " + (D.show + 1) + ": " + D.runs[D.show].map(q => "number " + num(q) + " needs " + DIST[q]).join("; ") + ".");
+  } else if (s === S.REPAIR) {
+    p("Repaired, chance by moves needed, with the fair share in brackets: " + chances(D.fit) + ".");
+    p("Distance from equal odds: " + D.fit.tv.toFixed(4) + " repaired, " + D.fair.tv.toFixed(4) + " drawn again. The commonest state: number " + num(D.fit.hiAt) + ", " + times(D.fit.hi) + ".");
+  } else if (s === S.CUT) {
+    p("Chance by moves needed, with the fair share in brackets: " + chances(D.fit) + ".");
+    p("Distance from equal odds: " + D.fit.tv.toFixed(4) + ". The commonest state comes " + often(D.fit.hi) + " as often as is fair.");
+    p("Tries: " + D.rows.map((r, i) => (i + 1) + ": " + (r.isCut ? "cut to " + r.seq.length + " of " + r.full.length : "whole")).join("; ") + ".");
+  } else if (s === S.TEST) {
+    D.gens.list.forEach((g, i) => { if (g.p) p((i + 1) + ". Distance from equal odds " + g.fit.tv.toFixed(4) + ". Each class, seen against expected, and its part of χ²: " + g.res.groups.map(q => (q.from === q.to ? q.from : q.from + "–" + q.to) + ": " + q.seen + " / " + q.expected.toFixed(1) + ", " + q.part.toFixed(2)).join("; ") + "."); });
+    p("Classes with fewer than 5 expected scrambles are joined to a neighbour.");
+  }
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+const RANGES = { d: [0, D_MAX], n: [1, WALK_MAX], k: [1, 20], p: [0, D_MAX], len: [5, L_MAX], min: [2, 7], cut: [0, 100], size: [0, SIZES.length - 1] };
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  const flag = k => (q.has(k) ? q.get(k) === "1" : DEFAULTS[k]);
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  for (const k in RANGES) state[k] = Math.round(numq(k, RANGES[k][0], RANGES[k][1]));
+  state.cut = Math.round(state.cut / 5) * 5;
+  state.m = q.has("m") ? parseMoves(q.get("m")).map(i => MOVES[i].name).join("") : DEFAULTS.m;
+  state.skip = flag("skip"); state.inside = flag("inside");
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, m: state.m });
+  for (const k in RANGES) q.set(k, state[k]);
+  q.set("skip", state.skip ? 1 : 0); q.set("inside", state.inside ? 1 : 0);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+  const add = $("moveButtons");
+  MOVES.forEach(m => {
+    const b = el("button", m.name); b.type = "button"; b.dataset.move = m.name;
+    b.setAttribute("aria-label", "Turn ring " + RINGS[m.ring].name + " by " + plural(m.turn, "place"));
+    b.addEventListener("click", () => { if (parseMoves(state.m).length < 12) { state.m += m.name; update(); } });
+    add.append(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const SHORT = [
+  () => "Two rings, seven discs, and a list of moves that mixes them up.",
+  (D, P) => plural(COUNT[P.d], "state") + (COUNT[P.d] === 1 ? " needs " : " need ") + plural(P.d, "move") + "; fair means the same chance for every cell of the map.",
+  (D, P) => "After " + plural(P.n, "move") + (D.fit.tv < 0.05 ? " the odds are close to level" : ", easy states come too often") + ": the distance from equal odds is " + lt1(D.fit.tv) + ".",
+  () => "One number picks one of " + num(N) + " states, so all have the same chance at once.",
+  () => "Reverse the solution and turn each move back, and it leads to the drawn state.",
+  (D, P) => "A short scramble gives an easy state away; " + (COVER[P.len] === N ? "with " + P.len + " moves for all, the length tells nothing." : "but " + num(N - COVER[P.len]) + " states have no solution of " + P.len + " moves."),
+  (D, P) => "The " + num(keptFrom(P.min)) + " states that are left stay level, for " + (N / keptFrom(P.min)).toFixed(2) + " tries on average.",
+  (D, P) => "Every repaired state lands on the minimum, so states that need " + P.min + " come " + often(D.fit.byDist[P.min] / D.fit.share[P.min]) + " as often as is fair.",
+  (D, P) => (P.cut ? "Every scramble passes the test for easy states, yet those that need " + P.min + " come " + often(D.fit.byDist[P.min] / D.fit.share[P.min]) + " as often as is fair." : "With no cuts, the odds are level; raise the share of cut sequences."),
+  (D) => {
+    const l = D.gens.list.filter(g => g.res), missed = l.filter(g => !g.good && !g.res.fails).length, unlucky = l.filter(g => g.good && g.res.fails).length;
+    return unlucky ? "A fair generator fails here by bad luck, as about one run in a hundred does."
+      : missed ? "With " + num(D.gens.n) + " scrambles, the test misses " + (missed === 1 ? "a worse generator" : missed + " worse generators") + ": it needs more of them to see the difference."
+      : "The fair generator passes, and all that are known to be worse fail."; },
+];
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["moveButtons"], ["d"], ["n", "skip"], ["k", "seed"], ["p", "k"], ["len", "seed"], ["min", "seed"], ["min", "seed"], ["cut", "min"], ["size", "n"]];
+const CREDIT = ["TNoodle's documentation", "(the WCA's scramble program)"];
+const LAY = { order: [], placed: -1 };
+const holder = id => $(id).closest("label, .ctl");
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag_, cls, html) => { const e = document.createElement(tag_); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm"> ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Source: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout(D) {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step](D, state));
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(holder);
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryFor = "";
+function drawGallery() {
+  const box_ = $("gallery"), key = [state.seed, state.min, themeName()].join("|");
+  if (key === galleryFor) return;
+  galleryFor = key;
+  box_.textContent = "";
+  for (let i = 1; i <= 8; i++) {
+    const name = state.seed + "-" + i, b = document.createElement("button"), cv = document.createElement("canvas"), f = drawMini(cv, name, state.min);
+    b.setAttribute("aria-label", "Open seed " + name + ": the scramble " + written(f.seq));
+    b.append(cv, el("span", "Seed “" + name + "” · " + (f.tries > 1 ? f.tries + " tries" : "1 try")));
+    b.addEventListener("click", () => { state.seed = name.slice(0, 40); state.k = 1; if (state.step < S.DRAW) state.step = clamp(S.DRAW, state.lo, state.hi); update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+  }
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const { D, ms } = draw(view, state, { narrow: state.narrow });
+  renderSide(D);
+  const s = state.step, P = state, [, title_, text_] = STEPS[s];
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title_;
+  $("stepText").textContent = text_(D, P);
+  const row = f => f.byDist.map((v, d) => d + " moves " + pc(v) + (f.share[d] ? ", " + times(v / f.share[d]) : "")).join("; ");
+  const what = [
+    () => "A puzzle of seven numbered discs on two crossing rings after the moves " + written(D.seq) + ". The order is " + arrangement(D.state).map(v => v + 1).join(" ") + ", which needs " + plural(DIST[D.state], "move") + " to solve" + (DIST[D.state] ? ": " + written(D.back) : ""),
+    () => "A bar chart of " + num(N) + " states by the moves they need: " + COUNT.map((c, d) => d + ": " + num(c)).join(", ") + "; and a map with one cell for each state, with those that need " + P.d + " marked",
+    () => "Exact chances after " + plural(P.n, "random move") + (P.skip ? ", never the same ring twice in a row" : "") + ", by moves needed: " + row(D.fit) + ". Total variation distance " + lt1(D.fit.tv) + ", with a curve of it against the number of moves and a map of all states",
+    () => "Draw " + P.k + " picks line " + num(D.state) + " of the list, the order " + arrangement(D.state).map(v => v + 1).join(" ") + "; a bar chart of " + num(DRAWS) + " draws by moves needed: " + D.counts.map((c, d) => d + ": " + c).join(", ") + "; and a map of the states drawn",
+    () => "The drawn state is solved by " + written(D.short) + "; backwards, the scramble is " + written(D.scramble) + ". After " + D.played + " of its moves the puzzle " + (D.played === D.scramble.length ? "is in the drawn state" : "isn't in the drawn state yet"),
+    () => "Ten states with their shortest scrambles, of " + D.rows.map(r => r.short.length).join(", ") + " moves, beside scrambles of exactly " + P.len + " moves; and a chart of how many states have a solution of each length: " + COVER.slice(1).map((c, i) => (i + 1) + ": " + num(c)).join(", "),
+    () => "Scramble " + (D.show + 1) + " took " + D.runs[D.show].length + " tries, needing " + D.runs[D.show].map(q => DIST[q]).join(", then ") + " moves. States below " + P.min + " moves are refused, and the others all have the same chance",
+    () => "Two bar charts: refused states drawn again give level odds; repaired states give, by moves needed: " + row(D.fit) + "; and a map of the repaired chances",
+    () => "Tries with " + P.cut + "% of the sequences cut short: " + D.rows.map(r => (r.isCut ? "cut to " + r.seq.length + " moves" : "whole") + ", needs " + DIST[r.state]).join("; ") + ". Chances by moves needed: " + row(D.fit),
+    () => "A chi-square test on " + num(D.gens.n) + " scrambles from four generators: " + D.gens.list.map(g => g.name + ": " + (g.p ? (g.res.fails ? "fails" : "passes") + ", fails in " + g.failed + " of " + REPEATS + " repeats" : "can't reach the minimum")).join("; "),
+  ][s]();
+  view.setAttribute("aria-label", what + ". Step " + (s + 1) + ": " + title_ + (state.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  const any = (...list) => list.some(q => q >= state.lo && q <= state.hi), show = (id, ...list) => { holder(id).hidden = state.embed && !any(...list); };
+  show("moveButtons", S.PUZZLE); show("d", S.STATES); show("n", S.WALK, S.TEST); show("skip", S.WALK, S.TEST); show("k", S.WALK, S.DRAW, S.SOLVE); show("p", S.SOLVE); show("len", S.LENGTH);
+  show("min", S.REFUSE, S.REPAIR, S.CUT, S.TEST); show("cut", S.CUT, S.TEST); show("size", S.TEST);
+  if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  for (const k in RANGES) { $(k).value = state[k]; $(k + "Out").textContent = k === "cut" ? state.cut + "%" : k === "size" ? num(SIZES[state.size]) : String(state[k]); }
+  if (s === S.SOLVE) { $("p").value = D.played; $("pOut").textContent = D.played + " of " + D.scramble.length; }
+  const len = parseMoves(state.m).length;
+  $("undo").disabled = $("clear").disabled = !len;
+  [...$("moveButtons").children].forEach(b => { b.disabled = len >= 12; });
+  $("skip").checked = state.skip; $("inside").checked = state.inside;
+  const f = finished(state.seed, 1, state.min);
+  $("budget").textContent = "Scramble 1 of seed “" + state.seed + "”, by the whole method: " + written(f.seq);
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout(D);
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 120);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  const go = d => { state.step = clamp(state.step + d, state.lo, state.hi); update(); };
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  const setSeed = text => { state.seed = text; update(); };
+  $("reroll").addEventListener("click", () => {
+    // A new seed name. Only this choice isn't seeded.
+    const words = ["amber", "birch", "cobalt", "dune", "ember", "fjord", "garnet", "harbor", "indigo", "juniper", "kelp", "lumen", "maple", "nectar", "onyx", "pebble", "quartz", "raven", "sable", "tundra"];
+    const r = crypto.getRandomValues(new Uint32Array(2));
+    setSeed(words[r[0] % words.length] + "-" + (r[1] % 1000));
+  });
+  $("seed").addEventListener("change", e => { setSeed(e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  for (const id in RANGES) $(id).addEventListener("input", e => { state[id] = parseFloat(e.target.value); update(); });
+  for (const id of ["skip", "inside"]) $(id).addEventListener("change", e => { state[id] = e.target.checked; update(); });
+  $("undo").addEventListener("click", () => { state.m = state.m.slice(0, -2); update(); });
+  $("clear").addEventListener("click", () => { state.m = ""; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

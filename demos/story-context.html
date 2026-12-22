@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What the storyteller gets to read: packing a request to a language model, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 2.6em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  .side ul + p { margin-top: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>What the storyteller gets to read</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    In AI Dungeon a language model writes the story, and all it knows about that story is what the game sends it, over again on every turn. That text has a limit, so the game must choose.
+    This page packs such a request step by step, by the rules on <a href="https://help.voyage.io/faq/what-goes-into-the-context-sent-to-the-ai">the help page of its maker, Latitude</a>,
+    and compares it with <a href="https://github.com/Latitude-Archives/AIDungeon/blob/591f318091f46306d01a5307505534a32bd18024/story/story_manager.py">the open-source release of 2019</a>, which sent the last 20 turns.
+    <strong>There is no language model here: the story, its notes and its summaries are fixed texts made for this page, nothing in them is from the game, and a token is simply four characters.</strong>
+    Move the turn and the budget, and watch which of six facts the storyteller can still read.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" aria-label="A request to a language model, packed from the parts of a story"></canvas>
+      <div class="meta">
+        <span id="budgetLine"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this request</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed (any text): names, small facts and the order of the road</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label><span class="lx">Turn of the story, 2 to 27</span><span class="ls">Turn</span> <output id="turnOut"></output>
+      <input type="range" id="turn" min="2" max="27" step="1">
+    </label>
+    <label><span class="lx">Budget in tokens, 100 to 1,000</span><span class="ls">Budget</span> <output id="budgetOut"></output>
+      <input type="range" id="budget" min="100" max="1000" step="20">
+    </label>
+    <label><span class="lx">Past turns sent, 1 to 26 (step 2; the release sent 20)</span><span class="ls">Past turns sent</span> <output id="windowOut"></output>
+      <input type="range" id="window" min="1" max="26" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="bank"> <span class="lx">Use memories (steps 5 to 10)</span><span class="ls">Use memories</span></label>
+    <label><span class="lx">Order of the finished request (step 8)</span><span class="ls">Order</span>
+      <select id="order" aria-label="Order of the request">
+        <option value="0">Plain order</option>
+        <option value="1">Stable parts first</option>
+      </select>
+    </label>
+    <label><span class="lx">Extra room for the story before it is cut, 0 to 200 tokens (step 10, and step 8 with stable parts first)</span><span class="ls">Extra room</span> <output id="extraOut"></output>
+      <input type="range" id="extra" min="0" max="200" step="20">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (every token count, the shares, the trigger words, the words compared)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Two states of one game.</strong> Step 2 follows the code of the release, read at commit 591f318 of February 2020. Steps 3 to 10 follow Latitude's help pages of December 2026 and its
+    <a href="https://latitude.io/news/optimized-context-and-caching">post of June 2026 on caching</a>. The service's code isn't public and its numbers change often, so this shows the published rules, not a measurement of the game.
+    The repository's page on <a href="../examples/ai-dungeon/">AI Dungeon</a> gives the evidence for each step, and the page on <a href="../specific/dialogue-and-text/">dialogue and text</a> has the rules on using a model during play.
+  </div>
+
+  <h2 data-full-only>The same story, turn by turn</h2>
+  <p class="lede" data-full-only>The finished request at eight turns, lying on its side, with this seed, budget and memory setting. The letters are the six facts: in the text, back through a note or a memory, forgotten, or still to be told. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Rules: <a href="https://help.voyage.io/faq/what-goes-into-the-context-sent-to-the-ai" target="_blank" rel="noopener">Latitude, context</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="story-context.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Sources:
+      <a href="https://help.voyage.io/faq/what-goes-into-the-context-sent-to-the-ai">What goes into the Context sent to the AI?</a> (Latitude, AI Dungeon help, updated 21 December 2026; Official data),
+      for the required parts and the 70% limit with its priorities; the starting shares of about 25% for notes, 50% (or 75%) for the story and up to 25% for memories, and the passing on of unused space;
+      the trigger words in the last four actions, further back from 500 tokens on, with the latest mention first and then the number of matching words; the story filled from the newest action backwards; both orders; and the larger share of the story and smaller share of the notes in the second.
+      <a href="https://help.voyage.io/faq/the-memory-system">What is the Memory System?</a> (updated 18 December 2026; Official data), for one memory every six actions, player's and storyteller's counted alike, compared with the latest action by embeddings.
+      <a href="https://latitude.io/news/optimized-context-and-caching">How caching and Optimized Context works</a> (Latitude, 15 June 2026; Developer) and <a href="https://help.voyage.io/faq/optimized-context">What is Optimized Context?</a> (updated 21 December 2026; Official data),
+      for the reuse of an unchanged beginning, the need to work out again everything after the first change, and a story that overflows (by up to 4,000 tokens in the game) before it is trimmed back in one step.
+      <a href="https://help.voyage.io/faq/what-are-tokens">What are tokens?</a> (updated 27 October 2026; Official data), for the figure of about four characters a token.
+      <a href="https://github.com/Latitude-Archives/AIDungeon/blob/591f318091f46306d01a5307505534a32bd18024/story/story_manager.py">AI Dungeon 2, story_manager.py</a> (commit 591f318, MIT licence; Developer, source code), for the 2019 way: the context, the last 20 pairs of action and result, the new action, and no check of the length.
+      The repository's page <a href="../examples/ai-dungeon/">AI Dungeon</a> describes the game's generation with these sources. The code here is new; no code or text is copied from the sources.
+    </p>
+    <p>
+      What is this page's own:
+      <strong>All of the text.</strong> The courier's story with its nine chapters of three turns, the eight notes, the summaries, the instructions, the six facts and the names. The seed picks the names and some of the facts and shuffles the five chapters on the road.
+      In the game a model writes the replies and the summaries, and players write the notes.
+      <strong>The scale.</strong> Budgets of 100 to 1,000 tokens, where the game's smallest tier has about 4,000, and exactly four characters a token, rounded up for each piece. Headings between the parts are neither shown nor counted.
+      <strong>Readings where the help page is silent.</strong> Who gets unused space first (the story, then the memories, then older actions, then more notes); a note or memory that is too long is skipped and the next one tried; a memory isn't skipped while its actions are still in the request; the latest action counts as one of the four that are searched for trigger words.
+      <strong>Likeness by shared words</strong>, in place of embeddings, with ties going to the newer memory.
+      <strong>Step 10's numbers.</strong> Shares of 15, 60 and 25% and an extra room of 0 to 200 tokens; the story is cut back to its share once it has outgrown the share by the extra room.
+      <strong>Everything measured</strong>: the reuse and its averages are counted on this page's story, in tokens that are the same from the first one on, and say nothing about the game's real savings.
+      <strong>Left out:</strong> the running summary of the plot, pinned notes and memories, a memory bank that fills up and forgets, the smaller share of memories in large contexts, the opening scene, scripts other than the one that counts the hours, and the model itself.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact picture.
+      See also the sibling demos, <a href="tension-beats.html">Story beats chosen to follow a tension arc</a>, <a href="wildermyth-casting.html">Stories cast from the heroes</a>
+      and <a href="social-practices.html">A dinner party run by social practices</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// The story, the notes and the packing. The story, its notes and its summaries are written for this page; the rules of
+// packing follow Latitude's help pages and the 2019 release, written anew. There is no language model here, and no
+// Math.random anywhere in generation.
+// ---------------------------------------------------------------------------
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function RNG(seed) {                   // this page's generator (mulberry32)
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const CHARS = 4;                                     // a token is four characters here
+const tokensOf = s => Math.ceil(s.length / CHARS);
+
+// Words the seed chooses. [X|…] in a text marks one of the six facts that the page follows.
+const WORDS = {
+  you: ["Wren", "Aske", "Tilda", "Joss"], smith: ["Maud", "Orla", "Hesk", "Brida"], mule: ["Nettle", "Barley", "Pumpkin", "Biscuit"],
+  ferryman: ["Corrin", "Osgar", "Halvard", "Tarn"], miller: ["Jonna", "Berit", "Odile", "Ilsa"], sister: ["Sanna", "Mirel", "Lotte", "Kirsa"],
+  village: ["Saltmere", "Gullhithe", "Fenholm", "Low Wick"], fare: ["brass button", "blue marble", "silver thimble", "bone comb"],
+  stair: ["ninth", "seventh", "twelfth", "fifth"], shape: ["an eel", "an owl", "a frog", "a duck"],
+};
+const FEARS = [["an open flame", "Keep your lantern shut."], ["barking dogs", "Go round the farms."], ["the smell of fish", "Stay off the quay."]];
+const KNOCKS = [["two slow knocks and a quick one", "two slow, one quick"], ["three quick knocks and a slow one", "three quick, one slow"], ["one knock, a pause and two more", "one, a pause, two"]];
+
+// Chapters of three turns, that is six actions, each with the summary that becomes its memory.
+const CHAPTERS = {
+  smithy: { name: "the smithy", turns: [
+    ["You ask {smith} the smith what the job is.", "{smith} lifts a new clapper, heavy as a child. “[A|The bell of {village} must ring before the fog comes]. Take it there.”"],
+    ["You ask how to carry it.", "“On {mule}, the mule. Patient, but [B|{mule} bolts at {fear}]. {warn}”"],
+    ["You load the clapper and set off.", "Wrapped in felt, it makes no sound. The marsh road runs north, grey and wet, and nobody is on it."]],
+    memory: "{smith} the smith gave you a new clapper for the bell of {village}, and {mule} the mule to carry it." },
+  ferry: { name: "the ferry", turns: [
+    ["You call across the water for the ferry.", "A flat boat slides out of the reeds. {ferryman}, the ferryman, holds out a hand and names no price."],
+    ["You offer a {fare} as your fare.", "{ferryman} laughs and holds it up to the light. “For that [D|I owe you a second crossing].”"],
+    ["You lead {mule} off the boat.", "The far bank is deep mud. When you turn round, the boat is already gone."]],
+    memory: "{ferryman} the ferryman took a {fare} as your fare and [D|owes you a second crossing]." },
+  mill: { name: "the mill", turns: [
+    ["You stop at the mill and ask for water.", "{miller} the miller looks at your boots, then at a heap of flour sacks, and says nothing."],
+    ["You carry the sacks inside.", "“Good. Now I help you. [C|The tower door opens to {knock}].”"],
+    ["You practise the knock on the mill wall.", "{miller} nods. Flour drifts down from the beams like snow, and you walk on."]],
+    memory: "You helped {miller} the miller, who taught you [C|the knock for the tower door: {knockShort}]." },
+  inn: { name: "the inn", turns: [
+    ["You ask for a bed at the inn.", "There is one dry room. The soup is hot, and the innkeeper has opinions about everything."],
+    ["You ask the innkeeper about the tower.", "“[E|The {stair} stair is rotten]. Step over it, or you come down faster than you went up.”"],
+    ["You sleep until the rain stops.", "In the morning the yard is a pond, and {mule} has eaten somebody's hat."]],
+    memory: "You slept at the inn while it rained, and the innkeeper warned you about the tower stairs." },
+  pedlar: { name: "the pedlar", turns: [
+    ["You look over a pedlar's cart.", "Ribbons, nails, a jar of teeth. The pedlar swears that every one of them is lucky."],
+    ["You swap your spare gloves for a whistle.", "It is carved like {shape}. You blow and hear nothing at all, but {mule} looks up."],
+    ["You pocket the whistle and say goodbye.", "The cart rattles off, and you can hear the nails long after it is gone."]],
+    memory: "You swapped your spare gloves with a pedlar for a whistle that only {mule} can hear." },
+  bridge: { name: "the bridge", turns: [
+    ["You walk onto the old bridge.", "The planks bend. Halfway over stands a heron, as tall as your shoulder, and it won't move."],
+    ["You wait for the heron to leave.", "It takes an hour. When it flies up, you see the first thin fog lying far out at sea."],
+    ["You hurry along the dyke.", "The dyke is dry and straight, and for once you make good time."]],
+    memory: "A heron held you up for an hour on the old bridge, and you saw the first fog out at sea." },
+  arrival: { name: "the village", turns: [
+    ["You walk into {village} at dusk.", "The windows are dark. The boats are still out, and people stand on the quay and listen."],
+    ["You ask a child who keeps the bell rope.", "“My sister {sister} does,” says the child, and points along the quay with a crust of bread."],
+    ["You tell {sister} what you have brought.", "She looks at the felt bundle and fetches the rope. “[F|Shout twice when it hangs, and I pull].”"]],
+    memory: "You reached {village} at dusk. {sister} has the bell rope and [F|pulls it when you shout twice]." },
+  tower: { name: "the tower", turns: [
+    ["You lead {mule} out to the tower.", "The tower stands in a lake of its own. The flood has taken the path, and {mule} stops."],
+    ["You call the ferry for [D|the crossing you are owed].", "A boat noses out of the dark. {ferryman} takes you over and asks for nothing."],
+    ["You tie up {mule} and knock on the tower door as {miller} showed you.", "Inside, a bar lifts. The door swings open on a smell of dust and old rope."]],
+    memory: "{ferryman} took you across the flood, and the tower door opened to the knock {miller} taught you." },
+  bell: { name: "the bell", turns: [
+    ["You climb the stairs with the clapper.", "The wood is soft with age. You go slowly, one hand on the wall, and count under your breath."],
+    ["You hang the clapper in the bell.", "The pin slides home. Below, the fog has reached the first of the boats."],
+    ["You lean out and shout twice to {sister}.", "The rope goes tight. The bell speaks, and out on the water a lamp answers."]],
+    memory: "" },
+};
+const ROAD = ["ferry", "mill", "inn", "pedlar", "bridge"];       // the seed shuffles these five
+const NOTES = [                                                  // name, trigger words, text
+  ["mule", ["mule", "{mule}"], "{mule} is your mule: small, grey and stubborn. [B|{mule} bolts at {fear}]."],
+  ["tower", ["tower"], "The bell tower of {village} stands outside the village wall. Its door has no keyhole."],
+  ["ferry", ["ferry", "{ferryman}"], "{ferryman} runs the only ferry in the marsh. He never names a price and never hurries."],
+  ["mill", ["mill", "{miller}"], "{miller} the miller knows who built the tower, and helps only those who help first."],
+  ["bell", ["bell", "clapper"], "The great bell lost its clapper last winter. It can be heard four miles out at sea."],
+  ["fog", ["fog"], "The fog comes in from the sea at the end of autumn. Boats caught in it steer by the bell."],
+  ["village", ["{village}", "quay"], "{village} lives from its boats, and its people trust the bell more than the stars."],
+  ["inn", ["innkeeper"], "The innkeeper hears all the gossip of the marsh and gets about half of it right."],
+];
+const FACTS = [
+  ["A", "The bell must ring before the fog comes"], ["B", "{mule} the mule bolts at {fear}"], ["C", "The tower knock: {knockShort}"],
+  ["D", "The ferryman owes you a second crossing"], ["E", "The {stair} stair of the tower is rotten"], ["F", "{sister} pulls the rope when you shout twice"],
+];
+const TEXTS = {
+  instr: "Tell the story in the second person and the present tense, two or three short sentences at a time. Never act or speak for the player. Keep to the facts already told, and let bad ideas have results.",
+  ess: "You are {you}, a courier. [A|The bell of {village} must ring before the fog comes], and you carry its new clapper there across the marsh. You have a knife, a lantern and a day's bread.",
+  note: "Quiet and damp, with a dry sense of humour.",
+};
+const TURNS = 27, MIN_TURN = 2, WINDOW = 20;
+
+// One piece of text that can go into a request, with the places of the facts in it.
+function piece(kind, id, label, marked) {
+  const facts = []; let text = "", at = 0;
+  for (const m of marked.matchAll(/\[([A-F])\|([^\]]*)\]/g)) {
+    text += marked.slice(at, m.index); facts.push({ f: m[1], from: text.length, to: text.length + m[2].length });
+    text += m[2]; at = m.index + m[0].length;
+  }
+  text += marked.slice(at);
+  return { kind, id, label, text, facts, full: tokensOf(text), tokens: tokensOf(text) };
+}
+// A piece cut at its end to a number of tokens; a fact counts only if its whole phrase is still there.
+function cutTo(p, n) {
+  if (n >= p.full) return p;
+  const text = p.text.slice(0, Math.max(0, n) * CHARS);
+  return { ...p, text, tokens: Math.max(0, n), facts: p.facts.filter(f => f.to <= text.length), cut: true };
+}
+const STOP = new Set("a an the you your and of to in on at for it its that this with as is are was be been up from out i me my by who what how into off not no so all he she him her his they them then than but or if when where while again back down over about ask one two long only can".split(" "));
+const wordsOf = s => [...new Set((s.toLowerCase().match(/[a-zà-ÿ]+/g) || []).filter(w => w.length > 1 && !STOP.has(w)).map(w => (w.length > 3 && w.endsWith("s") ? w.slice(0, -1) : w)))];
+
+function makeStory(seedText) {
+  const r = RNG(hashString(seedText + "/story")), pick = a => a[Math.floor(r() * a.length)];
+  const v = {};
+  for (const k in WORDS) v[k] = pick(WORDS[k]);
+  [v.fear, v.warn] = pick(FEARS); [v.knock, v.knockShort] = pick(KNOCKS);
+  const fill = s => s.replace(/\{(\w+)\}/g, (_, k) => v[k]);
+  const road = [...ROAD];
+  for (let i = road.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [road[i], road[j]] = [road[j], road[i]]; }
+  const order = ["smithy", ...road, "arrival", "tower", "bell"], actions = [], memories = [];
+  order.forEach((key, c) => {
+    const ch = CHAPTERS[key];
+    for (const [you, reply] of ch.turns) {
+      const n = actions.length + 1;
+      actions.push({ ...piece("story", "a" + n, "action " + n, "> " + fill(you)), n, you: true, ch: c });
+      actions.push({ ...piece("story", "a" + (n + 1), "action " + (n + 1), fill(reply)), n: n + 1, you: false, ch: c });
+    }
+    if (ch.memory) { const m = piece("mem", "m" + (c + 1), "memory " + (c + 1), fill(ch.memory)); memories.push({ ...m, k: c + 1, place: ch.name, from: c * 6 + 1, to: c * 6 + 6, words: wordsOf(m.text) }); }
+  });
+  const notes = NOTES.map(([name, trig, text], i) => ({ ...piece("card", "c" + i, name, fill(text)), name, triggers: trig.map(fill), i }));
+  const facts = FACTS.map(([f, text]) => ({ f, text: fill(text), told: actions.find(a => a.facts.some(x => x.f === f)).n }));
+  return { seed: seedText, v, order, actions, memories, notes, facts, instr: piece("instr", "i", "Instructions", TEXTS.instr), ess: piece("ess", "e", "Plot essentials", fill(TEXTS.ess)), note: piece("note", "n", "Author's note", TEXTS.note) };
+}
+const sum = a => a.reduce((n, p) => n + p.tokens, 0);
+const lastOf = (st, t) => { const a = st.actions[2 * t - 2]; return { ...a, kind: "last", label: "latest action" }; };   // the player's action of turn t
+const scriptOf = t => piece("script", "s", "Script's text", "Hours before the fog: " + (TURNS + 1 - t) + ".");
+
+// The 2019 release: who you are, the last n turns, the new action. It never looks at the length.
+function packWindow(st, t, n) {
+  const first = Math.max(0, (t - 1 - n) * 2), past = st.actions.slice(0, 2 * t - 2);
+  const dropped = past.slice(0, first), kept = past.slice(first), last = lastOf(st, t);
+  const pieces = [st.ess, ...kept, last];
+  return { pieces, dropped, kept, last, used: sum(pieces) };
+}
+// Required parts: whole if they take at most 70% of the budget; otherwise cut by priority to fit in it.
+const REQ_MAX = 0.7;
+function packRequired(st, t, B) {
+  const last = lastOf(st, t), script = scriptOf(t), parts = { instr: st.instr, ess: st.ess, note: st.note, last, script };
+  const want = sum(Object.values(parts)), limit = Math.floor(B * REQ_MAX), over = want > limit;
+  if (over) {
+    let left = limit - last.tokens - script.tokens;
+    for (const k of ["note", "ess", "instr"]) { parts[k] = cutTo(parts[k], Math.max(0, left)); left -= parts[k].tokens; }
+  }
+  return { parts, want, limit, over, used: sum(Object.values(parts)) };
+}
+// Which notes are called: a trigger word in the last actions, the latest mention first, then more matching words.
+function callNotes(st, t, room) {
+  const end = 2 * t - 1, look = Math.max(4, room >= 500 ? Math.floor(room / 100) : 0), recent = st.actions.slice(Math.max(0, end - look), end);
+  const rows = st.notes.map(p => {
+    let age = Infinity; const hit = [];
+    for (const w of p.triggers) { const at = recent.filter(a => a.text.toLowerCase().includes(w.toLowerCase())).pop(); if (at) { hit.push(w); age = Math.min(age, end - at.n); } }
+    return { p, age, hit, called: hit.length > 0, sent: false };
+  });
+  rows.sort((a, b) => a.age - b.age || b.hit.length - a.hit.length || a.p.i - b.p.i);
+  return { rows, look, recent };
+}
+// Memories made so far, ranked by how many words they share with the latest action (the game compares embeddings).
+function rankMemories(st, t) {
+  const q = wordsOf(st.actions[2 * t - 2].text);
+  return st.memories.filter(m => m.to <= 2 * t - 1).map(m => { const shared = m.words.filter(w => q.includes(w)); return { p: m, shared, score: shared.length, sent: false }; })
+    .sort((a, b) => b.score - a.score || b.p.k - a.p.k);
+}
+const take = (rows, room) => { let used = 0; for (const r of rows) if (!r.sent && r.p.tokens <= room - used) { r.sent = true; used += r.p.tokens; } return used; };
+const SHARE = { card: 0.25, story: 0.5, mem: 0.25 };
+// The plain order. The rest is shared by starting shares, and what one part leaves goes to the others.
+function pack(st, t, B, bank) {
+  const req = packRequired(st, t, B), R = Math.max(0, B - req.used), past = st.actions.slice(0, 2 * t - 2);
+  const share = { card: Math.floor(R * SHARE.card), mem: bank ? Math.floor(R * SHARE.mem) : 0 }; share.story = R - share.card - share.mem;
+  const notes = callNotes(st, t, share.card), called = notes.rows.filter(r => r.called);
+  let cards = take(called, share.card);
+  const whole = sum(past) <= R - cards, mems = rankMemories(st, t);
+  let from = past.length, hist = 0;
+  const addStory = room => { while (from > 0 && past[from - 1].tokens <= room - hist) { from--; hist += past[from].tokens; } };
+  const got = { card1: cards };
+  addStory(whole ? R - cards : share.story + share.card - cards);
+  got.story1 = hist;
+  const mem = !whole && bank ? take(mems, R - cards - hist) : 0;
+  addStory(R - cards - mem);                       // room the memories leave goes to older actions
+  got.story2 = hist - got.story1;
+  got.card2 = take(called, R - cards - mem - hist); cards += got.card2;   // and what is left then to more notes
+  return finish(st, { t, B, bank, req, R, share, notes, mems, whole, got, cards, mem, hist, from, past, stable: false });
+}
+function finish(st, d) {
+  const { instr, ess, note, last, script } = d.req.parts, story = d.past.slice(d.from), c = d.notes.rows.filter(r => r.sent).map(r => r.p), m = d.mems.filter(r => r.sent).map(r => r.p);
+  d.pieces = (d.stable ? [instr, ess, ...story, ...m, ...c, note, last, script] : [instr, ess, ...c, ...m, ...story, note, last, script]).filter(p => p.tokens > 0);
+  d.story = story; d.used = sum(d.pieces);
+  return d;
+}
+// The stable order over a whole story: the story's first action stays where it is until the story has grown past its share
+// by the extra room; then it is cut back to the share in one step. These shares are this page's own.
+const SHARE2 = { card: 0.15, story: 0.6, mem: 0.25 };
+function runStable(st, B, bank, extra) {
+  const out = []; let from = 0;
+  for (let t = 1; t <= TURNS; t++) {
+    const req = packRequired(st, t, B), R = Math.max(0, B - req.used), past = st.actions.slice(0, 2 * t - 2);
+    const share = { card: Math.floor(R * SHARE2.card), mem: bank ? Math.floor(R * SHARE2.mem) : 0 }; share.story = R - share.card - share.mem;
+    let hist = sum(past.slice(from)), trimmed = 0;
+    if (hist > share.story + extra) while (hist > share.story) { hist -= past[from].tokens; from++; trimmed++; }
+    const notes = callNotes(st, t, share.card), called = notes.rows.filter(r => r.called), mems = rankMemories(st, t), whole = from === 0;
+    let cards = take(called, share.card);
+    const mem = !whole && bank ? take(mems, share.mem) : 0;
+    cards += take(called, R - cards - mem - Math.max(hist, share.story));
+    out.push(finish(st, { t, B, bank, req, R, share, notes, mems, whole, cards, mem, hist, from, past, trimmed, stable: true }));
+  }
+  return out;
+}
+const runPlain = (st, B, bank) => Array.from({ length: TURNS }, (_, i) => pack(st, i + 1, B, bank));
+// How many tokens at the start of a request are the same as in the one before: up to the first change, no further.
+function samePrefix(a, b) {
+  let n = 0;
+  for (let i = 0; i < b.pieces.length; i++) {
+    const p = a.pieces[i], q = b.pieces[i];
+    if (p && p.text === q.text) { n += q.tokens; continue; }
+    if (p) for (let k = 0; k < Math.min(p.tokens, q.tokens); k++) { if (p.text.slice(k * CHARS, (k + 1) * CHARS) !== q.text.slice(k * CHARS, (k + 1) * CHARS)) break; n++; }
+    return { n, at: q };
+  }
+  return { n, at: null };
+}
+const reuseOf = run => run.map((p, i) => (i ? { ...samePrefix(run[i - 1], p), used: p.used } : { n: 0, at: p.pieces[0], used: p.used }));
+// Where the storyteller can read each fact in a request.
+const findFacts = (st, pieces) => new Map(st.facts.map(x => [x.f, pieces.filter(p => p.facts.some(y => y.f === x.f))]));
+
+// ---------------------------------------------------------------------------
+// Steps and state
+// ---------------------------------------------------------------------------
+const nf = n => Math.round(n).toLocaleString("en");
+const pct = v => Math.round(v * 100) + "%";
+const plural = (n, word) => nf(n) + " " + word + (n === 1 ? "" : "s");
+const listOf = a => (a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]);
+const lettersOf = (D, test) => D.st.facts.filter(x => test(D.found.get(x.f) || [], x)).map(x => x.f);
+const isBack = ps => ps.length > 0 && ps.every(p => p.kind === "mem" || p.kind === "card");
+// [name on the button, title, text, caption]: the last two are written from the current state.
+const STEPS = [
+  ["Too much", "Does the whole story fit?",
+    (D, P) => "When a language model writes a game's story, the game must send it everything it should know, again on every turn, and the model can read only a limited amount. Here is all there is at turn " + P.turn + ": instructions, notes and " + plural(D.pastN, "action") + " of a courier's story written for this page, " + nf(D.everything) + " tokens against a budget of " + nf(P.budget) + ". A token is the unit the limit is counted in; here it is simply four characters. There is no model on this page, which only packs the request.",
+    (D, P) => (D.everything > P.budget ? "No: at turn " : "Yes: at turn ") + P.turn + " there are " + nf(D.everything) + " tokens to tell, and the budget is " + nf(P.budget) + "."],
+  ["Last turns", "The simple way: only the last turns",
+    (D, P) => "The open-source release of 2019 sends a short text about who the player is, the last 20 turns and the new action. A turn is an action with its reply. " + (D.win.dropped.length ? "With " + plural(P.window, "turn") + ", the " + plural(D.win.dropped.length / 2, "turn") + " before them " + (D.win.dropped.length === 2 ? "is" : "are") + " gone here, whatever was said in them." : "Nothing is forgotten yet here, because the story has only " + plural(P.turn - 1, "past turn") + ".") + " That code counts turns, not tokens, and nothing in it checks that the request fits: this one is " + nf(D.win.used) + " tokens long.",
+    (D, P) => D.win.dropped.length ? "The " + (D.win.dropped.length === 2 ? "first turn is" : "first " + D.win.dropped.length / 2 + " turns are") + " forgotten, and the request is " + (D.win.used > P.budget ? "still over" : "within") + " the budget." : "With " + plural(P.window, "turn") + ", nothing is forgotten yet at turn " + P.turn + "."],
+  ["Must go in", "The required parts go in first",
+    (D, P) => "Today's service fills a budget instead. The parts it can't do without go in first: the author's instructions, the plot essentials, the author's note, a short text that a script can set, and the latest action. They take " + nf(D.pk.req.used) + " of " + nf(P.budget) + " tokens here. Everything else has to share the " + nf(D.pk.R) + " that are left.",
+    (D, P) => "Five parts take " + nf(D.pk.req.used) + " tokens, and " + nf(D.pk.R) + " are left for everything else."],
+  ["Trim", "Too big? Cut by priority",
+    (D, P) => "If the required parts would take more than 70% of the budget, they are cut to fit in 70%. The latest action and the script's text always stay whole. Of the rest, the author's note is kept first, then the plot essentials, then the instructions, and a part that doesn't fit loses its end. " + (D.pk.req.over ? "At this budget the limit is " + nf(D.pk.req.limit) + " tokens, so " + nf(D.pk.req.want - D.pk.req.used) + " are cut." : "At this budget nothing is cut, so the columns show the same parts at smaller and smaller budgets."),
+    (D, P) => D.pk.req.over ? "At " + nf(P.budget) + " tokens, the required parts lose " + nf(D.pk.req.want - D.pk.req.used) + " to stay within 70%." : "The smaller the budget, the more the instructions lose, then the plot essentials."],
+  ["Shares", "The rest is shared, without walls",
+    (D, P) => "The notes start with about 25% of what is left, the story with 50% and the memories with 25%; with the memories off, the story starts with 75%. These are starting points, not walls: if the whole story fits, all of it goes in and no memories are needed, and space that one part doesn't use goes to the others. The help page doesn't give the order of passing it on. Here the story gets what the notes leave, the memories get what the story leaves, and then older actions and more notes fill the rest.",
+    (D, P) => D.pk.whole ? "The whole story still fits, so it takes the room of the memories too." : "The notes, the story and the memories get " + listOf([D.pk.cards, D.pk.hist, D.pk.mem].map(v => pct(v / Math.max(1, D.pk.R)))) + " of the rest."],
+  ["Notes", "A trigger word brings in a note",
+    (D, P) => "A note holds facts that matter only now and then; the game calls them story cards. A note is called when one of its trigger words appears in the last four actions (further back once notes have 500 tokens or more). The latest mention goes first, then the note with more matching words, as long as there is room. So a fact from the start of the story can come back with a single word.",
+    (D, P) => { const c = D.pk.notes.rows.filter(r => r.called), s = c.filter(r => r.sent); return c.length ? "The last " + D.pk.notes.look + " actions call " + plural(c.length, "note") + ", and " + (s.length === c.length ? (c.length === 1 ? "it fits." : "all of them fit.") : s.length + " of them fit" + (s.length === 1 ? "s." : ".")) : "No trigger word appears in the last " + D.pk.notes.look + " actions, so no note goes in."; }],
+  ["Memories", "Old actions come back as short memories",
+    (D, P) => "Every six actions are boiled down to one short memory, and once the whole story no longer fits, the memories most like the latest action go in, as many as fit. The game compares meanings, with lists of numbers called embeddings; this page only counts shared words. A model writes the game's summaries, but these are fixed texts. The one about the inn leaves out which stair is rotten, on purpose: what a summary drops stays lost.",
+    (D, P) => { const s = D.pk.mems.filter(r => r.sent); return D.pk.whole ? "The whole story still fits, so no memories are needed yet." : !P.bank ? "The memories are off, so nothing old comes back this way." : s.length ? plural(s.length, "memory").replace("memorys", "memories") + " of " + D.pk.mems.length + " fit" + (s.length === 1 ? "s" : "") + ", the most like the latest action first." : "No memory fits in the room that is left."; }],
+  ["Request", "The finished request, in order",
+    (D, P) => (P.order ? "In the second order, which the game calls Optimized Context, the story follows the plot essentials, and the memories and notes come after it. " : "The parts are put together in a fixed order: instructions, plot essentials, notes, memories, story, author's note, latest action and the script's text. ") + "The storyteller knows this text and nothing else about the story. " + factLine(D),
+    (D, P) => { const lost = lettersOf(D, (ps, x) => !ps.length && x.told < D.now), back = lettersOf(D, isBack); return (back.length ? "Back through a note or a memory: " + listOf(back) + ". " : "") + (lost.length ? "Forgotten: " + listOf(lost) + "." : "Nothing told so far is forgotten."); }],
+  ["Next turn", "Plain order: little can be used again",
+    (D, P) => "A model reads from the beginning, and the work done on an unchanged beginning can be kept from the turn before. Everything after the first change has to be worked out again. In the plain order the notes and memories come early, and once the story is too long, its oldest actions drop out on almost every turn. Of this request's " + nf(D.cur.used) + " tokens, the first " + nf(D.re.n) + " can be used again.",
+    (D, P) => (D.re.n < D.cur.used / 2 ? "Only " : "") + pct(D.re.n / D.cur.used) + " of this request can be used again from the turn before."],
+  ["Stable first", "Stable parts first, and rare large cuts",
+    (D, P) => "The second order puts what changes least first: instructions, plot essentials, then the story, with the memories and notes near the end. " + (P.extra ? "The story may grow past the budget, here by up to " + nf(P.extra) + " tokens, and is then cut back in one step, so its first line stays the same for some turns. " : "With no extra room, though, the story still has to be cut on almost every turn, so its first line keeps changing. ") + "Over turns 2 to " + TURNS + ", " + nf(D.freshS) + " tokens a turn are new, against " + nf(D.freshP) + " in the plain order" + (P.extra ? " and " + nf(D.fresh0) + " in this order without extra room" : "") + ". The shares of 15, 60 and 25% used here are this page's own, because the help page gives no numbers for this mode.",
+    (D, P) => D.cur.trimmed ? "At this turn the story is cut back, so only " + pct(D.re.n / D.cur.used) + " can be used again." : pct(D.re.n / D.cur.used) + " of this request can be used again from the turn before."],
+];
+function factLine(D) {
+  const lost = lettersOf(D, (ps, x) => !ps.length && x.told < D.now), back = lettersOf(D, isBack), one = f => f + " (" + D.st.facts.find(x => x.f === f).text.replace(/^(The|Shout)\b/, w => w.toLowerCase()) + ")";
+  return (back.length ? "Here " + listOf(back.map(one)) + " " + (back.length === 1 ? "is" : "are") + " back only through a note or a memory. " : "") + (lost.length ? "Nothing here tells it " + listOf(lost.map(one)) + ", so it may contradict " + (lost.length === 1 ? "that." : "them.") : "Every fact told so far can be read somewhere.");
+}
+const S = { ALL: 0, LAST: 1, MUST: 2, TRIM: 3, SHARE: 4, NOTES: 5, MEM: 6, DONE: 7, PLAIN: 8, STABLE: 9 };
+const DEFAULTS = { seed: "bell", step: 1, turn: 24, budget: 400, window: WINDOW, bank: true, order: 0, extra: 100, inside: false };
+const LIMITS = { turn: [MIN_TURN, TURNS, 1], budget: [100, 1000, 20], window: [1, 26, 1], extra: [0, 200, 20], order: [0, 1, 1] };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0
+const cache = new Map();
+function cached(key, make) { if (!cache.has(key)) { if (cache.size > 60) cache.clear(); cache.set(key, make()); } return cache.get(key); }
+const storyOf = seed => cached("st|" + seed, () => makeStory(seed));
+const plainOf = P => cached(["pl", P.seed, P.budget, P.bank].join("|"), () => runPlain(storyOf(P.seed), P.budget, P.bank));
+const stableOf = P => cached(["sb", P.seed, P.budget, P.bank, P.extra].join("|"), () => runStable(storyOf(P.seed), P.budget, P.bank, P.extra));
+function derive(P) {
+  const st = storyOf(P.seed), t = P.turn, D = { st, t, now: 2 * t - 1, pastN: 2 * t - 2 };
+  const req = [st.instr, st.ess, st.note, lastOf(st, t), scriptOf(t)];
+  D.all = [st.instr, st.ess, ...st.notes, ...st.actions.slice(0, D.pastN), st.note, lastOf(st, t), scriptOf(t)];
+  D.everything = sum(D.all); D.required = sum(req);
+  D.win = packWindow(st, t, P.window);
+  D.pk = pack(st, t, P.budget, P.bank);
+  const stable = P.step === S.STABLE || (P.step === S.DONE && P.order === 1);
+  if (P.step >= S.DONE) {
+    const runS = stableOf(P), runP = plainOf(P), run = stable ? runS : runP;
+    D.cur = run[t - 1]; D.prev = run[t - 2]; D.re = samePrefix(D.prev, D.cur);
+    D.run = run; D.runP = runP; D.runS = runS; D.reP = reuseOf(runP); D.reS = reuseOf(runS);
+    const fresh = a => a.slice(1).reduce((n, r) => n + r.used - r.n, 0) / (a.length - 1);
+    D.freshP = fresh(D.reP); D.freshS = fresh(D.reS); D.fresh0 = fresh(reuseOf(stableOf({ ...P, extra: 0 })));
+  } else D.cur = D.pk;
+  D.stable = stable;
+  const reqPieces = Object.values(D.pk.req.parts);
+  D.found = findFacts(st, P.step === S.ALL ? D.all : P.step === S.LAST ? D.win.pieces : P.step <= S.TRIM ? reqPieces : D.cur.pieces);
+  return D;
+}
+
+// ---------------------------------------------------------------------------
+// Drawing. Text is drawn at its real size, so a narrow page gets a narrower, taller picture instead of a scaled-down one.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f7f5ef", face: "#ffffff", ink: "#1f2328", muted: "#5f6670", line: "#e0dbce", soft: "#efebe0", edge: "#a59d86", accent: "#2b6cb0", on: "#ffffff", ok: "#23723c", warn: "#b3301f", hit: "#ffe08a", fact: "#1f2328", factOn: "#ffffff", same: "rgba(35,114,60,.20)", sameLine: "#23723c",
+    kinds: { instr: ["#d6e2f4", "#a3badc"], ess: ["#e7dbf3", "#c3aadb"], card: ["#d2ebd6", "#86ba93"], mem: ["#fbe2bd", "#dba65c"], story: ["#ffffff", ""], note: ["#f8d8de", "#dc93a3"], last: ["#2b6cb0", ""], script: ["#dde0e6", "#a5acb8"] } },
+  dark: { bg: "#1a1c22", face: "#22252d", ink: "#e6e8eb", muted: "#a2a9b3", line: "#343944", soft: "#282c35", edge: "#717888", accent: "#6fa8f0", on: "#0d1117", ok: "#62c487", warn: "#f58a80", hit: "#6b5312", fact: "#e6e8eb", factOn: "#15171c", same: "rgba(98,196,135,.22)", sameLine: "#62c487",
+    kinds: { instr: ["#2a3c58", "#44608c"], ess: ["#423259", "#68508c"], card: ["#22462d", "#417a52"], mem: ["#533b1a", "#8c6733"], story: ["#2a2e37", ""], note: ["#562b36", "#8b4c5b"], last: ["#6fa8f0", ""], script: ["#3a3f4a", "#5d6474"] } },
+};
+const PART = { instr: "Instructions", ess: "Plot essentials", card: "Notes", mem: "Memories", story: "Story", note: "Author's note", last: "Latest action", script: "Script's text" };
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s.trimEnd() + "…";
+}
+function T(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 11, o.bold);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function box(ctx, x, y, w, h, fill, stroke, width, r, dash) {
+  ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, r == null ? 4 : r);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash); ctx.stroke(); }
+  ctx.restore();
+}
+// A part's own colour and pattern, so that colour is not the only cue.
+function fillKind(ctx, pal, kind, x, y, w, h) {
+  const [bg, ink] = pal.kinds[kind];
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  ctx.fillStyle = bg; ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = ctx.fillStyle = ink || bg; ctx.lineWidth = 1; ctx.beginPath();
+  if (kind === "instr") for (let u = x - h - (y % 8); u < x + w; u += 8) { ctx.moveTo(u, y + h); ctx.lineTo(u + h, y); }
+  if (kind === "mem") for (let u = x - h; u < x + w; u += 6) { ctx.moveTo(u, y); ctx.lineTo(u + h, y + h); }
+  if (kind === "ess") for (let v = y + 3; v < y + h; v += 5) { ctx.moveTo(x, v); ctx.lineTo(x + w, v); }
+  if (kind === "note") for (let u = x + 3; u < x + w; u += 5) { ctx.moveTo(u, y); ctx.lineTo(u, y + h); }
+  if (kind === "script") { for (let u = x + 3; u < x + w; u += 6) { ctx.moveTo(u, y); ctx.lineTo(u, y + h); } for (let v = y + 3; v < y + h; v += 6) { ctx.moveTo(x, v); ctx.lineTo(x + w, v); } }
+  ctx.stroke();
+  if (kind === "card") for (let v = y + 4, k = 0; v < y + h + 3; v += 5, k++) for (let u = x + 4 + (k % 2) * 4; u < x + w; u += 8) { ctx.beginPath(); ctx.arc(u, v, 1.2, 0, 7); ctx.fill(); }
+  ctx.restore();
+}
+function hatch(ctx, x, y, w, h, colour, gap) {
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.strokeStyle = colour; ctx.lineWidth = 1; ctx.beginPath();
+  for (let u = x - h; u < x + w; u += gap || 6) { ctx.moveTo(u, y + h); ctx.lineTo(u + h, y); }
+  ctx.stroke(); ctx.restore();
+}
+function badge(ctx, pal, f, cx, cy, mode) {        // a fact's letter: solid when it can be read, dashed when it can't
+  ctx.beginPath(); ctx.arc(cx, cy, 6.5, 0, 7);
+  if (mode === "lost") { ctx.save(); ctx.fillStyle = pal.bg; ctx.fill(); ctx.setLineDash([2, 2]); ctx.strokeStyle = pal.warn; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore(); T(ctx, f, cx, cy + 0.5, { size: 10, bold: true, color: pal.warn, align: "center" }); return; }
+  ctx.fillStyle = mode === "later" ? pal.muted : pal.fact; ctx.fill();
+  ctx.strokeStyle = pal.bg; ctx.lineWidth = 1; ctx.stroke();
+  T(ctx, f, cx, cy + 0.5, { size: 10, bold: true, color: pal.factOn, align: "center" });
+}
+// Wrapped text with marked phrases. marks: [{ from, to, f }] draws a fact's letter and a line under it, [{ from, to, hit }] a highlight.
+function rich(ctx, pal, text, marks, x, y, w, o) {
+  const size = o.size || 11, lh = o.lh || 14; setFont(ctx, size, o.bold);
+  const space = ctx.measureText(" ").width, max = o.maxLines || 99;
+  const facts = marks.filter(k => k.f), hits = marks.filter(k => k.hit);
+  let cx = x, line = 0, prev = null;
+  const words = [...text.matchAll(/\S+/g)];
+  for (let i = 0; i < words.length; i++) {
+    const word = words[i][0], at = words[i].index, end = at + word.length;
+    const m = facts.find(k => at >= k.from - 1 && at < k.to) || null, lead = m && m !== prev ? 16 : 0, ww = ctx.measureText(word).width;
+    if (cx + lead + ww > x + w && cx > x) {
+      if (line + 1 >= max) { T(ctx, "…", cx, y + line * lh + lh / 2, { size, color: o.color }); return y + (line + 1) * lh; }
+      cx = x; line++;
+    }
+    const my = y + line * lh + lh / 2;
+    if (lead) { badge(ctx, pal, m.f, cx + 7, my, o.lost ? "lost" : ""); cx += lead; }
+    const hit = hits.some(k => at < k.to && end > k.from);
+    if (hit) box(ctx, cx - 1.5, my - lh / 2 + 1, ww + 3, lh - 2, pal.hit, null, 0, 3);
+    if (m) seg(ctx, cx, my + size / 2 + 1, cx + ww + (words[i + 1] && words[i + 1].index < m.to ? space : 0), my + size / 2 + 1, o.lost ? pal.warn : pal.fact, 1.5);
+    T(ctx, word, cx, my, { size, bold: o.bold, color: hit ? pal.ink : o.color });
+    cx += ww + space; prev = m;
+  }
+  return y + (line + 1) * lh;
+}
+const para = (ctx, pal, s, x, y, w, o) => rich(ctx, pal, s, [], x, y, w, { size: 11, color: pal.muted, ...(o || {}) });
+const head = (ctx, pal, s, x, y, w, colour) => { T(ctx, s, x, y + 7, { size: 11.5, bold: true, color: colour || pal.ink, max: w }); return y + 18; };
+const factMarks = p => p.facts.map(f => ({ from: f.from, to: f.to, f: f.f }));
+
+// The stack: blocks from top to bottom, in the order they are read, with heights true to their tokens.
+// items: { kind, tokens, label, facts, ghost, dim }; "gap" is empty room. Labels stand beside it and are pushed apart when blocks are thin.
+function stack(ctx, pal, items, x, y, w, scale, o) {
+  const labels = []; let cy = y, group = null;
+  items.forEach(it => {
+    const h = it.tokens * scale; it.y = cy; it.h = h;
+    if (it.kind === "gap") { if (it.label) labels.push({ y0: cy, y1: cy + h, text: it.label, colour: pal.muted }); group = null; cy += h; return; }
+    ctx.save(); if (it.dim) ctx.globalAlpha = 0.38;
+    if (it.ghost) { ctx.fillStyle = pal.bg; ctx.fillRect(x, cy, w, h); hatch(ctx, x, cy, w, h, pal.line, 7); }
+    else fillKind(ctx, pal, it.kind, x, cy, w, h);
+    ctx.restore();
+    const tag = (it.ghost ? "g" : "") + it.kind;
+    if (group && group.tag === tag) { group.y1 = cy + h; group.tokens += it.tokens; group.n++; }
+    else { group = { tag, kind: it.kind, ghost: it.ghost, y0: cy, y1: cy + h, tokens: it.tokens, full: it.full, n: 1 }; labels.push(group); }
+    cy += h;
+  });
+  // lines between blocks, and the small names inside blocks that are high enough
+  items.forEach((it, i) => {
+    if (it.kind === "gap") return;
+    const next = items[i + 1], same = next && next.kind === it.kind && !!next.ghost === !!it.ghost;
+    if (next || o.closed) seg(ctx, x, it.y + it.h, x + w, it.y + it.h, same ? (it.ghost ? pal.line : pal.kinds[it.kind][1] || pal.line) : pal.edge, same ? 0.8 : 1);
+    if (it.inside && it.h >= 12.5 && w > 70) {
+      setFont(ctx, 10.5); const tw = Math.min(w - 24, ctx.measureText(it.inside).width);
+      if (it.kind !== "last" && it.kind !== "story" && !it.ghost) { ctx.save(); ctx.globalAlpha = it.dim ? 0.4 : 0.85; ctx.fillStyle = pal.kinds[it.kind][0]; ctx.fillRect(x + 4, it.y + it.h / 2 - 6, tw + 4, 12); ctx.restore(); }
+      ctx.save(); if (it.dim) ctx.globalAlpha = 0.6;
+      T(ctx, it.inside, x + 6, it.y + it.h / 2 + 0.5, { size: 10.5, color: it.kind === "last" && !it.dim ? pal.on : it.ghost ? pal.muted : pal.ink, max: w - 24 }); ctx.restore();
+    }
+  });
+  box(ctx, x, y, w, cy - y, null, pal.edge, 1, 0);
+  if (o.over) o.over();
+  // letters of the facts at the right edge of their blocks
+  const put = [];
+  items.forEach(it => (it.facts || []).forEach(f => {
+    const by = clamp(it.y + it.h / 2, y + 7, Math.max(y + 7, cy - 7)); let bx = x + w - 9;
+    while (put.some(q => Math.abs(q[0] - bx) < 13 && Math.abs(q[1] - by) < 13)) bx -= 14;
+    put.push([bx, by]); badge(ctx, pal, f.f, bx, by, it.ghost ? "lost" : "");
+  }));
+  if (o.labels) {
+    const lx = x + w + 14, gap = 13, L = labels.map(g => ({ ...g, want: (g.y0 + g.y1) / 2 }));
+    L.forEach((g, i) => { g.at = Math.max(g.want, i ? L[i - 1].at + gap : y + 6); });
+    for (let i = L.length - 1, bottom = o.bottom || cy + 4; i >= 0; i--) { L[i].at = Math.min(L[i].at, bottom - 6); bottom = L[i].at - gap + 6; }
+    L.forEach(g => {
+      seg(ctx, x + w + 1, g.want, x + w + 11, g.at, pal.edge, 1);
+      const name = g.text || (g.ghost ? "Forgotten" : (g.kind === "card" || g.kind === "mem") && g.n === 1 ? (g.kind === "card" ? "1 note" : "1 memory") : (g.kind === "card" ? g.n + " notes" : g.kind === "mem" ? g.n + " memories" : PART[g.kind]));
+      const n = g.text ? "" : " " + nf(g.tokens) + (g.full && g.n === 1 && g.full > g.tokens ? "/" + nf(g.full) : "");
+      const colour = g.colour || (g.ghost ? pal.warn : pal.ink);
+      const tw = T(ctx, name, lx, g.at, { size: 11, bold: o.focus === g.kind, color: colour, max: o.labels });
+      if (n) T(ctx, n, lx + tw + 1, g.at, { size: 11, color: g.ghost ? pal.warn : pal.muted, max: Math.max(12, o.labels - tw) });
+    });
+  }
+  return cy;
+}
+function budgetBracket(ctx, pal, x, y0, y1, text) {
+  seg(ctx, x, y0, x, y1, pal.accent, 2); seg(ctx, x, y0, x + 5, y0, pal.accent, 2); seg(ctx, x, y1, x + 5, y1, pal.accent, 2);
+  ctx.save(); ctx.translate(x - 7, (y0 + y1) / 2); ctx.rotate(-Math.PI / 2); T(ctx, text, 0, 0, { size: 11, bold: true, color: pal.accent, align: "center" }); ctx.restore();
+}
+const INSIDE = p => (p.kind === "card" ? "“" + p.label + "”" : p.kind === "mem" || p.kind === "story" ? p.label : p.kind === "last" ? p.label : "");
+const item = (p, o) => ({ kind: p.kind, tokens: p.tokens, full: p.full, facts: p.facts, inside: INSIDE(p), ...(o || {}) });
+
+// The six facts and where the storyteller can read them.
+function factPanel(ctx, pal, D, P, x, y, w, narrow) {
+  const s = P.step, rh = narrow ? 30 : 16.5;
+  y = head(ctx, pal, s === S.ALL ? "Six facts to follow through the steps" : s <= S.TRIM && s >= S.MUST ? "Can the storyteller read these facts yet?" : "Can the storyteller read these facts?", x, y, w);
+  for (const x_ of D.st.facts) {
+    const ps = D.found.get(x_.f), told = x_.told <= D.pastN + 1, cy = y + 8;
+    let text, colour, mode = "";
+    if (s === S.ALL) { text = told ? "told in action " + x_.told : "not told yet, action " + x_.told; colour = told ? pal.ink : pal.muted; mode = told ? "" : "later"; }
+    else if (ps.length) {
+      const p = ps.find(q => q.kind === "ess") || ps.find(q => q.kind === "last") || ps.find(q => q.kind === "story") || ps[0];
+      const back = isBack(ps);
+      text = p.kind === "ess" ? "✓ in the plot essentials" : p.kind === "last" ? "✓ in the latest action" : p.kind === "story" ? "✓ in the story, action " + p.n : p.kind === "mem" ? "↩ back in memory " + p.k : told ? "↩ back in note “" + p.name + "”" : "✓ on the note “" + p.name + "”";
+      colour = back ? pal.accent : pal.ok;
+    } else if (!told) { text = "not told yet"; colour = pal.muted; mode = "later"; }
+    else if (s === S.MUST || s === S.TRIM) { text = "– not in the request yet"; colour = pal.muted; mode = "later"; }
+    else { text = "✗ forgotten"; colour = pal.warn; mode = "lost"; }
+    badge(ctx, pal, x_.f, x + 7, cy, mode);
+    if (narrow) { T(ctx, x_.text, x + 20, cy, { size: 11, color: pal.ink, max: w - 20 }); T(ctx, text, x + 20, cy + 14, { size: 11, bold: true, color: colour, max: w - 20 }); }
+    else { T(ctx, x_.text, x + 20, cy, { size: 11, color: pal.ink, max: w - 186 }); T(ctx, text, x + w - 160, cy, { size: 11, bold: s !== S.ALL, color: colour, max: 160 }); }
+    y += rh;
+  }
+  return y;
+}
+const WIDE_H = 450;
+// Where things go: the stack on the left with its labels, the step's detail at the top right, the facts at the bottom right.
+const LAYOUT = narrow => (narrow
+  ? { sx: 26, sy: 48, sw: 136, sh: 330, lw: 186, dx: 6, dw: 360, dy: 392, fx: 6, fw: 360 }
+  : { sx: 26, sy: 46, sw: 104, sh: 392, lw: 114, dx: 262, dw: 428, dy: 28, fx: 262, fw: 428, fy: 329 });
+function title(ctx, pal, L, a, b, warn) { const tw = T(ctx, a, 10, 35, { size: 12, bold: true, color: pal.ink }); if (b) T(ctx, b, 10 + tw + 6, 35, { size: 11.5, bold: !!warn, color: warn ? pal.warn : pal.muted, max: (L.narrow ? 356 : 246) - tw - 6 }); }
+
+// Steps 1 and 2: everything, then the window of the last turns.
+function mAll(ctx, pal, D, P, L) {
+  const B = P.budget, total = Math.max(D.everything, B), k = L.sh / total;
+  title(ctx, pal, L, "Everything", nf(D.everything) + " tokens");
+  const end = stack(ctx, pal, D.all.map(p => item(p, { inside: "" })), L.sx, L.sy, L.sw, k, { labels: L.lw, bottom: L.sy + L.sh + 4 });
+  const by = L.sy + B * k;
+  if (D.everything > B) { ctx.save(); ctx.globalAlpha = 0.5; hatch(ctx, L.sx, by, L.sw, end - by, pal.warn, 9); ctx.restore(); seg(ctx, L.sx - 8, by, L.sx + L.sw + 6, by, pal.accent, 2.5); }
+  budgetBracket(ctx, pal, L.sx - 7, L.sy, by, B * k > 74 ? "budget " + nf(B) : nf(B));
+  // the text itself: the opening and the latest turns
+  let y = L.dy; const show = [], past = D.st.actions.slice(0, D.pastN), n = past.length, w = L.dw;
+  y = head(ctx, pal, "The story starts like this", L.dx, y, w);
+  const line = p => { y = rich(ctx, pal, p.text, factMarks(p), L.dx, y, w, { size: 11, lh: 14, color: p.you || p.kind === "last" ? pal.accent : pal.ink }) + 2; };
+  past.slice(0, Math.min(6, n)).forEach(line);
+  if (n > 8) { y += 4; seg(ctx, L.dx, y + 6, L.dx + 60, y + 6, pal.edge, 1, [3, 3]); T(ctx, plural(n - 8, "more action"), L.dx + 68, y + 6, { size: 11, color: pal.muted }); y += 16; }
+  y = head(ctx, pal, "and has come to this", L.dx, y + 2, w);
+  past.slice(Math.max(6, n - 2)).forEach(line);
+  line(lastOf(D.st, D.t));
+  return y;
+}
+function mWindow(ctx, pal, D, P, L) {
+  const W = D.win, B = P.budget, past = sum(W.dropped), total = Math.max(W.used + past, B), k = L.sh / total, over = W.used - B;
+  title(ctx, pal, L, "Request: " + nf(W.used), over > 0 ? nf(over) + " over the budget" : "of " + nf(B) + " tokens", over > 0);
+  const items = [item(W.pieces[0]), ...W.dropped.map(p => item(p, { ghost: true, inside: "" })), ...W.kept.map(p => item(p)), item(W.last)];
+  const end = stack(ctx, pal, items, L.sx, L.sy, L.sw, k, { labels: L.lw, bottom: L.sy + L.sh + 4 });
+  budgetBracket(ctx, pal, L.sx - 7, Math.max(L.sy, end - B * k), end, B * k > 74 ? "budget " + nf(B) : nf(B));
+  let y = L.dy; const w = L.dw, d = W.dropped.length;
+  if (!d) {
+    y = head(ctx, pal, "Nothing is forgotten yet", L.dx, y, w);
+    y = para(ctx, pal, "The story has " + plural(P.turn - 1, "past turn") + ", and the window holds " + P.window + ". It starts like this:", L.dx, y, w) + 4;
+    for (const p of W.kept.slice(0, 6)) y = rich(ctx, pal, p.text, factMarks(p), L.dx, y, w, { size: 11, lh: 14, color: p.you ? pal.accent : pal.ink }) + 2;
+    return y;
+  }
+  const from = Math.max(0, d - 6);
+  y = head(ctx, pal, "Forgotten: " + (d === 2 ? "turn 1" : "turns 1 to " + d / 2) + ", " + nf(past) + " tokens" + (from ? ". The last three of them:" : ""), L.dx, y, w, pal.warn);
+  for (const p of W.dropped.slice(from)) y = rich(ctx, pal, p.text, factMarks(p), L.dx, y, w, { size: 11, lh: 14, color: pal.muted, lost: true }) + 2;
+  y += 6; seg(ctx, L.dx, y, L.dx + w, y, pal.accent, 2); y += 6;
+  y = head(ctx, pal, "Still sent: " + (d / 2 + 1 === P.turn - 1 ? "turn " + (P.turn - 1) : "turns " + (d / 2 + 1) + " to " + (P.turn - 1) + ", from here on"), L.dx, y, w);
+  for (const p of W.kept.slice(0, 2)) y = rich(ctx, pal, p.text, factMarks(p), L.dx, y, w, { size: 11, lh: 14, color: p.you ? pal.accent : pal.ink }) + 2;
+  return y;
+}
+
+// Steps 3 to 7: the request on its way, with a hole for what isn't decided yet.
+function progress(ctx, pal, D, P, L, focus) {
+  const pk = D.pk, B = P.budget, k = L.sh / Math.max(B, pk.used), { instr, ess, note, last, script } = pk.req.parts, s = P.step;
+  if (s <= S.TRIM) {
+    title(ctx, pal, L, "The request", nf(pk.req.used) + " of " + nf(B) + " tokens");
+    const items = [instr, ess].map(p => item(p)).concat({ kind: "gap", tokens: pk.R, label: nf(pk.R) + " left" }, [note, last, script].map(p => item(p))).filter(i => i.tokens > 0);
+    stack(ctx, pal, items, L.sx, L.sy, L.sw, k, { labels: L.lw, bottom: L.sy + L.sh + 4 });
+  } else {
+    title(ctx, pal, L, "The request", nf(pk.used) + " of " + nf(B) + " tokens");
+    const items = pk.pieces.map(p => item(p, { dim: focus ? !focus.includes(p.kind) : false })), at = items.findIndex(i => i.kind === "note" || i.kind === "last");
+    if (B > pk.used) items.splice(at, 0, { kind: "gap", tokens: B - pk.used, label: nf(B - pk.used) + " free" });
+    stack(ctx, pal, items, L.sx, L.sy, L.sw, k, { labels: L.lw, bottom: L.sy + L.sh + 4, focus: focus && focus[0] });
+  }
+  budgetBracket(ctx, pal, L.sx - 7, L.sy, L.sy + B * k, "budget " + nf(B));
+}
+function mMust(ctx, pal, D, P, L) {
+  progress(ctx, pal, D, P, L);
+  let y = L.dy; const q = D.pk.req.parts, w = L.dw;
+  const why = { instr: "how to write, from the author", ess: "always true in this story", note: "the mood, read near the end", last: "what the player just did", script: "a script counts the hours" };
+  for (const key of ["instr", "ess", "note", "last", "script"]) {
+    const p = q[key];
+    fillKind(ctx, pal, p.kind, L.dx, y + 1, 14, 12); box(ctx, L.dx, y + 1, 14, 12, null, pal.edge, 1, 0);
+    const tw = T(ctx, PART[p.kind], L.dx + 20, y + 7, { size: 11.5, bold: true, color: pal.ink });
+    T(ctx, why[key], L.dx + 28 + tw, y + 7, { size: 11, color: pal.muted, max: w - tw - 100 });
+    T(ctx, p.cut ? p.tokens + " of " + p.full : plural(p.tokens, "token"), L.dx + w, y + 7, { size: 11, color: p.cut ? pal.warn : pal.muted, align: "right" });
+    y += 16;
+    y = p.tokens ? rich(ctx, pal, p.text + (p.cut ? "…" : ""), factMarks(p), L.dx, y, w, { size: 11, lh: 14, color: pal.ink }) + 8 : para(ctx, pal, "left out: no room", L.dx, y, w, { color: pal.warn }) + 8;
+  }
+  return y;
+}
+function mTrim(ctx, pal, D, P, L) {
+  progress(ctx, pal, D, P, L);
+  const st = D.st, w = L.dw, full = D.required, top = Math.ceil(full / REQ_MAX / 10) * 10, list = [1, 0.8, 0.6, 0.42, 0.26].map(f => Math.round(top * f / 10) * 10);
+  let y = L.dy;
+  y = head(ctx, pal, "The same five parts at smaller budgets", L.dx, y, w);
+  y = para(ctx, pal, "What stays longest is at the bottom. The frame is the budget, the dashed line is 70% of it, and red hatching shows how much is cut.", L.dx, y, w) + 6;
+  const H = 172, k = H / top, cw = w / list.length, bw = Math.min(56, cw - 24), y1 = y + H;
+  list.forEach((B, i) => {
+    const r = packRequired(st, D.t, B), x = L.dx + i * cw + 2, ly = y1 - REQ_MAX * B * k; let cy = y1;
+    box(ctx, x, y1 - B * k, bw, B * k, pal.face, pal.edge, 1, 0);
+    for (const key of ["last", "script", "note", "ess", "instr"]) { const p = r.parts[key], h = p.tokens * k; if (h > 0) { fillKind(ctx, pal, p.kind, x, cy - h, bw, h); box(ctx, x, cy - h, bw, h, null, pal.edge, 0.8, 0); } p.facts.forEach(f => badge(ctx, pal, f.f, x + bw - 9, cy - h / 2)); cy -= h; }
+    const cut = r.want - r.used;
+    if (cut > 0) { hatch(ctx, x + bw + 2, cy - cut * k, 8, cut * k, pal.warn, 4); box(ctx, x + bw + 2, cy - cut * k, 8, cut * k, null, pal.warn, 1, 0); }
+    seg(ctx, x - 3, ly, x + bw + 3, ly, pal.accent, 1.5, [4, 3]);
+    T(ctx, "budget " + B, x, y1 + 10, { size: 11, bold: true, color: pal.ink });
+    T(ctx, cut ? "cut " + nf(cut) : "whole", x, y1 + 24, { size: 11, color: cut ? pal.warn : pal.ok });
+    [["instr", "instr."], ["ess", "plot"]].forEach(([key, short], j) => { const p = r.parts[key]; T(ctx, short + " " + (p.cut ? p.tokens + "/" + p.full : "whole"), x, y1 + 39 + j * 13.5, { size: 11, color: p.cut ? pal.warn : pal.muted, max: cw - 4 }); });
+  });
+  return y1 + 62;
+}
+function mShares(ctx, pal, D, P, L) {
+  progress(ctx, pal, D, P, L, ["story", "card", "mem"]);
+  const pk = D.pk, w = L.dw, R = Math.max(1, pk.R), k = w / R; let y = L.dy;
+  y = head(ctx, pal, "The " + nf(pk.R) + " tokens that are left", L.dx, y, w);
+  const parts = [["card", "Notes", pk.share.card, pk.cards], ["story", "Story", pk.share.story, pk.hist], ["mem", "Memories", pk.share.mem, pk.mem]];
+  const y0 = y + 14, h = 34, y2 = y0 + 86; let a = L.dx, b = L.dx;
+  T(ctx, "Starting shares", L.dx, y + 6, { size: 11, color: pal.muted }); T(ctx, "What each part gets", L.dx, y2 - 9, { size: 11, color: pal.muted });
+  for (const [kind, name, share, got] of parts) {
+    const wa = share * k, wb = got * k;
+    if (share || got) { ctx.save(); ctx.globalAlpha = 0.45; ctx.beginPath(); ctx.moveTo(a, y0 + h); ctx.lineTo(a + wa, y0 + h); ctx.lineTo(b + wb, y2 - 18); ctx.lineTo(b, y2 - 18); ctx.closePath(); ctx.fillStyle = kind === "story" ? pal.soft : pal.kinds[kind][0]; ctx.fill(); ctx.restore(); }
+    if (share) { ctx.save(); ctx.globalAlpha = 0.55; fillKind(ctx, pal, kind, a, y0, wa, h); ctx.restore(); box(ctx, a, y0, wa, h, null, pal.edge, 1.2, 0, [4, 3]); }
+    if (got) { fillKind(ctx, pal, kind, b, y2, wb, h); box(ctx, b, y2, wb, h, null, pal.ink, 1.2, 0); }
+    const label = (x, yy, ww, s) => { setFont(ctx, 11, true); if (ww < 26) return; const short = s.split(" ").pop(), s2 = ctx.measureText(s).width <= ww - 8 ? s : short; if (ctx.measureText(s2).width > ww - 2) return; const tw = ctx.measureText(s2).width; ctx.save(); ctx.globalAlpha = 0.85; ctx.fillStyle = pal.kinds[kind][0]; ctx.fillRect(x + ww / 2 - tw / 2 - 3, yy + h / 2 - 7, tw + 6, 14); ctx.restore(); T(ctx, s2, x + ww / 2, yy + h / 2, { size: 11, bold: true, color: pal.ink, align: "center" }); };
+    label(a, y0, wa, name + " " + pct(kind === "story" && !P.bank ? SHARE.story + SHARE.mem : kind === "mem" && !P.bank ? 0 : SHARE[kind])); label(b, y2, wb, name + " " + pct(got / R));
+    a += wa; b += wb;
+  }
+  const free = R - pk.cards - pk.hist - pk.mem;
+  if (free * k > 1) box(ctx, b, y2, free * k, h, pal.face, pal.edge, 1, 0, [3, 3]);
+  y = y2 + h + 14;
+  const G = pk.got, calls = pk.notes.rows.filter(r => r.called), sent = calls.filter(r => r.sent), ms = pk.mems.filter(r => r.sent);
+  const row = (kind, name, text) => { fillKind(ctx, pal, kind, L.dx, y + 1, 14, 12); box(ctx, L.dx, y + 1, 14, 12, null, pal.edge, 1, 0); T(ctx, name, L.dx + 20, y + 7, { size: 11, bold: true, color: pal.ink }); y = para(ctx, pal, text, L.dx + 84, y, w - 84, { color: pal.ink }) + 6; };
+  row("card", "Notes", "start with " + nf(pk.share.card) + ". " + (calls.length ? plural(calls.length, "note") + (calls.length === 1 ? " is" : " are") + " called, and " + (sent.length ? sent.length + " fit" + (sent.length === 1 ? "s" : "") + ": " + nf(pk.cards) + " tokens." : "none fits.") : "None is called, so all of it is passed on."));
+  if (pk.whole) row("story", "Story", "would start with " + nf(pk.share.story) + ", but all " + plural(pk.past.length, "action") + " fit into what the notes leave: " + nf(pk.hist) + " tokens.");
+  else row("story", "Story", "starts with " + nf(pk.share.story) + " and the " + nf(pk.share.card - G.card1) + " the notes leave. " + (!pk.story.length ? "No action fits" : (pk.story.length === 1 ? "Only the latest one fits: " : "The latest " + pk.story.length + " actions fit: ") + nf(pk.hist) + " tokens") + (G.story2 ? ", " + nf(G.story2) + " of them passed on by the memories." : "."));
+  row("mem", "Memories", pk.whole ? "aren't needed while the whole story fits." : !P.bank ? "are off, so their quarter goes to the story." : "start with " + nf(pk.share.mem) + ", and with what the story leaves. " + (ms.length ? ms.length + " of " + pk.mems.length + " fit" + (ms.length === 1 ? "s" : "") + ": " + nf(pk.mem) + " tokens." : "None fits."));
+  T(ctx, "Free: " + plural(Math.max(0, pk.B - pk.used), "token") + (pk.used < pk.B ? pk.whole ? ". The whole story is in." : ". No other piece is short enough." : "."), L.dx + 20, y + 6, { size: 11, color: pal.muted, max: w - 20 });
+  return y + 16;
+}
+const agoText = a => (a === 0 ? "latest action" : a + " before it");
+function mNotes(ctx, pal, D, P, L) {
+  progress(ctx, pal, D, P, L, ["card"]);
+  const N = D.pk.notes, w = L.dw, narrow = L.narrow; let y = L.dy;
+  y = head(ctx, pal, "The last " + N.look + " actions, with the trigger words", L.dx, y, w);
+  const all = D.st.notes.flatMap(n => n.triggers), shown = N.recent.slice(-4);
+  for (const a of shown) {
+    const marks = []; for (const t of all) for (const m of a.text.matchAll(new RegExp(t, "gi"))) marks.push({ from: m.index, to: m.index + t.length, hit: true });
+    y = rich(ctx, pal, a.text, marks, L.dx, y, w, { size: 11, lh: 14, maxLines: 2, color: a.you ? pal.accent : pal.ink }) + 2;
+  }
+  y = Math.max(y + 6, narrow ? 0 : L.dy + 116);
+  const c = narrow ? [0, 0, 70, 206, 252] : [0, 0, 62, 200, 246], hx = ["", "Note", "Last mentioned", "Tokens", "Result"];
+  hx.forEach((s, i) => { if (s) T(ctx, s, L.dx + c[i], y + 6, { size: 11, bold: true, color: pal.muted }); }); y += 15; seg(ctx, L.dx, y - 1, L.dx + w, y - 1, pal.edge, 1);
+  for (const r of N.rows) {
+    const cy = y + 8, ink = r.called ? pal.ink : pal.muted;
+    if (r.sent) { ctx.save(); ctx.globalAlpha = 0.55; ctx.fillStyle = pal.kinds.card[0]; ctx.fillRect(L.dx - 2, y, w + 4, 16); ctx.restore(); }
+    T(ctx, r.p.name, L.dx, cy, { size: 11, bold: r.called, color: ink, max: 58 });
+    T(ctx, r.called ? agoText(r.age) + (r.hit.length > 1 ? " · " + r.hit.length + " words" : "") : "not lately", L.dx + c[2], cy, { size: 11, color: ink, max: c[3] - c[2] - 6 });
+    T(ctx, String(r.p.tokens), L.dx + c[3] + 34, cy, { size: 11, color: ink, align: "right" });
+    T(ctx, r.sent ? "✓ goes in" : r.called ? "✗ no room left" : "– not called", L.dx + c[4], cy, { size: 11, bold: r.called, color: r.sent ? pal.ok : r.called ? pal.warn : pal.muted });
+    const bx = L.dx + c[4] + (narrow ? 97 : 112); r.p.facts.forEach(f => { const tw = narrow ? 0 : T(ctx, "holds", bx, cy, { size: 11, color: ink }) + 9; badge(ctx, pal, f.f, bx + tw, cy, r.sent ? "" : "later"); });
+    y += 16.5;
+  }
+  return y;
+}
+function mMems(ctx, pal, D, P, L) {
+  progress(ctx, pal, D, P, L, ["mem"]);
+  const pk = D.pk, w = L.dw, rows = pk.mems, q = wordsOf(pk.req.parts.last.text); let y = L.dy;
+  y = head(ctx, pal, "The latest action", L.dx, y, w);
+  const last = pk.req.parts.last, used = new Set(rows.flatMap(r => r.shared));
+  const marks = [...last.text.matchAll(/[A-Za-zÀ-ÿ]+/g)].filter(m => wordsOf(m[0]).some(v => used.has(v))).map(m => ({ from: m.index, to: m.index + m[0].length, hit: true }));
+  y = rich(ctx, pal, last.text, marks, L.dx, y, w, { size: 11, lh: 14, color: pal.accent }) + 6;
+  const n = rows.length;
+  if (!n) { y = head(ctx, pal, "No memory yet", L.dx, y, w); return para(ctx, pal, "The first is made when the story has six actions.", L.dx, y, w); }
+  y = head(ctx, pal, "The " + n + (n === 1 ? " memory" : " memories") + " so far, most like it first", L.dx, y, w);
+  const tw = w - (L.narrow ? 66 : 74);
+  for (const r of rows) {
+    const cut = r.p.from - 1 >= pk.from, rh = 28.5;
+    if (r.sent) { ctx.save(); ctx.globalAlpha = 0.5; ctx.fillStyle = pal.kinds.mem[0]; ctx.fillRect(L.dx - 2, y - 1, w + 4, rh - 1); ctx.restore(); }
+    T(ctx, String(r.p.k), L.dx + 5, y + 7, { size: 11, bold: true, color: r.sent ? pal.ink : pal.muted, align: "center" });
+    const mk = [...factMarks(r.p), ...[...r.p.text.matchAll(/[A-Za-zÀ-ÿ]+/g)].filter(m => wordsOf(m[0]).some(v => r.shared.includes(v))).map(m => ({ from: m.index, to: m.index + m[0].length, hit: true }))];
+    rich(ctx, pal, r.p.text, mk, L.dx + 16, y - 0.5, tw - 20, { size: 11, lh: 13.5, maxLines: 2, color: r.sent ? pal.ink : pal.muted });
+    T(ctx, r.score === 1 ? "1 word" : r.score + " words", L.dx + w, y + 7, { size: 11, bold: r.score > 0, color: r.score ? pal.ink : pal.muted, align: "right" });
+    T(ctx, r.sent ? "✓ goes in" : pk.whole ? "not needed" : !P.bank ? "off" : "no room", L.dx + w, y + 20, { size: 11, bold: r.sent, color: r.sent ? pal.ok : pal.muted, align: "right" });
+    y += rh;
+  }
+  return y;
+}
+// Step 8: the finished request, one line for each piece.
+function mDone(ctx, pal, D, P, L) {
+  const c = D.cur, B = P.budget, roof = D.stable ? B + P.extra : B, k = L.sh / Math.max(roof, c.used), w = L.dw;
+  title(ctx, pal, L, "The request", nf(c.used) + " of " + nf(B) + (D.stable ? " + " + nf(P.extra) : "") + " tokens");
+  const items = c.pieces.map(p => item(p));
+  const end = stack(ctx, pal, items, L.sx, L.sy, L.sw, k, { labels: L.lw, bottom: L.sy + L.sh + 4, closed: true });
+  if (roof > c.used) box(ctx, L.sx, end, L.sw, (roof - c.used) * k, null, pal.edge, 1, 0, [3, 3]);
+  budgetBracket(ctx, pal, L.sx - 7, L.sy, L.sy + B * k, "budget " + nf(B));
+  let y = L.dy; const avail = L.narrow ? 60 : 20, story = c.story, others = c.pieces.length - story.length;
+  y = head(ctx, pal, "What it says, from the first line to the last", L.dx, y, w);
+  let skip = Math.max(0, c.pieces.length - avail + (c.pieces.length > avail ? 1 : 0)), done = false; const first = Math.max(1, Math.floor((story.length - skip) / 2));
+  let i = 0; const lh = 13.3;
+  for (const p of c.pieces) {
+    if (p.kind === "story") { const j = i++; if (skip && j >= first && j < first + skip) { if (!done) { T(ctx, "… " + plural(skip, "more action"), L.dx + 12, y + 6.5, { size: 11, color: pal.muted }); y += lh; done = true; } continue; } }
+    fillKind(ctx, pal, p.kind, L.dx, y, 7, lh); seg(ctx, L.dx + 7.5, y, L.dx + 7.5, y + lh, pal.edge, 1);
+    let x = L.dx + 12; for (const f of p.facts) { badge(ctx, pal, f.f, x + 6, y + 6.5); x += 15; }
+    T(ctx, p.kind === "note" ? "[" + PART.note + ": " + p.text + "]" : p.text, x, y + 6.5, { size: 11, color: p.kind === "last" || p.you ? pal.accent : pal.ink, bold: p.kind === "last", max: L.dx + w - x });
+    y += lh;
+  }
+  return y;
+}
+// Steps 9 and 10: this request beside the one before, and the whole story as a chart.
+function mReuse(ctx, pal, D, P, L) {
+  const a = D.prev, b = D.cur, B = P.budget, st = D.stable, roof = Math.max(st ? B + P.extra : B, a.used, b.used), k = L.sh / roof, narrow = L.narrow;
+  const w1 = narrow ? 84 : 88, gap = narrow ? 34 : 38, x1 = L.sx, x2 = x1 + w1 + gap, yS = L.sy + D.re.n * k;
+  T(ctx, "Turn " + (P.turn - 1), x1 + w1 / 2, 36, { size: 12, bold: true, color: pal.ink, align: "center" }); T(ctx, "Turn " + P.turn, x2 + w1 / 2, 36, { size: 12, bold: true, color: pal.ink, align: "center" });
+  const opt = x => ({ closed: true, over: () => box(ctx, x, L.sy, w1, yS - L.sy, null, pal.sameLine, 2.5, 0) }), kindOnly = p => { const it = item(p); if (narrow && it.inside.startsWith("action")) it.inside = it.inside.replace("action ", "a. "); return it; };
+  stack(ctx, pal, a.pieces.map(kindOnly), x1, L.sy, w1, k, opt(x1));
+  stack(ctx, pal, b.pieces.map(kindOnly), x2, L.sy, w1, k, { ...opt(x2), labels: narrow ? 150 : 122, bottom: L.sy + L.sh + 4 });
+  ctx.fillStyle = pal.same; ctx.fillRect(x1 + w1, L.sy, gap, yS - L.sy); seg(ctx, x1 + w1, yS, x2, yS, pal.sameLine, 2);
+  if (yS - L.sy > 58) { ctx.save(); ctx.translate(x1 + w1 + gap / 2, (L.sy + yS) / 2); ctx.rotate(-Math.PI / 2); T(ctx, "the same", 0, 0, { size: 11, bold: true, color: pal.sameLine, align: "center" }); ctx.restore(); }
+  const yb = L.sy + B * k;
+  budgetBracket(ctx, pal, x1 - 7, L.sy, yb, "budget " + nf(B));
+  if (st) {
+    seg(ctx, x1 - 7, yb, x2 + w1 + 4, yb, pal.accent, 1.5, [5, 3]);
+    if (P.extra) { const yr = L.sy + (B + P.extra) * k; box(ctx, x2, L.sy + b.used * k, w1, Math.max(0, yr - L.sy - b.used * k), null, pal.edge, 1, 0, [3, 3]); seg(ctx, x1 - 7, yb, x1 - 7, yr, pal.accent, 2, [3, 3]); if (P.extra * k > 26) { ctx.save(); ctx.translate(x1 - 14, (yb + yr) / 2 + 2); ctx.rotate(-Math.PI / 2); T(ctx, "+ " + nf(P.extra), 0, 0, { size: 11, bold: true, color: pal.accent, align: "center" }); ctx.restore(); } }
+  }
+  // right: what changed, then every turn
+  const dx = narrow ? L.dx : 380, w = narrow ? L.dw : 310; let y = L.dy;
+  y = head(ctx, pal, nf(D.re.n) + " of " + nf(b.used) + " tokens are the same: " + pct(D.re.n / b.used), dx, y, w, pal.sameLine);
+  const at = D.re.at, first = at ? (at.kind === "story" ? "the story: " + (b.from < a.from ? "it starts earlier than before" : st ? "it is cut back here" : "its oldest action has dropped out") : at.kind === "card" ? "the notes" : at.kind === "mem" ? "the memories" : "the " + PART[at.kind].toLowerCase()) : "nothing";
+  let why = "The first change is in " + first + ". ";
+  if (at && at.kind === "story" && a.from === b.from) why = "The first change is where the new turn joins the story. ";
+  else if (at && at.kind === "story" && !st && b.whole) why = "The first change is in the story. ";
+  y = para(ctx, pal, why + "All that follows, " + nf(b.used - D.re.n) + " tokens, has to be read again.", dx, y, w, { color: pal.ink }) + 10;
+  const xs = dx + 30, cw = (w - 34) / (TURNS - 1), X = t => xs + (t - 2) * cw;
+  const mine = st ? D.reS : D.reP;
+  y = head(ctx, pal, "Same as the turn before, for every turn", dx, y, w);
+  const H = narrow ? 84 : 92, y1 = y + H;
+  box(ctx, xs - 1, y, w - 32, H, pal.face, pal.edge, 1, 0);
+  [0, 0.5, 1].forEach(v => { const yy = y1 - v * H; if (v === 0.5) seg(ctx, xs, yy, dx + w - 3, yy, pal.line, 1); T(ctx, pct(v), xs - 5, clamp(yy, y + 5, y1 - 4), { size: 10.5, color: pal.muted, align: "right" }); });
+  const axis = yy => { for (const t of [2, 5, 10, 15, 20, 25]) T(ctx, String(t), X(t) + cw / 2, yy, { size: 10.5, color: pal.muted, align: "center" }); };
+  for (let t = 2; t <= TURNS; t++) {
+    const r = mine[t - 1], h = H * r.n / r.used;
+    if (t === P.turn) { ctx.fillStyle = pal.hit; ctx.fillRect(X(t), y + 1, cw, H - 2); }
+    ctx.fillStyle = pal.sameLine; ctx.fillRect(X(t) + 1.5, y1 - h, cw - 3, h);
+    if (st) { const hp = H * D.reP[t - 1].n / D.reP[t - 1].used; seg(ctx, X(t), y1 - hp, X(t) + cw, y1 - hp, pal.warn, 2); }
+  }
+  axis(y1 + 8); y = y1 + 17;
+  y = para(ctx, pal, st ? "Bars: this order. Short lines: the plain order. The marked column is turn " + P.turn + "." : "The marked column is turn " + P.turn + ".", dx, y, w) + 8;
+  y = head(ctx, pal, "Tokens of story in the request, by turn", dx, y, w);
+  const H2 = narrow ? 70 : 74, y3 = y + H2, runs = st ? [D.runP, D.runS] : [D.runP], topV = Math.max(...runs.flat().map(p => p.hist), 1) * 1.08;
+  box(ctx, xs - 1, y, w - 32, H2, pal.face, pal.edge, 1, 0);
+  T(ctx, nf(topV / 1.08), xs - 5, y + 8, { size: 10.5, color: pal.muted, align: "right" }); T(ctx, "0", xs - 5, y3 - 4, { size: 10.5, color: pal.muted, align: "right" });
+  ctx.fillStyle = pal.hit; ctx.fillRect(X(P.turn), y + 1, cw, H2 - 2);
+  runs.forEach((run, j) => {
+    const me = run === D.run; ctx.save(); ctx.strokeStyle = me ? pal.ink : pal.warn; ctx.lineWidth = 2; ctx.lineJoin = "round"; if (!me) ctx.setLineDash([4, 3]); ctx.beginPath();
+    for (let t = 2; t <= TURNS; t++) { const py = y3 - H2 * run[t - 1].hist / topV; if (t === 2) ctx.moveTo(X(t) + cw / 2, py); else ctx.lineTo(X(t) + cw / 2, py); }
+    ctx.stroke(); ctx.restore();
+  });
+  axis(y3 + 8); y = y3 + 18;
+  const fresh = st ? D.freshS : D.freshP;
+  return para(ctx, pal, "Read again on average: " + nf(fresh) + " tokens a turn" + (st ? ", against " + nf(D.freshP) + " in the plain order." : "."), dx, y, w, { color: pal.ink, bold: true });
+}
+
+const MAIN = [mAll, mWindow, mMust, mTrim, mShares, mNotes, mMems, mDone, mReuse, mReuse];
+function draw(canvas, P, o) {
+  const t1 = performance.now(), pal = palette(), narrow = !!o.narrow, width = narrow ? 372 : 700, s = P.step, D = derive(P);
+  const L = LAYOUT(narrow); L.narrow = narrow;
+  const go = ctx => {
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    T(ctx, "Seed “" + P.seed + "” · turn " + P.turn + " of " + TURNS + (narrow ? "" : " · " + plural(D.pastN, "action") + " so far"), 10, 13, { size: 11.5, color: pal.muted, max: width * 0.7 });
+    T(ctx, "step " + (s + 1) + " of " + STEPS.length, width - 10, 13, { size: 11.5, color: pal.muted, align: "right" });
+    let y = MAIN[s](ctx, pal, D, P, L);
+    if (s <= S.DONE) y = factPanel(ctx, pal, D, P, L.fx, narrow ? y + 14 : L.fy, L.fw, narrow) ;
+    return y;
+  };
+  canvas.width = width; canvas.height = narrow ? 1700 : WIDE_H;
+  const height = go(canvas.getContext("2d"));
+  if (narrow) { canvas.height = Math.ceil(clamp(height + 8, 400, 1700)); go(canvas.getContext("2d")); }   // measured once, then drawn at its own height
+  return { D, ms: performance.now() - t1, bottom: height };
+}
+// A small picture of one finished request, lying on its side.
+function drawMini(canvas, P) {
+  const pal = palette(), st = storyOf(P.seed), pk = pack(st, P.turn, P.budget, P.bank), found = findFacts(st, pk.pieces), ctx = canvas.getContext("2d");
+  canvas.width = 300; canvas.height = 78; ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 300, 78);
+  const k = 284 / Math.max(P.budget, pk.used); let x = 8;
+  for (const p of pk.pieces) { fillKind(ctx, pal, p.kind, x, 8, p.tokens * k, 34); seg(ctx, x, 8, x, 42, pal.kinds[p.kind][1] || pal.line, 1); x += p.tokens * k; }
+  box(ctx, 8, 8, 284, 34, null, pal.edge, 1, 0);
+  let bx = 16; for (const f of st.facts) { const ps = found.get(f.f), told = f.told < 2 * P.turn; badge(ctx, pal, f.f, bx, 60, ps.length ? "" : told ? "lost" : "later"); T(ctx, ps.length ? (isBack(ps) ? "back" : "in") : told ? "lost" : "later", bx + 10, 60, { size: 11, color: ps.length ? pal.ink : told ? pal.warn : pal.muted }); bx += 47; }
+  return { st, pk, lost: st.facts.filter(f => f.told < 2 * P.turn && !found.get(f.f).length).length };
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend and inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 56; c.height = 36; c.style.width = "28px"; c.style.height = "18px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2);
+  draw_(ctx, pal);
+  li.append(c, el("span", text));
+  return li;
+}
+function renderSide(D) {
+  const box_ = $("side"), P = state, s = P.step, pk = D.cur;
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend"), add = (fn, text) => lg.append(legendItem(fn, text));
+  const kinds = s === S.ALL ? Object.keys(PART) : s === S.LAST ? ["ess", "story", "last"] : s <= S.TRIM ? ["instr", "ess", "note", "last", "script"] : Object.keys(PART);
+  for (const k of kinds) add((ctx, pal) => { fillKind(ctx, pal, k, 2, 3, 24, 12); box(ctx, 2, 3, 24, 12, null, pal.edge, 1, 0); }, s === S.LAST && k === "ess" ? "Who you are" : PART[k]);
+  if (s < S.PLAIN) { add((ctx, pal) => badge(ctx, pal, "A", 14, 9, ""), "A fact that can be read here"); if (s === S.LAST || s >= S.SHARE) add((ctx, pal) => badge(ctx, pal, "A", 14, 9, "lost"), "A fact that is lost"); }
+  else add((ctx, pal) => { ctx.fillStyle = pal.same; ctx.fillRect(2, 3, 24, 12); box(ctx, 2, 3, 24, 12, null, pal.sameLine, 2, 0); }, "Same as the turn before");
+  if (s === S.NOTES || s === S.MEM) add((ctx, pal) => box(ctx, 2, 3, 24, 12, pal.hit, null, 0, 3), s === S.NOTES ? "A trigger word" : "A shared word");
+  box_.append(lg);
+  const p = t => box_.append(el("p", t));
+  p("Heights are true to scale: a block twice as high holds twice as many tokens.");
+  if (s === S.ALL) p("Latitude's help page also says that a token is usually about four characters. Its smallest tier sends about 4,000 tokens, ten times the budget here.");
+  if (s === S.LAST) p("The plot essentials play the part of the release's “context”, such as a name and what the character carries. The release also had an opening scene, which it stopped sending as soon as two turns were stored; the story here has none.");
+  if (s === S.MUST) p("Latitude's names for these parts are AI Instructions, Plot Essentials, Author's Note, last action and Front Memory, the text set by scripts.");
+  if (s === S.SHARE) p("The game can also keep a running summary of the plot, with up to 25%. This page leaves it out, so its room is simply not used here.");
+  if (s === S.NOTES) p("The game also lets players pin a note, which is then considered first. No note is pinned here.");
+  if (s === S.MEM) p("The help pages don't say whether a memory is skipped while its actions are still in the request. Here it isn't.");
+  if (s === S.DONE) p("The game also puts short headings such as “World Lore:” between the parts. They are left out here and not counted.");
+  if (s >= S.PLAIN) p("The keeping itself is done by the company that runs the model. The game only orders the text so that it happens more often, and the order can also change what the model writes.");
+  if (s === S.STABLE) p("The game's story may overflow by up to 4,000 tokens before it is cut back.");
+  if (!P.inside) return;
+  box_.append(el("h3", "Inside"));
+  p("This seed's road: " + listOf(D.st.order.map(k => CHAPTERS[k].name)) + ". Six actions each.");
+  if (s === S.ALL) p("Tokens of each action: " + D.st.actions.slice(0, D.now).map(a => a.tokens).join(", ") + ".");
+  if (s === S.LAST) p("Without the oldest turns: " + D.win.kept.length + " of " + D.pastN + " past actions are sent, " + nf(sum(D.win.kept)) + " tokens.");
+  if (s >= S.MUST && s <= S.MEM) { const r = D.pk.req; p("Required: " + nf(r.want) + " tokens wanted, 70% of the budget is " + nf(r.limit) + ", " + nf(r.used) + " used. " + Object.values(r.parts).map(q => PART[q.kind] + " " + q.tokens + (q.cut ? " of " + q.full : "")).join(", ") + "."); }
+  if (s >= S.SHARE && s <= S.MEM) p("Left " + nf(D.pk.R) + ": notes " + nf(D.pk.share.card) + ", story " + nf(D.pk.share.story) + ", memories " + nf(D.pk.share.mem) + " to start with; " + nf(D.pk.cards) + ", " + nf(D.pk.hist) + " and " + nf(D.pk.mem) + " in the end.");
+  if (s === S.NOTES) { const ul = el("ul"); D.st.notes.forEach(n => ul.append(el("li", n.name + " (" + n.triggers.join(", ") + "): " + n.text))); box_.append(ul); }
+  if (s === S.MEM) p("Words compared: " + wordsOf(D.pk.req.parts.last.text).join(", ") + ". Common words are left out, and a final s is dropped. Ties go to the newer memory.");
+  if (s === S.DONE) { const ul = el("ul"); ul.tabIndex = 0; ul.setAttribute("aria-label", "The whole request, piece by piece"); ul.style.maxHeight = "300px"; ul.style.overflow = "auto"; pk.pieces.forEach(q => ul.append(el("li", (q.kind === "card" ? "Note “" + q.name + "”" : q.label[0].toUpperCase() + q.label.slice(1)) + ", " + q.tokens + ": " + q.text))); box_.append(ul); }
+  if (s >= S.PLAIN) p("Pieces in order: " + pk.pieces.map(q => (q.kind === "card" ? "note “" + q.name + "”" : q.label) + " " + q.tokens).join(", ") + ".");
+  if (s >= S.PLAIN) p("Share that is the same, turns 2 to " + TURNS + ": " + (D.stable ? D.reS : D.reP).slice(1).map(r => pct(r.n / r.used)).join(", ") + ".");
+  if (s === S.STABLE) p("The story is cut back at turn" + (D.runS.filter(q => q.trimmed).length === 1 ? " " : "s ") + (listOf(D.runS.filter(q => q.trimmed).map(q => String(q.t))) || "none") + ". Longest request: " + nf(Math.max(...D.runS.map(q => q.used))) + " tokens.");
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  const flag = k => (q.has(k) ? q.get(k) === "1" : DEFAULTS[k]);
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  for (const k in LIMITS) { const [lo, hi, by] = LIMITS[k]; state[k] = clamp(lo + Math.round((numq(k, lo, hi) - lo) / by) * by, lo, hi); }
+  state.bank = flag("bank"); state.inside = flag("inside");
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1 });
+  for (const k in LIMITS) q.set(k, state[k]);
+  q.set("bank", state.bank ? 1 : 0); q.set("inside", state.inside ? 1 : 0);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["turn", "budget"], ["window", "turn"], ["budget", "turn"], ["budget", "turn"], ["turn", "bank"], ["turn", "budget"], ["turn", "budget"], ["turn", "order"], ["turn", "budget"], ["turn", "extra"]];
+const CREDIT = ["Latitude, context", "(help pages of AI Dungeon)"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm"> ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Rules: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout(D) {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + (STEPS[state.step][1].endsWith("?") ? "" : ".")), " " + STEPS[state.step][3](D, state));
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryFor = "";
+function drawGallery() {
+  const box_ = $("gallery"), key = [state.seed, state.budget, state.bank, themeName()].join("|");
+  if (key === galleryFor) return;
+  galleryFor = key;
+  box_.textContent = "";
+  for (let turn = 4; turn <= 25; turn += 3) {
+    const b = document.createElement("button");
+    const cv = document.createElement("canvas");
+    const m = drawMini(cv, { ...state, turn });
+    const label = document.createElement("span"), lost = m.lost ? plural(m.lost, "fact") + " forgotten" : "nothing forgotten";
+    label.textContent = "Turn " + turn + " · " + nf(m.pk.used) + " tokens · " + lost;
+    b.setAttribute("aria-label", "Open the request of turn " + turn + ", " + nf(m.pk.used) + " tokens, " + lost);
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.turn = turn; state.order = 0; state.step = clamp(S.DONE, state.lo, state.hi); update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+  }
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const { D, ms } = draw(view, state, { narrow: state.narrow });
+  renderSide(D);
+  const s = state.step, [, title_, text_] = STEPS[s], pk = D.pk;
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title_;
+  $("stepText").textContent = text_(D, state);
+  const groups = pieces => { const g = []; for (const p of pieces) { const q = g[g.length - 1]; if (q && q.kind === p.kind) { q.n++; q.tokens += p.tokens; } else g.push({ kind: p.kind, n: 1, tokens: p.tokens }); } return g.map(q => PART[q.kind] + (q.n > 1 ? " (" + q.n + ")" : "") + " " + q.tokens).join(", "); };
+  const facts = "Facts: " + D.st.facts.map(x => x.f + ", " + x.text + ": " + (s === S.ALL ? (x.told <= D.now ? "told in action " + x.told : "not told yet") : (D.found.get(x.f) || []).length ? "in " + D.found.get(x.f).map(p => p.kind === "card" ? "the note " + p.name : p.label).join(" and ") : x.told > D.now ? "not told yet" : s === S.MUST || s === S.TRIM ? "not in the request yet" : "forgotten")).join("; ");
+  const what = [
+    () => "A stack of everything there is at turn " + state.turn + ", " + nf(D.everything) + " tokens, beside a budget of " + nf(state.budget) + ": " + groups(D.all) + ". " + facts,
+    () => "The last " + state.window + " turns with who you are and the new action: " + nf(D.win.used) + " tokens; " + D.win.dropped.length / 2 + " turns are dropped. " + facts,
+    () => "Required parts only: " + groups(Object.values(pk.req.parts)) + "; " + nf(pk.R) + " of " + nf(state.budget) + " tokens are left. " + facts,
+    () => "Required parts against 70% of " + nf(state.budget) + " tokens: " + nf(pk.req.want) + " wanted, " + nf(pk.req.used) + " used; and the same parts at five budgets. " + facts,
+    () => "The " + nf(pk.R) + " tokens left: notes start with " + pk.share.card + " and get " + pk.cards + ", the story starts with " + pk.share.story + " and gets " + pk.hist + ", memories start with " + pk.share.mem + " and get " + pk.mem + ". " + facts,
+    () => "Notes by their last trigger word: " + pk.notes.rows.map(r => r.p.name + (r.sent ? " goes in" : r.called ? " has no room" : " is not called")).join(", ") + ". " + facts,
+    () => "Memories by shared words with the latest action: " + (pk.mems.map(r => r.p.k + " with " + r.score + (r.sent ? ", goes in" : "")).join("; ") || "none yet") + ". " + facts,
+    () => "The finished request in order: " + groups(D.cur.pieces) + ". " + facts,
+    () => "The requests of turns " + (state.turn - 1) + " and " + state.turn + " in the plain order: the first " + nf(D.re.n) + " of " + nf(D.cur.used) + " tokens are the same. A chart shows the share for every turn",
+    () => "The requests of turns " + (state.turn - 1) + " and " + state.turn + " with stable parts first and " + state.extra + " tokens of extra room: the first " + nf(D.re.n) + " of " + nf(D.cur.used) + " tokens are the same. A chart compares both orders for every turn",
+  ][s]();
+  view.setAttribute("aria-label", what + ". Step " + (s + 1) + ": " + title_ + (state.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  const any = (a, b) => state.lo <= b && state.hi >= a, hide = (id, off) => { $(id).closest("label").hidden = state.embed && off; };
+  hide("window", !any(S.LAST, S.LAST)); hide("bank", !any(S.SHARE, S.STABLE)); hide("order", !any(S.DONE, S.DONE)); hide("extra", !any(S.DONE, S.STABLE));
+  if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  for (const id of ["turn", "budget", "window", "extra"]) { $(id).value = state[id]; $(id + "Out").textContent = nf(state[id]); }
+  $("order").value = String(state.order);
+  $("bank").checked = state.bank; $("inside").checked = state.inside;
+  $("budgetLine").textContent = "Seed “" + state.seed + "” · turn " + state.turn + " of " + TURNS + " · " + (s === S.ALL ? nf(D.everything) + " tokens in all" : "request " + nf(s === S.LAST ? D.win.used : s <= S.TRIM ? pk.req.used : D.cur.used) + " of " + nf(state.budget) + (D.stable && state.extra ? " + " + nf(state.extra) : "") + " tokens");
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout(D);
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 120);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  const go = d => { state.step = clamp(state.step + d, state.lo, state.hi); update(); };
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  const setSeed = text => { state.seed = text; update(); };
+  $("reroll").addEventListener("click", () => {
+    // A new seed name. Only this choice isn't seeded.
+    const words = ["amber", "birch", "cobalt", "dune", "ember", "fjord", "garnet", "harbor", "indigo", "juniper", "kelp", "lumen", "maple", "nectar", "onyx", "pebble", "quartz", "raven", "sable", "tundra"];
+    const r = crypto.getRandomValues(new Uint32Array(2));
+    setSeed(words[r[0] % words.length] + "-" + (r[1] % 1000));
+  });
+  $("seed").addEventListener("change", e => { setSeed(e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  for (const id of ["turn", "budget", "window", "extra"]) $(id).addEventListener("input", e => { state[id] = parseFloat(e.target.value); update(); });
+  $("order").addEventListener("change", e => { state.order = e.target.value === "1" ? 1 : 0; update(); });
+  for (const id of ["bank", "inside"]) $(id).addEventListener("change", e => { state[id] = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this request"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
