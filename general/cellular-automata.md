@@ -124,6 +124,7 @@ A cell's next state depends on its neighbours, so a cellular automaton is not a 
 | [HyperRogue](../examples/hyperrogue/README.md) | Runs a weighted majority rule on the Living Cave's walls every turn near the player, on a hyperbolic grid, reading the states from a copy | [HyperRogue v13.1p, complex.cpp](https://github.com/zenorogue/hyperrogue/blob/v13.1p/complex.cpp) |
 | [KeeperRL](../examples/keeperrl/README.md) | Defines a cellular automaton once, as a macro of its map scripting language: four rounds in which a cell stays or becomes set when at least 5 of the 9 cells around it are, used for the world map's lakes and islands and for caves | [KeeperRL 1.0, random_layouts.txt](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/data_free/game_config/random_layouts.txt) |
 | [Unciv](../examples/unciv/README.md) | Runs five rounds of an automaton for mountains and five for hills, marking every change before it applies them | [Unciv 5.0.4, MapElevationGenerator.kt](https://github.com/yairm210/Unciv/blob/5.0.4/core/src/com/unciv/logic/map/mapgenerator/MapElevationGenerator.kt) |
+| [Magicmaker](../examples/magicmaker/README.md) | Turns empty rooms into finished ones with rules that look at which side a neighbour is on, fire by chance and belong to certain passes, one rule set for each room, then one pass over the whole level (Developer, 2014) | [Hutchinson, 2014](https://www.gamedeveloper.com/design/level-generation-in-a-2d-sidescrolling-platformer) |
 
 ## Tutorials and further reading
 
