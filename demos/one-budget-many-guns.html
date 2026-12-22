@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One budget, many nozzles: how a generated attack shares its difficulty, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  @media (max-width: 560px) {   /* nine steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .steps button { min-width: 30px; padding: 3px 4px; }
+    .embed .cnav .btn { min-width: 32px; padding: 3px 4px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 4.6em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .side p + h3, .side .legend + h3 { margin-top: 14px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; }
+  /* The step slider with its Play button. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .ctl .line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ctl input[type="range"] { flex: 1 1 auto; min-width: 60px; width: auto; margin: 0; }
+  .ctl .btn { padding: 4px 11px; min-width: 5.2em; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1.4 1 260px; max-width: 390px; font-size: .84rem; color: var(--muted); min-width: 0; min-height: 34px; }
+  .ckey .ctl .line { flex: 1 1 auto; }
+  .ckey .ctl output { flex: none; min-width: 1.9em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .ckey label output { min-width: 3.4em; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>One budget, many nozzles</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    How can a game make up an attack with many guns and still say how hard it should be?
+    In rRootage, a free shooting game of 2003 by Kenta Cho, every attack gets one number to spend, and all its guns share it. The <a href="https://github.com/abagames/rrootage/blob/1a4e316f0791b16492597f502426352bcacd1f89/src/boss.cc">source code</a> is public.
+    This page follows it step by step, with a fountain at the top of a stone square: nozzles instead of guns, drops instead of bullets, shows instead of attacks, and people who want to cross the square without getting wet.
+    <strong>The setting, the patterns of the drops, the pictures and every count are this page's own; nothing here is from the game except the rules and numbers named below.</strong>
+    Click through the steps, change the level, and press Play to see the drops fly.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="436" role="img" aria-label="A fountain whose nozzles share one budget of difficulty"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this fountain</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed (any text)</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label><span class="lx">Size of the fountain</span><span class="ls">Size</span>
+      <select id="size" aria-label="Size of the fountain">
+        <option value="1">Small (4 or 5)</option>
+        <option value="2">Medium (5 to 7)</option>
+        <option value="3">Large (6 to 9)</option>
+      </select>
+    </label>
+    <label><span class="lx">Level, one of ten</span><span class="ls">Level</span> <output id="lvOut"></output>
+      <input type="range" id="lv" min="1" max="10" step="1" aria-label="Level">
+    </label>
+    <label><span class="lx">Show (steps 3, 4, 5, 8 and 9)</span><span class="ls">Show</span>
+      <select id="show" aria-label="Show"></select>
+    </label>
+    <label><span class="lx">Share to try for one nozzle (step 5)</span><span class="ls">Share</span> <output id="shOut"></output>
+      <input type="range" id="sh" min="0" max="70" step="1" aria-label="Share to try for one nozzle">
+    </label>
+    <label><span class="lx">Pattern of the single nozzle (steps 5 to 7)</span><span class="ls">Nozzle</span>
+      <select id="pat" aria-label="Pattern of the single nozzle">
+        <option value="0">As drawn</option>
+        <option value="1">Fan</option>
+        <option value="2">Ring</option>
+        <option value="3">Turning stream</option>
+      </select>
+    </label>
+    <label><span class="lx">What its drops become (steps 6 and 7)</span><span class="ls">Drops become</span>
+      <select id="bur" aria-label="What the drops become">
+        <option value="0">As drawn</option>
+        <option value="1">Small fan</option>
+        <option value="2">Small ring</option>
+        <option value="3">Turning trail</option>
+      </select>
+    </label>
+    <label><span class="lx">Changes that a drop may go through (step 7)</span><span class="ls">Changes</span> <output id="chgOut"></output>
+      <input type="range" id="chg" min="0" max="2" step="1" aria-label="Changes that a drop may go through">
+    </label>
+    <div class="ctl" role="group" aria-label="Time in the show"><span class="lx">Time in the show, 0 to 360 (steps 6 to 9)</span><span class="ls">Time</span>
+      <span class="line"><input type="range" id="t" min="0" max="360" step="5" aria-label="Time in the show"><output id="tOut"></output><button class="btn" id="play" type="button">▶ Play</button></span>
+    </div>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the draws, the sums and the counts behind the picture)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>What the source gives, and what it doesn't.</strong> The code gives the limits for the guns, the ladder of ten levels, the way the budget is split, the three settings with their numbers, the changes of a bullet, and the count with its limit. It doesn't say why the numbers are what they are; no source found explains the cube, for example.
+    The patterns themselves are files in the game, 68 of them. This page uses none of them and draws eight simple ones of its own. The repository's page on <a href="../examples/rrootage/">rRootage</a> has the evidence for every step.
+  </div>
+  <div class="note" data-full-only>
+    <strong>What a budget can't promise.</strong> It says how much difficulty goes in, not how hard the result is to cross. The game's code doesn't test its attacks, and neither does this page. The counts here are drops, not danger.
+    For a budget that buys monsters instead, see <a href="dead-cells-rooms.html">Rooms that fit a hand-made graph</a>.
+  </div>
+
+  <h2 data-full-only>Eight more seeds</h2>
+  <p class="lede" data-full-only>The finale of the fountains next to this one, at the level, size and time chosen above. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    After <a href="https://github.com/abagames/rrootage/blob/1a4e316f0791b16492597f502426352bcacd1f89/src/boss.cc" target="_blank" rel="noopener">Cho, 2003</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="one-budget-many-guns.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Sources:
+      <a href="https://github.com/abagames/rrootage/blob/1a4e316f0791b16492597f502426352bcacd1f89/src/boss.cc">rRootage 0.24, boss.cc</a> (Kenta Cho, 2003, as of October 2021; Developer, source code), functions createBoss, setBatteryGroupPos, setAttackIndex, setAttackRank and handleLimiter:
+      4 or 5, 5 to 7, or 6 to 9 guns on a side, depending on the ship's place in the stage; groups of one to three, at most five on a side; evenly spaced from front to back, a random distance from the middle, one group in four in a ring; the mirror image and one gun in the middle;
+      four to six attacks; none, one or two groups for each with chances of 1, 4 and 1 in 6; more than half of the groups and 1.2 times the budget for the last attack; a share between a half and one and a half times an even one; the division by the cube of the number of guns; the free copy; the rest for the middle;
+      the three settings with all their numbers; the pools for the patterns; limits of 5 times the stage's number plus 1 for a group and 12 times plus 2 for the middle gun; the count that loses one every fourth tick, or three when all are at rest, and is cut to a third plus 32 at the limit.
+      <a href="https://github.com/abagames/rrootage/blob/1a4e316f0791b16492597f502426352bcacd1f89/src/foe.cc">foe.cc</a> (the same): a bullet that turns into a pattern, the second change, one time in four only every second bullet, the limit that stops guns but not flying bullets, and room for 1,024 guns and bullets.
+      <a href="https://github.com/abagames/rrootage/blob/1a4e316f0791b16492597f502426352bcacd1f89/src/attractmanager.c">attractmanager.c</a> (the same): the ladder, from 0.1 with steps that grow by 1.25.
+      <a href="https://www.asahi-net.or.jp/~cs8k-cyu/bulletml/bulletml_ref_e.html">BulletML Reference</a> (Cho, version 0.21): patterns as small programs that read the difficulty as a variable from 0 to 1.
+      The code here is a new implementation written from reading these; no code, comment or pattern file is copied or translated.
+    </p>
+    <p>
+      What is this page's own:
+      <strong>The setting</strong>: the fountain, the square, the shows and the people who cross it, whom no picture shows.
+      <strong>The patterns</strong>: fan, ring, turning stream and single drops for the nozzles; small fan, small ring, turning trail and big ring for the drops; their numbers of drops, their timing and speeds. The game has 68 files in six pools, this page eight in four.
+      <strong>The places</strong> of the groups are drawn again until no two groups overlap.
+      <strong>Hundredths</strong>: shares are rounded to 0.01, so that the bars add up; the game rounds to 1/256.
+      <strong>The draws</strong>: each has a random stream of its own, named after the seed, the show and the group, so a change of level changes no draw. In the game one stream runs through everything, and the seeds of its stages differ.
+      <strong>The square</strong>: 440 × 360 units, with 1.5 units a tick at speed 1, so a drop needs 240 ticks for its height, as in the game. A show runs for 360 ticks; the game draws 320 to 409. The first shot comes at tick 6.
+      <strong>The single nozzle</strong> of steps 5 to 7, with a density of 0.5 and speed 1 in steps 6 and 7.
+      <strong>The marks</strong> and the chart scales. <strong>Everything counted.</strong>
+      <strong>Left out:</strong> aiming at the player, the game's four modes (the speed factor 0.8 is that of the normal one), guns that turn the other way within a group, the slowing down of the whole game when more than 180 guns and bullets are on the screen, the bullets that vanish when their gun has to rest in the first eight ticks of an attack (a case that doesn't come up with the patterns here), the ship's hull and path, and the order of the attacks.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact picture. Play only moves the picture; it changes nothing in the address.
+      See also the sibling demos <a href="dead-cells-rooms.html">Rooms that fit a hand-made graph</a>, <a href="l4d-director.html">A director that paces the horde</a> and <a href="weapon-evolution.html">Weapons bred from what the player fires</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// The generator. The limits, the ladder, the split of the budget, the three settings, the changes and the count with
+// its limit follow the public source code of rRootage 0.24 (Kenta Cho), read and then written anew for this page.
+// The fountain, the patterns, their timing and every count are this page's own. No Math.random anywhere in generation.
+// ---------------------------------------------------------------------------
+// @logic
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+function hashString(s) {               // FNV-1a, 32 bit, with a last stir so that names that differ in one digit land far apart
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16;
+  return h >>> 0;
+}
+function RNG(name) {                   // this page's generator (mulberry32), started from the name of a stream
+  let a = hashString(name);
+  return () => {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const int = (rnd, a, b) => a + Math.floor(rnd() * (b - a + 1));      // a whole number from a to b
+const cents = v => Math.round(v * 100) / 100;
+
+// ----- The square, seen from above: W × H, the fountain at the top, x to the right and y down.
+const W = 440, H = 360, CX = W / 2, CY = 66, RAD = Math.PI / 180;
+const LETTERS = "ABCDE";
+// Limits by the fountain's size: nozzles on one side, from the source's first two ships, the next two and the fifth.
+const SIZES = [{ name: "small", lo: 4, hi: 5 }, { name: "medium", lo: 5, hi: 7 }, { name: "large", lo: 6, hi: 9 }];
+const MAX_GROUPS = 5;
+
+function makeFountain(seed, size) {
+  const Z = SIZES[size - 1], rnd = RNG(seed + "/nozzles/" + Z.name), drawn = int(rnd, Z.lo, Z.hi), groups = [];
+  let left = drawn;
+  while (left > 0 && groups.length < MAX_GROUPS) { const n = Math.min(left, int(rnd, 1, 3)); groups.push({ id: groups.length, letter: LETTERS[groups.length], n }); left -= n; }
+  const taken = [];
+  groups.forEach((g, i) => {
+    const place = RNG(seed + "/place/" + Z.name + "/" + i), cy = 10 + (i + 1) * 138 / (groups.length + 1);
+    g.ring = Math.floor(place() * 4) === 0;
+    for (let t = 0; t < 60; t++) {       // draw again until the group stands clear of the others
+      const cx = 48 + place() * 140, turn = place() * 360, r = g.ring ? 11 + place() * 4 : 17 + place() * 5;
+      g.at = Array.from({ length: g.n }, (_, k) => {
+        const a = (g.ring ? turn + k * 360 / g.n : turn) * RAD, d = g.ring ? (g.n > 1 ? r : 0) : (k - (g.n - 1) / 2) * r;
+        return { x: cx + Math.sin(a) * d, y: cy + Math.cos(a) * d };
+      });
+      g.cx = g.at.reduce((s, p) => s + p.x, 0) / g.n; g.cy = g.at.reduce((s, p) => s + p.y, 0) / g.n; g.tries = t + 1;
+      if (g.at.every(p => p.x > 26 && p.x < CX - 14 && p.y > 13 && p.y < 158 && taken.every(q => Math.hypot(p.x - q.x, p.y - q.y) > 21))) break;
+    }
+    taken.push(...g.at);
+  });
+  const shows = RNG(seed + "/shows"), count = int(shows, 4, 6);
+  const F = { seed, size, drawn, lost: left, groups, count, shows: [] };
+  for (let k = 0; k < count; k++) F.shows.push(makeShow(F, k));
+  return F;
+}
+
+// ----- The ladder: ten levels, each one number. The step between two levels grows by 1.25.
+const LADDER = Array.from({ length: 10 }, (_, i) => cents(0.1 + 1.25 * i * (i + 1) / 2));
+const FINALE = 1.2;
+
+// ----- One show: who takes part, and what they fire. k = 0 is the finale. Every draw has its own stream, so another level changes no draw.
+const FAN = 0, RING = 1, STREAM = 2, SINGLE = 3, FANLET = 0, RINGLET = 1, TRAIL = 2, BIGRING = 3;
+function draws(seed, k, who, centre) {
+  const r = RNG(seed + "/show/" + k + "/" + who), a = { cut: r(), dens: r(), top: r(), fast: r(), main: 0, drops: [], half: false, first: 0 };
+  const pool = r(), file = r();
+  if (centre) a.main = pool < 2 / 3 ? (file < 0.5 ? FAN : RING) : SINGLE;                 // two times in three from the first pool, else a single drop
+  else a.main = pool < 0.5 ? (file < 0.5 ? FAN : RING) : STREAM;                          // the first pool or the reversible one
+  a.flip = r() < 0.5 ? -1 : 1;
+  a.drops = [Math.floor(r() * 3), Math.floor(r() * 3)];                                   // drawn from the pool for drops; a third is never needed
+  a.half = r() < 0.25 && a.main !== SINGLE; a.first = r() < 0.5 ? 0 : 1;
+  return a;
+}
+function makeShow(F, k) {
+  const r = RNG(F.seed + "/cast/" + k), n = F.groups.length, die = int(r, 1, 6);
+  const want = Math.min(n, k === 0 ? 1 + Math.floor(n / 2) : die === 1 ? 0 : die === 6 ? 2 : 1), on = new Array(n).fill(false);
+  for (let i = 0; i < want; i++) { let v = int(r, 0, n - 1); while (on[v]) v = (v + n - 1) % n; on[v] = true; }
+  return { k, die: k ? die : 0, on, want, group: F.groups.map(g => draws(F.seed, k, g.letter, false)), centre: draws(F.seed, k, "centre", true) };
+}
+
+// ----- The budget. Returns one row for every part that takes part: the groups of the right side, then the centre.
+function split(F, show, level) {
+  const stage = LADDER[level - 1], budget = cents(stage * (show.k === 0 ? FINALE : 1)), even = show.want ? budget / show.want : 0, rows = [];
+  let left = budget;
+  F.groups.forEach((g, i) => {
+    if (!show.on[i] || left <= 0) return;
+    const d = show.group[i], share = Math.min(left, Math.max(0.01, cents(even * (0.5 + d.cut))));
+    left = cents(left - share);
+    rows.push(part(g.letter, g.n, share, d, Math.floor(stage * 5) + 1, rows.length, g));
+  });
+  const centre = left > 0 ? part("centre", 1, left, show.centre, Math.floor(stage * 12) + 2, 3, null) : null;
+  return { stage, budget, even, rows, centre, all: centre ? rows.concat(centre) : rows };
+}
+function part(name, n, share, d, limit, colour, g) {
+  const each = share / (n * n * n), s = settings(each, d.dens, d.top, d.fast);
+  if (d.main === SINGLE) { s.changes = Math.max(1, s.changes); }
+  return { name, n, share, each, d, limit, colour, g, s, drops: d.drops.map((v, i) => (d.main === SINGLE && i === s.changes - 1 ? BIGRING : v)) };
+}
+
+// ----- One share into three settings. dens, top and fast are the draws, each from 0 to 1.
+const MODE = 0.8, SLOWEST = 0.8;
+function settings(share, dens, top, fast) {
+  if (share <= 0.3) return { density: share, speed: MODE, changes: 0, rest: 0 };
+  let density = share * (90 + dens * 37) / 256;
+  if (density > 0.8) density = 0.8 + 0.025 * (1 + Math.min(7, Math.floor(top * 8)));
+  const left = share / (density + 2), pace = Math.max(SLOWEST, Math.sqrt(left) * (192 + fast * 127) / 256);
+  let rest = left / pace, changes = 0;
+  while (rest > 1) { changes++; rest /= 3; }
+  return { density, speed: pace * MODE, changes, rest };
+}
+
+// ----- The patterns: small lists of shots, [step, angle, speed]. 0 is straight down for a nozzle and straight on for a drop.
+const V = 1.5;                                                 // units a drop moves in one step at speed 1: 240 steps for the height of the square
+const fanOf = (n, gap, turn) => Array.from({ length: n }, (_, k) => (k - (n - 1) / 2) * gap + (turn || 0));
+const ringOf = (n, turn) => Array.from({ length: n }, (_, k) => k * 360 / n + (turn || 0));
+const NOZZLE = [
+  { name: "fan", pool: "even", make: r => { const n = 1 + Math.round(5 * r), wait = Math.round(80 - 44 * r), gap = 17; return { len: 2 * wait, shots: [...fanOf(n, gap).map(a => [0, a, 1]), ...fanOf(n + (n > 1 ? 1 : 0), gap).map(a => [wait, a, 1])] }; } },
+  { name: "ring", pool: "even", make: r => { const n = 4 + Math.round(8 * r), wait = Math.round(96 - 48 * r); return { len: 2 * wait, shots: [...ringOf(n).map(a => [0, a, 1]), ...ringOf(n, 180 / n).map(a => [wait, a, 1])] }; } },
+  { name: "turning stream", pool: "turning", make: r => { const wait = Math.max(3, Math.round(13 - 9 * r)), n = 24; return { len: n * wait, shots: Array.from({ length: n }, (_, k) => [k * wait, -90 + k * 15, 1]) }; } },
+  { name: "single drops", pool: "single", make: r => { const wait = Math.round(86 - 46 * r); return { len: 3 * wait, shots: [0, 16, -16].map((a, k) => [k * wait, a, 0.8]) }; } },
+];
+const DROP = [
+  { name: "small fan", make: r => ({ end: 28, shots: fanOf(2 + Math.round(3 * r), 24).map(a => [28, a, 0.95]) }) },
+  { name: "small ring", make: r => ({ end: 34, shots: ringOf(3 + Math.round(4 * r)).map(a => [34, a, 0.8]) }) },
+  { name: "turning trail", make: r => ({ end: 0, shots: Array.from({ length: 2 + Math.round(3 * r) }, (_, k) => [18 + 14 * k, 50 + 65 * k, 0.7]) }) },
+  { name: "big ring", make: r => { const n = 7 + Math.round(7 * r); return { end: 46, shots: [...ringOf(n).map(a => [36, a, 0.9]), ...ringOf(n, 180 / n).map(a => [46, a, 0.75])] }; } },
+];
+
+// ----- The run. A drop flies straight, so it is stored once: where and when it starts, its speed, and when it is gone.
+const STEPS_RUN = 360, ROOM = 1024, FIRST_SHOT = 6;
+function exitStep(x, y, vx, vy) {      // the number of steps until a drop has left the square
+  let t = 1e9;
+  if (vx > 0) t = Math.min(t, (W - x) / vx); else if (vx < 0) t = Math.min(t, -x / vx);
+  if (vy > 0) t = Math.min(t, (H - y) / vy); else if (vy < 0) t = Math.min(t, -y / vy);
+  return Math.max(1, Math.ceil(t));
+}
+// parts: [{ name, colour, limit, density, speed, changes, half, first, main, drops, guns: [{ x, y, flip }] }]; o.limit: hold back or not
+function run(parts, o) {
+  const D = { x: [], y: [], vx: [], vy: [], t0: [], t1: [], part: [], left: [], up: [] }, air = new Int32Array(STEPS_RUN + 2), gone = new Int32Array(STEPS_RUN + 2);
+  const due = Array.from({ length: STEPS_RUN + 1 }, () => []), fired = new Int32Array(STEPS_RUN + 1), guns = [];
+  const lim = parts.map(p => ({ on: false, cnt: 0, max: p.limit, seen: new Int32Array(STEPS_RUN + 1), rest: new Uint8Array(STEPS_RUN + 1), starts: 0, peak: 0, made: 0 }));
+  let alive = 0, full = 0, held = 0, all = false;
+  parts.forEach((p, k) => {
+    const main = NOZZLE[p.main].make(p.density), byStep = new Map();
+    main.shots.forEach(q => { if (!byStep.has(q[0])) byStep.set(q[0], []); byStep.get(q[0]).push(q); });
+    const small = p.drops.map(v => DROP[v].make(p.density));
+    p.guns.forEach(g => { guns.push({ ...g, p, k, len: main.len, byStep, small, shot: p.first }); alive++; lim[k].cnt++; });
+  });
+  const shoot = (from, k, x, y, dir, speed, flip, left, t, small, up) => {   // one new drop; left: how many changes it carries
+    if (alive >= ROOM) { full++; return; }
+    const p = parts[k], v = V * speed * p.speed, a = dir * RAD, vx = Math.sin(a) * v, vy = Math.cos(a) * v, i = D.x.length, out = t + exitStep(x, y, vx, vy);
+    let end = out;
+    lim[k].cnt++; lim[k].made++; alive++; fired[t]++;
+    const carry = left > 0 && from.carries ? left : 0;
+    if (carry) {
+      const s = small[carry - 1];
+      const me = { i, k, x, y, vx, vy, dir, flip, t, shot: from.shot, carries: true };
+      if (s.end) end = Math.min(out, t + s.end);
+      for (const q of s.shots) if (t + q[0] <= STEPS_RUN && t + q[0] <= out) due[t + q[0]].push([me, q, carry - 1, small]);
+    }
+    D.x.push(x); D.y.push(y); D.vx.push(vx); D.vy.push(vy); D.t0.push(t); D.t1.push(end); D.part.push(k); D.left.push(carry); D.up.push(up);
+    if (end <= STEPS_RUN) gone[end]++;
+  };
+  for (let t = 0; t <= STEPS_RUN; t++) {
+    alive -= gone[t];
+    // The limit: one count for each group. Above its limit the group rests; it wakes up when the count has run down.
+    let every = parts.length > 0;
+    lim.forEach(m => {
+      if (o.limit && !m.on && m.cnt > m.max) { m.on = true; m.starts++; m.cnt = Math.floor(m.cnt / 3) + 32; }
+      if (t % 4 === 0 && m.cnt > 0) { m.cnt -= all ? 3 : 1; if (m.cnt <= 0) { m.cnt = 0; m.on = false; } }
+      if (!m.on) every = false;
+      m.rest[t] = m.on ? 1 : 0;
+    });
+    all = every;
+    for (const g of guns) {
+      const now = t - FIRST_SHOT, qs = now < 0 ? null : g.byStep.get(now % g.len); if (!qs) continue;
+      for (const q of qs) {
+        g.carries = g.p.changes > 0 && (!g.p.half || g.shot % 2 === 1);
+        if (o.limit && lim[g.k].on) held++;
+        else shoot(g, g.k, g.x, g.y, q[1] * g.flip, q[2], g.flip, g.p.changes, t, g.small, -1);
+        g.shot++;
+      }
+    }
+    for (const [d, q, left, small] of due[t]) {
+      const age = t - d.t;
+      d.carries = left > 0 && (!parts[d.k].half || d.shot % 2 === 1);
+      shoot(d, d.k, d.x + d.vx * age, d.y + d.vy * age, d.dir + q[1] * d.flip, q[2], d.flip, left, t, small, d.i);
+      d.shot++;
+    }
+    lim.forEach(m => { m.seen[t] = m.cnt; if (m.cnt > m.peak) m.peak = m.cnt; });
+    air[t] = alive - guns.length;
+  }
+  let peak = 0, peakAt = 0; for (let t = 0; t <= STEPS_RUN; t++) if (air[t] > peak) { peak = air[t]; peakAt = t; }
+  return { D, air, fired, lim, full, held, peak, peakAt, made: D.x.length, parts, guns };
+}
+// The parts of a whole show: every group twice, right and mirrored, and the centre. x is measured from the middle line.
+function partsOf(F, show, B) {
+  const out = [];
+  for (const r of B.all) {
+    const base = { row: r, colour: r.colour, limit: r.limit, density: r.s.density, speed: r.s.speed, changes: r.s.changes, half: r.d.half, first: r.d.first, main: r.d.main, drops: r.drops };
+    if (r.g) for (const side of [1, -1]) out.push({ ...base, name: r.name, side, guns: r.g.at.map(p => ({ x: CX + side * p.x, y: p.y, flip: r.d.flip * side })) });
+    else out.push({ ...base, name: "centre", side: 0, guns: [{ x: CX, y: CY, flip: r.d.flip }] });
+  }
+  return out;
+}
+// @end
+
+// ---------------------------------------------------------------------------
+// State and derived results
+// ---------------------------------------------------------------------------
+const S = { NOZZLES: 0, LADDER: 1, PICK: 2, SPLIT: 3, SETTINGS: 4, BURST: 5, TWICE: 6, LIMIT: 7, LEVELS: 8 };
+const N_STEPS = 9;
+const DEFAULTS = { seed: "pump-405", step: 1, size: 2, show: 0, lv: 5, sh: 50, pat: 0, bur: 0, chg: 2, t: 225, inside: false };
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: N_STEPS - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0
+const cache = new Map();
+function kept(key, make) {
+  if (!cache.has(key)) { if (cache.size > 60) cache.clear(); cache.set(key, make()); }
+  return cache.get(key);
+}
+const fountainOf = (seed, size) => kept("f" + size + "|" + seed, () => makeFountain(seed, size));
+const shareAt = i => 0.1 * Math.pow(LADDER[9] / 0.1, i / 70);              // the share slider: equal steps multiply by the same amount
+const showName = k => (k ? "show " + k : "the finale");
+const MOST_CHANGES = settings(LADDER[9] * FINALE, 0, 0, 0).changes;        // the most that the numbers of the source allow
+const drawnOf = seed => { const r = RNG(seed + "/one"); return { pat: Math.floor(r() * 3), bur: Math.floor(r() * 3), next: 1 + Math.floor(r() * 2), flip: r() < 0.5 ? -1 : 1 }; };
+const SOLO_Y = 44;
+function soloPart(P, changes, density, speed) {                          // the single nozzle of steps 5 to 7
+  const d = drawnOf(P.seed), main = P.pat ? P.pat - 1 : d.pat, first = P.bur ? P.bur - 1 : d.bur, second = (first + d.next) % 3;
+  return { name: "single", colour: 0, limit: 1e9, density, speed, changes, half: false, first: 0, main, burst: first, second, drops: changes === 2 ? [second, first] : [first], guns: [{ x: CX, y: SOLO_Y, flip: d.flip }] };
+}
+function runShow(F, show, level, limit) {
+  return kept(["r", F.seed, F.size, show.k, level, +limit].join("|"), () => { const B = split(F, show, level), R = run(partsOf(F, show, B), { limit }); R.B = B; return R; });
+}
+const trioOf = lv => (lv > 1 && lv < 10 ? [1, lv, 10] : [1, 5, 10]);
+function derive(P, t) {
+  const F = fountainOf(P.seed, P.size), show = F.shows[P.show], s = P.step, D = { F, show, t, B: split(F, show, P.lv) };
+  if (s === S.SETTINGS) {
+    D.share = shareAt(P.sh); D.set = settings(D.share, 0.5, 0.5, 0.5);
+    D.solo = soloPart(P, 0, D.set.density, D.set.speed); D.R = run([D.solo], { limit: false }); D.t = 150;
+  }
+  if (s === S.BURST || s === S.TWICE) {
+    D.runs = [0, 1, 2].map(c => kept(["s", P.seed, P.pat, P.bur, c].join("|"), () => run([soloPart(P, c, 0.5, 1)], { limit: false })));
+    D.R = D.runs[s === S.BURST ? 1 : P.chg]; D.solo = D.R.parts[0]; D.fam = family(D.R, t);
+  }
+  if (s === S.LIMIT) {
+    D.free = runShow(F, show, P.lv, false); D.held = runShow(F, show, P.lv, true);
+    // The count to show: one that rests and starts again if there is one, else the one that goes furthest above its limit.
+    const rank = m => { let wakes = 0; for (let i = 1; i <= STEPS_RUN; i++) if (m.rest[i - 1] && !m.rest[i]) wakes++; return Math.min(wakes, 1) * 1000 + Math.min(m.peak / m.max, 99); };
+    let k = 0; D.held.lim.forEach((m, i) => { if (rank(m) > rank(D.held.lim[k])) k = i; });
+    D.k = k; D.rests = D.held.lim.map(m => m.rest.reduce((a, b) => a + b, 0)); D.any = D.held.lim.some(m => m.starts > 0);
+  }
+  if (s === S.LEVELS) { D.trio = trioOf(P.lv); D.three = D.trio.map(v => runShow(F, show, v, true)); }
+  return D;
+}
+// One drop of the nozzle that has changed, with everything that came from it: the one with the most drops in the air, then the most central one.
+function family(R, t) {
+  const Q = R.D, n = Q.x.length, root = new Int32Array(n), kids = new Map();
+  for (let i = 0; i < n; i++) { root[i] = Q.up[i] < 0 ? i : root[Q.up[i]]; if (Q.t0[i] <= t && t < Q.t1[i] && root[i] !== i) kids.set(root[i], (kids.get(root[i]) || 0) + 1); }
+  let best = -1, most = 0;
+  for (const [i, c] of kids) { const off = Math.abs(Q.vx[i]); if (c > most || (c === most && off < Math.abs(Q.vx[best]))) { best = i; most = c; } }
+  if (best < 0) return null;
+  const ids = []; for (let i = best; i < n; i++) if (root[i] === best) ids.push(i);
+  return { root: best, ids, set: new Set(ids), now: most };
+}
+
+// ---------------------------------------------------------------------------
+// Drawing. Text is drawn at its real size, so a narrow page gets a narrower, taller picture instead of a scaled-down one.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f9f8f4", stone: "#eeebe2", joint: "#ded9cc", ink: "#1f2328", muted: "#565e69", line: "#d3d0c6", frame: "#6b7382", water: "#b9d8ea", rim: "#7c8795", pipe: "#b3bac5", off: "#c3c8d0", offInk: "#4d5560",
+    part: ["#2a6fd6", "#c84c12", "#00836a", "#333a45"], onPart: "#ffffff", accent: "#2b6cb0", warn: "#b3261e", chip: "#ffffff", bar: "#9aa3b0", soft: "#dfe3e8", free: "#8a5a9e" },
+  dark: { bg: "#17191d", stone: "#1f2328", joint: "#2c3138", ink: "#e8ebee", muted: "#a9b1bb", line: "#3a4048", frame: "#98a1b0", water: "#28506b", rim: "#8d97a6", pipe: "#4a525e", off: "#4a515c", offInk: "#c3cad3",
+    part: ["#4a97f0", "#ee7434", "#14b497", "#e3e7ec"], onPart: "#0d1117", accent: "#6fa8f0", warn: "#ff8a7f", chip: "#17191d", bar: "#7c8696", soft: "#30363f", free: "#c79be0" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function T(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold);
+  if (o.max) while (s.length > 2 && ctx.measureText(s).width > o.max) s = s.replace(/…$/, "").slice(0, -1) + "…";
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  if (o.halo) { ctx.save(); ctx.strokeStyle = o.halo; ctx.lineWidth = 3.5; ctx.lineJoin = "round"; ctx.strokeText(s, x, y); ctx.restore(); }
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function para(ctx, s, x, y, w, o) {      // a paragraph, wrapped to a width; returns the y under it
+  const size = o.size || 12, lh = o.lh || Math.round(size * 1.3);
+  setFont(ctx, size, o.bold);
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T(ctx, line, x, y + lh / 2, o); y += lh; line = word; setFont(ctx, size, o.bold); } else line = next;
+  }
+  if (line) { T(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function box(ctx, x, y, w, h, fill, stroke, width, r, dash) {
+  ctx.save(); ctx.beginPath(); if (r) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash); ctx.stroke(); }
+  ctx.restore();
+}
+function disc(ctx, x, y, r, fill, stroke, width) { ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1.5; ctx.stroke(); } ctx.restore(); }
+function star(ctx, x, y, r, fill, stroke) {
+  ctx.save(); ctx.beginPath();
+  for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, d = k % 2 ? r * 0.42 : r; ctx[k ? "lineTo" : "moveTo"](x + Math.sin(a) * d, y - Math.cos(a) * d); }
+  ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); } ctx.restore();
+}
+const plural = (n, word, many_) => num(n) + " " + (n === 1 ? word : many_ || word + "s");
+const num = v => v.toLocaleString("en");
+const val = v => (v > 0 && v < 0.005 ? "less than 0.01" : v.toFixed(2).replace(/\.?0+$/, ""));      // budgets and shares
+const two = v => (v > 0 && v < 0.005 ? "<0.01" : v.toFixed(2));                                     // the same in tables
+const listOf = a => (a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]);
+const upper = s => s.charAt(0).toUpperCase() + s.slice(1);
+const partName = r => (r.g ? "group " + r.name : "the middle nozzle");
+const timesWord = n => ["no change", "one change", "two changes"][n] || n + " changes";
+
+// ----- The square and the fountain, seen from above. s: size of one unit in the picture
+function square(ctx, pal, X, Y, s, h) {
+  ctx.save(); ctx.beginPath(); ctx.rect(X, Y, W * s, h * s); ctx.clip();
+  ctx.fillStyle = pal.stone; ctx.fillRect(X, Y, W * s, h * s);
+  ctx.fillStyle = pal.joint;
+  for (let y = 0, k = 0; y < h; y += 40, k++) { if (y) ctx.fillRect(X, Y + y * s, W * s, 1); for (let x = k % 2 ? 40 : 80; x < W; x += 80) ctx.fillRect(X + x * s, Y + y * s, 1, 40 * s); }
+  ctx.restore();
+}
+const frame = (ctx, pal, X, Y, s, h) => box(ctx, X - 0.5, Y - 0.5, W * s + 1, h * s + 1, null, pal.frame, 1);
+function nozzle(ctx, pal, x, y, r, colour, hollow, letter, resting) {
+  if (resting) { disc(ctx, x, y, r, pal.off, pal.frame, 1.2); box(ctx, x - r * 0.62, y - r * 0.24, r * 1.24, r * 0.48, pal.ink); return; }
+  disc(ctx, x, y, r, hollow ? pal.chip : colour, colour, hollow ? Math.max(1.4, r * 0.24) : 1);
+  if (letter) T(ctx, letter, x, y + 0.5, { size: Math.max(11, r * 1.4), bold: true, align: "center", color: hollow ? (colour === pal.off ? pal.offInk : pal.ink) : colour === pal.off ? pal.offInk : pal.onPart });
+}
+// o.colour(group) gives the colour of a group or null for one that doesn't take part; o.centre the same for the middle nozzle; o.rest(group, side)
+function fountain(ctx, pal, F, X, Y, s, o) {
+  const cx = X + CX * s, cy = Y + CY * s, r = o.r || Math.max(3, 7.5 * s);
+  for (const g of F.groups) for (const side of [1, -1]) {
+    const gx = cx + side * g.cx * s, gy = Y + g.cy * s;
+    seg(ctx, cx, cy, gx, gy, pal.pipe, Math.max(1.5, 5 * s)); for (const p of g.at) seg(ctx, gx, gy, cx + side * p.x * s, Y + p.y * s, pal.pipe, Math.max(1.2, 3.5 * s));
+  }
+  disc(ctx, cx, cy, 19 * s, pal.water, pal.rim, Math.max(1.2, 3 * s));
+  const mid = o.centre === undefined ? pal.part[3] : o.centre || pal.off;
+  for (const g of F.groups) for (const side of [1, -1]) {
+    const c = o.colour ? o.colour(g) : pal.part[0], rest = o.rest && c && o.rest(g, side);
+    for (const p of g.at) nozzle(ctx, pal, cx + side * p.x * s, Y + p.y * s, c ? r : r * (o.letters ? 1 : 0.8), c || pal.off, side < 0, o.letters ? g.letter : "", rest);
+  }
+  nozzle(ctx, pal, cx, cy, r, mid, false, "", o.rest && o.centre && o.rest(null, 0));
+}
+// Letters beside the groups that take part, for small pictures. Each looks for a free place.
+function tags(ctx, pal, F, show, X, Y, s, hLimit) {
+  const taken = [], cx = X + CX * s, r = Math.max(3, 7.5 * s), hit = q => taken.some(b => q[0] < b[2] && b[0] < q[2] && q[1] < b[3] && b[1] < q[3]);
+  for (const g of F.groups) for (const side of [1, -1]) for (const p of g.at) { const x = cx + side * p.x * s, y = Y + p.y * s; taken.push([x - r, y - r, x + r, y + r]); }
+  taken.push([cx - 19 * s, Y + (CY - 19) * s, cx + 19 * s, Y + (CY + 19) * s]);
+  F.groups.forEach((g, i) => {
+    if (!show.on[i]) return;
+    for (const side of [1, -1]) {
+      const xs = g.at.map(p => cx + side * p.x * s), ys = g.at.map(p => Y + p.y * s), gx = (Math.min(...xs) + Math.max(...xs)) / 2, gy = (Math.min(...ys) + Math.max(...ys)) / 2, far = side > 0 ? Math.max(...xs) + r + 7 : Math.min(...xs) - r - 7, near = side > 0 ? Math.min(...xs) - r - 7 : Math.max(...xs) + r + 7;
+      const spots = [[far, gy], [gx, Math.max(...ys) + r + 8], [gx, Math.min(...ys) - r - 8], [near, gy], [far, gy + 9], [far, gy - 9], [near, gy + 9], [near, gy - 9]];
+      const ok = spots.find(([x, y]) => { const q = [x - 5.5, y - 6.5, x + 5.5, y + 6.5]; return q[0] > X + 1 && q[2] < X + W * s - 1 && q[1] > Y + 1 && q[3] < Y + (hLimit || H) * s && !hit(q); }) || spots[0];
+      taken.push([ok[0] - 5.5, ok[1] - 6.5, ok[0] + 5.5, ok[1] + 6.5]);
+      T(ctx, g.letter, ok[0], ok[1], { size: 12, bold: true, align: "center", color: pal.ink, halo: pal.stone });
+    }
+  });
+}
+// The drops in the air at tick t. A ring means that a drop will still change.
+function dropMark(ctx, pal, x, y, r, colour, carry) { if (carry) disc(ctx, x, y, r * 1.55, pal.chip, colour, Math.max(1.1, r * 0.62)); else disc(ctx, x, y, r, colour); }
+function drawDrops(ctx, pal, R, t, X, Y, s, o) {
+  o = o || {};
+  const Q = R.D, n = Q.x.length, r = Math.max(1.15, (o.r || 2.7) * s), groups = {};
+  ctx.save(); ctx.beginPath(); ctx.rect(X, Y, W * s, H * s); ctx.clip();
+  if (o.paths) for (const i of o.paths) {          // the ways of one family, and the places where its drops changed
+    const end = Math.min(t, Q.t1[i]) - Q.t0[i], kids = o.byUp.get(i) || [];
+    if (Q.t0[i] <= t && (kids.some(k => Q.t0[k] <= t) || (t < Q.t1[i] && o.light))) seg(ctx, X + Q.x[i] * s, Y + Q.y[i] * s, X + (Q.x[i] + Q.vx[i] * end) * s, Y + (Q.y[i] + Q.vy[i] * end) * s, pal.part[1], Q.up[i] < 0 ? 2.2 : 1.2, Q.up[i] < 0 ? null : [3, 2]);
+  }
+  for (let i = 0; i < n; i++) {
+    if (Q.t0[i] > t || t >= Q.t1[i]) continue;
+    const fam = o.fam && o.fam.has(i), key = (o.fam ? (fam ? 1 : 0) : R.parts[Q.part[i]].colour) + (Q.left[i] ? "+" : "") + (o.fam && !fam ? "-" : "");
+    (groups[key] = groups[key] || []).push(i);
+  }
+  for (const key of Object.keys(groups).sort()) {
+    const colour = pal.part[+key[0]], carry = key.includes("+");
+    ctx.globalAlpha = key.includes("-") ? 0.42 : 1; ctx.strokeStyle = ctx.fillStyle = colour; ctx.lineWidth = Math.max(0.8, 1.5 * s);
+    ctx.beginPath();
+    for (const i of groups[key]) { const age = t - Q.t0[i], v = Math.hypot(Q.vx[i], Q.vy[i]), a = Math.max(0, age - 13 / v); ctx.moveTo(X + (Q.x[i] + Q.vx[i] * a) * s, Y + (Q.y[i] + Q.vy[i] * a) * s); ctx.lineTo(X + (Q.x[i] + Q.vx[i] * age) * s, Y + (Q.y[i] + Q.vy[i] * age) * s); }
+    ctx.stroke(); ctx.beginPath();
+    for (const i of groups[key]) { const age = t - Q.t0[i], x = X + (Q.x[i] + Q.vx[i] * age) * s, y = Y + (Q.y[i] + Q.vy[i] * age) * s, q = carry ? r * 1.55 : r; ctx.moveTo(x + q, y); ctx.arc(x, y, q, 0, 7); }
+    if (carry) { ctx.fillStyle = pal.chip; ctx.fill(); ctx.lineWidth = Math.max(1.1, r * 0.62); ctx.stroke(); } else ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  if (o.paths) for (const i of o.paths) for (const [x, y] of changesOf(Q, i, o.byUp, t)) star(ctx, X + x * s, Y + y * s, Q.up[i] < 0 ? 7 : 4.6, pal.part[1], pal.chip);
+  ctx.restore();
+}
+function changesOf(Q, i, byUp, t) {                // where a drop made others, once for each place
+  const out = []; for (const k of byUp.get(i) || []) if (Q.t0[k] <= t && !out.some(p => p[2] === Q.t0[k])) out.push([Q.x[k], Q.y[k], Q.t0[k]]);
+  return out;
+}
+const byUpOf = (Q, ids) => { const m = new Map(); for (const i of ids) if (Q.up[i] >= 0) { if (!m.has(Q.up[i])) m.set(Q.up[i], []); m.get(Q.up[i]).push(i); } return m; };
+
+// The column beside the picture (under it on a narrow page): headings, text and marks with their meaning.
+function Notes(ctx, pal, x, y, w) {
+  const N = { y };
+  N.head = s => { N.y = para(ctx, s, x, N.y, w, { size: 12.5, bold: true, color: pal.ink }) + 3; return N; };
+  N.text = (s, o) => { N.y = para(ctx, s, x, N.y, w, { size: 12, color: pal.muted, ...(o || {}) }) + 4; return N; };
+  N.gap = h => { N.y += h; return N; };
+  return N;
+}
+// One line of marks with their meaning. Items: [width of the mark, draw(ctx, x, cy), text]
+function keyRow(ctx, pal, x, y, w, items) {
+  let cx = x, top = y;
+  for (const [iw, fn, s] of items) {
+    setFont(ctx, 11.5); const need = iw + 5 + ctx.measureText(s).width;
+    if (cx > x && cx + need > x + w) { cx = x; top += 19; }
+    fn(ctx, cx, top + 9); T(ctx, s, cx + iw + 5, top + 9.5, { size: 11.5, color: pal.muted }); cx += need + 16;
+  }
+  return top + 19;
+}
+const keyDrop = pal => [8, (q, x, y) => dropMark(q, pal, x + 4, y, 2.9, pal.muted, 0), "Drop"];
+const keyCarry = (pal, say) => [12, (q, x, y) => dropMark(q, pal, x + 6, y, 2.9, pal.muted, 1), say || "Drop that will still change"];
+const keyMirror = pal => [28, (q, x, y) => { nozzle(q, pal, x + 6, y, 5, pal.muted, false); nozzle(q, pal, x + 21, y, 5, pal.muted, true); }, "Drawn, and its mirror image"];
+const keyRest = pal => [12, (q, x, y) => nozzle(q, pal, x + 6, y, 5.5, pal.muted, false, "", true), "Nozzle at rest"];
+const keyOff = pal => [11, (q, x, y) => nozzle(q, pal, x + 5.5, y, 5, pal.off, false), "Not taking part"];
+const keyStar = (pal, say) => [28, (q, x, y) => { seg(q, x, y, x + 20, y, pal.part[1], 2.2); star(q, x + 21, y, 7, pal.part[1], pal.chip); }, say];
+const partDots = (ctx, pal, r, x, y, rad) => { for (let k = 0; k < r.n; k++) nozzle(ctx, pal, x + k * (rad * 2 + 3), y, rad, pal.part[r.colour], false, r.g ? r.name : ""); return r.n * (rad * 2 + 3); };
+function die(ctx, pal, x, y, a, v, on) {
+  box(ctx, x, y, a, a, on ? pal.chip : pal.soft, on ? pal.ink : pal.bar, 1.2, a * 0.2);
+  const P_ = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] }[v];
+  for (const [i, j] of P_) disc(ctx, x + a / 2 + i * a * 0.26, y + a / 2 + j * a * 0.26, a * 0.09, on ? pal.ink : pal.muted);
+}
+// A small line chart over the 360 ticks of a show. series: [{ v, colour, width, dash }]
+function chart(ctx, pal, x, y, w, h, most, series, t, o) {
+  o = o || {};
+  const X_ = q => x + w * q / STEPS_RUN, Y_ = v => y + h - h * Math.min(1, v / most);
+  if (o.shade) { ctx.fillStyle = pal.soft; for (let q = 0, from = -1; q <= STEPS_RUN + 1; q++) { const on = q <= STEPS_RUN && o.shade[q]; if (on && from < 0) from = q; if (!on && from >= 0) { ctx.fillRect(X_(from), y, X_(q - 1) - X_(from), h); from = -1; } } }
+  seg(ctx, x, y + h + 0.5, x + w, y + h + 0.5, pal.line, 1);
+  if (o.line !== undefined && o.line <= most) seg(ctx, x, Y_(o.line), x + w, Y_(o.line), pal.warn, 1.5, [6, 4]);
+  for (const q of series) { ctx.save(); ctx.strokeStyle = q.colour; ctx.lineWidth = q.width || 2; if (q.dash) ctx.setLineDash(q.dash); ctx.lineJoin = "round"; ctx.beginPath(); for (let i = 0; i <= STEPS_RUN; i++) ctx[i ? "lineTo" : "moveTo"](X_(i), Y_(q.v[i])); ctx.stroke(); ctx.restore(); }
+  seg(ctx, X_(t), y - 2, X_(t), y + h + 3, pal.ink, 1.2); ctx.fillStyle = pal.ink; ctx.beginPath(); ctx.moveTo(X_(t) - 4, y + h + 7); ctx.lineTo(X_(t) + 4, y + h + 7); ctx.lineTo(X_(t), y + h + 1); ctx.fill();
+  return { X_, Y_ };
+}
+const roundUp = v => { const p = Math.pow(10, Math.floor(Math.log10(Math.max(1, v)))); return [1, 1.5, 2, 3, 4, 5, 7.5, 10].map(q => q * p).find(q => q >= v); };
+
+// ----- The steps. Each returns the lowest y it used.
+const TOPS = 172;                                  // the part of the square with the fountain, in units
+function dNozzles(ctx, pal, D, P, L) {
+  const F = D.F, s = (L.width - 2 * L.pad) / W, X = L.pad, Y = L.top, w = L.width - 2 * L.pad;
+  square(ctx, pal, X, Y, s, TOPS);
+  if (P.inside) F.groups.forEach((g, i) => { const y = Y + (10 + (i + 1) * 138 / (F.groups.length + 1)) * s; seg(ctx, X, y, X + W * s, y, pal.muted, 1, [2, 4]); });
+  fountain(ctx, pal, F, X, Y, s, { letters: true, r: L.narrow ? 6.8 : 10 });
+  seg(ctx, X + CX * s, Y, X + CX * s, Y + (CY - 22) * s, pal.accent, 1.5, [5, 4]); seg(ctx, X + CX * s, Y + (CY + 22) * s, X + CX * s, Y + TOPS * s, pal.accent, 1.5, [5, 4]);
+  T(ctx, "mirror image", X + 8, Y + TOPS * s - 11, { size: 12, color: pal.ink, halo: pal.stone }); T(ctx, "drawn from the seed", X + W * s - 8, Y + TOPS * s - 11, { size: 12, color: pal.ink, align: "right", halo: pal.stone });
+  frame(ctx, pal, X, Y, s, TOPS);
+  let y = keyRow(ctx, pal, X, Y + TOPS * s + 5, w, [[14, (q, x, cy) => nozzle(q, pal, x + 7, cy, 6.5, pal.part[0], false), "Nozzle that was drawn"], [14, (q, x, cy) => nozzle(q, pal, x + 7, cy, 6.5, pal.part[0], true), "Its copy"], [14, (q, x, cy) => nozzle(q, pal, x + 7, cy, 6.5, pal.part[3], false), "The one in the middle"]]) + 6;
+  T(ctx, "The groups of one side", X, y + 8, { size: 12.5, bold: true, color: pal.ink }); y += 20;
+  const cols = L.narrow ? 3 : 5, cw = w / cols;
+  F.groups.forEach((g, i) => {
+    const x = X + (i % cols) * cw, y0 = y + Math.floor(i / cols) * 40;
+    for (let k = 0; k < g.n; k++) nozzle(ctx, pal, x + 8.5 + k * 20, y0 + 10, 8.5, pal.part[0], false, g.letter);
+    T(ctx, g.n === 1 ? "alone" : g.n + (g.ring ? " in a ring" : " in a line"), x, y0 + 29, { size: 12, color: pal.muted });
+  });
+  y += Math.ceil(F.groups.length / cols) * 40 + 2;
+  const Z = SIZES[P.size - 1];
+  return para(ctx, "A " + Z.name + " fountain has " + Z.lo + (Z.hi - Z.lo > 1 ? " to " : " or ") + Z.hi + " nozzles on a side. This one drew " + F.drawn + (F.lost ? ", but only five groups fit, so " + F.lost + (F.lost === 1 ? " was" : " were") + " dropped" : "") + ".", X, y, w, { size: 12, color: pal.ink });
+}
+function dLadder(ctx, pal, D, P, L) {
+  const n = L.narrow, x0 = L.pad, w = n ? L.width - 2 * L.pad : 458, pitch = w / 10, bw = pitch * 0.66, y0 = n ? 240 : 390, top = L.top + 22, most = LADDER[9];
+  T(ctx, "Budget of every show", x0, L.top + 7, { size: 12.5, bold: true, color: pal.ink });
+  seg(ctx, x0, y0 + 0.5, x0 + w, y0 + 0.5, pal.line, 1);
+  LADDER.forEach((v, i) => {
+    const on = i + 1 === P.lv, x = x0 + i * pitch + (pitch - bw) / 2, h = Math.max(1.5, (y0 - top - 14) * v / most);
+    box(ctx, x, y0 - h, bw, h, on ? pal.accent : pal.off, on ? pal.ink : null, 1.2, Math.min(3, h / 2));
+    T(ctx, n && !on && i % 2 === 0 ? "" : val(v), x + bw / 2, y0 - h - 9, { size: on ? 13 : 11.5, bold: on, color: on ? pal.ink : pal.muted, align: "center" });
+    T(ctx, String(i + 1), x + bw / 2, y0 + 12, { size: 12, bold: on, color: on ? pal.ink : pal.muted, align: "center" });
+    if (i && !n) T(ctx, "+" + val(cents(v - LADDER[i - 1])), x0 + i * pitch, y0 + 29, { size: 11.5, color: pal.muted, align: "center" });
+  });
+  if (!n) { T(ctx, "level", x0 + w + 3, y0 + 12, { size: 11.5, color: pal.muted }); T(ctx, "step up", x0 + w + 3, y0 + 29, { size: 11.5, color: pal.muted }); } else T(ctx, "level", x0 + 2, y0 + 27, { size: 11.5, color: pal.muted });
+  const nx = n ? L.pad : 486, nw = n ? L.width - 2 * L.pad : 206, s = nw / W * (n ? 0.62 : 1), ny = n ? y0 + 42 : L.top;
+  square(ctx, pal, nx, ny, s, TOPS); fountain(ctx, pal, D.F, nx, ny, s, {}); frame(ctx, pal, nx, ny, s, TOPS);
+  const stage = D.B.stage, N = n ? Notes(ctx, pal, nx + W * s + 12, ny, nw - W * s - 12) : Notes(ctx, pal, nx, ny + TOPS * s + 12, nw);
+  N.head("Level " + P.lv).text("Every show may spend"); T(ctx, val(stage), n ? nx + W * s + 12 : nx, N.y + 11, { size: 24, bold: true, color: pal.ink }); N.y += 28;
+  if (n) N.y = Math.max(N.y, ny + TOPS * s + 8);
+  const M = n ? Notes(ctx, pal, nx, N.y, nw) : N;
+  M.text("The last one, the finale, gets " + FINALE + " times as much: " + val(cents(stage * FINALE)) + ".", { color: pal.ink });
+  M.text("The limits of step 8 come from the same number: " + (Math.floor(stage * 5) + 1) + " for a group, " + (Math.floor(stage * 12) + 2) + " for the middle nozzle.");
+  return Math.max(M.y, y0 + 38);
+}
+const orderOf = F => [...Array(F.count - 1).keys()].map(i => i + 1).concat(0);
+const castWords = (F, show) => { const l = F.groups.filter((g, i) => show.on[i]).map(g => g.letter); return l.length ? (l.length === 1 ? "group " : "groups ") + listOf(l) : "no group"; };
+const colourIn = (pal, show) => g => (show.on[g.id] ? pal.part[show.on.slice(0, g.id).filter(Boolean).length] : null);
+function dPick(ctx, pal, D, P, L) {
+  const F = D.F, n = L.narrow, cols = n ? 2 : 3, gap = n ? 10 : 12, w = L.width - 2 * L.pad, cw = (w - (cols - 1) * gap) / cols, s = cw / W, rowH = 17 + TOPS * s + 20;
+  orderOf(F).forEach((k, i) => {
+    const show = F.shows[k], x = L.pad + (i % cols) * (cw + gap), y = L.top + Math.floor(i / cols) * (rowH + (n ? 6 : 14)), on = k === P.show;
+    T(ctx, upper(k ? showName(k) : "finale"), x, y + 7, { size: 12.5, bold: true, color: pal.ink });
+    if (k) die(ctx, pal, x + cw - 15, y - 1, 15, show.die, true);
+    square(ctx, pal, x, y + 17, s, TOPS); fountain(ctx, pal, F, x, y + 17, s, { colour: colourIn(pal, show), centre: null }); tags(ctx, pal, F, show, x, y + 17, s, TOPS);
+    box(ctx, x - 0.5, y + 16.5, cw + 1, TOPS * s + 1, null, on ? pal.accent : pal.frame, on ? 3 : 1);
+    T(ctx, upper(castWords(F, show)), x, y + 17 + TOPS * s + 10, { size: 12, color: pal.ink });
+    if (on) T(ctx, "chosen", x + cw, y + 17 + TOPS * s + 10, { size: 11.5, bold: true, color: pal.accent, align: "right" });
+  });
+  let y = L.top + Math.ceil(F.count / cols) * (rowH + (n ? 6 : 14)) + (n ? 2 : 6);
+  T(ctx, "Groups on each side, by the die", L.pad, y + 8, { size: 12.5, bold: true, color: pal.ink }); y += 21;
+  const a = n ? 17 : 22, items = [[[1], "none"], [[2, 3, 4, 5], "one"], [[6], "two"]]; let x = L.pad;
+  for (const [faces, say] of items) { faces.forEach(v => { die(ctx, pal, x, y, a, v, true); x += a + 4; }); x += T(ctx, say, x + 3, y + a / 2 + 0.5, { size: 12, color: pal.ink }) + (n ? 14 : 26); }
+  y += a + 8;
+  const f = F.shows[0];
+  y = para(ctx, "The finale throws no die. It takes more than half of the groups" + (f.want === F.groups.length ? ", here all " + f.want : ": here " + f.want + " of " + F.groups.length) + ".", L.pad, y, w, { size: 12, color: pal.ink });
+  return keyRow(ctx, pal, L.pad, y + 2, w, [keyMirror(pal), keyOff(pal)]);
+}
+function dSplit(ctx, pal, D, P, L) {
+  const B = D.B, n = L.narrow, x0 = L.pad, w = L.width - 2 * L.pad; let y = L.top;
+  T(ctx, (n ? upper(P.show ? showName(P.show) : "finale") + ", level " : "Budget of " + showName(P.show) + " at level ") + P.lv + ": " + (P.show ? val(B.budget) : val(B.stage) + " × " + FINALE + " = " + val(B.budget)), x0, y + 7, { size: 12.5, bold: true, color: pal.ink }); y += 18;
+  let x = x0;
+  B.all.forEach((r, i) => {
+    const q = w * r.share / B.budget, bw = Math.max(1, q - (i < B.all.length - 1 ? 2 : 0));
+    box(ctx, x, y, bw, 26, pal.part[r.colour]);
+    setFont(ctx, 12.5, true); const full = (r.g ? r.name : "middle") + "  " + val(r.share), short = r.g ? r.name : "middle";
+    const say = ctx.measureText(full).width + 10 < bw ? full : ctx.measureText(short).width + 6 < bw ? short : "";
+    if (say) T(ctx, say, x + bw / 2, y + 13.5, { size: 12.5, bold: true, color: pal.onPart, align: "center" });
+    x += q;
+  });
+  y += 34;
+  const most = Math.max(...B.all.map(r => r.each)), rowH = n ? 79 : 62, sx = n ? x0 : x0 + 168, sw = n ? 176 : 250, rx = n ? x0 + 194 : x0 + 440, rw = L.width - L.pad - rx;
+  if (!n) { T(ctx, "Its share", x0, y + 7, { size: 11.5, color: pal.muted }); T(ctx, "Cut into nozzles × nozzles × nozzles pieces", sx, y + 7, { size: 11.5, color: pal.muted }); T(ctx, "For each nozzle", rx, y + 7, { size: 11.5, color: pal.muted }); y += 18; }
+  for (const r of B.all) {
+    const c = pal.part[r.colour], cube = r.n ** 3, by = n ? y + 21 : y + 2;
+    seg(ctx, x0, y - 3, x0 + w, y - 3, pal.line, 1);
+    const dw = partDots(ctx, pal, r, x0 + 8.5, y + 11, 8);
+    T(ctx, (r.g ? "" : "The middle: ") + val(r.share), x0 + dw + 4, y + 11.5, { size: 13, bold: true, color: pal.ink });
+    if (!n) T(ctx, r.g ? "group " + r.name + ", right side" : "gets what is left", x0, y + 32, { size: 11.5, color: pal.muted });
+    const slices = (yy, hh, ghost) => {
+      for (let k = 0; k < cube; k++) { const px = sx + sw * k / cube, pw = sw / cube - (cube > 1 ? 1 : 0); box(ctx, px, yy, pw, hh, k < r.n ? (ghost ? null : c) : ghost ? null : pal.soft, k < r.n && ghost ? c : null, 1.5); }
+      if (ghost) box(ctx, sx - 0.5, yy - 0.5, sw + 1, hh + 1, null, pal.bar, 1);
+    };
+    slices(by, 20, false);
+    if (r.g) { slices(by + 26, 9, true); T(ctx, n ? "copy: the same again, free" : "group " + r.name + " on the left: the same again, free", sx, by + 44, { size: 11.5, color: pal.muted }); }
+    else if (n) T(ctx, "gets what is left", sx, by + 30, { size: 11.5, color: pal.muted });
+    T(ctx, val(r.share) + " ÷ " + cube + " =", rx, by + 5, { size: 12, color: pal.muted });
+    const vw = T(ctx, val(r.each), rx, by + 21, { size: 14, bold: true, color: pal.ink }); void vw;
+    box(ctx, rx, by + 31, Math.max(1.5, rw * r.each / most), 8, c);
+    y += r.g ? rowH : rowH - (n ? 9 : 12);
+  }
+  seg(ctx, x0, y - 3, x0 + w, y - 3, pal.line, 1);
+  if (!B.centre) y = para(ctx, "Nothing is left, so the middle nozzle stays silent.", x0, y, w, { size: 12, bold: true, color: pal.ink }) + 2;
+  y = para(ctx, (B.all.length > 1 ? B.all.map(r => val(r.share)).join(" + ") + " = " + val(B.budget) + ", the whole budget." : "One part gets the whole budget."), x0, y, w, { size: 12.5, bold: true, color: pal.ink }) + 3;
+  y = keyRow(ctx, pal, x0, y, w, [[12, (q, xx, cy) => box(q, xx, cy - 6, 12, 12, pal.muted), "What one nozzle gets"], [12, (q, xx, cy) => box(q, xx, cy - 6, 12, 12, pal.soft), "Not used"], [12, (q, xx, cy) => box(q, xx + 1, cy - 5, 11, 10, null, pal.muted, 1.5), "Copy, not paid for"]]);
+  const s = n ? 0.8 : Math.min(1, (WIDE_H - 38 - y) / TOPS);        // a show with few parts leaves room for the fountain itself
+  if (s < 0.6 || B.all.length > 2) return y;
+  T(ctx, "Who takes part", x0, y + 15, { size: 12.5, bold: true, color: pal.ink }); y += 28;
+  square(ctx, pal, x0, y, s, TOPS); fountain(ctx, pal, D.F, x0, y, s, { colour: colourIn(pal, D.show), centre: B.centre ? pal.part[3] : null }); tags(ctx, pal, D.F, D.show, x0, y, s, TOPS); frame(ctx, pal, x0, y, s, TOPS);
+  return y + TOPS * s;
+}
+const LO = 0.02, HI = LADDER[9] * 1.12, LOG = v => Math.log(clamp(v, LO, HI) / LO) / Math.log(HI / LO);
+const BAND = Array.from({ length: 241 }, (_, i) => {       // the lowest and highest value of each setting for a share, over all draws
+  const v = LO * Math.pow(HI / LO, i / 240), all = []; for (const a of [0, 1]) for (const b of [0, 0.99]) for (const c of [0, 1]) all.push(settings(v, a, b, c));
+  const lohi = k => [Math.min(...all.map(q => q[k])), Math.max(...all.map(q => q[k]))];
+  return { v, density: lohi("density"), speed: lohi("speed"), changes: lohi("changes") };
+});
+const firstShare = test => { let lo = 0.3, v = lo; while (v < 400 && !test(v)) v *= 1.004; return v; };
+const FULL_FROM = firstShare(v => settings(v, 0, 0, 0).density > 0.8);     // from here on the density is always near its end
+function dSettings(ctx, pal, D, P, L) {
+  const n = L.narrow, x0 = L.pad + (n ? 24 : 30), w = n ? L.width - L.pad - x0 - 6 : 414, X_ = v => x0 + w * LOG(v), h = n ? 72 : 86, gap = n ? 32 : 36; let y = L.top + 24;
+  const G = [["density", "How dense the pattern is", 1, [0, 0.5, 1], v => String(v)], ["speed", "How fast its drops fly", 5, [0, 2, 4], v => "×" + v], ["changes", "How often a drop may change", 2.3, [0, 1, 2], v => String(v)]];
+  const sets = D.B.all, tried = D.set;
+  G.forEach(([k, title, most, ticks, say]) => {
+    const Y_ = v => y + h - h * v / most;
+    T(ctx, title, x0 - (n ? 24 : 30), y - 16, { size: 12.5, bold: true, color: pal.ink });
+    for (const v of ticks) { seg(ctx, x0, Y_(v), x0 + w, Y_(v), pal.line, 1); T(ctx, say(v), x0 - 5, Y_(v), { size: 11.5, color: pal.muted, align: "right" }); }
+    ctx.save(); ctx.fillStyle = pal.bar; ctx.globalAlpha = 0.5; ctx.beginPath();
+    const pad = k === "changes" ? 0.05 : 0.012 * most;
+    BAND.forEach((b, i) => ctx[i ? "lineTo" : "moveTo"](X_(b.v), Y_(b[k][1] + pad))); [...BAND].reverse().forEach(b => ctx.lineTo(X_(b.v), Y_(b[k][0] - pad))); ctx.fill(); ctx.restore();
+    seg(ctx, X_(D.share), y - 2, X_(D.share), y + h, pal.ink, 1.3, [3, 3]);
+    sets.forEach(r => disc(ctx, X_(r.each), Y_(r.s[k]), 4.2, pal.part[r.colour], pal.chip, 1.3));
+    const ty = Y_(tried[k]); ctx.save(); ctx.translate(X_(D.share), ty); ctx.rotate(Math.PI / 4); box(ctx, -5, -5, 10, 10, pal.ink, pal.chip, 1.3); ctx.restore();
+    y += h + gap;
+  });
+  y -= gap;
+  for (const v of [0.02, 0.1, 0.3, 1, 3, 10, 30]) T(ctx, String(v), X_(v), y + 11, { size: 11.5, color: pal.muted, align: v === 0.02 ? "left" : "center" });
+  T(ctx, "share of one nozzle →", x0 + w, y + 26, { size: 11.5, color: pal.muted, align: "right" });
+  y += 36;
+  const nx = n ? L.pad : 470, nw = n ? 150 : 222, s = nw / W, ny = n ? y + 4 : L.top;
+  T(ctx, "A share of " + val(D.share), nx, ny + 7, { size: 12.5, bold: true, color: pal.ink });
+  square(ctx, pal, nx, ny + 18, s, H); drawDrops(ctx, pal, D.R, D.t, nx, ny + 18, s, { r: 4 }); disc(ctx, nx + CX * s, ny + 18 + SOLO_Y * s, 9 * s, pal.water, pal.rim, 1); nozzle(ctx, pal, nx + CX * s, ny + 18 + SOLO_Y * s, 4, pal.part[0], false); frame(ctx, pal, nx, ny + 18, s, H);
+  const N = Notes(ctx, pal, n ? nx + nw + 14 : nx, n ? ny + 18 : ny + 18 + H * s + 8, n ? L.width - L.pad - nx - nw - 14 : nw);
+  const row = (a, b) => { T(ctx, a, n ? nx + nw + 14 : nx, N.y + 8, { size: 12, color: pal.muted }); T(ctx, b, n ? L.width - L.pad : nx + nw, N.y + 8, { size: 13, bold: true, color: pal.ink, align: "right" }); N.y += 18; };
+  row("Density, 0 to 1", two(tried.density)); row("Speed", "×" + two(tried.speed)); row("Changes", String(tried.changes)); N.gap(2);
+  N.text(tried.changes ? "Changes come in the next step; the picture leaves them out." : "No change yet at this share.", { size: 11.5 });
+  const items = [[12, (q, x, cy) => { q.save(); q.translate(x + 6, cy); q.rotate(Math.PI / 4); box(q, -4, -4, 8, 8, pal.ink); q.restore(); }, "This share"], [14, (q, x, cy) => { q.save(); q.globalAlpha = 0.5; q.fillStyle = pal.bar; q.fillRect(x, cy - 5, 14, 10); q.restore(); }, "Range of the draw"]];
+  D.B.all.forEach(r => items.push([9, (q, x, cy) => disc(q, x + 4.5, cy, 4.2, pal.part[r.colour]), (r.g ? r.name : "middle") + ": " + two(r.each)]));
+  const ky = n ? Math.max(N.y, ny + 18 + H * s) + 6 : y - 4;
+  return Math.max(N.y, keyRow(ctx, pal, n ? L.pad : L.pad, ky, L.width - 2 * L.pad, items));
+}
+function solo(ctx, pal, D, P, L, X, Y, s) {
+  const R = D.R, fam = D.fam, Q = R.D; square(ctx, pal, X, Y, s, H);
+  disc(ctx, X + CX * s, Y + SOLO_Y * s, 17 * s, pal.water, pal.rim, 2.5 * s);
+  const byUp = fam ? byUpOf(Q, fam.ids) : null;
+  drawDrops(ctx, pal, R, D.t, X, Y, s, fam ? { fam: fam.set, paths: fam.ids, byUp, r: 3, light: fam.now <= 14 } : { r: 3 });
+  nozzle(ctx, pal, X + CX * s, Y + SOLO_Y * s, 7.5 * s, pal.part[0], false); frame(ctx, pal, X, Y, s, H);
+}
+const soloNames = D => ({ main: NOZZLE[D.solo.main].name, burst: DROP[D.solo.burst].name, second: DROP[D.solo.second].name });
+function chain(ctx, pal, x, y, w, list) {        // nozzle → drop → drop, with the pattern that each one fires
+  list.forEach(([colour, carry, who, what], i) => {
+    if (i) { seg(ctx, x + 8, y - 13, x + 8, y - 2, pal.muted, 1.5); ctx.fillStyle = pal.muted; ctx.beginPath(); ctx.moveTo(x + 4, y - 5); ctx.lineTo(x + 12, y - 5); ctx.lineTo(x + 8, y + 1); ctx.fill(); }
+    if (i === 0) nozzle(ctx, pal, x + 8, y + 12, 7.5, colour, false); else dropMark(ctx, pal, x + 8, y + 12, 3.6, colour, carry);
+    T(ctx, who, x + 24, y + 6, { size: 11.5, color: pal.muted }); T(ctx, what, x + 24, y + 20, { size: 13, bold: true, color: pal.ink }); y += 42;
+  });
+  return y;
+}
+const cut = (R, from) => { let a = 0; for (let i = 0; i < R.D.x.length; i++) if ((R.D.up[i] < 0) === from) a++; return a; };
+function dBurst(ctx, pal, D, P, L) {
+  const n = L.narrow, s = n ? (L.width - 2 * L.pad) / W : 1, Y = L.top; solo(ctx, pal, D, P, L, L.pad, Y, s);
+  const names = soloNames(D), nx = n ? L.pad : 466, nw = n ? L.width - 2 * L.pad : 226, by = Y + H * s, ky = keyRow(ctx, pal, L.pad, by + 5, L.width - 2 * L.pad, [keyCarry(pal), keyDrop(pal), ...(D.fam ? [keyStar(pal, "The way of one drop, and where it changed")] : [])]), N = Notes(ctx, pal, nx, n ? ky + 9 : Y, nw);
+  N.y = chain(ctx, pal, nx, N.y + 2, nw, [[pal.part[0], 0, "the nozzle fires a", names.main], [pal.part[0], 1, "each of its drops becomes a", names.burst], [pal.part[0], 0, "and those drops", "just fly on"]]);
+  const nz = cut(D.R, true), dr = cut(D.R, false), most = Math.max(nz, dr);
+  N.gap(4).head("Drops made in " + STEPS_RUN + " ticks");
+  for (const [say, v] of [["by the nozzle", nz], ["by its drops", dr]]) { T(ctx, say, nx, N.y + 7, { size: 12, color: pal.muted }); T(ctx, num(v), nx + nw, N.y + 7, { size: 13, bold: true, color: pal.ink, align: "right" }); box(ctx, nx, N.y + 17, Math.max(1.5, nw * v / most), 9, pal.part[0]); N.y += 34; }
+  N.gap(4).text("In the air at tick " + D.t + ": " + num(D.R.air[D.t]) + (D.fam ? "; " + D.fam.now + " of them came from the orange drop." : ". No drop has changed yet."), { color: pal.ink });
+  return Math.max(ky, N.y);
+}
+const SERIES = pal => [[pal.bar, null], [pal.part[2], [7, 3]], [pal.part[0], null]];
+function dTwice(ctx, pal, D, P, L) {
+  const n = L.narrow, s = n ? (L.width - 2 * L.pad) / W : 1, Y = L.top; solo(ctx, pal, D, P, L, L.pad, Y, s);
+  const by = Y + H * s, nx = n ? L.pad : 466, nw = n ? L.width - 2 * L.pad : 226, ky = keyRow(ctx, pal, L.pad, by + 5, n ? nw : 450, [keyCarry(pal, "Will still change"), keyDrop(pal), ...(D.fam ? [keyStar(pal, "One drop and all that came from it")] : [])]), top = n ? ky + 9 : Y, col = SERIES(pal), most = roundUp(Math.max(...D.runs.map(r => r.peak)));
+  T(ctx, "Drops in the air, by changes", nx, top + 7, { size: 12.5, bold: true, color: pal.ink });
+  T(ctx, num(most), nx, top + 25, { size: 11.5, color: pal.muted });
+  const ch = n ? 90 : 130, C_ = chart(ctx, pal, nx, top + 34, nw - 16, ch, most, D.runs.map((r, i) => ({ v: r.air, colour: col[i][0], dash: col[i][1], width: i === P.chg ? 3 : 1.8 })), D.t);
+  void C_;
+  let y = top + 34 + ch + 12; T(ctx, "0", nx, y + 6, { size: 11.5, color: pal.muted }); T(ctx, "tick " + STEPS_RUN, nx + nw - 16, y + 6, { size: 11.5, color: pal.muted, align: "right" }); y += 20;
+  T(ctx, "changes", nx, y + 7, { size: 11.5, color: pal.muted }); T(ctx, "drops made", nx + (n ? 200 : 146), y + 7, { size: 11.5, color: pal.muted, align: "right" }); T(ctx, "most in air", nx + nw, y + 7, { size: 11.5, color: pal.muted, align: "right" }); y += 18;
+  D.runs.forEach((r, i) => {
+    if (i === P.chg) box(ctx, nx - 4, y - 2, nw + 8, 21, null, pal.accent, 1.5, 4);
+    seg(ctx, nx + 2, y + 8.5, nx + 32, y + 8.5, col[i][0], i === P.chg ? 3 : 2, col[i][1]); T(ctx, String(i), nx + 42, y + 9, { size: 13, bold: true, color: pal.ink });
+    T(ctx, num(r.made), nx + (n ? 200 : 146), y + 9, { size: 13, bold: true, color: pal.ink, align: "right" }); T(ctx, num(r.peak), nx + nw, y + 9, { size: 13, bold: true, color: pal.ink, align: "right" }); y += 23;
+  });
+  const names = soloNames(D), fires = [names.main, names.burst, names.second].slice(0, P.chg + 1);
+  y = para(ctx, upper(fires.join(" → ")) + (D.runs[P.chg].full ? ". The table is full at " + num(ROOM) + "." : ""), nx, y + 3, nw, { size: 12, color: pal.ink });
+  return Math.max(ky, y);
+}
+function dLimit(ctx, pal, D, P, L) {
+  const n = L.narrow, w = L.width - 2 * L.pad, gap = 10, s = n ? (w - gap) / 2 / W : 0.62, X1 = L.pad, X2 = X1 + W * s + gap, Y = L.top + 17, t = D.t;
+  [[D.free, X1, "Without the limit"], [D.held, X2, "With the limit"]].forEach(([R, X, say], i) => {
+    T(ctx, say, X, L.top + 7, { size: 12.5, bold: true, color: pal.ink }); if (!n) T(ctx, plural(R.air[t], "drop"), X + W * s, L.top + 7, { size: 12, color: pal.ink, align: "right" });
+    square(ctx, pal, X, Y, s, H); drawDrops(ctx, pal, R, t, X, Y, s, {}); fountain(ctx, pal, D.F, X, Y, s, { colour: colourIn(pal, D.show), centre: D.B.centre ? pal.part[3] : null, r: n ? 3 : 4.4, rest: i ? (g, side) => { const k = R.parts.findIndex(p => (g ? p.row.g === g && p.side === side : !p.row.g)); return k >= 0 && R.lim[k].rest[t]; } : null });
+    tags(ctx, pal, D.F, D.show, X, Y, s); frame(ctx, pal, X, Y, s, H);
+  });
+  let y = Y + H * s;
+  if (n) { T(ctx, plural(D.free.air[t], "drop"), X1, y + 10, { size: 12, color: pal.ink }); T(ctx, plural(D.held.air[t], "drop"), X2, y + 10, { size: 12, color: pal.ink }); y += 19; y = keyRow(ctx, pal, L.pad, y, w, [keyDrop(pal), keyCarry(pal), keyRest(pal), keyOff(pal), ...D.B.all.map(r => [11, (q, x, cy) => nozzle(q, pal, x + 5.5, cy, 5, pal.part[r.colour], false), r.g ? r.name : "middle"])]); if (D.free.full || D.held.full) y = para(ctx, "The table is full at " + num(ROOM) + " nozzles and drops.", L.pad, y + 2, w, { size: 11.5, color: pal.ink }); }
+  else {
+    const nx = X2 + W * s + 12, N = Notes(ctx, pal, nx, Y - 2, L.width - L.pad - nx);
+    N.head("Tick " + t);
+    for (const k of [keyDrop(pal), keyCarry(pal, "Will still change"), keyRest(pal)]) { k[1](ctx, nx, N.y + 8); T(ctx, k[2], nx + 18, N.y + 8.5, { size: 11.5, color: pal.muted }); N.y += 19; }
+    N.gap(6).head("Taking part");
+    for (const r of D.B.all) { nozzle(ctx, pal, nx + 6, N.y + 8, 5.5, pal.part[r.colour], false); T(ctx, r.g ? "group " + r.name : "the middle", nx + 18, N.y + 8.5, { size: 11.5, color: pal.muted }); N.y += 19; }
+    const o = keyOff(pal); o[1](ctx, nx, N.y + 8); T(ctx, o[2], nx + 18, N.y + 8.5, { size: 11.5, color: pal.muted }); N.y += 19;
+    if (D.free.full || D.held.full) N.gap(4).text("Table full: " + num(ROOM) + " nozzles and drops.", { size: 11.5, color: pal.ink });
+  }
+  const K = D.held.lim[D.k], row = D.held.parts[D.k].row, cw = n ? w : 332, ch = n ? 70 : 88, most = roundUp(Math.max(D.free.peak, D.held.peak)), y1 = y + (n ? 6 : 12);
+  T(ctx, "Drops in the air", X1, y1 + 7, { size: 12.5, bold: true, color: pal.ink }); T(ctx, "of " + num(most), X1 + cw, y1 + 7, { size: 11.5, color: pal.muted, align: "right" });
+  const kx = X1 + (n ? 112 : 118); seg(ctx, kx, y1 + 7, kx + 18, y1 + 7, pal.free, 1.8, [6, 3]); T(ctx, "without", kx + 22, y1 + 7.5, { size: 11.5, color: pal.muted }); seg(ctx, kx + 74, y1 + 7, kx + 92, y1 + 7, pal.ink, 2.4); T(ctx, "with", kx + 96, y1 + 7.5, { size: 11.5, color: pal.muted });
+  chart(ctx, pal, X1, y1 + 20, cw, ch, most, [{ v: D.held.air, colour: pal.ink, width: 2.4 }, { v: D.free.air, colour: pal.free, width: 1.8, dash: [6, 3] }], t);
+  const X3 = n ? X1 : L.width - L.pad - cw, y2 = n ? y1 + 20 + ch + 16 : y1, m2 = roundUp(Math.max(K.peak, K.max * 1.1));
+  T(ctx, (row.g ? "Count of group " + row.name : "Count of the middle nozzle"), X3, y2 + 7, { size: 12.5, bold: true, color: pal.ink }); T(ctx, "of " + num(m2), X3 + cw, y2 + 7, { size: 11.5, color: pal.muted, align: "right" });
+  const kx2 = X3 + (row.g ? 122 : 172); seg(ctx, kx2, y2 + 7, kx2 + 16, y2 + 7, pal.warn, 1.5, [6, 4]); T(ctx, "limit " + K.max, kx2 + 20, y2 + 7.5, { size: 11.5, color: pal.muted });
+  if (row.g) { box(ctx, kx2 + 82, y2 + 1, 14, 12, pal.soft); T(ctx, "at rest", kx2 + 100, y2 + 7.5, { size: 11.5, color: pal.muted }); }
+  chart(ctx, pal, X3, y2 + 20, cw, ch, m2, [{ v: K.seen, colour: pal.part[row.colour], width: 2 }], t, { line: K.max, shade: K.rest });
+  return y2 + 20 + ch + 9;
+}
+function dLevels(ctx, pal, D, P, L) {
+  const n = L.narrow, w = L.width - 2 * L.pad, gap = n ? 8 : 12, cw = (w - 2 * gap) / 3, s = cw / W, t = D.t, most = roundUp(Math.max(...D.three.map(R => R.peak))); let low = 0;
+  D.three.forEach((R, i) => {
+    const X = L.pad + i * (cw + gap), lv = D.trio[i]; let y = L.top;
+    T(ctx, "Level " + lv, X, y + 7, { size: 12.5, bold: true, color: pal.ink }); if (lv === P.lv) T(ctx, n ? "yours" : "your level", X + cw, y + 7, { size: 11.5, bold: true, color: pal.accent, align: "right" }); y += 17;
+    square(ctx, pal, X, y, s, H); drawDrops(ctx, pal, R, t, X, y, s, n ? { r: 3.6 } : { r: 3 }); fountain(ctx, pal, D.F, X, y, s, { colour: colourIn(pal, D.show), centre: R.B.centre ? pal.part[3] : null, r: n ? 2.3 : 3.9 }); if (!n) tags(ctx, pal, D.F, D.show, X, y, s);
+    box(ctx, X - 0.5, y - 0.5, cw + 1, H * s + 1, null, lv === P.lv ? pal.accent : pal.frame, lv === P.lv ? 2.5 : 1); y += H * s + 6;
+    T(ctx, (n ? "" : "Budget ") + val(R.B.budget), X, y + 7, { size: 13, bold: true, color: pal.ink }); if (!n) T(ctx, plural(R.air[t], "drop") + " now", X + cw, y + 7, { size: 12, color: pal.ink, align: "right" }); y += 18;
+    // one line for each part: density, speed and changes
+    const c = n ? [X + 51, X + 84, X + cw] : [X + 104, X + 158, X + cw];
+    ["dense", "fast", n ? "ch." : "changes"].forEach((q, j) => T(ctx, q, c[j], y + 6, { size: 11.5, color: pal.muted, align: "right" })); y += 15;
+    for (const r of R.B.all) {
+      seg(ctx, X, y, X + cw, y, pal.line, 1); nozzle(ctx, pal, X + 7, y + 9, 5, pal.part[r.colour], false); if (!n) T(ctx, r.g ? r.name + (r.n > 1 ? " × " + r.n : "") : "middle", X + 17, y + 9.5, { size: 12, color: pal.ink });
+      [two(r.s.density), n ? r.s.speed.toFixed(1) : "×" + r.s.speed.toFixed(1), String(r.s.changes)].forEach((q, j) => T(ctx, q, c[j], y + 9.5, { size: 12, bold: true, color: pal.ink, align: "right" })); y += 18;
+    }
+    low = Math.max(low, y);
+  });
+  const y = low + 7, ch = n ? 44 : Math.min(110, WIDE_H - 13 - (y + 17));
+  D.three.forEach((R, i) => { const X = L.pad + i * (cw + gap); T(ctx, n ? "in the air" : "Drops in the air, at most " + num(R.peak) + (R.full ? " (full)" : ""), X, y + 6, { size: 11.5, color: pal.muted }); chart(ctx, pal, X, y + 17, cw, ch, most, [{ v: R.air, colour: pal.ink, width: 1.8 }], t); if (n) T(ctx, "≤ " + num(R.peak) + (R.full ? " (full)" : ""), X, y + 17 + ch + 14, { size: 11.5, color: pal.ink }); });
+  let end = y + 17 + ch + (n ? 24 : 9);
+  if (n) end = keyRow(ctx, pal, L.pad, end, w, [...D.B.all.map(r => [11, (q, x, cy) => nozzle(q, pal, x + 5.5, cy, 5, pal.part[r.colour], false), r.g ? "group " + r.name : "middle"]), keyCarry(pal), keyOff(pal)]);
+  return end;
+}
+const DRAW = [dNozzles, dLadder, dPick, dSplit, dSettings, dBurst, dTwice, dLimit, dLevels];
+const WIDE_H = 436;
+const timed = s => s >= S.BURST;
+function draw(canvas, P, t) {
+  const t1 = performance.now(), pal = palette(), L = P.narrow ? { narrow: true, width: 372, pad: 10, top: 26 } : { narrow: false, width: 700, pad: 8, top: 26 }, s = P.step, D = derive(P, t);
+  const go = ctx => {
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const seedName = P.narrow ? "“" + P.seed + "”" : "Fountain “" + P.seed + "”";
+    const what = s === S.BURST || s === S.TWICE ? "One nozzle on its own, tick " + t : s === S.NOZZLES || s === S.PICK ? seedName : s === S.LADDER ? "The ladder of ten levels" : s === S.SETTINGS ? seedName + ", " + showName(P.show) + ", level " + P.lv : s === S.SPLIT ? seedName : seedName + ", " + showName(P.show) + (s === S.LIMIT ? ", level " + P.lv : "") + ", tick " + t;
+    T(ctx, what, L.pad, 13, { size: 12, bold: true, color: pal.ink, max: L.width - 2 * L.pad - 72 - (s === S.LEVELS && !P.narrow ? 250 : 0) });
+    if (s === S.LEVELS && !P.narrow) keyRow(ctx, pal, 384, 3.5, 250, [keyCarry(pal, "Will still change"), keyOff(pal)]);
+    T(ctx, "step " + (s + 1) + " of " + N_STEPS, L.width - L.pad, 13, { size: 12, color: pal.muted, align: "right" });
+    return DRAW[s](ctx, pal, D, P, L);
+  };
+  canvas.width = L.width; canvas.height = P.narrow ? 1200 : WIDE_H;
+  const bottom = go(canvas.getContext("2d"));
+  if (P.narrow) { canvas.height = Math.ceil(clamp(bottom + 8, 200, 1200)); go(canvas.getContext("2d")); }   // measured once, then drawn at its own height
+  return { D, ms: performance.now() - t1, bottom };
+}
+
+// ---------------------------------------------------------------------------
+// The steps: the short name, the title, the text and the caption. Titles and texts follow the settings, so they are functions.
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Nozzles", () => "Draw one side, mirror it, add one in the middle",
+    (P, D) => "This fountain stands at the top of a square, seen from above, and people try to cross the square dry. The seed draws the nozzles of one side, in groups of one to three. The groups are spaced from back to front, each at a random distance from the middle, in a line or, one time in four, in a ring. The hollow ones are a mirror image, and one more nozzle sits in the middle.",
+    (P, D) => { const c = D.F.groups.reduce((n, g) => n + g.n, 0); return plural(c, "nozzle") + " in " + plural(D.F.groups.length, "group") + " are drawn and " + num(c) + " copied; with the middle one that makes " + (2 * c + 1) + "."; }],
+  ["Ladder", () => "One number says how hard a level is",
+    (P, D) => "Every level has one number, the budget of difficulty for each show of the fountain. The first level has 0.1, the next step up is 1.25, and every further step is 1.25 larger than the one before. All that gets harder with the level in the next steps is worked out from this one number.",
+    (P, D) => "At level " + P.lv + " every show may spend " + val(D.B.stage) + "."],
+  ["Pick", () => "Pick the groups that take part in each show",
+    (P, D) => "This fountain knows " + D.F.count + " shows; the source draws four to six. For a normal show a die decides how many groups take part on each side: one group in four cases of six, none in one, two in one. The finale takes more than half of them. Which groups they are is drawn too, and their mirror images always join in.",
+    (P, D) => upper(showName(P.show)) + " is chosen: " + (D.show.want ? castWords(D.F, D.show) + (D.show.want === 1 ? " takes" : " take") + " part." : "no group takes part, so all is left for the middle nozzle.")],
+  ["Split", () => "Split the budget; the copies are free",
+    (P, D) => { const B = D.B, big = B.rows.reduce((a, r) => (r.n > (a ? a.n : 1) ? r : a), null); return (B.rows.length
+      ? (B.rows.length === 1 ? "The one group takes between a half and one and a half times the budget, but never more than there is" : "Each group in turn takes between a half and one and a half times an even share, here " + val(cents(B.even)) + ", as long as enough is left")
+        + ". Its share is divided by the cube of its nozzles" + (big ? ", so each of the " + ["", "", "two", "three"][big.n] + " in group " + big.name + " gets 1/" + big.n ** 3 + " of it" : "; a group of one, as here, keeps it all") + ". The mirrored nozzles get the same without paying. "
+        + (B.centre ? "What is left goes to the middle nozzle." : "Nothing is left for the middle nozzle.")
+      : "No group takes part in this show, so the middle nozzle gets the whole budget. Choose another show to see how groups share it."); },
+    (P, D) => { const B = D.B; if (!B.rows.length) return "No group takes part, so the middle nozzle gets it all."; const a = [...B.all].sort((p, q) => q.each - p.each), hi = a[0], lo = a[a.length - 1];
+      return hi.each > lo.each * 1.005 ? "For one nozzle, " + (hi.g ? "group " + hi.name : "the middle") + " gets " + val(hi.each) + " and " + (lo.g ? "group " + lo.name : "the middle") + " only " + val(lo.each) + "." : "Each nozzle that takes part gets " + val(hi.each) + "."; }],
+  ["Settings", () => "One share becomes three settings",
+    (P, D) => "A share sets how dense a nozzle's pattern is, how fast its drops fly, and how often a drop may change (next step). Density can't pass 1, and from a share of about " + FULL_FROM.toFixed(1) + " it is always near its end. Speed goes on with the square root of the share, and changes come later, one by one. Up to 0.3 another rule holds: the share is the density, and the speed stays the same.",
+    (P, D) => { const q = D.set; return q.density <= 0.8 ? "At " + val(D.share) + " density still has room to grow." : "At " + val(D.share) + " density is near its end, but " + (q.changes < MOST_CHANGES ? "speed and changes can still grow." : "the speed still grows with the share."); }],
+  ["Burst", () => "A drop becomes a pattern of its own",
+    (P, D) => { const q = soloNames(D); return "Until now a drop just flew on. If its nozzle has a change left, the drop runs a pattern itself, as if it were a nozzle: here a " + q.burst + ". It isn't written for the nozzle's " + q.main + "; it is drawn from a pool of patterns made for drops, so every mix is possible. In a show, one time in four only every second drop changes."; },
+    (P, D) => (D.fam ? "Follow the orange drop: at the " + (D.solo.burst === 2 ? "stars it lets go of others" : "star it becomes a " + soloNames(D).burst) + "." : "At tick " + D.t + " no drop has changed yet; move the time on.")],
+  ["Twice", P => (P.chg === 2 ? "Once more, and the numbers multiply" : P.chg ? "One change for every drop" : "Without a change, drops just fly on"),
+    (P, D) => "The drops of a changed drop can change as well, as long as changes are left. In " + STEPS_RUN + " ticks, about six seconds at the pace of the source, this one nozzle makes " + num(D.runs[0].made) + " drops without a change, " + num(D.runs[1].made) + " with one and " + num(D.runs[2].made) + " with two. The numbers multiply, though a drop that leaves the square before its turn never changes. By this page's sum, the numbers of the source allow " + (MOST_CHANGES === 2 ? "two" : MOST_CHANGES) + " changes at most.",
+    (P, D) => "With " + timesWord(P.chg) + ", one nozzle makes " + num(D.R.made) + " drops in " + STEPS_RUN + " ticks."],
+  ["Limit", (P, D) => (D.any ? "Let nozzles rest when they have made too much" : "A limit that isn't reached here"),
+    (P, D) => { const K = D.held.lim[D.k], row = D.held.parts[D.k].row, who = row.g ? "Group " + row.name : "The middle nozzle", one = !row.g || row.n === 1, tail = K.rest[0] ? "Its nozzles alone are more than that, so they rest before the first shot." : "The count went up to " + num(K.peak) + "; drops already in the air fly on" + (row.s.changes ? " and still change" : "") + " while " + (one ? "it rests." : "they rest.");
+      return "Each group, like the middle nozzle, counts its nozzles and every drop that comes from them, also the drops made by drops; one is taken off every fourth tick. Above the limit its nozzles rest until the count, first cut to a third plus 32, has run down to 0. "
+        + (D.any ? who + " has a limit of " + num(K.max) + " and rests for " + D.rests[D.k] + " of " + STEPS_RUN + " ticks. " + tail
+          : "In this show no count passes its limit: the highest is " + num(K.peak) + " of " + num(K.max) + ". Try another level or show."); },
+    (P, D) => (D.any ? "The show makes " + num(D.free.made) + " drops without the limit and " + num(D.held.made) + " with it." : "No group passes its limit here, so both pictures are the same.")],
+  ["Levels", () => "The same show at three levels",
+    (P, D) => { const a = D.three.map(R => R.peak), up = a[0] <= a[1] && a[1] <= a[2]; return "The same fountain, the same show, the same draws; only the number of the level differs. The most drops in the air at once are " + a.map(num).join(", ") + "." + (up ? "" : " More budget isn't always more drops: fast ones leave the square sooner, and groups rest.") + " A budget only says how much difficulty goes in: the code of the source never tests whether anybody can still get across."; },
+    (P, D) => "Budgets of " + listOf(D.three.map(R => val(R.B.budget))) + ", shared out by the same draws."],
+];
+
+// ---------------------------------------------------------------------------
+// Side panel: legend and inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 56; c.height = 44; c.style.width = "28px"; c.style.height = "22px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2);
+  draw_(ctx, pal);
+  li.append(c, el("span", text));
+  return li;
+}
+function renderSide(D) {
+  const box_ = $("side"), s = state.step, P = state, F = D.F, B = D.B;
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend"), add = (fn, text) => lg.append(legendItem(fn, text));
+  if (s === S.NOZZLES || s === S.LADDER) { add((c, p) => nozzle(c, p, 14, 11, 7, p.part[0], false), "Nozzle that was drawn"); add((c, p) => nozzle(c, p, 14, 11, 7, p.part[0], true), "Its mirror image"); add((c, p) => nozzle(c, p, 14, 11, 7, p.part[3], false), "The middle nozzle"); }
+  if (s === S.PICK) { add((c, p) => nozzle(c, p, 14, 11, 6, p.off, false), "Not taking part, or not decided yet"); add((c, p) => { [0, 1, 2].forEach(i => nozzle(c, p, 5 + i * 9, 11, 4, p.part[i], false)); }, "First, second and third group of a show"); }
+  if (s >= S.SPLIT && s !== S.BURST && s !== S.TWICE) B.all.forEach(r => add((c, p) => nozzle(c, p, 14, 11, 7, p.part[r.colour], false, r.g ? r.name : ""), r.g ? "Group " + r.name + " (" + plural(r.n, "nozzle") + " a side)" : "The middle nozzle"));
+  if (s >= S.LIMIT) add((c, p) => nozzle(c, p, 14, 11, 6, p.muted, true), "Hollow: mirror image");
+  if (s >= S.BURST) { add((c, p) => dropMark(c, p, 14, 11, 3, p.muted, 1), "Drop that will still change"); add((c, p) => dropMark(c, p, 14, 11, 3, p.muted, 0), "Drop that just flies on"); }
+  if (s === S.LIMIT) add((c, p) => nozzle(c, p, 14, 11, 6, p.muted, false, "", true), "Nozzle at rest");
+  if (s === S.SETTINGS) add((c, p) => { c.save(); c.globalAlpha = 0.5; c.fillStyle = p.bar; c.fillRect(4, 5, 20, 12); c.restore(); }, "All values that the draws allow");
+  box_.append(lg);
+  const p = t => box_.append(el("p", t));
+  if (s === S.NOZZLES) p("The three sizes are the limits of the source for its first two ships of a stage, the next two and the last one.");
+  if (s === S.SPLIT) p("No source found explains the cube. It makes a group of three far weaker for each nozzle: three nozzles together get a ninth of the share.");
+  if (s === S.SETTINGS) p("Just above a share of 0.3 density and speed drop, because the other rule starts there: density is then 35 to 50% of the share, until that passes 0.8. The picture shows tick " + D.t + " with the middle of each draw.");
+  if (s === S.LEVELS) p("“dense” is the density from 0 to 1, “fast” the speed as a factor, “changes” the number of times that a drop may change." + (D.three.some(R => R.full) ? " “Full”: the source has a table with room for " + num(ROOM) + " nozzles and drops, and no more are made while it is full." : ""));
+  if (!P.inside) return;
+  box_.append(el("h3", "Inside"));
+  const rows = B.all, pct = v => Math.round(v * 100) + "%";
+  if (s === S.NOZZLES) {
+    F.groups.forEach(g => p("Group " + g.letter + ": " + plural(g.n, "nozzle") + (g.n > 1 ? (g.ring ? " in a ring" : " in a line") : "") + ", " + Math.round(g.cx) + " units from the middle" + (g.tries > 1 ? ", placed at try " + g.tries : "") + "."));
+    p("The dotted lines are the even spacing from back to front. This page draws a place again when two groups would overlap.");
+  } else if (s === S.LADDER) {
+    p("Steps between the levels: " + LADDER.slice(1).map((v, i) => val(cents(v - LADDER[i]))).join(", ") + ".");
+    p("Limits of a group from level 1 to 10: " + LADDER.map(v => Math.floor(v * 5) + 1).join(", ") + ". Of the middle nozzle: " + LADDER.map(v => Math.floor(v * 12) + 2).join(", ") + ".");
+  } else if (s === S.PICK) {
+    orderOf(F).forEach(k => { const q = F.shows[k]; p(upper(k ? showName(k) : "the finale") + ": " + (k ? "die " + q.die + ", " : "") + castWords(F, q) + ". Patterns: " + (F.groups.filter((g, i) => q.on[i]).map(g => g.letter + " " + NOZZLE[q.group[g.id].main].name).concat("middle " + NOZZLE[q.centre.main].name).join(", ")) + "."); });
+    p("Each group draws its pattern from the even or from the turning pool with equal chance, the middle from the even one two times in three, else from single drops.");
+  } else if (s === S.SPLIT) {
+    if (B.rows.length) p("Even share: " + val(B.budget) + " ÷ " + B.rows.length + " = " + val(cents(B.even)) + ". Factors drawn: " + B.rows.map(r => r.name + " " + (0.5 + r.d.cut).toFixed(2)).join(", ") + ".");
+    const spent = rows.reduce((n, r) => n + r.each * r.n * (r.g ? 2 : 1), 0);
+    p("Added up over all nozzles, copies too: " + val(cents(spent)) + ", for a budget of " + val(B.budget) + ".");
+    const silent = kept("silent" + P.seed, () => { const r = RNG(P.seed + "/silent"); let n = 0; for (let i = 0; i < 1000; i++) if (0.5 + r() >= 1) n++; return n; });
+    p("With one group, the middle nozzle stays silent whenever the factor is 1 or more: in " + silent + " of 1,000 draws here.");
+  } else if (s === S.SETTINGS) {
+    rows.forEach(r => p((r.g ? "Group " + r.name : "The middle") + ": share " + val(r.each) + " → density " + two(r.s.density) + ", speed ×" + two(r.s.speed) + ", " + timesWord(r.s.changes) + (r.d.main === SINGLE ? " (single drops always get at least one)" : "") + "."));
+    p("Above 0.3: density = share × 0.35 to 0.50; if that is more than 0.8, one of eight values from 0.825 to 1. Then share ÷ (density + 2) = " + (D.share > 0.3 ? val(D.share / (D.set.density + 2)) + " for the share above" : "the rest") + "; its square root × 0.75 to 1.25, at least 0.8, is the speed. The rest ÷ speed is divided by 3 until it is 1 or less; each division is a change. The speed is then multiplied by 0.8.");
+  } else if (s === S.BURST || s === S.TWICE) {
+    const q = soloNames(D);
+    p("Density 0.5, speed ×1. Nozzle: " + q.main + ". First change: " + q.burst + ". Second change: " + q.second + "."); if (D.fam) p("Drops that come from the one in orange, up to tick " + D.t + ": " + D.fam.ids.filter(i => i !== D.fam.root && D.R.D.t0[i] <= D.t).length + ".");
+    p("Drops made by a change that never happened, because the drop had left the square, aren't counted.");
+  } else if (s === S.LIMIT) {
+    D.held.lim.forEach((m, i) => { const q = D.held.parts[i]; if (q.side === -1) return; p((q.row.g ? "Group " + q.name + ", each side" : "The middle") + ": limit " + num(m.max) + ", highest count " + num(m.peak) + ", " + plural(m.starts, "rest") + ", " + D.rests[i] + " ticks at rest, " + num(m.made) + " drops."); });
+    p("Shots left out while at rest: " + num(D.held.held) + ". When all parts of a show rest at once, the counts run down three times as fast.");
+    p("Most drops in the air: " + num(D.free.peak) + " without the limit, " + num(D.held.peak) + " with it. The source has a table with room for " + num(ROOM) + " nozzles and drops; drops lost for want of room: " + num(D.free.full) + " and " + num(D.held.full) + ".");
+  } else if (s === S.LEVELS) {
+    D.three.forEach((R, i) => p("Level " + D.trio[i] + ": " + R.B.all.map(r => (r.g ? r.name : "middle") + " " + val(r.each) + " a nozzle, " + NOZZLE[r.d.main].name + (r.s.changes ? ", then " + Array.from({ length: r.s.changes }, (_, k) => DROP[r.drops[r.s.changes - 1 - k]].name).join(", ") + (r.d.half ? " (every second drop)" : "") : "")).join("; ") + "."));
+  }
+  void pct;
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+const SLIDERS = { lv: [1, 10], sh: [0, 70], chg: [0, 2], t: [0, 360] };
+const SELECTS = { size: [1, 3], show: [0, 5], pat: [0, 3], bur: [0, 3] };
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? Math.round(clamp(n, lo, hi)) : DEFAULTS[k]; };
+  const flag = k => (q.get(k) === "1" ? true : q.get(k) === "0" ? false : DEFAULTS[k]);
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = N_STEPS - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, N_STEPS), b = clamp(parseInt(m[2], 10), 1, N_STEPS);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(numq("step", 1, N_STEPS) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  for (const k of Object.keys(SLIDERS)) state[k] = numq(k, ...SLIDERS[k]);
+  for (const k of Object.keys(SELECTS)) state[k] = numq(k, ...SELECTS[k]);
+  state.t = Math.round(state.t / 5) * 5;
+  state.inside = flag("inside");
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, size: state.size, show: state.show, lv: state.lv, sh: state.sh, pat: state.pat, bur: state.bur, chg: state.chg, t: state.t, inside: +state.inside });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = el("button", (i + 1) + ". " + short);
+    b.type = "button"; b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Play: moves the picture through the ticks of the show and then puts it back. It never touches the state or the
+// address, and every change of a setting, the step, the seed or the theme stops it.
+// ---------------------------------------------------------------------------
+let playing = null;
+function showTime(t) { $("t").value = t; $("tOut").textContent = String(t); }
+function stopPlay(redraw) {
+  if (!playing) return;
+  cancelAnimationFrame(playing.frame); playing = null;
+  $("play").textContent = "▶ Play"; $("play").setAttribute("aria-label", "Play the show");
+  showTime(state.t);
+  if (redraw) draw(view, state, state.t);
+}
+function startPlay() {
+  playing = { start: performance.now(), frame: 0 };
+  $("play").textContent = "■ Stop"; $("play").setAttribute("aria-label", "Stop playing");
+  const next = now => {
+    if (!playing) return;
+    const t = Math.max(0, Math.floor((now - playing.start) * 60 / 1000));      // 60 ticks a second
+    if (t > STEPS_RUN) { stopPlay(true); return; }
+    showTime(t); draw(view, state, t);
+    playing.frame = requestAnimationFrame(next);
+  };
+  playing.frame = requestAnimationFrame(next);
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["seed", "size"], ["lv"], ["show", "seed"], ["show", "lv"], ["sh", "lv"], ["t", "bur"], ["t", "chg"], ["t", "lv"], ["t", "lv"]];
+const CREDIT = ["Cho, rRootage, 2003", "(source code)"];
+const LAY = { order: [], placed: -1 };
+const holder = id => $(id).closest("label, .ctl");
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm"> ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("After ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout(D) {
+  if (!state.embed) return;
+  const cap_ = $("ccap"), [, title, , short] = STEPS[state.step], t = title(state, D);
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + t + (/[?.]$/.test(t) ? "" : ".")), " " + short(state, D));
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(holder);
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryFor = "";
+function drawGallery() {
+  const box_ = $("gallery"), key = [state.seed, state.size, state.lv, state.t, themeName()].join("|");
+  if (key === galleryFor) return;
+  galleryFor = key;
+  box_.textContent = "";
+  for (let i = 1; i <= 8; i++) {
+    const name = state.seed.slice(0, 36) + "-" + i, F = fountainOf(name, state.size), show = F.shows[0], R = runShow(F, show, state.lv, true), b = el("button"), cv = el("canvas"), s = 0.75, pal = palette();
+    b.type = "button"; cv.width = W * s; cv.height = H * s;
+    const ctx = cv.getContext("2d");
+    square(ctx, pal, 0, 0, s, H); drawDrops(ctx, pal, R, state.t, 0, 0, s, {}); fountain(ctx, pal, F, 0, 0, s, { colour: colourIn(pal, show), centre: R.B.centre ? pal.part[3] : null });
+    b.setAttribute("aria-label", "Open the finale of fountain " + name + ": " + R.air[state.t] + " drops at tick " + state.t);
+    b.append(cv, el("span", "“" + name + "” · " + plural(R.air[state.t], "drop")));
+    b.addEventListener("click", () => { state.seed = name; state.show = 0; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+  }
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+
+function update() {
+  stopPlay(false);
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const F0 = fountainOf(state.seed, state.size);
+  if (state.show >= F0.count) state.show = 0;            // this fountain has no such show: back to the finale
+  const { D, ms } = draw(view, state, state.t), F = D.F;
+  renderSide(D);
+  const s = state.step, P = state, title_ = STEPS[s][1](P, D);
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + N_STEPS + ": " + title_;
+  $("stepText").textContent = STEPS[s][2](P, D);
+  const base = "Fountain " + P.seed + ", " + showName(P.show) + " at level " + P.lv + ". ", cast = D.B.all.map(r => partName(r) + " " + val(r.share)).join(", ");
+  const what = [
+    () => "A fountain seen from above, at the top of a stone square. Its right side has " + F.groups.map(g => plural(g.n, "nozzle") + " in group " + g.letter).join(", ") + "; the left side is a mirror image, and one nozzle sits in the middle",
+    () => "Ten columns, one for each level, with budgets from " + val(LADDER[0]) + " to " + val(LADDER[9]) + ". Level " + P.lv + " with " + val(D.B.stage) + " is marked",
+    () => "Small pictures of the fountain for each of its " + F.count + " shows, with the groups that take part: " + orderOf(F).map(k => (k ? showName(k) : "finale") + ", " + castWords(F, F.shows[k])).join("; "),
+    () => base + "A bar for the budget of " + val(D.B.budget) + " cut into shares: " + cast + ". Under it, each share is cut into as many pieces as the cube of its nozzles",
+    () => base + "Three charts over the share of one nozzle: density, speed and changes. A share of " + val(D.share) + " gives density " + two(D.set.density) + ", speed " + two(D.set.speed) + " and " + timesWord(D.set.changes),
+    () => "One nozzle fires a " + soloNames(D).main + ", and each drop becomes a " + soloNames(D).burst + ". At tick " + D.t + " there are " + D.R.air[D.t] + " drops in the air",
+    () => "One nozzle whose drops go through " + timesWord(P.chg) + ", beside a chart of the drops in the air over " + STEPS_RUN + " ticks: at most " + D.runs.map(r => r.peak).join(", ") + " with no, one and two changes",
+    () => base + "Two squares at tick " + D.t + ": " + D.free.air[D.t] + " drops without the limit, " + D.held.air[D.t] + " with it. Below, charts of the drops in the air and of one group's count against its limit",
+    () => "Fountain " + P.seed + ", " + showName(P.show) + ", at the levels " + listOf(D.trio.map(String)) + ": " + D.three.map(R => R.air[D.t]).join(", ") + " drops at tick " + D.t + ", with the settings of each part below",
+  ][s]();
+  view.setAttribute("aria-label", what + ". Step " + (s + 1) + ": " + title_);
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  const sel = $("show"), names = ["Finale", ...Array.from({ length: F.count - 1 }, (_, i) => "Show " + (i + 1))];
+  if (sel.options.length !== names.length) { sel.textContent = ""; names.forEach((q, i) => { const o = el("option", q); o.value = i; sel.append(o); }); }
+  for (const k of Object.keys(SLIDERS)) $(k).value = state[k];
+  for (const k of Object.keys(SELECTS)) $(k).value = String(state[k]);
+  $("lvOut").textContent = state.lv + " of 10"; $("shOut").textContent = val(shareAt(state.sh)); $("chgOut").textContent = String(state.chg); $("tOut").textContent = String(state.t);
+  $("inside").checked = state.inside;
+  $("play").disabled = !timed(s);
+  $("budget").textContent = "Fountain “" + state.seed + "” · level " + state.lv + " · " + showName(state.show);
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout(D);
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 120);
+  window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  const go = d => { state.step = clamp(state.step + d, state.lo, state.hi); update(); };
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  const setSeed = text => { state.seed = text; update(); };
+  $("reroll").addEventListener("click", () => {
+    // A new seed name. Only this choice isn't seeded.
+    const words = ["amber", "birch", "cobalt", "dune", "ember", "fjord", "garnet", "harbor", "indigo", "juniper", "kelp", "lumen", "maple", "nectar", "onyx", "pebble", "quartz", "raven", "sable", "tundra"];
+    const r = crypto.getRandomValues(new Uint32Array(2));
+    setSeed(words[r[0] % words.length] + "-" + (r[1] % 1000));
+  });
+  $("seed").addEventListener("change", e => { setSeed(e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  for (const id of Object.keys(SLIDERS)) $(id).addEventListener("input", e => { state[id] = clamp(parseInt(e.target.value, 10), ...SLIDERS[id]); update(); });
+  for (const id of Object.keys(SELECTS)) $(id).addEventListener("change", e => { state[id] = clamp(parseInt(e.target.value, 10) || 0, ...SELECTS[id]); update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  $("play").addEventListener("click", () => { if (playing) stopPlay(true); else startPlay(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this fountain"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select") || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stopPlay(true); });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

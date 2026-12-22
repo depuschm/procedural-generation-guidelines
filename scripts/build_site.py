@@ -122,6 +122,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "oasis": "lucide/film",
     "vintage-story": "lucide/mountain",
     "nuclear-throne": "lucide/radiation",
     "rift-wizard": "lucide/wand-sparkles",

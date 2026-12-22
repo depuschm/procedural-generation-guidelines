@@ -22,7 +22,19 @@ A few words that this page uses: *bullet hell*, or *danmaku* in Japanese ("bulle
 
 **A small language keeps patterns short.** Cho wanted patterns like those of Cave's Progear, in which "the bullets fire other bullets and the firing direction changes dynamically", and wrote BulletML to describe them ([Game Developer roundtable](https://www.gamedeveloper.com/design/the-indie-shooter-roundtable-mak-cho-and-omega-fire-at-will)). Any number in it can be a formula with a random part and with the current difficulty, both from 0 to 1. Talakat's scripts work in a similar way: a spawner makes bullets or other spawners, and its angle, speed and number may each change over time between two limits ([Khalifa et al.](https://arxiv.org/abs/1806.04718)).
 
+<div class="demo" data-demo="one-budget-many-guns" data-step="6" data-steps="6-8" markdown>
+
+[Interactive demo: a drop that becomes a pattern, and a limit, steps 6 to 8](../../demos/one-budget-many-guns.html#step=6&steps=6-8)
+
+</div>
+
 **Chance has a place, and limits.** ZUN calls chance a double-edged sword. Without it, players feel that every try is the same. With too much of it, they die by bad luck, and learn nothing. So Touhou lets the direction of single bullets vary, but not what a boss does or which stage comes next, and even a random spray has a set share for each part of the circle ([ZUN, 4Gamer](https://www.4gamer.net/specials/shanghai_alice/zone_t.shtml)). Other games choose differently. In Cuphead the next attack, the wait before it and sometimes the whole set of attacks are random, and Jeff Vogel, a designer of role-playing games, still found most situations "fair and survivable" ([Vogel, 2018](https://www.gamedeveloper.com/design/cuphead-cruelty-and-selling-unfairness-to-you-)).
+
+<div class="demo" data-demo="chance-with-gaps" data-step="4" data-steps="4-8" markdown>
+
+[Interactive demo: chance with a gap in it, steps 4 to 8](../../demos/chance-with-gaps.html#step=4&steps=4-8)
+
+</div>
 
 **One study compared the two.** Manuel Correia changed a boss of [Enter the Gungeon](../../examples/enter-the-gungeon/README.md) into three versions: one with a fixed order of attacks, one that chose at random, and one that moved between the two depending on who was winning. Twenty people played all three. They felt more competent against the fixed order than against the random one. The version that adapted made them feel more able to improve than the random one, but the study found no conclusive evidence that adapting is better overall ([Correia](https://fenix.tecnico.ulisboa.pt/downloadFile/844820067127381/86470-Manuel-Correia-resumo.pdf)).
 
