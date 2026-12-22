@@ -59,6 +59,14 @@ SIMBICON shows how little such a controller needs. Four target poses take turns,
 
 The body's masses and lengths, the motors' gains and the walk's target poses are the paper's; the simulator, the joint limits and the start pose are the demo's own. On the demo's default walker, the speed term alone decides whether it stays up, and steps down of more than 5 cm trip most seeds, where the paper's walker took unseen steps of 20 cm (Observed in the demo, against [Yin, Loken and van de Panne, 2007](https://www.cs.ubc.ca/~van/papers/Simbicon.htm)).
 
+SIMBICON places the swing foot where the body is already falling. Grow Home does it the other way round: the foothold is planned first, which puts the body out of balance, and the body follows ([Rock Paper Shotgun, How Grow Home uses maths](https://www.rockpapershotgun.com/how-grow-home-uses-maths-to-generate-a-personality)). The demo below walks a lantern in this order, with springs, numbers and a rule for reading the ground of its own ([`ANIM-7`](#ANIM-7)).
+
+<div class="demo" data-demo="planned-footholds" data-step="3" data-steps="2-6" markdown>
+
+[Interactive demo: the next foothold comes first, and the body follows, steps 2 to 6](../../demos/planned-footholds.html#step=3&steps=2-6)
+
+</div>
+
 A generator's animals need the same: no animator will ever see most of them. No Man's Sky's art director said in 2014 that the team made "a template animation and if it's a large creature it gets a lumber" ([Game Informer, Creature Features](https://gameinformer.com/b/features/archive/2014/12/24/a-look-at-no-mans-skys-creature-features)), and a report of his 2015 talk says that similar animals share a rig, as the shark's serves dolphins and whales ([GamesBeat, GDC 2015 report](https://gamesbeat.com/unraveling-the-mysteries-of-no-mans-skys-18-quintillion-planets/)). The demo below fits one walk cycle, which names no bone, to animals built from templates, with legs grouped by length as Spore groups them ([`ANIM-8`](#ANIM-8), [`ANIM-11`](#ANIM-11)).
 
 <div class="demo" data-demo="creature-blueprints" data-step="5" data-steps="5-6" markdown>

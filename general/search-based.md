@@ -83,6 +83,14 @@ A standard search returns one best solution. MAP-Elites instead returns a map of
 
 </div>
 
+The kinds don't have to form a grid. [Thrive](../examples/thrive/README.md) builds a tree of demands for every habitat, with a leaf for each source of energy and each species that can be hunted. A leaf has room for one species: a newcomer takes an empty leaf, or has to beat the species that holds it ([Thrive, auto_evo.md](https://github.com/Revolutionary-Games/Thrive/blob/30161e867840151b90abb8129fb33ac26b6298a8/doc/auto_evo.md)). The demo below runs that idea on a sea cliff of its own, against a single ranking of the same creatures, and compares mutants aimed at one demand with random ones.
+
+<div class="demo" data-demo="niche-tree" data-step="8" data-steps="8-9" markdown>
+
+[Interactive demo: a niche tree against one ranking, and aimed against random mutants, steps 8 and 9](../demos/niche-tree.html#step=8&steps=8-9)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |

@@ -44,6 +44,14 @@ The steps for Grow Home as released in 2015. Steps 1 to 6 are BUD, in the order 
 | 7 | **Steering a shoot.** The player rides at the front of a growing Star Shoot, an offshoot of the plant. The player has full control over the direction: "They had to literally fly it." The controls resist a little, an attempt to keep the shoot from becoming a perfectly straight line, which would look unnatural. If the player lets go, the shoot finishes its growth in curves and corkscrews, in the general direction it was pointing | [Taxonomy: mixed authorship](../../general/taxonomy.md#how-a-generator-behaves-seven-axes) | Developer | [Willans, 2015](https://www.gamedeveloper.com/design/game-design-deep-dive-the-plant-growing-mechanics-of-ubisoft-s-i-grow-home-i-) |
 | 8 | **Feeding the trunk.** When a shoot reaches an Energy Rock, the plant takes up the rock's nutrients and grows by a predetermined amount. Its trunk follows a predetermined spline, a smooth curve laid out in advance, which connects the large floating islands. At 2,000 metres the plant flowers and makes the seeds that BUD came for | [Taxonomy: mixed authorship](../../general/taxonomy.md#how-a-generator-behaves-seven-axes) | Developer | [Willans, 2015](https://www.gamedeveloper.com/design/game-design-deep-dive-the-plant-growing-mechanics-of-ubisoft-s-i-grow-home-i-) |
 
+<div class="demo" data-demo="planned-footholds" data-step="5" data-steps="1-10" markdown>
+
+[Interactive demo: the next step comes first, and the body follows, steps 1 to 10](../../demos/planned-footholds.html#step=5&steps=1-10)
+
+</div>
+
+The demo's lantern follows the order of steps 1 to 6. Its springs, its numbers and its rule for reading the ground are the demo's own, because the sources give none.
+
 The plant exists because of the movement. Climbing was what made the prototype special, but a team of this size couldn't build a whole game of designed climbs. So the team looked for a way to let players make their own climbing walls ([Willans, 2015](https://www.gamedeveloper.com/design/game-design-deep-dive-the-plant-growing-mechanics-of-ubisoft-s-i-grow-home-i-)).
 
 The movement also changed how the levels were designed. BUD can scramble over nearly anything, so the team didn't have to check every step height. It did avoid sharp-edged ledges, which are hard to see and to climb over. The price was that it couldn't really give BUD barriers. In Grow Home a sea stops BUD from going far sideways, because BUD can't swim, but the way up is open wherever there is land ([Wiltshire, 2016](https://www.rockpapershotgun.com/how-grow-home-uses-maths-to-generate-a-personality)).

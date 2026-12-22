@@ -91,6 +91,14 @@ The eighth demo strings music from samples, as Anarchy Online's SIM tool did, wi
 
 </div>
 
+The ninth demo chooses a melody note by note, as a patent by the makers of [Sid Meier's C.P.U. Bach](../../examples/cpu-bach/README.md) describes it, with a style, points and limits of its own. Every note within an octave of the last one is tried, rules throw some of them out, weighted tendencies give points to the rest, and the highest total stays. Then whole beats with other rhythms compete by their sums ([Meier and Briggs, US patent 5,496,962](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/5496962)).
+
+<div class="demo" data-demo="scored-melody" data-step="4" data-steps="2-6" markdown>
+
+[Interactive demo: a melody chosen note by note, by rules and points, steps 2 to 6](../../demos/scored-melody.html#step=4&steps=2-6)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |

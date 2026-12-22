@@ -53,6 +53,12 @@ Steps 1 to 5 run once, when a game starts. Steps 6 to 14 repeat every generation
 | 13 | Results appear in the editor. When the player enters the editor, 50 million years pass. The planet changes first: gases from photosynthesis and volcanoes, diffusion between patches, falling glucose, and in some generations events such as meteors, eruptions and a global ice age. Then the populations, moves and new species are applied, with a report. They were computed for the conditions before the jump | [World simulation](../../general/simulation.md#techniques) | Developer: source code; 2.0.0 and commit 30161e8 | [Editor](https://github.com/Revolutionary-Games/Thrive/blob/30161e867840151b90abb8129fb33ac26b6298a8/src/general/base_stage/EditorBase.cs), [Game world](https://github.com/Revolutionary-Games/Thrive/blob/30161e867840151b90abb8129fb33ac26b6298a8/src/general/GameWorld.cs), [Constants](https://github.com/Revolutionary-Games/Thrive/blob/30161e867840151b90abb8129fb33ac26b6298a8/simulation_parameters/Constants.cs) |
 | 14 | The player meets the result. Cells of each species in the player's patch spawn around them, more densely for a larger population but with the logarithm of it, so a species a hundred times larger isn't a hundred times more common. The player's own species spawns at half the density, "as there have been too many complaints about the player just seeing their own species", or at 0.7 once it can bind cells together | [Ecosystems: techniques](../../specific/ecosystems-and-economies/README.md#techniques) | Developer: source code; 2.0.0 and commit 30161e8 | [Spawn density](https://github.com/Revolutionary-Games/Thrive/blob/30161e867840151b90abb8129fb33ac26b6298a8/src/microbe_stage/PatchManager.cs), [Constants](https://github.com/Revolutionary-Games/Thrive/blob/30161e867840151b90abb8129fb33ac26b6298a8/simulation_parameters/Constants.cs) |
 
+<div class="demo" data-demo="niche-tree" data-step="5" data-steps="1-10" markdown>
+
+[Interactive demo: a tree of niches, and creatures bred to fill it, steps 1 to 10](../../demos/niche-tree.html#step=5&steps=1-10)
+
+</div>
+
 What auto-evo does to the player's species, and what it leaves alone.
 
 | Part of evolution | The player's species | Evidence | Source |

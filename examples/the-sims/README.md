@@ -56,6 +56,12 @@ The Sims on Windows, base game, as described in 2001 and later. Steps 1 and 2 ar
 
 What the sources don't say: none found gives the formula that combines the advertised value, the distance, the personality and the current need, the numbers behind the weight curves, how many actions count as the top ones, or how often a Sim chooses. They also differ on step 8. The notes and the lecture describe a choice of the best action, and only Hopkins and the press report describe the random one; no source found explains the difference. The lecture's +40 for the toilet also isn't the notes' range of 0 to 70, so its numbers may be made up for teaching.
 
+<div class="demo" data-demo="objects-that-advertise" data-step="7" data-steps="1-10" markdown>
+
+[Interactive demo: objects that offer, people who choose, steps 1 to 10](../../demos/objects-that-advertise.html#step=7&steps=1-10)
+
+</div>
+
 ## Versions
 
 | Version | What changed in generation | Source |
