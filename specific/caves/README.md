@@ -112,6 +112,7 @@ Deep Rock Galactic builds its caves from hand-made room templates instead: each 
 | [Obsidian](../../examples/obsidian/README.md) | Shapes cave rooms in Doom levels with a cellular automaton | [Obsidian v21, automata.lua](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/scripts/automata.lua) |
 | [HyperRogue](../../examples/hyperrogue/README.md) | Fills the Living Cave's cells with wall 55% of the time, then reshapes them during play with a majority rule | [HyperRogue v13.1p, landgen.cpp](https://github.com/zenorogue/hyperrogue/blob/v13.1p/landgen.cpp), [HyperRogue v13.1p, complex.cpp](https://github.com/zenorogue/hyperrogue/blob/v13.1p/complex.cpp) |
 | [Tales of Maj'Eyal](../../examples/tales-of-maj-eyal/README.md) | The Cavern generator thresholds noise, keeps the largest connected open area, and starts again when it has fewer than 900 cells | [ToME 1.7.6 source](https://te4.org/dl/t-engine/t-engine4-src-1.7.6-nomusic.tar.bz2) |
+| [Hytale](../../examples/hytale/README.md) | V1, format of 0.8.3: each zone names a set of cave types. A cave starts at a scattered entrance point, by default 80 blocks below the surface, and grows from node to child node, each a cylinder, pipe, ellipsoid, distorted shape or prefab (Official data). No source found describes the caves of V2 | [CaveTypes](https://docs.hytale.com/assets/worldgen/cavetypes/), [CaveNodes](https://docs.hytale.com/assets/worldgen/cavenodes/) |
 
 ## Tutorials and further reading
 
