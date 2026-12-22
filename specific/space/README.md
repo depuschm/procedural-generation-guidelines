@@ -55,6 +55,14 @@ The demo below grows one system the way Dole's paper describes, lane by lane, an
 
 </div>
 
+Mass can also be handed out in one pass, without growing anything. [Pioneer](../../examples/pioneer/README.md) goes over the star's disc once, from the inside out: each planet gets the slice of the disc around its orbit and takes a random part of what is in it ([StarSystemGenerator.cpp](https://github.com/pioneerspacesim/pioneer/blob/5aa96504b9c53cd2d27684506f6bbc3e896ef10c/src/galaxy/StarSystemGenerator.cpp)). A planet's mass then fits its place, but nothing a planet leaves behind goes to its neighbours.
+
+<div class="demo" data-demo="disc-slices" data-step="6" data-steps="3-6" markdown>
+
+[Interactive demo: planets cut from one disc, one slice each, steps 3 to 6](../../demos/disc-slices.html#step=6&steps=3-6)
+
+</div>
+
 A planet is a sphere, and no grid covers a sphere evenly. The quadcube starts "with a cube whose faces have been divided into regular grids", projects every point "out from the middle to an enclosing sphere", and makes "Every face of the cube map ... a quadtree" for level of detail ([Wittens, Making Worlds 1](https://acko.net/blog/making-worlds-1-of-spheres-and-cubes/)); the landable bodies of Elite Dangerous "start as a cube with square sub-dividing faces which behave as quadtrees" ([Ross](https://80.lv/articles/generating-the-universe-in-elite-dangerous)), and in Spore "The heightfield and other attribute maps are stored as six face grids" ([Compton et al., Creating Spherical Worlds](https://www.cs.cmu.edu/~ajw/s2007/0251-SphericalWorlds.pdf)). Warping the cube evens out the area of its cells and opens "an underexplored avenue for adopting existing 2D grid-based methods to the sphere" ([Zucker and Higashi, 2018](https://jcgt.org/published/0007/02/01/paper.pdf)). A subdivided icosahedron is more even still: its "Vertex degree is 5 at the 12 nodes and 6 elsewhere" ([Kooima, 2008](https://www.evl.uic.edu/documents/kooima-dissertation-uic.pdf)), which gives the hexagons and few pentagons of RimWorld's world map ([Ludeon, Alpha 16](https://ludeon.com/blog/2016/12/rimworld-alpha-16-wanderlust-released/)) and Mindustry's planets. For irregular regions, Red Blob Games uses "a Fibonacci Sphere" with jitter and triangulates its points through a stereographic projection ([Red Blob Games, Delaunay+Voronoi on a sphere](https://www.redblobgames.com/x/1842-delaunay-voronoi-sphere/)). The [spore-planets demo](../../demos/spore-planets.html#step=3) shows a cube of six grids; the demo below shows a sphere of hexagons and twelve pentagons, and one field of noise for the whole planet.
 
 <div class="demo" data-demo="mindustry-sectors" data-step="1" data-steps="1-2" markdown>

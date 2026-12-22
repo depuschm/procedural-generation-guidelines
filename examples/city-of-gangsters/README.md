@@ -54,6 +54,14 @@ City of Gangsters around its release in 2021, with later versions named where th
 
 What the sources don't say: none found gives the method behind the streets, the lots or the businesses, how a home is chosen for a family, how people get their jobs, or how long the generation takes. The paper says that the solver was used for "generating family members over time", and a few paragraphs later that families were moved to a forward simulation after the solver failed on whole populations. It doesn't say whether the solver still helps inside that simulation. Nothing found explains why the paper counts about 20 traits and the save 38.
 
+The demo below does what the paper says about traits for a village of its own, with 18 traits and 12 rules. It draws some of the parents' traits, lets a solver find the rest, counts how common each trait gets in 1,000 people, adds a rule and counts again, and compares a village solved as one problem with a simulated one. How many traits a child inherits, what happens to a draw that can't be in one person, and all the counts are the demo's own.
+
+<div class="demo" data-demo="inherit-then-solve" data-step="5" data-steps="1-10" markdown>
+
+[Interactive demo: traits inherited first, then solved, steps 1 to 10](../../demos/inherit-then-solve.html#step=5&steps=1-10)
+
+</div>
+
 ## Versions
 
 | Version | What changed in generation | Source |

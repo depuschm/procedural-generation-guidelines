@@ -63,6 +63,14 @@ The demo below makes a run of rooftops that way, one building ahead of the runne
 
 </div>
 
+A path that turns while it grows can also shut itself in. [Worm Run](../../examples/worm-run/README.md) builds its tunnel ahead of the player on a small grid that moves along. A new pathway is placed only if its entrance faces the last exit, the openings meet, there is room for it, and some path still leads from its end to the edge of the grid. If nothing fits in time, a small room made for that case goes in ([Wallace, 2014](https://www.gamedeveloper.com/programming/procedural-level-generation-in-worm-run)). The demo below shows the last two parts, and counts how many of its own runs are trapped without the look ahead, with a railway tunnel and a search of its own.
+
+<div class="demo" data-demo="tunnel-way-out" data-step="10" data-steps="6-10" markdown>
+
+[Interactive demo: a tunnel that must not trap itself, steps 6 to 10](../../demos/tunnel-way-out.html#step=10&steps=6-10)
+
+</div>
+
 The next demo grows a level by occupancy-regulated extension, with a library of chunks of its own: it chooses an anchor, tests every chunk against the level at each of the chunk's anchors, picks one that fits by weight and pastes it, adds a free anchor when nothing fits, then extends the ground, fixes tiles that don't exist and thins out bonuses and creatures. Its last step adds what the method lacks, a reach check of the demo's own that marks the anchors a simple runner can never get to ([Mawhorter and Mateas](https://www.cs.hmc.edu/~pmawhorter/research/papers/procedural_level_generation_using_occupancy_regulated_extension-Mawhorter_Mateas-2010.pdf)).
 
 <div class="demo" data-demo="ore-levels" data-step="14" data-steps="1-14" markdown>

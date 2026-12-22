@@ -87,6 +87,14 @@ The variables need not be cells of a grid. Watch Dogs: Legion fills in a person'
 
 </div>
 
+A solver can also begin with a wrong answer and mend it. CatSAT gives everything a random value, picks one of the broken rules at random and changes one thing in it, mostly the change that leaves the fewest rules broken, until every rule holds or the time runs out ([Horswill, 2018](https://cdn.aaai.org/ojs/13026/13026-52-16543-1-2-20201228.pdf)). [City of Gangsters](../examples/city-of-gangsters/README.md) uses it to give each person about three traits, some of them from the parents ([Zubek et al., 2021](https://ojs.aaai.org/index.php/AIIDE/article/download/18912/18677/22678)). The demo below does this for a village of its own. It also counts 1,000 people, because a solver doesn't make every trait equally common: one that fits into few of the allowed sets stays rare, and one more rule can make it rarer still ([`TAX-7`](taxonomy.md#TAX-7)).
+
+<div class="demo" data-demo="inherit-then-solve" data-step="5" data-steps="4-9" markdown>
+
+[Interactive demo: traits inherited first, then solved, steps 4 to 9](../demos/inherit-then-solve.html#step=5&steps=4-9)
+
+</div>
+
 Constraints can also say only where things may go. A 0 A.D. map script makes each area with a placer, fills it with a painter, and keeps it only where its constraints allow, such as 20 tiles from every base, trying again a set number of times ([0 A.D. Release 28, library.js](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/binaries/data/mods/public/maps/random/rmgen/library.js)):
 
 <div class="demo" data-demo="0ad-maps" data-step="7" data-steps="5-8" markdown>

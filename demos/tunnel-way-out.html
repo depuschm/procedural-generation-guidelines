@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A tunnel that must not trap itself, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 3.6em; }
+  .ckey label.act { flex: 0 0 auto; }
+  .controls label.act .btn { align-self: flex-start; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .side .legend + p { margin-top: 10px; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>A tunnel that must not trap itself</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Worm Run, an endless runner for phones, built its tunnel while the player ran through it, in every direction and on a small grid. In
+    <a href="https://www.gamedeveloper.com/programming/procedural-level-generation-in-worm-run">an article of 2014</a>, its developer Andy Wallace explains how:
+    pieces are made in advance, tested one after another against the end of the tunnel, and placed only if the new end can still reach the edge of the grid.
+    This page builds a mole's one-way railway with those rules.
+    <strong>The railway, the programs that make its pieces and every number the article doesn't give are this page's own, and every count is computed here.</strong>
+    Click through the steps, move the decision, and see what happens without the test.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" aria-label="A tunnel that grows room by room on a small grid"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this railway</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed (any text)</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label><span class="lx">Run, 1 to 200 of this seed</span><span class="ls">Run</span> <output id="runOut"></output>
+      <input type="range" id="run" min="1" max="200" step="1">
+    </label>
+    <label><span class="lx">The cart's room (step 1)</span><span class="ls">Cart in room</span> <output id="roomOut"></output>
+      <input type="range" id="room" min="1" max="200" step="1">
+    </label>
+    <label><span class="lx">Decision: which open room (steps 3 to 7)</span><span class="ls">Decision</span> <output id="nOut"></output>
+      <input type="range" id="n" min="1" max="60" step="1">
+    </label>
+    <label><span class="lx">Pathway, among those that reach the step's test (steps 4 to 7)</span><span class="ls">Pathway</span> <output id="cOut"></output>
+      <input type="range" id="c" min="1" max="30" step="1">
+    </label>
+    <label><span class="lx">The cart enters room (step 8)</span><span class="ls">Entering room</span> <output id="atOut"></output>
+      <input type="range" id="at" min="2" max="200" step="1">
+    </label>
+    <label class="act"><span class="lx">Jump to a move that is refused (step 8)</span><button class="btn" id="refused" type="button">Next refused move</button></label>
+    <label><span class="lx">Case: a time when the whole list failed (step 9)</span><span class="ls">Case</span> <output id="failOut"></output>
+      <input type="range" id="fail" min="1" max="20" step="1">
+    </label>
+    <label><span class="lx">Compare the way-out test with (step 10)</span><span class="ls">Compare with</span>
+      <select id="cmp" aria-label="Compare the way-out test with">
+        <option value="0">no test</option>
+        <option value="1">a look at the next place only</option>
+      </select>
+    </label>
+    <label><span class="lx">Size of the grid, in rooms</span><span class="ls">Grid</span> <output id="gridOut"></output>
+      <input type="range" id="grid" min="13" max="25" step="2">
+    </label>
+    <label><span class="lx">Rooms kept ready ahead of the cart</span><span class="ls">Rooms ahead</span> <output id="aheadOut"></output>
+      <input type="range" id="ahead" min="4" max="20" step="1">
+    </label>
+    <label><span class="lx">Pathways in the list</span><span class="ls">List</span> <output id="stockOut"></output>
+      <input type="range" id="stock" min="10" max="100" step="10">
+    </label>
+    <label><span class="lx">Ticks the cart takes for a room</span><span class="ls">Ticks per room</span> <output id="speedOut"></output>
+      <input type="range" id="speed" min="1" max="12" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="old"> <span class="lx">The way out may lead through old rooms (steps 6 to 10; the article doesn't say)</span><span class="ls">Way out through old rooms</span></label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the counts of each test, the tick, the grid's place, the tries)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>What is known of the released game.</strong> Everything about its generator comes from that one article, which appeared almost a year after the first release and names no version.
+    It gives the six tests, the 12 × 12 tiles of a room, the overlap of 2 tiles, the margin of 2 rooms, the list of about 100 pathways, one new pathway per frame when none fits, and the 12 emergency rooms.
+    It doesn't say how the way out is searched for, how close to the end the player must be, or how often an emergency room is needed.
+    The counts on this page are the page's own and say nothing about the game. The repository's page on <a href="../examples/worm-run/">Worm Run</a> gives the evidence for each step, and the page on
+    <a href="../specific/platformer-levels/">platformer levels</a> covers levels that are built during play.
+  </div>
+
+  <h2 data-full-only>Eight more runs</h2>
+  <p class="lede" data-full-only>The next runs of this seed with the settings above, each drawn whole, as if nothing had been forgotten: with the way-out test (blue) and without it (red, with a cross where it gets stuck). Click one to open it in the last step.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Rules: <a href="https://www.gamedeveloper.com/programming/procedural-level-generation-in-worm-run" target="_blank" rel="noopener">Wallace, 2014</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="tunnel-way-out.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Source:
+      <a href="https://www.gamedeveloper.com/programming/procedural-level-generation-in-worm-run">Procedural Level Generation In Worm Run</a>
+      (Andy Wallace, 8 January 2014, first on the blog of Golden Ruby Games; Developer), for the grid of tiles and the grid of rooms of 12 × 12 tiles, all filled with ground at the start;
+      the open room at the end of the map; pathways of one or more rooms with one entrance and one exit, made by small programs and kept in a list of about 100, with new ones for those that are used or thrown out;
+      the tests: opposite sides (which rules out about 75%), at least 2 empty tiles that overlap, inside the grid and off the 2 outer rooms, not over rooms that are still unexplored while old ones may be covered,
+      a possible path from the new end to the edge of the grid, and not on the screen unless the open room is there already;
+      moving the grid by one room at a time to bring the player back to the middle, and refusing it when a needed room or the open room would fall off;
+      one new pathway per frame when the whole list fails, without testing the old ones again; and 12 emergency rooms, one for each pair of entrance and exit, made in advance for when the open room comes onto the screen.
+      The repository's page <a href="../examples/worm-run/">Worm Run</a> describes the game's generation with this source.
+      The code here is a new implementation written from that description; no code, text, picture or level is copied from the source.
+    </p>
+    <p>
+      What is this page's own:
+      <strong>The theme.</strong> The mole, its railway and the lamp, whose light stands for the game's screen. The article's player runs because of what follows; here the line is simply one-way.
+      <strong>The search for the way out.</strong> The article only says that a potential path to the edge must exist. Here a flood fill spreads from the new open room, up, down, left and right, until it meets the outermost line of the grid.
+      It goes through rooms that were never used. The article lets new rooms cover old ones, but doesn't say whether the search may go through them; the tick box “Way out through old rooms” shows that reading.
+      <strong>The five programs</strong> that make pathways (only “1 to 5 rooms in a line” is a number of the article, for one of its own), and the openings of 3 to 6 tiles, which never use the two corner tiles of a side.
+      <strong>The size of the grid.</strong> The article gives 228 × 228 tiles and also 24 × 24 rooms, which don't agree: 228 tiles of 12 make 19 rooms. The page starts with 19, and the slider goes from 13 to 25, odd numbers only, so that there is a middle room.
+      <strong>When and how fast.</strong> New rooms are wanted while fewer than 14 rooms lie ahead of the cart, and the cart takes 6 ticks for a room; both can be changed. A tick stands for the game's frame.
+      <strong>The lamp's light</strong> of 5 × 3 rooms.
+      <strong>What “stuck” means.</strong> The cart stands in the last room and nothing can be placed. For this the page adds a rule: no new room, not even an emergency room, may cover an old room that is still in the light.
+      Without that rule the ground behind the cart would always be free, and no tunnel would end; the article doesn't discuss it.
+      <strong>The list.</strong> It keeps its length: a used pathway is replaced at once, and a new one that fails pushes out the oldest. The first pathway in the list that passes is taken, and a decision here shows the results for the whole list.
+      <strong>Emergency rooms.</strong> They have wide openings, may stand in the margin, need a free place behind their exit and keep a way out if one of the three does; without the test, any of the three with a free place will do.
+      <strong>The comparison.</strong> Both runs draw the same pathways in the same order; “a look at the next place only” is this page's addition. A run ends after 200 rooms.
+      <strong>The random numbers.</strong> The seed text and the number of the run are hashed, and each pathway has its own stream of a generator of this page (mulberry32).
+      <strong>Left out:</strong> coins, ice and other special tiles, gravity, the areas of the game and their styles, difficulty, and whether a player could make the jumps.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact picture.
+      See also the sibling demos, <a href="rooftop-run.html">An endless run sized from speed</a>, <a href="spelunky-rooms.html">A level from a path and room templates</a>
+      and <a href="cogmind-tunnelers.html">Tunnelers</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// The generator. It follows the description in Andy Wallace's article on Worm Run (2014), written anew for this page.
+// What the article leaves open is this page's own choice and is listed in the footer. No Math.random in generation.
+// ---------------------------------------------------------------------------
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+let at = 0;                            // this page's generator (mulberry32); one number is its whole state
+function rnd() {
+  at = (at + 0x6D2B79F5) | 0;
+  let t = Math.imul(at ^ (at >>> 15), 1 | at);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+const pick = (a, b) => a + Math.floor(rnd() * (b - a + 1));            // a whole number from a to b
+
+// Directions of travel: 0 up, 1 right, 2 down, 3 left.
+const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
+const TILES = 12, OVERLAP = 2, BUFFER = 2;           // the article's room size, overlap and margin
+const SEE_X = 2, SEE_Y = 1;                          // the lamp lights 5 x 3 rooms around the cart (this page's own)
+const MAX_ROOMS = 200, RUNS = 200;
+
+// The makers: small programs that write a pathway as the list of directions in which its rooms are left.
+// go(d, n) adds n rooms left in direction d; d is the direction of entry, e a turn to one side, o the way back;
+// pick(a, b) draws a whole number from a to b.
+const MAKERS = [
+  { name: "Straight", text: "1 to 5 rooms in a line", make: (go, d) => { go(d, pick(1, 5)); } },
+  { name: "Bend", text: "one turn, 1 to 6 rooms", make: (go, d, e) => { go(d, pick(0, 2)); go(e, pick(1, 4)); } },
+  { name: "Step", text: "a turn and a turn back", make: (go, d, e) => { go(d, pick(0, 2)); go(e, pick(1, 2)); go(d, pick(1, 3)); } },
+  { name: "Hook", text: "two turns the same way", make: (go, d, e, o) => { go(d, pick(0, 2)); go(e, pick(1, 3)); go(o, pick(1, 3)); } },
+  { name: "Stairs", text: "a turn in every room", make: (go, d, e) => { for (let n = pick(3, 6), i = 0; i < n; i++) go(i % 2 ? d : e, 1); } },
+];
+function opening() {                                 // an opening: 3 to 6 empty tiles, never the outer tile of a side
+  const w = pick(3, 6), a = pick(1, 11 - w);
+  return [a, a + w];
+}
+// Pathway number k of a run. Only its type, direction and first opening are drawn at once; the rest waits until a test needs it.
+function newPath(base, k) {
+  at = base ^ Math.imul(k + 1, 0x9E3779B1);
+  const m = pick(0, MAKERS.length - 1), d = pick(0, 3), a = opening();
+  return { k, m, d, a, at, cells: null, ex: 0, ey: 0, out: 0, b: null };
+}
+function build(p) {
+  if (p.cells) return p;
+  at = p.at;
+  const d = p.d, cells = [];
+  let x = 0, y = 0, din = d, s = p.a;
+  const go = (out, n) => {
+    for (; n > 0; n--) { const b = opening(); cells.push({ x, y, din, out, a: s, b }); x += DX[out]; y += DY[out]; din = out; s = b; }
+  };
+  MAKERS[p.m].make(go, d, (d + (rnd() < 0.5 ? 1 : 3)) & 3, (d + 2) & 3);
+  p.cells = cells; p.ex = x; p.ey = y; p.out = din; p.b = s;
+  return p;
+}
+const overlap = (p, q) => Math.min(p[1], q[1]) - Math.max(p[0], q[0]);
+
+// A state W: N, g (room number or -1 for each place of the grid), ox and oy (the address of the grid's corner),
+// rooms (every room ever built), cur (the cart's room), open (the open room: x, y, the direction in, the opening to meet).
+const inGrid = (W, x, y) => x >= W.ox && y >= W.oy && x < W.ox + W.N && y < W.oy + W.N;
+const roomAt = (W, x, y) => W.g[(y - W.oy) * W.N + x - W.ox];
+const lit = (W, x, y) => Math.abs(x - W.rooms[W.cur].x) <= SEE_X && Math.abs(y - W.rooms[W.cur].y) <= SEE_Y;
+// May a new room not go here? Not over the cart or a room still ahead, nor over an old room in the light.
+const taken = (W, x, y) => { const i = roomAt(W, x, y); return i >= W.cur || (i >= 0 && lit(W, x, y)); };
+const nearEdge = (W, x, y) => x < W.ox + BUFFER || y < W.oy + BUFFER || x >= W.ox + W.N - BUFFER || y >= W.oy + W.N - BUFFER;
+
+let mark = new Int32Array(0), queue = new Int32Array(0), stamp = 0;
+// The way out: a flood fill from (x, y) to the outer line of the grid, through rooms never used (or also through old
+// rooms, if oldFree). own: the pathway's rooms, which count as built. all: go on after the edge and return every room.
+function wayOut(W, x, y, own, px, py, oldFree, all) {
+  const N = W.N, g = W.g, wall = oldFree ? W.cur : 0;
+  if (mark.length !== N * N) { mark = new Int32Array(N * N); queue = new Int32Array(N * N); stamp = 0; }
+  if (!inGrid(W, x, y)) return all ? { ok: false, cells: [], from: null } : false;
+  stamp++;
+  for (const c of own) { const i = (py + c.y - W.oy) * N + px + c.x - W.ox; if (i >= 0 && i < N * N) mark[i] = stamp; }
+  const start = (y - W.oy) * N + x - W.ox;
+  if (mark[start] === stamp || g[start] >= wall) return all ? { ok: false, cells: [], from: null } : false;
+  const from = all ? new Int32Array(N * N).fill(-1) : null, cells = [];
+  let n = 0, q = 0, exit = -1;
+  queue[n++] = start; mark[start] = stamp;
+  while (all ? q < n : n) {
+    const i = all ? queue[q++] : queue[--n], gx = i % N, gy = (i / N) | 0;       // first in, first out for the picture; last in, first out is quicker
+    if (all) cells.push(i);
+    if (!gx || !gy || gx === N - 1 || gy === N - 1) { if (!all) return true; if (exit < 0) exit = i; if (!all) break; }
+    for (let d = 0; d < 4; d++) {
+      const X = gx + DX[d], Y = gy + DY[d], j = Y * N + X;
+      if (X < 0 || Y < 0 || X >= N || Y >= N || mark[j] === stamp || g[j] >= wall) continue;
+      mark[j] = stamp; queue[n++] = j; if (all) from[j] = i;
+    }
+  }
+  return all ? { ok: exit >= 0, exit, cells, from } : false;
+}
+
+// The article's tests, in its numbering: 1 direction, 2 openings, 3 on the grid and off its margin, 4 no room needed is covered,
+// 5 a way out, 6 out of sight. Returns the first test that fails, or 0. look: 2 the way out, 1 only the next place, 0 nothing.
+function verdict(W, p, o, openLit) {
+  const q = W.open;
+  if (p.d !== q.d) return 1;
+  if (overlap(p.a, q.s) < OVERLAP) return 2;
+  build(p);
+  let hit = 0;
+  for (const c of p.cells) { const x = q.x + c.x, y = q.y + c.y; if (nearEdge(W, x, y)) return 3; if (taken(W, x, y)) hit = 4; }
+  if (hit) return hit;
+  const x = q.x + p.ex, y = q.y + p.ey;
+  if (o.look === 2 && !wayOut(W, x, y, p.cells, q.x, q.y, o.oldFree, false)) return 5;
+  if (o.look === 1 && (!inGrid(W, x, y) || taken(W, x, y) || p.cells.some(c => c.x === p.ex && c.y === p.ey))) return 5;
+  if (!openLit) for (const c of p.cells) if (lit(W, q.x + c.x, q.y + c.y)) return 6;
+  return 0;
+}
+
+// One run. Time is counted in ticks; the cart enters a new room every o.speed ticks. With o.log, the states that the
+// pictures need are kept.
+const WIDE = [1, 11], ONE = [{ x: 0, y: 0 }];
+function run(base, o, shared) {
+  const N = o.N, mid = (N - 1) >> 1, g = new Int16Array(N * N).fill(-1), stock = [];
+  const W = { N, g, ox: 0, oy: 0, rooms: [], cur: 0, open: null };
+  const R = { W, len: 0, stuck: false, emerg: 0, fresh: 0, placed: 0, fails: 0, moves: 0, refused: 0 };
+  const log = o.log ? (R.log = { decisions: [], enters: [], fails: [], start: null }) : null;
+  const snap = () => ({ N, g: g.slice(), ox: W.ox, oy: W.oy, rooms: W.rooms, cur: W.cur, open: W.open, n: W.rooms.length, tick });
+  const path = k => (shared ? shared[k] || (shared[k] = newPath(base, k)) : newPath(base, k));
+  let own = base ^ 0x5bd1e995;                       // the stream for the first room and the emergency rooms
+  let made = 0, checked = false, failed = null, tick = 0;
+  while (made < o.stock) stock.push(path(made++));
+  const add = (x, y, din, out, a, b, path, em) => { W.rooms.push(log ? { x, y, din, out, a, b, path, em } : { x, y });    // the counts need no more than the place
+    g[(y - W.oy) * N + x - W.ox] = W.rooms.length - 1; };
+  at = own; const d0 = pick(0, 3), s0 = opening();
+  add(mid, mid, d0, d0, opening(), s0, -1, false); own = at;
+  W.open = { x: mid + DX[d0], y: mid + DY[d0], d: d0, s: s0 };
+  const finish = (what, p) => { if (failed) { failed.end = snap0; failed.result = what; failed.p = p; failed = null; } checked = false; };
+  let snap0 = null;
+  function place(p) {
+    if (failed) snap0 = snap();
+    const q = W.open;
+    for (const c of p.cells) add(q.x + c.x, q.y + c.y, c.din, c.out, c.a, c.b, p.k, false);
+    W.open = { x: q.x + p.ex, y: q.y + p.ey, d: p.out, s: p.b };
+    R.placed++; finish("fit", p);
+  }
+  function grow() {                                  // at most one placement in a tick
+    const openLit = lit(W, W.open.x, W.open.y);
+    if (!checked) {
+      checked = true;
+      let hit = -1;
+      for (let i = 0; i < stock.length && hit < 0; i++) if (stock[i].d === W.open.d && !verdict(W, stock[i], o, openLit)) hit = i;
+      if (log) log.decisions.push({ at: snap(), stock: stock.slice(), hit });
+      if (hit >= 0) { const p = stock.splice(hit, 1)[0]; place(p); if (stock.length < o.stock) stock.push(path(made++)); return; }
+      R.fails++;
+      if (log) log.fails.push(failed = { decision: log.decisions.length - 1, from: tick, room: W.cur, tries: [], end: null, result: "", p: null });
+    } else {
+      const p = path(made++), v = verdict(W, p, o, openLit);
+      R.fresh++;
+      if (failed) failed.tries.push({ p, v, tick });
+      if (!v) { place(p); return; }
+      stock.push(p); if (stock.length > o.stock) stock.shift();
+    }
+    if (openLit) emergency();
+  }
+  function emergency() {                             // one simple room, for each way in and way out
+    const q = W.open;
+    if (taken(W, q.x, q.y)) return;
+    at = own; const turn = pick(0, 2), free = []; own = at;
+    for (let i = 0; i < 3; i++) { const d = (q.d + 3 + (i + turn) % 3) & 3, x = q.x + DX[d], y = q.y + DY[d]; if (inGrid(W, x, y) && !taken(W, x, y)) free.push(d); }
+    if (!free.length) return;
+    let out = free[0];
+    if (o.look === 2) { const d = free.find(d => wayOut(W, q.x + DX[d], q.y + DY[d], ONE, q.x, q.y, o.oldFree, false)); if (d != null) out = d; }
+    if (failed) snap0 = snap();
+    add(q.x, q.y, q.d, out, WIDE, WIDE, -1, true);
+    W.open = { x: q.x + DX[out], y: q.y + DY[out], d: out, s: WIDE };
+    R.emerg++; finish("emergency", { d: q.d, out });
+  }
+  function recentre(moves) {                         // one room at a time, first sideways, then up or down
+    for (let axis = 0; axis < 2; axis++) for (;;) {
+      const c = W.rooms[W.cur], off = axis ? c.y - W.oy - mid : c.x - W.ox - mid;
+      if (!off) break;
+      const s = Math.sign(off), line = s > 0 ? 0 : N - 1;                          // the grid moves by s, so the line at the other end is lost
+      const openHit = (axis ? W.open.y - W.oy : W.open.x - W.ox) === line;
+      let ahead = 0, old = 0;
+      for (let i = axis ? line * N : line, n = 0; n < N; n++, i += axis ? 1 : N) { const v = g[i]; if (v >= W.cur) ahead++; else if (v >= 0) old++; }
+      const ok = !ahead && !openHit;
+      if (moves) moves.push({ axis, s, line, ahead, old, openHit, ok });
+      if (!ok) { R.refused++; break; }
+      if (axis) { if (s > 0) { g.copyWithin(0, N); g.fill(-1, N * N - N); } else { g.copyWithin(N, 0); g.fill(-1, 0, N); } W.oy += s; }
+      else { if (s > 0) g.copyWithin(0, 1); else g.copyWithin(1, 0); for (let i = s > 0 ? N - 1 : 0; i < N * N; i += N) g[i] = -1; W.ox += s; }
+      R.moves++;
+    }
+  }
+  const ahead = () => W.rooms.length - 1 - W.cur;
+  for (let i = 0; i < 300 && ahead() < o.ahead; i++) grow();                      // the first rooms, before the cart leaves
+  if (log) log.enters.push({ before: snap(), moves: [], after: snap() });
+  for (; ; tick++) {
+    if (tick % o.speed === 0) {
+      if (!ahead()) { R.stuck = true; break; }
+      if (W.cur + 1 >= o.max) break;
+      W.cur++;
+      if (log) { const e = { before: snap(), moves: [], after: null }; recentre(e.moves); e.after = snap(); log.enters.push(e); } else recentre(null);
+    }
+    if (ahead() < o.ahead) grow();
+  }
+  R.len = W.cur + 1;
+  if (failed) { failed.end = snap(); failed.result = "none"; }
+  if (log) log.last = snap();
+  return R;
+}
+
+// ---------------------------------------------------------------------------
+// What the pictures need, computed from the settings
+// ---------------------------------------------------------------------------
+const S = { GRID: 0, STOCK: 1, SIDE: 2, GAP: 3, SPACE: 4, WAY: 5, LIGHT: 6, MOVE: 7, NONE: 8, BOTH: 9 };
+const DEFAULTS = { seed: "trolley", step: 1, run: 1, room: 90, n: 0, c: 0, at: 0, fail: 0, cmp: 0, grid: 19, ahead: 14, stock: 100, speed: 6, old: false, inside: false };   // n, c, at and fail: 0 lets the page choose a telling one
+const LIMITS = { run: [1, RUNS, 1], room: [1, MAX_ROOMS, 1], n: [0, 999, 1], c: [0, 999, 1], at: [0, MAX_ROOMS, 1], fail: [0, 999, 1], cmp: [0, 1, 1], grid: [13, 25, 2], ahead: [4, 20, 1], stock: [10, 100, 10], speed: [1, 12, 1] };
+const cache = new Map();
+function cached(key, make) { if (!cache.has(key)) { if (cache.size > 60) cache.clear(); cache.set(key, make()); } return cache.get(key); }
+const opts = (P, look, log) => ({ N: P.grid, stock: P.stock, ahead: P.ahead, speed: P.speed, oldFree: P.old, max: MAX_ROOMS, look, log });
+const setKey = P => [P.seed, P.grid, P.ahead, P.stock, P.speed, P.old].join("|");
+const baseOf = (seed, k) => hashString(seed + "/run/" + k);
+const runOf = (P, look, k) => cached(["run", setKey(P), look, k || P.run].join("|"), () => run(baseOf(P.seed, k || P.run), opts(P, look, true)));
+const LOOKS = [2, 0, 1];                             // the way out, no test, the next place only
+function statsOf(P, looks) {                         // RUNS runs for each kind of look-ahead, with the same pathways
+  return cached(["stats", setKey(P), looks.join("")].join("|"), () => {
+    const out = {};
+    for (const l of looks) out[l] = { stuck: 0, emerg: 0, emergRuns: 0, rooms: 0, ends: [] };
+    for (let k = 1; k <= RUNS; k++) {
+      const base = baseOf(P.seed, k), shared = [];
+      for (const l of looks) { const R = run(base, opts(P, l, false), shared), q = out[l]; q.rooms += R.len; q.emerg += R.emerg; if (R.emerg) q.emergRuns++; if (R.stuck) { q.stuck++; q.ends.push(R.len); } }
+    }
+    for (const l of looks) out[l].ends.sort((a, b) => a - b);
+    return out;
+  });
+}
+// One decision: every pathway in the list with the first test it fails, the counts, and the pocket behind each failed way out.
+function judge(P, dec) {
+  if (dec.rows) return dec;
+  const W = dec.at, openLit = lit(W, W.open.x, W.open.y), o = opts(P, 2);
+  dec.count = [0, 0, 0, 0, 0, 0, 0]; dec.openLit = openLit;
+  dec.rows = dec.stock.map((p, i) => {
+    const v = verdict(W, p, o, openLit), r = { p, i, v, pocket: -1 };
+    dec.count[v]++;
+    if (v === 5) { const f = fillOf(P, W, p); r.pocket = f.cells.length; }
+    return r;
+  });
+  return dec;
+}
+const fillOf = (P, W, p) => { build(p); return wayOut(W, W.open.x + p.ex, W.open.y + p.ey, p.cells, W.open.x, W.open.y, P.old, true); };
+const TEST_OF = { [S.GAP]: v => v === 2, [S.SPACE]: v => v === 3 || v === 4, [S.WAY]: v => v === 5, [S.LIGHT]: v => v === 6 };
+const REACH = { [S.GAP]: v => v !== 1, [S.SPACE]: v => !v || v > 2, [S.WAY]: v => !v || v > 4, [S.LIGHT]: v => !v || v > 5 };
+function tellingDecision(P, R) {                     // the decision at which most tests refuse something, and one refuses a real pocket
+  if (R.telling != null) return R.telling;
+  let best = 0, top = -1;
+  R.log.decisions.forEach((dec, i) => {
+    judge(P, dec);
+    const c = dec.count, pocket = Math.max(...dec.rows.map(r => (r.pocket <= 24 ? r.pocket : 3)));
+    const s = (c[0] ? 8 : 0) + (pocket >= 3 ? 9 + Math.min(pocket, 10) * 0.2 : pocket >= 0 ? 3 : 0) + Math.min(c[2], 2) + Math.min(c[3], 3) + Math.min(c[4], 3) * 1.2 + Math.min(c[5], 4) * 0.5 + (c[6] ? 3 : 0);
+    if (s > top) { top = s; best = i; }
+  });
+  return (R.telling = best);
+}
+function derive(P) {
+  const s = P.step, D = {};
+  if (s === S.BOTH) {
+    D.stats = statsOf(P, LOOKS); D.looks = P.cmp ? 1 : 0;
+    D.A = runOf(P, 2); D.B = runOf(P, D.looks);
+    return D;
+  }
+  const R = D.R = runOf(P, 2), L = R.log;
+  if (s === S.GRID) { D.room = Math.min(P.room, L.enters.length); D.W = L.enters[D.room - 1].after; }
+  if (s === S.STOCK) D.list = L.decisions[0].stock.map(build);
+  if (s >= S.SIDE && s <= S.LIGHT) {
+    D.count = L.decisions.length;
+    D.n = P.n ? Math.min(P.n, D.count) : tellingDecision(P, R) + 1;
+    const dec = D.dec = judge(P, L.decisions[D.n - 1]);
+    D.W = dec.at; D.sides = [0, 0, 0, 0]; dec.rows.forEach(r => D.sides[r.p.d]++);
+    if (s > S.SIDE) {
+      const rows = D.rows = dec.rows.filter(r => REACH[s](r.v)), bad = TEST_OF[s];
+      let k = P.c ? Math.min(P.c, rows.length) - 1 : -1;
+      if (k < 0 && rows.length) {
+        const best = fn => { let b = -1, t = -1; rows.forEach((r, i) => { const q = fn(r); if (q > t) { t = q; b = i; } }); return b; };
+        if (s === S.WAY) k = best(r => (r.v !== 5 ? 0 : r.pocket > 24 ? 2 : r.pocket + 1));
+        else if (s === S.SPACE) k = best(r => (r.v === 4 ? 2 : r.v === 3 ? 1 : 0));
+        else if (s === S.LIGHT) k = Math.max(0, rows.findIndex(r => !r.v));
+        else k = best(r => (bad(r.v) ? 1 : 0));
+      }
+      D.c = k; D.row = k < 0 ? null : rows[k];
+      D.pass = rows.filter(r => !bad(r.v)).length;
+      if (D.row) { build(D.row.p); if (s === S.WAY) D.fill = fillOf(P, D.W, D.row.p); }
+    }
+  }
+  if (s === S.MOVE) {
+    const E = L.enters; D.count = E.length;
+    D.refusals = E.map((e, i) => (e.moves.some(m => !m.ok) ? i + 1 : 0)).filter(Boolean);
+    let i = P.at ? clamp(P.at, 2, E.length) : D.refusals.length ? D.refusals.reduce((b, r) => (hits(E[r - 1]) > hits(E[b - 1]) ? r : b)) : 1 + E.findIndex(e => e.moves.some(m => m.old));
+    if (i < 2) i = Math.min(2, E.length);
+    D.at = i; D.e = E[i - 1]; D.move = D.e.moves.find(m => !m.ok) || D.e.moves[0] || null; D.W = D.e.before;
+    D.moved = 0; for (let j = 0; j < i; j++) for (const m of E[j].moves) if (m.ok) D.moved++;
+  }
+  if (s === S.NONE) {
+    const F = L.fails.filter(f => f.result !== "none"); D.count = F.length; D.stats = statsOf(P, [2])[2];
+    let k = P.fail ? Math.min(P.fail, F.length) - 1 : -1;
+    if (k < 0 && F.length) { let t = -1; F.forEach((f, i) => { const n = f.tries.length, q = (n > 2 && n <= 40 ? 50 + n : 0) + (f.result === "emergency" ? 45 + 45 * (n > 2) : 0); if (q > t) { t = q; k = i; } }); }
+    D.k = k; D.f = k < 0 ? null : F[k];
+    if (D.f) { D.W = D.f.end; D.why = [0, 0, 0, 0, 0, 0, 0]; D.f.tries.forEach(t => D.why[t.v]++); D.f.tries.forEach(t => build(t.p)); } else D.W = L.last;
+  }
+  return D;
+}
+const hits = e => Math.max(0, ...e.moves.filter(m => !m.ok).map(m => m.ahead + (m.openHit ? 0.5 : 0)));
+
+// ---------------------------------------------------------------------------
+// Drawing. Text is drawn at its real size, so a narrow page gets a narrower, taller picture instead of a scaled-down one.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f7f5ef", face: "#ffffff", ink: "#1f2328", muted: "#626974", line: "#d9d2c2", soft: "#efeade", accent: "#2b6cb0", ok: "#1f7a3d", warn: "#b83225",
+    earth: "#c8ab82", margin: "#b3946a", grid: "rgba(80,50,20,.20)", ahead: "#fffaf0", old: "#dcc6a2", em: "#ffd089", rail: "#5d3d20", railOld: "#a48660", bar: "#a48660",
+    ghost: "#d3e5f8", ghostLine: "#1f5c9c", bad: "#f4c0b8", badLine: "#a92a1e", way: "#a9cf96", wayInk: "#1d5a2e", pocket: "#ee9d8f", pocketInk: "#7d1a10", light: "rgba(255,240,140,.42)", lightLine: "#7a5a00", tag: "rgba(255,255,255,.94)", cart: "#b5342b", mole: "#4a4350" },
+  dark: { bg: "#1a1c22", face: "#22252d", ink: "#e6e8eb", muted: "#a7aeb8", line: "#3a404b", soft: "#2a2e37", accent: "#6fa8f0", ok: "#6bcb8d", warn: "#ff8a7d",
+    earth: "#40352a", margin: "#2b231b", grid: "rgba(255,230,190,.10)", ahead: "#dccaa2", old: "#75654d", em: "#f0ac4e", rail: "#4a2f15", railOld: "#40342a", bar: "#927d5d",
+    ghost: "#a9cdf5", ghostLine: "#8fc0ff", bad: "#d98a80", badLine: "#ff9488", way: "#4c7a4b", wayInk: "#d9f2d4", pocket: "#94402f", pocketInk: "#ffe0da", light: "rgba(255,226,120,.20)", lightLine: "#ffd866", tag: "rgba(20,22,28,.92)", cart: "#e0604f", mole: "#2c2833" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+function T(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function para(ctx, s, x, y, w, o) {      // a paragraph, wrapped to a width; returns the y under it
+  setFont(ctx, o.size || 12, o.bold);
+  const lh = o.lh || Math.round((o.size || 12) * 1.35);
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T(ctx, line, x, y + lh / 2, o); y += lh; line = word; setFont(ctx, o.size || 12, o.bold); } else line = next;
+  }
+  if (line) { T(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function box(ctx, x, y, w, h, fill, stroke, width, r, dash) {
+  ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, r == null ? 4 : r);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash); ctx.stroke(); }
+  ctx.restore();
+}
+function poly(ctx, pts, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.lineJoin = "round"; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke(); ctx.restore();
+}
+function dot(ctx, x, y, r, fill) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = fill; ctx.fill(); }
+function cross(ctx, x, y, r, colour, w) { seg(ctx, x - r, y - r, x + r, y + r, colour, w || 2); seg(ctx, x - r, y + r, x + r, y - r, colour, w || 2); }
+function tick(ctx, x, y, r, colour, w) { poly(ctx, [[x - r, y], [x - r * 0.25, y + r * 0.75], [x + r, y - r * 0.8]], colour, w || 2); }
+function head(ctx, x, y, d, r, colour) {                               // an arrowhead with its tip at (x, y)
+  const px = -DY[d], py = DX[d];
+  ctx.fillStyle = colour; ctx.beginPath(); ctx.moveTo(x, y);
+  ctx.lineTo(x - DX[d] * r * 1.5 + px * r, y - DY[d] * r * 1.5 + py * r); ctx.lineTo(x - DX[d] * r * 1.5 - px * r, y - DY[d] * r * 1.5 - py * r); ctx.closePath(); ctx.fill();
+}
+function hatch(ctx, x, y, w, h, colour, gap, width) {
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1;
+  ctx.beginPath(); for (let k = -h + gap / 2; k < w; k += gap) { ctx.moveTo(x + k, y + h); ctx.lineTo(x + k + h, y); } ctx.stroke(); ctx.restore();
+}
+function tag(ctx, pal, s, cx, cy, o) {                                 // a small label on the picture, kept inside [x0, x1]
+  o = o || {}; setFont(ctx, o.size || 11.5, true);
+  const w = ctx.measureText(s).width + 10, x = clamp(cx - w / 2, o.x0 == null ? 0 : o.x0, (o.x1 == null ? 9999 : o.x1) - w);
+  box(ctx, x, cy - 9, w, 18, pal.tag, o.line || null, 1.2, 5); T(ctx, s, x + 5, cy + 0.5, { size: o.size || 11.5, bold: true, color: o.color || pal.ink });
+}
+const plural = (n, word) => n.toLocaleString("en") + " " + word + (n === 1 ? "" : "s");
+const listOf = a => (a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]);
+const SIDE_IN = ["bottom", "left", "top", "right"], SIDE_OUT = ["top", "right", "bottom", "left"];     // the side a direction enters by and leaves by
+const WORD = ["up", "right", "down", "left"];
+
+// A room's empty tiles as rectangles [x0, y0, x1, y1]: from its entrance to its exit.
+function carve(c) {
+  const [a0, a1] = c.a, [b0, b1] = c.b, flat = c.din % 2 === 1, sw = r => (flat ? r : [r[1], r[0], r[3], r[2]]);     // sw: worked out for a sideways entry, then turned
+  const near = c.din === 1 || c.din === 2;                                                                            // enters at the low side
+  if (c.din === c.out) return [sw(near ? [0, a0, 7, a1] : [5, a0, 12, a1]), sw(near ? [5, b0, 12, b1] : [0, b0, 7, b1]), sw([5, Math.min(a0, b0), 7, Math.max(a1, b1)])];
+  const far = c.out === 1 || c.out === 2;                                                                             // leaves at the high side
+  return [sw(near ? [0, a0, b1, a1] : [b0, a0, 12, a1]), sw(far ? [b0, a0, b1, 12] : [b0, 0, b1, a1])];
+}
+function railOf(c) {                                                   // the line of the rails, in tiles
+  const a = (c.a[0] + c.a[1]) / 2, b = (c.b[0] + c.b[1]) / 2, pt = (d, side, v) => (d === 1 ? [side ? 12 : 0, v] : d === 3 ? [side ? 0 : 12, v] : d === 2 ? [v, side ? 12 : 0] : [v, side ? 0 : 12]);
+  const p = pt(c.din, 0, a), q = pt(c.out, 1, b), flat = c.din % 2 === 1;
+  return c.din === c.out ? (flat ? [p, [6, a], [6, b], q] : [p, [a, 6], [b, 6], q]) : [p, flat ? [b, a] : [a, b], q];
+}
+function drawRoom(ctx, c, x, y, s, fill, rail, o) {                    // o.arrow: an arrowhead; o.edge: an outline of the whole place
+  const u = s / TILES; ctx.fillStyle = fill;
+  for (const [x0, y0, x1, y1] of carve(c)) ctx.fillRect(x + x0 * u, y + y0 * u, (x1 - x0) * u, (y1 - y0) * u);
+  if (rail) {
+    const pts = railOf(c).map(([px, py]) => [x + px * u, y + py * u]);
+    poly(ctx, pts, rail, o && o.width || Math.max(1, s / 15));
+    if (o && o.arrow && s >= 12) { const e = pts[pts.length - 1]; head(ctx, e[0], e[1], c.out, Math.max(2.4, s * 0.13), rail); }
+  }
+}
+function drawCart(ctx, pal, x, y, s) {                                 // a mole in a cart with a lamp; (x, y) is the middle
+  const u = s / 22;
+  box(ctx, x - 9 * u, y - 11 * u, 18 * u, 21 * u, pal.tag, null, 0, 4 * u);
+  ctx.fillStyle = pal.mole === "#2c2833" ? "#a9a0b4" : pal.mole; ctx.beginPath(); ctx.ellipse(x - 1 * u, y - 3.5 * u, 5 * u, 5.5 * u, 0, 0, 7); ctx.fill();
+  dot(ctx, x + 4.6 * u, y - 2.6 * u, 1.7 * u, "#f29aa5"); dot(ctx, x + 1.4 * u, y - 5.4 * u, 1 * u, pal.tag);
+  box(ctx, x - 7.5 * u, y - 0.5 * u, 15 * u, 7 * u, pal.cart, null, 0, 1.6 * u);
+  dot(ctx, x - 4 * u, y + 7.4 * u, 2.1 * u, pal.ink); dot(ctx, x + 4 * u, y + 7.4 * u, 2.1 * u, pal.ink);
+}
+
+// The grid of rooms. G maps a world address to the picture.
+function gridAt(W, x, y, size) { const s = Math.floor(size / W.N), pad = Math.floor((size - s * W.N) / 2); return { W, s, x: x + pad, y, w: s * W.N, X: wx => x + pad + (wx - W.ox) * s, Y: wy => y + (wy - W.oy) * s }; }
+function drawGrid(ctx, pal, G, o) {
+  o = o || {};
+  const { W, s } = G, N = W.N, c = W.rooms[W.cur];
+  ctx.fillStyle = pal.margin; ctx.fillRect(G.x, G.y, G.w, G.w);
+  ctx.fillStyle = pal.earth; ctx.fillRect(G.x + BUFFER * s, G.y + BUFFER * s, G.w - 2 * BUFFER * s, G.w - 2 * BUFFER * s);
+  if (o.under) o.under();
+  for (let i = 1; i < N; i++) { ctx.fillStyle = pal.grid; ctx.fillRect(G.x + i * s, G.y, 1, G.w); ctx.fillRect(G.x, G.y + i * s, G.w, 1); }
+  ctx.save(); ctx.beginPath(); ctx.rect(G.x, G.y, G.w, G.w); ctx.clip();
+  const lx = G.X(c.x - SEE_X), ly = G.Y(c.y - SEE_Y), lw = (2 * SEE_X + 1) * s, lh = (2 * SEE_Y + 1) * s;
+  if (!o.noLight) { ctx.fillStyle = pal.light; ctx.fillRect(lx, ly, lw, lh); }
+  for (let gy = 0; gy < N; gy++) for (let gx = 0; gx < N; gx++) {
+    const i = W.g[gy * N + gx]; if (i < 0) continue;
+    const r = W.rooms[i], old = i < W.cur, x = G.x + gx * s, y = G.y + gy * s;
+    drawRoom(ctx, r, x, y, s, r.em && !old ? pal.em : old ? pal.old : pal.ahead, old ? pal.railOld : pal.rail, { arrow: !old && i !== W.cur });
+    if (r.em && s >= 14 && !o.plain) { box(ctx, x + 1, y + 1, s - 2, s - 2, null, old ? pal.railOld : pal.rail, 1, 2, [2, 2]); }
+  }
+  if (!o.noLight) box(ctx, lx + 0.5, ly + 0.5, lw - 1, lh - 1, null, pal.lightLine, 1.5, 3, [5, 3]);
+  if (o.over) o.over();
+  drawCart(ctx, pal, G.X(c.x) + s / 2, G.Y(c.y) + s / 2, Math.max(s, 14));
+  ctx.restore();
+  if (!o.noOpen) drawOpen(ctx, pal, G, W.open, o);
+  box(ctx, G.x + 0.5, G.y + 0.5, G.w - 1, G.w - 1, null, pal.railOld, 1, 0);
+}
+function drawOpen(ctx, pal, G, q, o) {                                 // the open room: a dashed frame and a plus
+  const { W, s } = G; if (!inGrid(W, q.x, q.y)) return;
+  const x = G.X(q.x), y = G.Y(q.y), col = o && o.openColor || pal.ok;
+  box(ctx, x + 1.5, y + 1.5, s - 3, s - 3, null, pal.tag, 4, 3); box(ctx, x + 1.5, y + 1.5, s - 3, s - 3, null, col, 2.2, 3, [4, 2.5]);
+  if (!(o && o.noPlus) && s >= 12) { seg(ctx, x + s * 0.3, y + s / 2, x + s * 0.7, y + s / 2, col, 2); seg(ctx, x + s / 2, y + s * 0.3, x + s / 2, y + s * 0.7, col, 2); }
+}
+// A label beside a place of the grid: of a few spots around it, the one that hides the fewest rooms.
+function label(ctx, pal, G, wx, wy, text, o) {
+  o = o || {}; setFont(ctx, 11.5, true);
+  const { W, s } = G, w = ctx.measureText(text).width + 10, cx = G.X(wx) + s / 2, cy = G.Y(wy) + s / 2, v = s / 2 + 12, h = s / 2 + w / 2 + 4, side = w / 2 - s / 2;
+  const full = new Set((o.avoid || []).map(c => c.x + "," + c.y));
+  let best = null, least = 1e9;
+  [[0, -v], [0, v], [h, 0], [-h, 0], [side, -v], [-side, -v], [side, v], [-side, v], [h, -v], [-h, -v], [h, v], [-h, v], [0, -v - s], [0, v + s]].forEach(([dx, dy], i) => {
+    const x = cx + dx - w / 2, y = cy + dy - 9; let cost = i * 0.12;
+    if (x < G.x + 2 || y < G.y + 2 || x + w > G.x + G.w - 2 || y + 18 > G.y + G.w - 2) cost += 60;
+    for (let gx = Math.floor((x - G.x) / s); gx <= Math.floor((x + w - G.x) / s); gx++) for (let gy = Math.floor((y - G.y) / s); gy <= Math.floor((y + 18 - G.y) / s); gy++) {
+      if (gx < 0 || gy < 0 || gx >= W.N || gy >= W.N) continue;
+      const r = W.g[gy * W.N + gx]; if (r === W.cur) cost += 8; else if (r > W.cur) cost += 3; else if (r >= 0) cost += 1; if (full.has(gx + W.ox + "," + (gy + W.oy))) cost += 4;
+    }
+    if (cost < least) { least = cost; best = [cx + dx, cy + dy]; }
+  });
+  tag(ctx, pal, text, best[0], best[1], { x0: G.x + 2, x1: G.x + G.w - 2, line: o.line, color: o.color });
+}
+const onGround = (W, p) => p.cells.map(c => ({ x: W.open.x + c.x, y: W.open.y + c.y }));
+function drawGhost(ctx, pal, G, p, badAt, o) {                         // a pathway laid on the open room, not built yet
+  const q = G.W.open, s = G.s; o = o || {};
+  for (const c of p.cells) {
+    const x = G.X(q.x + c.x), y = G.Y(q.y + c.y), bad = badAt(q.x + c.x, q.y + c.y);
+    if (!inGrid(G.W, q.x + c.x, q.y + c.y)) continue;
+    if (bad) { ctx.fillStyle = pal.bad; ctx.fillRect(x, y, s, s); } else { ctx.save(); ctx.globalAlpha = 0.45; ctx.fillStyle = pal.ghost; ctx.fillRect(x, y, s, s); ctx.restore(); }
+    drawRoom(ctx, c, x, y, s, bad ? pal.bad : pal.ghost, bad ? pal.badLine : pal.ghostLine === "#8fc0ff" ? "#123a66" : pal.ghostLine, { arrow: true });
+    if (bad) { hatch(ctx, x, y, s, s, pal.badLine, 5, 1); cross(ctx, x + s / 2, y + s / 2, s * 0.26, pal.tag, 5); cross(ctx, x + s / 2, y + s / 2, s * 0.26, pal.badLine, 2.4); }
+    box(ctx, x + 0.5, y + 0.5, s, s, null, bad ? pal.badLine : pal.ghostLine, 1.6, 1);
+  }
+}
+const newOpen = (W, p) => ({ x: W.open.x + p.ex, y: W.open.y + p.ey, d: p.out, s: p.b });
+
+// A pathway as a small shape: a thick line from a dot (the entrance) to an arrowhead (the exit).
+function drawShape(ctx, pal, p, x, y, w, h, colour, max) {
+  build(p);
+  let x0 = 0, x1 = 0, y0 = 0, y1 = 0; for (const c of p.cells) { x0 = Math.min(x0, c.x); x1 = Math.max(x1, c.x); y0 = Math.min(y0, c.y); y1 = Math.max(y1, c.y); }
+  const u = Math.min((w - 6) / (x1 - x0 + 1), (h - 6) / (y1 - y0 + 1), max || 7), ox = x + w / 2 - (x0 + x1) / 2 * u, oy = y + h / 2 - (y0 + y1) / 2 * u;
+  const L = p.cells[p.cells.length - 1], F = p.cells[0], r = Math.max(2.3, Math.min(3.2, u * 0.45));
+  const pts = [[ox - DX[F.din] * u / 2, oy - DY[F.din] * u / 2], ...p.cells.map(c => [ox + c.x * u, oy + c.y * u]), [ox + L.x * u + DX[L.out] * u * 0.3, oy + L.y * u + DY[L.out] * u * 0.3]];
+  poly(ctx, pts, colour, Math.max(1.6, u * 0.32));
+  dot(ctx, pts[0][0], pts[0][1], r * 0.85, colour); const e = pts[pts.length - 1]; head(ctx, e[0] + DX[L.out] * r, e[1] + DY[L.out] * r, L.out, r, colour);
+}
+let spots = [];                                                        // where the shapes of the list are drawn, so that a click can choose one
+// The pathways that reach a test, as shapes with a tick or a cross. note: a short text under each.
+function drawList(ctx, pal, rows, x, y, w, h, o) {
+  const n = rows.length; if (!n) return y;
+  const foot = o.note ? 13 : 0; let cell = 54;
+  while (cell > 23 && Math.ceil(n / Math.floor(w / cell)) * (cell + foot) > h) cell--;
+  const per = Math.floor(w / cell);
+  rows.forEach((r, i) => {
+    const X = x + (i % per) * cell, Y = y + Math.floor(i / per) * (cell + foot), bad = o.bad(r), on = i === o.on;
+    const small = cell < 38;                                           // too small for a mark: a frame for those that pass, the others faded
+    box(ctx, X + 1, Y + 1, cell - 2, cell - 2 + foot, on ? pal.soft : small && bad ? null : pal.face, on ? pal.accent : small && !bad ? pal.ok : pal.line, on ? 2.4 : small && !bad ? 2 : 1, 4);
+    ctx.save(); if (bad) ctx.globalAlpha = small ? 0.5 : 0.75; drawShape(ctx, pal, r.p, X + 1, Y + 1, cell - 2, cell - 2, bad ? pal.muted : pal.ink); ctx.restore();
+    if (!small) { if (bad) cross(ctx, X + cell - 8, Y + 8, 3.4, pal.warn, 1.8); else tick(ctx, X + cell - 8.5, Y + 8, 3.8, pal.ok, 1.8); }
+    if (o.note) T(ctx, o.note(r), X + cell / 2, Y + cell + 4, { size: 11, color: bad ? pal.warn : pal.ok, align: "center", bold: true, max: cell - 4 });
+    if (o.pick) spots.push({ x: X, y: Y, w: cell, h: cell + foot, c: i + 1 });
+  });
+  return y + Math.ceil(n / per) * (cell + foot);
+}
+const h1 = (ctx, pal, s, x, y, w) => { T(ctx, s, x, y + 8, { size: 13, bold: true, color: pal.ink, max: w }); return y + 20; };
+const say = (ctx, pal, s, x, y, w, o) => para(ctx, s, x, y, w, { size: 12, color: pal.muted, lh: 16, ...(o || {}) });
+function verdictLine(ctx, pal, ok, s, x, y, w) { if (ok) tick(ctx, x + 6, y + 8, 5, pal.ok, 2.4); else cross(ctx, x + 6, y + 8, 4.4, pal.warn, 2.4); return para(ctx, s, x + 18, y, w - 18, { size: 12.5, bold: true, color: ok ? pal.ok : pal.warn, lh: 16 }); }
+// How many pathways are left after each test, up to the one of this step
+const FUNNEL = ["list", "side", "gap", "space", "way", "light"];
+function funnel(ctx, pal, count, upto, x, y, w) {
+  const left = [count.reduce((a, b) => a + b, 0)]; left.push(left[0] - count[1]); left.push(left[1] - count[2]); left.push(left[2] - count[3] - count[4]); left.push(left[3] - count[5]); left.push(left[4] - count[6]);
+  const step = w / 6, H = 34;
+  T(ctx, "Left after each test", x, y + 6, { size: 11.5, bold: true, color: pal.ink });
+  left.forEach((v, i) => {
+    const X = x + i * step, on = i <= upto, h = Math.max(v ? 2 : 0, H * v / left[0]);
+    box(ctx, X + 2, y + 32 + H - (on ? h : 1), step - 6, on ? h : 1, on ? (i === upto ? pal.accent : pal.bar) : pal.line, null, 0, 1);
+    if (on) T(ctx, String(v), X + step / 2 - 1, y + 24 + H - h, { size: 11.5, bold: i === upto, color: pal.ink, align: "center" });
+    T(ctx, FUNNEL[i], X + step / 2 - 1, y + 41 + H, { size: 11, color: on ? pal.ink : pal.muted, align: "center" });
+  });
+  return y + 50 + H;
+}
+
+// ---------------------------------------------------------------------------
+// The pictures of the steps. Wide: the grid on the left, the details on the right. Narrow: one under the other.
+// ---------------------------------------------------------------------------
+const SIZE = 418;
+function frame(x, y, w, narrow, N) {                                      // places for the grid and for the details
+  return narrow ? { gx: x, gy: y, gs: w, x, y: y + Math.floor(w / N) * N + 12, w, h: 330 } : { gx: x, gy: y, gs: SIZE, x: x + SIZE + 14, y: y - 2, w: w - SIZE - 14, h: SIZE + 2 };
+}
+function mGrid(ctx, pal, D, P, x, y, w, narrow) {
+  const F = frame(x, y, w, narrow, D.W.N), W = D.W, G = gridAt(W, F.gx, F.gy, F.gs);
+  drawGrid(ctx, pal, G);
+  label(ctx, pal, G, W.open.x, W.open.y, "open room", { line: pal.ok });
+  const c = W.rooms[W.cur];
+  let Y = h1(ctx, pal, "Room " + (W.cur + 1) + " of the line, " + TILES + " × " + TILES + " tiles", F.x, F.y, F.w);
+  const s = narrow ? 144 : 156, u = s / TILES, X = F.x;
+  ctx.fillStyle = pal.earth; ctx.fillRect(X, Y, s, s); drawRoom(ctx, c, X, Y, s, pal.ahead, null);
+  for (let i = 0; i <= TILES; i++) { ctx.fillStyle = pal.grid; ctx.fillRect(X + i * u, Y, 1, s); ctx.fillRect(X, Y + i * u, s, 1); }
+  poly(ctx, railOf(c).map(([a, b]) => [X + a * u, Y + b * u]), pal.rail, 3);
+  { const e = railOf(c).pop(); head(ctx, X + e[0] * u, Y + e[1] * u, c.out, 7, pal.rail); }
+  const tx = X + s + 10, tw = F.x + F.w - tx; let ty = Y;
+  ty = say(ctx, pal, "In by the", tx, ty, tw); ty = say(ctx, pal, SIDE_IN[c.din], tx, ty, tw, { bold: true, color: pal.ink }) + 6;
+  ty = say(ctx, pal, "Out by the", tx, ty, tw); ty = say(ctx, pal, SIDE_OUT[c.out], tx, ty, tw, { bold: true, color: pal.ink }) + 6;
+  say(ctx, pal, "The rest is solid ground.", tx, ty, tw);
+  Y += s + 14;
+  Y = h1(ctx, pal, "On the grid of " + W.N + " × " + W.N + " rooms", F.x, Y, F.w) + 2;
+  let onGrid = 0, old = 0; for (const i of W.g) { if (i >= 0) onGrid++; if (i >= 0 && i < W.cur) old++; }
+  const row = (fn, t, b) => { ctx.save(); fn(F.x, Y); ctx.restore(); T(ctx, t, F.x + 40, Y + 9, { size: 12, color: pal.ink, max: F.w - 40 }); Y += b || 23; };
+  row((a, b) => { ctx.fillStyle = pal.ahead; ctx.fillRect(a, b, 32, 18); seg(ctx, a, b + 9, a + 26, b + 9, pal.rail, 1.5); head(ctx, a + 30, b + 9, 1, 3.4, pal.rail); box(ctx, a, b, 32, 18, null, pal.line, 1, 0); }, plural(W.n - 1 - W.cur, "room") + " still ahead");
+  row((a, b) => { ctx.fillStyle = pal.old; ctx.fillRect(a, b, 32, 18); seg(ctx, a, b + 9, a + 32, b + 9, pal.railOld, 1.5); }, plural(old, "old room") + ", behind the cart");
+  row((a, b) => { ctx.fillStyle = pal.earth; ctx.fillRect(a, b, 32, 18); box(ctx, a + 1, b + 1, 30, 16, null, pal.tag, 3.4, 3); box(ctx, a + 1, b + 1, 30, 16, null, pal.ok, 2.2, 3, [4, 2.5]); }, "the open room: build here");
+  row((a, b) => { ctx.fillStyle = pal.earth; ctx.fillRect(a, b, 32, 18); ctx.fillStyle = pal.light; ctx.fillRect(a, b, 32, 18); box(ctx, a + 0.5, b + 0.5, 31, 17, null, pal.lightLine, 1.5, 2, [5, 3]); }, "what the lamp lights: " + (2 * SEE_X + 1) + " × " + (2 * SEE_Y + 1) + " rooms");
+  row((a, b) => { ctx.fillStyle = pal.margin; ctx.fillRect(a, b, 32, 18); }, "the margin, " + BUFFER + " rooms wide");
+  if (narrow) return Y + 4;
+  T(ctx, (W.n - onGrid ? plural(W.n - onGrid, "older room") + (W.n - onGrid === 1 ? " is" : " are") + " gone" : "no room is gone yet"), F.x, Y + 12, { size: 12, color: pal.muted, max: F.w });
+  return Y;
+}
+function mStock(ctx, pal, D, P, x, y, w, narrow) {
+  const list = D.list, nameW = narrow ? 0 : 132, limit = narrow ? 1000 : 412;
+  const groups = MAKERS.map((m, k) => ({ m, k, list: list.filter(p => p.m === k) }));
+  const size = p => { let x0 = 0, x1 = 0, y0 = 0, y1 = 0; for (const c of p.cells) { x0 = Math.min(x0, c.x); x1 = Math.max(x1, c.x); y0 = Math.min(y0, c.y); y1 = Math.max(y1, c.y); } return { x0, y0, w: x1 - x0 + 1, h: y1 - y0 + 1 }; };
+  setFont(ctx, 11.5);
+  for (const g of groups) g.words = 34 + 14 * Math.ceil(ctx.measureText(g.m.text).width / (nameW - 22));      // the height of the words beside a row
+  const layout = s => {
+    let Y = y; const out = [];
+    for (const g of groups) {
+      const top = Y; if (narrow) Y += 20;
+      let X = x + nameW, line = [], tall = 0;
+      const flush = () => { for (const q of line) q.y = Y + (tall - q.b.h * s) / 2; Y += tall + 7; out.push(...line); line = []; tall = 0; X = x + nameW; };
+      for (const p of g.list) { const b = size(p); if (X + b.w * s > x + w && line.length) flush(); line.push({ p, b, x: X }); X += b.w * s + 8; tall = Math.max(tall, b.h * s); }
+      if (line.length) flush();
+      if (!narrow) Y = Math.max(Y, top + g.words);
+      g.top = top; g.bottom = Y; Y += narrow ? 6 : 8;
+    }
+    return { Y, out };
+  };
+  let s = narrow ? 10 : 16, L = layout(s);
+  while (L.Y - y > limit && s > 5) { s -= 0.25; L = layout(s); }
+  groups.forEach((g, i) => {
+    if (i) seg(ctx, x, g.top - (narrow ? 4 : 5), x + w, g.top - (narrow ? 4 : 5), pal.line, 1);
+    if (narrow) { const a = T(ctx, g.m.name, x, g.top + 8, { size: 12.5, bold: true, color: pal.ink }); T(ctx, g.m.text + " · " + g.list.length, x + a + 8, g.top + 8, { size: 12, color: pal.muted, max: w - a - 8 }); }
+    else { T(ctx, g.m.name, x, g.top + 9, { size: 13, bold: true, color: pal.ink }); const b = say(ctx, pal, g.m.text, x, g.top + 17, nameW - 14, { size: 11.5, lh: 14 }); T(ctx, String(g.list.length) + " in the list", x, b + 7, { size: 11.5, color: pal.ink }); }
+  });
+  for (const q of L.out) for (const c of q.p.cells) {
+    const X = q.x + (c.x - q.b.x0) * s, Y = q.y + (c.y - q.b.y0) * s;
+    ctx.fillStyle = pal.earth; ctx.fillRect(X, Y, s, s); drawRoom(ctx, c, X, Y, s, pal.ahead, pal.rail, { arrow: false, width: Math.max(1, s / 9) });
+    if (c === q.p.cells[q.p.cells.length - 1]) { const e = railOf(c).pop(); head(ctx, X + e[0] * s / 12 + DX[c.out] * 1.5, Y + e[1] * s / 12 + DY[c.out] * 1.5, c.out, Math.max(2.8, s * 0.26), pal.warn); }
+  }
+  return L.Y;
+}
+// Steps 3 to 7 share the grid of one decision.
+function mSide(ctx, pal, D, P, x, y, w, narrow) {
+  const F = frame(x, y, w, narrow, D.W.N), W = D.W, G = gridAt(W, F.gx, F.gy, F.gs), q = W.open, s = G.s, need = q.d;
+  drawGrid(ctx, pal, G, { noPlus: true });
+  if (inGrid(W, q.x, q.y)) {                                           // the side by which a pathway must come in
+    const cx = G.X(q.x) + s / 2, cy = G.Y(q.y) + s / 2; seg(ctx, cx - DX[need] * s * 0.62, cy - DY[need] * s * 0.62, cx + DX[need] * s * 0.1, cy + DY[need] * s * 0.1, pal.ok, 3); head(ctx, cx + DX[need] * s * 0.36, cy + DY[need] * s * 0.36, need, s * 0.24, pal.ok);
+  }
+  label(ctx, pal, G, q.x, q.y, "in by the " + SIDE_IN[need], { line: pal.ok });
+  let Y = h1(ctx, pal, D.sides[need] + " of " + D.dec.rows.length + " face the right way", F.x, F.y, F.w);
+  Y = say(ctx, pal, "Framed: the entrance fits. A dot marks the entrance, an arrowhead the exit.", F.x, Y, F.w) + 6;
+  const listH = 236;
+  Y = Math.max(Y + (narrow ? 0 : 200), drawList(ctx, pal, D.dec.rows, F.x, Y, F.w, listH, { bad: r => r.v === 1 })) + 8;
+  T(ctx, "Entrances of the whole list", F.x, Y + 7, { size: 12, bold: true, color: pal.ink }); Y += 18;
+  const top = Math.max(...D.sides, 1);
+  D.sides.forEach((v, d) => {
+    const on = d === need; T(ctx, SIDE_IN[d], F.x, Y + 8, { size: 12, color: on ? pal.ink : pal.muted, bold: on });
+    box(ctx, F.x + 54, Y + 2, Math.max(1, (F.w - 90) * v / top), 12, on ? pal.ok : pal.bar, null, 0, 2); T(ctx, String(v), F.x + 60 + (F.w - 90) * v / top, Y + 8.5, { size: 12, color: pal.ink, bold: on });
+    Y += 18;
+  });
+  return Y;
+}
+function pairOf(ctx, pal, last, first, x, y, w, h) {                   // two neighbouring rooms, tile by tile
+  const flat = first.din % 2 === 1, u = Math.floor(Math.min(flat ? w / 24 : (w - 60) / 12, flat ? h / 12 : h / 24)), s = u * TILES;
+  const W2 = flat ? 2 * s : s, H2 = flat ? s : 2 * s, X = Math.round(x + (w - W2) / 2), Y = Math.round(y);
+  const fwd = first.din === 1 || first.din === 2, A = fwd ? [X, Y] : flat ? [X + s, Y] : [X, Y + s], B = fwd ? (flat ? [X + s, Y] : [X, Y + s]) : [X, Y];
+  ctx.fillStyle = pal.earth; ctx.fillRect(X, Y, W2, H2);
+  drawRoom(ctx, last, A[0], A[1], s, pal.ahead, null); drawRoom(ctx, first, B[0], B[1], s, pal.ghost, null);
+  ctx.fillStyle = pal.grid; for (let i = 0; i <= W2 / u; i++) ctx.fillRect(X + i * u, Y, 1, H2); for (let i = 0; i <= H2 / u; i++) ctx.fillRect(X, Y + i * u, W2, 1);
+  const o0 = Math.max(last.b[0], first.a[0]), o1 = Math.min(last.b[1], first.a[1]), n = Math.max(0, o1 - o0), ok = n >= OVERLAP;
+  const bar = (a, b, side, colour, width) => (flat ? seg(ctx, X + s + side, Y + a * u, X + s + side, Y + b * u, colour, width) : seg(ctx, X + a * u, Y + s + side, X + b * u, Y + s + side, colour, width));
+  bar(0, 12, 0, pal.rail, 2); bar(last.b[0], last.b[1], fwd ? -3 : 3, pal.muted, 3); bar(first.a[0], first.a[1], fwd ? 3 : -3, pal.ghostLine, 3);
+  if (n) for (let i = o0; i < o1; i++) { const bx = flat ? X + s - u : X + i * u, by = flat ? Y + i * u : Y + s - u; box(ctx, bx + 1, by + 1, flat ? 2 * u - 1 : u - 1, flat ? u - 1 : 2 * u - 1, ok ? pal.way : pal.pocket, ok ? pal.wayInk : pal.pocketInk, 1.4, 2); }
+  return { bottom: Y + H2, n, ok, A, B, s, flat, X, Y, W2, H2 };
+}
+function mGap(ctx, pal, D, P, x, y, w, narrow) {
+  const F = frame(x, y, w, narrow, D.W.N), W = D.W, G = gridAt(W, F.gx, F.gy, F.gs), r = D.row, last = W.rooms[W.n - 1];
+  const bad = r && r.v === 2;
+  drawGrid(ctx, pal, G, { noOpen: !!r, over: () => { if (r) drawGhost(ctx, pal, G, r.p, () => false); } });
+  if (r) {                                                             // a ring around the border between the two rooms
+    const cx = G.X(W.open.x) + G.s / 2 - DX[r.p.d] * G.s / 2, cy = G.Y(W.open.y) + G.s / 2 - DY[r.p.d] * G.s / 2, R = G.s * 0.62;
+    ctx.save(); ctx.lineWidth = 5; ctx.strokeStyle = pal.tag; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke(); ctx.lineWidth = 2.6; ctx.strokeStyle = bad ? pal.badLine : pal.ok; ctx.stroke(); ctx.restore();
+  }
+  let Y = h1(ctx, pal, D.rows.length ? D.pass + " of " + D.rows.length + " openings meet" : "No pathway gets this far", F.x, F.y, F.w);
+  if (r) {
+    const flat = r.p.d % 2 === 1, hh = narrow ? (flat ? 170 : 200) : flat ? 196 : 176;
+    const q = pairOf(ctx, pal, last, r.p.cells[0], F.x, Y + 2, F.w, hh);
+    if (!flat) { T(ctx, "last room", q.X - 7, q.A[1] + q.s / 2, { size: 11.5, color: pal.ink, align: "right" }); T(ctx, "pathway", q.X - 7, q.B[1] + q.s / 2, { size: 11.5, color: pal.ink, align: "right" }); Y = q.bottom + 5; }
+    else { T(ctx, "last room", q.A[0] + q.s / 2, q.bottom + 10, { size: 11.5, color: pal.ink, align: "center" }); T(ctx, "pathway", q.B[0] + q.s / 2, q.bottom + 10, { size: 11.5, color: pal.ink, align: "center" }); Y = q.bottom + 20; }
+    Y = verdictLine(ctx, pal, q.ok, q.n ? plural(q.n, "tile") + (q.n === 1 ? " meets" : " meet") + (q.ok ? "" : ", 2 are needed") : "no tile meets, 2 are needed", F.x, Y, F.w) + 6;
+  }
+  const room = narrow ? 156 : F.y + F.h - 88 - Y;
+  const e = drawList(ctx, pal, D.rows, F.x, Y, F.w, room, { bad: q => q.v === 2, on: D.c, pick: true });
+  if (narrow) return funnel(ctx, pal, D.dec.count, 2, F.x, e + 8, F.w);
+  funnel(ctx, pal, D.dec.count, 2, F.x, F.y + F.h - 82, F.w); return Y;
+}
+// Where a pathway lies wrongly, in words: in the margin, over the tunnel that is still needed, or over old rooms in the light.
+function spaceParts(W, p) {
+  let edge = 0, need = 0, seen = 0;
+  for (const c of p.cells) { const X = W.open.x + c.x, Y = W.open.y + c.y; if (nearEdge(W, X, Y)) edge++; else if (taken(W, X, Y)) { if (roomAt(W, X, Y) >= W.cur) need++; else seen++; } }
+  return [edge ? plural(edge, "room") + " in the margin or outside the grid" : "", need ? plural(need, "room") + " over the tunnel that is still needed" : "", seen ? plural(seen, "room") + " over old tunnel in the light" : ""].filter(Boolean);
+}
+function mSpace(ctx, pal, D, P, x, y, w, narrow) {
+  const F = frame(x, y, w, narrow, D.W.N), W = D.W, G = gridAt(W, F.gx, F.gy, F.gs), r = D.row;
+  const bad = (X, Y) => nearEdge(W, X, Y) || taken(W, X, Y);
+  drawGrid(ctx, pal, G, { noOpen: !!r, over: () => { if (r) drawGhost(ctx, pal, G, r.p, bad); } });
+  const parts = r ? spaceParts(W, r.p) : [];
+  let Y = h1(ctx, pal, D.rows.length ? D.pass + " of " + D.rows.length + " have the space" : "No pathway gets this far", F.x, F.y, F.w) + 2;
+  if (r) Y = Math.max(Y + 34, verdictLine(ctx, pal, !parts.length, parts.length ? listOf(parts) : "all " + plural(r.p.cells.length, "room") + " on free ground", F.x, Y, F.w)) + 6;
+  const c = D.dec.count, rows = [["margin or outside", c[3]], ["over the tunnel", c[4]], ["pass", D.pass]], top = Math.max(1, ...rows.map(q => q[1]));
+  rows.forEach(([t, v], i) => { T(ctx, t, F.x, Y + 8, { size: 12, color: pal.ink, max: 140 }); box(ctx, F.x + 146, Y + 2, Math.max(v ? 1 : 0, (F.w - 172) * v / top), 12, i === 2 ? pal.ok : pal.warn, null, 0, 2); T(ctx, String(v), F.x + 151 + (F.w - 172) * v / top, Y + 8.5, { size: 12, bold: true, color: pal.ink }); Y += 18; });
+  Y += 8;
+  const e = drawList(ctx, pal, D.rows, F.x, Y, F.w, narrow ? 200 : F.y + F.h - 90 - Y, { bad: q => q.v === 3 || q.v === 4, on: D.c, pick: true });
+  if (narrow) return funnel(ctx, pal, c, 3, F.x, e + 8, F.w);
+  funnel(ctx, pal, c, 3, F.x, F.y + F.h - 82, F.w); return Y;
+}
+function drawFill(ctx, pal, G, f) {                             // the rooms that the search reaches
+  const N = G.W.N, s = G.s;
+  for (const i of f.cells) { ctx.fillStyle = f.ok ? pal.way : pal.pocket; ctx.fillRect(G.x + (i % N) * s, G.y + Math.floor(i / N) * s, s, s); if (!f.ok) hatch(ctx, G.x + (i % N) * s, G.y + Math.floor(i / N) * s, s, s, pal.pocketInk, 7, 0.8); }
+}
+function mWay(ctx, pal, D, P, x, y, w, narrow) {
+  const F = frame(x, y, w, narrow, D.W.N), W = D.W, G = gridAt(W, F.gx, F.gy, F.gs), r = D.row, f = D.fill, N = W.N, s = G.s;
+  drawGrid(ctx, pal, G, { noOpen: true, noLight: true, under: () => { if (f) drawFill(ctx, pal, G, f); }, over: () => { if (r) drawGhost(ctx, pal, G, r.p, () => false); } });
+  if (r) {
+    const q = newOpen(W, r.p);
+    if (f.ok) {
+      const pts = []; for (let i = f.exit; i >= 0; i = f.from[i]) pts.push([G.x + (i % N + 0.5) * s, G.y + (Math.floor(i / N) + 0.5) * s]);
+      pts.reverse(); poly(ctx, pts, pal.wayInk, 2.4, [2, 5]);
+      const e = f.exit, gx = e % N, gy = Math.floor(e / N), d = !gy ? 0 : gx === N - 1 ? 1 : gy === N - 1 ? 2 : 3, z = pts[pts.length - 1]; head(ctx, z[0] + DX[d] * s * 0.45, z[1] + DY[d] * s * 0.45, d, 6, pal.wayInk);
+      drawOpen(ctx, pal, G, q, {}); label(ctx, pal, G, q.x, q.y, "a way out", { line: pal.ok, color: pal.ok, avoid: onGround(W, r.p) });
+    } else {
+      drawOpen(ctx, pal, G, q, { openColor: pal.badLine });
+      if (inGrid(W, q.x, q.y)) label(ctx, pal, G, q.x, q.y, f.cells.length ? "pocket of " + f.cells.length : "blocked", { line: pal.warn, color: pal.warn, avoid: onGround(W, r.p).concat(f.cells.map(i => ({ x: W.ox + i % N, y: W.oy + Math.floor(i / N) }))) });
+    }
+  }
+  let Y = h1(ctx, pal, D.rows.length ? D.pass + " of " + D.rows.length + " leave a way out" : "No pathway gets this far", F.x, F.y, F.w) + 2;
+  if (r) Y = Math.max(Y + 50, verdictLine(ctx, pal, f.ok, f.ok ? "from the new end, the edge of the grid can be reached" : f.cells.length ? "it fits, but its new end opens into " + plural(f.cells.length, "free room") + ", shut in on all sides" : "it fits, but its exit leads straight into " + (inGrid(W, W.open.x + r.p.ex, W.open.y + r.p.ey) ? "the tunnel" : "the end of the grid"), F.x, Y, F.w)) + 4;
+  Y = say(ctx, pal, "Under each shape: “out”, or the number of free rooms in its pocket.", F.x, Y, F.w) + 6;
+  const e = drawList(ctx, pal, D.rows, F.x, Y, F.w, narrow ? 220 : F.y + F.h - 90 - Y, { bad: q => q.v === 5, on: D.c, pick: true, note: q => (q.v === 5 ? String(q.pocket) : "out") });
+  if (narrow) return funnel(ctx, pal, D.dec.count, 4, F.x, e + 8, F.w);
+  funnel(ctx, pal, D.dec.count, 4, F.x, F.y + F.h - 82, F.w); return Y;
+}
+function mLight(ctx, pal, D, P, x, y, w, narrow) {
+  const F = frame(x, y, w, narrow, D.W.N), W = D.W, G = gridAt(W, F.gx, F.gy, F.gs), r = D.row, dec = D.dec, first = dec.rows.find(q => !q.v);
+  const placed = r && r === first, inLight = (X, Y) => !dec.openLit && lit(W, X, Y);
+  drawGrid(ctx, pal, G, { noOpen: !!r, over: () => { if (r) drawGhost(ctx, pal, G, r.p, inLight); } });
+  if (r) { const q = newOpen(W, r.p); if (placed) { drawOpen(ctx, pal, G, q, {}); label(ctx, pal, G, q.x, q.y, "new open room", { line: pal.ok, avoid: onGround(W, r.p) }); } }
+  let Y = h1(ctx, pal, D.rows.length ? D.pass + " of " + D.rows.length + " stay out of the light" : "No pathway gets this far", F.x, F.y, F.w) + 2;
+  if (r) {
+    const n = r.p.cells.filter(c => inLight(W.open.x + c.x, W.open.y + c.y)).length;
+    Y = Math.max(Y + 34, verdictLine(ctx, pal, !n, n ? plural(n, "room") + " would appear in the lamp's light" : placed ? "the first in the list that passes every test: it is placed" : "it passes too, but another comes earlier in the list", F.x, Y, F.w)) + 6;
+  }
+  if (dec.openLit) Y = say(ctx, pal, "The open room itself is in the light, so this test is skipped.", F.x, Y, F.w) + 6;
+  const e = drawList(ctx, pal, D.rows, F.x, Y, F.w, narrow ? 220 : F.y + F.h - 90 - Y, { bad: q => q.v === 6, on: D.c, pick: true, note: q => (q.v === 6 ? "lit" : q === first ? "placed" : "later") });
+  if (narrow) return funnel(ctx, pal, dec.count, 5, F.x, e + 8, F.w);
+  funnel(ctx, pal, dec.count, 5, F.x, F.y + F.h - 82, F.w); return Y;
+}
+const LINE_WORD = m => (m.axis ? (m.line ? "bottom row" : "top row") : m.line ? "right-hand column" : "left-hand column");
+const moveDir = m => (m.axis ? (m.s > 0 ? 2 : 0) : m.s > 0 ? 1 : 3);     // the way the grid moves over the ground
+function mMove(ctx, pal, D, P, x, y, w, narrow) {
+  const F = frame(x, y, w, narrow, D.W.N), W = D.W, G = gridAt(W, F.gx, F.gy, F.gs), m = D.move, s = G.s, N = W.N, mid = (N - 1) / 2;
+  drawGrid(ctx, pal, G, { noLight: true, over: () => {
+    ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = pal.rail; ctx.lineWidth = 1.4; ctx.strokeRect(G.x + mid * s + 0.5, G.y + mid * s + 0.5, s, s); ctx.restore();
+    if (!m) return;
+    const X = m.axis ? G.x : G.x + m.line * s, Y = m.axis ? G.y + m.line * s : G.y, w2 = m.axis ? G.w : s, h2 = m.axis ? s : G.w, col = m.ok ? pal.ink : pal.badLine;
+    hatch(ctx, X, Y, w2, h2, col, 9, 1.1); box(ctx, X + 1.5, Y + 1.5, w2 - 3, h2 - 3, null, col, 2.4, 0);
+    if (!m.ok) for (let i = 0; i < N; i++) { const gx = m.axis ? i : m.line, gy = m.axis ? m.line : i; if (W.g[gy * N + gx] >= W.cur) { const cx = G.x + (gx + 0.5) * s, cy = G.y + (gy + 0.5) * s; cross(ctx, cx, cy, s * 0.28, pal.tag, 5); cross(ctx, cx, cy, s * 0.28, pal.badLine, 2.6); } }
+  } });
+  if (m) {                                                             // what the move would lose, and the way it goes
+    const d = moveDir(m), col = m.ok ? pal.accent : pal.warn, t = m.ok ? "falls off" : "still needed", t2 = m.ok ? "the grid moves " + WORD[d] : "no move " + WORD[d];
+    setFont(ctx, 11.5, true); const tw = ctx.measureText(t).width + 10;
+    const lx = m.axis ? G.x + G.w * 0.2 : m.line ? G.x + G.w - s - 5 - tw / 2 : G.x + s + 5 + tw / 2, ly = m.axis ? (m.line ? G.y + G.w - s - 12 : G.y + s + 12) : G.y + G.w * 0.2;
+    tag(ctx, pal, t, lx, ly, { line: m.ok ? pal.ink : pal.warn, color: m.ok ? pal.ink : pal.warn });
+    const ax = G.x + G.w - 40, ay = m.axis && m.line ? G.y + 46 : G.y + G.w - 46;                 // the arrow stands in a corner that the line leaves free
+    const cx = !m.axis && m.line ? G.x + 60 : ax - 20;
+    for (const [c, wd, k] of [[pal.tag, 12, 5], [col, 5.5, 0]]) { seg(ctx, cx - DX[d] * 22, ay - DY[d] * 22, cx + DX[d] * 10, ay + DY[d] * 10, c, wd); head(ctx, cx + DX[d] * (26 + k), ay + DY[d] * (26 + k), d, k ? 15 : 10.5, c); }
+    if (!m.ok) { cross(ctx, cx - DX[d] * 6, ay - DY[d] * 6, 11, pal.tag, 7); cross(ctx, cx - DX[d] * 6, ay - DY[d] * 6, 11, pal.badLine, 3.4); }
+    tag(ctx, pal, t2, cx, m.axis && m.line ? ay + 42 : ay - 38, { x0: G.x + 4, x1: G.x + G.w - 4, line: col });
+  }
+  const A = D.e.after; let Y = h1(ctx, pal, m ? (D.e.moves.every(q => q.ok) ? "After the move" : D.e.moves.some(q => q.ok) ? "After what is allowed" : "No move: nothing changes") : "Nothing to move", F.x, F.y, F.w);
+  const G2 = gridAt(A, F.x, Y, narrow ? 250 : F.w); drawGrid(ctx, pal, G2, { noLight: true, noPlus: true, plain: true, over: () => { ctx.save(); ctx.setLineDash([2, 2]); ctx.strokeStyle = pal.rail; ctx.strokeRect(G2.x + mid * G2.s + 0.5, G2.y + mid * G2.s + 0.5, G2.s, G2.s); ctx.restore(); } });
+  Y = G2.y + G2.w + 8;
+  if (m) Y = verdictLine(ctx, pal, m.ok, m.ok ? (m.old ? plural(m.old, "old room") + (m.old === 1 ? " is" : " are") + " forgotten" : "the " + LINE_WORD(m) + " was empty") : "the " + LINE_WORD(m) + " holds " + listOf([m.ahead ? plural(m.ahead, "needed room") : "", m.openHit ? "the open room" : ""].filter(Boolean)), F.x, Y, F.w) + 8;
+  let onGrid = 0; for (const i of A.g) if (i >= 0) onGrid++;
+  const rows = [["Rooms built so far", A.n], ["on the grid", onGrid], ["forgotten or built over", A.n - onGrid], ["Moves so far", D.moved]];
+  for (const [t, v] of rows) { T(ctx, t, F.x, Y + 8, { size: 12, color: pal.muted, max: F.w - 50 }); T(ctx, String(v), F.x + F.w, Y + 8, { size: 12, bold: true, color: pal.ink, align: "right" }); Y += 17; }
+  return Y;
+}
+function mNone(ctx, pal, D, P, x, y, w, narrow) {
+  const F = frame(x, y, w, narrow, D.W.N), W = D.W, G = gridAt(W, F.gx, F.gy, F.gs), f = D.f, s = G.s, em = f && f.result === "emergency";
+  drawGrid(ctx, pal, G, { noOpen: !!f, over: () => {
+    if (!f) return;
+    if (!em) drawGhost(ctx, pal, G, f.p, () => false);
+    else { const c = { din: f.p.d, out: f.p.out, a: WIDE, b: WIDE }, X = G.X(W.open.x), Y = G.Y(W.open.y); drawRoom(ctx, c, X, Y, s, pal.em, pal.rail, { arrow: true }); box(ctx, X + 1, Y + 1, s - 2, s - 2, null, pal.warn, 2.4, 2); }
+  } });
+  if (f) label(ctx, pal, G, W.open.x, W.open.y, em ? "emergency room" : "fits at last", { line: em ? pal.warn : pal.accent, avoid: em ? [] : onGround(W, f.p) });
+  let Y = h1(ctx, pal, f ? "The list failed. New tries:" : "The list never fails in this run", F.x, F.y, F.w);
+  if (f) {
+    const cap = 40, tries = f.tries, shown = tries.length > cap ? tries.slice(-cap) : tries;
+    if (tries.length > cap) { T(ctx, "the last " + cap + " of " + tries.length + " tries", F.x, Y + 6, { size: 11.5, color: pal.muted }); Y += 15; }
+    if (tries.length) Y = drawList(ctx, pal, shown, F.x, Y, F.w, narrow ? 130 : 112, { bad: t => t.v !== 0, on: shown.findIndex(t => !t.v) }) + 5;
+    const why = [["side", D.why[1]], ["gap", D.why[2]], ["space", D.why[3] + D.why[4]], ["way", D.why[5]], ["light", D.why[6]]].filter(q => q[1]).map(q => q[0] + " " + q[1]);
+    if (why.length) Y = say(ctx, pal, "Failed: " + why.join(", "), F.x, Y, F.w, { size: 11.5, lh: 15 }) + 4;
+    Y = verdictLine(ctx, pal, !em, em ? (tries.length ? "none in " + plural(tries.length, "try").replace("trys", "tries") : "no time for a try") + ", and the open room is in the light" : "try " + tries.length + " fits and is placed", F.x, Y, F.w) + 8;
+  }
+  if (!narrow) Y = Math.max(Y, F.y + 205);
+  Y = h1(ctx, pal, "The 12 emergency rooms", F.x, Y, F.w);
+  const c = Math.min(38, Math.floor((F.w - 10) / 6)), need = f ? W.open.d : -1;
+  for (let d = 0; d < 4; d++) for (let k = 0; k < 3; k++) {           // four entrances by three exits
+    const out = (d + 3 + k) & 3, X = F.x + (d % 2) * (3 * c + 10) + k * c, Yk = Y + Math.floor(d / 2) * (c + 6), used = em && f.p.d === d && f.p.out === out;
+    ctx.save(); if (f && d !== need) ctx.globalAlpha = 0.5;
+    ctx.fillStyle = pal.earth; ctx.fillRect(X, Yk, c - 3, c - 3); drawRoom(ctx, { din: d, out, a: WIDE, b: WIDE }, X, Yk, c - 3, pal.em, pal.rail, { arrow: true, width: 2 }); ctx.restore();
+    if (used) box(ctx, X - 1, Yk - 1, c - 1, c - 1, null, pal.warn, 3, 3); else if (d === need) box(ctx, X, Yk, c - 3, c - 3, null, pal.ok, 2, 2);
+  }
+  Y += 2 * (c + 6) + 4;
+  const st = D.stats; Y = say(ctx, pal, "In " + RUNS + " runs of this seed, up to " + MAX_ROOMS + " rooms each: " + (st.emerg ? "one emergency room in every " + Math.round(st.rooms / st.emerg).toLocaleString("en") + " rooms, and " + st.emergRuns + " runs needed one." : "no emergency room was needed."), F.x, Y, F.w, { color: pal.ink });
+  return Y;
+}
+const LOOK_NAME = ["No test", "Next place only", "Way-out test"], LOOK_COL = pal => [pal.warn, pal.muted, pal.accent], LOOK_DASH = [null, [6, 4], null];
+function mBoth(ctx, pal, D, P, x, y, w, narrow) {
+  const gap = narrow ? 8 : 14, gs = narrow ? Math.floor((w - gap) / 2) : 234;
+  let bottom = 0;
+  [[D.A, 2], [D.B, D.looks]].forEach(([R, look], i) => {
+    const X = x + i * (gs + gap); let Y = y;
+    T(ctx, look === 2 ? "With the way-out test" : look ? "Looks at the next place only" : "Without the test", X, Y + 6, { size: narrow ? 11.5 : 13, bold: true, color: LOOK_COL(pal)[look] === pal.muted ? pal.ink : LOOK_COL(pal)[look], max: gs });
+    Y += 17;
+    if (R.stuck) cross(ctx, X + 6, Y + 6, 4.2, pal.warn, 2.2); else tick(ctx, X + 6, Y + 6, 4.6, pal.ok, 2.2);
+    T(ctx, R.stuck ? "stuck in room " + R.len : "still going at room " + R.len, X + 16, Y + 6.5, { size: 12, color: pal.ink, max: gs - 16 });
+    Y += 16;
+    const W = R.log.last, G = gridAt(W, X, Y, gs);
+    drawGrid(ctx, pal, G, { plain: true, noPlus: true, noOpen: R.stuck });
+    if (R.stuck) { const q = W.open; if (inGrid(W, q.x, q.y)) { const cx = G.X(q.x) + G.s / 2, cy = G.Y(q.y) + G.s / 2; cross(ctx, cx, cy, 7, pal.tag, 7); cross(ctx, cx, cy, 7, pal.badLine, 3.4); label(ctx, pal, G, q.x, q.y, "no way on", { line: pal.warn, color: pal.warn }); } }
+    bottom = Y + G.w;
+  });
+  // the share of runs still going after each room
+  const st = D.stats, cx = narrow ? x : x + 2 * (gs + gap), cw = narrow ? w : x + w - cx, cy = narrow ? bottom + 14 : y;
+  let Y = h1(ctx, pal, "Runs still going, of " + RUNS, cx, cy - 2, cw);
+  const px = cx + 26, pw = cw - 30, py = Y + 8, ph = narrow ? 150 : 214, X = v => px + pw * v / MAX_ROOMS, V = v => py + ph * (1 - v / RUNS);
+  for (const v of [0, 50, 100, 150, 200]) { seg(ctx, px, V(v), px + pw, V(v), pal.line, 1); T(ctx, String(v), px - 5, V(v), { size: 11, color: pal.muted, align: "right" }); }
+  for (const v of [0, 100, 200]) T(ctx, String(v), X(v), py + ph + 11, { size: 11, color: pal.muted, align: v === 200 ? "right" : "center" });
+  T(ctx, "rooms", X(50), py + ph + 11, { size: 11, color: pal.muted, align: "center" });
+  for (const l of [1, 0, 2]) {
+    const ends = st[l].ends, pts = [[X(0), V(RUNS)]]; ends.forEach((e, i) => { pts.push([X(e), V(RUNS - i)], [X(e), V(RUNS - i - 1)]); }); pts.push([X(MAX_ROOMS), V(RUNS - ends.length)]);
+    poly(ctx, pts, LOOK_COL(pal)[l], 2.4, LOOK_DASH[l]);
+  }
+  for (const [R, l] of [[D.A, 2], [D.B, D.looks]]) if (R.stuck) { const e = X(R.len), v = V(RUNS - st[l].ends.filter(q => q < R.len).length); cross(ctx, e, v, 5, pal.bg, 5); cross(ctx, e, v, 5, pal.ink, 2.2); }
+  // the counts under the pictures
+  Y = narrow ? py + ph + 26 : y + 33 + gs + 14;
+  const cols = narrow ? [0, 0.40, 0.68] : [0, 0.40, 0.66], th = ["Before a pathway is placed", "stuck, of " + RUNS + " runs", "emergency rooms"];
+  if (!narrow) th.forEach((t, i) => T(ctx, t, x + w * cols[i], Y + 7, { size: 12, color: pal.muted })); else { T(ctx, "stuck", x + w * cols[1], Y + 7, { size: 12, color: pal.muted }); T(ctx, "emergency rooms", x + w * cols[2], Y + 7, { size: 12, color: pal.muted, max: w * 0.32 }); }
+  Y += 19;
+  const long = narrow ? ["no test", "next place only", "way-out test"] : ["nothing is checked beyond it", "the next place must be free", "there must be a way to the edge"];
+  for (const l of [0, 1, 2]) {
+    seg(ctx, x, Y - 1, x + w, Y - 1, pal.line, 1); const on = l === 2 || l === D.looks;
+    seg(ctx, x + 1, Y + 11, x + 19, Y + 11, LOOK_COL(pal)[l], 3, LOOK_DASH[l] ? [5, 3] : null);
+    T(ctx, long[l], x + 26, Y + 11, { size: 12.5, bold: on, color: pal.ink, max: w * cols[1] - 30 });
+    const bx = x + w * cols[1], bw = narrow ? 60 : 130; if (st[l].stuck) box(ctx, bx, Y + 5, bw * st[l].stuck / RUNS, 12, LOOK_COL(pal)[l], null, 0, 2); T(ctx, String(st[l].stuck), bx + bw * st[l].stuck / RUNS + (st[l].stuck ? 5 : 0), Y + 11.5, { size: 12.5, bold: true, color: pal.ink });
+    T(ctx, st[l].emerg + (narrow ? "" : " in " + st[l].rooms.toLocaleString("en") + " rooms"), x + w * cols[2], Y + 11.5, { size: 12.5, color: pal.ink });
+    Y += 23;
+  }
+  if (!narrow) T(ctx, "Each run ends after " + MAX_ROOMS + " rooms.", x, Y + 9, { size: 11.5, color: pal.muted });
+  return Y + 4;
+}
+const MAIN = [mGrid, mStock, mSide, mGap, mSpace, mWay, mLight, mMove, mNone, mBoth];
+const WIDE_H = 450;
+function draw(canvas, P, o) {
+  const t1 = performance.now(), pal = palette(), narrow = !!o.narrow, width = narrow ? 372 : 700, s = P.step, D = derive(P), pad = narrow ? 6 : 10;
+  const go = ctx => {
+    spots = [];
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const what = "Seed “" + P.seed + "” · run " + P.run + (s === S.GRID ? " · room " + D.room : D.n ? " · decision " + D.n : s === S.MOVE ? " · entering room " + D.at : "");
+    T(ctx, what, pad, 13, { size: 12, bold: true, color: pal.ink, max: width * 0.72 });
+    T(ctx, "step " + (s + 1) + " of " + STEPS.length, width - pad, 13, { size: 12, color: pal.muted, align: "right", max: width * 0.26 });
+    return MAIN[s](ctx, pal, D, P, pad, 27, width - 2 * pad, narrow);
+  };
+  canvas.width = width; canvas.height = narrow ? 1700 : WIDE_H;
+  const height = go(canvas.getContext("2d"));
+  if (narrow) { canvas.height = Math.ceil(clamp(height + 8, 200, 1700)); go(canvas.getContext("2d")); }   // measured once, then drawn at its own height
+  return { D, ms: performance.now() - t1, bottom: height };
+}
+function drawMini(canvas, P, k) {                                      // a whole run drawn as a line, nothing forgotten
+  const pal = palette(), ctx = (canvas.width = 300, canvas.height = 190, canvas.getContext("2d")), shared = [];
+  const A = run(baseOf(P.seed, k), opts(P, 2, false), shared), B = run(baseOf(P.seed, k), opts(P, 0, false), shared);
+  const pts = R => R.W.rooms.slice(0, R.len).map(r => [r.x, r.y]), a = pts(A), b = pts(B), all = a.concat(b);
+  const x0 = Math.min(...all.map(p => p[0])), x1 = Math.max(...all.map(p => p[0])), y0 = Math.min(...all.map(p => p[1])), y1 = Math.max(...all.map(p => p[1]));
+  const u = Math.min(276 / (x1 - x0 + 1), 166 / (y1 - y0 + 1), 9), f = p => [150 + (p[0] - (x0 + x1) / 2) * u, 95 + (p[1] - (y0 + y1) / 2) * u];
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 300, 190);
+  poly(ctx, a.map(f), pal.accent, Math.max(1.6, u * 0.42)); poly(ctx, b.map(f), pal.warn, Math.max(1.3, u * 0.24));
+  dot(ctx, ...f(a[0]), 4, pal.ink); if (B.stuck) cross(ctx, ...f(b[b.length - 1]), 6, pal.warn, 3);
+  return { A, B };
+}
+
+// ---------------------------------------------------------------------------
+// The words of each step: [button, title, full text, caption]. All numbers come from the state shown.
+// ---------------------------------------------------------------------------
+const NOBODY = "At this decision no pathway of the list gets as far as this test. Move the decision to see one that does.";
+const through = P => (P.old ? "rooms that were never used and through old rooms" : "rooms that were never used");
+const offBy = D => { const m = D.move, c = D.W.rooms[D.W.cur], mid = (D.W.N - 1) / 2, v = m.axis ? c.y - D.W.oy - mid : c.x - D.W.ox - mid; return plural(Math.abs(v), "room") + " " + (m.axis ? (v > 0 ? "below" : "above") : v > 0 ? "to the right of" : "to the left of") + " the middle"; };
+const holds = m => listOf([m.ahead ? plural(m.ahead, "room") + " the cart still has to pass" : "", m.openHit ? "the open room" : ""].filter(Boolean));
+const STEPS = [
+  ["Grid", () => "A small grid for an endless line",
+    (D, P) => "The mole's railway runs through solid ground on a grid of " + P.grid + " × " + P.grid + " rooms, each of 12 × 12 tiles. The cart is in room " + D.room + " of the line, and " + plural(D.W.n - 1 - D.W.cur, "room") + (D.W.n - 1 - D.W.cur === 1 ? " is" : " are") + " ready ahead of it. At the open room the next piece must be built before the cart gets there. The line is one-way, so rooms behind the cart can be forgotten.",
+    D => "The cart is in room " + D.room + ". The next piece goes to the open room, " + plural(D.W.n - D.W.cur, "room") + " further on."],
+  ["List", () => "Pieces made in advance",
+    (D, P) => "Before the cart leaves, five small programs make " + P.stock + " pathways and keep them in a list apart from the grid. A pathway is one or more rooms with one entrance and one exit. Each program makes one type, and a few random choices set its direction, its length and its openings. When a pathway is used, a new one takes its place in the list.",
+    (D, P) => "Five small programs make " + P.stock + " pathways before the cart leaves. The arrowhead is the exit."],
+  ["Side", () => "Test 1: the right side",
+    D => "The tunnel leaves its last room by the " + SIDE_OUT[D.W.open.d] + ", so the next pathway must be entered by the " + SIDE_IN[D.W.open.d] + ". That rules out " + D.dec.count[1] + " of the " + D.dec.rows.length + " pathways in the list. Comparing two directions costs almost nothing, so this test comes before the dearer ones.",
+    D => "The next piece must be entered by the " + SIDE_IN[D.W.open.d] + ", which rules out " + D.dec.count[1] + " of " + D.dec.rows.length + " pathways at once."],
+  ["Openings", () => "Test 2: the openings meet",
+    D => (!D.row ? NOBODY : "Two rooms can face each other and still have solid ground between them. At least 2 empty tiles of the last room must lie against empty tiles of the pathway. In this pair " + meetWord(D) + ", so the pathway " + (D.row.v === 2 ? "is refused" : "passes") + ". Of the " + plural(D.rows.length, "pathway") + " with the right side, " + (D.rows.length - D.pass) + " fail here."),
+    D => (!D.row ? NOBODY : "In this pair " + meetWord(D) + " and at least 2 are needed: the pathway " + (D.row.v === 2 ? "is refused." : "passes."))],
+  ["Space", () => "Tests 3 and 4: there is space",
+    D => (!D.row ? NOBODY : "Every room of a pathway must lie on the grid and outside its margin of 2 rooms. None may cover the cart's room or a room still ahead. Old rooms may be built over, except in the lamp's light. This pathway " + spaceWord(D) + ". Of the " + plural(D.rows.length, "pathway") + " that got this far, " + (D.rows.length - D.pass) + " fail here."),
+    D => (!D.row ? NOBODY : "This pathway " + spaceWord(D) + ".")],
+  ["Way out", () => "Test 5: there must be a way out",
+    (D, P) => (!D.row ? NOBODY : (D.fill.ok ? "This pathway fits, and from its new end the search reaches the edge of the grid, so it passes. One that ends in a pocket is refused, however well it fits. "
+      : D.fill.cells.length ? "This pathway fits, but from its new end only " + plural(D.fill.cells.length, "free room") + " can be reached, and none lies at the edge of the grid. Soon nothing more would fit there, so it is refused. "
+        : "This pathway fits, but its exit leads straight into a place that is taken, so it is refused. ")
+      + "The article asks for a possible path to the edge and doesn't say how it is searched for. Here a flood fill spreads through " + through(P) + "."),
+    D => (!D.row ? NOBODY : D.fill.ok ? "This pathway passes: from its new end the search reaches the edge of the grid." : D.fill.cells.length ? "This pathway fits, but it would lead into a pocket of " + plural(D.fill.cells.length, "free room") + ", so it is refused." : "This pathway fits, but its exit is blocked, so it is refused.")],
+  ["Light", () => "Test 6: out of sight, then placed",
+    D => (D.dec.openLit ? "New rooms should not appear where the mole can see them. But here the open room itself is in the lamp's light, so there is no choice and the test is skipped. "
+      : "New rooms should not appear where the mole can see them, so a pathway with a room in the lamp's light is refused: " + (D.rows.length - D.pass) + " of " + D.rows.length + " here. ")
+      + (D.dec.count[0] ? "The first pathway in the list that passes every test is placed, and the open room moves to its end." : "No pathway is left at this decision, so a new one must be made (step 9)."),
+    D => (!D.row ? NOBODY : D.dec.count[0] ? "The first pathway in the list that passes every test is placed, and the open room moves on." : "Nothing in the list passes every test at this decision, so new pathways are needed.")],
+  ["Move", D => (D.move && !D.move.ok ? "A move of the grid that is refused" : "The grid moves with the cart"),
+    D => (!D.move ? "The cart has entered room " + D.at + " and stands in the middle of the grid, so nothing moves."
+      : D.move.ok ? "The cart has entered room " + D.at + ", " + offBy(D) + ". So the grid moves one room " + WORD[moveDir(D.move)] + " to bring it back. The " + LINE_WORD(D.move) + " falls off with " + (D.move.old ? plural(D.move.old, "old room") : "nothing in it") + ", and a new, solid line appears on the other side. A move is refused if a room still ahead or the open room would fall off."
+        : "The cart has entered room " + D.at + ", " + offBy(D) + ". To bring it back, the grid would move one room " + WORD[moveDir(D.move)] + ", and the " + LINE_WORD(D.move) + " would fall off. It holds " + holds(D.move) + ", so the move is refused. The grid tries again when the cart enters the next room."),
+    D => (!D.move ? "The cart stands in the middle, so nothing moves." : D.move.ok ? "The grid moves " + WORD[moveDir(D.move)] + ", and the " + LINE_WORD(D.move) + " falls off with " + (D.move.old ? plural(D.move.old, "old room") : "nothing in it") + "." : "Not allowed: the " + LINE_WORD(D.move) + " holds " + holds(D.move) + ".")],
+  ["Nothing fits", () => "Nothing fits: one new try per tick",
+    (D, P) => (!D.f ? "In this run the list always had a pathway that fits. Try a smaller grid or a shorter list." : "At this open room all " + P.stock + " pathways of the list failed. The generator then makes and tests one new pathway per tick, because more would slow the game down. "
+      + (D.f.result === "emergency" ? "Here the open room came into the lamp's light first. So one of 12 emergency rooms, made in advance for every pair of entrance and exit, is placed at once." : "Here try " + D.f.tries.length + " fits. If the open room comes into the lamp's light first, one of 12 emergency rooms is placed, one for every pair of entrance and exit.")),
+    D => (!D.f ? "In this run the list always had a pathway that fits." : D.f.result === "emergency" ? "The list failed, " + (D.f.tries.length ? "so did " + plural(D.f.tries.length, "new pathway") : "there was no time for a try") + ", and an emergency room fills the gap." : "The whole list failed, and new pathway number " + D.f.tries.length + " fits.")],
+  ["With and without", () => "The same run with and without the test",
+    (D, P) => "Both runs draw the same pathways in the same order. A run is stuck when the cart stands in the last room and nothing can be placed. In " + RUNS + " runs of up to " + MAX_ROOMS + " rooms, " + D.stats[2].stuck + " get stuck with the way-out test" + (P.old ? ", which counts old rooms as free here," : "") + " and " + D.stats[0].stuck + " without it. A check of the next place only leaves " + D.stats[1].stuck + ".",
+    D => "Of " + RUNS + " runs, " + D.stats[2].stuck + " get stuck with the way-out test, " + D.stats[1].stuck + " with a look at the next place only, and " + D.stats[0].stuck + " without a test."],
+];
+function meetWord(D) { const n = Math.max(0, overlap(D.row.p.a, D.W.open.s)); return n === 0 ? "no tile meets" : n + (n === 1 ? " tile meets" : " tiles meet"); }
+function spaceWord(D) {
+  const q = spaceParts(D.W, D.row.p);
+  return q.length ? "has " + listOf(q) + ", so it is refused" : "lies on free ground and passes";
+}
+
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0
+
+// ---------------------------------------------------------------------------
+// Side panel: legend and inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag_, text, cls) { const e = document.createElement(tag_); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 56; c.height = 36; c.style.width = "28px"; c.style.height = "18px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2);
+  draw_(ctx, pal);
+  li.append(c, el("span", text));
+  return li;
+}
+function renderSide(D) {
+  const box_ = $("side"), s = state.step, P = state;
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend"), add = (fn, text) => lg.append(legendItem(fn, text));
+  const plain = (colour, rail, arrow) => (ctx, pal) => { ctx.fillStyle = pal.earth; ctx.fillRect(0, 0, 28, 18); ctx.fillStyle = pal[colour]; ctx.fillRect(0, 4, 28, 10); if (rail) seg(ctx, 0, 9, 22, 9, pal[rail], 1.5); if (arrow) head(ctx, 26, 9, 1, 3, pal[rail]); };
+  if (s !== S.STOCK) {
+    add(plain("ahead", "rail", true), "Room ahead, with the way it is crossed"); add(plain("old", "railOld"), "Old room"); add((ctx, pal) => drawCart(ctx, pal, 14, 9.5, 17), "The cart");
+    if (s !== S.NONE) add((ctx, pal) => { ctx.fillStyle = pal.earth; ctx.fillRect(5, 0, 18, 18); box(ctx, 6.5, 1.5, 15, 15, null, pal.tag, 3, 2); box(ctx, 6.5, 1.5, 15, 15, null, pal.ok, 2, 2, [4, 2.5]); }, "The open room");
+    if (s < S.WAY || s === S.LIGHT || s === S.NONE) add((ctx, pal) => { ctx.fillStyle = pal.earth; ctx.fillRect(0, 0, 28, 18); ctx.fillStyle = pal.light; ctx.fillRect(0, 0, 28, 18); box(ctx, 1, 1, 26, 16, null, pal.lightLine, 1.5, 2, [5, 3]); }, "In the lamp's light");
+    add((ctx, pal) => { ctx.fillStyle = pal.margin; ctx.fillRect(0, 0, 28, 18); }, "The margin");
+  }
+  if (s === S.STOCK) { add((ctx, pal) => { plain("ahead", "rail")(ctx, pal); head(ctx, 27, 9, 1, 4, pal.warn); }, "A room, and the exit of a pathway"); }
+  if (s >= S.GAP && s <= S.LIGHT || s === S.NONE) add(plain("ghost", "ghostLine", true), "The pathway being tested");
+  if (s === S.SPACE || s === S.LIGHT) add((ctx, pal) => { ctx.fillStyle = pal.bad; ctx.fillRect(5, 0, 18, 18); hatch(ctx, 5, 0, 18, 18, pal.badLine, 5, 1); cross(ctx, 14, 9, 5, pal.badLine, 2.2); }, "A room that isn't allowed");
+  if (s === S.WAY) { add((ctx, pal) => { ctx.fillStyle = pal.way; ctx.fillRect(0, 0, 28, 18); poly(ctx, [[2, 9], [26, 9]], pal.wayInk, 2, [2, 4]); }, "Reached by the search, and a way to the edge"); add((ctx, pal) => { ctx.fillStyle = pal.pocket; ctx.fillRect(0, 0, 28, 18); hatch(ctx, 0, 0, 28, 18, pal.pocketInk, 6, 0.8); }, "A pocket"); }
+  if (s === S.MOVE) add((ctx, pal) => { ctx.fillStyle = pal.earth; ctx.fillRect(5, 0, 18, 18); hatch(ctx, 5, 0, 18, 18, pal.ink, 7, 1); box(ctx, 6, 1, 16, 16, null, pal.ink, 2, 0); }, "The line that would fall off");
+  if (s === S.NONE || s === S.BOTH || s === S.GRID) add((ctx, pal) => { ctx.fillStyle = pal.earth; ctx.fillRect(5, 0, 18, 18); ctx.fillStyle = pal.em; ctx.fillRect(5, 3, 18, 12); }, "Emergency room");
+  if (s === S.BOTH) for (const l of [2, 0, 1]) add((ctx, pal) => poly(ctx, [[2, 4], [12, 4], [12, 13], [26, 13]], LOOK_COL(pal)[l], 2.4, LOOK_DASH[l]), LOOK_NAME[l]);
+  box_.append(lg);
+  const p = t => box_.append(el("p", t));
+  if (s === S.GRID) p("The size of a room, 12 × 12 tiles, and the margin of 2 rooms are the article's. The lamp's light stands for the game's screen, and its size is this page's own.");
+  if (s === S.STOCK) p("The article speaks of about 100 pathways and about 10 programs for each area of the game. The five programs here are this page's own.");
+  if (s === S.SIDE) p("The article says that this test rules out about 75% of the pathways. The programs here enter from the four sides with equal chances, so about the same share fails.");
+  if (s >= S.SIDE && s <= S.LIGHT) p("The generator stops at the first pathway that passes. Here the whole list is tested, to show the counts. Click a shape to look at it.");
+  if (s === S.WAY && !P.old) p("Old rooms count as walls in this search. The article lets new rooms cover old ones, but doesn't say whether the way out may lead through them. The tick box “Way out through old rooms” allows it.");
+  if (s === S.NONE) p("The article gives no number for how often an emergency room is needed. The count here belongs to this page's railway. Fewer ticks per room or a shorter list make it rise.");
+  if (s === S.BOTH) p("“Stuck” depends on a rule of this page: a new room may not cover an old one that is still in the light. The article doesn't say what happens then. These are this page's counts, not the game's.");
+  if (!P.inside) return;
+  box_.append(el("h3", "Inside"));
+  const where = W => "The grid's top left corner is at room (" + W.ox + ", " + W.oy + ") of the whole ground, and the tick is " + W.tick + ".";
+  if (s === S.GRID) { p(where(D.W)); p("Room numbers on the grid: " + (Math.min(...[...D.W.g].filter(i => i >= 0)) + 1) + " to " + D.W.n + "."); }
+  if (s === S.STOCK) p("In the order of the list: " + D.list.slice(0, 40).map(q => MAKERS[q.m].name.toLowerCase() + " " + q.cells.length).join(", ") + (D.list.length > 40 ? " …" : "") + ".");
+  if (s >= S.SIDE && s <= S.LIGHT) {
+    const c = D.dec.count; p(where(D.W));
+    p("First test failed: side " + c[1] + ", openings " + c[2] + ", grid and margin " + c[3] + ", over the tunnel " + c[4] + ", way out " + c[5] + ", light " + c[6] + ". Passed: " + c[0] + ".");
+    p("Opening of the last room: tiles " + (D.W.open.s[0] + 1) + " to " + D.W.open.s[1] + "." + (D.row ? " Pathway number " + (D.row.p.k + 1) + " (" + MAKERS[D.row.p.m].name.toLowerCase() + "), place " + (D.row.i + 1) + " in the list, opens at tiles " + (D.row.p.a[0] + 1) + " to " + D.row.p.a[1] + "." : ""));
+    if (s === S.WAY && D.row) p("Free rooms reached: " + D.fill.cells.length + ". Pockets of the refused pathways: " + (D.rows.filter(r => r.v === 5).map(r => r.pocket).join(", ") || "none") + ".");
+  }
+  if (s === S.MOVE) { p(where(D.W)); p("Moves asked for in this room: " + (D.e.moves.map(m => WORD[moveDir(m)] + (m.ok ? " (done)" : " (refused)")).join(", ") || "none") + ". Rooms at which a move is refused: " + (D.refusals.join(", ") || "none") + "."); }
+  if (s === S.NONE && D.f) p("The list failed at tick " + D.f.from + ", when the cart was in room " + (D.f.room + 1) + ". It is now in room " + (D.W.cur + 1) + ", at tick " + D.W.tick + ". In the whole run: " + D.count + " such cases, " + D.R.fresh + " tries and " + plural(D.R.emerg, "emergency room") + ".");
+  if (s === S.BOTH) { for (const l of [2, 1, 0]) { const q = D.stats[l], m = q.ends; p(LOOK_NAME[l] + ": " + q.stuck + " stuck" + (m.length ? ", the first in room " + m[0] + ", half of them by room " + m[(m.length - 1) >> 1] : "") + "; " + q.rooms.toLocaleString("en") + " rooms and " + q.emerg + " emergency rooms in all."); } }
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+const SETTINGS = ["grid", "ahead", "stock", "speed"], AUTO = ["n", "c", "at", "fail"];
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = k => { const [lo, hi, by] = LIMITS[k], v = parseFloat(q.get(k)); return Number.isFinite(v) ? clamp(lo + Math.round((v - lo) / by) * by, lo, hi) : DEFAULTS[k]; };
+  const flag = k => (q.has(k) ? q.get(k) === "1" : DEFAULTS[k]);
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  const st = parseFloat(q.get("step"));
+  state.step = clamp(Math.round(Number.isFinite(st) ? st : DEFAULTS.step) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  for (const k of Object.keys(LIMITS)) state[k] = numq(k);
+  state.old = flag("old"); state.inside = flag("inside");
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, run: state.run, room: state.room });
+  for (const k of AUTO) if (state[k]) q.set(k, state[k]);
+  for (const k of ["cmp", ...SETTINGS]) q.set(k, state[k]);
+  q.set("old", state.old ? 1 : 0); q.set("inside", state.inside ? 1 : 0);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function setStep(i) { if (i !== state.step) state.c = 0; state.step = i; update(); }      // each test starts with the pathway that shows it best
+function buildStepButtons() {
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => setStep(i));
+    $("steps").appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["room", "grid"], ["stock", "run"], ["n", "run"], ["c", "n"], ["c", "n"], ["c", "n"], ["c", "n"], ["at", "refused"], ["fail", "speed"], ["run", "cmp"]];
+const CREDIT = ["Wallace, 2014", "(on Worm Run's generator)"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag_, cls, html) => { const e = document.createElement(tag_); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]);
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm"> ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Rules: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout(title, short) {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + title + "."), " " + short);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryFor = "";
+function drawGallery() {
+  const box_ = $("gallery"), key = setKey(state) + "|" + state.run + "|" + themeName();
+  if (key === galleryFor) return;
+  galleryFor = key;
+  box_.textContent = "";
+  for (let i = 1; i <= 8; i++) {
+    const k = (state.run - 1 + i) % RUNS + 1, b = document.createElement("button"), cv = document.createElement("canvas");
+    const { A, B } = drawMini(cv, state, k), label_ = document.createElement("span"), end = R => (R.stuck ? "stuck in room " + R.len : "room " + R.len);
+    label_.textContent = "Run " + k + " · with: " + end(A) + " · without: " + end(B);
+    b.setAttribute("aria-label", "Open run " + k + ": with the way-out test " + end(A) + ", without it " + end(B));
+    b.append(cv, label_);
+    b.addEventListener("click", () => { state.run = k; for (const a of AUTO) state[a] = 0; state.cmp = 0; state.step = clamp(S.BOTH, state.lo, state.hi); update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+  }
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+
+function alt(D) {                                                      // the picture in words
+  const s = state.step, W = D.W, open = () => "The cart is in room " + (W.cur + 1) + ", with " + plural(W.n - 1 - W.cur, "room") + " ahead; the open room must be entered by the " + SIDE_IN[W.open.d] + ". ";
+  return [
+    () => "A grid of " + W.N + " by " + W.N + " rooms with a tunnel that turns through it. " + open() + "One room is enlarged to its 12 by 12 tiles",
+    () => plural(D.list.length, "pathway") + " drawn as rooms with arrows, sorted by the program that made them: " + MAKERS.map((m, k) => m.name + " " + D.list.filter(p => p.m === k).length).join(", "),
+    () => open() + (D.dec.rows.length - D.dec.count[1]) + " of " + D.dec.rows.length + " pathways in the list have that entrance",
+    () => open() + (D.row ? "Two rooms side by side, tile by tile: " + meetWord(D) : "No pathway reaches this test") + "; " + D.pass + " of " + D.rows.length + " pass",
+    () => open() + (D.row ? "The pathway laid on the grid " + spaceWord(D) : "No pathway reaches this test") + "; " + D.pass + " of " + D.rows.length + " pass",
+    () => open() + (D.row ? "A search from the new end of a pathway reaches " + plural(D.fill.cells.length, "free room") + (D.fill.ok ? " and the edge of the grid" : " and not the edge of the grid") : "No pathway reaches this test") + "; " + D.pass + " of " + D.rows.length + " pass",
+    () => open() + D.pass + " of " + D.rows.length + " pathways stay out of the light" + (D.dec.count[0] ? "; the first of them is placed" : ""),
+    () => "The grid as the cart enters room " + D.at + (D.move ? (D.move.ok ? ", with the " + LINE_WORD(D.move) + " that falls off, and the grid after the move" : ", with the " + LINE_WORD(D.move) + " that may not fall off, because it holds " + holds(D.move)) : ", in the middle"),
+    () => (D.f ? "The grid at an open room where the whole list failed; " + plural(D.f.tries.length, "new pathway") + " drawn as shapes, and " + (D.f.result === "emergency" ? "an emergency room is placed" : "the last one fits") : "The grid at the end of the run; the list never failed") + ". Below them, the 12 emergency rooms",
+    () => "Two grids at the end of the same run: with the way-out test " + (D.A.stuck ? "stuck in room " : "still going at room ") + D.A.len + ", " + (D.looks ? "with a look at the next place only " : "without a test ") + (D.B.stuck ? "stuck in room " : "still going at room ") + D.B.len + ". A chart of the runs still going after each room, of " + RUNS + ": at room " + MAX_ROOMS + ", " + (RUNS - D.stats[2].stuck) + " with the test, " + (RUNS - D.stats[1].stuck) + " that look at the next place, " + (RUNS - D.stats[0].stuck) + " without",
+  ][s]();
+}
+function slider(id, max, value, text) { const e = $(id); e.max = Math.max(max, +e.min); e.value = value || e.min; e.disabled = max <= +e.min; $(id + "Out").textContent = text; }
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const { D, ms } = draw(view, state, { narrow: state.narrow });
+  renderSide(D);
+  const s = state.step, title_ = STEPS[s][1](D, state);
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title_;
+  $("stepText").textContent = STEPS[s][2](D, state);
+  view.setAttribute("aria-label", alt(D) + ". Step " + (s + 1) + ": " + title_ + (state.inside ? ", with the inside shown" : ""));
+  view.style.cursor = "";
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s)); b.title = STEPS[i][0];
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  const R = runOf(state, 2), L = R.log, auto = "automatic";
+  slider("run", RUNS, state.run, state.run + " of " + RUNS);
+  slider("room", L.enters.length, Math.min(state.room, L.enters.length), String(Math.min(state.room, L.enters.length)));
+  slider("n", L.decisions.length, D.n || state.n, D.n || state.n ? (D.n || Math.min(state.n, L.decisions.length)) + " of " + L.decisions.length : auto);
+  slider("c", D.rows ? D.rows.length : 1, D.rows ? D.c + 1 : 1, D.rows ? (D.rows.length ? (D.c + 1) + " of " + D.rows.length : "none") : auto);
+  slider("at", L.enters.length, D.at || state.at, D.at || state.at ? String(D.at || state.at) : auto);
+  slider("fail", s === S.NONE ? D.count : L.fails.filter(f => f.result !== "none").length, s === S.NONE ? D.k + 1 : state.fail, s === S.NONE ? (D.f ? (D.k + 1) + " of " + D.count : "none") : state.fail ? String(state.fail) : auto);
+  const refusals = L.enters.some(e => e.moves.some(m => !m.ok));
+  $("refused").disabled = !refusals; $("refused").textContent = refusals ? "Next refused move" : "No refused move here";
+  $("cmp").value = String(state.cmp);
+  for (const k of SETTINGS) $(k).value = state[k];
+  $("gridOut").textContent = state.grid + " × " + state.grid; $("aheadOut").textContent = String(state.ahead); $("stockOut").textContent = String(state.stock); $("speedOut").textContent = String(state.speed);
+  $("old").checked = state.old; $("inside").checked = state.inside;
+  $("budget").textContent = "Run " + state.run + " of seed “" + state.seed + "” · " + R.placed + " pathways and " + plural(R.emerg, "emergency room") + " for " + (R.stuck ? R.len + " rooms, then stuck" : R.len + " rooms");
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout(title_, STEPS[s][3](D, state));
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 150);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  const go = d => setStep(clamp(state.step + d, state.lo, state.hi));
+  const fresh = () => { for (const a of AUTO) state[a] = 0; };          // another railway: let the page choose the telling moments again
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  const setSeed = text => { state.seed = text; fresh(); update(); };
+  $("reroll").addEventListener("click", () => {
+    // A new seed name. Only this choice isn't seeded.
+    const words = ["amber", "birch", "cobalt", "dune", "ember", "fjord", "garnet", "harbor", "indigo", "juniper", "kelp", "lumen", "maple", "nectar", "onyx", "pebble", "quartz", "raven", "sable", "tundra"];
+    const r = crypto.getRandomValues(new Uint32Array(2));
+    setSeed(words[r[0] % words.length] + "-" + (r[1] % 1000));
+  });
+  $("seed").addEventListener("change", e => { setSeed(e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  for (const id of ["room", "at", "fail", "c"]) $(id).addEventListener("input", e => { state[id] = parseFloat(e.target.value); update(); });
+  $("n").addEventListener("input", e => { state.n = parseFloat(e.target.value); state.c = 0; update(); });
+  for (const id of ["run", ...SETTINGS]) $(id).addEventListener("input", e => { state[id] = parseFloat(e.target.value); fresh(); update(); });
+  $("cmp").addEventListener("change", e => { state.cmp = clamp(parseInt(e.target.value, 10) || 0, 0, 1); update(); });
+  $("old").addEventListener("change", e => { state.old = e.target.checked; fresh(); update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  $("refused").addEventListener("click", () => {
+    const D = derive({ ...state, step: S.MOVE }); if (!D.refusals.length) return;
+    state.at = D.refusals.find(r => r > D.at) || D.refusals[0]; update();
+  });
+  view.addEventListener("click", e => {                                // choose a pathway by its shape; the slider does the same
+    const r = view.getBoundingClientRect(), k = view.width / r.width, x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k;
+    const hit = spots.find(q => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h); if (hit) { state.c = hit.c; update(); }
+  });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this railway"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

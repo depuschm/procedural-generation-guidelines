@@ -59,6 +59,14 @@ The article leaves a good deal open:
 - `7` Whether an Emergency Room also has to pass step 10. The article says that one always fits, not that it always leaves a way out ([Wallace, 2014](https://www.gamedeveloper.com/programming/procedural-level-generation-in-worm-run)).
 - `7` Whether a pathway is ever tested for the player's jumps. The only test of tiles that the article describes is step 8, between two rooms. In a review, many vertical corridors had crags sticking out of their sides, which made them hard to climb ([Wallace, 2014](https://www.gamedeveloper.com/programming/procedural-level-generation-in-worm-run), [Gamezebo, review, 2013](https://www.gamezebo.com/reviews/worm-run-review/)).
 
+The demo below follows the table with a mole's railway in place of the game's tunnel, and starts at the test for a way out. Where the article leaves something open, the demo makes its own choice: it looks for the way out with a flood fill through places that were never used, and its Emergency Rooms take a side that leaves a way out if there is one. In 200 of its own runs of up to 200 rooms, none is trapped with the test, 14 are with a look at the next place only, and 76 are with neither. These counts say nothing about how often the game would have trapped a player.
+
+<div class="demo" data-demo="tunnel-way-out" data-step="6" data-steps="1-10" markdown>
+
+[Interactive demo: a tunnel that must not trap itself, steps 1 to 10](../../demos/tunnel-way-out.html#step=6&steps=1-10)
+
+</div>
+
 ### The size of the grid
 
 The article says that the grid is 228 × 228 tiles, "which corresponds to 24X24 rooms", and that a room is 12 × 12 tiles ([Wallace, 2014](https://www.gamedeveloper.com/programming/procedural-level-generation-in-worm-run)). These numbers can't all be right. 24 rooms of 12 tiles make 288 tiles, and 228 tiles make 19 rooms. The article doesn't settle which number is wrong. Its diagrams of the room grid don't help, because they show 18 × 18 rooms. Nothing in the steps above depends on which number is right.

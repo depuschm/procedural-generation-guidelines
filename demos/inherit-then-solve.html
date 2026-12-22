@@ -1,0 +1,1557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inherit first, then solve the rest: traits from parents and a randomised solver, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 2em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .legend li { line-height: 1.25; padding: 2px 0; }
+  .legend + p { margin-top: 8px; }
+  /* A setting with two buttons beside its slider, so that the changes of step 5 can be made one at a time. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; }
+  .ctl .row { flex-wrap: nowrap; } .ctl input[type="range"] { flex: 1 1 auto; min-width: 70px; }
+  .btn.sq { padding: 2px 11px; font-weight: 700; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1 1 260px; max-width: 400px; min-width: 0; }
+  .ckey .ctl > label { flex: 0 0 auto; max-width: none; } .ckey .ctl label output { min-width: 3.4em; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Inherit first, then solve the rest</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    City of Gangsters gives each of its people about three traits. Some of the parents' traits are drawn first and must be part of the result; a randomised solver then finds the rest, so that no trait contradicts another
+    (<a href="https://ojs.aaai.org/index.php/AIIDE/article/download/18912/18677/22678">Zubek and others, 2021</a>). The solver, CatSAT, starts from random choices and changes one thing inside a broken rule until every rule holds
+    (<a href="https://cdn.aaai.org/ojs/13026/13026-52-16543-1-2-20201228.pdf">Horswill, 2018</a>).
+    This page does the same for a village of beekeepers, and then looks at what a solver does to how common each trait is, and at how large a problem it can take.
+    <strong>The village, its 18 traits, the rules between them and every count are this page's own. Nothing here is taken from the game, and nothing here says how real people get their character: inheriting traits is a game's rule.</strong>
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="424" role="img" aria-label="Traits of beekeepers on a honeycomb, inherited and solved"></canvas>
+      <div class="meta">
+        <span id="budgetLine"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this family</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed (any text)</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label id="coupleLabel"><span class="lx">Couple, 1 to 20 of this seed (steps 1 to 6)</span><span class="ls">Couple</span> <output id="coupleOut"></output>
+      <input type="range" id="couple" min="1" max="20" step="1">
+    </label>
+    <label id="childLabel"><span class="lx">Child, 1 to 6 (steps 2 to 6)</span><span class="ls">Child</span> <output id="childOut"></output>
+      <input type="range" id="child" min="1" max="6" step="1">
+    </label>
+    <label id="kLabel"><span class="lx">Traits drawn from the parents, 0 to 3 (steps 2 to 6 and 10)</span><span class="ls">Drawn from the parents</span> <output id="kOut"></output>
+      <input type="range" id="k" min="0" max="3" step="1">
+    </label>
+    <div class="ctl" id="tLabel"><label for="t"><span class="lx">Changes made (step 5)</span><span class="ls">Change</span> <output id="tOut"></output></label>
+      <span class="row"><button class="btn sq" id="tBack" type="button" aria-label="One change back">−</button><input type="range" id="t" min="0" max="8" step="1" aria-label="Changes made"><button class="btn sq" id="tNext" type="button" aria-label="Next change">+</button></span>
+    </div>
+    <label id="phiLabel"><span class="lx">Chance of a random pick inside the broken rule (steps 5 to 9)</span><span class="ls">Random picks</span> <output id="phiOut"></output>
+      <input type="range" id="phi" min="0" max="100" step="10">
+    </label>
+    <label id="traitLabel"><span class="lx">Trait to follow (steps 3, 7 and 10)</span><span class="ls">Trait</span>
+      <select id="trait" aria-label="Trait to follow"></select>
+    </label>
+    <label id="extraLabel"><span class="lx">One more rule (step 8)</span><span class="ls">Rule</span>
+      <select id="extra" aria-label="One more rule"></select>
+    </label>
+    <label id="cureLabel" class="check"><input type="checkbox" id="cure"> <span class="lx">Decide the rare trait beforehand, at its old share (step 8)</span><span class="ls">Decide the rare trait first</span></label>
+    <label id="budgetLabel"><span class="lx">Budget of changes for each village (step 9)</span><span class="ls">Budget</span> <output id="budgetOut"></output>
+      <input type="range" id="budget" min="0" max="4" step="1">
+    </label>
+    <label id="startLabel"><span class="lx">How the search for a village starts (step 9)</span><span class="ls">Start</span>
+      <select id="start" aria-label="How the search for a village starts">
+        <option value="0">Every link tossed on or off</option>
+        <option value="1">Two random parents each</option>
+      </select>
+    </label>
+    <label id="sizeLabel"><span class="lx">Largest village (step 9)</span><span class="ls">Largest village</span>
+      <select id="size" aria-label="Largest village">
+        <option value="3">40 people</option>
+        <option value="4">80 people</option>
+        <option value="5">120 people (slower)</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (what can never go together, how often each set was made, the numbers behind each step)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>What the sources say, and what they leave open.</strong> The 2021 paper lists four wishes for traits: about 3 for each person from about 20, some that exclude each other, some that bring others with them, and some random traits of the parents that must be included.
+    It gives no number of inherited traits and no list of rules. The game's traits were retuned about five weeks after release because some, such as “intelligent” and “religious”, “were overconstrained”
+    (<a href="https://steamcommunity.com/games/1386780/announcements/detail/4964645483235560195">notes for version 1.1.0</a>). The paper gives no figures for that, and none for the families that took the solver too long, so steps 7 to 9 are this page's own experiments, not the game's results.
+    The repository's page on <a href="../examples/city-of-gangsters/">City of Gangsters</a> has the evidence for each part. The page on <a href="../general/constraint-solving/">constraint solving</a> has the rules on solvers, and the page on <a href="../specific/characters/">characters</a> those on traits.
+  </div>
+
+  <h2 data-full-only>Eight more seeds</h2>
+  <p class="lede" data-full-only>The family tree of step 10 for the seeds next to this one, with the trait and the number of inherited traits chosen above. Filled cells mark the people who have the trait. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://ojs.aaai.org/index.php/AIIDE/article/download/18912/18677/22678" target="_blank" rel="noopener">Zubek et al., 2021</a><span class="nm">, <a href="https://cdn.aaai.org/ojs/13026/13026-52-16543-1-2-20201228.pdf" target="_blank" rel="noopener">Horswill, 2018</a></span>
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="inherit-then-solve.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Sources:
+      <a href="https://ojs.aaai.org/index.php/AIIDE/article/download/18912/18677/22678">Social Modeling via Logic Programming in City of Gangsters</a>
+      (Robert Zubek, Ian Horswill, Ethan Robison and Matthew Viglione, AIIDE 2021; Developer, before release), sections “Personality Trait Generation” and “Population Generation”:
+      about 3 traits out of about 20, exclusions, traits that must be picked together, random traits from the parents that must be in the solution, and the attempt to solve more than 100 family trees with over 1,200 people at once, with rules on ages and marriages, which was too slow and gave way to a forward simulation.
+      <a href="https://cdn.aaai.org/ojs/13026/13026-52-16543-1-2-20201228.pdf">CatSAT: A Practical, Embedded, SAT Language for Runtime PCG</a>
+      (Ian Horswill, AIIDE 2018; Developer of the solver), sections “Solving” and “Probability patching”: the random start, the broken rule picked with equal chances, one change inside it, a random change with a certain chance and otherwise the one that leaves the most rules satisfied, rules with a minimum and a maximum number, the timeout,
+      the bias towards kinds of result that have more solutions, and the cure of deciding a value beforehand.
+      <a href="https://ianhorswill.github.io/Talks/Logic-programming-talk.pdf">Logic Programming in Commercial Games</a> (Robert Zubek and Ian Horswill, slides, 2023; Developer): the form of the rules between traits, a trait that brings one trait and excludes another.
+      CatSAT itself is <a href="https://raw.githubusercontent.com/ianhorswill/CatSAT/49f26b64a4df9ecca698715d7ce66a4fe85a1c02/CatSAT/SAT/BooleanSolver.cs">public under the MIT licence</a>. The code here is new and written from the papers' description; no code, text, trait list or picture is copied.
+    </p>
+    <p>
+      What is this page's own:
+      <strong>The village.</strong> The beekeepers, their names and looks, the 18 traits, the 12 rules between them, the four extra rules of step 8, and the comb, whose cells are ordered so that every rule links two neighbours. Exactly three traits each, where the paper says about three.
+      <strong>The draw.</strong> How many traits a child inherits, with equal chances for all of the parents' traits, and the check that throws a draw back when it can't be part of any allowed set. The papers don't say what happens then.
+      <strong>The search, where it differs.</strong> CatSAT adapts the chance of a random pick while it runs, and uses a variant of an algorithm called Novelty+. Here the chance stays where the slider puts it, a tie between equal scores is drawn at random, and only changes that bring the picked rule closer to holding are considered. One person may take up to 200 changes.
+      <strong>The village as a problem.</strong> The birth years are given, taken from the simulated village of the same number, so a solution is known to exist. The rules: at most one partner, at most 10 years older or younger; two parents who are a couple and 18 to 45 years older than the child; brothers and sisters born at least 2 years apart, who don't marry each other. The paper's rules on ethnicity and gender are left out.
+      <strong>The simulation.</strong> Its chances: a single person aged 20 or more looks for a partner in 3 years out of 10 and asks up to four people; a couple has a child in 1 year out of 4 where the ages allow it, and at most six. A village that dies out too early is started again.
+      <strong>The family tree.</strong> Its shape, and partners who all come from outside the family.
+      <strong>Everything measured</strong>, never the papers' or the game's results: the changes, the counts of 1,000 people, the villages and their curves, and the shares in step 10.
+      <strong>Left out:</strong> looks, relations between people, and everything the game does with traits during play.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact picture.
+      See also the sibling demos, <a href="legion-census.html">A person filled in on demand</a>, which narrows linked fields instead of searching, <a href="asp-dungeon.html">A dungeon from an answer set program</a>
+      and <a href="town-history.html">A town with 140 years behind it</a>, which simulates its families.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+/* core:start */
+// ---------------------------------------------------------------------------
+// The generator, apart from any drawing. The search follows the outline in Horswill's paper of 2018; the traits, the
+// rules, the draw from the parents, the villages and all numbers are this page's own. There is no Math.random here.
+// ---------------------------------------------------------------------------
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function RNG(seed) {                   // this page's generator (mulberry32)
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const stream = (seed, path) => RNG(hashString(seed + "/" + path));   // every purpose has its own stream
+const pickOf = (rand, a) => a[Math.floor(rand() * a.length)];
+
+// Traits, in the order of the comb: three rows of six cells, the middle row half a cell to the right.
+// The order puts every pair that a rule links into neighbouring cells.
+const TRAITS = [
+  ["shares honey", "shares|honey"], ["saves honey", "saves|honey"], ["tree climber", "tree|climber"], ["reads clouds", "reads|clouds"], ["dreamy", "dreamy"], ["hums tunes", "hums|tunes"],
+  ["sweet tooth", "sweet|tooth"], ["jumpy", "jumpy"], ["swarm catcher", "swarm|catcher"], ["up at dawn", "up at|dawn"], ["loses things", "loses|things"], ["tone-deaf", "tone-|deaf"],
+  ["bare hands", "bare|hands"], ["steady hands", "steady|hands"], ["fears stings", "fears|stings"], ["sleeps late", "sleeps|late"], ["queen breeder", "queen|breeder"], ["keeps a diary", "keeps a|diary"],
+].map(([name, lines]) => ({ name, lines: lines.split("|") }));
+const NT = TRAITS.length, PER = 3, COLS = 6;
+const id = name => TRAITS.findIndex(t => t.name === name);
+const nm = i => TRAITS[i].name;
+const not = (a, b, why) => ({ k: "not", a: id(a), b: id(b), why });
+const brings = (a, b, why) => ({ k: "brings", a: id(a), b: id(b), why });
+const BASE = [
+  { k: "count" },
+  not("steady hands", "jumpy", "a jumpy person has no steady hands"),
+  not("swarm catcher", "fears stings", "nobody catches a swarm in fear of it"),
+  not("hums tunes", "tone-deaf", "the bees would object"),
+  not("saves honey", "shares honey", "the jar is either full or shared"),
+  not("keeps a diary", "loses things", "the diary is the first thing to go missing"),
+  not("up at dawn", "sleeps late", "it is one or the other"),
+  not("dreamy", "reads clouds", "a dreamer never sees the cloud coming"),
+  brings("bare hands", "steady hands", "only steady hands work without gloves"),
+  brings("swarm catcher", "tree climber", "swarms hang in trees"),
+  brings("queen breeder", "keeps a diary", "breeding queens takes written records"),
+  brings("dreamy", "loses things", "the mind is elsewhere"),
+  brings("fears stings", "jumpy", "every buzz is a fright"),
+];
+// One more rule, for step 8.
+const EXTRAS = [
+  { rule: null, label: "No extra rule" },
+  { rule: brings("queen breeder", "up at dawn", "queens are checked at first light"), label: "Queen breeders are up at dawn" },
+  { rule: brings("swarm catcher", "reads clouds", "swarms follow the weather"), label: "Swarm catchers read clouds" },
+  { rule: brings("reads clouds", "up at dawn", "the dawn sky tells the day"), label: "Cloud readers are up at dawn" },
+  { rule: not("sweet tooth", "saves honey", "a sweet tooth empties the jar"), label: "A sweet tooth saves no honey" },
+];
+
+// Does a finished set of traits obey a rule? Written apart from the solver, so that it can check the solver's work.
+function holds(rule, traits) {
+  const has = t => traits.includes(t);
+  return rule.k === "count" ? traits.length === PER : rule.k === "not" ? !(has(rule.a) && has(rule.b)) : !has(rule.a) || has(rule.b);
+}
+
+// A problem: n yes/no facts and rules that ask for at least `min` and at most `max` true literals.
+// A literal is 2 × fact, plus 1 if the rule wants the fact to be false.
+function problem(n) { return { n, start: [0], lits: [], min: [], max: [] }; }
+function addRule(P, lits, min, max) { for (const l of lits) P.lits.push(l); P.start.push(P.lits.length); P.min.push(min); P.max.push(max); }
+function compile(P) {
+  const n = P.n, m = P.min.length, L = Int32Array.from(P.lits), S = Int32Array.from(P.start), os = new Int32Array(n + 1), occ = new Int32Array(L.length);
+  for (const l of L) os[(l >> 1) + 1]++;
+  for (let i = 0; i < n; i++) os[i + 1] += os[i];
+  const at = os.slice();
+  for (let c = 0; c < m; c++) for (let j = S[c]; j < S[c + 1]; j++) occ[at[L[j] >> 1]++] = 2 * c + (L[j] & 1);
+  return { n, m, L, S, os, occ, min: Int32Array.from(P.min), max: Int32Array.from(P.max) };
+}
+
+// The randomised local search. From the paper: a random start; repeat: a broken rule at random, one fact inside it,
+// flip it; stop when every rule holds, or when the budget is used up. The fact is a random one with chance phi, and
+// otherwise the one that leaves the fewest rules broken. This page's own: phi stays fixed, equal scores are drawn at
+// random, and only flips that move the picked rule towards holding are considered.
+// fixed[i] is 1 (on), 0 (off) or −1 (free). Fixed facts are never flipped.
+function solve(P, fixed, rand, o) {
+  const { n, m, L, S, os, occ, min, max } = P;
+  const A = new Uint8Array(n), cnt = new Int32Array(m), list = new Int32Array(m), pos = new Int32Array(m).fill(-1);
+  let nb = 0, t = 0, scored = 0;
+  for (let i = 0; i < n; i++) A[i] = fixed && fixed[i] >= 0 ? fixed[i] : o.init ? o.init[i] : rand() < 0.5 ? 1 : 0;
+  const mark = c => {
+    const bad = cnt[c] < min[c] || cnt[c] > max[c];
+    if (bad && pos[c] < 0) { pos[c] = nb; list[nb++] = c; }
+    else if (!bad && pos[c] >= 0) { const last = list[--nb]; list[pos[c]] = last; pos[last] = pos[c]; pos[c] = -1; }
+  };
+  for (let c = 0; c < m; c++) { for (let j = S[c]; j < S[c + 1]; j++) if (A[L[j] >> 1] !== (L[j] & 1)) cnt[c]++; mark(c); }
+  const change = v => {                // how many more rules would be broken after flipping v
+    let d = 0;
+    for (let j = os[v]; j < os[v + 1]; j++) {
+      const c = occ[j] >> 1, k = cnt[c] + (A[v] !== (occ[j] & 1) ? -1 : 1);
+      d += (k < min[c] || k > max[c] ? 1 : 0) - (pos[c] >= 0 ? 1 : 0);
+    }
+    return d;
+  };
+  const trace = o.trace ? [] : null, brokenNow = () => Array.from(list.subarray(0, nb)).sort((x, y) => x - y), nb0 = nb, cand = [];
+  let stuck = false;
+  while (nb && t < o.budget) {
+    const c = list[Math.floor(rand() * nb)], up = cnt[c] < min[c];
+    cand.length = 0;
+    for (let j = S[c]; j < S[c + 1]; j++) { const v = L[j] >> 1; if ((!fixed || fixed[v] < 0) && (A[v] !== (L[j] & 1)) !== up) cand.push(v); }
+    if (!cand.length) { stuck = true; break; }          // only fixed facts are left in this rule
+    const greedy = rand() >= o.phi;
+    let v = -1;
+    if (!greedy) v = pickOf(rand, cand);
+    else {
+      let best = Infinity, same = 0;
+      for (const x of cand) { const d = change(x); scored++; if (d < best) { best = d; same = 1; v = x; } else if (d === best && rand() * ++same < 1) v = x; }
+    }
+    if (trace) trace.push({ on: A.slice(), broken: brokenNow(), rule: c, greedy, cand: cand.map(x => ({ v: x, left: nb + change(x) })), v });
+    A[v] ^= 1;
+    for (let j = os[v]; j < os[v + 1]; j++) { const cc = occ[j] >> 1; cnt[cc] += A[v] !== (occ[j] & 1) ? 1 : -1; mark(cc); }
+    t++;
+  }
+  if (trace) trace.push({ on: A.slice(), broken: brokenNow() });
+  return { ok: nb === 0, A, t, scored, left: nb, left0: nb0, stuck, trace };
+}
+
+// The rules on traits as a problem, and all allowed sets of three, found by trying every one.
+const ruleSets = [];
+function ruleSet(extra) {
+  if (ruleSets[extra]) return ruleSets[extra];
+  const rules = EXTRAS[extra].rule ? [...BASE, EXTRAS[extra].rule] : BASE, P = problem(NT), sets = [], per = new Array(NT).fill(0), index = new Map();
+  for (const r of rules) {
+    if (r.k === "count") addRule(P, TRAITS.map((_, i) => 2 * i), PER, PER);
+    else if (r.k === "not") addRule(P, [2 * r.a, 2 * r.b], 0, 1);
+    else addRule(P, [2 * r.a + 1, 2 * r.b], 1, 2);
+  }
+  for (let a = 0; a < NT; a++) for (let b = a + 1; b < NT; b++) for (let c = b + 1; c < NT; c++) {
+    const s = [a, b, c];
+    if (rules.every(r => holds(r, s))) { index.set(s.join(), sets.length); sets.push(s); s.forEach(t => per[t]++); }
+  }
+  let hit = -1;                        // the trait that loses the largest share of its allowed sets to the extra rule
+  if (extra) { const before = ruleSet(0).per; per.forEach((v, t) => { if (hit < 0 || v / before[t] < per[hit] / before[hit]) hit = t; }); }
+  return ruleSets[extra] = { rules, P: compile(P), sets, per, index, hit };
+}
+const BUDGET = 200, PHI0 = 0.2;        // changes allowed for one person; the chance of a random pick for parents and family trees
+function person(RS, fixedOn, rand, phi, trace, fixedOff) {
+  const fixed = new Int8Array(NT).fill(-1);
+  for (const t of fixedOn || []) fixed[t] = 1;
+  for (const t of fixedOff || []) fixed[t] = 0;
+  const r = solve(RS.P, fixed, rand, { phi, budget: BUDGET, trace });
+  const traits = []; r.A.forEach((v, i) => { if (v) traits.push(i); });
+  return { ...r, traits, fixed: fixedOn || [] };
+}
+
+// Can these traits all be fixed? Follow the arrows and the exclusions until nothing new comes out (unit resolution).
+function consistent(RS, on0) {
+  const val = new Int8Array(NT).fill(-1);
+  let bad = null;
+  const set = (t, v, why) => { if (val[t] === v || bad) return false; if (val[t] >= 0) { bad = why; return false; } val[t] = v; return true; };
+  for (const t of on0) set(t, 1);
+  for (let again = true; again && !bad;) {
+    again = false;
+    for (const r of RS.rules) {
+      if (r.k === "not") { if (val[r.a] === 1) again = set(r.b, 0, r) || again; if (val[r.b] === 1) again = set(r.a, 0, r) || again; }
+      if (r.k === "brings") { if (val[r.a] === 1) again = set(r.b, 1, r) || again; if (val[r.b] === 0) again = set(r.a, 0, r) || again; }
+    }
+    const on = val.filter(v => v === 1).length;
+    if (!bad && on > PER) bad = { k: "count", on };
+    if (!bad && on === PER) for (let t = 0; t < NT; t++) if (val[t] < 0) again = set(t, 0) || again;
+  }
+  return { ok: !bad, bad, on: TRAITS.map((_, i) => i).filter(i => val[i] === 1) };
+}
+// Draw k of the parents' traits. A draw that can't be part of any allowed set is thrown back and drawn again.
+function inherit(RS, a, b, k, rand) {
+  const pool = [...new Set([...a, ...b])], thrown = [];
+  for (;;) {
+    const left = pool.slice(), got = [];
+    for (let i = 0; i < k; i++) got.push(left.splice(Math.floor(rand() * left.length), 1)[0]);
+    const c = consistent(RS, got);
+    if (c.ok) return { got, thrown, pool };
+    thrown.push({ got, bad: c.bad });
+  }
+}
+
+const NAMES = "Ada Anselm Bea Bruno Cleo Dov Edda Emil Fenna Filip Greta Gus Hanne Hugo Ilse Ivo Jette Jona Kaya Kilian Lena Levi Mara Milo Nele Nils Oona Otis Pia Piet Rosa Ruben Senna Sten Tilda Theo Ute Uwe Vera Wim Yara Zeno".split(" ");
+function namesFor(rand, n) { const a = NAMES.slice(), out = []; while (out.length < n) { if (!a.length) a.push(...NAMES); out.push(a.splice(Math.floor(rand() * a.length), 1)[0]); } return out; }
+const KIDS = 6;
+function coupleOf(seed, c) {           // two newcomers, solved with nothing fixed
+  const RS = ruleSet(0), names = namesFor(stream(seed, "couple/" + c + "/names"), 2 + KIDS);
+  const make = who => person(RS, [], stream(seed, "couple/" + c + "/" + who), PHI0);
+  return { a: { ...make("a"), name: names[0], look: hashString(seed + names[0]) % 6 }, b: { ...make("b"), name: names[1], look: hashString(seed + names[1] + "b") % 6 }, names };
+}
+function childOf(seed, c, couple, i, k, phi) {
+  const RS = ruleSet(0), at = "couple/" + c + "/child/" + i, draw = inherit(RS, couple.a.traits, couple.b.traits, k, stream(seed, at + "/draw"));
+  return { ...person(RS, draw.got, stream(seed, at + "/solve"), phi, true), draw, name: couple.names[1 + i], look: hashString(seed + couple.names[1 + i]) % 6 };
+}
+
+// Many people with nothing inherited. force: { t, p } decides trait t beforehand, on with chance p and off otherwise.
+const CROWD = 1000;
+function crowd(seed, extra, phi, force, tag) {
+  const RS = ruleSet(extra), rand = stream(seed, "crowd/" + (tag || 1)), count = new Array(NT).fill(0), made = new Array(RS.sets.length).fill(0), upTo = [0];
+  let most = 0, gaveUp = 0, odd = 0;
+  for (let i = 0; i < CROWD; i++) {
+    const on = force && rand() < force.p, p = person(RS, force && on ? [force.t] : [], rand, phi, false, force && !on ? [force.t] : []);
+    upTo.push(upTo[i] + p.t); most = Math.max(most, p.t);
+    if (!p.ok) { gaveUp++; continue; }
+    const k = RS.index.get(p.traits.join());
+    if (k == null) odd++; else made[k]++;                // checked against the list of allowed sets
+    p.traits.forEach(t => count[t]++);
+  }
+  return { count, made, upTo, mean: upTo[CROWD] / CROWD, most, gaveUp, odd };
+}
+
+// ----- Step 9: villages -----
+// Forward simulation, year by year: single people look for a partner, couples have children, until the village has N people.
+// A small village can die out before that. Then it starts again, with the next random numbers.
+const AGE = { wed: 20, gap: 10, parMin: 18, parMax: 45, spacing: 2 };
+function simulate(N, rand) { for (;;) { const v = simulateOnce(N, rand); if (v.ppl.length === N) return v; } }
+function simulateOnce(N, rand) {
+  const ppl = [], couples = [];
+  let asked = 0, year = AGE.parMin;
+  const founders = Math.max(4, Math.round(N / 5));
+  for (let i = 0; i < founders; i++) ppl.push({ born: Math.floor(rand() * 10), par: null, mate: -1 });
+  for (; ppl.length < N && year < 200; year++) {
+    const single = [];
+    ppl.forEach((p, i) => { if (p.mate < 0 && year - p.born >= AGE.wed && year - p.born < AGE.parMax) single.push(i); });
+    for (const i of single) {
+      if (ppl[i].mate >= 0 || rand() > 0.3) continue;
+      for (let tries = 0; tries < 4; tries++) {          // ask up to four single people, picked at random
+        const j = pickOf(rand, single), a = ppl[i], b = ppl[j]; asked++;
+        if (j === i || b.mate >= 0 || Math.abs(a.born - b.born) > AGE.gap || (a.par && b.par && a.par[0] === b.par[0])) continue;
+        a.mate = j; b.mate = i; couples.push({ a: i, b: j, last: -9, kids: 0 }); break;
+      }
+    }
+    for (const c of couples) {
+      const A = ppl[c.a].born, B = ppl[c.b].born;
+      if (ppl.length >= N) break;
+      if (year - Math.min(A, B) > AGE.parMax || year - Math.max(A, B) < AGE.parMin || year - c.last < AGE.spacing || c.kids >= 6 || rand() >= 0.25) continue;
+      c.last = year; c.kids++; ppl.push({ born: year, par: [c.a, c.b], mate: -1 });
+    }
+  }
+  return { ppl, couples, founders, years: year, events: couples.length + ppl.length - founders, asked };
+}
+// The same village as one problem. The birth years are given; the facts are "x and y are a couple" and "x is a parent of z".
+function villageProblem(ppl) {
+  const n = ppl.length, pair = new Int32Array(n * n).fill(-1), par = new Int32Array(n * n).fill(-1), of = ppl.map(() => []), opts = ppl.map(() => []);
+  let f = 0;
+  for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) if (Math.abs(ppl[a].born - ppl[b].born) <= AGE.gap) { pair[a * n + b] = pair[b * n + a] = f; of[a].push(f); of[b].push(f); f++; }
+  const pairs = f;
+  for (let c = 0; c < n; c++) if (ppl[c].par) for (let a = 0; a < n; a++) { const d = ppl[c].born - ppl[a].born; if (d >= AGE.parMin && d <= AGE.parMax) { par[c * n + a] = f++; opts[c].push(a); } }
+  const P = problem(f);
+  for (let a = 0; a < n; a++) if (of[a].length > 1) addRule(P, of[a].map(v => 2 * v), 0, 1);           // at most one partner
+  for (let c = 0; c < n; c++) if (ppl[c].par) addRule(P, opts[c].map(a => 2 * par[c * n + a]), 2, 2);   // exactly two parents
+  for (let c = 0; c < n; c++) for (let i = 0; i < opts[c].length; i++) for (let j = i + 1; j < opts[c].length; j++) {   // who are a couple
+    const a = opts[c][i], b = opts[c][j], m = pair[a * n + b], lits = [2 * par[c * n + a] + 1, 2 * par[c * n + b] + 1];
+    if (m >= 0) lits.push(2 * m);
+    addRule(P, lits, 1, 3);
+  }
+  for (let c = 0; c < n; c++) if (ppl[c].par) for (let d = c + 1; d < n; d++) if (ppl[d].par) {
+    const close = Math.abs(ppl[c].born - ppl[d].born) < AGE.spacing, m = pair[c * n + d];
+    for (const a of opts[c]) {
+      const v = par[c * n + a], w = par[d * n + a];
+      if (w < 0) continue;
+      if (close) addRule(P, [2 * v, 2 * w], 0, 1);       // brothers and sisters are born two years apart or more
+      if (m >= 0) addRule(P, [2 * v, 2 * w, 2 * m], 0, 2);   // and don't marry each other
+    }
+  }
+  return { P: compile(P), facts: f, pairs, rules: P.min.length, pair, par, opts, n };
+}
+// The size of that problem, counted from the birth years without building it.
+function villageSize(ppl) {
+  const Y = Math.max(...ppl.map(p => p.born)) + 1, all = new Array(Y).fill(0), kids = new Array(Y).fill(0);
+  for (const p of ppl) { all[p.born]++; if (p.par) kids[p.born]++; }
+  const between = (lo, hi) => { let s = 0; for (let y = Math.max(0, lo); y <= Math.min(Y - 1, hi); y++) s += all[y]; return s; };
+  let facts = 0, rules = 0;
+  for (let y = 0; y < Y; y++) {
+    const near = between(y - AGE.gap, y + AGE.gap) - 1, own = between(y - AGE.parMax, y - AGE.parMin);
+    facts += all[y] * near / 2 + kids[y] * own;
+    if (near > 1) rules += all[y];
+    rules += kids[y] * (1 + own * (own - 1) / 2);
+    for (let z = y; z <= Math.min(Y - 1, y + AGE.gap); z++) rules += (z === y ? kids[y] * (kids[y] - 1) / 2 : kids[y] * kids[z]) * between(z - AGE.parMax, y - AGE.parMin) * (z - y < AGE.spacing ? 2 : 1);
+  }
+  return { facts, rules };
+}
+const TOP = 5000, SIZES = [10, 20, 40, 80, 120], RUNS = 3, BIG = 1200;
+function village(seed, N, k, phi, sparse) {
+  const sim = simulate(N, stream(seed, "village/" + N + "/" + k)), V = villageProblem(sim.ppl), rand = stream(seed, "village/" + N + "/" + k + "/solve");
+  let init = null;
+  if (sparse) {                        // this page's kinder start: two random parents for each child, and no couples yet
+    init = new Uint8Array(V.facts);
+    V.opts.forEach((o, c) => { if (o.length) { const a = pickOf(rand, o); let b = a; while (b === a && o.length > 1) b = pickOf(rand, o); init[V.par[c * V.n + a]] = init[V.par[c * V.n + b]] = 1; } });
+  }
+  const r = solve(V.P, null, rand, { phi, budget: TOP, init });
+  return { N: sim.ppl.length, sim, facts: V.facts, rules: V.rules, ok: r.ok, t: r.t, left: r.left, left0: r.left0, scored: r.scored, V, A: r.A };
+}
+
+// ----- Step 10: a family tree, generation by generation -----
+const LAST = 3;
+function familyTree(seed, trait, k) {
+  const RS = ruleSet(0), shape = stream(seed, "tree/shape"), nodes = [], units = [];
+  const add = (gen, fixed, par) => {
+    const i = nodes.length, draw = par ? inherit(RS, nodes[par[0]].traits, nodes[par[1]].traits, k, stream(seed, "tree/draw/" + i)) : null;
+    const p = person(RS, draw ? draw.got : fixed, stream(seed, "tree/solve/" + i), PHI0);
+    nodes.push({ i, gen, par, traits: p.traits, ok: p.ok, has: p.traits.includes(trait), drawn: draw ? draw.got : [], passed: !!draw && draw.got.includes(trait) });
+    return i;
+  };
+  const root = { gen: 0, a: add(0, [trait]), b: add(0, []), kids: [] };
+  units.push(root);
+  let row = [root];
+  for (let gen = 1; gen <= LAST; gen++) {
+    const next = [], cap = [0, 4, 8, 13][gen];
+    row.forEach((u, j) => {
+      if (u.b == null) return;
+      const n = gen === 1 ? 3 + Math.floor(shape() * 2) : 1 + Math.floor(shape() * 3);
+      for (let q = 0; q < n && next.length < cap; q++) {
+        const v = { gen, a: add(gen, null, [u.a, u.b]), b: null, kids: [] };
+        u.kids.push(v); next.push(v); units.push(v);
+      }
+    });
+    if (gen < LAST) next.forEach((v, j) => { if (j < 2 || shape() < 0.75) v.b = add(gen, []); });   // partners come from outside the family
+    row = next;
+  }
+  const names = namesFor(stream(seed, "tree/names"), nodes.length);
+  nodes.forEach((p, i) => { p.name = names[i]; });
+  const kids = nodes.filter(p => p.par), from = kids.filter(p => nodes[p.par[0]].has || nodes[p.par[1]].has), other = kids.filter(p => !from.includes(p));
+  return { nodes, units, root, from: [from.filter(p => p.has).length, from.length], other: [other.filter(p => p.has).length, other.length] };
+}
+const TREES = 100;
+function manyTrees(seed, trait, k) {
+  const s = { from: [0, 0], other: [0, 0] };
+  for (let i = 0; i < TREES; i++) { const t = familyTree(seed + "/more/" + i, trait, k); for (const w of ["from", "other"]) { s[w][0] += t[w][0]; s[w][1] += t[w][1]; } }
+  return s;
+}
+/* core:end */
+
+// ---------------------------------------------------------------------------
+// State and what the current step needs
+// ---------------------------------------------------------------------------
+const S = { PARENTS: 0, DRAW: 1, RULES: 2, START: 3, REPAIR: 4, DONE: 5, CROWD: 6, EXTRA: 7, LARGE: 8, TREE: 9 };
+const BUDGETS = [250, 500, 1000, 2000, 5000];
+const DEFAULTS = { seed: "sorrel", step: 1, couple: 1, child: 1, k: 2, t: 2, phi: 20, trait: id("queen breeder"), extra: 1, cure: false, budget: 2, start: 0, size: 4, inside: false };
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: 9, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0
+const cache = new Map();
+function memo(key, make) { if (!cache.has(key)) { if (cache.size > 120) cache.clear(); cache.set(key, make()); } return cache.get(key); }
+const crowdOf = (P, extra, force, tag) => memo(["crowd", P.seed, extra, P.phi, force ? force.t + ":" + force.p : "", tag || 1].join("|"), () => crowd(P.seed, extra, P.phi / 100, force, tag));
+const median = a => a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)];
+
+function derive(P) {
+  const D = {}, s = P.step;
+  if (s <= S.DONE) {
+    D.couple = memo("couple|" + P.seed + "|" + P.couple, () => coupleOf(P.seed, P.couple));
+    const kid = i => memo(["child", P.seed, P.couple, i, P.k, P.phi].join("|"), () => childOf(P.seed, P.couple, D.couple, i, P.k, P.phi / 100));
+    D.kids = Array.from({ length: KIDS }, (_, i) => kid(i + 1));
+    D.kid = D.kids[P.child - 1];
+    D.T = D.kid.t; D.t = Math.min(P.t, D.T); D.now = D.kid.trace[s === S.START ? 0 : D.t];
+    // every way to draw k of the parents' traits, and how many of them no allowed set contains
+    const pool = D.kid.draw.pool; D.draws = 0; D.never = 0;
+    for (let m = 0; m < 1 << pool.length; m++) { const got = pool.filter((_, i) => m >> i & 1); if (got.length === P.k) { D.draws++; if (!consistent(ruleSet(0), got).ok) D.never++; } }
+  }
+  if (s === S.CROWD || s === S.EXTRA) D.before = crowdOf(P, 0);
+  if (s === S.EXTRA) {
+    const RS = ruleSet(P.extra);
+    D.hit = RS.hit; D.p = D.before.count[D.hit] / CROWD;
+    D.plain = crowdOf(P, P.extra);
+    D.after = P.cure ? crowdOf(P, P.extra, { t: D.hit, p: D.p }) : D.plain;
+    const again = crowdOf(P, 0, null, 2);
+    D.luck = Math.max(...D.before.count.map((v, t) => Math.abs(v - again.count[t])));
+  }
+  if (s === S.LARGE) {
+    D.crowd = crowdOf(P, 0);
+    D.rows = SIZES.slice(0, P.size).map(N => {
+      const runs = Array.from({ length: RUNS }, (_, k) => memo(["village", P.seed, N, k, P.phi, P.start].join("|"), () => { const v = village(P.seed, N, k, P.phi / 100, !!P.start); return { ok: v.ok, t: v.t, left: v.left, left0: v.left0, facts: v.facts, rules: v.rules, events: v.sim.events }; }));
+      const cap = BUDGETS[P.budget];
+      return { N, runs, done: runs.filter(r => r.ok && r.t <= cap).length, mid: median(runs.map(r => (r.ok ? Math.min(r.t, cap) : cap))), facts: median(runs.map(r => r.facts)), rules: median(runs.map(r => r.rules)), events: runs.reduce((a, r) => a + r.events, 0) / RUNS, solo: D.crowd.upTo[N] };
+    });
+    D.big = memo("big|" + P.seed, () => villageSize(simulate(BIG, stream(P.seed, "village/" + BIG)).ppl));
+  }
+  if (s === S.TREE) {
+    D.tree = memo(["tree", P.seed, P.trait, P.k].join("|"), () => familyTree(P.seed, P.trait, P.k));
+    D.many = memo(["trees", P.seed, P.trait, P.k].join("|"), () => manyTrees(P.seed, P.trait, P.k));
+  }
+  return D;
+}
+
+// ---------------------------------------------------------------------------
+// Words
+// ---------------------------------------------------------------------------
+const q = t => "“" + nm(t) + "”";
+const listOf = a => (a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]);
+const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+const big = v => Math.round(v).toLocaleString("en");
+const pc = v => Math.round(v * 100) + "%";
+const share = a => (a[1] ? a[0] / a[1] : 0);
+const WORDS = ["no", "one", "two", "three", "four", "five", "six"];
+const ruleShort = r => (r.k === "count" ? "exactly three traits" : r.k === "not" ? nm(r.a) + " × " + nm(r.b) : nm(r.a) + " → " + nm(r.b));
+const ruleSays = r => (r.k === "count" ? "exactly three traits" : r.k === "not" ? q(r.a) + " and " + q(r.b) + " exclude each other" : q(r.a) + " brings " + q(r.b));
+const badText = b => (b.k === "count" ? "with what they bring, " + b.on + " traits" : b.k === "not" ? nm(b.a) + " × " + nm(b.b) : nm(b.a) + " needs " + nm(b.b));
+const range = (a, f) => a.reduce((m, v, i) => (f(v, a[m]) ? i : m), 0);
+const million = v => (v >= 1e6 ? Math.round(v / 1e6) + " million" : big(v));
+
+const STEPS = [
+  ["Parents", "Two parents with three traits each",
+    (P, D) => D.couple.a.name + " and " + D.couple.b.name + " keep bees in a made-up village where everyone has three traits out of " + NT + ". " + D.couple.a.name + " has " + listOf(D.couple.a.traits.map(q)) + ", and " + D.couple.b.name + " has " + listOf(D.couple.b.traits.map(q)) + ". In City of Gangsters it is about three out of about 20. These two are newcomers without parents, so the solver of the next steps chose their traits with nothing decided beforehand."],
+  ["Inherit", "Draw what the child must have",
+    (P, D) => (P.k ? "Before anything is solved, " + WORDS[P.k] + " of the parents' traits " + (P.k === 1 ? "is" : "are") + " drawn at random for " + D.kid.name + ": " + listOf(D.kid.draw.got.map(q)) + ". " + (P.k === 1 ? "It is" : "They are") + " now a fixed part of the problem, which the solver can't change."
+      : "With the slider at 0 nothing is drawn, and " + D.kid.name + " will be solved like a stranger.")
+      + (D.kid.draw.thrown.length ? " " + (D.kid.draw.thrown.length === 1 ? "One draw was" : D.kid.draw.thrown.length + " draws were") + " thrown back, because the traits can't be in one person." : "")
+      + " The paper says only that some random traits from the parents must be in the solution; how many, and throwing impossible draws back, are this page's own choices."],
+  ["Rules", "Some traits exclude each other, others come together",
+    P => "A cross between two cells means that the traits exclude each other. An arrow means that one trait brings the next one with it. " + (traitRules(P.trait) ? "Picked here: " + traitRules(P.trait) + "." : q(P.trait) + ", picked here, is in no rule of its own.") + (P.inside && hasNever(P.trait) ? " The hatched cells can never appear beside " + q(P.trait) + ", even where no rule names the pair: what they bring along would clash, or make more than three traits." : P.inside ? " Every other trait can appear beside it." : " Show the inside to see every trait that can never appear beside it.")],
+  ["Start", "Start from a random set",
+    (P, D) => "The solver begins with a coin toss for every trait that isn't fixed" + (P.k ? ", while the inherited ones stay on" : "") + ". " + D.kid.name + " starts with " + plural(count1(D.now.on), "trait") + " instead of three, and " + (D.now.broken.length ? plural(D.now.broken.length, "rule") + " of " + BASE.length + (D.now.broken.length === 1 ? " is" : " are") + " broken" : "by luck no rule is broken") + ". That is no failure, only a place to begin, and it is different for every child. The solver in the paper starts at random too."],
+  ["Repair", "Repair one broken rule at a time",
+    (P, D) => "Each round picks one of the broken rules at random and changes one trait that the rule names. With a chance of " + P.phi + "% that is any of them; otherwise it is the change that leaves the fewest rules broken, shown as a number on each candidate. "
+      + (D.t < D.T ? "After " + plural(D.t, "change") + " " + (D.now.broken.length === 1 ? "1 rule is" : D.now.broken.length + " rules are") + " still broken; step through the rest with the + button." : D.kid.ok ? "After " + plural(D.T, "change") + " nothing is broken, and the search stops." : "After " + D.T + " changes the search has used up its budget and gives up.") + " A change can break another rule, so the count doesn't always fall."],
+  ["Siblings", "Six children of the same couple, and no contradictions",
+    (P, D) => { const old = D.kids.reduce((n, c) => n + c.traits.filter(t => parentHas(D, t)).length, 0), all = KIDS * PER, times = D.kids.map(c => c.t);
+      return "Six children of the same couple, each solved from its own random start in " + Math.min(...times) + " to " + Math.max(...times) + " changes. " + (P.k === 3 ? "All three traits are drawn from the parents, so there was nothing left to choose. " : P.k ? "The ringed cells were drawn from the parents, and the solver found the others. " : "Nothing was drawn from the parents here, so any likeness is chance or a common trait. ")
+        + old + " of their " + all + " traits also appear in a parent, and " + (D.kids.every(c => c.ok && BASE.every(r => holds(r, c.traits))) ? "no child breaks a rule." : "at least one search gave up."); }],
+  ["Count", "1,000 people, counted",
+    (P, D) => { const c = D.before.count, hi = range(c, (a, b) => a > b), lo = range(c, (a, b) => a < b), per = ruleSet(0).per, n = ruleSet(0).sets.length;
+      return "Nobody asked for common and rare traits, but they appear: of " + big(CROWD) + " newcomers " + c[hi] + " have " + q(hi) + " and " + c[lo] + " have " + q(lo) + ". A trait tends to come out more often when more of the allowed sets of three contain it: " + q(P.trait) + " is in " + per[P.trait] + " of " + n + ", and came out " + c[P.trait] + " times. The paper calls this an issue with any random generator. The upright marks show an even draw among all allowed sets, which this search doesn't match exactly either."; }],
+  ["New rule", "Add one more rule, and count again",
+    (P, D) => (P.extra ? "The designer adds one sensible rule: " + ruleSays(EXTRAS[P.extra].rule) + ". The allowed sets with " + q(D.hit) + " drop from " + ruleSet(0).per[D.hit] + " to " + ruleSet(P.extra).per[D.hit] + ", and in " + big(CROWD) + " people the trait goes from " + D.before.count[D.hit] + " to " + D.plain.count[D.hit] + "."
+      + (P.cure ? " The cure comes from the paper: a random number decides that one trait before the solver starts, here with a chance of " + (D.p * 100).toFixed(1) + "%, and the solver works around it. That gives " + D.after.count[D.hit] + "." : " Other traits move as well, so count again after every new rule.")
+      : "Without an extra rule nothing changes. Pick one of the four rules, and compare.")],
+  ["Large", "One large problem, or many small ones",
+    (P, D) => { const a = D.rows[0], z = D.rows[D.rows.length - 1];
+      return "The game's developers also tried to solve whole families at once, but more than 100 linked trees with over 1,200 people were too much for the solver. This small test is this page's own, with rules on ages and marriages: within " + big(BUDGETS[P.budget]) + " changes the search finishes " + z.done + " of " + RUNS + " villages of " + z.N + " people, and from " + a.N + " to " + z.N + " people the changes per person go from " + per(a.mid, a.N) + " to " + (z.done < 2 ? "at least " : "") + per(z.mid, z.N) + " and the rules from " + big(a.rules) + " to " + big(z.rules) + ". "
+        + "One person's traits stay a problem of " + BASE.length + " rules and about " + D.crowd.mean.toFixed(1) + " changes, however many people there are. Simulating the families year by year needs no repairs, because every wedding and birth is checked when it happens."; }],
+  ["Family", "Follow one trait through a family",
+    (P, D) => "Both methods together: the family is simulated generation by generation, and every child's traits are inherited first and then solved. The first ancestor was given " + q(P.trait) + ". Here " + kidsWith(D.tree.from) + " of a parent with the trait got it too, against " + D.tree.other[0] + " of the " + D.tree.other[1] + " others; in " + TREES + " more families it is " + pc(share(D.many.from)) + " against " + pc(share(D.many.other)) + (P.k ? ". This is a game's rule, not how people get their character." : ". With nothing drawn from the parents, the trait has no way to run in the family.")],
+];
+const kidsWith = a => a[0] + " of " + a[1] + (a[1] === 1 ? " child" : " children");
+const per = (v, n) => { const x = v / n; return x < 9.95 ? x.toFixed(1) : String(Math.round(x)); };
+const hasNever = t => new Set(ruleSet(0).sets.filter(v => v.includes(t)).flat()).size < NT;
+const count1 = on => on.reduce((a, b) => a + b, 0);
+const parentHas = (D, t) => D.couple.a.traits.includes(t) || D.couple.b.traits.includes(t);
+function traitRules(t) {               // the rules that name a trait, in words
+  const out = [], a = BASE.filter(r => r.k === "brings" && r.a === t), b = BASE.filter(r => r.k === "brings" && r.b === t), x = BASE.filter(r => r.k === "not" && (r.a === t || r.b === t)).map(r => (r.a === t ? r.b : r.a));
+  if (a.length) out.push(q(t) + " brings " + listOf(a.map(r => q(r.b))));
+  if (b.length) out.push((a.length ? "it" : q(t)) + " is brought by " + listOf(b.map(r => q(r.a))));
+  if (x.length) out.push((out.length ? "it" : q(t)) + " excludes " + listOf(x.map(q)));
+  return out.join("; ");
+}
+// The caption in the embed: one short sentence.
+const SHORT = [
+  P => "Each person has three traits out of " + NT + ".",
+  (P, D) => (P.k ? cap(listOf(D.kid.draw.got.map(q))) + (P.k === 1 ? " is" : " are") + " fixed for " + D.kid.name + " before the solver starts." : "Nothing is drawn, so " + D.kid.name + " will be solved like a stranger."),
+  P => "A cross: the two exclude each other. An arrow: one trait brings the next.",
+  (P, D) => "A coin toss for every free trait: " + plural(count1(D.now.on), "trait") + " on, " + plural(D.now.broken.length, "rule") + " broken.",
+  (P, D) => (D.t < D.T ? "Change " + (D.t + 1) + " of " + D.T + ": " + q(D.now.v) + " goes " + (D.now.on[D.now.v] ? "off" : "on") + " to mend “" + ruleShort(BASE[D.now.rule]) + "”." : D.kid.ok ? "After " + plural(D.T, "change") + " every rule holds." : "The search gives up after " + D.T + " changes."),
+  (P, D) => (P.k === PER ? "All three traits are drawn from the parents, so nothing is left to solve." : P.k ? "The ringed cells are drawn from the parents, and the solver found the rest." : "Nothing is drawn from the parents, so any likeness is chance."),
+  (P, D) => cap(q(P.trait)) + " is in " + ruleSet(0).per[P.trait] + " of " + ruleSet(0).sets.length + " allowed sets, and came out " + D.before.count[P.trait] + " times.",
+  (P, D) => (P.extra ? cap(q(D.hit)) + " goes from " + D.before.count[D.hit] + " to " + D.plain.count[D.hit] + " people" + (P.cure ? "; decided first, it is " + D.after.count[D.hit] : "") + "." : "Pick a rule to add."),
+  (P, D) => { const z = D.rows[D.rows.length - 1]; return "Solved as one problem, " + z.done + " of " + RUNS + " villages of " + z.N + " finish within " + big(BUDGETS[P.budget]) + " changes (this page's own test)."; },
+  (P, D) => "With " + q(P.trait) + ": " + kidsWith(D.tree.from) + " of a parent who has it, and " + D.tree.other[0] + " of the " + D.tree.other[1] + " others.",
+];
+const cap = s => (s[0] === "“" ? "“" + s[1].toUpperCase() + s.slice(2) : s[0].toUpperCase() + s.slice(1));
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["couple", "seed"], ["k", "child"], ["trait", "inside"], ["child", "couple"], ["t", "phi"], ["k", "couple"], ["trait", "inside"], ["extra", "cure"], ["budget", "start"], ["trait", "k"]];
+
+// ---------------------------------------------------------------------------
+// Drawing. Text is drawn at its real size, so a narrow page gets a narrower, taller picture instead of a scaled-down one.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#faf7ef", face: "#ffffff", ink: "#1f2328", muted: "#646a74", line: "#e4ddcc", edge: "#b3a88d", wax: "#f4ecd6", waxEdge: "#cbb98f", waxInk: "#665d49", honey: "#f3b73b", honeyEdge: "#99610a", honeyInk: "#2a1c00",
+    fix: "#1f5fa8", ring: "#1f5fa8", fixOn: "#ffffff", ok: "#2a7f45", warn: "#c0392b", warnOn: "#ffffff", warnBg: "#fae3df", sel: "#1f2328", hatch: "#a59a80", solo: "#99610a", sim: "#2a7f45", large: "#1f5fa8", row: "rgba(31,95,168,.09)" },
+  dark: { bg: "#1a1c22", face: "#22252d", ink: "#e6e8eb", muted: "#a5acb6", line: "#363a44", edge: "#6d7078", wax: "#343025", waxEdge: "#7a6d4e", waxInk: "#c6bb9f", honey: "#dd9f27", honeyEdge: "#ffd98a", honeyInk: "#1c1200",
+    fix: "#7db3f5", ring: "#0f3f94", fixOn: "#0d1117", ok: "#62c487", warn: "#f0766c", warnOn: "#1d0d0b", warnBg: "#452522", sel: "#e6e8eb", hatch: "#6b634f", solo: "#e6ae45", sim: "#62c487", large: "#7db3f5", row: "rgba(125,179,245,.13)" },
+};
+const COATS = { light: ["#b8544a", "#4f7d95", "#6e8b4e", "#8a6aa0", "#c0843a", "#4c8c82"], dark: ["#d07a70", "#7ba7be", "#94b373", "#ae92c4", "#d9a35e", "#74b3a9"] };
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + (state.font || SANS); }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+function T(ctx, s, x, y, o) {
+  let size = o.size || 12;
+  setFont(ctx, size, o.bold);
+  if (o.shrink) while (size > 9 && ctx.measureText(s).width > o.shrink) { size -= 0.5; setFont(ctx, size, o.bold); }
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle"; ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function para(ctx, s, x, y, w, o) {      // a paragraph, wrapped to a width; returns the y under it
+  const lh = o.lh || Math.round((o.size || 12) * 1.35);
+  let line = "";
+  const put = () => { T(ctx, line, o.align === "center" ? x + w / 2 : x, y + lh / 2, o); y += lh; setFont(ctx, o.size || 12, o.bold); };
+  setFont(ctx, o.size || 12, o.bold);
+  for (const word of s.split(" ")) { const next = line ? line + " " + word : word; if (line && ctx.measureText(next).width > w) { put(); line = word; } else line = next; }
+  if (line) put();
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function box(ctx, x, y, w, h, fill, stroke, width, r, dash) {
+  ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, r == null ? 4 : r);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash); ctx.stroke(); }
+  ctx.restore();
+}
+function poly(ctx, pts, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.lineJoin = "round"; ctx.lineCap = "round"; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke(); ctx.restore();
+}
+function dot(ctx, x, y, r, fill, stroke, w) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w || 1.5; ctx.stroke(); } }
+function cross(ctx, x, y, r, colour, w) { seg(ctx, x - r, y - r, x + r, y + r, colour, w || 2); seg(ctx, x - r, y + r, x + r, y - r, colour, w || 2); }
+const head = (ctx, pal, s, x, y, w) => { T(ctx, s, x, y + 7, { size: 11.5, bold: true, color: pal.ink, max: w }); return y + 18; };
+const note = (ctx, pal, s, x, y, w, o) => para(ctx, s, x, y, w, { size: 11, color: pal.muted, ...(o || {}) });
+
+// ----- The comb -----
+const HR = 1 / Math.sqrt(3);           // the radius of a cell one unit wide
+function hexPath(ctx, x, y, R) { ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; ctx[i ? "lineTo" : "moveTo"](x + R * Math.cos(a), y + R * Math.sin(a)); } ctx.closePath(); }
+// One cell with its trait. on: filled with honey; fixed: a blue ring and a seal; hatch: can never be; sel: picked.
+function cell(ctx, pal, x, y, cw, t, o) {
+  const R = cw * HR - (cw > 30 ? 1.4 : 0.6);
+  hexPath(ctx, x, y, R);
+  ctx.fillStyle = o.on ? pal.honey : o.hatch ? pal.bg : pal.wax; ctx.fill();
+  if (o.hatch) {
+    ctx.save(); hexPath(ctx, x, y, R); ctx.clip();
+    for (let d = -2 * R; d < 2 * R; d += 7) seg(ctx, x + d - R, y + R, x + d + R, y - R, pal.hatch, 1);
+    box(ctx, x - cw * 0.42, y - 15, cw * 0.84, 30, pal.bg, null, 0, 6);
+    ctx.restore();
+  }
+  hexPath(ctx, x, y, R); ctx.lineWidth = o.on ? 1.8 : 1; ctx.strokeStyle = o.on ? pal.honeyEdge : pal.waxEdge; if (o.hatch) ctx.setLineDash([4, 3]); ctx.stroke(); ctx.setLineDash([]);
+  if (o.fixed) { hexPath(ctx, x, y, R - (cw > 30 ? 2.6 : 1)); ctx.lineWidth = cw > 30 ? 3.4 : 2; ctx.strokeStyle = pal.ring; ctx.stroke(); }
+  if (o.sel) { hexPath(ctx, x, y, R - 0.6); ctx.lineWidth = 3; ctx.strokeStyle = pal.sel; ctx.stroke(); }
+  if (o.bare) return;
+  const lines = TRAITS[t].lines, size = o.size || 11.5, lh = size + 1.5, ink = o.on ? pal.honeyInk : pal.waxInk, dy = o.dy || 0;
+  lines.forEach((s, i) => T(ctx, s, x, y + dy + (i - (lines.length - 1) / 2) * lh, { size, bold: o.on || o.sel, color: ink, align: "center", shrink: cw - (o.fixed ? 12 : 8) }));
+}
+const cellAt = (x, y, cw, t) => { const r = Math.floor(t / COLS), c = t % COLS; return [x + cw * (c + 0.5 + (r % 2 ? 0.5 : 0)), y + cw * HR * (1 + 1.5 * r)]; };
+const combH = cw => cw * HR * 5;
+const combW = cw => cw * (COLS + 0.5);
+// A rule on the wall between two cells: a cross, or an arrow that points at the trait that is brought.
+function badge(ctx, pal, x, y, ang, kind, o) {
+  const r = o.r || 8;
+  dot(ctx, x, y, r, o.broken ? pal.warn : pal.face, o.broken ? pal.warn : o.strong ? pal.ink : pal.edge, o.strong ? 1.8 : 1.2);
+  const ink = o.broken ? pal.warnOn : pal.ink, w = o.strong || o.broken ? 2 : 1.6;
+  if (kind === "not") return cross(ctx, x, y, r * 0.4, ink, w);
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+  poly(ctx, [[-r * 0.55, 0], [r * 0.55, 0]], ink, w); poly(ctx, [[r * 0.05, -r * 0.45], [r * 0.55, 0], [r * 0.05, r * 0.45]], ink, w);
+  ctx.restore();
+}
+function comb(ctx, pal, x, y, cw, o) {
+  const small = cw < 60;                 // on a narrow page the text moves up a little, to leave room for the badges
+  for (let t = 0; t < NT; t++) { const [cx, cy] = cellAt(x, y, cw, t), c = o.cell(t); cell(ctx, pal, cx, cy, cw, t, { size: o.size, ...c, dy: (c.dy || 0) - (small && o.rules ? (c.dy ? 4 : 2) : 0) }); }
+  (o.rules || []).forEach((r, i) => {
+    if (r.k === "count") return;
+    const a = cellAt(x, y, cw, r.a), b = cellAt(x, y, cw, r.b), broken = o.broken && o.broken.includes(i), strong = o.strong && o.strong(r, i);
+    badge(ctx, pal, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + (a[1] === b[1] ? cw * HR * (small ? 0.5 : 0.4) : 0), Math.atan2(b[1] - a[1], b[0] - a[0]), r.k, { broken, strong, r: (broken || strong ? 1.15 : 1) * Math.min(8.5, cw * (small ? 0.105 : 0.12)) });
+  });
+}
+// A person's three traits as three cells, two above one.
+const cloverH = cw => cw * HR * 3.5;
+const cloverAt = (x, y, cw, i) => [x + cw * [0.5, 1.5, 1][i], y + cw * HR * (i === 2 ? 2.5 : 1)];
+function clover(ctx, pal, x, y, cw, traits, o) {
+  o = o || {};
+  const order = traits.slice().sort((a, b) => (o.fixed && o.fixed.includes(b) ? 1 : 0) - (o.fixed && o.fixed.includes(a) ? 1 : 0));
+  order.slice(0, 3).forEach((t, i) => { const [cx, cy] = cloverAt(x, y, cw, i); cell(ctx, pal, cx, cy, cw, t, { on: o.on ? o.on(t) : true, fixed: o.fixed && o.fixed.includes(t), size: o.size || 11.5, bare: o.bare, sel: o.sel === t }); });
+}
+// A keeper: a broad hat, a veil and a coat. No face is needed.
+function keeper(ctx, pal, x, y, s, look) {
+  const coat = COATS[themeName()][look], u = s / 40;
+  ctx.save(); ctx.translate(x, y); ctx.scale(u, u);
+  ctx.beginPath(); ctx.moveTo(-15, 22); ctx.quadraticCurveTo(-14, 7, 0, 7); ctx.quadraticCurveTo(14, 7, 15, 22); ctx.closePath(); ctx.fillStyle = coat; ctx.fill(); ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(-9, -9, 18, 19, 6); ctx.fillStyle = pal.face; ctx.fill(); ctx.stroke();
+  ctx.save(); ctx.clip(); for (let i = -20; i <= 20; i += 4) { seg(ctx, i - 10, 12, i + 10, -10, pal.edge, 0.7); seg(ctx, i + 10, 12, i - 10, -10, pal.edge, 0.7); } ctx.restore();
+  ctx.beginPath(); ctx.ellipse(0, -9, 18, 4.2, 0, 0, 7); ctx.fillStyle = pal.honey; ctx.fill(); ctx.strokeStyle = pal.ink; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-8.5, -10); ctx.quadraticCurveTo(-8, -20, 0, -20); ctx.quadraticCurveTo(8, -20, 8.5, -10); ctx.closePath(); ctx.fillStyle = pal.honey; ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+function tag(ctx, pal, x, y, s, blue) { dot(ctx, x, y, 7.5, blue ? pal.fix : pal.face, blue ? pal.fix : pal.ink, 1.2); T(ctx, s, x, y + 0.5, { size: 10.5, bold: true, color: blue ? pal.fixOn : pal.ink, align: "center" }); }
+const initials = c => (c.a.name[0] === c.b.name[0] ? [c.a.name.slice(0, 2), c.b.name.slice(0, 2)] : [c.a.name[0], c.b.name[0]]);
+
+// The two parents with their traits, left and right, as in steps 1 and 2. Returns the space between them.
+function parentsRow(ctx, pal, D, x, y, w, narrow, fixed) {
+  const { a, b } = D.couple, cw = narrow ? 56 : 62, h = cloverH(cw);
+  const kw = narrow ? 0 : 74;
+  [[a, x + (narrow ? 0 : 0), 1], [b, x + w, -1]].forEach(([p, px, dir]) => {
+    const kx = dir > 0 ? px + 36 : px - 36, cx = dir > 0 ? px + kw : px - kw - 2 * cw;
+    if (narrow) { keeper(ctx, pal, cx + 14, y + 14, 26, p.look); T(ctx, p.name, cx + 32, y + 15, { size: 12.5, bold: true, color: pal.ink }); clover(ctx, pal, cx, y + 32, cw, p.traits, { fixed, size: 11 }); }
+    else { keeper(ctx, pal, kx, y + 44, 58, p.look); T(ctx, p.name, kx, y + 90, { size: 13, bold: true, color: pal.ink, align: "center" }); clover(ctx, pal, cx, y, cw, p.traits, { fixed }); }
+  });
+  return { mid: [x + kw + 2 * cw + 12, w - 2 * kw - 4 * cw - 24], bottom: y + h + (narrow ? 32 : 0) };
+}
+
+// Step 1
+function mParents(ctx, pal, D, P, x, y, w, narrow) {
+  const R = parentsRow(ctx, pal, D, x, y + 2, w, narrow, null), [ia, ib] = initials(D.couple);
+  if (narrow) { note(ctx, pal, "Three traits each", x + w / 2 - 36, y + 60, 72, { align: "center" }); y = R.bottom + 10; }
+  else {
+    const [mx, mw] = R.mid;
+    para(ctx, "A couple of keepers, with three traits each. The next step draws which of these a child must have.", mx, y + 18, mw, { size: 12, color: pal.ink, align: "center" });
+    y = R.bottom + 12;
+  }
+  y = head(ctx, pal, "All " + NT + " traits of the village, and who of the two has them", x, y, w);
+  const cw = narrow ? w / 6.5 : 72, cx = x + (w - combW(cw)) / 2;
+  comb(ctx, pal, cx, y, cw, { cell: t => ({ on: parentHas(D, t), dy: parentHas(D, t) ? 5 : 0 }), size: narrow ? 11 : 12 });
+  for (let t = 0; t < NT; t++) {
+    const who = [D.couple.a.traits.includes(t) && ia, D.couple.b.traits.includes(t) && ib].filter(Boolean), [tx, ty] = cellAt(cx, y, cw, t);
+    who.forEach((s, i) => tag(ctx, pal, tx + (i - (who.length - 1) / 2) * 17, ty - cw * HR * 0.6, s));
+  }
+  return y + combH(cw);
+}
+
+// Step 2
+function mDraw(ctx, pal, D, P, x, y, w, narrow) {
+  const dr = D.kid.draw, R = parentsRow(ctx, pal, D, x, y + 2, w, narrow, dr.got);
+  let lx = R.mid[0], lw = R.mid[1], ly = y + 4;
+  if (narrow) { lx = x; lw = w; ly = R.bottom + 6; }
+  ly = head(ctx, pal, "Drawn for " + D.kid.name, lx, ly, lw);
+  const last = dr.thrown[dr.thrown.length - 1], possible = plural(D.draws, "possible draw") + " from these two; " + (D.never ? D.never + " can't be in one person." : "all fit in one person.");
+  if (last) {
+    ly = note(ctx, pal, plural(dr.thrown.length, "draw") + " thrown back" + (dr.thrown.length > 1 ? ", the last one:" : ":"), lx, ly, lw);
+    cross(ctx, lx + 5, ly + 8, 3.5, pal.warn); ly = para(ctx, last.got.map(nm).join(", "), lx + 15, ly, lw - 15, { size: 11.5, color: pal.ink });
+    ly = note(ctx, pal, badText(last.bad), lx + 15, ly, lw - 15) + 3;
+  }
+  if (dr.got.length) { poly(ctx, [[lx + 1, ly + 8], [lx + 4, ly + 12], [lx + 10, ly + 4]], pal.ok, 2); ly = para(ctx, dr.got.map(nm).join(", "), lx + 15, ly, lw - 15, { size: 11.5, bold: true, color: pal.ink }); ly = note(ctx, pal, "now fixed", lx + 15, ly, lw - 15); }
+  else ly = note(ctx, pal, "Nothing: no trait is inherited.", lx, ly, lw);
+  if (P.k && narrow) ly = note(ctx, pal, possible, lx, ly + 4, lw);
+  y = (narrow ? ly : R.bottom) + 12;
+  y = head(ctx, pal, D.kid.name + "'s own comb: " + (P.k ? P.k + " fixed, " + (NT - P.k) + " still open" : "all " + NT + " traits still open"), x, y, w);
+  const cw = narrow ? w / 6.5 : 72, cx = x + (w - combW(cw)) / 2;
+  comb(ctx, pal, cx, y, cw, { cell: t => ({ on: dr.got.includes(t), fixed: dr.got.includes(t) }), size: narrow ? 11 : 12 });
+  if (P.k && !narrow) note(ctx, pal, possible, x + w - 96, y + 64, 96);
+  if (!narrow) { keeper(ctx, pal, x + 44, y + 74, 58, D.kid.look); T(ctx, D.kid.name, x + 44, y + 122, { size: 13, bold: true, color: pal.ink, align: "center" }); T(ctx, "child " + P.child, x + 44, y + 138, { size: 11, color: pal.muted, align: "center" }); }
+  return y + combH(cw);
+}
+
+// Step 3
+function mRules(ctx, pal, D, P, x, y, w, narrow) {
+  const RS = ruleSet(0), t0 = P.trait, cw = narrow ? w / 6.5 : 98, cx = x + (w - combW(cw)) / 2, beside = new Set();
+  RS.sets.forEach(s => { if (s.includes(t0)) s.forEach(t => beside.add(t)); });
+  comb(ctx, pal, cx, y + 2, cw, { rules: BASE, size: narrow ? 11 : 13.5, strong: r => r.a === t0 || r.b === t0, cell: t => ({ on: t === t0, sel: t === t0, hatch: P.inside && !beside.has(t) }) });
+  y += combH(cw) + 12;
+  const lines = [traitRules(t0) ? cap(traitRules(t0)) + "." : cap(q(t0)) + " is in no rule of its own.",
+    "Besides these links there is one rule on the number: exactly three traits. " + RS.per[t0] + " of the " + RS.sets.length + " allowed sets of three contain " + q(t0) + "."];
+  if (P.inside) lines.push(beside.size === NT ? "Every other trait can appear beside " + q(t0) + "." : "Hatched: the " + plural(NT - beside.size, "trait") + " that can never appear beside " + q(t0) + ".");
+  lines.forEach((s, i) => { y = para(ctx, s, x, y, w, { size: narrow ? 11.5 : 12.5, bold: i === 0, color: i ? pal.muted : pal.ink }) + 3; });
+  return y;
+}
+
+// The list of rules, with the broken ones marked, for steps 4 and 5
+function ruleList(ctx, pal, broken, picked, x, y, w, rh) {
+  BASE.forEach((r, i) => {
+    const bad = broken.includes(i), cy = y + rh / 2, on = i === picked;
+    if (bad) box(ctx, x, y + 0.5, w, rh - 1, pal.warnBg, on ? pal.warn : null, 2, 3);
+    if (bad) cross(ctx, x + 9, cy, 3.5, pal.warn); else poly(ctx, [[x + 5, cy], [x + 8, cy + 3.5], [x + 13, cy - 4]], pal.ok, 1.8);
+    T(ctx, r.k === "count" ? "exactly three traits" : ruleShort(r), x + 19, cy + 0.5, { size: 11.5, bold: bad, color: bad ? pal.ink : pal.muted, max: w - 21 });
+    y += rh;
+  });
+  return y;
+}
+// Step 4
+function mStart(ctx, pal, D, P, x, y, w, narrow) {
+  const now = D.now, y0 = y, cw = narrow ? w / 6.5 : 71, fx = D.kid.fixed;
+  y = head(ctx, pal, D.kid.name + " starts with " + plural(count1(now.on), "trait"), x, y, narrow ? w : 450);
+  comb(ctx, pal, x, y, cw, { rules: BASE, broken: now.broken, size: narrow ? 11 : 11.5, cell: t => ({ on: now.on[t], fixed: fx.includes(t) }) });
+  y += combH(cw) + 10;
+  const rx = narrow ? x : x + 474, rw = narrow ? w : w - 474;
+  let ry = head(ctx, pal, "Broken rules: " + now.broken.length + " of " + BASE.length, rx, narrow ? y : y0, rw);
+  ry = ruleList(ctx, pal, now.broken, -1, rx, ry, rw, narrow ? 16 : 16);
+  y = Math.max(narrow ? ry + 10 : y, narrow ? 0 : ry + 4);
+  y = head(ctx, pal, narrow ? "Every child has a random start of its own" : "The couple's six children: the same rules, and a random start for each", x, y, w);
+  const cols = narrow ? 3 : 6, pw = w / cols, sw = Math.min(16, (pw - 10) / 6.5), ph = narrow ? 92 : 104;
+  D.kids.forEach((c, i) => {
+    const a = c.trace[0], px = x + (i % cols) * pw, py = y + Math.floor(i / cols) * ph;
+    if (i === P.child - 1) box(ctx, px + 0.5, py, pw - 5, ph - 6, pal.row, pal.fix, 1.5, 6);
+    for (let t = 0; t < NT; t++) { const [cx, cy] = cellAt(px + (pw - 4 - combW(sw)) / 2, py + (narrow ? 6 : 10), sw, t); cell(ctx, pal, cx, cy, sw, t, { on: a.on[t], fixed: c.fixed.includes(t), bare: true }); }
+    T(ctx, c.name, px + pw / 2 - 2, py + ph - 30, { size: 11.5, bold: true, color: pal.ink, align: "center" });
+    T(ctx, count1(a.on) + " on, " + a.broken.length + " broken", px + pw / 2 - 2, py + ph - 16, { size: 11, color: pal.muted, align: "center" });
+  });
+  return y + Math.ceil(KIDS / cols) * ph - 4;
+}
+// Step 5
+function mRepair(ctx, pal, D, P, x, y, w, narrow) {
+  const now = D.now, y0 = y, cw = narrow ? w / 6.5 : 71, fx = D.kid.fixed, live = now.v != null;
+  y = head(ctx, pal, D.kid.name + " after " + plural(D.t, "change") + ": " + plural(count1(now.on), "trait"), x, y, narrow ? w : 450);
+  const cand = new Map((now.cand || []).map(c => [c.v, c.left]));
+  comb(ctx, pal, x, y, cw, { rules: BASE, broken: now.broken, size: narrow ? 11 : 11.5, strong: (r, i) => i === now.rule, cell: t => ({ on: now.on[t], fixed: fx.includes(t), sel: t === now.v, dy: cand.has(t) ? 5 : 0 }) });
+  cand.forEach((left, t) => { const [cx, cy] = cellAt(x, y, cw, t), ty = cy - cw * HR * (narrow ? 0.68 : 0.58), th = narrow ? 12 : 14; box(ctx, cx - 7.5, ty - th / 2, 15, th, t === now.v ? pal.sel : pal.face, pal.sel, 1.2, 4); T(ctx, String(left), cx, ty + 0.5, { size: 11, bold: true, color: t === now.v ? pal.bg : pal.ink, align: "center" }); });
+  y += combH(cw) + 10;
+  const rx = narrow ? x : x + 474, rw = narrow ? w : w - 474;
+  let ry = head(ctx, pal, "Broken rules: " + now.broken.length + " of " + BASE.length, rx, narrow ? y : y0, rw);
+  ry = ruleList(ctx, pal, now.broken, now.rule, rx, ry, rw, 16);
+  y = narrow ? ry + 10 : Math.max(y, ry + 4);
+  // the round in words, always four lines high
+  const tw = narrow ? w : 372, y1 = y;
+  if (live) {
+    y = head(ctx, pal, "Change " + (D.t + 1) + " of " + D.T, x, y, tw);
+    const best = Math.min(...cand.values()), ties = [...cand.values()].filter(v => v === best).length;
+    y = para(ctx, "1. Broken rule, picked at random: " + ruleShort(BASE[now.rule]) + ".", x, y, tw, { size: 11.5, color: pal.ink }) + 2;
+    y = para(ctx, "2. " + (cand.size === 1 ? "Only one trait in it can change." : now.greedy ? "Its " + cand.size + " candidates show how many rules would be broken after changing them. The lowest is " + best + (ties > 1 ? ", shared by " + ties + ", so chance decides between them." : ".") : "This time the pick inside the rule is random (" + P.phi + "% chance), whatever the numbers say."), x, y, tw, { size: 11.5, color: pal.ink }) + 2;
+    y = para(ctx, "3. " + cap(q(now.v)) + " goes " + (now.on[now.v] ? "off" : "on") + ".", x, y, tw, { size: 11.5, bold: true, color: pal.ink });
+  } else {
+    y = head(ctx, pal, D.kid.ok ? "Done after " + plural(D.T, "change") : "Given up after " + D.T + " changes", x, y, tw);
+    y = para(ctx, D.kid.ok ? "Every rule holds, so the search stops. " + D.kid.name + ": " + listOf(D.kid.traits.map(nm)) + "." : "The budget is used up.", x, y, tw, { size: 11.5, color: pal.ink });
+  }
+  // broken rules after each change
+  const gx = narrow ? x : x + 396, gw = narrow ? w : w - 396, gy = head(ctx, pal, "Broken rules after each change", gx, narrow ? (y = Math.max(y, y1 + 96) + 8) : y1, gw), gh = narrow ? 70 : 104;
+  const tr = D.kid.trace, top = Math.max(...tr.map(a => a.broken.length), 1), X = i => gx + 20 + (gw - 30) * (D.T ? i / D.T : 0), Y = v => gy + 6 + (gh - 26) * (1 - v / top);
+  seg(ctx, gx + 16, Y(0), gx + gw, Y(0), pal.edge, 1);
+  T(ctx, String(top), gx + 11, Y(top), { size: 11, color: pal.muted, align: "right" }); T(ctx, "0", gx + 11, Y(0), { size: 11, color: pal.muted, align: "right" });
+  poly(ctx, tr.map((a, i) => [X(i), Y(a.broken.length)]), pal.warn, 2);
+  tr.forEach((a, i) => dot(ctx, X(i), Y(a.broken.length), i === D.t ? 5.5 : 3, i === D.t ? pal.sel : pal.warn));
+  const every = Math.ceil(D.T / 10) || 1;
+  for (let i = 0; i <= D.T; i += every) T(ctx, String(i), X(i), Y(0) + 11, { size: 11, bold: i === D.t, color: i === D.t ? pal.ink : pal.muted, align: "center" });
+  return Math.max(y, gy + gh);
+}
+
+// Step 6
+function mDone(ctx, pal, D, P, x, y, w, narrow) {
+  const y0 = y, cw = narrow ? 54 : 63;
+  if (narrow) { const R = parentsRow(ctx, pal, D, x, y, w, true, null); T(ctx, "and their six children", x + w / 2, R.bottom + 12, { size: 12, bold: true, color: pal.ink, align: "center" }); y = R.bottom + 26; }
+  else {
+    const pcw = 58;
+    [D.couple.a, D.couple.b].forEach((p, i) => {
+      const py = y0 + 4 + i * 196;
+      keeper(ctx, pal, x + 24, py + 22, 40, p.look); T(ctx, p.name, x + 48, py + 16, { size: 13, bold: true, color: pal.ink }); T(ctx, "parent", x + 48, py + 32, { size: 11, color: pal.muted });
+      clover(ctx, pal, x, py + 50, pcw, p.traits, { size: 11.5 });
+    });
+    seg(ctx, x + 134, y0 + 4, x + 134, y0 + 388, pal.line, 1.5);
+  }
+  const gx = narrow ? x : x + 146, gw = narrow ? w : w - 146, pw = gw / 3, ph = narrow ? cloverH(cw) + 46 : 194;
+  D.kids.forEach((c, i) => {
+    const px = gx + (i % 3) * pw, py = y + Math.floor(i / 3) * ph, sel = i === P.child - 1, cx = px + (pw - 2 * cw) / 2;
+    if (sel) box(ctx, px + 1, py + 1, pw - 3, ph - 6, pal.row, pal.fix, 1.5, 8);
+    if (narrow) T(ctx, c.name, px + pw / 2, py + 12, { size: 12, bold: true, color: pal.ink, align: "center" });
+    else { keeper(ctx, pal, px + 28, py + 26, 34, c.look); T(ctx, c.name, px + 50, py + 18, { size: 13, bold: true, color: pal.ink }); T(ctx, c.ok ? plural(c.t, "change") : "gave up", px + 50, py + 34, { size: 11, color: pal.muted }); }
+    clover(ctx, pal, cx, py + (narrow ? 22 : 52), cw, c.traits, { fixed: c.fixed, size: narrow ? 11 : 12 });
+    if (narrow) T(ctx, c.ok ? plural(c.t, "change") : "gave up", px + pw / 2, py + 30 + cloverH(cw), { size: 11, color: pal.muted, align: "center" });
+  });
+  return y + 2 * ph;
+}
+
+// Step 7
+function mCrowd(ctx, pal, D, P, x, y, w, narrow) {
+  const RS = ruleSet(0), c = D.before, y0 = y, lw = narrow ? w : 416, order = c.count.map((v, t) => t).sort((a, b) => c.count[b] - c.count[a]);
+  const nw = narrow ? 88 : 98, vw = 34, bx = x + nw + 6, bw = lw - nw - 6 - vw - 40, top = Math.max(...c.count) * 1.04, X = v => bx + bw * v / top, rh = narrow ? 18 : 19;
+  T(ctx, "People with the trait, of " + big(CROWD), bx, y + 7, { size: 11.5, bold: true, color: pal.ink, max: lw - nw - (narrow ? 90 : 96) });
+  T(ctx, "Allowed sets", x + lw, y + 7, { size: 11.5, bold: true, color: pal.ink, align: "right" });
+  y += 18;
+  const even = CROWD * PER / NT, yb = y;
+  order.forEach(t => {
+    const cy = y + rh / 2, on = t === P.trait;
+    if (on) box(ctx, x - 4, y, lw + 8, rh, pal.row, pal.fix, 1.5, 4);
+    T(ctx, nm(t), x + nw, cy, { size: 11.5, bold: on, color: pal.ink, align: "right", shrink: nw });
+    box(ctx, bx, cy - 6, Math.max(1, X(c.count[t]) - bx), 12, pal.honey, on ? pal.honeyEdge : null, 1.5, 2);
+    const u = CROWD * RS.per[t] / RS.sets.length; seg(ctx, X(u), cy - 8, X(u), cy + 8, pal.ink, 2.2);
+    T(ctx, String(c.count[t]), Math.max(X(c.count[t]), X(u)) + 6, cy, { size: 11.5, bold: on, color: pal.ink });
+    T(ctx, String(RS.per[t]), x + lw, cy, { size: 11.5, bold: on, color: pal.ink, align: "right" });
+    y += rh;
+  });
+  seg(ctx, X(even), yb, X(even), y, pal.fix, 1.5, [4, 3]);
+  y += 4;
+  T(ctx, "equal shares: " + Math.round(even), X(even), y + 7, { size: 11, color: pal.fix, align: "center" });
+  y += 18;
+  // every allowed set as one cell
+  const rx = narrow ? x : x + 446, rw = narrow ? w : w - 446;
+  let ry = narrow ? y + 6 : y0;
+  ry = head(ctx, pal, "All " + RS.sets.length + " allowed sets of three", rx, ry, rw);
+  const cols = narrow ? 24 : 16, sw = rw / (cols + 0.5), sh = sw * HR * 1.5, most = Math.max(...c.made);
+  const order2 = RS.sets.map((s, i) => i).sort((a, b) => (RS.sets[b].includes(P.trait) ? 1 : 0) - (RS.sets[a].includes(P.trait) ? 1 : 0) || a - b);
+  order2.forEach((i, j) => {
+    const r = Math.floor(j / cols), cx = rx + sw * (j % cols + 0.5 + (r % 2 ? 0.5 : 0)), cy = ry + sw * HR + r * sh, has = RS.sets[i].includes(P.trait);
+    cell(ctx, pal, cx, cy, sw, 0, { on: has, bare: true });
+    if (P.inside && c.made[i]) dot(ctx, cx, cy, sw * 0.4 * Math.sqrt(c.made[i] / most), has ? pal.honeyInk : pal.muted);
+  });
+  ry += Math.ceil(RS.sets.length / cols) * sh + sw * 0.6;
+  ry = para(ctx, "Filled: the " + RS.per[P.trait] + " that contain " + q(P.trait) + ".", rx, ry, rw, { size: 11.5, bold: true, color: pal.ink }) + 2;
+  ry = note(ctx, pal, P.inside ? "The larger the dot, the more often the solver found that set: from 0 to " + most + " times." : "The upright marks " + (narrow ? "above" : "on the left") + " show what an even draw among these sets would give.", rx, ry, rw);
+  return Math.max(y, ry);
+}
+
+// Step 8
+function mExtra(ctx, pal, D, P, x, y, w, narrow) {
+  const RS = ruleSet(P.extra), R0 = ruleSet(0), y0 = y, lw = narrow ? w : 430, b = D.before.count, a = D.plain.count, f = D.after.count, cure = P.cure && P.extra;
+  const order = b.map((v, t) => t).sort((p, r) => b[r] - b[p]);
+  const nw = narrow ? 88 : 98, bx = x + nw + 8, bw = lw - nw - 8 - (narrow ? 66 : 74), top = Math.max(...b, ...a, ...f) * 1.03, X = v => bx + bw * v / top, rh = narrow ? 18 : 19;
+  T(ctx, "People with the trait, of " + big(CROWD), bx, y + 7, { size: 11.5, bold: true, color: pal.ink, max: bw });
+  y += 18;
+  order.forEach(t => {
+    const cy = y + rh / 2, on = P.extra && t === D.hit, now = cure ? f[t] : a[t];
+    if (on) box(ctx, x - 4, y, lw + 8, rh, pal.row, pal.fix, 1.5, 4);
+    T(ctx, nm(t), x + nw, cy, { size: 11.5, bold: on, color: pal.ink, align: "right", shrink: nw });
+    seg(ctx, bx, cy, bx + bw, cy, pal.line, 1);
+    if (P.extra) { seg(ctx, X(b[t]), cy, X(now), cy, on ? pal.warn : pal.edge, on ? 3 : 2); }
+    if (cure && on) dot(ctx, X(a[t]), cy, 3.5, pal.warn);
+    dot(ctx, X(b[t]), cy, 4.5, pal.bg, pal.ink, 1.6);
+    if (P.extra) dot(ctx, X(now), cy, 4.5, pal.honey, pal.honeyEdge, 1.6);
+    T(ctx, P.extra ? b[t] + " → " + now : String(b[t]), x + lw, cy, { size: 11.5, bold: on, color: pal.ink, align: "right" });
+    y += rh;
+  });
+  y += 6;
+  dot(ctx, bx + 4, y + 7, 4.5, pal.bg, pal.ink, 1.6); let lx = bx + 13; lx += T(ctx, "before", lx, y + 7, { size: 11, color: pal.muted }) + 14;
+  if (P.extra) { dot(ctx, lx, y + 7, 4.5, pal.honey, pal.honeyEdge, 1.6); lx += 9; lx += T(ctx, cure ? (narrow ? "decided first" : "with the rule, decided first") : "with the new rule", lx, y + 7, { size: 11, color: pal.muted }) + 14; }
+  if (cure) { dot(ctx, lx, y + 7, 3.5, pal.warn); T(ctx, "rule only", lx + 8, y + 7, { size: 11, color: pal.muted }); }
+  y += 16;
+  const rx = narrow ? x : x + 462, rw = narrow ? w : w - 462;
+  let ry = narrow ? y + 8 : y0;
+  if (!P.extra) { ry = head(ctx, pal, "No new rule yet", rx, ry, rw); return Math.max(y, note(ctx, pal, "Pick one of the four rules under the picture. All 1,000 people are then made again.", rx, ry, rw)); }
+  const r = EXTRAS[P.extra].rule;
+  ry = head(ctx, pal, "The new rule", rx, ry, rw);
+  const cw = cure ? 64 : 78, cy = ry + cw * HR, mid = rx + rw / 2 - (narrow ? 0 : 6);
+  cell(ctx, pal, mid - cw / 2, cy, cw, r.a, { on: true, size: cure ? 11.5 : 12.5, dy: -3 }); cell(ctx, pal, mid + cw / 2, cy, cw, r.b, { on: true, size: cure ? 11.5 : 12.5, dy: -3 });
+  badge(ctx, pal, mid, cy + cw * HR * 0.5, 0, r.k, { r: 9, strong: true });
+  ry += cw * HR * 2 + 4;
+  ry = para(ctx, cap(ruleSays(r)) + ": " + r.why + ".", rx, ry, rw, { size: 11.5, color: pal.ink }) + 8;
+  ry = head(ctx, pal, "Allowed sets with " + q(D.hit), rx, ry, rw);
+  const n0 = R0.per[D.hit], n1 = RS.per[D.hit], cols = narrow ? 24 : 14, sw = Math.min(15, rw / (cols + 0.5)), sh = sw * HR * 1.5;
+  for (let i = 0; i < n0; i++) { const rr = Math.floor(i / cols); cell(ctx, pal, rx + sw * (i % cols + 0.5 + (rr % 2 ? 0.5 : 0)), ry + sw * HR + rr * sh, sw, 0, { on: i < n1, bare: true }); }
+  ry += Math.ceil(n0 / cols) * sh + sw * 0.7;
+  ry = para(ctx, n0 + " before, " + n1 + " now. All sets: " + R0.sets.length + " before, " + RS.sets.length + " now.", rx, ry, rw, { size: 11.5, color: pal.ink }) + 8;
+  if (cure) { ry = head(ctx, pal, "Decided first", rx, ry, rw); ry = para(ctx, "A random number gives " + q(D.hit) + " to " + (D.p * 100).toFixed(1) + "% of the people. The solver does the rest.", rx, ry, rw, { size: 11.5, color: pal.ink }) + 6; }
+  ry = note(ctx, pal, "By chance alone, two batches with the same rules differ by up to " + D.luck + ".", rx, ry, rw);
+  return Math.max(y, ry);
+}
+
+// Step 9
+function logChart(ctx, pal, x, y, w, h, o) {
+  const x0 = x + o.ml, x1 = x + w - 6, y0 = y + 4, y1 = y + h - 32, lx = Math.log10;
+  const X = v => x0 + (x1 - x0) * (lx(v) - lx(o.x[0])) / (lx(o.x[1]) - lx(o.x[0])), Y = v => y1 - (y1 - y0) * (lx(clamp(v, o.y[0], o.y[1])) - lx(o.y[0])) / (lx(o.y[1]) - lx(o.y[0]));
+  box(ctx, x0, y0, x1 - x0, y1 - y0, pal.face, null, 0, 0);
+  for (const [v, s] of o.yt) { seg(ctx, x0, Math.round(Y(v)) + 0.5, x1, Math.round(Y(v)) + 0.5, pal.line, 1); T(ctx, s, x0 - 5, Y(v), { size: 11, color: pal.muted, align: "right" }); }
+  for (const v of o.xt) { seg(ctx, X(v), y1, X(v), y1 + 4, pal.edge, 1); T(ctx, big(v), X(v), y1 + 11, { size: 11, color: pal.muted, align: "center" }); }
+  box(ctx, x0, y0, x1 - x0, y1 - y0, null, pal.edge, 1, 0);
+  T(ctx, "people", (x0 + x1) / 2, y1 + 25, { size: 11, color: pal.muted, align: "center" });
+  return { X, Y, x0, x1, y0, y1 };
+}
+const square = (ctx, x, y, r, c) => { ctx.fillStyle = c; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); };
+const tri = (ctx, x, y, r, c) => { ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(x + r, y + r * 0.8); ctx.lineTo(x - r, y + r * 0.8); ctx.closePath(); ctx.fillStyle = c; ctx.fill(); };
+function mLarge(ctx, pal, D, P, x, y, w, narrow) {
+  const rows = D.rows, capN = BUDGETS[P.budget], y0 = y, lw = narrow ? w : 332, h = narrow ? 214 : 232, end = rows[rows.length - 1].N;
+  y = head(ctx, pal, "Changes in all, until every rule holds", x, y, lw);
+  const A = logChart(ctx, pal, x, y, lw, h, { ml: 40, x: [8, end * 1.25], y: [4, 9000], yt: [[10, "10"], [100, "100"], [1000, "1,000"], [5000, "5,000"]], xt: rows.map(r => r.N) });
+  poly(ctx, rows.map(r => [A.X(r.N), A.Y(r.events)]), pal.sim, 2); rows.forEach(r => square(ctx, A.X(r.N), A.Y(r.events), 3.5, pal.sim));
+  poly(ctx, rows.map(r => [A.X(r.N), A.Y(r.solo)]), pal.solo, 2); rows.forEach(r => tri(ctx, A.X(r.N), A.Y(r.solo), 5, pal.solo));
+  seg(ctx, A.x0, A.Y(capN), A.x1, A.Y(capN), pal.warn, 1.6, [6, 4]);
+  T(ctx, "budget: " + big(capN), A.x0 + 6, A.Y(capN) + (P.budget === 4 ? 10 : -9), { size: 11, bold: true, color: pal.warn });
+  poly(ctx, rows.map(r => [A.X(r.N), A.Y(r.mid)]), pal.large, 2);
+  rows.forEach(r => r.runs.forEach((v, i) => { const px = A.X(r.N) + (i - 1) * 6, ok = v.ok && v.t <= capN; if (ok) dot(ctx, px, A.Y(v.t), 4, pal.large, pal.face, 1); else cross(ctx, px, A.Y(capN), 4, pal.warn, 2.2); }));
+  const rx = narrow ? x : x + 348, rw = narrow ? w : w - 348;
+  let ry = narrow ? y + h + 8 : y0;
+  ry = head(ctx, pal, "Rules in one problem", rx, ry, rw);
+  const B = logChart(ctx, pal, rx, ry, rw, h, { ml: 62, x: [8, 2000], y: [5, 2e10], yt: [[10, "10"], [1000, "1,000"], [1e5, "100,000"], [1e7, "10 million"], [1e9, "1 billion"]], xt: [10, 100, BIG] });
+  poly(ctx, [[B.X(10), B.Y(BASE.length)], [B.X(BIG), B.Y(BASE.length)]], pal.solo, 2); [10, end, BIG].forEach(n => tri(ctx, B.X(n), B.Y(BASE.length), 5, pal.solo));
+  poly(ctx, [...rows.map(r => [B.X(r.N), B.Y(r.rules)]), [B.X(BIG), B.Y(D.big.rules)]], pal.large, 2, [2, 4]); poly(ctx, rows.map(r => [B.X(r.N), B.Y(r.rules)]), pal.large, 2);
+  rows.forEach(r => dot(ctx, B.X(r.N), B.Y(r.rules), 4, pal.large, pal.face, 1)); dot(ctx, B.X(BIG), B.Y(D.big.rules), 5, pal.face, pal.large, 2);
+  setFont(ctx, 11, true); const lb = ctx.measureText(big(BIG) + " people: " + million(D.big.rules)).width; box(ctx, B.X(BIG) - 13 - lb, B.Y(D.big.rules) - 27, lb + 5, 30, pal.face, null, 0, 0);
+  T(ctx, big(BIG) + " people: " + million(D.big.rules), B.X(BIG) - 10, B.Y(D.big.rules) - 19, { size: 11, bold: true, color: pal.large, align: "right" });
+  T(ctx, "counted, not run", B.X(BIG) - 10, B.Y(D.big.rules) - 5, { size: 11, color: pal.muted, align: "right" });
+  T(ctx, "one person's traits: " + BASE.length, B.x1 - 8, B.Y(BASE.length) - 11, { size: 11, color: pal.solo, bold: true, align: "right" });
+  y = (narrow ? ry : y) + h + 6;
+  // the table is the key to the colours
+  const col = narrow ? [38, 88, 168, 222, 298, 360] : [44, 158, 290, 432, 552, 680];
+  const heads = narrow ? ["people", "done", "links at once", "traits", "simulated", "rules"] : ["People", "Villages finished", "Links, all at once", "Traits, one by one", "Links, simulated", "Rules in the village"];
+  if (!narrow) { T(ctx, "Per person: changes, or weddings and births. Links between people and traits inside one person are different tasks.", x, y + 7, { size: 11, color: pal.muted, max: w }); y += 17; }
+  else { y = note(ctx, pal, "Per person: changes, or weddings and births. Links and traits are different tasks.", x, y, w) + 2; }
+  heads.forEach((s, i) => {
+    const tw = T(ctx, s, x + col[i], y + 8, { size: 11, bold: true, color: i === 2 ? pal.large : i === 3 ? pal.solo : i === 4 ? pal.sim : pal.muted, align: "right" }), mx = x + col[i] - tw - 9;
+    if (!narrow) { if (i === 2) dot(ctx, mx, y + 8, 4, pal.large); if (i === 3) tri(ctx, mx, y + 8, 4.5, pal.solo); if (i === 4) square(ctx, mx, y + 8, 3.5, pal.sim); }
+  });
+  y += 17; seg(ctx, x, y - 0.5, x + w, y - 0.5, pal.edge, 1);
+  rows.forEach(r => {
+    [big(r.N), r.done + " of " + RUNS, (r.done < 2 ? "≥ " : "") + per(r.mid, r.N), per(r.solo, r.N), per(r.events, r.N), big(r.rules)].forEach((s, i) => T(ctx, s, x + col[i], y + 9, { size: 11.5, bold: i === 0 || i === 2, color: pal.ink, align: "right" }));
+    y += 17;
+  });
+  return y;
+}
+
+// Step 10. The tree is laid out in slots: one for a person, two for a couple, and as many as the children need.
+function layoutTree(tree) {
+  const size = u => (u.slots = Math.max(u.b == null ? 1 : 2, u.kids.reduce((n, v) => n + size(v), 0)));
+  const put = (u, at) => { u.at = at + u.slots / 2; let c = at + (u.slots - u.kids.reduce((n, v) => n + v.slots, 0)) / 2; for (const v of u.kids) { put(v, c); c += v.slots; } };
+  size(tree.root); put(tree.root, 0);
+  return tree.root.slots;
+}
+function drawTree(ctx, pal, tree, x, y, w, h, side, cw, names) {   // side: generations run to the right instead of down
+  const slots = layoutTree(tree), sw = side ? h / slots : w / slots, lev = side ? w / (LAST + 1) : (h - cloverH(cw) - (names ? 14 : 0)) / LAST, half = Math.min(sw, 2 * cw + 8) / 2;
+  const at = u => { const m = u.at * sw; return side ? { c: x + u.gen * lev, m: y + m } : { c: y + u.gen * lev, m: x + m }; };
+  const spot = (u, second) => { const p = at(u), m = p.m + (u.b == null ? 0 : (second ? 1 : -1) * half); return side ? [p.c, m - cloverH(cw) / 2] : [m - cw, p.c]; };
+  for (const u of tree.units) for (const v of u.kids) {
+    const p = at(u), c = at(v), pass = tree.nodes[v.a].passed && tree.nodes[v.a].has, m = c.m + (v.b == null ? 0 : -half), colour = pass ? pal.honeyEdge : pal.edge, lw = pass ? 3.5 : 1.2;
+    const from = p.c + (side ? cw : cloverH(cw) / 2), to = c.c - 2, bend = to - (side ? 9 : 12);
+    const pts = [[from, p.m], [bend, p.m], [bend, m], [to, m]];
+    poly(ctx, side ? pts : pts.map(a => [a[1], a[0]]), colour, lw);
+  }
+  for (const u of tree.units) if (u.b != null) { const p = at(u), c = p.c + (side ? cw : cloverH(cw) / 2), pts = [[c, p.m - half + cw * 0.6], [c, p.m + half - cw * 0.6]]; poly(ctx, side ? pts : pts.map(a => [a[1], a[0]]), pal.edge, 1.2); }
+  for (const u of tree.units) [[u.a, false], [u.b, true]].forEach(([i, second]) => {
+    if (i == null) return;
+    const p = tree.nodes[i], [px, py] = spot(u, second);
+    const order = p.traits.slice().sort((a, b) => (b === tree.trait) - (a === tree.trait));
+    order.forEach((t, j) => { const [cx, cy] = cloverAt(px, py, cw, j); cell(ctx, pal, cx, cy, cw, t, { on: t === tree.trait, bare: true }); });
+    if (p.has && p.par && !p.passed) { const [cx, cy] = cloverAt(px, py, cw, 0); dot(ctx, cx, cy, cw * 0.2, pal.honeyInk); }
+    if (names && (p.has || u.gen === 0)) { if (side) T(ctx, p.name, px + 2 * cw + 4, py + cloverH(cw) / 2, { size: 11, bold: p.has, color: pal.ink, max: lev - 2 * cw - 12 }); else T(ctx, p.name, u.b == null ? px + cw : at(u).m + (second ? 5 : -5), py + cloverH(cw) + 8, { size: 11, bold: p.has, color: pal.ink, align: u.b == null ? "center" : second ? "left" : "right" }); }
+  });
+}
+function mTree(ctx, pal, D, P, x, y, w, narrow) {
+  const tree = D.tree, m = D.many; tree.trait = P.trait;
+  y = head(ctx, pal, narrow ? "Four generations, from left to right" : "Four generations of one family · filled: has " + q(P.trait), x, y, w);
+  const cw = narrow ? 11 : 15;
+  if (narrow) { const slots = layoutTree(tree), h = slots * 26; drawTree(ctx, pal, tree, x, y, w, h, true, cw, true); y += h + 8; }
+  else { drawTree(ctx, pal, tree, x, y + 2, w, 300, false, cw, true); y += 316; }
+  // the two shares, over this family and many more
+  const lw = narrow ? w : 330, bx = x + (narrow ? 0 : 0);
+  y = head(ctx, pal, "Children with " + q(P.trait) + ", in " + TREES + " more families", bx, y, w);
+  [["a parent has it", m.from, pal.honey], ["neither parent has it", m.other, pal.wax]].forEach(([s, v, c]) => {
+    const tw = 122, bw = lw - tw - 40;
+    T(ctx, s, bx, y + 8, { size: 11.5, color: pal.ink });
+    box(ctx, bx + tw, y + 2, bw, 12, pal.face, pal.line, 1, 2); box(ctx, bx + tw, y + 2, Math.max(1, bw * share(v)), 12, c, pal.honeyEdge, 1, 2);
+    T(ctx, pc(share(v)), bx + tw + bw + 6, y + 8, { size: 11.5, bold: true, color: pal.ink });
+    y += 18;
+  });
+  const kx = narrow ? x : x + 352; let ky = narrow ? y + 6 : y - 36;
+  poly(ctx, [[kx, ky + 7], [kx + 22, ky + 7]], pal.honeyEdge, 3.5); T(ctx, "drawn from the parents", kx + 30, ky + 7, { size: 11.5, color: pal.ink }); ky += 18;
+  cell(ctx, pal, kx + 11, ky + 7, 15, 0, { on: true, bare: true }); dot(ctx, kx + 11, ky + 7, 3, pal.honeyInk); T(ctx, "a child who got it from the solver instead", kx + 30, ky + 7, { size: 11.5, color: pal.ink, max: w - (narrow ? 30 : 382) });
+  return Math.max(y, ky + 16);
+}
+
+const MAIN = [mParents, mDraw, mRules, mStart, mRepair, mDone, mCrowd, mExtra, mLarge, mTree];
+const WIDE_H = 424;
+function headline(P, D) {
+  const s = P.step, c = D.couple ? D.couple.a.name + " and " + D.couple.b.name : "";
+  return s === S.RULES ? NT + " traits and " + (BASE.length - 1) + " rules between them" : s === S.PARENTS ? c : s === S.DONE ? "The children of " + c : s <= S.REPAIR ? D.kid.name + ", child of " + c : s === S.CROWD ? big(CROWD) + " newcomers, nothing inherited" : s === S.EXTRA ? "The same " + big(CROWD) + ", with one more rule" : s === S.LARGE ? "Solving a village, or simulating it" : "The family of " + D.tree.nodes[0].name + " and " + D.tree.nodes[1].name;
+}
+function draw(canvas, P, o) {
+  const t1 = performance.now(), pal = palette(), narrow = !!o.narrow, width = narrow ? 372 : 700, D = derive(P), pad = narrow ? 6 : 10;
+  const go = ctx => {
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    T(ctx, headline(P, D), pad, 13, { size: 12.5, bold: true, color: pal.ink, max: width * 0.76 });
+    T(ctx, "step " + (P.step + 1) + " of " + STEPS.length, width - pad, 13, { size: 12, color: pal.muted, align: "right" });
+    return MAIN[P.step](ctx, pal, D, P, pad, 28, width - 2 * pad, narrow);
+  };
+  canvas.width = width; canvas.height = narrow ? 1700 : WIDE_H;
+  const height = go(canvas.getContext("2d"));
+  if (narrow) { canvas.height = Math.ceil(clamp(height + 8, 200, 1700)); go(canvas.getContext("2d")); }   // measured once, then drawn at its own height
+  return { D, ms: performance.now() - t1, bottom: height };
+}
+function drawMini(canvas, seedText, P) {
+  const pal = palette(), tree = familyTree(seedText, P.trait, P.k), ctx = canvas.getContext("2d");
+  tree.trait = P.trait; canvas.width = 440; canvas.height = 220;
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 440, 220);
+  drawTree(ctx, pal, tree, 8, 10, 424, 200, false, 9, false);
+  return tree;
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend and inside
+// ---------------------------------------------------------------------------
+const $ = i => document.getElementById(i);
+const view = $("view");
+function el(tag_, text, cls) { const e = document.createElement(tag_); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 56; c.height = 44; c.style.width = "28px"; c.style.height = "22px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2); draw_(ctx, pal);
+  li.append(c, el("span", text));
+  return li;
+}
+function renderSide(D) {
+  const box_ = $("side"), P = state, s = P.step;
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend"), add = (fn, text) => lg.append(legendItem(fn, text));
+  if (s <= S.DONE) add((c, pal) => cell(c, pal, 14, 11, 18, 0, { on: true, bare: true }), s === S.RULES ? "The trait picked" : "A trait the person has");
+  if (s === S.PARENTS || s === S.RULES || s === S.START || s === S.REPAIR || s === S.DRAW) add((c, pal) => cell(c, pal, 14, 11, 18, 0, { bare: true }), s === S.DRAW ? "Still open" : "Another trait");
+  if (P.k && (s === S.DRAW || s === S.START || s === S.REPAIR || s === S.DONE)) add((c, pal) => cell(c, pal, 14, 11, 19, 0, { on: true, fixed: true, bare: true }), "Drawn from a parent, fixed");
+  if (s >= S.RULES && s <= S.REPAIR) { add((c, pal) => badge(c, pal, 14, 11, 0, "not", { r: 8 }), "The two exclude each other"); add((c, pal) => badge(c, pal, 14, 11, 0, "brings", { r: 8 }), "One brings the other"); }
+  if (s === S.RULES && P.inside) add((c, pal) => cell(c, pal, 14, 11, 19, 0, { hatch: true, bare: true }), "Can never go with it");
+  if (s === S.START || s === S.REPAIR) add((c, pal) => badge(c, pal, 14, 11, 0, "not", { r: 8, broken: true }), "A broken rule");
+  if (s === S.REPAIR) add((c, pal) => { box(c, 5, 4, 18, 14, pal.face, pal.sel, 1.2, 4); T(c, "2", 14, 11.5, { size: 11, bold: true, color: pal.ink, align: "center" }); }, "Rules broken if this trait changes");
+  if (s === S.CROWD) { add((c, pal) => { box(c, 3, 5, 18, 12, pal.honey, null, 0, 2); }, "People with the trait"); add((c, pal) => seg(c, 14, 3, 14, 19, pal.ink, 2.2), "An even draw among the allowed sets"); add((c, pal) => seg(c, 14, 3, 14, 19, pal.fix, 1.5, [4, 3]), "All traits equally common"); }
+  if (s === S.EXTRA) { add((c, pal) => dot(c, 14, 11, 4.5, pal.bg, pal.ink, 1.6), "Before the rule"); add((c, pal) => dot(c, 14, 11, 4.5, pal.honey, pal.honeyEdge, 1.6), "With the rule"); }
+  if (s === S.LARGE) { add((c, pal) => dot(c, 14, 11, 4, pal.large), "All links of a village as one problem"); add((c, pal) => cross(c, 14, 11, 4, pal.warn, 2.2), "Not finished within the budget"); add((c, pal) => tri(c, 14, 11, 5, pal.solo), "Traits, solved one person at a time"); add((c, pal) => square(c, 14, 11, 3.5, pal.sim), "The same links simulated: weddings and births"); }
+  if (s === S.TREE) { add((c, pal) => clover(c, pal, 5, 2, 9, [0, 1, 2], { bare: true, on: t => t === 0 }), "A person with the trait"); add((c, pal) => clover(c, pal, 5, 2, 9, [0, 1, 2], { bare: true, on: () => false }), "A person without it"); add((c, pal) => poly(c, [[3, 11], [25, 11]], pal.honeyEdge, 3.5), "Drawn from the parents"); }
+  box_.append(lg);
+  const p = t => box_.append(el("p", t));
+  if (s === S.DRAW) p(!P.k ? "Nothing is drawn, so the solver has every trait to choose from." : D.never ? D.never + " of the " + plural(D.draws, "possible draw") + " for this couple can't be part of any allowed set." : "Each of the " + plural(D.draws, "possible draw") + " for this couple is part of at least one allowed set.");
+  if (s === S.RULES) { const rs = BASE.filter(r => r.a === P.trait || r.b === P.trait); if (rs.length) p("Why, in this village: " + rs.map(r => r.why).join("; ") + "."); }
+  if (s === S.REPAIR) p("The rule and the order of the search are the paper's. That the chance of a random pick stays the same during the search is this page's simplification.");
+  if (s === S.DONE) p("An impossible draw never reaches the solver here. With such fixed traits it would search until its budget runs out.");
+  if (s === S.CROWD) p("The papers give no counts for the game. These come from this page's own rules.");
+  if (s === S.LARGE) { const all = D.rows.flatMap(r => r.runs); p("The curve is this page's own test on its own small rules, not the developers' measurement: the paper gives none. " + (all.filter(v => v.ok).length > all.length * 0.7 ? "Size alone doesn't defeat the solver yet: w" : "W") + "ithin " + big(TOP) + " changes it finishes " + all.filter(v => v.ok).length + " of the " + all.length + " villages here."); }
+  if (s === S.TREE) p("Partners come from outside the family, and their traits are solved with nothing fixed.");
+  if (!P.inside) return;
+  box_.append(el("h3", "Inside"));
+  const setText = c => c.traits.map(nm).join(", ");
+  if (s === S.PARENTS) p(D.couple.a.name + " took " + plural(D.couple.a.t, "change") + " and " + D.couple.b.name + " " + D.couple.b.t + ", from a start with " + D.couple.a.left0 + " and " + D.couple.b.left0 + " broken rules.");
+  else if (s === S.DRAW) p("The check follows the arrows and exclusions from the drawn traits until nothing new follows. For " + D.kid.name + (P.k ? " the drawn traits already bring: " + (consistent(ruleSet(0), D.kid.draw.got).on.filter(t => !D.kid.draw.got.includes(t)).map(nm).join(", ") || "nothing more") + "." : " nothing is drawn, so nothing follows."));
+  else if (s === S.RULES) p("The allowed sets are found by trying all 816 sets of three traits: " + ruleSet(0).sets.length + " obey every rule.");
+  else if (s === S.START) p("Broken: " + (D.now.broken.map(i => ruleShort(BASE[i])).join("; ") || "nothing") + ".");
+  else if (s === S.REPAIR) {
+    p("All changes: " + (D.kid.trace.slice(0, -1).map((a, i) => (i + 1) + ". " + nm(a.v) + (a.on[a.v] ? " off" : " on") + (a.greedy ? "" : " (random)")).join("; ") || "none") + ".");
+    if (D.now.cand) p("Rules broken after each candidate: " + D.now.cand.map(c => nm(c.v) + " " + c.left).join("; ") + ".");
+  } else if (s === S.DONE) p(D.kids.map(c => c.name + ": " + setText(c) + " (" + (c.draw.got.length ? "drawn: " + c.draw.got.map(nm).join(", ") : "nothing drawn") + ")").join(". ") + ".");
+  else if (s === S.CROWD) {
+    p("The search took " + D.before.mean.toFixed(1) + " changes per person on average and " + D.before.most + " at most; it gave up on " + D.before.gaveUp + ". People with a set that isn't allowed: " + D.before.odd + ".");
+    p("Allowed sets never made: " + D.before.made.filter(v => !v).length + ". Sets with " + q(P.trait) + ", and how often each was made: " + ruleSet(0).sets.map((v, i) => [v, D.before.made[i]]).filter(a => a[0].includes(P.trait)).sort((a, b) => b[1] - a[1]).slice(0, 12).map(a => a[0].filter(t => t !== P.trait).map(nm).join(" + ") + " " + a[1]).join("; ") + (ruleSet(0).per[P.trait] > 12 ? "; and more" : "") + ".");
+  } else if (s === S.EXTRA) {
+    p("Trait: allowed sets before and now. " + TRAITS.map((t, i) => t.name + " " + ruleSet(0).per[i] + ", " + ruleSet(P.extra).per[i]).join("; ") + ".");
+    p("Gave up: " + D.before.gaveUp + " before, " + D.after.gaveUp + " now. Mean changes: " + D.before.mean.toFixed(1) + " and " + D.after.mean.toFixed(1) + ".");
+  } else if (s === S.LARGE) {
+    p("Every run may take up to " + big(TOP) + " changes; the budget only cuts what is shown. People, then changes of the " + RUNS + " villages (rules left broken if unfinished): " + D.rows.map(r => r.N + ": " + r.runs.map(v => (v.ok ? big(v.t) : "unfinished, " + v.left + " left")).join(", ")).join("; ") + ".");
+    p("Yes/no facts in the problem: " + D.rows.map(r => r.N + " people " + big(r.facts)).join("; ") + "; " + big(BIG) + " people " + big(D.big.facts) + " and " + big(D.big.rules) + " rules, counted from a simulated village without building the problem.");
+    p("Rules broken at the start: " + D.rows.map(r => r.N + " people " + big(median(r.runs.map(v => v.left0)))).join("; ") + ".");
+  } else if (s === S.TREE) {
+    p("In " + TREES + " more families: " + D.many.from[0] + " of " + big(D.many.from[1]) + " children with a parent who has it, and " + D.many.other[0] + " of " + big(D.many.other[1]) + " others.");
+    p("People in this tree who have it: " + D.tree.nodes.filter(n => n.has).map(n => n.name + (n.par ? (n.passed ? " (drawn)" : " (solver)") : n.i ? " (from outside)" : " (given)")).join(", ") + ".");
+  }
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+const RANGES = { couple: [1, 20], child: [1, KIDS], k: [0, PER], t: [0, BUDGET], phi: [0, 100], trait: [1, NT], extra: [0, EXTRAS.length - 1], budget: [0, BUDGETS.length - 1], start: [0, 1], size: [3, SIZES.length] };
+function readHash() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi, def) => { const n = parseFloat(h.get(k)); return Number.isFinite(n) ? clamp(Math.round(n), lo, hi) : def; };
+  const flag = k => (h.has(k) ? h.get(k) === "1" : DEFAULTS[k]);
+  state.seed = (h.get("seed") || DEFAULTS.seed).slice(0, 40);
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(h.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(numq("step", 1, STEPS.length, DEFAULTS.step) - 1, state.lo, state.hi);
+  state.embed = h.get("embed") === "1";
+  state.more = state.embed && h.get("more") === "1";   // embedded: is "More" open?
+  state.theme = h.get("theme") === "light" || h.get("theme") === "dark" ? h.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  for (const k in RANGES) if (k !== "trait") state[k] = numq(k, RANGES[k][0], RANGES[k][1], DEFAULTS[k]);
+  state.trait = numq("trait", 1, NT, DEFAULTS.trait + 1) - 1;       // numbered from 1 in the address
+  state.cure = flag("cure"); state.inside = flag("inside");
+}
+function stateParams(full) {
+  const h = new URLSearchParams({ seed: state.seed, step: state.step + 1 });
+  for (const k in RANGES) h.set(k, k === "trait" ? state.trait + 1 : state[k]);
+  h.set("cure", state.cure ? 1 : 0); h.set("inside", state.inside ? 1 : 0);
+  if (state.theme) h.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) h.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) h.set("embed", 1);
+    if (state.embed && state.more) h.set("more", 1);
+  }
+  return h.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildControls() {
+  STEPS.forEach(([short], i) => {
+    const b = el("button", (i + 1) + ". " + short);
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    $("steps").appendChild(b);
+  });
+  TRAITS.map((t, i) => [t.name, i]).sort((a, b) => (a[0] < b[0] ? -1 : 1)).forEach(([s, i]) => { const o = el("option", s); o.value = i; $("trait").append(o); });
+  EXTRAS.forEach((e, i) => { const o = el("option", e.label); o.value = i; $("extra").append(o); });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag_, cls, html) => { const e = document.createElement(tag_); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), open = $("openFull");
+  open.before("· ");
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout(D) {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + SHORT[state.step](state, D));
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(k => $(k).closest(".controls > *, .ckey > *"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryFor = "";
+function drawGallery() {
+  const box_ = $("gallery"), key = [state.seed, state.trait, state.k, themeName()].join("|");
+  if (key === galleryFor) return;
+  galleryFor = key;
+  box_.textContent = "";
+  for (let k = 1; k <= 8; k++) {
+    const name = state.seed + "-" + k, b = document.createElement("button"), cv = document.createElement("canvas"), tree = drawMini(cv, name, state), n = tree.nodes.filter(p => p.has).length;
+    b.setAttribute("aria-label", "Open the family tree of seed " + name + ", " + n + " of " + tree.nodes.length + " people have the trait");
+    b.append(cv, el("span", "Seed “" + name + "” · " + n + " of " + tree.nodes.length + " have it"));
+    b.addEventListener("click", () => { state.seed = name.slice(0, 40); state.step = clamp(S.TREE, state.lo, state.hi); update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+  }
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+const names3 = c => c.name + " (" + c.traits.map(nm).join(", ") + ")";
+const WHAT = [
+  (P, D) => "Two parents with three traits each: " + names3(D.couple.a) + " and " + names3(D.couple.b) + ", and a honeycomb of all " + NT + " traits with theirs filled",
+  (P, D) => "The parents' traits, and for their child " + D.kid.name + " the drawn ones: " + (D.kid.draw.got.map(nm).join(", ") || "none") + "; " + plural(D.kid.draw.thrown.length, "draw") + " thrown back",
+  P => "A honeycomb of " + NT + " traits with " + BASE.filter(r => r.k === "not").length + " exclusions as crosses and " + BASE.filter(r => r.k === "brings").length + " arrows from a trait to the one it brings. " + (traitRules(P.trait) || q(P.trait) + " is in no rule"),
+  (P, D) => "The random start for " + D.kid.name + ": " + plural(count1(D.now.on), "trait") + " on, and " + plural(D.now.broken.length, "broken rule") + ": " + (D.now.broken.map(i => ruleShort(BASE[i])).join("; ") || "none") + ". The six children start with " + D.kids.map(c => count1(c.trace[0].on)).join(", ") + " traits",
+  (P, D) => D.kid.name + " after " + plural(D.t, "change") + " of " + D.T + ": on are " + TRAITS.filter((t, i) => D.now.on[i]).map(t => t.name).join(", ") + "; " + plural(D.now.broken.length, "broken rule") + (D.now.v != null ? ". Next, for the rule " + ruleShort(BASE[D.now.rule]) + ", " + nm(D.now.v) + " goes " + (D.now.on[D.now.v] ? "off" : "on") : ""),
+  (P, D) => "Six children of " + D.couple.a.name + " and " + D.couple.b.name + ": " + D.kids.map(names3).join("; "),
+  (P, D) => "How many of " + big(CROWD) + " people have each trait, with the number of allowed sets that contain it: " + D.before.count.map((v, t) => nm(t) + " " + v + " (" + ruleSet(0).per[t] + ")").join("; "),
+  (P, D) => (P.extra ? "Counts of each trait before and after the rule that " + ruleSays(EXTRAS[P.extra].rule) + ": " + D.before.count.map((v, t) => nm(t) + " " + v + " to " + D.after.count[t]).join("; ") : "Counts of each trait: " + D.before.count.map((v, t) => nm(t) + " " + v).join("; ")),
+  (P, D) => "Two charts and a table. " + D.rows.map(r => r.N + " people: " + r.done + " of " + RUNS + " villages finished as one problem of " + big(r.rules) + " rules, " + per(r.mid, r.N) + " changes per person, against " + per(r.solo, r.N) + " for traits solved one person at a time and " + per(r.events, r.N) + " weddings and births when simulated").join("; "),
+  (P, D) => "A family tree of four generations with " + D.tree.nodes.length + " people, " + D.tree.nodes.filter(n => n.has).length + " of whom have " + q(P.trait) + ": " + D.tree.nodes.filter(n => n.has).map(n => n.name).join(", "),
+];
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const { D, ms } = draw(view, state, { narrow: state.narrow });
+  if (D.kid) state.t = Math.min(state.t, D.T);
+  renderSide(D);
+  const s = state.step, [, title_, text_] = STEPS[s];
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title_;
+  $("stepText").textContent = text_(state, D);
+  view.setAttribute("aria-label", WHAT[s](state, D) + ". Step " + (s + 1) + ": " + title_ + (state.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  // embedded: only the settings that a step of this range uses
+  const any = (...list) => list.some(i => i >= state.lo && i <= state.hi), show = (i, on) => { $(i).hidden = state.embed && !on; };
+  show("coupleLabel", any(0, 1, 3, 4, 5)); show("childLabel", any(1, 3, 4, 5)); show("kLabel", any(1, 3, 4, 5, 9)); show("tLabel", any(4)); show("phiLabel", any(4, 5, 6, 7, 8)); show("traitLabel", any(2, 6, 9));
+  show("extraLabel", any(7)); show("cureLabel", any(7)); show("budgetLabel", any(8)); show("startLabel", any(8)); show("sizeLabel", any(8));
+  if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  for (const k of ["couple", "child", "k", "phi", "budget"]) $(k).value = state[k];
+  $("coupleOut").textContent = String(state.couple); $("childOut").textContent = D.kids ? state.child + ", " + D.kid.name : String(state.child); $("kOut").textContent = String(state.k); $("phiOut").textContent = state.phi + "%"; $("budgetOut").textContent = big(BUDGETS[state.budget]);
+  $("t").max = D.kid ? D.T : Math.max(state.t, 1); $("t").value = state.t; $("tOut").textContent = D.kid ? state.t + " of " + D.T : String(state.t);
+  $("tBack").disabled = state.t <= 0; $("tNext").disabled = !!D.kid && state.t >= D.T;
+  for (const k of ["trait", "extra", "start", "size"]) $(k).value = String(state[k]);
+  $("cure").checked = state.cure; $("inside").checked = state.inside;
+  $("budgetLine").textContent = s === S.RULES ? ruleSet(0).sets.length + " of 816 sets of three traits obey every rule" : s === S.PARENTS ? "Solved with nothing fixed: " + D.couple.a.name + " in " + plural(D.couple.a.t, "change") + ", " + D.couple.b.name + " in " + D.couple.b.t : D.kid ? D.kid.name + ": " + D.kid.traits.map(nm).join(", ") + " · " + plural(D.T, "change") : D.before ? big(CROWD) + " people · " + D.before.mean.toFixed(1) + " changes each on average · gave up on " + D.before.gaveUp : D.tree ? D.tree.nodes.length + " people in the tree · " + D.tree.nodes.filter(n => n.has).length + " have " + q(state.trait) : RUNS + " villages of each size · " + big(BUDGETS[state.budget]) + " changes each";
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout(D);
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 120);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  const go = d => { state.step = clamp(state.step + d, state.lo, state.hi); update(); };
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  const setSeed = text => { state.seed = text; update(); };
+  $("reroll").addEventListener("click", () => {
+    // A new seed name. Only this choice isn't seeded.
+    const words = ["aster", "borage", "clover", "daisy", "elder", "fennel", "gorse", "heather", "ivy", "juniper", "knapweed", "linden", "mallow", "nettle", "oregano", "poppy", "rosemary", "sage", "thyme", "willow"];
+    const r = crypto.getRandomValues(new Uint32Array(2));
+    setSeed(words[r[0] % words.length] + "-" + (r[1] % 1000));
+  });
+  $("seed").addEventListener("change", e => { setSeed(e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  for (const k of ["couple", "child", "k", "phi", "budget", "t"]) $(k).addEventListener("input", e => { state[k] = parseInt(e.target.value, 10); update(); });
+  $("tBack").addEventListener("click", () => { state.t = Math.max(0, state.t - 1); update(); });
+  $("tNext").addEventListener("click", () => { state.t++; update(); });
+  for (const k of ["trait", "extra", "start", "size"]) $(k).addEventListener("change", e => { const v = parseInt(e.target.value, 10), [lo, hi] = k === "trait" ? [0, NT - 1] : RANGES[k]; state[k] = clamp(Number.isFinite(v) ? v : DEFAULTS[k], lo, hi); update(); });
+  for (const k of ["cure", "inside"]) $(k).addEventListener("change", e => { state[k] = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this family"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildControls();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
