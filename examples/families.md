@@ -88,6 +88,7 @@ flowchart LR
   subgraph f_dwarf_fortress ["Dwarf Fortress's family"]
     g_dwarf_fortress["Dwarf Fortress<br/>2006"]
     g_rimworld["RimWorld<br/>2013"]
+    g_barotrauma["Barotrauma<br/>2019"]
   end
   subgraph f_oblige ["OBLIGE Level Maker's family"]
     g_oblige["OBLIGE Level Maker<br/>2007"]
@@ -212,6 +213,7 @@ flowchart LR
   g_slay_the_spire -->|influence| g_hades
   g_ftl -->|influence| g_into_the_breach
   g_cube_world -->|influence| g_veloren
+  g_dwarf_fortress -->|influence| g_barotrauma
   g_borderlands_2 -->|sequel| g_borderlands_3
   g_risk_of_rain -->|sequel| g_risk_of_rain_2
   g_ftl -->|influence| g_wildermyth
@@ -234,7 +236,7 @@ flowchart LR
   g_borderlands_3 -->|sequel| g_borderlands_4
   g_civilization_vi -->|sequel| g_civilization_vii
   classDef page stroke-width:3px
-  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_oolite,g_elite_dangerous,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_minecraft,g_deep_rock_galactic,g_left_4_dead,g_left_4_dead_2,g_ultima_online,g_path_of_exile,g_shadow_of_mordor,g_rogue_legacy,g_watch_dogs_legion,g_into_the_breach,g_darkest_dungeon,g_wildermyth,g_balatro,g_vampire_survivors,g_brotato,g_hades,g_risk_of_rain_2,g_openttd,g_cube_world,g_veloren,g_cataclysm_dda,g_civilization,g_freeciv,g_luanti,g_vintage_story,g_oasis,g_obsidian,g_shattered_pixel_dungeon,g_age_of_empires_ii,g_0_ad,g_openxcom,g_unciv,g_tales_of_maj_eyal,g_rift_wizard,g_star_control_ii,g_worm_run,g_pioneer page
+  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_oolite,g_elite_dangerous,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_minecraft,g_deep_rock_galactic,g_left_4_dead,g_left_4_dead_2,g_ultima_online,g_path_of_exile,g_shadow_of_mordor,g_rogue_legacy,g_watch_dogs_legion,g_into_the_breach,g_darkest_dungeon,g_wildermyth,g_balatro,g_vampire_survivors,g_brotato,g_hades,g_risk_of_rain_2,g_openttd,g_cube_world,g_veloren,g_cataclysm_dda,g_civilization,g_freeciv,g_luanti,g_vintage_story,g_oasis,g_obsidian,g_shattered_pixel_dungeon,g_age_of_empires_ii,g_0_ad,g_openxcom,g_unciv,g_tales_of_maj_eyal,g_rift_wizard,g_star_control_ii,g_worm_run,g_pioneer,g_barotrauma page
 ```
 
 <!-- /lineage-tree -->
@@ -254,7 +256,7 @@ flowchart LR
 | Diablo's family | 8 | 1996 to 2025 | [Diablo's family](diablo/README.md#diablos-family) |
 | Ultima Online's family | 2 | 1997 to 2003 | [Family](ultima-online/README.md#family) |
 | Age of Empires II's family | 3 | 1999 to 2010 | [Family](0-ad/README.md#family) |
-| Dwarf Fortress's family | 2 | 2006 to 2013 | [Dwarf Fortress's family](dwarf-fortress/README.md#dwarf-fortresss-family) |
+| Dwarf Fortress's family | 3 | 2006 to 2019 | [Dwarf Fortress's family](dwarf-fortress/README.md#dwarf-fortresss-family) |
 | OBLIGE Level Maker's family | 2 | 2007 to 2021 | [Family](obsidian/README.md#family) |
 | Left 4 Dead's family | 4 | 2008 to 2021 | [Family](left-4-dead/README.md#family) |
 | Spelunky's family | 9 | 2008 to 2024 | [Spelunky's family](spelunky/README.md#spelunkys-family) |
