@@ -117,6 +117,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [HyperRogue](examples/hyperrogue/README.md) | A hyperbolic world generated in rings around the player, lands that spread and walls placed in unseen ground, from open-source code |
 |  | [Shattered Pixel Dungeon](examples/shattered-pixel-dungeon/README.md) | Floors built room first: rooms that state how they connect, laid out in loops by interchangeable builders, from open-source code |
 |  | [Tales of Maj'Eyal](examples/tales-of-maj-eyal/README.md) | Zone files that pick one of 17 map generators per level, with egos and random bosses scaled to the zone, from open-source code |
+|  | [Ultima Ratio Regum](examples/ultima-ratio-regum/README.md) | Shields, coins, bottles, books, altars and faces drawn in text characters by programs that all read one culture's favourite shape, flag colours and policies |
 | Action roguelikes and roguelites | [The Binding of Isaac](examples/the-binding-of-isaac/README.md) | Floors grown room by room on a small grid, with hand-made rooms placed afterwards |
 |  | [Spelunky](examples/spelunky/README.md) | A solution path through a 4×4 grid of rooms, hand-made templates with random chunks, and daily seeds |
 |  | [Noita](examples/noita/README.md) | Biomes filled with herringbone Wang tiles, then every pixel simulated as falling sand |
@@ -126,6 +127,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [Slay the Spire](examples/slay-the-spire/README.md) | Act maps from six walks up a grid, room types from a shuffled list, and shared seeds |
 |  | [FTL: Faster Than Light](examples/ftl/README.md) | Sectors of beacons, text events dealt out by quotas from data files, and a rebel fleet that sweeps across each map |
 |  | [Rogue Legacy](examples/rogue-legacy/README.md) | A castle grown door by door from hand-made rooms for every heir, and heirs with random classes, spells and traits |
+|  | [30XX: the difficulty of a whole level planned at once](examples/30xx/README.md) | Platformer levels joined from chunks with a difficulty rating: the level's number sets length and mix, the ratings rise to the miniboss and again to the boss, and strong enemies are kept apart; with its predecessor 20XX |
 |  | [Hades](examples/hades/README.md) | Hand-made chambers with rewards shown on the doors, boons from pools, and story events chosen by requirements and priority |
 |  | [Brotato](examples/brotato/README.md) | Hand-made waves, and a shop whose offers, tiers and prices are drawn from the wave number, the character and the player's Luck |
 |  | [Vampire Survivors](examples/vampire-survivors/README.md) | Hand-made waves refilled to a minimum each minute, and level-up offers and chests drawn by weight and Luck |
@@ -199,6 +201,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [Age of Empires](examples/age-of-empires/README.md) | Random map scripts that grow every player's land to its share and place fair starts, from the series' published scripting guides |
 |  | [Supreme Commander 2](examples/supreme-commander-2/README.md) | Neural networks trained by self-play that decide whether platoons fight or flee, steered by scaling their inputs and retrained in patches |
 | Board games | [Yavalath](examples/yavalath/README.md) | Rules evolved by Ludi from 79 known games and judged by self-play; published in 2009 |
+|  | [Chess960](examples/chess960/README.md) | A random start for chess: 960 numbered positions, drawn so that every one is legal and equally likely, castling rules that fit them all, and what engine studies say about how fair they are |
 |  | [Lichess puzzles](examples/lichess-puzzles/README.md) | Chess puzzles mined from 600 million analysed games, not constructed: an engine keeps lines of only moves, each attempt rates the puzzle as a Glicko-2 game, and weighted votes keep its themes |
 |  | [Ludii's reconstructions: Ludus Coriovalli](examples/ludii-reconstructions/README.md) | Rules for a Roman stone board inferred by playing 130 candidate rule sets 1,000 times each and keeping the nine whose line use matched the wear on the stone, beside Ludii's gap-filling sampler |
 | Puzzle games | [Simon Tatham's Portable Puzzle Collection](examples/simon-tathams-puzzles/README.md) | 40 puzzles generated when a game starts, by reverse play or with a solver of human deductions, under a written policy of fairness |
@@ -247,6 +250,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [Roblox smooth terrain](examples/roblox-terrain/README.md) | Voxel terrain that creators sculpt, script, import or generate, meshed with one vertex per cell and moved by each material's own rule, with skirts between levels of detail, from the engine developer's posts and 2020 talk |
 |  | [Sid Meier's C.P.U. Bach: Baroque music composed on demand](examples/cpu-bach/README.md) | Baroque pieces composed note by note while they play: every nearby note is tried, rules reject, weighted tendencies score, and the best one wins |
 |  | [SpaceEngine](examples/spaceengine/README.md) | A universe simulator: real catalogues first, then stars in a tree ordered by brightness, each with a seed and a name from its address, from the developers' own posts |
+|  | [SudokuWiki](examples/sudokuwiki/README.md) | Sudoku made by filling a board and subtracting clues, then graded by a solver that uses people's strategies: how the score was built, checked against solving times and replaced in 2025, with what its maker withholds |
 |  | [TNoodle](examples/tnoodle/README.md) | The official scramble program of the World Cube Association: draws a state with equal odds, solves it, plays the solution backwards, and refuses states that are too easy, from its open-source code and the regulations it carries out |
 
 To add an example, copy [`examples/_template`](examples/_template/README.md).

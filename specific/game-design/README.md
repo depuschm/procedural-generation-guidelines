@@ -171,6 +171,7 @@ The engine, its variables and the test level are the demo's own; the modifiers a
 | Puck (Michael Cook, 2022) | A downloadable automated game designer that slowly designs and tests one- and two-player games with mechanics inspired by games such as Bejeweled, Go and Drop7 (Developer) | [Cook, Puck](https://ojs.aaai.org/index.php/AIIDE/article/view/21968), [Puck on itch.io](https://gamesbypuck.itch.io/puck) |
 | [Mindustry](../../examples/mindustry/README.md) | Version 8 replaced every generated enemy-base sector on Serpulo with maps that players made and submitted | [Mindustry, v8 Build 157.1 release notes](https://github.com/Anuken/Mindustry/releases/tag/v157.1) |
 | [HyperRogue](../../examples/hyperrogue/README.md) | Ties each land's danger to the treasure collected there and gives no permanent items, so that an endless world can't be farmed | [Kopczyński, Celińska and Čtrnáct, Bridges 2017](https://archive.bridgesmathart.org/2017/bridges2017-9.pdf) |
+| [Chess960](../../examples/chess960/README.md) (Bobby Fischer, 1996) | Keeps the rules of chess and draws the start: the order of the back rank, one of 960, the same for both sides. The castling rule was restated by its end squares so that it works from every start (Developer, rules of 1996; Official data, FIDE Laws of 2023) | [FIDE, Laws of Chess, 2023](https://handbook.fide.com/chapter/E012023), [Fischer, rules, 1996](https://www.mark-weeks.com/cfaa/chess960/frcrules.htm) |
 
 ## Tutorials and further reading
 
