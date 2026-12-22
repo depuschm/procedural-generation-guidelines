@@ -56,6 +56,14 @@ Deep Rock Galactic builds its caves from hand-made room templates instead: each 
 
 </div>
 
+**Signs on the surface.** The land can tell players where it is hollow. In [Hytale](../../examples/hytale/README.md), when the second generator places a dark ash tree, it looks for empty blocks below the ground, so the tree stands only above a cave ([The Future of World Generation](https://hytale.com/news/2026/1/the-future-of-world-generation)). In the demo, such a tree makes a shaft more than twice as likely to meet a cave, although about half of the caves still have no sign.
+
+<div class="demo" data-demo="look-before-you-place" data-step="7" data-steps="6-10" markdown>
+
+[Interactive demo: things that look before they stand, steps 6 to 10](../../demos/look-before-you-place.html#step=7&steps=6-10)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |

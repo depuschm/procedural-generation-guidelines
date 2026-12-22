@@ -81,6 +81,12 @@ Steps 9 to 14 are about V2 as documented for 0.8.3. The studio's performance pag
 
 The V2 post shows what patterns can do. A log bridge appears where a search finds two shores. Dark ash trees grow only where there are empty blocks below the ground, so they mark caves for players who have learned to read them ([The Future of World Generation](https://hytale.com/news/2026/1/the-future-of-world-generation)).
 
+<div class="demo" data-demo="look-before-you-place" data-step="7" data-steps="1-10" markdown>
+
+[Interactive demo: things that look before they stand, steps 1 to 10](../../demos/look-before-you-place.html#step=7&steps=1-10)
+
+</div>
+
 **What the sources don't say.** The 2020 post left out caves, dungeons and "the ways that zones intersect with one another", and promised a later post ([landscape generation, 2020](https://hytale.com/news/2020/6/a-closer-look-at-landscape-generation-in-hytale)). No such post was found. So step 7 rests on a list of fields, not on an account by the developers. No source found describes how V1 places its ores, villages and cities, or how the caves in the V2 regions are made. None says which values the main world uses, how the seed turns into the numbers for each step, or which generator makes the [Goblin Breach](https://hytale.com/news/2026/10/chapter-i-out-of-the-breach), the fragment that came with Update 7. The studio plans rivers, paths and dungeons for V2 ([The Future of World Generation](https://hytale.com/news/2026/1/the-future-of-world-generation)). No source found says that they are finished.
 
 **Where the sources differ.** The post of January 2026 says that V1 "was developed from 2016 to 2020". The one of July 2026 says that it "was built as a prototype in 2017" ([Community spotlight](https://hytale.com/news/2026/7/community-spotlight-worldgen-v2)). The API reference supports the earlier date: it marks a class for generating chunks, which we read as part of V1, with the date 24 March 2016 ([ChunkGeneratorExecution](https://docs.hytale.com/api/com/hypixel/hytale/builtin/worldgen/chunk/ChunkGeneratorExecution)). In January 2019 the studio wrote that prefabs are spread "at random" ([worldgen introduction](https://hytale.com/news/2019/1/worldgen-introduction)). Later posts describe rules for where they may stand, as in steps 5 and 6.

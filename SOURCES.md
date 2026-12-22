@@ -47,7 +47,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-2308 sources.
+2310 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -61,7 +61,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Andreas Aristidou, FABRIK project page](https://www.andreasaristidou.com/FABRIK.php) | [specific/animation](specific/animation/README.md) | 2026-12-18 |
 | 8 | [Angband Dev Team, Angband source code at release 4.2.6 (GitHub)](https://github.com/angband/angband/tree/4.2.6) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 8 | [Authoring Consistent Landscapes with Flora and Fauna](https://www.cs.purdue.edu/homes/bbenes/papers/Nocca21ToG.pdf) | [general/showcase](general/showcase.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-15 |
-| 8 | [Barotrauma 1.15.41.0, Level.cs (source code)](https://github.com/FakeFishGames/Barotrauma/blob/421399c809e4c56ee7ceb0427ab2c6eb1796152a/Barotrauma/BarotraumaShared/SharedSource/Map/Levels/Level.cs) | [examples/barotrauma](examples/barotrauma/README.md), [general/randomness](general/randomness.md), [general/sampling](general/sampling.md), [specific/caves](specific/caves/README.md), [specific/dungeons](specific/dungeons/README.md), [specific/items](specific/items/README.md) | 2026-12-22 |
+| 8 | [Barotrauma 1.15.41.0, Level.cs (source code)](https://github.com/FakeFishGames/Barotrauma/blob/421399c809e4c56ee7ceb0427ab2c6eb1796152a/Barotrauma/BarotraumaShared/SharedSource/Map/Levels/Level.cs) | [examples/barotrauma](examples/barotrauma/README.md), [general/randomness](general/randomness.md), [general/sampling](general/sampling.md), [general/taxonomy](general/taxonomy.md), [specific/caves](specific/caves/README.md), [specific/dungeons](specific/dungeons/README.md), [specific/items](specific/items/README.md) | 2026-12-22 |
 | 8 | [Bell, Text Elite (version 1.5, with C source)](http://www.iancgbell.clara.net/elite/text/index.htm) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 8 | [Beyer, Implementation of a method for hydraulic erosion (bachelor's thesis, TU Munich, 2015, author's copy)](https://ardordeosis.github.io/implementation-of-a-method-for-hydraulic-erosion/thesis-beyer.pdf) | [general/simulation](general/simulation.md) | 2026-11-28 |
 | 8 | [Bjørn Arve Lagim, The Music of Anarchy Online: Creating Music for MMOGs (Gamasutra, 2002)](https://www.gamedeveloper.com/audio/the-music-of-i-anarchy-online-i-creating-music-for-mmogs) | [examples/anarchy-online](examples/anarchy-online/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-19 |
@@ -288,7 +288,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Art Direction Bootcamp: How I Learned to Love Procedural Art (GDC Vault)](https://gdcvault.com/play/1021805/Art-Direction-Bootcamp-How-I) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-12-05 |
 | 7 | [Barnes, Lehman and Mulla, Priority-Flood (arXiv, 2014)](https://arxiv.org/abs/1511.04463) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-04 |
 | 7 | [Barotrauma 1.15.41.0, CaveGenerator.cs (source code)](https://github.com/FakeFishGames/Barotrauma/blob/421399c809e4c56ee7ceb0427ab2c6eb1796152a/Barotrauma/BarotraumaShared/SharedSource/Map/Levels/CaveGenerator.cs) | [examples/barotrauma](examples/barotrauma/README.md) | 2026-12-22 |
-| 7 | [Barotrauma 1.15.41.0, changelog.txt](https://github.com/FakeFishGames/Barotrauma/blob/421399c809e4c56ee7ceb0427ab2c6eb1796152a/Barotrauma/BarotraumaShared/changelog.txt) | [examples/barotrauma](examples/barotrauma/README.md) | 2026-12-22 |
+| 7 | [Barotrauma 1.15.41.0, changelog.txt](https://github.com/FakeFishGames/Barotrauma/blob/421399c809e4c56ee7ceb0427ab2c6eb1796152a/Barotrauma/BarotraumaShared/changelog.txt) | [examples/barotrauma](examples/barotrauma/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-22 |
 | 7 | [Batterystaple, 20XX 0.960b Patch Notes (Steam, 30 August 2016)](https://steamcommunity.com/games/322110/announcements/detail/825670536972500341) | [examples/30xx](examples/30xx/README.md), [general/randomness](general/randomness.md) | 2026-12-22 |
 | 7 | [Batterystaple, 30XX 0.40 Patch Notes (Steam, 27 July 2022)](https://steamcommunity.com/games/1029210/announcements/detail/3390665855704119632) | [examples/30xx](examples/30xx/README.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-22 |
 | 7 | [Batterystaple, 30XX 0.43 Patch Notes (Steam, 28 September 2022)](https://steamcommunity.com/games/1029210/announcements/detail/3273577972909480951) | [examples/30xx](examples/30xx/README.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-22 |
@@ -680,8 +680,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [OoT Randomizer 9.1, LogicHelpers.json (data)](https://github.com/OoTRandomizer/OoT-Randomizer/blob/v9.1/data/LogicHelpers.json) | [examples/oot-randomizer](examples/oot-randomizer/README.md) | 2026-12-22 |
 | 7 | [OoT Randomizer 9.1, Spoiler.py (source code)](https://github.com/OoTRandomizer/OoT-Randomizer/blob/v9.1/Spoiler.py) | [examples/oot-randomizer](examples/oot-randomizer/README.md) | 2026-12-22 |
 | 7 | [OpenAI API documentation, Prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching.md) | [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-22 |
-| 7 | [OpenRA 858393b, ClassicMapGenerator.cs (source code)](https://github.com/OpenRA/OpenRA/blob/858393b16c9510b799ed183bdbea8d15aadd420f/OpenRA.Mods.Common/Traits/World/ClassicMapGenerator.cs) | [examples/openra](examples/openra/README.md), [general/randomness](general/randomness.md), [specific/terrain](specific/terrain/README.md) | 2026-12-22 |
-| 7 | [OpenRA 858393b, Terraformer.cs (source code)](https://github.com/OpenRA/OpenRA/blob/858393b16c9510b799ed183bdbea8d15aadd420f/OpenRA.Mods.Common/MapGenerator/Terraformer.cs) | [examples/openra](examples/openra/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-22 |
+| 7 | [OpenRA 858393b, ClassicMapGenerator.cs (source code)](https://github.com/OpenRA/OpenRA/blob/858393b16c9510b799ed183bdbea8d15aadd420f/OpenRA.Mods.Common/Traits/World/ClassicMapGenerator.cs) | [examples/openra](examples/openra/README.md), [general/randomness](general/randomness.md), [general/taxonomy](general/taxonomy.md), [specific/terrain](specific/terrain/README.md) | 2026-12-22 |
+| 7 | [OpenRA 858393b, Terraformer.cs (source code)](https://github.com/OpenRA/OpenRA/blob/858393b16c9510b799ed183bdbea8d15aadd420f/OpenRA.Mods.Common/MapGenerator/Terraformer.cs) | [examples/openra](examples/openra/README.md), [general/taxonomy](general/taxonomy.md), [specific/terrain](specific/terrain/README.md) | 2026-12-22 |
 | 7 | [OpenTTD 15.3, src/genworld.cpp (GitHub)](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/genworld.cpp) | [examples/openttd](examples/openttd/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
 | 7 | [OpenTTD 15.3, src/industry_cmd.cpp (GitHub)](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/industry_cmd.cpp) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
 | 7 | [OpenTTD 15.3, src/landscape.cpp (GitHub)](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/landscape.cpp) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
@@ -1568,6 +1568,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Josh Ge, Building the Ultimate Roguelike Morgue File, Part 1: Stats and Organization (2019)](https://www.gridsagegames.com/blog/2019/07/building-ultimate-roguelike-morgue-file-part-1-stats-organization/) | [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
 | 6 | [Josh Ge, Debugging Mapgen Seed Divergence (2018)](https://www.gridsagegames.com/blog/2018/11/debugging-mapgen-seed-divergence/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 6 | [Josh Ge, Designing Cogmind's World Map (2016)](https://www.gridsagegames.com/blog/2016/02/designing-cogminds-world-map/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
+| 6 | [Josh Ge, Developing Multitile Creatures in Roguelikes](https://www.gamedeveloper.com/design/developing-multitile-creatures-in-roguelikes) | [specific/dungeons](specific/dungeons/README.md) | 2026-12-22 |
 | 6 | [Josh Ge, Dungeon Prefabs (2014)](https://www.gridsagegames.com/blog/2014/07/dungeon-prefabs/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 6 | [Josh Ge, Furnishing a/the Dungeon (2014)](https://www.gridsagegames.com/blog/2014/07/furnishing-athe-dungeon/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 6 | [Josh Ge, Garrisons (2015)](https://www.gridsagegames.com/blog/2015/11/garrisons/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
@@ -1916,6 +1917,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Peter Langston, Lucasfilm Games (personal website, 2005)](https://www.langston.com/LFGames/index.php) | [examples/ballblazer](examples/ballblazer/README.md) | 2026-12-06 |
 | 6 | [PeterN, OpenTTD PR #10063 (scale towns and industries by land)](https://github.com/OpenTTD/OpenTTD/pull/10063) | [examples/openttd](examples/openttd/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
 | 6 | [Peters, Free blue noise textures (2016)](https://momentsingraphics.de/BlueNoise.html) | [general/sampling](general/sampling.md) | 2026-11-28 |
+| 6 | [Pierre Vigier, Vagabond: Borders, Rivers, Cities and Roads (2019)](https://pvigier.github.io/2019/05/19/vagabond-borders-rivers-cities-roads.html) | [specific/cities](specific/cities/README.md) | 2026-12-22 |
 | 6 | [Pioneer, CustomSystem.cpp (commit 5aa9650, 2026)](https://github.com/pioneerspacesim/pioneer/blob/5aa96504b9c53cd2d27684506f6bbc3e896ef10c/src/galaxy/CustomSystem.cpp) | [examples/pioneer](examples/pioneer/README.md) | 2026-12-22 |
 | 6 | [Pioneer, Factions.cpp (commit 5aa9650, 2026)](https://github.com/pioneerspacesim/pioneer/blob/5aa96504b9c53cd2d27684506f6bbc3e896ef10c/src/galaxy/Factions.cpp) | [examples/pioneer](examples/pioneer/README.md) | 2026-12-22 |
 | 6 | [Pioneer, Galaxy.cpp (commit 5aa9650, 2026)](https://github.com/pioneerspacesim/pioneer/blob/5aa96504b9c53cd2d27684506f6bbc3e896ef10c/src/galaxy/Galaxy.cpp) | [examples/pioneer](examples/pioneer/README.md) | 2026-12-22 |
@@ -2362,7 +2364,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-3470 sources.
+3472 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -3500,6 +3502,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [OpenTTD 15.3, src/townname.cpp (GitHub)](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/townname.cpp) | [examples/openttd](examples/openttd/README.md), [general/grammars](general/grammars.md) | 2026-12-02 |
 | 5 | [OpenTTD 15.3, src/tree_cmd.cpp (GitHub)](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/tree_cmd.cpp) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
 | 5 | [OpenTTD 15.3, src/water_cmd.cpp (GitHub)](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/water_cmd.cpp) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
+| 5 | [OpenTTD 15.3, station_cmd.cpp](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/station_cmd.cpp) | [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-22 |
 | 5 | [OpenTTD wiki, Heightmap](https://wiki.openttd.org/en/Manual/Heightmap) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
 | 5 | [OpenTTD wiki, Industries](https://wiki.openttd.org/en/Manual/Industries) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
 | 5 | [OpenTTD, OpenTTD 13.0 (openttd.org, 2023)](https://www.openttd.org/news/2023/02/05/openttd-13-0) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
@@ -3780,6 +3783,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Scherphuis, Jaap's Puzzle Page: Square-1](https://www.jaapsch.net/puzzles/square1.htm) | [examples/tnoodle](examples/tnoodle/README.md) | 2026-12-22 |
 | 5 | [Schmid, Adaptive and Generative Music (syltefar.com, 2024)](https://syltefar.com/entry/?id=16524) | [examples/rise-of-the-tomb-raider](examples/rise-of-the-tomb-raider/README.md) | 2026-12-22 |
 | 5 | [SciPy, scipy.stats.chisquare](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.chisquare.html) | [specific/characters](specific/characters/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
+| 5 | [Scott Turner, The Naming of Places (Part 5): At Bay](https://heredragonsabound.blogspot.com/2018/06/the-naming-of-places-part-5-at-bay.html) | [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-22 |
 | 5 | [Screeps API docs, Room.Terrain](https://docs.screeps.com/api/#Room.Terrain) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
 | 5 | [Screeps API docs, StructureInvaderCore](https://docs.screeps.com/api/#StructureInvaderCore) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
 | 5 | [Screeps backend 3.3.3, lib/strongholds.js](https://github.com/screeps/backend-local/blob/723767a450f245e67f2ebff39fe4d98a6ff8fbc9/lib/strongholds.js) | [examples/screeps](examples/screeps/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
@@ -4221,7 +4225,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Werkkzeug3 kkrieger branch (original tag), player_kkrieger/kkrieger_config.hpp](https://github.com/farbrausch/fr_public/blob/original/werkkzeug3_kkrieger/player_kkrieger/kkrieger_config.hpp) | [examples/kkrieger](examples/kkrieger/README.md) | 2026-12-02 |
 | 5 | [Wesnoth, context_free_grammar_generator.cpp (1.21.0-dev)](https://github.com/wesnoth/wesnoth/blob/de1a76fbda1d9df8b3aed05abb1c7a55eedc7df1/src/utils/context_free_grammar_generator.cpp) | [examples/battle-for-wesnoth](examples/battle-for-wesnoth/README.md) | 2026-12-22 |
 | 5 | [Wesnoth, english.cfg (1.21.0-dev)](https://github.com/wesnoth/wesnoth/blob/de1a76fbda1d9df8b3aed05abb1c7a55eedc7df1/data/english.cfg) | [examples/battle-for-wesnoth](examples/battle-for-wesnoth/README.md), [general/grammars](general/grammars.md) | 2026-12-22 |
-| 5 | [Wesnoth, markov_generator.cpp (1.21.0-dev)](https://github.com/wesnoth/wesnoth/blob/de1a76fbda1d9df8b3aed05abb1c7a55eedc7df1/src/utils/markov_generator.cpp) | [examples/battle-for-wesnoth](examples/battle-for-wesnoth/README.md) | 2026-12-22 |
+| 5 | [Wesnoth, markov_generator.cpp (1.21.0-dev)](https://github.com/wesnoth/wesnoth/blob/de1a76fbda1d9df8b3aed05abb1c7a55eedc7df1/src/utils/markov_generator.cpp) | [examples/battle-for-wesnoth](examples/battle-for-wesnoth/README.md), [general/randomness](general/randomness.md) | 2026-12-22 |
 | 5 | [Wesnoth, wct_map_generator.lua (World Conquest, 1.21.0-dev)](https://github.com/wesnoth/wesnoth/blob/de1a76fbda1d9df8b3aed05abb1c7a55eedc7df1/data/campaigns/World_Conquest/lua/map/wct_map_generator.lua) | [examples/battle-for-wesnoth](examples/battle-for-wesnoth/README.md) | 2026-12-22 |
 | 5 | [Whales, Cataclysm: omdata.h (GitHub)](https://github.com/Whales/Cataclysm/blob/master/omdata.h) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 5 | [Whales, Cataclysm: README (GitHub)](https://github.com/Whales/Cataclysm/blob/master/README) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
