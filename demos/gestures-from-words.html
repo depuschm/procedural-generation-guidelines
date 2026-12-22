@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestures from the words of a line: which gesture, on which word, and how much may overlap</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output, .ckey .ctl output { min-width: 3.4em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; }
+  canvas#view { touch-action: pan-y; }
+  canvas#view.edit { cursor: grab; }
+  /* A control made of several parts, such as a button with a slider. It looks like the labels beside it. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .controls .ctl .row { gap: 6px; }
+  .controls .ctl .row.one { flex-wrap: nowrap; }
+  .controls .ctl input[type="range"] { flex: 1 1 auto; min-width: 60px; }
+  .controls .ctl .btn { padding: 4px 10px; border-radius: 8px; white-space: nowrap; flex: none; }
+  .controls label.act .btn { align-self: flex-start; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1 1 260px; max-width: 420px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .ctl output { flex: none; display: inline-block; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey .ctl .row { gap: 5px; }
+  .ckey .ctl .btn { border-radius: 8px; padding: 3px 8px; white-space: nowrap; flex: none; }
+  .ckey .ctl.edits { flex: 0 1 auto; max-width: none; }
+  .ckey .ctl.edits .ls { display: none; }
+  .ckey .ctl .clips { flex: 1 1 auto; flex-wrap: nowrap; }
+  @media (max-width: 560px) { .ckey .ctl.edits .row { flex-wrap: nowrap; gap: 4px; } .ckey .ctl.edits .btn { padding: 3px 7px; } }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Gestures from the words of a line</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    A game with thousands of spoken lines needs people who move their hands while they talk. Somebody, or something, has to choose a gesture for each line and put it at the right moment.
+    For Assassin's Creed Odyssey a generator made this choice from the words, as François Paradis of Ubisoft Quebec explained in
+    <a href="https://www.youtube.com/watch?v=DFM5zbekZ7c">a talk at GDC 2019</a>. This page builds a small version of it for a paper puppet called Tove, who runs an old cable car.
+    <strong>The puppet, the lines, the voice, the gestures and the formulas are this page's own, and nothing here is from the game. Where the talk gives no method, the step says so and uses a simple rule of its own.</strong>
+    There is no sound.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" aria-label="A generator that chooses gestures from the words of a line"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this line</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed (any text)</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label><span class="lx">Line</span><span class="ls">Line</span>
+      <select id="line" aria-label="Line"></select>
+    </label>
+    <div class="ctl"><span class="lx">Time <output id="tOut"></output></span>
+      <span class="row one"><button class="btn" id="play" type="button" aria-pressed="false">▶ Play</button><input type="range" id="t" min="0" max="1000" step="1" aria-label="Time"></span>
+    </div>
+    <label><span class="lx">Draw to look at (step 3)</span><span class="ls">Draw</span> <output id="roundOut"></output>
+      <input type="range" id="round" min="1" max="12" step="1">
+    </label>
+    <label><span class="lx">How much the pitch counts (steps 3 to 10)</span><span class="ls">Pitch counts</span> <output id="pitchOut"></output>
+      <input type="range" id="pitch" min="0" max="6" step="1">
+    </label>
+    <label><span class="lx">Density to reach (steps 3 to 10)</span><span class="ls">Density</span> <output id="densOut"></output>
+      <input type="range" id="dens" min="30" max="100" step="5">
+    </label>
+    <label><span class="lx">Clip (step 5)</span><span class="ls">Clip</span>
+      <select id="clip" aria-label="Clip"></select>
+    </label>
+    <label><span class="lx">Limit for overlaps (steps 5 to 10)</span><span class="ls">Limit</span> <output id="limitOut"></output>
+      <input type="range" id="limit" min="0" max="110" step="5">
+    </label>
+    <label class="check"><input type="checkbox" id="marks"> <span class="lx">Use the animators' marks (steps 3 to 10)</span><span class="ls">Use the animators' marks</span></label>
+    <label><span class="lx">Length of the second voice (step 9)</span><span class="ls">Second voice</span> <output id="voiceOut"></output>
+      <input type="range" id="voice" min="70" max="130" step="5">
+    </label>
+    <label><span class="lx">New clips (step 10)</span><span class="ls">New clips</span> <output id="addOut"></output>
+      <input type="range" id="add" min="0" max="8" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (times, scores, draws, curves and counts)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>What is gained by measuring?</strong> Somebody could look at each clip and write down where it may overlap and which moment is the strongest. The game has a little more than 100 base poses, and about 50 to 100 gestures that fit each one, so that is a lot of clips.
+    A program can measure all of them in the same way, and again whenever one changes. What remains for people is the exception: the clip whose strongest moment isn't where it moves furthest.
+    The repository's page on <a href="../examples/assassins-creed-odyssey/">Assassin's Creed Odyssey</a> describes the whole generator, from the stage to the light, with the evidence for each part.
+  </div>
+
+  <h2 data-full-only>Eight more seeds</h2>
+  <p class="lede" data-full-only>The same line with other voices and other draws: up to four gestures at their strongest moment, and the track. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://www.youtube.com/watch?v=DFM5zbekZ7c" target="_blank" rel="noopener">Paradis, GDC 2019</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="gestures-from-words.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Sources:
+      <a href="https://www.youtube.com/watch?v=DFM5zbekZ7c">Procedural Generation of Cinematic Dialogues in Assassin's Creed Odyssey</a> (François Paradis, Ubisoft Quebec, GDC 2019; Developer; read as a transcript made by a machine),
+      for the times of every word, gestures that are added to a base pose with little movement, concepts with lists of words, gestures that animators tie to one or more concepts, a score that is higher for a good fit and a high pitch,
+      a weighted draw that is repeated until the track is full or dense enough, the stops between gestures that never overlap and the broken poses of careless overlaps, the curve measured from the distance of some bones from where they began, the limit on it,
+      its top as the moment for the word, the animator's own moment for a clip, the timeline that is stretched with a voice up to 10, 20 or even 30% longer or shorter, and the reports on how often animations were used.
+      <a href="https://www.famitsu.com/news/201903/21173594.html">Famitsu's report of the talk</a> (in Japanese, 2019; Developer, second hand; its photos show the slides),
+      for the picture of a table with a word, an animation and a score in each row, and of clips that overlap a little on two rows.
+      The code here is a new implementation written from those descriptions; no code, text, animation or data is copied from the sources or the game.
+    </p>
+    <p>
+      What is this page's own:
+      <strong>The speaker and the part.</strong> Tove, the cable car, 40 lines of text, and a puppet with 16 angles.
+      <strong>The voice.</strong> No recording exists. A word lasts longer with more letters; the seed varies its length and pitch, and the pauses after commas and full stops. Pitch falls a little towards the end of the line.
+      <strong>The library.</strong> 8 concepts with their words, of which ME and NOW follow the talk's two examples, and 16 gestures for one base pose, where the game has about 50 to 100 for each of its base poses.
+      <strong>The score.</strong> Fit times (1 + a number times pitch). The talk names both factors and gives no formula. It speaks of stretching a clip to fit a gap; here a clip is only squeezed, in steps down to 70% of its length.
+      <strong>Density.</strong> The share of the spoken line in which some gesture plays. A word gets at most one gesture.
+      <strong>The curve and the limit.</strong> The largest distance, in centimetres, of both hands, both elbows and the face from where they were in the first frame. The talk doesn't say which bones it uses, how it joins them, or what its limit is.
+      It says that the part above the limit may not overlap. Here this is read strictly: that part may not overlap any part of another clip, not even its quiet ends.
+      <strong>The test for broken poses.</strong> An elbow folded by more than 150° or bent backwards, or a forearm or hand inside the head or the body, looked for 30 times a second. Two arms that pass through each other aren't noticed.
+      <strong>The second voice.</strong> The same line with its own lengths and pauses, brought to the chosen length. The track is stretched evenly.
+      <strong>New clips</strong> in step 10 are changed copies of the old ones: played with the other arm, or a little larger, smaller, faster or slower. The report gives each new clip to the concept with the most uses for each of its clips.
+      <strong>The random numbers.</strong> Every draw is hashed from the seed and the place it is for, so changing one setting leaves the other draws alone.
+    </p>
+    <p>
+      <strong>Left out:</strong> the choice of the base pose by mood, gestures that replace the base pose, changes of the face, looks, cameras, and changes by hand. Listeners get no gestures in the game either, because a script says little about them.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact picture. Play only moves the time and leaves the address as it is.
+      See also the sibling demos, <a href="scene-first-pass.html">The first pass of a scene</a>, <a href="dialogue-rules.html">Who says what: dialogue from a rule database</a>
+      and <a href="motion-matching.html">Motion matching</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// The generator follows the steps of the talk named in the footer. The speaker, the lines, the voice, the clips and the
+// formulas are this page's own.
+
+// ---------------------------------------------------------------------------
+// Basics: numbers, a hash and a seeded draw. There is no Math.random anywhere in generation.
+// ---------------------------------------------------------------------------
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const mix = (a, b, f) => a + (b - a) * f;
+const RAD = Math.PI / 180;
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+// One number from 0 to 1 for a named place ("seed/line/word/3"), so that changing one setting leaves the other draws alone.
+function roll(name) {
+  let t = (hashString(name) + 0x6D2B79F5) | 0;
+  t = Math.imul(t ^ (t >>> 15), 1 | t);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+
+// ---------------------------------------------------------------------------
+// The speaker: a puppet of paper, in centimetres. x points outwards on the side of the arm, y up, z to the front.
+// An arm has four angles: lift (how far the upper arm leaves the body), plane (0 to the side, 90 to the front),
+// twist (which way the forearm folds) and elbow (0 is straight). A pose is a list of angles; a gesture is a list of
+// changes to them, and changes are simply added.
+// ---------------------------------------------------------------------------
+const BODY = { sx: 17, sy: 139, upper: 28, fore: 30, head: 163, headR: 11.5, neck: 146, hem: 62, hip: 80 };
+const DOF = 16;      // R lift, plane, twist, elbow; L the same; head tilt, turn, nod; lean to the side, lean forward, shrug; finger R, finger L
+const ELBOW_MAX = 150;
+const shoulderFrame = (lift, plane) => {
+  const sl = Math.sin(lift * RAD), cl = Math.cos(lift * RAD), sp = Math.sin(plane * RAD), cp = Math.cos(plane * RAD);
+  const u = [sl * cp, -cl, sl * sp], r = [cl * cp, sl, cl * sp];
+  return { u, r, b: [u[1] * r[2] - u[2] * r[1], u[2] * r[0] - u[0] * r[2], u[0] * r[1] - u[1] * r[0]] };
+};
+// The angles that put a hand at a place (x outwards, y, z), the elbow falling towards "pole". Used once, to write the clips.
+function reach(x, y, z, pole, near) {
+  const d = [x - BODY.sx, y - BODY.sy, z], len = Math.min(Math.hypot(...d), BODY.upper + BODY.fore - 0.4), n = d.map(v => v / Math.hypot(...d));
+  const a = (BODY.upper ** 2 - BODY.fore ** 2 + len * len) / (2 * len), h = Math.sqrt(Math.max(0, BODY.upper ** 2 - a * a));
+  const p = pole || [0.45, -1, -0.3], dot = p[0] * n[0] + p[1] * n[1] + p[2] * n[2];
+  let q = p.map((v, i) => v - dot * n[i]); const ql = Math.hypot(...q); q = q.map(v => v / ql);
+  const e = n.map((v, i) => v * a + q[i] * h), hand = n.map(v => v * len);
+  const u = e.map(v => v / BODY.upper), f = hand.map((v, i) => (v - e[i]) / BODY.fore);
+  const lift = Math.acos(clamp(-u[1], -1, 1)) / RAD, plane = Math.atan2(u[2], u[0]) / RAD, F = shoulderFrame(lift, plane);
+  const D3 = (s, t) => s[0] * t[0] + s[1] * t[1] + s[2] * t[2];
+  let twist = Math.atan2(D3(f, F.b), D3(f, F.r)) / RAD;
+  const elbow = Math.acos(clamp(D3(f, u), -1, 1)) / RAD;
+  if (near) { while (twist - near[2] > 180) twist -= 360; while (twist - near[2] < -180) twist += 360; }
+  return [lift, plane, twist, elbow];
+}
+const REST_ARM = reach(21.5, 85, 12);
+const REST = [...REST_ARM, ...REST_ARM, 0, 0, 0, 0, 0, 0, 0, 0];
+
+// Where the parts of the body are for a pose. Points: [x, y, z] with x to the speaker's left.
+function bodyOf(p) {
+  const leanS = p[11] * RAD, leanF = p[12] * RAD, cs = Math.cos(leanS), ss = Math.sin(leanS), cf = Math.cos(leanF), sf = Math.sin(leanF);
+  const lean = (x, y, z) => { const h = y - BODY.hip, y1 = h * cf - z * sf, z1 = h * sf + z * cf; return [x * cs + y1 * ss, BODY.hip + y1 * cs - x * ss, z1]; };
+  const arm = (o, s) => {
+    const F = shoulderFrame(p[o], p[o + 1]), ce = Math.cos(p[o + 3] * RAD), se = Math.sin(p[o + 3] * RAD), ct = Math.cos(p[o + 2] * RAD), st = Math.sin(p[o + 2] * RAD);
+    const sh = [BODY.sx, BODY.sy + p[13], 0], el = sh.map((v, i) => v + F.u[i] * BODY.upper);
+    const f = [0, 1, 2].map(i => ce * F.u[i] + se * (ct * F.r[i] + st * F.b[i])), ha = el.map((v, i) => v + f[i] * BODY.fore);
+    const g = q => lean(s * q[0], q[1], q[2]);
+    return { shoulder: g(sh), elbow: g(el), hand: g(ha), bend: p[o + 3], inner: [sh, el, ha], finger: clamp(p[o === 0 ? 14 : 15], 0, 1) };
+  };
+  const tilt = p[8] * RAD, nod = p[10] * RAD, turn = p[9] * RAD, hh = BODY.head - BODY.neck;
+  const headIn = [Math.sin(tilt) * hh, BODY.neck + Math.cos(tilt) * hh * Math.cos(nod), Math.sin(nod) * hh];
+  const face = [Math.sin(turn) * Math.cos(nod), -Math.sin(nod), Math.cos(turn) * Math.cos(nod)];
+  return { R: arm(0, -1), L: arm(4, 1), neck: lean(0, BODY.neck, 0), head: lean(...headIn), nose: lean(headIn[0] + face[0] * BODY.headR, headIn[1] + face[1] * BODY.headR, headIn[2] + face[2] * BODY.headR), headIn, face, tilt: p[8] + p[11], lean };
+}
+// The trunk is a cone with an oval cross-section, narrower at the shoulders.
+const trunkAt = y => { const f = clamp((y - BODY.hem) / (BODY.sy + 3 - BODY.hem), 0, 1); return [mix(21, 14.5, f ** 0.8), mix(14, 9, f ** 0.8)]; };
+// How badly a pose is broken, by this page's own test: an elbow folded too far or backwards, or an arm inside the head or the trunk.
+function faults(p, b) {
+  const out = [];
+  for (const [side, o] of [["R", 0], ["L", 4]]) {
+    const A = b[side], e = p[o + 3], s = side === "R" ? -1 : 1, [, el, ha] = A.inner;
+    if (e > ELBOW_MAX + 1) out.push({ side, what: "elbow", at: "elbow", by: e - ELBOW_MAX, deep: (e - ELBOW_MAX) / 3 });
+    else if (e < -1) out.push({ side, what: "backwards", at: "elbow", by: -e, deep: -e / 2 });
+    let worst = null;
+    for (const f of [0.35, 0.55, 0.75, 0.9, 1]) {
+      const q = [mix(el[0], ha[0], f), mix(el[1], ha[1], f), mix(el[2], ha[2], f)];
+      const hd = Math.hypot(q[0] - s * b.headIn[0], q[1] - b.headIn[1], q[2] - b.headIn[2]), inHead = BODY.headR + 0.5 - hd;
+      if (inHead > 0 && (!worst || inHead > worst.deep)) worst = { side, what: "head", at: "hand", by: inHead, deep: inHead };
+      if (q[1] > BODY.hem && q[1] < BODY.sy + 2) {
+        const [a, c] = trunkAt(q[1]), k = Math.hypot(q[0] / a, q[2] / c), inside = (1 - k) * c;
+        if (inside > 0.5 && (!worst || inside > worst.deep)) worst = { side, what: "trunk", at: "hand", by: inside, deep: inside };
+      }
+    }
+    if (worst) out.push(worst);
+  }
+  return out;
+}
+// The idle: the pose at rest with a small, looping sway. Gestures are added on top of it.
+const IDLE_LOOP = 3.2;
+function idleAt(t) {
+  const p = REST.slice(), a = Math.sin(t / IDLE_LOOP * 2 * Math.PI), b = Math.sin(t / IDLE_LOOP * 2 * Math.PI + 1.1);
+  p[3] += 1.6 * a; p[7] += 1.6 * b; p[11] += 0.7 * a; p[8] += 0.9 * b; p[13] += 0.25 * b;
+  return p;
+}
+
+// ---------------------------------------------------------------------------
+// The clips. Each is written as a few key poses: [share of the clip, what the parts do]. R and L give the place of a hand
+// (outwards, up, to the front) and, if needed, where the elbow points; a part that isn't named is at rest.
+// ---------------------------------------------------------------------------
+const SIDE = [1, -0.8, 0], LOW = [0.25, -1, -0.2];
+const CLIPS0 = [
+  { id: "chest", name: "Hand on chest", short: "Chest", for: ["ME"], d: 1.8, keys: [[0.32, { R: [-1, 121, 15, SIDE], tilt: -4, nod: 5 }], [0.52, { R: [-1, 122.5, 15, SIDE], tilt: -4, nod: 6 }]] },
+  { id: "both-in", name: "Both hands in", short: "In", for: ["ME"], d: 2.0, keys: [[0.34, { R: [3, 117, 17, SIDE], L: [2, 123, 16, SIDE], leanF: -2 }], [0.55, { R: [3, 118, 17, SIDE], L: [2, 124, 16, SIDE], leanF: -3 }]] },
+  { id: "offer", name: "Open hand", short: "Open", for: ["YOU", "ASK"], d: 1.8, keys: [[0.38, { R: [-1, 116, 46, LOW], leanF: 3, nod: 3 }], [0.58, { R: [-3, 118, 46, LOW], leanF: 3, nod: 3 }]] },
+  { id: "point", name: "Point ahead", short: "Ahead", for: ["YOU"], d: 1.4, keys: [[0.4, { L: [25, 135, 48], fL: 1, nod: 4, leanF: 2 }], [0.55, { L: [25, 134, 48], fL: 1, nod: 4, leanF: 2 }]] },
+  { id: "wrist", name: "Tap the wrist", short: "Wrist", for: ["NOW"], d: 2.0, mark: 0.36, keys: [[0.25, { L: [3, 112, 25, SIDE], R: [-8, 126, 30, SIDE], nod: 5, fR: 1 }], [0.36, { L: [3, 112, 25, SIDE], R: [-9, 118, 27, SIDE], nod: 8, fR: 1 }], [0.47, { L: [3, 112, 25, SIDE], R: [-8, 127, 30, SIDE], nod: 6, fR: 1 }], [0.58, { L: [3, 112, 25, SIDE], R: [-9, 118, 27, SIDE], nod: 8, fR: 1 }]] },
+  { id: "chop", name: "Chop", short: "Chop", for: ["NOW", "NO"], d: 1.6, mark: 0.52, keys: [[0.34, { R: [34, 168, 14], leanF: -1 }], [0.52, { R: [2, 113, 42], leanF: 4, nod: 7 }], [0.62, { R: [2, 114, 42], leanF: 4, nod: 6 }]] },
+  { id: "wave", name: "Wave it away", short: "Wave", for: ["NO"], d: 1.8, keys: [[0.27, { R: [-2, 116, 26, SIDE], turn: 5 }], [0.55, { R: [57, 126, 5], turn: -6, tilt: 3 }], [0.64, { R: [56, 124, 5], turn: -6, tilt: 3 }]] },
+  { id: "shake", name: "Shake the head", short: "Shake", for: ["NO"], d: 1.4, keys: [[0.22, { turn: 21, tilt: 2 }], [0.45, { turn: -22, tilt: -2 }], [0.68, { turn: 15 }]] },
+  { id: "wide", name: "Arms wide", short: "Wide", for: ["BIG"], d: 2.3, keys: [[0.22, { R: [11, 116, 30], L: [11, 116, 30] }], [0.46, { R: [62, 138, 10], L: [62, 138, 17], leanF: -3, nod: -5 }], [0.6, { R: [63, 137, 9], L: [63, 137, 16], leanF: -3, nod: -5 }]] },
+  { id: "arc", name: "High arc", short: "Arc", for: ["BIG"], d: 2.2, keys: [[0.22, { R: [-2, 126, 38], nod: -3 }], [0.42, { R: [30, 186, 20], nod: -9, turn: -8 }], [0.62, { R: [62, 138, 12], nod: -2, turn: -10 }]] },
+  { id: "pinch", name: "Pinch", short: "Pinch", for: ["SMALL"], d: 1.7, keys: [[0.34, { R: [-6, 147, 38], fR: 0.6, nod: 3, tilt: 3 }], [0.56, { R: [-6, 148, 39], fR: 0.6, nod: 4, tilt: 4 }]] },
+  { id: "gap", name: "Small gap", short: "Gap", for: ["SMALL"], d: 1.8, keys: [[0.32, { R: [10, 124, 38, SIDE], L: [11, 124, 38, SIDE], nod: 7, leanF: 2 }], [0.54, { R: [8, 124, 38, SIDE], L: [9, 124, 38, SIDE], nod: 8, leanF: 2 }]] },
+  { id: "up", name: "Point up", short: "Up", for: ["UP"], d: 1.9, keys: [[0.38, { L: [33, 187, 19], fL: 1, nod: -11, turn: 14 }], [0.56, { L: [34, 188, 18], fL: 1, nod: -12, turn: 14 }]] },
+  { id: "back", name: "Thumb back", short: "Back", for: ["UP"], d: 1.6, keys: [[0.36, { R: [36, 150, 13], turn: -14, tilt: -4 }], [0.48, { R: [38, 152, 9], turn: -15, tilt: -5 }], [0.6, { R: [36, 150, 13], turn: -14, tilt: -4 }]] },
+  { id: "shrug", name: "Shrug", short: "Shrug", for: ["ASK", "NO"], d: 1.9, keys: [[0.35, { R: [47, 117, 9], L: [47, 117, 13], shrug: 5, tilt: 7 }], [0.56, { R: [48, 119, 8], L: [48, 119, 12], shrug: 5.5, tilt: 8 }]] },
+  { id: "side", name: "Tilt the head", short: "Tilt", for: ["ASK"], d: 1.4, keys: [[0.36, { tilt: -13, nod: 3, lean: -2 }], [0.6, { tilt: -14, nod: 3, lean: -2 }]] },
+];
+const ease = x => x * x * (3 - 2 * x);         // starts and ends at rest
+const swapSides = k => { const o = { ...k, R: k.L, L: k.R, fR: k.fL, fL: k.fR }; for (const n of ["tilt", "turn", "lean"]) if (k[n]) o[n] = -k[n]; return o; };
+function keyDelta(k) {
+  const arm = h => { if (!h) return [0, 0, 0, 0]; const a = reach(h[0], h[1], h[2], h[3], REST_ARM); return a.map((v, i) => v - REST_ARM[i]); };
+  return [...arm(k.R), ...arm(k.L), k.tilt || 0, k.turn || 0, k.nod || 0, k.lean || 0, k.leanF || 0, k.shrug || 0, k.fR || 0, k.fL || 0];
+}
+const ZERO = new Array(DOF).fill(0);
+// The change of every angle at a share u of a clip.
+function clipDelta(c, u, out) {
+  out = out || new Array(DOF);
+  const K = c.path; let i = 0;
+  while (i < K.length - 2 && u > K[i + 1].u) i++;
+  const a = K[i], b = K[i + 1], f = ease(clamp((u - a.u) / (b.u - a.u), 0, 1));
+  for (let k = 0; k < DOF; k++) out[k] = a.v[k] + (b.v[k] - a.v[k]) * f;
+  return out;
+}
+const addTo = (p, d) => { for (let i = 0; i < DOF; i++) p[i] += d[i]; return p; };
+// Measuring a clip, once: how far five points of the body are from where they are in its first frame. The curve is the
+// distance of the point that has moved the most.
+const POINTS = [["right hand", b => b.R.hand], ["left hand", b => b.L.hand], ["right elbow", b => b.R.elbow], ["left elbow", b => b.L.elbow], ["face", b => b.nose]];
+const SAMPLES = 80;
+function measure(c) {
+  const at0 = POINTS.map(q => q[1](bodyOf(REST))), each = POINTS.map(() => []), curve = [];
+  for (let i = 0; i <= SAMPLES; i++) {
+    const b = bodyOf(addTo(REST.slice(), clipDelta(c, i / SAMPLES))); let m = 0;
+    POINTS.forEach((q, k) => { const w = q[1](b), d = Math.hypot(w[0] - at0[k][0], w[1] - at0[k][1], w[2] - at0[k][2]); each[k].push(d); if (d > m) m = d; });
+    curve.push(m);
+  }
+  let top = 0; curve.forEach((v, i) => { if (v > curve[top] + 1e-9) top = i; });
+  return { each, curve, top: top / SAMPLES, max: curve[top] };
+}
+function makeClip(o, i) {
+  const path = [{ u: 0, v: ZERO }, ...o.keys.map(([u, k]) => ({ u, v: keyDelta(k) })), { u: 1, v: ZERO }], c = { ...o, i, path };
+  return Object.assign(c, measure(c));
+}
+const curveAt = (c, u) => { const x = clamp(u, 0, 1) * SAMPLES, i = Math.min(SAMPLES - 1, Math.floor(x)); return mix(c.curve[i], c.curve[i + 1], x - i); };
+// The part of a clip from the first to the last moment above the limit, as shares of the clip; null if it never gets there.
+function busyPart(c, limit) {
+  c.busy = c.busy || new Map();
+  if (!c.busy.has(limit)) {
+    let a = -1, b = -1; for (let i = 0; i <= SAMPLES; i++) if (c.curve[i] > limit) { if (a < 0) a = i; b = i; }
+    const cross = (i, j) => { const p = c.curve[i], q = c.curve[j]; return (i + (limit - p) / (q - p) * (j - i)) / SAMPLES; };
+    c.busy.set(limit, a < 0 ? null : [a ? cross(a - 1, a) : 0, b < SAMPLES ? cross(b, b + 1) : 1]);
+  }
+  return c.busy.get(limit);
+}
+const CLIPS = CLIPS0.map(makeClip);
+const clipById = id => CLIPS.find(c => c.id === id);
+// A new variant for a concept: the concept's own clips in turn, played by the other arm, a little smaller, larger, slower or faster.
+const VAR_CACHE = new Map();
+function variantOf(concept, k) {
+  const key = concept + k;
+  if (!VAR_CACHE.has(key)) {
+    const own = CLIPS.filter(c => c.for[0] === concept), o = own[k % own.length], r = Math.floor(k / own.length), size = r % 2 ? 1.04 : 0.93, slow = r % 2 ? 0.93 : 1.08;
+    const scale = h => h && [mix(REST_AT[0], h[0], size), mix(REST_AT[1], h[1], size), mix(REST_AT[2], h[2], size), h[3]];
+    VAR_CACHE.set(key, makeClip({ id: key, name: o.name + " " + (r + 2), short: o.short + " " + (r + 2), for: [concept], d: o.d * slow, mark: o.mark, isNew: true, from: o.id,
+      keys: o.keys.map(([u, q]) => { const s = r % 2 ? q : swapSides(q); return [u, { ...s, R: scale(s.R), L: scale(s.L) }]; }) }, 100));
+  }
+  return VAR_CACHE.get(key);
+}
+const REST_AT = [21.5, 85, 12];
+
+// ---------------------------------------------------------------------------
+// The words. The lists, the lines and the speaker are this page's own.
+// ---------------------------------------------------------------------------
+const CONCEPTS = [
+  { id: "ME", words: "I, me, my, mine, myself, I'm, I'll" },
+  { id: "YOU", words: "you, your, yours, yourself, you're, you'll" },
+  { id: "NOW", words: "now, today, tonight, soon, hurry, quick, quickly" },
+  { id: "NO", words: "no, not, never, nothing, nobody, can't, don't, won't, stop" },
+  { id: "BIG", words: "big, huge, all, whole, every, everybody, heavy, long" },
+  { id: "SMALL", words: "small, little, tiny, only, thin, bit" },
+  { id: "UP", words: "up, there, top, above, mountain, sky" },
+  { id: "ASK", words: "why, who, what, how, where, please, maybe" },
+];
+const DICT = new Map();
+CONCEPTS.forEach((c, i) => c.words.split(", ").forEach(w => DICT.set(w.toLowerCase(), i)));
+const SCRIPT = [
+  "I never told you this, but the whole cabin hangs on one small bolt.",
+  "Please hurry, all of you, the little cabin leaves now and won't wait for me.",
+  "Who left this huge goat up there, and why is nobody saying anything to me?",
+  "My advice? Go up to the top today, because later you will see nothing but fog.",
+  "No, I can't stop now, the only brake is up there and I am down here.",
+  // the rest of the part, for the counts of steps 7 and 10
+  "I run this cable car, and my father ran it before me.",
+  "You can sit where you like, but not on my toolbox.",
+  "I don't sell tickets, I only tear them.",
+  "Your hat will blow away if you lean out like that.",
+  "If you're scared, look at me and not at the valley.",
+  "I told you to hold on, and you didn't hold on.",
+  "You'll hear a bang at the third pylon, and I promise you it's normal.",
+  "My brother says I talk too much, but you asked.",
+  "I can't turn round, so you must tell me what you see.",
+  "Nobody has ever fallen out while I was at the wheel.",
+  "Do you want your picture taken with me or with the goat?",
+  "I'm not cross with you, I'm cross with the wind.",
+  "You owe me two coins, and I don't give change.",
+  "Don't press that button, it isn't yours and it isn't mine.",
+  "I painted every seat myself, so wipe your boots.",
+  "No, you may not drive, and no, your cousin may not drive.",
+  "The top station has a cook, and I won't say more than that.",
+  "You see that hut? I was born there in the snow.",
+  "It never rains on the way down, only when I go up.",
+  "I'll wait for you until six, and not a minute after.",
+  "What do you mean, you left your dog at the bottom?",
+  "My knees tell me there will be a storm tonight.",
+  "You don't need a rope, you need a good breakfast.",
+  "I know every bolt in this thing, and every bolt knows me.",
+  "Can you hear that? No? Then we're fine.",
+  "Don't thank me, thank the motor.",
+  "We go up slowly, because the motor is as old as I am.",
+  "How many of you are there, and who has the heavy bag?",
+  "I had a bigger cabin once, but you wouldn't have liked it.",
+  "There is no radio here, so I sing, and you can't stop me.",
+  "You were late yesterday, and you're late today.",
+  "Give me your hand, the step is higher than you think.",
+  "I don't know why it squeaks, and I don't want to know.",
+  "That little flag means wind, and two of them mean I go home.",
+  "If the lights go out, count to ten and don't move.",
+];
+const LINES = 5;       // the first five can be chosen
+const MARGIN = 0.6;    // seconds of silence before and after a line in which a gesture may begin or end
+const SPLIT = SCRIPT.map(s => s.split(" ").map(text => {
+  const key = text.replace(/[^A-Za-z']/g, "").toLowerCase(), c = DICT.has(key) ? DICT.get(key) : -1, last = text[text.length - 1];
+  return { text, key, c, rest: /[.?]/.test(last) ? 0.42 : /,/.test(last) ? 0.26 : 0 };
+}));
+const DULL = new Set("a an the of to is it in on at and but or for so if as that this like was with has had do am are than".split(" "));
+// A recording. None exists: the length of a word follows its letters, and the seed varies length, pauses and pitch.
+function voiceOf(name, line, stretch) {
+  const W = SPLIT[line], n = W.length, question = SCRIPT[line].endsWith("?"), out = [];
+  let t = 0;
+  W.forEach((w, i) => {
+    const r = roll(name + "/len/" + i), q = roll(name + "/pitch/" + i), g = roll(name + "/gap/" + i);
+    const len = (0.1 + 0.058 * Math.max(w.key.length, 1.3)) * mix(0.85, 1.2, r);
+    const fall = 1 - 0.3 * i / (n - 1), lift = DULL.has(w.key) ? 0.12 * q : 0.15 + 0.85 * q * q;     // most words stay low, a few are stressed
+    out.push({ ...w, i, t0: t, t1: t + len, hz: Math.round(115 * (0.86 + 0.22 * fall) + 95 * lift * fall + (question && i === n - 1 ? 40 : 0)) });
+    t += len + (i < n - 1 ? (w.rest ? w.rest * mix(0.7, 1.35, g) : 0.03) : 0);
+  });
+  if (stretch) for (const w of out) { w.t0 *= stretch / t; w.t1 *= stretch / t; }
+  const lo = Math.min(...out.map(w => w.hz)), hi = Math.max(...out.map(w => w.hz));
+  out.forEach(w => { w.high = (w.hz - lo) / (hi - lo); w.mid = (w.t0 + w.t1) / 2; });
+  return { name, line, words: out, L: stretch || t };
+}
+
+// ---------------------------------------------------------------------------
+// The generator: list every gesture that could go with a word, score each one, draw one with the scores as weights, put it
+// in the track, and repeat until the track is dense enough or nothing fits. The steps are the talk's; every number is this page's.
+// ---------------------------------------------------------------------------
+const WAYS = ["never", "free", "limit"];
+const SPEEDS = [1, 0.94, 0.88, 0.82, 0.76, 0.7];         // a clip may be squeezed to 70% of its length, never drawn out
+const FIT = [1, 0.8, 0.6, 0.4, 0.2, 0.1];
+const cuts = (a, b, c, d) => a < d - 1e-6 && c < b - 1e-6;
+const momentOf = (c, marks) => (marks && c.mark != null ? c.mark : c.top);
+const libraryOf = extra => CONCEPTS.map(q => [...CLIPS, ...(extra || [])].filter(c => c.for.includes(q.id)));
+const BASIC = libraryOf();
+function placed(c, w, squeeze, o) {
+  const d = c.d * squeeze, t0 = w.mid - momentOf(c, o.marks) * d, busy = busyPart(c, o.way === "limit" ? o.limit : 0);
+  return { c, w, squeeze, d, t0, t1: t0 + d, b0: busy ? t0 + busy[0] * d : null, b1: busy ? t0 + busy[1] * d : null };
+}
+function allowed(p, track, V, o) {
+  if (p.t0 < -MARGIN - 1e-6 || p.t1 > V.L + MARGIN + 1e-6) return false;
+  if (o.way === "free") return true;
+  for (const q of track) {
+    if (o.way === "never") { if (cuts(p.t0, p.t1, q.t0, q.t1)) return false; }
+    else if (p.b0 != null && cuts(p.b0, p.b1, q.t0, q.t1) || q.b0 != null && cuts(q.b0, q.b1, p.t0, p.t1)) return false;
+  }
+  return true;
+}
+function covered(track, L) {           // the share of the spoken line during which some gesture plays
+  const s = track.map(q => [Math.max(0, q.t0), Math.min(L, q.t1)]).sort((a, b) => a[0] - b[0]); let sum = 0, end = 0;
+  for (const [a, b] of s) { if (b > end) { sum += b - Math.max(a, end); end = b; } }
+  return sum / L;
+}
+// o: way, limit, dens (0 to 1), pitch (how much the pitch counts), marks, lib
+function generate(V, o) {
+  const track = [], rounds = [], used = new Set(), lib = o.lib || BASIC; let cover = 0;
+  for (let n = 0; n < 12; n++) {
+    if (cover >= o.dens - 1e-9) break;
+    const cands = []; let total = 0;
+    for (const w of V.words) if (w.c >= 0 && !used.has(w.i)) for (const c of lib[w.c]) {
+      let p = null, k = 0; for (; k < SPEEDS.length; k++) { p = placed(c, w, SPEEDS[k], o); if (allowed(p, track, V, o)) break; p = null; }
+      if (!p) { if (o.keep) cands.push({ c, w, fit: 0, score: 0, p: placed(c, w, 1, o) }); continue; }
+      const score = FIT[k] * (1 + o.pitch * w.high); cands.push({ c, w, fit: FIT[k], score, p, from: total }); total += score;
+    }
+    const draw = roll(V.name + "/draw/" + n);
+    let pick = null; if (total > 0) { const x = draw * total; for (const q of cands) if (q.score > 0) { pick = q; if (x < q.from + q.score) break; } }
+    rounds.push({ n, cands, total, draw, pick, before: track.slice(), coverBefore: cover });
+    if (!pick) break;
+    pick.p.n = n; track.push(pick.p); used.add(pick.w.i); cover = covered(track, V.L); rounds[n].cover = cover;
+  }
+  const last = rounds[rounds.length - 1], full = !!last && !last.pick;
+  return { V, o, track, sorted: track.slice().sort((a, b) => a.t0 - b.t0), rounds: full ? rounds.slice(0, -1) : rounds, full, end: full ? last : null, cover };
+}
+// The pose at a time: the idle plus the change of every gesture that is playing.
+function poseAt(track, t, idle) {
+  const p = idle === false ? REST.slice() : idleAt(t), d = new Array(DOF);
+  for (const q of track) if (t > q.t0 && t < q.t1) addTo(p, clipDelta(q.c, (t - q.t0) / q.d, d));
+  return p;
+}
+const playing = (track, t) => track.filter(q => t > q.t0 && t < q.t1);
+// Where a track gives broken poses, looked for 30 times a second wherever two gestures play at once.
+const FPS = 30;
+function checkTrack(track) {
+  const spans = [], bad = []; let worst = null;
+  for (let i = 0; i < track.length; i++) for (let j = i + 1; j < track.length; j++) { const a = Math.max(track[i].t0, track[j].t0), b = Math.min(track[i].t1, track[j].t1); if (b > a) spans.push([a, b]); }
+  const seen = new Set(); let overlap = 0;
+  for (const [a, b] of spans) for (let k = Math.ceil(a * FPS); k <= b * FPS; k++) {
+    if (seen.has(k)) continue; seen.add(k); overlap++;
+    const t = k / FPS, p = poseAt(track, t), f = faults(p, bodyOf(p));
+    if (f.length) { const deep = Math.max(...f.map(x => x.deep)); bad.push(k); if (!worst || deep > worst.deep) worst = { t, deep, f }; }
+  }
+  bad.sort((a, b) => a - b);
+  const zones = []; for (const k of bad) { const z = zones[zones.length - 1]; if (z && k - z[1] <= 1) z[1] = k; else zones.push([k, k]); }
+  return { bad: bad.length / FPS, overlap: overlap / FPS, worst, zones: zones.map(z => [(z[0] - 0.5) / FPS, (z[1] + 0.5) / FPS]) };
+}
+// Between one gesture and the next: does the movement come to a full stop (every point within 1 cm of its place at rest)?
+const STILL = 1;
+function stopsOf(sorted) {
+  let stops = 0; const at = [];
+  for (let i = 0; i + 1 < sorted.length; i++) {
+    const a = sorted[i], b = sorted[i + 1], from = a.t0 + a.c.top * a.d, to = b.t0 + b.c.top * b.d; let still = null;
+    for (let k = 0; k <= 24 && still == null; k++) { const t = mix(from, to, k / 24), m = sorted.reduce((s, q) => s + (t > q.t0 && t < q.t1 ? curveAt(q.c, (t - q.t0) / q.d) : 0), 0); if (m < STILL) still = t; }
+    if (still == null && b.t0 >= a.t1 - 1e-6) still = (a.t1 + b.t0) / 2;
+    if (still != null) { stops++; at.push(still); }
+  }
+  return { stops, joins: Math.max(0, sorted.length - 1), at };
+}
+// ---------------------------------------------------------------------------
+// Drawing the puppet, seen a little from the side. S: { x, y, s } puts the hem of the coat at x, y; s is pixels per cm.
+// ---------------------------------------------------------------------------
+const YAW = 32 * RAD, CY = Math.cos(YAW), SY = Math.sin(YAW);
+const deepOf = q => q[2] * CY - q[0] * SY;          // how near a point is to the viewer
+const screen = (S, q) => [S.x + (q[0] * CY + q[2] * SY) * S.s, S.y - (q[1] - BODY.hem) * S.s];
+function hull(pts) {
+  const p = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), cross_ = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const half = list => { const h = []; for (const q of list) { while (h.length > 1 && cross_(h[h.length - 2], h[h.length - 1], q) <= 0) h.pop(); h.push(q); } h.pop(); return h; };
+  return [...half(p), ...half(p.slice().reverse())];
+}
+function shape(ctx, pts, fill, line, w) {
+  ctx.beginPath(); pts.forEach((q, i) => (i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]))); ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (line) { ctx.strokeStyle = line; ctx.lineWidth = w; ctx.lineJoin = "round"; ctx.stroke(); }
+}
+function puppet(ctx, pal, S, p, o) {
+  o = o || {};
+  const b = bodyOf(p), s = S.s, C = pal.pup, lw = Math.max(1, 0.75 * s), at = q => screen(S, q);
+  ctx.save(); if (o.alpha) ctx.globalAlpha = o.alpha;
+  ctx.lineCap = "round";
+  const limb = (a, c, w, fill) => {
+    const A = at(a), B2 = at(c);
+    ctx.strokeStyle = C.line; ctx.lineWidth = w * s + 2 * lw; ctx.beginPath(); ctx.moveTo(...A); ctx.lineTo(...B2); ctx.stroke();
+    ctx.strokeStyle = fill; ctx.lineWidth = w * s; ctx.beginPath(); ctx.moveTo(...A); ctx.lineTo(B2[0] + (A[0] === B2[0] && A[1] === B2[1] ? 0.01 : 0), B2[1]); ctx.stroke();
+  };
+  const pin = q => { const Q = at(q); ctx.beginPath(); ctx.arc(Q[0], Q[1], 1.5 * s, 0, 7); ctx.fillStyle = C.pin; ctx.fill(); ctx.strokeStyle = C.line; ctx.lineWidth = lw * 0.7; ctx.stroke(); };
+  const parts = [];
+  for (const side of ["L", "R"]) {
+    const A = b[side], fill = side === "R" ? C.near : C.far, dir = [0, 1, 2].map(i => (A.hand[i] - A.elbow[i]) / BODY.fore);
+    const cuff = A.elbow.map((v, i) => v + dir[i] * 21), upD = (deepOf(A.elbow) * 2 + deepOf(A.shoulder)) / 3, inFront = A.inner[2][2] > trunkAt(A.inner[2][1])[1] * 0.6, foD = Math.max((deepOf(A.elbow) + 2 * deepOf(A.hand)) / 3, inFront ? 7.6 : -99);
+    parts.push({ d: side === "R" ? Math.max(upD, 7) : upD, f: () => { limb(A.shoulder, A.elbow, 9, fill); pin(A.shoulder); } });
+    parts.push({ d: foD + 0.1, f: () => {
+      const H = at(A.hand), tip = at(A.hand.map((v, i) => v + dir[i] * (4 + 8 * A.finger))), wr = at(A.hand.map((v, i) => v - dir[i] * 4)), near = 1 + deepOf(A.hand) / 260;
+      // the hand: a mitten, with a finger that comes out when the clip points
+      ctx.lineCap = "round";
+      const palm = (w, c, r) => { ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(...wr); ctx.lineTo(...H); ctx.stroke(); ctx.beginPath(); ctx.arc(H[0], H[1], r, 0, 7); ctx.fill(); if (A.finger > 0.05) { ctx.lineWidth = w - 5.6 * s; ctx.beginPath(); ctx.moveTo(...H); ctx.lineTo(...tip); ctx.stroke(); } };
+      palm(9 * s * near + 2 * lw, C.line, 5.6 * s * near + lw); 
+      if (A.finger > 0.05) { ctx.lineWidth = 3.4 * s + 2 * lw; ctx.strokeStyle = C.line; ctx.beginPath(); ctx.moveTo(...H); ctx.lineTo(...tip); ctx.stroke(); }
+      palm(9 * s * near, C.skin, 5.6 * s * near);
+      limb(A.elbow, cuff, 8, fill); pin(A.elbow);
+    } });
+  }
+  const trunk = () => {
+    const L = [], R = [];
+    for (let i = 0; i <= 12; i++) { const y = mix(BODY.hem, BODY.sy + 4 + p[13] * 0.6, i / 12), [a, c] = trunkAt(y), w = Math.hypot(a * CY, c * SY) * (i > 11 ? 0.72 : i > 10 ? 0.93 : 1), q = screen(S, b.lean(0, y, 0)); L.push([q[0] - w * s, q[1]]); R.push([q[0] + w * s, q[1]]); }
+    const hem = []; const [a, c] = trunkAt(BODY.hem), w = Math.hypot(a * CY, c * SY); for (let k = 1; k < 12; k++) { const g = Math.PI * k / 12, q = L[0]; hem.push([q[0] + w * s * (1 - Math.cos(g)), q[1] + 4 * s * Math.sin(g)]); }
+    shape(ctx, [...L.slice().reverse(), ...hem, ...R], C.coat, C.line, lw);
+    // a row of buttons down the front shows which way the body faces
+    for (const y of [128, 114, 100, 86]) { const q = at(b.lean(0, y, trunkAt(y)[1])); ctx.beginPath(); ctx.arc(q[0], q[1], 1.5 * s, 0, 7); ctx.fillStyle = C.pin; ctx.fill(); }
+  };
+  const headD = deepOf(b.head);
+  const head = () => {
+    const H = at(b.head), r = BODY.headR * s, tl = b.tilt * RAD, nk = at(b.neck);
+    limb(b.lean(0, BODY.neck - 5, 0), b.lean(b.headIn[0] * 0.5, BODY.neck + 5, b.headIn[2] * 0.5), 8, C.skin);
+    ctx.beginPath(); ctx.arc(nk[0], nk[1] + 2.4 * s, 6.6 * s, 0.1, Math.PI - 0.1); ctx.strokeStyle = C.line; ctx.lineWidth = 4.6 * s + 2 * lw; ctx.stroke(); ctx.strokeStyle = C.scarf; ctx.lineWidth = 4.6 * s; ctx.stroke();
+    ctx.beginPath(); ctx.arc(H[0], H[1], r, 0, 7); ctx.fillStyle = C.skin; ctx.fill(); ctx.strokeStyle = C.line; ctx.lineWidth = lw; ctx.stroke();
+    // a point on the head: yaw and height as angles on the ball, counted from the face; k is the distance from the middle
+    const turn = Math.atan2(b.face[0], b.face[2]), nod = Math.asin(clamp(-b.face[1], -1, 1));
+    const on = (yaw, up, k) => {
+      const cu = Math.cos(up * RAD), v0 = [Math.sin(yaw * RAD) * cu, Math.sin(up * RAD), Math.cos(yaw * RAD) * cu];
+      const y1 = v0[1] * Math.cos(nod) - v0[2] * Math.sin(nod), z1 = v0[1] * Math.sin(nod) + v0[2] * Math.cos(nod);
+      const x2 = v0[0] * Math.cos(turn) + z1 * Math.sin(turn), z2 = z1 * Math.cos(turn) - v0[0] * Math.sin(turn);
+      const x3 = x2 * Math.cos(tl) + y1 * Math.sin(tl), y3 = y1 * Math.cos(tl) - x2 * Math.sin(tl), R = BODY.headR * (k || 1);
+      return [b.head[0] + x3 * R, b.head[1] + y3 * R, b.head[2] + z2 * R];
+    };
+    const seen = q => deepOf(q) - headD > 1.5;
+    for (const yw of [-22, 22]) { const q = on(yw, 4), Q = at(q); if (seen(q)) { ctx.beginPath(); ctx.arc(Q[0], Q[1], 1.35 * s, 0, 7); ctx.fillStyle = C.line; ctx.fill(); } }
+    const ns = [at(on(0, 0, 1)), at(on(0, -10, 1.2)), at(on(0, -14, 0.99))]; ctx.beginPath(); ctx.moveTo(...ns[0]); ctx.lineTo(...ns[1]); ctx.lineTo(...ns[2]); ctx.strokeStyle = C.line; ctx.lineWidth = lw * 0.9; ctx.lineJoin = "round"; ctx.stroke();
+    const open = o.mouth || 0, m = [-15, -7, 0, 7, 15].map(yw => at(on(yw, -34 + Math.abs(yw) * 0.12, 1)));
+    if (open > 0.08) { const c = m[2], w = Math.abs(m[4][0] - m[0][0]) / 2; ctx.beginPath(); ctx.ellipse(c[0], c[1], Math.max(1, w * 0.85), Math.max(0.8, 2.7 * s * open), tl, 0, 7); ctx.fillStyle = C.mouth; ctx.fill(); ctx.strokeStyle = C.line; ctx.lineWidth = lw * 0.7; ctx.stroke(); }
+    else { ctx.beginPath(); m.forEach((q, i) => (i ? ctx.lineTo(...q) : ctx.moveTo(...q))); ctx.strokeStyle = C.line; ctx.lineWidth = lw * 0.9; ctx.stroke(); }
+    // the cap: a dome over the top of the ball, and a peak to the front
+    const dome = []; for (const up of [24, 45, 66, 88]) for (let yw = 0; yw < 360; yw += 24) dome.push(at(on(yw, up, 1.09)));
+    shape(ctx, hull(dome), C.cap, C.line, lw);
+    const peak = []; for (let yw = -62; yw <= 62; yw += 12) peak.push(at(on(yw, 25, 1.08))); for (let yw = 62; yw >= -62; yw -= 12) peak.push(at(on(yw, 17, 1.08 + 0.34 * Math.cos(yw * RAD * 1.4))));
+    shape(ctx, peak, C.peak, C.line, lw);
+  };
+  parts.push({ d: 5, f: trunk }, { d: 9, f: head });
+  parts.sort((x, y) => x.d - y.d).forEach(q => q.f());
+  ctx.restore();
+  return { b, at };
+}
+// ---------------------------------------------------------------------------
+// The state of the page, and everything worked out from it. None of it depends on the size of the picture.
+// ---------------------------------------------------------------------------
+const S = { LINE: 0, CONCEPT: 1, SCORE: 2, DRAW: 3, CURVE: 4, OVERLAP: 5, LIMIT: 6, TOP: 7, VOICE: 8, COUNT: 9 };
+const DEFAULTS = { seed: "wren", step: 1, line: 5, round: 2, dens: 85, pitch: 3, limit: 20, clip: "chest", marks: 1, voice: 125, add: 4, inside: false };
+const RANGE = { line: [1, LINES], round: [1, 12], dens: [30, 100], pitch: [0, 6], limit: [0, 110], voice: [70, 130], add: [0, 8], marks: [0, 1] };
+const state = { ...DEFAULTS, step: 0, t: null, clock: null, lo: 0, hi: 9, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0; t is null until somebody moves the time
+const memo = (size, f) => { const m = new Map(); return (...a) => { const k = JSON.stringify(a); if (!m.has(k)) { if (m.size >= size) m.clear(); m.set(k, f(...a)); } return m.get(k); }; };
+const takeOf = memo(3000, (seed, k, l) => voiceOf(seed + "/" + k + "/" + l, l));          // take 0 is the one shown; the others are for counting
+const secondOf = memo(400, (seed, k, l, L) => voiceOf(seed + "/B/" + k + "/" + l, l, L));
+const opts = (way, limit, dens, pitch, marks) => ({ way, limit, dens: dens / 100, pitch, marks: !!marks });
+const trackOf = memo(300, (seed, line, way, limit, dens, pitch, marks) => {
+  const G = generate(takeOf(seed, 0, line), { ...opts(way, limit, dens, pitch, marks), keep: true });
+  G.check = checkTrack(G.track); G.stops = stopsOf(G.sorted); return G;
+});
+const TAKES = 3, GRID = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110], MANY = SCRIPT.length * TAKES;
+// Step 7: the whole part, in three takes, at one limit.
+const manyAt = memo(200, (seed, limit, dens, pitch, marks) => {
+  let broken = 0, stops = 0, joins = 0, n = 0, worst = null, far = null; const o = opts("limit", limit, dens, pitch, marks);
+  for (let k = 0; k < TAKES; k++) for (let l = 0; l < SCRIPT.length; l++) {
+    const G = generate(takeOf(seed, k, l), o), c = checkTrack(G.track), s = stopsOf(G.sorted);
+    n += G.track.length; stops += s.stops; joins += s.joins;
+    if (c.worst) { broken++; if (!worst || c.worst.deep > worst.deep) worst = { ...c.worst, G, k, l }; }
+    if (!worst) for (let i = 0; i + 1 < G.sorted.length; i++) {        // how far two gestures add up where they overlap
+      const a = G.sorted[i], b = G.sorted[i + 1];
+      for (let q = Math.ceil(b.t0 * FPS); q <= Math.min(a.t1, b.t1) * FPS; q++) { const t = q / FPS, m = curveAt(a.c, (t - a.t0) / a.d) + curveAt(b.c, (t - b.t0) / b.d), least = Math.min(curveAt(a.c, (t - a.t0) / a.d), curveAt(b.c, (t - b.t0) / b.d)); if (least > 1 && (!far || m > far.m)) far = { t, m, G, k, l }; }
+    }
+  }
+  return { limit, broken, share: broken / MANY, stops, joins, stopShare: joins ? stops / joins : 0, n, worst, far };
+});
+// Every pair of two gestures with both tops at the same moment: how many give a pose that this page's test calls broken?
+const PAIRS = (() => {
+  const bad = []; let all = 0;
+  CLIPS.forEach((a, i) => CLIPS.slice(i + 1).forEach(b => { all++; const p = addTo(addTo(REST.slice(), clipDelta(a, a.top)), clipDelta(b, b.top)); if (faults(p, bodyOf(p)).length) bad.push([a, b]); }));
+  return { all, bad, fine: all - bad.length };
+})();
+// Step 9: how far the moments of the gestures are from their words in the second voice, over the whole part.
+const manyVoices = memo(60, (seed, voice, limit, dens, pitch, marks) => {
+  let kept = 0, fit = 0, n = 0; const o = opts("limit", limit, dens, pitch, marks);
+  for (let k = 0; k < TAKES; k++) for (let l = 0; l < SCRIPT.length; l++) {
+    const A = takeOf(seed, k, l), B = secondOf(seed, k, l, A.L * voice / 100), G = generate(A, o);
+    for (const q of G.track) { const m = q.t0 + momentOf(q.c, o.marks) * q.d, w = B.words[q.w.i].mid; kept += Math.abs(m - w); fit += Math.abs(m * voice / 100 - w); n++; }
+  }
+  return { kept: kept / n, fit: fit / n, n };
+});
+// Step 10: how often each gesture is used over the whole part, in ten takes.
+const COUNT_TAKES = 10, COUNT_LINES = SCRIPT.length * COUNT_TAKES;
+function countUses(P, extra) {
+  const o = { ...opts("limit", P.limit, P.dens, P.pitch, P.marks), lib: libraryOf(extra) }, uses = new Map(), byC = CONCEPTS.map(() => 0), heard = CONCEPTS.map(() => 0); let twice = 0, total = 0;
+  [...CLIPS, ...extra].forEach(c => uses.set(c, 0));
+  for (let k = 0; k < COUNT_TAKES; k++) for (let l = 0; l < SCRIPT.length; l++) {
+    const V = takeOf(P.seed, k, l), G = generate(V, o), seen = new Set(); let again = false;
+    for (const w of V.words) if (w.c >= 0) heard[w.c]++;
+    for (const q of G.track) { uses.set(q.c, uses.get(q.c) + 1); byC[q.w.c]++; total++; if (seen.has(q.c)) again = true; seen.add(q.c); }
+    if (again) twice++;
+  }
+  const busiest = [...uses].reduce((a, b) => (b[1] > a[1] ? b : a));
+  return { uses, byC, heard, twice, total, extra, busiest: busiest[0], most: busiest[1], share: busiest[1] / total };
+}
+const countCache = new Map();
+function countsOf(P) {
+  const key = JSON.stringify([P.seed, P.limit, P.dens, P.pitch, P.marks, P.add]);
+  if (!countCache.has(key)) {
+    if (countCache.size > 40) countCache.clear();
+    const base = countUses(P, []), clips = CONCEPTS.map((c, i) => BASIC[i].length), made = CONCEPTS.map(() => 0), report = [], even = [];
+    // by the report: each new clip goes to the concept with the most uses for each of its clips
+    for (let n = 0; n < P.add; n++) { let b = 0; CONCEPTS.forEach((c, i) => { if (base.byC[i] / clips[i] > base.byC[b] / clips[b] + 1e-9) b = i; }); report.push(variantOf(CONCEPTS[b].id, made[b]++)); clips[b]++; even.push(variantOf(CONCEPTS[n % 8].id, 0)); }
+    const top2 = made.some(v => v) ? CONCEPTS.map((c, i) => i).filter(i => made[i]) : [CONCEPTS.reduce((b, c, i) => (base.byC[i] / BASIC[i].length > base.byC[b] / BASIC[b].length ? i : b), 0)];
+    const all = [base, P.add ? countUses(P, report) : base, P.add ? countUses(P, even) : base];
+    all.forEach(r => { r.topShare = top2.reduce((n, i) => n + r.byC[i], 0) / r.total; });
+    countCache.set(key, { base, report: all[1], even: all[2], top2, made });
+  }
+  return countCache.get(key);
+}
+const hasTime = s => [S.LINE, S.DRAW, S.CURVE, S.OVERLAP, S.TOP, S.VOICE].includes(s);
+const mouthAt = (V, t) => { const w = V.words.find(q => t >= q.t0 && t <= q.t1); return w ? 0.25 + 0.75 * Math.abs(Math.sin(Math.PI * (t - w.t0) / (w.t1 - w.t0) * Math.max(1, Math.round(w.key.length / 3)))) : 0; };
+const wordAt = (V, t) => V.words.find(q => t >= q.t0 && t <= q.t1) || null;
+function derive(P) {
+  const l = P.line - 1, V = takeOf(P.seed, 0, l), s = P.step, D = { P, V, hits: V.words.filter(w => w.c >= 0), from: -MARGIN, to: V.L + MARGIN };
+  const G = way => trackOf(P.seed, l, way, P.limit, P.dens, P.pitch, P.marks);
+  let auto = V.words.reduce((a, b) => (b.hz > a.hz ? b : a)).mid;
+  if (s === S.SCORE || s === S.DRAW) {
+    D.G = G("never"); D.all = D.G.full ? [...D.G.rounds, D.G.end] : D.G.rounds; D.round = Math.min(P.round, D.all.length); D.R = D.all[D.round - 1];
+    if (D.G.track.length) { const q = D.G.track[0]; auto = q.w.mid; }
+  }
+  if (s === S.CURVE) { D.c = clipById(P.clip) || CLIPS[0]; D.busy = busyPart(D.c, P.limit); D.from = 0; D.to = D.c.d; auto = D.c.top * D.c.d; }
+  if (s === S.OVERLAP) {
+    D.ways = WAYS.map(G); const free = D.ways[1];
+    auto = free.track[0] ? free.track[0].w.mid : auto;
+    if (free.check.worst) auto = free.check.worst.t;
+    else { let best = 0; for (let k = 0; k <= D.to * FPS; k++) { const t = k / FPS, on = playing(free.track, t); if (on.length > 1) { const m = Math.min(...on.map(q => curveAt(q.c, (t - q.t0) / q.d))); if (m > best) { best = m; auto = t; } } } }
+  }
+  if (s === S.LIMIT) { D.grid = GRID.map(v => manyAt(P.seed, v, P.dens, P.pitch, P.marks)); D.at = manyAt(P.seed, P.limit, P.dens, P.pitch, P.marks); D.under = CLIPS.filter(c => c.max <= P.limit); }
+  if (s === S.TOP) {
+    D.G = G("limit"); D.late = D.G.track.map(q => { const t0 = q.w.t0; return { ...q, t0, t1: t0 + q.d, b0: null, b1: null, from: q }; }); D.late.sort((a, b) => a.t0 - b.t0);
+    D.lateBy = D.late.map(q => q.t0 + q.c.top * q.d - q.w.mid); D.lateMean = D.lateBy.reduce((a, b) => a + b, 0) / Math.max(1, D.lateBy.length);
+    D.to = Math.max(D.to, ...D.late.map(q => q.t1));
+    const pick = D.G.track.slice().sort((a, b) => b.c.max * (b.c.mark == null ? 1 : 0.4) - a.c.max * (a.c.mark == null ? 1 : 0.4))[0]; if (pick) auto = pick.w.mid;
+    D.pick = pick;
+  }
+  if (s === S.VOICE) {
+    D.G = G("limit"); D.f = P.voice / 100; D.B = secondOf(P.seed, 0, l, V.L * D.f);
+    D.kept = D.G.sorted; D.fit = D.G.sorted.map(q => ({ ...q, t0: q.t0 * D.f, t1: q.t1 * D.f, d: q.d * D.f, b0: q.b0 == null ? null : q.b0 * D.f, b1: q.b1 == null ? null : q.b1 * D.f }));
+    const off = list => list.map(q => q.t0 + momentOf(q.c, P.marks) * q.d - D.B.words[q.w.i].mid), mean = a => a.reduce((x, y) => x + Math.abs(y), 0) / Math.max(1, a.length);
+    D.offKept = off(D.kept); D.offFit = off(D.fit); D.meanKept = mean(D.offKept); D.meanFit = mean(D.offFit); D.many = manyVoices(P.seed, P.voice, P.limit, P.dens, P.pitch, P.marks);
+    D.from = -MARGIN * Math.max(1, D.f); D.to = Math.max(D.B.L + MARGIN * D.f, V.L + MARGIN);
+    const i = D.offKept.reduce((b, v, k) => (Math.abs(v) > Math.abs(D.offKept[b]) ? k : b), 0); if (D.fit[i]) auto = D.B.words[D.fit[i].w.i].mid;
+  }
+  if (s === S.COUNT) D.N = countsOf(P);
+  if (hasTime(s)) { D.t = P.clock != null ? clamp(P.clock, D.from, D.to) : P.t == null ? auto : D.from + P.t / 1000 * (D.to - D.from); D.share = (D.t - D.from) / (D.to - D.from); }
+  return D;
+}
+// Short texts for numbers and lists
+const sec = (v, n) => { const d = n == null ? 2 : n, a = Math.abs(v); return a > 0 && a < 0.5 / 10 ** d ? "less than " + (1 / 10 ** d) + " s" : (v < 0 ? "−" : "") + a.toFixed(d) + " s"; };
+const cm = v => (v > 0 && v < 0.5 ? "less than 1 cm" : Math.round(v) + " cm");
+const pc = v => (v > 0 && v < 0.005 ? "<1%" : v < 1 && v >= 0.995 ? ">99%" : Math.round(v * 100) + "%");
+const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+const listOf = a => (a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]);
+const bare = w => w.text.replace(/[.,?]/g, "");
+const quote = w => "“" + bare(w) + "”";
+const faultText = f => (f.what === "elbow" ? "elbow folded to " + Math.round(ELBOW_MAX + f.by) + "°" : f.what === "backwards" ? "elbow bent backwards" : f.what === "head" ? "arm through the head" : "arm through the body");
+const sideText = f => (f.side === "R" ? "right " : "left ") + faultText(f);
+const stopText = G => (G.stops.joins ? "full stop between " + G.stops.stops + " of " + plural(G.stops.joins, "pair") : "no pair");
+const breakText = G => (G.check.bad ? "broken for " + sec(G.check.bad) : "never broken");
+// ---------------------------------------------------------------------------
+// Drawing. Text is drawn at its real size, so a narrow page gets a narrower, taller picture instead of a scaled-down one.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f7f5ef", face: "#ffffff", ink: "#1f2328", muted: "#5f6670", line: "#e0dbce", soft: "#efebdf", edge: "#b3ab95", accent: "#2b6cb0", on: "#ffffff", ok: "#2a7f45", warn: "#c0392b", stage: "#e9e4d6",
+    hit: "#fbe0a6", hitLine: "#b0721a", clip: "#dbe8f6", busy: "#a3c5e8", clipLine: "#2b6cb0", gone: "#d9d5c8", warnSoft: "rgba(192,57,43,.20)", fresh: "#cfe8d5",
+    pup: { coat: "#8a6a50", near: "#a28064", far: "#735640", skin: "#f3dcbc", cap: "#4b5d78", peak: "#33425a", scarf: "#4f9a94", pin: "#f6efdf", line: "#352a22", mouth: "#8c3b35" } },
+  dark: { bg: "#1a1c22", face: "#22252d", ink: "#e6e8eb", muted: "#a5acb7", line: "#343944", soft: "#2a2e37", edge: "#6b7180", accent: "#6fa8f0", on: "#0d1117", ok: "#62c487", warn: "#ff8a7d", stage: "#30353f",
+    hit: "#5f4612", hitLine: "#f0b450", clip: "#24374f", busy: "#33608f", clipLine: "#6fa8f0", gone: "#3d424d", warnSoft: "rgba(255,138,125,.24)", fresh: "#234a31",
+    pup: { coat: "#94755b", near: "#ae8c70", far: "#745a45", skin: "#eed5b3", cap: "#5d7294", peak: "#42536f", scarf: "#4f9a94", pin: "#f6efdf", line: "#17120e", mouth: "#8c3b35" } },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+function T(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 11, o.bold);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function para(ctx, s, x, y, w, o) {      // a paragraph, wrapped to a width; returns the y under it
+  setFont(ctx, o.size || 11, o.bold);
+  const lh = o.lh || Math.round((o.size || 11) * 1.36);
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T(ctx, line, x, y + lh / 2, o); y += lh; line = word; setFont(ctx, o.size || 11, o.bold); } else line = next;
+  }
+  if (line) { T(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function box(ctx, x, y, w, h, fill, stroke, width, r, dash) {
+  ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, Math.max(0, w), h, r == null ? 4 : r);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash); ctx.stroke(); }
+  ctx.restore();
+}
+function poly(ctx, pts, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.lineJoin = "round"; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke(); ctx.restore();
+}
+function dot(ctx, x, y, r, fill, stroke, w) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w || 1.5; ctx.stroke(); } }
+const head = (ctx, pal, s, x, y, w) => { T(ctx, s, x, y + 7, { size: 11.5, bold: true, color: pal.ink, max: w }); return y + 17; };
+const note = (ctx, pal, s, x, y, w, o) => para(ctx, s, x, y, w, { size: 11, color: pal.muted, ...(o || {}) });
+function cursor(ctx, pal, x, y0, y1, parts) { for (const [a, b] of parts || [[y0, y1]]) seg(ctx, x, a, x, b, pal.ink, 1.5); shape(ctx, [[x - 5, y0 - 5], [x + 5, y0 - 5], [x, y0 + 1]], pal.ink); }
+let HITS = [];        // where the time can be dragged
+
+// The puppet on its little stage. o: mouth, faults, label
+function stage(ctx, pal, x, y, w, h, p, o) {
+  o = o || {};
+  box(ctx, x, y, w, h, pal.stage, o.bad ? pal.warn : pal.edge, o.bad ? 2 : 1, 6);
+  ctx.save(); ctx.beginPath(); ctx.roundRect(x + 1, y + 1, w - 2, h - 2, 5); ctx.clip();
+  const s = Math.min((h - 10) / 143, w / (o.wide || 146)), Q = { x: x + w / 2 - 4 * s, y: y + h - 5 * s - 2, s };
+  if (o.ghost) puppet(ctx, pal, Q, o.ghost, { alpha: 0.42 });
+  const r = puppet(ctx, pal, Q, p, { mouth: o.mouth });
+  for (const f of o.faults || []) {
+    const A = r.b[f.side], e = r.at(A.elbow), g = r.at(A.hand), k = f.at === "elbow" ? e : g;
+    poly(ctx, [e, g], pal.warn, Math.max(2, 1.6 * s), [5, 3]); dot(ctx, k[0], k[1], 8.5 * s, null, pal.warn, 2.5);
+  }
+  ctx.restore();
+  return { ...r, S: Q };
+}
+// The words along the time axis. A bar shows how long each lasts; a word of a concept has a filled box. In a narrow
+// picture they take turns on two rows, and words that would touch are moved apart a little.
+function strip(ctx, pal, V, X, y, o) {
+  o = o || {}; const two = o.two, mid = [], wide = []; setFont(ctx, 11);
+  V.words.forEach(w => { mid.push(X(w.mid)); wide.push(ctx.measureText(w.text).width); });
+  for (let k = 0, step = two ? 2 : 1; k < 60; k++) for (let i = 0; i + step < mid.length; i++) { const j = i + step, over = mid[i] + wide[i] / 2 + 5 - (mid[j] - wide[j] / 2); if (over > 0) { mid[i] -= over / 2; mid[j] += over / 2; } }
+  V.words.forEach((w, i) => {
+    const yy = y + (two ? i % 2 : 0) * 17, on = o.t != null && w === wordAt(V, o.t), a = X(w.t0), b = X(w.t1), tw = wide[i];
+    if (w.c >= 0) box(ctx, mid[i] - tw / 2 - 1.5, yy, tw + 3, 13.5, pal.hit, null, 0, 2);
+    T(ctx, w.text, mid[i], yy + 7, { size: 11, color: pal.ink, align: "center" });
+    ctx.fillStyle = on ? pal.ink : w.c >= 0 ? pal.hitLine : pal.edge; ctx.fillRect(a, yy + 13.5, Math.max(1, b - a - 1), on ? 3 : 2);
+  });
+  return y + (two ? 34 : 17);
+}
+function seconds(ctx, pal, X, from, to, y, w0) {
+  for (let t = Math.ceil(from); t <= to + 1e-6; t++) { seg(ctx, X(t), y, X(t), y + 4, pal.edge, 1); T(ctx, t + (t === 0 ? " s" : ""), X(t), y + 10, { size: 11, color: pal.muted, align: "center" }); }
+  return y + 16;
+}
+// A track of gestures. Clips that overlap go to separate lanes; the dark part of a clip is the part that nothing may overlap.
+function lanesOf(list) {
+  const ends = [], out = new Map();
+  list.slice().sort((a, b) => a.t0 - b.t0).forEach(q => { let k = ends.findIndex(e => e <= q.t0 + 1e-6); if (k < 0) k = ends.length; ends[k] = q.t1; out.set(q, k); });
+  return { lane: out, n: Math.max(1, ends.length) };
+}
+function track(ctx, pal, list, X, y, h, o) {
+  o = o || {};
+  const L = lanesOf(list), n = Math.max(L.n, o.lanes || 1), lh = h / n;
+  box(ctx, X(o.from), y, X(o.to) - X(o.from), h, pal.face, pal.line, 1, 3);
+  ctx.save(); ctx.beginPath(); ctx.rect(X(o.from), y - 1, X(o.to) - X(o.from), h + 2); ctx.clip();
+  for (const q of list) {
+    const x0 = X(q.t0), x1 = X(q.t1), yy = y + L.lane.get(q) * lh + 1, hh = lh - 2, w = x1 - x0;
+    box(ctx, x0, yy, w, hh, pal.clip, null, 0, 3);
+    if (q.b0 != null && !o.plain) { ctx.fillStyle = pal.busy; ctx.fillRect(X(q.b0), yy, X(q.b1) - X(q.b0), hh); }
+    const pts = []; for (let i = 0; i <= 40; i++) pts.push([x0 + w * i / 40, yy + hh - (hh - 3) * curveAt(q.c, i / 40) / q.c.max]);
+    poly(ctx, pts, pal.clipLine, 1.25);
+    box(ctx, x0 + 0.5, yy + 0.5, w - 1, hh - 1, null, pal.clipLine, 1, 3);
+    const no = o.numbers && q.n != null ? (q.n + 1) + " " : "";
+    if (hh >= 11 && !o.quiet) {
+      setFont(ctx, 11); const s = [no + q.c.name, no + q.c.short, no.trim()].find(n => ctx.measureText(n).width <= w - 7) || "", tw = ctx.measureText(s).width, ty = yy + hh - Math.min(8, hh / 2);
+      if (s) { ctx.globalAlpha = 0.72; ctx.fillStyle = pal.clip; ctx.fillRect(x0 + 3, ty - 6, tw + 2, 12); ctx.globalAlpha = 1; T(ctx, s, x0 + 4, ty + 0.5, { size: 11, color: pal.ink }); }
+    }
+  }
+  for (const [a, b] of o.zones || []) {
+    ctx.fillStyle = pal.warnSoft; ctx.fillRect(X(a), y, Math.max(2, X(b) - X(a)), h); ctx.fillStyle = pal.warn; ctx.fillRect(X(a), y, Math.max(2, X(b) - X(a)), 3); ctx.fillRect(X(a), y + h - 3, Math.max(2, X(b) - X(a)), 3);
+  }
+  ctx.restore();
+  return { y: y + h, lane: q => y + L.lane.get(q) * lh, lh };
+}
+const makeX = (x, w, from, to, y) => { const f = t => x + (t - from) / (to - from) * w; if (y != null) HITS.push({ x0: x, x1: x + w, y0: y }); return f; };
+const closeUp = (D, w) => w / (D.to - D.from) < 86;       // too little room for the words in one row
+
+// Step 1: the words, their times and their pitch.
+function mLine(ctx, pal, D, P, x, y, w, narrow) {
+  const V = D.V, st = narrow ? 176 : 200, H = narrow ? 196 : 214;
+  stage(ctx, pal, x, y, st, H, idleAt(D.t), { mouth: mouthAt(V, D.t) });
+  const rx = x + st + (narrow ? 10 : 18), rw = x + w - rx, on = wordAt(V, D.t), size = narrow ? 13.5 : 21, lh = narrow ? 21 : 33;
+  let cx = rx, cy = y + (narrow ? 0 : 6);
+  for (const q of V.words) {
+    setFont(ctx, size); const tw = ctx.measureText(q.text).width;
+    if (cx + tw > rx + rw) { cx = rx; cy += lh; }
+    if (q === on) box(ctx, cx - 3, cy + 2, tw + 6, lh - 4, pal.accent, null, 0, 4);
+    T(ctx, q.text, cx, cy + lh / 2, { size, color: q === on ? pal.on : pal.ink }); cx += tw + size * 0.3;
+  }
+  cy += lh + (narrow ? 6 : 14);
+  const hi = V.words.reduce((a, b) => (b.hz > a.hz ? b : a));
+  const lines = [on ? "At " + sec(D.t) + ": " + quote(on) + (narrow ? "" : ", " + sec(on.t1 - on.t0) + " long") + ", " + on.hz + " Hz" : "At " + sec(D.t) + ": silence", "Highest: " + quote(hi) + " with " + hi.hz + " Hz", V.words.length + " words in " + sec(V.L, 1)];
+  for (const s of lines) cy = para(ctx, s, rx, cy, rw, { size: narrow ? 11 : 13, color: s === lines[0] ? pal.ink : pal.muted, lh: narrow ? 15 : 20 }) + 2;
+  y = Math.max(y + H, narrow ? cy : 0) + 10;
+  const two = closeUp(D, w - 30), X = makeX(x + 30, w - 30, D.from, D.to, y), hh = narrow ? 88 : two ? 118 : 134, Y = hz => y + 14 + hh - (hz - 100) / 160 * hh;
+  T(ctx, "pitch, Hz", x, y + 5, { size: 11, color: pal.muted });
+  box(ctx, X(D.from), y + 12, X(D.to) - X(D.from), hh + 2, pal.face, pal.line, 1, 3);
+  for (const hz of [120, 160, 200, 240]) { seg(ctx, X(D.from), Y(hz), X(D.to), Y(hz), pal.line, 1); T(ctx, String(hz), x + 25, Y(hz), { size: 11, color: pal.muted, align: "right" }); }
+  V.words.forEach(q => { const a = X(q.t0), b = X(q.t1) - 1; ctx.fillStyle = q === on ? pal.accent : pal.busy; ctx.fillRect(a, Y(q.hz), b - a, y + 14 + hh - Y(q.hz)); ctx.fillStyle = pal.accent; ctx.fillRect(a, Y(q.hz) - 1.5, b - a, 3); });
+  const y1 = y + hh + 18, y2 = strip(ctx, pal, { ...V, words: V.words.map(q => ({ ...q, c: -1 })) }, X, y1, { two });
+  cursor(ctx, pal, X(D.t), y + 12, y2 - 1);
+  return seconds(ctx, pal, X, D.from, D.to, y2 + 3);
+}
+
+// Step 2: the concepts, the words that hit them, and the gestures tied to them.
+function mConcept(ctx, pal, D, P, x, y, w, narrow) {
+  const V = D.V, two = closeUp(D, w), X = makeX(x, w, D.from, D.to);
+  y = strip(ctx, pal, V, X, y, { two }) + 5;
+  const rh = narrow ? 0 : 47.5;
+  if (!narrow) { T(ctx, "Concept", x, y + 6, { bold: true, color: pal.muted }); T(ctx, "Its words", x + 60, y + 6, { bold: true, color: pal.muted }); T(ctx, "Gestures tied to it", x + 252, y + 6, { bold: true, color: pal.muted }); y += 15; }
+  CONCEPTS.forEach((c, i) => {
+    const hits = D.hits.filter(q => q.c === i), on = hits.length > 0, keys = new Set(hits.map(q => q.key)), y0 = y;
+    const clips = BASIC[i], wx = narrow ? x + 50 : x + 60, ww = narrow ? w - 52 : 186;
+    const words = (yy, dry) => {
+      let cx = wx, cy = yy;
+      c.words.split(", ").forEach((s, k, all) => {
+        const hit = keys.has(s.toLowerCase()), text = s + (k < all.length - 1 ? "," : ""); setFont(ctx, 11, hit); const tw = ctx.measureText(text).width;
+        if (cx + tw > wx + ww) { cx = wx; cy += 14; }
+        if (!dry) { if (hit) box(ctx, cx - 2, cy + 0.5, tw + 3, 13, pal.hit, pal.hitLine, 1, 2); T(ctx, text, cx, cy + 7, { size: 11, bold: hit, color: on ? pal.ink : pal.muted }); }
+        cx += tw + 4;
+      });
+      return cy + 14;
+    };
+    const wh = words(0, true), full = narrow ? wh + 66 : rh;
+    if (on) box(ctx, x - 4, y0, w + 8, full - 2, pal.face, null, 0, 4);
+    T(ctx, c.id, x, y0 + (narrow ? 9 : rh / 2 - 1), { size: 12, bold: true, color: on ? pal.ink : pal.muted });
+    words(narrow ? y0 + 2 : y0 + (rh - wh) / 2 - 1);
+    const mw = narrow ? w / 4 : 107, mx = narrow ? x : x + 252, my = narrow ? y0 + wh + 2 : y0 + 1, mh = narrow ? 44 : rh - 4;
+    clips.forEach((q, k) => {
+      const pxx = mx + k * mw, iw = narrow ? mw - 4 : 46;
+      ctx.save(); if (!on) ctx.globalAlpha = 0.45;
+      box(ctx, pxx, my, iw, mh, pal.stage, on ? pal.clipLine : pal.edge, 1, 3);
+      ctx.save(); ctx.beginPath(); ctx.rect(pxx + 1, my + 1, iw - 2, mh - 2); ctx.clip();
+      const s = mh / 116; puppet(ctx, pal, { x: pxx + iw / 2 - 2 * s, y: my + mh + 25 * s, s }, addTo(REST.slice(), clipDelta(q, momentOf(q, true))), {});
+      ctx.restore(); ctx.restore();
+      if (narrow) T(ctx, q.name, pxx, my + mh + 8, { size: 10.5, color: on ? pal.ink : pal.muted, max: mw - 3 });
+      else para(ctx, q.name, pxx + iw + 4, my + (q.name.length > 14 ? 3 : q.name.includes(" ") ? 9 : 15), mw - iw - 6, { size: 11, lh: 13, color: on ? pal.ink : pal.muted });
+    });
+    y += full;
+  });
+  return y;
+}
+
+// Step 3: one round: every gesture that could go with a word, laid on its word, with its score.
+function mScore(ctx, pal, D, P, x, y, w, narrow) {
+  const V = D.V, R = D.R, before = R.before, cands = R.cands.slice().sort((a, b) => a.w.i - b.w.i || a.c.i - b.c.i), can = cands.filter(q => q.score > 0).length;
+  y = head(ctx, pal, "Draw " + D.round + ": " + plural(cands.length, "pair") + " of word and gesture" + (can < cands.length ? ", " + (cands.length - can) + " without room" : ""), x, y, w);
+  if (narrow) y = note(ctx, pal, "score = fit × (1 + " + P.pitch + " × pitch). Grey: taken by earlier draws. Upright marks: the word.", x, y - 2, w) + 4;
+  const lw = narrow ? 148 : 178, nx = narrow ? 108 : 184, tx = x + lw, tw = w - lw - nx, X = makeX(tx, tw, D.from, D.to);
+  const cx = narrow ? [tx + tw + 27, tx + tw + 65, tx + tw + 107] : [tx + tw + 38, tx + tw + 84, tx + tw + 132, x + w];
+  ["Fit", "Pitch", "Score", "Chance"].slice(0, cx.length).forEach((s, i) => T(ctx, s, cx[i], y + 6, { bold: true, color: pal.muted, align: "right" }));
+  T(ctx, "Word", x, y + 6, { bold: true, color: pal.muted }); T(ctx, "Gesture", x + (narrow ? 50 : 62), y + 6, { bold: true, color: pal.muted });
+  y += 14; const y0 = y, SHOW = 25, rows = cands.slice(0, SHOW), rh = Math.min(narrow ? 16 : 24, (narrow ? 1e9 : 352) / rows.length), best = Math.max(...rows.map(q => q.score)), yEnd = y0 + rh * rows.length;
+  before.forEach(q => { ctx.fillStyle = pal.gone; ctx.fillRect(X(q.t0), y0, X(q.t1) - X(q.t0), yEnd - y0); });
+  rows.forEach((q, i) => {
+    const cy = y0 + rh * (i + 0.5), ok = q.score > 0, ink = ok ? pal.ink : pal.muted, first = !i || rows[i - 1].w !== q.w;
+    if (first) seg(ctx, x, y0 + rh * i, x + w, y0 + rh * i, pal.line, 1);
+    if (first) { setFont(ctx, 11); box(ctx, x - 1, cy - 6.5, ctx.measureText(bare(q.w)).width + 4, 13, pal.hit, null, 0, 2); T(ctx, bare(q.w), x + 1, cy, { color: pal.ink }); }
+    T(ctx, q.c.name, x + (narrow ? 50 : 62), cy, { size: 11, color: ink, max: lw - (narrow ? 52 : 66) });
+    const p = q.p, bh = Math.min(10, rh - 4);
+    box(ctx, Math.max(tx, X(p.t0)), cy - bh / 2, Math.min(tx + tw, X(p.t1)) - Math.max(tx, X(p.t0)), bh, ok ? pal.busy : null, ok ? pal.clipLine : pal.muted, 1, 3, ok ? null : [3, 2]);
+    seg(ctx, X(q.w.mid), cy - rh / 2, X(q.w.mid), cy + rh / 2, pal.hitLine, 2);
+    if (!ok) { T(ctx, "no room", cx[cx.length - 1], cy, { color: pal.muted, align: "right" }); return; }
+    [q.fit.toFixed(1), q.w.high.toFixed(2), q.score.toFixed(1)].forEach((s, k) => T(ctx, s, cx[k], cy, { color: k === 2 ? pal.ink : pal.muted, bold: k === 2, align: "right" }));
+    if (!narrow) T(ctx, pc(q.score / R.total), cx[3], cy, { color: pal.ink, align: "right" });
+  });
+  before.forEach(q => { const s = String(q.n + 1); const mx = (X(q.t0) + X(q.t1)) / 2; dot(ctx, mx, y0 - 7, 7, pal.gone, pal.edge, 1); T(ctx, s, mx, y0 - 6.5, { size: 11, bold: true, color: pal.ink, align: "center" }); });
+  y = yEnd + 4; seg(ctx, x, y - 4, x + w, y - 4, pal.line, 1);
+  if (cands.length > SHOW) { T(ctx, "and " + (cands.length - SHOW) + " more", x, y + 6, { color: pal.muted }); y += 14; }
+  if (!narrow) { T(ctx, "score = fit × (1 + " + P.pitch + " × pitch)", x + w, y + 7, { color: pal.ink, bold: true, align: "right" }); T(ctx, "Grey columns: taken by earlier draws. Upright marks: the word.", x, y + 7, { color: pal.muted }); y += 16; }
+  return y;
+}
+
+// Step 4: the draws one after the other, and the track they fill.
+function mDraw(ctx, pal, D, P, x, y, w, narrow) {
+  const G = D.G, V = D.V, st = narrow ? 150 : 196, H = narrow ? 150 : 232, y00 = y, on = playing(G.track, D.t)[0];
+  stage(ctx, pal, x, y, st, H, poseAt(G.track, D.t), { mouth: mouthAt(V, D.t) });
+  T(ctx, on ? on.c.name : "idle only", x + 8, y + 11, { size: 11.5, bold: true, color: pal.ink, max: st - 14 });
+  const info = narrow ? x + st + 10 : 0;
+  const stop = G.full ? "Then nothing fits any more. Covered: " + pc(G.cover) + ", asked for: " + P.dens + "%" : "Dense enough: " + pc(G.cover) + " covered, asked for: " + P.dens + "%";
+  if (narrow) { let yy = para(ctx, "Each bar: all scores of a draw side by side. The marker is the random number; it picks the dark part.", info, y, w - st - 10, { color: pal.muted }); para(ctx, stop, info, yy + 6, w - st - 10, { color: pal.ink, bold: true }); y += H + 6; }
+  const rx = narrow ? x : x + st + 14, rw = narrow ? w : w - st - 14, bw = rw - 26;
+  if (!narrow) y = para(ctx, "Each bar holds the scores of one draw side by side. The marker is the random number; the dark part under it wins.", rx, y, rw, { color: pal.muted }) + 3;
+  const rh = narrow ? 36 : Math.min(46, (H - 56) / Math.max(1, G.rounds.length));
+  G.rounds.forEach((R, i) => {
+    const small = rh < 30, by = y + (small ? 13 : 15), bh = small ? Math.max(5, rh - 17) : narrow ? 11 : Math.min(18, rh - 24);
+    dot(ctx, rx + 8, y + 9, 7.5, pal.accent); T(ctx, String(i + 1), rx + 8, y + 9.5, { bold: true, color: pal.on, align: "center" });
+    const share = pc(R.pick.score / R.total), s = quote(R.pick.w) + " → " + R.pick.c.name + (R.pick.p.squeeze < 1 ? ", squeezed" + (narrow ? "" : " to " + Math.round(R.pick.p.squeeze * 100) + "%") : "");
+    const tw = T(ctx, "chance " + share + (narrow ? "" : " · covered " + pc(R.cover)), rx + rw, y + 7, { color: pal.muted, align: "right" });
+    T(ctx, s, rx + 22, y + 7, { size: 11.5, bold: true, color: pal.ink, max: bw - tw - 10 });
+    let bx = rx + 22; R.cands.filter(q => q.score > 0).forEach((q, k) => { const sw = q.score / R.total * bw; ctx.fillStyle = q === R.pick ? pal.accent : k % 2 ? pal.clip : pal.busy; ctx.fillRect(bx, by, sw, bh); bx += sw; });
+    const mx = rx + 22 + R.draw * bw; seg(ctx, mx, by - 1, mx, by + bh + 1, pal.ink, 2); shape(ctx, [[mx - 4, by + bh + 5], [mx + 4, by + bh + 5], [mx, by + bh]], pal.ink);
+    y += rh;
+  });
+  if (!narrow) { T(ctx, stop, rx, y00 + H - 6, { size: 11.5, bold: true, color: pal.ink, max: rw }); y = y00 + H + 14; } else y += 8;
+  const two = closeUp(D, w), X = makeX(x, w, D.from, D.to, y);
+  const yw = strip(ctx, pal, V, X, y + 4, { two, t: D.t }) + 4, tr = track(ctx, pal, G.track, X, yw, narrow ? 48 : two ? 76 : 92, { numbers: true, from: D.from, to: D.to, plain: true });
+  G.track.forEach(q => seg(ctx, X(q.w.mid), yw - 4, X(q.w.mid), tr.y, pal.hitLine, 1.5, [3, 2]));
+  cursor(ctx, pal, X(D.t), y + 2, tr.y + 2);
+  y = seconds(ctx, pal, X, D.from, D.to, tr.y + 3);
+  return note(ctx, pal, narrow ? "Line in a clip: how far the body moves. Dashed: the word it was drawn for." : "The line in each clip is how far the body has moved (step 5). A dashed line marks the word the gesture was drawn for.", x, y + 2, w);
+}
+
+// Step 5: one clip and its curve.
+function curveChart(ctx, pal, c, x, y, w, h, o) {
+  const X = o.X, top = Math.max(20, Math.ceil(c.max / 20) * 20), Y = v => y + h - v / top * (h - 8);
+  box(ctx, X(0), y, X(c.d) - X(0), h, pal.face, pal.edge, 1, 2);
+  if (o.busy) { ctx.fillStyle = pal.clip; ctx.fillRect(X(o.busy[0] * c.d), y + 1, X(o.busy[1] * c.d) - X(o.busy[0] * c.d), h - 2); }
+  const stepV = top > 60 ? 40 : 20;
+  for (let v = 0; v <= top; v += stepV) { if (v) seg(ctx, X(0), Y(v), X(c.d), Y(v), pal.line, 1); T(ctx, String(v), X(0) - 5, Y(v), { color: pal.muted, align: "right" }); }
+  if (o.each) c.each.forEach(e => poly(ctx, e.map((v, i) => [X(i / SAMPLES * c.d), Y(v)]), pal.muted, 1));
+  poly(ctx, c.curve.map((v, i) => [X(i / SAMPLES * c.d), Y(v)]), pal.accent, 3);
+  return { X, Y, top };
+}
+function mCurve(ctx, pal, D, P, x, y, w, narrow) {
+  const c = D.c, u = D.t / c.d, p = addTo(REST.slice(), clipDelta(c, u)), st = narrow ? w : 236, H = narrow ? 230 : 250;
+  const r = stage(ctx, pal, x, y, st, H, p, { ghost: REST });
+  const b0 = bodyOf(REST), dist = POINTS.map((q, k) => { const i = clamp(u * SAMPLES, 0, SAMPLES), a = Math.min(SAMPLES - 1, Math.floor(i)); return mix(c.each[k][a], c.each[k][a + 1], i - a); }), far = dist.indexOf(Math.max(...dist));
+  POINTS.forEach((q, k) => { const A = r.at(q[1](b0)), B = r.at(q[1](r.b)); if (dist[k] > 0.8) seg(ctx, A[0], A[1], B[0], B[1], k === far ? pal.accent : pal.ink, k === far ? 3 : 1.5, k === far ? null : [3, 2]); dot(ctx, A[0], A[1], 3.5, pal.stage, pal.ink, 1.5); dot(ctx, B[0], B[1], 4, k === far && dist[k] > 0.8 ? pal.accent : pal.ink, pal.stage, 1); });
+  T(ctx, c.name + ", at " + sec(D.t), x + 8, y + 11, { size: 11.5, bold: true, color: pal.ink });
+  const lx = x, ly = y + H + 6;
+  // distances of the five points now
+  POINTS.forEach((q, k) => { const cy = ly + 8 + k * 15, on = k === far && dist[k] > 0.8; T(ctx, q[0], lx + 2, cy, { bold: on, color: on ? pal.accent : pal.ink }); const bx = lx + 74, bw = (narrow ? 220 : 110); ctx.fillStyle = on ? pal.accent : pal.edge; ctx.fillRect(bx, cy - 4, Math.max(1, bw * dist[k] / Math.max(20, c.max)), 8); T(ctx, cm(dist[k]), x + (narrow ? w : 236), cy, { bold: on, color: on ? pal.accent : pal.ink, align: "right" }); });
+  const cx = narrow ? x + 26 : x + st + 46, cw = x + w - cx, cy0 = narrow ? ly + 86 : y, ch = narrow ? 170 : 250, X = makeX(cx, cw - 2, 0, c.d, cy0);
+  let yy = head(ctx, pal, narrow ? "From the first frame, cm" : "Distance from the first frame, cm", narrow ? x : cx - 22, cy0, 230);
+  const C = curveChart(ctx, pal, c, cx, yy, cw, ch, { X, each: true, busy: D.busy });
+  // the limit
+  const lim = Math.min(P.limit, C.top), Yl = C.Y(lim), near = P.limit <= C.top && Math.abs(Yl - 8 - (C.Y(c.max) - 11)) < 15;
+  if (P.limit <= C.top) { seg(ctx, X(0), Yl, X(c.d), Yl, pal.warn, 1.5, [6, 4]); T(ctx, "limit " + P.limit + " cm", near ? X(0) + 4 : X(c.d) - 4, Yl - 8, { bold: true, color: pal.warn, align: near ? "left" : "right" }); }
+  else T(ctx, "limit " + P.limit + " cm: off the chart", X(c.d), yy - 10, { bold: true, color: pal.warn, align: "right" });
+  const tx = X(c.top * c.d), ty = C.Y(c.max); dot(ctx, tx, ty, 5, pal.hitLine, pal.face, 1.5);
+  const label = "top: " + cm(c.max) + " at " + sec(c.top * c.d); setFont(ctx, 11, true); const lwid = ctx.measureText(label).width; T(ctx, label, tx + lwid + 14 < X(c.d) ? tx + 9 : tx - lwid - 9, ty + (ty - yy > 16 && !near ? -11 : 14), { bold: true, color: pal.hitLine });
+  cursor(ctx, pal, X(D.t), yy, yy + ch);
+  let y2 = yy + ch + 2; for (let t = 0; t <= c.d; t += 0.5) T(ctx, t + " s", clamp(X(t), X(0) + 8, X(c.d) - 10), y2 + 7, { color: pal.muted, align: "center" });
+  y2 += 17;
+  // the clip as a strip of poses
+  const n = narrow ? 6 : 7, sw = cw / n, sh = narrow ? 64 : 82;
+  for (let k = 0; k < n; k++) { const v = (k + 0.5) / n; ctx.save(); ctx.beginPath(); ctx.rect(cx + k * sw, y2, sw, sh); ctx.clip(); const s = sh / 146; puppet(ctx, pal, { x: cx + (k + 0.5) * sw - 2 * s, y: y2 + sh - 5 * s, s }, addTo(REST.slice(), clipDelta(c, v)), {}); ctx.restore(); }
+  y2 += sh + 4;
+  const ends = D.busy ? (D.busy[0] + 1 - D.busy[1]) * c.d : 0, words = D.busy && ends < 0.005 ? "With this limit the whole clip is closed to others." : D.busy ? "Above the limit from " + sec(D.busy[0] * c.d) + " to " + sec(D.busy[1] * c.d) + ": nothing may overlap this part. The two ends, " + sec(ends) + " together, may be shared." : "This clip never gets above the limit of " + P.limit + " cm, so none of it is closed to others.";
+  const ye = Math.max(y2, narrow ? 0 : ly + 82);
+  return Math.max(para(ctx, words, narrow ? x : cx - 22, ye, narrow ? w : cw + 22, { size: 11.5, color: pal.ink }), narrow ? 0 : note(ctx, pal, "Rings: the pose at rest. Blue: the point that has moved most. Thin curves: each of the five points.", x, ly + 82, 236));
+}
+
+// Step 6: the same line and seed, three ways.
+const sumOf = (ctx, names, w) => { setFont(ctx, 11); for (let n = names.length; n > 1; n--) { const s = names.slice(0, n).join(" + ") + (n < names.length ? " + " + (names.length - n) + " more" : ""); if (ctx.measureText(s).width <= w) return s; } return names[0] + (names.length > 1 ? " + " + (names.length - 1) + " more" : ""); };
+const WAY_NAMES = ["Never overlap", "Overlap freely", "Below the limit"];
+function mOverlap(ctx, pal, D, P, x, y, w, narrow) {
+  const V = D.V, gap = narrow ? 6 : 10, pw = (w - 2 * gap) / 3, H = narrow ? 118 : closeUp(D, w) ? 152 : 169;
+  D.ways.forEach((G, i) => {
+    const px = x + i * (pw + gap), p = poseAt(G.track, D.t), f = faults(p, bodyOf(p)), on = playing(G.track, D.t);
+    T(ctx, WAY_NAMES[i], px, y + 7, { size: narrow ? 11 : 12, bold: true, color: pal.ink, max: pw });
+    stage(ctx, pal, px, y + 16, pw, H, p, { mouth: mouthAt(V, D.t), faults: f, bad: f.length > 0 });
+    if (f.length) { const s = narrow ? "broken" : sideText(f[0]); setFont(ctx, 11, true); const tw = ctx.measureText(s).width; box(ctx, px + 5, y + 20, tw + 8, 15, pal.bg, pal.warn, 1, 3); T(ctx, s, px + 9, y + 28, { bold: true, color: pal.warn }); }
+    if (!narrow) T(ctx, on.length ? sumOf(ctx, on.map(q => q.c.name), pw) : "idle only", px, y + H + 25, { color: pal.ink });
+  });
+  y += 16 + H + (narrow ? 5 : 19);
+  const kx = x; box(ctx, kx, y + 2, 16, 10, pal.busy, pal.clipLine, 1, 2); let k1 = kx + 21 + T(ctx, narrow ? "above the limit: closed" : "above the limit, closed to other gestures", kx + 21, y + 7.5, { color: pal.muted }) + 16;
+  ctx.fillStyle = pal.warnSoft; ctx.fillRect(k1, y + 2, 16, 10); ctx.fillStyle = pal.warn; ctx.fillRect(k1, y + 1, 16, 2.5); ctx.fillRect(k1, y + 10.5, 16, 2.5); T(ctx, "the pose is broken", k1 + 21, y + 7.5, { color: pal.muted }); y += 22;
+  const two = closeUp(D, w), X = makeX(x, w, D.from, D.to, y), yTop = y, parts = [];
+  y = strip(ctx, pal, V, X, y, { two, t: D.t }) + 4; parts.push([yTop, y - 3]);
+  D.ways.forEach((G, i) => {
+    const s = WAY_NAMES[i] + (i === 2 && !narrow ? " (" + P.limit + " cm)" : "") + ": " + plural(G.track.length, "gesture") + ", " + stopText(G) + ", " + breakText(G);
+    T(ctx, narrow ? s.replace("full stop between ", "stops ").replace(" pairs", "").replace(" pair", "").replace("broken for", "broken") : s, x, y + 6, { color: G.check.bad ? pal.warn : pal.ink, bold: G.check.bad > 0, max: w }); y += 14;
+    const h = [22, 54, 36][i];
+    track(ctx, pal, G.track, X, y, h, { zones: G.check.zones, from: D.from, to: D.to, plain: i === 1 }); parts.push([y, y + h]); y += h + 4;
+  });
+  cursor(ctx, pal, X(D.t), yTop - 1, y - 4, parts);
+  return y;
+}
+
+// Step 7: what a limit gives and what it costs, counted over many lines.
+function mLimit(ctx, pal, D, P, x, y, w, narrow) {
+  const cw = narrow ? w : 420, ch = narrow ? 230 : 288, y00 = y;
+  y = head(ctx, pal, MANY + " lines at each limit (" + SCRIPT.length + " lines, " + TAKES + " takes)", x, y, cw);
+  const x0 = x + 32, x1 = x + cw - 10, X = v => x0 + (x1 - x0) * v / 110, Y = v => y + 8 + (ch - 16) * (1 - v), A = D.at;
+  box(ctx, x0, y, x1 - x0, ch, pal.face, pal.edge, 1, 2);
+  for (const v of [0, 0.25, 0.5, 0.75, 1]) { seg(ctx, x0, Y(v), x1, Y(v), pal.line, 1); T(ctx, Math.round(v * 100) + "%", x0 - 4, Y(v), { color: pal.muted, align: "right" }); }
+  const pts = [...D.grid, ...(GRID.includes(P.limit) ? [] : [A])].sort((a, b) => a.limit - b.limit);
+  seg(ctx, X(P.limit), y, X(P.limit), y + ch, pal.ink, 1.5); 
+  poly(ctx, pts.map(q => [X(q.limit), Y(q.stopShare)]), pal.accent, 2.5); poly(ctx, pts.map(q => [X(q.limit), Y(q.share)]), pal.warn, 2.5, [7, 3]);
+  D.grid.forEach(q => { dot(ctx, X(q.limit), Y(q.stopShare), 3, pal.accent); ctx.fillStyle = pal.warn; ctx.fillRect(X(q.limit) - 3, Y(q.share) - 3, 6, 6); });
+  dot(ctx, X(P.limit), Y(A.stopShare), 5.5, pal.accent, pal.face, 2); ctx.fillStyle = pal.face; ctx.fillRect(X(P.limit) - 6, Y(A.share) - 6, 12, 12); ctx.fillStyle = pal.warn; ctx.fillRect(X(P.limit) - 4.5, Y(A.share) - 4.5, 9, 9);
+  // both lines are named beside themselves, at places the lines leave free
+  const g = D.grid, s1 = "● neighbours with a full stop between them", s2 = "■ lines with a broken pose";
+  const named = (t, yy, c) => { setFont(ctx, 11.5, true); const tw = ctx.measureText(t).width; ctx.fillStyle = pal.face; ctx.fillRect(X(107) - tw - 3, yy - 7, tw + 6, 14); T(ctx, t, X(107), yy, { size: 11.5, bold: true, color: c, align: "right" }); };
+  named(s1, Y(clamp(g[4].stopShare, 0, 0.9)) - 14, pal.accent); named(s2, Y(0) - 14, pal.warn);
+  [0, 20, 40, 60, 80, 100].forEach(v => T(ctx, String(v), X(v), y + ch + 9, { color: pal.muted, align: "center" }));
+  T(ctx, "limit, cm", x1, y + ch + 23, { color: pal.muted, align: "right" });
+  T(ctx, "0: never overlap", x0, y + ch + 23, { color: pal.muted });
+  let ye = y + ch + 34;
+  const rx = narrow ? x : x + cw + 14, rw = narrow ? w : w - cw - 14; let ry = narrow ? ye + 6 : y00;
+  const low = D.under.length ? "At " + P.limit + " cm, " + (D.under.length === 1 ? "one whole gesture lies" : D.under.length + " whole gestures lie") + " under the limit, so nothing in " + (D.under.length === 1 ? "it" : "them") + " is protected: " + (D.under.length > 5 ? D.under.slice(0, 4).map(c => c.name).join(", ") + " and " + (D.under.length - 4) + " more" : listOf(D.under.map(c => c.name))) + "." : "At " + P.limit + " cm every gesture has a part above the limit.";
+  const q = A.worst || A.far;
+  ry = head(ctx, pal, A.worst ? "The worst pose at " + P.limit + " cm" : q ? "The strongest overlap at " + P.limit + " cm" : "No overlap at " + P.limit + " cm", rx, ry, rw);
+  const sh = narrow ? 200 : 256, p = q ? poseAt(q.G.track, q.t) : REST;
+  stage(ctx, pal, rx, ry, rw, sh, p, { faults: A.worst ? A.worst.f : [], bad: !!A.worst });
+  ry += sh + 4;
+  const names = q ? playing(q.G.track, q.t).map(k => k.c.name).join(" + ") : "";
+  ry = para(ctx, q ? names + (A.worst ? ": " + sideText(A.worst.f[0]) : "") : "With a limit of 0 this is the first way of step 6.", rx, ry, rw, { size: 11.5, color: A.worst ? pal.warn : pal.ink, bold: !!A.worst }) + 4;
+  ry = para(ctx, A.stops + " of " + A.joins + " neighbouring pairs have a full stop between them. " + (A.broken || "None") + " of the " + MANY + " lines " + (A.broken === 1 ? "has" : A.broken ? "have" : "has") + " a broken pose.", rx, ry, rw, { color: pal.ink }) + 2;
+  ye = para(ctx, low, x, narrow ? ry + 4 : ye, narrow ? w : cw, { color: pal.ink }) + 3;
+  ye = para(ctx, "The curve doesn't know which arm moves: " + PAIRS.fine + " of the " + PAIRS.all + " pairs of gestures don't break even with both tops at once.", x, ye, narrow ? w : cw, { color: pal.ink });
+  return Math.max(ye, ry);
+}
+
+// Step 8: the strongest moment on the word, or the start on the word.
+function joinTops(ctx, pal, list, X, yWord, tr, off, marks) {
+  list.forEach((q, i) => {
+    const m = q.t0 + momentOf(q.c, marks) * q.d, a = X(q.w2 ? q.w2.mid : q.w.mid), bad = Math.abs(off[i]) > 0.25, yy = tr.lane(q) + 2, col = bad ? pal.warn : pal.ok;
+    seg(ctx, a, yWord, X(m), yy, col, 2, bad ? [4, 3] : null); dot(ctx, a, yWord, 2.5, pal.hitLine); shape(ctx, [[X(m) - 5, yy - 1], [X(m) + 5, yy - 1], [X(m), yy + 6]], col);
+  });
+}
+// What the marks between words and clips mean; drawn from x, or up to xr
+function keyRow(ctx, pal, x, y, xr) {
+  const far = "over 0.25 s off"; setFont(ctx, 11);
+  const mo = "strongest moment" + (state.marks ? " or mark" : ""), w1 = ctx.measureText("word").width, w2 = ctx.measureText(mo).width, w3 = ctx.measureText(far).width;
+  if (xr != null) x = xr - (10 + w1 + 14 + 14 + w2 + 14 + 22 + w3);
+  dot(ctx, x + 3, y, 2.5, pal.hitLine); T(ctx, "word", x + 10, y + 0.5, { color: pal.muted }); x += 24 + w1;
+  shape(ctx, [[x, y - 3], [x + 10, y - 3], [x + 5, y + 4]], pal.ok); T(ctx, mo, x + 14, y + 0.5, { color: pal.muted }); x += 28 + w2;
+  seg(ctx, x, y, x + 17, y, pal.warn, 2, [4, 3]); T(ctx, far, x + 22, y + 0.5, { color: pal.muted });
+}
+function mTop(ctx, pal, D, P, x, y, w, narrow) {
+  const V = D.V, pw = narrow ? 104 : 128, tx = narrow ? x : x + pw + 12, tw = x + w - tx, two = closeUp(D, tw), H = two ? 122 : 128, parts = [];
+  const rows = [[P.marks ? "The top, or a mark, on the word" : "The top on the word", D.G.track, D.G.track.map(() => 0)], ["The start on the word", D.late, D.lateBy]];
+  if (!narrow) {
+    const X = makeX(tx, tw, D.from, D.to, y), yTop = y; y = strip(ctx, pal, V, X, y, { two, t: D.t }) + 6; parts.push([yTop, y - 5]);
+    rows.forEach(([name, list, off], i) => {
+      stage(ctx, pal, x, y, pw, H, poseAt(list, D.t), { mouth: mouthAt(V, D.t) });
+      T(ctx, i ? name + ": strongest " + sec(D.lateMean) + " after the word, on average" : name, tx, y + 6, { size: 11.5, bold: true, color: pal.ink, max: tw });
+      if (!i) keyRow(ctx, pal, 0, y + 6, tx + tw);
+      const tr = track(ctx, pal, list, X, y + 32, H - 32, { from: D.from, to: D.to, plain: true });
+      joinTops(ctx, pal, list, X, y + 18, tr, off, i ? false : !!P.marks); parts.push([y + 14, y + H]);
+      y += H + 8;
+    });
+    cursor(ctx, pal, X(D.t), yTop - 1, 0, parts);
+  } else {
+    const ww = w / 2 - 3;
+    rows.forEach(([, list], i) => { stage(ctx, pal, x + i * (ww + 6), y + 15, ww, 128, poseAt(list, D.t), { mouth: mouthAt(V, D.t) }); T(ctx, i ? "Start on the word" : "Top on the word", x + i * (ww + 6), y + 7, { bold: true, color: pal.ink }); });
+    y += 150; keyRow(ctx, pal, x, y + 6); y += 18;
+    const X = makeX(tx, tw, D.from, D.to, y), yTop = y; y = strip(ctx, pal, V, X, y, { two, t: D.t }) + 4; parts.push([yTop, y - 3]);
+    rows.forEach(([name, list, off], i) => { y = head(ctx, pal, i ? name + ": " + sec(D.lateMean) + " late on average" : name, x, y, w); const tr = track(ctx, pal, list, X, y + 16, 48, { from: D.from, to: D.to, plain: true }); joinTops(ctx, pal, list, X, y + 2, tr, off, i ? false : !!P.marks); parts.push([y, y + 64]); y += 70; });
+    cursor(ctx, pal, X(D.t), yTop - 1, 0, parts);
+    y = seconds(ctx, pal, X, D.from, D.to, y - 4) + 6;
+  }
+  // the chop: the top of the curve is not the moment that belongs on the word
+  const c = clipById("chop"), ih = narrow ? 104 : 116, cw2 = narrow ? w - 160 : 230, iw = narrow ? 74 : 92;
+  box(ctx, x, y, w, ih + (narrow ? 62 : 0), pal.soft, null, 0, 6);
+  const poses = [["top", c.top, x + 4], ["mark", c.mark, x + iw + cw2 + (narrow ? 8 : 14)]];
+  poses.forEach(([name, u, qx], i) => { stage(ctx, pal, qx, y + 4, iw, ih - 8, addTo(REST.slice(), clipDelta(c, u)), {}); const on = i === (P.marks ? 1 : 0); T(ctx, name, qx + 5, y + 13, { bold: on, color: on ? pal.ok : pal.muted }); });
+  const cx = x + iw + 12, CX = t => cx + 14 + (cw2 - 30) * t / c.d, yy = y + 20, hh = ih - 46, Y = v => yy + hh - v / c.max * (hh - 4);
+  T(ctx, "Chop", cx, y + 10, { bold: true, color: pal.ink });
+  seg(ctx, CX(0), yy + hh, CX(c.d), yy + hh, pal.edge, 1); poly(ctx, c.curve.map((v, i) => [CX(i / SAMPLES * c.d), Y(v)]), pal.accent, 2.5);
+  const mv = curveAt(c, c.mark); 
+  dot(ctx, CX(c.top * c.d), Y(c.max), P.marks ? 4 : 5.5, P.marks ? pal.soft : pal.ok, P.marks ? pal.muted : pal.face, 1.5); dot(ctx, CX(c.mark * c.d), Y(mv), P.marks ? 5.5 : 4, P.marks ? pal.ok : pal.soft, P.marks ? pal.face : pal.muted, 1.5);
+  seg(ctx, CX(c.top * c.d), Y(c.max) + 6, CX(c.top * c.d), yy + hh, pal.muted, 1, [2, 2]); seg(ctx, CX(c.mark * c.d), Y(mv) + 6, CX(c.mark * c.d), yy + hh, pal.muted, 1, [2, 2]);
+  T(ctx, "top", CX(c.top * c.d), yy + hh + 9, { bold: !P.marks, color: P.marks ? pal.muted : pal.ok, align: "center" }); T(ctx, "mark", CX(c.mark * c.d), yy + hh + 9, { bold: !!P.marks, color: P.marks ? pal.ok : pal.muted, align: "center" });
+  const words = "The curve is highest with the hand up. The chop belongs on the word when the hand lands, " + sec((c.mark - c.top) * c.d) + " later. " + (P.marks ? "So its animator marked the landing, and the mark goes on the word." : "Without the mark, the raised hand goes on the word and the chop lands too late.");
+  if (narrow) { para(ctx, words, x + 6, y + ih, w - 12, { color: pal.ink }); return y + ih + 62; }
+  const ex = poses[1][2] + iw + 12; para(ctx, words, ex, y + 8, x + w - ex - 6, { color: pal.ink, size: 11.5 });
+  return y + ih;
+}
+
+// Step 9: a second voice with the same words.
+function mVoice(ctx, pal, D, P, x, y, w, narrow) {
+  const pw = narrow ? 0 : 118, tx = narrow ? x : x + pw + 12, tw = x + w - tx, two = closeUp(D, tw), V = D.V, B = D.B, parts = [];
+  const lab = (s, yy) => T(ctx, s, tx, yy + 6, { size: 11.5, bold: true, color: pal.ink, max: tw });
+  const ops = { from: D.from, to: D.to, plain: true }, verb = P.voice > 100 ? "stretched" : P.voice < 100 ? "squeezed" : "stretched by nothing";
+  if (narrow) {
+    const ww = w / 2 - 3; [["In seconds", D.kept], [verb[0].toUpperCase() + verb.slice(1), D.fit]].forEach(([n, list], i) => { stage(ctx, pal, x + i * (ww + 6), y + 15, ww, 124, poseAt(list, D.t), { mouth: mouthAt(B, D.t) }); T(ctx, n, x + i * (ww + 6), y + 7, { bold: true, color: pal.ink }); }); y += 146;
+    keyRow(ctx, pal, x, y + 6); y += 18;
+  } else keyRow(ctx, pal, 0, y + 6, tx + tw);
+  const X = makeX(tx, tw, D.from, D.to, y);
+  lab("First voice, " + sec(V.L, 1), y); y = strip(ctx, pal, V, X, y + 15, { two }) + 3;
+  y = track(ctx, pal, D.G.sorted, X, y, narrow ? 34 : two ? 28 : 34, ops).y + (narrow ? 8 : 7);
+  const yTop = y + 15, H = narrow ? 0 : two ? 107 : 118;
+  lab("Second voice, " + sec(B.L, 1) + " (" + P.voice + "%), with pauses of its own", y); y = strip(ctx, pal, B, X, y + 15, { two, t: D.t }) + 6; parts.push([yTop, y - 5]);
+  [["Gestures kept in seconds", D.kept, D.offKept, D.meanKept], [P.voice === 100 ? "Gestures stretched by 100%" : "Gestures " + verb + " with the voice", D.fit, D.offFit, D.meanFit]].forEach(([name, list, off, mean], i) => {
+    if (!narrow) stage(ctx, pal, x, y, pw, H, poseAt(list, D.t), { mouth: mouthAt(B, D.t) });
+    lab(name + ": " + sec(mean) + (narrow ? " off" : " off their words on average"), y);
+    const L2 = list.map(q => ({ ...q, w2: B.words[q.w.i] })), th = narrow ? 44 : H - 31, tr = track(ctx, pal, L2, X, y + 31, th, ops);
+    joinTops(ctx, pal, L2, X, y + 17, tr, off, !!P.marks); parts.push([y + 14, y + 31 + th]);
+    y += 31 + th + 7;
+  });
+  cursor(ctx, pal, X(D.t), yTop - 1, 0, parts);
+  y = seconds(ctx, pal, X, D.from, D.to, y - 5);
+  return para(ctx, "Over " + MANY + " lines: " + sec(D.many.kept) + " off when kept in seconds, " + sec(D.many.fit) + " when " + (P.voice === 100 ? "stretched by 100%" : verb) + ".", x, y, w, { color: pal.ink, bold: true });
+}
+
+// Step 10: how often each gesture is used, and what new clips change.
+function mCount(ctx, pal, D, P, x, y, w, narrow) {
+  const N = D.N, R = N.report, cw = narrow ? w : 442, y00 = y, all = [...CLIPS, ...R.extra], rows = CONCEPTS.map((c, i) => all.filter(q => q.for[0] === c.id)), n = all.length;
+  y = head(ctx, pal, "Uses in " + COUNT_LINES + " lines" + (P.add ? ", with " + plural(P.add, "new clip") : ""), x, y, cw);
+  const gapY = 4, rh = narrow ? 16 : Math.min(17, (396 - 7 * gapY) / n), top = Math.max(N.base.most, R.most), nx = x + (narrow ? 82 : 116), bx = nx + 146, bw = x + cw - bx - 30;
+  CONCEPTS.forEach((c, i) => {
+    const y0 = y, list = rows[i].slice().sort((a, b) => R.uses.get(b) - R.uses.get(a)), busy = N.top2.includes(i);
+    if (i % 2 === 0) { ctx.fillStyle = pal.soft; ctx.fillRect(x - 3, y0 - 2, cw + 3, rh * list.length + gapY); }
+    T(ctx, c.id, x, y0 + rh / 2, { size: 11.5, bold: true, color: pal.ink }); 
+    if (narrow) T(ctx, R.heard[i] + "×", x + 49, y0 + rh / 2, { color: pal.muted }); else T(ctx, "said " + R.heard[i] + "×", x + 48, y0 + rh / 2, { color: pal.muted });
+    list.forEach((q, k) => {
+      const cy = y0 + rh * (k + 0.5), v = R.uses.get(q), most = q === R.busiest;
+      T(ctx, q.name + (q.for.length > 1 ? " (+" + q.for[1] + ")" : ""), nx, cy, { size: 11, color: pal.ink, bold: most, max: 142 });
+      const ww = Math.max(1, v / top * bw); box(ctx, bx, cy - rh / 2 + 2.5, ww, rh - 5, most ? pal.accent : q.isNew ? pal.fresh : pal.busy, q.isNew ? pal.ok : null, 1, 2);
+      T(ctx, v + (q.isNew ? " new" : ""), bx + ww + 4, cy, { size: 11, bold: most, color: q.isNew ? pal.ok : pal.ink });
+    });
+    y += rh * list.length + gapY;
+  });
+  const rx = narrow ? x : x + cw + 16, rw = narrow ? w : w - cw - 16; let ry = narrow ? y + 6 : y00;
+  const names = ["as it is", P.add + " by the report", P.add + " one for each"], sets = [N.base, N.report, N.even], pair = listOf(N.top2.map(i => CONCEPTS[i].id));
+  const group = (title, vals, texts) => {
+    ry = para(ctx, title, rx, ry, rw, { size: 11.5, bold: true, color: pal.ink }) + 2; const m = Math.max(...vals, 1e-9);
+    vals.slice(0, P.add ? 3 : 1).forEach((v, i) => { const cy = ry + 8; T(ctx, names[i], rx, cy, { color: pal.ink }); const b0 = rx + 92, bw2 = rw - 92 - 38; ctx.fillStyle = i === 1 ? pal.ok : i ? pal.edge : pal.busy; ctx.fillRect(b0, cy - 5, Math.max(1, bw2 * v / m), 10); T(ctx, texts[i], rx + rw, cy, { bold: true, color: pal.ink, align: "right" }); ry += 16; });
+    ry += 9;
+  };
+  group("The busiest gesture, as a share of all", sets.map(q => q.share), sets.map(q => pc(q.share)));
+  group("Lines that show one gesture twice", sets.map(q => q.twice), sets.map(q => String(q.twice)));
+  group("Gestures on words of " + pair, sets.map(q => q.topShare), sets.map(q => pc(q.topShare)));
+  const made = CONCEPTS.map((c, i) => [c.id, N.made[i]]).filter(q => q[1]);
+  ry = para(ctx, P.add ? "The report sends the new clips to " + listOf(made.map(q => q[0] + " (" + q[1] + ")")) + ". “One for each” gives them to the concepts in the order of the list." : "No new clips yet. Add some to compare two ways of choosing them.", rx, ry, rw, { color: pal.ink }) + 4;
+  if (P.add) { const d = N.report.topShare - N.base.topShare; if (Math.round(N.report.topShare * 100) !== Math.round(N.base.topShare * 100)) ry = para(ctx, "Side effect: each clip is one more entry in the draw, so words of " + pair + " are drawn " + (d > 0 ? "more" : "less") + " often than before.", rx, ry, rw, { color: pal.ink }) + 2; }
+  ry = note(ctx, pal, "“(+ASK)”: also tied to ASK. “2”, “3”: a new version of a clip.", rx, ry + 2, rw);
+  return Math.max(y, ry);
+}
+
+const MAIN = [mLine, mConcept, mScore, mDraw, mCurve, mOverlap, mLimit, mTop, mVoice, mCount];
+const WIDE_H = 450;
+function draw(canvas, P, o) {
+  const t1 = performance.now(), D = derive(P), pal = palette(), narrow = !!o.narrow, width = narrow ? 372 : 700, s = P.step, pad = narrow ? 6 : 10;
+  const go = ctx => {
+    HITS = [];
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const what = s === S.CURVE ? "One clip of the library" : s === S.LIMIT || s === S.COUNT ? "Seed “" + P.seed + "” · the whole part" : "Seed “" + P.seed + "” · line " + P.line;
+    T(ctx, what, pad, 13, { size: 12, bold: true, color: pal.ink, max: width * 0.7 });
+    T(ctx, "step " + (s + 1) + " of " + MAIN.length, width - pad, 13, { size: 12, color: pal.muted, align: "right" });
+    return MAIN[s](ctx, pal, D, P, pad, 26, width - 2 * pad, narrow);
+  };
+  canvas.width = width; canvas.height = narrow ? 1500 : WIDE_H;
+  const height = go(canvas.getContext("2d"));
+  if (narrow) { canvas.height = Math.ceil(clamp(height + 8, 200, 1500)); go(canvas.getContext("2d")); }   // measured once, then drawn at its own height
+  return { D, ms: performance.now() - t1, bottom: height };
+}
+function drawMini(canvas, P) {
+  const pal = palette(), D = derive({ ...P, step: S.TOP, t: null, clock: null });
+  canvas.width = 300; canvas.height = 116; const ctx = canvas.getContext("2d"); ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 300, 116);
+  const list = D.G.track.slice().sort((a, b) => a.t0 - b.t0).slice(0, 4), saved = HITS, X = makeX(4, 292, -MARGIN, D.V.L + MARGIN);
+  list.forEach((q, i) => stage(ctx, pal, 4 + i * 74, 4, 70, 76, poseAt(D.G.track, q.t0 + momentOf(q.c, P.marks) * q.d), {}));
+  track(ctx, pal, D.G.track, X, 84, 28, { from: -MARGIN, to: D.V.L + MARGIN, quiet: true });
+  HITS = saved; return D;
+}
+
+// ---------------------------------------------------------------------------
+// The steps: the short name, and functions for the title, the full text and the caption, so that they stay true in every state.
+// ---------------------------------------------------------------------------
+const wordsHit = D => new Set(D.hits.map(w => w.c)).size;
+const gesturesFor = D => new Set(D.hits.flatMap(w => BASIC[w.c])).size;
+const bestOf = D => D.R.cands.reduce((a, b) => (b.score > a.score ? b : a));
+const roomless = D => D.R.cands.filter(q => !q.score).length;
+const stopPhrase = G => (!G.stops.joins ? "there is only one gesture" : !G.stops.stops ? "no pair has a full stop between them" : G.stops.stops === G.stops.joins ? "every gesture comes to a full stop before the next one" : G.stops.stops + " of " + plural(G.stops.joins, "pair") + " have a full stop between them");
+const tops = D => { const b = bestOf(D).score; return b ? D.R.cands.filter(q => q.score > b - 1e-9) : []; };
+const topText = D => { const t = tops(D), one = new Set(t.map(q => q.w.i)).size === 1; return t.length > 3 ? t.length + " pairs share it" : one ? listOf(t.map(q => "“" + q.c.name + "”")) + " on " + quote(t[0].w) : listOf(t.map(q => "“" + q.c.name + "” on " + quote(q.w))); };
+const verbOf = v => (v > 100 ? "stretched" : "squeezed");
+const STEPS = [
+  ["Words", () => "Every word has a time",
+    D => "Tove runs an old cable car, and this is line " + D.P.line + " of the part. A program compares a recording with its text and finds when each word begins and ends. There is no recording on this page, so times and pitch are made up from the seed. Press Play, or move the time.",
+    D => "The line has " + D.V.words.length + " words in " + sec(D.V.L, 1) + ", and each has a time and a pitch."],
+  ["Concepts", () => "Lists of words lead to gestures",
+    D => "A concept is an idea with a list of words, and an animator ties each gesture to one or more concepts. " + D.hits.length + " of the " + D.V.words.length + " words in this line are in a list, and they hit " + wordsHit(D) + " of the " + CONCEPTS.length + " concepts. That brings " + gesturesFor(D) + " of the " + CLIPS.length + " gestures into question. The talk names ME and NOW with some of their words; the other concepts and all gestures are this page's own.",
+    D => D.hits.length + " words are in a list, which brings " + gesturesFor(D) + " of " + CLIPS.length + " gestures into question."],
+  ["Scores", () => "Each gesture gets a score for each word",
+    D => { const n = roomless(D); return "The talk names two things that raise a score: the gesture fits the gap without being stretched, and its word has a high pitch. It gives no formula, so this page multiplies: fit is 1 at the clip's own speed and falls to 0.1 when the clip must be squeezed to 70%, and pitch " + (D.P.pitch ? "runs from 0 for the lowest word of the line to 1 for the highest." : "doesn't count at this setting.") + (tops(D).length ? " In draw " + D.round + " the best score is " + bestOf(D).score.toFixed(1) + ": " + topText(D) + (n ? "; " + n + " of the " + plural(D.R.cands.length, "pair") + (n === 1 ? " has" : " have") + " no room." : ".") : " In draw " + D.round + " nothing fits any more."); },
+    D => (tops(D).length ? "In draw " + D.round + " the best score is " + bestOf(D).score.toFixed(1) + ": " + topText(D) + "." : "In draw " + D.round + " nothing fits any more, so the drawing ends.")],
+  ["Draws", D => (D.G.full ? "Draw again until nothing fits" : "Draw again until it is dense enough"),
+    D => "One gesture is drawn at random, with the scores as weights, so a high score wins often but not always. It goes into the track, the next draw has less room, and this repeats until the track is full or dense enough. Here density is the share of the line covered by gestures: " + pc(D.G.cover) + " after " + plural(D.G.rounds.length, "draw") + ", with " + D.P.dens + "% asked for. The talk doesn't say how it measures density.",
+    D => plural(D.G.rounds.length, "weighted draw") + (D.G.rounds.length === 1 ? " covers " : " cover ") + pc(D.G.cover) + " of the line" + (D.G.full ? ", and then nothing fits any more." : "; " + D.P.dens + "% was asked for.")],
+  ["Curve", () => "Measure each clip once",
+    D => "For every frame, a program takes the distance of a few points of the body from where they were in the first frame. Joined in one curve, this shows two things: the part above a limit, and the top. “" + D.c.name + "” " + (D.busy ? "is above " + D.P.limit + " cm for " + sec((D.busy[1] - D.busy[0]) * D.c.d) + " of its " + sec(D.c.d) : "never gets above " + D.P.limit + " cm") + ". The talk doesn't say which bones it uses, how it joins them or what its limit is, so these are choices of this page.",
+    D => "“" + D.c.name + "” " + (D.busy ? "is above the limit for " + sec((D.busy[1] - D.busy[0]) * D.c.d) + " of its " + sec(D.c.d) + "." : "never gets above the limit of " + D.P.limit + " cm.")],
+  ["Overlap", () => "One line under three rules",
+    D => { const [a, b, c] = D.ways; return "Gestures are added on top of the base pose, so two at once add up. Without overlap, " + stopPhrase(a) + "; with free overlap, " + (b.check.bad ? "the pose is broken for " + sec(b.check.bad) : "no pose breaks in this line, though it does in others (step 7)") + ". With overlap only below the limit, " + stopPhrase(c) + ", and " + (c.check.bad ? "the pose is broken for " + sec(c.check.bad) + ", so the limit is too high here" : "no pose is broken") + ". All three use the same line and the same random numbers, and “broken” is this page's own test: an elbow bent too far, or an arm inside the head or the body."; },
+    D => { const [, b, c] = D.ways; return (b.check.bad ? "Free overlap breaks the pose for " + sec(b.check.bad) : "Free overlap breaks nothing in this line") + "; below the limit " + (c.check.bad ? "it is broken for " + sec(c.check.bad) + "." : b.check.bad ? "it never breaks." : "nothing breaks either."); }],
+  ["Limit", () => "What the limit costs",
+    D => { const A = D.at, g0 = D.grid[0], g9 = D.grid[D.grid.length - 1]; return "The same " + MANY + " lines were made at twelve limits. At 0 cm, which means no overlap, there is a full stop between " + pc(g0.stopShare) + " of neighbouring gestures and " + (g0.broken ? pc(g0.share) + " of the lines have" : "no line has") + " a broken pose; at 110 cm no gesture is protected, and it is " + pc(g9.stopShare) + " and " + pc(g9.share) + ". At " + D.P.limit + " cm it is " + pc(A.stopShare) + " and " + (A.broken ? pc(A.share) : "none") + ": look for the highest limit without a broken pose. The curve is also too careful, because it doesn't know which arm moves: " + PAIRS.fine + " of the " + PAIRS.all + " pairs of gestures give no broken pose even with both tops at once."; },
+    D => "At " + D.P.limit + " cm, there is a full stop between " + pc(D.at.stopShare) + " of neighbouring gestures, and " + (D.at.broken ? pc(D.at.share) + " of the lines have" : "no line has") + " a broken pose."],
+  ["On the word", () => "The strongest moment goes on the word",
+    D => "A gesture needs time to build up: if the clip starts with its word, its strongest moment comes " + sec(D.lateMean) + " after the middle of the word, on average in this line. So the clip starts earlier, and the top of its curve goes on the word. The top isn't always the right moment, so an animator can mark another one. " + (D.P.marks ? "Here “Chop” and “Tap the wrist” have such a mark." : "Without marks, the raised hand of “Chop” goes on the word, and the hand lands " + sec((clipById("chop").mark - clipById("chop").top) * clipById("chop").d) + " too late."),
+    D => "Started with its word, a gesture is at its strongest " + sec(D.lateMean) + " too late, on average in this line."],
+  ["New voice", () => "Another voice, the same gestures",
+    D => { const m = D.many, a = D.P.voice; return "The same line has another length in another language or with another actor; the talk speaks of differences of 10, 20 or even 30%. " + (a === 100 ? "Here both voices are equally long, so stretching changes nothing. " : "The track is " + verbOf(a) + " with the voice, so gestures play " + (a > 100 ? "slower" : "faster") + ". ") + "Over " + MANY + " lines a gesture is " + sec(m.kept) + " away from its word if its time is kept in seconds, and " + sec(m.fit) + (a === 100 ? " with stretching too" : " if it is " + verbOf(a)) + ". Some error stays, because a voice doesn't change evenly."; },
+    D => (D.P.voice === 100 ? "Both voices are equally long, so stretching changes nothing: gestures are " + sec(D.meanFit) + " off their words." : "Kept in seconds, gestures are " + sec(D.meanKept) + " off their words on average; " + verbOf(D.P.voice) + ", " + sec(D.meanFit) + ".")],
+  ["Counts", () => "Count the uses, then add clips",
+    D => { const N = D.N; return "Before recording, the team made sure to have gestures for every concept; later, reports on how often animations were used showed which concepts might need more variants. In " + COUNT_LINES + " lines here, “" + N.base.busiest.name + "” makes " + pc(N.base.share) + " of all gestures. " + (D.P.add ? "With " + plural(D.P.add, "new clip") + " placed by the report, the busiest gesture makes " + pc(N.report.share) + "; with one for each concept in turn, " + pc(N.even.share) + ". " : "Add clips to see what they change. ") + "The count shows where clips are needed, not how good they are, and each new one has to be made and checked."; },
+    D => { const N = D.N; return D.P.add ? "With " + plural(D.P.add, "new clip") + " placed by the report, the busiest gesture " + (pc(N.report.share) === pc(N.base.share) ? "stays at " : N.report.share < N.base.share ? "falls from " + pc(N.base.share) + " to " : "rises from " + pc(N.base.share) + " to ") + pc(N.report.share) + " of all." : "“" + N.base.busiest.name + "” alone makes " + pc(N.base.share) + " of all gestures."; }],
+];
+
+// ---------------------------------------------------------------------------
+// The panel beside the picture
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 56; c.height = 36; c.style.width = "28px"; c.style.height = "18px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2);
+  draw_(ctx, pal);
+  li.append(c, el("span", text));
+  return li;
+}
+const cap = (list, n) => list.slice(0, n).join("; ") + (list.length > n ? "; and " + (list.length - n) + " more" : "");
+function renderSide(D) {
+  const box_ = $("side"), P = D.P, s = P.step;
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend"), add = (fn, text) => lg.append(legendItem(fn, text));
+  if (s === S.LINE) add((ctx, pal) => { ctx.fillStyle = pal.busy; ctx.fillRect(4, 6, 20, 10); ctx.fillStyle = pal.accent; ctx.fillRect(4, 4.5, 20, 3); }, "A word: its length and pitch");
+  if ([S.CONCEPT, S.DRAW, S.OVERLAP, S.TOP, S.VOICE].includes(s)) add((ctx, pal) => { box(ctx, 2, 2, 24, 11, pal.hit, null, 0, 2); ctx.fillStyle = pal.hitLine; ctx.fillRect(4, 13, 20, 2); }, "A word that is in a list");
+  if (s === S.CONCEPT) add((ctx, pal) => box(ctx, 5, 1, 18, 16, pal.stage, pal.clipLine, 1, 3), "A gesture that may go with the line");
+  if (s === S.SCORE) {
+    add((ctx, pal) => box(ctx, 2, 4, 24, 10, pal.busy, pal.clipLine, 1, 3), "Where the clip would go");
+    add((ctx, pal) => box(ctx, 2, 4, 24, 10, null, pal.muted, 1, 3, [3, 2]), "No room, even squeezed to 70%");
+    add((ctx, pal) => seg(ctx, 14, 1, 14, 17, pal.hitLine, 2), "The middle of the word");
+    add((ctx, pal) => { ctx.fillStyle = pal.gone; ctx.fillRect(6, 1, 16, 16); }, "Taken by an earlier draw");
+  }
+  if (s === S.DRAW) add((ctx, pal) => { ctx.fillStyle = pal.clip; ctx.fillRect(1, 3, 26, 9); ctx.fillStyle = pal.accent; ctx.fillRect(9, 3, 9, 9); seg(ctx, 14, 2, 14, 13, pal.ink, 2); shape(ctx, [[10, 17], [18, 17], [14, 12]], pal.ink); }, "The random number, and what it picks");
+  if (s >= S.DRAW && ![S.CURVE, S.LIMIT, S.COUNT].includes(s)) add((ctx, pal) => { box(ctx, 1, 2, 26, 14, pal.clip, pal.clipLine, 1, 3); poly(ctx, [[1, 15], [7, 11], [12, 5], [17, 5], [22, 12], [27, 15]], pal.clipLine, 1.3); }, "A gesture and its curve");
+  if (s === S.OVERLAP) {
+    add((ctx, pal) => { box(ctx, 1, 2, 26, 14, pal.clip, null, 0, 3); ctx.fillStyle = pal.busy; ctx.fillRect(7, 2, 14, 14); box(ctx, 1, 2, 26, 14, null, pal.clipLine, 1, 3); }, "Dark: the part nothing may overlap");
+    add((ctx, pal) => { ctx.fillStyle = pal.warnSoft; ctx.fillRect(3, 2, 22, 14); ctx.fillStyle = pal.warn; ctx.fillRect(3, 2, 22, 3); ctx.fillRect(3, 13, 22, 3); }, "The pose is broken");
+    add((ctx, pal) => dot(ctx, 14, 9, 6, null, pal.warn, 2.5), "The joint or hand that is wrong");
+  }
+  if (s === S.CURVE) {
+    add((ctx, pal) => poly(ctx, [[2, 15], [10, 5], [18, 5], [26, 15]], pal.accent, 3), "The curve of the clip");
+    add((ctx, pal) => poly(ctx, [[2, 15], [10, 9], [18, 8], [26, 15]], pal.muted, 1), "One of the five points");
+    add((ctx, pal) => seg(ctx, 2, 9, 26, 9, pal.warn, 1.5, [6, 4]), "The limit");
+    add((ctx, pal) => dot(ctx, 14, 9, 5, pal.hitLine, pal.face, 1.5), "The top");
+  }
+  if (s === S.LIMIT) { add((ctx, pal) => { poly(ctx, [[1, 9], [27, 9]], pal.accent, 2.5); dot(ctx, 14, 9, 4, pal.accent); }, "Neighbours with a full stop"); add((ctx, pal) => { poly(ctx, [[1, 9], [27, 9]], pal.warn, 2.5, [7, 3]); ctx.fillStyle = pal.warn; ctx.fillRect(10, 5, 8, 8); }, "Lines with a broken pose"); }
+  if (s === S.TOP || s === S.VOICE) { add((ctx, pal) => { seg(ctx, 9, 1, 14, 11, pal.ok, 2); shape(ctx, [[9, 10], [19, 10], [14, 17]], pal.ok); }, "Strongest moment, within 0.25 s of the word"); add((ctx, pal) => { seg(ctx, 4, 1, 18, 11, pal.warn, 2, [4, 3]); shape(ctx, [[13, 10], [23, 10], [18, 17]], pal.warn); }, "Strongest moment, further off"); }
+  if (s === S.COUNT) { add((ctx, pal) => box(ctx, 2, 4, 24, 10, pal.accent, null, 0, 2), "The busiest gesture"); add((ctx, pal) => box(ctx, 2, 4, 24, 10, pal.busy, null, 0, 2), "Other gestures"); add((ctx, pal) => box(ctx, 2, 4, 24, 10, pal.fresh, pal.ok, 1, 2), "A new clip"); }
+  if (hasTime(s)) add((ctx, pal) => { seg(ctx, 14, 4, 14, 17, pal.ink, 1.5); shape(ctx, [[9, 1], [19, 1], [14, 7]], pal.ink); }, "The time shown. Drag it");
+  box_.append(lg);
+  const p = t => box_.append(el("p", t));
+  if (s === S.LINE) p("The talk gets the times of words and of single sounds from an analysis of text and recording. It doesn't say how it measures pitch.");
+  if (s === S.CONCEPT) p("From the talk: ME with me, I, myself and personally, and NOW with quickly, fast and today. Chop, Shrug and Open hand stand in two rows, because a gesture can belong to more than one concept.");
+  if (s === S.SCORE) p("The talk speaks of stretching. Here a clip is only ever squeezed, never drawn out, and it may start or end in the " + MARGIN + " s of silence around the line.");
+  if (s === S.DRAW) p("A word gets at most one gesture; that is a choice of this page. In this step no two gestures overlap, as in the talk's first version.");
+  if (s === S.CURVE) p("The talk describes “a simple scalar curve that represents the general motion of some of the important bones”. Which bones, and how they are joined, is this page's choice: both hands, both elbows and the face, and the largest distance.");
+  if (s === S.OVERLAP) p("A full stop means that every point is within " + STILL + " cm of its place at rest at some moment between the two strongest moments.");
+  if (s === S.LIMIT) p("A higher limit lets longer ends overlap. “Broken” is judged by this page's test only: arms that pass through each other aren't noticed.");
+  if (s === S.TOP) p("“Too late” is counted from the middle of the word to the top of the curve.");
+  if (s === S.VOICE) p("The second voice has its own pauses and lengths of words, drawn from the seed, and is then brought to the length you choose. In the game, too, gestures are chosen for one recording only, the English one.");
+  if (s === S.COUNT) p("The talk only says that a report like this told the team where “maybe we need more variations”. How many were added, and what they changed, isn't known.");
+  if (!P.inside) return;
+  box_.append(el("h3", "Inside"));
+  const at = q => q.c.name + " on " + quote(q.w) + ", " + q.t0.toFixed(2) + " to " + q.t1.toFixed(2) + " s" + (q.squeeze < 1 ? " (squeezed to " + Math.round(q.squeeze * 100) + "%)" : "");
+  if (s === S.LINE) p("Words (start, length, pitch): " + D.V.words.map(w => bare(w) + " " + w.t0.toFixed(2) + ", " + (w.t1 - w.t0).toFixed(2) + ", " + w.hz).join("; ") + ".");
+  if (s === S.CONCEPT) { p("Hits: " + D.hits.map(w => bare(w) + " → " + CONCEPTS[w.c].id).join("; ") + "."); p("Gestures and their concepts: " + CLIPS.map(c => c.name + ": " + c.for.join(", ")).join("; ") + "."); }
+  if (s === S.SCORE) { p("Speeds that are tried, and their fit: " + SPEEDS.map((v, i) => Math.round(v * 100) + "%: " + FIT[i]).join("; ") + "."); p("All scores of draw " + D.round + ": " + D.R.cands.map(q => bare(q.w) + " + " + q.c.name + " " + q.score.toFixed(2)).join("; ") + "."); }
+  if (s === S.DRAW) p("Draws: " + D.all.map(R => (R.n + 1) + ": number " + R.draw.toFixed(3) + " of a sum of " + R.total.toFixed(1) + (R.pick ? " → " + at(R.pick.p) : " → nothing fits")).join(". ") + ".");
+  if (s === S.CURVE) p("Tops of all clips: " + CLIPS.map(c => c.name + " " + cm(c.max) + " at " + pc(c.top) + (c.mark != null ? " (mark at " + pc(c.mark) + ")" : "")).join("; ") + ".");
+  if (s === S.OVERLAP) D.ways.forEach((G, i) => p(WAY_NAMES[i] + ": " + G.sorted.map(at).join("; ") + "."));
+  if (s === S.LIMIT) p("Limit: pairs with a full stop, broken lines, gestures. " + D.grid.map(g => g.limit + " cm: " + g.stops + " of " + g.joins + ", " + g.broken + ", " + g.n).join("; ") + "."), p("Pairs that break with both tops at once: " + PAIRS.bad.map(q => q[0].name + " + " + q[1].name).join("; ") + ".");
+  if (s === S.TOP) p("From the word to the top, if the clip starts with the word: " + D.late.map((q, i) => q.c.name + " " + sec(D.lateBy[i])).join("; ") + ".");
+  if (s === S.VOICE) p("Distance from the word, kept in seconds and stretched: " + D.kept.map((q, i) => q.c.name + " " + sec(D.offKept[i]) + ", " + sec(D.offFit[i])).join("; ") + ".");
+  if (s === S.COUNT) { p("Uses without new clips: " + [...D.N.base.uses].sort((a, b) => b[1] - a[1]).map(q => q[0].name + " " + q[1]).join("; ") + "."); if (P.add) p("With “one for each”: " + [...D.N.even.uses].sort((a, b) => b[1] - a[1]).map(q => q[0].name + " " + q[1]).join("; ") + "."); }
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and all settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+const NUMS = ["line", "round", "dens", "pitch", "limit", "marks", "voice", "add"];
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const int = (k, lo, hi, d) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? Math.round(clamp(n, lo, hi)) : d === undefined ? DEFAULTS[k] : d; };
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(int("step", 1, STEPS.length) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  for (const k of NUMS) state[k] = int(k, ...RANGE[k]);
+  state.clip = clipById(q.get("clip")) ? q.get("clip") : DEFAULTS.clip;
+  state.t = int("t", 0, 1000, null);        // absent: the moment that this step wants to show
+  state.inside = q.has("inside") ? q.get("inside") === "1" : DEFAULTS.inside;
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1 });
+  for (const k of NUMS) q.set(k, state[k]);
+  q.set("clip", state.clip);
+  if (state.t != null) q.set("t", state.t);
+  q.set("inside", state.inside ? 1 : 0);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function toStep(i) { i = clamp(i, state.lo, state.hi); if (i !== state.step) state.t = null; state.step = i; update(); }
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => toStep(i));
+    box_.appendChild(b);
+  });
+  for (let i = 0; i < LINES; i++) { const w = SCRIPT[i].split(" "), o = el("option", (i + 1) + ": " + w.slice(0, 3).join(" ") + " …"); o.value = i + 1; $("line").append(o); }
+  for (const c of CLIPS) { const o = el("option", c.name); o.value = c.id; $("clip").append(o); }
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (see demos/README.md): the picture, one row of steps, a caption, the step's key
+// controls, then "More" and the credit. The page builds it once from the full page's own elements.
+// ---------------------------------------------------------------------------
+const KEYS = [["line", "t"], ["line"], ["round", "pitch"], ["dens", "t"], ["clip", "t"], ["limit", "t"], ["limit"], ["marks", "t"], ["voice", "t"], ["add"]];
+const CREDIT = ["Paradis, GDC 2019", "(Assassin's Creed Odyssey)"];
+const LAY = { order: [], placed: -1 };
+const unitOf = id => $(id).closest("label, .ctl");
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]);
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm"> ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout(D) {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1](D) + "."), " " + STEPS[state.step][3](D));
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(unitOf);
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+let galleryTimer = 0, renderCount = 0, galleryFor = "";
+function drawGallery() {
+  const box_ = $("gallery"), key = [state.seed, state.line, state.dens, state.pitch, state.limit, state.marks, themeName()].join("|");
+  if (key === galleryFor) return;
+  galleryFor = key;
+  box_.textContent = "";
+  for (let k = 1; k <= 8; k++) {
+    const name = state.seed.slice(0, 37) + "-" + k, b = document.createElement("button"), cv = document.createElement("canvas"), D = drawMini(cv, { ...state, clock: null, seed: name });
+    const label = document.createElement("span");
+    label.textContent = "Seed “" + name + "” · " + plural(D.G.track.length, "gesture") + ", " + pc(D.G.cover) + " covered";
+    b.setAttribute("aria-label", "Open seed " + name + ", " + plural(D.G.track.length, "gesture"));
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = name; state.t = null; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+  }
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+let NOW = null;                          // what the last render was made from
+function describe(D) {
+  const P = D.P, names = G => G.sorted.map(q => q.c.name + " on " + bare(q.w)).join(", ");
+  return [
+    () => "A paper puppet with a cap says “" + SCRIPT[P.line - 1] + "” Below, the words on a time axis of " + sec(D.V.L) + ", with a pitch for each",
+    () => "The words of the line, with " + D.hits.map(w => bare(w) + " as " + CONCEPTS[w.c].id).join(", ") + ", and " + CONCEPTS.length + " concepts with their words and gestures",
+    () => "A table of " + D.R.cands.length + " pairs of word and gesture in draw " + D.round + ", with a bar on a time axis, fit, pitch and score",
+    () => plural(D.G.rounds.length, "draw") + " as bars with a marker, and the track: " + names(D.G) + ". The puppet at " + sec(D.t),
+    () => "The clip " + D.c.name + " at " + sec(D.t) + " of " + sec(D.c.d) + ", its curve with a top of " + cm(D.c.max) + ", and a limit of " + P.limit + " cm",
+    () => "Three puppets at " + sec(D.t) + " and three tracks. Never overlap: " + names(D.ways[0]) + ". Overlap freely: " + names(D.ways[1]) + "; " + breakText(D.ways[1]) + ". Below the limit: " + names(D.ways[2]) + "; " + breakText(D.ways[2]),
+    () => "Two curves over limits from 0 to 110 cm. At " + P.limit + " cm, " + D.at.stops + " of " + D.at.joins + " pairs have a full stop between them and " + D.at.broken + " of " + MANY + " lines have a broken pose",
+    () => "The same gestures twice: strongest moment on the word, and start on the word, " + sec(D.lateMean) + " late on average. Below, the curve of Chop with its top and its mark",
+    () => "The first voice of " + sec(D.V.L) + " and a second of " + sec(D.B.L) + ", with gestures kept in seconds, " + sec(D.meanKept) + " off on average, and stretched, " + sec(D.meanFit) + " off",
+    () => "How often each gesture is used in " + COUNT_LINES + " lines, with " + plural(P.add, "new clip") + ". The busiest has " + pc(D.N.report.share) + " of all uses",
+  ][P.step]();
+}
+const spanOf = D => D.to - D.from;
+function update(o) {
+  o = o || {};
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  if (!o.playing) stopPlaying();
+  const { D, ms } = draw(view, state, { narrow: state.narrow }), s = state.step; NOW = D;
+  if (hasTime(s)) { $("t").value = Math.round(D.share * 1000); $("tOut").textContent = D.t < 0.005 && D.t > -0.005 ? "0.0 s" : sec(D.t, 1).replace("−0.0", "0.0"); }
+  if (o.playing) { window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount }; return; }   // while it plays, only the picture changes
+  renderSide(D);
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + STEPS[s][1](D);
+  $("stepText").textContent = STEPS[s][2](D);
+  view.setAttribute("aria-label", describe(D) + ". Step " + (s + 1) + ": " + STEPS[s][1](D) + (state.inside ? ", with the inside shown" : ""));
+  view.classList.toggle("edit", hasTime(s));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s)); b.title = i === s ? STEPS[i][1](D) : STEPS[i][0];
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  $("line").value = String(state.line); $("clip").value = state.clip; $("marks").checked = !!state.marks; $("inside").checked = state.inside;
+  $("round").max = String(D.all ? D.all.length : RANGE.round[1]); $("round").value = String(D.round || state.round); $("roundOut").textContent = D.all ? D.round + " of " + D.all.length : String(state.round);
+  $("dens").value = state.dens; $("densOut").textContent = state.dens + "%";
+  $("pitch").value = state.pitch; $("pitchOut").textContent = "× " + state.pitch;
+  $("limit").value = state.limit; $("limitOut").textContent = state.limit + " cm";
+  $("voice").value = state.voice; $("voiceOut").textContent = state.voice + "%";
+  $("add").value = state.add; $("addOut").textContent = String(state.add);
+  unitOf("t").hidden = !hasTime(s);
+  $("budget").textContent = "Seed “" + state.seed + "” · line " + state.line + " · " + sec(D.V.L, 1) + " · " + plural(D.V.words.length, "word");
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout(D);
+  if (!o.dragging) writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 120);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+// ---- Playing: moves the time only while it runs, and never touches the address by itself -------------------
+let raf = 0, playFrom = 0, playStart = 0;
+function stopPlaying() { if (raf) cancelAnimationFrame(raf); raf = 0; state.clock = null; $("play").textContent = "▶ Play"; $("play").setAttribute("aria-pressed", "false"); }
+function startPlaying() {
+  playFrom = state.t == null || NOW.t > NOW.to - 0.3 ? NOW.from : NOW.t; playStart = 0;
+  $("play").textContent = "■ Stop"; $("play").setAttribute("aria-pressed", "true");
+  const tickOn = now => { if (!playStart) playStart = now; state.clock = playFrom + (now - playStart) / 1000; if (state.clock >= NOW.to) { update(); return; } raf = requestAnimationFrame(tickOn); update({ playing: true }); };
+  raf = requestAnimationFrame(tickOn);
+}
+
+function bind() {
+  const go = d => toStep(state.step + d);
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  const setSeed = text => { state.seed = text; state.t = null; update(); };
+  $("reroll").addEventListener("click", () => {
+    // A new seed name. Only this choice isn't seeded.
+    const words = ["amber", "birch", "cobalt", "dune", "ember", "fjord", "garnet", "harbor", "indigo", "juniper", "kelp", "lumen", "maple", "nectar", "onyx", "pebble", "quartz", "raven", "sable", "tundra"];
+    const r = crypto.getRandomValues(new Uint32Array(2));
+    setSeed(words[r[0] % words.length] + "-" + (r[1] % 1000));
+  });
+  $("seed").addEventListener("change", e => { setSeed(e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  for (const id of ["t", "round", "dens", "pitch", "limit", "voice", "add"]) $(id).addEventListener("input", e => { state[id] = parseInt(e.target.value, 10); update(); });
+  $("line").addEventListener("change", e => { state.line = parseInt(e.target.value, 10) || 1; state.t = null; update(); });
+  $("clip").addEventListener("change", e => { state.clip = e.target.value; state.t = null; update(); });
+  $("marks").addEventListener("change", e => { state.marks = e.target.checked ? 1 : 0; update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  // Stop keeps the moment at which it was pressed.
+  $("play").addEventListener("click", () => { if (raf) { state.t = Math.round(NOW.share * 1000); update(); } else startPlaying(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this line"; }, 1500);
+  });
+  // The picture: click or drag on a time axis to move the time.
+  let drag = null;
+  const spot = e => { const r = view.getBoundingClientRect(); return [(e.clientX - r.left) * view.width / r.width, (e.clientY - r.top) * view.height / r.height]; };
+  const scrub = x => { state.t = Math.round(clamp((x - drag.x0) / (drag.x1 - drag.x0), 0, 1) * 1000); update({ dragging: true }); };
+  view.addEventListener("pointerdown", e => {
+    if (!hasTime(state.step)) return;
+    const [x, y] = spot(e); drag = HITS.find(h => x >= h.x0 - 4 && x <= h.x1 + 4 && y >= h.y0) || null; if (!drag) return;
+    try { view.setPointerCapture(e.pointerId); } catch { /* not every pointer can be captured */ }
+    scrub(x);
+  });
+  view.addEventListener("pointermove", e => { if (drag) scrub(spot(e)[0]); });
+  const drop = () => { if (drag) { drag = null; update(); } };
+  view.addEventListener("pointerup", drop); view.addEventListener("pointercancel", drop);
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && raf) update(); });
+  darkQuery.addEventListener("change", () => update());
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
