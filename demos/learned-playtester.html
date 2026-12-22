@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A test player that learned from players: predicting how hard a level is, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 3.4em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
+  .legend + p { margin-top: 10px; }
+  .gallery { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  @media (max-width: 620px) { .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>A test player that learned from players</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    How hard is a new level, before anyone has played it? The makers of Candy Crush Saga trained a bot on the moves of real players, let it play each new level many times, and translated its success rate into the players' rate.
+    Their paper, <a href="https://gwern.net/doc/reinforcement-learning/imitation-learning/2018-gudmundsson.pdf">Human-Like Playtesting with Deep Learning</a> (Gudmundsson and others, King, 2018), describes the method.
+    This page runs the same steps in small, on a matching game of its own with things from a beach.
+    <strong>The players are simulated, because real records aren't public, so the results say nothing about the players of the real game.</strong>
+    Click through the steps, change the crowd, and see when the prediction fails.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="440" role="img" aria-label="A bot that learned from simulated players tests levels of a small matching game"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this state</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed (any text)</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label><span class="lx">Level, 1 to 100 (steps 1 to 4, 6 and 7; in steps 5 and 10 it changes the example)</span><span class="ls">Level</span> <output id="levelOut"></output>
+      <input type="range" id="level" min="1" max="100" step="1">
+    </label>
+    <label><span class="lx">Attempt, 1 to 20 (steps 1 to 4 and 6)</span><span class="ls">Attempt</span> <output id="kOut"></output>
+      <input type="range" id="k" min="1" max="20" step="1">
+    </label>
+    <label><span class="lx">Move of the attempt (steps 1 to 4 and 6; in step 5, which test move)</span><span class="ls">Move</span> <output id="nOut"></output>
+      <input type="range" id="n" min="1" max="25" step="1">
+    </label>
+    <label><span class="lx">Crowd: how much the simulated players overlook (from step 4)</span><span class="ls">Crowd</span>
+      <select id="crowd" aria-label="Crowd">
+        <option value="0">Careless players</option>
+        <option value="1">Mixed players</option>
+        <option value="2">Careful players</option>
+      </select>
+    </label>
+    <label><span class="lx">Training: moves shown to the model (from step 5)</span><span class="ls">Training</span> <output id="trainOut"></output>
+      <input type="range" id="train" min="0" max="7" step="1">
+    </label>
+    <label><span class="lx">Attempts of a bot per level (from step 7)</span><span class="ls">Attempts</span> <output id="attOut"></output>
+      <input type="range" id="att" min="0" max="3" step="1">
+    </label>
+    <label><span class="lx">The other bot (steps 9 and 10; looking ahead stops at 100 attempts)</span><span class="ls">Other bot</span>
+      <select id="other" aria-label="The other bot">
+        <option value="look1">Looks ahead, 1 try</option>
+        <option value="look4">Looks ahead, 4 tries</option>
+        <option value="random">Plays at random</option>
+        <option value="draw">Trained, draws moves</option>
+      </select>
+    </label>
+    <label><span class="lx">The new piece (step 10): what is done again</span><span class="ls">Do again</span>
+      <select id="viewSel" aria-label="What is done again for the new piece">
+        <option value="0">Nothing</option>
+        <option value="1">The training</option>
+        <option value="2">Training and curve</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (habits, probabilities, weights, rates and bands as numbers)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>What is the paper's and what is this page's.</strong> The order of the steps is the paper's: layers, numbered moves, a model that predicts the player's move, a bot that makes the most likely one, many attempts, a binomial regression with a random amount per level, and a test on later levels.
+    Everything is much smaller here: 6 × 6 cells and not 9 × 9, one kind of goal, no special pieces, 6,000 recorded moves for training and not about 10 million, 60 released and 40 later levels and not 800 and 200.
+    Three things are simpler too. The model is one layer of weights and is told which cells a swap lines up, which a deep network can find by itself. The regression has no features of the level. And the bot that looks ahead tries every legal swap 1, 4 or (in step 6) 20 times with one random move after it, where the paper's Monte Carlo tree search builds a tree with 200 simulations per move.
+    The paper always plays the most likely move, and names drawing moves by their probabilities as future work; the setting “Trained, draws moves” tries that. This crowd chooses with a random part of its own, which suits that bot, so its small errors here say little about real players.
+  </div>
+  <div class="note" data-full-only>
+    <strong>Not only this seed.</strong> These counts were made once and written here by hand; everything in the steps is counted while you watch. Over 20 seeds (s1 to s20) with the settings of the start, the trained bot misses the crowd's rate on the 40 later levels by 6.4 points on average, and the bot that looks ahead with 1 try by 6.2; the trained one is closer on 11 seeds and the other on 9. The random bot misses by 8.7. Here a stronger bot is not a better guide: with 4 tries the one that looks ahead wins 81% of its attempts and not 68%, and misses by 7.9 (12 seeds).
+    With 12 seeds each, the trained bot is closer than the one that looks ahead on 11 with careful players, and on 3 with careless players, whose moves are harder to predict. On the 30 levels with crabs the old bot misses by 9.6 points over the 20 seeds, and training it again brings that down on every seed, to 6.6.
+    The pages on <a href="../examples/candy-crush-saga/">Candy Crush Saga</a> and <a href="../specific/puzzles/">puzzles</a> have the evidence for each step and the rules on measuring difficulty.
+  </div>
+
+  <h2 data-full-only>The same level number of eight more seeds</h2>
+  <p class="lede" data-full-only>Another seed makes other levels, other players, another training set and other chance numbers. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://gwern.net/doc/reinforcement-learning/imitation-learning/2018-gudmundsson.pdf" target="_blank" rel="noopener">Gudmundsson et al., 2018</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="learned-playtester.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Source:
+      <a href="https://gwern.net/doc/reinforcement-learning/imitation-learning/2018-gudmundsson.pdf">Human-Like Playtesting with Deep Learning</a>
+      (Stefan Freyr Gudmundsson and others, IEEE Conference on Computational Intelligence and Games, 2018; a copy on gwern.net; Developer), for the board as binary layers (80 for items, 20 for objectives, one for legal moves and one of ones),
+      for the moves numbered by the inner edges of a 9 × 9 board (144), for training a network on the recorded moves of players and letting it make the most likely move, for 100 and 1,000 attempts per level,
+      for the binomial regression from a bot's success rate to the players', fitted on 800 levels and tested on the 200 that follow, with a 95% prediction band made by simulation, for the mean absolute error and the share of levels outside the band as measures, for its Table II,
+      and for the statement that the network and the regression must be trained again when new elements come into the game, which the paper did not do.
+      The game with things from a beach, its levels, the simulated players and their habits, the small model, the bot that looks ahead, the crab and every number counted on this page are this page's own.
+      The code here is a new implementation written from the paper's description; no code, level or text is copied from it or from the game. Candy Crush Saga is a game by King; this page has no connection with it.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ==== engine: everything that is computed, with no drawing in it ====
+// ---------------------------------------------------------------------------
+// The game: 6 x 6 cells, four to six kinds of pieces, some marked cells, a limit on moves. A swap must line up three.
+// ---------------------------------------------------------------------------
+const N = 6, CELLS = N * N, EDGES = 2 * N * (N - 1), CRAB = 8;      // a crab is the new element of step 10
+const KINDS = ["pebble", "shell", "star", "glass", "urchin", "leaf"];
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const rowOf = i => Math.floor(i / N), colOf = i => i % N;
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mix(a, b) {                   // one number from two, for the seed of a level, a player or an attempt
+  let h = Math.imul(a ^ ((b + 0x9E3779B9) | 0), 0x85EBCA6B);
+  h ^= h >>> 13; h = Math.imul(h, 0xC2B2AE35);
+  return (h ^ (h >>> 16)) | 0;
+}
+let rs = 0;                            // the state of this page's generator (mulberry32); every play sets it from the seed first
+function rnd() {
+  rs = (rs + 0x6D2B79F5) | 0;
+  let t = Math.imul(rs ^ (rs >>> 15), 1 | rs);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+function below(n) {                     // a whole number from 0 to n - 1, for the pieces that fall
+  rs = (rs + 0x6D2B79F5) | 0;
+  let t = Math.imul(rs ^ (rs >>> 15), 1 | rs);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return (((t ^ (t >>> 14)) >>> 16) * n) >>> 16;
+}
+const gumbel = () => -Math.log(-Math.log(rnd() * 0.999998 + 1e-6));
+const normal = () => Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(2 * Math.PI * rnd());
+
+// The moves: edge e joins the cells EA[e] and EB[e]. First the edges between cells side by side, then those between cells one above the other.
+const EA = new Int32Array(EDGES), EB = new Int32Array(EDGES);
+{
+  let e = 0;
+  for (let r = 0; r < N; r++) for (let c = 0; c < N - 1; c++) { EA[e] = r * N + c; EB[e++] = r * N + c + 1; }
+  for (let r = 0; r < N - 1; r++) for (let c = 0; c < N; c++) { EA[e] = r * N + c; EB[e++] = r * N + c + N; }
+}
+// For a piece that goes from cell s to cell t: the pairs of cells that must both hold its kind to make three in line.
+function linePairs(s, t) {
+  const out = [], r = rowOf(t), c = colOf(t);
+  for (const [r1, c1, r2, c2] of [[0, -2, 0, -1], [0, -1, 0, 1], [0, 1, 0, 2], [-2, 0, -1, 0], [-1, 0, 1, 0], [1, 0, 2, 0]]) {
+    const ok = (a, b) => r + a >= 0 && r + a < N && c + b >= 0 && c + b < N;
+    if (!ok(r1, c1) || !ok(r2, c2)) continue;
+    const a = (r + r1) * N + c + c1, b = (r + r2) * N + c + c2;
+    if (a !== s && b !== s) out.push(a, b);
+  }
+  return Int32Array.from(out);
+}
+const TO_B = [], TO_A = [];
+for (let e = 0; e < EDGES; e++) { TO_B.push(linePairs(EA[e], EB[e])); TO_A.push(linePairs(EB[e], EA[e])); }
+// The same pairs in one list, 24 places for each move, for speed: first those for the piece of EA[e], then those for the piece of EB[e]. Empty places point at cell CELLS, which holds nothing.
+const FLAT = new Int32Array(24 * EDGES).fill(CELLS);
+for (let e = 0; e < EDGES; e++) { FLAT.set(TO_B[e], 24 * e); FLAT.set(TO_A[e], 24 * e + 12); }
+const COUNT = Int32Array.from({ length: 2 * EDGES }, (_, i) => (i % 2 ? TO_A : TO_B)[i >> 1].length);
+function legal(g, e) {
+  const a = g[EA[e]], b = g[EB[e]];
+  if (a === b || a >= CRAB || b >= CRAB) return false;
+  let i = 24 * e, end = i + COUNT[2 * e];
+  for (; i < end; i += 2) if (g[FLAT[i]] === a && g[FLAT[i + 1]] === a) return true;
+  for (i = 24 * e + 12, end = i + COUNT[2 * e + 1]; i < end; i += 2) if (g[FLAT[i]] === b && g[FLAT[i + 1]] === b) return true;
+  return false;
+}
+const LM = new Int32Array(EDGES);      // the legal moves of the last board asked for
+function listLegal(g) { let n = 0; for (let e = 0; e < EDGES; e++) if (legal(g, e)) LM[n++] = e; return n; }
+function anyLegal(g) { for (let e = 0; e < EDGES; e++) if (legal(g, e)) return true; return false; }
+const BESIDE = Array.from({ length: CELLS }, (_, i) => [[-1, 0], [1, 0], [0, -1], [0, 1]].map(([a, b]) => [rowOf(i) + a, colOf(i) + b]).filter(([r, c]) => r >= 0 && c >= 0 && r < N && c < N).map(([r, c]) => r * N + c));
+
+const hit = new Uint8Array(CELLS), GOT = { marks: 0, crabs: 0, pieces: 0, waves: 0 };
+let colMask = 0, low = 0, crabsOn = false, TAG = null;                        // TAG, when set, follows which pieces are new
+const TOUCH = Array.from(EA, (a, e) => (1 << rowOf(a)) | (1 << rowOf(EB[e])) | (1 << (N + colOf(a))) | (1 << (N + colOf(EB[e]))));      // the rows and columns that a swap changes
+function findMatches(g, where) {       // marks every cell of a line of three or more in `hit`, in the rows and columns named in the mask `where`; written out for speed, because the bots call it millions of times
+  colMask = 0; low = 0;
+  for (let l = 0; l < 2 * N; l++) if ((where >> l) & 1) {      // a line of three in a row of six always covers cell 2 or cell 3
+    const d = l < N ? 1 : N, o = l < N ? l * N : l - N, p = g[o + 2 * d], q = g[o + 3 * d];
+    if (p === q) {
+      if (p >= CRAB) continue;
+      if (g[o + d] === p) { line(o + d, d, 3); if (g[o] === p) line(o, d, 1); }
+      if (g[o + 4 * d] === p) { line(o + 2 * d, d, 3); if (g[o + 5 * d] === p) line(o + 5 * d, d, 1); }
+    } else {
+      if (p < CRAB && g[o + d] === p && g[o] === p) line(o, d, 3);
+      if (q < CRAB && g[o + 4 * d] === q && g[o + 5 * d] === q) line(o + 3 * d, d, 3);
+    }
+  }
+  return colMask;
+}
+function line(from, d, n) { for (let i = 0; i < n; i++, from += d) { hit[from] = 1; colMask |= 1 << (from % N); if (from > low) low = from; } }
+function settle(g, m, K, where) {      // matches go, pieces fall, random new ones fill the gaps, until nothing lines up
+  GOT.marks = GOT.crabs = GOT.pieces = GOT.waves = 0;
+  while (findMatches(g, where)) {
+    GOT.waves++;
+    if (crabsOn) for (let i = 0; i < CELLS; i++) if (g[i] === CRAB) for (const j of BESIDE[i]) if (hit[j] === 1) { hit[i] = 2; GOT.crabs++; colMask |= 1 << (i % N); if (i > low) low = i; break; }
+    const bottom = (low / N) | 0;
+    where = (colMask << N) | ((2 << bottom) - 1);      // only columns with a gap and the rows down to the lowest gap can hold new lines
+    for (let c = 0; c < N; c++) if ((colMask >> c) & 1) {
+      let w = bottom * N + c;
+      for (let i = w; i >= 0; i -= N) {
+        if (hit[i]) {
+          if (hit[i] === 1) { GOT.pieces++; if (m[i]) { m[i] = 0; GOT.marks++; } }
+          hit[i] = 0;
+        } else { if (w !== i) { g[w] = g[i]; if (TAG) TAG[w] = TAG[i]; } w -= N; }
+      }
+      for (; w >= 0; w -= N) { g[w] = below(K); if (TAG) TAG[w] = 1; }
+    }
+  }
+}
+function swap(g, e) { const a = EA[e], b = EB[e], t = g[a]; g[a] = g[b]; g[b] = t; }
+function freshPieces(g, K) {           // new pieces everywhere (crabs stay): no line yet, and at least one legal move
+  let guard = 0;
+  do {
+    for (let i = 0; i < CELLS; i++) if (g[i] !== CRAB) {
+      let k, t = 0;
+      do { k = Math.floor(rnd() * K); t++; } while (t < 30 && ((i % N > 1 && g[i - 1] === k && g[i - 2] === k) || (i >= 2 * N && g[i - N] === k && g[i - 2 * N] === k)));
+      g[i] = k;
+    }
+  } while (!anyLegal(g) && ++guard < 60);
+}
+
+// The levels. 1 to 60 are released, 61 to 100 come later, and 101 to 160 have crabs (the first 30 of them are released too).
+const RELEASED = 60, LATER = 40, CRAB_OLD = 30, CRAB_NEW = 30, PLAIN = RELEASED + LATER;
+const span = (a, n) => Array.from({ length: n }, (_, i) => a + i);
+const IDS = { released: span(1, RELEASED), later: span(RELEASED + 1, LATER), crabOld: span(PLAIN + 1, CRAB_OLD), crabNew: span(PLAIN + CRAB_OLD + 1, CRAB_NEW) };
+const PATTERNS = ["a patch", "the rim", "rows", "columns", "scattered"];
+function makeLevel(H, id) {
+  rs = mix(H ^ 0x1e7e1, id);
+  const K = rnd() < 0.6 ? 5 : rnd() < 0.5 ? 4 : 6, pattern = Math.floor(rnd() * 5), marks = 4 + Math.floor(rnd() * 13);
+  const r0 = rnd() * N, c0 = rnd() * N, order = [];
+  for (let i = 0; i < CELLS; i++) {
+    const r = rowOf(i), c = colOf(i), d = [Math.hypot(r - r0, c - c0), Math.min(r, c, N - 1 - r, N - 1 - c), Math.abs(r - r0), Math.abs(c - c0), 0][pattern];
+    order.push([d + rnd() * (pattern === 4 ? 9 : 0.9), i]);
+  }
+  order.sort((a, b) => a[0] - b[0]);
+  const m0 = new Uint8Array(CELLS), g0 = new Int8Array(CELLS);
+  for (let i = 0; i < marks; i++) m0[order[i][1]] = 1;
+  const crabs = id > PLAIN ? 3 + Math.floor(rnd() * 4) : 0;
+  const moves = clamp(Math.round(((marks + crabs) * (K === 4 ? 0.75 : K === 5 ? 1.05 : 1.35) + 2) * (0.85 + 0.85 * rnd())), 5, 25);
+  for (let i = 0; i < crabs;) { const c = Math.floor(rnd() * CELLS); if (g0[c] !== CRAB) { g0[c] = CRAB; i++; } }
+  freshPieces(g0, K);
+  return { id, K, pattern, marks, crabs, moves, m0, g0 };
+}
+
+// What a swap lines up directly: pieces, marked cells under them, crabs beside them.
+const DIR = { n: 0, marks: 0, crabs: 0, cells: new Int32Array(16) }, seen = new Uint8Array(CELLS);
+function direct(g, m, e) {
+  const cells = DIR.cells; let n = 0;
+  for (let side = 0; side < 2; side++) {
+    const t = side ? EA[e] : EB[e], k = side ? g[EB[e]] : g[EA[e]], pairs = side ? TO_A[e] : TO_B[e]; let on = false;
+    for (let i = 0; i < pairs.length; i += 2) if (g[pairs[i]] === k && g[pairs[i + 1]] === k) {
+      on = true;
+      for (let j = i; j < i + 2; j++) if (!seen[pairs[j]]) { seen[pairs[j]] = 1; cells[n++] = pairs[j]; }
+    }
+    if (on && !seen[t]) { seen[t] = 1; cells[n++] = t; }
+  }
+  DIR.n = n; DIR.marks = DIR.crabs = 0;
+  for (let i = 0; i < n; i++) DIR.marks += m[cells[i]];
+  if (crabsOn) {
+    for (let i = 0; i < n; i++) for (const q of BESIDE[cells[i]]) if (g[q] === CRAB && !seen[q]) { seen[q] = 2; DIR.crabs++; }
+    for (let i = 0; i < n; i++) for (const q of BESIDE[cells[i]]) if (seen[q] === 2) seen[q] = 0;
+  }
+  for (let i = 0; i < n; i++) seen[cells[i]] = 0;
+}
+
+// ---------------------------------------------------------------------------
+// The crowd: simulated players of this page's own, each with habits of their own.
+// ---------------------------------------------------------------------------
+const CROWDS = [
+  { name: "careless", care: [0.45, 0.5], whim: 0.7, floor: 0.25 },
+  { name: "mixed", care: [0.7, 0.3], whim: 0.4, floor: 0.5 },
+  { name: "careful", care: [0.85, 0.15], whim: 0.2, floor: 0.8 },
+];
+const ME = { care: 0, big: 0, goal: 0, crab: 0, r: 0, c: 0, reach: 0, whim: 0, floor: 0 };      // the habits of the player whose turn it is
+function person(seed, crowd) {
+  const C = CROWDS[crowd];
+  rs = seed;
+  ME.care = C.care[0] + C.care[1] * rnd();       // the share of moves they notice where they look first
+  ME.big = 0.2 + 1.3 * rnd();                    // how much they like each piece beyond three
+  ME.goal = 0.5 + 2.5 * rnd();                   // how much they like each marked cell
+  ME.crab = 0.5 + 2.5 * rnd();                   // and each crab, once there are any
+  ME.r = 0.5 + 3 * rnd(); ME.c = 0.5 + 4 * rnd(); ME.reach = 1.5 + 2 * rnd();      // where they look first, and how far round it
+  ME.whim = C.whim; ME.floor = C.floor;
+}
+function crowdPick(g, m, nl) {         // needs listLegal(g) first
+  let best = -1e9, pick = -1;
+  for (let j = 0; j < nl; j++) {
+    const e = LM[j], dr = (rowOf(EA[e]) + rowOf(EB[e])) / 2 - ME.r, dc = (colOf(EA[e]) + colOf(EB[e])) / 2 - ME.c;
+    if (rnd() > ME.care * (ME.floor + (1 - ME.floor) * Math.exp(-(dr * dr + dc * dc) / (2 * ME.reach * ME.reach)))) continue;      // overlooked
+    direct(g, m, e);
+    const v = ME.big * (DIR.n - 3) + ME.goal * DIR.marks + ME.crab * DIR.crabs + ME.whim * gumbel();
+    if (v > best) { best = v; pick = e; }
+  }
+  return pick < 0 ? LM[Math.floor(rnd() * nl)] : pick;
+}
+
+// ---------------------------------------------------------------------------
+// The model: one layer of weights and a softmax over the legal moves. For every place where a swapped piece lands in a
+// line, it reads a window of 5 x 5 cells in five pattern layers; one more weight belongs to the edge itself.
+// ---------------------------------------------------------------------------
+const WIN = 25, WINDOWS = 5, WEIGHTS = WINDOWS * WIN + EDGES;
+const WINDOW_NAMES = ["lined up", "lined up, on a marked cell", "same kind, not lined up", "marked, not lined up", "crab"];
+const AROUND = Array.from({ length: CELLS }, (_, t) => Int32Array.from({ length: WIN }, (_, w) => { const r = rowOf(t) + Math.floor(w / 5) - 2, c = colOf(t) + w % 5 - 2; return r >= 0 && c >= 0 && r < N && c < N ? r * N + c : -1; }));
+const FEAT = new Int32Array(256), inLine = new Uint8Array(CELLS);
+function features(g, m, e) {           // the numbers of the weights that a move switches on
+  let n = 0;
+  for (let side = 0; side < 2; side++) {
+    const s = side ? EB[e] : EA[e], t = side ? EA[e] : EB[e], k = g[s], pairs = side ? TO_A[e] : TO_B[e];
+    let on = false;
+    for (let i = 0; i < pairs.length; i += 2) if (g[pairs[i]] === k && g[pairs[i + 1]] === k) { on = true; inLine[pairs[i]] = inLine[pairs[i + 1]] = 1; }
+    if (!on) continue;
+    inLine[t] = 1;
+    const cells = AROUND[t];
+    for (let w = 0; w < WIN; w++) {
+      const c = cells[w]; if (c < 0) continue;
+      if (inLine[c]) { inLine[c] = 0; if (c !== t) FEAT[n++] = w; if (m[c]) FEAT[n++] = WIN + w; continue; }
+      if (g[c] === k && c !== s) FEAT[n++] = 2 * WIN + w;
+      if (m[c]) FEAT[n++] = 3 * WIN + w;
+      if (g[c] === CRAB) FEAT[n++] = 4 * WIN + w;
+    }
+  }
+  FEAT[n++] = WINDOWS * WIN + e;
+  return n;
+}
+const SCORE = new Float64Array(EDGES);
+function modelPick(w, g, m, nl) {      // scores every legal move; returns the one with the highest score, and so the highest probability
+  let best = -1e9, pick = -1;
+  for (let j = 0; j < nl; j++) {
+    const n = features(g, m, LM[j]); let v = 0;
+    for (let i = 0; i < n; i++) v += w[FEAT[i]];
+    SCORE[j] = v; if (v > best) { best = v; pick = j; }
+  }
+  return pick;
+}
+function softmax(nl) {                 // SCORE to probabilities, in place
+  let top = -1e9, Z = 0;
+  for (let j = 0; j < nl; j++) top = Math.max(top, SCORE[j]);
+  for (let j = 0; j < nl; j++) Z += SCORE[j] = Math.exp(SCORE[j] - top);
+  for (let j = 0; j < nl; j++) SCORE[j] /= Z;
+}
+// Recorded moves, packed for training: the switched-on weights of every legal move, and which one the player made.
+function pack(records) {
+  const f = [], fs = [0], ms = [0], pick = [];
+  for (const { g, m, e } of records) {
+    const nl = listLegal(g);
+    for (let j = 0; j < nl; j++) { const n = features(g, m, LM[j]); for (let i = 0; i < n; i++) f.push(FEAT[i]); fs.push(f.length); if (LM[j] === e) pick.push(j); }
+    ms.push(fs.length - 1);
+  }
+  return { n: records.length, f: Int32Array.from(f), fs: Int32Array.from(fs), ms: Int32Array.from(ms), pick: Int32Array.from(pick) };
+}
+function scoreSample(d, w, s) {        // fills SCORE for sample s, returns the index of the best move
+  const a = d.ms[s], b = d.ms[s + 1]; let best = -1e9, at = 0;
+  for (let j = a; j < b; j++) { let v = 0; for (let i = d.fs[j]; i < d.fs[j + 1]; i++) v += w[d.f[i]]; SCORE[j - a] = v; if (v > best) { best = v; at = j - a; } }
+  return at;
+}
+const rightShare = (d, w) => { let ok = 0; for (let s = 0; s < d.n; s++) if (scoreSample(d, w, s) === d.pick[s]) ok++; return ok / d.n; };
+const guessShare = d => { let v = 0; for (let s = 0; s < d.n; s++) v += 1 / (d.ms[s + 1] - d.ms[s]); return v / d.n; };
+// The training stops at these numbers of passes over the recorded moves, and each stop keeps its weights.
+const STOPS = [0, 1 / 240, 1 / 60, 1 / 15, 1 / 4, 1, 3, 12], PASSES = STOPS[STOPS.length - 1], RATE = 0.05;
+function trainPart(d, w, order, from, to, pass) {      // stochastic gradient descent: after each recorded move, its probability goes up a little
+  const lr = RATE / (1 + pass * 0.5);
+  for (let q = from; q < to; q++) {
+    const s = order[q], a = d.ms[s], nl = d.ms[s + 1] - a;
+    scoreSample(d, w, s); softmax(nl);
+    for (let j = 0; j < nl; j++) { const step = lr * ((j === d.pick[s] ? 1 : 0) - SCORE[j]); for (let i = d.fs[a + j]; i < d.fs[a + j + 1]; i++) w[d.f[i]] += step; }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// A bot that isn't trained: it tries every legal move, with one random move after it, once or several times over.
+// ---------------------------------------------------------------------------
+const DEPTH = 2, g2 = new Int8Array(CELLS), m2 = new Uint8Array(CELLS), mine = new Int32Array(EDGES);
+function lookPick(g, m, K, left, movesLeft, nl, sims) {
+  let best = -1, pick = -1;
+  for (let j = 0; j < nl; j++) mine[j] = LM[j];
+  for (let j = 0; j < nl; j++) {
+    let v = 0;
+    for (let s = 0; s < sims; s++) {
+      g2.set(g); m2.set(m); swap(g2, mine[j]); settle(g2, m2, K, TOUCH[mine[j]]);
+      let got = GOT.marks + GOT.crabs, d = 1;
+      while (got < left && d < DEPTH && d < movesLeft) {
+        let e, t = 0; do e = below(EDGES); while (!legal(g2, e) && ++t < 200);
+        if (t >= 200) break;
+        swap(g2, e); settle(g2, m2, K, TOUCH[e]); got += GOT.marks + GOT.crabs; d++;
+      }
+      v += got + (got >= left ? 3 + DEPTH - d : 0);      // what it cleared, and more for a win, the earlier the better
+    }
+    if (v > best) { best = v; pick = j; }
+  }
+  return pick;
+}
+
+// One attempt. Returns the number of moves used if it is won, 0 if it is lost.
+const BOTS = { crowd: 0, bot: 1, draw: 2, look: 3, random: 4 };
+const G = new Int8Array(CELLS), M = new Uint8Array(CELLS);
+function attempt(L, seed, who, o, see) {
+  if (who === BOTS.crowd) person(o.person == null ? mix(seed, 77) : o.person, o.crowd);
+  rs = seed; crabsOn = L.crabs > 0;
+  G.set(L.g0); M.set(L.m0);
+  let left = L.marks + L.crabs, used = 0;
+  while (used < L.moves) {
+    const nl = listLegal(G);
+    if (!nl) { freshPieces(G, L.K); if (!anyLegal(G)) break; continue; }      // stuck: new pieces, at no cost
+    let j = -1, e = -1;
+    if (who === BOTS.crowd) e = crowdPick(G, M, nl);
+    else if (who === BOTS.bot) j = modelPick(o.w, G, M, nl);
+    else if (who === BOTS.draw) { modelPick(o.w, G, M, nl); softmax(nl); let u = rnd(); j = 0; while (j < nl - 1 && (u -= SCORE[j]) > 0) j++; }
+    else if (who === BOTS.look) j = lookPick(G, M, L.K, left, L.moves - used, nl, o.sims);
+    else j = Math.floor(rnd() * nl);
+    if (j >= 0) e = who === BOTS.look ? mine[j] : LM[j];
+    if (see) see(G, M, nl, e, used, left);
+    swap(G, e); settle(G, M, L.K, TOUCH[e]); used++; left -= GOT.marks + GOT.crabs;
+    if (left <= 0) return used;
+  }
+  return 0;
+}
+
+// ---------------------------------------------------------------------------
+// The regression: logit(crowd's rate) = b0 + b1 f(bot's rate) + a random amount per level, fitted on known levels.
+// ---------------------------------------------------------------------------
+const expit = x => 1 / (1 + Math.exp(-x));
+const toX = (rate, n) => Math.log((rate * n + 0.5) / (n - rate * n + 0.5));      // f: the logit, kept finite at 0 and 100%
+function fitCurve(xs, ys, n) {         // rounds of weighted least squares, each with the levels' own amounts u; s2, the variance of these amounts, from the leftover spread
+  let b0 = 0, b1 = 0, s2 = 0.1, v00 = 0, v01 = 0, v11 = 0;
+  const u = xs.map(() => 0);
+  for (let it = 0; it < 80; it++) {
+    let S = 0, Sx = 0, Sxx = 0, Sz = 0, Sxz = 0, Q = 0, dQ = 0; const w = [], z = [];
+    xs.forEach((x, i) => {
+      const eta = clamp(b0 + b1 * x + u[i], -7, 7), p = expit(eta), v = p * (1 - p);
+      w[i] = 1 / (1 / (n * v) + s2); z[i] = eta + (ys[i] - p) / v;
+      S += w[i]; Sx += w[i] * x; Sxx += w[i] * x * x; Sz += w[i] * z[i]; Sxz += w[i] * x * z[i];
+    });
+    const det = S * Sxx - Sx * Sx;
+    if (det < 1e-6) { b1 = 0; b0 = Sz / S; v00 = 1 / S; v01 = v11 = 0; }      // the bot does the same on every level: no slope to find
+    else { b0 = (Sxx * Sz - Sx * Sxz) / det; b1 = (S * Sxz - Sx * Sz) / det; v00 = Sxx / det; v01 = -Sx / det; v11 = S / det; }
+    xs.forEach((x, i) => { const r = z[i] - b0 - b1 * x; u[i] = s2 * w[i] * r; Q += w[i] * r * r; dQ += w[i] * w[i] * r * r; });
+    s2 = clamp(s2 + (Q - (xs.length - 2)) / Math.max(dQ, 1e-9), 0, 25);
+  }
+  return { b0, b1, s2, v00, v01, v11, n };
+}
+const DRAWS = 1000;
+function bandNoise(H) { rs = H ^ 0xba2d; return Float64Array.from({ length: 2 * DRAWS }, normal); }
+function predict(F, x, noise) {        // the predicted rate, and a band from 1,000 simulated levels: line, level and counting all uncertain
+  const eta = F.b0 + F.b1 * x, sd = Math.sqrt(Math.max(0, F.v00 + 2 * F.v01 * x + F.v11 * x * x) + F.s2), a = new Float64Array(DRAWS);
+  for (let i = 0; i < DRAWS; i++) { const p = expit(eta + sd * noise[2 * i]); a[i] = clamp(p + Math.sqrt(p * (1 - p) / F.n) * noise[2 * i + 1], 0, 1); }
+  a.sort();
+  return { mid: expit(eta), lo: a[Math.round(DRAWS * 0.025)], hi: a[Math.round(DRAWS * 0.975) - 1] };
+}
+
+// ---------------------------------------------------------------------------
+// The lab of one seed and one crowd: everything that is counted, kept so that it is computed once. The work is a list
+// of jobs, each a generator that can stop between attempts, so the page can show its progress. The results don't
+// depend on where it stops.
+// ---------------------------------------------------------------------------
+const PLAYERS = 200, REC_TRAIN = 100, REC_TEST = 20, TOP_BOARDS = 200, TOP_PLAYERS = 200, MANY = 1000;
+const OTHERS = [
+  { key: "look1", who: BOTS.look, sims: 1, cost: 3, trained: false, name: "Looks ahead, 1 try a move", short: "Looks ahead" },
+  { key: "look4", who: BOTS.look, sims: 4, cost: 12, trained: false, name: "Looks ahead, 4 tries a move", short: "Looks ahead" },
+  { key: "random", who: BOTS.random, sims: 0, cost: 0.6, trained: false, name: "Plays at random", short: "At random" },
+  { key: "draw", who: BOTS.draw, sims: 0, cost: 1.2, trained: true, name: "Trained, but draws its moves", short: "Draws moves" },
+];
+function newLab(seedText, crowd) {
+  const H = hashString(seedText);
+  return { seedText, crowd, H, levels: [null, ...span(1, PLAIN + CRAB_OLD + CRAB_NEW).map(id => makeLevel(H, id))], crowdWins: new Map(), records: new Map(), models: {}, wins: new Map(), top: null, noise: bandNoise(H), memo: new Map() };
+}
+const attemptSeed = (lab, id, k) => mix(mix(lab.H ^ 0x5eed, id), k), playerSeed = (lab, id, k) => mix(mix(lab.H ^ 0xc40d, id), k);
+const crowdRate = (lab, id) => lab.crowdWins.get(id) / PLAYERS;
+function* crowdJob(lab, ids) {         // 200 players try each level once; one move of each of the first 120 is recorded, from released levels
+  for (const id of ids) if (!lab.crowdWins.has(id)) {
+    const L = lab.levels[id], keep = id <= RELEASED || (id > PLAIN && id <= PLAIN + CRAB_OLD), recs = []; let won = 0;
+    for (let k = 0; k < PLAYERS; k++) {
+      const seed = playerSeed(lab, id, k); let rec = null;
+      const see = keep && k < REC_TRAIN + REC_TEST ? (g, m, nl, e, used) => { if ((mix(seed, 500 + used) >>> 0) / 4294967296 < 1 / (used + 1)) rec = { g: Int8Array.from(g), m: Uint8Array.from(m), e, id }; } : null;
+      if (attempt(L, seed, BOTS.crowd, lab, see)) won++;
+      if (rec) recs.push(rec);
+    }
+    lab.crowdWins.set(id, won); if (keep) lab.records.set(id, recs);
+    yield 1;
+  }
+}
+function* trainJob(lab, version) {     // version 1 learns from levels 1 to 60; version 2 also from the released levels with crabs
+  if (lab.models[version]) return;
+  const ids = version === 2 ? [...IDS.released, ...IDS.crabOld] : IDS.released, tr = [], te = [];
+  for (const id of ids) lab.records.get(id).forEach((r, k) => { if (k < REC_TRAIN) tr.push(r); else if (version === 1 || id > PLAIN) te.push(r); });
+  const d = pack(tr), t = pack(te), w = new Float64Array(WEIGHTS), order = Int32Array.from({ length: d.n }, (_, i) => i);
+  const out = { weights: [], right: [], own: [], shown: STOPS.map(p => Math.round(p * d.n)), guess: guessShare(t), testRecords: te, n: d.n, nTest: t.n };
+  const stop = () => { out.weights.push(w.slice()); out.right.push(rightShare(t, w)); out.own.push(rightShare(d, w)); };
+  stop();
+  yield 0.2;
+  for (let p = 0; p < PASSES; p++) {
+    rs = mix(lab.H ^ 0x7a19, p + 100 * version);
+    for (let i = d.n - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)), x = order[i]; order[i] = order[j]; order[j] = x; }      // a new order for every pass
+    let from = 0;
+    for (const s of STOPS) if (s > p && s <= p + 1) { const to = Math.round((s - p) * d.n); trainPart(d, w, order, from, to, p); from = to; stop(); }
+    if (from < d.n) trainPart(d, w, order, from, d.n, p);
+    yield 0.8 / PASSES;
+  }
+  lab.models[version] = out;
+}
+function* topJob(lab) {                // the most that any one answer per board can reach: 200 players choose on each of 200 held-out boards
+  if (lab.top) return;
+  const recs = lab.models[1].testRecords, every = Math.floor(recs.length / TOP_BOARDS); let sum = 0, big = 0, goal = 0;
+  for (let b = 0; b < TOP_BOARDS; b++) {
+    const { g, m } = recs[b * every];
+    sum += Math.max(...shares(lab, g, m, TOP_PLAYERS, 900 + b).map(v => v.share));
+    if (b % 20 === 19) yield 20 / TOP_BOARDS;
+  }
+  for (const { g, m, e } of recs) {    // two rules written by hand, on the same held-out moves
+    const nl = listLegal(g); let b1 = -1, e1 = 0, b2 = -1, e2 = 0;
+    for (let j = 0; j < nl; j++) { direct(g, m, LM[j]); if (DIR.n > b1) { b1 = DIR.n; e1 = LM[j]; } const v = 20 * DIR.marks + DIR.n; if (v > b2) { b2 = v; e2 = LM[j]; } }
+    if (e1 === e) big++; if (e2 === e) goal++;
+  }
+  lab.top = { share: sum / TOP_BOARDS, big: big / recs.length, goal: goal / recs.length };
+}
+function shares(lab, g, m, n, salt) {  // what n players of the crowd choose on one board: [{ e, share }]
+  crabsOn = false;
+  const nl = listLegal(g), count = new Array(nl).fill(0);
+  for (let q = 0; q < n; q++) { person(mix(mix(lab.H ^ 0x5a5a, salt), q), lab.crowd); const e = crowdPick(g, m, nl); for (let j = 0; j < nl; j++) if (LM[j] === e) count[j]++; }
+  return count.map((c, j) => ({ e: LM[j], share: c / n }));
+}
+// The attempts of a bot on a level are numbered, so 30 attempts are the first 30 of 100. All bots meet the same chance numbers at the start.
+const LOOK_MAX = 100, attOf = (name, att) => (name.startsWith("look") ? Math.min(att, LOOK_MAX) : att);      // the bot that looks ahead is slow, so it stops at 100 attempts a level
+const botKey = (name, stop) => (name === "bot" || name === "again" || name === "draw" ? name + ":" + stop : name);
+function* botJob(lab, name, stop, ids, n) {
+  const other = OTHERS.find(o => o.key === name), key = botKey(name, stop);
+  const o = { w: name === "again" ? lab.models[2].weights[stop] : name === "bot" || name === "draw" ? lab.models[1].weights[stop] : null, sims: other ? other.sims : 0 }, who = other ? other.who : BOTS.bot;
+  for (const id of ids) {
+    const k0 = key + "|" + id; let a = lab.wins.get(k0) || [];
+    if (a.length >= n) continue;
+    a = a.slice();
+    let since = 0;
+    while (a.length < n) { a.push(attempt(lab.levels[id], attemptSeed(lab, id, a.length), who, o) ? 1 : 0); if (++since === 20) { yield since; since = 0; } }
+    lab.wins.set(k0, a);
+    yield since;
+  }
+}
+function botRate(lab, name, stop, id, n) { const a = lab.wins.get(botKey(name, stop) + "|" + id); let w = 0; for (let i = 0; i < n; i++) w += a[i]; return w / n; }
+// What each step needs, in order, with a rough cost for the progress line. Jobs that are done cost nothing.
+function jobs(lab, need) {
+  const list = [], add = (cost, make) => { if (cost > 0) list.push({ cost, make }); };
+  const crowd = ids => { const left = ids.filter(id => !lab.crowdWins.has(id)); add(left.length * PLAYERS, function* () { for (const d of crowdJob(lab, ids)) yield d * PLAYERS; }); };
+  const train = v => add(lab.models[v] ? 0 : 3000, function* () { for (const d of trainJob(lab, v)) yield d * 3000; });
+  const bot = (name, ids, n) => {
+    const o = OTHERS.find(x => x.key === name), c = o ? o.cost : 1.1, key = botKey(name, need.stop);
+    add(c * ids.reduce((s, id) => s + Math.max(0, n - (lab.wins.get(key + "|" + id) || []).length), 0), function* () { for (const d of botJob(lab, name, need.stop, ids, n)) yield d * c; });
+  };
+  const s = need.step;
+  if (s >= 4) crowd(IDS.released);
+  if (s >= 5) train(1);
+  if (s === 5 && !lab.top) add(3000, function* () { for (const d of topJob(lab)) yield d * 3000; });
+  if (s === 7) bot("bot", [need.level], MANY);
+  if (s >= 8) bot("bot", IDS.released, need.att);
+  if (s === 9) { crowd(IDS.later); bot("bot", IDS.later, need.att); bot(need.other, [...IDS.released, ...IDS.later], attOf(need.other, need.att)); }
+  if (s === 10) {
+    crowd([...IDS.crabOld, ...IDS.crabNew]); train(2); bot("bot", IDS.crabNew, need.att);
+    bot("again", [...IDS.released, ...IDS.crabOld, ...IDS.crabNew], need.att); bot(need.other, [...IDS.released, ...IDS.crabNew], attOf(need.other, need.att));
+  }
+  return list;
+}
+// A fit on known levels, and a prediction for others: the average error and the levels outside the band.
+function fitOn(lab, name, stop, ids, n) {
+  const key = ["fit", botKey(name, stop), ids[0], ids.length, n].join("|");
+  if (!lab.memo.has(key)) lab.memo.set(key, fitCurve(ids.map(id => toX(botRate(lab, name, stop, id, n), n)), ids.map(id => crowdRate(lab, id)), PLAYERS));
+  return lab.memo.get(key);
+}
+function judge(lab, F, name, stop, ids, n) {
+  const pts = ids.map(id => { const x = botRate(lab, name, stop, id, n), y = crowdRate(lab, id), p = predict(F, toX(x, n), lab.noise); return { id, x, y, ...p, out: y < p.lo || y > p.hi }; });
+  const mean = f => pts.reduce((s, p) => s + f(p), 0) / pts.length;
+  return { pts, F, n, error: mean(p => Math.abs(p.mid - p.y)), bias: mean(p => p.mid - p.y), out: pts.filter(p => p.out).length, width: mean(p => p.hi - p.lo), bot: mean(p => p.x), crowd: mean(p => p.y) };
+}
+// ==== end of the engine ====
+
+// ---------------------------------------------------------------------------
+// Steps and state
+// ---------------------------------------------------------------------------
+const pct = v => (v > 0 && v < 0.005 ? "<1%" : v < 1 && v >= 0.995 ? ">99%" : Math.round(v * 100) + "%");
+const pt1 = v => (v * 100).toFixed(1) + "%", num1 = v => (v * 100).toFixed(1);
+const big = v => v.toLocaleString("en");
+const plural = (n, one, many) => big(n) + " " + (n === 1 ? one : many || one + "s");
+const signed = (v, d) => (v < 0 ? "−" : "+") + Math.abs(v).toFixed(d);
+const S = { GAME: 0, LAYERS: 1, EDGES: 2, CROWD: 3, TRAIN: 4, BOT: 5, MANY: 6, FIT: 7, LATER: 8, CRAB: 9 };
+const ATTS = [10, 30, 100, 300];
+const VIEWS = ["Old bot, old curve", "Trained again, old curve", "Trained and fitted again"];
+const otherOf = P => OTHERS.find(o => o.key === P.other);
+// Each step: a short name, a title, a text and a caption. Texts are functions of what was computed, so they stay true in every setting.
+const STEPS = [
+  ["Game", "A swap, a match, and pieces that fall by chance",
+    D => "A move swaps two neighbours and must line up at least three of a kind. The matched pieces go, the ones above drop, and random new ones fill the gaps, so the same swap can end in different ways. Here one simulated player tries level " + D.L.id + " twenty times and wins " + D.twenty.filter(a => a.used).length + ". The pieces, the levels and the goal, to clear every marked cell before the moves run out, are this page's own.",
+    () => "The same swap on the same board, with other new pieces each time."],
+  ["Layers", "The board as layers of zeros and ones",
+    D => "A model reads numbers, so the board becomes a stack of layers with a 0 or a 1 for every cell. The paper's board of 9 × 9 cells has 102 layers: items, objectives, the cells in legal moves, and one layer of ones, with which the network can learn that some places are played more than others. This small board needs " + D.layers.length + ". Move on in the play and watch the layers change.",
+    D => "This board needs " + D.layers.length + " layers, the paper's 102."],
+  ["Moves", "Every possible swap gets a number",
+    D => "A swap belongs to the edge between two neighbouring cells, so number the edges, and a move is one number. A board of 6 × 6 has " + EDGES + " edges, and the paper's 9 × 9 has 144. On this board " + D.nl + " of the " + EDGES + " are legal, and the model's task is to pick one of them.",
+    D => D.nl + " of the " + EDGES + " numbered edges " + (D.nl === 1 ? "is a legal move" : "are legal moves") + " here."],
+  ["Crowd", "Recorded moves of simulated players",
+    D => "King recorded boards and moves of about 1% of its players for about two weeks, nearly 12 million pairs. Such records aren't public, so this crowd is simulated: each player likes big matches and marked cells to a degree of their own, looks at one part of the board first, and overlooks some moves. On this board " + D.crowdN + " of them choose " + D.chosen + " different " + (D.chosen === 1 ? "move" : "moves") + ", and the commonest one gets " + pct(D.topShare) + ". One move each is recorded from " + (REC_TRAIN + REC_TEST) + " plays of every level from 1 to " + RELEASED + ".",
+    D => "Simulated players, not real records: the commonest choice here gets " + pct(D.topShare) + "."],
+  ["Training", "Learning to predict the player's move",
+    D => (D.shown ? "After each recorded move the model shifts its weights a little, so that this move becomes more likely. After " + big(D.shown) + " such shifts it" : "Before training all weights are zero, and the model takes the legal move with the lowest number. It") + " names the player's move on " + pct(D.right) + " of " + big(D.M.nTest) + " moves that it hasn't seen, where a guess among the legal moves gets " + pct(D.M.guess) + ". Nothing can reach 100%, because players differ: the commonest choice on each board gets about " + pct(D.lab.top.share) + ". The paper's network has 12 convolutional layers and took about 24 hours to train; this is one layer of weights with a softmax, not a deep network, so that it trains in your browser.",
+    D => "Right on " + pct(D.right) + " of unseen moves, where a guess gets " + pct(D.M.guess) + "."],
+  ["Bot", "The bot makes the most likely move",
+    D => "On each turn the bot makes the legal move with the highest probability, until the goal is met or the moves run out, as in the paper. It judges the board in front of it and doesn't look ahead. Here it picks edge " + D.pick + ", with " + pct(D.pPick) + ", " + (D.P.train ? "and " : "the lowest number, because without training all are equally likely; ") + pct(D.crowdPick) + " of " + D.crowdN + " simulated players would do the same. This attempt is " + (D.play.used ? "won after " + plural(D.play.used, "move") : "lost, with " + plural(D.play.leftEnd, "marked cell") + " to go") + ".",
+    () => "It judges the board in front of it and doesn't look ahead."],
+  ["Attempts", "Many attempts, because chance decides a lot",
+    D => "The same bot wins or loses the same level by chance, so one attempt says little. In groups of " + D.att + " attempts, its success rate on level " + D.L.id + " runs from " + pct(D.group.lo) + " to " + pct(D.group.hi) + ", and over all " + big(MANY) + " attempts it is " + pct(D.all) + ". The paper gave its trained bot 100 or 1,000 attempts per level.",
+    D => "Groups of " + D.att + " attempts give rates from " + pct(D.group.lo) + " to " + pct(D.group.hi) + "."],
+  ["Curve", "From the bot's rate to the players' rate",
+    D => "The bot is not a typical player: on " + RELEASED + " released levels it wins " + pct(D.fit.bot) + " of its attempts and the crowd " + pct(D.fit.crowd) + ". So a binomial regression, fitted on levels where both rates are known, turns the bot's rate into the rate to expect from players. The band comes from " + big(DRAWS) + " random draws per point and should hold about 95% of the real rates. The paper's regression also takes features of the level, which are left out here.",
+    () => "Fitted on " + RELEASED + " released levels, where both rates are known."],
+  ["Later levels", "Later levels, predicted from two bots",
+    D => { const a = D.a, b = D.b, n = a.pts.length; return "Neither the model nor the two curves have seen these " + n + " levels. The " + (D.P.train ? "trained" : "untrained") + " bot's predictions miss the crowd's rate by " + num1(a.error) + " percentage points on average, with " + a.out + " of " + n + " levels outside its band, where about " + Math.round(n * 0.05) + " would be expected. The other bot (" + D.other.name.charAt(0).toLowerCase() + D.other.name.slice(1) + ") misses by " + num1(b.error) + ", with " + b.out + " outside. With " + n + " levels these numbers change from seed to seed, so try a few before you prefer a bot."; },
+    D => "The " + (D.P.train ? "trained" : "untrained") + " bot misses by " + num1(D.a.error) + " points on average, the other by " + num1(D.b.error) + "."],
+  ["New piece", "A new piece that the model never saw",
+    D => "From level " + (PLAIN + 1) + " there are crabs: a crab can't be swapped, goes away when a match is made beside it, and must be gone to win. The crowd knows that, but the old model has no weights for crabs, and its predictions for " + D.rows[0].J.pts.length + " new levels miss by " + num1(D.rows[0].J.error) + " percentage points. " + (D.P.train ? "Trained again, with moves from " + CRAB_OLD + " released crab levels, it misses by " + num1(D.rows[1].J.error) : "With the Training setting at 0 there is nothing to train again") + ", and with the curve fitted again too it misses by " + num1(D.rows[2].J.error) + ". The paper says that both have to be redone for new elements, but gives no numbers.",
+    D => "The average miss: " + num1(D.rows[0].J.error) + (D.P.train ? " points as it was, " + num1(D.rows[1].J.error) + " trained again." : " points, and nothing to train again with Training at 0.")],
+];
+const DEFAULTS = { seed: "rock-pool", step: 1, level: 13, k: 1, n: 3, crowd: 1, train: STOPS.length - 1, att: 100, other: "look1", view: 0, inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0
+const labs = new Map();
+function labOf(seed, crowd) {
+  const key = crowd + "|" + seed;
+  if (!labs.has(key)) { if (labs.size >= 3) labs.delete(labs.keys().next().value); labs.set(key, newLab(seed, crowd)); }
+  return labs.get(key);
+}
+// One attempt, move by move, with the boards kept.
+function traced(lab, id, k, who, o) {
+  const turns = [], L = lab.levels[id];
+  const used = attempt(L, who === BOTS.crowd ? playerSeed(lab, id, 7000 + k) : attemptSeed(lab, id, k), who, o, (g, m, nl, e, at, left) => turns.push({ g: Int8Array.from(g), m: Uint8Array.from(m), legal: Array.from(LM.subarray(0, nl)), e, at, left }));
+  const end = { g: Int8Array.from(G), m: Uint8Array.from(M) };
+  return { L, turns, used, end, leftEnd: end.m.reduce((a, b) => a + b, 0) + end.g.reduce((a, b) => a + (b === CRAB ? 1 : 0), 0) };
+}
+function swapInParts(L, t, seed) {      // one move in slow motion: swapped, matched cells gone, settled, and which pieces are new
+  const g = Int8Array.from(t.g), m = Uint8Array.from(t.m);
+  swap(g, t.e); findMatches(g, TOUCH[t.e]);
+  const cells = [], swapped = Int8Array.from(g), m1 = Uint8Array.from(m);
+  for (let i = 0; i < CELLS; i++) { if (hit[i]) { cells.push(i); m1[i] = 0; } hit[i] = 0; }
+  const tag = new Uint8Array(CELLS), cleared = cells.reduce((s, i) => s + m[i], 0);
+  rs = seed; TAG = tag; crabsOn = false; settle(g, m, L.K, TOUCH[t.e]); TAG = null;
+  return { swapped, cells, cleared, m1, g, m, fresh: tag, waves: GOT.waves, marks: GOT.marks };
+}
+function derive(P, lab) {
+  const s = P.step, L = lab.levels[P.level], D = { lab, L, P, att: P.att, crowdN: 300 };
+  const samePlayer = { crowd: lab.crowd, person: mix(lab.H ^ 0x0e, P.level) };
+  if (s <= S.CROWD) {
+    D.play = traced(lab, L.id, P.k, BOTS.crowd, samePlayer);
+    D.n = clamp(P.n, 1, D.play.turns.length); D.t = D.play.turns[D.n - 1]; D.nl = D.t.legal.length;
+    person(samePlayer.person, lab.crowd); D.me = { ...ME };
+  }
+  if (s === S.GAME) {
+    const seed = mix(playerSeed(lab, L.id, 7000 + P.k), 90 + D.n);
+    D.parts = swapInParts(L, D.t, seed); D.again = [1, 2, 3].map(j => swapInParts(L, D.t, mix(seed, j)));
+    D.twenty = Array.from({ length: 20 }, (_, q) => { const p = traced(lab, L.id, q + 1, BOTS.crowd, samePlayer); return { used: p.used, left: p.leftEnd }; });
+  }
+  if (s === S.LAYERS) {
+    const part = new Uint8Array(CELLS); D.t.legal.forEach(e => { part[EA[e]] = part[EB[e]] = 1; });
+    D.layers = [...KINDS.map((name, k) => ({ name, sort: "item", v: Array.from(D.t.g, x => (x === k ? 1 : 0)) })), { name: "marked cell", sort: "item", v: Array.from(D.t.m) },
+      { name: "goal still open", sort: "goal", v: new Array(CELLS).fill(1) }, { name: "in a legal move", sort: "legal", v: Array.from(part) }, { name: "all ones", sort: "ones", v: new Array(CELLS).fill(1) }];
+  }
+  if (s === S.CROWD) {
+    D.shares = shares(lab, D.t.g, D.t.m, D.crowdN, mix(L.id, D.n)); D.topShare = Math.max(...D.shares.map(v => v.share)); D.chosen = D.shares.filter(v => v.share).length;
+    D.people = span(0, 5).map(q => { listLegal(D.t.g); crabsOn = false; person(mix(mix(lab.H ^ 0x5a5a, mix(L.id, D.n)), q), lab.crowd); const me = { ...ME }; return { me, e: crowdPick(D.t.g, D.t.m, D.nl) }; });
+    // all recorded moves: where they are, against an even choice among the legal moves, and what they went for
+    const got = new Float64Array(CELLS), even = new Float64Array(CELLS); let n = 0, bigN = 0, goalN = 0;
+    for (const id of IDS.released) for (const { g, m, e } of lab.records.get(id)) {
+      const nl = listLegal(g); let hi = 0, hm = 0, mine_ = 0, mm = 0;
+      for (let j = 0; j < nl; j++) { const x = LM[j]; even[EA[x]] += 1 / nl; even[EB[x]] += 1 / nl; direct(g, m, x); hi = Math.max(hi, DIR.n); hm = Math.max(hm, DIR.marks); if (x === e) { mine_ = DIR.n; mm = DIR.marks; } }
+      got[EA[e]]++; got[EB[e]]++; n++; if (mine_ === hi) bigN++; if (mm === hm) goalN++;
+    }
+    D.where = Array.from(got, (v, i) => v / Math.max(even[i], 1e-9)); D.recN = n; D.bigShare = bigN / n; D.goalShare = goalN / n;
+  }
+  if (s === S.TRAIN || s === S.BOT) { D.M = lab.models[1]; D.w = D.M.weights[P.train]; D.right = D.M.right[P.train]; D.shown = D.M.shown[P.train]; }
+  const judgeBoard = (g, m, w) => { const nl = listLegal(g), at = modelPick(w, g, m, nl); softmax(nl); return { nl, at, moves: Array.from({ length: nl }, (_, j) => ({ e: LM[j], p: SCORE[j] })) }; };
+  if (s === S.TRAIN) {
+    const recs = D.M.testRecords, r = recs[((P.n - 1) * 47 + P.level) % recs.length], b = judgeBoard(r.g, r.m, D.w);
+    D.ex = { r, moves: b.moves.map((v, j) => ({ ...v, bot: j === b.at, player: v.e === r.e })).sort((a, c) => c.p - a.p || a.e - c.e) };
+  }
+  if (s === S.BOT) {
+    D.play = traced(lab, L.id, P.k - 1, BOTS.bot, { w: D.w }); D.n = clamp(P.n, 1, D.play.turns.length); D.t = D.play.turns[D.n - 1]; D.nl = D.t.legal.length;
+    const b = judgeBoard(D.t.g, D.t.m, D.w), c = shares(lab, D.t.g, D.t.m, D.crowdN, mix(L.id, D.n));
+    D.pick = b.moves[b.at].e; D.pPick = b.moves[b.at].p; D.crowdPick = c.find(v => v.e === D.pick).share;
+    listLegal(D.t.g); rs = mix(lab.H ^ 0x100c, mix(L.id, 100 * P.k + D.n)); const la = mine[lookPick(D.t.g, D.t.m, L.K, D.t.left, L.moves - D.t.at, D.nl, 20)];
+    D.moves = b.moves.map((v, j) => ({ ...v, share: c[j].share, bot: v.e === D.pick, ahead: v.e === la })).sort((x, y) => y.p - x.p || x.e - y.e);
+    D.aheadPick = la;
+  }
+  if (s === S.MANY) {
+    D.runs = lab.wins.get(botKey("bot", P.train) + "|" + L.id).slice(0, MANY); D.all = D.runs.reduce((a, b) => a + b, 0) / MANY;
+    D.sizes = [...ATTS, MANY].map(size => { const rates = []; for (let i = 0; i + size <= MANY; i += size) { let w = 0; for (let j = i; j < i + size; j++) w += D.runs[j]; rates.push(w / size); } return { size, rates, lo: Math.min(...rates), hi: Math.max(...rates) }; });
+    D.group = D.sizes.find(v => v.size === P.att);
+  }
+  if (s === S.FIT) { D.fit = judge(lab, fitOn(lab, "bot", P.train, IDS.released, P.att), "bot", P.train, IDS.released, P.att); D.reads = [0.2, 0.5, 0.8].map(x => ({ x, ...predict(D.fit.F, toX(x, P.att), lab.noise) })); }
+  if (s === S.LATER || s === S.CRAB) D.other = otherOf(P);
+  if (s === S.LATER) {
+    const one = (name, n) => judge(lab, fitOn(lab, name, P.train, IDS.released, n), name, P.train, IDS.later, n);
+    D.a = one("bot", P.att); D.b = one(P.other, attOf(P.other, P.att));
+  }
+  if (s === S.CRAB) {
+    const row = (label, name, n, ids) => ({ label, name, J: judge(lab, fitOn(lab, name, P.train, ids, n), name, P.train, IDS.crabNew, n) });
+    const all = [...IDS.released, ...IDS.crabOld];
+    D.rows = [row(VIEWS[0], "bot", P.att, IDS.released), row(VIEWS[1], "again", P.att, IDS.released), row(VIEWS[2], "again", P.att, all), row("Other bot, old curve", P.other, attOf(P.other, P.att), IDS.released)];
+    D.w1 = lab.models[1].weights[P.train]; D.w2 = lab.models[2].weights[P.train]; D.crabL = lab.levels[IDS.crabNew[(P.level - 1) % CRAB_NEW]];
+  }
+  return D;
+}
+
+// ---------------------------------------------------------------------------
+// Drawing. Text is drawn at its real size, so a narrow page gets a narrower, taller picture instead of a scaled-down one.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f7f5ef", face: "#ffffff", ink: "#1f2328", muted: "#626973", line: "#e0dbce", soft: "#f0ede3", edge: "#a9a18c", accent: "#2b6cb0", on: "#ffffff", ok: "#2a7f45", warn: "#c0392b", other: "#a8470f",
+    tile: "#efe5cd", wet: "#c3dcf0", wave: "#5f93bd", band: "rgba(43,108,176,.17)", bandB: "rgba(168,71,15,.15)", sel: "rgba(43,108,176,.10)", rim: "rgba(31,35,40,.55)",
+    kinds: ["#66727f", "#d07a1c", "#c8413b", "#128a7a", "#7a4bb0", "#6f8c17"], crab: "#5a2d1c" },
+  dark: { bg: "#1a1c22", face: "#22252d", ink: "#e6e8eb", muted: "#a2a9b3", line: "#343944", soft: "#2a2e37", edge: "#6b7180", accent: "#6fa8f0", on: "#0d1117", ok: "#62c487", warn: "#f0766c", other: "#f5a56a",
+    tile: "#35322b", wet: "#1f4766", wave: "#6aa5d2", band: "rgba(111,168,240,.22)", bandB: "rgba(245,165,106,.20)", sel: "rgba(111,168,240,.14)", rim: "rgba(0,0,0,.55)",
+    kinds: ["#a8b5c4", "#f0a24a", "#ee6a62", "#3cc2ae", "#b48aea", "#b3cf4b"], crab: "#e3b39c" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+function T(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function para(ctx, s, x, y, w, o) {      // a paragraph, wrapped to a width; returns the y under it
+  setFont(ctx, o.size || 12, o.bold);
+  const lh = o.lh || Math.round((o.size || 12) * 1.35);
+  let row = "";
+  for (const word of s.split(" ")) {
+    const next = row ? row + " " + word : word;
+    if (row && ctx.measureText(next).width > w) { T(ctx, row, x, y + lh / 2, o); y += lh; row = word; setFont(ctx, o.size || 12, o.bold); } else row = next;
+  }
+  if (row) { T(ctx, row, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function box(ctx, x, y, w, h, fill, stroke, width, r, dash) {
+  ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, r == null ? 4 : r);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash); ctx.stroke(); }
+  ctx.restore();
+}
+function poly(ctx, pts, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.lineJoin = "round"; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke(); ctx.restore();
+}
+function dot(ctx, x, y, r, fill, stroke, width) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1.5; ctx.stroke(); } }
+function cross(ctx, x, y, r, colour, width) { seg(ctx, x - r, y - r, x + r, y + r, colour, width || 2); seg(ctx, x - r, y + r, x + r, y - r, colour, width || 2); }
+const head = (ctx, pal, s, x, y, w, colour) => { T(ctx, s, x, y + 7, { size: 11.5, bold: true, color: colour || pal.ink, max: w }); return y + 18; };
+const note = (ctx, pal, s, x, y, w, o) => para(ctx, s, x, y, w, { size: 11, color: pal.muted, ...(o || {}) });
+
+// The pieces of this page: six shapes that can be told apart without their colours, and the crab.
+function piece(ctx, pal, k, x, y, r) {
+  ctx.save(); ctx.translate(x, y); ctx.lineJoin = "round"; ctx.lineCap = "round";
+  const detail = Math.max(0.8, r * 0.13), c = k === CRAB ? pal.crab : pal.kinds[k];
+  ctx.fillStyle = c; ctx.strokeStyle = pal.rim; ctx.lineWidth = Math.max(0.7, r * 0.09);
+  const spikes = (n, r1, r2, turn) => { ctx.beginPath(); for (let i = 0; i < 2 * n; i++) { const a = turn + Math.PI * i / n, q = i % 2 ? r2 : r1; ctx.lineTo(Math.cos(a) * q, Math.sin(a) * q); } ctx.closePath(); };
+  if (k === 0) { ctx.beginPath(); ctx.ellipse(0, 0, r, r * 0.68, -0.2, 0, 7); ctx.fill(); ctx.stroke(); ctx.strokeStyle = pal.tile; ctx.lineWidth = detail * 1.3; ctx.beginPath(); ctx.ellipse(-r * 0.05, -r * 0.55, r * 0.95, r * 0.6, -0.2, 0.75, 2.2); ctx.stroke(); }
+  else if (k === 1) { ctx.beginPath(); ctx.moveTo(0, r * 0.85); ctx.arc(0, -r * 0.05, r, Math.PI * 0.94, Math.PI * 2.06); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.strokeStyle = pal.tile; ctx.lineWidth = detail; for (const a of [-0.55, 0, 0.55]) { ctx.beginPath(); ctx.moveTo(0, r * 0.55); ctx.lineTo(Math.sin(a) * r * 0.85, -Math.cos(a) * r * 0.75); ctx.stroke(); } }
+  else if (k === 2) { spikes(5, r * 1.1, r * 0.48, -Math.PI / 2); ctx.fill(); ctx.stroke(); }
+  else if (k === 3) { ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(r * 0.8, 0); ctx.lineTo(0, r); ctx.lineTo(-r * 0.8, 0); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.strokeStyle = pal.tile; ctx.lineWidth = detail; ctx.beginPath(); ctx.moveTo(-r * 0.32, -r * 0.05); ctx.lineTo(0, -r * 0.5); ctx.stroke(); }
+  else if (k === 4) { spikes(11, r * 1.08, r * 0.66, 0); ctx.fill(); ctx.stroke(); dot(ctx, 0, 0, r * 0.24, pal.tile); }
+  else if (k === 5) { ctx.rotate(0.6); ctx.beginPath(); ctx.moveTo(0, -r * 1.1); ctx.quadraticCurveTo(r * 0.95, 0, 0, r * 1.1); ctx.quadraticCurveTo(-r * 0.95, 0, 0, -r * 1.1); ctx.fill(); ctx.stroke(); seg(ctx, 0, -r * 0.7, 0, r * 0.8, pal.tile, detail); }
+  else {
+    ctx.strokeStyle = c; ctx.lineWidth = Math.max(1, r * 0.16);
+    for (const q of [-1, 1]) {
+      for (const a of [0.05, 0.4, 0.75]) { ctx.beginPath(); ctx.moveTo(q * r * 0.5, r * 0.25 * a + r * 0.1); ctx.lineTo(q * r * 1.05, r * (0.1 + a)); ctx.stroke(); }
+      ctx.beginPath(); ctx.moveTo(q * r * 0.6, 0); ctx.lineTo(q * r * 0.82, -r * 0.45); ctx.stroke();
+      ctx.beginPath(); ctx.arc(q * r * 0.78, -r * 0.68, r * 0.33, q > 0 ? -0.9 : Math.PI * 0.9 + 0.65, q > 0 ? 4.4 : Math.PI * 2 + 2.0); ctx.lineTo(q * r * 0.78, -r * 0.68); ctx.fill();
+    }
+    ctx.beginPath(); ctx.ellipse(0, r * 0.2, r * 0.75, r * 0.5, 0, 0, 7); ctx.fill();
+    dot(ctx, -r * 0.24, r * 0.05, r * 0.12, pal.tile); dot(ctx, r * 0.24, r * 0.05, r * 0.12, pal.tile);
+  }
+  ctx.restore();
+}
+function cell(ctx, pal, x, y, s, marked) {      // a marked cell has another colour and two waves
+  const q = s > 30 ? 1 : 0.5;
+  box(ctx, x + q, y + q, s - 2 * q, s - 2 * q, marked ? pal.wet : pal.tile, null, 0, Math.min(4, s * 0.12));
+  if (!marked) return;
+  ctx.save(); ctx.strokeStyle = pal.wave; ctx.lineWidth = Math.max(1, s * 0.04);
+  for (const v of [0.12, 0.88]) { ctx.beginPath(); for (let i = 0; i <= 12; i++) ctx.lineTo(x + s * (0.1 + 0.8 * i / 12), y + s * v + Math.sin(i * Math.PI / 2) * s * 0.035); ctx.stroke(); }
+  ctx.restore();
+}
+function board(ctx, pal, x, y, s, g, m, o) {
+  o = o || {};
+  for (let i = 0; i < CELLS; i++) {
+    const cx = x + colOf(i) * s, cy = y + rowOf(i) * s, gone = o.gone && o.gone.includes(i);
+    cell(ctx, pal, cx, cy, s, m[i]);
+    if (gone) { seg(ctx, cx + s * 0.35, cy + s * 0.5, cx + s * 0.65, cy + s * 0.5, pal.muted, 1); continue; }
+    if (o.fade && !(o.on && o.on.includes(i))) ctx.globalAlpha = o.fade;
+    piece(ctx, pal, g[i], cx + s / 2, cy + s / 2, s * (o.r || 0.34));
+    ctx.globalAlpha = 1;
+    if (o.fresh && o.fresh[i]) box(ctx, cx + 1.5, cy + 1.5, s - 3, s - 3, null, pal.accent, 1.4, 3, [3, 2]);
+  }
+  if (o.on) for (const i of o.on) box(ctx, x + colOf(i) * s + 1, y + rowOf(i) * s + 1, s - 2, s - 2, null, pal.ink, 1.8, 3);
+}
+const edgeAt = (x, y, s, e) => { const r = rowOf(EA[e]), c = colOf(EA[e]); return e < EDGES / 2 ? [x + (c + 1) * s, y + (r + 0.5) * s] : [x + (c + 0.5) * s, y + (r + 1) * s]; };
+function edgeTag(ctx, pal, x, y, s, e, text, strength, strong) {      // a tag on an edge; the stronger, the more filled
+  const [cx, cy] = edgeAt(x, y, s, e); setFont(ctx, 11, strong);
+  const w = Math.max(24, ctx.measureText(text).width + 8);
+  box(ctx, cx - w / 2, cy - 7.5, w, 15, pal.face, null, 0, 7);
+  ctx.globalAlpha = strong ? 1 : 0.08 + 0.4 * strength; box(ctx, cx - w / 2, cy - 7.5, w, 15, pal.accent, null, 0, 7); ctx.globalAlpha = 1;
+  box(ctx, cx - w / 2, cy - 7.5, w, 15, null, strong ? pal.ink : pal.accent, 1, 7);
+  T(ctx, text, cx, cy + 0.5, { size: 11, bold: strong, color: strong ? pal.on : pal.ink, align: "center" });
+}
+const nameOf = k => (k === CRAB ? "crab" : KINDS[k]);
+const pair = (g, e) => nameOf(g[EA[e]]) + " and " + nameOf(g[EB[e]]);
+const placeOf = i => "row " + (rowOf(i) + 1) + ", column " + (colOf(i) + 1);
+
+// Step 1: one move in slow motion, the same move with other chance numbers, and twenty attempts.
+function mGame(ctx, pal, D, P, x, y, w, narrow) {
+  const p = D.parts, t = D.t, s = narrow ? 28 : 24, bw = 6 * s, cols = narrow ? 2 : 4, gap = narrow ? w - 2 * bw : (w - 4 * bw) / 3, on = [EA[t.e], EB[t.e]];
+  const parts = [
+    ["1. Before move " + D.n, "two neighbours to swap", c => board(ctx, pal, c, 0, s, t.g, t.m, { on })],
+    ["2. Swapped", p.cells.length + " in line" + (p.cleared ? ", " + p.cleared + " marked" : ""), c => board(ctx, pal, c, 0, s, p.swapped, t.m, { on: p.cells })],
+    ["3. The match goes", p.cleared ? "with the marks under it" : "no mark was under it", c => board(ctx, pal, c, 0, s, p.swapped, p.m1, { gone: p.cells })],
+    ["4. New pieces fall in", p.waves > 1 ? "dashed; " + plural(p.waves - 1, "more match", "more matches") : "dashed: random", c => board(ctx, pal, c, 0, s, p.g, p.m, { fresh: p.fresh })],
+  ];
+  parts.forEach(([title, text, paint], i) => {
+    const cx = x + (i % cols) * (bw + gap), cy = y + Math.floor(i / cols) * (bw + 44);
+    T(ctx, title, cx, cy + 7, { size: 11.5, bold: true, color: pal.ink, max: bw + 10 });
+    ctx.save(); ctx.translate(0, cy + 18); paint(cx); ctx.restore();
+    T(ctx, text, cx, cy + bw + 27, { size: 11, color: pal.muted, max: bw + 14 });
+    if (!narrow && i < 3) { const ax = cx + bw + gap / 2, ay = cy + 18 + bw / 2; seg(ctx, ax - 8, ay, ax + 7, ay, pal.muted, 1.5); poly(ctx, [[ax + 3, ay - 4], [ax + 7, ay], [ax + 3, ay + 4]], pal.muted, 1.5); }
+  });
+  y += Math.ceil(4 / cols) * (bw + 44) + (narrow ? 4 : 6);
+  const s2 = narrow ? 18 : 20, b2 = 6 * s2, y2 = y, gap2 = narrow ? (w - 3 * b2) / 2 : 16;
+  y = head(ctx, pal, "The same swap again, with other chance numbers", x, y, narrow ? w : 400);
+  D.again.forEach((q, i) => {
+    const cx = x + i * (b2 + gap2);
+    board(ctx, pal, cx, y, s2, q.g, q.m, { fresh: q.fresh });
+    T(ctx, q.waves > 1 ? "+" + plural(q.waves - 1, "match", "matches") + " by luck" : "nothing more", cx, y + b2 + 9, { size: 11, color: pal.muted, max: b2 + 8 });
+  });
+  y += b2 + 22;
+  const rx = narrow ? x : x + 424, rw = narrow ? w : w - 424; let ry = narrow ? y + 6 : y2;
+  const won = D.twenty.filter(a => a.used).length;
+  ry = head(ctx, pal, "One player, 20 attempts: " + won + " won", rx, ry, rw);
+  const ch = narrow ? 70 : 84, cw = rw / 20, top = Math.max(1, ...D.twenty.map(a => a.left));
+  D.twenty.forEach((a, i) => {
+    const cx = rx + i * cw, here = i + 1 === P.k;
+    if (here) box(ctx, cx, ry, cw, ch + 14, pal.sel, pal.accent, 1, 3);
+    if (a.used) { const k = cx + cw / 2, ky = ry + ch - 7; poly(ctx, [[k - 4, ky - 1], [k - 1, ky + 3], [k + 4, ky - 5]], pal.ok, 2); }
+    else { const h = (ch - 16) * a.left / top; box(ctx, cx + cw * 0.22, ry + ch - h, cw * 0.56, h, pal.edge, null, 0, 1); T(ctx, String(a.left), cx + cw / 2, ry + ch - h - 7, { size: 10.5, color: pal.ink, align: "center" }); }
+  });
+  seg(ctx, rx, ry + ch + 0.5, rx + rw, ry + ch + 0.5, pal.edge, 1);
+  ry += ch + 18;
+  ry = note(ctx, pal, "Tick: won. Bar: marked cells left when the moves ran out. The goal of level " + D.L.id + ": clear " + D.L.marks + " marked cells in " + D.L.moves + " moves.", rx, ry, rw);
+  y = Math.max(y, ry) + 5;
+  // the names of the pieces on this level
+  let cx = x; setFont(ctx, 11);
+  for (let k = 0; k <= D.L.K; k++) {
+    const last = k === D.L.K, name = last ? "marked cell" : KINDS[k]; setFont(ctx, 11);
+    const tw = 22 + ctx.measureText(name).width + 14;
+    if (cx + tw - 12 > x + w) { cx = x; y += 19; }
+    if (last) cell(ctx, pal, cx, y, 17, 1); else piece(ctx, pal, k, cx + 8.5, y + 8.5, 7);
+    T(ctx, name, cx + 22, y + 9, { size: 11, color: pal.ink }); cx += tw;
+  }
+  return y + 19;
+}
+
+// Step 2: the layers, and how they compare with the paper's.
+function mLayers(ctx, pal, D, P, x, y, w, narrow) {
+  const s = 32, y0 = y;
+  y = head(ctx, pal, "The board before move " + D.n, x, y, w);
+  board(ctx, pal, x, y, s, D.t.g, D.t.m);
+  const c = narrow ? 13 : 14, gw = 6 * c, cols = narrow ? 4 : 5, lx = narrow ? x : x + 222, lw = narrow ? w : w - 222, pitch = (lw - gw) / (cols - 1);
+  let ly = narrow ? y + 6 * s + 10 : y0;
+  ly = head(ctx, pal, "The same board as " + D.layers.length + " layers of " + CELLS + " numbers", lx, ly, lw);
+  D.layers.forEach((L, i) => {
+    const gx = lx + (i % cols) * pitch, gy = ly + Math.floor(i / cols) * (gw + 34);
+    T(ctx, L.name, gx, gy + 6, { size: 11, color: pal.ink, max: pitch - 3 });
+    for (let q = 0; q < CELLS; q++) {
+      const cx = gx + colOf(q) * c, cy = gy + 14 + rowOf(q) * c, one = L.v[q];
+      ctx.fillStyle = one ? pal.accent : pal.face; ctx.fillRect(cx + 0.5, cy + 0.5, c - 1, c - 1);
+      T(ctx, one ? "1" : "0", cx + c / 2, cy + c / 2 + 0.5, { size: 10.5, bold: !!one, color: one ? pal.on : pal.muted, align: "center" });
+    }
+    box(ctx, gx, gy + 14, gw, gw, null, pal.edge, 1, 0);
+    T(ctx, L.v.reduce((a, b) => a + b, 0) + " ones", gx, gy + gw + 21, { size: 11, color: pal.muted });
+  });
+  y = Math.max(narrow ? 0 : y + 6 * s, ly + Math.ceil(D.layers.length / cols) * (gw + 34)) + 6;
+  const tc = narrow ? [0, 116, 230] : [0, 250, 420];
+  ["Sort of layer", "Paper, 9 × 9", "Here, 6 × 6"].forEach((v, i) => T(ctx, v, x + tc[i], y + 7, { size: 11, bold: true, color: pal.muted }));
+  y += 16; seg(ctx, x, y - 0.5, x + w, y - 0.5, pal.edge, 1);
+  const rows = [["Items on the cells", "80", narrow ? "7: 6 pieces, marks" : "7: six kinds of pieces, and the marks"], [narrow ? "Goals still open" : "Objectives still open", "20", narrow ? "1" : "1: the marked cells are not all clear"], [narrow ? "In a legal move" : "Part of a legal move", "1", "1"], ["All ones", "1", "1"], ["Together", "102", String(D.layers.length)]];
+  rows.forEach((r, i) => {
+    if (i % 2 === 0) { ctx.fillStyle = pal.soft; ctx.fillRect(x, y, w, 18); }
+    r.forEach((v, q) => T(ctx, v, x + tc[q] + (q ? 0 : 3), y + 9, { size: 11, bold: i === 4, color: pal.ink, max: (tc[q + 1] || w) - tc[q] - 6 }));
+    y += 18;
+  });
+  return y + 2;
+}
+
+// Step 3: the edges and their numbers.
+function mEdges(ctx, pal, D, P, x, y, w, narrow) {
+  const s = narrow ? 60 : 66, y0 = y, t = D.t, legalNow = new Set(t.legal);
+  board(ctx, pal, x, y, s, t.g, t.m, { r: 0.23, fade: 0.55 });
+  for (let e = 0; e < EDGES; e++) {
+    const [cx, cy] = edgeAt(x, y, s, e), on = legalNow.has(e);
+    box(ctx, cx - 10.5, cy - 7.5, 21, 15, on ? pal.accent : pal.face, on ? pal.ink : pal.edge, 1, 7);
+    T(ctx, String(e), cx, cy + 0.5, { size: on ? 11 : 10.5, bold: on, color: on ? pal.on : pal.muted, align: "center" });
+  }
+  let ry = narrow ? y + 6 * s + 8 : y0; const rx = narrow ? x : x + 6 * s + 18, rw = narrow ? w : w - 6 * s - 18;
+  ry = head(ctx, pal, "From board to list", rx, ry, rw);
+  ry = note(ctx, pal, "0 to 29: between cells side by side, 6 rows of 5. 30 to 59: between cells one above the other, 5 rows of 6. The paper's 9 × 9 board has 72 and 72, so 144 numbers.", rx, ry, rw, { color: pal.ink }) + 8;
+  ry = head(ctx, pal, "Legal now: " + D.nl + " of " + EDGES, rx, ry, rw);
+  const room = narrow ? 24 : Math.floor((y0 + 412 - ry) / 17), list = t.legal.length > room ? t.legal.slice(0, room - 1) : t.legal;
+  for (const e of list) {
+    box(ctx, rx, ry + 1, 24, 14, pal.accent, null, 0, 7); T(ctx, String(e), rx + 12, ry + 8.5, { size: 11, bold: true, color: pal.on, align: "center" });
+    piece(ctx, pal, t.g[EA[e]], rx + 37, ry + 8, 6.5); piece(ctx, pal, t.g[EB[e]], rx + 55, ry + 8, 6.5);
+    direct(t.g, t.m, e);
+    T(ctx, "lines up " + DIR.n + (DIR.marks ? ", " + DIR.marks + " on marked cells" : ""), rx + 68, ry + 8.5, { size: 11, color: pal.ink, max: rw - 68 });
+    ry += 17;
+  }
+  if (list.length < t.legal.length) { T(ctx, "and " + (t.legal.length - list.length) + " more", rx + 68, ry + 8.5, { size: 11, color: pal.muted }); ry += 17; }
+  return Math.max(narrow ? 0 : y0 + 6 * s, ry) + 2;
+}
+
+function barCell(ctx, pal, v, x, y, w, colour) { box(ctx, x, y - 4, w, 8, pal.face, pal.line, 1, 2); if (v > 0) box(ctx, x, y - 4, Math.max(1.5, w * v), 8, colour, null, 0, 2); }
+
+// Step 4: the crowd on one board, five of its players, and all the recorded moves.
+function mCrowd(ctx, pal, D, P, x, y, w, narrow) {
+  const s = narrow ? 58 : 49, bw = 6 * s, y0 = y, t = D.t;
+  y = head(ctx, pal, "What " + D.crowdN + " simulated players choose here", x, y, narrow ? w : bw + 6);
+  board(ctx, pal, x, y, s, t.g, t.m, { r: 0.27 });
+  const top = D.shares.reduce((a, b) => (b.share > a.share ? b : a));
+  for (const v of D.shares) edgeTag(ctx, pal, x, y, s, v.e, pct(v.share), v.share / D.topShare, v === top);
+  y += bw + 4;
+  y = note(ctx, pal, "Each tag is a legal swap, with the share of players who make it. The bold one is the commonest choice.", x, y, narrow ? w : bw) + 4;
+  const rx = narrow ? x : x + bw + 20, rw = narrow ? w : w - bw - 20; let ry = narrow ? y + 4 : y0;
+  ry = head(ctx, pal, "Five of them, and what they are like", rx, ry, rw);
+  const c = narrow ? [0, 70, 140, 212, 320] : [0, 72, 146, 222, 324], bwid = 34;
+  ["Notices", "Big match", "Marks", "Looks first at", "Picks"].forEach((v, i) => T(ctx, v, rx + c[i], ry + 6, { size: 11, bold: true, color: pal.muted, max: (c[i + 1] || rw) - c[i] - 3 }));
+  ry += 15; seg(ctx, rx, ry - 0.5, rx + rw, ry - 0.5, pal.edge, 1);
+  D.people.forEach((q, i) => {
+    const cy = ry + 9; if (i % 2 === 0) { ctx.fillStyle = pal.soft; ctx.fillRect(rx, ry, rw, 18); }
+    barCell(ctx, pal, q.me.care, rx + c[0] + 2, cy, bwid, pal.edge); T(ctx, Math.floor(q.me.care * 100) + "%", rx + c[0] + bwid + 5, cy, { size: 11, color: pal.ink });
+    barCell(ctx, pal, q.me.big / 3, rx + c[1], cy, bwid, pal.edge); T(ctx, q.me.big.toFixed(1), rx + c[1] + bwid + 4, cy, { size: 11, color: pal.ink });
+    barCell(ctx, pal, q.me.goal / 3, rx + c[2], cy, bwid, pal.edge); T(ctx, q.me.goal.toFixed(1), rx + c[2] + bwid + 4, cy, { size: 11, color: pal.ink });
+    T(ctx, "row " + (Math.round(q.me.r) + 1) + ", col. " + (Math.round(q.me.c) + 1), rx + c[3], cy, { size: 11, color: pal.ink, max: c[4] - c[3] - 4 });
+    T(ctx, String(q.e), rx + c[4] + 2, cy, { size: 11, bold: true, color: q.e === top.e ? pal.accent : pal.ink });
+    ry += 18;
+  });
+  ry += 10;
+  ry = head(ctx, pal, "All " + big(D.recN) + " recorded moves", rx, ry, rw);
+  const h = 21;
+  D.where.forEach((v, i) => {
+    const cx = rx + colOf(i) * h, cy = ry + rowOf(i) * h;
+    ctx.fillStyle = pal.face; ctx.fillRect(cx, cy, h, h); ctx.globalAlpha = clamp((v - 0.4) / 1.2, 0, 1) * 0.6; ctx.fillStyle = pal.accent; ctx.fillRect(cx, cy, h, h); ctx.globalAlpha = 1;
+    box(ctx, cx, cy, h, h, null, pal.line, 1, 0);
+    T(ctx, v.toFixed(1), cx + h / 2, cy + h / 2 + 0.5, { size: 10.5, color: pal.ink, align: "center" });
+  });
+  const nx = rx + 6 * h + 12, nw = rw - 6 * h - 12;
+  let ny = note(ctx, pal, "Left: how often a move touches the cell, against an even choice among the legal moves (1.0).", nx, ry - 1, nw) + 4;
+  ny = note(ctx, pal, pct(D.goalShare) + " clear as many marks as any legal swap would, and " + pct(D.bigShare) + " make the biggest match.", nx, ny, nw, { color: pal.ink });
+  ry = Math.max(ry + 6 * h, ny) + 8;
+  ry = note(ctx, pal, "Of each level's " + (REC_TRAIN + REC_TEST) + " recorded moves, " + REC_TRAIN + " are for training and " + REC_TEST + " for the test. The paper had 5,500 a level.", rx, ry, rw);
+  return Math.max(narrow ? 0 : y, ry) + 2;
+}
+
+// Weights as squares: the bigger, the stronger; filled raises the score, hollow lowers it.
+function square(ctx, pal, cx, cy, v, top, room) {
+  const a = Math.sqrt(Math.min(1, Math.abs(v) / top)) * room;
+  if (a < 0.8) return;
+  if (v > 0) { ctx.fillStyle = pal.accent; ctx.fillRect(cx - a / 2, cy - a / 2, a, a); } else { ctx.strokeStyle = pal.warn; ctx.lineWidth = 1.2; ctx.strokeRect(cx - a / 2 + 0.6, cy - a / 2 + 0.6, Math.max(0.5, a - 1.2), Math.max(0.5, a - 1.2)); }
+}
+function windowPic(ctx, pal, x, y, s, w, at, top) {
+  box(ctx, x, y, 5 * s, 5 * s, pal.face, pal.edge, 1, 0);
+  for (let i = 1; i < 5; i++) { seg(ctx, x + i * s, y, x + i * s, y + 5 * s, pal.line, 1); seg(ctx, x, y + i * s, x + 5 * s, y + i * s, pal.line, 1); }
+  dot(ctx, x + 2.5 * s, y + 2.5 * s, s * 0.42, null, pal.muted, 1);
+  for (let i = 0; i < WIN; i++) square(ctx, pal, x + (i % 5 + 0.5) * s, y + (Math.floor(i / 5) + 0.5) * s, w[at + i], top, s * 0.86);
+}
+
+// Step 5: the training curve, the weights, and one held-out board.
+function mTrain(ctx, pal, D, P, x, y, w, narrow) {
+  const y0 = y, M_ = D.M, cw = narrow ? w : 326;
+  y = head(ctx, pal, "How often it names the player's move", x, y, cw);
+  const h = 208, x0 = x + 30, x1 = x + cw - 6, y1 = y + h - 32, ty = 0.7, X = i => x0 + 10 + (x1 - x0 - 20) * i / (STOPS.length - 1), Y = v => y1 - (y1 - y - 4) * v / ty;
+  box(ctx, x0, y, x1 - x0, y1 - y, pal.face, pal.edge, 1, 0);
+  for (let v = 0; v <= 0.61; v += 0.2) { seg(ctx, x0, Y(v), x1, Y(v), pal.line, 1); T(ctx, pct(v), x0 - 4, Y(v), { size: 10.5, color: pal.muted, align: "right" }); }
+  box(ctx, X(P.train) - 9, y, 18, y1 - y, pal.sel, null, 0, 0);
+  const top = D.lab.top.share;
+  seg(ctx, x0, Y(top), x1, Y(top), pal.ok, 1.5, [2, 3]); T(ctx, "the commonest choice on each board, about " + pct(top), x0 + 6, Y(top) - 8, { size: 11, color: pal.ok, max: x1 - x0 - 10 });
+  seg(ctx, x0, Y(M_.guess), x1, Y(M_.guess), pal.other, 1.5, [6, 4]); T(ctx, "a guess among the legal moves, " + pct(M_.guess), x1 - 6, Y(M_.guess) + 9, { size: 11, color: pal.other, align: "right" });
+  poly(ctx, M_.own.map((v, i) => [X(i), Y(v)]), pal.muted, 1.2, [3, 3]);
+  poly(ctx, M_.right.map((v, i) => [X(i), Y(v)]), pal.accent, 2.2);
+  M_.right.forEach((v, i) => dot(ctx, X(i), Y(v), i === P.train ? 5 : 3, pal.accent));
+  M_.shown.forEach((v, i) => T(ctx, v >= 1000 ? (v / 1000).toFixed(v % 1000 ? 1 : 0) + "k" : String(v), X(i), y1 + 9, { size: 10.5, bold: i === P.train, color: i === P.train ? pal.ink : pal.muted, align: "center" }));
+  T(ctx, "moves shown (" + big(M_.n) + " recorded, each up to " + PASSES + " times)", (x0 + x1) / 2, y1 + 23, { size: 11, color: pal.muted, align: "center", max: cw - 20 });
+  y += h + 4;
+  y = note(ctx, pal, "Solid: on " + big(M_.nTest) + " moves kept for the test, " + pct(D.right) + " now. Thin dashes: on the training moves, " + pct(M_.own[P.train]) + ".", x, y, cw);
+  // the weights
+  const rx = narrow ? x : x + 348, rw = narrow ? w : w - 348; let ry = narrow ? y + 10 : y0;
+  ry = head(ctx, pal, "The weights now, round a landing piece", rx, ry, rw);
+  const s = narrow ? 19 : 18, gw = 5 * s, pitch = (rw - gw) / 2, strongest = Math.max(0.05, ...D.w.map(Math.abs));
+  const titles = [["Lined up", "by the swap"], ["Lined up, on", "a marked cell"], ["Same kind,", "not lined up"], ["Marked,", "not lined up"], ["The edge", "itself (60)"]];
+  titles.forEach((tt, i) => {
+    const gx = rx + (i % 3) * pitch, gy = ry + Math.floor(i / 3) * (gw + 38);
+    T(ctx, tt[0], gx, gy + 5, { size: 11, color: pal.ink, max: pitch - 2 }); T(ctx, tt[1], gx, gy + 18, { size: 11, color: pal.ink, max: pitch - 2 });
+    if (i < 4) windowPic(ctx, pal, gx, gy + 27, s, D.w, i * WIN, strongest);
+    else { const q = gw / 6; for (let c = 0; c < CELLS; c++) box(ctx, gx + colOf(c) * q, gy + 27 + rowOf(c) * q, q, q, pal.face, pal.line, 1, 0); box(ctx, gx, gy + 27, gw, gw, null, pal.edge, 1, 0); for (let e = 0; e < EDGES; e++) { const [cx, cy] = edgeAt(gx, gy + 27, q, e); square(ctx, pal, cx, cy, D.w[WINDOWS * WIN + e], strongest, q * 0.95); } }
+  });
+  const lx = rx + 2 * pitch, ly = ry + gw + 38 + 29;
+  ctx.fillStyle = pal.accent; ctx.fillRect(lx, ly, 11, 11); T(ctx, "more likely", lx + 16, ly + 6, { size: 11, color: pal.ink, max: rx + rw - lx - 16 });
+  ctx.strokeStyle = pal.warn; ctx.lineWidth = 1.2; ctx.strokeRect(lx + 0.6, ly + 18.6, 10, 10); T(ctx, "less likely", lx + 16, ly + 24, { size: 11, color: pal.ink, max: rx + rw - lx - 16 });
+  dot(ctx, lx + 5.5, ly + 42, 5, null, pal.muted, 1); T(ctx, "it lands here", lx + 16, ly + 42, { size: 11, color: pal.ink, max: rx + rw - lx - 16 });
+  ry += 2 * (gw + 38);
+  // one held-out board
+  y = Math.max(narrow ? 0 : y, ry) + (narrow ? 8 : 4);
+  const ex = D.ex, ok = ex.moves.find(v => v.bot).player, sb = narrow ? 19 : 17, bb = 6 * sb;
+  y = head(ctx, pal, "One of the test moves: the model is " + (ok ? "right" : "wrong") + " here", x, y, w);
+  board(ctx, pal, x, y, sb, ex.r.g, ex.r.m, { on: [EA[ex.r.e], EB[ex.r.e]] });
+  const half = narrow ? 1 : 2, per = narrow ? 7 : 6, colW = (w - bb - 16) / half, shown = ex.moves.slice(0, per * half - (ex.moves.length > per * half ? 1 : 0));
+  shown.forEach((v, i) => {
+    const bx = x + bb + 16 + Math.floor(i / per) * colW, cy = y + (i % per) * 16 + 8, bwid = narrow ? 60 : 74;
+    T(ctx, "edge " + v.e, bx, cy, { size: 11, color: pal.ink, bold: v.player });
+    barCell(ctx, pal, v.p, bx + 48, cy, bwid, v.bot ? pal.accent : pal.edge); T(ctx, pct(v.p), bx + 52 + bwid, cy, { size: 11, color: pal.ink });
+    T(ctx, [v.bot ? "model" : "", v.player ? "player" : ""].filter(Boolean).join(", "), bx + 84 + bwid, cy, { size: 11, bold: true, color: v.player ? pal.ink : pal.accent });
+  });
+  if (shown.length < ex.moves.length) { const i = shown.length; T(ctx, "and " + (ex.moves.length - i) + " less likely moves", x + bb + 16 + Math.floor(i / per) * colW, y + (i % per) * 16 + 8, { size: 11, color: pal.muted }); }
+  return y + Math.max(bb, narrow ? per * 16 : 0) + 2;
+}
+
+// Step 6: the bot at one move, and its whole attempt.
+function mBot(ctx, pal, D, P, x, y, w, narrow) {
+  const s = narrow ? 58 : 49, bw = 6 * s, y0 = y, t = D.t, top = D.moves[0].p;
+  y = head(ctx, pal, "Attempt " + P.k + ", before move " + D.n + " of " + D.L.moves, x, y, narrow ? w : bw + 6);
+  board(ctx, pal, x, y, s, t.g, t.m, { r: 0.27 });
+  for (const v of D.moves) edgeTag(ctx, pal, x, y, s, v.e, pct(v.p), v.p / top, v.bot);
+  y += bw + 4;
+  y = note(ctx, pal, "Tags: the model's probability for each legal swap. The bold one is the bot's move. On this board it would always make the same one.", x, y, narrow ? w : bw) + 2;
+  const rx = narrow ? x : x + bw + 20, rw = narrow ? w : w - bw - 20; let ry = narrow ? y + 6 : y0;
+  const c = [0, 40, narrow ? 146 : 152, narrow ? 246 : 262], bwid = narrow ? 62 : 68, per = 11;
+  ["Edge", "The model", "Players", "Picked by"].forEach((v, i) => T(ctx, v, rx + c[i], ry + 7, { size: 11, bold: true, color: i === 1 ? pal.accent : pal.muted }));
+  ry += 17; seg(ctx, rx, ry - 0.5, rx + rw, ry - 0.5, pal.edge, 1);
+  const list = D.moves.length > per ? D.moves.slice(0, per - 1) : D.moves;
+  for (const v of list) {
+    const cy = ry + 8; if (v.bot) { ctx.fillStyle = pal.sel; ctx.fillRect(rx, ry, rw, 16); }
+    T(ctx, String(v.e), rx + c[0] + 4, cy, { size: 11, bold: v.bot, color: pal.ink });
+    barCell(ctx, pal, v.p, rx + c[1], cy, bwid, pal.accent); T(ctx, pct(v.p), rx + c[1] + bwid + 5, cy, { size: 11, color: pal.ink });
+    barCell(ctx, pal, v.share, rx + c[2], cy, bwid, pal.edge); T(ctx, pct(v.share), rx + c[2] + bwid + 5, cy, { size: 11, color: pal.ink });
+    T(ctx, v.bot && v.ahead ? "both bots" : v.bot ? "this bot" : v.ahead ? "look-ahead bot" : "", rx + c[3], cy, { size: 11, bold: true, color: v.bot ? pal.accent : pal.other, max: rw - c[3] });
+    ry += 16;
+  }
+  if (list.length < D.moves.length) { const at = D.moves.findIndex(v => v.ahead); T(ctx, "and " + (D.moves.length - list.length) + " less likely moves" + (at >= list.length ? ", with that of the look-ahead bot" : ""), rx + 4, ry + 8, { size: 11, color: pal.muted, max: rw - 4 }); ry += 16; }
+  if (!narrow) ry = Math.max(ry, y0 + 17 + 6 * 16);
+  ry += 6;
+  ry = note(ctx, pal, "This attempt is played by the " + (P.train ? "trained" : "untrained") + " bot. The look-ahead bot's pick is shown only for comparison: it tries every legal swap 20 times, with one random move after each. In steps 9 and 10 it gets only 1 or 4 tries, because it plays many whole levels there.", rx, ry, rw) + 8;
+  ry = head(ctx, pal, "This attempt: " + (D.play.used ? "won after " + plural(D.play.used, "move") : "lost, " + plural(D.play.leftEnd, "marked cell") + " left"), rx, ry, rw);
+  const h = narrow ? 80 : clamp(y0 + 404 - ry - 16, 70, 130), n = D.L.moves, cw = (rw - 26) / n, most = D.L.marks;
+  const lefts = D.play.turns.map(v => v.left).concat(D.play.leftEnd), base = ry + h;
+  T(ctx, String(most), rx + 18, ry + 7, { size: 10.5, color: pal.muted, align: "right" }); T(ctx, "0", rx + 18, base - 2, { size: 10.5, color: pal.muted, align: "right" });
+  box(ctx, rx + 24, ry, rw - 26, h, pal.face, pal.edge, 1, 0);
+  if (D.n <= n) box(ctx, rx + 24 + (D.n - 1) * cw, ry, cw, h, pal.sel, pal.accent, 1, 0);
+  lefts.slice(0, -1).forEach((v, i) => { const bh = (h - 6) * v / most; box(ctx, rx + 24 + i * cw + cw * 0.2, base - bh, cw * 0.6, bh, i + 1 === D.n ? pal.accent : pal.edge, null, 0, 1); });
+  if (D.play.used && D.play.used < n) { const kx = rx + 24 + (D.play.used + 0.5) * cw, ky = base - 10; poly(ctx, [[kx - 5, ky], [kx - 1, ky + 4], [kx + 6, ky - 6]], pal.ok, 2.4); }
+  T(ctx, "marked cells left before each of the " + n + " moves", rx + rw - 2, base + 9, { size: 11, color: pal.muted, align: "right", max: rw - 4 });
+  return Math.max(narrow ? 0 : y, base + 16) + 2;
+}
+
+// Step 7: the success rate as the attempts go up, and how much groups of attempts differ.
+function mMany(ctx, pal, D, P, x, y, w, narrow) {
+  const y0 = y, cw = narrow ? w : 346, h = narrow ? 230 : 325;
+  y = head(ctx, pal, "Level " + D.L.id + ": success rate so far", x, y, cw);
+  const x0 = x + 34, x1 = x + cw - 6, y1 = y + h, X = n => x0 + (x1 - x0) * Math.log10(n) / 3, Y = v => y1 - (y1 - y) * v;
+  box(ctx, x0, y, x1 - x0, h, pal.face, pal.edge, 1, 0);
+  for (const v of [0, 0.25, 0.5, 0.75, 1]) { seg(ctx, x0, Y(v), x1, Y(v), pal.line, 1); T(ctx, pct(v), x0 - 4, clamp(Y(v), y + 5, y1 - 3), { size: 10.5, color: pal.muted, align: "right" }); }
+  ctx.save(); ctx.beginPath(); ctx.rect(x0, y, x1 - x0, h); ctx.clip();
+  ctx.beginPath(); const steps = 60, sp = n => 1.96 * Math.sqrt(D.all * (1 - D.all) / n), at = i => Math.pow(10, 3 * i / steps);
+  for (let i = 0; i <= steps; i++) ctx.lineTo(X(at(i)), Y(D.all + sp(at(i)))); for (let i = steps; i >= 0; i--) ctx.lineTo(X(at(i)), Y(D.all - sp(at(i))));
+  ctx.closePath(); ctx.fillStyle = pal.band; ctx.fill(); ctx.restore();
+  seg(ctx, x0, Y(D.all), x1, Y(D.all), pal.muted, 1, [4, 4]);
+  let won = 0; const pts = D.runs.map((v, i) => { won += v; return [X(i + 1), Y(won / (i + 1))]; });
+  poly(ctx, pts, pal.accent, 2);
+  seg(ctx, X(P.att), y, X(P.att), y1, pal.ink, 1, [3, 3]); dot(ctx, pts[P.att - 1][0], pts[P.att - 1][1], 5, pal.accent, pal.ink);
+  const first = D.runs.slice(0, P.att).reduce((a, b) => a + b, 0) / P.att, right = P.att > 30, ly = Y(first) < y + h / 2 ? y1 - 14 : y + 14;
+  T(ctx, "after " + P.att + ": " + pct(first), X(P.att) + (right ? -7 : 7), ly, { size: 11, bold: true, color: pal.ink, align: right ? "right" : "left" });
+  for (const n of [1, 10, 100, 1000]) T(ctx, big(n), clamp(X(n), x0 + 3, x1 - 12), y1 + 10, { size: 10.5, color: pal.muted, align: "center" });
+  T(ctx, "attempts", (x0 + x1) / 2, y1 + 24, { size: 11, color: pal.muted, align: "center" });
+  y = y1 + 34;
+  y = note(ctx, pal, "Line: this bot's first " + big(MANY) + " attempts. Shaded: where 95% of such lines should be.", x, y, cw);
+  const rx = narrow ? x : x + 372, rw = narrow ? w : w - 372; let ry = narrow ? y + 8 : y0;
+  ry = head(ctx, pal, "The same " + big(MANY) + " attempts, cut into groups", rx, ry, rw);
+  const RX = v => rx + 8 + (rw - 24) * v, bh = narrow ? 30 : 40;
+  for (const z of D.sizes) {
+    const on = z.size === P.att, n = z.rates.length;
+    if (on) box(ctx, rx - 2, ry - 1, rw + 2, bh + 24, pal.sel, pal.accent, 1, 4);
+    T(ctx, z.size === MANY ? "all " + big(MANY) + ": " + pct(z.lo) : n + " groups of " + z.size + ": " + pct(z.lo) + " to " + pct(z.hi), rx + 4, ry + 8, { size: 11, bold: on, color: pal.ink, max: rw - 8 });
+    const count = new Map(); for (const v of z.rates) { const q = Math.round(v * 50) / 50; count.set(q, (count.get(q) || 0) + 1); }
+    const most = Math.max(...count.values()), base = ry + bh + 17;
+    seg(ctx, rx + 6, base + 0.5, rx + rw - 12, base + 0.5, pal.edge, 1);
+    for (const [v, c] of count) { const hh = Math.max(3, (bh - 3) * c / Math.max(most, 4)); box(ctx, RX(v) - 2.5, base - hh, 5, hh, on ? pal.accent : pal.edge, null, 0, 1); }
+    ry += bh + 26;
+  }
+  for (const v of [0, 0.5, 1]) T(ctx, pct(v), RX(v), ry + 5, { size: 10.5, color: pal.muted, align: "center" });
+  return Math.max(narrow ? 0 : y, ry + 14);
+}
+
+// A chart of the bot's rate (across) against the crowd's rate (up), with the fitted curve and its band.
+function rates(ctx, pal, x, y, w, h, D, J, o) {
+  const x0 = x + 42, x1 = x + w - 4, y0 = y, y1 = y + h - 32, X = v => x0 + 5 + (x1 - x0 - 10) * v, Y = v => y1 - 5 - (y1 - y0 - 10) * v, colour = o.colour || pal.accent;
+  box(ctx, x0, y0, x1 - x0, y1 - y0, pal.face, pal.edge, 1, 0);
+  for (const v of [0, 0.25, 0.5, 0.75, 1]) {
+    seg(ctx, x0, Y(v), x1, Y(v), pal.line, 1); seg(ctx, X(v), y0, X(v), y1, pal.line, 1);
+    T(ctx, pct(v), x0 - 4, Y(v), { size: 10.5, color: pal.muted, align: "right" }); T(ctx, pct(v), clamp(X(v), x0 + 8, x1 - 12), y1 + 9, { size: 10.5, color: pal.muted, align: "center" });
+  }
+  const q = Array.from({ length: 51 }, (_, i) => ({ x: i / 50, ...predict(J.F, toX(i / 50, J.n), D.lab.noise) }));
+  ctx.beginPath(); q.forEach(v => ctx.lineTo(X(v.x), Y(v.hi))); q.slice().reverse().forEach(v => ctx.lineTo(X(v.x), Y(v.lo))); ctx.closePath(); ctx.fillStyle = o.band || pal.band; ctx.fill();
+  if (o.diagonal) { seg(ctx, X(0), Y(0), X(1), Y(1), pal.muted, 1, [3, 4]); }
+  poly(ctx, q.map(v => [X(v.x), Y(v.mid)]), colour, 2.2);
+  if (o.from) J.pts.forEach((p, i) => { const a = o.from[i]; if (Math.abs(X(a.x) - X(p.x)) > 5) seg(ctx, X(a.x), Y(p.y), X(p.x), Y(p.y), pal.edge, 1); dot(ctx, X(a.x), Y(p.y), 2, null, pal.edge, 1); });
+  for (const p of J.pts) { if (p.out) cross(ctx, X(p.x), Y(p.y), 4.5, pal.warn, 2.4); else dot(ctx, X(p.x), Y(p.y), o.r || 3.4, colour, pal.face, 1); }
+  T(ctx, o.xl, (x0 + x1) / 2, y1 + 23, { size: 11, color: colour, align: "center", max: w - 30 });
+  ctx.save(); ctx.translate(x + 5, (y0 + y1) / 2); ctx.rotate(-Math.PI / 2); T(ctx, "the crowd wins", 0, 0, { size: 11, color: pal.muted, align: "center" }); ctx.restore();
+  return { X, Y, x0, x1, y0, y1 };
+}
+
+// Step 8: the regression on the released levels.
+function mFit(ctx, pal, D, P, x, y, w, narrow) {
+  const J = D.fit, y0 = y, cw = narrow ? w : 434;
+  y = head(ctx, pal, RELEASED + " released levels, one point each", x, y, cw);
+  const h = narrow ? 330 : 386, c = rates(ctx, pal, x, y, cw, h, D, J, { diagonal: true, xl: "the bot wins, of " + P.att + " attempts a level" });
+  seg(ctx, c.x0 + 8, y + 11, c.x0 + 30, y + 11, pal.muted, 1, [3, 4]); T(ctx, "equal rates", c.x0 + 35, y + 11, { size: 11, color: pal.muted });
+  y += h;
+  const rx = narrow ? x : x + 456, rw = narrow ? w : w - 456; let ry = narrow ? y + 8 : y0;
+  ry = head(ctx, pal, "Read it like this", rx, ry, rw);
+  D.reads.forEach((r, i) => {
+    if (i % 2 === 0) { ctx.fillStyle = pal.soft; ctx.fillRect(rx, ry, rw, 34); }
+    T(ctx, "If the bot wins " + pct(r.x) + ",", rx + 4, ry + 9, { size: 11, color: pal.ink }); T(ctx, "players: " + pct(r.mid) + " (" + pct(r.lo) + " to " + pct(r.hi) + ")", rx + 4, ry + 24, { size: 11, bold: true, color: pal.accent, max: rw - 6 });
+    ry += 34;
+  });
+  ry += 8;
+  ry = head(ctx, pal, "The regression", rx, ry, rw);
+  ry = note(ctx, pal, "logit(players) = " + J.F.b0.toFixed(2).replace("-", "−") + " " + signed(J.F.b1, 2).replace("+", "+ ").replace("−", "− ") + " · logit(bot)", rx, ry, rw, { color: pal.ink });
+  ry = note(ctx, pal, "plus an amount that differs from level to level, with a spread of " + Math.sqrt(J.F.s2).toFixed(2) + ". The logit turns rates between 0 and 100% into numbers without limits, and back.", rx, ry + 2, rw) + 8;
+  ry = head(ctx, pal, "On these levels", rx, ry, rw);
+  ry = note(ctx, pal, "The bot wins " + pct(J.bot) + " on average, the crowd " + pct(J.crowd) + ". " + J.out + " of " + RELEASED + " points are outside the band (crosses). These levels made the curve, so this is not yet a test.", rx, ry, rw);
+  if (narrow) ry += 2;
+  return Math.max(narrow ? 0 : y, ry) + 2;
+}
+
+function table(ctx, pal, x, y, w, cols, headRow, rows, o) {
+  headRow.forEach((v, i) => T(ctx, v, x + cols[i], y + 7, { size: 11, bold: true, color: (o.colours || [])[i] || pal.muted, max: (cols[i + 1] || w) - cols[i] - 5 }));
+  y += 17; seg(ctx, x, y - 0.5, x + w, y - 0.5, pal.edge, 1);
+  rows.forEach((r, i) => {
+    if (o.on === i) box(ctx, x, y + 0.5, w, o.rh - 1, pal.sel, pal.accent, 1, 3); else if (i % 2 === 0) { ctx.fillStyle = pal.soft; ctx.fillRect(x, y, w, o.rh); }
+    r.forEach((v, q) => T(ctx, v, x + cols[q] + (q ? 0 : 4), y + o.rh / 2 + 0.5, { size: 11, bold: q > 0 && (o.on == null || o.on === i), color: pal.ink, max: (cols[q + 1] || w) - cols[q] - 6 }));
+    y += o.rh;
+  });
+  return y;
+}
+
+// Step 9: later levels, predicted from two bots.
+function mLater(ctx, pal, D, P, x, y, w, narrow) {
+  const cw = narrow ? w : 332, h = narrow ? 292 : 292, second = narrow ? 0 : w - cw, nb = attOf(P.other, P.att), n = D.a.pts.length;
+  const one = (J, cx, cy, title, colour, band, att) => { cy = head(ctx, pal, title, cx, cy, cw, colour); rates(ctx, pal, cx, cy, cw, h, D, J, { colour, band, xl: "this bot wins, of " + att + " attempts" }); return cy + h; };
+  const y2 = one(D.a, x, y, P.train ? "Trained on players" : "Not trained yet", pal.accent, pal.band, P.att);
+  const y3 = one(D.b, x + second, narrow ? y2 + 10 : y, D.other.name, pal.other, pal.bandB, nb);
+  y = y3 + 6;
+  const cols = narrow ? [0, 160, 262] : [0, 300, 480];
+  y = table(ctx, pal, x, y, w, cols, [narrow ? n + " later levels" : n + " later levels, " + (RELEASED + 1) + " to " + PLAIN, P.train ? (narrow ? "Trained" : "Trained on players") : "Not trained", D.other.short], [
+    [narrow ? "Average miss, in points" : "Average miss, in percentage points", num1(D.a.error), num1(D.b.error)],
+    [narrow ? "Outside (about " + Math.round(n * 0.05) + " expected)" : "Outside the band, where about " + Math.round(n * 0.05) + " are expected", D.a.out + " of " + n, D.b.out + " of " + n],
+    [narrow ? "Mean width of the band" : "Width of the band, on average", pct(D.a.width), pct(D.b.width)],
+    [narrow ? "Wins, on average" : "How often the bot wins (the crowd: " + pct(D.a.crowd) + ")", pct(D.a.bot), pct(D.b.bot)],
+  ], { rh: 18, colours: [null, pal.accent, pal.other] });
+  return y + 3;
+}
+
+// Step 10: levels with a new piece.
+function mCrab(ctx, pal, D, P, x, y, w, narrow) {
+  const y0 = y, cw = narrow ? w : 332, h = 300, v = P.view, J = D.rows[v].J, L = D.crabL;
+  y = head(ctx, pal, VIEWS[v] + ": " + J.pts.length + " new levels with crabs", x, y, cw);
+  rates(ctx, pal, x, y, cw, h, D, J, { xl: "this bot wins, of " + P.att + " attempts", from: v ? D.rows[0].J.pts : null });
+  y += h + 2;
+  y = note(ctx, pal, v ? "Small rings: where the old bot was. " + (J.bot > D.rows[0].J.bot ? "Trained again, it wins more often on average." : "Trained again, it doesn't win more often on average.") : "The curve and its band come from " + RELEASED + " levels without crabs.", x, y, cw);
+  const rx = narrow ? x : x + 352, rw = narrow ? w : w - 352; let ry = narrow ? y + 8 : y0;
+  ry = head(ctx, pal, "Level " + L.id + ": " + L.crabs + " crabs", rx, ry, 138);
+  const s = 21; board(ctx, pal, rx, ry, s, L.g0, L.m0, { r: 0.36 });
+  const wx = rx + 6 * s + 16, ws = narrow ? 14 : 13, ww = 5 * ws, gap = Math.min(22, rw - 6 * s - 16 - 2 * ww), strongest = Math.max(0.05, ...D.w2.map(Math.abs));
+  T(ctx, "Weights for crabs", wx, ry - 11, { size: 11.5, bold: true, color: pal.ink, max: rx + rw - wx });
+  [["old", D.w1], ["trained again", D.w2]].forEach(([name, ww_], i) => { const gx = wx + i * (ww + gap); T(ctx, name, gx, ry + 7, { size: 11, color: pal.ink, max: ww + gap - 2 }); windowPic(ctx, pal, gx, ry + 16, ws, ww_, 4 * WIN, strongest); });
+  const none = D.w1.subarray(4 * WIN, 5 * WIN).every(q => q === 0);
+  note(ctx, pal, none ? "All zero before: the old model can't see crabs." : "The window round a landing piece.", wx, ry + 16 + ww + 5, rx + rw - wx);
+  ry += 6 * s + 14;
+  const cols = narrow ? [0, 178, 240, 306] : [0, 172, 228, 280], n = J.pts.length;
+  const labels = [VIEWS[0], VIEWS[1], VIEWS[2], D.other.name.split(",")[0] + ", old curve"];
+  ry = table(ctx, pal, rx, ry, rw, cols, ["", "Miss", "Out", "Leans"], D.rows.map((r, i) => [labels[i], num1(r.J.error), r.J.out + "/" + n, signed(r.J.bias * 100, 1)]), { rh: 19, on: v });
+  ry = note(ctx, pal, "Miss: average, in percentage points. Out: levels outside the band, where 1 or 2 are expected. Leans: predicted minus real, in points; below zero, levels look harder than they are.", rx, ry + 6, rw);
+  ry = note(ctx, pal, "On these levels the old bot wins " + pct(D.rows[0].J.bot) + ", trained again " + pct(D.rows[1].J.bot) + ", and the crowd " + pct(J.crowd) + ".", rx, ry + 4, rw, { color: pal.ink });
+  return Math.max(narrow ? 0 : y, ry) + 3;
+}
+
+const MAIN = [mGame, mLayers, mEdges, mCrowd, mTrain, mBot, mMany, mFit, mLater, mCrab];
+const WIDE_H = 440;
+const headline = (P, D, narrow) => (narrow ? "“" : "Seed “") + P.seed + "” · " + (P.step <= S.CROWD || P.step === S.BOT || P.step === S.MANY ? "level " + P.level : "") + (P.step === S.TRAIN || P.step >= S.FIT ? "" : " · ") + (P.step <= S.EDGES ? "attempt " + P.k : CROWDS[P.crowd].name + " crowd");
+function draw(canvas, P, lab, o) {
+  const t1 = performance.now(), pal = palette(), narrow = !!o.narrow, width = narrow ? 372 : 700, D = derive(P, lab), pad = narrow ? 6 : 10;
+  const go = ctx => {
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    T(ctx, headline(P, D, narrow), pad, 13, { size: 12, bold: true, color: pal.ink, max: width - 2 * pad - 88 });
+    T(ctx, "step " + (P.step + 1) + " of " + STEPS.length, width - pad, 13, { size: 12, color: pal.muted, align: "right", max: 84 });
+    return MAIN[P.step](ctx, pal, D, P, pad, 28, width - 2 * pad, narrow);
+  };
+  canvas.width = width; canvas.height = narrow ? 1900 : WIDE_H;
+  const height = go(canvas.getContext("2d"));
+  if (narrow) { canvas.height = Math.ceil(clamp(height + 8, 200, 1900)); go(canvas.getContext("2d")); }      // measured once, then drawn at its own height
+  return { D, ms: performance.now() - t1, bottom: height };
+}
+// While the bots play, the picture says how far they are. It isn't counted as a render.
+let shownStep = -1;                    // the step whose finished picture is on the canvas
+function drawProgress(canvas, P, share, narrow) {
+  const pal = palette(), width = narrow ? 372 : 700, ctx = canvas.getContext("2d");
+  if (shownStep === P.step && canvas.width === width) {      // the same step with other settings: only the top line changes
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, width, 25);
+    T(ctx, "Playing the levels: " + Math.floor(share * 100) + "%", 10, 13, { size: 12, bold: true, color: pal.ink });
+    box(ctx, width * 0.55, 8, width * 0.42, 10, pal.face, pal.edge, 1, 5); box(ctx, width * 0.55, 8, Math.max(10, width * 0.42 * share), 10, pal.accent, null, 0, 5);
+    return;
+  }
+  shownStep = -1;
+  canvas.width = width; canvas.height = WIDE_H;
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, width, WIDE_H);
+  const bw = Math.min(360, width - 60), bx = (width - bw) / 2;
+  T(ctx, "Playing the levels: " + Math.floor(share * 100) + "%", width / 2, WIDE_H / 2 - 18, { size: 13, bold: true, color: pal.ink, align: "center" });
+  box(ctx, bx, WIDE_H / 2, bw, 10, pal.face, pal.edge, 1, 5); box(ctx, bx, WIDE_H / 2, Math.max(10, bw * share), 10, pal.accent, null, 0, 5);
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend and inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 56; c.height = 40; c.style.width = "28px"; c.style.height = "20px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2);
+  draw_(ctx, pal);
+  li.append(c, el("span", text));
+  return li;
+}
+const people = m => "notices " + pct(m.care) + " of the moves where they look first, likes big matches " + m.big.toFixed(1) + ", marked cells " + m.goal.toFixed(1) + " and crabs " + m.crab.toFixed(1) + ", looks first at row " + (m.r + 1).toFixed(1) + ", column " + (m.c + 1).toFixed(1) + ", and about " + m.reach.toFixed(1) + " cells round it";
+function renderSide(D) {
+  const box_ = $("side"), s = state.step, P = state;
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend"), add = (fn, text) => lg.append(legendItem(fn, text));
+  const boards = s <= S.BOT || s === S.CRAB;
+  if (boards) { KINDS.forEach((name, k) => (s !== S.GAME && s !== S.BOT && s !== S.CROWD && s !== S.EDGES || k < D.L.K) && add((ctx, pal) => piece(ctx, pal, k, 14, 10, 8), name)); add((ctx, pal) => cell(ctx, pal, 5, 1, 18, 1), "marked cell"); }
+  if (s === S.CRAB) add((ctx, pal) => piece(ctx, pal, CRAB, 14, 10, 8), "crab, the new piece");
+  if (s === S.GAME) add((ctx, pal) => box(ctx, 6, 2, 16, 16, null, pal.accent, 1.4, 3, [3, 2]), "new random piece");
+  if (s === S.EDGES) { add((ctx, pal) => box(ctx, 3, 3, 22, 14, pal.accent, pal.ink, 1, 7), "legal move"); add((ctx, pal) => box(ctx, 3, 3, 22, 14, pal.face, pal.edge, 1, 7), "not legal now"); }
+  if (s >= S.FIT) {
+    add((ctx, pal) => dot(ctx, 14, 10, 3.6, pal.accent), "a level"); add((ctx, pal) => cross(ctx, 14, 10, 5, pal.warn, 2.4), "a level outside the band");
+    add((ctx, pal) => poly(ctx, [[3, 15], [12, 11], [25, 4]], pal.accent, 2.2), "predicted rate"); add((ctx, pal) => { ctx.fillStyle = pal.band; ctx.fillRect(3, 3, 22, 14); }, "band of about 95%");
+  }
+  if (s === S.LATER) add((ctx, pal) => { dot(ctx, 8, 10, 3.6, pal.other); poly(ctx, [[13, 13], [26, 6]], pal.other, 2.2); }, "the other bot");
+  if (s === S.CRAB) add((ctx, pal) => dot(ctx, 14, 10, 2.4, null, pal.edge, 1.2), "with the old bot");
+  if (s !== S.MANY) box_.append(lg); else box_.append(el("p", "The larger dot marks the number of attempts that you chose."));
+  const p = t => box_.append(el("p", t));
+  const L = s === S.CRAB ? D.crabL : D.L;
+  if (boards && s !== S.TRAIN) p("Level " + L.id + ": " + L.K + " kinds of pieces, " + L.marks + " marked cells (" + PATTERNS[L.pattern] + ")" + (L.crabs ? ", " + L.crabs + " crabs" : "") + ", " + L.moves + " moves.");
+  if (s === S.CROWD) p("The habits and their numbers are this page's own. The Crowd setting changes how much the players overlook and how whimsical they are.");
+  if (s === S.TRAIN) p("Rules written by hand, on the same test moves: “the most marked cells, then the biggest match” names " + pct(D.lab.top.goal) + ", and “the biggest match” " + pct(D.lab.top.big) + ".");
+  if (s === S.LATER) p("Table II of the paper, at 100 attempts a level: 4.9% error and 24% outside for the trained bot, 5.4% and 4% for the one with tree search. Its game, its players and its levels are others, so those numbers can't be set against these.");
+  if (s === S.CRAB) { p("The crabs, and that they must be gone to win, are this page's own. How much a new element costs depends on what it does."); p(D.other.trained ? "The last row of the table is the old model too, which draws its moves by their probabilities." : "The last row of the table is a bot without training. It plays by the rules of the game, crabs included, and only its curve is old."); }
+  if (!P.inside) return;
+  box_.append(el("h3", "Inside"));
+  const F = J => "b0 " + J.F.b0.toFixed(3) + ", b1 " + J.F.b1.toFixed(3) + ", spread between levels " + Math.sqrt(J.F.s2).toFixed(3);
+  const listed = J => J.pts.map(q => q.id + ": " + pct(q.x) + ", " + pct(q.mid) + " (" + pct(q.lo) + " to " + pct(q.hi) + "), " + pct(q.y) + (q.out ? " ✗" : "")).join("; ") + ".";
+  if (s === S.GAME) {
+    p("This player " + people(D.me) + ".");
+    p("The swap is edge " + D.t.e + ", " + pair(D.t.g, D.t.e) + ". It lines up " + D.parts.cells.length + " pieces, and " + (D.parts.waves - 1) + " more matches followed from the pieces that fell.");
+    p("The 20 attempts: " + D.twenty.map(a => (a.used ? "won in " + a.used : a.left + " left")).join(", ") + ".");
+  } else if (s === S.LAYERS) {
+    p(D.layers.length + " × " + CELLS + " = " + D.layers.length * CELLS + " numbers, of which " + D.layers.reduce((n, L) => n + L.v.reduce((a, b) => a + b, 0), 0) + " are 1.");
+    p("The paper counts blockers and special pieces among its 80 items. It doesn't list them.");
+    p("The layer for the goal is all ones for as long as an attempt goes on, so this page's model gains nothing from it and leaves it out.");
+  } else if (s === S.EDGES) {
+    p("Side by side: number = row × 5 + column, counted from 0. One above the other: 30 + row × 6 + column of the upper cell.");
+    p("Legal here: " + D.t.legal.map(e => e + " (" + pair(D.t.g, e) + ")").join("; ") + ".");
+  } else if (s === S.CROWD) {
+    p("A player notices each legal move with a chance that falls with its distance from where they look first. Among the noticed moves they take the one with the highest sum of likes and a random whim. If they notice none, they take any.");
+    D.people.forEach((q, i) => p("Player " + (i + 1) + " " + people(q.me) + ". Picks edge " + q.e + "."));
+    p("Choices: " + D.shares.slice().sort((a, b) => b.share - a.share).map(v => v.e + ": " + pct(v.share)).join("; ") + ".");
+  } else if (s === S.TRAIN) {
+    p(WEIGHTS + " weights: " + WINDOWS + " windows of " + WIN + " cells, the last of them for crabs, and one for each of the " + EDGES + " edges. The score of a move is the sum of the weights that it switches on. The softmax turns the scores of the legal moves into probabilities.");
+    p("Which cells a swap lines up is worked out by the rules of the game and given to the model. The paper's network has a layer for legal moves, and finds the rest with its many layers.");
+    p("Shown, right on test moves, right on training moves: " + D.M.shown.map((v, i) => big(v) + ": " + pt1(D.M.right[i]) + ", " + pt1(D.M.own[i])).join("; ") + ".");
+    p("“The commonest choice” is measured with " + TOP_PLAYERS + " players on each of " + TOP_BOARDS + " test boards.");
+  } else if (s === S.BOT) {
+    p("Model shown " + big(D.shown) + " moves. Probabilities: " + D.moves.map(v => v.e + ": " + pt1(v.p)).join("; ") + ".");
+    p("Marked cells left before each move: " + D.play.turns.map(v => v.left).join(", ") + ", and " + D.play.leftEnd + " at the end.");
+    p("For comparison only: the look-ahead bot, with 20 tries of each legal swap (" + 20 * D.nl + " tries for this one decision), picks edge " + D.aheadPick + ".");
+  } else if (s === S.MANY) {
+    D.sizes.slice(0, -1).forEach(z => p("Groups of " + z.size + ": " + (z.rates.length > 40 ? z.rates.slice(0, 40).map(pct).join(", ") + " …" : z.rates.map(pct).join(", ")) + "."));
+    p("The spread to expect from chance alone is √(p(1 − p) / n): for " + P.att + " attempts at " + pct(D.all) + ", " + pt1(Math.sqrt(D.all * (1 - D.all) / P.att)) + ".");
+  } else if (s === S.FIT) {
+    p(F(D.fit) + ". Input: the logit of the bot's rate, with half a win and half a loss added so that 0 and 100% stay finite. The paper writes f for this step and doesn't say which function it used.");
+    p("Fitted by rounds of weighted least squares. The band draws the line, the level and the count of " + PLAYERS + " players' attempts at random, " + big(DRAWS) + " times.");
+    p("Level: bot, predicted (band), crowd. " + listed(D.fit));
+  } else if (s === S.LATER) {
+    p("Trained: " + F(D.a) + ". Other: " + F(D.b) + ".");
+    p("Mean of predicted minus real: " + signed(D.a.bias * 100, 1) + " and " + signed(D.b.bias * 100, 1) + " points.");
+    p("Trained bot. Level: bot, predicted (band), crowd. " + listed(D.a));
+    p("Other bot. " + listed(D.b));
+  } else if (s === S.CRAB) {
+    D.rows.forEach((r, i) => p((i < 3 ? r.label : D.other.name + ", old curve") + ": " + F(r.J) + ", band " + pct(r.J.width) + " wide on average."));
+    p("Chosen row. Level: bot, predicted (band), crowd. " + listed(D.rows[P.view].J));
+  }
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+const RANGES = { level: [1, PLAIN], k: [1, 20], n: [1, 25], crowd: [0, CROWDS.length - 1], train: [0, STOPS.length - 1], view: [0, VIEWS.length - 1] };
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  for (const k in RANGES) state[k] = Math.round(numq(k, ...RANGES[k]));
+  const att = Math.round(numq("att", ATTS[0], ATTS[ATTS.length - 1]));
+  state.att = ATTS.reduce((a, b) => (Math.abs(b - att) < Math.abs(a - att) ? b : a));
+  state.other = OTHERS.some(o => o.key === q.get("other")) ? q.get("other") : DEFAULTS.other;
+  state.inside = q.has("inside") ? q.get("inside") === "1" : DEFAULTS.inside;
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, level: state.level, k: state.k, n: state.n, crowd: state.crowd, train: state.train, att: state.att, other: state.other, view: state.view, inside: state.inside ? 1 : 0 });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["n", "level"], ["n", "level"], ["n", "level"], ["crowd", "n"], ["train", "crowd"], ["n", "k"], ["att", "level"], ["att", "crowd"], ["other", "att"], ["viewSel", "att"]];
+const CREDIT = ["Gudmundsson et al., 2018", "(playtesting bot)"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][1];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm"> ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout(caption) {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + STEPS[state.step][1] + "."), " " + caption);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryFor = "";
+function drawGallery() {
+  const box_ = $("gallery"), key = [state.seed, state.level, themeName()].join("|");
+  if (key === galleryFor) return;
+  galleryFor = key;
+  box_.textContent = "";
+  for (let i = 1; i <= 8; i++) {
+    const name = (state.seed + "-" + i).slice(0, 40), L = makeLevel(hashString(name), state.level), pal = palette();
+    const b = document.createElement("button"), cv = document.createElement("canvas"), label = document.createElement("span");
+    cv.width = cv.height = 252;
+    const ctx = cv.getContext("2d"); ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 252, 252); board(ctx, pal, 6, 6, 40, L.g0, L.m0);
+    label.textContent = "“" + name + "”: " + L.marks + " marked, " + L.moves + " moves";
+    b.setAttribute("aria-label", "Open level " + state.level + " of seed " + name + ", with " + L.marks + " marked cells and " + L.moves + " moves");
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = name; update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+  }
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+const label_ = (D, s) => [
+  () => "Move " + D.n + " of attempt " + state.k + " on level " + D.L.id + " in four parts: the board, the swap of " + pair(D.t.g, D.t.e) + ", the " + D.parts.cells.length + " matched pieces gone, and new pieces in the gaps. Below, the same swap with three other sets of new pieces, and twenty attempts by one simulated player, of which " + D.twenty.filter(a => a.used).length + " are won",
+  () => "A board of 6 by 6 cells and beside it " + D.layers.length + " grids of zeros and ones: " + D.layers.map(L => L.name + ", " + L.v.reduce((a, b) => a + b, 0) + " ones").join("; ") + ". A table compares them with the paper's 102 layers",
+  () => "A board with a number on each of its " + EDGES + " edges. Legal now: " + D.t.legal.map(e => e + ", " + pair(D.t.g, e)).join("; "),
+  () => "The choices of " + D.crowdN + " simulated players on one board: " + D.shares.map(v => "edge " + v.e + " " + pct(v.share)).join(", ") + ". Beside it, five of these players with their habits, and a grid of where all " + D.recN + " recorded moves lie",
+  () => "A curve of how often the model names the player's move on unseen moves: " + D.M.shown.map((v, i) => pct(D.M.right[i]) + " after " + big(v)).join(", ") + "; a guess gets " + pct(D.M.guess) + ". Beside it the weights as squares in windows, and below one test move with the model's probabilities",
+  () => "The bot's board before move " + D.n + " with a probability on each legal swap; it picks edge " + D.pick + " with " + pct(D.pPick) + ". Beside it the shares of simulated players, and the marked cells left over the whole attempt, " + (D.play.used ? "which is won" : "which is lost"),
+  () => "The success rate of the bot on level " + D.L.id + " over " + MANY + " attempts, ending at " + pct(D.all) + ", and the same attempts in groups: " + D.sizes.map(z => "of " + z.size + ", " + pct(z.lo) + " to " + pct(z.hi)).join("; "),
+  () => RELEASED + " released levels as points, the bot's success rate across and the crowd's up, with a fitted curve and a band. " + D.reads.map(r => "At " + pct(r.x) + " for the bot, " + pct(r.mid) + " for players, band " + pct(r.lo) + " to " + pct(r.hi)).join("; "),
+  () => "Two charts of " + D.a.pts.length + " later levels against curves fitted before. Trained bot: average miss " + num1(D.a.error) + " points" + ", " + D.a.out + " outside the band. " + D.other.name + ": " + num1(D.b.error) + " points" + ", " + D.b.out + " outside",
+  () => "A chart of " + D.rows[0].J.pts.length + " levels with crabs, " + VIEWS[state.view].toLowerCase() + ", and a table: " + D.rows.map(r => r.label + ", average miss " + num1(r.J.error) + " points" + ", " + r.J.out + " outside").join("; "),
+][s]();
+
+// Every change goes through update(): the controls at once, then the counting in slices, then the picture.
+let turn = 0, workMs = 0, waiting = -1;
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const s = state.step, lab = labOf(state.seed, state.crowd);
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + STEPS[s][1];
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  const any = (a, b) => state.lo <= b && state.hi >= a;      // in an embed, only the settings that its steps use
+  const uses = { level: [S.GAME, S.CRAB], k: [S.GAME, S.BOT], n: [S.GAME, S.BOT], crowd: [S.CROWD, S.CRAB], train: [S.TRAIN, S.CRAB], att: [S.MANY, S.CRAB], other: [S.LATER, S.CRAB], viewSel: [S.CRAB, S.CRAB] };
+  for (const id in uses) $(id).closest("label").hidden = state.embed && !any(...uses[id]);
+  if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  $("level").value = state.level; $("levelOut").textContent = String(state.level);
+  $("k").value = state.k; $("kOut").textContent = String(state.k);
+  $("crowd").value = String(state.crowd); $("other").value = state.other; $("viewSel").value = String(state.view);
+  $("train").value = state.train; $("trainOut").textContent = big(Math.round(STOPS[state.train] * RELEASED * REC_TRAIN));
+  $("att").value = ATTS.indexOf(state.att); $("attOut").textContent = String(state.att);
+  $("inside").checked = state.inside;
+  writeHash();
+  // the counting: a first long slice, then short ones with a progress line; a newer change stops an older one
+  const me = ++turn, list = jobs(lab, { step: s + 1, stop: state.train, att: state.att, other: state.other, level: state.level }), total = list.reduce((a, j) => a + j.cost, 0);
+  let i = 0, run = null, done = 0, spent = 0, first = true;
+  const work = () => {
+    if (me !== turn) return;
+    const t0 = performance.now(), limit = first ? 90 : 60; first = false;
+    while (i < list.length && performance.now() - t0 < limit) {
+      if (!run) run = list[i].make();
+      const v = run.next();
+      if (v.done) { run = null; i++; } else done += v.value;
+    }
+    spent += performance.now() - t0;
+    if (i < list.length) {
+      drawProgress(view, state, Math.min(0.99, done / total), state.narrow);
+      if (shownStep < 0 && waiting !== s) { waiting = s; $("stepText").textContent = "The simulated players and the bots are playing. This takes a few seconds."; $("side").textContent = ""; syncLayout("The bots are still playing."); }
+      setTimeout(work, 0); return;
+    }
+    workMs = spent; finish(lab);
+  };
+  work();
+}
+function finish(lab) {
+  const s = state.step, { D, ms } = draw(view, state, lab, { narrow: state.narrow });
+  shownStep = s; waiting = -1;
+  renderSide(D);
+  $("stepText").textContent = STEPS[s][2](D);
+  view.setAttribute("aria-label", label_(D, s) + ". Step " + (s + 1) + ": " + STEPS[s][1] + (state.inside ? ", with the inside shown" : ""));
+  const len = D.play ? D.play.turns.length : 0;      // the attempt decides how many moves the slider has
+  $("n").max = s === S.TRAIN || !len ? RANGES.n[1] : len; $("n").value = len ? D.n : state.n;
+  $("nOut").textContent = len ? D.n + " of " + len : String(state.n);
+  $("budget").textContent = "Seed “" + state.seed + "” · " + CROWDS[state.crowd].name + " crowd · " + (s >= S.TRAIN ? "model shown " + big(Math.round(STOPS[state.train] * RELEASED * REC_TRAIN)) + " moves" : "level " + state.level);
+  $("summary").textContent = (workMs > 1 ? "counted in " + (workMs < 1000 ? Math.round(workMs) + " ms" : (workMs / 1000).toFixed(1) + " s") + ", " : "") + "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout(STEPS[s][3](D));
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 120);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  const go = d => { state.step = clamp(state.step + d, state.lo, state.hi); update(); };
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  const setSeed = text => { state.seed = text; update(); };
+  $("reroll").addEventListener("click", () => {
+    // A new seed name. Only this choice isn't seeded.
+    const words = ["amber", "birch", "cobalt", "dune", "ember", "fjord", "garnet", "harbor", "indigo", "juniper", "kelp", "lumen", "maple", "nectar", "onyx", "pebble", "quartz", "raven", "sable", "tundra"];
+    const r = crypto.getRandomValues(new Uint32Array(2));
+    setSeed(words[r[0] % words.length] + "-" + (r[1] % 1000));
+  });
+  $("seed").addEventListener("change", e => { setSeed(e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  for (const id of ["level", "k", "n", "train"]) $(id).addEventListener("input", e => { state[id] = parseInt(e.target.value, 10); update(); });
+  $("att").addEventListener("input", e => { state.att = ATTS[clamp(parseInt(e.target.value, 10) || 0, 0, ATTS.length - 1)]; update(); });
+  $("crowd").addEventListener("change", e => { state.crowd = clamp(parseInt(e.target.value, 10) || 0, 0, CROWDS.length - 1); update(); });
+  $("other").addEventListener("change", e => { state.other = e.target.value; update(); });
+  $("viewSel").addEventListener("change", e => { state.view = clamp(parseInt(e.target.value, 10) || 0, 0, VIEWS.length - 1); update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

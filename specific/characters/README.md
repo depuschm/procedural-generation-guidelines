@@ -54,6 +54,14 @@ A generated character is a bundle of parts that the game makes at different time
 
 </div>
 
+The next demo shows how such a record can change what characters want, in the manner of [Prom Week](../../examples/prom-week/README.md), which runs on Comme il Faut. Every wish is a sum of weighted rules, and some of the rules ask what happened within the last few turns, and even in which order: whoever was mean to someone who had been mean to you becomes a better candidate for a friend ([McCoy et al.](https://cs.uky.edu/~sgware/reading/papers/mccoy2014cif.pdf)). The neighbours, their rules and their garden are the demo's own.
+
+<div class="demo" data-demo="weighted-wishes" data-step="9" data-steps="8-10" markdown>
+
+[Interactive demo: what everyone wants from each other, steps 8 to 10](../../demos/weighted-wishes.html#step=9&steps=8-10)
+
+</div>
+
 **Routines.** Talk of the Town sends adults to work during their shift; otherwise a character stays home, visits someone or goes to a business, by personality, affinity and the time of day, much as objects in [The Sims](../../examples/the-sims/README.md) advertise what need they satisfy ([Ryan](https://escholarship.org/content/qt1340j5h2/qt1340j5h2.pdf)). Shadows of Doubt planned each citizen's day before it began, and Watch Dogs: Legion repeats each schedule every day until something changes it and simulates the journeys off-screen ([Jefferies, DevBlog 8](https://colepowered.com/shadows-of-doubt-devblog-8-simulating-a-city/), [Thompson, 2020](https://www.gamedeveloper.com/design/how-watch-dogs-legion-s-play-as-anyone-simulation-works)). The [Rain World demo](../../demos/rain-world-sim.html) shows creatures that live on out of sight.
 
 <div class="demo" data-demo="legion-census" data-step="7" data-steps="6-9" markdown>

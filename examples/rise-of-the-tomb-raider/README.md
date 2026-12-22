@@ -59,6 +59,14 @@ The sources differ on where the system plays. The blog post says "during combat"
 
 What the sources don't say: what the extracted rules are, or whether the system uses a grammar, a table of probabilities or something else; how it chooses the notes that it takes out; whether it draws random numbers; how it plans a change of tempo; how far ahead it composes; how many schemes the game has, and which game state calls which. The accounts also pull in two directions. The developers and the maker speak of composing new music, while the two outside accounts in step 4 describe notes being taken out of a written pattern. No source found explains how the two fit together. Daniel Brown, the system's author, calls such music rule-based in a seminar summary of 2025 and names the problem: always answering unexpected events in the game can threaten the continuity of the music and the unity of its style. The summary promises a method for balancing formal musical constraints with the unpredictability of play in this system, but doesn't say what it is ([Brown, 2025](https://institut-acte.pantheonsorbonne.fr/sites/default/files/2025-03/d.brown_.pdf)). Brown lists Mezzo, another program that generates music in real time, separately ([Brown, Software](https://www.danielbrownmusic.com/software/)), so nothing written about Mezzo is used here.
 
+The demo below shows the idea with a fox, a sleeping dog, and a pattern and sounds of its own. For everything that isn't published, it uses a stand-in and says so: the order in which notes leave comes from another published method ([Sioros and Guedes, 2011](https://archive.bridgesmathart.org/2011/bridges2011-233.pdf)), and the plan for the change of tempo is the demo's own. Steps 8 and 9 play the same change twice, first as a crossfade between two loops and then composed beat by beat.
+
+<div class="demo" data-demo="percussion-states" data-step="9" data-steps="1-10" markdown>
+
+[Interactive demo: percussion that composes its way from calm to danger, steps 1 to 10](../../demos/percussion-states.html#step=9&steps=1-10)
+
+</div>
+
 ## The same system in Marvel's Avengers
 
 Marvel's Avengers (Crystal Dynamics, 2020) uses a later version of the system. Everything in this table is about that game, not about Rise of the Tomb Raider.

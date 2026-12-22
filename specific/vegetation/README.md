@@ -81,6 +81,14 @@ The local-to-global way simulates plants that grow, compete and die. In Deussen 
 
 **Drawing them.** A tree close to the camera can need thousands of triangles, and a forest holds thousands of trees. Weber and Penn draw one stored geometry with fewer facets as distance grows, stems turning into lines and leaves into points, because switching between separate models makes "resolution waves" run through the canopy ([Weber and Penn](https://courses.cs.duke.edu/fall02/cps124/resources/p119-weber.pdf)). SpeedTree reduces segments, shrinks small branches and thins leaves, then fades to a billboard ([SpeedTree, level of detail overview](https://docs.speedtree.com/doku.php?id=overview_level-ofdetail)).
 
+Grass needs its own answer, because a field has far more blades than a forest has trees. [Ghost of Tsushima](../../examples/ghost-of-tsushima/README.md) doesn't store them. For every frame the graphics chip makes the blades again from a grid and a few maps, and drops at once those that can't be seen. Tiles further away are twice as wide but hold the same number of blades, so near tiles drop three of every four before the switch ([Wohllaib, GDC 2021](https://www.youtube.com/watch?v=Ibe1JBF5i5Y)). In the demo below, thinning first draws about 7,800 blades, larger tiles alone about 10,500, and small tiles all the way about 20,300. The meadow and its numbers are the demo's own.
+
+<div class="demo" data-demo="grass-blades" data-step="10" data-steps="5-10" markdown>
+
+[Interactive demo: clumps, curves, wind and distance in a field of grass, steps 5 to 10](../../demos/grass-blades.html#step=10&steps=5-10)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |

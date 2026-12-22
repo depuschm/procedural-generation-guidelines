@@ -99,6 +99,14 @@ The ninth demo chooses a melody note by note, as a patent by the makers of [Sid 
 
 </div>
 
+The tenth demo thins out one written drum pattern. Every place in the bar has a weight, from a formula by Clarence Barlow that Sioros and Guedes use, and at a lower energy the lightest notes go first, so that the metre stays ([Sioros and Guedes, 2011](https://archive.bridgesmathart.org/2011/bridges2011-233.pdf); [`AUDIO-25`](#AUDIO-25)). Next to it, the same number of notes goes at random, and beats get lost. The percussion of [Rise of the Tomb Raider](../../examples/rise-of-the-tomb-raider/README.md) also has an energy for each layer, but how it picks its notes isn't published ([Dall'Avanzi, 2016](https://igordallavanzi.wixsite.com/gamenoise/single-post/2016/11/15/Procedural-Music-in-AAA-Rise-of-the-Tomb-Raider-and-the-Dynamic-Percussion-System)). [Steps 8 and 9 of the demo](../../demos/percussion-states.html#step=8) compare a crossfade between two tempos with a change composed beat by beat, as that game's developers describe it ([Grillo and Lamperski, 2015](https://tombraider.tumblr.com/post/131986215580/dev-blog-scoring-dynamic-combat-with-procedural)).
+
+<div class="demo" data-demo="percussion-states" data-step="3" data-steps="2-4" markdown>
+
+[Interactive demo: percussion that composes its way from calm to danger, steps 2 to 4](../../demos/percussion-states.html#step=3&steps=2-4)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |

@@ -53,6 +53,14 @@ Steps 1 to 9 are the playtesting bot as the 2018 paper describes it, with the nu
 | 12 | **AI drafts, people decide.** King uses AI for new levels and for reworking old ones. In 2025 Green said that it would be "extremely difficult" to update more than 18,000 levels if AI didn't take a first pass. Because the drafts of improved levels can be automated, the team could potentially improve thousands of levels a week, instead of working on several hundred. In January 2026 an interview with Davies reports that AI is used more and more for drafts of levels too, while creative judgement stays with the designers | [Taxonomy: mixed authorship](../../general/taxonomy.md#how-a-generator-behaves-seven-axes) | Developer (interviews, 2025 and 2026; the articles' accounts) | [Parvini, AP, 2025](https://www.nbcnewyork.com/news/national-international/candy-crush-ai-puzzles/6259551/), [Astle, January 2026](https://www.pocketgamer.biz/crafting-candy-crushs-difficulty-blockers-level-design-ai-and-the-complexity-staircase/) |
 | 13 | **Measure real players.** After release King looks at the pass rate, which is how many of 100 attempts succeed, and at how often a board is reshuffled. To judge fun apart from difficulty, it combines how long players take to give up on a level with how long they take to pass it. With this and other measures, such as players' skill, it found the 100 least fun levels and set about fixing them | [Puzzles: difficulty](../../specific/puzzles/README.md#difficulty) | Developer (talk report, 2024; interview, 2025) | [Parvini, AP, 2025](https://www.nbcnewyork.com/news/national-international/candy-crush-ai-puzzles/6259551/), [Long, March 2024](https://mobilegamer.biz/how-king-defines-a-good-candy-crush-saga-level-and-why-it-constantly-prunes-the-bad-ones/) |
 
+The demo below goes through steps 1 to 6 on a small matching game of its own. Its players are simulated, because King's records aren't public, and its model is one layer of weights that trains in the browser within a second or so, not a deep network.
+
+<div class="demo" data-demo="learned-playtester" data-step="5" data-steps="1-7" markdown>
+
+[Interactive demo: a test player that learned from players, steps 1 to 7](../../demos/learned-playtester.html#step=5&steps=1-7)
+
+</div>
+
 ### What the 2018 test measured
 
 For each game, the model of step 7 was built on 800 levels and then predicted the 200 levels that followed, which the network had not seen in training. The error is the average gap between the predicted and the real success rate of players. The last number is the share of the 200 levels whose real rate fell outside the 95% band, so about 5% would be expected. All rows are Developer evidence, from table II of the paper.
@@ -66,6 +74,14 @@ For each game, the model of step 7 was built on 800 levels and then predicted th
 | Bot trained on players | Candy Crush Soda Saga | 1,000 | 5.7% | 17% | [Gudmundsson et al., 2018, table II](https://gwern.net/doc/reinforcement-learning/imitation-learning/2018-gudmundsson.pdf) |
 
 The bot trained on players has the smaller error, and its bands are narrower. But more levels fall outside them than should. The authors say that this is partly because the older bot's band is so wide, and that the result also suggests that the older bot copes well as the game changes. They built no tree search bot for Soda Saga, so there is nothing to compare there. They also left the players' real success rates out of the plots, as "sensitive information" ([Gudmundsson et al., 2018](https://gwern.net/doc/reinforcement-learning/imitation-learning/2018-gudmundsson.pdf)).
+
+In small, the demo below repeats this test and the training for new pieces, which the experiment left out. In its game the bot that learned from the simulated players predicts them no better than a simple bot that looks ahead: over 20 seeds it was closer on 11 and the other on 9. What clearly helps there is training again when a new piece arrives. All its counts come from simulated players, so they say nothing about the real game.
+
+<div class="demo" data-demo="learned-playtester" data-step="9" data-steps="8-10" markdown>
+
+[Interactive demo: later levels, and a new piece that the model never saw, steps 8 to 10](../../demos/learned-playtester.html#step=9&steps=8-10)
+
+</div>
 
 ### A separate experiment: models that learn to draw levels (2020)
 

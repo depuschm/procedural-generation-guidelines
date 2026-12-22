@@ -62,6 +62,14 @@ The steps are for the PlayStation 4 game of 2020, as its developers described it
 | 10 | **A curve that sways.** Each blade is a cubic Bézier curve, a bent line steered by a few points. One setting tilts the tip, another lifts the middle. A blade has 15 vertices (corner points) in the detailed version and 7 in the simple one. If the grass is short, the same vertices make two blades, an idea from Outerra. The blade already leans with the wind, and a sine wave bobs it up and down. The hash and the place along the blade shift the wave, so each blade moves differently | [Procedural animation](../../specific/animation/README.md#techniques) | Developer (talk; post by Outerra) | [Wohllaib, GDC 2021](https://www.youtube.com/watch?v=Ibe1JBF5i5Y), [Outerra, 2012](https://outerra.blogspot.com/2012/05/procedural-grass-rendering.html) |
 | 11 | **Near and far.** Tiles further away are twice as large but hold the same number of blades. So near tiles drop three of every four blades before the switch, and the detailed blades take on the simple shape. Blades seen edge-on are widened a little, which makes the field look fuller. In the distance the blades of a clump come to be lit alike and shine less, because far grass glittered, above all in the rain. Beyond the blades, the terrain shows a texture by an artist | [Vegetation: drawing many plants](../../specific/vegetation/README.md#drawing-many-plants) | Developer (talk) | [Wohllaib, GDC 2021](https://www.youtube.com/watch?v=Ibe1JBF5i5Y) |
 
+The demo below makes a small meadow this way, with land, grasses and numbers of its own. Steps 1 to 6 build the blades, steps 7 to 9 move them, and step 10 thins them out with distance. Step 4 also measures the random pick: it is no more exact than the nearest texel, and gives a few more blades the wrong type. What it does is hide the squares of the map.
+
+<div class="demo" data-demo="grass-blades" data-step="4" data-steps="1-10" markdown>
+
+[Interactive demo: a field of grass made blade by blade, steps 1 to 10](../../demos/grass-blades.html#step=4&steps=1-10)
+
+</div>
+
 ### Trees, leaves and animals
 
 | Step | What happens | Technique | Evidence | Source |

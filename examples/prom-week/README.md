@@ -58,6 +58,14 @@ What the sources don't say: none found gives the formula for salience, how much 
 
 How much did play vary? From the release to 17 May 2012 the team's server kept 5,425 records of story levels, not counting tutorials, free play and unfinished levels. In 390 records of the first level of Oswald's story, players opened with 25 different exchanges, and by the third turn they had followed 307 different paths. The team also compared 263 playthroughs of Simon's story, and no two had the same sequence of exchanges. These counts show how many ways players took through the exchanges, not how varied the text of the scenes was ([McCoy et al., 2013](http://www.fdg2013.org/program/papers/paper13_mccoy_etal.pdf), [McCoy et al., 2014](https://cs.uky.edu/~sgware/reading/papers/mccoy2014cif.pdf)).
 
+The demo below plays such a turn with six neighbours who share a garden. It follows the order of the papers; the people, the rules with their weights, the scenes and whatever the papers leave open are its own. Its last step plays 200 evenings twice from the same start, with and without the rules that ask about the past. About a fifth of the turns then go another way, but an evening shows nearly as many different scenes as before. These counts describe the demo, not the game.
+
+<div class="demo" data-demo="weighted-wishes" data-step="2" data-steps="1-10" markdown>
+
+[Interactive demo: what everyone wants from each other, steps 1 to 10](../../demos/weighted-wishes.html#step=2&steps=1-10)
+
+</div>
+
 ## Versions
 
 | Version | What changed in generation | Source |
