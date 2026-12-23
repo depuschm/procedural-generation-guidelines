@@ -2,14 +2,15 @@
 """Work through docs/link-recheck.md with Firecrawl, a batch at a time.
 
 The re-check list holds links that were checked some other way than with Firecrawl. Firecrawl's credits come as a
-daily allowance (about 80 scrapes), so the list is worked through in batches, by agents that follow
+daily allowance (about 80 web pages; a PDF costs one credit per page), so the list is worked through in batches, by agents that follow
 .claude/skills/reverify-sources/firecrawl-agent.md. This script makes the batches and applies the results.
 
 Usage:
   python3 scripts/recheck.py batches OUT_DIR [--count N] [--size N]
       Write the next N batch files (default 3) of SIZE links (default 30) to OUT_DIR, in priority order:
       links not read at the cited address, cited links that were left out, links only partly checked, then links
-      checked without Firecrawl, highest score first, and last the left-out links that nothing cites yet.
+      checked without Firecrawl, web pages before documents and the highest score first, and last the left-out
+      links that nothing cites yet.
       Links on Reddit are left out (Firecrawl's scrape refuses Reddit; see the list's note), and so are rows that
       Firecrawl has already tried, which carry a "Firecrawl YYYY-MM-DD:" note and need a person.
 
@@ -54,13 +55,18 @@ def sections():
     return found
 
 
+def is_document(url):
+    """True for PDFs, slides and PostScript files, which cost a credit per page."""
+    return re.search(r"\.(pdf|pptx?|ps|docx?)(\.gz)?($|[?#])|/pdf/|downloadpdf", url.lower()) is not None
+
+
 def batches(out, count, size):
     known, rows = scores(), sections()
     def usable(entry):
         return "reddit.com" not in entry[0] and not TRIED.search(entry[2])
     cited_left = [e for e in rows.get(ORDER[1], []) if e[0] in known]
     queue = (rows.get(ORDER[0], []) + cited_left + rows.get(ORDER[2], [])
-             + sorted(rows.get(ORDER[3], []), key=lambda e: -known.get(e[0], 0))
+             + sorted(rows.get(ORDER[3], []), key=lambda e: (is_document(e[0]), -known.get(e[0], 0)))
              + [e for e in rows.get(ORDER[1], []) if e[0] not in known])
     queue = [e for e in queue if usable(e)]
     seen, unique = set(), []

@@ -19,7 +19,8 @@ file to write.
 ## For each URL
 
 1. Scrape it with `firecrawl_scrape`: formats `["markdown"]`, `onlyMainContent: true`, and for a PDF
-   `parsers: ["pdf"]`. One scrape per URL. The one exception: when an ACM or DOI address gives only an abstract and
+   `parsers: ["pdf"]`. A PDF costs one credit per page: set `pdfOptions.maxPages` to what the citing sentences need,
+   and leave long PDFs for last. One scrape per URL. The one exception: when an ACM or DOI address gives only an abstract and
    a citing sentence needs the full text, you may also scrape its PDF form (`https://dl.acm.org/doi/pdf/<doi>`).
    Don't crawl, search or use Firecrawl's agent tool, and don't fall back to other fetchers. A YouTube address
    returns the video's transcript: use it.

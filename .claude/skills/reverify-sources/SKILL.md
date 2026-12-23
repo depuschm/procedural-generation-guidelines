@@ -51,7 +51,7 @@ Never update a `verified` date without reading the page.
 
 ## Working through the re-check list with Firecrawl
 
-[docs/link-recheck.md](../../../docs/link-recheck.md) holds more than a thousand links, and Firecrawl's credits come as a daily allowance of about 80 scrapes, which resets at about 16:23 UTC. So the list is worked through a day at a time:
+[docs/link-recheck.md](../../../docs/link-recheck.md) holds more than a thousand links, and Firecrawl's credits come as a daily allowance of about 80 web pages, which resets at about 16:23 UTC. A PDF costs one credit per page, so a few long papers can use up the day; the batches put web pages first. So the list is worked through a day at a time:
 
 1. Make the day's batches: `python3 scripts/recheck.py batches <temporary folder> --count 3`. It writes up to three batch files of 30 links, in priority order, and leaves out Reddit and the rows that Firecrawl has already tried.
 2. Give each batch to a subagent (a general-purpose one, not Fable) with [firecrawl-agent.md](firecrawl-agent.md) as its brief, the batch file and a result file in the same folder. Start them together; each stops when the credits run out.

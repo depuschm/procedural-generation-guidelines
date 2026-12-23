@@ -47,7 +47,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3146 sources.
+3147 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -512,7 +512,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Dyckhoff, Ellie: Buddy AI in The Last of Us (Game AI Pro 2, chapter 35, 2015)](https://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter35_Ellie_Buddy_AI_in_The_Last_of_Us.pdf) | [specific/behaviour](specific/behaviour/README.md) | 2026-12-22 |
 | 7 | [Earle et al., ScriptDoctor: Automatic Generation of PuzzleScript Games via Large Language Models and Tree Search (arXiv, 2025)](https://arxiv.org/abs/2506.06524) | [examples/puzzlescript](examples/puzzlescript/README.md), [specific/game-design](specific/game-design/README.md) | 2026-12-23 |
 | 7 | [Ed Gorinstein, thread on the level design of Hades (1 October 2020, Thread Reader App)](https://threadreaderapp.com/thread/1311777010239193088) | [examples/hades](examples/hades/README.md), [examples/mother-machine](examples/mother-machine/README.md), [examples/pacific-drive](examples/pacific-drive/README.md), [examples/slay-the-spire-2](examples/slay-the-spire-2/README.md), [examples/spelunky](examples/spelunky/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
-| 7 | [Eddy Boxerman, Deep Dive: Physics-based animation in Gibbon: Beyond the Trees (Game Developer, 2022)](https://www.gamedeveloper.com/programming/deep-dive-physics-based-animation-in-gibbon-beyond-the-trees) | [examples/gibbon-beyond-the-trees](examples/gibbon-beyond-the-trees/README.md), [general/search-based](general/search-based.md), [specific/animation](specific/animation/README.md) | 2026-12-05 |
+| 7 | [Eddy Boxerman, Deep Dive: Physics-based animation in Gibbon: Beyond the Trees (Game Developer, 2022)](https://www.gamedeveloper.com/programming/deep-dive-physics-based-animation-in-gibbon-beyond-the-trees) | [examples/carrion](examples/carrion/README.md), [examples/gibbon-beyond-the-trees](examples/gibbon-beyond-the-trees/README.md), [general/search-based](general/search-based.md), [specific/animation](specific/animation/README.md) | 2026-12-05 |
 | 7 | [Eiter, Erdem, Erdoğan and Fink, Finding Similar/Diverse Solutions in Answer Set Programming (TPLP; arXiv, 2011)](https://arxiv.org/abs/1108.3260) | [general/constraint-solving](general/constraint-solving.md) | 2026-12-22 |
 | 7 | [Emil (Lavapotion), Devtalks: Random Map Generator (Steam, 8 July 2024)](https://steamcommunity.com/games/867210/announcements/detail/4264427597960051604) | [examples/songs-of-conquest](examples/songs-of-conquest/README.md), [general/sampling](general/sampling.md) | 2026-12-23 |
 | 7 | [Emily Short, Beyond Branching: Quality-Based, Salience-Based, and Waypoint Narrative Structures (2016)](https://emshort.blog/2016/04/12/beyond-branching-quality-based-and-salience-based-narrative-structures/) | [specific/quests](specific/quests/README.md) | 2026-11-29 |
@@ -2479,7 +2479,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Official Enter the Gungeon Wiki, Chests](https://enterthegungeon.wiki.gg/wiki/Chests) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 6 | [Official Enter the Gungeon Wiki, Secret Rooms](https://enterthegungeon.wiki.gg/wiki/Secret_Rooms) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 6 | [Ogles, technical notes on MarkovJunior (gist, 2022)](https://gist.github.com/dogles/a926ab890552cc7e45400a930398449d) | [examples/markovjunior](examples/markovjunior/README.md) | 2026-12-23 |
-| 6 | [Oleg Nesterenko, Carrion game/level designer Krzysztof Chomicki on managing amorphousness, gravity and screams (Game Developer, 2020)](https://www.gamedeveloper.com/design/carrion-game-level-designer-krzysztof-chomicki-on-managing-amorphousness-gravity-and-screams) | [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-22 |
+| 6 | [Oleg Nesterenko, Carrion game/level designer Krzysztof Chomicki on managing amorphousness, gravity and screams (Game Developer, 2020)](https://www.gamedeveloper.com/design/carrion-game-level-designer-krzysztof-chomicki-on-managing-amorphousness-gravity-and-screams) | [examples/carrion](examples/carrion/README.md), [specific/animation](specific/animation/README.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-22 |
 | 6 | [Olembo and others, Developing and Testing a Visual Hash Scheme](https://huelsing.net/wordpress/wp-content/uploads/2013/05/haisa-visualhash.pdf) | [examples/identicons](examples/identicons/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
 | 6 | [Olsen, Realtime Procedural Terrain Generation (2004)](https://web.mit.edu/cesium/Public/terrain.pdf) | [general/cellular-automata](general/cellular-automata.md), [general/simulation](general/simulation.md) | 2026-11-28 |
 | 6 | [Olson, Mirmomeni, Brom, Bruger, Hintze, Knoester and Adami, "Evolved digital ecosystems: Dynamic steady state, not optimal fixed point" (ECAL 2013, preprint)](https://www.randalolson.com/assets/2013/07/Olson-Evolved-digital-ecosystems-Dynamic-steady-state-not-optimal-fixed-point-2013.pdf) | [examples/avida](examples/avida/README.md) | 2026-12-23 |
@@ -2758,7 +2758,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [script-doctor, README (commit 0a1a686)](https://github.com/smearle/script-doctor/blob/0a1a6863e1a35a8c1a81efaf9c16f46bdbb691b1/README.md) | [examples/puzzlescript](examples/puzzlescript/README.md) | 2026-12-23 |
 | 6 | [Sean Barrett, stb_herringbone_wang_tile (source and data sets)](https://nothings.org/gamedev/herringbone/herringbone_src.html) | [examples/noita](examples/noita/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 6 | [Sean Z, Narrative and Early Access: Supergiant's Greg Kasavin Discusses 'Hades' Development (GeekDad, 2019)](https://geekdad.com/2019/10/narrative-and-early-access-supergiants-greg-kasavin-discusses-hades-development/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
-| 6 | [Sebastian Krośkiewicz, Carrion bursts onto PS4 today (PlayStation Blog, 2021)](https://blog.playstation.com/2021/10/22/carrion-bursts-onto-ps4-today/) | [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-22 |
+| 6 | [Sebastian Krośkiewicz, Carrion bursts onto PS4 today (PlayStation Blog, 2021)](https://blog.playstation.com/2021/10/22/carrion-bursts-onto-ps4-today/) | [examples/carrion](examples/carrion/README.md), [specific/animation](specific/animation/README.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-22 |
 | 6 | [Sebastian Lague, Coding Adventure: Procedural Moons and Planets (video)](https://www.youtube.com/watch?v=lctXaT9pxA0) | [general/showcase](general/showcase.md) | 2026-11-29 |
 | 6 | [Sebastian Lague, Procedural Terrain Generation (YouTube playlist)](https://www.youtube.com/playlist?list=PLFt_AvWsXl0eBW2EiBtl_sxmDtSgZBxB3) | [general/showcase](general/showcase.md) | 2026-11-29 |
 | 6 | [Sephton, Interview: Kenta Cho, indie game developer (2024)](https://blog.gingerbeardman.com/2024/02/10/interview-kenta-cho-indie-game-developer/) | [examples/gunroar](examples/gunroar/README.md), [examples/rrootage](examples/rrootage/README.md), [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-12-22 |
@@ -2894,6 +2894,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Stone Soup manual, Seeded play (crawl_manual.rst, 0.35.0)](https://github.com/crawl/crawl/blob/0.35.0/crawl-ref/docs/crawl_manual.rst) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-04 |
 | 6 | [Stone Soup options guide (options_guide.txt, 0.35.0)](https://github.com/crawl/crawl/blob/0.35.0/crawl-ref/docs/options_guide.txt) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-04 |
 | 6 | [Story Inputs and Outputs](https://wildermyth.com/wiki/Story_Inputs_and_Outputs) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
+| 6 | [Strickland, Carrion Interview: Team Phobia talks 80s horror, PS4 ports, and more (TweakTown, July 2020)](https://www.tweaktown.com/articles/9535/carrion-interview-team-phobia-talks-80s-horror-ps4-ports-and-more/index.html) | [examples/carrion](examples/carrion/README.md), [specific/animation](specific/animation/README.md) | 2026-12-23 |
 | 6 | [Stuart, Brute Force vs Logical Strategies (2019)](https://www.sudokuwiki.org/Brute_Force_vs_Logical_Strategies) | [examples/sudokuwiki](examples/sudokuwiki/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-22 |
 | 6 | [Stuart, The Relative Incidence of Sudoku Strategies (2009, figures of 2024)](https://www.sudokuwiki.org/The_Relative_Incidence_of_Sudoku_Strategies) | [examples/sudokuwiki](examples/sudokuwiki/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-22 |
 | 6 | [Stålberg, Circular towns hovering in the sunset](https://steamcommunity.com/games/1291340/announcements/detail/2900839150860137517) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
@@ -3200,7 +3201,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-6337 sources.
+6351 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -4037,6 +4038,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Factorio Wiki, Vulcanus: Biomes](https://wiki.factorio.com/Vulcanus#Biomes) | [examples/factorio](examples/factorio/README.md) | 2026-12-22 |
 | 5 | [Factorio Wiki, Vulcanus: Demolisher territories](https://wiki.factorio.com/Vulcanus#Demolisher_territories) | [examples/factorio](examples/factorio/README.md) | 2026-12-22 |
 | 5 | [Factorio, Friday Facts 286: Pollution cleanup (2019)](https://www.factorio.com/blog/post/fff-286) | [general/simulation](general/simulation.md) | 2026-12-23 |
+| 5 | [Faierman, Krzysztof Chomicki Interview: Carrion (Screen Rant, 16 July 2020)](https://screenrant.com/carrion-game-krzysztof-chomicki-interview/) | [examples/carrion](examples/carrion/README.md) | 2026-12-23 |
 | 5 | [Failbetter Games, Narrative Snippets: Agency and Choices (2012)](https://www.failbettergames.com/news/narrative-snippets-agency-and-choices) | [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-22 |
 | 5 | [Famitsu, CEDEC+KYUSHU 2018 report on NieR:Automata's sound (2018, in Japanese)](https://www.famitsu.com/news/201812/10168670.html) | [examples/nier-automata](examples/nier-automata/README.md) | 2026-12-23 |
 | 5 | [Famitsu, GDC 2019 report on Assassin's Creed Odyssey's generated cutscenes (2019, in Japanese)](https://www.famitsu.com/news/201903/21173594.html) | [examples/assassins-creed-odyssey](examples/assassins-creed-odyssey/README.md), [examples/the-witcher-3](examples/the-witcher-3/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-22 |
@@ -4251,6 +4253,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Ghost Ship Games, Update 32 - Hotfix 7 (Steam, 2 November 2020)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/2924485584698799546) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 5 | [Gibbon: Beyond the Trees (Wikipedia)](https://en.wikipedia.org/wiki/Gibbon:_Beyond_the_Trees) | [examples/gibbon-beyond-the-trees](examples/gibbon-beyond-the-trees/README.md) | 2026-12-05 |
 | 5 | [Gibbon: Beyond the Trees on Steam (Broken Rules)](https://store.steampowered.com/app/1837330/) | [examples/gibbon-beyond-the-trees](examples/gibbon-beyond-the-trees/README.md) | 2026-12-05 |
+| 5 | [Gibbons, We Spoke To Carrion's Lead Designer About Playing As The Monster (Press Start, 21 July 2020)](https://press-start.com.au/features/2020/07/21/we-spoke-to-carrions-lead-designer-about-playing-as-the-monster-and-the-horrific-sounds-it-makes/) | [examples/carrion](examples/carrion/README.md) | 2026-12-23 |
 | 5 | [Gillig, Torus Trooper (Reboot) (2020)](https://github.com/speps/tt) | [examples/parsec47](examples/parsec47/README.md) | 2026-12-23 |
 | 5 | [Gillig, Torus Trooper: Rebooting a 15 year-old game written in D, part 2 (2020)](https://speps.fr/articles/torus-trooper-part2/) | [examples/parsec47](examples/parsec47/README.md) | 2026-12-23 |
 | 5 | [GloriousGlider8, Rain Puddles V3 (Godot Shaders, 2026)](https://godotshaders.com/shader/rain-puddles-v1/) | [examples/remember-me](examples/remember-me/README.md) | 2026-12-22 |
@@ -4923,6 +4926,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Nelson, Emergent narrative in The Sims 2 (notes on Brown, AIIDE 2006)](https://www.kmjn.org/notes/sims2_ai.html) | [examples/the-sims](examples/the-sims/README.md) | 2026-12-22 |
 | 5 | [Nemesis](https://shadowofwar.fandom.com/wiki/Nemesis) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 5 | [Nemesis Traits](https://shadowofwar.fandom.com/wiki/Nemesis_Traits) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
+| 5 | [Nesterenko, Carrion game/level designer Krzysztof Chomicki on managing amorphousness, gravity and screams (Game World Observer, 4 September 2020)](https://gameworldobserver.com/2020/09/04/carrion-gamelevel-designer-krzysztof-chomicki) | [examples/carrion](examples/carrion/README.md) | 2026-12-23 |
+| 5 | [Nesterenko, Krzysztof Chomicki, Phobia Game Studio - Interview with Game World Observer (video, August 2020)](https://www.youtube.com/watch?v=yui7YIUAT10) | [examples/carrion](examples/carrion/README.md) | 2026-12-23 |
 | 5 | [NetHack 3.6.7, dat/mines.des (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-3.6.7_Released/dat/mines.des) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
 | 5 | [NetHack 3.6.7, doc/fixes36.2 (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-3.6.7_Released/doc/fixes36.2) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
 | 5 | [NetHack 3.6.7, doc/lev_comp.6 (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-3.6.7_Released/doc/lev_comp.6) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
@@ -6742,6 +6747,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Caves of Qud Wiki, Module talk: NameGenerator](https://wiki.cavesofqud.com/wiki/Module_talk:NameGenerator) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 4 | [Caves of Qud Wiki, Random Name (query page)](https://wiki.cavesofqud.com/wiki/Special:RunQuery/Random_Name) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 4 | [CCRL 40/2 FRC rating list (5 December 2026)](https://computerchess.org.uk/404FRC/) | [examples/chess960](examples/chess960/README.md) | 2026-12-22 |
+| 4 | [Cerealkillerz, Carrion Interview with Phobia Game Studio (gamescom 2019, video)](https://www.youtube.com/watch?v=pXnlyK8xang) | [examples/carrion](examples/carrion/README.md) | 2026-12-23 |
 | 4 | [Cesium, Graphics Tech in Cesium: the Stack (2015)](https://cesium.com/blog/2015/05/26/graphics-tech-in-cesium-stack/) | [specific/space](specific/space/README.md) | 2026-12-05 |
 | 4 | [Chalk, Ghost Recon marks 25 years with a major update and free new missions for Wildlands (PC Gamer, 2026)](https://www.pcgamer.com/games/third-person-shooter/ghost-recon-marks-25-years-with-a-major-update-and-free-new-missions-for-wildlands-and-a-ghost-recon-future-soldier-giveaway/) | [examples/ghost-recon-wildlands](examples/ghost-recon-wildlands/README.md) | 2026-12-15 |
 | 4 | [Chalk, Heat Signature gameplay trailer showcases randomly-generated galaxies (PC Gamer, 2015)](https://www.pcgamer.com/heat-signature-gameplay-trailer-showcases-randomly-generated-galaxies/) | [examples/heat-signature](examples/heat-signature/README.md) | 2026-12-23 |
@@ -7932,7 +7938,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Pacific Drive (Steam store page)](https://store.steampowered.com/app/1458140/Pacific_Drive/) | [examples/pacific-drive](examples/pacific-drive/README.md) | 2026-12-23 |
 | 4 | [Pacific Drive Wiki, Expeditions](https://pacificdrive.wiki/view/Expeditions) | [examples/pacific-drive](examples/pacific-drive/README.md) | 2026-12-23 |
 | 4 | [Pacific Drive Wiki, Junction](https://pacificdrive.wiki/view/Junction) | [examples/pacific-drive](examples/pacific-drive/README.md) | 2026-12-23 |
+| 4 | [Paez, 'Carrion' composer reveals how one disgusting toy defines the game's sound (Inverse, 25 August 2020)](https://www.inverse.com/gaming/carrion-composer-interview-game-slime-ball) | [examples/carrion](examples/carrion/README.md) | 2026-12-23 |
 | 4 | [Pan, Xie and Wilson, Large Language Models Think Too Fast To Explore Effectively (2025)](https://arxiv.org/abs/2501.18009) | [examples/infinite-craft](examples/infinite-craft/README.md) | 2026-12-22 |
+| 4 | [Parijat, Carrion Interview: Be the Monster (GamingBolt, 28 January 2020)](https://gamingbolt.com/carrion-interview-be-the-monster) | [examples/carrion](examples/carrion/README.md) | 2026-12-23 |
 | 4 | [Park, NineBlockIdenticonRenderer.java](https://github.com/donpark/identicon/blob/b8988b342678106d0582b9fb70f2b52c227da277/src/com/docuverse/identicon/NineBlockIdenticonRenderer.java) | [examples/identicons](examples/identicons/README.md) | 2026-12-23 |
 | 4 | [Patch 10.25 (Steam)](https://steamcommunity.com/games/997380/announcements/detail/6609626465459956280) | [examples/the-sapling](examples/the-sapling/README.md) | 2026-12-23 |
 | 4 | [Patch 9.32 (Steam)](https://steamcommunity.com/games/997380/announcements/detail/3096781881292076219) | [examples/the-sapling](examples/the-sapling/README.md) | 2026-12-23 |
@@ -7989,6 +7997,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [PGDrive, pgdrive_env.py (commit 2ba6cac, 2021)](https://github.com/decisionforce/pgdrive/blob/2ba6cac2e83fb06947a00f92baa2cda948c05d50/pgdrive/envs/pgdrive_env.py) | [examples/metadrive](examples/metadrive/README.md) | 2026-12-23 |
 | 4 | [PGDrive, README (commit 2ba6cac, 2021)](https://github.com/decisionforce/pgdrive/blob/2ba6cac2e83fb06947a00f92baa2cda948c05d50/README.md) | [examples/metadrive](examples/metadrive/README.md) | 2026-12-23 |
 | 4 | [Phillips, Video game music systems at GDC 2017: pros and cons for composers (Game Developer, 2017)](https://www.gamedeveloper.com/audio/video-game-music-systems-at-gdc-2017-pros-and-cons-for-composers) | [examples/plants-vs-zombies](examples/plants-vs-zombies/README.md) | 2026-12-23 |
+| 4 | [Phobia Game Studio, Quality-of-life Update (Steam, 13 June 2021)](https://steamcommunity.com/games/953490/announcements/detail/3033717534705436684) | [examples/carrion](examples/carrion/README.md) | 2026-12-23 |
+| 4 | [Phobia Game Studio, The First Post-Release Update (Steam, 9 August 2020)](https://steamcommunity.com/games/953490/announcements/detail/2735326880613325281) | [examples/carrion](examples/carrion/README.md) | 2026-12-23 |
 | 4 | [Phosit, PR #8104 Make rmgen2 modules](https://gitea.wildfiregames.com/0ad/0ad/pulls/8104) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 4 | [PHP manual, srand](https://www.php.net/manual/en/function.srand.php) | [examples/identicons](examples/identicons/README.md) | 2026-12-23 |
 | 4 | [PhracturedBlue, Planet-rotate code (UQM developer notes, 2002)](https://sourceforge.net/p/sc2/uqm/ci/3ec5f474b366d7ecc72bec6dfe23367520a1918d/tree/sc2/doc/devel/planetrotate?format=raw) | [examples/star-control-ii](examples/star-control-ii/README.md) | 2026-12-06 |
@@ -8723,6 +8733,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Vampire Survivors Wiki, Gallo Tower (last edited October 2026)](https://vampire.survivors.wiki/w/Gallo_Tower) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 4 | [Vampire Survivors Wiki, Inlaid Library (last edited October 2026)](https://vampire.survivors.wiki/w/Inlaid_Library) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 4 | [Vampire Survivors Wiki, Updates](https://vampire.survivors.wiki/w/Updates) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
+| 4 | [Variety, 'Carrion' Reveals The Joy in Playing The Monster (13 June 2019)](https://variety.com/2019/gaming/features/carrion-reveals-the-joy-in-playing-the-monster-1203241942/) | [examples/carrion](examples/carrion/README.md) | 2026-12-23 |
 | 4 | [VCMI 0.96, CZonePlacer.cpp](https://github.com/vcmi/vcmi/blob/0.96/lib/rmg/CZonePlacer.cpp) | [examples/vcmi](examples/vcmi/README.md) | 2026-12-23 |
 | 4 | [VCMI 1.3.0, CZonePlacer.cpp](https://github.com/vcmi/vcmi/blob/1.3.0/lib/rmg/CZonePlacer.cpp) | [examples/vcmi](examples/vcmi/README.md) | 2026-12-23 |
 | 4 | [VCMI 1.7.5, CZonePlacer.cpp](https://github.com/vcmi/vcmi/blob/1.7.5/lib/rmg/CZonePlacer.cpp) | [examples/vcmi](examples/vcmi/README.md) | 2026-12-23 |
@@ -9283,6 +9294,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Panagakos, all 960 positions with Stockfish 17 at depth 20 (TalkChess, 2026)](https://talkchess.com/viewtopic.php?p=993016) | [examples/chess960](examples/chess960/README.md) | 2026-12-22 |
 | 3 | [PC Gamer, The Curious Expedition review (Early Access) (2015)](https://www.pcgamer.com/the-curious-expedition-review-early-access/) | [examples/curious-expedition](examples/curious-expedition/README.md) | 2026-12-23 |
 | 3 | [Peel, Some of The Witcher 3's cinematic conversation was "untouched by the human hand" (PCGamesN, 2016)](https://www.pcgamesn.com/the-witcher-3-wild-hunt/some-of-the-witcher-3s-cinematic-conversation-was-untouched-by-the-human-hand) | [examples/the-witcher-3](examples/the-witcher-3/README.md) | 2026-12-22 |
+| 3 | [Phobia Game Studio, A blast from the past - Carrion prototypes! (Steam, 26 July 2021)](https://steamcommunity.com/games/953490/announcements/detail/2974049280343444319) | [examples/carrion](examples/carrion/README.md) | 2026-12-23 |
+| 3 | [Phobia Game Studio, CARRION spreads onto PlayStation 5 (Steam, 29 April 2023)](https://steamcommunity.com/games/953490/announcements/detail/3705942560786938975) | [examples/carrion](examples/carrion/README.md) | 2026-12-23 |
+| 3 | [Phobia Game Studio, Illegally smol update (Steam, 6 November 2022)](https://steamcommunity.com/games/953490/announcements/detail/3388422948446075499) | [examples/carrion](examples/carrion/README.md) | 2026-12-23 |
 | 3 | [Picbreeder VLM, the page to which picbreeder.org leads (2026)](https://pub.sakana.ai/picbreeder-vlm/breed/) | [examples/picbreeder](examples/picbreeder/README.md) | 2026-12-23 |
 | 3 | [picbreeder-vlm, neat_components.py (commit 76c2563, 2026)](https://github.com/smearle/picbreeder-vlm/blob/76c2563787c1789f2b810be2f49970ef819d20af/picbreeder_vlm/core/neat_components.py) | [examples/picbreeder](examples/picbreeder/README.md) | 2026-12-23 |
 | 3 | [picbreeder-vlm, picbreeder_reproduction.py (commit 76c2563, 2026)](https://github.com/smearle/picbreeder-vlm/blob/76c2563787c1789f2b810be2f49970ef819d20af/picbreeder_vlm/core/picbreeder_reproduction.py) | [examples/picbreeder](examples/picbreeder/README.md) | 2026-12-23 |
@@ -9404,6 +9418,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Steam forum, I thought this was about driving, page 12 (February 2024)](https://steamcommunity.com/app/1458140/discussions/0/4211497623313177355/?ctp=12) | [examples/pacific-drive](examples/pacific-drive/README.md) | 2026-12-23 |
 | 3 | [Steam, Against the Storm](https://store.steampowered.com/app/1336490/Against_the_Storm/) | [examples/against-the-storm](examples/against-the-storm/README.md) | 2026-12-23 |
 | 3 | [Steam, Barotrauma](https://store.steampowered.com/app/602960/Barotrauma/) | [examples/barotrauma](examples/barotrauma/README.md), [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-12-22 |
+| 3 | [Steam, CARRION](https://store.steampowered.com/app/953490/CARRION/) | [examples/carrion](examples/carrion/README.md) | 2026-12-23 |
 | 3 | [Steam, Crab Champions](https://store.steampowered.com/app/774801/Crab_Champions/) | [examples/crab-champions](examples/crab-champions/README.md) | 2026-12-23 |
 | 3 | [Steam, From Dust](https://store.steampowered.com/app/33460/From_Dust/) | [examples/from-dust](examples/from-dust/README.md) | 2026-12-23 |
 | 3 | [Steam, Mother Machine (store page)](https://store.steampowered.com/app/1555980/Mother_Machine/) | [examples/mother-machine](examples/mother-machine/README.md) | 2026-12-23 |
