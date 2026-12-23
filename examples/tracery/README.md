@@ -74,6 +74,14 @@ The text is "Wilma sells olives here. Ask Wilma for an olive." Then both saved w
 
 One rule can also save several words together. The author's examples have a symbol whose rules each hold four actions, one for each form of a pronoun. A single draw then sets all four, and they always fit each other. The tutorial names this use: "difficult tasks like specifying pronouns, or setting matched sets of objects" ([tutorial texts](https://tracery.io/archival/crystalcodepalace/js/tutorials/tutorialSrc.js)). In `tracery2` such a group isn't taken back when the tag ends, because its actions stand alone in the rule that is called. The default branch does take it back (this page's reading; [tracery.js](https://github.com/galaxykate/tracery/blob/70f69ed5386371fdb9108cfbd21c0df5afc23b42/js/tracery/tracery.js), [action.js](https://github.com/galaxykate/tracery/blob/11db07cb8e3564477de7b9d1eef0b5bb5bd6f391/js/tracery/action.js)).
 
+The demo shows why the saved words lie on a stack: a passenger on a night ferry tells a story with a hero of its own, and afterwards the first hero gets the name back. The texts and counts are the demo's own.
+
+<div class="demo" data-demo="a-story-inside-a-story" data-step="4" data-steps="1-6" markdown>
+
+[Interactive demo: a story inside a story, steps 1 to 6](../../demos/a-story-inside-a-story.html#step=4&steps=1-6)
+
+</div>
+
 ### Choice: with or without memory?
 
 Without, in every version read here. The README of `tracery2` calls it "regular stateless pseudo-randomness". But the code holds the beginnings of more ([README, tracery2](https://github.com/galaxykate/tracery/blob/70f69ed5386371fdb9108cfbd21c0df5afc23b42/readme.md)).
@@ -116,6 +124,14 @@ The same slip has different results. The first column is the file that the READM
 `tracery2` made room for mistakes on purpose: a commit of January 2016 replaces alerts "with a .errors array attached to each node" ([commit d3bd5c5](https://github.com/galaxykate/tracery/commit/d3bd5c5926796b2f0e3dc1b5bb332d7d833f3a9e)). But `flatten` returns only the text. A program that doesn't ask for the tree never learns of the errors, unless it searches the text for `((` (this page's reading).
 
 For loops, the tutorial gives writers the rule: "always have a non-recursive option, or your story will spin forever" ([tutorial texts](https://tracery.io/archival/crystalcodepalace/js/tutorials/tutorialSrc.js)). In practice the calls pile up until JavaScript stops them with an error such as "too much recursion" ([MDN](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Errors/Too_much_recursion); this page's reading of `expandChildren`).
+
+The next steps of the demo show a comma that is cut at the wrong time, words that defeat the rules for "a" and "an", four slips in the three versions, and how many texts it takes until a rare slip shows.
+
+<div class="demo" data-demo="a-story-inside-a-story" data-step="9" data-steps="7-10" markdown>
+
+[Interactive demo: a story inside a story, steps 7 to 10](../../demos/a-story-inside-a-story.html#step=9&steps=7-10)
+
+</div>
 
 ### "A", "an" and plurals
 

@@ -119,6 +119,14 @@ The demo shows [`GRAM-15`](#GRAM-15) with a mole that digs a garden: it gets stu
 
 </div>
 
+The demo shows [`GRAM-16`](#GRAM-16) with a hero's name that is saved on a pile. A story inside the story puts its own name on top, and when it ends, the first one is back.
+
+<div class="demo" data-demo="a-story-inside-a-story" data-step="5" data-steps="3-6" markdown>
+
+[Interactive demo: a story inside a story, steps 3 to 6](../demos/a-story-inside-a-story.html#step=5&steps=3-6)
+
+</div>
+
 ### Choosing a grammar
 
 - `6` `GRAM-5` **Rewrite in parallel for growth and in sequence for structure.** Parallel rewriting, as in L-systems, models parts that develop at the same time, while sequential rewriting, as in CGA shape, is better at placing features and components in space. ([Müller et al., 2006](https://peterwonka.net/Publications/pdfs/2006.SG.Mueller.ProceduralModelingOfBuildings.final.pdf), [Prusinkiewicz and Lindenmayer, chapter 1](https://algorithmicbotany.org/papers/abop/abop-ch1.pdf), [Boris the Brave, PhantomGrammar and Ludoscope](https://www.boristhebrave.com/2021/04/02/phantomgrammar-and-ludoscope/))
