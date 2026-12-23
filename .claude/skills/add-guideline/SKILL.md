@@ -64,7 +64,7 @@ If a demo in `demos/` illustrates the text, embed it right after the paragraph i
 ```bash
 python3 scripts/check_citations.py
 python3 scripts/rank.py check
-lychee --config lychee.toml './**/*.md'   # if lychee is installed
+lychee --config tooling/lychee.toml --config lychee.toml './**/*.md'   # if lychee is installed
 python3 scripts/build_site.py             # if zensical is installed: strict build
 ```
 

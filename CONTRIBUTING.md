@@ -180,10 +180,12 @@ python3 scripts/lineage.py check                       # the family tree of game
 python3 scripts/verify_sources.py                      # no broken or retired sources (needs network)
 python3 scripts/verify_sources.py --stale              # sources not verified in the last year
 npm ci && npm test                                     # every demo loads, is deterministic and embeds
-lychee --config lychee.toml './**/*.md'                # links resolve (https://lychee.cli.rs/)
+lychee --config tooling/lychee.toml --config lychee.toml './**/*.md'   # links resolve (https://lychee.cli.rs/)
 claude plugin validate .                               # plugin and marketplace manifests are valid
 zizmor .                                               # workflows are secure (https://docs.zizmor.sh/)
 ```
+
+`check_citations.py`, `verify_sources.py`, the shared link settings and most CI checks are used by several guidelines repositories. They live in [guidelines-tooling](https://github.com/depuschm/guidelines-tooling), which is included here as the `tooling/` submodule. The two scripts fetch it when they first need it. For lychee and the website, run `git submodule update --init` once after cloning. Don't change files in `tooling/`: change them in that repository, or change this repository's settings in [`guidelines.toml`](guidelines.toml).
 
 To preview the website, install the generator once and build or serve it:
 
@@ -196,6 +198,8 @@ python3 scripts/build_site.py --serve    # live preview at http://localhost:8000
 The script stages the Markdown and the demos, and generates the navigation from the indexes, so a new file appears on the site once it's linked from its index. Links to files that aren't on the site, such as CSV files and scripts, point to GitHub.
 
 CI runs the same checks on every push and pull request, and weekly to catch link rot and retired pages. `verify_sources.py` catches pages that still answer HTTP 200 but redirect to a home, 404 or "deprecated" page, or that serve an empty page marked `noindex`, which a plain link checker misses.
+
+Server errors don't fail the build. A server error (HTTP 502–504) usually means a temporary outage: it passes the link check, and `verify_sources.py` lists the source as unreachable, as it does for timeouts and missing DNS records. The source re-check (`.claude/skills/reverify-sources`) follows up on unreachable sources.
 
 ### Sites that block automated link checks
 
