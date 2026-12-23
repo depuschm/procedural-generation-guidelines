@@ -47,7 +47,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3147 sources.
+3150 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -513,6 +513,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Earle et al., ScriptDoctor: Automatic Generation of PuzzleScript Games via Large Language Models and Tree Search (arXiv, 2025)](https://arxiv.org/abs/2506.06524) | [examples/puzzlescript](examples/puzzlescript/README.md), [specific/game-design](specific/game-design/README.md) | 2026-12-23 |
 | 7 | [Ed Gorinstein, thread on the level design of Hades (1 October 2020, Thread Reader App)](https://threadreaderapp.com/thread/1311777010239193088) | [examples/hades](examples/hades/README.md), [examples/mother-machine](examples/mother-machine/README.md), [examples/pacific-drive](examples/pacific-drive/README.md), [examples/slay-the-spire-2](examples/slay-the-spire-2/README.md), [examples/spelunky](examples/spelunky/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
 | 7 | [Eddy Boxerman, Deep Dive: Physics-based animation in Gibbon: Beyond the Trees (Game Developer, 2022)](https://www.gamedeveloper.com/programming/deep-dive-physics-based-animation-in-gibbon-beyond-the-trees) | [examples/carrion](examples/carrion/README.md), [examples/gibbon-beyond-the-trees](examples/gibbon-beyond-the-trees/README.md), [general/search-based](general/search-based.md), [specific/animation](specific/animation/README.md) | 2026-12-05 |
+| 7 | [Edwards and Chapman, Sumo Digital shares how it created Spyder's sophisticated animation systems (Unreal Engine Tech Blog, 23 July 2020)](https://www.unrealengine.com/tech-blog/sumo-digital-shares-how-it-created-spyder-s-sophisticated-animation-systems?lang=en-US) | [examples/spyder](examples/spyder/README.md), [specific/animation](specific/animation/README.md) | 2026-12-23 |
 | 7 | [Eiter, Erdem, Erdoğan and Fink, Finding Similar/Diverse Solutions in Answer Set Programming (TPLP; arXiv, 2011)](https://arxiv.org/abs/1108.3260) | [general/constraint-solving](general/constraint-solving.md) | 2026-12-22 |
 | 7 | [Emil (Lavapotion), Devtalks: Random Map Generator (Steam, 8 July 2024)](https://steamcommunity.com/games/867210/announcements/detail/4264427597960051604) | [examples/songs-of-conquest](examples/songs-of-conquest/README.md), [general/sampling](general/sampling.md) | 2026-12-23 |
 | 7 | [Emily Short, Beyond Branching: Quality-Based, Salience-Based, and Waypoint Narrative Structures (2016)](https://emshort.blog/2016/04/12/beyond-branching-quality-based-and-salience-based-narrative-structures/) | [specific/quests](specific/quests/README.md) | 2026-11-29 |
@@ -2743,6 +2744,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Sarkar et al., Controllable Level Blending between Games using Variational Autoencoders (2020)](https://arxiv.org/abs/2002.11869) | [general/machine-learning](general/machine-learning.md) | 2026-12-23 |
 | 6 | [scalachess, Chess960.scala (commit 952c527)](https://github.com/lichess-org/scalachess/blob/952c5271103a0fdc26f3e320c3278aa5fea375d2/core/src/main/scala/variant/Chess960.scala) | [examples/chess960](examples/chess960/README.md) | 2026-12-22 |
 | 6 | [Schlütter, Interview with Dylan Fitterer, English version (PC Games, 2008)](https://www.pcgames.de/Audiosurf-Spiel-18404/Specials/Unser-Interview-mit-dem-Audiosurf-Schoepfer-Dylan-Fitterer-632002/2/) | [examples/audiosurf](examples/audiosurf/README.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-23 |
+| 6 | [Schofield, Unity Procedural IK Wall Walking Spider (GitHub, commit of March 2024)](https://github.com/PhilS94/Unity-Procedural-IK-Wall-Walking-Spider/blob/047de61354d955454437ee6304af018ac63341da/README.md) | [examples/spyder](examples/spyder/README.md) | 2026-12-23 |
 | 6 | [Schottstaedt, Automatic Species Counterpoint (CCRMA report STAN-M-19, 1984)](https://ccrma.stanford.edu/files/papers/stanm19.pdf) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-22 |
 | 6 | [Schreier, The Story Behind Mass Effect: Andromeda's Troubled Five-Year Development (Kotaku, 2017)](https://kotaku.com/the-story-behind-mass-effect-andromedas-troubled-five-1795886428) | [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
 | 6 | [Schrum et al., Text-to-Level Diffusion Models With Various Text Encoders for Super Mario Bros (2025)](https://arxiv.org/abs/2507.00184) | [examples/mario-gpt](examples/mario-gpt/README.md), [general/machine-learning](general/machine-learning.md) | 2026-12-23 |
@@ -2903,6 +2905,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Sudhakaran et al., MarioGPT: Open-Ended Text2Level Generation through Large Language Models (NeurIPS 2023)](https://arxiv.org/abs/2302.05981) | [examples/infinite-mario-bros](examples/infinite-mario-bros/README.md), [examples/mario-gpt](examples/mario-gpt/README.md), [general/machine-learning](general/machine-learning.md), [general/search-based](general/search-based.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-11-28 |
 | 6 | [Sudoku of the Day, difficulty: techniques and their costs](https://www.sudokuoftheday.com/difficulty) | [specific/puzzles](specific/puzzles/README.md) | 2026-12-22 |
 | 6 | [Summerville, Snodgrass, Mateas and Ontañón, The VGLC: The Video Game Level Corpus (2016)](https://arxiv.org/abs/1606.07487) | [examples/mario-gpt](examples/mario-gpt/README.md), [general/machine-learning](general/machine-learning.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-11-28 |
+| 6 | [Sumo Digital, Spyder: From Day Zero to Post-Launch (Inside Unreal, video, May 2020)](https://www.youtube.com/watch?v=TRVmRtMrsGg) | [examples/spyder](examples/spyder/README.md), [specific/animation](specific/animation/README.md) | 2026-12-23 |
 | 6 | [Sunshine-Hill and Badler, 2010](https://ojs.aaai.org/index.php/AIIDE/article/view/12389) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-12 |
 | 6 | [Supergiant Games, Hades: The Big Bad Update patch notes (2019)](https://www.supergiantgames.com/blog/hades-big-bad-update-patch-notes/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 6 | [Supergiant Games, Hades: The Blood Price Update patch notes (2020)](https://www.supergiantgames.com/blog/hades-the-blood-price-update-patch-notes/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
@@ -3201,7 +3204,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-6399 sources.
+6415 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -3737,6 +3740,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Curveship documentation, Thanks and Publications](https://nickm.com/curveship/doc/publications.html) | [examples/curveship](examples/curveship/README.md) | 2026-12-23 |
 | 5 | [Curveship: Automatic Narrative Variation (project page, 2025)](https://nickm.com/curveship/) | [examples/curveship](examples/curveship/README.md) | 2026-12-23 |
 | 5 | [Custom Song Structure Tutorial](https://pernyblom.github.io/abundant-music/tutorials/custom_song_structure.html) | [examples/abundant-music](examples/abundant-music/README.md) | 2026-12-23 |
+| 5 | [Cusworth and Downey, answers after the stream (Unreal Engine forums, May 2020)](https://forums.unrealengine.com/t/inside-unreal-spyder-from-day-zero-to-post-launch/142800) | [examples/spyder](examples/spyder/README.md) | 2026-12-23 |
 | 5 | [cuwo, constants.py (world scale constants)](https://github.com/matpow2/cuwo/blob/master/cuwo/constants.py) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 5 | [cuwo, convert.cpp (loads the alpha's Server.exe)](https://github.com/matpow2/cuwo/blob/master/terraingen/tgen2/src/convert.cpp) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 5 | [cuwo, tgen.h (terrain generator interface)](https://github.com/matpow2/cuwo/blob/master/terraingen/tgen2/src/tgen.h) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
@@ -3835,6 +3839,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Delver Engine source code, TempleRoom.java](https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/generator/rooms/TempleRoom.java) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 5 | [Delver Engine source code, TexturePainter.java](https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/generator/TexturePainter.java) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 5 | [Dengeki Online, interview with Lukasz Korzanowski (2024, in Japanese)](https://dengekionline.com/article/202407/10950) | [examples/against-the-storm](examples/against-the-storm/README.md) | 2026-12-23 |
+| 5 | [Denzer, Spyder on Apple Arcade Lead Designer Nic Cusworth interview (Shacknews, 9 May 2020)](https://www.shacknews.com/article/117994/spyder-on-apple-arcade-lead-designer-nic-cusworth-interview) | [examples/spyder](examples/spyder/README.md) | 2026-12-23 |
 | 5 | [Designing 'Path of Exile' to Be Played Forever](https://gdcvault.com/play/1025784/Designing-Path-of-Exile-to) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-02 |
 | 5 | [Designing Sound, Procedural Audio: Interview with Andy Farnell (2012)](https://designingsound.org/2012/01/18/procedural-audio-interview-with-andy-farnell/) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [Destler, Threesus! (2014)](https://blog.waltdestler.com/2014/04/threesus.html) | [examples/threes](examples/threes/README.md) | 2026-12-23 |
@@ -5160,6 +5165,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [PCG book, Appendix A: Game-designer interviews](https://www.pcgbook.com/interviews.pdf) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 5 | [PCG Workshop, past workshops](https://www.pcgworkshop.com/archive.php) | [general/reading-list](general/reading-list.md) | 2026-11-28 |
 | 5 | [PCGamesN, 2023](https://www.pcgamesn.com/path-of-exile-2/drops-crafting-uncut-gems) | [examples/diablo](examples/diablo/README.md), [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
+| 5 | [Peel, Making it in Unreal: play Spyro with proper reptile physics in Snake Pass (PCGamesN, October 2016)](https://www.pcgamesn.com/snake-pass/making-it-in-unreal-play-spyro-with-proper-reptile-physics-in-snake-pass) | [examples/spyder](examples/spyder/README.md) | 2026-12-23 |
 | 5 | [Pegasus Spiele, Interview: Dorfromantik, The Board Game Authors and Toukana Interactive (2023)](https://news.pegasus.de/en/interview-dorfromantik-the-board-game-authors-and-toukana-interactive/) | [examples/dorfromantik](examples/dorfromantik/README.md) | 2026-12-23 |
 | 5 | [Perrault, How one maintainer turns any place on Earth into a Minecraft world (GitHub Blog, 2026)](https://blog.github.com/open-source/maintainers/arnis-turns-any-place-on-earth-into-a-minecraft-world/) | [examples/arnis](examples/arnis/README.md) | 2026-12-23 |
 | 5 | [Persson, Infinite Mario Bros BgLevelGenerator.java (2006)](https://raw.githubusercontent.com/josago/ATAA2014/0fb05f28d1a5e5462d3c8ebf0523f1846065589d/src/com/mojang/mario/level/BgLevelGenerator.java) | [examples/infinite-mario-bros](examples/infinite-mario-bros/README.md), [general/randomness](general/randomness.md) | 2026-12-09 |
@@ -5506,6 +5512,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Scherphuis, Jaap's Puzzle Page: Square-1](https://www.jaapsch.net/puzzles/square1.htm) | [examples/tnoodle](examples/tnoodle/README.md) | 2026-12-22 |
 | 5 | [Schlesinger, Puzzmo Remix - Design Postmortem (2024)](https://www.jackschlesinger.com/post/remix-postmortem) | [examples/really-bad-chess](examples/really-bad-chess/README.md) | 2026-12-23 |
 | 5 | [Schmid, Adaptive and Generative Music (syltefar.com, 2024)](https://syltefar.com/entry/?id=16524) | [examples/rise-of-the-tomb-raider](examples/rise-of-the-tomb-raider/README.md) | 2026-12-22 |
+| 5 | [Schofield, IKStepper.cs (Unity Procedural IK Wall Walking Spider)](https://github.com/PhilS94/Unity-Procedural-IK-Wall-Walking-Spider/blob/047de61354d955454437ee6304af018ac63341da/Assets/Scripts/IKStepper.cs) | [examples/spyder](examples/spyder/README.md), [specific/animation](specific/animation/README.md) | 2026-12-23 |
+| 5 | [Schofield, Spider.cs (Unity Procedural IK Wall Walking Spider)](https://github.com/PhilS94/Unity-Procedural-IK-Wall-Walking-Spider/blob/047de61354d955454437ee6304af018ac63341da/Assets/Scripts/Spider.cs) | [examples/spyder](examples/spyder/README.md) | 2026-12-23 |
 | 5 | [Schrader, gym-sokoban, README (2018)](https://github.com/mpSchrader/gym-sokoban/blob/8e06e44e8bf3bb8bc73eeb1e7f0354508ce3fc89/README.md) | [examples/boxoban](examples/boxoban/README.md) | 2026-12-23 |
 | 5 | [Schrader, gym-sokoban, room_utils.py (2022)](https://github.com/mpSchrader/gym-sokoban/blob/8e06e44e8bf3bb8bc73eeb1e7f0354508ce3fc89/gym_sokoban/envs/room_utils.py) | [examples/boxoban](examples/boxoban/README.md) | 2026-12-23 |
 | 5 | [SciPy, scipy.stats.chisquare](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.chisquare.html) | [specific/characters](specific/characters/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
@@ -5880,6 +5888,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Therrien, devlog, February 2017](https://candlesign.github.io/Rain-World-Devlog/Pages/087#1726) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 5 | [Therrien, devlog, March 2016](https://candlesign.github.io/Rain-World-Devlog/Pages/080#1597) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 5 | [Therrien, devlog, October 2016](https://candlesign.github.io/Rain-World-Devlog/Pages/086#1700) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
+| 5 | [TheSixthAxis, How Spyder went from Sumo Digital game jam to Apple Arcade exclusive (6 April 2020)](https://www.thesixthaxis.com/2020/04/06/spyder-sumo-digital-game-jam-apple-arcade-exclusive-snakepass/) | [examples/spyder](examples/spyder/README.md) | 2026-12-23 |
 | 5 | [TheVGLC/TheVGLC (GitHub)](https://github.com/TheVGLC/TheVGLC) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 5 | [Thio, Sornting, readme (2019)](https://github.com/vibertthio/sornting/blob/75d7b919a5e660110bb3860ca42a57b7cb3e16ab/readme.md) | [examples/music-vae](examples/music-vae/README.md) | 2026-12-23 |
 | 5 | [This is what happens when you run evolution sim The Sapling for 7 days straight](https://www.youtube.com/watch?v=flmm-Y5KePo) | [examples/the-sapling](examples/the-sapling/README.md) | 2026-12-23 |
@@ -6831,6 +6840,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Cosmos 7.05](https://www.nomanssky.com/2026/09/cosmos-7-05/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-12-05 |
 | 4 | [Costiuc, Threes! - Puzzle Elegance (Game Developer, 2019)](https://www.gamedeveloper.com/game-platforms/threes-puzzle-elegance) | [examples/threes](examples/threes/README.md) | 2026-12-23 |
 | 4 | [Couture, Road to the IGF: Ocelot Society's Event[0] (Game Developer, 2017)](https://www.gamedeveloper.com/design/road-to-the-igf-ocelot-society-s-i-event-0-i-) | [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-15 |
+| 4 | [Cowley, Making Of: how Spyder went from game jam winner to Apple Arcade release (PocketGamer.biz, 20 March 2020)](https://www.pocketgamer.biz/making-of-spyder-sumo-digital/) | [examples/spyder](examples/spyder/README.md) | 2026-12-23 |
 | 4 | [CPPN-X, 5736_ShinyRedApple.xml (commit 8643d00)](https://github.com/JoostHuizinga/cppnx/blob/8643d004f293816a9619fd05931e6c1b3be5db18/CanalizationPicbreederGenomes/5736_ShinyRedApple.xml) | [examples/picbreeder](examples/picbreeder/README.md) | 2026-12-23 |
 | 4 | [CPPN-X, 576_Skull.xml (commit 8643d00)](https://github.com/JoostHuizinga/cppnx/blob/8643d004f293816a9619fd05931e6c1b3be5db18/CanalizationPicbreederGenomes/576_Skull.xml) | [examples/picbreeder](examples/picbreeder/README.md) | 2026-12-23 |
 | 4 | [Crab Champions Wiki, Islands](https://crabchampions.wiki.gg/wiki/Islands) | [examples/crab-champions](examples/crab-champions/README.md) | 2026-12-23 |
@@ -7117,6 +7127,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [FMG, Wiki, Economy (1.163.2)](https://github.com/Azgaar/Fantasy-Map-Generator/blob/3cd1a6b599a6b56d35299fe92d0fa68199b5f754/docs/wiki/Economy.md) | [examples/azgaars-fantasy-map-generator](examples/azgaars-fantasy-map-generator/README.md) | 2026-12-23 |
 | 4 | [FMG, Wiki, Q&A (1.163.2)](https://github.com/Azgaar/Fantasy-Map-Generator/blob/3cd1a6b599a6b56d35299fe92d0fa68199b5f754/docs/wiki/Q&A.md) | [examples/azgaars-fantasy-map-generator](examples/azgaars-fantasy-map-generator/README.md) | 2026-12-23 |
 | 4 | [Forgotten Empires, .xs scripting in Age of Empires II: Definitive Edition](https://www.forgottenempires.net/age-of-empires-ii-definitive-edition/xs-scripting-in-age-of-empires-ii-definitive-edition) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
+| 4 | [Foxall, report on Snake Pass's developer diary (PCGamesN, 19 March 2017)](https://www.pcgamesn.com/snake-pass/snake-pass-noodle-physics-movement) | [examples/spyder](examples/spyder/README.md) | 2026-12-23 |
 | 4 | [Freecell Solver FAQ, What are the Microsoft Freecell deals?](https://fc-solve.shlomifish.org/faq.html#what_are_ms_deals) | [examples/freecell](examples/freecell/README.md) | 2026-12-08 |
 | 4 | [Freeciv 3.2.7, civ1 terrain.ruleset](https://github.com/freeciv/freeciv/blob/R3_2_7/data/civ1/terrain.ruleset) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
 | 4 | [Freeciv 3.2.7, common/extras.c](https://github.com/freeciv/freeciv/blob/R3_2_7/common/extras.c) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
@@ -7527,6 +7538,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [lichess-puzzler validator/back/src/puzzle.ts (commit 8e24b6d)](https://raw.githubusercontent.com/ornicar/lichess-puzzler/8e24b6d5e2b9618e41581a327926e4ac67c610a2/validator/back/src/puzzle.ts) | [examples/lichess-puzzles](examples/lichess-puzzles/README.md) | 2026-12-15 |
 | 4 | [lichess-puzzler validator/back/src/router.ts (commit 8e24b6d)](https://raw.githubusercontent.com/ornicar/lichess-puzzler/8e24b6d5e2b9618e41581a327926e4ac67c610a2/validator/back/src/router.ts) | [examples/lichess-puzzles](examples/lichess-puzzles/README.md) | 2026-12-15 |
 | 4 | [lichess-puzzler validator/back/src/router.ts (last version with review, commit 2c84d6e, 2023)](https://raw.githubusercontent.com/ornicar/lichess-puzzler/2c84d6eb07267a7f1969d44fc7ae8510fad4729b/validator/back/src/router.ts) | [examples/lichess-puzzles](examples/lichess-puzzles/README.md) | 2026-12-15 |
+| 4 | [Liese, The Making of Snake Pass (Nintendo UK, April 2017)](https://www.nintendo.com/en-gb/News/2017/April/The-Making-Of-Snake-Pass-1213865.html) | [examples/spyder](examples/spyder/README.md) | 2026-12-23 |
 | 4 | [lila COPYING.md (commit 28b8676)](https://raw.githubusercontent.com/lichess-org/lila/28b86765feddeb6897bec165383c388517a81392/COPYING.md) | [examples/lichess-puzzles](examples/lichess-puzzles/README.md) | 2026-12-15 |
 | 4 | [lila modules/puzzle/src/main/DailyPuzzle.scala (commit 28b8676)](https://raw.githubusercontent.com/lichess-org/lila/28b86765feddeb6897bec165383c388517a81392/modules/puzzle/src/main/DailyPuzzle.scala) | [examples/lichess-puzzles](examples/lichess-puzzles/README.md) | 2026-12-15 |
 | 4 | [lila modules/puzzle/src/main/PuzzleDifficulty.scala (commit 28b8676)](https://raw.githubusercontent.com/lichess-org/lila/28b86765feddeb6897bec165383c388517a81392/modules/puzzle/src/main/PuzzleDifficulty.scala) | [examples/lichess-puzzles](examples/lichess-puzzles/README.md) | 2026-12-15 |
@@ -8209,6 +8221,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Roguelike Celebration 2023, schedule and abstracts](https://www.roguelike.club/event2023.html) | [examples/blaseball](examples/blaseball/README.md), [examples/heat-signature](examples/heat-signature/README.md) | 2026-12-23 |
 | 4 | [Roguelike Radio, Episode 139: Unexplored (2017)](http://www.roguelikeradio.com/2017/09/episode-139-unexplored.html) | [examples/unexplored](examples/unexplored/README.md) | 2026-12-01 |
 | 4 | [Roguelike Radio, Interview with Brian Walker aka Pender (2011)](https://www.roguelikeradio.com/2011/10/interview-brian-walker-aka-pender.html) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 4 | [Rolling Stone Italia, Abbiamo intervistato i mitici Sumo Digital (18 May 2020, Italian)](https://www.rollingstone.it/cultura/gaming/abbiamo-intervistato-i-mitici-sumo-digital/517610/) | [examples/spyder](examples/spyder/README.md) | 2026-12-23 |
 | 4 | [RootMotion, Final IK](https://www.root-motion.com/final-ik.html) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 4 | [Ropossum, CTRLevelDesigner.cs (commit 7d8ca68, 2017)](https://github.com/ZGTR/CRUST-Physics-Engine/blob/7d8ca68451afcc20a7c0983ac57e2417a0111315/CRUSTEngine/CRUSTEngine/FormsManipualtion/CTRLevelDesigner.cs) | [examples/ropossum](examples/ropossum/README.md) | 2026-12-23 |
 | 4 | [Ropossum, CTRLevelDesigner.Designer.cs (commit 7d8ca68, 2017)](https://github.com/ZGTR/CRUST-Physics-Engine/blob/7d8ca68451afcc20a7c0983ac57e2417a0111315/CRUSTEngine/CRUSTEngine/FormsManipualtion/CTRLevelDesigner.Designer.cs) | [examples/ropossum](examples/ropossum/README.md) | 2026-12-23 |
@@ -8235,6 +8248,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Sapling Tree Gen 0.3.5, callistemon.py (preset)](https://github.com/blender/blender-addons/blob/b42d68627734cb18af0e6f41537063984313a284/add_curve_sapling/presets/callistemon.py) | [examples/sapling-tree-gen](examples/sapling-tree-gen/README.md) | 2026-12-23 |
 | 4 | [Schaul, py-vgdl (GitHub)](https://github.com/schaul/py-vgdl) | [examples/gvgai](examples/gvgai/README.md), [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 4 | [Schneider, Platforming Inclusivity: Blaseball and an inclusive vision of browser games (ELO 2021)](https://conferences.au.dk/fileadmin/conferences/2021/ELO2021/Full_papers/Matthew_Schneider_Platforming_Inclusivity__Blaseball_and_an_inclusive_vision_of_browser_games__194.pdf) | [examples/blaseball](examples/blaseball/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-12-23 |
+| 4 | [Schofield, SmoothCamera.cs (Unity Procedural IK Wall Walking Spider)](https://github.com/PhilS94/Unity-Procedural-IK-Wall-Walking-Spider/blob/047de61354d955454437ee6304af018ac63341da/Assets/Scripts/SmoothCamera.cs) | [examples/spyder](examples/spyder/README.md) | 2026-12-23 |
 | 4 | [Schrader, gym-sokoban, sokoban_env.py (2022)](https://github.com/mpSchrader/gym-sokoban/blob/8e06e44e8bf3bb8bc73eeb1e7f0354508ce3fc89/gym_sokoban/envs/sokoban_env.py) | [examples/boxoban](examples/boxoban/README.md) | 2026-12-23 |
 | 4 | [Schweizer, How to Design a Simple Newsgame Authoring Tool (MediaShift, 2011)](https://mediashift.org/2011/03/how-to-design-a-simple-newsgame-authoring-tool066/) | [examples/game-o-matic](examples/game-o-matic/README.md) | 2026-12-06 |
 | 4 | [Scott Nichols, Cloudberry Kingdom review (Xbox Live): Procedural ambition falls short (Digital Spy, 2013)](https://www.digitalspy.com/videogames/a502264/cloudberry-kingdom-review-xbox-live-procedural-ambition-falls-short/) | [examples/cloudberry-kingdom](examples/cloudberry-kingdom/README.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-08 |
@@ -8418,6 +8432,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [SudokuWiki, Sudoku Solver Version History](https://www.sudokuwiki.org/Sudoku_Solver___Version_History) | [examples/sudokuwiki](examples/sudokuwiki/README.md) | 2026-12-22 |
 | 4 | [SudokuWiki, Weekly Unsolvable Sudoku](https://www.sudokuwiki.org/Weekly-Sudoku.aspx) | [examples/sudokuwiki](examples/sudokuwiki/README.md) | 2026-12-22 |
 | 4 | [SudokuWiki, What's New](https://www.sudokuwiki.org/Whats_New) | [examples/sudokuwiki](examples/sudokuwiki/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-22 |
+| 4 | [Sumo Digital, Spyder: Agent 8 Demo is Back! (Steam, 8 October 2026)](https://steamcommunity.com/games/4265830/announcements/detail/680758587997293414) | [examples/spyder](examples/spyder/README.md) | 2026-12-23 |
 | 4 | [Super Mario Bros. (Wikipedia)](https://en.wikipedia.org/wiki/Super_Mario_Bros.) | [examples/infinite-mario-bros](examples/infinite-mario-bros/README.md), [examples/mario-gpt](examples/mario-gpt/README.md) | 2026-12-23 |
 | 4 | [Supergiant Games, Hades II: The Olympic Update (2024)](https://www.supergiantgames.com/blog/hades2-olympic-update/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 4 | [Supergiant Games, Hades II: The Warsong Update (2025)](https://www.supergiantgames.com/blog/hades2-warsong-update/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
@@ -9064,6 +9079,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Chucklefish, October 21st – Terrain Generation (Starbound dev blog, 2014)](https://playstarbound.com/october-21st-terrain-generation/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 3 | [Chucklefish, Starbound now available on Xbox Series X\|S and Xbox One (2024)](https://playstarbound.com/starbound-now-available-on-xbox-series-xs-xbox-one/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 3 | [Civilization Modding Wiki, AssignStartingPlots (Civ5 Type)](https://modiki.civfanatics.com/index.php/AssignStartingPlots_%28Civ5_Type%29) | [examples/civilization](examples/civilization/README.md) | 2026-12-23 |
+| 3 | [Clover, Spy Adventure Game 'Spyder' Now Available on Apple Arcade (MacRumors, 20 March 2020)](https://www.macrumors.com/2020/03/20/apple-arcade-game-spyder-now-available/) | [examples/spyder](examples/spyder/README.md) | 2026-12-23 |
 | 3 | [Community Chunks (Steam forum, 30XX, 2021)](https://steamcommunity.com/app/1029210/discussions/0/3093383255714895511/) | [examples/30xx](examples/30xx/README.md) | 2026-12-22 |
 | 3 | [Computer Gaming World 112 (November 1993, Internet Archive text)](https://archive.org/stream/Computer_Gaming_World_Issue_112/Computer_Gaming_World_Issue_112_djvu.txt) | [examples/cpu-bach](examples/cpu-bach/README.md) | 2026-12-22 |
 | 3 | [Computer Gaming World 119 (June 1994, Internet Archive text)](https://archive.org/stream/Computer_Gaming_World_Issue_119/Computer_Gaming_World_Issue_119_djvu.txt) | [examples/cpu-bach](examples/cpu-bach/README.md) | 2026-12-22 |
@@ -9328,6 +9344,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [PlatinumGames, NieR:Automata shipments exceed 3.5 million (2018)](https://www.platinumgames.com/official-blog/article/10072) | [examples/nier-automata](examples/nier-automata/README.md) | 2026-12-23 |
 | 3 | [Pocket Gamer, Really Bad Chess is out now on Android (2017)](https://www.pocketgamer.com/really-bad-chess/zach-gages-really-bad-chess-is-out-now-on-android-published-by-noodlecake/) | [examples/really-bad-chess](examples/really-bad-chess/README.md) | 2026-12-23 |
 | 3 | [Polygon, Really Bad Chess, how to play (Puzzmo)](https://www.polygon.com/24126394/really-bad-chess-puzzmo/) | [examples/really-bad-chess](examples/really-bad-chess/README.md) | 2026-12-23 |
+| 3 | [PQube, Spyder: Agent 8 is coming to PC and consoles! (4 June 2026)](https://pqube.co.uk/news/spyder-agent-8-is-coming-to-pc-and-consoles/) | [examples/spyder](examples/spyder/README.md) | 2026-12-23 |
 | 3 | [Procgen Benchmark, env_test.py (commit 37b521d)](https://github.com/openai/procgen/blob/37b521dbb530f0734fd82f72d921f5e0e715c0d1/procgen/env_test.py) | [examples/procgen-benchmark](examples/procgen-benchmark/README.md) | 2026-12-23 |
 | 3 | [Procgen Benchmark, LICENSE (commit 37b521d)](https://github.com/openai/procgen/blob/37b521dbb530f0734fd82f72d921f5e0e715c0d1/LICENSE) | [examples/procgen-benchmark](examples/procgen-benchmark/README.md) | 2026-12-23 |
 | 3 | [Prom Week, closed beta post (Prom Week site, 2011)](https://promweek.soe.ucsc.edu/2011/11/10/prom-week/) | [examples/prom-week](examples/prom-week/README.md) | 2026-12-22 |
@@ -9452,6 +9469,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Steam, Portal 2 Soundtrack](https://store.steampowered.com/app/323180/) | [examples/portal-2](examples/portal-2/README.md) | 2026-12-23 |
 | 3 | [Steam, Project Zomboid](https://store.steampowered.com/app/108600/Project_Zomboid/) | [examples/project-zomboid](examples/project-zomboid/README.md) | 2026-12-23 |
 | 3 | [Steam, Sir, You Are Being Hunted (store page)](https://store.steampowered.com/app/242880/) | [examples/sir-you-are-being-hunted](examples/sir-you-are-being-hunted/README.md) | 2026-12-23 |
+| 3 | [Steam, Spyder: Agent 8](https://store.steampowered.com/app/4265830/Spyder_Agent_8/) | [examples/spyder](examples/spyder/README.md) | 2026-12-23 |
 | 3 | [Steam, Streets of Rogue](https://store.steampowered.com/app/512900/Streets_of_Rogue/) | [examples/streets-of-rogue](examples/streets-of-rogue/README.md) | 2026-12-23 |
 | 3 | [Steam, Streets of Rogue 2](https://store.steampowered.com/app/2165810/Streets_of_Rogue_2/) | [examples/streets-of-rogue](examples/streets-of-rogue/README.md) | 2026-12-23 |
 | 3 | [Steam, TowerFall Ascension (store page)](https://store.steampowered.com/app/251470/) | [examples/towerfall](examples/towerfall/README.md) | 2026-12-22 |
@@ -9459,6 +9477,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Streets of Rogue Wiki, Daily Run](https://streetsofrogue.fandom.com/wiki/Daily_Run) | [examples/streets-of-rogue](examples/streets-of-rogue/README.md) | 2026-12-23 |
 | 3 | [SudokuWiki, Daily Sudoku](https://www.sudokuwiki.org/Daily_Sudoku) | [examples/sudokuwiki](examples/sudokuwiki/README.md) | 2026-12-22 |
 | 3 | [SudokuWiki, Puzzle Packs](https://www.sudokuwiki.org/ACSPuzzles.aspx) | [examples/sudokuwiki](examples/sudokuwiki/README.md) | 2026-12-22 |
+| 3 | [Sumo Digital, Spyder case study](https://www.sumo-digital.com/case-studies/spyder/) | [examples/spyder](examples/spyder/README.md) | 2026-12-23 |
 | 3 | [SupSuper, Nightly builds fixed (OpenXcom, 2024)](https://openxcom.org/2024/07/nighty-builds-fixed/) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 3 | [Syndicated Puzzles](https://www.syndicatedpuzzles.com/) | [examples/sudokuwiki](examples/sudokuwiki/README.md) | 2026-12-22 |
 | 3 | [System Era, "Patch 199" has been released! (Steam, 17 August 2017)](https://steamcommunity.com/games/361420/announcements/detail/2401962215193178879) | [examples/astroneer](examples/astroneer/README.md) | 2026-12-23 |
