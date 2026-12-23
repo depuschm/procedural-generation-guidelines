@@ -46,6 +46,14 @@ The second family describes each level of the tree with its own numbers. [Saplin
 
 </div>
 
+**Climbing plants** need something to climb on, so they have to know the scene. There are two ways ([`VEG-27`](#VEG-27)). One proposes a branch at random and asks whether there is room and something to hold on to. If not, the branch is dropped ([Planter, Plant.cs](https://github.com/noio/games.noio.planter/blob/7de8ed4227a7189c10056971f86b9caacdcb7056/Runtime/Plant.cs)). The other pulls the shoot towards near things ([Luft, An Ivy Generator](https://graphics.uni-konstanz.de/~luft/ivy_generator/)). The demo compares them with a bean and counts of its own. The bean that asks lies on something everywhere, but needs over ten times as many looks at the scene for each piece. The one that is pulled gets over somewhat wider gaps and leaves more than half of its pieces in the air.
+
+<div class="demo" data-demo="the-bean-that-keeps-asking" data-step="10" data-steps="3-10" markdown>
+
+[Interactive demo: The bean that keeps asking, steps 3 to 10](../../demos/the-bean-that-keeps-asking.html#step=10&steps=3-10)
+
+</div>
+
 **Many plants.** The global-to-local way starts from a density map, a value per point of how much of a species should grow there, and turns it into positions. Lane and Prusinkiewicz cite earlier work that did this with error diffusion and a small random jitter ([Lane and Prusinkiewicz](https://algorithmicbotany.org/papers/eco.gi2002.pdf)). Horizon Zero Dawn builds a density map for each asset from maps of the world, such as painted forest areas, roads, water and rocks, multiplied together, and then compares each density with a pattern of thresholds laid out like a disc packing, scaled so that the points are one footprint apart: trees 6 m, undergrowth 1 m in the talk's example ([van Muijden](https://www.slideshare.net/slideshow/gpubased-procedural-placement-in-horizon-zero-dawn/72897079)). Unreal Engine's PCG framework works in the same terms: points with a density from 0 to 1, a surface sampler with a number of points per square metre, filters, and mesh spawners that pick meshes by weight ([Epic, PCG overview](https://dev.epicgames.com/documentation/unreal-engine/procedural-content-generation-overview-for-unreal-engine)). Placing points evenly is the subject of [sampling](../../general/sampling.md), which the [sampling demo](../../demos/sampling-and-voronoi.html#step=3&steps=1-3) illustrates.
 
 The demo below follows the global-to-local way at toy size, on an island and with plants of its own: masks and a logic network make one density map per plant, a footprint sets each plant's spacing, a pattern of thresholds turns density into points, and IDs keep an edit to the river local.
