@@ -141,6 +141,14 @@ Even a small change to a list that a number picks from can move nearly every res
 
 </div>
 
+When every player's computer builds the world itself, a check value shows whether the results are the same ([`SEED-26`](#SEED-26)). When to compare, and what, is a question of its own. [Astroneer](../examples/astroneer/README.md#cracks-in-the-ground) had land that differed between host and guests in 2017 and listed such a fault again in 2025 ([Patch 196](https://steamcommunity.com/games/361420/announcements/detail/1437063363251116989), [July 2025](https://steamcommunity.com/games/361420/announcements/detail/518594755730342021)). In the counts of the next demo, comparing only at the start and after loading notices about half of the faults. A comparison with every dig costs 4 bytes and notices all of them, but only if the check value is made from what the players see, not from the numbers behind it.
+
+<div class="demo" data-demo="two-people-one-dune" data-step="9" data-steps="8-10" markdown>
+
+[Interactive demo: Two people, one dune, steps 8 to 10](../demos/two-people-one-dune.html#step=9&steps=8-10)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |
