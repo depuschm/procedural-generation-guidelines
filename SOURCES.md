@@ -47,7 +47,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3137 sources.
+3142 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -840,6 +840,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [No Man's Sky: How I Learned to Love Procedural Art](https://www.youtube.com/watch?v=vcEA41eBOGs) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-12-05 |
 | 7 | [Noctis IV, NOCTIS-0.CPP (build 3.2, commit ea006a3, 2018)](https://github.com/dgcole/noctis-iv-lr/blob/ea006a39d352924dbba3078d0b551a2ae3c3744f/src/NOCTIS-0.CPP) | [examples/noctis](examples/noctis/README.md), [general/randomness](general/randomness.md), [specific/space](specific/space/README.md), [specific/textures](specific/textures/README.md) | 2026-12-23 |
 | 7 | [Noctis IV, NOCTIS-1.CPP (build 3.2, commit ea006a3, 2018)](https://github.com/dgcole/noctis-iv-lr/blob/ea006a39d352924dbba3078d0b551a2ae3c3744f/src/NOCTIS-1.CPP) | [examples/noctis](examples/noctis/README.md), [general/randomness](general/randomness.md), [specific/terrain](specific/terrain/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-12-23 |
+| 7 | [Noisestorm, Development Update #3 (Steam, 2 January 2021)](https://steamcommunity.com/games/774801/announcements/detail/2910979783394515516) | [examples/crab-champions](examples/crab-champions/README.md), [general/taxonomy](general/taxonomy.md), [specific/terrain](specific/terrain/README.md) | 2026-12-23 |
 | 7 | [Noita Wiki, Modding: Making a custom environment](https://noita.wiki.gg/wiki/Modding:_Making_a_custom_environment) | [examples/noita](examples/noita/README.md) | 2026-12-20 |
 | 7 | [NumPy, Parallel random number generation](https://numpy.org/doc/stable/reference/random/parallel.html) | [general/agents](general/agents.md), [general/randomness](general/randomness.md) | 2026-12-19 |
 | 7 | [O'Neil, A Real-Time Procedural Universe, Part Two: Rendering Planetary Bodies (Game Developer, 2001)](https://www.gamedeveloper.com/programming/a-real-time-procedural-universe-part-two-rendering-planetary-bodies) | [specific/space](specific/space/README.md) | 2026-12-05 |
@@ -1930,7 +1931,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Gwern, GPT-3 Creative Fiction](https://gwern.net/gpt-3) | [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-22 |
 | 6 | [Haas, CS 590M Simulation: Efficiency-Improvement Techniques (2020)](https://people.cs.umass.edu/~phaas/CS590M/slides/slecture11h.pdf) | [general/randomness](general/randomness.md) | 2026-12-23 |
 | 6 | [Hades Wiki, Chamber Reward](https://hades.fandom.com/wiki/Chamber_Reward) | [examples/hades](examples/hades/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
-| 6 | [Hades Wiki, Chambers and Encounters](https://hades.fandom.com/wiki/Chambers_and_Encounters) | [examples/hades](examples/hades/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
+| 6 | [Hades Wiki, Chambers and Encounters](https://hades.fandom.com/wiki/Chambers_and_Encounters) | [examples/hades](examples/hades/README.md), [specific/dungeons](specific/dungeons/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
 | 6 | [Harlin and Roget, Monkey Island 2 Special Edition interview, part 2 (Mojo, 2011)](https://mixnmojo.com/features/interviews/Jesse-Harlin-and-Wilbert-Roget/2) | [examples/monkey-island-2](examples/monkey-island-2/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-22 |
 | 6 | [Harris, Behind the AI and physics of Wobbledogs' procedurally goofy Wobbledogs (Gamasutra, 2021)](https://www.gamedeveloper.com/design/behind-the-ai-and-physics-of-i-wobbledogs-i-procedurally-goofy-wobbledogs) | [examples/wobbledogs](examples/wobbledogs/README.md), [general/search-based](general/search-based.md), [specific/animation](specific/animation/README.md), [specific/behaviour](specific/behaviour/README.md), [specific/characters](specific/characters/README.md) | 2026-12-23 |
 | 6 | [Hastings and Stanley, Interactive Genetic Engineering of Evolved Video Game Content (PCG Workshop 2010)](https://www.pcgworkshop.com/archive/hastings2010interactive.pdf) | [general/showcase](general/showcase.md), [specific/items](specific/items/README.md) | 2026-12-08 |
@@ -2047,7 +2048,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [jbytheway, Support for mutable overmap specials and unhardcode anthills (pull request #51317, 2021)](https://github.com/CleverRaven/Cataclysm-DDA/pull/51317) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 6 | [Jeremy Peel, Making it in Unreal: how Minecraft met Left 4 Dead in the caves of Deep Rock Galactic (PCGamesN, 5 March 2018)](https://www.pcgamesn.com/deep-rock-galactic/deep-rock-galactic-unreal-engine-4) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md), [examples/left-4-dead](examples/left-4-dead/README.md), [examples/luanti](examples/luanti/README.md), [examples/minecraft](examples/minecraft/README.md), [general/taxonomy](general/taxonomy.md), [specific/caves](specific/caves/README.md), [specific/meshes](specific/meshes/README.md) | 2026-11-30 |
 | 6 | [Joel Couture, Road to the IGF: Nolla Games' Noita (Game Developer, 2019)](https://www.gamedeveloper.com/game-platforms/road-to-the-igf-nolla-games-i-noita-i-) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
-| 6 | [John Harris, How moving from 2D to 3D shaped the design of Risk of Rain 2 (Game Developer, 2019)](https://www.gamedeveloper.com/design/how-moving-from-2d-to-3d-shaped-the-design-of-i-risk-of-rain-2-i-) | [examples/megabonk](examples/megabonk/README.md), [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
+| 6 | [John Harris, How moving from 2D to 3D shaped the design of Risk of Rain 2 (Game Developer, 2019)](https://www.gamedeveloper.com/design/how-moving-from-2d-to-3d-shaped-the-design-of-i-risk-of-rain-2-i-) | [examples/crab-champions](examples/crab-champions/README.md), [examples/megabonk](examples/megabonk/README.md), [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
 | 6 | [John Harris, Tapping into the potential of procedural generation in Caves of Qud (Game Developer, March 2022)](https://www.gamedeveloper.com/design/tapping-into-the-potential-of-procedural-generation-in-caves-of-qud) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 6 | [John Harris, Why Risk of Rain Returns is taking the series back to 2D (Game Developer, 2024)](https://www.gamedeveloper.com/design/risk-of-rain-interview) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
 | 6 | [Johnson, GD Column 17: Water Finds a Crack (Designer Notes, 2011)](https://www.designer-notes.com/game-developer-column-17-water-finds-a-crack/) | [specific/game-design](specific/game-design/README.md) | 2026-12-23 |
@@ -2438,6 +2439,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [No Man's Sky: A Whole Universe to Explore](https://blog.playstation.com/2014/08/26/no-mans-sky-a-whole-universe-to-explore/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-12-05 |
 | 6 | [noguchi, How ARC Raiders taught a giant many-legged robot to walk: report of the GDC talk (4Gamer, 2026, Japanese)](https://www.4gamer.net/games/609/G060942/20260312064/) | [examples/arc-raiders](examples/arc-raiders/README.md), [general/machine-learning](general/machine-learning.md), [specific/animation](specific/animation/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-22 |
 | 6 | [Noguchi, Mozart: Musical Game in C K. 516f (1990)](https://www.asahi-net.or.jp/~RB5H-NGC/e/k516f.htm) | [examples/musical-dice-games](examples/musical-dice-games/README.md) | 2026-12-23 |
+| 6 | [Noisestorm, Development Update #19 (Steam, 2 August 2022)](https://steamcommunity.com/games/774801/announcements/detail/3367021957757193126) | [examples/crab-champions](examples/crab-champions/README.md), [specific/quests](specific/quests/README.md) | 2026-12-23 |
+| 6 | [Noisestorm, Development Update #20 (Steam, 2 October 2022)](https://steamcommunity.com/games/774801/announcements/detail/3341128162643946546) | [examples/crab-champions](examples/crab-champions/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-23 |
+| 6 | [Noisestorm, The Popcorn Update, Early Access Update 12 (Steam, 29 October 2026)](https://steamcommunity.com/games/774801/announcements/detail/697652160492473449) | [examples/crab-champions](examples/crab-champions/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-23 |
 | 6 | [Noita Wiki, Game Seed](https://noita.wiki.gg/wiki/Game_Seed) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
 | 6 | [Noita Wiki, Parallel Worlds](https://noita.wiki.gg/wiki/Parallel_Worlds) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
 | 6 | [Noita Wiki, Wand Generation](https://noita.wiki.gg/wiki/Wand_Generation) | [examples/noita](examples/noita/README.md), [specific/items](specific/items/README.md) | 2026-11-28 |
@@ -3157,6 +3161,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Wolverson, Procedural Map Generation Techniques (Roguelike Celebration)](https://www.youtube.com/watch?v=TlLIOgWYVpI) | [general/reading-list](general/reading-list.md) | 2026-12-01 |
 | 6 | [Wolverson, Roguelike Tutorial in Rust: Cellular Automata Maps](https://bfnightly.bracketproductions.com/chapter_27.html) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 6 | [Wolverson, Roguelike Tutorial in Rust: Drunkard's Walk Maps](https://bfnightly.bracketproductions.com/chapter_28.html) | [general/agents](general/agents.md) | 2026-11-28 |
+| 6 | [Woolie, A Conversation with Noisestorm (video, 2023)](https://www.youtube.com/watch?v=uKyeo6l_pAQ) | [examples/crab-champions](examples/crab-champions/README.md), [general/taxonomy](general/taxonomy.md), [specific/dungeons](specific/dungeons/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-23 |
 | 6 | [Worldwalker, Design Journal: Campaign Balance](https://wildermyth.itch.io/wildermyth/devlog/86387/design-journal-campaign-balance) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 6 | [Worldwalker, How to write your own villain, part 1](https://wildermyth.itch.io/wildermyth/devlog/91164/how-to-write-your-own-villain-for-wildermyth-part-1) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 6 | [Worldwalker, The Eponymous Feature](http://yonderinglands.blogspot.com/2015/05/the-eponymous-feature.html) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
@@ -3191,7 +3196,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-6287 sources.
+6307 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -4950,6 +4955,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [No Man's Sky Wiki, Universe](https://nomanssky.fandom.com/wiki/Universe) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 5 | [Noctis IV, compiling_noctis.txt (commit ea006a3, 2018)](https://github.com/dgcole/noctis-iv-lr/blob/ea006a39d352924dbba3078d0b551a2ae3c3744f/compiling_noctis.txt) | [examples/noctis](examples/noctis/README.md) | 2026-12-23 |
 | 5 | [Noctis IV, NOCTIS.CPP (build 3.2, commit ea006a3, 2018)](https://github.com/dgcole/noctis-iv-lr/blob/ea006a39d352924dbba3078d0b551a2ae3c3744f/src/NOCTIS.CPP) | [examples/noctis](examples/noctis/README.md) | 2026-12-23 |
+| 5 | [Noisestorm, Development Update #16 (Steam, 1 April 2022)](https://steamcommunity.com/games/774801/announcements/detail/3091165066135579859) | [examples/crab-champions](examples/crab-champions/README.md) | 2026-12-23 |
+| 5 | [Noisestorm, The Island Update, Early Access Update 11 (Steam, 2 November 2025)](https://steamcommunity.com/games/774801/announcements/detail/637948480724140706) | [examples/crab-champions](examples/crab-champions/README.md) | 2026-12-23 |
+| 5 | [Noisestorm, The Variety Update Part 2, Early Access Update 8 (Steam, 4 March 2024)](https://steamcommunity.com/games/774801/announcements/detail/4157456331090813894) | [examples/crab-champions](examples/crab-champions/README.md), [specific/quests](specific/quests/README.md) | 2026-12-23 |
 | 5 | [Noita Wiki, Alchemy](https://noita.wiki.gg/wiki/Alchemy) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
 | 5 | [Noita Wiki, Biome Modifiers](https://noita.wiki.gg/wiki/Biome_Modifiers) | [examples/noita](examples/noita/README.md) | 2026-12-01 |
 | 5 | [Noita Wiki, Biomes](https://noita.wiki.gg/wiki/Biomes) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
@@ -5587,7 +5595,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Simutrans-Extended in-game help, City Information](https://translator.simutrans.com/data/web/101/help/en/citywindow.html) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-22 |
 | 5 | [Sirian, Sirian's Map Info Reference (CivFanatics, 2005)](https://forums.civfanatics.com/threads/sirians-map-info-reference.134226/) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
 | 5 | [Slay the Spire Wiki, Elites](https://slaythespire.wiki.gg/wiki/Elites) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
-| 5 | [Slay the Spire Wiki, Map Generation](https://slaythespire.wiki.gg/wiki/Map_Generation) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
+| 5 | [Slay the Spire Wiki, Map Generation](https://slaythespire.wiki.gg/wiki/Map_Generation) | [examples/slay-the-spire](examples/slay-the-spire/README.md), [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 5 | [Slay the Spire Wiki, Map Locations](https://slaythespire.wiki.gg/wiki/Map_Locations) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 5 | [Slay the Spire Wiki, Potions](https://slaythespire.wiki.gg/wiki/Potions) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 5 | [Slay the Spire Wiki, Relics](https://slaythespire.wiki.gg/wiki/Relics) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
@@ -6810,6 +6818,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Couture, Road to the IGF: Ocelot Society's Event[0] (Game Developer, 2017)](https://www.gamedeveloper.com/design/road-to-the-igf-ocelot-society-s-i-event-0-i-) | [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-15 |
 | 4 | [CPPN-X, 5736_ShinyRedApple.xml (commit 8643d00)](https://github.com/JoostHuizinga/cppnx/blob/8643d004f293816a9619fd05931e6c1b3be5db18/CanalizationPicbreederGenomes/5736_ShinyRedApple.xml) | [examples/picbreeder](examples/picbreeder/README.md) | 2026-12-23 |
 | 4 | [CPPN-X, 576_Skull.xml (commit 8643d00)](https://github.com/JoostHuizinga/cppnx/blob/8643d004f293816a9619fd05931e6c1b3be5db18/CanalizationPicbreederGenomes/576_Skull.xml) | [examples/picbreeder](examples/picbreeder/README.md) | 2026-12-23 |
+| 4 | [Crab Champions Wiki, Islands](https://crabchampions.wiki.gg/wiki/Islands) | [examples/crab-champions](examples/crab-champions/README.md) | 2026-12-23 |
 | 4 | [Craftax, craftax_state.py (commit d8499d3)](https://github.com/MichaelTMatthews/Craftax/blob/d8499d3da008f21c8b67404aae72551c9b1d636a/craftax/craftax/craftax_state.py) | [examples/crafter](examples/crafter/README.md) | 2026-12-23 |
 | 4 | [Craftax-Classic, craftax_state.py (commit d8499d3)](https://github.com/MichaelTMatthews/Craftax/blob/d8499d3da008f21c8b67404aae72551c9b1d636a/craftax/craftax_classic/envs/craftax_state.py) | [examples/crafter](examples/crafter/README.md) | 2026-12-23 |
 | 4 | [Craftax-Classic, world_gen.py (commit be65330, April 2024)](https://github.com/MichaelTMatthews/Craftax/blob/be65330bbc539241e5d33b5bf664c082de6d9516/craftax/craftax_classic/world_gen.py) | [examples/crafter](examples/crafter/README.md) | 2026-12-23 |
@@ -7804,6 +7813,19 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Noctis IV, CAT.CPP (commit ea006a3, 2018)](https://github.com/dgcole/noctis-iv-lr/blob/ea006a39d352924dbba3078d0b551a2ae3c3744f/src/CAT.CPP) | [examples/noctis](examples/noctis/README.md) | 2026-12-23 |
 | 4 | [Noctis IV, WPL.HTM (licence, commit ea006a3, 2018)](https://github.com/dgcole/noctis-iv-lr/blob/ea006a39d352924dbba3078d0b551a2ae3c3744f/WPL.HTM) | [examples/noctis](examples/noctis/README.md) | 2026-12-23 |
 | 4 | [NoFunNeal, README (2024)](https://github.com/shitwolfymakes/NoFunNeal/blob/8c5c15a5fdb5f9c17ca90dca38284c930faf23f0/README.md) | [examples/infinite-craft](examples/infinite-craft/README.md) | 2026-12-22 |
+| 4 | [Noisestorm, Development Update #10 (Steam, 1 August 2021)](https://steamcommunity.com/games/774801/announcements/detail/2965042081090065631) | [examples/crab-champions](examples/crab-champions/README.md) | 2026-12-23 |
+| 4 | [Noisestorm, Development Update #11 (Steam, 2 September 2021)](https://steamcommunity.com/games/774801/announcements/detail/2965042986094150978) | [examples/crab-champions](examples/crab-champions/README.md) | 2026-12-23 |
+| 4 | [Noisestorm, Development Update #15 (Steam, 1 March 2022)](https://steamcommunity.com/games/774801/announcements/detail/3096792027636103522) | [examples/crab-champions](examples/crab-champions/README.md) | 2026-12-23 |
+| 4 | [Noisestorm, Development Update #18 (Steam, 1 July 2022)](https://steamcommunity.com/games/774801/announcements/detail/3341123089542553108) | [examples/crab-champions](examples/crab-champions/README.md) | 2026-12-23 |
+| 4 | [Noisestorm, Development Update #2 (Steam, 1 December 2020)](https://steamcommunity.com/games/774801/announcements/detail/2887333424808469681) | [examples/crab-champions](examples/crab-champions/README.md) | 2026-12-23 |
+| 4 | [Noisestorm, Development Update #5 (Steam, 1 March 2021)](https://steamcommunity.com/games/774801/announcements/detail/3023575557513024147) | [examples/crab-champions](examples/crab-champions/README.md) | 2026-12-23 |
+| 4 | [Noisestorm, Early Access Update 4 (Steam, 25 April 2023)](https://steamcommunity.com/games/774801/announcements/detail/3690179419243222750) | [examples/crab-champions](examples/crab-champions/README.md) | 2026-12-23 |
+| 4 | [Noisestorm, The Anvil Update, Early Access Update 10 (Steam, 24 March 2025)](https://steamcommunity.com/games/774801/announcements/detail/510698148348297250) | [examples/crab-champions](examples/crab-champions/README.md) | 2026-12-23 |
+| 4 | [Noisestorm, The Elemental Update, Early Access Update 9 (Steam, 1 September 2024)](https://steamcommunity.com/games/774801/announcements/detail/4592070178847557111) | [examples/crab-champions](examples/crab-champions/README.md) | 2026-12-23 |
+| 4 | [Noisestorm, The Fire & Magic Update, Early Access Update 6 (Steam, 1 September 2023)](https://steamcommunity.com/games/774801/announcements/detail/3664295677882537539) | [examples/crab-champions](examples/crab-champions/README.md) | 2026-12-23 |
+| 4 | [Noisestorm, The Popcorn Update Hotfix (Steam, 14 November 2026)](https://steamcommunity.com/games/774801/announcements/detail/747195021920305788) | [examples/crab-champions](examples/crab-champions/README.md) | 2026-12-23 |
+| 4 | [Noisestorm, The Variety Update Part 1, Early Access Update 7 (Steam, 25 December 2023)](https://steamcommunity.com/games/774801/announcements/detail/3905248409706008903) | [examples/crab-champions](examples/crab-champions/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-23 |
+| 4 | [Noisestorm, The Variety Update Part 2 Hotfix #2 (Steam, 14 March 2024)](https://steamcommunity.com/games/774801/announcements/detail/6651325981005953140) | [examples/crab-champions](examples/crab-champions/README.md) | 2026-12-23 |
 | 4 | [Noita Wiki, Nightmare mode](https://noita.wiki.gg/wiki/Nightmare_mode) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
 | 4 | [Nordin, What research means at Embark Studios (Embark Studios, 2022)](https://medium.com/embarkstudios/what-research-means-at-embark-studios-2494c5d25320) | [examples/arc-raiders](examples/arc-raiders/README.md) | 2026-12-22 |
 | 4 | [NPCs (te4.org wiki)](https://te4.org/wiki/NPCs) | [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md) | 2026-12-02 |
@@ -8459,6 +8481,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [The Fun Pimps, Alpha 17.3 is out! (May 2019)](https://7daystodie.com/alpha-17-3-is-out/) | [examples/7-days-to-die](examples/7-days-to-die/README.md) | 2026-12-23 |
 | 4 | [The Fun Pimps, Mini Bikes & Physics & Bears A12! (July 2015)](https://7daystodie.com/mini-bikes-physics-bears-a12/) | [examples/7-days-to-die](examples/7-days-to-die/README.md) | 2026-12-23 |
 | 4 | [The Fun Pimps, V2.6 Stable (April 2026)](https://7daystodie.com/v2-6-stable/) | [examples/7-days-to-die](examples/7-days-to-die/README.md) | 2026-12-23 |
+| 4 | [The Game Doctor, Noisestorm Interview (video, 15 March 2025)](https://www.youtube.com/watch?v=o0DbBWA5DxM) | [examples/crab-champions](examples/crab-champions/README.md) | 2026-12-23 |
 | 4 | [The Indie Stone, 41.72 UNSTABLE Released (Steam, 7 July 2022)](https://steamcommunity.com/games/108600/announcements/detail/3319730991365430957) | [examples/project-zomboid](examples/project-zomboid/README.md) | 2026-12-23 |
 | 4 | [The Indie Stone, 41.78 Released (Steam, 10 November 2022)](https://steamcommunity.com/games/108600/announcements/detail/5940838760377829626) | [examples/project-zomboid](examples/project-zomboid/README.md) | 2026-12-23 |
 | 4 | [The Indie Stone, 42.1 UNSTABLE Released (Steam, 21 January 2025)](https://steamcommunity.com/games/108600/announcements/detail/516325480311292690) | [examples/project-zomboid](examples/project-zomboid/README.md) | 2026-12-23 |
@@ -9207,6 +9230,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Mindustry v160.8, core/src/mindustry/maps/planet/TantrosPlanetGenerator.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/maps/planet/TantrosPlanetGenerator.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
 | 3 | [MonsterID, parts](https://github.com/splitbrain/monsterID/tree/5597f177b473343ff5cad9a6e0e5b255312c6096/parts) | [examples/identicons](examples/identicons/README.md) | 2026-12-23 |
 | 3 | [Nelson, Sales will dictate if From Dust gets multiplayer, level editor (Joystiq, 2010)](https://www.engadget.com/2010-09-30-sales-will-dictate-if-from-dust-gets-multiplayer-level-editor.html) | [examples/from-dust](examples/from-dust/README.md) | 2026-12-23 |
+| 3 | [Noisestorm, The Future Of Crab Champions (Steam, 18 March 2026)](https://steamcommunity.com/games/774801/announcements/detail/498348851509331000) | [examples/crab-champions](examples/crab-champions/README.md) | 2026-12-23 |
 | 3 | [Norris, Super Meat Boy Forever Review (VGChartz, 2020)](https://www.vgchartz.com/article/446817/super-meat-boy-forever-ns/) | [examples/super-meat-boy-forever](examples/super-meat-boy-forever/README.md) | 2026-12-23 |
 | 3 | [Nuclear Throne (Steam)](https://store.steampowered.com/app/242680/Nuclear_Throne/) | [examples/nuclear-throne](examples/nuclear-throne/README.md) | 2026-12-22 |
 | 3 | [Oblivion Construction Set Wiki, Face Advanced Tab](https://cs.uesp.net/wiki/Face_Advanced_Tab) | [examples/facegen](examples/facegen/README.md) | 2026-12-23 |
@@ -9365,6 +9389,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Steam forum, I thought this was about driving, page 12 (February 2024)](https://steamcommunity.com/app/1458140/discussions/0/4211497623313177355/?ctp=12) | [examples/pacific-drive](examples/pacific-drive/README.md) | 2026-12-23 |
 | 3 | [Steam, Against the Storm](https://store.steampowered.com/app/1336490/Against_the_Storm/) | [examples/against-the-storm](examples/against-the-storm/README.md) | 2026-12-23 |
 | 3 | [Steam, Barotrauma](https://store.steampowered.com/app/602960/Barotrauma/) | [examples/barotrauma](examples/barotrauma/README.md), [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-12-22 |
+| 3 | [Steam, Crab Champions](https://store.steampowered.com/app/774801/Crab_Champions/) | [examples/crab-champions](examples/crab-champions/README.md) | 2026-12-23 |
 | 3 | [Steam, From Dust](https://store.steampowered.com/app/33460/From_Dust/) | [examples/from-dust](examples/from-dust/README.md) | 2026-12-23 |
 | 3 | [Steam, Mother Machine (store page)](https://store.steampowered.com/app/1555980/Mother_Machine/) | [examples/mother-machine](examples/mother-machine/README.md) | 2026-12-23 |
 | 3 | [Steam, Now Available - Delver - Early Access (6 September 2013)](https://store.steampowered.com/oldnews/11414) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
