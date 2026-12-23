@@ -79,6 +79,14 @@ The subjects are drawn one after the other, and the guide shows what that means 
 
 So by this page's reading the game doesn't go back and try another person when a later place stays empty. The guide says only that the event is rejected. A good partner may have been there all the same.
 
+The demo below tries this out with a village theatre and scenes of its own. In its first village the same four roles are filled in 67 of 100 castings with the best order, and in 1.3 with the worst, although 44 complete casts exist. If the program goes back and tries somebody else, the scene always comes. But the order still decides how long that takes, and who gets which part. All numbers are the demo's own.
+
+<div class="demo" data-demo="who-sits-down-first" data-step="4" data-steps="2-8" markdown>
+
+[Interactive demo: Who sits down first?, steps 2 to 8](../../demos/who-sits-down-first.html#step=4&steps=2-8)
+
+</div>
+
 ### Why the same events still come back
 
 | Date | Number of events | What is counted | Source |

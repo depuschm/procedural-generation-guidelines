@@ -111,6 +111,14 @@ Constraints can also say only where things may go. A 0 A.D. map script makes eac
 
 </div>
 
+**The order when nothing goes back.** Some generators never undo a choice. Old World fills the roles of a story event from top to bottom, and drops the event if one stays empty ([Mohawk Games, Event Style Guide](https://docs.google.com/document/d/1Id2RskytCz3pjwY-yeUIPYsU7qRI-AbV-PcprmxQhaA/edit)). Then the order decides how often a result comes at all. The demo compares all 24 orders of four roles with the rule to fill the one with the fewest candidates first ([`CONS-13`](#CONS-13)). For most of its scenes the rule comes close to the best order. It helps less where every role starts with the same number of candidates, because the first choice is then a guess. There it pays to try all orders over some hundred worlds. All numbers are the demo's own.
+
+<div class="demo" data-demo="who-sits-down-first" data-step="5" data-steps="4-6" markdown>
+
+[Interactive demo: Who sits down first?, steps 4 to 6](../demos/who-sits-down-first.html#step=5&steps=4-6)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |
