@@ -131,6 +131,8 @@ A game also has to decide which results survive a reload. Stardew Valley rolls t
 
 </div>
 
+And the generator itself can change while people play. A new version of it makes another world from the same seed ([`SEED-8`](#SEED-8)), so a game must decide what it stores: everything that was seen, only what players built, or the seed and the old generator as well ([`SEED-43`](#SEED-43), [`SEED-10`](#SEED-10)). [A demo with an old garden](../demos/new-seeds-for-an-old-garden.html#step=9) compares four such stores and counts what each one loses.
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |

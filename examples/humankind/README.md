@@ -78,14 +78,13 @@ These rules are for maps that players draw. No source says that the generator te
 
 The first editor said what was wrong, such as a territory that is too big, but not which territory it was. Dyce ran into this himself on the stream, four days before the release, and a patch two weeks later fixed it, by its own notes ([Dyce, 2021](https://www.youtube.com/watch?v=Q0_C_gPYF_U), [1.2.116 notes](https://steamcommunity.com/games/1124300/announcements/detail/2956038141931921830)).
 
-In the demo a bay of land crabs is cut into areas in this way, and the visitor looks for three faults, with and without being told the place.
+In the demo a colony of allotment gardens has one plot with a fault. The visitor looks for it, first with the message "something is wrong", then with the kind of fault, the place and a mend that was tried out ([`TAX-67`](../../general/taxonomy.md#TAX-67)).
 
-<div class="demo" data-demo="the-last-low-tide" data-step="3" data-steps="2-3" markdown>
+<div class="demo" data-demo="something-is-wrong-but-where" data-step="2" data-steps="2-5" markdown>
 
-[Interactive demo: the last low tide, steps 2 to 3](../../demos/the-last-low-tide.html#step=3&steps=2-3)
+[Interactive demo: something is wrong, but where, steps 2 to 5](../../demos/something-is-wrong-but-where.html#step=2&steps=2-5)
 
 </div>
-
 
 ### Fair starts: what is known
 
@@ -123,12 +122,11 @@ The weak spot was the end. When all the sea is gone, the world is one open plain
 
 The demo lets the water of its bay fall, and counts narrow passes, long ways round and pools at every stage. All its bays are good at the start, and about a quarter of them are dull at the end. What counts as dull is the demo's own limit, which the visitor can move.
 
-<div class="demo" data-demo="the-last-low-tide" data-step="7" data-steps="4-10" markdown>
+<div class="demo" data-demo="the-last-low-tide" data-step="7" data-steps="1-10" markdown>
 
-[Interactive demo: the last low tide, steps 4 to 10](../../demos/the-last-low-tide.html#step=7&steps=4-10)
+[Interactive demo: the last low tide, steps 1 to 10](../../demos/the-last-low-tide.html#step=7&steps=1-10)
 
 </div>
-
 
 ### How the three games differ
 

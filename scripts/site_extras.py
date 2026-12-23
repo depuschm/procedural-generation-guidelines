@@ -84,6 +84,8 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "unexplored-2": "lucide/backpack",
+    "pacific-drive": "lucide/car-front",
     "valheim": "lucide/anvil",
     "warframe": "lucide/panels-top-left",
     "core-keeper": "lucide/flashlight",
