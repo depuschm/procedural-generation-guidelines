@@ -207,6 +207,14 @@ The demo shows [`TAX-62`](#TAX-62) with a garden wall in the rain. Sixteen snail
 - `5` `TAX-30` **For tuning that repeats, let a designer set the goals and limits, let a tool search for versions that meet them, and let the designer choose among those.** King's tool, built on its test bot, refines levels towards criteria that the designer names, and the designer picks from its best versions. In Gamika a designer wrote five tests, such as a bot needing 20 to 80 seconds, and the tool varied eight numbers at random by up to 30%: four new levels each took 400 to 480 tries until the designer liked one, a fifth took 7,531, and only 2 or 3 of the first 5 versions that passed the tests were good enough. King's tool also learns from the reasons for a refusal, which needs many choices: in a study by Alvarez and Font, 15 people took up 43 suggestions, too few to draw conclusions from. ([Dring, 2024](https://www.gamesindustry.biz/how-king-is-using-ai-to-speed-up-development-of-new-candy-crush-levels), [Long, April 2024](https://mobilegamer.biz/how-king-balances-human-and-ai-powered-design-in-candy-crush-saga/), [Powley et al., 2016](https://www.kmjn.org/publications/GamikaLevelDesign_CIG16.pdf), [Alvarez and Font, 2020](https://arxiv.org/abs/2003.03268))
 - `4` `TAX-27` **Offer a randomised version of hand-made content as an option for players who already know the original, and keep the original for everyone else.** Stardew Valley's developer recommends the "remixed" bundles, a choice made when a game is created, to returning players. Axiom Verge's Randomizer is a mode of its own "for people who have beaten the game", and still makes sure that the items a player needs to go on can be found; see [`TAX-1`](#TAX-1). ([ConcernedApe, 2020](https://www.stardewvalley.net/stardew-valley-1-5-update-out-now-on-pc/), [Happ, 2021](https://www.axiomverge.com/blog/announcing-axiom-verges-first-ever-free-content-update-in-open-beta-now))
 
+The demo shows [`TAX-61`](#TAX-61) with a toy railway: fix only the number of pieces, their kinds in order, everything but the lengths, or every size. In step 8 the fixed order hardly ever fits, and the piece to blame isn't the one where it fails.
+
+<div class="demo" data-demo="a-railway-from-one-box" data-step="6" data-steps="6-8" markdown>
+
+[Interactive demo: a railway from one box, steps 6 to 8](../demos/a-railway-from-one-box.html#step=6&steps=6-8)
+
+</div>
+
 ## How to check
 
 - `9` [Expressive range analysis](https://dl.acm.org/doi/pdf/10.1145/1814256.1814260) (Smith and Whitehead, 2010): generate thousands of samples (the paper uses 10,000 levels), score each on two metrics, such as linearity and leniency, and plot a 2D histogram; repeat for each parameter setting and compare the plots. Checks `TAX-7`, and gives evidence for "Aim for perceptual differentiation, not only mathematical uniqueness".

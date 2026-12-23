@@ -146,6 +146,14 @@ A game also has to decide which results survive a reload. Stardew Valley rolls t
 - `5` `SEED-31` **Count how many seeds are left after every step between the world's seed and the result, because the narrowest step limits how many different results there can be.** In Noctis IV a remainder and a pattern in the coordinates leave 1,249 seeds for the planets of billions of stars. Star Control II has at most 256 seeds for moons. Even 32 bits can be too few: in C++ a Mersenne Twister that is started from one 32-bit number through `seed_seq` never gives 7 or 13 as its first output. ([NOCTIS-0.CPP](https://github.com/dgcole/noctis-iv-lr/blob/ea006a39d352924dbba3078d0b551a2ae3c3744f/src/NOCTIS-0.CPP), [solarsys.c](https://sourceforge.net/p/sc2/uqm/ci/3ec5f474b366d7ecc72bec6dfe23367520a1918d/tree/sc2/src/uqm/planets/solarsys.c?format=raw), [O'Neill, C++ seeding surprises](https://www.pcg-random.org/posts/cpp-seeding-surprises.html))
 - `5` `SEED-32` **Let only what can change the result reach the seed and the generator, so that a seed still gives the same result after a change that doesn't matter.** In Returnal, moving one object in any room gave every seed a new layout, though only the volumes and joins of the rooms mattered, so a seed from a fault report was useless one build later. Ocarina of Time's randomizer mixes the settings into the seed, but only those marked as shared, and leaves out those that only change the look. ([Watson, 2022](https://media.gdcvault.com/GDC+2022/Speaker+Slides/Never+The+Same_Watson_Ethan.pdf), [Settings.py](https://github.com/OoTRandomizer/OoT-Randomizer/blob/v9.1/Settings.py), [SettingTypes.py](https://github.com/OoTRandomizer/OoT-Randomizer/blob/v9.1/SettingTypes.py))
 
+Step 9 of the next demo shows what happens when several draws start from the same number, against [`SEED-3`](#SEED-3): the bends of a toy railway come out wide only to the right and tight only to the left.
+
+<div class="demo" data-demo="a-railway-from-one-box" data-step="9" data-steps="9-10" markdown>
+
+[Interactive demo: a railway from one box, steps 9 to 10](../demos/a-railway-from-one-box.html#step=9&steps=9-10)
+
+</div>
+
 ### Generators and hashes
 
 - `8` `SEED-5` **Prefer stateless, position-based randomness for anything generated on demand.** A hash of seed and position gives random access, no dependence on generation order and lock-free parallelism; keep stateful generators for sequential choices inside one unit. ([Eiserloh, Noise-Based RNG](https://www.gdcvault.com/play/1024365/Math-for-Game-Programmers-Noise), [Salmon and others, Parallel random numbers](https://doi.org/10.1145/2063384.2063405))
