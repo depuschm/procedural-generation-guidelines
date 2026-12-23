@@ -47,7 +47,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3160 sources.
+3162 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -3125,6 +3125,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Vintage Story Wiki, Modding: WorldGen Configuration](https://wiki.vintagestory.at/Modding:WorldGen_Configuration) | [examples/vintage-story](examples/vintage-story/README.md) | 2026-12-22 |
 | 6 | [Vlambeer, Nuclear Throne Update 48 (Steam, 28 October 2014)](https://steamcommunity.com/games/nuclearthrone/announcements/detail/127551353347395671) | [examples/nuclear-throne](examples/nuclear-throne/README.md) | 2026-12-22 |
 | 6 | [Volz et al., Capturing Local and Global Patterns in Procedural Content Generation via Machine Learning (2020)](https://arxiv.org/abs/2005.12579) | [examples/candy-crush-saga](examples/candy-crush-saga/README.md), [general/machine-learning](general/machine-learning.md) | 2026-12-22 |
+| 6 | [Vossen, Enemy design and enemy AI for melee combat systems (Game Developer, 4 May 2015)](https://www.gamedeveloper.com/design/enemy-design-and-enemy-ai-for-melee-combat-systems) | [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-12-23 |
 | 6 | [Voxel Tools for Godot documentation, Smooth terrains](https://voxel-tools.readthedocs.io/en/latest/smooth_terrain/) | [specific/meshes](specific/meshes/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-22 |
 | 6 | [Waddell et al., An Integrated Pipeline Architecture for Modeling Urban Land Use, Travel Demand, and Traffic Assignment (2018)](https://arxiv.org/abs/1802.09335) | [specific/cities](specific/cities/README.md) | 2026-12-23 |
 | 6 | [Walden, Making the Mighty Sound of Marvel's Avengers (A Sound Effect, 2020)](https://www.asoundeffect.com/marvels-avengers-game-audio/) | [examples/rise-of-the-tomb-raider](examples/rise-of-the-tomb-raider/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-22 |
@@ -3169,6 +3170,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Wiki, Relationships](https://darkestdungeon.wiki.gg/wiki/Relationships) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md), [specific/characters](specific/characters/README.md) | 2026-12-02 |
 | 6 | [Wilburn, Catching Waveforms: Dylan Fitterer speaks (Ars Technica, 2008)](https://arstechnica.com/gaming/2008/03/catching-waveforms-audiosurf-creator-dylan-speaks/) | [examples/audiosurf](examples/audiosurf/README.md), [general/taxonomy](general/taxonomy.md), [specific/platformer-levels](specific/platformer-levels/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-23 |
 | 6 | [Wilde, Portal 2's dynamic music, interview with Mike Morasky, GamesRadar (2011)](https://www.gamesradar.com/portal-2s-dynamic-music-an-interview-with-composer-mike-morasky-and-five-tracks-to-listen-to-now/) | [examples/portal-2](examples/portal-2/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-23 |
+| 6 | [Williams, How Unreal Engine empowered a small team to build Luna Abyss' beautiful bullet hell prison (Unreal Engine, 30 June 2023)](https://www.unrealengine.com/developer-interviews/how-unreal-engine-empowered-a-small-team-to-build-luna-abyss-beautiful-bullet-hell-prison) | [examples/luna-abyss](examples/luna-abyss/README.md), [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-12-23 |
 | 6 | [Wilson, End-game Maps (2012)](https://www.pathofexile.com/forum/view-thread/55194) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 6 | [Wilson, Rethinking Gold as a Currency](https://www.pathofexile.com/forum/view-thread/55102) | [examples/diablo](examples/diablo/README.md), [examples/path-of-exile](examples/path-of-exile/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
 | 6 | [Wittens, Making Worlds 1: Of Spheres and Cubes (2009)](https://acko.net/blog/making-worlds-1-of-spheres-and-cubes/) | [specific/space](specific/space/README.md) | 2026-12-05 |
@@ -3214,7 +3216,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-6504 sources.
+6515 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -4184,7 +4186,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Game Developer, 2018](https://www.gamedeveloper.com/game-platforms/road-to-the-igf-subset-games-i-into-the-breach-i-) | [examples/everspace](examples/everspace/README.md), [examples/into-the-breach](examples/into-the-breach/README.md), [examples/mother-machine](examples/mother-machine/README.md), [examples/pacific-drive](examples/pacific-drive/README.md), [examples/slay-the-spire-2](examples/slay-the-spire-2/README.md), [examples/spelunky](examples/spelunky/README.md), [specific/puzzles](specific/puzzles/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
 | 5 | [Game Developer, 2018 (Harris)](https://www.gamedeveloper.com/business/how-subset-games-made-the-jump-from-i-ftl-i-to-i-into-the-breach-i-) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 5 | [Game Developer, 2021](https://www.gamedeveloper.com/game-platforms/-i-middle-earth-shadow-of-mordor-i-has-lost-its-online-features-including-vendetta-missions) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
-| 5 | [Game Developer, Building the bullet hell systems of Luna Abyss](https://www.gamedeveloper.com/design/building-the-bullet-hell-systems-of-luna-abyss) | [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-12-22 |
+| 5 | [Game Developer, Building the bullet hell systems of Luna Abyss](https://www.gamedeveloper.com/design/building-the-bullet-hell-systems-of-luna-abyss) | [examples/luna-abyss](examples/luna-abyss/README.md), [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-12-22 |
 | 5 | [Game Developer, How Against the Storm managed to mix city-building and roguelite play (interview, 2023)](https://www.gamedeveloper.com/business/how-against-the-storm-managed-to-mix-city-building-and-roguelite-play) | [examples/against-the-storm](examples/against-the-storm/README.md) | 2026-12-23 |
 | 5 | [Game Developer, How inkle developed its own ancient language for Heaven's Vault (2019)](https://www.gamedeveloper.com/design/how-inkle-developed-its-own-ancient-language-for-i-heaven-s-vault-i-) | [examples/heavens-vault](examples/heavens-vault/README.md) | 2026-12-08 |
 | 5 | [Game Developer, Jake Solomon explains the careful use of randomness in XCOM 2 (2016)](https://www.gamedeveloper.com/design/jake-solomon-explains-the-careful-use-of-randomness-in-i-xcom-2-i-) | [examples/openxcom](examples/openxcom/README.md), [examples/xcom-2](examples/xcom-2/README.md) | 2026-12-23 |
@@ -5161,6 +5163,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Patch v13.57 (Steam)](https://steamcommunity.com/games/997380/announcements/detail/531001851032635878) | [examples/the-sapling](examples/the-sapling/README.md), [specific/characters](specific/characters/README.md) | 2026-12-23 |
 | 5 | [Patel, Procedurally generated annotations (Red Blob Games, 2019)](https://simblob.blogspot.com/2019/11/procedurally-generating-annotations.html) | [examples/procgen-arcana](examples/procgen-arcana/README.md) | 2026-12-23 |
 | 5 | [Patrick Klepek, How 'Hades' Made a Genre Known for Being Impossibly Hard Accessible (Vice, 2020)](https://www.vice.com/en/article/how-hades-made-a-genre-known-for-being-impossibly-hard-accessible/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 5 | [Pavey, Growing The Bonsai, with Hollie Emery and Benni Hill (MCV/DEVELOP, 9 February 2023)](https://mcvuk.com/business-news/growing-the-bonsai-hollie-emery-and-benni-hill-on-carefully-cultivating-change-as-bonsai-collective-works-on-luna-abyss/) | [examples/luna-abyss](examples/luna-abyss/README.md) | 2026-12-23 |
 | 5 | [Pavlovich, interview on the score of Red Dead Redemption 2 (The Hollywood Reporter, 2019)](https://www.hollywoodreporter.com/news/general-news/red-dead-redemption-2-official-score-launches-digital-platforms-1230363/) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-22 |
 | 5 | [Paxton, State of the game: December 2025 (Endless Legend 2)](https://community.amplitude-studios.com/amplitude-studios/endless-legend-2/blogs/1021-state-of-the-game-december-2025) | [examples/humankind](examples/humankind/README.md) | 2026-12-23 |
 | 5 | [Paxton, State of the Game: September 2025 (Endless Legend 2)](https://community.amplitude-studios.com/amplitude-studios/endless-legend-2/blogs/989-state-of-the-game-%E2%80%93-september-2025) | [examples/humankind](examples/humankind/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-23 |
@@ -6967,6 +6970,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Dabrowski, Version 94 patch notes and sequel news (Steam, 17 March 2021)](https://steamcommunity.com/games/512900/announcements/detail/3061857423717828850) | [examples/streets-of-rogue](examples/streets-of-rogue/README.md) | 2026-12-23 |
 | 4 | [Dabrowski, Version 98 + Sequel Update + Survey! (Steam, 6 April 2023)](https://steamcommunity.com/games/512900/announcements/detail/3686800359968569106) | [examples/streets-of-rogue](examples/streets-of-rogue/README.md) | 2026-12-23 |
 | 4 | [Dabrowski, Version 99 + Sequel Update! (Steam, 10 July 2025)](https://steamcommunity.com/games/512900/announcements/detail/544487282992743040) | [examples/streets-of-rogue](examples/streets-of-rogue/README.md) | 2026-12-23 |
+| 4 | [Daniels, Luna Abyss Interview (GamingBolt, 19 May 2026)](https://gamingbolt.com/luna-abyss-interview-inspirations-gameplay-narrative-console-performance-and-more) | [examples/luna-abyss](examples/luna-abyss/README.md) | 2026-12-23 |
 | 4 | [Danmokou, interactive demo (Bagoum)](https://dmk.bagoum.com/demo/) | [examples/danmokou](examples/danmokou/README.md) | 2026-12-23 |
 | 4 | [Danmokou, stress.bdsl (script, commit cd21229)](https://github.com/Bagoum/danmokou/blob/cd21229fbce6deddfad360497ead6263c04ba6cf/Assets/Danmokou/Patterns/stress.bdsl) | [examples/danmokou](examples/danmokou/README.md) | 2026-12-23 |
 | 4 | [DarkGod, Tales of Maj'Eyal 1.0.0 aka "And the Sky Full of Stars" (2012)](https://te4.org/blogs/darkgod/2012/12/tome/tales-majeyal-100-aka-and-sky-full-stars) | [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md) | 2026-12-02 |
@@ -6979,6 +6983,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Davies, SpaceshipGenerator, LICENSE (0fe0149)](https://github.com/a1studmuffin/SpaceshipGenerator/blob/0fe0149c9d033ac53829c3ace8dddef97209f53c/LICENSE) | [examples/spaceship-generator](examples/spaceship-generator/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
 | 4 | [Davies, SpaceshipGenerator, spaceship_generator.py (06bef8c, June 2016)](https://github.com/a1studmuffin/SpaceshipGenerator/blob/06bef8cd48a78c2aa7ffe66e9b2a63c7660d46b7/spaceship_generator.py) | [examples/spaceship-generator](examples/spaceship-generator/README.md) | 2026-12-23 |
 | 4 | [Davies, SpaceshipGenerator, spaceship_generator.py (849d53e, version 1.1.2)](https://github.com/a1studmuffin/SpaceshipGenerator/blob/849d53e388cadb2aed0c05c0ccbdc73f241ce435/spaceship_generator.py) | [examples/spaceship-generator](examples/spaceship-generator/README.md) | 2026-12-23 |
+| 4 | [Dean, Luna Abyss review (Creative Bloq, 20 May 2026)](https://www.creativebloq.com/entertainment/gaming/luna-abyss-review-an-ambitious-indie-bullet-hell-shooter-with-doom-eternal-energy-and-yoko-taro-like-design) | [examples/luna-abyss](examples/luna-abyss/README.md) | 2026-12-23 |
 | 4 | [Debenham, Presenting at Roguelike Celebration 2022!](https://shatteredpixel.com/blog/presenting-at-roguelike-celebration-2022.html) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
 | 4 | [Debenham, Shattered Pixel Dungeon v2.2.0 (2023)](https://shatteredpixel.com/blog/shattered-pixel-dungeon-v220.html) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
 | 4 | [Debenham, Ten Years of Shattered Pixel Dungeon! (2024)](https://shatteredpixel.com/blog/ten-years-of-shattered-pixel-dungeon.html) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
@@ -7139,6 +7144,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Fahey, God Plays Ball In From Dust (Kotaku, 2010)](https://kotaku.com/god-plays-ball-in-from-dust-5617588) | [examples/from-dust](examples/from-dust/README.md) | 2026-12-23 |
 | 4 | [Falling-sand game (Wikipedia)](https://en.wikipedia.org/wiki/Falling-sand_game) | [examples/sandspiel](examples/sandspiel/README.md) | 2026-12-23 |
 | 4 | [fastscapelib-fortran, Diffusion.f90 (GitHub)](https://github.com/fastscape-lem/fastscapelib-fortran/blob/master/src/Diffusion.f90) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
+| 4 | [Fenlon, Last week's standout game was a one-of-a-kind bullet hell FPS (PC Gamer, 27 May 2026)](https://www.pcgamer.com/games/fps/steam-may-have-just-thrown-its-weight-behind-bullet-heaven-but-last-weeks-standout-game-was-a-one-of-a-kind-bullet-hell-fps/) | [examples/luna-abyss](examples/luna-abyss/README.md) | 2026-12-23 |
 | 4 | [Fenlon, The Witcher 3's animators created 7,000 new animations in one year for the DLC (PC Gamer, 2017)](https://www.pcgamer.com/the-witcher-3s-animators-created-7000-new-animations-in-one-year-for-the-dlc/) | [examples/the-witcher-3](examples/the-witcher-3/README.md) | 2026-12-22 |
 | 4 | [Fenlon, Unexplored 2 is playable today via Fig's Open Access (PC Gamer, 2019)](https://www.pcgamer.com/unexplored-2-open-access/) | [examples/unexplored-2](examples/unexplored-2/README.md) | 2026-12-23 |
 | 4 | [fer, picbreeder_genomes_lineages.ipynb (commit 67c270c, 2025)](https://github.com/akarshkumar0101/fer/blob/67c270c197d8243435d6a9ad036e26c9c5e3712d/src/picbreeder_genomes_lineages.ipynb) | [examples/picbreeder](examples/picbreeder/README.md) | 2026-12-23 |
@@ -7243,6 +7249,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Games by ANGELINA: The ANGELINA Game Player](https://gamesbyangelina.itch.io/player) | [examples/angelina](examples/angelina/README.md) | 2026-12-06 |
 | 4 | [Games by ANGELINA: To That Sect](https://gamesbyangelina.itch.io/to-that-sect) | [examples/angelina](examples/angelina/README.md) | 2026-12-06 |
 | 4 | [Games by ANGELINA: Wheel And Steal](https://gamesbyangelina.itch.io/wheel-and-steal) | [examples/angelina](examples/angelina/README.md) | 2026-12-06 |
+| 4 | [Games Market, Luna Abyss (1 June 2026)](https://www.gamesmarket.global/luna-abyss/) | [examples/luna-abyss](examples/luna-abyss/README.md) | 2026-12-23 |
 | 4 | [GamesBeat, How George Fan created the wacky Plants vs. Zombies a decade ago, page 3 (2019)](https://gamesbeat.com/how-george-fan-created-the-wacky-plants-vs-zombies-a-decade-ago/3/) | [examples/plants-vs-zombies](examples/plants-vs-zombies/README.md) | 2026-12-23 |
 | 4 | [GamesRadar+, Borderlands 4 dev says the way we've done guns before is great (2025)](https://www.gamesradar.com/games/borderlands/borderlands-4-dev-says-the-way-weve-done-guns-before-is-great-but-gearbox-is-still-overhauling-its-weapons-to-offer-even-more-opportunity-for-surprise/) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [GamesRadar+, Borderlands 4 laughs in the face of Borderlands 3's 1 billion guns (2025)](https://www.gamesradar.com/games/borderlands/borderlands-4-laughs-in-the-face-of-borderlands-3s-1-billion-guns-as-gearbox-says-theres-30-billion-this-time-which-the-devs-kept-track-of-using-a-matrix-style-wall-of-weapons/) | [examples/borderlands](examples/borderlands/README.md), [specific/meshes](specific/meshes/README.md) | 2026-11-30 |
@@ -7678,6 +7685,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Ludomotion, Unexplored The Dark Ritual on Steam](https://store.steampowered.com/app/913920/Unexplored_The_Dark_Ritual/) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
 | 4 | [Ludomotion, Update 1.5.0: Rekindled Reborn (Steam news, 2023)](https://steamcommunity.com/games/1095040/announcements/detail/3649656441895922593) | [examples/unexplored-2](examples/unexplored-2/README.md) | 2026-12-23 |
 | 4 | [Ludomotion, Weekly patch is out early (Patch 1.2.7) (Steam news, 2022)](https://steamcommunity.com/games/1095040/announcements/detail/6233572736597736427) | [examples/unexplored-2](examples/unexplored-2/README.md) | 2026-12-23 |
+| 4 | [Luna Abyss, A New Demo Update has Arrived (Steam, 12 February 2026)](https://steamcommunity.com/games/1933000/announcements/detail/589544308975075403) | [examples/luna-abyss](examples/luna-abyss/README.md) | 2026-12-23 |
 | 4 | [Lunder IT, LIT Creature Forge (Steam)](https://store.steampowered.com/app/4701600/LIT_Creature_Forge/) | [examples/evolved-virtual-creatures](examples/evolved-virtual-creatures/README.md) | 2026-12-23 |
 | 4 | [LWB Errata (pesco, for the 2021 facsimile edition)](https://pesco.github.io/traveller-errata/lwb.html) | [examples/traveller](examples/traveller/README.md), [general/randomness](general/randomness.md) | 2026-12-23 |
 | 4 | [M-HT, parsec47 (port, 2024)](https://github.com/M-HT/parsec47) | [examples/parsec47](examples/parsec47/README.md) | 2026-12-23 |
@@ -9039,6 +9047,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Wollay, Gnoll settlements and a clearer HUD (2026)](https://wollay.com/blog/gnoll-settlements-and-a-clearer-hud/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 4 | [Wollay, Mage towers and furnished interiors (2026)](https://wollay.com/blog/mage-towers-and-furnished-interiors/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 4 | [Wollay, Zombies, Code Snippets and Signature Abilities (2023)](https://wollay.com/blog/zombies-code-snippets-and-signature-abilities/) | [examples/cube-world](examples/cube-world/README.md), [specific/characters](specific/characters/README.md), [specific/meshes](specific/meshes/README.md) | 2026-11-28 |
+| 4 | [Wood, After 7 years in development, an amazing single-player FPS (GamesRadar, 26 May 2026, with Hollie Emery)](https://www.gamesradar.com/games/fps/after-7-years-in-development-an-amazing-single-player-fps-just-hit-steam-and-consoles-we-were-heavily-inspired-by-titles-such-as-nier-automata-metroid-prime-destiny-halo/) | [examples/luna-abyss](examples/luna-abyss/README.md) | 2026-12-23 |
 | 4 | [worker.js](https://github.com/pernyblom/pernyblom.github.io/blob/4c7bda3cd3457bed7a781f2fe879ddf97651f4e9/abundant-music/js/worker.js) | [examples/abundant-music](examples/abundant-music/README.md) | 2026-12-23 |
 | 4 | [World Seeds + Scene Locations (Steam forum, September 2024)](https://steamcommunity.com/app/1621690/discussions/0/4847651553826102494/) | [examples/core-keeper](examples/core-keeper/README.md) | 2026-12-23 |
 | 4 | [Worldwalker, Milestone, and Campaign Time](http://yonderinglands.blogspot.com/2017/05/milestone-and-campaign-time.html) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
@@ -9208,6 +9217,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [faatal, v1.x Developer Diary, post 553144 (May 2024)](https://community.7daystodie.com/threads/v1-x-developer-diary.35064/page-57#post-553144) | [examples/7-days-to-die](examples/7-days-to-die/README.md) | 2026-12-23 |
 | 3 | [FaceGenBaseLibrary, LICENSE.txt](https://github.com/SingularInversions/FaceGenBaseLibrary/blob/d13ad459350274b4da31566513a663c85e3de311/LICENSE.txt) | [examples/facegen](examples/facegen/README.md) | 2026-12-23 |
 | 3 | [Far Future Enterprises, home page](https://www.farfuture.net/) | [examples/traveller](examples/traveller/README.md) | 2026-12-23 |
+| 3 | [Fenlon, I've now played exactly one bullet hell FPS (PC Gamer, 26 March 2024)](https://www.pcgamer.com/games/fps/ive-now-played-exactly-one-bullet-hell-fps-and-im-ready-for-this-to-be-the-next-big-genre/) | [examples/luna-abyss](examples/luna-abyss/README.md) | 2026-12-23 |
 | 3 | [fer, LICENSE (commit 67c270c)](https://github.com/akarshkumar0101/fer/blob/67c270c197d8243435d6a9ad036e26c9c5e3712d/LICENSE) | [examples/picbreeder](examples/picbreeder/README.md) | 2026-12-23 |
 | 3 | [fer, process_pb.py (commit 67c270c, 2025)](https://github.com/akarshkumar0101/fer/blob/67c270c197d8243435d6a9ad036e26c9c5e3712d/src/process_pb.py) | [examples/picbreeder](examples/picbreeder/README.md) | 2026-12-23 |
 | 3 | [fer, skull.zip (commit 67c270c)](https://github.com/akarshkumar0101/fer/blob/67c270c197d8243435d6a9ad036e26c9c5e3712d/picbreeder_genomes/skull.zip) | [examples/picbreeder](examples/picbreeder/README.md) | 2026-12-23 |
@@ -9341,6 +9351,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Loop Hero is now available on mobile! (Steam, 2 May 2024)](https://steamcommunity.com/games/1282730/announcements/detail/4190113130376075046) | [examples/loop-hero](examples/loop-hero/README.md) | 2026-12-23 |
 | 3 | [Looping still sucks (Steam forum, February 2025)](https://steamcommunity.com/app/603960/discussions/0/597393519024292301/) | [examples/star-of-providence](examples/star-of-providence/README.md) | 2026-12-23 |
 | 3 | [Luanti Documentation, Calinou's Law](https://docs.luanti.org/for-creators/mapgen/calinous-law/) | [examples/luanti](examples/luanti/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-04 |
+| 3 | [Luna Abyss (Steam)](https://store.steampowered.com/app/1933000/Luna_Abyss/) | [examples/luna-abyss](examples/luna-abyss/README.md) | 2026-12-23 |
+| 3 | [Luna Abyss, PC Patch Notes v1.0.1 (Steam, 3 June 2026)](https://steamcommunity.com/games/1933000/announcements/detail/670619147365777592) | [examples/luna-abyss](examples/luna-abyss/README.md) | 2026-12-23 |
 | 3 | [Magicmaker on Steam (store page)](https://store.steampowered.com/app/319250/Magicmaker/) | [examples/magicmaker](examples/magicmaker/README.md) | 2026-12-22 |
 | 3 | [MakeHuman 1.3.0 release notes (2023)](https://static.makehumancommunity.org/makehuman/releases/releases_130.html) | [examples/makehuman](examples/makehuman/README.md) | 2026-12-23 |
 | 3 | [MakeHuman community, Is there a MakeHuman version 2?](https://static.makehumancommunity.org/makehuman/faq/makehuman_version_2.html) | [examples/makehuman](examples/makehuman/README.md) | 2026-12-23 |
@@ -9496,6 +9508,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Shadows of Doubt Wiki, Newspaper](https://shadows-of-doubt.fandom.com/wiki/Newspaper) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 3 | [Shaun Prescott, Cube World video offers glimpse of how questing will work (PC Gamer, 2014)](https://www.pcgamer.com/cube-world-video-offers-glimpse-of-how-questing-will-work/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 3 | [Show HN: Linjat (22 January 2019)](https://news.ycombinator.com/item?id=18968378) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
+| 3 | [Sinha, Luna Abyss Review: Abyss Watcher (GamingBolt, 21 May 2026)](https://gamingbolt.com/luna-abyss-review-abyss-watcher) | [examples/luna-abyss](examples/luna-abyss/README.md) | 2026-12-23 |
 | 3 | [Slater, Golden Ruby submits a Worm Run update (Pocket Gamer, 2013)](https://www.pocketgamer.com/worm-run/golden-ruby-takes-a-leaf-out-of-halfbricks-book-by-submitting-a-worm-run-update/) | [examples/worm-run](examples/worm-run/README.md) | 2026-12-22 |
 | 3 | [Slater, Really Bad Chess review (Pocket Gamer, 2016)](https://www.pocketgamer.com/really-bad-chess/review/) | [examples/really-bad-chess](examples/really-bad-chess/README.md) | 2026-12-23 |
 | 3 | [Slater, Worm Run is now available for Android (Pocket Gamer, 2014)](https://www.pocketgamer.com/worm-run/gigantic-worm-dodging-endless-runner-worm-run-is-now-available-for-android/) | [examples/worm-run](examples/worm-run/README.md) | 2026-12-22 |
