@@ -9314,6 +9314,22 @@ These sites answer scripted requests with a bot check, so CI's link checks skip 
 | https://www.digitaltrends.com/gaming/why-one-dev-left-2k-marin-to-create-a-lovecraftian-indie-game/ | curl on 2026-12-23: HTTP 200, no redirect; "I've played it so many times that I know the levels by heart" | the idea behind the game | examples/eldritch/README.md |
 | https://store.steampowered.com/news/app/252630/view/2886200631335713897 | curl on 2026-12-23: HTTP 200, no redirect; "Explore a 10-story dungeon beneath the mountains of Antarctica!" | Mountains of Madness, date | examples/eldritch/README.md |
 | https://store.steampowered.com/news/app/252630/view/2886200631335713284 | curl on 2026-12-23: HTTP 200, no redirect; "Dozens of rooms in 3 main worlds" | update of April 2019 | examples/eldritch/README.md |
+| https://www.youtube.com/watch?v=M8SwpDKAWdg | curl on 2026-12-23: HTTP 429 (bot check); Webclaw on 2026-12-23: captions read; "the levels were very closed and they didn't have much empty space" | closed and open pieces, visible platforms, four areas, months of work | examples/downwell/README.md |
+| https://www.youtube.com/watch?v=iAJ-tyiUVag | curl on 2026-12-23: HTTP 429 (bot check); Webclaw on 2026-12-23: captions read; "too unfair in terms of enemy placements" | text pieces, testing, gimmicks, failed build, plans, difficulty by play | examples/downwell/README.md |
+| https://www.youtube.com/watch?v=S3juLtL_cgo | curl on 2026-12-23: HTTP 200, empty title; Webclaw on 2026-12-23: captions read; "the same things get generated just in a different order" | how the generator works, repeats, closed pieces | examples/downwell/README.md |
+| https://www.youtube.com/watch?v=12vimsFtKPU | curl on 2026-12-23: HTTP 429 (bot check); Webclaw on 2026-12-23: captions read; "on my 13th week I started" | story of the first two years | examples/downwell/README.md |
+| https://www.youtube.com/watch?v=i5C1Uj7jJCg | curl on 2026-12-23: HTTP 429 (bot check); Webclaw on 2026-12-23: captions read; "shops are now ultra rare" | styles, early levels for good players | examples/downwell/README.md |
+| https://www.famitsu.com/news/201512/11094997.html | curl on 2026-12-23: HTTP 200, no redirect; 完全なランダムではないんですけど | generator in December 2014, release on iOS and PC, two months stuck | examples/downwell/README.md |
+| https://www.famitsu.com/news/201603/16101475.html | curl on 2026-12-23: HTTP 200, no redirect; つぎの着地点が現れるまでの弾薬数を計算する | falling without a visible landing place | examples/downwell/README.md |
+| https://www.4gamer.net/games/999/G999904/20150306019/ | curl on 2026-12-23: HTTP 200, no redirect; 今はまだエンドレスにはなっていなくて | begin in June 2014, version of March 2015 | examples/downwell/README.md |
+| https://note.com/game_archeology/n/ne8a5e3da21b1 | curl on 2026-12-23: HTTP 200, no redirect; それ以外は全部僕です | who made what, GameMaker, why falling | examples/downwell/README.md |
+| https://www.thumbsticks.com/gdc-2016-ojiro-fumoto-on-polishing-downwells-gun-boots/ | curl on 2026-12-23: HTTP 200, no redirect; "I had way less platforms and way more floating enemies" | report of the GDC talk | examples/downwell/README.md |
+| https://8bithorse.blogspot.com/2015/12/downwell.html | curl on 2026-12-23: HTTP 200, no redirect; "four themed areas, with three levels each" | areas, side rooms, shops, upgrades, styles, Hard Mode | examples/downwell/README.md |
+| https://www.gamedeveloper.com/design/downwell-design-analysis | curl on 2026-12-23: HTTP 200, no redirect; "you start seeing new enemies one stage before their floor" | safe first drop, new enemies, three upgrades | examples/downwell/README.md |
+| https://www.gamedeveloper.com/design/elegance-not-simplicity-devs-weigh-in-on-i-downwell-s-i-irresistible-charm | curl on 2026-12-23: HTTP 200, no redirect; "you can use them as your combo proving ground" | early levels for good players | examples/downwell/README.md |
+| https://store.steampowered.com/app/360740/Downwell/ | curl on 2026-12-23: HTTP 200, no redirect; "Each level in Downwell is procedurally generated" | release date, credits, promise | examples/downwell/README.md |
+| https://store.steampowered.com/news/app/360740/view/3319728453361219482 | curl on 2026-12-23: HTTP 200, no redirect; "the game ran at 45 FPS for some reason" | update of May 2022 | examples/downwell/README.md |
+| https://downwellgame.com/ | curl on 2026-12-23: HTTP 200, no redirect; "For PS4, Switch, PC, iOS and Android" | platforms | examples/downwell/README.md |
 
 ## Only partly checked
 
