@@ -151,6 +151,7 @@ Rules on causes and story sifting are in [quests, stories and histories](../ques
 | [Ultima Online](../../examples/ultima-online/README.md) | Books that players wrote joined the pool of books that can appear anywhere in the world (Developer) | [Koster, Ultima Online's influence](https://www.raphkoster.com/2017/09/28/ultima-onlines-influence/) |
 | [Taisei Project](../../examples/taisei-project/README.md) | A replay holds the seed, the player's starting state and the input of each stage, and formats since version 1.1 can still be read (Developer: source code, commit 820dee1) | [replay/struct.h](https://github.com/taisei-project/taisei/blob/820dee1025fa8324af21b088b58e74bc760b0822/src/replay/struct.h) |
 | [Danmokou](../../examples/danmokou/README.md) | A replay holds the seed, the settings of the run, three options of the player, and the input of every step at 120 steps a second (Developer: source code, 11.2.0) | [Replayer.cs](https://github.com/Bagoum/danmokou/blob/cd21229fbce6deddfad360497ead6263c04ba6cf/Assets/Danmokou/Plugins/Danmokou/Danmaku/Services/Replayer.cs) |
+| [Torus Trooper](../../examples/parsec47/README.md) (Kenta Cho, 2004) | The replay file holds a version number, the level, the grade, the seed and the pressed keys with how long each state lasted; the game builds the tube and the ships again and lets the keys steer (Developer: source code, 0.22) | [Torus Trooper 0.22, replay.d](https://www.asahi-net.or.jp/~cs8k-cyu/windows/tt_e.html) |
 
 ## Tutorials and further reading
 

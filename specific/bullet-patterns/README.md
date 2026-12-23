@@ -103,6 +103,14 @@ The demo shows what [`BUL-14`](#BUL-14) does to a garden sprinkler that is desig
 - `6` `BUL-12` **Make every bullet readable: draw enemy bullets above everything else, with strong contrast, and give patterns that run at the same time different bullets.** Boghog's guide advises a bright core with a dark edge, over backgrounds in middle tones. Molinari names Touhou as the example for patterns that can be told apart. A generator that combines patterns has to choose their looks as well. ([Boghog's guide](https://shmups.wiki/library/Boghog's_bullet_hell_shmup_101), [Molinari, 2010](https://www.gamedeveloper.com/design/the-anatomy-of-a-shmup))
 - `5` `BUL-16` **To move a group as one, let an invisible leader fly the path, and place every member relative to it.** The shape then holds through any turn, and a new path is written once. Danmokou's tutorial builds an arrow of bullets this way. The wiki of gdxAI, a library for behaviour in games, recommends an invisible leader for groups of characters too: no member has to take over when another one dies. ([Danmokou, Tutorial 8](https://dmk.bagoum.com/docs/articles/t08.html), [gdxAI wiki, Formation Motion](https://github.com/libgdx/gdx-ai/wiki/Formation-Motion))
 
+The demo shows [`BUL-16`](#BUL-16) with an arrow of paper cranes: first every crane turns by itself, then an unseen leader takes the whole arrow round the bend.
+
+<div class="demo" data-demo="cranes-that-keep-their-shape" data-step="7" data-steps="6-8" markdown>
+
+[Interactive demo: cranes that keep their shape, steps 6 to 8](../../demos/cranes-that-keep-their-shape.html#step=7&steps=6-8)
+
+</div>
+
 ## How to check
 
 - `7` [A simulated player with limited skill](https://arxiv.org/abs/1806.04718): Talakat's A* player has two handicaps, repeated actions for slow hands and less thinking time for poor planning. A level that it survives even with both turned up is probably easy, and one that only the best setting survives is probably hard. That reading is this page's own: the paper reports no test with people. Checks `BUL-3` and `BUL-6`.
@@ -128,6 +136,7 @@ The demo shows what [`BUL-14`](#BUL-14) does to a garden sprinkler that is desig
 | [Gunroar](../../examples/gunroar/README.md) (Kenta Cho, 2005) | Every gun is a short list of numbers. Its share of the difficulty is multiplied or divided for range, aim and limits, and then spent on longer bursts, bullets side by side and shorter pauses; the rest becomes speed through two square roots (Developer: source code, 0.15) | [Gunroar 0.15, turret.d](https://www.asahi-net.or.jp/~cs8k-cyu/windows/gr_e.html) |
 | [Taisei Project](../../examples/taisei-project/README.md) (since 2012) | Each attack is a small program of tasks that wait and go on, with four written values for the four difficulties. In one attack chance sets only where crystals appear and where the boss drifts, while the fans are aimed (Developer: source code, commit 820dee1) | [crystal_rain.c](https://github.com/taisei-project/taisei/blob/820dee1025fa8324af21b088b58e74bc760b0822/src/stages/stage1/spells/crystal_rain.c) |
 | [Danmokou](../../examples/danmokou/README.md) (Bagoum, engine, since 2020) | Attacks are scripts of nested repeaters whose paths are formulas of time, compiled when the script is loaded. Conditions tried on every bullet of a style let bullets change or fire others, and one factor scales numbers and waits to four difficulties (Developer: documentation and source code, 11.2.0) | [Tutorial 1](https://dmk.bagoum.com/docs/articles/t01.html), [Tutorial 2](https://dmk.bagoum.com/docs/articles/t02.html) |
+| [PARSEC47 and Torus Trooper](../../examples/parsec47/README.md) (Kenta Cho, 2003 and 2004) | Draw a pattern file for each gun and a list of further files that its bullets turn into, one after the other; the share of the rank sets the density, the speed and how many of these changes there are. In Torus Trooper the bullets move in step with the player's own speed (Developer: source code, 0.21 and 0.22) | [PARSEC47 0.21, EnemyType.d](https://www.asahi-net.or.jp/~cs8k-cyu/windows/p47_e.html), [Torus Trooper 0.22, stagemanager.d](https://www.asahi-net.or.jp/~cs8k-cyu/windows/tt_e.html) |
 
 ## Tutorials and further reading
 

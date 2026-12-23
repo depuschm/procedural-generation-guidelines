@@ -72,6 +72,14 @@ The table follows one of the author's examples, `NystromDungeon`, from its file 
 
 The solver is a part of this program, not a call to Gumin's older project. In its first turn, a `wfc` node makes complete attempts, up to 1,000 unless the program says otherwise. Each has its own seed, drawn from the main generator. When an attempt ends without a contradiction, the node goes back to the start and plays the same attempt again with the same seed, one cell in each turn ([WaveFunctionCollapse.cs](https://github.com/mxgmn/MarkovJunior/blob/42aaf24bcf54ae164fba49c0a59348297904a676/source/WaveFunctionCollapse.cs)).
 
+The demo builds a garden with such rules. Its mole, its garden and all counts are the demo's own. In step 5 the same two rules get their turn in four different orders.
+
+<div class="demo" data-demo="a-mole-with-a-list-of-wishes" data-step="4" data-steps="1-9" markdown>
+
+[Interactive demo: a mole with a list of wishes, steps 1 to 9](../../demos/a-mole-with-a-list-of-wishes.html#step=4&steps=1-9)
+
+</div>
+
 ### Two ways to steer, and a search
 
 A rule node can be told where to go. The README puts all of this under inference and constraint propagation. In the code there are three different things.
