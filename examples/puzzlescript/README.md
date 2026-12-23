@@ -176,7 +176,7 @@ Typical faults can also be looked for by name. ScriptButler by Julia and van Roz
 
 | Fault | What happened | Source |
 | --- | --- | --- |
-| Won before the first move | With one fixed level, most of the games that came out of Khalifa's search were won as soon as the level started, because a rule at once removed every object that had to reach the goal | [Khalifa, thesis, 2015](https://www.um.edu.mt/library/oar/bitstream/123456789/82141/1/Automatic_game_script_generation_2015.pdf) |
+| Won before the first move | With one fixed level, the games that came out of Khalifa's search could be won, but were won as soon as the game started. Most of them shared a rule that at once removed every object that had to reach the goal | [Khalifa, thesis, 2015](https://www.um.edu.mt/library/oar/bitstream/123456789/82141/1/Automatic_game_script_generation_2015.pdf) |
 | An easy goal hides empty rules | Without restrictions, games whose goal was to stand on some object could be played whatever their rules said. The rules had nothing to do with the goal | [Khalifa, thesis, 2015](https://www.um.edu.mt/library/oar/bitstream/123456789/82141/1/Automatic_game_script_generation_2015.pdf) |
 | One level teaches the wrong thing | Lim and Harrell call some of their rule sets "unplayable" although they passed every test. They suspect that the search had fitted itself to its single level | [Lim and Harrell, 2014](https://people.csail.mit.edu/culim/lim2014approach.pdf) |
 | Distances point the wrong way | When the nearest lava is destroyed, the average distance to the lava that is left can go up, so the solver puts off the very move that it needs | [Khalifa, thesis, 2015](https://www.um.edu.mt/library/oar/bitstream/123456789/82141/1/Automatic_game_script_generation_2015.pdf) |
@@ -184,6 +184,14 @@ Typical faults can also be looked for by name. ScriptButler by Julia and van Roz
 | Longer isn't harder | Asked for a harder level, the language model often only stretched it by a few rows or scattered some obstacles | [Earle et al., 2025](https://arxiv.org/abs/2506.06524) |
 | Broken rules look deep | The generated games with the most complex solutions tended to be so in spite of broken rules, or because of them | [Earle et al., 2025](https://arxiv.org/abs/2506.06524) |
 | Fast copies leave things out | PuzzleJAX runs about ten times as fast as the original. It replayed 20,308 levels in its copy of the engine for graphics cards. 87% ended as in the original. Of the 2,635 others, 1,055 failed through randomness and 864 through `rigid`, which the copy leaves out | [Earle et al., 2026](https://arxiv.org/abs/2508.16821) |
+
+The demo lets a small search invent rules for a hedgehog's garden, and adds one test after another. Each time the search finds the next lazy way to pass. Rules, tests and counts are the demo's own.
+
+<div class="demo" data-demo="the-laziest-way-to-pass" data-step="6" data-steps="5-10" markdown>
+
+[Interactive demo: the laziest way to pass, steps 5 to 10](../../demos/the-laziest-way-to-pass.html#step=6&steps=5-10)
+
+</div>
 
 ### Next to other pages here
 

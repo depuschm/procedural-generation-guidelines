@@ -143,6 +143,14 @@ The engine, its variables and the test level are the demo's own; the modifiers a
 - `5` `DESIGN-28` **Before you keep or drop results because a program scored them highest or lowest, score those again with a deeper search.** The average is steadier than the extremes: with every depth that Barthelemy tried, the 960 starts of Chess960 kept about the same average, but none of the top three at depth 10 was in the top three at depth 20 or beyond. Lichess picks positions for puzzles from games that were already analysed and searches those again, much deeper. A script lowered the vote of older puzzles that were made with a smaller limit and that no player had voted on yet. A deeper score is still only a filter, see [`DESIGN-16`](#DESIGN-16). ([Barthelemy, 2025](https://arxiv.org/abs/2512.14319), [Lichess database, puzzles](https://database.lichess.org/#puzzles), [generator-vote.js](https://raw.githubusercontent.com/ornicar/lichess-puzzler/8e24b6d5e2b9618e41581a327926e4ac67c610a2/bin/generator-vote.js))
 - `5` `DESIGN-11` **Test a generated mechanic on a level that can't be solved without it, and then check that it doesn't make the rest of the game trivial.** Mechanic Miner, an offshoot of ANGELINA, kept code changes that let an agent reach an exit it couldn't reach before, and so rediscovered gravity flipping, but a mechanic that teleports the player to the exit would pass the same test and ruin the game. ([PCG book, chapter 6](https://www.pcgbook.com/chapter06.pdf), [Cook et al., 2013](https://www.possibilityspace.org/papers/evo13.pdf))
 
+Tests such as [`DESIGN-6`](#DESIGN-6) and [`DESIGN-9`](#DESIGN-9) have to be complete, because a search finds the laziest way through them. The demo adds six tests one by one and shows what slips through each time.
+
+<div class="demo" data-demo="the-laziest-way-to-pass" data-step="6" data-steps="3-8" markdown>
+
+[Interactive demo: the laziest way to pass, steps 3 to 8](../../demos/the-laziest-way-to-pass.html#step=6&steps=3-8)
+
+</div>
+
 ### Search
 
 - `7` `DESIGN-12` **Shape the space with constraints, and add a constraint each time a playtest finds a broken combination.** Variations Forever forbids an "escape" goal in a world walled in on every side, knowledge its authors took from playtesting broken games, and can narrow the space to games won by pushing one character into another; Game-O-Matic's patches repair conflicts between its recipes in the same spirit (see [`CONS-8`](../../general/constraint-solving.md#CONS-8)). ([Smith and Mateas](https://expressiveintelligence.github.io/papers/ieeecig20_vf.pdf), [Treanor et al.](https://www.pcgworkshop.com/archive/treanor2012gameomatic.pdf), [PCG book, chapter 6](https://www.pcgbook.com/chapter06.pdf))
