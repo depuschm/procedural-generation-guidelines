@@ -4,7 +4,7 @@ A musical dice game is a music generator on paper from the 18th century. It isn'
 
 > Entries are sorted by score from 1 to 10 ([criteria](../../RANKING.md)): 9–10 start here or strongly recommended, 6–8 recommended, 1–5 further reading or conditional.
 
-A game maker can learn three things from them. First, they show the plainest form of a very common generator: a row of slots, a list of hand-made pieces for each slot, and one random choice per slot. Second, their rules don't ask anybody to test the result. The care went into the lists, so that every choice for a slot fits every choice for the next one. Third, they are an early case of a big number on the box. The tables allow trillions of dances, but all of them have the same plan, and some of the choices are no choice at all.
+A game maker can learn three things from them. First, they show the plainest form of a very common generator: a row of slots, a list of hand-made pieces for each slot, and one random choice per slot. Second, their rules don't ask anybody to test the result. The care went into the lists, so that all choices for a slot share its harmony and any of them can stand there. Third, they are an early case of a big number on the box. The tables allow trillions of dances, but all of them have the same plan, and some of the choices are no choice at all.
 
 Other music generators on this site work differently. [Ballblazer](../ballblazer/README.md) looks at the last phrase before it picks the next, and [C.P.U. Bach](../cpu-bach/README.md) tests every note against rules. A dice game does neither. The musicologist Roger Moseley calls such games "paper machines" and compares them with C.P.U. Bach ([Moseley, 2016](https://library.oapen.org/bitstream/20.500.12657/32056/1/619231.pdf)).
 
@@ -60,6 +60,14 @@ Steps 1 to 4 are the maker's work. Steps 5 to 12 are the player's.
 | 11 | **Or don't throw at all.** Kirnberger lets players pick the numbers themselves, as long as they stay in the range of one die or of two. Moseley writes that players could also judge what the dice gave them and throw again until they liked it | A person chooses in place of chance | Developer (1757); Analysis (throwing again) | [Kirnberger, 1757, page 3](https://tile.loc.gov/storage-services/public/music/muspre1800-100353/muspre1800-100353.pdf), [Moseley, 2016](https://library.oapen.org/bitstream/20.500.12657/32056/1/619231.pdf) |
 | 12 | **Play it.** Kirnberger's bars can be played on a keyboard, or by two violins and a bass | Performance by people | Developer (1757) | [Kirnberger, 1757, page 4](https://tile.loc.gov/storage-services/public/music/muspre1800-100353/muspre1800-100353.pdf) |
 
+The demo below follows the same steps with a plan, bars and a number table of its own; no bar comes from an old print. The Play button lets you hear what each step changes.
+
+<div class="demo" data-demo="a-dance-from-a-table" data-step="3" data-steps="1-4" markdown>
+
+[Interactive demo: A dance from a table and two dice, steps 1 to 4](../../demos/a-dance-from-a-table.html#step=3&steps=1-4)
+
+</div>
+
 What the sources don't say: nobody explains why the bars are numbered out of order, or why some places have no choice. No source found says who made the waltz or the country dances. Kirnberger says that the invention reached him only in a very imperfect form, and that he improved it and carried it out. He doesn't say whose it was ([Kirnberger, 1757, page 5](https://tile.loc.gov/storage-services/public/music/muspre1800-100353/muspre1800-100353.pdf)). This page didn't compare Kirnberger's or Stadler's bars with each other, so it can't say whether some of them are the same.
 
 ### How many dances there are
@@ -82,6 +90,14 @@ So there are about 60 rows of throws for each different waltz. Kirnberger's own 
 With one die, every bar for a place is equally likely. With two dice, 7 comes up in 6 of 36 throws, 6 and 8 in 5 each, and 2 and 12 in only 1 each ([Lorrain, 2003](http://jim.afim-asso.org/jim2003/articles/lorrain.pdf)). The rest of this paragraph is this page's calculation from those odds. The bars for 6, 7 and 8 take 16 of 36 throws, so 3 of the 11 entries fill 44% of the open places on average. Two waltzes made with dice have the same bar in 1.6 of the 14 open places on average, and with equal odds it would be 1.3. The other last bar of the waltz needs an 11, so it comes in 1 of 18 waltzes ([Musical Dice Game Minuets I, 2024](https://justineuro.github.io/mdgBookSVGKit/mdgBookSVGv1_1.pdf)).
 
 Did the makers know? Lorrain suggests that they would have put the most interesting bars on 6, 7 and 8, and doesn't find that they clearly did ([Lorrain, 2003](http://jim.afim-asso.org/jim2003/articles/lorrain.pdf)). Peterson also calls it unclear. To make the choices equal, Peterson proposes a die with 12 faces or a random number generator ([Peterson, 2001](https://www.sciencenews.org/article/mozarts-melody-machine)). The table has 11 entries for each place, so such a die has one face too many: throw again when it comes up. [Traveller](../traveller/README.md) uses the same sum of two dice on purpose, so that middle values are common.
+
+The second part of the demo compares one die, two dice and a flat draw, counts the different dances that its own table can give, reads one row of throws in 16 orders, and lets a person pick in place of the dice.
+
+<div class="demo" data-demo="a-dance-from-a-table" data-step="5" data-steps="5-9" markdown>
+
+[Interactive demo: A dance from a table and two dice, steps 5 to 9](../../demos/a-dance-from-a-table.html#step=5&steps=5-9)
+
+</div>
 
 ### What never changes
 
@@ -124,7 +140,7 @@ What other generators can learn from these. Lessons that no rule covers yet say 
 
 | Lesson | Related rules | Source |
 | --- | --- | --- |
-| Give each slot one job, and write all its pieces for that job. Then every piece fits every neighbour, and the finished result needs no test. Here the job is a harmony. In a level it could be a door height or a kind of danger | [Sound and music](../../specific/sound-and-music/README.md): no rule yet. Close to it: [`AUDIO-39`](../../specific/sound-and-music/README.md#AUDIO-39) for key and tempo, and [`DUNG-22`](../../specific/dungeons/README.md#DUNG-22) for slots in rooms | [Kirnberger, 1757, page 5](https://tile.loc.gov/storage-services/public/music/muspre1800-100353/muspre1800-100353.pdf), [Lorrain, 2003](http://jim.afim-asso.org/jim2003/articles/lorrain.pdf) |
+| Give each slot one job, and write all its pieces for that job. Then any piece can stand in its slot, and the makers ask for no test of the finished result. (The sources speak of the shared harmony. That neighbours also join well is this page's inference.) Here the job is a harmony. In a level it could be a door height or a kind of danger | [Sound and music](../../specific/sound-and-music/README.md): no rule yet. Close to it: [`AUDIO-39`](../../specific/sound-and-music/README.md#AUDIO-39) for key and tempo, and [`DUNG-22`](../../specific/dungeons/README.md#DUNG-22) for slots in rooms | [Kirnberger, 1757, page 5](https://tile.loc.gov/storage-services/public/music/muspre1800-100353/muspre1800-100353.pdf), [Lorrain, 2003](http://jim.afim-asso.org/jim2003/articles/lorrain.pdf) |
 | Some slots can do without a choice. The waltz has one bar for the end of its first part and, in 17 of 18 throws on average, the same last bar. The other 14 places still give trillions of waltzes. Spend the hand-made pieces there | [Sound and music](../../specific/sound-and-music/README.md): no rule yet | [Lorrain, 2003](http://jim.afim-asso.org/jim2003/articles/lorrain.pdf), [Musical Dice Game Minuets I, 2024](https://justineuro.github.io/mdgBookSVGKit/mdgBookSVGv1_1.pdf) |
 | Count the different pieces in each slot before you multiply. A slot whose entries are all alike multiplies by 1, not by 11 | [`SEED-31`](../../general/randomness.md#SEED-31) | [Musical Dice Game Minuets I, 2024](https://justineuro.github.io/mdgBookSVGKit/mdgBookSVGv1_1.pdf), [Peterson, 2001](https://www.sciencenews.org/article/mozarts-melody-machine) |
 | A huge number doesn't promise variety. When every result shares one plan and one harmony, trillions of them can sound much alike. To get results that differ as wholes, change the plan too | [`TAX-6`](../../general/taxonomy.md#TAX-6), [`AUDIO-28`](../../specific/sound-and-music/README.md#AUDIO-28) | [Lorrain, 2003](http://jim.afim-asso.org/jim2003/articles/lorrain.pdf), [Opus Infinity](https://opus-infinity.org/) |

@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What happens to an edit when the branch is gone? Changes by hand on top of rules, and three ways to find their part again, step by step</title>
+<style>  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .num { font-variant-numeric: tabular-nums; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { font: inherit; padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  .embed.narrow .ccap { min-height: 5.8em; }      /* equally high at every step, also on a phone */
+  .embed.narrow .ckey { min-height: 82px; align-content: flex-start; }
+  @media (max-width: 560px) {   /* ten steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; padding: 3px 4px; }
+  }
+  @media (max-width: 376px) {
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .cnav { padding-left: 4px; padding-right: 4px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 0; }
+    .embed .cnav .btn { min-width: 27px; padding: 3px 0; }
+    .cfoot { font-size: .75rem; margin-left: 8px; margin-right: 8px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 4.6em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .side p + h3, .side .legend + h3 { margin-top: 14px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; }
+  .ckey label output { min-width: 3.4em; }
+  .ckey label.wide { flex: 1.5 1 300px; max-width: 400px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>What happens to an edit when the branch is gone?</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    A tool grows a plant from rules, and somebody changes single parts of it by hand. Then a rule changes. What becomes of the work by hand?
+    The manual of SpeedTree Modeler, a program that many games get their trees from, <a href="https://docs.unity.com/en-us/speedtree-modeler/10/nodes">keeps such an edit as a difference</a> from what the rules say, and it <a href="https://docs.unity.com/en-us/speedtree-modeler/10/complex-model-strategies">warns that edits can be lost</a> with the part they belong to.
+    This page follows both on a hedge that grows flat along a garden wall with lamps on it.
+    <strong>The hedge, its rules and numbers, the lamps, the ways to remember an edit and every count are this page’s own.</strong>
+    Click through the steps, move the sliders, and click on a twig to choose the one that gets bent.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="432" role="img" aria-label="A flat hedge grown from rules"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this hedge</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed (any text)</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label><span class="lx">Lean of all twigs, 0° is upright (steps 1 to 6)</span><span class="ls">Lean</span> <output id="leanOut"></output>
+      <input type="range" id="lean" min="-30" max="45" step="5" aria-label="Lean of all twigs in degrees">
+    </label>
+    <label><span class="lx">Chance in the lean (steps 1 to 7)</span><span class="ls">Chance</span> <output id="varyOut"></output>
+      <input type="range" id="vary" min="0" max="20" step="1" aria-label="Chance in the lean in degrees">
+    </label>
+    <label><span class="lx">Bend by hand (steps 2 to 7)</span><span class="ls">By hand</span> <output id="handOut"></output>
+      <input type="range" id="hand" min="30" max="130" step="5" aria-label="Bend by hand in degrees">
+    </label>
+    <label><span class="lx">Edited branch (steps 1 to 6)</span><span class="ls">Branch</span> <output id="bOut"></output>
+      <input type="range" id="b" min="1" max="4" step="1" aria-label="Edited branch, counted from the ground">
+    </label>
+    <label><span class="lx">Edited twig (steps 1 to 6; or click on it in steps 1 and 2)</span><span class="ls">Twig</span> <output id="tOut"></output>
+      <input type="range" id="t" min="1" max="12" step="1" aria-label="Edited twig, counted from the trunk">
+    </label>
+    <label><span class="lx">New lean of all twigs (step 3)</span><span class="ls">New lean</span> <output id="lean2Out"></output>
+      <input type="range" id="lean2" min="-30" max="60" step="5" aria-label="New lean of all twigs in degrees">
+    </label>
+    <label><span class="lx">New length of the branches (steps 4 and 5)</span><span class="ls">Length</span> <output id="cutOut"></output>
+      <input type="range" id="cut" min="40" max="100" step="5" aria-label="New length of the branches in percent">
+    </label>
+    <label class="check"><input type="checkbox" id="fixed"> <span class="lx">Always the same number of twigs (step 4)</span><span class="ls">Same number of twigs</span></label>
+    <label><span class="lx">Then back to (step 5)</span><span class="ls">Back to</span> <output id="backOut"></output>
+      <input type="range" id="back" min="60" max="120" step="5" aria-label="Length that the branch goes back to in percent">
+    </label>
+    <label><span class="lx">New gap between the twigs (step 6)</span><span class="ls">New gap</span> <output id="gap2Out"></output>
+      <input type="range" id="gap2" min="5" max="18" step="1" aria-label="New gap between the twigs in centimetres">
+    </label>
+    <label><span class="lx">Edits by hand (step 7)</span><span class="ls">Edits</span> <output id="editsOut"></output>
+      <input type="range" id="edits" min="2" max="16" step="1" aria-label="Number of edits by hand">
+    </label>
+    <label><span class="lx">Proposed length (step 7)</span><span class="ls">New length</span> <output id="askOut"></output>
+      <input type="range" id="ask" min="40" max="120" step="5" aria-label="Proposed length of the branches in percent">
+    </label>
+    <label><span class="lx">Proposed gap (step 7)</span><span class="ls">New gap</span> <output id="askgapOut"></output>
+      <input type="range" id="askgap" min="6" max="16" step="1" aria-label="Proposed gap between the twigs in centimetres">
+    </label>
+    <label class="check"><input type="checkbox" id="go"> <span class="lx">Make the change anyway (step 7)</span><span class="ls">Make the change</span></label>
+    <label><span class="lx">What the edit is meant for (step 8)</span><span class="ls">Edit for</span>
+      <select id="aim" aria-label="What the edit is meant for"></select>
+    </label>
+    <label><span class="lx">Size of the change (step 8)</span><span class="ls">Change</span> <output id="sizeOut"></output>
+      <input type="range" id="size" min="10" max="50" step="5" aria-label="Size of the change in percent">
+    </label>
+    <label><span class="lx">New rules in one afternoon (step 9)</span><span class="ls">New rules</span> <output id="roundsOut"></output>
+      <input type="range" id="rounds" min="1" max="12" step="1" aria-label="New rules in one afternoon">
+    </label>
+    <label><span class="lx">What the tool does with an edit (step 9)</span><span class="ls">Edits</span>
+      <select id="way" aria-label="What the tool does with an edit"></select>
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the numbers and lists behind the picture)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>What the manual says, and what is this page’s own.</strong>
+    From the manual: a change to one part is an offset that is added to the value from the rules, and it stays when that value changes. It is lost if the part isn’t made any more, and the manual names the chain: another branch length, another number of children, and the edited child may be gone. A setting gives a warning before a change that might lose an edit, and where possible the change waits for a yes. Edits by hand should come last.
+    The manual doesn’t say whether an edit comes back with its part, how the program finds the part again after the count has changed, or whether the warning counts. So the list outside the hedge, the four ways to find a twig, the counts, the chart and the “finished value” of step 3 are this page’s own comparison, and say nothing about how the program works.
+  </div>
+  <div class="note" data-full-only>
+    <strong>One more way to lose an edit.</strong> The manual says that randomising a part <a href="https://docs.unity.com/en-us/speedtree-modeler/10/nodes">wipes out the edits</a> on it. This page leaves that out: each twig keeps its own chance by its number, so that nothing moves here but what a rule moves. <a href="which-edit-rolls-again.html">Which edit rolls the dice again?</a> is about random numbers that change when a rule does.
+    The repository’s page on <a href="../examples/speedtree/">SpeedTree</a> has the evidence, and <a href="a-tree-from-columns.html">A tree from a few columns of numbers</a> grows a whole tree from rules.
+  </div>
+
+  <h2 data-full-only>The same change on eight more hedges</h2>
+  <p class="lede" data-full-only>The number of edits and the proposed change are those of step 7. Click on a hedge to open it there.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    After the <a href="https://docs.unity.com/en-us/speedtree-modeler/10/nodes" target="_blank" rel="noopener">SpeedTree Modeler 10 manual</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="edits-that-outlive-the-branch.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Sources, all from the SpeedTree Modeler 10 manual (Unity; Official data):
+      <a href="https://docs.unity.com/en-us/speedtree-modeler/10/nodes">Nodes</a>: edits to one part are offsets to the value from the rules (steps 2 and 3).
+      <a href="https://docs.unity.com/en-us/speedtree-modeler/10/modeling-approach">Modeling approach</a>: an edit is lost only if you reset it or if its part no longer exists.
+      <a href="https://docs.unity.com/en-us/speedtree-modeler/10/complex-model-strategies">Complex model strategies</a>: the chain from a new length to a lost edit (step 4), and edits by hand as finishing touches (step 9).
+      <a href="https://docs.unity.com/en-us/speedtree-modeler/10/generation-properties">Generation properties</a>: modes that adapt the number of parts to the size of the parent, and one that doesn’t (step 4).
+      <a href="https://docs.unity.com/en-us/speedtree-modeler/10/interval-generation-mode">Interval</a>: parts at regular distances (all steps).
+      <a href="https://docs.unity.com/en-us/speedtree-modeler/10/application-preferences">Application preferences</a>: the warning before edits are lost (step 7).
+      <a href="https://docs.unity.com/en-us/speedtree-modeler/10/editing-modes">Editing modes</a>: first the rules, then single parts, then free shaping (step 9).
+      The older manual, up to version 7.1.6, already has the offsets, on its own page <a href="https://docs.speedtree.com/doku.php?id=nodes">Nodes</a>, with an example in numbers: 5 from the rules and 10 by hand make 15, and after 7 more in the rules, 22.
+      The program wasn’t run for this page.
+    </p>
+    <p>
+      What is this page’s own, or simpler than in the source:
+      <strong>The hedge</strong>: four branches of about 100 cm, a twig every 10 cm, and a lean of 15° with up to 10° of chance.
+      <strong>Counting from the trunk.</strong> Interval mode sets its first group at the upper end and goes down from there. Here the first twig stands 8 cm from the trunk, so a shorter branch loses its last twigs and the others stay where they are.
+      <strong>One kind of edit</strong>, the lean. In the program a part has many properties, and it can also be moved, deleted or shaped freely.
+      <strong>By place</strong> means the nearest twig, if one stands within half a gap of the old place.
+      <strong>A lamp is covered</strong> if the stem of a twig crosses it; leaves that touch it don’t count.
+      <strong>An edit is right</strong> if its twig would cover the lamp without the bend, or, for the end of the branch, if its twig is the last one.
+      <strong>The afternoon</strong> of step 9: twelve edits, each on a twig drawn by lot, and new rules that set a length of 60 to 120% or a gap of 7 to 13 cm.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page’s address, so a copied link reproduces this exact picture.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// The hedge, in centimetres and degrees. A trunk stands at the left, flat branches run to the right, and twigs grow on them.
+// The rules, their numbers, the lamps, the four ways to remember an edit and every count are this page's own.
+// Each branch and each twig draws from a key of its own, made from its number, so a change never moves a random number.
+// ---------------------------------------------------------------------------
+// @logic
+const RAD = Math.PI / 180;
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+function stir(h) {                      // mixes the 32 bits of a whole number
+  h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16;
+  return h >>> 0;
+}
+function hashString(s) {                // FNV-1a, 32 bit, with a last stir so that names that differ in one digit land far apart
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return stir(h);
+}
+const unit = (key, kind, i) => stir((stir(key ^ Math.imul(kind + 1, 0x9e3779b1)) + Math.imul(i + 1, 0x6c8e9cf5)) | 0) / 4294967296;      // from 0 to 1, worked out from what it is for
+const USE = { LENGTH: 1, LEAN: 2, SIZE: 3, LEAF: 4, PICK: 5, KIND: 6, HOW: 7, BRANCH: 8 };
+
+const BRANCHES = 4;
+const RULES = { len: 100, give: 12, first: 8, gap: 10, lean: 15, vary: 10, twig: 9, twigGive: 1.5 };      // what the hedge grows from at first
+const LAMP = { r: 2.6, at: 0.62 };       // a lamp on the wall: its radius, and how far up its twig it sits
+
+const keyOf = (name, b) => hashString(name + "/branch " + b);
+const branchLength = (name, b, len) => Math.round(len * (1 + RULES.give / 100 * (2 * unit(keyOf(name, b), USE.LENGTH, 0) - 1)));
+// One branch with its twigs. r: the rules; fixed: always as many twigs as on a branch of the first length, at the same shares of the way.
+function growBranch(name, b, r) {
+  const key = keyOf(name, b), L = branchLength(name, b, r.len), xs = [];
+  if (r.fixed) { const L0 = branchLength(name, b, RULES.len); for (let x = RULES.first; x <= L0 + 1e-9; x += RULES.gap) xs.push(x * L / L0); }
+  else for (let x = r.first; x <= L + 1e-9; x += r.gap) xs.push(x);
+  const twigs = xs.map((x, k) => ({ b, i: k + 1, x, own: Math.round(r.vary * (2 * unit(key, USE.LEAN, k + 1) - 1)), size: RULES.twig + RULES.twigGive * (2 * unit(key, USE.SIZE, k + 1) - 1), shade: unit(key, USE.LEAF, k + 1) }));
+  for (const t of twigs) t.lean = r.lean + t.own;
+  return { b, L, twigs, gap: xs.length > 1 ? xs[1] - xs[0] : r.gap };
+}
+const growHedge = (name, r) => Array.from({ length: BRANCHES }, (_, j) => growBranch(name, j + 1, r));
+const tipOf = (t, lean) => [t.x + Math.sin(lean * RAD) * t.size, Math.cos(lean * RAD) * t.size];
+// The lamp behind a twig, at the place where the twig passes under the given lean
+const lampBehind = (t, lean) => { const q = tipOf(t, lean + t.own); return [t.x + (q[0] - t.x) * LAMP.at, q[1] * LAMP.at]; };
+function covers(t, lean, lamp) {         // does the stem of the twig cross the lamp?
+  const e = tipOf(t, lean), dx = e[0] - t.x, dy = e[1], f = clamp(((lamp[0] - t.x) * dx + lamp[1] * dy) / (dx * dx + dy * dy), 0, 1);
+  return Math.hypot(lamp[0] - t.x - dx * f, lamp[1] - dy * f) < LAMP.r;
+}
+
+// ----- An edit by hand, and four ways to find its twig again
+const WAY = { FORGET: 0, NUMBER: 1, PLACE: 2, TIP: 3 };
+const noteOf = (br, t) => ({ b: t.b, i: t.i, x: t.x, back: br.twigs.length - t.i });
+function find(way, note, br) {           // the number of the twig that gets the edit, or 0
+  const n = br.twigs.length;
+  if (way === WAY.PLACE) { let best = null; for (const t of br.twigs) if (!best || Math.abs(t.x - note.x) < Math.abs(best.x - note.x) - 1e-9) best = t; return best && Math.abs(best.x - note.x) <= br.gap / 2 + 1e-9 ? best.i : 0; }
+  if (way === WAY.TIP) return n - note.back >= 1 ? n - note.back : 0;
+  return note.i <= n ? note.i : 0;
+}
+// The edit through a row of changes: thrown away means that it dies with its twig
+function follow(way, note, brs) { let at = 0; for (const br of brs) { at = find(way, note, br); if (!at && way === WAY.FORGET) return 0; } return at; }
+const FATE = { RIGHT: 0, WRONG: 1, GONE: 2 };
+// A twig needs the bend if, without it, it would cover the lamp; or, where the end of the branch should hang, if it is the last one.
+const needs = (aim, br, i, lamp) => (aim ? i === br.twigs.length : covers(br.twigs[i - 1], br.twigs[i - 1].lean, lamp));
+const fateOf = (aim, br, i, lamp) => (!i ? FATE.GONE : needs(aim, br, i, lamp) ? FATE.RIGHT : FATE.WRONG);
+
+// ----- Step 7: several edits, and a change that is tried out before it is carried out
+function pickEdits(name, hedge, n) {     // n different twigs, drawn by lot
+  const all = hedge.flatMap(br => br.twigs.map(t => ({ t, br, lot: unit(keyOf(name, t.b), USE.PICK, t.i) }))).sort((p, q) => p.lot - q.lot);
+  return all.slice(0, n).map(({ t, br }) => ({ ...noteOf(br, t), lamp: lampBehind(t, RULES.lean) })).sort((p, q) => p.b - q.b || p.i - q.i);
+}
+function tryOut(way, edits, before, after) { return edits.map(e => { const br = after[e.b - 1], at = follow(way, e, [before[e.b - 1], br]); return { e, at, fate: fateOf(0, br, at, e.lamp) }; }); }
+const tally = list => { const c = [0, 0, 0]; for (const f of list) c[f]++; return c; };
+
+// ----- Step 8: many hedges, one edit on each branch, three kinds of change, four ways
+const MANY = 200;
+const CHANGES = [
+  ["Shorter, then long again", s => [{ len: 100 - s }, { len: 100 }]],
+  ["Longer", s => [{ len: 100 + s }]],
+  ["Twigs closer together", s => [{ gap: RULES.gap * (1 - s / 100) }]],
+];
+function manyHedges(name, aim, size) {
+  const base = { ...RULES }, out = CHANGES.map(() => [0, 1, 2, 3].map(() => [0, 0, 0]));
+  for (let h = 0; h < MANY; h++) {
+    const nm = name + "/hedge " + h;
+    for (let b = 1; b <= BRANCHES; b++) {
+      const old = growBranch(nm, b, base), n = old.twigs.length, t = old.twigs[aim ? n - 1 : Math.floor(unit(keyOf(nm, b), USE.PICK, 0) * n)], note = noteOf(old, t), lamp = lampBehind(t, RULES.lean);
+      CHANGES.forEach(([, f], c) => { const brs = f(size).map(d => growBranch(nm, b, { ...base, ...d })), end = brs[brs.length - 1]; for (let w = 0; w < 4; w++) out[c][w][fateOf(aim, end, follow(w, note, brs), lamp)]++; });
+    }
+  }
+  return out;
+}
+
+// ----- Step 9: an afternoon of work. New rules and edits by hand take turns, or all the rules come first.
+const EDITS = 12, AFTERNOONS = 200;
+function plan(rules, first) {            // the order of work: "r" for a new rule, "e" for an edit
+  if (first) return [...Array(rules).fill("r"), ...Array(EDITS).fill("e")];
+  const out = []; let done = 0;
+  for (let k = 1; k <= rules; k++) { const upTo = Math.round(EDITS * k / (rules + 1)); while (done < upTo) { out.push("e"); done++; } out.push("r"); }
+  while (done < EDITS) { out.push("e"); done++; }
+  return out;
+}
+function afternoon(name, rules, first, ways) {
+  const r = { ...RULES }, log = [], used = [], notes = []; let hedge = growHedge(name, r), k = 0, m = 0;
+  const past = [];                       // every hedge since the start, so that each edit can be followed
+  past.push(hedge);
+  for (const what of plan(rules, first)) {
+    if (what === "r") {
+      const key = hashString(name + "/rule " + k++);
+      if (unit(key, USE.KIND, 0) < 0.5) { r.len = 60 + 5 * Math.floor(unit(key, USE.HOW, 0) * 13); log.push({ what, kind: "len", v: r.len }); }
+      else { r.gap = 7 + Math.floor(unit(key, USE.HOW, 0) * 7); log.push({ what, kind: "gap", v: r.gap }); }
+      hedge = growHedge(name, r); past.push(hedge);
+    } else {                             // a twig that has no lamp and no edit of its own yet, and stands free of the earlier lamps
+      const key = hashString(name + "/edit " + m++); let br, t, note;
+      for (let go = 0; go < 60; go++) { br = hedge[Math.floor(unit(key, USE.BRANCH, go) * BRANCHES)]; t = br.twigs[Math.floor(unit(key, USE.PICK, go) * br.twigs.length)]; if (!used.some(q => q.b === br.b && Math.abs(q.x - t.x) < 5)) break; }
+      note = { ...noteOf(br, t), lamp: lampBehind(t, r.lean), from: past.length }; used.push(note); notes.push(note); log.push({ what, note, m });
+    }
+  }
+  const fates = ways.map(w => notes.map(e => { const brs = past.slice(e.from).map(h => h[e.b - 1]), br = hedge[e.b - 1]; return brs.length ? fateOf(0, br, follow(w, e, brs), e.lamp) : FATE.RIGHT; }));
+  return { log, notes, fates, hedge };
+}
+function manyAfternoons(name, rules) {
+  const mixed = [0, 1, 2, 3].map(() => [0, 0, 0]), last = [0, 1, 2, 3].map(() => [0, 0, 0]);
+  for (let h = 0; h < AFTERNOONS; h++) for (const [first, sum] of [[false, mixed], [true, last]]) afternoon(name + "/day " + h, rules, first, [0, 1, 2, 3]).fates.forEach((f, w) => f.forEach(v => sum[w][v]++));
+  return { mixed, last };
+}
+// @end
+
+// ----- What each step needs. The last answers are kept, so that a drag only works out what it changes.
+const N_STEPS = 9, WIDE_H = 432, NARROW_H = 516;
+const Q_ = { RULES: 0, HAND: 1, TOP: 2, GONE: 3, BACK: 4, CLOSER: 5, WARN: 6, MANY: 7, ORDER: 8 };
+const DEFAULTS = { seed: "lamp-29", step: 1, lean: 15, vary: 10, hand: 115, b: 2, t: 8, lean2: 40, cut: 60, fixed: 0, back: 100, gap2: 8, edits: 8, ask: 75, askgap: 10, go: 0, size: 30, aim: 0, rounds: 6, way: 0, inside: false };
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: N_STEPS - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0
+const kept_ = new Map();
+function kept(key, make) {
+  if (kept_.has(key)) { const v = kept_.get(key); kept_.delete(key); kept_.set(key, v); return v; }
+  const v = make(); kept_.set(key, v); if (kept_.size > 40) kept_.delete(kept_.keys().next().value);
+  return v;
+}
+const LENGTHS = Array.from({ length: 17 }, (_, i) => 40 + 5 * i);      // the lengths in the chart of step 7
+const twigsAt = (P, b) => growBranch(P.seed, b, RULES).twigs.length;
+function derive(P) {
+  const s = P.step, D = { s }, r = { ...RULES, lean: P.lean, vary: P.vary };
+  if (s <= Q_.CLOSER) {
+    D.hedge = growHedge(P.seed, r); D.br = D.hedge[P.b - 1]; D.t = Math.min(P.t, D.br.twigs.length); D.tw = D.br.twigs[D.t - 1]; D.note = noteOf(D.br, D.tw);
+    D.lamp = lampBehind(D.tw, RULES.lean); D.bent = D.tw.lean + P.hand;
+    // Which twigs of a branch cover the lamp? at: the twig with the edit, lean: how that one stands
+    D.over = (br, at, lean) => br.twigs.filter(t => covers(t, t.i === at ? (lean === undefined ? t.lean + P.hand : lean) : t.lean, D.lamp)).map(t => t.i);
+    D.plain = D.over(D.br, 0); D.after = D.over(D.br, D.t);
+  }
+  if (s === Q_.TOP) {
+    D.next = growBranch(P.seed, P.b, { ...r, lean: P.lean2 }); D.nt = D.next.twigs[D.t - 1]; D.sum = D.nt.lean + P.hand; D.value = D.bent;
+    D.overSum = D.over(D.next, D.t); D.overValue = D.over(D.next, D.t, D.value);
+  } else if (s === Q_.GONE) {
+    D.short = growHedge(P.seed, { ...r, len: P.cut, fixed: !!P.fixed }); D.sb = D.short[P.b - 1]; D.at = find(WAY.NUMBER, D.note, D.sb); D.overNow = D.over(D.sb, D.at);
+  } else if (s === Q_.BACK) {
+    D.sb = growBranch(P.seed, P.b, { ...r, len: P.cut }); D.lb = growBranch(P.seed, P.b, { ...r, len: P.back });
+    D.mid = find(WAY.NUMBER, D.note, D.sb); D.at = [WAY.FORGET, WAY.NUMBER, WAY.PLACE].map(w => follow(w, D.note, [D.sb, D.lb])); D.overs = D.at.map(a => D.over(D.lb, a));
+  } else if (s === Q_.CLOSER) {
+    D.nb = growBranch(P.seed, P.b, { ...r, gap: P.gap2 }); D.at = [WAY.NUMBER, WAY.PLACE].map(w => find(w, D.note, D.nb)); D.overs = D.at.map(a => D.over(D.nb, a)); D.bare = D.over(D.nb, 0);
+  } else if (s === Q_.WARN) {
+    const old = { ...RULES, vary: P.vary }; D.hedge = growHedge(P.seed, old); D.edits = pickEdits(P.seed, D.hedge, P.edits);
+    const at = (len, gap) => { const next = growHedge(P.seed, { ...old, len, gap }), list = tryOut(WAY.FORGET, D.edits, D.hedge, next); return { next, list, c: tally(list.map(q => q.fate)) }; };
+    D.plan = at(P.ask, P.askgap); D.chart = LENGTHS.map(len => at(len, P.askgap).c); D.changed = P.ask !== RULES.len || P.askgap !== RULES.gap;
+    D.others = [WAY.NUMBER, WAY.PLACE, WAY.TIP].map(w => tally(tryOut(w, D.edits, D.hedge, D.plan.next).map(q => q.fate)));
+    D.alarms = D.chart.filter(c => c[1] + c[2]).length;
+  } else if (s === Q_.MANY) {
+    D.many = kept(["many", P.seed, P.aim, P.size].join("|"), () => manyHedges(P.seed, P.aim, P.size));
+  } else if (s === Q_.ORDER) {
+    D.mix = afternoon(P.seed, P.rounds, false, [P.way]); D.last = afternoon(P.seed, P.rounds, true, [P.way]);
+    D.sum = kept(["days", P.seed, P.rounds].join("|"), () => manyAfternoons(P.seed, P.rounds));
+  }
+  return D;
+}
+// Shares in whole percent that add up to 100
+function shares(c) {
+  const all = c.reduce((a, b) => a + b, 0) || 1, raw = c.map(v => v / all * 100), out = raw.map(Math.floor); let left = 100 - out.reduce((a, b) => a + b, 0);
+  raw.map((v, i) => [v - out[i], i]).sort((p, q) => q[0] - p[0]).forEach(([, i]) => { if (left > 0) { out[i]++; left--; } });
+  return out;
+}
+const share = (c, k) => { const v = shares(c)[k]; return c[k] && !v ? "less than 1%" : v + "%"; };
+
+// ---------------------------------------------------------------------------
+// Drawing. Text is drawn at its real size, so a narrow page gets a narrower, taller picture instead of a scaled-down one.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f8f8f4", wall: "#efece3", course: "#e2ddd0", ink: "#1f2328", muted: "#565e69", line: "#d3d2c8", frame: "#6b7382", soft: "#e7e5db", chip: "#ffffff", halo: "#efece3", accent: "#2b6cb0", hand: "#1c5fb0", handLeaf: "#3f86d8", gone: "#b3261e", wrong: "#a84600", wrongSoft: "#f3c79d", ghost: "#a19d90", lampOn: "#ffd75a", lampRim: "#9a6b00", lampOff: "#cfc7b2", wood: "#7a5233", twig: "#8a6238", leaf: ["#4c7a2e", "#7fa84a"], onHand: "#ffffff" },
+  dark: { bg: "#17191d", wall: "#22252b", course: "#2c3037", ink: "#e8ebee", muted: "#a9b1bb", line: "#3a4048", frame: "#98a1b0", soft: "#31363f", chip: "#17191d", halo: "#22252b", accent: "#6fa8f0", hand: "#7db4ff", handLeaf: "#4f93ea", gone: "#ff8a7f", wrong: "#f5a05c", wrongSoft: "#6b4322", ghost: "#7b8390", lampOn: "#ffdf70", lampRim: "#e2b64a", lampOff: "#5a574c", wood: "#b98a5e", onWood: "#17191d", twig: "#c39a69", leaf: ["#5e9139", "#98c763"], onHand: "#0d1117" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+let FONT = SANS, labels = null;          // both are changed only by a test: another font, and a list of all texts drawn
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + FONT; }
+function T(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold);
+  if (o.max) while (s.length > 2 && ctx.measureText(s).width > o.max) s = s.replace(/…$/, "").slice(0, -1) + "…";
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  if (o.halo) { ctx.save(); ctx.strokeStyle = o.halo; ctx.lineWidth = 3.5; ctx.lineJoin = "round"; ctx.strokeText(s, x, y); ctx.restore(); }
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  const w = ctx.measureText(s).width; if (labels) { const q = x - (o.align === "center" ? w / 2 : o.align === "right" ? w : 0); labels.push({ s, x0: q, y0: y - (o.size || 12) * 0.55, x1: q + w, y1: y + (o.size || 12) * 0.55 }); }
+  return w;
+}
+function para(ctx, s, x, y, w, o) {      // a paragraph, wrapped to a width; returns the y under it
+  const size = o.size || 12, lh = o.lh || Math.round(size * 1.3);
+  setFont(ctx, size, o.bold);
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T(ctx, line, x, y + lh / 2, o); y += lh; line = word; setFont(ctx, size, o.bold); } else line = next;
+  }
+  if (line) { T(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function box(ctx, x, y, w, h, fill, stroke, width, r, dash) {
+  ctx.save(); ctx.beginPath(); if (r) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash); ctx.stroke(); } ctx.restore();
+}
+function disc(ctx, x, y, r, fill, stroke, width, dash) { ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1.5; if (dash) ctx.setLineDash(dash); ctx.stroke(); } ctx.restore(); }
+function crossMark(ctx, x, y, r, colour, width) { seg(ctx, x - r, y - r, x + r, y + r, colour, width || 2); seg(ctx, x - r, y + r, x + r, y - r, colour, width || 2); }
+const num = v => v.toLocaleString("en");
+const plural = (n, word, many_) => num(n) + " " + (n === 1 ? word : many_ || word + "s");
+const deg = v => (v < 0 ? "−" : "") + Math.abs(Math.round(v)) + "°";
+const signed = v => (v < 0 ? "−" : "+") + Math.abs(Math.round(v)) + "°";
+const cm = v => (Math.abs(v - Math.round(v)) < 0.05 ? String(Math.round(v)) : v.toFixed(1)) + " cm";
+const listed = a => (a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]);
+const twigWord = a => (a.length === 1 ? "twig " : "twigs ") + listed(a);
+
+// A line of marks with their meaning. Items: [width of the mark, draw(ctx, x, cy), text]
+function keyRow(ctx, pal, x, y, w, items) {
+  let cx = x, top = y;
+  for (const [iw, fn, s] of items) {
+    setFont(ctx, 11.5); const need = iw + 5 + ctx.measureText(s).width;
+    if (cx > x && cx + need > x + w) { cx = x; top += 20; }
+    fn(ctx, cx, top + 9); T(ctx, s, cx + iw + 5, top + 9.5, { size: 11.5, color: pal.muted }); cx += need + 14;
+  }
+  return top + 20;
+}
+
+// ----- The parts of the hedge. x0: the trunk's edge, y: the middle of the branch, s: pixels for a centimetre
+function leafShape(ctx, x, y, a, l, w) { ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(l * 0.45, -w, l, 0); ctx.quadraticCurveTo(l * 0.45, w, 0, 0); ctx.fill(); ctx.restore(); }
+function drawTwig(ctx, pal, x0, y, s, t, lean, kind) {
+  const e = tipOf(t, lean), X = x0 + t.x * s, tx = x0 + e[0] * s, ty = y - e[1] * s;
+  if (kind === "rule" || kind === "gone") { seg(ctx, X, y, tx, ty, kind === "gone" ? pal.gone : pal.frame, kind === "gone" ? 1.8 : 2, [4, 3]); return [tx, ty]; }
+  const hand = kind === "hand", pale = kind === "pale", a = Math.atan2(ty - y, tx - X), big = clamp(2.5 * s, 5, 13);
+  ctx.save(); if (pale) ctx.globalAlpha = 0.28;
+  seg(ctx, X, y, tx, ty, hand ? pal.hand : pal.twig, hand ? clamp(s * 0.62, 2, 3.2) : clamp(s * 0.42, 1.3, 2.2));
+  for (let k = 0; k < 6; k++) {
+    const f = 0.3 + 0.14 * k, side = k % 2 ? 1 : -1; ctx.fillStyle = hand ? pal.handLeaf : pal.leaf[(k + Math.round(t.shade * 3)) % 2];
+    leafShape(ctx, X + (tx - X) * f, y + (ty - y) * f, a + side * (0.75 - 0.08 * k), big * (1 - 0.05 * k), big * 0.36);
+  }
+  ctx.fillStyle = hand ? pal.handLeaf : pal.leaf[1]; leafShape(ctx, tx, ty, a, big * 0.8, big * 0.3);
+  ctx.restore(); return [tx, ty];
+}
+function drawBranch(ctx, pal, x0, y, s, L, from) {      // from: only the part beyond it, as a dashed outline
+  const w0 = clamp(1.7 * s, 5, 9) / 2, w1 = w0 * 0.55, at = x => w0 + (w1 - w0) * x / Math.max(L, 1);
+  const a = from || 0; ctx.save(); ctx.beginPath(); ctx.moveTo(x0 + a * s, y - at(a)); ctx.lineTo(x0 + L * s, y - w1); ctx.arc(x0 + L * s, y, w1, -Math.PI / 2, Math.PI / 2); ctx.lineTo(x0 + a * s, y + at(a));
+  if (from !== undefined) { ctx.setLineDash([4, 3]); ctx.strokeStyle = pal.ghost; ctx.lineWidth = 1.2; ctx.stroke(); } else { ctx.fillStyle = pal.wood; ctx.fill(); }
+  ctx.restore();
+}
+function drawLamp(ctx, pal, x, y, r, free) {      // a lamp with rays is free, a dull one is covered
+  disc(ctx, x, y, r, free ? pal.lampOn : pal.lampOff, pal.lampRim, 1.4);
+  if (free) for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + Math.PI / 8; seg(ctx, x + Math.cos(a) * (r + 2), y + Math.sin(a) * (r + 2), x + Math.cos(a) * (r + 2 + Math.max(3, r * 0.4)), y + Math.sin(a) * (r + 2 + Math.max(3, r * 0.4)), pal.lampRim, 1.5); }
+}
+function drawArc(ctx, pal, x, y, r, from, to) {      // how far somebody bent the twig away from the rules
+  const a = (from - 90) * RAD, b = (to - 90) * RAD; ctx.save(); ctx.strokeStyle = pal.hand; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(x, y, r, a, b, to < from); ctx.stroke(); ctx.restore();
+  const X = x + Math.cos(b) * r, Y = y + Math.sin(b) * r, d = b + (to < from ? -1 : 1) * (Math.PI / 2 - 0.25); ctx.save(); ctx.fillStyle = pal.hand; ctx.beginPath(); ctx.moveTo(X, Y); ctx.lineTo(X - Math.cos(d - 0.5) * 6, Y - Math.sin(d - 0.5) * 6); ctx.lineTo(X - Math.cos(d + 0.5) * 6, Y - Math.sin(d + 0.5) * 6); ctx.fill(); ctx.restore();
+}
+function wall(ctx, pal, x, y, w, h) {
+  box(ctx, x, y, w, h, pal.wall); ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  for (let r = 0, yy = y + 11; yy < y + h; yy += 22, r++) { seg(ctx, x, yy, x + w, yy, pal.course, 1); for (let xx = x + (r % 2 ? 22 : 44); xx < x + w; xx += 44) seg(ctx, xx, yy, xx, yy + 22, pal.course, 1); }
+  ctx.restore();
+}
+function tag(ctx, pal, s, x, y, colour, lo, hi) {      // a small label on a chip, kept between lo and hi
+  setFont(ctx, 11.5, true); const w = ctx.measureText(s).width + 10, X = clamp(x, lo, hi - w);
+  box(ctx, X, y - 9, w, 18, pal.chip, colour, 1.2, 5); T(ctx, s, X + 5, y + 0.5, { size: 11.5, bold: true, color: colour });
+}
+const KEY = {
+  free: pal => [20, (c, x, y) => drawLamp(c, pal, x + 10, y, 5, true), "lamp, free"],
+  covered: pal => [12, (c, x, y) => { drawLamp(c, pal, x + 6, y, 5.5, false); seg(c, x + 4, y + 8, x + 8, y - 8, pal.twig, 2); }, "lamp, covered"],
+  hand: pal => [16, (c, x, y) => { seg(c, x, y - 5, x + 15, y + 4, pal.hand, 2.6); c.fillStyle = pal.handLeaf; leafShape(c, x + 6, y - 1, -0.6, 7, 2.6); leafShape(c, x + 9, y + 1, 1.4, 7, 2.6); }, "bent by hand"],
+  rule: pal => [16, (c, x, y) => seg(c, x, y, x + 16, y, pal.frame, 2, [4, 3]), "where the rules put it"],
+  gone: pal => [16, (c, x, y) => { seg(c, x + 4, y + 7, x + 11, y - 7, pal.gone, 1.8, [4, 3]); crossMark(c, x + 8, y, 4, pal.gone, 2); }, "edited twig that isn’t there any more"],
+};
+
+// ----- The whole hedge. o: { x, y, w, s, row, up, hedge, ghost, lamps, bent: function(b, i) → degrees by hand or null, on }
+function drawHedge(ctx, pal, o) {
+  const { x, y, s, row, up } = o, tw = o.trunk, x0 = x + tw, line = b => y + (BRANCHES - b) * row + up;
+  wall(ctx, pal, x, y, o.w, row * BRANCHES);
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, o.w, row * BRANCHES); ctx.clip();   // a twig that hangs lower than the wall ends at its edge
+  for (const l of o.lamps) drawLamp(ctx, pal, x0 + l.p[0] * s, line(l.b) - l.p[1] * s, LAMP.r * s, l.free);
+  for (let b = 1; b <= BRANCHES; b++) {
+    const br = o.hedge[b - 1], g = o.ghost && o.ghost[b - 1], Y = line(b), late = [];
+    if (g && g.L > br.L + 0.01) { drawBranch(ctx, pal, x0, Y, s, g.L, br.L); for (const t of g.twigs) if (t.x > br.L + 1e-9 && !(o.lost && o.lost(b, t.i))) drawTwig(ctx, pal, x0, Y, s, t, t.lean, "pale"); }
+    for (const t of br.twigs) { const h = o.bent(b, t.i); if (h === null) drawTwig(ctx, pal, x0, Y, s, t, t.lean); else late.push([t, h]); }
+    drawBranch(ctx, pal, x0, Y, s, br.L);
+    for (const [t, h] of late) { if (o.showRule) drawTwig(ctx, pal, x0, Y, s, t, t.lean, "rule"); drawTwig(ctx, pal, x0, Y, s, t, t.lean + h, "hand"); if (o.showRule) drawArc(ctx, pal, x0 + t.x * s, Y, 2.9 * s, t.lean, t.lean + h); disc(ctx, x0 + t.x * s, Y, 2.6, pal.hand); }
+    if (g && o.lost) for (const t of g.twigs) if (o.lost(b, t.i)) { const e = drawTwig(ctx, pal, x0, Y, s, t, t.lean + o.lost(b, t.i), "gone"); crossMark(ctx, (e[0] + x0 + t.x * s) / 2, (e[1] + Y) / 2, Math.max(4, s), pal.gone, 2.4); }
+  }
+  ctx.restore();
+  box(ctx, x, y, tw, row * BRANCHES, pal.wood);
+  for (let b = 1; b <= BRANCHES; b++) T(ctx, String(b), x + tw / 2, line(b) + 0.5, { size: 12, bold: true, color: pal.onWood || "#ffffff", align: "center" });
+  return { x0, line };
+}
+const hedgeFrame = (L, info) => (L.narrow ? { x: 0, y: L.top, w: L.width, s: 2.82, trunk: 18, row: 96, up: 50 } : { x: 0, y: L.top, w: L.width, s: 5.25, trunk: 26, row: (WIDE_H - L.top - info) / BRANCHES, up: 62 });
+function pickSpots(D, F, V) { return D.hedge.flatMap(br => br.twigs.map(t => ({ x: V.x0 + (t.x - RULES.gap / 2) * F.s, y: V.line(br.b) - F.up + 2, w: RULES.gap * F.s, h: F.row - 4, set: { b: br.b, t: t.i } }))); }
+
+// 1 The hedge from its rules
+function dRules(ctx, pal, D, P, L) {
+  const F = hedgeFrame(L, 32), V = drawHedge(ctx, pal, { ...F, hedge: D.hedge, lamps: [{ b: P.b, p: D.lamp, free: !D.plain.length }], bent: () => null });
+  const X = V.x0 + D.tw.x * F.s, Y = V.line(P.b);
+  tag(ctx, pal, deg(P.lean) + " " + (D.tw.own < 0 ? "− " : "+ ") + Math.abs(D.tw.own) + "° = " + deg(D.tw.lean), X - 40, Y + 18, pal.ink, V.x0 + 4, L.width - 4);
+  D.hits = pickSpots(D, F, V);
+  return keyRow(ctx, pal, L.pad, F.y + F.row * BRANCHES + 6, L.width - 2 * L.pad, [KEY.free(pal), KEY.covered(pal), [0, () => {}, "on the label: rule + own chance = lean"]]);
+}
+// 2 One twig bent by hand
+function dHand(ctx, pal, D, P, L) {
+  const F = hedgeFrame(L, L.narrow ? 0 : 52), V = drawHedge(ctx, pal, { ...F, hedge: D.hedge, lamps: [{ b: P.b, p: D.lamp, free: !D.after.length }], bent: (b, i) => (b === P.b && i === D.t ? P.hand : null), showRule: true });
+  const e = tipOf(D.tw, D.bent), Y = V.line(P.b);
+  tag(ctx, pal, "by hand " + signed(P.hand), V.x0 + e[0] * F.s + (L.narrow ? 6 : 14), Math.min(Math.max(Y - e[1] * F.s, Y - 6) + (e[1] > 2 ? -14 : 6), F.y + F.row * BRANCHES - 12), pal.hand, V.x0 + 4, L.width - 4);
+  D.hits = pickSpots(D, F, V);
+  let y = F.y + F.row * BRANCHES + 6; const w = L.width - 2 * L.pad;
+  y = para(ctx, "The tool’s list: branch " + P.b + ", twig " + D.t + ", lean " + signed(P.hand) + ". Drawn: " + deg(P.lean) + " (rule) " + (D.tw.own < 0 ? "− " : "+ ") + Math.abs(D.tw.own) + "° (own chance) + " + P.hand + "° (by hand) = " + deg(D.bent) + ".", L.pad, y, w, { size: 12, color: pal.ink }) + 3;
+  return keyRow(ctx, pal, L.pad, y, w, [KEY.hand(pal), KEY.rule(pal), D.after.length ? KEY.covered(pal) : KEY.free(pal)]);
+}
+// 4 A shorter branch
+function dGone(ctx, pal, D, P, L) {
+  const F = hedgeFrame(L, L.narrow ? 0 : 52), bend = (b, i) => (b === P.b && i === D.at ? P.hand : null);
+  const V = drawHedge(ctx, pal, { ...F, hedge: D.short, ghost: D.hedge, lamps: [{ b: P.b, p: D.lamp, free: !D.overNow.length }], bent: bend, lost: (b, i) => (!D.at && b === P.b && i === D.t ? P.hand : 0) });
+  const Y = V.line(P.b);
+  if (D.at) { const t = D.sb.twigs[D.at - 1], e = tipOf(t, t.lean + P.hand); tag(ctx, pal, "still there: twig " + D.at, V.x0 + e[0] * F.s + 8, Math.min(Math.max(Y - e[1] * F.s, Y - 6) + 8, F.y + F.row * BRANCHES - 12), pal.hand, V.x0 + 4, L.width - 4); }
+  else { const e = tipOf(D.tw, D.bent); tag(ctx, pal, "no twig " + D.t, V.x0 + e[0] * F.s + 8, Math.min(Math.max(Y + 16, Math.min(Y - e[1] * F.s, Y + 34)), F.y + F.row * BRANCHES - 12), pal.gone, V.x0 + 4, L.width - 4); }
+  let y = F.y + F.row * BRANCHES + 6; const w = L.width - 2 * L.pad;
+  y = para(ctx, "The edit was: branch " + P.b + ", twig " + D.t + ", lean " + signed(P.hand) + ". The rules now grow " + plural(D.sb.twigs.length, "twig") + " on branch " + P.b + ", before " + D.br.twigs.length + ".", L.pad, y, w, { size: 12, color: pal.ink }) + 3;
+  return keyRow(ctx, pal, L.pad, y, w, [D.at ? KEY.hand(pal) : KEY.gone(pal), D.overNow.length ? KEY.covered(pal) : KEY.free(pal), ...(P.cut < 100 ? [[16, (c, x, yy) => box(c, x, yy - 3, 16, 6, null, pal.ghost, 1.2, 2, [4, 3]), "cut off"]] : [])]);
+}
+
+// ----- One branch as a strip, with a heading beside it or, on a phone, above it
+function strip(ctx, pal, L, o) {
+  const { y, h, s, br, at, lean, lamp } = o, trunk = 10; let x0, Y;
+  if (L.narrow) {
+    x0 = L.pad + trunk; T(ctx, o.title, L.pad, y + 9, { size: 12, bold: true, color: o.colour || pal.ink, max: L.width - 2 * L.pad });
+    const yy = para(ctx, o.sub, L.pad, y + 16, L.width - 2 * L.pad, { size: 11.5, color: pal.muted }); Y = yy + 10.6 * s + 6;
+  } else {
+    x0 = 206; const yy = para(ctx, o.title, L.pad, y + 6, 172, { size: 12.5, bold: true, color: o.colour || pal.ink, lh: 16 });
+    para(ctx, o.sub, L.pad, yy + 2, 172, { size: 11.5, color: pal.muted }); Y = y + o.up;
+  }
+  const down = o.down;
+  const top = Y - 10.6 * s - 4, high = 10.6 * s + 4 + down;
+  wall(ctx, pal, x0 - trunk, top, L.width - x0 + trunk - (L.narrow ? 0 : L.pad), high); box(ctx, x0 - trunk, top, trunk, high, pal.wood);
+  if (o.mark) seg(ctx, x0 + o.mark * s, top, x0 + o.mark * s, top + high, pal.frame, 1.2, [2, 3]);
+  if (lamp) drawLamp(ctx, pal, x0 + lamp[0] * s, Y - lamp[1] * s, LAMP.r * s, o.free);
+  if (o.lost) drawBranch(ctx, pal, x0, Y, s, o.lost.L, br.L);
+  for (const t of br.twigs) if (t.i !== at) drawTwig(ctx, pal, x0, Y, s, t, t.lean);
+  drawBranch(ctx, pal, x0, Y, s, br.L);
+  const step = br.gap * s < 15 ? 3 : br.gap * s < 21 ? 2 : 1;
+  for (const t of br.twigs) {
+    const on = t.i === at, far = (t.i - at) * br.gap * s, near = at && far > -28 && far < 24; if (!on && (near || (t.i - 1) % step)) continue;
+    T(ctx, String(t.i), x0 + t.x * s - (on ? 9 : 0), Y + 14, { size: 11.5, bold: on, color: on ? pal.hand : pal.muted, align: "center" });
+  }
+  if (at) { const t = br.twigs[at - 1], to = lean === undefined ? t.lean + o.hand : lean; if (o.showRule) drawTwig(ctx, pal, x0, Y, s, t, t.lean, "rule"); drawTwig(ctx, pal, x0, Y, s, t, to, "hand"); if (o.showRule) drawArc(ctx, pal, x0 + t.x * s, Y, 2.9 * s, t.lean, to); disc(ctx, x0 + t.x * s, Y, 2.6, pal.hand); }
+  if (o.lost) { const e = drawTwig(ctx, pal, x0, Y, s, o.lost.t, o.lost.t.lean + o.hand, "gone"), X = x0 + o.lost.t.x * s; crossMark(ctx, (e[0] + X) / 2, (e[1] + Y) / 2, Math.max(4, s), pal.gone, 2.4); }
+  return { x0, Y, bottom: Y + down };
+}
+function strips(ctx, pal, L, list, s, up, down, y1) {      // strips of equal height, one below the other
+  const y = L.top + 2, end = y1 || (L.narrow ? 0 : WIDE_H - 24), h = L.narrow ? 0 : (end - y) / list.length; let yy = y;
+  list.forEach((o, k) => {
+    const q = strip(ctx, pal, L, { ...o, y: yy + (L.narrow ? 4 : 0), h, s, up, down }); yy = L.narrow ? q.bottom + (list.length > 3 ? 5 : 32) : y + (k + 1) * h; o.V = q;
+  });
+  return yy;
+}
+const lampSays = over => (over.length ? "The lamp is covered by " + twigWord(over) + "." : "The lamp is free.");
+// 3 A new rule for all twigs
+function dTop(ctx, pal, D, P, L) {
+  const s = L.narrow ? 2.75 : 3.95, hand = P.hand, own = (D.tw.own < 0 ? " − " : " + ") + Math.abs(D.tw.own) + "°";
+  const y = strips(ctx, pal, L, [
+    { title: "Before: the rule says " + deg(P.lean), sub: "Twig " + D.t + ": " + deg(P.lean) + own + " + " + hand + "° = " + deg(D.bent) + ". " + lampSays(D.after), br: D.br, at: D.t, hand, showRule: true, lamp: D.lamp, free: !D.after.length },
+    { title: "Rule " + deg(P.lean2) + ", difference kept", colour: pal.hand, sub: "Twig " + D.t + ": " + deg(P.lean2) + own + " + " + hand + "° = " + deg(D.sum) + ". " + lampSays(D.overSum), br: D.next, at: D.t, hand, showRule: true, lamp: D.lamp, free: !D.overSum.length },
+    { title: "Rule " + deg(P.lean2) + ", finished value kept", sub: "Twig " + D.t + ": " + deg(D.value) + ", whatever the rule says. " + lampSays(D.overValue), br: D.next, at: D.t, lean: D.value, hand, showRule: true, lamp: D.lamp, free: !D.overValue.length },
+  ], s, 54, L.narrow ? 36 : 40);
+  return keyRow(ctx, pal, L.pad, L.narrow ? y - 20 : WIDE_H - 21, L.width - 2 * L.pad, [KEY.hand(pal), KEY.rule(pal), KEY.free(pal), KEY.covered(pal)]);
+}
+// 5 Shorter, then long again
+function dBack(ctx, pal, D, P, L) {
+  const s = L.narrow ? 2.42 : 3.35, hand = P.hand, lost = { L: D.br.L, t: D.tw }, none = "No twig has the edit. ";
+  const res = (at, list) => (at ? list : none) + (at ? "" : list);
+  const y = strips(ctx, pal, L, [
+    { title: "At first", sub: plural(D.br.twigs.length, "twig") + ", twig " + D.t + " bent by hand.", br: D.br, at: D.t, hand, lamp: D.lamp, free: !D.after.length },
+    { title: "Length " + P.cut + "%", sub: plural(D.sb.twigs.length, "twig") + (D.mid ? ", twig " + D.t + " is still there." : ", no twig " + D.t + "."), br: D.sb, at: D.mid, hand, lamp: D.lamp, free: !D.over(D.sb, D.mid).length, lost: D.mid ? null : lost },
+    ...[["thrown away", D.mid && D.at[0] ? "The twig never went, so the edit stays." : "The edit went with its twig."], ["by number", "List: twig " + D.t + ", " + signed(hand) + "."], ["by place", "List: " + cm(D.note.x) + " from the trunk, " + signed(hand) + "."]].map(([w, t], k) => (
+      { title: "Then " + P.back + "%: " + w, colour: D.at[k] ? pal.hand : pal.gone, sub: res(D.at[k], t), br: D.lb, at: D.at[k], hand, lamp: D.lamp, free: !D.overs[k].length })),
+  ], s, 41, L.narrow ? 20 : 28);
+  return keyRow(ctx, pal, L.pad, L.narrow ? y + 1 : WIDE_H - 21, L.width - 2 * L.pad, [KEY.hand(pal), ...(D.mid ? [] : [KEY.gone(pal)]), KEY.free(pal), KEY.covered(pal)].slice(0, L.narrow ? 2 : 4));
+}
+// 6 Another distance between the twigs
+function dCloser(ctx, pal, D, P, L) {
+  const s = L.narrow ? 2.75 : 3.95, hand = P.hand, x = a => cm(D.nb.twigs[a - 1].x);
+  const y = strips(ctx, pal, L, [
+    { title: "Before: a twig every " + RULES.gap + " cm", sub: "Twig " + D.t + " is bent, " + cm(D.note.x) + " from the trunk. " + lampSays(D.after), br: D.br, at: D.t, hand, lamp: D.lamp, free: !D.after.length },
+    { title: "Every " + P.gap2 + " cm: by number", colour: D.at[0] ? pal.hand : pal.gone, sub: (D.at[0] ? "Twig " + D.at[0] + " is bent, now at " + x(D.at[0]) + ". " : "There is no twig " + D.t + ". ") + lampSays(D.overs[0]), br: D.nb, at: D.at[0], hand, lamp: D.lamp, free: !D.overs[0].length },
+    { title: "Every " + P.gap2 + " cm: by place", colour: D.at[1] ? pal.hand : pal.gone, sub: (D.at[1] ? "Twig " + D.at[1] + " is bent, at " + x(D.at[1]) + ". " : "No twig stands near " + cm(D.note.x) + ". ") + lampSays(D.overs[1]), br: D.nb, at: D.at[1], hand, lamp: D.lamp, free: !D.overs[1].length },
+  ].map(o => ({ ...o, mark: D.note.x })), s, 54, L.narrow ? 36 : 40);
+  return keyRow(ctx, pal, L.pad, L.narrow ? y - 20 : WIDE_H - 21, L.width - 2 * L.pad, [KEY.hand(pal), KEY.free(pal), KEY.covered(pal), [2, (c, x, yy) => seg(c, x + 1, yy - 8, x + 1, yy + 8, pal.frame, 1.2, [2, 3]), "the old place"]]);
+}
+
+// ----- The three fates of an edit: a full bar, a hatched one, and an empty one with a dashed edge
+function fateBox(ctx, pal, x, y, w, h, k) {
+  if (w <= 0) return;
+  if (k === FATE.RIGHT) box(ctx, x, y, w, h, pal.hand);
+  else if (k === FATE.WRONG) { box(ctx, x, y, w, h, pal.wrongSoft); ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); for (let q = x - h; q < x + w; q += 6) seg(ctx, q, y + h, q + h, y, pal.wrong, 1.3); ctx.restore(); box(ctx, x + 0.5, y + 0.5, Math.max(1, w - 1), h - 1, null, pal.wrong, 1); }
+  else box(ctx, x + 0.75, y + 0.75, Math.max(1, w - 1.5), h - 1.5, pal.bg, pal.gone, 1.4, 0, [3, 2]);
+}
+function stack(ctx, pal, x, y, w, h, c) {      // a bar in three parts, with the shares written into it
+  const all = c.reduce((a, b) => a + b, 0) || 1, p = shares(c); let q = x;
+  c.forEach((v, k) => {
+    const ww = v / all * w; fateBox(ctx, pal, q, y, ww, h, k); const text = p[k] + "%"; setFont(ctx, 11.5, true); const tw = ctx.measureText(text).width;
+    if (v && ww > tw + 8) { const cx = q + ww / 2; if (k === FATE.WRONG) box(ctx, cx - tw / 2 - 3, y + 2, tw + 6, h - 4, pal.chip, null, 0, 3); T(ctx, text, cx, y + h / 2 + 0.5, { size: 11.5, bold: true, color: k === FATE.RIGHT ? pal.onHand : k === FATE.WRONG ? pal.wrong : pal.gone, align: "center" }); }
+    q += ww;
+  });
+}
+const fateKeys = (pal, right, wrong, gone) => [[18, (c, x, y) => fateBox(c, pal, x, y - 6, 18, 12, 0), right], [18, (c, x, y) => fateBox(c, pal, x, y - 6, 18, 12, 1), wrong], [18, (c, x, y) => fateBox(c, pal, x, y - 6, 18, 12, 2), gone]];
+function button(ctx, pal, x, y, w, h, s, main) { box(ctx, x, y, w, h, main ? pal.accent : pal.chip, main ? pal.accent : pal.frame, 1.2, 6); T(ctx, s, x + w / 2, y + h / 2 + 0.5, { size: 12, bold: true, color: main ? pal.onHand : pal.ink, align: "center", max: w - 8 }); }
+// 7 The warning
+function dWarn(ctx, pal, D, P, L) {
+  const n = L.narrow, go = !!P.go && D.changed, F = n ? { x: 0, y: L.top, w: L.width, s: 2.82, trunk: 18, row: 53, up: 32 } : { x: 0, y: L.top, w: 452, s: 3.42, trunk: 20, row: 66, up: 41 };
+  const by = new Map(D.plan.list.map(q => [q.e.b + "." + q.e.i, q])), alive = new Map(D.plan.list.filter(q => q.at).map(q => [q.e.b + "." + q.at, q])), of = go ? D.plan.next : D.hedge;
+  const lampState = q => { const br = of[q.e.b - 1]; return !br.twigs.some(t => covers(t, t.lean + ((go ? alive : by).has(q.e.b + "." + t.i) ? P.hand : 0), q.e.lamp)); };
+  const V = drawHedge(ctx, pal, { ...F, hedge: of, ghost: go ? D.hedge : null, lamps: D.plan.list.map(q => ({ b: q.e.b, p: q.e.lamp, free: lampState(q) })), bent: (b, i) => ((go ? alive : by).has(b + "." + i) ? P.hand : null), lost: go ? (b, i) => { const q = by.get(b + "." + i); return q && !q.at ? P.hand : 0; } : null });
+  if (!go) for (const q of D.plan.list) if (q.fate) { const X = V.x0 + q.e.x * F.s, Y = V.line(q.e.b); disc(ctx, X, Y, n ? 7 : 8, null, q.fate === FATE.GONE ? pal.gone : pal.wrong, 2.2, q.fate === FATE.GONE ? null : [3, 2]); if (q.fate === FATE.GONE) crossMark(ctx, X, Y, n ? 4 : 4.5, pal.gone, 2.2); }
+  if (!go && P.ask < 100) for (let b = 1; b <= BRANCHES; b++) { const x = V.x0 + D.plan.next[b - 1].L * F.s, y = V.line(b); seg(ctx, x, y - F.up + 6, x, y + F.row - F.up - 4, pal.gone, 1.6, [5, 3]); }
+  // The question
+  const c = D.plan.c, X = n ? 8 : 462, W = n ? L.width - 16 : 228, Y0 = n ? F.y + F.row * BRANCHES + 7 : L.top + 6, H = n ? 126 : F.row * BRANCHES - 8; let y = Y0 + 8;
+  box(ctx, X, Y0, W, H, pal.chip, pal.frame, 1.2, 8);
+  y = para(ctx, !D.changed ? "No change yet" : go ? "Changed" : "Change the rules?", X + 10, y, W - 20, { size: 13, bold: true, color: pal.ink }) + 1;
+  y = para(ctx, (P.ask === 100 ? "Length as before" : "Length 100% → " + P.ask + "%") + (n ? "; gap " : ". Gap ") + (P.askgap === RULES.gap ? "as before." :  RULES.gap + " → " + P.askgap + " cm."), X + 10, y, W - 20, { size: 12, color: pal.muted }) + 5;
+  if (D.changed && !(c[1] + c[2])) y = para(ctx, "All " + P.edits + " edits " + (go ? "still sit on a twig that needs them." : "would stay on a twig that needs them. Nothing to warn about."), X + 10, y, W - 20, { size: 12.5, color: pal.ink });
+  else if (D.changed) {
+    if (c[2]) y = para(ctx, c[2] + " of " + P.edits + " edits " + (go && n ? (c[2] === 1 ? "is" : "are") + " gone." : go ? (c[2] === 1 ? "is" : "are") + " gone, because " + (c[2] === 1 ? "its twig isn’t" : "their twigs aren’t") + " there any more." : "by hand would be lost."), X + 10, y, W - 20, { size: 12.5, bold: true, color: pal.gone }) + 3;
+    if (c[1]) y = para(ctx, c[1] + " " + (c[1] === 1 ? "edit" : "edits") + (go ? " now " + (c[1] === 1 ? "sits" : "sit") : " would sit") + (n ? " on a wrong twig." : " on a twig that doesn’t need " + (c[1] === 1 ? "it" : "them") + "."), X + 10, y, W - 20, { size: 12.5, bold: true, color: pal.wrong }) + 3;
+    if (!n) {                            // the list, as far as there is room
+      const bad = D.plan.list.filter(q => q.fate), room = Math.max(1, Math.floor((Y0 + H - 42 - y) / 16)), show = bad.length > room ? room - 1 : bad.length; y += 2;
+      bad.slice(0, show).forEach(q => { T(ctx, "Branch " + q.e.b + ", twig " + q.e.i + ": " + (q.fate === FATE.GONE ? "lost" : "wrong twig"), X + 10, y + 7, { size: 12, color: pal.muted }); y += 16; });
+      if (show < bad.length) T(ctx, "and " + (bad.length - show) + " more", X + 10, y + 7, { size: 12, color: pal.muted });
+    }
+  } else y = para(ctx, "Move a slider to propose a change.", X + 10, y, W - 20, { size: 12.5, color: pal.ink });
+  if (D.changed) {
+    const bh = 26, by_ = Y0 + H - bh - 8, bw = (W - 28) / 2;
+    if (go) { button(ctx, pal, X + 10, by_, W - 20, bh, "Take it back", true); D.hits = [{ x: X + 10, y: by_, w: W - 20, h: bh, set: { go: 0 } }]; }
+    else { button(ctx, pal, X + 10, by_, bw, bh, "Leave it", true); button(ctx, pal, X + 18 + bw, by_, bw, bh, "Change it"); D.hits = [{ x: X + 10, y: by_, w: bw, h: bh, set: { ask: RULES.len, askgap: RULES.gap } }, { x: X + 18 + bw, y: by_, w: bw, h: bh, set: { go: 1 } }]; }
+  }
+  // The same count for every length
+  const cy = n ? Y0 + H + 6 : F.y + F.row * BRANCHES + 6, x0 = n ? 34 : 40, w = L.width - x0 - (n ? 8 : 14), bw = w / LENGTHS.length, chartH = n ? 58 : 66;
+  T(ctx, "Edits in trouble at each new length" + (P.askgap === RULES.gap ? "" : ", gap " + P.askgap + " cm"), L.pad, cy + 8, { size: 12, bold: true, color: pal.ink, max: L.width - 2 * L.pad });
+  const base = cy + 20 + chartH, most = P.edits, hh = chartH / most; seg(ctx, x0 - 3, base, x0 + w, base, pal.frame, 1);
+  T(ctx, "0", x0 - 8, base - 4, { size: 11, color: pal.muted, align: "right" }); T(ctx, String(most), x0 - 8, base - chartH + 6, { size: 11, color: pal.muted, align: "right" });
+  D.hits = D.hits || [];
+  LENGTHS.forEach((len, i) => {
+    const q = D.chart[i], bx = x0 + i * bw, on = len === P.ask;
+    if (on) box(ctx, bx, base - chartH - 2, bw, chartH + 2, pal.soft);
+    if (q[2]) fateBox(ctx, pal, bx + 2, base - q[2] * hh, bw - 4, q[2] * hh, 2); if (q[1]) fateBox(ctx, pal, bx + 2, base - (q[2] + q[1]) * hh, bw - 4, q[1] * hh, 1);
+    if (!(q[1] + q[2])) disc(ctx, bx + bw / 2, base - 5, 2, pal.hand);
+    if (on || (n ? (len - 40) % 20 === 0 && Math.abs(len - P.ask) > 10 : (len - 40) % 10 === 0 && Math.abs(len - P.ask) > 5)) T(ctx, len + "%", bx + bw / 2, base + 9, { size: 11, bold: on, color: on ? pal.ink : pal.muted, align: "center" });
+    D.hits.push({ x: bx, y: base - chartH - 2, w: bw, h: chartH + 18, set: { ask: len, go: 0 } });
+  });
+  return keyRow(ctx, pal, L.pad, base + 17, L.width - 2 * L.pad, [[18, (cc, x, yy) => fateBox(cc, pal, x, yy - 6, 18, 12, 2), n ? "lost" : "would be lost"], [18, (cc, x, yy) => fateBox(cc, pal, x, yy - 6, 18, 12, 1), n ? "on a wrong twig" : "would sit on a twig that doesn’t need it"], [6, (cc, x, yy) => disc(cc, x + 3, yy, 2.2, pal.hand), n ? "none" : "all edits stay"]]);
+}
+const WAYS = ["Thrown away with its twig", "Kept, by number", "Kept, by place", "Kept, from the tip"], WAYS_N = ["Thrown away", "By number", "By place", "From the tip"];
+// 8 Many hedges
+function dMany(ctx, pal, D, P, L) {
+  const n = L.narrow, x0 = n ? 98 : 186, w = L.width - x0 - L.pad, bh = n ? 22 : 20, pitch = n ? 28 : 23.5; let y = L.top + 4;
+  y = keyRow(ctx, pal, L.pad, y, L.width - 2 * L.pad, fateKeys(pal, P.aim ? "on the last twig" : "on a twig that needs it", "on another twig", "no twig has it")) + (n ? 6 : 3);
+  const what = [P.size + "% shorter, then long again", P.size + "% longer", "Gap " + P.size + "% smaller: every " + cm(RULES.gap * (1 - P.size / 100))];
+  D.many.forEach((row, c) => {
+    T(ctx, what[c], L.pad, y + 9, { size: 12.5, bold: true, color: pal.ink, max: L.width - 2 * L.pad }); y += 20;
+    row.forEach((v, k) => { T(ctx, n ? WAYS_N[k] : WAYS[k], x0 - 8, y + bh / 2 + 0.5, { size: 11.5, color: pal.muted, align: "right" }); stack(ctx, pal, x0, y, w, bh, v); y += pitch; });
+    y += n ? 10 : 7;
+  });
+  return y;
+}
+// 9 The order of work
+function ruleTile(ctx, pal, x, y, r, kind, v) {      // a dark tile: a bar as long as the new length, or three lines at the new gap
+  box(ctx, x - r, y - r, 2 * r, 2 * r, pal.frame, null, 0, 3);
+  if (kind === "len") { const w = v / 120 * (r - 2.5); seg(ctx, x - r + 2.5, y, x - r + 2.5 + 2 * w, y, pal.bg, 3); }
+  else for (const k of [-1, 0, 1]) seg(ctx, x + k * v / 13 * (r - 3), y - r * 0.55, x + k * v / 13 * (r - 3), y + r * 0.55, pal.bg, 1.8);
+}
+function dOrder(ctx, pal, D, P, L) {
+  const n = L.narrow, w = L.width - 2 * L.pad, high = n ? 28 : 28, r = n ? 10 : 11; let y = L.top + 4;
+  y = keyRow(ctx, pal, L.pad, y, w, [[18, (c, x, yy) => ruleTile(c, pal, x + 9, yy, 8, "len", 80), "new length"], [18, (c, x, yy) => ruleTile(c, pal, x + 9, yy, 8, "gap", 11), "new gap"], [18, (c, x, yy) => fateMark(c, pal, x + 9, yy, 8, 0), n ? "edit, right" : "edit, right in the end"], [18, (c, x, yy) => fateMark(c, pal, x + 9, yy, 8, 1), n ? "edit, other twig" : "edit, on another twig"], [18, (c, x, yy) => fateMark(c, pal, x + 9, yy, 8, 2), "edit, gone"]]) + (n ? 2 : 6);
+  const all = EDITS + P.rounds, per = n ? 12 : 24, cell = w / per;
+  for (const [name, A] of [["Turn by turn", D.mix], ["Rules first, edits by hand last", D.last]]) {
+    const c = tally(A.fates[0]); T(ctx, name, L.pad, y + 9, { size: 12.5, bold: true, color: pal.ink, max: w - 130 }); T(ctx, c[0] + " of " + EDITS + (n ? " right" : " edits are right in the end"), L.width - L.pad, y + 9, { size: 12, bold: true, color: pal.hand, align: "right" }); y += n ? 21 : 23;
+    let k = 0, m = 0; for (const q of A.log) { const cx = L.pad + (k % per + 0.5) * cell, cy = y + r + Math.floor(k / per) * high; if (q.what === "r") ruleTile(ctx, pal, cx, cy, r, q.kind, q.v); else fateMark(ctx, pal, cx, cy, r, A.fates[0][m++]); k++; }
+    y += Math.ceil(all / per) * high + 12;
+  }
+  seg(ctx, L.pad, y, L.width - L.pad, y, pal.line, 1); y += n ? 6 : 10;
+  T(ctx, AFTERNOONS + " afternoons" + (n ? " like these" : " with " + plural(P.rounds, "new rule") + " and " + EDITS + " edits each"), L.pad, y + 9, { size: 12.5, bold: true, color: pal.ink }); y += n ? 22 : 24;
+  const x0 = n ? 116 : 250, bh = n ? 23 : 24, pitch = n ? 31 : 31;
+  D.sum.mixed.forEach((v, k) => { T(ctx, n ? WAYS_N[k] : "Turn by turn, " + wayNames[k], x0 - 8, y + bh / 2 + 0.5, { size: 11.5, bold: k === P.way, color: k === P.way ? pal.ink : pal.muted, align: "right" }); stack(ctx, pal, x0, y, L.width - L.pad - x0, bh, v); y += pitch; });
+  T(ctx, n ? "Rules first" : "Rules first, any of the four ways", x0 - 8, y + bh / 2 + 0.5, { size: 11.5, color: pal.muted, align: "right" }); stack(ctx, pal, x0, y, L.width - L.pad - x0, bh, D.sum.last[P.way]);
+  return y + pitch;
+}
+function fateMark(ctx, pal, x, y, r, k) {
+  if (k === FATE.RIGHT) { disc(ctx, x, y, r, pal.hand); seg(ctx, x - r * 0.45, y + r * 0.05, x - r * 0.1, y + r * 0.42, pal.onHand, 2); seg(ctx, x - r * 0.1, y + r * 0.42, x + r * 0.48, y - r * 0.38, pal.onHand, 2); }
+  else if (k === FATE.WRONG) { disc(ctx, x, y, r, pal.wrongSoft, pal.wrong, 1.6); seg(ctx, x - r * 0.5, y, x + r * 0.5, y, pal.wrong, 2.4); }
+  else { disc(ctx, x, y, r, pal.bg, pal.gone, 1.6, [3, 2]); crossMark(ctx, x, y, r * 0.42, pal.gone, 2); }
+}
+const DRAW = [dRules, dHand, dTop, dGone, dBack, dCloser, dWarn, dMany, dOrder];
+let hits = null;
+function draw(canvas, P) {
+  const t1 = performance.now(), pal = palette(), L = P.narrow ? { narrow: true, width: 372, pad: 10, top: 26 } : { narrow: false, width: 700, pad: 14, top: 26 }, s = P.step, D = derive(P);
+  const what = ["The hedge as its rules grow it", "One edit by hand", "Branch " + P.b + ": a new rule for all twigs", "All branches at " + P.cut + "% of their length", "Branch " + P.b + ": " + P.cut + "%, then " + P.back + "%", "Branch " + P.b + ": a new gap", "A change, tried out before it is made", num(MANY * BRANCHES) + " edits in " + MANY + " hedges", "One afternoon, two orders of work"][s];
+  const go = ctx => {
+    if (labels) labels.length = 0; D.hits = null;
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    T(ctx, what, L.pad, 13, { size: 12, bold: true, color: pal.ink, max: L.width - 2 * L.pad - 78 });
+    T(ctx, "step " + (s + 1) + " of " + N_STEPS, L.width - L.pad, 13, { size: 12, color: pal.muted, align: "right" });
+    return DRAW[s](ctx, pal, D, P, L);
+  };
+  canvas.width = L.width; canvas.height = P.narrow ? 1200 : WIDE_H;
+  const bottom = go(canvas.getContext("2d"));
+  if (P.narrow) { canvas.height = Math.ceil(clamp(bottom + 8, NARROW_H, 1200)); go(canvas.getContext("2d")); }   // equally high at every step
+  hits = D.hits || null;
+  return { D, ms: performance.now() - t1, bottom };
+}
+
+// ---------------------------------------------------------------------------
+// The steps: the short name, the title, the text and the caption. They follow the settings, so they are functions.
+// ---------------------------------------------------------------------------
+const ofTwigs = br => plural(br.twigs.length, "twig");
+const tail = over => (over.length ? "covered by " + twigWord(over) : "free");
+const bothWays = (p, q) => (tail(p) === tail(q) ? tail(p) + " in both ways" : tail(p) + " in the first way and " + tail(q) + " in the second");
+const STEPS = [
+  ["Rules", () => "Every twig comes from a rule",
+    (P, D) => "Four flat branches grow along a wall, and rules say how long they are, how far apart their twigs stand and how far every twig leans. Chance adds a little to the lengths and the leans: twig " + D.t + " of branch " + P.b + " gets " + deg(P.lean) + " from the rule and " + signed(D.tw.own) + " by chance. " + (D.plain.length ? "The lamp on the wall there is covered by " + twigWord(D.plain) + ". " : "With this rule, the lamp on the wall there is free. ") + "Click on another twig to hang the lamp behind it.",
+    (P, D) => (D.plain.length ? "The lamp at branch " + P.b + " is covered by " + twigWord(D.plain) + "." : "With this rule, the lamp is free.")],
+  ["By hand", () => "One twig bent by hand: the tool keeps the difference",
+    (P, D) => "No rule knows about the lamp, so somebody bends this one twig aside. The tool stores only the difference, " + signed(P.hand) + ", and adds it to whatever the rules give: " + deg(D.tw.lean) + " + " + P.hand + "° = " + deg(D.bent) + ". That is how the manual describes an edit to a single part. The lamp is now " + tail(D.after) + ".",
+    (P, D) => "Stored: " + signed(P.hand) + " for twig " + D.t + " of branch " + P.b + ". The lamp is " + tail(D.after) + "."],
+  ["On top", (P, D) => (P.lean2 === P.lean ? "The rule and the edit add up" : "New rule for all twigs, and the edit stays on top"),
+    (P, D) => (P.lean2 === P.lean ? "The new rule is the same as the old one, so nothing moves; drag “New lean” to change it for all twigs. With the difference kept, as in the manual, the edited twig follows every new rule and stays " + P.hand + "° away from it. " : "The rule for all twigs goes from " + deg(P.lean) + " to " + deg(P.lean2) + ". With the difference kept, as in the manual, the edited twig turns with the others to " + deg(D.sum) + " and stays " + P.hand + "° away from the rule. ") + "A tool that keeps the finished value instead (this page’s comparison) leaves it at " + deg(D.value) + ", and no later rule reaches its lean. Neither knows about the lamp: it is " + bothWays(D.overSum, D.overValue) + ".",
+    (P, D) => (P.lean2 === P.lean ? "Drag “New lean” to change the rule for all twigs." : "Twig " + D.t + " goes to " + deg(D.sum) + " with the difference kept, and stays at " + deg(D.value) + " with the value kept.")],
+  ["Gone", (P, D) => (D.at ? (P.cut === 100 ? "Nothing cut, and twig " + D.t + " is there" : P.fixed ? "Always the same number: twig " + D.t + " is still there" : "Shorter, but twig " + D.t + " is still there") : "A shorter branch: no twig " + D.t + ", so no edit"),
+    (P, D) => (P.cut === 100 ? "The rule still gives every branch its full length; drag “Length” to shorten them all. " : "The rule for the length now gives every branch " + P.cut + "% of what it had. ")
+      + (P.fixed ? "Here a branch always gets the same number of twigs, so twig " + D.t + " and its edit stay" + (P.cut === 100 ? " at any length. " : ". But it now stands " + cm(D.sb.twigs[D.t - 1].x) + " from the trunk instead of " + cm(D.note.x) + ", and the lamp is " + tail(D.overNow) + ". ") + "The manual has such a mode and advises to use it “sparingly”, because it doesn’t adapt to the size of the parent."
+        : D.at ? "Branch " + P.b + (P.cut === 100 ? " has all of its " : " still has ") + ofTwigs(D.sb) + ", twig " + D.t + " is one of them, and its edit is safe."
+        : "A shorter branch gets fewer twigs, " + D.sb.twigs.length + " instead of " + D.br.twigs.length + " on branch " + P.b + ", so twig " + D.t + " isn’t grown and its edit has nothing to hold on to. The manual warns of this very chain: another length, another number of children, and the edited one may be gone. " + (D.overNow.length ? "The lamp is " + tail(D.overNow) + "." : "The lamp is free all the same, so nothing looks wrong yet.")),
+    (P, D) => (D.at ? "Branch " + P.b + " has " + ofTwigs(D.sb) + ", so twig " + D.t + " and its edit are still there." : "Branch " + P.b + " has only " + ofTwigs(D.sb) + " now, so there is nothing left to bend.")],
+  ["Back", (P, D) => (D.mid ? (D.at[1] ? "The twig never went, so every way keeps the edit" : "Now the second length is too short for twig " + D.t) : D.at[1] ? "The branch is long again: does the edit come back?" : "Not long enough: no way brings the edit back"),
+    (P, D) => {
+      const goes = P.back === 100 ? "gets its old length back" : "goes to " + P.back + "%", keyed = "by number (“twig " + D.t + "”) as well as by place (“" + cm(D.note.x) + " from the trunk”)";
+      return (D.mid ? "At " + P.cut + "%, branch " + P.b + " still has twig " + D.t + ". " + (D.at[1] ? "So the edit is never without its twig, and all three ways keep it when the branch " + goes + ". " : "It goes when the branch " + goes + ", and then no way has a twig for the edit. ")
+        : D.at[1] ? "Now the branch " + goes + ", and twig " + D.t + " grows again. An edit that was thrown away with its twig stays away, and the lamp is " + tail(D.overs[0]) + ". An edit kept in a list outside the hedge finds its twig, " + keyed + ". "
+        : "Now the branch " + goes + ", but with " + ofTwigs(D.lb) + " there is still no twig " + D.t + ". An edit that was thrown away is lost for good. One kept in a list waits there for its twig, " + keyed + ". ")
+        + "The manual says that an edit is lost with its part, but not whether it comes back; the three ways are this page’s own.";
+    },
+    (P, D) => (D.mid && D.at[1] ? "Make the first length shorter, until twig " + D.t + " is gone." : D.at[1] ? "Thrown away, it stays away. In a list, by number or by place, it finds its twig again." : "There is no twig " + D.t + ". Make the second length longer.")],
+  ["Which one?", (P, D) => (P.gap2 === RULES.gap ? "The same gap: number and place agree" : "The gap changes: which twig is “twig " + D.t + "” now?"),
+    (P, D) => {
+      const [a, b] = D.at, X = k => cm(D.nb.twigs[k - 1].x);
+      if (P.gap2 === RULES.gap) return "With the old gap of " + RULES.gap + " cm, twig " + D.t + " stands where it always stood, so its number and its place mean the same twig. Drag “New gap” to pull them apart.";
+      return "Now a twig grows every " + P.gap2 + " cm instead of every " + RULES.gap + " cm. " + (a ? "By number the bend stays with twig " + a + (D.t === 1 ? ", which never moves" : ", now " + X(a) + " from the trunk instead of " + cm(D.note.x)) : "By number the edit finds nothing, because there is no twig " + D.t) + "; " + (b ? "by place it goes to twig " + b + ", the one nearest to the old place. " : "by place it finds nothing, because no twig stands within half a gap of the old place. ")
+        + "The lamp is " + bothWays(D.overs[0], D.overs[1]) + ". " + "An edit made for the lamp belongs to a place, and one made because twig " + D.t + " itself leans too far belongs to its number; the tool can’t know which, and the manual doesn’t say how its program finds a part again.";
+    },
+    (P, D) => { const [a, b] = D.at; return P.gap2 === RULES.gap ? "Drag “New gap” to pull number and place apart." : a === b ? (a ? "Both ways mean twig " + a + " here." : "Neither way finds a twig here.") : "By number " + (a ? "it is twig " + a : "there is no such twig") + ", by place " + (b ? "twig " + b : "there is none") + "."; }],
+  ["Warning", (P, D) => { const c = D.plan.c, k = c[1] + c[2]; return !D.changed ? "A warning needs a change" : P.go ? (k ? "Changed anyway: " + (c[2] ? plural(c[2], "edit") + " gone" : plural(c[1], "edit") + " on a wrong twig") : "Changed, and every edit is still right") : k ? "Before the change: count what it would cost" : "Before the change: nothing to warn about"; },
+    (P, D) => {
+      const c = D.plan.c, n = P.edits, wrong = c[1] + (c[1] === 1 ? " edit" : " edits") + (P.go ? (c[1] === 1 ? " now sits" : " now sit") : " would sit") + " on a twig that doesn’t need " + (c[1] === 1 ? "it" : "them");
+      return "Before it makes a change, a tool can grow the new hedge out of sight and count the edits that would suffer. " + (!D.changed ? "No change is proposed yet; move a slider. "
+        : c[2] ? "Here " + c[2] + " of " + n + (P.go ? (c[2] === 1 ? " is" : " are") + " gone" : " would be lost") + (c[1] ? ", and " + wrong : "") + (P.go ? "; “Take it back” undoes the change. " : ", so it says so and waits. ")
+        : c[1] ? "Here none " + (P.go ? "is" : "would be") + " lost, so a warning that counts only losses would stay silent, although " + wrong + ". "
+        : "Here all " + n + " stay right, so there is nothing to ask. ")
+        + "The manual has a warning of this kind as a setting, and where possible the change waits until you allow it; the count and the chart are this page’s own. The price: the hedge is grown once more, and with " + plural(n, "edit") + ", " + D.alarms + " of the " + LENGTHS.length + " lengths in the chart set the question off.";
+    },
+    (P, D) => { const c = D.plan.c, n = P.edits; return !D.changed ? "Move a slider to propose a change." : P.go ? (c[2] ? c[2] + " of " + n + " edits went with their twigs." : "All " + n + " edits still have a twig" + (c[1] ? ", but " + c[1] + " on a wrong one." : ".")) : c[2] ? c[2] + " of " + n + " edits would be lost, so the tool asks first." : c[1] ? "None would be lost, but " + c[1] + " of " + n + " would sit on a wrong twig." : "All " + n + " edits would stay right."; }],
+  ["Many", (P) => (P.aim ? "Edits meant for the end of a branch" : "Edits meant for a spot on the wall"),
+    (P, D) => {
+      const m = D.many, q = (c, w, k) => share(m[c][w], k), names = ["thrown away with its twig", "by number", "by place", "from the tip"], full = [0, 1, 2, 3].filter(w => m.every(r => !r[w][1] && !r[w][2])), all = full.length ? "Only one way is right after all three changes: " + names[full[0]] : "No way is right after all three changes";
+      return P.aim ? "Now the last twig of each branch is bent, so that the end hangs down, and an edit is right only on the last twig. After longer branches that holds for " + q(1, 1, 0) + " of the edits kept by number, " + q(1, 2, 0) + " by place and " + q(1, 3, 0) + " counted from the tip. " + all + ". So the way to keep an edit depends on what it was made for, and only the person who made it knows that."
+        : "In " + MANY + " hedges, one twig on each branch is bent to free a lamp, and then the rules change in one of three ways. Shorter and long again costs " + q(0, 0, 2) + " of the edits that are thrown away with their twigs, and " + q(0, 1, 2) + " of those in a list. With a smaller gap, " + q(2, 1, 1) + " by number end up on a twig that doesn’t need them, and " + q(2, 2, 1) + " by place" + (m[2][2][1] ? ", because the nearest twig doesn’t always cross the lamp. " : ". ") + all + "; the fourth, counting from the tip, is there for edits meant for the end of a branch.";
+    },
+    (P, D) => { const m = D.many; return "On the right twig after the smaller gap: " + share(m[2][1], 0) + " by number, " + share(m[2][2], 0) + " by place, " + share(m[2][3], 0) + " from the tip."; }],
+  ["Order", () => "Rules first, edits by hand last",
+    (P, D) => {
+      const v = D.sum.mixed[P.way], l = D.sum.last[P.way], name = ["thrown away with their twigs", "kept by number", "kept by place", "counted from the tip"][P.way];
+      return "The manual’s own advice needs no list: use edits by hand “only as finishing touches”, once most of the structure is in place. If " + plural(P.rounds, "new rule") + " and " + EDITS + " edits take turns, " + share(v, 0) + " of the edits are still right in the end, over " + AFTERNOONS + " afternoons with edits " + name + "; the others are gone or sit on a twig that doesn’t need them. If the rules all come first, " + share(l, 0) + " are right, simply because nothing changes after them. The price is that nobody can polish a single twig before that.";
+    },
+    (P, D) => "Edits still right in the end: " + share(D.sum.mixed[P.way], 0) + " if they take turns with the rules, " + share(D.sum.last[P.way], 0) + " if they come last."],
+];
+
+// ---------------------------------------------------------------------------
+// Side panel: legend and inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 44; c.height = 44; c.style.width = "22px"; c.style.height = "22px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2); draw_(ctx, pal); li.append(c, el("span", text));
+  return li;
+}
+const wayNames = ["thrown away", "by number", "by place", "from the tip"];
+function renderSide(D) {
+  const box_ = $("side"), s = D.s, P = state;
+  box_.textContent = ""; box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend"), add = (fn, text) => lg.append(legendItem(fn, text)), key = (name, text) => add((c, p) => { const k = KEY[name](p); k[1](c, 11 - k[0] / 2, 11); }, text), fate = (k, text) => add((c, p) => fateBox(c, p, 2, 5, 18, 12, k), text);
+  if (s <= Q_.WARN) { key("free", "A lamp that shines freely"); key("covered", "A lamp behind a twig"); }
+  if (s !== Q_.RULES && s <= Q_.WARN) key("hand", "A twig bent by hand");
+  if (s === Q_.HAND || s === Q_.TOP) key("rule", "Where the rules put it");
+  if ((s === Q_.GONE && !D.at) || (s === Q_.BACK && !D.mid) || (s === Q_.WARN && P.go)) key("gone", "An edited twig that isn’t there any more");
+  if (s === Q_.WARN && !P.go) { add((c, p) => { disc(c, 11, 11, 8, null, p.gone, 2.2); crossMark(c, 11, 11, 4.5, p.gone, 2.2); }, "This edit would be lost"); add((c, p) => disc(c, 11, 11, 8, null, p.wrong, 2.2, [3, 2]), "This edit would sit on a wrong twig"); add((c, p) => seg(c, 11, 1, 11, 21, p.gone, 1.6, [5, 3]), "New end of a branch"); }
+  if (s >= Q_.WARN) { if (s > Q_.WARN) fate(0, "Edits on a twig that needs them"); fate(1, "Edits on another twig"); fate(2, "Edits without a twig"); }
+  if (s === Q_.ORDER) { add((c, p) => ruleTile(c, p, 11, 11, 9, "len", 80), "A new length, as long as the bar"); add((c, p) => ruleTile(c, p, 11, 11, 9, "gap", 11), "A new gap, as wide as between the lines"); for (let k = 0; k < 3; k++) add((c, p) => fateMark(c, p, 11, 11, 9, k), ["An edit, right in the end", "An edit, on another twig", "An edit, gone"][k]); }
+  box_.append(lg);
+  const p = t => box_.append(el("p", t));
+  if (s <= Q_.GONE) p("A branch or twig is counted as covering the lamp if its stem crosses it; leaves don’t count. Twigs are counted from the trunk, branches from the ground.");
+  if (s === Q_.BACK || s === Q_.CLOSER) p("The numbers under a branch count its twigs from the trunk.");
+  if (s >= Q_.WARN) p("A lamp is covered if the stem of a twig crosses it. A twig “needs” the bend if it would cover the lamp without it" + (s === Q_.MANY && P.aim ? ", or here, if it is the last of its branch" : "") + ".");
+  if (s === Q_.WARN) p("In this step edits are thrown away with their twigs. Click on a bar to propose its length.");
+  if (!P.inside) return;
+  box_.append(el("h3", "Inside"));
+  const branches = h => h.map(br => br.b + ": " + br.L + " cm, " + ofTwigs(br)).join("; ") + ".";
+  if (s <= Q_.GONE) p("Branches: " + branches(s === Q_.GONE ? D.short : D.hedge));
+  if (s <= Q_.CLOSER) {
+    const br = s === Q_.TOP ? D.next : s === Q_.GONE ? D.sb : s === Q_.BACK ? D.lb : s === Q_.CLOSER ? D.nb : D.br;
+    p("Twigs of branch " + P.b + ", place and lean by the rules: " + br.twigs.map(t => t.i + ": " + cm(t.x) + ", " + deg(t.lean)).join("; ") + ".");
+    if (s) p("The list of edits: branch " + P.b + ", twig " + D.t + " (" + cm(D.note.x) + " from the trunk, " + (D.note.back ? D.note.back + " before the last" : "the last one") + "): " + signed(P.hand) + ".");
+  } else if (s === Q_.WARN) {
+    p("Every edit and what this change does to it: " + D.plan.list.map(q => "branch " + q.e.b + ", twig " + q.e.i + ": " + ["stays right", "on twig " + q.at + ", which doesn’t need it", "lost"][q.fate]).join("; ") + ".");
+    p("The same change with a list outside the hedge (right / on another twig / without a twig): " + D.others.map((c, k) => wayNames[k + 1] + " " + c.join(" / ")).join("; ") + ".");
+  } else if (s === Q_.MANY) CHANGES.forEach(([name], c) => p(name + " (right / other twig / gone), of " + num(MANY * BRANCHES) + ": " + D.many[c].map((v, k) => wayNames[k] + " " + v.map(num).join(" / ")).join("; ") + "."));
+  else {
+    for (const [name, A] of [["Turn by turn", D.mix], ["Rules first", D.last]]) { let m = 0; p(name + ": " + A.log.map(q => (q.what === "r" ? (q.kind === "len" ? "length " + q.v + "%" : "gap " + q.v + " cm") : "edit " + q.note.b + "." + q.note.i + " (" + ["right", "other twig", "gone"][A.fates[0][m++]] + ")")).join(", ") + "."); }
+    p("“2.8” is twig 8 of branch 2, counted at the time of the edit. Over all afternoons, turn by turn (right / other twig / gone): " + D.sum.mixed.map((v, k) => wayNames[k] + " " + v.map(num).join(" / ")).join("; ") + ".");
+  }
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+// Lowest, highest and step of every number
+const SLIDERS = { lean: [-30, 45, 5], vary: [0, 20, 1], hand: [30, 130, 5], b: [1, BRANCHES, 1], t: [1, 12, 1], lean2: [-30, 60, 5], cut: [40, 100, 5], back: [60, 120, 5], gap2: [5, 18, 1], edits: [2, 16, 1], ask: [40, 120, 5], askgap: [6, 16, 1], size: [10, 50, 5], rounds: [1, 12, 1] };
+const SELECTS = { aim: [0, 1, 1], way: [0, 3, 1] };
+const FLAGS = ["fixed", "go"];
+const KEYS_ = { ...SLIDERS, ...SELECTS, fixed: [0, 1, 1], go: [0, 1, 1] };
+const snap = (v, [lo, hi, st]) => +clamp(Math.round((v - lo) / st) * st + lo, lo, hi).toFixed(4);
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, r) => { const v = parseFloat(q.get(k)); return Number.isFinite(v) ? snap(v, r) : DEFAULTS[k]; };
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = N_STEPS - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, N_STEPS), b = clamp(parseInt(m[2], 10), 1, N_STEPS);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(numq("step", [1, N_STEPS, 1]) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  for (const k of Object.keys(KEYS_)) state[k] = numq(k, KEYS_[k]);
+  state.inside = q.get("inside") === "1";
+}
+// Only what differs from the defaults goes into the address, after the seed and the step.
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1 });
+  for (const k of Object.keys(KEYS_)) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]);
+  if (state.inside) q.set("inside", 1);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  STEPS.forEach(([short], i) => {
+    const b = el("button", (i + 1) + ". " + short); b.type = "button"; b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); }); $("steps").appendChild(b);
+  });
+  [["a spot on the wall", 0], ["the end of the branch", 1]].forEach(([name, v]) => { const o = el("option", name); o.value = v; $("aim").appendChild(o); });
+  wayNames.forEach((name, v) => { const o = el("option", name); o.value = v; $("way").appendChild(o); });
+}
+
+// ---------------------------------------------------------------------------
+// The compact embedded layout: the picture, the steps, a caption, two controls, "More" and the credit.
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["lean", "vary"], ["hand", "t"], ["lean2", "hand"], ["cut", "fixed"], ["cut", "back"], ["gap2", "t"], ["ask", "askgap"], ["aim", "size"], ["rounds", "way"]];
+const CREDIT = ["SpeedTree Modeler", " 10 manual, Unity", ""];      // the middle part is left out at phone widths
+const LAY = { order: [], placed: -1 };
+const holder = id => $(id).closest("label");
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm">' + CREDIT[1] + "</span>" + CREDIT[2];
+  credit.textContent = "";
+  credit.append("After ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - (innerWidth < 377 ? 3.5 : innerWidth < 561 ? 5.5 : 9.5);
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncCaption(D) {
+  if (!state.embed) return;
+  const cap_ = $("ccap"), t = STEPS[state.step][1](state, D);
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + t + (/[?.]$/.test(t) ? "" : ".")), " " + STEPS[state.step][3](state, D));
+}
+function syncLayout() {
+  if (!state.embed) return;
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(holder);
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryFor = "";
+function drawGallery() {                         // eight more hedges with the change of step 7, one at a time
+  const box_ = $("gallery"), key = [state.seed, state.edits, state.ask, state.askgap, state.hand, state.vary, themeName()].join("|");
+  if (key === galleryFor) return;
+  galleryFor = key; box_.textContent = "";
+  const next = i => {
+    if (i > 8 || key !== galleryFor) return;
+    const name = state.seed.slice(0, 36) + "-" + i, D = derive({ ...state, seed: name, step: Q_.WARN }), b = el("button"), cv = el("canvas"), ctx = cv.getContext("2d"), pal = palette(), c = D.plan.c, by = new Map(D.plan.list.filter(q => q.at).map(q => [q.e.b + "." + q.at, 1])), dead = new Set(D.plan.list.filter(q => !q.at).map(q => q.e.b + "." + q.e.i));
+    b.type = "button"; cv.width = 440; cv.height = 300; cv.style.width = "100%"; ctx.scale(2, 2);
+    drawHedge(ctx, pal, { x: 0, y: 0, w: 220, s: 1.62, trunk: 12, row: 37.5, up: 21, hedge: D.plan.next, ghost: D.hedge, lamps: [], bent: (bb, t) => (by.has(bb + "." + t) ? state.hand : null), lost: (bb, t) => (dead.has(bb + "." + t) ? state.hand : 0) });
+    const label = c[2] + " of " + state.edits + " lost" + (c[1] ? ", " + c[1] + " on a wrong twig" : "");
+    b.setAttribute("aria-label", "Open hedge " + name + ": " + label);
+    b.append(cv, el("span", "“" + name + "” · " + label));
+    b.addEventListener("click", () => { state.seed = name; state.step = clamp(Q_.WARN, state.lo, state.hi); update(); window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); });
+    box_.appendChild(b); galleryTimer = setTimeout(next, 20, i + 1);
+  };
+  next(1);
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+const pc = v => v + "%", gapCm = v => v + " cm";
+const OUT = { lean: deg, vary: v => "±" + v + "°", hand: signed, b: String, t: String, lean2: deg, cut: pc, back: pc, gap2: gapCm, edits: String, ask: pc, askgap: gapCm, size: pc, rounds: String };
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow(); document.body.classList.toggle("narrow", state.narrow);
+  const { D, ms, bottom } = draw(view, state), s = state.step, title_ = STEPS[s][1](state, D);
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + N_STEPS + ": " + title_;
+  $("stepText").textContent = STEPS[s][2](state, D);
+  renderSide(D);
+  $("budget").textContent = "Seed “" + state.seed + "”"; $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncCaption(D);
+  view.setAttribute("aria-label", STEPS[s][3](state, D) + " " + [
+    "Four branches with twigs on a wall, a lamp behind one twig, and a label with the numbers of its lean",
+    "The same hedge with one twig bent down, and a dashed line where the rules had put it",
+    "One branch three times: before the new rule, with the difference kept, and with the finished value kept",
+    "The four branches at their new length, with dashed outlines where they were cut",
+    "One branch five times: at first, shorter, and long again in three ways",
+    "One branch three times: with the old gap, and with the new gap by number and by place",
+    "The hedge with several bent twigs, a box with the question of the tool, and a bar chart of the edits in trouble at each length",
+    "Three groups of four bars, each split into right, on another twig, and gone",
+    "Two rows of marks for new rules and edits, and five bars split into right, on another twig, and gone",
+  ][s] + ". Step " + (s + 1) + ": " + title_);
+  [...$("steps").children].forEach((b, i) => { b.setAttribute("aria-pressed", String(i === s)); b.hidden = i < state.lo || i > state.hi; });
+  $("prev").disabled = s <= state.lo; $("next").disabled = s >= state.hi;
+  if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  for (const k of Object.keys(SLIDERS)) { $(k).value = state[k]; $(k + "Out").textContent = OUT[k](state[k]); }
+  for (const k of Object.keys(SELECTS)) $(k).value = String(state[k]);
+  for (const k of FLAGS) $(k).checked = !!state[k];
+  $("t").max = twigsAt(state, state.b); $("t").value = Math.min(state.t, twigsAt(state, state.b)); $("tOut").textContent = $("t").value;
+  $("inside").checked = state.inside;
+  view.style.cursor = hits ? "pointer" : "";
+  syncLayout(); writeHash();
+  window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: ++renderCount, bottom, ms };
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 150);
+}
+
+function bind() {
+  const go = d => { state.step = clamp(state.step + d, state.lo, state.hi); update(); };
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  const setSeed = text => { state.seed = text; update(); };
+  $("reroll").addEventListener("click", () => {
+    // A new seed name. Only this choice isn't seeded.
+    const words = ["amber", "birch", "cobalt", "dune", "elm", "fjord", "garnet", "harbor", "indigo", "juniper", "kelp", "lumen", "maple", "nectar", "onyx", "pebble", "quartz", "raven", "sable", "tundra"];
+    const r = crypto.getRandomValues(new Uint32Array(2));
+    setSeed(words[r[0] % words.length] + "-" + (r[1] % 1000));
+  });
+  $("seed").addEventListener("change", e => { setSeed(e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  for (const id of Object.keys(SLIDERS)) $(id).addEventListener("input", e => { state[id] = snap(parseFloat(e.target.value), SLIDERS[id]); if (id === "ask" || id === "askgap" || id === "edits") state.go = 0; update(); });
+  for (const id of Object.keys(SELECTS)) $(id).addEventListener("change", e => { state[id] = snap(parseInt(e.target.value, 10) || 0, SELECTS[id]); update(); });
+  for (const id of FLAGS) $(id).addEventListener("change", e => { state[id] = e.target.checked ? 1 : 0; update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  view.addEventListener("click", e => {
+    if (!hits) return;
+    const r = view.getBoundingClientRect(), f = view.width / r.width, x = (e.clientX - r.left) * f, y = (e.clientY - r.top) * f, h = hits.find(q => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h);
+    if (h) { Object.assign(state, h.set); update(); }
+  });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this hedge"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select") || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

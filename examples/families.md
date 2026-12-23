@@ -77,6 +77,7 @@ flowchart LR
     g_borderlands["Borderlands<br/>2009"]
     g_borderlands_2["Borderlands 2<br/>2012"]
     g_path_of_exile["Path of Exile<br/>2013"]
+    g_chasm["Chasm<br/>2018"]
     g_borderlands_3["Borderlands 3<br/>2019"]
     g_path_of_exile_2["Path of Exile 2<br/>2024"]
     g_borderlands_4["Borderlands 4<br/>2025"]
@@ -221,6 +222,7 @@ flowchart LR
   g_shadow_of_mordor -->|sequel| g_shadow_of_war
   g_ftl -->|influence| g_slay_the_spire
   g_civilization_v -->|remake| g_unciv
+  g_diablo -->|influence| g_chasm
   g_minecraft -->|influence| g_deep_rock_galactic
   g_slay_the_spire -->|influence| g_hades
   g_ftl -->|influence| g_into_the_breach
@@ -250,7 +252,7 @@ flowchart LR
   g_civilization_vi -->|sequel| g_civilization_vii
   g_evolved_virtual_creatures -->|based on| g_lit_creature_forge
   classDef page stroke-width:3px
-  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_oolite,g_elite_dangerous,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_minecraft,g_deep_rock_galactic,g_left_4_dead,g_left_4_dead_2,g_ultima_online,g_star_wars_galaxies,g_path_of_exile,g_shadow_of_mordor,g_rogue_legacy,g_watch_dogs_legion,g_into_the_breach,g_darkest_dungeon,g_wildermyth,g_balatro,g_vampire_survivors,g_brotato,g_hades,g_risk_of_rain_2,g_openttd,g_cube_world,g_veloren,g_cataclysm_dda,g_civilization,g_freeciv,g_luanti,g_vintage_story,g_crafter,g_oasis,g_obsidian,g_shattered_pixel_dungeon,g_age_of_empires_ii,g_0_ad,g_openxcom,g_xcom_2,g_unciv,g_tales_of_maj_eyal,g_rift_wizard,g_star_control_ii,g_worm_run,g_pioneer,g_barotrauma,g_facade,g_versu,g_evolved_virtual_creatures,g_evolution page
+  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_oolite,g_elite_dangerous,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_minecraft,g_deep_rock_galactic,g_left_4_dead,g_left_4_dead_2,g_ultima_online,g_star_wars_galaxies,g_path_of_exile,g_shadow_of_mordor,g_rogue_legacy,g_watch_dogs_legion,g_into_the_breach,g_darkest_dungeon,g_wildermyth,g_balatro,g_vampire_survivors,g_brotato,g_hades,g_risk_of_rain_2,g_openttd,g_cube_world,g_veloren,g_cataclysm_dda,g_civilization,g_freeciv,g_luanti,g_vintage_story,g_crafter,g_oasis,g_obsidian,g_shattered_pixel_dungeon,g_age_of_empires_ii,g_0_ad,g_openxcom,g_xcom_2,g_unciv,g_tales_of_maj_eyal,g_rift_wizard,g_star_control_ii,g_worm_run,g_pioneer,g_barotrauma,g_facade,g_versu,g_evolved_virtual_creatures,g_evolution,g_chasm page
 ```
 
 <!-- /lineage-tree -->
@@ -268,7 +270,7 @@ flowchart LR
 | Evolved Virtual Creatures's family | 3 | 1994 to 2026 | [Family](evolved-virtual-creatures/README.md#family) |
 | UFO: Enemy Unknown (X-COM: UFO Defense)'s family | 5 | 1994 to 2016 | [Family](openxcom/README.md#family) |
 | Transport Tycoon Deluxe's family | 2 | 1995 to 2004 | [Family](openttd/README.md#family) |
-| Diablo's family | 8 | 1996 to 2025 | [Diablo's family](diablo/README.md#diablos-family) |
+| Diablo's family | 9 | 1996 to 2025 | [Diablo's family](diablo/README.md#diablos-family) |
 | Ultima Online's family | 2 | 1997 to 2003 | [Family](ultima-online/README.md#family) |
 | Age of Empires II's family | 3 | 1999 to 2010 | [Family](0-ad/README.md#family) |
 | Façade's family | 2 | 2005 to 2013 | [Family](versu/README.md#family) |
