@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "knotwords": "lucide/whole-word",
     "luna-abyss": "lucide/moon",
     "the-big-forest": "lucide/panda",
     "loop-hero": "lucide/repeat",
