@@ -50,6 +50,14 @@ Space Engineers skips work by block instead. Each asteroid is two filled and two
 
 </div>
 
+The list of rules can also change while the game runs. In [Star Wars Galaxies](../examples/star-wars-galaxies/README.md) the ground of each planet was a stack of rules, many of them with an area, and a rule could be attached to an object. A camp on a cliff made its own little ledge, and when the camp was deleted, its rule went with it and the cliff was as before. The price is that every point has to check every rule: hundreds of them slowed the calculation down, so the artists had a budget ([Koster, SWG's Dynamic World](https://www.raphkoster.com/2015/04/20/swgs-dynamic-world/)). The demo below does this with an island, rules and numbers of its own.
+
+<div class="demo" data-demo="land-from-rules" data-step="8" data-steps="7-9" markdown>
+
+[Interactive demo: a land from a stack of rules, steps 7 to 9](../demos/land-from-rules.html#step=8&steps=7-9)
+
+</div>
+
 Minecraft's set of functions changes between versions. Java Edition 26.3 (September 2026) replaced `y_clamped_gradient` with `gradient`, renamed `cache_once` to `cache`, removed `cache_2d`, `flat_cache` and `shifted_noise` (the `noise` function gained shift fields instead), and switched evaluation to single precision. Java Edition 26.4, in pre-release now, replaces `interpolated` with `upscale` and adds `domain_warp`. `range_choice` and `spline` remain ([Minecraft Wiki, Density function](https://minecraft.wiki/w/Density_function)).
 
 The demo below builds an overworld in the manner of Minecraft from one density function: splines that turn climate noises into a height offset and a factor, a height bias plus 3D noise, solid wherever the density is above zero, and caves as more terms of the same function.
