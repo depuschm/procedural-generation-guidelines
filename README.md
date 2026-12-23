@@ -147,6 +147,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [Dome Keeper](examples/dome-keeper/README.md) | A new mine for every run, waves of monsters drawn from a budget, and four years of patch notes on tuning both |
 |  | [Loop Hero: the game draws the road, the player builds the level](examples/loop-hero/README.md) | A random closed road in the dark, tiles that the player lays and that change one another, rules that answer the players' favourite tricks, and what runs of fair chance make people believe |
 |  | [Delver](examples/delver/README.md) | Floors of hand-made chunks placed by matching exits, with generated rooms in the same slots, from open-source engine code |
+|  | [Eldritch: special rooms first, then a maze around them](examples/eldritch/README.md) | A small maze in three dimensions that grows around the entrance, the exit and the shops, hand-made rooms counted by simulation, and what happened when later games asked for more order |
 |  | [Balatro](examples/balatro/README.md) | A seed that players can share, a separate random stream for each kind of draw, and shops drawn by weight and rarity |
 | Action RPGs and dungeon crawlers | [Diablo](examples/diablo/README.md) | Sixteen levels from four stage generators, rebuilt from their seeds, and loot from item levels and affixes |
 |  | [Borderlands](examples/borderlands/README.md) | Guns built from weighted parts by manufacturer, rarity and level, with names from their parts |
