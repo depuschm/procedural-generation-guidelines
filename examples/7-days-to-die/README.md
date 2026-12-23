@@ -88,7 +88,7 @@ The opposite can also happen: a building that never comes up. In July 2024 a pla
 
 A detailed building costs time to draw, and a dense city shows many at once. In Alpha 20 the makers tried a 6k map that was one city. By a viewer's report they "started to run into problems" when it covered a quarter of the map ([Condensed stream](https://www.youtube.com/watch?v=oSEQleUBHBA)).
 
-Since Alpha 20 the generator therefore counts what each building costs, so that very heavy ones aren't placed near each other ([Alpha 20](https://7daystodie.com/a20-official-release-notes/)). In April 2024 faatal explained the version for 1.0 ([April 2024](https://community.7daystodie.com/threads/v1-x-developer-diary.35064/page-42#post-552370)):
+Since Alpha 20 the generator therefore counts what each building costs, so that very heavy ones aren't placed near each other ([Alpha 20](https://7daystodie.com/a20-official-release-notes/)). The notes for 1.0 name a new algorithm that places "lighter weight POIS around more expensive heavier weight POIS" ([1.0](https://7daystodie.com/v1-0-official-release-notes/)). In April 2024 faatal explained it ([April 2024](https://community.7daystodie.com/threads/v1-x-developer-diary.35064/page-42#post-552370)):
 
 1. Divide a building's number of vertices, the corner points of its model, by 100,000. That is its score. One of the game's skyscrapers has about 35 ([April 2024](https://community.7daystodie.com/threads/v1-x-developer-diary.35064/page-42#post-552370)).
 2. Each spot starts with a budget, 62 at that time ([April 2024](https://community.7daystodie.com/threads/v1-x-developer-diary.35064/page-42#post-552370)).
@@ -96,6 +96,14 @@ Since Alpha 20 the generator therefore counts what each building costs, so that 
 4. The program picks a building within what is left. A tile can set a budget of its own ([April 2024](https://community.7daystodie.com/threads/v1-x-developer-diary.35064/page-42#post-552370)).
 
 By faatal's own words the algorithm has more parts than this. Two such skyscrapers would add up to 70, more than the budget (this page's sum; how distance counts isn't told). The gain in frames per second is expected only "in some cases" ([April 2024](https://community.7daystodie.com/threads/v1-x-developer-diary.35064/page-39#post-552273)). The designers do their share too: in 1.0 they made light ruins above all for downtown, which had few ([1.0](https://7daystodie.com/v1-0-official-release-notes/)).
+
+The next demo tries such a budget on a night market, where every stall costs a number of lanterns. It also counts the price: empty plots, and fewer of the big attractions.
+
+<div class="demo" data-demo="heavy-stalls-keep-apart" data-step="5" data-steps="1-10" markdown>
+
+[Interactive demo: heavy stalls keep apart, steps 1 to 10](../../demos/heavy-stalls-keep-apart.html#step=5&steps=1-10)
+
+</div>
 
 ### Where the danger is
 
@@ -130,7 +138,13 @@ The same seed should give the same map, and for years it didn't always. The note
 - the lookup of stamps wasn't safe for several threads ([1.0](https://7daystodie.com/v1-0-official-release-notes/));
 - results depended on which thread was faster ([1.0](https://7daystodie.com/v1-0-official-release-notes/)).
 
-The same notes add a log of "next random number at various steps". Two runs can then be compared step by step to see where they part (the use is this page's reading).
+The same notes add a log of "next random number at various steps". Two runs can then be compared step by step to see where they part (the use is this page's reading). If threads share a generator, the next number alone can part too late. It tells how many numbers were drawn, not who got them. A number made from the finished result shows the fault at once, as in step 4 of the next demo.
+
+<div class="demo" data-demo="two-painters-one-die" data-step="2" data-steps="1-10" markdown>
+
+[Interactive demo: two painters, one die, steps 1 to 10](../../demos/two-painters-one-die.html#step=2&steps=1-10)
+
+</div>
 
 What protects players from changes of the generator is something else: they play on a stored map, not on a seed. Since Alpha 17 a game goes on after an update of the generator ([Alpha 17](https://7daystodie.com/a17-early-streaming-release-notes/)). It isn't a promise for every update. Alpha 19 refused older generated worlds, because they lacked traders ([Alpha 19](https://7daystodie.com/a19-official-release-notes/)).
 
@@ -196,11 +210,11 @@ What other generators can learn from this one. Lessons that no rule covers yet n
 
 | Lesson | Related rules | Source |
 | --- | --- | --- |
-| Give every hand-made building a price for what it costs to draw, and every spot a budget that its neighbours use up. Otherwise chance will put the heaviest ones side by side | [Cities](../../specific/cities/README.md): no rule yet | [April 2024](https://community.7daystodie.com/threads/v1-x-developer-diary.35064/page-42#post-552370), [Alpha 20](https://7daystodie.com/a20-official-release-notes/) |
+| Give every hand-made building a price for what it costs to draw, and every spot a budget that its neighbours use up. Otherwise chance can put the heaviest ones side by side. By the geometry of [our demo](../../demos/heavy-stalls-keep-apart.html#step=9), the budget has to look about twice as far as a player sees, because somebody between two buildings sees both | [Cities](../../specific/cities/README.md): no rule yet | [April 2024](https://community.7daystodie.com/threads/v1-x-developer-diary.35064/page-42#post-552370), [Alpha 20](https://7daystodie.com/a20-official-release-notes/) |
 | Store on each piece how far away its next copy must be, and give a default for pieces that name none. Decide as well what happens when nothing is left that keeps the distance: a copy, a smaller piece or a gap | [`DUNG-11`](../../specific/dungeons/README.md#DUNG-11), [`DUNG-12`](../../specific/dungeons/README.md#DUNG-12) | [Alpha 21.1](https://steamcommunity.com/games/251570/announcements/detail/7160213079727903917), [1.0](https://7daystodie.com/v1-0-official-release-notes/), [April 2024](https://community.7daystodie.com/threads/v1-x-developer-diary.35064/page-31#post-551956) |
 | When a town doesn't fit, repeat only the section that failed, then ask for less: fewer tiles, then a small town with tighter rules. Starting everything again made towns fail more often here | [`DUNG-14`](../../specific/dungeons/README.md#DUNG-14), [`DUNG-12`](../../specific/dungeons/README.md#DUNG-12) | [April 2024](https://community.7daystodie.com/threads/v1-x-developer-diary.35064/page-33#post-552066), [1.0](https://7daystodie.com/v1-0-official-release-notes/), [3.0](https://7daystodie.com/v3-0-dead-hot-summer-release-notes/) |
 | Count which pieces turn up in each region, not only in the whole world. A piece bound to one kind of tile is missing wherever that tile is | [`TAX-33`](../../general/taxonomy.md#TAX-33) | [July 2024](https://community.7daystodie.com/threads/v1-x-developer-diary.35064/page-158#post-561225) |
-| Give each thread its own random stream, and don't let the faster thread decide. Log the next random number after each step, so that you can find where two runs part | [`SEED-19`](../../general/randomness.md#SEED-19), [`SEED-3`](../../general/randomness.md#SEED-3) | [1.0](https://7daystodie.com/v1-0-official-release-notes/) |
+| Give each thread its own random stream, and don't let the faster thread decide. Log the next random number after each step, and a number made from the result, so that you can find where two runs part | [`SEED-19`](../../general/randomness.md#SEED-19), [`SEED-3`](../../general/randomness.md#SEED-3) | [1.0](https://7daystodie.com/v1-0-official-release-notes/) |
 | Make a slope expensive for a road before you forbid it, and allow a cut into the hill. A ban can leave a town without any road | [`CITY-9`](../../specific/cities/README.md#CITY-9), [`CITY-7`](../../specific/cities/README.md#CITY-7) | [February 2024](https://community.7daystodie.com/threads/alpha-21-dev-diary.28129/page-518#post-548722), [2.5](https://7daystodie.com/2-5-survival-revival-update/) |
 | What is placed first takes the room of what follows. If the land comes before the towns, keep some land easy where you need the big ones, as this studio did when it took the mountains out of the wasteland | [Terrain](../../specific/terrain/README.md): no rule yet | [April 2024](https://community.7daystodie.com/threads/v1-x-developer-diary.35064/page-33#post-552067), [1.0](https://7daystodie.com/v1-0-official-release-notes/) |
 | If a setting can break another part of the game, say so beside the setting, and name the part. Here a world without one biome also loses a trader and the next step of the quests | [Taxonomy](../../general/taxonomy.md): no rule yet | [1.0](https://7daystodie.com/v1-0-official-release-notes/), [June 2024](https://community.7daystodie.com/threads/v1-x-developer-diary.35064/page-126#post-557525) |

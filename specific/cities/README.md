@@ -68,6 +68,14 @@ The same demo then takes the areas that the roads enclose as blocks, cuts them i
 
 </div>
 
+Once the lots are there, hand-made buildings can fill them. They differ in what they cost to draw, and chance can put the heaviest side by side. [7 Days to Die](../../examples/7-days-to-die/README.md#a-price-for-heavy-buildings) gives each lot a budget that the buildings around it use up. The next demo tries this on a night market.
+
+<div class="demo" data-demo="heavy-stalls-keep-apart" data-step="5" data-steps="3-10" markdown>
+
+[Interactive demo: heavy stalls keep apart, steps 3 to 10](../../demos/heavy-stalls-keep-apart.html#step=5&steps=3-10)
+
+</div>
+
 A town can also start from blocks, with streets added later. Talk of the Town samples points around three centres in a square and cuts it with a quadtree, splitting any cell that holds more than one point, at most three times; the smallest cells are blocks, and the larger ones are tracts, which farms and a cemetery take when the town is founded ([Ryan, 2018](https://escholarship.org/content/qt1340j5h2/qt1340j5h2.pdf), [town.py](https://raw.githubusercontent.com/james-owen-ryan/talktown/e8751ffa05def902dbc956852dad10e866b578d8/town.py), [pyqtree](https://raw.githubusercontent.com/james-owen-ryan/talktown/e8751ffa05def902dbc956852dad10e866b578d8/pyqtree/__init__.py), [simulation.py](https://raw.githubusercontent.com/james-owen-ryan/talktown/e8751ffa05def902dbc956852dad10e866b578d8/simulation.py)). Each new business takes a lot near the others, so a downtown grows. The demo below is a small model of that plat, not a general city generator; its business types and their dates are its own.
 
 <div class="demo" data-demo="town-history" data-step="1" data-steps="1-3" markdown>
