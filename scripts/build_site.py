@@ -122,6 +122,8 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "dorfromantik": "lucide/tractor",
+    "tetris": "lucide/arrow-down-to-line",
     "tiny-glade": "lucide/toy-brick",
     "from-dust": "lucide/droplet",
     "plants-vs-zombies": "lucide/bean",

@@ -102,6 +102,14 @@ Talk of the Town, the simulation under [Bad News](../examples/bad-news/README.md
 
 </div>
 
+**Adding what is missing, and paying for it.** The rivers of [From Dust](../examples/from-dust/README.md) cut beds that were too deep and angular, until its makers let water full of soil become mud ([Orland, 2010](https://www.engadget.com/2010-08-17-how-project-dusts-world-building-world-was-built.html), [Sheffield, 2010](https://www.gamedeveloper.com/design/gdc-europe-eric-chahi-talks-convergence-of-technology-and-design-in-i-project-dust-i-)). The demo tries that repair ([`SIM-7`](#SIM-7)) with rules of its own. Then it compares visiting all cells in every turn with visiting only the busy ones ([`SIM-22`](#SIM-22)).
+
+<div class="demo" data-demo="mud-that-mends-a-river" data-step="6" data-steps="3-9" markdown>
+
+[Interactive demo: mud that mends a river, steps 3 to 9](../demos/mud-that-mends-a-river.html#step=6&steps=3-9)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |

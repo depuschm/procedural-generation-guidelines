@@ -77,6 +77,8 @@ What one chunk writes into its neighbours needs a rule too. Luanti generates eac
 
 Real landscapes are shaped by water. Particle-based hydraulic erosion drops many droplets on a heightmap; each slides downhill, exchanges sediment with the ground and slowly evaporates. Nick McDonald's implementation needs about 200,000 particles for a good result, which took 10 to 20 seconds. Because each droplet's path depends on the terrain around it, erosion is an explicit pass, not something a point function can compute ([McDonald, Simple Particle-Based Hydraulic Erosion](https://nickmcd.me/2020/04/10/simple-particle-based-hydraulic-erosion/)).
 
+Erosion can also go on during play. In [From Dust](../../examples/from-dust/README.md) water carries soil away and digs its bed while the player moves the land ([Sheffield, 2010](https://www.gamedeveloper.com/design/gdc-europe-eric-chahi-talks-convergence-of-technology-and-design-in-i-project-dust-i-)). [A demo of mud that mends a river](../../demos/mud-that-mends-a-river.html) shows such water on a grid.
+
 An erosion filter fakes the look instead: it adds branching gullies and ridges along the slope of any height function as a kind of noise, so every point is still computed on its own and chunks are trivial to generate, but no water is simulated, so a gully sometimes stops halfway down a slope ([Johansen, Fast and Gorgeous Erosion Filter](https://blog.runevision.com/2026/03/fast-and-gorgeous-erosion-filter.html)).
 
 <div class="demo" data-demo="erosion-filter" data-step="8" data-steps="6-12" markdown>
