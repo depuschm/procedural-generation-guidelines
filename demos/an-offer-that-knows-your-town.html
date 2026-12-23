@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An offer that knows your town: random offers that look at the player’s situation, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { font: inherit; padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  @media (max-width: 560px) {   /* all steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; padding: 3px 4px; }
+    .embed .ccap { min-height: 4.35em; }   /* room for three lines, so that the controls stay in place */
+  }
+  @media (max-width: 380px) {   /* the same row in the frame of the site on a phone, 343 px wide */
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .cnav { padding-left: 5px; padding-right: 5px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 1px; }
+    .embed .cnav .btn { min-width: 28px; padding: 3px 2px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 2.6em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .side p + h3, .side .legend + h3 { margin-top: 14px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; position: relative; }
+  /* A slider with a Play button, or a row of buttons. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .ctl .line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ctl input[type="range"] { flex: 1 1 auto; min-width: 60px; width: auto; margin: 0; }
+  .ctl .btn { padding: 4px 11px; min-width: 5.2em; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1.4 1 260px; max-width: 390px; font-size: .84rem; color: var(--muted); min-width: 0; min-height: 34px; }
+  .ckey .ctl .line { flex: 1 1 auto; min-width: 0; }
+  .ckey .ctl output { flex: none; min-width: 3.1em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .controls .ctl output { min-width: 3.1em; }
+  .controls input[type="range"] { width: 100%; margin: 2px 0; }
+  .ckey label.check { flex: 1 1 210px; }
+  .embed .credit { white-space: nowrap; }
+  @media (max-width: 380px) { .embed .credit .aft { display: none; } }
+  .controls label, .controls .ctl { justify-content: flex-start; }
+  .controls .check { align-self: end; min-height: 34px; }
+  .ckey label.check { flex: 0 1 auto; }
+  /* On a phone every step has the same room: four lines for the caption and two rows for the controls. */
+  .embed.narrow .ccap { min-height: 5.8em; }
+  .embed.narrow .ckey { min-height: 80px; align-content: flex-start; }
+  .side .long { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; } .side .long:focus-visible { outline: 3px solid var(--accent); }
+  .note p { margin: 0 0 8px; } .note p:last-child { margin-bottom: 0; }
+  /* Three buttons in a row to keep an offer, and menus as wide as their words. */
+  .ctl .btn { min-width: 0; padding: 4px 11px; white-space: nowrap; flex: none; }
+  .ckey .ctl { flex: 0 1 auto; max-width: none; } .ckey .ctl .line { gap: 5px; } .ckey .ctl .btn { padding: 3px 11px; }
+  @media (min-width: 600px) { body:not(.embed) .controls .ctl { grid-column: span 2; } } .controls .ctl .line { flex-wrap: wrap; }
+  .ctl .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .ckey #auto { display: none; }
+  .ckey label:has(select) { flex: 0 1 auto; max-width: 100%; } .ckey select { flex: 0 1 auto; }
+  .ckey label output { min-width: 1.9em; } #tieOut { min-width: 6.2em; } #helpOut { min-width: 5.6em; } #handOut { min-width: 5.2em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); } .legend.wide { grid-template-columns: 1fr; margin-top: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>An offer that knows your town</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    “Pick one of three” is a poor choice if two of the three can’t do anything for you.
+    The makers of <a href="../examples/against-the-storm/">Against the Storm</a> spent years teaching their random offers to look at the player’s settlement first, and then said where they would stop.
+    <strong>The harbour town on this page, its makers, its rules and all counts are its own.</strong>
+    Play a town, add one question after another to the draw, and watch what each question gives and what it costs.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="1400" height="880" role="img" tabindex="0" aria-label="A harbour town, and a ship with three makers of whom one may stay"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this state</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed of the town (any text)</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label><span class="lx">Ship (the last place is after the eighth ship)</span><span class="ls">Ship</span> <output id="nOut"></output><input type="range" id="n" min="1" max="9" step="1" aria-label="Ship"></label>
+    <div class="ctl" id="keep" role="group" aria-label="Which of the three may stay"><span>Keep</span>
+      <span class="line"><button class="btn" id="keep1" type="button">1</button><button class="btn" id="keep2" type="button">2</button><button class="btn" id="keep3" type="button">3</button><button class="btn" id="auto" type="button" title="Forget the choices made by hand">Let the program choose</button></span>
+    </div>
+    <label><span class="lx">Pack another maker in place of the one who is missed least</span><span class="ls">Swap in</span> <select id="swap" aria-label="Pack another maker"></select></label>
+    <label class="check"><input type="checkbox" id="web"> <span class="lx">Every maker makes three things (off: only the first)</span><span class="ls">Three things each</span></label>
+    <label><span class="lx">Who leaves the town?</span><span class="ls">Leaves</span> <select id="gone" aria-label="Who leaves the town?"></select></label>
+    <label class="check"><input type="checkbox" id="ask"> <span class="lx">Ask the ground before a ship sails</span><span class="ls">Ask the ground</span></label>
+    <label><span class="lx">What is asked before a ship sails</span><span class="ls">Ask</span> <select id="deep" aria-label="What is asked before a ship sails"><option value="1">the ground</option><option value="2">and the people</option><option value="3">and the street</option></select></label>
+    <label><span class="lx">Rule of the right half</span><span class="ls">Compare with</span> <select id="pair" aria-label="Rule of the right half"></select></label>
+    <label><span class="lx">New makers in the pool</span><span class="ls">New makers</span> <output id="newsOut"></output><input type="range" id="news" min="0" max="10" step="1" aria-label="New makers in the pool"></label>
+    <label><span class="lx">Where the new makers may come</span><span class="ls">They come</span> <select id="rule" aria-label="Where the new makers may come"></select></label>
+    <label><span class="lx">How well everybody gathers by hand</span><span class="ls">By hand</span> <output id="handOut"></output><input type="range" id="hand" min="0" max="3" step="1" aria-label="How well everybody gathers by hand"></label>
+    <label><span class="lx">How strongly the guest is tied to the gust</span><span class="ls">Tie</span> <output id="tieOut"></output><input type="range" id="tie" min="0" max="5" step="1" aria-label="How strongly the guest is tied to the gust"></label>
+    <label><span class="lx">How much the ships know and help</span><span class="ls">Help</span> <output id="helpOut"></output><input type="range" id="help" min="0" max="6" step="1" aria-label="How much the ships know and help"></label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the numbers behind the picture)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <p><strong>What the counts say, and what they don’t.</strong> They belong to this harbour and to the simple program that chooses in it. Three results hold for each of 30 seeds with 500 towns each: a safe set packed at home loses fewer feasts than blind offers, but more than offers that ask all three questions; each of the three questions makes two games in the same town a little more alike; and the big jump comes when all three offers must help at once, not when useless ones are left out. Another game has other numbers, so count your own before you decide where to stop.</p>
+    <p><strong>“Useless” is a strict word here.</strong> An offer is useless if it could never add a lantern in this town, even with the best partners from the whole pool. A maker who helps only after another one has come isn’t useless, and none of the three questions holds such a maker back.</p>
+  </div>
+  <h2 data-full-only>Eight more towns</h2>
+  <p class="lede" data-full-only>Each has its own ground and people. The upper street was kept from blind ships, the lower one from ships that asked all three questions; the number is the count of lanterns. Click a town to play it in step 1.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    After <a href="https://steamcommunity.com/games/1336490/announcements/detail/543343729673503454" target="_blank" rel="noopener">Eremite Games<span class="nm"> (2024)</span></a> <a href="https://eremitegames.com/devlog-7-blueprint-drafting-system-and-more/" target="_blank" rel="noopener">(2021)</a>
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="an-offer-that-knows-your-town.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Sources, all by Eremite Games, the makers of Against the Storm (Developer):
+      <a href="https://steamcommunity.com/games/1336490/announcements/detail/5803426970300446761">Devlog #6, April 2021</a>: a deck of buildings chosen before the game, why the same set seemed “an optimal thing to do”, a flawed set with “little to no way to mend its flaws”, settlements that look alike, and offers during play in its place (steps 1 and 2).
+      <a href="https://eremitegames.com/devlog-7-blueprint-drafting-system-and-more/">Devlog #7, June 2021</a>: buildings with several recipes at different levels of effectiveness, “more of a production web”, and the aim that no building is ever completely useless (steps 3 and 4).
+      <a href="https://eremitegames.com/ats-cursed-update/">Cursed Update, October 2021</a>: three choices in place of two, and no buildings that need fertile soil on barren land (steps 1 and 4).
+      <a href="https://eremitegames.com/experimental-update-harpies/">Play as Harpies, February 2022</a>: some buildings, bonuses and orders limited by the species that are there (step 5).
+      <a href="https://steamcommunity.com/games/1336490/announcements/detail/7371918503944271594">Update 1.4, September 2024</a>: the players’ worry that new buildings would “dilute the blueprint pool”, and more buildings tied to a species, so that the possible choices became “1 or 2 per game” fewer although there were new ones (step 7).
+      <a href="https://steamcommunity.com/games/1336490/announcements/detail/5024356235735903835">Primitive Camps, November 2022</a>, and <a href="https://steamcommunity.com/games/1336490/announcements/detail/3602347155558454393">Camps Update, December 2022</a>: slow camps for everybody, full camps still in the draw, and more large fields for them (step 8).
+      <a href="https://steamcommunity.com/games/1336490/announcements/detail/5309220323997279604">Twitch Integration Update, March 2023</a>: a very harsh effect has “a higher chance” of coming with a very good one (step 9).
+      <a href="https://steamcommunity.com/games/1336490/announcements/detail/543343729673503454">Update 1.6, December 2024</a>: yearly bonuses that look at the land and the species, not for all of them, and the wish not to become “too linear or predictable” while players “play the hand you are dealt” (steps 4, 5 and 10).
+      <a href="https://steamcommunity.com/games/1336490/announcements/detail/546726945175371800">Update 1.7, February 2025</a>: rewards that nobody in the settlement can use no longer appear, by makers who are “very hesitant to interfere with RNG” (steps 5 and 10).
+      The page <a href="../examples/against-the-storm/">Against the Storm</a> tells the whole story, and the rules are <a href="../specific/items/#ITEM-28">ITEM-28</a>, <a href="../specific/items/#ITEM-6">ITEM-6</a>, <a href="../general/randomness/#SEED-46">SEED-46</a> and <a href="../general/taxonomy/#TAX-11">TAX-11</a>. This page has no connection with the makers of the game, and no program or data of theirs was used.
+    </p>
+    <p>
+      What is this page’s own:
+      <strong>The town</strong>, its eight kinds of ground, twenty things, thirty makers, six groups of people, their wishes, the lanterns and the feast. A town gets five kinds of ground and three groups, drawn again until the ground allows at least five of the six wishes.
+      <strong>The pace rule.</strong> The sources speak of recipes with different effectiveness; that the slowest link counts is this page’s rule.
+      <strong>The draw.</strong> Every maker gets a random number for every ship, and the three highest who may come are on it, so that two rules are compared over the same numbers. The makers of the game haven’t published their weights. Theirs also draws the three offers from one group of similar buildings and lets players pay for a new draw; both are left out.
+      <strong>The street question</strong> is wider than in the sources, which speak of buildings that the player owns already, or that a bonus needs.
+      <strong>The packed set.</strong> The devlog doesn’t say how much players knew about the map when they chose their deck; here they know nothing. A search over 200 practice towns adds the best maker eight times, then swaps while a swap loses fewer feasts. No source tells how players of the old design found theirs.
+      <strong>The program that chooses</strong> keeps the maker who lights the most lanterns at once, and between equals the one who could light the most later. Another player would keep others, and the counts would change.
+      <strong>The chance in step 7</strong> is worked out: three of n makers are on a ship, and the pool loses one maker with every ship. The count beside it comes from the towns that were played. <strong>Rules 4 to 6</strong> of the last step, the gathering by hand as a dial, and the weights of the tie: a guest who differs by d lanterns from the gust has the weight 5 − d, raised to a power of 0, 1, 2, 4 or 8.
+      <strong>Alike</strong> means how many of the eight makers come back when the same town is played again. Two different towns share fewer, and hardly more with help than without, because their ground and their people differ.
+    </p>
+    <p>
+      Everything is deterministic: the seed, your choices and all settings are stored in the page’s address, so a copied link reproduces this exact picture.
+      See also the sibling demos <a href="brotato-shop.html">A shop that follows the wave and your Luck</a> and <a href="hades-chambers.html">Chambers with rewards on the doors</a>, for the draws of two finished games, <a href="seven-kinds-of-luck.html">Seven kinds of luck</a> and <a href="die-or-bag.html">A die or a bag</a>, for draws that know nothing about the player, and <a href="loot-tables.html">Loot, one roll at a time</a>.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// The town, its makers and its ships. All of this is the demo's own; the ideas behind the steps come from the sources named in the footer.
+// Every random number belongs to one town, one ship and one maker, so that two rules can be compared over the same draws.
+// ---------------------------------------------------------------------------
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+function hashString(s) {               // FNV-1a, 32 bit, with a last stir so that names that differ in one digit land far apart
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  h ^= h >>> 16; h = Math.imul(h, 0x45d9f3b); h ^= h >>> 16;
+  return h >>> 0;
+}
+function sub(h, i) {                   // the seed of town i, or of game i in one town
+  let a = (h ^ Math.imul(i + 1, 0x2545f491)) | 0;
+  a ^= a >>> 16; a = Math.imul(a, 0x7feb352d); a ^= a >>> 15; a = Math.imul(a, 0x846ca68b);
+  return (a ^ a >>> 16) >>> 0;
+}
+function rnd(h, i, j) {                // the random number j of draw i, from 0 up to 1
+  let a = (h + Math.imul(i + 1, 0x9e3779b1) + Math.imul(j + 1, 0x85ebca77)) | 0;
+  a ^= a >>> 15; a = Math.imul(a, 0x2c1b3c6d); a ^= a >>> 12; a = Math.imul(a, 0x297a2d39); a ^= a >>> 15;
+  return (a >>> 0) / 4294967296;
+}
+const GOODS = ["grain", "apples", "wool", "reeds", "wood", "clay", "fish", "wax", "flour", "cloth", "boards", "bread", "soup", "cider", "coats", "kites", "baskets", "toys", "candles", "jugs"];
+const RAW = 8, ALL = GOODS.length, G = name => GOODS.indexOf(name);
+const FROM = [...Array(RAW).fill(-1), ...["grain", "wool", "wood", "flour", "fish", "apples", "cloth", "cloth", "reeds", "boards", "wax", "clay"].map(G)];      // what each thing is made from
+const ROOT = GOODS.map((_, g) => { while (FROM[g] >= 0) g = FROM[g]; return g; });
+const NEXT = GOODS.map((_, g) => FROM.map((f, k) => (f === g ? k : -1)).filter(k => k >= 0));
+// Twenty makers. Each does the first thing fast (3), the second at a middling pace (2) and the third slowly (1); every thing has exactly one maker for each pace.
+const OLD = 20, NEW = 10;
+const MAKERS = [
+  ["farmer", "grain wool wax"], ["fruit picker", "apples wood wool"], ["shepherd", "wool grain reeds"], ["reed cutter", "reeds fish clay"], ["log cutter", "wood wax apples"], ["clay digger", "clay reeds fish"], ["fisher", "fish clay wood"], ["beekeeper", "wax apples grain"],
+  ["miller", "flour boards cider"], ["weaver", "cloth baskets coats"], ["sawyer", "boards toys baskets"], ["baker", "bread soup flour"], ["cook", "soup candles bread"], ["cider maker", "cider flour candles"], ["tailor", "coats kites cloth"], ["kite maker", "kites coats jugs"], ["basket maker", "baskets cloth kites"], ["toy maker", "toys jugs boards"], ["candle maker", "candles cider toys"], ["potter", "jugs bread soup"],
+  // ten more for step 7, as strong as the others; the number is the group of people whose wishes they serve
+  ["ship’s cook", "soup bread fish", 0], ["sail maker", "coats cloth kites", 0], ["puppet maker", "toys kites cloth", 1], ["swing builder", "toys boards wood", 1], ["tea cook", "soup bread cider", 2], ["oven builder", "bread flour clay", 2], ["hedge planter", "cider baskets apples", 3], ["paint mixer", "jugs bread clay", 4], ["fiddle builder", "candles cider wood", 5], ["lamplighter", "candles cider wax", 5],
+].map(([name, list, own]) => ({ name, makes: list.split(" ").map((s, i) => [G(s), 3 - i]), own: own == null ? -1 : own }));
+const PEOPLE = [["sailors", "soup coats"], ["children", "kites toys"], ["grandparents", "bread soup"], ["gardeners", "baskets cider"], ["painters", "jugs bread"], ["fiddlers", "cider candles"]].map(([name, list]) => ({ name, wants: list.split(" ").map(G) }));
+const SHIPS = 8, OFFER = 3, GOAL = 10, TOWNS = 500;      // ships, makers on each ship, lanterns for the feast, towns for every count
+const GROUND = 5, GROUPS = 3, MUST = 5;                   // kinds of ground of eight, groups of people of six, and how many of their six wishes the ground must allow
+const PRACTICE = 200;                                     // towns on which the packed set is tried
+const WHY = { OK: 0, LAND: 1, PEOPLE: 2, STREET: 3 };     // why an offer can never light a lantern here
+
+const takeSome = (h, k, n, m) => Array.from({ length: n }, (_, i) => [rnd(h, k, i), i]).sort((a, b) => a[0] - b[0]).slice(0, m).map(q => q[1]).sort((a, b) => a - b);
+function townOf(h) {                   // ground and people, drawn again until the ground allows at least five of the six wishes
+  for (let k = 0; ; k++) {
+    const ground = takeSome(h, 1000 + k, RAW, GROUND), people = takeSome(h, 2000 + k, PEOPLE.length, GROUPS), wishes = people.flatMap(p => PEOPLE[p].wants);
+    if (wishes.filter(g => ground.includes(ROOT[g])).length < MUST) continue;
+    const has = new Uint8Array(RAW); for (const g of ground) has[g] = 1;
+    return { h, ground, has, people, wishes, tries: k + 1 };
+  }
+}
+// How brightly each wish is lit: 0 to 3, the pace of the slowest link between the ground and the thing. pace[g] is the best maker of g so far.
+function level(t, pace, hand, g) {
+  let v = 3; for (; g >= RAW; g = FROM[g]) { if (pace[g] < v) v = pace[g]; if (!v) return 0; }
+  return t.has[g] ? Math.min(v, Math.max(hand, pace[g])) : 0;
+}
+function lanterns(t, pace, hand) { let s = 0; const w = t.wishes; for (let i = 0; i < w.length; i++) s += level(t, pace, hand, w[i]); return s; }
+const listOf = (m, rules) => (rules.chain ? MAKERS[m].makes.slice(0, 1) : MAKERS[m].makes);
+const paceOf = (set, rules) => { const p = new Uint8Array(ALL); for (const m of set) for (const [g, s] of listOf(m, rules)) if (s > p[g]) p[g] = s; return p; };
+
+const LEADS = GOODS.map((_, g) => { const l = [g]; for (const k of NEXT[g]) { l.push(k); for (const j of NEXT[k]) l.push(j); } return l; });      // everything that a thing can turn into
+function poolOf(t, rules) {            // who may come at all: the old ones, and the new ones if the rule lets them in
+  const l = [];
+  for (let m = 0; m < OLD + (rules.news || 0); m++) {
+    if (rules.tied && m >= OLD && !t.people.includes(MAKERS[m].own)) continue;
+    if (rules.tied === 2 && m < OLD && !listOf(m, rules).some(([g]) => LEADS[g].some(k => t.wishes.includes(k)))) continue;
+    l.push(m);
+  }
+  return l;
+}
+// For every maker and everything that they make: the wishes at the end of it, and how good the other links of each chain can get with the best partners of the whole pool.
+function hopes(t, rules, pool) {
+  const top = new Uint8Array(ALL), out = [], hand = rules.hand == null ? 1 : rules.hand; for (const m of pool) for (const [g, s] of listOf(m, rules)) if (s > top[g]) top[g] = s; for (let g = 0; g < RAW; g++) top[g] = t.has[g] ? Math.max(hand, top[g]) : 0;
+  for (const m of pool) {
+    const h = { ground: false, wanted: false, r: [] }; out[m] = h;
+    for (const [g, s] of listOf(m, rules)) {
+      if (!t.has[ROOT[g]]) continue; h.ground = true; const ends = t.wishes.filter(k => LEADS[g].includes(k)); if (!ends.length) continue; h.wanted = true;      // a thing that two groups want counts twice
+      h.r.push({ g, s, ends, rest: ends.map(k => { let v = 3; for (let f = k; f >= 0; f = FROM[f]) if (f !== g && top[f] < v) v = top[f]; return v; }) });
+    }
+  }
+  return out;
+}
+// An offer is useless if nothing that this maker makes can beat what the town has of it already, even with the best partners.
+const paceNow = (g, pace, hand) => (g < RAW && pace[g] < hand ? hand : pace[g]);
+function helpsWith(r, pace, hand) { const p = paceNow(r.g, pace, hand); if (r.s <= p) return false; for (let i = 0; i < r.rest.length; i++) if (r.rest[i] > p) return true; return false; }
+function reasonOf(hope, pace, hand) { if (!hope.ground) return 1; if (!hope.wanted) return 2; const r = hope.r; for (let i = 0; i < r.length; i++) if (helpsWith(r[i], pace, hand)) return 0; return 3; }
+const BEST = new Uint8Array(ALL);
+function laterOf(hope, pace, hand) {   // the lanterns that this maker could add with the best partners
+  let s = 0; const l = hope.r; for (let i = 0; i < l.length; i++) { const r = l[i], p = paceNow(r.g, pace, hand); if (r.s > p) for (let j = 0; j < r.ends.length; j++) { const v = Math.min(r.s, r.rest[j]) - Math.min(p, r.rest[j]), k = r.ends[j]; if (v > 0) { const twice = r.ends.indexOf(k) !== r.ends.lastIndexOf(k) ? 2 : 1; if (v > BEST[k]) { s += (v - BEST[k]) * twice; BEST[k] = v; } } } }
+  for (let i = 0; i < l.length; i++) for (let j = 0; j < l[i].ends.length; j++) BEST[l[i].ends[j]] = 0; return s;
+}
+
+// One game: eight ships, three offers each, one stays. rules: help 0 to 6, chain, hand (the pace at which everybody gathers without a maker), news, tied.
+// help: 0 blind; 1 the ground is asked; 2 the people as well; 3 the street as well; 4 and one of the three helps at once; 5 and all three do; 6 the three that this program would like best
+// how: turn, another game in the same town; picks, choices by hand (1 to 3); log, keep all details; pool and hope, if they are known already
+// This program takes the maker that lights the most lanterns now, and between equals the one that could light the most later.
+const LATER = 100, KEY = new Float64Array(OLD + NEW), REASON = new Uint8Array(OLD + NEW), GAIN = new Int8Array(OLD + NEW), RANK = new Float64Array(OLD + NEW);
+function play(t, rules, how) {
+  const q = how || {}, h = q.turn ? sub(t.h, 7000 + q.turn) : t.h, hand = rules.hand == null ? 1 : rules.hand, help = rules.help || 0, pool = q.pool || poolOf(t, rules), hope = q.hope || hopes(t, rules, pool), pace = new Uint8Array(ALL), lit = new Uint8Array(ALL), left = pool.slice(), street = [], log = [];
+  let sum = 0; for (const g of t.wishes) lit[g] = level(t, pace, hand, g);
+  const gainOf = m => {
+    if (GAIN[m] >= 0) return GAIN[m]; if (REASON[m]) return (GAIN[m] = 0);
+    const l = listOf(m, rules), n = l.length, a = pace[l[0][0]], b = n > 1 ? pace[l[1][0]] : 0, c = n > 1 ? pace[l[2][0]] : 0; for (let i = 0; i < n; i++) { const g = l[i][0]; if (l[i][1] > pace[g]) pace[g] = l[i][1]; }
+    const v = lanterns(t, pace, hand) - sum; pace[l[0][0]] = a; if (n > 1) { pace[l[1][0]] = b; pace[l[2][0]] = c; } return (GAIN[m] = v);
+  };
+  const worth = m => gainOf(m) * LATER + laterOf(hope[m], pace, hand);
+  const three = () => {                // the three with the highest rank, and between equals with the highest random number
+    let a = -1, b = -1, c = -1, ra = 0, rb = 0, rc = 0; for (let i = 0; i < left.length; i++) { const m = left[i], r = RANK[m] + KEY[m]; if (a < 0 || r > ra) { c = b; rc = rb; b = a; rb = ra; a = m; ra = r; } else if (b < 0 || r > rb) { c = b; rc = rb; b = m; rb = r; } else if (c < 0 || r > rc) { c = m; rc = r; } } return [a, b, c];
+  };
+  for (let s = 0; s < SHIPS; s++) {
+    let size = 0; for (let i = 0; i < left.length; i++) {
+      const m = left[i], r = reasonOf(hope[m], pace, hand), held = r > 0 && r <= help; KEY[m] = rnd(h, s, m); GAIN[m] = -1; REASON[m] = r; if (!held) size++;
+      RANK[m] = held ? -1 : help === 6 ? worth(m) : help === 5 ? (gainOf(m) > 0 ? 1 : 0) : 0;      // if fewer than three are left, the ones held back fill the ship
+    }
+    let off = three();
+    if (help === 4 && !off.some(m => gainOf(m) > 0)) { let b = -1; for (const m of left) if (gainOf(m) > 0 && (b < 0 || KEY[m] > KEY[b])) b = m; if (b >= 0) off[2] = b; }
+    let best = off[0]; for (const m of off) if (worth(m) > worth(best)) best = m;
+    const byHand = q.picks && +q.picks[s], m = byHand ? off[byHand - 1] : best, some = off.some(k => gainOf(k) > 0), could = some || left.some(k => gainOf(k) > 0), gain = gainOf(m);
+    const l = { off, why: off.map(k => REASON[k]), pick: m, size, some, could };
+    if (q.log) { RANK.fill(0); Object.assign(l, { best, gain: off.map(k => gainOf(k)), left: left.slice(), blind: three(), reasons: REASON.slice(), keys: KEY.slice(), sum, pace: pace.slice(), lit: lit.slice(), byHand: !!byHand }); }
+    log.push(l);
+    for (const [k, v] of listOf(m, rules)) if (v > pace[k]) pace[k] = v; left.splice(left.indexOf(m), 1); street.push(m); sum += gain; for (const k of t.wishes) lit[k] = level(t, pace, hand, k);
+  }
+  return { street, sum, log, pace, lit, pool, hope, left };
+}
+// ---- counts over many towns ----
+const townsOf = (seed, n) => { const h = hashString(seed); return Array.from({ length: n }, (_, i) => townOf(sub(h, i + 1))); };
+const homeOf = seed => townOf(sub(hashString(seed), 0));
+const same = (a, b) => { let n = 0; for (const m of a) if (b.includes(m)) n++; return n; };
+function count(towns, rules) {         // shares over all offers, all ships and all towns
+  const n = towns.length, base = [rules.chain, rules.news, rules.tied, rules.hand].join(), o = { why: [0, 0, 0, 0], by: Array.from({ length: SHIPS }, () => [0, 0, 0, 0]), any: 0, makeDo: 0, lost: 0, sum: 0, apart: 0, first: 0, idle: 0, sums: [], streets: [], seen: [], gather: { offers: 0, useless: 0, ships: 0, taken: 0 }, n };
+  for (const t of towns) {
+    if (t.base !== base) { t.base = base; t.pool = poolOf(t, rules); t.hope = hopes(t, rules, t.pool); }      // the pool and the hopes don't depend on the help
+    const g = play(t, rules, { pool: t.pool, hope: t.hope }); let seen = 0;
+    g.log.forEach((l, s) => {
+      let w = 0, f = 0; l.off.forEach((m, i) => { const c = l.why[i]; o.by[s][c]++; w += c > 0; seen |= 1 << m; if (m < RAW) { f++; o.gather.offers++; o.gather.useless += c > 0; } });
+      o.any += w > 0; o.makeDo += !l.some && l.could; if (f) { o.gather.ships++; o.gather.taken += l.pick < RAW; }
+    });
+    if (rules.hand === 0) o.idle += idleAt(t, g.street, IDLE_AT); o.first += t.pool.length - (rules.help ? t.pool.filter(m => { const r = reasonOf(t.hope[m], NONE, rules.hand == null ? 1 : rules.hand); return r && r <= rules.help; }).length : 0);
+    o.lost += g.sum < GOAL; o.sum += g.sum; o.sums.push(g.sum); o.streets.push(g.street); o.seen.push(seen);
+  }
+  for (const l of o.by) l.forEach((v, i) => { o.why[i] += v / n / SHIPS / OFFER; }); o.by = o.by.map(l => l.map(v => v / n / OFFER)); o.useless = 1 - o.why[0]; for (const k of ["any", "makeDo"]) o[k] /= n * SHIPS;
+  o.streets.forEach((l, i) => { o.apart += same(l, o.streets[(i + 1) % n]); }); for (const k of ["lost", "sum", "apart", "first", "idle"]) o[k] /= n; return o;
+}
+const NONE = new Uint8Array(ALL), IDLE_AT = 3;
+const idleAt = (t, street, ships) => t.ground.filter(g => !street.slice(0, ships).some(m => MAKERS[m].makes.some(([k]) => k === g))).length;      // kinds of ground that nobody can gather after some ships
+function alikeness(towns, rules, streets) {     // every town is played a second time with other ships: how many of its eight makers come back?
+  let v = 0; towns.forEach((t, i) => { v += same(streets[i], play(t, rules, { turn: 1 }).street); }); return v / towns.length;
+}
+// ---- step 2: a set that is packed at home ----
+function safeSet(towns, pool) {        // eight makers that lose the fewest practice towns, then light the most lanterns: one by one, then swaps while a swap helps
+  const score = set => { const p = paceOf(set, {}); let v = 0; for (const t of towns) { const s = lanterns(t, p, 1); v += s - (s < GOAL ? 1000 : 0); } return v; };
+  let set = [], v = -1e9; const best = (list, make) => { let b = null, w = -1e9; for (const m of list) { const s = make(m), q = score(s); if (q > w) { w = q; b = s; } } return [b, w]; };
+  while (set.length < SHIPS) [set, v] = best(pool.filter(m => !set.includes(m)), m => [...set, m]);
+  for (let again = true; again;) { again = false; for (let i = 0; i < SHIPS; i++) { const [s, w] = best(pool.filter(m => !set.includes(m)), m => set.map((x, j) => (j === i ? m : x))); if (w > v) { set = s; v = w; again = true; } } }
+  return { set: set.slice().sort((a, b) => a - b), score };
+}
+const swapIn = (safe, m) => { let b = null, w = -1e9; safe.set.forEach((_, i) => { const s = safe.set.map((x, j) => (j === i ? m : x)), v = safe.score(s); if (v > w) { w = v; b = { set: s, out: safe.set[i] }; } }); return b; };
+const packed = (t, set) => lanterns(t, paceOf(set, {}), 1);
+const choose = (n, k) => { let v = 1; for (let i = 1; i <= k; i++) v = v * (n - k + i) / i; return Math.round(v); };
+// ---- step 3: one of the eight leaves ----
+function without(t, street, gone, rules) {      // the light of every wish before and after
+  const a = paceOf(street, rules), b = paceOf(street.filter(m => m !== gone), rules), hand = rules.hand == null ? 1 : rules.hand;
+  return t.wishes.map(g => [level(t, a, hand, g), level(t, b, hand, g)]);
+}
+function leavers(towns, streets, rules) {       // every maker of every town leaves once: of the wishes that this maker had a part in, how many go dark, how many only burn lower?
+  const o = { dark: 0, dim: 0, hit: 0, safe: 0, all: 0 };
+  towns.forEach((t, i) => { for (const m of streets[i]) { let d = 0, l = 0; for (const [a, b] of without(t, streets[i], m, rules)) if (b < a) { if (b) l++; else d++; } o.dark += d; o.dim += l; o.all++; o.safe += !d && !l; } });
+  return o;
+}
+// ---- step 7: how likely is it that one maker comes? ----
+const comes = (n, ships) => { let p = 1; for (let k = 0; k < ships; k++) p *= Math.max(0, 1 - OFFER / (n - k)); return 1 - p; };      // worked out for blind draws from a pool that loses one maker with every ship
+function awaited(t) {                  // the old maker that could light the most lanterns in this town on the first day
+  const pool = poolOf(t, {}), hope = hopes(t, {}, pool), pace = new Uint8Array(ALL);
+  return pool.reduce((a, m) => (laterOf(hope[m], pace, 1) > laterOf(hope[a], pace, 1) ? m : a), 0);
+}
+function thinning(towns) {             // for 0 to 10 new makers and the three rules: the mean chance that one maker comes in eight ships, and the mean size of the pool
+  const out = [0, 1, 2].map(() => Array.from({ length: NEW + 1 }, () => ({ p: 0, size: 0 })));
+  for (const t of towns) { const old = poolOf(t, { tied: 2 }).length; let mine = 0; for (let k = 0; k <= NEW; k++) { if (k && t.people.includes(MAKERS[OLD + k - 1].own)) mine++; [OLD + k, OLD + mine, old + mine].forEach((n, r) => { out[r][k].p += comes(n, SHIPS) / towns.length; out[r][k].size += n / towns.length; }); } }
+  return out;
+}
+// ---- step 9: a gust blows lanterns out, a guest brings some along ----
+const FORCE = 5, TIES = [0, 1, 2, 4, 8, Infinity];
+const guestOdds = (gust, tie) => { const w = Array.from({ length: FORCE }, (_, i) => { const d = Math.abs(i + 1 - gust); return tie === Infinity ? +(d === 0) : (FORCE - d) ** tie; }), s = w.reduce((a, b) => a + b); return w.map(v => v / s); };
+function weather(h, tie) { const gust = 1 + Math.floor(rnd(h, 5000, 0) * FORCE), odds = guestOdds(gust, tie); let r = rnd(h, 5000, 1), b = 0; while (b < FORCE - 1 && r >= odds[b]) r -= odds[b++]; return { gust, guest: b + 1 }; }
+
+const $ = id => document.getElementById(id);
+const view = $("view");
+// ---------------------------------------------------------------------------
+// The state, and what each step has to show
+// ---------------------------------------------------------------------------
+const S_ = { BLIND: 0, PACKED: 1, WEB: 2, GROUND: 3, PEOPLE: 4, ALIKE: 5, NEWS: 6, ALL: 7, WEATHER: 8, ENOUGH: 9 };
+const DEFAULTS = { seed: "eastern-nook", step: 0, n: 5, picks: "", swap: 0, web: true, gone: 0, ask: true, deep: 3, pair: 3, news: 10, rule: 0, hand: 1, tie: 2, help: 3, inside: false };      // swap: 0 for none, else the maker and 1; gone: 0 the busiest, 1 nobody, else the place in the street and 2
+const state = { ...DEFAULTS, lo: 0, hi: 0, embed: false, more: false, theme: "", narrow: false };
+const cache = new Map();
+function kept(key, make) { if (!cache.has(key)) { if (cache.size > 200) for (const k of [...cache.keys()].slice(0, 100)) cache.delete(k); cache.set(key, make()); } return cache.get(key); }
+const nameOf = rules => ["help", "chain", "hand", "news", "tied"].map(k => (rules[k] == null ? "" : +rules[k])).join(".");
+const townList = seed => kept("towns|" + seed, () => townsOf(seed, TOWNS));
+// Long counts: once a picture has taken long enough, what is still missing is noted, shown as "…" and counted afterwards, so that a slow computer has a picture at once.
+const PATIENCE = 130, BLANK = { by: Array.from({ length: SHIPS }, () => [NaN, NaN, NaN, NaN]), why: [NaN, NaN, NaN, NaN], useless: NaN, any: NaN, makeDo: NaN, lost: NaN, sum: NaN, apart: NaN, first: NaN, idle: NaN, gather: { offers: NaN, useless: NaN, ships: NaN, taken: NaN }, seen: [], blank: true };
+let missing = [], since = 0;
+function lazy(key, make, blank) { if (cache.has(key) || performance.now() - since < PATIENCE) return kept(key, make); missing.push([key, make]); return blank; }
+const countKey = (seed, rules) => ["count", nameOf(rules), seed].join("|"), countNow = (seed, rules) => kept(countKey(seed, rules), () => count(townList(seed), rules));
+const counted = (seed, rules) => lazy(countKey(seed, rules), () => count(townList(seed), rules), BLANK);
+const alikeAt = (seed, help) => lazy(["alike", help, seed].join("|"), () => alikeness(townList(seed), { help }, countNow(seed, { help }).streets), NaN);
+const LEVELS = [0, 1, 2, 3, 4, 5, 6];
+// which of the eight adds nothing: without it every wish is lit just as brightly
+const idleIn = (t, street, rules) => street.map(m => without(t, street, m, rules || {}).every(([a, b]) => a === b));
+function derive(P) {
+  missing = []; since = performance.now(); const s = P.step, home = kept("home|" + P.seed, () => homeOf(P.seed)), D = { s, P, home, seed: P.seed }, C = rules => counted(P.seed, rules), N = rules => countNow(P.seed, rules), at = Math.min(P.n, s === S_.BLIND || s === S_.ALL ? SHIPS + 1 : SHIPS) - 1; D.at = at;
+  const game_ = (rules, picks) => kept(["play", nameOf(rules), picks || "", P.seed].join("|"), () => play(home, rules, { log: true, picks }));
+  if (s === S_.BLIND) { D.g = game_({}, P.picks); D.auto = game_({}); D.c = C({}); }
+  if (s === S_.PACKED) {
+    D.safe = kept("safe|" + P.seed, () => safeSet(townsOf(P.seed + "/practice", PRACTICE), Array.from({ length: OLD }, (_, m) => m))); const x = P.swap - 1; D.x = x >= 0 && !D.safe.set.includes(x) ? x : -1;
+    D.swap = D.x >= 0 ? kept(["swap", x, P.seed].join("|"), () => swapIn(D.safe, x)) : null; D.set = D.swap ? D.swap.set : D.safe.set; D.towns = townList(P.seed); D.c = N({}); D.c3 = N({ help: 3 });
+    D.sums = D.towns.map(t => packed(t, D.set)); D.lost = D.sums.filter(v => v < GOAL).length; D.safeLost = D.swap ? D.towns.filter(t => packed(t, D.safe.set) < GOAL).length : D.lost; D.saved = D.sums.filter((v, i) => v < GOAL && D.c.sums[i] >= GOAL).length; D.spoiled = D.sums.filter((v, i) => v >= GOAL && D.c.sums[i] < GOAL).length;
+  }
+  if (s === S_.WEB) {
+    const R = { chain: !P.web }; if (P.web) delete R.chain; D.rules = R; D.g = game_(R); const cost = D.g.street.map(m => sum(without(home, D.g.street, m, R).map(([a, b]) => a - b)));
+    D.busy = cost.indexOf(Math.max(...cost)); D.who = P.gone === 1 ? -1 : P.gone ? D.g.street[P.gone - 2] : D.g.street[D.busy]; D.after = without(home, D.g.street, D.who, R);
+    D.both = [{ chain: true }, {}].map(r => { const c = N(r), l = kept(["leave", nameOf(r), P.seed].join("|"), () => leavers(townList(P.seed), c.streets, r)); return { c, l, out: l.dark / (l.dark + l.dim) }; });
+  }
+  if (s === S_.GROUND || s === S_.PEOPLE) { D.help = s === S_.GROUND ? +P.ask : P.deep; D.g = game_({ help: D.help }); D.rows = (s === S_.GROUND ? [0, 1] : [0, 1, 2, 3]).map(h => C({ help: h })); }
+  if (s === S_.ALIKE) {
+    D.games = [0, P.pair].map(h => Array.from({ length: SHIPS }, (_, i) => kept(["game", h, i, P.seed].join("|"), () => play(home, { help: h }, { turn: i }).street))); D.pairs = D.games.map(l => { let v = 0, n = 0; l.forEach((a, i) => l.slice(i + 1).forEach(b => { v += same(a, b); n++; })); return v / n; });
+    D.alike = LEVELS.map(h => alikeAt(P.seed, h)); D.c = LEVELS.map(h => C({ help: h }));
+  }
+  if (s === S_.NEWS) {
+    D.want = awaited(home); D.pool = poolOf(home, { news: P.news, tied: P.rule }); D.thin = kept("thin|" + P.seed, () => thinning(townList(P.seed))); const wants = kept("wants|" + P.seed, () => townList(P.seed).map(awaited));
+    D.c0 = C({}); D.rows = [0, 1, 2].map(r => C({ news: P.news, tied: r })); const met = c => (c.blank ? NaN : c.seen.filter((v, i) => v >> wants[i] & 1).length / TOWNS); D.came = D.rows.map(met); D.base = met(D.c0);
+  }
+  if (s === S_.ALL) { D.g = game_({ hand: P.hand }); D.rows = [0, 1, 2, 3].map(h => C({ hand: h })); }
+  if (s === S_.WEATHER) {
+    D.g = game_({ help: 3 }); D.c = N({ help: 3 }); const list = townList(P.seed); D.ties = kept("weather|" + P.seed, () => TIES.map(tie => {
+      const o = { grid: Array.from({ length: FORCE }, () => new Array(FORCE).fill(0)), sums: new Array(2 * FORCE - 1).fill(0), flips: 0, lost: 0, wide: 0 }; list.forEach((t, i) => { const w = weather(t.h, tie), d = w.guest - w.gust; o.grid[w.gust - 1][w.guest - 1]++; o.sums[d + FORCE - 1]++; o.wide += Math.abs(d) >= 3; o.lost += D.c.sums[i] + d < GOAL; o.flips += (D.c.sums[i] < GOAL) !== (D.c.sums[i] + d < GOAL); });
+      o.guess = 0; for (let g = 1; g <= FORCE; g++) o.guess += Math.max(...guestOdds(g, tie)) / FORCE; return o;
+    })); D.w = weather(home.h, TIES[P.tie]); D.o = D.ties[P.tie];
+  }
+  if (s === S_.ENOUGH) { D.c = LEVELS.map(h => C({ help: h })); D.alike = LEVELS.map(h => alikeAt(P.seed, h)); D.two = [0, 1].map(turn => kept(["game", P.help, turn, P.seed].join("|"), () => play(home, { help: P.help }, { turn }).street)); D.set = kept("safe|" + P.seed, () => safeSet(townsOf(P.seed + "/practice", PRACTICE), Array.from({ length: OLD }, (_, m) => m))).set; }
+  D.missing = missing; return D;
+}
+
+// ---------------------------------------------------------------------------
+// Drawing. Text is drawn at its real size, so a narrow page gets a narrower, taller picture instead of a scaled-down one.
+// ---------------------------------------------------------------------------
+const WIDE = [700, 440], PHONE = [372, 556];
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f6f7f4", ink: "#1f2328", muted: "#575e68", line: "#d3d8d6", accent: "#2b6cb0", accentBg: "#d9e6f4", onAccent: "#ffffff", good: "#1f6e3c", mid: "#7c5a10", bad: "#b03320", shade: "#e9ecea", paper: "#ffffff", bar: "#bcc6cb", dark: "#22262c",
+    lit: "#f5b92e", litEdge: "#8a5a00", sea: "#cfe1ea", wave: "#7fa6b8", hull: "#8a5a3c", sail: "#fffdf6", wall: "#fffaf0", why: ["#8d9aa1", "#a0643a", "#8a63a8", "#3f7f86"],
+    roots: ["#ecd382", "#f2b6a8", "#d9d6ee", "#bcd9a6", "#ddbd97", "#e5b48f", "#abcfe4", "#f0cf6e"], roofs: ["#b98a1c", "#b8503c", "#7a70a8", "#5c8c3e", "#8d6439", "#a9643a", "#3f7ca3", "#a87f10"] },
+  dark: { bg: "#14181c", ink: "#e8ebee", muted: "#abb3bc", line: "#3a4146", accent: "#7ab2f4", accentBg: "#2a4566", onAccent: "#0f1720", good: "#74cc92", mid: "#e0b95c", bad: "#ff9a85", shade: "#222930", paper: "#1e242a", bar: "#56626b", dark: "#15181a",
+    lit: "#ffc94a", litEdge: "#ffe9b5", sea: "#1d3441", wave: "#4f7e94", hull: "#a87551", sail: "#d9d4c6", wall: "#d8d2c4", why: ["#77848c", "#d08d5e", "#b894d6", "#63aab2"],
+    roots: ["#cdb25a", "#d49384", "#b3aede", "#96bb7c", "#bd9a70", "#cc946a", "#83b1cc", "#d3ae45"], roofs: ["#d9a93a", "#dd7a63", "#9d92d4", "#7fb35d", "#b98a5a", "#d18a5c", "#62a4cd", "#cfa22f"] },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+let labels = null;                     // filled only while a test looks for labels that touch
+let hits = [];                         // the places in the picture that can be clicked
+let phone = false;                     // is the narrow picture being drawn? Its small print is a little larger, because a phone may show it at 343 px
+const least = size => (phone ? Math.max(12, size) : size);
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function T(ctx, s, x, y, o) {
+  let size = o.exact ? o.size : least(o.size || 12);
+  setFont(ctx, size, o.bold);
+  if (o.max) { while (size > (o.min || (phone ? 11.5 : 10.5)) && ctx.measureText(s).width > o.max) setFont(ctx, size -= 0.5, o.bold); while (s.length > 2 && ctx.measureText(s).width > o.max) s = s.replace(/…$/, "").slice(0, -1) + "…"; }
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  if (o.halo) { ctx.save(); ctx.strokeStyle = o.halo; ctx.lineWidth = 4; ctx.lineJoin = "round"; ctx.strokeText(s, x, y); ctx.restore(); }
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  const w = ctx.measureText(s).width;
+  if (labels) { const q = x - (o.align === "center" ? w / 2 : o.align === "right" ? w : 0); labels.push({ s, x0: q, y0: y - size * 0.45, x1: q + w, y1: y + size * 0.45 }); }
+  return w;
+}
+function wide(ctx, s, size, bold) { setFont(ctx, least(size), bold); return ctx.measureText(s).width; }
+const small = (ctx, pal, s, x, y, o) => T(ctx, s, x, y, { size: 11.5, color: pal.muted, ...(o || {}) });
+const head_ = (ctx, pal, s, x, y, o) => T(ctx, s, x, y, { size: 12.5, bold: true, color: pal.ink, ...(o || {}) });
+function para(ctx, pal, s, x, y, w, o) {      // a few words over several lines; returns the middle of the line after the last
+  const q = { size: 12, lh: 15.5, color: pal.ink, ...(o || {}) }; let l = "";
+  const flush = () => { if (l) { T(ctx, l, x, y, { ...q, max: w }); y += q.lh; } l = ""; };
+  for (const word_ of s.split(" ")) { const next = l ? l + " " + word_ : word_; if (l && wide(ctx, next, q.size, q.bold) > w) { flush(); l = word_; } else l = next; } flush(); return y;
+}
+function line(ctx, pts, colour, width, dash) {
+  if (pts.length < 2) return;
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.lineJoin = ctx.lineCap = "round"; if (dash) { ctx.setLineDash(dash); ctx.lineCap = "butt"; }
+  ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); ctx.restore();
+}
+function box(ctx, x, y, w, h, fill, stroke, width, r, dash) {
+  if (!(w > 0 && h > 0)) return;
+  ctx.save(); ctx.beginPath(); if (r) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash); ctx.stroke(); }
+  ctx.restore();
+}
+function disc(ctx, x, y, r, fill, stroke, width, dash) { ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1.5; if (dash) ctx.setLineDash(dash); ctx.stroke(); } ctx.restore(); }
+const faint = (ctx, a, f) => { ctx.save(); ctx.globalAlpha = a; f(); ctx.restore(); };
+const quiet = f => { const k = labels; labels = null; f(); labels = k; };      // signs inside a mark aren't labels
+
+// ---- words and numbers ----
+const big = v => v.toLocaleString("en");
+const sum = l => l.reduce((a, b) => a + b, 0);
+const plural = (n, word, many) => big(n) + " " + (n === 1 ? word : many || word + "s");
+const upper = s => s.charAt(0).toUpperCase() + s.slice(1);
+const pct = v => { if (Number.isNaN(v)) return "…"; const q = 100 * v; return q > 0 && q < 0.5 ? "<1%" : Math.round(q) + "%"; };
+const few = v => (Number.isNaN(v) ? "…" : v.toFixed(1));
+const listed = l => (l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]);
+const who = m => MAKERS[m].name;
+const uniq = l => [...new Set(l)];
+const WHYS = ["can add one", "wrong ground", "nobody wants it", "made as well already"], WHY_SHORT = ["useful", "wrong ground", "not wanted", "made already"];
+const HELPS = ["blind", "ask the ground", "ask the people too", "ask the street too", "one of three helps now", "all three help now", "the best three"], HELP_SHORT = ["Blind", "Ground", "+ people", "+ street", "One helps", "All help", "Best three"];
+const TIE_NAMES = ["none", "weak", "middling", "strong", "very strong", "always equal"];
+const HANDS = ["not at all", "slowly", "faster", "at full pace"];
+
+// ---- the signs: twenty things. f: filled, s: drawn as a line, h: a line in the colour of the ground ----
+const SIGNS = [
+  { s: "M0 .95V-.5", f: "M0-.95q.3.27 0 .52q-.3-.25 0-.52ZM.06-.2q.08-.45.55-.45q-.02.45-.55.45ZM-.06-.2q-.08-.45-.55-.45q.02.45.55.45ZM.06.28q.08-.45.55-.45q-.02.45-.55.45ZM-.06.28q-.08-.45-.55-.45q.02.45.55.45Z" },
+  { f: "M0-.3C.3-.6.85-.45.8.1C.75.6.4.9 0 .75C-.4.9-.75.6-.8.1C-.85-.45-.3-.6 0-.3Z", s: "M0-.35Q0-.7.3-.9" },
+  { f: "M-.8 0a.8.8 0 1 0 1.6 0a.8.8 0 1 0-1.6 0Z", h: "M-.6-.35Q.1-.2.35.62M-.72.1Q-.2.15.02.74M-.2-.72Q.42-.5.66.2" },
+  { s: "M-.55.95V0M0 .95V-.4M.55.95V.1", f: "M-.72-.05v-.6h.34v.6ZM-.17-.35v-.6h.34v.6ZM.38.15v-.6h.34v.6Z" },
+  { f: "M-.5-.45H.6a.45.45 0 0 1 0 .9H-.5a.45.45 0 0 1 0-.9Z", h: "M-.5-.22a.22.22 0 1 0 .01 0M-.05.02H.6" },
+  { f: "M-.95.6L-.65-.15Q-.3-.6.02-.45Q.45-.65.68-.1L.95.6Z", h: "M-.45.2h.35M.12.25h.35M-.1-.12h.3" },
+  { f: "M-.95 0Q-.2-.75.42 0L.95-.48V.48L.42 0Q-.2.75-.95 0Z", h: "M-.52-.1h.02" },
+  { f: "M0-.9L.78-.45V.45L0 .9L-.78.45V-.45Z", h: "M0-.42L.36-.21V.21L0 .42L-.36.21V-.21Z" },
+  { f: "M-.36-.55Q-.95.1-.68.85H.68Q.95.1.36-.55ZM-.5-.92H.5L.32-.66H-.32Z", h: "M-.3.2H.3" },
+  { f: "M-.85-.75H.85V.4L.43.8L0 .4L-.43.8L-.85.4Z", h: "M-.55-.38H.55M-.55 0H.55" },
+  { f: "M-.95-.75H.95V-.35H-.95ZM-.95-.2H.95V.2H-.95ZM-.95.35H.95V.75H-.95Z" },
+  { f: "M-.88.55V.05Q-1-.5-.42-.5H.42Q1-.5.88.05V.55Z", h: "M-.5-.22L-.3.15M-.08-.22L.12.15M.34-.22L.54.15" },
+  { f: "M-.92 0H.92Q.8.85 0 .85Q-.8.85-.92 0Z", s: "M-.4-.25q-.18-.28 0-.6M0-.25q-.18-.28 0-.6M.4-.25q-.18-.28 0-.6" },
+  { f: "M-.7-.65H.35V.85H-.7Z", s: "M.35-.3H.55Q.82-.3.82 0V.2Q.82.5.55.5H.35", h: "M-.42-.3V.5M-.04-.3V.5" },
+  { f: "M-.3-.85H.3L.95-.35L.72.15L.5 0V.88H-.5V0L-.72.15L-.95-.35Z", h: "M0-.7V.8" },
+  { f: "M0-.95L.62-.2L0 .55L-.62-.2Z", s: "M0 .55Q.45.7.2.97", h: "M0-.9V.5M-.55-.2H.55" },
+  { f: "M-.85 0H.85L.62.85H-.62Z", s: "M-.62 0Q-.58-.85 0-.85Q.58-.85.62 0", h: "M-.7.4H.7M-.24.08V.8M.24.08V.8" },
+  { f: "M-.85-.3H.85Q.65.3 0 .95Q-.65.3-.85-.3Z", s: "M0-.3V-.92", h: "M-.6 0H.6" },
+  { f: "M-.32-.15H.32V.9H-.32ZM0-1Q.34-.58 0-.32Q-.34-.58 0-1Z" },
+  { f: "M-.36-.9H.36L.26-.45Q.72-.1.68.35Q.6.88 0 .88Q-.6.88-.68.35Q-.72-.1-.26-.45Z", s: "M.32-.68Q1-.62.66.12", h: "M-.5.1H.5" },
+].map(g => ({ f: g.f && new Path2D(g.f), s: g.s && new Path2D(g.s), h: g.h && new Path2D(g.h) }));
+function sign(ctx, g, x, y, r, ink, hole) {
+  const q = SIGNS[g]; ctx.save(); ctx.translate(x, y); ctx.scale(r, r); ctx.lineCap = ctx.lineJoin = "round"; ctx.fillStyle = ctx.strokeStyle = ink; ctx.lineWidth = 0.2; if (q.s) ctx.stroke(q.s); if (q.f) ctx.fill(q.f); if (q.h) { ctx.strokeStyle = hole; ctx.lineWidth = 0.15; ctx.stroke(q.h); } ctx.restore();
+}
+// a thing on its tile. The colour says from which ground it comes: flour and bread have the colour of grain
+function tile(ctx, pal, g, x, y, r, off) {
+  const c = pal.roots[ROOT[g]], f = () => { box(ctx, x - r, y - r, 2 * r, 2 * r, c, null, 0, r * 0.45); sign(ctx, g, x, y, r * 0.68, pal.dark, c); };
+  if (off) { faint(ctx, 0.42, f); line(ctx, [[x - r, y + r], [x + r, y - r]], pal.bad, 1.8); } else f();
+}
+// a maker's house: the sign shows what they do best. flag: one of the new ones
+function house(ctx, pal, m, x, y, s, o) {
+  const q = o || {}, g = MAKERS[m].makes[0][0], w = s * 0.4, f = () => {
+    if (q.flag) { line(ctx, [[x, y - s * 0.48], [x, y - s * 0.82]], pal.ink, 1.2); ctx.beginPath(); ctx.moveTo(x, y - s * 0.84); ctx.lineTo(x + s * 0.32, y - s * 0.72); ctx.lineTo(x, y - s * 0.6); ctx.fillStyle = pal.bad; ctx.fill(); }
+    box(ctx, x - w, y - s * 0.1, 2 * w, s * 0.6, pal.wall, pal.roofs[ROOT[g]], Math.max(1, s * 0.05)); ctx.beginPath(); ctx.moveTo(x - s * 0.52, y - s * 0.08); ctx.lineTo(x, y - s * 0.52); ctx.lineTo(x + s * 0.52, y - s * 0.08); ctx.closePath(); ctx.fillStyle = pal.roofs[ROOT[g]]; ctx.fill();
+    sign(ctx, g, x, y + s * 0.2, s * 0.23, pal.dark, pal.wall);
+  };
+  if (q.pale) faint(ctx, 0.36, f); else f(); if (q.cross) { line(ctx, [[x - s * 0.5, y - s * 0.45], [x + s * 0.5, y + s * 0.5]], pal.bad, 2); line(ctx, [[x + s * 0.5, y - s * 0.45], [x - s * 0.5, y + s * 0.5]], pal.bad, 2); }
+}
+function lantern(ctx, pal, x, y, r, lit) {
+  ctx.save(); ctx.beginPath(); ctx.ellipse(x, y, r * 0.82, r, 0, 0, 7); if (lit) { ctx.fillStyle = pal.lit; ctx.fill(); } ctx.strokeStyle = lit ? pal.litEdge : pal.muted; ctx.lineWidth = lit ? 1.2 : 1; if (!lit) ctx.setLineDash([2, 1.6]); ctx.stroke(); ctx.setLineDash([]);
+  if (lit) { ctx.beginPath(); ctx.moveTo(x - r * 0.4, y - r * 1.12); ctx.lineTo(x + r * 0.4, y - r * 1.12); ctx.moveTo(x - r * 0.4, y + r * 1.12); ctx.lineTo(x + r * 0.4, y + r * 1.12); ctx.stroke(); } ctx.restore();
+}
+function lights(ctx, pal, v, x, y, r, was) { for (let i = 0; i < 3; i++) { const u = x + r + i * (2 * r + 1); lantern(ctx, pal, u, y, r, i < v); if (was > v && i >= v && i < was) line(ctx, [[u - r, y + r], [u + r, y - r]], pal.bad, 1.8); } }      // struck through: a lantern that has gone out
+function pace(ctx, x, y, v, ink) { ctx.fillStyle = ink; for (let i = 0; i < v; i++) { ctx.beginPath(); ctx.moveTo(x + i * 6, y - 4); ctx.lineTo(x + i * 6 + 5.5, y); ctx.lineTo(x + i * 6, y + 4); ctx.fill(); } }
+function head(ctx, pal, p, x, y, r) {      // six groups, told apart by what they wear
+  ctx.save(); const skin = ["#c98f66", "#e8b98f", "#dba67c", "#8f5f41", "#f0c8a0", "#a9744f"][p], ink = pal.ink; ctx.lineCap = "round"; disc(ctx, x, y, r, skin, ink, 1); for (const u of [-1, 1]) disc(ctx, x + u * r * 0.35, y + r * 0.05, r * 0.11, "#15181a"); ctx.beginPath(); ctx.arc(x, y + r * 0.25, r * 0.38, 0.3, Math.PI - 0.3); ctx.strokeStyle = "#15181a"; ctx.lineWidth = 1; ctx.stroke();
+  const cap = (d, c) => { ctx.save(); ctx.translate(x, y); ctx.scale(r, r); const q = new Path2D(d); ctx.fillStyle = c; ctx.fill(q); ctx.strokeStyle = ink; ctx.lineWidth = 1 / r; ctx.stroke(q); ctx.restore(); };
+  if (p === 0) cap("M-.9-.35Q-.8-1.15 0-1.15Q.8-1.15.9-.35ZM.5-.38H1.35L1-.2H.5Z", "#2f5d8c"); else if (p === 1) { for (const u of [-1, 1]) disc(ctx, x + u * r * 1.12, y - r * 0.15, r * 0.3, "#6b4423", ink, 0.8); cap("M-.97-.2Q-.8-1.05 0-1.02Q.8-1.05.97-.2Q0-.75-.97-.2Z", "#6b4423"); }
+  else if (p === 2) { disc(ctx, x, y - r * 1.12, r * 0.32, "#e4e4e4", ink, 0.8); cap("M-.97-.2Q-.8-1.05 0-1.02Q.8-1.05.97-.2Q0-.75-.97-.2Z", "#e4e4e4"); for (const u of [-1, 1]) disc(ctx, x + u * r * 0.36, y + r * 0.05, r * 0.27, null, "#15181a", 0.9); }
+  else if (p === 3) cap("M-1.4-.4H1.4L1.2-.2H-1.2ZM-.65-.42Q-.6-1.1 0-1.1Q.6-1.1.65-.42Z", "#e3bf5a"); else if (p === 4) cap("M-1.05-.3Q-1.25-.95-.2-1.05Q1.05-1.15.95-.35Q0-.65-1.05-.3Z", "#a83f4f"); else cap("M-.62-.45V-1.3H.62V-.45ZM-1-.45H1V-.27H-1Z", "#3f3a4a"); ctx.restore();
+}
+function boat(ctx, pal, x, y, s) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = pal.hull; ctx.beginPath(); ctx.moveTo(-1.1, 0); ctx.lineTo(1.2, 0); ctx.lineTo(0.85, 0.42); ctx.lineTo(-0.8, 0.42); ctx.closePath(); ctx.fill(); ctx.strokeStyle = pal.ink; ctx.lineWidth = 0.07; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -1.3); ctx.stroke(); ctx.fillStyle = pal.sail; ctx.beginPath(); ctx.moveTo(0.08, -1.25); ctx.quadraticCurveTo(0.95, -0.7, 0.95, -0.12); ctx.lineTo(0.08, -0.12); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-0.08, -1.1); ctx.lineTo(-0.75, -0.12); ctx.lineTo(-0.08, -0.12); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+}
+// why an offer is useless, as a pattern with a colour: 1 stripes, 2 solid, 3 dots
+function pattern(ctx, pal, x, y, w, h, r) {
+  if (!(w > 0 && h > 0)) return; ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); const c = pal.why[r];
+  if (r === 2) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); } else if (r === 1) { ctx.globalAlpha = 0.3; ctx.fillStyle = c; ctx.fillRect(x, y, w, h); ctx.globalAlpha = 1; ctx.strokeStyle = c; ctx.lineWidth = 2.2; ctx.beginPath(); for (let i = -h; i < w; i += 5.5) { ctx.moveTo(x + i, y + h); ctx.lineTo(x + i + h, y); } ctx.stroke(); }
+  else if (r === 3) { ctx.globalAlpha = 0.3; ctx.fillStyle = c; ctx.fillRect(x, y, w, h); ctx.globalAlpha = 1; ctx.fillStyle = c; for (let i = 3; i < w + 3; i += 6) for (let j = 3; j < h + 3; j += 6) { ctx.beginPath(); ctx.arc(x + i, y + j, 1.7, 0, 7); ctx.fill(); } }
+  else { ctx.fillStyle = pal.shade; ctx.fillRect(x, y, w, h); } ctx.restore(); box(ctx, x, y, w, h, null, r ? c : pal.line, 1);
+}
+
+// ---- the town: its ground, its people and their wishes, each with up to three lanterns ----
+function wish(ctx, pal, t, g, v, x, y, w) {      // a thing on its tile with its name, and three lanterns below (wide) or beside it (phone)
+  const can = t.has[ROOT[g]]; tile(ctx, pal, g, x + 9, y, 8.5, !can);
+  if (phone) { T(ctx, GOODS[g], x + 21, y, { size: 12, color: pal.ink }); if (can) lights(ctx, pal, v, x + w - 34, y, 4.8); else T(ctx, "never", x + w - 3, y, { size: 12, align: "right", color: pal.bad }); }
+  else { T(ctx, GOODS[g], x + 22, y - 6, { size: 11.5, color: pal.ink }); if (can) lights(ctx, pal, v, x + 22, y + 8, 4.6); else T(ctx, "never", x + 22, y + 8, { size: 11, color: pal.bad }); }
+}
+function townPanel(ctx, pal, t, lit, total, z) {
+  if (phone) {
+    const x0 = z.x, w = T(ctx, "Ground", x0, z.y + 8, { size: 12.5, bold: true, color: pal.ink }); for (let g = 0; g < RAW; g++) tile(ctx, pal, g, x0 + w + 20 + g * 23, z.y + 8, 9, !t.has[g]);
+    T(ctx, total + " lit", x0 + z.w, z.y + 8, { size: 12.5, bold: true, align: "right", color: total >= GOAL ? pal.good : pal.ink }); const cw = z.w / GROUPS;
+    t.people.forEach((p, i) => { const x = x0 + i * cw; head(ctx, pal, p, x + 9, z.y + 36, 7.5); T(ctx, PEOPLE[p].name, x + 22, z.y + 37, { size: 12, bold: true, color: pal.ink }); PEOPLE[p].wants.forEach((g, j) => wish(ctx, pal, t, g, lit[g], x, z.y + 60 + j * 22, cw - 8)); });
+    line(ctx, [[x0, z.y + 98], [x0 + z.w, z.y + 98]], pal.line, 1); return;
+  }
+  box(ctx, z.x, z.y, z.w, z.h, pal.paper, pal.line, 1, 8); const x0 = z.x + 9; head_(ctx, pal, "The ground of this town", x0, z.y + 15);
+  for (let g = 0; g < RAW; g++) tile(ctx, pal, g, x0 + 9 + g * 22.4, z.y + 37, 9, !t.has[g]);
+  head_(ctx, pal, "Its people and their wishes", x0, z.y + 64);
+  t.people.forEach((p, i) => { const y = z.y + 88 + i * 52; head(ctx, pal, p, x0 + 9, y, 8); T(ctx, PEOPLE[p].name, x0 + 24, y + 1, { size: 12, bold: true, color: pal.ink }); PEOPLE[p].wants.forEach((g, j) => wish(ctx, pal, t, g, lit[g], x0 + j * 90, y + 23, 88)); });
+  const y = z.y + z.h - 14; T(ctx, plural(total, "lantern"), x0, y, { size: 12.5, bold: true, color: total >= GOAL ? pal.good : pal.ink }); T(ctx, GOAL + " are needed", x0 + z.w - 18, y, { size: 11.5, align: "right", color: pal.muted });
+}
+// can this thing from this maker still add a lantern? 0 yes, else the reason
+function stateOf(t, hope, g, pace_, hand) {
+  if (!t.has[ROOT[g]]) return WHY.LAND; const r = hope.r.find(q => q.g === g); return !r ? WHY.PEOPLE : helpsWith(r, pace_, hand) ? WHY.OK : WHY.STREET;
+}
+const lacks = (t, m) => uniq(MAKERS[m].makes.map(([g]) => GOODS[ROOT[g]])).filter(n => !t.has[G(n)]);
+const reasonText = (t, m, r) => (r === WHY.LAND ? (lacks(t, m).length > 2 ? "wrong ground" : "no " + lacks(t, m).join(" or ") + " here") : r === WHY.PEOPLE ? "nobody wants it here" : "made as well already");
+function card(ctx, pal, D, l, i, z) {
+  const m = l.off[i], M = MAKERS[m], stays = l.pick === m, x = z.x, y = z.y, t = D.home, why = l.why[i], gain = l.gain[i], p = phone ? 7 : 10;
+  box(ctx, x, y, z.w, z.h, stays ? pal.accentBg : pal.paper, stays ? pal.accent : pal.line, stays ? 2.5 : 1, 9); hits.push({ x, y, w: z.w, h: z.h, go: () => keepOne(i + 1) });
+  house(ctx, pal, m, x + p + 12, y + 22, phone ? 24 : 28); const two = phone && M.name.includes(" "), nx = x + p + (phone ? 28 : 34), room = x + z.w - nx - 5;
+  if (two) M.name.split(" ").forEach((s, k) => T(ctx, s, nx, y + 14 + k * 14, { size: 12, bold: true, color: pal.ink, max: room })); else T(ctx, M.name, nx, y + 21, { size: phone ? 12 : 12.5, bold: true, color: pal.ink, max: room });
+  M.makes.forEach(([g, s], k) => {
+    const yy = y + (phone ? 50 : 56) + k * (phone ? 30 : 26), st = stateOf(t, D.g.hope[m], g, l.pace, 1), f = () => {
+      if (phone) { let tx = x + p + 8; if (FROM[g] >= 0) { tile(ctx, pal, FROM[g], tx, yy, 7.5); T(ctx, "→", tx + 15.5, yy, { size: 12, align: "center", color: pal.ink }); tx += 31; } tile(ctx, pal, g, tx, yy, 7.5); pace(ctx, x + z.w - p - 18, yy, s, pal.ink); T(ctx, GOODS[g], x + p, yy + 15, { size: 12, color: pal.ink }); }
+      else { let tx = x + p + 8; if (FROM[g] >= 0) { tile(ctx, pal, FROM[g], tx, yy, 8.5); T(ctx, "→", tx + 17, yy, { size: 12, align: "center", color: pal.ink }); } tx += 34; tile(ctx, pal, g, tx, yy, 8.5); T(ctx, GOODS[g], tx + 14, yy, { size: 12, color: pal.ink }); pace(ctx, x + z.w - p - 18, yy, s, pal.ink); }
+    };
+    if (st) { faint(ctx, 0.5, f); line(ctx, [[x + p, yy], [x + z.w - p, yy]], pal.bad, 1.5); } else f();
+  });
+  const vy = y + z.h - (phone ? 31 : 30); line(ctx, [[x + p, vy - 11], [x + z.w - p, vy - 11]], pal.line, 1);
+  if (why) { T(ctx, "Useless here:", x + p, vy, { size: 12, bold: true, color: pal.bad, max: z.w - 2 * p }); T(ctx, phone ? WHY_SHORT[why] : reasonText(t, m, why), x + p, vy + 15, { size: 11.5, color: pal.bad, max: z.w - 2 * p }); }
+  else if (gain > 0) { T(ctx, "+" + plural(gain, "lantern"), x + p, vy, { size: 12, bold: true, color: pal.good, max: z.w - 2 * p }); T(ctx, "at once", x + p, vy + 15, { size: 11.5, color: pal.good }); }
+  else { T(ctx, "Nothing yet,", x + p, vy, { size: 12, bold: true, color: pal.mid, max: z.w - 2 * p }); T(ctx, "but maybe later", x + p, vy + 15, { size: 11.5, color: pal.mid, max: z.w - 2 * p }); }
+  if (stays) { const s = "stays", w = wide(ctx, s, 11.5, true) + 10; box(ctx, x + z.w - w - 6, y + z.h - (phone ? 8 : 38), w, 16, pal.accent, null, 0, 8); T(ctx, s, x + z.w - w / 2 - 6, y + z.h - (phone ? 0 : 30), { size: 11.5, bold: true, align: "center", color: pal.onAccent }); }
+}
+function street(ctx, pal, list, z, o) {      // eight places by the harbour
+  const q = o || {}, w = z.w / SHIPS; for (let i = 0; i < SHIPS; i++) {
+    const x = z.x + w * (i + 0.5), m = list[i], here = q.at === i; if (m == null) { box(ctx, x - z.s * 0.45, z.y - z.s * 0.4, z.s * 0.9, z.s * 0.85, null, here ? pal.accent : pal.muted, here ? 2 : 1, 4, [3, 3]); T(ctx, String(i + 1), x, z.y + 1, { size: 11.5, align: "center", color: here ? pal.accent : pal.muted, bold: here }); continue; }
+    house(ctx, pal, m, x, z.y, z.s, { pale: q.pale && q.pale[i] }); if (q.names) who(m).split(" ").forEach((s, k) => T(ctx, s, x, z.y + z.s * 0.5 + 10 + k * 12, { size: 11, align: "center", color: pal.ink, max: w - 3 }));
+  }
+}
+// ---- charts ----
+function hbar(ctx, pal, z, v, max, text, o) {      // one bar from the left with its number behind it
+  const q = o || {}, w = Math.max(v > 0 ? 1.5 : 0, z.w * Math.min(1, v / max)); if (q.parts) { let x = z.x; for (const [r, p] of q.parts) { const u = z.w * p / max; if (u > 0.4) pattern(ctx, pal, x, z.y, u, z.h, r); x += u; } } else box(ctx, z.x, z.y, w, z.h, q.fill || pal.bar, null, 0, Math.min(3, w / 2)); line(ctx, [[z.x, z.y - 2], [z.x, z.y + z.h + 2]], pal.muted, 1);
+  T(ctx, text, z.x + (q.parts ? z.w * sum(q.parts.map(p => p[1])) / max : w) + 6, z.y + z.h / 2 + 0.5, { size: 12, bold: q.bold !== false, color: q.ink || pal.ink });
+}
+function columns(ctx, pal, z, b) {     // upright bars: { vals, max, fmt, under(i, x, y), at, fill(i), go, marks: [{ v, s }] }
+  const n = b.vals.length, cw = z.w / n, base = z.y + z.h, top = z.y + 13, Y = v => base - Math.min(1, v / b.max) * (base - top), bw = Math.min(cw * 0.72, b.most || 38);
+  b.vals.forEach((v, i) => { const x = z.x + cw * (i + 0.5), h = base - Y(v); box(ctx, x - bw / 2, Y(v), bw, h, b.fill ? b.fill(i) : i === b.at ? pal.accent : pal.bar, null, 0, Math.min(3, h / 2)); if (b.go) hits.push({ x: x - cw / 2, y: z.y, w: cw, h: z.h + 24, go: () => b.go(i) }); });
+  line(ctx, [[z.x, base], [z.x + z.w, base]], pal.muted, 1); for (const m of b.marks || []) line(ctx, [[z.x, Y(m.v)], [z.x + z.w, Y(m.v)]], pal.ink, 1.3, [5, 3]);
+  b.vals.forEach((v, i) => { const x = z.x + cw * (i + 0.5); T(ctx, b.fmt(v, i), x, Y(v) - 7, { size: b.size || 11.5, align: "center", bold: i === b.at, color: pal.ink, halo: b.marks ? pal.bg : null }); b.under(i, x, base); }); return Y;
+}
+function keyRow(ctx, pal, it, x, y, w, icon) {      // marks and words in one row; the space between them adapts to the width
+  let size = phone ? 12 : 11.5, ws; do { setFont(ctx, size); ws = it.map(([, s]) => icon + 4 + ctx.measureText(s).width); } while (sum(ws) + 6 * (it.length - 1) > w && (size -= 0.25) > 10.4); const gap = clamp((w - sum(ws)) / Math.max(1, it.length - 1), 5, 18);
+  it.forEach(([draw_, s], i) => { ctx.save(); ctx.translate(x, y); quiet(() => draw_(ctx)); ctx.restore(); T(ctx, s, x + icon + 4, y, { size, exact: true, color: pal.muted }); x += ws[i] + gap; });
+}
+const usefulParts = c => [1, 2, 3].map(r => [r, c.why[r]]);
+const two_ = [["Blind", ""], ["Ground", ""], ["People", "too"], ["Street", "too"], ["One", "helps"], ["All", "help"], ["Best", "three"]];
+const ofTowns = "in " + TOWNS + " towns";
+
+// ---- step 1: a ship with three makers ----
+function shipLine(ctx, pal, D, x, y, w, l) {
+  const bx = phone ? 232 : x + 290, bw = x + w - bx, sy = phone ? y - 5 : y - 1; box(ctx, bx, sy, bw, phone ? 17 : 14, pal.sea, null, 0, 4); for (let i = 0; i < 3; i++) line(ctx, Array.from({ length: Math.floor(bw / 6) - 1 }, (_, k) => [bx + 6 + k * 6, sy + 4 + i * (phone ? 4 : 3) + (k % 2 ? 1.2 : -1.2)]), pal.wave, 0.8); if (l) boat(ctx, pal, bx + 18 + D.at * (bw - 36) / 7, sy + 2, phone ? 11 : 10.5);
+  head_(ctx, pal, l ? "Ship " + (D.at + 1) + " of " + SHIPS + (phone ? ": one may stay" : ": one of these three may stay") : "After the eighth ship", x, y);
+}
+function reasons(ctx, pal, c, z) {     // what became of all offers
+  const it = [1, 2, 3].map(r => [r, pct(c.why[r]), WHYS[r]]); T(ctx, pct(c.useless) + (phone ? " of offers useless" : " of all offers are useless"), z.x, z.y, { size: 12.5, bold: true, color: pal.ink, max: z.w });
+  it.forEach(([r, v, s], i) => { const y = z.y + 21 + i * z.lh; pattern(ctx, pal, z.x, y - 6, 18, 12, r); T(ctx, v, z.x + 50, y, { size: 12, bold: true, align: "right", color: pal.ink }); T(ctx, s, z.x + 56, y, { size: 12, color: pal.ink, max: z.w - 56 }); });
+}
+function byShip(ctx, pal, D, z) {      // the useless part of the offers for every ship, by reason
+  const cw = z.w / SHIPS, base = z.y + z.h, bw = cw * 0.72; D.c.by.forEach((l, i) => { let y = base; const x = z.x + cw * (i + 0.5); [3, 2, 1].forEach(r => { const h = z.h * l[r] / 0.62; pattern(ctx, pal, x - bw / 2, y - h, bw, h, r); y -= h; }); T(ctx, pct(1 - l[0]), x, y - 8, { size: phone ? 12 : 11.5, exact: true, align: "center", bold: i === D.at, color: pal.ink, max: cw + 1 }); T(ctx, String(i + 1), x, base + 10, { size: 11.5, align: "center", bold: i === D.at, color: i === D.at ? pal.accent : pal.muted }); hits.push({ x: x - cw / 2, y: z.y, w: cw, h: z.h + 18, go: () => set("n", i + 1) }); }); line(ctx, [[z.x, base], [z.x + z.w, base]], pal.muted, 1);
+}
+const litSum = (t, lit) => sum(t.wishes.map(g => lit[g]));
+function lanternRow(ctx, pal, n, x, y, w, r) { const k = Math.max(n, GOAL), p = Math.min(2 * r + 3, w / k); for (let i = 0; i < k; i++) lantern(ctx, pal, x + p * (i + 0.5), y, r, i < n); }
+function scene1(ctx, pal, D) {
+  const l = D.g.log[D.at], t = D.home, lit = l ? l.lit : D.g.lit, total = litSum(t, lit), x = phone ? 8 : 216, w = phone ? 356 : 474, y = phone ? 122 : 15, cy = phone ? 138 : 36, ch = phone ? 176 : 180;
+  townPanel(ctx, pal, t, lit, total, phone ? { x: 8, y: 6, w: 356 } : { x: 10, y: 6, w: 197, h: 268 }); shipLine(ctx, pal, D, x, y, w, l);
+  if (l) { const cw = (w - 2 * (phone ? 4 : 6)) / 3; for (let i = 0; i < OFFER; i++) card(ctx, pal, D, l, i, { x: x + i * (cw + (phone ? 4 : 6)), y: cy, w: cw, h: ch }); }
+  else {
+    box(ctx, x, cy, w, ch, pal.paper, pal.line, 1, 9); const ok = total >= GOAL, d = D.auto.sum; T(ctx, ok ? "The feast can begin" : "No feast this year", x + w / 2, cy + 34, { size: 19, bold: true, align: "center", color: ok ? pal.good : pal.bad }); lanternRow(ctx, pal, total, x + w / 2 - Math.max(total, GOAL) * (phone ? 9.5 : 11.5), cy + 72, w, phone ? 8 : 10);
+    T(ctx, plural(total, "lantern") + ", " + GOAL + " are needed", x + w / 2, cy + 108, { size: 13, align: "center", color: pal.ink }); T(ctx, D.P.picks.replace(/0/g, "") ? "The program alone: " + plural(d, "lantern") : "The program chose at every ship", x + w / 2, cy + 134, { size: 12, align: "center", color: pal.muted });
+  }
+  const sy = phone ? 336 : 238; street(ctx, pal, D.g.street.slice(0, D.at), { x, y: sy + (phone ? 0 : 4), w, s: 26 }, { names: !phone, at: D.at }); const by = phone ? 361 : 288; line(ctx, [[phone ? 8 : 10, by], [phone ? 364 : 690, by]], pal.line, 1);
+  head_(ctx, pal, phone ? "Useless offers on ships 1 to 8" : "Useless offers on ships 1 to 8, " + ofTowns, phone ? 8 : 10, by + 14); byShip(ctx, pal, D, phone ? { x: 8, y: by + 38, w: 356, h: 52 } : { x: 10, y: by + 42, w: 330, h: 86 });
+  reasons(ctx, pal, D.c, phone ? { x: 8, y: by + 122, w: 356, lh: 17 } : { x: 372, y: by + 22, w: 318, lh: 21 }); const fy = phone ? by + 122 : by + 112, fx = phone ? 364 : 372; T(ctx, pct(D.c.lost) + (phone ? " of feasts lost" : " of the feasts are lost"), fx, fy, { size: 12.5, bold: true, align: phone ? "right" : "left", color: pal.ink });
+}
+
+// ---- step 2: the same set for every town, or offers ----
+function sumMark(ctx, pal, v, x, y) { lantern(ctx, pal, x + 6, y, 5.5, v >= GOAL); T(ctx, String(v), x + 16, y, { size: 12, bold: true, color: v >= GOAL ? pal.good : pal.bad }); }
+function scene2(ctx, pal, D) {
+  const n = 9, p = phone ? 24 : 27, y0 = phone ? 58 : 60, hs = phone ? 15 : 21, hp = phone ? 16 : 23, xa = phone ? 8 : 112, xb = phone ? 196 : 412;
+  head_(ctx, pal, phone ? "Packed at home" : "A set that was packed at home", xa, 14); head_(ctx, pal, phone ? "Offered by the ships" : "Offered by eight ships, blindly", xb, 14); small(ctx, pal, "the same eight for all", xa, 31); small(ctx, pal, phone ? "eight for each town" : "another eight for every town", xb, 31); if (!phone) small(ctx, pal, "Ground", 10, 31);
+  for (let i = 0; i < n; i++) {
+    const y = y0 + i * p, t = D.towns[i], b = D.c.streets[i], v = [D.sums[i], D.c.sums[i]]; if (i) line(ctx, [[phone ? 8 : 10, y - p / 2], [phone ? 364 : 690, y - p / 2]], pal.line, 0.6); if (!phone) t.ground.forEach((g, k) => tile(ctx, pal, g, 19 + k * 18, y, 8));
+    [D.set, b].forEach((set, k) => { const idle = idleIn(t, set), x = k ? xb : xa; set.forEach((m, j) => { house(ctx, pal, m, x + hp * (j + 0.5), y, hs, { pale: idle[j] }); if (!k && m === D.x) box(ctx, x + hp * j + 0.5, y - hs * 0.62, hp - 1, hs * 1.3, null, pal.accent, 1.8, 3); }); sumMark(ctx, pal, v[k], x + hp * SHIPS + (phone ? 4 : 10), y); });
+  }
+  const ky = y0 + n * p + (phone ? -4 : -2), all = phone ? 356 : 680, x0 = phone ? 8 : 10; keyRow(ctx, pal, [[c => house(c, pal, 11, 9, 0, 16, { pale: true }), "adds nothing here"], [c => lantern(c, pal, 9, 0, 5.5, true), phone ? GOAL + " or more: feast" : GOAL + " lanterns or more: a feast"], [c => lantern(c, pal, 9, 0, 5.5, false), "fewer: no feast"]], x0, ky, all, 18);
+  const by = ky + 14; line(ctx, [[x0, by], [x0 + all, by]], pal.line, 1); head_(ctx, pal, "Feasts lost " + ofTowns, x0, by + 15); const lx = phone ? 132 : 150, rows = [["Packed set", D.lost / TOWNS, pal.accent], ["Blind offers", D.c.lost, pal.bar], [phone ? "Offers in step 5" : "Offers as in step 5", D.c3.lost, pal.bar]];
+  rows.forEach(([s, v, f], i) => { const y = by + 30 + i * (phone ? 23 : 25); T(ctx, s, x0, y + 7, { size: 12, color: pal.ink }); hbar(ctx, pal, { x: lx, y, w: phone ? 180 : 170, h: 14 }, v, 0.6, pct(v), { fill: f }); });
+  const tx = phone ? 8 : 392, tw = phone ? 356 : 298, ty = phone ? by + 114 : by + 16; const y2 = para(ctx, pal, "Of the " + D.lost + " towns that the set loses, blind offers win " + D.saved + ". Of the " + (TOWNS - D.lost) + " that it wins, they lose " + D.spoiled + ".", tx, ty, tw, { size: 12, lh: 16 });
+  para(ctx, pal, big(choose(OLD, SHIPS)) + " sets of 8 can be packed from 20 makers, " + big(choose(OLD + NEW, SHIPS)) + " from 30.", tx, y2 + 5, tw, { size: 12, lh: 16, color: pal.muted });
+}
+
+// ---- step 3: who makes what for each wish ----
+const linksOf = g => { const l = [g]; while (FROM[l[0]] >= 0) l.unshift(FROM[l[0]]); return l; };
+function maker3(ctx, pal, D, g, x, y, gone) {      // everybody in the street who makes this thing, the fastest first; the one who does the work on blue
+  const l = g < RAW && !D.home.has[g] ? [] : D.g.street.flatMap(m => listOf(m, D.rules).filter(([k]) => k === g).map(([, s]) => [m, s])).sort((a, b) => b[1] - a[1]), pitch = phone ? 26 : 30, s = phone ? 19 : 21; let used = false;
+  l.forEach(([m, v], i) => { const u = x + pitch * (i + 0.5), out = m === gone; if (!out && !used) { used = true; box(ctx, u - pitch / 2 + 1, y - 15, pitch - 2, 31, pal.accentBg, null, 0, 5); } house(ctx, pal, m, u, y - 3, s, { pale: out, cross: out }); pace(ctx, u - v * 3, y + 11.5, v, pal.ink); });
+  if (g < RAW && !used && D.home.has[g]) { const u = x + pitch * l.length + 3; T(ctx, "by hand", u, y - 3, { size: 11.5, color: pal.ink }); pace(ctx, u + 1, y + 10, 1, pal.ink); } else if (!used) T(ctx, D.home.has[ROOT[g]] || g >= RAW ? "nobody" : "none here", x + pitch * l.length + 4, y, { size: 11.5, color: pal.bad });
+}
+function scene3(ctx, pal, D) {
+  const t = D.home, list = uniq(t.wishes), v = list.map(g => D.after[t.wishes.indexOf(g)]), row = phone ? 61 : 42, y0 = phone ? 30 : 58, x0 = phone ? 8 : 10, all = phone ? 356 : 680;
+  head_(ctx, pal, D.who < 0 ? "The town with all eight makers" : "The town when the " + who(D.who) + " leaves", x0, 13, { max: all }); if (!phone) [["Ground", 122], ["Halfway", 270], ["Finished", 418], ["Lanterns", 566]].forEach(([s, x]) => small(ctx, pal, s, x, 32)); if (!phone) small(ctx, pal, "Wish", x0, 32);
+  list.forEach((g, i) => {
+    const y = y0 + i * row, links = linksOf(g), [a, b] = v[i], can = t.has[ROOT[g]], s = !can ? "never" : a > b ? (b ? "burns lower" : "goes out") : a ? (D.who < 0 ? "burns" : "as before") : "dark", ink = !can || (a > b && !b) ? pal.bad : a > b ? pal.mid : pal.muted; if (i) line(ctx, [[x0, y - (phone ? 9 : row / 2)], [x0 + all, y - (phone ? 9 : row / 2)]], pal.line, 0.8);
+    const heads = t.people.filter(p => PEOPLE[p].wants.includes(g)); let x = x0 + 8; for (const p of heads) { head(ctx, pal, p, x, y + (phone ? 6 : 1), 7); x += 19; } T(ctx, GOODS[g], x - 3, y + (phone ? 6 : 1), { size: 12, bold: true, color: pal.ink });
+    if (phone) { lights(ctx, pal, b, 208, y + 6, 5, a); T(ctx, s, 364, y + 6, { size: 12, align: "right", bold: a > b, color: ink }); } else { lights(ctx, pal, b, 566, y, 6, a); T(ctx, s, 614, y, { size: 11.5, bold: a > b, color: ink }); }
+    const cx = phone ? [8, 128, 248] : [118, 266, 414], cy = phone ? y + 33 : y, cw = phone ? 108 : 132, slots = links.length === 3 ? links : [links[0], null, links[1]]; line(ctx, [[cx[0], cy], [cx[2], cy]], pal.muted, 1.4);
+    slots.forEach((k, j) => { if (k == null) return; box(ctx, cx[j], cy - 17, cw, 34, pal.paper, pal.line, 1, 7); tile(ctx, pal, k, cx[j] + (phone ? 12 : 15), cy, phone ? 8 : 9.5, k < RAW && !t.has[k]); maker3(ctx, pal, D, k, cx[j] + (phone ? 24 : 32), cy, D.who); });
+  });
+  const ky = phone ? y0 + 6 * row - 8 : y0 + 6 * row - 10; keyRow(ctx, pal, [[c => box(c, 1, -7, 14, 14, pal.accentBg, null, 0, 4), "does the work"], [c => pace(c, 0, 0, 3, pal.ink), "fast"], [c => pace(c, 6, 0, 1, pal.ink), "slow"], ...(D.who >= 0 ? [[c => { line(c, [[3, -5], [13, 5]], pal.bad, 2); line(c, [[13, -5], [3, 5]], pal.bad, 2); }, "has left"]] : [])], x0, ky, all, 18);
+  const by = ky + 12; line(ctx, [[x0, by], [x0 + all, by]], pal.line, 1);
+  const pair = (title, x, y, w, vals, max) => { head_(ctx, pal, title, x, y, { max: w }); vals.forEach((q, i) => { const yy = y + (phone ? 12 : 17) + i * (phone ? 19 : 26); T(ctx, i ? "Web" : "Chain", x, yy + 7, { size: 12, bold: +D.P.web === i, color: pal.ink }); hbar(ctx, pal, { x: x + 46, y: yy, w: w - 100, h: 14 }, q, max, pct(q), { fill: +D.P.web === i ? pal.accent : pal.bar }); }); };
+  if (phone) { pair("One leaves: wishes that suffer and go out", x0, by + 14, 356, D.both.map(q => q.out), 1); pair("Feasts lost " + ofTowns, x0, by + 78, 356, D.both.map(q => q.c.lost), 1); } else { pair("One maker leaves: wishes that suffer and go out", x0, by + 18, 330, D.both.map(q => q.out), 1); pair("Feasts lost " + ofTowns, 380, by + 18, 310, D.both.map(q => q.c.lost), 1); }
+}
+
+// ---- steps 4 and 5: the pool, and who is held back ----
+const NO = ["", "no: ground", "no: people", "no: street"];
+function poolGrid(ctx, pal, D, l, z) {
+  const cols = phone ? 4 : 5, cw = z.w / cols, off = new Set(l.off), here = new Set(D.g.street.slice(0, D.at));
+  for (let m = 0; m < OLD; m++) {
+    const x = z.x + (m % cols) * cw + 1.5, y = z.y + Math.floor(m / cols) * z.lh + 1.5, w = cw - 3, h = z.lh - 3, lives = here.has(m), r = lives ? 0 : l.reasons[m], no = r > 0 && r <= D.help, on = off.has(m), was = !on && l.blind.includes(m), hx = x + (phone ? 13 : 17), hy = y + (phone ? 28 : 35);
+    box(ctx, x, y, w, h, on ? pal.accentBg : lives ? null : pal.paper, on ? pal.accent : was ? pal.bad : pal.line, on ? 2.2 : was ? 1.8 : 1, 6, was ? [4, 3] : null); T(ctx, who(m), x + (phone ? 4 : 5), y + (phone ? 9 : 10), { size: phone ? 12 : 11.5, min: 10, bold: on, color: lives || no ? pal.muted : pal.ink, max: w - 6 }); house(ctx, pal, m, hx, hy, phone ? 18 : 23, { pale: lives, cross: no });
+    if (lives || no) T(ctx, lives ? "lives here" : phone ? NO[r].slice(4) : NO[r], x + w - 4, hy + 2, { size: 11, align: "right", color: no ? pal.bad : pal.muted, max: w - (phone ? 26 : 34) }); else MAKERS[m].makes.forEach(([g], k) => tile(ctx, pal, g, hx + (phone ? 20 : 24) + k * (phone ? 16.5 : 19), hy + 1, phone ? 7 : 8));
+  }
+}
+const REASON_KEY = pal => [1, 2, 3].map(r => [c => pattern(c, pal, 0, -6, 18, 12, r), WHYS[r]]);
+function poolStep(ctx, pal, D, rows) {
+  const l = D.g.log[D.at], t = D.home, free = l.size, back = l.left.filter(m => l.reasons[m] && l.reasons[m] <= D.help).length, x = phone ? 8 : 216, w = phone ? 356 : 474, all = phone ? 356 : 680, x0 = phone ? 8 : 10;
+  townPanel(ctx, pal, t, l.lit, litSum(t, l.lit), phone ? { x: 8, y: 6, w: 356 } : { x: 10, y: 6, w: 197, h: 268 });
+  head_(ctx, pal, "Ship " + (D.at + 1) + ": " + free + " may come, " + back + " held back" + (phone ? "" : ", " + D.at + (D.at === 1 ? " lives here" : " live here")), x, phone ? 118 : 15, { max: w }); poolGrid(ctx, pal, D, l, phone ? { x, y: 128, w, lh: 48 } : { x, y: 27, w, lh: 58 });
+  const ky = phone ? 379 : 268, gone = l.blind.some(m => !l.off.includes(m)); keyRow(ctx, pal, [[c => box(c, 1, -7, 16, 14, pal.accentBg, pal.accent, 2, 4), "on this ship"], ...(D.help ? [[c => box(c, 1, -7, 16, 14, null, pal.bad, 1.6, 4, [4, 3]), phone ? "would have come" : "a blind ship would have brought it"]] : [])], x, ky, w, 18);
+  const by = phone ? 391 : 284; line(ctx, [[x0, by], [x0 + all, by]], pal.line, 1); const c1 = phone ? 92 : 158, c2 = phone ? 264 : 520, w1 = phone ? 118 : 270, w2 = phone ? 62 : 118, max = Math.max(0.3, ...rows.map(r => r.c.useless));
+  head_(ctx, pal, phone ? "Useless offers" : "Useless offers, by reason", c1, by + 14); head_(ctx, pal, "Feasts lost", c2, by + 14); if (!phone) small(ctx, pal, ofTowns, x0, by + 14); const lh = (phone ? 27 : 26);
+  rows.forEach((r, i) => { const y = by + 26 + i * lh; if (r.go) hits.push({ x: x0, y: y - 6, w: all, h: lh, go: r.go }); if (r.on) { box(ctx, x0 - 4, y - 5, all + 8, lh - 1, pal.accentBg, null, 0, 5); } T(ctx, r.s, x0, y + 8, { size: 12, bold: r.on, color: pal.ink, max: c1 - x0 - 6 }); hbar(ctx, pal, { x: c1, y: y + 1, w: w1, h: 14 }, r.c.useless, max, pct(r.c.useless), { parts: usefulParts(r.c) }); hbar(ctx, pal, { x: c2, y: y + 1, w: w2, h: 14 }, r.c.lost, 0.9, pct(r.c.lost)); });
+  keyRow(ctx, pal, REASON_KEY(pal), x0, by + 26 + rows.length * lh + (phone ? 9 : 10), all, 22);
+}
+function scene4(ctx, pal, D) { const C = r => counted(D.seed, r); poolStep(ctx, pal, D, [{ s: phone ? "Blind" : "Blind", c: D.rows[0], on: !D.help, go: () => put("ask", false) }, { s: phone ? "Asked" : "The ground is asked", c: D.rows[1], on: !!D.help, go: () => put("ask", true) }, { s: phone ? "Chain, blind" : "In a chain: blind", c: C({ chain: true }) }, { s: phone ? "Chain, asked" : "In a chain: asked", c: C({ chain: true, help: 1 }) }]); }
+function scene5(ctx, pal, D) { poolStep(ctx, pal, D, D.rows.map((c, h) => ({ s: phone ? ["Blind", "Ground", "+ people", "+ street"][h] : ["Blind", "The ground is asked", "The people as well", "The street as well"][h], c, on: h === D.help, go: h ? () => set("deep", h) : null }))); }
+
+// ---- step 6: one town played eight times ----
+function matrix(ctx, pal, D, k, z) {   // a column for every maker, the most frequent first; a row for every game
+  const g = D.games[k], n = Array.from({ length: OLD }, (_, m) => g.filter(s => s.includes(m)).length), ord = n.map((_, m) => m).sort((a, b) => n[b] - n[a] || a - b), cw = z.w / OLD, name = k ? HELPS[D.P.pair] : "blind", y0 = z.y + 42;
+  head_(ctx, pal, upper(k ? name : "blind draws"), z.x, z.y); small(ctx, pal, "here " + few(D.pairs[k]) + " of 8 alike", z.x + z.w, z.y, { align: "right", bold: true, color: pal.ink });
+  ord.forEach((m, i) => { const x = z.x + cw * (i + 0.5); house(ctx, pal, m, x, z.y + 24, Math.min(17, cw)); g.forEach((s, r) => { const y = y0 + r * z.lh; if (s.includes(m)) box(ctx, x - cw / 2 + 1, y, cw - 2, z.lh - 2, n[m] === SHIPS ? pal.accent : pal.bar, null, 0, 2); else disc(ctx, x, y + z.lh / 2 - 1, 1.1, pal.line); }); });
+}
+function scene6(ctx, pal, D) {
+  const lh = phone ? 10.5 : 17; if (phone) { matrix(ctx, pal, D, 0, { x: 8, y: 14, w: 356, lh }); matrix(ctx, pal, D, 1, { x: 8, y: 154, w: 356, lh }); } else { matrix(ctx, pal, D, 0, { x: 10, y: 15, w: 328, lh }); matrix(ctx, pal, D, 1, { x: 362, y: 15, w: 328, lh }); }
+  const all = phone ? 356 : 680, x0 = phone ? 8 : 10, ky = phone ? 291 : 207; keyRow(ctx, pal, [[c => box(c, 1, -6, 13, 12, pal.bar, null, 0, 2), phone ? "lives there" : "lives there in this game"], [c => box(c, 1, -6, 13, 12, pal.accent, null, 0, 2), phone ? "in all eight games" : "lives there in all eight games"]], x0, ky, all, 17);
+  const by = ky + 14; line(ctx, [[x0, by], [x0 + all, by]], pal.line, 1); head_(ctx, pal, "Makers that two games in one town share, of 8", x0, by + 15); if (!phone) small(ctx, pal, ofTowns, x0 + all, by + 15, { align: "right" });
+  const apart = D.c[0].apart, z = { x: x0, y: by + 27, w: all, h: phone ? 128 : 126 }, Y = columns(ctx, pal, z, { vals: D.alike, max: 8, fmt: few, at: D.P.pair, go: h => set("pair", h), most: 44, marks: [{ v: apart }], under: (i, x, y) => { two_[i].forEach((s, k) => s && T(ctx, s, x, y + 11 + k * 13, { size: 11.5, align: "center", bold: i === D.P.pair, color: pal.ink })); T(ctx, (phone ? "" : "lost ") + pct(D.c[i].lost), x, y + (phone ? 41 : 39), { size: 11.5, align: "center", color: pal.muted }); } });
+  if (phone) small(ctx, pal, "Below: feasts lost. Dashed: two different towns, " + few(apart), x0, 542, { max: 356 }); else small(ctx, pal, "dashed: two different towns share " + few(apart), x0 + 100, by + 34);
+}
+
+// ---- step 7: new makers thin the pool ----
+const NEWS_RULES = ["In every town", "Only with their people", "Old ones as well"], NEWS_SHORT = ["Everywhere", "By people", "Old ones"], RULE_DASH = [null, [7, 4], [2, 3]];
+function scene7(ctx, pal, D) {
+  const n = OLD + D.P.news, per = phone ? 10 : 15, all = phone ? 356 : 680, x0 = phone ? 8 : 10, pw = all / per, s = phone ? 23 : 28, rows = phone ? 3 : 2, y0 = phone ? 58 : 54, rh = phone ? 38 : 46, inPool = new Set(D.pool); head_(ctx, pal, "In this town " + D.pool.length + " of " + n + " makers can come", x0, 14); if (!phone) small(ctx, pal, "longest awaited: the " + who(D.want), x0 + all, 14, { align: "right", bold: true, color: pal.accent }); else small(ctx, pal, "longest awaited: the " + who(D.want), x0, 30, { bold: true, color: pal.accent });
+  for (let m = 0; m < OLD + NEW; m++) { const x = x0 + pw * (m % per + 0.5), y = y0 + Math.floor(m / per) * rh; if (m >= n) { box(ctx, x - s * 0.4, y - s * 0.3, s * 0.8, s * 0.75, null, pal.line, 1, 4, [3, 3]); continue; } if (m === D.want) box(ctx, x - pw / 2 + 1.5, y - s * 0.66, pw - 3, s * 1.3, pal.accentBg, pal.accent, 2, 6); house(ctx, pal, m, x, y, s, { flag: m >= OLD, pale: !inPool.has(m), cross: !inPool.has(m) }); }
+  const ky = y0 + rows * rh - (phone ? 12 : 10); keyRow(ctx, pal, [[c => box(c, 1, -7, 16, 14, pal.accentBg, pal.accent, 2, 4), "the awaited one"], [c => house(c, pal, 11, 9, 2, 15, { flag: true }), "new"], [c => house(c, pal, 11, 9, 1, 15, { pale: true, cross: true }), phone ? "can’t come here" : "can’t come to this town"]], x0, ky, all, 20);
+  const by = ky + 14; line(ctx, [[x0, by], [x0 + all, by]], pal.line, 1); head_(ctx, pal, phone ? "Chance that the awaited one comes in 8 ships" : "Chance that the awaited one comes in eight ships", x0, by + 15, { max: phone ? 356 : 400 });
+  const z = phone ? { x: 42, y: by + 28, w: 312, h: 116 } : { x: 44, y: by + 32, w: 356, h: 204 }, lo = 0.55, hi = 0.9, X = k => z.x + 8 + (z.w - 16) * k / NEW, Y = v => z.y + z.h - (v - lo) / (hi - lo) * z.h;
+  for (const v of [0.6, 0.7, 0.8]) { line(ctx, [[z.x, Y(v)], [z.x + z.w, Y(v)]], pal.line, 1); T(ctx, pct(v), z.x - 5, Y(v), { size: 11.5, align: "right", color: pal.muted }); } line(ctx, [[z.x, z.y], [z.x, z.y + z.h], [z.x + z.w, z.y + z.h]], pal.muted, 1);
+  D.thin.forEach((l, r) => { const on = r === D.P.rule; line(ctx, l.map((q, k) => [X(k), Y(q.p)]), on ? pal.accent : pal.muted, on ? 2.6 : 1.7, RULE_DASH[r]); }); for (const k of [0, 5, 10]) T(ctx, String(k), X(k), z.y + z.h + 10, { size: 11.5, align: "center", color: pal.muted }); T(ctx, "new makers", X(7.5), z.y + z.h + 10, { size: 11.5, align: "center", color: pal.muted });
+  small(ctx, pal, "counted " + ofTowns + ": " + pct(D.came[D.P.rule]), z.x + z.w, z.y + (phone ? 4 : 6), { align: "right" }); hits.push({ x: z.x, y: z.y, w: z.w, h: z.h, go: x => set("news", Math.round((x - X(0)) / (X(1) - X(0)))) }); const k = D.P.news, c = D.thin[D.P.rule][k].p; line(ctx, [[X(k), z.y + z.h], [X(k), Y(c)]], pal.accent, 1, [2, 3]); disc(ctx, X(k), Y(c), 5, pal.accent, pal.bg, 2); T(ctx, pct(c), clamp(X(k), z.x + 26, z.x + z.w - 16), Y(c) - 14, { size: 12.5, bold: true, align: "center", color: pal.accent, halo: pal.bg });
+  const bx = phone ? 8 : 424, ty = phone ? z.y + z.h + 32 : by + 15, bw = phone ? 356 : 266; head_(ctx, pal, "Feasts lost", bx + (phone ? 150 : 0), ty); if (phone) head_(ctx, pal, "Pool", bx + 96, ty, { align: "center" });
+  const list = [["Before", D.c0, OLD, null, false], ...[0, 1, 2].map(r => [(phone ? NEWS_SHORT : NEWS_RULES)[r], D.rows[r], D.thin[r][D.P.news].size, r, r === D.P.rule])];
+  list.forEach(([s, q, size, r, on], i) => {
+    const y = ty + (phone ? 12 : 20) + i * (phone ? 23 : 47); if (r != null) hits.push({ x: bx, y: y - 4, w: bw, h: phone ? 23 : 46, go: () => set("rule", r) }); if (on) box(ctx, bx - 4, y - (phone ? 3 : 7), bw + 8, phone ? 21 : 44, pal.accentBg, null, 0, 5);
+    if (phone) { T(ctx, s, bx, y + 8, { size: 12, bold: on, color: pal.ink, max: 80 }); T(ctx, few(size).replace(/\.0$/, ""), bx + 96, y + 8, { size: 12, align: "center", color: pal.ink }); hbar(ctx, pal, { x: bx + 126, y: y + 1, w: 180, h: 14 }, q.lost, 0.75, pct(q.lost)); }
+    else { if (r != null) line(ctx, [[bx + 2, y + 5], [bx + 26, y + 5]], on ? pal.accent : pal.muted, on ? 2.6 : 1.7, RULE_DASH[r]); T(ctx, s, bx + (r != null ? 32 : 0), y + 5, { size: 12, bold: on, color: pal.ink }); small(ctx, pal, "pool: " + few(size).replace(/\.0$/, ""), bx + bw, y + 5, { align: "right" }); hbar(ctx, pal, { x: bx, y: y + 16, w: bw - 44, h: 14 }, q.lost, 0.75, pct(q.lost)); }
+  });
+}
+
+// ---- step 8: what everybody can do without a maker ----
+function scene8(ctx, pal, D) {
+  const l = D.g.log[D.at], t = D.home, street_ = D.g.street.slice(0, D.at), pc = l ? l.pace : D.g.pace, lit = l ? l.lit : D.g.lit, x0 = phone ? 8 : 10, all = phone ? 356 : 680, n = GROUND, gap = phone ? 4 : 8, w = (all - gap * (n - 1)) / n, y0 = phone ? 28 : 30, h = phone ? 78 : 104, hand = D.P.hand;
+  head_(ctx, pal, (D.at ? "After " + plural(D.at, "ship") : "Before the first ship") + ": " + plural(litSum(t, lit), "lantern") + (phone ? "" : ", and what the town can gather"), x0, 13);
+  t.ground.forEach((g, i) => {
+    const x = x0 + i * (w + gap), v = Math.max(hand, pc[g]), c = pal.roots[g], m = street_.filter(m => MAKERS[m].makes.some(([k, s]) => k === g && s === pc[g]))[0], byMaker = pc[g] > hand; box(ctx, x, y0, w, h, pal.paper, v ? pal.line : pal.bad, v ? 1 : 1.8, 8, v ? null : [5, 4]); T(ctx, GOODS[g], x + w / 2, y0 + 12, { size: 12.5, bold: true, align: "center", color: pal.ink });
+    for (let k = 0; k < 9; k++) { const u = x + w / 2 + (k % 3 - 1) * (phone ? 20 : 30), y = y0 + (phone ? 28 : 33) + Math.floor(k / 3) * (phone ? 18 : 25), on = Math.floor(k / 3) >= 3 - v, r = phone ? 8 : 10; if (on) { box(ctx, u - r, y - r, 2 * r, 2 * r, c, null, 0, r * 0.45); sign(ctx, g, u, y, r * 0.68, pal.dark, c); } else faint(ctx, 0.5, () => sign(ctx, g, u, y, r * 0.62, pal.muted, pal.paper)); }
+    const yy = y0 + h + 13; if (!v) T(ctx, phone ? "nobody" : "nobody can gather it", x + w / 2, yy, { size: 11.5, align: "center", color: pal.bad, max: w }); else if (byMaker) { const s = who(m), k = wide(ctx, s, 11.5); if (!phone) { house(ctx, pal, m, x + w / 2 - k / 2 - 5, yy, 18); T(ctx, s, x + w / 2 - k / 2 + 9, yy + 1, { size: 11.5, color: pal.ink }); } else T(ctx, s, x + w / 2, yy, { size: 11.5, min: 10.5, align: "center", color: pal.ink, max: w + 1 }); } else T(ctx, "by hand", x + w / 2, yy, { size: 11.5, align: "center", color: pal.muted });
+  });
+  const by = y0 + h + 28; line(ctx, [[x0, by], [x0 + all, by]], pal.line, 1); const R = D.rows, q = [
+    [["Kinds of ground that", "lie idle after 3 ships"], R.map(c => c.idle), GROUND, v => (v ? few(v) : "0")], [["Feasts lost", ""], R.map(c => c.lost), 0.6, pct],
+    [["Gatherers on the ships", "that are useless"], R.map(c => c.gather.useless / c.gather.offers), 0.6, pct], [["Taken, when a ship", "brings a gatherer"], R.map(c => c.gather.taken / c.gather.ships), 0.7, pct]];
+  const k = phone ? 2 : 4, cw = all / k, ch = phone ? 212 : 270; q.forEach(([title, vals, max, fmt], i) => { const x = x0 + (i % k) * cw, y = by + Math.floor(i / k) * ch; title.forEach((s, j) => T(ctx, s, x, y + 15 + j * 15, { size: 12, bold: true, color: pal.ink, max: cw - 4 })); columns(ctx, pal, { x, y: y + 40, w: cw - (phone ? 12 : 16), h: phone ? 128 : 176 }, { vals, max, fmt, at: hand, go: v => set("hand", v), under: (j, u, yy) => T(ctx, String(j), u, yy + 11, { size: 11.5, align: "center", bold: j === hand, color: j === hand ? pal.accent : pal.muted }) }); if (!phone) small(ctx, pal, "pace by hand", x + (cw - 16) / 2, y + 40 + 176 + 26, { align: "center" }); else if (i > 1) small(ctx, pal, "pace by hand", x + (cw - 12) / 2, y + 40 + 128 + 25, { align: "center" }); });
+}
+
+// ---- step 9: a gust and a guest ----
+function scene9(ctx, pal, D) {
+  const o = D.o, w = D.w, cell = phone ? 29 : 42, gx = phone ? 32 : 64, gy = phone ? 48 : 40, most = TOWNS / FORCE, before = D.g.sum, after = before + w.guest - w.gust; head_(ctx, pal, phone ? "Pairs of gust and guest" : "Gust and guest " + ofTowns, phone ? 8 : 10, 14);
+  for (let a = 0; a < FORCE; a++) for (let b = 0; b < FORCE; b++) { const x = gx + a * cell, y = gy + (FORCE - 1 - b) * cell, v = o.grid[a][b]; box(ctx, x + 1, y + 1, cell - 2, cell - 2, pal.shade, null, 0, 4); faint(ctx, Math.min(1, v / most) * 0.75, () => box(ctx, x + 1, y + 1, cell - 2, cell - 2, pal.accent, null, 0, 4)); T(ctx, String(v), x + cell / 2, y + cell / 2 + 0.5, { size: 12, align: "center", color: v / most > 0.55 && themeName() === "light" ? pal.onAccent : pal.ink }); if (a === w.gust - 1 && b === w.guest - 1) box(ctx, x, y, cell, cell, null, pal.ink, 2.4, 5); }
+  for (let i = 0; i < FORCE; i++) { T(ctx, String(i + 1), gx + cell * (i + 0.5), gy + FORCE * cell + 9, { size: 11.5, align: "center", color: pal.muted }); T(ctx, String(i + 1), gx - 8, gy + (FORCE - 0.5 - i) * cell, { size: 11.5, align: "center", color: pal.muted }); }
+  T(ctx, phone ? "gust blows out" : "the gust blows out", gx + cell * 2.5, gy + FORCE * cell + 24, { size: 11.5, align: "center", color: pal.ink }); if (phone) small(ctx, pal, "guest brings", 8, 32, { color: pal.ink }); else ["the", "guest", "brings"].forEach((s, i) => T(ctx, s, 10, gy + 88 + i * 14, { size: 11.5, color: pal.ink }));
+  const hx = phone ? 188 : 330, hw = phone ? 176 : 360, hy = phone ? 32 : 40, hh = phone ? 150 : 182; T(ctx, phone ? "What is left of both" : "What is left of both: lanterns won or lost", hx, 14, { size: 12.5, bold: true, color: pal.ink, max: hw });
+  const max = 1; columns(ctx, pal, { x: hx, y: hy, w: hw, h: hh }, { vals: o.sums.map(v => v / TOWNS), max: Math.max(0.3, ...o.sums) / TOWNS > 0 ? Math.max(0.3, Math.max(...o.sums) / TOWNS) : 0.3, fmt: v => (v ? (phone ? pct(v).replace("%", "") : pct(v)) : ""), fill: i => (i === w.guest - w.gust + FORCE - 1 ? pal.accent : Math.abs(i - FORCE + 1) >= 3 ? pal.bad : pal.bar), under: (i, x, y) => T(ctx, (i < FORCE - 1 ? "−" : i > FORCE - 1 ? "+" : "") + Math.abs(i - FORCE + 1), x, y + 11, { size: 11.5, exact: phone, align: "center", color: pal.muted }) }); small(ctx, pal, phone ? "% of towns" : "red: three lanterns or more to one side", hx + hw / 2, hy + hh + 26, { align: "center" });
+  const ty = phone ? 262 : 296, x0 = phone ? 8 : 10, all = phone ? 356 : 680; line(ctx, [[x0, ty - 16], [x0 + all, ty - 16]], pal.line, 1); T(ctx, "This town: " + before + " − " + w.gust + " + " + w.guest + " = " + plural(after, "lantern") + (phone ? "" : after >= GOAL ? ", so the feast begins" : ", so the feast is lost"), x0, ty, { size: 12.5, bold: true, color: after >= GOAL ? pal.good : pal.bad });
+  const k = Math.max(before + w.guest, GOAL), r = phone ? 6 : 6.5, lx = phone ? 8 : 380, ly = phone ? ty + 21 : ty; for (let i = 0; i < before + w.guest; i++) { const x = lx + (r * 2 + 3.4) * (i + 0.5), out = i < w.gust; lantern(ctx, pal, x, ly, r, !out); if (out) line(ctx, [[x - r, ly + r], [x + r, ly - r]], pal.bad, 1.8); if (i >= before) box(ctx, x - r - 1.2, ly - r - 3, 2 * r + 2.4, 2 * r + 6, null, pal.good, 1.5, 4); }
+  const by = phone ? 302 : 312; line(ctx, [[x0, by], [x0 + all, by]], pal.line, 1); const n = 3, cw = phone ? all : all / n, q = [["The weather decides the feast", D.ties.map(v => v.flips / TOWNS), 0.3], ["Feasts lost in the end", D.ties.map(v => v.lost / TOWNS), 0.4], ["The gust tells the guest", D.ties.map(v => v.guess), 1.05]];
+  q.forEach(([s, vals, m], i) => { const x = x0 + (phone ? 0 : i * cw), y = by + (phone ? i * 82 : 0); T(ctx, s, x, y + 15, { size: 12, bold: true, color: pal.ink, max: phone ? 280 : cw - 6 }); if (phone) small(ctx, pal, "tie 0 to 5", x0 + all, y + 15, { align: "right" }); columns(ctx, pal, { x, y: y + (phone ? 21 : 24), w: phone ? all : cw - 18, h: phone ? 46 : 76 }, { vals, max: phone && i === 2 ? 1.6 : m, fmt: pct, at: D.P.tie, go: j => set("tie", j), under: (j, u, yy) => { if (!phone) T(ctx, String(j), u, yy + 10, { size: 11.5, align: "center", bold: j === D.P.tie, color: j === D.P.tie ? pal.accent : pal.muted }); } }); });
+}
+
+// ---- step 10: how much help is enough? ----
+function scene10(ctx, pal, D) {
+  const h = D.P.help, x0 = phone ? 8 : 10, all = phone ? 356 : 680, [a, b] = D.two, both = a.filter(m => b.includes(m)).sort((p, q) => p - q), rest = l => l.filter(m => !both.includes(m)).sort((p, q) => p - q), rows = [[...both, ...rest(a)], [...both, ...rest(b)]], s = phone ? 23 : 26, lx = phone ? 40 : 98, cw = (all - (lx - x0)) / SHIPS * (phone ? 1 : 0.62), y0 = phone ? 42 : 42, rh = phone ? 33 : 36;
+  head_(ctx, pal, "This town twice" + (phone ? "" : h ? ", “" + HELPS[h] + "”" : ", with blind draws") + ": " + both.length + " of 8 are the same", x0, 14, { max: all }); if (both.length) box(ctx, lx, y0 - s * 0.72, cw * both.length, rh + s * 1.34, pal.accentBg, pal.accent, 1.8, 7);
+  rows.forEach((l, r) => { T(ctx, phone ? (r ? "2nd" : "1st") : r ? "Second game" : "First game", x0, y0 + r * rh, { size: 12, color: pal.ink }); l.forEach((m, i) => house(ctx, pal, m, lx + cw * (i + 0.5), y0 + r * rh, s)); }); if (!phone) para(ctx, pal, "Blue: makers who stayed in both games of the same town.", lx + cw * SHIPS + 16, y0 + 10, 690 - lx - cw * SHIPS - 16, { size: 11.5, lh: 15, color: pal.muted });
+  const by = phone ? 96 : 102; line(ctx, [[x0, by], [x0 + all, by]], pal.line, 1); const C = D.c, lostSet = kept("setlost|" + D.seed, () => townList(D.seed).filter(t => packed(t, D.set) < GOAL).length / TOWNS), k = phone ? 2 : 4, w = all / k, ch = phone ? 183 : 0;
+  const q = [[["Useless offers", "of all offers"], C.map(c => c.useless), 0.42, pct], [["Having to make do", "nobody helps, others would"], C.map(c => c.makeDo), 0.42, pct], [["Feasts lost", "dashed: packed set"], C.map(c => c.lost), 0.55, pct, lostSet], [["Alike: shared makers", "of 8, same town"], D.alike, 8, few]];
+  q.forEach(([title, vals, max, fmt, mark], i) => { const x = x0 + (i % k) * w, y = by + Math.floor(i / k) * ch, hh = phone ? 122 : 168; T(ctx, title[0], x, y + 15, { size: 12, bold: true, color: pal.ink, max: w - 4 }); T(ctx, title[1], x, y + 30, { size: 11.5, color: pal.muted, max: w - 4 }); columns(ctx, pal, { x, y: y + 38, w: w - 12, h: hh }, { vals, max, fmt: v => (fmt === pct ? pct(v).replace("%", "") : fmt(v)), at: h, go: j => set("help", j), marks: mark == null ? null : [{ v: mark }], under: (j, u, yy) => T(ctx, String(j), u, yy + 11, { size: 11.5, align: "center", bold: j === h, color: j === h ? pal.accent : pal.muted }) }); });
+  const ly = phone ? 470 : 342, names = [["0", "blind"], ["1", "ask the ground"], ["2", phone ? "and the people" : "ask the people too"], ["3", phone ? "and the street" : "ask the street too"], ["4", phone ? "one helps at once" : "one of three helps at once"], ["5", phone ? "all three help" : "all three help at once"], ["6", phone ? "the best three" : "the best three of the pool"]]; line(ctx, [[x0, ly], [x0 + all, ly]], pal.line, 1);
+  const col = phone ? [8, 186] : [10, 236, 462], lh = phone ? 18 : 21; names.forEach(([d, s_], i) => { const c = phone ? (i < 4 ? 0 : 1) : i === 0 ? 0 : i < 4 ? 1 : 2, r = phone ? i % 4 : i === 0 ? 0 : (i - 1) % 3, x = col[c], y = ly + (phone ? 16 : 38) + r * lh; if (i === h) box(ctx, x - 3, y - 9, wide(ctx, d + "  " + s_, 12, true) + 12, 18, pal.accentBg, null, 0, 5); T(ctx, d, x, y, { size: 12, bold: true, color: i === h ? pal.accent : pal.ink }); T(ctx, s_, x + 14, y, { size: 12, bold: i === h, color: pal.ink }); hits.push({ x: x - 3, y: y - 9, w: phone ? 170 : 210, h: lh, go: () => set("help", i) }); });
+  if (!phone) { small(ctx, pal, "leave out what is useless", col[1], ly + 18); small(ctx, pal, "look for what helps", col[2], ly + 18); small(ctx, pal, "knows nothing of the town", col[0], ly + 18); }
+}
+const SCENES = [scene1, scene2, scene3, scene4, scene5, scene6, scene7, scene8, scene9, scene10];
+function draw(cv, P) {
+  const t0 = performance.now(), D = derive(P), pal = palette(), [w, h] = P.narrow ? PHONE : WIDE, ctx = cv.getContext("2d"), dpr = 2; phone = P.narrow; if (cv.width !== w * dpr || cv.height !== h * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, w, h); hits = []; SCENES[P.step](ctx, pal, D); return { D, ms: performance.now() - t0 };
+}
+
+// ---------------------------------------------------------------------------
+// The steps: short name, title, text, caption. Every number comes from the towns that this page has played.
+// ---------------------------------------------------------------------------
+const C_ = (D, rules) => counted(D.seed, rules), setLost = D => kept("setlost|" + D.seed, () => { const safe = kept("safe|" + D.seed, () => safeSet(townsOf(D.seed + "/practice", PRACTICE), Array.from({ length: OLD }, (_, m) => m))); return townList(D.seed).filter(t => packed(t, safe.set) < GOAL).length / TOWNS; });
+const than = (a, b, less, more, same_) => (pct(a) === pct(b) ? same_ : a < b ? less : more);
+function shipSays(l) {
+  const w = l.why.filter(r => r > 0).length, g = l.gain.filter(v => v > 0).length;
+  return w === 3 ? "All three makers on this ship are useless here." : w ? (w === 1 ? "One" : "Two") + " of the three can never add a lantern in this town" + (g ? "." : ", and nobody helps at once.") : g ? "All three can help this town, " + (g === 3 ? "and at once." : "now or later.") : "All three can help later, but nobody lights a lantern now.";
+}
+const goingOut = D => { const l = uniq(D.home.wishes), v = l.map(g => D.after[D.home.wishes.indexOf(g)]), out = l.filter((g, i) => v[i][0] && !v[i][1]).map(g => GOODS[g]), low = l.filter((g, i) => v[i][1] && v[i][1] < v[i][0]).map(g => GOODS[g]); return [out, low]; };
+const leaving = D => { const [out, low] = goingOut(D), some = (l, one, many) => (l.length > 1 ? "the wishes for " + listed(l) + many : "the wish for " + l[0] + one), a = out.length ? some(out, " goes out", " go out") : "", b = low.length ? some(low, " burns lower", " burn lower") : ""; return a && b ? a + " and " + b : a || b || "nothing changes here"; };
+const loses = D => (pct(D.lost / TOWNS) === pct(D.safeLost / TOWNS) ? "still loses " + pct(D.lost / TOWNS) + " of the feasts" : "loses " + pct(D.lost / TOWNS) + " of the feasts instead of " + pct(D.safeLost / TOWNS));
+const NUMBER = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+const STEPS = [
+  ["Blind", () => "Three makers on every ship",
+    D => "This harbour town needs " + GOAL + " lanterns for its feast. Every wish of its people is worth up to three: as many as the pace of the slowest maker between the ground and the finished thing, and what nobody gathers is gathered slowly by hand. Eight ships bring three makers each, drawn blindly, and one of the three may stay. Over " + TOWNS + " towns, " + pct(D.c.useless) + " of all offers were useless: they could never add a lantern there, whoever came later (" + pct(1 - D.c.by[0][0]) + " on the first ship, " + pct(1 - D.c.by[7][0]) + " on the last).",
+    D => (D.g.log[D.at] ? shipSays(D.g.log[D.at]) : D.g.sum >= GOAL ? "With " + D.g.sum + " lanterns the feast can begin." : "With " + plural(D.g.sum, "lantern") + " there is no feast this year.")],
+  ["Packed", () => "A set that is packed at home",
+    D => "Now the eight makers are packed at home before anybody has seen the town, a little like the deck of buildings that the makers of Against the Storm gave up. " + (D.swap ? "With the " + who(D.x) + " in place of the " + who(D.swap.out) + ", the set " + loses(D) + "; blind offers lose " + pct(D.c.lost) + "." : "The safest set, found by trying on " + PRACTICE + " other towns, loses " + pct(D.lost / TOWNS) + " of the feasts, and blind offers lose " + pct(D.c.lost) + ". " + (D.c.lost > D.lost / TOWNS ? "So it is clever to pack the same eight every time, and every town gets the same street." : "So for once the set isn’t safer than the offers.")) + " No ship can mend a gap: blind offers would have won " + D.saved + " of its " + D.lost + " lost towns.",
+    D => (D.swap ? "With the " + who(D.x) + " for the " + who(D.swap.out) + ", the set " + loses(D) + "." : "The safe set loses " + than(D.lost / TOWNS, D.c.lost, "fewer", "more", "as many") + " feasts " + (pct(D.lost / TOWNS) === pct(D.c.lost) ? "as" : "than") + " blind offers, but it makes every street the same.")],
+  ["Web", D => (D.P.web ? "A web instead of a chain" : "A chain: one maker for every thing"),
+    D => { const w = D.both[1], c = D.both[0]; return (D.P.web ? "Every maker makes three things, and every thing has three possible makers: one fast, one slower and one slow." : "Now every maker makes only the one thing that they do best, so every thing has just one possible maker.") + (D.who < 0 ? " Let one of the eight leave to see what depends on them." : " When the " + who(D.who) + " leaves this town, " + leaving(D) + ".") + " In " + TOWNS + " towns every maker left once: in a web " + pct(w.out) + " of the wishes that suffered went out and the rest only burned lower, in a chain " + pct(c.out) + " went out. A chain also loses " + pct(c.c.lost) + " of the feasts, a web " + pct(w.c.lost) + "."; },
+    D => (D.who < 0 ? "All eight are here; let one of them leave." : "When the " + who(D.who) + " leaves, " + leaving(D) + ".")],
+  ["Ground", D => (D.P.ask ? "Ask the ground first" : "Nobody asks the ground"),
+    D => { const [a, b] = D.rows, c = C_(D, { chain: true }), e = C_(D, { chain: true, help: 1 }); return (D.P.ask ? "Before a ship sails, the harbour looks at the ground. A maker who can only use what isn’t there stays at home, and the next one in the draw comes instead." : "The question is switched off, and the ships are blind again.") + " Over " + TOWNS + " towns, the question takes useless offers from " + pct(a.useless) + " to " + pct(b.useless) + " and lost feasts from " + pct(a.lost) + " to " + pct(b.lost) + ". That is little, because a maker of three things can nearly always use some of the ground; in a chain the same question takes useless offers from " + pct(c.useless) + " to " + pct(e.useless) + "."; },
+    D => { const l = D.g.log[D.at], out = l.blind.filter(m => !l.off.includes(m)); return !D.P.ask ? "Without the question, " + pct(D.rows[0].useless) + " of all offers are useless; with it, " + pct(D.rows[1].useless) + "." : out.length ? "The " + listed(out.map(who)) + (out.length > 1 ? " stay" : " stays") + " at home, because the ground has nothing for them." : "On this ship the question changes nothing; try another one."; }],
+  ["People", D => ["", "Only the ground is asked", "Then ask the people", "Then ask the people and the street"][D.P.deep],
+    D => { const l = D.g.log[D.at], c = D.rows[D.P.deep], s = setLost(D); return ["", "So far only the ground is asked.", "A second question: does anybody here want what this maker makes?", "Two more questions: does anybody here want what this maker makes, and does the street make it as well already?"][D.P.deep] + " Every question shrinks the pool: on this ship " + l.size + " of the " + l.left.length + " makers who don’t live here yet may come. Useless offers go from " + pct(D.rows[0].useless) + " to " + pct(c.useless) + ", and lost feasts from " + pct(D.rows[0].lost) + " to " + pct(c.lost) + "; the set packed at home lost " + pct(s) + "."; },
+    D => "With " + ["", "one question", "two questions", "three questions"][D.P.deep] + ", " + pct(D.rows[D.P.deep].useless) + " of the offers are useless and " + pct(D.rows[D.P.deep].lost) + " of the feasts are lost."],
+  ["Alike", () => "The price: how alike the games get",
+    D => "One town is played eight times, with other ships each time. Over " + TOWNS + " towns, two games in the same town share " + few(D.alike[0]) + " of their eight makers after blind draws" + (D.P.pair ? ", and " + few(D.alike[D.P.pair]) + " with “" + HELPS[D.P.pair] + "”" : "") + ". The three questions cost little variety" + (D.P.pair === 3 ? "" : " (" + few(D.alike[3]) + " with all of them)") + ", because they mostly leave out makers whom nobody would have kept. It gets expensive when the ships pick what helps: " + few(D.alike[5]) + " if all three offers must help at once, " + few(D.alike[6]) + " if they are always the best three.",
+    D => "Two games in one town share " + few(D.alike[0]) + " of 8 makers with blind draws" + (D.P.pair ? " and " + few(D.alike[D.P.pair]) + " with “" + HELPS[D.P.pair] + "”." : ".")],
+  ["New", D => (D.P.news ? ["New makers thin the pool", "New makers who come only with their people", "Tie the new makers, and old ones as well"][D.P.rule] : "The pool before any new maker"),
+    D => { const k = D.P.news, ch = (r, k) => D.thin[r][k].p, w = "The ships are blind again, and every town waits for the one maker who could add the most lanterns; here that is the " + who(D.want) + ". "; if (!k) return w + (D.P.rule === 2 ? "With the old makers alone, and without those whose work nobody there wants, the chance" : "With " + OLD + " makers in the pool, the chance") + " that the awaited one comes on one of the eight ships is " + pct(ch(D.P.rule, 0)) + ". Add new makers, who serve one group of people each, to see how the chance changes."; return w + "The chance that this maker comes on one of eight ships falls from " + pct(ch(0, 0)) + " to " + pct(ch(0, k)) + " when " + NUMBER[k] + " new " + (k === 1 ? "maker joins" : "makers join") + " the " + OLD + ", and lost feasts go from " + pct(D.c0.lost) + " to " + pct(D.rows[0].lost) + ". Each new maker serves one group of people; if they come only where that group lives, the numbers are " + pct(ch(1, k)) + " and " + pct(D.rows[1].lost) + "; if old makers whose work nobody there wants stay away too, " + pct(ch(2, k)) + " and " + pct(D.rows[2].lost) + "."; },
+    D => (D.P.news ? "The awaited maker comes with a chance of " + pct(D.thin[D.P.rule][D.P.news].p) + "; before the new ones it was " + pct(D.thin[0][0].p) + "." : "With no new makers, the awaited one comes with a chance of " + pct(D.thin[D.P.rule][0].p) + ".")],
+  ["For all", D => ["Nobody can gather until a gatherer comes", "Everybody can gather, but slowly", "Everybody gathers nearly as well", "Everybody gathers at full pace"][D.P.hand],
+    D => { const R = D.rows, tk = i => pct(R[i].gather.taken / R[i].gather.ships), us = i => pct(R[i].gather.useless / R[i].gather.offers); return "Eight of the twenty makers are gatherers, drawn like all others. If nobody else can gather, " + few(R[0].idle) + " of a town’s " + GROUND + " kinds of ground still lie idle after three ships. Gathering slowly by hand, a weak form for everybody, ends that, and a gatherer on a ship is still kept " + tk(1) + " of the time instead of " + tk(0) + "; with hands at full pace, " + us(3) + " of the gatherers are useless. The makers of Against the Storm kept the strong form useful on the map: they added large fields, which the small camps can’t gather."; },
+    D => ["Without gatherers from the ships, " + few(D.rows[0].idle) + " of " + GROUND + " kinds of ground lie idle after three ships.", "No ground lies idle any more, and gatherers are still worth a place.", "Hands do much of the work now, and " + pct(D.rows[2].gather.useless / D.rows[2].gather.offers) + " of the gatherers on the ships are useless.", "Hands do everything now, and " + pct(D.rows[3].gather.useless / D.rows[3].gather.offers) + " of the gatherers on the ships are useless."][D.P.hand]],
+  ["Weather", D => (D.P.tie === 0 ? "A gust and a guest, drawn apart" : D.P.tie === 5 ? "A guest who always matches the gust" : "A gust and a guest that fit each other"),
+    D => { const a = D.ties[0], o = D.o; return "In the towns of step 5, a gust blows out one to five lanterns on the day of the feast, and a guest brings one to five. Drawn apart, the two win or lose three lanterns or more in " + pct(a.wide / TOWNS) + " of the towns and decide " + pct(a.flips / TOWNS) + " of the feasts." + (D.P.tie ? " Now " + (D.P.tie === 5 ? "the guest always brings as many as the gust takes" : "a harsh gust makes a generous guest more likely (the tie is " + TIE_NAMES[D.P.tie] + ")") + ", which leaves " + pct(o.wide / TOWNS) + " and " + pct(o.flips / TOWNS) + ". The price is surprise: after the gust, the best guess at the guest is right in " + pct(o.guess) + " of the cases instead of " + pct(a.guess) + "." : " Tie the two to see both numbers fall, and what it costs."); },
+    D => (D.P.tie ? "Tied like this, the weather decides " + pct(D.o.flips / TOWNS) + " of the feasts instead of " + pct(D.ties[0].flips / TOWNS) + "." : "Drawn apart, the weather alone decides " + pct(D.o.flips / TOWNS) + " of the feasts.")],
+  ["Enough?", () => "How much help is enough?",
+    D => "From left to right the ships know more about the town. The three questions take useless offers from " + pct(D.c[0].useless) + " to " + pct(D.c[3].useless) + " and cost little: two games in one town share " + few(D.alike[3]) + " of eight makers instead of " + few(D.alike[0]) + ". From 4 on the ships look for what helps, and nobody has to make do any more; at 5 only " + pct(D.c[5].lost) + " of the feasts are lost, but two games share " + few(D.alike[5]) + ". The makers of Against the Storm want fewer useless draws, but no game that is “too linear or predictable”: one should still “play the hand you are dealt”. Where would you stop?",
+    D => "“" + upper(HELPS[D.P.help]) + "”: " + pct(D.c[D.P.help].lost) + " of the feasts are lost, and two games share " + few(D.alike[D.P.help]) + " of 8 makers."],
+];
+const N_STEPS = STEPS.length;
+const titleOf = D => STEPS[D.s][1](D), captionOf = D => STEPS[D.s][3](D);
+
+// ---- the legend and the inside ----
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+function mark(paint, w) { const c = el("canvas"); c.width = (w || 20) * 2; c.height = 40; c.style.width = (w || 20) + "px"; c.style.height = "20px"; c.style.flex = "none"; const x = c.getContext("2d"); x.scale(2, 2); quiet(() => paint(x)); return c; }
+const makesText = m => MAKERS[m].makes.map(([g, s]) => GOODS[g] + " " + s).join(", ");
+function renderSide(D) {
+  const side = $("side"), pal = palette(), s = D.s; side.textContent = ""; phone = false; const h = t => side.append(el("h3", t)), p = t => side.append(el("p", t)), item = (paint, text, cls, w) => { const li = el("li", null, cls); li.append(mark(paint, w), el("span", text)); return li; };
+  h("Things and the ground they come from"); const l = el("ul", null, "legend"); GOODS.forEach((g, i) => l.append(item(c => tile(c, pal, i, 10, 10, 9), g))); side.append(l);
+  const l2 = el("ul", null, "legend wide"); l2.append(item(c => house(c, pal, 11, 10, 10, 18), "a maker; the sign shows what they make fastest"), item(c => { lantern(c, pal, 6, 10, 5, true); lantern(c, pal, 17, 10, 5, false); }, "a lantern, lit and dark", null, 24), item(c => pace(c, 1, 10, 3, pal.ink), "pace: three marks are fast, one is slow"));
+  if ([0, 3, 4].includes(s)) l2.append(...[1, 2, 3].map(r => item(c => pattern(c, pal, 1, 4, 18, 12, r), "useless: " + WHYS[r]))); side.append(l2);
+  if (!D.P.inside) { p("Tick “Show the inside” for the numbers behind the picture."); return; }
+  const box_ = (title, list) => { h(title); const d = el("div", null, "long num"); d.tabIndex = 0; d.setAttribute("aria-label", title); for (const t of list) d.append(el("p", t)); side.append(d); };
+  if ([0, 3, 4, 7].includes(s) && D.g.log[D.at]) { const q = D.g.log[D.at]; box_("Ship " + (D.at + 1) + ": the random number of every maker, highest first", q.left.slice().sort((a, b) => q.keys[b] - q.keys[a]).map(m => q.keys[m].toFixed(3) + "  " + who(m) + ": " + (q.reasons[m] ? WHYS[q.reasons[m]] : "can add a lantern") + (q.off.includes(m) ? ", on the ship" : "") + (q.pick === m ? ", stays" : "") + (D.help && q.reasons[m] && q.reasons[m] <= D.help ? ", held back" : ""))); }
+  if (s === S_.BLIND) p("The program keeps the maker who lights the most lanterns at once, and between equals the one who could light the most later. Lanterns when the program chooses alone: " + D.auto.sum + ".");
+  if (s === S_.PACKED) box_("The packed set", D.set.map(m => who(m) + ": " + makesText(m)));
+  if (s === S_.WEB) box_("The eight makers and what they make", D.g.street.map(m => who(m) + ": " + (D.P.web ? makesText(m) : GOODS[MAKERS[m].makes[0][0]] + " 3")));
+  if (s === S_.ALIKE || s === S_.ENOUGH) box_("All seven rules, " + ofTowns, LEVELS.map(k => k + " " + HELPS[k] + ": useless " + pct(D.c[k].useless) + ", no help though another would " + pct(D.c[k].makeDo) + ", lost " + pct(D.c[k].lost) + ", lanterns " + few(D.c[k].sum) + ", alike " + D.alike[k].toFixed(2) + ", two different towns " + D.c[k].apart.toFixed(2)));
+  if (s === S_.NEWS) { box_("Makers in the pool, and the chance worked out", [0, 1, 2].map(r => NEWS_RULES[r] + ": " + few(D.thin[r][D.P.news].size) + " makers on average, chance worked out " + pct(D.thin[r][D.P.news].p) + ", counted " + ofTowns + " " + pct(D.came[r]))); box_("The new makers", MAKERS.slice(OLD, OLD + D.P.news).map((m, i) => m.name + " (" + PEOPLE[m.own].name + "): " + makesText(OLD + i))); }
+  if (s === S_.WEATHER) box_("Chances of the guest’s 1 to 5 lanterns after each gust", Array.from({ length: FORCE }, (_, i) => "gust " + (i + 1) + ": " + guestOdds(i + 1, TIES[D.P.tie]).map(pct).join(", ")));
+  if (s === S_.GROUND || s === S_.PEOPLE) box_("Rules compared " + ofTowns, D.rows.map((c, k) => HELPS[k] + ": " + few(c.first) + " of 20 may come on the first day; useless " + pct(c.useless) + "; lost " + pct(c.lost)));
+  if (s === S_.ALL) box_("Pace by hand, " + ofTowns, D.rows.map((c, k) => k + ": idle " + few(c.idle) + ", lost " + pct(c.lost) + ", useless gatherers " + pct(c.gather.useless / c.gather.offers) + ", taken " + pct(c.gather.taken / c.gather.ships)));
+  box_("All makers and what they make (3 is fast)", MAKERS.slice(0, OLD).map((m, i) => m.name + ": " + makesText(i)));
+}
+
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+const RANGE = { n: [1, SHIPS + 1, 1], swap: [0, OLD, 1], gone: [0, SHIPS + 1, 1], deep: [1, 3, 1], pair: [0, 6, 1], news: [0, NEW, 1], rule: [0, 2, 1], hand: [0, 3, 1], tie: [0, TIES.length - 1, 1], help: [0, 6, 1] };
+const FLAGS = ["web", "ask"];
+const SHOWN = { n: [0, 3, 4, 7], keep: [0], swap: [1], gone: [2], web: [2], ask: [3], deep: [4], pair: [5], news: [6], rule: [6], hand: [7], tie: [8], help: [9] };
+const AS = { n: v => (v > SHIPS ? "end" : String(v)), news: String, hand: v => HANDS[v], tie: v => TIE_NAMES[v], help: v => HELP_SHORT[v] };
+const snap = (v, [lo, hi, st]) => clamp(lo + Math.round((v - lo) / st) * st, lo, hi);
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const whole_ = (text, lo, hi) => { const n = parseFloat(text); return Number.isFinite(n) ? Math.round(clamp(n, lo, hi)) : null; };
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = N_STEPS - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, N_STEPS), b = clamp(parseInt(m[2], 10), 1, N_STEPS);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp((whole_(q.get("step"), 1, N_STEPS) || 1) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  for (const k of Object.keys(RANGE)) { const v = whole_(q.get(k), RANGE[k][0], RANGE[k][1]); state[k] = v == null ? DEFAULTS[k] : snap(v, RANGE[k]); }
+  for (const k of FLAGS) state[k] = q.has(k) ? q.get(k) === "1" : DEFAULTS[k];
+  state.picks = /^[0-3]{1,8}$/.test(q.get("picks") || "") ? q.get("picks") : "";
+  state.inside = q.get("inside") === "1";
+}
+// Only what differs from the defaults goes into the address, after the seed and the step.
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1 });
+  for (const k of Object.keys(RANGE)) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]);
+  for (const k of FLAGS) if (state[k] !== DEFAULTS[k]) q.set(k, state[k] ? 1 : 0);
+  if (state.picks) q.set("picks", state.picks);
+  if (state.inside) q.set("inside", 1);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function goTo(i) { const to = clamp(i, state.lo, state.hi); if (to === state.step) return; state.step = to; update(); }
+function buildControls() {
+  STEPS.forEach(([short_], i) => { const b = el("button", (i + 1) + ". " + short_); b.type = "button"; b.dataset.step = i; b.addEventListener("click", () => goTo(i)); $("steps").appendChild(b); });
+  const fill = (id, list) => list.forEach((n, k) => { const o = el("option", n); o.value = k; $(id).append(o); }); fill("pair", HELPS); fill("rule", NEWS_RULES); fill("swap", ["nobody", ...MAKERS.slice(0, OLD).map(m => "the " + m.name)]); fill("gone", ["the busiest", "nobody", ...Array(SHIPS).fill("")]);
+}
+// ---- what the visitor does ----
+function set(k, v) { state[k] = snap(v, RANGE[k]); update(); }
+function put(k, v) { state[k] = v; update(); }
+function keepOne(i) {                  // keep offer 1 to 3 of this ship and go on to the next one; what was chosen by hand for later ships is forgotten
+  const at = state.n - 1; if (at >= SHIPS) return; state.picks = state.picks.slice(0, at).padEnd(at, "0") + i; state.n = at + 2; update();
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["n", "keep"], ["swap"], ["web", "gone"], ["ask", "n"], ["deep", "n"], ["pair"], ["news", "rule"], ["hand", "n"], ["tie"], ["help"]];
+const LAY = { order: [], placed: -1 };
+const holder = id => $(id).closest("label, .ctl");
+
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag_, cls, html) => { const e = document.createElement(tag_); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key_ = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more_ = mk_("div", "cmore");
+  key_.id = "ckey"; cap_.id = "ccap"; more_.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), [first, second] = credit.querySelectorAll("a:not(#openFull)"), open = $("openFull"), also = el("span", " and ", "nm");
+  also.append(second); credit.textContent = "";
+  credit.append(el("span", "After ", "aft"), first, also, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more_.append(left, right);
+  stage.after(nav, cap_, key_, foot, more_);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key_; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncCaption(D) {
+  if (!state.embed) return;
+  const cap_ = $("ccap"), t = titleOf(D);
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + t + (/[?.]$/.test(t) ? "" : ".")), " " + captionOf(D));
+}
+function syncLayout() {
+  if (!state.embed) return;
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(holder);
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryFor = "";
+function drawGallery() {                         // eight more towns: the street after eight blind ships and after eight that ask all three questions
+  const box_ = $("gallery"), id = [state.seed, themeName()].join("|");
+  if (id === galleryFor) return;
+  galleryFor = id; box_.textContent = "";
+  for (let i = 1; i <= 8; i++) {
+    const name = state.seed.slice(0, 36) + "-" + i, b = el("button"), cv = el("canvas"), pal = palette(), t = homeOf(name), g = [play(t, {}), play(t, { help: 3 })];
+    b.type = "button"; cv.width = 440; cv.height = 176; const ctx = cv.getContext("2d"); ctx.scale(2, 2); ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 220, 88); phone = false;
+    t.ground.forEach((q, k) => tile(ctx, pal, q, 17 + k * 20, 15, 8)); t.people.forEach((p, k) => head(ctx, pal, p, 150 + k * 25, 17, 8)); g.forEach((q, r) => { q.street.forEach((m, k) => house(ctx, pal, m, 17 + k * 22, 43 + r * 28, 20)); lantern(ctx, pal, 194, 43 + r * 28, 6, q.sum >= GOAL); T(ctx, String(q.sum), 203, 43 + r * 28, { size: 11, bold: true, color: pal.ink }); });
+    const label = g[0].sum + " and " + g[1].sum + " lanterns"; b.setAttribute("aria-label", "Open town " + name + ": " + label); b.append(cv, el("span", "“" + name + "”: " + label));
+    b.addEventListener("click", () => { state.seed = name; state.picks = ""; state.step = clamp(S_.BLIND, state.lo, state.hi); update(); window.scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" }); }); box_.appendChild(b);
+  }
+}
+const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+const SEEN = [
+  "The town with its ground, its people and their wishes, three makers from a ship, the street with those who stayed, and a chart of useless offers by ship",
+  "Nine towns in rows: the same packed set on the left, the makers kept from offers on the right, with the lanterns of both, and bars for lost feasts",
+  "Every wish of the town with the makers who gather, prepare and finish it, one maker crossed out, and bars that compare a chain with a web",
+  "The town, the twenty makers with those held back crossed out and those on this ship framed, and bars for useless offers and lost feasts",
+  "The town, the twenty makers with those held back crossed out and those on this ship framed, and bars for useless offers and lost feasts",
+  "Two tables with a column for every maker and a row for each of eight games in one town, and bars that show how alike the games are",
+  "The pool of old and new makers, lines for the chance that one awaited maker comes, and bars for lost feasts",
+  "Five kinds of ground with what is gathered of each, and four charts over the pace by hand",
+  "A table of gusts and guests with counts, a chart of their sums, this town’s lanterns, and three charts over the strength of the tie",
+  "Two games in one town, and four charts over seven steps of help from blind to the best three",
+];
+function syncChoices(D) {              // the names in the menus and on the buttons follow the town
+  if (D.s === S_.BLIND) [1, 2, 3].forEach(i => { const b = $("keep" + i), l = D.g.log[D.at]; b.disabled = !l; b.setAttribute("aria-label", l ? "Keep the " + who(l.off[i - 1]) : "No ship"); b.title = l ? who(l.off[i - 1]) : ""; b.setAttribute("aria-pressed", String(!!l && l.pick === l.off[i - 1])); });
+  if (D.s === S_.BLIND) $("auto").disabled = !state.picks;
+  if (D.s === S_.WEB) D.g.street.forEach((m, i) => { $("gone").options[i + 2].textContent = "the " + who(m); });
+  if (D.s === S_.PACKED) { [...$("swap").options].forEach((o, i) => { o.hidden = o.disabled = i > 0 && D.safe.set.includes(i - 1); }); $("swap").value = D.x + 1; }
+}
+// Long counts: one missing count at a time, then a fresh picture now and then, until nothing is missing.
+let jobTimer = 0;
+function work(list, painted) {
+  const from = performance.now(); while (list.length && performance.now() - from < 25) { const [key, make] = list.shift(); kept(key, make); }
+  if (!list.length || from - painted > 220) { const D = paint(); if (!list.length) list = D.missing; painted = performance.now(); }
+  if (list.length) jobTimer = setTimeout(work, 0, list, painted);
+}
+function paint() {                     // the picture and all the words that belong to it
+  const s = state.step, { D, ms } = draw(view, state), title_ = titleOf(D); syncChoices(D);
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + N_STEPS + ": " + title_; $("stepText").textContent = STEPS[s][2](D); if (!state.embed || state.more) renderSide(D); syncCaption(D);
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  $("budget").textContent = "Seed “" + state.seed + "” · counts over " + TOWNS + " towns";
+  view.setAttribute("aria-label", captionOf(D) + " " + SEEN[s] + ". Step " + (s + 1) + ": " + title_);
+  // The test hook appears with the first picture that is complete.
+  renderCount++; if (window.pggDemo || !D.missing.length) window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: renderCount, ms, waiting: D.missing.length };
+  return D;
+}
+function update() {
+  clearTimeout(jobTimer);
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const s = state.step;
+  for (const k of Object.keys(SHOWN)) holder(k).hidden = !SHOWN[k].includes(s);
+  $("n").max = s === S_.BLIND || s === S_.ALL ? SHIPS + 1 : SHIPS;
+  for (const k of Object.keys(RANGE)) { $(k).value = state[k]; if (AS[k]) { const text = AS[k](state[k]); $(k + "Out").textContent = text; $(k).setAttribute("aria-valuetext", text); } }
+  for (const k of [...FLAGS, "inside"]) $(k).checked = state[k];
+  if (state.n > +$("n").max) $("nOut").textContent = $("n").max;
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  syncLayout();
+  writeHash();
+  const D = paint(); if (D.missing.length) jobTimer = setTimeout(work, 0, D.missing, performance.now());
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 250);
+}
+
+function bind() {
+  const go = d => goTo(state.step + d);
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  const setSeed = text => { state.seed = text; state.picks = ""; update(); };
+  $("reroll").addEventListener("click", () => {
+    // A new seed name. Only this choice isn't seeded.
+    const words = ["amber", "birch", "cobalt", "dune", "ember", "fjord", "garnet", "harbor", "indigo", "juniper", "kelp", "lumen", "maple", "nectar", "onyx", "pebble", "quartz", "raven", "sable", "tundra"];
+    const r = crypto.getRandomValues(new Uint32Array(2));
+    setSeed(words[r[0] % words.length] + "-" + (r[1] % 1000));
+  });
+  $("seed").addEventListener("change", e => { setSeed(e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  for (const k of Object.keys(RANGE)) $(k).addEventListener(AS[k] ? "input" : "change", e => set(k, parseInt(e.target.value, 10) || 0));
+  for (const k of [...FLAGS, "inside"]) $(k).addEventListener("change", e => { state[k] = e.target.checked; update(); });
+  [1, 2, 3].forEach(i => $("keep" + i).addEventListener("click", () => keepOne(i))); $("auto").addEventListener("click", () => { state.picks = ""; update(); });
+  const under = e => { const r = view.getBoundingClientRect(), x = (e.clientX - r.left) * view.width / 2 / r.width, y = (e.clientY - r.top) * view.height / 2 / r.height; return [hits.find(q => x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h), x, y]; };
+  view.addEventListener("click", e => { const [h, x, y] = under(e); if (h) h.go(x, y); });
+  view.addEventListener("mousemove", e => { view.style.cursor = under(e)[0] ? "pointer" : ""; });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest && e.target.closest("input, textarea, select") || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+buildControls();
+readHash();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
