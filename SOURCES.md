@@ -47,7 +47,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-2917 sources.
+2931 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -174,6 +174,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Mindustry v160.8, core/src/mindustry/maps (source folder, GitHub)](https://github.com/Anuken/Mindustry/tree/v160.8/core/src/mindustry/maps) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-19 |
 | 8 | [Mindustry v160.8, core/src/mindustry/maps/planet/SerpuloPlanetGenerator.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/maps/planet/SerpuloPlanetGenerator.java) | [examples/mindustry](examples/mindustry/README.md), [general/noise](general/noise.md), [specific/dungeons](specific/dungeons/README.md), [specific/items](specific/items/README.md) | 2026-12-13 |
 | 8 | [Minsky, Logical Versus Analogical or Symbolic Versus Connectionist or Neat Versus Scruffy (1991)](https://web.mit.edu/dxh/www/marvin/web.media.mit.edu/~minsky/papers/SymbolicVs.Connectionist.html) | [specific/behaviour](specific/behaviour/README.md) | 2026-12-22 |
+| 8 | [Montfort, Curveship's Automatic Narrative Style (FDG 2011)](https://nickm.com/if/montfort_fdg_2011.pdf) | [examples/curveship](examples/curveship/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-23 |
+| 8 | [Montfort, Generating Narrative Variation in Interactive Fiction (PhD thesis, University of Pennsylvania, 2007)](https://nickm.com/articles/Montfort__Generating_Narrative_Variation_in_Interactive_Fiction.pdf) | [examples/curveship](examples/curveship/README.md) | 2026-12-23 |
 | 8 | [Mossmouth, Spelunky Classic (original freeware and source code download)](https://spelunkyworld.com/original.html) | [examples/spelunky](examples/spelunky/README.md) | 2026-12-07 |
 | 8 | [Murray, Building Worlds in No Man's Sky Using Math(s) (GDC 2017, YouTube)](https://www.youtube.com/watch?v=C9RyEiEzMiU) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [general/showcase](general/showcase.md) | 2026-12-01 |
 | 8 | [Murray, Building Worlds Using Math(s) (GDC Vault)](https://gdcvault.com/play/1024514/Building-Worlds-Using) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [general/showcase](general/showcase.md) | 2026-12-12 |
@@ -779,6 +781,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Mojang, Minecraft Snapshot 21w41a](https://www.minecraft.net/en-us/article/minecraft-snapshot-21w41a) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md), [general/randomness](general/randomness.md) | 2026-12-19 |
 | 7 | [Mojang, New World Generation in Java Available for Testing](https://www.minecraft.net/en-us/article/new-world-generation-java-available-testing) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md), [examples/minecraft/terrain](examples/minecraft/terrain.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
 | 7 | [Mongeau, Behind the Sound of No Man's Sky: A Q&A with Paul Weir on Procedural Audio (A Sound Effect, 2017)](https://www.asoundeffect.com/no-mans-sky-sound-procedural-audio/) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
+| 7 | [Montfort, Curveship-py 0.6.01 (source code, 2020)](https://nickm.com/curveship/curveship-py-0601.zip) | [examples/curveship](examples/curveship/README.md), [specific/derived-content](specific/derived-content/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-23 |
+| 7 | [Montfort, Curveship: An Interactive Fiction System for Interactive Narrating (NAACL HLT workshop, 2009)](https://aclanthology.org/W09-2008/) | [examples/curveship](examples/curveship/README.md) | 2026-12-23 |
+| 7 | [Montfort, Ordering Events in Interactive Fiction Narratives (AAAI Fall Symposium, 2007)](https://nickm.com/if/FS06MontfortN.pdf) | [examples/curveship](examples/curveship/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-12-23 |
 | 7 | [Moseley, Keys to Play: Music as a Ludic Medium from Apollo to Nintendo (2016)](https://library.oapen.org/bitstream/20.500.12657/32056/1/619231.pdf) | [examples/musical-dice-games](examples/musical-dice-games/README.md) | 2026-12-23 |
 | 7 | [Motion Twin and Evil Empire, Dead Cells patch notes](https://deadcells.com/patchnotes) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
 | 7 | [Moxon, Elite on the 6502: fully documented source code](https://elite.bbcelite.com/) | [examples/elite](examples/elite/README.md) | 2026-12-22 |
@@ -1517,6 +1522,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Creatures Wiki, Genetics](https://creatures.wiki/Genetics) | [examples/creatures](examples/creatures/README.md) | 2026-12-04 |
 | 6 | [Crookes et al., How Well Do Computer-Generated Faces Tap Face Expertise? (PLOS ONE, 2015)](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0141353) | [examples/facegen](examples/facegen/README.md) | 2026-12-23 |
 | 6 | [Cubiomes Viewer](https://github.com/Cubitect/cubiomes-viewer) | [examples/minecraft](examples/minecraft/README.md) | 2026-11-28 |
+| 6 | [Curveship documentation, Terms and Concepts](https://nickm.com/curveship/doc/terms_concepts.html) | [examples/curveship](examples/curveship/README.md) | 2026-12-23 |
 | 6 | [cuwo, open server implementation for Cube World (GitHub)](https://github.com/matpow2/cuwo) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 6 | [D3, d3-delaunay: Voronoi diagrams](https://d3js.org/d3-delaunay/voronoi) | [general/sampling](general/sampling.md) | 2026-11-28 |
 | 6 | [Dahlskog and Togelius, Patterns and Procedural Content Generation: Revisiting Mario in World 1 Level 1 (DPG 2012)](https://julian.togelius.com/Dahlskog2012Patterns.pdf) | [examples/sure-footing](examples/sure-footing/README.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-05 |
@@ -1606,6 +1612,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Dwarf Fortress Wiki, Personality facet](https://dwarffortresswiki.org/index.php/Personality_facet) | [specific/characters](specific/characters/README.md) | 2026-12-02 |
 | 6 | [Dwarf Fortress Wiki, World generation: Rejections](https://dwarffortresswiki.org/index.php/World_generation#Rejections) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
 | 6 | [Dwarf Fortress Wiki, World rejection](https://dwarffortresswiki.org/index.php/World_rejection) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
+| 6 | [Dyck, One Musician To Another, Mike Morasky Interview, Original Sound Version (2012)](https://www.originalsoundversion.com/one-musician-to-another-mike-morasky-interview/) | [examples/portal-2](examples/portal-2/README.md) | 2026-12-23 |
 | 6 | [Dyckhoff, Saved Films/AI Behavior (interview, halo.bungie.org, 2007)](https://halo.bungie.org/misc/kamikazegrunts.html) | [examples/halo](examples/halo/README.md), [specific/behaviour](specific/behaviour/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-12-22 |
 | 6 | [dynamicharmonygenerator.js](https://github.com/pernyblom/pernyblom.github.io/blob/4c7bda3cd3457bed7a781f2fe879ddf97651f4e9/abundant-music/js/dynamicharmonygenerator.js) | [examples/abundant-music](examples/abundant-music/README.md) | 2026-12-23 |
 | 6 | [Earendel, Friday Facts #386 – Vulcanus](https://factorio.com/blog/post/fff-386) | [examples/factorio](examples/factorio/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-01 |
@@ -2161,6 +2168,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [McDonald, Simple Particle-Based Hydraulic Erosion](https://nickmcd.me/2020/04/10/simple-particle-based-hydraulic-erosion/) | [general/showcase](general/showcase.md), [general/simulation](general/simulation.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
 | 6 | [McGuire, Tugemann and Civario, There is no 16-Clue Sudoku (2012)](https://arxiv.org/abs/1201.0749) | [examples/sudokuwiki](examples/sudokuwiki/README.md) | 2026-12-22 |
 | 6 | [McLaren, Adventures with Deferred Texturing in Horizon Forbidden West (GDC 2022, slides with notes)](https://media.gdcvault.com/GDC+2022/Speaker+Slides/AdventuresWithDeferred_McLaren_James.pdf) | [examples/horizon-zero-dawn](examples/horizon-zero-dawn/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-12-05 |
+| 6 | [Medina-Gray, Analyzing Modular Smoothness in Video Game Music, Music Theory Online 25.3 (2019)](https://www.mtosmt.org/issues/mto.19.25.3/mto.19.25.3.medina.gray.html) | [examples/portal-2](examples/portal-2/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-23 |
 | 6 | [Mega Crit, Slay the Spire Weekly Patch 14: Bullet Time](https://steamcommunity.com/games/646570/announcements/detail/1667893138240704350) | [examples/slay-the-spire](examples/slay-the-spire/README.md), [general/randomness](general/randomness.md), [specific/derived-content](specific/derived-content/README.md) | 2026-12-02 |
 | 6 | [Mega Crit, Slay the Spire Weekly Patch 19: Seed (Steam, 6 April 2018)](https://steamcommunity.com/games/646570/announcements/detail/1667896308899681894) | [examples/slay-the-spire](examples/slay-the-spire/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-11-29 |
 | 6 | [Menexopoulos, Pestana and Reiss, The State of the Art in Procedural Audio (JAES 2023, project page)](https://dmenex.github.io/proceduralaudioreview/) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
@@ -2258,6 +2266,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Mojang, Minecraft Snapshot 20w28a](https://www.minecraft.net/en-us/article/minecraft-snapshot-20w28a) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md), [examples/minecraft/terrain](examples/minecraft/terrain.md) | 2026-11-28 |
 | 6 | [Mojang, Minecraft Snapshot 23w04a](https://www.minecraft.net/en-us/article/minecraft-snapshot-23w04a) | [specific/textures](specific/textures/README.md) | 2026-12-21 |
 | 6 | [Molyneux, Postmortem: Lionhead Studios' Black & White (Game Developer)](https://www.gamedeveloper.com/design/postmortem-lionhead-studios-i-black-white-i-) | [examples/black-and-white](examples/black-and-white/README.md), [specific/behaviour](specific/behaviour/README.md), [specific/characters](specific/characters/README.md) | 2026-12-04 |
+| 6 | [Montfort and contributors, curveship.js (commit 4d5b984, 2022)](https://codeberg.org/nickmontfort/curveship/raw/commit/4d5b9848f301368aab4384b055982c8ac59d6b66/curveship.js) | [examples/curveship](examples/curveship/README.md) | 2026-12-23 |
+| 6 | [Montfort and Pérez y Pérez, Integrating a Plot Generator and an Automatic Narrator to Create and Tell Stories (2008)](https://nickm.com/if/mexica-nn_ijwcc08.pdf) | [examples/curveship](examples/curveship/README.md), [specific/quests](specific/quests/README.md) | 2026-12-23 |
+| 6 | [Montfort, Pérez y Pérez, Harrell and Campana, Slant: A Blackboard System to Generate Plot, Figuration, and Narrative Discourse Aspects of Stories (ICCC 2013)](https://nickm.com/articles/Montfort_et_al__Slant.pdf) | [examples/curveship](examples/curveship/README.md), [specific/quests](specific/quests/README.md) | 2026-12-23 |
+| 6 | [Montfort, Stayton and Campana, Expressing the Narrator's Expectations (INT7, 2014)](https://nickm.com/articles/Montfort_et_al__Expressing_the_Narrators_Expectations.pdf) | [examples/curveship](examples/curveship/README.md) | 2026-12-23 |
 | 6 | [Morris, Overgrowth Open Source Announcement (Wolfire blog, 2022)](https://www.wolfire.com/blog/2022/04/Overgrowth-Open-Source-Announcement/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
 | 6 | [Motion Matching for Unity documentation, Guide for Animation Authoring / Sourcing (PDF)](https://motion-matching-for-unity.readthedocs.io/en/latest/Motion%20Matching%20-%20Guide%20for%20Animation%20Authoring.pdf) | [specific/animation](specific/animation/README.md) | 2026-12-22 |
 | 6 | [Moxon, elite-source-code-bbc-micro-cassette (GitHub)](https://github.com/markmoxon/elite-source-code-bbc-micro-cassette) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
@@ -2931,6 +2943,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Wiki, Locations (Darkest Dungeon II)](https://darkestdungeon.wiki.gg/wiki/Locations_%28Darkest_Dungeon_II%29) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 6 | [Wiki, Relationships](https://darkestdungeon.wiki.gg/wiki/Relationships) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md), [specific/characters](specific/characters/README.md) | 2026-12-02 |
 | 6 | [Wilburn, Catching Waveforms: Dylan Fitterer speaks (Ars Technica, 2008)](https://arstechnica.com/gaming/2008/03/catching-waveforms-audiosurf-creator-dylan-speaks/) | [examples/audiosurf](examples/audiosurf/README.md), [general/taxonomy](general/taxonomy.md), [specific/platformer-levels](specific/platformer-levels/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-23 |
+| 6 | [Wilde, Portal 2's dynamic music, interview with Mike Morasky, GamesRadar (2011)](https://www.gamesradar.com/portal-2s-dynamic-music-an-interview-with-composer-mike-morasky-and-five-tracks-to-listen-to-now/) | [examples/portal-2](examples/portal-2/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-23 |
 | 6 | [Wilson, End-game Maps (2012)](https://www.pathofexile.com/forum/view-thread/55194) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 6 | [Wilson, Rethinking Gold as a Currency](https://www.pathofexile.com/forum/view-thread/55102) | [examples/diablo](examples/diablo/README.md), [examples/path-of-exile](examples/path-of-exile/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
 | 6 | [Wittens, Making Worlds 1: Of Spheres and Cubes (2009)](https://acko.net/blog/making-worlds-1-of-spheres-and-cubes/) | [specific/space](specific/space/README.md) | 2026-12-05 |
@@ -2964,6 +2977,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Zhang et al., Video Game Level Repair via Mixed Integer Linear Programming (AIIDE 2020)](https://arxiv.org/abs/2010.06627) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 6 | [Zhang, Sciutto, Agrawala and Fatahalian, Vid2Player: Controllable Video Sprites that Behave and Appear like Professional Tennis Players (arXiv, 2020)](https://arxiv.org/abs/2008.04524) | [specific/animation](specific/animation/README.md) | 2026-12-21 |
 | 6 | [Zhang, Vinyals, Munos and Bengio, A Study on Overfitting in Deep Reinforcement Learning (arXiv, 2018)](https://arxiv.org/abs/1804.06893) | [general/machine-learning](general/machine-learning.md) | 2026-12-23 |
+| 6 | [Zhu, Yuan, SadeghiKivi and Montfort, Using Referring Expression Generation to Model Literary Style (NLP4DH 2021)](https://nickm.com/articles/Montfort_et_al__Using_Referring_Expression_Generation_to_Model_Literary_Style.pdf) | [examples/curveship](examples/curveship/README.md) | 2026-12-23 |
 | 6 | [Zubek and Horswill, Logic Programming in Commercial Games: Experiences and Lessons Learned (slides, 2023, PDF)](https://ianhorswill.github.io/Talks/Logic-programming-talk.pdf) | [examples/city-of-gangsters](examples/city-of-gangsters/README.md) | 2026-12-22 |
 | 6 | [Zucconi, The Joys And Agony of Procedural Generation with Tom Betts (Gamedev Graveyard #19, 2020, video)](https://www.youtube.com/watch?v=OVeAbf_1H0U) | [examples/sir-you-are-being-hunted](examples/sir-you-are-being-hunted/README.md), [general/sampling](general/sampling.md), [specific/cities](specific/cities/README.md) | 2026-12-23 |
 | 6 | [Zucconi, The World Generation of Minecraft](https://www.alanzucconi.com/2022/06/05/minecraft-world-generation/) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md), [general/agents](general/agents.md), [specific/caves](specific/caves/README.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
@@ -2971,7 +2985,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-5261 sources.
+5283 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -3471,6 +3485,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Croughton (Keris), starform, accrete.c (source code)](https://github.com/zakski/accrete-starform-stargen/blob/f029fbf06bbedb6dbedbaee43c3686a8a1d3745d/originals/keris/src/main/c/accrete.c) | [examples/stargen](examples/stargen/README.md) | 2026-12-23 |
 | 5 | [Croughton (Keris), starform, enviro.c (source code)](https://github.com/zakski/accrete-starform-stargen/blob/f029fbf06bbedb6dbedbaee43c3686a8a1d3745d/originals/keris/src/main/c/enviro.c) | [examples/stargen](examples/stargen/README.md) | 2026-12-23 |
 | 5 | [Croughton (Keris), starform, README (1999)](https://github.com/zakski/accrete-starform-stargen/blob/f029fbf06bbedb6dbedbaee43c3686a8a1d3745d/originals/keris/src/main/resources/README) | [examples/stargen](examples/stargen/README.md) | 2026-12-23 |
+| 5 | [Curveship documentation, Introduction](https://nickm.com/curveship/doc/) | [examples/curveship](examples/curveship/README.md) | 2026-12-23 |
+| 5 | [Curveship documentation, Thanks and Publications](https://nickm.com/curveship/doc/publications.html) | [examples/curveship](examples/curveship/README.md) | 2026-12-23 |
+| 5 | [Curveship: Automatic Narrative Variation (project page, 2025)](https://nickm.com/curveship/) | [examples/curveship](examples/curveship/README.md) | 2026-12-23 |
 | 5 | [Custom Song Structure Tutorial](https://pernyblom.github.io/abundant-music/tutorials/custom_song_structure.html) | [examples/abundant-music](examples/abundant-music/README.md) | 2026-12-23 |
 | 5 | [cuwo, constants.py (world scale constants)](https://github.com/matpow2/cuwo/blob/master/cuwo/constants.py) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 5 | [cuwo, convert.cpp (loads the alpha's Server.exe)](https://github.com/matpow2/cuwo/blob/master/terraingen/tgen2/src/convert.cpp) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
@@ -4351,6 +4368,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [McConnell, interview by Diduz (Lucasdelirium)](https://www.lucasdelirium.it/petermcinterview.php) | [examples/monkey-island-2](examples/monkey-island-2/README.md) | 2026-12-22 |
 | 5 | [McConnell, interview by Luc Gilbertz (iMuse Island, 2003; Mojo)](https://mixnmojo.com/features/interviews/Peter-McConnell-Interview) | [examples/monkey-island-2](examples/monkey-island-2/README.md) | 2026-12-22 |
 | 5 | [McConnell, interview by Matt Diener (Square Enix Music Online, 2011)](https://squareenixmusic.com/features/interviews/petermcconnell.shtml) | [examples/monkey-island-2](examples/monkey-island-2/README.md) | 2026-12-22 |
+| 5 | [McDonald, Interview with Valve's Mike Morasky, Game Audio Network Guild (2011)](https://www.audiogang.org/interview-with-valves-mike-morasky/) | [examples/portal-2](examples/portal-2/README.md) | 2026-12-23 |
 | 5 | [McGregor, Purver and Wiggins, Process Based Evaluation of Computer Generated Poetry (2016)](https://aclanthology.org/W16-5508.pdf) | [examples/angelina](examples/angelina/README.md) | 2026-12-22 |
 | 5 | [McKinney, Inside Blaseball (Defector, 2021)](https://defector.com/inside-blaseball) | [examples/blaseball](examples/blaseball/README.md) | 2026-12-23 |
 | 5 | [MDN, Array.prototype.sort()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort) | [examples/baba-is-yall](examples/baba-is-yall/README.md) | 2026-12-23 |
@@ -4448,6 +4466,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Mohanty et al., Measuring Sample Efficiency and Generalization in Reinforcement Learning Benchmarks: NeurIPS 2020 Procgen Benchmark (2021)](https://arxiv.org/abs/2103.15332) | [examples/procgen-benchmark](examples/procgen-benchmark/README.md) | 2026-12-23 |
 | 5 | [Mojang, Speedrunning Minecraft!](https://www.minecraft.net/en-us/article/speedrunning-minecraft) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 5 | [Molinari, The Anatomy of a Shmup (2010)](https://www.gamedeveloper.com/design/the-anatomy-of-a-shmup) | [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-12-22 |
+| 5 | [Montfort, Different Ways of Narrating with Curveship-js (TextGenEd, 2023)](https://wacclearinghouse.org/repository/collections/textgened/creative-explorations/different-ways-of-narrating-with-curveship-js/) | [examples/curveship](examples/curveship/README.md) | 2026-12-23 |
 | 5 | [Monthly Economic Report](https://www.eveonline.com/news/view/monthly-economic-report-october-2025) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
 | 5 | [Morton, Sims don't plan anything (PC Gamer, 2026)](https://www.pcgamer.com/games/the-sims/sims-dont-plan-anything-says-former-sims-4-developer-though-he-always-wanted-to-program-them-to-its-always-shot-down-rightfully-so/) | [examples/the-sims](examples/the-sims/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-22 |
 | 5 | [Mossmouth, Spelunky 2 Patch Notes 1.12.0b (2020)](https://steamcommunity.com/games/418530/announcements/detail/2900839786367944588) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
@@ -4758,6 +4777,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [poncle, Patch 1.3.0 (Steam, 9 February 2023)](https://steamcommunity.com/games/1794680/announcements/detail/5662747178708901035) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 5 | [poncle, Road to v1.0: Day 1 (Steam, 7 October 2022)](https://steamcommunity.com/games/1794680/announcements/detail/3301726014493165674) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 5 | [poncle, v1.6.0 patch notes (Steam, 17 August 2023)](https://steamcommunity.com/games/1794680/announcements/detail/3678929839479077755) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
+| 5 | [Portal Wiki, Portal 2 developer commentary](https://theportalwiki.com/wiki/Portal_2_developer_commentary) | [examples/portal-2](examples/portal-2/README.md) | 2026-12-23 |
 | 5 | [Porting from Alpha 27 to Release 28 (0 A.D. wiki)](https://gitea.wildfiregames.com/0ad/0ad/wiki/PortA27ToR28) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 5 | [Portkey, Cache (Simple & Semantic)](https://portkey.ai/docs/product/ai-gateway/cache-simple-and-semantic) | [general/machine-learning](general/machine-learning.md) | 2026-12-22 |
 | 5 | [pouët.net, .kkrieger [beta] by .theprodukkt](https://www.pouet.net/prod.php?which=12036) | [examples/kkrieger](examples/kkrieger/README.md) | 2026-12-02 |
@@ -4951,6 +4971,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [rot.js manual, Cellular automata generator](https://ondras.github.io/rot.js/manual/#map/cellular) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 5 | [rot.js manual, Dungeon generators (Digger)](https://ondras.github.io/rot.js/manual/#map/dungeon) | [general/agents](general/agents.md) | 2026-11-28 |
 | 5 | [rot.js manual, Maze generators](https://ondras.github.io/rot.js/manual/#map/maze) | [general/agents](general/agents.md) | 2026-11-28 |
+| 5 | [Rowe, A Study of Music, Embodiment, and Meaning in the World of Portal, Lawrence University (2013)](https://lux.lawrence.edu/cgi/viewcontent.cgi?article=1057&context=luhp) | [examples/portal-2](examples/portal-2/README.md) | 2026-12-23 |
 | 5 | [RPG Codex Interview: Faster Than Light, Spaceship Simulation Roguelike (2012)](https://rpgcodex.net/article.php?id=8133) | [examples/ftl](examples/ftl/README.md) | 2026-12-02 |
 | 5 | [Rubin, Limit Theory Q&A: Limitless Procedural Good Timiness (2012)](https://www.spacegamejunkie.com/featured/limit-theory-qa-limitless-procedural-good-timiness/) | [examples/limit-theory](examples/limit-theory/README.md) | 2026-12-22 |
 | 5 | [Rust standard library, HashMap](https://doc.rust-lang.org/std/collections/struct.HashMap.html) | [general/randomness](general/randomness.md) | 2026-12-23 |
@@ -4971,6 +4992,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Savage, Why I Love: playing Monkey Bee in Audiosurf (PC Gamer, 2014)](https://www.pcgamer.com/why-i-love-playing-monkey-bee-in-audiosurf/) | [examples/audiosurf](examples/audiosurf/README.md) | 2026-12-23 |
 | 5 | [scalachess, Variant.scala (commit 952c527)](https://github.com/lichess-org/scalachess/blob/952c5271103a0fdc26f3e320c3278aa5fea375d2/core/src/main/scala/variant/Variant.scala) | [examples/chess960](examples/chess960/README.md) | 2026-12-22 |
 | 5 | [Schaeffer, Bulitko and Buro, Bots Get Smart (IEEE Spectrum, 2008)](https://spectrum.ieee.org/bots-get-smart) | [examples/fear](examples/fear/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-05 |
+| 5 | [Schankler, Toward a New Grammar of Game Music, New Music USA (2012)](https://newmusicusa.org/nmbx/toward-a-new-grammar-of-game-music/) | [examples/portal-2](examples/portal-2/README.md) | 2026-12-23 |
 | 5 | [Schellekens, The Unusual Suspects (THINK Magazine 27, 2019)](https://www.um.edu.mt/library/oar/bitstream/123456789/66385/1/The_unusual_suspects.pdf) | [examples/a-rogue-dream](examples/a-rogue-dream/README.md), [examples/data-adventures](examples/data-adventures/README.md) | 2026-12-23 |
 | 5 | [Scherphuis, Jaap's Puzzle Page: Mini Cube, the 2x2x2](https://www.jaapsch.net/puzzles/cube2.htm) | [examples/tnoodle](examples/tnoodle/README.md) | 2026-12-22 |
 | 5 | [Scherphuis, Jaap's Puzzle Page: Pyraminx](https://www.jaapsch.net/puzzles/pyraminx.htm) | [examples/tnoodle](examples/tnoodle/README.md) | 2026-12-22 |
@@ -5710,6 +5732,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wildermyth Wiki, Legacy](https://wildermyth.com/wiki/Legacy) | [examples/wildermyth](examples/wildermyth/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
 | 5 | [Will Wright, Spore, birth of a game (TED 2007)](https://www.ted.com/talks/will_wright_spore_birth_of_a_game) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 5 | [Williams, Combat Canceled: God of War & Action Game Design (2008)](https://www.gamedeveloper.com/game-platforms/combat-canceled-i-god-of-war-i-action-game-design) | [specific/animation](specific/animation/README.md) | 2026-12-22 |
+| 5 | [Willis, Rethinking interactive fiction games with Curveship (LWN.net, 2011)](https://lwn.net/Articles/429462/) | [examples/curveship](examples/curveship/README.md) | 2026-12-23 |
 | 5 | [Willmott, Shipping Sims 2 (Game Tech, 2004, slides)](https://docs.google.com/uc?export=download&id=0ByPzAnaS7I-sRHdwNUU0UmJUOUU) | [examples/the-sims](examples/the-sims/README.md) | 2026-12-22 |
 | 5 | [Willmott, Swarm and Procedural Content (EA procedural content workshop, 2005)](https://www.andrewwillmott.com/talks/swarm-procedural-content) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 5 | [Wilson, Master Crafting Metamods (2015)](https://www.pathofexile.com/forum/view-thread/1401804) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
@@ -6320,6 +6343,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [fastscapelib-fortran, Diffusion.f90 (GitHub)](https://github.com/fastscape-lem/fastscapelib-fortran/blob/master/src/Diffusion.f90) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
 | 4 | [Fenlon, The Witcher 3's animators created 7,000 new animations in one year for the DLC (PC Gamer, 2017)](https://www.pcgamer.com/the-witcher-3s-animators-created-7000-new-animations-in-one-year-for-the-dlc/) | [examples/the-witcher-3](examples/the-witcher-3/README.md) | 2026-12-22 |
 | 4 | [fer, picbreeder_genomes_lineages.ipynb (commit 67c270c, 2025)](https://github.com/akarshkumar0101/fer/blob/67c270c197d8243435d6a9ad036e26c9c5e3712d/src/picbreeder_genomes_lineages.ipynb) | [examples/picbreeder](examples/picbreeder/README.md) | 2026-12-23 |
+| 4 | [Ferrero, A Study about Adaptive Music through Analysis and Design, Södertörn University (2013)](https://www.diva-portal.org/smash/get/diva2:708038/FULLTEXT01.pdf) | [examples/portal-2](examples/portal-2/README.md) | 2026-12-23 |
 | 4 | [FIDE, Qualification for the Freestyle Chess World Championship 2027, Regulations (PDF)](https://handbook.fide.com/files/handbook/FreeStyle2027Qualification.pdf) | [examples/chess960](examples/chess960/README.md) | 2026-12-22 |
 | 4 | [figurator.js](https://github.com/pernyblom/pernyblom.github.io/blob/4c7bda3cd3457bed7a781f2fe879ddf97651f4e9/abundant-music/js/figurator.js) | [examples/abundant-music](examples/abundant-music/README.md) | 2026-12-23 |
 | 4 | [Finji, Canabalt Classic (itch.io)](https://finji.itch.io/canabalt-classic) | [examples/canabalt](examples/canabalt/README.md) | 2026-12-06 |
@@ -6489,8 +6513,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Hades Wiki, Patches](https://hades.fandom.com/wiki/Patches) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 4 | [Hades Wiki, Saving your Progress](https://hades.fandom.com/wiki/Saving_your_Progress) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 4 | [Hades Wiki, Thanatos](https://hades.fandom.com/wiki/Thanatos) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 4 | [Hamilton, The Best Game Music of 2011, Portal 2, Kotaku (2011)](https://kotaku.com/the-best-game-music-of-2011-portal-2-5868590) | [examples/portal-2](examples/portal-2/README.md) | 2026-12-23 |
 | 4 | [Hardwidge, How AI in Games Works, page 3 (bit-tech, 2009)](https://www.bit-tech.net/reviews/gaming/how-ai-in-games-works/3/) | [examples/fear](examples/fear/README.md) | 2026-12-05 |
 | 4 | [harmonygenerator.js](https://github.com/pernyblom/pernyblom.github.io/blob/4c7bda3cd3457bed7a781f2fe879ddf97651f4e9/abundant-music/js/harmonygenerator.js) | [examples/abundant-music](examples/abundant-music/README.md) | 2026-12-23 |
+| 4 | [Hasselstrom, Soundscapes, the role of music and how Portal 2 failed, Game Developer blogs (2011)](https://www.gamedeveloper.com/audio/soundscapes-the-role-of-music-and-how-portal-2-failed) | [examples/portal-2](examples/portal-2/README.md) | 2026-12-23 |
 | 4 | [Have I Been Pwned, Gravatar](https://haveibeenpwned.com/Breach/Gravatar) | [examples/identicons](examples/identicons/README.md), [general/randomness](general/randomness.md) | 2026-12-23 |
 | 4 | [Heaven's Vault (Wikipedia)](https://en.wikipedia.org/wiki/Heaven%27s_Vault) | [examples/heavens-vault](examples/heavens-vault/README.md) | 2026-12-08 |
 | 4 | [Hedgewars Wiki, Map](https://www.hedgewars.org/node/1153) | [examples/hedgewars](examples/hedgewars/README.md) | 2026-12-23 |
@@ -6810,6 +6836,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Material Maker, texture.gd (commit 8ab66fa, 2026)](https://github.com/RodZill4/material-maker/blob/8ab66fa760e241a125cfcacf54a204778d349f51/addons/material_maker/engine/pipeline/texture.gd) | [examples/material-maker](examples/material-maker/README.md) | 2026-12-23 |
 | 4 | [Material Maker, variations_greyscale.mmg (commit 8ab66fa, 2026)](https://github.com/RodZill4/material-maker/blob/8ab66fa760e241a125cfcacf54a204778d349f51/addons/material_maker/nodes/variations_greyscale.mmg) | [examples/material-maker](examples/material-maker/README.md) | 2026-12-23 |
 | 4 | [Material Maker, warp.mmg (commit 8ab66fa, 2026)](https://github.com/RodZill4/material-maker/blob/8ab66fa760e241a125cfcacf54a204778d349f51/addons/material_maker/nodes/warp.mmg) | [examples/material-maker](examples/material-maker/README.md) | 2026-12-23 |
+| 4 | [MATRIXSYNTH, Interview with Portal 2's Mike Morasky (2012)](https://www.matrixsynth.com/2012/04/interview-with-portal-2s-mike-morasky.html) | [examples/portal-2](examples/portal-2/README.md) | 2026-12-23 |
 | 4 | [Maxis, Spore API sample creation file (model XML)](https://www.spore.com/static/model/500/226/147/500226147573.xml) | [examples/spore](examples/spore/README.md), [specific/meshes](specific/meshes/README.md) | 2026-11-29 |
 | 4 | [Maxis, Spore API stats](https://www.spore.com/rest/stats) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 4 | [McConnell, Game Informer interview (2013)](https://gameinformer.com/b/features/archive/2013/02/12/music-spotlight-sly-cooper-thieves-in-time-composer-peter-mcconnell) | [examples/monkey-island-2](examples/monkey-island-2/README.md) | 2026-12-22 |
@@ -6897,6 +6924,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Mission](https://wildermyth.com/wiki/Mission) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 4 | [Mogensen, Planet Map Generator (online tool)](https://topps.diku.dk/torbenm/maps.msp) | [examples/remnants-of-the-precursors](examples/remnants-of-the-precursors/README.md) | 2026-12-23 |
 | 4 | [Mojo, Secret History of Monkey Island 2: Trivia (2008)](https://mixnmojo.com/features/sitefeatures/LucasArts-Secret-History-Monkey-Island-2-LeChucks-Revenge/5) | [examples/monkey-island-2](examples/monkey-island-2/README.md) | 2026-12-22 |
+| 4 | [Montfort, Curveship 0.5 Released (2011)](https://nickm.com/post/2011/02/curveship_released/) | [examples/curveship](examples/curveship/README.md) | 2026-12-23 |
+| 4 | [Montfort, curveship.js on the project page (version 0.4)](https://nickm.com/curveship/js/curveship.js) | [examples/curveship](examples/curveship/README.md) | 2026-12-23 |
+| 4 | [Montfort, witness.js, example of Curveship (2021)](https://nickm.com/curveship/js/examples/robbery/witness.js) | [examples/curveship](examples/curveship/README.md) | 2026-12-23 |
 | 4 | [Moria / Umoria Release Highlights since 1981 (umoria.org)](https://umoria.org/highlights/) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 4 | [Morrison, CNET (2020)](https://www.cnet.com/culture/a-game-for-our-times-townscaper/) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
 | 4 | [motifrenderelement.js](https://github.com/pernyblom/pernyblom.github.io/blob/4c7bda3cd3457bed7a781f2fe879ddf97651f4e9/abundant-music/js/motifrenderelement.js) | [examples/abundant-music](examples/abundant-music/README.md) | 2026-12-23 |
@@ -7088,6 +7118,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Polyphony Digital, Gran Turismo Sophy](https://www.gran-turismo.com/us/gran-turismo-sophy/) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
 | 4 | [poncle, Patch 0.2.6b (Steam, 7 January 2022)](https://steamcommunity.com/games/1794680/announcements/detail/3140697776596440305) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 4 | [poncle, What a horrible night to have a Patch 0.2.13 (Steam, 19 February 2022)](https://steamcommunity.com/games/1794680/announcements/detail/3131694291128838803) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
+| 4 | [Portal Wiki, Portal 2 soundtrack](https://theportalwiki.com/wiki/Portal_2_soundtrack) | [examples/portal-2](examples/portal-2/README.md) | 2026-12-23 |
 | 4 | [Porting from Alpha 26 to Alpha 27 (0 A.D. wiki)](https://gitea.wildfiregames.com/0ad/0ad/wiki/PortA26ToA27) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 4 | [pouët.net, fr-030: candytron by Farbrausch](https://www.pouet.net/prod.php?which=9424) | [examples/kkrieger](examples/kkrieger/README.md) | 2026-12-02 |
 | 4 | [pouët.net, fr-041: debris. by Farbrausch](https://www.pouet.net/prod.php?which=30244) | [examples/kkrieger](examples/kkrieger/README.md) | 2026-12-02 |
@@ -7604,6 +7635,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Valve, Mutations](https://www.l4d.com/blog/post.php?id=3740) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-02 |
 | 4 | [Valve, New Paint Style: Gunsmith (Steam, 24 July 2015)](https://steamcommunity.com/games/CSGO/announcements/detail/47636923019498014) | [examples/counter-strike](examples/counter-strike/README.md) | 2026-12-22 |
 | 4 | [Valve, Normal Mapped Finishes (Steam, 9 June 2017)](https://steamcommunity.com/games/CSGO/announcements/detail/1334602669387661704) | [examples/counter-strike](examples/counter-strike/README.md) | 2026-12-22 |
+| 4 | [Valve, Official Portal 2 Website, Music](https://www.thinkwithportals.com/music.php) | [examples/portal-2](examples/portal-2/README.md) | 2026-12-23 |
 | 4 | [Valve, Passed!](https://www.l4d.com/blog/post.php?id=3743) | [examples/left-4-dead-2](examples/left-4-dead-2/README.md) | 2026-12-22 |
 | 4 | [Valve, Release notes for 23 April 2014 (Steam)](https://steamcommunity.com/games/CSGO/announcements/detail/1765719756449482569) | [examples/counter-strike](examples/counter-strike/README.md) | 2026-12-22 |
 | 4 | [Valve, Release Notes for 6/6/2023 (Steam)](https://steamcommunity.com/games/CSGO/announcements/detail/3702568031467145906) | [examples/counter-strike](examples/counter-strike/README.md) | 2026-12-22 |
@@ -7901,6 +7933,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Context Free, mtree.json (test file)](https://github.com/MtnViewJohn/context-free/blob/82ffed9493f585109fa0595c3ffc35d33367b708/input/mtree.json) | [examples/context-free](examples/context-free/README.md) | 2026-12-23 |
 | 3 | [Cook, A Rogue Dream, RogueDream.java (2013)](https://github.com/cutgarnetgames/roguedream/blob/4fccb0ca371e1d1a7fab90b00ff9fe83046fac1e/RogueDream/src/net/cutgar/ard/RogueDream.java) | [examples/a-rogue-dream](examples/a-rogue-dream/README.md) | 2026-12-23 |
 | 3 | [CPPN-X, LICENSE (commit 8643d00)](https://github.com/JoostHuizinga/cppnx/blob/8643d004f293816a9619fd05931e6c1b3be5db18/LICENSE) | [examples/picbreeder](examples/picbreeder/README.md) | 2026-12-23 |
+| 3 | [Create Digital Music, Portal 2's Musical World (2011)](https://cdm.link/portal-2s-musical-world-available-free-in-non-adaptive-form-for-testing/) | [examples/portal-2](examples/portal-2/README.md) | 2026-12-23 |
 | 3 | [createdistribution.xml](https://github.com/pernyblom/pernyblom.github.io/blob/4c7bda3cd3457bed7a781f2fe879ddf97651f4e9/abundant-music/js/createdistribution.xml) | [examples/abundant-music](examples/abundant-music/README.md) | 2026-12-23 |
 | 3 | [Cube World Wiki, Realm](https://cubeworld.fandom.com/wiki/Realm) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 3 | [Davies, SpaceshipGenerator, LICENSE (f9d9a3c, 2017)](https://github.com/a1studmuffin/SpaceshipGenerator/blob/f9d9a3cdff096ce2ad22d645c54c9143f14d8550/LICENSE) | [examples/spaceship-generator](examples/spaceship-generator/README.md) | 2026-12-23 |
@@ -8160,6 +8193,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Steam forum, bug report with seed 6FCB14A3 (August 2018)](https://steamcommunity.com/app/312200/discussions/0/1741090666216542670/) | [examples/chasm](examples/chasm/README.md) | 2026-12-23 |
 | 3 | [Steam, Barotrauma](https://store.steampowered.com/app/602960/Barotrauma/) | [examples/barotrauma](examples/barotrauma/README.md), [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-12-22 |
 | 3 | [Steam, Now Available - Delver - Early Access (6 September 2013)](https://store.steampowered.com/oldnews/11414) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 3 | [Steam, Portal 2](https://store.steampowered.com/app/620/) | [examples/portal-2](examples/portal-2/README.md) | 2026-12-23 |
+| 3 | [Steam, Portal 2 Soundtrack](https://store.steampowered.com/app/323180/) | [examples/portal-2](examples/portal-2/README.md) | 2026-12-23 |
 | 3 | [Steam, Sir, You Are Being Hunted (store page)](https://store.steampowered.com/app/242880/) | [examples/sir-you-are-being-hunted](examples/sir-you-are-being-hunted/README.md) | 2026-12-23 |
 | 3 | [Steam, TowerFall Ascension (store page)](https://store.steampowered.com/app/251470/) | [examples/towerfall](examples/towerfall/README.md) | 2026-12-22 |
 | 3 | [Steam, Wobbledogs (store page)](https://store.steampowered.com/app/1424330/Wobbledogs/) | [examples/wobbledogs](examples/wobbledogs/README.md) | 2026-12-23 |
@@ -8195,6 +8230,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Tyron, De-jank and game juice update, v1.17.0 (Vintage Story, 2022)](https://www.vintagestory.at/blog.html/news/stable-de-jank-and-game-juice-update-1170-r329/) | [examples/vintage-story](examples/vintage-story/README.md) | 2026-12-22 |
 | 3 | [Tyron, Steel age and character customization, v1.14.0 (Vintage Story, 2020)](https://www.vintagestory.at/blog.html/news/stable-steel-age-and-character-customization-v1140-r270/) | [examples/vintage-story](examples/vintage-story/README.md) | 2026-12-22 |
 | 3 | [Unciv, initial commit](https://github.com/yairm210/Unciv/commit/45b4131c0b7c9aa9c63cfca26ac744056aa70b71) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
+| 3 | [Valve, Official Portal 2 Website, Blog](https://www.thinkwithportals.com/blog.php) | [examples/portal-2](examples/portal-2/README.md) | 2026-12-23 |
 | 3 | [Valve, The Fourth Season (Steam, 21 January 2026)](https://steamcommunity.com/games/CSGO/announcements/detail/511855214544814489) | [examples/counter-strike](examples/counter-strike/README.md) | 2026-12-22 |
 | 3 | [Van der Berg, Generating maps in OpenRA (2016)](https://www.thomasvanderberg.nl/blog/generating-maps-in-openra/) | [examples/openra](examples/openra/README.md) | 2026-12-22 |
 | 3 | [vedinad, MEGABONK - OUT NOW!! (Steam, September 2025)](https://steamcommunity.com/games/3405340/announcements/detail/534361794856092929) | [examples/megabonk](examples/megabonk/README.md) | 2026-12-21 |
