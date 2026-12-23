@@ -23,4 +23,4 @@ Follow [CONTRIBUTING.md](CONTRIBUTING.md). The rules that matter most:
 7. Run `python3 scripts/check_citations.py` and `python3 scripts/rank.py check` after editing guideline files.
 8. When adding a content type or an example, update the indexes in `README.md` and in `specific/README.md` or `examples/README.md`.
 9. Planned but unscheduled work, such as a future section of experiments built from the demos, is in [docs/roadmap.md](docs/roadmap.md). Read it before adding a new kind of content or a new section to the website.
-10. **Don't edit files in `tooling/`.** It's a submodule shared with other guidelines repositories. Change them in [guidelines-tooling](https://github.com/depuschm/guidelines-tooling), or change this repository's settings in `guidelines.toml`.
+10. **Don't edit files in `tooling/`.** It's a downloaded copy of [guidelines-tooling](https://github.com/depuschm/guidelines-tooling), which other guidelines repositories use too, and it's updated automatically. Change shared scripts and workflows there, and this repository's settings in `guidelines.toml`.
