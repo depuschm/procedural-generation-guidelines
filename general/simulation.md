@@ -78,6 +78,14 @@ Talk of the Town, the simulation under [Bad News](../examples/bad-news/README.md
 
 </div>
 
+**Parts that meet in maps.** The buildings of a city affect one another, but they needn't know one another. In [SimCity](../examples/simcity/README.md) each zone reads a few coarse maps, such as pollution and land value, and the program renews these maps from what stands on the ground ([Micropolis, s_scan.c](https://github.com/SimHacker/micropolis/blob/c1ba672d6d9afbba50658fbc33da7f2d59ad0d29/micropolis-activity/src/sim/s_scan.c); [`SIM-21`](#SIM-21)). A new kind of building only has to write to a map or read from one. The demo grows a camp of tents in this way and shows what is lost when one of its maps is left out.
+
+<div class="demo" data-demo="a-town-from-layers" data-step="4" data-steps="2-10" markdown>
+
+[Interactive demo: a tent town from layers, steps 2 to 10](../demos/a-town-from-layers.html#step=4&steps=2-10)
+
+</div>
+
 **Simulating or faking it.** Johansen's erosion filter shows the alternative to simulation. Simulating countless drops is slow and doesn't suit generation in chunks, so the filter is a kind of noise that draws branching gullies and ridges along the slope of any height function while every point is still computed on its own. It is fast, runs on the GPU and is trivial to generate in chunks, but a gully sometimes stops halfway down a mountain instead of running to the lowest point ([Johansen, Fast and Gorgeous Erosion Filter](https://blog.runevision.com/2026/03/fast-and-gorgeous-erosion-filter.html)). Falling-sand games such as Noita take a third path: they run a simulation during play, as a cellular automaton ([cellular automata](cellular-automata.md)).
 
 <div class="demo" data-demo="erosion-filter" data-step="14" data-steps="13-15" markdown>

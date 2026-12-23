@@ -65,7 +65,15 @@ If the conditions are few and known, a generator can often build them into the o
 
 </div>
 
-Star Control II shows these costs in one place. Its generator has Park and Miller's constants but an unsigned state, so about one draw in 90 comes out 2 higher than their method gives, and the sequences part for good. Its number of planets is a draw modulo 10, drawn again on 0, and its planet types are a byte modulo the number of types, which favours the first types in the list ([random2.c](https://sourceforge.net/p/sc2/uqm/ci/3ec5f474b366d7ecc72bec6dfe23367520a1918d/tree/sc2/src/libs/math/random2.c?format=raw), [orbits.c](https://sourceforge.net/p/sc2/uqm/ci/3ec5f474b366d7ecc72bec6dfe23367520a1918d/tree/sc2/src/uqm/planets/orbits.c?format=raw)).
+Independent draws keep to the planned shares only in the long run. In a short game a player can wait very long for one kind of thing, or get the same kind again and again. Without a bag, *Threes!* sometimes dealt nothing but 2s, "basically murder in this game" ([Vollmer and Wohlwend, Threes emails](https://asherv.com/threes/threemails/)). A bag that holds each kind the planned number of times, and is refilled only when it's empty, sets a limit to runs and waits ([`SEED-14`](#SEED-14)). The demo deals the same things with a die and from a bag.
+
+<div class="demo" data-demo="die-or-bag" data-step="4" data-steps="1-6" markdown>
+
+[Interactive demo: a die or a bag, steps 1 to 6](../demos/die-or-bag.html#step=4&steps=1-6)
+
+</div>
+
+The code of Star Control II shows what a slip in the generator and unfair draws look like in a finished game. Its generator has Park and Miller's constants but an unsigned state, so about one draw in 90 comes out 2 higher than their method gives, and the sequences part for good. Its number of planets is a draw modulo 10, drawn again on 0, and its planet types are a byte modulo the number of types, which favours the first types in the list ([random2.c](https://sourceforge.net/p/sc2/uqm/ci/3ec5f474b366d7ecc72bec6dfe23367520a1918d/tree/sc2/src/libs/math/random2.c?format=raw), [orbits.c](https://sourceforge.net/p/sc2/uqm/ci/3ec5f474b366d7ecc72bec6dfe23367520a1918d/tree/sc2/src/uqm/planets/orbits.c?format=raw)).
 
 <div class="demo" data-demo="sc2-systems" data-step="4" data-steps="2-4" markdown>
 

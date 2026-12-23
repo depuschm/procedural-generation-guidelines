@@ -99,6 +99,14 @@ The words don't have to be written by people. For [MarioGPT](../examples/mario-g
 
 </div>
 
+**Sliders found afterwards.** A trained network has thousands of numbers, and none of them has a name. A person can still find useful sliders among them: turn one number, or one direction, from low to high, look at the pictures and name what changes. GANSpace finds the main directions of an image model by itself and leaves the naming to a person ([Härkönen et al., 2020](https://arxiv.org/abs/2004.02546)). Huizinga, Stanley and Clune swept the links of small evolved picture networks one by one, and some links changed a single thing ([Huizinga et al., 2018](https://arxiv.org/abs/1704.05143); [`ML-28`](#ML-28)). The demo does the second on a network small enough to see whole. Its networks are drawn at random, not trained or evolved.
+
+<div class="demo" data-demo="a-picture-from-four-numbers" data-step="9" data-steps="6-9" markdown>
+
+[Interactive demo: a picture from four numbers, steps 6 to 9](../demos/a-picture-from-four-numbers.html#step=9&steps=6-9)
+
+</div>
+
 **What it takes.** Game content is scarce: the whole Nintendo Entertainment System library is about 237 MB, more than a hundred times smaller than a standard text corpus, and data usually comes from a single game or series ([Summerville et al.](https://arxiv.org/abs/1702.00539)). The Video Game Level Corpus offered 428 levels from 12 games in 2016 ([Summerville et al., VGLC](https://arxiv.org/abs/1606.07487)), and for most games the content is neither available nor free of intellectual property rights ([Gallotta et al.](https://arxiv.org/abs/2402.18659)). A model learns to imitate playable content, not to guarantee it, so its output needs the checks that any generator's does ([`TAX-1`](taxonomy.md#TAX-1)), and a comparison of its expressive range with the training data's ([`TAX-7`](taxonomy.md#TAX-7)), as Summerville and Mateas did.
 
 ## Techniques
