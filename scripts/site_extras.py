@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "dirt-4": "lucide/gauge",
     "beat-hazard": "lucide/disc-3",
     "luck-be-a-landlord": "lucide/cherry",
     "alien-isolation": "lucide/octagon-alert",

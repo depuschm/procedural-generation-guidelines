@@ -217,6 +217,7 @@ The demo shows how far a template with slots goes ([`DIAL-9`](#DIAL-9)). Eight t
 | [Curveship](../../examples/curveship/README.md) (Nick Montfort) | Writes the sentences about a simulated world from templates with slots: person, tense, "a" or "the" and here or there follow from who tells, to whom and when, so that one template serves many tellings (Developer: source code 0.6.01, 2020; paper, 2011) | [Montfort, 2011](https://nickm.com/if/montfort_fdg_2011.pdf), [Curveship-py](https://nickm.com/curveship/curveship-py-0601.zip) |
 | [Curious Expedition](../../examples/curious-expedition/README.md) | Alternatives inside a sentence: synonyms were given up for words that make players look for a cause (Developer) | [Djemili, 2026](https://riad.de/blog/procedural-generation-lessons/) |
 | [Wordle](../../examples/wordle/README.md) | A dictionary's five-letter words cut from about 13,000 to about 2,500 by one person with three buttons, after an algorithm had failed (Developer, 2022) | [PC Gamer, 2022](https://www.pcgamer.com/wordles-original-word-list-included-zizel-and-golps/) |
+| [DiRT 4](../../examples/dirt-4/README.md) (Codemasters, 2017) | A co-driver's directions for roads that nobody has driven: every call recorded several times in an even voice, cut into segments and played by where the car is (Developer) | [Coleman, Beyond the Gloves, 2017](https://www.youtube.com/watch?v=fDyfhLMMuX4) |
 
 ## Tutorials and further reading
 
