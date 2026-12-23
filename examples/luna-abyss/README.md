@@ -51,6 +51,14 @@ What the sources don't say: in what form a pattern is written down, which tool t
 
 The reviews show how the plan worked out. Dean writes that the lock-on keeps fights "legible when they really shouldn’t be", and that the dark rooms help the patterns to stand out. Later, above all against bosses, Dean found that everything turns into "a bit of a visual soup" ([Creative Bloq, 2026](https://www.creativebloq.com/entertainment/gaming/luna-abyss-review-an-ambitious-indie-bullet-hell-shooter-with-doom-eternal-energy-and-yoko-taro-like-design)). Ravi Sinha noticed that each boss is built around the ability that the player got last, but that the bosses' patterns "weren’t the most differentiating at times" ([GamingBolt review, 2026](https://gamingbolt.com/luna-abyss-review-abyss-watcher)).
 
+The demo below tries out the makers' rules on a snowball fight in a park, seen through the eyes of a small program. All numbers are the demo's own. Two things stand out. Wider gaps help less than an outline on the ground that shows how wide one is. And snow that is only for show does no harm at the edge of a pattern, but a lot in the middle, because it hides the balls that count.
+
+<div class="demo" data-demo="snow-from-above-snow-in-the-face" data-step="6" data-steps="4-8" markdown>
+
+[Interactive demo: Snow from above, snow in the face, steps 4 to 8](../../demos/snow-from-above-snow-in-the-face.html#step=6&steps=4-8)
+
+</div>
+
 ## Versions
 
 | Version | What changed | Source |

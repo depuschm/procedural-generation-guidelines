@@ -104,6 +104,14 @@ To grow more slowly only puts the trouble off if the difficulty never stops risi
 
 </div>
 
+**The same pattern through the player's eyes.** From above every bullet is in the picture. In first person most of them may come from outside it. The demo shows both views of one snowball fight and tests [`BUL-17`](#BUL-17) with a small program that walks out of the way. With a view of 90 degrees, 72 of 100 balls that hit are never seen. If everything comes from the front, hardly any wave hits, as long as the walker looks there. For somebody who looks away, slower balls help only after a look round, while a call reaches them at once. All numbers are the demo's own.
+
+<div class="demo" data-demo="snow-from-above-snow-in-the-face" data-step="4" data-steps="3-5" markdown>
+
+[Interactive demo: Snow from above, snow in the face, steps 3 to 5](../../demos/snow-from-above-snow-in-the-face.html#step=4&steps=3-5)
+
+</div>
+
 ### Making patterns
 
 - `8` `BUL-9` **Describe patterns in a small language in which bullets can fire bullets, and in which chance and difficulty are variables.** The pattern is then data that people can write, a generator can combine and a search can change. BulletML has one variable for chance and one for difficulty, both from 0 to 1. Talakat's language was made so that a search could work on it. ([BulletML reference](https://www.asahi-net.or.jp/~cs8k-cyu/bulletml/bulletml_ref_e.html), [Khalifa et al.](https://arxiv.org/abs/1806.04718), [Danmokou](https://github.com/Bagoum/danmokou))
