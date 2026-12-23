@@ -31,6 +31,14 @@ A constraint-based generator states what valid output looks like instead of how 
 
 Paul Merrell's model synthesis (2007) did this mainly for 3D models, with adjacencies learned from an example model and cells filled in scan order ([Merrell, Model Synthesis](https://paulmerrell.org/model-synthesis/), [Merrell, Comparing Model Synthesis and WFC](https://paulmerrell.org/wp-content/uploads/2021/07/comparison.pdf)). Maxim Gumin's WFC (2016) focused on 2D images and pixel art, and added two ideas. The overlapping model requires every N×N window of the output to appear somewhere in a sample image. The lowest-entropy heuristic picks next the cell with the fewest likely options. WFC's simple tiled model keeps only the adjacency rules, given as a list of tiles and the pairs of tiles that may touch ([Gumin, WaveFunctionCollapse](https://github.com/mxgmn/WaveFunctionCollapse)).
 
+The demo shows what the overlapping model reads out of one small mosaic: the squares, how often each occurs, and which of them fit side by side.
+
+<div class="demo" data-demo="what-the-little-mosaic-taught" data-step="4" data-steps="1-4" markdown>
+
+[Interactive demo: what the little mosaic taught, steps 1 to 4](../demos/what-the-little-mosaic-taught.html#step=4&steps=1-4)
+
+</div>
+
 The order matters most on large outputs. For small ones it has little effect, but for some large textures picking the lowest-entropy cell greatly increases the failure rate, which Merrell gives as the main reason WFC failed far more often than model synthesis in his tests ([Merrell, Comparing Model Synthesis and WFC](https://paulmerrell.org/wp-content/uploads/2021/07/comparison.pdf)). The demo runs both orders on one tile set with the same seed.
 
 <div class="demo" data-demo="model-synthesis" data-step="5" data-steps="2-5" markdown>

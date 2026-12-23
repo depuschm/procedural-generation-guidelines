@@ -395,6 +395,11 @@ flowchart LR
     g_brotato["Brotato<br/>2022"]
     g_megabonk["Megabonk<br/>2025"]
   end
+  subgraph f_musicvae ["Family of Multitrack MusicVAE"]
+    g_multitrack_musicvae["Multitrack MusicVAE<br/>2018"]
+    g_musicvae["MusicVAE<br/>2018"]
+    g_groovae["GrooVAE<br/>2019"]
+  end
   subgraph f_talakat ["Family of Talakat"]
     g_talakat["Talakat<br/>2018"]
     g_baba_is_yall["Baba is Y'all<br/>2020"]
@@ -516,6 +521,7 @@ flowchart LR
   g_minecraft -->|influence| g_deep_rock_galactic
   g_slay_the_spire -->|influence| g_hades
   g_ftl -->|influence| g_into_the_breach
+  g_musicvae -->|based on| g_multitrack_musicvae
   g_alttp_entrance_randomizer -->|based on| g_oot_randomizer
   g_powder_game -->|influence| g_sandspiel
   g_king_of_dragon_pass -->|successor| g_six_ages
@@ -527,6 +533,7 @@ flowchart LR
   g_dwarf_fortress -->|influence| g_barotrauma
   g_space_station_13 -->|influence| g_barotrauma
   g_borderlands_2 -->|sequel| g_borderlands_3
+  g_musicvae -->|variant| g_groovae
   g_mini_metro -->|sequel| g_mini_motorways
   g_unexplored -->|influence| g_obstacle_tower
   g_coinrun -->|successor| g_procgen_benchmark
@@ -579,7 +586,7 @@ flowchart LR
   g_risk_of_rain_2 -->|influence| g_megabonk
   g_evolved_virtual_creatures -->|based on| g_lit_creature_forge
   classDef page stroke-width:3px
-  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_oolite,g_elite_dangerous,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_minecraft,g_deep_rock_galactic,g_left_4_dead,g_left_4_dead_2,g_ultima_online,g_star_wars_galaxies,g_path_of_exile,g_shadow_of_mordor,g_rogue_legacy,g_watch_dogs_legion,g_into_the_breach,g_darkest_dungeon,g_wildermyth,g_balatro,g_vampire_survivors,g_brotato,g_hades,g_risk_of_rain_2,g_openttd,g_cube_world,g_veloren,g_cataclysm_dda,g_civilization,g_freeciv,g_luanti,g_vintage_story,g_crafter,g_oasis,g_obsidian,g_shattered_pixel_dungeon,g_age_of_empires_ii,g_0_ad,g_openxcom,g_xcom_2,g_unciv,g_tales_of_maj_eyal,g_rift_wizard,g_star_control_ii,g_worm_run,g_pioneer,g_barotrauma,g_facade,g_versu,g_evolved_virtual_creatures,g_evolution,g_chasm,g_mini_metro,g_mini_motorways,g_space_station_14,g_freeorion,g_remnants_of_the_precursors,g_30xx,g_unexplored,g_obstacle_tower,g_game_o_matic,g_king_of_dragon_pass,g_infinite_refraction,g_supreme_commander_2,g_fear,g_quake_iii_arena,g_horizon_zero_dawn,g_ghost_of_tsushima,g_grow_home,g_black_and_white,g_microsoft_flight_simulator,g_rise_of_the_tomb_raider,g_killzone_2,g_halo_ce,g_halo_2,g_halo_3,g_battlefield_bad_company,g_battlefield_3,g_wavefunctioncollapse,g_bad_north,g_townscaper,g_audiosurf,g_audiosurf_2,g_simcity,g_micropolis,g_the_sims,g_the_binding_of_isaac,g_the_binding_of_isaac_rebirth,g_a_robot_named_fight,g_invisible_inc,g_ultima_ratio_regum,g_keeperrl,g_hyperrogue,g_megabonk,g_spore,g_the_sapling,g_noctis,g_mapgen1,g_mapgen2,g_azgaars_fantasy_map_generator,g_stargen,g_identicon,g_monsterid,g_wavatars,g_threes,g_canabalt,g_sure_footing,g_coinrun,g_procgen_benchmark,g_boxoban,g_infinite_mario_bros,g_mario_gpt,g_sandspiel,g_sandspiel_studio,g_openra,g_ghost_recon_wildlands,g_hammurabi,g_talk_of_the_town,g_bad_news,g_freecell,g_oot_randomizer,g_petz,g_gemini,g_germinate,g_talakat,g_baba_is_yall,g_the_witcher_3,g_assassins_creed_odyssey,g_creatures,g_traveller,g_spaceship_generator page
+  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_oolite,g_elite_dangerous,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_minecraft,g_deep_rock_galactic,g_left_4_dead,g_left_4_dead_2,g_ultima_online,g_star_wars_galaxies,g_path_of_exile,g_shadow_of_mordor,g_rogue_legacy,g_watch_dogs_legion,g_into_the_breach,g_darkest_dungeon,g_wildermyth,g_balatro,g_vampire_survivors,g_brotato,g_hades,g_risk_of_rain_2,g_openttd,g_cube_world,g_veloren,g_cataclysm_dda,g_civilization,g_freeciv,g_luanti,g_vintage_story,g_crafter,g_oasis,g_obsidian,g_shattered_pixel_dungeon,g_age_of_empires_ii,g_0_ad,g_openxcom,g_xcom_2,g_unciv,g_tales_of_maj_eyal,g_rift_wizard,g_star_control_ii,g_worm_run,g_pioneer,g_barotrauma,g_facade,g_versu,g_evolved_virtual_creatures,g_evolution,g_chasm,g_mini_metro,g_mini_motorways,g_space_station_14,g_freeorion,g_remnants_of_the_precursors,g_30xx,g_unexplored,g_obstacle_tower,g_game_o_matic,g_king_of_dragon_pass,g_infinite_refraction,g_supreme_commander_2,g_fear,g_quake_iii_arena,g_horizon_zero_dawn,g_ghost_of_tsushima,g_grow_home,g_black_and_white,g_microsoft_flight_simulator,g_rise_of_the_tomb_raider,g_killzone_2,g_halo_ce,g_halo_2,g_halo_3,g_battlefield_bad_company,g_battlefield_3,g_wavefunctioncollapse,g_bad_north,g_townscaper,g_audiosurf,g_audiosurf_2,g_simcity,g_micropolis,g_the_sims,g_the_binding_of_isaac,g_the_binding_of_isaac_rebirth,g_a_robot_named_fight,g_invisible_inc,g_ultima_ratio_regum,g_keeperrl,g_hyperrogue,g_megabonk,g_spore,g_the_sapling,g_noctis,g_mapgen1,g_mapgen2,g_azgaars_fantasy_map_generator,g_stargen,g_identicon,g_monsterid,g_wavatars,g_threes,g_canabalt,g_sure_footing,g_coinrun,g_procgen_benchmark,g_boxoban,g_infinite_mario_bros,g_mario_gpt,g_sandspiel,g_sandspiel_studio,g_openra,g_ghost_recon_wildlands,g_hammurabi,g_talk_of_the_town,g_bad_news,g_freecell,g_oot_randomizer,g_petz,g_gemini,g_germinate,g_talakat,g_baba_is_yall,g_the_witcher_3,g_assassins_creed_odyssey,g_creatures,g_traveller,g_spaceship_generator,g_musicvae page
 ```
 
 <!-- /lineage-tree -->
@@ -663,6 +670,7 @@ flowchart LR
 | CoinRun | 2 | 2018 to 2019 | [Procgen Benchmark](procgen-benchmark/README.md#family) |
 | Gemini | 2 | 2018 to 2020 | [Gemini and Germinate](gemini-germinate/README.md#family) |
 | Magic Survival | 4 | 2018 to 2025 | [Vampire Survivors](vampire-survivors/README.md#family) |
+| Multitrack MusicVAE | 3 | 2018 to 2019 | [MusicVAE](music-vae/README.md#family) |
 | Talakat | 2 | 2018 to 2020 | [Talakat](talakat/README.md#family) |
 | Ghost of Tsushima | 2 | 2020 to 2025 | [Ghost of Tsushima](ghost-of-tsushima/README.md#family) |
 

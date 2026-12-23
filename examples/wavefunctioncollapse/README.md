@@ -55,11 +55,19 @@ The table follows one run through the settings file that comes with the program,
 | 13. The end, or the limit | Steps 9 to 11 repeat until no cell has more than one pattern left. The setting `limit` stops after a number of choices and counts as success. Two entries use it, `Village` with 120 choices for 36 × 36 cells and `Summer` with 25 for 10 × 10 | Stop at a budget | Developer: source code | [Model.cs](https://github.com/mxgmn/WaveFunctionCollapse/blob/de7d22e705e816b62b4d613199d0463820fcaef3/Model.cs), [samples.xml](https://github.com/mxgmn/WaveFunctionCollapse/blob/de7d22e705e816b62b4d613199d0463820fcaef3/samples.xml) |
 | 14. The picture | For an example picture, each pixel of the result takes the colour of the first pixel of its cell's pattern. The last N − 1 rows and columns take theirs from the other pixels of the patterns beside them. For a tile set, the tiles are drawn side by side, and the names of the tiles can be saved as text. In a result that stopped at its limit, an open place shows the average of all colours that are still possible there | Drawing | Developer: source code | [OverlappingModel.cs](https://github.com/mxgmn/WaveFunctionCollapse/blob/de7d22e705e816b62b4d613199d0463820fcaef3/OverlappingModel.cs), [SimpleTiledModel.cs](https://github.com/mxgmn/WaveFunctionCollapse/blob/de7d22e705e816b62b4d613199d0463820fcaef3/SimpleTiledModel.cs) |
 
+The demo follows steps 2 to 10 with a small mosaic that you can paint yourself. The mosaics and all counts are the demo's own.
+
+<div class="demo" data-demo="what-the-little-mosaic-taught" data-step="3" data-steps="1-6" markdown>
+
+[Interactive demo: what the little mosaic taught, steps 1 to 6](../../demos/what-the-little-mosaic-taught.html#step=3&steps=1-6)
+
+</div>
+
 ### How the two examples end
 
 The program itself prints only `DONE` or `CONTRADICTION` for each try, and the total time ([Program.cs](https://github.com/mxgmn/WaveFunctionCollapse/blob/de7d22e705e816b62b4d613199d0463820fcaef3/Program.cs)). To see more, this page ran a small test with a script of its own, written after the steps above. It isn't Gumin's program, and its random numbers are different.
 
-- `RedMaze` ([samples.xml](https://github.com/mxgmn/WaveFunctionCollapse/blob/de7d22e705e816b62b4d613199d0463820fcaef3/samples.xml)): all 200 tries finished. On average, 634 of the 2,209 cells needed a draw, and the rest followed from their neighbours. No 2 × 2 square of the example is all white or all black, so the white lines of a result are always one pixel wide.
+- `RedMaze` ([samples.xml](https://github.com/mxgmn/WaveFunctionCollapse/blob/de7d22e705e816b62b4d613199d0463820fcaef3/samples.xml)): all 200 tries finished. Failures are rare but possible: the solver that was written for the demo above met 4 in 600 tries. On average, 634 of the 2,209 cells needed a draw, and the rest followed from their neighbours. No 2 × 2 square of the example is all white or all black, so the white lines of a result are always one pixel wide.
 - `Knots` with `Standard` ([samples.xml](https://github.com/mxgmn/WaveFunctionCollapse/blob/de7d22e705e816b62b4d613199d0463820fcaef3/samples.xml)): all 500 tries finished, and 544 of the 576 cells needed a draw. Here the rules seldom settle a cell on their own.
 
 ### What the program doesn't promise
@@ -71,6 +79,14 @@ The program itself prints only `DONE` or `CONTRADICTION` for each try, and the t
 **A result.** Whether an example allows a result other than itself is NP-hard to decide, which means that no fast method is known for all cases. In practice, the README says, the program "runs into contradictions surprisingly rarely" ([README](https://github.com/mxgmn/WaveFunctionCollapse/blob/de7d22e705e816b62b4d613199d0463820fcaef3/README.md)). That depends on the size. Merrell tested the WFC of 2021 on results of 100 × 100 tiles. The tile set Rooms succeeded in 45.9% of 1,000 tries, Summer in 0.2% of 1,000, and Castle in none of 10,000 ([Merrell, 2021](https://paulmerrell.org/wp-content/uploads/2021/07/comparison.pdf)). `samples.xml` asks for at most 30, 20 and 50 tiles on a side from the sets of these names ([samples.xml](https://github.com/mxgmn/WaveFunctionCollapse/blob/de7d22e705e816b62b4d613199d0463820fcaef3/samples.xml)).
 
 This page's own script shows how fast that can go. It was given only the corner and the empty tile of `Knots`, the subset `CE`. In a result that wraps, 785 of 1,000 tries succeeded at 12 × 12 tiles, 195 of 1,000 at 24 × 24, the size in `samples.xml`, and 1 of 500 at 48 × 48. If the program fails as often at 24 × 24, all its ten tries fail for about one result in nine (this page's calculation). Edges matter as well: without wrapping, 156 of 300 tries succeeded at 48 × 48. At 100 × 100 without wrapping it was 2 of 100, close to the 1.8% that Merrell reports for Knot CE.
+
+The demo's later steps show three of these limits with counts: shares that drift away from the example, pairs that fit but were never shown, and tries that fail more often on larger floors when the rules are strict.
+
+<div class="demo" data-demo="what-the-little-mosaic-taught" data-step="8" data-steps="7-10" markdown>
+
+[Interactive demo: what the little mosaic taught, steps 7 to 10](../../demos/what-the-little-mosaic-taught.html#step=8&steps=7-10)
+
+</div>
 
 ### What it builds on, and what came of it
 
