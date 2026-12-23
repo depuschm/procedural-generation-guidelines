@@ -47,7 +47,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-2340 sources.
+2344 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -437,7 +437,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Evil Empire, Update 1.2 (Steam, 2 November 2026)](https://steamcommunity.com/games/1942280/announcements/detail/719046160957835975) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 7 | [Evolution source code at commit bf7be3c, in-app help (Help/en.txt)](https://raw.githubusercontent.com/keiwando/evolution/bf7be3c03d400f697b27916356b83e1d72afffd8/Assets/Resources/Text/Help/en.txt) | [examples/evolution](examples/evolution/README.md) | 2026-12-15 |
 | 7 | [EXOR Studios, Designing Map Tiles for the Caverns Biome (Steam, 24 March 2023)](https://steamcommunity.com/games/780310/announcements/detail/3695806473537025152) | [examples/the-riftbreaker](examples/the-riftbreaker/README.md), [specific/caves](specific/caves/README.md) | 2026-12-23 |
-| 7 | [EXOR Studios, Introducing Prop Sets (Steam, 5 April 2024)](https://steamcommunity.com/games/780310/announcements/detail/4177725694929823738) | [examples/the-riftbreaker](examples/the-riftbreaker/README.md) | 2026-12-23 |
+| 7 | [EXOR Studios, Introducing Prop Sets (Steam, 5 April 2024)](https://steamcommunity.com/games/780310/announcements/detail/4177725694929823738) | [examples/the-riftbreaker](examples/the-riftbreaker/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-23 |
 | 7 | [Fabian Giesen, Debris: Opening the box (2012)](https://fgiesen.wordpress.com/2012/02/13/debris-opening-the-box/) | [examples/kkrieger](examples/kkrieger/README.md), [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 7 | [Facepunch, Devblog 184 (2 November 2017)](https://rust.facepunch.com/news/devblog-184) | [examples/rust](examples/rust/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-04 |
 | 7 | [Facepunch, Devblog 188 (30 November 2017)](https://rust.facepunch.com/news/devblog-188) | [examples/rust](examples/rust/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-12-04 |
@@ -585,6 +585,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Kooima, Planetary-scale Terrain Composition (PhD dissertation, University of Illinois at Chicago, 2008)](https://www.evl.uic.edu/documents/kooima-dissertation-uic.pdf) | [specific/space](specific/space/README.md) | 2026-12-05 |
 | 7 | [Kopf, Cohen-Or, Deussen and Lischinski, Recursive Wang Tiles for Real-Time Blue Noise (SIGGRAPH 2006)](https://johanneskopf.de/publications/blue_noise/) | [general/sampling](general/sampling.md), [specific/vegetation](specific/vegetation/README.md) | 2026-12-21 |
 | 7 | [Koster, Ultima Online terrain](https://www.raphkoster.com/games/snippets/ultima-online-terrain/) | [examples/ultima-online](examples/ultima-online/README.md), [specific/terrain](specific/terrain/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-12-01 |
+| 7 | [Kovar, Gleicher and Pighin, Motion Graphs (SIGGRAPH 2002)](https://research.cs.wisc.edu/graphics/Papers/Gleicher/Mocap/mograph.pdf) | [general/constraint-solving](general/constraint-solving.md) | 2026-12-23 |
 | 7 | [Kreminski et al., Germinate (AIIDE 2020)](https://mkremins.github.io/publications/Germinate_AIIDE2020.pdf) | [examples/gemini-germinate](examples/gemini-germinate/README.md), [general/constraint-solving](general/constraint-solving.md), [specific/game-design](specific/game-design/README.md) | 2026-12-22 |
 | 7 | [Kreminski, Dickinson and Mateas, Winnow: A Domain-Specific Language for Incremental Story Sifting (AIIDE 2021)](https://mkremins.github.io/publications/Winnow_AIIDE2021.pdf) | [general/showcase](general/showcase.md), [specific/derived-content](specific/derived-content/README.md) | 2026-12-08 |
 | 7 | [Kreminski, Dickinson and Wardrip-Fruin, Felt: A Simple Story Sifter (ICIDS 2019)](https://mkremins.github.io/publications/Felt_SimpleStorySifter.pdf) | [general/showcase](general/showcase.md), [specific/derived-content](specific/derived-content/README.md), [specific/quests](specific/quests/README.md) | 2026-11-29 |
@@ -664,7 +665,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Nelson et al., Fluidic Games in Cultural Contexts (ICCC 2017)](https://www.kmjn.org/publications/FluidicGames_ICCC17.pdf) | [examples/gamika](examples/gamika/README.md), [general/search-based](general/search-based.md), [specific/game-design](specific/game-design/README.md) | 2026-12-08 |
 | 7 | [NetHack 5.0.0, dat/dungeon.lua (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/dat/dungeon.lua) | [examples/nethack](examples/nethack/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-29 |
 | 7 | [NetHack 5.0.0, dat/themerms.lua (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/dat/themerms.lua) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
-| 7 | [NetHack 5.0.0, doc/lua.adoc (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/doc/lua.adoc) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
+| 7 | [NetHack 5.0.0, doc/lua.adoc (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/doc/lua.adoc) | [examples/nethack](examples/nethack/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-29 |
 | 7 | [NetHack 5.0.0, src/bones.c (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/bones.c) | [examples/nethack](examples/nethack/README.md), [general/taxonomy](general/taxonomy.md), [specific/derived-content](specific/derived-content/README.md) | 2026-11-29 |
 | 7 | [NetHack 5.0.0, src/dungeon.c (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/dungeon.c) | [examples/nethack](examples/nethack/README.md), [general/constraint-solving](general/constraint-solving.md), [general/taxonomy](general/taxonomy.md) | 2026-11-29 |
 | 7 | [NetHack 5.0.0, src/mklev.c (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/mklev.c) | [examples/nethack](examples/nethack/README.md), [general/randomness](general/randomness.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-29 |
@@ -1133,7 +1134,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Brian Bucklew, Dungeon Generation via Wave Function Collapse (Roguelike Celebration 2019, video)](https://www.youtube.com/watch?v=fnFj3dOKcIQ) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 6 | [Brian Eno, Generative Music (talk, Imagination Conference, 1996; In Motion Magazine)](https://inmotionmagazine.com/eno1.html) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-03 |
 | 6 | [Brogue CE 1.15.1, GlobalsBrogue.c](https://github.com/BrogueCE/BrogueCE/blob/v1.15.1/src/variants/GlobalsBrogue.c) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
-| 6 | [Brogue CE 1.15.1, Items.c](https://github.com/BrogueCE/BrogueCE/blob/v1.15.1/src/brogue/Items.c) | [examples/brogue](examples/brogue/README.md), [general/randomness](general/randomness.md), [specific/items](specific/items/README.md) | 2026-11-29 |
+| 6 | [Brogue CE 1.15.1, Items.c](https://github.com/BrogueCE/BrogueCE/blob/v1.15.1/src/brogue/Items.c) | [examples/brogue](examples/brogue/README.md), [general/randomness](general/randomness.md), [specific/dungeons](specific/dungeons/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
 | 6 | [Brogue CE 1.15.1, RogueMain.c](https://github.com/BrogueCE/BrogueCE/blob/v1.15.1/src/brogue/RogueMain.c) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 6 | [Brogue CE, CHANGELOG (1.15.1)](https://github.com/BrogueCE/BrogueCE/blob/v1.15.1/CHANGELOG.md) | [examples/brogue](examples/brogue/README.md), [examples/rogue](examples/rogue/README.md), [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md) | 2026-11-29 |
 | 6 | [Brotato Wiki, Danger Levels (last edited September 2026)](https://brotato.wiki.spellsandguns.com/Danger_Levels) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
@@ -1840,6 +1841,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [NetHack 5.0.0, doc/Guidebook.txt (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/doc/Guidebook.txt) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
 | 6 | [NetHack 5.0.0, mkroom.c](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/mkroom.c) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
 | 6 | [NetHack 5.0.0, shknam.c](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/shknam.c) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
+| 6 | [NetHack 5.0.0, src/dig.c (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/dig.c) | [specific/dungeons](specific/dungeons/README.md) | 2026-12-23 |
 | 6 | [NetHack 5.0.0, src/rect.c (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/rect.c) | [examples/nethack](examples/nethack/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-29 |
 | 6 | [NetHack DevTeam, NetHack 5.0.0 release notes](https://www.nethack.org/v500/release.html) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
 | 6 | [NetHack Learning Environment (GitHub)](https://github.com/NetHack-LE/nle) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
@@ -1898,7 +1900,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [OoT Randomizer, CHANGELOG.md](https://github.com/OoTRandomizer/OoT-Randomizer/blob/v9.1/CHANGELOG.md) | [examples/oot-randomizer](examples/oot-randomizer/README.md) | 2026-12-22 |
 | 6 | [OpenAI API documentation, Fine-tuning best practices](https://developers.openai.com/api/docs/guides/fine-tuning-best-practices.md) | [general/machine-learning](general/machine-learning.md) | 2026-12-22 |
 | 6 | [OpenRA 858393b, Red Alert map-generators.yaml (settings)](https://github.com/OpenRA/OpenRA/blob/858393b16c9510b799ed183bdbea8d15aadd420f/mods/ra/rules/map-generators.yaml) | [examples/openra](examples/openra/README.md) | 2026-12-22 |
-| 6 | [OpenRA 858393b, TilingPath.cs (source code)](https://github.com/OpenRA/OpenRA/blob/858393b16c9510b799ed183bdbea8d15aadd420f/OpenRA.Mods.Common/MapGenerator/TilingPath.cs) | [examples/openra](examples/openra/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-22 |
+| 6 | [OpenRA 858393b, TilingPath.cs (source code)](https://github.com/OpenRA/OpenRA/blob/858393b16c9510b799ed183bdbea8d15aadd420f/OpenRA.Mods.Common/MapGenerator/TilingPath.cs) | [examples/openra](examples/openra/README.md), [general/constraint-solving](general/constraint-solving.md), [specific/terrain](specific/terrain/README.md) | 2026-12-22 |
 | 6 | [OpenTTD 15.3, changelog.md (GitHub)](https://github.com/OpenTTD/OpenTTD/blob/15.3/changelog.md) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
 | 6 | [OpenTTD wiki, New game](https://wiki.openttd.org/en/Manual/New%20game) | [examples/openttd](examples/openttd/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
 | 6 | [OpenTTD wiki, Towns](https://wiki.openttd.org/en/Manual/Towns) | [examples/openttd](examples/openttd/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-02 |
@@ -2025,6 +2027,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Reynolds and McDonell, Prompt Programming for Large Language Models (2021)](https://arxiv.org/abs/2102.07350) | [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-22 |
 | 6 | [Rich Stanton, Vampire Survivors creator 'didn't have a vision' (PC Gamer, 30 March 2022)](https://www.pcgamer.com/vampire-survivors-creator-didnt-have-a-vision-when-he-started-making-the-game-that-allowed-him-to-quit-his-job/) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 6 | [Rich Vreeland, Talk: Serialism & Sonification in Mini Metro (GDC 2018)](https://disasterpeace.com/blog/mini-metro.serialism-talk.html) | [examples/mini-metro](examples/mini-metro/README.md) | 2026-12-05 |
+| 6 | [Richter, AlHaija and Koltun, Enhancing Photorealism Enhancement (2021)](https://arxiv.org/abs/2105.04619) | [general/machine-learning](general/machine-learning.md) | 2026-12-23 |
+| 6 | [Richter, AlHaija and Koltun, Enhancing Photorealism Enhancement (project page, 2021)](https://isl-org.github.io/PhotorealismEnhancement/) | [general/machine-learning](general/machine-learning.md) | 2026-12-23 |
 | 6 | [RimWorld Wiki, Cassandra Classic](https://rimworldwiki.com/wiki/Cassandra_Classic) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 6 | [RimWorld Wiki, Raid points: Adaption factor](https://rimworldwiki.com/wiki/Raid_points#Adaption_factor) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 6 | [RimWorld Wiki, Raid points: Other factors](https://rimworldwiki.com/wiki/Raid_points#Other_factors) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
@@ -3550,8 +3554,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [OpenCraft, server/index.js (2024)](https://github.com/bufferhead-code/opencraft/blob/86ca7152c19b1f05f70a513599259fc5312ee168/server/index.js) | [examples/infinite-craft](examples/infinite-craft/README.md) | 2026-12-22 |
 | 5 | [OpenRA 858393b, D2kMapGenerator.cs (source code)](https://github.com/OpenRA/OpenRA/blob/858393b16c9510b799ed183bdbea8d15aadd420f/OpenRA.Mods.D2k/Traits/World/D2kMapGenerator.cs) | [examples/openra](examples/openra/README.md) | 2026-12-22 |
 | 5 | [OpenRA 858393b, FuzzMapGeneratorCommand.cs (source code)](https://github.com/OpenRA/OpenRA/blob/858393b16c9510b799ed183bdbea8d15aadd420f/OpenRA.Mods.Common/UtilityCommands/FuzzMapGeneratorCommand.cs) | [examples/openra](examples/openra/README.md) | 2026-12-22 |
-| 5 | [OpenRA 858393b, MatrixUtils.cs (source code)](https://github.com/OpenRA/OpenRA/blob/858393b16c9510b799ed183bdbea8d15aadd420f/OpenRA.Mods.Common/MapGenerator/MatrixUtils.cs) | [examples/openra](examples/openra/README.md) | 2026-12-22 |
-| 5 | [OpenRA 858393b, NoiseUtils.cs (source code)](https://github.com/OpenRA/OpenRA/blob/858393b16c9510b799ed183bdbea8d15aadd420f/OpenRA.Mods.Common/MapGenerator/NoiseUtils.cs) | [examples/openra](examples/openra/README.md), [general/noise](general/noise.md) | 2026-12-22 |
+| 5 | [OpenRA 858393b, MatrixUtils.cs (source code)](https://github.com/OpenRA/OpenRA/blob/858393b16c9510b799ed183bdbea8d15aadd420f/OpenRA.Mods.Common/MapGenerator/MatrixUtils.cs) | [examples/openra](examples/openra/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-22 |
+| 5 | [OpenRA 858393b, NoiseUtils.cs (source code)](https://github.com/OpenRA/OpenRA/blob/858393b16c9510b799ed183bdbea8d15aadd420f/OpenRA.Mods.Common/MapGenerator/NoiseUtils.cs) | [examples/openra](examples/openra/README.md), [general/noise](general/noise.md), [specific/terrain](specific/terrain/README.md) | 2026-12-22 |
 | 5 | [OpenTTD 15.3, CREDITS.md (GitHub)](https://github.com/OpenTTD/OpenTTD/blob/15.3/CREDITS.md) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
 | 5 | [OpenTTD 15.3, src/console_cmds.cpp (GitHub)](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/console_cmds.cpp) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
 | 5 | [OpenTTD 15.3, src/heightmap.cpp (GitHub)](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/heightmap.cpp) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
@@ -5676,13 +5680,13 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Wesnoth, Random_Scenario.cfg (1.10.0)](https://github.com/wesnoth/wesnoth/blob/1.10.0/data/multiplayer/scenarios/Random_Scenario.cfg) | [examples/battle-for-wesnoth](examples/battle-for-wesnoth/README.md) | 2026-12-22 |
 | 4 | [Wesnoth, Random_Scenario.cfg (1.8.0)](https://github.com/wesnoth/wesnoth/blob/1.8.0/data/multiplayer/scenarios/Random_Scenario.cfg) | [examples/battle-for-wesnoth](examples/battle-for-wesnoth/README.md) | 2026-12-22 |
 | 4 | [Wesnoth, Random_Scenario_Desert.cfg (1.21.0-dev)](https://github.com/wesnoth/wesnoth/blob/de1a76fbda1d9df8b3aed05abb1c7a55eedc7df1/data/multiplayer/scenarios/Random_Scenario_Desert.cfg) | [examples/battle-for-wesnoth](examples/battle-for-wesnoth/README.md) | 2026-12-22 |
-| 4 | [Wesnoth, Random_Scenario_Marsh.cfg (1.21.0-dev)](https://github.com/wesnoth/wesnoth/blob/de1a76fbda1d9df8b3aed05abb1c7a55eedc7df1/data/multiplayer/scenarios/Random_Scenario_Marsh.cfg) | [examples/battle-for-wesnoth](examples/battle-for-wesnoth/README.md) | 2026-12-22 |
+| 4 | [Wesnoth, Random_Scenario_Marsh.cfg (1.21.0-dev)](https://github.com/wesnoth/wesnoth/blob/de1a76fbda1d9df8b3aed05abb1c7a55eedc7df1/data/multiplayer/scenarios/Random_Scenario_Marsh.cfg) | [examples/battle-for-wesnoth](examples/battle-for-wesnoth/README.md), [specific/cities](specific/cities/README.md) | 2026-12-22 |
 | 4 | [Wesnoth, Random_Scenario_Winter.cfg (1.21.0-dev)](https://github.com/wesnoth/wesnoth/blob/de1a76fbda1d9df8b3aed05abb1c7a55eedc7df1/data/multiplayer/scenarios/Random_Scenario_Winter.cfg) | [examples/battle-for-wesnoth](examples/battle-for-wesnoth/README.md) | 2026-12-22 |
 | 4 | [Wesnoth, wiki, Credits](https://wiki.wesnoth.org/Credits) | [examples/battle-for-wesnoth](examples/battle-for-wesnoth/README.md) | 2026-12-22 |
 | 4 | [Wesnoth, wild.lua (1.21.0-dev)](https://github.com/wesnoth/wesnoth/blob/de1a76fbda1d9df8b3aed05abb1c7a55eedc7df1/data/campaigns/World_Conquest/lua/map/generator/wild.lua) | [examples/battle-for-wesnoth](examples/battle-for-wesnoth/README.md) | 2026-12-22 |
 | 4 | [White, Announcing Rift Wizard 3! (2026)](https://steamcommunity.com/games/2058570/announcements/detail/508480051728089819) | [examples/rift-wizard](examples/rift-wizard/README.md) | 2026-12-22 |
 | 4 | [White, Beta Branch Patch 15 (Rift Wizard 2, 2024)](https://steamcommunity.com/games/2058570/announcements/detail/4455841997094125725) | [examples/rift-wizard](examples/rift-wizard/README.md) | 2026-12-22 |
-| 4 | [White, Beta Patch 11 (2020)](https://steamcommunity.com/games/1271280/announcements/detail/2510143001796405008) | [examples/rift-wizard](examples/rift-wizard/README.md) | 2026-12-22 |
+| 4 | [White, Beta Patch 11 (2020)](https://steamcommunity.com/games/1271280/announcements/detail/2510143001796405008) | [examples/rift-wizard](examples/rift-wizard/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-22 |
 | 4 | [White, Beta Update 20210702 (2021)](https://steamcommunity.com/games/1271280/announcements/detail/2971794942853024952) | [examples/rift-wizard](examples/rift-wizard/README.md) | 2026-12-22 |
 | 4 | [White, Beta Update 20210716 (2021)](https://steamcommunity.com/games/1271280/announcements/detail/4696675601984928570) | [examples/rift-wizard](examples/rift-wizard/README.md) | 2026-12-22 |
 | 4 | [White, Beta Update 20210730 (2021)](https://steamcommunity.com/games/1271280/announcements/detail/2972924013608690660) | [examples/rift-wizard](examples/rift-wizard/README.md) | 2026-12-22 |
@@ -5696,7 +5700,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [White, Rift Wizard 2 (announcement, 2023)](https://steamcommunity.com/games/1271280/announcements/detail/3717216145558322850) | [examples/rift-wizard](examples/rift-wizard/README.md) | 2026-12-22 |
 | 4 | [White, Roadmap Update 6 (2021)](https://steamcommunity.com/games/1271280/announcements/detail/3029206676575673601) | [examples/rift-wizard](examples/rift-wizard/README.md) | 2026-12-22 |
 | 4 | [White, Roadmap Update 7 (2021)](https://steamcommunity.com/games/1271280/announcements/detail/2971794942820506652) | [examples/rift-wizard](examples/rift-wizard/README.md) | 2026-12-22 |
-| 4 | [White, Spring Cleaning Patch (2022)](https://steamcommunity.com/games/1271280/announcements/detail/5122290496064881788) | [examples/rift-wizard](examples/rift-wizard/README.md) | 2026-12-22 |
+| 4 | [White, Spring Cleaning Patch (2022)](https://steamcommunity.com/games/1271280/announcements/detail/5122290496064881788) | [examples/rift-wizard](examples/rift-wizard/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-22 |
 | 4 | [Whoa Constrictor, Bad Seeds List (Steam forum, 2016)](https://steamcommunity.com/app/319250/discussions/0/371918937259816542/) | [examples/magicmaker](examples/magicmaker/README.md) | 2026-12-22 |
 | 4 | [Whoa Constrictor, Getting stuck on levels (Steam forum, 2014)](https://steamcommunity.com/app/319250/discussions/0/616189742653596294/) | [examples/magicmaker](examples/magicmaker/README.md) | 2026-12-22 |
 | 4 | [Wiki, Permadeath](https://watchdogs.fandom.com/wiki/Permadeath) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
@@ -5998,4 +6002,4 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Wikipedia, Monkey Island 2](https://en.wikipedia.org/wiki/Monkey_Island_2:_LeChuck%27s_Revenge) | [examples/monkey-island-2](examples/monkey-island-2/README.md) | 2026-12-22 |
 | 3 | [Wollay, Xbox controller menus (2026)](https://wollay.com/blog/xbox-controller-menus/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 3 | [Worthplaying, F.E.A.R. v1.02 SDK and server files available (2005)](https://worthplaying.com/article/2005/11/23/news/29233-fear-v102-sdk-win32linux-server-files-available-now) | [examples/fear](examples/fear/README.md) | 2026-12-05 |
-| 2 | [Oasis 2.0, mod page (Modrinth, 2025)](https://modrinth.com/mod/oasis2) | [examples/oasis](examples/oasis/README.md) | 2026-12-22 |
+| 2 | [Oasis 2.0, mod page (Modrinth, 2025)](https://modrinth.com/mod/oasis2) | [examples/oasis](examples/oasis/README.md), [general/machine-learning](general/machine-learning.md) | 2026-12-22 |

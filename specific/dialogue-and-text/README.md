@@ -73,6 +73,14 @@ Referring to things is a stage that a game can borrow on its own. A character wh
 
 </div>
 
+A name can also be taken from the map. [Battle for Wesnoth](../../examples/battle-for-wesnoth/README.md) names its woods, rivers and roads first, and a village then takes its word from the first named neighbour ([default_map_generator_job.cpp](https://github.com/wesnoth/wesnoth/blob/de1a76fbda1d9df8b3aed05abb1c7a55eedc7df1/src/generators/default_map_generator_job.cpp)):
+
+<div class="demo" data-demo="roads-villages-names" data-step="9" data-steps="9-10" markdown>
+
+[Interactive demo: winding roads, good spots and names that fit, steps 9 to 10](../../demos/roads-villages-names.html#step=9&steps=9-10)
+
+</div>
+
 **Generated writing and art.** Caves of Qud trains a Markov chain on its own text and on public-domain books for books, dreams, graffiti, engravings and one creature's speech ([Caves of Qud Wiki, Markov chain](https://wiki.cavesofqud.com/wiki/Markov_chain)). Since version 0.42 (2015), Dwarf Fortress generates poetic, musical and dance forms for each culture and describes them in text, but writes no poems: "we're not generating actual words for poems" ([Bay 12 Games, development log 2015](https://www.bay12games.com/dwarves/dev_2015.html), [early poetic forms](https://www.bay12games.com/dwarves/early_poetic_forms.html)).
 
 **Language models.** AI Dungeon 2 (2019) wrote its story with GPT-2, rewrote the player's input "to make sure it's in the second person", and had "to control repetition"; within days it had run up "over $20,000 in bandwidth charges" ([Game Developer, 2020](https://www.gamedeveloper.com/design/creating-the-ever-improvising-text-adventures-of-i-ai-dungeon-2-i-)). Today each request is built from required parts, trimmed if they would pass 70% of the context, and the rest is shared between story cards, recent history, a summary and a memory bank, with unused space passed on ([AI Dungeon, context](https://help.voyage.io/faq/what-goes-into-the-context-sent-to-the-ai)), and the length of the context is capped by subscription tier "since the longer your context length is, the higher the cost" ([AI Dungeon, memory](https://help.voyage.io/faq/the-memory-system)). In 2021 a "rushed filtering solution" banned players "for content they didn't write" ([AI Dungeon, filters](https://help.voyage.io/faq/openai-and-filters)). Ubisoft's Ghostwriter works before release instead: it drafts barks, and writers choose and polish them ([Ubisoft](https://news.ubisoft.com/en-us/article/7Cm07zbBGy4Xml6WgYi25d/the-convergence-of-ai-and-creativity-introducing-ghostwriter)). Language-model characters are covered in [characters and NPCs](../characters/README.md).

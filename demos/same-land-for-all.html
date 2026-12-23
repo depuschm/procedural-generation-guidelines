@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The same land for every player: noise summed over every copy of a cell, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 4.2em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+  .side ul.legend { margin-bottom: 9px; }
+  .legend canvas.key { width: 14px; height: 14px; flex: none; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+  canvas#view.pick { cursor: crosshair; }
+  .board { flex: 1 0 min(100%, 702px); max-width: 702px; }
+  body:not(.embed) .side .legend { display: none; }
+  .ctl { display: flex; align-items: center; }
+  .ckey .ctl { flex: 0 1 auto; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>The same land for every player</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Some beekeepers share a moor, and each wants land as good as the others'. The map isn't made by copying one share.
+    Instead, the noise under it is added up over every copy of a cell, so that the ponds are planned alike for everybody.
+    After that, every pass can break the match again, and this page counts what each one does.
+    The method follows the open-source map generator that the <a href="https://github.com/OpenRA/OpenRA/blob/858393b16c9510b799ed183bdbea8d15aadd420f/OpenRA.Mods.Common/Traits/World/ClassicMapGenerator.cs">OpenRA</a> project added in 2026.
+    <strong>The moor, the shore pieces, the huts and all pictures are this page's own, and every number is counted on this page.</strong>
+    Click through the steps, change the number of shares, and see what breaks.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="436" role="img" aria-label="A moor shared fairly by several beekeepers"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this map</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed (any text)</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label><span class="lx">Shares: how many, and how the copies lie</span><span class="ls">Shares</span>
+      <select id="sym" aria-label="Shares">
+        <option value="2">2, half turn</option>
+        <option value="m">2, mirrored</option>
+        <option value="3">3, third turns</option>
+        <option value="4">4, quarter turns</option>
+      </select>
+    </label>
+    <label><span class="lx">Ponds asked for, as part of the map</span><span class="ls">Ponds</span> <output id="waterOut"></output>
+      <input type="range" id="water" min="5" max="50" step="5">
+    </label>
+    <label><span class="lx">Longest waves of both noises</span><span class="ls">Waves</span> <output id="waveOut"></output>
+      <input type="range" id="wave" min="8" max="40" step="4">
+    </label>
+    <label><span class="lx">Thinnest land or pond that may stay (step 5)</span><span class="ls">Thinnest</span> <output id="thickOut"></output>
+      <input type="range" id="thick" min="1" max="8" step="1">
+    </label>
+    <label><span class="lx">Shore pieces (step 6)</span><span class="ls">Shore pieces</span>
+      <select id="shore" aria-label="Shore pieces">
+        <option value="0">At random</option>
+        <option value="1">Copied</option>
+      </select>
+    </label>
+    <label><span class="lx">Width of the passages (step 7; none leaves them out)</span><span class="ls">Passages</span> <output id="widthOut"></output>
+      <input type="range" id="width" min="0" max="8" step="2">
+    </label>
+    <label><span class="lx">Noise for the bushes (step 8)</span><span class="ls">Bush noise</span>
+      <select id="bush" aria-label="Noise for the bushes">
+        <option value="0">Summed</option>
+        <option value="1">Plain</option>
+      </select>
+    </label>
+    <div class="ctl" id="anotherBox"><button class="btn" id="another" type="button">Another place</button></div>
+    <label class="check" id="forceLabel"><input type="checkbox" id="force"> <span>Repair with three shares too</span></label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (what drives the step: layers, tenths, pieces, nearest groups, the bush noise, rounds, areas)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>What the source says, and what this page adds.</strong> The order of the passes, the summing, the ranking, the smoothing with a smallest thickness, the midway lines, the summed noise for the trees and the repair come from the
+    <a href="https://github.com/OpenRA/OpenRA/blob/858393b16c9510b799ed183bdbea8d15aadd420f/OpenRA.Mods.Common/MapGenerator/Terraformer.cs">source code</a>. The code doesn't say why the repair is off for three shares; that a rounded copy of a copy misses its cell is this page's explanation, and step 9 lets you test it.
+    The page on <a href="../examples/openra/">OpenRA</a> describes the whole generator. The rules behind this demo are on the pages about <a href="../specific/terrain/">terrain</a> and the <a href="../general/taxonomy/">choice of methods</a>.
+  </div>
+
+  <h2 data-full-only>Eight more seeds</h2>
+  <p class="lede" data-full-only>The finished map of the seeds next to this one, with the settings chosen above. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://github.com/OpenRA/OpenRA/blob/858393b16c9510b799ed183bdbea8d15aadd420f/OpenRA.Mods.Common/MapGenerator/Terraformer.cs" target="_blank" rel="noopener">OpenRA contributors, 2026</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="same-land-for-all.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Demo for <em>procedural-generation-guidelines</em>. Sources, all from the source code of OpenRA (the OpenRA contributors, commit 858393b of 20 December 2026; Developer: source code):
+      <a href="https://github.com/OpenRA/OpenRA/blob/858393b16c9510b799ed183bdbea8d15aadd420f/OpenRA.Mods.Common/MapGenerator/NoiseUtils.cs">NoiseUtils.cs</a> for layers of noise with halving waves, added up over all turned and mirrored copies of a cell (steps 1 and 2);
+      <a href="https://github.com/OpenRA/OpenRA/blob/858393b16c9510b799ed183bdbea8d15aadd420f/OpenRA.Mods.Common/MapGenerator/MatrixUtils.cs">MatrixUtils.cs</a> for the blur, the cut by rank, the rounds of votes and of removing thin parts, at most 16, and the lines midway between blocked groups (steps 3, 4, 5 and 7);
+      <a href="https://github.com/OpenRA/OpenRA/blob/858393b16c9510b799ed183bdbea8d15aadd420f/OpenRA.Mods.Common/MapGenerator/Symmetry.cs">Symmetry.cs</a> for where a copy lies: a turned cell counts as the cell that holds its middle;
+      <a href="https://github.com/OpenRA/OpenRA/blob/858393b16c9510b799ed183bdbea8d15aadd420f/OpenRA.Mods.Common/MapGenerator/Terraformer.cs">Terraformer.cs</a> for passages planned on ground that is open in every copy, the extra posts in wide open ground, the comparison of each cell with its copies, the choice of the connected area and the score of a start (steps 7, 9 and 10);
+      <a href="https://github.com/OpenRA/OpenRA/blob/858393b16c9510b799ed183bdbea8d15aadd420f/OpenRA.Mods.Common/Traits/World/ClassicMapGenerator.cs">ClassicMapGenerator.cs</a> for the order of the passes, the separate random streams, and the repair that is off unless there are one, two or four turns;
+      and the <a href="https://github.com/OpenRA/OpenRA/blob/858393b16c9510b799ed183bdbea8d15aadd420f/mods/ra/rules/map-generators.yaml">Red Alert settings</a> for the numbers kept here: a noise setting of 20 cells, a blur of 4 cells to each side, a majority of 83.3%, a smallest thickness of 5 cells, passages of 4 cells, posts at most 12 cells apart, and 20% water, which are its defaults, and 30% forest, the value of three of its landscapes.
+      The repository's page <a href="../examples/openra/">OpenRA</a> describes the game's generation with these sources.
+      The code here is a new implementation of what they do; no code or text is copied from them.
+    </p>
+    <p>
+      What is this page's own:
+      <strong>The setting.</strong> The beekeepers, the moor, its ponds, boulders, bushes and huts.
+      <strong>The shore pieces of step 6.</strong> The source fits ready-made tile pieces along the planned coast with a search and draws at random among equally good rows, and it does the same for cliffs. Here a much simpler rule cuts the shore into pieces of 3 to 6 cells and draws one of four kinds. That a piece can be drawn once and copied is also this page's addition.
+      <strong>The noise.</strong> It is read at the exact turned point and rounded to whole numbers. The source reads a table twice as large as the map, blends the four nearest entries and spaces its readings 1.41 times wider, so its waves come out shorter than the setting.
+      <strong>One kind of open ground.</strong> In the source the landscapes with the repair also close open cells whose kind of ground differs from a copy. Here only open and blocked are compared.
+      <strong>The passages</strong> are the same for every copy, because this page keeps a cell free if one of its copies is on a passage; the source breaks ties in a way that suits half turns.
+      <strong>The smoothing</strong> is a shorter version of the source's. When the two kinds of ground keep undoing each other after eight rounds, the spot is filled with the commoner kind.
+      <strong>The huts.</strong> As in the source, one start is scored and then copied. The free space it needs is smaller here (2 cells to each side instead of 5), and only this page counts the ground within a walk.
+      <strong>The comparisons:</strong> the pond counts of step 1, the old water level of step 3, the plain bush noise of step 8, and the repair for three shares, which the source never runs.
+      <strong>The numbers</strong> are those of this page's maps, never the game's results.
+      <strong>Left out:</strong> cliffs, roads, ore, buildings, and the scaling of the heights, which changes nothing for a ranking.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact picture.
+      See also the sibling demos: <a href="freeciv-islands.html">Fair islands and scored starts</a>, <a href="aoe2-lands.html">Lands grown to their share</a> and
+      <a href="0ad-maps.html">A map from placers, painters and constraints</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// The generator. It follows the order of passes of OpenRA's classic map generator as this page's author read it, written anew
+// and simplified; the setting, the shore pieces and many numbers are this page's own. There is no Math.random anywhere in generation.
+// ---------------------------------------------------------------------------
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function RNG(seed) {                   // this page's generator (mulberry32)
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const streamOf = (seed, name) => RNG(hashString(seed + "/" + name));      // one stream of random numbers for each part, all from one seed
+
+const N = 60, CELLS = N * N, MID = (N - 1) / 2;                            // a square map of 60 by 60 cells
+const cx_ = i => i % N, cy_ = i => (i / N) | 0;
+const on = (x, y) => x >= 0 && y >= 0 && x < N && y < N;
+const H3 = Math.sqrt(3) / 2;
+// Each way of sharing the map: the copies of a point, as [cos, sin] of a turn round the middle, or a mirror from left to right.
+const SYMS = [
+  { id: "2", n: 2, name: "2, half turn", turns: [[1, 0], [-1, 0]], angle: Math.PI },
+  { id: "3", n: 3, name: "3, third turns", turns: [[1, 0], [-0.5, H3], [-0.5, -H3]], angle: -Math.PI / 2 },
+  { id: "4", n: 4, name: "4, quarter turns", turns: [[1, 0], [0, 1], [-1, 0], [0, -1]], angle: -Math.PI * 3 / 4 },
+  { id: "m", n: 2, name: "2, mirrored", mirror: true, angle: Math.PI },
+];
+function turned(sym, k, x, y) {        // where point (x, y) lies after copy k; cells have their middles on whole numbers
+  if (sym.mirror) return k ? [N - 1 - x, y] : [x, y];
+  const [c, s] = sym.turns[k], dx = x - MID, dy = y - MID;
+  return [MID + dx * c - dy * s, MID + dx * s + dy * c];
+}
+for (const sym of SYMS) {
+  sym.exact = sym.n !== 3;
+  sym.copy = [];                       // copy[k][cell]: the cell in which the turned middle of the cell lies, or -1 off the map
+  for (let k = 0; k < sym.n; k++) {
+    const a = new Int16Array(CELLS);
+    for (let i = 0; i < CELLS; i++) { const [x, y] = turned(sym, k, cx_(i), cy_(i)), X = Math.floor(x + 0.5 + 1e-9), Y = Math.floor(y + 0.5 + 1e-9); a[i] = on(X, Y) ? Y * N + X : -1; }
+    sym.copy.push(a);
+  }
+  sym.whole = new Uint8Array(CELLS);   // 1 where every copy of the cell lies on the map
+  sym.share = new Int8Array(CELLS);    // whose share of the map the cell is in
+  for (let i = 0; i < CELLS; i++) {
+    sym.whole[i] = sym.copy.every(a => a[i] >= 0) ? 1 : 0;
+    const dx = cx_(i) - MID, dy = cy_(i) - MID;
+    if (sym.n === 2) sym.share[i] = dx < 0 ? 0 : 1;
+    else { const w = 2 * Math.PI / sym.n; let t = (Math.atan2(dy, dx) - sym.angle + w / 2) / w; t -= Math.floor(t / sym.n) * sym.n; sym.share[i] = Math.floor(t + 1e-9) % sym.n; }
+  }
+  sym.nWhole = sym.whole.reduce((a, b) => a + b, 0);
+}
+
+// Gradient noise in layers, each with half the wavelength of the one before, that can be read at any point. Values are whole
+// numbers, so that a sum over the copies comes out the same in whatever order it is added.
+const REACH = Math.ceil(MID * Math.SQRT2) - Math.floor(MID) + 2;
+function makeNoise(rand, wave, clump) {
+  const layers = [];
+  for (let w = wave; w > 0.5 && layers.length < 7; w /= 2) {
+    let amp = w; for (let c = 0; c < clump; c++) amp = Math.sqrt(amp);
+    const size = Math.ceil((N + 2 * REACH) / w) + 3, gx = new Float64Array(size * size), gy = new Float64Array(size * size);
+    for (let i = 0; i < gx.length; i++) { const a = rand() * 2 * Math.PI; gx[i] = Math.cos(a); gy[i] = Math.sin(a); }
+    layers.push({ w, amp, size, gx, gy, ox: rand() * w, oy: rand() * w });
+  }
+  const fade = t => t * t * t * (t * (t * 6 - 15) + 10);
+  const read = some => (x, y) => {
+    let total = 0;
+    for (const L of some) {
+      const u = (x + REACH + L.ox) / L.w, v = (y + REACH + L.oy) / L.w, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, n = j * L.size + i;
+      const g = (m, p, q) => L.gx[m] * p + L.gy[m] * q;
+      const s = fade(a), t = fade(b);
+      const top = g(n, a, b) + s * (g(n + 1, a - 1, b) - g(n, a, b)), low = g(n + L.size, a, b - 1) + s * (g(n + L.size + 1, a - 1, b - 1) - g(n + L.size, a, b - 1));
+      total += L.amp * (top + t * (low - top));
+    }
+    return Math.round(total * 100);
+  };
+  const all = read(layers); all.layers = layers.map(L => ({ w: L.w, amp: L.amp, read: read([L]) }));
+  return all;
+}
+const readMap = noise => { const f = new Float64Array(CELLS); for (let i = 0; i < CELLS; i++) f[i] = noise(cx_(i), cy_(i)); return f; };
+function sumCopies(noise, sym) {
+  const f = new Float64Array(CELLS);
+  for (let i = 0; i < CELLS; i++) for (let k = 0; k < sym.n; k++) { const [x, y] = turned(sym, k, cx_(i), cy_(i)); f[i] += noise(x, y); }
+  return f;
+}
+const KERNEL = [1, 8, 28, 56, 70, 56, 28, 8, 1];                           // binomial, four cells to each side, as in the source's default
+function blur(f) {                                                        // left undivided in whole numbers, so that mirrored cells stay equal
+  const a = new Float64Array(CELLS), b = new Float64Array(CELLS);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { let t = 0; for (let k = 0; k < 9; k++) t += f[y * N + clamp(x + k - 4, 0, N - 1)] * KERNEL[k]; a[y * N + x] = t; }
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { let t = 0; for (let k = 0; k < 9; k++) t += a[clamp(y + k - 4, 0, N - 1) * N + x] * KERNEL[k]; b[y * N + x] = t; }
+  return b;
+}
+const UNBLUR = 65536;
+// Rank the cells and cut at a share: 1 for the cells at or above the cut. Returns the height at the cut as well.
+function cutLowest(f, share) {
+  const order = Float64Array.from(f).sort(), at = Math.min(CELLS - 1, Math.floor(CELLS * share)), level = order[at];
+  return { level, order, at, land: Uint8Array.from(f, v => (v >= level ? 1 : 0)) };
+}
+
+// Smoothing: rounds of majority votes, then of removing whatever is thinner than `thick` cells, until nothing changes.
+function vote(m, r, need) {            // a cell changes only if at least `need` of the square around it is of the other kind
+  const W = N + 2 * r + 1, sum = new Int32Array(W * W), area = (2 * r + 1) ** 2, hi = Math.ceil(area * need - 1e-9), out = new Uint8Array(CELLS);
+  for (let y = 0; y < W - 1; y++) for (let x = 0; x < W - 1; x++) sum[(y + 1) * W + x + 1] = m[clamp(y - r, 0, N - 1) * N + clamp(x - r, 0, N - 1)] + sum[y * W + x + 1] + sum[(y + 1) * W + x] - sum[y * W + x];
+  let changes = 0;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const d = 2 * r + 1, c = sum[(y + d) * W + x + d] - sum[y * W + x + d] - sum[(y + d) * W + x] + sum[y * W + x], i = y * N + x;
+    out[i] = c >= hi ? 1 : area - c >= hi ? 0 : m[i];
+    if (out[i] !== m[i]) changes++;
+  }
+  return { out, changes };
+}
+function keepThick(m, kind, t) {       // keep the cells of one kind that a square of t by t cells of that kind can cover; the square may hang over the edge
+  const out = new Uint8Array(CELLS).fill(1 - kind);
+  for (let y = 1 - t; y < N; y++) for (let x = 1 - t; x < N; x++) {
+    let ok = true;
+    for (let b = Math.max(0, y); ok && b < Math.min(N, y + t); b++) for (let a = Math.max(0, x); a < Math.min(N, x + t); a++) if (m[b * N + a] !== kind) { ok = false; break; }
+    if (ok) for (let b = Math.max(0, y); b < Math.min(N, y + t); b++) for (let a = Math.max(0, x); a < Math.min(N, x + t); a++) out[b * N + a] = kind;
+  }
+  let changes = 0; for (let i = 0; i < CELLS; i++) if (out[i] !== m[i]) changes++;
+  return { out, changes };
+}
+const common = m => (m.reduce((a, b) => a + b, 0) * 2 >= CELLS ? 1 : 0);
+function smooth(m, thick) {
+  let cur = vote(m, 4, 0.5).out, rounds = 0, settled = false;
+  while (rounds < 16 && !settled) {
+    rounds++;
+    let any = 0;
+    for (let k = 0; k < N; k++) { let ch = 0; for (let r = 1; r <= 4; r++) { const v = vote(cur, r, 0.833); cur = v.out; ch += v.changes; } any += ch; if (!ch) break; }
+    const was = cur, a = keepThick(cur, 1, thick), b = keepThick(a.out, 0, thick);
+    cur = b.out;
+    if (a.changes + b.changes === 0) settled = true;
+    else if (rounds >= 8) {              // the two kinds keep undoing each other: settle it by filling that spot with the commoner kind
+      const spot = roomOf(Uint8Array.from(b.out, (v, i) => (v === a.out[i] && a.out[i] === was[i] ? 1 : 0)), true), fill = common(b.out);
+      cur = Uint8Array.from(b.out, (v, i) => (spot[i] < thick ? fill : v));
+    }
+  }
+  return { land: cur, rounds, settled };
+}
+
+// Ground: 0 pond, 1 open heath, 2 boulders, 3 bushes. Only open heath can be crossed.
+const POND = 0, OPEN = 1, ROCK = 2, BUSH = 3;
+const NEAR4 = [[1, 0], [-1, 0], [0, 1], [0, -1]], NEAR8 = [...NEAR4, [1, 1], [1, -1], [-1, 1], [-1, -1]];
+const PIECES = ["plain", "boulders", "inlet", "sandbar"];
+function shorePieces(rand, land, sym, copied) {
+  const g = Uint8Array.from(land), shore = new Uint8Array(CELLS), list = [];
+  for (let i = 0; i < CELLS; i++) if (land[i] && NEAR4.some(([a, b]) => on(cx_(i) + a, cy_(i) + b) && !land[i + a + b * N])) { shore[i] = 1; list.push(i); }
+  for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+  const kind = new Int8Array(CELLS).fill(-1), piece = new Int16Array(CELLS).fill(-1);
+  let count = 0;
+  const lay = (cells, what, id) => { for (const c of cells) if (kind[c] < 0) { kind[c] = what; piece[c] = id; } };
+  for (const s of list) {
+    if (kind[s] >= 0) continue;
+    const want = 3 + Math.floor(rand() * 4), what = Math.floor(rand() * 4), cells = [s];
+    for (let q = 0; q < cells.length && cells.length < want; q++) for (const [a, b] of NEAR8) {
+      const x = cx_(cells[q]) + a, y = cy_(cells[q]) + b, i = y * N + x;
+      if (cells.length < want && on(x, y) && shore[i] && kind[i] < 0 && !cells.includes(i)) cells.push(i);
+    }
+    if (copied) for (let k = 0; k < sym.n; k++) lay(cells.map(c => sym.copy[k][c]).filter(c => c >= 0 && shore[c]), what, count);
+    else lay(cells, what, count);
+    count++;
+  }
+  for (let i = 0; i < CELLS; i++) if (kind[i] === 1) g[i] = ROCK; else if (kind[i] === 2) g[i] = POND;
+  for (let i = 0; i < CELLS; i++) if (!land[i] && NEAR4.some(([a, b]) => on(cx_(i) + a, cy_(i) + b) && kind[i + a + b * N] === 3)) g[i] = OPEN;
+  return { ground: g, kind, piece, count, shore: list.length };
+}
+// The cells that are open while one of their copies is blocked, or the other way round. Copies off the map don't count.
+function misfits(g, sym) {
+  const m = new Uint8Array(CELLS); let n = 0, open = 0;
+  for (let i = 0; i < CELLS; i++) {
+    const o = g[i] === OPEN;
+    for (let k = 1; k < sym.n; k++) { const c = sym.copy[k][i]; if (c >= 0 && (g[c] === OPEN) !== o) { m[i] = o ? 1 : 2; break; } }
+    if (m[i]) n++; if (m[i] === 1) open++;
+  }
+  return { m, n, open };
+}
+const both = (land, sym) => misfits(Uint8Array.from(land), sym);
+
+function roomOf(open, edgeless) {      // steps (also diagonal) to the nearest blocked cell; the edge of the map counts as blocked, unless edgeless
+  const d = new Int16Array(CELLS);
+  for (let i = 0; i < CELLS; i++) d[i] = !open[i] ? 0 : edgeless ? N : Math.min(cx_(i), cy_(i), N - 1 - cx_(i), N - 1 - cy_(i)) + 1;
+  const q = [];
+  for (let i = 0; i < CELLS; i++) if (!open[i]) q.push(i);
+  for (let p = 0; p < q.length; p++) for (const [a, b] of NEAR8) { const x = cx_(q[p]) + a, y = cy_(q[p]) + b; if (on(x, y) && d[y * N + x] > d[q[p]] + 1) { d[y * N + x] = d[q[p]] + 1; q.push(y * N + x); } }
+  return d;
+}
+const SPACING = 12;
+// Passages: the lines midway between separate blocked groups of the ground that is open in every copy, widened.
+function planPassages(rand, g, sym, width) {
+  const common = new Uint8Array(CELLS);
+  for (let i = 0; i < CELLS; i++) common[i] = sym.copy.every(a => a[i] < 0 || g[a[i]] === OPEN) ? 1 : 0;
+  const space = Uint8Array.from(common), posts = [], room = roomOf(space);
+  for (let guard = 0; guard < 60; guard++) {     // wide open ground gets extra posts, with all their copies, so that lines pass there too
+    let best = 0; for (let i = 0; i < CELLS; i++) best = Math.max(best, Math.min(SPACING, room[i]));
+    if (best < SPACING) break;
+    const ties = []; for (let i = 0; i < CELLS; i++) if (room[i] >= SPACING) ties.push(i);
+    const p = ties[Math.floor(rand() * ties.length)];
+    for (const a of sym.copy) { const c = a[p]; if (c < 0) continue; space[c] = 0; posts.push(c); const r = 2 * SPACING - 1; for (let y = Math.max(0, cy_(c) - r); y <= Math.min(N - 1, cy_(c) + r); y++) for (let x = Math.max(0, cx_(c) - r); x <= Math.min(N - 1, cx_(c) + r); x++) room[y * N + x] = 0; }
+  }
+  const group = new Int16Array(CELLS); let groups = 0;      // connected blocked groups, numbered from 1; group 0 is the world outside the map
+  for (let i = 0; i < CELLS; i++) if (!space[i] && !group[i]) {
+    groups++; const q = [i]; group[i] = groups;
+    for (let p = 0; p < q.length; p++) for (const [a, b] of NEAR4) { const x = cx_(q[p]) + a, y = cy_(q[p]) + b, c = y * N + x; if (on(x, y) && !space[c] && !group[c]) { group[c] = groups; q.push(c); } }
+  }
+  const rim = []; for (let i = 0; i < CELLS; i++) if (!space[i] && NEAR4.some(([a, b]) => on(cx_(i) + a, cy_(i) + b) && space[i + a + b * N])) rim.push(i);
+  const near = new Int16Array(CELLS);
+  for (let i = 0; i < CELLS; i++) {
+    if (!space[i]) { near[i] = group[i]; continue; }
+    const x = cx_(i), y = cy_(i), e = Math.min(x, y, N - 1 - x, N - 1 - y) + 1; let best = e * e, who = 0;
+    for (const c of rim) { const dx = cx_(c) - x, dy = cy_(c) - y, d = dx * dx + dy * dy; if (d < best) { best = d; who = group[c]; } }
+    near[i] = who;
+  }
+  const own = new Uint8Array(CELLS), lines = [], r = width / 2;
+  const mark = (x, y) => { for (let b = y - r; b < y + r; b++) for (let a = x - r; a < x + r; a++) if (on(a, b)) own[b * N + a] = 1; };
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {         // a line runs along every cell border between two different groups
+    const i = y * N + x;
+    if (x + 1 < N && near[i] !== near[i + 1]) { lines.push([x + 1, y, x + 1, y + 1]); if (r) { mark(x + 1, y); mark(x + 1, y + 1); } }
+    if (y + 1 < N && near[i] !== near[i + N]) { lines.push([x, y + 1, x + 1, y + 1]); if (r) { mark(x, y + 1); mark(x + 1, y + 1); } }
+  }
+  const pass = new Uint8Array(CELLS);                       // the same for every copy: a cell is kept free if one of its copies is
+  for (let i = 0; i < CELLS; i++) pass[i] = sym.copy.some(a => a[i] >= 0 && own[a[i]]) ? 1 : 0;
+  let free = 0, open = 0; for (let i = 0; i < CELLS; i++) if (g[i] === OPEN) { open++; if (pass[i]) free++; }
+  return { pass, lines, posts, near, groups, common, free, open };
+}
+const BUSH_SHARE = 0.3;
+function plantBushes(f, g, pass) {
+  const cut = cutLowest(f, 1 - BUSH_SHARE), out = Uint8Array.from(g); let n = 0;
+  for (let i = 0; i < CELLS; i++) if (cut.land[i] && g[i] === OPEN && !pass[i]) { out[i] = BUSH; n++; }
+  return { ground: out, want: cut.land, n };
+}
+// The repair: every open cell with a blocked copy gets bushes. One round is enough where copies of copies meet; the rounds are for three.
+function repair(g, sym, rounds) {
+  const out = Uint8Array.from(g), added = new Uint8Array(CELLS), log = [];
+  for (let r = 1; r <= rounds; r++) {
+    const m = misfits(out, sym); if (!m.open) break;
+    for (let i = 0; i < CELLS; i++) if (m.m[i] === 1) { out[i] = BUSH; added[i] = r; }
+    log.push(m.open);
+  }
+  return { ground: out, added, log, n: log.reduce((a, b) => a + b, 0) };
+}
+function regionsOf(g, sym) {           // connected open ground, also over corners, as in the source
+  const id = new Int16Array(CELLS).fill(-1), size = [], alike = [];
+  for (let i = 0; i < CELLS; i++) if (g[i] === OPEN && id[i] < 0) {
+    const q = [i], n = size.length; id[i] = n;
+    for (let p = 0; p < q.length; p++) for (const [a, b] of NEAR8) { const x = cx_(q[p]) + a, y = cy_(q[p]) + b, c = y * N + x; if (on(x, y) && g[c] === OPEN && id[c] < 0) { id[c] = n; q.push(c); } }
+    size.push(q.length); alike.push(0);
+  }
+  for (let i = 0; i < CELLS; i++) if (id[i] >= 0 && sym.copy.every(a => a[i] >= 0 && id[a[i]] === id[i])) alike[id[i]]++;
+  let best = -1; size.forEach((s, n) => { if (alike[n] >= s / 2 && (best < 0 || s > size[best])) best = n; });
+  return { id, size, alike, best };
+}
+const HUT_ROOM = 2, HUT_FAR = 21, REACH_STEPS = 12;
+function placeHuts(rand, g, sym) {     // one hut at the roomiest spot away from the middle, then its copies
+  const free = Uint8Array.from(g, (v, i) => (sym.copy.every(a => a[i] >= 0 && g[a[i]] === OPEN) ? 1 : 0)), room = roomOf(free);
+  let best = 0, ties = [];
+  for (let i = 0; i < CELLS; i++) {
+    if (room[i] < HUT_ROOM) continue;
+    let gap = Infinity; for (let k = 1; k < sym.n; k++) { const c = sym.copy[k][i]; gap = Math.min(gap, Math.hypot(cx_(c) - cx_(i), cy_(c) - cy_(i))); }
+    if (gap < HUT_FAR) continue;
+    const v = Math.min(12, room[i]) * Math.min(N / 4, Math.hypot(cx_(i) - MID, cy_(i) - MID), gap / 2);
+    if (v > best + 1e-6) { best = v; ties = [i]; } else if (v > best - 1e-6) ties.push(i);
+  }
+  if (!ties.length) return { huts: [], room: 0 };
+  const h = ties[Math.floor(rand() * ties.length)], huts = sym.copy.map(a => a[h]);
+  huts.sort((a, b) => sym.share[a] - sym.share[b]);
+  return { huts, room: room[h] };
+}
+function walk(g, from, max) {          // cells within a walk of `max` cells over open ground; a diagonal step counts as 1.4 cells
+  const d = new Int16Array(CELLS).fill(-1), at = Array.from({ length: max * 5 + 1 }, () => []); let n = 0;
+  at[0].push(from);
+  for (let c = 0; c < at.length; c++) for (const p of at[c]) {
+    if (d[p] >= 0) continue;
+    d[p] = c; n++;
+    for (const [a, b] of NEAR8) { const x = cx_(p) + a, y = cy_(p) + b, q = y * N + x, t = c + (a && b ? 7 : 5); if (t < at.length && on(x, y) && g[q] === OPEN && d[q] < 0) at[t].push(q); }
+  }
+  return { d, n };
+}
+function countShares(sym, test) {      // cells of each share for which test holds; with three, only cells that have all their copies
+  const n = new Array(sym.n).fill(0); for (let i = 0; i < CELLS; i++) if (sym.whole[i] && test(i)) n[sym.share[i]]++; return n;
+}
+
+// The whole map for a set of settings, pass by pass, every pass kept so that a step can show it.
+function build(P) {
+  const sym = SYMS[P.sym], D = { sym };
+  const noise = makeNoise(streamOf(P.seed, "heights"), P.wave, 0);
+  D.noise = noise; D.one = readMap(noise); D.sum = sumCopies(noise, sym);
+  D.oneSoft = blur(D.one); D.sumSoft = blur(D.sum);
+  const w = P.water / 100;
+  D.oneRaw = cutLowest(D.one, w).land; D.sumRaw = cutLowest(D.sum, w).land;       // steps 1 and 2: before the blur
+  D.oneCut = cutLowest(D.oneSoft, w); D.sumCut = cutLowest(D.sumSoft, w);
+  D.fixed = Uint8Array.from(D.sumSoft, v => (v >= D.oneCut.level ? 1 : 0));       // the level that suits one reading, used on the sum
+  D.smooth = smooth(D.sumCut.land, P.thick);
+  D.shore = shorePieces(streamOf(P.seed, "shore"), D.smooth.land, sym, P.shore === 1);
+  D.plan = planPassages(streamOf(P.seed, "passages"), D.shore.ground, sym, P.width);
+  const bush = makeNoise(streamOf(P.seed, "bushes"), P.wave, 1);
+  D.bushField = blur(P.bush === 1 ? readMap(bush) : sumCopies(bush, sym));
+  D.bushes = plantBushes(D.bushField, D.shore.ground, D.plan.pass);
+  const on3 = sym.exact || P.force;
+  D.repair = repair(D.bushes.ground, sym, on3 ? (sym.exact ? 1 : 30) : 0);
+  D.region = regionsOf(D.repair.ground, sym);
+  D.split = D.region.best < 0;           // no region reaches every share alike: the source stops with an error here
+  D.final = D.split ? D.repair.ground : Uint8Array.from(D.repair.ground, (v, i) => (v === OPEN && D.region.id[i] !== D.region.best ? BUSH : v));
+  D.closed = D.split ? 0 : D.region.size.reduce((a, s, n) => a + (n === D.region.best ? 0 : s), 0);
+  Object.assign(D, D.split ? { huts: [], room: 0 } : placeHuts(streamOf(P.seed, "huts"), D.final, sym));
+  D.walks = D.huts.map(h => walk(D.final, h, REACH_STEPS)); D.reach = D.walks.map(w => w.n);
+  D.off = { plain: both(D.oneRaw, sym), sum: both(D.sumRaw, sym), flood: both(D.sumCut.land, sym), smooth: both(D.smooth.land, sym), shore: misfits(D.shore.ground, sym), bushes: misfits(D.bushes.ground, sym), repair: misfits(D.repair.ground, sym), final: misfits(D.final, sym) };
+  return D;
+}
+
+// ---------------------------------------------------------------------------
+// The steps. Titles, texts and captions are worked out from the current map, so they stay true at every setting.
+// ---------------------------------------------------------------------------
+const LETTERS = ["A", "B", "C", "D"], COUNTS = ["no", "one", "two", "three", "four"];
+const fmt = n => n.toLocaleString("en");
+const plural = (n, word, many) => fmt(n) + " " + (n === 1 ? word : many || word + "s");
+const pct = v => (v > 0 && v < 0.0005 ? "less than 0.1%" : (Math.round(v * 1000) / 10).toString() + "%");
+const listOf = a => (a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]);
+const total = (m, v) => { let n = 0; for (let i = 0; i < CELLS; i++) if (m[i] === v) n++; return n; };
+const spreadOf = f => { let m = 0, s = 0; for (const v of f) m += v; m /= CELLS; for (const v of f) s += (v - m) * (v - m); return Math.sqrt(s / CELLS); };
+const signed = v => (v < 0 ? "−" : v > 0 ? "+" : "") + fmt(Math.abs(v));
+const times = r => (r >= 0.95 && r < 1.05 ? "about as wide" : Math.round(r * 10) / 10 + " times as wide");
+const MOVE = { 2: "after a half turn", 3: "after a third of a turn", 4: "after each quarter turn", m: "in a mirror down the middle" };
+const differ = n => (n === 1 ? "1 cell differs" : (n ? fmt(n) : "no") + " cells differ");
+const sharesSay = a => { const lo = Math.min(...a), hi = Math.max(...a); return lo === hi ? "every share gets " + fmt(lo) : a.length === 2 ? "share A gets " + fmt(a[0]) + " and share B " + fmt(a[1]) : "the shares get " + listOf(a.map(fmt)); };
+const openIn = n => (n === 1 ? "1 cell is" : (n ? fmt(n) : "no") + " cells are") + " open in one share and blocked in another";
+const sameArea = (D, P) => pct(D.nSmooth / CELLS) === P.water + "%";
+const pondsNow = (D, P) => (D.nSmooth ? "ponds now cover " + pct(D.nSmooth / CELLS) + " of the moor, not the " : "no ponds are left of the ") + P.water + "% asked for.";
+const STEPS = [
+  ["Plain noise", () => "Plain noise gives each share other land",
+    (D, P) => cap(COUNTS[D.sym.n]) + " beekeepers divide a moor into equal shares. Layered noise sets the heights, and the lowest " + P.water + "% of the cells would become ponds, which no cart can cross. Noise knows nothing of shares: here " + sharesSay(D.plainPonds) + " pond cells" + (D.sym.exact ? "." : ", not counting the hatched corners, which land outside the map after a third of a turn."),
+    (D) => "Here " + sharesSay(D.plainPonds) + " pond cells."],
+  ["Sum", () => "Add up the noise at every copy of a cell",
+    (D, P) => "Every cell has a copy in each other share, the place where it lands " + MOVE[D.sym.id] + ". The generator reads the same noise at " + (D.sym.n === 2 ? "both" : "all " + COUNTS[D.sym.n]) + " places and adds the readings up. " + (D.sym.exact ? "Every copy adds up the same numbers, so all of them get the same height." : "But a turned cell doesn't land squarely on one cell, so the copies are close, not equal: with the lowest " + P.water + "% flooded, " + differ(D.off.sum.n) + " from a copy.") + " Click the map to try another cell.",
+    (D) => "Every copy adds up the same " + COUNTS[D.sym.n] + " readings" + (D.sym.exact ? ", so all get the same height." : ", but turned cells don't fit the grid.")],
+  ["New numbers", () => "A sum has other numbers than one reading",
+    (D, P) => "The readings are added, not averaged. " + (D.wider >= 1.05 ? "The heights now spread " + times(D.wider) + ", because highs and lows partly add up and partly cancel." : "On this map the heights spread " + (D.wider < 0.95 ? "less" : "about as wide as") + (D.wider < 0.95 ? " than" : "") + " before, because highs and lows mostly cancel.") + (Math.abs(D.nOne - D.nFixed) > CELLS / 100 ? " So a water level chosen for one reading no longer fits: the level" : " A water level chosen for one reading would fit here only by luck: the level") + " that floods " + pct(D.nOne / CELLS) + " of the plain noise floods " + pct(D.nFixed / CELLS) + " of the sum. Both maps are blurred a little first, as in the source.",
+    (D) => "The level that floods " + pct(D.nOne / CELLS) + " of one reading floods " + pct(D.nFixed / CELLS) + " of the sum."],
+  ["Rank", () => "Rank the cells and flood the lowest part",
+    (D, P) => "So the source sets no level at all. It sorts all cells by height and floods the lowest " + P.water + "%: " + fmt(D.nFlood) + " of " + fmt(CELLS) + " cells here, whatever numbers the sum gives. " + (D.sym.exact ? "Copies have the same height, so they flood together, and " + sharesSay(D.ponds) + "." : "Copies have nearly the same height, so of the cells with all their copies " + sharesSay(D.ponds) + "."),
+    (D, P) => "The lowest " + P.water + "% is " + fmt(D.nFlood) + " of " + fmt(CELLS) + " cells, whatever their heights."],
+  ["Smooth", () => "Smooth the shores and remove thin parts",
+    (D, P) => "Rounds of majority votes smooth the shore from the orange line to the new one" + (P.thick === 1 ? "; at 1 cell nothing counts as too thin. " : ", and land and ponds thinner than " + plural(P.thick, "cell") + " go. ") + "The same rule works on every copy, so " + (D.sym.exact ? "the match stays: " + differ(D.off.smooth.n) + "." : "it adds no luck of its own, but the rounding stays: " + differ(D.off.smooth.n) + ", after " + fmt(D.off.flood.n) + " in step 4.") + (sameArea(D, P) ? " Here ponds still cover the " + P.water + "% asked for." : " It has a price: " + pondsNow(D, P)),
+    (D, P) => (sameArea(D, P) ? "Ponds still cover the " + P.water + "% asked for." : cap(pondsNow(D, P)))],
+  ["Shores", (D, P) => (!D.shore.shore ? "No ponds are left, so there is no shore to build" : P.shore ? (D.off.shore.n ? "Copied shore pieces still miss by rounding" : "Shore pieces drawn once and copied keep the match") : D.off.shore.n > D.off.smooth.n ? "Shore pieces drawn at random break the match" : "Shore pieces are drawn at random"),
+    (D, P) => (!D.shore.shore ? "The smoothing removed every pond of this map. Ask for more ponds, or try another seed." : "The plan of the shore is alike for everybody. But the shore is built from pieces of up to 6 cells: plain bank, boulders, an inlet or a sandbar. " + (P.shore ? "Now each piece is drawn once and laid at every copy, which the source doesn't do. " + cap(differ(D.off.shore.n)) + " from a copy" + (D.off.shore.n ? ", because turned cells are rounded." : ".") : "Each piece is drawn at random, wherever it lies. So " + openIn(D.off.shore.n) + (D.sym.exact ? "." : "; before the pieces it was " + fmt(D.off.smooth.n) + ", from rounding alone."))),
+    (D, P) => (!D.shore.shore ? "Ask for more ponds, or try another seed." : P.shore ? "Drawn once and laid at every copy: " + differ(D.off.shore.n) + " from a copy." : "Now " + openIn(D.off.shore.n) + (D.sym.exact ? "." : "; before, " + fmt(D.off.smooth.n) + "."))],
+  ["Passages", (D, P) => (P.width ? "Keep passages free before anything grows" : "No passages are kept"),
+    (D, P) => (P.width ? "Bushes come next, so the ways through are planned first, on ground that is open in every copy. Lines run midway between separate blocked groups, and the edge of the map counts as one more group. Widened to " + P.width + " cells, they keep " + pct(D.plan.free / Math.max(1, D.plan.open)) + " of the open ground free." : "The lines midway between the blocked groups are still drawn, but nothing around them is kept free. Bushes may now close any way through. Go to steps 8 and 10 to see it.") + (D.plan.posts.length ? " Where the ground is wide open, " + plural(D.plan.posts.length, "extra post") + (D.plan.posts.length === 1 ? " makes" : " make") + " sure that a line passes there too." : ""),
+    (D, P) => (P.width ? "Lines midway between blocked groups, widened to " + P.width + " cells, stay free of bushes." : "The lines are planned, but bushes may close them.")],
+  ["Bushes", (D, P) => (P.bush ? "Bushes from plain noise are different in each share" : "Bushes from a second summed noise"),
+    (D, P) => "Bushes grow where a second noise is highest, in " + Math.round(BUSH_SHARE * 100) + "% of the cells, but only on open ground" + (P.width ? " outside the passages" : "") + ". " + (P.bush ? "This time the noise is read once and not summed. " + cap(differ(D.off.bushes.n)) + " from a copy, and before the bushes it was " + fmt(D.off.shore.n) + "." : "This noise is summed over the copies too" + (!D.sym.exact ? ", but turned cells are rounded: " + differ(D.off.bushes.n) + ", and before the bushes it was " + fmt(D.off.shore.n) + "." : D.off.bushes.n < D.off.shore.n ? ", so it breaks nothing: " + differ(D.off.bushes.n) + ", fewer than the " + fmt(D.off.shore.n) + " before, because some gaps are now covered on both sides." : ", so it breaks nothing: " + differ(D.off.bushes.n) + ", as before.")),
+    (D, P) => cap(differ(D.off.bushes.n)) + " from a copy; before the bushes it was " + fmt(D.off.shore.n) + "."],
+  ["Repair", (D, P) => (D.sym.exact ? (D.repair.n ? "Compare the copies and close the open cell" : "Compare the copies: nothing to repair") : P.force ? "With three shares, one repair calls for the next" : "With three shares, the repair is switched off"),
+    (D, P) => (D.sym.exact ? "Every cell is compared with its copies. " + (D.repair.n ? "An open cell with a blocked copy gets a bush: " + plural(D.repair.n, "cell") + " here, after which no cell differs. The pass only ever closes ground, so the match costs open land, " + pct(D.repair.n / Math.max(1, D.nBefore)) + " of it here." : "An open cell with a blocked copy would get a bush, but on this map there is none.")
+      : P.force ? "This is the page's own test, because the source leaves the pass off for three. Turned cells are rounded to whole cells, so the copy of a copy may be the cell next door, and closing one cell can open a new difference beside it. It takes " + plural(D.repair.log.length, "round") + " and closes " + plural(D.repair.n, "cell") + ", though only " + fmt(D.off.bushes.open) + " open cells differed at first. " + cap(differ(D.off.repair.n)) + " even then."
+      : "With two or four shares, every open cell with a blocked copy would get a bush here. For three, the source turns this pass off without saying why, and so does this page: " + differ(D.off.repair.n) + " from a copy, and it stays so. Tick the box to see what the pass would do."),
+    (D, P) => (D.sym.exact ? (D.repair.n ? "Every open cell with a blocked copy gets a bush: " + plural(D.repair.n, "cell") + " here." : "No open cell has a blocked copy on this map.") : P.force ? plural(D.repair.log.length, "round") + (D.repair.log.length === 1 ? " closes " : " close ") + plural(D.repair.n, "cell") + ", and " + differ(D.off.repair.n) + " even then." : "The source turns the pass off for three, so " + differ(D.off.repair.n) + " still.")],
+  ["Huts", (D) => (D.split ? "No area is shared by all: the map fails" : !D.huts.length ? "No room for a hut: the map fails" : "Keep one connected moor, then place the huts"),
+    (D, P) => (D.split ? "A flood fill finds " + plural(D.region.size.length, "connected area") + " of open ground. In each of them, most cells have a copy somewhere else, so no area can be shared by all. At this point the source stops with an error, and so does this page. Try another seed, fewer ponds or wider passages."
+      : (D.closed ? "A flood fill finds " + plural(D.region.size.length, "connected area") + " of open ground, keeps the largest that treats all shares alike and fills the rest, " + plural(D.closed, "cell") + ", with bushes. " : "A flood fill finds one connected area of open ground, so there is nothing to fill. ") + (!D.huts.length ? "But no spot in it has room for a hut far enough from its copies. The source stops with an error then, and so does this page."
+        : "One hut goes to a roomy spot away from the middle, and its copies are the others. Within " + REACH_STEPS + " cells of walking, " + (Math.min(...D.reach) === Math.max(...D.reach) ? "every beekeeper has the same " + fmt(D.reach[0]) + " cells of open ground." : "the beekeepers have " + listOf(D.reach.map(fmt)) + " cells of open ground, which isn't the same."))),
+    (D, P) => (!D.huts.length ? "The source stops with an error at this point, and so does this page." : Math.min(...D.reach) === Math.max(...D.reach) ? "Every hut has the same " + fmt(D.reach[0]) + " open cells within " + REACH_STEPS + " cells of walking." : "Open cells within " + REACH_STEPS + " cells of walking: " + listOf(D.reach.map(fmt)) + ".")],
+];
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const S = { PLAIN: 0, SUM: 1, NUMBERS: 2, RANK: 3, SMOOTH: 4, SHORE: 5, PASS: 6, BUSH: 7, REPAIR: 8, HUTS: 9 };
+const DEFAULTS = { seed: "swarm", step: 1, sym: 0, water: 20, wave: 20, thick: 5, shore: 0, width: 4, bush: 0, force: false, at: -1, look: -1, inside: false };
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0
+const mapCache = new Map();
+function mapOf(P) {
+  const key = [P.seed, P.sym, P.water, P.wave, P.thick, P.shore, P.width, P.bush, P.force && P.sym === 1].join("|");
+  if (!mapCache.has(key)) {
+    if (mapCache.size > 30) mapCache.clear();
+    const D = build(P), sym = D.sym;
+    D.plainPonds = countShares(sym, i => !D.oneRaw[i]); D.ponds = countShares(sym, i => !D.sumCut.land[i]);
+    D.nOne = total(D.oneCut.land, 0); D.nFixed = total(D.fixed, 0); D.nFlood = total(D.sumCut.land, 0); D.nSmooth = total(D.smooth.land, 0);
+    D.wider = spreadOf(D.sumSoft) / Math.max(1e-9, spreadOf(D.oneSoft)); D.nBefore = total(D.bushes.ground, OPEN);
+    mapCache.set(key, D);
+  }
+  return mapCache.get(key);
+}
+// Places worth a close look in steps 6 and 9: the squares with the most cells that differ, far enough apart. Each is given as its copy in share A.
+const LOOK_R = 5;
+function inShareA(sym, c) { for (const a of sym.copy) if (a[c] >= 0 && sym.share[a[c]] === 0) return a[c]; return c; }
+function spotsOf(D) {
+  if (D.spots) return D.spots;
+  const W = N + 1, sum = new Int32Array(W * W), m = D.off.shore.m, found = [];
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) sum[(y + 1) * W + x + 1] = (m[y * N + x] ? 1 : 0) + sum[y * W + x + 1] + sum[(y + 1) * W + x] - sum[y * W + x];
+  for (let y = LOOK_R; y < N - LOOK_R; y++) for (let x = LOOK_R; x < N - LOOK_R; x++) {
+    const c = y * N + x; if (D.sym.share[c] !== 0 || !D.sym.whole[c]) continue;
+    const n = sum[(y + LOOK_R + 1) * W + x + LOOK_R + 1] - sum[(y - LOOK_R) * W + x + LOOK_R + 1] - sum[(y + LOOK_R + 1) * W + x - LOOK_R] + sum[(y - LOOK_R) * W + x - LOOK_R];
+    if (n) found.push([n, c]);
+  }
+  found.sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+  D.spots = [];
+  for (const [, c] of found) if (D.spots.length < 8 && D.spots.every(s => Math.max(Math.abs(cx_(s) - cx_(c)), Math.abs(cy_(s) - cy_(c))) >= 8)) D.spots.push(c);
+  if (!D.spots.length) D.spots.push(placesOf(D)[0]);
+  return D.spots;
+}
+function placesOf(D) {                 // a few cells of share A for step 2, from the seed
+  const r = streamOf(state.seed, "places"), out = [];
+  for (let guard = 0; out.length < 8 && guard < 4000; guard++) { const c = Math.floor(r() * CELLS); if (D.sym.share[c] === 0 && D.sym.whole[c] && Math.hypot(cx_(c) - MID, cy_(c) - MID) > 12 && (!D.sym.mirror || cx_(c) < MID - 5) && cx_(c) > 5 && cy_(c) > 5 && cy_(c) < N - 6 && out.every(o => Math.hypot(cx_(o) - cx_(c), cy_(o) - cy_(c)) > 7)) out.push(c); }
+  return out.length ? out : [N * 20 + 14];
+}
+const inside_ = c => clamp(cy_(c), LOOK_R, N - 1 - LOOK_R) * N + clamp(cx_(c), LOOK_R, N - 1 - LOOK_R);     // so that a close-up stays on the map
+const pickOf = (D, P) => (P.step === S.SUM ? (P.at >= 0 ? inShareA(D.sym, P.at) : placesOf(D)[0]) : P.look >= 0 ? inside_(inShareA(D.sym, P.look)) : spotsOf(D)[0]);
+
+// ---------------------------------------------------------------------------
+// Drawing. Text is drawn at its real size, so a narrow page gets a narrower, taller picture instead of a scaled-down one.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f7f5ef", face: "#ffffff", ink: "#1f2328", muted: "#5f6670", line: "#dcd7ca", soft: "#ece8dc", edge: "#a9a28f", accent: "#2b6cb0", on: "#ffffff",
+    low: [143, 160, 96], high: [240, 232, 200], deep: [38, 92, 148], shallow: [112, 170, 214], open: "#c3cc8b", open2: "#b9c380", fleck: "#9a6fae", pass: "#efe6c4", rock: "#7d828b", rock2: "#c9ccd1", bush: "#35602f", bush2: "#62954f", shore: "#1d4f82",
+    pond: "#5b9bcd", bar: "#8d9a5b", mark: "#d43c00", old: "#d43c00", plan: "#7a3e9d", ok: "#2a7f45", hatch: "rgba(31,35,40,.45)", hut: "#e8b13a", hut2: "#8a5a10" },
+  dark: { bg: "#1a1c22", face: "#22252d", ink: "#e6e8eb", muted: "#a9b0ba", line: "#3a3f4a", soft: "#2b2f38", edge: "#727887", accent: "#6fa8f0", on: "#0d1117",
+    low: [62, 74, 44], high: [165, 158, 116], deep: [19, 54, 92], shallow: [52, 108, 158], open: "#6d7848", open2: "#647043", fleck: "#b48bc8", pass: "#a9a077", rock: "#5d626b", rock2: "#b3b8c0", bush: "#1d3a1a", bush2: "#3f7034", shore: "#9ccbf2",
+    pond: "#3f7fb4", bar: "#98a565", mark: "#ff9a4d", old: "#ff9a4d", plan: "#e3b8ff", ok: "#62c487", hatch: "rgba(230,232,235,.45)", hut: "#f0bf50", hut2: "#5c3b08" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+const LABELS = [];                     // the boxes of all text drawn on the main canvas, for the overlap check
+function T(ctx, s, x, y, o) {
+  o = o || {};
+  setFont(ctx, o.size || 12, o.bold);
+  if (o.max && ctx.measureText(s).width > o.max) { while (s.length > 1 && ctx.measureText(s + "…").width > o.max) s = s.slice(0, -1); s += "…"; }
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color || palette().ink; ctx.fillText(s, x, y);
+  const tw = ctx.measureText(s).width, x0 = o.align === "right" ? x - tw : o.align === "center" ? x - tw / 2 : x;
+  if (ctx.canvas.id === "view") LABELS.push([s, x0, y - (o.size || 12) * 0.5, tw, (o.size || 12)]);
+  return tw;
+}
+function para(ctx, s, x, y, w, o) {      // a paragraph, wrapped to a width; returns the y under it
+  o = o || {}; setFont(ctx, o.size || 12, o.bold);
+  const lh = o.lh || Math.round((o.size || 12) * 1.32);
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T(ctx, line, x, y + lh / 2, o); y += lh; line = word; setFont(ctx, o.size || 12, o.bold); } else line = next;
+  }
+  if (line) { T(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function box(ctx, x, y, w, h, fill, stroke, width, r) {
+  ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, r == null ? 3 : r);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.stroke(); }
+  ctx.restore();
+}
+function disc(ctx, x, y, r, fill, stroke, width) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1.5; ctx.stroke(); } }
+const head = (ctx, pal, s, x, y, w) => { T(ctx, s, x, y + 7, { size: 12, bold: true, max: w }); return y + 18; };
+const note = (ctx, pal, s, x, y, w, o) => para(ctx, s, x, y, w, { size: 11.5, color: pal.muted, ...(o || {}) });
+const mix = (a, b, t) => "rgb(" + a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",") + ")";
+const speck = i => { let h = Math.imul(i + 11, 0x9E3779B1); h = Math.imul(h ^ (h >>> 15), 0x85EBCA77); return ((h ^ (h >>> 13)) >>> 0) / 4294967296; };    // fixed scatter for the art, the same on every map
+
+// Heights as shades: ponds in blue where wet[i] is 0, land from green to pale straw.
+function heights(ctx, pal, f, land, x, y, c) {
+  let lo = Infinity, hi = -Infinity; for (const v of f) { if (v < lo) lo = v; if (v > hi) hi = v; }
+  let cut = lo; for (let i = 0; i < CELLS; i++) if (land && !land[i] && f[i] > cut) cut = f[i];
+  const wets = Array.from({ length: 11 }, (_, k) => mix(pal.deep, pal.shallow, k / 10)), dries = Array.from({ length: 15 }, (_, k) => mix(pal.low, pal.high, k / 14));
+  for (let i = 0; i < CELLS; i++) {
+    const wet = land && !land[i], t = wet ? (f[i] - lo) / Math.max(1e-9, cut - lo) : (f[i] - (land ? cut : lo)) / Math.max(1e-9, hi - (land ? cut : lo));
+    ctx.fillStyle = wet ? wets[clamp(Math.round(t * 10), 0, 10)] : dries[clamp(Math.round(t * 14), 0, 14)];
+    ctx.fillRect(x + cx_(i) * c, y + cy_(i) * c, c, c);
+  }
+}
+// Runs of borders between cells where a test differs, as one path.
+function border(ctx, same, x, y, c, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.lineCap = dash ? "butt" : "square"; if (dash) ctx.setLineDash(dash); ctx.beginPath();
+  for (let b = 1; b < N; b++) for (let a = 0; a < N; a++) {
+    if (!same((b - 1) * N + a, b * N + a)) { let e = a; while (e < N && !same((b - 1) * N + e, b * N + e)) e++; ctx.moveTo(x + a * c, y + b * c); ctx.lineTo(x + e * c, y + b * c); a = e; }
+  }
+  for (let a = 1; a < N; a++) for (let b = 0; b < N; b++) {
+    if (!same(b * N + a - 1, b * N + a)) { let e = b; while (e < N && !same(e * N + a - 1, e * N + a)) e++; ctx.moveTo(x + a * c, y + b * c); ctx.lineTo(x + a * c, y + e * c); b = e; }
+  }
+  ctx.stroke(); ctx.restore();
+}
+function tile(ctx, pal, kind, i, px, py, c, pass) {     // one cell of ground, at any size
+  if (kind === POND) { ctx.fillStyle = pal.pond; ctx.fillRect(px, py, c, c); if (c > 3 && speck(i) < 0.12) { ctx.fillStyle = pal.shore; ctx.globalAlpha = 0.4; ctx.fillRect(px + c * 0.15, py + c * 0.45, c * 0.7, Math.max(1, c * 0.12)); ctx.globalAlpha = 1; } return; }
+  ctx.fillStyle = pass ? pal.pass : speck(i * 3) < 0.5 ? pal.open : pal.open2; ctx.fillRect(px, py, c, c);
+  if (c <= 3) { if (kind !== OPEN) { ctx.fillStyle = kind === ROCK ? pal.rock : pal.bush; ctx.fillRect(px, py, c, c); } return; }
+  if (kind === ROCK) { box(ctx, px + c * 0.04, py + c * 0.1, c * 0.92, c * 0.84, pal.rock, null, 0, c * 0.32); box(ctx, px + c * 0.2, py + c * 0.18, c * 0.42, c * 0.3, pal.rock2, null, 0, c * 0.14); }
+  else if (kind === BUSH) { disc(ctx, px + c / 2, py + c / 2, c * 0.52, pal.bush); disc(ctx, px + c * 0.4, py + c * 0.36, c * 0.2, pal.bush2); }
+  else if (!pass && speck(i * 7 + 5) < 0.2) { ctx.fillStyle = pal.fleck; const q = Math.max(1, c * 0.2); ctx.fillRect(px + c * (0.2 + 0.4 * speck(i * 5)), py + c * (0.2 + 0.4 * speck(i * 9)), q, q); }
+}
+function ground(ctx, pal, g, x, y, c, pass) {
+  for (let i = 0; i < CELLS; i++) tile(ctx, pal, g[i], i, x + cx_(i) * c, y + cy_(i) * c, c, pass && pass[i] && g[i] === OPEN);
+  if (c > 3) border(ctx, (a, b) => (g[a] === POND) === (g[b] === POND), x, y, c, pal.shore, 1);
+}
+function ring(ctx, pal, px, py, c) { const w = Math.max(1.5, c * 0.16); ctx.strokeStyle = pal.mark; ctx.lineWidth = w; ctx.strokeRect(px + w / 2, py + w / 2, c - w, c - w); }          // a cell that differs from a copy
+function planted(ctx, pal, i, px, py, c) { tile(ctx, pal, BUSH, i, px, py, c); disc(ctx, px + c / 2, py + c / 2, c * 0.24, pal.hut); }                                               // a bush of the repair pass
+function filled(ctx, pal, i, px, py, c) { tile(ctx, pal, BUSH, i, px, py, c); seg(ctx, px + c * .15, py + c * .85, px + c * .85, py + c * .15, pal.hut, Math.max(1, c * .14)); }                // a bush on ground that was cut off
+function hatch(ctx, pal, x, y, w, h, gap) { ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.strokeStyle = pal.hatch; ctx.lineWidth = 1; ctx.beginPath(); for (let k = -h; k < w; k += gap) { ctx.moveTo(x + k, y + h); ctx.lineTo(x + k + h, y); } ctx.stroke(); ctx.restore(); }
+function corners(ctx, pal, sym, x, y, c) {              // hatched: a cell without a copy for everybody
+  if (sym.nWhole === CELLS) return;
+  ctx.save(); ctx.beginPath(); for (let i = 0; i < CELLS; i++) if (!sym.whole[i]) ctx.rect(x + cx_(i) * c, y + cy_(i) * c, c, c); ctx.clip();
+  hatch(ctx, pal, x, y, N * c, N * c, 6); ctx.restore();
+}
+function badge(ctx, pal, s, x, y, r) { disc(ctx, x, y, r, pal.face, pal.ink, 1.5); T(ctx, s, x, y + 0.5, { size: Math.round(r * 1.25), bold: true, align: "center" }); }
+const BADGES = { 2: [[3, 3], [56, 56]], 3: [[29.5, 2.6], [56, 45], [3, 45]], 4: [[3, 3], [56, 3], [56, 56], [3, 56]], m: [[3, 3], [56, 3]] };
+function shares(ctx, pal, sym, x, y, c, letters) {
+  const m = x + N * c / 2, k = y + N * c / 2, half = N * c / 2;
+  const cut = (ax, ay) => { const f = half / Math.max(Math.abs(ax), Math.abs(ay)); seg(ctx, m, k, m + ax * f, k + ay * f, pal.face, 3); seg(ctx, m, k, m + ax * f, k + ay * f, pal.ink, 1.5, [6, 4]); };
+  if (sym.n === 2) { cut(0, -1); cut(0, 1); } else for (let j = 0; j < sym.n; j++) { const a = sym.angle + (j + 0.5) * 2 * Math.PI / sym.n; cut(Math.cos(a), Math.sin(a)); }
+  if (letters !== false) BADGES[sym.id].forEach(([a, b], j) => badge(ctx, pal, LETTERS[j], x + (a + 0.5) * c, y + (b + 0.5) * c, 9));
+}
+function hut(ctx, pal, x, y, r) {      // a straw beehive with a door
+  ctx.beginPath(); ctx.ellipse(x, y + r * 0.62, r * 0.95, r * 1.45, 0, Math.PI, 2 * Math.PI); ctx.closePath(); ctx.fillStyle = pal.hut; ctx.fill(); ctx.strokeStyle = pal.hut2; ctx.lineWidth = 1.5; ctx.stroke();
+  for (const q of [-0.3, 0.12]) { const h = 0.95 * Math.sqrt(Math.max(0, 1 - ((q - 0.62) / 1.45) ** 2)); seg(ctx, x - r * h, y + r * q, x + r * h, y + r * q, pal.hut2, 1); }
+  box(ctx, x - r * 0.2, y + r * 0.26, r * 0.4, r * 0.36, pal.hut2, null, 0, 2);
+}
+
+// Blocks of the panel beside (or, on a phone, under) the map. Each returns the y under it.
+function bars(ctx, pal, items, x, y, w, colour) {
+  const top = Math.max(1, ...items.map(q => q[1])), lw = 58, nw = 46;
+  for (const [name, v] of items) {
+    T(ctx, name, x, y + 8, { size: 12, max: lw - 4 });
+    box(ctx, x + lw, y + 1, w - lw - nw, 14, pal.soft, null, 0, 2);
+    if (v) box(ctx, x + lw, y + 1, Math.max(2, (w - lw - nw) * v / top), 14, colour, null, 0, 2);
+    T(ctx, fmt(v), x + w, y + 8, { size: 12, bold: true, align: "right" });
+    y += 19;
+  }
+  return y + 2;
+}
+// How many cells differ from a copy after each pass, up to the current one.
+let squeeze = 0;                       // 0 to 3: how much the panel leaves out so that it fits beside the map (never under it)
+function ledger(ctx, pal, D, upto, x, y, w) {
+  const last = [0, 3, 2, 1][squeeze];
+  const rows = [["Plain noise", D.off.plain.n, S.PLAIN], ["Summed", D.off.sum.n, S.SUM], ["Flooded", D.off.flood.n, S.RANK], ["Smoothed", D.off.smooth.n, S.SMOOTH], ["Shore pieces", D.off.shore.n, S.SHORE], ["Bushes", D.off.bushes.n, S.BUSH], ["Repair", D.off.repair.n, S.REPAIR], ["Rest filled", D.off.final.n, S.HUTS]].filter(r => r[2] <= upto).slice(last ? -last : 0);
+  y = head(ctx, pal, "Cells that differ from a copy", x, y, w);
+  const top = Math.max(1, ...rows.map(r => r[1])), lw = 94, nw = 40;
+  rows.forEach(([name, v, s], j) => {
+    const now = j === rows.length - 1;
+    T(ctx, name, x, y + 7, { size: 11.5, bold: now, color: now ? pal.ink : pal.muted, max: lw - 4 });
+    box(ctx, x + lw, y + 2, w - lw - nw, 10, pal.soft, null, 0, 2);
+    if (v) box(ctx, x + lw, y + 2, Math.max(2, (w - lw - nw) * v / top), 10, now ? pal.mark : pal.edge, null, 0, 2);
+    T(ctx, fmt(v), x + w, y + 7, { size: 11.5, bold: now, color: now ? pal.ink : pal.muted, align: "right" });
+    y += 16;
+  });
+  return y + 6;
+}
+const KEYS_OF = {                      // the marks on the map, explained beside it
+  pond: ["pond", (ctx, pal, x, y) => { tile(ctx, pal, POND, 5, x, y, 14); ctx.strokeStyle = pal.shore; ctx.lineWidth = 1; ctx.strokeRect(x + .5, y + .5, 13, 13); }],
+  land: ["land, higher is paler", (ctx, pal, x, y) => { for (let k = 0; k < 7; k++) { ctx.fillStyle = mix(pal.low, pal.high, k / 6); ctx.fillRect(x + k * 2, y, 2, 14); } }],
+  open: ["open heath", (ctx, pal, x, y) => { ctx.fillStyle = pal.open; ctx.fillRect(x, y, 14, 14); ctx.fillStyle = pal.fleck; ctx.fillRect(x + 4, y + 4, 2.5, 2.5); ctx.fillRect(x + 9, y + 9, 2.5, 2.5); }],
+  rock: ["boulder", (ctx, pal, x, y) => tile(ctx, pal, ROCK, 5, x, y, 14)],
+  bush: ["bush", (ctx, pal, x, y) => tile(ctx, pal, BUSH, 5, x, y, 14)],
+  pass: ["kept free", (ctx, pal, x, y) => { ctx.fillStyle = pal.pass; ctx.fillRect(x, y, 14, 14); }],
+  line: ["midway line", (ctx, pal, x, y) => seg(ctx, x, y + 7, x + 14, y + 7, pal.plan, 2)],
+  post: ["extra post", (ctx, pal, x, y) => post(ctx, pal, x + 7, y + 7)],
+  differs: ["differs from a copy", (ctx, pal, x, y) => { ctx.fillStyle = pal.open; ctx.fillRect(x, y, 14, 14); ring(ctx, pal, x, y, 14); }],
+  planted: ["bush of the repair", (ctx, pal, x, y) => planted(ctx, pal, 5, x, y, 14)],
+  old: ["shore before", (ctx, pal, x, y) => seg(ctx, x, y + 7, x + 14, y + 7, pal.old, 2)],
+  hatch: ["not every copy on the map", (ctx, pal, x, y) => { ctx.fillStyle = pal.soft; ctx.fillRect(x, y, 14, 14); hatch(ctx, pal, x, y, 14, 14, 5); }],
+  reach: [REACH_STEPS + " cells of walking", (ctx, pal, x, y) => { ctx.strokeStyle = pal.plan; ctx.lineWidth = 2; ctx.strokeRect(x + 1, y + 1, 12, 12); }],
+  cut: ["edge of a share", (ctx, pal, x, y) => { seg(ctx, x, y + 7, x + 14, y + 7, pal.face, 3); seg(ctx, x, y + 7, x + 14, y + 7, pal.ink, 1.5, [5, 3]); }],
+  spot: ["a cell and its copies", (ctx, pal, x, y) => disc(ctx, x + 7, y + 7, 6, pal.plan, pal.face, 1.5)],
+  frame: ["shown as a close-up", (ctx, pal, x, y) => { ctx.strokeStyle = pal.ink; ctx.lineWidth = 2; ctx.strokeRect(x + 1, y + 1, 12, 12); }],
+  hut: ["hut", (ctx, pal, x, y) => hut(ctx, pal, x + 7, y + 8, 6)],
+  shade: ["short walk to long walk", (ctx, pal, x, y) => { ctx.fillStyle = pal.pass; ctx.fillRect(x, y, 14, 14); for (let k = 0; k < 7; k++) { ctx.globalAlpha = 0.75 * (1 - k / 7); ctx.fillStyle = pal.plan; ctx.fillRect(x + k * 2, y, 2, 14); } ctx.globalAlpha = 1; }],
+  tenth: ["each tenth of the cells", (ctx, pal, x, y) => seg(ctx, x, y + 7, x + 14, y + 7, pal.ink, 1)],
+  gain: ["pond that became land", (ctx, pal, x, y) => { ctx.fillStyle = pal.pass; ctx.fillRect(x, y, 14, 14); }],
+  loss: ["land that became pond", (ctx, pal, x, y) => { ctx.fillStyle = pal.shore; ctx.fillRect(x, y, 14, 14); }],
+  bank: ["plain bank", (ctx, pal, x, y) => { ctx.fillStyle = pal.pass; ctx.fillRect(x, y, 14, 14); }],
+  stones: ["boulder piece", (ctx, pal, x, y) => { ctx.fillStyle = pal.rock2; ctx.fillRect(x, y, 14, 14); }],
+  inlet: ["inlet piece", (ctx, pal, x, y) => { ctx.fillStyle = pal.pond; ctx.fillRect(x, y, 14, 14); }],
+  sand: ["sandbar piece", (ctx, pal, x, y) => { ctx.fillStyle = pal.hut; ctx.fillRect(x, y, 14, 14); }],
+  piece: ["edge of a piece", (ctx, pal, x, y) => seg(ctx, x, y + 7, x + 14, y + 7, pal.ink, 1)],
+  group: ["nearest to one blocked group", (ctx, pal, x, y) => { const dark = themeName() === "dark"; for (let k = 0; k < 3; k++) { ctx.fillStyle = hue(k + 1, dark); ctx.fillRect(x + k * 14 / 3, y, 14 / 3 + .3, 14); } }],
+  rim: ["nearest to the map's edge", (ctx, pal, x, y) => { ctx.fillStyle = hue(0, themeName() === "dark"); ctx.fillRect(x, y, 14, 14); }],
+  shut: ["blocked in a copy", (ctx, pal, x, y) => { ctx.fillStyle = pal.rock; ctx.fillRect(x, y, 14, 14); }],
+  tone: ["noise, higher is paler", (ctx, pal, x, y) => { for (let k = 0; k < 7; k++) { ctx.fillStyle = mix(pal.low, pal.high, k / 6); ctx.fillRect(x + k * 2, y, 2, 14); } }],
+  top: ["edge of the highest " + Math.round(BUSH_SHARE * 100) + "%", (ctx, pal, x, y) => seg(ctx, x, y + 7, x + 14, y + 7, pal.bush, 2.5)],
+  fall: ["other area, filled", (ctx, pal, x, y) => filled(ctx, pal, 5, x, y, 14)],
+};
+function legend(ctx, pal, keys, x, y, w, names) {
+  let px = x; y += 2;
+  for (const k of keys) {
+    const [name, draw_] = KEYS_OF[k], text = names && names[k] || name; setFont(ctx, 11.5); const need = 18 + ctx.measureText(text).width;
+    if (px > x && px + need > x + w) { px = x; y += 18; }
+    draw_(ctx, pal, px, y); T(ctx, text, px + 18, y + 7.5, { size: 11.5, color: pal.muted }); px += need + 12;
+  }
+  return y + 18;
+}
+function post(ctx, pal, x, y) { for (const [col, w] of [[pal.face, 4.5], [pal.plan, 2]]) { seg(ctx, x - 4, y - 4, x + 4, y + 4, col, w); seg(ctx, x - 4, y + 4, x + 4, y - 4, col, w); } }
+// A small map: the cells are painted one pixel each and then enlarged, so that no seams show; `over` draws on top.
+function mini(ctx, pal, x, y, size, paint, over) {
+  const cv = document.createElement("canvas"); cv.width = cv.height = N; paint(cv.getContext("2d"));
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, size, size); ctx.clip(); ctx.imageSmoothingEnabled = false; ctx.drawImage(cv, x, y, size, size); if (over) over(x, y, size / N); ctx.restore();
+  ctx.strokeStyle = pal.edge; ctx.lineWidth = 1; ctx.strokeRect(x - .5, y - .5, size + 1, size + 1); }
+const letterAt = (sym, c, k) => LETTERS[(sym.share[c] + k) % sym.n];
+
+// The same piece of land for every share, each copy turned back so that all look the same way.
+function closeUps(ctx, pal, D, g, x, y, w, opt) {
+  const sym = D.sym, p = opt.at, cols = w > 340 ? sym.n : 2, gap = 8, c = Math.min(cols < sym.n ? (squeeze > 2 ? 8 : 9) : 11, Math.floor((w - gap * (cols - 1)) / cols / (2 * LOOK_R + 1))), size = c * (2 * LOOK_R + 1);
+  for (let k = 0; k < sym.n; k++) {
+    const px = x + (k % cols) * (size + gap), py = y + Math.floor(k / cols) * (size + 20);
+    setFont(ctx, 11.5); const name = letterAt(sym, p, k), names = ["Share " + name + (k ? (sym.mirror ? ", flipped" : ", turned back") : ""), "Share " + name + (sym.mirror ? "" : ", turned"), "Share " + name];
+    T(ctx, k ? names.find((t, j) => j === 2 || ctx.measureText(t).width <= size + gap - 6) : names[0], px, py + 7, { size: 11.5, bold: !k });
+    ctx.save(); ctx.beginPath(); ctx.rect(px, py + 15, size, size); ctx.clip();
+    for (let b = -LOOK_R; b <= LOOK_R; b++) for (let a = -LOOK_R; a <= LOOK_R; a++) {
+      const [tx, ty] = turned(sym, k, cx_(p) + a, cy_(p) + b), X = Math.floor(tx + 0.5 + 1e-9), Y = Math.floor(ty + 0.5 + 1e-9), qx = px + (a + LOOK_R) * c, qy = py + 15 + (b + LOOK_R) * c;
+      if (!on(X, Y) || !on(cx_(p) + a, cy_(p) + b)) { ctx.fillStyle = pal.soft; ctx.fillRect(qx, qy, c, c); continue; }
+      const i = Y * N + X;
+      if (opt.added && opt.added[i]) planted(ctx, pal, i, qx, qy, c); else tile(ctx, pal, g[i], i, qx, qy, c, opt.pass && opt.pass[i] && g[i] === OPEN);
+      if (opt.marks && opt.marks[i]) ring(ctx, pal, qx, qy, c);
+    }
+    ctx.restore();
+    ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.5; ctx.strokeRect(px, py + 15, size, size);
+  }
+  return y + Math.ceil(sym.n / cols) * (size + 20) + 2;
+}
+const hue = (n, dark) => (n === 0 ? (dark ? "#3a3f4a" : "#dedbd0") : "hsl(" + ((n * 137.5) % 360).toFixed(0) + "," + (dark ? "34%," + (30 + (n % 3) * 9) : "46%," + (66 + (n % 3) * 8)) + "%)");
+function territories(ctx, pal, D, x, y, c) {
+  const dark = themeName() === "dark";
+  for (let i = 0; i < CELLS; i++) { ctx.fillStyle = D.plan.common[i] ? hue(D.plan.near[i], dark) : pal.rock; ctx.fillRect(x + cx_(i) * c, y + cy_(i) * c, c, c); }
+}
+function midLines(ctx, D, x, y, c, colour, width) { ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.lineCap = "square"; ctx.beginPath(); for (const [a, b, e, f] of D.plan.lines) { ctx.moveTo(x + a * c, y + b * c); ctx.lineTo(x + e * c, y + f * c); } ctx.stroke(); ctx.restore(); }
+const twoTone = (ctx, pal, m, x, y, c, a, b) => { for (let i = 0; i < CELLS; i++) { ctx.fillStyle = m[i] ? a : b; ctx.fillRect(x + cx_(i) * c, y + cy_(i) * c, c, c); } };
+function markAll(ctx, pal, m, x, y, c) { for (let i = 0; i < CELLS; i++) if (m[i]) ring(ctx, pal, x + cx_(i) * c, y + cy_(i) * c, c); }
+function frames(ctx, pal, D, P, x, y, c) {             // where the close-ups are taken from
+  const p = pickOf(D, P), s = (2 * LOOK_R + 1) * c;
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, N * c, N * c); ctx.clip();
+  D.sym.copy.forEach((a, k) => { const i = a[p]; if (i < 0) return; const fx = x + (cx_(i) - LOOK_R) * c, fy = y + (cy_(i) - LOOK_R) * c; ctx.strokeStyle = pal.face; ctx.lineWidth = 4; ctx.strokeRect(fx, fy, s, s); ctx.strokeStyle = pal.ink; ctx.lineWidth = 2; ctx.strokeRect(fx, fy, s, s); });
+  ctx.restore();
+}
+
+// The map of the current step.
+function drawMap(ctx, pal, D, P, x, y, c) {
+  const s = P.step, sym = D.sym, inside = P.inside, line = (m, col, w) => border(ctx, (a, b) => m[a] === m[b], x, y, c, col, w);
+  if (s === S.PLAIN || (s === S.SUM && inside)) { heights(ctx, pal, D.one, D.oneRaw, x, y, c); }
+  else if (s === S.SUM) heights(ctx, pal, D.sum, D.sumRaw, x, y, c);
+  else if (s === S.NUMBERS) { heights(ctx, pal, D.sumSoft, D.fixed, x, y, c); if (inside) line(D.sumCut.land, pal.old, 2); }
+  else if (s === S.RANK) { heights(ctx, pal, D.sumSoft, D.sumCut.land, x, y, c); if (inside) { const o = D.sumCut.order, band = v => { let b = 0; while (b < 9 && v >= o[Math.floor(CELLS * (b + 1) / 10)]) b++; return b; }, m = Uint8Array.from(D.sumSoft, band); line(m, pal.ink, 0.8); } }
+  else if (s === S.SMOOTH) { ground(ctx, pal, D.smooth.land, x, y, c); if (inside) for (let i = 0; i < CELLS; i++) if (D.smooth.land[i] !== D.sumCut.land[i]) { ctx.fillStyle = D.smooth.land[i] ? pal.pass : pal.shore; ctx.fillRect(x + cx_(i) * c, y + cy_(i) * c, c, c); } line(D.sumCut.land, pal.old, 1.5); }
+  else if (s === S.SHORE) {
+    ground(ctx, pal, D.shore.ground, x, y, c);
+    if (inside) { const q = D.shore.piece, k = D.shore.kind; for (let i = 0; i < CELLS; i++) if (k[i] >= 0) { ctx.fillStyle = [pal.pass, pal.rock2, pal.pond, pal.hut][k[i]]; ctx.fillRect(x + cx_(i) * c, y + cy_(i) * c, c, c); } border(ctx, (a, b) => q[a] === q[b], x, y, c, pal.ink, 1); }
+    else markAll(ctx, pal, D.off.shore.m, x, y, c);
+  } else if (s === S.PASS) {
+    if (inside) territories(ctx, pal, D, x, y, c); else ground(ctx, pal, D.shore.ground, x, y, c, D.plan.pass);
+    midLines(ctx, D, x, y, c, pal.plan, 2);
+    for (const p of D.plan.posts) post(ctx, pal, x + (cx_(p) + .5) * c, y + (cy_(p) + .5) * c);
+  } else if (s === S.BUSH) {
+    if (inside) { heights(ctx, pal, D.bushField, null, x, y, c); line(D.bushes.want, pal.bush, 2.5); }
+    else { ground(ctx, pal, D.bushes.ground, x, y, c, D.plan.pass); markAll(ctx, pal, D.off.bushes.m, x, y, c); }
+  } else if (s === S.REPAIR) {
+    ground(ctx, pal, D.bushes.ground, x, y, c, D.plan.pass);
+    for (let i = 0; i < CELLS; i++) if (D.repair.added[i]) planted(ctx, pal, i, x + cx_(i) * c, y + cy_(i) * c, c);
+    markAll(ctx, pal, inside ? D.off.bushes.m : D.off.repair.m, x, y, c);
+  } else {
+    ground(ctx, pal, D.repair.ground, x, y, c, D.plan.pass);
+    if (!D.split) for (let i = 0; i < CELLS; i++) if (D.final[i] !== D.repair.ground[i]) filled(ctx, pal, i, x + cx_(i) * c, y + cy_(i) * c, c);
+    D.walks.forEach((w, k) => {
+      if (inside) for (let i = 0; i < CELLS; i++) if (w.d[i] >= 0) { ctx.globalAlpha = 0.75 * (1 - w.d[i] / (REACH_STEPS * 5 + 8)); ctx.fillStyle = pal.plan; ctx.fillRect(x + cx_(i) * c, y + cy_(i) * c, c, c); ctx.globalAlpha = 1; }
+      for (const [col, wd] of [[pal.face, 3.5], [pal.plan, 2]]) border(ctx, (a, b) => (w.d[a] >= 0) === (w.d[b] >= 0), x, y, c, col, wd);
+    });
+  }
+  if (s !== S.PASS || !inside) corners(ctx, pal, sym, x, y, c);
+  shares(ctx, pal, sym, x, y, c, !(s === S.HUTS && D.huts.length));
+  if (s === S.SUM) {
+    const p = pickOf(D, P);
+    for (let k = 0; k < sym.n; k++) { const [a, b] = turned(sym, k, cx_(p), cy_(p)); if (!sym.mirror) seg(ctx, x + N * c / 2, y + N * c / 2, x + (a + .5) * c, y + (b + .5) * c, pal.plan, 1.5); else if (k) seg(ctx, x + (cx_(p) + .5) * c, y + (cy_(p) + .5) * c, x + (a + .5) * c, y + (b + .5) * c, pal.plan, 1.5); }
+    for (let k = 0; k < sym.n; k++) { const i = sym.copy[k][p]; if (i >= 0) spotMark(ctx, pal, letterAt(sym, p, k), x + (cx_(i) + .5) * c, y + (cy_(i) + .5) * c, 8); }
+  }
+  if (s === S.SHORE || s === S.REPAIR) frames(ctx, pal, D, P, x, y, c);
+  if (s === S.HUTS) D.huts.forEach((h, k) => { const hx = x + (cx_(h) + .5) * c, hy = y + (cy_(h) + .5) * c; hut(ctx, pal, hx, hy, 11); badge(ctx, pal, LETTERS[k], hx + (hx + 24 > x + N * c ? -14 : 14), hy + (hy - 20 < y ? 12 : -10), 8); });
+  ctx.strokeStyle = pal.edge; ctx.lineWidth = 1; ctx.strokeRect(x - .5, y - .5, N * c + 1, N * c + 1);
+}
+function spotMark(ctx, pal, s, x, y, r) { disc(ctx, x, y, r, pal.plan, pal.face, 2); T(ctx, s, x, y + 0.5, { size: 11, bold: true, align: "center", color: pal.face }); }
+
+// Every mark that the current map and its panel draw, for the legend.
+function keysNow(D, P) {
+  const s = P.step, inside = P.inside, end = ["cut", ...(D.sym.exact ? [] : ["hatch"])], land = ["bush", ...(P.width ? ["pass"] : []), "rock", "pond", "open"];
+  if (s === S.SUM) return ["spot", "pond", "land", ...end];
+  if (s === S.PLAIN) return ["pond", "land", ...end];
+  if (s === S.NUMBERS) return ["pond", "land", ...(inside ? ["old"] : []), ...end];
+  if (s === S.RANK) return ["pond", "land", ...(inside ? ["tenth"] : []), ...end];
+  if (s === S.SMOOTH) return ["old", ...(inside ? ["gain", "loss"] : []), "pond", "open", ...end];
+  if (s === S.SHORE) return [...(inside ? ["piece", "bank", "stones", "inlet", "sand"] : []), ...(D.off.shore.n ? ["differs"] : []), "frame", "rock", "pond", "open", ...end];
+  if (s === S.PASS) return inside ? ["line", ...(D.plan.posts.length ? ["post"] : []), "group", "rim", "shut", "cut"] : [...(P.width ? ["pass"] : []), "line", ...(D.plan.posts.length ? ["post"] : []), "rock", "pond", "open", ...end];
+  if (s === S.BUSH) return inside ? ["tone", "top", ...end] : [...(D.off.bushes.n ? ["differs"] : []), ...land, ...end];
+  if (s === S.REPAIR) return [...(D.repair.n ? ["planted"] : []), ...((inside ? D.off.bushes : D.off.repair).n ? ["differs"] : []), "frame", ...land, ...end];
+  return [...(D.huts.length ? ["hut", inside ? "shade" : "reach"] : []), ...(D.closed ? ["fall"] : []), ...land, ...end];
+}
+const legendNow = (ctx, pal, D, P, x, y, w) => legend(ctx, pal, keysNow(D, P), x, y, w, P.step === S.NUMBERS ? { old: "shore of step 4" } : null);
+// The panel of the current step: the numbers behind the picture. Returns the y under it.
+function drawPanel(ctx, pal, D, P, x, y, w) {
+  const s = P.step, sym = D.sym, named = a => a.map((v, k) => ["Share " + LETTERS[k], v]), tall = w > 340;
+  if (s === S.PLAIN) {
+    y = head(ctx, pal, "Pond cells in each share", x, y, w); y = bars(ctx, pal, named(D.plainPonds), x, y, w, pal.pond) + 6;
+    y = head(ctx, pal, "Its layers, and how long their waves are", x, y, w);
+    const L = D.noise.layers.slice(0, 6), more = D.noise.layers.length - L.length, gap = 6, per = tall ? 6 : 3, size = Math.floor((w - gap * (per - 1)) / per);
+    L.forEach((q, j) => { const mx = x + (j % per) * (size + gap), my = y + Math.floor(j / per) * (size + 20); mini(ctx, pal, mx, my, size, g => heights(g, pal, q.map || (q.map = readMap(q.read)), null, 0, 0, 1)); T(ctx, (q.w < 10 ? Math.round(q.w * 100) / 100 : Math.round(q.w * 10) / 10) + (tall ? "" : q.w === 1 ? " cell" : " cells"), mx, my + size + 9, { size: 11, color: pal.muted }); });
+    y += Math.ceil(L.length / per) * (size + 20) + 2;
+    y = note(ctx, pal, "Each layer has waves half as long" + (tall ? ", in cells," : "") + " and half as strong as the one before. Added up" + (more ? ", with " + plural(more, "finer layer") + "," : ",") + " they give the map.", x, y, w) + 6;
+    return legendNow(ctx, pal, D, P, x, y, w);
+  }
+  if (s === S.SUM) {
+    const p = pickOf(D, P), at = sym.turns || sym.mirror ? Array.from({ length: sym.n }, (_, k) => turned(sym, k, cx_(p), cy_(p))) : [], r = at.map(q => D.noise(q[0], q[1])), sum = r.reduce((a, b) => a + b, 0);
+    y = head(ctx, pal, P.inside ? "The sum" : "The plain noise, read at " + COUNTS[sym.n] + " places", x, y, w);
+    const size = tall ? 150 : sym.n === 2 ? 170 : 150, top = y;
+    mini(ctx, pal, x, y, size, g => (P.inside ? heights(g, pal, D.sum, D.sumRaw, 0, 0, 1) : heights(g, pal, D.one, D.oneRaw, 0, 0, 1)), (a, b, c) => { at.forEach((q, k) => spotMark(ctx, pal, letterAt(sym, p, k), a + (q[0] + .5) * c, b + (q[1] + .5) * c, 8)); });
+    let ty = tall ? top + 2 : y + size + 8, tx = tall ? x + size + 14 : x; const tw = tall ? w - size - 14 : w;
+    r.forEach((v, k) => { T(ctx, "noise at " + letterAt(sym, p, k), tx, ty + 7, { size: 12 }); T(ctx, signed(v), tx + tw, ty + 7, { size: 12, align: "right" }); ty += 16; });
+    seg(ctx, tx, ty + 1, tx + tw, ty + 1, pal.ink, 1); ty += 4;
+    T(ctx, "sum", tx, ty + 7, { size: 12, bold: true }); T(ctx, signed(sum), tx + tw, ty + 7, { size: 12, bold: true, align: "right" }); ty += 19;
+    ty = note(ctx, pal, "Heights: " + listOf(sym.copy.map((a, k) => (a[p] < 0 ? null : letterAt(sym, p, k) + " " + signed(D.sum[a[p]]))).filter(q => q)) + (sym.exact ? "." : ". A cell's middle isn't quite at the turned point."), tx, ty, tw, { color: pal.ink });
+    y = Math.max(ty, tall ? top + size : 0) + 6;
+    y = ledger(ctx, pal, D, S.SUM, x, y, w);
+    return legendNow(ctx, pal, D, P, x, y, w);
+  }
+  if (s === S.NUMBERS) {
+    y = head(ctx, pal, "How many cells have which height", x, y, w);
+    const all = [D.oneSoft, D.sumSoft], hi = Math.max(...all.map(f => f.reduce((a, v) => Math.max(a, Math.abs(v)), 0))), B = 30, bin = v => clamp(Math.floor((v / hi + 1) / 2 * B), 0, B - 1), hist = all.map(f => { const h = new Array(B).fill(0); for (const v of f) h[bin(v)]++; return h; });
+    const h = tall ? 120 : 150, topN = Math.max(...hist[0], ...hist[1]), X = b => x + w * b / B, Y = v => y + h - (h - 14) * v / topN, lx = x + w * (D.oneCut.level / hi + 1) / 2;
+    box(ctx, x, y, w, h, pal.face, null, 0, 0);
+    hist[1].forEach((v, b) => { if (v) { ctx.fillStyle = X(b + .5) < lx ? pal.pond : pal.bar; ctx.fillRect(X(b) + .5, Y(v), w / B - 1, y + h - Y(v)); } });
+    ctx.save(); ctx.strokeStyle = pal.ink; ctx.lineWidth = 2; ctx.beginPath(); hist[0].forEach((v, b) => { if (!b) ctx.moveTo(X(0), Y(v)); else ctx.lineTo(X(b), Y(v)); ctx.lineTo(X(b + 1), Y(v)); }); ctx.stroke(); ctx.restore();
+    seg(ctx, lx, y, lx, y + h, pal.mark, 2, [5, 3]); seg(ctx, x, y + h, x + w, y + h, pal.edge, 1);
+    T(ctx, "low", x, y + h + 9, { size: 11, color: pal.muted }); T(ctx, "0", x + w / 2, y + h + 9, { size: 11, color: pal.muted, align: "center" }); T(ctx, "high", x + w, y + h + 9, { size: 11, color: pal.muted, align: "right" });
+    y += h + 20;
+    const key = (fn, text) => { fn(x, y); y = para(ctx, text, x + 20, y, w - 20, { size: 11.5, color: pal.muted }) + 2; };
+    key((a, b) => seg(ctx, a, b + 8, a + 14, b + 8, pal.ink, 2), "one reading");
+    key((a, b) => { ctx.fillStyle = pal.pond; ctx.fillRect(a, b + 1, 7, 13); ctx.fillStyle = pal.bar; ctx.fillRect(a + 7, b + 1, 7, 13); }, "the sum of " + COUNTS[sym.n] + ", " + times(D.wider));
+    key((a, b) => seg(ctx, a + 7, b, a + 7, b + 15, pal.mark, 2, [5, 3]), "the level that suits one reading");
+    y += 6; y = head(ctx, pal, "Cells below that level", x, y, w);
+    y = bars(ctx, pal, [["1 reading", D.nOne], ["Sum of " + sym.n, D.nFixed]], x, y, w, pal.pond) + 4;
+    return legendNow(ctx, pal, D, P, x, y, w);
+  }
+  if (s === S.RANK) {
+    y = head(ctx, pal, "All cells in order of height", x, y, w);
+    const h = tall ? 120 : 140, o = D.sumCut.order, lo = o[0], hi = o[CELLS - 1], X = i => x + w * i / (CELLS - 1), Y = v => y + h - 4 - (h - 8) * (v - lo) / Math.max(1e-9, hi - lo), cut = X(D.nFlood);
+    box(ctx, x, y, w, h, pal.face, null, 0, 0);
+    const area = (from, to, col) => { ctx.beginPath(); ctx.moveTo(X(from), y + h); for (let i = from; i <= to; i += 12) ctx.lineTo(X(i), Y(o[i])); ctx.lineTo(X(to), Y(o[to])); ctx.lineTo(X(to), y + h); ctx.closePath(); ctx.fillStyle = col; ctx.fill(); };
+    area(0, Math.max(1, D.nFlood), pal.pond); area(D.nFlood, CELLS - 1, pal.bar);
+    seg(ctx, cut, y, cut, y + h, pal.mark, 2, [5, 3]); seg(ctx, x, y + h, x + w, y + h, pal.edge, 1);
+    T(ctx, "lowest", x, y + h + 9, { size: 11, color: pal.muted }); T(ctx, "highest", x + w, y + h + 9, { size: 11, color: pal.muted, align: "right" });
+    T(ctx, "cut after cell " + fmt(D.nFlood), clamp(cut + 6, x, x + w - 122), y + 10, { size: 11.5, bold: true });
+    y += h + 24;
+    y = head(ctx, pal, "Pond cells in each share", x, y, w); y = bars(ctx, pal, named(D.ponds), x, y, w, pal.pond) + 4;
+    y = note(ctx, pal, "In step 1, from one reading: " + listOf(D.plainPonds.map(fmt)) + ".", x, y, w) + 6;
+    return legendNow(ctx, pal, D, P, x, y, w);
+  }
+  if (s === S.SMOOTH) {
+    y = head(ctx, pal, "Part covered by ponds", x, y, w);
+    const row = (a, b, bold) => { T(ctx, a, x, y + 8, { size: 12, color: pal.muted }); T(ctx, b, x + w, y + 8, { size: 12, bold: true, align: "right" }); y += 18; };
+    row("asked for", P.water + "%"); row("flooded in step 4", pct(D.nFlood / CELLS)); row("after smoothing", pct(D.nSmooth / CELLS)); y += 8;
+    let up = 0, down = 0; for (let i = 0; i < CELLS; i++) if (D.smooth.land[i] !== D.sumCut.land[i]) { if (D.smooth.land[i]) up++; else down++; }
+    y = head(ctx, pal, "What changed", x, y, w); row("pond that became land", plural(up, "cell")); row("land that became pond", plural(down, "cell")); row("rounds until nothing moved", String(D.smooth.rounds)); y += 8;
+    y = head(ctx, pal, "The thinnest that may stay", x, y, w); const q = P.thick * 7; box(ctx, x, y + 2, q, q, pal.pond, pal.shore, 1, 0); box(ctx, x + q + 14, y + 2, q, q, pal.open, pal.shore, 1, 0);
+    note(ctx, pal, plural(P.thick, "cell") + " wide, drawn at the scale of the map", x + 2 * q + 28, y, w - 2 * q - 28); y += Math.max(q, 32) + 12;
+    y = ledger(ctx, pal, D, S.SMOOTH, x, y, w);
+    return legendNow(ctx, pal, D, P, x, y, w);
+  }
+  if (s === S.SHORE || s === S.REPAIR) {
+    const rep = s === S.REPAIR, at = pickOf(D, P);
+    y = head(ctx, pal, rep ? "The same place in every share" : "The same shore in every share", x, y, w);
+    y = closeUps(ctx, pal, D, rep ? D.bushes.ground : D.shore.ground, x, y, w, { at, marks: rep ? (P.inside ? D.off.bushes.m : D.off.repair.m) : D.off.shore.m, added: rep ? D.repair.added : null, pass: rep ? D.plan.pass : null });
+    y = ledger(ctx, pal, D, s, x, y, w);
+    return legendNow(ctx, pal, D, P, x, y, w);
+  }
+  if (s === S.PASS) {
+    const size = tall ? 150 : 118, gap = w - 2 * size, top = y;
+    y = para(ctx, "Open in every copy", x, top, size, { size: 11.5, bold: true, lh: 15 }); para(ctx, "Nearest group", x + size + gap, top, size + 8, { size: 11.5, bold: true, lh: 15 }); y = top + 18;
+    mini(ctx, pal, x, y, size, g => twoTone(g, pal, D.plan.common, 0, 0, 1, pal.open, pal.rock));
+    mini(ctx, pal, x + size + gap, y, size, g => territories(g, pal, D, 0, 0, 1), (a, b, c) => midLines(ctx, D, a, b, c, pal.plan, 1.5));
+    y += size + 10;
+    y = note(ctx, pal, "Left: the grey cells are blocked in at least one copy. Right: each colour is the ground nearest to one of the " + plural(D.plan.groups, "blocked group") + ", or to the edge of the map. The lines run where two colours meet.", x, y, w) + 8;
+    const row = (a, b) => { T(ctx, a, x, y + 8, { size: 12, color: pal.muted }); T(ctx, b, x + w, y + 8, { size: 12, bold: true, align: "right" }); y += 18; };
+    row("open cells", fmt(D.plan.open)); row("kept free of bushes", fmt(D.plan.free) + " (" + pct(D.plan.free / Math.max(1, D.plan.open)) + ")"); row("extra posts", String(D.plan.posts.length)); y += 6;
+    return legendNow(ctx, pal, D, P, x, y, w);
+  }
+  if (s === S.BUSH) {
+    y = head(ctx, pal, P.bush ? "The second noise, read once" : "The second noise, summed", x, y, w);
+    const size = 132, top = y; mini(ctx, pal, x, y, size, g => heights(g, pal, D.bushField, null, 0, 0, 1), (a, b, c) => { border(ctx, (i, j) => D.bushes.want[i] === D.bushes.want[j], a, b, c, pal.bush, 1.5); });
+    const tx = x + size + 12, tw = w - size - 12, wants = total(D.bushes.want, 1);
+    let ty = note(ctx, pal, "Inside the green line:", tx, y, tw); ty = para(ctx, fmt(wants) + " cells", tx, ty, tw, { size: 12.5, bold: true }) + 6;
+    ty = note(ctx, pal, P.width ? "Open and outside the passages:" : "Of them on open ground:", tx, ty, tw); ty = para(ctx, plural(D.bushes.n, "bush", "bushes"), tx, ty, tw, { size: 12.5, bold: true });
+    y = Math.max(top + size, ty) + 10;
+    y = ledger(ctx, pal, D, S.BUSH, x, y, w);
+    return legendNow(ctx, pal, D, P, x, y, w);
+  }
+  if (D.huts.length) {
+    y = head(ctx, pal, "Open cells near each hut", x, y, w); y = bars(ctx, pal, D.reach.map((v, k) => ["Hut " + LETTERS[k], v]), x, y, w, pal.bar) + 6;
+  } else { y = head(ctx, pal, "This map is refused", x, y, w); y = note(ctx, pal, D.split ? "No area of open ground is shared by all. Areas and their cells: " + listOf(D.region.size.slice().sort((a, b) => b - a).slice(0, 4).map(fmt)) + (D.region.size.length > 4 ? " and " + (D.region.size.length - 4) + " more" : "") + "." : "No cell has " + HUT_ROOM + " free cells round it and its copies at least " + HUT_FAR + " cells away.", x, y, w, { color: pal.ink }) + 8; }
+  y = head(ctx, pal, "Connected areas", x, y, w);
+  const row = (a, b) => { T(ctx, a, x, y + 8, { size: 12, color: pal.muted }); T(ctx, b, x + w, y + 8, { size: 12, bold: true, align: "right" }); y += 18; };
+  row("found by the flood fill", String(D.region.size.length)); row("cells of the one kept", D.split ? "none" : fmt(D.region.size[D.region.best])); row("cells filled in the others", fmt(D.closed)); y += 6;
+  y = ledger(ctx, pal, D, S.HUTS, x, y, w);
+  return legendNow(ctx, pal, D, P, x, y, w);
+}
+
+const WIDE_H = 436, HIT = { x: 0, y: 0, c: 1 };
+function draw(canvas, P, o) {
+  const t1 = performance.now(), pal = palette(), narrow = !!o.narrow, width = narrow ? 372 : 700, D = mapOf(P), c = narrow ? 6 : 7, pad = narrow ? 6 : 8;
+  const go = ctx => {
+    LABELS.length = 0;
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    drawMap(ctx, pal, D, P, pad, pad, c);
+    return narrow ? drawPanel(ctx, pal, D, P, pad, pad + N * c + 12, 360) : drawPanel(ctx, pal, D, P, pad + N * c + 14, pad, 250);
+  };
+  Object.assign(HIT, { x: pad, y: pad, c });
+  canvas.width = width; canvas.height = narrow ? 1400 : WIDE_H;
+  squeeze = 0;
+  let bottom = go(canvas.getContext("2d"));
+  while (!narrow && bottom > WIDE_H - 2 && squeeze < 3) { squeeze++; bottom = go(canvas.getContext("2d")); }
+  if (narrow) { canvas.height = Math.ceil(clamp(bottom + 6, 200, 1400)); go(canvas.getContext("2d")); }   // measured once, then drawn at its own height
+  HIT.bottom = bottom;
+  return { D, ms: performance.now() - t1 };
+}
+function drawMini(canvas, P) {
+  const pal = palette(), D = mapOf(P); canvas.width = canvas.height = 240;
+  const ctx = canvas.getContext("2d"); ground(ctx, pal, D.final, 0, 0, 4, D.plan.pass); corners(ctx, pal, D.sym, 0, 0, 4); shares(ctx, pal, D.sym, 0, 0, 4, false);
+  for (const h of D.huts) hut(ctx, pal, (cx_(h) + .5) * 4, (cy_(h) + .5) * 4, 10);
+  return D;
+}
+
+// ---------------------------------------------------------------------------
+// Side panel of the page: the legend and the inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function renderSide(D) {
+  const box_ = $("side"), P = state, s = P.step, pal = palette(), sym = D.sym;
+  box_.textContent = "";
+  box_.append(el("h3", "Reading the picture"));
+  const lg = el("ul", null, "legend");      // the same marks as in the legend of the picture; the full page, where the picture is at full size, hides this list
+  for (const k of keysNow(D, P)) {
+    const li = el("li"), c = el("canvas"); c.width = c.height = 28; c.className = "key";
+    const ctx = c.getContext("2d"); ctx.scale(2, 2); KEYS_OF[k][1](ctx, pal, 0, 0);
+    li.append(c, el("span", s === S.NUMBERS && k === "old" ? "shore of step 4" : KEYS_OF[k][0])); lg.append(li);
+  }
+  box_.append(lg);
+  const p = t => box_.append(el("p", t));
+  p("Dashed lines divide the shares " + listOf(LETTERS.slice(0, sym.n)) + ". Ponds, boulders and bushes are blocked, open heath can be crossed.");
+  if (s === S.SHORE || s === S.REPAIR) p("The close-ups show the land in the frames, each copy turned back like share A's. Click the map to look somewhere else.");
+  if (s === S.NUMBERS) p("The colours in the chart: blue bars are cells of the sum below the level, green bars are cells above it, and the black line is one reading.");
+  if (!P.inside) return;
+  box_.append(el("h3", "Inside"));
+  if (s === S.PLAIN) p("Layers, as waves in cells × strength: " + D.noise.layers.map(L => L.w + " × " + Math.round(L.amp * 100) / 100).join("; ") + ". Cells that differ if this map is compared with its copies: " + fmt(D.off.plain.n) + ".");
+  if (s === S.SUM) p("The map now shows the plain noise with the places that are read, and the small picture shows the sum.");
+  if (s === S.NUMBERS) p("The orange line on the map is the shore that step 4 will draw. Spread (standard deviation): one reading " + Math.round(spreadOf(D.oneSoft) / UNBLUR) + ", the sum " + Math.round(spreadOf(D.sumSoft) / UNBLUR) + ". If the readings had nothing to do with each other, a sum of " + sym.n + " would spread " + Math.sqrt(sym.n).toFixed(1) + " times as wide.");
+  if (s === S.RANK) p("The thin lines on the map divide the ranked cells into tenths. Height at the cut: " + signed(Math.round(D.sumCut.level / UNBLUR)) + ".");
+  if (s === S.SMOOTH) p("Dark blue cells were land before, pale cells were pond. Rounds: " + D.smooth.rounds + ".");
+  if (s === S.SHORE) p(D.shore.count + (P.shore ? " drawn pieces" : " pieces") + " on " + plural(D.shore.shore, "shore cell") + ". Pale: plain bank. Light grey: boulders. Blue: inlet, the land turns to water. Yellow: sandbar, the water beside it turns to land. Cells by kind: " + PIECES.map((n, k) => n + " " + total(D.shore.kind, k)).join(", ") + ".");
+  if (s === S.PASS) p("The big map shows, for each cell, the nearest blocked group: one colour for each, and grey for the blocked cells. The colour of the edge of the map is the palest one.");
+  if (s === S.BUSH) p("The map shows the second noise itself, with a green line round its highest " + Math.round(BUSH_SHARE * 100) + "%.");
+  if (s === S.REPAIR) { let n = 0; for (let i = 0; i < CELLS; i++) if (D.plan.pass[i] && D.repair.added[i]) n++; p("Orange frames: the cells that differed before the repair. Cells closed in each round: " + (D.repair.log.join(", ") || "none") + ". Of them " + fmt(n) + " lay at the side of a passage. The middle line can't be hit, because it was planned on ground that is open in every copy."); }
+  if (s === S.HUTS) p("Areas and their cells: " + D.region.size.map((v, k) => fmt(v) + (k === D.region.best ? " (kept)" : "")).slice(0, 12).join(", ") + (D.region.size.length > 12 ? " and " + (D.region.size.length - 12) + " more" : "") + ". Purple shading: the walk from each hut." + (D.huts.length ? " Free cells round each hut on every side: " + (D.room - 1) + "." : ""));
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  const flag = k => (q.has(k) ? q.get(k) === "1" : DEFAULTS[k]);
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  const way = SYMS.findIndex(s => s.id === q.get("shares")); state.sym = way < 0 ? DEFAULTS.sym : way;
+  state.water = Math.round(numq("water", 5, 50) / 5) * 5;
+  state.wave = Math.round(numq("wave", 8, 40) / 4) * 4;
+  state.thick = Math.round(numq("thick", 1, 8));
+  state.width = Math.round(numq("width", 0, 8) / 2) * 2;
+  state.shore = Math.round(numq("shore", 0, 1));
+  state.bush = Math.round(numq("bush", 0, 1));
+  state.at = Math.round(numq("at", -1, CELLS - 1));
+  state.look = Math.round(numq("look", -1, CELLS - 1));
+  state.force = flag("force");
+  state.inside = flag("inside");
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, shares: SYMS[state.sym].id, water: state.water, wave: state.wave, thick: state.thick, shore: state.shore, width: state.width, bush: state.bush, force: state.force ? 1 : 0, inside: state.inside ? 1 : 0 });
+  if (state.at >= 0) q.set("at", state.at);
+  if (state.look >= 0) q.set("look", state.look);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+// The controls that matter most at each step (step 9 shows "another place", or for three shares the tick box: never both).
+const KEYS = [["sym", "seed"], ["sym", "another"], ["sym", "inside"], ["water", "sym"], ["thick", "sym"], ["shore", "another"], ["width", "inside"], ["bush", "sym"], ["sym", "another", "force"], ["width", "sym"]];
+const CREDIT = ["OpenRA contributors, 2026", "(map generator source)"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]);
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm"> ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout(title, caption) {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + title + "."), " " + caption);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  [...$("steps").children].forEach((q, i) => { q.title = STEPS[i][0]; });
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label, .ctl"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryFor = "";
+function drawGallery() {
+  const box_ = $("gallery"), key = [state.seed, state.sym, state.water, state.wave, state.thick, state.shore, state.width, state.bush, state.force, themeName()].join("|");
+  if (key === galleryFor) return;
+  galleryFor = key;
+  box_.textContent = "";
+  for (let k = 1; k <= 8; k++) {
+    const name = (state.seed + "-" + k).slice(-40), b = document.createElement("button"), cv = document.createElement("canvas");
+    const D = drawMini(cv, { ...state, seed: name }), label = document.createElement("span"), result = D.split || !D.huts.length ? "refused" : differ(D.off.final.n);
+    label.textContent = "Seed “" + name + "” · " + result;
+    b.setAttribute("aria-label", "Open the map of seed " + name + ": " + result);
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = name; state.at = state.look = -1; state.step = clamp(S.HUTS, state.lo, state.hi); update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+  }
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const { D, ms } = draw(view, state, { narrow: state.narrow });
+  renderSide(D);
+  const s = state.step, title = STEPS[s][1](D, state), text = STEPS[s][2](D, state), caption = STEPS[s][3](D, state), sym = D.sym;
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  view.setAttribute("aria-label", "A map of " + N + " by " + N + " cells for " + sym.name + ", seed " + state.seed + ". Step " + (s + 1) + ": " + title + ". " + text + (state.inside ? " The inside is shown." : ""));
+  view.classList.toggle("pick", s === S.SUM || s === S.SHORE || s === S.REPAIR);
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  $("sym").value = SYMS[state.sym].id;
+  $("water").value = state.water; $("waterOut").textContent = state.water + "%";
+  $("wave").value = state.wave; $("waveOut").textContent = state.wave + " cells";
+  $("thick").value = state.thick; $("thickOut").textContent = plural(state.thick, "cell");
+  $("width").value = state.width; $("widthOut").textContent = state.width ? state.width + " cells" : "none";
+  $("shore").value = String(state.shore); $("bush").value = String(state.bush);
+  $("force").checked = state.force; $("inside").checked = state.inside;
+  $("forceLabel").hidden = sym.exact;
+  $("anotherBox").hidden = !(s === S.SUM || s === S.SHORE || (s === S.REPAIR && sym.exact));
+  $("budget").textContent = "Seed “" + state.seed + "” · " + sym.name + " · open at the end: " + pct(total(D.final, OPEN) / CELLS) + " · " + (D.split || !D.huts.length ? "map refused" : differ(D.off.final.n) + " from a copy");
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout(title, caption);
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 120);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  const go = d => { state.step = clamp(state.step + d, state.lo, state.hi); update(); };
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  const setSeed = text => { state.seed = text; state.at = state.look = -1; update(); };
+  $("reroll").addEventListener("click", () => {
+    // A new seed name. Only this choice isn't seeded.
+    const words = ["amber", "birch", "cobalt", "dune", "ember", "fjord", "garnet", "harbor", "indigo", "juniper", "kelp", "lumen", "maple", "nectar", "onyx", "pebble", "quartz", "raven", "sable", "tundra"];
+    const r = crypto.getRandomValues(new Uint32Array(2));
+    setSeed(words[r[0] % words.length] + "-" + (r[1] % 1000));
+    $("seed").value = state.seed;
+  });
+  $("seed").addEventListener("change", e => { setSeed(e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  for (const id of ["water", "wave", "thick", "width"]) $(id).addEventListener("input", e => { state[id] = parseFloat(e.target.value); if (id !== "width") state.look = -1; update(); });
+  $("sym").addEventListener("change", e => { state.sym = Math.max(0, SYMS.findIndex(s => s.id === e.target.value)); state.at = state.look = -1; update(); });
+  for (const id of ["shore", "bush"]) $(id).addEventListener("change", e => { state[id] = e.target.value === "1" ? 1 : 0; update(); });
+  for (const id of ["force", "inside"]) $(id).addEventListener("change", e => { state[id] = e.target.checked; update(); });
+  $("another").addEventListener("click", () => {
+    const D = mapOf(state), sum = state.step === S.SUM, list = sum ? placesOf(D) : spotsOf(D), now = list.indexOf(pickOf(D, state));
+    state[sum ? "at" : "look"] = list[(now + 1) % list.length]; update();
+  });
+  view.addEventListener("click", e => {
+    if (![S.SUM, S.SHORE, S.REPAIR].includes(state.step)) return;
+    const r = view.getBoundingClientRect(), k = view.width / r.width, bx = view.clientLeft, x = Math.floor(((e.clientX - r.left - bx) * k - HIT.x) / HIT.c), y = Math.floor(((e.clientY - r.top - bx) * k - HIT.y) / HIT.c);
+    if (!on(x, y)) return;
+    state[state.step === S.SUM ? "at" : "look"] = y * N + x; update();
+  });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this map"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

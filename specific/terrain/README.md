@@ -41,6 +41,14 @@ A map for several players must also be fair ([`TERR-15`](#TERR-15), [`TERR-16`](
 
 </div>
 
+Another way is to make the land itself alike for all. [OpenRA](../../examples/openra/README.md) adds up the noise at a cell and at all its turned or mirrored copies, so every copy gets the same height. It then ranks the cells to flood the lowest share, because a sum of noise has another range than one reading ([NoiseUtils.cs](https://github.com/OpenRA/OpenRA/blob/858393b16c9510b799ed183bdbea8d15aadd420f/OpenRA.Mods.Common/MapGenerator/NoiseUtils.cs), [MatrixUtils.cs](https://github.com/OpenRA/OpenRA/blob/858393b16c9510b799ed183bdbea8d15aadd420f/OpenRA.Mods.Common/MapGenerator/MatrixUtils.cs)). Later passes can still break the match ([`TAX-37`](../../general/taxonomy.md#TAX-37)):
+
+<div class="demo" data-demo="same-land-for-all" data-step="3" data-steps="2-9" markdown>
+
+[Interactive demo: the same land for every player, steps 2 to 9](../../demos/same-land-for-all.html#step=3&steps=2-9)
+
+</div>
+
 The size of the map changes what fits on it ([`TERR-19`](#TERR-19)). [Rust](../../examples/rust/README.md) leaves the launch site and the excavator out of maps smaller than 3,500, the ring road out of maps smaller than 4,000 and the railway out of maps smaller than 4,250, and has prefab mountains only from 5,000 ([Transport Helicopter Update](https://rust.facepunch.com/news/transport-helicopter-update), [CCTV Update](https://rust.facepunch.com/news/cctv-update), [Zipline & Rail Update](https://rust.facepunch.com/news/zipline-update), [Modular Turrets (February 2020)](https://rust.facepunch.com/news/february-2020)).
 
 <div class="demo" data-demo="rust-island" data-step="11" data-steps="8-11" data-hash="size=3750" markdown>

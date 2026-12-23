@@ -42,6 +42,14 @@ Cataclysm: Dark Days Ahead uses paths between its cities: it joins the city cent
 
 </div>
 
+In [Battle for Wesnoth](../../examples/battle-for-wesnoth/README.md), a path search joins the towns: noise in the cost of each tile makes the roads wind, and on some maps an earlier road is almost free for the next one ([default_map_generator_job.cpp](https://github.com/wesnoth/wesnoth/blob/de1a76fbda1d9df8b3aed05abb1c7a55eedc7df1/src/generators/default_map_generator_job.cpp), [Random_Scenario_Marsh.cfg](https://github.com/wesnoth/wesnoth/blob/de1a76fbda1d9df8b3aed05abb1c7a55eedc7df1/data/multiplayer/scenarios/Random_Scenario_Marsh.cfg)):
+
+<div class="demo" data-demo="roads-villages-names" data-step="3" data-steps="2-5" markdown>
+
+[Interactive demo: winding roads, good spots and names that fit, steps 2 to 5](../../demos/roads-villages-names.html#step=3&steps=2-5)
+
+</div>
+
 Towns can also grow from their own roads, without a plan. OpenTTD's towns walk along the roads they already have and, at each step, extend a road, start one or build a house, by rules that depend on the town's road layout ([OpenTTD 15.3, town_cmd.cpp](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/town_cmd.cpp)):
 
 <div class="demo" data-demo="openttd-tgp" data-step="14" data-steps="13-15" markdown>
