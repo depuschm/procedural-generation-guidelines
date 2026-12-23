@@ -71,6 +71,19 @@ A comment in `surface` shows that Ghignola knew the danger of small seeds: the r
 
 **What the sources don't say.** No source found says why the classes of stars are equally likely, how the many numbers were tuned, or whether the columns and the shared seeds were known. No source code of an earlier version was found, so this page can't say what changed from Noctis I to IV. The build number stands only in the licence file, not in the three main files of the code. How the finished worlds look and how often they repeat for a player wasn't tested.
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:damocles -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| Damocles (Mercenary II) | 1990 | — | The first of this family: a whole solar system to explore | Developer (of Noctis, interview); Wiki for the year | [Multiplayer.it, 2023](https://multiplayer.it/articoli/la-storia-di-noctis-il-no-mans-sky-italiano.html), [Wikipedia, Mercenary](https://en.wikipedia.org/wiki/Mercenary_%28video_game%29) |
+| Noctis IV | 2000 | Damocles (Mercenary II) (influence) | A whole galaxy in place of one solar system: stars, planets and the ground that the player walks on are worked out from their place in space | Developer (interviews; source code) | [Multiplayer.it, 2023](https://multiplayer.it/articoli/la-storia-di-noctis-il-no-mans-sky-italiano.html), [Time Extension, 2023](https://www.timeextension.com/features/the-making-of-noctis-the-no-mans-sky-forerunner-whose-creator-retreated-from-the-world) |
+
+<!-- /lineage:damocles -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

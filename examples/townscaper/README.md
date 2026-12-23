@@ -102,6 +102,20 @@ Where Townscaper comes from, as far as sources say. Stålberg describes his work
 | Island Architect (Björn Ottosson, in development) | 2025 | Its developer says that Townscaper's organic, irregular grid "inspired me a lot", and that his game builds on the idea of an irregular grid. What changed: "Unlike Townscaper's fixed grid", its grid "evolves dynamically as you build" and can be edited, buildings can curve, and the terrain can be edited, with caves and overhangs | Developer (interview) | [80 Level, Island Architect (2025)](https://80.lv/articles/island-architect-townscaper-inspired-city-builder-on-custom-engine) |
 | Other "Townscaper-likes": Summerhouse, Eaves, Monterona, Islands & Trains | 2024 | Named by PC Gamer as games in development with the same goal-free building. Stålberg likes the name "Townscaper-like", and says that most of these games use "a slightly more complex interaction model", with more tools. No source says that they reuse its generator | Developer (interview) | [PC Gamer, Townscaper's developer on its 'radically casual' design](https://www.pcgamer.com/townscapers-developer-on-how-its-radically-casual-design-is-inspiring-a-new-wave-of-low-stress-builders-to-adapt-the-blueprint/) |
 
+The same games as data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:townscaper -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| Planet (Oskar Stålberg) | 2016 | — | The first of this family: clicks set hidden values on the corners of a sphere of triangles, and hand-written rules pick the pieces | Analysis | [Planet](https://oskarstalberg.com/game/planet/planet.html) |
+| [Bad North](../bad-north/README.md) | 2018 | Planet (Oskar Stålberg) (influence) | Whole islands from over 300 tiles, chosen by Wave Function Collapse before the player gets there, and made again when they fail | Analysis (interviews with Stålberg) | [Thompson, How Townscaper Works](https://www.gamedeveloper.com/game-platforms/how-townscaper-works-a-story-four-games-in-the-making) |
+| Townscaper | 2021 | Planet (Oskar Stålberg), Bad North (influence) | The solver runs at every click, on an irregular grid and without chance, and leaves a mismatch rather than start again | Analysis (interviews with Stålberg) | [Thompson, How Townscaper Works](https://www.gamedeveloper.com/game-platforms/how-townscaper-works-a-story-four-games-in-the-making) |
+| Tiny Glade | 2024 | Townscaper (influence) | Players draw walls and paths freely instead of clicking cells, and many separate generators build what they draw | Developer (interviews) | [PC Gamer, Townscaper's developer on its 'radically casual' design](https://www.pcgamer.com/townscapers-developer-on-how-its-radically-casual-design-is-inspiring-a-new-wave-of-low-stress-builders-to-adapt-the-blueprint/) |
+| Island Architect | 2025 | Townscaper (influence) | The irregular grid changes as the player builds, and the ground can be edited too, with caves and overhangs. Still in development | Developer (interview) | [80 Level, Island Architect (2025)](https://80.lv/articles/island-architect-townscaper-inspired-city-builder-on-custom-engine) |
+
+<!-- /lineage:townscaper -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

@@ -79,6 +79,19 @@ A second demo shows the city part on a camp of tents: the coarse maps of steps 1
 
 **What the sources don't say.** No source found explains the map generator in words, or says how its numbers were chosen. No source found describes the generator of the first Commodore 64 version, or says whether the numbers of the 1989 releases were those of the Unix code. Several pollution values stand beside other values in comments, which suggests that they were changed at some point ([s_scan.c, `GetPValue`](https://github.com/SimHacker/micropolis/blob/c1ba672d6d9afbba50658fbc33da7f2d59ad0d29/micropolis-activity/src/sim/s_scan.c)). Gingold has written a book about the game, Building SimCity (2024), which wasn't open to this page ([Reverse Diagrams](https://github.com/SimHacker/MicropolisCore/blob/86d991a286b8271a20643c421aceeec67db311aa/apps/micropolis/website/pages/reverse-diagrams/README.md)). Disasters, budgets, the city's score and the ready-made scenarios are left out here.
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:simcity -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| SimCity | 1989 | — | The first of this family: a map from random walks for rivers, lakes and trees, tidied by passes over the tiles, and a city of cells that the simulation changes | Developer (source code, Unix version) | [README](https://github.com/SimHacker/micropolis/blob/c1ba672d6d9afbba50658fbc33da7f2d59ad0d29/micropolis-activity/README), [manual, tutorial](https://github.com/SimHacker/MicropolisCore/blob/86d991a286b8271a20643c421aceeec67db311aa/documentation/manual/tutorial.html) |
+| Micropolis | 2008 | SimCity (version) | The same game under another name, with its source under the GPL. The later version in C++ keeps the steps and chances, but a river's main direction is one of four, so the same seed can give other rivers | Developer (source code; article) | [Hopkins, 2020](https://elists.isoc.org/pipermail/internet-history/2020-April/005960.html), [MicropolisCore, README](https://github.com/SimHacker/MicropolisCore/blob/86d991a286b8271a20643c421aceeec67db311aa/README.md), [generate.cpp](https://github.com/SimHacker/MicropolisCore/blob/86d991a286b8271a20643c421aceeec67db311aa/packages/micropolis-engine/src/generate.cpp) |
+
+<!-- /lineage:simcity -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

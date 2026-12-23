@@ -63,6 +63,19 @@ The demo below hides the tools of a harbour in these three ways. It needs no kno
 
 </div>
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:alttp-entrance-randomizer -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| A Link to the Past Entrance Randomizer | 2017 | — | The first of this family in the sources: items and entrances of a finished game shuffled so that it can still be completed | Developer (README, licence) | [LLCoolDave, README](https://github.com/LLCoolDave/ALttPEntranceRandomizer/blob/master/README.md), [LICENSE](https://github.com/LLCoolDave/ALttPEntranceRandomizer/blob/master/LICENSE) |
+| Ocarina of Time Randomizer | 2018 | A Link to the Past Entrance Randomizer (based on) | Began on the same code. Rules that know two ages and the time of day, hints in the world, and since version 5.0 (2019) shuffled entrances | Developer (licence; source code; changelog) | [LICENSE](https://github.com/OoTRandomizer/OoT-Randomizer/blob/v9.1/LICENSE), [CHANGELOG.md](https://github.com/OoTRandomizer/OoT-Randomizer/blob/v9.1/CHANGELOG.md), [EntranceShuffle.py](https://github.com/OoTRandomizer/OoT-Randomizer/blob/v9.1/EntranceShuffle.py) |
+
+<!-- /lineage:alttp-entrance-randomizer -->
+
 ## Versions
 
 The dates are those of the tagged commits. The changelog begins with 4.0.

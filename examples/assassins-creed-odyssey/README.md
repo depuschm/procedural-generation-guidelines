@@ -70,6 +70,19 @@ The demo below chooses gestures for a paper puppet from the words of its lines. 
 
 **What the sources don't say.** The talk doesn't tell how the generator picks a stage, how short is "too short" for a shot, how it weighs fit against pitch, which bones the motion curve measures, how high its limit is, or where the random numbers come from. It is also open how looks are stored. The talk counts "look at generation" among the things that went out of date in old scenes, and the movement of the look among the systems that run in the game, so probably the targets are stored and the movement is worked out during play (this page's reading; [Paradis, GDC 2019](https://www.youtube.com/watch?v=DFM5zbekZ7c)). No source found lists which scene of the finished game had which level. Two examples are known. The talk plays one fully generated scene, in which soldiers have taken a seller's horse ([Paradis, GDC 2019](https://www.youtube.com/watch?v=DFM5zbekZ7c)). And the meeting with the hero's father was motion-captured with its actors ([Ubisoft News, March 2019](https://news.ubisoft.com/en-us/article/3SzOmquHQYZpNRK3uQmg7q/assassins-creed-odyssey-bringing-a-script-to-life)). And no source found says whether later games used this generator. In 2019 Paradis said that the team would "continue to push for and improve" it ([Paradis, GDC 2019](https://www.youtube.com/watch?v=DFM5zbekZ7c)).
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:the-witcher-3 -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| [The Witcher 3: Wild Hunt](../the-witcher-3/README.md) | 2015 | — | The first of this family: a first version of every dialogue scene, with cameras, gestures and looks, which people then rework | Developer | [Tomsinski, GDC 2016](https://www.gdcvault.com/play/1023285) |
+| Assassin's Creed Odyssey | 2018 | The Witcher 3: Wild Hunt (influence) | Paradis credits The Witcher 3's talk of 2016 with one technique, stretching a scene to the length of the voice, and used it for two heroes as well as for languages. Scenes are generated again every night, and part of them shipped untouched | Developer | [Paradis, GDC 2019](https://www.youtube.com/watch?v=DFM5zbekZ7c) |
+
+<!-- /lineage:the-witcher-3 -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

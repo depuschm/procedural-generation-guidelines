@@ -78,6 +78,19 @@ The demo repeats three of these tests on a small scale: training sets of differe
 
 What the sources don't say: why the numbers in the code are what they are, how the authors arrived at the 99% of solvable levels, and how fast each single game runs. The paper doesn't name the release that its results were made with. The README gives shares for two of its faults but only "a low probability" for Miner. It gives no reason for the switches for looks in step 5. The paper counts six games with a memory setting but names seven; in the code it is six, without CoinRun. The competition paper doesn't describe how the levels of the four hidden games are made.
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:coinrun -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| CoinRun | 2018 | — | The first of this family: a platformer whose levels come from one number each, made to test whether a learning program copes with levels it hasn't seen | Developer | [Cobbe et al., 2019](https://arxiv.org/abs/1812.02341) |
+| Procgen Benchmark | 2019 | CoinRun (successor) | 16 games with a generator each, among them a new version of CoinRun, with an easy and a hard setting for all and a memory setting for some | Developer | [Cobbe et al., 2020](https://arxiv.org/abs/1912.01588) |
+
+<!-- /lineage:coinrun -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

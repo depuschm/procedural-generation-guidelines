@@ -47,6 +47,19 @@ The demo below follows the report with creatures, objects, chemicals and genes o
 
 </div>
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:creatures -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| Creatures | 1996 | — | The first of this family: pets with a brain and a body chemistry from about 320 genes, which they pass on to their young | Developer (report) | [Grand, Cliff and Malhotra, 1996](https://www.sussex.ac.uk/informatics/cogslib/reports/csrp/csrp434.pdf) |
+| Creatures 2 | 1998 | Creatures (sequel) | Around 800 genes, about half of them for behaviour and looks and the other half for the chemistry and the nervous system | Wiki | [Creatures Wiki, Genetics](https://creatures.wiki/Genetics), [Creatures Wiki, Creatures 2](https://creatures.wiki/Creatures_2) |
+
+<!-- /lineage:creatures -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

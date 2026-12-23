@@ -75,6 +75,19 @@ In the demo below you stroke or scold a pet, and it builds its tree of opinions 
 
 **What the sources don't say.** No source found gives the full list of desires, the weights, or how many past cases the creature keeps. None says what happens when the player's lesson and the creature's own experience disagree, or how good and evil are added up. How far one stroke moves an opinion isn't given either. Evans says that the article goes into detail about one kind of learning, the one in step 8 ([Evans, August 2001](https://media.gdcvault.com/GD_Mag_Archives/GDM_August_2001.pdf)). Evans's chapter "Varieties of Learning" and a chapter by two others on testing the game are in a printed book that wasn't read for this page ([AIWisdom, articles on learning](http://www.aiwisdom.com/ai_learning.html)).
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:black-and-white -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| Black & White | 2001 | — | The first of this family: a creature that learns opinions, desires and habits from what the player rewards and punishes | Developer | [Evans, August 2001](https://media.gdcvault.com/GD_Mag_Archives/GDM_August_2001.pdf) |
+| Black & White 2 | 2005 | Black & White (sequel) | Announced before release: the learning is "totally revamped", the player can see the creature's thoughts, teach it one specific lesson and change it later. The finished game wasn't checked | Developer (before release) | [GameSpot, 2005](https://www.gamespot.com/articles/black-and-white-2-updated-qanda-lessons-from-black-and-white-tech-details-creature-ai/1100-6123145/) |
+
+<!-- /lineage:black-and-white -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

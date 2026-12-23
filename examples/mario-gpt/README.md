@@ -76,6 +76,20 @@ Steps 1 to 6 prepare the model once. Steps 7 to 10 make and test a level. Steps 
 
 **What the sources don't say.** The paper doesn't say how long the 250 tested levels were or how the training and validation levels were split. It gives no share of finished levels for the search, and no number for how close the samples are to the training levels. It doesn't make clear whether its "small neighborhood of size 4" means four neighbours or the width of the smoothing. No source found reports what people think of the levels when they play them, or how hard the levels are. The paper says nothing about the rights to the levels it learned from.
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:super-mario-bros -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| Super Mario Bros. | 1985 | — | The first of this family, with levels made by hand | Wiki | [Wikipedia, Super Mario Bros.](https://en.wikipedia.org/wiki/Super_Mario_Bros.) |
+| [Infinite Mario Bros](../infinite-mario-bros/README.md) | 2006 | Super Mario Bros. (clone) | New levels without end: segments of five kinds from left to right, drawn by weight, and a map for each of eight worlds | Developer (source code); Analysis | [LevelGenerator.java](https://raw.githubusercontent.com/josago/ATAA2014/0fb05f28d1a5e5462d3c8ebf0523f1846065589d/src/com/mojang/mario/level/LevelGenerator.java), [Shaker et al., 2011](https://julian.togelius.com/Shaker2011The.pdf) |
+| MarioGPT | 2023 | Super Mario Bros. (based on) | A language model trained further on 37 levels of Super Mario Bros. and The Lost Levels, which writes new ones from a short request | Developer | [Sudhakaran et al., 2023](https://arxiv.org/abs/2302.05981) |
+
+<!-- /lineage:super-mario-bros -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

@@ -77,6 +77,18 @@ Where the method came from and where it went, as far as sources say.
 | Supreme Commander (Gas Powered Games, 2007) and the Sorian AI mod | Before Gas Powered Games hired Robbins, Robbins and a friend made the Sorian/Jaws2002 AI mod for the first game, which made its AI much more efficient and better at reacting to attacks. No source says that the mod used neural networks | Analysis (interview, 2013) | [PC Gamer, 2013](https://www.pcgamer.com/the-making-of-supreme-commander/2/) |
 | Planetary Annihilation (Uber Entertainment, Early Access in 2014) | Robbins moved to Uber Entertainment, and its AI again uses neural networks to answer "what, if anything, should my group of units be attacking?". Each action is judged by comparing values such as total health, average DPS and the number of units before and after it, and the learned data is wiped with every update of the game | Developer (interview, 2014) | [Engadget, 2014](https://www.engadget.com/2014-06-06-meet-the-computer-thats-learning-to-kill-and-the-man-who-progra.html), [PC Gamer, 2013](https://www.pcgamer.com/the-making-of-supreme-commander/2/) |
 
+The same games as data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:supreme-commander -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| Supreme Commander | 2007 | — | The first of this family. The person who later built the networks of the sequel worked on a mod for its AI; no source says that the mod used neural networks | Analysis (interview, 2013) | [PC Gamer, 2013](https://www.pcgamer.com/the-making-of-supreme-commander/2/) |
+| Supreme Commander 2 | 2010 | Supreme Commander (sequel) | Four neural networks, one for each kind of platoon, trained in games that the AI played against itself, choose an attack or flight | Developer | [Robbins, 2013](https://www.gameaipro.com/GameAIPro/GameAIPro_Chapter30_Using_Neural_Networks_to_Control_Agent_Threat_Response.pdf) |
+| Planetary Annihilation | 2014 | Supreme Commander 2 (influence) | The same developer built its AI, again with neural networks for what a group should attack. Each action is judged by comparing values such as health and number of units before and after it | Developer (interview) | [Engadget, 2014](https://www.engadget.com/2014-06-06-meet-the-computer-thats-learning-to-kill-and-the-man-who-progra.html), [PC Gamer, 2013](https://www.pcgamer.com/the-making-of-supreme-commander/2/) |
+
+<!-- /lineage:supreme-commander -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

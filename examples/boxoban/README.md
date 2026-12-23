@@ -106,6 +106,20 @@ These are results of solvers and trained agents, not properties of the generator
 
 What the sources don't say: how many steps the walk took for the published levels, what the walker does at the edge, and what happens if all 100 tries fail. The paper of 2019 doesn't say how many fresh levels were thrown away for each medium one, or whether the limit of 120 steps also held while levels were filtered. DeepMind's generator isn't in the repository. No source found has tested the levels on people, so the grades say nothing about how hard they are for a human player. DeepMind does invite visitors of its project page to try a selection of the hard ones ([project page](https://sites.google.com/view/modelfreeplanning/)).
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:sokoban -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| Sokoban | 1982 | — | The first of this family, a puzzle about pushing boxes, with levels made by people | Wiki | [Wikipedia, Sokoban](https://en.wikipedia.org/wiki/Sokoban) |
+| Boxoban | 2018 | Sokoban (version) | Levels for programs that learn: a room carved by a random walk, boxes pulled backwards from their targets, and three grades, two of them sorted by what a trained program could not solve | Developer (papers) | [Weber et al., 2017](https://arxiv.org/abs/1707.06203), [Guez et al., 2019](https://arxiv.org/abs/1901.03559) |
+| gym-sokoban | 2018 | Boxoban (based on) | An open program after the paper of 2017, by another author, with a slightly longer walk, a smaller limit on the search and a fixed order of its steps | Developer (source code) | [room_utils.py](https://github.com/mpSchrader/gym-sokoban/blob/8e06e44e8bf3bb8bc73eeb1e7f0354508ce3fc89/gym_sokoban/envs/room_utils.py), [sokoban_env.py](https://github.com/mpSchrader/gym-sokoban/blob/8e06e44e8bf3bb8bc73eeb1e7f0354508ce3fc89/gym_sokoban/envs/sokoban_env.py) |
+
+<!-- /lineage:sokoban -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

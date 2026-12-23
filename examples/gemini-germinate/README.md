@@ -88,6 +88,19 @@ The last step of the demo sets the main numbers beside a toy game of its own, wi
 
 The authors conclude that reading an abstract game beyond how it works "requires a baseline level of framing", such as a title and colours that mean something. In *Emma's Journey* the story gives that framing, but no source found reports a test of the finished generated games inside it.
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:gemini -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| Gemini | 2018 | — | The first of this family: small games from a description of what they should mean, found by a solver over rules about how games are read | Developer | [Summerville et al., 2018](https://cdn.aaai.org/ojs/13013/13013-52-16530-1-2-20201228.pdf) |
+| Germinate | 2020 | Gemini (based on) | Cards in place of files of logic: people describe the game with them, and the rules of each result come back as cards | Developer | [Kreminski et al., 2020](https://mkremins.github.io/publications/Germinate_AIIDE2020.pdf) |
+
+<!-- /lineage:gemini -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

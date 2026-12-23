@@ -99,6 +99,20 @@ The time to process the planet differs too: about 72 hours in the reports of Aug
 
 For the buildings, no source found lists the types in the shipped game, its regions, or the odds between types. None says how the game decides when the three sets of building data overlap, or whether anything checks a height before a building goes up. The paper doesn't name its models or how often they are wrong ([Hollosi et al., 2022](https://s3.amazonaws.com/amz.xcdsystem.com/44ECEE4F-033C-295C-BAE73278B7F9CA1D_abstract_File16562/PaperUpload_22454_0620085101.pdf)). For the trees, the slides don't explain how the mask and the biome's plants per hectare work together, or how the artificial ground images are made ([Fuentes, GDC 2022](https://www.asobostudio.com/files/inline-images/Designing_Terrain_System_Fuentes_Lionel.pdf)). The sources also credit the vegetation differently: Microsoft writes that Asobo built the tools for the trees ([Microsoft, 2021](https://developer.microsoft.com/en-us/games/articles/2021/07/microsoft-flight-simulator-the-future-of-game-development/)), while the report on the video of August 2020 counts vegetation among Blackshark.ai's work ([Stormbirds, 2020](https://stormbirds.blog/2020/08/07/how-microsoft-flight-simulators-world-comes-together-with-blackshark-ai/)). For the 2024 game, no official source was found that says who makes the buildings.
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:flight-simulator -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| Microsoft Flight Simulator X | 2006 | — | The first of this family in the sources: a technology called Autogen adds the generated scenery | Official data; Wiki for the year | [SDK, Using the SDK](https://docs.flightsimulator.com/html/Introduction/Using_The_SDK.htm), [Wikipedia, Microsoft Flight Simulator X](https://en.wikipedia.org/wiki/Microsoft_Flight_Simulator_X) |
+| Microsoft Flight Simulator | 2020 | Microsoft Flight Simulator X (sequel) | Autogen "has effectively been removed". Real data comes first, and buildings, trees and ground textures are generated where it stops | Official data; Developer | [SDK, Using the SDK](https://docs.flightsimulator.com/html/Introduction/Using_The_SDK.htm), [Fuentes, GDC 2022](https://www.asobostudio.com/files/inline-images/Designing_Terrain_System_Fuentes_Lionel.pdf), [Hollosi et al., 2022](https://s3.amazonaws.com/amz.xcdsystem.com/44ECEE4F-033C-295C-BAE73278B7F9CA1D_abstract_File16562/PaperUpload_22454_0620085101.pdf) |
+| Microsoft Flight Simulator 2024 | 2024 | Microsoft Flight Simulator (sequel) | A model trained on satellite pictures recognises "maybe 40 types of ground" and their shares, and the game mixes plants and rocks to match | Developer (interviews); Official data | [TechRadar, 2024](https://www.techradar.com/gaming/consoles-pc/microsoft-flight-simulator-2024-ceo-on-how-the-team-achieves-about-4-000-times-more-detail-than-its-predecessor), [SDK 2024, Using the SDK](https://docs.flightsimulator.com/msfs2024/retail/introduction/using-the-sdk/) |
+
+<!-- /lineage:flight-simulator -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

@@ -66,6 +66,19 @@ One report describes step 5 in another way. CGWORLD says that the basic elements
 
 What the sources don't say: how the generator chooses between clips that fit, how it turns markers into cuts and gestures, and where its randomness comes from. They give no count of the dialogues that began with the generator, only that many didn't ([PC Gamer, 2016](https://www.pcgamer.com/most-of-the-witcher-3s-dialogue-scenes-was-animated-by-an-algorithm/)). It is also open what came after. Cooper's notes say that the team was "using this system going forward" for Cyberpunk 2077 ([Cooper, notes on the talk, 2016](https://www.gameanim.com/2016/03/23/cinematic-dialogue-witcher-3/)). The transcript of the talk says less: "unfinished ideas and knowledge" from The Witcher 3 were being used there ([Tomsinski, GDC 2016](https://www.gdcvault.com/play/1023285)). No developer source was found that says whether the generator itself was used for the expansions or for Cyberpunk 2077.
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:the-witcher-3 -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| The Witcher 3: Wild Hunt | 2015 | — | The first of this family: a first version of every dialogue scene, with cameras, gestures and looks, which people then rework | Developer | [Tomsinski, GDC 2016](https://www.gdcvault.com/play/1023285) |
+| [Assassin's Creed Odyssey](../assassins-creed-odyssey/README.md) | 2018 | The Witcher 3: Wild Hunt (influence) | Paradis credits The Witcher 3's talk of 2016 with one technique, stretching a scene to the length of the voice, and used it for two heroes as well as for languages. Scenes are generated again every night, and part of them shipped untouched | Developer | [Paradis, GDC 2019](https://www.youtube.com/watch?v=DFM5zbekZ7c) |
+
+<!-- /lineage:the-witcher-3 -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

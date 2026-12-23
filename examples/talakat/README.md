@@ -98,6 +98,19 @@ The demo tries the first row of the table with lantern shows of its own: broken 
 
 **What the sources don't say.** The paper gives no maximum for the spawners, no size for the grid, no exact formula for entropy, no length for the tested levels and no word on the computer. The website's settings file has a limit of 200 spawners, but not all of its numbers agree with the paper: it starts with 50 levels, not 100 ([parameters.json](https://www.akhalifa.com/talakat/assets/parameters.json)). The six level files opened for this page name no health, and the website's engine then uses 1,500 frames, or 25 seconds ([talakat.js](https://www.akhalifa.com/talakat/js/talakat.js)). The paper also doesn't say what happens when the 23 numbers of a list run out. In five of the six files, three to five of the ten events repeat an earlier one exactly ([a level file](https://www.akhalifa.com/talakat/results/MedLow/5,0,1.json)). That would fit the usual answer, which is to read the list again from the start ([PCG book, chapter 5](https://www.pcgbook.com/chapter05.pdf)). No test with people is reported, so nobody has shown that the simulated player's idea of hard is a person's.
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:talakat -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| Talakat | 2018 | — | The first of this family, a research project: fights against bosses that shoot patterns, bred in a map of different kinds of level with two groups in every cell, those that work and those that break a rule | Developer | [Khalifa et al., 2018](https://arxiv.org/abs/1806.04718) |
+| [Baba is Y'all](../baba-is-yall/README.md) | 2020 | Talakat (influence) | Takes over the map with two groups of levels in each cell. Here people and a program fill it together, and nothing that hasn't been solved gets in | Developer | [Charity et al., 2020](https://arxiv.org/abs/2003.14294) |
+
+<!-- /lineage:talakat -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

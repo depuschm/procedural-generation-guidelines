@@ -69,6 +69,20 @@ The demo below tells the story of a made-up village in this way, with twenty sce
 
 </div>
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:king-of-dragon-pass -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| King of Dragon Pass | 1999 | — | The first of this family: scenes with conditions and effects, drawn at random on top of a simulated clan and its neighbours | Developer | [Not Branching, 2020](https://blog.sixages.com/index.php/2020/11/), [An Architecture Overview](https://kingofdragonpass.blogspot.com/2011/02/architecture-overview.html) |
+| Six Ages: Ride Like the Wind | 2018 | King of Dragon Pass (successor) | 412 new scenes with labels that can be switched off for a time, odds that turn helpful scenes up in bad times, delayed scenes that are checked again when they are due, and larger tasks called ventures | Developer (partly before release) | [Retrospective, 2018](https://www.gamedeveloper.com/production/making-six-ages-for-ios-a-retrospective), [Scene Tags](https://blog.sixages.com/index.php/2016/05/28/scene-tags/), [No Kicking While Down](https://blog.sixages.com/index.php/2017/03/09/no-kicking-while-down/) |
+| Six Ages 2: Lights Going Out | 2023 | Six Ages: Ride Like the Wind (sequel) | Over 600 scenes. For one group of eight related scenes its designer counted 25 variables | Developer | [Gold Master, 2023](https://blog.sixages.com/index.php/2023/08/), [Not Branching, 2020](https://blog.sixages.com/index.php/2020/11/) |
+
+<!-- /lineage:king-of-dragon-pass -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

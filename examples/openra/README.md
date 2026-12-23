@@ -64,6 +64,19 @@ The steps describe the generator that the code calls "classic", which makes the 
 
 **What the sources don't say.** The code and its comments say what each pass does, but rarely why its numbers were chosen. No source found says how often generation fails, or whether players in the same match win equally often from each start. The announcement gives no detail about the method ([Playtest 20260222](https://www.openra.net/news/playtest-20260222/)). The generator for Tiberian Sun is in the code and in the changelog, but the news posts read for this page don't mention it, and its steps aren't described here ([TSMapGenerator.cs](https://github.com/OpenRA/OpenRA/blob/858393b16c9510b799ed183bdbea8d15aadd420f/OpenRA.Mods.Cnc/Traits/World/TSMapGenerator.cs), [OpenRA wiki, Changelog](https://raw.githubusercontent.com/wiki/OpenRA/OpenRA/Changelog.md)).
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:red-alert -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| Command & Conquer: Red Alert | 1996 | — | The first of this family, a strategy game with missions and maps made by people | Developer (of OpenRA); Wiki for the year | [OpenRA, About](https://www.openra.net/about/), [Wikipedia, Red Alert](https://en.wikipedia.org/wiki/Command_%26_Conquer%3A_Red_Alert) |
+| OpenRA | 2010 | Command & Conquer: Red Alert (rewrite) | An engine of its own that "recreates and modernizes" this game, Command & Conquer and Dune 2000. Since the playtest of 22 February 2026 it generates maps, with land, water, cliffs, roads, ore and start positions | Developer (website; source code) | [OpenRA, About](https://www.openra.net/about/), [Playtest 20260222](https://www.openra.net/news/playtest-20260222/), [first playtest tag, 2010](https://github.com/OpenRA/OpenRA/tree/playtest-20100413), [ClassicMapGenerator.cs](https://github.com/OpenRA/OpenRA/blob/858393b16c9510b799ed183bdbea8d15aadd420f/OpenRA.Mods.Common/Traits/World/ClassicMapGenerator.cs) |
+
+<!-- /lineage:red-alert -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

@@ -73,6 +73,19 @@ Steps 1 to 12 describe the first game, and steps 13 and 14 describe Audiosurf 2.
 
 **What no source says.** How long a stretch of music the smooth curve averages, how the frequency analysis skews it, and how it is normalised. How strong a spike must be to become a block, and how blocks get their lanes. What bends the track. What the special cases are. How Audiosurf 2 finds a "big moment". Whether the same file always gives the same track: one player of the first game reports a little variation when the stored track is deleted and made again ([Track generation and encoding, 2016](https://steamcommunity.com/app/235800/discussions/0/412448792367161988/)). The sources also disagree about chance: in 2008 Fitterer said that the game does "without relying on random generation" ([PC Games, 2008](https://www.pcgames.de/Audiosurf-Spiel-18404/Specials/Unser-Interview-mit-dem-Audiosurf-Schoepfer-Dylan-Fitterer-632002/2/)), while the note of 2020 calls the place of the corkscrews completely random until then ([Corkscrews and Widescreens!, 2020](https://steamcommunity.com/games/Audiosurf/announcements/detail/3965919631363712528)).
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:audiosurf -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| Audiosurf | 2008 | — | The first of this family: a song is measured before play and turned into a track by rules tuned by hand | Developer (interviews) | [Ars Technica, 2008](https://arstechnica.com/gaming/2008/03/catching-waveforms-audiosurf-creator-dylan-speaks/), [PC Games, 2008](https://www.pcgames.de/Audiosurf-Spiel-18404/Specials/Unser-Interview-mit-dem-Audiosurf-Schoepfer-Dylan-Fitterer-632002/2/) |
+| Audiosurf 2 | 2015 | Audiosurf (sequel) | A deeper analysis finds the big moments of a song and puts loops and powerups there, and scripts by players can read the finished track | Developer; Official data | [Audiosurf 2, site](http://audiosurf2.com/), [Skin guide, 2015](https://steamcommunity.com/sharedfiles/filedetails/?id=413812198) |
+
+<!-- /lineage:audiosurf -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

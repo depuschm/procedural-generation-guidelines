@@ -82,6 +82,18 @@ Where the planner comes from and where it went, as far as sources say.
 | [Middle-earth: Shadow of Mordor](../shadow-of-mordor/README.md) (Monolith, 2014) | Monolith "continued to grow their implementation of GOAP" up to Shadow of Mordor, and its design director named F.E.A.R. as an example of the studio's strength in AI that the game built on | Developer | [GDC Vault, 2015](https://gdcvault.com/play/1022019/Goal-Oriented-Action-Planning-Ten), [de Plater, postmortem, 2015](https://www.gamedeveloper.com/audio/postmortem-monolith-productions-i-middle-earth-shadow-of-mordor-i-) |
 | Other games with GOAP architectures | Orkin lists, among others, S.T.A.L.K.E.R.: Shadow of Chernobyl (2007), Fallout 3 (2008), Empire: Total War (2009), Just Cause 2 (2010) and Deus Ex: Human Revolution (2011); Crystal Dynamics uses GOAP in its Tomb Raider games. No source says what each took from F.E.A.R. | Developer | [Orkin, GOAP page](https://static.hlt.bme.hu/semantics/external/pages/C%C3%A9lvez%C3%A9relt_Tev%C3%A9kenys%C3%A9gtervez%C3%A9st%28GOAP%29/alumni.media.mit.edu/_jorkin/goap.html), [GDC Vault, 2015](https://gdcvault.com/play/1022019/Goal-Oriented-Action-Planning-Ten) |
 
+The same games as data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:fear -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| No One Lives Forever 2 | 2002 | — | The first of this family: characters that act on goals, each of about 25 goals with a plan built into it | Developer | [Orkin, 2003 draft](https://static.hlt.bme.hu/semantics/external/pages/C%C3%A9lvez%C3%A9relt_Tev%C3%A9kenys%C3%A9gtervez%C3%A9st%28GOAP%29/alumni.media.mit.edu/_jorkin/GOAP_draft_AIWisdom2_2003.pdf), [Orkin, 2006](https://pages.cs.wisc.edu/~dyer/cs540/handouts/gdc2006_orkin_jeff_fear.pdf) |
+| F.E.A.R. | 2005 | No One Lives Forever 2 (successor) | Takes the plans out of the goals: a search finds the actions that satisfy a goal, during play | Developer | [Orkin, 2006](https://pages.cs.wisc.edu/~dyer/cs540/handouts/gdc2006_orkin_jeff_fear.pdf) |
+| F.E.A.R. 2: Project Origin | 2009 | F.E.A.R. (sequel) | Still goals and a flat list of actions. New, as described before release: a system that sends enemies to cover positions chosen together, so that they flank the player | Developer (interview, 2008) | [Game Developer, F.E.A.R. 2 interview, 2008](https://www.gamedeveloper.com/design/the-technology-of-f-e-a-r-2-an-interview-on-engine-and-ai-development) |
+
+<!-- /lineage:fear -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

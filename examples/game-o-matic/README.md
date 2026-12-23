@@ -68,6 +68,19 @@ The demo below runs the same pipeline on maps, verbs, patterns, recipes and patc
 | The goals on the title screen | The generator, from the templates of the chosen win and lose recipes; the user writes the text shown at the end | Developer | [Treanor et al., 2012](https://www.pcgworkshop.com/archive/treanor2012gameomatic.pdf) |
 | Which of the generated games to keep | The user, by generating again until a game fits | Developer | [Treanor et al., FDG 2012](https://mtreanor.com/publications/treanor-micro-rhetorics.pdf) |
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:game-o-matic -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| Game-O-Matic | 2012 | — | The first of this family: small arcade games from a concept map of nouns and verbs, by laying hand-written recipes over it and keeping the combination with the best score | Developer | [Treanor et al., 2012](https://www.pcgworkshop.com/archive/treanor2012gameomatic.pdf), [Treanor, 2013](https://escholarship.org/content/qt1mn3x85g/qt1mn3x85g.pdf) |
+| The Game-O-Mat | 2021 | Game-O-Matic (influence) | "Heavily inspired by" Game-O-Matic, by the same author, on an engine with fewer and more general components that was written for a generator to manipulate | Developer | [Treanor, 2021](https://ceur-ws.org/Vol-3217/paper6.pdf) |
+
+<!-- /lineage:game-o-matic -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

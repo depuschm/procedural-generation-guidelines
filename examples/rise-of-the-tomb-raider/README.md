@@ -91,6 +91,19 @@ The snow is a separate system, made by other people, and it runs on the graphics
 
 The open sources don't say how a mark is stored, how a foot's shape becomes a dent, how the raised rim is worked out, or whether tracks fill up again. The talk's abstract lists the deformable snow of Batman: Arkham Origins among its references ([Michels et al., 2015](https://history.siggraph.org/wp-content/uploads/2022/10/2015-Talks-Michels_Labs-R_D-Rendering-Techniques-in-Rise-of-the-Tomb-Raider.pdf)).
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:rise-of-the-tomb-raider -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| Rise of the Tomb Raider | 2015 | — | The first of this family: percussion for fights, generated during play from rules that a tool took from music written as an example | Developer | [GDC Vault, 2016](https://www.gdcvault.com/play/1023215/Real-time-Procedural-Percussion-Scoring), [Tahouri, 2015](https://www.musicoftombraider.com/2015/11/interview-with-bobby-tahouri-rottr-composer.html) |
+| Marvel's Avengers | 2020 | Rise of the Tomb Raider (based on) | A later version of the same percussion system, with control over range, energy and onset that keeps the drums out of the way of other sounds | Developer | [Walden, 2020](https://www.asoundeffect.com/marvels-avengers-game-audio/), [Intelligent Music Systems](https://www.intelligentmusicsystems.com/) |
+
+<!-- /lineage:rise-of-the-tomb-raider -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

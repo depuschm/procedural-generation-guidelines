@@ -62,6 +62,21 @@ What the sources don't say: none found gives the formula that combines the adver
 
 </div>
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:simant -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| SimAnt | 1991 | — | The first of this family: ants that follow trails of scent, the model for the first people of The Sims | Developer (interview) | [Donovan, 2011](https://www.gamedeveloper.com/business/the-replay-interviews-will-wright) |
+| The Sims | 2000 | SimAnt (influence) | The objects advertise which needs their actions satisfy, and a Sim chooses among them, so that new objects can be added without the Sims knowing them | Developer (interviews, notes) | [Donovan, 2011](https://www.gamedeveloper.com/business/the-replay-interviews-will-wright), [Forbus and Wright, 2001](https://qrg.northwestern.edu/papers/Files/Programming_Objects_in_The_Sims.pdf), [Engadget, 2010](https://www.engadget.com/2010-11-08-will-wright-explains-what-the-sims-and-an-ant-colony-have-in-com.html) |
+| The Sims 2 | 2004 | The Sims (sequel) | Story trees: very short pieces of story, matched against what happens and scored by the character's personality and the player's interests | Developer (a talk, in another researcher's notes) | [Nelson, 2006](https://www.kmjn.org/notes/sims2_ai.html) |
+| The Sims 3 | 2009 | The Sims 2 (sequel) | Designers write hundreds of social interactions and thousands of rules as data, and characters have traits that the scripts of any object can react to | Developer | [GDC Vault, 2010](https://gdcvault.com/play/1012294/Modeling-Individual-Personalities-in-The), [Brown, SimsCommunity, 2026](https://simscommunity.info/2026/01/20/sims-3-facts-sims-4-development-ama/) |
+
+<!-- /lineage:simant -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

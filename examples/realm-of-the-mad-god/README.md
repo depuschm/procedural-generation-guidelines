@@ -53,6 +53,21 @@ In short, the game kept the parts that encode gameplay, the island, the elevatio
 
 </div>
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:mapgen -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| mapgen1 | 2010 | — | The first of this family: height and moisture from Perlin noise, for the first version of Realm of the Mad God; the team picked one map by eye | Developer | [Simple map generation](https://simblob.blogspot.com/2010/01/simple-map-generation.html), [Making maps with noise functions](https://www.redblobgames.com/maps/terrain-from-noise/) |
+| mapgen2 (Realm of the Mad God) | 2010 | mapgen1 (successor) | Voronoi polygons in place of a grid, noise only for the coast, height from the distance to the coast, then rivers, moisture and biomes. The game used its maps from 2010 to 2024 | Developer | [Polygonal Map Generation for Games](https://theory.stanford.edu/~amitp/game-programming/polygon-map-generation/), [RotMG map seeds](https://www.redblobgames.com/blog/2025-11-07-rotmg-seeds/) |
+| mapgen2 (HTML5) | 2017 | mapgen2 (Realm of the Mad God) (rewrite) | Much faster, with some features dropped and others added, such as temperature by latitude | Developer | [Polygonal Map Generation, HTML5 version](https://simblob.blogspot.com/2017/09/mapgen2-html5.html) |
+| mapgen4 | 2018 | mapgen2 (Realm of the Mad God) (successor) | Height from noise and from what the user paints, and wind, evaporation and rain that decide biomes and rivers, so that a river can cross a desert | Developer | [Mapgen4](https://www.redblobgames.com/maps/mapgen4/), [Mapgen4: rainfall](https://simblob.blogspot.com/2018/09/mapgen4-rainfall.html) |
+
+<!-- /lineage:mapgen -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

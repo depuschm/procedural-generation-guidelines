@@ -85,6 +85,20 @@ The demo's last step repeats the paper's three set-ups on its own generator and 
 
 </div>
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:canabalt -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| [Canabalt](../canabalt/README.md) | 2009 | — | One of two sources of this family: an endless run over buildings, each worked out from the speed of the runner and the building before it | Developer (source code) | [PlayState.hx](https://raw.githubusercontent.com/ninjamuffin99/canabalt-hf/a1f44cc39275474b644cea63b30a553c71f235fc/source/PlayState.hx) |
+| Launchpad | 2009 | — | The other source of this family, a research project: first a rhythm of actions, then the geometry that asks for it | Developer (paper) | [Smith et al., FDG 2009](https://expressiveintelligence.github.io/papers/smith-fdg-09.pdf) |
+| Sure Footing | 2018 | Canabalt, Launchpad (influence) | Launchpad's two steps with a budget for each: a grammar writes a sprint as a row of actions, then a search picks a piece of level for every action. From Canabalt comes the direction of play | Developer | [Thompson, 2018](https://www.gamedeveloper.com/design/keep-running-procedural-level-generation-in-sure-footing), [Dewsbury et al., 2016](https://pcgworkshop.com/archive/dewsbury2016scalable.pdf) |
+
+<!-- /lineage:canabalt -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

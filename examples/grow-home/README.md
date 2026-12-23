@@ -62,6 +62,19 @@ The islands seem to be made by people. Willans writes about the level design of 
 
 What the sources found don't say: how far ahead a foot is placed, or how the system reads the ground there; how stiff the springs are; whether the legs and arms use inverse kinematics, which finds the joint angles that bring a hand or foot to a target; whether Unity's own physics engine moves the body; what counts as a safe jump; how a hand finds its grip; how the shoot's shape is turned into a mesh; and whether the curves of a released shoot are random ([Wiltshire, 2016](https://www.rockpapershotgun.com/how-grow-home-uses-maths-to-generate-a-personality), [Willans, 2015](https://www.gamedeveloper.com/design/game-design-deep-dive-the-plant-growing-mechanics-of-ubisoft-s-i-grow-home-i-)).
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:grow-home -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| Grow Home | 2015 | — | The first of this family: a robot whose climbing is worked out by physics, and a plant whose shoots the player steers | Developer; Analysis | [Wiltshire, 2016](https://www.rockpapershotgun.com/how-grow-home-uses-maths-to-generate-a-personality), [Willans, 2015](https://www.gamedeveloper.com/design/game-design-deep-dive-the-plant-growing-mechanics-of-ubisoft-s-i-grow-home-i-) |
+| Grow Up | 2016 | Grow Home (sequel) | Movement stayed almost the same. The planet was built with tools that generate geometry, together with the work of a level designer, and 24 plants can be grown anywhere | Developer (interviews) | [Wiltshire, 2016](https://www.rockpapershotgun.com/how-grow-home-uses-maths-to-generate-a-personality), [Kerr, 2016](https://www.gamedeveloper.com/design/q-a-implementing-and-balancing-traversal-mechanics-in-i-grow-up-i-), [Couvela and Scullion, 2016](https://www.gamatomic.com/interviews/10403/grow-up) |
+
+<!-- /lineage:grow-home -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

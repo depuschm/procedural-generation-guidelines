@@ -98,6 +98,20 @@ Halo 2 already let designers move squads around a battlefield. This table compar
 | Why the change? | Halo 3 was to have larger encounters, more characters, more open spaces and more ways to attack | "Let the system figure out who should perform them" | Developer | [Isla, GDC 2008](https://web.cs.wpi.edu/~rich/courses/imgd4000-d09/lectures/halo3.pdf) |
 | What does it cost? | The designer has to foresee the changes (our reading) | "less direct control". Designers need training, the link with the scripts was sometimes awkward, and joining the fronts of allies and enemies was complicated. A squad was also not always the right unit: one character with a sniper rifle can't take a sniper's task alone | Developer (slides 49 and 50) | [Isla, GDC 2008](https://web.cs.wpi.edu/~rich/courses/imgd4000-d09/lectures/halo3.pdf) |
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:halo -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| Halo: Combat Evolved | 2001 | — | The first of this family: characters grouped into encounters, whose state decides which firing positions are open, each with knowledge of its own | Developer | [Butcher and Griesemer, GDC 2002](https://halo.bungie.org/misc/gdc.2002.haloai/talk.html) |
+| Halo 2 | 2004 | Halo: Combat Evolved (sequel) | Behaviour trees with tags, impulses and entries that events add, and encounters split into squads, areas and orders | Developer | [Isla, GDC 2005](https://www.gamedeveloper.com/programming/gdc-2005-proceeding-handling-complexity-in-the-i-halo-2-i-ai) |
+| Halo 3 | 2007 | Halo 2 (sequel) | Trees of tasks replace the state machines that designers wrote for a fight | Developer | [Isla, GDC 2008](https://web.cs.wpi.edu/~rich/courses/imgd4000-d09/lectures/halo3.pdf) |
+
+<!-- /lineage:halo -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

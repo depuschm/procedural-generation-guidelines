@@ -69,6 +69,20 @@ The demo below runs the same steps on a garden of its own, with springs, fields,
 | Which features count as harder | The developers, through the weights of four features | Developer | [Butler et al., 2015](https://adamsmith.as/papers/pn1061-butlerA.pdf) |
 | The next puzzle | The progression, from the player's completed and failed puzzles | Developer | [Butler et al., 2015](https://adamsmith.as/papers/pn1061-butlerA.pdf) |
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:refraction -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| Refraction | 2010 | — | The first of this family, a puzzle game about fractions, without generation: 61 puzzles made by hand | Developer | [Butler et al., 2015](https://adamsmith.as/papers/pn1061-butlerA.pdf), [Kongregate, Refraction](https://www.kongregate.com/en/games/gamescience/refraction) |
+| Infinite Refraction | 2015 | Refraction (based on) | A library of generated puzzles without shortcuts, put in order by a model of the player whose target follows recent wins and losses | Developer | [Butler et al., 2015](https://adamsmith.as/papers/pn1061-butlerA.pdf) |
+| Refraction 2 | 2015 | Refraction (sequel) | The generator that rules out shortcuts was first written for this game, as research; no source found says whether its puzzles are generated | Developer (paper, 2013); Official data | [Smith, Butler and Popović, 2013](https://adamsmith.as/papers/fdg2013_shortcuts.pdf), [UW CSE News, 2015](https://news.cs.washington.edu/2015/01/21/uw-cses-center-for-game-science-releases-refraction-2-for-ipad/) |
+
+<!-- /lineage:refraction -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

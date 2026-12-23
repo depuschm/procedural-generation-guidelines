@@ -70,6 +70,19 @@ The demo below follows the postmortem's Common Tone Chord Network with pools, sc
 
 What the sources found don't say: how the city places its houses and buildings, or how fast they appear; the tempo, and whether the music's clock is tied to the game's hours as in Mini Metro; how the number of active requests is turned into the music's intensity; which instructions choose the pitch and rhythm of each colour group's sequence; whether the "nighttime" and the day and night buckets of the postmortem mean night mode or a time of day in the game; what the Euclidean gates do in this code; whether the music's random choices are seeded, so that a recorded game or a daily challenge sounds the same each time; and whether the Apple Arcade, Steam and Switch versions differ in sound ([Vreeland, Postmortem](https://disasterpeace.com/blog/mini-motorways.postmortem), [Couture, Game Developer](https://www.gamedeveloper.com/design/turning-road-noise-into-music-mini-motorways)).
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:mini-metro -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| [Mini Metro](../mini-metro/README.md) | 2015 | — | The first of this family: the music comes from the traffic, with the vehicles as its players, in a tightly coupled system that works with at most seven lines | Developer | [Vreeland, Postmortem](https://disasterpeace.com/blog/mini-motorways.postmortem) |
+| Mini Motorways | 2019 | Mini Metro (sequel) | Runs on the same audio engine and reuses many of its sounds, but the music follows how many cars the buildings ask for, with one sequence for each group of a colour, and pulses can come at uneven times | Developer | [Vreeland, Postmortem](https://disasterpeace.com/blog/mini-motorways.postmortem), [Couture, Game Developer](https://www.gamedeveloper.com/design/turning-road-noise-into-music-mini-motorways) |
+
+<!-- /lineage:mini-metro -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

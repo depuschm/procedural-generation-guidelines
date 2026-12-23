@@ -71,6 +71,19 @@ The steps describe the games of 1995 to 1998, unless a row says otherwise. The o
 
 **What the sources don't say.** No source found describes a seed or where the random numbers come from. None gives the size of the network of poses, the strength of a reward, or the limits on the randomness. None says how a pet's tastes, spots and colours are picked. Fulop says that the studio had a patent on the body made of spheres ([Donovan and Fulop, 2011](https://www.gamedeveloper.com/business/the-replay-interviews-rob-fulop)), but searches for this page didn't find it, and no source found describes how the spheres are joined on the screen. The largest gap is genetics. No usable source was found that explains how looks or character pass from parents to young. The guides found that go into it rest on the game's own files, so they aren't used here.
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:petz -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| Petz (Dogz) | 1995 | — | The first of this family: pets that choose goals by their personality and mood, and grow fond of the user or afraid | Developer | [Frank, Stern and Resner, AAAI 1997](https://cdn.aaai.org/Symposia/Fall/1997/FS-97-02/FS97-02-010.pdf) |
+| Babyz | 1999 | Petz (Dogz) (successor) | As described before release: each goal works out how important it is now, only the most important one runs, and a table keeps how each baby feels about the user, the others and things | Developer (before release) | [Stern, Virtual Babyz, 1999](https://cdn.aaai.org/Symposia/Fall/1999/FS-99-01/FS99-01-009.pdf) |
+
+<!-- /lineage:petz -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

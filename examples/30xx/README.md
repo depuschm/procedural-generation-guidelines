@@ -70,6 +70,19 @@ The sources leave a good deal open:
 - `6` How 20XX tells that two chunks are similar, and whether 30XX has the same check or keeps its Gammas out of chunks with a lot of platforming ([20XX notes for 0.967b](https://steamcommunity.com/games/322110/announcements/detail/541952653228269472), [20XX notes for 0.971b](https://steamcommunity.com/games/322110/announcements/detail/514936124356142928)).
 - `6` Whether the game checks that a level can be finished. No note describes such a test. For players' chunks, a player writes that the maker has to complete a chunk before it can be uploaded (Observed: a forum post; [notes for 0.17.0](https://steamcommunity.com/games/1029210/announcements/detail/3011193830023056655), [Steam forum, Community Chunks, 2021](https://steamcommunity.com/app/1029210/discussions/0/3093383255714895511/)).
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:20xx -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| 20XX | 2017 | — | The first of this family: hand-made chunks in a row with a boss at the end, a choice between portals to the next level, and seeds of up to 13 letters and digits that players can share | Developer (interview; patch notes) | [20XX notes for 0.960b](https://steamcommunity.com/games/322110/announcements/detail/825670536972500341), [20XX notes for 0.70b](https://steamcommunity.com/games/322110/announcements/detail/169227771204410754), [Steam, 20XX](https://store.steampowered.com/app/322110/20XX/) |
+| 30XX | 2023 | 20XX (sequel) | A level editor with a difficulty rating for every chunk, and since version 0.43 (2022, marked as experimental) a plan that lets the difficulties of a whole level rise, where each chunk had drawn its own before | Developer (patch notes) | [Notes for 0.43](https://steamcommunity.com/games/1029210/announcements/detail/3273577972909480951), [Steam, 30XX](https://store.steampowered.com/app/1029210/30XX/) |
+
+<!-- /lineage:20xx -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

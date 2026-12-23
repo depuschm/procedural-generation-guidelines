@@ -100,6 +100,19 @@ The demo shows steps of this kind on a small pushing game of its own: rules note
 
 **What the sources don't say.** The papers don't name the levels that the evolver compares a draft with, or their number. They don't say how often and where it changes a block, how long a run takes, or how a slider becomes a rating. They don't say whether all 262,144 combinations can exist. Neither study had a group that worked without the helpers, so neither shows that the map made the levels more varied. The authors of version 1 say as much: "We can't guarantee that this high coverage was due to the system provided goals" ([Charity et al., 2020](https://arxiv.org/abs/2003.14294)). The addresses that the papers give for the two versions didn't open when this page was written, on 23 December 2026.
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:talakat -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| [Talakat](../talakat/README.md) | 2018 | — | The first of this family, a research project: fights against bosses that shoot patterns, bred in a map of different kinds of level with two groups in every cell, those that work and those that break a rule | Developer | [Khalifa et al., 2018](https://arxiv.org/abs/1806.04718) |
+| Baba is Y'all | 2020 | Talakat (influence) | Takes over the map with two groups of levels in each cell. Here people and a program fill it together, and nothing that hasn't been solved gets in | Developer | [Charity et al., 2020](https://arxiv.org/abs/2003.14294) |
+
+<!-- /lineage:talakat -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

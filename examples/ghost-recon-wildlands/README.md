@@ -65,6 +65,19 @@ Compared with Horizon Zero Dawn: Guerrilla's game, also presented at GDC 2017, p
 
 What the sources found don't say: how points are scattered inside a mask (the rules give a density and a minimum distance, not the algorithm); how child plants of the cascade are placed around their parent; how the delete threshold between combined rules works; what "encasement" measures; whether the grass system runs during play or is baked like the rest; how the 11 biomes are mapped onto the world; and which exclusions happen inside the tools through their implicit inputs and which in the daily pass, since the slides name both ([Werle and Martinez](https://666uille.wordpress.com/wp-content/uploads/2017/03/gdc2017_ghostreconwildlands_terrainandtechnologytools-onlinevideos1.pdf), [Cleda, 80 Level](https://80.lv/articles/vegetation-generation-in-ghost-recon-wildlands)). The numbers also differ between sources: the talk gives over 600 km of roads, Polygon over 800 km before release; Polygon's five million trees and two million bushes and rocks don't match the 4,817,001 entities on the level-of-detail slide or the 12 million instances of all kinds; and Wikipedia's gameplay section counts nine types of terrain where the developers count 11 biomes ([Werle and Martinez](https://666uille.wordpress.com/wp-content/uploads/2017/03/gdc2017_ghostreconwildlands_terrainandtechnologytools-onlinevideos1.pdf), [Hall, Polygon](https://www.polygon.com/features/2016/12/9/13881762/ghost-recon-wildlands-setting-bolivia-map/), [Wikipedia, Ghost Recon Wildlands](https://en.wikipedia.org/wiki/Tom_Clancy%27s_Ghost_Recon_Wildlands)).
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:ghost-recon -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| Ghost Recon: Future Soldier | 2012 | — | The first of this family in the sources: the team's first tools of its own in Houdini, for poles and wires, then for shaping the ground and carving roads | Developer; Wiki for the year | [Martinez and Delassus, 80 Level](https://80.lv/articles/procedural-technology-in-ghost-recon-wildlands), [Wikipedia, Ghost Recon: Future Soldier](https://en.wikipedia.org/wiki/Tom_Clancy%27s_Ghost_Recon:_Future_Soldier) |
+| Ghost Recon Wildlands | 2017 | Ghost Recon: Future Soldier (successor) | A set of tools for a whole country, which places roads, villages, fields and plants from rules, with people working over the result | Developer | [Werle and Martinez](https://666uille.wordpress.com/wp-content/uploads/2017/03/gdc2017_ghostreconwildlands_terrainandtechnologytools-onlinevideos1.pdf), [Martinez and Delassus, 80 Level](https://80.lv/articles/procedural-technology-in-ghost-recon-wildlands) |
+
+<!-- /lineage:ghost-recon -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

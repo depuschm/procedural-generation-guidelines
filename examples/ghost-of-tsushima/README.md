@@ -90,6 +90,19 @@ Cloth reads the same wind, and some crowds of soldiers in the distance are parti
 
 What the sources found don't say: how far apart the points of the grid are, or how many blades a tile holds; how the random offset of a blade stays the same from one frame to the next; the distances at which the versions of a blade change; the scale and speed of the noise; whether artists paint the maps of grass type and height or rules make them; how the growth masks become the biome map; and what the rules for trees look like ([Wohllaib, GDC 2021](https://www.youtube.com/watch?v=Ibe1JBF5i5Y), [Rockenbeck, GDC 2021](https://www.youtube.com/watch?v=d61_o4CGQd8), [Vainio, 2021](https://blog.playstation.com/2021/01/12/how-stunning-visual-effects-bring-ghost-of-tsushima-to-life/), [Pohlmann, GDC 2021, abstract](https://gdcvault.com/play/1027352/Samurai-Landscapes-Building-and-Rendering)).
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:ghost-of-tsushima -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| Ghost of Tsushima | 2020 | — | The first of this family: every blade of grass is made on the graphics card in each frame, from a jittered grid and maps, and all plants move in the wind | Developer | [Wohllaib, GDC 2021](https://www.youtube.com/watch?v=Ibe1JBF5i5Y), [Rockenbeck, GDC 2021](https://www.youtube.com/watch?v=d61_o4CGQd8) |
+| Ghost of Yōtei | 2025 | Ghost of Tsushima (sequel) | Twice as many items from the system on the graphics card, and a buffer of weapon strokes that plants read, so that most of them can be cut | Developer | [Bentley, 2025](https://blog.playstation.com/2025/10/23/ghost-of-yotei-tech-deep-dive/) |
+
+<!-- /lineage:ghost-of-tsushima -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

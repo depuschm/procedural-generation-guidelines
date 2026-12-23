@@ -6938,6 +6938,20 @@ These sites answer scripted requests with a bot check, so CI's link checks skip 
 | https://steamcommunity.com/games/312200/announcements/detail/712278712419092707 | curl on 2026-12-23: HTTP 200, no redirect; "less branching paths and farming" | Versions | examples/chasm/README.md |
 | https://steamcommunity.com/games/312200/announcements/detail/3684558705426389752 | curl on 2026-12-23: HTTP 200, no redirect; "I was burned out on both fantasy and procedural generation" | Lesson on variety | examples/chasm/README.md |
 | https://steamcommunity.com/games/312200/announcements/detail/4173227802695673417 | curl on 2026-12-23: HTTP 200, no redirect; "eschewing procedural generation in favor of a single, intricately-designed world" | Lesson on variety | examples/chasm/README.md |
+| https://en.wikipedia.org/wiki/The_Legend_of_Zelda_%28video_game%29 | curl on 2026-12-23: HTTP 200, no redirect; confirms the year: first release 21 February 1986 | The year in the family table | examples/the-binding-of-isaac/README.md |
+| https://en.wikipedia.org/wiki/Super_Mario_Bros. | curl on 2026-12-23: HTTP 200, no redirect; confirms the year: first release 13 September 1985 | The year in the family table | examples/infinite-mario-bros/README.md |
+| https://en.wikipedia.org/wiki/Sokoban | curl on 2026-12-23: HTTP 200, no redirect; confirms the year: created in 1981, first release 1982 | The year in the family table | examples/boxoban/README.md |
+| https://en.wikipedia.org/wiki/Command_%26_Conquer%3A_Red_Alert | curl on 2026-12-23: HTTP 200, no redirect; confirms the year: release in 1996 | The year in the family table | examples/openra/README.md |
+| https://en.wikipedia.org/wiki/Space_Station_13 | curl on 2026-12-23: HTTP 200, no redirect; confirms the year: release in February 2003 on BYOND | The year in the family table | examples/space-station-14/README.md |
+| https://en.wikipedia.org/wiki/Microsoft_Flight_Simulator_X | curl on 2026-12-23: HTTP 200, no redirect; confirms the year: release in October 2006 | The year in the family table | examples/microsoft-flight-simulator/README.md |
+| https://en.wikipedia.org/wiki/Mercenary_%28video_game%29 | curl on 2026-12-23: HTTP 200, no redirect; confirms the year: Damocles, also called Mercenary II, 1990 | The year in the family table | examples/noctis/README.md |
+| https://en.wikipedia.org/wiki/Falling-sand_game | curl on 2026-12-23: HTTP 200, no redirect; confirms the year: Powder Game, 2007 | The year in the family table | examples/sandspiel/README.md |
+| https://en.wikipedia.org/wiki/Tom_Clancy%27s_Ghost_Recon:_Future_Soldier | curl on 2026-12-23: HTTP 200, no redirect; confirms the year: release in May and June 2012 | The year in the family table | examples/ghost-recon-wildlands/README.md |
+| https://creatures.wiki/Creatures_2 | curl on 2026-12-23: HTTP 200, no redirect; confirms the year: release in August 1998 | The year in the family table | examples/creatures/README.md |
+| https://github.com/LLCoolDave/ALttPEntranceRandomizer/blob/master/README.md | raw.githubusercontent.com on 2026-12-23: file present; an entrance and item randomizer for A Link to the Past | First game of the family | examples/oot-randomizer/README.md |
+| https://github.com/LLCoolDave/ALttPEntranceRandomizer/blob/master/LICENSE | raw.githubusercontent.com on 2026-12-23: file present; MIT, copyright 2017 LLCoolDave | The year in the family table | examples/oot-randomizer/README.md |
+| https://github.com/OpenRA/OpenRA/tree/playtest-20100413 | git ls-remote on 2026-12-23: the tag exists, the earliest of the playtest tags | The year in the family table | examples/openra/README.md |
+| https://github.com/freeorion/freeorion/tree/v0.1 | git clone of the tag v0.1 on 2026-12-23: last commit 2004-03-06 | The year in the family table | examples/freeorion/README.md |
 
 ## Only partly checked
 

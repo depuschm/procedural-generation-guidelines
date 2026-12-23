@@ -62,6 +62,20 @@ Andersson names the drawbacks too: computing the texturing in shaders costs more
 
 What the sources found don't say: the rules of each material in the shipped maps, how many materials a level used (one figure in the notes shows about 15), which hash and random generator the undergrowth uses, how the heightfields of Bad Company were made, and how Battlefield 3 places and seeds the objects inside a decoration payload.
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:battlefield -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| Battlefield 2 | 2005 | — | The first of this family in the sources: painted masks blend up to six textures on each patch of ground, and undergrowth comes from maps of its own | Developer | [Andersson, course notes](https://www.advances.realtimerendering.com/s2007/Andersson-TerrainRendering%28Siggraph07%29-CourseNotes.pdf) |
+| Battlefield: Bad Company | 2008 | Battlefield 2 (successor) | Each material works out its own mask from the height, the slope and the direction of the ground, with paint and craters on top, and the undergrowth follows the same masks | Developer (2007, before release) | [Andersson, course notes](https://www.advances.realtimerendering.com/s2007/Andersson-TerrainRendering%28Siggraph07%29-CourseNotes.pdf) |
+| Battlefield 3 | 2011 | Battlefield: Bad Company (successor) | The blended ground is kept in a virtual texture that is filled as needed, with decals, streaming, and trees, rocks and grass from the same data | Developer | [Widmark, slides](https://media.contentapi.ea.com/content/dam/eacom/frostbite/files/gdc12-terrain-in-battlefield3.pdf) |
+
+<!-- /lineage:battlefield -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

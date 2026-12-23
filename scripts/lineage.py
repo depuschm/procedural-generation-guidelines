@@ -107,7 +107,7 @@ def tree(rows):
     """The whole tree as a Mermaid flowchart: one box per family, an arrow from each game to its descendants."""
     lines = ["```mermaid", "flowchart LR"]
     for family, first in family_names(rows).items():
-        lines.append(f'  subgraph f_{node(family)[2:]} ["{first}\'s family"]')
+        lines.append(f'  subgraph f_{node(family)[2:]} ["Family of {first}"]')
         for row in sorted((r for r in rows if r["family"] == family), key=lambda r: (r["year"], r["game"])):
             lines.append(f'    {node(row["id"])}["{row["game"].replace(chr(34), "#quot;")}<br/>{row["year"]}"]')
         lines.append("  end")
@@ -126,6 +126,11 @@ def slug(heading):
     return re.sub(r"[^\w\s-]", "", heading.lower()).strip().replace(" ", "-")
 
 
+def page_title(text):
+    """The page's name: its first heading, without what follows a colon."""
+    return re.search(r"^# (.+)$", text, re.M).group(1).split(": ")[0].strip()
+
+
 def families_table(rows, page):
     """A table of the families: how many games, which years, and the page that shows the family's table."""
     shown = {}
@@ -134,14 +139,18 @@ def families_table(rows, page):
         for match in MARKERS.finditer(text):
             headings = re.findall(r"^## (.+)$", text[:match.start()], re.M)
             target = Path(os.path.relpath(path, (ROOT / page).parent)).as_posix()
-            shown.setdefault(match.group(2), f"[{headings[-1]}]({target}#{slug(headings[-1])})" if headings
-                             else f"[{target}]({target})")
-    lines = ["| Family | Games | Years | Table |", "| --- | --- | --- | --- |"]
+            title = page_title(text)
+            shown.setdefault(match.group(2), {})[path.relative_to(ROOT).as_posix()] = (
+                f"[{title}]({target}#{slug(headings[-1])})" if headings else f"[{title}]({target})")
+    lines = ["| Family of | Games | Years | Table |", "| --- | --- | --- | --- |"]
     for family, first in family_names(rows).items():
         members = [r for r in rows if r["family"] == family]
         years = sorted(r["year"] for r in members)
-        where = shown.get(family, "no table yet")
-        lines.append(f"| {first}'s family | {len(members)} | {years[0]} to {years[-1]} | {where} |")
+        tables = shown.get(family, {})  # link the page of the oldest game that shows the table
+        oldest = next((r["page"] for r in sorted(members, key=lambda r: r["year"]) if r["page"] in tables), None)
+        where = tables[oldest] if oldest else next(iter(tables.values()), "no table yet")
+        span = years[0] if years[0] == years[-1] else f"{years[0]} to {years[-1]}"
+        lines.append(f"| {first} | {len(members)} | {span} | {where} |")
     return "\n".join(lines) + "\n"
 
 

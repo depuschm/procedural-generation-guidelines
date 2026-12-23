@@ -95,6 +95,20 @@ This page found no simulation of the air in the Studio's code.
 
 **What the sources don't say.** No source found explains how the numbers were chosen, such as the thresholds for the wind or the 19% for plants. Bittker's post gives reasons for the data format, the stamp and the small interface, but describes only the rule for sand. No comment says whether the scan that never turns round is meant that way. This page found no paper on Sandspiel Studio, no date for its release after the beta, and nothing on how many of the shared pictures go back to another player's.
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:powder-game -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| Powder Game | 2007 | — | The first of this family: falling sand and other materials, with a wind that carries them | Developer (website); Wiki for the year | [Powder Game](https://dan-ball.jp/en/javagame/dust/), [Wikipedia, Falling-sand game](https://en.wikipedia.org/wiki/Falling-sand_game) |
+| Sandspiel | 2018 | Powder Game (influence) | A grid of cells joined to a simulation of moving air, whose wind each element resists by a threshold of its own, and saved pictures that others can load and carry on | Developer | [info.js](https://github.com/MaxBittker/sandspiel/blob/9936e06b07a583aedfba9589c0cead2917f405fb/js/components/info.js), [Bittker, Making Sandspiel](https://maxbittker.com/making-sandspiel/) |
+| Sandspiel Studio | 2022 | Sandspiel (successor) | Players write the rules of the elements themselves, from blocks that snap together. No simulation of the air was found in its code | Developer | [Studio README](https://github.com/MaxBittker/sandspiel-studio/blob/f48878eb9a733678d5e63c96b59065500fd752d3/README.md) |
+
+<!-- /lineage:powder-game -->
+
 ## Versions
 
 The game has no version numbers. The table gives dates from the post and from the public repository.

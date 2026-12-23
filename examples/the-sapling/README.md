@@ -67,6 +67,19 @@ Further measures keep the walking cheap. Since 9.32 the game doesn't look up the
 
 The sources leave some things open. They don't say how a fight is decided, how likely most kinds of mutation are, how large a group must be to become a species, or how the new planet generator shapes its land. For the music, they don't name the scale, or say how often fragments change and whether there are pauses. Five of the developer's videos have no captions that could be read for this page, among them the ones of 2021 on walking, on eggs and hunters, and on the hidden melody.
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:spore -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| [Spore](../spore/README.md) | 2008 | — | The first of this family: players design creatures from parts, and the game works out their skin and movement; planets come from seeds and scripts | Developer | [Hecker et al., 2008](https://doi.org/10.1145/1360612.1360626), [Choy et al., Rigblocks](https://www.cs.cmu.edu/~ajw/s2007/0248-Rigblocks.pdf) |
+| The Sapling | 2019 | Spore (influence) | Stoop followed Spore closely from 2005 and made the simulation that Spore had not become. In place of stages of play: one ecosystem in which random changes at birth make new species, and species appear and die out during play | Developer | [Stoop, release article (2019)](https://thesaplinggame.com/devlogs/release.html), [press kit](https://thesaplinggame.com/press/sheet.html) |
+
+<!-- /lineage:spore -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

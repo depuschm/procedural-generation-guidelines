@@ -600,30 +600,25 @@ def score_chips(text):
 
 
 FAMILY_TREE_JS = """// Draw the families of games (examples/families.md) as a Mermaid diagram with links: every game with
-// a page of its own opens it, and buttons show one family at a time. The build replaces the page's
-// plain diagram with the data (data-tree); the plain diagram stays as a fallback until this one is drawn.
+// a page of its own opens it, and two lists choose a family, by its first game or by any game in it.
+// The build replaces the page's plain diagram with the data (data-tree).
 (function () {
   var MERMAID = "https://unpkg.com/mermaid@12/dist/mermaid.min.js";
   var counter = 0;
   function theme() {
     return document.body.getAttribute("data-md-color-scheme") === "slate" ? "dark" : "neutral";
   }
-  function withMermaid(done) {
+  function withMermaid(done, failed) {
     if (window.mermaid && window.mermaid.render) return done(window.mermaid);
-    var waited = 0;
-    var timer = setInterval(function () {
-      waited += 200;
-      if (window.mermaid && window.mermaid.render) { clearInterval(timer); done(window.mermaid); }
-      else if (waited === 3000) {
-        var script = document.createElement("script");
-        script.src = MERMAID;
-        document.head.appendChild(script);
-      } else if (waited > 20000) clearInterval(timer);
-    }, 200);
+    var script = document.createElement("script");
+    script.src = MERMAID;
+    script.onload = function () { done(window.mermaid); };
+    script.onerror = failed;
+    document.head.appendChild(script);
   }
   function text(value) { return String(value).replace(/"/g, "#quot;"); }
   function node(id) { return "g_" + id.replace(/[^a-z0-9]/g, "_"); }
-  function source(data, family) {
+  function source(data, family, narrow) {
     var shown = {};
     data.games.forEach(function (game) { if (!family || game.family === family) shown[game.id] = "own"; });
     if (family) data.games.forEach(function (game) {
@@ -631,11 +626,11 @@ FAMILY_TREE_JS = """// Draw the families of games (examples/families.md) as a Me
         if (!shown[parent[0]]) shown[parent[0]] = "other";
       });
     });
-    var lines = ["flowchart LR"];
+    var lines = [narrow ? "flowchart TB" : "flowchart LR"];
     data.families.forEach(function (group) {
       var members = data.games.filter(function (game) { return shown[game.id] && game.family === group.id; });
       if (!members.length) return;
-      lines.push("  subgraph f_" + node(group.id) + ' ["' + text(group.name) + '\\'s family"]');
+      lines.push("  subgraph f_" + node(group.id) + ' ["Family of ' + text(group.name) + '"]');
       members.forEach(function (game) {
         lines.push("    " + node(game.id) + '["' + text(game.game) + "<br/>" + game.year + '"]');
       });
@@ -660,38 +655,52 @@ FAMILY_TREE_JS = """// Draw the families of games (examples/families.md) as a Me
     return lines.join("\\n");
   }
   function draw(box) {
+    var view = box.querySelector(".pgg-tree-view"), turn = ++counter;
+    box.dataset.turn = turn;
+    function failed() { view.textContent = "The drawing can't be loaded. The table below lists the same families."; }
     withMermaid(function (mermaid) {
-      mermaid.initialize({ startOnLoad: false, securityLevel: "loose", theme: theme() });
-      var view = box.querySelector(".pgg-tree-view");
-      mermaid.render("pgg-tree-" + (++counter), source(box.treeData, box.dataset.family || "")).then(function (result) {
+      mermaid.initialize({ startOnLoad: false, securityLevel: "loose", theme: theme(), maxTextSize: 200000, maxEdges: 2000 });
+      mermaid.render("pgg-tree-" + turn, source(box.treeData, box.dataset.family, view.clientWidth < 600)).then(function (result) {
+        if (box.dataset.turn !== String(turn)) return;  // another family was chosen in the meantime
         view.innerHTML = result.svg;
         if (result.bindFunctions) result.bindFunctions(view);
-        var fallback = box.nextElementSibling;
-        if (fallback && fallback.classList.contains("pgg-tree-fallback")) fallback.hidden = true;
-      }).catch(function () { /* the plain diagram stays */ });
-    });
+        var svg = view.querySelector("svg"), natural = svg && svg.viewBox.baseVal && svg.viewBox.baseVal.width;
+        if (natural) {  // shrink to fit, but keep the words readable: beyond 60% the view scrolls
+          svg.style.maxWidth = "none";
+          svg.style.width = Math.round(Math.max(Math.min(natural, view.clientWidth), natural * 0.6)) + "px";
+        }
+        view.scrollLeft = 0;
+      }).catch(failed);
+    }, failed);
   }
   function setup(box) {
     if (box.treeData) return;
     box.treeData = JSON.parse(box.getAttribute("data-tree"));
-    var bar = document.createElement("div");
+    var data = box.treeData, count = {}, bar = document.createElement("div");
     bar.className = "pgg-tree-filter";
-    var choices = [{ id: "", name: "All families" }].concat(box.treeData.families.map(function (group) {
-      return { id: group.id, name: group.name + "'s family" };
-    }));
-    choices.forEach(function (choice) {
-      var button = document.createElement("button");
-      button.type = "button";
-      button.className = "md-button";
-      button.textContent = choice.name;
-      button.setAttribute("aria-pressed", choice.id ? "false" : "true");
-      button.addEventListener("click", function () {
-        bar.querySelectorAll("button").forEach(function (other) { other.setAttribute("aria-pressed", "false"); });
-        button.setAttribute("aria-pressed", "true");
-        box.dataset.family = choice.id;
-        draw(box);
-      });
-      bar.appendChild(button);
+    data.games.forEach(function (game) { count[game.family] = (count[game.family] || 0) + 1; });
+    function list(label, options) {
+      var field = document.createElement("label"), select = document.createElement("select");
+      field.append(label + " ", select);
+      options.sort(function (a, b) { return a.order - b.order || a.name.localeCompare(b.name); });
+      options.forEach(function (option) { select.add(new Option(option.name, option.value)); });
+      bar.appendChild(field);
+      return select;
+    }
+    var families = list("Family of", data.families.map(function (group) {
+      return { value: group.id, name: group.name + " (" + count[group.id] + " games)", order: 0 };
+    }).concat([{ value: "", name: "All families in one large drawing", order: 1 }]));
+    var games = list("or the family with", [{ value: "", name: "choose a game", order: 0 }].concat(data.games.map(function (game) {
+      return { value: game.id, name: game.game, order: 1 };
+    })));
+    box.dataset.family = Object.keys(count).reduce(function (a, b) { return count[b] > count[a] ? b : a; });
+    families.value = box.dataset.family;
+    families.addEventListener("change", function () { games.value = ""; box.dataset.family = families.value; draw(box); });
+    games.addEventListener("change", function () {
+      var game = data.games.find(function (one) { return one.id === games.value; });
+      if (!game) return;
+      families.value = box.dataset.family = game.family;
+      draw(box);
     });
     var view = document.createElement("div");
     view.className = "pgg-tree-view";
@@ -710,11 +719,12 @@ FAMILY_TREE_JS = """// Draw the families of games (examples/families.md) as a Me
 """
 
 FAMILY_TREE_CSS = """
-/* The families of games (examples/families.md): the buttons that choose a family, and the diagram. */
-.pgg-tree-filter { display: flex; flex-wrap: wrap; gap: .4rem; margin: .4rem 0 1rem; }
-.pgg-tree-filter .md-button { font-size: .7rem; padding: .25em .9em; margin: 0; }
-.pgg-tree-filter .md-button[aria-pressed="true"] { background: var(--md-primary-fg-color); border-color: var(--md-primary-fg-color); color: var(--md-primary-bg-color); }
-.pgg-tree-view svg { max-width: 100%; height: auto; }
+/* The families of games (examples/families.md): the lists that choose a family, and the diagram. */
+.pgg-tree-filter { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; margin: .4rem 0 1rem; font-size: .75rem; }
+.pgg-tree-filter label { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; min-width: 0; max-width: 100%; }
+.pgg-tree-filter select { max-width: 100%; padding: .35em .6em; border: 1px solid var(--md-default-fg-color--lighter); border-radius: .2rem; background: var(--md-default-bg-color); color: var(--md-default-fg-color); font: inherit; }
+.pgg-tree-view { overflow: auto; max-height: 80vh; }
+.pgg-tree-view svg { height: auto; }
 """
 
 TREE_BLOCK = re.compile(r"(<!-- lineage-tree -->\n)(.*?)(<!-- /lineage-tree -->)", re.S)
@@ -742,11 +752,10 @@ def family_tree_data(staged):
 
 
 def family_tree(text, staged):
-    """Put the drawing with links in front of the plain diagram, which stays as a fallback."""
+    """Put the drawing with links and lists in place of the plain diagram, which readers of the Markdown see."""
     import html
     data = html.escape(family_tree_data(staged), quote=True)
-    return TREE_BLOCK.sub(lambda m: m.group(1) + f'\n<div class="pgg-family-tree" data-tree="{data}"></div>\n\n'
-                          + '<div class="pgg-tree-fallback" markdown="1">\n' + m.group(2) + "\n</div>\n\n" + m.group(3), text)
+    return TREE_BLOCK.sub(lambda m: m.group(1) + f'\n<div class="pgg-family-tree" data-tree="{data}"></div>\n\n' + m.group(3), text)
 
 
 def stage():

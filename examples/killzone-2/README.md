@@ -77,6 +77,19 @@ Its last three steps are the bot's planner and the layers together. A plan is de
 
 </div>
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:killzone -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| Killzone | 2004 | — | The first of this family: bots with a script for the leader of each faction, and soldiers with fixed behaviours chosen by goals | Developer | [Verweij, 2007](https://www.guerrilla-games.com/media/News/Files/VUA07_Verweij_Hierarchically-Layered-MP-Bot_System.pdf), [Beij and Straatman, 2005](https://www.guerrilla-games.com/media/News/Files/gdce05_killzone_ai.pdf) |
+| Killzone 2 | 2009 | Killzone (sequel) | A planner in three layers, for the faction, the squad and the soldier, in place of the first game's decisions | Developer | [Verweij, 2007](https://www.guerrilla-games.com/media/News/Files/VUA07_Verweij_Hierarchically-Layered-MP-Bot_System.pdf), [Straatman et al., slides](https://www.guerrilla-games.com/media/News/Files/GAIC09_Killzone2Bots_StraatmanChampandard.pdf) |
+
+<!-- /lineage:killzone -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

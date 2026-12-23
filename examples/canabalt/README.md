@@ -68,6 +68,20 @@ The demo below follows these steps on rooftops of its own, with a scripted runne
 | The values within those bounds, the types of the special buildings and the dressing | Random draws without a fixed seed | Developer: source code (port, iOS) | [Sequence.hx](https://raw.githubusercontent.com/ninjamuffin99/canabalt-hf/a1f44cc39275474b644cea63b30a553c71f235fc/source/Sequence.hx), [FlxU.m](https://raw.githubusercontent.com/ericjohnson/canabalt-ios/ef43b7d522d744a19bf687bb0575e18fbf3d8e96/flixel-ios/src/Flixel/FlxU.m) |
 | Whether a scheduled special building is built | A check of its size against the speed | Developer: source code (port, iOS) | [Sequence.hx](https://raw.githubusercontent.com/ninjamuffin99/canabalt-hf/a1f44cc39275474b644cea63b30a553c71f235fc/source/Sequence.hx), [Sequence.m](https://raw.githubusercontent.com/ericjohnson/canabalt-ios/ef43b7d522d744a19bf687bb0575e18fbf3d8e96/src/Sequence.m) |
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:canabalt -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| Canabalt | 2009 | — | One of two sources of this family: an endless run over buildings, each worked out from the speed of the runner and the building before it | Developer (source code) | [PlayState.hx](https://raw.githubusercontent.com/ninjamuffin99/canabalt-hf/a1f44cc39275474b644cea63b30a553c71f235fc/source/PlayState.hx) |
+| Launchpad | 2009 | — | The other source of this family, a research project: first a rhythm of actions, then the geometry that asks for it | Developer (paper) | [Smith et al., FDG 2009](https://expressiveintelligence.github.io/papers/smith-fdg-09.pdf) |
+| [Sure Footing](../sure-footing/README.md) | 2018 | Canabalt, Launchpad (influence) | Launchpad's two steps with a budget for each: a grammar writes a sprint as a row of actions, then a search picks a piece of level for every action. From Canabalt comes the direction of play | Developer | [Thompson, 2018](https://www.gamedeveloper.com/design/keep-running-procedural-level-generation-in-sure-footing), [Dewsbury et al., 2016](https://pcgworkshop.com/archive/dewsbury2016scalable.pdf) |
+
+<!-- /lineage:canabalt -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

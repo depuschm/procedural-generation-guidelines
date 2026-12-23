@@ -79,6 +79,20 @@ How a random point is drawn for each shape in step 3. In this table, the radius 
 | Irregular | A random walk: each point is a random step from the last one, and the walk goes back to the centre when it comes too close to the edge (Developer: source code, 17 December 2026) | [galaxy.py](https://github.com/freeorion/freeorion/blob/329d010743e5d3d4cd00357f139f0a201a6f037c/default/python/universe_generation/galaxy.py) |
 | Box | Any point of the square. This is also the fallback when another shape gives no positions (Developer: source code, 17 December 2026) | [galaxy.py](https://github.com/freeorion/freeorion/blob/329d010743e5d3d4cd00357f139f0a201a6f037c/default/python/universe_generation/galaxy.py) |
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:master-of-orion -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| Master of Orion | 1993 | — | The first of this family, a strategy game about space empires; no source read for this page describes its generator | Developer (of the remake) | [README.md](https://github.com/rayfowler/rotp-public/blob/e3726fc22c2c44316306c50c79779e3da1c4c140/README.md) |
+| FreeOrion | 2004 | Master of Orion (influence) | "Inspired by the tradition of the Master of Orion games", but not meant as a clone or a remake. Starlanes from a dense network that is thinned, and homes chosen by three limits that are given up in a fixed order when not enough are found | Developer (readme, source code) | [README.md](https://github.com/freeorion/freeorion/blob/329d010743e5d3d4cd00357f139f0a201a6f037c/README.md), [empires.py](https://github.com/freeorion/freeorion/blob/329d010743e5d3d4cd00357f139f0a201a6f037c/default/python/universe_generation/empires.py), [UniverseGenerator.cpp](https://github.com/freeorion/freeorion/blob/329d010743e5d3d4cd00357f139f0a201a6f037c/server/UniverseGenerator.cpp), [tag v0.1](https://github.com/freeorion/freeorion/tree/v0.1) |
+| [Remnants of the Precursors](../remnants-of-the-precursors/README.md) | 2022 | Master of Orion (remake) | "A Java-based modernization of the original Master of Orion game from 1993". The homes of all empires are placed first, the map grows a little when they don't fit, and the globes come from a height map; which numbers it kept from 1993 isn't known here | Developer (readme, source code) | [README.md](https://github.com/rayfowler/rotp-public/blob/e3726fc22c2c44316306c50c79779e3da1c4c140/README.md), [GalaxyShape.java](https://github.com/rayfowler/rotp-public/blob/e3726fc22c2c44316306c50c79779e3da1c4c140/src/rotp/model/galaxy/GalaxyShape.java) |
+
+<!-- /lineage:master-of-orion -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

@@ -63,6 +63,19 @@ How it fits the streaming: Guerrilla's later slides on streaming the world descr
 
 What the sources found don't say: how far from the player each layer is placed, in what order blocks are filled, how they are dropped or faded as the player moves away, or how the rock faces of thousands of single rocks that van der Leeuw describes were placed ([80 Level, Interview With the Team](https://80.lv/articles/horizon-zero-dawn-interview-with-the-team)).
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:horizon-zero-dawn -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| Horizon Zero Dawn | 2017 | — | The first of this family: hand-made plants and rocks placed around the player during play, from density maps that artists describe with networks of logic | Developer | [van Muijden, speaker notes](https://www.slideshare.net/slideshow/gpubased-procedural-placement-in-horizon-zero-dawn/72897079) |
+| Horizon Forbidden West | 2022 | Horizon Zero Dawn (sequel) | A higher density of assets. A placement system still places most of the plants, often in batches of hundreds, and a new way of texturing draws them; no source found describes changes to the logic itself | Developer | [McLaren, Adventures with Deferred Texturing](https://media.gdcvault.com/GDC+2022/Speaker+Slides/AdventuresWithDeferred_McLaren_James.pdf) |
+
+<!-- /lineage:horizon-zero-dawn -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

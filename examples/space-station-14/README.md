@@ -75,6 +75,19 @@ The steps follow a salvage expedition in the state of 22 December 2026 (commit 1
 
 **What the sources don't say.** No source found explains why the numbers are what they are, such as three offers, two points or 28 tiles. This page found no test that every room of a finished dungeon can be reached, and nothing on how often a corridor is left out. The project's progress reports that this page read, of [March 2023](https://spacestation14.com/post/23-03-06-progress-report-39/) and [July 2026](https://spacestation14.com/updates/26-07-27-wizden/), don't describe the generator. On how the rooms were designed, it found only a few hints on the documentation page.
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:space-station-13 -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| Space Station 13 | 2003 | — | The first of this family, a role-playing game for many players on the BYOND engine; no source read for this page describes how it generates content | Developer (of the remake); Wiki | [About Space Station 14](https://spacestation14.com/about/about/), [Wikipedia, Space Station 13](https://en.wikipedia.org/wiki/Space_Station_13) |
+| Space Station 14 | 2015 | Space Station 13 (remake) | A remake outside BYOND. Dungeons from hand-made rooms, planet surfaces from noise, asteroids and space debris, made during play | Developer (website; source code) | [About Space Station 14](https://spacestation14.com/about/about/), [dungeon_configs.yml](https://github.com/space-wizards/space-station-14/blob/111c43c169aa944e77db384f0c192d1719a512a2/Resources/Prototypes/Procedural/dungeon_configs.yml), [biome_templates.yml](https://github.com/space-wizards/space-station-14/blob/111c43c169aa944e77db384f0c192d1719a512a2/Resources/Prototypes/Procedural/biome_templates.yml) |
+
+<!-- /lineage:space-station-13 -->
+
 ## Versions
 
 The game has no version numbers for its content, so the table gives the dates of the changes in the public repository.

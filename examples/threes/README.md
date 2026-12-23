@@ -63,6 +63,19 @@ A note on evidence: the story and the reasons come from the letters that the des
 
 **What the sources don't say.** The makers have published no numbers, so the size of the deck, the chance of 1 in 21, the threshold of 48 and the limit of an eighth are the players' findings. The author of threes-ai left a note in the code asking whether larger tiles are really drawn this way. No source found gives a reason for these values, the exact change to the "+" card in version 1.2, or what the boost puts on the board. None says how the tutorial deals its tiles, whether every platform deals alike, or whether the deck is still the same today.
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:threes -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| 2048 | 2014 | Threes! (variant) | WIRED counts it among the derivatives of Threes!, whose designers call it a simpler form of their game. Every new tile is a roll of its own, a 2 nine times in ten and otherwise a 4, without a preview, and any two equal tiles merge | Developer (source code; designers of Threes!); Analysis | [game_manager.js](https://github.com/gabrielecirulli/2048/blob/478b6ec346e3787f589e4af751378d06ded4cbbc/js/game_manager.js), [Threes emails](https://asherv.com/threes/threemails/), [WIRED, 2014](https://www.wired.com/2014/05/threes-game-design/) |
+| Threes! | 2014 | — | The first of this family: new tiles are dealt from a shuffled deck, and the next one is shown before the move | Developer; Analysis | [Threes emails](https://asherv.com/threes/threemails/), [Yeh et al., 2016](https://arxiv.org/abs/1606.07374) |
+
+<!-- /lineage:threes -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

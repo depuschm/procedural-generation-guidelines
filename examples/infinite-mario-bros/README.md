@@ -83,6 +83,20 @@ The same demo's later steps make a world map, with noise of its own in place of 
 
 </div>
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:super-mario-bros -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| Super Mario Bros. | 1985 | — | The first of this family, with levels made by hand | Wiki | [Wikipedia, Super Mario Bros.](https://en.wikipedia.org/wiki/Super_Mario_Bros.) |
+| Infinite Mario Bros | 2006 | Super Mario Bros. (clone) | New levels without end: segments of five kinds from left to right, drawn by weight, and a map for each of eight worlds | Developer (source code); Analysis | [LevelGenerator.java](https://raw.githubusercontent.com/josago/ATAA2014/0fb05f28d1a5e5462d3c8ebf0523f1846065589d/src/com/mojang/mario/level/LevelGenerator.java), [Shaker et al., 2011](https://julian.togelius.com/Shaker2011The.pdf) |
+| [MarioGPT](../mario-gpt/README.md) | 2023 | Super Mario Bros. (based on) | A language model trained further on 37 levels of Super Mario Bros. and The Lost Levels, which writes new ones from a short request | Developer | [Sudhakaran et al., 2023](https://arxiv.org/abs/2302.05981) |
+
+<!-- /lineage:super-mario-bros -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

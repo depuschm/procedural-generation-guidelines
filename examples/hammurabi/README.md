@@ -46,6 +46,19 @@ The demo below follows the paper's steps with a kingdom, advisors and fragments 
 | 7 | A fragment tagged "Memory", such as a vizier's hunch about a good omen, creates a variable that is sent with every later request, so that a writer can continue a small story over several turns | Memory | Developer | [Lessard et al., 2017](https://jonathanlessard.net/wp-content/uploads/2017/09/a67-lessard.pdf) |
 | 8 | Planned: the output tags of one character's line become the input tags of the next speaker's, and the grammars generate several lines as a dialogue menu for the player | Dialogue from tags | Developer | [Lessard et al., 2017](https://jonathanlessard.net/wp-content/uploads/2017/09/a67-lessard.pdf) |
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:hamurabi -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| Hamurabi (The Sumer Game) | 1968 | — | The first of this family: a steward reports on people, grain and land in fixed sentences | Developer (of Hammurabi, paper) | [Lessard et al., 2017](https://jonathanlessard.net/wp-content/uploads/2017/09/a67-lessard.pdf) |
+| Hammurabi | 2017 | Hamurabi (The Sumer Game) (remake) | Three viziers with personalities take the place of the steward, and a grammar with tags writes what they report and advise | Developer | [Lessard et al., 2017](https://jonathanlessard.net/wp-content/uploads/2017/09/a67-lessard.pdf) |
+
+<!-- /lineage:hamurabi -->
+
 ## Lessons
 
 What other generators can learn from this one. Lessons that no rule covers yet name the page they belong to.

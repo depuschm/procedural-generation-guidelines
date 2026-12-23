@@ -89,6 +89,20 @@ These are results of people and programs, not properties of the generator. All f
 
 What the sources don't say: why the thresholds are where they are, who wrote the room templates or how they were tried out, and how often a graph or a map is thrown away. No source found says whether every template can be crossed from each door. The first contest version fixed a "bug in room template leading to un-beatable floors", without saying which. The code of versions 1.0 to 2.2 isn't in the public project, so nothing here shows how far the generator of the paper's experiments differs from this one. Unity's own blog posts about the contest and the release didn't open when this page was written.
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:unexplored -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| [Unexplored](../unexplored/README.md) | 2017 | — | The first of this family: cyclic generation, in which rules on graphs turn loops of rooms into locks, keys and puzzles, for a dungeon of 20 floors | Analysis; Developer (interview) | [Boris the Brave](https://www.boristhebrave.com/2021/04/10/dungeon-generation-in-unexplored/), [Wiltshire, 2017](https://www.rockpapershotgun.com/how-unexplored-generates-great-roguelike-dungeons) |
+| Obstacle Tower | 2019 | Unexplored (influence) | A test for programs that learn to play, whose floor plans come from a graph grammar that its author based on the work of Dormans for Unexplored. It starts from a start and an exit, uses more of its rules the higher the floor, and tests every graph for wasted keys | Developer (source code, README) | [GraphDungeonGenerator](https://github.com/amidos2006/GraphDungeonGenerator/blob/3d55c329d2cf31b7c5941f7e3e66f2b873cc8f24/README.md), [extending.md](https://github.com/Unity-Technologies/obstacle-tower-source/blob/7dfbf7c5a290823d7d8f08b323dcd5b24d188a68/extending.md) |
+| Unexplored 2: The Wayfarer's Legacy | 2022 | Unexplored (sequel) | An open world from a graph of 80 Voronoi cells. Levels follow a "theory of the place" written into templates, and go from a small tile map to a graph and on to a detailed tile map | Developer | [Dormans, Level Generation in Unexplored 2, 2019](https://www.ludomotion.com/blogs/level-generation/), [Dormans, The Theory of the Place, 2021](https://www.ludomotion.com/blogs/the-place/), [Dormans, Generating World Maps for Unexplored 2, 2019](https://www.ludomotion.com/blogs/generating-world-maps/) |
+
+<!-- /lineage:unexplored -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

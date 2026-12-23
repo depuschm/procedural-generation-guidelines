@@ -86,6 +86,19 @@ A second demo shows the idea behind steps 13 to 15 on animals that a generator b
 | How does a creation travel as a picture? | Its PNG image carries the model. Willmott's list of the game's technology names it "Model-in-Picture" steganography (Developer). Players who took apart the Creature Creator in 2008 found that the model is compressed, protected with a checksum, encrypted with a key made from the picture's upper bits, and written into the lowest bit of every byte of the 128 × 128 image, so the hidden data of one picture can't simply be copied into another (Analysis). The decoders work for creations from any version; adventures use another format, and very complex creations may not fit (Analysis) | Developer, Analysis | [Willmott, Content Creation in Spore](https://www.andrewwillmott.com/talks/content-creation-in-spore), [Rouli, Spore's .png format](http://www.rouli.net/2008/08/spores-png-format-illustrated.html), [PNG Decoder](https://github.com/Spore-Community/PNG-Decoder-Python) |
 | How much did players make? | EA counted more than 100 million creations by May 2009, 31 million of them creatures, including those from the free Creature Creator (Official data, reported). On 29 November 2026, the API counted 191,800,014 uploads, 247 of them in the last day, from 5,751,300 users (Official data) | Official data | [Wired, 2009](https://www.wired.com/2009/05/spore-universe-tops-100-million-creations/), [Spore API, stats](https://www.spore.com/rest/stats) |
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:spore -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| Spore | 2008 | — | The first of this family: players design creatures from parts, and the game works out their skin and movement; planets come from seeds and scripts | Developer | [Hecker et al., 2008](https://doi.org/10.1145/1360612.1360626), [Choy et al., Rigblocks](https://www.cs.cmu.edu/~ajw/s2007/0248-Rigblocks.pdf) |
+| [The Sapling](../the-sapling/README.md) | 2019 | Spore (influence) | Stoop followed Spore closely from 2005 and made the simulation that Spore had not become. In place of stages of play: one ecosystem in which random changes at birth make new species, and species appear and die out during play | Developer | [Stoop, release article (2019)](https://thesaplinggame.com/devlogs/release.html), [press kit](https://thesaplinggame.com/press/sheet.html) |
+
+<!-- /lineage:spore -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

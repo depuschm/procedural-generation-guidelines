@@ -65,6 +65,19 @@ Every deal has a number, so the whole set can be checked, and it was: first by h
 
 The solver of step 9 is the demo's own best-first search with a budget of positions, not one of the solvers in the table. When it finds no solution, as for deal 11982, that says nothing about the deal; that 11982 can't be won is Keller's report of others' work. Step 10 shows the counts from the sources; the demo checks none of them.
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:freecell -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| Free Cell (PLATO) | 1978 | — | The first of this family, by Paul Alfille. No numbered deals were found in it, though players can save interesting deals and share them | Analysis | [Keller, FreeCell FAQ](http://solitairelaboratory.com/fcfaq.html) |
+| Microsoft FreeCell | 1992 | Free Cell (PLATO) (based on) | 32,000 numbered deals, each shuffled from its number, so that players could exchange the numbers of hard ones | Analysis; Developer (shuffle code) | [Keller, FreeCell FAQ](http://solitairelaboratory.com/fcfaq.html), [Horne, shuffle code](http://solitairelaboratory.com/mshuffle.txt) |
+
+<!-- /lineage:freecell -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

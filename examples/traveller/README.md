@@ -108,6 +108,19 @@ The demo rolls harbour towns instead of worlds, with values, links and tables of
 
 **The game and computers.** Parts of the rules moved to home computers. Miller defined a file format for world codes in an article in Challenge Magazine 26, printed with the listing of a sector generator ([Traveller Map, Sector Data File Formats](https://travellermap.com/doc/fileformats)). Joshua Bell, who made the Traveller Map website, remembers typing "the Sector Generator BASIC program" into an Apple II ([Traveller Map, About](https://travellermap.com/doc/about)). Todd Howard named Traveller among the inspirations of Starfield: it was "one of the first games I programmed on the Apple II" ([GamesRadar+](https://www.gamesradar.com/the-retro-games-that-inspired-starfield-according-to-todd-howard/)). Whether it shaped [Elite](../elite/README.md) is disputed. The SF Encyclopedia calls Elite's universe "much influenced by Traveller" ([SF Encyclopedia, Elite](https://sf-encyclopedia.com/entry/elite)). Miller says that people who take Elite for a copy are wrong "in a sense", but finds it hard to believe that its authors didn't have the books on their desk ([Varney, 2010](https://www.escapistmagazine.com/a-perpetual-traveller-marc-miller/)). No statement by Elite's authors was checked for this page.
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:traveller -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| Traveller | 1977 | — | The first of this family, a tabletop game: stars, worlds and the lives of characters from rolls of dice that build on each other | Developer (interviews); Analysis | [Maliszewski, June 2025](https://grognardia.blogspot.com/2025/06/traveller-distinctives-world-generation.html), [Kubasik, 2016](https://talestoastound.wordpress.com/2016/01/29/traveller-out-of-the-box-character-creation/) |
+| Cepheus Engine | 2016 | Traveller (variant) | A separate game, not Traveller's own text. It is derived from the open text of the edition of 2008, and makes death the normal rule for a failed roll to survive, where that edition has a mishap | Developer (of Cepheus Engine) | [Cepheus Engine SRD, about.md](https://github.com/orffen/cepheus-srd/blob/0839018902355215fb8148f0b4ce1b1f8e011080/src/about.md), [Cepheus Engine SRD, Character Creation](https://github.com/orffen/cepheus-srd/blob/0839018902355215fb8148f0b4ce1b1f8e011080/src/book1/character-creation.md) |
+
+<!-- /lineage:traveller -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

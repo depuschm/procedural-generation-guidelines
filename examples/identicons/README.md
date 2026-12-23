@@ -103,6 +103,20 @@ The demo builds such pictures for the doors of an invented town, with shapes, co
 
 **What the sources don't say.** No source found says whether Park knew Tarbell's quilt generator, though the plan and both counts of shapes are the same. GitHub's exact rules aren't published, so the mirror, the 15 squares and the limits of its colours come from others' work. How many different pictures the OpenSSH walk can draw is an open question in the paper of 2009. No source found gives the reason for Park's salt, or a test of how well people remember who an identicon belongs to.
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:identicon -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| Identicon (Don Park) | 2007 | — | The first of this family: nine blocks of 16 shapes, picked by the bits of a hash of the address | Developer (source code); Analysis for the date | [NineBlockIdenticonRenderer2.java](https://github.com/donpark/identicon/blob/b8988b342678106d0582b9fb70f2b52c227da277/src/com/docuverse/identicon/NineBlockIdenticonRenderer2.java), [Atwood, 2007](https://blog.codinghorror.com/identicons-for-net/) |
+| MonsterID | 2007 | Identicon (Don Park) (influence) | Monsters put together from drawn body parts, in place of shapes | Developer | [Gohr, 2007](https://www.splitbrain.org/blog/2007-01/20_monsterid_as_gravatar_fallback) |
+| Wavatars | 2007 | MonsterID (influence) | Faces from layers of parts, with every choice read straight from the hash, so that all sites give the same person the same face | Developer | [Young, Wavatars](https://www.shamusyoung.com/twentysidedtale/?p=1462), [Young, Wavatars Development](https://www.shamusyoung.com/twentysidedtale/?p=1461) |
+
+<!-- /lineage:identicon -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

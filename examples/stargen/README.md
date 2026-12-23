@@ -83,6 +83,22 @@ The demo shows why keeping part of the old value helps. Its climate is much simp
 
 **What the sources don't say.** The sources used here give no reason for the limits between the types or for their order, and none of them names a published game that uses StarGen. Fogg's paper couldn't be read for this page, so what Fogg added is known here only from the comments and notes of later authors. Dole's own paper wasn't read for it either.
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:acrete -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| ACRETE (Dole) | 1969 | — | The first of this family, a research program: nuclei gather dust and gas in a cloud, one after the other, and end as planets | Developer (paper); Analysis | [Dole, 1969](https://www.rand.org/pubs/papers/P4226.html), [Isaacman and Sagan, 1976](https://ntrs.nasa.gov/citations/19770006045) |
+| Fogg's version | 1985 | ACRETE (Dole) (version) | Written for a microcomputer. Most formulas for the size, air and climate of a planet in the later programs come from it | Developer (comments and credits in StarGen) | [Credits.txt](https://github.com/zakski/accrete-starform-stargen/blob/f029fbf06bbedb6dbedbaee43c3686a8a1d3745d/originals/burrows/src/main/resources/Credits.txt) |
+| starform (Burdick) | 1988 | Fogg's version (version) | First in Pascal, then in C, and passed around on the net. A loop repeats the climate until the temperature settles, with new random numbers in every round | Developer (source code; credits) | [Credits.txt](https://github.com/zakski/accrete-starform-stargen/blob/f029fbf06bbedb6dbedbaee43c3686a8a1d3745d/originals/burrows/src/main/resources/Credits.txt) |
+| StarGen | 1999 | starform (Burdick) (version) | Dust and gas counted apart, another test for gas giants, a climate loop that averages its rounds, types of planets, and web pages as output | Developer | [StarGen](https://eldacur.com/~brons/NerdCorner/StarGen/StarGen.html) |
+| StarGen II | 2020 | StarGen (fork) | In C++, for games. The nuclei stand at set distances after the Titius-Bode law instead of at random places, and a system has 8 planets at most | Developer (readme, source code) | [SG_Stardust.cpp](https://github.com/sphinkie/stargen-ii/blob/6ad71da251acb46f2623a0c700d1069faf15950a/sources/lib/SG_Stardust.cpp), [SG_SolarSystem.cpp](https://github.com/sphinkie/stargen-ii/blob/6ad71da251acb46f2623a0c700d1069faf15950a/sources/lib/SG_SolarSystem.cpp) |
+
+<!-- /lineage:acrete -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

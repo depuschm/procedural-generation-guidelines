@@ -71,6 +71,10 @@ The talk gives steps 3 to 5 in this order. No source gives the order of the othe
 
 **What the sources don't say.** No source found says how the maze is made, how large its blocks are, how cover is placed in rooms, or what counts as a good path when doors are locked. None says how the exit and the start are placed, how a patrol path is worked out, or how far apart guards must be. The numbers of guards, cameras and safes for each difficulty aren't given either. The talk describes the generator before the release, and no source found describes the released one as a whole; later changes are known only from patch notes.
 
+## Family
+
+The family it belongs to, from UFO: Enemy Unknown to XCOM 2, is on the page about [OpenXcom](../openxcom/README.md#family). FTL and Spelunky are named as models too.
+
 ## Versions
 
 | Version | What changed in generation | Source |

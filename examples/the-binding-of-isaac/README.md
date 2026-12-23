@@ -51,6 +51,21 @@ These steps describe the floor generator of the original game (2011), as Boris t
 
 </div>
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:zelda -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| The Legend of Zelda | 1986 | — | The first of this family, with dungeons made by hand. Their structure of rooms, keys, a shop and a boss became the skeleton of a generator | Developer (of The Binding of Isaac); Wiki for the year | [McMillen, 2012](https://www.gamedeveloper.com/business/postmortem-mcmillen-and-himsl-s-i-the-binding-of-isaac-i-), [Wikipedia, The Legend of Zelda](https://en.wikipedia.org/wiki/The_Legend_of_Zelda_%28video_game%29) |
+| The Binding of Isaac | 2011 | The Legend of Zelda (influence) | Zelda's dungeon structure, generated anew for each run: a floor of blank rooms grown from the start, special rooms in the dead ends, and hand-made contents | Developer; Analysis, checked with the developer | [McMillen, 2012](https://www.gamedeveloper.com/business/postmortem-mcmillen-and-himsl-s-i-the-binding-of-isaac-i-), [Boris the Brave](https://www.boristhebrave.com/2020/09/12/dungeon-generation-in-binding-of-isaac/) |
+| The Binding of Isaac: Rebirth | 2014 | The Binding of Isaac (remake) | Rooms of 11 larger shapes, which can close loops, a room for larger bosses, and seeds that players can type in | Analysis, checked with a developer; Wiki | [Boris the Brave](https://www.boristhebrave.com/2020/09/12/dungeon-generation-in-binding-of-isaac/), [Rebirth Wiki, Seeds](https://bindingofisaacrebirth.wiki.gg/wiki/Seeds) |
+| [A Robot Named Fight](../a-robot-named-fight/README.md) | 2017 | The Binding of Isaac (influence) | Bitner says "I also stole a lot from The Binding of Isaac". In place of floors: one map for the whole run, where the order of the items is drawn first, then paths across a grid, then hand-made rooms along them | Developer (interview; source code) | [Operation Rainfall, 2017](https://operationrainfall.com/2017/09/12/an-interview-with-matt-bitner-creator-of-a-robot-named-fight/), [LayoutGenerator.cs](https://github.com/BartMartner/OpenARNF/blob/91cf2b01c0c5143cac9f343f859447473d201843/Assets/Scripts/LayoutGeneration/LayoutGenerator.cs) |
+
+<!-- /lineage:zelda -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

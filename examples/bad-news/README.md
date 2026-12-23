@@ -60,6 +60,19 @@ The demo below follows Talk of the Town and Bad News more closely, on a town of 
 
 So, in Bad News, the job recipes, the business types, the heritabilities and distributions, the name lists, the premise and the one scripted scene, in which the actor plays the mortician who sends the player off, are made by hand. The plat, the residents and their families, homes, jobs, relationships and beliefs, and the choice of the deceased and the next of kin are generated anew for every performance. The stories the player hears are chosen and told by people, from what that town's history happened to produce ([Ryan, 2018, chapters 9 and 10](https://escholarship.org/content/qt1340j5h2/qt1340j5h2.pdf)).
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:talk-of-the-town -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| Bad News | 2015 | Talk of the Town (based on) | A live performance on top of the same simulation: the program adds a death and finds the next of kin, and an actor plays the people of the town | Developer | [Ryan, 2018, chapters 9 and 10](https://escholarship.org/content/qt1340j5h2/qt1340j5h2.pdf) |
+| Talk of the Town | 2015 | — | The first of this family: a town simulated from its founding in 1839, whose people see, pass on, misremember and forget. The game it was made for wasn't finished by 2017 | Developer | [Ryan et al., 2015](https://cdn.aaai.org/ojs/12825/12825-52-16341-1-2-20201228.pdf), [Ryan and Mateas, 2017](https://www.gameaipro.com/GameAIPro3/GameAIPro3_Chapter37_Simulating_Character_Knowledge_Phenomena_in_Talk_of_the_Town.pdf) |
+
+<!-- /lineage:talk-of-the-town -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

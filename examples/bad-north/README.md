@@ -51,6 +51,22 @@ The demo below follows the eleven steps with a flat grid of heights and a tile s
 
 </div>
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:townscaper -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| Planet (Oskar Stålberg) | 2016 | — | The first of this family: clicks set hidden values on the corners of a sphere of triangles, and hand-written rules pick the pieces | Analysis | [Planet](https://oskarstalberg.com/game/planet/planet.html) |
+| Bad North | 2018 | Planet (Oskar Stålberg) (influence) | Whole islands from over 300 tiles, chosen by Wave Function Collapse before the player gets there, and made again when they fail | Analysis (interviews with Stålberg) | [Thompson, How Townscaper Works](https://www.gamedeveloper.com/game-platforms/how-townscaper-works-a-story-four-games-in-the-making) |
+| [Townscaper](../townscaper/README.md) | 2021 | Planet (Oskar Stålberg), Bad North (influence) | The solver runs at every click, on an irregular grid and without chance, and leaves a mismatch rather than start again | Analysis (interviews with Stålberg) | [Thompson, How Townscaper Works](https://www.gamedeveloper.com/game-platforms/how-townscaper-works-a-story-four-games-in-the-making) |
+| Tiny Glade | 2024 | Townscaper (influence) | Players draw walls and paths freely instead of clicking cells, and many separate generators build what they draw | Developer (interviews) | [PC Gamer, Townscaper's developer on its 'radically casual' design](https://www.pcgamer.com/townscapers-developer-on-how-its-radically-casual-design-is-inspiring-a-new-wave-of-low-stress-builders-to-adapt-the-blueprint/) |
+| Island Architect | 2025 | Townscaper (influence) | The irregular grid changes as the player builds, and the ground can be edited too, with caves and overhangs. Still in development | Developer (interview) | [80 Level, Island Architect (2025)](https://80.lv/articles/island-architect-townscaper-inspired-city-builder-on-custom-engine) |
+
+<!-- /lineage:townscaper -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

@@ -72,6 +72,10 @@ Work on 0.11 put the two side by side. One kind of holy skull has a claimed 1.8 
 
 Odds and limits matter too. In the interview, Johnson finds three common results beside fifty very rare ones more compelling than ten equally likely ones. But for the large scale of this game Johnson says "I didn't want that": each world and each culture should differ a lot from the next ([Thompson, interview with Johnson, 2021](https://www.gamedeveloper.com/design/the-10-year-journey-of-ultima-ratio-regum-the-culture-generating-roguelike)). Rare results do appear among the 0.9 things, such as a throne of jade or a gun inlaid all over with gold ([Johnson, thrones, 2021](https://www.markrjohnsongames.com/2021/06/12/procedural-throne-generation/), [Johnson, 0.9 graphics, 2021](https://www.markrjohnsongames.com/2021/10/26/urr-0-9-update-graphics-complete/)). In work on 0.11, some features go to only one civilisation per world, such as earrings and unusual hair colours. Only one nation with each favourite shape may be a nation of cults, whose members wear masks at their meetings, so that the shape of these masks doesn't repeat between nations ([Johnson, 0.11 update 8, 2023](https://www.markrjohnsongames.com/2023/09/09/ultima-ratio-regum-0-11-update-8-faces-wounds-altars-travel-diseases/), [Johnson, 0.11 update 15, 2024](https://www.markrjohnsongames.com/2024/03/23/ultima-ratio-regum-0-11-update-15-shurikens-prayers-masks-names/)).
 
+## Family
+
+Its row is in the family of [Dwarf Fortress](../dwarf-fortress/README.md#dwarf-fortresss-family), because the first months of work went in that direction.
+
 ## Versions
 
 | Version | What changed in generation | Source |

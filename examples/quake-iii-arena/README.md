@@ -75,6 +75,18 @@ Where the bot's preferences came from, as far as sources say.
 | Omicron bot (Quake, 1997) | Van Waveren's bot for Quake. It used fuzzy logic to decide which items and weapons it wanted, with the same preferences for every bot character | Developer (thesis, 2001; interview, 2001) | [van Waveren, 2001](https://fabiensanglard.net/fd_proxy/quake3/The-Quake-III-Arena-Bot.pdf), [Delft Outlook, 2001](https://repository.tudelft.nl/file/File_f7fa0a9a-1cb3-441b-bd12-f1d6426be5b1) |
 | Gladiator bot (Quake II, from December 1998) | Its characters had their own play styles and their own fuzzy logic for their preferences, and the Quake III bot builds on its technology; Wikipedia says the Gladiator bots were ported to Quake III Arena by their creator. No source found says whether it used genetic selection | Developer (thesis, 2001; interview, 2001); Wiki | [van Waveren, 2001](https://fabiensanglard.net/fd_proxy/quake3/The-Quake-III-Arena-Bot.pdf), [Delft Outlook, 2001](https://repository.tudelft.nl/file/File_f7fa0a9a-1cb3-441b-bd12-f1d6426be5b1), [Wikipedia, Quake III Arena](https://en.wikipedia.org/wiki/Quake_III_Arena) |
 
+The same games as data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:omicron-bot -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| Omicron bot (Quake) | 1997 | — | The first of this family: fuzzy logic decides which items and weapons a bot wants, with the same preferences for every character | Developer (thesis, interview) | [van Waveren, 2001](https://fabiensanglard.net/fd_proxy/quake3/The-Quake-III-Arena-Bot.pdf), [Delft Outlook, 2001](https://repository.tudelft.nl/file/File_f7fa0a9a-1cb3-441b-bd12-f1d6426be5b1) |
+| Gladiator bot (Quake II) | 1998 | Omicron bot (Quake) (successor) | Characters with play styles and preferences of their own | Developer (thesis, interview) | [van Waveren, 2001](https://fabiensanglard.net/fd_proxy/quake3/The-Quake-III-Arena-Bot.pdf), [Delft Outlook, 2001](https://repository.tudelft.nl/file/File_f7fa0a9a-1cb3-441b-bd12-f1d6426be5b1) |
+| Quake III Arena | 1999 | Gladiator bot (Quake II) (based on) | The numbers in each character's preferences are bred before release by a genetic algorithm that lets bots of the same character duel | Developer (thesis, source code) | [van Waveren, 2001](https://fabiensanglard.net/fd_proxy/quake3/The-Quake-III-Arena-Bot.pdf), [be_ai_gen.c](https://raw.githubusercontent.com/id-Software/Quake-III-Arena/dbe4ddb10315479fc00086f08e25d968b4b43c49/code/botlib/be_ai_gen.c) |
+
+<!-- /lineage:omicron-bot -->
+
 ## Versions
 
 | Version | What changed in generation | Source |

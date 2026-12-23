@@ -84,6 +84,19 @@ The demo builds water mills in the same order, with parts, chances and counts of
 
 **What the sources don't say.** The comments give a reason for skipping thin faces and for leaving the mirroring from top to bottom off. No source found explains the numbers, such as the 15% for a lump. Nothing in the code checks whether parts run through each other, and nothing limits the number of faces ([spaceship_generator.py](https://github.com/a1studmuffin/SpaceshipGenerator/blob/0fe0149c9d033ac53829c3ace8dddef97209f53c/spaceship_generator.py)). Khan counted 74,000 triangles with the default settings and 3,000 with the lowest ones, and thought the state of the fork at that time not very useful for video games ([Blender Artists thread](https://blenderartists.org/t/space-ship-generator-addon/670753)). The post doesn't say how many ships were counted. The file also holds a second mode, switched off, that renders a film with a new ship every second. No talk or interview about the generator was found, and the contest's thread on Reddit wasn't open to this page.
 
+## Family
+
+What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:spaceship-generator -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| Spaceship Generator | 2016 | — | The first of this family: a ship pulled out of a box face by face, with details placed by what each face looks at | Developer (source code) | [spaceship_generator.py](https://github.com/a1studmuffin/SpaceshipGenerator/blob/0fe0149c9d033ac53829c3ace8dddef97209f53c/spaceship_generator.py) |
+| Spaceship Generator (D'Oliveiro's fork) | 2022 | Spaceship Generator (fork) | For Blender 3.0 and later. A new seed for every ship is shown and kept, shape and colours draw from separate streams of random numbers, and two limits are corrected | Developer (source code) | [fork, spaceship_generator.py](https://github.com/ldo/blender_spaceship_generator/blob/ad41dd3bc60ac7f79412bac5ceb94f3346aa5009/spaceship_generator.py), [fork, __init__.py](https://github.com/ldo/blender_spaceship_generator/blob/ad41dd3bc60ac7f79412bac5ceb94f3346aa5009/__init__.py) |
+
+<!-- /lineage:spaceship-generator -->
+
 ## Versions
 
 | Version | What changed in generation | Source |
