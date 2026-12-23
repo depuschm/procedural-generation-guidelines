@@ -47,7 +47,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3135 sources.
+3137 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -495,6 +495,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Djemili, Lessons in Procedural Generation (2026)](https://riad.de/blog/procedural-generation-lessons/) | [examples/curious-expedition](examples/curious-expedition/README.md), [examples/mother-machine](examples/mother-machine/README.md), [general/randomness](general/randomness.md), [general/taxonomy](general/taxonomy.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md), [specific/quests](specific/quests/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-23 |
 | 7 | [Dodge et al., Documenting Large Webtext Corpora: A Case Study on the Colossal Clean Crawled Corpus (arXiv, 2021)](https://arxiv.org/abs/2104.08758) | [general/machine-learning](general/machine-learning.md) | 2026-12-22 |
 | 7 | [Dolson and Ofria, Digital Evolution for Ecology Research: A Review (2021)](https://www.frontiersin.org/journals/ecology-and-evolution/articles/10.3389/fevo.2021.750779/full) | [examples/avida](examples/avida/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-23 |
+| 7 | [Dolya, how One Page Dungeon works (itch.io)](https://itch.io/post/11093690) | [examples/procgen-arcana](examples/procgen-arcana/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-23 |
 | 7 | [Dormans, A Table-Top Feel: Designing Unexplored 2's Fortune System To Replace Virtual Dice Rolling (Game Developer, 2021)](https://www.gamedeveloper.com/design/a-table-top-feel-designing-unexplored-2-s-fortune-system-to-replace-virtual-dice-rolling) | [examples/unexplored-2](examples/unexplored-2/README.md) | 2026-12-23 |
 | 7 | [Dormans, The Theory of The Place: A level design philosophy for Unexplored 2 (Game Developer, 2021)](https://www.gamedeveloper.com/game-platforms/the-theory-of-the-place-a-level-design-philosophy-for-unexplored-2) | [examples/unexplored-2](examples/unexplored-2/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-23 |
 | 7 | [DrPetter, sfxr (2007)](https://www.drpetter.se/project_sfxr.html) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-22 |
@@ -1663,6 +1664,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Dodge Roll, comment on Boris the Brave, Dungeon Generation in Enter The Gungeon (2019)](https://www.boristhebrave.com/2019/07/28/dungeon-generation-in-enter-the-gungeon/#comment-27) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 6 | [Doerr et al., Fast Genetic Algorithms (2017)](https://arxiv.org/abs/1703.03334) | [general/search-based](general/search-based.md) | 2026-12-23 |
 | 6 | [Doll and Guilbeault, Deterministic vs. Replicated AI: Building the Battlefield of For Honor (GDC 2017, video)](https://www.youtube.com/watch?v=4Z0aUEBp_Os) | [examples/for-honor](examples/for-honor/README.md) | 2026-12-23 |
+| 6 | [Dolya, Recursive bisection with a twist](https://www.patreon.com/watawatabou/posts/recursive-with-49191011) | [examples/procgen-arcana](examples/procgen-arcana/README.md), [specific/cities](specific/cities/README.md) | 2026-12-23 |
 | 6 | [Dom (Toukana), Questsystems, Tiles and RNG (Steam forum, November 2021)](https://steamcommunity.com/app/1455840/discussions/0/3192485276066096801/) | [examples/dorfromantik](examples/dorfromantik/README.md) | 2026-12-23 |
 | 6 | [Donovan, The Replay Interviews: Will Wright (Game Developer, 2011)](https://www.gamedeveloper.com/business/the-replay-interviews-will-wright) | [examples/simcity](examples/simcity/README.md), [examples/the-sims](examples/the-sims/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-22 |
 | 6 | [Doom Wiki, OBLIGE](https://doomwiki.org/wiki/OBLIGE) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
@@ -3189,7 +3191,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-6281 sources.
+6287 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -3856,6 +3858,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Djemili and Kristmann, The Curious Devolution: A Development Expedition (Berlin 2016, slides)](https://docs.google.com/presentation/d/14E8clQDqwf5_6rHdUALRgmC46dx4FB45PVco_kAGid0/edit?usp=sharing) | [examples/curious-expedition](examples/curious-expedition/README.md) | 2026-12-23 |
 | 5 | [Djemili, Memorable Stories from Simple Rules in Curious Expedition (Procedural Storytelling in Game Design, 2019)](https://www.taylorfrancis.com/chapters/edit/10.1201/9780429488337-13/memorable-stories-simple-rules-curious-expedition-riad-djemili) | [examples/curious-expedition](examples/curious-expedition/README.md) | 2026-12-23 |
 | 5 | [Djemili, The complete sales history of modest indie hit game Curious Expedition (2020, updated 2021)](https://www.codecks.io/learning/2020/curious-expedition-financial-history/) | [examples/curious-expedition](examples/curious-expedition/README.md) | 2026-12-23 |
+| 5 | [Dolya, City generator 0.12.0, second preview](https://www.patreon.com/watawatabou/posts/medieval-fantasy-177056578) | [examples/procgen-arcana](examples/procgen-arcana/README.md) | 2026-12-23 |
+| 5 | [Dolya, Dwellings 1.4.0](https://www.patreon.com/watawatabou/posts/dwellings-1-4-0-143565705) | [examples/procgen-arcana](examples/procgen-arcana/README.md) | 2026-12-23 |
+| 5 | [Dolya, Perilous Shores 1.6.4](https://www.patreon.com/watawatabou/posts/perilous-shores-99908396) | [examples/procgen-arcana](examples/procgen-arcana/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-23 |
 | 5 | [Dom (Toukana), Are flag quests counter productive? (Steam forum, May 2022)](https://steamcommunity.com/app/1455840/discussions/0/3267934519718559304/) | [examples/dorfromantik](examples/dorfromantik/README.md), [specific/quests](specific/quests/README.md) | 2026-12-23 |
 | 5 | [Dom (Toukana), special quest spawn location (Steam forum, July 2021)](https://steamcommunity.com/app/1455840/discussions/0/3046105389671311899/) | [examples/dorfromantik](examples/dorfromantik/README.md), [specific/quests](specific/quests/README.md) | 2026-12-23 |
 | 5 | [Dom (Toukana), Tile seed? (Steam forum, August 2023)](https://steamcommunity.com/app/1455840/discussions/0/3806155895387760328/) | [examples/dorfromantik](examples/dorfromantik/README.md) | 2026-12-23 |
@@ -5014,6 +5019,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Ondřej Nepožitek, Edgar for Unity: (PRO) Dead Cells](https://ondrejnepozitek.github.io/Edgar-Unity/docs/examples/dead-cells/) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
 | 5 | [Ondřej Nepožitek, Edgar for Unity: (PRO) Enter the Gungeon](https://ondrejnepozitek.github.io/Edgar-Unity/docs/examples/enter-the-gungeon/) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
 | 5 | [One Million Planets (Idraluna Archives, 2026)](https://idraluna-archives.bearblog.dev/one-million-planets/) | [examples/traveller](examples/traveller/README.md) | 2026-12-23 |
+| 5 | [One Page Dungeon, comments (itch.io)](https://watabou.itch.io/one-page-dungeon/comments?after=270) | [examples/procgen-arcana](examples/procgen-arcana/README.md) | 2026-12-23 |
 | 5 | [Ono, GDC 2016 report on The Witcher 3's cinematic dialogue system (CGWORLD, 2016, in Japanese)](https://cgworld.jp/feature/1603-gdc2016-02.html) | [examples/the-witcher-3](examples/the-witcher-3/README.md) | 2026-12-22 |
 | 5 | [Oolite (GitHub)](https://github.com/OoliteProject/oolite) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 5 | [OoT Randomizer 9.1, balanced.json (data)](https://github.com/OoTRandomizer/OoT-Randomizer/blob/v9.1/data/Hints/balanced.json) | [examples/oot-randomizer](examples/oot-randomizer/README.md) | 2026-12-22 |
@@ -6120,7 +6126,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Watabou, Medieval Fantasy City Generator (itch.io)](https://watabou.itch.io/medieval-fantasy-city-generator) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 5 | [Watabou, Procgen Arcana: Cave/Glade](https://watabou.github.io/cave.html) | [examples/procgen-arcana](examples/procgen-arcana/README.md), [specific/caves](specific/caves/README.md) | 2026-12-23 |
 | 5 | [Watabou, Procgen Arcana: City](https://watabou.github.io/city.html) | [examples/procgen-arcana](examples/procgen-arcana/README.md) | 2026-12-23 |
-| 5 | [Watabou, Procgen Arcana: Dungeon](https://watabou.github.io/dungeon.html) | [examples/procgen-arcana](examples/procgen-arcana/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-23 |
+| 5 | [Watabou, Procgen Arcana: Dungeon](https://watabou.github.io/dungeon.html) | [examples/procgen-arcana](examples/procgen-arcana/README.md) | 2026-12-23 |
 | 5 | [Watabou, Procgen Arcana: News](https://watabou.github.io/news.html) | [examples/procgen-arcana](examples/procgen-arcana/README.md) | 2026-12-23 |
 | 5 | [Watabou, Procgen Arcana: Realm](https://watabou.github.io/realm.html) | [examples/procgen-arcana](examples/procgen-arcana/README.md) | 2026-12-23 |
 | 5 | [Watabou, Procgen Arcana: Village](https://watabou.github.io/village.html) | [examples/procgen-arcana](examples/procgen-arcana/README.md) | 2026-12-23 |
@@ -6968,6 +6974,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Dinosaur Polo Club, The Miniversary Update is Out Now (2023)](https://dinopoloclub.com/2023/07/24/the-miniversary-update-is-out-now-available-for-mini-metro-mini-motorways/) | [examples/mini-motorways](examples/mini-motorways/README.md) | 2026-12-15 |
 | 4 | [Djemili and Kristmann, What have we been up to? Mother Machine Q'n'A (2025, video)](https://www.youtube.com/watch?v=ws919P_nduk) | [examples/mother-machine](examples/mother-machine/README.md) | 2026-12-23 |
 | 4 | [Djemili, Game Validation Frameworks (2026)](https://riad.de/blog/game-validation-frameworks/) | [examples/mother-machine](examples/mother-machine/README.md) | 2026-12-23 |
+| 4 | [Dolya, City generator 0.12.0, first preview](https://www.patreon.com/watawatabou/posts/medieval-fantasy-175209780) | [examples/procgen-arcana](examples/procgen-arcana/README.md) | 2026-12-23 |
+| 4 | [Dolya, City generator 0.12.0, release](https://www.patreon.com/watawatabou/posts/medieval-fantasy-178637233) | [examples/procgen-arcana](examples/procgen-arcana/README.md) | 2026-12-23 |
 | 4 | [Dome Keeper Wiki, Caves](https://domekeeper.wiki.gg/wiki/Caves) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
 | 4 | [Donlan, The Swindle review (Eurogamer, July 2015)](https://www.eurogamer.net/the-swindle-review) | [examples/the-swindle](examples/the-swindle/README.md) | 2026-12-23 |
 | 4 | [Dreamschool, Dreams under the Hood #2 with Alex Evans (fan summary, 2019)](https://dreamskool.wordpress.com/2019/11/27/dreams-under-the-hood-2-with-alex-evans/) | [examples/dreams](examples/dreams/README.md) | 2026-12-06 |
