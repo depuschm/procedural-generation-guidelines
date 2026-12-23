@@ -47,7 +47,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3179 sources.
+3184 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -851,6 +851,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Noisestorm, Development Update #3 (Steam, 2 January 2021)](https://steamcommunity.com/games/774801/announcements/detail/2910979783394515516) | [examples/crab-champions](examples/crab-champions/README.md), [general/taxonomy](general/taxonomy.md), [specific/terrain](specific/terrain/README.md) | 2026-12-23 |
 | 7 | [Noita Wiki, Modding: Making a custom environment](https://noita.wiki.gg/wiki/Modding:_Making_a_custom_environment) | [examples/noita](examples/noita/README.md) | 2026-12-20 |
 | 7 | [NumPy, Parallel random number generation](https://numpy.org/doc/stable/reference/random/parallel.html) | [general/agents](general/agents.md), [general/randomness](general/randomness.md) | 2026-12-19 |
+| 7 | [Nystrom, Spatial Partition (Game Programming Patterns)](https://gameprogrammingpatterns.com/spatial-partition.html) | [specific/behaviour](specific/behaviour/README.md) | 2026-12-23 |
 | 7 | [O'Neil, A Real-Time Procedural Universe, Part Two: Rendering Planetary Bodies (Game Developer, 2001)](https://www.gamedeveloper.com/programming/a-real-time-procedural-universe-part-two-rendering-planetary-bodies) | [specific/space](specific/space/README.md) | 2026-12-05 |
 | 7 | [O'Neill, C++ Seeding Surprises (PCG blog, 2015)](https://www.pcg-random.org/posts/cpp-seeding-surprises.html) | [general/randomness](general/randomness.md) | 2026-12-23 |
 | 7 | [Obsidian v21 build 2025.12.26, scripts/fight.lua (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/scripts/fight.lua) | [examples/obsidian](examples/obsidian/README.md), [general/search-based](general/search-based.md), [specific/items](specific/items/README.md) | 2026-12-02 |
@@ -1925,6 +1926,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Godot (stable) class reference, TwoBoneIK3D](https://docs.godotengine.org/en/stable/classes/class_twoboneik3d.html) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 6 | [Godot 4.7 class reference, FastNoiseLite](https://docs.godotengine.org/en/stable/classes/class_fastnoiselite.html) | [general/noise](general/noise.md) | 2026-11-28 |
 | 6 | [Godot documentation, Using compute shaders](https://docs.godotengine.org/en/stable/tutorials/shaders/compute_shaders.html) | [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
+| 6 | [Godot Engine documentation, Animating thousands of fish with MultiMeshInstance3D](https://docs.godotengine.org/en/stable/tutorials/performance/vertex_animation/animating_thousands_of_fish.html) | [examples/abzu](examples/abzu/README.md), [specific/animation](specific/animation/README.md) | 2026-12-23 |
 | 6 | [Godot Engine documentation, Resource](https://docs.godotengine.org/en/stable/classes/class_resource.html) | [specific/dungeons](specific/dungeons/README.md) | 2026-12-21 |
 | 6 | [Gohr, MonsterID as Gravatar Fallback](https://www.splitbrain.org/blog/2007-01/20_monsterid_as_gravatar_fallback) | [examples/identicons](examples/identicons/README.md), [specific/characters](specific/characters/README.md) | 2026-12-23 |
 | 6 | [Google DeepMind, Genie 3: A new frontier for world models (August 2025)](https://deepmind.google/blog/genie-3-a-new-frontier-for-world-models/) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
@@ -1955,6 +1957,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Hades Wiki, Chambers and Encounters](https://hades.fandom.com/wiki/Chambers_and_Encounters) | [examples/hades](examples/hades/README.md), [specific/dungeons](specific/dungeons/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
 | 6 | [Harlin and Roget, Monkey Island 2 Special Edition interview, part 2 (Mojo, 2011)](https://mixnmojo.com/features/interviews/Jesse-Harlin-and-Wilbert-Roget/2) | [examples/monkey-island-2](examples/monkey-island-2/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-22 |
 | 6 | [Harris, Behind the AI and physics of Wobbledogs' procedurally goofy Wobbledogs (Gamasutra, 2021)](https://www.gamedeveloper.com/design/behind-the-ai-and-physics-of-i-wobbledogs-i-procedurally-goofy-wobbledogs) | [examples/wobbledogs](examples/wobbledogs/README.md), [general/search-based](general/search-based.md), [specific/animation](specific/animation/README.md), [specific/behaviour](specific/behaviour/README.md), [specific/characters](specific/characters/README.md) | 2026-12-23 |
+| 6 | [Haske, Exploring the Hidden Depths of Abzû (Inverse, 27 September 2016)](https://www.inverse.com/article/21362-abz-creative-director-matt-nava-interview) | [examples/abzu](examples/abzu/README.md), [specific/behaviour](specific/behaviour/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-23 |
 | 6 | [Hastings and Stanley, Interactive Genetic Engineering of Evolved Video Game Content (PCG Workshop 2010)](https://www.pcgworkshop.com/archive/hastings2010interactive.pdf) | [general/showcase](general/showcase.md), [specific/items](specific/items/README.md) | 2026-12-08 |
 | 6 | [Hastings, Guha and Stanley, Demonstrating Automatic Content Generation in the Galactic Arms Race Video Game (AIIDE 2009)](https://ojs.aaai.org/index.php/AIIDE/article/view/12345) | [general/search-based](general/search-based.md), [specific/items](specific/items/README.md) | 2026-11-28 |
 | 6 | [Hedgewars Knowledge Base, Structure of the theme.cfg file (2019)](https://www.hedgewars.org/kb/ThemeCfg) | [examples/hedgewars](examples/hedgewars/README.md) | 2026-12-23 |
@@ -3040,6 +3043,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Togelius et al., Procedural Content Generation: Goals, Challenges and Actionable Steps](https://julian.togelius.com/Togelius2013Procedural.pdf) | [general/reading-list](general/reading-list.md) | 2026-12-01 |
 | 6 | [Togelius, Karakovskiy and Baumgarten, The 2009 Mario AI Competition (2010)](https://julian.togelius.com/Togelius2010The.pdf) | [examples/infinite-mario-bros](examples/infinite-mario-bros/README.md), [examples/mario-gpt](examples/mario-gpt/README.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-09 |
 | 6 | [TOGoS and others, Friday Facts #282 – 0.17 in sight](https://factorio.com/blog/post/fff-282) | [examples/factorio](examples/factorio/README.md), [general/taxonomy](general/taxonomy.md), [specific/dungeons](specific/dungeons/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-01 |
+| 6 | [Tokarev, Interview with the Creative Director of ABZÛ (80 Level, 9 December 2016)](https://80.lv/articles/interview-with-the-creative-director-of-abzu) | [examples/abzu](examples/abzu/README.md), [specific/animation](specific/animation/README.md) | 2026-12-23 |
 | 6 | [Tom Coxon, Flow in Procedural Generation (PROCJAM 2014, slides)](https://bytten-studio.com/downloads/talks/talk-tomc-2014-11-08.pdf) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
 | 6 | [Tom Coxon, Metazelda LinearDungeonGenerator.java](https://github.com/tcoxon/metazelda/blob/6914806c623bd3266a693b81a55af0b18cafb863/src/net/bytten/metazelda/generators/LinearDungeonGenerator.java) | [examples/lennas-inception](examples/lennas-inception/README.md), [general/search-based](general/search-based.md) | 2026-12-05 |
 | 6 | [Tomas and Cube, Friday Facts #112 – Better noise](https://factorio.com/blog/post/fff-112) | [examples/factorio](examples/factorio/README.md), [general/noise](general/noise.md) | 2026-12-01 |
@@ -3157,6 +3161,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Watabou, Procgen Arcana](https://watabou.github.io/) | [examples/procgen-arcana](examples/procgen-arcana/README.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [Watabou, TownGeneratorOS (source of the Medieval Fantasy City Generator, GPL-3.0)](https://github.com/watabou/TownGeneratorOS) | [examples/procgen-arcana](examples/procgen-arcana/README.md), [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 6 | [Watch Dogs: Legion and the Player Attention System](https://toronto.ubisoft.com/watch-dogs-legion-and-the-player-attention-system/) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-12 |
+| 6 | [Wawro, Abzu and the challenge of conveying emotions through game design (Gamasutra/Game Developer, 2 August 2016)](https://www.gamedeveloper.com/design/-i-abzu-i-and-the-challenge-of-conveying-emotions-through-game-design) | [examples/abzu](examples/abzu/README.md), [specific/animation](specific/animation/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-23 |
 | 6 | [WCA Scrambles](https://www.worldcubeassociation.org/regulations/scrambles) | [examples/tnoodle](examples/tnoodle/README.md) | 2026-12-22 |
 | 6 | [Weeks, Chess960 Start Positions (table of all 960)](https://www.mark-weeks.com/cfaa/chess960/c960strt.htm) | [examples/chess960](examples/chess960/README.md) | 2026-12-22 |
 | 6 | [Weizenbaum, ELIZA: A Computer Program for the Study of Natural Language Communication between Man and Machine (CACM, 1966, course copy)](https://web.stanford.edu/class/linguist238/p36-weizenabaum.pdf) | [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-22 |
@@ -3233,7 +3238,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-6635 sources.
+6647 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -4210,6 +4215,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Game Developer, 2018 (Harris)](https://www.gamedeveloper.com/business/how-subset-games-made-the-jump-from-i-ftl-i-to-i-into-the-breach-i-) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 5 | [Game Developer, 2021](https://www.gamedeveloper.com/game-platforms/-i-middle-earth-shadow-of-mordor-i-has-lost-its-online-features-including-vendetta-missions) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 5 | [Game Developer, Building the bullet hell systems of Luna Abyss](https://www.gamedeveloper.com/design/building-the-bullet-hell-systems-of-luna-abyss) | [examples/luna-abyss](examples/luna-abyss/README.md), [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-12-22 |
+| 5 | [Game Developer, Creating an organic interconnected game world in Giant Squid's Abzu (12 September 2016)](https://www.gamedeveloper.com/design/creating-an-organic-interconnected-game-world-in-giant-squid-s-i-abzu-i-) | [examples/abzu](examples/abzu/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-23 |
 | 5 | [Game Developer, How Against the Storm managed to mix city-building and roguelite play (interview, 2023)](https://www.gamedeveloper.com/business/how-against-the-storm-managed-to-mix-city-building-and-roguelite-play) | [examples/against-the-storm](examples/against-the-storm/README.md) | 2026-12-23 |
 | 5 | [Game Developer, How inkle developed its own ancient language for Heaven's Vault (2019)](https://www.gamedeveloper.com/design/how-inkle-developed-its-own-ancient-language-for-i-heaven-s-vault-i-) | [examples/heavens-vault](examples/heavens-vault/README.md) | 2026-12-08 |
 | 5 | [Game Developer, How Zach Gage fine-tuned the difficulty curve of TypeShift (2017)](https://www.gamedeveloper.com/design/how-zach-gage-fine-tuned-the-difficulty-curve-of-i-typeshift-i-) | [examples/knotwords](examples/knotwords/README.md) | 2026-12-23 |
@@ -5306,6 +5312,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Pounce Light, The stairs update, version 1.14 (Steam, July 2025)](https://store.steampowered.com/news/app/2198150/view/561377319446381083) | [examples/tiny-glade](examples/tiny-glade/README.md) | 2026-12-23 |
 | 5 | [pouët.net, .kkrieger [beta] by .theprodukkt](https://www.pouet.net/prod.php?which=12036) | [examples/kkrieger](examples/kkrieger/README.md) | 2026-12-02 |
 | 5 | [PR Newswire, Sony AI announces first global release of GT Sophy for GT7 (2023)](https://www.prnewswire.com/news-releases/sony-ai-in-partnership-with-polyphony-digital-announces-first-global-release-of-gran-turismo-sophy-for-gran-turismo-7-301749543.html) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
+| 5 | [Priestman, The dream behind Abzû's alluring underwater world (Kill Screen, 20 June 2016)](https://www.killscreen.com/abzu-2/) | [examples/abzu](examples/abzu/README.md) | 2026-12-23 |
 | 5 | [Priority Interrupt, Delver v1.05 - Maintenance Update (itch.io, 18 September 2020)](https://priorityinterrupt.itch.io/delver/devlog/179761/delver-v105-maintenance-update) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 5 | [Priority Interrupt, Update #10 - Something odd is happening... (Steam, 20 June 2015)](https://steamcommunity.com/games/249630/announcements/detail/224400198425354332) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 5 | [Priority Interrupt, Update #11 - Sewer revamp! (Steam, 20 September 2015)](https://steamcommunity.com/games/249630/announcements/detail/100559632788149769) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
@@ -7374,6 +7381,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Greg Kasavin and Darren Korb, Breathing Life into Greek Myth: The Dialogue of 'Hades' (GDC 2021, session page)](https://www.gdcvault.com/play/1026975/Breathing-Life-into-Greek-Myth) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 4 | [Greszes, An absurdist baseball game is tearing up the internet, thanks to fans (Polygon, 2020)](https://www.polygon.com/features/2020/8/6/21357131/blaseball-fans-absurd-baseball-sim-the-game-band/) | [examples/blaseball](examples/blaseball/README.md) | 2026-12-23 |
 | 4 | [Grid Sage Games development blog (home)](https://www.gridsagegames.com/blog/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
+| 4 | [Griffin, Like Flower and Journey? Prepare to love Abzu (GamesRadar+, 24 June 2015)](https://www.gamesradar.com/liked-flower-and-journey-meet-abzu/) | [examples/abzu](examples/abzu/README.md) | 2026-12-23 |
 | 4 | [Grinding Gear Games' post](https://www.pathofexile.com/forum/view-thread/2753965) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 4 | [GROGPOD Roguelike Podcast, Star of Providence (April 2024)](https://grogpod.zone/2024-04-10-star-of-providence/) | [examples/star-of-providence](examples/star-of-providence/README.md) | 2026-12-23 |
 | 4 | [Guerrilla, Out of Sight, Out of Mind: Improving Visualization of AI Info (2014)](https://www.guerrilla-games.com/read/out-of-sight-out-of-mind-improving-visualization-of-ai-info) | [examples/killzone-2](examples/killzone-2/README.md) | 2026-12-09 |
@@ -7961,6 +7969,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [motifrenderelement.js](https://github.com/pernyblom/pernyblom.github.io/blob/4c7bda3cd3457bed7a781f2fe879ddf97651f4e9/abundant-music/js/motifrenderelement.js) | [examples/abundant-music](examples/abundant-music/README.md) | 2026-12-23 |
 | 4 | [Mythic_Freak, AoM Code Reference: Player](https://mythicfreak.github.io/aomcodereference/aom/scripting/xs/rm/Player.html) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 4 | [Nathan Grayson, Worth The Wait? Cube World Getting New Quests (Rock Paper Shotgun, 2014)](https://www.rockpapershotgun.com/cube-world-quests) | [examples/cube-world](examples/cube-world/README.md), [specific/quests](specific/quests/README.md) | 2026-11-28 |
+| 4 | [Nava, Creating the Art of 'ABZU' (GDC 2017, GDC Vault)](https://gdcvault.com/play/1024409/Creating-the-Art-of-ABZ) | [examples/abzu](examples/abzu/README.md) | 2026-12-23 |
+| 4 | [Nava, Explore a Lush and Mysterious Ocean World in Giant Squid's ABZÛ (PlayStation Blog, 12 June 2015)](https://blog.playstation.com/2015/06/12/explore-a-lush-and-mysterious-ocean-world-in-giant-squids-abzu/) | [examples/abzu](examples/abzu/README.md) | 2026-12-23 |
 | 4 | [Neff, NARG: Noita Alchemy Recipes](https://neffc.github.io/narg/) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
 | 4 | [NetBSD, games/rogue/level.c (Stoehr rewrite of Rogue)](https://github.com/NetBSD/src/blob/trunk/games/rogue/level.c) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 4 | [NetHack 5.0.0, dat/minend-1.lua (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/dat/minend-1.lua) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
@@ -7974,6 +7984,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Nick Breckon, Borderlands E3 Impressions: Style, and Substance (Shacknews, 2009)](https://www.shacknews.com/article/59038/borderlands-e3-impressions-style-and) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [Nick Meinhold, virtual-creatures, evolution/mod.rs (commit 38f403c, 2026)](https://raw.githubusercontent.com/nickmeinhold/virtual-creatures/38f403ca0cb70dda0a66421a77bb9b0733b48a8f/src/evolution/mod.rs) | [examples/evolved-virtual-creatures](examples/evolved-virtual-creatures/README.md) | 2026-12-23 |
 | 4 | [Nine Gates Studio, An example of vertical interactive music in NieR:Automata (2017, in Japanese)](http://blog.nine-gates.com/1307/) | [examples/nier-automata](examples/nier-automata/README.md) | 2026-12-23 |
+| 4 | [Nintendo Everything, Abzu dev on the technical challenges of bringing the game to Switch (27 November 2018)](https://nintendoeverything.com/abzu-dev-on-the-technical-challenges-of-bringing-the-game-to-switch/) | [examples/abzu](examples/abzu/README.md) | 2026-12-23 |
 | 4 | [Nintendo, Middle-earth: Shadow Bundle](https://www.nintendo.com/en-gb/Games/Nintendo-Switch-2-games/Middle-earth-Shadow-Bundle-3205382.html) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 4 | [NME, 'Project Zomboid' developer outlines 'Crusader Kings'-style NPC generation (2022)](https://www.nme.com/news/project-zomboid-developer-outlines-crusader-kings-style-npc-generation-3169715) | [examples/project-zomboid](examples/project-zomboid/README.md) | 2026-12-23 |
 | 4 | [NME, 2021](https://www.nme.com/features/darkest-dungeon-2-how-redhook-studios-are-reinventing-their-roguelike-classic-3085987) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md), [specific/characters](specific/characters/README.md) | 2026-12-02 |
@@ -8879,6 +8890,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [unciv-loof, Reorder map types based on popularity poll (Unciv pull request #15112)](https://github.com/yairm210/Unciv/pull/15112) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
 | 4 | [unciv-loof, Spiral map type (Unciv pull request #15108)](https://github.com/yairm210/Unciv/pull/15108) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
 | 4 | [Undertow Games, Welcome to Europa: the history of Barotrauma (2019)](https://barotraumagame.com/events/welcome-to-europa-the-history-of-barotrauma/) | [examples/barotrauma](examples/barotrauma/README.md), [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-12-22 |
+| 4 | [Underwater video game 'Abzû' aims for the dream of perfect scuba diving (KPCC/LAist, 30 July 2016)](https://laist.com/news/kpcc-archive/underwater-video-game-abzu-aims-for-the-dream-of-p) | [examples/abzu](examples/abzu/README.md) | 2026-12-23 |
 | 4 | [Unity Technologies, press release on the Obstacle Tower Challenge (28 January 2019)](https://unity.com/news/unity-technologies-will-launch-artificial-intelligence-challenge-designed-push) | [examples/obstacle-tower](examples/obstacle-tower/README.md) | 2026-12-23 |
 | 4 | [Unity, Amplitude Studios Developer Profile (2014, video)](https://www.youtube.com/watch?v=IsCs0HC7m7o) | [examples/humankind](examples/humankind/README.md) | 2026-12-23 |
 | 4 | [Unreal Wiki, FireTexture (2007 copy of the old wiki)](https://beyondunrealwiki.github.io/pages/firetexture.html) | [examples/unreal](examples/unreal/README.md) | 2026-12-08 |
@@ -9273,6 +9285,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Edwards, The Swindle (Cane and Rinse, October 2018)](https://caneandrinse.com/the-swindle/) | [examples/the-swindle](examples/the-swindle/README.md) | 2026-12-23 |
 | 3 | [Electronic Arts, Peggle Blast (game page)](https://www.ea.com/games/peggle/peggle-blast) | [examples/peggle](examples/peggle/README.md) | 2026-12-22 |
 | 3 | [elexis, Delete checkIfInClass proxy (2018)](https://gitea.wildfiregames.com/0ad/0ad/commit/5447a203186ca10554b863524327da8314819819) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 3 | [Engadget, 'Abzu': a scuba diving game that's part Zen, part 'Journey' (10 June 2015)](https://www.engadget.com/2015-06-10-abzu-hands-on.html) | [examples/abzu](examples/abzu/README.md) | 2026-12-23 |
 | 3 | [Engadget, Twitter shut off its free API and it's breaking a lot of apps (2023)](https://www.engadget.com/twitter-shut-off-its-free-api-and-its-breaking-a-lot-of-apps-222011637.html) | [examples/tracery](examples/tracery/README.md) | 2026-12-23 |
 | 3 | [Everspace 2, Drake: Gang Wars, 0.9 (Steam, August 2022)](https://steamcommunity.com/games/1128920/announcements/detail/3385036356181798381) | [examples/everspace](examples/everspace/README.md) | 2026-12-23 |
 | 3 | [Everspace 2, Incursions Update (Steam, April 2024)](https://steamcommunity.com/games/1128920/announcements/detail/4187860062713350991) | [examples/everspace](examples/everspace/README.md) | 2026-12-23 |
@@ -9334,6 +9347,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Game Developer, 2017](https://www.gamedeveloper.com/design/take-a-look-at-the-early-design-notes-that-led-to-i-rogue-legacy-i-) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 3 | [Game Developer, Video: How Tom Francis dealt with scope change while making Heat Signature (2018)](https://www.gamedeveloper.com/production/video-how-tom-francis-dealt-with-scope-change-while-making-i-heat-signature-i-) | [examples/heat-signature](examples/heat-signature/README.md) | 2026-12-23 |
 | 3 | [Game Developer, Will Wright's Future Of Content GDC Talk Analyzed (2005)](https://www.gamedeveloper.com/game-platforms/will-wright-s-future-of-content-gdc-talk-analyzed) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
+| 3 | [Game Informer, Exploring The Mysteries Of The Deep (Abzu preview, 5 March 2016)](https://gameinformer.com/games/abzu/b/playstation4/archive/2016/03/05/exploring-the-mysteries-of-the-deep) | [examples/abzu](examples/abzu/README.md) | 2026-12-23 |
 | 3 | [Game Informer, Star Wars Galaxies Is No More (2011)](https://gameinformer.com/b/news/archive/2011/12/16/star-wars-galaxies-is-no-more) | [examples/star-wars-galaxies](examples/star-wars-galaxies/README.md) | 2026-12-23 |
 | 3 | [Game Rant, Starseeker: Astroneer Expeditions Co-Founder Talks Ethical Game Design and Wholesome Co-Op (8 October 2025)](https://gamerant.com/starseeker-astroneer-expeditions-co-op-interview/) | [examples/astroneer](examples/astroneer/README.md) | 2026-12-23 |
 | 3 | [GameGPU, From Dust test GPU (2011)](https://en.gamegpu.com/test-gpu/rts-strategii/from-dust-test-gpu) | [examples/from-dust](examples/from-dust/README.md) | 2026-12-23 |
@@ -9377,6 +9391,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Generative.fm, README of the first player (retired 2021)](https://github.com/generativefm/generative.fm/blob/b1523dd88b727a96489e976c2adbc3334d1924e3/README.md) | [examples/generative-fm](examples/generative-fm/README.md) | 2026-12-23 |
 | 3 | [Germinate, compiler/package.json (commit 2761bed)](https://raw.githubusercontent.com/ExpressiveIntelligence/Germinate/2761bed74a0ec4fa839057c0059348b1321a2ce2/compiler/package.json) | [examples/gemini-germinate](examples/gemini-germinate/README.md) | 2026-12-22 |
 | 3 | [Get multiple altars for a boss (Elder) on the map (Steam forum, March 2024)](https://steamcommunity.com/app/892970/discussions/0/4295943916782871349/) | [examples/valheim](examples/valheim/README.md) | 2026-12-23 |
+| 3 | [Giant Squid (studio site)](https://giantsquidstudios.com/) | [examples/abzu](examples/abzu/README.md) | 2026-12-23 |
 | 3 | [Gilmour, Try and outrun enormous invertebrates in 2D endless-runner Worm Run (Pocket Gamer, 2013)](https://www.pocketgamer.com/worm-run/try-and-outrun-enormous-invertebrates-in-2d-endless-runner-worm-run/) | [examples/worm-run](examples/worm-run/README.md) | 2026-12-22 |
 | 3 | [Godot Engine showcase, Dome Keeper](https://godotengine.org/showcase/dome-keeper/) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
 | 3 | [GraphDungeonGenerator, LICENSE.md](https://github.com/amidos2006/GraphDungeonGenerator/blob/3d55c329d2cf31b7c5941f7e3e66f2b873cc8f24/LICENSE.md) | [examples/obstacle-tower](examples/obstacle-tower/README.md) | 2026-12-23 |
@@ -9569,6 +9584,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [OpenSSH 10.6p2, readconf.c](https://github.com/openssh/openssh-portable/blob/d449e662b6b8b8cb20e852d8084c269af1c5e8f1/readconf.c) | [examples/identicons](examples/identicons/README.md) | 2026-12-23 |
 | 3 | [Overgrowth website (Wolfire Games)](https://overgrowth.wolfire.com/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
 | 3 | [Panagakos, all 960 positions with Stockfish 17 at depth 20 (TalkChess, 2026)](https://talkchess.com/viewtopic.php?p=993016) | [examples/chess960](examples/chess960/README.md) | 2026-12-22 |
+| 3 | [PC Gamer, Abzu makes the ocean feel like home (17 November 2020)](https://www.pcgamer.com/abzu-makes-the-ocean-feel-like-home/) | [examples/abzu](examples/abzu/README.md) | 2026-12-23 |
 | 3 | [PC Gamer, The Curious Expedition review (Early Access) (2015)](https://www.pcgamer.com/the-curious-expedition-review-early-access/) | [examples/curious-expedition](examples/curious-expedition/README.md) | 2026-12-23 |
 | 3 | [Pearl and Bonstead, Necropolis Now: New Remnant II DLC Lands (Intel Gaming, 2024)](https://game.intel.com/stories/necropolis-now-new-remnant-ii-dlc-lands/) | [examples/remnant-ii](examples/remnant-ii/README.md) | 2026-12-23 |
 | 3 | [Peel, Some of The Witcher 3's cinematic conversation was "untouched by the human hand" (PCGamesN, 2016)](https://www.pcgamesn.com/the-witcher-3-wild-hunt/some-of-the-witcher-3s-cinematic-conversation-was-untouched-by-the-human-hand) | [examples/the-witcher-3](examples/the-witcher-3/README.md) | 2026-12-22 |
@@ -9704,6 +9720,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Steam forum, bug report with seed 6FCB14A3 (August 2018)](https://steamcommunity.com/app/312200/discussions/0/1741090666216542670/) | [examples/chasm](examples/chasm/README.md) | 2026-12-23 |
 | 3 | [Steam forum, Build 42 seeds, Map Generation? (2025)](https://steamcommunity.com/app/108600/discussions/0/592888028697999558) | [examples/project-zomboid](examples/project-zomboid/README.md) | 2026-12-23 |
 | 3 | [Steam forum, I thought this was about driving, page 12 (February 2024)](https://steamcommunity.com/app/1458140/discussions/0/4211497623313177355/?ctp=12) | [examples/pacific-drive](examples/pacific-drive/README.md) | 2026-12-23 |
+| 3 | [Steam, ABZU](https://store.steampowered.com/app/384190/ABZU/) | [examples/abzu](examples/abzu/README.md) | 2026-12-23 |
 | 3 | [Steam, Against the Storm](https://store.steampowered.com/app/1336490/Against_the_Storm/) | [examples/against-the-storm](examples/against-the-storm/README.md) | 2026-12-23 |
 | 3 | [Steam, Barotrauma](https://store.steampowered.com/app/602960/Barotrauma/) | [examples/barotrauma](examples/barotrauma/README.md), [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-12-22 |
 | 3 | [Steam, Blue Prince](https://store.steampowered.com/app/1569580/Blue_Prince/) | [examples/blue-prince](examples/blue-prince/README.md) | 2026-12-23 |
