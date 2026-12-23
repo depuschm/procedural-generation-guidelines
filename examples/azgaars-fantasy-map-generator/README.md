@@ -116,6 +116,10 @@ The new climate shows what this means. "Old maps are loaded as they were saved. 
 
 One part is made again on load: the file stores points, and the cells of both graphs are built from them ([grid-generator.ts](https://github.com/Azgaar/Fantasy-Map-Generator/blob/3cd1a6b599a6b56d35299fe92d0fa68199b5f754/src/model/graph/grid-generator.ts), [load.ts](https://github.com/Azgaar/Fantasy-Map-Generator/blob/3cd1a6b599a6b56d35299fe92d0fa68199b5f754/src/services/io/load.ts)). The stored lists count on getting the same cells in the same order. As this page reads it, the code of step 6 can therefore not change freely without breaking old files.
 
+### A town from another generator
+
+The tool doesn't draw its towns from close up. It opens them in [Watabou's generators](../procgen-arcana/README.md#from-one-map-to-the-next) for cities and villages, and its dungeons in One Page Dungeon. The address carries a seed made from the seed of the world and the number of the town. It also says what the world map already shows, such as a river, a coast or walls ([burgs-generator.ts](https://github.com/Azgaar/Fantasy-Map-Generator/blob/3cd1a6b599a6b56d35299fe92d0fa68199b5f754/src/model/political/burgs-generator.ts), [markers-generator.ts](https://github.com/Azgaar/Fantasy-Map-Generator/blob/3cd1a6b599a6b56d35299fe92d0fa68199b5f754/src/model/story/markers-generator.ts), version 1.163.2).
+
 ### How large maps stay fast
 
 | What | How it helps | Evidence | Source |

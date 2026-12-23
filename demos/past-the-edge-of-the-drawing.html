@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Past the edge of the drawing: how a program continues a map that people drew, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { font: inherit; padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  @media (max-width: 560px) {   /* all steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; padding: 3px 4px; }
+    .embed .ccap { min-height: 4.35em; }   /* room for three lines, so that the controls stay in place */
+  }
+  @media (max-width: 380px) {   /* the same row in the frame of the site on a phone, 343 px wide */
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .cnav { padding-left: 5px; padding-right: 5px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 1px; }
+    .embed .cnav .btn { min-width: 28px; padding: 3px 2px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 2.6em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .side p + h3, .side .legend + h3 { margin-top: 14px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; position: relative; }
+  /* A slider with a Play button, or a row of buttons. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .ctl .line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ctl input[type="range"] { flex: 1 1 auto; min-width: 60px; width: auto; margin: 0; }
+  .ctl .btn { padding: 4px 11px; min-width: 5.2em; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1.4 1 260px; max-width: 390px; font-size: .84rem; color: var(--muted); min-width: 0; min-height: 34px; }
+  .ckey .ctl .line { flex: 1 1 auto; min-width: 0; }
+  .ckey .ctl output { flex: none; min-width: 3.1em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .controls .ctl output { min-width: 3.1em; }
+  .controls input[type="range"] { width: 100%; margin: 2px 0; }
+  .ckey label.check { flex: 1 1 210px; }
+  .embed .credit { white-space: nowrap; }
+  @media (max-width: 380px) { .embed .credit .aft { display: none; } }
+  .controls label, .controls .ctl { justify-content: flex-start; }
+  .controls .check { align-self: end; min-height: 34px; }
+  .ckey label.check { flex: 0 1 auto; }
+  /* On a phone every step has the same room: four lines for the caption and two rows for the controls. */
+  .embed.narrow .ccap { min-height: 5.8em; }
+  .embed.narrow .ckey { min-height: 84px; align-content: flex-start; }
+  .side .long { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; } .side .long { margin-bottom: 8px; } .side .long:focus-visible { outline: 3px solid var(--accent); }
+  .note p { margin: 0 0 8px; } .note p:last-child { margin-bottom: 0; }
+  .ckey label:has(select) { flex: 0 1 auto; max-width: 100%; } .ckey select { flex: 0 1 auto; }
+  .ckey label output.word { min-width: 4.4em; } .ckey label output { min-width: 3.4em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } .legend .long-item { grid-column: 1 / -1; }
+  /* ---- This demo ---- */
+  .board { max-width: 702px; }
+  .controls .ctl.go { align-self: end; }
+  .ckey .ctl.go { align-self: auto; }
+  .say .seg button { white-space: nowrap; }
+  .ckey .say.ctl { flex: 0 1 auto; max-width: 100%; }
+  .ckey .say.ctl .seg button { min-height: 34px; }
+  .ckey .go.ctl { flex: 0 1 auto; }
+  .ctl.go .btn { min-width: 0; white-space: nowrap; }
+  .say .seg button:disabled { opacity: .5; cursor: default; }
+  .side .legend + p { margin-top: 8px; }
+</style>
+
+<style>
+  .gallery button { display: flex; flex-direction: column; justify-content: flex-start; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Past the edge of the drawing</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    A map that people drew by hand ends somewhere. How can a program continue it so that nobody finds the seam, and what does the new land need besides looking right?
+    Here it’s a beekeepers’ valley in the middle of a large sheet of paper. The page follows what the makers of <a href="../examples/project-zomboid/">Project Zomboid</a> wrote about the wilderness that a program adds around their hand-drawn map, and it counts at each step what a visitor could still notice.
+    <strong>The valley, the way the land is mixed, the measure of the seam and all counts on this page are its own, and nothing of the game is shown.</strong>
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="440" role="img" aria-label="A valley drawn from above in the middle of blank paper"></canvas>
+      <div class="meta">
+        <span id="budgetLine"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this state</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Step of the walk, from the village to the edge</span><span class="ls">Walk</span> <output id="walkOut"></output><input type="range" id="walk" min="0" max="18" step="1" aria-label="Step of the walk, from the village to the edge"></label>
+    <label><span class="lx">Which line to look at, in tiles from the edge</span><span class="ls">Line</span> <output id="lineOut"></output><input type="range" id="line" min="-4" max="11" step="1" aria-label="Which line to look at, in tiles from the edge"></label>
+    <label><span class="lx">Distance from the first drawing to the second</span><span class="ls">Gap</span> <output id="gapOut" class="word"></output><input type="range" id="gap" min="-8" max="24" step="2" aria-label="Distance from the first drawing to the second, in tiles"></label>
+    <label><span class="lx">Width of the strip</span><span class="ls">Strip</span> <output id="wOut" class="word"></output><input type="range" id="w" min="0" max="12" step="2" aria-label="Width of the strip, in tiles"></label>
+    <label><span class="lx">How the two kinds of land are mixed</span><span class="ls">Mix</span> <select id="mix" aria-label="How the two kinds of land are mixed"><option value="0">tile by tile</option><option value="1">in patches</option></select></label>
+    <label class="check"><input type="checkbox" id="go"> <span class="lx">Lanes and brook go on past the edge</span><span class="ls">Lanes and brook go on</span></label>
+    <label class="check"><input type="checkbox" id="rule"> <span class="lx">One land for everything: the program’s land lies over the drawing, too</span><span class="ls">One land for everything</span></label>
+    <label><span class="lx">What the program is told</span><span class="ls">Marked</span> <select id="marks" aria-label="What the program is told about gardens"><option value="0">nothing</option><option value="1">beds, yards, field</option><option value="2">and no tree on earth</option></select></label>
+    <label><span class="lx">Marks for bird calls and berries are set by</span><span class="ls">Marks</span> <select id="who" aria-label="Who sets the marks for bird calls and berries"><option value="0">people, by hand</option><option value="1">program, new land</option><option value="2">program, everywhere</option></select></label>
+    <label><span class="lx">After the change of the drawing is made again</span><span class="ls">Again</span> <select id="how" aria-label="What is made again after the drawing has changed"><option value="0">nothing</option><option value="1">all that follows</option><option value="2">all, lane joined</option></select></label>
+    <label><span class="lx">Sheet to look at, of the 100 that are counted</span><span class="ls">Sheet</span> <output id="noOut"></output><input type="range" id="no" min="1" max="100" step="1" aria-label="Sheet to look at, of 100"></label>
+    <label><span class="lx">Seed of the 100 sheets (any text)</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the noises and numbers behind the picture)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <p><strong>What to take along.</strong> Where generated land meets a drawn map, mix the two over a strip instead of cutting (<a href="../specific/terrain/#TERR-34">TERR-34</a>). In this valley a strip has to be about as wide as the woods are across, and mixing in patches matters more than the width: mixed tile by tile, even the widest strip shows. Then look at what the land doesn’t tell: lanes and water that stop, and things that a visitor hears or finds.</p>
+    <p><strong>What the new land must know.</strong> The program that places the woods knows where they are, so let it hand that on (<a href="../specific/terrain/#TERR-12">TERR-12</a>): the marks for bird calls and berries come almost for free, and they fit. In return, people have to tell the program what it can’t see, such as a flower bed. And when the drawing changes, everything that was derived from it has to be made again.</p>
+    <p><strong>Who draws what.</strong> People draw the places that others will remember, and a program fills the wide land around them (<a href="../specific/terrain/#TERR-22">TERR-22</a>). Step 10 shows two ways to draw the line. With a strip, people keep every wood they drew. With one land for everything, their woods go as well, but nobody has to mark where berries grow.</p>
+  </div>
+  <div class="note" data-full-only>
+    <p><strong>How the page counts.</strong> A line runs around the valley at some distance from its edge. The page looks at each pair of neighbours on both sides of the line and counts how often they show different land; lanes and brook are left out. To learn what is usual, it does the same on the 100 sheets with nothing but the program’s land on them: 95 of 100 of those lines stay below a limit, and a line above it “shows”. So even in land without any seam about 5 of 100 lines show. For a strip the page counts all lines from the edge to its end, because a narrow strip hides the edge and pushes the trouble outwards.</p>
+    <p><strong>What the count misses.</strong> It knows only the kind of land, tile by tile. It doesn’t notice a wood that is suspiciously square, or a lane that wanders oddly. In step 9 the lines are upright and only 24 tiles long, so chance plays a larger part, and the limit lies higher. Farther inside the drawing than four tiles, many lines run along yards and beds, so the bars start there.</p>
+  </div>
+
+  <h2 data-full-only>Eight more sheets</h2>
+  <p class="lede" data-full-only>The same drawing with the next eight sheets around it, each with the strip you chose, and with lanes and a brook that go on. Can you find the edge? Click one to open it in step 4.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    After <a href="https://steamcommunity.com/games/108600/announcements/detail/4160834030781827187" target="_blank" rel="noopener"><span class="aft">The </span>Indie Stone (2024)</a>
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="past-the-edge-of-the-drawing.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Sources, all by The Indie Stone, the makers of Project Zomboid (Developer):
+      <a href="https://steamcommunity.com/games/108600/announcements/detail/4160834030781827187">Leapdoid</a> (29 February 2024, before the release of Build 42): generated plants are blended gradually into the plants of the map, so that no border shows (steps 2 and 3); roads that continue from the borders were being looked into (step 4); players’ maps could be spaced out instead of overwriting the main map (step 9).
+      <a href="https://steamcommunity.com/games/108600/announcements/detail/4266679397733536501">The Biomic Man</a> (27 June 2024, before the release): no black border any more (step 1); a system of biomes for the inner map as well as the new land (step 5); the new land has to be marked, so that the game knows which sounds to play and what can be found (step 7).
+      <a href="https://steamcommunity.com/games/108600/announcements/detail/498316689831624937">42.6.0</a> (24 March 2025): farms get a biome of their own, which brings unwanted trees “to nearly 0”; those left are put down to dirt (step 6).
+      <a href="https://steamcommunity.com/games/108600/announcements/detail/688643694674313619">42.21</a> (23 September 2026): biomes on the map no longer generate trees on dirt (step 6).
+      The page <a href="../examples/project-zomboid/">Project Zomboid</a> tells the whole story. This page has no connection with the game or its makers.
+    </p>
+    <p>
+      What is this page’s own:
+      <strong>Both valleys</strong>, drawn as letters in the page’s code, with their houses, hives and gardens.
+      <strong>The land:</strong> two noises that choose between meadow, leaf wood, pine wood and heath. The game has nine and more biomes, guided by rivers, roads, farms and large waters; that is left out here.
+      <strong>The strip:</strong> its shape, its widths and both ways to mix. It lies outside the drawing only. The makers give no width and no method, and their words may mean that generated plants are mixed into the drawn map as well.
+      <strong>One land for everything</strong> (step 5) takes the place of the woods that people drew. The makers don’t say what became of theirs.
+      <strong>The brook, and how lanes and brook wander</strong> (step 4).
+      <strong>All numbers.</strong> No source counts a seam, a tree or a mark. In the game, a biome for farms brought unwanted trees “to nearly 0”; in this valley it removes about three quarters, because the hives stand on ground that nobody marked.
+      <strong>Steps 8 and 10,</strong> and that overlapping strips do no harm (step 9).
+      <strong>Left out:</strong> how ground tiles join, which plants suit the country, and roads with a style of their own.
+    </p>
+    <p>
+      Everything is deterministic: the seed, the sheet and all settings are stored in the page’s address, so a copied link reproduces this exact picture.
+      See also the sibling demos <a href="new-seeds-for-an-old-garden.html">New seeds for an old garden</a>, where a new version of a program meets land that somebody has already seen, <a href="look-before-you-place.html">Things that look before they stand</a>, on borders between landscapes of one program, and <a href="stand-ins-first.html">Stand-ins first, then the view, then the detail</a>, which plans a whole scene roughly before it places a single plant.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// The model: a valley drawn by hand in the middle of a larger sheet, and a program that fills the rest. Written for this page.
+// ---------------------------------------------------------------------------
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), sum = l => l.reduce((a, x) => a + x, 0);
+function hashString(s) {               // FNV-1a, 32 bit, with a last stir so that names that differ in one digit land far apart
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  h ^= h >>> 16; h = Math.imul(h, 0x45d9f3b); h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d);
+  return (h ^ h >>> 16) >>> 0;
+}
+function stir(n, x, y) {               // three whole numbers in, one of 2^32 out: neighbours land far apart
+  let h = Math.imul(n ^ 0x5bd1e995, 0x9e3779b1) + Math.imul(x + 101, 0x6c62272d) + Math.imul(y + 7, 0x2545f491) | 0;
+  h ^= h >>> 15; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35);
+  return (h ^ h >>> 16) >>> 0;
+}
+const roll = (n, x, y) => stir(n, x, y) / 4294967296;
+const ease = t => t * t * (3 - 2 * t);
+const cache = new Map();               // results that several steps share, forgotten when there are too many
+function kept(key, make) { if (!cache.has(key)) { if (cache.size > 400) for (const k of [...cache.keys()].slice(0, 200)) cache.delete(k); cache.set(key, make()); } return cache.get(key); }
+
+// Value noise over a whole sheet, in two sizes: random numbers on a coarse grid, and smooth ways between them. About 0 to 1.
+function layer(out, W, H, h, size, weight) {
+  const gw = Math.ceil(W / size) + 2, gh = Math.ceil(H / size) + 2, g = new Float64Array(gw * gh);
+  for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) g[j * gw + i] = roll(h, i, j);
+  const dx = roll(h, -5, 1), dy = roll(h, -5, 2), ix = new Int32Array(W), fx = new Float64Array(W);
+  for (let x = 0; x < W; x++) { const q = x / size + dx; ix[x] = Math.floor(q); fx[x] = ease(q - ix[x]); }
+  for (let y = 0; y < H; y++) {
+    const q = y / size + dy, j = Math.floor(q), v = ease(q - j), a = j * gw, b = a + gw;
+    for (let x = 0; x < W; x++) { const i = ix[x], u = fx[x], p = g[a + i] + (g[a + i + 1] - g[a + i]) * u, r = g[b + i] + (g[b + i + 1] - g[b + i]) * u; out[y * W + x] += weight * (p + (r - p) * v); }
+  }
+}
+function noise(W, H, h, size) { const out = new Float64Array(W * H); layer(out, W, H, h, size, 2 / 3); layer(out, W, H, h + 77, size / 2.1, 1 / 3); return out; }
+function wave(h, t) { const i = Math.floor(t), u = ease(t - i); return (roll(h, i, 3) * (1 - u) + roll(h, i + 1, 3) * u) * 2 - 1; }      // the same along a line, -1 to 1
+
+// What a tile shows. The first four are land that both people and the program can use; the rest only people draw.
+const MEADOW = 0, LEAF = 1, PINE = 2, HEATH = 3, LANE = 4, BROOK = 5, BED = 6, FIELD = 7, YARD = 8, EARTH = 9, HOUSE = 10, HIVE = 11, MILL = 12, POND = 13, BLANK = 14;
+const LETTERS = { ".": MEADOW, t: LEAF, p: PINE, h: HEATH, b: BED, f: FIELD, y: YARD, e: EARTH, H: HOUSE, o: HIVE, M: MILL, w: POND, g: MEADOW };
+const DENSITY = [0.05, 0.72, 0.78, 0.04];      // how often a tile of each land carries a tree
+const N = 24;                          // the valley is 24 × 24 tiles
+
+// ---- The drawings, one letter for each tile. `g` is grass that people want to keep free, though nobody marked it. Lanes and brook are lines. ----
+const VALLEY = drawing([
+  "tttttttt...hhh...ppppppp",
+  "ttttttttt..hhh...ppppppp",
+  "tttttttt..hhh....ppppppp",
+  "ttttttt....h......pppppp",
+  "ttttttt...........pppppp",
+  "tttttt.............ppppp",
+  ".tttt....yyyy........ppp",
+  "..tt.....yHHy.........pp",
+  ".yyyy....yHHy...MMe.....",
+  ".yHHy....yyyy...MMe...hh",
+  ".yHHy...........eee..hhh",
+  ".yyyy...............hhhh",
+  "....................hhhh",
+  "............yyyy.....hhh",
+  ".bbbbb......yHHy...ffff.",
+  ".bbbbb......yHHy...ffff.",
+  ".bbbbb......yyyy...ffff.",
+  ".bbbbb...goeoeog...ffff.",
+  ".bbbbb...geeeeeg...ffff.",
+  ".........goeoeog...ffff.",
+  "pppp.....geeeeeg........",
+  "ppppp....goeoeog....tttt",
+  "ppppp..............ttttt",
+  "pppp...............ttttt"],
+  [[[0, 12], [5, 12], [5, 11], [18, 11], [18, 10], [23, 10]], [[7, 11], [7, 16], [8, 16], [8, 23]]],
+  [[14, 0], [14, 3], [15, 3], [15, 12], [16, 12], [16, 15], [17, 15], [17, 23]]);
+// The same valley later: the mill has moved down the brook, its lane with it, and a new field lies at the edge in the east.
+const LATER = drawing([
+  ...VALLEY.rows.slice(0, 5),
+  "tttttt.............fffff",
+  ".tttt....yyyy......fffff",
+  "..tt.....yHHy......fffff",
+  ".yyyy....yHHy......fffff",
+  ".yHHy....yyyy......fffff",
+  ".yHHy..............fffff",
+  ...VALLEY.rows.slice(11, 21),
+  "ppppp....goeoeog..MMettt",
+  "ppppp.............MMettt",
+  "pppp................tttt"],
+  [[[0, 12], [5, 12], [5, 11], [18, 11], [18, 20], [23, 20]], VALLEY.lines[1].points],
+  VALLEY.lines[2].points);
+// A second valley, drawn by other people, for the sheet with two.
+const PONDS = drawing([
+  "hhhhh...tttttttt",
+  "hhhhhh...ttttttt",
+  "hhhhh....ttttttt",
+  "hhhhh.....tttttt",
+  "hhhh.......ttttt",
+  "hhhh..yyyy...ttt",
+  "hhh...yHHy....tt",
+  "hh....yHHy......",
+  "......yyyy......",
+  "................",
+  "................",
+  "........wwww....",
+  "......wwwwwww...",
+  "p....wwwwwwww...",
+  "pp...wwwwwwww...",
+  "ppp...wwwwwww...",
+  "pppp...wwww.....",
+  "ppppp...eee.....",
+  "ppppp..yyyy.....",
+  "pppp...yHHy..hhh",
+  "pppp...yHHy.hhhh",
+  "ppppp..yyyy.hhhh",
+  "ppppp......hhhhh",
+  "ppppp......hhhhh"],
+  [[[0, 10], [15, 10]], [[14, 10], [14, 17], [9, 17]]], null);
+
+// All tiles of a line, one step after the other, never diagonal.
+function tilesOf(points) {
+  const out = [points[0]];
+  for (let i = 1; i < points.length; i++) { let [x, y] = points[i - 1]; const [a, b] = points[i]; while (x !== a) { x += Math.sign(a - x); out.push([x, y]); } while (y !== b) { y += Math.sign(b - y); out.push([x, y]); } }
+  return out;
+}
+function drawing(rows, lanes, brook) {
+  const w = rows[0].length, h = rows.length, land = new Uint8Array(w * h), cover = new Uint8Array(w * h), ground = new Uint8Array(w * h), free = new Uint8Array(w * h), tree = new Uint8Array(w * h), things = [], ends = [];
+  rows.forEach((r, y) => [...r].forEach((c, x) => {
+    const i = y * w + x, k = LETTERS[c]; cover[i] = k; land[i] = k < 4 ? k : MEADOW; ground[i] = k === HOUSE ? YARD : k === MILL || k === HIVE ? EARTH : k;
+    free[i] = k === BED || k === FIELD || k === YARD || k === EARTH || c === "g" ? 1 : 0;      // where the people who drew it want no tree
+    if (k === HIVE) things.push({ kind: HIVE, x, y });
+    if ((k === HOUSE || k === MILL) && (x === 0 || r[x - 1] !== c) && (y === 0 || rows[y - 1][x] !== c)) things.push({ kind: k, x, y });
+  }));
+  const lines = [...lanes.map(points => ({ kind: LANE, points })), ...(brook ? [{ kind: BROOK, points: brook }] : [])].map(l => ({ ...l, tiles: tilesOf(l.points) }));
+  for (const l of [...lines].reverse()) for (const [x, y] of l.tiles) { cover[y * w + x] = l.kind; free[y * w + x] = 0; }      // a lane lies over the brook: a bridge
+  // An end is a place where a lane or the brook runs into the edge.
+  for (const l of lines) for (const [[x, y], [a, b]] of [[l.tiles[0], l.tiles[1]], [l.tiles[l.tiles.length - 1], l.tiles[l.tiles.length - 2]]]) {
+    const side = x === 0 && a === 1 ? "W" : x === w - 1 && a === w - 2 ? "E" : y === 0 && b === 1 ? "N" : y === h - 1 && b === h - 2 ? "S" : ""; if (side) ends.push({ kind: l.kind, x, y, side });
+  }
+  for (let i = 0; i < w * h; i++) if (cover[i] < 4 && roll(4711, i % w, i / w | 0) < DENSITY[cover[i]]) tree[i] = 1;      // the trees that people drew: the same with every seed
+  return { rows, w, h, land, cover, ground, free, tree, things, lines, ends };
+}
+// Where people have marked by hand that something can be heard or found: boxes [x, y, width, height]. The east was left out.
+const HEAR_BOXES = [[0, 0, 9, 6], [16, 0, 8, 5], [8, 16, 9, 7], [0, 20, 5, 4]], FIND_BOXES = [[1, 1, 6, 4], [10, 0, 5, 4], [0, 13, 7, 6]];
+
+// ---- The program: which land lies where. Two noises decide; nothing here knows the drawing. ----
+const SIZE = 9;                        // woods and meadows are about this many tiles across
+const fields = new Map();              // one sheet after the other needs the same noises again and again
+function field(key, make) { let f = fields.get(key); if (!f) { if (fields.size > 1500) fields.clear(); fields.set(key, f = make()); } return f; }
+const wildLand = (h, W, H) => field("w" + h + "," + W, () => { const wood = noise(W, H, h + 1, SIZE), wet = noise(W, H, h + 2, SIZE), out = new Uint8Array(W * H); for (let i = 0; i < out.length; i++) out[i] = wood[i] > 0.53 ? (wet[i] > 0.47 ? LEAF : PINE) : wet[i] < 0.4 ? HEATH : MEADOW; return out; });
+// Patches: a noise as coarse as the woods, spread out so that every value from 0 to 1 is about equally frequent.
+const SPREAD = (() => { const t = new Float64Array(513); let n = 0; for (let k = 0; k < 40; k++) for (const v of noise(48, 48, 9000 + k * 13, SIZE)) { t[Math.floor(v * 512)]++; n++; } let c = 0; for (let i = 0; i <= 512; i++) { const q = t[i]; t[i] = (c + q / 2) / n; c += q; } return t; })();
+const mixing = (h, W, H, k) => field("m" + h + "," + W + "," + k, () => Float32Array.from(noise(W, H, h + 300 + k * 10, SIZE), v => SPREAD[Math.floor(v * 512)]));
+
+// A line that goes on from an end to the edge of the sheet: straight ahead with a wave to the side. `join`: an older way that it meets again.
+const AHEAD = { W: [-1, 0], E: [1, 0], N: [0, -1], S: [0, 1] }, MEET = 8;
+function goOn(h, W, H, X, Y, end, join, to) {
+  const [ax, ay] = AHEAD[end.side], sx = X + end.x, sy = Y + end.y, side = Math.abs(ay), out = [[sx, sy]], id = end.kind * 10 + "WENS".indexOf(end.side);
+  const far = ax < 0 ? sx : ax > 0 ? W - 1 - sx : ay < 0 ? sy : H - 1 - sy, long = to ? Math.abs(to.x - sx) : far, base = side ? sx : sy;
+  const wander = d => 4.5 * Math.min(1, d / 5) * wave(h + 700 + id, d / 5);
+  let q = base;
+  for (let d = 1; d <= long; d++) {
+    let v = base + wander(d);
+    if (join != null) { const u = ease(Math.min(1, d / MEET)); v = base * (1 - u) + (join + wander(d)) * u; }
+    if (to) { const u = d / long; v = sy * (1 - u) + to.y * u + wander(d) * Math.min(1, (long - d) / 5); }
+    const goal = to && d === long ? to.y : Math.round(clamp(v, 1, (side ? W : H) - 2));
+    const x = sx + ax * d, y = sy + ay * d; out.push(side ? [q, y] : [x, q]);
+    while (q !== goal) { q += Math.sign(goal - q); out.push(side ? [q, y] : [x, q]); }
+  }
+  return { kind: end.kind, tiles: out, end };
+}
+
+// Where each tile lies as seen from the drawings: whose it is, how far out, and which tile of the edge is nearest. The same for every seed.
+const plans = new Map();
+function planOf(W, H, places) {
+  const key = [W, H, ...places.map(P => [P.d.w, P.x, P.y])].join(); if (plans.has(key)) return plans.get(key);
+  const n = W * H, owner = new Int8Array(n).fill(-1), rings = places.map(P => {
+    const dist = new Uint8Array(n), ex = new Uint8Array(n), ey = new Uint8Array(n), turn = new Uint8Array(n);      // turn: which side, for the waviness of the strip; 0 at a corner
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x, a = x - P.x, b = y - P.y, out = a < 0 ? 1 : a >= P.d.w ? 2 : 0, up = b < 0 ? 3 : b >= P.d.h ? 4 : 0; dist[i] = clamp(Math.max(-a, a - P.d.w + 1, -b, b - P.d.h + 1), 0, 255); ex[i] = clamp(a, 0, P.d.w - 1); ey[i] = clamp(b, 0, P.d.h - 1); turn[i] = out && up ? 0 : out || up; }
+    return { dist, ex, ey, turn };
+  });
+  places.forEach((P, k) => { for (let b = 0; b < P.d.h; b++) for (let a = 0; a < P.d.w; a++) if (P.x + a >= 0 && P.x + a < W) owner[(P.y + b) * W + P.x + a] = k; });      // where two overlap, the later one covers the earlier
+  if (plans.size > 60) plans.clear(); const plan = { owner, rings }; plans.set(key, plan); return plan;
+}
+
+// ---- The whole sheet. o: { W, H, places: [{ d, x, y }], h, fill, w, mix, go, rule, marks, join, plain } ----
+// fill: does the program make land at all? w: width of the strip, mix: 0 tile by tile, 1 in patches. go: lanes and brook go on.
+// rule: the program's land lies over the drawing too. marks: 0 none, 1 beds, yards and fields have a biome of their own, 2 and no tree on bare earth.
+// plain: only the land, without trees, for the counts over many sheets.
+const MARKED = [BED, FIELD, YARD];
+function makeSheet(o) {
+  const { W, H, places, h, w } = o, n = W * H, { owner, rings } = planOf(W, H, places), cover = new Uint8Array(n).fill(BLANK), tree = new Uint8Array(n), free = new Uint8Array(n), took = new Int8Array(n).fill(-1), lines = [], S = { ...o, cover, ground: cover, tree, free, owner, took, lines, open: [], strange: [] };
+  const wild = o.fill ? wildLand(h, W, H) : null, two = places.length > 1;
+  if (wild) {
+    cover.set(wild);
+    if (w > 0) {
+      const patch = places.map((_, k) => (o.mix ? mixing(h, W, H, k) : null)), between = two ? mixing(h, W, H, 2) : null;
+      const bend = places.map((_, k) => [0, 1, 2, 3, 4].map(side => Float32Array.from({ length: Math.max(W, H) }, (_, t) => (side ? wave(h + 500 + k * 10 + side, t / 5) : 0))));
+      for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) {
+        if (owner[i] >= 0) continue;
+        let k = -1, p0 = 0, p1 = 0;      // how strongly the land at the edge of each drawing claims this tile: less with every tile outwards
+        for (let q = 0; q < places.length; q++) { const d = rings[q].dist[i]; if (d > w) continue; const p = 1 - (d - 0.5) / w; if ((o.mix ? patch[q][i] : roll(h + 900 + q, x, y)) < p) { if (q) p1 = p; else p0 = p; k = q; } }
+        if (k < 0) continue; if (p0 && p1) k = between[i] < p0 / (p0 + p1) ? 0 : 1;
+        // The land at the nearest tile of the edge, looked up a little to the side the farther out it is, so that it doesn't go on in straight stripes
+        const R = rings[k], D = places[k].d, side = R.turn[i], t = Math.round(Math.min(3, (R.dist[i] - 1) * 0.7) * bend[k][side][side > 2 ? x : y]);
+        took[i] = k; cover[i] = D.land[clamp(R.ey[i] + (side === 1 || side === 2 ? t : 0), 0, D.h - 1) * D.w + clamp(R.ex[i] + (side > 2 ? t : 0), 0, D.w - 1)];
+      }
+    }
+  }
+  const under = [];                    // what lies below lanes, water, houses and hives, for the picture
+  places.forEach((P, k) => { for (let b = 0; b < P.d.h; b++) for (let a = 0, i = (P.y + b) * W + P.x, j = b * P.d.w; a < P.d.w; a++, i++, j++) { if (P.x + a < 0 || P.x + a >= W || owner[i] !== k) continue; const c = P.d.cover[j]; if (!o.rule || c > 3) cover[i] = c; if (!o.plain && c > 3) under.push(i, o.rule && P.d.ground[j] < 4 ? wild[i] : P.d.ground[j]); free[i] = P.d.free[j]; tree[i] = P.d.tree[j]; } });
+  // Lanes and brook go on
+  places.forEach((P, k) => P.d.lines.forEach(l => lines.push({ kind: l.kind, tiles: l.tiles.map(([x, y]) => [x + P.x, y + P.y]), own: k })));
+  let joined = false;
+  places.forEach((P, k) => P.d.ends.forEach(e => {
+    const stop = () => S.open.push({ x: P.x + e.x, y: P.y + e.y, side: e.side, kind: e.kind });
+    if (owner[(P.y + e.y) * W + P.x + e.x] !== k) return;      // the other drawing covers this end
+    if (!o.go) { stop(); return; }
+    if (two && e.side === (k ? "W" : "E")) {      // between two drawings the lane runs from one to the other
+      const Q = places[1 - k], f = Q.d.ends.find(q => q.side === (k ? "E" : "W")); if (places[1].x < places[0].x + places[0].d.w) { if (k) stop(); return; }
+      if (!joined) { joined = true; lines.push(goOn(h, W, H, P.x, P.y, e, null, { x: Q.x + f.x, y: Q.y + f.y })); } return;
+    }
+    lines.push(goOn(h, W, H, P.x, P.y, e, o.join && e.side === "E" ? P.y + o.join : null));
+  }));
+  if (!o.plain) { S.ground = cover.slice(); for (let q = 0; q < under.length; q += 2) S.ground[under[q]] = under[q + 1]; }
+  for (const kind of [BROOK, LANE]) for (const l of lines) if (l.kind === kind && l.end) for (const [x, y] of l.tiles) { const i = y * W + x; if (owner[i] < 0) cover[i] = kind; }
+  if (o.plain || !wild) return S;
+  // Trees: each tile rolls its own dice, and how often it gets a tree depends on the land that the program sees there
+  for (let i = 0; i < n; i++) {
+    const c = cover[i]; if (owner[i] >= 0 && !o.rule) continue;
+    tree[i] = 0; if (c === LANE || c === BROOK || c > EARTH) continue;
+    if (o.marks >= 1 && MARKED.includes(c) || o.marks >= 2 && c === EARTH) continue;
+    const land = c < 4 ? c : wild[i];
+    if (roll(h + 40, i % W, i / W | 0) < DENSITY[land]) { tree[i] = 1 + land; if (free[i]) S.strange.push(i); }
+  }
+  return S;
+}
+
+// ---- How visible is the seam? The share of neighbours across a line that show different things. ----
+const OFFSETS = []; for (let d = -4; d <= 11; d++) OFFSETS.push(d);
+// The line that runs around the drawing at a distance: 0 is the edge itself, 3 lies three tiles outside, -3 three tiles inside.
+const W1 = 48, AT = 12;
+const NEXT = OFFSETS.map(d => {        // for each line all pairs of tiles that touch across it
+  const lo = AT - d, hi = AT + N + d - 1, out = []; for (let q = lo; q <= hi; q++) out.push(lo * W1 + q, (lo - 1) * W1 + q, hi * W1 + q, (hi + 1) * W1 + q, q * W1 + lo, q * W1 + lo - 1, q * W1 + hi, q * W1 + hi + 1); return Int32Array.from(out);
+});
+const way = c => c === LANE || c === BROOK;      // lanes and brook are left out of this count: they are looked at on their own
+function across(cover, j) { const l = NEXT[j]; let k = 0, n = 0; for (let q = 0; q < l.length; q += 2) { const a = cover[l[q]], b = cover[l[q + 1]]; if (way(a) || way(b)) continue; n++; if (a !== b) k++; } return { n, k, share: k / n }; }
+const allLines = S => OFFSETS.map((_, j) => across(S.cover, j));
+// Many sheets with the same drawing, from the same seed.
+const MANY = 100;
+const sheetSeed = (seed, i) => hashString(seed + "/sheet " + i);
+const oneValley = (seed, i, o) => ({ W: W1, H: W1, places: [{ d: o.later ? LATER : VALLEY, x: AT, y: AT }], h: sheetSeed(seed, i), fill: true, w: 0, mix: 1, go: false, rule: false, marks: 0, ...o });
+const EDGE = OFFSETS.indexOf(0);       // the count starts four lines inside: farther in, the lines run along yards and beds that people drew that way
+const tail = (l, q) => { const s = [...l].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(s.length * q))]; };
+// What is usual: the same lines on sheets that hold nothing but the program's own land. A line stands out if the land changes across it more often than across 95 of 100 of those.
+const usual = seed => kept("usual/" + seed, () => { const l = []; for (let i = 0; i < MANY; i++) { const c = wildLand(sheetSeed(seed, i), W1, W1); for (let j = 0; j < OFFSETS.length; j++) l.push(across(c, j).share); } return { mean: sum(l) / l.length, limit: tail(l, 0.95) }; });
+// For one width: how often the land changes across each line on average, and how many of the lines from the edge to the end of the strip stand out.
+const strip = (seed, w, mix, more) => kept(["strip", seed, w, mix, JSON.stringify(more || {})].join("/"), () => {
+  const mean = OFFSETS.map(() => 0), over = OFFSETS.map(() => 0), u = usual(seed);
+  for (let i = 0; i < MANY; i++) { const S = makeSheet(oneValley(seed, i, { w, mix, plain: true, ...(more || {}) })); for (let j = 0; j < OFFSETS.length; j++) { const v = across(S.cover, j).share; mean[j] += v / MANY; if (v > u.limit) over[j]++; } }
+  const l = over.slice(EDGE, EDGE + w + 1); return { w, mix, mean, over, seam: over[EDGE], out: sum(l) / l.length };      // out: of 100 lines
+});
+const WIDTHS = [0, 2, 4, 6, 8, 10, 12];
+
+// ---- Trees where nobody wants them, by the reason why the program couldn't know ----
+function strangeOf(S) { const r = { marked: 0, earth: 0, grass: 0, all: S.strange.length }; for (const i of S.strange) r[MARKED.includes(S.cover[i]) ? "marked" : S.cover[i] === EARTH ? "earth" : "grass"]++; return r; }
+const strangeMean = (seed, marks) => kept(["strange", seed, marks].join("/"), () => { const r = { marked: 0, earth: 0, grass: 0, all: 0, none: 0 }; for (let i = 0; i < MANY; i++) { const q = strangeOf(makeSheet(oneValley(seed, i, { rule: true, marks }))); for (const k of ["marked", "earth", "grass", "all"]) r[k] += q[k] / MANY; if (!q.all) r.none++; } return r; });
+// How much of the woods and the heath that people drew is still the same land?
+function keptLand(S) { const P = S.places[0]; let n = 0, k = 0; for (let j = 0; j < P.d.w * P.d.h; j++) if (P.d.cover[j] > 0 && P.d.cover[j] < 4) { n++; if (S.cover[(P.y + (j / P.d.w | 0)) * S.W + P.x + j % P.d.w] === P.d.cover[j]) k++; } return { n, k }; }
+
+// ---- Marks: where something can be heard, and where something can be found ----
+const SINGS = [1, 1, 1, 0], GROWS = [0, 1, 0, 1];      // meadow, leaf wood, pine wood, heath
+function marksOf(S, who) {             // who: 0 people's boxes, 1 and the program in the new land, 2 the program everywhere
+  const hear = new Uint8Array(S.W * S.H), find = new Uint8Array(S.W * S.H), P = S.places[0];
+  if (who < 2) for (const [boxes, to] of [[HEAR_BOXES, hear], [FIND_BOXES, find]]) for (const [x, y, w, h] of boxes) for (let b = y; b < y + h; b++) for (let a = x; a < x + w; a++) to[(P.y + b) * S.W + P.x + a] = 1;
+  for (let i = 0; i < hear.length; i++) { const c = S.cover[i]; if (c > 3) { if (c === LANE || c === BROOK || c === HOUSE || c === MILL || who === 2) hear[i] = find[i] = 0; continue; } if (who === 2 || who === 1 && S.owner[i] < 0) { hear[i] = SINGS[c]; find[i] = GROWS[c]; } }
+  return { hear, find };
+}
+function shareOf(S, m) { const r = { in: 0, out: 0, nIn: 0, nOut: 0 }; for (let i = 0; i < m.hear.length; i++) { const has = m.hear[i] || m.find[i] ? 1 : 0; if (S.owner[i] < 0) { r.nOut++; r.out += has; } else { r.nIn++; r.in += has; } } r.all = (r.in + r.out) / (r.nIn + r.nOut); r.in /= r.nIn; r.out /= r.nOut; return r; }
+// A walk along the lane, from the west edge of the sheet to the east. On each step you hear and find what is marked on the tiles around you.
+function walkOf(S, m) {
+  const west = S.lines.find(l => l.end && l.kind === LANE && l.end.side === "W"), east = S.lines.find(l => l.end && l.kind === LANE && l.end.side === "E"), lane = S.lines.find(l => !l.end && l.kind === LANE);
+  const steps_ = [...[...west.tiles].reverse(), ...lane.tiles.slice(1), ...east.tiles.slice(1)];
+  const near = (f, x, y) => { for (let b = y - 1; b <= y + 1; b++) for (let a = x - 1; a <= x + 1; a++) if (a >= 0 && b >= 0 && a < S.W && b < S.H && f[b * S.W + a]) return 1; return 0; };
+  const steps = steps_.map(([x, y]) => ({ x, y, in: S.owner[y * S.W + x] >= 0, hear: near(m.hear, x, y), find: near(m.find, x, y) }));
+  let still = 0, run = 0; for (const s of steps) { run = s.hear || s.find ? 0 : run + 1; still = Math.max(still, run); }
+  return { steps, still, hear: steps.filter(s => s.hear).length, find: steps.filter(s => s.find).length };
+}
+const FULL = { go: true, rule: true, marks: 2 };
+const marksMean = (seed, who) => kept(["marks", seed, who].join("/"), () => { const r = { in: 0, out: 0, all: 0, still: 0 }; for (let i = 0; i < MANY; i++) { const S = makeSheet(oneValley(seed, i, FULL)), m = marksOf(S, who), s = shareOf(S, m); r.in += s.in / MANY; r.out += s.out / MANY; r.all += s.all / MANY; r.still += walkOf(S, m).still / MANY; } return r; });
+
+// ---- The drawing changes, and somebody has already walked out along the old lane ----
+const CAMP = 9;                        // the tent stands about so many tiles beyond the edge
+function changeOf(seed, i, how) {      // how: 0 nothing is made again, 1 everything that follows from the drawing, 2 the same, but the new lane meets the old one
+  const old = makeSheet(oneValley(seed, i, FULL)), P = VALLEY.ends.find(e => e.side === "E"), fresh = makeSheet(oneValley(seed, i, { ...FULL, later: true, join: how === 2 ? P.y : 0 })), S = { ...fresh };
+  const path = old.lines.find(l => l.end && l.kind === LANE && l.end.side === "E").tiles, far = path.findIndex(([x]) => x === AT + N - 1 + CAMP), [cx, cy] = path[far < 0 ? path.length - 1 : far];
+  // the tent: beside the lane, on the first tile without water
+  const spot = [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [-1, 1], [1, -1], [-1, -1]].map(([a, b]) => [cx + a, cy + b]).find(([x, y]) => { const c = old.cover[y * W1 + x]; return c < 4; }) || [cx, cy];
+  const walked = [...VALLEY.lines[0].tiles.map(([x, y]) => [x + AT, y + AT]).filter(([x]) => x >= AT + 17), ...path.slice(1, far + 1)], seen = new Uint8Array(W1 * W1);
+  for (const [x, y] of [...walked, spot]) for (let b = -3; b <= 3; b++) for (let a = -3; a <= 3; a++) if (a * a + b * b <= 10 && x + a >= 0 && y + b >= 0 && x + a < W1 && y + b < W1) seen[(y + b) * W1 + x + a] = 1;
+  if (how === 0) {                     // the drawing is the new one, but everything that the program made is still the old
+    S.cover = fresh.cover.slice(); S.tree = fresh.tree.slice(); S.lines = [...fresh.lines.filter(l => !l.end), ...old.lines.filter(l => l.end)]; S.open = [{ x: AT + N - 1, y: AT + 20, side: "E", kind: LANE }];
+    for (let j = 0; j < W1 * W1; j++) { if (S.owner[j] < 0) { S.cover[j] = old.cover[j]; S.tree[j] = old.tree[j]; } else S.tree[j] = [HOUSE, MILL, HIVE].includes(S.cover[j]) ? 0 : old.tree[j]; }
+  } else S.open = [];
+  S.strange = []; for (let j = 0; j < W1 * W1; j++) if (S.owner[j] >= 0 && S.tree[j] && (fresh.free[j] || S.cover[j] === LANE)) S.strange.push(j);
+  const differs = j => S.cover[j] !== old.cover[j] || S.tree[j] !== old.tree[j], changed = new Uint8Array(W1 * W1); let out = 0, known = 0, all = 0, seenOut = 0;
+  for (let j = 0; j < W1 * W1; j++) { if (S.owner[j] < 0 && seen[j]) seenOut++; if (!differs(j)) continue; changed[j] = 1; all++; if (S.owner[j] < 0) { out++; if (seen[j]) known++; } }
+  let steps = 99; for (let j = 0; j < W1 * W1; j++) if (S.cover[j] === LANE) steps = Math.min(steps, Math.max(Math.abs(j % W1 - spot[0]), Math.abs((j / W1 | 0) - spot[1])));
+  const wrong = how === 0 ? (() => { const m = marksOf(old, 2), n = marksOf(fresh, 2); let k = 0; for (let j = 0; j < m.hear.length; j++) if (S.owner[j] >= 0 && (m.hear[j] !== n.hear[j] || m.find[j] !== n.find[j])) k++; return k; })() : 0;
+  return { S, old, how, walked, tent: spot, seen, changed, all, out, known, seenOut, steps, wrong, strange: S.strange.length, open: S.open.length };
+}
+const changeMean = (seed, how) => kept(["change", seed, how].join("/"), () => { const r = { out: 0, known: 0, seenOut: 0, steps: 0, wrong: 0, strange: 0, open: 0, lost: 0 }; for (let i = 0; i < MANY; i++) { const c = changeOf(seed, i, how); for (const k of ["out", "known", "seenOut", "steps", "wrong", "strange", "open"]) r[k] += c[k] / MANY; if (c.steps > 3) r.lost++; } return r; });
+
+// ---- Two valleys on one sheet ----
+const MANY2 = 40, W2 = 72, H2 = 28, GAPS = []; for (let g = -8; g <= 24; g++) GAPS.push(g);
+const twoValleys = (seed, i, gap, w) => ({ W: W2, H: H2, places: [{ d: VALLEY, x: 4, y: 2 }, { d: PONDS, x: 4 + N + gap, y: 2 }], h: sheetSeed(seed, i), fill: true, w, mix: 1, go: true, rule: false, marks: 0 });
+// Upright lines between column x and the next one, over the 24 rows of the drawings
+function upright(S, x) { let k = 0, n = 0; for (let y = 2; y < 26; y++) { const a = S.cover[y * S.W + x], b = S.cover[y * S.W + x + 1]; if (way(a) || way(b)) continue; n++; if (a !== b) k++; } return k / n; }
+const usual2 = seed => kept("usual2/" + seed, () => { const l = []; for (let i = 0; i < MANY; i++) { const S = { W: W2, cover: wildLand(sheetSeed(seed, i), W2, H2) }; for (let x = 4; x < W2 - 5; x++) l.push(upright(S, x)); } return { mean: sum(l) / l.length, limit: tail(l, 0.95) }; });
+const span = gap => (gap > 0 ? [4 + N - 1, 4 + N + gap - 1] : [4 + N + gap - 1, 4 + N + gap - 1]);      // the lines from the edge of the first drawing to the edge of the second
+// Of 100 lines at the two edges and in the strips between them, how many show?
+const pair = (seed, gap, w) => kept(["pair", seed, gap, w].join("/"), () => {
+  const [a, b] = span(gap), u = usual2(seed); let out = 0, wild = 0, n = 0;
+  for (let i = 0; i < MANY2; i++) { const S = makeSheet({ ...twoValleys(seed, i, gap, w), plain: true }); for (let x = a; x <= b; x++) if (Math.min(x - a, b - x) <= w) { n++; if (upright(S, x) > u.limit) out++; } for (let y = 2; y < 26; y++) for (let x = 4 + N; x < 4 + N + gap; x++) if (S.took[y * W2 + x] < 0) wild++; }
+  return { gap, w, out: 100 * out / n, wild: gap > 0 ? wild / (24 * gap * MANY2) : 0 };
+});
+function covered(gap) {               // what the second drawing hides of the first
+  const from = N + Math.min(0, gap), r = { tiles: (N - from) * 24, names: [] }; if (VALLEY.things.some(t => t.kind === MILL && t.x + 1 >= from)) r.names.push("the mill");
+  let all = 0, hid = 0; VALLEY.cover.forEach((c, i) => { if (c === FIELD) { all++; if (i % N >= from) hid++; } }); if (hid) r.names.push(hid === all ? "the clover field" : "a part of the clover field"); return r;
+}
+
+// ---- All ways side by side ----
+const WAYS = [["Nothing around it", { fill: false }, 0], ["Noise alone", {}, 0], ["Strip, tile by tile", { w: -1, mix: 0 }, 0], ["Strip in patches", { w: -1 }, 0], ["+ lanes and brook", { w: -1, go: true }, 0], ["+ marks for new land", { w: -1, go: true }, 1], ["One land for all", { go: true, rule: true }, 0], ["+ gardens and marks", FULL, 2]];
+const wayOf = (seed, j, w) => kept(["way", seed, j, WAYS[j][1].w ? w : 0].join("/"), () => {
+  const o = { ...WAYS[j][1] }; if (o.w) o.w = w; const u = usual(seed), last = Math.min(o.w || 0, OFFSETS[OFFSETS.length - 1]); let open = 0, strange = 0, some = 0, same = 0, out = 0;
+  for (let i = 0; i < MANY; i++) { const S = makeSheet(oneValley(seed, i, o)); for (let d = 0; d <= last; d++) if (across(S.cover, EDGE + d).share > u.limit) out++; open += S.open.length / MANY; strange += S.strange.length / MANY; some += shareOf(S, marksOf(S, WAYS[j][2])).all / MANY; const k = keptLand(S); same += k.k / k.n / MANY; }
+  return { name: WAYS[j][0], out: out / (last + 1), open, strange, some, same };
+});
+
+// ---- What a visitor sees, and how many ways cross each line ----
+const VIEW = [11, 7];                  // tiles across and down
+const STROLL = VALLEY.lines[0].tiles.filter(([x]) => x >= 6);      // along the lane from the village to the edge in the east
+function windowAt(k) { const [x, y] = STROLL[clamp(k, 0, STROLL.length - 1)], x0 = AT + x - (VIEW[0] >> 1), y0 = AT + y - (VIEW[1] >> 1); let blank = 0; for (let b = 0; b < VIEW[1]; b++) for (let a = 0; a < VIEW[0]; a++) { const u = x0 + a - AT, v = y0 + b - AT; if (u < 0 || v < 0 || u >= N || v >= N) blank++; } return { x: AT + x, y: AT + y, x0, y0, blank }; }
+function crossings(S) { const inside = (x, y, d) => x >= AT - d && y >= AT - d && x < AT + N + d && y < AT + N + d; return OFFSETS.map(d => sum(S.lines.map(l => { let k = 0; for (let i = 1; i < l.tiles.length; i++) if (inside(...l.tiles[i - 1], d) !== inside(...l.tiles[i], d)) k++; return l.end ? Math.min(1, k) : k; }))); }
+const PLACES = [["Flower beds", [BED]], ["Yards", [YARD]], ["Clover field", [FIELD]], ["Hives and mill", [EARTH, MEADOW, LEAF, PINE, HEATH]]];
+const byPlace = S => PLACES.map(([, l]) => S.strange.filter(i => l.includes(S.cover[i]) || l.length > 1 && S.cover[i] < 4).length);
+const placeMean = seed => kept("places/" + seed, () => { const r = PLACES.map(() => 0); for (let i = 0; i < MANY; i++) byPlace(makeSheet(oneValley(seed, i, { rule: true }))).forEach((n, k) => { r[k] += n / MANY; }); return r; });
+// ---------------------------------------------------------------------------
+// What a step shows, worked out from the settings
+// ---------------------------------------------------------------------------
+const S_ = { EDGE: 0, NOISE: 1, STRIP: 2, WAYS: 3, ONE: 4, GARDENS: 5, MARKS: 6, CHANGE: 7, TWO: 8, ALL: 9 };
+const DEFAULTS = { seed: "moss", step: 0, walk: 16, line: 0, w: 10, mix: 1, go: true, rule: true, marks: 2, who: 2, how: 1, gap: 10, no: 1, inside: false };
+const state = { ...DEFAULTS, lo: 0, hi: 0, embed: false, more: false, theme: "", narrow: false };
+function derive(P) {
+  const s = P.step, i = P.no - 1, seed = P.seed, D = { s, P, u: usual(seed) };
+  if (s === S_.EDGE) { D.S = makeSheet(oneValley(seed, i, { fill: false })); D.view = windowAt(P.walk); D.blanks = STROLL.map((_, k) => windowAt(k).blank); }
+  if (s === S_.NOISE) { D.S = makeSheet(oneValley(seed, i, {})); D.lines = allLines(D.S); D.many = strip(seed, 0, 1); D.at = P.line + EDGE; }
+  if (s === S_.STRIP) { D.S = makeSheet(oneValley(seed, i, { w: P.w, mix: P.mix })); D.lines = allLines(D.S); D.sweep = [0, 1].map(m => WIDTHS.map(w => strip(seed, w, m))); D.many = strip(seed, P.w, P.mix); }
+  if (s === S_.WAYS) { D.S = makeSheet(oneValley(seed, i, { w: P.w, go: P.go })); D.lines = allLines(D.S); D.cross = crossings(D.S); D.many = strip(seed, P.w, 1, { go: P.go }); }
+  if (s === S_.ONE) { D.S = makeSheet(oneValley(seed, i, P.rule ? { go: true, rule: true } : { go: true, w: P.w })); D.places = byPlace(D.S); D.mean = placeMean(seed); D.all = strangeMean(seed, 0); D.kept = keptLand(D.S); D.many = strip(seed, P.rule ? 0 : P.w, 1, { go: true, rule: P.rule }); }
+  if (s === S_.GARDENS) { D.S = makeSheet(oneValley(seed, i, { ...FULL, marks: P.marks })); D.means = [0, 1, 2].map(m => strangeMean(seed, m)); D.here = [0, 1, 2].map(m => strangeOf(makeSheet(oneValley(seed, i, { ...FULL, marks: m })))); }
+  if (s === S_.MARKS) { D.S = makeSheet(oneValley(seed, i, FULL)); D.m = marksOf(D.S, P.who); D.share = shareOf(D.S, D.m); D.walk = walkOf(D.S, D.m); D.means = [0, 1, 2].map(k => marksMean(seed, k)); }
+  if (s === S_.CHANGE) { D.three = [0, 1, 2].map(k => changeOf(seed, i, k)); D.c = D.three[P.how]; D.S = D.c.S; D.means = [0, 1, 2].map(k => changeMean(seed, k)); }
+  if (s === S_.TWO) { D.S = makeSheet(twoValleys(seed, i, P.gap, P.w)); D.u2 = usual2(seed); D.span = span(P.gap); D.up = []; for (let x = 4; x < 4 + N + P.gap + PONDS.w - 1; x++) D.up.push([x, upright(D.S, x)]); D.many = pair(seed, P.gap, P.w); D.sweep = GAPS.filter(g => g % 2 === 0).map(g => pair(seed, g, P.w)); D.lost = covered(P.gap); }
+  if (s === S_.ALL) { D.rows = WAYS.map((_, j) => wayOf(seed, j, P.w)); D.pictures = WAYS.map(([, o]) => makeSheet(oneValley(seed, i, { ...o, ...(o.w ? { w: P.w } : {}) }))); }
+  return D;
+}
+// ---------------------------------------------------------------------------
+// Drawing. Text is drawn at its real size, so a narrow page gets a narrower, taller picture instead of a scaled-down one.
+// ---------------------------------------------------------------------------
+const WIDE = [700, 440], PHONE = [372, 562];
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f4f3ee", ink: "#1f2328", muted: "#545c64", line: "#d5d1c4", card: "#ffffff", quiet: "#e4e1d6", accent: "#2b6cb0", good: "#1c6b45", bad: "#b3261e", odd: "#6a479b", paper: "#fffcf3", rule: "#eadfc4", grain: 5, pen: "#4a4a2e", penShare: 0.32,
+    land: ["#d5e3a6", "#a5c98a", "#8dbba4", "#dcc3d4", "#d5e3a6", "#d5e3a6", "#c89d7b", "#efe08f", "#ece0be", "#cfae80", "#ece0be", "#cfae80", "#cfae80", "#86bedb", "#fffcf3"],
+    lane: "#f0dcab", laneEdge: "#a98754", brook: "#7fbcdc", brookEdge: "#4f8fb3", crown: "#5f9a4b", crownEdge: "#2f5c2a", fir: "#2f7563", firEdge: "#17453a", birch: "#8fb552", tuft: "#7e9a4c", heather: "#a0538a", petal: ["#d8456b", "#f2b02c", "#7a5cc0", "#f7f4ea"], clover: "#b98a2a", roof: "#bf5b3f", wall: "#fbf4e2", wood: "#8a5f38", hive: "#e9b23c", out: "#39362c", halo: "#ffffff", ring: "#c4161c", veil: "#f7f3e6", veilInk: "#8b8573" },
+  dark: { bg: "#17181a", ink: "#e8e8e4", muted: "#aeb0ae", line: "#3b3d3a", card: "#202326", quiet: "#33363a", accent: "#7ab2f4", good: "#74cc92", bad: "#ff8d7c", odd: "#c5a8f2", paper: "#2a2925", rule: "#413d33", grain: 4, pen: "#0d0f0a", penShare: 0.5,
+    land: ["#55663a", "#3b5a34", "#2c5049", "#67475e", "#55663a", "#55663a", "#62452f", "#857536", "#776a4b", "#6d5535", "#776a4b", "#6d5535", "#6d5535", "#2f5f7a", "#2a2925"],
+    lane: "#b79c66", laneEdge: "#3c3018", brook: "#3f7f9f", brookEdge: "#1b3f52", crown: "#6fa857", crownEdge: "#16290f", fir: "#4d9a83", firEdge: "#0c241d", birch: "#9fbc62", tuft: "#91a562", heather: "#cf86bb", petal: ["#ef7f9c", "#f2c35c", "#a992e6", "#f1eee2"], clover: "#d9b65a", roof: "#c8694c", wall: "#d8cfb8", wood: "#b08256", hive: "#e9bd58", out: "#0f0f0c", halo: "#17181a", ring: "#ff5a4d", veil: "#1c1d1e", veilInk: "#8d8f8c" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+let labels = null;                     // filled only while a test looks for labels that touch
+let hits = [];                         // the places in the picture that can be clicked
+let phone = false;                     // is the narrow picture being drawn? Its small print is a little larger, because a phone may show it at 343 px
+let sharp = 1;                         // pixels of the canvas for one unit of the picture: 2 on a fine screen
+const least = size => (phone ? Math.max(12, size) : size);
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function T(ctx, s, x, y, o) {
+  s = String(s); let size = o.exact ? o.size : least(o.size || 12);
+  setFont(ctx, size, o.bold);
+  if (o.max) { while (size > (phone ? 11.5 : 10.5) && ctx.measureText(s).width > o.max) setFont(ctx, size -= 0.5, o.bold); while (s.length > 2 && ctx.measureText(s).width > o.max) s = s.replace(/…$/, "").slice(0, -1) + "…"; }
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  if (o.halo) { ctx.save(); ctx.strokeStyle = o.halo; ctx.lineWidth = 4; ctx.lineJoin = "round"; ctx.strokeText(s, x, y); ctx.restore(); }
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  const w = ctx.measureText(s).width;
+  if (labels) { const q = x - (o.align === "center" ? w / 2 : o.align === "right" ? w : 0); labels.push({ s, x0: q, y0: y - size * 0.45, x1: q + w, y1: y + size * 0.45 }); }
+  return w;
+}
+function wide(ctx, s, size, bold) { setFont(ctx, least(size), bold); return ctx.measureText(s).width; }
+const small = (ctx, pal, s, x, y, o) => T(ctx, s, x, y, { size: 11.5, color: pal.muted, ...(o || {}) });
+const head = (ctx, pal, s, x, y, o) => T(ctx, s, x, y, { size: 13, bold: true, color: pal.ink, ...(o || {}) });
+function para(ctx, pal, s, x, y, w, o) {      // a few words over several lines; returns the middle of the line after the last
+  const q = { size: 12, lh: 15.5, color: pal.ink, ...(o || {}) }; let l = "";
+  const flush = () => { if (l) { T(ctx, l, x, y, { ...q, max: w }); y += q.lh; } l = ""; };
+  for (const word_ of s.split(" ")) { const next = l ? l + " " + word_ : word_; if (l && wide(ctx, next, q.size, q.bold) > w) { flush(); l = word_; } else l = next; } flush(); return y;
+}
+function line(ctx, pts, colour, width, dash) {
+  if (pts.length < 2) return;
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.lineJoin = ctx.lineCap = "round"; if (dash) { ctx.setLineDash(dash); ctx.lineCap = "butt"; }
+  ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); ctx.restore();
+}
+function box(ctx, x, y, w, h, fill, stroke, width, r, dash) {
+  if (w <= 0 || h <= 0) return;
+  ctx.save(); ctx.beginPath(); if (r) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash); ctx.stroke(); }
+  ctx.restore();
+}
+function poly(ctx, pts, fill, stroke, width) { ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.lineJoin = "round"; ctx.stroke(); } }
+function disc(ctx, x, y, r, fill, stroke, width) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1.5; ctx.stroke(); } }
+function hatch(ctx, x, y, w, h, colour, gap) {
+  if (w <= 0 || h <= 0) return; ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.strokeStyle = colour; ctx.lineWidth = 1.2; ctx.beginPath();
+  for (let q = Math.floor((x - y - h) / gap) * gap; q < x + w - y; q += gap) { ctx.moveTo(q + y, y); ctx.lineTo(q + y + h, y + h); } ctx.stroke(); ctx.restore();
+}
+const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+const mix = (a, b, k) => { const p = rgb(a), q = rgb(b); return "#" + p.map((v, i) => Math.round(v * (1 - k) + q[i] * k).toString(16).padStart(2, "0")).join(""); };
+
+// ---- words and numbers ----
+const big = v => v.toLocaleString("en-US");
+const plural = (n, word_, many) => big(n) + " " + (n === 1 ? word_ : many || word_ + "s");
+const listed = l => (l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]);
+const upper = s => s[0].toUpperCase() + s.slice(1);
+const pct = f => (f > 0 && f < 0.005 ? "<1" : f < 1 && f > 0.995 ? ">99" : Math.round(100 * f)) + "%";
+const of100 = v => (v === 0 ? "0" : v < 0.5 ? "less than 1" : String(Math.round(v)));
+const one = v => (v === 0 ? "0" : v < 0.05 ? "<0.1" : v >= 9.95 ? String(Math.round(v)) : v.toFixed(1).replace(/\.0$/, ""));
+
+// ---- the land, painted dot by dot: the borders between two kinds of land waver a little, as if drawn with a pen ----
+const wobbles = new Map();
+function wobble(w, h, t) { const key = [w, h, t].join(); if (!wobbles.has(key)) { if (wobbles.size > 8) wobbles.clear(); wobbles.set(key, [noise(w, h, 31, t * 1.5), noise(w, h, 57, t * 1.5), noise(w, h, 91, t * 5)].map(f => Float32Array.from(f))); } return wobbles.get(key); }
+function paint(pal, S, t) {            // t: dots of the canvas for one tile
+  const { W, H, ground, owner } = S, w = Math.round(W * t), h = Math.round(H * t), cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+  const ctx = cv.getContext("2d"), img = ctx.createImageData(w, h), px = img.data, [a, b, g] = wobble(w, h, t), at = new Int32Array(w * h), land = pal.land.map(rgb), pen = rgb(pal.pen), tx = new Int32Array(w); for (let x = 0; x < w; x++) tx[x] = Math.floor(x / t);
+  for (let y = 0, i = 0; y < h; y++) {
+    const row = Math.floor(y / t) * W;
+    for (let x = 0; x < w; x++, i++) {
+      const home = row + tx[x]; let u = x / t + (a[i] - 0.5) * 1.5, v = y / t + (b[i] - 0.5) * 1.5; u = u < 0 ? 0 : u >= W ? W - 1 : Math.floor(u); v = v < 0 ? 0 : v >= H ? H - 1 : Math.floor(v);
+      const j = v * W + u; at[i] = owner[j] === owner[home] ? j : home;      // but the edge of the drawing is as straight as it is on the grid
+    }
+  }
+  for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) {
+    const k = ground[at[i]], c = land[k], edge = x + 1 < w && ground[at[i + 1]] !== k || y + 1 < h && ground[at[i + w]] !== k, q = edge ? pal.penShare : 0, n = k === BLANK ? 0 : (g[i] - 0.5) * 6 * pal.grain, o = 4 * i;
+    px[o] = c[0] * (1 - q) + pen[0] * q + n; px[o + 1] = c[1] * (1 - q) + pen[1] * q + n; px[o + 2] = c[2] * (1 - q) + pen[2] * q + n; px[o + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0); return cv;
+}
+
+// ---- small drawings, each on one tile of size t around the point x, y ----
+const LOOK = [["tree", 0.42, "birch"], ["tree", 0.52, "crown"], ["fir", 0.62], ["tree", 0.4, "birch"]];
+function treeAt(ctx, pal, land, x, y, t) {
+  const [kind, size, tint] = LOOK[land], r = size * t;
+  if (kind === "fir") { poly(ctx, [[x, y - r * 1.15], [x + r * 0.72, y + r * 0.62], [x - r * 0.72, y + r * 0.62]], pal.fir, pal.firEdge, Math.max(0.6, t * 0.09)); return; }
+  line(ctx, [[x, y + r * 0.6], [x, y + r * 1.15]], pal.crownEdge, Math.max(0.8, t * 0.13)); disc(ctx, x, y - r * 0.12, r, pal[tint], pal.crownEdge, Math.max(0.6, t * 0.09));
+}
+function houseAt(ctx, pal, x, y, t) {      // x, y: the corner of its 2 × 2 tiles
+  box(ctx, x + t * 0.25, y + t * 0.95, t * 1.5, t * 0.9, pal.wall, pal.out, Math.max(0.7, t * 0.09)); poly(ctx, [[x + t * 0.05, y + t * 1.02], [x + t * 0.5, y + t * 0.12], [x + t * 1.5, y + t * 0.12], [x + t * 1.95, y + t * 1.02]], pal.roof, pal.out, Math.max(0.7, t * 0.09));
+  box(ctx, x + t * 0.85, y + t * 1.3, t * 0.32, t * 0.55, pal.wood);
+}
+function millAt(ctx, pal, x, y, t) {
+  houseAt(ctx, pal, x + t * 0.1, y, t); const cx = x - t * 0.12, cy = y + t * 1.25, r = t * 0.72, w = Math.max(0.8, t * 0.12);
+  for (let k = 0; k < 4; k++) { const a = k * Math.PI / 4 + 0.2; line(ctx, [[cx - Math.cos(a) * r, cy - Math.sin(a) * r], [cx + Math.cos(a) * r, cy + Math.sin(a) * r]], pal.wood, w); } disc(ctx, cx, cy, r * 0.82, null, pal.out, w);
+}
+function hiveAt(ctx, pal, x, y, t) {
+  const r = t * 0.44; ctx.beginPath(); ctx.moveTo(x - r, y + r * 0.9); ctx.bezierCurveTo(x - r * 1.1, y - r * 1.5, x + r * 1.1, y - r * 1.5, x + r, y + r * 0.9); ctx.closePath(); ctx.fillStyle = pal.hive; ctx.fill(); ctx.strokeStyle = pal.out; ctx.lineWidth = Math.max(0.6, t * 0.08); ctx.stroke();
+  line(ctx, [[x - r * 0.9, y + r * 0.1], [x + r * 0.9, y + r * 0.1]], pal.out, Math.max(0.5, t * 0.06)); disc(ctx, x, y + r * 0.58, r * 0.2, pal.out);
+}
+function person(ctx, pal, x, y, s, open) {      // somebody in a straw hat with a veil and white overalls; y: the feet, s: the height
+  const w = s * 0.2; line(ctx, [[x - w * 0.5, y], [x - w * 0.35, y - s * 0.3]], pal.out, s * 0.1); line(ctx, [[x + w * 0.5, y], [x + w * 0.35, y - s * 0.3]], pal.out, s * 0.1);
+  ctx.beginPath(); ctx.roundRect(x - w, y - s * 0.68, w * 2, s * 0.44, s * 0.08); ctx.fillStyle = "#fbfaf2"; ctx.fill(); ctx.strokeStyle = pal.out; ctx.lineWidth = Math.max(0.8, s * 0.045); ctx.stroke();
+  disc(ctx, x, y - s * 0.78, s * 0.15, "#e6b48c", pal.out, Math.max(0.8, s * 0.04)); ctx.beginPath(); ctx.ellipse(x, y - s * 0.88, s * 0.27, s * 0.07, 0, 0, 7); ctx.fillStyle = "#efc34b"; ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.arc(x, y - s * 0.9, s * 0.14, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+}
+function tentAt(ctx, pal, x, y, s) { poly(ctx, [[x, y - s * 0.62], [x + s * 0.62, y + s * 0.42], [x - s * 0.62, y + s * 0.42]], "#f0823c", pal.out, Math.max(1, s * 0.09)); poly(ctx, [[x, y - s * 0.3], [x + s * 0.2, y + s * 0.42], [x - s * 0.2, y + s * 0.42]], pal.out); }
+function noteAt(ctx, colour, x, y, s) { ctx.save(); ctx.fillStyle = ctx.strokeStyle = colour; ctx.beginPath(); ctx.ellipse(x - s * 0.18, y + s * 0.3, s * 0.24, s * 0.18, -0.4, 0, 7); ctx.fill(); ctx.lineWidth = Math.max(1, s * 0.12); ctx.beginPath(); ctx.moveTo(x + s * 0.03, y + s * 0.26); ctx.lineTo(x + s * 0.03, y - s * 0.45); ctx.quadraticCurveTo(x + s * 0.34, y - s * 0.32, x + s * 0.3, y - s * 0.02); ctx.stroke(); ctx.restore(); }
+function berryAt(ctx, pal, colour, x, y, s) { line(ctx, [[x, y - s * 0.42], [x - s * 0.16, y]], colour, Math.max(0.9, s * 0.09)); line(ctx, [[x, y - s * 0.42], [x + s * 0.2, y - s * 0.02]], colour, Math.max(0.9, s * 0.09)); disc(ctx, x - s * 0.18, y + s * 0.16, s * 0.22, colour); disc(ctx, x + s * 0.22, y + s * 0.12, s * 0.22, colour); }
+
+// A smooth line through the middles of its tiles
+function through(ctx, pts) {
+  ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length - 1; i++) { const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2; ctx.quadraticCurveTo(pts[i][0], pts[i][1], mx, my); } ctx.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]);
+}
+// The map: land, lanes and water, plants, houses. x0, y0: its corner, t: the size of a tile. o: what is marked on it.
+function drawMap(ctx, pal, S, x0, y0, t, o) {
+  o = o || {}; const { W, H } = S, X = x => x0 + (x + 0.5) * t, Y = y => y0 + (y + 0.5) * t, w = W * t, h = H * t;
+  ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, w, h); ctx.clip(); ctx.imageSmoothingEnabled = false; ctx.drawImage(paint(pal, S, t * sharp), x0, y0, w, h);
+  // Brook first, then lanes
+  const ends = l => { const p = l.tiles.map(([x, y]) => [X(x), Y(y)]), grow = (a, b) => [a[0] + (a[0] - b[0]) * 0.52, a[1] + (a[1] - b[1]) * 0.52], T_ = l.tiles, border = ([x, y]) => (S.owner[y * W + x] >= 0 ? S.places.some(P => x === P.x || y === P.y || x === P.x + P.d.w - 1 || y === P.y + P.d.h - 1) : x === 0 || y === 0 || x === W - 1 || y === H - 1);
+    if (border(T_[0]) && !l.end) p.unshift(grow(p[0], p[1])); if (border(T_[T_.length - 1])) p.push(grow(p[p.length - 1], p[p.length - 2])); return p; };
+  for (const kind of [BROOK, LANE]) {
+    const all = S.lines.filter(l => l.kind === kind).map(l => ({ l, p: ends(l) }));
+    for (const [colour, width] of [[kind === LANE ? pal.laneEdge : pal.brookEdge, kind === LANE ? 0.74 : 0.82], [kind === LANE ? pal.lane : pal.brook, kind === LANE ? 0.5 : 0.6]]) for (const { l, p } of all) {
+      ctx.save(); if (l.own != null) { const P = S.places[l.own]; ctx.beginPath(); ctx.rect(x0 + P.x * t, y0 + P.y * t, (l.own === 0 && S.places[1] ? Math.min(P.d.w, S.places[1].x - P.x) : P.d.w) * t, P.d.h * t); ctx.clip(); }
+      through(ctx, p); ctx.strokeStyle = colour; ctx.lineWidth = width * t; ctx.lineJoin = "round"; ctx.lineCap = l.own != null ? "butt" : "round"; ctx.stroke(); ctx.restore();
+    }
+  }
+  // Bridges: where a lane lies over the brook
+  const wet = new Set(S.lines.filter(l => l.kind === BROOK).flatMap(l => l.tiles.filter(([x, y]) => l.own == null || S.owner[y * W + x] === l.own).map(([x, y]) => y * W + x)));
+  for (let i = 0; i < W * H; i++) if (S.cover[i] === LANE && wet.has(i)) box(ctx, x0 + (i % W + 0.08) * t, y0 + ((i / W | 0) + 0.12) * t, t * 0.84, t * 0.76, pal.wood, pal.out, Math.max(0.6, t * 0.08));
+  // Plants and flowers, from north to south
+  if (!o.bare) for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) {
+    const c = S.cover[i], land = S.ground[i], d1 = roll(77, x, y), d2 = roll(78, x, y), cx = X(x) + (d1 - 0.5) * t * 0.34, cy = Y(y) + (d2 - 0.5) * t * 0.3;
+    if (c === LANE || c === BROOK || c === BLANK) continue;
+    if (c === BED) { for (let k = 0; k < 3; k++) disc(ctx, x0 + (x + 0.2 + k * 0.31) * t, y0 + (y + 0.3 + (k % 2) * 0.36) * t, t * 0.145, pal.petal[y % 4]); }
+    else if (c === FIELD) { for (let k = 0; k < 2; k++) line(ctx, [[x0 + (x + 0.12) * t, y0 + (y + 0.28 + k * 0.45) * t], [x0 + (x + 0.88) * t, y0 + (y + 0.28 + k * 0.45) * t]], pal.clover, Math.max(0.6, t * 0.09), [t * 0.16, t * 0.12]); }
+    else if (c < 4 && !S.tree[i]) {
+      if (land === MEADOW && d1 < 0.22) { line(ctx, [[cx - t * 0.18, cy + t * 0.14], [cx - t * 0.05, cy - t * 0.16]], pal.tuft, Math.max(0.7, t * 0.08)); line(ctx, [[cx + t * 0.12, cy + t * 0.14], [cx + t * 0.06, cy - t * 0.2]], pal.tuft, Math.max(0.7, t * 0.08)); }
+      if (land === HEATH && d1 < 0.62) for (let k = 0; k < 3; k++) disc(ctx, cx + (k - 1) * t * 0.22, cy - (k === 1 ? t * 0.16 : 0), t * 0.12, pal.heather);
+    }
+  }
+  for (const P of S.places) for (const th of P.d.things) if (S.owner[(P.y + th.y) * W + P.x + th.x] === S.places.indexOf(P)) { const x = x0 + (P.x + th.x) * t, y = y0 + (P.y + th.y) * t; if (th.kind === HOUSE) houseAt(ctx, pal, x, y, t); if (th.kind === MILL) millAt(ctx, pal, x, y, t); if (th.kind === HIVE) hiveAt(ctx, pal, x + t / 2, y + t / 2, t); }
+  if (!o.bare) for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) if (S.tree[i]) { const inside = S.owner[i] >= 0, land = inside && !S.rule ? S.cover[i] : S.tree[i] - 1, d1 = roll(77, x, y), d2 = roll(78, x, y); treeAt(ctx, pal, land < 4 ? land : LEAF, X(x) + (d1 - 0.5) * t * 0.34, Y(y) + (d2 - 0.5) * t * 0.3, t); }
+  ctx.restore();
+  // Marks at the four corners of a drawing, like those on a printed sheet
+  if (!o.noCorners) for (const P of S.places) { const a = x0 + P.x * t, b = y0 + P.y * t, c = a + P.d.w * t, d = b + P.d.h * t, k = Math.max(4, t * 0.9); for (const [x, y, u, v] of [[a, b, -1, -1], [c, b, 1, -1], [a, d, -1, 1], [c, d, 1, 1]]) for (const [col, wd] of [[pal.halo, 4], [pal.ink, 1.8]]) line(ctx, [[x + u * k, y + v * 1.5], [x + u * 1.5, y + v * 1.5], [x + u * 1.5, y + v * k]], col, wd); }
+  box(ctx, x0, y0, w, h, null, pal.line, 1);
+  return { X, Y, t, x0, y0, w, h };
+}
+// ---- pieces that several steps share ----
+const AREA = () => (phone ? { x: 6, y: 4, t: 7.5, px: 8, py: 374, pw: 356, ph: 184 } : { x: 4, y: 4, t: 9, px: 452, py: 6, pw: 240, ph: 430 });
+// The four kinds of land, in a row
+function landKey(ctx, pal, x, y, w) {
+  const l = [["meadow", MEADOW], ["leaf wood", LEAF], ["pine wood", PINE], ["heath", HEATH]], cols = phone ? 4 : 2, cw = w / cols;
+  l.forEach(([name, k], i) => { const a = x + (i % cols) * cw, b = y + Math.floor(i / cols) * 17; box(ctx, a, b - 6.5, 13, 13, pal.land[k], pal.muted, 0.8, 2); if (k === LEAF || k === PINE) treeAt(ctx, pal, k, a + 6.5, b + (k === PINE ? 1 : 0), 7.5); if (k === HEATH) for (let q = 0; q < 3; q++) disc(ctx, a + 3.5 + q * 3, b + (q % 2 ? -1.5 : 1.5), 1.3, pal.heather); small(ctx, pal, name, a + 18, b, { max: cw - 20 }); });
+}
+// One bar for each line around the drawing. v: shares or counts, max: the top of the scale. o: limit, mark (index), strip (its width), tone(index)
+function lineBars(ctx, pal, x, y, w, h, v, max, o) {
+  const n = OFFSETS.length, bw = w / n, Y = q => y + h - h * Math.min(1, q / max);
+  if (o.strip) { const sw = Math.min(o.strip, n - EDGE - 0.5) * bw; box(ctx, x + (EDGE + 0.5) * bw, y, sw, h, pal.quiet); if (sw > 48) small(ctx, pal, "the strip", x + (EDGE + 0.5) * bw + sw / 2, y + 9, { align: "center", size: 11 }); }
+  v.forEach((q, j) => { const c = o.tone ? o.tone(j, q) : pal.muted; box(ctx, x + j * bw + bw * 0.14, Y(q), bw * 0.72, y + h - Y(q), c); if (q === 0) box(ctx, x + j * bw + bw * 0.14, y + h - 1.5, bw * 0.72, 1.5, c); });
+  if (o.limit != null) { line(ctx, [[x, Y(o.limit)], [x + w, Y(o.limit)]], pal.ink, 1.2, [4, 3]); }
+  line(ctx, [[x, y + h], [x + w, y + h]], pal.muted, 1);
+  for (const d of w < 200 ? [-4, 0, 4, 11] : [-4, 0, 4, 8, 11]) { const j = d + EDGE; T(ctx, d === 0 ? "edge" : d < 0 ? "−" + -d : "+" + d, d === 11 ? x + w + 1 : x + (j + 0.5) * bw + (d === -4 && phone ? 3 : 0), y + h + (phone ? 12 : 10), { size: 11, bold: d === 0, color: d === 0 ? pal.ink : pal.muted, align: d === 11 ? "right" : "center" }); }
+  if (o.mark != null) poly(ctx, [[x + (o.mark + 0.5) * bw, y + h + 18], [x + (o.mark + 0.5) * bw + 5, y + h + 25], [x + (o.mark + 0.5) * bw - 5, y + h + 25]], pal.accent);
+}
+const LAND_MAX = 0.9;
+const striking = (pal, D) => (j, q) => (q > D.u.limit ? pal.bad : pal.muted);
+function ringTrees(ctx, pal, m, S, list) { for (const i of list) { const x = i % S.W, y = i / S.W | 0; disc(ctx, m.X(x), m.Y(y), m.t * 0.64, null, pal.halo, 3); disc(ctx, m.X(x), m.Y(y), m.t * 0.64, null, pal.ring, 1.7); } }
+const tag = (ctx, pal, s, x, y, o) => T(ctx, s, x, y, { size: 11.5, bold: true, color: pal.ink, halo: pal.halo, align: "center", ...(o || {}) });
+
+// ---- the picture of each step ----
+const SCENES = [
+  // 1. The drawn valley on blank paper, and what somebody on the lane sees
+  (ctx, pal, D) => {
+    const A = AREA(), p = phone, m = drawMap(ctx, pal, D.S, A.x, A.y, A.t), v = D.view, t = A.t, P = D.S.places[0];
+    for (const [s, x, y] of [["mill", 17.2, 5.7], ["hives", 12, 22.4], ["flower beds", 3.4, 18.9], ["clover", 20.6, 19.9]]) tag(ctx, pal, s, m.X(P.x + x), m.Y(P.y + y));
+    small(ctx, pal, "blank paper", m.x0 + m.w / 2, m.y0 + 5.5 * t, { size: 13, align: "center" }); small(ctx, pal, "blank paper", m.x0 + m.w / 2, m.y0 + 42 * t, { size: 13, align: "center" });
+    box(ctx, m.x0 + v.x0 * t, m.y0 + v.y0 * t, VIEW[0] * t, VIEW[1] * t, null, pal.halo, 4.5); box(ctx, m.x0 + v.x0 * t, m.y0 + v.y0 * t, VIEW[0] * t, VIEW[1] * t, null, pal.accent, 2.2); person(ctx, pal, m.X(v.x), m.Y(v.y) + t * 0.4, t * 2.1);
+    // The close view
+    const z = 22, cx = A.px, cy = A.py + 18; head(ctx, pal, "What the visitor sees", A.px, A.py + 5);
+    ctx.save(); ctx.beginPath(); ctx.rect(cx, cy, VIEW[0] * z, VIEW[1] * z); ctx.clip(); drawMap(ctx, pal, D.S, cx - v.x0 * z, cy - v.y0 * z, z, { noCorners: true }); person(ctx, pal, cx + (v.x - v.x0 + 0.5) * z, cy + (v.y - v.y0 + 0.8) * z, z * 1.5); ctx.restore(); box(ctx, cx, cy, VIEW[0] * z, VIEW[1] * z, null, pal.accent, 2.2);
+    const all = VIEW[0] * VIEW[1], gx = p ? cx + VIEW[0] * z + 12 : cx, gy = p ? cy + 4 : cy + VIEW[1] * z + 26, gw = p ? A.pw - VIEW[0] * z - 12 : A.pw;
+    T(ctx, v.blank + " of " + all, gx, gy, { size: p ? 17 : 19, bold: true, color: v.blank ? pal.bad : pal.ink, max: gw }); para(ctx, pal, "tiles in view are blank paper", gx, gy + (p ? 18 : 20), gw, { color: pal.muted, lh: 14 });
+    // Along the walk
+    const bx = gx, by = p ? cy + 92 : gy + 62, bw = gw, bh = p ? 46 : 74, n = D.blanks.length, k = clamp(D.P.walk, 0, n - 1); if (!p) small(ctx, pal, "Blank tiles in view, step by step", bx, by - 12);
+    D.blanks.forEach((q, i) => box(ctx, bx + i * bw / n + 0.8, by + bh - Math.max(1.5, bh * q / 40), bw / n - 1.6, Math.max(1.5, bh * q / 40), i === k ? pal.accent : pal.muted)); line(ctx, [[bx, by + bh], [bx + bw, by + bh]], pal.muted, 1);
+    if (p) small(ctx, pal, "along the walk", bx, by + bh + 11, { max: bw }); else { small(ctx, pal, "village", bx, by + bh + 11); small(ctx, pal, "edge of the drawing", bx + bw, by + bh + 11, { align: "right" }); para(ctx, pal, "The lane ends at the edge, and so do the brook, the woods and the heath.", bx, by + bh + 38, bw, { color: pal.muted }); }
+  },
+  // 2. Noise all around, and a line to walk along
+  (ctx, pal, D) => {
+    const A = AREA(), p = phone, S = D.S, m = drawMap(ctx, pal, S, A.x, A.y, A.t, {}), t = A.t, d = D.P.line, lo = AT - d, hi = AT + N + d, l = NEXT[D.at], c = D.lines[D.at];
+    box(ctx, m.x0 + lo * t, m.y0 + lo * t, (hi - lo) * t, (hi - lo) * t, null, pal.halo, 3); box(ctx, m.x0 + lo * t, m.y0 + lo * t, (hi - lo) * t, (hi - lo) * t, null, pal.accent, 1.4);
+    for (let q = 0; q < l.length; q += 2) { const a = l[q], b = l[q + 1], ca = S.cover[a], cb = S.cover[b]; if (way(ca) || way(cb) || ca === cb) continue; const x = (a % W1 + b % W1) / 2, y = ((a / W1 | 0) + (b / W1 | 0)) / 2, flat = a % W1 === b % W1, u = m.X(x), v = m.Y(y); for (const [col, wd] of [[pal.halo, 4.6], [pal.ring, 2.4]]) line(ctx, flat ? [[u, v - t * 0.5], [u, v + t * 0.5]] : [[u - t * 0.5, v], [u + t * 0.5, v]], col, wd); }
+    head(ctx, pal, "Along the blue line", A.px, A.py + 5);
+    T(ctx, c.k + " of " + c.n, A.px, A.py + 28, { size: 19, bold: true, color: c.share > D.u.limit ? pal.bad : pal.ink }); const nw = wide(ctx, c.k + " of " + c.n, 19, true);
+    para(ctx, pal, p ? "red marks: different land meets here" : "places, marked in red, where different land meets", A.px + nw + 9, A.py + (p ? 28 : 22), A.pw - nw - 9, { color: pal.muted, lh: 14 });
+    const gy = A.py + (p ? 56 : 92), gh = p ? 62 : 150; if (!p) head(ctx, pal, "The same for other lines", A.px, A.py + 72); else small(ctx, pal, "the same for lines farther in and out, in %", A.px, A.py + 45);
+    const f = 26; for (const q of p ? [0, 0.8] : [0, 0.2, 0.4, 0.6, 0.8]) { const y = gy + gh - gh * q / LAND_MAX; small(ctx, pal, Math.round(100 * q) + (q ? "%" : ""), A.px + f - 5, y, { size: 11, align: "right" }); line(ctx, [[A.px + f, y], [A.px + A.pw, y]], pal.line, 0.8); }
+    lineBars(ctx, pal, A.px + f, gy, A.pw - f, gh, D.lines.map(q => q.share), LAND_MAX, { limit: D.u.limit, mark: D.at, tone: striking(pal, D) });
+    hits.push(...D.lines.map((_, j) => ({ x: A.px + f + j * (A.pw - f) / D.lines.length, y: gy, w: (A.pw - f) / D.lines.length, h: gh + 24, go: () => { state.line = OFFSETS[j]; update(); } })));
+    const ky = gy + gh + (p ? 34 : 38); line(ctx, [[A.px, ky], [A.px + 16, ky]], pal.ink, 1.2, [4, 3]); small(ctx, pal, p ? "95 of 100 usual lines stay below this" : "95 of 100 lines in land that is", A.px + 22, ky, { max: A.pw - 22 }); if (!p) small(ctx, pal, "all the program’s stay below this", A.px + 22, ky + 14);
+    const ry = ky + (p ? 0 : 36); if (!p) { box(ctx, A.px + 2, ry - 6, 12, 12, pal.bad); small(ctx, pal, "a line that shows", A.px + 22, ry); }
+    if (!p) { small(ctx, pal, "− inside, + outside, in tiles from the edge", A.px, ry + 24); landKey(ctx, pal, A.px, ry + 60, A.pw); } else landKey(ctx, pal, A.px, ky + 19, A.pw);
+  },
+  // 3. The strip
+  (ctx, pal, D) => {
+    const A = AREA(), p = phone, S = D.S, m = drawMap(ctx, pal, S, A.x, A.y, A.t, {}); if (D.P.inside) veilNot(ctx, pal, m, S, i => S.took[i] >= 0 || S.owner[i] >= 0);
+    const cw = p ? 166 : A.pw, f = 26, gy = A.py + (p ? 35 : 26), gh = p ? 89 : 104; head(ctx, pal, p ? "This sheet" : "This sheet, line by line", A.px, A.py + 5);
+    for (const q of [0, 0.4, 0.8]) { const y = gy + gh - gh * q / LAND_MAX; small(ctx, pal, Math.round(100 * q) + (q ? "%" : ""), A.px + f - 5, y, { size: 11, align: "right" }); line(ctx, [[A.px + f, y], [A.px + cw, y]], pal.line, 0.8); }
+    lineBarsNarrow(ctx, pal, A.px + f, gy, cw - f, gh, D);
+    // The sweep over widths
+    const sx = p ? A.px + 190 : A.px, sy = p ? A.py + 35 : A.py + 212, sw = p ? A.pw - 190 : A.pw, sh = p ? 89 : 104, X = w => sx + f + 6 + (sw - f - 14) * w / 12, Y = q => sy + sh - sh * q / 100;
+    if (!p) { head(ctx, pal, "How wide must it be?", sx, sy - 34); small(ctx, pal, "how many of 100 lines in it still show", sx, sy - 17); } else { head(ctx, pal, "How wide must it be?", sx, A.py + 5, { max: sw }); small(ctx, pal, "of 100 lines still show", sx, A.py + 20, { max: sw }); }
+    for (const q of [0, 50, 100]) { small(ctx, pal, q, sx + f - 5, Y(q), { size: 11, align: "right" }); line(ctx, [[sx + f, Y(q)], [sx + sw, Y(q)]], pal.line, 0.8); }
+    line(ctx, [[sx + f, Y(5)], [sx + sw, Y(5)]], pal.ink, 1.2, [4, 3]);
+    [[0, pal.odd, [5, 3]], [1, pal.accent, null]].forEach(([k, col, dash]) => { const l = D.sweep[k]; line(ctx, l.map(q => [X(q.w), Y(q.out)]), col, 2.2, dash); l.forEach(q => { const on = k === D.P.mix && q.w === D.P.w; if (k) disc(ctx, X(q.w), Y(q.out), on ? 5.5 : 2.8, col, on ? pal.ink : null, 1.6); else { const r = on ? 5 : 2.6; box(ctx, X(q.w) - r, Y(q.out) - r, 2 * r, 2 * r, col, on ? pal.ink : null, 1.6); } }); });
+    for (const w of WIDTHS) if (!p || w % 4 === 0) T(ctx, w, X(w), sy + sh + 10, { size: 11, bold: w === D.P.w, color: w === D.P.w ? pal.ink : pal.muted, align: "center" });
+    hits.push(...WIDTHS.map(w => ({ x: X(w) - 9, y: sy, w: 18, h: sh + 18, go: () => { state.w = w; update(); } })));
+    if (!p) { small(ctx, pal, "width of the strip, in tiles", sx + sw, sy + sh + 25, { align: "right" }); }
+    const ky = p ? A.py + 152 : sy + sh + 46; const k2 = p ? 175 : 122;
+    box(ctx, A.px + 5, ky - 3, 6, 6, pal.odd); line(ctx, [[A.px, ky], [A.px + 16, ky]], pal.odd, 2, [5, 3]); small(ctx, pal, "tile by tile", A.px + 21, ky); line(ctx, [[A.px + (p ? 96 : k2), ky], [A.px + (p ? 112 : k2 + 16), ky]], pal.accent, 2.2); disc(ctx, A.px + (p ? 104 : k2 + 8), ky, 2.8, pal.accent); small(ctx, pal, "in patches", A.px + (p ? 117 : k2 + 21), ky);
+    const k3 = p ? ky : ky + 18, kx = p ? A.px + 190 : A.px; line(ctx, [[kx, k3], [kx + 16, k3]], pal.ink, 1.2, [4, 3]); small(ctx, pal, "what is usual", kx + 21, k3); if (!p) { box(ctx, A.px + k2 + 2, k3 - 6, 12, 12, pal.bad); small(ctx, pal, "a line that shows", A.px + k2 + 21, k3); }
+    landKey(ctx, pal, A.px, p ? ky + 19 : k3 + 20, A.pw);
+  },
+  // 4. Lanes and brook go on
+  (ctx, pal, D) => {
+    const A = AREA(), p = phone, S = D.S, m = drawMap(ctx, pal, S, A.x, A.y, A.t, {}), t = A.t;
+    for (const P of S.places) for (const e of P.d.ends) { const [ax, ay] = AHEAD[e.side], x = m.X(P.x + e.x) + ax * t * 0.5, y = m.Y(P.y + e.y) + ay * t * 0.5; if (S.open.length) { disc(ctx, x, y, t * 1.15, null, pal.halo, 5); disc(ctx, x, y, t * 1.15, null, pal.ring, 2.4); } else for (const [c, w] of [[pal.halo, 5], [pal.good, 2.6]]) { const q = t * 0.7, u = x + ax * t * 0.9, v = y + ay * t * 0.9; line(ctx, [[u - ax * q - ay * q, v - ay * q - ax * q], [u, v], [u - ax * q + ay * q, v - ay * q + ax * q]], c, w); } }
+    const f = 26, cw = p ? 166 : A.pw, sx = p ? A.px + 190 : A.px, sy = p ? A.py + 35 : A.py + 226, sw = p ? A.pw - 190 : A.pw, gy = A.py + (p ? 35 : 44), gh = p ? 89 : 104;
+    head(ctx, pal, p ? "The land" : "The land, line by line", A.px, A.py + 5); if (!p) small(ctx, pal, "where different land meets", A.px, A.py + 22); else small(ctx, pal, "different land meets", A.px, A.py + 20, { max: cw });
+    for (const q of [0, 0.4, 0.8]) { const y = gy + gh - gh * q / LAND_MAX; small(ctx, pal, Math.round(100 * q) + (q ? "%" : ""), A.px + f - 5, y, { size: 11, align: "right" }); line(ctx, [[A.px + f, y], [A.px + cw, y]], pal.line, 0.8); } lineBarsNarrow(ctx, pal, A.px + f, gy, cw - f, gh, D);
+    head(ctx, pal, p ? "The ways" : S.open.length ? "But the ways stop at the edge" : "And the ways go on", sx, p ? A.py + 5 : sy - 39); small(ctx, pal, p ? "lanes and brook crossing" : "lanes and brook that cross each line", sx, p ? A.py + 20 : sy - 22, { max: sw });
+    for (const q of [0, 5]) { const y = sy + sh_() - sh_() * q / 6; small(ctx, pal, q, sx + f - 5, y, { size: 11, align: "right" }); line(ctx, [[sx + f, y], [sx + sw, y]], pal.line, 0.8); } function sh_() { return p ? 89 : 84; }
+    lineBars(ctx, pal, sx + f, sy, sw - f, sh_(), D.cross, 6, { tone: (j, q) => (q ? mix(pal.brook, pal.brookEdge, pal === PALETTES.dark ? 0.2 : 1) : pal.bad) });
+    const ky = p ? A.py + 152 : sy + sh_() + 42; if (S.open.length) disc(ctx, A.px + 8, ky, 6, null, pal.ring, 2.2); else line(ctx, [[A.px + 4, ky - 6], [A.px + 11, ky], [A.px + 4, ky + 6]], pal.good, 2.4); small(ctx, pal, S.open.length ? "a lane or the brook ends here" : "a lane or the brook goes on", A.px + 21, ky);
+    const k2 = p ? ky : ky + 19, x2 = p ? sx + 14 : A.px; line(ctx, [[x2, k2], [x2 + 16, k2]], pal.ink, 1.2, [4, 3]); small(ctx, pal, p ? "usual limit" : "95 of 100 usual lines stay below", x2 + 21, k2); landKey(ctx, pal, A.px, p ? ky + 19 : k2 + 21, A.pw);
+  },
+  // 5. One land for everything
+  (ctx, pal, D) => {
+    const A = AREA(), p = phone, S = D.S, m = drawMap(ctx, pal, S, A.x, A.y, A.t, {}), n = S.strange.length, rule = D.P.rule; ringTrees(ctx, pal, m, S, S.strange);
+    head(ctx, pal, "Trees where nobody wants them", A.px, A.py + 5); const a = T(ctx, n, A.px, A.py + 29, { size: 22, bold: true, color: n ? pal.bad : pal.good }); small(ctx, pal, "in this sheet" + (rule ? "; " + one(D.all.all) + " on average" : ""), A.px + a + 8, A.py + 30, { max: A.pw - a - 8 });
+    const y0 = A.py + (p ? 54 : 64), lh = p ? 18 : 34, nx = p ? 104 : 0, bx = A.px + (p ? 110 : 0), bw = A.pw - (p ? 110 : 0) - 34, most = 30;
+    PLACES.forEach(([name], k) => { const y = y0 + k * lh, by = p ? y - 5 : y + 9, bh = p ? 10 : 10, v = D.places[k], av = rule ? D.mean[k] : 0; small(ctx, pal, name, A.px, y, { color: pal.ink, max: p ? nx : A.pw }); box(ctx, bx, by, bw, bh, pal.quiet, null, 0, 3); if (v) box(ctx, bx, by, bw * Math.min(1, v / most), bh, pal.bad, null, 0, 3); if (rule) { const q = bx + bw * Math.min(1, av / most); line(ctx, [[q, by - (p ? 2 : 0)], [q, by + bh + (p ? 2 : 5)]], pal.ink, 2); } T(ctx, v, bx + bw + 30, by + bh / 2, { size: 13, bold: true, align: "right", color: pal.ink }); });
+    const y1 = y0 + 4 * lh + (p ? 0 : 14); if (rule) { line(ctx, [[A.px + 7, y1 - 7], [A.px + 7, y1 + 7]], pal.ink, 2); small(ctx, pal, "average of 100 sheets", A.px + 21, y1); } disc(ctx, A.px + (p ? 190 : 7), y1 + (p ? 0 : 20), 6, null, pal.ring, 1.8); small(ctx, pal, "unwanted tree", A.px + (p ? 204 : 21), y1 + (p ? 0 : 20));
+    const y2 = y1 + (p ? 19 : 58), K = D.kept; if (p) { small(ctx, pal, "Drawn woods and heath still the same: " + pct(K.k / K.n), A.px, y2, { color: pal.ink, bold: true, max: A.pw }); landKey(ctx, pal, A.px, y2 + 19, A.pw); return; }
+    head(ctx, pal, "Woods and heath that people drew", A.px, y2, { max: A.pw }); box(ctx, A.px, y2 + 14, A.pw - 40, 12, pal.quiet, null, 0, 3); box(ctx, A.px, y2 + 14, (A.pw - 40) * K.k / K.n, 12, pal.good, null, 0, 3); T(ctx, pct(K.k / K.n), A.px + A.pw, y2 + 20, { size: 13, bold: true, align: "right", color: pal.ink }); small(ctx, pal, "are still the same land", A.px, y2 + 40);
+    landKey(ctx, pal, A.px, y2 + 78, A.pw);
+  },
+  // 6. A biome of their own for beds, yards and the field
+  (ctx, pal, D) => {
+    const A = AREA(), p = phone, S = D.S, m = drawMap(ctx, pal, S, A.x, A.y, A.t, {}); ringTrees(ctx, pal, m, S, S.strange);
+    head(ctx, pal, "Unwanted trees, average of 100 sheets", A.px, A.py + 5, { max: A.pw }); const rows = [["nothing marked", 0], ["beds, yards, field marked", 1], ["and no tree on bare earth", 2]], y0 = A.py + (p ? 27 : 40), lh = p ? 34 : 68, bw = A.pw - 44, most = Math.max(50, D.means[0].all), tones = [["marked", pal.bad], ["earth", "#c9853a"], ["grass", pal.odd]];
+    rows.forEach(([name, k], j) => { const y = y0 + j * lh, on = k === D.P.marks, M = D.means[k], by = y + (p ? 9 : 11), bh = p ? 12 : 16; if (on) box(ctx, A.px - 6, y - (p ? 11 : 13), A.pw + 10, lh + (p ? 1 : -7), pal.card, pal.accent, 1.8, 6); small(ctx, pal, name, A.px, y, { color: pal.ink, bold: on, max: p ? 230 : A.pw }); if (p) small(ctx, pal, "here: " + D.here[k].all, A.px + A.pw - 4, y, { align: "right" }); box(ctx, A.px, by, bw, bh, pal.quiet, null, 0, 3); let x = A.px; for (const [q, c] of tones) { const w = bw * M[q] / most; box(ctx, x, by, w, bh, c); if (q === "earth" && w > 4) hatch(ctx, x, by, w, bh, pal.card, 5); x += w; } T(ctx, one(M.all), A.px + A.pw - 4, by + bh / 2, { size: 14, bold: true, align: "right", color: pal.ink }); if (!p) small(ctx, pal, "in this sheet: " + D.here[k].all, A.px, by + bh + 11); hits.push({ x: A.px - 6, y: y - 12, w: A.pw + 10, h: lh - 6, go: () => { state.marks = k; update(); } }); });
+    const ky = y0 + 3 * lh + (p ? 2 : 12); [["on beds, yards, field", pal.bad, 0], ["on bare earth", "#c9853a", 1], ["on grass at the hives", pal.odd, 2]].forEach(([name, c, k]) => { const x = A.px + (p ? [0, 136, 232][k] : 0), y = ky + (p ? 0 : k * 19); box(ctx, x, y - 6, 12, 12, c); if (k === 1) hatch(ctx, x, y - 6, 12, 12, pal.card, 5); small(ctx, pal, p ? ["on beds, yards, field", "bare earth", "grass at the hives"][k] : name, x + (p ? 16 : 19), y, { max: p ? [118, 78, 108][k] : 200 }); });
+    const k2 = ky + (p ? 19 : 57); disc(ctx, A.px + 6, k2, 6, null, pal.ring, 1.8); small(ctx, pal, "unwanted tree on the map", A.px + (p ? 16 : 19), k2); landKey(ctx, pal, A.px, k2 + (p ? 18 : 24), A.pw);
+  },
+  // 7. Something to hear and to find
+  (ctx, pal, D) => {
+    const A = AREA(), p = phone, S = D.S, M = D.m, t = A.t, m = drawMap(ctx, pal, S, A.x, A.y, A.t, {}); veilNot(ctx, pal, m, S, i => M.hear[i] || M.find[i]);
+    for (let y = 0, i = 0; y < W1; y++) for (let x = 0; x < W1; x++, i++) { if (!x || !y || x === W1 - 1 || y === W1 - 1) continue; const a = roll(5, x >> 1, y >> 1) * 4 | 0; if ((x & 1) + 2 * (y & 1) !== a) continue; const b = roll(6, x >> 1, y >> 1), h = M.hear[i], f = M.find[i]; if (!h && !f || b < 0.5) continue; disc(ctx, m.X(x), m.Y(y), t * 0.72, pal.card, h && (!f || b < 0.75) ? pal.accent : pal.odd, 1); if (h && (!f || b < 0.75)) noteAt(ctx, pal.accent, m.X(x), m.Y(y), t * 0.95); else berryAt(ctx, pal, pal.odd, m.X(x), m.Y(y), t * 0.95); }
+    head(ctx, pal, p ? "Land with something to hear or find" : "Something to hear or to find", A.px, A.py + 5); const y0 = A.py + (p ? 24 : 31), lh = p ? 16.5 : 27, bx = A.px + 106, bw = A.pw - 106 - 40, H = shareOf(S, marksOf(S, 0));
+    [["the drawing", D.share.in, H.in], ["the new land", D.share.out, H.out], ["whole sheet", D.share.all, H.all]].forEach(([name, v, hand], k) => { const y = y0 + k * lh, bh = p ? 10 : 12; small(ctx, pal, name, A.px, y, { color: pal.ink, bold: k === 2, max: 103 }); box(ctx, bx, y - bh / 2, bw, bh, pal.quiet, null, 0, 3); box(ctx, bx, y - bh / 2, bw * v, bh, k === 2 ? pal.good : pal.muted, null, 0, 3); if (D.P.who) for (const [c, w] of [[pal.halo, 4], [pal.ink, 2]]) line(ctx, [[bx + 1 + bw * hand, y - bh / 2 - 1.5], [bx + 1 + bw * hand, y + bh / 2 + 1.5]], c, w); T(ctx, pct(v), A.px + A.pw, y, { size: 13, bold: true, align: "right", color: pal.ink }); });
+    const hy = y0 + 3 * lh - 3; if (!p && D.P.who) { line(ctx, [[bx + 1, hy - 6], [bx + 1, hy + 6]], pal.ink, 2); small(ctx, pal, "marks set by hand", bx + 9, hy); }
+    // The walk along the lane
+    const wy = y0 + 3 * lh + (p ? 3 : 26), W = D.walk, n = W.steps.length, cw = A.pw / n; head(ctx, pal, "A walk along the lane, west to east", A.px, wy, { max: A.pw, size: p ? 13 : 12.5 });
+    const r1 = wy + (p ? 11 : 16), rh = p ? 10 : 14; W.steps.forEach((s, i) => { box(ctx, A.px + i * cw, r1, cw + 0.2, rh, s.hear ? pal.accent : pal.quiet); box(ctx, A.px + i * cw, r1 + rh + 3, cw + 0.2, rh, s.find ? pal.odd : pal.quiet); });
+    const i0 = W.steps.findIndex(s => s.in), i1 = n - 1 - [...W.steps].reverse().findIndex(s => s.in), by = r1 + 2 * rh + 8; line(ctx, [[A.px + i0 * cw, by - 2], [A.px + i0 * cw, by + 2], [A.px + (i1 + 1) * cw, by + 2], [A.px + (i1 + 1) * cw, by - 2]], pal.ink, 1.4); small(ctx, pal, "the drawing", A.px + (i0 + i1 + 1) / 2 * cw, by + 11, { align: "center" });
+    const ty = by + (p ? 26 : 36); if (p) { small(ctx, pal, "Longest way without either: " + plural(W.still, "step") + " of " + n, A.px, ty, { color: pal.ink, bold: true, max: A.pw }); } else { T(ctx, plural(W.still, "step"), A.px, ty, { size: 19, bold: true, color: W.still > 5 ? pal.bad : pal.good }); small(ctx, pal, "is the longest way without either, of " + n, A.px, ty + 19, { max: A.pw }); }
+    const ky = ty + (p ? 16 : 45); disc(ctx, A.px + 8, ky, 7, pal.card, pal.accent, 1); noteAt(ctx, pal.accent, A.px + 8, ky, 9); small(ctx, pal, p ? "bird calls" : "bird calls, upper row", A.px + 21, ky); const kx = A.px + (p ? 90 : 0), k2 = p ? ky : ky + 20; disc(ctx, kx + 8, k2, 7, pal.card, pal.odd, 1); berryAt(ctx, pal, pal.odd, kx + 8, k2, 9); small(ctx, pal, p ? "berries" : "berries, lower row", kx + 21, k2);
+    const vx = A.px + (p ? 163 : 0), k3 = p ? ky : ky + 40; box(ctx, vx, k3 - 6.5, 13, 13, mix(pal.land[0], pal.veil, 0.72), pal.muted, 0.8, 2); small(ctx, pal, p ? "faded: neither" : "faded land: neither of them", vx + 19, k3); if (p && D.P.who) { line(ctx, [[A.px + 268, ky - 6], [A.px + 268, ky + 6]], pal.ink, 2); small(ctx, pal, "by hand", A.px + 275, ky); }
+    landKey(ctx, pal, A.px, p ? ky + 17 : k3 + 23, A.pw);
+  },
+  // 8. The drawing changes
+  (ctx, pal, D) => {
+    const A = AREA(), p = phone, C = D.c, S = D.S, m = drawMap(ctx, pal, S, A.x, A.y, A.t, {}), t = A.t;
+    for (let i = 0; i < W1 * W1; i++) if (C.changed[i] && S.owner[i] < 0) { const x = m.x0 + (i % W1) * t, y = m.y0 + (i / W1 | 0) * t; box(ctx, x + 0.5, y + 0.5, t - 1, t - 1, null, pal.halo, 2.4); box(ctx, x + 0.5, y + 0.5, t - 1, t - 1, null, pal.odd, 1.3); }
+    line(ctx, C.walked.map(([x, y]) => [m.X(x), m.Y(y)]), pal.halo, 4); line(ctx, C.walked.map(([x, y]) => [m.X(x), m.Y(y)]), pal.ink, 2, [1.5, 4]); tentAt(ctx, pal, m.X(C.tent[0]), m.Y(C.tent[1]), t * 1.7); ringTrees(ctx, pal, m, S, S.strange);
+    for (const e of S.open) { disc(ctx, m.X(e.x) + t * 0.5, m.Y(e.y), t * 1.15, null, pal.halo, 5); disc(ctx, m.X(e.x) + t * 0.5, m.Y(e.y), t * 1.15, null, pal.ring, 2.4); }
+    for (const [s, x, y] of [["new field", 20.8, 3.7], ["mill", 19.2, 22.4]]) tag(ctx, pal, s, m.X(AT + x), m.Y(AT + y), p ? { size: 12 } : {});
+    // Three ways to go about it
+    const x0 = A.px + (p ? 142 : 88), cw = (A.pw - (x0 - A.px)) / 3; if (p) small(ctx, pal, "What is made again:", A.px, A.py + 8, { color: pal.ink, bold: true, max: 138 }); else { head(ctx, pal, "What is made again", A.px, A.py + 5); }
+    const hy = A.py + (p ? 7 : 32), rows = [["trees in the way", "strange", 0], ["ways that end", "open", 0], ["marks that don’t fit", "wrong", 0], ["new tiles changed", "out", 1], ["of these, seen before", "known", 1], ["steps, tent to lane", "steps", 1]], lh = p ? 18 : 36, y0 = hy + (p ? 33 : 42);
+    box(ctx, x0 + D.P.how * cw + 1, hy - 11, cw - 2, y0 - hy + rows.length * lh + (p ? 2 : -8), pal.card, pal.accent, 1.8, 6);
+    [0, 1, 2].forEach(k => { const on = k === D.P.how, x = x0 + (k + 0.5) * cw; small(ctx, pal, k === 2 ? "all, lane" : k ? "all that" : "nothing", x, hy, { align: "center", bold: on, color: on ? pal.ink : pal.muted, max: cw - 1 }); if (k) small(ctx, pal, k === 2 ? "joined" : "follows", x, hy + 14, { align: "center", bold: on, color: on ? pal.ink : pal.muted, max: cw - 1 }); hits.push({ x: x0 + k * cw, y: hy - 11, w: cw, h: 300, go: () => { state.how = k; update(); } }); });
+    rows.forEach(([name, key, soft], r) => { const y = y0 + r * lh; if (p) small(ctx, pal, name, A.px, y, { max: x0 - A.px - 6 }); else para(ctx, pal, name, A.px, y - (wide(ctx, name, 11.5) > 84 ? 6.5 : 0), 84, { size: 11.5, lh: 13.5, color: pal.muted }); D.three.forEach((c, k) => { const v = c[key]; T(ctx, key === "steps" ? (v > 30 ? "–" : v) : v, x0 + (k + 0.5) * cw, y, { size: p ? 13 : 14, bold: true, align: "center", color: !soft && v ? pal.bad : pal.ink }); }); });
+    const ky = y0 + rows.length * lh + (p ? 3 : 8), cell = (x, y) => box(ctx, x + 1, y - 6, 12, 12, pal.card, pal.odd, 1.6);
+    if (p) { cell(A.px, ky); small(ctx, pal, "changed", A.px + 18, ky); line(ctx, [[A.px + 76, ky], [A.px + 94, ky]], pal.ink, 2, [1.5, 4]); small(ctx, pal, "the visitor’s way", A.px + 99, ky); tentAt(ctx, pal, A.px + 206, ky, 13); small(ctx, pal, "tent", A.px + 217, ky); disc(ctx, A.px + 258, ky, 6, null, pal.ring, 1.8); small(ctx, pal, "tree in the way", A.px + 268, ky, { max: 90 }); landKey(ctx, pal, A.px, ky + 18, A.pw); }
+    else { cell(A.px, ky); small(ctx, pal, "changed in the new land", A.px + 21, ky); line(ctx, [[A.px, ky + 19], [A.px + 17, ky + 19]], pal.ink, 2, [1.5, 4]); small(ctx, pal, "the visitor’s way out", A.px + 21, ky + 19); tentAt(ctx, pal, A.px + 7, ky + 38, 14); small(ctx, pal, "their tent", A.px + 21, ky + 38); disc(ctx, A.px + 7, ky + 57, 6, null, pal.ring, 1.8); small(ctx, pal, "tree in the way, or a way that ends", A.px + 21, ky + 57, { max: A.pw - 21 }); landKey(ctx, pal, A.px, ky + 79, A.pw); }
+  },
+  // 9. Two valleys on one sheet
+  (ctx, pal, D) => {
+    const p = phone, S = D.S, W = phone ? 372 : 700, t = p ? 5 : 9, x0 = p ? 6 : 26, y0 = p ? 6 : 4, m = drawMap(ctx, pal, S, x0, y0, t, {}), P = D.P;
+    // The upright lines, under the map
+    const cy = m.y0 + m.h + (p ? 12 : 8), ch = p ? 76 : 42, Y = q => cy + ch - ch * Math.min(1, q / 1); D.up.forEach(([x, q]) => { const inGap = x >= D.span[0] && x <= D.span[1]; box(ctx, m.x0 + (x + 1) * t - t * 0.34, Y(q), t * 0.68, cy + ch - Y(q), q > D.u2.limit ? pal.bad : inGap ? pal.ink : pal.muted); }); line(ctx, [[m.x0, cy + ch], [m.x0 + m.w, cy + ch]], pal.muted, 1); line(ctx, [[m.x0, Y(D.u2.limit)], [m.x0 + m.w, Y(D.u2.limit)]], pal.ink, 1.2, [4, 3]);
+    const a = m.x0 + (4 + N) * t, b = a + P.gap * t, by = cy + ch + 8; if (P.gap) { line(ctx, [[a, by - 4], [a, by + 4]], pal.accent, 1.8); line(ctx, [[b, by - 4], [b, by + 4]], pal.accent, 1.8); line(ctx, [[a, by], [b, by]], pal.accent, 1.8); } tag(ctx, pal, P.gap > 0 ? P.gap + " tiles apart" : P.gap < 0 ? "covers " + -P.gap + " columns" : "no gap", (a + b) / 2, by + 13, { color: pal.accent, halo: null });
+    // How far apart?
+    const sx = p ? 8 : 14, sy = p ? by + 54 : by + 48, sw = p ? 356 : 326, sh = p ? 78 : 44, f = 26, X = g => sx + f + 6 + (sw - f - 12) * (g + 8) / 32, Z = q => sy + sh - sh * q / 100;
+    head(ctx, pal, "Lines between them that still show, of 100", sx, sy - (p ? 19 : 17), { max: sw }); for (const q of [0, 50, 100]) { small(ctx, pal, q, sx + f - 5, Z(q), { size: 11, align: "right" }); line(ctx, [[sx + f, Z(q)], [sx + sw, Z(q)]], pal.line, 0.8); }
+    line(ctx, [[sx + f, Z(5)], [sx + sw, Z(5)]], pal.ink, 1.2, [4, 3]); line(ctx, D.sweep.map(q => [X(q.gap), Z(q.out)]), pal.accent, 2.2); D.sweep.forEach(q => disc(ctx, X(q.gap), Z(q.out), q.gap === P.gap ? 5.5 : 2.6, pal.accent, q.gap === P.gap ? pal.ink : null, 1.6)); for (const g of [-8, 0, 8, 24]) T(ctx, g < 0 ? "−" + -g : g, X(g), sy + sh + 11, { size: 11, bold: g === P.gap, color: pal.muted, align: "center" }); hits.push(...D.sweep.map(q => ({ x: X(q.gap) - 5, y: sy, w: 10, h: sh + 18, go: () => { state.gap = q.gap; update(); } })));
+    small(ctx, pal, "tiles apart", X(16), sy + sh + 11, { size: 11, align: "center" });
+    const qx = p ? 8 : 372, qy = p ? sy + sh + 38 : by + 33, qw = p ? 356 : 314; if (P.gap > 0) { const a_ = T(ctx, pct(D.many.wild), qx, qy, { size: 17, bold: true, color: pal.ink }); small(ctx, pal, "of the land between is the program’s own", qx + a_ + 8, qy + 1, { max: qw - a_ - 8 }); } else { const l = D.lost, a_ = T(ctx, P.gap ? l.tiles : "0", qx, qy, { size: 17, bold: true, color: P.gap ? pal.bad : pal.ink }); small(ctx, pal, P.gap ? "tiles of the first drawing are covered" : "tiles between them, and no room for a strip", qx + a_ + 8, qy + 1, { max: qw - a_ - 8 }); }
+    const kh = p ? 20 : 21, ky = qy + kh + 1; box(ctx, qx, ky - 4, 5, 10, pal.ink); box(ctx, qx + 7, ky - 1, 5, 7, pal.muted); small(ctx, pal, "how often different land meets, line by line above", qx + 18, ky, { max: qw - 18 });
+    box(ctx, qx, ky + kh - 6, 12, 12, pal.bad); small(ctx, pal, "a line that shows", qx + 18, ky + kh); const k2 = qx + (p ? 124 : 122); line(ctx, [[k2, ky + kh], [k2 + 14, ky + kh]], pal.ink, 1.2, [4, 3]); small(ctx, pal, "95 of 100 usual lines stay below", k2 + 18, ky + kh, { max: qw - (k2 - qx) - 18 }); landKey9(ctx, pal, qx, ky + 2 * kh, qw);
+  },
+  // 10. All ways side by side
+  (ctx, pal, D) => {
+    const p = phone, W = p ? 372 : 700, H = p ? 562 : 440, top = p ? 62 : 52, lh = (H - top - 4) / WAYS.length, cols = p ? [141, 193, 245, 297, 345] : [318, 400, 482, 566, 650], th = 48, heads = [["lines", p ? "that show" : "that show,", "of 100"], ["ways", "that end", ""], p ? ["trees", "in the", "way"] : ["unwanted", "trees"], ["to hear", "or find"], p ? ["drawn", "land", "kept"] : ["drawn land", "kept"]];
+    heads.forEach((l, k) => { const q = l.filter(Boolean); q.forEach((s, i) => small(ctx, pal, s, cols[k] - (p && !k ? 5 : 0), top - 12 - (q.length - 1 - i) * 14, { align: "center", color: pal.ink, max: p ? (k ? 52 : 62) : 84 })); });
+    D.rows.forEach((r, j) => {
+      const y = top + j * lh, my = y + lh / 2; box(ctx, 2, y + 1.5, W - 4, lh - 3, pal.card, pal.line, 1, 6); const S = D.pictures[j];
+      if (!p) { mini(ctx, pal, S, 8, my - 22.5, 45); T(ctx, r.name, 64, my, { size: 13, bold: true, color: pal.ink, max: 220 }); } else { mini(ctx, pal, S, 6, my - 21, 42); para(ctx, pal, r.name, 52, my - (rowsOf(ctx, r.name, 64) - 1) * 7, 64, { size: 12, lh: 14, bold: true }); }
+      const cell = (k, s, bad, good) => { const w = p ? 43 : 70; box(ctx, cols[k] - w / 2, my - 13, w, 26, bad > 0 ? mix(pal.card, pal.bad, 0.1 + 0.45 * Math.min(1, bad)) : good ? mix(pal.card, pal.good, 0.28) : null, null, 0, 5); T(ctx, s, cols[k], my, { size: p ? 13 : 14, bold: true, align: "center", color: pal.ink }); };
+      cell(0, of100(r.out).replace("less than 1", "<1"), r.out > 12 ? r.out / 100 : 0, r.out <= 12); cell(1, one(r.open), r.open / 5, r.open === 0); cell(2, one(r.strange), r.strange > 0.05 ? Math.max(0.05, r.strange / 60) : 0, r.strange === 0); cell(3, pct(r.some), r.some < 0.5 ? 1 - r.some : 0, r.some >= 0.8); cell(4, pct(r.same), r.same < 0.5 ? 0.6 - r.same : 0, r.same > 0.99);
+    });
+  },
+];
+function landKey9(ctx, pal, x, y, w) { const l = [["meadow", MEADOW, 0], ["leaf wood", LEAF, 0.25], ["pine wood", PINE, 0.53], ["heath", HEATH, 0.82]]; l.forEach(([name, k, u]) => { const a = x + u * w; box(ctx, a, y - 6.5, 13, 13, pal.land[k], pal.muted, 0.8, 2); if (k === LEAF || k === PINE) treeAt(ctx, pal, k, a + 6.5, y + (k === PINE ? 1 : 0), 7.5); if (k === HEATH) for (let q = 0; q < 3; q++) disc(ctx, a + 3.5 + q * 3, y + (q % 2 ? -1.5 : 1.5), 1.3, pal.heather); small(ctx, pal, name, a + 17, y, { max: 72 }); }); }
+function rowsOf(ctx, s, w) { let n = 1, l = ""; for (const q of s.split(" ")) { const next = l ? l + " " + q : q; if (l && wide(ctx, next, 12, true) > w) { n++; l = q; } else l = next; } return n; }
+// The sheet as a small picture: one or a few dots for each tile
+function mini(ctx, pal, S, x, y, size) {
+  const cv = document.createElement("canvas"); cv.width = S.W; cv.height = S.H; const c = cv.getContext("2d"), img = c.createImageData(S.W, S.H), land = pal.land.map(rgb), lane = rgb(pal.lane), brook = rgb(pal.brook), roof = rgb(pal.roof), crown = [null, rgb(pal.birch), rgb(pal.crown), rgb(pal.fir), rgb(pal.birch)];
+  for (let i = 0; i < S.W * S.H; i++) { const k = S.cover[i]; let q = k === LANE ? lane : k === BROOK ? brook : k === HOUSE || k === MILL ? roof : k === HIVE ? rgb(pal.hive) : land[S.ground[i]]; if (S.tree[i] && k !== LANE) { const w = crown[S.rule ? S.tree[i] : k < 4 ? k + 1 : 1]; q = q.map((v, j) => v * 0.35 + w[j] * 0.65); } img.data[4 * i] = q[0]; img.data[4 * i + 1] = q[1]; img.data[4 * i + 2] = q[2]; img.data[4 * i + 3] = 255; }
+  c.putImageData(img, 0, 0); ctx.save(); ctx.imageSmoothingEnabled = true; ctx.drawImage(cv, x, y, size, size); ctx.restore(); box(ctx, x, y, size, size, null, pal.line, 1); const e = size / S.W; box(ctx, x + AT * e, y + AT * e, N * e, N * e, null, pal.ink, 0.8, 0, [2, 2]);
+}
+function lineBarsNarrow(ctx, pal, x, y, w, h, D) { lineBars(ctx, pal, x, y, w, h, D.lines.map(q => q.share), LAND_MAX, { limit: D.u.limit, strip: D.P.w, tone: striking(pal, D) }); }
+function veilNot(ctx, pal, m, S, ok) { ctx.save(); ctx.globalAlpha = 0.72; ctx.fillStyle = pal.veil; for (let i = 0; i < S.W * S.H; i++) if (!ok(i)) ctx.fillRect(m.x0 + (i % S.W) * m.t, m.y0 + (i / S.W | 0) * m.t, m.t + 0.3, m.t + 0.3); ctx.restore(); }
+const WH = () => (phone ? PHONE : WIDE);
+function draw(canvas, P) {
+  const t1 = performance.now(), pal = palette(), D = derive(P); phone = P.narrow; sharp = clamp(Math.ceil(window.devicePixelRatio || 1), 1, 2); const [w, h] = WH(); canvas.width = w * sharp; canvas.height = h * sharp; if (P.embed) canvas.style.width = w + "px"; hits = []; if (labels) labels = [];
+  const ctx = canvas.getContext("2d"); ctx.scale(sharp, sharp); ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, w, h); SCENES[P.step](ctx, pal, D); phone = false; sharp = 1;
+  return { D, ms: performance.now() - t1 };
+}
+
+// ---------------------------------------------------------------------------
+// The steps: short name, title, text, caption. Every number is counted for the picture.
+// ---------------------------------------------------------------------------
+const tiles = n => plural(n, "tile"), trees = n => plural(n, "tree");
+const usually = (D, n) => Math.round(D.u.mean * n), lim = D => Math.round(100 * D.u.limit);
+const hardly = 12;                     // up to so many of 100 lines the page says "hardly"; usual is 5
+const ofShow = v => of100(v) + (Math.round(v) === 1 || v > 0 && v < 0.5 ? " shows" : " show");
+const STEPS = [
+  ["The edge", D => (D.view.blank ? "The drawing ends, and so does the valley" : "A valley drawn by hand, on a larger sheet"),
+    D => "People drew this valley tile by tile: a mill on a brook, hives, flower beds, a field of clover. Around it the paper is blank. Walk the visitor along the lane: " + (D.view.blank ? D.view.blank + " of the 77 tiles in view are blank here" : "here they see nothing but the valley") + (D.P.walk < STROLL.length - 1 ? ", and at the edge it’s " + D.blanks[D.blanks.length - 1] : ", and there’s no way on") + ". Project Zomboid ended in a “rigid black border” like this until its Build 42, in which a program adds wilderness around the map.",
+    D => (D.view.blank ? "Of 77 tiles in view, " + D.view.blank + (D.view.blank === 1 ? " is" : " are") + " blank paper." : "Nothing is blank yet. Walk on to the edge.")],
+  ["Noise", D => (D.P.line ? "Another line, to compare it with the edge" : D.lines[EDGE].share > D.u.limit ? "Noise fills the sheet, and the edge shows as a line" : "Noise fills the sheet, and here the edge happens to fit"),
+    D => { const e = D.lines[EDGE]; return "A program now fills the blank paper. Two noises decide where wood, meadow or heath lies, and they know nothing of the drawing. So compare the two sides of the edge: at " + e.k + " of " + e.n + " places different land meets. Along a line in land that is all the program’s own it’s about " + Math.round(100 * D.u.mean) + " of 100, and 95 of 100 such lines stay below " + lim(D) + ". On this page a line shows if it lies above that. The edge shows in " + (D.many.seam === MANY ? "all " + MANY : D.many.seam + " of " + MANY) + " sheets."; },
+    D => { const e = D.lines[EDGE], c = D.lines[D.at]; return D.P.line ? "Here different land meets at " + c.k + " of " + c.n + " places, at the edge at " + e.k + " of " + e.n + "." : "Different land meets at " + e.k + " of " + e.n + " places along the edge. Along a usual line it’s " + usually(D, e.n) + "."; }],
+  ["A strip", D => (D.P.w === 0 ? "Without a strip, the line is back" : D.P.mix === 0 ? "Mixed tile by tile, the line turns into a speckled band" : D.many.out > 25 ? "A narrow strip only spreads the line out" : D.many.out > hardly ? "A wider strip leaves a trace of the line" : "In a wide strip, mixed in patches, hardly a line is left"),
+    D => { const a = D.sweep[0].filter(q => q.w), lo = of100(Math.min(...a.map(q => q.out))), hi = of100(Math.max(...a.map(q => q.out))); return "In the strip, the land at the edge of the drawing goes on outwards and gives way to the program’s, a little more with every tile. Mixed tile by tile, " + lo + " to " + hi + " of 100 lines across the strip still show, however wide it is. In patches as large as the woods it’s " + of100(D.sweep[1].find(q => q.w === (D.P.w || 12)).out) + " with " + tiles(D.P.w || 12) + "; usual is 5. The edge itself soon fits, but a narrow strip only pushes the line outwards. The makers of Project Zomboid wrote that generated plants are blended in gradually. How, and over how many tiles, they didn’t say."; },
+    D => (D.P.w === 0 ? "All lines at the edge show. Set a width to mix the two kinds of land." : "Of 100 lines across the strip, " + ofShow(D.many.out) + "; usual is 5.")],
+  ["Lanes", D => (D.P.go ? "The lanes and the brook go on, and nothing ends at the edge" : D.many.out <= hardly && D.P.w ? "The land fits, but five ways end at the edge" : "Five ways end at the edge"),
+    D => "The drawing has five ends: three lanes and the brook run into its edge. " + (D.P.go ? "Now a line goes on from each of them to the edge of the sheet, roughly straight ahead, and where a lane meets the brook there’s a bridge. " : "They stop there, and whoever follows one finds the edge at once, however well the land fits. ") + "The program has to know these ends, and it reads them from the drawing. In February 2024 the makers of Project Zomboid were looking into roads that continue from the borders of their map; no later post was found that says whether they came. The brook, and how the lines wander, are this page’s own.",
+    D => (D.P.go ? "Follow a lane or the brook: all five go on to the edge of the sheet." : "Follow a lane or the brook, and you find the edge.")],
+  ["One land", D => { const n = D.S.strange.length; return !D.P.rule ? "The drawing keeps its own land" + (D.P.w ? ", with a strip around it" : "") : !n ? "One land for everything, and here no tree is in the way" : D.places[0] ? "One land for everything: trees come up in the flower beds" : "One land for everything: trees come up in the wrong places"; },
+    D => { const n = D.S.strange.length, k = D.kept; return D.P.rule ? "So far the drawing has had its own land. Now the program’s woods, meadows and heath lie over it as well, as the biomes of Project Zomboid do on its inner map. No strip is needed: the edge shows in " + D.many.seam + " of " + MANY + " sheets, and usual is 5. But " + (n ? trees(n) + (n === 1 ? " stands" : " stand") : "though no tree stands here") + (n ? " where people want none; the average of " + MANY + " sheets is " + one(D.all.all) + "." : " where people want none, the average of " + MANY + " sheets is " + one(D.all.all) + ".") + " And of the woods and the heath that people drew, " + pct(k.k / k.n) + " is still the same land." : "This is the way of the steps before: inside, everything stays as people drew it" + (D.P.w ? ", and around it lies the strip" : "") + ". No tree is in the way, because people placed every tree in the valley themselves. Tick the box to lay the program’s land over the drawing, too."; },
+    D => { const n = D.S.strange.length, k = D.kept; return D.P.rule ? (n ? trees(n) + (n === 1 ? " stands" : " stand") + " in the way" : "No tree stands in the way") + ", and " + pct(k.k / k.n) + " of the woods and heath that people drew is left." : "No tree is in the way, because people placed them all."; }],
+  ["Gardens", D => ["Nobody has told the program what a flower bed is", "Beds, yards and field are marked, and some trees stay", D.means[2].all ? "No tree on bare earth either, and only a few are left" : "No tree on bare earth either, and none is left"][D.P.marks],
+    D => { const [a, b, c] = D.means; return "The program can’t tell a bed from a meadow unless somebody marks it. Beds, yards and the field get a biome of their own without trees, and the average falls from " + one(a.all) + " unwanted trees to " + one(b.all) + ". The others stand on ground that nobody marked: bare earth at the hives and the mill, and the grass beside the hives. A rule against trees on bare earth leaves " + one(c.all) + ". Project Zomboid went the same way: farmland got a biome of its own in March 2025, which brought unwanted trees “to nearly 0”, and since September 2026 no more trees come up on dirt."; },
+    D => { const [a, b, c] = D.means; return ["On average " + one(a.all) + " trees stand where nobody wants them.", "On average " + one(b.all) + " of " + one(a.all) + " unwanted trees are left, on ground that nobody marked.", "On average " + one(c.all) + " of " + one(a.all) + " unwanted trees are left, on the grass beside the hives."][D.P.marks]; }],
+  ["Marks", D => ["The new land looks right, but nothing can be heard or found there", "The program marks the new land, and gaps in the valley stay", "The program writes all marks, inside and outside"][D.P.who],
+    D => { const s = D.share, w = D.walk, m = D.means; return "Bird calls and berries follow marks on the map. People set them by hand, as boxes, and left out the east of the valley; outside there are none. " + ["So " + pct(s.all) + " of the sheet has any, and on the lane from west to east there are " + w.still + " steps in a row with neither. The program could do better: it knows which land lies where. ", "The program knows which land lies where, so it can mark the new land itself, and now " + pct(s.all) + " of the sheet has something. On the lane there’s still a gap of " + plural(w.still, "step") + ", inside the valley. ", "The program knows which land lies where, so it can write the marks as well, and now " + pct(s.all) + " of the sheet has something; the rest is lanes, water, houses and gardens. "][D.P.who] + "In Project Zomboid, marking where things can be found was “a laborious job” for the people who draw the map, and a large area in the east had been left out. Its biomes now mark the old map and the new land."; },
+    D => pct(D.share.all) + " of the sheet has bird calls or berries" + ["; the new land has none.", ", but on the lane " + plural(D.walk.still, "step") + " in a row have neither.", D.walk.still ? "; the longest way without is " + plural(D.walk.still, "step") + "." : ", and on the lane every step has something."][D.P.who]],
+  ["A change", D => ["The drawing changes, and the rest doesn’t know", D.c.steps > 2 ? "Everything is made again, and the visitor’s lane is gone" : "Everything that follows from the drawing is made again", "The new lane joins the old one, and the tent keeps its lane"][D.P.how],
+    D => { const c = D.c, w = D.three[0], left = c.strange; return "The mill has moved down the brook, its lane with it, and a new field lies at the edge. " + ["Nothing else is made again: " + (w.strange > D.three[1].strange ? trees(w.strange - D.three[1].strange) + (w.strange - D.three[1].strange === 1 ? " stands" : " stand") + " in the new field, at the mill or on the new lane, that" : "the new") + " lane ends at the edge, and " + w.wrong + " marks for calls and berries don’t fit any more. ", "All that follows from the drawing is made again: trees, marks and lanes. Each tile depends only on the seed, its place and what is drawn there, so just " + c.out + " of the 1,728 tiles outside change. But a visitor had already walked out along the old lane: " + c.known + " of the " + c.seenOut + " tiles they had seen out there are different, and the nearest lane is now " + plural(c.steps, "step") + " from their tent. ", "All that follows from the drawing is made again, but the program looks for the old lane and lets the new one join it. Now " + c.out + " tiles outside change, " + c.known + " of which they had seen, and the nearest lane is " + plural(c.steps, "step") + " from the tent. "][D.P.how] + (D.P.how && left ? "The " + trees(left) + " still in the way " + (left === 1 ? "stands" : "stand") + " beside the hives, as before. " : "") + "No source tells how the makers of Project Zomboid handle this; the three ways are this page’s own."; },
+    D => { const c = D.c; return D.P.how ? c.out + " tiles of the new land change, and the nearest lane is " + plural(c.steps, "step") + " from the tent." : trees(c.strange) + " in the way, a lane that ends, and " + c.wrong + " marks that don’t fit."; }],
+  ["Two valleys", D => { const g = D.P.gap, w = D.P.w; return g < 0 ? "Too close: one drawing covers a part of the other" : g === 0 ? "Side by side, the two drawings meet in a hard line" : !w ? "Without strips, both edges show" : g < 2 * w ? (D.many.out > hardly ? "Too close: the land has no room to change" : "The strips overlap, and still hardly a line shows") : D.many.out <= hardly ? "Room for both strips, and hardly a line shows" : "Room for both strips, but they are too narrow"; },
+    D => {
+      const g = D.P.gap, w = D.P.w, l = D.lost, fine = D.many.out <= hardly, shows = (fine ? "only " : "") + of100(D.many.out) + " of 100 upright lines between them show; usual is 5. ", th = listed(l.names);
+      return "Two groups have each drawn a valley, and both go on one sheet. Each keeps its own land, so each needs a strip. " + (g < 0 ? "Here the second covers " + l.tiles + " tiles of the first" + (th ? ", with " + th : "") + ", and nothing can hide where they meet. " : g === 0 ? "Here they touch, and there’s no room for a strip. " : !w ? "Without strips both edges show, however far apart they lie. " : g < 2 * w ? "With " + tiles(g) + " between them the strips of " + tiles(w) + " overlap. Where both claim a tile, the nearer drawing wins more often, and " + shows : "With " + tiles(g) + " between them both strips of " + tiles(w) + " fit, and " + shows)
+        + (g > 0 && w && fine && g < 2 * w ? "So there needn’t be room for both strips: what a smaller gap costs is land of the program’s own. " : "") + "The makers of Project Zomboid hoped that players could space their maps out in the wilderness, instead of overwriting the main map.";
+    },
+    D => { const g = D.P.gap; return g < 0 ? D.lost.tiles + " tiles of the first drawing are covered. Move the second to the right." : g === 0 ? "No tile lies between them. Move the second to the right." : of100(D.many.out) + " of 100 lines " + (D.P.w ? "between them" : "at the two edges") + " show, and " + pct(D.many.wild) + " of that land is the program’s own."; }],
+  ["All ways", D => (D.rows[5].out <= hardly && D.rows[7].out <= hardly ? "Two ways end well, and each has its price" : "Eight ways side by side"),
+    D => { const r = D.rows; return "Each way mends one thing: noise fills the paper, a strip hides the edge, lanes and a brook that go on lead out of the valley, and marks give the new land something to hear and to find. The sixth way has them all and keeps the drawing: " + of100(r[5].out) + " of 100 lines show" + (r[5].out > hardly ? " because the strip is too narrow" : "") + ", no tree is in the way, and " + pct(r[5].some) + " of the sheet has something. One land for all does without a strip and without marks set by hand, but the gardens have to be marked, " + one(r[7].strange) + " unwanted trees stay, and only " + pct(r[7].same) + " of the woods and heath that people drew is left. Which way is better depends on how much people care for what they drew. All numbers are averages of this page’s own " + MANY + " sheets."; },
+    D => "With a strip, all drawn woods and heath stay; with one land for all, " + pct(D.rows[7].same) + " of them do."],
+];
+const N_STEPS = STEPS.length;
+const titleOf = D => STEPS[D.s][1](D);
+const captionOf = D => STEPS[D.s][3](D);
+
+// ---------------------------------------------------------------------------
+// Beside the picture: the legend, and the inside of each step
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag_, text, cls) { const e = document.createElement(tag_); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+// A field of numbers as a grey picture, dark for 0 and light for 1, with a line where it passes a threshold and around the drawing
+function grey(values, W, H, cuts, name) {
+  const cv = el("canvas"), z = 3; cv.width = W * z; cv.height = H * z; cv.style.width = "100%"; cv.style.maxWidth = "150px"; cv.style.display = "block"; cv.style.margin = "2px 0 8px"; cv.setAttribute("role", "img"); cv.setAttribute("aria-label", name); const c = cv.getContext("2d");
+  for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) { const g = Math.round(40 + 200 * clamp(values[i], 0, 1)), k = q => cuts.filter(t => values[q] > t).length, edge = x + 1 < W && k(i) !== k(i + 1) || y + 1 < H && k(i) !== k(i + W); c.fillStyle = edge ? "#d8452e" : "rgb(" + [g, g, g] + ")"; c.fillRect(x * z, y * z, z, z); }
+  c.strokeStyle = "#4b9bff"; c.lineWidth = 2; c.strokeRect(AT * z, AT * z, N * z, N * z); return cv;
+}
+function renderSide(D) {
+  const box_ = $("side"), s = D.s, P = D.P, pal = palette(), S = D.S, p = x => box_.append(el("p", x)), is = (...l) => l.includes(s), all = MANY + " sheets";
+  box_.textContent = ""; box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend"), keep_ = labels; labels = null;
+  const item = (draw_, text) => { const li = el("li"), c = el("canvas"); c.width = 52; c.height = 48; c.style.width = "26px"; c.style.height = "24px"; c.style.flex = "none"; const ctx = c.getContext("2d"); ctx.scale(2, 2); draw_(ctx); if (text.length >= 14) li.className = "long-item"; li.append(c, el("span", text)); lg.append(li); };
+  const land = k => c => { box(c, 3, 2, 20, 20, pal.land[k], pal.muted, 1, 3); if (k === LEAF || k === PINE) treeAt(c, pal, k, 13, k === PINE ? 13 : 12, 13); if (k === HEATH) for (let q = 0; q < 3; q++) disc(c, 8 + q * 5, 12 + (q % 2 ? -3 : 2), 2, pal.heather); if (k === MEADOW) { line(c, [[10, 15], [12, 9]], pal.tuft, 1.2); line(c, [[16, 15], [15, 9]], pal.tuft, 1.2); } };
+  item(land(MEADOW), "Meadow"); item(land(HEATH), "Heath"); item(land(LEAF), "Leaf wood"); item(land(PINE), "Pine wood");
+  item(c => houseAt(c, pal, 3, 2, 10), "House"); item(c => millAt(c, pal, 6, 2, 9), "Mill"); item(c => hiveAt(c, pal, 13, 12, 18), "Hive"); item(c => { box(c, 3, 2, 20, 20, pal.land[BED]); for (let q = 0; q < 6; q++) disc(c, 7 + (q % 3) * 6, q < 3 ? 8 : 16, 2, pal.petal[q < 3 ? 0 : 1]); }, "Flower bed");
+  item(c => { box(c, 3, 2, 20, 20, pal.land[FIELD]); line(c, [[5, 8], [21, 8]], pal.clover, 1.4, [3, 2]); line(c, [[5, 15], [21, 15]], pal.clover, 1.4, [3, 2]); }, "Clover field"); item(c => box(c, 3, 2, 20, 20, pal.land[YARD], pal.muted, 0.6), "Yard"); item(c => box(c, 3, 2, 20, 20, pal.land[EARTH], pal.muted, 0.6), "Bare earth");
+  item(c => { line(c, [[1, 12], [25, 12]], pal.laneEdge, 8); line(c, [[1, 12], [25, 12]], pal.lane, 5); }, "Lane"); item(c => { line(c, [[1, 12], [25, 12]], pal.brookEdge, 8); line(c, [[1, 12], [25, 12]], pal.brook, 5); }, "Brook");
+  item(c => { line(c, [[14, 4], [14, 13], [23, 13]], pal.ink, 1.8); }, "Corner of a drawing");
+  if (is(S_.NOISE, S_.STRIP, S_.WAYS, S_.TWO)) item(c => line(c, [[2, 12], [24, 12]], pal.ink, 1.4, [4, 3]), "95 of 100 usual lines stay below this");
+  if (is(S_.NOISE)) item(c => line(c, [[13, 4], [13, 20]], pal.ring, 3), "Different land meets here");
+  if (is(S_.ONE, S_.GARDENS, S_.CHANGE)) item(c => disc(c, 13, 12, 7, null, pal.ring, 2), "A tree where nobody wants one");
+  if (is(S_.MARKS)) { item(c => { disc(c, 13, 12, 9, pal.card, pal.accent, 1.2); noteAt(c, pal.accent, 13, 12, 12); }, "Bird calls"); item(c => { disc(c, 13, 12, 9, pal.card, pal.odd, 1.2); berryAt(c, pal, pal.odd, 13, 12, 12); }, "Berries"); }
+  if (is(S_.CHANGE)) { item(c => tentAt(c, pal, 13, 13, 18), "The visitor’s tent"); item(c => box(c, 6, 5, 14, 14, pal.card, pal.odd, 1.8), "New land that changes"); }
+  labels = keep_; box_.append(lg);
+  p({ [S_.EDGE]: "The blue frame is what the visitor sees: 11 × 7 tiles.", [S_.NOISE]: "Tap a bar to look at another line. Lanes and brook are left out of this count; step 4 looks after them.", [S_.STRIP]: "Tap a width in the lower chart to set it. The grey ground in the upper chart is the strip.", [S_.GARDENS]: "Tap a row to see it on the map.", [S_.CHANGE]: "Tap a column to see it on the map.", [S_.TWO]: "Tap a dot in the chart to set the gap.", [S_.ALL]: "Averages over " + all + ". The small pictures show the sheet that you chose." }[s] || "The four corner marks show where the drawing ends.");
+  if (!state.inside) return; box_.append(el("h3", "Inside"));
+  const scroll = (l, name) => { const all_ = el("div", null, "long num"); all_.tabIndex = 0; all_.setAttribute("role", "region"); all_.setAttribute("aria-label", name); l.forEach(s_ => all_.append(el("p", s_))); box_.append(all_); }, off = d => (d === 0 ? "edge" : d < 0 ? "−" + -d : "+" + d), h = sheetSeed(P.seed, P.no - 1);
+  if (is(S_.EDGE)) { p("The drawing is a list of 24 rows of letters in the page’s code: t for leaf wood, p for pines, b for a bed, and so on. No seed is involved."); scroll(VALLEY.rows, "The drawing as letters"); }
+  if (is(S_.NOISE, S_.ONE)) { p("The first noise: light enough means wood."); box_.append(grey(noise(W1, W1, h + 1, SIZE), W1, W1, [0.53], "The noise for wood")); p("The second noise, wet or dry: it chooses leaf wood or pines, and meadow or heath."); box_.append(grey(noise(W1, W1, h + 2, SIZE), W1, W1, [0.4, 0.47], "The noise for wet and dry")); p("Red: where a noise passes a threshold. Blue: the drawing."); }
+  if (is(S_.NOISE, S_.STRIP, S_.WAYS)) scroll(OFFSETS.map((d, j) => (d ? "Line " + off(d) : "The edge") + ": " + D.lines[j].k + " of " + D.lines[j].n + " (" + pct(D.lines[j].share) + "); shows in " + D.many.over[j] + " of " + all), "All lines as numbers");
+  if (is(S_.STRIP)) { p("The noise that mixes: a tile takes the drawing’s land where it’s darker than the share for its distance. On the map, all land that is only the program’s is faded."); if (P.mix) box_.append(grey(mixing(h, W1, W1, 0), W1, W1, [], "The noise that mixes")); scroll([0, 1].flatMap(m => D.sweep[m].map(q => (m ? "In patches" : "Tile by tile") + ", " + (q.w ? tiles(q.w) : "no strip") + ": " + q.out.toFixed(1) + " of 100 lines show; the edge itself in " + q.seam)), "All widths as numbers"); }
+  if (is(S_.WAYS)) scroll(S.lines.filter(l => l.end).map(l => (l.kind === LANE ? "Lane" : "Brook") + " " + { N: "north", E: "east", S: "south", W: "west" }[l.end.side] + ": " + tiles(l.tiles.length - 1) + " from the edge").concat(S.open.length ? S.open.map(e => (e.kind === LANE ? "Lane" : "Brook") + " " + { N: "north", E: "east", S: "south", W: "west" }[e.side] + ": ends") : []), "The five ends");
+  if (is(S_.ONE, S_.GARDENS)) { scroll([0, 1, 2].map(m => { const q = strangeMean(P.seed, m); return ["Nothing marked", "Beds, yards, field marked", "And no tree on bare earth"][m] + ": " + q.marked.toFixed(1) + " on marked places, " + q.earth.toFixed(1) + " on bare earth, " + q.grass.toFixed(1) + " on grass; no unwanted tree at all in " + q.none + " of " + all; }), "Unwanted trees as averages"); }
+  if (is(S_.MARKS)) scroll(D.means.map((m, k) => ["Marks by hand", "Program, new land", "Program, everywhere"][k] + ": " + pct(m.in) + " of the drawing, " + pct(m.out) + " of the new land, " + pct(m.all) + " of the sheet; longest way without " + m.still.toFixed(1) + " steps. Averages of " + all), "Marks as averages");
+  if (is(S_.CHANGE)) scroll(D.means.map((m, k) => ["Nothing made again", "All that follows", "All, lane joined"][k] + ": " + m.strange.toFixed(1) + " trees in the way, " + m.out.toFixed(1) + " new tiles change, " + m.known.toFixed(1) + " of " + m.seenOut.toFixed(1) + " seen ones; tent to lane " + m.steps.toFixed(1) + " steps, more than 3 in " + m.lost + " of " + all), "The change as averages");
+  if (is(S_.TWO)) scroll(D.sweep.map(q => "Gap " + (q.gap < 0 ? "−" + -q.gap : q.gap) + ": " + q.out.toFixed(1) + " of 100 lines show, " + pct(q.wild) + " the program’s own").concat("Counted over " + MANY2 + " sheets."), "All gaps as numbers");
+  if (is(S_.ALL)) scroll(D.rows.map(r => r.name + ": " + r.out.toFixed(1) + " lines, " + r.open.toFixed(0) + " ends, " + r.strange.toFixed(1) + " trees, " + pct(r.some) + " with marks, " + pct(r.same) + " kept"), "All rows as numbers");
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and the settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+const RANGE = { walk: [0, STROLL.length - 1, 1], line: [-4, 11, 1], w: [0, 12, 2], gap: [-8, 24, 2], no: [1, MANY, 1] };
+const QUIET = { mix: [0, 1, 1], marks: [0, 2, 1], who: [0, 2, 1], how: [0, 2, 1] };      // set by menus
+const CHECKS = ["go", "rule", "inside"], LISTS = Object.keys(QUIET);
+const SHOWN = { walk: [0], line: [1], w: [2, 3, 4, 8, 9], gap: [8], no: [1, 2, 3, 4, 5, 6, 7, 8, 9], mix: [2], marks: [5], who: [6], how: [7], go: [3], rule: [4] };
+const minus = v => (v < 0 ? "−" + -v : String(v));
+const AS = { walk: v => String(v), line: v => (v === 0 ? "edge" : v > 0 ? "+" + v : minus(v)), w: v => (v ? tiles(v) : "none"), gap: v => (v < 0 ? "covers " + -v : tiles(v)), no: v => String(v) };
+const snap = (v, [lo, hi, st]) => clamp(lo + Math.round((v - lo) / st) * st, lo, hi);
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const whole_ = (text, lo, hi) => { const n = parseFloat(text); return Number.isFinite(n) ? Math.round(clamp(n, lo, hi)) : null; };
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = N_STEPS - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, N_STEPS), b = clamp(parseInt(m[2], 10), 1, N_STEPS);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp((whole_(q.get("step"), 1, N_STEPS) || 1) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  for (const [k, r] of Object.entries({ ...RANGE, ...QUIET })) { const v = whole_(q.get(k), r[0], r[1]); state[k] = v == null ? DEFAULTS[k] : snap(v, r); }
+  for (const k of CHECKS) state[k] = q.get(k) === "1" ? true : q.get(k) === "0" ? false : DEFAULTS[k];
+}
+// Only what differs from the defaults goes into the address, after the seed and the step.
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1 });
+  for (const k of [...Object.keys(RANGE), ...LISTS]) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]);
+  for (const k of CHECKS) if (state[k] !== DEFAULTS[k]) q.set(k, state[k] ? 1 : 0);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function goTo(i) { const to = clamp(i, state.lo, state.hi); if (to === state.step) return; state.step = to; update(); }
+function buildControls() {
+  STEPS.forEach(([short_], i) => { const b = el("button", (i + 1) + ". " + short_); b.type = "button"; b.dataset.step = i; b.addEventListener("click", () => goTo(i)); $("steps").appendChild(b); });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["walk"], ["line", "no"], ["w", "mix"], ["go", "w"], ["rule", "no"], ["marks", "no"], ["who", "no"], ["how", "no"], ["gap", "w"], ["w", "no"]];
+const LAY = { order: [], placed: -1 };
+const holder = id => $(id).closest("label, .ctl");
+
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag_, cls, html) => { const e = document.createElement(tag_); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key_ = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more_ = mk_("div", "cmore");
+  key_.id = "ckey"; cap_.id = "ccap"; more_.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), first = credit.querySelector("a:not(#openFull)"), open = $("openFull"); credit.textContent = "";
+  credit.append(el("span", "After ", "aft"), first, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more_.append(left, right);
+  stage.after(nav, cap_, key_, foot, more_);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key_; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncCaption(D) {
+  if (!state.embed) return;
+  const cap_ = $("ccap"), t = titleOf(D);
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + t + (/[?.]$/.test(t) ? "" : ".")), " " + captionOf(D));
+}
+function syncLayout() {
+  if (!state.embed) return;
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(holder);
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+
+let galleryTimer = 0, renderCount = 0, galleryFor = "";
+function drawGallery() {               // eight more sheets around the same drawing, with a strip and lanes that go on
+  const box_ = $("gallery"), id = [state.seed, state.no, state.w, themeName()].join("|"); if (id === galleryFor) return;
+  galleryFor = id; box_.textContent = ""; const pal = palette();
+  for (let k = 1; k <= 8; k++) {
+    const no = (state.no - 1 + k) % MANY + 1, b = el("button"), cv = el("canvas"), t = 8; b.type = "button"; cv.width = cv.height = W1 * t; drawMap(cv.getContext("2d"), pal, makeSheet(oneValley(state.seed, no - 1, { w: state.w, go: true })), 0, 0, t, { noCorners: true });
+    b.setAttribute("aria-label", "Open sheet " + no); b.append(cv, el("span", "Sheet " + no)); b.addEventListener("click", () => { state.no = no; state.go = true; state.step = clamp(S_.WAYS, state.lo, state.hi); update(); window.scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" }); }); box_.appendChild(b);
+  }
+}
+const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+const SEEN = [
+  "A valley drawn from above in the middle of blank paper, with a mill, houses, hives, flower beds, a field, a brook and lanes; a visitor stands on the lane, and a close view shows what they see",
+  "The sheet filled with woods, meadows and heath; a line around the valley carries a red mark at each place where different land meets, and bars show the same for other lines",
+  "The sheet with a strip in which both kinds of land mix, bars for the lines around the valley, and a chart of how many lines still show for each width",
+  "The sheet with the five places where lanes and brook reach the edge of the drawing, and bars for how many of them cross each line",
+  "The program’s land over the whole sheet, with a ring around each tree that stands in a flower bed, a yard, the field or among the hives, and bars for each of these places",
+  "The same sheet after places were marked, with rings around the unwanted trees that are left, and three bars with averages",
+  "The sheet with signs for bird calls and berries, pale where there are neither, the shares inside and outside the drawing, and a walk along the lane as two rows of steps",
+  "The changed valley with a new field and the mill in another place, new land that changes, the way of a visitor with a tent, and a table of three ways to go about it",
+  "Two drawn valleys side by side on a long sheet, bars under it for each upright line, and a chart of how many lines show for each gap",
+  "A table of eight ways to go on past the edge, each with a small picture and five numbers",
+];
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const s = state.step;
+  for (const k of Object.keys(SHOWN)) holder(k).hidden = !SHOWN[k].includes(s) || k === "w" && s === S_.ONE && state.rule;      // one land for everything needs no strip
+  for (const k of Object.keys(RANGE)) { const text = AS[k](state[k]); $(k).value = state[k]; $(k + "Out").textContent = text; $(k).setAttribute("aria-valuetext", text); }
+  for (const k of CHECKS) $(k).checked = state[k]; for (const k of LISTS) $(k).value = state[k];
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  syncLayout();
+  writeHash();
+  const { D, ms } = draw(view, state), title_ = titleOf(D);
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + N_STEPS + ": " + title_; $("stepText").textContent = STEPS[s][2](D); renderSide(D); syncCaption(D);
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  $("budgetLine").textContent = "Seed “" + state.seed + "” · " + (s === S_.EDGE ? "the drawing is the same with every seed" : "sheet " + state.no + " of " + MANY + (s === S_.TWO ? ", counted over " + MANY2 : ""));
+  view.setAttribute("aria-label", SEEN[s] + ". Step " + (s + 1) + ": " + title_ + (/[?.]$/.test(title_) ? " " : ". ") + captionOf(D));
+  window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: ++renderCount, ms };
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 250);
+}
+
+function bind() {
+  const go = d => goTo(state.step + d);
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  const setSeed = text => { state.seed = text; update(); };
+  $("reroll").addEventListener("click", () => {
+    // A new seed name. Only this choice isn't seeded.
+    const words = ["bracken", "bramble", "clover", "comb", "drone", "fern", "furze", "hazel", "honey", "larch", "ling", "meadow", "moss", "nectar", "pollen", "sedge", "skep", "smoker", "swarm", "thyme"];
+    const r = crypto.getRandomValues(new Uint32Array(2));
+    setSeed(words[r[0] % words.length] + "-" + (r[1] % 1000));
+  });
+  $("seed").addEventListener("change", e => { setSeed(e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  for (const k of Object.keys(RANGE)) $(k).addEventListener("input", e => { state[k] = snap(parseInt(e.target.value, 10) || 0, RANGE[k]); update(); });
+  for (const k of LISTS) $(k).addEventListener("change", e => { state[k] = snap(parseInt(e.target.value, 10) || 0, QUIET[k]); update(); });
+  for (const k of CHECKS) $(k).addEventListener("change", e => { state[k] = e.target.checked; update(); });
+  const under = e => { const r = view.getBoundingClientRect(), w = state.narrow ? PHONE : WIDE, x = (e.clientX - r.left) * w[0] / r.width, y = (e.clientY - r.top) * w[1] / r.height; return hits.find(q => x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h); };
+  view.addEventListener("click", e => { const h = under(e); if (h) h.go(); });
+  view.addEventListener("mousemove", e => { view.style.cursor = under(e) ? "pointer" : ""; });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest && e.target.closest("input, textarea, select") || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last_ = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last_) { last_ = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+buildControls();
+readHash();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

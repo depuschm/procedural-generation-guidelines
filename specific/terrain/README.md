@@ -113,6 +113,14 @@ A generator changes while people play in its worlds. New land can then end in a 
 
 </div>
 
+A map drawn by hand has such an edge too. The makers of [Project Zomboid](../../examples/project-zomboid/README.md#at-the-edge-of-a-drawn-map) continue theirs with a generated wilderness ([`TERR-34`](#TERR-34)). The next demo tries this on a drawn valley: noise alone, a strip in which both kinds of land are mixed, and lanes that go on.
+
+<div class="demo" data-demo="past-the-edge-of-the-drawing" data-step="3" data-steps="2-5" markdown>
+
+[Interactive demo: past the edge of the drawing, steps 2 to 5](../../demos/past-the-edge-of-the-drawing.html#step=3&steps=2-5)
+
+</div>
+
 
 ## Techniques
 
@@ -295,6 +303,7 @@ The demo shows [`TERR-40`](#TERR-40) on a garden wall: air runs in from the top 
 | [Unexplored 2](../../examples/unexplored-2/README.md) | A world map from 80 Voronoi cells: sea in the west, a goal in the east, mountains with passes between them, regions whose kind is settled late, and rivers that grow inland from the sea (Developer, 2019) | [Dormans, 2019](https://www.gamedeveloper.com/design/generating-world-maps-for-unexplored-2) |
 | [Songs of Conquest](../../examples/songs-of-conquest/README.md) | Regions grown on a grid of hexagons from a written plan, then turned into tiles; regions of one group share size, contents and guards for fair starts (documentation, animation of July 2024) | [Documentation](https://www.songsofconquest.com/modding/rmg) |
 | [Project Zomboid](../../examples/project-zomboid/README.md) | A map drawn by hand that goes on as generated wilderness: plants mixed over the border, biomes laid over the drawn land as well, and only what suits Kentucky (Developer, 2024, before release; Build 42) | [Leapdoid, 2024](https://steamcommunity.com/games/108600/announcements/detail/4160834030781827187) |
+| [7 Days to Die](../../examples/7-days-to-die/README.md) | Biomes grown in square rings from points on a circle, and land pressed from artists' height pictures; towns are fitted in after the land (Developer) | [February 2024](https://community.7daystodie.com/threads/alpha-21-dev-diary.28129/page-518#post-548722), [April 2024](https://community.7daystodie.com/threads/v1-x-developer-diary.35064/page-33#post-552067) |
 
 ## Tutorials and further reading
 

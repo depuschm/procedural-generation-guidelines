@@ -84,6 +84,8 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "7-days-to-die": "lucide/grid-2x2-plus",
+    "procgen-arcana": "lucide/wand",
     "project-zomboid": "lucide/map-pin-house",
     "streets-of-rogue": "lucide/traffic-cone",
     "songs-of-conquest": "lucide/church",
