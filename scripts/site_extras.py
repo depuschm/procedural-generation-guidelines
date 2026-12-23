@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "old-world": "lucide/tags",
     "remnant-ii": "lucide/train-track",
     "blue-prince": "lucide/house-plus",
     "knotwords": "lucide/whole-word",

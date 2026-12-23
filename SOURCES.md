@@ -47,7 +47,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3173 sources.
+3179 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -678,6 +678,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Johnson et al., CLEVR: A Diagnostic Dataset for Compositional Language and Elementary Visual Reasoning (2016)](https://arxiv.org/abs/1612.06890) | [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
 | 7 | [Johnson et al., Evaluation of Algorithms for Randomizing Key Item Locations in Game Worlds (2021)](https://www.ece.lsu.edu/lpeng/papers/IEEE-Acc-21.pdf) | [examples/oot-randomizer](examples/oot-randomizer/README.md), [specific/quests](specific/quests/README.md) | 2026-12-22 |
 | 7 | [Johnson, 0.9 August URRpdate: Procedural Weapon and Shield Generation (2021)](https://www.markrjohnsongames.com/2021/08/31/0-9-august-urrpdate-procedural-weapon-and-shield-generation/) | [examples/ultima-ratio-regum](examples/ultima-ratio-regum/README.md), [specific/textures](specific/textures/README.md) | 2026-12-22 |
+| 7 | [Johnson, Old World Designer Notes #9: Events (30 September 2021)](https://www.designer-notes.com/old-world-designer-notes-9-events/) | [examples/old-world](examples/old-world/README.md), [specific/quests](specific/quests/README.md) | 2026-12-23 |
 | 7 | [Johnson, Procedurally Generating Treasure Maps (2021)](https://www.markrjohnsongames.com/2021/11/29/procedurally-generating-treasure-maps/) | [examples/ultima-ratio-regum](examples/ultima-ratio-regum/README.md) | 2026-12-22 |
 | 7 | [Johnson, Ultima Ratio Regum 0.11 Update #50 (2026)](https://www.markrjohnsongames.com/2026/01/04/ultima-ratio-regum-0-11-update-48-key-integration-padlock-integration-0-10-4d-release/) | [examples/ultima-ratio-regum](examples/ultima-ratio-regum/README.md) | 2026-12-22 |
 | 7 | [Johnson, URR 0.9 Update: Buying, Selling, Trading (2021)](https://www.markrjohnsongames.com/2021/12/06/urr-0-9-update-buying-selling-trading/) | [examples/ultima-ratio-regum](examples/ultima-ratio-regum/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-22 |
@@ -809,6 +810,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Minecraft Wiki, World generation](https://minecraft.wiki/w/World_generation) | [examples/hytale](examples/hytale/README.md), [examples/luanti](examples/luanti/README.md), [examples/minecraft](examples/minecraft/README.md), [examples/oasis](examples/oasis/README.md), [general/density-functions](general/density-functions.md), [specific/caves](specific/caves/README.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
 | 7 | [Minton, Johnston, Philips and Laird, Minimizing Conflicts: A Heuristic Repair Method for Constraint-Satisfaction and Scheduling Problems (NASA Ames, 1992)](https://ntrs.nasa.gov/api/citations/19930006097/downloads/19930006097.pdf) | [general/search-based](general/search-based.md) | 2026-12-22 |
 | 7 | [Mob spawning](https://minecraft.wiki/w/Mob_spawning) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
+| 7 | [Mohawk Games, Event Browser Documentation (public Google document, undated)](https://docs.google.com/document/d/1sfeC--c9F_mh7Lp1WovTxZScjOGeC0FpvHrGuJpFJ6M/edit) | [examples/old-world](examples/old-world/README.md), [specific/quests](specific/quests/README.md) | 2026-12-23 |
+| 7 | [Mohawk Games, Old World Event Style Guide (public Google document, undated)](https://docs.google.com/document/d/1Id2RskytCz3pjwY-yeUIPYsU7qRI-AbV-PcprmxQhaA/edit) | [examples/old-world](examples/old-world/README.md), [general/constraint-solving](general/constraint-solving.md), [specific/characters](specific/characters/README.md), [specific/quests](specific/quests/README.md) | 2026-12-23 |
 | 7 | [Mojang, Minecraft Java Edition 1.18.2](https://www.minecraft.net/en-us/article/minecraft-java-edition-1-18-2) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md), [examples/minecraft/terrain](examples/minecraft/terrain.md), [general/density-functions](general/density-functions.md) | 2026-11-28 |
 | 7 | [Mojang, Minecraft Snapshot 21w41a](https://www.minecraft.net/en-us/article/minecraft-snapshot-21w41a) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md), [general/randomness](general/randomness.md) | 2026-12-19 |
 | 7 | [Mojang, New World Generation in Java Available for Testing](https://www.minecraft.net/en-us/article/new-world-generation-java-available-testing) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md), [examples/minecraft/terrain](examples/minecraft/terrain.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
@@ -1482,7 +1485,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Brotato Wiki, Items: Item Tags](https://brotato.wiki.spellsandguns.com/Items#Item_Tags) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 6 | [Brotato Wiki, Loot Crate (last edited April 2024)](https://brotato.wiki.spellsandguns.com/Loot_Crate) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 6 | [Brotato Wiki, Shop: Item and Weapon Chances](https://brotato.wiki.spellsandguns.com/Shop#Item_.26_Weapon_Chances) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
-| 6 | [Brotato Wiki, Shop: Reroll Price](https://brotato.wiki.spellsandguns.com/Shop#Reroll_Price) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 6 | [Brotato Wiki, Shop: Reroll Price](https://brotato.wiki.spellsandguns.com/Shop#Reroll_Price) | [examples/brotato](examples/brotato/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
 | 6 | [Brotato Wiki, Shop: Shop Prices And Inflation](https://brotato.wiki.spellsandguns.com/Shop#Shop_Prices_And_Inflation) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 6 | [Brotato Wiki, Waves (last edited December 2025)](https://brotato.wiki.spellsandguns.com/Waves) | [examples/brotato](examples/brotato/README.md), [examples/vampire-survivors](examples/vampire-survivors/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
 | 6 | [Bruce et al., Genie: Generative Interactive Environments (2024)](https://arxiv.org/abs/2402.15391) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
@@ -2074,6 +2077,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [John Harris, Why Risk of Rain Returns is taking the series back to 2D (Game Developer, 2024)](https://www.gamedeveloper.com/design/risk-of-rain-interview) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
 | 6 | [Johnson, GD Column 17: Water Finds a Crack (Designer Notes, 2011)](https://www.designer-notes.com/game-developer-column-17-water-finds-a-crack/) | [specific/game-design](specific/game-design/README.md) | 2026-12-23 |
 | 6 | [Johnson, GD Column 9: Playing the Odds (Designer Notes, 2010)](https://www.designer-notes.com/game-developer-column-9-playing-the-odds-3/) | [specific/game-design](specific/game-design/README.md) | 2026-12-22 |
+| 6 | [Johnson, My Elephant in the Room, Part 3 (GDC 2022 talk as text, 2 April 2023)](https://www.designer-notes.com/my-elephant-in-the-room-part-3/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
+| 6 | [Johnson, My Elephant in the Room: An Old World Postmortem (GDC 2022, video, GDC Vault)](https://gdcvault.com/play/1027656/My-Elephant-in-the-Room) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
+| 6 | [Johnson, Old World Designer Notes #10: Diplomacy (8 October 2021)](https://www.designer-notes.com/old-world-designer-notes-10-diplomacy/) | [examples/old-world](examples/old-world/README.md), [general/randomness](general/randomness.md) | 2026-12-23 |
 | 6 | [Johnson, Procedural Alcohol Generation (2021)](https://www.markrjohnsongames.com/2021/05/29/procedural-alcohol-generation/) | [examples/ultima-ratio-regum](examples/ultima-ratio-regum/README.md), [specific/textures](specific/textures/README.md) | 2026-12-22 |
 | 6 | [Johnson, Procedural Generation of Linguistics, Dialects, Naming Conventions and Spoken Sentences (DiGRA/FDG 2016)](https://pcgworkshop.com/archive/johnson2016procedural.pdf) | [examples/ultima-ratio-regum](examples/ultima-ratio-regum/README.md) | 2026-12-22 |
 | 6 | [Johnson, Procedural Throne Generation (2021)](https://www.markrjohnsongames.com/2021/06/12/procedural-throne-generation/) | [examples/ultima-ratio-regum](examples/ultima-ratio-regum/README.md) | 2026-12-22 |
@@ -3227,7 +3233,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-6582 sources.
+6635 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -4481,6 +4487,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Johansen, Bluesky: a tool for derived parameters (2025)](https://bsky.app/profile/runevision.bsky.social/post/3ll7rowefks2e) | [examples/the-big-forest](examples/the-big-forest/README.md) | 2026-12-23 |
 | 5 | [Johansen, Supercharging my procedural mountain forest (runevision, July 2026)](https://blog.runevision.com/2026/07/supercharging-my-procedural-mountain.html) | [examples/the-big-forest](examples/the-big-forest/README.md) | 2026-12-23 |
 | 5 | [John Keefer, FTL devs on things they would change (Shacknews, 2013)](https://www.shacknews.com/article/78422/ftl-devs-there-are-some-things-we-should-have-done) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
+| 5 | [Johnson, Old World Designer Notes #11: The End (14 October 2021)](https://www.designer-notes.com/old-world-designer-notes-11-the-end/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
+| 5 | [Johnson, Old World Designer Notes #2: City Sites (2 August 2021)](https://www.designer-notes.com/old-world-designer-notes-2-city-sites/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
+| 5 | [Johnson, Old World Designer Notes #4: The Technology Deck (18 August 2021)](https://www.designer-notes.com/old-world-designer-notes-4-the-technology-deck/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
 | 5 | [Johnson, Procedural Book Generation (2021)](https://www.markrjohnsongames.com/2021/07/27/procedural-book-generation/) | [examples/ultima-ratio-regum](examples/ultima-ratio-regum/README.md) | 2026-12-22 |
 | 5 | [Johnson, Procedural Cult Generation (2021)](https://www.markrjohnsongames.com/2021/05/20/procedural-cult-generation/) | [examples/ultima-ratio-regum](examples/ultima-ratio-regum/README.md) | 2026-12-22 |
 | 5 | [Johnson, Ultima Ratio Regum 0.11 Update #15: Shurikens, Prayers, Masks, Names (2024)](https://www.markrjohnsongames.com/2024/03/23/ultima-ratio-regum-0-11-update-15-shurikens-prayers-masks-names/) | [examples/ultima-ratio-regum](examples/ultima-ratio-regum/README.md) | 2026-12-22 |
@@ -6154,6 +6163,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [vedinad, Megabonk v1.0.17 Patch (Steam, October 2025)](https://steamcommunity.com/games/3405340/announcements/detail/820342992929818451) | [examples/megabonk](examples/megabonk/README.md) | 2026-12-21 |
 | 5 | [Veien and Warmonger, VCMI forum, topic 6771 (October and November 2026)](https://forum.vcmi.eu/t/random-map-generation-in-vcmi-has-many-fixable-problems-and-differs-from-h3-classic-hota/6771) | [examples/vcmi](examples/vcmi/README.md) | 2026-12-23 |
 | 5 | [Veien, VCMI random map generator compared with HotA: problems found (2026)](https://rentry.co/zih9eaei) | [examples/vcmi](examples/vcmi/README.md) | 2026-12-23 |
+| 5 | [Velociryx, Old World Official User Manual (version 1.77, September 2026, PDF)](https://store.steampowered.com/manual/597180) | [examples/old-world](examples/old-world/README.md), [specific/characters](specific/characters/README.md) | 2026-12-23 |
 | 5 | [Veloren 0.18.0, assets/world/features.ron (GitLab)](https://gitlab.com/veloren/veloren/-/blob/v0.18.0/assets/world/features.ron) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
 | 5 | [Veloren 0.18.0, common/src/spot.rs (GitLab)](https://gitlab.com/veloren/veloren/-/blob/v0.18.0/common/src/spot.rs) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
 | 5 | [Veloren 0.18.0, README.md (GitLab)](https://gitlab.com/veloren/veloren/-/blob/v0.18.0/README.md) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
@@ -6365,6 +6375,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wikipedia, Vampire Survivors](https://en.wikipedia.org/wiki/Vampire_Survivors) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 5 | [Wikipedia, Watch Dogs: Legion](https://en.wikipedia.org/wiki/Watch_Dogs:_Legion) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-03 |
 | 5 | [Wikipedia, Wildermyth](https://en.wikipedia.org/wiki/Wildermyth) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
+| 5 | [Wilborn, Big interview with the people behind Old World! (Spillhistorie.no, 22 April 2026)](https://spillhistorie.no/2026/04/22/big-interview-with-the-people-behind-old-world/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
 | 5 | [Wildermyth Wiki, Legacy](https://wildermyth.com/wiki/Legacy) | [examples/wildermyth](examples/wildermyth/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
 | 5 | [Will Wright, Spore, birth of a game (TED 2007)](https://www.ted.com/talks/will_wright_spore_birth_of_a_game) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 5 | [Williams, Combat Canceled: God of War & Action Game Design (2008)](https://www.gamedeveloper.com/game-platforms/combat-canceled-i-god-of-war-i-action-game-design) | [specific/animation](specific/animation/README.md) | 2026-12-22 |
@@ -7177,6 +7188,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Fahey, God Plays Ball In From Dust (Kotaku, 2010)](https://kotaku.com/god-plays-ball-in-from-dust-5617588) | [examples/from-dust](examples/from-dust/README.md) | 2026-12-23 |
 | 4 | [Falling-sand game (Wikipedia)](https://en.wikipedia.org/wiki/Falling-sand_game) | [examples/sandspiel](examples/sandspiel/README.md) | 2026-12-23 |
 | 4 | [fastscapelib-fortran, Diffusion.f90 (GitHub)](https://github.com/fastscape-lem/fastscapelib-fortran/blob/master/src/Diffusion.f90) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
+| 4 | [Fenlon, Ancient history's wild stories play out in Old World (PC Gamer, 14 April 2020)](https://www.pcgamer.com/old-world-4x-preview/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
 | 4 | [Fenlon, Last week's standout game was a one-of-a-kind bullet hell FPS (PC Gamer, 27 May 2026)](https://www.pcgamer.com/games/fps/steam-may-have-just-thrown-its-weight-behind-bullet-heaven-but-last-weeks-standout-game-was-a-one-of-a-kind-bullet-hell-fps/) | [examples/luna-abyss](examples/luna-abyss/README.md) | 2026-12-23 |
 | 4 | [Fenlon, The Witcher 3's animators created 7,000 new animations in one year for the DLC (PC Gamer, 2017)](https://www.pcgamer.com/the-witcher-3s-animators-created-7000-new-animations-in-one-year-for-the-dlc/) | [examples/the-witcher-3](examples/the-witcher-3/README.md) | 2026-12-22 |
 | 4 | [Fenlon, Unexplored 2 is playable today via Fig's Open Access (PC Gamer, 2019)](https://www.pcgamer.com/unexplored-2-open-access/) | [examples/unexplored-2](examples/unexplored-2/README.md) | 2026-12-23 |
@@ -7540,6 +7552,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Johansen, Bluesky: random creatures improve with more parents (2025)](https://bsky.app/profile/runevision.bsky.social/post/3ll7tfbyhik2e) | [examples/the-big-forest](examples/the-big-forest/README.md), [specific/characters](specific/characters/README.md) | 2026-12-23 |
 | 4 | [Johansen, Bluesky: ray casts and one capsule (2024)](https://bsky.app/profile/runevision.bsky.social/post/3l7benf6rzv2h) | [examples/the-big-forest](examples/the-big-forest/README.md) | 2026-12-23 |
 | 4 | [Johansen, The Big Forest (runevision.com, page of the game)](https://runevision.com/multimedia/thebigforest/) | [examples/the-big-forest](examples/the-big-forest/README.md) | 2026-12-23 |
+| 4 | [Johnson, My Elephant in the Room, Part 1 (GDC 2022 talk as text, 31 March 2023)](https://www.designer-notes.com/my-elephant-in-the-room-part-1/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
+| 4 | [Johnson, Old World Designer Notes #8: Opinion (15 September 2021)](https://www.designer-notes.com/old-world-designer-notes-8-opinion/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
 | 4 | [Johnson, Procedural Coin Generation (2021)](https://www.markrjohnsongames.com/2021/04/17/procedural-coin-generation/) | [examples/ultima-ratio-regum](examples/ultima-ratio-regum/README.md) | 2026-12-22 |
 | 4 | [Johnson, Ultima Ratio Regum 0.10 Released! (2023)](https://www.markrjohnsongames.com/2023/02/12/ultima-ratio-regum-0-10-released/) | [examples/ultima-ratio-regum](examples/ultima-ratio-regum/README.md) | 2026-12-22 |
 | 4 | [Johnson, Ultima Ratio Regum 0.11 Update #27: 0.10.3 Release (2024)](https://www.markrjohnsongames.com/2024/12/14/ultima-ratio-regum-0-11-update-27-more-bug-fixing-and-0-10-3-release/) | [examples/ultima-ratio-regum](examples/ultima-ratio-regum/README.md) | 2026-12-22 |
@@ -7576,6 +7590,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Ken Allsop, Dome Keeper (PCGamesN, 2022)](https://www.pcgamesn.com/dome-keeper/terraria-meets-aliens) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
 | 4 | [Ken Allsop, New indie roguelike Megabonk defies launch warnings (PCGamesN, 2025)](https://www.pcgamesn.com/megabonk/new-action-roguelike-out-now) | [examples/megabonk](examples/megabonk/README.md) | 2026-12-21 |
 | 4 | [Ken Allsop, Slay the Spire 2's 'randomness' is broken, you're not just being superstitious (PCGamesN, 2026)](https://www.pcgamesn.com/slay-the-spire-2/correlated-rng) | [examples/slay-the-spire-2](examples/slay-the-spire-2/README.md) | 2026-12-23 |
+| 4 | [Kent and others, Same chronological order for events damages replayability (Steam forum, November 2024)](https://steamcommunity.com/app/597180/discussions/1/4625855423768032153/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
 | 4 | [Kerr, Puzzmo co-creator Zach Gage on building newspaper games that can last forever (Game Developer, 2023)](https://www.gamedeveloper.com/design/puzzmo-co-creator-zach-gage-on-building-newspaper-games-that-can-last-forever) | [examples/knotwords](examples/knotwords/README.md), [examples/really-bad-chess](examples/really-bad-chess/README.md) | 2026-12-23 |
 | 4 | [Khalifa and Togelius, GVGAI book, exercises 6 (2019)](https://gaigresearch.github.io/gvgaibook/PDF/exercises/exercises06.pdf) | [examples/gvgai](examples/gvgai/README.md) | 2026-12-23 |
 | 4 | [Khalifa, PuzzleScript PCG (blog)](https://akhalifa.com/blog/puzzlescript-pcg/) | [examples/puzzlescript](examples/puzzlescript/README.md) | 2026-12-23 |
@@ -7664,6 +7679,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Linjat live puzzle file](https://linjat.snellman.net/data/puzzles.json) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
 | 4 | [Linjat puzzles.json (commit b7e4c20)](https://raw.githubusercontent.com/jsnell/linjat/b7e4c20b6d8bc725fd6e59526cbd28c0bc72e7ff/www/data/puzzles.json) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
 | 4 | [Linjat src/main.cc (commit b7e4c20)](https://raw.githubusercontent.com/jsnell/linjat/b7e4c20b6d8bc725fd6e59526cbd28c0bc72e7ff/src/main.cc) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
+| 4 | [Liss, Old World: Wonders and Dynasties Review (eXplorminate, 12 February 2024)](https://explorminate.org/old-world-wonders-and-dynasties-review/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
 | 4 | [Livingston, Blue Prince review (PC Gamer, 7 April 2025)](https://www.pcgamer.com/games/puzzle/blue-prince-review/) | [examples/blue-prince](examples/blue-prince/README.md) | 2026-12-23 |
 | 4 | [Livingston, Blue Prince tips: 10 useful tricks (PC Gamer, 11 April 2025)](https://www.pcgamer.com/games/puzzle/blue-prince-tips/) | [examples/blue-prince](examples/blue-prince/README.md) | 2026-12-23 |
 | 4 | [LocalThunk, 2 Million Units Sold + Gameplay Update Announcement (2024)](https://steamcommunity.com/games/2379780/announcements/detail/4363510595754936380) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
@@ -7929,10 +7945,17 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Miroslav Foltýn, aoe2-rms (Racket package): Motivation](https://docs.racket-lang.org/aoe2-rms/Motivation.html) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 4 | [Mission](https://wildermyth.com/wiki/Mission) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 4 | [Mogensen, Planet Map Generator (online tool)](https://topps.diku.dk/torbenm/maps.msp) | [examples/remnants-of-the-precursors](examples/remnants-of-the-precursors/README.md) | 2026-12-23 |
+| 4 | [Mohawk Games, Old World Update #102 (21 December 2022)](https://mohawkgames.com/2022/12/21/old-world-update-102/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
+| 4 | [Mohawk Games, Old World Update #107 (29 March 2023)](https://mohawkgames.com/2023/03/29/old-world-update-107/) | [examples/old-world](examples/old-world/README.md), [general/randomness](general/randomness.md) | 2026-12-23 |
+| 4 | [Mohawk Games, Old World Update #119 (31 January 2024)](https://mohawkgames.com/2024/01/31/old-world-update-119/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
+| 4 | [Mohawk Games, Old World Update #129 (24 October 2024)](https://mohawkgames.com/2024/10/24/old-world-update-129/) | [examples/old-world](examples/old-world/README.md), [general/randomness](general/randomness.md) | 2026-12-23 |
+| 4 | [Mohawk Games, Old World Update #151 (7 October 2026)](https://mohawkgames.com/2026/10/07/old-world-update-151/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
+| 4 | [Mohawk Games, Old World: Multiplayer Unlocked! (16 September 2020)](https://mohawkgames.com/2020/09/16/old-world-multiplayer-unlocked/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
 | 4 | [Mojo, Secret History of Monkey Island 2: Trivia (2008)](https://mixnmojo.com/features/sitefeatures/LucasArts-Secret-History-Monkey-Island-2-LeChucks-Revenge/5) | [examples/monkey-island-2](examples/monkey-island-2/README.md) | 2026-12-22 |
 | 4 | [Montfort, Curveship 0.5 Released (2011)](https://nickm.com/post/2011/02/curveship_released/) | [examples/curveship](examples/curveship/README.md) | 2026-12-23 |
 | 4 | [Montfort, curveship.js on the project page (version 0.4)](https://nickm.com/curveship/js/curveship.js) | [examples/curveship](examples/curveship/README.md) | 2026-12-23 |
 | 4 | [Montfort, witness.js, example of Curveship (2021)](https://nickm.com/curveship/js/examples/robbery/witness.js) | [examples/curveship](examples/curveship/README.md) | 2026-12-23 |
+| 4 | [Moore, Interview with Mohawk Games: 4X Strategy Goodness (LadiesGamers, 7 May 2022)](https://ladiesgamers.com/interview-with-mohawk-games-4x-strategy-goodness/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
 | 4 | [Moria / Umoria Release Highlights since 1981 (umoria.org)](https://umoria.org/highlights/) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 4 | [Morrison, CNET (2020)](https://www.cnet.com/culture/a-game-for-our-times-townscaper/) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
 | 4 | [motifrenderelement.js](https://github.com/pernyblom/pernyblom.github.io/blob/4c7bda3cd3457bed7a781f2fe879ddf97651f4e9/abundant-music/js/motifrenderelement.js) | [examples/abundant-music](examples/abundant-music/README.md) | 2026-12-23 |
@@ -8449,6 +8472,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [snis_update_assets(6) manual page (Space Nerds In Space)](https://raw.githubusercontent.com/smcameron/space-nerds-in-space/b2d66c97338a881750f3e415e93e410dd92f8c67/man/snis_update_assets.6) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md) | 2026-12-06 |
 | 4 | [Society for the Advancement of the Science of Digital Games, FDG 2014 proceedings](http://www.fdg2014.org/proceedings.html) | [examples/data-games](examples/data-games/README.md) | 2026-12-23 |
 | 4 | [Sokoban (Wikipedia)](https://en.wikipedia.org/wiki/Sokoban) | [examples/boxoban](examples/boxoban/README.md) | 2026-12-23 |
+| 4 | [Solver and others, Old World Quick Questions and answers (CivFanatics, page 15, August 2024)](https://forums.civfanatics.com/threads/old-world-quick-questions-and-answers-and-faq.671541/page-15) | [examples/old-world](examples/old-world/README.md), [specific/quests](specific/quests/README.md) | 2026-12-23 |
 | 4 | [songsettings.js](https://github.com/pernyblom/pernyblom.github.io/blob/4c7bda3cd3457bed7a781f2fe879ddf97651f4e9/abundant-music/js/songsettings.js) | [examples/abundant-music](examples/abundant-music/README.md) | 2026-12-23 |
 | 4 | [Source Setup (te4.org wiki)](https://te4.org/wiki/Source_Setup) | [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md) | 2026-12-02 |
 | 4 | [Sovann, Evaluating Tetris Piece (Tetromino) Randomization Algorithms (2026)](https://www.preprints.org/manuscript/202601.2206) | [examples/tetris](examples/tetris/README.md) | 2026-12-23 |
@@ -8507,6 +8531,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Stardew Valley Wiki, main page (current versions)](https://stardewvalleywiki.com/Stardew_Valley_Wiki) | [examples/stardew-valley](examples/stardew-valley/README.md) | 2026-12-08 |
 | 4 | [Stardew Valley Wiki, Quarry Mine](https://stardewvalleywiki.com/Quarry_Mine) | [examples/stardew-valley](examples/stardew-valley/README.md) | 2026-12-08 |
 | 4 | [Stardew Valley Wiki, Statue Of Blessings](https://stardewvalleywiki.com/Statue_Of_Blessings) | [examples/stardew-valley](examples/stardew-valley/README.md) | 2026-12-08 |
+| 4 | [Stark, Armageddon Empires vs Old World: Game Effects and Narrative (Game Developer, 15 July 2021)](https://www.gamedeveloper.com/design/armageddon-empires-vs-old-world-game-effects-and-narrative) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
 | 4 | [Stat](https://wildermyth.com/wiki/Stat) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 4 | [staticharmonygenerator.js](https://github.com/pernyblom/pernyblom.github.io/blob/4c7bda3cd3457bed7a781f2fe879ddf97651f4e9/abundant-music/js/staticharmonygenerator.js) | [examples/abundant-music](examples/abundant-music/README.md) | 2026-12-23 |
 | 4 | [Stealth Docs, The Swindle's Imperfect Burglary (video)](https://www.youtube.com/watch?v=GuTdMKqzPCk) | [examples/the-swindle](examples/the-swindle/README.md) | 2026-12-23 |
@@ -9472,6 +9497,40 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [MicropolisCore, Reverse Diagrams page (Don Hopkins, commit 86d991a, 2026)](https://github.com/SimHacker/MicropolisCore/blob/86d991a286b8271a20643c421aceeec67db311aa/apps/micropolis/website/pages/reverse-diagrams/README.md) | [examples/simcity](examples/simcity/README.md) | 2026-12-23 |
 | 3 | [MicropolisCore, traffic.cpp (commit 86d991a, 2026)](https://github.com/SimHacker/MicropolisCore/blob/86d991a286b8271a20643c421aceeec67db311aa/packages/micropolis-engine/src/traffic.cpp) | [examples/simcity](examples/simcity/README.md) | 2026-12-23 |
 | 3 | [Mindustry v160.8, core/src/mindustry/maps/planet/TantrosPlanetGenerator.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/maps/planet/TantrosPlanetGenerator.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
+| 3 | [Mohawk Games, A Note to our Community (11 May 2022)](https://mohawkgames.com/2022/05/11/old-world-localization-delay/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
+| 3 | [Mohawk Games, Behind the Throne DLC Released (29 May 2024)](https://mohawkgames.com/2024/05/29/behind-the-throne-dlc-released/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
+| 3 | [Mohawk Games, Empires of the Indus DLC Released (30 March 2026)](https://mohawkgames.com/2026/03/30/empires-of-the-indus-dlc-released/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
+| 3 | [Mohawk Games, Heroes of the Aegean DLC Released (19 May 2022)](https://mohawkgames.com/2022/05/19/steam-launch/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
+| 3 | [Mohawk Games, Introducing Old World (14 April 2020)](https://mohawkgames.com/2020/04/14/old-world-first-post/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
+| 3 | [Mohawk Games, Modding: links for modders (2026)](https://mohawkgames.com/modding/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
+| 3 | [Mohawk Games, Old World Release Day! (5 May 2020)](https://mohawkgames.com/2020/05/05/old-world-release-day/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
+| 3 | [Mohawk Games, Old World Releases Today! (1 July 2021)](https://mohawkgames.com/2021/07/01/old-world-releases-today/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
+| 3 | [Mohawk Games, Old World Update #106 (8 March 2023)](https://mohawkgames.com/2023/03/08/old-world-update-106/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
+| 3 | [Mohawk Games, Old World Update #108 (10 May 2023)](https://mohawkgames.com/2023/05/10/old-world-update-108/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
+| 3 | [Mohawk Games, Old World Update #109 (31 May 2023)](https://mohawkgames.com/2023/05/31/old-world-update-109/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
+| 3 | [Mohawk Games, Old World Update #111 (26 July 2023)](https://mohawkgames.com/2023/07/26/old-world-update-111/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
+| 3 | [Mohawk Games, Old World Update #113 (6 September 2023)](https://mohawkgames.com/2023/09/06/old-world-update-113/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
+| 3 | [Mohawk Games, Old World Update #115 (25 October 2023)](https://mohawkgames.com/2023/10/25/old-world-update-115/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
+| 3 | [Mohawk Games, Old World Update #116 (22 November 2023)](https://mohawkgames.com/2023/11/22/old-world-update-116/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
+| 3 | [Mohawk Games, Old World Update #117 (13 December 2023)](https://mohawkgames.com/2023/12/13/old-world-update-117/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
+| 3 | [Mohawk Games, Old World Update #118 (11 January 2024)](https://mohawkgames.com/2024/01/11/old-world-update-118/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
+| 3 | [Mohawk Games, Old World Update #121 (4 April 2024)](https://mohawkgames.com/2024/04/04/old-world-update-121/) | [examples/old-world](examples/old-world/README.md), [general/randomness](general/randomness.md) | 2026-12-23 |
+| 3 | [Mohawk Games, Old World Update #122 (1 May 2024)](https://mohawkgames.com/2024/05/01/old-world-update-122/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
+| 3 | [Mohawk Games, Old World Update #125 (26 June 2024)](https://mohawkgames.com/2024/06/26/old-world-update-125/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
+| 3 | [Mohawk Games, Old World Update #130 (20 November 2024)](https://mohawkgames.com/2024/11/20/old-world-update-130/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
+| 3 | [Mohawk Games, Old World Update #132 (19 February 2025)](https://mohawkgames.com/2025/02/19/old-world-update-132/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
+| 3 | [Mohawk Games, Old World Update #134 (30 April 2025)](https://mohawkgames.com/2025/04/30/old-world-update-134/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
+| 3 | [Mohawk Games, Old World Update #137 (23 July 2025)](https://mohawkgames.com/2025/07/23/old-world-update-137/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
+| 3 | [Mohawk Games, Old World Update #138 (27 August 2025)](https://mohawkgames.com/2025/08/27/old-world-update-138/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
+| 3 | [Mohawk Games, Old World Update #139 (24 September 2025)](https://mohawkgames.com/2025/09/24/old-world-update-139/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
+| 3 | [Mohawk Games, Old World Update #143 (18 February 2026)](https://mohawkgames.com/2026/02/18/old-world-update-143/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
+| 3 | [Mohawk Games, Old World Update #152 (4 November 2026)](https://mohawkgames.com/2026/11/04/old-world-update-152/) | [examples/old-world](examples/old-world/README.md), [general/randomness](general/randomness.md) | 2026-12-23 |
+| 3 | [Mohawk Games, Old World Update #153 (2 December 2026)](https://mohawkgames.com/2026/12/02/old-world-update-153/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
+| 3 | [Mohawk Games, Old World Update #87 (30 March 2022)](https://mohawkgames.com/2022/03/30/old-world-update-87/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
+| 3 | [Mohawk Games, Old World Update #96 (24 August 2022)](https://mohawkgames.com/2022/08/24/old-world-update-96/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
+| 3 | [Mohawk Games, Sacred and Profane DLC Released (16 January 2023)](https://mohawkgames.com/2023/01/16/sacred-and-profane-dlc-released/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
+| 3 | [Mohawk Games, Wonders and Dynasties DLC Released (11 January 2024)](https://mohawkgames.com/2024/01/11/wonders-and-dynasties-dlc-released/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
+| 3 | [Mohawk Games, Wrath of Gods DLC Released (3 March 2025)](https://mohawkgames.com/2025/03/03/wrath-of-gods-dlc-released/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
 | 3 | [MonsterID, parts](https://github.com/splitbrain/monsterID/tree/5597f177b473343ff5cad9a6e0e5b255312c6096/parts) | [examples/identicons](examples/identicons/README.md) | 2026-12-23 |
 | 3 | [Nelson, Sales will dictate if From Dust gets multiplayer, level editor (Joystiq, 2010)](https://www.engadget.com/2010-09-30-sales-will-dictate-if-from-dust-gets-multiplayer-level-editor.html) | [examples/from-dust](examples/from-dust/README.md) | 2026-12-23 |
 | 3 | [Noisestorm, The Future Of Crab Champions (Steam, 18 March 2026)](https://steamcommunity.com/games/774801/announcements/detail/498348851509331000) | [examples/crab-champions](examples/crab-champions/README.md) | 2026-12-23 |
