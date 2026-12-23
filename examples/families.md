@@ -125,6 +125,7 @@ flowchart LR
     g_luanti["Luanti (Minetest)<br/>2010"]
     g_vintage_story["Vintage Story<br/>2016"]
     g_deep_rock_galactic["Deep Rock Galactic<br/>2018"]
+    g_crafter["Crafter<br/>2021"]
     g_oasis["Oasis<br/>2024"]
   end
   subgraph f_cataclysm ["Cataclysm's family"]
@@ -234,6 +235,7 @@ flowchart LR
   g_rogue_legacy -->|sequel| g_rogue_legacy_2
   g_watch_dogs_2 -->|sequel| g_watch_dogs_legion
   g_left_4_dead -->|spiritual successor| g_back_4_blood
+  g_minecraft -->|influence| g_crafter
   g_darkest_dungeon -->|sequel| g_darkest_dungeon_2
   g_oblige -->|fork| g_obsidian
   g_dcss -->|influence| g_rift_wizard
@@ -248,7 +250,7 @@ flowchart LR
   g_civilization_vi -->|sequel| g_civilization_vii
   g_evolved_virtual_creatures -->|based on| g_lit_creature_forge
   classDef page stroke-width:3px
-  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_oolite,g_elite_dangerous,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_minecraft,g_deep_rock_galactic,g_left_4_dead,g_left_4_dead_2,g_ultima_online,g_star_wars_galaxies,g_path_of_exile,g_shadow_of_mordor,g_rogue_legacy,g_watch_dogs_legion,g_into_the_breach,g_darkest_dungeon,g_wildermyth,g_balatro,g_vampire_survivors,g_brotato,g_hades,g_risk_of_rain_2,g_openttd,g_cube_world,g_veloren,g_cataclysm_dda,g_civilization,g_freeciv,g_luanti,g_vintage_story,g_oasis,g_obsidian,g_shattered_pixel_dungeon,g_age_of_empires_ii,g_0_ad,g_openxcom,g_unciv,g_tales_of_maj_eyal,g_rift_wizard,g_star_control_ii,g_worm_run,g_pioneer,g_barotrauma,g_facade,g_versu,g_evolved_virtual_creatures,g_evolution page
+  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_oolite,g_elite_dangerous,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_minecraft,g_deep_rock_galactic,g_left_4_dead,g_left_4_dead_2,g_ultima_online,g_star_wars_galaxies,g_path_of_exile,g_shadow_of_mordor,g_rogue_legacy,g_watch_dogs_legion,g_into_the_breach,g_darkest_dungeon,g_wildermyth,g_balatro,g_vampire_survivors,g_brotato,g_hades,g_risk_of_rain_2,g_openttd,g_cube_world,g_veloren,g_cataclysm_dda,g_civilization,g_freeciv,g_luanti,g_vintage_story,g_crafter,g_oasis,g_obsidian,g_shattered_pixel_dungeon,g_age_of_empires_ii,g_0_ad,g_openxcom,g_unciv,g_tales_of_maj_eyal,g_rift_wizard,g_star_control_ii,g_worm_run,g_pioneer,g_barotrauma,g_facade,g_versu,g_evolved_virtual_creatures,g_evolution page
 ```
 
 <!-- /lineage-tree -->
@@ -274,7 +276,7 @@ flowchart LR
 | OBLIGE Level Maker's family | 2 | 2007 to 2021 | [Family](obsidian/README.md#family) |
 | Left 4 Dead's family | 4 | 2008 to 2021 | [Family](left-4-dead/README.md#family) |
 | Spelunky's family | 9 | 2008 to 2024 | [Spelunky's family](spelunky/README.md#spelunkys-family) |
-| Minecraft's family | 5 | 2009 to 2024 | [Family](luanti/README.md#family) |
+| Minecraft's family | 6 | 2009 to 2024 | [Family](luanti/README.md#family) |
 | Cataclysm's family | 3 | 2010 to 2020 | [Family](cataclysm-dda/README.md#family) |
 | Pixel Dungeon's family | 2 | 2012 to 2014 | [Family](shattered-pixel-dungeon/README.md#family) |
 | Cube World's family | 2 | 2013 to 2018 | [Family](veloren/README.md#family) |

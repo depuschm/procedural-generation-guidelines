@@ -124,6 +124,14 @@ A solver can also guarantee the goal: an answer set program generates the level 
 
 </div>
 
+**When any key opens any lock.** A level can have an order of doors that works and still trap a player who picks another one, as in [`DUNG-39`](#DUNG-39). [Obstacle Tower](../../examples/obstacle-tower/README.md) counts keys against doors that lead nowhere ([Helper.cs](https://github.com/Unity-Technologies/obstacle-tower-source/blob/7dfbf7c5a290823d7d8f08b323dcd5b24d188a68/Assets/ObstacleTower/Scripts/FloorGeneration/Helper.cs)). In the demo you can walk into such a trap, see every state that can be reached, and compare that count with a stricter one and four repairs:
+
+<div class="demo" data-demo="the-wrong-door" data-step="3" data-steps="2-9" markdown>
+
+[Interactive demo: how to tell whether a player can lock themselves in, steps 2 to 9](../../demos/the-wrong-door.html#step=3&steps=2-9)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |
