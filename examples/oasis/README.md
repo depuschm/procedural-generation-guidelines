@@ -50,6 +50,12 @@ Steps 1 to 3 happened before the release. Steps 4 to 9 describe the demo of Octo
 
 **What the sources don't say.** They don't say how many frames the model looks back, how many passes it makes for a frame, or how large the model of the demo was. Nor do they say how many players one card could serve, what one player cost, or whether anything checks a frame before it is shown.
 
+<div class="demo" data-demo="world-on-the-screen" data-step="3" data-steps="1-9" markdown>
+
+[Interactive demo: a world that exists only on the screen, steps 1 to 9](../../demos/world-on-the-screen.html#step=3&steps=1-9)
+
+</div>
+
 ### Compared with an ordinary generator
 
 The right-hand column is Minecraft: Java Edition, the game that Oasis looks like.
