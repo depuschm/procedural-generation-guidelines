@@ -57,6 +57,15 @@ A room that a person made is fair for the enemies that this person put in it. Lo
 
 The next big change came five years later, with *Into Oblivion* in February 2025: a "nearly complete rework of the loop mechanic", with an end at loop 13 ([Into Oblivion](https://steamcommunity.com/games/603960/announcements/detail/501691675000701061)). Eight days later a patch made at least eight kinds of enemy fire fewer bullets on loops. Two of them, the Drones and the Shufflers, now spread their shots wider as well ([28 February 2025](https://steamcommunity.com/games/603960/announcements/detail/517454908873507888)). The note gives no reason. In June 2025 a player still called loop 13 "way too hard" ([Steam forum, June 2025](https://steamcommunity.com/app/603960/discussions/0/597402492208187051/)). That the trouble comes from new numbers in old rooms is this page's reading; the makers haven't said so.
 
+The demo below tries out this reading with courtyards, garden sprinklers and a cat that wants to stay dry. A search looks for a dry way across. All twelve courtyards have one in the first summer. With one more drop in every ring each summer, eight or nine of them close within 13 summers, the first in summer 5 to 7. About the same amount of water as more rings instead of fuller ones closes one to three. The numbers are the demo's own and say nothing about the game's rooms.
+
+<div class="demo" data-demo="one-more-drop-each-summer" data-step="4" data-steps="3-6" markdown>
+
+[Interactive demo: One more drop each summer, steps 3 to 6](../../demos/one-more-drop-each-summer.html#step=4&steps=3-6)
+
+</div>
+
+
 ### What the makers corrected after release
 
 The notes seldom give a reason. Where one is given, it is in the table.
