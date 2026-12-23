@@ -67,6 +67,14 @@ SIMBICON places the swing foot where the body is already falling. Grow Home does
 
 </div>
 
+**A flat walk on walls.** A walk that an animator made for a flat floor can also be fitted to walls and edges. [Spyder](../../examples/spyder/README.md) reads from the clip where each foot will land, looks for the real ground there while the foot is still in the air, and bends the whole arc of the step to it ([Edwards and Chapman, 2020](https://www.unrealengine.com/tech-blog/sumo-digital-shares-how-it-created-spyder-s-sophisticated-animation-systems?lang=en-US)). See [`ANIM-22`](#ANIM-22), [`ANIM-24`](#ANIM-24) and [`ANIM-44`](#ANIM-44). The demo does this for a beetle, with a search order and lengths of its own, and counts what each part of the work is worth. Pulling the foot over at the end of the step is already good enough on about nine steps in ten.
+
+<div class="demo" data-demo="a-flat-walk-bent" data-step="6" data-steps="5-10" markdown>
+
+[Interactive demo: A flat walk, bent, steps 5 to 10](../../demos/a-flat-walk-bent.html#step=6&steps=5-10)
+
+</div>
+
 A generator's animals need the same: no animator will ever see most of them. No Man's Sky's art director said in 2014 that the team made "a template animation and if it's a large creature it gets a lumber" ([Game Informer, Creature Features](https://gameinformer.com/b/features/archive/2014/12/24/a-look-at-no-mans-skys-creature-features)), and a report of his 2015 talk says that similar animals share a rig, as the shark's serves dolphins and whales ([GamesBeat, GDC 2015 report](https://gamesbeat.com/unraveling-the-mysteries-of-no-mans-skys-18-quintillion-planets/)). The demo below fits one walk cycle, which names no bone, to animals built from templates, with legs grouped by length as Spore groups them ([`ANIM-8`](#ANIM-8), [`ANIM-11`](#ANIM-11)).
 
 <div class="demo" data-demo="creature-blueprints" data-step="5" data-steps="5-6" markdown>
