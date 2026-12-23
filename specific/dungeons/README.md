@@ -216,6 +216,14 @@ The same question comes up wherever a move can't be taken back. The next demo as
 - `4` `DUNG-32` **Choose a few kinds of enemy for each level before you place any, within a limit such as the memory their graphics take.** Diablo gives each kind of monster a size and draws random kinds that still fit within a level's total of 4000, so the first levels have many kinds and the last ones two or three. Levels of the Marathon games load only a few sets of monster graphics, in Marathon 2 at most three with one exception, because computers had little memory; this also made each level feel different. Marathon's levels are made by hand. ([Jarulf's Guide, Monster size](https://wheybags.gitlab.io/jarulfs-guide/#monster-size), [Freed, Where Are Monsters in Marathon](https://aaronfreed.github.io/marathonmonsters.html))
 - `4` `DUNG-33` **Add a rare room that holds more treasure than usual and is guarded by monsters from deeper levels.** One level of Rogue in 20 has a treasure room with 2 to 9 items and, if they fit, at least two more monsters than items, drawn from those of the next level down. Angband's developers call its vaults "very dangerous and lucrative rooms": the smaller ones are among the rarest rooms of a level, and the marks in their plans place monsters up to 40 levels too deep and treasure up to 20 levels too deep. [`DUNG-18`](#DUNG-18) asks that players can see such a risk before they take it. ([Rogue 5.4.4, new_level.c](https://github.com/Davidslv/rogue/blob/master/new_level.c), [Angband 4.2.6, vault.txt](https://github.com/angband/angband/blob/4.2.6/lib/gamedata/vault.txt), [dungeon_profile.txt](https://github.com/angband/angband/blob/4.2.6/lib/gamedata/dungeon_profile.txt), [Angband, Modifying the game](https://angband.readthedocs.io/en/latest/hacking/modifying.html))
 
+The demo tests [`DUNG-44`](#DUNG-44) with 100 shuffled cellars, four tools and three rules for the night, and counts how many ways are really different.
+
+<div class="demo" data-demo="plain-rooms-better-tools" data-step="9" data-steps="7-10" markdown>
+
+[Interactive demo: plain rooms, better tools, steps 7 to 10](../../demos/plain-rooms-better-tools.html#step=9&steps=7-10)
+
+</div>
+
 ### Validation and retries
 
 - `8` `DUNG-12` **Reject and retry with a bounded number of attempts, then fall back.** Every loop that retries a placement or a whole floor needs a limit and a plan for when the limit is reached, such as relaxing the criteria or accepting a smaller result, so that generation can never hang. ([Nystrom, Rooms and Mazes](https://journal.stuffwithstuff.com/2014/12/21/rooms-and-mazes/), [Boris the Brave, Binding of Isaac](https://www.boristhebrave.com/2020/09/12/dungeon-generation-in-binding-of-isaac/), [Boris the Brave, Enter the Gungeon](https://www.boristhebrave.com/2019/07/28/dungeon-generation-in-enter-the-gungeon/), [Himsl, Room Generation Explained](https://www.youtube.com/watch?v=1-HIA6-LBJc))
