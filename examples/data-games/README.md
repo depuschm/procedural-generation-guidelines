@@ -49,6 +49,14 @@ An early version worked differently. In 2013 the user chose the countries and th
 
 Two sums, both ours, show how to read the score of 0.95 ([Cardona et al., 2014](http://www.fdg2014.org/papers/fdg2014_paper_03.pdf)). The first is about what the score counts, which the paper leaves open. If each card had to call one and the same attribute against everybody, a deck of 50 cards with four attributes couldn't pass about 0.88 on average. So a card may call another best attribute against each opponent. Nobody can do that in play without seeing the other card, so 0.95 isn't the share of rounds that a good player wins. The second is about chance. A deck drawn blindly would already score about 0.94 if its four attributes had nothing to do with each other: a card then fails against another only if all four of its numbers are lower, a chance of 1 in 16. Real statistics do hang together, so the true start may lie elsewhere. The paper doesn't give the score of a first random deck, so it doesn't show how much the search gained.
 
+The demo builds such decks from an invented table of 80 islands, scores them, searches for better ones and lets you play ten rounds. Its decks from related columns show how much the blind score depends on the table: columns that rise together score lower than chance, and columns that pull apart score higher. All numbers are the demo's.
+
+<div class="demo" data-demo="a-deck-from-a-table" data-step="5" data-steps="2-9" markdown>
+
+[Interactive demo: a deck from a table of facts, steps 2 to 9](../../demos/a-deck-from-a-table.html#step=5&steps=2-9)
+
+</div>
+
 ### Another team tests the score
 
 In 2016 Vanessa Volz, Günter Rudolph and Boris Naujoks searched for Top Trumps decks too, but with free numbers instead of facts: 32 cards with four numbers each. They used the score of Open Trumps as the method to beat, and judged the decks by simulated play. One simulated player knew every card in the deck, and the other knew only the range of the numbers. Three of their results matter here ([Volz et al., 2016](https://arxiv.org/abs/1603.03795)):

@@ -73,6 +73,14 @@ The culprit's false fact needs an example. In DATA Agent's case of Albert Einste
 | Can the culprit be told apart in WikiMystery? | The score for this comes before the one for variety, because it is "far more important" that a game can be solved than that it is varied | The papers don't say what happens to a case whose best score falls short. In the printed case for Franklin Roosevelt, the culprit has no value for one of the four facts, although the paper's test asks for one | Developer: [Barros et al., Murder Mystery Generation](https://antoniosliapis.com/papers/murder_mystery_generation_from_open_data.pdf), [Barros et al., Who Killed Albert Einstein?](https://arxiv.org/abs/1802.05219) |
 | Can the culprit be told apart in DATA Agent? | The false fact contradicts what other characters told the player | The paper describes no test that the player can find the true fact in every case | Developer: [Green et al., DATA Agent](https://arxiv.org/abs/1810.02251) |
 
+The demo casts a mystery the way WikiMystery does, in an invented town where a plum cake is gone from the fair. It also tries what the papers don't: the two cuts in the other order, and each score alone. All counts are the demo's.
+
+<div class="demo" data-demo="five-suspects" data-step="3" data-steps="1-10" markdown>
+
+[Interactive demo: five suspects you can tell apart, steps 1 to 10](../../demos/five-suspects.html#step=3&steps=1-10)
+
+</div>
+
 ### What the authors measured
 
 | Question | Sample | Result | Evidence and source |
@@ -122,7 +130,7 @@ What other generators can learn from this one. Lessons that no rule covers yet s
 
 | Lesson | Related rules | Source |
 | --- | --- | --- |
-| If a search has one goal that must hold and one that is only nice, cut by the first before you cut by the second, and don't add them up. WikiMystery sorts by solvability first, to give it the stronger pull. A stronger pull is still no guarantee, so test the winner as well (our addition) | [`SBS-4`](../../general/search-based.md#SBS-4), [`SBS-5`](../../general/search-based.md#SBS-5), [`TAX-1`](../../general/taxonomy.md#TAX-1) | [Barros et al., Who Killed Albert Einstein?](https://arxiv.org/abs/1802.05219) |
+| If a search has one goal that must hold and one that is only nice, keep the two scores apart and don't add them up. WikiMystery cuts by solvability first and by variety second, to give solvability the stronger pull. The authors don't report a test of the other order. A stronger pull is still no guarantee, so test the winner as well (our addition) | [`SBS-4`](../../general/search-based.md#SBS-4), [`SBS-5`](../../general/search-based.md#SBS-5), [`TAX-1`](../../general/taxonomy.md#TAX-1) | [Barros et al., Who Killed Albert Einstein?](https://arxiv.org/abs/1802.05219) |
 | When you pick a link between two outside facts, prefer one that few other candidates share. A rare link makes a pointed clue, and a common one, such as having lived in the same empire, leads to guessing. Compare words loosely, or near-copies will count as rare | [Quests](../../specific/quests/README.md): no rule yet | [Barros et al., Playing with Data](https://antoniosliapis.com/papers/playing_with_data.pdf), [Barros et al., Murder Mystery Generation](https://antoniosliapis.com/papers/murder_mystery_generation_from_open_data.pdf) |
 | Let the length of a generated adventure follow the number of different things to do in it. In playtests, long chains with few kinds of action became "repetitive and boring", so DATA Agent dropped the smaller chains. Most players of the shorter game then didn't find it challenging, so cutting alone isn't enough | [Quests](../../specific/quests/README.md): no rule yet. Compare [`TAX-13`](../../general/taxonomy.md#TAX-13) on tuning from play | [Green et al., DATA Agent](https://arxiv.org/abs/1810.02251) |
 | Check what type a thing from outside has, and whether its values are possible, before you make a character or a city of it. A country became a person here, an empire became a city, and one year of birth was 0025 | [`CITY-17`](../../specific/cities/README.md#CITY-17) for impossible values, [`TAX-32`](../../general/taxonomy.md#TAX-32) for filling gaps in one step | [Liapis, 2018](https://antoniosliapis.com/papers/real-world_data_as_a_seed.pdf), [Green et al., DATA Agent](https://arxiv.org/abs/1810.02251), [Barros et al., Murder Mystery Generation](https://antoniosliapis.com/papers/murder_mystery_generation_from_open_data.pdf) |

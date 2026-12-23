@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A floor that answers questions: a texture as a chain of small functions, followed for one pixel</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { font: inherit; padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- Text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  @media (max-width: 560px) {   /* ten steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; padding: 3px 4px; }
+    .embed .ccap { min-height: 4.35em; }   /* room for three lines, so that the controls stay in place */
+  }
+  @media (max-width: 380px) {   /* the same row in the frame of the site on a phone, 343 px wide */
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .cnav { padding-left: 5px; padding-right: 5px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 1px; }
+    .embed .cnav .btn { min-width: 28px; padding: 3px 2px; }
+  }
+  @media (max-width: 380px) { .embed .credit .yr { display: none; } }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 4.6em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .side p + h3, .side .legend + h3 { margin-top: 14px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .gallery button { display: flex; flex-direction: column; }
+  .board { flex: 1000 1 520px; }
+  .ckey label output { min-width: 1.6em; }
+  body.narrow .ckey label { max-width: none; }
+  #view { -webkit-tap-highlight-color: transparent; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>A floor that answers questions</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    A tool for textures shows boxes joined by wires, and it is easy to think that pictures travel along them. In <a href="https://rodzill4.github.io/material-maker/doc/shader_nodes.html">Material Maker</a>, a free tool by Rodolphe Suescun, mostly none do. Each box is a small function that answers one question: what is the value at this place? A box may ask the one before it once, many times, or about another place.
+    This page builds a kitchen floor in that way, follows one pixel through all steps, and counts what it asks.
+    <strong>The floor, its six steps, every number and every count are this page's own; only what is named as the tool's comes from there.</strong>
+    Click through the steps and drag the ring to another pixel.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="404" role="img" aria-label="A tiled floor that appears from single answers"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this floor</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed (any text)</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label><span class="lx">Pixel, across (steps 1 to 6 and 8)</span><span class="ls">Across</span> <output id="xOut"></output>
+      <input type="range" id="x" min="0" max="255" step="1" aria-label="Pixel, across">
+    </label>
+    <label><span class="lx">Pixel, down (steps 1 to 6 and 8)</span><span class="ls">Down</span> <output id="yOut"></output>
+      <input type="range" id="y" min="0" max="255" step="1" aria-label="Pixel, down">
+    </label>
+    <label><span class="lx">Places asked (step 1)</span><span class="ls">Places</span> <output id="ptsOut"></output>
+      <input type="range" id="pts" min="0" max="8" step="1" aria-label="Places asked">
+    </label>
+    <label><span class="lx">Pattern of the tiles (all steps but 2 and 7)</span><span class="ls">Pattern</span>
+      <select id="pattern" aria-label="Pattern of the tiles">
+        <option value="0">octagons</option>
+        <option value="1">squares</option>
+        <option value="2">rows</option>
+      </select>
+    </label>
+    <label><span class="lx">Columns of the noise's coarsest grid (steps 2 to 6, 8 and 9)</span><span class="ls">Columns</span> <output id="gridOut"></output>
+      <input type="range" id="grid" min="2" max="8" step="1" aria-label="Columns of the noise's coarsest grid">
+    </label>
+    <label class="check"><input type="checkbox" id="wrap"> <span class="lx">The grid wraps (step 2; it always does in the others)</span><span class="ls">The grid wraps</span></label>
+    <label><span class="lx">Strength of the warp (steps 3 to 6 and 8)</span><span class="ls">Strength</span> <output id="amountOut"></output>
+      <input type="range" id="amount" min="0" max="15" step="1" aria-label="Strength of the warp">
+    </label>
+    <label><span class="lx">Size of the picture (step 4)</span><span class="ls">Size</span> <output id="sizeOut"></output>
+      <input type="range" id="size" min="3" max="8" step="1" aria-label="Size of the picture">
+    </label>
+    <label><span class="lx">The slope asks (steps 5 to 8)</span><span class="ls">Slope asks</span>
+      <select id="reads" aria-label="The slope asks">
+        <option value="0">8 places</option>
+        <option value="1">4 places</option>
+        <option value="2">3 places</option>
+      </select>
+    </label>
+    <label><span class="lx">Lamp (steps 5 and 8)</span><span class="ls">Lamp</span> <output id="lampOut"></output>
+      <input type="range" id="lamp" min="0" max="23" step="1" aria-label="Lamp">
+    </label>
+    <label><span class="lx">Question (step 6)</span><span class="ls">Question</span> <output id="qOut"></output>
+      <input type="range" id="q" min="1" max="66" step="1" aria-label="Question">
+    </label>
+    <label><span class="lx">Stored picture (step 7)</span><span class="ls">Store</span>
+      <select id="store" aria-label="Stored picture">
+        <option value="0">nothing</option>
+        <option value="1">after Noise</option>
+        <option value="2">after Tiles</option>
+        <option value="3">after Warp</option>
+        <option value="4">after Mix</option>
+        <option value="5">after Slope</option>
+        <option value="6">after every step</option>
+      </select>
+    </label>
+    <label><span class="lx">Size of the stored picture (step 7)</span><span class="ls">Stored size</span> <output id="bufOut"></output>
+      <input type="range" id="buf" min="4" max="10" step="1" aria-label="Size of the stored picture">
+    </label>
+    <label><span class="lx">Size of the stored picture (step 8)</span><span class="ls">Stored size</span> <output id="smallOut"></output>
+      <input type="range" id="small" min="4" max="9" step="1" aria-label="Size of the stored picture in step 8">
+    </label>
+    <label class="check"><input type="checkbox" id="soft"> <span class="lx">Blend between stored pixels (step 8)</span><span class="ls">Blend between stored pixels</span></label>
+    <label><span class="lx">Change (step 9)</span><span class="ls">Change</span> <output id="changeOut"></output>
+      <input type="range" id="change" min="0" max="40" step="1" aria-label="Change">
+    </label>
+    <label class="check"><input type="checkbox" id="outside"> <span class="lx">Hand tuned numbers in from outside (step 9)</span><span class="ls">Hand numbers in from outside</span></label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (values and counts; in step 3 all moved questions)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>What a stored picture costs.</strong> It is one more picture to draw and to keep, it has a fixed size, and whatever is finer than its pixels is gone. The tool's manual says that a buffer is generally used in front of a step that reads its input many times, and warns that every buffer adds a picture that has to be made. This page counts questions, not time. A read from a stored picture may cost far less than a run of the noise, or not; nothing here measures it.
+    The rules on this site call this <a href="../general/density-functions/#DENS-4">caching what is read more than once</a>. Related: <a href="../specific/textures/#TEX-11">keep a texture as a graph</a>, <a href="../specific/textures/#TEX-40">keep tuned numbers outside the code</a> and <a href="../specific/textures/#TEX-5">make every stage repeat</a>.
+  </div>
+  <div class="note" data-full-only>
+    <strong>The other way.</strong> In .kkrieger, every texture operator makes a whole picture and hands it to the next one, which <a href="kkrieger-operators.html">another demo</a> shows. That is the choice “after every step” in step 7. The page on <a href="../examples/material-maker/">Material Maker</a> has the evidence for what the tool does.
+  </div>
+
+  <h2 data-full-only>Eight more floors</h2>
+  <p class="lede" data-full-only>The same six functions with other seeds. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    After <a href="https://rodzill4.github.io/material-maker/doc/shader_nodes.html" target="_blank" rel="noopener">Material Maker, 2026</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="a-floor-that-answers-questions.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Sources, all from Material Maker by Rodolphe Suescun and contributors (MIT licence); the code is that of commit 8ab66fa of 5 December 2026, a few weeks after version 1.8:
+      the manual on <a href="https://rodzill4.github.io/material-maker/doc/shader_nodes.html">Shader nodes</a>, for a node as a program that works out a value from a position, and for joining the programs of connected nodes;
+      on <a href="https://rodzill4.github.io/material-maker/doc/texture_nodes.html">Texture nodes</a> and <a href="https://rodzill4.github.io/material-maker/doc/user_interface_performance.html">Performance</a>, for where a buffer belongs and what it costs;
+      <a href="https://github.com/RodZill4/material-maker/blob/8ab66fa760e241a125cfcacf54a204778d349f51/addons/material_maker/nodes/perlin.mmg">perlin.mmg</a>, for value noise whose grid point is taken modulo the size of the grid;
+      <a href="https://github.com/RodZill4/material-maker/blob/8ab66fa760e241a125cfcacf54a204778d349f51/addons/material_maker/nodes/warp.mmg">warp.mmg</a>, for four reads around the place and one read at the moved place;
+      <a href="https://github.com/RodZill4/material-maker/blob/8ab66fa760e241a125cfcacf54a204778d349f51/addons/material_maker/nodes/normal_map.mmg">normal_map.mmg</a> and <a href="https://github.com/RodZill4/material-maker/blob/8ab66fa760e241a125cfcacf54a204778d349f51/addons/material_maker/nodes/normal_map2.mmg">normal_map2.mmg</a>, for slopes from eight, four or three reads, and for one setting that sets both the size of the buffer and the distance of the reads;
+      <a href="https://github.com/RodZill4/material-maker/blob/8ab66fa760e241a125cfcacf54a204778d349f51/addons/material_maker/engine/nodes/gen_buffer.gd">gen_buffer.gd</a>, for a buffer with a program of its own, sizes from 16 to 8192 in powers of two, reads that wrap at the edge, and the choice between blended and nearest pixels;
+      <a href="https://github.com/RodZill4/material-maker/blob/8ab66fa760e241a125cfcacf54a204778d349f51/addons/material_maker/engine/nodes/gen_shader.gd">gen_shader.gd</a> and <a href="https://github.com/RodZill4/material-maker/blob/8ab66fa760e241a125cfcacf54a204778d349f51/addons/material_maker/engine/nodes/gen_base.gd">gen_base.gd</a>, for numbers and seeds that are handed in while choices from a list are written into the code; and
+      <a href="https://github.com/RodZill4/material-maker/blob/8ab66fa760e241a125cfcacf54a204778d349f51/material_maker/examples/bricks.ptex">bricks.ptex</a>, an example project with the same chain of a pattern, noise, a warp, a blend and a normal map.
+      The code, the texts and the drawings here are new, and nothing was copied. The page was written from the files; the tool itself wasn't run.
+    </p>
+    <p>
+      What is this page's own:
+      <strong>The three patterns</strong>, with four big tiles across, the width of the grout and the bevel. The tool's node for bricks has five patterns of its own.
+      <strong>The noise</strong> has three layers, each half as strong as the one before. The example project has six, each 0.85 times as strong. The hash that makes the random numbers is this page's.
+      <strong>The warp</strong> asks 0.045 of the texture away, as in the example project. Its strength is 0.12 at the start here, and 0.04 there.
+      <strong>The mix</strong> takes three quarters of the tiles and one quarter of the noise.
+      <strong>The lamp</strong>. The tool writes the slopes as a normal map, and its preview or a game engine adds the light. How strongly a slope leans is chosen for the eye.
+      <strong>The names of the steps</strong>, and the short language in steps 4 and 9. The tool writes GLSL.
+      <strong>All counts</strong>. In step 6 the page runs its program for one pixel and writes down each question; two questions for the same place would be merged by the tool, but here no two are the same. A graphics driver may merge more. With eight places, one pixel asks the noise 40 times, and the example project, which has the same chain, comes to the same number.
+      <strong>The total in step 7</strong> counts one run of a step and one read of a stored pixel as a question each, although they don't cost the same. A blended read takes four stored pixels in fact.
+      <strong>Step 8</strong>: “clearly lighter or darker” means a difference of more than a tenth of the brightest light. Stored heights keep their full precision here. The tool's buffers keep 16 bits a channel, or 32 if asked.
+      <strong>The session in step 9</strong>: 40 changes drawn from the seed, with more slider moves than choices. How many programs people really build isn't known from any source. A slider sends each value on its way as one change.
+      <strong>Left out</strong>: colours as a chain of their own, gradients, groups, seeds for groups, variations, loops and the export.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact picture.
+      See also the sibling demos <a href="textures.html">Two ways to make a texture</a>, <a href="kkrieger-operators.html">Content from a recipe of operators</a> and <a href="terrain-pipeline.html">a world from one function</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// Lots. Every choice below starts from the seed; nothing here uses the time or Math.random().
+// ---------------------------------------------------------------------------
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function stir(h) {                     // spreads a number over all 32 bits
+  h ^= h >>> 16; h = Math.imul(h, 0x7feb352d); h ^= h >>> 15; h = Math.imul(h, 0x846ca68b); h ^= h >>> 16;
+  return h >>> 0;
+}
+// A lot between 0 and 1 for a place on a grid. It depends only on the seed, the layer and the place.
+const lot = (base, k, a, b) => stir(stir(stir(base ^ Math.imul(k + 1, 0x9e3779b1)) + Math.imul(a + 1031, 0x632be5ab)) + Math.imul(b + 2053, 0x85157af5)) / 4294967296;
+
+// ---------------------------------------------------------------------------
+// The floor: six functions of a place. A place is (u, v), from 0 to 1 across and down the texture.
+// ---------------------------------------------------------------------------
+const N = 256;                         // pixels across the finished picture
+const ACROSS = 4, LAYERS = 3, FAR = 0.045, BEVEL = 0.09, DOT = 0.3, SQ2 = Math.SQRT2;
+const PATTERNS = ["octagons", "squares", "rows"];
+const smooth = t => t * t * (3 - 2 * t), frac = t => t - Math.floor(t), wrapTo = (i, n) => ((i % n) + n) % n;
+const fade = t => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+
+// 1. Noise: random numbers on a grid, blended between the grid points, in layers. The grid of the first layer wraps.
+const gridLot = (base, layer, i, j) => lot(base, 10 + layer, i, j);
+function noiseTable(base, grid) {
+  const layers = []; let sum = 0;
+  for (let k = 0, g = grid, w = 1; k < LAYERS; k++, g *= 2, w /= 2) {
+    const v = new Float64Array(g * g); for (let j = 0; j < g; j++) for (let i = 0; i < g; i++) v[j * g + i] = gridLot(base, k, i, j);
+    layers.push({ g, w, v }); sum += w;
+  }
+  return { layers, sum, base, grid };
+}
+function noiseAt(T, u, v) {
+  let r = 0;
+  for (const { g, w, v: t } of T.layers) {
+    const x = frac(u) * g, y = frac(v) * g, i = Math.floor(x) % g, j = Math.floor(y) % g, a = smooth(x - Math.floor(x)), b = smooth(y - Math.floor(y)), i1 = (i + 1) % g, j1 = (j + 1) % g;
+    r += w * ((t[j * g + i] * (1 - a) + t[j * g + i1] * a) * (1 - b) + (t[j1 * g + i] * (1 - a) + t[j1 * g + i1] * a) * b);
+  }
+  return r / T.sum;
+}
+// The same noise on a grid that doesn't wrap: every column and row has numbers of its own, also those past the edge.
+function noiseLoose(T, u, v, only) {
+  let r = 0, sum = 0;
+  for (let k = 0; k < (only ? 1 : LAYERS); k++) {
+    const { g, w } = T.layers[k], x = u * g, y = v * g, i = Math.floor(x), j = Math.floor(y), a = smooth(x - i), b = smooth(y - j), at = (p, q) => gridLot(T.base, k, p, q);
+    r += w * ((at(i, j) * (1 - a) + at(i + 1, j) * a) * (1 - b) + (at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a) * b); sum += w;
+  }
+  return r / sum;
+}
+
+// 2. Tiles: which tile covers a place, and how far away its edge is. No list of tiles is kept.
+// Lengths are measured in big tiles. The answer goes into tH (height), tD (distance to the edge), tK (0 pale, 1 dark), tA and tB (the tile's number).
+let tH = 0, tD = 0, tK = 0, tA = 0, tB = 0;
+function tilesAt(pattern, grout, u, v) {
+  const n = ACROSS, x = u * n;
+  if (pattern === 2) {
+    const y = v * 2 * n, j = Math.floor(y), xx = x + (j & 1) * 0.5, i = Math.floor(xx), fx = xx - i, fy = y - j;
+    tD = Math.min(fx, 1 - fx, fy / 2, (1 - fy) / 2); tA = wrapTo(i, n); tB = wrapTo(j, 2 * n); tK = (tA * 3 + tB * 2 + (tB >> 1)) % 5 === 0 ? 1 : 0;
+  } else {
+    const y = v * n, i = Math.floor(x), j = Math.floor(y), cx = Math.round(x), cy = Math.round(y), dx = Math.abs(x - cx), dy = Math.abs(y - cy), s = dx + dy;
+    if (pattern === 1) { tD = Math.min(dx, dy); tA = wrapTo(i, n); tB = wrapTo(j, n); tK = (tA + tB) & 1; }
+    else if (s < DOT) { tD = (DOT - s) / SQ2; tK = 1; tA = wrapTo(cx, n); tB = wrapTo(cy, n); }
+    else { tD = Math.min(dx, dy, (s - DOT) / SQ2); tK = 0; tA = wrapTo(i, n); tB = wrapTo(j, n); }
+  }
+  return (tH = fade((tD - grout) / BEVEL));
+}
+
+// 3. Warp, 4. Mix, 5. Slope, 6. Lamp. Each is written as a function that may ask others: ask(name, u, v).
+// Steps 4 to 9 run exactly these, and every question goes through one counter.
+const RISE = 1 / 50, HIGH = 0.72;      // how steep a slope looks, and the height of the lamp
+const SIDES = { 8: [[1, -1, 1], [1, 0, 2], [1, 1, 1], [-1, -1, -1], [-1, 0, -2], [-1, 1, -1], [0, 1, 0], [0, -1, 0]], 4: [[1, 0], [-1, 0], [0, 1], [0, -1]], 3: [[0, 0], [1, 0], [0, 1]] };
+function slopeFrom(h, reads, size) {   // h: the heights in the order of SIDES; gives the rise across and down over the whole texture
+  if (reads === 8) return [((h[0] + 2 * h[1] + h[2]) - (h[3] + 2 * h[4] + h[5])) * size / 8, ((h[2] + 2 * h[6] + h[5]) - (h[0] + 2 * h[7] + h[3])) * size / 8];
+  if (reads === 4) return [(h[0] - h[1]) * size / 2, (h[2] - h[3]) * size / 2];
+  return [(h[1] - h[0]) * size, (h[2] - h[0]) * size];
+}
+function lightOf(sx, sy, lamp) {
+  const x = -sx * RISE, y = -sy * RISE, l = Math.sqrt(x * x + y * y + 1), a = lamp * Math.PI / 180, c = Math.sqrt(1 - HIGH * HIGH);
+  return Math.max(0, (x * Math.cos(a) * c + y * Math.sin(a) * c + HIGH) / l);
+}
+const NODES = ["lamp", "slope", "mix", "warp", "tiles", "noise"];
+const RUN = {
+  noise: (Q, u, v) => noiseAt(Q.T, u, v),
+  tiles: (Q, u, v) => tilesAt(Q.pattern, Q.grout, u, v),
+  warp: (Q, u, v, ask) => {
+    const dx = ask("noise", u + FAR, v) - ask("noise", u - FAR, v), dy = ask("noise", u, v + FAR) - ask("noise", u, v - FAR);
+    return ask("tiles", u + Q.amount * dx, v + Q.amount * dy);
+  },
+  mix: (Q, u, v, ask) => { const t = ask(Q.warp ? "warp" : "tiles", u, v); return (1 - Q.rough) * t + Q.rough * ask("noise", u, v); },
+  slope: (Q, u, v, ask) => slopeFrom(SIDES[Q.reads].map(([a, b]) => ask("mix", u + a / N, v + b / N)), Q.reads, N),
+  lamp: (Q, u, v, ask) => lightOf(...ask("slope", u, v), Q.lamp),
+};
+// Runs the program for one place and writes down every question. stored: the nodes whose answers lie in a stored picture.
+function askAll(Q, node, u, v, stored) {
+  const log = [], runs = {}, reads = {}; let mute = 0;
+  for (const k of NODES) { runs[k] = 0; reads[k] = 0; }
+  const ask = (name, x, y, by, up) => {
+    const kept = !mute && by && stored && stored.includes(name);
+    if (!mute) { log.push({ name, by, u: x, v: y, up, kept }); (kept ? reads : runs)[name]++; }
+    const me = log.length - 1;
+    if (kept) mute++;                  // the value was worked out before; working it out again here isn't counted
+    const r = RUN[name](Q, x, y, (n, p, q) => ask(n, p, q, name, me));
+    if (kept) mute--;
+    if (!mute) log[me].value = r;
+    return r;
+  };
+  const value = ask(node, u, v, "", -1);
+  return { value, log, runs, reads };
+}
+
+// ---------------------------------------------------------------------------
+// Whole pictures. The same functions on a regular grid of places, laid out so that they run fast.
+// ---------------------------------------------------------------------------
+function noiseGrid(T, size, du, dv) {  // noise at the centre of every pixel, moved by (du, dv)
+  const out = new Float32Array(size * size);
+  for (const { g, w, v: t } of T.layers) {
+    const i0 = new Int32Array(size), i1 = new Int32Array(size), a = new Float64Array(size);
+    for (let x = 0; x < size; x++) { const p = frac((x + 0.5) / size + du) * g, i = Math.floor(p) % g; i0[x] = i; i1[x] = (i + 1) % g; a[x] = smooth(p - Math.floor(p)); }
+    for (let y = 0; y < size; y++) {
+      const p = frac((y + 0.5) / size + dv) * g, j = Math.floor(p) % g, r0 = j * g, r1 = ((j + 1) % g) * g, b = smooth(p - Math.floor(p)), k = w / T.sum;
+      for (let x = 0, o = y * size; x < size; x++, o++) { const i = i0[x], q = i1[x], s = a[x], top = t[r0 + i] + (t[r0 + q] - t[r0 + i]) * s, low = t[r1 + i] + (t[r1 + q] - t[r1 + i]) * s; out[o] += k * (top + (low - top) * b); }
+    }
+  }
+  return out;
+}
+// Heights (after Mix) for a picture of any size; also the warped tiles, and the kind of tile, for the coloured view.
+function floorGrid(Q, size, look) {
+  const h = new Float32Array(size * size), t = look ? new Float32Array(size * size) : null, id = look ? new Int32Array(size * size) : null, T = Q.T;
+  const mid = noiseGrid(T, size, 0, 0), r = Q.warp ? noiseGrid(T, size, FAR, 0) : null, l = r && noiseGrid(T, size, -FAR, 0), d = r && noiseGrid(T, size, 0, FAR), up = r && noiseGrid(T, size, 0, -FAR);
+  for (let y = 0, o = 0; y < size; y++) for (let x = 0; x < size; x++, o++) {
+    const u = (x + 0.5) / size, v = (y + 0.5) / size, w = tilesAt(Q.pattern, Q.grout, r ? u + Q.amount * (r[o] - l[o]) : u, r ? v + Q.amount * (d[o] - up[o]) : v);
+    h[o] = (1 - Q.rough) * w + Q.rough * mid[o];
+    if (look) { t[o] = w; id[o] = tK * 10000 + tB * 100 + tA; }
+  }
+  return { h, t, id };
+}
+// The light of every pixel. store: heights kept in a picture of size × size; without smooth, a read gives the nearest stored pixel.
+// As in the tool's normal map, the slope then asks one pixel of the stored picture away.
+function lightGrid(store, size, reads, lamp, soft) {
+  const out = new Float32Array(N * N), S = SIDES[reads], h = new Array(reads), m = size - 1;
+  if (size === N) {
+    for (let y = 0, o = 0; y < N; y++) for (let x = 0; x < N; x++, o++) {
+      for (let k = 0; k < reads; k++) h[k] = store[((y + S[k][1]) & m) * N + ((x + S[k][0]) & m)];
+      const s = slopeFrom(h, reads, N); out[o] = lightOf(s[0], s[1], lamp);
+    }
+    return out;
+  }
+  const read = soft ? (px, py) => {
+    const x = Math.floor(px - 0.5), y = Math.floor(py - 0.5), a = px - 0.5 - x, b = py - 0.5 - y, x0 = x & m, x1 = (x + 1) & m, r0 = (y & m) * size, r1 = ((y + 1) & m) * size;
+    return (store[r0 + x0] * (1 - a) + store[r0 + x1] * a) * (1 - b) + (store[r1 + x0] * (1 - a) + store[r1 + x1] * a) * b;
+  } : (px, py) => store[(Math.floor(py) & m) * size + (Math.floor(px) & m)];
+  for (let y = 0, o = 0; y < N; y++) for (let x = 0; x < N; x++, o++) {
+    const px = (x + 0.5) * size / N, py = (y + 0.5) * size / N;
+    for (let k = 0; k < reads; k++) h[k] = read(px + S[k][0], py + S[k][1]);
+    const s = slopeFrom(h, reads, size); out[o] = lightOf(s[0], s[1], lamp);
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Counting (steps 6 and 7)
+// ---------------------------------------------------------------------------
+const PLACES = [[], ["noise"], ["tiles"], ["warp"], ["mix"], ["slope"], ["noise", "tiles", "warp", "mix", "slope"]];   // where a picture may be stored
+const total = o => NODES.reduce((a, k) => a + o[k], 0);
+function workOf(Q, place, size) {      // questions for the whole picture, counted by running one pixel of every kind
+  const stored = PLACES[place], last = askAll(Q, "lamp", 0.4, 0.4, stored), first = stored.map(k => [k, askAll(Q, k, 0.4, 0.4, stored)]);
+  const px = N * N, sq = size * size, sum = f => first.reduce((a, [, r]) => a + f(r), 0);
+  return { stored, last, first, draw: sq * sum(r => total(r.runs)), drawReads: sq * sum(r => total(r.reads)), runs: px * total(last.runs), reads: px * total(last.reads),
+    noise: sq * sum(r => r.runs.noise) + px * last.runs.noise, pictures: stored.length };
+}
+
+// ---------------------------------------------------------------------------
+// The program as text, and a session of tuning (step 9)
+// ---------------------------------------------------------------------------
+const TUNED = [                        // the sliders of the session: name, least, most, step, digits
+  ["strength", 0.02, 0.24, 0.01, 2], ["grout", 0.01, 0.12, 0.01, 2], ["rough", 0.05, 0.6, 0.05, 2], ["lamp", 0, 345, 15, 0]];
+const START = { grid: 4, strength: 0.12, grout: 0.04, rough: 0.25, lamp: 225, seed: 0, pattern: 0, reads: 8, warp: true };
+// What is written in: every number (outside = false), or only the choices and the wiring (outside = true).
+function programText(R, outside) {
+  const f = (k, d) => (outside ? k : R[k].toFixed(d)), num = { far: outside ? "far" : FAR.toFixed(3), grid: outside ? "grid" : String(R.grid), seed: outside ? "seed" : String(R.seed) }, L = [];
+  L.push("noise(p):", "  value_noise(p, " + num.grid + ", " + num.seed + ")", "height(p):");
+  if (R.warp) L.push("  dx = noise(p right " + num.far + ") - noise(p left " + num.far + ")", "  dy = noise(p below " + num.far + ") - noise(p above " + num.far + ")", "  t = " + PATTERNS[R.pattern] + "(p + " + f("strength", 2) + " * (dx, dy), " + f("grout", 2) + ")");
+  else L.push("  t = " + PATTERNS[R.pattern] + "(p, " + f("grout", 2) + ")");
+  L.push("  mix(t, noise(p), " + f("rough", 2) + ")", "light(p):", "  s = slope_from_" + R.reads + "(height, p)", "  shine(s, " + f("lamp", 0) + ")");
+  return L;
+}
+const CHANGES = 40;
+const seedNumber = (base, roll) => 1000 + Math.floor(lot(base, 40, roll, 0) * 9000);
+function sessionOf(base, pattern, grid) {
+  let R = { ...START, pattern, grid, seed: seedNumber(base, 0) }, roll = 0, n = 0;
+  const list = [{ R, say: "The session starts", kind: "start" }], put = (more, say, kind) => { R = { ...R, ...more }; list.push({ R, say, kind }); };
+  while (list.length <= CHANGES) {
+    const a = lot(base, 41, n, 0), b = lot(base, 41, n, 1), c = lot(base, 41, n, 2), d = lot(base, 41, n, 3); n++;
+    if (a < 0.56) {                    // a slider is dragged, and sends every value on the way
+      const can = TUNED.filter(t => R.warp || t[0] !== "strength"), [k, lo, hi, st, dg] = can[Math.floor(b * can.length)], up = R[k] - lo < 2 * st ? 1 : hi - R[k] < 2 * st ? -1 : c < 0.5 ? 1 : -1;
+      for (let m = 3 + Math.floor(d * 5); m > 0 && list.length <= CHANGES; m--) { const v = Math.round((R[k] + up * st) / st) * st; if (v < lo - 1e-9 || v > hi + 1e-9) break; put({ [k]: v }, "“" + k + "” " + R[k].toFixed(dg) + " → " + v.toFixed(dg), "number"); }
+    } else if (a < 0.72) { roll++; put({ seed: seedNumber(base, roll) }, "the noise gets a new seed", "number"); }
+    else if (a < 0.86) { const p = (R.pattern + 1 + Math.floor(b * 2)) % 3; put({ pattern: p }, "another pattern: " + PATTERNS[p], "choice"); }
+    else if (a < 0.94) { const o = [8, 4, 3].filter(q => q !== R.reads), r = o[Math.floor(b * 2)]; put({ reads: r }, "slope from " + r + " places", "choice"); }
+    else put({ warp: !R.warp }, R.warp ? "the warp is taken out" : "the warp is put back", "wires");
+  }
+  let was = [false, true].map(o => programText(list[0].R, o).join("\n"));
+  list.forEach((e, i) => {
+    const now = [false, true].map(o => programText(e.R, o).join("\n")); e.built = now.map((t, k) => i > 0 && t !== was[k]); was = now;
+    e.sum = i ? list[i - 1].sum.map((q, k) => q + (e.built[k] ? 1 : 0)) : [0, 0];
+  });
+  return list;
+}
+
+// ---------------------------------------------------------------------------
+// The state of the page, and what each step needs from it
+// ---------------------------------------------------------------------------
+const Q_ = { TILE: 0, NOISE: 1, WARP: 2, PROGRAM: 3, SLOPE: 4, COUNT: 5, STORE: 6, SMALL: 7, NUMBERS: 8 };
+const N_STEPS = 9;
+const DEFAULTS = { seed: "floor-2", step: 1, x: 207, y: 159, pattern: 0, pts: 5, grid: 4, wrap: true, amount: 6, size: 6, reads: 0, lamp: 15, q: 66, store: 4, buf: 8, small: 6, soft: true, change: 40, outside: true, inside: false };
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: N_STEPS - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0
+const READS = [8, 4, 3];
+const cache = new Map();
+function kept(key, make) {
+  if (!cache.has(key)) { if (cache.size > 60) cache.clear(); cache.set(key, make()); }
+  return cache.get(key);
+}
+const noiseBase = base => stir(base ^ 0x5bd1e995);
+const recipe = (base, P) => ({ base, T: kept(["T", base, P.grid].join("|"), () => noiseTable(noiseBase(base), P.grid)), pattern: P.pattern, grout: START.grout, amount: P.amount * 0.02, rough: START.rough, warp: true, reads: READS[P.reads], lamp: P.lamp * 15 });
+// The same floor with the numbers of a moment in the session of step 9. A new seed changes the noise and leaves the colours of the tiles alone.
+const sessionRecipe = (base, P, R) => ({ base, T: noiseTable(stir(noiseBase(base) ^ (R.seed === seedNumber(base, 0) ? 0 : R.seed)), P.grid), pattern: R.pattern, grout: R.grout, amount: R.strength, rough: R.rough, warp: R.warp, reads: R.reads, lamp: R.lamp });
+const heightsOf = (key, Q, size, look) => kept(["H", key, size, !!look].join("|"), () => floorGrid(Q, size, look));
+const mean = a => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i]; return s / a.length; };
+const usualStep = (T, f) => {          // how much neighbouring pixels differ, across the edge and elsewhere
+  let e = 0, m = 0, n = 0;
+  for (let y = 0; y < N; y++) { const v = (y + 0.5) / N; e += Math.abs(f(T, (N - 0.5) / N, v) - f(T, 0.5 / N, v)); if (y % 16 === 0) { let was = f(T, 0.5 / N, v); for (let x = 1; x < N; x++) { const q = f(T, (x + 0.5) / N, v); m += Math.abs(q - was); was = q; n++; } } }
+  return [e / N, m / n];
+};
+function derive(P) {
+  const s = P.step, base = hashString(P.seed), Q = recipe(base, P), D = { base, Q, u: (P.x + 0.5) / N, v: (P.y + 0.5) / N };
+  const key = D.key = [P.seed, P.grid, P.pattern, P.amount].join("|");
+  if (s === Q_.TILE) { tilesAt(Q.pattern, Q.grout, D.u, D.v); D.tile = { h: tH, d: tD, k: tK, a: tA, b: tB }; D.asked = 4 ** P.pts; }
+  if (s === Q_.NOISE) D.seam = kept(["seam", P.seed, P.grid, P.wrap].join("|"), () => usualStep(Q.T, P.wrap ? noiseAt : noiseLoose));
+  if (s === Q_.WARP || s === Q_.PROGRAM) {
+    const a = D.run = askAll(Q, "mix", D.u, D.v, []), L = a.log, of = (n, by) => L.filter(q => q.name === n && (!by || q.by === by));
+    D.four = of("noise", "warp"); D.tileAt = of("tiles")[0]; D.own = of("noise", "mix")[0]; D.height = a.value;
+    D.dx = (D.tileAt.u - D.u) * N; D.dy = (D.tileAt.v - D.v) * N;
+  }
+  if (s === Q_.SLOPE) { const a = askAll(Q, "lamp", D.u, D.v, []); D.run = a; D.hs = a.log.filter(q => q.name === "mix").map(q => q.value); D.slope = a.log.find(q => q.name === "slope").value; D.light = a.value; }
+  if (s === Q_.COUNT) {
+    const a = D.run = askAll(Q, "lamp", D.u, D.v, []); D.all = a.log.length; D.q = Math.min(P.q, D.all); D.sofar = {}; NODES.forEach(k => { D.sofar[k] = 0; });
+    a.log.slice(0, D.q).forEach(l => { D.sofar[l.name]++; }); D.path = []; for (let i = D.q - 1; i >= 0; i = a.log[i].up) D.path.push(i); D.now = a.log[D.q - 1];
+  }
+  if (s === Q_.STORE) { D.size = 2 ** P.buf; D.W = kept(["W", P.reads, P.buf].join("|"), () => PLACES.map((p, i) => workOf(Q, i, D.size))); D.w = D.W[P.store]; D.sum = w => w.draw + w.drawReads + w.runs + w.reads; }
+  if (s === Q_.SMALL) {
+    D.pow = P.small; D.size = 2 ** D.pow; D.exact = heightsOf(key, Q, N).h; D.store = heightsOf(key, Q, D.size).h;
+    D.L0 = kept(["L0", key, P.reads, P.lamp].join("|"), () => lightGrid(D.exact, N, Q.reads, Q.lamp, true));
+    D.L1 = kept(["L1", key, P.reads, P.lamp, D.pow, P.soft].join("|"), () => lightGrid(D.store, D.size, Q.reads, Q.lamp, P.soft));
+    D.off = kept(["off", key, P.reads, P.lamp, D.pow, P.soft].join("|"), () => { let a = 0, many = 0; for (let i = 0; i < N * N; i++) { const d = Math.abs(D.L0[i] - D.L1[i]); a += d; if (d > 0.1) many++; } return { mean: a / N / N, many: many / N / N }; });
+  }
+  if (s === Q_.NUMBERS) { D.S = kept(["S", P.seed, P.pattern, P.grid].join("|"), () => sessionOf(base, P.pattern, P.grid)); D.e = D.S[P.change]; D.text = programText(D.e.R, P.outside); D.was = P.change ? programText(D.S[P.change - 1].R, P.outside) : D.text; }
+  return D;
+}
+
+// ---------------------------------------------------------------------------
+// Colours and drawing helpers
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f9f8f4", ink: "#1f2328", muted: "#565e69", line: "#cfcabf", frame: "#857d70", soft: "#ece8de", chip: "#ffffff", accent: "#1f5fb0", onAccent: "#ffffff", bad: "#b3261e", good: "#1d6b3a", mark: "#ffe9a8",
+    node: { noise: "#1d5f9e", tiles: "#7a4a22", warp: "#6a48ab", mix: "#22703f", slope: "#a03578", lamp: "#835605" }, read: "#9fc3ea" },
+  dark: { bg: "#17191d", ink: "#e8ebee", muted: "#a9b1bb", line: "#3a4048", frame: "#7f8894", soft: "#2a2f36", chip: "#20242a", accent: "#7db4ff", onAccent: "#0d1117", bad: "#ff8a7f", good: "#7fd49a", mark: "#5a4a12",
+    node: { noise: "#86bdf2", tiles: "#dcae86", warp: "#c4aef2", mix: "#86d39e", slope: "#f09acb", lamp: "#ecbb5c" }, read: "#3c5f88" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", monospace';
+function setFont(ctx, size, bold, mono) { ctx.font = (bold ? "600 " : "") + size + "px " + (mono ? MONO : SANS); }
+let labels = null;                     // filled only while a test looks for labels that touch
+function T(ctx, s, x, y, o) {
+  let size = o.size || 12; setFont(ctx, size, o.bold, o.mono);
+  if (o.fit) while (size > 9 && ctx.measureText(s).width > o.fit) { size -= 0.5; setFont(ctx, size, o.bold, o.mono); }
+  if (o.max || o.fit) while (s.length > 2 && ctx.measureText(s).width > (o.max || o.fit)) { s = s.replace(/…$/, "").slice(0, -1) + "…"; if (labels) labels.cut = (labels.cut || 0) + 1; }
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  if (o.halo) { ctx.save(); ctx.strokeStyle = o.halo; ctx.lineWidth = 3.5; ctx.lineJoin = "round"; ctx.strokeText(s, x, y); ctx.restore(); }
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  const w = ctx.measureText(s).width; if (labels) { const q = x - (o.align === "center" ? w / 2 : o.align === "right" ? w : 0); labels.push({ s, x0: q, y0: y - size * 0.5, x1: q + w, y1: y + size * 0.5 }); }
+  return w;
+}
+const wide = (ctx, s, size, bold, mono) => { setFont(ctx, size, bold, mono); return ctx.measureText(s).width; };
+// Text with parts in other styles: parts is a list of [text, { bold, color }]. Wrapped to a width; returns the y under it.
+function flow(ctx, pal, parts, x, y, w, o) {
+  const size = o.size || 12, lh = o.lh || Math.round(size * 1.42), words = []; let open = null;
+  for (const [t, st] of parts) for (const bit of t.split(/( +)/)) { if (!bit) continue; if (/^ +$/.test(bit)) { if (open) words.push(open); open = null; continue; } (open = open || []).push([bit, st || {}]); }
+  if (open) words.push(open);
+  const wOf = ([t, st]) => wide(ctx, t, size, st.bold), space = wide(ctx, " ", size);
+  let cx = x;
+  for (const word of words) {
+    const ww = word.reduce((a, b) => a + wOf(b), 0);
+    if (cx > x && cx + ww > x + w) { cx = x; y += lh; }
+    for (const [t, st] of word) { const pw = wOf([t, st]); T(ctx, t, cx, y + lh / 2, { size, bold: st.bold, color: st.color || o.color || pal.ink }); cx += pw; }
+    cx += space;
+  }
+  return y + lh;
+}
+const para = (ctx, pal, s, x, y, w, o) => flow(ctx, pal, typeof s === "string" ? [[s]] : s, x, y, w, { color: pal.muted, ...(o || {}) });
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function box(ctx, x, y, w, h, fill, stroke, width, r, dash) {
+  ctx.save(); ctx.beginPath(); if (r) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash); ctx.stroke(); }
+  ctx.restore();
+}
+function disc(ctx, x, y, r, fill, stroke, width) { ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1.5; ctx.stroke(); } ctx.restore(); }
+function shape(ctx, pts, fill, stroke, width) { ctx.save(); ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.lineJoin = "round"; ctx.stroke(); } ctx.restore(); }
+function line(ctx, pts, colour, width) { ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.lineJoin = "round"; ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke(); ctx.restore(); }
+function arrow(ctx, x1, y1, x2, y2, colour, width, o) {     // with a light edge, so that it shows on a picture
+  const a = Math.atan2(y2 - y1, x2 - x1), r = (o && o.r) || 5 + width, d = Math.hypot(x2 - x1, y2 - y1); if (d < 1) return;
+  const bx = x2 - r * Math.cos(a), by = y2 - r * Math.sin(a), tip = [[x2, y2], [x2 - r * Math.cos(a - 0.5), y2 - r * Math.sin(a - 0.5)], [x2 - r * Math.cos(a + 0.5), y2 - r * Math.sin(a + 0.5)]];
+  if (o && o.halo) { if (d > r) seg(ctx, x1, y1, bx, by, o.halo, width + 3); shape(ctx, tip, o.halo, o.halo, 3); }
+  if (d > r) seg(ctx, x1, y1, bx, by, colour, width); shape(ctx, tip, colour);
+}
+function ring(ctx, x, y, r) { disc(ctx, x, y, r, null, "#ffffff", 4.5); disc(ctx, x, y, r, null, "#14181d", 2); }
+function dot(ctx, x, y, r, c) { disc(ctx, x, y, r + 1.2, "#ffffff"); disc(ctx, x, y, r, c); }
+
+// Pictures: an array of numbers and a colour for each of them, kept as a small canvas.
+function paint(key, w, h, colour) {
+  return kept("P|" + key, () => {
+    const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"), d = g.createImageData(w, h);
+    for (let y = 0, o = 0; y < h; y++) for (let x = 0; x < w; x++, o++) { const q = colour(x, y, o); d.data[4 * o] = q[0]; d.data[4 * o + 1] = q[1]; d.data[4 * o + 2] = q[2]; d.data[4 * o + 3] = q[3] === undefined ? 255 : q[3]; }
+    g.putImageData(d, 0, 0); return c;
+  });
+}
+function show(ctx, pal, img, x, y, w, h, soft) { ctx.save(); ctx.imageSmoothingEnabled = !!soft; ctx.imageSmoothingQuality = "high"; ctx.drawImage(img, x, y, w, h); ctx.restore(); box(ctx, x - 0.5, y - 0.5, w + 1, h + 1, null, pal.frame, 1); }
+const PALE = [[236, 226, 205], [224, 208, 180], [230, 217, 196]], DARK = [[43, 98, 107], [52, 114, 118], [38, 86, 98]], GROUT = [137, 126, 112];
+const grey = h => { const g = 34 + 212 * clamp(h, 0, 1); return [g, g, g]; };
+const glaze = (base, k, a, b, h) => { const c = (k ? DARK : PALE)[Math.floor(lot(base, 50 + k, a, b) * 3)]; return c.map((q, i) => GROUT[i] + (q - GROUT[i]) * h); };
+const clay = l => { const q = 0.1 + 1.02 * l; return [Math.min(255, 216 * q), Math.min(255, 186 * q), Math.min(255, 150 * q)]; };
+
+// ----- Words -----
+const num = v => v.toLocaleString("en");
+const plural = (n, word, many_) => num(n) + " " + (n === 1 ? word : many_ || word + "s");
+const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+const word = n => WORDS[n] || num(n), cap = s => s[0].toUpperCase() + s.slice(1);
+const small3 = v => (v < 0.001 ? "less than 0.001" : f3(v));
+const f2 = v => { const s = v.toFixed(2); return s === "-0.00" ? "0.00" : s.replace("-", "−"); }, f3 = v => v.toFixed(3).replace("-", "−");
+const millions = v => (v >= 9.95e6 ? (v / 1e6).toFixed(1) : (v / 1e6).toFixed(2)) + " million";
+const times = n => (n === 1 ? "once" : n === 2 ? "twice" : n + " times"), some = v => (v < 1e5 ? num(v) : millions(v)) + " questions";
+const pct = v => (v <= 0 ? "0%" : v < 0.001 ? "less than 0.1%" : v < 0.1 ? (100 * v).toFixed(1) + "%" : Math.round(100 * v) + "%");
+const NAME = { noise: "Noise", tiles: "Tiles", warp: "Warp", mix: "Mix", slope: "Slope", lamp: "Lamp" };
+const way = (dx, dy) => { const a = Math.abs(dx), b = Math.abs(dy), px = v => (v < 0.05 ? "" : v.toFixed(1)), p = [px(a) && px(a) + " to the " + (dx > 0 ? "right" : "left"), px(b) && px(b) + (dy > 0 ? " down" : " up")].filter(Boolean); return p.join(" and "); };
+
+// ---------------------------------------------------------------------------
+// The steps' pictures. L: { narrow, width, pad, top }. Each returns the y under its last line.
+// ---------------------------------------------------------------------------
+const head = (ctx, pal, s, x, y, w) => { T(ctx, s, x, y + 7, { size: 12.5, bold: true, color: pal.ink, fit: w }); return y + 19; };
+// The left picture and the column beside it (under it on a phone).
+const places = (L, w) => { const X = L.narrow ? Math.round((L.width - w) / 2) : L.pad, x2 = L.narrow ? L.pad : L.pad + w + 22; return { X, x2, W2: L.width - L.pad - x2 }; };
+function table(ctx, pal, rows, x, y, w, o) {   // a label on the left and a value on the right
+  const lh = (o && o.lh) || 19;
+  for (const [a, b, c] of rows) { T(ctx, a, x, y + lh / 2, { size: 12, color: pal.muted, fit: w - wide(ctx, b, 12.5, true) - 8 }); T(ctx, b, x + w, y + lh / 2, { size: 12.5, bold: true, color: c || pal.ink, align: "right" }); y += lh; }
+  return y;
+}
+const pickAt = (D, x, y, w, drag) => { D.pick = { x, y, w, h: w, drag, at: (fx, fy) => [Math.floor(fx * N), Math.floor(fy * N)] }; };
+
+// The tile around a place, for the drawing in step 1: its middle, and the way from the place to its nearest edge, in big tiles.
+function tileShape(pattern, u, v) {
+  const n = ACROSS, x = u * n;
+  if (pattern === 2) { const y = v * 2 * n, j = Math.floor(y), o = (j & 1) * 0.5, i = Math.floor(x + o), fx = x + o - i, fy = y - j, c = [[fx, -fx, 0], [1 - fx, 1 - fx, 0], [fy / 2, 0, -fy / 2], [(1 - fy) / 2, 0, (1 - fy) / 2]].sort((a, b) => a[0] - b[0])[0]; return { mx: i - o + 0.5, my: (j + 0.5) / 2, ex: c[1], ey: c[2], row: j, col: i, odd: j & 1 }; }
+  const y = v * n, i = Math.floor(x), j = Math.floor(y), cx = Math.round(x), cy = Math.round(y), sx = Math.sign(x - cx) || 1, sy = Math.sign(y - cy) || 1, dx = Math.abs(x - cx), dy = Math.abs(y - cy), s = dx + dy;
+  if (pattern === 0 && s < DOT) return { mx: cx, my: cy, ex: sx * (DOT - s) / 2, ey: sy * (DOT - s) / 2, s, col: i, row: j };
+  const c = [[dx, -sx * dx, 0], [dy, 0, -sy * dy]]; if (pattern === 0) c.push([(s - DOT) / SQ2, -sx * (s - DOT) / 2, -sy * (s - DOT) / 2]); c.sort((a, b) => a[0] - b[0]);
+  return { mx: i + 0.5, my: j + 0.5, ex: c[0][1], ey: c[0][2], s, col: i, row: j };
+}
+function dTile(ctx, pal, D, P, L) {
+  const { X, x2, W2 } = places(L, N), Q = D.Q; let y = head(ctx, pal, num(D.asked) + " of " + num(N * N) + " places asked", X, L.top, N);
+  const look = (u, v) => { tilesAt(Q.pattern, Q.grout, u, v); return glaze(D.base, tK, tA, tB, tH); };
+  box(ctx, X - 0.5, y - 0.5, N + 1, N + 1, pal.soft, pal.frame, 1);
+  if (D.asked >= N * N) show(ctx, pal, paint(["tiles", D.key].join("|"), N, N, (x, yy) => look((x + 0.5) / N, (yy + 0.5) / N)), X, y, N, N);
+  else {
+    const order = kept("order|" + P.seed, () => { const a = new Uint16Array(4 ** 7), seen = new Uint8Array(N * N); let n = 0, k = 0; while (n < a.length) { const p = Math.floor(lot(D.base, 60, k++, 0) * N * N); if (!seen[p]) { seen[p] = 1; a[n++] = p; } } return a; });
+    const r = [5.5, 5, 4.5, 4, 3, 2.1, 1.3, 1][P.pts];
+    ctx.save(); ctx.beginPath(); ctx.rect(X, y, N, N); ctx.clip();
+    for (let i = 0; i < D.asked - 1; i++) { const a = order[i] % N, b = Math.floor(order[i] / N), c = look((a + 0.5) / N, (b + 0.5) / N); ctx.fillStyle = "rgb(" + c.map(Math.round).join(",") + ")"; if (r <= 1.3) ctx.fillRect(X + a - 0.3, y + b - 0.3, 1.6, 1.6); else { ctx.beginPath(); ctx.arc(X + a + 0.5, y + b + 0.5, r, 0, 7); ctx.fill(); } }
+    ctx.restore();
+  }
+  const own = look(D.u, D.v); disc(ctx, X + P.x + 0.5, y + P.y + 0.5, 5, "rgb(" + own.map(Math.round).join(",") + ")"); ring(ctx, X + P.x + 0.5, y + P.y + 0.5, 6.5); pickAt(D, X, y, N, true);
+  const low = para(ctx, pal, D.asked >= N * N ? "Every pixel has been asked once." : "Where it is blank, nobody has asked yet.", X, y + N + 7, N);
+  // the working, for the ringed place
+  y = L.narrow ? low + 8 : L.top; y = head(ctx, pal, "How one place gets its answer", x2, y, W2);
+  const S = tileShape(P.pattern, D.u, D.v), M = 150, m = M / 1.24, ox = S.mx - 0.62, oy = S.my - 0.62, px = x2 + (D.u * ACROSS - ox) * m, py = y + (D.v * ACROSS - oy) * m;
+  show(ctx, pal, paint(["cell", D.key, S.mx, S.my].join("|"), M, M, (x, yy) => look((ox + (x + 0.5) / m) / ACROSS, (oy + (yy + 0.5) / m) / ACROSS)), x2, y, M, M);
+  const ex = px + S.ex * m, ey = py + S.ey * m; seg(ctx, px, py, ex, ey, "#ffffff", 5); seg(ctx, px, py, ex, ey, "#b3261e", 2.5); dot(ctx, ex, ey, 2.6, "#b3261e"); ring(ctx, px, py, 6.5);
+  const k = D.tile.k, rows = [["Place", f3(D.u) + ", " + f3(D.v)]];
+  if (P.pattern === 2) rows.push(["Times 4 and 8", f2(D.u * 4) + ", " + f2(D.v * 8)], ["Row " + S.row + " is " + (S.odd ? "odd" : "even"), S.odd ? "half a tile aside" : "not moved"], ["Tile " + (D.tile.a + 1) + " of this row", k ? "dark" : "pale"]);
+  else if (P.pattern === 1) rows.push(["Times 4 tiles", f2(D.u * 4) + ", " + f2(D.v * 4)], ["Column, row", S.col + ", " + S.row], ["Their sum is " + ((S.col + S.row) & 1 ? "odd" : "even"), k ? "dark" : "pale"]);
+  else rows.push(["Times 4 tiles", f2(D.u * 4) + ", " + f2(D.v * 4)], ["To the grid’s corner", f2(S.s)], [(k ? "Under " : "Not under ") + f2(DOT), k ? "small dark tile" : "pale octagon"]);
+  rows.push(["Way to the edge (red)", f2(D.tile.d)], ["Height, 0 to 1", f2(D.tile.h), pal.accent]);
+  const tx = x2 + M + 16; table(ctx, pal, rows, tx, y, L.width - L.pad - tx, { lh: 25 });
+  y += M + 10;
+  y = para(ctx, pal, "The tile around the ring, enlarged. Lengths are in big tiles" + (P.pattern ? "" : "; the way to a corner is counted across plus down") + ".", x2, y, W2);
+  return Math.max(low, para(ctx, pal, "Closer than " + f2(START.grout) + " to the edge lies grout, with height 0. No other tile was looked at, and nothing was stored.", x2, y + 3, W2));
+}
+function dNoise(ctx, pal, D, P, L) {
+  const { X, x2, W2 } = places(L, N), T_ = D.Q.T, f = P.wrap ? noiseAt : noiseLoose, h = N / 2; let y = head(ctx, pal, "The noise, laid two by two", X, L.top, N);
+  const img = paint(["noise", P.seed, P.grid, P.wrap].join("|"), h, h, (x, yy) => grey(1.5 * f(T_, (x + 0.5) / h, (yy + 0.5) / h) - 0.25));
+  for (let k = 0; k < 4; k++) { ctx.drawImage(img, X + (k & 1) * h, y + (k >> 1) * h); } box(ctx, X - 0.5, y - 0.5, N + 1, N + 1, null, pal.frame, 1);
+  for (const [a, b, c, d] of [[X + h, y + N + 1, 0, 1], [X + N + 1, y + h, 1, 0]]) shape(ctx, [[a, b], [a + c * 7 - d * 4.5, b + d * 7 - c * 4.5], [a + c * 7 + d * 4.5, b + d * 7 + c * 4.5]], P.wrap ? pal.good : pal.bad);
+  const py = y + D.v * h; seg(ctx, X, py, X + N, py, "#ffffff", 3); seg(ctx, X, py, X + N, py, "#1f5fb0", 1.6); ring(ctx, X + D.u * h, py, 5.5); D.pick = { x: X, y, w: N, h: N, drag: true, at: (a, b) => [Math.floor(frac(a * 2) * N), Math.floor(frac(b * 2) * N)] };
+  const [e, m] = D.seam, low = para(ctx, pal, "Neighbouring pixels differ by " + small3(e) + " across an edge (triangles) and by " + small3(m) + " elsewhere, on average.", X, y + N + 9, N);
+  // along the line
+  y = L.narrow ? low + 8 : L.top; y = head(ctx, pal, "Along the blue line: the coarsest layer", x2, y, W2);
+  const g = P.grid, cx = x2 + 4, cw = W2 - 8, ch = 150, at = (u, c) => cx + (c + u) * cw / 2, up = q => y + 10 + (ch - 20) * (1 - q), one = (i, j) => gridLot(T_.base, 0, P.wrap ? i % g : i, P.wrap ? j % g : j), Y = D.v * g, j0 = Math.floor(Y), fy = smooth(Y - j0), col = i => one(i, j0) * (1 - fy) + one(i, j0 + 1) * fy;
+  box(ctx, x2, y, W2, ch, pal.chip, pal.line, 1, 4); seg(ctx, at(0, 1), y, at(0, 1), y + ch, P.wrap ? pal.good : pal.bad, 1.2, [4, 4]);
+  for (let c = 0; c < 2; c++) for (let i = 0; i <= g; i++) seg(ctx, at(i / g, c), y + ch - 5, at(i / g, c), y + ch, pal.frame, 1);
+  for (let c = 0; c < 2; c++) { const pts = []; for (let k = 0; k <= 120; k++) { const x = k / 120 * g, i = Math.min(g - 1, Math.floor(x)), t = smooth(x - i); pts.push([at(k / 120, c), up(col(i) * (1 - t) + col(i + 1) * t)]); } line(ctx, pts, pal.accent, 2.2); }
+  if (!P.wrap) { seg(ctx, at(0, 1), up(col(g)), at(0, 1), up(col(0)), pal.bad, 4); }
+  const cu = D.u * g, ci = Math.floor(cu), t = smooth(cu - ci), need = [ci, ci + 1];
+  for (let c = 0; c < 2; c++) for (let i = 0; i <= g; i++) { if (P.wrap && i === g && c === 0) continue; const on = c === 0 && need.includes(i) || (P.wrap && c === 1 && i === 0 && ci === g - 1); dot(ctx, at(i / g, c), up(col(i)), on ? 5 : 3.4, on ? pal.accent : pal.muted); }
+  ring(ctx, at(D.u, 0), up(col(ci) * (1 - t) + col(ci + 1) * t), 5.5);
+  for (let c = 0; c < 2; c++) for (let i = 0; i <= g; i++) {
+    const last = i === g; if (last && c === 0) continue; const edge = i === 0 && c === 1, s = P.wrap ? String(i % g) : String(i), on = c === 0 && need.includes(i);
+    if (edge && !P.wrap) { T(ctx, String(g), at(0, 1) - 3, y + ch + 9, { size: 12, bold: need.includes(g), color: need.includes(g) ? pal.accent : pal.muted, align: "right" }); T(ctx, "0", at(0, 1) + 3, y + ch + 9, { size: 12, color: pal.muted }); }
+    else T(ctx, s, at(i / g, c) + (c === 0 && i === 0 ? 3 : last ? -3 : 0), y + ch + 9, { size: 12, bold: on || (edge && need.includes(g)), color: on || (edge && need.includes(g)) ? pal.accent : pal.muted, align: "center" });
+  }
+  y += ch + 20; T(ctx, "column of the grid (dots: its random numbers, blended from two rows)", x2 + W2 / 2, y + 5, { size: 11.5, color: pal.muted, align: "center", fit: W2 }); y += 18;
+  const last = ci === g - 1;
+  y = para(ctx, pal, [["The ring stands at " + f2(D.u) + " × " + g + " = " + f2(cu) + ", so it asks for columns " + ci + " and " + (ci + 1) + ". "], ...(last ? [[P.wrap ? "There is no column " + g + ": " + g + " wraps to 0." : "Column " + g + " lies past the edge and has a number of its own.", { bold: true, color: P.wrap ? pal.good : pal.bad }]] : [[P.wrap ? "In the last gap, column " + g + " wraps to 0." : "In the last gap, column " + g + " has a number of its own.", { bold: true, color: P.wrap ? pal.good : pal.bad }]])], x2, y, W2, { color: pal.ink });
+  y = para(ctx, pal, "The two finer layers have " + 2 * g + " and " + 4 * g + " columns, and " + (P.wrap ? "wrap in the same way." : "don’t wrap either."), x2, y + 3, W2);
+  return Math.max(low, y);
+}
+function dWarp(ctx, pal, D, P, L) {
+  const { X, x2, W2 } = places(L, N), Q = D.Q, F = heightsOf(D.key, Q, N, true), z = 4, R = N / z; let y = head(ctx, pal, "The tiles, asked through the warp", X, L.top, N);
+  show(ctx, pal, paint("warped|" + D.key + "|" + P.seed, N, N, (x, yy, o) => { const id = F.id[o]; return glaze(D.base, Math.floor(id / 10000), id % 100, Math.floor(id / 100) % 100, F.t[o]); }), X, y, N, N);
+  if (!P.inside) { ctx.save(); ctx.beginPath(); ctx.rect(X, y, N, N); ctx.clip(); box(ctx, X + P.x + 0.5 - R / 2, y + P.y + 0.5 - R / 2, R, R, null, "#ffffff", 3.5); box(ctx, X + P.x + 0.5 - R / 2, y + P.y + 0.5 - R / 2, R, R, null, "#14181d", 1.5); ctx.restore(); }
+  ring(ctx, X + P.x + 0.5, y + P.y + 0.5, 6); pickAt(D, X, y, N, true);
+  const far = Math.hypot(D.dx, D.dy), [a, b, c, d] = D.four.map(q => q.value);
+  let low = y + N + 6;
+  const X2 = L.narrow ? Math.round((L.width - N) / 2) : x2; let y2 = L.narrow ? low + 4 : L.top; y2 = head(ctx, pal, P.inside ? L.narrow ? "Plain tiles, and where pixels ask" : "The plain tiles, and where every 16th pixel asks" : L.narrow ? "The plain tiles here, 4 times as large" : "The plain tiles around the ring, 4 times as large", X2, y2, L.narrow ? N : W2);
+  if (P.inside) {
+    show(ctx, pal, paint("plain|" + D.key, N, N, (x, yy) => { tilesAt(Q.pattern, Q.grout, (x + 0.5) / N, (yy + 0.5) / N); return glaze(D.base, tK, tA, tB, tH); }), X2, y2, N, N);
+    const at = (i, j) => { const u = i / 16, v = j / 16, dx = noiseAt(Q.T, u + FAR, v) - noiseAt(Q.T, u - FAR, v), dy = noiseAt(Q.T, u, v + FAR) - noiseAt(Q.T, u, v - FAR); return [X2 + (u + Q.amount * dx) * N, y2 + (v + Q.amount * dy) * N]; };
+    ctx.save(); ctx.beginPath(); ctx.rect(X2, y2, N, N); ctx.clip();
+    for (const [col, w] of [["rgba(255,255,255,.75)", 3], ["#b3261e", 1.3]]) for (let k = 0; k <= 16; k++) { const p = [], q = []; for (let m = 0; m <= 64; m++) { p.push(at(k, m / 4)); q.push(at(m / 4, k)); } line(ctx, p, col, w); line(ctx, q, col, w); }
+    ctx.restore(); dot(ctx, X2 + D.tileAt.u * N, y2 + D.tileAt.v * N, 4.5, "#b3261e");
+  } else {
+    const u0 = D.u - 0.5 / z, v0 = D.v - 0.5 / z, sx = u => X2 + (u - u0) * N * z, sy = v => y2 + (v - v0) * N * z;
+    show(ctx, pal, paint(["near", D.key, P.x, P.y].join("|"), N, N, (x, yy) => { tilesAt(Q.pattern, Q.grout, u0 + (x + 0.5) / N / z, v0 + (yy + 0.5) / N / z); return glaze(D.base, tK, tA, tB, tH); }), X2, y2, N, N);
+    D.four.forEach((q, i) => { const px = sx(q.u), py = sy(q.v), s = f2(q.value); dot(ctx, px, py, 5, "#1d5f9e"); const lx = px + [30, -30, 0, 0][i], ly = py + [0, 0, 17, -17][i]; box(ctx, lx - 17, ly - 8.5, 34, 17, "#ffffff", "#1d5f9e", 1.2, 4); T(ctx, s, lx, ly + 0.5, { size: 12, bold: true, color: "#1d4c80", align: "center" }); });
+    const qx = sx(D.tileAt.u), qy = sy(D.tileAt.v), far_ = Math.hypot(qx - sx(D.u), qy - sy(D.v)); ring(ctx, sx(D.u), sy(D.v), 6);
+    if (far_ > 7) { const k = 7 / far_; arrow(ctx, sx(D.u) + (qx - sx(D.u)) * k, sy(D.v) + (qy - sy(D.v)) * k, qx, qy, "#b3261e", 2.6, { halo: "#ffffff", r: Math.min(9, far_ - 5) }); } else if (far_ > 0.3) dot(ctx, qx, qy, 2.5, "#b3261e");
+  }
+  // beside or under the pictures
+  const kx = L.narrow ? L.pad : X2 + N + 14, kw = L.width - L.pad - kx, bottom = y2 + N;
+  const key = P.inside ? [[(x, yy) => { seg(ctx, x - 7, yy, x + 7, yy, "#b3261e", 1.6); seg(ctx, x, yy - 7, x, yy + 7, "#b3261e", 1.6); }, "red lines: where the pixels ask"], [(x, yy) => dot(ctx, x, yy, 4.5, "#b3261e"), "where the ringed pixel asks"]]
+    : [[(x, yy) => ring(ctx, x, yy, 5.5), "the pixel"], [(x, yy) => dot(ctx, x, yy, 5, "#1d5f9e"), "four places where it asks the noise, and the answers"], [(x, yy) => arrow(ctx, x - 7, yy, x + 8, yy, "#b3261e", 2.4, { halo: "#ffffff", r: 8 }), "the place where it asks the tiles"]];
+  let ky = L.narrow ? bottom + 9 : y2;
+  for (const [fn, s] of key) { fn(kx + 9, ky + 9); ky = para(ctx, pal, s, kx + 24, ky + 1, kw - 24) + (L.narrow ? 1 : 8); }
+  let yy = L.narrow ? ky + 5 : bottom + 10; const w = L.width - 2 * L.pad, S = f2(Q.amount);
+  yy = para(ctx, pal, [["Across: ", { bold: true }], [S + " × (" + f2(a) + " − " + f2(b) + ") = " + f3(Q.amount * (a - b)) + " of the texture. "], ["Down: ", { bold: true }], [S + " × (" + f2(c) + " − " + f2(d) + ") = " + f3(Q.amount * (c - d)) + "."]], L.pad, yy, w, { color: pal.ink });
+  const say = way(D.dx, D.dy);
+  yy = para(ctx, pal, say ? "So this pixel shows what the plain tiles have " + say + ", in pixels. The noise is asked " + (FAR * N).toFixed(1) + " pixels to each side." : "The question isn’t moved, so this pixel shows what the plain tiles have at the same place.", L.pad, yy + 2, w);
+  return yy;
+}
+function dProgram(ctx, pal, D, P, L) {
+  const { X, x2, W2 } = places(L, N), Q = D.Q, S = 2 ** P.size; let y = head(ctx, pal, "The heights, drawn at " + S + " × " + S, X, L.top, N);
+  const H = heightsOf(D.key, Q, S).h; show(ctx, pal, paint(["h", D.key, S].join("|"), S, S, (x, yy, o) => grey(H[o])), X, y, N, N); ring(ctx, X + P.x + 0.5, y + P.y + 0.5, 6.5); pickAt(D, X, y, N, true);
+  const low = para(ctx, pal, "The program runs once for each of " + num(S * S) + " pixels, at its centre.", X, y + N + 7, N);
+  y = L.narrow ? low + 8 : L.top; y = head(ctx, pal, "The joined program, with its values at the ring", x2, y, W2);
+  const [a, b, c, d] = D.four.map(q => q.value), rows = [
+    ["noise", "a = noise(" + FAR + " right of p)", f2(a)], ["noise", "b = noise(" + FAR + " left of p)", f2(b)], ["noise", "c = noise(" + FAR + " below p)", f2(c)], ["noise", "d = noise(" + FAR + " above p)", f2(d)],
+    ["warp", "q = p + " + f2(Q.amount) + " × (a − b, c − d)", f2(D.tileAt.u) + ", " + f2(D.tileAt.v)], ["tiles", "t = " + PATTERNS[P.pattern] + "(q)", f2(D.tileAt.value)], ["noise", "n = noise(p)", f2(D.own.value)],
+    ["mix", "answer = " + f2(1 - Q.rough) + " × t + " + f2(Q.rough) + " × n", f2(D.height)]];
+  const rh = 26, cw = 50; box(ctx, x2, y, W2, rows.length * rh + 8, pal.chip, pal.line, 1, 6); y += 4;
+  rows.forEach(([k, s, val], i) => {
+    const yy = y + rh / 2, lastRow = i === rows.length - 1; if (i && rows[i - 1][0] !== k) seg(ctx, x2 + 1, y, x2 + W2 - 1, y, pal.line, 1);
+    box(ctx, x2 + 1, y + (i === 0 ? 0 : 0.5), 4, rh - 0.5, pal.node[k]); if (!i || rows[i - 1][0] !== k) T(ctx, NAME[k], x2 + 11, yy, { size: 12, bold: true, color: pal.node[k] });
+    const vw = wide(ctx, val, 12.5, true); T(ctx, val, x2 + W2 - 9, yy, { size: 12.5, bold: true, color: lastRow ? pal.accent : pal.ink, align: "right" }); T(ctx, s, x2 + cw + 4, yy, { size: 12.5, mono: true, color: pal.ink, fit: W2 - cw - vw - 22 }); y += rh;
+  });
+  y += 14; const g = grey(D.height); box(ctx, x2, y, 24, 24, "rgb(" + g.map(Math.round).join(",") + ")", pal.frame, 1, 3);
+  T(ctx, "The answer for this one place: height " + f2(D.height), x2 + 34, y + 12, { size: 12.5, bold: true, color: pal.ink, max: W2 - 34 }); y += 32;
+  y = para(ctx, pal, "The letters are numbers that live for one pixel. No picture of the noise or of the tiles was drawn on the way.", x2, y, W2);
+  return Math.max(low, y);
+}
+function lightImg(key, data) { return paint("light|" + key, N, N, (x, y, o) => clay(data[o])); }
+const lightOfFloor = (D, P) => kept(["L0", D.key, P.reads, P.lamp].join("|"), () => lightGrid(heightsOf(D.key, D.Q, N).h, N, D.Q.reads, D.Q.lamp, true));
+function lampSign(ctx, pal, x, y, r, deg) {   // a small dial: the lamp stands where the disc is
+  const a = deg * Math.PI / 180, lx = x + r * Math.cos(a), ly = y + r * Math.sin(a); disc(ctx, x, y, r, null, pal.line, 1.4); disc(ctx, lx, ly, 6, "#f5c542", "#8a5a08", 1.3); arrow(ctx, lx - 8 * Math.cos(a), ly - 8 * Math.sin(a), x + 2 * Math.cos(a), y + 2 * Math.sin(a), pal.ink, 1.4, { r: 6 });
+}
+function dSlope(ctx, pal, D, P, L) {
+  const { X, x2, W2 } = places(L, N), Q = D.Q, n = Q.reads; let y = head(ctx, pal, "The floor in the light of a lamp", X, L.top, N);
+  show(ctx, pal, lightImg([D.key, P.reads, P.lamp].join("|"), lightOfFloor(D, P)), X, y, N, N); ring(ctx, X + P.x + 0.5, y + P.y + 0.5, 6.5); pickAt(D, X, y, N, true);
+  const low = para(ctx, pal, "Light comes from the slopes alone. The grey heights of step 4 aren’t shown here.", X, y + N + 7, N);
+  y = L.narrow ? low + 8 : L.top; y = head(ctx, pal, "The heights around the ringed pixel", x2, y, W2);
+  const c = 46, G = heightsOf(D.key, Q, N).h, off = SIDES[n], val = (i, j) => G[wrapTo(P.y + j, N) * N + wrapTo(P.x + i, N)], M = 5 * c;
+  for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const g = grey(val(i, j)), qx = x2 + (i + 2) * c, qy = y + (j + 2) * c; ctx.fillStyle = "rgb(" + g.map(Math.round).join(",") + ")"; ctx.fillRect(qx, qy, c, c); box(ctx, qx, qy, c, c, null, "rgba(128,128,128,.55)", 1); }
+  box(ctx, x2 - 0.5, y - 0.5, M + 1, M + 1, null, pal.frame, 1);
+  off.forEach(([i, j], k) => { const qx = x2 + (i + 2.5) * c, qy = y + (j + 2.5) * c; box(ctx, qx - c / 2 + 1.5, qy - c / 2 + 1.5, c - 3, c - 3, null, "#ffffff", 3.5); box(ctx, qx - c / 2 + 1.5, qy - c / 2 + 1.5, c - 3, c - 3, null, "#1f5fb0", 1.8); });
+  const ox = x2 + 2.5 * c, oy = y + 2.5 * c, cy = n === 3 ? oy + 8 : oy;      // with three places, the pixel's own height stands above the ring
+  off.forEach(([i, j]) => { if (i || j) { const d = Math.hypot(i, j), ex = i / d, ey = j / d, a = 11, b = i && j ? c * 0.5 * d + 1 : c * 0.5 + 4; arrow(ctx, ox + ex * a, cy + ey * a, ox + ex * b, (j ? oy : cy) + ey * b, "#1f5fb0", 2, { halo: "#ffffff", r: 7 }); } });
+  off.forEach(([i, j], k) => { const qx = x2 + (i + 2.5) * c + i * 5, qy = y + (j + 2.5) * c + (j ? j * 10 : 0) + (i || j ? 0 : -13); T(ctx, f2(D.hs[k]), qx, qy, { size: 12, bold: true, color: "#ffffff", halo: "#14181d", align: "center" }); });
+  ring(ctx, ox, cy, 6);
+  const rx = x2 + M + 16, rw = L.width - L.pad - rx, [sx, sy] = D.slope; let ry = y;
+  const rows = [["Rise to the right", sx], ["Rise downwards", sy]];
+  if (rw > 90) {
+    const rise = v => (v === 0 ? "0" : Math.abs(v) < 0.005 ? "under 0.01" : (v > 0 ? "+" : "") + f2(v));
+    for (const [s, v] of rows) { const t = rise(v / N); T(ctx, s, rx, ry + 8, { size: 12, color: pal.muted, max: rw }); const tw = T(ctx, t, rx, ry + 25, { size: 14, bold: true, color: pal.ink }); T(ctx, "a pixel", rx + tw + 5, ry + 25.5, { size: 11.5, color: pal.muted }); ry += 42; }
+    lampSign(ctx, pal, rx + 34, ry + 34, 26, Q.lamp); ry += 76; T(ctx, "Light here", rx, ry + 8, { size: 12, color: pal.muted }); const g = clay(D.light); box(ctx, rx, ry + 18, 22, 22, "rgb(" + g.map(Math.round).join(",") + ")", pal.frame, 1, 3); T(ctx, f2(D.light), rx + 30, ry + 29.5, { size: 14, bold: true, color: pal.accent });
+  }
+  y += M + 9;
+  return Math.max(low, para(ctx, pal, n === 3 ? "Asked: the pixel itself and two neighbours, one pixel away. Each rise is one difference." : n === 4 ? "Asked: four neighbours, one pixel away. Each rise is one side less the other, over two pixels." : "Asked: all eight neighbours, one pixel away. One side less the other gives the rise; the four nearest count double.", x2, y, W2));
+}
+
+// The chain of steps as boxes and arrows. o: { runs, extra, reads, stored, lit, rate }
+const SPOT = { pixel: [0.5, 0], lamp: [0.5, 1], slope: [0.5, 2], mix: [0.5, 3], warp: [0.27, 4], tiles: [0.2, 5], noise: [0.76, 5] };
+const LINKS = [["pixel", "lamp"], ["lamp", "slope"], ["slope", "mix"], ["mix", "warp"], ["mix", "noise"], ["warp", "tiles"], ["warp", "noise"]];
+function storeIcon(ctx, x, y, s, frame, fill) { box(ctx, x - s, y - s, 2 * s, 2 * s, fill, frame, 1.6, 2); for (const [a, b] of [[-1, -1], [0, 0], [1, 1], [1, -1], [-1, 1]]) { ctx.fillStyle = frame; ctx.fillRect(x + a * s * 0.55 - s * 0.24, y + b * s * 0.55 - s * 0.24, s * 0.48, s * 0.48); } }
+function chain(ctx, pal, x, y, w, rh, D, o) {
+  const bw = o.bw, bh = 27, at = k => [x + SPOT[k][0] * w, y + 11 + SPOT[k][1] * rh], n = D.Q.reads, rate = (a, b) => (a === "slope" ? n : a === "warp" && b === "noise" ? 4 : 1);
+  for (const [a, b] of LINKS) {
+    const [ax, ay] = at(a), [bx, by] = at(b), on = o.lit && o.lit.includes(a + b), y1 = ay + (a === "pixel" ? 10 : bh / 2), y2 = by - bh / 2 - 2, kept_ = o.stored && o.stored.includes(b), r = rate(a, b);
+    const sx = a === "mix" ? ax + (b === "warp" ? -0.25 : 0.25) * bw : a === "warp" ? ax + (b === "noise" ? 0.36 * bw : -0.1 * bw) : ax, ex = b === "noise" ? bx + (a === "warp" ? -0.28 : 0.1) * bw : b === "tiles" ? bx : b === "warp" ? bx + 0.05 * bw : bx, c = on ? pal.accent : pal.frame, lw = on ? 3 : 1.4 + (r > 1 ? 1.4 : 0);
+    arrow(ctx, sx, y1, ex, y2, c, lw, { r: 8 });
+    const f = kept_ ? 0.36 : 0.47, mx = sx + (ex - sx) * f, my = y1 + (y2 - y1) * f, side = a === "mix" && b === "warp" ? -1 : 1, slant = Math.abs(ex - sx) > 40 ? 10 : 0;
+    if (kept_) storeIcon(ctx, mx, my, 6.5, pal.accent, pal.bg);
+    const label = r + " ×", lx = mx + side * ((kept_ ? 13 : 7) + slant * 0.6), ly = my - (slant && !(a === "warp") ? 5 : 0) + (a === "warp" && b === "noise" ? -7 : 0);
+    T(ctx, label, lx, ly, { size: 12.5, bold: r > 1, color: on ? pal.accent : r > 1 ? pal.ink : pal.muted, align: side < 0 ? "right" : "left", halo: pal.bg });
+  }
+  const [px, py] = at("pixel"); box(ctx, px - 7, py - 7, 14, 14, "rgb(200,172,139)", pal.ink, 1.5); T(ctx, "one pixel", px + 13, py + 0.5, { size: 12, color: pal.ink });
+  for (const k of NODES) {
+    const [cx, cy] = at(k), c = pal.node[k], on = o.now === k; box(ctx, cx - bw / 2, cy - bh / 2, bw, bh, pal.chip, on ? pal.accent : c, on ? 3 : 1.6, 6);
+    T(ctx, NAME[k], cx - bw / 2 + 8, cy + 0.5, { size: 12.5, bold: true, color: c }); let rx = cx + bw / 2 - 8; const e = o.extra ? o.extra[k] : 0, m = o.runs[k];
+    if (e) { rx -= T(ctx, String(e), rx, cy + 0.5, { size: 13, bold: true, color: pal.accent, align: "right" }) + 9; storeIcon(ctx, rx, cy, 5.5, pal.accent, pal.chip); rx -= 12; }
+    if (m || !e) T(ctx, String(m), rx, cy + 0.5, { size: 13.5, bold: true, color: m ? pal.ink : pal.muted, align: "right" });
+  }
+  return y + 11 + 5 * rh + bh / 2;
+}
+function dCount(ctx, pal, D, P, L) {
+  const { X, x2, W2 } = places(L, N), z = 6, R = N / z; let y = head(ctx, pal, "Where the questions go, 6 times as large", X, L.top, N);
+  const G = heightsOf(D.key, D.Q, N).h, u0 = D.u - 0.5 / z, v0 = D.v - 0.5 / z, sx = u => X + (u - u0) * N * z, sy = v => y + (v - v0) * N * z, dim = palette() === PALETTES.dark;
+  const img = paint(["zoom", D.key, P.x, P.y, dim].join("|"), 44, 44, (i, j) => { const g = G[wrapTo(P.y - 21 + j, N) * N + wrapTo(P.x - 21 + i, N)]; const q = dim ? 24 + 80 * g : 176 + 76 * g; return [q, q, q]; });
+  ctx.save(); ctx.beginPath(); ctx.rect(X, y, N, N); ctx.clip(); ctx.imageSmoothingEnabled = false; ctx.drawImage(img, X + N / 2 - 21.5 * z, y + N / 2 - 21.5 * z, 44 * z, 44 * z);
+  const c = pal.node;
+  for (const q of D.run.log.slice(0, D.q)) if (q.name === "noise") disc(ctx, sx(q.u), sy(q.v), 2.5, c.noise); else if (q.name === "tiles") box(ctx, sx(q.u) - 2.4, sy(q.v) - 2.4, 4.8, 4.8, null, c.tiles, 1.4);
+  const NW = D.now; box(ctx, sx(D.u) - 3, sy(D.v) - 3, 6, 6, null, pal.ink, 1.6); disc(ctx, sx(NW.u), sy(NW.v), 7, null, pal.accent, 2.4); ctx.restore(); box(ctx, X - 0.5, y - 0.5, N + 1, N + 1, null, pal.frame, 1);
+  D.pick = { x: X, y, w: N, h: N, drag: false, at: (a, b) => [Math.floor((u0 + a / z) * N), Math.floor((v0 + b / z) * N)] };
+  let low = y + N + 8; const items = [[(x, yy) => disc(ctx, x, yy, 3.2, c.noise), "noise asked"], [(x, yy) => box(ctx, x - 3.2, yy - 3.2, 6.4, 6.4, null, c.tiles, 1.6), "tiles asked"], [(x, yy) => box(ctx, x - 3.5, yy - 3.5, 7, 7, null, pal.ink, 1.7), "the pixel"], [(x, yy) => disc(ctx, x, yy, 6, null, pal.accent, 2.4), "question " + D.q]];
+  low = keyRow(ctx, pal, X, low, N, items.map(([f, s]) => [14, f, s]));
+  y = L.narrow ? low + 8 : L.top; y = head(ctx, pal, "How often each step has been asked", x2, y, W2);
+  const lit = []; D.path.forEach(i => { const q = D.run.log[i]; lit.push((q.by || "pixel") + q.name); });
+  y = chain(ctx, pal, x2, y + 2, W2, 50, D, { runs: D.sofar, lit, now: NW.name, bw: 104 });
+  y += 10; const by = NW.by ? NAME[NW.by] : "the pixel", from = D.run.log[NW.up], say = from ? way((NW.u - D.u) * N, (NW.v - D.v) * N) : "";
+  y = para(ctx, pal, [["Question " + D.q + " of " + D.all + ": ", { bold: true, color: pal.accent }], [by + " asks " + NAME[NW.name] + ", " + (say ? say + " of the pixel (in pixels)" : "at the pixel’s own place") + "."]], x2, y, W2, { color: pal.ink });
+  y = para(ctx, pal, "On arrows: questions for each run. In boxes: asked so far.", x2, y + 3, W2);
+  return Math.max(low, y);
+}
+// A line of marks and what they mean. One line if it can be, else more.
+function keyRow(ctx, pal, x, y, w, items) {
+  let cx = x, top = y; const size = 11.5, gap = 14;
+  for (const [iw, fn, s] of items) {
+    const need = iw + 5 + wide(ctx, s, size); if (cx > x && cx + need > x + w + 0.5) { cx = x; top += 18; }
+    fn(cx + iw / 2, top + 8.5); T(ctx, s, cx + iw + 5, top + 9, { size, color: pal.muted }); cx += need + gap;
+  }
+  return top + 18;
+}
+const PLACE_NAME = ["nothing stored", "after Noise", "after Tiles", "after Warp", "after Mix", "after Slope", "after every step"];
+const hatch = (ctx, x, y, w, h, c) => { ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); box(ctx, x, y, w, h, null, c, 1.6); for (let k = -h; k < w; k += 5) seg(ctx, x + k, y + h, x + k + h, y, c, 1.5); ctx.restore(); };
+function dStore(ctx, pal, D, P, L) {
+  const x1 = L.pad, w1 = L.narrow ? L.width - 2 * L.pad : 300, x2 = L.narrow ? L.pad : 342, W2 = L.width - L.pad - x2, w = D.w; let y = head(ctx, pal, P.store ? "Asked for one pixel, with a stored picture" : "Asked for one pixel", x1, L.top, w1);
+  const extra = {}; NODES.forEach(k => { extra[k] = w.first.reduce((a, [, r]) => a + r.runs[k], 0); });
+  y = chain(ctx, pal, x1, y + 2, w1, 50, D, { runs: w.last.runs, extra, stored: w.stored, bw: L.narrow ? 104 : 100 });
+  y += 9; y = keyRow(ctx, pal, x1, y, w1, [[10, (x, yy) => T(ctx, "1", x, yy, { size: 13, bold: true, color: pal.ink, align: "center" }), "asked for one finished pixel"], ...(P.store ? [[28, (x, yy) => { storeIcon(ctx, x - 6, yy, 5.5, pal.accent, pal.chip); T(ctx, "1", x + 8, yy, { size: 13, bold: true, color: pal.accent, align: "center" }); }, "asked for one stored pixel"]] : [])]);
+  let low = y; if (P.store) low = para(ctx, pal, "On an arrow: a stored picture is read there.", x1, y, w1, { size: 11.5 });
+  y = L.narrow ? low + 8 : L.top; y = head(ctx, pal, "Questions in all, stored size " + D.size + " × " + D.size, x2, y, W2);
+  y = keyRow(ctx, pal, x2, y, W2, [[16, (x, yy) => box(ctx, x - 8, yy - 5, 16, 10, pal.frame), "steps run"], [16, (x, yy) => hatch(ctx, x - 8, yy - 5, 16, 10, pal.accent), "run to draw the store"], [16, (x, yy) => box(ctx, x - 8, yy - 5, 16, 10, pal.read, pal.frame, 1), "reads"]]) + 3;
+  const none = D.sum(D.W[0]), full = none * 1.35, bw = W2 - 78, u = v => bw * v / full;
+  D.W.forEach((q, i) => {
+    const on = i === P.store, tot = D.sum(q); if (on) box(ctx, x2 - 5, y - 1, W2 + 9, 37, pal.chip, pal.accent, 2, 5);
+    T(ctx, PLACE_NAME[i], x2 + 1, y + 8, { size: 12, bold: on, color: on ? pal.ink : pal.muted }); if (i) T(ctx, plural(q.pictures, "stored picture"), x2 + bw, y + 8, { size: 11.5, color: pal.muted, align: "right" });
+    const over = tot > full * 1.0001; let cx = x2 + 1; ctx.save(); ctx.beginPath(); ctx.rect(x2 - 1, y + 14, bw + 2, 18); ctx.clip();
+    if (q.draw) { hatch(ctx, cx, y + 17, u(q.draw), 12, pal.accent); cx += u(q.draw); } box(ctx, cx, y + 17, u(q.runs), 12, pal.frame); cx += u(q.runs); if (q.reads + q.drawReads) box(ctx, cx, y + 17, u(q.reads + q.drawReads), 12, pal.read, pal.frame, 1); ctx.restore();
+    seg(ctx, x2 + 1 + u(none), y + 15, x2 + 1 + u(none), y + 32, pal.ink, 1.4, [3, 2]);
+    if (over) shape(ctx, [[x2 + bw - 6, y + 14], [x2 + bw + 5, y + 23], [x2 + bw - 6, y + 32]], pal.bad, pal.bg, 1.5);
+    T(ctx, millions(tot).replace(" million", " M"), x2 + W2, y + 23.5, { size: 12.5, bold: true, color: tot > none ? pal.bad : on ? pal.ink : pal.muted, align: "right" }); y += 38;
+  });
+  const more = D.W.some(q => D.sum(q) > none), far = D.W.some(q => D.sum(q) > full * 1.0001);
+  return Math.max(low, para(ctx, pal, "M: millions of questions. Dashed line: nothing stored" + (more ? "; red: more than that" : "") + "." + (far ? " An arrow head: the bar goes on." : ""), x2, y + 1, W2, { size: 11.5 }));
+}
+function dSmall(ctx, pal, D, P, L) {
+  const w = L.narrow ? 168 : N, X = L.pad, x2 = X + w + 12, S = D.size, k = [D.key, P.reads, P.lamp].join("|"); let y = L.top;
+  head(ctx, pal, L.narrow ? "No stored picture" : "Without a stored picture", X, y, w); head(ctx, pal, L.narrow ? "Stored: " + S + " × " + S : "Heights stored at " + S + " × " + S, x2, y, w); y += 19;
+  show(ctx, pal, lightImg(k, D.L0), X, y, w, w, true); show(ctx, pal, lightImg(k + "|" + D.pow + P.soft, D.L1), x2, y, w, w, true);
+  const px = (P.x + 0.5) * w / N, py = (P.y + 0.5) * w / N; for (const q of [X, x2]) { ctx.save(); ctx.beginPath(); ctx.rect(q, y, w, w); ctx.clip(); const a = q + px - 32 * w / N, b = 64 * w / N; seg(ctx, a, y + py, a + b, y + py, "#ffffff", 4); seg(ctx, a, y + py, a + b, y + py, "#1f5fb0", 2); ctx.restore(); ring(ctx, q + px, y + py, 5.5); }
+  pickAt(D, X, y, w, true);
+  // the stored picture itself
+  const m = L.narrow ? 96 : 122, x3 = L.narrow ? X : x2 + w + 14, y3 = L.narrow ? y + w + 9 : L.top, w3 = L.width - L.pad - x3, real = S <= m; let yy = L.narrow ? y3 : head(ctx, pal, "The stored picture", x3, y3, w3);
+  const sz = real ? S : m, img = paint(["h", D.key, S].join("|"), S, S, (x, q, o) => grey(D.store[o])); show(ctx, pal, img, x3, yy, sz, sz, !real);
+  const tx = L.narrow ? x3 + m + 14 : x3, tw = L.width - L.pad - tx; let ty = L.narrow ? yy - 2 : yy + sz + 5;
+  ty = para(ctx, pal, (L.narrow ? "The stored picture, " : "") + (real ? "at its real size" : "shown smaller"), tx, ty, tw) + 5;
+  T(ctx, num(S * S), tx, ty + 8, { size: 14, bold: true, color: pal.ink }); ty = para(ctx, pal, "heights are stored", tx, ty + 17, tw) + 5;
+  T(ctx, pct(D.off.many), tx, ty + 8, { size: 14, bold: true, color: D.off.many > 0.02 ? pal.bad : pal.ink }); ty = para(ctx, pal, L.narrow ? "of the pixels are clearly lighter or darker" : "of the pixels are clearly lighter or darker than on the left", tx, ty + 17, tw);
+  // the heights along the blue line
+  y = L.narrow ? Math.max(yy + m, ty) + 9 : y + w + 9; const W = L.width - 2 * X; y = head(ctx, pal, L.narrow ? "The heights along the blue line" : "The heights along the blue line, 64 pixels", X, y, L.narrow ? W : 280);
+  const h = 58, sx = i => X + (i + 0.5) * W / 64, sy = q => y + 4 + (h - 8) * (1 - q), n = L.narrow ? 0 : 1; box(ctx, X, y, W, h, pal.chip, pal.line, 1, 4);
+  const mm = S - 1, readAt = (a, b) => { if (!P.soft) return D.store[(Math.floor(b) & mm) * S + (Math.floor(a) & mm)]; const i = Math.floor(a - 0.5), j = Math.floor(b - 0.5), f = a - 0.5 - i, g = b - 0.5 - j, q = (c, d) => D.store[(d & mm) * S + (c & mm)]; return (q(i, j) * (1 - f) + q(i + 1, j) * f) * (1 - g) + (q(i, j + 1) * (1 - f) + q(i + 1, j + 1) * f) * g; };
+  const p0 = [], p1 = []; for (let i = 0; i < 64; i++) p0.push([sx(i), sy(D.exact[P.y * N + wrapTo(P.x - 32 + i, N)])]); for (let i = 0; i < 64 * 4; i++) p1.push([X + (i + 0.5) * W / 256, sy(readAt((P.x - 32 + (i + 0.5) / 4) * S / N, (P.y + 0.5) * S / N))]);
+  line(ctx, p0, pal.bg === PALETTES.dark.bg ? "#f0c36a" : "#8a5a08", 4.5); line(ctx, p1, pal.accent, 1.8);
+  const kx = L.narrow ? X : X + 300, ky = L.narrow ? y + h + 4 : y - 19, end = keyRow(ctx, pal, kx, ky, L.width - L.pad - kx, [[20, (x, q) => seg(ctx, x - 10, q, x + 10, q, pal.bg === PALETTES.dark.bg ? "#f0c36a" : "#8a5a08", 4.5), "worked out for each pixel"], [20, (x, q) => seg(ctx, x - 10, q, x + 10, q, pal.accent, 1.8), "read from the stored picture"]]);
+  return L.narrow ? end : y + h;
+}
+function dNumbers(ctx, pal, D, P, L) {
+  const e = D.e, w2 = L.narrow ? 150 : 200, w1 = L.narrow ? L.width - 2 * L.pad : 450, x1 = L.pad, x2 = L.width - L.pad - w2; let y = head(ctx, pal, P.outside ? "The program, with names for the tuned numbers" : "The program, with the numbers written in", x1, L.top, w1);
+  const lh = L.narrow ? 17 : 16, th = 10 * lh + 10; box(ctx, x1, y, w1, th, pal.chip, pal.line, 1, 6);
+  D.text.forEach((s, i) => { const fresh = P.change > 0 && !D.was.includes(s), yy = y + 5 + (i + 0.5) * lh; if (fresh) box(ctx, x1 + 3, yy - lh / 2 + 0.5, w1 - 6, lh - 1, pal.mark, null, 0, 3); T(ctx, s.replace(/ - /g, " − ").replace(/ \* /g, " × "), x1 + 9, yy, { size: 12.5, mono: true, bold: fresh, color: /^\S/.test(s) ? pal.muted : pal.ink, fit: w1 - 18 }); });
+  y += th + 8; const R = e.R, vals = [["far", FAR], ["grid", R.grid], ["seed", R.seed], ["strength", f2(R.strength)], ["grout", f2(R.grout)], ["rough", f2(R.rough)], ["lamp", R.lamp]], was = P.change ? D.S[P.change - 1].R : R, moved = k => k in was && was[k] !== R[k];
+  const parts = []; if (P.outside) vals.forEach(([k, v], i) => { parts.push([k + " ", { color: moved(k) ? pal.ink : pal.muted, bold: moved(k) }], [String(v) + (i < vals.length - 1 ? ", " : ""), { bold: true, color: moved(k) ? pal.accent : pal.ink }]); });
+  y = P.outside ? flow(ctx, pal, [["Handed in: ", { color: pal.muted }], ...parts], x1, y, w1, {}) : para(ctx, pal, "Nothing is handed in. Every number is a part of the text.", x1, y, w1);
+  // the floor of this moment
+  let y2 = L.narrow ? y + 8 : L.top; const xf = L.narrow ? L.pad : x2; if (!L.narrow) y2 = head(ctx, pal, P.change ? "The floor after " + plural(P.change, "change") : "The floor at the start", xf, y2, w2);
+  const fk = [P.seed, P.pattern, P.grid, "session", P.change].join("|"), Q = kept("SR|" + fk, () => sessionRecipe(D.base, P, R)), lg = kept("SL|" + fk, () => lightGrid(floorGrid(Q, N).h, N, Q.reads, Q.lamp, true)); show(ctx, pal, lightImg(fk, lg), xf, y2, w2, w2, true);
+  const nx = L.narrow ? xf + w2 + 14 : xf, nw = L.width - L.pad - nx; let ny = L.narrow ? y2 : y2 + w2 + 8;
+  if (L.narrow) ny = para(ctx, pal, P.change ? "The floor after " + plural(P.change, "change") : "The floor at the start", nx, ny, nw, { color: pal.ink }) + 6;
+  // the session
+  let ys = L.narrow ? y2 + w2 + 12 : y + 8; const W = L.width - 2 * L.pad;
+  const note = [["Change " + P.change + " of " + CHANGES + ": ", { bold: true, color: pal.accent }], [P.change ? e.say + "." : "nothing yet."]]; if (L.narrow) para(ctx, pal, P.change ? note : [["Nothing has been changed yet."]], nx, ny, nw, { color: pal.ink }); else ys = Math.max(ys, flow(ctx, pal, P.change ? note : [["Nothing has been changed yet."]], x1, ys - 6, w1, {}) + 6);
+  const cw = W / CHANGES, sq = Math.min(12, cw - 2);
+  [["Numbers written into the program", 0], ["Tuned numbers handed in from outside", 1]].forEach(([s, m]) => {
+    const on = (m === 1) === P.outside, yy = ys + 9; T(ctx, s, x1, yy, { size: 12.5, bold: on, color: on ? pal.ink : pal.muted, fit: W - wide(ctx, plural(e.sum[m], "new program"), 12.5, true) - 8 }); T(ctx, plural(e.sum[m], "new program"), x1 + W, yy, { size: 12.5, bold: true, color: on ? pal.accent : pal.muted, align: "right" });
+    for (let i = 1; i <= CHANGES; i++) { const cx = x1 + (i - 0.5) * cw, cy = ys + 27, past = i <= P.change, b = D.S[i].built[m]; ctx.save(); if (!past) ctx.globalAlpha = 0.32; if (b) box(ctx, cx - sq / 2, cy - sq / 2, sq, sq, on ? pal.accent : pal.frame, null, 0, 2); else disc(ctx, cx, cy, 2, pal.frame); ctx.restore(); if (i === P.change) shape(ctx, [[cx, cy + 9], [cx - 5, cy + 16], [cx + 5, cy + 16]], pal.ink); }
+    ys += 45;
+  });
+  D.hits = { x: x1, y: ys - 90, w: W, h: 90, cw };
+  return keyRow(ctx, pal, x1, ys, W, [[12, (x, yy) => box(ctx, x - 6, yy - 6, 12, 12, pal.accent, null, 0, 2), "the text changed: a new program"], [8, (x, yy) => disc(ctx, x, yy, 2.2, pal.frame), "only a number was sent"], ...(P.change && D.text.some(s => !D.was.includes(s)) ? [[16, (x, yy) => box(ctx, x - 8, yy - 6, 16, 12, pal.mark, pal.line, 1, 3), "the line that changed"]] : [])]);
+}
+const DRAW = [dTile, dNoise, dWarp, dProgram, dSlope, dCount, dStore, dSmall, dNumbers];
+const WIDE_H = 404;
+let picking = null, hits = null;       // where a click on the picture chooses the pixel (steps 1 to 6 and 8) or the change (step 9)
+function draw(canvas, P) {
+  const t1 = performance.now(), pal = palette(), L = P.narrow ? { narrow: true, width: 372, pad: 12, top: 28 } : { narrow: false, width: 700, pad: 14, top: 28 }, s = P.step, D = derive(P);
+  const name = "Floor “" + (P.seed.length > 20 ? P.seed.slice(0, 18).trim() + "…" : P.seed) + "”", px = ", pixel " + P.x + ", " + P.y, title = name + (s === Q_.STORE ? "" : s === Q_.NUMBERS ? ", a session of " + CHANGES + " changes" : px);
+  const go = ctx => {
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    T(ctx, title, L.pad, 13, { size: 12, bold: true, color: pal.muted, max: L.width - 2 * L.pad - 82 });
+    T(ctx, "step " + (s + 1) + " of " + N_STEPS, L.width - L.pad, 13, { size: 12, color: pal.muted, align: "right" });
+    return DRAW[s](ctx, pal, D, P, L);
+  };
+  canvas.width = L.width; canvas.height = P.narrow ? 1600 : WIDE_H;
+  const bottom = go(canvas.getContext("2d"));
+  if (P.narrow) { canvas.height = Math.ceil(clamp(bottom + 9, 200, 1600)); if (labels) labels.length = 0; go(canvas.getContext("2d")); }   // measured once, then drawn at its own height
+  picking = D.pick || null; hits = D.hits || null;
+  return { D, ms: performance.now() - t1, bottom };
+}
+
+// ---------------------------------------------------------------------------
+// The steps: short name, title, text, and one sentence for the caption of the embed
+// ---------------------------------------------------------------------------
+const placesWord = n => (n === 3 ? "three places" : n === 4 ? "four places" : "eight places");
+const STEPS = [
+  ["Tile", () => "Ask about one place, and get one answer",
+    (P, D) => "There is no picture of a floor here, only a small function. Give it a place, and it works out which tile lies there and how high the floor is, from the position alone. Any place can be asked on its own and in any order, so the dots appear in a random one. " + (P.inside ? "The panel beside the picture lists the numbers behind the ring's answer." : "Drag the ring to ask somewhere else."),
+    (P, D) => plural(D.asked, "place") + " asked" + (D.asked > 1 && D.asked < N * N ? ", in random order" : "") + "; drag the ring to ask elsewhere."],
+  ["Noise", P => (P.wrap ? "The noise repeats, because its grid wraps" : "A grid that doesn't wrap leaves a seam"),
+    (P, D) => "Noise is a second function of a place: random numbers on a grid, blended in between. Between the last column and the edge, a pixel needs the number of one column more than there are. " + (P.wrap ? "With wrapping, the function takes column 0 instead. So the right edge meets the left one, and copies of the floor can lie side by side without a seam." : "Without wrapping, that column gets a number of its own, and the next copy starts with another. Neighbouring pixels differ by " + small3(D.seam[0]) + " across an edge, against " + small3(D.seam[1]) + " elsewhere."),
+    P => (P.wrap ? "Column " + P.grid + " doesn't exist, so the noise takes column 0; untick it." : "Column " + P.grid + " gets a number of its own, and the edges no longer meet.")],
+  ["Warp", P => (P.amount ? "A warp moves the question, not the pixels" : "At strength 0, the warp asks at the same place"),
+    (P, D) => "Nothing is bent here: the warp first asks the noise at four places around the pixel, and takes the differences as a slope. Then it asks the tiles, once, at a place moved along that slope" + (P.amount ? ", here " + Math.hypot(D.dx, D.dy).toFixed(1) + " pixels away. Every pixel asks a little differently, so the edges come out uneven, as if the tiles had been cut by hand." : ". At strength 0 the place stays where it is and the edges stay straight, but the four questions are asked all the same."),
+    (P, D) => (P.inside ? "The second picture has plain tiles; only the places that are asked are " + (P.amount ? "bent." : "marked.") : "The ringed pixel shows what the tiles have " + (P.amount ? Math.hypot(D.dx, D.dy).toFixed(1) + " pixels away." : "at the same place."))],
+  ["Program", () => "Joined into one program, with no picture in between",
+    (P, D) => "The tool behind this page joins the code of all steps into one program for a single pixel. Here it has eight lines, and the values beside them belong to the ring; the last line, a step called Mix, adds some of the noise to the tiles. The size of the picture is chosen at the very end: at " + 2 ** P.size + " × " + 2 ** P.size + " the same program runs " + num(4 ** P.size) + " times.",
+    P => "The same eight lines run " + num(4 ** P.size) + " times for a picture of " + 2 ** P.size + " × " + 2 ** P.size + "."],
+  ["Slope", (P, D) => "A slope needs " + word(READS[P.reads]) + " heights for one pixel",
+    (P, D) => "To light the floor, a step called Slope has to know how it leans, and one height can't tell. So it asks for the height at " + placesWord(READS[P.reads]) + (READS[P.reads] === 3 ? ", the pixel's own and two beside it," : ", one pixel away on " + (READS[P.reads] === 8 ? "every side," : "four sides,")) + " and takes differences. The last step, Lamp, turns the slope into light. Each of these questions runs the whole program of step 4 again.",
+    (P, D) => "Every question about a height runs the whole program of step 4 again."],
+  ["Count", (P, D) => (D.q < D.all ? "After " + plural(D.q, "question") + ", the noise " + (D.sofar.noise ? "was asked " + times(D.sofar.noise) : "wasn't asked yet") : "One pixel asks the noise " + D.sofar.noise + " times"),
+    (P, D) => { const n = READS[P.reads]; return "Slope asks for " + n + " heights. For each of them, the warp asks the noise 4 times, and Mix asks it once more: " + n + " × (4 + 1) = " + D.run.runs.noise + " runs of the noise, and " + D.all + " questions in all, for one pixel. Along a chain the numbers multiply. Drag “Question” to follow them in the order in which the program asks."; },
+    (P, D) => { const n = READS[P.reads]; return n + " heights, each with 4 + 1 questions to the noise: along the chain they multiply."; }],
+  ["Store", (P, D) => (P.store ? (P.store === 6 ? "Pictures " : "A picture ") + PLACE_NAME[P.store] + (Math.abs(D.sum(D.w) / D.sum(D.W[0]) - 1) < 0.03 ? " saves no questions" : ": " + millions(D.sum(D.w)) + " questions, not " + millions(D.sum(D.W[0])).replace(" million", "")) : "Nothing stored: " + millions(D.sum(D.w)) + " questions for one picture"),
+    (P, D) => {
+      const w = D.w, n = READS[P.reads], none = D.sum(D.W[0]), t = D.sum(w), best = D.W.reduce((a, q, i) => (D.sum(q) < D.sum(D.W[a]) ? i : a), 0);
+      if (!P.store) return "One pixel asks " + total(w.last.runs) + " questions, and much of that is the same work again: the height that one pixel asks for on its right is the height of the next pixel. A stored picture, which the tool calls a buffer, saves such work. Choose where to put it" + (best ? "; of the places here, “" + PLACE_NAME[best] + "” needs the fewest questions." : ". With " + D.size + " × " + D.size + " stored pixels, each of the places costs more than it saves.");
+      const why = P.store === 6 ? "Now every step runs once for a stored pixel, but all " + w.pictures + " pictures have to be drawn and kept. " : P.store === 5 ? (D.size < N ? "Slope is asked only once for each pixel, so this saves only by being coarser than the finished picture. " : "Slope is asked only once for each pixel, so a picture behind it saves nothing. ") : P.store === 4 ? "Slope reads the stored heights " + n + " times, and the noise runs " + w.first[0][1].runs.noise + " times for a stored pixel, not " + D.W[0].last.runs.noise + " times for a finished one. " : P.store === 3 ? "The warp now runs once for a stored pixel, but Mix still asks the noise " + w.last.runs.noise + " times for a finished one. " : P.store === 2 ? "The tiles are read " + w.last.reads.tiles + " times, but the noise still runs " + w.last.runs.noise + " times for a finished pixel. " : "The noise runs only once for a stored pixel, but it is read " + w.last.reads.noise + " times for a finished one. ";
+      return "A stored picture, which the tool calls a buffer, is drawn first, and the steps after it only read it. " + why + "In all, that is " + (t < none ? some(none - t) + " fewer" : some(t - none) + " more") + " than without. " + (t < none ? (D.size < N ? (P.store === 5 ? "Step 8 shows what that does." : "But it is coarser than the finished picture; step 8 shows what that does.") : "The larger the stored picture, the less it saves.") : D.size > N ? "It is also larger than the finished picture." : "How much cheaper a read is than a run isn't measured here.");
+    },
+    (P, D) => { const none = D.sum(D.W[0]), t = D.sum(D.w); return P.store ? (P.store === 5 ? (D.size < N ? "Slope is asked only once, so this saves only by being coarser." : "Slope is asked only once, so this saves nothing.") : t < none ? "The noise runs " + times(D.w.first.reduce((a, q) => a + q[1].runs.noise, D.w.last.runs.noise)) + ", not " + times(D.W[0].last.runs.noise) + (D.size === N ? "; both pictures have the same size." : ", if both pictures have the same size.") : D.w.runs + D.w.reads >= none ? "At any size, this costs more questions than it saves." : "At this size, it costs more questions than it saves.") : "Choose a place for a stored picture, and compare the bars."; }],
+  ["Too small", (P, D) => (D.size < N ? "A stored picture of " + D.size + " × " + D.size + (P.soft ? " blurs the floor" : " breaks the floor into blocks") : D.size === N ? "Stored at the size of the finished picture, nothing is lost" : "Stored at " + D.size + " × " + D.size + ", only a few pixels change"),
+    (P, D) => "The program of step 4 answers for any place, but a stored picture has only its own pixels. " + (D.size < N ? "With " + D.size + " × " + D.size + " heights, one of them serves " + num((N / D.size) ** 2) + " finished pixels. " + (P.soft ? "Values in between are blended, so grout and edges are smeared out" : "Each finished pixel takes the nearest one, so blocks appear") + ", and " + pct(D.off.many) + " of all pixels are clearly lighter or darker. " : D.size === N ? "Here every finished pixel finds its own height, so both floors are the same. " : "With " + D.size + " × " + D.size + " heights, there are " + word((D.size / N) ** 2) + " for each finished pixel; the slope is measured closer to it, and " + pct(D.off.many) + " of all pixels are clearly lighter or darker, for " + word((D.size / N) ** 2) + " times the work. ") + "Sizes are powers of two, so each step up means four times as many pixels.",
+    (P, D) => (D.size === N ? "Every finished pixel finds its own height; drag the size down." : pct(D.off.many) + " of the pixels are clearly lighter or darker than without a store.")],
+  ["Numbers", (P, D) => (P.change ? plural(P.change, "change") + ", " + plural(D.e.sum[P.outside ? 1 : 0], "new program") : P.outside ? "Tuned numbers are handed in from outside" : "The numbers are written into the program"),
+    (P, D) => "Before a graphics card can run a program, the program has to be built from its text. " + (P.outside ? "Here the text holds only names for the numbers that people tune, and the values are handed in when it runs. A slider or a new seed then needs a new picture, but no new program; a choice from a list, or a new wire, still changes the text." : "Here each number is part of the text, so every value that a slider passes on its way needs a new program.") + (P.change ? " After " + plural(P.change, "change") + " of this session, that makes " + plural(D.e.sum[0], "new program") + " with the numbers written in and " + num(D.e.sum[1]) + " with the tuned ones handed in." : " Drag “Change” to go through a session of tuning."),
+    (P, D) => (P.change ? num(D.e.sum[0]) + " with numbers written in, " + num(D.e.sum[1]) + " with them handed in; every change needs a new picture." : "Drag “Change” to go through a session of tuning.")],
+];
+
+// ---------------------------------------------------------------------------
+// Side panel: legend and inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 44; c.height = 44; c.style.width = "22px"; c.style.height = "22px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2);
+  draw_(ctx, pal);
+  li.append(c, el("span", text));
+  return li;
+}
+const css = c => "rgb(" + c.map(Math.round).join(",") + ")";
+const LEG = {
+  ring: [c => { box(c, 0, 0, 22, 22, "#9a9184"); ring(c, 11, 11, 6.5); }, "The chosen pixel"],
+  pale: [c => box(c, 3, 3, 16, 16, css(PALE[0]), "#857d70", 1), "Pale tile"], dark: [c => box(c, 3, 3, 16, 16, css(DARK[1]), "#857d70", 1), "Dark tile"], grout: [c => box(c, 3, 3, 16, 16, css(GROUT), "#857d70", 1), "Grout, height 0"],
+  edge: [c => { box(c, 0, 0, 22, 22, "#d9ccb2"); seg(c, 4, 11, 17, 11, "#b3261e", 2.5); dot(c, 17, 11, 2.6, "#b3261e"); }, "The way to the nearest edge"],
+  low: [(c, p) => { box(c, 1, 5, 10, 12, css(grey(0)), p.frame, 1); box(c, 11, 5, 10, 12, css(grey(1)), p.frame, 1); }, "Dark grey is low, light grey is high"],
+  row: [c => { box(c, 0, 0, 22, 22, "#9a9184"); seg(c, 1, 11, 21, 11, "#ffffff", 3); seg(c, 1, 11, 21, 11, "#1f5fb0", 1.6); }, "The row of pixels shown as a curve"],
+  col: [(c, p) => dot(c, 11, 11, 5, p.accent), "A column that the pixel asks for"], colNo: [(c, p) => dot(c, 11, 11, 3.4, p.muted), "Another column"],
+  meet: [(c, p) => shape(c, [[11, 16], [5, 6], [17, 6]], p.good), "The edges meet here"], gap: [(c, p) => shape(c, [[11, 16], [5, 6], [17, 6]], p.bad), "The edges don't meet here"],
+  noiseAt: [c => dot(c, 11, 11, 5, "#1d5f9e"), "The noise is asked here"], moved: [c => arrow(c, 3, 11, 20, 11, "#b3261e", 2.6, { r: 9 }), "From the pixel to where the tiles are asked"],
+  frame: [c => { box(c, 0, 0, 22, 22, "#9a9184"); box(c, 3, 3, 16, 16, null, "#ffffff", 3.5); box(c, 3, 3, 16, 16, null, "#14181d", 1.5); }, "The part that is shown enlarged"],
+  bent: [c => { box(c, 0, 0, 22, 22, "#d9ccb2"); line(c, [[1, 8], [8, 6], [15, 10], [21, 8]], "#b3261e", 1.4); line(c, [[8, 1], [10, 8], [7, 15], [9, 21]], "#b3261e", 1.4); }, "Where every 16th row and column of pixels asks"],
+  asked: [c => { box(c, 0, 0, 22, 22, "#9a9184"); box(c, 3, 3, 16, 16, null, "#ffffff", 3.5); box(c, 3, 3, 16, 16, null, "#1f5fb0", 1.8); }, "A pixel whose height is asked for"],
+  lampS: [c => disc(c, 11, 11, 6, "#f5c542", "#8a5a08", 1.3), "The lamp, and the way of its light"],
+  nDot: [(c, p) => disc(c, 11, 11, 3.6, p.node.noise), "A question to the noise"], tDot: [(c, p) => box(c, 7, 7, 8, 8, null, p.node.tiles, 1.8), "A question to the tiles"], now: [(c, p) => disc(c, 11, 11, 7, null, p.accent, 2.4), "The question chosen below"],
+  lit: [(c, p) => arrow(c, 11, 2, 11, 20, p.accent, 3, { r: 8 }), "The way from the pixel to that question"],
+  store: [(c, p) => storeIcon(c, 11, 11, 7.5, p.accent, p.bg), "A stored picture"], ran: [(c, p) => box(c, 1, 6, 20, 10, p.frame), "Steps run for finished pixels"], drew: [(c, p) => hatch(c, 1, 6, 20, 10, p.accent), "Steps run to draw the stored picture"], read: [(c, p) => box(c, 1, 6, 20, 10, p.read, p.frame, 1), "Reads from a stored picture"],
+  exact: [(c, p) => seg(c, 1, 11, 21, 11, p.bg === PALETTES.dark.bg ? "#f0c36a" : "#8a5a08", 4.5), "Heights worked out for each pixel"], got: [(c, p) => seg(c, 1, 11, 21, 11, p.accent, 1.8), "Heights read from the stored picture"],
+  built: [(c, p) => box(c, 5, 5, 12, 12, p.accent, null, 0, 2), "The text changed: a new program"], sent: [(c, p) => disc(c, 11, 11, 2.4, p.frame), "Only a number was sent"], fresh: [(c, p) => box(c, 1, 5, 20, 12, p.mark, p.line, 1, 3), "The line that changed last"],
+};
+const LEGENDS = [["ring", "pale", "dark", "grout", "edge"], ["ring", "low", "row", "col", "colNo", "meet"], ["ring", "frame", "noiseAt", "moved"], ["ring", "low"], ["ring", "asked", "low", "lampS"], ["nDot", "tDot", "now", "lit"], ["store", "ran", "drew", "read"], ["ring", "low", "exact", "got"], ["built", "sent", "fresh"]];
+function renderSide(D) {
+  const side = $("side"), P = state, s = P.step, Q = D.Q; side.textContent = "";
+  side.append(el("h3", "Legend"));
+  const ul = el("ul", null, "legend"), list = s === Q_.WARP && P.inside ? ["ring", "bent"] : s === Q_.NOISE && !P.wrap ? LEGENDS[s].map(k => (k === "meet" ? "gap" : k)) : LEGENDS[s];
+  list.forEach(k => ul.append(legendItem(LEG[k][0], LEG[k][1]))); side.append(ul);
+  const p = t => side.append(el("p", t));
+  if (!P.inside) { p("Tick “Show the inside” for the numbers behind this step."); return; }
+  side.append(el("h3", "Inside"));
+  if (s === Q_.TILE) {
+    p("Place " + f3(D.u) + ", " + f3(D.v) + ": tile " + (D.tile.a + 1) + " of row " + (D.tile.b + 1) + ", counted from the top left" + (P.pattern === 0 ? (D.tile.k ? ", among the small dark ones" : ", among the big ones") : "") + ".");
+    p("Distance to the edge " + f3(D.tile.d) + ", less the grout " + f2(Q.grout) + ", divided by the bevel " + f2(BEVEL) + ": " + f2((D.tile.d - Q.grout) / BEVEL) + ". Cut to 0 to 1 and smoothed, that gives the height " + f2(D.tile.h) + ".");
+    p("The colour is one of three pale or three dark ones, by a lot from the tile's number and the seed. It isn't used after step 3.");
+  } else if (s === Q_.NOISE) {
+    Q.T.layers.forEach((l, k) => p("Layer " + (k + 1) + ": " + l.g + " × " + l.g + " random numbers, counted " + (k ? "1/" + 2 ** k : "in full") + "."));
+    p("At the ring: " + f3((P.wrap ? noiseAt : noiseLoose)(Q.T, D.u, D.v)) + ". Inside the texture, " + (P.wrap ? "only the last column and the last row would change without wrapping." : "only the last column and the last row differ from the noise that wraps."));
+  } else if (s === Q_.WARP) {
+    D.four.forEach((q, i) => p("Noise " + (FAR * N).toFixed(1) + " pixels " + ["to the right", "to the left", "below", "above"][i] + ": " + f3(q.value) + "."));
+    p("The tiles are asked at " + f3(D.tileAt.u) + ", " + f3(D.tileAt.v) + " and answer " + f3(D.tileAt.value) + ". The pixel itself lies at " + f3(D.u) + ", " + f3(D.v) + ".");
+  } else if (s === Q_.PROGRAM) {
+    p("Questions for one height: " + total(D.run.runs) + ". Mix 1, Warp " + D.run.runs.warp + ", Tiles " + D.run.runs.tiles + ", Noise " + D.run.runs.noise + ".");
+    p("For " + num(4 ** P.size) + " pixels: " + num(4 ** P.size * total(D.run.runs)) + ".");
+    p("The ring is asked at the middle of its own pixel of 256, whatever the size of the picture. The value beside the last line therefore stays the same when you change the size.");
+  } else if (s === Q_.SLOPE) {
+    p("Heights in the order of the questions: " + D.hs.map(f3).join(", ") + ".");
+    p("Rise over the whole texture: " + D.slope.map(q => q.toFixed(1).replace("-", "−")).join(" across, ") + " down. Light " + f3(D.light) + "; flat ground has " + f2(HIGH) + ".");
+    p("Questions for this pixel: " + total(D.run.runs) + ", of which " + D.run.runs.noise + " go to the noise.");
+  } else if (s === Q_.COUNT) {
+    p("One round of Slope, question by question:"); const L = D.run.log; let i = 2; for (; i < L.length && !(L[i].name === "mix" && i > 2); i++) p((i + 1) + ". " + NAME[L[i].by] + " asks " + NAME[L[i].name] + ": " + (L[i].value === undefined ? "" : f3(L[i].value)));
+    p("The same follows for each of the other places: " + READS[P.reads] + " rounds of " + (i - 2) + " questions, and 2 before them.");
+  } else if (s === Q_.STORE) {
+    D.W.forEach((q, i) => p(cap(PLACE_NAME[i]) + ": " + num(q.draw + q.drawReads) + " to draw stored pictures, " + num(q.runs) + " runs and " + num(q.reads) + " reads for the finished one; the noise runs " + num(q.noise) + " times."));
+    p("The finished picture has " + N + " × " + N + " pixels.");
+  } else if (s === Q_.SMALL) {
+    p("Mean difference in light: " + (D.off.mean > 0 && D.off.mean < 0.001 ? "less than 0.001" : f3(D.off.mean)) + " of about 1. Pixels that differ by more than 0.1: " + num(Math.round(D.off.many * N * N)) + " of " + num(N * N) + ".");
+    p("The slope reads one stored pixel away, which is " + (N / D.size >= 1 ? plural(N / D.size, "finished pixel") : "half a finished pixel") + ". The tool does the same: one setting gives both the size of the buffer and that distance.");
+  } else {
+    const from = Math.max(1, P.change - 11); p(P.change ? "The changes up to here:" : "Nothing has been changed yet."); if (from > 1) p("(" + plural(from - 1, "earlier change") + ")");
+    for (let i = from; i <= P.change; i++) p(i + ". " + D.S[i].say + (D.S[i].built[1] ? " (a new program either way)" : ""));
+  }
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+const SLIDERS = { x: [0, 255], y: [0, 255], pts: [0, 8], grid: [2, 8], amount: [0, 15], size: [3, 8], lamp: [0, 23], q: [1, 66], buf: [4, 10], small: [4, 9], change: [0, CHANGES] };
+const SELECTS = { pattern: [0, 2], reads: [0, 2], store: [0, 6] };
+const TICKS = ["wrap", "soft", "outside", "inside"];
+const KEYS_ = { ...SLIDERS, ...SELECTS };
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? Math.round(clamp(n, lo, hi)) : DEFAULTS[k]; };
+  const flag = k => (q.get(k) === "1" ? true : q.get(k) === "0" ? false : DEFAULTS[k]);
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = N_STEPS - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, N_STEPS), b = clamp(parseInt(m[2], 10), 1, N_STEPS);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(numq("step", 1, N_STEPS) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  for (const k of Object.keys(KEYS_)) state[k] = numq(k, ...KEYS_[k]);
+  for (const k of TICKS) state[k] = flag(k);
+}
+// Only what differs from the defaults goes into the address, after the seed and the step.
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1 });
+  for (const k of Object.keys(KEYS_)) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]);
+  for (const k of TICKS) if (state[k] !== DEFAULTS[k]) q.set(k, state[k] ? 1 : 0);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function goTo(step) { if (step === state.step) return; state.step = step; update(); }
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = el("button", (i + 1) + ". " + short);
+    b.type = "button"; b.dataset.step = i;
+    b.addEventListener("click", () => goTo(i));
+    box_.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["pts", "pattern"], ["wrap", "grid"], ["amount", "inside"], ["size", "amount"], ["reads", "lamp"], ["q", "reads"], ["store", "buf"], ["small", "soft"], ["change", "outside"]];
+const CREDIT = "Material Maker<span class=\"yr\">, 2026</span>";
+const LAY = { order: [], placed: -1 };
+const holder = id => $(id).closest("label, .ctl");
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT;
+  credit.textContent = "";
+  credit.append("After ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 4.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncCaption(D) {
+  if (!state.embed) return;
+  const cap_ = $("ccap"), t = STEPS[state.step][1](state, D);
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + t + (/[?.]$/.test(t) ? "" : ".")), " " + STEPS[state.step][3](state, D));
+}
+function syncLayout() {
+  if (!state.embed) return;
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(holder);
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryFor = "";
+function drawGallery() {                         // eight more floors, drawn small
+  const box_ = $("gallery"), key = [state.seed, state.pattern, state.grid, state.amount, state.lamp].join("|");
+  if (key === galleryFor) return;
+  galleryFor = key; box_.textContent = "";
+  for (let i = 1; i <= 8; i++) {
+    const name = state.seed.slice(0, 36) + "-" + i, b = el("button"), cv = el("canvas"), base = hashString(name), Q = { ...recipe(base, { ...state, reads: 0 }), T: noiseTable(noiseBase(base), state.grid) }, F = floorGrid(Q, N, false), l = lightGrid(F.h, N, 8, Q.lamp, true);
+    cv.width = cv.height = N; const g = cv.getContext("2d"), d = g.createImageData(N, N); for (let o = 0; o < N * N; o++) { const c = clay(l[o]); d.data[4 * o] = c[0]; d.data[4 * o + 1] = c[1]; d.data[4 * o + 2] = c[2]; d.data[4 * o + 3] = 255; } g.putImageData(d, 0, 0);
+    b.type = "button"; b.setAttribute("aria-label", "Open floor " + name); b.append(cv, el("span", "“" + name + "”"));
+    b.addEventListener("click", () => { setSeed(name); window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); });
+    box_.appendChild(b);
+  }
+}
+function setSeed(text) { state.seed = text; update(); }
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+const show_ = {                                // what stands beside a slider
+  pts: v => num(4 ** v), grid: v => String(v), amount: v => (v * 0.02).toFixed(2), size: v => String(2 ** v), lamp: v => v * 15 + "°", q: v => String(v), buf: v => String(2 ** v), small: v => String(2 ** v), change: v => String(v), x: v => String(v), y: v => String(v),
+};
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const s = state.step, { D, ms, bottom } = draw(view, state), title_ = STEPS[s][1](state, D);
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + N_STEPS + ": " + title_;
+  $("stepText").textContent = STEPS[s][2](state, D);
+  renderSide(D);
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncCaption(D);
+  view.setAttribute("aria-label", STEPS[s][3](state, D) + " " + [
+    "A square floor that appears from single dots, beside one enlarged tile and a table of numbers",
+    "Four copies of a grey noise, beside a curve that runs across the edge between two copies",
+    "A floor with uneven tiles, beside the plain tiles with an arrow from the pixel to the place that is asked",
+    "The heights of the floor in grey, beside a program of eight lines with a value for each",
+    "The floor in the light of a lamp, beside the heights of the pixels around the chosen one",
+    "Dots where one pixel asks its questions, beside a chain of six steps with counts",
+    "A chain of six steps with counts, beside bars for seven ways to store a picture",
+    "Two floors in the light of a lamp, without and with a stored picture, above two curves of heights",
+    "The text of the program, beside the floor, above a session of changes with a mark for each new program",
+  ][s] + ". Step " + (s + 1) + ": " + title_);
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  $("q").max = s === Q_.COUNT ? D.all : 66;       // step 6 has as many questions as the slope needs
+  for (const k of Object.keys(SLIDERS)) { const v = k === "q" && s === Q_.COUNT ? D.q : state[k]; $(k).value = v; $(k + "Out").textContent = show_[k](v); }
+  for (const k of Object.keys(SELECTS)) $(k).value = String(state[k]);
+  for (const k of TICKS) $(k).checked = state[k];
+  view.style.cursor = picking || hits ? "pointer" : "";
+  $("budget").textContent = "Floor “" + state.seed + "” · pattern" + (s === Q_.NUMBERS ? " at the start: " : ": ") + PATTERNS[state.pattern] + " · finished picture: " + N + " × " + N;
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 150);
+  window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: ++renderCount, bottom, ms };
+}
+
+function bind() {
+  const go = d => goTo(clamp(state.step + d, state.lo, state.hi));
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  $("reroll").addEventListener("click", () => {
+    // A new seed name. Only this choice isn't seeded.
+    const words = ["amber", "birch", "cobalt", "dune", "ember", "fjord", "garnet", "harbor", "indigo", "juniper", "kelp", "lumen", "maple", "nectar", "onyx", "pebble", "quartz", "raven", "sable", "tundra"];
+    const r = crypto.getRandomValues(new Uint32Array(2));
+    setSeed(words[r[0] % words.length] + "-" + (r[1] % 1000));
+  });
+  $("seed").addEventListener("change", e => { setSeed(e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  for (const id of Object.keys(SLIDERS)) $(id).addEventListener("input", e => { state[id] = clamp(parseInt(e.target.value, 10), ...SLIDERS[id]); update(); });
+  for (const id of Object.keys(SELECTS)) $(id).addEventListener("change", e => { state[id] = clamp(parseInt(e.target.value, 10) || 0, ...SELECTS[id]); update(); });
+  for (const id of TICKS) $(id).addEventListener("change", e => { state[id] = e.target.checked; update(); });
+  // The picture: a click or a drag moves the ring; in step 9 a click chooses a change. On a touch screen only a tap counts, so that the page can still be scrolled.
+  const spot = e => { const r = view.getBoundingClientRect(), f = view.width / r.width; return [(e.clientX - r.left) * f, (e.clientY - r.top) * f]; };
+  const choose = (e, dragging) => {
+    const [x, y] = spot(e);
+    if (picking) {
+      const a = (x - picking.x) / picking.w, b = (y - picking.y) / picking.h; if (!dragging && (a < 0 || a >= 1 || b < 0 || b >= 1)) return false;
+      const [px, py] = picking.at(clamp(a, 0, 0.9999), clamp(b, 0, 0.9999)); state.x = wrapTo(px, N); state.y = wrapTo(py, N); update(); return picking.drag;
+    }
+    if (hits && x >= hits.x && x < hits.x + hits.w && y >= hits.y && y < hits.y + hits.h) { state.change = clamp(Math.floor((x - hits.x) / hits.cw) + 1, 1, CHANGES); update(); }
+    return false;
+  };
+  let dragging = false;
+  view.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse" || e.button !== 0) return; dragging = choose(e, false); if (dragging) { view.setPointerCapture(e.pointerId); e.preventDefault(); } });
+  view.addEventListener("pointermove", e => { if (dragging) choose(e, true); });
+  for (const n of ["pointerup", "pointercancel"]) view.addEventListener(n, () => { dragging = false; });
+  view.addEventListener("click", e => { if (e.pointerType !== "mouse") choose(e, false); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this floor"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select") || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
