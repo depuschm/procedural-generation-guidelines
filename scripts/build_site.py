@@ -122,6 +122,8 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "puzzlescript": "lucide/braces",
+    "gvgai": "lucide/gamepad",
     "super-meat-boy-forever": "lucide/shuffle",
     "killer-instinct": "lucide/ghost",
     "portal-2": "lucide/audio-lines",
