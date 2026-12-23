@@ -62,6 +62,14 @@ The terrain in Joshua Tippetts' cube-world article is constructive and implicit:
 
 </div>
 
+**Moving the work offline.** The choice between online and offline can change late. The rooms of [Returnal](../examples/returnal/README.md) overlapped so often that some seeds gave no layout after two minutes. Housemarque kept the generator but ran it in the studio, stored 1,000 or more layouts for every case the game can ask for, and let the console only pick one ([Watson, 2022](https://media.gdcvault.com/GDC+2022/Speaker+Slides/Never+The+Same_Watson_Ethan.pdf)). The demo does this for a salt mine, and shows the price: a store to fill and to ship, and players who may get the same mine:
+
+<div class="demo" data-demo="stored-layouts" data-step="8" data-steps="7-9" markdown>
+
+[Interactive demo: layouts made before the game, steps 7 to 9](../demos/stored-layouts.html#step=8&steps=7-9)
+
+</div>
+
 ### How good it is: properties and measures
 
 The textbook lists five properties that a generator may need, in different amounts for different games ([chapter 1, section 1.5](https://www.pcgbook.com/chapter01.pdf)). Compton adds that variety only counts when players can see it ([So you want to build a generator…](https://galaxykate0.tumblr.com/post/139774965871/so-you-want-to-build-a-generator)), and Smith and Whitehead show how to measure what a generator tends to make ([expressive range](https://dl.acm.org/doi/pdf/10.1145/1814256.1814260)).
