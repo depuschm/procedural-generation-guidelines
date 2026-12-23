@@ -160,7 +160,7 @@ The website turns the block into the live demo when the reader scrolls to it. A 
 1. Copy [`specific/_template/`](specific/_template/README.md) to `specific/<content-type>/` (lower-case, hyphenated).
 2. Fill in `README.md`, and set a new, unique rule prefix in its first line. Split into more files only when the README gets long, keeping the prefix so the rule IDs don't change.
 3. Add it to [specific/README.md](specific/README.md), under its layer of the pyramid, and to the table in the root [README.md](README.md).
-4. Give it a sidebar icon for the website in `NAV_ICONS` in [scripts/build_site.py](scripts/build_site.py).
+4. Give it a sidebar icon for the website in `NAV_ICONS` in [scripts/site_extras.py](scripts/site_extras.py).
 
 **An example** (`examples/`):
 
@@ -185,7 +185,7 @@ claude plugin validate .                               # plugin and marketplace 
 zizmor .                                               # workflows are secure (https://docs.zizmor.sh/)
 ```
 
-`check_citations.py`, `verify_sources.py`, the shared link settings and most CI checks are used by several guidelines repositories. They live in [guidelines-tooling](https://github.com/depuschm/guidelines-tooling). The two scripts download its newest version into `tooling/`, which git ignores, and update it before each use. For lychee and the website, do that yourself first with `python3 scripts/shared.py`. To change something shared, change it in that repository. This repository's own settings are in [`guidelines.toml`](guidelines.toml).
+`check_citations.py`, `rank.py`, `verify_sources.py`, `build_site.py`, the shared settings of the link check and the website, and most CI checks are used by several guidelines repositories. They live in [guidelines-tooling](https://github.com/depuschm/guidelines-tooling). The scripts download its newest version into `tooling/`, which git ignores, and update it before each use. For lychee and before `pip install`, do that yourself with `python3 scripts/shared.py`. To change something shared, change it in that repository. This repository's own settings are in [`guidelines.toml`](guidelines.toml). The website's icons, demos and examples are in [scripts/site_extras.py](scripts/site_extras.py), and its name and logo in [`zensical.toml`](zensical.toml).
 
 To preview the website, install the generator once and build or serve it:
 
