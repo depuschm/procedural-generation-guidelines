@@ -64,6 +64,14 @@ In the next demo, each candidate room, layout and rule set is checked on its own
 
 </div>
 
+**Judging without play.** If a game's goals are written as statements that are true or false, some of its nature can be counted before anyone plays. [XLand](../../examples/xland/README.md) lists all combinations of the statements. The share in which nobody is rewarded says how hard the reward is to find, and the share in which only some are rewarded says how much the players compete ([Open Ended Learning Team, 2021](https://arxiv.org/abs/2107.12808)). The count knows nothing of the world, so it can't tell whether a goal can be reached at all.
+
+<div class="demo" data-demo="a-game-to-order" data-step="4" data-steps="1-5" markdown>
+
+[Interactive demo: a game to order, steps 1 to 5](../../demos/a-game-to-order.html#step=4&steps=1-5)
+
+</div>
+
 **Meaning.** Abstract rules mean something to a player only through how they are shown: a capture is a piece taken off the board ([PCG book, chapter 6](https://www.pcgbook.com/chapter06.pdf)). Nelson and Mateas generate micro-games from a verb and a noun. Asked for "shoot" and "pheasant", their generator made a game in which the player shoots a duck, its closest sprite, and another in which the player is the duck and dodges bullets ([Nelson and Mateas, 2007](https://www.kmjn.org/publications/Automated_AIIA07.pdf)). Game-O-Matic, made for journalists, turns each verb in a map such as "police arrests occupier" into mechanics that can show it, then adds scored recipes for winning, losing and layout, and patches for conflicts between them ([Treanor et al.](https://www.pcgworkshop.com/archive/treanor2012gameomatic.pdf)). Gemini makes a game's rules together with their possible readings and keeps the games that fit a stated intent. When 76 students played its games, they agreed with it on the rules 82.1% of the time but chose the intended meaning in only 43.4% of answers; the authors conclude that abstract games need some framing, such as a theme ([Osborn et al., 2019](https://cdn.aaai.org/ojs/5225/5225-52-8323-1-10-20190920.pdf)).
 
 <div class="demo" data-demo="concept-map-games" data-step="6" data-steps="4-12" markdown>

@@ -94,6 +94,14 @@ The demo below fills the addresses of a hand-drawn floor plan with rooms in the 
 
 </div>
 
+**A house on uneven ground.** A building needs a flat floor, and the land rarely has one. The entries of the [GDMC](../../examples/gdmc/README.md) contest show three answers: look for even ground first, choose the floor height from the heights below the house and at its door, and build an edge that leads back to the land around it ([Skwarski, 2018](https://gendesignmc.wikidot.com/wiki:2018-settlement-generation-results), [Merge Conflict report](https://github.com/Merge-Conflict-Leiden/GDMC-2026/blob/72218b813c83434d7fd53b92dd55f638cdf5cd63/docs/technical-report.pdf)).
+
+<div class="demo" data-demo="a-house-that-fits-its-hill" data-step="7" data-steps="6-8" markdown>
+
+[Interactive demo: a house that fits its hill, steps 6 to 8](../../demos/a-house-that-fits-its-hill.html#step=7&steps=6-8)
+
+</div>
+
 **Buildings from photos.** A town can also follow a real one. For [Microsoft Flight Simulator](../../examples/microsoft-flight-simulator/README.md), outlines, roof kinds and colours come from images taken from above. Region, height and size then decide which types of building are likely, and a shape grammar builds the chosen one, with random choices that start from the building's position on the globe ([Hollosi et al.](https://s3.amazonaws.com/amz.xcdsystem.com/44ECEE4F-033C-295C-BAE73278B7F9CA1D_abstract_File16562/PaperUpload_22454_0620085101.pdf)). The demo does this for a small invented town, with a wrong number of storeys in the data and two machines that must build the same houses:
 
 <div class="demo" data-demo="town-from-photo" data-step="5" data-steps="2-7" markdown>
@@ -115,6 +123,14 @@ The demo below fills the addresses of a hand-drawn floor plan with rooms in the 
 <div class="demo" data-demo="townscaper-grid" data-step="3" data-steps="1-8" markdown>
 
 [Interactive demo: an organic grid of quads, as in Townscaper, steps 1 to 8](../../demos/townscaper-grid.html#step=3&steps=1-8)
+
+</div>
+
+**Towns that grow by themselves.** A city can also be simulated instead of drawn. In [SimCity](../../examples/simcity/README.md) the player marks plots, and the game decides what stands there. It adds one demand for the whole city to one value for the place, read from coarse maps of pollution, land value and distance to the centre. The sum only shifts the odds of a random draw, so plots that look alike grow at different times ([s_zone.c](https://github.com/SimHacker/micropolis/blob/c1ba672d6d9afbba50658fbc33da7f2d59ad0d29/micropolis-activity/src/sim/s_zone.c), [s_scan.c](https://github.com/SimHacker/micropolis/blob/c1ba672d6d9afbba50658fbc33da7f2d59ad0d29/micropolis-activity/src/sim/s_scan.c)).
+
+<div class="demo" data-demo="a-town-from-layers" data-step="7" data-steps="6-9" markdown>
+
+[Interactive demo: a tent town from layers, steps 6 to 9](../../demos/a-town-from-layers.html#step=7&steps=6-9)
 
 </div>
 
@@ -216,6 +232,7 @@ The demo below fills the addresses of a hand-drawn floor plan with rooms in the 
 | [ProcTHOR](../../examples/procthor/README.md) | Interiors only, one floor: a hand-written tree of rooms, an outline cut from a rectangle, rooms grown on a grid group by group with the best of 100 plans kept, doors between rooms that the tree joins, then furniture by free rectangles (Developer: paper of 2022; source code, December 2022) | [Deitke et al., 2022](https://arxiv.org/abs/2206.06994), [floorplan_generation.py](https://github.com/allenai/procthor/blob/53d5bd4c8c96a699e6a615dc390abb670cc9d353/procthor/generation/floorplan_generation.py) |
 | [SimCity](../../examples/simcity/README.md) (Maxis, 1989) | Puts up and tears down the buildings on zones that the player marks: a demand for the whole city plus a local score from land value and pollution sets the odds, and land value minus pollution picks the look; roads are laid by the player (Developer, source code of the Unix version) | [s_zone.c](https://github.com/SimHacker/micropolis/blob/c1ba672d6d9afbba50658fbc33da7f2d59ad0d29/micropolis-activity/src/sim/s_zone.c), [s_scan.c](https://github.com/SimHacker/micropolis/blob/c1ba672d6d9afbba50658fbc33da7f2d59ad0d29/micropolis-activity/src/sim/s_scan.c) |
 | [GDMC](../../examples/gdmc/README.md) | A contest for settlements on unknown Minecraft land. The winner of 2018 places buildings one at a time, with even ground before layout; that of 2022 lets agents plan the town in memory; that of 2026 cuts the land into districts and lays roads in three layers that get cheaper with use (Developer: papers, reports and descriptions of 2018 to 2026) | [GDMC, 2018 results](https://gendesignmc.wikidot.com/wiki:2018-settlement-generation-results), [van der Staaij et al., 2023](https://arxiv.org/abs/2309.10871), [Merge Conflict report](https://github.com/Merge-Conflict-Leiden/GDMC-2026/blob/72218b813c83434d7fd53b92dd55f638cdf5cd63/docs/technical-report.pdf) |
+| [Sir, You Are Being Hunted](../../examples/sir-you-are-being-hunted/README.md) | Turns some cells of a large enough size into villages, narrows the cells between two villages into a road, and lines the roads inside a village with houses spaced by their known size, with gardens behind them and a name that isn't repeated on the island (Developer, alpha of 2013; interview, 2020) | [Betts and Carey, Unite Nordic 2013](https://www.youtube.com/watch?v=GYYuhuarTA0), [Betts, interview, 2020](https://www.youtube.com/watch?v=OVeAbf_1H0U) |
 
 ## Tutorials and further reading
 

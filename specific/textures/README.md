@@ -119,6 +119,14 @@ A texture's recipe can also be bred. Sims wrote each image as an expression of X
 
 </div>
 
+[Picbreeder](../../examples/picbreeder/README.md) bred small networks instead of expressions. For every spot, a network gets the position, the distance from the centre and a constant 1, and passes them through a few simple functions. A bell curve can make both halves alike, and a wave makes a pattern repeat ([Woolley and Stanley, 2011](https://groups.csail.mit.edu/EVO-DesignOpt/gecco2011Proceedings/proceedings/p957.pdf), [Kumar et al., 2025](https://arxiv.org/abs/2505.11581)).
+
+<div class="demo" data-demo="a-picture-from-four-numbers" data-step="8" data-steps="1-8" markdown>
+
+[Interactive demo: a picture from four numbers, steps 1 to 8](../../demos/a-picture-from-four-numbers.html#step=8&steps=1-8)
+
+</div>
+
 Pixel sprites are small enough to generate cell by cell. Dave Bollinger's method, as ported to JavaScript, starts from a hand-made mask that marks each cell as always empty, always outline, or a random choice, fills the random cells, mirrors the result and draws an outline around the body ([zfedoran, pixel-sprite-generator](https://github.com/zfedoran/pixel-sprite-generator)). Sprator instead runs a cellular automaton on 4 × 8 cells of noise, then mirrors and outlines it ([Sprator](https://github.com/yurkth/sprator)).
 
 ## Techniques
