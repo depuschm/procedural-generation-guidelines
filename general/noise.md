@@ -64,6 +64,14 @@ Octaves finer than a pixel can't be drawn, and keeping them makes the picture al
 
 </div>
 
+Several layers don't need several noises. Crafter, a small survival game for AI research, reads one 3D noise for all its layers and gives each layer its own whole number as the third coordinate ([worldgen.py](https://github.com/danijar/crafter/blob/e04542a2159f1aad3d4c5ad52e8185717380ee3a/crafter/worldgen.py)). The demo shows how alike two flat slices of a 3D noise are as the gap between them grows. The measurements are for the demo's own noise.
+
+<div class="demo" data-demo="one-noise-many-layers" data-step="2" data-steps="1-2" markdown>
+
+[Interactive demo: one noise, seven layers, steps 1 to 2](../demos/one-noise-many-layers.html#step=2&steps=1-2)
+
+</div>
+
 Noise doesn't have to be a height. In a flow field, a grid of angles laid over a picture, each noise value becomes an angle, and a curve is drawn by reading the angle under it, taking a small step that way, and reading again. Because the noise is continuous, the curves bend smoothly and don't cross; rounding the angles to a few directions gives sharp bends instead. Tyler Hobbs, who uses flow fields in much of his generative art, finds Perlin noise overdone for this and recommends inventing other ways to set the angles ([Hobbs, Flow Fields](https://www.tylerxhobbs.com/words/flow-fields)).
 
 <div class="demo" data-demo="flow-fields" data-step="4" data-steps="3-7" markdown>

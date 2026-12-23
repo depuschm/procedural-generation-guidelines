@@ -71,6 +71,14 @@ All of them are readings of the one noise from step 2. "Depth" is the third coor
 | 7 | 3, with one axis doubled and the other divided by 5 | Tunnels, in two directions | Above 0.4 | Developer (source code, version 1.8.3) | [worldgen.py](https://github.com/danijar/crafter/blob/e04542a2159f1aad3d4c5ad52e8185717380ee3a/crafter/worldgen.py) |
 | 8 | 3 | The ragged edge of the start | No threshold of its own | Developer (source code, version 1.8.3) | [worldgen.py](https://github.com/danijar/crafter/blob/e04542a2159f1aad3d4c5ad52e8185717380ee3a/crafter/worldgen.py) |
 
+The demo makes a small nature reserve in the same way: seven slices of one noise, a calm start by the gate, an order of questions, and a rare orchid that is sometimes missing. The map, the noise and the counts are its own; the limits and weights are Crafter's ([worldgen.py](https://github.com/danijar/crafter/blob/e04542a2159f1aad3d4c5ad52e8185717380ee3a/crafter/worldgen.py)).
+
+<div class="demo" data-demo="one-noise-many-layers" data-step="9" data-steps="1-10" markdown>
+
+[Interactive demo: one noise, seven layers, steps 1 to 10](../../demos/one-noise-many-layers.html#step=9&steps=1-10)
+
+</div>
+
 ### The goals for creatures
 
 One line of step 13 each. "Light" is the daylight from step 12, and results are cut down to whole numbers.
