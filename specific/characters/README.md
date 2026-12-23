@@ -160,7 +160,7 @@ The demo shows three of these rules on leaves in place of faces: sliders that pu
 
 ## Tools and libraries
 
-- `6` [Tracery](https://github.com/galaxykate/tracery) (Kate Compton, Apache-2.0, JavaScript): a text grammar library whose saved choices keep a character's name the same through a text; replace its random source with a seeded one, as [`GRAM-7`](../../general/grammars.md#GRAM-7) explains.
+- `6` [Tracery](https://github.com/galaxykate/tracery) (Kate Compton, Apache-2.0, JavaScript): a text grammar library whose saved choices keep a character's name the same through a text; give it a seeded random source, as [`GRAM-7`](../../general/grammars.md#GRAM-7) explains.
 - `5` [Ensemble](https://github.com/ensemble-engine/ensemble) (BSD-4-Clause, JavaScript): the successor of Comme il Faut, a library of rules for socially aware characters, with a desktop tool for writing their schema, rules, characters, history and actions.
 - `5` [generative_agents](https://github.com/joonspk-research/generative_agents) (Apache-2.0, Python): the code of Park et al.'s generative agents and their town; it needs an OpenAI API key, and its README warns that running many agents can be costly.
 - `4` [talktown](https://github.com/james-owen-ryan/talktown) (James Ryan, MIT, Python): the source of the Talk of the Town simulation engine, with modules for people, personalities, relationships and minds; the README says nothing more than "A simulation engine."

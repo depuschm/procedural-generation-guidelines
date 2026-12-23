@@ -122,6 +122,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "tracery": "lucide/text-quote",
     "wavefunctioncollapse": "lucide/layout-grid",
     "markovjunior": "lucide/replace",
     "danmokou": "lucide/sigma",

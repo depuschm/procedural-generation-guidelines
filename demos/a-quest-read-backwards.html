@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A quest, read backwards: a text adventure’s quest searched from its last action, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { font: inherit; padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  @media (max-width: 560px) {   /* all steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; padding: 3px 4px; }
+    .embed .ccap { min-height: 4.35em; }   /* room for three lines, so that the controls stay in place */
+  }
+  @media (max-width: 380px) {   /* the same row in the frame of the site on a phone, 343 px wide */
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .cnav { padding-left: 5px; padding-right: 5px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 1px; }
+    .embed .cnav .btn { min-width: 28px; padding: 3px 2px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 2.6em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .side p + h3, .side .legend + h3 { margin-top: 14px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  .ckey .hold, .controls .hold { display: flex; gap: 6px; align-items: center; min-width: 0; }
+  .controls .hold { flex-wrap: wrap; font-size: .88rem; color: var(--muted); }
+  .ckey .hold { flex: 1 1 380px; font-size: .84rem; color: var(--muted); min-height: 34px; }
+  .hold select { flex: 1 1 150px; width: 0; min-width: 0; }
+  .hold .btn { white-space: nowrap; }
+  .steps button { font-variant-numeric: tabular-nums; }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>A quest, read backwards</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    How do you make a quest that can always be finished? You could write one and then test it. <a href="https://arxiv.org/abs/1806.11532">TextWorld</a>, Microsoft Research’s maker of small text adventures, does it the other way round: it begins with the last action, asks what had to be true before it, and works its way back to the start, inventing keys and boxes as it goes.
+    This page does the same in an invented pottery, with crates, keys, clay, a wheel, glaze and kilns.
+    <strong>Nothing here comes from a game that TextWorld made.</strong>
+    Click through the steps, follow the search, then play the quest, and find out what the promise doesn’t cover.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="432" role="img" aria-label="A rule card with what an action needs, takes away and adds"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this state</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed of the building and the quest (any text)</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label><span class="lx">Rooms in the building</span><span class="ls">Rooms</span> <output id="roomsOut"></output>
+      <input type="range" id="rooms" min="4" max="8" step="1" aria-label="Rooms in the building">
+    </label>
+    <label><span class="lx">Length of the quest, in actions</span><span class="ls">Length</span> <output id="lenOut"></output>
+      <input type="range" id="len" min="2" max="10" step="1" aria-label="Length of the quest, in actions">
+    </label>
+    <label><span class="lx">The last action of the quest</span><span class="ls">Last action</span>
+      <select id="end" aria-label="The last action of the quest"></select>
+    </label>
+    <label><span class="lx">Action of the small scene (step 1)</span><span class="ls">Action</span> <output id="cardOut"></output>
+      <input type="range" id="card" min="1" max="10" step="1" aria-label="Action of the small scene">
+    </label>
+    <label><span class="lx">Steps of the walker (step 2)</span><span class="ls">Walk</span> <output id="walkOut"></output>
+      <input type="range" id="walk" min="0" max="20" step="1" aria-label="Steps of the walker">
+    </label>
+    <label><span class="lx">Take a room out (step 2)</span><span class="ls">Without</span> <output id="goneOut"></output>
+      <input type="range" id="gone" min="1" max="8" step="1" aria-label="Take a room out">
+    </label>
+    <label><span class="lx">Which action is being looked for (step 4)</span><span class="ls">Look for</span> <output id="gapOut"></output>
+      <input type="range" id="gap" min="1" max="9" step="1" aria-label="Which action is being looked for">
+    </label>
+    <label><span class="lx">Which pair of quests (step 5)</span><span class="ls">Pair</span> <output id="pairOut"></output>
+      <input type="range" id="pair" min="1" max="200" step="1" aria-label="Which pair of quests">
+    </label>
+    <label><span class="lx">Moment of the search (step 6)</span><span class="ls">Moment</span> <output id="momentOut"></output>
+      <input type="range" id="moment" min="1" max="50" step="1" aria-label="Moment of the search">
+    </label>
+    <label><span class="lx">Actions played so far (step 7)</span><span class="ls">Played</span> <output id="atOut"></output>
+      <input type="range" id="at" min="0" max="10" step="1" aria-label="Actions played so far">
+    </label>
+    <label><span class="lx">Things in the building, with those of the quest (steps 8 and 9)</span><span class="ls">Things</span> <output id="thingsOut"></output>
+      <input type="range" id="things" min="4" max="14" step="1" aria-label="Things in the building">
+    </label>
+    <label class="check"><input type="checkbox" id="repair"> <span class="lx">Give every locked door a key (steps 8 and 9, this page’s own repair)</span><span class="ls">A key for every door</span></label>
+    <div class="hold"><span class="lx">What you do next (step 9)</span>
+      <select id="todo" aria-label="What you do next"></select><button class="btn" id="doit" type="button">Do it</button><button class="btn" id="undo" type="button">Back</button>
+    </div>
+    <label><span class="lx">Follow the quest this far (step 9)</span><span class="ls">Follow</span> <output id="followOut"></output>
+      <input type="range" id="follow" min="0" max="10" step="1" aria-label="Follow the quest this far">
+    </label>
+    <label class="check"><input type="checkbox" id="hide"> <span class="lx">Hide what each action would lead to (step 9)</span><span class="ls">Hide the marks</span></label>
+    <label><span class="lx">New things the search may invent (step 10)</span><span class="ls">May invent</span>
+      <select id="cap" aria-label="New things the search may invent"></select>
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the facts, lists and counts behind the picture)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>Why it can always be won.</strong> Every action was added in front of a state in which the rest already worked. So the search never has to test a finished quest: the start is simply the place where it stopped. The paper behind TextWorld calls a game valid “if it is possible to reach the end goal from the initial state”. Checked once with this page’s code: 9,000 searches for quests of 2 to 10 actions, half of them without the test of step 5, found 8,995 quests. Played from the start, every one of them ended with the winning facts.
+  </div>
+  <div class="note" data-full-only>
+    <strong>What that doesn’t promise.</strong> It doesn’t promise the shortest way: the paper itself says that the way “does not have to be optimal or unique”. It doesn’t promise a key for every lock, or that every room can be entered. A door that the map draws as locked can’t be on the quest’s way here, because the search may not say that it was open, so it gets a key only if the quest ends with locking it. And it doesn’t promise that the player can’t spoil the quest.
+    The repository’s page on <a href="../examples/textworld/">TextWorld</a> has the evidence for each step, and the page on <a href="../specific/quests/">quests</a> has the rules.
+  </div>
+
+  <h2 data-full-only>Eight more quests</h2>
+  <p class="lede" data-full-only>For each seed, the building after the quest was made: where you start, where you win, and the way to win it. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    After <a href="https://github.com/microsoft/TextWorld/blob/2e28905245d3ece9a891b5a23b893ed1634b5b33/textworld/generator/chaining.py" target="_blank" rel="noopener">TextWorld</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="a-quest-read-backwards.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Sources:
+      <a href="https://arxiv.org/abs/1806.11532">Côté and others, TextWorld: A Learning Environment for Text-based Games</a> (2018, Developer), for facts and rules that take facts away and add them, the backward search, the test that an action depends on the one before it, no return to an earlier state, and new things on the way.
+      TextWorld’s source code of December 2026 (commit 2e28905, Developer):
+      <a href="https://github.com/microsoft/TextWorld/blob/2e28905245d3ece9a891b5a23b893ed1634b5b33/textworld/generator/chaining.py">chaining.py</a>, for the order of the tests, the exception for walking and for opening doors, and the shuffled search that goes deep first;
+      <a href="https://github.com/microsoft/TextWorld/blob/2e28905245d3ece9a891b5a23b893ed1634b5b33/textworld/generator/graph_networks.py">graph_networks.py</a>, for the walk and the doors between bottlenecks;
+      <a href="https://github.com/microsoft/TextWorld/blob/2e28905245d3ece9a891b5a23b893ed1634b5b33/textworld/generator/__init__.py">__init__.py</a>, for the size of the grid, no new rooms or doors, no quest that ends with walking, and other things up to a wanted number;
+      <a href="https://github.com/microsoft/TextWorld/blob/2e28905245d3ece9a891b5a23b893ed1634b5b33/textworld/generator/world.py">world.py</a>, for where the other things go and which locks get a key;
+      <a href="https://github.com/microsoft/TextWorld/blob/2e28905245d3ece9a891b5a23b893ed1634b5b33/textworld/generator/game.py">game.py</a>, for the facts that win.
+      Everything here is written anew from reading them, without any of their code, rules files or word lists. This page has no connection with the authors.
+    </p>
+    <p>
+      What is this page’s own:
+      <strong>The pottery</strong> and its cards. TextWorld’s house has boxes, tables, food and keys; its one action without a way back is eating. Shaping, glazing, firing and heating are inventions of this page, and a real potter may do them in another order.
+      <strong>Limits</strong>: a room holds three big things at most, two of them crates, and no second wheel or kiln. TextWorld has no such limit, so its search can always put a key into one more locked box.
+      <strong>One line only</strong>: when TextWorld’s search is stuck, it first tries to add a branch to the quest. Here it only steps back, and a quest is a single line of actions, as the paper describes it.
+      <strong>The last action</strong> is firing unless you choose another. TextWorld draws it among everything but walking and looking around, which is “any” in the menu here.
+      <strong>The number of new things</strong> as a limit in step 10, the repair in step 8, the marks and the check for lost games in step 9, and every count. TextWorld follows a player with a tree of actions; this page searches for a way to win from every position.
+      <strong>The sizes</strong>: 4 to 8 rooms, so that the grid is always 3 × 3 as the source’s formula gives it. The end lies in the room where the walker began; TextWorld takes the first room of its own list.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page’s address, so a copied link reproduces this exact picture.
+      See also the sibling demos <a href="goal-planner.html">A plan from goals and actions</a>, which searches backwards in a finished world and invents nothing, <a href="backwards-keys.html">Keys hidden backwards</a>, <a href="key-levels.html">Locks and keys that always work</a> and <a href="quest-generator.html">Quests that grow from a reason</a>.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// The building, the rule cards, the backward search and the checks. The plan follows TextWorld's paper and source code, read and
+// then written anew for this page. The pottery, its rules and every count are this page's own. No Math.random anywhere.
+// ---------------------------------------------------------------------------
+// @logic
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+function hashString(s) {               // FNV-1a, 32 bit, with a last stir so that names that differ in one digit land far apart
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  h ^= h >>> 16; h = Math.imul(h, 0x45d9f3b); h ^= h >>> 16;
+  return h >>> 0;
+}
+function dice(text) {                  // a row of numbers from 0 up to 1 that depends only on the text
+  let a = hashString(text);
+  return () => { a = a + 0x6d2b79f5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+const pickOf = (list, r) => list[Math.floor(r() * list.length)];
+function shuffled(list, r) { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+// A state is one row of numbers: where you are, how each door is, and three numbers for each thing (its place, its condition, the lock it fits).
+// A fact is one of these numbers with its value, so "the key is in crate A" is [place of the key, crate A].
+const HAND = 20, INSIDE = 30, DOORLOCK = 60;                    // places: 0 to 7 a room, 20 your hands, 30 + i inside crate i. Locks: 30 + i or 60 + d
+const OPEN = 1, SHUT = 2, LOCKED = 3, COLD = 4, HOT = 5, LUMP = 6, BOWL = 7, GLAZED = 8, DONE = 9, BARE = 10, FULL = 11, EMPTY = 12;
+const FIXED = { crate: 1, wheel: 1, kiln: 1 };
+const SIDE = 3, YOU = 0, NEW = -1;
+const ROOM_NAMES = ["Loft", "Yard", "Cellar", "Porch", "Long Room", "Office", "Old Wing", "Annex", "Passage", "Attic", "Court", "Back Room"];
+
+// ----- The building: a random walk on a grid of 3 x 3 places, and a door wherever two bottlenecks touch
+function inPieces(n, edges, out) {     // the pieces that are left when room "out" is gone (-1: none)
+  const piece = Array(n).fill(-1); let k = 0;
+  for (let i = 0; i < n; i++) if (i !== out && piece[i] < 0) {
+    const todo = [i]; piece[i] = k;
+    while (todo.length) { const a = todo.pop(); for (const e of edges) { const b = e.a === a ? e.b : e.b === a ? e.a : -1; if (b >= 0 && b !== out && piece[b] < 0) { piece[b] = k; todo.push(b); } } }
+    k++;
+  }
+  return { piece, k };
+}
+function buildingOf(seed, n) {
+  const r = dice("rooms|" + seed + "|" + n), names = shuffled(ROOM_NAMES, r).slice(0, n);
+  let x = Math.floor(r() * (SIDE - 1)), y = Math.floor(r() * (SIDE - 1));               // the walk never starts in the last row or column, as in the source
+  const at = new Map([[y * SIDE + x, 0]]), pos = [[x, y]], edges = [], walk = [0];
+  while (pos.length < n) {
+    const next = [[x, y + 1], [x - 1, y], [x, y - 1], [x + 1, y]].filter(([a, b]) => a >= 0 && b >= 0 && a < SIDE && b < SIDE), here = at.get(y * SIDE + x);
+    [x, y] = pickOf(next, r);
+    if (!at.has(y * SIDE + x)) { at.set(y * SIDE + x, pos.length); pos.push([x, y]); }
+    const there = at.get(y * SIDE + x); walk.push(there);
+    if (!edges.some(e => e.a === here && e.b === there || e.a === there && e.b === here)) edges.push({ a: Math.min(here, there), b: Math.max(here, there), door: -1 });
+  }
+  const neck = pos.map((_, i) => inPieces(n, edges, i).k > 1), doors = [];
+  for (const e of edges) if (neck[e.a] && neck[e.b]) { e.door = doors.length; doors.push({ a: e.a, b: e.b, is: pickOf([OPEN, SHUT, LOCKED], r) }); }
+  const next = pos.map((_, i) => edges.filter(e => e.a === i || e.b === i).map(e => ({ to: e.a === i ? e.b : e.a, door: e.door })));
+  return { seed, n, names, pos, edges, walk, neck, doors, next, nd: doors.length };
+}
+const doorVar = d => 1 + d, placeVar = (B, i) => 1 + B.nd + 3 * i, isVar = (B, i) => 2 + B.nd + 3 * i, fitsVar = (B, i) => 3 + B.nd + 3 * i;
+const emptyState = B => [0, ...B.doors.map(d => d.is)];
+
+// ----- The rule cards. Each gives a list of [number, before, after]; a fact with the same value before and after is needed but kept.
+const RULES = {
+  walk: (B, a) => [[YOU, a.from, a.r], ...(a.door >= 0 ? [[doorVar(a.door), OPEN, OPEN]] : [])],
+  pick: (B, a) => [[YOU, a.r, a.r], [placeVar(B, a.x), a.r, HAND]],
+  put: (B, a) => [[YOU, a.r, a.r], [placeVar(B, a.x), HAND, a.r]],
+  out: (B, a) => [[YOU, a.r, a.r], [placeVar(B, a.c), a.r, a.r], [isVar(B, a.c), OPEN, OPEN], [placeVar(B, a.x), INSIDE + a.c, HAND]],
+  into: (B, a) => [[YOU, a.r, a.r], [placeVar(B, a.c), a.r, a.r], [isVar(B, a.c), OPEN, OPEN], [placeVar(B, a.x), HAND, INSIDE + a.c]],
+  open: (B, a) => [[YOU, a.r, a.r], [placeVar(B, a.c), a.r, a.r], [isVar(B, a.c), SHUT, OPEN]],
+  shut: (B, a) => [[YOU, a.r, a.r], [placeVar(B, a.c), a.r, a.r], [isVar(B, a.c), OPEN, SHUT]],
+  unlock: (B, a) => [[YOU, a.r, a.r], [placeVar(B, a.c), a.r, a.r], [placeVar(B, a.k), HAND, HAND], [fitsVar(B, a.k), INSIDE + a.c, INSIDE + a.c], [isVar(B, a.c), LOCKED, SHUT]],
+  lock: (B, a) => [[YOU, a.r, a.r], [placeVar(B, a.c), a.r, a.r], [placeVar(B, a.k), HAND, HAND], [fitsVar(B, a.k), INSIDE + a.c, INSIDE + a.c], [isVar(B, a.c), SHUT, LOCKED]],
+  dopen: (B, a) => [[YOU, a.r, a.r], [doorVar(a.d), SHUT, OPEN]],
+  dshut: (B, a) => [[YOU, a.r, a.r], [doorVar(a.d), OPEN, SHUT]],
+  dunlock: (B, a) => [[YOU, a.r, a.r], [placeVar(B, a.k), HAND, HAND], [fitsVar(B, a.k), DOORLOCK + a.d, DOORLOCK + a.d], [doorVar(a.d), LOCKED, SHUT]],
+  dlock: (B, a) => [[YOU, a.r, a.r], [placeVar(B, a.k), HAND, HAND], [fitsVar(B, a.k), DOORLOCK + a.d, DOORLOCK + a.d], [doorVar(a.d), SHUT, LOCKED]],
+  heat: (B, a) => [[YOU, a.r, a.r], [placeVar(B, a.n), a.r, a.r], [isVar(B, a.n), COLD, HOT]],
+  cool: (B, a) => [[YOU, a.r, a.r], [placeVar(B, a.n), a.r, a.r], [isVar(B, a.n), HOT, COLD]],
+  shape: (B, a) => [[YOU, a.r, a.r], [placeVar(B, a.w), a.r, a.r], [placeVar(B, a.x), HAND, HAND], [isVar(B, a.x), LUMP, BOWL]],
+  glaze: (B, a) => [[placeVar(B, a.x), HAND, HAND], [placeVar(B, a.j), HAND, HAND], [isVar(B, a.x), BOWL, GLAZED], [isVar(B, a.j), FULL, EMPTY]],
+  fire: (B, a) => [[YOU, a.r, a.r], [placeVar(B, a.n), a.r, a.r], [isVar(B, a.n), HOT, HOT], [isVar(B, a.x), GLAZED, DONE], [placeVar(B, a.x), HAND, a.r]],
+  bare: (B, a) => [[YOU, a.r, a.r], [placeVar(B, a.n), a.r, a.r], [isVar(B, a.n), HOT, HOT], [isVar(B, a.x), BOWL, BARE], [placeVar(B, a.x), HAND, a.r]],
+};
+const FINAL = { shape: 1, glaze: 1, fire: 1, bare: 1 };           // the rules that no other rule undoes
+function make(B, rule, a) { a.rule = rule; a.ch = RULES[rule](B, a); return a; }
+const can = (S, a) => a.ch.every(([v, from]) => S[v] === from);
+function after(S, a) { const T = S.slice(); for (const [v, , to] of a.ch) T[v] = to; return T; }
+
+// ----- Everything that can be done in a state (forwards)
+function possible(B, kinds, S) {
+  const r = S[YOU], out = [], P = i => S[placeVar(B, i)], Q = i => S[isVar(B, i)], add = (rule, a) => out.push(make(B, rule, a)), hand = [], here = [], n = kinds.length;
+  for (const e of B.next[r]) if (e.door < 0 || S[doorVar(e.door)] === OPEN) add("walk", { from: r, r: e.to, door: e.door });
+  for (let i = 0; i < n; i++) if (P(i) === HAND) hand.push(i); else if (P(i) === r) here.push(i);
+  for (const e of B.next[r]) if (e.door >= 0) {
+    const d = e.door, q = S[doorVar(d)], k = hand.find(i => kinds[i] === "key" && S[fitsVar(B, i)] === DOORLOCK + d);
+    if (q === SHUT) add("dopen", { r, d }); if (q === OPEN) add("dshut", { r, d });
+    if (k != null && q === LOCKED) add("dunlock", { r, d, k }); if (k != null && q === SHUT) add("dlock", { r, d, k });
+  }
+  for (const c of here) if (kinds[c] === "crate") {
+    const q = Q(c), k = hand.find(i => kinds[i] === "key" && S[fitsVar(B, i)] === INSIDE + c);
+    if (q === SHUT) add("open", { r, c }); if (k != null && q === LOCKED) add("unlock", { r, c, k });
+    if (q === OPEN) for (let i = 0; i < n; i++) if (P(i) === INSIDE + c) add("out", { r, c, x: i });
+    if (q === OPEN) add("shut", { r, c }); if (k != null && q === SHUT) add("lock", { r, c, k });
+  }
+  for (const i of here) if (!FIXED[kinds[i]]) add("pick", { r, x: i });
+  for (const i of here) if (kinds[i] === "kiln") add(Q(i) === COLD ? "heat" : "cool", { r, n: i });
+  for (const x of hand) if (kinds[x] === "clay") {
+    if (Q(x) === LUMP) for (const w of here) if (kinds[w] === "wheel") add("shape", { r, x, w });
+    if (Q(x) === BOWL) for (const j of hand) if (kinds[j] === "jar" && Q(j) === FULL) add("glaze", { r, x, j });
+    if (Q(x) === BOWL || Q(x) === GLAZED) for (const k of here) if (kinds[k] === "kiln" && Q(k) === HOT) add(Q(x) === BOWL ? "bare" : "fire", { r, x, n: k });
+  }
+  for (const c of here) if (kinds[c] === "crate" && Q(c) === OPEN) for (const x of hand) add("into", { r, c, x });
+  for (const x of hand) add("put", { r, x });
+  return out;
+}
+
+// ----- The search, from the last action backwards
+const ENDS = { fire: ["fire"], glaze: ["glaze"], shape: ["shape"], out: ["out"], lock: ["lock"], any: null };
+// Everything that could have been the action before, with known things and with new ones (-1). The end room is where you are now.
+function candidates(B, kinds, S) {
+  const r = S[YOU], out = [], of = (...k) => { const l = []; kinds.forEach((q, i) => { if (k.includes(q)) l.push(i); }); l.push(NEW); return l; }, add = (rule, a) => { a.rule = rule; a.r = r; out.push(a); };
+  const loose = of("thing", "key", "clay", "jar"), crates = of("crate"), keys = of("key"), kilns = of("kiln"), wheels = of("wheel"), clays = of("clay"), jars = of("jar");
+  for (const e of B.next[r]) add("walk", { from: e.to, door: e.door });
+  for (const x of loose) { add("pick", { x }); add("put", { x }); for (const c of crates) { add("out", { x, c }); add("into", { x, c }); } }
+  for (const c of crates) { add("open", { c }); add("shut", { c }); for (const k of keys) { add("unlock", { c, k }); add("lock", { c, k }); } }
+  for (const e of B.next[r]) if (e.door >= 0) { const d = e.door; add("dopen", { d }); add("dshut", { d }); for (const k of keys) { add("dunlock", { d, k }); add("dlock", { d, k }); } }
+  for (const n of kilns) { add("heat", { n }); add("cool", { n }); for (const x of clays) { add("fire", { x, n }); add("bare", { x, n }); } }
+  for (const x of clays) { for (const w of wheels) add("shape", { x, w }); for (const j of jars) add("glaze", { x, j }); }
+  return out;
+}
+const SLOT = { c: "crate", k: "key", n: "kiln", w: "wheel", j: "jar" };
+function invent(kinds, a) {            // give each new thing (-1) a number of its own
+  let list = kinds; const made = [];
+  for (const q of ["x", "c", "k", "n", "w", "j"]) if (a[q] === NEW) {
+    if (list === kinds) list = kinds.slice();
+    a[q] = list.length; made.push(list.length);
+    list.push(q === "x" ? (a.rule === "shape" || a.rule === "glaze" || a.rule === "fire" || a.rule === "bare" ? "clay" : "thing") : SLOT[q]);
+  }
+  return { kinds: list, made };
+}
+const ROOM_FOR = 3, CRATES = 2;        // big things in one room: at most three, two of them crates, one wheel, one kiln
+function crowded(B, kinds, S) {
+  const n = Array(B.n).fill(0), c = n.slice(), w = n.slice(), k = n.slice();
+  for (let i = 0; i < kinds.length; i++) if (FIXED[kinds[i]]) { const r = S[placeVar(B, i)]; n[r]++; if (kinds[i] === "crate") c[r]++; else if (kinds[i] === "wheel") w[r]++; else k[r]++; if (n[r] > ROOM_FOR || c[r] > CRATES || w[r] > 1 || k[r] > 1) return true; }
+  return false;
+}
+// One candidate, tested in the order of the source. "node" is the state after it, with the actions that already follow.
+//   useless: it adds nothing that the next action (walking aside) needs     known: it would need another fact about things that are already there
+//   limit: a rule of the world would be broken     loop: the state has been there before     full: no more things may be invented
+const TOUCHES = { walk: "", pick: "x", put: "x", out: "x", into: "x", open: "c", shut: "c", unlock: "c", lock: "c", dopen: "d", dshut: "d", dunlock: "d", dlock: "d", heat: "n", cool: "n", shape: "x", glaze: "xj", fire: "x", bare: "x" };      // what each card changes
+const USELESS = { why: "useless" };
+function weigh(B, node, a0, o, quick) {
+  if (quick && o.test && node.a) { const q = TOUCHES[a0.rule]; if (q && a0[q[0]] === NEW && (q.length === 1 || a0[q[1]] === NEW)) return USELESS; }      // it changes only new things, which the next action can't need
+  const a = a0, { kinds, made } = invent(node.kinds, a); make(B, a.rule, a);      // each candidate is weighed only once, so it can be filled in
+  const res = { a, kinds, made, why: "" };
+  if (o.cap && kinds.length > o.cap) { res.why = "full"; return res; }
+  if (o.test && node.a && a.rule !== "walk") {
+    let next = node; if (a.rule !== "dopen") while (next.a && next.a.rule === "walk") next = next.up;
+    if (next.a && !a.ch.some(([v, from, to]) => from !== to && next.a.ch.some(([u, need]) => u === v && need === to))) { res.why = "useless"; return res; }
+  }
+  const S = node.S, first = placeVar(B, node.kinds.length); let limit = false;       // numbers from "first" on belong to new things
+  for (const [v, , to] of a.ch) if (S[v] !== undefined && S[v] !== to) {
+    const place = v > B.nd && (v - 1 - B.nd) % 3 !== 1, i = place && to >= INSIDE && to < DOORLOCK ? to - INSIDE : -1;
+    if (i >= node.kinds.length) { limit = true; res.sort = (v - 1 - B.nd) % 3 === 2 ? "locks" : "places"; res.v = v; } else { res.why = "known"; res.v = v; return res; }
+  }
+  if (!limit) for (const [v, , to] of a.ch) if (v >= first && (v - 1 - B.nd) % 3 === 2) for (let i = 0; i < node.kinds.length; i++) if (S[fitsVar(B, i)] === to) { limit = true; res.sort = "keys"; }       // a second key for one lock
+  if (limit) { res.why = "limit"; return res; }
+  const T = S.slice(); for (const [v, from] of a.ch) T[v] = from;
+  if (made.some(i => FIXED[kinds[i]]) && crowded(B, kinds, T)) { res.why = "limit"; res.sort = "space"; return res; }
+  let U = after(T, a);                 // play it forwards again: does the state come back later on?
+  for (let q = node; q.a; q = q.up) { U = after(U, q.a); if (same(U, T)) { res.why = "loop"; return res; } }
+  res.S = T; return res;
+}
+function same(a, b) { const n = Math.max(a.length, b.length); for (let i = 0; i < n; i++) if (a[i] !== b[i]) return false; return true; }
+function search(B, o) {                // o: len, end, test, cap, seed, trace, budget
+  const r = dice("quest|" + o.seed), root = { S: emptyState(B), kinds: [], a: null, up: null, len: 0, no: 0 }, stack = [], trace = [{ node: root, kind: "go" }];
+  const list = node => { let l = candidates(B, node.kinds, node.S); if (!node.a) l = l.filter(a => (ENDS[o.end] ? ENDS[o.end].includes(a.rule) : a.rule !== "walk")); return l; };
+  stack.push({ node: root, list: list(root), i: 0 }); let nodes = 0, backs = 0, tries = 0;
+  const budget = o.budget || 20000;
+  while (stack.length) {
+    const top = stack[stack.length - 1]; let found = null;
+    while (!found && top.i < top.list.length) {      // the list is shuffled one draw at a time
+      const l = top.list, i = top.i++, j = i + Math.floor(r() * (l.length - i)), c = l[j]; l[j] = l[i]; tries++;
+      const q = weigh(B, top.node, c, o, true); if (!q.why) found = q;
+    }
+    if (!found) { stack.pop(); if (stack.length) { backs++; if (o.trace) trace.push({ node: top.node, kind: "back", to: stack[stack.length - 1].node }); } continue; }
+    const node = { S: found.S, kinds: found.kinds, a: found.a, up: top.node, len: top.node.len + 1, made: found.made, no: ++nodes };
+    if (o.trace) trace.push({ node, kind: "go" });
+    if (node.len === o.len) return finish(B, node, { nodes, backs, tries, trace });
+    if (nodes >= budget) return { ok: false, tired: true, nodes, backs, tries, trace };
+    stack.push({ node, list: list(node), i: 0 });
+  }
+  return { ok: false, nodes, backs, tries, trace };
+}
+function finish(B, node, more) {
+  const acts = [], states = [node.S], kinds = node.kinds;
+  for (let q = node; q.a; q = q.up) { acts.push(q.a); states.push(after(states[states.length - 1], q.a)); }
+  const last = acts[acts.length - 1];
+  return { ok: true, acts, states, kinds, start: node.S, node, goal: last.ch.map(([v, , to]) => [v, to]), ...more };
+}
+const won = (S, goal) => goal.every(([v, to]) => S[v] === to);
+
+// ----- What can still be reached. Every rule but shaping, glazing and firing can be undone, so a grown-up visitor can open and take
+// everything that is in reach; only the conditions of the clay and the jars have to be tried out one after the other.
+function reach(B, kinds, S) {
+  const rooms = new Set([S[YOU]]), hand = new Set(), opened = new Set(), doors = new Set(), key = l => [...hand].some(i => kinds[i] === "key" && S[fitsVar(B, i)] === l);
+  for (let more = true; more;) {
+    more = false;
+    for (const r of [...rooms]) for (const e of B.next[r]) if (!rooms.has(e.to) && (e.door < 0 || S[doorVar(e.door)] !== LOCKED || key(DOORLOCK + e.door))) { rooms.add(e.to); more = true; }
+    for (let i = 0; i < kinds.length; i++) {
+      const p = S[placeVar(B, i)];
+      if (kinds[i] === "crate") { if (!opened.has(i) && rooms.has(p) && (S[isVar(B, i)] !== LOCKED || key(INSIDE + i))) { opened.add(i); more = true; } }
+      else if (!FIXED[kinds[i]] && !hand.has(i) && (p === HAND || (p >= INSIDE ? opened.has(p - INSIDE) : rooms.has(p)))) { hand.add(i); more = true; }
+    }
+  }
+  B.doors.forEach((d, i) => { if ((rooms.has(d.a) || rooms.has(d.b)) && (S[doorVar(i)] !== LOCKED || key(DOORLOCK + i))) doors.add(i); });
+  return { rooms, hand, opened, doors, key };
+}
+function winnable(B, kinds, S, goal) {
+  if (won(S, goal)) return true;
+  const R = reach(B, kinds, S), cond = [];
+  for (const [v, to] of goal) {
+    if (v === YOU) { if (!R.rooms.has(to)) return false; continue; }
+    if (v <= B.nd) { if (S[v] !== to && !(R.doors.has(v - 1) && (to !== LOCKED || R.key(DOORLOCK + v - 1)))) return false; continue; }
+    const i = Math.floor((v - 1 - B.nd) / 3), q = (v - 1 - B.nd) % 3, kind = kinds[i];
+    if (q === 2) continue;             // which lock a key fits never changes
+    if (q === 0) { if (FIXED[kind]) continue; if (S[v] !== to && !(R.hand.has(i) && (to === HAND || (to >= INSIDE ? R.opened.has(to - INSIDE) : R.rooms.has(to))))) return false; continue; }
+    if (kind === "crate") { if (S[v] !== to && !(R.opened.has(i) && (to !== LOCKED || R.key(INSIDE + i)))) return false; }
+    else if (kind === "kiln") { if (S[v] !== to && !R.rooms.has(S[placeVar(B, i)])) return false; }
+    else cond.push([i, to]);
+  }
+  if (cond.every(([i, to]) => S[isVar(B, i)] === to)) return true;
+  const near = k => kinds.some((q, i) => q === k && R.rooms.has(S[placeVar(B, i)])), wheel = near("wheel"), kiln = near("kiln"), mine = [...R.hand].filter(i => kinds[i] === "clay" || kinds[i] === "jar");
+  const begin = mine.map(i => S[isVar(B, i)]), want = cond.map(([i, to]) => [mine.indexOf(i), to, i]);
+  if (want.some(([m, to, i]) => m < 0 && S[isVar(B, i)] !== to)) return false;
+  const seen = new Set([begin.join()]), todo = [begin];
+  while (todo.length) {
+    const c = todo.pop(); if (want.every(([m, to]) => m < 0 || c[m] === to)) return true;
+    const go = (...sets) => { const d = c.slice(); for (const [m, to] of sets) d[m] = to; const k = d.join(); if (!seen.has(k)) { seen.add(k); todo.push(d); } };
+    c.forEach((q, m) => {
+      if (q === LUMP && wheel) go([m, BOWL]);
+      if (q === BOWL) { if (kiln) go([m, BARE]); c.forEach((f, j) => { if (f === FULL) go([m, GLAZED], [j, EMPTY]); }); }
+      if (q === GLAZED && kiln) go([m, DONE]);
+    });
+  }
+  return false;
+}
+// ----- The shortest way to win, breadth first. Left out are only actions that can't make a way shorter: putting things down, shutting,
+// locking and cooling unless the goal asks for it, and whatever has to do with things that no way to win needs.
+function shortest(B, kinds, S0, goal, most) {
+  if (won(S0, goal)) return { n: 0, acts: [] };
+  const G = new Map(goal), n = kinds.length, use = new Set(), isClay = i => kinds[i] === "clay", vi = v => Math.floor((v - 1 - B.nd) / 3);
+  for (const [v] of goal) if (v > B.nd) use.add(vi(v));
+  let work = false; for (const [v, to] of goal) if (v > B.nd && (v - 1 - B.nd) % 3 === 1 && (isClay(vi(v)) || kinds[vi(v)] === "jar") && S0[v] !== to) work = true;
+  if (work) kinds.forEach((k, i) => { if (k === "wheel" || k === "kiln" || k === "jar" || k === "clay") use.add(i); });
+  for (let more = true; more;) {
+    more = false;
+    for (let i = 0; i < n; i++) if (!use.has(i)) {
+      const f = S0[fitsVar(B, i)];
+      if (kinds[i] === "key" && (f >= DOORLOCK || use.has(f - INSIDE)) || kinds[i] === "crate" && [...use].some(j => S0[placeVar(B, j)] === INSIDE + i)) { use.add(i); more = true; }
+    }
+  }
+  const keep = a => {
+    switch (a.rule) {
+      case "walk": case "dopen": case "dunlock": return true;
+      case "pick": case "out": return use.has(a.x);
+      case "open": case "unlock": return use.has(a.c);
+      case "heat": return use.has(a.n);
+      case "shape": case "glaze": case "fire": case "bare": return work && (a.rule !== "bare" || G.get(isVar(B, a.x)) === BARE);
+      case "put": return G.get(placeVar(B, a.x)) === a.r;
+      case "into": return G.get(placeVar(B, a.x)) === INSIDE + a.c;
+      case "shut": return [SHUT, LOCKED].includes(G.get(isVar(B, a.c)));
+      case "lock": return G.get(isVar(B, a.c)) === LOCKED;
+      case "cool": return G.get(isVar(B, a.n)) === COLD;
+      case "dshut": return [SHUT, LOCKED].includes(G.get(doorVar(a.d)));
+      case "dlock": return G.get(doorVar(a.d)) === LOCKED;
+    }
+  };
+  const id = S => String.fromCharCode(...S.map(v => (v === undefined ? 99 : v + 32))), seen = new Set([id(S0)]);
+  let level = [{ S: S0, up: null, a: null }];
+  for (let d = 1; level.length && d <= (most || 40); d++) {
+    const next = [];
+    for (const q of level) for (const a of possible(B, kinds, q.S)) if (keep(a)) {
+      const S = after(q.S, a), k = id(S); if (seen.has(k)) continue;
+      const node = { S, up: q, a }; if (won(S, goal)) { const acts = []; for (let z = node; z.a; z = z.up) acts.push(z.a); return { n: d, acts: acts.reverse(), seen: seen.size }; }
+      seen.add(k); next.push(node);
+    }
+    level = next;
+  }
+  return null;
+}
+// ----- Which actions of a list could be left out: whole stretches, as long as the rest still works from the start and wins
+function spareOf(S0, acts, goal) {
+  let keep = acts.map((_, i) => i);
+  const works = l => { let S = S0; for (const i of l) { if (!can(S, acts[i])) return false; S = after(S, acts[i]); } return won(S, goal); };
+  for (let more = true; more;) {
+    more = false;
+    for (let a = 0; a < keep.length && !more; a++) for (let b = keep.length; b > a && !more; b--) { const l = keep.slice(0, a).concat(keep.slice(b)); if (works(l)) { keep = l; more = true; } }
+  }
+  const s = new Set(keep); return acts.map((_, i) => !s.has(i));
+}
+// ----- Filling up: other things in rooms drawn by chance; a crate that is shut or locked gets its key next, while the room has things left
+const FILL = ["crate", "wheel", "kiln", "thing", "clay", "jar", "key"];
+function fillUp(B, Q, total, seed, repair) {
+  const r = dice("fill|" + seed), kinds = Q.kinds.slice(), S = Q.start.slice(), share = Array(B.n).fill(0), first = kinds.length;
+  const put = (k, place, is, fits) => { const i = kinds.length; kinds.push(k); S[placeVar(B, i)] = place; S[isVar(B, i)] = is; S[fitsVar(B, i)] = fits; return i; };
+  for (let i = first; i < total; i++) share[Math.floor(r() * B.n)]++;
+  for (let room = 0; room < B.n; room++) {
+    const crates = () => kinds.map((k, i) => i).filter(i => kinds[i] === "crate" && S[placeVar(B, i)] === room), keyless = c => !kinds.some((k, i) => k === "key" && S[fitsVar(B, i)] === INSIDE + c);
+    for (let left = share[room]; left > 0;) {
+      const need = crates().filter(c => keyless(c) && S[isVar(B, c)] !== OPEN), k = need.length ? "key" : pickOf(FILL, r);
+      if (FIXED[k]) {
+        const at = kinds.length; put(k, room, k === "crate" ? pickOf([OPEN, SHUT, LOCKED], r) : k === "kiln" ? pickOf([COLD, HOT], r) : undefined);
+        if (crowded(B, kinds, S)) { kinds.pop(); S.length = placeVar(B, at); continue; }
+        left--; continue;
+      }
+      let lock = -1; if (k === "key") { const l = need.length ? need : crates().filter(keyless); if (!l.length) continue; lock = pickOf(l, r); }
+      const holder = pickOf([HAND, room, ...crates().filter(c => c !== lock).map(c => INSIDE + c)], r);
+      put(k, holder, k === "clay" ? pickOf([LUMP, BOWL], r) : k === "jar" ? FULL : undefined, k === "key" ? INSIDE + lock : undefined); left--;
+    }
+  }
+  const locked = [];
+  B.doors.forEach((d, i) => { if (S[doorVar(i)] === LOCKED && !kinds.some((k, j) => k === "key" && S[fitsVar(B, j)] === DOORLOCK + i)) locked.push(i); });
+  const crates = kinds.map((k, i) => i).filter(i => kinds[i] === "crate" && S[isVar(B, i)] === LOCKED && !kinds.some((k, j) => k === "key" && S[fitsVar(B, j)] === INSIDE + i));
+  if (repair) for (const d of locked) { const R = reach(B, kinds, S); put("key", pickOf([...R.rooms], r), undefined, DOORLOCK + d); }       // this page's own repair
+  return { kinds, start: S, first, share, keyless: locked, keylessCrates: crates, R: reach(B, kinds, S) };
+}
+// Can the game be lost at all from here? Tries every order of shaping, glazing and firing with what is in reach.
+function canLose(B, kinds, S, goal) {
+  const R = reach(B, kinds, S), near = k => kinds.some((q, i) => q === k && R.rooms.has(S[placeVar(B, i)])), wheel = near("wheel"), kiln = near("kiln"), mine = [...R.hand].filter(i => kinds[i] === "clay" || kinds[i] === "jar");
+  const put = c => { const T = S.slice(); mine.forEach((i, m) => { T[isVar(B, i)] = c[m]; if (c[m] !== S[isVar(B, i)]) T[placeVar(B, i)] = HAND; }); return T; };
+  const begin = mine.map(i => S[isVar(B, i)]), seen = new Set([begin.join()]), todo = [begin];
+  while (todo.length) {
+    const c = todo.pop(); if (!winnable(B, kinds, put(c), goal)) return true;
+    const go = (...sets) => { const d = c.slice(); for (const [m, to] of sets) d[m] = to; const k = d.join(); if (!seen.has(k)) { seen.add(k); todo.push(d); } };
+    c.forEach((q, m) => {
+      if (q === LUMP && wheel) go([m, BOWL]);
+      if (q === BOWL) { if (kiln) go([m, BARE]); c.forEach((f, j) => { if (f === FULL) go([m, GLAZED], [j, EMPTY]); }); }
+      if (q === GLAZED && kiln) go([m, DONE]);
+    });
+  }
+  return false;
+}
+// ----- The small scene of step 1, set by hand: two rooms and one way from the key to the finished bowl
+function sceneOf(names) {
+  const B = { n: 2, names, pos: [[0, 0], [1, 0]], edges: [{ a: 0, b: 1, door: -1 }], doors: [], nd: 0, neck: [false, false], next: [[{ to: 1, door: -1 }], [{ to: 0, door: -1 }]] };
+  const kinds = ["key", "crate", "clay", "wheel", "jar", "kiln"], S = [0], put = (i, p, is, f) => { S[placeVar(B, i)] = p; S[isVar(B, i)] = is; S[fitsVar(B, i)] = f; };
+  put(0, 0, undefined, INSIDE + 1); put(1, 0, LOCKED); put(2, INSIDE + 1, LUMP); put(3, 0); put(4, 0, FULL); put(5, 1, COLD);
+  const acts = [["pick", { r: 0, x: 0 }], ["unlock", { r: 0, c: 1, k: 0 }], ["open", { r: 0, c: 1 }], ["out", { r: 0, c: 1, x: 2 }], ["shape", { r: 0, x: 2, w: 3 }], ["pick", { r: 0, x: 4 }], ["glaze", { r: 0, x: 2, j: 4 }], ["walk", { from: 0, r: 1, door: -1 }], ["heat", { r: 1, n: 5 }], ["fire", { r: 1, x: 2, n: 5 }]].map(([k, a]) => make(B, k, a));
+  const states = [S]; for (const a of acts) states.push(after(states[states.length - 1], a));
+  return { B, kinds, acts, states };
+}
+
+// ----- Names and words
+const upper = s => s.charAt(0).toUpperCase() + s.slice(1);
+const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+const listOf = l => (l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]);
+const count = (n, one, many) => n + " " + (n === 1 ? one : many || one + "s");
+const about = v => (v === 0 ? "0" : v < 0.05 ? "less than 0.1" : v.toFixed(1));
+const setName = (seed, k) => (k ? seed.slice(0, 36) + "-" + k : seed);
+const THINGS = ["sponge", "ladle", "lamp", "ledger", "mug", "brush", "apron"];
+const crateLetter = n => String.fromCharCode(65 + n), doorLetter = d => "XYZWVU"[d];
+const the = (B, r) => "the " + B.names[r];
+function ordinal(kinds, i) { let n = 0; for (let j = 0; j < i; j++) if (kinds[j] === kinds[i]) n++; return n; }
+const letterOf = (kinds, lock) => (lock >= DOORLOCK ? doorLetter(lock - DOORLOCK) : crateLetter(ordinal(kinds, lock - INSIDE)));
+// The name of thing i. "fresh" counts the things there were before: later ones are called "a new crate" and so on.
+function nameOf(B, kinds, S, i, fresh) {
+  const k = kinds[i];
+  if (fresh != null && i >= fresh) return k === "clay" ? "new clay" : "a new " + k;
+  if (k === "crate") return "crate " + crateLetter(ordinal(kinds, i));
+  if (k === "key") return "key " + letterOf(kinds, S[fitsVar(B, i)]);
+  if (k === "wheel" || k === "kiln") return "the " + k;
+  if (k === "thing") { const n = ordinal(kinds, i); return "the " + THINGS[n % THINGS.length] + (n >= THINGS.length ? " 2" : ""); }
+  return k + " " + (ordinal(kinds, i) + 1);
+}
+const CLAY_IS = { [LUMP]: "a lump", [BOWL]: "a bowl", [GLAZED]: "a glazed bowl", [DONE]: "a finished bowl", [BARE]: "fired without glaze" };
+const IS = { [OPEN]: "open", [SHUT]: "shut", [LOCKED]: "locked", [COLD]: "cold", [HOT]: "hot", [FULL]: "full", [EMPTY]: "empty", ...CLAY_IS };
+function factText(B, kinds, S, v, to) {
+  if (v === YOU) return "you are in " + the(B, to);
+  if (v <= B.nd) return "door " + doorLetter(v - 1) + " is " + IS[to];
+  const i = Math.floor((v - 1 - B.nd) / 3), q = (v - 1 - B.nd) % 3, n = nameOf(B, kinds, S, i), big = FIXED[kinds[i]] && kinds[i] !== "crate";
+  if (q === 0) return (big ? "a " + kinds[i] : n) + " is in " + (to === HAND ? "your hands" : to >= INSIDE ? "crate " + crateLetter(ordinal(kinds, to - INSIDE)) : the(B, to));
+  if (q === 1) return n + " is " + IS[to];
+  return n + " fits " + (to >= DOORLOCK ? "door " : "crate ") + letterOf(kinds, to);
+}
+function sayAct(B, kinds, S, a, fresh) {
+  const n = i => nameOf(B, kinds, S, i, fresh), D = "door " + (a.d == null ? "" : doorLetter(a.d));
+  switch (a.rule) {
+    case "walk": return (a.door >= 0 ? "Go by door " + doorLetter(a.door) : "Walk") + " to " + the(B, a.r);
+    case "pick": return "Pick up " + n(a.x);
+    case "put": return "Put down " + n(a.x);
+    case "out": return "Take " + n(a.x) + " out of " + n(a.c);
+    case "into": return "Put " + n(a.x) + " into " + n(a.c);
+    case "open": return "Open " + n(a.c);
+    case "shut": return "Shut " + n(a.c);
+    case "unlock": return "Unlock " + n(a.c) + " with " + n(a.k);
+    case "lock": return "Lock " + n(a.c) + " with " + n(a.k);
+    case "dopen": return "Open " + D;
+    case "dshut": return "Shut " + D;
+    case "dunlock": return "Unlock " + D + " with " + n(a.k);
+    case "dlock": return "Lock " + D + " with " + n(a.k);
+    case "heat": return "Heat " + n(a.n);
+    case "cool": return "Let " + n(a.n) + " cool";
+    case "shape": return "Shape " + n(a.x) + " on " + n(a.w);
+    case "glaze": return "Glaze " + n(a.x) + " with " + n(a.j);
+    case "fire": return "Fire " + n(a.x) + " in " + n(a.n);
+    case "bare": return "Fire " + n(a.x) + " unglazed";
+  }
+}
+const SHORT = { walk: "walk", pick: "pick", put: "put", out: "take", into: "stow", open: "open", shut: "shut", unlock: "unlock", lock: "lock", dopen: "open", dshut: "shut", dunlock: "unlock", dlock: "lock", heat: "heat", cool: "cool", shape: "shape", glaze: "glaze", fire: "fire", bare: "fire" };
+
+// ----- What a step needs, kept so that a new theme or a new step doesn't count again
+const PAIRS = 200, MANY = 100;         // steps 5 and 8 count over 200 buildings, step 10 over 100 for each length
+const TABS = [["Walk", "walk"], ["Pick up", "pick"], ["Take out", "out"], ["Open", "open"], ["Unlock", "unlock"], ["Heat", "heat"], ["Shape", "shape"], ["Glaze", "glaze"], ["Fire", "fire"]];
+const Q_ = { CARDS: 0, ROOMS: 1, END: 2, BEFORE: 3, NEEDED: 4, STUCK: 5, START: 6, FILL: 7, PLAY: 8, COUNT: 9 };
+const N_STEPS = 10;
+const DEFAULTS = { seed: "dune-174", step: 1, rooms: 6, len: 8, end: "fire", card: 2, walk: 99, gone: 0, gap: 1, pair: 1, moment: 0, at: 0, things: 10, repair: false, play: "", hide: false, cap: "0", inside: false };
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: N_STEPS - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0
+const cache = new Map();
+function kept(key, make) {
+  if (!cache.has(key)) { if (cache.size > 160) cache.clear(); const v = make(); cache.set(key, v); return v; }
+  return cache.get(key);
+}
+// The building of a seed with its quest. If no quest of the wanted length exists, the longest one that does is taken.
+function questOf(seed, rooms, len, end, test, trace) {
+  return kept(["quest", seed, rooms, len, end, test, trace].join("|"), () => {
+    const B = buildingOf(seed, rooms); let Q = null, n = len;
+    for (; n > 0 && !(Q && Q.ok); n--) Q = search(B, { len: n, end, test, seed, trace });
+    return { B, Q, len: Q.acts.length, wanted: len };
+  });
+}
+function pairOf(P, i) {                // the same building, seed and last action, with and without the test
+  const s = setName(P.seed, i), a = questOf(s, P.rooms, P.len, P.end, true, false), b = questOf(s, P.rooms, P.len, P.end, false, false);
+  return { seed: s, a: { ...a, spare: spareOf(a.Q.start, a.Q.acts, a.Q.goal) }, b: { ...b, spare: spareOf(b.Q.start, b.Q.acts, b.Q.goal) } };
+}
+function pairCounts(P) {
+  return kept(["pairs", P.seed, P.rooms, P.len, P.end].join("|"), () => {
+    const h = [Array(11).fill(0), Array(11).fill(0)], sum = [0, 0], all = [0, 0];
+    for (let i = 0; i < PAIRS; i++) [true, false].forEach((test, t) => {
+      const s = setName(P.seed, i), B = buildingOf(s, P.rooms), Q = search(B, { len: P.len, end: P.end, test, seed: s }); if (!Q.ok) return;
+      const n = spareOf(Q.start, Q.acts, Q.goal).filter(Boolean).length; h[t][n]++; sum[t] += n; all[t]++;
+    });
+    return { h, all, mean: sum.map((q, t) => q / Math.max(1, all[t])), clean: h.map(q => q[0]) };
+  });
+}
+function fillCounts(P) {
+  return kept(["fills", P.seed, P.rooms, P.len, P.end, P.things].join("|"), () => {
+    const out = { all: 0, door: 0, room: 0, crate: 0, lost: 0 };
+    for (let i = 0; i < PAIRS; i++) {
+      const s = setName(P.seed, i), B = buildingOf(s, P.rooms), Q = search(B, { len: P.len, end: P.end, test: true, seed: s }); if (!Q.ok) continue;
+      const F = fillUp(B, Q, P.things, s, false); out.all++;
+      if (F.keyless.length) out.door++; if (F.R.rooms.size < B.n) out.room++; if (F.keylessCrates.length) out.crate++; if (canLose(B, F.kinds, F.start, Q.goal)) out.lost++;
+    }
+    return out;
+  });
+}
+function lengthCounts(P) {
+  return kept(["lengths", P.seed, P.rooms, P.end, P.cap].join("|"), () => {
+    const rows = [], t = performance.now();
+    for (let len = 2; len <= 10; len++) {
+      const q = { len, ok: 0, back: 0, longer: 0, extra: 0, nodes: 0, tired: 0, backs: 0 };
+      for (let i = 0; i < MANY; i++) {
+        const s = setName(P.seed, i), B = kept(["b", s, P.rooms].join("|"), () => buildingOf(s, P.rooms)), Q = search(B, { len, end: P.end, test: true, seed: s, cap: +P.cap, budget: 1500 });
+        q.nodes += Q.nodes; if (Q.tired) q.tired++; if (!Q.ok) continue;
+        q.ok++; q.backs += Q.backs; if (Q.backs) q.back++;
+        const n = shortest(B, Q.kinds, Q.start, Q.goal, len).n; if (n < len) { q.longer++; q.extra += len - n; }
+      }
+      rows.push(q);
+    }
+    return { rows, ms: performance.now() - t };
+  });
+}
+// The rows of the search diagram: each time the search has stepped back, it begins a new row.
+function rowsOf(Q) {
+  let row = 0, was = "go"; const at = new Map();
+  Q.trace.forEach((e, i) => { if (e.kind === "go" && e.node.a) { if (was === "back") row++; at.set(e.node, { row, born: i }); } if (e.kind === "back") at.get(e.node).died = i; was = e.kind; });
+  return { at, rows: row + 1 };
+}
+const chainOf = node => { const l = []; for (let q = node; q.a; q = q.up) l.push(q); return l; };           // the action that comes first in play is first in the list
+// All candidates before a node with every reason why they fail. (The search itself stops at the first reason.)
+function tally(B, node) {
+  const all = candidates(B, node.kinds, node.S).map(a => { const q = weigh(B, node, { ...a }, { test: true }), z = q.why === "useless" ? weigh(B, node, { ...a }, { test: false }) : q; return { ...z, fails: [q.why, z.why].filter((k, i, l) => k && l.indexOf(k) === i) }; });
+  return { all, of: k => all.filter(q => (k ? q.fails.includes(k) : !q.fails.length)) };
+}
+// What has been played: "w5.3.7" is the first five actions of the quest, then number 3 and number 7 of the lists of possible actions.
+function playOf(D, P) {
+  const { B, Q, F } = D, max = Q.acts.length; let text = P.play;
+  if (!text) {                         // from the start, or from the first moment at which one action can lose the game
+    let S = F.start, k = 0; for (let j = 0; j < max; j++) { if (possible(B, F.kinds, S).some(a => FINAL[a.rule] && !winnable(B, F.kinds, after(S, a), Q.goal))) { k = j; break; } S = after(S, Q.acts[j]); }
+    text = "w" + k;
+  }
+  const [w, ...rest] = text.slice(1).split("."), k = clamp(parseInt(w, 10) || 0, 0, max), done = []; let S = F.start, dead = false, wonAt = -1;
+  const step = (a, own) => {
+    const before = done.length ? done[done.length - 1].to : (won(S, Q.goal) ? 0 : shortest(B, F.kinds, S, Q.goal).n), T = after(S, a), ok = !dead && winnable(B, F.kinds, T, Q.goal), to = ok ? shortest(B, F.kinds, T, Q.goal).n : -1;
+    done.push({ a, own, S, to, mark: dead ? "over" : !ok ? "lost" : to < before ? "on" : "off" }); S = T; if (!ok) dead = true; if (ok && to === 0 && wonAt < 0) wonAt = done.length;
+  };
+  for (let j = 0; j < k && wonAt < 0; j++) step(Q.acts[j], false);
+  const tail = []; for (const t of rest) { if (wonAt >= 0) break; const l = possible(B, F.kinds, S), i = parseInt(t, 10); if (!(i >= 0 && i < l.length)) break; step(l[i], true); tail.push(i); }
+  const left = dead ? -1 : done.length ? done[done.length - 1].to : shortest(B, F.kinds, S, Q.goal).n;
+  const next = wonAt >= 0 ? [] : possible(B, F.kinds, S).map((a, i) => {
+    if (dead) return { a, i, mark: "over", to: -1 };
+    const T = after(S, a), ok = winnable(B, F.kinds, T, Q.goal), to = ok ? shortest(B, F.kinds, T, Q.goal).n : -1;
+    return { a, i, to, mark: !ok ? "lost" : to < left ? "on" : "off" };
+  });
+  return { S, done, dead, wonAt, left, next, k: Math.min(k, done.length), tail, text: "w" + k + tail.map(i => "." + i).join("") };
+}
+function derive(P) {
+  const s = P.step, W = questOf(P.seed, P.rooms, P.len, P.end, true, true), { B, Q } = W, D = { s, B, Q, W, len: W.len, short: W.len < P.len };
+  D.say = (a, S, fresh, kinds) => sayAct(B, kinds || Q.kinds, S || Q.start, a, fresh); D.fact = (v, to, S, kinds) => factText(B, kinds || Q.kinds, S || Q.start, v, to);
+  if (s === Q_.CARDS) { D.scene = sceneOf(B.names.slice(0, 2)); D.i = P.card - 1; D.a = D.scene.acts[D.i]; D.name = sayAct(D.scene.B, D.scene.kinds, D.scene.states[0], D.a); }
+  if (s === Q_.ROOMS) {
+    D.steps = Math.min(P.walk, B.walk.length - 1); D.gone = P.gone ? Math.min(P.gone, B.n) - 1 : Math.max(0, B.neck.indexOf(true)); D.cut = inPieces(B.n, B.edges, D.gone); D.loops = B.edges.length - B.n + 1; D.necks = B.neck.filter(Boolean).length;
+  }
+  if (s === Q_.END) { const node = chainOf(Q.node)[D.len - 1]; D.last = node; D.after = after(node.S, node.a); }
+  if (s === Q_.BEFORE) {
+    const c = chainOf(Q.node); D.gap = clamp(P.gap, 1, Math.max(1, D.len - 1)); D.chosen = c[D.len - 1 - D.gap] || null; D.node = c[D.len - D.gap]; D.t = tally(B, D.node);
+  }
+  if (s === Q_.NEEDED) { D.p = pairOf(P, P.pair - 1); D.c = pairCounts(P); }
+  if (s === Q_.STUCK) {
+    const e = Q.trace.slice(1), first = e.map(q => q.kind).lastIndexOf("back") + 1; D.events = e; D.m = clamp(P.moment || first || e.length, 1, e.length); D.e = e[D.m - 1]; D.R = rowsOf(Q); D.here = D.e.kind === "back" ? D.e.node : D.e.node; D.done = D.m === e.length;
+    D.t = tally(B, D.here); D.first = first;
+  }
+  if (s === Q_.START) {
+    D.at = Math.min(P.at, D.len); D.S = Q.states[D.at];
+    D.from = Q.acts.map((a, i) => { const out = []; for (const [v, need] of a.ch) { let j = i - 1; while (j >= 0 && !Q.acts[j].ch.some(([u, x, y]) => u === v && x !== y)) j--; out.push({ v, need, j }); } return out; });
+  }
+  if (s >= Q_.FILL && s <= Q_.PLAY) D.F = kept(["fill", P.seed, P.rooms, D.len, P.end, P.things, P.repair].join("|"), () => fillUp(B, Q, P.things, P.seed, P.repair));
+  if (s === Q_.FILL) D.c = fillCounts(P);
+  if (s === Q_.PLAY) D.G = kept(["play", P.seed, P.rooms, D.len, P.end, P.things, P.repair, P.play].join("|"), () => playOf(D, P));
+  if (s === Q_.COUNT) D.c = lengthCounts(P);
+  return D;
+}
+
+// ---------------------------------------------------------------------------
+// Drawing. Text is drawn at its real size, so a narrow page gets a narrower, taller picture instead of a scaled-down one.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#eaf0ef", ink: "#1f2328", muted: "#4f5963", line: "#c3cecc", soft: "#dbe4e2", plate: "#ffffff", edge: "#94a19f", accent: "#2b6cb0", accentBg: "#dce9f7", good: "#1f6b3b", goodBg: "#d6ecdb", bad: "#a0235c", badBg: "#f8dfea", warn: "#7d5200", warnBg: "#f7e8c6",
+    clay: "#b2603a", clayInk: "#ffffff", glaze: "#137a86", wood: "#8c6532", woodBg: "#f5ead6", metal: "#59636f", brick: "#8b4a3a", flame: "#ef8a1d", hatch: "#a9b5b3", dim: "#7b858e" },
+  dark: { bg: "#161b1d", ink: "#e8ebee", muted: "#aab3bc", line: "#3c474a", soft: "#273033", plate: "#1f272a", edge: "#66757a", accent: "#6fa8f0", accentBg: "#223650", good: "#78cf95", goodBg: "#22422d", bad: "#ff8fbf", badBg: "#47253a", warn: "#e6b155", warnBg: "#463818",
+    clay: "#d08a62", clayInk: "#1b1210", glaze: "#5cc6d2", wood: "#d0a468", woodBg: "#3a3020", metal: "#aeb8c3", brick: "#c27a66", flame: "#ffb347", hatch: "#55636a", dim: "#8b959f" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+let labels = null;                     // filled only while a test looks for labels that touch
+let hits = [];                         // the places in the picture that can be clicked
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function T(ctx, s, x, y, o) {
+  let size = o.size || 12;
+  setFont(ctx, size, o.bold);
+  if (o.max) { while (size > (o.min || 10.5) && ctx.measureText(s).width > o.max) setFont(ctx, size -= 0.5, o.bold); while (s.length > 2 && ctx.measureText(s).width > o.max) s = s.replace(/…$/, "").slice(0, -1) + "…"; }
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  const w = ctx.measureText(s).width, q = x - (o.align === "center" ? w / 2 : o.align === "right" ? w : 0);
+  if (o.strike) seg(ctx, q - 1, y + 0.5, q + w + 1, y + 0.5, o.strike, 1.3);
+  if (labels) labels.push({ s, x0: q, y0: y - size * 0.55, x1: q + w, y1: y + size * 0.55 });
+  return w;
+}
+function wide(ctx, s, size, bold) { setFont(ctx, size, bold); return ctx.measureText(s).width; }
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function trace(ctx, pts, colour, width, dash) {
+  if (pts.length < 2) return;
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.lineJoin = "round"; ctx.lineCap = "round"; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); ctx.restore();
+}
+function box(ctx, x, y, w, h, fill, stroke, width, r, dash) {
+  ctx.save(); ctx.beginPath(); if (r) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash); ctx.stroke(); }
+  ctx.restore();
+}
+function circle(ctx, x, y, r, fill, stroke, width) { ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1.5; ctx.stroke(); } ctx.restore(); }
+function cross(ctx, x, y, r, c, w) { seg(ctx, x - r, y - r, x + r, y + r, c, w || 1.8); seg(ctx, x - r, y + r, x + r, y - r, c, w || 1.8); }
+function tick(ctx, x, y, r, c, w) { trace(ctx, [[x - r, y], [x - r * 0.25, y + r * 0.75], [x + r, y - r * 0.8]], c, w || 2); }
+function arrow(ctx, x1, y1, x2, y2, c, w) { const a = Math.atan2(y2 - y1, x2 - x1), h = 4 + (w || 1.6) * 1.4; seg(ctx, x1, y1, x2, y2, c, w || 1.6); trace(ctx, [[x2 - h * Math.cos(a - 0.55), y2 - h * Math.sin(a - 0.55)], [x2, y2], [x2 - h * Math.cos(a + 0.55), y2 - h * Math.sin(a + 0.55)]], c, w || 1.6); }
+function hatch(ctx, x, y, w, h, c, r) { ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, r || 4); ctx.clip(); for (let q = -h; q < w; q += 8) seg(ctx, x + q, y + h, x + q + h, y, c, 1); ctx.restore(); }
+const title = (ctx, pal, s, x, y, o) => T(ctx, s, x, y, { size: 12.5, bold: true, color: pal.ink, ...(o || {}) });
+const small = (ctx, pal, s, x, y, o) => T(ctx, s, x, y, { size: 11.5, color: pal.muted, ...(o || {}) });
+function badge(ctx, pal, x, y, s, fill, ink) { circle(ctx, x, y, 8.5, fill, null); T(ctx, String(s), x, y + 0.5, { size: 11, bold: true, color: ink || pal.plate, align: "center" }); }
+// Text over several lines; returns the y of the next line.
+function para(ctx, s, x, y, w, o) {
+  const size = o.size || 12; setFont(ctx, size, o.bold); let line = "";
+  for (const word of s.split(" ")) { if (line && ctx.measureText(line + " " + word).width > w) { T(ctx, line, x, y, o); y += o.lh || 16; line = word; setFont(ctx, size, o.bold); } else line = line ? line + " " + word : word; }
+  if (line) { T(ctx, line, x, y, o); y += o.lh || 16; }
+  return y;
+}
+// One line of marks with their meaning. Items: [width of the mark, draw(ctx, x, cy), text]
+function keyRow(ctx, pal, x, y, w, items) {
+  let cx = x, top = y;
+  for (const [iw, fn, s] of items) {
+    const need = iw + 5 + wide(ctx, s, 11.5);
+    if (cx > x && cx + need > x + w) { cx = x; top += 19; }
+    fn(ctx, cx, top + 8.5); T(ctx, s, cx + iw + 5, top + 9, { size: 11.5, color: pal.muted }); cx += need + 13;
+  }
+  return top + 18;
+}
+
+// ----- Things. Each is drawn in a box of its own width, 20 high, from x, around y.
+function you(ctx, pal, x, y, s) {      // you: a small figure in an apron, "s" high, standing on y
+  ctx.save(); ctx.fillStyle = pal.accent; ctx.beginPath(); ctx.moveTo(x - s * 0.27, y); ctx.quadraticCurveTo(x - s * 0.25, y - s * 0.55, x, y - s * 0.6); ctx.quadraticCurveTo(x + s * 0.25, y - s * 0.55, x + s * 0.27, y); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.arc(x, y - s * 0.77, s * 0.21, 0, 7); ctx.fill(); ctx.fillStyle = pal.plate; ctx.fillRect(x - s * 0.13, y - s * 0.36, s * 0.26, s * 0.27); ctx.restore();
+}
+function flame(ctx, x, y, s, c) { ctx.save(); ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x, y - s); ctx.quadraticCurveTo(x + s * 0.75, y - s * 0.25, x + s * 0.42, y + s * 0.35); ctx.quadraticCurveTo(x, y + s * 0.8, x - s * 0.42, y + s * 0.35); ctx.quadraticCurveTo(x - s * 0.7, y - s * 0.1, x, y - s); ctx.fill(); ctx.restore(); }
+function lockMark(ctx, x, y, c) { ctx.save(); ctx.strokeStyle = c; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y - 1.5, 2.6, Math.PI, 0); ctx.stroke(); ctx.fillStyle = c; ctx.fillRect(x - 4, y - 1, 8, 6); ctx.restore(); }
+const ICON = {
+  kiln: (ctx, pal, x, y, is) => {
+    ctx.save(); ctx.fillStyle = pal.brick; ctx.beginPath(); ctx.moveTo(x, y + 10); ctx.lineTo(x, y); ctx.quadraticCurveTo(x + 1, y - 11, x + 11, y - 11); ctx.quadraticCurveTo(x + 21, y - 11, x + 22, y); ctx.lineTo(x + 22, y + 10); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = pal.plate; ctx.beginPath(); ctx.moveTo(x + 5, y + 10); ctx.lineTo(x + 5, y + 2); ctx.arc(x + 11, y + 2, 6, Math.PI, 0); ctx.lineTo(x + 17, y + 10); ctx.closePath(); ctx.fill(); ctx.restore();
+    if (is === HOT) flame(ctx, x + 11, y + 5, 6, pal.flame);
+  },
+  wheel: (ctx, pal, x, y) => { ctx.save(); ctx.fillStyle = pal.metal; ctx.beginPath(); ctx.ellipse(x + 11, y - 3, 11, 4, 0, 0, 7); ctx.fill(); ctx.fillRect(x + 9.5, y - 2, 3, 8); ctx.beginPath(); ctx.ellipse(x + 11, y + 7, 7, 2.6, 0, 0, 7); ctx.fill(); ctx.strokeStyle = pal.plate; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(x + 11, y - 3, 6.5, 2.2, 0, 0, 7); ctx.stroke(); ctx.restore(); },
+  key: (ctx, pal, x, y, is, tag) => { circle(ctx, x + 8, y, 7.5, null, pal.metal, 1.8); T(ctx, tag, x + 8, y + 0.5, { size: 11, bold: true, color: pal.ink, align: "center" }); trace(ctx, [[x + 15.5, y], [x + 25, y], [x + 25, y + 4]], pal.metal, 2); seg(ctx, x + 21, y, x + 21, y + 3.5, pal.metal, 2); },
+  clay: (ctx, pal, x, y, is, tag) => {
+    ctx.save();
+    if (is === LUMP) { ctx.fillStyle = pal.clay; ctx.beginPath(); ctx.moveTo(x + 2, y + 8); ctx.quadraticCurveTo(x - 1, y - 2, x + 7, y - 6); ctx.quadraticCurveTo(x + 13, y - 10, x + 18, y - 3); ctx.quadraticCurveTo(x + 22, y + 4, x + 19, y + 8); ctx.closePath(); ctx.fill(); }
+    else {
+      const shape = () => { ctx.beginPath(); ctx.moveTo(x, y - 7); ctx.lineTo(x + 21, y - 7); ctx.quadraticCurveTo(x + 20, y + 6, x + 14, y + 7); ctx.lineTo(x + 7, y + 7); ctx.quadraticCurveTo(x + 1, y + 6, x, y - 7); ctx.closePath(); };
+      ctx.fillStyle = is === GLAZED || is === DONE ? pal.glaze : pal.clay; shape(); ctx.fill(); ctx.fillStyle = pal.clay; ctx.fillRect(x + 6, y + 7, 9, 2);
+      if (is === BARE) { shape(); ctx.clip(); for (let q = 2; q < 22; q += 5) seg(ctx, x + q - 4, y + 8, x + q + 4, y - 8, pal.plate, 1); }
+    }
+    ctx.restore();
+    if (is === BARE) circle(ctx, x + 10.5, y - 0.5, 6, pal.clay);
+    T(ctx, tag, x + 10.5, y + 0.5, { size: 11, bold: true, color: pal.clayInk, align: "center" });
+    if (is === DONE) { const a = x + 19, b = y - 7; seg(ctx, a - 4.5, b, a + 4.5, b, pal.flame, 2); seg(ctx, a, b - 4.5, a, b + 4.5, pal.flame, 2); }
+  },
+  jar: (ctx, pal, x, y, is, tag) => { const f = is === FULL; box(ctx, x + 1, y - 6, 15, 15, f ? pal.glaze : pal.plate, pal.glaze, 1.6, 3); box(ctx, x + 3.5, y - 10, 10, 3.6, pal.glaze, null, 0, 1); T(ctx, tag, x + 8.5, y + 2, { size: 11, bold: true, color: f ? pal.clayInk : pal.ink, align: "center" }); },
+  thing: (ctx, pal, x, y, is, tag, n) => {
+    const c = pal.metal, p = pal.plate;
+    if (n === 0) { box(ctx, x + 1, y - 5, 17, 12, pal.warn, null, 0, 4); for (const [a, b] of [[5, -1], [10, 3], [14, -2], [8, -2.5]]) circle(ctx, x + a, y + b, 1.2, p); }
+    else if (n === 1) { circle(ctx, x + 5, y + 4, 4.6, c); seg(ctx, x + 8, y + 1, x + 17, y - 8, c, 2.4); }
+    else if (n === 2) { ctx.save(); ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x + 6, y - 9); ctx.lineTo(x + 13, y - 9); ctx.lineTo(x + 17, y); ctx.lineTo(x + 2, y); ctx.closePath(); ctx.fill(); ctx.restore(); seg(ctx, x + 9.5, y, x + 9.5, y + 8, c, 2); seg(ctx, x + 5, y + 8, x + 14, y + 8, c, 2); }
+    else if (n === 3) { box(ctx, x + 2, y - 8, 15, 16, c, null, 0, 2); seg(ctx, x + 6, y - 4, x + 14, y - 4, p, 1.4); seg(ctx, x + 6, y, x + 14, y, p, 1.4); }
+    else if (n === 4) { box(ctx, x + 1, y - 6, 12, 14, c, null, 0, 2); ctx.save(); ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x + 13, y + 1, 4, -1.4, 1.4); ctx.stroke(); ctx.restore(); }
+    else if (n === 5) { seg(ctx, x + 3, y + 8, x + 11, y - 2, pal.wood, 2.4); box(ctx, x + 9, y - 9, 8, 8, c, null, 0, 2); }
+    else { box(ctx, x + 3, y - 3, 13, 11, c, null, 0, 3); trace(ctx, [[x + 5, y - 3], [x + 9.5, y - 9], [x + 14, y - 3]], c, 1.6); }
+  },
+};
+const ICON_W = { kiln: 22, wheel: 22, key: 26, clay: 23, jar: 17, thing: 18 };
+const tagOf = (B, kinds, S, i) => (kinds[i] === "key" ? letterOf(kinds, S[fitsVar(B, i)]) : String(ordinal(kinds, i) + 1));
+// A crate is a frame around what is in it. An open one has no lid, a locked one has a padlock.
+function widthOf(kinds, S, B, i) { if (kinds[i] !== "crate") return ICON_W[kinds[i]]; let w = 21; kinds.forEach((k, j) => { if (S[placeVar(B, j)] === INSIDE + i) w += ICON_W[k] + 4; }); return w + (S[isVar(B, i)] === LOCKED ? 13 : 0); }
+function drawThing(ctx, pal, B, kinds, S, i, x, y, o) {
+  const k = kinds[i], w = widthOf(kinds, S, B, i), is = S[isVar(B, i)];
+  if (k !== "crate") ICON[k](ctx, pal, x, y, is, tagOf(B, kinds, S, i), ordinal(kinds, i) % THINGS.length);
+  else {
+    ctx.save(); ctx.fillStyle = pal.woodBg; ctx.fillRect(x, y - 11, w, 22); ctx.restore(); trace(ctx, [[x, y - 11], [x, y + 11], [x + w, y + 11], [x + w, y - 11]], pal.wood, 1.8); if (is === OPEN) seg(ctx, x, y - 11, x - 3, y - 14, pal.wood, 1.8); else seg(ctx, x - 1, y - 11, x + w + 1, y - 11, pal.wood, 3.2);
+    T(ctx, crateLetter(ordinal(kinds, i)), x + 10.5, y + 1, { size: 11.5, bold: true, color: pal.ink, align: "center" });
+    let q = x + 19; kinds.forEach((_, j) => { if (S[placeVar(B, j)] === INSIDE + i) { drawThing(ctx, pal, B, kinds, S, j, q, y, {}); q += ICON_W[kinds[j]] + 4; } });
+    if (is === LOCKED) lockMark(ctx, x + w - 8, y, pal.ink);
+  }
+  if (o.ring && o.ring(i)) box(ctx, x - 3, y - 14, w + 6, 28, null, pal.accent, 1.4, 5, [3, 2.5]);
+  return w;
+}
+// The things of one place, set in rows like words. Returns how many didn't fit.
+function setThings(ctx, pal, B, kinds, S, place, x, y, w, rows, o) {
+  const l = []; kinds.forEach((_, i) => { if (S[placeVar(B, i)] === place) l.push(i); });
+  let cx = x, row = 0, left = l.length;
+  for (const i of l) {
+    const iw = widthOf(kinds, S, B, i);
+    if (cx > x && cx + iw > x + w) { cx = x; row++; }
+    if (row >= rows || row === rows - 1 && left > 1 && cx + iw > x + w - 24) { small(ctx, pal, "+" + left, x + w, y + (rows - 1) * 27, { align: "right", bold: true }); return left; }
+    drawThing(ctx, pal, B, kinds, S, i, cx, y + row * 27, o || {}); cx += iw + 6; left--;
+  }
+  return 0;
+}
+function doorTag(ctx, pal, x, y, letter, is) {   // open: an open leaf; shut: a full leaf; locked: a full leaf with a padlock
+  const w = is === LOCKED ? 34 : 27; box(ctx, x - w / 2, y - 9, w, 18, pal.plate, pal.ink, 1.2, 4);
+  T(ctx, letter, x - w / 2 + 8.5, y + 0.5, { size: 11, bold: true, color: pal.ink, align: "center" });
+  const q = x - w / 2 + 16; if (is === OPEN) { box(ctx, q, y - 5.5, 7, 11, null, pal.wood, 1.2); seg(ctx, q, y - 5.5, q - 0, y + 5.5, pal.wood, 2.6); } else box(ctx, q, y - 5.5, 7, 11, pal.wood);
+  if (is === LOCKED) lockMark(ctx, x + w / 2 - 6, y + 0.5, pal.ink);
+}
+// The map. G: x, y, pitch and size of a room. The map's own corner is moved to the top left, as in the source.
+function gridOf(B, x, y, px, py, rw, rh, cols, rows) {   // cols < 0: every place of the grid of nine stays where it is
+  if (cols < 0) return { rw, rh, at: i => [x + B.pos[i][0] * px, y + B.pos[i][1] * py], mid: i => [x + B.pos[i][0] * px + rw / 2, y + B.pos[i][1] * py + rh / 2] };
+  const x0 = Math.min(...B.pos.map(p => p[0])), y0 = Math.min(...B.pos.map(p => p[1])), w = Math.max(...B.pos.map(p => p[0])) - x0 + 1, h = Math.max(...B.pos.map(p => p[1])) - y0 + 1;
+  const dx = ((cols || 3) - w) * px / 2, dy = ((rows || 3) - h) * py / 2;
+  return { rw, rh, at: i => [x + dx + (B.pos[i][0] - x0) * px, y + dy + (B.pos[i][1] - y0) * py], mid: i => [x + dx + (B.pos[i][0] - x0) * px + rw / 2, y + dy + (B.pos[i][1] - y0) * py + rh / 2] };
+}
+function drawMap(ctx, pal, B, kinds, S, G, o) {
+  // Passages to the left and right run low, where nothing stands, so that a door never covers a thing.
+  const ends = e => { const [ax, ay] = G.mid(e.a), [bx, by] = G.mid(e.b), d = G.low && ay === by ? G.rh / 2 - 11 : 0; return [ax, ay + d, bx, by + d]; };
+  for (const e of B.edges) if (!o.edge || o.edge(e)) { const [ax, ay, bx, by] = ends(e); seg(ctx, ax, ay, bx, by, pal.edge, 9); seg(ctx, ax, ay, bx, by, pal.plate, 6); }
+  for (let i = 0; i < B.n; i++) {
+    const [x, y] = G.at(i), here = S && S[YOU] === i && !o.empty, off = o.off && o.off(i);
+    box(ctx, x, y, G.rw, G.rh, off ? pal.soft : pal.plate, here ? pal.accent : off ? pal.dim : pal.edge, here ? 2.6 : 1.2, 5, off ? [4, 3] : null); if (off) hatch(ctx, x, y, G.rw, G.rh, pal.hatch, 5);
+    if (off) box(ctx, x + 4, y + 4, Math.min(G.rw - 8, wide(ctx, B.names[i], 11.5, true) + 8), 16, pal.soft, null, 0, 3);
+    T(ctx, B.names[i], x + 7, y + 12, { size: 11.5, bold: true, color: off ? pal.muted : pal.ink, max: G.rw - (here && !o.small ? 26 : 12) });
+    if (here) you(ctx, pal, x + G.rw - 13, o.small ? y + G.rh - 3 : y + 20, o.small ? 15 : 18);
+    if (kinds) setThings(ctx, pal, B, kinds, S, i, x + 6, y + 36, G.rw - 11, Math.floor((G.rh - 20) / 27), o);
+    if (o.over) o.over(i, x, y);
+    if (o.hit) hits.push({ x, y, w: G.rw, h: G.rh, go: () => o.hit(i) });
+  }
+  for (const e of B.edges) if (e.door >= 0 && (!o.edge || o.edge(e))) { const [ax, ay, bx, by] = ends(e); doorTag(ctx, pal, (ax + bx) / 2, (ay + by) / 2, doorLetter(e.door), S[doorVar(e.door)]); }
+}
+const tall = B => Math.max(...B.pos.map(p => p[1])) - Math.min(...B.pos.map(p => p[1])) + 1;      // rows of rooms, for a phone
+const mapGrid = (B, n) => ({ low: true, ...(n ? gridOf(B, 10, 28, 120.5, 116, 111, 96, 3, tall(B)) : gridOf(B, 14, 30, 126, 112, 116, 96)) });
+function hands(ctx, pal, B, kinds, S, x, y, w, o) {  // the strip with what you carry
+  box(ctx, x, y, w, 32, pal.accentBg, null, 0, 6); you(ctx, pal, x + 13, y + 26, 20); T(ctx, "In your hands:", x + 26, y + 16.5, { size: 11.5, bold: true, color: pal.ink }); const q = x + 36 + wide(ctx, "In your hands:", 11.5, true);
+  if (!kinds.some((_, i) => S[placeVar(B, i)] === HAND)) small(ctx, pal, "nothing", q, y + 16.5); else setThings(ctx, pal, B, kinds, S, HAND, q, y + 16, x + w - q - 6, 1, o);
+}
+const DOOR_KEYS = pal => [[27, (g, x, y) => doorTag(g, pal, x + 13.5, y, "X", OPEN), "open"], [27, (g, x, y) => doorTag(g, pal, x + 13.5, y, "X", SHUT), "shut"], [34, (g, x, y) => doorTag(g, pal, x + 17, y, "X", LOCKED), "locked door"]];
+const mark = (pal, id) => ({
+  on: [14, (g, x, y) => tick(g, x + 7, y, 4.6, pal.good, 2.4)], off: [14, (g, x, y) => circle(g, x + 7, y, 4.2, null, pal.warn, 2)], lost: [14, (g, x, y) => cross(g, x + 7, y, 4.4, pal.bad, 2.6)], over: [14, (g, x, y) => seg(g, x + 3, y, x + 11, y, pal.dim, 2)],
+}[id]);
+// A list of actions: rows with a number, a text and room for more. o.row(i) may give colours and marks.
+function actRow(ctx, pal, x, y, w, h, no, text, o) {
+  if (o.fill || o.stroke) box(ctx, x, y + 1, w, h - 2, o.fill, o.stroke, o.width || 1.4, 5);
+  if (no != null) badge(ctx, pal, x + 13, y + h / 2, no, o.badge || pal.accent); const tx = x + (no != null ? 27 : 8);
+  T(ctx, text, tx, y + h / 2 + 0.5, { size: 12.5, bold: o.bold, color: o.color || pal.ink, max: w - (tx - x) - (o.keep || 6), strike: o.strike });
+}
+
+// ----- The steps. Each returns the lowest y it used.
+function factLines(ctx, pal, l, x, y, w, lh, o) {   // l: [text, "keep" | "take" | "add" | ""]
+  for (const [s, k] of l) {
+    if (k === "take") { seg(ctx, x + 2, y, x + 10, y, pal.bad, 2.2); T(ctx, s, x + 16, y, { size: 12, color: pal.bad, max: w - 16, strike: o && o.strike ? pal.bad : null }); }
+    else if (k === "add") { seg(ctx, x + 2, y, x + 10, y, pal.good, 2.2); seg(ctx, x + 6, y - 4, x + 6, y + 4, pal.good, 2.2); T(ctx, s, x + 16, y, { size: 12, bold: true, color: pal.good, max: w - 16 }); }
+    else { circle(ctx, x + 6, y, k === "keep" ? 2.6 : 1.8, k === "keep" ? pal.ink : pal.dim); T(ctx, s, x + 16, y, { size: 12, color: k === "keep" ? pal.ink : pal.muted, max: w - 16 }); }
+    y += lh;
+  }
+  return y;
+}
+function cardOf(ctx, pal, x, y, w, name, parts, o) { // a rule card with its parts: [heading, facts, kind]
+  let h = 30; for (const [, l] of parts) h += 20 + l.length * 17 + 5; h = Math.max(h, o && o.h || 0);
+  box(ctx, x, y, w, h, pal.plate, pal.edge, 1.4, 8); ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, 26, [8, 8, 0, 0]); ctx.fillStyle = o && o.last ? pal.bad : pal.accent; ctx.fill(); ctx.restore();
+  T(ctx, name, x + 10, y + 13.5, { size: 12.5, bold: true, color: pal.plate, max: w - 20 }); let q = y + 40;
+  for (const [head, l, k] of parts) { T(ctx, head, x + 10, q, { size: 11.5, bold: true, color: pal.muted }); q = factLines(ctx, pal, l.map(s => [s, k]), x + 6, q + 17, w - 14, 17) + 8; }
+  return y + h;
+}
+const partsOf = (a, say) => ({ keep: a.ch.filter(([, f, t]) => f === t).map(([v, f]) => say(v, f)), take: a.ch.filter(([, f, t]) => f !== t).map(([v, f]) => say(v, f)), add: a.ch.filter(([, f, t]) => f !== t).map(([v, , t]) => say(v, t)) });
+function dCards(ctx, pal, D, P, L) {
+  const n = P.narrow, W = D.scene, S = W.states[D.i], N = W.states[D.i + 1], say = (v, to) => factText(W.B, W.kinds, S, v, to), a = D.a, cols = n ? 5 : 9, tw = n ? 70.4 : 74.6;
+  TABS.forEach(([name, rule], i) => {
+    const x = L.pad + (i % cols) * tw, y = 28 + Math.floor(i / cols) * 28, on = rule === a.rule, fin = FINAL[rule];
+    box(ctx, x, y, tw - 5, 23, on ? (fin ? pal.bad : pal.accent) : pal.plate, fin ? pal.bad : pal.accent, 1.3, 11); T(ctx, name, x + (tw - 5) / 2, y + 12, { size: 11.5, bold: true, color: on ? pal.plate : fin ? pal.bad : pal.accent, align: "center", max: tw - 11 });
+    hits.push({ x, y, w: tw - 5, h: 23, go: () => { state.card = W.acts.findIndex(q => q.rule === rule) + 1; update(); } });
+  });
+  let y = n ? 92 : 64; y = keyRow(ctx, pal, L.pad, y - 8, L.width - 2 * L.pad, [[18, (c, x, q) => box(c, x, q - 6, 18, 12, null, pal.accent, 1.3, 6), n ? "has a partner that takes it back" : "a card with a partner that takes it back, such as open and shut"], [18, (c, x, q) => box(c, x, q - 6, 18, 12, null, pal.bad, 1.3, 6), n ? "final: nothing takes it back" : "a final card: nothing takes it back"]]) + 14;
+  const p = partsOf(a, say), cw = n ? 352 : 214, facts = [];
+  // the scene before the action
+  const G = n ? gridOf(W.B, 10, y + 12, 181, 0, 171, 84, 2, 1) : { rw: 208, rh: 112, at: i => [14, y + 12 + i * 126], mid: i => [118, y + 68 + i * 126] };
+  title(ctx, pal, "Before", L.pad, y); drawMap(ctx, pal, W.B, W.kinds, S, G, {}); const y1 = n ? y + 106 : y + 12 + 126 + 112 + 8; hands(ctx, pal, W.B, W.kinds, S, L.pad, y1, n ? 352 : 208, {});
+  const cx = n ? 10 : 243, cy = n ? y1 + 60 : y + 12; title(ctx, pal, "Action " + (D.i + 1) + " of " + W.acts.length, cx, n ? cy - 10 : y);
+  const c1 = cardOf(ctx, pal, cx, cy, cw, D.name, [["Needs, and leaves as they are", p.keep, "keep"], ["Needs, and takes away", p.take, "take"], ["Adds", p.add, "add"]], { last: FINAL[a.rule] });
+  // all facts afterwards
+  for (let v = 0; v < N.length; v++) if (N[v] !== undefined) { if (S[v] !== N[v]) { facts.push([say(v, S[v]), "take"]); facts.push([say(v, N[v]), "add"]); } else facts.push([say(v, N[v]), a.ch.some(([u]) => u === v) ? "keep" : ""]); }
+  const fx = n ? 10 : 472, fy = n ? c1 + 18 : y; title(ctx, pal, "All facts after it", fx, fy); const f1 = factLines(ctx, pal, facts, fx, fy + 20, n ? 352 : 214, 18, { strike: true });
+  return Math.max(c1, f1, y1 + 32);
+}
+function dRooms(ctx, pal, D, P, L) {
+  const n = P.narrow, B = D.B, w = n ? 352 : 326, x2 = n ? 10 : 360, seen = new Set(B.walk.slice(0, D.steps + 1)), order = [...seen];
+  title(ctx, pal, "The walk: " + count(D.steps, "step"), L.pad, 40); small(ctx, pal, seen.size + " of " + B.n + " rooms seen", L.pad + w, 40, { align: "right" });
+  const pit = n ? 118 : 110, ph = n ? 72 : 100, cw = n ? 92 : 86, ch = n ? 52 : 74, x0 = Math.min(...B.pos.map(p => p[0])), y0 = Math.min(...B.pos.map(p => p[1])), cell = (a, b) => [L.pad + a * pit + (n ? 10 : 6), 54 + b * ph];
+  for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) { const [x, y] = cell(a, b); box(ctx, x, y, cw, ch, null, pal.hatch, 1.2, 5, [3, 4]); }
+  const mid = i => { const [x, y] = cell(...B.pos[i]); return [x + cw / 2, y + ch / 2]; }, used = {};
+  for (let i = 0; i < B.n; i++) if (seen.has(i)) { const [x, y] = cell(...B.pos[i]), now = B.walk[D.steps] === i; box(ctx, x, y, cw, ch, pal.plate, now ? pal.accent : pal.edge, now ? 2.6 : 1.3, 5); }
+  for (let k = 1; k <= D.steps; k++) {  // one arrow for each passage, in the direction it was found, with the number of times it was used
+    const a = B.walk[k - 1], b = B.walk[k], id = Math.min(a, b) + "-" + Math.max(a, b); (used[id] = used[id] || { a, b, n: 0 }).n++; if (k === D.steps) Object.assign(used[id], { a, b, last: true });
+  }
+  for (const { a, b, n: times, last } of Object.values(used)) {
+    const [ax, ay] = mid(a), [bx, by] = mid(b), q = ay === by ? 0.31 : 0.28; arrow(ctx, ax + (bx - ax) * q, ay + (by - ay) * q, ax + (bx - ax) * (1 - q), ay + (by - ay) * (1 - q), last ? pal.accent : pal.muted, last ? 2.8 : 1.8);
+    if (times > 1) { const s = "×" + times, flat = ay === by, tx = (ax + bx) / 2 + (flat ? 0 : 6), ty = (ay + by) / 2 + (flat ? -11 : 0); const tw = wide(ctx, s, 11.5, true); box(ctx, flat ? tx - tw / 2 - 1 : tx - 1, ty - 7, tw + 2, 14, pal.bg, null, 0, 3); T(ctx, s, tx, ty, { size: 11.5, bold: true, color: last ? pal.accent : pal.muted, align: flat ? "center" : "left" }); }
+  }
+  for (let i = 0; i < B.n; i++) if (seen.has(i)) { const [x, y] = cell(...B.pos[i]); T(ctx, String(order.indexOf(i) + 1), x + 13, y + 14, { size: 13, bold: true, color: pal.ink, align: "center" }); if (B.walk[D.steps] === i) you(ctx, pal, x + cw / 2 + 0, y + ch / 2 + (n ? 14 : 14), 24); }
+  let y = 54 + 3 * ph - (n ? 8 : 14); small(ctx, pal, "Numbered in the order found." + (Object.values(used).some(q => q.n > 1) ? " ×2: a way walked twice." : ""), L.pad, y, { max: w });
+  y = n ? y + 26 : 40; const G = gridOf(B, x2, y + 14, n ? 120.5 : 112, n ? 76 : 100, n ? 111 : 102, n ? 56 : 74, -1), cut = D.cut;
+  title(ctx, pal, "The building without " + the(B, D.gone), x2, y, { max: w - 84 }); small(ctx, pal, cut.k > 1 ? "in " + cut.k + " pieces" : "in one piece", x2 + w, y, { align: "right", bold: true, color: cut.k > 1 ? pal.bad : pal.good });
+  const tone = [pal.accentBg, pal.warnBg, pal.goodBg, pal.badBg];
+  drawMap(ctx, pal, { ...B, edges: B.edges }, null, emptyState(B), G, { empty: true, off: i => i === D.gone, hit: i => { state.gone = i + 1; update(); }, over: (i, x, q) => {
+    if (i !== D.gone && cut.k > 1) { box(ctx, x + 3, q + G.rh - 24, G.rw - 6, 21, tone[cut.piece[i] % 4], null, 0, 3); T(ctx, "piece " + (cut.piece[i] + 1), x + G.rw - 7, q + G.rh - 13, { size: 11, color: pal.ink, align: "right" }); }
+    if (B.neck[i]) { ctx.save(); ctx.fillStyle = pal.bad; ctx.translate(x + 13, q + G.rh - 13); ctx.rotate(Math.PI / 4); ctx.fillRect(-4.5, -4.5, 9, 9); ctx.restore(); }
+  } });
+  y += 14 + (n ? (Math.max(...B.pos.map(p => p[1])) + 1) * 76 - 8 : 3 * 100 - 14);
+  return keyRow(ctx, pal, x2, y, w, [[12, (c, x, q) => { c.save(); c.fillStyle = pal.bad; c.translate(x + 6, q); c.rotate(Math.PI / 4); c.fillRect(-4.5, -4.5, 9, 9); c.restore(); }, "bottleneck"], ...DOOR_KEYS(pal)]);
+}
+function dEnd(ctx, pal, D, P, L) {
+  const n = P.narrow, B = D.B, node = D.last, S = node.S, A = D.after, a = node.a, kinds = node.kinds, say = (v, to) => factText(B, kinds, S, v, to), p = partsOf(a, say), r = A[YOU], w = n ? 352 : 214;
+  const scene = (T_, x, y, w_, h) => { const q = T_[YOU]; box(ctx, x, y, w_, h, pal.plate, pal.accent, 2.4, 6); T(ctx, B.names[q], x + 9, y + 13, { size: 12, bold: true, color: pal.ink }); you(ctx, pal, x + w_ - 16, y + 24, 21); setThings(ctx, pal, B, kinds, T_, q, x + 12, y + 44, w_ - 24, 1, {}); hands(ctx, pal, B, kinds, T_, x + 6, y + h - 38, w_ - 12, {}); };
+  const h = n ? 96 : 106, X = n ? [10, 10, 10] : [14, 243, 472], all = [...p.keep.map(s => [s, "keep"])];
+  let y = 40; const arrowLine = q => { seg(ctx, L.pad + 2, q, L.width - L.pad, q, pal.line, 1.2); arrow(ctx, L.width - L.pad, q, L.width - L.pad - 60, q, pal.accent, 2.4); };
+  if (!n) { T(ctx, "The search begins here", L.width - L.pad, y, { size: 12.5, bold: true, color: pal.accent, align: "right" }); T(ctx, "Later in the game, but found first", L.width - L.pad, y + 17, { size: 11.5, color: pal.muted, align: "right" }); T(ctx, "Earlier in the game", L.pad, y + 17, { size: 11.5, color: pal.muted }); arrow(ctx, 520, y, 180, y, pal.accent, 2.4); y += 44; }
+  const colB = (x, q) => { title(ctx, pal, "Before: what it needs", x, q); scene(S, x, q + 12, w, h); return factLines(ctx, pal, [...p.take.map(s => [s, "keep"]), ...all], x, q + h + 30, w, 18); };
+  const colA = (x, q) => { title(ctx, pal, "After: these facts win", x, q); scene(A, x, q + 12, w, h); return factLines(ctx, pal, [...p.add.map(s => [s, "add"]), ...all], x, q + h + 30, w, 18); };
+  const colC = (x, q) => { title(ctx, pal, "The last card, turned round", x, q); return cardOf(ctx, pal, x, q + 12, w, D.say(a), [["Take away what it adds", p.add, "take"], ["Put back what it takes", p.take, "add"], ["Leave the rest", p.keep, "keep"]], { last: FINAL[a.rule] }); };
+  let e;
+  if (n) { e = colA(10, y) + 14; e = colC(10, e) + 22; e = colB(10, e); } else { const q = [colA(X[2], y), colC(X[1], y), colB(X[0], y)]; e = Math.max(...q); }
+  const made = node.made.map(i => (kinds[i] === "clay" ? "" : kinds[i] === "crate" || kinds[i] === "key" || kinds[i] === "jar" ? "" : "") + nameOf(B, kinds, S, i));
+  y = e + (n ? 6 : 14); const s = made.length ? "Invented for this action: " + listOf(made) + "." : "This action needs nothing that isn’t there yet.";
+  T(ctx, s, L.pad, y, { size: 12.5, bold: true, color: pal.accent, max: L.width - 2 * L.pad });
+  return y + 12;
+}
+const WHY = [["useless", "Gives nothing that the next action needs"], ["known", "Claims something new about a known thing"], ["limit", "Breaks a limit"], ["loop", "Returns to a state the chain already has"]];
+function reasonOf(D, node, q, why) {        // why a candidate fails, in a few words
+  const B = D.B, S = node.S;
+  if (why === "known") return "but " + factText(B, node.kinds, S, q.v, S[q.v]);
+  if (why === "limit") return q.sort === "places" ? "but it would be in two places" : q.sort === "keys" ? "a second key for one lock" : q.sort === "locks" ? "one key for two locks" : "no space for it in the room";
+  if (why === "loop") return "it undoes the next action";
+  return "";
+}
+function examples(D, node, t, why, most) {   // a few different ones
+  const l = t.of(why), seen = new Set(), out = [];
+  for (const q of l) { const k = q.a.rule + (q.sort || ""); if (seen.has(k)) continue; seen.add(k); out.push(q); if (out.length === most) break; }
+  return out;
+}
+const sameAct = (a, b) => a && b && a.rule === b.rule && ["x", "c", "k", "n", "w", "j", "d", "from", "r"].every(q => a[q] === b[q]);
+function dBefore(ctx, pal, D, P, L) {
+  const n = P.narrow, B = D.B, node = D.node, S = node.S, fresh = node.kinds.length, chain = chainOf(node), no = D.len - D.gap, w = n ? 352 : 244, x = L.pad, say = q => (q.a.rule === "walk" ? (q.a.door >= 0 ? "Come by door " + doorLetter(q.a.door) : "Walk here") + " from " + the(B, q.a.from) : sayAct(B, q.kinds, afterAll(S, q), q.a, fresh));
+  let y = 40; title(ctx, pal, "At this point of the search", x, y);
+  box(ctx, x, y + 12, w, n ? 92 : 104, pal.plate, pal.accent, 2.4, 6); T(ctx, B.names[S[YOU]], x + 9, y + 26, { size: 12, bold: true, color: pal.ink }); you(ctx, pal, x + w - 16, y + 36, 21); setThings(ctx, pal, B, node.kinds, S, S[YOU], x + 12, y + 53, w - 24, 1, {}); hands(ctx, pal, B, node.kinds, S, x + 6, y + (n ? 68 : 80), w - 12, {});
+  y += n ? 118 : 136; const h = n ? 22 : 25; box(ctx, x + 0.5, y + 0.5, w - 1, h, pal.warnBg, pal.warn, 1.5, 5, [5, 4]); badge(ctx, pal, x + 13, y + h / 2 + 0.5, no, pal.warn); T(ctx, "What came before?", x + 27, y + h / 2 + 1, { size: 12.5, bold: true, color: pal.ink }); y += h + 3;
+  const room = n ? 4 : 9, show = chain.slice(0, room); show.forEach((q, i) => { actRow(ctx, pal, x, y, w, h, no + 1 + i, D.say(q.a), { bold: i === 0, fill: i === 0 ? pal.plate : null, stroke: i === 0 ? pal.edge : null }); y += h; }); if (chain.length > room) { small(ctx, pal, "and " + (chain.length - room) + " more", x + 27, y + 9); y += 20; }
+  const y1 = y, x2 = n ? 10 : 276, w2 = n ? 352 : 410; y = n ? y + 18 : 40; const t = D.t, ok = t.of("");
+  title(ctx, pal, count(t.all.length, "candidate") + ", " + (ok.length === 1 ? "1 passes" : ok.length + " pass") + " every test", x2, y); y += 13;
+  const list = ok.slice().sort((a, b) => (sameAct(b.a, D.chosen && D.chosen.a) ? 1 : 0) - (sameAct(a.a, D.chosen && D.chosen.a) ? 1 : 0)), top = 6, lh = n ? 18 : 18.5;
+  list.slice(0, top).forEach(q => {
+    const hit = sameAct(q.a, D.chosen && D.chosen.a), made = q.made.map(i => q.kinds[i]); if (hit) box(ctx, x2, y - 0.5, w2, lh, pal.goodBg, pal.good, 1.6, 5); tick(ctx, x2 + 10, y + lh / 2, 4, pal.good, 2.2);
+    const s = say(q), e = T(ctx, s, x2 + 22, y + lh / 2 + 0.5, { size: 12, bold: hit, color: pal.ink, max: w2 - (hit ? 100 : 30) }); if (hit) T(ctx, "drawn", x2 + w2 - 8, y + lh / 2 + 0.5, { size: 11.5, bold: true, color: pal.good, align: "right" }); y += lh;
+  });
+  if (list.length > top) { small(ctx, pal, "and " + (list.length - top) + " more that pass", x2 + 22, y + 9); y += lh; } if (!list.length) { small(ctx, pal, "none: the search has to step back", x2 + 22, y + 9); y += lh; }
+  y += n ? 6 : 9; T(ctx, "Why the others fail, some for two reasons", x2, y + 8, { size: 12, color: pal.muted }); y += 15;
+  for (const [k, head] of WHY) {
+    const l = t.of(k); y += n ? 5 : 6; T(ctx, String(l.length), x2 + 14, y + 9, { size: 12, bold: true, color: pal.bad, align: "center" }); T(ctx, head, x2 + 30, y + 9, { size: 12, bold: true, color: pal.ink }); y += 18.5;
+    for (const q of examples(D, node, t, k, k === "loop" ? 1 : 2)) { cross(ctx, x2 + 36, y + 8.5, 3.2, pal.bad, 1.8); const r = reasonOf(D, node, q, k), sw = T(ctx, say(q), x2 + 46, y + 9, { size: 12, color: pal.ink, max: 226 }); const rs = n ? (k === "limit" ? { places: "in two places", keys: "a second key", locks: "one key, two locks", space: "no space" }[q.sort] : "") : r; if (rs) small(ctx, pal, rs, x2 + 46 + sw + 8, y + 9, { max: w2 - 54 - sw }); y += 17.5; }
+  }
+  return Math.max(y1, y);
+}
+// The names of new keys need the lock they fit, so the state is filled in from the candidate.
+function afterAll(S, q) { const T_ = S.slice(); for (const [v, f] of q.a.ch) if (T_[v] === undefined) T_[v] = f; return T_; }
+function dNeeded(ctx, pal, D, P, L) {
+  const n = P.narrow, w = n ? 352 : 330, rh = n ? 21 : 22.5, side = [D.p.a, D.p.b], heads = ["With the test", "Without it"], c = D.c; let low = 0;
+  side.forEach((q, t) => {
+    const x = n ? 10 : 14 + t * 342; let y = n ? 40 + t * (P.len * rh + 34) : 40; const k = q.spare.filter(Boolean).length;
+    title(ctx, pal, heads[t], x, y); T(ctx, (k ? k : "none") + " of " + q.len + " needless", x + w, y, { size: 12, bold: true, color: k ? pal.bad : pal.good, align: "right" }); y += 12;
+    q.Q.acts.forEach((a, i) => { const s = q.spare[i]; actRow(ctx, pal, x, y, w, rh, i + 1, sayAct(q.B, q.Q.kinds, q.Q.start, a), { badge: s ? pal.dim : pal.good, color: s ? pal.muted : pal.ink, strike: s ? pal.bad : null, fill: s ? null : pal.plate, stroke: s ? null : pal.line, keep: 26 }); if (s) cross(ctx, x + w - 12, y + rh / 2, 4, pal.bad, 2); else tick(ctx, x + w - 12, y + rh / 2, 4.4, pal.good, 2.2); y += rh; });
+    low = Math.max(low, y);
+  });
+  let y = (n ? 40 + 2 * (P.len * rh + 34) - 3 : 40 + 12 + 10 * rh - 0) + (n ? 0 : 14); const H = n ? 60 : 62, m = P.len + 1, gx = n ? 10 : 14, gw = n ? 352 : 672, bw = (gw - (n ? 0 : 236)) / m, x0 = gx + (n ? 0 : 236), most = Math.max(...c.h[0], ...c.h[1]);
+  title(ctx, pal, PAIRS + " pairs: needless on average", gx, y); y = n ? y + 16 : y;
+  const kr = [[12, (g, x, q) => box(g, x, q - 5, 12, 10, pal.good), "with the test: " + about(c.mean[0]) + ""], [12, (g, x, q) => box(g, x + 0.5, q - 5, 11, 10, pal.badBg, pal.bad, 1.3), "without it: " + about(c.mean[1])]];
+  let e; if (n) e = keyRow(ctx, pal, gx, y - 6, gw, kr) + 14; else { keyRow(ctx, pal, gx, y + 12, 226, kr); e = y + 6; }
+  const base = e + H; seg(ctx, x0, base, x0 + bw * m, base, pal.edge, 1);
+  for (let i = 0; i < m; i++) [0, 1].forEach(t => { const v = c.h[t][i], hh = v / most * (H - 14), bx = x0 + i * bw + bw / 2 + (t ? 1 : -1 - bw * 0.36); if (v) { if (t) box(ctx, bx + 0.6, base - hh, bw * 0.36 - 1, hh, pal.badBg, pal.bad, 1.2); else box(ctx, bx, base - hh, bw * 0.36, hh, pal.good); if (bw * 0.44 > wide(ctx, String(v), 11) || !c.h[1 - t][i]) small(ctx, pal, String(v), bx + bw * 0.18, base - hh - 6, { size: 11, align: "center", color: pal.ink }); } });
+  for (let i = 0; i < m; i++) small(ctx, pal, String(i), x0 + i * bw + bw / 2, base + 9, { align: "center" }); small(ctx, pal, "needless actions in a quest", x0 + bw * m / 2, base + 24, { align: "center" });
+  return base + 32;
+}
+function dStuck(ctx, pal, D, P, L) {
+  const n = P.narrow, B = D.B, e = D.events, node = D.here, back = D.e.kind === "back", path = new Set(chainOf(node)), walkers = chainOf(node), S = node.S;
+  const mx = L.pad, mw = n ? 352 : 226, G = n ? gridOf(B, 10, 50, 120.5, 66, 111, 56, 3, tall(B)) : gridOf(B, 14, 52, 76, 78, 72, 62); let y = 40;
+  title(ctx, pal, "Where the chain begins now", mx, y);
+  const been = new Set([...walkers.map(q => q.S[YOU]), 0]);
+  drawMap(ctx, pal, B, null, S, G, { small: true, over: (i, x, q) => { if (been.has(i) && S[YOU] !== i) T(ctx, "been here", x + 7, q + G.rh - 11, { size: 11, color: pal.good }); } });
+  y = n ? 50 + tall(B) * 66 : 52 + 3 * 78 + 2; const t = D.t, of = k => t.of(k).length, ok = of("");
+  const first = n ? "Before “" + D.say(node.a) + "”:" : "What could come before that?"; T(ctx, first, mx, y + 6, { size: 12, bold: true, color: pal.ink, max: mw }); y += 22;
+  const lines = [[ok, back && ok ? "passed, but led nowhere" : ok === 1 ? "candidate passes" : "candidates pass", ok && !back ? pal.good : pal.bad], [of("useless"), "give nothing it needs"], [of("known"), "claim something new"], [of("limit"), of("limit") === 1 ? "breaks a limit" : "break a limit"], [of("loop"), of("loop") === 1 ? "returns to a state it had" : "return to a state it had"]];
+  const lh = 16.5; if (D.done) { y = para(ctx, "Nothing more: the chain has its length, so the search ends and hands it over.", mx, y, mw, { size: 12, color: pal.good, bold: true }) - 6; } else if (n) { lines.forEach(([v, s, c], i) => { const x = mx + (i % 2) * 176, q = y + Math.floor(i / 2) * lh; T(ctx, String(v), x + 16, q, { size: 12, bold: true, color: c || pal.muted, align: "right" }); T(ctx, s, x + 22, q, { size: 11.5, color: pal.muted, max: 152 }); }); y += 3 * lh; } else { lines.forEach(([v, s, c]) => { T(ctx, String(v), mx + 18, y, { size: 12, bold: true, color: c || pal.muted, align: "right" }); T(ctx, s, mx + 25, y, { size: 11.5, color: c || pal.muted, bold: !!c }); y += lh; }); }
+  const low = y, x0 = n ? 10 : 262, w = n ? 352 : 424, cols = D.len, cw = w / cols, rh = n ? 21 : 22; y = n ? y + 14 : 40;
+  title(ctx, pal, n ? "The search so far" : "The search so far, from right to left", x0, y); T(ctx, "last action", x0 + w, y, { size: 11.5, color: pal.muted, align: "right" }); y += 13;
+  for (let c = 0; c < cols; c++) small(ctx, pal, String(c + 1), x0 + (c + 0.5) * cw, y + 7, { align: "center", bold: true }); y += 17;
+  const max = n ? 10 : 13, now = Math.max(...e.slice(0, D.m).filter(q => q.kind === "go").map(q => D.R.at.get(q.node).row)), from = Math.max(0, now - max + 1), cx = q => x0 + (cols - q.len) * cw, cy = r => y + (r - from) * rh;
+  if (from) small(ctx, pal, count(from, "earlier row") + " not shown", x0, y + 2); const y0 = y + (from ? 11 : 0);
+  const born = [...D.R.at].filter(([, q]) => q.born <= D.m && q.row >= from);
+  for (const [q, z] of born) if (q.up.a) { const u = D.R.at.get(q.up); if (u.row !== z.row) { const ax = cx(q.up) + 6, ay = Math.max(y0 - 6, y0 + (u.row - from) * rh + rh - 3), by = y0 + (z.row - from) * rh + rh / 2; trace(ctx, [[ax, ay], [ax, by], [cx(q) + cw - 3, by]], path.has(q) ? pal.accent : pal.dim, path.has(q) ? 2 : 1.3); } }
+  for (const [q, z] of born) {
+    const x = cx(q) + 1.5, qy = y0 + (z.row - from) * rh + 1.5, dead = z.died != null && z.died <= D.m, on = path.has(q), last = q === node;
+    box(ctx, x, qy, cw - 3, rh - 3, last && back ? pal.badBg : on ? pal.accentBg : pal.soft, last && back ? pal.bad : on ? pal.accent : pal.line, on ? 1.8 : 1, 4, null);
+    const word = SHORT[q.a.rule]; T(ctx, word, x + (cw - 3) / 2, qy + (rh - 3) / 2 + 0.5, { size: 11.5, bold: on, color: on ? pal.ink : pal.muted, align: "center", max: cw - 4, min: 9, strike: dead ? pal.bad : null });
+  }
+  y = y0 + (now - from + 1) * rh + 8; const kr = [[20, (g, x, q) => box(g, x, q - 6, 20, 12, pal.accentBg, pal.accent, 1.8, 3), "the chain now"], [20, (g, x, q) => { box(g, x, q - 6, 20, 12, pal.soft, pal.line, 1, 3); seg(g, x + 2, q, x + 18, q, pal.bad, 1.4); }, "given up"]]; if (back) kr.splice(1, 0, [20, (g, x, q) => box(g, x, q - 6, 20, 12, pal.badBg, pal.bad, 1.8, 3), "given up just now"]);
+  const s = back ? "Stuck before “" + D.say(node.a) + "”" : D.done ? "The chain has its " + D.len + " actions" : "Added: “" + D.say(node.a) + "”";
+  T(ctx, s, x0, n ? y + 6 : 380, { size: 12.5, bold: true, color: back ? pal.bad : pal.accent, max: w }); y = n ? y + 18 : 392;
+  return Math.max(low, keyRow(ctx, pal, x0, y, w, kr));
+}
+function dStart(ctx, pal, D, P, L) {
+  const n = P.narrow, B = D.B, Q = D.Q, S = D.S, G = mapGrid(B, n), at = D.at;
+  drawMap(ctx, pal, B, Q.kinds, S, G, {}); let y = n ? 28 + tall(B) * 116 - 12 : 374; hands(ctx, pal, B, Q.kinds, S, L.pad, y, n ? 352 : 368, {}); y += 40;
+  let e = B.nd ? keyRow(ctx, pal, L.pad, n ? y - 4 : 407, n ? 352 : 368, DOOR_KEYS(pal)) : y;
+  const x = n ? 10 : 400, w = n ? 352 : 286, rh = n ? 23 : 23; y = n ? e + 14 : 40;
+  title(ctx, pal, "Read forwards", x, y); T(ctx, "needs from", x + w, y, { size: 11.5, color: pal.muted, align: "right" }); y += 12;
+  Q.acts.forEach((a, i) => {
+    const from = [...new Set(D.from[i].map(q => q.j))].sort((p, q) => p - q), txt = from.map(j => (j < 0 ? "start" : j + 1)).join(", "), next = i === at;
+    actRow(ctx, pal, x, y, w, rh, i + 1, D.say(a), { fill: next ? pal.accentBg : i < at ? pal.plate : null, stroke: next ? pal.accent : i < at ? pal.line : null, badge: i < at ? pal.good : next ? pal.accent : pal.dim, bold: next, color: i < at ? pal.muted : pal.ink, keep: 60 });
+    T(ctx, txt, x + w - 7, y + rh / 2 + 0.5, { size: 11.5, color: next ? pal.accent : pal.muted, bold: next, align: "right" }); hits.push({ x, y, w, h: rh, go: () => { state.at = i; update(); } }); y += rh;
+  });
+  y += 14;
+  if (at < D.len) {
+    T(ctx, "Next, action " + (at + 1) + " needs:", x, y, { size: 12, bold: true, color: pal.accent }); y += 17;
+    for (const q of D.from[at]) { tick(ctx, x + 7, y, 4, pal.good, 2.2); const sw = T(ctx, D.fact(q.v, q.need), x + 17, y, { size: 12, color: pal.ink, max: w - 92 }); small(ctx, pal, q.j < 0 ? "from the start" : "from action " + (q.j + 1), x + w, y, { align: "right" }); y += 16.5; }
+  } else { T(ctx, "Won: the facts of the last card are true.", x, y, { size: 12.5, bold: true, color: pal.good, max: w }); y += 18; for (const [v, to] of Q.goal) { tick(ctx, x + 7, y, 4, pal.good, 2.2); T(ctx, D.fact(v, to), x + 17, y, { size: 12, color: pal.ink }); y += 16.5; } }
+  return Math.max(e, y);
+}
+function dFill(ctx, pal, D, P, L) {
+  const n = P.narrow, B = D.B, F = D.F, S = F.start, G = mapGrid(B, n), own = i => i < F.first;
+  drawMap(ctx, pal, B, F.kinds, S, G, { ring: own, off: i => !F.R.rooms.has(i) }); let y = n ? 28 + tall(B) * 116 - 12 : 374; hands(ctx, pal, B, F.kinds, S, L.pad, y, n ? 352 : 368, { ring: own }); y += 38;
+  const kr = [[20, (c, x, q) => box(c, x, q - 7, 20, 14, null, pal.accent, 1.4, 4, [3, 2.5]), "from the quest"]]; if (F.R.rooms.size < B.n) kr.push([20, (c, x, q) => { box(c, x, q - 7, 20, 14, pal.soft, pal.dim, 1.2, 3, [4, 3]); hatch(c, x, q - 7, 20, 14, pal.hatch, 3); }, "no way in"]); if (B.nd) kr.push([34, (g, x, q) => doorTag(g, pal, x + 17, q, "X", LOCKED), "locked door"]);
+  let e = keyRow(ctx, pal, L.pad, n ? y - 2 : 407, n ? 352 : 368, kr);
+  const x = n ? 10 : 400, w = n ? 352 : 286; y = n ? e + 14 : 40; const extra = F.kinds.length - F.first;
+  title(ctx, pal, "Added by chance", x, y); small(ctx, pal, extra ? count(extra, "thing") : "nothing", x + w, y, { align: "right", bold: true }); y += 18; const most = n ? 8 : 9, names = [];
+  for (let i = F.first; i < F.kinds.length; i++) names.push(upper(factText(B, F.kinds, S, placeVar(B, i), S[placeVar(B, i)]).replace(/^the |^a /, "")) + (F.kinds[i] === "crate" ? ", " + IS[S[isVar(B, i)]] : ""));
+  names.slice(0, names.length > most ? most - 1 : most).forEach(s => { circle(ctx, x + 6, y, 2.2, pal.muted); T(ctx, s, x + 16, y, { size: 12, color: pal.ink, max: w - 18 }); y += 16.5; }); if (names.length > most) { small(ctx, pal, "and " + (names.length - most + 1) + " more", x + 16, y); y += 16.5; }
+  if (!extra) { small(ctx, pal, "The quest alone has " + count(F.first, "thing") + ".", x + 16, y); y += 16.5; }
+  y = n ? y + 8 : Math.max(y + 8, 216); title(ctx, pal, "Locks without a key", x, y); y += 18; const miss = [...F.keyless.map(d => "Door " + doorLetter(d)), ...F.keylessCrates.map(i => "Crate " + crateLetter(ordinal(F.kinds, i)))];
+  const mended = P.repair && F.keyless.length; if (!miss.length) { tick(ctx, x + 6, y, 4, pal.good, 2.2); T(ctx, "none in this building", x + 17, y, { size: 12, color: pal.ink }); y += 17; } else { cross(ctx, x + 6, y, 3.6, pal.bad, 2.2); T(ctx, listOf(miss.map((s, i) => (i ? s.toLowerCase().replace(/ (.)$/, (m) => m.toUpperCase()) : s))) + (mended ? (F.keylessCrates.length ? ": door keys added" : ": key added by the repair") : ""), x + 17, y, { size: 12, bold: true, color: pal.bad, max: w - 18 }); y += 17; }
+  y = n ? y + 10 : 272; const c = D.c; title(ctx, pal, "In " + c.all + " buildings, without the repair", x, y, { max: w }); y += 15;
+  for (const [s, v] of [["a locked door has no key", c.door], ["a room can’t be entered", c.room], ["a locked crate has no key", c.crate]]) { T(ctx, s, x, y + 4, { size: 11.5, color: pal.muted }); T(ctx, String(v), x + w, y + 4, { size: 12, bold: true, color: pal.ink, align: "right" }); box(ctx, x, y + 14, w, 7, pal.soft); box(ctx, x, y + 14, Math.max(v ? 2 : 0, w * v / Math.max(1, c.all)), 7, pal.bad); y += 36; }
+  return Math.max(e, y - 8);
+}
+const MARK_SAY = { on: "leads on", off: "a detour", lost: "loses for good", over: "changes nothing now" };
+const byMark = l => { const o = { on: 0, lost: 1, off: 2, over: 3 }; return l.slice().sort((a, b) => o[a.mark] - o[b.mark] || a.i - b.i); };
+function dPlay(ctx, pal, D, P, L) {
+  const n = P.narrow, B = D.B, F = D.F, G_ = D.G, S = G_.S, G = mapGrid(B, n), off = kept(["shutoff", P.seed, P.rooms, D.len, P.end, P.things, P.repair, G_.text].join("|"), () => reach(B, F.kinds, S).rooms), kinds = F.kinds, say = a => sayAct(B, kinds, F.start, a);
+  drawMap(ctx, pal, B, kinds, S, G, { off: i => !off.has(i) }); let y = n ? 28 + tall(B) * 116 - 12 : 374; hands(ctx, pal, B, kinds, S, L.pad, y, n ? 352 : 368, {}); y += 38;
+  const kr = off.size < B.n ? [[20, (c, x, q) => { box(c, x, q - 7, 20, 14, pal.soft, pal.dim, 1.2, 3, [4, 3]); hatch(c, x, q - 7, 20, 14, pal.hatch, 3); }, "no way in"]] : []; if (B.nd) kr.push(...DOOR_KEYS(pal));
+  let e = kr.length ? keyRow(ctx, pal, L.pad, n ? y - 2 : 407, n ? 352 : 368, kr) : y;
+  const x = n ? 10 : 400, w = n ? 352 : 286; y = n ? e + 14 : 40;
+  title(ctx, pal, "Goal: " + D.goalWord, x, y, { max: w }); y += 19;
+  const done = G_.done.length, last = G_.done[done - 1], show = !P.hide;
+  if (G_.wonAt >= 0) { box(ctx, x, y - 9, w, 26, pal.goodBg, pal.good, 1.6, 5); T(ctx, "Won after " + count(done, "action"), x + 10, y + 4.5, { size: 13, bold: true, color: pal.good }); }
+  else if (G_.dead) { box(ctx, x, y - 9, w, 26, pal.badBg, pal.bad, 1.6, 5); T(ctx, "No way to win is left", x + 10, y + 4.5, { size: 13, bold: true, color: pal.bad }); }
+  else { box(ctx, x, y - 9, w, 26, pal.accentBg, null, 0, 5); T(ctx, count(G_.left, "action") + " to go, at least", x + 10, y + 4.5, { size: 13, bold: true, color: pal.accent }); }
+  y += 31; T(ctx, done ? "Done so far: " + count(done, "action") : "Nothing done yet", x, y, { size: 12, bold: true, color: pal.ink }); y += 17;
+  if (done) { const m = k => G_.done.filter(q => q.mark === k).length, items = ["on", "off", "lost"].filter(k => m(k)).map(k => [...mark(pal, k), m(k) + (k === "on" ? " led on" : k === "off" ? (m(k) === 1 ? " detour" : " detours") : " lost it")]); y = keyRow(ctx, pal, x, y - 9, w, items) + 7; small(ctx, pal, "Last: " + say(last.a), x, y, { max: w }); y += 15; }
+  y += 6; if (G_.wonAt >= 0) { const extra = done - D.F0; para(ctx, extra > 0 ? "The shortest way from the start has " + count(D.F0, "action") + "." : "No way from the start is shorter.", x, y, w, { size: 12, color: pal.ink }); return Math.max(e, y + 30); }
+  const l = show ? byMark(G_.next) : G_.next; title(ctx, pal, "You can (click one)", x, y); small(ctx, pal, count(l.length, "action"), x + w, y, { align: "right" }); y += 13; const foot = n ? 0 : 402, lh = 18.5, room = n ? 14 : Math.floor((foot - y) / lh), cut = l.length > room ? room - 1 : room;
+  l.slice(0, cut).forEach(q => { const [mw, fn] = mark(pal, q.mark); if (show) fn(ctx, x + 2, y + lh / 2); else circle(ctx, x + 9, y + lh / 2, 2.4, pal.muted); T(ctx, say(q.a), x + 23, y + lh / 2 + 0.5, { size: 12, bold: show && q.mark !== "off" && q.mark !== "over", color: !show ? pal.ink : q.mark === "lost" ? pal.bad : q.mark === "on" ? pal.good : pal.ink, max: w - 26 }); hits.push({ x, y, w, h: lh, go: () => playNext(q.i) }); y += lh; });
+  if (l.length > cut) { small(ctx, pal, "and " + (l.length - cut) + " more in the menu below", x + 23, y + lh / 2); y += lh; }
+  if (show && !G_.dead) y = Math.max(n ? 0 : 0, keyRow(ctx, pal, x, n ? y + 4 : 407, w, ["on", "off", "lost"].map(k => [...mark(pal, k), MARK_SAY[k]])));
+  return Math.max(e, y);
+}
+function dCount(ctx, pal, D, P, L) {
+  const n = P.narrow, rows = D.c.rows, w = n ? 352 : 214, H = n ? 92 : 196, my = D.pick;
+  const panels = [["A quest was found", q => q.ok, pal.good, "of " + MANY + " buildings"], ["The search stepped back", q => q.back, pal.warn, "of the quests found"], ["Not the shortest way", q => q.longer, pal.bad, "of the quests found"]]; let y = 40;
+  panels.forEach(([head, f, c, sub], i) => {
+    const x = n ? 10 : 14 + i * 229, top = n ? 40 + i * (H + 62) : 40; title(ctx, pal, head, x, top, { max: w }); small(ctx, pal, sub, x, top + 16);
+    const base = top + 32 + H, bw = w / 9; seg(ctx, x, base, x + w, base, pal.edge, 1); for (const v of [25, 50, 75, 100]) seg(ctx, x, base - v / 100 * (H - 14), x + w, base - v / 100 * (H - 14), pal.line, 1);
+    rows.forEach((q, k) => { const v = f(q), hh = v / 100 * (H - 14), bx = x + k * bw, on = q.len === P.len; if (on) box(ctx, bx, top + 26, bw, H + 22, pal.accentBg, pal.accent, 1.2, 3); box(ctx, bx + 3, base - hh, bw - 6, hh, c); if (i) box(ctx, bx + 3, base - q.ok / 100 * (H - 14), bw - 6, q.ok / 100 * (H - 14), null, pal.dim, 1); T(ctx, v === 100 ? "all" : String(v), bx + bw / 2, base - Math.max(hh, i ? q.ok / 100 * (H - 14) : 0) - 7, { size: 11, bold: on, color: pal.ink, align: "center" }); small(ctx, pal, String(q.len), bx + bw / 2, base + 10, { align: "center", bold: on, color: on ? pal.accent : pal.muted }); hits.push({ x: bx, y: top + 24, w: bw, h: H + 26, go: () => { state.len = q.len; update(); } }); });
+    y = base + 24; if (!n || i === 2) small(ctx, pal, "length of the quest, in actions", x + w / 2, base + 25, { align: "center" });
+  });
+  const q = rows[P.len - 2], x = L.pad; y += n ? 22 : 34; const W_ = L.width - 2 * L.pad;
+  y = keyRow(ctx, pal, x, y - 9, W_, [[14, (g, a, b) => box(g, a + 0.5, b - 5, 13, 10, null, pal.dim, 1), "all quests found"], [14, (g, a, b) => box(g, a, b - 6, 14, 12, pal.accentBg, pal.accent, 1.2, 3), "the wanted length (click a column)"]]) + 12;
+  y = para(ctx, "Length " + P.len + ": " + q.ok + " of " + MANY + " found" + (q.ok ? "; " + (q.backs / q.ok).toFixed(1) + " steps back on average; " + (q.longer ? count(q.longer, "way is", "ways are") + " longer than need be, by " + (q.extra / q.longer).toFixed(1) + " on average" : "every way is as short as it can be") : "") + ".", x, y, W_, { size: 12.5, bold: true, color: pal.ink, lh: 18 });
+  return y - 6;
+}
+const DRAW = [dCards, dRooms, dEnd, dBefore, dNeeded, dStuck, dStart, dFill, dPlay, dCount];
+const WIDE_H = 436;
+const headOf = (P, D) => (D.s === Q_.CARDS ? "A small scene, set by hand" : D.s === Q_.NEEDED ? "Building “" + D.p.seed + "”" : D.s === Q_.COUNT ? MANY + " buildings for each length" : "Building “" + P.seed + "”" + (P.narrow ? (D.short && D.s > Q_.ROOMS ? ": " + D.len + " actions, no " + P.len : "") : D.s === Q_.ROOMS ? ", " + D.B.n + " rooms" : D.short ? ", a quest of " + D.len + " (no " + P.len + " to be had)" : ", a quest of " + D.len + " actions"));
+function draw(canvas, P) {
+  const t1 = performance.now(), pal = palette(), L = P.narrow ? { narrow: true, width: 372, pad: 10 } : { narrow: false, width: 700, pad: 14 }, s = P.step, D = derive(P);
+  finishD(D, P);
+  const go = ctx => {
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height); hits = [];
+    T(ctx, headOf(P, D), L.pad, 13, { size: 12, bold: true, color: pal.ink, max: L.width - 2 * L.pad - 82 });
+    T(ctx, "step " + (s + 1) + " of " + N_STEPS, L.width - L.pad, 13, { size: 12, color: pal.muted, align: "right" });
+    return DRAW[s](ctx, pal, D, P, L);
+  };
+  canvas.width = L.width; canvas.height = P.narrow ? 1200 : WIDE_H;
+  const bottom = go(canvas.getContext("2d"));
+  if (P.narrow) { canvas.height = Math.ceil(clamp(bottom + 9, 200, 1200)); labels = labels && []; go(canvas.getContext("2d")); }   // measured once, then drawn at its own height
+  return { D, ms: performance.now() - t1, bottom };
+}
+// The goal of the quest in a few words, and the shortest way once the building is filled up.
+function finishD(D, P) {
+  if (D.s !== Q_.PLAY) return;
+  const last = D.Q.acts[D.len - 1]; D.goalWord = last.ch.filter(([, f, t]) => f !== t).map(([v, , t]) => D.fact(v, t))[0]; D.F0 = kept(["short", P.seed, P.rooms, D.len, P.end, P.things, P.repair].join("|"), () => shortest(D.B, D.F.kinds, D.F.start, D.Q.goal).n);
+  D.loose = kept(["loose", P.seed, P.rooms, D.len, P.end, P.things, P.repair].join("|"), () => canLose(D.B, D.F.kinds, D.F.start, D.Q.goal));
+}
+
+// ---------------------------------------------------------------------------
+// The steps: the short name, the title, the text and the caption. Titles and texts follow the settings, so they are functions.
+// ---------------------------------------------------------------------------
+const wantedNote = (P, D) => (D.short ? "No quest of " + P.len + " actions exists in this building, so this one has " + D.len + ", where TextWorld would stop with an error. " : "");
+const takenOf = (a, say) => a.ch.filter(([, f, t]) => f !== t).map(([v, f]) => say(v, f)), addedOf = (a, say) => a.ch.filter(([, f, t]) => f !== t).map(([v, , t]) => say(v, t));
+const names_ = (D, l, kinds) => listOf(l.map(i => nameOf(D.B, kinds || D.Q.kinds, D.Q.start, i)));
+// "clay 1 is a glazed bowl" and "clay 1 is in your hands" become one sentence.
+function joined(l) { const out = []; for (const s of l) { const i = out.findIndex(q => q.split(" is ")[0] === s.split(" is ")[0] && s.includes(" is ")); if (i >= 0) out[i] += " and " + s.slice(s.indexOf(" is ") + 4); else out.push(s); } return listOf(out); }
+const STEPS = [
+  ["Cards", (P, D) => "A rule card: what an action needs, takes away and adds",
+    (P, D) => { const S = D.scene.states[D.i], say = (v, to) => factText(D.scene.B, D.scene.kinds, S, v, to), k = D.a.ch.length, t = D.a.ch.filter(([, f, q]) => f !== q).length; return "The world is a list of facts, and an action is a card that changes the list. “" + D.name + "” needs " + WORDS[k] + " facts. It takes away " + (t === 1 ? "one of them" : WORDS[t] + " of them") + " and adds " + (t === 1 ? "another" : WORDS[t] + " others") + ", and everything else stays as it was. " + (FINAL[D.a.rule] ? "No card gives back what this one takes: the action is final. Shaping, glazing and firing are the only cards of this kind." : "Most cards have a partner that takes them back, as shutting does for opening; only shaping, glazing and firing have none."); },
+    (P, D) => { const S = D.scene.states[D.i], say = (v, to) => factText(D.scene.B, D.scene.kinds, S, v, to); return "“" + D.name + "” makes it true that " + joined(addedOf(D.a, say)) + "."; }],
+  ["Rooms", (P, D) => "A walk makes " + D.B.n + " rooms, and " + (D.B.nd ? count(D.B.nd, "passage gets a door", "passages get doors") : "no passage gets a door"),
+    (P, D) => "A walker steps at random over a grid of nine places until it has seen " + D.B.n + " rooms, which took " + count(D.B.walk.length - 1, "step") + " here. Every step leaves a passage" + (D.loops ? ", so walking into a known room can close a loop, and there " + (D.loops === 1 ? "is one" : "are " + D.loops) + " here. " : "; this walk closed no loop. ") + "A bottleneck is a room without which the building falls apart, and this one has " + count(D.necks, "bottleneck") + ". A passage gets a door only if it joins two of them; the door is open, shut or locked, with equal chances.",
+    (P, D) => "Without " + the(D.B, D.gone) + ", the building " + (D.cut.k > 1 ? "falls into " + WORDS[D.cut.k] + " pieces: a bottleneck." : "stays in one piece: not a bottleneck.")],
+  ["The end", (P, D) => "The end comes first: “" + D.say(D.last.a) + "”",
+    (P, D) => { const say = (v, to) => factText(D.B, D.last.kinds, D.last.S, v, to), a = D.last.a; return "Apart from its doors the building is still empty, and the search begins with the last action of the quest" + (P.end === "any" ? ", drawn from all cards but walking" : "") + ". The facts that are true after it are the ones that win the game. Turned round, the card tells what had to be true just before: " + joined(takenOf(a, say)) + "." + (D.last.made.length ? " " + upper(names_(D, D.last.made, D.last.kinds)) + (D.last.made.length === 1 ? " is" : " are") + " not in the building yet, so the search invents " + (D.last.made.length === 1 ? "it." : "them.") : ""); },
+    (P, D) => { const say = (v, to) => factText(D.B, D.last.kinds, D.last.S, v, to); return "Just before it, " + joined(takenOf(D.last.a, say)) + "."; }],
+  ["Before", (P, D) => { const ok = D.t.of("").length; return "What came before? " + (D.chosen ? ok + " of " + D.t.all.length + " candidates pass" : "This is the whole quest"); },
+    (P, D) => {
+      if (!D.chosen) return "This quest is too short to look for an earlier action. Make it longer to see the search at work.";
+      const made = D.chosen.made; return "The search takes every card, with every thing it knows and with a new one in each empty place, and tests it. An action before “" + D.say(D.node.a) + "” must give a fact that the next one needs" + (D.node.a.rule === "walk" ? " (walking aside)" : "") + "; only walking is let through without this test. New things may bring new facts with them, but the search can’t invent rooms or doors, and it can’t claim anything new about what is already there. The seed drew “" + D.say(D.chosen.a) + "”" + (made.length ? ", which adds " + names_(D, made, D.chosen.kinds) + " to the building." : ", which needs nothing new.");
+    },
+    (P, D) => (!D.chosen ? "Make the quest longer to see the search at work." : "The seed drew “" + D.say(D.chosen.a) + "”" + (D.chosen.made.length ? " and invented " + names_(D, D.chosen.made, D.chosen.kinds) + "." : ", which needs nothing new."))],
+  ["Needed", (P, D) => { const a = D.p.a.spare.filter(Boolean).length, b = D.p.b.spare.filter(Boolean).length; return "Every action must serve the next: " + (a || "no") + " needless " + (a === 1 ? "action" : "actions") + ", without the test " + (b || "none too"); },
+    (P, D) => { const c = D.c, bad = c.all[0] - c.clean[0]; const b = D.p.b.spare.filter(Boolean).length; return "Both quests come from the same building, seed and last action, but on the right anything possible may come before, and " + (b * 2 >= D.p.b.len ? "the quest turns into a list of errands" : "actions that serve nothing can slip in") + ". Struck out is what can be left out while the rest still works and wins. In " + PAIRS + " pairs, " + about(c.mean[0]) + " of " + P.len + " actions are needless on average with the test and " + about(c.mean[1]) + " without it. " + (bad ? "The test isn’t perfect: it looks only at the next action and lets all walking through, so " + count(bad, "tested quest") + " still " + (bad === 1 ? "has" : "have") + " needless actions." : "Here none of the tested quests has a needless action."); },
+    (P, D) => "Over " + PAIRS + " pairs: " + about(D.c.mean[0]) + " of " + P.len + " actions needless with the test, " + about(D.c.mean[1]) + " without it."],
+  ["Stuck", (P, D) => (D.Q.backs ? "The search gets stuck and steps back, " + (D.Q.backs === 1 ? "once" : D.Q.backs + " times") + " here" : "This search never gets stuck"),
+    (P, D) => { const Q = D.Q; return wantedNote(P, D) + "The candidates that pass are shuffled, and the search goes on from the first one. Walking is always allowed, but no action may return to a state that the chain already has, so a chain that only walks runs out of rooms; then the search gives up its newest action and tries the next candidate. " + (Q.backs ? "It put down " + Q.nodes + " actions to get a chain of " + D.len + " and took back " + Q.backs + "." : "That didn’t happen here: try a longer quest or another seed.") + (D.e.kind === "back" ? " At this moment nothing " + (D.t.of("").length ? "that fits led to a full chain" : "fits") + " before “" + D.say(D.here.a) + "”." : ""); },
+    (P, D) => (D.e.kind === "back" ? (D.t.of("").length ? "Everything that fits before “" : "Nothing fits before “") + D.say(D.here.a) + (D.t.of("").length ? "” led nowhere, so that action is given up." : "”, so that action is given up.") : D.done ? "The chain is full after " + count(D.Q.nodes, "action") + " put down and " + (D.Q.backs || "none") + " taken back." : "“" + D.say(D.here.a) + "” is put in front; the slider goes through the search.")],
+  ["Start", (P, D) => "Where the search ends, the game starts",
+    (P, D) => { const inv = D.Q.kinds.length; return wantedNote(P, D) + "The facts at the far end of the chain, with the " + count(inv, "thing") + " that the search invented, are the opening position. Read forwards, every action finds what it needs: it was true at the start, or an earlier action has given it, because the search put it there for exactly that. So a way to win exists before anybody has tested the game, and it doubles as a walkthrough for hints. It says only that the quest can be won, not that nothing can go wrong."; },
+    (P, D) => (D.at >= D.len ? "All " + D.len + " actions are done, and the facts of the last card are true." : D.at === 0 ? "You start in " + the(D.B, D.Q.start[YOU]) + ", and everything the first action needs is there." : "Everything that action " + (D.at + 1) + " needs is true by now.")],
+  ["Filled", (P, D) => { const x = D.F.kinds.length - D.F.first, r = D.B.n - D.F.R.rooms.size; return (x ? WORDS_(x) + " more " + (x === 1 ? "thing" : "things") : "Nothing to add") + (r ? ", and " + (r === 1 ? "a room" : WORDS_(r).toLowerCase() + " rooms") + " that nobody can enter" : D.F.keyless.length && !P.repair || D.F.keylessCrates.length ? ", and a lock without a key" : ", and every lock has its key"); },
+    (P, D) => { const c = D.c, F = D.F; return (F.kinds.length > F.first ? "Other things fill the building up to " + P.things : "Other things would fill the building up to " + P.things + ", but the quest has " + F.first + " already") + ", each in a room drawn by chance; a crate that is shut or locked gets its key next, if the room’s share isn’t used up. A door never does, because TextWorld looks for locks among the things that lie in a room, and a door only links two. " + "The quest isn’t harmed, but the promise ends with it: in " + c.door + " of " + c.all + " buildings a locked door has no key, and in " + c.room + " some rooms can’t be entered. " + (P.repair ? (F.keyless.length ? "The repair has put the missing door " + (F.keyless.length === 1 ? "key" : "keys") + " in a room within reach." : "The repair has nothing to do here.") : "The repair is this page’s own: it gives every locked door a key."); },
+    (P, D) => (D.F.R.rooms.size < D.B.n ? upper(listOf(D.B.names.filter((_, i) => !D.F.R.rooms.has(i)).map(s => "the " + s))) + " can’t be entered, but the quest never goes there." : "In " + D.c.room + " of " + D.c.all + " buildings, some rooms can’t be entered; here all can.")],
+  ["Play", (P, D) => { const G = D.G; return G.wonAt >= 0 ? "Won, " + (G.done.some(q => q.own) ? "in your own way" : "by the walkthrough") : G.dead ? "Lost: no way to win is left" : D.loose ? "It could be won at the start, and it can still be lost" : "This quest can’t be lost, whatever you do"; },
+    (P, D) => {
+      const G = D.G, lose = G.next.filter(q => q.mark === "lost").length, bad = G.done.find(q => q.mark === "lost");
+      return (G.wonAt >= 0 ? "The facts of the last card are true, and it doesn’t matter how you got there. Go back and try something else. " : G.dead ? "“" + sayAct(D.B, D.F.kinds, D.F.start, bad.a) + "” can’t be taken back, and now nothing you do will win. A game made with TextWorld’s own command has no event for this and just goes on. " : "Play the quest: each action is marked by what it does to the way that is left. " + (lose ? (lose === 1 ? "One action" : lose + " actions") + " that you can do now would lose the game for good. " : D.loose ? "Nothing you can do right now loses the game, but it can be lost further on. " : "")) + "Only shaping, glazing and firing are final here, as eating is in TextWorld, and " + (D.loose ? "one of them can spoil what the quest needs." : "none of them can spoil what this quest needs.");
+    },
+    (P, D) => { const G = D.G, lose = G.next.filter(q => q.mark === "lost").length; return G.wonAt >= 0 ? "Won after " + count(G.done.length, "action") + "; the shortest way from the start has " + D.F0 + "." : G.dead ? "“" + sayAct(D.B, D.F.kinds, D.F.start, G.done.find(q => q.mark === "lost").a) + "” was final; the Back button goes back to before it." : lose ? count(lose, "action") + " of " + G.next.length + " would lose the game for good now." : D.loose ? "None of the " + G.next.length + " possible actions loses the game right now." : "Every final action here leaves alone what the goal needs."; }],
+  ["Counts", (P, D) => { const q = D.c.rows[P.len - 2]; return "Length " + P.len + ": quests in " + q.ok + " of " + MANY + " buildings" + (q.ok ? ", " + (q.longer || "none") + " of them with a detour" : ""); },
+    (P, D) => {
+      const r = D.c.rows, q = r[P.len - 2], bad = r.filter(z => z.ok < MANY), tired = r.reduce((a, z) => a + z.tired, 0);
+      return "The same search for every length from 2 to 10, in " + MANY + " buildings each. " + (bad.length ? "Quests of " + bad[0].len + " actions are the first that some buildings don’t have: every chain was tried" + (tired ? ", or " + tired + " times the search was stopped after 1,500 actions" : "") + (+P.cap ? ", and few new things leave little to do" : ", and each room holds only three big things") + ". " : "Every building had a quest of every length. ") + "At length " + P.len + ", the search had to step back in " + q.back + " of " + q.ok + " quests, and " + (q.longer ? count(q.longer, "quest") + " could be won in fewer actions" : "no quest could be won in fewer actions") + ". Nobody compares the chain with a shorter one, and since walking isn’t tested, a quest may take the long way round a loop, or leave a room only to glaze a bowl elsewhere.";
+    },
+    (P, D) => { const q = D.c.rows[P.len - 2]; return !q.ok ? "No building has a quest of this length." : q.longer ? count(q.longer, "quest") + " could be won in fewer actions, by " + (q.extra / q.longer).toFixed(1) + " on average." : "At this length every way found is as short as it can be."; }],
+];
+function WORDS_(n) { return upper(n <= 10 ? WORDS[n] : String(n)); }
+
+// ---------------------------------------------------------------------------
+// Side panel: legend and inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  const w = draw_.width || 46; c.width = w * 2; c.height = 56; c.style.width = w + "px"; c.style.height = "28px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2);
+  draw_(ctx, pal);
+  li.append(c, el("span", text));
+  return li;
+}
+const DEMO = { nd: 0, n: 1, names: ["Room"], next: [[]], pos: [[0, 0]], edges: [], doors: [] };
+function renderSide(D) {
+  const box_ = $("side"), s = D.s, P = state, B = D.B, Q = D.Q;
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend"), add = (fn, text) => lg.append(legendItem(fn, text)), kinds = s === Q_.CARDS ? D.scene.kinds : s === Q_.FILL || s === Q_.PLAY ? D.F.kinds : s === Q_.ROOMS || s === Q_.NEEDED || s === Q_.STUCK || s === Q_.COUNT ? [] : s === Q_.END ? D.last.kinds : s === Q_.BEFORE ? D.node.kinds : Q.kinds, has = k => kinds.includes(k);
+  if (s === Q_.CARDS || s === Q_.ROOMS || s >= Q_.END && s <= Q_.BEFORE || s >= Q_.STUCK && s <= Q_.PLAY) add((c, p) => you(c, p, 23, 25, 22), s === Q_.ROOMS ? "The walker" : "You");
+  const wideOf = ([k, is]) => (k === "crate" ? (is === LOCKED ? 34 : 21) : k === "door" ? (is === LOCKED ? 34 : 27) : ICON_W[k]);
+  const icons = (text, ...l) => {      // one row of the legend with several conditions of a thing
+    const all = l.reduce((a, q) => a + wideOf(q) + 7, -7), w = Math.max(46, all + 6), fn = (c, p) => { let x = (w - all) / 2; for (const q of l) { const [k, is] = q; if (k === "crate") drawThing(c, p, DEMO, ["crate"], [9, 0, is], 0, x, 15, {}); else if (k === "door") doorTag(c, p, x + wideOf(q) / 2, 14, "X", is); else ICON[k](c, p, x, 14, is, k === "key" ? "A" : "1", 0); x += wideOf(q) + 7; } };
+    Object.defineProperty(fn, "width", { value: w }); add(fn, text);
+  };
+  if (has("clay")) { icons("Clay: a lump, and shaped into a bowl", ["clay", LUMP], ["clay", BOWL]); icons("A glazed bowl, and fired: finished", ["clay", GLAZED], ["clay", DONE]); if (s === Q_.PLAY || s === Q_.FILL) icons("Fired without glaze", ["clay", BARE]); }
+  if (has("jar")) icons("Jar of glaze: full, empty", ["jar", FULL], ["jar", EMPTY]);
+  if (has("kiln")) icons("Kiln: cold, hot", ["kiln", COLD], ["kiln", HOT]); if (has("wheel")) icons("Potter’s wheel", ["wheel"]);
+  if (has("crate")) icons("Crate: open, shut, locked", ["crate", OPEN], ["crate", SHUT], ["crate", LOCKED]); if (has("key")) icons("Key, with the letter of its lock", ["key"]);
+  if (B.nd && s >= Q_.ROOMS && s !== Q_.END && s !== Q_.BEFORE && s !== Q_.NEEDED && s !== Q_.COUNT) icons("Door: open, shut, locked", ["door", OPEN], ["door", SHUT], ["door", LOCKED]);
+  if (s === Q_.ROOMS) { add((c, p) => { c.save(); c.fillStyle = p.bad; c.translate(23, 14); c.rotate(Math.PI / 4); c.fillRect(-4.5, -4.5, 9, 9); c.restore(); }, "Bottleneck: without this room, the building falls apart"); add((c, p) => arrow(c, 8, 14, 38, 14, p.muted, 1.7), "One step of the walker"); }
+  if (s === Q_.CARDS || s === Q_.END) { add((c, p) => seg(c, 15, 14, 29, 14, p.bad, 2.4), "A fact that is taken away"); add((c, p) => { seg(c, 15, 14, 29, 14, p.good, 2.4); seg(c, 22, 7, 22, 21, p.good, 2.4); }, "A fact that is added"); }
+  if (s === Q_.NEEDED) { add((c, p) => tick(c, 23, 14, 5, p.good, 2.4), "Needed: without it, the rest doesn’t work"); add((c, p) => cross(c, 23, 14, 4.6, p.bad, 2.2), "Needless: the rest works and wins without it"); }
+  if (s === Q_.STUCK) { add((c, p) => box(c, 8, 8, 30, 13, p.accentBg, p.accent, 1.8, 3), "An action of the chain as it is now"); add((c, p) => { box(c, 8, 8, 30, 13, p.soft, p.line, 1, 3); seg(c, 11, 14.5, 35, 14.5, p.bad, 1.4); }, "Given up: nothing before it led to a full chain"); }
+  if (s === Q_.FILL) add((c, p) => box(c, 11, 6, 24, 17, null, p.accent, 1.4, 4, [3, 2.5]), "Belongs to the quest");
+  if (s === Q_.FILL || s === Q_.PLAY) add((c, p) => { box(c, 9, 5, 28, 18, p.soft, p.dim, 1.2, 3, [4, 3]); hatch(c, 9, 5, 28, 18, p.hatch, 3); }, "No way in: a room that nobody can enter");
+  if (s === Q_.PLAY) for (const k of ["on", "off", "lost"]) add((c, p) => { const [w, fn] = mark(p, k); fn(c, (46 - w) / 2, 14); }, { on: "Leads on: fewer actions to go afterwards", off: "A detour: the way left gets no shorter", lost: "Loses for good: no way to win is left" }[k]);
+  if (s === Q_.COUNT) add((c, p) => box(c, 14, 5, 18, 18, null, p.dim, 1), "All quests that were found at this length");
+  box_.append(lg);
+  const p = t => box_.append(el("p", t)), h = t => box_.append(el("h3", t));
+  if (!P.inside) return;
+  h("Inside");
+  const facts = (S, kinds_) => { for (let v = 0; v < S.length; v++) if (S[v] !== undefined) p(upper(factText(B, kinds_, S, v, S[v])) + "."); };
+  if (s === Q_.CARDS) {
+    p("All cards. After the arrow: what is taken away → what is added.");
+    ["You are in A → you are in B (walk; needs a passage without a door, or an open door)", "It is in the room ⇄ it is in your hands (pick up, put down)", "It is in the crate ⇄ it is in your hands (take out, put in; needs an open crate)", "Shut ⇄ open (crates and doors)", "Locked ⇄ shut (crates and doors; needs the key that fits, in your hands)", "The kiln is cold ⇄ hot (heat, let cool)", "The clay is a lump → a bowl (shape; needs a wheel here)", "The clay is a bowl and the jar is full → a glazed bowl and an empty jar (glaze)", "A glazed bowl in your hands → a finished bowl in the room (fire; needs a hot kiln here)", "A bowl in your hands → fired without glaze (fire unglazed; needs a hot kiln here)"].forEach(p);
+    p("⇄ marks cards with a partner, → the final ones and walking, which you can take back by walking.");
+  } else if (s === Q_.ROOMS) {
+    p("Rooms in the order of the walk: " + B.walk.map(i => B.names[i]).join(" → ") + ".");
+    for (let i = 0; i < B.n; i++) { const c = inPieces(B.n, B.edges, i); p("Without " + the(B, i) + ": " + (c.k > 1 ? c.k + " pieces, a bottleneck." : "one piece.")); }
+    B.doors.forEach((d, i) => p("Door " + doorLetter(i) + " joins " + the(B, d.a) + " and " + the(B, d.b) + " and is " + IS[d.is] + "."));
+    const c = kept("maps|" + P.seed + "|" + P.rooms, () => { let loop = 0, doors = 0; for (let i = 0; i < 400; i++) { const z = buildingOf(setName(P.seed, i), P.rooms); if (z.edges.length >= z.n) loop++; doors += z.nd; } return [loop, doors / 400]; });
+    p("In 400 buildings of this size, " + c[0] + " have a loop, and there are " + c[1].toFixed(2) + " doors on average.");
+  } else if (s === Q_.END) {
+    p("Before the last action, the state is:"); facts(D.last.S, D.last.kinds);
+    p("To win, all facts of the card must be true at once, also those that it only needs. TextWorld does the same.");
+  } else if (s === Q_.BEFORE) {
+    p("The facts at this point of the search:"); facts(D.node.S, D.node.kinds);
+    p("The tests come in this order: the next action needs it; nothing new about known things; no limit broken; no return to a state that the chain already has.");
+    p("Limits: a thing is in one place; one key for a lock and one lock for a key; at most three big things in a room, two of them crates, and no second wheel or kiln.");
+    p("Opening a door is tested against the walk that follows, even though all other tests skip walking.");
+  } else if (s === Q_.NEEDED) {
+    const c = D.c; for (const t of [0, 1]) p((t ? "Without the test: " : "With the test: ") + c.h[t].map((v, i) => (v ? v + " with " + i : "")).filter(Boolean).join(", ") + ".");
+    p("To find the needless actions, the page leaves out one stretch after the other and plays the rest from the start. What can go without breaking the rest goes for good.");
+    p("The pairs come from buildings with the seeds “" + setName(P.seed, 0) + "”, “" + setName(P.seed, 1) + "” to “" + setName(P.seed, PAIRS - 1) + "”.");
+  } else if (s === Q_.STUCK) {
+    p("Candidates tested in the whole search: " + Q.tries.toLocaleString("en") + ". Actions put down: " + Q.nodes + ". Taken back: " + Q.backs + ".");
+    D.events.slice(0, 40).forEach((e, i) => p((i + 1) + ". " + (e.kind === "back" ? "Back: gives up “" : "Adds “") + D.say(e.node.a) + "”" + (e.kind === "back" ? "" : ", no. " + (D.len - e.node.len + 1)) + "."));
+    if (D.events.length > 40) p("And " + (D.events.length - 40) + " more.");
+  } else if (s === Q_.START) {
+    p("The facts at this moment:"); facts(D.S, Q.kinds);
+    p("The shortest way from the start has " + count(shortest(B, Q.kinds, Q.start, Q.goal).n, "action") + ".");
+  } else if (s === Q_.FILL) {
+    const F = D.F; F.kinds.forEach((k, i) => { const v = placeVar(B, i), z = isVar(B, i); p(upper(factText(B, F.kinds, F.start, v, F.start[v])) + (F.start[z] ? ", " + IS[F.start[z]] : "") + (i < F.first ? " (quest)" : "") + "."); });
+    p("Things due in each room: " + F.share.map((v, i) => B.names[i] + " " + v).join(", ") + ".");
+    p("Kinds are drawn with equal chances among crate, wheel, kiln, tool, clay, jar and key. A key is drawn again if there is no lock left for it, and a big thing if the room has no space.");
+    const o = F.start[YOU]; p("You start in " + the(B, o) + " and can get into " + F.R.rooms.size + " of " + B.n + " rooms.");
+    p("In " + D.c.lost + " of the " + D.c.all + " buildings the quest can be lost.");
+    const a = shortest(B, Q.kinds, Q.start, Q.goal).n, b = shortest(B, F.kinds, F.start, Q.goal).n; p(b < a ? "One of the added things opens a shorter way: " + b + " actions instead of " + a + "." : "The added things open no shorter way to win: it is " + count(a, "action") + " at least.");
+  } else if (s === Q_.PLAY) {
+    const G = D.G; p("Played so far:"); G.done.forEach((q, i) => p((i + 1) + ". " + sayAct(B, D.F.kinds, D.F.start, q.a) + ": " + MARK_SAY[q.mark] + (q.to >= 0 ? ", " + q.to + " to go" : "") + ".")); if (!G.done.length) p("Nothing.");
+    { const l = D.F.kinds.map((k, i) => i).filter(i => G.S[placeVar(B, i)] === HAND).map(i => nameOf(B, D.F.kinds, D.F.start, i)); p("In your hands: " + (l.length ? listOf(l) : "nothing") + "."); }
+    p("Winning facts:"); for (const [v, to] of Q.goal) p((G.S[v] === to ? "✓ " : "– ") + upper(D.fact(v, to, G.S, D.F.kinds)) + ".");
+    p("The way left is found with a search over all positions. Whether the game is lost is settled exactly: every other action can be undone, so only the order of shaping, glazing and firing has to be tried.");
+  } else {
+    for (const q of D.c.rows) p("Length " + q.len + ": " + q.ok + " found, " + q.back + " with steps back (" + q.backs + " in all), " + q.longer + " longer than need be, " + (q.nodes / MANY).toFixed(1) + " actions put down per search" + (q.tired ? ", " + q.tired + " stopped" : "") + ".");
+    p("The buildings are “" + setName(P.seed, 0) + "” to “" + setName(P.seed, MANY - 1) + "”. The sources don’t say how often TextWorld’s own search fails.");
+  }
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+const RANGES = { rooms: [4, 8], len: [2, 10], card: [1, 10], walk: [0, 99], gone: [0, 8], gap: [1, 9], pair: [1, PAIRS], moment: [0, 400], at: [0, 10], things: [4, 14] };
+const CHOICES = { end: { fire: "fire a bowl", glaze: "glaze a bowl", shape: "shape a bowl", out: "take from a crate", lock: "lock a crate", any: "any but walking" }, cap: { 0: "any number", 2: "2 at most", 3: "3 at most", 4: "4 at most" } };
+const FLAGS = ["repair", "hide", "inside"];
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? Math.round(clamp(n, lo, hi)) : DEFAULTS[k]; };
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = N_STEPS - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, N_STEPS), b = clamp(parseInt(m[2], 10), 1, N_STEPS);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(numq("step", 1, N_STEPS) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  for (const k of Object.keys(RANGES)) state[k] = numq(k, ...RANGES[k]);
+  for (const k of Object.keys(CHOICES)) state[k] = CHOICES[k][q.get(k)] ? q.get(k) : DEFAULTS[k];
+  for (const k of FLAGS) state[k] = q.get(k) === "1";
+  state.play = /^w\d{1,2}(\.\d{1,3}){0,60}$/.test(q.get("play") || "") ? q.get("play") : "";
+}
+// Only what differs from the defaults goes into the address, after the seed and the step.
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1 });
+  for (const k of [...Object.keys(RANGES), ...Object.keys(CHOICES)]) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]);
+  for (const k of FLAGS) if (state[k]) q.set(k, 1);
+  if (state.play) q.set("play", state.play);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function goTo(i) { state.step = clamp(i, state.lo, state.hi); update(); }
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short_], i) => {
+    const b = el("button", (i + 1) + ". " + short_);
+    b.type = "button"; b.dataset.step = i;
+    b.addEventListener("click", () => goTo(i));
+    box_.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["card"], ["gone", "walk"], ["end", "seed"], ["gap", "end"], ["pair", "len"], ["moment", "len"], ["at", "len"], ["things", "repair"], ["todo", "follow"], ["len", "cap"]];
+const CREDIT = ["TextWorld", " (Microsoft Research), chaining.py", ""];      // the middle part is left out at phone widths
+const LAY = { order: [], placed: -1 };
+const holder = id => $(id).closest("label, .hold");
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key_ = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key_.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm">' + CREDIT[1] + "</span>" + CREDIT[2];
+  credit.textContent = "";
+  credit.append("After ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key_, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key_; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncCaption(D) {
+  if (!state.embed) return;
+  const cap_ = $("ccap"), t = STEPS[state.step][1](state, D);
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + t + (/[?.]$/.test(t) ? "" : ".")), " " + STEPS[state.step][3](state, D));
+}
+function syncLayout() {
+  if (!state.embed) return;
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(holder);
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryFor = "";
+const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+const galleryId = P => [P.seed, P.rooms, P.len, P.end, themeName()].join("|");
+function drawGallery() {                         // one small picture at a time, so that the page never waits for all eight
+  const box_ = $("gallery"), P = { ...state }, id = galleryId(P);
+  if (id === galleryFor) return;
+  galleryFor = id; box_.textContent = "";
+  const more = i => {
+    if (i > 8 || id !== galleryFor) return;
+    const name = setName(P.seed, i), { B, Q, len } = questOf(name, P.rooms, P.len, P.end, true, true), b = el("button"), cv = el("canvas"), pal = palette(); b.type = "button"; cv.width = 460; cv.height = 300; const ctx = cv.getContext("2d"); ctx.scale(2, 2); ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 230, 150);
+    const G = gridOf(B, 8, 8, 39, 46, 30, 34); drawMap(ctx, pal, { ...B, names: B.names.map(() => ""), edges: B.edges.map(e => ({ ...e, door: -1 })) }, null, Q.start, G, { empty: true });
+    const mid = q => G.mid(q); let S = Q.start; for (const a of Q.acts) { if (a.rule === "walk") { const [x1, y1] = mid(a.from), [x2, y2] = mid(a.r); arrow(ctx, x1 + (x2 - x1) * 0.2, y1 + (y2 - y1) * 0.2, x1 + (x2 - x1) * 0.8, y1 + (y2 - y1) * 0.8, pal.accent, 1.8); } S = after(S, a); }
+    const [sx, sy] = mid(Q.start[YOU]), [ex, ey] = mid(S[YOU]); circle(ctx, ex, ey, 9, null, pal.good, 2); you(ctx, pal, sx, sy + 8, 16);
+    Q.acts.forEach((a, k) => { const y = 14 + k * 13.4; T(ctx, String(k + 1), 136, y, { size: 10.5, bold: true, color: pal.accent, align: "right" }); T(ctx, SHORT[a.rule] + (a.x != null ? " " + Q.kinds[a.x] : a.c != null ? " crate" : a.d != null ? " door" : a.n != null ? " kiln" : ""), 142, y, { size: 10.5, color: FINAL[a.rule] ? pal.bad : pal.ink, max: 84 }); });
+    const label = count(len, "action") + ", " + count(Q.backs, "step") + " back"; b.setAttribute("aria-label", "Open building " + name + ": " + label);
+    b.append(cv, el("span", "“" + name + "” · " + label));
+    b.addEventListener("click", () => { setSeed(name); window.scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" }); });
+    box_.appendChild(b); galleryTimer = setTimeout(more, 30, i + 1);
+  };
+  more(1);
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+const forget = () => { state.gone = 0; state.moment = 0; state.at = 0; state.play = ""; state.walk = 99; };
+function setSeed(text) { state.seed = text; state.pair = 1; forget(); update(); }       // a new building forgets what belonged to the old one
+let shown = null;                      // the data of the picture on the page
+function playNext(i) { const G = shown.G; state.play = G.text + "." + i; update(); }
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const s = state.step, { D, ms, bottom } = draw(view, state), title_ = STEPS[s][1](state, D); shown = D;
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + N_STEPS + ": " + title_;
+  $("stepText").textContent = STEPS[s][2](state, D);
+  renderSide(D);
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncCaption(D);
+  view.setAttribute("aria-label", STEPS[s][3](state, D) + " " + [
+    "A small scene before the action, the rule card, and the list of all facts after it",
+    "The walker’s steps on a grid of nine places, and the building with one room taken out",
+    "The scene before the last action, its card turned round, and the scene after it",
+    "The chain so far, and the candidates for the action before, sorted by the test they fail",
+    "Two quests side by side with their needless actions struck out, and bars that count them over many quests",
+    "The building with the rooms the chain has been in, and rows with the actions that the search tried from right to left",
+    "The building at one moment of the quest, and the list of its actions with where each gets what it needs",
+    "The building with all things in it, a list of the added ones, and bars for locks without a key",
+    "The building at this point of the game, and a list of the possible actions with a mark for each",
+    "Three rows of bars over the length of the quest: quests found, searches that stepped back, and ways that aren’t the shortest",
+  ][s] + ". Step " + (s + 1) + ": " + title_);
+  window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: ++renderCount, bottom, ms };
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  const set = (id, v, text, max) => { if (max != null) $(id).max = max; $(id).value = v; $(id + "Out").textContent = text; $(id).setAttribute("aria-valuetext", text); };
+  const B = D.B, gone = D.gone != null ? D.gone : state.gone ? Math.min(state.gone, B.n) - 1 : Math.max(0, B.neck.indexOf(true)), gap = clamp(state.gap, 1, Math.max(1, D.len - 1)), m = D.events ? D.m : state.moment || 1;
+  set("rooms", state.rooms, String(state.rooms)); set("len", state.len, String(state.len)); set("card", state.card, state.card + " of 10"); set("walk", Math.min(state.walk, B.walk.length - 1), Math.min(state.walk, B.walk.length - 1) + " of " + (B.walk.length - 1), B.walk.length - 1);
+  set("gone", gone + 1, the(B, gone), B.n); set("gap", gap, "no. " + (D.len - gap), Math.max(1, D.len - 1)); set("pair", state.pair, String(state.pair)); set("moment", m, D.events ? m + " of " + D.events.length : "last dead end", D.Q.trace.length - 1);
+  set("at", Math.min(state.at, D.len), Math.min(state.at, D.len) + " of " + D.len, D.len); set("things", state.things, String(state.things));
+  const G = D.G, todo = $("todo"); if (G) {
+    todo.textContent = ""; for (const q of state.hide ? G.next : byMark(G.next)) { const o = el("option", (state.hide || G.dead ? "" : { on: "✓ ", off: "○ ", lost: "✗ " }[q.mark]) + sayAct(B, D.F.kinds, D.F.start, q.a)); o.value = q.i; todo.append(o); }
+    set("follow", G.k, G.k + " of " + D.len, D.len);
+  } else { todo.textContent = ""; set("follow", 0, "–", D.len); }
+  todo.disabled = $("doit").disabled = !G || !G.next.length; $("undo").disabled = !G || !G.done.length;
+  for (const k of Object.keys(CHOICES)) $(k).value = state[k];
+  for (const k of FLAGS) $(k).checked = state[k];
+  view.style.cursor = hits.length ? "pointer" : "";
+  $("budget").textContent = "Building “" + state.seed + "” · " + state.rooms + " rooms · " + count(D.len, "action") + " · last: " + CHOICES.end[state.end];
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(() => { if (!(galleryFor === galleryId(state) && $("gallery").children.length === 8)) galleryFor = ""; drawGallery(); }, 150);
+}
+
+function bind() {
+  const go = d => goTo(state.step + d);
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  $("reroll").addEventListener("click", () => {
+    // A new seed name. Only this choice isn't seeded.
+    const words = ["amber", "birch", "cobalt", "dune", "ember", "fjord", "garnet", "harbor", "indigo", "juniper", "kelp", "lumen", "maple", "nectar", "onyx", "pebble", "quartz", "raven", "sable", "tundra"];
+    const r = crypto.getRandomValues(new Uint32Array(2));
+    setSeed(words[r[0] % words.length] + "-" + (r[1] % 1000));
+  });
+  $("seed").addEventListener("change", e => { setSeed(e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  for (const [k, list] of Object.entries(CHOICES)) { for (const [v, t] of Object.entries(list)) { const o = el("option", t); o.value = v; $(k).append(o); } $(k).addEventListener("change", e => { state[k] = e.target.value; if (k === "end") forget(); update(); }); }
+  for (const id of Object.keys(RANGES)) $(id).addEventListener("input", e => {
+    state[id] = clamp(parseInt(e.target.value, 10) || 0, ...RANGES[id]);
+    if (id === "len" || id === "rooms") forget(); if (id === "things") state.play = "";      // another quest, so nothing that belonged to the old one is kept
+    update();
+  });
+  for (const k of FLAGS) $(k).addEventListener("change", e => { state[k] = e.target.checked; if (k === "repair") state.play = ""; update(); });
+  $("follow").addEventListener("input", e => { state.play = "w" + e.target.value; update(); });
+  $("doit").addEventListener("click", () => { if ($("todo").value !== "") playNext(+$("todo").value); });
+  $("undo").addEventListener("click", () => { const G = shown.G; if (!G) return; state.play = G.tail.length ? G.text.replace(/\.\d+$/, "") : "w" + Math.max(0, G.k - 1); update(); });
+  view.addEventListener("click", e => {
+    const r = view.getBoundingClientRect(), f = view.width / r.width, x = (e.clientX - r.left) * f, y = (e.clientY - r.top) * f, h = hits.find(q => x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h);
+    if (h) h.go();
+  });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest && e.target.closest("input, textarea, select") || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
