@@ -53,6 +53,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists, or 
 - [Delver](delver/README.md) (first-person roguelike, dungeon crawler): floors of 4 × 4 hand-made chunks placed by matching exits, rooms built from scratch in the same slots since 2015, cave rooms dug by random walks, loot weighted by the player's stats, and the engine's whole generator released as open source.
 - [Eldritch](eldritch/README.md) (first-person action roguelike, 2013): special rooms placed in an empty grid of 4 × 4 × 3 cells and a maze grown around them, hand-made rooms in eight turns with one look preferred for each level, markers of which only some become enemies or loot, and the maker's account of why a stricter generator failed often and gave levels that were alike.
 - [Balatro](balatro/README.md) (roguelike deck-building): runs from a seed that players can see and type, with a separate random stream for each kind of draw, bosses chosen from those seen least, and shops of jokers, packs and vouchers drawn by weight and rarity.
+- [Luck be a Landlord](luck-be-a-landlord/README.md) (roguelike deck-building, 2021): a slot machine that the player fills with one of three offered symbols after each spin; how rarity keeps the start simple, five ideas that were given up, small chances turned into counts, and a maker who balances alone and without data; from his talk, interviews, patch notes and modding documentation.
 
 ### Action RPGs and dungeon crawlers
 
