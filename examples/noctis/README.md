@@ -56,8 +56,16 @@ All steps describe the released source of build 3.2. Distances are in the game's
 
 - `7` **Columns of stars.** The shifts in x and y never use the height of the cube. So all cubes above one another put their stars at the same x, exactly 100,000 units apart in height, and only z varies. Farther out, step 2 removes some of them ([NOCTIS-0.CPP, `sky`, `isthere`](https://github.com/dgcole/noctis-iv-lr/blob/ea006a39d352924dbba3078d0b551a2ae3c3744f/src/NOCTIS-0.CPP)).
 - `7` **Few kinds of system.** Every star's x is a multiple of 16, so the seed for the planets is one too. That leaves 1,249 seeds. With 12 classes there are at most 14,988 different lists of planets and moons for all those stars. This count takes it that each call for a random number uses up one number of the series, because the C library itself isn't part of the release. The star's radius, which is drawn with the class, still changes the size of the orbits ([NOCTIS-0.CPP, `prepare_nearstar`](https://github.com/dgcole/noctis-iv-lr/blob/ea006a39d352924dbba3078d0b551a2ae3c3744f/src/NOCTIS-0.CPP)).
-- `7` **Shared landing seeds.** The 42,840 landing places have only 15,504 different products of latitude and longitude, and all 119 places on longitude 0 have the seed 0. The planet isn't part of this seed. Type, landscape and brightness still tell two places apart, and where these agree, the code builds the same relief, even on another planet. A comment says that no two of a planet's areas are alike ([NOCTIS-1.CPP, `build_surface`](https://github.com/dgcole/noctis-iv-lr/blob/ea006a39d352924dbba3078d0b551a2ae3c3744f/src/NOCTIS-1.CPP)).
+- `7` **Shared landing seeds.** The 42,840 landing places have only 15,504 different products of latitude and longitude, and all 119 places on longitude 0 have the seed 0. For the game's own generator, which always sets the lowest two bits of its seed, only 8,202 are left. The planet isn't part of this seed. Type, landscape and brightness still tell two places apart, and where these agree, the code builds the same relief, even on another planet. A comment says that no two of a planet's areas are alike ([NOCTIS-1.CPP, `build_surface`](https://github.com/dgcole/noctis-iv-lr/blob/ea006a39d352924dbba3078d0b551a2ae3c3744f/src/NOCTIS-1.CPP), [NOCTIS-0.CPP, `fast_srand`](https://github.com/dgcole/noctis-iv-lr/blob/ea006a39d352924dbba3078d0b551a2ae3c3744f/src/NOCTIS-0.CPP)).
 - `7` **Numbers that aren't unique.** A comment calls a star's number unique. In a block of 201 × 201 × 201 cubes around the centre, 0.5% of the stars lie within 0.00001 of another star's number, which is the margin the game uses to look up a name ([NOCTIS-0.CPP, `search_id_code`](https://github.com/dgcole/noctis-iv-lr/blob/ea006a39d352924dbba3078d0b551a2ae3c3744f/src/NOCTIS-0.CPP)).
+
+The demo counts the same chain in a galaxy of its own. Its coordinates are never negative, so it is left with 625 seeds and not 1,249:
+
+<div class="demo" data-demo="seeds-left" data-step="4" data-steps="1-9" markdown>
+
+[Interactive demo: how many seeds are left?, steps 1 to 9](../../demos/seeds-left.html#step=4&steps=1-9)
+
+</div>
 
 A comment in `surface` shows that Ghignola knew the danger of small seeds: the random series of the C language have a fair chance of coming back. For the maps of planets the code therefore combines them with a generator of its own, which has 32-bit seeds ([NOCTIS-0.CPP, `surface`, `fast_srand`](https://github.com/dgcole/noctis-iv-lr/blob/ea006a39d352924dbba3078d0b551a2ae3c3744f/src/NOCTIS-0.CPP)).
 

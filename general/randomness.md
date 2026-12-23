@@ -89,6 +89,14 @@ Floating-point maths breaks a seed in a quieter way. The basic operations are co
 
 </div>
 
+A good generator can't bring back seeds that were lost on the way to it. In Noctis IV, a space simulator, the product of a star's three coordinates is cut to its last four digits before it seeds the planets, and every x is a multiple of 16 ([NOCTIS-0.CPP](https://github.com/dgcole/noctis-iv-lr/blob/ea006a39d352924dbba3078d0b551a2ae3c3744f/src/NOCTIS-0.CPP)). The demo builds such a chain and counts what is left after each step. A wider generator then changes nothing, while a wider cut does. The last step shows a loss inside a good generator: started from one 32-bit number, C++'s Mersenne Twister never gives some numbers first ([O'Neill](https://www.pcg-random.org/posts/cpp-seeding-surprises.html), [`SEED-31`](#SEED-31)):
+
+<div class="demo" data-demo="seeds-left" data-step="7" data-steps="7-10" markdown>
+
+[Interactive demo: how many seeds are left?, steps 7 to 10](../demos/seeds-left.html#step=7&steps=7-10)
+
+</div>
+
 A game also has to decide which results survive a reload. Stardew Valley rolls the day's luck each morning, one of 201 values, and it "does not change if the day is restarted"; a Skull Cavern shaft's drop is set by the floor, the day and the seed; but most containers in the mines "respawn every time a floor is entered" ([Stardew Valley Wiki, Luck](https://stardewvalleywiki.com/Luck), [Skull Cavern](https://stardewvalleywiki.com/Skull_Cavern), [The Mines](https://stardewvalleywiki.com/The_Mines)). In the demo, each roll is a hash of the seed, a name for the roll and what it is about (the day, the floor or the entry), which is the demo's method, not the game's; restarting the day keeps the day's results, and entering a floor again rolls its filling again ([`SEED-17`](#SEED-17), [`SEED-3`](#SEED-3)):
 
 <div class="demo" data-demo="stardew-floors" data-step="1" data-steps="1-4" markdown>
