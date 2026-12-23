@@ -27,7 +27,7 @@ Experiments are a different kind of thing from demos:
 
 To decide when the work starts, and record in a decision record ([docs/decisions](decisions/README.md)):
 
-- **The section.** Probably a folder such as `experiments/` with an index page, and its own area on the website next to Demos, with a card on the home page (`AREA_ICONS` and the navigation in [scripts/build_site.py](../scripts/build_site.py)).
+- **The section.** Probably a folder such as `experiments/` with an index page, and its own area on the website next to Demos, with a card on the home page (`AREA_ICONS` and the navigation in [scripts/site_extras.py](../scripts/site_extras.py)).
 - **The contract.** Which demo rules experiments keep. Likely all of determinism, the state in the address, light and dark mode and the tests, but not "follow the source" or "one idea per step".
 - **Shared code.** Every demo is one self-contained file with its own random number generator, noise and drawing code. Combining them is easier with shared modules, so decide whether experiments may import shared code or stay self-contained.
 - **No new rules from experiments.** What an experiment teaches goes into `general/` or `specific/` only with a source, as everything else does.

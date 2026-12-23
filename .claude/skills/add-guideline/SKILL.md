@@ -57,7 +57,7 @@ If a demo in `demos/` illustrates the text, embed it right after the paragraph i
 
 - `README.md`: the tables of content types and examples.
 - `general/README.md`, `specific/README.md` or `examples/README.md`.
-- The "Used in" tables of the techniques an example uses, and `NAV_ICONS` in `scripts/build_site.py` for a new folder's sidebar icon.
+- The "Used in" tables of the techniques an example uses, and `NAV_ICONS` in `scripts/site_extras.py` for a new folder's sidebar icon.
 
 ## 8. Check
 
