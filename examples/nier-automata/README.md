@@ -62,6 +62,14 @@ Steps 1 to 3 are people's work during development. Step 4 goes on through the wh
 
 **Where the sources differ.** The English version of Ueda's post says that the filtered tones are mixed back into the original track. The Japanese one says that the 48 pitches are mixed with each other, and speaks of the normal version only later, as in step 8 ([English](https://www.platinumgames.com/official-blog/article/9581), [Japanese](https://www.platinumgames.co.jp/dev-nier-automata/article/155)). Kohata's drawing in both posts, and the slide from GDC, also show nothing but the 48 pitches at the exit of the filter ([IGDSHARE, 2018](https://igdshare.org/content/nier_automata_audio)). Step 6 follows them.
 
+The demo sends the tune of a garden band through such a filter, step by step. The band, its sounds, the limits and all measurements are the demo's own, and the sound only starts on a click.
+
+<div class="demo" data-demo="a-tune-in-forty-eight-pitches" data-step="6" data-steps="2-7" markdown>
+
+[Interactive demo: a tune in forty-eight pitches, steps 2 to 7](../../demos/a-tune-in-forty-eight-pitches.html#step=6&steps=2-7)
+
+</div>
+
 ### Written or computed?
 
 | Part | Made by people | Worked out while the game runs | Source |
@@ -72,7 +80,15 @@ Steps 1 to 3 are people's work during development. Step 4 goes on through the wh
 | Echo | The materials, the ranges for them, and extra reverb where a scene wants a showy one | Delay, loudness and dullness for each direction | [GameBusiness, 2017](https://www.gamebusiness.jp/article/2017/09/01/13331.html), [Famitsu, 2018](https://www.famitsu.com/news/201812/10168670.html) |
 | Muffling behind walls | Zones drawn by hand | Whether the listener is inside one | [GameBusiness, 2017](https://www.gamebusiness.jp/article/2017/09/01/13331.html), [IGN Japan, 2017](https://jp.ign.com/cedec-2017/16937/nierautomata2b) |
 
-So was the 8-bit music written or computed? Both, and the way there is interesting. In September 2015 Ueda and Kohata showed the filter as research, and said that it might one day make 8-bit music with nobody's help ([GameBusiness, 2015](https://www.gamebusiness.jp/article/2015/09/10/11397.html)). For NieR:Automata nobody had planned 8-bit versions at first. Ueda proposed them, with this filter in mind and an 8-bit arrangement from an album of the first NieR in the ear ([Ueda, 2017](https://www.platinumgames.com/official-blog/article/9581)). Okabe found the effect alone unnatural, something like 8-bit that wasn't 8-bit. So versions were written for what people listen to for a while. But the two kinds of sound are so unlike that a plain fade between them can be heard. The effect got the job in between, where one sound seems to melt into the other ([2083WEB, 2017](https://www.2083.jp/contents/201704nier/)). Ueda's post stresses the other side: not every piece has such a version, and then the game plays what the filter makes ([Ueda, 2017](https://www.platinumgames.com/official-blog/article/9581)).
+So was the 8-bit music written or computed? Both, and the way there is interesting. In September 2015 Ueda and Kohata showed the filter as research, and said that it might one day make 8-bit music with nobody's help ([GameBusiness, 2015](https://www.gamebusiness.jp/article/2015/09/10/11397.html)). For NieR:Automata nobody had planned 8-bit versions at first. Ueda proposed them, with this filter in mind and an 8-bit arrangement from an album of the first NieR in the ear ([Ueda, 2017](https://www.platinumgames.com/official-blog/article/9581)). Okabe found the effect alone unnatural, something like 8-bit that wasn't 8-bit. So versions were written for what people listen to for a while. But the two kinds of sound are so unlike that a plain fade between them can be heard. The effect got the job in between, where one sound seems to melt into the other. A slower change would let the listener hear that much better, Okabe adds. But the game changes quickly, and the effect was a little unpleasant to hear, so comfort won ([2083WEB, 2017](https://www.2083.jp/contents/201704nier/)). Ueda's post stresses the other side: not every piece has such a version, and then the game plays what the filter makes ([Ueda, 2017](https://www.platinumgames.com/official-blog/article/9581)).
+
+The second half of the demo puts a written version beside the computed one, and compares a plain fade with the effect first. In its measurements the effect makes the swap smaller, but not by much.
+
+<div class="demo" data-demo="a-tune-in-forty-eight-pitches" data-step="9" data-steps="8-10" markdown>
+
+[Interactive demo: a tune in forty-eight pitches, steps 8 to 10](../../demos/a-tune-in-forty-eight-pitches.html#step=9&steps=8-10)
+
+</div>
 
 ### What decides between the versions
 

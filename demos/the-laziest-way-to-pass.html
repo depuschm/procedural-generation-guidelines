@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The laziest way to pass: a search that invents rules, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { font: inherit; padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  @media (max-width: 560px) {   /* all steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; padding: 3px 4px; }
+    .embed .ccap { min-height: 4.35em; }   /* room for three lines, so that the controls stay in place */
+  }
+  @media (max-width: 380px) {   /* the same row in the frame of the site on a phone, 343 px wide */
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .cnav { padding-left: 5px; padding-right: 5px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 1px; }
+    .embed .cnav .btn { min-width: 28px; padding: 3px 2px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 2.6em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .side p + h3, .side .legend + h3 { margin-top: 14px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; position: relative; }
+  /* A slider with a Play button, or a row of buttons. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .ctl .line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ctl input[type="range"] { flex: 1 1 auto; min-width: 60px; width: auto; margin: 0; }
+  .ctl .btn { padding: 4px 11px; min-width: 5.2em; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1.4 1 260px; max-width: 390px; font-size: .84rem; color: var(--muted); min-width: 0; min-height: 34px; }
+  .ckey .ctl .line { flex: 1 1 auto; min-width: 0; }
+  .ckey .ctl output { flex: none; min-width: 3.1em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .controls .ctl output { min-width: 3.1em; }
+  .controls input[type="range"] { width: 100%; margin: 2px 0; }
+  .ckey label.check { flex: 1 1 210px; }
+  .embed .credit { white-space: nowrap; }
+  @media (max-width: 380px) { .embed .credit .aft { display: none; } }
+  .controls label, .controls .ctl { justify-content: flex-start; }
+  .controls .check { align-self: end; min-height: 34px; }
+  .ckey label.check { flex: 0 1 auto; }
+  /* On a phone every step has the same room: four lines for the caption and two rows for the controls. */
+  .embed.narrow .ccap { min-height: 5.8em; }
+  .embed.narrow .ckey { min-height: 80px; align-content: flex-start; }
+  /* Walking: four arrows, wait, and start again. */
+  .ctl .go { font: inherit; width: 38px; min-height: 34px; border-radius: 8px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; font-size: 1.05rem; line-height: 1; padding: 0; }
+  .ctl .go:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; } .ctl .go:disabled { opacity: .5; cursor: default; }
+  .ckey .ctl.pad { flex: 0 1 auto; } .ckey .ctl.pad .line { flex: 0 1 auto; gap: 5px; }
+  .ctl.pad .btn { min-width: 0; } .ctl .go { flex: none; } .controls .ctl.pad .line { flex-wrap: wrap; gap: 5px; } .controls .ctl.pad .btn { padding: 4px 9px; }
+  .ckey .ctl.pad .lx, .ckey .ctl.pad > span:first-child { display: none; }
+  .ckey label output { min-width: 4.4em; } .controls .ctl output { white-space: nowrap; min-width: 4.2em; }
+  .side .long { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; } .side .long:focus-visible { outline: 3px solid var(--accent); }
+  canvas#view:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>The laziest way to pass</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Give a program a garden and let it invent the rules of a game. It will pass every test that you set, and often in the laziest way there is.
+    The makers of the research tool <a href="../examples/gvgai/">GVGAI</a> asked that things stay on the screen, and in one game their search simply froze everything.
+    <strong>The garden, the rules, the players and all counts on this page are its own.</strong>
+    Add one test after another, watch the winners, and play them.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="440" role="img" tabindex="0" aria-label="A garden with a hedgehog, apples, leaves, puddles and hedges, and its rules"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this state</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed of the gardens and searches (any text)</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <div class="ctl" role="group" aria-label="Tick"><span>Tick</span>
+      <span class="line"><input type="range" id="run" min="0" max="40" step="1" aria-label="Tick"><output id="runOut"></output><button class="btn" id="play" type="button" aria-label="Play">▶ Play</button></span>
+    </div>
+    <div class="ctl pad" role="group" aria-label="Walk"><span>Walk</span>
+      <span class="line"><button class="go" id="left" type="button" aria-label="Walk left">←</button><button class="go" id="up" type="button" aria-label="Walk up">↑</button><button class="go" id="down" type="button" aria-label="Walk down">↓</button><button class="go" id="right" type="button" aria-label="Walk right">→</button><button class="btn" id="wait" type="button">Wait</button><button class="btn" id="again" type="button">Restart</button></span>
+    </div>
+    <label><span>Who plays</span><select id="who" aria-label="Who plays"></select></label>
+    <label><span>Game</span><select id="game" aria-label="Game"></select></label>
+    <label><span id="pickName">Rule set</span> <output id="pickOut"></output><input type="range" id="pick" min="0" max="400" step="1" aria-label="Which rule set"></label>
+    <label class="check"><input type="checkbox" id="bare"> <span>Take its lines away</span></label>
+    <label><span class="lx">Pause of the better player before each step</span><span class="ls">Pause</span> <output id="pauseOut"></output><input type="range" id="pause" min="0" max="4" step="1" aria-label="Pause of the better player before each step"></label>
+    <label><span class="lx">Boards that the test player may look at</span><span class="ls">Boards</span> <output id="boardsOut"></output><input type="range" id="boards" min="0" max="4" step="1" aria-label="Boards that the test player may look at"></label>
+    <label><span>Garden</span> <output id="gardOut"></output><input type="range" id="gard" min="1" max="6" step="1" aria-label="Garden"></label>
+    <label class="check"><input type="checkbox" id="short"> <span class="lx">Of two rule sets that pass equally well, prefer the shorter one</span><span class="ls">Prefer short rule sets</span></label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the numbers behind the picture)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>A test says what it says, and no more.</strong> None of these searches cheats: each does exactly what it was asked. That is why every test here came from a look at the winners of the one before. Rule <a href="../specific/behaviour/#BHV-4">BHV-4</a> gives the same advice for rewards, and <a href="../specific/game-design/#DESIGN-9">DESIGN-9</a> asks that every rule can take effect and that the player’s choices change the outcome, which tests 4 to 6 look at from three sides.
+    It goes on after test 5, too: some of its winners pass from exactly four places, because one puddle in the way is enough. So a list of tests is a filter and not a verdict, and people have to play what is left (<a href="../specific/game-design/#DESIGN-16">DESIGN-16</a>).
+  </div>
+  <div class="note" data-full-only>
+    <strong>One garden is one example.</strong> These numbers were counted beforehand with this page’s own program, over 40 gardens with 20 searches each. After test 1, 447 of 800 winners stood still, and in 262 the test player found no win. After test 2, it found none in 589. After test 3, 379 were decided while nobody played, and in 394 the lines didn’t matter; after test 4, that was so in 733. After test 5, 618 passed all six tests, and after test 6, 792.
+    Without the wish for short rule sets the order is the same, and even more winners of test 1 stand still: 500 of 800. Of 758 different winners, 113 passed in all six gardens of their seed. A pause of two ticks took the lead from 57 of 792 winners. In this small garden, speed matters in few games.
+  </div>
+
+  <h2 data-full-only>Eight more gardens</h2>
+  <p class="lede" data-full-only>What the first test brings in eight other gardens. Click one to see it in step 3.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    After <a href="https://arxiv.org/abs/1906.05160" target="_blank" rel="noopener">Khalifa et al., rule generation (2017)</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="the-laziest-way-to-pass.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Sources:
+      <a href="https://arxiv.org/abs/1906.05160">Khalifa, Green, Perez-Liebana and Togelius, General Video Game Rule Generation (2017)</a>, for rules as lines “when two things meet”, five lines in a random rule set, a search that starts from random and other rule sets, a player that does nothing, the limit of 30% for pictures with something outside, and the frozen game that it led to (steps 1 to 3);
+      <a href="https://julian.togelius.com/Nielsen2015General.pdf">Nielsen, Barros, Togelius and Nelson, General Video Game Evaluation Using Relative Algorithm Performance Profiles (2015)</a>, for the 65 of 400 random games, and for judging a game by players of different strength (steps 2 and 8);
+      <a href="https://www.um.edu.mt/library/oar/bitstream/123456789/82141/1/Automatic_game_script_generation_2015.pdf">Khalifa, Automatic Game Script Generation (thesis, 2015)</a>, for one to four rules with one goal, games that are won as soon as they begin, and goals that make rules unimportant (steps 5 and 6);
+      <a href="https://julian.togelius.com/Khalifa2016General.pdf">Khalifa, Perez-Liebana, Lucas and Togelius, General Video Game Level Generation (2016)</a>, for the tests that the strong player wins and that doing nothing doesn’t, the slowed player, and the study without puzzles (steps 5, 6, 8 and 9);
+      <a href="https://people.csail.mit.edu/culim/lim2014approach.pdf">Lim and Harrell, An Approach to General Videogame Evaluation and Automatic Generation using a Description Language (2014)</a>, for a player that searches boards up to a limit, and for rule sets that may have fitted themselves to a single level (steps 5 and 10).
+      The pages <a href="../examples/gvgai/">GVGAI</a> and <a href="../examples/puzzlescript/">PuzzleScript</a> tell the whole story. This page has no connection with the authors.
+    </p>
+    <p>
+      What is this page’s own:
+      <strong>The garden</strong>, its things, the 116 lines and 21 goals, and the order in which a tick happens. Nothing of a game of those studies is shown.
+      <strong>The search</strong> is a small one with a single group of rule sets. The study uses two groups, one for rule sets that pass all tests and one for the others, and starts partly from rule sets made by a recipe.
+      <strong>The order of the tests</strong> follows what this page’s winners got away with. In the studies they are used together.
+      <strong>The limits:</strong> 40% of all ticks in test 2, 300 boards in test 3, 20 ticks in test 4 (the study asks that a player who does nothing live for 40 steps), 4 of 8 places in tests 5 and 6.
+      <strong>Test 2</strong> is this page’s answer to the frozen game; the study only reports the fault.
+      <strong>Test 5</strong> replaces a simpler measure of the study, the share of lines that ever take effect.
+      <strong>Test 6.</strong> The study uses three players, points as well as wins, and multiplies two leads. Here there are two players, and only wins count.
+      <strong>The pause.</strong> The slowed player of the study tends to repeat a move and to wait between two different ones. Here it waits before every step, and also gets fewer steps into its 40 ticks.
+      <strong>The puzzles</strong> of step 9 were found beforehand with this page’s program among about 100,000 random gardens, and are kept in the page as a list of six; the seed picks one. Everything else is worked out while you look.
+      <strong>All counts</strong> are this page’s own. The studies let people compare the games; this page can’t.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page’s address, so a copied link reproduces this exact picture.
+      See also the sibling demos <a href="race-reward.html">A reward that races fairly</a>, where a driver finds the holes in a reward, <a href="coevolved-games.html">Parts that evolve together</a>, where rules, rooms and things are bred side by side, <a href="games-from-meaning.html">Games from a wish list of meanings</a>, which lists and crosses out rule sets without any search, <a href="mechanic-miner.html">A button that changes one number</a>, where a level tests a single new ability, and <a href="board-games.html">New board games, judged by playing themselves</a>.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// The garden, the rules, the players, the tests and the search. Papers tell in words how such rule sets are drawn, played and
+// tested; they were read, and nothing is copied or translated from their programs. The garden, its things, the box of rules, the
+// limits, the search and all counts are this page's own.
+// ---------------------------------------------------------------------------
+// @logic
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+function hashString(s) {               // FNV-1a, 32 bit, with a last stir so that names that differ in one digit land far apart
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  h ^= h >>> 16; h = Math.imul(h, 0x45d9f3b); h ^= h >>> 16;
+  return h >>> 0;
+}
+function dice(a) { a |= 0; return () => { a = a + 0x6d2b79f5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const oneOf = (R, l) => l[Math.floor(R() * l.length)];
+
+// ---- the garden: 7 × 5 places with a path of one place around it, 9 × 7 in all, numbered row by row ----
+const W = 9, H = 7, CELLS = W * H;
+const HOG = 0, APPLE = 1, LEAF = 2, PUDDLE = 3, HEDGE = 4, GRASS = 5, EDGE = 6;
+const BACK = 0, TURN = 1, GONE = 2, PUSH = 3, ALL = 4;
+const UP = 0, RIGHT = 1, DOWN = 2, LEFT = 3, WAIT = 4;
+const COUNTS = [2, 3, 2, 4];           // apples, leaves, puddles, pieces of hedge
+const LOOK = 300, PLACES = 8, TICKS = 40;      // boards that the strong player looks at; places to start from; ticks in a play
+const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
+const OUT = Uint8Array.from({ length: CELLS }, (_, c) => { const x = c % W, y = Math.floor(c / W); return x === 0 || y === 0 || x === W - 1 || y === H - 1 ? 1 : 0; });
+const NEXT = new Uint8Array(5 * 64);   // the place next to a place; the path is as far as anything gets
+for (let d = 0; d < 5; d++) for (let c = 0; c < CELLS; c++) NEXT[d * 64 + c] = d === WAIT ? c : clamp(Math.floor(c / W) + DY[d], 0, H - 1) * W + clamp(c % W + DX[d], 0, W - 1);
+// A thing is one number: its place + 64 × its direction, or −1 when it is gone. cells: the places of the things of each kind.
+function setUp(cells, dirs) {
+  const kind = [], start = [], lo = [], hi = [];
+  cells.forEach((l, k) => { lo.push(kind.length); l.forEach((c, i) => { kind.push(k); start.push(c + 64 * (k === LEAF ? dirs[i] : WAIT)); }); hi.push(kind.length); });
+  return { kind: Int8Array.from(kind), lo: Int8Array.from(lo), hi: Int8Array.from(hi), n: kind.length, start: Int16Array.from(start), bare: {} };
+}
+function withPlaces(B, pick) {         // the same garden eight times, each time with the hedgehog somewhere else; the first is the garden itself
+  B.from = [B]; while (B.from.length < PLACES) { const s = B.start.slice(); s[0] = pick() + 64 * WAIT; B.from.push({ ...B, start: s }); }
+  return B;
+}
+function picker(R, used) { return () => { for (;;) { const c = (1 + Math.floor(R() * (H - 2))) * W + 1 + Math.floor(R() * (W - 2)); if (!used.has(c)) { used.add(c); return c; } } }; }
+function drawGarden(seed) {
+  const R = dice(seed), used = new Set(), pick = picker(R, used); let hog;
+  do { used.clear(); hog = pick(); } while ([UP, RIGHT, DOWN, LEFT].some(d => OUT[NEXT[d * 64 + hog]]));      // the hedgehog doesn't start at the edge
+  const cells = [[hog], ...COUNTS.map(n => Array.from({ length: n }, pick))];
+  return withPlaces(setUp(cells, cells[LEAF].map(() => (R() < 0.75 ? (R() < 0.5 ? RIGHT : LEFT) : R() < 0.5 ? UP : DOWN))), pick);
+}
+
+// ---- rules. A line is [first, second, effect on the first]. A rule set is { lines, goal }.
+// goal: [0, X] no X is left; [1, X] the hedgehog is at an X; [2, X, Y] every X is at a Y; [3] the time is over ----
+const LINES = [], PAIRS = [], GOALS = [];
+for (let x = 0; x < 5; x++) for (let y = 0; y < 7; y++) if (x !== y) { const l = []; for (let e = 0; e < 5; e++) if (!(e === TURN && x !== LEAF) && !(e === PUSH && y >= GRASS)) l.push([x, y, e]); PAIRS.push(l.length); LINES.push(...l); }
+for (const g of [0, 1]) for (let x = 1; x < 5; x++) GOALS.push([g, x]);
+for (let x = 1; x < 5; x++) for (let y = 1; y < 5; y++) if (x !== y) GOALS.push([2, x, y]);
+GOALS.push([3]);
+const MOST = 5;                        // lines in a rule set
+function boxSize() {                   // how many rule sets there are: one to five lines, no pair twice, the order not counted, and one goal
+  const e = [1, 0, 0, 0, 0, 0]; for (const m of PAIRS) for (let k = MOST; k > 0; k--) e[k] += e[k - 1] * m;
+  return e.slice(1).reduce((a, b) => a + b) * GOALS.length;
+}
+const same = (a, b) => a[0] === b[0] && a[1] === b[1];
+const KNOWN = new Set(LINES.map(l => l.join("")));
+const codeOf = G => G.lines.map(l => l.join("")).join(".") + "-" + G.goal.join("");
+const flatten = G => (G.flat = Int8Array.from([].concat(...G.lines)));
+function drawRules(R) { const n = 1 + Math.floor(R() * MOST), lines = []; while (lines.length < n) { const l = oneOf(R, LINES); if (!lines.some(q => same(q, l))) lines.push(l); } return { lines, goal: oneOf(R, GOALS) }; }
+const BY_HAND = { lines: [[APPLE, HOG, GONE], [HOG, HEDGE, BACK], [HOG, EDGE, BACK], [LEAF, EDGE, TURN], [HOG, LEAF, GONE]], goal: [0, APPLE] };
+
+// ---- one tick: everybody moves, then the lines are read from top to bottom, then the goal ----
+const OPEN = 0, WON = 1, LOST = 2;
+let log = null;                        // while a play is recorded: which line took effect on which things
+function tick(B, G, S, s, T, t, act) { // from S[s…] to T[t…]
+  const n = B.n, lo = B.lo, hi = B.hi, L = G.flat || flatten(G);
+  for (let i = 0; i < n; i++) T[t + i] = S[s + i];
+  T[t] = NEXT[act * 64 + (S[s] & 63)] + 64 * WAIT;
+  for (let i = lo[LEAF], z = hi[LEAF]; i < z; i++) { const v = S[s + i]; if (v >= 0) T[t + i] = NEXT[v] + (v & ~63); }
+  for (let r = 0; r < L.length; r += 3) {
+    const X = L[r], Y = L[r + 1], E = L[r + 2], z = hi[X];
+    for (let i = lo[X]; i < z; i++) {
+      const v = T[t + i]; if (v < 0) continue;
+      const c = v & 63; let j = -1;
+      if (Y >= GRASS) { if (OUT[c] !== Y - GRASS) continue; }        // on the grass, or outside
+      else {                           // two things meet in one place, or when they have just changed places
+        const b = S[s + i] & 63, y = hi[Y];
+        for (let k = lo[Y]; k < y; k++) { const w = T[t + k]; if (w < 0) continue; const q = w & 63; if (q === c || q === b && c !== b && (S[s + k] & 63) === c) { j = k; break; } }
+        if (j < 0) continue;
+      }
+      if (log !== null) log.push([r / 3, i, j]);
+      if (E === BACK) T[t + i] = S[s + i];
+      else if (E === GONE) { T[t + i] = -1; if (i === 0) return LOST; }
+      else if (E === ALL) { for (let k = 0; k < n; k++) T[t + k] = S[s + k]; return reached(B, G.goal, T, t) ? WON : OPEN; }
+      else if (E === TURN) { const o = S[s + i]; T[t + i] = (o & 63) + 64 * ((o >> 6) + 2 & 3); }
+      else {                           // pushed on, the way the other one came
+        const f = (T[t + j] & 63) - (S[s + j] & 63), d = f === -W ? UP : f === 1 ? RIGHT : f === W ? DOWN : f === -1 ? LEFT : WAIT;
+        T[t + i] = NEXT[d * 64 + c] + (v & ~63);
+      }
+    }
+  }
+  return reached(B, G.goal, T, t) ? WON : OPEN;
+}
+function reached(B, g, T, t) {
+  if (g[0] === 3) return false;        // the time: seen by whoever counts the ticks
+  const a = B.lo[g[1]], z = B.hi[g[1]];
+  if (g[0] === 0) { for (let i = a; i < z; i++) if (T[t + i] >= 0) return false; return true; }
+  if (g[0] === 1) { const c = T[t] & 63; for (let i = a; i < z; i++) if (T[t + i] >= 0 && (T[t + i] & 63) === c) return true; return false; }
+  for (let i = a; i < z; i++) {
+    if (T[t + i] < 0) continue;
+    const c = T[t + i] & 63; let ok = false;
+    for (let k = B.lo[g[2]]; k < B.hi[g[2]]; k++) if (T[t + k] >= 0 && (T[t + k] & 63) === c) { ok = true; break; }
+    if (!ok) return false;
+  }
+  return true;
+}
+// A whole play. acts: the moves (none: nobody plays). Counts the ticks in which something changed its place, and those after which something lay outside.
+const P1 = new Int16Array(64), P2 = new Int16Array(32);
+function play(B, G, acts, last) {
+  const n = B.n, T = last || TICKS; let a = 0, b = 32, k = 0, end = OPEN, out = 0, moved = 0;
+  for (let i = 0; i < n; i++) P1[i] = B.start[i];
+  while (k < T && end === OPEN) {
+    end = tick(B, G, P1, a, P1, b, acts ? acts[k] : WAIT); k++;
+    let o = 0, m = 0, still = true;
+    for (let i = 0; i < n; i++) { const v = P1[b + i], u = P1[a + i]; if (v !== u) still = false; if (v >= 0 && OUT[v & 63]) o = 1; if (v < 0 ? u >= 0 : (v & 63) !== (u & 63)) m = 1; }
+    out += o; moved += m; const q = a; a = b; b = q;
+    if (!acts && still && end === OPEN) { out += o * (T - k); k = T; }      // nobody plays and nothing has changed: it stays like this
+  }
+  if (end === OPEN && k >= TICKS && G.goal[0] === 3) end = WON;
+  return { end, ticks: k, out, moved };
+}
+function record(B, G, acts, last) {    // the same play tick by tick, for the picture
+  const frames = [B.start.slice()], marks = [], events = []; let end = OPEN, k = 0;
+  while (k < last && end === OPEN) {
+    const S = frames[k], N = new Int16Array(B.n); log = []; end = tick(B, G, S, 0, N, 0, acts ? (acts[k] === undefined ? WAIT : acts[k]) : WAIT); events.push(log); log = null; k++; frames.push(N);
+    marks.push({ moved: N.some((v, i) => (v < 0 ? S[i] >= 0 : (v & 63) !== (S[i] & 63))), out: N.some(v => v >= 0 && OUT[v & 63]) });
+  }
+  if (end === OPEN && k >= TICKS && G.goal[0] === 3) end = WON;
+  return { frames, marks, events, end, ticks: k };
+}
+
+// ---- the player that looks ahead: it looks at boards in the order of their ticks until it finds a win, but at no more than `most` ----
+const STIR = [0, 1].map(k => { const R = dice(20260101 + k), Z = new Int32Array(5 * 400); for (let i = 0; i < Z.length; i++) Z[i] = Math.floor(R() * 4294967296) | 0; return Z; });
+const rooms = new Map();
+function room(most, n) {               // the memory for one search, used again and again
+  const k = most * 100 + n; let M = rooms.get(k);
+  if (!M) { let size = 1024; while (size < most * 3) size *= 2; M = { S: new Int16Array((most + 2) * n), by: new Int8Array(most + 2), up: new Int32Array(most + 2), at: new Int16Array(most + 2), a: new Int32Array(size), b: new Int32Array(size), used: new Int32Array(size), size, round: 0 }; rooms.set(k, M); }
+  return M;
+}
+function hopeless(G) {                 // goals that no play can reach with these lines, seen without looking at a board
+  const [g, x, y] = G.goal, has = (k, e) => G.lines.some(l => l[0] === k && l[2] === e);
+  return g === 0 ? !has(x, GONE) : g === 2 ? x !== LEAF && y !== LEAF && !has(x, GONE) && !has(x, PUSH) && !has(y, PUSH) : false;
+}
+// pause: ticks of thinking before each step. Returns { win, boards, cut: stopped by the limit, way }
+function look(B, G, most, pause) {
+  if (hopeless(G)) return { win: false, boards: 1, cut: false, way: null };
+  const n = B.n, M = room(most, n), S = M.S, mask = M.size - 1, round = ++M.round, wait = pause || 0; let boards = 0;
+  const known = p => {                 // is this board in the table? If not, it goes in
+    let a = 0, b = 0; for (let i = 0; i < n; i++) { const z = B.kind[i] * 400 + S[p + i] + 1; a = a + STIR[0][z] | 0; b = b + STIR[1][z] | 0; }
+    let h = (a ^ b >>> 7) & mask;
+    while (M.used[h] === round) { if (M.a[h] === a && M.b[h] === b) return true; h = h + 1 & mask; }
+    M.used[h] = round; M.a[h] = a; M.b[h] = b; return false;
+  };
+  const wayTo = (q, a, ticks) => { const l = [], add = m => { l.push(m); for (let k = 0; k < wait; k++) l.push(WAIT); }; if (a !== null) add(a); while (M.up[q] >= 0) { add(M.by[q]); q = M.up[q]; } return l.reverse().slice(0, ticks); };
+  for (let i = 0; i < n; i++) S[i] = B.start[i];
+  known(0); M.up[0] = -1; M.at[0] = 0; boards = 1;
+  for (let q = 0; q < boards; q++) {
+    if (M.at[q] >= TICKS) { if (G.goal[0] === 3) return { win: true, boards, cut: false, way: wayTo(q, null, TICKS) }; continue; }
+    for (let a = 4; a >= 0; a--) {     // waiting first
+      const p = boards * n; let d = M.at[q], end = OPEN;
+      if (wait) { let s = q * n; for (let k = 0; k <= wait && end === OPEN && d < TICKS; k++) { end = tick(B, G, S, s, P2, 0, k === wait ? a : WAIT); d++; for (let i = 0; i < n; i++) S[p + i] = P2[i]; s = p; } }
+      else { end = tick(B, G, S, q * n, S, p, a); d++; }
+      if (end === WON) return { win: true, boards, cut: false, way: wayTo(q, a, d) };
+      if (end === LOST || known(p)) continue;
+      M.up[boards] = q; M.by[boards] = a; M.at[boards] = d; boards++;
+      if (boards >= most) return { win: false, boards, cut: true, way: null };
+    }
+  }
+  return { win: false, boards, cut: false, way: null };
+}
+
+// ---- the plays that every rule set goes through, the same for all: one in which nobody plays, and random walks ----
+const WALKS = Array.from({ length: PLACES }, (_, k) => { const R = dice((k + 1) * 7919); return Array.from({ length: TICKS }, () => Math.floor(R() * 5)); });
+function report(B, G, most) {          // the cheap part. The rest is worked out when it is asked for
+  const idle = play(B, G), a = play(B, G, WALKS[0]), b = play(B, G, WALKS[1]), all = idle.ticks + a.ticks + b.ticks;
+  return { B, G, idle, most: most || LOOK, out: (idle.out + a.out + b.out) / all, moved: (idle.moved + a.moved + b.moved) / all, first: null, strong: {}, weak: null, matter: null };
+}
+const firstLook = F => F.first || (F.first = look(F.B, F.G, F.most));
+function strong(F, pause) { const p = pause || 0; if (F.strong[p] === undefined) F.strong[p] = F.B.from.reduce((n, b, i) => n + ((i || p ? look(b, F.G, F.most, p) : firstLook(F)).win ? 1 : 0), 0); return F.strong[p]; }
+function weak(F) { if (F.weak === null) F.weak = F.B.from.reduce((n, b, i) => n + (play(b, F.G, WALKS[i]).end === WON ? 1 : 0), 0); return F.weak; }
+const lead = (F, pause) => strong(F, pause) - weak(F);
+// From how many places do the lines matter? The shortest win without any line is looked for, and then the same moves are played with the lines.
+const bareWays = (B, g) => B.bare[g.join("")] || (B.bare[g.join("")] = B.from.map(b => look(b, { lines: [], goal: g }, LOOK).way));
+function matter(F) { if (F.matter === null) F.matter = bareWays(F.B, F.G.goal).reduce((n, w, i) => n + (w && play(F.B.from[i], F.G, w, w.length).end === WON ? 0 : 1), 0); return F.matter; }
+
+const OUTSIDE = 0.3, MOVES = 0.4, CALM = 20, HALF = 4;
+const TESTS = [                        // each gives 1 when it is passed, and else how nearly
+  F => Math.min(1, (1 - F.out) / (1 - OUTSIDE)),
+  F => Math.min(1, F.moved / MOVES),
+  F => (firstLook(F).win ? 1 : 0),
+  F => (F.idle.end === WON ? 0 : F.idle.end === LOST && F.idle.ticks < CALM ? F.idle.ticks / CALM : 1),
+  F => Math.min(1, matter(F) / HALF),
+  F => clamp(lead(F) / HALF, 0, 1),
+];
+const passes = (F, k) => TESTS[k](F) > 1 - 1e-9;
+function holeOf(F) { for (let k = 0; k < 6; k++) if (!passes(F, k)) return k; return 6; }      // the first test that a rule set fails; 6: none
+
+// ---- the search ----
+const SEARCH = { first: 80, keep: 20, kids: 24, calm: 4, rounds: 40 }, SEARCHES = 20;
+function rate(B, G, n) {               // the mark: how many of the first n tests are passed; one that is nearly passed counts in part. Dear tests wait until the cheap ones are passed
+  const F = report(B, G); let m = 0, all = true;
+  for (let k = 0; k < n; k++) { if ((k === 2 || k > 3) && !all) break; const p = TESTS[k](F); m += p; if (p <= 1 - 1e-9) all = false; }
+  F.mark = m; F.all = all; return F;
+}
+function change(R, a, b) {             // a child: the lines of one parent or of two, then one or two small changes
+  let lines = a.lines.slice(), goal = a.goal;
+  if (R() < 0.3) {
+    lines = lines.slice(0, Math.floor(R() * (lines.length + 1))); for (const l of b.lines.slice(Math.floor(R() * (b.lines.length + 1)))) if (lines.length < MOST && !lines.some(q => same(q, l))) lines.push(l);
+    if (!lines.length) lines = a.lines.slice(); if (R() < 0.5) goal = b.goal;
+  }
+  for (let k = R() < 0.3 ? 2 : 1; k > 0; k--) {
+    const p = R(), l = oneOf(R, LINES), i = Math.floor(R() * lines.length);
+    if (p < 0.2) goal = oneOf(R, GOALS);
+    else if (p < 0.4) { if (lines.length > 1) lines.splice(i, 1); }
+    else if (p < 0.65) { if (lines.length < MOST && !lines.some(q => same(q, l))) lines.splice(Math.floor(R() * (lines.length + 1)), 0, l); }
+    else { const w = Math.floor(R() * 3), q = lines[i].slice(); q[w] = l[w]; if (KNOWN.has(q.join("")) && !lines.some((z, j) => j !== i && same(z, q))) lines[i] = q; }
+  }
+  return { lines, goal };
+}
+function search(B, seed, n, short) {   // short: of two rule sets that pass equally well, the one with fewer lines goes first
+  const R = dice(seed), seen = new Set(); let pop = [], calm = 0;
+  const add = G => { const c = codeOf(G); if (seen.has(c)) return; seen.add(c); const F = rate(B, G, n); F.born = seen.size; pop.push(F); };
+  const order = (a, b) => (Math.abs(b.mark - a.mark) > 1e-9 ? b.mark - a.mark : (short ? a.G.lines.length - b.G.lines.length : 0) || a.born - b.born);
+  while (pop.length < SEARCH.first) add(drawRules(R));
+  pop.sort(order); const best = [pop[0].mark];
+  while (best.length <= SEARCH.rounds && !(pop[0].all && calm >= SEARCH.calm)) {
+    const top = pop[0], parents = pop = pop.slice(0, SEARCH.keep), n_ = parents.length; for (let k = 0; k < SEARCH.kids; k++) add(change(R, parents[Math.floor(R() * n_)].G, parents[Math.floor(R() * n_)].G));
+    pop = pop.sort(order); best.push(pop[0].mark); calm = pop[0] === top ? calm + 1 : 0;
+  }
+  return { F: pop[0], G: pop[0].G, all: pop[0].all, best, looked: seen.size };
+}
+
+// ---- six pushing puzzles. They were found beforehand with this program, among about 100,000 gardens drawn at random ----
+const PUZZLE = { lines: [[APPLE, HOG, PUSH], [APPLE, HEDGE, ALL], [APPLE, EDGE, ALL], [HOG, HEDGE, BACK], [HOG, EDGE, BACK]], goal: [2, APPLE, PUDDLE] };
+const PUZZLES = [[41, [39, 24], [49, 16], [42, 19, 22, 47, 37, 52, 12]], [39, [29, 41], [51, 13], [10, 16, 46, 48, 52, 43, 37]], [29, [22, 38], [31, 37], [49, 13, 47, 34, 12, 41, 20]], [32, [31, 24], [14, 10], [28, 41, 50, 48, 16, 40, 49]], [29, [21, 39], [31, 13], [48, 50, 33, 42, 16, 49, 19]], [29, [22, 38], [19, 13], [40, 15, 46, 20, 49, 12, 41]]];
+const BOARDS = [100, 300, 1000, 3000, 10000];
+function puzzleGarden(k) { const [hog, apples, puddles, hedges] = PUZZLES[k]; return withPlaces(setUp([[hog], apples, [], puddles, hedges], []), picker(dice(5000 + k), new Set([hog, ...apples, ...puddles, ...hedges]))); }
+// @end
+
+// ---------------------------------------------------------------------------
+// The state, and what it leads to. Long calculations are cut into pieces (see "The work"), and their results are kept while the page is open.
+// ---------------------------------------------------------------------------
+const S_ = { GARDEN: 0, CHANCE: 1, LEAVE: 2, MOVE: 3, WIN: 4, ALONE: 5, MATTER: 6, LEAD: 7, PUZZLE: 8, OTHER: 9 };
+const DEFAULTS = { seed: "gust", step: 0, pick: -1, who: "", way: "", tick: -1, bare: false, short: true, pause: 0, boards: 1, gard: 1, pz: "", inside: false };
+const state = { ...DEFAULTS, lo: 0, hi: 0, embed: false, more: false, theme: "", narrow: false };      // pick, who and tick: −1 or "" as the step wants it
+const WHO = ["nobody", "random", "ahead", "you"];
+const SETS = 400, GARDENS = 6;
+const isSearch = s => s >= S_.LEAVE && s <= S_.MATTER;
+const asked = s => (isSearch(s) ? s - 1 : s === S_.LEAD || s === S_.OTHER ? 6 : 0);                    // how many tests the search of a step is given
+const cache = new Map();
+function kept(key, make) {
+  let v = cache.get(key); if (v !== undefined) { cache.delete(key); cache.set(key, v); return v; }
+  v = make(); cache.set(key, v); if (cache.size > 60) cache.delete(cache.keys().next().value); return v;
+}
+const gardenOf = (seed, k) => kept("garden|" + seed + "|" + k, () => drawGarden(hashString("garden|" + seed + (k > 1 ? "|" + k : ""))));
+const puzzleOf = seed => kept("puzzle|" + seed, () => { const k = hashString("puzzle|" + seed) % PUZZLES.length, B = puzzleGarden(k); return { k, B, far: B.from.map(b => look(b, PUZZLE, BOARDS[BOARDS.length - 1])) }; });
+const setsOf = seed => kept("sets|" + seed, () => { const R = dice(hashString("sets|" + seed)); return Array.from({ length: SETS }, () => drawRules(R)); });
+
+// ---- the work: each part is done piece by piece, and what is there already can be shown ----
+const reportsOf = seed => kept("reports|" + seed, () => ({ l: [], hole: [], all: SETS }));
+const winnersOf = (seed, n, short) => kept(["winners", seed, n, short].join("|"), () => ({ l: [], all: SEARCHES }));
+const elsewhereOf = (seed, short) => kept(["elsewhere", seed, short].join("|"), () => ({ l: [], all: SEARCHES }));
+const brokenOf = seed => kept("broken|" + seed, () => ({ G: null }));
+function* toReport(seed) { const Q = reportsOf(seed), l = setsOf(seed), B = gardenOf(seed, 1); while (Q.l.length < SETS) { const F = report(B, l[Q.l.length]); Q.hole.push(holeOf(F)); Q.l.push(F); if (Q.l.length % 10 === 0) yield; } }
+function* toSearch(seed, n, short) { const Q = winnersOf(seed, n, short), B = gardenOf(seed, 1); while (Q.l.length < SEARCHES) { const r = search(B, hashString("search|" + seed + "|" + Q.l.length), n, short); r.hole = holeOf(r.F); Q.l.push(r); yield; } }
+function* work(P) {
+  const s = P.step, p = P.pause;
+  if (s === S_.CHANCE) yield* toReport(P.seed);
+  else if (isSearch(s)) yield* toSearch(P.seed, asked(s), P.short);
+  else if (s === S_.LEAD) {
+    yield* toReport(P.seed); let k = 0;
+    for (const F of reportsOf(P.seed).l) { strong(F); if (p) strong(F, p); if (++k % 10 === 0) yield; }
+    yield* toSearch(P.seed, 6, P.short); for (const r of winnersOf(P.seed, 6, P.short).l) { for (const q of [1, 2, 3, 4]) strong(r.F, q); yield; }
+  } else if (s === S_.PUZZLE) {        // a broken game with the same marks as the puzzle: the first random one that can't be won from anywhere
+    const Q = brokenOf(P.seed), B = gardenOf(P.seed, 1);
+    if (!Q.G) { for (const G of setsOf(P.seed)) { const F = report(B, G); if (passes(F, 0) && passes(F, 1) && !passes(F, 2) && passes(F, 3) && passes(F, 4) && !hopeless(G) && B.from.every(b => { const r = look(b, G, 3000); return !r.win && !r.cut; })) { Q.G = G; break; } yield; } if (!Q.G) Q.G = { lines: [[LEAF, EDGE, TURN]], goal: [0, APPLE] }; }
+    puzzleOf(P.seed); yield;
+  } else if (s === S_.OTHER) {
+    yield* toSearch(P.seed, 6, P.short); const Q = elsewhereOf(P.seed, P.short), l = winnersOf(P.seed, 6, P.short).l;
+    while (Q.l.length < SEARCHES) { const r = l[Q.l.length]; Q.l.push(Array.from({ length: GARDENS }, (_, k) => (k ? holeOf(report(gardenOf(P.seed, k + 1), r.G)) : r.hole))); yield; }
+  }
+}
+
+// ---- the winners of step 10: each rule set once, those that pass in most gardens first, then those with the longer shortest win ----
+function sorted(P) {
+  const l = winnersOf(P.seed, 6, P.short).l, Q = elsewhereOf(P.seed, P.short).l, seen = new Map();
+  Q.forEach((row, i) => { const r = l[i], c = codeOf(r.G); if (!r.all) return; if (seen.has(c)) { seen.get(c).times++; return; } seen.set(c, { r, row, no: i + 1, times: 1, n: row.filter(h => h === 6).length, len: firstLook(r.F).way.length }); });
+  return [...seen.values()].sort((a, b) => b.n - a.n || b.len - a.len || a.no - b.no);
+}
+// The most common hole among the winners of a step, and the first winner with it.
+function common(l) { const t = Array(7).fill(0); for (const r of l) if (r.all) t[r.hole]++; let h = 0; t.forEach((n, k) => { if (n > t[h]) h = k; }); return { t, h, n: t[h], none: l.filter(r => !r.all).length }; }
+
+// Can a rule set really not be won, or did the player only stop looking? A longer look tells.
+function surely(r) { if (r.sure === undefined) { const q = firstLook(r.F); r.sure = !q.win && (!q.cut || (z => !z.win && !z.cut)(look(r.F.B, r.G, BOARDS[BOARDS.length - 1]))); } return r.sure; }
+// Does a line about the hedgehog take effect on the way to the win?
+function useful(r) { if (r.useful === undefined) { const w = r.all && firstLook(r.F).way; r.useful = !!w && record(r.F.B, r.G, w, w.length).events.some(e => e.some(([i]) => r.G.lines[i][0] === HOG || r.G.lines[i][1] === HOG)); } return r.useful; }
+
+function derive(P) {
+  const s = P.step, D = { s, garden: 1, G: null, F: null, most: LOOK, pause: 0, limit: TICKS, busy: null };
+  D.B = gardenOf(P.seed, 1);
+  const part = Q => { if (Q.l.length < Q.all && !D.busy) D.busy = { done: Q.l.length, all: Q.all }; return Q; };
+  if (s === S_.GARDEN) { D.pick = clamp(P.pick, 0, SETS); D.G = D.pick ? setsOf(P.seed)[D.pick - 1] : BY_HAND; }
+  else if (s === S_.CHANCE) {
+    const Q = D.sets = part(reportsOf(P.seed)); D.t = Array(7).fill(0); for (const h of Q.hole) D.t[h]++;
+    let h = 0; D.t.forEach((n, k) => { if (n > D.t[h]) h = k; }); D.most_ = h;
+    if (!D.busy) { D.pick = P.pick > 0 ? Math.min(P.pick, SETS) : Q.hole.indexOf(h) + 1; D.F = Q.l[D.pick - 1]; D.hole = Q.hole[D.pick - 1]; D.noWin = Q.l.filter(F => !firstLook(F).win).length; }
+  } else if (isSearch(s) || s === S_.LEAD || s === S_.OTHER) {
+    const Q = D.wins = part(winnersOf(P.seed, asked(s), P.short)); D.c = common(Q.l); if (isSearch(s)) D.sure = Q.l.every(r => r.hole !== 2 || surely(r)); if (s === S_.MATTER) { D.useful = Q.l.filter(useful).length; D.just = Q.l.filter(r => r.all && matter(r.F) === HALF).length; }
+    if (s === S_.LEAD) {
+      const R = part(reportsOf(P.seed)); D.sets = R; D.pause = P.pause; const ready = F => F.strong[0] !== undefined && (!P.pause || F.strong[P.pause] !== undefined);
+      D.cells = new Map(); D.inside = [0, 0]; D.dropped = [0, 0]; const put = (F, k, id) => { const key = strong(F, P.pause) * 9 + weak(F); if (!D.cells.has(key)) D.cells.set(key, [[], []]); D.cells.get(key)[k].push(id); if (lead(F) >= HALF) { D.inside[k]++; if (lead(F, P.pause) < HALF) D.dropped[k]++; } };
+      if (!D.busy) { const n = R.l.filter(ready).length; if (n < SETS) D.busy = { done: n, all: SETS }; else if (Q.l.some(r => r.F.strong[4] === undefined)) D.busy = { done: 0, all: 1 }; }
+      if (!D.busy) { R.l.forEach((F, i) => put(F, 0, 100 + i + 1)); Q.l.forEach((r, i) => { if (r.all) put(r.F, 1, i + 1); }); }
+    }
+    if (s === S_.OTHER) { const E = part(elsewhereOf(P.seed, P.short)); D.rows = D.busy ? [] : sorted(P); D.garden = P.gard; D.B = gardenOf(P.seed, P.gard); }
+    if (!D.busy) {
+      if (s === S_.OTHER) { D.pick = clamp(P.pick > 0 ? P.pick : 1, 1, Math.max(1, D.rows.length)); const q = D.rows[D.pick - 1]; if (q) { D.F = report(D.B, q.r.G); D.hole = q.row[P.gard - 1]; D.row = q; } }
+      else if (s === S_.LEAD && P.pick > 100) { D.pick = Math.min(P.pick, 100 + SETS); D.F = D.sets.l[D.pick - 101]; D.hole = D.sets.hole[D.pick - 101]; }
+      else {
+        let k = P.pick > 0 ? Math.min(P.pick, SEARCHES) - 1 : -1;
+        if (k < 0 && s === S_.LEAD) for (const p of [1, 2, 3, 4]) if (k < 0) k = Q.l.findIndex(r => r.all && lead(r.F, p) < HALF);
+        if (k < 0 && (s === S_.MATTER || s === S_.LEAD)) { let far = 0; Q.l.forEach((r, i) => { if (r.all && r.hole === 6 && useful(r) && firstLook(r.F).way.length > far) { far = firstLook(r.F).way.length; k = i; } }); }      // the winner with the longest way to win
+        if (k < 0) { const h = D.c.t[s - 1] ? s - 1 : D.c.h; k = Math.max(0, Q.l.findIndex(r => r.all && r.hole === h)); }      // the first that the next test will stop
+        D.pick = k + 1; D.r = Q.l[k]; D.F = D.r.F; D.hole = D.r.hole;
+      }
+    }
+  } else {
+    const Q = puzzleOf(P.seed), X = brokenOf(P.seed); D.most = BOARDS[P.boards]; D.puzzle = Q; D.which = P.pz === "broken" ? "broken" : "puzzle";
+    if (!X.G) D.busy = { done: 0, all: 1 };
+    D.pair = kept(["pair", P.seed, D.most, !!X.G].join("|"), () => [report(Q.B, PUZZLE, D.most), X.G ? report(D.B, X.G, D.most) : null]);
+    D.F = D.pair[D.which === "broken" && X.G ? 1 : 0]; D.B = D.F.B; if (D.which === "puzzle") D.limit = 120;
+  }
+  if (D.F) D.G = D.F.G;
+  D.bare = P.bare && (s === S_.ALONE || s === S_.MATTER);
+  D.rules = D.G ? (D.bare ? { lines: [], goal: D.G.goal } : D.G) : { lines: [], goal: [0, APPLE] };
+  D.who = P.who || ["you", "random", "random", "random", "nobody", "ahead", "ahead", "ahead", "ahead", "ahead"][s];
+  if (D.busy) D.who = "you";
+  D.acts = null; D.lost = false; const mine = D.busy ? "" : P.who === "you" ? P.way : "";
+  if (D.who === "random") D.acts = WALKS[0];
+  else if (D.who === "ahead") { D.saw = look(D.B, D.rules, D.most, D.pause); D.acts = D.saw.way; D.lost = !D.saw.win; }
+  else if (D.who === "you") D.acts = [...mine].map(c => "urdlw".indexOf(c));
+  D.rec = record(D.B, D.rules, D.acts, D.who === "you" ? Math.min(D.acts.length, D.limit) : TICKS);
+  D.last = D.rec.ticks; D.tick = P.tick < 0 ? D.last : Math.min(P.tick, D.last);
+  D.over = D.rec.end !== OPEN || D.last >= D.limit;
+  return D;
+}
+
+// ---------------------------------------------------------------------------
+// Drawing. Text is drawn at its real size, so a narrow page gets a narrower, taller picture instead of a scaled-down one.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f7f4ec", ink: "#1f2328", muted: "#565d66", line: "#d3ccba", accent: "#2b6cb0", good: "#1f6e3c", bad: "#a8321f", shade: "#eae4d3", paper: "#fffdf6", goodBg: "#d5ead5",
+    path: "#e4d6b4", pathDot: "#c9b584", lawn: "#c7d39c", lawn2: "#bccb8f", edge: "#7f8f4f", hedge: "#47733b", hedgeDark: "#2d5126", puddle: "#7fa9c6", puddleEdge: "#48748f", apple: "#c62f28", appleEdge: "#6f1511", leaf: "#d97b1f", leafEdge: "#6e3608", hog: "#7b5434", hogDark: "#3f2714", face: "#efd3a8", dot: "#6b7683", win: "#b3571a" },
+  dark: { bg: "#15181a", ink: "#e8ebee", muted: "#aab2bb", line: "#3a4247", accent: "#6fa8f0", good: "#74cc92", bad: "#ff9a85", shade: "#262c30", paper: "#1f2528", goodBg: "#21402d",
+    path: "#4b4432", pathDot: "#6a6046", lawn: "#4b5b38", lawn2: "#435232", edge: "#8d9d60", hedge: "#2c4d26", hedgeDark: "#8db57c", puddle: "#4d7fa0", puddleEdge: "#a9cde2", apple: "#e2574d", appleEdge: "#ffd0c8", leaf: "#e8923a", leafEdge: "#ffe0bb", hog: "#a87b55", hogDark: "#2a190c", face: "#f3dcb6", dot: "#8b96a3", win: "#f0a55c" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+let labels = null;                     // filled only while a test looks for labels that touch
+let hits = [];                         // the places in the picture that can be clicked
+let phone = false;                     // is the narrow picture being drawn? Its small print is a little larger, because a phone may show it at 343 px
+const least = size => (phone ? Math.max(12, size) : size);
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function T(ctx, s, x, y, o) {
+  let size = o.exact ? o.size : least(o.size || 12);
+  setFont(ctx, size, o.bold);
+  if (o.max) { while (size > (phone ? 11.5 : 10.5) && ctx.measureText(s).width > o.max) setFont(ctx, size -= 0.5, o.bold); while (s.length > 2 && ctx.measureText(s).width > o.max) s = s.replace(/…$/, "").slice(0, -1) + "…"; }
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  if (o.halo) { ctx.save(); ctx.strokeStyle = o.halo; ctx.lineWidth = 3.5; ctx.lineJoin = "round"; ctx.strokeText(s, x, y); ctx.restore(); }
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  const w = ctx.measureText(s).width;
+  if (labels) { const q = x - (o.align === "center" ? w / 2 : o.align === "right" ? w : 0); labels.push({ s, x0: q, y0: y - size * 0.45, x1: q + w, y1: y + size * 0.45 }); }
+  return w;
+}
+function wide(ctx, s, size, bold) { setFont(ctx, least(size), bold); return ctx.measureText(s).width; }
+const small = (ctx, pal, s, x, y, o) => T(ctx, s, x, y, { size: 11.5, color: pal.muted, ...(o || {}) });
+function para(ctx, pal, s, x, y, w, o) {      // a few words over several lines; returns the middle of the line after the last
+  const q = { size: 12, lh: 15.5, color: pal.ink, ...(o || {}) }; let l = "", n = 0;
+  const flush = () => { if (l) { T(ctx, l, x, y, { ...q, max: w }); y += q.lh; n++; } l = ""; };
+  for (const word_ of s.split(" ")) { const next = l ? l + " " + word_ : word_; if (l && wide(ctx, next, q.size, q.bold) > w && !(q.lines && n === q.lines - 1)) { flush(); l = word_; } else l = next; } flush(); return y;
+}
+function line(ctx, pts, colour, width, dash, alpha) {
+  if (pts.length < 2) return;
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.lineJoin = ctx.lineCap = "round"; if (dash) ctx.setLineDash(dash); if (alpha != null) ctx.globalAlpha = alpha;
+  ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); ctx.restore();
+}
+function box(ctx, x, y, w, h, fill, stroke, width, r, dash) {
+  ctx.save(); ctx.beginPath(); if (r) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash); ctx.stroke(); }
+  ctx.restore();
+}
+function disc(ctx, x, y, r, fill, stroke, width) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1.5; ctx.stroke(); } }
+function rhomb(ctx, x, y, r, fill, stroke, width) { ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r, y); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1.5; ctx.stroke(); } }
+function cross(ctx, x, y, r, colour, width) { line(ctx, [[x - r, y - r], [x + r, y + r]], colour, width || 2); line(ctx, [[x - r, y + r], [x + r, y - r]], colour, width || 2); }
+function check(ctx, x, y, r, colour, width) { line(ctx, [[x - r, y], [x - r * 0.25, y + r * 0.75], [x + r, y - r * 0.8]], colour, width || 2); }
+const num = v => v.toLocaleString("en");
+const plural = (n, word, many) => num(n) + " " + (n === 1 ? word : many || word + "s");
+const upper = s => s.charAt(0).toUpperCase() + s.slice(1);
+const pct = x => (x > 0 && x < 0.005 ? "<1%" : Math.round(x * 100) + "%");
+
+// ---- the seven things. Each fills a circle of radius r around (x, y) ----
+function hedgehog(ctx, pal, x, y, r, left, asleep) {
+  ctx.save(); ctx.translate(x, y); if (left) ctx.scale(-1, 1); ctx.lineJoin = ctx.lineCap = "round";
+  if (!asleep) { ctx.fillStyle = pal.face; ctx.strokeStyle = pal.hogDark; ctx.lineWidth = Math.max(0.8, r * 0.09); ctx.beginPath(); ctx.moveTo(r * 0.12, -r * 0.3); ctx.quadraticCurveTo(r * 0.7, -r * 0.18, r * 1.0, r * 0.3); ctx.quadraticCurveTo(r * 0.7, r * 0.72, r * 0.1, r * 0.64); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+  ctx.fillStyle = pal.hog; ctx.beginPath(); const n = 11, a0 = asleep ? 0 : 0.42 * Math.PI, a1 = asleep ? 2 * Math.PI : 1.83 * Math.PI, m = asleep ? n + 4 : n;      // the coat, with its tips
+  for (let i = 0; i <= m * 2; i++) { const a = a0 + (a1 - a0) * i / (m * 2), q = i % 2 ? r * 0.98 : r * 0.72, px = Math.cos(a) * q - (asleep ? 0 : r * 0.08), py = Math.sin(a) * q * 0.94 + r * 0.04; if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py); }
+  if (!asleep) ctx.quadraticCurveTo(r * 0.12, r * 0.1, Math.cos(a0) * r * 0.72 - r * 0.08, Math.sin(a0) * r * 0.68 + r * 0.04);
+  ctx.closePath(); ctx.fill(); ctx.strokeStyle = pal.hogDark; ctx.lineWidth = Math.max(0.8, r * 0.08); ctx.stroke();
+  if (r > 7 && !asleep) { disc(ctx, r * 0.52, r * 0.1, r * 0.1, "#1d120a"); disc(ctx, r * 0.98, r * 0.3, r * 0.13, "#1d120a"); }
+  if (asleep && r > 7) line(ctx, [[-r * 0.3, r * 0.12], [0, r * 0.28], [r * 0.3, r * 0.12]], pal.hogDark, r * 0.1);
+  ctx.restore();
+}
+function apple(ctx, pal, x, y, r) {
+  ctx.save(); ctx.translate(x, y + r * 0.1); ctx.fillStyle = pal.apple; ctx.strokeStyle = pal.appleEdge; ctx.lineWidth = Math.max(0.8, r * 0.1);
+  ctx.beginPath(); ctx.moveTo(0, -r * 0.42); ctx.bezierCurveTo(r * 0.5, -r * 0.8, r * 0.98, -r * 0.3, r * 0.72, r * 0.26); ctx.bezierCurveTo(r * 0.52, r * 0.76, r * 0.24, r * 0.78, 0, r * 0.64); ctx.bezierCurveTo(-r * 0.24, r * 0.78, -r * 0.52, r * 0.76, -r * 0.72, r * 0.26); ctx.bezierCurveTo(-r * 0.98, -r * 0.3, -r * 0.5, -r * 0.8, 0, -r * 0.42); ctx.fill(); ctx.stroke();
+  line(ctx, [[0, -r * 0.42], [r * 0.12, -r * 0.92]], pal.appleEdge, Math.max(1, r * 0.13)); ctx.restore();
+}
+function leafThing(ctx, pal, x, y, r, d) {      // a leaf, and behind it two strokes of the wind that carries it
+  ctx.save(); ctx.translate(x, y); if (d != null && d < 4) ctx.rotate((d - 1) * Math.PI / 2);
+  if (d != null && d < 4 && r > 6) { line(ctx, [[-r * 1.12, -r * 0.42], [-r * 0.66, -r * 0.42]], pal.leafEdge, 1.3); line(ctx, [[-r * 1.18, r * 0.42], [-r * 0.66, r * 0.42]], pal.leafEdge, 1.3); }
+  ctx.fillStyle = pal.leaf; ctx.strokeStyle = pal.leafEdge; ctx.lineWidth = Math.max(0.8, r * 0.09); ctx.beginPath(); ctx.moveTo(r * 0.98, 0); ctx.bezierCurveTo(r * 0.4, -r * 0.86, -r * 0.5, -r * 0.62, -r * 0.62, 0); ctx.bezierCurveTo(-r * 0.5, r * 0.62, r * 0.4, r * 0.86, r * 0.98, 0); ctx.fill(); ctx.stroke();
+  line(ctx, [[-r * 0.92, 0], [r * 0.68, 0]], pal.leafEdge, Math.max(0.8, r * 0.08)); if (r > 7) for (const [a, b] of [[-0.28, 0.34], [0.14, 0.36]]) for (const k of [-1, 1]) line(ctx, [[r * a, 0], [r * (a + 0.24), k * r * b]], pal.leafEdge, 0.9, null, 0.8);
+  ctx.restore();
+}
+function puddle(ctx, pal, x, y, r) {
+  ctx.save(); ctx.translate(x, y + r * 0.1); ctx.fillStyle = pal.puddle; ctx.strokeStyle = pal.puddleEdge; ctx.lineWidth = Math.max(0.8, r * 0.09); ctx.beginPath(); ctx.moveTo(-r * 0.98, r * 0.08); ctx.bezierCurveTo(-r * 0.96, -r * 0.6, -r * 0.2, -r * 0.42, r * 0.06, -r * 0.56); ctx.bezierCurveTo(r * 0.6, -r * 0.76, r * 1.06, -r * 0.3, r * 0.94, r * 0.12); ctx.bezierCurveTo(r * 0.84, r * 0.66, r * 0.24, r * 0.4, -r * 0.06, r * 0.6); ctx.bezierCurveTo(-r * 0.5, r * 0.8, -r * 0.98, r * 0.6, -r * 0.98, r * 0.08); ctx.fill(); ctx.stroke();
+  if (r > 7) line(ctx, [[-r * 0.5, 0], [-r * 0.05, -r * 0.12], [r * 0.4, -r * 0.06]], pal.bg, r * 0.09, null, 0.75); ctx.restore();
+}
+function hedge(ctx, pal, x, y, r) {
+  ctx.save(); ctx.fillStyle = pal.hedge; ctx.strokeStyle = pal.hedgeDark; ctx.lineWidth = Math.max(0.9, r * 0.1); ctx.beginPath(); const n = 9;
+  for (let i = 0; i <= n; i++) { const a = i / n * 2 * Math.PI, b = (i - 0.5) / n * 2 * Math.PI, q = r * 0.92; if (!i) ctx.moveTo(x + Math.cos(a) * r * 0.8, y + Math.sin(a) * r * 0.8); else ctx.quadraticCurveTo(x + Math.cos(b) * q * 1.18, y + Math.sin(b) * q * 1.18, x + Math.cos(a) * r * 0.8, y + Math.sin(a) * r * 0.8); }
+  ctx.fill(); ctx.stroke(); if (r > 7) for (const [u, v] of [[-0.35, -0.25], [0.2, -0.4], [0.4, 0.15], [-0.1, 0.12], [-0.45, 0.32], [0.12, 0.5]]) line(ctx, [[x + r * (u - 0.1), y + r * (v + 0.06)], [x + r * u, y + r * (v - 0.06)], [x + r * (u + 0.1), y + r * (v + 0.06)]], pal.hedgeDark, 1, null, 0.85); ctx.restore();
+}
+function grass(ctx, pal, x, y, r) { box(ctx, x - r, y - r, 2 * r, 2 * r, pal.lawn, pal.edge, 1, 3); for (const u of [-0.45, 0.05, 0.5]) line(ctx, [[x + r * (u - 0.14), y + r * 0.1], [x + r * u, y + r * 0.55], [x + r * (u + 0.14), y + r * 0.02]], pal.edge, 1.3); }
+function edge(ctx, pal, x, y, r) { box(ctx, x - r, y - r, 2 * r, 2 * r, pal.path, null, 0, 3); box(ctx, x - r, y - r, r, 2 * r, pal.lawn, null, 0, 0); line(ctx, [[x, y - r], [x, y + r]], pal.edge, 2.2, [3, 3]); }
+const DRAW = [(c, p, x, y, r) => hedgehog(c, p, x, y, r), apple, leafThing, puddle, hedge, grass, edge];
+const icon = (ctx, pal, k, x, y, r) => { if (k < GRASS) box(ctx, x - r - 1.5, y - r - 1.5, 2 * r + 3, 2 * r + 3, pal.lawn, null, 0, 3); DRAW[k](ctx, pal, x, y, k < GRASS ? r : r + 1.5); };
+
+// ---- rules in words ----
+const THING = ["hedgehog", "apple", "leaf", "puddle", "hedge", "grass", "edge"], THE = ["the hedgehog", "an apple", "a leaf", "a puddle", "a hedge", "the grass", "the edge"];
+const effect = (x, e) => (e === GONE ? (x === HOG ? "falls asleep" : x === PUDDLE ? "dries up" : "is gone") : ["goes back", "turns round", "", "is pushed on", "everything goes back"][e]);
+const shortLine = l => upper(THING[l[0]]) + " meets " + THING[l[1]] + ": " + effect(l[0], l[2]);
+const longLine = l => "When " + THE[l[0]] + " meets " + THE[l[1]] + ", " + (l[2] === ALL ? "" : "it ") + effect(l[0], l[2]) + ".";
+const goalText = g => (g[0] === 0 ? "no " + THING[g[1]] + " is left" : g[0] === 1 ? "the hedgehog is at " + THE[g[1]] : g[0] === 2 ? "every " + THING[g[1]] + " is at " + THE[g[2]] : TICKS + " ticks are over");
+const setText = G => G.lines.map(longLine).join(" ") + " Won when " + goalText(G.goal) + ".";
+
+// ---- the garden at tick t; between two ticks everything glides. what: which play is drawn ----
+function garden(ctx, pal, D, x, y, s, t) {
+  const B = D.B, R = D.rec, k = Math.min(Math.floor(t), R.ticks), u = k < R.ticks ? t - k : 0, now = R.frames[k], next = R.frames[Math.min(k + 1, R.ticks)];
+  const px = c => x + (c % W + 0.5) * s, py = c => y + (Math.floor(c / W) + 0.5) * s;
+  box(ctx, x, y, W * s, H * s, pal.path, null, 0, 9); ctx.save(); for (let i = 0; i < 70; i++) { const a = (i * 0.618034) % 1, b = (i * 0.381966 + i * i * 0.013) % 1, qx = x + a * W * s, qy = y + b * H * s; if (qx < x + s - 3 || qx > x + (W - 1) * s + 3 || qy < y + s - 3 || qy > y + (H - 1) * s + 3) disc(ctx, clamp(qx, x + 4, x + W * s - 4), clamp(qy, y + 4, y + H * s - 4), 1.2, pal.pathDot); } ctx.restore();
+  box(ctx, x + s, y + s, (W - 2) * s, (H - 2) * s, pal.lawn, null, 0, 6);
+  for (let c = 0; c < CELLS; c++) if (!OUT[c] && (c + Math.floor(c / W)) % 2 === 0) box(ctx, x + (c % W) * s, y + Math.floor(c / W) * s, s, s, pal.lawn2, null, 0, (c % W === 1 || c % W === W - 2) && (c < 2 * W || c > (H - 2) * W) ? 6 : 0);
+  box(ctx, x + s, y + s, (W - 2) * s, (H - 2) * s, null, pal.edge, 2, 6, [5, 4]);
+  const r = s * 0.4, at = (f, i) => f[i] & 63;
+  // where things have been so far
+  for (let i = 0; i < B.n; i++) { if (i !== 0 && B.kind[i] !== LEAF) continue; const pts = []; for (let j = 0; j <= k; j++) { const v = R.frames[j][i]; if (v < 0) break; const p = [px(v & 63) + (i ? 0 : 0), py(v & 63) + (i ? -s * 0.0 : 0)], q = pts[pts.length - 1]; if (!q || q[0] !== p[0] || q[1] !== p[1]) pts.push(p); } line(ctx, pts, i ? pal.leafEdge : pal.ink, i ? 1.1 : 2, i ? [1, 5] : [0.5, 5], i ? 0.55 : 0.85); }
+  // things in the same place stand side by side
+  const many = {}, nth = i => { const v = now[i]; if (v < 0) return 0; const c = v & 63, l = many[c]; return l.length < 2 ? 0 : (l.indexOf(i) - (l.length - 1) / 2) * s * 0.26; };
+  for (let i = 0; i < B.n; i++) if (now[i] >= 0 && B.kind[i] !== PUDDLE && B.kind[i] !== HEDGE) (many[at(now, i)] = many[at(now, i)] || []).push(i);
+  const order = [PUDDLE, HEDGE, APPLE, LEAF, HOG], hog = { left: false }; for (let j = 0; j < k + (u ? 1 : 0); j++) { const a = R.frames[j][0], b = R.frames[j + 1][0]; if (a >= 0 && b >= 0) { const d = (b & 63) % W - (a & 63) % W; if (d) hog.left = d < 0; } }
+  for (const kind of order) for (let i = B.lo[kind]; i < B.hi[kind]; i++) {
+    let v = now[i], w = next[i], asleep = false; if (kind === HOG && v < 0) { v = R.frames[k - 1][0]; w = v; asleep = true; } if (v < 0) continue;
+    const a = v & 63, b = w < 0 ? a : w & 63, X = px(a) + (px(b) - px(a)) * u + (kind === PUDDLE || kind === HEDGE || asleep ? 0 : nth(i)), Y = py(a) + (py(b) - py(a)) * u;
+    ctx.save(); if (w < 0 && !asleep) ctx.globalAlpha = 1 - u;
+    if (kind === HOG) hedgehog(ctx, pal, X, Y, r, hog.left, asleep); else if (kind === LEAF) leafThing(ctx, pal, X, Y, r * 0.95, v >> 6); else DRAW[kind](ctx, pal, X, Y, kind === APPLE ? r * 0.85 : r * 1.08);
+    ctx.restore();
+    if (asleep) T(ctx, "z z", X + r * 0.9, Y - r * 1.05, { size: 12, bold: true, color: pal.ink, halo: pal.lawn });
+  }
+  if (!u && k > 0) { const e = R.events[k - 1].find(q => D.rules.lines[q[0]][2] === ALL); if (e) for (const i of [e[1], e[2]]) if (i >= 0 && now[i] >= 0) disc(ctx, px(at(now, i)), py(at(now, i)), s * 0.52, null, pal.bad, 2.4); }
+  if (!u && k === R.ticks && R.end === WON && now[0] >= 0) disc(ctx, px(at(now, 0)), py(at(now, 0)), s * 0.56, null, pal.good, 3);
+}
+// One field for each tick: a bar if something moved, a dot if nothing did, and a cap if something lay outside.
+function ticker(ctx, pal, D, x, y, w, h, t, busy) {
+  const R = D.rec, n = Math.max(TICKS, R.ticks), f = w / n; box(ctx, x, y, w, h, pal.shade, null, 0, 3); if (busy) return;
+  for (let k = 0; k < R.ticks; k++) {
+    const q = R.marks[k], a = x + k * f, seen = k < Math.ceil(t); ctx.save(); ctx.globalAlpha = seen ? 1 : 0.35;
+    if (q.moved) box(ctx, a + f * 0.18, y + 5, f * 0.64, h - 7, pal.accent); else disc(ctx, a + f / 2, y + h - 4, Math.min(1.6, f * 0.3), pal.muted);
+    if (q.out) box(ctx, a + f * 0.1, y + 1, f * 0.8, 2.6, pal.bad); ctx.restore();
+  }
+  if (R.ticks && R.end !== OPEN) { const a = x + R.ticks * f; if (R.ticks < n) { line(ctx, [[a + 1, y + 1], [a + 1, y + h - 1]], R.end === WON ? pal.good : pal.bad, 2.5); T(ctx, R.end === WON ? "won" : "lost", a + 6, y + h / 2 + 0.5, { size: 11.5, bold: true, color: R.end === WON ? pal.good : pal.bad }); } }
+  hits.push({ x, y: y - 4, w, h: h + 8, name: "tick", go: q => setTick(Math.round((q - x) / f)) });
+}
+function tickerKey(ctx, pal, x, y, w) {
+  const f = 8; let a = x; box(ctx, a, y - 4, f * 0.64, 9, pal.accent); a += f + small(ctx, pal, "moves", a + f, y) + 11; disc(ctx, a + 3, y + 2, 1.7, pal.muted); a += f + small(ctx, pal, "stands still", a + f + 1, y) + 12; box(ctx, a, y - 1.5, f, 2.8, pal.bad); a += f + 3; small(ctx, pal, "something lies outside", a, y, { max: x + w - a });
+}
+const NAMES = { nobody: "Nobody", random: "At random", ahead: "Looks ahead", you: "You" };
+function chips(ctx, pal, D, x, y, w, column) {
+  let a = x, b = y; const list = WHO, h = column ? 24 : 21;
+  const wd = list.map(k => wide(ctx, NAMES[k], 11.5, true) + 14), gap = column ? 3 : Math.min(8, (w - wd.reduce((p, q) => p + q)) / 3);
+  list.forEach((k, i) => { const on = D.who === k && !D.busy, q = column ? w : wd[i]; box(ctx, a, b, q, h, on ? pal.ink : pal.paper, on ? pal.ink : pal.line, 1, 11); T(ctx, NAMES[k], a + q / 2, b + h / 2 + 0.5, { size: 11.5, bold: true, align: "center", color: on ? pal.bg : pal.ink, max: q - 6 }); if (!D.busy) hits.push({ x: a, y: b, w: q, h, name: NAMES[k], go: () => setWho(k) }); if (column) b += h + gap; else a += q + gap; });
+  return b;
+}
+function sayResult(D, t) {
+  const R = D.rec; if (D.busy) return "";
+  if (D.who === "you" && !R.ticks) return "Press an arrow, or tap beside the hedgehog.";
+  if (t < R.ticks) return "Tick " + Math.floor(t) + " of " + R.ticks + ".";
+  if (R.end === WON) return "Won after " + plural(R.ticks, "tick") + "."; if (R.end === LOST) return "After " + plural(R.ticks, "tick") + " the hedgehog is asleep: lost.";
+  if (D.lost) return "It has seen no win, so it just waits.";
+  return R.ticks >= D.limit || D.who !== "you" ? R.ticks + " ticks are over, and nothing " + (R.marks.some(q => q.moved) ? "is won." : "has moved.") : "Tick " + R.ticks + ".";
+}
+function rules(ctx, pal, D, x, y, w, t, lh) {      // the lines, the ones that take effect in this tick in bold, with the ticks in which each does
+  const L = D.G ? D.G.lines : [], k = Math.floor(t), now = k > 0 && k === t ? new Set(D.rec.events[k - 1].map(e => e[0])) : new Set(), r = 6.5;
+  T(ctx, "The rules", x, y, { size: 12.5, bold: true, color: pal.ink }); if (D.G) small(ctx, pal, "takes effect", x + w, y, { align: "right" }); y += lh;
+  if (!D.G) return;
+  L.forEach((l, i) => {
+    icon(ctx, pal, l[0], x + 8, y, r); icon(ctx, pal, l[1], x + 28, y, r);
+    const n = D.rec.events.filter(e => e.some(q => q[0] === i)).length, bold = now.has(i) && !D.bare, room_ = w - 78, said = shortLine(l), q = T(ctx, wide(ctx, said, 11.5, bold) > room_ ? said.replace("everything goes", "all goes") : said, x + 41, y, { size: 12, bold, color: D.bare ? pal.muted : pal.ink, max: room_ });
+    if (D.bare) line(ctx, [[x + 40, y + 0.5], [x + 44 + q, y + 0.5]], pal.bad, 1.6); else small(ctx, pal, n ? n + "×" : "never", x + w, y, { align: "right", color: n ? pal.ink : pal.muted }); y += lh;
+  });
+  line(ctx, [[x + 3, y - 6.5], [x + 3, y + 7]], pal.win, 2); ctx.fillStyle = pal.win; ctx.beginPath(); ctx.moveTo(x + 4, y - 7); ctx.lineTo(x + 15, y - 3.5); ctx.lineTo(x + 4, y); ctx.fill();
+  T(ctx, "Won when " + goalText(D.G.goal), x + 22, y, { size: 12, bold: true, color: pal.win, max: w - 22 });
+}
+// The game: garden, ticks, who plays, how it ended, and the rules. Beside it or below it comes the picture of the step.
+function game(ctx, pal, D, L, t) {
+  if (L.narrow) {
+    garden(ctx, pal, D, 6, 6, 29, t); tapField(D, 6, 6, 29); const e = chips(ctx, pal, D, 274, 8, 92, true); if (sayResult(D, t)) para(ctx, pal, sayResult(D, t), 275, e + 9, 91, { size: 12, lh: 14.5, bold: true, color: colourOf(pal, D, t) });
+    ticker(ctx, pal, D, 8, 215, 356, 13, t, D.busy); tickerKey(ctx, pal, 8, 238, 356); rules(ctx, pal, D, 8, 256, 356, t, 17); return { x: 8, y: 376, w: 356, h: PHONE_H - 384 };
+  }
+  garden(ctx, pal, D, 22, 6, 32, t); tapField(D, 22, 6, 32);
+  ticker(ctx, pal, D, 8, 236, 316, 13, t, D.busy); tickerKey(ctx, pal, 8, 259, 316); chips(ctx, pal, D, 8, 270, 316, false); T(ctx, sayResult(D, t), 8, 304, { size: 12.5, bold: true, color: colourOf(pal, D, t), max: 316 }); rules(ctx, pal, D, 8, 325, 316, t, 17.6); return { x: 344, y: 8, w: 348, h: 424 };
+}
+const colourOf = (pal, D, t) => (t < D.rec.ticks || D.rec.end === OPEN ? pal.ink : D.rec.end === WON ? pal.good : pal.bad);
+function tapField(D, x, y, s) { if (!D.busy) hits.push({ x, y, w: W * s, h: H * s, name: "garden", go: (a, b) => { const v = (D.who === "you" ? D.rec.frames[D.last] : D.B.start)[0]; if (v < 0) return; const c = v & 63, dx = (a - x) / s - (c % W + 0.5), dy = (b - y) / s - (Math.floor(c / W) + 0.5); act(Math.max(Math.abs(dx), Math.abs(dy)) < 0.5 ? WAIT : Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? RIGHT : LEFT) : dy > 0 ? DOWN : UP); } }); }
+
+// ---------------------------------------------------------------------------
+// The pictures beside the garden
+// ---------------------------------------------------------------------------
+const WIDE_H = 440, PHONE_H = 556;     // one height for all steps, so that the page below doesn't move
+const TEST = ["Nothing leaves", "Something moves", "Can be won", "Not by itself", "Lines matter", "Skill pays", "Passes all six"];
+function valueOf(F, k) {               // what the test sees in one rule set
+  if (k === 0) return pct(F.out) + " out"; if (k === 1) return pct(F.moved); if (k === 2) return firstLook(F).win ? "yes" : "no"; if (k === 3) return F.idle.end === WON ? "won" : F.idle.end === LOST && F.idle.ticks < CALM ? "lost" : "waits";
+  return k === 4 ? matter(F) + " of 8" : (lead(F) > 0 ? "+" : "") + lead(F);
+}
+function verdict(ctx, pal, ok, text, x, y, max) { if (ok) check(ctx, x + 4, y, 4, pal.good, 2); else cross(ctx, x + 4, y, 3.4, pal.bad, 2); T(ctx, text, x + 13, y, { size: 11.5, color: ok ? pal.ink : pal.bad, bold: !ok, max }); }
+function progress(ctx, pal, D, z, what) { const y = z.y + (phone ? 70 : 150); T(ctx, what + ": " + D.busy.done + " of " + D.busy.all, z.x + z.w / 2, y, { size: 13, bold: true, align: "center", color: pal.ink }); box(ctx, z.x + 40, y + 14, z.w - 80, 8, pal.shade, null, 0, 4); box(ctx, z.x + 40, y + 14, Math.max(8, (z.w - 80) * D.busy.done / D.busy.all), 8, pal.accent, null, 0, 4); }
+// Each rule set stands as a small square at the first test that it fails. items[row]: [{ id, none }]
+function table(ctx, pal, D, z, items, o) {
+  const n = phone, x = z.x, nameW = Math.max(...TEST.map((t, k) => wide(ctx, t, 12, k < asked(D.s) || k === 6))) + 6, valW = 66, area = z.w - 22 - nameW - 26 - valW - 4, tx = x + 22 + nameW + 26, vx = x + z.w - valW, q = asked(D.s); let y = z.y + 7;
+  small(ctx, pal, "Test", x + 22, y); small(ctx, pal, "fails here first", x + 22 + nameW + 8, y, { max: area + 20 }); small(ctx, pal, D.F ? "this one" : "", vx + 1, y); y += n ? 9 : 11;
+  const base = n ? o.low || 16.5 : o.base; let pitch = o.pitch; const per = () => Math.floor(area / pitch), high = l => Math.max(base, Math.ceil(l.length / per()) * pitch + 4);
+  while (pitch > 3.5 && y + items.reduce((h, l) => h + high(l), 0) > z.y + z.h) pitch -= 0.25;      // many squares: a little smaller, so that all rows fit
+  const dot = pitch - (pitch > 7 ? 2 : 1);
+  for (let k = 0; k < 7; k++) {
+    const l = items[k], cols = per(), rows = Math.ceil(l.length / cols), h = high(l), m = y + base / 2, here = D.F && D.hole === k;
+    if (here) box(ctx, x - 3, y, z.w + 6, h, pal.shade, null, 0, 4); else if (k) line(ctx, [[x, y], [x + z.w, y]], pal.line, 1);
+    if (k < 6) { const on = k < q; box(ctx, x + 2, m - 6, 12, 12, on ? pal.accent : null, on ? pal.accent : pal.muted, 1.3, 3); if (on) check(ctx, x + 8, m, 3.4, pal.bg, 2); }
+    T(ctx, TEST[k], x + 22, m, { size: 12, bold: k < q || k === 6, color: k === 6 ? pal.good : pal.ink, max: nameW });
+    T(ctx, num(l.length), x + 22 + nameW + 20, m, { size: 12, bold: l.length > 0, align: "right", color: l.length ? (k === 6 ? pal.good : pal.ink) : pal.muted });
+    l.forEach((it, i) => { const a = tx + (i % cols) * pitch, b = y + 2.5 + Math.floor(i / cols) * pitch + (rows < 2 ? (h - pitch - 4) / 2 : 0), on = it.id === D.pick, c = k === 6 ? pal.good : pal.leaf; box(ctx, a, b, dot, dot, it.none ? null : c, it.none ? pal.bad : k === 6 || dot < 7 ? null : pal.leafEdge, 1, dot > 6 ? 2 : 0); if (on) box(ctx, a - 1.5, b - 1.5, dot + 3, dot + 3, null, pal.ink, 2, 2); hits.push({ x: a - 1, y: b - 1, w: pitch, h: pitch, name: "rule set " + it.id, go: () => setPick(it.id) }); });
+    if (D.F && k < 6) verdict(ctx, pal, passes(D.F, k), valueOf(D.F, k), vx, m, valW - 13);
+    y += h;
+  }
+  return y;
+}
+function tableKey(ctx, pal, x, y, w, none) {
+  let a = x + 2; const put = (text, fill, stroke, r, tick_) => { box(ctx, a, y - r, 2 * r, 2 * r, fill, stroke, 1.3, r > 5 ? 3 : 2); if (tick_) check(ctx, a + r, y, 3.4, pal.bg, 2); a += 2 * r + 6; a += small(ctx, pal, text, a, y, { max: x + w - a }) + 13; };
+  put(none ? "asked for" : "asked for in this step", pal.accent, pal.accent, 6, true); put("not asked for yet", null, pal.muted, 6); if (none) put("search found nothing", null, pal.bad, 4.5);
+}
+// How the chosen rule set gets through, in one or two sentences.
+function why(D) {
+  const F = D.F, h = D.hole, idle = F.idle; if (h === 0) return "Something lies outside after " + pct(F.out) + " of all ticks.";
+  if (h === 1) { const l = record(F.B, F.G, WALKS[0], TICKS).marks.map(q => q.moved).lastIndexOf(true); return l < 0 ? "Nothing ever changes its place, not even when the hedgehog tries to walk." : "In " + pct(F.moved) + " of all ticks something changes its place. In the random walk, nothing does after tick " + (l + 1) + "."; }
+  if (h === 2) { const r = firstLook(F); return r.cut ? "The player that looks ahead has seen " + num(r.boards) + " boards and no win among them." : hopeless(F.G) ? "No line makes this goal possible, so it can’t be won at all." : "Play can lead to " + plural(r.boards, "board") + ", and none of them is a win."; }
+  if (h === 3) return "If nobody plays, it is " + (idle.end === WON ? "won" : "lost") + " after " + plural(idle.ticks, "tick") + "." + (idle.end === WON && F.G.goal[0] === 2 && !record(F.B, F.G, null, TICKS).frames[idle.ticks].some((v, i) => v >= 0 && F.B.kind[i] === F.G.goal[1]) ? " No " + THING[F.G.goal[1]] + " is left then, and where there is none, “every " + THING[F.G.goal[1]] + "” is at " + THE[F.G.goal[2]] + "." : "");
+  if (h === 4) { const w = bareWays(F.B, F.G.goal)[0]; return "Take its lines away, look for the shortest win, and play the same steps with the lines: they still win from " + (8 - matter(F)) + " of 8 places" + (w && play(F.B, F.G, w, w.length).end === WON ? ", here in " + plural(w.length, "step") : "") + "."; }
+  return "From eight places, looking ahead wins " + strong(F) + " times and walking at random " + weak(F) + (weak(F) === 1 ? " time." : " times.");
+}
+// What the winners in the row of the chosen one have in common: lines and goals that come up more than once, the most frequent first.
+function shared(D) {
+  const l = D.wins.l.filter(r => r.all && r.hole === D.hole), t = new Map(), add = k => t.set(k, (t.get(k) || 0) + 1);
+  for (const r of l) { new Set(r.G.lines.map(q => (q[2] === ALL ? "Two things meet: everything goes back" : shortLine(q)))).forEach(add); add("Won when " + goalText(r.G.goal)); }
+  return { n: l.length, l: [...t.entries()].filter(e => e[1] > 1).sort((a, b) => b[1] - a[1]).slice(0, 4) };
+}
+function sharedList(ctx, pal, D, x, y, w) {
+  const q = shared(D); if (!q.l.length) return; T(ctx, "What the " + q.n + " in its row have in common", x, y, { size: 12.5, bold: true, color: pal.ink, max: w }); y += 19;
+  for (const [text, n] of q.l) { box(ctx, x, y - 5, 60, 10, pal.shade, null, 0, 2); box(ctx, x, y - 5, 60 * n / q.n, 10, pal.leaf, null, 0, 2); T(ctx, String(n), x + 82, y, { size: 12, bold: true, align: "right", color: pal.ink }); T(ctx, text, x + 91, y, { size: 12, color: pal.ink, max: w - 91 }); y += 17.5; }
+}
+const searchItems = D => { const l = [[], [], [], [], [], [], []]; D.wins.l.forEach((r, i) => l[r.hole].push({ id: i + 1, none: !r.all })); return l; };
+function searchScene(ctx, pal, D, z) {
+  if (D.busy) return progress(ctx, pal, D, z, "Searches done");
+  const y = table(ctx, pal, D, z, searchItems(D), { pitch: phone ? 9.5 : 12, base: 27 });
+  tableKey(ctx, pal, z.x, y + (phone ? 11 : 13), z.w, D.c.none); if (phone) return;
+  para(ctx, pal, why(D), z.x, y + 38, z.w, { size: 12.5, lh: 16.5, lines: 4 }); sharedList(ctx, pal, D, z.x, y + 108, z.w);
+}
+const SCENES = [
+  (ctx, pal, D, z) => {                // 1 the box of rules
+    const n = phone, x = z.x, w = z.w; let y = z.y + (n ? 6 : 12); const step = n ? 23 : 32, r = n ? 7.5 : 10, at_ = wide(ctx, "meets one of these,", n ? 12 : 13) + (n ? 20 : 26), row = (head, l) => { T(ctx, head, x, y, { size: n ? 12 : 13, color: pal.ink }); l.forEach((k, i) => icon(ctx, pal, k, x + at_ + i * (n ? 26 : 30), y, r)); y += step; };
+    if (!n) { T(ctx, "The box of rules", x, y, { size: 13.5, bold: true, color: pal.ink }); y += 34; }
+    row("When one of these", [0, 1, 2, 3, 4]); row("meets one of these,", [0, 1, 2, 3, 4, 5, 6]);
+    y += n ? -3 : 4; y = para(ctx, pal, "the first one goes back, is gone, is pushed on or (a leaf) turns round, or everything goes back. A hedgehog that is “gone” has fallen asleep, and the game is lost.", x, y, w, { size: n ? 12 : 13, lh: n ? 14.5 : 18 });
+    y += n ? 3 : 16; if (!n) { T(ctx, "The goals", x, y, { size: 13.5, bold: true, color: pal.ink }); y += 22; }
+    y = para(ctx, pal, "Won when no apple is left, when the hedgehog is at a puddle, when every leaf is at a hedge (and so on for all kinds), or when " + TICKS + " ticks are over.", x, y, w, { size: n ? 12 : 13, lh: n ? 14.5 : 18, color: pal.win });
+    y += n ? 5 : 22; T(ctx, num(boxSize()) + " rule sets", x, y + (n ? 0 : 6), { size: n ? 14 : 20, bold: true, color: pal.ink }); y += n ? 16 : 32;
+    para(ctx, pal, n ? "one to five of " + LINES.length + " lines, and one of " + GOALS.length + " goals" : "can be made of one to five of the " + LINES.length + " lines and one of the " + GOALS.length + " goals.", x, y, w, { size: n ? 12 : 13, lh: 18, color: pal.muted });
+    if (!n) para(ctx, pal, "In a tick, the hedgehog and the leaves move one place. Then the lines are read from top to bottom, and then the goal.", x, y + 44, w, { size: 13, lh: 18 });
+  },
+  (ctx, pal, D, z) => {                // 2 drawn at random
+    if (D.busy) return progress(ctx, pal, D, z, "Rule sets tested");
+    const l = [[], [], [], [], [], [], []]; D.sets.hole.forEach((h, i) => l[h].push({ id: i + 1 })); const y = table(ctx, pal, D, z, l, { pitch: phone ? 5 : 6, base: 25, low: 15.6 });
+    if (!phone) para(ctx, pal, "Rule set " + D.pick + ": " + why(D), z.x, y + 24, z.w, { size: 12.5, lh: 16.5, lines: 5 });
+  },
+  searchScene, searchScene, searchScene, searchScene, searchScene,
+  (ctx, pal, D, z) => {                // 8 two players
+    if (D.busy) return progress(ctx, pal, D, z, D.busy.all === SETS ? "Rule sets played" : "Searches done");
+    const n = phone, c = n ? 16.4 : 29, x = z.x + (n ? 26 : 34), y = z.y + (n ? 1 : 22), Y = v => y + (8 - v) * c, X = v => x + v * c; let big = 1; D.cells.forEach(q => { big = Math.max(big, q[0].length); });
+    if (!n) T(ctx, "Wins from eight places", z.x, z.y + 5, { size: 13, bold: true, color: pal.ink });
+    for (let s = 0; s < 9; s++) for (let w = 0; w < 9; w++) box(ctx, X(w) + 0.5, Y(s) + 0.5, c - 1, c - 1, s - w >= HALF ? pal.goodBg : pal.shade, null, 0, 2);
+    const mine = strong(D.F, D.pause) * 9 + weak(D.F);
+    D.cells.forEach((q, key) => {
+      const s = Math.floor(key / 9), w = key % 9, a = X(w) + c / 2, b = Y(s) + c / 2, [sets, wins] = q, r = sets.length ? 2.2 + (c / 2 - 3.2) * Math.sqrt(sets.length / big) : 0;
+      const both = r && wins.length ? c * 0.2 : 0, off = Math.min(both, c / 2 - r - 1); if (r) { disc(ctx, a - off, b + off, r, pal.dot); if (sets.length >= 10 && r > 8) T(ctx, String(sets.length), a - off - (both ? 1 : 0), b + off + (both ? 5 : 0.5), { size: n ? 10 : 11, exact: n, bold: true, align: "center", color: pal.bg }); }
+      if (wins.length) { const u = a + both * (r > 8 ? 1.5 : 0.7), v = b - both * (r > 8 ? 1.5 : 0.7), R = n ? 5 : 8.5; rhomb(ctx, u, v, R, pal.leaf, pal.leafEdge, 1.2); if (!n) T(ctx, String(wins.length), u, v + 0.5, { size: 10, exact: true, bold: true, align: "center", color: "#1d120a" }); }
+      const all = wins.concat(sets); hits.push({ x: X(w), y: Y(s), w: c, h: c, name: "cell", go: () => setPick(all[(all.indexOf(D.pick) + 1) % all.length]) });
+    });
+    box(ctx, X(mine % 9), Y(Math.floor(mine / 9)), c, c, null, pal.ink, 2.4, 3);
+    for (const v of n ? [0, 4, 8] : [0, 2, 4, 6, 8]) { small(ctx, pal, String(v), x - 6, Y(v) + c / 2, { align: "right" }); small(ctx, pal, String(v), X(v) + c / 2, y + 9 * c + 8, { align: "center" }); }
+    ctx.save(); const keep = labels; labels = null; ctx.translate(z.x + 6, y + 4.5 * c); ctx.rotate(-Math.PI / 2); small(ctx, pal, D.pause ? "looks ahead, pause " + D.pause : "looks ahead", 0, 0, { align: "center" }); labels = keep; ctx.restore();
+    if (n) small(ctx, pal, "walks at random", x + 4.5 * c, y + 9 * c + 21, { align: "center" }); else small(ctx, pal, "walks at random →", x + 9 * c, y + 9 * c + 24, { align: "right" });
+    const kx = n ? x + 9 * c + 10 : z.x, kw = n ? z.x + z.w - kx : z.w; let ky = n ? z.y + 8 : y + 9 * c + 44; const lh = 15;
+    disc(ctx, kx + 6, ky, 5, pal.dot); ky = para(ctx, pal, SETS + " random rule sets" + (n ? "" : ", drawn as large as they are many"), kx + 17, ky, kw - 17, { size: 12, lh }) + 2; rhomb(ctx, kx + 6, ky, 6, pal.leaf, pal.leafEdge, 1.2); ky = para(ctx, pal, "winners of 20 searches with all six tests", kx + 17, ky, kw - 17, { size: 12, lh }) + 2;
+    box(ctx, kx, ky - 6, 12, 12, pal.goodBg, pal.good, 1, 2); ky = para(ctx, pal, "a lead of 4 wins or more", kx + 17, ky, kw - 17, { size: 12, lh }) + 3;
+    para(ctx, pal, "This one: " + strong(D.F, D.pause) + " wins against " + weak(D.F) + ".", kx, ky, kw, { size: 12, lh, bold: true });
+  },
+  (ctx, pal, D, z) => {                // 9 the puzzle
+    if (D.busy) return progress(ctx, pal, D, z, "Looking for a broken game");
+    const n = phone, x = z.x, cw = n ? 100 : 104, cx = [x + z.w - 2 * cw - 6, x + z.w - cw]; let y = z.y + 1; const h = n ? 20 : 26;
+    [["puzzle", "The puzzle"], ["broken", "A broken game"]].forEach(([k, t], i) => { const on = D.which === k; box(ctx, cx[i], y, cw, h, on ? pal.ink : pal.paper, on ? pal.ink : pal.line, 1, h / 2); T(ctx, t, cx[i] + cw / 2, y + h / 2 + 0.5, { size: 12, bold: true, align: "center", color: on ? pal.bg : pal.ink, max: cw - 8 }); hits.push({ x: cx[i], y, w: cw, h, name: t, go: () => setWhich(k) }); });
+    y += h + (n ? 1 : 6); const rh = n ? 16 : 27;
+    for (let k = 0; k < 6; k++) { if (k) line(ctx, [[x, y], [x + z.w, y]], pal.line, 1); T(ctx, (k + 1) + "  " + TEST[k], x + 2, y + rh / 2, { size: 12.5, color: pal.ink, max: cx[0] - x - 8 }); D.pair.forEach((F, i) => verdict(ctx, pal, passes(F, k), valueOf(F, k), cx[i] + 18, y + rh / 2, cw - 30)); y += rh; }
+    // where the wins lie: the boards that must be looked at from each place
+    const top = n ? y + 9 : y + 34, lo = Math.log(50), hi = Math.log(12000), X = v => x + 8 + (z.w - 16) * (Math.log(v) - lo) / (hi - lo), base = top + (n ? 20 : 62);
+    T(ctx, n ? "Boards until the puzzle’s win, from 8 places" : "Boards to look at until the puzzle is won, from eight places", x, top, { size: 12, bold: true, color: pal.ink, max: z.w });
+    box(ctx, x + 2, base - (n ? 6 : 18), X(D.most) - x - 2, n ? 12 : 36, pal.shade); line(ctx, [[x + 2, base], [x + z.w - 2, base]], pal.muted, 1.2);
+    const put = []; D.puzzle.far.forEach(r => { if (!r.win) return; const a = X(r.boards); let k = 0; while (put.some(q => Math.abs(q[0] - a) < 7 && q[1] === k)) k++; put.push([a, k]); disc(ctx, a, base - (n ? 0 : (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 9), n ? 3.6 : 4.2, r.boards <= D.most ? pal.good : pal.bg, r.boards <= D.most ? pal.good : pal.bad, 1.8); });
+    line(ctx, [[X(D.most), base - (n ? 8 : 24)], [X(D.most), base + (n ? 8 : 24)]], pal.ink, 2.4); for (const v of BOARDS) small(ctx, pal, num(v), X(v), base + (n ? 15 : 34), { align: "center", bold: v === D.most, color: v === D.most ? pal.ink : pal.muted });
+    if (!n) para(ctx, pal, "The thick line is what the test player looks at. A filled mark lies within it, a hollow one doesn’t.", x, base + 62, z.w, { size: 12.5, lh: 16.5 });
+  },
+  (ctx, pal, D, z) => {                // 10 other gardens
+    if (D.busy) return progress(ctx, pal, D, z, D.busy.all === SEARCHES ? "Searches done" : "Working");
+    const n = phone, l = D.rows, x = z.x + 64, w = z.w - 64 - 28, c = Math.min(n ? 13.2 : 13, w / Math.max(1, l.length)), rh = n ? 17 : 32; let y = z.y + (n ? 13 : 20);
+    small(ctx, pal, n ? "one column for each winner" : "One column for each winner", x, z.y + 5); small(ctx, pal, "pass", z.x + z.w, z.y + 5, { align: "right" });
+    for (let g = 0; g < GARDENS; g++) {
+      const m = y + rh / 2; if (D.garden === g + 1) box(ctx, z.x - 3, y, z.w + 6, rh, pal.shade, null, 0, 4); T(ctx, "Garden " + (g + 1), z.x, m, { size: 12, bold: D.garden === g + 1, color: pal.ink });
+      l.forEach((q, i) => { const a = x + i * c, hole = q.row[g]; if (hole === 6) box(ctx, a + 1, m - (n ? 5.5 : 9), c - 2, n ? 11 : 18, pal.good, null, 0, 2.5); else T(ctx, String(hole + 1), a + c / 2, m + 0.5, { size: 12, bold: true, align: "center", color: pal.bad }); if (i === D.pick - 1 && D.garden === g + 1) box(ctx, a - 1, m - (n ? 8 : 12), c + 2, n ? 16 : 24, null, pal.ink, 2.4, 3); hits.push({ x: a, y, w: c, h: rh, name: "garden " + (g + 1) + ", winner " + (i + 1), go: () => setCell(i + 1, g + 1) }); });
+      T(ctx, String(l.filter(q => q.row[g] === 6).length), z.x + z.w - 2, m, { size: 12, bold: true, align: "right", color: pal.good }); y += rh;
+    }
+    y += n ? 9 : 18; box(ctx, z.x, y - 5, 10, 10, pal.good, null, 0, 2.5); y = para(ctx, pal, "passes all six tests. A number names the first test that fails there: " + (n ? "1 leaves, 2 still, 3 no win, 4 by itself, 5 lines, 6 skill." : "1 something leaves, 2 nothing moves, 3 no win is found, 4 it decides itself, 5 its lines don’t matter, 6 skill hardly pays."), z.x + 16, y, z.w - 16, { size: 12, lh: n ? 14 : 16.5, color: pal.muted });
+    if (!n && D.row) { y += 14; T(ctx, "The chosen one, in garden " + D.garden, z.x, y, { size: 13, bold: true, color: pal.ink }); para(ctx, pal, (D.hole === 6 ? "It passes. " : "It fails test " + (D.hole + 1) + ". ") + why(D) + (D.row.times > 1 ? " " + plural(D.row.times, "search", "searches") + " found this rule set." : ""), z.x, y + 20, z.w, { size: 12.5, lh: 16.5, lines: 4 }); }
+  },
+];
+function draw(canvas, P, t) {
+  const t1 = performance.now(), pal = palette(), L = P.narrow ? { narrow: true, width: 372 } : { narrow: false, width: 700 }, D = derive(P);
+  phone = L.narrow; canvas.width = L.width; canvas.height = phone ? PHONE_H : WIDE_H; hits = []; if (labels) labels = [];
+  const ctx = canvas.getContext("2d"); ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height); const z = game(ctx, pal, D, L, t == null ? D.tick : Math.min(t, D.last)); SCENES[P.step](ctx, pal, D, z); phone = false;
+  return { D, ms: performance.now() - t1 };
+}
+
+// ---------------------------------------------------------------------------
+// The steps: the short name, the title, the text and the caption. Titles and texts follow the settings and the counts.
+// ---------------------------------------------------------------------------
+const of20 = n => n + " of " + SEARCHES;
+const verb = (n, one, many) => (n === 1 ? one : many);
+const lists = l => (l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]);
+// What the winners can't do yet (h: the first test that they fail, n: how many of them).
+const SAID = [
+  n => "in " + of20(n) + " something still leaves",
+  n => of20(n) + " winners stand still",
+  (n, D) => "in " + of20(n) + (D.sure ? " nobody can win" : " the test player finds no win"),
+  n => of20(n) + " " + verb(n, "is", "are") + " decided while nobody plays",
+  n => "in " + of20(n) + " the lines don’t matter",
+  n => "in " + of20(n) + " skill hardly pays",
+  n => of20(n) + " pass all six tests",
+];
+const mostly = D => SAID[D.c.h](D.c.n, D);
+const back = D => D.wins.l.filter(r => r.all && r.hole === 1 && r.G.lines.some(q => q[2] === ALL)).length;      // frozen by “everything goes back”
+const ended = (D, e) => D.wins.l.filter(r => r.all && r.hole === 3 && r.F.idle.end === e).length;
+const elsewhere = D => { const l = D.rows; return { all: l.length * (GARDENS - 1), ok: l.reduce((n, q) => n + q.n - (q.row[0] === 6 ? 1 : 0), 0), top: l.filter(q => q.n === GARDENS).length }; };
+const STEPS = [
+  ["By hand", () => "A garden, and a box of rules that make it a game",
+    (P, D) => "A hedgehog, two apples, three leaves in the wind, two puddles and four pieces of hedge lie in a garden, and none of them knows what to do. Lines such as “when an apple meets the hedgehog, it is gone” tell them, and one to five lines with a goal make a rule set. " + (D.pick ? "This one is number " + D.pick + " of " + SETS + " that were drawn at random; the slider also leads back to the one written by hand." : "This one was written by hand; move the slider to draw others at random.") + " The box holds " + num(boxSize()) + " rule sets, and the next steps leave the choice to a program.",
+    (P, D) => (D.pick ? "Rule set " + D.pick + " was drawn at random: play it, and see whether it is a game." : "Five lines written by hand: play them, then move the slider and play random ones.")],
+  ["Random", () => "Rules drawn at random are hardly ever a game",
+    (P, D) => "Each square is one of " + SETS + " random rule sets and stands at the first of six tests that it fails; the next steps bring in these tests one by one. In " + D.t[0] + " something lies outside for too long, because nothing but a rule stops a leaf, and in " + D.noWin + " a player that looks ahead finds no win. " + (D.t[6] ? D.t[6] + " of them " + verb(D.t[6], "passes", "pass") : "None of them passes") + " all six. In a study of 2015, only 65 of 400 random games in such a rule language were fit to be compared at all.",
+    (P, D) => (D.t[6] || "None") + " of " + SETS + " " + verb(D.t[6], "passes", D.t[6] ? "pass" : "passes") + " six simple tests; choose a square and watch it."],
+  ["Test 1", () => "Test 1: nothing may leave the garden",
+    (P, D) => "Now a search looks for rule sets: it starts with " + SEARCH.first + " random ones, keeps the " + SEARCH.keep + " that pass best, changes them and tests again, round by round. Its only test so far is that something may lie outside after at most " + pct(OUTSIDE) + " of all ticks. " + (D.c.t[1] ? "What can’t move can’t leave: " + SAID[1](D.c.t[1]) + (back(D) ? ", " + (back(D) === D.c.t[1] ? "all" : back(D)) + " of them with a line that ends in “everything goes back”" : "") + ". " : "Most often now, " + mostly(D) + ". ") + "Khalifa and others met this trick when they set the same limit.",
+    (P, D) => (!D.c.t[1] ? "Most often now, " + mostly(D) + "." : D.c.h === 1 ? "What can’t move can’t leave: " + SAID[1](D.c.t[1]) + "." : upper(SAID[1](D.c.t[1])) + ", and " + mostly(D) + ".")],
+  ["Test 2", () => "Test 2: something must move",
+    (P, D) => "The same search again, with a second wish: something has to change its place in at least " + pct(MOVES) + " of all ticks. A garden that stands still no longer passes. " + (D.c.t[2] ? "Now leaves roll, but " + SAID[2](D.c.t[2], D) + ", because that wasn’t asked for." : "Most often now, " + mostly(D) + "."),
+    (P, D) => (D.c.t[2] ? "Now leaves roll, but " + SAID[2](D.c.t[2], D) + "." : "Most often now, " + mostly(D) + ".")],
+  ["Test 3", () => "Test 3: it must be possible to win",
+    (P, D) => "A player that looks ahead must find a win, among at most " + LOOK + " boards. The search obliges: " + (D.c.t[3] ? SAID[3](D.c.t[3]) + (!ended(D, LOST) ? ", all of them won" : !ended(D, WON) ? ", all of them lost" : " (" + ended(D, WON) + " won, " + ended(D, LOST) + " lost)") + "." : "most often now, " + mostly(D) + ".") + " In a thesis of 2015, a search for rules on one fixed level gave games that were won as soon as they began, because a rule at once removed everything that had to reach the goal.",
+    (P, D) => "Now it can be won, but " + (D.c.t[3] ? SAID[3](D.c.t[3]) : mostly(D)) + "."],
+  ["Test 4", () => "Test 4: without you, nothing may be decided",
+    (P, D) => "While nobody plays, a game may not be won, nor lost in the first " + CALM + " ticks. Now a hedgehog has to walk, but " + SAID[4](D.c.t[4]) + ": the shortest win without any of them still wins when they are back. " + (D.bare ? (D.lost ? "Without its lines, the chosen one can’t be won. " : "Without its lines, the chosen one is won in " + plural(D.rec.ticks, "tick") + "; with them, looking ahead takes " + firstLook(D.F).way.length + ". ") : "") + "The thesis of 2015 saw this too: with a goal of the kind “stand on this”, games could be played whatever their rules said.",
+    (P, D) => (!D.bare || D.who !== "ahead" ? upper(SAID[4](D.c.t[4])) + "; take them away and see." : D.lost ? "Without its lines, this one can’t be won." : "Without its lines, this one is won in " + plural(D.rec.ticks, "tick") + (D.rec.ticks === firstLook(D.F).way.length ? ", as with them." : "; with them it takes " + firstLook(D.F).way.length + "."))],
+  ["Test 5", () => "Test 5: the lines must matter",
+    (P, D) => "The program takes all lines away, finds the shortest win from each of eight places, and plays the same steps with the lines; from at least " + HALF + " places that must fail, or there must be no such win. In " + of20(D.useful) + ", a line about the hedgehog now takes effect on the way to the win: something is collected or pushed, or something is in the way. " + (D.just ? "But the test, too, can be passed with little: " + D.just + " " + verb(D.just, "winner passes", "winners pass") + " from exactly " + HALF + " places, no more than was asked for." : (D.c.t[6] || "None") + " of the winners " + verb(D.c.t[6], "passes", D.c.t[6] ? "pass" : "passes") + " all six tests already."),
+    (P, D) => (!D.bare || D.who !== "ahead" ? "In " + of20(D.useful) + ", lines about the hedgehog now take effect on the way to the win." : D.lost ? "Without its lines, this one can’t be won." : "Without its lines, this one is won in " + plural(D.rec.ticks, "tick") + "; with them it takes " + firstLook(D.F).way.length + ".")],
+  ["Test 6", () => "Test 6: playing well must pay",
+    (P, D) => "Two programs play each rule set from eight places: one walks at random, the other looks ahead. The lead of the second is the mark, and the test asks for " + HALF + " wins or more; " + D.inside[0] + " of " + SETS + " random rule sets have it. But this player decides in every tick, faster than a person. " + (D.pause ? "With " + plural(D.pause, "tick") + " of thinking before each step, " + (D.dropped[0] || "none") + " of these " + D.inside[0] + " and " + (D.dropped[1] || "none") + " of the " + D.inside[1] + " winners lose their lead." : "Give it a pause before each step, and watch which rule sets leave the green corner."),
+    (P, D) => (D.pause ? "With a pause of " + plural(D.pause, "tick") + ", " + (D.dropped[0] + D.dropped[1] || "none") + " of " + (D.inside[0] + D.inside[1]) + " rule sets " + verb(D.dropped[0] + D.dropped[1], "loses its", D.dropped[0] + D.dropped[1] ? "lose their" : "loses its") + " lead." : "The lead of the better player is the mark; slow it down with a pause.")],
+  ["Puzzle", (P, D) => (strong(D.pair[0]) ? "A mark knows only what its player can do" : "A good puzzle and a broken game get the same mark"),
+    (P, D) => { const n = strong(D.pair[0]); return "Push both apples into the puddles: that can be done from each of eight places, here in " + plural(D.puzzle.far[0].way.length, "step") + ". " + (n ? "With " + num(D.most) + " boards to look at, the test player finds the win from " + n + " of them, " + (passes(D.pair[0], 5) ? "and the puzzle passes all six tests" : "still too few for test 6") : "But the test player may look at only " + num(D.most) + " boards and finds no win, so the puzzle fails tests 3 and 6 like the broken game beside it") + "; the broken game can’t be won however far a player looks. The makers of GVGAI left puzzles out of their first study, because most programs play them badly."; },
+    (P, D) => { const n = strong(D.pair[0]); return n ? "With " + num(D.most) + " boards, the player wins the puzzle from " + n + " of 8 places." : "The test player looks at only " + num(D.most) + " boards, and finds no win in either."; }],
+  ["Elsewhere", () => "Rules that fit one garden may fail in the next",
+    (P, D) => { const e = elsewhere(D); return "Everything so far was tested in garden 1; here the " + D.rows.length + " winners of step 8 are tested in five more gardens, with as many things in other places. They pass in " + e.ok + " of " + e.all + " cases, and " + (e.top ? e.top + " of them " + verb(e.top, "passes", "pass") : "none passes") + " everywhere. Lim and Harrell suspected the same of some of their rule sets, which came from a single level. The tests only say what is broken, not what is fun: choose one and play."; },
+    (P, D) => { const e = elsewhere(D); return (e.top || "None") + " of " + D.rows.length + " winners " + verb(e.top, "passes", e.top ? "pass" : "passes") + " in all six gardens; play " + verb(e.top, "it", e.top ? "them" : "some") + " and judge."; }],
+];
+const N_STEPS = STEPS.length;
+const BUSY = ["One moment", "The rule sets are being tested", "The program is searching"];
+const captionOf = D => (D.busy ? (D.s === S_.CHANCE ? BUSY[1] : D.s === S_.PUZZLE ? BUSY[0] : BUSY[2]) + " …" : STEPS[D.s][3](state, D));
+const titleOf = D => STEPS[D.s][1](state, D);
+
+// ---------------------------------------------------------------------------
+// Beside the picture: the legend, and the inside of each step
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag_, text, cls) { const e = document.createElement(tag_); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function renderSide(D) {
+  const box_ = $("side"), s = D.s, pal = palette(), p = x => box_.append(el("p", x));
+  box_.textContent = ""; box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend"), keep_ = labels; labels = null;
+  const item = (mark, text) => { const li = el("li"), c = el("canvas"); c.width = 52; c.height = 44; c.style.width = "26px"; c.style.height = "22px"; c.style.flex = "none"; const ctx = c.getContext("2d"); ctx.scale(2, 2); mark(ctx); li.append(c, el("span", text)); lg.append(li); };
+  ["Hedgehog", "Apple", "Leaf, with the wind behind it", "Puddle", "Hedge", "Grass, inside the garden", "Edge, and the path outside"].forEach((t, k) => item(c => icon(c, pal, k, 13, 11, 8), t));
+  item(c => { box(c, 0, 0, 26, 22, pal.lawn); disc(c, 13, 11, 8.5, null, pal.bad, 2.4); }, "“Everything goes back” took effect here"); item(c => { box(c, 0, 0, 26, 22, pal.lawn); disc(c, 13, 11, 8.5, null, pal.good, 3); }, "Won"); item(c => { box(c, 0, 0, 26, 22, pal.lawn); line(c, [[3, 7], [23, 7]], pal.ink, 2, [0.5, 5]); line(c, [[3, 15], [23, 15]], pal.leafEdge, 1.1, [1, 5]); }, "Way of the hedgehog, way of a leaf");
+  labels = keep_; box_.append(lg);
+  p(s === S_.LEAD ? "A rhomb with a number stands for that many winners. Tap a place in the chart to see one of its rule sets, and again for the next." : s === S_.OTHER ? "Winners that pass in most gardens stand on the left. Garden 1 is the one in which they were found." : s === S_.PUZZLE ? "In the puzzle you have " + D.limit + " ticks, elsewhere " + TICKS + "." : s === S_.GARDEN ? "Two things meet when they are in one place, or when they change places in the same tick." : "Tap a square to see its rule set.");
+  if (s === S_.ALONE && !D.busy) { const h = holeOf(report(gardenOf(state.seed, 1), BY_HAND)); p("The rules written by hand in step 1 " + (h === 6 ? "pass all six tests in this garden." : "fail test " + (h + 1) + " in this garden" + (h === 3 ? ": a leaf soon rolls over a hedgehog that waits. A test can throw out a real game, too." : "."))); }
+  p("Tap beside the hedgehog, use the buttons or the keys W A S D to walk, X to wait and R to start again. The arrow keys do the same while the picture or a button has the focus.");
+  if (!state.inside || D.busy) return;
+  box_.append(el("h3", "Inside")); p(setText(D.G)); if (D.F) { const F = D.F; p("Outside in " + pct(F.out) + " and moving in " + pct(F.moved) + " of the ticks of three plays: nobody plays, and two random walks."); p("Looking ahead: " + (firstLook(F).win ? "a win after " + plural(firstLook(F).way.length, "tick") + ", with " + num(firstLook(F).boards) + " boards seen." : "no win among " + plural(firstLook(F).boards, "board") + (firstLook(F).cut ? ", where it stopped." : ", and there are no more."))); p("Wins from eight places: " + strong(F, D.pause) + " by looking ahead" + (D.pause ? " with a pause" : "") + ", " + weak(F) + " at random. The lines matter from " + matter(F) + "."); }
+  if (D.r) { p("Search " + D.pick + " looked at " + num(D.r.looked) + " rule sets in " + (D.r.best.length - 1) + " rounds. Best mark: " + D.r.best.map(v => v.toFixed(2)).join(", ") + "."); }
+  if (D.wins) {                        // all winners in words, in a box that scrolls
+    const all = el("div", null, "long"); all.tabIndex = 0; all.setAttribute("role", "region"); all.setAttribute("aria-label", "All winners in words");
+    if (s === S_.OTHER) D.rows.forEach((q, i) => all.append(el("p", (i + 1) + ". " + setText(q.r.G) + " Passes in " + q.n + " of " + GARDENS + " gardens."))); else D.wins.l.forEach((r, i) => all.append(el("p", (i + 1) + ". " + setText(r.G) + (r.all ? "" : " (Doesn’t pass.)"))));
+    box_.append(el("h3", "All winners"), all);
+  }
+  if (s === S_.PUZZLE) p("Boards until the puzzle’s win, from each of the eight places: " + D.puzzle.far.map(r => num(r.boards)).join(", ") + ". Steps: " + D.puzzle.far.map(r => r.way.length).join(", ") + ".");
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+const RANGE = { pause: [0, 4], boards: [0, BOARDS.length - 1], gard: [1, GARDENS] };
+const SHOWN = { who: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], game: [8], pick: [0, 1, 2, 3, 4, 5, 6, 7, 9], bare: [5, 6], short: [2, 3, 4, 5, 6, 7, 9], pause: [7], boards: [8], gard: [9] };
+const AS = { pause: v => (v ? plural(v, "tick") : "none"), boards: v => num(BOARDS[v]), gard: String };
+const WAY = "urdlw", LONGEST = 120;
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const whole_ = (text, lo, hi) => { const n = parseFloat(text); return Number.isFinite(n) ? Math.round(clamp(n, lo, hi)) : null; };
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = N_STEPS - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, N_STEPS), b = clamp(parseInt(m[2], 10), 1, N_STEPS);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp((whole_(q.get("step"), 1, N_STEPS) || 1) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  const or = (k, lo, hi) => { const v = whole_(q.get(k), lo, hi); return v == null ? DEFAULTS[k] : v; };
+  for (const k of Object.keys(RANGE)) state[k] = or(k, ...RANGE[k]);
+  state.pick = or("pick", -1, 100 + SETS); state.tick = or("tick", -1, LONGEST);
+  state.who = WHO.includes(q.get("who")) ? q.get("who") : ""; const way = q.get("way") || ""; state.way = /^[urdlw]*$/.test(way) ? way.slice(0, LONGEST) : ""; if (state.way) state.who = "you";
+  state.pz = q.get("game") === "broken" ? "broken" : ""; state.bare = q.get("lines") === "0"; state.short = q.get("short") !== "0"; state.inside = q.get("inside") === "1";
+}
+// Only what differs from the defaults goes into the address, after the seed and the step.
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1 });
+  for (const k of ["pick", ...Object.keys(RANGE)]) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]);
+  if (state.pz) q.set("game", state.pz); if (state.who) q.set("who", state.who); if (state.way && state.who === "you") q.set("way", state.way); if (state.tick >= 0) q.set("tick", state.tick);
+  if (state.bare) q.set("lines", 0); if (!state.short) q.set("short", 0);
+  if (state.inside) q.set("inside", 1);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+const fresh = () => { state.who = ""; state.way = ""; state.tick = -1; };      // another rule set, garden or step: the play starts anew
+function goTo(i) { const to = clamp(i, state.lo, state.hi); if (to === state.step) return; state.step = to; state.pick = -1; state.bare = false; state.pz = ""; fresh(); update(); }
+function buildStepButtons() {
+  STEPS.forEach(([short_], i) => { const b = el("button", (i + 1) + ". " + short_); b.type = "button"; b.dataset.step = i; b.addEventListener("click", () => goTo(i)); $("steps").appendChild(b); });
+}
+// ---- what the visitor does ----
+function setPick(k) { state.pick = k; fresh(); update(); }
+function setCell(k, g) { state.pick = k; state.gard = g; fresh(); update(); }
+function setWhich(k) { state.pz = k === "broken" ? k : ""; fresh(); update(); }
+function setWho(k) { state.who = k; state.way = ""; state.tick = -1; update(); if (k !== "you") startPlay(); }
+function setTick(t) { const D = derive(state); state.tick = t >= D.last ? -1 : clamp(t, 0, D.last); update(); }
+function act(d) {                      // one tick with a move of the visitor. The first one starts a play of the visitor's own
+  const D = derive(state); if (D.busy) return; const mine = state.who === "you" || D.who === "you";
+  if (mine && D.over) return; state.way = ((mine ? state.way : "") + WAY[d]).slice(0, LONGEST); state.who = "you"; state.tick = -1; update(); glide();
+}
+function again() { state.who = "you"; state.way = ""; state.tick = -1; update(); }
+
+// ---------------------------------------------------------------------------
+// The work. A long calculation runs in short pieces, so that the page stays usable, and the picture shows how far it is; it has
+// the same height all the time. Every change of the state starts it anew, and what is done already is kept.
+// ---------------------------------------------------------------------------
+let working = 0, ticket = 0;
+function startWork() {
+  clearTimeout(working); const mine = ++ticket, job = work(state); let first = true;
+  const go = () => {
+    if (mine !== ticket) return; const t1 = performance.now(), room_ = first ? 110 : 45; let done = false;
+    while (!done && performance.now() - t1 < room_) done = job.next().done;
+    first = false; if (done) { working = 0; paint(null); return true; } paint(null); working = setTimeout(go, 0); return false;
+  };
+  return go();
+}
+
+// ---------------------------------------------------------------------------
+// Moving pictures. A move of the visitor glides for a moment, and Play runs through the ticks and then puts the picture back.
+// Neither touches the state or the address, and every change of a setting, the step, the seed, the theme or the size stops them.
+// Where the system asks for less motion, everything jumps from tick to tick.
+// ---------------------------------------------------------------------------
+let playing = null, gliding = 0;
+const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+function glide() {
+  if (calm.matches || document.hidden) return; const D = derive(state), end = D.last; if (!end) return; let start = 0;
+  const next = now => { if (!gliding) return; if (!start) start = now; const u = (now - start) / 130; if (u >= 1) { gliding = 0; paint(null); return; } paint(end - 1 + u); gliding = requestAnimationFrame(next); };
+  gliding = requestAnimationFrame(next); paint(end - 0.999);
+}
+function stopGlide() { if (gliding) cancelAnimationFrame(gliding); gliding = 0; }
+function showRun(D, t) { const text = D.last ? Math.floor(t) + " of " + D.last : "0"; $("run").max = Math.max(1, D.last); $("run").value = Math.floor(t); $("runOut").textContent = text; $("run").setAttribute("aria-valuetext", "Tick " + text); $("run").disabled = $("play").disabled = !D.last; }
+function stopPlay(redraw) {
+  if (!playing) return;
+  cancelAnimationFrame(playing.frame); clearTimeout(playing.timer); playing = null;
+  $("play").textContent = "▶ Play"; $("play").setAttribute("aria-label", "Play");
+  $("explain").setAttribute("aria-live", state.embed ? "off" : "polite"); if ($("ccap")) $("ccap").setAttribute("aria-live", "polite");
+  if (redraw) update();
+}
+function startPlay() {
+  const D = derive(state), end = D.last; if (D.busy || !end || document.hidden) return; stopGlide(); stopPlay(false);
+  const from = state.tick > 0 && state.tick < end ? state.tick : 0, each = clamp(7000 / (end - from), 190, 420); let start = 0;
+  playing = { frame: 0, timer: 0 }; $("play").textContent = "■ Stop"; $("play").setAttribute("aria-label", "Stop playing");
+  $("explain").setAttribute("aria-live", "off"); if ($("ccap")) $("ccap").setAttribute("aria-live", "off");      // no reading aloud while the picture runs
+  const next = now => {
+    if (!playing) return; if (!start) start = now; const t = from + (now - start) / each, k = Math.floor(t), u = Math.min(1, (t - k) / 0.7); if (t >= end) { paint(end); playing.timer = setTimeout(() => stopPlay(true), 1200); return; }
+    paint(calm.matches ? k : k + u * 0.999); playing.frame = requestAnimationFrame(next);
+  };
+  paint(from); playing.frame = requestAnimationFrame(next);
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["up", "pick"], ["run", "pick"], ["run", "up"], ["run", "up"], ["run", "up"], ["run", "bare"], ["run", "bare"], ["pause", "run"], ["boards", "up"], ["up", "gard"]];
+const CREDIT = ["Khalifa et al.", ", rule generation", " (2017)"];      // the middle part is left out at phone widths
+const LAY = { order: [], placed: -1 };
+const holder = id => $(id).closest("label, .ctl");
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag_, cls, html) => { const e = document.createElement(tag_); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key_ = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more_ = mk_("div", "cmore");
+  key_.id = "ckey"; cap_.id = "ccap"; more_.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm">' + CREDIT[1] + "</span>" + CREDIT[2];
+  credit.textContent = "";
+  credit.append(el("span", "After ", "aft"), source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more_.append(left, right);
+  stage.after(nav, cap_, key_, foot, more_);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key_; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncCaption(D) {
+  if (!state.embed) return;
+  const cap_ = $("ccap"), t = titleOf(D);
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + t + (/[?.]$/.test(t) ? "" : ".")), " " + captionOf(D));
+}
+function syncLayout() {
+  if (!state.embed) return;
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(holder);
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryFor = "";
+function drawGallery() {                         // eight more gardens and what test 1 brings there, one at a time
+  const box_ = $("gallery"), id = [state.seed, themeName()].join("|");
+  if (id === galleryFor) return;
+  galleryFor = id; box_.textContent = "";
+  const next = i => {
+    if (i > 8 || id !== galleryFor) return;
+    const name = state.seed.slice(0, 36) + "-" + i, b = el("button"), cv = el("canvas"), pal = palette(), keep_ = labels, job = toSearch(name, 1, true); while (!job.next().done); const c = common(winnersOf(name, 1, true).l), B = gardenOf(name, 1);
+    b.type = "button"; cv.width = 306; cv.height = 242; const ctx = cv.getContext("2d"); ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 306, 242); labels = null; garden(ctx, pal, { B, rules: { lines: [], goal: [3] }, rec: record(B, { lines: [], goal: [3] }, null, 0) }, 9, 9, 32, 0); labels = keep_;
+    const label = c.t[1] + " of 20 winners stand still after test 1";
+    b.setAttribute("aria-label", "Open garden " + name + ": " + label); b.append(cv, el("span", "“" + name + "”: " + label));
+    b.addEventListener("click", () => { Object.assign(state, { seed: name, pick: -1, gard: 1, bare: false, pz: "" }); fresh(); state.step = clamp(S_.LEAVE, state.lo, state.hi); update(); window.scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" }); });
+    box_.appendChild(b); galleryTimer = setTimeout(next, 40, i + 1);
+  };
+  next(1);
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+const SEEN = [
+  "A garden seen from above with a hedgehog, apples, leaves, puddles and hedges, its rules in words, and the box from which rule sets are drawn",
+  "The garden with one random rule set, and a table in which " + SETS + " small squares stand at the first test that they fail",
+  ...Array(5).fill("The garden with the winner of one search, and a table in which twenty squares stand at the first test that they fail"),
+  "The garden with one rule set, and a chart of rule sets by the wins of a player that walks at random and of one that looks ahead",
+  "A garden with a pushing puzzle, a table that compares its test results with those of a broken game, and a scale of boards looked at",
+  "One of six gardens with a winner, and a table of winners and gardens with the tests that fail",
+];
+// The picture, and unless something moves, everything that belongs to it. t: the tick that Play or a move has reached.
+function paint(t) {
+  const { D, ms } = draw(view, state, t), s = state.step, title_ = titleOf(D);
+  showRun(D, t == null ? D.tick : Math.min(t, D.last));
+  if (!gliding) {
+    if (!playing) {
+      $("stepTitle").textContent = "Step " + (s + 1) + " of " + N_STEPS + ": " + title_;
+      $("stepText").textContent = D.busy ? captionOf(D) : STEPS[s][2](state, D); renderSide(D); syncControls(D); syncCaption(D);
+    }
+    $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+    $("budget").textContent = "Seed “" + state.seed + "”" + (s === S_.PUZZLE ? "" : " · garden " + D.garden);
+    view.setAttribute("aria-label", captionOf(D) + " " + SEEN[s] + ". Step " + (s + 1) + ": " + title_);
+  }
+  if (!D.busy) window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: ++renderCount, ms, playing: !!playing, gliding: !!gliding };
+  return D;
+}
+function syncControls(D) {
+  const s = state.step, r = $("pick"), max = s === S_.GARDEN || s === S_.CHANCE ? SETS : s === S_.OTHER ? Math.max(1, (D.rows || []).length) : SEARCHES, k = D.busy ? 1 : D.pick;
+  r.min = s === S_.GARDEN ? 0 : 1; r.max = max; r.value = k > 100 && s === S_.LEAD ? 1 : k; r.disabled = !!D.busy;
+  $("pickName").textContent = s === S_.GARDEN || s === S_.CHANCE ? "Rule set" : s === S_.OTHER ? "Winner" : "Search"; const text = D.busy ? "…" : s === S_.GARDEN && !k ? "by hand" : s === S_.LEAD && k > 100 ? "random" : k + " of " + max; $("pickOut").textContent = text; r.setAttribute("aria-valuetext", text);
+  $("who").value = D.who; $("who").disabled = !!D.busy;
+  const stop = !!D.busy || (D.who === "you" && D.over); for (const id of ["up", "right", "down", "left", "wait"]) $(id).disabled = stop; $("again").disabled = !!D.busy || (D.who === "you" && !D.last);
+}
+function update() {
+  stopPlay(false); stopGlide();
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const s = state.step, put = (k, v, text) => { $(k).value = v; $(k + "Out").textContent = text; $(k).setAttribute("aria-valuetext", text); };
+  for (const k of Object.keys(SHOWN)) holder(k).hidden = !SHOWN[k].includes(s);
+  for (const k of Object.keys(RANGE)) put(k, state[k], AS[k](state[k]));
+  $("game").value = state.pz || "puzzle"; $("bare").checked = state.bare; $("short").checked = state.short; $("inside").checked = state.inside;
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  syncLayout();
+  writeHash();
+  startWork();
+  clearTimeout(galleryTimer);
+  if (!state.embed) { const later = () => { if (working) { galleryTimer = setTimeout(later, 300); return; } if ($("gallery").children.length < 8) galleryFor = ""; drawGallery(); }; galleryTimer = setTimeout(later, 250); }
+}
+
+function bind() {
+  const go = d => goTo(state.step + d);
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  const setSeed = text => { Object.assign(state, { seed: text, pick: -1, gard: 1 }); fresh(); update(); };      // a new seed draws all gardens anew
+  $("reroll").addEventListener("click", () => {
+    // A new seed name. Only this choice isn't seeded.
+    const words = ["amber", "birch", "cobalt", "dune", "ember", "fjord", "garnet", "harbor", "indigo", "juniper", "kelp", "lumen", "maple", "nectar", "onyx", "pebble", "quartz", "raven", "sable", "tundra"];
+    const r = crypto.getRandomValues(new Uint32Array(2));
+    setSeed(words[r[0] % words.length] + "-" + (r[1] % 1000));
+  });
+  $("seed").addEventListener("change", e => { setSeed(e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  ["up", "right", "down", "left", "wait"].forEach((id, d) => $(id).addEventListener("click", () => act(d))); $("again").addEventListener("click", again);
+  $("run").addEventListener("input", e => setTick(parseInt(e.target.value, 10) || 0));
+  $("play").addEventListener("click", () => { if (playing) stopPlay(true); else startPlay(); });
+  $("pick").addEventListener("input", e => setPick(parseInt(e.target.value, 10) || 0));
+  for (const k of Object.keys(RANGE)) $(k).addEventListener("input", e => { state[k] = clamp(parseInt(e.target.value, 10) || 0, ...RANGE[k]); fresh(); update(); });
+  const fill = (id, l) => l.forEach(([v, t]) => { const o = el("option", t); o.value = v; $(id).append(o); });
+  fill("who", WHO.map(k => [k, NAMES[k]])); $("who").addEventListener("change", e => setWho(e.target.value));
+  fill("game", [["puzzle", "The puzzle"], ["broken", "A broken game"]]); $("game").addEventListener("change", e => setWhich(e.target.value));
+  $("bare").addEventListener("change", e => { state.bare = e.target.checked; fresh(); update(); });
+  $("short").addEventListener("change", e => { state.short = e.target.checked; state.pick = -1; fresh(); update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  const under = e => { const r = view.getBoundingClientRect(), f = view.width / r.width, x = (e.clientX - r.left) * f, y = (e.clientY - r.top) * f; return [hits.find(q => x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h), x, y]; };
+  view.addEventListener("click", e => { const [h, x, y] = under(e); if (h) h.go(x, y); });
+  view.addEventListener("mousemove", e => { view.style.cursor = under(e)[0] ? "pointer" : ""; });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest && e.target.closest("input, textarea, select") || e.altKey || e.ctrlKey || e.metaKey) return;
+    // W A S D always walk; the arrow keys do while the picture or one of the buttons for walking has the focus
+    const k = e.key.toLowerCase(), here = document.activeElement === view || !!(document.activeElement && document.activeElement.closest(".pad")), d = "wdsa".indexOf(k), a = here ? ["arrowup", "arrowright", "arrowdown", "arrowleft"].indexOf(k) : -1;
+    if (k.length === 1 && d >= 0 || a >= 0) { e.preventDefault(); act(a >= 0 ? a : d); return; }
+    if (k === "x") { act(WAIT); return; } if (k === "r") { again(); return; }
+    if (k === "escape" && here) { document.activeElement.blur(); return; }
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { stopPlay(true); if (gliding) { stopGlide(); paint(null); } } });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+buildStepButtons();
+readHash();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

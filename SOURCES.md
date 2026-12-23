@@ -47,7 +47,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-2983 sources.
+2985 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -295,6 +295,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Alex Wiltshire, How Risk Of Rain Increases Difficulty Over Time (Rock Paper Shotgun, 2016)](https://www.rockpapershotgun.com/risk-of-rain-difficulty) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
 | 7 | [Alex Wiltshire, How Unexplored generates great roguelike dungeons (Rock Paper Shotgun, 2017)](https://www.rockpapershotgun.com/how-unexplored-generates-great-roguelike-dungeons) | [examples/obstacle-tower](examples/obstacle-tower/README.md), [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
 | 7 | [Alex Wiltshire, The Secret Behind Invisible, Inc. Is Giving You Loads Of Information (Rock Paper Shotgun, 2016)](https://www.rockpapershotgun.com/the-secret-behind-invisible-inc-is-giving-you-loads-of-information) | [examples/invisible-inc](examples/invisible-inc/README.md), [specific/quests](specific/quests/README.md) | 2026-12-23 |
+| 7 | [Allen, Always Be Composing: The Flexible Music System of Plants vs. Zombies Heroes (GDC 2017, video)](https://www.youtube.com/watch?v=T6tmq5DTe9M) | [examples/plants-vs-zombies](examples/plants-vs-zombies/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-23 |
 | 7 | [Amit Patel, Mapgen4: elevation](https://simblob.blogspot.com/2018/08/mapgen4-elevation.html) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-12-19 |
 | 7 | [Amit Patel, Polygon map generation FAQ](https://simblob.blogspot.com/2012/02/polygon-map-generation-faq.html) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md), [general/noise](general/noise.md), [general/sampling](general/sampling.md), [specific/terrain](specific/terrain/README.md) | 2026-12-19 |
 | 7 | [An Interactive Sound Dystopia: Real-Time Audio Processing in NieR:Automata (Kohata, GDC 2018)](https://www.youtube.com/watch?v=BrUQdd96qzk) | [examples/nier-automata](examples/nier-automata/README.md) | 2026-12-23 |
@@ -1158,7 +1159,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Werkkzeug3 kkrieger branch (original tag), werkkzeug.cpp](https://github.com/farbrausch/fr_public/blob/original/werkkzeug3_kkrieger/werkkzeug.cpp) | [examples/kkrieger](examples/kkrieger/README.md), [specific/textures](specific/textures/README.md) | 2026-12-02 |
 | 7 | [Wesnoth, default_map_generator_job.cpp (1.21.0-dev)](https://github.com/wesnoth/wesnoth/blob/de1a76fbda1d9df8b3aed05abb1c7a55eedc7df1/src/generators/default_map_generator_job.cpp) | [examples/battle-for-wesnoth](examples/battle-for-wesnoth/README.md), [general/grammars](general/grammars.md), [general/sampling](general/sampling.md), [specific/cities](specific/cities/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-22 |
 | 7 | [White, Generating Cool Levels for Rift Wizard (2020)](https://www.gamedeveloper.com/design/generating-cool-levels-for-rift-wizard) | [examples/rift-wizard](examples/rift-wizard/README.md), [examples/rogue](examples/rogue/README.md), [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md), [general/cellular-automata](general/cellular-automata.md), [general/taxonomy](general/taxonomy.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-22 |
-| 7 | [Whitmore, Peggle 2: Storytelling Through Adaptive Music (Game Audio Network Guild, 2014)](https://www.audiogang.org/peggle-2-storytelling-through-adaptive-music/) | [examples/peggle](examples/peggle/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-22 |
+| 7 | [Whitmore, Peggle 2: Storytelling Through Adaptive Music (Game Audio Network Guild, 2014)](https://www.audiogang.org/peggle-2-storytelling-through-adaptive-music/) | [examples/peggle](examples/peggle/README.md), [examples/plants-vs-zombies](examples/plants-vs-zombies/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-22 |
 | 7 | [Whitmore, Scoring Peggle Blast! New Dog, Old Tricks (Game Audio Network Guild, 2015)](https://www.audiogang.org/scoring-peggle-blast-new-dog-old-tricks/) | [examples/peggle](examples/peggle/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-22 |
 | 7 | [Will Betts, Algorithms, apes and improv: the new world of reactive game music (MusicTech, 2019)](https://musictech.com/features/interviews/ape-out-matt-boch-game-soundtrack/) | [examples/ape-out](examples/ape-out/README.md), [examples/music-vae](examples/music-vae/README.md), [general/machine-learning](general/machine-learning.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-05 |
 | 7 | [Willans, Game Design Deep Dive: The plant-growing mechanics of Ubisoft's Grow Home (Gamasutra, 2015)](https://www.gamedeveloper.com/design/game-design-deep-dive-the-plant-growing-mechanics-of-ubisoft-s-i-grow-home-i-) | [examples/grow-home](examples/grow-home/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-12-22 |
@@ -1724,6 +1725,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Fagerström, Schlecht and Välimäki, One-to-Many Conversion for Percussive Samples (DAFx 2021)](https://dafx2020.mdw.ac.at/proceedings/papers/DAFx20in21_paper_22.pdf) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-15 |
 | 6 | [Fajardo, Wronski, Salvi and Pharr, Stochastic Texture Filtering (2023)](https://arxiv.org/abs/2305.05810) | [specific/vegetation](specific/vegetation/README.md) | 2026-12-22 |
 | 6 | [Famitsu, report on Supergiant Games' GDC 2021 talk about Hades' voice recording (2021, in Japanese)](https://www.famitsu.com/news/202107/25228163.html) | [examples/hades](examples/hades/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-04 |
+| 6 | [Fan, George Fan (Plants vs Zombies Creator) on Game Design (Perceptive Podcast, Game Wisdom, 2019, video)](https://www.youtube.com/watch?v=_o2aNOKe1NU) | [examples/plants-vs-zombies](examples/plants-vs-zombies/README.md), [specific/quests](specific/quests/README.md) | 2026-12-23 |
 | 6 | [Farbrausch, OpenKTG (fr_public/ktg, GitHub)](https://github.com/farbrausch/fr_public/tree/master/ktg) | [examples/kkrieger](examples/kkrieger/README.md) | 2026-12-02 |
 | 6 | [FastNoiseLite](https://github.com/Auburn/FastNoiseLite) | [general/noise](general/noise.md) | 2026-11-28 |
 | 6 | [FastNoiseLite, Documentation (wiki)](https://github.com/Auburn/FastNoiseLite/wiki/Documentation) | [general/noise](general/noise.md) | 2026-11-28 |
@@ -3037,7 +3039,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-5446 sources.
+5463 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -3140,6 +3142,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Anuken, Mindustry releases (GitHub)](https://github.com/Anuken/Mindustry/releases) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
 | 5 | [Anuken, v8 Build 147 beta release notes (GitHub, 11 April 2025)](https://github.com/Anuken/Mindustry/releases/tag/v147) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
 | 5 | [Anuken, v8 Build 157 release notes (GitHub, 9 April 2026)](https://github.com/Anuken/Mindustry/releases/tag/v157) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
+| 5 | [Arendt, Exclusive: The Brains Behind Plants vs. Zombies (The Escapist, 2009)](https://www.escapistmagazine.com/exclusive-the-brains-behind-plants-vs-zombies/) | [examples/plants-vs-zombies](examples/plants-vs-zombies/README.md) | 2026-12-23 |
 | 5 | [Ariutti, Game Audio series: iMuse, part 1 (2024)](https://ariutti.github.io/articles/game_audio_series_imuse_pt1_intro/index.html) | [examples/monkey-island-2](examples/monkey-island-2/README.md) | 2026-12-22 |
 | 5 | [Armagon, July 17th – The challenges of making a microdungeon (Starbound dev blog, 2014)](https://playstarbound.com/july-17th-the-challenges-of-making-a-microdungeon/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 5 | [Arnis 3.6.0, heights.rs (stand-in heights for buildings from OpenStreetMap, source code)](https://github.com/louis-e/arnis/blob/v3.6.0/src/survey/heights.rs) | [general/taxonomy](general/taxonomy.md) | 2026-12-22 |
@@ -3495,6 +3498,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [ConcernedApe, Stardew Valley 1.5 Update out now on PC! (2020)](https://www.stardewvalley.net/stardew-valley-1-5-update-out-now-on-pc/) | [examples/stardew-valley](examples/stardew-valley/README.md), [general/taxonomy](general/taxonomy.md), [specific/items](specific/items/README.md) | 2026-12-08 |
 | 5 | [ConcernedApe, Stardew Valley 1.6.4 Patch (Steam, 2024)](https://store.steampowered.com/news/app/413150/view/4176601063663111285) | [examples/stardew-valley](examples/stardew-valley/README.md) | 2026-12-08 |
 | 5 | [Connected Songs Tutorial](https://pernyblom.github.io/abundant-music/tutorials/connected_songs.html) | [examples/abundant-music](examples/abundant-music/README.md) | 2026-12-23 |
+| 5 | [Contaldi, Plants vs. Zombies Heroes Interview: Creative Director Talks Strategy (DualShockers, 2016)](https://www.dualshockers.com/plants-vs-zombies-heroes-interview-ios/) | [examples/plants-vs-zombies](examples/plants-vs-zombies/README.md) | 2026-12-23 |
 | 5 | [Context Free 3.5.1, cfdgimpl.cpp (source code)](https://github.com/MtnViewJohn/context-free/blob/82ffed9493f585109fa0595c3ffc35d33367b708/src-common/cfdgimpl.cpp) | [examples/context-free](examples/context-free/README.md), [examples/tracery](examples/tracery/README.md) | 2026-12-23 |
 | 5 | [Context Free 3.5.1, variation.cpp (source code)](https://github.com/MtnViewJohn/context-free/blob/82ffed9493f585109fa0595c3ffc35d33367b708/src-common/variation.cpp) | [examples/context-free](examples/context-free/README.md) | 2026-12-23 |
 | 5 | [Context Free 3.5.1, xorshift64star.h (source code)](https://github.com/MtnViewJohn/context-free/blob/82ffed9493f585109fa0595c3ffc35d33367b708/src-common/xorshift64star.h) | [examples/context-free](examples/context-free/README.md) | 2026-12-23 |
@@ -4776,6 +4780,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [PC Gamer, 2025](https://www.pcgamer.com/gaming-industry/shadow-of-mordors-beloved-nemesis-system-exists-because-the-publisher-threw-a-tantrum-about-second-hand-sales/) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 5 | [PC Gamer, Bad North is a strategy roguelike with Vikings and charming brutality (2018)](https://www.pcgamer.com/bad-north-is-a-strategy-roguelike-with-vikings-and-charming-brutality/) | [examples/bad-north](examples/bad-north/README.md) | 2026-12-05 |
 | 5 | [PC Gamer, Dwarf Fortress creator on how he's 42% towards simulating existence (2016)](https://www.pcgamer.com/dwarf-fortress-creator-on-how-hes-42-towards-simulating-existence/) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
+| 5 | [PC Gamer, George Fan and his cat on the making of Plants vs. Zombies, page 2 (2010)](https://www.pcgamer.com/making-of-plants-vs-zombies/2/) | [examples/plants-vs-zombies](examples/plants-vs-zombies/README.md) | 2026-12-23 |
 | 5 | [PC Gamer, Introversion submitting new game to IGF, Subversion on hold (2011, quoting Chris Delay)](https://www.pcgamer.com/introversion-submitting-new-game-to-igf-subversion-on-hold/) | [general/taxonomy](general/taxonomy.md) | 2026-12-22 |
 | 5 | [PC Gamer, The making of Path of Exile (2019)](https://www.pcgamer.com/the-making-of-path-of-exile/) | [examples/diablo](examples/diablo/README.md), [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 5 | [PC Gamer, The world's busiest toilet temporarily made Shadows of Doubt a murder-free zone (2025)](https://www.pcgamer.com/games/adventure/the-worlds-busiest-toilet-temporarily-made-detective-sim-shadows-of-doubt-a-murder-free-zone-you-cant-always-legislate-for-the-fact-that-everyones-going-to-need-a-wee-at-midnight/) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md), [general/simulation](general/simulation.md) | 2026-12-01 |
@@ -4829,6 +4834,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Pixel Dungeon, Level.java](https://github.com/watabou/pixel-dungeon/blob/master/src/com/watabou/pixeldungeon/levels/Level.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
 | 5 | [Planet surface rendering code (UQM developer notes)](https://sourceforge.net/p/sc2/uqm/ci/3ec5f474b366d7ecc72bec6dfe23367520a1918d/tree/sc2/doc/devel/planetrender?format=raw) | [examples/star-control-ii](examples/star-control-ii/README.md) | 2026-12-06 |
 | 5 | [planetmaker, OpenTTD 1.2.0-beta1 (openttd.org, 2011)](https://www.openttd.org/news/2011/12/24/openttd-1-2-0-beta1) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
+| 5 | [Plants vs. Zombies 10th Anniversary Interview with George Fan](https://www.youtube.com/watch?v=I3_xTshLDhs) | [examples/plants-vs-zombies](examples/plants-vs-zombies/README.md) | 2026-12-23 |
 | 5 | [Plausible Concept, Bad North patch 1.01 (2018)](https://www.badnorth.com/news/patches/1-01) | [examples/bad-north](examples/bad-north/README.md) | 2026-12-05 |
 | 5 | [Plausible Concept, Bad North patch 1.03 (2018)](https://www.badnorth.com/news/patch/1-03) | [examples/bad-north](examples/bad-north/README.md) | 2026-12-05 |
 | 5 | [Plausible Concept, Bad North patch 1.05 (2018)](https://www.badnorth.com/news/patch/1-05) | [examples/bad-north](examples/bad-north/README.md) | 2026-12-05 |
@@ -4929,6 +4935,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [PuzzleScript-AI, evolver.js (commit e58d375)](https://github.com/icelabMIT/PuzzleScriptAI/blob/e58d37541ebb554d2526319c1726745c54cf6206/js/evolver.js) | [examples/puzzlescript](examples/puzzlescript/README.md) | 2026-12-23 |
 | 5 | [PuzzleScript-AI, README (commit e58d375)](https://github.com/icelabMIT/PuzzleScriptAI/blob/e58d37541ebb554d2526319c1726745c54cf6206/README.md) | [examples/puzzlescript](examples/puzzlescript/README.md) | 2026-12-23 |
 | 5 | [PuzzleScript-AI, simulator.js (commit e58d375)](https://github.com/icelabMIT/PuzzleScriptAI/blob/e58d37541ebb554d2526319c1726745c54cf6206/js/simulator.js) | [examples/puzzlescript](examples/puzzlescript/README.md) | 2026-12-23 |
+| 5 | [PvZ Heroes Team, PvZ Heroes: Developer Q&A, The Answers (EA Forums)](https://forums.ea.com/discussions/plants-vs-zombies-franchise-en/pvz-heroes-developer-qa---the-answers/10216213) | [examples/plants-vs-zombies](examples/plants-vs-zombies/README.md) | 2026-12-23 |
 | 5 | [pyribs documentation (stable, v0.12)](https://docs.pyribs.org/en/stable/) | [general/search-based](general/search-based.md) | 2026-11-28 |
 | 5 | [pyribs, a Python library for quality diversity optimisation](https://pyribs.org/) | [general/search-based](general/search-based.md) | 2026-11-28 |
 | 5 | [Python changelog, 3.8.0 alpha 1](https://docs.python.org/3/whatsnew/changelog.html#python-3-8-0-alpha-1) | [examples/crafter](examples/crafter/README.md) | 2026-12-23 |
@@ -5328,6 +5335,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Stålberg, Beyond Townscapers](https://www.youtube.com/watch?v=Uxeo9c-PX-w) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-02 |
 | 5 | [Stålberg, Lighthouses](https://steamcommunity.com/games/1291340/announcements/detail/2926739921528673513) | [examples/townscaper](examples/townscaper/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-01 |
 | 5 | [Stålberg, Townscaper is officially launched](https://steamcommunity.com/games/1291340/announcements/detail/2988688514831270194) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
+| 5 | [Suckley, How PopCap entered the collectible card game genre with Plants vs. Zombies: Heroes (PocketGamer.biz, 2016)](https://www.pocketgamer.biz/how-popcap-entered-the-ccg-genre/) | [examples/plants-vs-zombies](examples/plants-vs-zombies/README.md) | 2026-12-23 |
 | 5 | [SudokuWiki, Sudoku solver (version 2.73.3)](https://www.sudokuwiki.org/Sudoku.htm) | [examples/sudokuwiki](examples/sudokuwiki/README.md) | 2026-12-22 |
 | 5 | [SuperCakes, /dev: State of Skins (League of Legends, 2017)](https://www.leagueoflegends.com/en-us/news/dev/dev-state-of-skins/) | [specific/items](specific/items/README.md) | 2026-12-22 |
 | 5 | [Supergiant Games, Feast Your Eyes on the 'Good Times' Update (2019)](https://www.supergiantgames.com/blog/hades-feast-your-eyes-on-the-good-times-update/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
@@ -5681,6 +5689,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Watabou, TownGeneratorOS: Slum.hx](https://github.com/watabou/TownGeneratorOS/blob/master/Source/com/watabou/towngenerator/wards/Slum.hx) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 5 | [Watabou, TownGeneratorOS: Ward.hx](https://github.com/watabou/TownGeneratorOS/blob/master/Source/com/watabou/towngenerator/wards/Ward.hx) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 5 | [Watch Dogs: Legion \| The Design and Tech Behind Play As Anyone](https://www.youtube.com/watch?v=mMFqK7dn5Wo) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
+| 5 | [Watts, PopCap, free-to-play, and the seeds of Plants vs Zombies 2 (Shacknews, 2013)](https://www.shacknews.com/article/80995/popcap-free-to-play-and-the-seeds-of-plants-vs) | [examples/plants-vs-zombies](examples/plants-vs-zombies/README.md) | 2026-12-23 |
 | 5 | [Wawro, Sir, You Are Being Hunted, and the advantages of procedural generation (Gamasutra, 2014)](https://www.gamedeveloper.com/design/-i-sir-you-are-being-hunted-i-and-the-advantages-of-procedural-generation) | [examples/sir-you-are-being-hunted](examples/sir-you-are-being-hunted/README.md) | 2026-12-23 |
 | 5 | [WCA incident 24, Old version of TNoodle used for Pyraminx scrambles (2018)](https://www.worldcubeassociation.org/incidents/24) | [examples/tnoodle](examples/tnoodle/README.md) | 2026-12-22 |
 | 5 | [WCA Regulations 2007](https://regulations.worldcubeassociation.org/history/files/regulations2007.html) | [examples/tnoodle](examples/tnoodle/README.md) | 2026-12-22 |
@@ -6391,6 +6400,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Earendel, Alien Biomes (Factorio Mods)](https://mods.factorio.com/mod/alien-biomes) | [examples/factorio](examples/factorio/README.md) | 2026-12-02 |
 | 4 | [Earendel, Space Exploration (Factorio Mods)](https://mods.factorio.com/mod/space-exploration) | [examples/factorio](examples/factorio/README.md) | 2026-12-02 |
 | 4 | [EDAstro, Elite Dangerous distribution charts](https://edastro.com/mapcharts/distribution.html) | [examples/elite-dangerous](examples/elite-dangerous/README.md) | 2026-12-05 |
+| 4 | [Electronic Arts, Plants vs. Zombies Heroes Kicks Off the Lawn of a New Battle (press release, 2016)](https://s204.q4cdn.com/701424631/files/doc_news/2016/10/1/994181.pdf) | [examples/plants-vs-zombies](examples/plants-vs-zombies/README.md) | 2026-12-23 |
 | 4 | [Elite Wiki, Galactic Hyperdrive](https://wiki.alioth.net/index.php/Galactic_Hyperdrive) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 4 | [Elite Wiki, Galaxy Seeds](https://wiki.alioth.net/index.php/Galaxy_Seeds) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 4 | [Elite Wiki, Geography](https://wiki.alioth.net/index.php/Geography) | [examples/elite](examples/elite/README.md), [general/sampling](general/sampling.md) | 2026-11-29 |
@@ -6520,6 +6530,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Game Developer, IndieCade announces list of 2016 award winners](https://www.gamedeveloper.com/design/indiecade-announces-list-of-2016-award-winners) | [examples/bad-news](examples/bad-news/README.md) | 2026-12-08 |
 | 4 | [Game Developer, Video: A postmortem look at the making of Spelunky HD (2017)](https://www.gamedeveloper.com/design/video-a-postmortem-look-at-the-making-of-i-spelunky-i-hd) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 4 | [Game Developer, Video: An indie approach to procedural animation (2014)](https://www.gamedeveloper.com/design/video-an-indie-approach-to-procedural-animation) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 4 | [Game Developer, Video: Inside the flexible music system of Plants vs. Zombies Heroes (2019)](https://www.gamedeveloper.com/audio/video-inside-the-flexible-music-system-of-i-plants-vs-zombies-heroes-i-) | [examples/plants-vs-zombies](examples/plants-vs-zombies/README.md) | 2026-12-23 |
 | 4 | [Game Informer, 2024](https://gameinformer.com/news/2024/04/05/footage-of-monoliths-canceled-nolan-batman-game-that-became-shadow-of-mordor) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 4 | [GAME Watch, GDC 2018 report on Kohata's talk (2018, in Japanese)](https://game.watch.impress.co.jp/docs/news/1113358.html) | [examples/nier-automata](examples/nier-automata/README.md) | 2026-12-23 |
 | 4 | [Game Watch, GDC 2019 report on Assassin's Creed Odyssey's world (2019, in Japanese)](https://game.watch.impress.co.jp/docs/news/1176117.html) | [examples/assassins-creed-odyssey](examples/assassins-creed-odyssey/README.md) | 2026-12-22 |
@@ -6536,6 +6547,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Games by ANGELINA: The ANGELINA Game Player](https://gamesbyangelina.itch.io/player) | [examples/angelina](examples/angelina/README.md) | 2026-12-06 |
 | 4 | [Games by ANGELINA: To That Sect](https://gamesbyangelina.itch.io/to-that-sect) | [examples/angelina](examples/angelina/README.md) | 2026-12-06 |
 | 4 | [Games by ANGELINA: Wheel And Steal](https://gamesbyangelina.itch.io/wheel-and-steal) | [examples/angelina](examples/angelina/README.md) | 2026-12-06 |
+| 4 | [GamesBeat, How George Fan created the wacky Plants vs. Zombies a decade ago, page 3 (2019)](https://gamesbeat.com/how-george-fan-created-the-wacky-plants-vs-zombies-a-decade-ago/3/) | [examples/plants-vs-zombies](examples/plants-vs-zombies/README.md) | 2026-12-23 |
 | 4 | [GamesRadar+, Borderlands 4 dev says the way we've done guns before is great (2025)](https://www.gamesradar.com/games/borderlands/borderlands-4-dev-says-the-way-weve-done-guns-before-is-great-but-gearbox-is-still-overhauling-its-weapons-to-offer-even-more-opportunity-for-surprise/) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [GamesRadar+, Borderlands 4 laughs in the face of Borderlands 3's 1 billion guns (2025)](https://www.gamesradar.com/games/borderlands/borderlands-4-laughs-in-the-face-of-borderlands-3s-1-billion-guns-as-gearbox-says-theres-30-billion-this-time-which-the-devs-kept-track-of-using-a-matrix-style-wall-of-weapons/) | [examples/borderlands](examples/borderlands/README.md), [specific/meshes](specific/meshes/README.md) | 2026-11-30 |
 | 4 | [GamesRadar+, Tiny Tina's Wonderlands uses the same weapon tech that put a billion guns in Borderlands 3 (2021)](https://www.gamesradar.com/tiny-tinas-wonderlands-uses-the-same-weapon-tech-that-put-a-billion-guns-in-borderlands-3/) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
@@ -6605,6 +6617,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Gravatar, Avatar images](https://docs.gravatar.com/sdk/images/) | [examples/identicons](examples/identicons/README.md) | 2026-12-23 |
 | 4 | [Gravatar, Creating the Hash](https://docs.gravatar.com/rest/hash/) | [examples/identicons](examples/identicons/README.md) | 2026-12-23 |
 | 4 | [Greene, A bunch of 'art bots' got swept up in Twitter's political crackdown (The Next Web, 2018)](https://thenextweb.com/news/a-bunch-of-art-bots-got-swept-up-in-twitters-political-crackdown) | [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
+| 4 | [Greening, Peter McConnell Interview: A Wonderful Three Years (VGMO)](https://vgmonline.net/petermcconnellinterview2/) | [examples/plants-vs-zombies](examples/plants-vs-zombies/README.md) | 2026-12-23 |
 | 4 | [Greg Kasavin and Darren Korb, Breathing Life into Greek Myth: The Dialogue of 'Hades' (GDC 2021, session page)](https://www.gdcvault.com/play/1026975/Breathing-Life-into-Greek-Myth) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 4 | [Greszes, An absurdist baseball game is tearing up the internet, thanks to fans (Polygon, 2020)](https://www.polygon.com/features/2020/8/6/21357131/blaseball-fans-absurd-baseball-sim-the-game-band/) | [examples/blaseball](examples/blaseball/README.md) | 2026-12-23 |
 | 4 | [Grid Sage Games development blog (home)](https://www.gridsagegames.com/blog/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
@@ -6746,6 +6759,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [James Ryan, talktown (GitHub)](https://github.com/james-owen-ryan/talktown) | [examples/bad-news](examples/bad-news/README.md), [specific/characters](specific/characters/README.md) | 2026-12-02 |
 | 4 | [JEB_GEN_, README (April 2024)](https://github.com/NTNU-GDMC/GDMC/blob/8c12921b2ff5268e345e9f9920a44aa545b16591/README.md) | [examples/gdmc](examples/gdmc/README.md) | 2026-12-23 |
 | 4 | [Jeffery L. Briggs, long bio](https://jefferylbriggs.com/long-bio) | [examples/cpu-bach](examples/cpu-bach/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-22 |
+| 4 | [Jeriaska, Interview: The Terrifying True Story of The Plants vs. Zombies Soundtrack (Game Developer, 2009)](https://www.gamedeveloper.com/game-platforms/interview-the-terrifying-true-story-of-the-i-plants-vs-zombies-i-soundtrack) | [examples/plants-vs-zombies](examples/plants-vs-zombies/README.md) | 2026-12-23 |
 | 4 | [Jiang et al., WordCraft (2020)](https://arxiv.org/abs/2007.09185) | [examples/infinite-craft](examples/infinite-craft/README.md) | 2026-12-22 |
 | 4 | [Jimmy Maher, A New Force in Games, Part 1: Fractal Dreamers (The Digital Antiquarian, 2015)](https://www.filfre.net/2015/07/a-new-force-in-games-part-1-fractal-dreamers/) | [examples/ballblazer](examples/ballblazer/README.md) | 2026-12-06 |
 | 4 | [Johnson, Procedural Coin Generation (2021)](https://www.markrjohnsongames.com/2021/04/17/procedural-coin-generation/) | [examples/ultima-ratio-regum](examples/ultima-ratio-regum/README.md) | 2026-12-22 |
@@ -7233,6 +7247,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Peter Stone, publications: Outracing Champion Gran Turismo Drivers](https://www.cs.utexas.edu/~pstone/Papers/bib2html/b2hd-nature22.html) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
 | 4 | [PGDrive, pgdrive_env.py (commit 2ba6cac, 2021)](https://github.com/decisionforce/pgdrive/blob/2ba6cac2e83fb06947a00f92baa2cda948c05d50/pgdrive/envs/pgdrive_env.py) | [examples/metadrive](examples/metadrive/README.md) | 2026-12-23 |
 | 4 | [PGDrive, README (commit 2ba6cac, 2021)](https://github.com/decisionforce/pgdrive/blob/2ba6cac2e83fb06947a00f92baa2cda948c05d50/README.md) | [examples/metadrive](examples/metadrive/README.md) | 2026-12-23 |
+| 4 | [Phillips, Video game music systems at GDC 2017: pros and cons for composers (Game Developer, 2017)](https://www.gamedeveloper.com/audio/video-game-music-systems-at-gdc-2017-pros-and-cons-for-composers) | [examples/plants-vs-zombies](examples/plants-vs-zombies/README.md) | 2026-12-23 |
 | 4 | [Phosit, PR #8104 Make rmgen2 modules](https://gitea.wildfiregames.com/0ad/0ad/pulls/8104) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 4 | [PHP manual, srand](https://www.php.net/manual/en/function.srand.php) | [examples/identicons](examples/identicons/README.md) | 2026-12-23 |
 | 4 | [PhracturedBlue, Planet-rotate code (UQM developer notes, 2002)](https://sourceforge.net/p/sc2/uqm/ci/3ec5f474b366d7ecc72bec6dfe23367520a1918d/tree/sc2/doc/devel/planetrotate?format=raw) | [examples/star-control-ii](examples/star-control-ii/README.md) | 2026-12-06 |
@@ -7958,6 +7973,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Wikipedia, Peggle Blast](https://en.wikipedia.org/wiki/Peggle_Blast) | [examples/peggle](examples/peggle/README.md) | 2026-12-22 |
 | 4 | [Wikipedia, Pioneer (video game)](https://en.wikipedia.org/wiki/Pioneer_%28video_game%29) | [examples/elite](examples/elite/README.md), [examples/pioneer](examples/pioneer/README.md) | 2026-12-22 |
 | 4 | [Wikipedia, Pixel Dungeon (with a section on Shattered Pixel Dungeon)](https://en.wikipedia.org/wiki/Pixel_Dungeon) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 4 | [Wikipedia, Plants vs. Zombies (video game)](https://en.wikipedia.org/wiki/Plants_vs._Zombies_%28video_game%29) | [examples/plants-vs-zombies](examples/plants-vs-zombies/README.md) | 2026-12-23 |
 | 4 | [Wikipedia, Proteus (video game)](https://en.wikipedia.org/wiki/Proteus_%28video_game%29) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 4 | [Wikipedia, Quake III Arena](https://en.wikipedia.org/wiki/Quake_III_Arena) | [examples/quake-iii-arena](examples/quake-iii-arena/README.md) | 2026-12-06 |
 | 4 | [Wikipedia, Roblox](https://en.wikipedia.org/wiki/Roblox) | [examples/roblox-terrain](examples/roblox-terrain/README.md) | 2026-12-09 |
@@ -8063,6 +8079,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Blind Mind Studios, Tutorial.as (Star Ruler 2 source, 21 April 2020)](https://github.com/BlindMindStudios/StarRuler2-Source/blob/beec9bff697ffbebafaeb66d0cba1856a02cb6db/maps/Tutorial/Tutorial.as) | [examples/star-ruler-2](examples/star-ruler-2/README.md) | 2026-12-23 |
 | 3 | [Blind Mind Studios, version.as (Star Ruler 2 source, 21 April 2020)](https://github.com/BlindMindStudios/StarRuler2-Source/blob/beec9bff697ffbebafaeb66d0cba1856a02cb6db/scripts/definitions/version.as) | [examples/star-ruler-2](examples/star-ruler-2/README.md) | 2026-12-23 |
 | 3 | [Bokor, Review: City of Gangsters (Third Coast Review, 2021)](https://thirdcoastreview.com/games-tech/2021/08/06/review-city-of-gangsters) | [examples/city-of-gangsters](examples/city-of-gangsters/README.md) | 2026-12-22 |
+| 3 | [Britt, Dynamic Music in Plants vs. Zombies (class blog, NC State University, 2025)](https://classapps.chass.ncsu.edu/com304/?p=2616) | [examples/plants-vs-zombies](examples/plants-vs-zombies/README.md) | 2026-12-23 |
 | 3 | [Brogue Wiki, History of Brogue](https://brogue.fandom.com/wiki/History_of_Brogue) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 3 | [Brogue Wiki, Sunday Seed Contest](https://brogue.fandom.com/wiki/Sunday_Seed_Contest) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 3 | [Brown, Software (danielbrownmusic.com)](https://www.danielbrownmusic.com/software/) | [examples/rise-of-the-tomb-raider](examples/rise-of-the-tomb-raider/README.md) | 2026-12-22 |
@@ -8107,6 +8124,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Dinosaur Polo Club, Mini Motorways (game page)](https://dinopoloclub.com/games/mini-motorways/) | [examples/mini-motorways](examples/mini-motorways/README.md) | 2026-12-15 |
 | 3 | [Dunham, Gold Master (2023)](https://blog.sixages.com/index.php/2023/08/) | [examples/king-of-dragon-pass](examples/king-of-dragon-pass/README.md) | 2026-12-23 |
 | 3 | [EA's announcement of The Sims 2 University (Worthplaying, 2005)](https://worthplaying.com/article/2005/2/28/news/22802-the-sims-2-university-simulates-its-way-into-stores/) | [specific/characters](specific/characters/README.md) | 2026-12-22 |
+| 3 | [EA, Plants vs. Zombies: Heroes](https://www.ea.com/games/plants-vs-zombies/plants-vs-zombies-heroes) | [examples/plants-vs-zombies](examples/plants-vs-zombies/README.md) | 2026-12-23 |
 | 3 | [Edge, Sim-ilar lines (February 2021, free part)](https://pocketmags.com/ca/edge-magazine/february-2021/articles/sim-ilar-lines) | [examples/wobbledogs](examples/wobbledogs/README.md) | 2026-12-23 |
 | 3 | [Edwards, The Swindle (Cane and Rinse, October 2018)](https://caneandrinse.com/the-swindle/) | [examples/the-swindle](examples/the-swindle/README.md) | 2026-12-23 |
 | 3 | [Electronic Arts, Peggle Blast (game page)](https://www.ea.com/games/peggle/peggle-blast) | [examples/peggle](examples/peggle/README.md) | 2026-12-22 |
@@ -8405,6 +8423,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Steam forum, bug report with seed 6FCB14A3 (August 2018)](https://steamcommunity.com/app/312200/discussions/0/1741090666216542670/) | [examples/chasm](examples/chasm/README.md) | 2026-12-23 |
 | 3 | [Steam, Barotrauma](https://store.steampowered.com/app/602960/Barotrauma/) | [examples/barotrauma](examples/barotrauma/README.md), [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-12-22 |
 | 3 | [Steam, Now Available - Delver - Early Access (6 September 2013)](https://store.steampowered.com/oldnews/11414) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 3 | [Steam, Plants vs. Zombies GOTY Edition](https://store.steampowered.com/app/3590/Plants_vs_Zombies_GOTY_Edition/) | [examples/plants-vs-zombies](examples/plants-vs-zombies/README.md) | 2026-12-23 |
 | 3 | [Steam, Portal 2](https://store.steampowered.com/app/620/) | [examples/portal-2](examples/portal-2/README.md) | 2026-12-23 |
 | 3 | [Steam, Portal 2 Soundtrack](https://store.steampowered.com/app/323180/) | [examples/portal-2](examples/portal-2/README.md) | 2026-12-23 |
 | 3 | [Steam, Sir, You Are Being Hunted (store page)](https://store.steampowered.com/app/242880/) | [examples/sir-you-are-being-hunted](examples/sir-you-are-being-hunted/README.md) | 2026-12-23 |

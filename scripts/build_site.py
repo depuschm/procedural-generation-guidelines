@@ -122,6 +122,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "plants-vs-zombies": "lucide/bean",
     "the-swindle": "lucide/vault",
     "nier-automata": "lucide/ear",
     "gavel": "lucide/gavel",

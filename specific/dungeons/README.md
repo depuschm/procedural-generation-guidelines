@@ -148,6 +148,14 @@ The same question comes up wherever a move can't be taken back. The next demo as
 
 </div>
 
+Whether every place needs a way out depends on the game. The maker of [The Swindle](../../examples/the-swindle/README.md) had code that kept a thief from being trapped, and found it "boring as hell because there's no tension" ([interview, 2018](https://www.youtube.com/watch?v=D-xdUKTMhNI)). There a player may leave at any time, and a trapped thief costs a day and not the game. The demo compares throwing the bad buildings out with adding ladders, and then counts what the guarantee does to the choice between going on and going home.
+
+<div class="demo" data-demo="a-house-you-neednt-empty" data-step="5" data-steps="4-6" markdown>
+
+[Interactive demo: a house you needn't empty, steps 4 to 6](../../demos/a-house-you-neednt-empty.html#step=5&steps=4-6)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |

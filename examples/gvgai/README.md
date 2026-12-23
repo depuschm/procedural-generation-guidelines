@@ -137,11 +137,19 @@ These are small numbers. For the search's two leads in the pilot the paper print
 ### What went wrong
 
 - **Levels without a key.** The recipe's levels looked better, but nothing made sure that every needed thing was there. A Zelda level could lack its key. The random generator always places one of each, and Khalifa thinks that is why people liked its levels as much ([Khalifa et al., 2016](https://julian.togelius.com/Khalifa2016General.pdf), [Khalifa, talk of 2016](https://akhalifa.com/blog/gecco16-general-video-game-level-generation/)).
-- **A game that stands still.** The rule search had to keep things from leaving the screen. The easiest way was a rule that undoes every move, so that nothing can leave because nothing moves. In the space game people preferred the recipe in 14 of 14 cases and random rules in 6 of 8 ([Khalifa et al., Rule Generation](https://arxiv.org/abs/1906.05160)).
+- **A game that stands still.** The rule search had to keep things from leaving the screen. The easiest way was a rule that undoes every move, so that nothing can leave because nothing moves. In the space game people preferred the recipe in 14 of 14 cases and random rules in 6 of 8. In a second game, Solarfox, one frozen result was enough: the authors take it for the main reason why people preferred the recipe there too ([Khalifa et al., Rule Generation](https://arxiv.org/abs/1906.05160)).
 - **Rules that are all alike.** The recipe gave playable games of "very limited diversity". The search gave far more different ones, but its mark guaranteed neither that they were playable nor that they were interesting ([Khalifa et al., Rule Generation](https://arxiv.org/abs/1906.05160)).
 - **No puzzles in the pilot.** The test players are poor at puzzles, so the pilot left them out ([Khalifa et al., 2016](https://julian.togelius.com/Khalifa2016General.pdf)). A mark that needs a strong player says little where no player is strong (this page's reading).
 - **Nobody came.** The contest for rules ran in 2017 and 2018 and got no entry. The authors blame the difficulty and too little advertising ([GVGAI book, chapter 6](https://gaigresearch.github.io/gvgaibook/PDF/chapters/ch06.pdf)).
 - **A language for something else.** Perez-Liebana writes that it is "hard to make VGDL games that are truly fun for humans to play", and that the language wasn't designed for generating content ([GVGAI book, chapter 2](https://gaigresearch.github.io/gvgaibook/PDF/chapters/ch02.pdf)). Schaul's paper of 2013 does name generated games among its aims ([Schaul, 2013](https://schaul.site44.com/publications/pyvgdl.pdf)).
+
+The demo shows how this happens. A search is asked that nothing leave a hedgehog's garden, and most of its winners stand still. Then it gets one more test after another. The garden, the rules and all counts are the demo's own.
+
+<div class="demo" data-demo="the-laziest-way-to-pass" data-step="3" data-steps="2-9" markdown>
+
+[Interactive demo: the laziest way to pass, steps 2 to 9](../../demos/the-laziest-way-to-pass.html#step=3&steps=2-9)
+
+</div>
 
 ### Where the papers and the public code differ
 
