@@ -60,6 +60,14 @@ The pieces that matter for the steps: blocks never move and stop whatever hits t
 | 10 | **Give the stars.** The conditions are in the table below. A condition counts only if those before it are met. All levels in the game have four or five stars | Rating in steps | Developer | [Part 2](https://www.gamedeveloper.com/design/simple-mechanics-complex-puzzle-creation-part-2-fair-challenges), [Part 3](https://www.gamedeveloper.com/design/simple-mechanics-complex-puzzle-creation-part-3-fun-challenges) |
 | 11 | **Compare the level with the wishes.** It stays if its perfect solution has a number of moves within the limits and it has enough stars. The program also gives two hints at how complex the level is: the share of the possible states that play can reach, and the largest number of states that lead to one state. A level that stays can be turned and flipped, which gives up to eight versions, fewer if it is symmetrical | Filter | Developer | [Part 4](https://www.gamedeveloper.com/design/simple-mechanics-complex-puzzle-creation-part-4-interesting-challenges) |
 
+The demo shows this search on a small pond with leaves instead of Skiddies: positions join a queue, marks go back from every win, and what stays unmarked is a trap. The pond, its rules in detail and all counts are the demo's own.
+
+<div class="demo" data-demo="leaves-that-always-get-home" data-step="5" data-steps="1-6" markdown>
+
+[Interactive demo: leaves that always get home, steps 1 to 6](../../demos/leaves-that-always-get-home.html#step=5&steps=1-6)
+
+</div>
+
 ### Collect and choose
 
 | Step | What happens | Technique | Evidence | Source |
@@ -80,6 +88,16 @@ The pieces that matter for the steps: blocks never move and stop whatever hits t
 Two details differ between the posts. Part 2 accepts a solution without the combo that is as long as the best one with it, and so does the code in Part 3, while the summary in Part 3 says that it is "always longer" ([Part 2](https://www.gamedeveloper.com/design/simple-mechanics-complex-puzzle-creation-part-2-fair-challenges), [Part 3](https://www.gamedeveloper.com/design/simple-mechanics-complex-puzzle-creation-part-3-fun-challenges)). In Part 2 there are only three stars yet, and a level needs all three to be in the game. The later posts add two more and ask for at least four ([Part 3](https://www.gamedeveloper.com/design/simple-mechanics-complex-puzzle-creation-part-3-fun-challenges), [Part 4](https://www.gamedeveloper.com/design/simple-mechanics-complex-puzzle-creation-part-4-interesting-challenges)). Level 1-1 has a single colour, and a picture of the editor shows it with five stars, so the fifth condition seems to count as met where it doesn't apply ([Part 1](https://www.gamedeveloper.com/design/simple-mechanics-complex-puzzle-creation-can-computer-aided-puzzle-design-help-us-create-fair-fun-and-interesting-challenges-); this page's reading). As for which condition helped, the makers name one: that the combo is easy to spoil "improves a level's quality a lot" ([Part 3](https://www.gamedeveloper.com/design/simple-mechanics-complex-puzzle-creation-part-3-fun-challenges)).
 
 The stars say whether a level is fair and well made, not how hard it is (this page's reading). [Linjat](../linjat/README.md) and [SudokuWiki](../sudokuwiki/README.md) grade their puzzles by the steps a person would take. Nothing of that kind is in the posts, which only limit the number of moves ([Part 4](https://www.gamedeveloper.com/design/simple-mechanics-complex-puzzle-creation-part-4-interesting-challenges)).
+
+A rule of play makes a combo easier than it sounds: pieces of one colour that stand side by side all leave when one of them touches the goal ([Part 1](https://www.gamedeveloper.com/design/simple-mechanics-complex-puzzle-creation-can-computer-aided-puzzle-design-help-us-create-fair-fun-and-interesting-challenges-)).
+
+The second half of the demo draws 500 ponds and lets such wishes sort them.
+
+<div class="demo" data-demo="leaves-that-always-get-home" data-step="8" data-steps="7-10" markdown>
+
+[Interactive demo: leaves that always get home, steps 7 to 10](../../demos/leaves-that-always-get-home.html#step=8&steps=7-10)
+
+</div>
 
 ### How many states there are
 

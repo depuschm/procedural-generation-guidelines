@@ -61,6 +61,14 @@ A fifth demo searches the whole space, as Michael Fogleman did for the sliding-c
 
 </div>
 
+"Can be solved" and "can't be spoiled" are two different promises ([`PUZZ-1`](#PUZZ-1)). In the next demo 386 of 500 random ponds can be solved, but in 174 of these a wrong move leaves no way out. One search answers both questions.
+
+<div class="demo" data-demo="leaves-that-always-get-home" data-step="7" data-steps="5-10" markdown>
+
+[Interactive demo: leaves that always get home, steps 5 to 10](../../demos/leaves-that-always-get-home.html#step=7&steps=5-10)
+
+</div>
+
 A sixth demo mines puzzles instead of building them, as Lichess does from played games, on a small tile game of its own: it looks for a jump in the scores stored after each move, then follows the line only while the solver has one move far better than the second best, trims it to end on the solver's move and refuses lines that are too short ([generator.py](https://raw.githubusercontent.com/ornicar/lichess-puzzler/8e24b6d5e2b9618e41581a327926e4ac67c610a2/generator/generator.py), [Lichess puzzles](../../examples/lichess-puzzles/README.md), [`PUZZ-19`](#PUZZ-19)).
 
 <div class="demo" data-demo="only-move-puzzles" data-step="3" data-steps="2-6" markdown>

@@ -140,6 +140,14 @@ A solver can also guarantee the goal: an answer set program generates the level 
 
 </div>
 
+The same question comes up wherever a move can't be taken back. The next demo asks it of leaves that slide on a pond: one search finds every position that play can reach, and marks carried back from the wins show where the player would be stuck ([`DUNG-27`](#DUNG-27)).
+
+<div class="demo" data-demo="leaves-that-always-get-home" data-step="2" data-steps="2-6" markdown>
+
+[Interactive demo: leaves that always get home, steps 2 to 6](../../demos/leaves-that-always-get-home.html#step=2&steps=2-6)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |
