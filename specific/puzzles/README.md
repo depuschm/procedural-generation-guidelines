@@ -101,6 +101,14 @@ A game with chance and with thousands of levels can let a bot do the measuring. 
 
 </div>
 
+**The next piece in an endless puzzle.** Some puzzles have no solution to reach: the player moves, a new piece comes, and the game ends when nothing fits any more. Three choices then decide how fair it feels: whether each piece is an independent draw or comes from a shuffled bag, when it is drawn, and where it may come in. The makers of Threes! argued about all three before release ([Threes emails](https://asherv.com/threes/threemails/)). The demo tries the last two on a small tray.
+
+<div class="demo" data-demo="die-or-bag" data-step="8" data-steps="8-10" markdown>
+
+[Interactive demo: a die or a bag, steps 8 to 10](../../demos/die-or-bag.html#step=8&steps=8-10)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |
