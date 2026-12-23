@@ -105,6 +105,6 @@ When a guideline introduces an abbreviation that readers may not know, add a row
 | VGLC | Video Game Level Corpus: a public collection of levels from classic games, written as text for machine learning | [Machine learning](general/machine-learning.md) |
 | VMS | The operating system of DEC's VAX computers, on which Moria was first written | [Angband](examples/angband/README.md) |
 | WAD | The file format of Doom and the games built on its engine, which holds levels, textures and sounds | [Obsidian](examples/obsidian/README.md) |
-| WFC | Wave Function Collapse: a constraint-solving algorithm that fills a grid so that every neighbourhood matches an example | [Taxonomy](general/taxonomy.md) |
+| WFC | Wave Function Collapse: a constraint-solving algorithm that fills a grid so that every neighbourhood matches an example or a list of allowed neighbours | [Taxonomy](general/taxonomy.md) |
 | WG21 | The ISO working group that standardises C++ | [Randomness and seeds](general/randomness.md) |
 | XS | Ensemble Studios' C-like scripting language for random maps, computer players and triggers, in Age of Mythology, Age of Empires III and Age of Empires II: Definitive Edition | [Age of Empires](examples/age-of-empires/README.md) |

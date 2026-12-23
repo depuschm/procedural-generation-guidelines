@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A spark that spoils the recording: replays from a seed and the player's keys, and what breaks them, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { font: inherit; padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  @media (max-width: 560px) {   /* all steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; padding: 3px 4px; }
+    .embed .ccap { min-height: 4.35em; }   /* room for three lines, so that the controls stay in place */
+  }
+  @media (max-width: 380px) {   /* the same row in the frame of the site on a phone, 343 px wide */
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .cnav { padding-left: 5px; padding-right: 5px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 1px; }
+    .embed .cnav .btn { min-width: 28px; padding: 3px 2px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 2.6em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .side p + h3, .side .legend + h3 { margin-top: 14px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; }
+  /* The time slider with its Play button. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .ctl .line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ctl input[type="range"] { flex: 1 1 auto; min-width: 60px; width: auto; margin: 0; }
+  .ctl .btn { padding: 4px 11px; min-width: 5.2em; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1.4 1 260px; max-width: 390px; font-size: .84rem; color: var(--muted); min-width: 0; min-height: 34px; }
+  .ckey .ctl .line { flex: 1 1 auto; min-width: 0; }
+  .ckey .ctl output { flex: none; min-width: 3.1em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .controls .ctl output { min-width: 3.1em; }
+  .controls input[type="range"] { width: 100%; margin: 2px 0; }
+  .ckey label.check { flex: 1 1 210px; }
+  .embed .credit { white-space: nowrap; }
+  @media (max-width: 380px) { .embed .credit .aft { display: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>A spark that spoils the recording</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    A recording of a game can be tiny: it keeps the seed and the player’s keys, and the game is simply run again. That only works while the game draws the same random numbers in the same order. One harmless spark more, and the whole recording goes wrong.
+    The bullet hell game <a href="../examples/taisei-project/">Taisei Project</a> records its runs in this way, and its public source code shows what it takes: one shared row of random numbers, a check number every five seconds, and two habits that keep old recordings alive.
+    <strong>The garden, the lamp, the moths and every count on this page are its own. Nothing of the game is shown here.</strong>
+    Click through the steps, press Play, and send the lamp where you like.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="436" role="img" aria-label="A garden at night with a lamp and moths"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this state</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed of the night (any text)</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <div class="ctl" role="group" aria-label="Moment of the night"><span>Moment</span>
+      <span class="line"><input type="range" id="time" min="0" max="300" step="1" aria-label="Moment of the night"><output id="timeOut"></output><button class="btn" id="play" type="button" aria-label="Play">▶ Play</button></span>
+    </div>
+    <label><span class="lx">Prepared walk of the lamp</span><span class="ls">Walk</span> <output id="walkOut"></output>
+      <input type="range" id="walk" min="1" max="9" step="1" aria-label="Prepared walk of the lamp">
+    </label>
+    <label><span class="lx">Moths</span><span class="ls">Moths</span> <output id="mothsOut"></output>
+      <input type="range" id="moths" min="1" max="12" step="1" aria-label="Number of moths">
+    </label>
+    <label><span class="lx">What the playback gets (step 3)</span><span class="ls">It gets</span>
+      <select id="miss" aria-label="What the playback gets"></select>
+    </label>
+    <label><span class="lx">Numbers for each flash after the update (steps 4, 5, 6 and 9)</span><span class="ls">A flash takes</span> <output id="extraOut"></output>
+      <input type="range" id="extra" min="1" max="6" step="1" aria-label="Numbers more for each flash after the update">
+    </label>
+    <label><span class="lx">A check number every (steps 5, 7, 8 and 9)</span><span class="ls">Check every</span> <output id="gapOut"></output>
+      <input type="range" id="gap" min="1" max="10" step="1" aria-label="Seconds between two check numbers">
+    </label>
+    <label><span class="lx">How much faster moths fly after an update (steps 5, 6 and 9)</span><span class="ls">Faster by</span> <output id="fastOut"></output>
+      <input type="range" id="fast" min="1" max="5" step="1" aria-label="How much faster moths fly after an update, in percent">
+    </label>
+    <label><span class="lx">The update (step 6)</span><span class="ls">Update</span>
+      <select id="up" aria-label="The update"></select>
+    </label>
+    <label class="check"><input type="checkbox" id="list"> <span class="lx">Draw into a list first (step 7)</span><span class="ls">Draw into a list first</span></label>
+    <label class="check"><input type="checkbox" id="stored"> <span class="lx">Record from the stored start (step 8)</span><span class="ls">Record from the stored start</span></label>
+    <label><span class="lx">The recording rounds the start to steps of (steps 8 and 9)</span><span class="ls">Rounded to</span> <output id="fineOut"></output>
+      <input type="range" id="fine" min="0" max="3" step="1" aria-label="The recording rounds the start to steps of">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the light’s reach, longer paths and the numbers behind the picture)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>What the check number can’t see.</strong> It is made from the next random number and the score, so it changes when somebody has drawn more or less often, or when a point is won. A moth in a slightly wrong place changes neither. If the moths fly a little faster, the playback is wrong from the first frame on, and the check still agrees until a moth touches the lamp in another frame. It can even agree again later, if both nights happen to have drawn equally often. Rule <a href="../general/randomness/#SEED-26">SEED-26</a> advises to take the number from the result itself; here that would be the places of all moths.
+  </div>
+  <div class="note" data-full-only>
+    <strong>A second row has to come first.</strong> Giving the sparks a row of their own is the right cure, but it’s an update too. Made after the recording, it spoils it just as an additional spark does, as step 6 shows. So a game that already has old recordings to keep can’t simply separate its random numbers afterwards. It has to keep the old order, or refuse recordings from other versions (<a href="../specific/derived-content/#DERIV-11">DERIV-11</a>).
+    Rule <a href="../general/randomness/#SEED-44">SEED-44</a> is about the two draws of step 7, and the page on <a href="../examples/taisei-project/">Taisei Project</a> has the evidence for each step of the original.
+  </div>
+
+  <h2 data-full-only>Eight more nights</h2>
+  <p class="lede" data-full-only>For each seed, the playback of step 4 a little after the first flash of sparks: rings where the moths were, and moths where they are now. Click one to open the night.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    After <a href="https://github.com/taisei-project/taisei/blob/820dee1025fa8324af21b088b58e74bc760b0822/src/stage.c" target="_blank" rel="noopener">Taisei Project, stage.c (2026)</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="a-spark-that-spoils-the-recording.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Sources, all from the source code of Taisei Project at commit 820dee1 (13 December 2026) unless another version is named:
+      <a href="https://github.com/taisei-project/taisei/blob/820dee1025fa8324af21b088b58e74bc760b0822/src/stage.c">stage.c</a>, for one random generator for each stage and another for drawing, the order of work in a frame, a run that starts again from the values just stored, and the check number: one draw in every frame, mixed with the score, of which 16 bits are stored every 300 frames.
+      <a href="https://github.com/taisei-project/taisei/blob/820dee1025fa8324af21b088b58e74bc760b0822/src/replay/struct.h">replay/struct.h</a>, for what a recording holds, and 7 bytes for each event.
+      <a href="https://github.com/taisei-project/taisei/blob/820dee1025fa8324af21b088b58e74bc760b0822/src/replay/stage.c">replay/stage.c</a>, for a start position that is rounded down to whole units.
+      <a href="https://github.com/taisei-project/taisei/blob/820dee1025fa8324af21b088b58e74bc760b0822/src/replay/state.c">replay/state.c</a>, for the comparison during playback.
+      <a href="https://github.com/taisei-project/taisei/blob/820dee1025fa8324af21b088b58e74bc760b0822/src/projectile.c">projectile.c</a>, for a flash that is only decoration and takes 12 numbers from the row that the bullets use.
+      <a href="https://github.com/taisei-project/taisei/blob/820dee1025fa8324af21b088b58e74bc760b0822/scripts/upkeep/check-rng-usage.py">check-rng-usage.py</a>, a script that searches the code for two draws in one statement, and a comment in <a href="https://github.com/taisei-project/taisei/blob/v1.3.2/src/random.c">random.c of version 1.3.2</a> that gives the reason: several random numbers in one statement, “without breaking replays across different builds”.
+      <a href="https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf">Draft N1570 of the C standard</a> (2011), sections 6.5.2.2 and J.1, for the order that the language leaves open.
+      The code was read, not run, and nothing of it is copied or translated here. This page has no connection with the authors.
+    </p>
+    <p>
+      What is this page’s own:
+      <strong>The scene</strong>: the garden, the lamp, the moths and their rules, the touches, the score, the prepared walks and the 30 seconds.
+      <strong>The updates</strong>: no source reports that Taisei made its flash longer. The step shows what would follow. The code does keep one odd line in <a href="https://github.com/taisei-project/taisei/blob/820dee1025fa8324af21b088b58e74bc760b0822/src/boss.c">boss.c</a> only so that recordings of version 1.4 still play correctly.
+      <strong>A row for the sparks</strong> (step 6): Taisei has a second generator, but it serves the code that draws the screen. Flashes that the game’s own steps create still share the row with the bullets.
+      <strong>Smaller numbers</strong>: the seed has 32 bits here and 64 there, and the generator is a different one. The interval of the check, 5 seconds, is the source’s; the slider is added.
+      <strong>The two builds</strong> of step 7: this page’s language always works from left to right, so the page plays the other order itself. The source doesn’t say which builds differed, or how.
+      <strong>All counts</strong>, and the 10 cm from which a moth counts as being somewhere else. In a garden with other rules they would be different.
+    </p>
+    <p>
+      The moths’ turns use a sine that this page works out with plain sums and products, because browsers may round their built-in one differently. So the same address gives the same night everywhere.
+      Everything is deterministic: the seed and all settings are stored in the page’s address, so a copied link reproduces this exact picture.
+      See also the sibling demos <a href="which-edit-rolls-again.html">Which edit rolls the dice again?</a>, <a href="balatro-seed.html">One seed, a stream for each kind of draw</a> and <a href="new-ways-between-old-places.html">New ways between old places</a>.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// The garden, its night and the recording. The source's game was read, not run, and nothing is copied or translated from it:
+// the garden, the moths, the lamp and every rule here are this page's own. No Math.random anywhere, and no Math.sin or
+// Math.cos either: browsers may round those differently, and then the same night could end in another way.
+// ---------------------------------------------------------------------------
+// @logic
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+function hashString(s) {               // FNV-1a, 32 bit, with a last stir so that names that differ in one digit land far apart
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  h ^= h >>> 16; h = Math.imul(h, 0x45d9f3b); h ^= h >>> 16;
+  return h >>> 0;
+}
+// Number n of the row that belongs to a seed, as 32 bits. A row can be read at any place, so the page can show it without a game.
+const BIG = 4294967296;
+function at(seed, n) { let a = seed + Math.imul(n + 1, 0x6d2b79f5) | 0, t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return (t ^ t >>> 14) >>> 0; }
+const PI = 3.141592653589793;
+function sine(x) { const q = x * x; return x * (1 + q * (-1 / 6 + q * (1 / 120 + q * (-1 / 5040 + q * (1 / 362880 + q * (-1 / 39916800 + q / 6227020800)))))); }      // for −π to π
+const cosine = x => sine(PI / 2 - (x < 0 ? -x : x));
+
+const GW = 660, GH = 240;              // the garden, in cm
+const FPS = 60, SECONDS = 30, FRAMES = FPS * SECONDS;
+const REACH = 60, TOUCH = 7;           // a moth sees the light from here, and touches the lamp here (cm)
+const FLY = 1, CARRY = 1.7;            // cm a frame, for a moth and for the lamp
+const FLASH = 12;                      // numbers for one flash: four sparks with a direction, a reach and a size
+const AWAY = 10;                       // a moth counts as "elsewhere" when it is more than so many cm from its recorded place
+const SPARKS = -1, FRAME = -2;         // who takes numbers, apart from moth 0, 1, 2 …
+
+// One frame of carrying the lamp: held = [left, right, up, down].
+function carry(x, y, held) {
+  const dx = held[1] - held[0], dy = held[3] - held[2], l = dx && dy ? CARRY * 0.7071067811865476 : CARRY;
+  return [clamp(x + dx * l, 12, GW - 12), clamp(y + dy * l, 12, GH - 12)];
+}
+// The hands of somebody who carries the lamp from place to place: a list of key changes { f: frame, k: key, on: pressed or released }.
+function hands(seed, walk, own, x, y) {
+  let n = 0; const s = hashString("walk|" + seed + "|" + walk), r = () => at(s, n++) / BIG;
+  const stops = own.length ? own.map(q => [q[0], q[1], 90]) : Array.from({ length: 7 }, () => [40 + r() * (GW - 80), 30 + r() * (GH - 60), 60 + Math.floor(r() * 150)]);
+  const list = [], held = [0, 0, 0, 0]; let i = 0, rest = 30;
+  for (let f = 1; f <= FRAMES; f++) {
+    const want = [0, 0, 0, 0];
+    if (rest > 0) rest--;
+    else if (i < stops.length) {
+      const dx = stops[i][0] - x, dy = stops[i][1] - y;
+      if (Math.abs(dx) > (held[0] || held[1] ? 2 : 8)) want[dx < 0 ? 0 : 1] = 1;      // a small slip isn't worth a new key press
+      if (Math.abs(dy) > (held[2] || held[3] ? 2 : 8)) want[dy < 0 ? 2 : 3] = 1;
+      if (!want[0] && !want[1] && !want[2] && !want[3]) rest = stops[i++][2];
+    }
+    for (let k = 0; k < 4; k++) if (want[k] !== held[k]) { list.push({ f, k, on: want[k] }); held[k] = want[k]; }
+    [x, y] = carry(x, y, held);
+  }
+  return list;
+}
+// Two draws for a new place. This language fixes the order (left first), so the page plays the other build itself.
+function place(next, right, list) {
+  if (list) { const l = [next(), next()]; return [l[0], l[1]]; }           // first into a list, one after the other, then used
+  if (right) { const y = next(), x = next(); return [x, y]; }              // a build that works out the right-hand draw first
+  const x = next(), y = next(); return [x, y];
+}
+// One whole night. o: S seed number, input, x and y of the lamp's start, moths, and the ways in which a game can differ:
+// own (sparks have their own row), extra (numbers more for each flash), fast (speed of the moths), right and list (see place).
+function play(o) {
+  const n = o.moths, S = o.S, S2 = hashString("sparks|" + S), v = FLY * (o.fast || 1), size = FLASH + (o.extra || 0);
+  const X = new Float64Array(n), Y = new Float64Array(n), DX = new Float64Array(n), DY = new Float64Array(n), C = new Float64Array(n), Z = new Float64Array(n);
+  const wait = new Int32Array(n), shy = new Int32Array(n), path = o.path || new Float64Array((FRAMES + 1) * n * 2), lamp = new Float64Array((FRAMES + 1) * 2);
+  const check = new Uint16Array(FRAMES + 1), drawn = new Int32Array(FRAMES + 1), points = new Int32Array(FRAMES + 1), log = [], log2 = [], flashes = [];
+  let a = 0, b = 0, x = o.x, y = o.y, e = 0, score = 0; const held = [0, 0, 0, 0];      // a and b: numbers taken from the shared row and from the sparks' own
+  const next = () => at(S, a++) / BIG;
+  const turn = m => { const t = (next() - 0.5) * 0.24; C[m] = cosine(t); Z[m] = sine(t); wait[m] = 12 + Math.floor(next() * 36); };
+  const keep = f => { for (let m = 0, i = f * n * 2; m < n; m++) { path[i++] = X[m]; path[i++] = Y[m]; } lamp[f * 2] = x; lamp[f * 2 + 1] = y; drawn[f] = a; points[f] = score; };
+  for (let m = 0; m < n; m++) {        // five numbers each: a place, a direction and the first turn
+    if (o.log) log.push({ f: 0, who: m, from: a, n: 5 });
+    const [u, w] = place(next, o.right, o.list), t = (next() - 0.5) * 2 * PI;
+    X[m] = 15 + u * (GW - 30); Y[m] = 15 + w * (GH - 30); DX[m] = cosine(t); DY[m] = sine(t); turn(m);
+  }
+  keep(0);
+  for (let f = 1; f <= FRAMES; f++) {
+    while (e < o.input.length && o.input[e].f <= f) { held[o.input[e].k] = o.input[e].on; e++; }      // 1. the keys and the lamp
+    [x, y] = carry(x, y, held);
+    for (let m = 0; m < n; m++) {                                                                    // 2. the moths, always in the same order
+      if (--wait[m] <= 0) { if (o.log) log.push({ f, who: m, from: a, n: 2 }); turn(m); }
+      let dx = DX[m] * C[m] - DY[m] * Z[m], dy = DX[m] * Z[m] + DY[m] * C[m];
+      const lx = x - X[m], ly = y - Y[m], d2 = lx * lx + ly * ly;
+      if (shy[m] > 0) shy[m]--;
+      else if (d2 < REACH * REACH) {
+        if (d2 < TOUCH * TOUCH) {                                                                    //    a touch: a flash of sparks, and the moth darts off
+          const from = o.own ? b : a; score++;
+          if (o.own) b += size; else a += size;
+          flashes.push({ f, m, from, n: size, S: o.own ? S2 : S, x, y, touch: a });
+          if (o.log) { (o.own ? log2 : log).push({ f, who: SPARKS, from, n: size }); log.push({ f, who: m, from: a, n: 2, touch: 1 }); }
+          const t = (next() - 0.5) * 2 * PI; dx = cosine(t); dy = sine(t); shy[m] = 60 + Math.floor(next() * 60);
+        } else { const l = Math.sqrt(d2); dx += lx / l * 0.06; dy += ly / l * 0.06; }                //    the light pulls it nearer
+      }
+      const l = Math.sqrt(dx * dx + dy * dy); dx /= l; dy /= l;
+      if (X[m] + dx * v < 8 || X[m] + dx * v > GW - 8) dx = -dx;
+      if (Y[m] + dy * v < 8 || Y[m] + dy * v > GH - 8) dy = -dy;
+      X[m] += dx * v; Y[m] += dy * v; DX[m] = dx; DY[m] = dy;
+    }
+    if (o.log) log.push({ f, who: FRAME, from: a, n: 1 });
+    check[f] = (at(S, a++) ^ score) & 0xffff;                                                        // 3. one more number in every frame, mixed with the score
+    keep(f);
+  }
+  return { n, S, S2, own: !!o.own, path, lamp, check, drawn, points, log, log2, flashes, score };
+}
+// How far is moth m from its place in the recording, in frame f?
+const gapOf = (A, B, m, f) => { const i = (f * A.n + m) * 2, j = (f * B.n + m) * 2, dx = A.path[i] - B.path[j], dy = A.path[i + 1] - B.path[j + 1]; return Math.sqrt(dx * dx + dy * dy); };
+const elsewhere = (A, B, f) => { let k = 0; for (let m = 0; m < Math.min(A.n, B.n); m++) if (gapOf(A, B, m, f) > AWAY) k++; return k; };
+// The first check that differs when the game stores one every `gap` seconds: its frame, or 0.
+function noticed(A, B, gap) { for (let f = gap * FPS; f <= FRAMES; f += gap * FPS) if (A.check[f] !== B.check[f]) return f; return 0; }
+// Recording A against playback B. −1 means never.
+function compare(A, B) {
+  const far = new Float64Array(FRAMES + 1), n = Math.min(A.n, B.n); let parted = -1, seen = -1;
+  for (let f = 0; f <= FRAMES; f++) {
+    let d = 0; for (let m = 0, i = f * A.n * 2, j = f * B.n * 2; m < n; m++, i += 2, j += 2) { const dx = A.path[i] - B.path[j], dy = A.path[i + 1] - B.path[j + 1], q = dx * dx + dy * dy; if (q > d) d = q; }
+    far[f] = d ? Math.sqrt(d) : 0;
+    if (parted < 0 && (d || A.drawn[f] !== B.drawn[f] || A.points[f] !== B.points[f])) parted = f;
+    if (seen < 0 && far[f] > AWAY) seen = f;
+  }
+  return { far, parted, seen };
+}
+function firstAway(A, B) {            // only the first frame in which a moth is elsewhere, or −1: step 9 asks this very often
+  const n = Math.min(A.n, B.n), P = A.path, Q = B.path; for (let i = 0; i < P.length; i += 2) { const dx = P[i] - Q[i], dy = P[i + 1] - Q[i + 1]; if (dx * dx + dy * dy > AWAY * AWAY) return Math.floor(i / 2 / n); }
+  return -1;
+}
+// The seed's number and the place where the lamp starts: exact to a thousandth of a cm, and rounded down as a recording stores it.
+const startOf = seed => { const s = hashString("start|" + seed); return [60000 + Math.floor(at(s, 0) / BIG * 540000), 50000 + Math.floor(at(s, 1) / BIG * 140000)]; };
+const roundTo = (v, step) => Math.floor(v / step) * step / 1000;     // v and step in thousandths of a cm
+const FINE = [10000, 1000, 100, 10];
+
+// Step 9: the same eight changes over many nights.
+const NIGHTS = 24;
+const setName = (seed, k) => (k ? seed.slice(0, 36) + "-" + k : seed);
+const CASES = ["flash", "flashOwn", "split", "fast", "right", "list", "exact", "stored"];
+function manyNights(seed, walk, own, moths, extra, fast, fine) {
+  const buf = Array.from({ length: 4 }, () => new Float32Array((FRAMES + 1) * moths * 2)), out = Object.fromEntries(CASES.map(c => [c, []]));
+  for (let i = 0; i < NIGHTS; i++) {
+    const name = setName(seed, i), S = hashString("night|" + name), [sx, sy] = startOf(name), x = roundTo(sx, 1000), y = roundTo(sy, 1000), input = hands(name, walk, own, x, y);
+    const o = { S, input, x, y, moths }, note = (c, A, B) => { const late = []; for (let g = 1; g <= 10; g++) late.push(noticed(A, B, g)); out[c].push({ seen: firstAway(A, B), late }); };
+    const A = play({ ...o, path: buf[0] }), O = play({ ...o, own: 1, path: buf[1] }), f = { x: roundTo(sx, FINE[fine]), y: roundTo(sy, FINE[fine]) };
+    note("flash", A, play({ ...o, extra, path: buf[2] })); note("flashOwn", O, play({ ...o, own: 1, extra, path: buf[2] })); note("split", A, O);
+    note("fast", O, play({ ...o, own: 1, fast, path: buf[2] })); note("right", O, play({ ...o, own: 1, right: 1, path: buf[2] })); note("list", O, play({ ...o, own: 1, right: 1, list: 1, path: buf[2] }));
+    const R = play({ ...o, ...f, own: 1, path: buf[2] });
+    note("exact", play({ ...o, own: 1, x: sx / 1000, y: sy / 1000, path: buf[3] }), R); note("stored", play({ ...o, ...f, own: 1, path: buf[3] }), R);
+  }
+  return out;
+}
+const average = l => l.reduce((a, b) => a + b, 0) / Math.max(1, l.length);
+// @end
+
+// ---------------------------------------------------------------------------
+// State and the derived nights
+// ---------------------------------------------------------------------------
+const DEFAULTS = { seed: "still-pond", step: 0, t: -1, walk: 1, moths: 8, extra: 1, gap: 5, fast: 2, fine: 1, miss: "none", up: "flash", list: false, stored: false, inside: false };
+const state = { ...DEFAULTS, go: [], lo: 0, hi: 0, embed: false, more: false, theme: "", narrow: false };
+const Q_ = { NIGHT: 0, FILE: 1, AGAIN: 2, SPARK: 3, CHECK: 4, OWN: 5, ORDER: 6, ROUND: 7, COUNT: 8 };
+const HAS_TIME = [true, false, true, true, false, true, true, true, false];
+const cache = new Map();               // a small store, so that moving a slider doesn't play a night twice
+function kept(key, make) {
+  if (!cache.has(key)) { if (cache.size > 24) cache.clear(); const v = make(); cache.set(key, v); return v; }
+  return cache.get(key);
+}
+const goKey = go => go.map(q => q.join(",")).join(";");
+function setup(P) {
+  return kept(["setup", P.seed, P.walk, goKey(P.go)].join("|"), () => {
+    const exact = startOf(P.seed), x = roundTo(exact[0], 1000), y = roundTo(exact[1], 1000);
+    return { S: hashString("night|" + P.seed), exact, x, y, input: hands(P.seed, P.walk, P.go, x, y) };
+  });
+}
+function nightOf(P, o) {               // one whole night with everything that a picture can need
+  const G = setup(P), q = { moths: P.moths, ...o };
+  return kept(["night", P.seed, P.walk, goKey(P.go), JSON.stringify(q)].join("|"), () => {
+    let input = G.input; const S = q.seed ? hashString("another night|" + P.seed) : G.S;
+    if (q.drop != null) input = input.filter((e, i) => i !== q.drop);
+    return Object.assign(play({ S, input, x: G.x, y: G.y, log: true, ...q }), { input });
+  });
+}
+const pairOf = (A, B, key) => kept("pair|" + key, () => compare(A, B));
+const EVENT = 7, SEED = 4, PLACE = 4, EACH = 4;      // bytes: a stored event (frame 4, kind 1, value 2), the seed, a place, and a place again in the long list
+const toFrame = t => Math.round(t * FPS / 10), toTenths = f => clamp(Math.round(f * 10 / FPS), 0, SECONDS * 10);
+function derive(P, t) {
+  const s = P.step, G = setup(P), D = { s, G }, id = [P.seed, P.walk, goKey(P.go), P.moths].join("|");
+  let auto = 120, from = 0;            // the moment that a step shows by itself, and the moment from which Play starts, in tenths of a second
+  const set = (o, u, key) => { D.A = nightOf(P, o); D.B = nightOf(P, u); D.q = pairOf(D.A, D.B, id + "|" + key); };
+  const afterFlash = () => { const f = D.A.flashes[0]; if (f) { auto = toTenths(f.f + 150); from = Math.max(0, toTenths(f.f - 120)); } };
+  if (s === Q_.NIGHT) { D.A = D.B = nightOf(P, {}); if (D.A.flashes[0]) auto = toTenths(D.A.flashes[0].f + 14); }
+  if (s === Q_.FILE) { D.A = nightOf(P, {}); D.keys = G.input.length; D.bytes = SEED + PLACE + D.keys * EVENT; D.long = FRAMES * (P.moths + 1) * EACH; }
+  if (s === Q_.AGAIN) {
+    D.drop = G.input.length ? Math.min(3, G.input.length - 1) : null;
+    set({}, P.miss === "seed" ? { seed: 1 } : P.miss === "key" && D.drop != null ? { drop: D.drop } : {}, "again" + P.miss); afterFlash(); from = 0;
+  }
+  if (s === Q_.SPARK) { set({}, { extra: P.extra }, "spark" + P.extra); afterFlash(); }
+  if (s === Q_.CHECK) {
+    D.tracks = [["flash", { extra: P.extra }], ["fast", { fast: 1 + P.fast / 100 }]].map(([kind, u]) => {
+      const A = nightOf(P, {}), B = nightOf(P, u), q = pairOf(A, B, id + "|check" + JSON.stringify(u)), list = [];
+      for (let f = P.gap * FPS; f <= FRAMES; f += P.gap * FPS) list.push({ f, a: A.check[f], b: B.check[f], same: A.check[f] === B.check[f], far: q.far[f] });
+      return { kind, A, B, q, list, note: noticed(A, B, P.gap), blind: list.filter(c => c.same && c.far > AWAY).length };
+    });
+  }
+  if (s === Q_.OWN) {
+    if (P.up === "split") set({}, { own: 1 }, "split"); else set({ own: 1 }, { own: 1, ...(P.up === "flash" ? { extra: P.extra } : P.up === "fast" ? { fast: 1 + P.fast / 100 } : { moths: P.moths + 1 }) }, "own" + P.up + P.extra + "," + P.fast);
+    afterFlash();
+  }
+  if (s === Q_.ORDER) {
+    set({ own: 1, list: +P.list }, { own: 1, right: 1, list: +P.list }, "order" + P.list); auto = 0;
+    D.draws = Array.from({ length: P.moths }, (_, m) => [at(G.S, m * 5) / BIG, at(G.S, m * 5 + 1) / BIG]);
+    D.m = D.draws.reduce((b, q, m) => { const d = q => Math.abs(q[0] - q[1]); return d(q) > d(D.draws[b]) + 1e-12 ? m : b; }, 0);      // the example: the moth with the two most different draws
+  }
+  if (s === Q_.ROUND) {
+    const step = FINE[P.fine], low = { x: roundTo(G.exact[0], step), y: roundTo(G.exact[1], step), own: 1 }, high = { x: G.exact[0] / 1000, y: G.exact[1] / 1000, own: 1 };
+    D.low = low; D.high = high; D.off = Math.hypot(high.x - low.x, high.y - low.y); set(P.stored ? low : high, low, "round" + P.stored + P.fine);
+    const seen = D.q.seen; if (seen >= 0) { auto = toTenths(seen + 60); from = Math.max(0, toTenths(seen - 180)); } else afterFlash();
+  }
+  if (s === Q_.COUNT) {
+    D.T = kept(["many", id, P.extra, P.fast, P.fine].join("|"), () => manyNights(P.seed, P.walk, P.go, P.moths, P.extra, 1 + P.fast / 100, P.fine));
+    D.rows = CASES.map(c => { const l = D.T[c], seen = l.map(q => q.seen), hit = seen.filter(v => v >= 0), late = l.map(q => q.late[P.gap - 1]).filter(v => v > 0); return { c, seen, late, n: hit.length, mean: average(hit), meanLate: average(late) }; });
+    D.of = Object.fromEntries(D.rows.map(r => [r.c, r]));
+  }
+  D.auto = auto; D.from = from; D.t = t != null ? t : P.t >= 0 ? P.t : auto; D.f = toFrame(D.t);
+  if (D.q) { D.n = Math.min(D.A.n, D.B.n); D.off_ = elsewhere(D.A, D.B, D.f); D.note = noticed(D.A, D.B, P.gap); D.first = D.A.flashes[0] || null; }
+  return D;
+}
+
+// ---------------------------------------------------------------------------
+// Drawing. Text is drawn at its real size, so a narrow page gets a narrower, taller picture instead of a scaled-down one.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f4f1ea", ink: "#1f2328", muted: "#565e69", line: "#cdc6b7", plate: "#fffdf8", edge: "#b5ad9c", accent: "#2b6cb0", bad: "#a8321f", badBg: "#f8dcd4", good: "#23713f", goodBg: "#d5ecda", away: "#b4532a",
+    sparks: "#fbdc9f", sparksEdge: "#b57a12", turn: "#cde1f6", turnEdge: "#4d81b8", frame: "#e6e1d6", frameInk: "#7b7566",
+    night: "#2f4756", night2: "#3a5563", bush: "#41665a", bush2: "#4c7566", stone: "#577080", pond: "#2a607f", glow: "255,214,130" },
+  dark: { bg: "#17191d", ink: "#e8ebee", muted: "#a9b1bb", line: "#3f454e", plate: "#1f2329", edge: "#626b78", accent: "#6fa8f0", bad: "#ff9a85", badBg: "#54281f", good: "#74cc92", goodBg: "#23442f", away: "#ff9f6b",
+    sparks: "#6b4d16", sparksEdge: "#dba44a", turn: "#29486a", turnEdge: "#7fb0e6", frame: "#31363e", frameInk: "#a7a08f",
+    night: "#101c27", night2: "#162633", bush: "#1b3631", bush2: "#23453d", stone: "#2a3b48", pond: "#143a52", glow: "255,196,102" },
+};
+const MOTH = "#fbf3dc", MOTH_EDGE = "#5a4a2e", RING = "#a9d8ff", SPARK = "#ffb84d", LAMP = "#ffd873";      // on the night, the same in both themes
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+let labels = null;                     // filled only while a test looks for labels that touch
+let hits = [];                         // the places in the picture that can be clicked
+function setFont(ctx, size, bold, mono) { ctx.font = (bold ? "600 " : "") + size + "px " + (mono ? MONO : SANS); }
+function T(ctx, s, x, y, o) {
+  let size = o.size || 12;
+  setFont(ctx, size, o.bold, o.mono);
+  if (o.max) { while (size > 10 && ctx.measureText(s).width > o.max) setFont(ctx, size -= 0.5, o.bold, o.mono); while (s.length > 2 && ctx.measureText(s).width > o.max) s = s.replace(/…$/, "").slice(0, -1) + "…"; }
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  if (o.halo) { ctx.save(); ctx.strokeStyle = o.halo; ctx.lineWidth = 4; ctx.lineJoin = "round"; ctx.strokeText(s, x, y); ctx.restore(); }
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  const w = ctx.measureText(s).width;
+  if (labels) { const q = x - (o.align === "center" ? w / 2 : o.align === "right" ? w : 0); labels.push({ s, x0: q, y0: y - size * 0.5, x1: q + w, y1: y + size * 0.5 }); }
+  return w;
+}
+function wide(ctx, s, size, bold) { setFont(ctx, size, bold); return ctx.measureText(s).width; }
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function trace(ctx, pts, colour, width, dash) {
+  if (pts.length < 2) return;
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.lineJoin = "round"; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); ctx.restore();
+}
+function box(ctx, x, y, w, h, fill, stroke, width, r, dash) {
+  ctx.save(); ctx.beginPath(); if (r) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash); ctx.stroke(); }
+  ctx.restore();
+}
+function circle(ctx, x, y, r, fill, stroke, width, dash) { ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1.5; if (dash) ctx.setLineDash(dash); ctx.stroke(); } ctx.restore(); }
+const num = v => v.toLocaleString("en");
+const plural = (n, word, many) => num(n) + " " + (n === 1 ? word : many || word + "s");
+const listOf = a => (a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]);
+const sec = f => (f / FPS).toFixed(1) + "\u00a0s", secs = f => (f % FPS ? (f / FPS).toFixed(1) : String(f / FPS)) + "\u00a0s";
+const cm = d => (d === 0 ? "0\u00a0cm" : d < 0.01 ? "less than 0.01\u00a0cm" : d < 0.995 ? String(+d.toPrecision(1)) + "\u00a0cm" : d < 9.95 ? String(+d.toFixed(1)) + "\u00a0cm" : num(Math.round(d)) + "\u00a0cm");
+const two = v => String(Math.floor(v * 100)).padStart(2, "0");          // a random number is shown by its first two digits
+const COUNT = ["no", "one", "two", "three", "four", "five", "six"], more = P => COUNT[P.extra] + (P.extra === 1 ? " number more" : " numbers more"), upper = s => s.charAt(0).toUpperCase() + s.slice(1), every = P => (P.gap === 1 ? "every second" : "every " + P.gap + "\u00a0s");
+const mothName = m => "moth " + (m + 1);
+const title = (ctx, pal, s, x, y, o) => T(ctx, s, x, y, { size: 12.5, bold: true, color: pal.ink, ...(o || {}) });
+const small = (ctx, pal, s, x, y, o) => T(ctx, s, x, y, { size: 11.5, color: pal.muted, ...(o || {}) });
+
+// ---- the garden -----------------------------------------------------------
+function moth(ctx, x, y, r, angle, beat, alpha) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(angle); ctx.globalAlpha = alpha == null ? 1 : alpha;
+  const open = 0.55 + 0.45 * Math.abs(beat); ctx.fillStyle = MOTH; ctx.strokeStyle = MOTH_EDGE; ctx.lineWidth = Math.max(0.7, r * 0.11);
+  for (const side of [-1, 1]) for (const [back, len, fat] of [[-0.42, 0.62, 0.42], [0.12, 0.92, 0.5]]) { ctx.beginPath(); ctx.ellipse(back * r, side * r * len * 0.62 * open, r * fat, r * len * 0.62 * open, side * -0.25, 0, 7); ctx.fill(); ctx.stroke(); }
+  ctx.fillStyle = MOTH_EDGE; ctx.beginPath(); ctx.ellipse(0, 0, r * 0.62, r * 0.17, 0, 0, 7); ctx.fill(); ctx.restore();
+}
+function lampIcon(ctx, x, y, r, ghost) {
+  ctx.save(); ctx.translate(x, y);
+  if (ghost) { ctx.globalAlpha = 0.9; ctx.setLineDash([3, 2]); }
+  ctx.strokeStyle = ghost ? RING : "#3a2c14"; ctx.lineWidth = Math.max(1, r * 0.16); ctx.beginPath(); ctx.arc(0, -r * 0.85, r * 0.5, Math.PI, 0); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(-r * 0.62, -r * 0.85, r * 1.24, r * 1.8, r * 0.28); if (!ghost) { ctx.fillStyle = LAMP; ctx.fill(); } ctx.stroke();
+  if (!ghost) { ctx.fillStyle = "#e07b1c"; ctx.beginPath(); ctx.ellipse(0, r * 0.15, r * 0.2, r * 0.42, 0, 0, 7); ctx.fill(); }
+  ctx.restore();
+}
+function sparksOf(ctx, F, k, ox, oy, f) {      // four sparks from twelve numbers; numbers after the twelfth only change the glow
+  const life = 45, a = (f - F.f) / life; if (a < 0 || a >= 1) return;
+  const x = ox + F.x * k, y = oy + F.y * k, v = i => at(F.S, F.from + i) / BIG;
+  ctx.save(); ctx.lineCap = "round"; ctx.globalAlpha = Math.min(1, 1.6 * (1 - a));
+  let glow = 0.5; for (let i = FLASH; i < F.n; i++) glow += (v(i) - 0.5) * 0.5; circle(ctx, x, y, (10 + 16 * a) * Math.max(k, 0.75), "rgba(255,190,90," + (clamp(glow, 0.15, 0.85) * 0.5 * (1 - a)).toFixed(3) + ")");
+  for (let i = 0; i < 4; i++) {
+    const dir = v(i * 3) * 2 * PI, reach = 20 + v(i * 3 + 1) * 34, size = 1.4 + v(i * 3 + 2) * 1.6, go = b => 1 - (1 - b) * (1 - b), p = b => [x + Math.cos(dir) * reach * go(b) * k, y + (Math.sin(dir) * reach * go(b) + 16 * b * b) * k];
+    const [x1, y1] = p(a), [x0, y0] = p(Math.max(0, a - 0.14)); seg(ctx, x0, y0, x1, y1, SPARK, size); circle(ctx, x1, y1, size * 0.75, "#fff1c4");
+  }
+  ctx.restore();
+}
+const angleAt = (N, m, f) => { const g = Math.max(1, f), i = (g * N.n + m) * 2, j = ((g - 1) * N.n + m) * 2; return Math.atan2(N.path[i + 1] - N.path[j + 1], N.path[i] - N.path[j]); };
+// o: rings (compare with the recording), star (a moth to follow, with its path since frame `since`), stops, reach, r
+function gardenView(ctx, pal, x, y, w, D, P, o) {
+  const k = w / GW, h = GH * k, A = D.A, B = D.B || D.A, f = D.f, r = o.r || (w < 420 ? 5.4 : 7), at_ = (N, m, g) => { const i = (g * N.n + m) * 2; return [x + N.path[i] * k, y + N.path[i + 1] * k]; };
+  ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, 8); ctx.clip();
+  box(ctx, x, y, w, h, pal.night);
+  // Beds, stones and a pond. Their places come from a row of their own, so they never touch the night.
+  const s = hashString("beds|" + P.seed); let n = 0; const u = () => at(s, n++) / BIG;
+  ctx.fillStyle = pal.night2; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.ellipse(x + u() * w, y + u() * h, (50 + u() * 90) * k, (22 + u() * 30) * k, 0, 0, 7); ctx.fill(); }
+  const px = x + (120 + u() * 420) * k, py = y + (70 + u() * 100) * k; ctx.fillStyle = pal.pond; ctx.beginPath(); ctx.ellipse(px, py, 58 * k, 30 * k, 0, 0, 7); ctx.fill(); ctx.strokeStyle = pal.stone; ctx.lineWidth = 3 * k; ctx.stroke();
+  const phase = u() * 6; for (let i = 0; i < 16; i++) { ctx.fillStyle = pal.stone; ctx.beginPath(); ctx.ellipse(x + (20 + i * 42) * k, y + (120 + 62 * Math.sin(i * 0.55 + phase)) * k, 11 * k, 7 * k, 0.2, 0, 7); ctx.fill(); }
+  for (let i = 0; i < 26; i++) { const top = i % 2, bx = x + (i * 26 + u() * 14) * k, by = top ? y + u() * 8 * k : y + h - u() * 8 * k, q = (11 + u() * 11) * k; ctx.fillStyle = u() < 0.5 ? pal.bush : pal.bush2; ctx.beginPath(); ctx.arc(bx, by, q, 0, 7); ctx.fill(); }
+  const lx = x + B.lamp[f * 2] * k, ly = y + B.lamp[f * 2 + 1] * k, ax = x + A.lamp[f * 2] * k, ay = y + A.lamp[f * 2 + 1] * k;
+  const g = ctx.createRadialGradient(lx, ly, 2, lx, ly, REACH * k * 1.25); g.addColorStop(0, "rgba(" + pal.glow + ",.85)"); g.addColorStop(0.45, "rgba(" + pal.glow + ",.32)"); g.addColorStop(1, "rgba(" + pal.glow + ",0)");
+  ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+  if (P.inside) circle(ctx, lx, ly, REACH * k, null, "rgba(255,240,200,.75)", 1, [4, 4]);
+  if (o.stops) P.go.forEach((q, i) => { const sx = x + q[0] * k, sy = y + q[1] * k; circle(ctx, sx, sy, w < 420 ? 7 : 9, "rgba(10,16,22,.72)", LAMP, 1.4); T(ctx, String(i + 1), sx, sy + 0.5, { size: w < 420 ? 10 : 11, bold: true, color: "#fff4d6", align: "center" }); });
+  const trail = (N, m, a, colour, width, dash) => { const p = []; for (let j = Math.max(0, a); j <= f; j += 2) p.push(at_(N, m, j)); p.push(at_(N, m, f)); trace(ctx, p, colour, width, dash); };
+  for (let m = 0; m < B.n; m++) trail(B, m, f - (P.inside ? 150 : 45), "rgba(251,243,220,.38)", 1);
+  if (o.star != null) { trail(A, o.star, o.since, RING, 1.6, [4, 3]); trail(B, o.star, o.since, MOTH, 1.8); }
+  if (o.rings) {
+    if (Math.hypot(ax - lx, ay - ly) > 3) lampIcon(ctx, ax, ay, r * 1.15, true);
+    for (let m = 0; m < D.n; m++) { const [x0, y0] = at_(A, m, f), [x1, y1] = at_(B, m, f), d = Math.hypot(x1 - x0, y1 - y0); if (d > r * 1.35 + 3) { const q = (r * 1.35) / d; seg(ctx, x0 + (x1 - x0) * q, y0 + (y1 - y0) * q, x1, y1, "rgba(169,216,255,.8)", 1.1, [2, 3]); } circle(ctx, x0, y0, r * 1.35, null, RING, 1.5); }
+  }
+  lampIcon(ctx, lx, ly, r * 1.15);
+  for (const F of B.flashes) sparksOf(ctx, F, k, x, y, f);
+  for (let m = 0; m < B.n; m++) { const [mx, my] = at_(B, m, f); moth(ctx, mx, my, r, angleAt(B, m, f), Math.sin((f + m * 7) * 0.45)); if (m >= D.n && o.rings) circle(ctx, mx, my, r * 1.45, null, SPARK, 1.4, [2, 2]); }
+  if (o.star != null) {
+    const s_ = mothName(o.star), [mx, my] = at_(B, o.star, f), w_ = wide(ctx, s_, 11.5, true), tx = clamp(mx, x + w_ / 2 + 5, x + w - w_ / 2 - 5), ty = my - r - 10 < y + 8 ? my + r + 11 : my - r - 10;
+    box(ctx, tx - w_ / 2 - 4, ty - 8, w_ + 8, 16, "rgba(8,14,20,.78)", null, 0, 4); T(ctx, s_, tx, ty + 0.5, { size: 11.5, bold: true, color: "#fff4d6", align: "center" });
+  }
+  ctx.restore();
+  return y + h;
+}
+// One line of marks with their meaning. Items: [width of the mark, draw(ctx, x, cy), text]
+function keyRow(ctx, pal, x, y, w, items) {
+  let q = x, cy = y + 9;
+  for (const [mw, draw_, text] of items) { const tw = wide(ctx, text, 11.5); if (q > x && q + mw + 5 + tw > x + w) { q = x; cy += 17; } draw_(ctx, q, cy); small(ctx, pal, text, q + mw + 5, cy + 0.5); q += mw + 5 + tw + 14; }
+  return cy + 9;
+}
+const chip = (pal, cx, cy, w) => box(cx, cy[0], cy[1] - 8, w, 16, pal.night, null, 0, 4);
+const MARKS = pal => ({
+  moth: [20, (c, x, y) => { chip(pal, c, [x, y], 20); moth(c, x + 10, y, 6, -0.6, 1); }, "a moth"],
+  now: [20, (c, x, y) => { chip(pal, c, [x, y], 20); moth(c, x + 10, y, 6, -0.6, 1); }, "a moth, played back"],
+  ring: [20, (c, x, y) => { chip(pal, c, [x, y], 20); circle(c, x + 10, y, 6, null, RING, 1.5); }, "its recorded place"],
+  sparks: [20, (c, x, y) => { chip(pal, c, [x, y], 20); star(c, x + 10, y, 6); }, "a touch, with a flash of sparks"],
+  nowPath: [36, (c, x, y) => { chip(pal, c, [x, y], 36); seg(c, x + 4, y, x + 20, y, MOTH, 1.8); moth(c, x + 26, y, 6, -0.6, 1); }, "a moth now"],
+  ringPath: [36, (c, x, y) => { chip(pal, c, [x, y], 36); seg(c, x + 4, y, x + 19, y, RING, 1.6, [4, 3]); circle(c, x + 26, y, 6, null, RING, 1.5); }, "in the recording"],
+  off: [22, (c, x, y) => { chip(pal, c, [x, y], 22); seg(c, x + 2, y, x + 20, y, RING, 1.2, [2, 3]); }, "how far it is off"],
+  take: [16, (c, x, y) => box(c, x, y - 7, 16, 14, pal.sparks, pal.sparksEdge, 1, 3), "sparks"],
+  turn: [16, (c, x, y) => box(c, x, y - 7, 16, 14, pal.turn, pal.turnEdge, 1, 3), "a moth"],
+  frame: [16, (c, x, y) => { box(c, x, y - 7, 16, 14, pal.frame, null, 0, 3); circle(c, x + 8, y, 2.6, null, pal.frameInk, 1.3); }, "one number each frame, for step 5"],
+  added: [20, (c, x, y) => { chip(pal, c, [x, y], 20); circle(c, x + 10, y, 6, null, SPARK, 1.4, [2, 2]); }, "the added moth"],
+  ghost: [20, (c, x, y) => { chip(pal, c, [x, y], 20); lampIcon(c, x + 10, y + 1, 6, true); }, "the lamp in the recording"],
+});
+function star(ctx, x, y, r) { ctx.save(); ctx.strokeStyle = SPARK; ctx.lineWidth = 1.7; ctx.lineCap = "round"; for (let i = 0; i < 4; i++) { const a = i * Math.PI / 4 + 0.2; ctx.beginPath(); ctx.moveTo(x - Math.cos(a) * r, y - Math.sin(a) * r); ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); ctx.stroke(); } ctx.restore(); }
+function spark(ctx, pal, x, y, r) { ctx.save(); ctx.strokeStyle = pal.sparksEdge; ctx.lineWidth = 1.6; ctx.lineCap = "round"; for (let i = 0; i < 3; i++) { const a = i * Math.PI / 3 + 0.3; ctx.beginPath(); ctx.moveTo(x - Math.cos(a) * r, y - Math.sin(a) * r); ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); ctx.stroke(); } ctx.restore(); }
+
+// ---- the time of the night, from left to right ----------------------------
+function axis(ctx, pal, x, y, w, last) {
+  seg(ctx, x, y + 0.5, x + w, y + 0.5, pal.edge, 1);
+  for (let s = 0; s <= SECONDS; s += w < 230 ? 10 : 5) { const q = x + w * s / SECONDS; seg(ctx, q, y, q, y + 4, pal.edge, 1); small(ctx, pal, s === SECONDS ? s + " s" : String(s), Math.min(q, last || 1e9), y + 11, { size: 11, align: s === SECONDS ? "right" : "center" }); }
+  return y + 18;
+}
+const cursor = (ctx, pal, x, y0, y1) => { seg(ctx, x, y0, x, y1, pal.ink, 1.4); ctx.save(); ctx.fillStyle = pal.ink; ctx.beginPath(); ctx.moveTo(x - 4.5, y0 - 5); ctx.lineTo(x + 4.5, y0 - 5); ctx.lineTo(x, y0 + 1); ctx.fill(); ctx.restore(); };
+const timeHit = (x, y, w, h) => hits.push({ x: x - 4, y, w: w + 8, h, go: (px) => { state.t = clamp(Math.round((px - x) / w * SECONDS * 10), 0, SECONDS * 10); update(); } });
+// How far the moth that is farthest off is from its ring. The scale is bent, so that small distances can be seen, too.
+const bend = d => Math.log10(1 + 10 * d) / Math.log10(1 + 10 * 700);
+function curve(ctx, pal, x, y, w, h, far, o) {
+  box(ctx, x, y, w, h, pal.plate, pal.line, 1);
+  const up = d => y + h - bend(d) * (h - 3);
+  for (const d of h > 60 ? [1, 10, 100] : [10]) { seg(ctx, x, up(d), x + w, up(d), pal.line, 1, d === AWAY ? null : [2, 3]); small(ctx, pal, d + " cm", x - 5, up(d) + 0.5, { size: 11, align: "right" }); }
+  ctx.save(); ctx.beginPath(); ctx.moveTo(x, y + h); for (let f = 0; f <= FRAMES; f += 3) ctx.lineTo(x + w * f / FRAMES, up(far[f])); ctx.lineTo(x + w, y + h); ctx.fillStyle = pal.away; ctx.globalAlpha = 0.22; ctx.fill(); ctx.restore();
+  const p = []; for (let f = 0; f <= FRAMES; f += 3) p.push([x + w * f / FRAMES, Math.min(up(far[f]), y + h - 1)]); trace(ctx, p, pal.away, 1.8);
+  if (o && o.f != null) cursor(ctx, pal, x + w * o.f / FRAMES, y, y + h);
+}
+
+// ---- the row of random numbers, and who takes which -----------------------
+const ownerAt = (log, i) => { let a = 0, b = log.length - 1; while (a <= b) { const m = (a + b) >> 1, q = log[m]; if (i < q.from) b = m - 1; else if (i >= q.from + q.n) a = m + 1; else return q; } return null; };
+function firstChange(La, Lb) { const end = La[La.length - 1].from; for (let i = 0; i < end; i++) { const a = ownerAt(La, i), b = ownerAt(Lb, i); if (!a || !b || a.who !== b.who) return i; } return -1; }
+function lane(ctx, pal, x, y, cw, from, n, log, h) {
+  for (let i = from; i < from + n;) {
+    const q = ownerAt(log, i); if (!q) { i++; continue; }
+    const a = Math.max(from, q.from), b = Math.min(from + n, q.from + q.n), x0 = x + (a - from) * cw, w = (b - a) * cw; i = b;
+    if (q.who === FRAME) { box(ctx, x0 + 1.5, y + 1, w - 3, h - 2, pal.frame, null, 0, 3); circle(ctx, x0 + w / 2, y + h / 2, 2.6, null, pal.frameInk, 1.3); continue; }
+    const sparks_ = q.who === SPARKS; box(ctx, x0 + 1.5, y + 1, w - 3, h - 2, sparks_ ? pal.sparks : pal.turn, sparks_ ? pal.sparksEdge : pal.turnEdge, 1, 3);
+    const s = sparks_ ? (w > 110 ? "sparks take " + q.n : w > 44 ? "sparks" : "") : w > 40 ? mothName(q.who) + (q.n === 5 && w > 90 ? " starts" : "") : w > 18 ? String(q.who + 1) : "";
+    if (s) T(ctx, s, x0 + w / 2, y + h / 2 + 0.5, { size: 11, bold: sparks_, color: pal.ink, align: "center", max: w - 5 });
+  }
+}
+function rowView(ctx, pal, x, y, w, o) {     // o: S, La, Lb (null: this row isn't there), from, head
+  const n_ = w < 420, lab = n_ ? 56 : 80, cw = 22, n = Math.floor((w - lab) / cw), h = 16, x0 = x + lab;
+  small(ctx, pal, o.head(n), x, y + 6.5, { max: w }); y += 14;
+  if (o.La && o.La.length) { small(ctx, pal, "recorded", x, y + h / 2 + 0.5); lane(ctx, pal, x0, y, cw, o.from, n, o.La, h); } else small(ctx, pal, o.none, x, y + h / 2 + 0.5, { max: w });
+  y += h;
+  for (let i = 0; i < n; i++) { box(ctx, x0 + i * cw + 0.5, y + 1.5, cw - 1, 15, pal.plate, pal.line, 1); T(ctx, two(at(o.S, o.from + i) / BIG), x0 + (i + 0.5) * cw, y + 9.5, { size: 11, color: pal.ink, align: "center" }); }
+  small(ctx, pal, n_ ? "the row" : "the numbers", x, y + 9.5); y += 18;
+  small(ctx, pal, n_ ? "now" : "played back", x, y + h / 2 + 0.5); if (o.Lb.length) lane(ctx, pal, x0, y, cw, o.from, n, o.Lb, h); else small(ctx, pal, "no sparks fly in this playback", x0 + 3, y + h / 2 + 0.5, { max: w - lab });
+  return y + h;
+}
+const leadOf = w => (w < 420 ? 5 : 13);
+
+// ---- the steps ------------------------------------------------------------
+const frameOf = L => { const x = L.pad, w = L.width - 2 * L.pad; return { x, w, n_: L.narrow, y: L.top }; };
+const ARROWS = ["← left", "→ right", "↑ up", "↓ down"];
+function lanesOfKeys(ctx, pal, x, y, w, lab, h, input, missing) {
+  const x0 = x + lab, w0 = w - lab;
+  for (let k = 0; k < 4; k++) {
+    small(ctx, pal, ARROWS[k], x, y + h / 2 + 0.5); box(ctx, x0, y + 1, w0, h - 2, pal.plate, pal.line, 1);
+    let on = 0; for (const e of [...input, { f: FRAMES, k, on: 0 }]) if (e.k === k) { if (on) box(ctx, x0 + w0 * on / FRAMES, y + 2, Math.max(1.5, w0 * (e.f - on) / FRAMES), h - 4, pal.accent, null, 0, 2); on = e.on ? e.f : 0; }
+    y += h;
+  }
+  return y;
+}
+function drawNight(ctx, pal, D, P, L) {
+  const { x, w, n_ } = frameOf(L); let y = gardenView(ctx, pal, x, L.top, w, D, P, { stops: true });
+  hits.push({ x, y: L.top, w, h: y - L.top, go: (px, py) => tapGarden((px - x) * GW / w, (py - L.top) * GW / w) });
+  y = keyRow(ctx, pal, x, y + 3, w, [MARKS(pal).moth, MARKS(pal).sparks]) + 2;
+  const lab = n_ ? 68 : 84, x0 = x + lab, w0 = w - lab, y0 = y + 5; y = lanesOfKeys(ctx, pal, x, y0, w, lab, 16, D.G.input) + 3;
+  small(ctx, pal, "moths turn", x, y + 8.5); box(ctx, x0, y + 1, w0, 15, pal.plate, pal.line, 1);
+  for (const q of D.A.log) if (q.who >= 0 && !q.touch) { const c = x0 + w0 * q.f / FRAMES; seg(ctx, c, y + 3, c, y + 14, pal.turnEdge, 0.7); } y += 17;
+  small(ctx, pal, "sparks", x, y + 8.5); box(ctx, x0, y + 1, w0, 15, pal.plate, pal.line, 1);
+  for (const q of D.A.flashes) spark(ctx, pal, x0 + w0 * q.f / FRAMES, y + 8.5, 5); y += 18;
+  cursor(ctx, pal, x0 + w0 * D.f / FRAMES, y0, y - 1); timeHit(x0, y0, w0, y - y0 + 18);
+  return axis(ctx, pal, x0, y, w0);
+}
+function drawFile(ctx, pal, D, P, L) {
+  const { x, w, n_ } = frameOf(L); let y = L.top + 2; const lab = n_ ? 62 : 84, x0 = x + lab, w0 = w - lab, m = D.G.input;
+  title(ctx, pal, "What the recording holds", x, y + 7); y += 22;
+  const cards = [["the seed", num(D.G.S), SEED], ["the lamp starts at", D.G.x + " / " + D.G.y + " cm", PLACE], [n_ ? "key changes" : "changes of a key, each with its frame", String(D.keys), D.keys * EVENT]], cw = n_ ? [104, 126, w - 242] : [150, 170, w - 332];
+  let q = x; cards.forEach(([a, b, c], i) => { box(ctx, q, y, cw[i], 52, pal.plate, pal.line, 1, 6); small(ctx, pal, a, q + 8, y + 12, { size: 11, max: cw[i] - 12 }); title(ctx, pal, b, q + 8, y + 27, { max: cw[i] - 12 }); small(ctx, pal, plural(c, "byte"), q + 8, y + 42, { size: 11 }); q += cw[i] + 6; });
+  y += 66; const y0 = y; y = lanesOfKeys(ctx, pal, x, y, w, lab, n_ ? 17 : 21, m);
+  for (const e of m) { const c = x0 + w0 * e.f / FRAMES; seg(ctx, c, y0, c, y + 3, pal.ink, 1); } y = axis(ctx, pal, x0, y + 4, w0) + 2;
+  small(ctx, pal, "Each upright line is a change: a key goes down or comes up.", x, y + 6, { max: w }); y += n_ ? 24 : 32;
+  // The same bytes, drawn to scale
+  const per = 32, cell = 5, cols = Math.floor(w / cell); title(ctx, pal, "To scale: one small square is " + per + " bytes", x, y + 7); y += n_ ? 20 : 24;
+  const block = (bytes, fill) => { const k = Math.max(1, Math.ceil(bytes / per)); ctx.fillStyle = fill; for (let i = 0; i < k; i++) ctx.fillRect(x + (i % cols) * cell, y + Math.floor(i / cols) * cell, cell - 1, cell - 1); return Math.ceil(k / cols) * cell; };
+  small(ctx, pal, "the recording: " + num(D.bytes) + " bytes", x + Math.ceil(D.bytes / per) * cell + 8, y + 2.5, { color: pal.ink }); y += block(D.bytes, pal.accent) + (n_ ? 10 : 14);
+  small(ctx, pal, "every place of the lamp and " + plural(P.moths, "moth") + " in " + num(FRAMES) + " frames: " + num(D.long) + " bytes", x, y + 6, { color: pal.ink, max: w }); y += 17;
+  return y + block(D.long, pal.away);
+}
+const tableAt = (ctx, pal, x, y, cols, rows) => { rows.forEach((r, i) => { r.forEach((s, k) => (i && k ? T(ctx, s, x + cols[k], y + 7 + i * 16, { size: 11.5, color: pal.ink }) : small(ctx, pal, s, x + cols[k], y + 7 + i * 16))); }); return y + rows.length * 16; };
+function drawAgain(ctx, pal, D, P, L) {
+  const { x, w, n_ } = frameOf(L); let y = gardenView(ctx, pal, x, L.top, w, D, P, { rings: true }); const M = MARKS(pal);
+  y = keyRow(ctx, pal, x, y + 3, w, [M.now, M.ring, M.off, ...(P.miss === "key" ? [M.ghost] : [])]) + 5;
+  const A = D.A, B = D.B, f = D.f, row = N => [num(f), num(N.drawn[f]), String(N.points[f]), Math.round(N.lamp[f * 2]) + " / " + Math.round(N.lamp[f * 2 + 1])];
+  y = tableAt(ctx, pal, x, y, n_ ? [0, 82, 134, 224, 268] : [0, 110, 210, 350, 440], [["", "frame", n_ ? "numbers taken" : "numbers taken", "score", "lamp at, cm"], ["recorded", ...row(A)], ["played back", ...row(B)]]) + 5;
+  const x0 = x + (n_ ? 50 : 84), w0 = w - (x0 - x); small(ctx, pal, "The moth that is farthest from its ring", x, y + 6, { max: w }); y += 16;
+  curve(ctx, pal, x0, y, w0, 40, D.q.far, { f }); timeHit(x0, y, w0, 58);
+  return axis(ctx, pal, x0, y + 40, w0);
+}
+function noFlash(ctx, pal, x, y, w) { box(ctx, x, y, w, 40, pal.plate, pal.line, 1, 6); small(ctx, pal, "No moth touches the lamp in this night, so no sparks take a number.", x + 10, y + 20, { max: w - 20, color: pal.ink }); return y + 40; }
+function drawSpark(ctx, pal, D, P, L) {
+  const { x, w, n_ } = frameOf(L), F = D.first; let y = gardenView(ctx, pal, x, L.top, w, D, P, { rings: true, ...(F && D.f >= F.f ? { star: F.m, since: F.f } : {}) }); const M = MARKS(pal);
+  y = keyRow(ctx, pal, x, y + 3, w, [M.nowPath, M.ringPath, M.off, M.frame]) + 1;
+  if (F) y = rowView(ctx, pal, x, y, w, { S: D.G.S, La: D.A.log, Lb: D.B.log, from: Math.max(0, F.from + FLASH - leadOf(w)), head: n => (n_ ? "The row of random numbers at " + sec(F.f) : "The one row of random numbers that everybody takes from, around the first flash at " + sec(F.f)) }) + 5; else y = noFlash(ctx, pal, x, y, w) + 8;
+  small(ctx, pal, "How far off the farthest moth is", x, y + 6, { max: w }); y += 14;
+  const x0 = x + (n_ ? 56 : 80), w0 = w - (x0 - x); curve(ctx, pal, x0, y, w0, 32, D.q.far, { f: D.f }); timeHit(x0, y, w0, 50);
+  for (const q of D.A.flashes.slice(0, 1)) spark(ctx, pal, x0 + w0 * q.f / FRAMES, y + 9, 5);
+  return axis(ctx, pal, x0, y + 32, w0);
+}
+const trackName = (P, k) => (k === "flash" ? "Each flash takes " + more(P) : "Moths fly " + P.fast + "% faster");
+function drawCheck(ctx, pal, D, P, L) {
+  const { x, w, n_ } = frameOf(L); let y = L.top; const x0 = x + (n_ ? 50 : 56), room = n_ ? 24 : 32, w0 = w - (x0 - x) - room, tx = f => x0 + w0 * f / FRAMES, gapPx = w0 * P.gap / SECONDS, h = n_ ? 66 : 88;
+  D.tracks.forEach((K, i) => {
+    title(ctx, pal, trackName(P, K.kind), x, y + 8, { max: n_ ? 220 : 300 });
+    const sees = K.note ? (n_ ? "differs at " : "first check that differs: ") + secs(K.note) : "no check differs"; small(ctx, pal, sees, x + w, y + 8, { align: "right", color: K.note ? pal.bad : pal.good, bold: true, max: n_ ? 130 : 320 }); y += 19;
+    const before = K.note ? K.note - P.gap * FPS : -1; if (K.note) box(ctx, tx(before), y, tx(K.note) - tx(before), h, pal.badBg);      // the stretch in which the check says they parted
+    ctx.save(); const top = y; curve(ctx, { ...pal, plate: "transparent" }, x0, y, w0, h, K.q.far, null); ctx.restore();
+    const S = K.kind === "flash" ? K.q.parted : K.q.seen, words = K.kind === "flash" ? "first flash " + sec(S) : AWAY + " cm off " + sec(S);
+    if (S >= 0) { seg(ctx, tx(S), y, tx(S), y + h, pal.ink, 1.4, [4, 3]); const ww = wide(ctx, words, 11.5, true), left = tx(S) + ww + 10 > x0 + w0; box(ctx, left ? tx(S) - ww - 9 : tx(S) + 3, y + 3, ww + 6, 15, pal.bg, null, 0, 3); T(ctx, words, left ? tx(S) - 6 : tx(S) + 6, y + 11, { size: 11.5, bold: true, color: pal.ink, align: left ? "right" : "left" }); }
+    y += h; axis(ctx, pal, x0, y, w0); y += 21;
+    small(ctx, pal, "check", x, y + 8);
+    const digits = gapPx > 41, bh = digits ? 44 : 18;
+    for (const c of K.list) {
+      const bw = Math.min(gapPx - 3, room * 2 - 2), bx = tx(c.f) - bw / 2; box(ctx, bx, y, bw, bh, c.same ? pal.goodBg : pal.badBg, c.same ? pal.good : pal.bad, c.f === K.note ? 2.4 : 1, 3);
+      const cx = bx + bw / 2, cy = y + 9; ctx.save(); ctx.strokeStyle = c.same ? pal.good : pal.bad; ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.beginPath(); if (c.same) { ctx.moveTo(cx - 4, cy); ctx.lineTo(cx - 1, cy + 3); ctx.lineTo(cx + 4, cy - 4); } else { ctx.moveTo(cx - 3.5, cy - 3.5); ctx.lineTo(cx + 3.5, cy + 3.5); ctx.moveTo(cx + 3.5, cy - 3.5); ctx.lineTo(cx - 3.5, cy + 3.5); } ctx.stroke(); ctx.restore();
+      if (digits) { T(ctx, String(c.a), cx, y + 22, { size: 11, color: pal.ink, align: "center" }); T(ctx, String(c.b), cx, y + 35, { size: 11, color: pal.ink, align: "center", bold: !c.same }); }
+    }
+    if (digits) { small(ctx, pal, "stored", x, y + 22, { size: 11 }); small(ctx, pal, n_ ? "now" : "now", x, y + 35, { size: 11 }); }
+    y += 44 + (i ? 0 : n_ ? 14 : 22);
+  });
+  const mark = (ok) => [16, (c, a, b) => { box(c, a, b - 7, 16, 14, ok ? pal.goodBg : pal.badBg, ok ? pal.good : pal.bad, 1, 3); }];
+  return keyRow(ctx, pal, x, y + (n_ ? 5 : 11), w, [[16, (c, a, b) => { c.save(); c.globalAlpha = 0.25; box(c, a, b - 1, 16, 8, pal.away); c.restore(); seg(c, a, b - 1, a + 16, b - 1, pal.away, 1.8); }, n_ ? "farthest moth" : "how far the farthest moth is off"], [16, (c, a, b) => box(c, a, b - 7, 16, 14, pal.badBg), n_ ? "last that agrees to first that differs" : "between the last check that agrees and the first that differs"]]);
+}
+function drawOwn(ctx, pal, D, P, L) {
+  const { x, w, n_ } = frameOf(L), F = D.first, M = MARKS(pal), split = P.up === "split", holds = D.q.parted < 0; const show = F && D.f >= F.f && (holds || D.off_);
+  let y = gardenView(ctx, pal, x, L.top, w, D, P, { rings: true, ...(show ? { star: F.m, since: F.f } : {}) });
+  y = keyRow(ctx, pal, x, y + 3, w, [M.nowPath, M.ringPath, M.off, ...(P.up === "moth" ? [M.added] : []), P.up === "moth" ? [...M.frame.slice(0, 2), "one each frame"] : M.frame]) + 1;
+  const La = D.A.log, Lb = D.B.log, change = firstChange(La, Lb), touch = F ? La.find(q => q.touch) : null, anchor = change >= 0 ? change : touch ? touch.from : 20;
+  y = rowView(ctx, pal, x, y, w, { S: D.G.S, La, Lb, from: Math.max(0, anchor - leadOf(w)), head: () => (split ? "The row for everybody, from which the sparks no longer take" : n_ ? "The row for the moths and the check" : "The row for the moths and the check number, " + (change >= 0 ? "where the two first differ" : F ? "around the first touch" : "near its start")) }) + 6;
+  const La2 = D.A.log2, Lb2 = D.B.log2; if (!Lb2.length && !La2.length) return noFlash(ctx, pal, x, y, w);
+  return rowView(ctx, pal, x, y, w, { S: D.B.S2, La: split ? null : La2, Lb: Lb2, from: n_ ? 5 : 0, none: split ? "The recording was made without this row." : "No sparks fly in the recorded night.", head: () => "The row for the sparks alone" + (n_ ? "" : ", from its first number") });
+}
+function drawOrder(ctx, pal, D, P, L) {
+  const { x, w, n_ } = frameOf(L); let y = gardenView(ctx, pal, x, L.top, w, D, P, { rings: true, star: D.m, since: D.f + 1 }); const M = MARKS(pal);
+  y = keyRow(ctx, pal, x, y + 3, w, [[...M.now.slice(0, 2), "a moth of build B"], [...M.ring.slice(0, 2), "the same moth in build A"], [...M.off.slice(0, 2), "belong together"]]) + 5;
+  const cw = n_ ? w : (w - 12) / 2, ch = n_ ? 100 : 122, [u, v] = D.draws[D.m];
+  [["Build A made the recording", false], ["Build B plays it back", true]].forEach(([head, right], i) => {
+    const cx = n_ ? x : x + i * (cw + 12), cy = n_ ? y + i * (ch + 6) : y; box(ctx, cx, cy, cw, ch, pal.plate, pal.line, 1, 7); title(ctx, pal, head, cx + 10, cy + 13);
+    const badge = (n, bx, by) => { circle(ctx, bx, by, 7.5, pal.turn, pal.turnEdge, 1); T(ctx, String(n), bx, by + 0.5, { size: 11, bold: true, color: pal.ink, align: "center" }); };
+    const code = (s, bx, by) => T(ctx, s, bx, by, { size: 12, mono: true, color: pal.ink }), swap = right && !P.list, a = swap ? v : u, b = swap ? u : v; let ly = cy + (n_ ? 35 : 40), q = cx + 10;
+    if (P.list) { q += code("list = ", q, ly); for (let k = 1; k <= 2; k++) { badge(k, q + 8, ly); q += 19; q += code("draw" + (k < 2 ? ", " : ";"), q, ly); } ly += n_ ? 18 : 22; code("place = ( list 1, list 2 )", cx + 10, ly); }
+    else { q += code("place = ( ", q, ly); badge(right ? 2 : 1, q + 8, ly); q += 19; q += code("draw, ", q, ly); badge(right ? 1 : 2, q + 8, ly); q += 19; code("draw )", q, ly); ly += n_ ? 18 : 22; small(ctx, pal, right ? "works out the right-hand draw first" : "works out the left-hand draw first", cx + 10, ly); }
+    ly += n_ ? 18 : 24; small(ctx, pal, mothName(D.m) + " gets " + two(u) + " and " + two(v) + "; the first says how far " + (swap ? "down:" : "across:"), cx + 10, ly, { max: cw - 16 });
+    ly += n_ ? 16 : 18; T(ctx, Math.floor(a * 100) + "% across, " + Math.floor(b * 100) + "% down", cx + 10, ly, { size: 12, bold: true, color: swap ? pal.bad : pal.ink });
+  });
+  return y + (n_ ? 2 * ch + 6 : ch);
+}
+const placeWords = (o, fine) => { const k = [0, 0, 1, 2][fine]; return o.x.toFixed(k) + " / " + o.y.toFixed(k); };
+function drawRound(ctx, pal, D, P, L) {
+  const { x, w, n_ } = frameOf(L); let y = gardenView(ctx, pal, x, L.top, w, D, P, { rings: true }); const M = MARKS(pal), step = FINE[P.fine] / 1000;
+  y = keyRow(ctx, pal, x, y + 3, w, [M.now, M.ring, M.off]) + 5;
+  const iw = n_ ? 116 : 190, ih = 94, cell = n_ ? 44 : 52;       // the start of the lamp under a magnifying glass
+  small(ctx, pal, n_ ? "The start, enlarged" : "The lamp’s start, enlarged", x, y + 6, { max: iw }); const top = y + 15; box(ctx, x, top, iw, ih, pal.plate, pal.line, 1, 6);
+  ctx.save(); ctx.beginPath(); ctx.roundRect(x, top, iw, ih, 6); ctx.clip(); const gx = x + (n_ ? 36 : 62), gy = top + 26; for (let k = -3; k < 5; k++) { seg(ctx, gx + k * cell, top, gx + k * cell, top + ih, pal.line, 1); seg(ctx, x, gy + k * cell, x + iw, gy + k * cell, pal.line, 1); }
+  const ex = gx + (D.high.x - D.low.x) / step * cell, ey = gy + (D.high.y - D.low.y) / step * cell; seg(ctx, ex, ey, gx, gy, pal.muted, 1.3, [3, 3]); box(ctx, gx - 5, gy - 5, 10, 10, pal.accent, pal.ink, 1); circle(ctx, ex, ey, 5, P.stored ? pal.plate : pal.away, P.stored ? pal.muted : pal.ink, 1.2, P.stored ? [2, 2] : null); ctx.restore();
+  small(ctx, pal, "one square is " + step + " cm", x + iw / 2, top + ih - 9, { size: 11, align: "center", halo: pal.plate });
+  const x0 = x + iw + (n_ ? 56 : 66), w0 = x + w - x0; small(ctx, pal, "The moth that is farthest from its ring", n_ ? x + iw + 12 : x0, y + 6, { max: x + w - (n_ ? x + iw + 12 : x0) });
+  curve(ctx, pal, x0, top, w0, 76, D.q.far, { f: D.f }); timeHit(x0, top, w0, 94); y = axis(ctx, pal, x0, top + 76, w0);
+  y = Math.max(y, top + ih) + 3;
+  return keyRow(ctx, pal, x, y, w, [[12, (c, a, b) => circle(c, a + 6, b, 5, P.stored ? pal.plate : pal.away, P.stored ? pal.muted : pal.ink, 1.2, P.stored ? [2, 2] : null), "exact, " + (P.stored ? "not used: " : "played from here: ") + D.high.x.toFixed(3) + " / " + D.high.y.toFixed(3)], [12, (c, a, b) => box(c, a + 1, b - 5, 10, 10, pal.accent, pal.ink, 1), "stored, " + (P.stored ? "used both times: " : "played back from here: ") + placeWords(D.low, P.fine)]]);
+}
+const CASE_NAMES = (P) => ({
+  flash: ["Longer flash, one row for all", false], flashOwn: ["Longer flash, sparks have their own row", true], split: ["That second row, added after recording", false],
+  fast: ["Moths fly " + P.fast + "% faster", false], right: ["Two draws in one statement, swapped", false], list: ["Two draws, first into a list", true],
+  exact: ["Played from the exact start, rounded to " + FINE[P.fine] / 1000 + " cm", false], stored: ["Played from the stored start", true] });
+function drawCount(ctx, pal, D, P, L) {
+  const { x, w, n_ } = frameOf(L), names = CASE_NAMES(P), lab = n_ ? 0 : 262, x0 = x + (n_ ? 4 : lab), w0 = x + w - x0 - 4, h = n_ ? 49 : 45; let y = L.top;
+  const tallest = Math.max(1, ...D.rows.flatMap(r => { const c = new Map(); r.late.forEach(f => c.set(f, (c.get(f) || 0) + 1)); return [...c.values()]; }));
+  D.rows.forEach((r, i) => {
+    if (i) seg(ctx, x, y - 1.5, x + w, y - 1.5, pal.line, 1);
+    const none = r.n === 0, [name, cure] = names[r.c], said = r.n + " of " + NIGHTS + " spoiled"; title(ctx, pal, name, x + (cure ? 14 : 0), y + 11, { size: 12, max: n_ ? w - 112 - (cure ? 14 : 0) : lab - 14 - (cure ? 14 : 0) });
+    if (cure) { ctx.save(); ctx.strokeStyle = pal.good; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x + 3, y + 3); ctx.lineTo(x + 3, y + 11); ctx.lineTo(x + 10, y + 11); ctx.stroke(); ctx.restore(); }      // a cure for the line above
+    T(ctx, said, n_ ? x + w : x + (cure ? 14 : 0), n_ ? y + 11 : y + 28, { size: 12, bold: true, color: none ? pal.good : pal.bad, align: n_ ? "right" : "left" });
+    const ty = n_ ? y + 19 : y + 1, th = n_ ? 27 : 40; box(ctx, x0, ty, w0, th, pal.plate, pal.line, 1, 4);
+    if (none) small(ctx, pal, "no moth of any night is off, and no check differs", x0 + w0 / 2, ty + th / 2 + 0.5, { align: "center", max: w0 - 10 });
+    else {
+      const px = f => x0 + 7 + (w0 - 14) * f / FRAMES, half = Math.round(th * 0.42); r.seen.forEach((f, j) => { if (f >= 0) circle(ctx, px(f), ty + 4 + (half - 7) * ((j * 7) % NIGHTS) / (NIGHTS - 1), 2.3, pal.away); });
+      const stacks = new Map(); r.late.forEach(f => stacks.set(f, (stacks.get(f) || 0) + 1)); for (const [f, k] of stacks) { const bh = Math.max(1.5, (th - half - 4) * k / tallest); box(ctx, px(f) - 3, ty + th - 1 - bh, 6, bh, pal.accent); }
+      seg(ctx, x0, ty + half + 0.5, x0 + w0, ty + half + 0.5, pal.line, 1);
+    }
+    y += h;
+  });
+  y = axis(ctx, pal, x0 + 7, y, w0 - 14);
+  return keyRow(ctx, pal, x, y + 1, w, [[8, (c, a, b) => circle(c, a + 4, b, 2.6, pal.away), "a night: when a moth is first " + AWAY + " cm off"], [8, (c, a, b) => box(c, a + 1, b - 6, 6, 12, pal.accent), n_ ? "nights by first check that differs" : "nights, stacked at the first check that differs"], ...(n_ ? [] : [[12, (c, a, b) => { c.save(); c.strokeStyle = pal.good; c.lineWidth = 1.6; c.beginPath(); c.moveTo(a + 2, b - 6); c.lineTo(a + 2, b + 1); c.lineTo(a + 10, b + 1); c.stroke(); c.restore(); }, "cure for the line above"]])]);
+}
+const DRAW = [drawNight, drawFile, drawAgain, drawSpark, drawCheck, drawOwn, drawOrder, drawRound, drawCount];
+const WIDE_H = 436;
+const offWords = D => (D.off_ && D.n === 1 ? "the moth is elsewhere" : D.off_ ? D.off_ + " of " + D.n + " moths elsewhere" : D.n > 1 ? "all " + D.n + " moths in their rings" : "the moth is in its ring");
+function draw(canvas, P, t) {
+  const t1 = performance.now(), pal = palette(), L = P.narrow ? { narrow: true, width: 372, pad: 8, top: 24 } : { narrow: false, width: 700, pad: 8, top: 23 }, s = P.step, D = derive(P, t);
+  const go = ctx => {
+    hits = []; if (labels) labels = [];
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const right = D.q ? offWords(D) : s === Q_.NIGHT ? "score " + D.A.points[D.f] : s === Q_.FILE ? num(D.bytes) + " bytes" : s === Q_.COUNT ? NIGHTS + " nights" : "a check " + every(P), rw = wide(ctx, right, 12.5, true);
+    title(ctx, pal, (s === Q_.COUNT ? "Nights from “" : "Night “") + P.seed + "”" + (HAS_TIME[s] ? " at " + sec(D.f) : ""), L.pad, 12, { max: L.width - 2 * L.pad - rw - 14 });
+    title(ctx, pal, right, L.width - L.pad, 12, { align: "right", color: D.q ? (D.off_ ? pal.bad : pal.good) : pal.ink });
+    return DRAW[s](ctx, pal, D, P, L);
+  };
+  canvas.width = L.width; canvas.height = P.narrow ? 1000 : WIDE_H;
+  let bottom = go(canvas.getContext("2d"));
+  if (P.narrow) { canvas.height = Math.ceil(clamp(bottom + 8, 200, 1000)); bottom = go(canvas.getContext("2d")); }      // measured once, then drawn at its own height
+  return { D, ms: performance.now() - t1, bottom };
+}
+
+// ---------------------------------------------------------------------------
+// The steps: the short name, the title, the text and the caption. Titles and texts follow the settings and the counts.
+// ---------------------------------------------------------------------------
+const KEY_WORD = ["left", "right", "up", "down"];
+const offNow = (P, D) => "At " + sec(D.f) + ", " + (D.off_ && D.n === 1 ? "the moth is more than " + AWAY + "\u00a0cm from its recorded place." : D.off_ ? D.off_ + " of " + D.n + " moths" + (D.off_ === 1 ? " is" : " are") + " more than " + AWAY + "\u00a0cm from " + (D.off_ === 1 ? "its" : "their") + " recorded place." : D.q.parted >= 0 && D.f < D.q.parted ? "the nights haven’t parted yet." : D.q.parted >= 0 ? "no moth is more than " + AWAY + "\u00a0cm off yet." : (D.n > 1 ? "all " + D.n + " moths sit" : "the moth sits") + " in " + (D.n > 1 ? "their rings" : "its ring") + ".");
+const heldAgain = D => D.q.parted < 0;
+const checksWord = P => plural(Math.floor(SECONDS / P.gap), "check");
+const dropped = D => { const e = D.G.input[D.drop]; return "key change number " + (D.drop + 1) + " (" + KEY_WORD[e.k] + " " + (e.on ? "pressed" : "released") + " in frame " + num(e.f) + ")"; };
+const seenWord = (q, before) => (q.seen >= 0 ? before + sec(q.seen) : "never in this night");
+const cureHolds = D => ["flashOwn", "list", "stored"].every(c => D.of[c].n === 0);
+const STEPS = [
+  ["Night", P => (P.moths > 1 ? "A lamp, " + P.moths + " moths and four keys" : "A lamp, a moth and four keys"),
+    P => "Somebody carries a lamp through a garden for " + SECONDS + " seconds, with four arrow keys. The moths take their turns from random numbers, and a moth within " + REACH + " cm of the light is pulled towards it. When one touches the lamp, sparks fly, the moth darts off and the score goes up by one. The same seed and the same keys always give this same night, and a tap in the garden sends the lamp elsewhere.",
+    P => (P.go.length ? "Your own places guide the lamp; random numbers turn the moths." : "Keys move the lamp, random numbers turn the moths; tap the garden to send the lamp elsewhere.")],
+  ["Recording", (P, D) => num(D.bytes) + " bytes are enough for the whole night",
+    (P, D) => "The recording holds no moth at all. It holds the seed, the place where the lamp starts, and each change of a key with its frame: " + plural(D.keys, "change") + ", " + num(D.bytes) + " bytes in all. A list with every place of the lamp and the " + plural(P.moths, "moth") + " in all " + num(FRAMES) + " frames would take " + num(D.long) + " bytes, about " + num(Math.round(D.long / D.bytes)) + " times as many. With more moths only that list grows.",
+    (P, D) => "With more moths the list of places grows, and the recording stays at " + num(D.bytes) + " bytes."],
+  ["Playback", (P, D) => (P.miss === "none" ? "Run it again, and the same night comes back" : heldAgain(D) ? "Nothing was left out: the same night comes back" : P.miss === "seed" ? "The same keys, another seed: another night" : "One key change missing: another night"),
+    (P, D) => (P.miss === "none" || heldAgain(D) ? "Playing the recording means running the garden again, with the same seed and the same keys in the same frames. Every moth lands in the ring that marks its recorded place. Nothing from the middle of the night is stored: to show " + sec(D.f) + ", this page works out all " + num(D.f) + " frames before it. Leave something out of the recording to see that all of it is needed."
+      : P.miss === "seed" ? "The lamp goes the same way, because it follows the keys. The moths follow the random numbers, and those come from the seed. " + offNow(P, D)
+        : "Here " + dropped(D) + " is missing, so from there on the lamp takes another way. A moth notices only when the light reaches it, or should have. " + offNow(P, D)),
+    (P, D) => (P.miss === "none" || heldAgain(D) ? "Seed and keys are run again, and " + (D.n > 1 ? "every moth sits in the ring of its" : "the moth sits in the ring of its") + " recorded place." : P.miss === "seed" ? "The lamp follows the recorded keys, but the moths follow other numbers." : "The lamp takes another way, and moths that meet the light, or miss it, part.")],
+  ["One spark more", (P, D) => (!D.first ? "No flash in this night, so nothing parts" : upper(more(P)) + " for each flash, and the moths part"),
+    (P, D) => "An update gives each flash " + more(P) + ", for its glow. " + (!D.first ? "But no moth touches the lamp in this night, no sparks fly, and the old recording still holds. Try another seed." : (() => { const F = D.first, a = F.touch, b = a + P.extra, v = i => two(at(D.G.S, i) / BIG); return "Sparks are only decoration, but they take their numbers from the same row as the moths. So after the first flash, at " + sec(F.f) + ", everyone who draws gets a number that lies " + COUNT[P.extra] + (P.extra === 1 ? " place" : " places") + " further along: " + mothName(F.m) + " darted off with " + v(a) + " and " + v(a + 1) + " in the recording, and now gets " + v(b) + " and " + v(b + 1) + ". " + offNow(P, D); })()),
+    (P, D) => (!D.first ? "No moth touches the lamp in this night, so the recording still holds." : "The flash takes " + (FLASH + P.extra) + " numbers instead of " + FLASH + ", and everyone after it gets another number.")],
+  ["Check number", (P, D) => { const [a] = D.tracks; return "A check " + every(P) + (a.note ? ": they parted before " + secs(a.note) : ": a longer flash shows in none"); },
+    (P, D) => { const [a, b] = D.tracks; return "In every frame the game also draws one number and mixes it with the score, and " + every(P) + " it stores the result: " + checksWord(P) + ", " + Math.floor(SECONDS / P.gap) * EVENT + " bytes more. " + (a.note ? "With the longer flash the nights part at " + sec(a.q.parted) + ", and the first check that differs is the one at " + secs(a.note) + ". " : "With the longer flash no check differs in this night. ") + "The check sees only which number is next, and the score. If the moths fly " + P.fast + "% faster, one is " + AWAY + "\u00a0cm off " + seenWord(b.q, "at ") + ", but " + (b.note ? "the first check that differs is the one at " + secs(b.note) : "no check differs") + (b.blind ? "; " + (b.blind === 1 ? "one check" : b.blind + " checks") + " passed while a moth was in the wrong place." : "."); },
+    (P, D) => { const [, b] = D.tracks; return b.note && b.q.seen >= 0 ? (b.note > b.q.seen ? "Faster moths are " + AWAY + "\u00a0cm off at " + sec(b.q.seen) + ", and the check notices at " + secs(b.note) + "." : "Here the check notices faster moths at " + secs(b.note) + ", before one is " + AWAY + "\u00a0cm off.") : "Faster moths are off, and in this night no check notices."; }],
+  ["Own row", (P, D) => (P.up === "flash" ? (heldAgain(D) ? "Sparks with a row of their own disturb nobody" : "The recording is spoiled") : heldAgain(D) ? "In this night the update changes nothing" : P.up === "fast" ? "Faster moths still spoil the recording" : P.up === "moth" ? "One moth more still spoils the recording" : "A second row that comes too late spoils it, too"),
+    (P, D) => (P.up === "split" ? "This recording was made while sparks and moths shared one row. The update gives the sparks a row of their own, so they leave their " + FLASH + " numbers in the old one, and the moths take them. " + (D.first ? "So a second row has to be there before the first recording is made. " : "No sparks fly in this night, so nothing changes. ") + offNow(P, D)
+      : "Here the game has two rows from the start: one for the moths and the check number, one for the sparks. " + (P.up === "flash" ? "The update from step 4 now makes the sparks run through their own row faster, so only later flashes look different. Pick another update to see what a second row can’t protect. "
+        : P.up === "fast" ? "But this update changes the moths themselves: they fly " + P.fast + "% faster, reach the lamp in other frames, and then draw at other times. " : "But this update changes the moths themselves: one more of them draws at the start and at each of its turns, and everybody after it gets another number. ") + offNow(P, D)),
+    (P, D) => (P.up === "flash" && !D.first ? "No sparks fly in this night, so nobody uses the second row." : P.up === "flash" ? "The flash still takes " + (FLASH + P.extra) + " numbers instead of " + FLASH + ", but from a row that only sparks use." : P.up === "split" ? "Sparks no longer take from the old row, so the moths get the numbers that were theirs." : "A second row protects the moths from the sparks, not from a change to the moths.")],
+  ["Which first?", P => (P.list ? "Drawn into a list first, both builds agree" : "Two draws in one statement can change places"),
+    (P, D) => { const [u, v] = D.draws[D.m], p = q => Math.floor(q * 100) + "%"; return "Each moth starts at a random place: one draw says how far across, the next how far down. " + (P.list ? "Now the game draws both into a list, one after the other, and uses the list afterwards. The order is the same in every build, and the recording holds."
+      : "Languages such as C leave open which of two draws in one statement is worked out first, so two builds of the same game may differ. Build B takes just as many numbers as build A, but " + mothName(D.m) + " starts " + p(v) + " across and " + p(u) + " down instead of " + p(u) + " and " + p(v) + ". ") + (P.list ? "" : D.note ? "With a check " + every(P) + ", the first that differs is the one at " + secs(D.note) + "." : "With a check " + every(P) + ", none notices it in this night."); },
+    P => (P.list ? "The draws are made one after the other, before either is used." : "Build B draws the same two numbers, but uses the first for down instead of across.")],
+  ["Rounded start", (P, D) => (P.stored ? "Start from the stored place, and the night holds" : "The start was rounded, and " + cm(D.off) + (D.q.seen >= 0 ? " grows into a different night" : " is lost")),
+    (P, D) => "The lamp stood at " + D.high.x.toFixed(3) + " / " + D.high.y.toFixed(3) + " cm, but a recording keeps only steps of " + FINE[P.fine] / 1000 + " cm, rounded down: " + placeWords(D.low, P.fine) + ". " + (P.stored ? "The cure is to round at once: when a recording starts, the game puts the lamp on the stored place and plays from there. The recorded night and its playback then begin with the same numbers, and nothing parts."
+      : "The night was played from the exact place and is played back from the stored one, " + cm(D.off) + " away. At first that hardly shows, but a moth that flies to the lamp takes a slightly different way" + (D.q.seen >= 0 ? ", and at " + sec(D.q.seen) + " one is more than " + AWAY + "\u00a0cm off. " : "; in this night none gets more than " + AWAY + "\u00a0cm off. ") + (D.note ? "With a check " + every(P) + ", the first that differs is the one at " + secs(D.note) + "." : "With a check " + every(P) + ", none notices it in this night.")),
+    (P, D) => (P.stored ? "The recorded night began at the stored place too, so both start from the same numbers." : D.q.seen >= 0 ? "The lamp starts " + cm(D.off) + " off, and at " + sec(D.q.seen) + " a moth is more than " + AWAY + "\u00a0cm off." : "The lamp starts " + cm(D.off) + " off, and in this night no moth gets more than " + AWAY + "\u00a0cm off.")],
+  ["Counted", P => "What spoils how many of " + NIGHTS + " recordings?",
+    (P, D) => { const o = D.of, w = r => (r.n ? "after " + (r.mean / FPS).toFixed(1) + " s on average" : "never"); return "Eight cases, each tried on the same " + NIGHTS + " nights; a recording counts as spoiled when a moth gets more than " + AWAY + "\u00a0cm off. The longer flash spoils " + o.flash.n + " (" + w(o.flash) + "), swapped draws " + o.right.n + ", a rounded start " + o.exact.n + " (" + w(o.exact) + ") and faster moths " + o.fast.n + ". " + (cureHolds(D) ? "Each of the three cures brings its count to 0; a change to the moths themselves has none." : "The three cures leave " + [o.flashOwn.n, o.list.n, o.stored.n].join(", ") + ".") + (o.fast.late.length ? " With a check " + every(P) + ", faster moths are noticed" + (o.fast.late.length < o.fast.n ? " in " + o.fast.late.length + " nights," : "") + " after " + (o.fast.meanLate / FPS).toFixed(1) + " s on average, though one is " + AWAY + "\u00a0cm off after " + (o.fast.mean / FPS).toFixed(1) + " s." : ""); },
+    (P, D) => (cureHolds(D) ? "Each cure brings its count to 0; faster moths have no cure but a new recording." : "The dots show when each recording was spoiled.")],
+];
+const N_STEPS = STEPS.length;
+
+// ---------------------------------------------------------------------------
+// Beside the picture: the legend, and the inside of each step
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 48; c.height = 40; c.style.width = "24px"; c.style.height = "20px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2); draw_(ctx, pal); li.append(c, el("span", text));
+  return li;
+}
+function renderSide(D) {
+  const box_ = $("side"), s = D.s, P = state, M = MARKS(palette());
+  box_.textContent = ""; box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend"), add = (fn, text) => lg.append(legendItem(fn, text)), mark = (k, text) => add(c => M[k][1](c, 1, 10), text || M[k][2]), p = x => box_.append(el("p", x));
+  const line = text => add((c, q) => { box(c, 1, 2, 22, 16, q.night, null, 0, 4); seg(c, 3, 10, 21, 10, RING, 1.3, [2, 3]); }, text), curve_ = () => add((c, q) => { box(c, 1, 4, 22, 12, q.away + "38"); seg(c, 1, 5, 23, 5, q.away, 2); }, "How far the moth that is farthest from its ring is off, on a bent scale");
+  if (![Q_.FILE, Q_.CHECK, Q_.COUNT].includes(s)) {
+    add((c, q) => { box(c, 1, 0, 22, 20, q.night, null, 0, 4); lampIcon(c, 12, 11, 7.5); }, "The lamp"); mark(s === Q_.NIGHT ? "moth" : "now", s === Q_.NIGHT ? "A moth" : s === Q_.ORDER ? "A moth in build B" : "A moth, played back");
+    if (s !== Q_.NIGHT) { mark("ring", s === Q_.ORDER ? "The same moth in build A, which made the recording" : "Its place in the recording"); line("Joins a moth with its ring"); }
+    mark("sparks", "A touch: four sparks fly");
+  }
+  if (s === Q_.AGAIN && P.miss === "key") add((c, q) => { box(c, 1, 0, 22, 20, q.night, null, 0, 4); lampIcon(c, 12, 11, 7.5, true); }, "The lamp in the recording");
+  if (s === Q_.NIGHT || s === Q_.FILE) add((c, q) => box(c, 1, 5, 22, 10, q.accent, null, 0, 2), "A key is held");
+  if (s === Q_.NIGHT) add((c, q) => [4, 8, 13, 19].forEach(x => seg(c, x, 4, x, 16, q.turnEdge, 1)), "A moth draws its next turn");
+  if (s === Q_.SPARK || s === Q_.OWN) { mark("take", "Numbers for a flash of sparks"); mark("turn", "Numbers for a moth’s turn"); mark("frame", "One number in every frame, for the check of step 5"); }
+  if (s === Q_.OWN && P.up === "moth") add((c, q) => { box(c, 1, 0, 22, 20, q.night, null, 0, 4); circle(c, 12, 10, 7, null, SPARK, 1.4, [2, 2]); }, "The moth that the recording doesn’t have");
+  if (s === Q_.CHECK) { add((c, q) => box(c, 1, 3, 22, 14, q.goodBg, q.good, 1, 3), "The stored check and the new one agree"); add((c, q) => box(c, 1, 3, 22, 14, q.badBg, q.bad, 1, 3), "They differ"); add((c, q) => box(c, 1, 3, 22, 14, q.badBg), "From the last check that agrees to the first that differs"); add((c, q) => seg(c, 12, 1, 12, 19, q.ink, 1.4, [4, 3]), "The first flash, or the moment when a moth is first " + AWAY + "\u00a0cm off"); }
+  if ([Q_.AGAIN, Q_.SPARK, Q_.CHECK, Q_.ROUND].includes(s)) curve_();
+  if (s === Q_.FILE) { add((c, q) => box(c, 8, 6, 8, 8, q.accent), "32 bytes of the recording"); add((c, q) => box(c, 8, 6, 8, 8, q.away), "32 bytes of the list of places"); }
+  if (s === Q_.ROUND) { add((c, q) => circle(c, 12, 10, 6, q.away, q.ink, 1.2), "The exact start"); add((c, q) => box(c, 6, 4, 12, 12, q.accent, q.ink, 1), "The stored start"); }
+  if (s === Q_.COUNT) { add((c, q) => circle(c, 12, 10, 3, q.away), "One night: the moment when a moth is first more than " + AWAY + "\u00a0cm off"); add((c, q) => box(c, 9, 2, 6, 16, q.accent), "Nights, stacked at the first check that differs"); }
+  box_.append(lg);
+  if (s === Q_.NIGHT) p("Tap or click in the garden to add up to six places for the lamp; tap a place again to take it away. The slider for the walk brings the prepared walks back. Beds, stones and the pond are only a backdrop.");
+  if (s === Q_.FILE) p("Bytes: " + SEED + " for the seed, " + PLACE + " for the start and " + EVENT + " for each change, which is " + "4 for the frame, 1 for the kind and 2 for a value, as in Taisei before the file is compressed. The long list has 2 bytes for each number, across and down.");
+  if (s === Q_.AGAIN) p("The page keeps both nights in full only to draw the rings and the curve. The playback itself reads nothing but the seed, the start and the keys.");
+  if (s === Q_.SPARK) p("A number is shown by its first two digits. The row itself is the same in both nights, because it comes from the seed. Only the places move at which somebody takes from it.");
+  if (s === Q_.CHECK) p("The check number has 16 bits, so it is a number from 0 to 65,535, made from the draw and the score. " + (() => { const k = D.tracks[1].list.filter(c => c.same && D.tracks[1].note && c.f > D.tracks[1].note).length; return k ? "With faster moths, " + (k === 1 ? "one later check agrees" : k + " later checks agree") + " again, because both nights happen to have drawn equally often. " : ""; })() + "The night is the same for every interval, because the number is drawn in every frame, stored or not.");
+  if (s === Q_.OWN) p("From here on the game has two rows, so after its first flash this night isn’t the one of steps 1 to 5, though the seed and the keys are the same.");
+  if (s === Q_.ORDER) p("This page is written in a language that fixes the order, so it plays both builds itself. The example is the moth whose two draws differ most.");
+  if (s === Q_.ROUND) p("Finer steps don’t cure it. They only make the difference smaller, and in many nights it still grows. Try the slider, and count in step 9.");
+  if (s === Q_.COUNT) p("The nights are “" + setName(P.seed, 0) + "” to “" + setName(P.seed, NIGHTS - 1) + "”. The flash takes " + more(P) + ". Within each line, recording and playback have the same seed and the same keys.");
+  if (!P.inside) return;
+  box_.append(el("h3", "Inside"));
+  const taken = (N, f) => { const c = { turn: 0, sparks: 0, frame: 0 }; for (const q of N.log) if (q.f <= f) c[q.who === SPARKS ? "sparks" : q.who === FRAME ? "frame" : "turn"] += q.n; return c; };
+  if (s === Q_.NIGHT) {
+    const c = taken(D.A, D.f), a = D.A.drawn[D.f]; p("Numbers taken up to " + sec(D.f) + ": " + num(c.turn) + " by moths, " + num(c.sparks) + " by sparks and " + num(c.frame) + " for the check number of step 5, one in each frame. Together " + num(a) + ".");
+    p("The next numbers in the row: " + Array.from({ length: 8 }, (_, i) => two(at(D.G.S, a + i) / BIG)).join(" ") + " …"); p("Flashes at " + (D.A.flashes.slice(0, 12).map(q => sec(q.f)).join(", ") || "no time") + (D.A.flashes.length > 12 ? " and " + (D.A.flashes.length - 12) + " more" : "") + ".");
+  } else if (s === Q_.FILE) {
+    const l = D.G.input; for (const e of l.slice(0, 30)) p("Frame " + num(e.f) + ": " + KEY_WORD[e.k] + " " + (e.on ? "pressed" : "released")); if (l.length > 30) p("and " + (l.length - 30) + " more"); if (!l.length) p("No key is pressed in this night.");
+  } else if (s === Q_.AGAIN || s === Q_.SPARK || s === Q_.OWN) {
+    const change = firstChange(D.A.log, D.B.log), who = q => (q ? (q.who === SPARKS ? "sparks" : q.who === FRAME ? "the check number" : mothName(q.who)) : "nobody");
+    p(change < 0 ? "Every number of the shared row goes to the same taker in both nights." : "The first number that goes to somebody else is number " + num(change + 1) + ": to " + who(ownerAt(D.A.log, change)) + " in the recording, to " + who(ownerAt(D.B.log, change)) + " in the playback.");
+    p("Taken from the shared row up to " + sec(D.f) + ": " + num(D.A.drawn[D.f]) + " and " + num(D.B.drawn[D.f]) + ". Score: " + D.A.points[D.f] + " and " + D.B.points[D.f] + ".");
+    for (let m = 0; m < D.n; m++) p(mothName(m).replace("m", "M") + ": " + cm(gapOf(D.A, D.B, m, D.f)) + " from its ring.");
+  } else if (s === Q_.CHECK) {
+    for (const K of D.tracks) { p(trackName(P, K.kind) + ":"); K.list.slice(0, 30).forEach(c => p(secs(c.f) + ": " + c.a + (c.same ? " = " : " ≠ ") + c.b + (!c.same && (c.a ^ K.A.points[c.f]) === (c.b ^ K.B.points[c.f]) ? " (the same draw again, but another score)" : "") + ", farthest moth " + cm(c.far))); }
+  } else if (s === Q_.ORDER) {
+    D.draws.forEach(([u, v], m) => p(mothName(m).replace("m", "M") + ": draws " + two(u) + " and " + two(v) + "; " + cm(gapOf(D.A, D.B, m, 0)) + " between the two starts."));
+  } else if (s === Q_.ROUND) {
+    p("Flashes in the recorded night: " + (D.A.flashes.slice(0, 6).map(q => sec(q.f) + " (frame " + num(q.f) + ")").join(", ") || "none") + "."); p("Flashes in the playback: " + (D.B.flashes.slice(0, 6).map(q => sec(q.f) + " (frame " + num(q.f) + ")").join(", ") || "none") + ".");
+    for (const f of [0, 60, 120, 300, 600, 1200, 1800]) p("Farthest moth at " + secs(f) + ": " + cm(D.q.far[f]) + ".");
+  } else {
+    const N = CASE_NAMES(P); for (const r of D.rows) p(N[r.c][0] + ": " + r.n + " of " + NIGHTS + " spoiled" + (r.n ? ", on average after " + (r.mean / FPS).toFixed(1) + " s" : "") + "; the check differs in " + r.late.length + (r.late.length ? ", on average at " + (r.meanLate / FPS).toFixed(1) + " s" : "") + ".");
+  }
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+const RANGES = { t: [-1, SECONDS * 10], walk: [1, 9], moths: [1, 12], extra: [1, 6], gap: [1, 10], fast: [1, 5], fine: [0, FINE.length - 1] };
+const CHOICES = { miss: { none: "all of it", seed: "another seed", key: "one key change less" }, up: { flash: "a longer flash", fast: "faster moths", moth: "one moth more", split: "the second row" } };
+const FLAGS = ["list", "stored", "inside"];
+const SHOWN = { walk: v => (state.go.length ? "own" : "no. " + v), moths: v => String(v), extra: v => String(FLASH + v), gap: v => v + " s", fast: v => v + "%", fine: v => FINE[v] / 1000 + " cm" };
+const code2 = v => Math.round(v).toString(36).padStart(2, "0");
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? Math.round(clamp(n, lo, hi)) : DEFAULTS[k]; };
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = N_STEPS - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, N_STEPS), b = clamp(parseInt(m[2], 10), 1, N_STEPS);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(numq("step", 1, N_STEPS) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  for (const k of Object.keys(RANGES)) state[k] = numq(k, ...RANGES[k]);
+  for (const k of Object.keys(CHOICES)) state[k] = Object.hasOwn(CHOICES[k], q.get(k)) ? q.get(k) : DEFAULTS[k];
+  for (const k of FLAGS) state[k] = q.get(k) === "1";
+  // The visitor's own places for the lamp: four characters each, such as go=5k2s.0a3c
+  state.go = (q.get("go") || "").split(".").filter(c => /^[0-9a-z]{4}$/.test(c)).slice(0, 6).map(c => [clamp(parseInt(c.slice(0, 2), 36), 14, GW - 14), clamp(parseInt(c.slice(2), 36), 14, GH - 14)]);
+}
+// Only what differs from the defaults goes into the address, after the seed and the step.
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1 });
+  for (const k of [...Object.keys(RANGES), ...Object.keys(CHOICES)]) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]);
+  for (const k of FLAGS) if (state[k]) q.set(k, 1);
+  if (state.go.length) q.set("go", state.go.map(c => code2(c[0]) + code2(c[1])).join("."));
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function goTo(i) { const to = clamp(i, state.lo, state.hi); if (to !== state.step) state.t = -1; state.step = to; update(); }      // each step opens at the moment that shows its idea
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short_], i) => {
+    const b = el("button", (i + 1) + ". " + short_);
+    b.type = "button"; b.dataset.step = i;
+    b.addEventListener("click", () => goTo(i));
+    box_.appendChild(b);
+  });
+}
+function tapGarden(x, y) {             // step 1: add a place for the lamp, or take one away that was tapped again
+  const near = state.go.findIndex(q => Math.hypot(q[0] - x, q[1] - y) < 26);
+  if (near >= 0) state.go = state.go.filter((q, i) => i !== near); else if (state.go.length < 6) state.go = [...state.go, [Math.round(clamp(x, 14, GW - 14)), Math.round(clamp(y, 14, GH - 14))]]; else return;
+  state.t = -1; update();
+}
+
+// ---------------------------------------------------------------------------
+// Play: runs the night on from the step's own moment at twice its speed, and then puts the picture back. It never touches the
+// state or the address, and every change of a setting, the step, the seed, the theme or the size stops it. Where the system
+// asks for less motion, it shows ten still pictures, one after the other.
+// ---------------------------------------------------------------------------
+let playing = null;
+const calm = window.matchMedia("(prefers-reduced-motion: reduce)"), PACE = 2;
+function showTime(D) { $("time").value = D.t; $("timeOut").textContent = (D.t / 10).toFixed(1) + " s"; $("time").setAttribute("aria-valuetext", (D.t / 10).toFixed(1) + " seconds"); }
+function stopPlay(redraw) {
+  if (!playing) return;
+  cancelAnimationFrame(playing.frame); clearTimeout(playing.timer); playing = null;
+  $("play").textContent = "▶ Play"; $("play").setAttribute("aria-label", "Play");
+  $("explain").setAttribute("aria-live", state.embed ? "off" : "polite"); if ($("ccap")) $("ccap").setAttribute("aria-live", "polite");
+  if (redraw) paint(null);
+}
+function startPlay() {
+  if (!HAS_TIME[state.step]) return;
+  const from = state.t >= 0 && state.t < SECONDS * 10 - 5 ? state.t : lastD.from, end = SECONDS * 10, stills = 10;
+  playing = { start: performance.now(), frame: 0, timer: 0, last: -1 };
+  $("play").textContent = "■ Stop"; $("play").setAttribute("aria-label", "Stop playing");
+  $("explain").setAttribute("aria-live", "off"); if ($("ccap")) $("ccap").setAttribute("aria-live", "off");      // no reading aloud while the picture runs
+  if (calm.matches) {
+    let k = 0; const next = () => { if (!playing) return; if (k > stills) { stopPlay(true); return; } paint(from + Math.round((end - from) * k++ / stills)); playing.timer = setTimeout(next, 900); };
+    next(); return;
+  }
+  const next = now => {
+    if (!playing) return;
+    const f = toFrame(from) + Math.floor(Math.max(0, now - playing.start) / 1000 * FPS * PACE); if (f > FRAMES + 60) { stopPlay(true); return; }
+    const g = Math.min(f, FRAMES); if (g !== playing.last) { playing.last = g; paint(g * 10 / FPS); }
+    playing.frame = requestAnimationFrame(next);
+  };
+  playing.frame = requestAnimationFrame(next);
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["time", "walk"], ["moths", "walk"], ["time", "miss"], ["time", "extra"], ["gap", "fast"], ["time", "up"], ["list", "time"], ["stored", "fine"], ["gap", "fine"]];
+const CREDIT = ["Taisei Project", ", stage.c", " (2026)"];      // the middle part is left out at phone widths
+const LAY = { order: [], placed: -1 };
+const holder = id => $(id).closest("label, .ctl");
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key_ = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more_ = mk_("div", "cmore");
+  key_.id = "ckey"; cap_.id = "ccap"; more_.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm">' + CREDIT[1] + "</span>" + CREDIT[2];
+  credit.textContent = "";
+  credit.append(el("span", "After ", "aft"), source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more_.append(left, right);
+  stage.after(nav, cap_, key_, foot, more_);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key_; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncCaption(D) {
+  if (!state.embed) return;
+  const cap_ = $("ccap"), t = STEPS[state.step][1](state, D);
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + t + (/[?.]$/.test(t) ? "" : ".")), " " + STEPS[state.step][3](state, D));
+}
+function syncLayout() {
+  if (!state.embed) return;
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(holder);
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryFor = "", lastD = null;
+function drawGallery() {                         // one small garden at a time, so that the page never waits for all eight
+  const box_ = $("gallery"), P = { ...state, step: Q_.SPARK, t: -1, inside: false }, id = [P.seed, P.walk, goKey(P.go), P.moths, P.extra, themeName()].join("|");
+  if (id === galleryFor) return;
+  galleryFor = id; box_.textContent = "";
+  const next = i => {
+    if (i > 8 || id !== galleryFor) return;
+    const name = setName(P.seed, i), Q = { ...P, seed: name }, D = derive(Q, null), b = el("button"), cv = el("canvas"), pal = palette(); b.type = "button"; cv.width = 330; cv.height = 126;
+    const ctx = cv.getContext("2d"); ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, 330, 126); gardenView(ctx, pal, 3, 3, 324, D, Q, { rings: true, r: 5 });
+    const label = D.first ? "parted at " + sec(D.q.parted) : "no flash, holds";
+    b.setAttribute("aria-label", "Open night " + name + ": " + label); b.append(cv, el("span", "“" + name + "” · " + label));
+    b.addEventListener("click", () => { state.seed = name; state.t = -1; state.step = clamp(Q_.SPARK, state.lo, state.hi); update(); window.scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" }); });
+    box_.appendChild(b); galleryTimer = setTimeout(next, 30, i + 1);
+  };
+  next(1);
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+
+// Everything that depends on the time: the picture, the texts and the counts. Play calls this for each picture.
+function paint(t) {
+  const { D, ms, bottom } = draw(view, state, t), s = state.step, title_ = STEPS[s][1](state, D);
+  if (!playing) lastD = D;
+  if (HAS_TIME[s]) showTime(D);
+  if (!playing) {
+    $("stepTitle").textContent = "Step " + (s + 1) + " of " + N_STEPS + ": " + title_;
+    $("stepText").textContent = STEPS[s][2](state, D);
+    renderSide(D); syncCaption(D);
+    $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+    view.setAttribute("aria-label", STEPS[s][3](state, D) + " " + [
+      "A garden at night with a lamp and moths, above lanes that show when keys are held, when moths turn and when sparks fly",
+      "The parts of a recording with their bytes, the key changes on a time line, and two blocks of squares that compare the bytes",
+      "The garden with a ring for each moth’s recorded place, a small table, and a curve of the distance between them",
+      "The garden with rings and moths, and a row of random numbers with those who take them in the recording above and in the playback below",
+      "Two curves over the night, one for each update, each with a row of check numbers that agree or differ",
+      "The garden with rings and moths, and two rows of random numbers, one for the moths and one for the sparks",
+      "The garden with each moth’s place in two builds, and two cards that show the order of the draws",
+      "The garden with rings and moths, the lamp’s start enlarged with its exact and its stored place, and a curve of the distance",
+      "Eight rows, one for each case, with the number of spoiled recordings and the moments when they were spoiled and noticed",
+    ][s] + ". Step " + (s + 1) + ": " + title_);
+  }
+  window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: ++renderCount, bottom, ms, playing: !!playing, t: D.t };
+  return D;
+}
+function update() {
+  stopPlay(false);
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const s = state.step; $("time").disabled = $("play").disabled = !HAS_TIME[s]; if (!HAS_TIME[s]) $("timeOut").textContent = "–";
+  paint(null);
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  for (const k of Object.keys(SHOWN)) { $(k).value = state[k]; const text = SHOWN[k](state[k]); $(k + "Out").textContent = text; $(k).setAttribute("aria-valuetext", text); }
+  for (const k of Object.keys(CHOICES)) $(k).value = state[k];
+  for (const k of FLAGS) $(k).checked = state[k];
+  view.style.cursor = hits.length ? "pointer" : "";
+  $("budget").textContent = "Night “" + state.seed + "” · " + plural(state.moths, "moth") + " · " + (state.go.length ? "own walk" : "walk no. " + state.walk);
+  syncLayout();
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(() => { if ($("gallery").children.length < 8) galleryFor = ""; drawGallery(); }, 150);
+}
+
+function bind() {
+  const go = d => goTo(state.step + d);
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  const setSeed = text => { state.seed = text; state.t = -1; update(); };
+  $("reroll").addEventListener("click", () => {
+    // A new seed name. Only this choice isn't seeded.
+    const words = ["amber", "birch", "cobalt", "dune", "ember", "fjord", "garnet", "harbor", "indigo", "juniper", "kelp", "lumen", "maple", "nectar", "onyx", "pebble", "quartz", "raven", "sable", "tundra"];
+    const r = crypto.getRandomValues(new Uint32Array(2));
+    setSeed(words[r[0] % words.length] + "-" + (r[1] % 1000));
+  });
+  $("seed").addEventListener("change", e => { setSeed(e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  $("time").addEventListener("input", e => { state.t = clamp(parseInt(e.target.value, 10) || 0, 0, SECONDS * 10); update(); });
+  $("play").addEventListener("click", () => { if (playing) stopPlay(true); else startPlay(); });
+  for (const k of Object.keys(SHOWN)) $(k).addEventListener("input", e => { state[k] = clamp(parseInt(e.target.value, 10) || 0, ...RANGES[k]); if (k === "walk") state.go = []; if (k === "walk" || k === "moths" || k === "fine") state.t = -1; update(); });
+  for (const [k, list] of Object.entries(CHOICES)) { for (const [v, t] of Object.entries(list)) { const o = el("option", t); o.value = v; $(k).append(o); } $(k).addEventListener("change", e => { state[k] = e.target.value; update(); }); }
+  for (const k of FLAGS) $(k).addEventListener("change", e => { state[k] = e.target.checked; update(); });
+  view.addEventListener("click", e => {
+    const r = view.getBoundingClientRect(), f = view.width / r.width, x = (e.clientX - r.left) * f, y = (e.clientY - r.top) * f, h = hits.find(q => x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h);
+    if (h) h.go(x, y);
+  });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest && e.target.closest("input, textarea, select") || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stopPlay(true); });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

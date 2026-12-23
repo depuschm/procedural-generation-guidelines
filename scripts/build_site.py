@@ -122,6 +122,8 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "wavefunctioncollapse": "lucide/layout-grid",
+    "markovjunior": "lucide/replace",
     "danmokou": "lucide/sigma",
     "azgaars-fantasy-map-generator": "lucide/atom",
     "taisei-project": "lucide/asterisk",
