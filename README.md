@@ -506,7 +506,8 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md). The short version:
 | Link check and retired-page detection | Every push and pull request, and weekly | [`checks.yml`](.github/workflows/checks.yml) |
 | Sources not verified for a year fail the weekly run, and a failed weekly run opens (or updates) an issue | Weekly | [`checks.yml`](.github/workflows/checks.yml) |
 | Website build in strict mode (broken links fail it), deployed to GitHub Pages | Pull requests build it, pushes to `main` deploy it | [`site.yml`](.github/workflows/site.yml) |
-| Update pull requests for GitHub Actions, the site generator and Playwright | Weekly | [`dependabot.yml`](.github/dependabot.yml) |
+| Updates of the shared checks and the site generator, tested on this repository before they apply | Weekly | [guidelines-tooling](https://github.com/depuschm/guidelines-tooling), which holds the steps of most of these workflows |
+| Update pull requests for Playwright and the actions of the demo tests | Weekly | [`dependabot.yml`](.github/dependabot.yml) |
 
 Issue templates cover suggesting a source, disputing a score, reporting an outdated source and requesting a content type, example or demo. The decisions behind how this repository works are recorded in [docs/decisions](docs/decisions/README.md).
 
