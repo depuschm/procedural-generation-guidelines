@@ -167,6 +167,14 @@ The program can also find the places in a hand-made piece by itself, as in [Moth
 
 </div>
 
+**A layout that looks planned.** The maker of [One Page Dungeon](../../examples/procgen-arcana/README.md) lets rooms grow in symmetric pairs from a room with an entrance, breaks the symmetry now and then, and adds loops at the end ([Dolya, itch.io](https://itch.io/post/11093690), [`DUNG-46`](#DUNG-46)). The next demo tries this with a guest house for badgers. In its counts, rooms added anywhere leave 15% of the floor mirrored and pairs 55%, and a pair that is broken near the entrance costs more of the mirror than one at the back. A few extra doors hardly shorten the walks, but they halve the number of rooms that one blocked door cuts off.
+
+<div class="demo" data-demo="almost-a-mirror" data-step="7" data-steps="5-9" markdown>
+
+[Interactive demo: Almost a mirror, steps 5 to 9](../../demos/almost-a-mirror.html#step=7&steps=5-9)
+
+</div>
+
 **A map first, its rooms afterwards.** A generator that draws a map tile by tile doesn't know where its rooms are. A second pass can find them. Daniel Ashlock and Cameron McGuinness did this for [modules of tabletop role-playing games](https://ieeexplore.ieee.org/document/6932867), the written adventures that a referee runs for a group. Their program evolves a map, finds its rooms, notes which rooms are next to each other, and then fills them with monsters, traps and treasure. The example is a goblin outpost, and the abstract calls it complete except for the descriptions of the monsters. The authors name one advantage: many different adventures that are tactically alike, with much control for the designer. A [survey of dungeon generators](https://journals-sol.sbc.org.br/index.php/jis/article/view/999) counts the paper among those that store a level both as a grid and as a graph of rooms. We could read only the abstract and what the survey says.
 
 When a program joins hand-made pieces, the box they come from decides how often it gets stuck ([`DUNG-45`](#DUNG-45), [`DUNG-12`](#DUNG-12)). The next demo tests boxes with a thousand runs each and compares eight ways to repair a bad one.

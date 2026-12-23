@@ -25,6 +25,14 @@ A density function stores one value per point in space instead (per point of the
 
 </div>
 
+The shape that turns noise into an island shows in every result ([`TERR-6`](#TERR-6)). The maker of [Perilous Shores](../../examples/procgen-arcana/README.md) noticed only after hundreds of islands that all were roundish ([Dolya, 2024](https://www.patreon.com/watawatabou/posts/perilous-shores-99908396)). The next demo finds the circle by laying maps over one another. More noise is the wrong cure in its counts: at 80% noise, land reached the edge of three maps in four, and the islands were only a little longer. Another shape helped. And if long islands lie in all directions, their pile is round too, so measure each island by itself.
+
+<div class="demo" data-demo="why-are-all-my-islands-round" data-step="6" data-steps="3-8" markdown>
+
+[Interactive demo: Why are all my islands round?, steps 3 to 8](../../demos/why-are-all-my-islands-round.html#step=6&steps=3-8)
+
+</div>
+
 Side-view worlds are often built as a stack of layers. A [Starbound](../../examples/starbound/README.md) planet runs from space through the atmosphere, the surface and three underground layers to the core. Each layer has its own biomes, and on most planets the underground layers are chosen apart from the surface biomes, so a few biomes and layers make many different planets.
 
 <div class="demo" data-demo="starbound-layers" data-step="6" data-steps="2-7" markdown>

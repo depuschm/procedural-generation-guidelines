@@ -94,6 +94,14 @@ The generator has two parts, Dolya says: one "creates rooms, connects them with 
 | 3 | Now and then break the symmetry: give the two rooms different sizes, or add only one. "Perfect symmetry doesn't look good" | Broken symmetry | Developer | [Dolya, itch.io](https://itch.io/post/11093690) |
 | 4 | Add loops, because "a decent map needs loops" and the result so far is a tree. Rooms that lie side by side are joined, and tunnels are added | [Extra connections](../../specific/dungeons/README.md#DUNG-7) | Developer | [Dolya, itch.io](https://itch.io/post/11093690) |
 
+The demo below follows these steps with a house and rules of its own. It shows that the word "symmetrical" can mean two things. If every room only gets equal rooms on its own left and right, the house as a whole is no mirror: with twelve rooms, about half of the floor has its mirror image on the other side of the front door. It is a full mirror only if the two rooms of a pair also go on alike. A break also costs the more, the earlier it comes (counts of the demo, 200 houses each). Dolya's answer doesn't say which of the two the generator does, or what happens when only one room of a pair fits.
+
+<div class="demo" data-demo="almost-a-mirror" data-step="6" data-steps="4-8" markdown>
+
+[Interactive demo: Almost a mirror, steps 4 to 8](../../demos/almost-a-mirror.html#step=6&steps=4-8)
+
+</div>
+
 What else is known:
 
 | Question | What is known | Evidence | Source |
@@ -115,6 +123,14 @@ What else is known:
 | Village: the square | Since version 1.4.0 (2023) the generator looks for a place where many people live close together, lays a circle there and "distorts it a little" | Developer | [News](https://watabou.github.io/news.html) |
 | Dwelling | Houses of up to 8 storeys and a cellar, where most rooms have a purpose, such as a kitchen or an armoury. The older Procgen Mansion cared more for the outside of the house. Dwellings grew out of Dolya's game Dark Clues | Developer | [Dwelling](https://watabou.github.io/dwelling.html), [News](https://watabou.github.io/news.html) |
 | Dwelling: stairs | "Connecting floors with stairs is difficult, at least with the generation method I use". Each pair of neighbouring floors is joined by itself, so the stairs to the next floor can be at the other end of the house, which gets worse with eight floors. Since 1.4.0 (2025) the tag `stairwell` puts all stairs above one another | Developer | [Dwellings 1.4.0](https://www.patreon.com/watawatabou/posts/dwellings-1-4-0-143565705) |
+
+Why did the islands look "sort of roundish" although no two were alike ([Perilous Shores 1.6.4](https://www.patreon.com/watawatabou/posts/perilous-shores-99908396))? The demo below prints two hundred islands and lays them over one another: the noise cancels out, and the circle beneath appears. With a gradient from a bent line, islands are about twice as long as wide, instead of 1.2 times, and twins come more often, as Dolya noticed too (counts of the demo). The post doesn't tell how the new gradient is built. The bent line is the demo's own.
+
+<div class="demo" data-demo="why-are-all-my-islands-round" data-step="5" data-steps="4-9" markdown>
+
+[Interactive demo: Why are all my islands round?, steps 4 to 9](../../demos/why-are-all-my-islands-round.html#step=5&steps=4-9)
+
+</div>
 
 ### From one map to the next
 
