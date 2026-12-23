@@ -47,7 +47,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-2388 sources.
+2392 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -81,7 +81,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Cataclysm-DDA 0.I-1, doc/JSON/OVERMAP.md (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/doc/JSON/OVERMAP.md) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-12-19 |
 | 8 | [Cataclysm: Dark Days Ahead, source tree at tag 0.I-1 (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/tree/0.I-1) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 8 | [Chen, Esch, Wonka, Müller and Zhang, Interactive Procedural Street Modeling (SIGGRAPH 2008)](https://web.engr.oregonstate.edu/~zhange/images/street_sig08.pdf) | [specific/cities](specific/cities/README.md) | 2026-12-10 |
-| 8 | [Cobbe, Hesse, Hilton and Schulman, Leveraging Procedural Generation to Benchmark Reinforcement Learning (ICML 2020)](https://arxiv.org/abs/1912.01588) | [specific/behaviour](specific/behaviour/README.md) | 2026-12-06 |
+| 8 | [Cobbe, Hesse, Hilton and Schulman, Leveraging Procedural Generation to Benchmark Reinforcement Learning (ICML 2020)](https://arxiv.org/abs/1912.01588) | [examples/procgen-benchmark](examples/procgen-benchmark/README.md), [general/machine-learning](general/machine-learning.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-06 |
 | 8 | [Cohen, Shade, Hiller and Deussen, Wang Tiles for Image and Texture Generation (SIGGRAPH 2003)](https://graphics.uni-konstanz.de/publikationen/Cohen2003WangTilesImage/index.html) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 8 | [Colton et al., A Parameter-Space Design Methodology for Casual Creators (ICCC 2018)](https://www.kmjn.org/publications/ParameterDesign_ICCC18.pdf) | [examples/gamika](examples/gamika/README.md), [general/search-based](general/search-based.md), [specific/game-design](specific/game-design/README.md) | 2026-12-19 |
 | 8 | [Compton, Practical Procedural Generation for Everyone (GDC 2017)](https://www.youtube.com/watch?v=WumyfLEa6bU) | [general/reading-list](general/reading-list.md), [general/showcase](general/showcase.md), [general/taxonomy](general/taxonomy.md) | 2026-11-29 |
@@ -364,6 +364,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Claude API documentation, Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md) | [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-22 |
 | 7 | [Clavet, Motion Matching and The Road to Next-Gen Animation, slides (GDC 2016)](https://media.gdcvault.com/gdc2016/Presentations/Clavet_Simon_MotionMatching.pdf) | [examples/for-honor](examples/for-honor/README.md), [specific/animation](specific/animation/README.md) | 2026-12-23 |
 | 7 | [Clavet, Motion Matching for Realistic Animation in "For Honor" (2016, video)](https://www.youtube.com/watch?v=4pdcA3mhe0E) | [examples/for-honor](examples/for-honor/README.md), [specific/animation](specific/animation/README.md) | 2026-12-23 |
+| 7 | [Cobbe, Klimov, Hesse, Kim and Schulman, Quantifying Generalization in Reinforcement Learning (ICML 2019)](https://arxiv.org/abs/1812.02341) | [examples/procgen-benchmark](examples/procgen-benchmark/README.md) | 2026-12-23 |
 | 7 | [Cole Jefferies, Shadows of Doubt DevBlog 10: Gameplay Loop (2018)](https://colepowered.com/shadows-of-doubt-devblog-10-gameplay-loop/) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md), [general/simulation](general/simulation.md), [specific/quests](specific/quests/README.md) | 2026-12-01 |
 | 7 | [Cole Jefferies, Shadows of Doubt DevBlog 13: Creating Procedural Interiors (2019)](https://colepowered.com/shadows-of-doubt-devblog-13-creating-procedural-interiors/) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md), [general/taxonomy](general/taxonomy.md), [specific/cities](specific/cities/README.md) | 2026-12-21 |
 | 7 | [Cole Jefferies, Shadows of Doubt DevBlog 14: Interior Colours (2019)](https://colepowered.com/shadows-of-doubt-devblog-14-interior-colours/) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
@@ -2016,6 +2017,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Procedural Reality, ltheory 21d4504, StationOld.lua (source code)](https://github.com/JoshParnell/ltheory/blob/21d450406b2a742b2773692198e7a908a9978ec4/script/Gen/StationOld.lua) | [examples/limit-theory](examples/limit-theory/README.md), [specific/meshes](specific/meshes/README.md) | 2026-12-22 |
 | 6 | [Procedural Reality, ltheory 21d4504, System.lua (source code)](https://github.com/JoshParnell/ltheory/blob/21d450406b2a742b2773692198e7a908a9978ec4/script/Game/Entities/System.lua) | [examples/limit-theory](examples/limit-theory/README.md), [specific/space](specific/space/README.md) | 2026-12-22 |
 | 6 | [Procedural Reality, ltheory-old 0535d46, ShipType/Generate.lts (source code)](https://github.com/JoshParnell/ltheory-old/blob/0535d46d04db78ecb2bcf532f79a8b366757bb3d/resource/script/Item/ShipType/Generate.lts) | [examples/limit-theory](examples/limit-theory/README.md) | 2026-12-22 |
+| 6 | [Procgen Benchmark, caveflyer.cpp (commit 37b521d)](https://github.com/openai/procgen/blob/37b521dbb530f0734fd82f72d921f5e0e715c0d1/procgen/src/games/caveflyer.cpp) | [examples/procgen-benchmark](examples/procgen-benchmark/README.md), [general/cellular-automata](general/cellular-automata.md), [specific/caves](specific/caves/README.md) | 2026-12-23 |
+| 6 | [Procgen Benchmark, coinrun.cpp (commit 37b521d)](https://github.com/openai/procgen/blob/37b521dbb530f0734fd82f72d921f5e0e715c0d1/procgen/src/games/coinrun.cpp) | [examples/procgen-benchmark](examples/procgen-benchmark/README.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-23 |
+| 6 | [Procgen Benchmark, mazegen.cpp (commit 37b521d)](https://github.com/openai/procgen/blob/37b521dbb530f0734fd82f72d921f5e0e715c0d1/procgen/src/mazegen.cpp) | [examples/procgen-benchmark](examples/procgen-benchmark/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-23 |
 | 6 | [PROCJAM](https://www.procjam.com/) | [general/reading-list](general/reading-list.md) | 2026-11-28 |
 | 6 | [PROCJAM, Procedural Generation Tutorials](https://www.procjam.com/tutorials/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [Publish 46](https://uo.com/wiki/ultima-online-wiki/technical/previous-publishes/2007-2/publish-46-9th-august/) | [examples/ultima-online](examples/ultima-online/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
@@ -2442,7 +2446,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-3772 sources.
+3794 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -3504,6 +3508,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Mini Metro on Steam (Dinosaur Polo Club)](https://store.steampowered.com/app/287980/) | [examples/mini-metro](examples/mini-metro/README.md) | 2026-12-05 |
 | 5 | [Mini Motorways (Wikipedia)](https://en.wikipedia.org/wiki/Mini_Motorways) | [examples/mini-motorways](examples/mini-motorways/README.md) | 2026-12-15 |
 | 5 | [misode, Density Function Generator (Minecraft)](https://misode.github.io/worldgen/density-function/) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/terrain](examples/minecraft/terrain.md), [general/density-functions](general/density-functions.md) | 2026-11-30 |
+| 5 | [Mohanty et al., Measuring Sample Efficiency and Generalization in Reinforcement Learning Benchmarks: NeurIPS 2020 Procgen Benchmark (2021)](https://arxiv.org/abs/2103.15332) | [examples/procgen-benchmark](examples/procgen-benchmark/README.md) | 2026-12-23 |
 | 5 | [Mojang, Speedrunning Minecraft!](https://www.minecraft.net/en-us/article/speedrunning-minecraft) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 5 | [Molinari, The Anatomy of a Shmup (2010)](https://www.gamedeveloper.com/design/the-anatomy-of-a-shmup) | [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-12-22 |
 | 5 | [Monthly Economic Report](https://www.eveonline.com/news/view/monthly-economic-report-october-2025) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
@@ -3626,6 +3631,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [OoT Randomizer 9.1, Settings.py (source code)](https://github.com/OoTRandomizer/OoT-Randomizer/blob/v9.1/Settings.py) | [examples/oot-randomizer](examples/oot-randomizer/README.md), [general/randomness](general/randomness.md) | 2026-12-22 |
 | 5 | [OoT Randomizer 9.1, tournament.json (data)](https://github.com/OoTRandomizer/OoT-Randomizer/blob/v9.1/data/Hints/tournament.json) | [examples/oot-randomizer](examples/oot-randomizer/README.md) | 2026-12-22 |
 | 5 | [OoT Randomizer 9.1, version.py (source code)](https://github.com/OoTRandomizer/OoT-Randomizer/blob/v9.1/version.py) | [examples/oot-randomizer](examples/oot-randomizer/README.md) | 2026-12-22 |
+| 5 | [OpenAI, Procgen Benchmark (2019)](https://openai.com/index/procgen-benchmark/) | [examples/procgen-benchmark](examples/procgen-benchmark/README.md) | 2026-12-23 |
 | 5 | [OpenARNF, folder TraversalItems](https://github.com/BartMartner/OpenARNF/tree/91cf2b01c0c5143cac9f343f859447473d201843/Assets/Resources/MajorItemInfos/TraversalItems) | [examples/a-robot-named-fight](examples/a-robot-named-fight/README.md), [specific/items](specific/items/README.md) | 2026-12-23 |
 | 5 | [OpenARNF, LayoutGenerationSegment.cs](https://github.com/BartMartner/OpenARNF/blob/91cf2b01c0c5143cac9f343f859447473d201843/Assets/Scripts/LayoutGeneration/LayoutGenerationSegment.cs) | [examples/a-robot-named-fight](examples/a-robot-named-fight/README.md) | 2026-12-23 |
 | 5 | [OpenARNF, LayoutManager.cs](https://github.com/BartMartner/OpenARNF/blob/91cf2b01c0c5143cac9f343f859447473d201843/Assets/Scripts/LayoutManagement/LayoutManager.cs) | [examples/a-robot-named-fight](examples/a-robot-named-fight/README.md) | 2026-12-23 |
@@ -3809,6 +3815,15 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Procedural Reality, ltheory-old 0535d46, StationType/Generate.lts (source code)](https://github.com/JoshParnell/ltheory-old/blob/0535d46d04db78ecb2bcf532f79a8b366757bb3d/resource/script/Item/StationType/Generate.lts) | [examples/limit-theory](examples/limit-theory/README.md) | 2026-12-22 |
 | 5 | [Procedural Terrain in EA SPORTS PGA Tour](https://www.ea.com/news/procedural-terrain-in-ea-sports-pga-tour) | [examples/battlefield](examples/battlefield/README.md) | 2026-12-06 |
 | 5 | [ProceduralLevelScreen.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/Screens/ProceduralLevelScreen.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
+| 5 | [Procgen Benchmark, basic-abstract-game.cpp (commit 37b521d)](https://github.com/openai/procgen/blob/37b521dbb530f0734fd82f72d921f5e0e715c0d1/procgen/src/basic-abstract-game.cpp) | [examples/procgen-benchmark](examples/procgen-benchmark/README.md) | 2026-12-23 |
+| 5 | [Procgen Benchmark, climber.cpp (commit 37b521d)](https://github.com/openai/procgen/blob/37b521dbb530f0734fd82f72d921f5e0e715c0d1/procgen/src/games/climber.cpp) | [examples/procgen-benchmark](examples/procgen-benchmark/README.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-23 |
+| 5 | [Procgen Benchmark, game.cpp (commit 37b521d)](https://github.com/openai/procgen/blob/37b521dbb530f0734fd82f72d921f5e0e715c0d1/procgen/src/game.cpp) | [examples/procgen-benchmark](examples/procgen-benchmark/README.md) | 2026-12-23 |
+| 5 | [Procgen Benchmark, heist.cpp (commit 37b521d)](https://github.com/openai/procgen/blob/37b521dbb530f0734fd82f72d921f5e0e715c0d1/procgen/src/games/heist.cpp) | [examples/procgen-benchmark](examples/procgen-benchmark/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-23 |
+| 5 | [Procgen Benchmark, jumper.cpp (commit 37b521d)](https://github.com/openai/procgen/blob/37b521dbb530f0734fd82f72d921f5e0e715c0d1/procgen/src/games/jumper.cpp) | [examples/procgen-benchmark](examples/procgen-benchmark/README.md), [general/cellular-automata](general/cellular-automata.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-23 |
+| 5 | [Procgen Benchmark, maze.cpp (commit 37b521d)](https://github.com/openai/procgen/blob/37b521dbb530f0734fd82f72d921f5e0e715c0d1/procgen/src/games/maze.cpp) | [examples/procgen-benchmark](examples/procgen-benchmark/README.md) | 2026-12-23 |
+| 5 | [Procgen Benchmark, README (commit 37b521d)](https://github.com/openai/procgen/blob/37b521dbb530f0734fd82f72d921f5e0e715c0d1/README.md) | [examples/procgen-benchmark](examples/procgen-benchmark/README.md), [general/randomness](general/randomness.md) | 2026-12-23 |
+| 5 | [Procgen Benchmark, roomgen.cpp (commit 37b521d)](https://github.com/openai/procgen/blob/37b521dbb530f0734fd82f72d921f5e0e715c0d1/procgen/src/roomgen.cpp) | [examples/procgen-benchmark](examples/procgen-benchmark/README.md), [general/cellular-automata](general/cellular-automata.md), [specific/caves](specific/caves/README.md) | 2026-12-23 |
+| 5 | [Procgen Benchmark, vecgame.cpp (commit 37b521d)](https://github.com/openai/procgen/blob/37b521dbb530f0734fd82f72d921f5e0e715c0d1/procgen/src/vecgame.cpp) | [examples/procgen-benchmark](examples/procgen-benchmark/README.md), [general/randomness](general/randomness.md) | 2026-12-23 |
 | 5 | [Prom Week's "Social Exchanges" (Prom Week site, 2012)](https://promweek.soe.ucsc.edu/2012/02/22/prom-weeks-social-exchanges/) | [examples/prom-week](examples/prom-week/README.md) | 2026-12-22 |
 | 5 | [Publish 72](https://uo.com/wiki/ultima-online-wiki/technical/previous-publishes/2011-2/publish-72-21st-september/) | [examples/ultima-online](examples/ultima-online/README.md) | 2026-12-01 |
 | 5 | [Publish 86 to TC1](https://uo.com/2014/07/17/publish-86-to-tc1/) | [examples/ultima-online](examples/ultima-online/README.md) | 2026-12-01 |
@@ -5461,6 +5476,15 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Procedural Reality, ltheory 21d4504, Gen/Station.lua (source code)](https://github.com/JoshParnell/ltheory/blob/21d450406b2a742b2773692198e7a908a9978ec4/script/Gen/Station.lua) | [examples/limit-theory](examples/limit-theory/README.md) | 2026-12-22 |
 | 4 | [Procedural Reality, ltheory 21d4504, ShipCapital.lua (source code)](https://github.com/JoshParnell/ltheory/blob/21d450406b2a742b2773692198e7a908a9978ec4/script/Gen/ShipCapital.lua) | [examples/limit-theory](examples/limit-theory/README.md) | 2026-12-22 |
 | 4 | [Procedural Reality, ltheory 21d4504, Style.lua (source code)](https://github.com/JoshParnell/ltheory/blob/21d450406b2a742b2773692198e7a908a9978ec4/script/Gen/ShapeLib/Style.lua) | [examples/limit-theory](examples/limit-theory/README.md) | 2026-12-22 |
+| 4 | [Procgen Benchmark, CHANGES.md (commit 37b521d)](https://github.com/openai/procgen/blob/37b521dbb530f0734fd82f72d921f5e0e715c0d1/CHANGES.md) | [examples/procgen-benchmark](examples/procgen-benchmark/README.md) | 2026-12-23 |
+| 4 | [Procgen Benchmark, CHANGES.md (version 0.10.0)](https://github.com/openai/procgen/blob/615e7511b2ff8426caa54b8c5c801ffd2725b9b5/CHANGES.md) | [examples/procgen-benchmark](examples/procgen-benchmark/README.md) | 2026-12-23 |
+| 4 | [Procgen Benchmark, coinrun.cpp (version 0.9.1)](https://github.com/openai/procgen/blob/b10111a2824c34a566f443916062ea00753af4b6/procgen/src/games/coinrun.cpp) | [examples/procgen-benchmark](examples/procgen-benchmark/README.md) | 2026-12-23 |
+| 4 | [Procgen Benchmark, env.py (commit 37b521d)](https://github.com/openai/procgen/blob/37b521dbb530f0734fd82f72d921f5e0e715c0d1/procgen/env.py) | [examples/procgen-benchmark](examples/procgen-benchmark/README.md) | 2026-12-23 |
+| 4 | [Procgen Benchmark, mazegen.cpp (version 0.9.1)](https://github.com/openai/procgen/blob/b10111a2824c34a566f443916062ea00753af4b6/procgen/src/mazegen.cpp) | [examples/procgen-benchmark](examples/procgen-benchmark/README.md) | 2026-12-23 |
+| 4 | [Procgen Benchmark, randgen.cpp (commit 37b521d)](https://github.com/openai/procgen/blob/37b521dbb530f0734fd82f72d921f5e0e715c0d1/procgen/src/randgen.cpp) | [examples/procgen-benchmark](examples/procgen-benchmark/README.md) | 2026-12-23 |
+| 4 | [Procgen Benchmark, README.md (commit 9605abb, 20 December 2020)](https://github.com/openai/procgen/blob/9605abb892f77056b4b0fce5de6a5a3349795d54/README.md) | [examples/procgen-benchmark](examples/procgen-benchmark/README.md) | 2026-12-23 |
+| 4 | [Procgen Benchmark, resources.cpp (commit 37b521d)](https://github.com/openai/procgen/blob/37b521dbb530f0734fd82f72d921f5e0e715c0d1/procgen/src/resources.cpp) | [examples/procgen-benchmark](examples/procgen-benchmark/README.md) | 2026-12-23 |
+| 4 | [Procgen Benchmark, roomgen.cpp (version 0.9.1)](https://github.com/openai/procgen/blob/b10111a2824c34a566f443916062ea00753af4b6/procgen/src/roomgen.cpp) | [examples/procgen-benchmark](examples/procgen-benchmark/README.md) | 2026-12-23 |
 | 4 | [Prom Week Released on Facebook! (Prom Week site, 2012)](https://promweek.soe.ucsc.edu/2012/02/14/prom-week-released-on-facebook/) | [examples/prom-week](examples/prom-week/README.md) | 2026-12-22 |
 | 4 | [Prom Week Update: Social Media Shenanigans (Prom Week site, 2012)](https://promweek.soe.ucsc.edu/2012/05/18/prom-week-update-social-media-shenanigans/) | [examples/prom-week](examples/prom-week/README.md) | 2026-12-22 |
 | 4 | [Prom Week, The Team (Prom Week site)](https://promweek.soe.ucsc.edu/the-team/) | [examples/prom-week](examples/prom-week/README.md) | 2026-12-22 |
@@ -6089,6 +6113,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Peel, Some of The Witcher 3's cinematic conversation was "untouched by the human hand" (PCGamesN, 2016)](https://www.pcgamesn.com/the-witcher-3-wild-hunt/some-of-the-witcher-3s-cinematic-conversation-was-untouched-by-the-human-hand) | [examples/the-witcher-3](examples/the-witcher-3/README.md) | 2026-12-22 |
 | 3 | [Pioneer, Download](https://pioneerspacesim.net/page/download/) | [examples/pioneer](examples/pioneer/README.md) | 2026-12-22 |
 | 3 | [Pioneer, home page](https://pioneerspacesim.net/) | [examples/pioneer](examples/pioneer/README.md) | 2026-12-22 |
+| 3 | [Procgen Benchmark, env_test.py (commit 37b521d)](https://github.com/openai/procgen/blob/37b521dbb530f0734fd82f72d921f5e0e715c0d1/procgen/env_test.py) | [examples/procgen-benchmark](examples/procgen-benchmark/README.md) | 2026-12-23 |
+| 3 | [Procgen Benchmark, LICENSE (commit 37b521d)](https://github.com/openai/procgen/blob/37b521dbb530f0734fd82f72d921f5e0e715c0d1/LICENSE) | [examples/procgen-benchmark](examples/procgen-benchmark/README.md) | 2026-12-23 |
 | 3 | [Prom Week, closed beta post (Prom Week site, 2011)](https://promweek.soe.ucsc.edu/2011/11/10/prom-week/) | [examples/prom-week](examples/prom-week/README.md) | 2026-12-22 |
 | 3 | [Prom Week, Play (Prom Week site)](https://promweek.soe.ucsc.edu/play/) | [examples/prom-week](examples/prom-week/README.md) | 2026-12-22 |
 | 3 | [Random Biome Library (0 A.D. wiki)](https://gitea.wildfiregames.com/0ad/0ad/wiki/Random_Biome_Library) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |

@@ -122,6 +122,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "procgen-benchmark": "lucide/graduation-cap",
     "sandspiel": "lucide/paintbrush",
     "a-robot-named-fight": "lucide/lock-keyhole-open",
     "audiosurf": "lucide/audio-waveform",
