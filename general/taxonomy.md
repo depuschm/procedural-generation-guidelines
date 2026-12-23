@@ -109,6 +109,14 @@ If play changes the content, there is more than one result to judge. In Endless 
 
 </div>
 
+**What a rule costs.** Rules against bad results also narrow the range. The designer of [Everspace](../examples/everspace/README.md#more-rules-fewer-surprises) writes that "the price of control is uniformity" ([Kühl, 2017](https://www.gamedeveloper.com/design/game-design-deep-dive-managing-randomization-frustration-in-i-everspace-i-)). How high that price is differs from rule to rule, so count it for each one: what came out before and no longer does? The demo below does this for a village fair, with a measure of its own for what is odd. Most of its rules cost almost nothing, and one takes away nearly all odd fairs. See [`TAX-7`](#TAX-7) and [`TAX-23`](#TAX-23).
+
+<div class="demo" data-demo="what-each-rule-takes-away" data-step="7" data-steps="5-9" markdown>
+
+[Interactive demo: What each rule takes away, steps 5 to 9](../demos/what-each-rule-takes-away.html#step=7&steps=5-9)
+
+</div>
+
 ## Techniques
 
 Compton's essay groups methods by how they work: distribution, parametric methods, tile-based methods, grammars, constraint solvers, and agents and simulations ([So you want to build a generator…](https://galaxykate0.tumblr.com/post/139774965871/so-you-want-to-build-a-generator)). In her GDC 2017 talk she also sorts them into additive methods, which build up content, and subtractive methods, which filter, rank or search it, such as generate-and-test ([Practical Procedural Generation for Everyone](https://www.youtube.com/watch?v=WumyfLEa6bU)). The families below follow the textbook's chapters. The linked ones have their own page, with a demo where one helps.
