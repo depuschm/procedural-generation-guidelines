@@ -58,6 +58,14 @@ Steps 1 to 3 start the run and its main loop. Steps 4 to 11 follow one program t
 
 So the choosing is a side effect. A program that divides sooner fills more cells, and often overwrites a neighbour before that one has divided. The makers put it this way: more resources mean a higher merit, which gives a larger share of processor time, faster copying and more room for the genotype ([Ofria and Wilke, 2004](https://authors.library.caltech.edu/records/2h3br-gvn73/files/OFRal04.pdf), section 3.4).
 
+Where the child lands decides how fast a success spreads. The demo shows that with lichens on a tiled wall instead of programs: the same births, once into a neighbouring place and once into any place. The growth rates and counts are its own.
+
+<div class="demo" data-demo="next-door-or-anywhere" data-step="3" data-steps="1-5" markdown>
+
+[Interactive demo: where a child lands, steps 1 to 5](../../demos/next-door-or-anywhere.html#step=3&steps=1-5)
+
+</div>
+
 ### When supplies run out
 
 By default every reward is endless. The settings also allow a **resource** behind each task, a supply that shrinks with use. The first two rows are files that come with the code but aren't loaded by default. The others are experiments.

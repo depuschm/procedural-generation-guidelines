@@ -6710,6 +6710,11 @@ These sites answer scripted requests with a bot check, so CI's link checks skip 
 | https://frozenfractal.com/blog/2023/12/29/around-the-world-9-climates/ | curl on 2026-12-23: HTTP 200, no redirect; "the only solid reference point we have is Earth itself"; continental climates "entirely absent" in Asia | Testing on the real Earth | general/simulation.md |
 | https://frozenfractal.com/blog/2024/1/2/around-the-world-10-fixing-the-climate/ | curl on 2026-12-23: HTTP 200, no redirect; the climate code corrected and compared with the Earth map again | Testing on the real Earth | general/simulation.md |
 | https://space.geometrian.com/calcs/climate-sim.php | curl on 2026-12-23: HTTP 200, no redirect; "tweaked to reproduce Earth's biomes as a reference" | Testing on the real Earth | general/simulation.md |
+| https://arxiv.org/abs/1612.06890 | curl on 2026-12-23: HTTP 200, no redirect; PDF read: "we use rejection sampling to produce an approximately uniform answer distribution for each question family" | Filling every part of a range evenly | general/taxonomy.md |
+| https://eclipsephase.github.io/en/SUPP/02-CO/01/01-life-path-character-creation.html | curl on 2026-12-23: HTTP 200, no redirect; "telling a story all on its own"; "neither balanced nor optimized"; groups that want an equal footing "should not use this system" | A character made by living through its past | specific/characters/README.md |
+| https://www.jpl.nasa.gov/news/take-a-virtual-trip-to-a-strange-new-world-with-nasa/ | curl on 2026-12-23: HTTP 200, no redirect; "an artist's impression based on the limited data that is available; no real photos of these planets exist" | Telling real from generated | specific/space/README.md |
+| https://science.nasa.gov/tutorials/eyes-on-exoplanets-tutorial/ | curl on 2026-12-23: HTTP 200, no redirect; "For each confirmed exoplanet, you'll see an artist's concept of what it might look like" | Telling real from generated | specific/space/README.md |
+| http://www.fdg2014.org/papers/fdg2014_paper_29.pdf | curl on 2026-12-23: HTTP 200, no redirect; PDF read: section 4.2 and table 1, playable maps 0, 28, 40, 44 and 56% with one to five row splits | A model that knows its place | general/machine-learning.md |
 
 ## Only partly checked
 

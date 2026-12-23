@@ -107,6 +107,14 @@ The kinds don't have to form a grid. [Thrive](../examples/thrive/README.md) buil
 
 </div>
 
+**Next door or anywhere.** Where a new candidate may land in the population decides how fast one success takes over ([`SBS-28`](#SBS-28)). In [Avida](../examples/avida/README.md) it can grow exponentially if offspring go to any place, and more slowly on a grid with neighbours ([Ofria and Wilke, 2004](https://authors.library.caltech.edu/records/2h3br-gvn73/files/OFRal04.pdf)). The demo counts five aims in a small model of its own. Landing anywhere is faster; landing next door leaves more different results to choose from.
+
+<div class="demo" data-demo="next-door-or-anywhere" data-step="10" data-steps="8-10" markdown>
+
+[Interactive demo: where a child lands, steps 8 to 10](../demos/next-door-or-anywhere.html#step=10&steps=8-10)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |

@@ -64,6 +64,14 @@ Karl Sims made the skeleton part of what evolves. A body is written as a directe
 
 </div>
 
+**Parts by direction.** A generated hull has no marks for what goes where, so the program can ask each face which way it looks. [Spaceship Generator](../../examples/spaceship-generator/README.md) gives engines to the back and guns to the sides and the bottom, and leaves long, thin faces alone ([spaceship_generator.py](https://github.com/a1studmuffin/SpaceshipGenerator/blob/0fe0149c9d033ac53829c3ace8dddef97209f53c/spaceship_generator.py); [`MESH-24`](#MESH-24)). The demo does the same with water mills and parts of its own.
+
+<div class="demo" data-demo="a-mill-by-its-faces" data-step="6" data-steps="4-7" markdown>
+
+[Interactive demo: a mill by its faces, steps 4 to 7](../../demos/a-mill-by-its-faces.html#step=6&steps=4-7)
+
+</div>
+
 **Shapes from stored changes.** Many bodies can also come from one mesh. [MakeHuman](../../examples/makehuman/README.md) stores each change as a list of points and moves, and a slider adds a share of it ([algos3d.py](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/core/algos3d.py)). Two changes that work alone can clash when both are added. Then somebody makes the combined shape too, and the program weights it by the product of the two sliders ([Lewis et al., 2014](https://graphics.cs.uh.edu/wp-content/papers/2014/2014-EG-blendshape_STAR.pdf)). Clothes are tied to the points of the body, so one piece follows every body ([proxy.py](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/shared/proxy.py)). The demo shows this on the outline of a clay pot with a handle:
 
 <div class="demo" data-demo="one-outline-many-pots" data-step="8" data-steps="4-9" markdown>
