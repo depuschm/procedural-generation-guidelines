@@ -201,6 +201,7 @@ The demo shows three of these rules on leaves in place of faces: sliders that pu
 | [Traveller](../../examples/traveller/README.md) | Six characteristics from dice, first skills from the homeworld, then a career in terms of four years, each with a roll to survive, events, skills and promotion, until the player stops | [Traveller SRD, Careers](https://www.traveller-srd.com/core-rules/careers/) |
 | [Blaseball](../../examples/blaseball/README.md) | A player is a random first and last name with ratings and a few odd facts and no picture; the lists were rebuilt so that one or two names in ten are absurd and the rest leave room for a career (Developer) | [Trinidad, 2023](https://www.youtube.com/watch?v=9yFferxbrBU) |
 | [Heat Signature](../../examples/heat-signature/README.md) | Random characters with equipment, a personal mission and since 2018 helpful or hindering traits, which aren't balanced; a pair that contradicts itself was kept because it suggests a story (Developer) | [Character Traits, 2018](https://steamcommunity.com/games/268130/announcements/detail/1708443926949563973) |
+| [The Swindle](../../examples/the-swindle/README.md) | A new thief after each death from a head, hair, glasses or a moustache and a very long list of names; all wear gloves so that they can share one drawing of the hands (Developer) | [MCV, 2016](https://mcvuk.com/development-news/random-mechanics-and-the-art-of-being-predictably-unpredictable/) |
 
 ## Tutorials and further reading
 
