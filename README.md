@@ -284,6 +284,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [Sid Meier's C.P.U. Bach: Baroque music composed on demand](examples/cpu-bach/README.md) | Baroque pieces composed note by note while they play: every nearby note is tried, rules reject, weighted tendencies score, and the best one wins |
 |  | [SpaceEngine](examples/spaceengine/README.md) | A universe simulator: real catalogues first, then stars in a tree ordered by brightness, each with a seed and a name from its address, from the developers' own posts |
 |  | [SudokuWiki](examples/sudokuwiki/README.md) | Sudoku made by filling a board and subtracting clues, then graded by a solver that uses people's strategies: how the score was built, checked against solving times and replaced in 2025, with what its maker withholds |
+|  | [Talakat: bullet hell levels bred by a search](examples/talakat/README.md) | A research system of 2018: scripts written as lists of numbers, a simulated player with slow hands or little time to think, a map of levels by steering, risk and crowding with two groups in every cell, and what the authors say didn't work, from the paper, the early engine and the author's website |
 |  | [TNoodle](examples/tnoodle/README.md) | The official scramble program of the World Cube Association: draws a state with equal odds, solves it, plays the solution backwards, and refuses states that are too easy, from its open-source code and the regulations it carries out |
 
 To add an example, copy [`examples/_template`](examples/_template/README.md).

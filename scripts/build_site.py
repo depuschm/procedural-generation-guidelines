@@ -122,6 +122,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "talakat": "lucide/sparkle",
     "star-wars-galaxies": "lucide/land-plot",
     "threes": "lucide/layers-plus",
     "versu": "lucide/messages-square",

@@ -166,6 +166,7 @@ A grammar can also carry a probability at every choice. METAGAME samples chess-l
 | [Voyageur](../examples/voyageur/README.md) | Describes each planet with a grammar whose groups of phrases carry tags, so that later phrases fit earlier ones (Developer) | [Dias, Improv](https://www.procjam.com/tutorials/en/improv/) |
 | [Wildermyth](../examples/wildermyth/README.md) | Tags inside hand-written events choose words by the cast: gender, personality, weapon, a lost limb or the biome; a tag can make the same choice through a whole conversation (Wiki, Developer) | [Tag Reference](https://wildermyth.com/wiki/Tag_Reference) |
 | [Battle for Wesnoth](../examples/battle-for-wesnoth/README.md) | Makes the names of rivers, forests, roads and villages from small context-free grammars that translators can replace, one set for each kind of place (Developer: source code and data, 1.21.0-dev) | [english.cfg](https://github.com/wesnoth/wesnoth/blob/de1a76fbda1d9df8b3aed05abb1c7a55eedc7df1/data/english.cfg), [default_map_generator_job.cpp](https://github.com/wesnoth/wesnoth/blob/de1a76fbda1d9df8b3aed05abb1c7a55eedc7df1/src/generators/default_map_generator_job.cpp) |
+| [Talakat](../examples/talakat/README.md) | Turns 11 lists of 23 numbers into a bullet hell script by letting the numbers pick the options of a grammar (grammatical evolution); the grammar of the spawners is recursive, so the number of spawners has a limit (Developer, 2018) | [Khalifa et al., 2018](https://arxiv.org/abs/1806.04718) |
 
 ## Tutorials and further reading
 
