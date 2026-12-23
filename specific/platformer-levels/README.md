@@ -113,6 +113,14 @@ A level of one screen may be too small for pieces. For [TowerFall](../../example
 
 </div>
 
+The rhythm can also come from the player's own music. [Audiosurf](../../examples/audiosurf/README.md) reads a song before the ride: a smooth measure of its volume becomes the slope and the speed of the track, and its sudden peaks become the blocks to catch ([Ars Technica, 2008](https://arstechnica.com/gaming/2008/03/catching-waveforms-audiosurf-creator-dylan-speaks/), [PC Games, 2008, in German](https://www.pcgames.de/Audiosurf-Spiel-18404/Specials/Unser-Interview-mit-dem-Audiosurf-Schoepfer-Dylan-Fitterer-632002/2/)). The method itself was never published, so the demo below uses a song, limits and formulas of its own to show why the two measures should stay apart ([`PLAT-26`](#PLAT-26)).
+
+<div class="demo" data-demo="track-from-a-song" data-step="6" data-steps="5-8" markdown>
+
+[Interactive demo: a track from a song, steps 5 to 8](../../demos/track-from-a-song.html#step=6&steps=5-8)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |

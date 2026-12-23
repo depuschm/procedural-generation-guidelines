@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompts made by counting: a program captions the training slices and checks the result</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 4.2em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  .ckey { min-height: 40px; align-content: center; }
+  .board { flex: 1000 1 520px; }
+  .side .legend + p { margin-top: 10px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  /* The prompt: four short menus in one row, or two rows of two on a phone. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 4px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .controls .ctl.wide { grid-column: 1 / -1; }
+  .words { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .ctl .words { flex-wrap: nowrap; gap: 4px; }
+  .ckey .ctl .words select { padding: 3px 4px; flex: 0 1 auto; }
+  .ckey .ctl .btn { white-space: nowrap; }
+  .ckey label output { min-width: 2.2em; }
+  .ckey label { flex: 1 1 150px; }
+  .ckey label.sel { flex: 0 1 auto; }
+  @media (max-width: 560px) {
+    .ckey .ctl .words { display: grid; grid-template-columns: 1fr 1fr; flex: 1 1 auto; }
+    .ckey .ctl { flex: 1 1 100%; }
+    .ckey .ctl .words select { width: 100%; min-height: 32px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Prompts made by counting</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    A model that makes levels from words needs training levels with words on them, and nobody wants to write a thousand captions.
+    <a href="https://arxiv.org/abs/2302.05981">MarioGPT</a>, a research tool of 2023, lets a small program do it: the program counts what is in each slice of a level and turns the counts into words.
+    The model learns slices and words together, you ask for words, and the same program then says whether the new level has what you asked for.
+    This page plays that through on a snowy ridge with firs, huts and goats.
+    <strong>The ridge, its training strip and the model are this page's own. The model is a set of counting tables that stands in for the paper's language model, so the numbers here say nothing about how well MarioGPT works.</strong>
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" aria-label="A ridge with firs, huts and goats, captioned by a counting program"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this picture</button>
+  </div>
+
+  <div class="controls">
+    <div class="ctl wide" id="promptCtl" role="group" aria-label="Prompt">
+      <span class="lx">Prompt: one word for each thing (steps 6, 7, 9 and 10)</span><span class="ls">Prompt</span>
+      <span class="words">
+        <select id="w0" aria-label="Firs"><option value="0">few firs</option><option value="1">some firs</option><option value="2">many firs</option></select>
+        <select id="w1" aria-label="Huts"><option value="0">no huts</option><option value="1">few huts</option><option value="2">some huts</option><option value="3">many huts</option></select>
+        <select id="w2" aria-label="Goats"><option value="0">no goats</option><option value="1">few goats</option><option value="2">some goats</option><option value="3">many goats</option></select>
+        <select id="w3" aria-label="Ridge"><option value="0">low ridge</option><option value="1">high ridge</option></select>
+      </span>
+    </div>
+    <label class="ctl"><span class="lx">Seed (any text)</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label class="ctl" id="sliceCtl"><span class="lx">Training slice, 1 to 1,000 (steps 1 to 4)</span><span class="ls">Slice</span> <output id="sliceOut"></output>
+      <input type="range" id="slice" min="1" max="1000" step="1">
+    </label>
+    <label class="ctl sel" id="cutCtl"><span class="lx">Limits between the words: share of slices below them</span><span class="ls">Limits at</span>
+      <select id="cut" aria-label="Limits between the words"><option value="0">33, 66 and 95%</option><option value="1">25, 50 and 75%</option></select>
+    </label>
+    <label class="ctl sel" id="wordCtl"><span class="lx">Word whose table is shown (step 5)</span><span class="ls">Word</span>
+      <select id="word" aria-label="Word"></select>
+    </label>
+    <label class="ctl" id="kCtl"><span class="lx">New strip, 1 to 200 (steps 6, 7 and 10)</span><span class="ls">Strip</span> <output id="kOut"></output>
+      <input type="range" id="k" min="1" max="200" step="1">
+    </label>
+    <label class="ctl" id="longCtl"><span class="lx">Long strip, 1 to 200 (step 9)</span><span class="ls">Strip</span> <output id="longOut"></output>
+      <input type="range" id="long" min="1" max="200" step="1">
+    </label>
+    <label class="ctl" id="lenCtl"><span class="lx">Columns counted, 10 to 200 (step 9)</span><span class="ls">Count over</span> <output id="lenOut"></output>
+      <input type="range" id="len" min="10" max="200" step="10">
+    </label>
+    <div class="ctl" id="jumpCtl"><span class="lx">Prompts that no slice had (step 10)</span>
+      <button class="btn" id="jump" type="button">Next unseen prompt</button>
+    </div>
+    <label class="ctl check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the tables, limits and odds behind the step)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>How the stand-in differs from the paper's model.</strong> MarioGPT trains DistilGPT2, a small language model that already knows English, on slices of levels written tile by tile, and a second language model reads the prompt, so it also takes “a lot” or “a ton” for “many”.
+    The stand-in here knows no language. It keeps one table of which column follows which, and one small table for each of the 13 words, and multiplies their odds.
+    A language model can look back over the last 50 columns or so. The stand-in sees two, plus a note of what it has placed since the stretch began and how many columns are left in it.
+    The repository's page on <a href="../examples/mario-gpt/">MarioGPT</a> has the paper's own figures, and the page on <a href="../general/machine-learning/">machine learning</a> has the rules on describing and checking what a model makes.
+  </div>
+
+  <h2 data-full-only>Eight more seeds</h2>
+  <p class="lede" data-full-only>Each seed writes its own training strip and learns from it. These are strips for the prompt chosen above, with how many of its four words the counter finds in them. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    After <a href="https://arxiv.org/abs/2302.05981" target="_blank" rel="noopener">Sudhakaran et al., 2023</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="prompts-by-counting.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Demo for <em>procedural-generation-guidelines</em>. Sources:
+      <a href="https://arxiv.org/abs/2302.05981">MarioGPT: Open-Ended Text2Level Generation through Large Language Models</a>
+      (Shyam Sudhakaran, Miguel González-Duque, Matthias Freiberger, Claire Glanois, Elias Najarro and Sebastian Risi, NeurIPS 2023; Developer), for levels joined into one long level and sampled as random slices of 50 columns (section 3),
+      for prompts made by counting, with words that stand for quantiles of the counts in 50 columns, and “low” or “high” from the highest unbreakable blocks (section 3.1 and appendix 6.2),
+      for comparing 1,000 samples with their prompts, with 92% right for blocks, 81% for pipes, 76% for elevation and 68% for enemies, which the authors explain by how few enemy tiles there are (section 4.4), and for a prompt that isn't in the training data and nearly worked (figure 1e).
+      <a href="https://raw.githubusercontent.com/shyamsn97/mario-gpt/e62bb2b0106a00734e724e272ba94fb179ad959a/mario_gpt/prompter.py">prompter.py</a> (same authors, commit e62bb2b, 2023; Developer: source code),
+      for the quantiles 33, 66 and 95%, the rule that a count equal to a limit gets the lower word, the missing “no” for blocks, and random prompts that draw each word by itself.
+      <a href="https://raw.githubusercontent.com/shyamsn97/mario-gpt/e62bb2b0106a00734e724e272ba94fb179ad959a/mario_gpt/sampler.py">sampler.py</a> (same commit), for describing each finished level as a whole, whatever its length.
+      <a href="https://arxiv.org/abs/2507.00184">Text-to-Level Diffusion Models With Various Text Encoders for Super Mario Bros</a>
+      (Jacob Schrum, Olivia Kilday, Emilio Salas, Bess Hagan and Reid Williams, 2025; Analysis), a second project whose captions come from a program that also scores the output, and whose models follow captions of real scenes better than random ones.
+      The code here is new and written from these descriptions; no code, level or text is copied from the sources.
+    </p>
+    <p>
+      What is this page's own:
+      <strong>The ridge.</strong> Firs, huts, goats, crevasses and six heights, and the small program that writes a training strip of 6,000 columns from stretches of wood, pasture, hamlet, ice and open ridge.
+      <strong>The sizes.</strong> 1,000 slices, where the paper's training uses 200,000. The slices keep the paper's 50 columns.
+      <strong>The word “few”</strong>, for the source's “little”, and the ridge being “high” from height 5 on.
+      <strong>The second setting of the limits</strong>, at 25, 50 and 75%, and the rule that every word keeps at least one count.
+      <strong>The model.</strong> The two kinds of table, the note of what is placed and what is left, the groups of columns left, the rule that every cell starts as if it had seen two columns at the usual rate, and the multiplying of the four words' factors.
+      A strip longer than 50 columns is written in stretches of 50, and the note starts afresh in each; MarioGPT slides a window along instead.
+      <strong>Everything measured</strong>, never the paper's results: the strips of steps 7 to 10 are written and counted on this page, 200 for each word or prompt, or 20 for each of the 96 prompts in step 10.
+      <strong>Everything drawn.</strong>
+      <strong>Left out:</strong> the route that MarioGPT writes through a level, the agent that plays the levels, the sampling temperature, and the search for new levels.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact picture.
+      See also the sibling demos <a href="ngram-levels.html">Levels from n-grams</a>, <a href="constrained-markov.html">A Markov chain that obeys constraints</a>
+      and <a href="pattern-divergence.html">A level evolved to match an example's tile patterns</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// The counting program, the training strip and the stand-in model. The counting follows Sudhakaran et al., 2023;
+// the ridge, its strip and the tables are this page's own. There is no Math.random anywhere in generation.
+// ---------------------------------------------------------------------------
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function RNG(seed) {                   // this page's generator (mulberry32)
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+// A column is a height from 1 to 6 and one kind: plain snow, a fir, a goat, the left or right half of a hut, or part of a crevasse.
+const H_MAX = 6, SNOW = 0, FIR = 1, GOAT = 2, HUT_L = 3, HUT_R = 4, GAP = 5, KINDS = 6, TOK = H_MAX * KINDS;
+const tok = (h, k) => (h - 1) * KINDS + k, hOf = t => Math.floor(t / KINDS) + 1, kOf = t => t % KINDS;
+const STRIP = 6000, WIN = 50, SLICES = 1000, HIGH = 5, GAP_MAX = 3;
+// The little program that writes the training strip: stretches of five kinds, each with its own odds per column.
+const REGIONS = [
+  { name: "wood", fir: 0.34, hut: 0.006, goat: 0.004, gap: 0.006, level: 2.5 },
+  { name: "pasture", fir: 0.05, hut: 0.012, goat: 0.075, gap: 0.008, level: 3.5 },
+  { name: "hamlet", fir: 0.13, hut: 0.07, goat: 0.012, gap: 0.004, level: 2.5 },
+  { name: "ice", fir: 0.03, hut: 0.002, goat: 0.01, gap: 0.05, level: 5 },
+  { name: "open ridge", fir: 0.16, hut: 0.018, goat: 0.02, gap: 0.015, level: 4 },
+];
+function makeStrip(seedText) {
+  const r = RNG(hashString(seedText + "/strip")), out = [], regions = [];
+  let h = 3, last = -1;
+  while (out.length < STRIP) {
+    let k = Math.floor(r() * REGIONS.length); if (k === last) k = (k + 1) % REGIONS.length;
+    last = k;
+    const g = REGIONS[k], end = Math.min(STRIP, out.length + 40 + Math.floor(r() * 80));
+    regions.push({ k, from: out.length, to: end });
+    while (out.length < end) {
+      const x = r();
+      if (x < g.hut) out.push(tok(h, HUT_L), tok(h, HUT_R), tok(h, SNOW));
+      else if (x < g.hut + g.gap) { for (let i = 1 + Math.floor(r() * GAP_MAX); i > 0; i--) out.push(tok(h, GAP)); out.push(tok(h, SNOW)); }
+      else if (x < g.hut + g.gap + g.goat) { out.push(tok(h, GOAT)); if (r() < 0.3) out.push(tok(h, GOAT)); }
+      else {
+        const p = r(), up = h < g.level ? 0.2 : 0.06, down = h > g.level ? 0.2 : 0.06;
+        if (p < up && h < H_MAX) h++; else if (p > 1 - down && h > 1) h--;
+        out.push(tok(h, r() < g.fir ? FIR : SNOW));
+      }
+    }
+  }
+  out.length = STRIP;
+  return { cols: Uint8Array.from(out), regions };
+}
+
+// The counter. It describes training slices and new strips alike.
+const THINGS = ["firs", "huts", "goats"], KIND_OF = [FIR, HUT_L, GOAT];
+function count(cols, from, to) {
+  const n = [0, 0, 0]; let top = 0, topAt = from, run = 0, gap = 0, gapAt = -1;
+  for (let i = from; i < to; i++) {
+    const k = kOf(cols[i]), h = hOf(cols[i]);
+    if (k === FIR) n[0]++;
+    else if (k === HUT_L) { if (i + 1 < to && kOf(cols[i + 1]) === HUT_R) n[1]++; }       // a hut cut by the edge doesn't count
+    else if (k === GOAT) n[2]++;
+    if (k === GAP) { if (++run > gap) { gap = run; gapAt = i - run + 1; } } else { run = 0; if (h > top) { top = h; topAt = i; } }
+  }
+  return { n, top, topAt, gap, gapAt };
+}
+// Counts to words. Limits are quantiles of the counts over all slices; a count up to a limit gets the lower word.
+const WORDS = [["few", "some", "many"], ["no", "few", "some", "many"], ["no", "few", "some", "many"], ["low", "high"]];
+const NOUN = ["firs", "huts", "goats", "ridge"];
+const CUTS = [{ name: "33, 66 and 95%", q: [0.33, 0.66, 0.95] }, { name: "25, 50 and 75%", q: [0.25, 0.5, 0.75] }];
+function quantile(sorted, q) {
+  const p = q * (sorted.length - 1), i = Math.floor(p), j = Math.min(i + 1, sorted.length - 1);
+  return sorted[i] + (sorted[j] - sorted[i]) * (p - i);
+}
+const wordOf = (limits, g, c) => {
+  if (g === 3) return c.top >= HIGH ? 1 : 0;
+  const L = limits[g], v = c.n[g], w = v <= L[0] ? 0 : v <= L[1] ? 1 : v <= L[2] ? 2 : 3;
+  return g === 0 ? Math.max(0, w - 1) : w;                    // firs have no "no", as the source's blocks have none
+};
+const describe = (limits, c) => [0, 1, 2, 3].map(g => wordOf(limits, g, c));
+const promptId = w => ((w[0] * 4 + w[1]) * 4 + w[2]) * 2 + w[3], PROMPTS = 96;
+const promptOf = id => [id >> 5, (id >> 3) & 3, (id >> 1) & 3, id & 1];
+
+// Learning. Two sorts of table are filled from the slices:
+// - what column followed the last two (or, if those never stood together, the last one);
+// - for every word: with so many placed and so many columns left in the slice, how often the next column brought another one.
+const LEFT = [1, 2, 3, 5, 8, 12, 17, 24, 32, 40, 50], NB = LEFT.length, NP = 40, PRIOR = 2;
+const BUCKET = new Uint8Array(WIN + 1); for (let l = 1; l <= WIN; l++) BUCKET[l] = LEFT.findIndex(b => l <= b);
+const RS = 2 * H_MAX;                                        // ridge states: the height now, and whether high ground has been reached
+const ridgeState = (h, top) => (top >= HIGH ? H_MAX : 0) + h - 1;
+function learn(seedText, cutId) {
+  const { cols, regions } = makeStrip(seedText), r = RNG(hashString(seedText + "/slices")), slices = [];
+  for (let i = 0; i < SLICES; i++) { const from = Math.floor(r() * (STRIP - WIN + 1)); slices.push({ from, c: count(cols, from, from + WIN) }); }
+  const limits = [0, 1, 2].map(g => {
+    const a = slices.map(s => s.c.n[g]).sort((x, y) => x - y), L = CUTS[cutId].q.map(q => Math.floor(quantile(a, q)));
+    L[1] = Math.max(L[1], L[0] + 1); L[2] = Math.max(L[2], L[1] + 1);                      // every word keeps at least one count
+    return L;
+  });
+  const M = { seedText, cols, regions, slices, limits, seenPrompts: new Uint16Array(PROMPTS), share: WORDS.map(ws => ws.map(() => 0)) };
+  const two = new Float32Array(TOK * TOK * TOK), one = new Float32Array(TOK * TOK);
+  const seen = WORDS.map((ws, g) => ws.map(() => new Float32Array(NB * (g === 3 ? RS : NP)))), came = WORDS.map((ws, g) => ws.map(() => new Float32Array(NB * (g === 3 ? RS : NP) * (g === 3 ? 3 : 1))));
+  const all = [0, 0, 0], step = new Float32Array(H_MAX * 3); let columns = 0;
+  for (const s of slices) {
+    s.w = describe(limits, s.c); M.seenPrompts[promptId(s.w)]++; s.w.forEach((w, g) => M.share[g][w]++);
+    const placed = [0, 0, 0]; let top = 0;
+    for (let i = 0; i < WIN; i++) {
+      const t = cols[s.from + i], k = kOf(t), b = BUCKET[WIN - i], hit = g => (k === KIND_OF[g] && !(g === 1 && i === WIN - 1) ? 1 : 0);
+      if (i >= 2) {
+        const y = cols[s.from + i - 2], z = cols[s.from + i - 1];
+        two[(y * TOK + z) * TOK + t]++; one[z * TOK + t]++; columns++;
+        for (let g = 0; g < 3; g++) { const cell = b * NP + Math.min(NP - 1, placed[g]); seen[g][s.w[g]][cell]++; if (hit(g)) { came[g][s.w[g]][cell]++; all[g]++; } }
+        const h0 = hOf(z), d = Math.sign(h0 - hOf(t)) + 1, cell = b * RS + ridgeState(h0, top);       // 0 up, 1 level, 2 down
+        seen[3][s.w[3]][cell]++; came[3][s.w[3]][cell * 3 + d]++; step[(h0 - 1) * 3 + d]++;
+      }
+      for (let g = 0; g < 3; g++) placed[g] += hit(g);
+      if (k !== GAP && hOf(t) > top) top = hOf(t);
+    }
+  }
+  M.share = M.share.map(a => a.map(v => v / SLICES));
+  // Factors: how much likelier than usual the word makes the event. Every cell starts with PRIOR columns at the usual rate, so an empty cell gives 1.
+  const usual = M.usual = all.map(v => v / columns);
+  M.f = WORDS.map((ws, g) => ws.map((_, w) => {
+    const S = seen[g][w], C = came[g][w];
+    if (g === 3) {
+      const F = new Float32Array(NB * RS * 3);
+      for (let cell = 0; cell < NB * RS; cell++) {
+        const h = cell % H_MAX, tot = step[h * 3] + step[h * 3 + 1] + step[h * 3 + 2];
+        for (let d = 0; d < 3; d++) { const u = tot ? step[h * 3 + d] / tot : 0; F[cell * 3 + d] = u ? (C[cell * 3 + d] + PRIOR * u) / (S[cell] + PRIOR) / u : 0; }
+      }
+      return F;
+    }
+    const F = new Float32Array(NB * NP * 2), u = usual[g];
+    for (let cell = 0; cell < NB * NP; cell++) { const q = (C[cell] + PRIOR * u) / (S[cell] + PRIOR); F[cell * 2] = (1 - q) / (1 - u); F[cell * 2 + 1] = q / u; }
+    return F;
+  }));
+  M.seen = seen; M.came = came; M.stepUsual = step;
+  const lists = (T, n) => { const at = new Uint32Array(n + 1), to = [], cn = []; for (let c = 0; c < n; c++) { at[c] = to.length; for (let t = 0; t < TOK; t++) if (T[c * TOK + t]) { to.push(t); cn.push(T[c * TOK + t]); } } at[n] = to.length; return { at, to: Uint8Array.from(to), n: Float32Array.from(cn) }; };
+  M.two = lists(two, TOK * TOK); M.one = lists(one, TOK);
+  return M;
+}
+// Writing. The next column's odds are the column table's, times the factor of every word of the prompt. A word of -1 is left out.
+// The note (how many placed, how many columns left) starts afresh every WIN columns.
+const odds = new Float64Array(TOK);
+function write(M, prompt, len, rnd, log) {
+  const out = new Uint8Array(len), placed = [0, 0, 0]; let top = 0;
+  for (let i = 0; i < len; i++) {
+    const j = i % WIN;
+    if (j === 0) { placed[0] = placed[1] = placed[2] = 0; top = 0; }
+    let pick = tok(3, SNOW);                                   // every strip starts with two plain columns
+    if (i >= 2) {
+      const z = out[i - 1], h0 = hOf(z), b = BUCKET[WIN - j], c2 = out[i - 2] * TOK + z;
+      let T = M.two, c = c2; if (T.at[c] === T.at[c + 1]) { T = M.one; c = z; }
+      const cell = [0, 1, 2].map(g => (b * NP + Math.min(NP - 1, placed[g])) * 2), rc = (b * RS + ridgeState(h0, top)) * 3;
+      let tot = 0, plain = 0; const from = T.at[c], to = T.at[c + 1], row = log ? { p: [0, 0, 0], p0: [0, 0, 0], placed: placed.slice(), left: WIN - j } : null;
+      for (let e = from; e < to; e++) {
+        const t = T.to[e], k = kOf(t); let q = T.n[e];
+        if (row) { plain += q; for (let g = 0; g < 3; g++) if (k === KIND_OF[g]) row.p0[g] += q; }
+        for (let g = 0; g < 3; g++) if (prompt[g] >= 0) q *= M.f[g][prompt[g]][cell[g] + (k === KIND_OF[g] ? 1 : 0)];
+        if (prompt[3] >= 0) q *= M.f[3][prompt[3]][rc + Math.sign(h0 - hOf(t)) + 1];
+        odds[e - from] = q; tot += q;
+        if (row) for (let g = 0; g < 3; g++) if (k === KIND_OF[g]) row.p[g] += q;
+      }
+      let x = rnd() * tot; pick = T.to[from];
+      for (let e = from; e < to; e++) if (odds[e - from] > 0) { pick = T.to[e]; x -= odds[e - from]; if (x < 0) break; }
+      if (row) { row.p = row.p.map(v => v / tot); row.p0 = row.p0.map(v => v / plain); log.push(row); }
+    }
+    out[i] = pick;
+    const k = kOf(pick);
+    for (let g = 0; g < 3; g++) if (k === KIND_OF[g] && !(g === 1 && j === WIN - 1)) placed[g]++;
+    if (k !== GAP && hOf(pick) > top) top = hOf(pick);
+  }
+  return out;
+}
+const stripOf = (M, prompt, k, len, log) => write(M, prompt, len || WIN, RNG(hashString(M.seedText + "/new/" + k)), log);
+
+// Measuring, all of it on this page.
+const TRIES = 200, PER_PROMPT = 20, LONG = 200;
+const NONE = [-1, -1, -1, -1];
+function askWord(M, g, w) {              // one word: TRIES strips, the other three words drawn at random
+  const r = RNG(hashString(M.seedText + "/words/" + g + "/" + w)), got = WORDS[g].map(() => 0);
+  for (let k = 0; k < TRIES; k++) {
+    const p = WORDS.map(a => Math.floor(r() * a.length)); p[g] = w;
+    got[wordOf(M.limits, g, count(write(M, p, WIN, r), 0, WIN))]++;
+  }
+  return { g, w, share: M.share[g][w], got, ok: got[w] / TRIES };
+}
+function obedience(M) {                 // every word, beside TRIES strips written without a prompt
+  const plain = WORDS.map(ws => ws.map(() => 0));
+  for (let k = 0; k < TRIES; k++) describe(M.limits, count(write(M, NONE, WIN, RNG(hashString(M.seedText + "/plain/" + k))), 0, WIN)).forEach((w, g) => plain[g][w]++);
+  return WORDS.flatMap((ws, g) => ws.map((_, w) => ({ ...askWord(M, g, w), plain: plain[g][w] / TRIES })));
+}
+function byLength(M, prompt) {          // TRIES strips of one prompt, counted from the start over more and more columns
+  const lens = []; for (let l = 10; l <= LONG; l += 10) lens.push(l);
+  const ok = lens.map(() => [0, 0, 0, 0]), stretch = [0, 0, 0, 0], all = lens.map(() => 0); let stretchAll = 0;
+  for (let k = 1; k <= TRIES; k++) {
+    const s = stripOf(M, prompt, k, LONG);
+    lens.forEach((l, i) => { const w = describe(M.limits, count(s, 0, l)); let n = 0; w.forEach((v, g) => { if (v === prompt[g]) { ok[i][g]++; n++; } }); if (n === 4) all[i]++; });
+    for (let a = 0; a < LONG; a += WIN) { const w = describe(M.limits, count(s, a, a + WIN)); let n = 0; w.forEach((v, g) => { if (v === prompt[g]) { stretch[g]++; n++; } }); if (n === 4) stretchAll++; }
+  }
+  return { lens, ok, all, stretch, stretchAll, stretches: TRIES * LONG / WIN };
+}
+function everyPrompt(M) {               // all 96 prompts, PER_PROMPT strips each
+  const all = [];
+  for (let id = 0; id < PROMPTS; id++) {
+    const p = promptOf(id), r = RNG(hashString(M.seedText + "/prompt/" + id)); let n = 0;
+    for (let k = 0; k < PER_PROMPT; k++) { const w = describe(M.limits, count(write(M, p, WIN, r), 0, WIN)); if (w.every((v, g) => v === p[g])) n++; }
+    all.push(n);
+  }
+  return { all };
+}
+
+// ---------------------------------------------------------------------------
+// Steps and state
+// ---------------------------------------------------------------------------
+const phrase = (g, w) => WORDS[g][w] + " " + NOUN[g];
+const promptText = p => p.map((w, g) => phrase(g, w)).join(", ");
+const WORD_LIST = WORDS.flatMap((ws, g) => ws.map((_, w) => ({ g, w })));
+const S = { STRIP: 0, COUNT: 1, WORDS: 2, CAPS: 3, LEARN: 4, PROMPT: 5, CHECK: 6, OBEY: 7, LENGTH: 8, UNSEEN: 9 };
+const STEP_NAMES = ["Strip", "Count", "Words", "Captions", "Learn", "Prompt", "Check", "Obeyed", "Length", "Unseen"];
+const DEFAULTS = { seed: "snowline", step: 1, slice: 42, cut: 0, word: 10, w: [1, 1, 3, 1], k: 1, long: 20, len: 100, inside: false };
+const state = { ...DEFAULTS, w: DEFAULTS.w.slice(), step: 0, lo: 0, hi: STEP_NAMES.length - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0
+const cache = new Map();
+function memo(key, make) { if (!cache.has(key)) { if (cache.size > 60) cache.clear(); cache.set(key, make()); } return cache.get(key); }
+const modelOf = (seed, cut) => memo("m|" + seed + "|" + cut, () => learn(seed, cut));
+const obeyOf = (seed, cut) => memo("o|" + seed + "|" + cut, () => obedience(modelOf(seed, cut)));
+const everyOf = (seed, cut) => memo("e|" + seed + "|" + cut, () => everyPrompt(modelOf(seed, cut)));
+const lengthOf = (seed, cut, w) => memo("l|" + seed + "|" + cut + "|" + w.join(""), () => byLength(modelOf(seed, cut), w));
+const batchOf = (seed, cut, w) => memo("b|" + seed + "|" + cut + "|" + w.join(""), () => {      // TRIES strips of one prompt
+  const M = modelOf(seed, cut), ok = [0, 0, 0, 0]; let all = 0, wide = 0;
+  for (let k = 1; k <= TRIES; k++) { const c = count(stripOf(M, w, k), 0, WIN); let n = 0; describe(M.limits, c).forEach((v, g) => { if (v === w[g]) { ok[g]++; n++; } }); if (n === 4) all++; if (c.gap > GAP_MAX) wide++; }
+  return { ok, all, wide };
+});
+function derive(P) {
+  const M = modelOf(P.seed, P.cut), D = { M, s: M.slices[P.slice - 1], id: promptId(P.w) };
+  D.text = promptText(D.s.w); D.prompt = promptText(P.w);
+  D.never = []; for (let i = 0; i < PROMPTS; i++) if (!M.seenPrompts[i]) D.never.push(i);
+  D.captions = PROMPTS - D.never.length;
+  if (P.step === S.LEARN) D.table = wordTable(M, WORD_LIST[P.word]);
+  if (P.step === S.PROMPT || P.step === S.CHECK) {
+    D.strips = [0, 1, 2].map(i => { const k = (P.k - 1 + i) % TRIES + 1, log = i ? null : []; return { k, log, cols: stripOf(M, P.w, k, WIN, log) }; });
+    D.strips.forEach(s => { s.c = count(s.cols, 0, WIN); s.w = describe(M.limits, s.c); s.right = s.w.filter((v, g) => v === P.w[g]).length; });
+    D.batch = batchOf(P.seed, P.cut, P.w);
+  }
+  if (P.step === S.OBEY) { 
+    D.rows = obeyOf(P.seed, P.cut); D.least = D.rows.reduce((a, b) => (b.ok < a.ok ? b : a));
+    const { g, w } = D.least; D.other = memo("w|" + P.seed + "|" + P.cut, () => askWord(modelOf(P.seed, 1 - P.cut), g, w));   // the same word with the other limits
+  }
+  if (P.step === S.LENGTH) { D.long = stripOf(M, P.w, P.long, LONG); D.lc = count(D.long, 0, P.len); D.lw = describe(M.limits, D.lc); D.L = lengthOf(P.seed, P.cut, P.w); D.li = P.len / 10 - 1; }
+  if (P.step === S.UNSEEN) {
+    const E = D.E = everyOf(P.seed, P.cut), box_ = () => ({ n: 0, ok: 0 }), G = D.G = { seen: box_(), never: box_(), by: [0, 1, 2].map(() => ({ seen: box_(), never: box_() })) };
+    for (let i = 0; i < PROMPTS; i++) { const p = promptOf(i), many = (p[0] === 2) + (p[1] === 3) + (p[2] === 3), side = M.seenPrompts[i] ? "seen" : "never"; for (const b of [G[side], G.by[Math.min(2, many)][side]]) { b.n++; b.ok += E.all[i]; } }
+    D.strips = [{ k: P.k, cols: stripOf(M, P.w, P.k) }]; D.strips[0].c = count(D.strips[0].cols, 0, WIN); D.strips[0].w = describe(M.limits, D.strips[0].c);
+  }
+  return D;
+}
+// The table of one word, grouped for display: rows are things placed so far (or the height now), columns the groups of columns left.
+function wordTable(M, wd) {
+  const { g, w } = wd, seen = M.seen[g][w], came = M.came[g][w], ridge = g === 3, rows = [];
+  let max = 0;
+  if (!ridge) for (let b = 0; b < NB; b++) for (let p = 0; p < NP; p++) if (seen[b * NP + p] && p > max) max = p;
+  const lim = ridge ? 0 : M.limits[g][2] + 1;                       // the axis is the same for every word of a thing
+  if (!ridge) max = Math.max(max, lim);
+  const size = ridge ? 1 : Math.max(1, Math.ceil((max + 1) / 11)), n = ridge ? H_MAX : Math.ceil((max + 1) / size);
+  let empty = 0, cells = 0;
+  for (let i = 0; i < n; i++) {
+    const row = { from: ridge ? i + 1 : i * size, to: ridge ? i + 1 : i * size + size - 1, cells: [] };
+    for (let b = NB - 1; b >= 0; b--) {
+      let s = 0, c = 0;
+      if (ridge) { s = seen[b * RS + i]; c = came[(b * RS + i) * 3]; if (i + 1 >= HIGH) { s = seen[b * RS + H_MAX + i]; c = came[(b * RS + H_MAX + i) * 3]; } }
+      else for (let p = row.from; p <= Math.min(row.to, NP - 1); p++) { s += seen[b * NP + p]; c += came[b * NP + p]; }
+      row.cells.push({ s, c }); cells++; if (!s) empty++;
+    }
+    rows.push(row);
+  }
+  const heads = []; for (let b = NB - 1; b >= 0; b--) { const lo = b ? LEFT[b - 1] + 1 : 1, hi = Math.min(LEFT[b], WIN - 2); heads.push(lo === hi ? String(lo) : lo + "–" + hi); }
+  let filled = 0; for (let i = 0; i < seen.length; i++) if (seen[i]) filled++;
+  return { g, w, ridge, rows, heads, empty, cells, filled, usual: ridge ? null : M.usual[g] };
+}
+
+// ---------------------------------------------------------------------------
+// Drawing. Text is drawn at its real size, so a narrow page gets a narrower, taller picture instead of a scaled-down one.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f7f5ef", face: "#ffffff", ink: "#1f2328", muted: "#5f6670", line: "#e0dbce", soft: "#eeeadf", edge: "#b9b19c", accent: "#2b6cb0", on: "#ffffff", ok: "#1f7a3d", okBg: "#dff1e3", warn: "#b8321f", warnBg: "#fbe3dc", sel: "rgba(43,108,176,.13)",
+    sky: ["#c5dcf0", "#eaf3fa"], far: "#aac3dc", snow: ["#ffffff", "#d3e1ee"], rim: "#7f9ab8", ice: ["#4f83b3", "#17385a"], gap: "#17385a", fir: "#1f6b4a", fir2: "#2f8a61", tip: "#eef6f2", trunk: "#5b4030", wall: "#9a4f2c", wall2: "#7b3d21", roof: "#ffffff", win: "#ffd873", goat: "#5c4432", horn: "#2c2018", dim: "rgba(247,245,239,.72)",
+    c: ["#1f6b4a", "#a4481f", "#7a5a10", "#2b5fa3"], bands: ["#dfe5ee", "#cfe0f3", "#f6dfae", "#f0b9a0"], heat: [[238, 243, 249], [24, 84, 140]] },
+  dark: { bg: "#1a1c22", face: "#22252d", ink: "#e6e8eb", muted: "#a8b0ba", line: "#343944", soft: "#2a2e37", edge: "#6b7180", accent: "#6fa8f0", on: "#0d1117", ok: "#6fd394", okBg: "#1d3b2a", warn: "#ff8d7a", warnBg: "#47251f", sel: "rgba(111,168,240,.20)",
+    sky: ["#0e1829", "#24364f"], far: "#33486a", snow: ["#cbd7e6", "#8296b2"], rim: "#eef4fb", ice: ["#2f5f8f", "#0a1c30"], gap: "#3f7fc0", fir: "#2f8f66", fir2: "#48b184", tip: "#dff0e8", trunk: "#8a6a52", wall: "#c0673c", wall2: "#97492a", roof: "#eaf0f7", win: "#ffd873", goat: "#dfb78c", horn: "#fff0dc", dim: "rgba(26,28,34,.72)",
+    c: ["#5fcb9b", "#f09a6d", "#e3bd62", "#8dbbf5"], bands: ["#343b47", "#2c4766", "#62502a", "#703d2e"], heat: [[38, 46, 60], [122, 184, 246]] },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+let labels = null;                      // filled only by the test script, to look for texts that touch
+function T(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  const tw = ctx.measureText(s).width;
+  if (labels) { const m = ctx.getTransform(), x0 = o.align === "right" ? x - tw : o.align === "center" ? x - tw / 2 : x; labels.push({ s, x: x0 + m.e, y: y + m.f - (o.size || 12) * 0.5, w: tw, h: o.size || 12 }); }
+  return tw;
+}
+function para(ctx, s, x, y, w, o) {      // a paragraph, wrapped to a width; returns the y under it
+  setFont(ctx, o.size || 12, o.bold);
+  const lh = o.lh || Math.round((o.size || 12) * 1.35);
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T(ctx, line, x, y + lh / 2, o); y += lh; line = word; setFont(ctx, o.size || 12, o.bold); } else line = next;
+  }
+  if (line) { T(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function box(ctx, x, y, w, h, fill, stroke, width, r, dash) {
+  ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, r == null ? 4 : r);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash); ctx.stroke(); }
+  ctx.restore();
+}
+function shape(ctx, pts, fill, stroke, width) {
+  ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.stroke(); }
+}
+function hatch(ctx, x, y, w, h, colour, gap) {
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.strokeStyle = colour; ctx.lineWidth = 1; ctx.beginPath();
+  for (let d = -h; d < w; d += gap || 6) { ctx.moveTo(x + d, y + h); ctx.lineTo(x + d + h, y); }
+  ctx.stroke(); ctx.restore();
+}
+const mix = (a, b, t) => "rgb(" + a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",") + ")";
+const num = n => n.toLocaleString("en");
+const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+const one = (n, g) => n + " " + (n === 1 ? ["fir", "hut", "goat"][g] : NOUN[g]);
+const pcn = v => (v > 0 && v < 0.005 ? "<1%" : v < 1 && v >= 0.995 ? ">99%" : Math.round(v * 100) + "%");
+const listOf = a => (a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]);
+const wob = i => (Math.imul(i + 1, 0x9E3779B1) >>> 0) / 4294967296;                       // a fixed wobble per column, for looks only
+
+// The four marks: fir, hut, goat, highest ground. Their shapes differ, so colour is not the only cue.
+function mark(ctx, pal, g, x, y, r) {
+  const c = pal.c[g];
+  if (g === 0) shape(ctx, [[x, y - r], [x + r, y + r * 0.9], [x - r, y + r * 0.9]], c);
+  else if (g === 1) shape(ctx, [[x, y - r * 1.1], [x + r * 1.2, y - r * 0.1], [x + r * 0.85, y - r * 0.1], [x + r * 0.85, y + r * 0.9], [x - r * 0.85, y + r * 0.9], [x - r * 0.85, y - r * 0.1], [x - r * 1.2, y - r * 0.1]], c);
+  else if (g === 2) { ctx.beginPath(); ctx.arc(x, y, r * 0.88, 0, 7); ctx.fillStyle = c; ctx.fill(); }
+  else shape(ctx, [[x, y - r], [x + r, y], [x, y + r], [x - r, y]], c);
+}
+function drawFir(ctx, pal, x, y, hw, h) {
+  ctx.fillStyle = pal.trunk; ctx.fillRect(x - Math.max(0.6, hw * 0.14), y - h * 0.16, Math.max(1.2, hw * 0.28), h * 0.18);
+  if (hw < 3.2) { shape(ctx, [[x, y - h], [x + hw, y - h * 0.1], [x - hw, y - h * 0.1]], pal.fir); return; }
+  for (const [a, b, s] of [[0.1, 0.52, 1], [0.34, 0.76, 0.78], [0.58, 1, 0.54]]) {
+    shape(ctx, [[x, y - h * b], [x + hw * s, y - h * a], [x - hw * s, y - h * a]], pal.fir);
+    shape(ctx, [[x, y - h * b], [x - hw * s, y - h * a], [x - hw * s * 0.15, y - h * a]], pal.fir2);
+  }
+  shape(ctx, [[x, y - h], [x + hw * 0.2, y - h * 0.84], [x - hw * 0.24, y - h * 0.82]], pal.tip);
+}
+function drawHut(ctx, pal, x, y, w, h) {
+  const bw = w * 0.74, bh = h * 0.56;
+  ctx.fillStyle = pal.wall; ctx.fillRect(x - bw / 2, y - bh, bw, bh + 1);
+  ctx.fillStyle = pal.wall2; ctx.fillRect(x + bw * 0.12, y - bh * 0.78, bw * 0.24, bh * 0.78 + 1);
+  if (w > 9) { ctx.fillStyle = pal.win; ctx.fillRect(x - bw * 0.36, y - bh * 0.76, bw * 0.28, bh * 0.36); }
+  shape(ctx, [[x - w / 2, y - bh * 0.9], [x - w * 0.04, y - h], [x + w * 0.04, y - h], [x + w / 2, y - bh * 0.9], [x + w * 0.4, y - bh * 0.8], [x, y - h * 0.84], [x - w * 0.4, y - bh * 0.8]], pal.roof, pal.rim, w > 9 ? 0.8 : 0.4);
+}
+function drawGoat(ctx, pal, x, y, s, flip) {         // s is the body's length
+  ctx.save(); ctx.translate(x, y); if (flip) ctx.scale(-1, 1);
+  ctx.fillStyle = pal.goat; ctx.strokeStyle = pal.goat; ctx.lineCap = "round"; ctx.lineWidth = Math.max(0.9, s * 0.11);
+  ctx.beginPath(); for (const lx of [-0.36, -0.2, 0.2, 0.34]) { ctx.moveTo(s * lx, -s * 0.4); ctx.lineTo(s * lx, 0); } ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(0, -s * 0.52, s * 0.48, s * 0.24, 0, 0, 7); ctx.fill();
+  shape(ctx, [[s * 0.22, -s * 0.6], [s * 0.42, -s * 1.02], [s * 0.6, -s * 0.94], [s * 0.46, -s * 0.44]], pal.goat);
+  shape(ctx, [[s * 0.4, -s * 1.08], [s * 0.56, -s * 1.1], [s * 0.84, -s * 0.86], [s * 0.76, -s * 0.78], [s * 0.5, -s * 0.84]], pal.goat);
+  ctx.beginPath(); ctx.moveTo(-s * 0.46, -s * 0.6); ctx.lineTo(-s * 0.58, -s * 0.72); ctx.stroke();
+  ctx.strokeStyle = pal.horn; ctx.lineWidth = Math.max(0.9, s * 0.1);
+  ctx.beginPath(); ctx.moveTo(s * 0.5, -s * 1.08); ctx.quadraticCurveTo(s * 0.42, -s * 1.52, s * 0.04, -s * 1.36); ctx.stroke();
+  ctx.restore();
+}
+// A stretch of the ridge. Returns where column i sits.
+function scene(ctx, pal, cols, from, to, x, y, w, h, o) {
+  o = o || {};
+  const cw = w / (to - from), u = h * 0.092, base = h * 0.07, G = hh => y + h - base - hh * u, L = i => x + (i - from) * cw;
+  ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, o.r == null ? 6 : o.r); ctx.clip();
+  const sky = ctx.createLinearGradient(0, y, 0, y + h); sky.addColorStop(0, pal.sky[0]); sky.addColorStop(1, pal.sky[1]); ctx.fillStyle = sky; ctx.fillRect(x, y, w, h);
+  const peaks = []; for (let px = 0; px <= w + 12; px += 12) { const q = (from + (o.shift || 0)) * 3 + px; peaks.push([x + px, y + h * (0.34 + 0.1 * Math.sin(q / 47) + 0.07 * Math.sin(q / 19 + 1) + 0.05 * Math.sin(q / 8.3))]); }
+  shape(ctx, [...peaks, [x + w + 12, y + h], [x, y + h]], pal.far);
+  if (o.high) { seg(ctx, x, G(HIGH), x + w, G(HIGH), pal.c[3], 1, [2, 4]); }
+  const body = ctx.createLinearGradient(0, G(H_MAX), 0, y + h); body.addColorStop(0, pal.snow[0]); body.addColorStop(1, pal.snow[1]);
+  for (let a = from; a < to;) {
+    const gap = kOf(cols[a]) === GAP; let b = a; while (b < to && (kOf(cols[b]) === GAP) === gap) b++;
+    if (gap) {
+      const top = G(hOf(cols[a])), g = ctx.createLinearGradient(0, top, 0, y + h); g.addColorStop(0, pal.ice[0]); g.addColorStop(1, pal.ice[1]);
+      const m = Math.min(cw * 0.35, 4); shape(ctx, [[L(a), top], [L(a) + m, y + h], [L(b) - m, y + h], [L(b), top], [L(b) + 1, y + h + 2], [L(a) - 1, y + h + 2]], pal.snow[1]);
+      shape(ctx, [[L(a), top + 1], [L(b), top + 1], [L(b) - m, y + h], [L(a) + m, y + h]], g);
+    } else {
+      const top = () => {                                       // level at every column's centre, a soft slope between two heights
+        ctx.lineTo(L(a), G(hOf(cols[a])));
+        for (let i = a; i < b; i++) { const gy = G(hOf(cols[i])), cx = L(i) + cw / 2; if (i > a) { const py = G(hOf(cols[i - 1])); ctx.bezierCurveTo(L(i), py, L(i), gy, cx, gy); } else ctx.lineTo(cx, gy); }
+        ctx.lineTo(L(b), G(hOf(cols[b - 1])));
+      };
+      ctx.beginPath(); ctx.moveTo(L(a), y + h + 2); top(); ctx.lineTo(L(b), y + h + 2); ctx.closePath(); ctx.fillStyle = body; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(L(a), G(hOf(cols[a]))); top(); ctx.strokeStyle = pal.rim; ctx.lineWidth = cw > 5 ? 1.4 : 1; ctx.stroke();
+    }
+    a = b;
+  }
+  const fh = h * 0.29, gs = Math.min(h * 0.115, cw * 1.15);
+  for (let i = from; i < to; i++) {
+    const k = kOf(cols[i]), gy = G(hOf(cols[i])) + 0.5, cx = L(i) + cw / 2, r = wob(i);
+    if (k === FIR) { const H = fh * (0.82 + 0.3 * r); drawFir(ctx, pal, cx, gy, Math.min(H * 0.34, cw * 0.95), H); }
+    else if (k === HUT_L) drawHut(ctx, pal, L(i + 1), gy, cw * 2, Math.min(h * 0.24, cw * 2.2));
+    else if (k === HUT_R && i === from) drawHut(ctx, pal, L(i), gy, cw * 2, Math.min(h * 0.24, cw * 2.2));
+    else if (k === GOAT) drawGoat(ctx, pal, cx, gy, gs, r < 0.5);
+  }
+  if (o.dim != null) { ctx.fillStyle = pal.dim; ctx.fillRect(L(o.dim), y, w, h); }
+  ctx.restore();
+  box(ctx, x + 0.5, y + 0.5, w - 1, h - 1, null, o.frame || pal.edge, o.frame ? 2 : 1, o.r == null ? 6 : o.r);
+  if (o.high) T(ctx, "high ground from here", x + 6, G(HIGH) - 7, { size: 11, color: pal.c[3] });
+  return { L, cw, G };
+}
+// What the counter finds, lane by lane under a scene: one mark for everything counted.
+function lanes(ctx, pal, cols, from, to, c, x, y, w, o) {
+  const cw = w / (to - from), rh = o.rh || 30;
+  for (let g = 0; g < 4; g++) {
+    const ly = y + g * rh, my = ly + rh - 9;
+    T(ctx, o.left(g), x + 2, ly + 7, { size: 12, bold: true, color: pal.c[g], max: w * 0.55 });
+    o.right(g, x + w - 2, ly + 7);
+    box(ctx, x, my - 6, w, 12, pal.soft, null, 0, 3);
+    if (g === 3) mark(ctx, pal, 3, x + (c.topAt - from + 0.5) * cw, my, 5);
+    else for (let i = from; i < to; i++) if (kOf(cols[i]) === KIND_OF[g] && !(g === 1 && (i + 1 >= to || kOf(cols[i + 1]) !== HUT_R))) mark(ctx, pal, g, x + (i - from + (g === 1 ? 1 : 0.5)) * cw, my, Math.min(5, cw * 0.62));
+  }
+  return y + 4 * rh;
+}
+const found = (c, g) => (g === 3 ? "highest ground " + c.top + " of " + H_MAX : one(c.n[g], g));
+// A row of word tags. ok: null, or an array that says which words are right.
+function tags(ctx, pal, words, x, y, w, ok) {
+  let cx = x;
+  words.forEach((wd, g) => {
+    const good = !ok || ok[g], s = (ok ? (good ? "✓ " : "✗ ") : "") + phrase(g, wd);
+    setFont(ctx, 12, true); const tw = ctx.measureText(s).width + 14;
+    if (cx + tw > x + w) { cx = x; y += 23; }
+    box(ctx, cx, y, tw, 19, ok ? (good ? pal.okBg : pal.warnBg) : pal.face, ok ? (good ? pal.ok : pal.warn) : pal.c[g], 1.2, 9);
+    T(ctx, s, cx + 7, y + 10, { size: 12, bold: true, color: ok ? (good ? pal.ok : pal.warn) : pal.c[g] });
+    cx += tw + 6;
+  });
+  return y + 23;
+}
+const head = (ctx, pal, s, x, y, w) => { T(ctx, s, x, y + 7, { size: 12, bold: true, color: pal.ink, max: w }); return y + 18; };
+const note = (ctx, pal, s, x, y, w, o) => para(ctx, s, x, y, w, { size: 11.5, color: pal.muted, ...(o || {}) });
+
+// Step 1: the whole training strip in rows, and one slice of it.
+function mStrip(ctx, pal, D, P, x, y, w, narrow) {
+  const per = narrow ? 300 : 600, rows = STRIP / per, rh = narrow ? 17 : 24, cw = w / per, C = D.M.cols, a = D.s.from, b = a + WIN;
+  y = head(ctx, pal, "The training strip: " + num(STRIP) + " columns in " + rows + " rows", x, y, w);
+  for (let r = 0; r < rows; r++) {
+    const ry = y + r * rh, bh = rh - 4, u = bh * 0.075;
+    ctx.fillStyle = pal.sky[0]; ctx.fillRect(x, ry, w, bh);
+    for (let i = 0; i < per; i++) {
+      const t = C[r * per + i], k = kOf(t), top = Math.round(ry + bh - 2 - hOf(t) * u), cx = x + i * cw, px = Math.floor(cx);
+      ctx.fillStyle = k === GAP ? pal.gap : pal.snow[0]; ctx.fillRect(px, top, Math.ceil(cx + cw) - px, ry + bh - top);
+      if (k === FIR) { ctx.fillStyle = pal.c[0]; ctx.fillRect(cx, top - bh * 0.34, Math.max(1.1, cw), bh * 0.34); }
+      else if (k === HUT_L) { ctx.fillStyle = pal.c[1]; ctx.fillRect(cx, top - bh * 0.28, Math.max(2.6, cw * 2), bh * 0.28); }
+      else if (k === GOAT) { ctx.fillStyle = pal.c[2]; ctx.fillRect(cx, top - bh * 0.16, Math.max(1.6, cw), bh * 0.16); }
+    }
+  }
+  for (let r = Math.floor(a / per); r <= Math.floor((b - 1) / per); r++) {
+    const f = Math.max(a, r * per) - r * per, t = Math.min(b, (r + 1) * per) - r * per;
+    box(ctx, x + f * cw - 1, y + r * rh - 2, (t - f) * cw + 2, rh, pal.sel, pal.accent, 2, 2);
+  }
+  y += rows * rh + 6;
+  let lx = x; const key = [["fir", pal.c[0]], ["hut", pal.c[1]], ["goat", pal.c[2]], ["crevasse", pal.gap], ["the slice below", null]];
+  key.forEach(([s, c]) => { if (c) { ctx.fillStyle = c; ctx.fillRect(lx, y + 2, 9, 9); } else box(ctx, lx, y + 1, 10, 10, pal.sel, pal.accent, 2, 2); lx += 14 + T(ctx, s, lx + 14, y + 7, { size: 11.5, color: pal.muted }) + (narrow ? 9 : 16); });
+  y += 22;
+  y = head(ctx, pal, "Slice " + num(P.slice) + " of " + num(SLICES) + ": columns " + num(a + 1) + " to " + num(b), x, y, w);
+  scene(ctx, pal, C, a, b, x, y, w, narrow ? 96 : 118);
+  return y + (narrow ? 96 : 118);
+}
+// Step 2: the counter at work.
+function mCount(ctx, pal, D, P, x, y, w, narrow) {
+  const C = D.M.cols, a = D.s.from, c = D.s.c, sh = narrow ? 100 : P.inside ? 132 : 152;
+  y = head(ctx, pal, "Slice " + num(P.slice) + ", and what the program finds in it", x, y, w);
+  scene(ctx, pal, C, a, a + WIN, x, y, w, sh); y += sh + 6;
+  if (P.inside) {                                               // every column as the program and the model see it
+    const parts = narrow ? 2 : 1, n = WIN / parts, cw = w / n;
+    for (let q = 0; q < parts; q++) {
+      for (let i = 0; i < n; i++) { const t = C[a + q * n + i], k = kOf(t), cx = x + (i + 0.5) * cw; T(ctx, String(hOf(t)), cx, y + 6, { size: 11, color: pal.muted, align: "center" }); T(ctx, "·fghhc"[k], cx, y + 19, { size: 12, bold: true, color: k === FIR ? pal.c[0] : k === GOAT ? pal.c[2] : k === GAP || k === SNOW ? pal.muted : pal.c[1], align: "center" }); }
+      y += 30;
+    }
+    y = note(ctx, pal, "Each column as the program reads it: its height, and f fir, g goat, h hut, c crevasse or · plain.", x, y - 2, w) + 4;
+  }
+  y = lanes(ctx, pal, C, a, a + WIN, c, x, y, w, { left: g => ["firs", "huts", "goats", "ridge"][g], right: (g, rx, ry) => T(ctx, g === 3 ? "highest ground: " + c.top + " of " + H_MAX : String(c.n[g]), rx, ry, { size: 13, bold: true, color: pal.ink, align: "right" }) }) + 8;
+  y = head(ctx, pal, "The same program on the next three slices", x, y, w);
+  const n = 3, gap = 10, sw = narrow ? w : (w - gap * 2) / 3, h2 = narrow ? 52 : P.inside ? 48 : 76;
+  for (let i = 0; i < n; i++) {
+    const s = D.M.slices[(P.slice + i) % SLICES], sx = narrow ? x : x + i * (sw + gap), sy = narrow ? y + i * (h2 + 24) : y;
+    scene(ctx, pal, C, s.from, s.from + WIN, sx, sy, sw, h2);
+    T(ctx, [0, 1, 2].map(g => one(s.c.n[g], g)).join(", ") + ", height " + s.c.top, sx + 2, sy + h2 + 11, { size: 11.5, color: pal.ink, max: sw });
+  }
+  return narrow ? y + n * (h2 + 24) - 4 : y + h2 + 18;
+}
+// Step 3: counts of all slices, cut into words.
+function histogram(ctx, pal, D, g, x, y, w, h) {
+  const M = D.M, v0 = g === 3 ? D.s.c.top : D.s.c.n[g], w0 = D.s.w[g];
+  T(ctx, g === 3 ? "highest ground" : NOUN[g], x, y + 7, { size: 12, bold: true, color: pal.c[g] });
+  T(ctx, "this slice: " + v0 + " → " + WORDS[g][w0], x + w, y + 7, { size: 12, bold: true, color: pal.ink, align: "right" });
+  y += 17;
+  const L = g === 3 ? null : M.limits[g], lo = g === 3 ? 1 : 0, hi = g === 3 ? H_MAX : Math.max(L[2] + 4, Math.round(L[2] * 1.45)), n = new Array(hi - lo + 1).fill(0);
+  for (const s of M.slices) n[Math.min(hi, g === 3 ? s.c.top : s.c.n[g]) - lo]++;
+  const top = Math.max(...n), bw = w / n.length, X = v => x + (v - lo) * bw, bh = h - 17 - 15, y1 = y + bh;
+  const ends = g === 3 ? [HIGH - 1, H_MAX] : g === 0 ? [L[1], L[2], hi] : [L[0], L[1], L[2], hi];
+  let from = lo;
+  ends.forEach((e, i) => {
+    const x0 = X(from), x1 = X(e + 1), tint = pal.bands[g === 3 ? i * 2 + 1 : g === 0 ? i + 1 : i];
+    ctx.fillStyle = tint; ctx.fillRect(x0, y, x1 - x0, bh);
+    T(ctx, WORDS[g][i], (x0 + x1) / 2, y + 9, { size: 12, bold: true, color: pal.ink, align: "center" });
+    T(ctx, pcn(M.share[g][i]), (x0 + x1) / 2, y + 23, { size: 11, color: pal.ink, align: "center" });
+    if (i) seg(ctx, x0, y, x0, y1 + 3, pal.ink, 1.5);
+    from = e + 1;
+  });
+  n.forEach((c, i) => { const v = i + lo, b = Math.max(c ? 1 : 0, (bh - 34) * c / top); ctx.fillStyle = v === Math.min(hi, v0) ? pal.accent : pal.edge; ctx.fillRect(X(v) + 1, y1 - b, Math.max(1, bw - 2), b); });
+  seg(ctx, x, y1 + 0.5, x + w, y1 + 0.5, pal.ink, 1);
+  const every = bw >= 20 ? 1 : bw >= 9 ? 2 : 5;
+  for (let v = lo; v <= hi; v++) if (((v - lo) % every === 0 && !(every > 1 && hi - v < every)) || v === hi) T(ctx, v === hi && g !== 3 ? v + "+" : String(v), X(v) + bw / 2, y1 + 9, { size: 11, color: pal.muted, align: "center" });
+  return y1 + 15;
+}
+function mWords(ctx, pal, D, P, x, y, w, narrow) {
+  const a = D.s.from, sh = narrow ? 70 : 70;
+  y = head(ctx, pal, "Slice " + num(P.slice) + (narrow ? "" : ", and its caption"), x, y, w);
+  scene(ctx, pal, D.M.cols, a, a + WIN, x, y, w, sh); y += sh + 6;
+  y = tags(ctx, pal, D.s.w, x, y, w) + 4;
+  T(ctx, (narrow ? "Counts in the " : "How often each count occurs in the ") + num(SLICES) + " slices · blue: " + (narrow ? "" : "the count of ") + "slice " + num(P.slice), x, y + 7, { size: 12, bold: true, color: pal.ink, max: w });
+  y += 20;
+  const gw = narrow ? w : (w - 26) / 2, gh = narrow ? 116 : 130;
+  for (let g = 0; g < 4; g++) histogram(ctx, pal, D, g, narrow ? x : x + (g % 2) * (gw + 26), narrow ? y + g * (gh + 10) : y + Math.floor(g / 2) * (gh + 10), gw, gh);
+  return y + (narrow ? 4 : 2) * (gh + 10) - 8;
+}
+// Steps 4 and 10: one cell for every possible caption.
+function capGrid(ctx, pal, x, y, w, narrow, sel, cell) {
+  if (narrow) {
+    const lw = 116, cw = (w - lw) / 6, rh = 18;
+    for (let f = 0; f < 3; f++) { T(ctx, phrase(0, f), x + lw + (f * 2 + 1) * cw, y + 7, { size: 11.5, bold: true, color: pal.c[0], align: "center" }); for (let e = 0; e < 2; e++) T(ctx, WORDS[3][e], x + lw + (f * 2 + e + 0.5) * cw, y + 21, { size: 11, color: pal.c[3], align: "center" }); }
+    y += 30;
+    for (let u = 0; u < 4; u++) { for (let q = 0; q < 4; q++) {
+      const ry = y + (u * 4 + q) * rh + u * 4;
+      if (!q) T(ctx, phrase(1, u) + ",", x, ry + rh / 2, { size: 11, color: pal.c[1] }); T(ctx, WORDS[2][q] + " goats", x + lw - 5, ry + rh / 2, { size: 11, color: pal.c[2], align: "right" });
+      for (let f = 0; f < 3; f++) for (let e = 0; e < 2; e++) one_(promptId([f, u, q, e]), x + lw + (f * 2 + e) * cw + f * 0, ry, cw - 2, rh - 2);
+    } }
+    return y + 16 * rh + 16;
+  }
+  const lw = 98, gap = 8, cw = (w - lw - gap * 3) / 16, rh = 24;
+  for (let u = 0; u < 4; u++) { const gx = x + lw + u * (cw * 4 + gap); T(ctx, phrase(1, u), gx + cw * 2, y + 7, { size: 12, bold: true, color: pal.c[1], align: "center" }); for (let q = 0; q < 4; q++) T(ctx, WORDS[2][q], gx + (q + 0.5) * cw, y + 22, { size: 11, color: pal.c[2], align: "center" }); }
+  T(ctx, "goats:", x + lw - 6, y + 22, { size: 11, color: pal.c[2], align: "right" });
+  y += 32;
+  for (let f = 0; f < 3; f++) for (let e = 0; e < 2; e++) {
+    const ry = y + (f * 2 + e) * rh + f * 5, a = T(ctx, phrase(0, f) + ",", x, ry + rh / 2, { size: 11.5, color: pal.c[0] });
+    T(ctx, WORDS[3][e], x + a + 4, ry + rh / 2, { size: 11.5, color: pal.c[3] });
+    for (let u = 0; u < 4; u++) for (let q = 0; q < 4; q++) one_(promptId([f, u, q, e]), x + lw + u * (cw * 4 + gap) + q * cw, ry, cw - 2, rh - 2);
+  }
+  return y + 6 * rh + 12;
+  function one_(id, cx, cy, ww, hh) { cell(id, cx, cy, ww, hh); if (id === sel) { box(ctx, cx + 1.5, cy + 1.5, ww - 3, hh - 3, null, pal.bg, 1.5, 1); box(ctx, cx - 0.5, cy - 0.5, ww + 1, hh + 1, null, pal.ink, 2.5, 2); } }
+}
+const heat = (pal, v) => ({ bg: mix(pal.heat[0], pal.heat[1], v), fg: v > 0.5 ? (themeName() === "dark" ? "#0d1117" : "#ffffff") : pal.ink });
+function never(ctx, pal, cx, cy, ww, hh) { ctx.fillStyle = pal.bg; ctx.fillRect(cx, cy, ww, hh); hatch(ctx, cx, cy, ww, hh, pal.edge, 6); box(ctx, cx + 0.5, cy + 0.5, ww - 1, hh - 1, null, pal.edge, 1, 0); }
+function mCaptions(ctx, pal, D, P, x, y, w, narrow) {
+  const M = D.M, a = D.s.from, max = Math.max(...M.seenPrompts);
+  y = head(ctx, pal, "Slice " + num(P.slice) + " and its caption", x, y, w);
+  scene(ctx, pal, M.cols, a, a + WIN, x, y, w, 60); y += 66;
+  y = tags(ctx, pal, D.s.w, x, y, w) + 5;
+  y = head(ctx, pal, "Slices with each of the " + PROMPTS + " possible captions" + (narrow ? "" : " · hatched: no slice has it · thick frame: this slice's"), x, y, w);
+  if (narrow) y = note(ctx, pal, "Hatched: no slice has it. Thick frame: this slice's caption.", x, y - 2, w) + 4;
+  y = capGrid(ctx, pal, x, y, w, narrow, promptId(D.s.w), (id, cx, cy, ww, hh) => {
+    const n = M.seenPrompts[id];
+    if (!n) { never(ctx, pal, cx, cy, ww, hh); return; }
+    const c = heat(pal, Math.sqrt(n / max) * 0.95 + 0.05); ctx.fillStyle = c.bg; ctx.fillRect(cx, cy, ww, hh);
+    T(ctx, String(n), cx + ww / 2, cy + hh / 2 + 0.5, { size: 11, color: c.fg, align: "center" });
+  }) + 4;
+  y = head(ctx, pal, "Share of the slices with each word", x, y, w);
+  const cols = narrow ? 2 : 4, cw = (w - (cols - 1) * 14) / cols;
+  for (let g = 0; g < 4; g++) {
+    const gx = x + (g % cols) * (cw + 14), gy = y + Math.floor(g / cols) * 78;
+    WORDS[g].forEach((s, i) => {
+      const ry = gy + i * 17, lw = 78, v = M.share[g][i], bw = cw - lw - 36;
+      T(ctx, phrase(g, i), gx, ry + 8, { size: 11.5, color: pal.c[g], bold: D.s.w[g] === i });
+      box(ctx, gx + lw, ry + 3, bw, 10, pal.soft, null, 0, 2); if (v) box(ctx, gx + lw, ry + 3, Math.max(1.5, bw * v), 10, pal.c[g], null, 0, 2);
+      T(ctx, pcn(v), gx + cw, ry + 8, { size: 11.5, color: pal.ink, align: "right" });
+    });
+  }
+  return y + (narrow ? 2 * 78 : 70);
+}
+// Step 5: what the model keeps.
+function mLearn(ctx, pal, D, P, x, y, w, narrow) {
+  const M = D.M, t = D.table, wd = phrase(t.g, t.w);
+  // the table of columns, for one pair of columns
+  const y0 = head(ctx, pal, narrow ? "Table 1, for all words: what came after two plain columns?" : "Table 1, shared by all words: after two plain columns, what came next?", x, y, w);
+  const z = tok(3, SNOW), c = z * TOK + z, list = []; let tot = 0;
+  for (let e = M.two.at[c]; e < M.two.at[c + 1]; e++) { list.push([M.two.to[e], M.two.n[e]]); tot += M.two.n[e]; }
+  list.sort((a, b) => b[1] - a[1]);
+  const show = list.slice(0, narrow ? 4 : 7), mw = narrow ? 62 : 74, gp = narrow ? 4 : 8, mh = 56;
+  let mx = x; const rest = list.slice(show.length).reduce((s, a) => s + a[1], 0);
+  scene(ctx, pal, [z, z], 0, 2, mx, y0, mw * 2 / 3, mh); T(ctx, "after", mx + mw / 3, y0 + mh + 9, { size: 11.5, color: pal.muted, align: "center" });
+  mx += mw * 2 / 3 + gp; T(ctx, "→", mx + 6, y0 + mh / 2, { size: 16, color: pal.muted, align: "center" }); mx += 14 + gp;
+  for (const [k, n] of show) { scene(ctx, pal, kOf(k) === HUT_L ? [z, k, k + 1] : [z, z, k], 0, 3, mx, y0, mw, mh); T(ctx, pcn(n / tot), mx + mw / 2, y0 + mh + 9, { size: 12, bold: true, color: pal.ink, align: "center" }); mx += mw + gp; }
+  y = y0 + mh + 26;
+  // the table of the word
+  const other = t.ridge ? "climb a step" : "bring another " + ["fir", "hut", "goat"][t.g];
+  y = narrow ? para(ctx, "Table 2, for “" + wd + "”: how often did the next column " + other + "?", x, y, w, { size: 12, bold: true, color: pal.ink }) + 4
+    : head(ctx, pal, "Table 2, one for each word, here “" + wd + "”: how often did the next column " + other + "?", x, y, w);
+  const lw = narrow ? 42 : 92, cw = (w - lw) / NB, rows = t.rows.length, rh = Math.min(narrow ? 32 : 38, Math.floor((narrow ? 260 : 236) / rows));
+  if (narrow) { T(ctx, t.ridge ? "↓ height now · → columns left in the slice" : "↓ " + NOUN[t.g] + " so far · → columns left in the slice", x, y + 6, { size: 11, color: pal.muted, max: w }); y += 15; }
+  else T(ctx, "columns left", x + lw - 8, y + 6, { size: 11, color: pal.muted, align: "right" });
+  t.heads.forEach((s, i) => { if (!narrow || i % 2 === 0) T(ctx, s, x + lw + (i + 0.5) * cw, y + 6, { size: 11, color: pal.muted, align: "center" }); });
+  y += 15;
+  t.rows.forEach((r, i) => {
+    const ry = y + i * rh, lab = r.from === r.to ? String(r.from) : r.from + "–" + r.to;
+    T(ctx, narrow ? lab : t.ridge ? "at height " + lab : lab + " so far", x + lw - 8, ry + rh / 2, { size: 11.5, color: pal.ink, align: "right" });
+    r.cells.forEach((q, j) => {
+      const cx = x + lw + j * cw;
+      if (!q.s) { never(ctx, pal, cx, ry, cw - 1.5, rh - 1.5); return; }
+      const v = q.c / q.s, h = heat(pal, Math.sqrt(v)); ctx.fillStyle = h.bg; ctx.fillRect(cx, ry, cw - 1.5, rh - 1.5);
+      T(ctx, narrow ? String(Math.round(v * 100)) : pcn(v), cx + cw / 2 - 0.5, ry + rh / 2, { size: 11, color: h.fg, align: "center" });
+    });
+  });
+  y += rows * rh + 4;
+  return note(ctx, pal, "Hatched: never happened in a slice with this word" + (narrow ? ". Numbers in percent." : ", so the word says nothing there.") + (t.ridge ? "" : " In all slices together: " + (t.usual * 100).toFixed(1) + "% of the columns."), x, y, w);
+}
+// Step 6: strips for the prompt; with the inside, the odds behind the first one.
+function mPrompt(ctx, pal, D, P, x, y, w, narrow) {
+  T(ctx, "Asked for:", x, y + 10, { size: 12, bold: true, color: pal.ink });
+  y = narrow ? tags(ctx, pal, P.w, x, y + 20, w) : tags(ctx, pal, P.w, x + 72, y, w - 72); y += 3;
+  const sh = narrow ? 88 : P.inside ? 118 : 108, cw = w / WIN;
+  D.strips.slice(0, P.inside ? 1 : 3).forEach(s => {
+    T(ctx, "New strip " + s.k, x, y + 7, { size: 12, bold: true, color: pal.ink }); y += 17;
+    scene(ctx, pal, s.cols, 0, WIN, x, y, w, sh, { shift: s.k * 61 }); y += sh + 8;
+  });
+  if (!P.inside) return y - 4;
+  const st = D.strips[0], ph = narrow ? 44 : 50;
+  T(ctx, "The odds, column by column", x, y + 7, { size: 12, bold: true, color: pal.ink, max: w }); y += 19;
+  for (let g = 0; g < 3; g++) {
+    T(ctx, "chance that the next column brings a " + ["fir", "hut", "goat"][g], x + 2, y + 6, { size: 11.5, color: pal.c[g] }); y += 14;
+    box(ctx, x, y, w, ph, pal.face, pal.line, 1, 3);
+    const py = v => y + ph - 2 - (ph - 15) * v;                  // the marks have a row of their own above the bars
+    st.log.forEach((r, i) => { const cx = x + (i + 2) * cw, came = kOf(st.cols[i + 2]) === KIND_OF[g]; ctx.fillStyle = pal.c[g]; ctx.globalAlpha = came ? 1 : 0.42; ctx.fillRect(cx + 0.5, py(r.p[g]), cw - 1, y + ph - 1 - py(r.p[g])); ctx.globalAlpha = 1; if (came) mark(ctx, pal, g, cx + cw / 2, y + 6, Math.min(4.5, cw * 0.55)); });
+    ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.2; ctx.beginPath(); st.log.forEach((r, i) => { const cx = x + (i + 2) * cw; ctx.lineTo(cx, py(r.p0[g])); ctx.lineTo(cx + cw, py(r.p0[g])); }); ctx.stroke(); ctx.restore();
+    y += ph + 6;
+  }
+  return note(ctx, pal, "100% reaches up to the marks. Strong bar and mark: it came. Dashed: the odds without the prompt.", x, y - 1, w);
+}
+// Step 7: the counter reads the new strip.
+function mCheck(ctx, pal, D, P, x, y, w, narrow) {
+  const s = D.strips[0], sh = narrow ? 100 : 138, B = D.batch, ok = s.w.map((v, g) => v === P.w[g]);
+  y = head(ctx, pal, "New strip " + s.k + ", read by the program of step 2", x, y, w);
+  scene(ctx, pal, s.cols, 0, WIN, x, y, w, sh, { shift: s.k * 61 }); y += sh + 6;
+  y = lanes(ctx, pal, s.cols, 0, WIN, s.c, x, y, w, {
+    left: g => "asked: " + phrase(g, P.w[g]),
+    right: (g, rx, ry) => T(ctx, "counted: " + (g === 3 ? "height " + s.c.top : s.c.n[g]) + " → " + WORDS[g][s.w[g]] + (ok[g] ? " ✓" : " ✗"), rx, ry, { size: 12, bold: true, color: ok[g] ? pal.ok : pal.warn, align: "right" }),
+  }) + 8;
+  y = head(ctx, pal, "The same prompt " + TRIES + " times: how often was each word right?", x, y, w);
+  const rows = [...B.ok.map((v, g) => [phrase(g, P.w[g]), v / TRIES, pal.c[g]]), ["all four", B.all / TRIES, pal.ink]], lw = 84;
+  rows.forEach(([t, v, c]) => {
+    T(ctx, t, x, y + 8, { size: 11.5, color: c, bold: t === "all four" });
+    box(ctx, x + lw, y + 3, w - lw - 44, 10, pal.soft, null, 0, 2); if (v) box(ctx, x + lw, y + 3, (w - lw - 44) * v, 10, c, null, 0, 2);
+    T(ctx, pcn(v), x + w, y + 8, { size: 11.5, bold: true, color: pal.ink, align: "right" }); y += 16;
+  });
+  return note(ctx, pal, "Not counted, so not checked: crevasses. " + (B.wide ? "In " + B.wide + " of these " + TRIES + " strips one is wider than any in the training strip (" + GAP_MAX + " columns)." : "None of these " + TRIES + " strips has one wider than the training strip's widest (" + GAP_MAX + " columns)."), x, y + 3, w);
+}
+// Step 8: every word, asked for many times.
+function mObey(ctx, pal, D, P, x, y, w, narrow) {
+  const lw = narrow ? 76 : 86, sw = narrow ? 58 : 108, bx = x + lw + sw + (narrow ? 6 : 18), bw = x + w - 42 - bx, rh = narrow ? 24 : 29;
+  T(ctx, narrow ? "captions" : "in the captions", narrow ? x + lw + 48 : x + lw, y + 7, { size: 11.5, bold: true, color: pal.muted, align: narrow ? "right" : "left" });
+  T(ctx, "asked for " + TRIES + " times: obeyed", bx, y + 7, { size: 11.5, bold: true, color: pal.ink });
+  y += 17;
+  if (narrow) { T(ctx, "line: strips written without a prompt", bx, y + 6, { size: 11, color: pal.muted, max: bw + 42 }); y += 15; }
+  else T(ctx, "line: strips without a prompt that happen to fit", x + w, y - 10, { size: 11.5, color: pal.muted, align: "right" });
+  let g0 = 0;
+  D.rows.forEach(r => {
+    if (r.g !== g0) { y += 5; g0 = r.g; }
+    const cy = y + rh / 2, worst = r === D.least;
+    if (worst) box(ctx, x - 4, y + 1, w + 8, rh - 2, pal.warnBg, null, 0, 4);
+    T(ctx, phrase(r.g, r.w), x, cy, { size: 12, bold: true, color: pal.c[r.g] });
+    if (!narrow) { box(ctx, x + lw, cy - 5, sw - 36, 10, pal.soft, null, 0, 2); box(ctx, x + lw, cy - 5, Math.max(1.5, (sw - 36) * r.share), 10, pal.edge, null, 0, 2); T(ctx, pcn(r.share), x + lw + sw - 2, cy, { size: 11.5, color: pal.ink, align: "right" }); }
+    else T(ctx, pcn(r.share), x + lw + 48, cy, { size: 11.5, color: pal.ink, align: "right" });
+    box(ctx, bx, cy - 8, bw, 16, pal.soft, null, 0, 3); if (r.ok) box(ctx, bx, cy - 8, bw * r.ok, 16, pal.c[r.g], null, 0, 3);
+    const px = bx + bw * r.plain; seg(ctx, px, cy - 11, px, cy + 11, pal.bg, 4); seg(ctx, px, cy - 11, px, cy + 11, pal.ink, 2);
+    T(ctx, pcn(r.ok), x + w, cy, { size: 12, bold: true, color: worst ? pal.warn : pal.ink, align: "right" });
+    y += rh;
+  });
+  return y + 2;
+}
+// Step 9: one long strip, counted from its start over more and more columns.
+function mLength(ctx, pal, D, P, x, y, w, narrow) {
+  const per = narrow ? 50 : 100, rows = LONG / per, sh = narrow ? 60 : 66, M = D.M, L = D.L;
+  y = head(ctx, pal, "Strip " + P.long + " of " + TRIES + (narrow ? "" : ", " + LONG + " columns long") + ", counted over the first " + P.len, x, y, w);
+  for (let r = 0; r < rows; r++) {
+    const a = r * per, b = a + per, dim = clamp(P.len, a, b), q = scene(ctx, pal, D.long, a, b, x, y, w, sh, { shift: P.long * 61, ...(dim < b ? { dim } : {}) });
+    for (let i = WIN; i < per; i += WIN) seg(ctx, q.L(a + i), y, q.L(a + i), y + sh, pal.ink, 1.5, [4, 3]);
+    if (P.len > a && P.len <= b) { const mx = Math.min(q.L(P.len), x + w - 1.5); seg(ctx, mx, y - 1, mx, y + sh + 1, pal.warn, 3); }
+    y += sh + 6;
+  }
+  y += 2;
+  const cw = narrow ? w : (w - 26) / 2, ch = narrow ? 100 : 110;
+  for (let g = 0; g < 4; g++) {
+    const gx = narrow ? x : x + (g % 2) * (cw + 26), gy = y + (narrow ? g : Math.floor(g / 2)) * (ch + 10);
+    const x0 = gx + 26, x1 = gx + cw - (g < 3 ? 38 : 0), y0 = gy + 17, y1 = gy + ch - 14, X = l => x0 + (x1 - x0) * l / (g < 3 ? LONG : LONG + 5);      // the bars need half a bar more on the right
+    if (g < 3) {
+      const v = D.lc.n[g], wd = D.lw[g], ok = wd === P.w[g], lim = M.limits[g];
+      T(ctx, "asked: " + phrase(g, P.w[g]), gx, gy + 7, { size: 12, bold: true, color: pal.c[g] });
+      T(ctx, v + " → " + WORDS[g][wd] + (ok ? " ✓" : " ✗"), gx + cw, gy + 7, { size: 12, bold: true, color: ok ? pal.ok : pal.warn, align: "right" });
+      const line = []; let n = 0; for (let l = 1; l <= LONG; l++) { if (kOf(D.long[l - 1]) === (g === 1 ? HUT_R : KIND_OF[g])) n++; line.push(n); }
+      const top = Math.max(n, lim[2] + 2) * 1.04, Y = q => y1 - (y1 - y0) * q / top, ends = g === 0 ? [lim[1], lim[2]] : lim.slice();
+      let from = 0; const mids = [];
+      [...ends, top].forEach((e, i, a) => {
+        const lo = Y(i ? from + 0.5 : 0), hi = i === a.length - 1 ? y0 : Y(e + 0.5);
+        ctx.fillStyle = pal.bands[g === 0 ? i + 1 : i]; ctx.fillRect(x0, hi, x1 - x0, lo - hi);
+        mids.push((lo + hi) / 2); from = e;
+      });
+      // the asked word is always named, the others where there is room
+      const named = [];
+      for (const i of mids.map((_, i) => i).sort((a, b) => Math.abs(a - P.w[g]) - Math.abs(b - P.w[g]))) {
+        if (named.some(j => Math.abs(mids[j] - mids[i]) < 12)) continue;
+        named.push(i); T(ctx, WORDS[g][i], x1 + 5, mids[i], { size: 11, bold: i === P.w[g], color: i === P.w[g] ? pal.ink : pal.muted });
+      }
+      ctx.save(); ctx.strokeStyle = pal.c[g]; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(X(0), Y(0)); line.forEach((q, i) => { ctx.lineTo(X(i + 1), Y(i ? line[i - 1] : 0)); ctx.lineTo(X(i + 1), Y(q)); }); ctx.stroke(); ctx.restore();
+      for (const q of n && y1 - 3 - Y(n) >= 12 ? [0, n] : [n]) T(ctx, String(q), x0 - 5, q ? clamp(Y(q), y0 + 4, y1 - 3) : y1 - 3, { size: 11, color: pal.muted, align: "right" });
+    } else {
+      T(ctx, TRIES + " strips: all four words right", gx, gy + 7, { size: 12, bold: true, color: pal.ink });
+      T(ctx, L.all[D.li] + " of " + TRIES, gx + cw, gy + 7, { size: 12, bold: true, color: pal.ink, align: "right" });
+      ctx.fillStyle = pal.face; ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+      const bw = X(10) - X(0);
+      L.all.forEach((v, i) => { const bh = (y1 - y0 - 2) * v / TRIES; ctx.fillStyle = i === D.li ? pal.warn : pal.accent; ctx.fillRect(X(L.lens[i]) - bw * 0.36, y1 - bh, bw * 0.72, Math.max(v ? 1 : 0, bh)); });
+      T(ctx, String(TRIES), x0 - 5, y0 + 5, { size: 11, color: pal.muted, align: "right" }); T(ctx, "0", x0 - 5, y1 - 3, { size: 11, color: pal.muted, align: "right" });
+    }
+    box(ctx, x0, y0, x1 - x0, y1 - y0, null, pal.edge, 1, 0);
+    seg(ctx, X(WIN), y0, X(WIN), y1 + 3, pal.ink, 1.5, [4, 3]);
+    if (g < 3) seg(ctx, X(P.len), y0, X(P.len), y1 + 3, pal.warn, 2.5);
+    for (const l of [50, 100, 150, 200]) T(ctx, String(l), l === 200 ? x1 : X(l), y1 + 10, { size: 11, color: pal.muted, align: l === 200 ? "right" : "center" });
+  }
+  y += (narrow ? 4 : 2) * (ch + 10) - 2;
+  return note(ctx, pal, "Across: columns counted. Red: where counting stops. Dashed: every " + WIN + " columns, the length of a training slice.", x, y - 4, w);
+}
+// Step 10: every prompt, those that some slice had and those that none had.
+function mUnseen(ctx, pal, D, P, x, y, w, narrow) {
+  const M = D.M, s = D.strips[0], n = M.seenPrompts[D.id], G = D.G, E = D.E;
+  y = narrow ? para(ctx, "Your prompt: " + (n ? plural(n, "slice") + " had it" : "no slice had it") + ", " + E.all[D.id] + " of " + PER_PROMPT + " strips all right", x, y, w, { size: 12, bold: true, color: pal.ink }) + 3
+    : head(ctx, pal, "Your prompt: " + (n ? plural(n, "training slice") + " had this caption" : "no training slice had this caption") + " · all four words right in " + E.all[D.id] + " of " + PER_PROMPT + " strips · strip " + s.k + ":", x, y, w);
+  scene(ctx, pal, s.cols, 0, WIN, x, y, w, 64, { shift: s.k * 61 }); y += 70;
+  y = tags(ctx, pal, P.w, x, y, w, s.w.map((v, g) => v === P.w[g])) + 5;
+  y = head(ctx, pal, narrow ? "All " + PROMPTS + " prompts: how many of " + PER_PROMPT + " strips as asked" : "All " + PROMPTS + " prompts: how many of " + PER_PROMPT + " strips were as asked · dashed: no slice had this caption · thick: yours", x, y, w);
+  if (narrow) y = note(ctx, pal, "Dashed frame: no slice had this caption. Thick: yours.", x, y - 2, w) + 4;
+  y = capGrid(ctx, pal, x, y, w, narrow, D.id, (id, cx, cy, ww, hh) => {
+    const v = E.all[id], c = heat(pal, 0.95 * v / PER_PROMPT); ctx.fillStyle = c.bg; ctx.fillRect(cx, cy, ww, hh);
+    if (!M.seenPrompts[id]) box(ctx, cx + 1, cy + 1, ww - 2, hh - 2, null, pal.warn, 1.5, 0, [3, 2]);
+    T(ctx, String(v), cx + ww / 2, cy + hh / 2 + 0.5, { size: 11, color: c.fg, align: "center" });
+  }) + 2;
+  const rows = [["all prompts", G.seen, G.never], ["with no “many”", G.by[0].seen, G.by[0].never], ["with one “many”", G.by[1].seen, G.by[1].never], ["with two or three", G.by[2].seen, G.by[2].never]];
+  const lw = narrow ? 100 : 112, hw = (w - lw - 14) / 2;
+  T(ctx, "as asked", x, y + 7, { size: 11.5, bold: true, color: pal.muted });
+  T(ctx, narrow ? "some slice had it" : "caption that some slice had", x + lw, y + 7, { size: 11.5, bold: true, color: pal.ink }); T(ctx, narrow ? "no slice had it" : "caption that no slice had", x + lw + hw + 14, y + 7, { size: 11.5, bold: true, color: pal.warn });
+  y += 17;
+  rows.forEach(([t, a, b], i) => {
+    T(ctx, t, x, y + 8, { size: 11.5, bold: !i, color: pal.ink });
+    [a, b].forEach((q, j) => {
+      const bx = x + lw + j * (hw + 14), tw = narrow ? 34 : 124, v = q.n ? q.ok / q.n / PER_PROMPT : 0, bw = hw - tw;
+      if (!q.n) { T(ctx, narrow ? "none" : "there is no such prompt", bx, y + 8, { size: 11.5, color: pal.muted }); return; }
+      box(ctx, bx, y + 3, bw, 10, pal.soft, null, 0, 2); if (v) box(ctx, bx, y + 3, bw * v, 10, j ? pal.warn : pal.accent, null, 0, 2);
+      T(ctx, pcn(v) + (narrow ? "" : " of " + plural(q.n, "prompt")), bx + bw + 6, y + 8, { size: 11.5, color: pal.ink });
+    });
+    y += 16;
+  });
+  return y;
+}
+
+const MAIN = [mStrip, mCount, mWords, mCaptions, mLearn, mPrompt, mCheck, mObey, mLength, mUnseen];
+const WIDE_H = 450;
+function draw(canvas, P, D, narrow) {
+  const pal = palette(), width = narrow ? 372 : 700, pad = narrow ? 6 : 10;
+  const go = ctx => { ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height); return MAIN[P.step](ctx, pal, D, P, pad, 8, width - 2 * pad, narrow); };
+  canvas.width = width; canvas.height = narrow ? 1400 : WIDE_H;
+  const height = go(canvas.getContext("2d"));
+  if (narrow) { canvas.height = Math.ceil(clamp(height + 10, 200, 1400)); go(canvas.getContext("2d")); }   // measured once, then drawn at its own height
+  return height;
+}
+
+// ---------------------------------------------------------------------------
+// Titles, captions and texts. They are made from the current numbers, so they stay true at every setting.
+// ---------------------------------------------------------------------------
+const cutName = c => CUTS[c].name;
+const pctOf = (v, n) => pcn(v / n);
+const TITLES = [
+  () => "One long strip, cut into slices",
+  () => "A program counts what is in a slice",
+  () => "From counts to words",
+  () => "Every slice gets its caption",
+  () => "Learn columns together with the words",
+  () => "Ask for words, get a strip",
+  () => "The same program checks the result",
+  () => "How often each word is obeyed",
+  () => "Count over the length of the slices",
+  () => "A prompt that no slice had",
+];
+const manyFrom = M => listOf([0, 1, 2].map(g => (M.limits[g][2] + 1) + " " + NOUN[g]));
+const SHORT = [
+  D => num(SLICES) + " slices of " + WIN + " columns are the examples to learn from, and none has a caption yet.",
+  D => "Here " + listOf([0, 1, 2].map(g => one(D.s.c.n[g], g))) + ", and ground up to height " + D.s.c.top + " of " + H_MAX + ".",
+  D => "The spread of all counts sets the limits: “many” starts at " + manyFrom(D.M) + ".",
+  D => "Nobody wrote them, and " + (D.never.length ? D.never.length + " of the " + PROMPTS + " possible captions never occur." : "all " + PROMPTS + " possible captions occur."),
+  D => "Two kinds of counting table stand in for the paper's language model.",
+  D => (state.inside ? "The words raise or lower the odds while the strip grows." : "Three strips for one prompt, each written column by column."),
+  D => { const n = D.strips[0].right; return n === 4 ? "All four words are right in this strip." : "Asked and counted agree for " + n + " of 4 words in this strip."; },
+  D => { const l = D.least; return "Least obeyed is “" + phrase(l.g, l.w) + "”: " + pcn(l.ok) + ". It stood in " + pcn(l.share) + " of the captions."; },
+  D => (state.len === WIN ? "Counted over " + WIN + " columns, as in training, " + D.L.all[D.li] + " of " + TRIES + " strips are as asked." : state.len > WIN && D.L.all[D.li] > D.L.all[WIN / 10 - 1] ? "Some words only get easier with more columns: " + D.L.all[D.li] + " of " + TRIES + " strips as asked, against " + D.L.all[WIN / 10 - 1] + " over " + WIN + "." : "Over " + state.len + " columns " + D.L.all[D.li] + " of " + TRIES + " strips are as asked, over the first " + WIN + " it is " + D.L.all[WIN / 10 - 1] + "."),
+  D => "As asked: " + pctOf(D.G.seen.ok, D.G.seen.n * PER_PROMPT) + " of the strips for captions that occurred" + (D.G.never.n ? ", " + pctOf(D.G.never.ok, D.G.never.n * PER_PROMPT) + " for the others." : "; no caption is missing."),
+];
+const TEXTS = [
+  D => "The training material is one long ridge walk of " + num(STRIP) + " columns, written for this demo by a small program that strings together woods, pastures, hamlets, ice and open ridge. Learning uses " + num(SLICES) + " slices of " + WIN + " columns cut at random places, so they overlap. MarioGPT works the same way on a larger scale: 37 levels joined into one, and random slices of 50 columns. Move the Slice slider to see another one.",
+  D => "The program goes over the " + WIN + " columns and adds up firs, whole huts and goats, and it notes the highest ground. It doesn't look at crevasses, so no word will stand for them and nobody can ask for them. MarioGPT's program counts pipes, enemies and blocks, and looks at how high the highest unbreakable blocks are.",
+  D => "The counts of all " + num(SLICES) + " slices are sorted, and the limits between the words lie where " + cutName(state.cut).replace("%", " percent") + " of them are reached. " + (state.cut === 0 ? "Those are the shares in MarioGPT's code for “no”, “little”, “some” and “many”; this page writes “few” for “little”." : "Those shares are this page's own, for comparison; MarioGPT's code uses 33, 66 and 95 percent.") + " Firs grow almost everywhere, so they have no “no”, like the blocks in the source. For the ridge a fixed height decides: from height " + HIGH + " on it is “high”.",
+  D => { const m = [0, 1, 2].map(g => D.M.share[g][WORDS[g].length - 1]); return "Four words make the caption, here “" + D.text + "”. The grid counts the slices with each caption. “Many firs”, “many huts” and “many goats” stand in " + listOf(m.map(pcn)) + " of the captions. " + (state.cut === 0 ? "That follows from the limits: with the last one at 95 percent, about one slice in 20 or fewer can be “many”." : "With the last limit at 75 percent, up to about one slice in four can be “many”.") + (D.never.length ? " Some captions never occur: rare words seldom meet in one slice, and goats graze where few huts stand." : ""); },
+  D => { const t = D.table; return "MarioGPT trains a small language model on slices and captions together. The stand-in here fills tables instead. One says which column followed the last two. The other belongs to a word: with so many things placed and so many columns left, how often did the next column " + (t.ridge ? "go up" : "bring another one") + "? The table for “" + phrase(t.g, t.w) + "” rests on " + Math.round(D.M.share[t.g][t.w] * SLICES) + " of the " + num(SLICES) + " slices. The rarer a word, the fewer examples stand behind its cells."; },
+  D => "Pick one word for each thing. A strip starts with two plain columns and grows to the right: the odds of what usually follows the last two are raised or lowered by each of the four words, and one column is drawn. The stand-in keeps a note of what it has placed and how many columns are left. A language model can see what it has placed in its own text, because it looks back over about 50 columns. “Show the inside” draws the odds of the first strip.",
+  D => "The new strip goes through the program of step 2 and the limits of step 3, so the words asked for and the words counted mean the same thing. MarioGPT's code describes its finished levels in this way too. The program only knows what it counts. It never looks at crevasses, so “all four words right” doesn't say that anyone could walk this ridge; that needs a test of its own.",
+  D => { const l = D.least, o = D.other, low = [0, 1, 2].filter(g => { const a = D.rows.filter(r => r.g === g), m = a[a.length - 1]; return a.every(r => r === m || r.ok > m.ok); });
+    return "For every word the stand-in writes " + TRIES + " strips, with the other three words drawn at random. The line on a bar shows how often strips written without any prompt fit the word by chance. " + (low.length ? "“Many” comes last for " + listOf(low.map(g => NOUN[g])) + ". " : "“Many” doesn't come last for any of the three things. ") + "With the limits at " + cutName(1 - state.cut) + ", where “many” starts " + (state.cut === 0 ? "lower" : "higher") + ", “" + phrase(l.g, l.w) + "” stands in " + pcn(o.share) + " of the captions instead of " + pcn(l.share) + ", and is obeyed in " + pcn(o.ok) + " of the strips. MarioGPT's paper gives its figures by thing, not by word: 92% for blocks down to 68% for enemies, the rarer tiles. Those belong to another model and can't be set beside the bars."; },
+  D => { const v = D.L.stretchAll; return "This strip was written in four stretches of " + WIN + " columns, each for the same prompt. Counts only climb: over enough columns any “few” or “some” turns into “many”, and “many” and “high” get easier to reach, although every stretch was written for the same words. Taken one by one, " + pctOf(v, D.L.stretches) + " of the stretches of all " + TRIES + " strips are as asked. So count the result over the same length as the training slices. MarioGPT's words are defined for 50 columns, but its public code describes a finished level as a whole, whatever its length."; },
+  D => { const G = D.G, r = q => pctOf(q.ok, q.n * PER_PROMPT); return "Each cell is one prompt with " + PER_PROMPT + " strips. For a caption that no slice had, the stand-in still knows each word by itself, but it never saw them together. " + (G.never.n ? "Those " + G.never.n + " prompts come out as asked in " + r(G.never) + " of the strips, the other " + G.seen.n + " in " + r(G.seen) + ". " : "") + "Part of the gap comes from “many”, which the unseen prompts ask for more often, so the last rows compare prompts with the same number of it" + (G.by[1].seen.n && G.by[1].never.n ? ": with one “many” it is " + r(G.by[1].never) + " against " + r(G.by[1].seen) : "") + ". In MarioGPT's paper one prompt from outside the training data nearly worked, with four pipes instead of five. Schrum and others found that their models follow captions of real scenes far better than random ones."; },
+];
+
+// ---------------------------------------------------------------------------
+// Side panel: legend and inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 56; c.height = 40; c.style.width = "28px"; c.style.height = "20px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2);
+  draw_(ctx, pal);
+  li.append(c, el("span", text));
+  return li;
+}
+function renderSide(D) {
+  const box_ = $("side"), s = state.step, P = state, M = D.M;
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend"), add = (fn, text) => lg.append(legendItem(fn, text));
+  if (s !== S.OBEY) {
+    const sky = (ctx, pal) => { ctx.fillStyle = pal.sky[1]; ctx.fillRect(0, 0, 28, 20); ctx.fillStyle = pal.snow[0]; ctx.fillRect(0, 17, 28, 3); };
+    add((ctx, pal) => { sky(ctx, pal); drawFir(ctx, pal, 14, 17.5, 5, 15); }, "Fir"); add((ctx, pal) => { sky(ctx, pal); drawHut(ctx, pal, 14, 17.5, 20, 15); }, "Hut, two columns wide");
+    add((ctx, pal) => { sky(ctx, pal); drawGoat(ctx, pal, 13, 17.5, 10, false); }, "Goat"); add((ctx, pal) => { ctx.fillStyle = pal.snow[0]; ctx.fillRect(0, 4, 28, 16); const g = ctx.createLinearGradient(0, 4, 0, 20); g.addColorStop(0, pal.ice[0]); g.addColorStop(1, pal.ice[1]); ctx.fillStyle = g; ctx.fillRect(8, 4, 12, 16); }, "Crevasse, not counted");
+  }
+  if (s === S.COUNT || s === S.CHECK) { [0, 1, 2, 3].forEach(g => add((ctx, pal) => mark(ctx, pal, g, 14, 10, 6), ["A fir counted", "A hut counted", "A goat counted", "The highest ground"][g])); }
+  if (s === S.WORDS) { add((ctx, pal) => { ctx.fillStyle = pal.accent; ctx.fillRect(9, 3, 10, 14); }, "This slice's count"); add((ctx, pal) => seg(ctx, 14, 2, 14, 18, pal.ink, 1.5), "Limit between two words"); }
+  if (s === S.CAPS || s === S.LEARN) add((ctx, pal) => never(ctx, pal, 3, 3, 22, 14), s === S.CAPS ? "A caption that no slice has" : "Never came up in training");
+  if (s === S.UNSEEN) add((ctx, pal) => box(ctx, 4, 3, 20, 14, null, pal.warn, 1.5, 0, [3, 2]), "No slice had this caption");
+  if (s === S.CAPS || s === S.UNSEEN) add((ctx, pal) => box(ctx, 4, 3, 20, 14, null, pal.ink, 2.5, 2), s === S.CAPS ? "This slice's caption" : "Your prompt");
+  if (s === S.PROMPT && P.inside) { add((ctx, pal) => { ctx.fillStyle = pal.c[0]; ctx.globalAlpha = 0.42; ctx.fillRect(4, 8, 9, 10); ctx.globalAlpha = 1; ctx.fillRect(15, 4, 9, 14); }, "Odds; strong: it came"); add((ctx, pal) => seg(ctx, 2, 10, 26, 10, pal.ink, 1.2, [4, 3]), "Odds without the prompt"); }
+  if (s === S.OBEY) { add((ctx, pal) => { box(ctx, 2, 4, 24, 12, pal.soft, null, 0, 3); box(ctx, 2, 4, 15, 12, pal.c[0], null, 0, 3); }, "Asked for and right"); add((ctx, pal) => seg(ctx, 14, 2, 14, 18, pal.ink, 2), "Without a prompt"); add((ctx, pal) => box(ctx, 2, 3, 24, 14, pal.warnBg, null, 0, 4), "The least obeyed word"); }
+  if (s === S.LENGTH) { add((ctx, pal) => seg(ctx, 14, 2, 14, 18, pal.warn, 3), "Counting stops here"); add((ctx, pal) => seg(ctx, 14, 2, 14, 18, pal.ink, 1.5, [4, 3]), "50 columns, a slice's length"); }
+  box_.append(lg);
+  const p = t => box_.append(el("p", t));
+  if (s === S.CHECK || s === S.PROMPT) p("“" + D.prompt + "” " + (M.seenPrompts[D.id] ? "is the caption of " + plural(M.seenPrompts[D.id], "training slice") + "." : "is a caption that no training slice has.") + " All four words are right in " + D.batch.all + " of " + TRIES + " strips.");
+  if (s === S.LENGTH) p("“No” and “low” can last over any length, and so can “many” and “high”, which have no upper limit. “Few” and “some” end sooner or later.");
+  if (s === S.OBEY) p("A word that strips fit by chance is easy to obey. Only what a bar adds to its line is the prompt's work.");
+  if (!P.inside) return;
+  box_.append(el("h3", "Inside"));
+  const L = [0, 1, 2].map(g => NOUN[g] + ": " + (g === 0 ? M.limits[g].slice(1) : M.limits[g]).map((v, i) => WORDS[g][i] + " up to " + v).join(", ") + ", then many");
+  if (s === S.STRIP) { p("Stretches of the strip under this slice: " + M.regions.filter(r => r.to > D.s.from && r.from < D.s.from + WIN).map(r => REGIONS[r.k].name + " (columns " + (r.from + 1) + " to " + r.to + ")").join(", ") + "."); p("Chance per column that the program starts a thing: " + REGIONS.map(r => r.name + ": hut " + r.hut * 100 + "%, crevasse " + r.gap * 100 + "%, goat " + r.goat * 100 + "%, and a fir on " + Math.round(r.fir * 100) + "% of the rest").join("; ") + "."); }
+  if (s === S.COUNT) p("The picture now shows every column as the program reads it. A hut counts when both of its halves are in the slice. The widest crevasse here has " + plural(D.s.c.gap, "column") + ", which the program doesn't write down.");
+  if (s === S.WORDS) p("Limits: " + L.join("; ") + ". A count equal to a limit gets the lower word.");
+  if (s === S.CAPS) { const top = [...M.seenPrompts].map((n, i) => [n, i]).sort((a, b) => b[0] - a[0]).slice(0, 5); p("Commonest captions: " + top.map(([n, i]) => "“" + promptText(promptOf(i)) + "” " + n).join("; ") + "."); }
+  if (s === S.LEARN) { p("Each cell shown here may join several counts. The model uses " + NB + " groups of columns left and every single count."); p("Slices with “" + phrase(D.table.g, D.table.w) + "”: " + Math.round(M.share[D.table.g][D.table.w] * SLICES) + ". A cell starts as if it had seen " + PRIOR + " columns at the usual rate, so an empty cell changes nothing."); }
+  if (s === S.PROMPT) { const st = D.strips[0]; p("For strip " + st.k + ", every tenth column: " + [10, 20, 30, 40, 48].map(i => { const r = st.log[i - 2]; return "column " + (i + 1) + ", " + r.left + " left, placed " + r.placed.map((v, g) => one(v, g)).join(", ") + ": odds of a goat " + (r.p[2] * 100).toFixed(1) + "% instead of " + (r.p0[2] * 100).toFixed(1) + "%"; }).join("; ") + "."); }
+  if (s === S.CHECK) { p("Limits: " + L.join("; ") + "."); p("Widest crevasse in this strip: " + D.strips[0].c.gap + ". The training strip has none wider than " + GAP_MAX + ". The column table only looks back two columns, so it can't tell how wide one already is."); }
+  if (s === S.OBEY) p("What came instead, out of " + TRIES + ": " + D.rows.map(r => phrase(r.g, r.w) + ": " + r.got.map((n, i) => WORDS[r.g][i] + " " + n).join(", ")).join("; ") + ".");
+  if (s === S.LENGTH) { p("Right words by length counted, for " + listOf(P.w.map((v, g) => phrase(g, v))) + ": " + D.L.lens.map((l, i) => l + ": " + D.L.ok[i].join("/")).join("; ") + "."); p("The " + D.L.stretches + " stretches of " + WIN + ": " + D.L.stretch.join("/") + ", all four right in " + D.L.stretchAll + "."); }
+  if (s === S.UNSEEN) p("Captions that no slice had: " + (D.never.length ? D.never.slice(0, 12).map(i => "“" + promptText(promptOf(i)) + "” " + D.E.all[i]).join("; ") + (D.never.length > 12 ? "; and " + (D.never.length - 12) + " more" : "") : "none") + ". The number is the strips as asked, out of " + PER_PROMPT + ".");
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1)), n_ = STEP_NAMES.length;
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Math.round(Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]); };
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = n_ - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, n_), b = clamp(parseInt(m[2], 10), 1, n_);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(numq("step", 1, n_) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  state.slice = numq("slice", 1, SLICES);
+  state.cut = numq("cut", 0, 1);
+  state.word = numq("word", 0, WORD_LIST.length - 1);
+  // The prompt as four digits, one word each, such as 1131.
+  state.w = /^[0-2][0-3][0-3][01]$/.test(q.get("prompt") || "") ? [...q.get("prompt")].map(Number) : DEFAULTS.w.slice();
+  state.k = numq("k", 1, TRIES);
+  state.long = numq("long", 1, TRIES);
+  state.len = Math.round(numq("len", 10, LONG) / 10) * 10;
+  state.inside = q.get("inside") === "1";
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, slice: state.slice, cut: state.cut, word: state.word, prompt: state.w.join(""), k: state.k, long: state.long, len: state.len, inside: state.inside ? 1 : 0 });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEP_NAMES.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEP_NAMES.forEach((short, i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+  WORD_LIST.forEach((wd, i) => { const o = el("option", phrase(wd.g, wd.w)); o.value = i; $("word").append(o); });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["slice", "seed"], ["slice", "inside"], ["slice", "cut"], ["slice", "cut"], ["word", "cut"], ["w0", "inside"], ["w0", "k"], ["cut", "seed"], ["len", "long"], ["w0", "jump"]];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEP_NAMES[i];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEP_NAMES[i]);
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = 'Sudhakaran et al., 2023<span class="nm"> (MarioGPT)</span>';
+  credit.textContent = "";
+  credit.append("After ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout(D) {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + TITLES[state.step](D) + "."), " " + SHORT[state.step](D));
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest(".ctl"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryFor = "";
+function drawGallery() {
+  const box_ = $("gallery"), key = [state.seed, state.cut, state.w.join(""), themeName()].join("|");
+  if (key === galleryFor) return;
+  galleryFor = key;
+  box_.textContent = "";
+  for (let i = 1; i <= 8; i++) {
+    const name = (state.seed + "-" + i).slice(0, 40), b = document.createElement("button"), cv = document.createElement("canvas"), M = modelOf(name, state.cut), cols = stripOf(M, state.w, 1);
+    const right = describe(M.limits, count(cols, 0, WIN)).filter((v, g) => v === state.w[g]).length;
+    cv.width = 440; cv.height = 130;
+    scene(cv.getContext("2d"), palette(), cols, 0, WIN, 0, 0, 440, 130, { r: 0 });
+    b.setAttribute("aria-label", "Open seed " + name + ", " + right + " of 4 words right");
+    b.append(cv, el("span", "Seed “" + name + "” · " + right + " of 4 words right"));
+    b.addEventListener("click", () => { state.seed = name; state.k = 1; state.step = clamp(S.CHECK, state.lo, state.hi); update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+  }
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const t0 = performance.now(), D = derive(state), bottom = draw(view, state, D, state.narrow), ms = performance.now() - t0;
+  renderSide(D);
+  const s = state.step, title_ = TITLES[s](D), M = D.M;
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEP_NAMES.length + ": " + title_;
+  $("stepText").textContent = TEXTS[s](D);
+  const counts = c => [0, 1, 2].map(g => one(c.n[g], g)).join(", ") + ", highest ground " + c.top;
+  const what = [
+    () => "A strip of " + STRIP + " columns of snowy ridge with firs, huts, goats and crevasses, and slice " + state.slice + " of it enlarged: " + counts(D.s.c),
+    () => "Slice " + state.slice + " with one mark for everything counted: " + counts(D.s.c),
+    () => "Histograms of the counts in all slices, cut into words. " + [0, 1, 2].map(g => WORDS[g].map((v, i) => phrase(g, i) + " " + pcn(M.share[g][i])).join(", ")).join("; ") + ". This slice: " + D.text,
+    () => "A grid of the " + PROMPTS + " possible captions with the number of slices for each; " + D.never.length + " never occur. This slice: " + D.text,
+    () => "Two tables: the columns that followed two plain ones, and for “" + phrase(D.table.g, D.table.w) + "” how often the next column brought another, by things so far and columns left; " + D.table.empty + " of " + D.table.cells + " cells never came up",
+    () => "Asked for " + D.prompt + ". " + D.strips.slice(0, state.inside ? 1 : 3).map(q => "Strip " + q.k + ": " + counts(q.c)).join(". ") + (state.inside ? ", with the odds of each column" : ""),
+    () => "Strip " + D.strips[0].k + " for " + D.prompt + ". Counted: " + counts(D.strips[0].c) + ", which makes " + promptText(D.strips[0].w) + ". All four words right in " + D.batch.all + " of " + TRIES + " strips",
+    () => "How often each word was obeyed in " + TRIES + " strips: " + D.rows.map(r => phrase(r.g, r.w) + " " + pcn(r.ok) + ", in " + pcn(r.share) + " of the captions").join("; "),
+    () => "A strip of " + LONG + " columns for " + D.prompt + ", counted over the first " + state.len + ": " + counts(D.lc) + ", which makes " + promptText(D.lw) + ". As asked in " + D.L.all[D.li] + " of " + TRIES + " strips",
+    () => "All " + PROMPTS + " prompts with the number of strips as asked out of " + PER_PROMPT + ". " + SHORT[S.UNSEEN](D) + " Your prompt, " + D.prompt + ": " + D.E.all[D.id],
+  ][s]();
+  view.setAttribute("aria-label", what.replace(/\.$/, "") + ". Step " + (s + 1) + ": " + title_ + (state.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  $("slice").value = state.slice; $("sliceOut").textContent = num(state.slice);
+  $("k").value = state.k; $("kOut").textContent = String(state.k);
+  $("long").value = state.long; $("longOut").textContent = String(state.long);
+  $("len").value = state.len; $("lenOut").textContent = String(state.len);
+  $("cut").value = String(state.cut); $("word").value = String(state.word);
+  state.w.forEach((v, g) => { $("w" + g).value = String(v); });
+  $("jump").disabled = !D.never.length;
+  $("inside").checked = state.inside;
+  $("budget").textContent = "Seed “" + state.seed + "” · limits at " + cutName(state.cut) + " · " + D.captions + " of " + PROMPTS + " captions occur";
+  $("summary").textContent = "learned, counted and drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout(D);
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 120);
+  window.pggDemo = { steps: STEP_NAMES.length, step: s + 1, rendered: ++renderCount, bottom, ms };
+}
+
+function bind() {
+  const go = d => { state.step = clamp(state.step + d, state.lo, state.hi); update(); };
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  const setSeed = text => { state.seed = text; update(); };
+  $("reroll").addEventListener("click", () => {
+    // A new seed name. Only this choice isn't seeded.
+    const words = ["amber", "birch", "cobalt", "dune", "ember", "fjord", "garnet", "harbor", "indigo", "juniper", "kelp", "lumen", "maple", "nectar", "onyx", "pebble", "quartz", "raven", "sable", "tundra"];
+    const r = crypto.getRandomValues(new Uint32Array(2));
+    setSeed(words[r[0] % words.length] + "-" + (r[1] % 1000));
+  });
+  $("seed").addEventListener("change", e => { setSeed(e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  for (const id of ["slice", "k", "long", "len"]) $(id).addEventListener("input", e => { state[id] = parseInt(e.target.value, 10); update(); });
+  for (const id of ["cut", "word"]) $(id).addEventListener("change", e => { state[id] = parseInt(e.target.value, 10) || 0; update(); });
+  [0, 1, 2, 3].forEach(g => $("w" + g).addEventListener("change", e => { state.w[g] = parseInt(e.target.value, 10) || 0; update(); }));
+  $("jump").addEventListener("click", () => {
+    const list = modelOf(state.seed, state.cut).seenPrompts, id = promptId(state.w);
+    for (let i = 1; i <= PROMPTS; i++) { const j = (id + i * 7) % PROMPTS; if (!list[j]) { state.w = promptOf(j); break; } }      // steps of 7 visit all 96 prompts
+    update();
+  });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this picture"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

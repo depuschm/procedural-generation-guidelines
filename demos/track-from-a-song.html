@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A track from a song: loudness into slopes, spikes into things to collect, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 4.2em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  /* ---- This demo: sound, playback over the picture, and lists of numbers ---- */
+  .board { flex: 1000 1 520px; position: relative; }
+  #over { position: absolute; pointer-events: none; }
+  .btn.play { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; min-width: 5.6em; }
+  .btn.play[aria-pressed="true"] { background: var(--chip); color: var(--fg); }
+  .ckey .btn.play { min-height: 32px; padding: 3px 14px; font-size: .86rem; flex: none; }
+  .ckey label { max-width: 290px; flex-basis: 200px; }
+  .ckey label output { min-width: 3.4em; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .side .legend + p { margin-top: 10px; }
+  .side .legend li { align-items: flex-start; line-height: 1.35; }
+  .side .legend canvas { margin-top: 1px; }
+  .side .scroll { max-height: 200px; overflow: auto; margin: 2px 0 8px; }
+  .gallery button { font-family: inherit; }
+  footer ul { margin: 0 0 10px; padding-left: 20px; }
+  footer li { margin: 0 0 5px; }
+  .embed.narrow .ccap { min-height: 5.8em; }
+  .embed.narrow .ckey { min-height: 66px; align-content: flex-start; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>A track from a song</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Audiosurf (2008) turns any song that a player owns into a track to race along: calm music goes uphill, intense music goes fast downhill, and spikes in the music become things to collect.
+    Its developer has said <a href="https://arstechnica.com/gaming/2008/03/catching-waveforms-audiosurf-creator-dylan-speaks/">in interviews</a> what the game measures and what each measurement controls, but never how.
+    This page builds such a track step by step for a postal sledge, from a song that it composes itself.
+    <strong>The song, the sledge, and every window, limit, formula and number are this page's own. This is not the game's method, which was never published.</strong>
+    Everything can be read without sound. The song plays only when you press Play, and it starts quietly.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="432" role="img" aria-label="A song and the sledge track made from it"></canvas>
+      <canvas id="over" hidden aria-hidden="true"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn play" id="play" type="button" aria-pressed="false">▶ Play</button>
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this state</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed (any text): another song</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label><span class="lx">Volume (starts low)</span><span class="ls">Volume</span> <output id="volOut"></output>
+      <input type="range" id="vol" min="0" max="100" step="5">
+    </label>
+    <label><span class="lx">Bar to look at (steps 2, 3 and 5 to 9)</span><span class="ls">Bar</span> <output id="barOut"></output>
+      <input type="range" id="bar" min="1" max="24" step="1">
+    </label>
+    <label><span class="lx">Length of a loudness window, in milliseconds (steps 2 to 10)</span><span class="ls">Window</span> <output id="winOut"></output>
+      <input type="range" id="win" min="20" max="200" step="10">
+    </label>
+    <label><span class="lx">Length of the long average, in seconds (steps 3 to 10)</span><span class="ls">Average over</span> <output id="avgOut"></output>
+      <input type="range" id="avg" min="0.5" max="16" step="0.5">
+    </label>
+    <label><span class="lx">Volume of the second copy (step 4)</span><span class="ls">Copy B at</span> <output id="copyvOut"></output>
+      <input type="range" id="copyv" min="5" max="100" step="5">
+    </label>
+    <label><span class="lx">Loudness of level ground (steps 4 to 10)</span><span class="ls">Level ground at</span> <output id="midOut"></output>
+      <input type="range" id="mid" min="0.2" max="0.7" step="0.02">
+    </label>
+    <label><span class="lx">How far a spike must stand above the curve (steps 6 to 8)</span><span class="ls">Spike from</span> <output id="thrOut"></output>
+      <input type="range" id="thr" min="0.02" max="0.4" step="0.02">
+    </label>
+    <label><span class="lx">The bell in step 8 rings for</span><span class="ls">Bell for</span>
+      <select id="place" aria-label="Row that the bell rings for"><option value="spikes">Mail at the spikes</option><option value="random">Mail at random</option></select>
+    </label>
+    <label class="check"><input type="checkbox" id="steep"> <span class="lx">Steep: the player's switch for this song (step 9)</span><span class="ls">Steep, set by hand</span></label>
+    <label><span class="lx">Place of the big jump (step 10)</span><span class="ls">Jump</span>
+      <select id="jump" aria-label="Place of the big jump"><option value="big">At the biggest moment</option><option value="random">At a random place</option></select>
+    </label>
+    <label><span class="lx">Which random place, 1 to 40 (step 10)</span><span class="ls">Random no.</span> <output id="rideOut"></output>
+      <input type="range" id="ride" min="1" max="40" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the numbers behind the picture)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>What the sources say, and what they don't.</strong>
+    They say that the shape of the track comes mostly from volume, as a smooth curve, normalised for each song; that calm is uphill and slow, and intense is downhill and fast; that spikes become things on the track, and that a spike's strength sets the kind.
+    They don't say how long the curve averages, how it is normalised, how strong a spike must be, or how the game finds a song's big moment. Every such gap is filled here with the simplest rule that works on this page's own songs.
+    The repository's page on <a href="../examples/audiosurf/">Audiosurf</a> has the evidence for each part, and the page on <a href="../specific/platformer-levels/">platformer levels</a> has other ways to build a level from a rhythm.
+  </div>
+
+  <h2 data-full-only>Eight more songs</h2>
+  <p class="lede" data-full-only>The seeds next to this one, each with its own song: the track with the settings above, and the number of pieces of mail on it. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    After: <a href="https://arstechnica.com/gaming/2008/03/catching-waveforms-audiosurf-creator-dylan-speaks/" target="_blank" rel="noopener">Ars Technica, 2008</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="track-from-a-song.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. The sources are interviews and notes by the developer, Dylan Fitterer, about Audiosurf. They give the idea of each step, and apart from the 25% of step 10 no number for it:
+    </p>
+    <ul>
+      <li><a href="https://arstechnica.com/gaming/2008/03/catching-waveforms-audiosurf-creator-dylan-speaks/">Catching Waveforms: Audiosurf Creator Dylan Fitterer speaks</a> (Ars Technica, 2008; Developer):
+        volume, the amplitude of the wave, as the main measure (step 2), a smooth curve that has little to do with single hits (step 3), “It tries to normalize it” (step 4), intense music as a steep fall and calm music as a climb (step 5), and the strength of a spike setting its kind, from a snare drum down to a quiet hi-hat (step 7).</li>
+      <li><a href="https://www.pcgames.de/Audiosurf-Spiel-18404/Specials/Unser-Interview-mit-dem-Audiosurf-Schoepfer-Dylan-Fitterer-632002/2/">Interview in PC Games</a> (2008; Developer; in English): outliers in the wave become blocks (step 6).
+        <a href="https://aggrogamer.com/article/3/GDC-2008-Interview-Audiosurf">GDC 2008 Interview</a> (AggroGamer; Developer): downhill fast when intense, uphill when calm (step 5).
+        <a href="https://steamcommunity.com/games/Audiosurf/announcements/detail/181447790132617832">Quiet Storm</a> (Steam, 2010; Developer): an uphill song can still be full of blocks (step 6).</li>
+      <li><a href="https://www.gamedeveloper.com/game-platforms/road-to-the-igf-i-audiosurf-i-making-waves-with-music">Road to the IGF</a> (Gamasutra, 2007; Developer): the entire song is analysed before play begins (steps 1 and 3).</li>
+      <li><a href="https://www.pcgamer.com/the-making-of-audiosurf-the-synesthesia-simulator/">The making of Audiosurf</a> (PC Gamer, 2018; Developer): for most of the development the blocks were “basically random” (step 8).</li>
+      <li><a href="https://chargeshot.blogspot.com/2009/01/bestrideever-talk-with-dylan-fitterer.html">BestRideEver</a> (Charge Shot, 2009; Developer): songs that came out “all uphill”, and the tag for them (step 9).
+        <a href="https://store.steampowered.com/oldnews/2220">Update of 4 February 2009</a> (Developer) and a <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=184807264">players' guide to the tags</a> (2013; Observed): the tag makes slow songs steeper and faster (step 9).</li>
+      <li><a href="https://steamcommunity.com/games/Audiosurf/announcements/detail/3965919631363712528">Corkscrews and Widescreens!</a> (Steam, 2020; Developer): corkscrews were “completely random” and then moved to a big moment in the song, with a 25% chance in a ride (step 10).</li>
+    </ul>
+    <p>
+      What is this page's own:
+      <strong>The songs.</strong> Key, tempo, chords, tune, drums and the order of the parts, drawn from the seed; the sounds, made of sums of sine waves and seeded noise; the soft limit at the end. Two kinds of song: one with quiet and loud parts, one that stays calm.
+      <strong>The analysis.</strong> Windows without overlap and their root mean square; a plain average centred on each point; dividing by the song's loudest window; the fixed scale of step 4, on which a loudness of <span id="fixedTop"></span> counts as 1;
+      a spike as a window louder than both neighbours and a set distance above the curve, with at least <span id="gapText"></span> seconds between two; the two borders between postcard, letter and parcel.
+      <strong>The track.</strong> The line of level ground, up to <span id="upMax"></span>° uphill and <span id="downMax"></span>° downhill, and the speeds. The game skews volume by a frequency analysis, and it adds bumps, waves and bends; these are left out.
+      <strong>Steep.</strong> The sources say what the tag is for, not how it works. Here it makes the song's own average level ground and stretches every difference from it.
+      <strong>The biggest moment</strong> and the jump over a ravine that takes the place of the game's corkscrew.
+      <strong>The setting:</strong> the sledge, the mail and all pictures. The numbers in texts and pictures are measured on this page's songs, never on the game.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact picture. Playing never changes the address.
+      The code here is written for this page; no code, music or text is copied from the sources or the game, apart from the short quotations.
+      See also the sibling demos: <a href="rhythm-levels.html">Rhythm-based platformer levels</a>, where the generator makes its own rhythm, <a href="drum-patterns.html">Drum patterns picked bar by bar</a> and <a href="scored-melody.html">A melody chosen note by note</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// The song: notes from the seed, then samples from the notes. Tunes, sounds and numbers are this page's own.
+// There is no Math.random anywhere in generation.
+// ---------------------------------------------------------------------------
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function RNG(seed) {                   // this page's generator (mulberry32)
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const SR = 22050;                      // samples in a second
+const hertz = m => 440 * Math.pow(2, (m - 69) / 12);
+// Tones: partials [ratio, loudness], attack, decay and release in seconds, and whether the note is held.
+const TONES = {
+  pad: { p: [[1, 1], [2, 0.5], [3, 0.28], [4, 0.12]], att: 0.22, dec: 9, rel: 0.3 },
+  bass: { p: [[1, 1], [2, 0.45], [3, 0.2]], att: 0.012, dec: 0.9, rel: 0.05 },
+  pick: { p: [[1, 1], [2, 0.6], [3, 0.35], [5, 0.12]], att: 0.002, dec: 0.13, rel: 0.05 },
+  lead: { p: [[1, 1], [2, 0.3], [3, 0.35], [5, 0.1]], att: 0.02, dec: 0.8, rel: 0.08 },
+};
+function toneSample(inst, midi, dur) {
+  const V = TONES[inst], len = Math.min(dur, V.dec * 5), n = Math.round((len + V.rel) * SR), out = new Float32Array(n), sum = V.p.reduce((s, q) => s + q[1], 0);
+  for (const [ratio, amp] of V.p) {
+    const f = hertz(midi) * ratio; if (f > SR * 0.45) continue;
+    const w = 2 * Math.PI * f / SR, c = 2 * Math.cos(w), g = amp / sum; let a = 0, b = Math.sin(w);      // a sine by recurrence, which is quick
+    for (let i = 0; i < n; i++) { out[i] += a * g; const next = c * b - a; a = b; b = next; }
+  }
+  const att = V.att * SR, held = len * SR, rel = V.rel * SR, fall = Math.exp(-1 / (V.dec * SR)); let e = 1;
+  for (let i = 0; i < n; i++) { out[i] *= (i < att ? i / att : 1) * e * (i > held ? Math.max(0, 1 - (i - held) / rel) : 1); e *= fall; }
+  return out;
+}
+const drumKit = new Map();
+function drumSample(inst) {            // kick, snare and hat; the noise is the same for every song
+  if (drumKit.has(inst)) return drumKit.get(inst);
+  const rnd = RNG(hashString("noise/" + inst)), n = Math.round((inst === "hat" ? 0.12 : inst === "kick" ? 0.34 : 0.3) * SR), out = new Float32Array(n);
+  let ph = 0, last = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    if (inst === "kick") { ph += 2 * Math.PI * (46 + 110 * Math.exp(-t / 0.022)) / SR; out[i] = Math.sin(ph) * Math.exp(-t / 0.09); }
+    else { const r = rnd() * 2 - 1, hi = (r - last) / 2; last = r; out[i] = inst === "hat" ? hi * Math.exp(-t / 0.026) : (0.75 * r * Math.exp(-t / 0.055) + 0.5 * Math.sin(2 * Math.PI * 188 * t) * Math.exp(-t / 0.06)); }
+    out[i] *= Math.min(1, (n - i) / (0.02 * SR));
+  }
+  drumKit.set(inst, out);
+  return out;
+}
+
+// How the parts can follow each other: name, bars, kind.
+const FORMS = [
+  [["Intro", 2, "intro"], ["Verse 1", 4, "v1"], ["Chorus", 4, "chorus"], ["Verse 2", 4, "v2"], ["Break", 2, "break"], ["Chorus", 6, "chorus"], ["End", 2, "end"]],
+  [["Verse 1", 4, "v1"], ["Chorus", 4, "chorus"], ["Verse 2", 4, "v2"], ["Chorus", 4, "chorus"], ["Break", 2, "break"], ["Chorus", 4, "chorus"], ["End", 2, "end"]],
+  [["Intro", 2, "intro"], ["Verse 1", 4, "v1"], ["Verse 2", 4, "v2"], ["Chorus", 4, "chorus"], ["Break", 2, "break"], ["Chorus", 6, "chorus"], ["End", 2, "end"]],
+];
+const SCALES = { major: [0, 2, 4, 5, 7, 9, 11], minor: [0, 2, 3, 5, 7, 8, 10] };
+const CHORDS = { major: [[0, 5, 3, 4], [0, 3, 5, 4], [3, 0, 4, 5], [0, 2, 3, 4], [5, 3, 0, 4]], minor: [[0, 5, 2, 6], [0, 3, 5, 6], [0, 6, 5, 3], [5, 6, 0, 0], [0, 2, 6, 3]] };
+const KEYS_ = ["C", "C sharp", "D", "E flat", "E", "F", "F sharp", "G", "A flat", "A", "B flat", "B"];
+function writeSong(seed, kind) {       // kind: "main" (quiet and loud parts) or "steady" (one part, always alike)
+  const own = RNG(hashString(seed + "/key")), rnd = RNG(hashString(seed + "/notes/" + kind));
+  const root = Math.floor(own() * 12), mode = own() < 0.5 ? "major" : "minor", scale = SCALES[mode], bpm = 100 + 2 * Math.floor(own() * 12);
+  const prog = CHORDS[mode][Math.floor(own() * 5)], form = kind === "steady" ? [["The same all the way", 24, "steady"]] : FORMS[Math.floor(own() * FORMS.length)], picked = own() < 0.5 ? "v1" : "v2";
+  const beat = 60 / bpm, bar = beat * 4, notes = [], parts = [];
+  const deg = d => 12 * Math.floor(d / 7) + scale[((d % 7) + 7) % 7];
+  const base = 48 + root - (root > 6 ? 12 : 0);                                                    // the key note, near the middle
+  const add = (inst, at, midi, dur, vel, part) => notes.push({ inst, t: at * beat, midi, dur: dur * beat, vel, part });
+  // Patterns drawn once for the whole song
+  const kickX = [rnd() < 0.5 ? 2.5 : 1.5, rnd() < 0.5 ? 3.5 : -1], pickPat = Array.from({ length: 8 }, (_, i) => (i === 0 ? 0 : Math.floor(rnd() * 4))), gap = 1 + 2 * Math.floor(rnd() * 4);
+  // Picked notes on every beat, and between the beats: all but one in a verse, only one in the steady song
+  const pickOn = Array.from({ length: 8 }, (_, i) => i % 2 === 0 || (kind === "steady" ? i === gap : i !== gap));
+  const tune = [];                     // two bars of melody: steps above the chord, with their lengths in beats
+  for (let q = 0; q < 8;) { const d = [0.5, 1, 1, 1.5][Math.floor(rnd() * 4)], len = Math.min(d, 8 - q); tune.push([q, len, Math.floor(rnd() * 5), rnd() < 0.16]); q += len; }
+  let at = 0;
+  form.forEach(([name, bars, id], pi) => {
+    parts.push({ name, id, bar: at + 1, bars, t0: at * bar, t1: (at + bars) * bar });
+    for (let b = 0; b < bars; b++, at++) {
+      const c = prog[at % 4], q0 = at * 4, tri = [0, 2, 4].map(k => base + deg(c + k)), low = base - 12 + deg(c) - (deg(c) > 6 ? 12 : 0);
+      const pad = v => tri.forEach(m => add("pad", q0, m, 4, v, pi)), hum = 1 + 0.08 * Math.sin(at * 1.9 + root);
+      const pick = v => pickOn.forEach((on, i) => { if (on) add("pick", q0 + i / 2, base + 12 + deg(c + [0, 2, 4, 7][pickPat[i]]), 0.5, v * (i % 4 === 0 ? 1.15 : i % 2 ? 0.75 : 1) * (0.94 + 0.12 * rnd()), pi); });
+      const sing = (v, oct) => tune.forEach(([q, len, k, rest]) => { if (Math.floor(q / 4) === at % 2 && !rest) add("lead", q0 + q % 4, base + 12 * oct + deg(c + [0, 1, 2, 4, 5][k]), len, v, pi); });
+      if (id === "intro") pad(0.085 + 0.02 * b);
+      if (id === "end") { pad(0.12 * Math.pow(0.6, b)); if (!b) add("bass", q0, low, 4, 0.2, pi); }
+      if (id === "break") { sing(0.13, 1); if (b === bars - 1) [2, 2.5, 3, 3.5].forEach((q, i) => add("snare", q0 + q, 0, 0.5, 0.06 + 0.035 * i, pi)); }
+      if ((id === "v1" || id === "v2") && id !== picked) { pad(0.165); add("bass", q0, low, 4, 0.13, pi); }
+      if (id === picked) { pick(0.8); add("bass", q0, low, 4, 0.07, pi); add("hat", q0 + gap / 2, 0, 0.5, 0.9, pi); add("kick", q0, 0, 0.5, 0.26, pi); }
+      if (id === "chorus") {
+        pad(0.36); sing(0.42, 1);
+        for (let i = 0; i < 8; i++) { add("bass", q0 + i / 2, low, 0.5, 0.42, pi); add("hat", q0 + i / 2, 0, 0.5, i % 2 ? 0.3 : 0.45, pi); }
+        [0, 2, ...kickX.filter(q => q >= 0)].forEach(q => add("kick", q0 + q, 0, 0.5, q === 0 ? 0.8 : 0.65, pi));
+        [1, 3].forEach(q => add("snare", q0 + q, 0, 0.5, 1.7, pi));
+      }
+      if (id === "steady") { pad(0.035 * hum); pick(0.7 * hum); [1, 3].forEach(q => add("hat", q0 + q, 0, 0.5, 0.3, pi)); }
+    }
+  });
+  const dur = at * bar;
+  return { seed, kind, root, mode, key: KEYS_[root] + " " + mode, bpm, beat, bar, bars: at, dur, prog, parts, notes, picked };
+}
+function render(song) {                // the notes as samples between -1 and 1
+  const n = Math.round(song.dur * SR), out = new Float32Array(n), made = new Map();
+  for (const q of song.notes) {
+    let src;
+    if (TONES[q.inst]) { const id = q.inst + q.midi + "/" + Math.round(q.dur * 1000); if (!made.has(id)) made.set(id, toneSample(q.inst, q.midi, q.dur)); src = made.get(id); } else src = drumSample(q.inst);
+    const at = Math.round(q.t * SR), len = Math.min(n - at, src.length), v = q.vel;
+    for (let i = 0; i < len; i++) out[at + i] += src[i] * v;
+  }
+  for (let i = 0; i < n; i++) { const x = out[i]; out[i] = 0.92 * x / Math.sqrt(1 + x * x); }        // a soft limit, so that nothing clips
+  const fade = Math.round(0.4 * SR); for (let i = 0; i < fade; i++) out[n - 1 - i] *= i / fade;
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// The analysis. It sees the samples only, never the notes. No source gives a window, a formula or a limit: all of
+// these are this page's own.
+// ---------------------------------------------------------------------------
+function energyOf(samples) {           // running sum of squares, so that the loudness of any window is quick
+  const e = new Float64Array(samples.length + 1);
+  for (let i = 0; i < samples.length; i++) e[i + 1] = e[i] + samples[i] * samples[i];
+  return e;
+}
+function analyse(energy, o) {          // o: win (seconds), avg (seconds), gain (volume of the copy), thr
+  const n = energy.length - 1, step = o.win * SR, count = Math.ceil(n / step - 0.01), loud = new Float64Array(count);
+  for (let i = 0; i < count; i++) { const a = Math.round(i * step), b = Math.min(n, Math.round((i + 1) * step)); loud[i] = (o.gain || 1) * Math.sqrt(Math.max(0, energy[b] - energy[a]) / Math.max(1, b - a)); }
+  const half = o.avg / o.win / 2, sum = new Float64Array(count + 1), smooth = new Float64Array(count);
+  for (let i = 0; i < count; i++) sum[i + 1] = sum[i] + loud[i];
+  const upTo = x => { const k = Math.floor(clamp(x, 0, count)); return sum[k] + (k < count ? (clamp(x, 0, count) - k) * loud[k] : 0); };
+  for (let i = 0; i < count; i++) { const a = Math.max(0, i + 0.5 - Math.max(0.5, half)), b = Math.min(count, i + 0.5 + Math.max(0.5, half)); smooth[i] = (upTo(b) - upTo(a)) / (b - a); }
+  let top = 0; for (const v of loud) if (v > top) top = v;
+  return { win: o.win, avg: o.avg, count, loud, smooth, top };
+}
+const FIXED_TOP = 0.6;                 // the fixed scale of step 4: this loudness counts as 1 for every song
+const GAP = 0.16;                      // two spikes are at least this many seconds apart; the stronger one stays
+function normalise(A, top) { const k = 1 / (top || A.top); return { ...A, scale: k, l: A.loud.map(v => v * k), L: A.smooth.map(v => v * k) }; }
+function spikesOf(N, thr) {
+  const c = [];
+  for (let i = 0; i < N.count; i++) {
+    const v = N.l[i], up = v - N.L[i];
+    if (up >= thr && v > (i ? N.l[i - 1] : -1) && v >= (i + 1 < N.count ? N.l[i + 1] : -1)) c.push({ i, t: (i + 0.5) * N.win, l: v, base: N.L[i], up });
+  }
+  c.sort((a, b) => b.up - a.up || a.i - b.i);
+  const kept = [];
+  for (const q of c) if (kept.every(k => Math.abs(k.t - q.t) >= GAP - 1e-9)) kept.push(q);
+  return kept.sort((a, b) => a.t - b.t);
+}
+// The track: loudness on the song's own scale sets slope and speed. mid is the loudness of level ground.
+const UP_MAX = 26, DOWN_MAX = 34, L_TOP = 0.75, V0 = 2, V1 = 18;             // degrees, degrees, loudness of the steepest fall, metres a second
+const slopeOf = (L, mid) => (L <= mid ? UP_MAX * (mid - L) / mid : -DOWN_MAX * Math.min(1, (L - mid) / (L_TOP - mid)));
+const speedOf = L => V0 + V1 * Math.min(L, 1);
+function trackOf(N, dur, mid, steep) { // steep: 0, or how much differences from the song's own average are stretched
+  const mean = N.L.reduce((s, v) => s + v, 0) / N.count, n = N.count, x = new Float64Array(n + 1), y = new Float64Array(n + 1), L = new Float64Array(n), deg = new Float64Array(n), v = new Float64Array(n);
+  let up = 0, down = 0, tUp = 0;
+  for (let i = 0; i < n; i++) {
+    L[i] = steep ? clamp(mid + (N.L[i] - mean) * steep, 0, 1) : N.L[i];
+    deg[i] = slopeOf(L[i], mid); v[i] = speedOf(L[i]);
+    const d = v[i] * Math.min(N.win, dur - i * N.win), a = deg[i] * Math.PI / 180;
+    x[i + 1] = x[i] + d * Math.cos(a); y[i + 1] = y[i] + d * Math.sin(a);
+    if (deg[i] > 0) { up += y[i + 1] - y[i]; tUp += d / v[i]; } else down += y[i] - y[i + 1];
+  }
+  return { win: N.win, n, x, y, L, deg, v, up, down, upShare: tUp / dur, mean, dur, len: x[n] };
+}
+const atTime = (a, tr, t) => { const q = clamp(t / tr.win, 0, tr.n), i = Math.min(tr.n - 1, Math.floor(q)); return a[i] + (a[i + 1] - a[i]) * (q - i); };
+
+// ---------------------------------------------------------------------------
+// What the steps need beyond the analysis: kinds of mail, random places, the biggest moment, and the answer key
+// (which note made a spike), which the analysis itself never sees.
+// ---------------------------------------------------------------------------
+const KINDS = [{ name: "postcard", many: "postcards", from: 0 }, { name: "letter", many: "letters", from: 0.15 }, { name: "parcel", many: "parcels", from: 0.3 }];
+const kindOf = up => (up >= KINDS[2].from ? 2 : up >= KINDS[1].from ? 1 : 0);
+const MAKERS = [["snare", "snare"], ["kick", "kick"], ["pick", "picked"], ["hat", "hi-hat"], ["lead", "tune"], ["", "other"]];
+const WEIGHT = { snare: 0.7, kick: 1, pick: 0.6, hat: 0.35, lead: 0.6, bass: 0.4, pad: 0.2 };       // roughly how loud each sound starts
+const SHARP = new Set(["snare", "kick", "hat", "pick"]);                                             // the drums and the picked notes
+const NEAR = 0.06;                     // seconds: this close to the start of a sharp note counts as on it
+function makerOf(song, q, win) {       // the loudest note that starts in or just beside the spike's window
+  let best = null, w = 0; const reach = win / 2 + 0.03;
+  for (const n of song.notes) if (Math.abs(n.t - q.t) <= reach) { const v = n.vel * WEIGHT[n.inst]; if (v > w) { w = v; best = n.inst; } }
+  const i = MAKERS.findIndex(m => m[0] === best);
+  return i < 0 ? MAKERS.length - 1 : i;
+}
+const onHit = (song, t) => song.sharp.some(h => Math.abs(h - t) <= NEAR + 1e-9);
+const STEEP = 8;                       // with Steep on, differences from the song's own average count this many times
+const SPAN = 4, FLIGHT = 2;            // seconds before and after a moment that are compared; seconds the jump lasts
+function risesOf(N) {                  // for every window: the mean loudness of the next SPAN seconds less that of the last
+  const w = Math.max(1, Math.round(SPAN / N.win)), sum = new Float64Array(N.count + 1), before = new Float64Array(N.count + 1), after = new Float64Array(N.count + 1);
+  for (let i = 0; i < N.count; i++) sum[i + 1] = sum[i] + N.l[i];
+  let best = w, top = -9;
+  for (let i = w; i <= N.count - w; i++) { before[i] = (sum[i] - sum[i - w]) / w; after[i] = (sum[i + w] - sum[i]) / w; if (after[i] - before[i] > top) { top = after[i] - before[i]; best = i; } }
+  return { w, before, after, best, t: best * N.win, rise: top };
+}
+const RIDES = 40;
+function randomJump(song, k) { return SPAN + RNG(hashString(song.seed + "/ride/" + k))() * (song.dur - 2 * SPAN); }
+function randomTimes(song, n, k) { const r = RNG(hashString(song.seed + "/random/" + k)); return Array.from({ length: n }, () => r() * song.dur).sort((a, b) => a - b); }
+function turnsOf(v, least) {           // how often a curve changes direction, counting only swings of at least `least`
+  let turns = 0, dir = 0, ext = v[0];
+  for (const x of v) {
+    if (dir >= 0 && x > ext || dir <= 0 && x < ext) { if (!dir && Math.abs(x - v[0]) >= least) dir = x > v[0] ? 1 : -1; if (dir || Math.abs(x - ext) > 0) ext = dir ? x : ext; }
+    if (dir > 0 && ext - x >= least || dir < 0 && x - ext >= least) { turns++; dir = -dir; ext = x; }
+  }
+  return turns;
+}
+
+// Songs are kept, because their samples take longest.
+const songCache = new Map(), nCache = new Map();
+function makeSong(seed, kind) {
+  const song = writeSong(seed, kind); song.samples = render(song); song.energy = energyOf(song.samples);
+  song.sharp = song.notes.filter(n => SHARP.has(n.inst)).map(n => n.t);
+  return song;
+}
+function songOf(seed, kind) {
+  const key = kind + "|" + seed;
+  if (!songCache.has(key)) { if (songCache.size >= 4) songCache.delete(songCache.keys().next().value); songCache.set(key, makeSong(seed, kind)); }
+  return songCache.get(key);
+}
+function levelsOf(seed, kind, win, avg) {
+  const key = [kind, seed, win, avg].join("|");
+  if (!nCache.has(key)) { if (nCache.size > 24) nCache.clear(); nCache.set(key, normalise(analyse(songOf(seed, kind).energy, { win: win / 1000, avg }))); }
+  return nCache.get(key);
+}
+const barStart = (song, b) => (b - 1) * song.bar;
+const CLOSE = 2;                       // bars in the close-ups of steps 7 and 8
+function autoBar(P, D) {               // the bar shown until the reader picks one
+  const song = D.song, first = id => song.parts.find(p => p.id === id);
+  if (P.step === S.LOUD) return first(song.picked).bar + 1;
+  if (P.step === S.SMOOTH) return first("chorus").bar;
+  if (P.step === S.STEADY) return 9;
+  if (P.step === S.KINDS || P.step === S.RANDOM) {
+    let best = 1, top = -1;
+    for (let b = 1; b <= song.bars - CLOSE + 1; b++) {
+      const t0 = barStart(song, b), t1 = t0 + CLOSE * song.bar, c = [0, 0, 0], made = new Set(); let n = 0, r = 0;
+      D.sp.forEach(q => { if (q.t >= t0 && q.t < t1) { c[q.kind]++; made.add(q.maker); n++; } });
+      if (P.step === S.RANDOM) D.rnd.forEach(t => { if (t >= t0 && t < t1) r++; });
+      const score = P.step === S.KINDS ? 100 * c.filter(v => v).length + 30 * Math.min(4, made.size) + n + 5 * Math.min(...c) : Math.min(n, 12) + 2 * Math.min(r, 8);
+      if (score > top) { top = score; best = b; }
+    }
+    return best;
+  }
+  return first("chorus").bar + 1;
+}
+function derive(P) {
+  const s = P.step, kind = s === S.STEADY ? "steady" : "main", song = songOf(P.seed, kind), D = { song };
+  D.N = levelsOf(P.seed, kind, P.win, P.avg);
+  D.tr = trackOf(D.N, song.dur, P.mid, 0);
+  if (s === S.SMOOTH) D.others = [0.5, 16].map(avg => { const N = levelsOf(P.seed, kind, P.win, avg); return { avg, N, turns: turnsOf(N.L, 0.05) }; });
+  if (s === S.SMOOTH) D.turns = turnsOf(D.N.L, 0.05);
+  if (s === S.OWN) {
+    const E = song.energy, A = analyse(E, { win: P.win / 1000, avg: P.avg }), B = analyse(E, { win: P.win / 1000, avg: P.avg, gain: P.copyv / 100 });
+    D.fixed = [A, B].map(q => normalise(q, FIXED_TOP)); D.own = [A, B].map(q => normalise(q));
+    D.fixedTr = D.fixed.map(N => trackOf(N, song.dur, P.mid, 0)); D.ownTr = D.own.map(N => trackOf(N, song.dur, P.mid, 0));
+    const diff = pair => Math.max(...pair[0].L.map((v, i) => Math.abs(v - pair[1].L[i])));
+    D.dFixed = diff(D.fixed); D.dOwn = diff(D.own);
+  }
+  if (s >= S.SPIKES && s <= S.RANDOM) {
+    D.sp = spikesOf(D.N, P.thr); D.sp.forEach(q => { q.kind = kindOf(q.up); q.maker = makerOf(song, q, D.N.win); });
+    D.counts = [0, 1, 2].map(k => D.sp.filter(q => q.kind === k).length);
+  }
+  if (s === S.SPIKES) D.verses = song.parts.filter(p => p.id === "v1" || p.id === "v2").map(p => {
+    const w = D.N.win, i0 = Math.round(p.t0 / w), i1 = Math.min(D.N.count, Math.round(p.t1 / w)); let deg = 0; for (let i = i0; i < i1; i++) deg += D.tr.deg[i];
+    return { p, picked: p.id === song.picked, n: D.sp.filter(q => q.t >= p.t0 && q.t < p.t1).length, deg: deg / (i1 - i0), climb: atTime(D.tr.y, D.tr, p.t1) - atTime(D.tr.y, D.tr, p.t0) };
+  });
+  if (s === S.KINDS) D.table = [2, 1, 0].map(k => MAKERS.map((_, m) => D.sp.filter(q => q.kind === k && q.maker === m).length));
+  if (s === S.RANDOM) {
+    D.rnd = randomTimes(song, D.sp.length, 1);
+    D.on = [D.sp.filter(q => onHit(song, q.t)).length, D.rnd.filter(t => onHit(song, t)).length];
+    let sum = 0; for (let k = 1; k <= 100; k++) sum += randomTimes(song, D.sp.length, k).filter(t => onHit(song, t)).length; D.rndMean = D.sp.length ? sum / 100 / D.sp.length : 0;
+  }
+  if (s === S.STEADY) D.steepTr = trackOf(D.N, song.dur, P.mid, STEEP);
+  if (s === S.JUMP) {
+    D.rises = risesOf(D.N); D.places = Array.from({ length: RIDES }, (_, k) => randomJump(song, k + 1));
+    D.tj = P.jump === "big" ? D.rises.t : D.places[P.ride - 1];
+    const i = clamp(Math.round(D.tj / D.N.win), D.rises.w, D.N.count - D.rises.w); D.before = D.rises.before[i]; D.after = D.rises.after[i];
+    D.nearBig = D.places.filter(t => Math.abs(t - D.rises.t) <= 1).length;
+    D.fly = t => atTime(D.tr.x, D.tr, t + FLIGHT) - atTime(D.tr.x, D.tr, t);
+  }
+  D.bar = P.bar ? Math.min(P.bar, song.bars - (s === S.KINDS || s === S.RANDOM ? CLOSE - 1 : 0)) : autoBar(P, D);
+  return D;
+}
+
+// ---------------------------------------------------------------------------
+// Steps and state. Titles, texts and captions are functions, so that they stay true for every setting.
+// ---------------------------------------------------------------------------
+const S = { SONG: 0, LOUD: 1, SMOOTH: 2, OWN: 3, SLOPE: 4, SPIKES: 5, KINDS: 6, RANDOM: 7, STEADY: 8, JUMP: 9 };
+const n2 = v => (v > 0 && v < 0.005 ? "less than 0.01" : v.toFixed(2)), sec = v => (Number.isInteger(v) ? String(v) : v.toFixed(1)) + " s", pct = v => Math.round(v * 100) + "%";
+const plural = (n, word, many) => n + " " + (n === 1 ? word : many || word + "s");
+const minOf = a => a.reduce((m, v) => Math.min(m, v), Infinity), maxOf = a => a.reduce((m, v) => Math.max(m, v), -Infinity);
+const metres = v => (v > 0 && v < 0.5 ? "less than 1 m" : Math.round(v) + " m"), kmh = v => Math.round(v) + " m/s";
+const degs = v => { const a = Math.abs(v); return (a > 0 && a < 0.5 ? "less than 1" : Math.round(a)) + "°"; };
+const way = tr => (tr.down === 0 ? "climbs from start to end" : tr.up === 0 ? "falls from start to end" : "climbs " + metres(tr.up) + " and falls " + metres(tr.down));
+const incline = v => (v.deg >= 0.5 ? "climbs at " + degs(v.deg) : v.deg <= -0.5 ? "falls at " + degs(v.deg) : "is almost level");
+const heldPicked = D => { const h = D.verses.find(v => !v.picked), p = D.verses.find(v => v.picked); return [h, p]; };
+const alike = D => { const [h, p] = heldPicked(D); return Math.abs(h.deg - p.deg) <= 4 && h.deg * p.deg > 0; };
+const spread = N => maxOf(N.L) - minOf(N.L), shaky = D => D.turns > 8, blurred = D => spread(D.N) < 0.75 * spread(D.others[0].N);   // step 3: what the chosen length does to the curve
+const share = (k, n, what, kind) => (n === 1 ? "the only " + what + " is " + (k ? "" : "not ") + "a " + kind : (k === n ? "all " + n : k ? k + " of the " + n : "none of the " + n) + " " + what + "s " + (k === 1 || !k ? "is" : "are") + " " + (k > 1 ? kind + "s" : "a " + kind));
+const STEPS = [
+  ["Song", () => "A song computed from the seed",
+    () => "It has quiet verses, loud choruses and a break, and only its wave goes into the analysis.",
+    D => "This song isn't a recording: the page draws its notes from the seed and turns them into " + (D.song.samples.length / 1e6).toFixed(1) + " million samples, the numbers whose wave you see at the top. A game that builds its level from the player's own music gets only that wave, so from here on the analysis reads the samples and never the notes. The whole song is there before the ride starts, so the whole track can be made in advance, as the game does it."],
+  ["Loudness", () => "Loudness in short windows",
+    (D, P) => "Each window of " + P.win + " ms gets one number: large where the wave swings far.",
+    (D, P) => "The song is cut into windows of " + P.win + " ms, and each window gets one number, its loudness: the root of the mean of its squared samples. That turns " + (D.song.samples.length / 1e6).toFixed(1) + " million samples into " + D.N.count.toLocaleString("en") + " numbers. The developer names volume, the amplitude of the wave, as the main measure for the hills, skewed by a frequency analysis. This page uses volume alone, and the length of a window is its own choice."],
+  ["Average", D => (shaky(D) ? "A short average still shakes" : blurred(D) ? "A very long average blurs the parts" : "A long average gives the smooth curve"),
+    (D, P) => "Each point of the bold curve averages " + sec(P.avg) + " of song, " + (shaky(D) ? "too little to smooth out the hits: it turns " + times(D.turns) + "." : blurred(D) ? "so loud and quiet parts draw together." : "so single hits vanish and the parts stay."),
+    (D, P) => "Loudness jumps with every drum hit, and a track that followed it would only rattle, so each point of the bold curve is the average over " + sec(P.avg) + " of song, half of it before the point and half after. Here the curve turns " + times(D.turns) + "; with 0.5 s it turns " + times(D.others[0].turns) + ", and with 16 s loud and quiet lie only " + spread(D.others[1].N).toFixed(2) + " apart instead of " + spread(D.others[0].N).toFixed(2) + ". The sources call the curve smooth, but none says how long the game averages."],
+  ["Own scale", () => "Measure each song on its own scale",
+    (D, P) => (P.copyv === 100 ? "Both copies are equally loud now: turn copy B down and watch the left side." : "Copy B is the same song, turned down to " + P.copyv + "%: only its own scale gives it the same track."),
+    (D, P) => (P.copyv === 100 ? "Copy B is as loud as copy A, so both scales agree: turn it down to see the difference. "
+      : "On one fixed scale for all songs, copy B, the same song turned down to " + P.copyv + "%, never gets above " + n2(maxOf(D.fixed[1].L)) + " on the curve, and its track " + way(D.fixedTr[1]) + ". ")
+      + "Now divide each copy by the loudness of its own loudest window: the curves differ by " + (D.dOwn < 0.01 ? "less than 0.01" : n2(D.dOwn)) + ", and so both get the same track. The developer says only that the game “tries to normalize”; dividing by the loudest window is this page's way. It has a price: a lullaby and an anthem whose loudness rises and falls alike get the same hills."],
+  ["Slope", () => "Calm climbs slowly, loud falls fast",
+    (D, P) => "One curve sets slope and speed: the thin lines show how much track each part of the song gets.",
+    (D, P) => "The curve now sets both slope and speed. Below the line of level ground the sledge is pulled uphill, above it the sledge runs down, and the farther from the line, the steeper. Louder is also faster, here from " + kmh(minOf(D.tr.v)) + " to " + kmh(maxOf(D.tr.v)) + ", so a loud bar gets more track than a calm one. Slow climbs for calm music and fast falls for intense music are the developer's rule; the line at " + P.mid.toFixed(2) + ", the angles and the speeds are this page's."],
+  ["Spikes", () => "Spikes above the curve become mail to collect",
+    D => { const [h, p] = heldPicked(D); return h.p.name + " " + incline(h) + " and gets " + plural(h.n, "piece") + " of mail, " + p.p.name + " " + incline(p) + " and gets " + p.n + "."; },
+    (D, P) => { const [h, p] = heldPicked(D), side = v => degs(v.deg) + (v.deg >= 0 ? " up" : " down"), one = degs(h.deg) === degs(p.deg);
+      return "A window that is louder than both its neighbours and at least " + P.thr.toFixed(2) + " above the smooth curve is a spike, and each spike puts a piece of mail on the track. "
+      + (alike(D) ? "The two verses have " + (one ? "the same slope, " : "nearly the same slope, ") + (one ? "" : degs(h.deg) + " and ") + degs(p.deg) + (h.deg > 0 ? " uphill" : " downhill") : "The slopes of the two verses are " + side(h) + " and " + side(p)) + ", but the held chords of " + h.p.name + " give " + plural(h.n, "piece") + " and the picked notes of " + p.p.name + " give " + p.n + ". "
+      + "The shape comes from the slow measure and the mail from the sharp one" + (p.n > h.n && p.deg > 0 ? ", so a climb can still be busy" : "") + ". That the game looks for outliers in the wave is the developer's word; the limit is this page's."; }],
+  ["Kinds", () => "The strength of a spike sets the kind of mail",
+    D => "The farther a spike stands above the curve, the bigger the mail: here " + D.counts[0] + " postcards, " + D.counts[1] + " letters and " + D.counts[2] + " parcels.",
+    D => { const sn = [0, 1, 2].map(r => D.table[r][0]), hh = [0, 1, 2].map(r => D.table[r][3]), a = sn[0] + sn[1] + sn[2], b = hh[0] + hh[1] + hh[2];
+      return "What lies on the track depends on how far the spike stands above the curve: a postcard below " + KINDS[1].from.toFixed(2) + ", a letter below " + KINDS[2].from.toFixed(2) + ", and a parcel from there on. The developer describes the same idea with a snare drum as a distinct spike and a quiet hi-hat as a subtle one. In this song " + (a ? share(sn[0], a, "snare spike", "parcel") : "no snare hit makes a spike") + ", and " + (b ? share(hh[2], b, "hi-hat spike", "postcard") : "no hi-hat makes a spike of its own") + ". The two borders are this page's."; }],
+  ["Random", () => "The same amount of mail at random places",
+    D => (D.sp.length ? "On a drum hit or a picked note: " + D.on[0] + " of " + D.sp.length + " pieces at the spikes, " + D.on[1] + " of " + D.sp.length + " at random." : "No spike stands out this far, so there is no mail to place."),
+    (D, P) => (D.sp.length ? "For most of the game's development its blocks were “basically random”, while the track already followed the music. Here the same " + plural(D.sp.length, "piece") + " of mail lie once at the spikes and once at random times. At the spikes " + pct(D.on[0] / D.sp.length) + " lie within " + NEAR + " s of a drum hit or a picked note, at random " + pct(D.on[1] / D.sp.length) + ". Press Play: a small bell rings at every piece " + (P.place === "spikes" ? "at the spikes; switch it to the random row to hear the difference." : "of the random row; switch it to the spikes to hear the difference.") : "With this limit no spike stands out, so there is nothing to place. Lower “Spike from” under the settings.")],
+  ["Steady", (D, P) => (P.steep ? "A switch for the songs the rules handle badly" : D.tr.down === 0 ? "A steady song climbs all the way" : D.tr.up === 0 ? "A steady song falls all the way" : "A steady song hardly changes its slope"),
+    (D, P) => (P.steep ? "With Steep on, this song " + way(D.steepTr) + "; without it, it " + way(D.tr) + "." : "Its own scale can't help: the curve stays between " + n2(minOf(D.N.L)) + " and " + n2(maxOf(D.N.L)) + ". Try Steep."),
+    (D, P) => "This song stays calm from start to end: its loudest window counts as 1 like any other song's, but the smooth curve only moves between " + n2(minOf(D.N.L)) + " and " + n2(maxOf(D.N.L)) + ", so the track " + way(D.tr) + ". The developer was “really unhappy” with some songs that came out all uphill, though for others it is right. So a tag in the song's title lets the player decide. "
+      + (P.steep ? "Here Steep is on: the song's own average is level ground and every difference from it counts " + STEEP + " times, which is this page's guess at what such a tag could do." : "Switch on Steep to see this page's version of it.")],
+  ["Jump", (D, P) => (P.jump === "big" ? "The one big jump, at the biggest moment" : "The one big jump, at a random place"),
+    (D, P) => (P.jump === "big" ? "Here the song grows most, by " + n2(D.after - D.before) + ", and the sledge flies " + metres(D.fly(D.tj)) + "." : "Place " + P.ride + " of " + RIDES + ": the song changes by " + signed2(D.after - D.before) + " here, and the sledge flies " + metres(D.fly(D.tj)) + "."),
+    (D, P) => "The game's rare showpiece, a corkscrew, comes in one ride in four, and always for some songs. Until 2020 its place was “completely random”; since then it marks a big moment in the song, and no source says how that moment is found. This page has a jump over a ravine instead, in every ride, and takes the place where the loudness rises most from the " + SPAN + " s before to the " + SPAN + " s after: here by " + n2(D.rises.rise) + ", with a flight of " + metres(D.fly(D.rises.t)) + ". Of " + RIDES + " random places, " + (D.nearBig ? D.nearBig : "none") + " " + (D.nearBig === 1 ? "comes" : "come") + " within a second of it" + (P.jump === "random" ? "; at number " + P.ride + ", shown here, the loudness changes by " + signed2(D.after - D.before) : "") + "."],
+];
+function times(n) { return n === 0 ? "not once" : n === 1 ? "once" : n === 2 ? "twice" : n + " times"; }
+function signed2(v) { return Math.abs(v) < 0.005 ? "less than 0.01" : (v > 0 ? "+" : "−") + Math.abs(v).toFixed(2); }
+const DEFAULTS = { seed: "sledge", step: 1, bar: 0, win: 50, avg: 4, copyv: 25, mid: 0.42, thr: 0.06, place: "spikes", steep: false, jump: "big", ride: 1, vol: 50, inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0
+
+// ---------------------------------------------------------------------------
+// Drawing. Text is drawn at its real size, so a narrow page gets a narrower picture instead of a scaled-down one.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f6f7f9", face: "#ffffff", ink: "#1f2328", muted: "#5d6572", line: "#e1e5ea", shade: "#eef1f5", edge: "#aab3c0", accent: "#2b6cb0", on: "#ffffff",
+    wave: "#8794a8", loud: "#b9c5d6", loudInk: "#2b6cb0", box: "rgba(43,108,176,.20)", up: "#1f62a8", upBg: "#d3e4f6", down: "#b04a0e", downBg: "#fadcc6", spike: "#7d2f86", spikeSoft: "rgba(125,47,134,.34)",
+    sky: "#e4edf7", snow: "#ffffff", snowEdge: "#9fb0c6", card: "#f2d184", letter: "#ffffff", parcel: "#b27a3c", mailInk: "#3a2c1c", good: "#2a7f45", goodBg: "rgba(42,127,69,.16)", bad: "#b3261e", scarf: "#c22f2f" },
+  dark: { bg: "#1a1c22", face: "#22252d", ink: "#e6e8eb", muted: "#a5acb7", line: "#343944", shade: "#292d37", edge: "#6b7484", accent: "#6fa8f0", on: "#0d1117",
+    wave: "#7f8da3", loud: "#4d5a70", loudInk: "#6fa8f0", box: "rgba(111,168,240,.26)", up: "#86b9f5", upBg: "#223a58", down: "#f3a067", downBg: "#55331d", spike: "#dd9be6", spikeSoft: "rgba(221,155,230,.36)",
+    sky: "#1b2433", snow: "#3b475c", snowEdge: "#73839c", card: "#dcb65f", letter: "#eef1f6", parcel: "#b57f44", mailInk: "#14161b", good: "#62c487", goodBg: "rgba(98,196,135,.22)", bad: "#f0766c", scarf: "#f0766c" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+function T(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 11.5, o.bold);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  if (o.halo) { ctx.save(); ctx.strokeStyle = o.halo; ctx.lineWidth = 4; ctx.lineJoin = "round"; ctx.strokeText(s, x, y); ctx.restore(); }
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+const textWidth = (ctx, s, size, bold) => { setFont(ctx, size, bold); return ctx.measureText(s).width; };
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function box(ctx, x, y, w, h, fill, stroke, width, r, dash) {
+  ctx.save(); ctx.beginPath(); if (r) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash); ctx.stroke(); }
+  ctx.restore();
+}
+function poly(ctx, pts, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.lineJoin = ctx.lineCap = "round"; if (dash) { ctx.setLineDash(dash); ctx.lineCap = "butt"; }
+  ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke(); ctx.restore();
+}
+function dot(ctx, x, y, r, fill, stroke, width) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1.5; ctx.stroke(); } }
+function cross(ctx, x, y, r, colour, width) { seg(ctx, x - r, y - r, x + r, y + r, colour, width || 2); seg(ctx, x - r, y + r, x + r, y - r, colour, width || 2); }
+
+// Where the parts of a picture lie: row names in the left margin on a wide page, above each row on a narrow one.
+const SIZES = { wide: { w: 700, h: 432, x0: 86, x1: 688 }, narrow: { w: 372, h: 500, x0: 10, x1: 362 } };
+let stage = { heads: [], ride: null, rings: [] };      // what playback needs to know about the last picture
+function rowName(ctx, pal, g, lines, y, h) {
+  if (g.narrow) { T(ctx, lines.join(" "), g.x0, y + 7, { size: 11.5, bold: true, color: pal.ink, max: g.x1 - g.x0 }); return y + 16; }
+  lines.forEach((s, i) => T(ctx, s, g.x0 - 8, y + h / 2 + (i - (lines.length - 1) / 2) * 14, { size: 11.5, bold: !i, color: i ? pal.muted : pal.ink, align: "right", max: g.x0 - 12 }));
+  return y;
+}
+const timeAxis = (g, t0, t1, x0, x1) => { const a = x0 == null ? g.x0 : x0, b = x1 == null ? g.x1 : x1; return t => a + (b - a) * (t - t0) / (t1 - t0); };
+function head(X, t0, t1, y0, y1) { stage.heads.push({ t0, t1, x0: X(t0), x1: X(t1), y0, y1 }); }
+function frame(ctx, pal, song, X, y, h, names) {       // a strip of the whole song, with its parts shaded in turn
+  const a = X(0), b = X(song.dur);
+  box(ctx, a, y, b - a, h, pal.face);
+  song.parts.forEach((p, i) => {
+    if (i % 2 === 0) box(ctx, X(p.t0), y, X(p.t1) - X(p.t0), h, pal.shade);
+    if (names) T(ctx, p.name, (X(p.t0) + X(p.t1)) / 2, y - 8, { size: 11.5, color: pal.muted, align: "center", max: X(p.t1) - X(p.t0) + 4 });
+  });
+  box(ctx, a, y, b - a, h, null, pal.line, 1);
+}
+function drawWave(ctx, song, X, cy, half, t0, t1, colour, gain) {
+  const s = song.samples, a = X(t0), b = X(t1), k = gain || 1; ctx.fillStyle = colour;
+  for (let px = Math.floor(a); px < b; px++) {
+    const i0 = Math.max(0, Math.floor((t0 + (px - a) / (b - a) * (t1 - t0)) * SR)), i1 = Math.min(s.length, Math.ceil((t0 + (px + 1 - a) / (b - a) * (t1 - t0)) * SR)), hop = Math.max(1, Math.floor((i1 - i0) / 160));
+    let lo = 0, hi = 0; for (let i = i0; i < i1; i += hop) { const v = s[i]; if (v < lo) lo = v; else if (v > hi) hi = v; }
+    const y0 = cy - hi * k * half, y1 = cy - lo * k * half; ctx.fillRect(px, y0, 1, Math.max(1, y1 - y0));
+  }
+}
+function columns(ctx, l, win, X, Y, t0, t1, colour) {  // loudness windows as columns; several to a pixel give their highest
+  ctx.fillStyle = colour; const wide = X(win) - X(0), y0 = Y(0), i0 = Math.max(0, Math.floor(t0 / win + 1e-6)), i1 = Math.min(l.length, Math.ceil(t1 / win - 1e-6));
+  if (wide > 2.5) { for (let i = i0; i < i1; i++) { const a = Math.max(X(t0), X(i * win)), b = Math.min(X(t1), X((i + 1) * win)); ctx.fillRect(a, Y(l[i]), b - a - (wide > 4 ? 1 : 0), y0 - Y(l[i])); } return; }
+  const top = new Map(); for (let i = i0; i < i1; i++) for (let px = Math.floor(X(i * win)); px < Math.max(Math.floor(X(i * win)) + 1, X((i + 1) * win)); px++) if (l[i] > (top.get(px) || 0)) top.set(px, l[i]);
+  top.forEach((v, px) => { if (px < X(t1)) ctx.fillRect(px, Y(v), 1, y0 - Y(v)); });
+}
+function curvePts(L, win, X, Y, t0, t1) {
+  const at = t => { const q = clamp(t / win - 0.5, 0, L.length - 1), i = Math.floor(q); return L[i] + ((i + 1 < L.length ? L[i + 1] : L[i]) - L[i]) * (q - i); }, pts = [[X(t0), Y(at(t0))]];
+  for (let i = Math.ceil(t0 / win); (i + 0.5) * win < t1 && i < L.length; i++) pts.push([X((i + 0.5) * win), Y(L[i])]);
+  pts.push([X(t1), Y(at(t1))]);
+  return pts;
+}
+const scaleY = (y, h, top) => v => y + h - 1 - (h - 6) * Math.min(v, top || 1) / (top || 1);
+function sidesOf(ctx, pal, pts, yMid, x0, x1, y, h) {  // the curve's area above level ground and below it
+  const area = (clipY, clipH, colour) => { ctx.save(); ctx.beginPath(); ctx.rect(x0, clipY, x1 - x0, clipH); ctx.clip(); ctx.beginPath(); ctx.moveTo(x0, yMid); pts.forEach(p => ctx.lineTo(p[0], p[1])); ctx.lineTo(x1, yMid); ctx.closePath(); ctx.fillStyle = colour; ctx.fill(); ctx.restore(); };
+  area(y, yMid - y, pal.downBg); area(yMid, y + h - yMid, pal.upBg);
+}
+
+// The mail: three shapes that differ in size and outline, so the colour is not the only cue.
+function mail(ctx, pal, kind, x, y, s) {
+  const w = [11, 13, 15][kind] * s, h = [7, 9.5, 13][kind] * s, a = x - w / 2, b = y - h / 2;
+  box(ctx, a, b, w, h, [pal.card, pal.letter, pal.parcel][kind], pal.mailInk, 1.1, 1);
+  if (kind === 0) { seg(ctx, a + w * 0.18, y, a + w * 0.62, y, pal.mailInk, 1); box(ctx, a + w * 0.72, b + h * 0.18, w * 0.14, h * 0.3, pal.mailInk); }
+  if (kind === 1) poly(ctx, [[a, b], [x, y + h * 0.12], [a + w, b]], pal.mailInk, 1.1);
+  if (kind === 2) { seg(ctx, x, b, x, b + h, pal.mailInk, 1.1); seg(ctx, a, y - h * 0.08, a + w, y - h * 0.08, pal.mailInk, 1.1); }
+}
+// The sledge: pulled by its driver on a climb, ridden on a fall. angle in radians on the picture, positive for uphill.
+function sledge(ctx, pal, x, y, angle, riding) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(-angle); ctx.lineCap = ctx.lineJoin = "round";
+  const path = (pts, w, c) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke(); };
+  const all = (extra, one) => {
+    const c = q => one || q, w = q => q + extra;
+    path([[-12, -1.5], [8, -1.5], [12, -5]], w(1.8), c(pal.ink)); path([[-11, -5.5], [8, -5.5]], w(1.8), c(pal.ink)); path([[-7, -5], [-7, -2]], w(1.4), c(pal.ink)); path([[4, -5], [4, -2]], w(1.4), c(pal.ink));
+    ctx.fillStyle = one || pal.parcel; ctx.fillRect(-11 - extra / 2, -13 - extra / 2, 8 + extra, 7 + extra);
+    if (riding) { path([[1, -7], [0, -14]], w(3), c(pal.ink)); path([[1, -7], [8, -7.5]], w(2.4), c(pal.ink)); path([[0, -13], [7, -10]], w(1.8), c(pal.ink)); path([[0, -15], [-7, -17]], w(1.8), c(pal.scarf)); dot(ctx, 0.5, -17.5, 3 + extra / 2, c(pal.ink)); }
+    else { path([[12, -5], [21, -10]], w(1), c(pal.ink)); path([[24, -7.5], [26, -14]], w(3), c(pal.ink)); path([[24, -8], [21, 0]], w(2.2), c(pal.ink)); path([[24, -8], [28, -0.5]], w(2.2), c(pal.ink)); path([[25.5, -13], [21, -10]], w(1.8), c(pal.ink)); path([[26, -15], [20, -16]], w(1.8), c(pal.scarf)); dot(ctx, 27, -17.5, 3 + extra / 2, c(pal.ink)); }
+  };
+  all(3, pal.sky); all(0, null);
+  ctx.restore();
+}
+
+// The track from the side. Metres become pixels with one scale across and one up; a mark in the corner shows both.
+function trackBox(tr, g, y, h, o) {
+  const ys = o.all || [tr], len = Math.max(...ys.map(q => q.len)), hi = Math.max(...ys.map(q => maxOf(q.y))), lo = Math.min(...ys.map(q => minOf(q.y))), top = o.top == null ? 34 : o.top, low = o.low == null ? 40 : o.low;
+  const x0 = o.x0 == null ? g.x0 : o.x0, x1 = o.x1 == null ? g.x1 : o.x1, sx = (x1 - x0) / len, free = h - top - low, sy = Math.min(sx * 1.5, free / Math.max(1, hi - lo)), y0 = y + top + (free - (hi - lo) * sy) / 2;
+  const M = { x0, x1, y, h, sx, sy, X: m => x0 + m * sx, Y: m => y0 + (hi - m) * sy };
+  M.at = t => [M.X(atTime(tr.x, tr, t)), M.Y(atTime(tr.y, tr, t))];
+  M.angle = t => { const a = M.at(Math.max(0, t - 0.4)), b = M.at(Math.min(tr.dur, t + 0.4)); return Math.atan2(a[1] - b[1], b[0] - a[0]); };
+  return M;
+}
+function drawTrack(ctx, pal, M, tr, o) {
+  const pts = []; for (let i = 0; i <= tr.n; i++) pts.push([M.X(tr.x[i]), M.Y(tr.y[i])]);
+  const bottom = M.y + M.h, j = o.jump, i0 = j == null ? -1 : clamp(Math.round(j / tr.win), 0, tr.n), i1 = j == null ? -1 : clamp(Math.round((j + FLIGHT) / tr.win), 0, tr.n);
+  if (!o.over) box(ctx, M.x0, M.y, M.x1 - M.x0, M.h, pal.sky);
+  if (!o.line) {
+    ctx.save(); ctx.beginPath(); ctx.rect(M.x0, M.y, M.x1 - M.x0, M.h); ctx.clip(); ctx.beginPath(); ctx.moveTo(pts[0][0], bottom + 2);
+    pts.forEach((p, i) => {
+      if (i > i0 && i < i1) return;
+      ctx.lineTo(p[0], p[1]);
+      if (i === i0) { const q = pts[i1], w = q[0] - p[0], deep = Math.min(bottom - 5, Math.max(p[1], q[1]) + 34); ctx.lineTo(p[0] + w * 0.14, p[1] + (deep - p[1]) * 0.45); ctx.lineTo(p[0] + w * 0.34, deep); ctx.lineTo(p[0] + w * 0.68, deep - 4); ctx.lineTo(p[0] + w * 0.84, q[1] + (deep - q[1]) * 0.5); }
+    });
+    ctx.lineTo(pts[pts.length - 1][0], bottom + 2); ctx.closePath(); ctx.fillStyle = pal.snow; ctx.fill(); ctx.strokeStyle = pal.snowEdge; ctx.lineWidth = 1; ctx.stroke(); ctx.restore();
+  }
+  // the surface, blue where it climbs and orange where it falls; the shape says the same
+  let from = 0;
+  for (let i = 1; i <= tr.n; i++) if (i === tr.n || (tr.deg[i] > 0) !== (tr.deg[from] > 0)) {
+    let a = from, b = i; const colour = tr.deg[from] > 0 ? pal.up : pal.down;
+    const cut = (u, v) => { if (v > u) poly(ctx, pts.slice(u, v + 1), o.line ? pal.muted : colour, o.line ? 1.4 : 3, o.line ? [4, 3] : null); };
+    if (j == null || b <= i0 || a >= i1) cut(a, b); else { cut(a, Math.min(b, i0)); cut(Math.max(a, i1), b); }
+    from = i;
+  }
+  if (!o.over) box(ctx, M.x0, M.y, M.x1 - M.x0, M.h, null, pal.line, 1);
+}
+function flight(M, tr, tj) {            // the path through the air, from the edge of the ravine to the far side
+  const a = M.at(tj), b = M.at(Math.min(tr.dur, tj + FLIGHT)), up = 15 + (b[0] - a[0]) * 0.3;
+  return q => [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q - 4 * up * q * (1 - q)];
+}
+function scaleMark(ctx, pal, M, g) {    // how long and how high things are
+  const long = [200, 100, 50, 20].find(m => m * M.sx < 74) || 20, tall = [50, 20, 10, 5].find(m => m * M.sy < 30) || 5, x = M.x0 + 9, y = M.y + M.h - 9, halo = pal.snow;
+  poly(ctx, [[x, y - tall * M.sy], [x, y], [x + long * M.sx, y]], pal.ink, 1.5);
+  T(ctx, tall + " m up", x + 6, y - Math.max(16, tall * M.sy - 5), { size: 11, color: pal.ink, halo });
+  T(ctx, long + " m along", x + long * M.sx + 6, y - 2, { size: 11, color: pal.ink, halo });
+}
+function rideAt(M, tr, t, tj) {         // the sledge at a moment of the song: place, angle, and whether it is ridden
+  if (tj != null && t > tj && t < tj + FLIGHT) { const f = flight(M, tr, tj), q = (t - tj) / FLIGHT, a = f(Math.max(0, q - 0.05)), b = f(Math.min(1, q + 0.05)), p = f(q); return [p[0], p[1], Math.atan2(a[1] - b[1], b[0] - a[0]), true]; }
+  const p = M.at(t), i = clamp(Math.floor(t / tr.win), 0, tr.n - 1); const edge = tj == null || t > tj ? 99 : M.at(tj)[0] - p[0]; return [p[0], p[1], M.angle(t), tr.deg[i] <= 0 || edge < 32];
+}
+function putSledge(ctx, pal, M, tr, t, tj) { const [x, y, a, r] = rideAt(M, tr, t, tj); sledge(ctx, pal, clamp(x, M.x0 + 13, M.x1 - (r ? 13 : 31)), y - 1.5, a, r); }
+function links(ctx, pal, song, X, y0, M, track, colour, width) {   // from the song's time to the place on the track
+  const bounds = [0, ...song.parts.map(p => p.t1)];
+  bounds.forEach(t => { const p = M.at(t); poly(ctx, [[X(t), y0], [p[0], M.y], [p[0], p[1]]], colour || pal.edge, width || 1); });
+}
+
+// Step 1: the wave, and the notes it is made from.
+function mSong(ctx, pal, D, P, g, y) {
+  const song = D.song, X = timeAxis(g, 0, song.dur), h = g.narrow ? 128 : 138; let y0 = y;
+  if (g.narrow) y0 = rowName(ctx, pal, g, ["The wave"], y, h);
+  y0 += 16; if (!g.narrow) rowName(ctx, pal, g, ["Wave"], y0, h);
+  frame(ctx, pal, song, X, y0, h, true); drawWave(ctx, song, X, y0 + h / 2, h / 2 - 3, 0, song.dur, pal.wave); head(X, 0, song.dur, y0, y0 + h);
+  let y1 = y0 + h + 9;
+  for (let t = 0; t <= song.dur; t += 10) T(ctx, t + " s", X(t), y1, { size: 11, color: pal.muted, align: t ? "center" : "left" });
+  y1 += 13;
+  const lanes = [["Tune", ["lead", "pick"]], ["Chords", ["pad"]], ["Bass", ["bass"]], ["Drums", ["hat", "snare", "kick"]]], lh = g.narrow ? 45 : 50;
+  lanes.forEach(([name, insts], k) => {
+    if (g.narrow) y1 = rowName(ctx, pal, g, [name], y1, lh); else rowName(ctx, pal, g, [name], y1, lh);
+    frame(ctx, pal, song, X, y1, lh, false); head(X, 0, song.dur, y1, y1 + lh);
+    const ns = song.notes.filter(n => insts.includes(n.inst)), lo = minOf(ns.map(n => n.midi)), hi = maxOf(ns.map(n => n.midi));
+    for (const n of ns) {
+      const drum = k === 3, py = drum ? y1 + 9 + insts.indexOf(n.inst) * (lh - 18) / 2 : y1 + lh - 7 - (lh - 14) * (n.midi - lo) / Math.max(1, hi - lo), loud = Math.min(1, n.vel * (n.inst === "pad" ? 2.6 : n.inst === "bass" ? 2 : 1));
+      ctx.globalAlpha = 0.35 + 0.65 * loud; ctx.fillStyle = drum ? pal.ink : pal.accent; ctx.fillRect(X(n.t), py - 1.5, drum ? 1.6 : Math.max(1.6, X(n.t + n.dur) - X(n.t) - 0.8), 3); ctx.globalAlpha = 1;
+    }
+    y1 += lh + (g.narrow ? 3 : 5);
+  });
+}
+// Step 2: one bar of the wave with its windows, and the loudness of the whole song.
+function mLoud(ctx, pal, D, P, g, y) {
+  const song = D.song, N = D.N, t0 = barStart(song, D.bar), t1 = t0 + song.bar, Xc = timeAxis(g, t0, t1), X = timeAxis(g, 0, song.dur), h = g.narrow ? 184 : 196, h2 = g.narrow ? 132 : 122;
+  T(ctx, "Bar " + D.bar + " close up, " + sec(Math.round((t1 - t0) * 10) / 10) + (g.narrow ? "" : " of the " + Math.round(song.dur) + " s"), g.x0, y + 7, { size: 11.5, bold: true, color: pal.ink });
+  T(ctx, g.narrow ? "blue: a window's loudness" : "blue blocks: a window's loudness, up and down from the middle", g.x1, y + 7, { size: 11.5, color: pal.loudInk, align: "right" });
+  y += 18; if (!g.narrow) rowName(ctx, pal, g, ["Wave"], y, h);
+  const cy = y + h / 2, half = h / 2 - 4, k = half / Math.max(0.2, maxOf(N.loud.slice(Math.floor(t0 / N.win), Math.ceil(t1 / N.win)).map(v => v * 1.9)));
+  box(ctx, g.x0, y, g.x1 - g.x0, h, pal.face); ctx.save(); ctx.beginPath(); ctx.rect(g.x0, y, g.x1 - g.x0, h); ctx.clip();
+  drawWave(ctx, song, Xc, cy, k, t0, t1, pal.wave);
+  for (let i = Math.floor(t0 / N.win + 1e-6); i * N.win < t1; i++) { const a = Math.max(g.x0, Xc(i * N.win)), b = Math.min(g.x1, Xc((i + 1) * N.win)), v = N.loud[i] * k; if (b - a > 1) box(ctx, a, cy - v, b - a - 0.6, 2 * v, pal.box, pal.loudInk, 1); }
+  ctx.restore(); box(ctx, g.x0, y, g.x1 - g.x0, h, null, pal.edge, 1); head(Xc, t0, t1, y, y + h);
+  // what is heard there: the loudest note on every half beat
+  const names = { kick: "kick", snare: "snare", hat: "hi-hat", pick: "note", lead: "note", bass: "bass", pad: "chord" };
+  let last = -99, ly = y + h + 10;
+  for (let q = 0; q < 8; q++) {
+    const t = t0 + q * song.beat / 2, m = song.notes.filter(n => Math.abs(n.t - t) < 0.01).sort((a, b) => b.vel * WEIGHT[b.inst] - a.vel * WEIGHT[a.inst])[0]; if (!m) continue;
+    const s = names[m.inst], w = textWidth(ctx, s, 11), x = Math.max(g.x0, Xc(t)); if (x < last + 5) continue;
+    seg(ctx, x + 0.5, y + h, x + 0.5, y + h + 5, pal.edge, 1); T(ctx, s, x + 3, ly, { size: 11, color: pal.muted }); last = x + 3 + w;
+  }
+  const y2 = y + h + (g.narrow ? 72 : 50);
+  poly(ctx, [[g.x0, y + h + 20], [X(t0), y2 - 17]], pal.edge, 1); poly(ctx, [[g.x1, y + h + 20], [X(t1), y2 - 17]], pal.edge, 1);
+  if (g.narrow) T(ctx, "Loudness of all " + N.count + " windows", g.x0, y2 - 26, { size: 11.5, bold: true, color: pal.ink, halo: pal.bg }); else rowName(ctx, pal, g, ["Loudness", "whole song"], y2, h2);
+  frame(ctx, pal, song, X, y2, h2, true); columns(ctx, N.l, N.win, X, scaleY(y2, h2), 0, song.dur, pal.loudInk); box(ctx, X(t0), y2 - 17, X(t1) - X(t0), h2 + 17, null, pal.edge, 1.5); head(X, 0, song.dur, y2, y2 + h2);
+  for (let t = 0; t <= song.dur; t += 10) T(ctx, t + " s", X(t), y2 + h2 + 9, { size: 11, color: pal.muted, align: t ? "center" : "left" });
+}
+// Step 3: loudness and the long average, with a much shorter and a much longer one to compare.
+function mSmooth(ctx, pal, D, P, g, y) {
+  const song = D.song, N = D.N, X = timeAxis(g, 0, song.dur), h = g.narrow ? 190 : 212;
+  if (g.narrow) y = rowName(ctx, pal, g, ["Loudness and its long average (bold)"], y, h);
+  y += 16; if (!g.narrow) rowName(ctx, pal, g, ["Average", "over " + sec(P.avg)], y, h);
+  const Y = scaleY(y, h); frame(ctx, pal, song, X, y, h, true); columns(ctx, N.l, N.win, X, Y, 0, song.dur, pal.loud);
+  poly(ctx, curvePts(N.L, N.win, X, Y, 0, song.dur), pal.ink, 2.6); head(X, 0, song.dur, y, y + h);
+  const t = barStart(song, D.bar), a = Math.max(0, t - P.avg / 2), b = Math.min(song.dur, t + P.avg / 2), i = clamp(Math.floor(t / N.win), 0, N.count - 1), by = y + h + 11;
+  box(ctx, X(a), y, Math.max(2, X(b) - X(a)), h, pal.box); seg(ctx, X(t), Y(N.L[i]), X(t), by, pal.accent, 1.5, [3, 2]); dot(ctx, X(t), Y(N.L[i]), 5, pal.accent, pal.face, 1.5);
+  poly(ctx, [[X(a), by - 5], [X(a), by], [X(b), by], [X(b), by - 5]], pal.accent, 2);
+  const s = "the dot averages this " + (b - a < P.avg - 1e-6 ? "stretch, cut off by the song's end" : sec(P.avg)), w = textWidth(ctx, s, 11.5); T(ctx, s, clamp(X((a + b) / 2), g.x0 + w / 2, g.x1 - w / 2), by + 11, { size: 11.5, color: pal.accent, align: "center" });
+  y = by + 30;
+  const gap = 14, w2 = g.narrow ? g.x1 - g.x0 : (g.x1 - g.x0 - gap) / 2, h2 = g.narrow ? 72 : 108;
+  if (!g.narrow) rowName(ctx, pal, g, ["Compare"], y + 18, h2);
+  D.others.forEach((o, k) => {
+    const xa = g.narrow ? g.x0 : g.x0 + k * (w2 + gap), Xo = timeAxis(g, 0, song.dur, xa, xa + w2);
+    T(ctx, "over " + sec(o.avg), xa, y + 7, { size: 11.5, bold: true, color: pal.ink }); T(ctx, plural(o.turns, "turn") + ", from " + minOf(o.N.L).toFixed(2) + " to " + maxOf(o.N.L).toFixed(2), xa + w2, y + 7, { size: 11.5, color: pal.muted, align: "right" });
+    frame(ctx, pal, song, Xo, y + 17, h2, false); columns(ctx, o.N.l, o.N.win, Xo, scaleY(y + 17, h2), 0, song.dur, pal.loud); poly(ctx, curvePts(o.N.L, o.N.win, Xo, scaleY(y + 17, h2), 0, song.dur), pal.ink, 1.8); head(Xo, 0, song.dur, y + 17, y + 17 + h2);
+    if (g.narrow) y += h2 + 24;
+  });
+}
+// Step 4: the same song at two volumes, on one scale for all songs and on each copy's own scale.
+function mOwn(ctx, pal, D, P, g, y) {
+  const song = D.song, gap = 16, w2 = (g.x1 - g.x0 - gap) / 2, wx = [g.x0, g.x0 + w2 + gap], hw = g.narrow ? 52 : 56, hc = g.narrow ? 146 : 118, ht = g.narrow ? 176 : 143;
+  if (!g.narrow) rowName(ctx, pal, g, ["Wave"], y + 17, hw);
+  ["Copy A, full volume", "Copy B, at " + P.copyv + "%"].forEach((s, k) => { const X = timeAxis(g, 0, song.dur, wx[k], wx[k] + w2); T(ctx, s, wx[k], y + 7, { size: 11.5, bold: true, color: k ? pal.down : pal.up }); frame(ctx, pal, song, X, y + 17, hw, false); drawWave(ctx, song, X, y + 17 + hw / 2, hw / 2 - 2, 0, song.dur, pal.wave, k ? P.copyv / 100 : 1); });
+  y += 17 + hw + 12;
+  const heads = [g.narrow ? "One scale for all" : "One fixed scale for all songs", g.narrow ? "Its loudest window is 1" : "Own scale: its loudest window is 1"];
+  if (!g.narrow) rowName(ctx, pal, g, ["Smooth", "curves"], y + 17, hc);
+  [D.fixed, D.own].forEach((pair, k) => {
+    const X = timeAxis(g, 0, song.dur, wx[k], wx[k] + w2), Y = scaleY(y + 17, hc, 0.8); T(ctx, heads[k], wx[k], y + 7, { size: 11.5, bold: true, color: pal.ink, max: w2 });
+    frame(ctx, pal, song, X, y + 17, hc, false); seg(ctx, X(0), Y(P.mid), X(song.dur), Y(P.mid), pal.muted, 1, [2, 3]); 
+    poly(ctx, curvePts(pair[0].L, pair[0].win, X, Y, 0, song.dur), pal.up, 5); poly(ctx, curvePts(pair[1].L, pair[1].win, X, Y, 0, song.dur), pal.down, 2, [5, 3]);
+    if (!k) { const s = g.narrow ? "level" : "level ground", q = roomFor(ctx, s, 11, X, song.dur, [[pair[0], Y], [pair[1], Y]], [Y(P.mid) - 8, Y(P.mid) + 9]); T(ctx, s, q[0], q[1], { size: 11, color: pal.muted, halo: pal.face }); }
+  });
+  y += 17 + hc + 12;
+  if (!g.narrow) rowName(ctx, pal, g, ["Track", "of each"], y + 17, ht);
+  const all = [...D.fixedTr, ...D.ownTr];
+  [D.fixedTr, D.ownTr].forEach((pair, k) => {
+    T(ctx, g.narrow ? "The tracks" : "The tracks from these curves (next step)", wx[k], y + 7, { size: 11.5, bold: true, color: pal.ink, max: w2 });
+    const M = trackBox(pair[0], g, y + 17, ht, { x0: wx[k], x1: wx[k] + w2, all, top: 12, low: 12 }); box(ctx, M.x0, M.y, w2, ht, pal.sky);
+    pair.forEach((tr, i) => { const pts = []; for (let q = 0; q <= tr.n; q += 2) pts.push([M.X(tr.x[q]), M.Y(tr.y[q])]); poly(ctx, pts, i ? pal.down : pal.up, i ? 2 : 5, i ? [5, 3] : null); });
+    box(ctx, M.x0, M.y, w2, ht, null, pal.line, 1);
+    // name the lines at their ends, or once if they are the same
+    const e = pair.map(tr => [M.X(tr.x[tr.n]), M.Y(tr.y[tr.n])]), same = Math.abs(e[0][1] - e[1][1]) < 14 && Math.abs(e[0][0] - e[1][0]) < 26;
+    if (same) T(ctx, "A and B", Math.min(M.x1 - 6, e[0][0]), clamp(Math.min(...[0, 10, 20, 30, 40, 50, 60].map(d => nearX(M, pair[0], Math.min(M.x1 - 6, e[0][0]) - d))) - 13, M.y + 9, M.y + ht - 9), { size: 11.5, bold: true, color: pal.ink, align: "right", halo: pal.sky });
+    else pair.forEach((tr, i) => T(ctx, i ? "B" : "A", clamp(e[i][0] + 4, M.x0 + 8, M.x1 - 14), clamp(e[i][1] + (e[i][0] > M.x1 - 20 ? -14 : 0), M.y + 9, M.y + ht - 9), { size: 12.5, bold: true, color: i ? pal.down : pal.up, halo: pal.sky }));
+  });
+}
+// The top strip of steps 5, 6, 9 and 10: the song in time, above the track along its way.
+function topStrip(ctx, pal, D, P, g, y, h, o) {
+  const song = D.song, N = D.N, X = timeAxis(g, 0, song.dur), Y = scaleY(y, h, o.top || 1), pts = curvePts(N.L, N.win, X, Y, 0, song.dur);
+  frame(ctx, pal, song, X, y, h, o.names !== false);
+  if (o.sides) sidesOf(ctx, pal, pts, Y(P.mid), X(0), X(song.dur), y, h);
+  if (o.columns) columns(ctx, N.l, N.win, X, Y, 0, song.dur, pal.loud);
+  if (o.sides) seg(ctx, X(0), Y(P.mid), X(song.dur), Y(P.mid), pal.ink, 1, [4, 3]);
+  poly(ctx, pts, pal.ink, 2.2); head(X, 0, song.dur, y, y + h);
+  return { X, Y };
+}
+function roomFor(ctx, s, size, X, dur, curves, rows, bold) {   // the place for a text on one of these rows that keeps farthest from the curves
+  const w = textWidth(ctx, s, size, bold); let best = [X(0) + 5, rows[0]], room = -1;
+  for (const y of rows) for (let x = X(0) + 5; x + w < X(dur) - 4; x += 5) {
+    let free = 24; for (const [N, Y] of curves) for (let q = -6; q <= w + 6; q += 3) free = Math.min(free, Math.abs(Y(N.L[clamp(Math.floor((x + q - X(0)) / (X(dur) - X(0)) * dur / N.win), 0, N.count - 1)]) - y));
+    if (free > room) { room = free; best = [x, y]; }
+  }
+  return best;
+}
+function sideNames(ctx, pal, P, D, g, X, Y, y, h) {   // names for the two sides of the line, where there is room beside the curve
+  const put = (s, colour, yy) => { const q = roomFor(ctx, s, 11.5, X, D.song.dur, [[D.N, Y]], [yy], true); T(ctx, s, q[0], q[1], { size: 11.5, bold: true, color: colour, halo: pal.face }); };
+  if (Y(P.mid) - y > 18) put("louder: down, fast", pal.down, y + 10); if (y + h - Y(P.mid) > 18) put("calmer: up, slow", pal.up, y + h - 10);
+}
+const strongest = tr => { let u = -1, d = -1; for (let i = 0; i < tr.n; i++) { if (tr.deg[i] > 0 && (u < 0 || tr.deg[i] > tr.deg[u])) u = i; if (tr.deg[i] < 0 && (d < 0 || tr.deg[i] < tr.deg[d])) d = i; } return [u, d]; };
+function slopeNotes(ctx, pal, M, tr, g, away) {             // the steepest climb and the steepest fall, named on the track
+  const [u, d] = strongest(tr), at = M.at(away), rects = [[at[0] + 6, at[1] - 4, 42], [at[0] + 6, at[1] - 15, 42]], put = (i, s, colour) => {
+    if (i < 0) return; const t = (i + 0.5) * tr.win, p = M.at(t), w = textWidth(ctx, s, 11.5, true); let best = null;
+    for (const dy of [-30, -44, -58, 20, 34, 48]) for (const dx of [0, 40, -40, 90, -90, 140, -140]) {
+      const x = clamp(p[0] + dx, M.x0 + w / 2 + 4, M.x1 - w / 2 - 4), yy = p[1] + dy; if (yy < M.y + 10 || yy > M.y + M.h - 34) continue;
+      let ok = true; for (let q = 0; q <= 10; q++) { const xx = x - w / 2 + w * q / 10, k = nearX(M, tr, xx); if (Math.abs(k - yy) < 12) ok = false; }
+      if (rects.some(r => Math.abs(r[0] - x) < (r[2] + w) / 2 + 8 && Math.abs(r[1] - yy) < 16)) ok = false;
+      if (ok) { best = [x, yy]; break; }
+      }
+    if (!best) return; rects.push([best[0], best[1], w]);
+    seg(ctx, p[0], p[1] + (best[1] < p[1] ? -4 : 4), clamp(p[0], best[0] - w / 2, best[0] + w / 2), best[1] + (best[1] < p[1] ? 7 : -7), colour, 1); T(ctx, s, best[0], best[1], { size: 11.5, bold: true, color: colour, align: "center", halo: best[1] < p[1] ? pal.sky : pal.snow });
+  };
+  put(u, "up " + degs(tr.deg[u]) + ", " + kmh(tr.v[Math.max(0, u)]), pal.up); put(d, "down " + degs(tr.deg[d]) + ", " + kmh(tr.v[Math.max(0, d)]), pal.down);
+  return rects;
+}
+function nearX(M, tr, px) { let lo = 0, hi = tr.n; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (M.X(tr.x[m]) < px) lo = m; else hi = m; } return M.Y(tr.y[lo]); }
+// Step 5: the curve becomes slope and speed.
+function mSlope(ctx, pal, D, P, g, y) {
+  const h = g.narrow ? 112 : 112, link = g.narrow ? 40 : 40;
+  if (g.narrow) y = rowName(ctx, pal, g, ["The song, in time"], y, h);
+  y += 16; if (!g.narrow) rowName(ctx, pal, g, ["Song", "in time"], y, h);
+  const { X, Y } = topStrip(ctx, pal, D, P, g, y, h, { sides: true, top: 0.8 }); sideNames(ctx, pal, P, D, g, X, Y, y, h);
+  const ty = y + h + link, th = g.h - 9 - ty, M = trackBox(D.tr, g, ty, th, {});
+  drawTrack(ctx, pal, M, D.tr, {}); links(ctx, pal, D.song, X, y + h, M); if (!g.narrow) rowName(ctx, pal, g, ["Track", "in metres"], ty, th); else T(ctx, "The track, along its way", g.x0 + 5, ty + 10, { size: 11.5, bold: true, color: pal.ink, halo: pal.sky });
+  slopeNotes(ctx, pal, M, D.tr, g, barStart(D.song, D.bar)); scaleMark(ctx, pal, M, g);
+  stage.ride = { M, tr: D.tr }; if (!P.riding) putSledge(ctx, pal, M, D.tr, barStart(D.song, D.bar));
+}
+// Step 6: spikes above the curve become mail.
+function mSpikes(ctx, pal, D, P, g, y) {
+  const song = D.song, h = g.narrow ? 126 : 124, link = 36, foot = g.narrow ? 74 : 48;
+  if (g.narrow) y = rowName(ctx, pal, g, ["Loudness, and spikes above the curve"], y, h);
+  y += 16; if (!g.narrow) rowName(ctx, pal, g, ["Song", "in time"], y, h);
+  const { X, Y } = topStrip(ctx, pal, D, P, g, y, h, { columns: true });
+  const ty = y + h + link, th = g.h - 9 - foot - ty, M = trackBox(D.tr, g, ty, th, { low: 30, top: 26 });
+  drawTrack(ctx, pal, M, D.tr, {});
+  for (const q of D.sp) { const p = M.at(q.t); poly(ctx, [[X(q.t), y + h], [p[0], ty], [p[0], p[1] - 7]], pal.spikeSoft, 0.8); seg(ctx, X(q.t), Y(q.base), X(q.t), y + h, pal.spikeSoft, 0.8); }
+  for (const q of D.sp) { dot(ctx, X(q.t), Y(q.l), 2.4, pal.spike); const p = M.at(q.t); dot(ctx, p[0], p[1] - 7, 2.6, pal.spike); stage.rings.push({ t: q.t, x: p[0], y: p[1] - 7 }, { t: q.t, x: X(q.t), y: Y(q.l) }); }
+  if (!g.narrow) rowName(ctx, pal, g, ["Track", plural(D.sp.length, "piece")], ty, th); else T(ctx, "The track, with " + plural(D.sp.length, "piece") + " of mail", g.x1 - 5, ty + 10, { size: 11.5, bold: true, color: pal.ink, halo: pal.sky, align: "right" });
+  scaleMark(ctx, pal, M, g);
+  // the two verses, marked in both strips and compared below
+  D.verses.forEach((v, k) => {
+    const a = X(v.p.t0), b = X(v.p.t1), pa = M.at(v.p.t0), pb = M.at(v.p.t1), c = pal.up; box(ctx, a, y, b - a, h, null, c, 1.8);
+    poly(ctx, [[pa[0] + 1, ty + th - 5], [pa[0] + 1, ty + th], [pb[0] - 1, ty + th], [pb[0] - 1, ty + th - 5]], c, 1.8);
+    const w = g.narrow ? g.x1 - g.x0 : (g.x1 - g.x0 - 14) / 2, bx = g.narrow ? g.x0 : g.x0 + k * (w + 14), by = ty + th + 10 + (g.narrow ? k * 33 : 0), bh = g.narrow ? 29 : 34;
+    box(ctx, bx, by, w, bh, pal.face, c, 1.8, 5);
+    const long = v.p.name + (v.picked ? ", picked notes" : ", held chords"); T(ctx, textWidth(ctx, long, 11.5, true) < w * 0.45 ? long : v.p.name + (v.picked ? ", picked" : ", held"), bx + 8, by + bh / 2, { size: 11.5, bold: true, color: pal.ink, max: w * 0.45 }); T(ctx, Math.abs(v.deg) < 0.5 ? "level" : (v.deg > 0 ? "up " : "down ") + degs(v.deg), bx + w * 0.66, by + bh / 2, { size: 12, color: v.deg >= 0 ? pal.up : pal.down, bold: true, align: "right" });
+    dot(ctx, bx + w * 0.66 + 16, by + bh / 2, 2.8, pal.spike); T(ctx, plural(v.n, "piece"), bx + w * 0.66 + 25, by + bh / 2, { size: 12, bold: true, color: pal.spike });
+  });
+  stage.ride = { M, tr: D.tr }; if (!P.riding) putSledge(ctx, pal, M, D.tr, barStart(song, D.bar));
+}
+// Step 7: two bars close up, with the borders between the three kinds, and who made what.
+function mKinds(ctx, pal, D, P, g, y) {
+  const song = D.song, N = D.N, t0 = barStart(song, D.bar), t1 = t0 + CLOSE * song.bar, X = timeAxis(g, t0, t1, null, g.narrow ? g.x1 - 54 : g.x1 - 62), xr = X(t1), h = g.narrow ? 236 : 202, ht = g.narrow ? 84 : 70;
+  T(ctx, "Bars " + D.bar + " and " + (D.bar + 1) + (g.narrow ? ". Purple: spikes above the curve" : " close up: loudness, the smooth curve, and how far each spike stands above it"), g.x0, y + 7, { size: 11.5, bold: true, color: pal.ink });
+  y += 18; if (!g.narrow) rowName(ctx, pal, g, ["Song", "in time"], y, h);
+  const inside = D.sp.filter(q => q.t >= t0 && q.t < t1), i0 = Math.floor(t0 / N.win), i1 = Math.min(N.count, Math.ceil(t1 / N.win)), top = Math.min(1.02, Math.max(maxOf(N.l.slice(i0, i1)), maxOf(N.L.slice(i0, i1)) + 0.36)), Y = scaleY(y + 8, h - 8, top);
+  box(ctx, g.x0, y, xr - g.x0, h, pal.face); const cur = d => curvePts(N.L.map(v => Math.min(v + d, top)), N.win, X, Y, t0, t1);
+  const band = (lo, hi, colour) => { const a = cur(lo), b = hi == null ? [[xr, y], [g.x0, y]] : cur(hi).reverse(); ctx.beginPath(); [...a, ...b].forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); ctx.fillStyle = colour; ctx.fill(); };
+  band(KINDS[1].from, KINDS[2].from, pal.shade); columns(ctx, N.l, N.win, X, Y, t0, t1, pal.loud);
+  poly(ctx, cur(KINDS[1].from), pal.edge, 1.2, [5, 3]); poly(ctx, cur(KINDS[2].from), pal.edge, 1.2, [5, 3]); poly(ctx, cur(0), pal.ink, 2.4);
+  box(ctx, g.x0, y, xr - g.x0, h, null, pal.edge, 1); head(X, t0, t1, y, y + h);
+  const end = N.L[clamp(i1 - 1, 0, N.count - 1)], names = [[0.075, 0], [0.225, 1], [Math.min(0.39, (top - end + 0.3) / 2), 2]];
+  { let low = Math.min(y + h - 7, Y(end) + 9); T(ctx, "curve", xr + 6, low, { size: 11.5, color: pal.muted }); names.forEach(([d, k]) => { low = Math.min(low - 14, Y(Math.min(top, end + d))); T(ctx, KINDS[k].name, xr + 6, low, { size: 11.5, color: pal.ink }); }); }
+  const ty = y + h + (g.narrow ? 42 : 27), tr = D.tr, ya = atTime(tr.y, tr, t0), all = []; for (let q = 0; q <= 40; q++) all.push(atTime(tr.y, tr, t0 + (t1 - t0) * q / 40)); const hi = maxOf(all), lo = minOf(all), k = Math.min(1.4, (ht - 34) / Math.max(1, hi - lo)), YT = t => ty + 26 + (hi - atTime(tr.y, tr, t)) * k;
+  // who made it: under each spike, on two rows if they would touch
+  const ends = [-99, -99]; for (const q of inside) { const s = MAKERS[q.maker][1], w = textWidth(ctx, s, 11), x = clamp(X(q.t), g.x0 + w / 2, g.x1 - w / 2); let r = 0, sx = 0; if (x - w / 2 < ends[0] + 4) { sx = ends[0] + 4 - (x - w / 2); if (sx > 7) { sx = 0; r = 1; } } if (r && (!g.narrow || x - w / 2 < ends[1] + 4)) continue; ends[r] = x + sx + w / 2; T(ctx, s, x + sx, y + h + 9 + r * 13, { size: 11, color: pal.muted, align: "center" }); }
+  box(ctx, g.x0, ty, xr - g.x0, ht, pal.sky); ctx.beginPath(); ctx.moveTo(g.x0, ty + ht); const line = []; for (let q = 0; q <= 60; q++) { const t = t0 + (t1 - t0) * q / 60; line.push([X(t), YT(t)]); } line.forEach(p => ctx.lineTo(p[0], p[1])); ctx.lineTo(xr, ty + ht); ctx.closePath(); ctx.fillStyle = pal.snow; ctx.fill(); poly(ctx, line, ya > atTime(tr.y, tr, t1) ? pal.down : pal.up, 3); box(ctx, g.x0, ty, xr - g.x0, ht, null, pal.line, 1);
+  if (!g.narrow) rowName(ctx, pal, g, ["Track", "in time"], ty, ht);
+  head(X, t0, t1, ty, ty + ht);
+  for (const q of inside) { const x = X(q.t); poly(ctx, [[x, Y(q.base)], [x, Y(q.l)]], pal.spike, 2.6); dot(ctx, x, Y(q.l), 3.2, pal.spike); const my = YT(q.t) - [6, 7.5, 9.5][q.kind]; const mx = clamp(x, g.x0 + 9, xr - 9); mail(ctx, pal, q.kind, mx, my, g.narrow ? 0.95 : 1.15); stage.rings.push({ t: q.t, x: mx, y: my, r: 12 }, { t: q.t, x, y: Y(q.l), r: 7 }); }
+  // the table of the whole song
+  let yy = ty + ht + (g.narrow ? 10 : 12); const lab = g.narrow ? 84 : 118, cw = (g.x1 - g.x0 - lab) / MAKERS.length, rh = 17;
+  T(ctx, g.narrow ? "All spikes" : "In the whole song", g.x0, yy + 7, { size: 11.5, bold: true, color: pal.ink }); MAKERS.forEach((m, i) => T(ctx, m[1], g.x0 + lab + cw * (i + 1) - 6, yy + 7, { size: 11.5, color: pal.muted, align: "right" })); yy += 17;
+  D.table.forEach((row, r) => {
+    const kd = 2 - r; if (r % 2 === 0) box(ctx, g.x0, yy, g.x1 - g.x0, rh, pal.shade); mail(ctx, pal, kd, g.x0 + 12, yy + rh / 2, 0.95); T(ctx, KINDS[kd].many, g.x0 + 27, yy + rh / 2 + 0.5, { size: 11.5, color: pal.ink });
+    const most = maxOf(row); row.forEach((v, i) => T(ctx, String(v), g.x0 + lab + cw * (i + 1) - 6, yy + rh / 2 + 0.5, { size: 12, bold: v > 0 && v === most, color: v ? pal.ink : pal.muted, align: "right" })); yy += rh;
+  });
+}
+// Step 8: the same mail at the spikes and at random, against the hits.
+function mRandom(ctx, pal, D, P, g, y) {
+  const song = D.song, t0 = barStart(song, D.bar), t1 = t0 + CLOSE * song.bar, X = timeAxis(g, t0, t1), Xa = timeAxis(g, 0, song.dur), sets = [D.sp.map(q => q.t), D.rnd], h = g.narrow ? 92 : 78, hs = song.sharp.filter((t, i, a) => t >= t0 - 1e-6 && t < t1 - 1e-6 && a.indexOf(t) === i);
+  T(ctx, g.narrow ? "Bars " + D.bar + " and " + (D.bar + 1) + ". Green: on a hit" : "Bars " + D.bar + " and " + (D.bar + 1) + " close up. A green band is " + NEAR + " s around a drum hit or a picked note.", g.x0, y + 7, { size: 11.5, bold: true, color: pal.ink });
+  y += 18; if (!g.narrow) rowName(ctx, pal, g, ["Hits"], y, 24);
+  const names = ["At the spikes", "At random"], y0 = y; let yy = y + 24;
+  const rows = names.map((n, k) => { if (g.narrow) yy += 17; const r = yy + (k && !g.narrow ? 6 : 0); yy = r + h; return r; });
+  hs.forEach(t => { const x = X(t); for (const r of rows) box(ctx, Math.max(g.x0, X(t - NEAR)), r, Math.min(g.x1, X(t + NEAR)) - Math.max(g.x0, X(t - NEAR)), h, pal.goodBg); poly(ctx, [[x, y0 + 9], [x, y0 + 24]], pal.good, 2); dot(ctx, x, y0 + 7, 3, pal.good); });
+  rows.forEach((r, k) => {
+    if (g.narrow) T(ctx, names[k], g.x0, r - 8, { size: 11.5, bold: true, color: pal.ink, halo: pal.bg }); else rowName(ctx, pal, g, k ? ["Mail", "at random"] : ["Mail", "at spikes"], r, h);
+    box(ctx, g.x0, r, g.x1 - g.x0, h, null, (k === 1) === (P.place === "random") ? pal.accent : pal.edge, (k === 1) === (P.place === "random") ? 2.2 : 1);
+    const seen = []; sets[k].forEach(t => { if (t < t0 || t >= t1) return; const x = clamp(X(t), g.x0 + 8, g.x1 - 8), on = onHit(song, t), up = seen.some(q => Math.abs(q[0] - x) < 14 && !q[1]), my = r + h / 2 + (up ? 12 : -8); seen.push([x, up]); mail(ctx, pal, 1, x, my, 1); if (!on) cross(ctx, x, my, 6, pal.bad, 2.2); if ((k === 1) === (P.place === "random")) stage.rings.push({ t, x, y: my, r: 12 }); });
+    head(X, t0, t1, r, r + h);
+  });
+  T(ctx, "letter: on a hit", g.x0 + 18, yy + 12, { size: 11.5, color: pal.ink }); mail(ctx, pal, 1, g.x0 + 8, yy + 12, 0.9);
+  const kx = g.x0 + (g.narrow ? 150 : 170); mail(ctx, pal, 1, kx, yy + 12, 0.9); cross(ctx, kx, yy + 12, 5.5, pal.bad, 2); T(ctx, "crossed out: on no hit", kx + 12, yy + 12, { size: 11.5, color: pal.ink });
+  yy += g.narrow ? 32 : 34;
+  T(ctx, "The whole song", g.x0, yy + 7, { size: 11.5, bold: true, color: pal.ink }); yy += g.narrow ? 20 : 33; const n = D.sp.length, hr = g.narrow ? 32 : 36;
+  sets.forEach((set, k) => {
+    if (g.narrow) { T(ctx, names[k] + ": " + (n ? D.on[k] + " of " + n + " on a hit (" + pct(D.on[k] / n) + ")" : "no mail"), g.x0, yy + 7 + (k ? 0 : -1), { size: 11.5, color: pal.ink, bold: true }); yy += k ? 16 : 30; }
+    else rowName(ctx, pal, g, [k ? "Random" : "Spikes"], yy, hr);
+    const xe = g.narrow ? g.x1 : g.x1 - 176, Xk = timeAxis(g, 0, song.dur, g.x0, xe); frame(ctx, pal, song, Xk, yy, hr, !k); head(Xk, 0, song.dur, yy, yy + hr);
+    set.forEach(t => { const on = onHit(song, t); seg(ctx, Xk(t), yy + (on ? 3 : hr / 2), Xk(t), yy + hr - 3, on ? pal.good : pal.bad, 1.6); });
+    if (!g.narrow) { const share = n ? D.on[k] / n : 0, bx = xe + 10; box(ctx, bx, yy + 5, 56, hr - 10, pal.shade, pal.line, 1, 3); if (share) box(ctx, bx, yy + 5, 56 * share, hr - 10, pal.good, null, 0, 3); T(ctx, n ? D.on[k] + " of " + n + ", " + pct(share) : "no mail", bx + 64, yy + hr / 2, { size: 12, bold: true, color: pal.ink }); }
+    yy += hr + (g.narrow ? 8 : 9);
+  });
+  if (!g.narrow) T(ctx, "Long green lines: on a hit. Short red lines: on no hit.", g.x0, yy + 6, { size: 11.5, color: pal.muted });
+}
+// Step 9: the steady song, and the switch.
+function mSteady(ctx, pal, D, P, g, y) {
+  const song = D.song, N = D.N, hw = g.narrow ? 44 : 42, h = g.narrow ? 100 : 82;
+  const X = timeAxis(g, 0, song.dur); if (g.narrow) y = rowName(ctx, pal, g, ["A song that stays calm: its wave"], y, hw); else rowName(ctx, pal, g, ["Wave"], y, hw);
+  frame(ctx, pal, song, X, y, hw, false); drawWave(ctx, song, X, y + hw / 2, hw / 2 - 2, 0, song.dur, pal.wave); head(X, 0, song.dur, y, y + hw); y += hw + (g.narrow ? 5 : 8);
+  if (g.narrow) y = rowName(ctx, pal, g, ["Its smooth curve, below level ground"].map(s => (maxOf(N.L) <= P.mid ? s : "Its smooth curve, and level ground")), y, h); else rowName(ctx, pal, g, ["Song", "in time"], y, h);
+  const st = topStrip(ctx, pal, D, P, g, y, h, { sides: true, names: false, top: Math.max(0.55, P.mid + 0.13) }); const q = roomFor(ctx, "level ground", 11.5, X, song.dur, [[N, st.Y]], [st.Y(P.mid) - 8, st.Y(P.mid) + 9]); T(ctx, "level ground", q[0], q[1], { size: 11.5, color: pal.ink, halo: pal.face });
+  const ty = y + h + 34, th = g.h - 9 - ty, all = [D.tr, D.steepTr], tr = P.steep ? D.steepTr : D.tr, other = P.steep ? D.tr : D.steepTr, M = trackBox(tr, g, ty, th, { all, top: 58, low: 30 });
+  drawTrack(ctx, pal, M, tr, {}); links(ctx, pal, song, X, y + h, M); const Mo = { ...M }; drawTrack(ctx, pal, Mo, other, { line: true, over: true });
+  if (!g.narrow) rowName(ctx, pal, g, ["Track", P.steep ? "Steep on" : "Steep off"], ty, th);
+  const key = (s, dashed, yy) => { if (dashed) seg(ctx, M.x0 + 9, yy, M.x0 + 35, yy, pal.muted, 1.4, [4, 3]); else seg(ctx, M.x0 + 9, yy, M.x0 + 35, yy, tr.up >= tr.down ? pal.up : pal.down, 3); T(ctx, s, M.x0 + 41, yy, { size: 11.5, bold: !dashed, color: dashed ? pal.muted : pal.ink, halo: pal.sky }); };
+  key((P.steep ? "Steep on: " : "Steep off: ") + way(tr), false, ty + 11); key((P.steep ? "Steep off: " : "Steep on: ") + way(other), true, ty + 27);
+  scaleMark(ctx, pal, M, g); stage.ride = { M, tr }; if (!P.riding) putSledge(ctx, pal, M, tr, barStart(song, D.bar));
+}
+// Step 10: the one big jump.
+function mJump(ctx, pal, D, P, g, y) {
+  const song = D.song, h = g.narrow ? 112 : 104, link = 32, foot = g.narrow ? 72 : 62;
+  if (g.narrow) y = rowName(ctx, pal, g, ["Loudness " + SPAN + " s before and after the jump"], y, h);
+  y += 16; if (!g.narrow) rowName(ctx, pal, g, ["Song", "in time"], y, h);
+  const { X, Y } = topStrip(ctx, pal, D, P, g, y, h, { columns: true }), tj = D.tj, a = Math.max(0, tj - SPAN), b = Math.min(song.dur, tj + SPAN);
+  [[a, tj, D.before], [tj, b, D.after]].forEach(([p, q, v], k) => { box(ctx, X(p), Y(v), X(q) - X(p), Y(0) - Y(v), pal.box, pal.accent, 1.8); const s = v.toFixed(2); const w = textWidth(ctx, s, 11.5, true), right = k ? X(q) + 4 + w < X(song.dur) : X(p) - 4 - w < X(0); T(ctx, s, k ? X(q) + (right ? 4 : -4) : X(p) + (right ? 4 : -4), clamp(Y(v) - (right === !k ? 9 : 0), y + 9, y + h - 9), { size: 11.5, bold: true, color: pal.accent, align: right ? "left" : "right", halo: pal.face }); });
+  const ty = y + h + link, th = g.h - 9 - foot - ty, M = trackBox(D.tr, g, ty, th, { top: 44, low: 38 }); drawTrack(ctx, pal, M, D.tr, { jump: tj });
+  const f = flight(M, D.tr, tj), arc = []; for (let q = 0; q <= 24; q++) arc.push(f(q / 24)); poly(ctx, arc, pal.ink, 1.6, [3, 3]);
+  const e = M.at(tj); poly(ctx, [[X(tj), y + h], [e[0], ty], [e[0], e[1] - 3]], pal.accent, 1.6); scaleMark(ctx, pal, M, g);
+  if (!g.narrow) rowName(ctx, pal, g, ["Track", "in metres"], ty, th);
+  const c = f(0.5), s = "flies " + metres(D.fly(tj)), w = textWidth(ctx, s, 11.5, true), right = c[0] + 34 + w < M.x1; T(ctx, s, right ? c[0] + 30 : c[0] - 30, Math.max(ty + 12, c[1] - 16), { size: 11.5, bold: true, color: pal.ink, align: right ? "left" : "right", halo: pal.sky });
+  stage.ride = { M, tr: D.tr, tj }; if (!P.riding) putSledge(ctx, pal, M, D.tr, tj + FLIGHT * 0.45, tj);
+  // the biggest moment against forty random places
+  let by = ty + th + (g.narrow ? 10 : 12); T(ctx, g.narrow ? "Dots: " + RIDES + " random places. Flag: biggest moment" : "Dots: " + RIDES + " random places for the jump. Flag: the biggest moment, by this page's rule.", g.x0, by + 6, { size: 11.5, color: pal.ink }); by += 17; const bh = foot - (g.narrow ? 32 : 30);
+  frame(ctx, pal, song, X, by, bh, false); D.places.forEach((t, k) => dot(ctx, X(t), by + bh - 6 - (k % 3) * (bh - 13) / 2, k + 1 === P.ride && P.jump === "random" ? 4.2 : 2.6, k + 1 === P.ride && P.jump === "random" ? pal.accent : pal.muted));
+  const fx = X(D.rises.t), on = P.jump === "big"; seg(ctx, fx, by - 2, fx, by + bh, on ? pal.accent : pal.ink, 2); ctx.beginPath(); ctx.moveTo(fx, by - 2); ctx.lineTo(fx + 11, by + 3); ctx.lineTo(fx, by + 8); ctx.closePath(); ctx.fillStyle = on ? pal.accent : pal.ink; ctx.fill(); head(X, 0, song.dur, by, by + bh);
+}
+
+const MAIN = [mSong, mLoud, mSmooth, mOwn, mSlope, mSpikes, mKinds, mRandom, mSteady, mJump];
+function draw(canvas, P, o) {
+  const t1 = performance.now(), pal = palette(), g = { ...(o.narrow ? SIZES.narrow : SIZES.wide), narrow: !!o.narrow }, D = o.D || derive(P), ctx = canvas.getContext("2d");
+  canvas.width = g.w; canvas.height = g.h; stage = { heads: [], ride: null, rings: [], pal, g };
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, g.w, g.h);
+  T(ctx, "Song “" + P.seed + "”", 10, 13, { size: 12, bold: true, color: pal.ink, max: g.w * 0.42 }); const w = Math.min(g.w * 0.42, textWidth(ctx, "Song “" + P.seed + "”", 12, true));
+  T(ctx, "· " + D.song.key + ", " + D.song.bpm + " beats a minute" + (g.narrow ? "" : ", " + D.song.bars + " bars, " + Math.round(D.song.dur) + " s"), 16 + w, 13, { size: 11.5, color: pal.muted, max: g.w - w - (g.narrow ? 26 : 110) });
+  if (!g.narrow) T(ctx, "step " + (P.step + 1) + " of " + STEPS.length, g.w - 12, 13, { size: 12, color: pal.muted, align: "right" });
+  MAIN[P.step](ctx, pal, D, { ...P, riding: o.riding }, g, 26);
+  return { D, ms: performance.now() - t1 };
+}
+function drawMini(canvas, seed) {
+  const pal = palette(), song = makeSong(seed, "main"), N = normalise(analyse(song.energy, { win: state.win / 1000, avg: state.avg })), tr = trackOf(N, song.dur, state.mid, 0), n = spikesOf(N, state.thr).length;
+  canvas.width = 300; canvas.height = 96; const ctx = canvas.getContext("2d"), M = trackBox(tr, { x0: 0, x1: 300 }, 0, 96, { top: 10, low: 10 }); drawTrack(ctx, pal, M, tr, {});
+  return n;
+}
+
+// ---------------------------------------------------------------------------
+// Sound and playback: only when the reader presses Play. The samples that the analysis has read are played, with a small
+// bell for the mail in steps 6 to 8. Playing changes nothing in the address. Without sound the same ride runs in silence.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+const MASTER = 0.55, PLAY = "▶ Play", STOP = "■ Stop", ROUNDS = 6;
+const volume = () => MASTER * Math.pow(state.vol / 100, 1.5);
+let actx = null, playing = null, current = null, playKey = "";
+function bell(root, kind) {              // a short bell in the song's key: a parcel lowest and loudest, a postcard highest and softest
+  const f = hertz(72 + root + [19, 12, 7][kind]), n = Math.round(0.3 * SR), out = new Float32Array(n), v = [0.13, 0.17, 0.23][kind];
+  for (let i = 0; i < n; i++) { const t = i / SR; out[i] = v * Math.min(1, t / 0.002) * Math.min(1, (n - i) / 400) * (Math.sin(2 * Math.PI * f * t) * Math.exp(-t / 0.07) + 0.4 * Math.sin(2 * Math.PI * f * 2.76 * t) * Math.exp(-t / 0.025)); }
+  return out;
+}
+function planOf(D, P) {                  // which stretch of the song is played, how often, and which mail rings
+  const s = P.step, dur = D.song.dur, one = barStart(D.song, D.bar);
+  if (s === S.OWN) return null;
+  if (s === S.LOUD) return { t0: one, t1: one + D.song.bar, loop: true, bells: [] };
+  if (s === S.KINDS || s === S.RANDOM) return { t0: one, t1: Math.min(dur, one + CLOSE * D.song.bar), loop: true, bells: s === S.RANDOM && P.place === "random" ? D.rnd.map(t => [t, 1]) : D.sp.map(q => [q.t, s === S.KINDS ? q.kind : 1]) };
+  if (s === S.JUMP) return { t0: Math.max(0, D.tj - 6), t1: Math.min(dur, D.tj + 8), loop: false, bells: [] };
+  return { t0: 0, t1: dur, loop: false, bells: s === S.SPIKES ? D.sp.map(q => [q.t, 1]) : [] };
+}
+function soundOf(D, plan) {
+  const a = Math.round(plan.t0 * SR), n = Math.min(D.song.samples.length, Math.round(plan.t1 * SR)) - a, out = D.song.samples.slice(a, a + n), kinds = [0, 1, 2].map(k => bell(D.song.root, k));
+  for (const [t, k] of plan.bells) { const at = Math.round((t - plan.t0) * SR); if (at < 0 || at >= n) continue; const b = kinds[k]; for (let i = 0; i < b.length && at + i < n; i++) out[at + i] += b[i]; }
+  const soft = Math.round(0.008 * SR); for (let i = 0; i < soft; i++) { out[i] *= i / soft; out[n - 1 - i] *= i / soft; }
+  return out;
+}
+function stopPlaying(redraw) {
+  if (!playing) return;
+  const me = playing; playing = null;
+  cancelAnimationFrame(me.raf); try { me.src.stop(); me.out.disconnect(); } catch (e) { /* no sound was running */ }
+  $("over").hidden = true; $("play").textContent = PLAY; $("play").setAttribute("aria-pressed", "false");
+  if (redraw && current) draw(view, state, { narrow: state.narrow, D: current.D });          // the sledge goes back to where the still picture has it
+}
+// The picture over the picture: a line where the song is, the sledge on its way, and a ring around mail that is picked up now.
+function light(t) {
+  const over = $("over"), { heads, ride, rings, pal, g } = stage, ctx = over.getContext("2d");
+  if (over.width !== view.width || over.height !== view.height) { over.width = view.width; over.height = view.height; }
+  over.style.left = view.offsetLeft + view.clientLeft + "px"; over.style.top = view.offsetTop + view.clientTop + "px"; over.style.width = view.clientWidth + "px"; over.style.height = view.clientHeight + "px";
+  ctx.clearRect(0, 0, over.width, over.height);
+  for (const h of heads) if (t >= h.t0 && t <= h.t1) { const x = h.x0 + (h.x1 - h.x0) * (t - h.t0) / (h.t1 - h.t0); seg(ctx, x, h.y0, x, h.y1, pal.bg, 5); seg(ctx, x, h.y0 - 2, x, h.y1 + 2, pal.accent, 2); }
+  for (const q of rings) { const ago = t - q.t; if (ago > -0.03 && ago < 0.25) dot(ctx, q.x, q.y, (q.r || 6) + 10 * Math.max(0, ago), null, pal.accent, 2.5); }
+  if (ride) { const { M, tr, tj } = ride, x = rideAt(M, tr, t, tj)[0]; seg(ctx, x, M.y, x, M.y + M.h, pal.accent, 1, [2, 3]); putSledge(ctx, pal, M, tr, t, tj); }
+}
+function startPlaying(from) {
+  stopPlaying(false);
+  const { D, plan } = current; if (!plan) return;
+  const start = from == null ? plan.t0 : clamp(from, plan.t0, plan.t1 - 0.05), len = plan.t1 - plan.t0, me = playing = { plan, raf: 0, src: null, out: null, clock: "own", t0: 0 };
+  const own = () => performance.now() / 1000; let lastAudio = -1, stuck = own();
+  draw(view, state, { narrow: state.narrow, D, riding: true });
+  try {                                  // with sound, the audio clock leads; without it, the page's own clock does
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) throw new Error("no audio");
+    actx = actx || new AC(); if (actx.state === "suspended") actx.resume();
+    const data = soundOf(D, plan), buf = actx.createBuffer(1, data.length, SR); buf.getChannelData(0).set(data);
+    me.src = actx.createBufferSource(); me.src.buffer = buf; me.src.loop = plan.loop; me.out = actx.createGain(); me.out.gain.value = volume(); me.src.connect(me.out); me.out.connect(actx.destination);
+    me.t0 = actx.currentTime + 0.06; me.src.start(me.t0, start - plan.t0); me.clock = "audio";
+  } catch (e) { me.t0 = own(); }
+  $("play").textContent = STOP; $("play").setAttribute("aria-pressed", "true"); $("over").hidden = false;
+  const tick = () => {
+    if (playing !== me) return;
+    if (me.clock === "audio") {          // an audio clock that doesn't move would freeze the ride, so then the page's clock takes over
+      const now = actx.currentTime; if (now !== lastAudio) { lastAudio = now; stuck = own(); } else if (own() - stuck > 0.6) { me.t0 = own() - Math.max(0, now - me.t0); me.clock = "own"; }
+    }
+    const run = Math.max(0, (me.clock === "audio" ? actx.currentTime : own()) - me.t0) + start - plan.t0;
+    if (run >= len * (plan.loop ? ROUNDS : 1)) { stopPlaying(true); return; }
+    light(plan.t0 + run % len); me.raf = requestAnimationFrame(tick);
+  };
+  tick();
+}
+function seek(e) {                       // while it plays, a click in the picture jumps there
+  if (!playing) return;
+  const r = view.getBoundingClientRect(), x = (e.clientX - r.left) * view.width / r.width, y = (e.clientY - r.top) * view.height / r.height, h = stage.heads.find(q => y >= q.y0 && y <= q.y1 && x >= q.x0 && x <= q.x1), q = stage.ride;
+  if (h) startPlaying(h.t0 + (h.t1 - h.t0) * (x - h.x0) / (h.x1 - h.x0));
+  else if (q && y >= q.M.y && y <= q.M.y + q.M.h) { let a = 0, b = q.tr.dur; while (b - a > 0.02) { const m = (a + b) / 2; if (q.M.at(m)[0] < x) a = m; else b = m; } startPlaying(a); }
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend and inside
+// ---------------------------------------------------------------------------
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 64; c.height = 40; c.style.width = "32px"; c.style.height = "20px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2);
+  draw_(ctx, pal);
+  li.append(c, el("span", text));
+  return li;
+}
+function renderSide(D) {
+  const box_ = $("side"), s = state.step, P = state, song = D.song, N = D.N;
+  box_.textContent = ""; box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend"), add = (fn, text) => lg.append(legendItem(fn, text)), wave = add.bind(null, (ctx, pal) => { for (let i = 0; i < 26; i++) { const h = 3 + 6 * Math.abs(Math.sin(i * 0.9)); ctx.fillStyle = pal.wave; ctx.fillRect(3 + i, 10 - h, 1, 2 * h); } });
+  const cols = c => (ctx, pal) => { ctx.fillStyle = pal[c]; [5, 9, 14, 8, 12, 6].forEach((h, i) => ctx.fillRect(4 + i * 4, 18 - h, 3, h)); }, bold = text => add((ctx, pal) => poly(ctx, [[2, 14], [11, 6], [20, 9], [30, 5]], pal.ink, 2.4), text);
+  const track = () => { add((ctx, pal) => { box(ctx, 1, 1, 30, 18, pal.sky); poly(ctx, [[2, 15], [30, 7]], pal.up, 3); }, "Track that climbs"); add((ctx, pal) => { box(ctx, 1, 1, 30, 18, pal.sky); poly(ctx, [[2, 5], [30, 15]], pal.down, 3); }, "Track that falls"); };
+  const same = () => add((ctx, pal) => poly(ctx, [[8, 1], [8, 6], [22, 13], [22, 19]], pal.edge, 1.2), "The same moment, in the song and on the track");
+  if (s === S.SONG) { wave("The wave of the song"); add((ctx, pal) => { ctx.fillStyle = pal.accent; ctx.fillRect(4, 5, 10, 3); ctx.globalAlpha = 0.45; ctx.fillRect(17, 12, 11, 3); }, "A note; darker is louder"); add((ctx, pal) => { ctx.fillStyle = pal.ink; [5, 12, 19, 26].forEach(x => ctx.fillRect(x, 9, 1.6, 3)); }, "Drums: hi-hat, snare and kick, from top to bottom"); }
+  if (s === S.LOUD) { wave("The wave"); add((ctx, pal) => box(ctx, 9, 3, 13, 14, pal.box, pal.loudInk), "One window; its height is its loudness, up and down"); add(cols("loudInk"), "Loudness of every window"); }
+  if (s === S.SMOOTH) { add(cols("loud"), "Loudness of the windows"); bold("The long average"); add((ctx, pal) => { box(ctx, 4, 1, 24, 15, pal.box); poly(ctx, [[4, 14], [4, 18], [28, 18], [28, 14]], pal.accent, 2); dot(ctx, 16, 8, 3.5, pal.accent); }, "The stretch that one point averages"); }
+  if (s === S.OWN) { wave("The wave of a copy"); add((ctx, pal) => poly(ctx, [[2, 14], [16, 5], [30, 9]], pal.up, 5), "Copy A"); add((ctx, pal) => poly(ctx, [[2, 14], [16, 5], [30, 9]], pal.down, 2, [5, 3]), "Copy B"); add((ctx, pal) => seg(ctx, 2, 10, 30, 10, pal.muted, 1, [2, 3]), "Level ground: above it, the track falls"); }
+  if (s === S.SLOPE || s === S.STEADY) { bold("The smooth curve"); add((ctx, pal) => seg(ctx, 2, 10, 30, 10, pal.ink, 1, [4, 3]), "Loudness of level ground"); track(); same(); }
+  if (s === S.STEADY) add((ctx, pal) => seg(ctx, 2, 10, 30, 10, pal.muted, 1.4, [4, 3]), P.steep ? "The track with Steep off" : "The track with Steep on");
+  if (s === S.SPIKES) { add(cols("loud"), "Loudness of the windows"); bold("The smooth curve"); add((ctx, pal) => { seg(ctx, 16, 4, 16, 19, pal.spikeSoft, 1); dot(ctx, 16, 5, 3, pal.spike); }, "A spike above, its mail below, and the line between them"); track(); add((ctx, pal) => box(ctx, 4, 3, 24, 14, null, pal.up, 1.8), "The two verses"); }
+  if (s === S.KINDS) { add(cols("loud"), "Loudness of the windows"); bold("The smooth curve"); add((ctx, pal) => { poly(ctx, [[16, 18], [16, 5]], pal.spike, 2.6); dot(ctx, 16, 5, 3.2, pal.spike); }, "A spike: its height above the curve"); add((ctx, pal) => poly(ctx, [[2, 10], [30, 8]], pal.edge, 1.2, [5, 3]), "Borders between the kinds"); }
+  if (s === S.KINDS || s === S.RANDOM) KINDS.forEach((k, i) => { if (s === S.KINDS || i === 1) add((ctx, pal) => mail(ctx, pal, i, 16, 10, 1.1), s === S.KINDS ? "A " + k.name : "Mail on a hit"); });
+  if (s === S.RANDOM) { add((ctx, pal) => { mail(ctx, pal, 1, 16, 10, 1.1); cross(ctx, 16, 10, 6, pal.bad, 2.2); }, "Mail on no hit"); add((ctx, pal) => { box(ctx, 11, 2, 10, 16, pal.goodBg); seg(ctx, 16, 6, 16, 14, pal.good, 2); dot(ctx, 16, 5, 3, pal.good); }, "A hit, and the time around it that counts"); }
+  if (s === S.JUMP) { add(cols("loud"), "Loudness of the windows"); bold("The smooth curve"); add((ctx, pal) => { box(ctx, 3, 12, 12, 6, pal.box, pal.accent, 1.6); box(ctx, 15, 4, 13, 14, pal.box, pal.accent, 1.6); }, "Mean loudness before and after the jump"); track(); add((ctx, pal) => poly(ctx, [[3, 12], [10, 5], [18, 6], [29, 16]], pal.ink, 1.6, [3, 3]), "The way through the air"); }
+  box_.append(lg);
+  const p = t => box_.append(el("p", t)), list = a => { const u = el("ul", null, "scroll num"); a.forEach(t => u.append(el("li", t))); box_.append(u); }, f2 = v => v.toFixed(2);
+  if (current.plan) p("While it plays, click in the picture to jump there." + (s === S.JUMP ? " Playing starts 6 s before the jump." : current.plan.loop ? " The close-up repeats " + ROUNDS + " times." : ""));
+  if (s === S.KINDS || s === S.RANDOM) p("The notes are used here only to check the result. The analysis never sees them.");
+  if (!P.inside) return;
+  box_.append(el("h3", "Inside"));
+  if (s === S.SONG) { p("Key of " + song.key + ", " + song.bpm + " beats a minute, chords on steps " + song.prog.map(c => c + 1).join(", ") + " of the scale, " + song.notes.length + " notes, " + song.samples.length.toLocaleString("en") + " samples at " + SR.toLocaleString("en") + " a second."); list(song.parts.map(q => q.name + ": bars " + q.bar + " to " + (q.bar + q.bars - 1) + ", " + q.t0.toFixed(1) + " to " + q.t1.toFixed(1) + " s")); }
+  if (s === S.LOUD) { p("Loudness = √(mean of the squared samples of a window). Here before any scaling, for bar " + D.bar + ":"); const w = N.win, i0 = Math.ceil(barStart(song, D.bar) / w - 1e-6), a = []; for (let i = i0; i * w < barStart(song, D.bar) + song.bar && i < N.count; i++) a.push((i * w).toFixed(2) + " s: " + N.loud[i].toFixed(3)); list(a); }
+  if (s === S.SMOOTH) { p("One point = the mean of the " + Math.round(P.avg * 1000 / P.win) + " windows around it, fewer at the two ends. A turn counts from a swing of 0.05. The curve turns " + times(D.turns) + " here."); list(song.parts.map(q => { const v = N.L.slice(Math.round(q.t0 / N.win), Math.round(q.t1 / N.win)); return q.name + ": curve from " + f2(minOf(v)) + " to " + f2(maxOf(v)); })); }
+  if (s === S.OWN) { const show = q => "loudest window " + q.top.toFixed(3) + ", divided by " + (1 / q.scale).toFixed(3) + ", curve up to " + f2(maxOf(q.L)); p("Fixed scale. A: " + show(D.fixed[0]) + ". B: " + show(D.fixed[1]) + "."); p("Own scale. A: " + show(D.own[0]) + ". B: " + show(D.own[1]) + "."); p("Largest difference between the two curves: " + n2(D.dFixed) + " on the fixed scale, " + (D.dOwn < 0.01 ? "less than 0.01" : f2(D.dOwn)) + " on their own."); p("Tracks on the fixed scale: A " + way(D.fixedTr[0]) + ", B " + way(D.fixedTr[1]) + ". On their own scale: A " + way(D.ownTr[0]) + ", B " + way(D.ownTr[1]) + "."); }
+  if (s === S.SLOPE) { p("Below " + f2(P.mid) + ": uphill by " + UP_MAX + "° × (" + f2(P.mid) + " − curve) / " + f2(P.mid) + ". Above: downhill by " + DOWN_MAX + "° × (curve − " + f2(P.mid) + ") / " + f2(L_TOP - P.mid) + ", at most " + DOWN_MAX + "°. Speed: " + V0 + " + " + V1 + " × curve, in metres a second."); list(song.parts.map(q => { const m = (q.t0 + q.t1) / 2, i = clamp(Math.floor(m / N.win), 0, N.count - 1); return "Middle of " + q.name + ": curve " + f2(N.L[i]) + ", " + (D.tr.deg[i] >= 0 ? "up " : "down ") + degs(D.tr.deg[i]) + ", " + D.tr.v[i].toFixed(1) + " m/s"; })); p("Track: " + Math.round(D.tr.len) + " m along; it " + way(D.tr) + "."); }
+  if (s === S.SPIKES) { p("Two spikes are at least " + GAP + " s apart; of two that are closer, the stronger stays. By part:"); list(song.parts.map(q => q.name + ": " + D.sp.filter(z => z.t >= q.t0 && z.t < q.t1).length)); }
+  if (s === S.KINDS) { p("Spikes in the close-up: time, height above the curve, kind, loudest note there."); const t0 = barStart(song, D.bar); list(D.sp.filter(q => q.t >= t0 && q.t < t0 + CLOSE * song.bar).map(q => q.t.toFixed(2) + " s, " + f2(q.up) + ", " + KINDS[q.kind].name + ", " + MAKERS[q.maker][1])); }
+  if (s === S.RANDOM) { p("The random row is one draw from the seed. Over 100 such draws, " + pct(D.rndMean) + " of the pieces lie on a hit on average."); p("Random times in the close-up: " + (D.rnd.filter(t => t >= barStart(song, D.bar) && t < barStart(song, D.bar) + CLOSE * song.bar).map(t => t.toFixed(2)).join(", ") || "none") + " s."); }
+  if (s === S.STEADY) { p("Mean of the curve: " + f2(D.tr.mean) + ". With Steep on: " + f2(P.mid) + " + " + STEEP + " × (curve − " + f2(D.tr.mean) + "), kept between 0 and 1."); p("Steep off: " + Math.round(D.tr.len) + " m along; it " + way(D.tr) + ". Steep on: " + Math.round(D.steepTr.len) + " m along; it " + way(D.steepTr) + "."); }
+  if (s === S.JUMP) { p("Biggest moment: " + D.rises.t.toFixed(1) + " s, bar " + (Math.floor(D.rises.t / song.bar + 0.02) + 1) + ", loudness " + f2(D.rises.before[D.rises.best]) + " before and " + f2(D.rises.after[D.rises.best]) + " after. The windows' own loudness is compared, not the smooth curve."); p("The jump lasts " + FLIGHT + " s, so its length is the speed of the track there. Random places leave out the first and last " + SPAN + " s. Their flights: " + metres(minOf(D.places.map(D.fly))) + " to " + metres(maxOf(D.places.map(D.fly))) + "."); }
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce pictures and songs)
+// ---------------------------------------------------------------------------
+const NUMS = { bar: [0, 24, 1], win: [20, 200, 10], avg: [0.5, 16, 0.5], copyv: [5, 100, 5], mid: [0.2, 0.7, 0.02], thr: [0.02, 0.4, 0.02], ride: [1, RIDES, 1], vol: [0, 100, 5] };
+const CHOICES = { place: ["spikes", "random"], jump: ["big", "random"] }, FLAGS = ["steep", "inside"];
+const toStep = (v, k) => { const [lo, hi, st] = NUMS[k]; return clamp(Math.round(Math.round(v / st) * st * 100) / 100, lo, hi); };
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  const step = parseFloat(q.get("step"));
+  state.step = clamp((Number.isFinite(step) ? Math.round(step) : DEFAULTS.step) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  for (const k in NUMS) { const v = parseFloat(q.get(k)); state[k] = Number.isFinite(v) ? toStep(v, k) : DEFAULTS[k]; }
+  for (const k in CHOICES) state[k] = CHOICES[k].includes(q.get(k)) ? q.get(k) : DEFAULTS[k];
+  for (const k of FLAGS) state[k] = q.has(k) ? q.get(k) === "1" : DEFAULTS[k];
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1 });
+  for (const k in NUMS) q.set(k, state[k]);
+  for (const k in CHOICES) q.set(k, state[k]);
+  for (const k of FLAGS) q.set(k, state[k] ? 1 : 0);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+// The controls that matter most at each step (at most two), beside the Play button.
+const KEYS = [["seed"], ["win", "bar"], ["avg", "bar"], ["copyv", "mid"], ["mid", "avg"], ["thr", "avg"], ["bar", "thr"], ["place", "bar"], ["steep", "mid"], ["jump", "ride"]];
+const range = (a, b) => i => i >= a && i <= b, USES = { win: range(1, 9), bar: i => i > 0 && i < 9 && i !== S.OWN, avg: range(2, 9), copyv: range(3, 3), mid: range(3, 9), thr: range(5, 7), place: range(7, 7), steep: range(8, 8), jump: range(9, 9), ride: range(9, 9) };   // the steps that each setting belongs to
+const CREDIT = ["Ars Technica, 2008", "(interview; every number is this demo's own)"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage_ = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = ""; b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm")); b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true"); explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next")); key.append($("play")); oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn"; moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  credit.textContent = ""; source.textContent = CREDIT[0]; credit.append("After ", source, mk_("span", "nm", " " + CREDIT[1]), " · ", open); foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls); right.append($("side")); more.append(left, right);
+  stage_.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav, over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter"); if (over()) nav.classList.add("tight"); if (over()) nav.classList.add("tighter");
+}
+function syncLayout(D) {
+  if (!state.embed) return;
+  const cap_ = $("ccap"), q = STEPS[state.step]; cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + q[1](D, state) + "."), " " + q[2](D, state));
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more)); b.title = state.more ? "" : "The full explanation, the volume, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryFor = "";
+function drawGallery() {                 // one song at a time, because each has to be rendered before it can be measured
+  const key = [state.seed, state.win, state.avg, state.mid, state.thr, themeName()].join("|"); if (key === galleryFor) return;
+  galleryFor = key; const box_ = $("gallery"), fresh = [];
+  const next = k => {
+    if (galleryFor !== key) return;
+    const name = state.seed.slice(0, 37) + "-" + k, b = el("button"), cv = el("canvas"), n = drawMini(cv, name); b.type = "button";
+    b.setAttribute("aria-label", "Open the song of seed " + name); b.append(cv, el("span", "“" + name + "” · " + plural(n, "piece") + " of mail"));
+    b.addEventListener("click", () => { state.seed = name; state.bar = 0; if (state.step < S.SLOPE) state.step = clamp(S.SLOPE, state.lo, state.hi); update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    fresh.push(b); if (k < 8) galleryTimer = setTimeout(() => next(k + 1), 15); else box_.replaceChildren(...fresh);
+  };
+  next(1);
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+function describe(D) {                   // the picture in words
+  const s = state.step, song = D.song, parts = song.parts.map(p => p.name).join(", ");
+  return [
+    () => "The wave of a computed song in " + song.key + ", " + Math.round(song.dur) + " seconds long, with the parts " + parts + ", above its notes for tune, chords, bass and drums",
+    () => "Bar " + D.bar + " of the wave with its windows of " + state.win + " milliseconds, above the loudness of all " + D.N.count + " windows",
+    () => "The loudness of the song's windows with a smooth curve, the average over " + sec(state.avg) + ", that turns " + times(D.turns) + "; below it the same with 0.5 and 16 seconds",
+    () => "Two copies of the song, B at " + state.copyv + " percent. On a fixed scale track A " + way(D.fixedTr[0]) + " and track B " + way(D.fixedTr[1]) + "; on their own scales A " + way(D.ownTr[0]) + " and B " + way(D.ownTr[1]),
+    () => "The smooth curve over a line of level ground at " + state.mid.toFixed(2) + ", tied by lines to a sledge track seen from the side that " + way(D.tr),
+    () => plural(D.sp.length, "spike") + " above the smooth curve, each tied to a piece of mail on the track. " + D.verses.map(v => v.p.name + (v.deg >= 0 ? " climbs at " : " falls at ") + degs(v.deg) + " with " + plural(v.n, "piece")).join("; "),
+    () => "Bars " + D.bar + " and " + (D.bar + 1) + " with spikes above the smooth curve and their mail on the track. The whole song has " + D.counts[0] + " postcards, " + D.counts[1] + " letters and " + D.counts[2] + " parcels",
+    () => "The same " + plural(D.sp.length, "piece") + " of mail at the spikes, " + D.on[0] + " on a hit, and at random, " + D.on[1] + " on a hit",
+    () => "A steady song whose curve stays between " + n2(minOf(D.N.L)) + " and " + n2(maxOf(D.N.L)) + ". Its track " + way(D.tr) + "; with Steep on it " + way(D.steepTr) + ". Steep is " + (state.steep ? "on" : "off"),
+    () => "The track with a jump at " + (state.jump === "big" ? "the song's biggest moment" : "a random place") + ", where the loudness goes from " + D.before.toFixed(2) + " to " + D.after.toFixed(2) + ", and " + RIDES + " random places on a line",
+  ][s]();
+}
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow(); document.body.classList.toggle("narrow", state.narrow);
+  // Another picture: the old sound stops, and nothing starts by itself. "More", "Show the inside" and the volume let it play on.
+  const key = [stateParams(false).replace(/&?(more|inside|vol)=[^&]*/g, ""), themeName(), state.narrow].join("|"); if (key !== playKey) stopPlaying(false); playKey = key;
+  const { D, ms } = draw(view, state, { narrow: state.narrow, riding: !!playing }); current = { D, plan: planOf(D, state) };
+  if (playing) playing.out && (playing.out.gain.value = volume());
+  renderSide(D);
+  const s = state.step, q = STEPS[s], title_ = q[1](D, state);
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title_; $("stepText").textContent = q[3](D, state);
+  view.setAttribute("aria-label", describe(D) + ". Step " + (s + 1) + ": " + title_ + (state.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => { b.setAttribute("aria-pressed", String(i === s)); b.hidden = i < state.lo || i > state.hi; });
+  $("prev").disabled = s <= state.lo; $("next").disabled = s >= state.hi; $("play").hidden = !current.plan;
+  for (const id in USES) $(id).closest("label").hidden = state.embed && ![...STEPS.keys()].some(i => i >= state.lo && i <= state.hi && USES[id](i));   // an embedded range of steps shows only its own settings
+  if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  $("bar").max = D.song.bars - (s === S.KINDS || s === S.RANDOM ? CLOSE - 1 : 0);
+  const shown = { bar: D.bar }, outs = { bar: D.bar + (state.bar ? "" : " (auto)"), win: state.win + " ms", avg: sec(state.avg), copyv: state.copyv + "%", mid: state.mid.toFixed(2), thr: state.thr.toFixed(2), ride: String(state.ride), vol: state.vol + "%" };
+  for (const k in NUMS) { $(k).value = shown[k] || state[k]; $(k + "Out").textContent = outs[k]; }
+  for (const k in CHOICES) $(k).value = state[k];
+  for (const k of FLAGS) $(k).checked = state[k];
+  $("budget").textContent = "Song “" + state.seed + "” · " + D.song.samples.length.toLocaleString("en") + " samples · " + D.N.count + " windows · track of " + Math.round(D.tr.len) + " m";
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout(D); writeHash(); clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 250);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  const go = d => { state.step = clamp(state.step + d, state.lo, state.hi); update(); };
+  $("prev").addEventListener("click", () => go(-1)); $("next").addEventListener("click", () => go(1));
+  const setSeed = text => { state.seed = text; state.bar = 0; update(); };
+  $("reroll").addEventListener("click", () => {
+    // A new seed name. Only this choice isn't seeded.
+    const words = ["amber", "birch", "cobalt", "dune", "ember", "fjord", "garnet", "harbor", "indigo", "juniper", "kelp", "lumen", "maple", "nectar", "onyx", "pebble", "quartz", "raven", "sable", "tundra"];
+    const r = crypto.getRandomValues(new Uint32Array(2));
+    setSeed(words[r[0] % words.length] + "-" + (r[1] % 1000));
+  });
+  $("seed").addEventListener("change", e => { setSeed(e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  for (const k in NUMS) $(k).addEventListener("input", e => { state[k] = toStep(parseFloat(e.target.value), k); if (k === "ride") state.jump = "random"; update(); });
+  for (const k in CHOICES) $(k).addEventListener("change", e => { state[k] = e.target.value; update(); });
+  for (const k of FLAGS) $(k).addEventListener("change", e => { state[k] = e.target.checked; update(); });
+  $("play").addEventListener("click", () => { if (playing) stopPlaying(true); else startPlaying(); });
+  view.addEventListener("click", seek);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stopPlaying(true); });   // a hidden page falls silent
+  window.addEventListener("pagehide", () => stopPlaying(false));
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+$("fixedTop").textContent = FIXED_TOP; $("gapText").textContent = GAP; $("upMax").textContent = UP_MAX; $("downMax").textContent = DOWN_MAX;
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

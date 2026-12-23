@@ -67,6 +67,14 @@ A network can also be trained without a corpus, by self-play. Supreme Commander 
 
 **Language models.** MarioGPT fine-tunes a small GPT-2 model on Super Mario Bros. levels written as text, and takes prompts such as "many pipes, no enemies". An A* agent completed 88 percent of 250 of its levels. The prompts were followed most of the time, best for blocks and worst for enemies. At a sampling temperature of 1.0 the model returned levels almost identical to its training data, so the authors sample at higher temperatures, which trades quality for diversity ([Sudhakaran et al., MarioGPT](https://arxiv.org/abs/2302.05981)). Gallotta et al. survey the other roles of LLMs in games. They warn that LLMs hallucinate: a non-player character may offer a quest that doesn't exist in the game ([Gallotta et al.](https://arxiv.org/abs/2402.18659)).
 
+The words don't have to be written by people. For [MarioGPT](../examples/mario-gpt/README.md), a small program counted the pipes, enemies and blocks in each slice of a level and turned the counts into a prompt, and the same kind of count then checked whether a new level is as asked ([Sudhakaran et al., 2023](https://arxiv.org/abs/2302.05981)). The demo does this for a snowy ridge, with tables of counts in place of the language model:
+
+<div class="demo" data-demo="prompts-by-counting" data-step="7" data-steps="2-9" markdown>
+
+[Interactive demo: prompts made by counting, steps 2 to 9](../demos/prompts-by-counting.html#step=7&steps=2-9)
+
+</div>
+
 **Answers that are kept.** In [Infinite Alchemy](../examples/infinite-alchemy/README.md) a language model decides what two to four things make together. The answer is stored for everybody, and the game picks its daily goals from the stored recipes. A bad answer can be taken out later, but a goal may have been reachable only through it. So the clean-up leaves the ways to today's and tomorrow's goals alone, and a check of every stored day finds the goals that broke ([Shankar, ARCHITECTURE.md](https://raw.githubusercontent.com/sshh12/llm_alchemy/9aa47c5d31603889fd040b494aa693b7ae6e4f40/docs/ARCHITECTURE.md), [`ML-16`](#ML-16)). The demo cleans up a table of recipes of its own, with no language model in it, and counts what the protection saves and what junk it has to keep:
 
 <div class="demo" data-demo="goals-after-cleanup" data-step="6" data-steps="6-10" markdown>

@@ -58,6 +58,12 @@ Steps 1 to 6 prepare the model once. Steps 7 to 10 make and test a level. Steps 
 
 **Which prompts fail.** Enemies are followed least. The authors expected this, because the training levels have far fewer enemy tiles than block tiles. Their example of a failure asks for "many pipes, no enemies, some blocks" and gets the pipes and the blocks, but also too many enemies. Another prompt that doesn't occur in the training data worked nearly as asked, with four pipes where "many" stands for five ([Sudhakaran et al., 2023](https://arxiv.org/abs/2302.05981)).
 
+<div class="demo" data-demo="prompts-by-counting" data-step="8" data-steps="1-10" markdown>
+
+[Interactive demo: prompts made by counting, steps 1 to 10](../../demos/prompts-by-counting.html#step=8&steps=1-10)
+
+</div>
+
 **A route isn't a test.** The paths that the model draws "tend to have more airtime" than the agent's. The authors put this down to the training paths, which come from a solver, and suggest using the paths of real agents instead. They present the predicted path as a way to need the agent less, and the search in steps 11 to 14 uses only that path. Of the levels it made, they say only that the majority can be solved, and that the others are scattered among them instead of forming a group of their own ([Sudhakaran et al., 2023](https://arxiv.org/abs/2302.05981)).
 
 **What the language in the model was worth.** The same network trained from scratch, without the knowledge of English, predicted 31% of the tiles after the same 200,000 slices, and a version where only a small added layer was trained predicted 21%. The authors add that they hardly tuned these versions, so they could do better ([Sudhakaran et al., 2023](https://arxiv.org/abs/2302.05981)). For the box-pushing puzzle Sokoban the picture is different. Todd and others trained GPT-2 on 438,000 levels, and a version without any earlier training did just as well. With only 282 levels, GPT-2 failed to make levels that were both new and solvable, while the larger GPT-3 managed it in a small first test, once flipped copies of the levels had been added ([Todd et al., 2023](https://arxiv.org/abs/2302.05817)).
