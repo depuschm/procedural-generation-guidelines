@@ -87,6 +87,14 @@ Rules on causes and story sifting are in [quests, stories and histories](../ques
 - `6` `DERIV-1` **Record, with each event, who could have seen it, and let each teller use only what it could know.** Cogmind keeps a history message only when its actor or its place was in the player's view, and Talk of the Town and Dwarf Fortress spread news from the people who saw it, because characters who know what happened far away before word could reach them aren't believable; the causes of each event are covered by [`QUEST-8`](../quests/README.md#QUEST-8). ([Ge, Part 4](https://www.gridsagegames.com/blog/2019/08/building-ultimate-roguelike-morgue-file-part-4-history-logging/), [Ryan et al., 2015](https://cdn.aaai.org/ojs/12825/12825-52-16341-1-2-20201228.pdf), [Dwarf Fortress Wiki, Rumor](https://dwarffortresswiki.org/index.php/Rumor))
 - `6` `DERIV-2` **Store the record in a format for programs, and render the text for people from it.** Ge recommends a separate format that programs parse, such as NetHack's xlogfile, from which any readable output can be made; a big change to Cogmind's scoresheet format would have meant rewriting the code behind its leaderboards, and could have broken the tools that players had built on it. ([Ge, Morgue Files](https://www.gridsagegames.com/blog/2015/10/morgue-files/), [Ge, Part 1](https://www.gridsagegames.com/blog/2019/07/building-ultimate-roguelike-morgue-file-part-1-stats-organization/))
 
+The demo shows [`DERIV-1`](#DERIV-1) in an inn with four rooms: every event goes into the notebooks of those who did it or could see it, and an open or shut door changes who can tell it later.
+
+<div class="demo" data-demo="one-evening-many-tellers" data-step="2" data-steps="1-3" markdown>
+
+[Interactive demo: one evening, many tellers, steps 1 to 3](../../demos/one-evening-many-tellers.html#step=2&steps=1-3)
+
+</div>
+
 ### Choosing what to tell
 
 - `7` `DERIV-3` **Choose the events to tell by how much else depends on them, and tell a chosen scene, not the whole log.** ViGLS ranks actions by their causal links and drops those that led nowhere; Antoun's team found that whole playthroughs don't make coherent stories, and Bardic's matches of about 60,000 actions were too large for its planner. Sifting patterns ([`QUEST-7`](../quests/README.md#QUEST-7)) can find the scenes. ([Cheong et al.](https://cdn.aaai.org/ojs/18692/18692-52-22301-1-10-20210927.pdf), [Antoun et al.](https://www.pcgworkshop.com/archive/antoun2015generating.pdf), [Barot et al.](https://cdn.aaai.org/ojs/12987/12987-52-16504-1-2-20201228.pdf))

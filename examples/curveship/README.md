@@ -64,6 +64,14 @@ Five things happen one after the other. (1) Ines sweeps the shed. (2) A goose ta
 
 Settings add up. If Bram is the narrator and the focalizer, Ines is the narratee, and the telling comes after the events, the result is: "A goose took the key. I dropped a bucket. You entered the yard. You chased the goose."
 
+The demo tells one rainy evening in an inn. Pick whose knowledge counts, who is "I" and "you", and when the teller speaks. The inn, its people and all sentences are the demo's own.
+
+<div class="demo" data-demo="one-evening-many-tellers" data-step="3" data-steps="1-5" markdown>
+
+[Interactive demo: one evening, many tellers, steps 1 to 5](../../demos/one-evening-many-tellers.html#step=3&steps=1-5)
+
+</div>
+
 ### One turn, step by step
 
 The table follows one command in a game made with Curveship-py 0.6.01. One of its examples is Adventure in Style, a version of the classic Adventure of 1976 ([Montfort, 2011](https://nickm.com/if/montfort_fdg_2011.pdf)).
@@ -94,12 +102,20 @@ A new order is easy to make and hard to follow. Montfort's example is a row of n
 | --- | --- | --- | --- | --- | --- |
 | As it happened (chronicle) | Sort by time | "A goose takes the key. Bram drops a bucket. Ines enters the yard." | Nothing, or "then" | Yes, the default | [Montfort, Ordering Events, 2007](https://nickm.com/if/FS06MontfortN.pdf), [reply\_planner.py](https://nickm.com/curveship/curveship-py-0601.zip) |
 | Back to front (retrograde) | Sort by time and turn round | "Ines enters the yard. Before that, Bram dropped a bucket. Before that, a goose took the key." | In a telling during the events, the latest event keeps the present tense and the earlier ones move to the past. Time words help | Yes | [Montfort, Ordering Events, 2007](https://nickm.com/if/FS06MontfortN.pdf), [reply\_planner.py](https://nickm.com/curveship/curveship-py-0601.zip) |
-| Flashback (analepsis) | A main row, a point where it stops, and a rule that says what to fetch from the past | "Ines enters the yard. Let me go back a little. A goose took the key. Now, the yard again. Ines chases the goose." | The tense changes inside the flashback, or a phrase or frame marks it | Yes, one kind: after the first event of the answer comes an older action, at least five back, with the same object. A ready sentence opens it and another closes it | [Montfort, Ordering Events, 2007](https://nickm.com/if/FS06MontfortN.pdf), [reply\_planner.py, `produce_analepsis`](https://nickm.com/curveship/curveship-py-0601.zip) |
+| Flashback (analepsis) | A main row, a point where it stops, and a rule that says what to fetch from the past | "Ines enters the yard. Let me go back a little. A goose took the key. Now, the yard again. Ines chases the goose." | The tense changes inside the flashback, or a phrase or frame marks it | Yes, one kind: after the first event of the answer comes an older action, at least five back, with the same object. A ready sentence opens it and another closes it. The code always speaks of the older action in the plain past, so if the whole story is told in the past, only these two sentences mark the jump (this page's reading) | [Montfort, Ordering Events, 2007](https://nickm.com/if/FS06MontfortN.pdf), [reply\_planner.py, `produce_analepsis`](https://nickm.com/curveship/curveship-py-0601.zip) |
 | Look ahead (prolepsis) and zigzag between two times | As a flashback, but the rule fetches from the future; or two rows and a rule for changing between them | "Ines sweeps the shed. Later she will chase a goose. A goose takes the key." | Future tense, or a frame such as "I foresee" | Not among its orders | [Montfort, Ordering Events, 2007](https://nickm.com/if/FS06MontfortN.pdf), [joker.py](https://nickm.com/curveship/curveship-py-0601.zip) |
 | By category (syllepsis) | A list of categories, each with an order of its own | "Ines enters the yard. Ines chases a goose. The goose takes the key.", first Ines, then the goose | The paper of 2009 says that cue words and tense differ here too, but names none | The name is accepted, but the code then builds the same plan as for the plain order, without categories (this page's reading) | [Montfort, Ordering Events, 2007](https://nickm.com/if/FS06MontfortN.pdf), [Montfort, 2009](https://aclanthology.org/W09-2008/), [reply\_planner.py](https://nickm.com/curveship/curveship-py-0601.zip) |
 | Jumbled (achrony) | Shuffle | "Ines enters the yard. A goose takes the key. Bram drops a bucket." | One tense throughout and no time words, so that the reader gets lost on purpose | Yes. Time words are a setting of their own, and off by default | [Montfort, Ordering Events, 2007](https://nickm.com/if/FS06MontfortN.pdf), [reply\_planner.py](https://nickm.com/curveship/curveship-py-0601.zip) |
 
 The last row shows the point. With a change of tense or a "before that", the same shuffled events are "not as disorienting" ([Montfort, Ordering Events, 2007](https://nickm.com/if/FS06MontfortN.pdf)).
+
+In the second half of the demo you can move the three points in time, tell the evening from the end, and see one row of numbers mean a jump back, groups or a jumble.
+
+<div class="demo" data-demo="one-evening-many-tellers" data-step="9" data-steps="6-10" markdown>
+
+[Interactive demo: one evening, many tellers, steps 6 to 10](../../demos/one-evening-many-tellers.html#step=9&steps=6-10)
+
+</div>
 
 ### From an event to a sentence
 

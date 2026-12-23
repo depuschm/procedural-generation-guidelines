@@ -142,6 +142,14 @@ The demo packs one such request by AI Dungeon's rules, from a story of its own a
 - `5` `DIAL-23` **Choose a form for generated text in which readers accept the generator's weakness.** Readers expect a guidebook, such as The Annals of the Parrigues, to repeat itself and to add little with each entry; Weizenbaum let ELIZA play a psychotherapist because a therapist may seem to know almost nothing about the world. The form excuses a weakness and doesn't remove it, so [`DIAL-6`](#DIAL-6) still applies. ([Short, Parrigues Tarot (draft)](https://emshort.blog/2018/06/26/parrigues-tarot-draft/), [Weizenbaum, 1966](https://web.stanford.edu/class/linguist238/p36-weizenabaum.pdf))
 - `4` `DIAL-22` **Limit the surprising elements in a generated sentence or passage to a few, and build the rest from what readers expect.** Too many odd details at once are hard to picture, and a single random slot soon stops surprising; Short suggests, as a hypothesis, at most two in a sentence and three or four in a longer passage. In an experiment, lists of mostly ordinary ideas with a few that break expectations were remembered better after a week than lists of only ordinary or mostly strange ones. ([Short, The Annals of the Parrigues, pp. 95 to 96](https://gwern.net/doc/ai/fiction/2015-short-theannalsoftheparrigues.pdf), [Norenzayan et al., 2006](https://www2.psych.ubc.ca/~schaller/Norenzayan2006CogSci.pdf))
 
+The demo shows how far a template with slots goes ([`DIAL-9`](#DIAL-9)). Eight templates give over a thousand tellings of one evening, because person, tense, "a" or "the" and the words that mark a jump in time are filled in by rules.
+
+<div class="demo" data-demo="one-evening-many-tellers" data-step="7" data-steps="5-10" markdown>
+
+[Interactive demo: one evening, many tellers, steps 5 to 10](../../demos/one-evening-many-tellers.html#step=7&steps=5-10)
+
+</div>
+
 ### Writers and tools
 
 - `7` `DIAL-10` **Show writers, in the running game, why a line was chosen or how a sentence was expanded.** Ruskin: "a rich set of debugging tools that can be used in-engine while the game is running. Make sure to write them!"; Hammurabi's expansion trace helped writers predict and fix their grammars. ([Ruskin](https://cdn.fastly.steamstatic.com/apps/valve/2012/GDC2012_Ruskin_Elan_DynamicDialog.pdf), [Lessard et al.](https://jonathanlessard.net/wp-content/uploads/2017/09/a67-lessard.pdf))
