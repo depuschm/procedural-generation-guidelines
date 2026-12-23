@@ -64,6 +64,14 @@ Deep Rock Galactic builds its caves from hand-made room templates instead: each 
 
 </div>
 
+**Side caves away from the way through.** [Barotrauma](../../examples/barotrauma/README.md) plans its tunnels first and gives each side cave the nearest point that is still far enough from all of them. To find it, the generator works out the distance to the nearest tunnel for a grid of points, and does so again after every cave. Only then is the ground made ([Level.cs](https://github.com/FakeFishGames/Barotrauma/blob/421399c809e4c56ee7ceb0427ab2c6eb1796152a/Barotrauma/BarotraumaShared/SharedSource/Map/Levels/Level.cs)).
+
+<div class="demo" data-demo="passage-first" data-step="4" data-steps="3-6" markdown>
+
+[Interactive demo: places for side caves, steps 3 to 6](../../demos/passage-first.html#step=4&steps=3-6)
+
+</div>
+
 **Signs on the surface.** The land can tell players where it is hollow. In [Hytale](../../examples/hytale/README.md), when the second generator places a dark ash tree, it looks for empty blocks below the ground, so the tree stands only above a cave ([The Future of World Generation](https://hytale.com/news/2026/1/the-future-of-world-generation)). In the demo, such a tree makes a shaft more than twice as likely to meet a cave, although about half of the caves still have no sign.
 
 <div class="demo" data-demo="look-before-you-place" data-step="7" data-steps="6-10" markdown>
