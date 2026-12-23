@@ -129,6 +129,14 @@ Rivers can also come from rainfall without moving any ground. Mapgen4 builds a t
 - `5` `TERR-36` **Add invented detail to measured heights only where the data is too coarse to hold it, and let its strength follow the slope.** The makers of Outerra had heights about every 150 m and generated everything finer. The same noise everywhere "doesn't look right", they found, so flat ground gets less of it and steep ground more. For Arnis, fine laser data was compared with a copy cut down to 30 m: only steep slopes had lost much, and rock detail of that strength is now added there. ([Outerra, 2009](https://outerra.blogspot.com/2009/02/procedural-terrain-algorithm.html), [detail.rs](https://github.com/louis-e/arnis/blob/00ca325cf42482c992eb1d1af2af701b695987d3/src/elevation/detail.rs))
 - `4` `TERR-6` **For a bounded map such as an island, lower the elevation towards the edges with a shaping function of the distance from the centre.** Mixing the noise with that shape keeps the borders under water and the centre on land. ([Red Blob Games, Making maps with noise functions](https://www.redblobgames.com/maps/terrain-from-noise/))
 
+On a globe, the ranking of [`TERR-24`](#TERR-24) has to count equal areas. The demo counts the same worlds on an equal-area map and on a plain grid of latitude and longitude, where the poles get too many pixels. The test and its numbers are the demo's own; the method comes from Remnants of the Precursors ([PlanetHeightMap.java](https://github.com/rayfowler/rotp-public/blob/e3726fc22c2c44316306c50c79779e3da1c4c140/src/rotp/model/planet/PlanetHeightMap.java)):
+
+<div class="demo" data-demo="globe-from-a-tetrahedron" data-step="9" data-steps="7-9" markdown>
+
+[Interactive demo: a globe from one tetrahedron, steps 7 to 9](../../demos/globe-from-a-tetrahedron.html#step=9&steps=7-9)
+
+</div>
+
 ### Fair starts
 
 - `6` `TERR-15` **On a map for several players, score every possible start by what the land around it can give, total the score over the area a player will use, and compare those totals before you place anyone.** Freeciv scores each tile by what a city there could produce, smooths the score over its neighbourhood, totals it for each island and gives out islands by their totals; it then picks starts among the best tiles, keeps them apart, and relaxes its threshold step by step instead of failing. ([Freeciv 3.2.7, startpos.c](https://github.com/freeciv/freeciv/blob/R3_2_7/server/generator/startpos.c), [Longturn, Map Generator](https://longturn.readthedocs.io/en/stable/Coding/mapgen.html))
@@ -237,6 +245,7 @@ Rivers can also come from rainfall without moving any ground. Mapgen4 builds a t
 | [XLand](../../examples/xland/README.md) (DeepMind, research, 2021) | Floors at six levels, ramps and diagonal pieces joined by Wave Function Collapse; only the largest connected area is used, and a fixed network turns place and height into the odds of an object starting there (Developer: paper of 2021) | [Open Ended Learning Team, 2021](https://arxiv.org/abs/2107.12808) |
 | [SimCity](../../examples/simcity/README.md) (Maxis, 1989) | Has no heights: stamps rivers with a brush on a random walk that is pulled back to a main direction, throws lakes from the same brushes, splashes trees by random walks, and picks shore pictures from the four neighbours at the end; about 1 map in 10 is an island (Developer, source code of the Unix version) | [s_gen.c](https://github.com/SimHacker/micropolis/blob/c1ba672d6d9afbba50658fbc33da7f2d59ad0d29/micropolis-activity/src/sim/s_gen.c) |
 | [Crafter](../../examples/crafter/README.md) | A bounded map of 64 × 64 cells: a water value and a mountain value from noise, a start value taken off both so that the start is calm, then the first case that fits out of start, mountain, shore, water and grassland (Developer: source code, version 1.8.3) | [worldgen.py](https://github.com/danijar/crafter/blob/e04542a2159f1aad3d4c5ad52e8185717380ee3a/crafter/worldgen.py), [Hafner, 2021](https://arxiv.org/abs/2109.06780) |
+| [Gaia Sky](../../examples/gaia-sky/README.md) | Heights of a whole planet: warped noise on a sphere, a water level, then a curve that flattens low land into plains (Developer: source code, 4.0.2) | [procgen.glsl](https://github.com/langurmonkey/gaiasky/blob/c3ba10af67796a4cfb1d772200a31eb15fdb790b/assets/shader/lib/procgen/procgen.glsl) |
 
 ## Tutorials and further reading
 

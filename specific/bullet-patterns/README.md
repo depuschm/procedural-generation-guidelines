@@ -86,6 +86,14 @@ A game can also generate everything around the fights and leave the fights to pe
 - `5` `BUL-7` **Combine an aimed pattern with a fixed one: the first makes the player move, and the second makes the moving hard.** Boghog's guide shows this as a common pair, and Sparen shows how an aimed shot with others at a set angle beside it asks for more than the aimed shot alone. ([Boghog's guide](https://shmups.wiki/library/Boghog's_bullet_hell_shmup_101), [Sparen, guide A2](https://sparen.github.io/ph3tutorials/ddsga2.html))
 - `5` `BUL-8` **Choose the size of the field together with the patterns.** Luna Abyss needed bigger levels once its system could make larger patterns, so that players had space to get out of the way. The other way round, a field that is large next to the player's hitbox needs many bullets before anything is a challenge. ([Luna Abyss, in Game Developer](https://www.gamedeveloper.com/design/building-the-bullet-hell-systems-of-luna-abyss), [Boghog's guide](https://shmups.wiki/library/Boghog's_bullet_hell_shmup_101))
 
+The demo shows what [`BUL-14`](#BUL-14) does to a garden sprinkler that is designed as Gunroar designs a gun: how the speed of the drops grows while the difficulty keeps rising. The garden and its cat are the demo's own ([Gunroar](https://www.asahi-net.or.jp/~cs8k-cyu/windows/gr_e.html)):
+
+<div class="demo" data-demo="a-price-for-every-strength" data-step="6" data-steps="5-6" markdown>
+
+[Interactive demo: a price for every strength, steps 5 to 6](../../demos/a-price-for-every-strength.html#step=6&steps=5-6)
+
+</div>
+
 ### Making patterns
 
 - `8` `BUL-9` **Describe patterns in a small language in which bullets can fire bullets, and in which chance and difficulty are variables.** The pattern is then data that people can write, a generator can combine and a search can change. BulletML has one variable for chance and one for difficulty, both from 0 to 1. Talakat's language was made so that a search could work on it. ([BulletML reference](https://www.asahi-net.or.jp/~cs8k-cyu/bulletml/bulletml_ref_e.html), [Khalifa et al.](https://arxiv.org/abs/1806.04718), [Danmokou](https://github.com/Bagoum/danmokou))
