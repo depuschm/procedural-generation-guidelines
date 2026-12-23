@@ -41,6 +41,14 @@ The world can also be finished before the quest, so that a generator only decide
 
 </div>
 
+Or the quest comes before the place. In [Unexplored 2](../../examples/unexplored-2/README.md) a place first gets only a list of what it must hold, and its level is built when the player arrives. So hints can be true long before there is anything to see. The next demo shows a trail of keys through such lists, and what to do when something changes after the hint.
+
+<div class="demo" data-demo="the-house-that-isnt-built-yet" data-step="8" data-steps="7-9" markdown>
+
+[Interactive demo: the house that isn't built yet, steps 7 to 9](../../demos/the-house-that-isnt-built-yet.html#step=8&steps=7-9)
+
+</div>
+
 **Stories from simulation.** Dwarf Fortress simulates centuries of history, and Tarn Adams says that finding the good moments in it takes post-processing ([Adams, Q&A (2019)](https://www.gamedeveloper.com/design/q-a-dissecting-the-development-of-i-dwarf-fortress-i-with-creator-tarn-adams); see the [Dwarf Fortress example](../../examples/dwarf-fortress/README.md)). Ryan argues that the raw record of a simulation almost always lacks story structure, and that players have done the work of finding stories in it all along. He proposes doing it in code: a chronicler records events, a story sifter finds sequences that match patterns of known story types, and a narrator builds a story from them, shown either outside the game or inside it, for example when a character tells a story ([Ryan](https://escholarship.org/content/qt1340j5h2/qt1340j5h2.pdf)). Felt writes sifting patterns as queries over a database of events, such as a guest who is harmed by the person who showed them hospitality ([Kreminski et al.](https://mkremins.github.io/publications/Felt_SimpleStorySifter.pdf), [Felt](https://github.com/mkremins/felt)). Caves of Qud turns this around: it picks each event in a ruler's life first, then explains it from the state of the people, places and items involved ([Grinblat and Bucklew](https://pcgworkshop.com/archive/grinblat2017subverting.pdf)). The simulation page compares the two approaches ([`SIM-9`](../../general/simulation.md#SIM-9)).
 
 <div class="demo" data-demo="qud-sultans" data-step="4" data-steps="3-7" markdown>
