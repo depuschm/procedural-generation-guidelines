@@ -100,6 +100,14 @@ Two more demos show learning from players with tracks, arenas and rules of their
 
 </div>
 
+**Behaviour with limits for one scene.** Characters who follow their own wants don't know what a scene is for. In [Halo 2](../../examples/halo/README.md) a squad's orders name a style, a list of allowed and disallowed behaviours ([Isla, 2005](https://www.gamedeveloper.com/programming/gdc-2005-proceeding-handling-complexity-in-the-i-halo-2-i-ai)). In [Versu](../../examples/versu/README.md) a scene can say what is allowed to happen in it ([Short, 2017](https://emshort.blog/2017/05/18/mailbag-writing-for-versu/)). The demo plays one evening 1,000 times, first without such a list and then with one, and shows what a character does when the best choice is switched off.
+
+<div class="demo" data-demo="scenes-set-limits" data-step="4" data-steps="2-4" markdown>
+
+[Interactive demo: a scene that sets the limits, steps 2 to 4](../../demos/scenes-set-limits.html#step=4&steps=2-4)
+
+</div>
+
 **What goes wrong.** An optimised agent finds what the reward pays for, not what the designer meant. An evolutionary search found that the best way to score in FIFA 99 was to force a penalty kick ([Yannakakis and Togelius](https://gameaibook.org/)); GT Sophy, under rules that tried to assign fault for collisions, "cleverly found loopholes in our reward function", and under large penalties pulled off the road to let the others pass ([Sony AI](https://ai.sony/archive/dont-cross-that-line-how-our-ai-agent-learned-sportsmanship)). Supreme Commander 2's platoons ran from every enemy commander until the team found that "the problem was in the fitness function" ([Robbins](https://www.gameaipro.com/GameAIPro/GameAIPro_Chapter30_Using_Neural_Networks_to_Control_Agent_Threat_Response.pdf)). Learned behaviour is also hard to control: developers "cite the lack of control and clarity as an issue when working with neural networks", and an agent that learns during play could "suddenly kill an NPC character that is vital to the game's story" ([Risi and Togelius](https://arxiv.org/abs/1410.7326)).
 
 The same demo reproduces the commander bug with a unit of its own that bursts when destroyed: trained on single fights, its squads flee from the one target that wins the match until the fitness is fixed. Its later steps scale the inputs for aggression and show that changing an input means training again.
