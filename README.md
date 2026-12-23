@@ -155,6 +155,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [Borderlands](examples/borderlands/README.md) | Guns built from weighted parts by manufacturer, rarity and level, with names from their parts |
 |  | [Path of Exile](examples/path-of-exile/README.md) | Modifiers drawn by weight from pools filtered by item level and tags, in groups and tiers, and currency items that reroll them |
 |  | [Darkest Dungeon](examples/darkest-dungeon/README.md) | Expedition maps from a few settings per length and region, weighted curios, and heroes whose afflictions build a history |
+|  | [Darkest Dungeon II: ten road shapes, dressed by three artists](examples/darkest-dungeon-ii/README.md) | Roads that fork on a hidden square grid, tiles whose weights an artist checks by counting, and relationships that are drawn at each inn |
 |  | [Realm of the Mad God](examples/realm-of-the-mad-god/README.md) | Island maps from Voronoi polygons, and the line of map generators that followed them |
 |  | [Cube World](examples/cube-world/README.md) | Voxel worlds of regions and zones, from the developer's posts and reverse engineering |
 |  | [Veloren](examples/veloren/README.md) | A voxel world eroded and settled by simulation before play, from open-source code |
@@ -311,6 +312,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [Ocarina of Time Randomizer: item placement](examples/oot-randomizer/README.md) | An open-source randomizer that hides the key items of a finished world backwards, tests that every seed can be finished, and writes hints that can be read in time |
 |  | [Ghost of Tsushima](examples/ghost-of-tsushima/README.md) | Grass made on the GPU in every frame from a jittered grid, small maps of type and height, and clumps, moved with the trees and falling leaves by one wind of scrolling noise |
 |  | [Remember Me: rain and wet streets](examples/remember-me/README.md) | Rings on puddles from one texture of circles with stored start times, random splashes placed with a depth map from above, and four layers of rain from one picture |
+|  | [Alien: Isolation: a hunter that gets hints, not your position](examples/alien-isolation/README.md) | One creature that hunts by its own hearing and sight, a director that sends it nearer or away, behaviours unlocked by the player, and music that doesn't betray it |
 |  | [Star Control II](examples/star-control-ii/README.md) | The planets, moons and surfaces of 502 hand-placed stars, generated again on every visit from each star's position on the map and each world's position in its orbit, from the 3DO code that fans keep as The Ur-Quan Masters |
 | Action games | [Ape Out](examples/ape-out/README.md) | A simulated jazz drummer that picks patterns by intensity and similarity from a pool a neural network generated |
 |  | [Ballblazer](examples/ballblazer/README.md) | Theme music improvised while the game plays by riffology, which strings together riffs that musicians wrote |

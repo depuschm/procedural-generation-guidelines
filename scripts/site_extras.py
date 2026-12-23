@@ -84,6 +84,8 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "alien-isolation": "lucide/octagon-alert",
+    "darkest-dungeon-ii": "lucide/road",
     "cloud-gardens": "lucide/clover",
     "kerbal-space-program": "lucide/space",
     "minecraft-dungeons": "lucide/package-open",
