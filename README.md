@@ -225,6 +225,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [Freeciv](examples/freeciv/README.md) | Six map generators behind one set of settings, land shares from ranked heights, and fair starts, from open-source code |
 |  | [FreeOrion](examples/freeorion/README.md) | A galaxy with fair homes: starts chosen by what lies within three jumps and repaired afterwards, and starlanes thinned from a triangulation, from open-source code |
 |  | [Star Ruler 2](examples/star-ruler-2/README.md) | A galaxy whose contested systems are richer: links by line of sight, planets left open until every home has what it was promised, and resources dealt several times with the best set kept, from the studio's own source code |
+|  | [Remnants of the Precursors](examples/remnants-of-the-precursors/README.md) | A galaxy that places homes and their neighbours first and grows when they don't fit, one table of odds for each star colour, and globes from a tetrahedron cut in two again and again, from open-source code |
 |  | [Unciv](examples/unciv/README.md) | Civilization V's regions of equal fertility and start scoring, rebuilt in open-source code, with maps from Perlin noise on a cylinder |
 |  | [Mindustry](examples/mindustry/README.md) | Planets of hexagonal sectors from one noise field, each sector made playable by construction, from open-source code |
 |  | [0 A.D.](examples/0-ad/README.md) | Random maps as seeded scripts of placers, painters and constraints, with fair starts for every player, from open-source code |
