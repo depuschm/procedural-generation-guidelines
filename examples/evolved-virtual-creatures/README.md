@@ -93,6 +93,14 @@ The SIGGRAPH paper warns that bugs which leak energy, and even rounding errors, 
 | Krčah's rebuild, jumping again | The new score paid for a somersault. A long thin pole with large blocks on top kicked its foot off the ground and fell head first, which swung the foot up. Such creatures scored nearly ten times better without a jump | The source tells of no further fix. Sims' score uses the creature's lowest part (step 9), not the part that was lowest at the start. By this page's reading it wouldn't pay for this trick, because some other part stays near the ground. The code of a later rebuild gives that reason for the same choice | Developer of each rebuild; this page's reading of Sims | [Lehman et al., 2018](https://arxiv.org/abs/1803.03453), [Sims, SIGGRAPH 1994](https://www.karlsims.com/papers/siggraph94.pdf), section 5.3, [Meinhold, evolution/mod.rs](https://raw.githubusercontent.com/nickmeinhold/virtual-creatures/38f403ca0cb70dda0a66421a77bb9b0733b48a8f/src/evolution/mod.rs) |
 | Cheney and others' soft robots, moving on land | The simulator took longer steps for bodies with fewer cells. Creatures shrank to a few cells, sank into the ground between two long steps, and were pushed out again. They drifted along by vibrating | More damping on contact with the ground, a higher minimum size, and another way to work out the step | Developer of the later system | [Lehman et al., 2018](https://arxiv.org/abs/1803.03453) |
 
+The demo replays the falls, the tower and the swinging foot of this table with flat block figures at an invented fair. Its physics is much simpler than that of the papers, and all figures and counts are its own ([Lehman et al., 2018](https://arxiv.org/abs/1803.03453), [Sims, SIGGRAPH 1994](https://www.karlsims.com/papers/siggraph94.pdf)):
+
+<div class="demo" data-demo="the-score-they-asked-for" data-step="2" data-steps="1-9" markdown>
+
+[Interactive demo: the score they asked for, steps 1 to 9](../../demos/the-score-they-asked-for.html#step=2&steps=1-9)
+
+</div>
+
 **What the sources don't say.** The papers don't give the greatest number of blocks, the chances of mutation, the size of the first random graphs, or how the score is estimated during a test. They don't say how many runs were made or how many failed. No source found offers the original program. Test times differ a little between sources: "perhaps 10 seconds" in the SIGGRAPH paper, "ten simulated seconds" for walking in Lehman et al., and 8 seconds in the contest. The wishes in the SIGGRAPH paper's section on future work, such as scoring by energy use, building real robots, or giving creatures skin and fur, are plans and not results.
 
 ## Versions

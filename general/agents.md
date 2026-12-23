@@ -68,6 +68,14 @@ The first Civilization (1991) builds its land from many short random walks, each
 
 </div>
 
+SimCity draws its rivers with a walker that turns at random and is now and then set back to its main direction ([`WALK-12`](#WALK-12)). The demo counts what that pull does to 200 walks. The numbers are for the demo's own, smaller map ([s_gen.c](https://github.com/SimHacker/micropolis/blob/c1ba672d6d9afbba50658fbc33da7f2d59ad0d29/micropolis-activity/src/sim/s_gen.c)):
+
+<div class="demo" data-demo="river-from-a-brush" data-step="4" data-steps="3-5" markdown>
+
+[Interactive demo: a river from a brush, steps 3 to 5](../demos/river-from-a-brush.html#step=4&steps=3-5)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |
