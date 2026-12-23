@@ -88,7 +88,7 @@ The demo sews a patchwork quilt by rules of this kind, and counts. Each patch co
 
 | Version | What changed in generation | Source |
 | --- | --- | --- |
-| Prototype, April 2020 | Tiles couldn't be turned. Rails changed to suit their neighbours. All neighbouring tiles with the same thing on them counted as one group, which was hard to read, so edges took over. Quests applied to the whole map instead of hanging on a tile (Developer) | [Falcke and Zausch, 2025](https://www.youtube.com/watch?v=ZWmJd60NEJc) |
+| Prototype, April 2020 | One of eight to ten prototypes that the studio made in about a month to see which idea had the most in it. Tiles couldn't be turned. Rails changed to suit their neighbours. All neighbouring tiles with the same thing on them counted as one group, which was hard to read, so edges took over. Quests applied to the whole map instead of hanging on a tile (Developer) | [DevPlay, 2022](https://www.youtube.com/watch?v=RWBGQT0Dx4w), [Falcke and Zausch, 2025](https://www.youtube.com/watch?v=ZWmJd60NEJc) |
 | 0.1.2, April 2021 | Fewer sharp curves in rails and rivers. Hidden tiles ask only for "at least" and go on appearing after all challenges are open (Developer) | [Patch 0.1.2](https://steamcommunity.com/games/1455840/announcements/detail/3091133357971779294) |
 | 0.2, August 2021 | Creative Mode with an endless stack and sliders for the weights. Two missing layouts, 3A-2B and 3A-2B-1A, are added (Developer) | [Patch 0.2](https://steamcommunity.com/games/1455840/announcements/detail/2958289536254783157) |
 | 0.3, October 2021 | Lakes that take up three, four or five edges of a tile (Developer) | [Patch 0.3](https://steamcommunity.com/games/1455840/announcements/detail/3076515048862888579) |

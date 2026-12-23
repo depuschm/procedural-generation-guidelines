@@ -47,7 +47,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3246 sources.
+3249 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1035,6 +1035,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Short, Procedural Generation in Shattered Planet (GDC 2015)](https://www.youtube.com/watch?v=PzOKIbHbxn0) | [examples/moon-hunters](examples/moon-hunters/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-23 |
 | 7 | [Short, Procedural Generation: By Molecule or Mythology (2014)](https://www.gamedeveloper.com/design/procedural-generation-by-molecule-or-mythology) | [examples/moon-hunters](examples/moon-hunters/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
 | 7 | [Short, The Annals of the Parrigues (2015)](https://gwern.net/doc/ai/fiction/2015-short-theannalsoftheparrigues.pdf) | [examples/annals-of-the-parrigues](examples/annals-of-the-parrigues/README.md), [general/grammars](general/grammars.md), [general/taxonomy](general/taxonomy.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-22 |
+| 7 | [Short, Writing Modular Characters for System-Driven Games (GDC 2018, video)](https://www.youtube.com/watch?v=qX5-2D8SP5A) | [examples/moon-hunters](examples/moon-hunters/README.md), [general/randomness](general/randomness.md), [general/taxonomy](general/taxonomy.md), [specific/characters](specific/characters/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md), [specific/quests](specific/quests/README.md) | 2026-12-23 |
 | 7 | [Sigman and Bourassa, 2015](https://www.gamedeveloper.com/design/game-design-deep-dive-i-darkest-dungeon-s-i-affliction-system) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md), [specific/characters](specific/characters/README.md) | 2026-12-02 |
 | 7 | [Silc Renew, Inverse Kinematics Returns to Godot 4.6 (Godot Engine, 2025)](https://godotengine.org/article/inverse-kinematics-returns-to-godot-4-6/) | [specific/animation](specific/animation/README.md) | 2026-12-22 |
 | 7 | [Silver et al., Mastering the Game of Go without Human Knowledge (manuscript, 2017)](https://discovery.ucl.ac.uk/id/eprint/10045895/1/agz_unformatted_nature.pdf) | [general/machine-learning](general/machine-learning.md) | 2026-12-23 |
@@ -2203,6 +2204,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Kohlman and Wix, Twisting Terrain and Populating Forests for Pacific Drive (GDC 2025)](https://gdcvault.com/play/1035387/Twisting-Terrain-and-Populating-Forests) | [examples/pacific-drive](examples/pacific-drive/README.md) | 2026-12-23 |
 | 6 | [Kopparapu et al., Habitable Zones Around Main-Sequence Stars: New Estimates (2013)](https://arxiv.org/abs/1301.6674) | [specific/space](specific/space/README.md) | 2026-12-05 |
 | 6 | [Koster and Vogel, Classic Game Postmortem: Star Wars Galaxies (GDC 2021, slides)](https://www.raphkoster.com/games/presentations/classic-game-postmortem-star-wars-galaxies/) | [examples/star-wars-galaxies](examples/star-wars-galaxies/README.md) | 2026-12-23 |
+| 6 | [Koster and Vogel, Classic Game Postmortem: Star Wars Galaxies (GDC 2021, video)](https://www.youtube.com/watch?v=djJO1XSOwuI) | [examples/star-wars-galaxies](examples/star-wars-galaxies/README.md), [general/taxonomy](general/taxonomy.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-23 |
 | 6 | [Koster, A Jedi Saga (2015)](https://www.raphkoster.com/2015/04/16/a-jedi-saga/) | [examples/star-wars-galaxies](examples/star-wars-galaxies/README.md), [specific/quests](specific/quests/README.md) | 2026-12-23 |
 | 6 | [Koster, Designing a Living Society in SWG, part one (2015)](https://www.raphkoster.com/2015/04/21/designing-a-living-society-in-swg-part-one/) | [examples/star-wars-galaxies](examples/star-wars-galaxies/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-23 |
 | 6 | [Koster, Did players destroy the UO ecology?](https://www.raphkoster.com/games/snippets/did-players-destroy-the-uo-ecology/) | [examples/ultima-online](examples/ultima-online/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
@@ -2815,6 +2817,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Rosen and Dove, Pacific Drive Steam Next Fest 2024 Developer Livestream (video)](https://www.youtube.com/watch?v=EiFk7FFugQg) | [examples/pacific-drive](examples/pacific-drive/README.md), [specific/quests](specific/quests/README.md) | 2026-12-23 |
 | 6 | [Rosen, Frozen ragdolls (Wolfire blog, 2011)](https://www.wolfire.com/blog/2011/01/Frozen-ragdolls/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
 | 6 | [Rosen, Why we are not using Euphoria (Wolfire blog, 2009)](https://www.wolfire.com/blog/2009/11/why-we-are-not-using-euphoria/) | [examples/overgrowth](examples/overgrowth/README.md), [specific/animation](specific/animation/README.md) | 2026-12-05 |
+| 6 | [Rosewater, New World Order (Making Magic, 2011)](https://magic.wizards.com/en/news/making-magic/new-world-order-2011-12-05) | [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
 | 6 | [Ru5ty0ne, sts_map_oracle (copy of Slay the Spire's map generator, Rust)](https://github.com/Ru5ty0ne/sts_map_oracle) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 6 | [Ryan, Summerville, Mateas and Wardrip-Fruin, Toward Characters Who Observe, Tell, Misremember, and Lie (EXAG 2015)](https://cdn.aaai.org/ojs/12825/12825-52-16341-1-2-20201228.pdf) | [examples/bad-news](examples/bad-news/README.md), [specific/characters](specific/characters/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
 | 6 | [Sagristà, Volumetric galaxy rendering (2026)](https://tonisagrista.com/blog/2026/galaxy-rendering/) | [examples/gaia-sky](examples/gaia-sky/README.md) | 2026-12-23 |
@@ -3300,7 +3303,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-6868 sources.
+6872 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -5627,6 +5630,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Ropossum, PreferredCompsManager.cs (commit 7d8ca68, 2017)](https://github.com/ZGTR/CRUST-Physics-Engine/blob/7d8ca68451afcc20a7c0983ac57e2417a0111315/CRUSTEngine/CRUSTEngine/ProjectEngines/AuthoringTool/PreferredCompsManager.cs) | [examples/ropossum](examples/ropossum/README.md), [general/grammars](general/grammars.md), [general/search-based](general/search-based.md) | 2026-12-23 |
 | 5 | [Ropossum, RyseAgent.cs (commit 7d8ca68, 2017)](https://github.com/ZGTR/CRUST-Physics-Engine/blob/7d8ca68451afcc20a7c0983ac57e2417a0111315/CRUSTEngine/CRUSTEngine/ProjectEngines/PCGEngine/PlayabilityManagers/Ryse/RyseAgent.cs) | [examples/ropossum](examples/ropossum/README.md) | 2026-12-23 |
 | 5 | [Ros, A tour of Blue Prince's shifting rooms (PlayStation Blog, 8 April 2025)](https://blog.playstation.com/2025/04/08/a-tour-of-blue-princes-shifting-rooms-available-april-10-with-playstation-plus-game-catalog/) | [examples/blue-prince](examples/blue-prince/README.md) | 2026-12-23 |
+| 5 | [Ros, Designing the Shifting Rooms of Blue Prince (AIAS Game Maker's Notebook, 2025, video)](https://www.youtube.com/watch?v=xhggQry2J7M) | [examples/blue-prince](examples/blue-prince/README.md), [general/taxonomy](general/taxonomy.md), [specific/items](specific/items/README.md) | 2026-12-23 |
 | 5 | [Rosen, Blender as an animation editor (Wolfire blog, 2010)](https://www.wolfire.com/blog/2010/07/Blender-as-an-animation-editor/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
 | 5 | [Rosen, First fighting test (Wolfire blog, 2010)](https://www.wolfire.com/blog/2010/10/First-fighting-test/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
 | 5 | [Rosen, GDC 2014 Procedural Animation Video (Wolfire blog, 2014)](https://www.wolfire.com/blog/2014/05/GDC-2014-Procedural-Animation-Video/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
@@ -7472,7 +7476,6 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [GDC Vault, Designing Without a Pitch - FTL Postmortem (2013)](https://www.gdcvault.com/play/1018034/Designing-Without-a-Pitch-FTL) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 4 | [GDC Vault, Leveling Up: How AI's Transformative Role in Level Automation Production Adds Business Value in 'Candy Crush Saga' (session page, GDC 2024)](https://gdcvault.com/play/1034366/Leveling-Up-How-AI-s) | [examples/candy-crush-saga](examples/candy-crush-saga/README.md) | 2026-12-22 |
 | 4 | [GDC Vault, Three Approaches to Halo-style Behavior Tree AI (GDC 2007)](https://gdcvault.com/play/1014116/Three-Approaches-to-Halo-style) | [examples/halo](examples/halo/README.md) | 2026-12-22 |
-| 4 | [GDC Vault, Writing Modular Characters for System-Driven Games (2018)](https://gdcvault.com/play/1025017/) | [examples/moon-hunters](examples/moon-hunters/README.md) | 2026-12-23 |
 | 4 | [GDMC HTTP interface, LICENSE (May 2026)](https://github.com/Niels-NTG/gdmc_http_interface/blob/fbcd2b65153bdfc9e656b7b4b88d402a6dfefcc2/LICENSE) | [examples/gdmc](examples/gdmc/README.md) | 2026-12-23 |
 | 4 | [GDPC, LICENSE (September 2026)](https://github.com/avdstaaij/gdpc/blob/d93406efabecb3eb4af5b7b2de6d2e0983415c36/LICENSE) | [examples/gdmc](examples/gdmc/README.md) | 2026-12-23 |
 | 4 | [Gearbox, 1.5.1 Update (Steam, 30 November 2026)](https://steamcommunity.com/games/632360/announcements/detail/680768104678034191) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
@@ -7629,6 +7632,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Hytale Team, Update 2 patch notes (2026)](https://hytale.com/news/2026/1/hytale-patch-notes-update-2) | [examples/hytale](examples/hytale/README.md) | 2026-12-22 |
 | 4 | [Ian Boudreau, Streamers helped balance Slay the Spire (PCGamesN, 2019)](https://www.pcgamesn.com/slay-the-spire/slay-the-spire-balance) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 4 | [ICML 2023 proceedings page of the same paper](https://proceedings.mlr.press/v202/bauer23a.html) | [examples/xland](examples/xland/README.md) | 2026-12-23 |
+| 4 | [IGN, Minecraft Dungeons' Levels Are Procedurally Generated (E3 2019, video)](https://www.youtube.com/watch?v=THBLgv0Oja4) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
 | 4 | [IMSLP, Der allezeit fertige Polonoisen- und Menuettencomponist (Kirnberger)](https://imslp.org/wiki/Der_allezeit_fertige_Polonoisen-_und_Menuettencomponist_%28Kirnberger,_Johann_Philipp%29) | [examples/musical-dice-games](examples/musical-dice-games/README.md) | 2026-12-23 |
 | 4 | [IMSLP, Musikalische Würfelspiele, K.Anh.C.30.01](https://imslp.org/wiki/Musikalische_W%C3%BCrfelspiele,_K.Anh.C.30.01_%28Mozart,_Wolfgang_Amadeus%29) | [examples/musical-dice-games](examples/musical-dice-games/README.md) | 2026-12-23 |
 | 4 | [IMSLP, Musikalisches Würfelspiel, K.516f](https://imslp.org/wiki/Musikalisches_W%C3%BCrfelspiel,_K.516f_%28Mozart,_Wolfgang_Amadeus%29) | [examples/musical-dice-games](examples/musical-dice-games/README.md) | 2026-12-23 |
@@ -8682,6 +8686,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Singular Inversion Releases FaceGen Modeller 3.0 (Game Developer, 2003)](https://www.gamedeveloper.com/game-platforms/singular-inversion-releases-facegen-modeller-3-0) | [examples/facegen](examples/facegen/README.md) | 2026-12-23 |
 | 4 | [Singular Inversions Releases FaceGen Modeller 2.0 (Game Developer, 2001)](https://www.gamedeveloper.com/game-platforms/singular-inversions-releases-facegen-modeller-2-0) | [examples/facegen](examples/facegen/README.md) | 2026-12-23 |
 | 4 | [Sinha, Galak-Z: The Dimensional Interview (GamingBolt, before the release)](https://gamingbolt.com/galak-z-the-dimensional-interview-a-modern-halo-and-far-cry-3-mixed-in-a-2d-shell) | [examples/galak-z](examples/galak-z/README.md) | 2026-12-23 |
+| 4 | [Sinvicta, Crab Champions Developer Interview (video, July 2023)](https://www.youtube.com/watch?v=CUkkzrDgq58) | [examples/crab-champions](examples/crab-champions/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-23 |
 | 4 | [Size Five Games, The Swindle (Steam store page)](https://store.steampowered.com/app/369110/The_Swindle/) | [examples/the-swindle](examples/the-swindle/README.md) | 2026-12-23 |
 | 4 | [Skaz, Map editor territory constraints and caps (Steam guide, 2021)](https://steamcommunity.com/sharedfiles/filedetails/?id=2578790339) | [examples/humankind](examples/humankind/README.md) | 2026-12-23 |
 | 4 | [Slay the Spire Wiki, Patch Notes](https://slaythespire.wiki.gg/wiki/Patch_Notes) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
@@ -9509,8 +9514,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Daily expedition instead of regular settlement? (Steam forum, May 2023)](https://steamcommunity.com/app/1336490/discussions/0/3819659084189209934/) | [examples/against-the-storm](examples/against-the-storm/README.md) | 2026-12-23 |
 | 3 | [Davies, SpaceshipGenerator, LICENSE (f9d9a3c, 2017)](https://github.com/a1studmuffin/SpaceshipGenerator/blob/f9d9a3cdff096ce2ad22d645c54c9143f14d8550/LICENSE) | [examples/spaceship-generator](examples/spaceship-generator/README.md) | 2026-12-23 |
 | 3 | [Deogracias, Frustrating follow-up: Super Meat Boy Forever review (Gaming Trend, 2021)](https://gamingtrend.com/reviews/frustrating-follow-up-super-meat-boy-forever-review/) | [examples/super-meat-boy-forever](examples/super-meat-boy-forever/README.md) | 2026-12-23 |
+| 3 | [DevPlay, Dorfromantik: Vom Kursprojekt zum Indie Hit (2022, video, German)](https://www.youtube.com/watch?v=RWBGQT0Dx4w) | [examples/dorfromantik](examples/dorfromantik/README.md) | 2026-12-23 |
 | 3 | [devtrackers.gg, Cube World dev tracker (copies of Wollay's posts)](https://devtrackers.gg/cube-world) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 3 | [Dinosaur Polo Club, Mini Motorways (game page)](https://dinopoloclub.com/games/mini-motorways/) | [examples/mini-motorways](examples/mini-motorways/README.md) | 2026-12-15 |
+| 3 | [Djemili, Generative storytelling: systems & tall tales (A MAZE., published 2017, video)](https://www.youtube.com/watch?v=IouSHZbYU6w) | [examples/curious-expedition](examples/curious-expedition/README.md) | 2026-12-23 |
 | 3 | [Does the Alien feel random to anybody else? (Steam forum, 2026)](https://steamcommunity.com/app/214490/discussions/0/802342772998805477/) | [examples/alien-isolation](examples/alien-isolation/README.md) | 2026-12-23 |
 | 3 | [Dogubomb and Raw Fury, Blue Prince Demo Extension (Steam, 17 June 2024)](https://steamcommunity.com/games/1569580/announcements/detail/5998312279145327962) | [examples/blue-prince](examples/blue-prince/README.md) | 2026-12-23 |
 | 3 | [Dogubomb and Raw Fury, Blue Prince Patch 1.1 (Steam, 15 April 2025)](https://steamcommunity.com/games/1569580/announcements/detail/643559577714951543) | [examples/blue-prince](examples/blue-prince/README.md) | 2026-12-23 |
