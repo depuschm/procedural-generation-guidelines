@@ -225,6 +225,7 @@ The size of a goal can follow the player too. In [Dorfromantik](../../examples/d
 | [Plants vs. Zombies](../../examples/plants-vs-zombies/README.md) | Waves come at a gentle basic pace, and the next one comes at once when the health of the current wave falls below about 70 or 80 percent, so that good players don't wait (Developer, interview, 2019) | [Fan, 2019](https://www.youtube.com/watch?v=_o2aNOKe1NU) |
 | [Dorfromantik](../../examples/dorfromantik/README.md) | Quests lie on the tiles and ask for a group of a certain size. The number follows the player's largest open group and the length of the game, and new quests come less often while many are open (Developer, 2021 and 2022) | [Dom, July 2021](https://steamcommunity.com/app/1455840/discussions/0/3046105389671311899/), [Beta 0.5b](https://steamcommunity.com/games/1455840/announcements/detail/3099041925838023142) |
 | [Curious Expedition](../../examples/curious-expedition/README.md) | Hundreds of hand-written events that name the state they need, such as an angry companion, and know as little as possible about each other (Developer) | [Djemili, 2026](https://riad.de/blog/procedural-generation-lessons/) |
+| [Against the Storm](../../examples/against-the-storm/README.md) | Draws orders by the settlement's biome, species and buildings, so that no impossible task is offered, and since 1.7 fits many rewards to the species (Developer) | [Update 1.7](https://steamcommunity.com/games/1336490/announcements/detail/546726945175371800) |
 
 ## Tutorials and further reading
 

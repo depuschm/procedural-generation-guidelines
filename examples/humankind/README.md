@@ -76,7 +76,16 @@ These rules are for maps that players draw. No source says that the generator te
 | Labels for the computer players | The computer players don't know by themselves what a continent is. Some goals of the game also ask who controls a whole continent | Developer (2021) | [Dyce, 2021](https://www.youtube.com/watch?v=Q0_C_gPYF_U) |
 | Not too many | The number of territories is limited. A player counted 256 on a Huge map. That makes about 52 tiles for each if they cover all 13,200 tiles (this page's calculation) | Developer (notes of November 2021), Observed (August 2021) | [1.0.5.549 notes](https://steamcommunity.com/games/1124300/announcements/detail/3118175248894278826), [Skaz, 2021](https://steamcommunity.com/sharedfiles/filedetails/?id=2578790339) |
 
-The first editor said only that some territory was wrong, not which one. Dyce ran into this himself on the stream, four days before the release, and a patch two weeks later worked on it ([Dyce, 2021](https://www.youtube.com/watch?v=Q0_C_gPYF_U), [1.2.116 notes](https://steamcommunity.com/games/1124300/announcements/detail/2956038141931921830)).
+The first editor said what was wrong, such as a territory that is too big, but not which territory it was. Dyce ran into this himself on the stream, four days before the release, and a patch two weeks later worked on it ([Dyce, 2021](https://www.youtube.com/watch?v=Q0_C_gPYF_U), [1.2.116 notes](https://steamcommunity.com/games/1124300/announcements/detail/2956038141931921830)).
+
+In the demo a bay of land crabs is cut into areas in this way, and the visitor looks for three faults, with and without being told the place.
+
+<div class="demo" data-demo="the-last-low-tide" data-step="3" data-steps="2-3" markdown>
+
+[Interactive demo: the last low tide, steps 2 to 3](../../demos/the-last-low-tide.html#step=3&steps=2-3)
+
+</div>
+
 
 ### Fair starts: what is known
 
@@ -110,7 +119,16 @@ Endless Legend 2 is played on an ocean planet. After each season of storms the s
 
 The first versions had eight small falls. They came so often that "you started ignoring them" ([Amplitude, September 2025](https://community.amplitude-studios.com/amplitude-studios/endless-legend-2/blogs/989-state-of-the-game-%E2%80%93-september-2025)). Now there are three, and each shows more land. The deeper a region lay, the richer it is and the more dangerous ([Amplitude, dev diary 3](https://community.amplitude-studios.com/amplitude-studios/endless-legend-2/blogs/970-dangers-of-saiadha-dev-diary-3)). At first the generator chose resources by the highest point of a territory. Since May 2026 it goes by the height of the tile, so a territory that is half under water can hold several kinds ([Update 25](https://community.amplitude-studios.com/amplitude-studios/endless-legend-2/blogs/1058-update-25-stand-united)).
 
-The weak spot was the end. When all the sea is gone, the world is one open plain, "which feels a lot like the big open map you had in the last game". Lakes stay when the sea falls, so the team turned to them. In spring 2026 it added more, and "they were everywhere". In summer it took some back. In November Paxton was still trying settings with fewer but larger lakes than the richest setting, and found that the same values give many lakes on a map of islands and few on a map of continents ([March 2026](https://community.amplitude-studios.com/amplitude-studios/endless-legend-2/blogs/1042-state-of-the-game-march-2026), [June 2026](https://community.amplitude-studios.com/amplitude-studios/endless-legend-2/blogs/1064-state-of-the-game-june-2026), [November 2026](https://community.amplitude-studios.com/amplitude-studios/endless-legend-2/blogs/1118-state-of-the-game-november-2026)).
+The weak spot was the end. When all the sea is gone, the world is one open plain, "which feels a lot like the big open map you had in the last game". Lakes stay when the sea falls, so the team turned to them. In spring 2026 it added more, and "they were everywhere". In summer it took some back. In November Paxton was still trying settings with fewer but larger lakes than the richest setting, and found that the same values give many lakes on a map of islands and far fewer on a map of continents ([March 2026](https://community.amplitude-studios.com/amplitude-studios/endless-legend-2/blogs/1042-state-of-the-game-march-2026), [June 2026](https://community.amplitude-studios.com/amplitude-studios/endless-legend-2/blogs/1064-state-of-the-game-june-2026), [November 2026](https://community.amplitude-studios.com/amplitude-studios/endless-legend-2/blogs/1118-state-of-the-game-november-2026)).
+
+The demo lets the water of its bay fall, and counts narrow passes, long ways round and pools at every stage. All its bays are good at the start, and about a quarter of them are dull at the end. What counts as dull is the demo's own limit, which the visitor can move.
+
+<div class="demo" data-demo="the-last-low-tide" data-step="7" data-steps="4-10" markdown>
+
+[Interactive demo: the last low tide, steps 4 to 10](../../demos/the-last-low-tide.html#step=7&steps=4-10)
+
+</div>
+
 
 ### How the three games differ
 
