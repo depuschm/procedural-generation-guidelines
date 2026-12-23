@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First the resources, then the start: a map from tiles that match, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  @media (max-width: 560px) {   /* ten steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 28px; padding: 3px 2px; }
+  }
+  .ckey label output { min-width: 3.2em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+  .side ul.legend { margin-bottom: 9px; }
+  .legend canvas.key { width: 14px; height: 14px; flex: none; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(max(150px, 23%), 1fr)); }
+  canvas#view.pick { cursor: crosshair; }
+  .board { flex: 1 0 min(100%, 702px); max-width: 702px; }
+  body:not(.embed) .side .legend { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>First the resources, then the start</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Some potters want to settle on a tidal flat. Its map is laid from hand-drawn tiles that touch only where their sides match,
+    then clay, peat, springs and salt are spread over places marked on the tiles, and only at the end is the camp's place chosen, near what the potters need.
+    The order follows <a href="https://www.gamedeveloper.com/design/systematic-chaos-procedural-map-generation-in-the-riftbreaker">an article by EXOR Studios</a> on the maps of The Riftbreaker, written in 2020, before the game's release.
+    <strong>The flat, the tiles, the deposits, their numbers and all pictures are this page's own, and every count is made on this page.</strong>
+    Click through the steps, change a setting, and see what else changes with it.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="436" role="img" aria-label="A map of a tidal flat, laid from tiles"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Notes and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this map</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed (any text)</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label><span class="lx">Tile, 1 to 9 (step 1; or click one)</span><span class="ls">Tile</span> <output id="tileOut"></output>
+      <input type="range" id="tile" min="1" max="9" step="1">
+    </label>
+    <label><span class="lx">Side at which another tile is to touch (step 1)</span><span class="ls">Side</span>
+      <select id="side_" aria-label="Side">
+        <option value="0">Top</option>
+        <option value="1">Right</option>
+        <option value="2">Bottom</option>
+        <option value="3">Left</option>
+      </select>
+    </label>
+    <label><span class="lx">Large piece (from step 2 on)</span><span class="ls">Large piece</span>
+      <select id="big" aria-label="Large piece">
+        <option value="0">Basin, 2 × 2</option>
+        <option value="1">Channel, 3 × 1</option>
+      </select>
+    </label>
+    <label><span class="lx">Cell, in the order of filling (steps 3 and 4; or click one)</span><span class="ls">Cell</span> <output id="cellOut"></output>
+      <input type="range" id="cell" min="1" max="21" step="1">
+    </label>
+    <label><span class="lx">Tile whose copies are framed (step 5; or click one)</span><span class="ls">Copies of tile</span> <output id="copiesOut"></output>
+      <input type="range" id="copies" min="1" max="9" step="1">
+    </label>
+    <label class="check"><input type="checkbox" id="limits"> <span>Limits for each kind</span></label>
+    <label><span class="lx">Setting to change (step 7; it stays for the later steps)</span><span class="ls">Change</span>
+      <select id="set" aria-label="Setting to change">
+        <option value="0">Number</option>
+        <option value="1">Size</option>
+        <option value="2">Richness</option>
+      </select>
+    </label>
+    <label><span class="lx">Its value</span><span class="ls">to</span> <output id="valOut"></output>
+      <input type="range" id="val" min="50" max="200" step="10" aria-label="Value of the setting">
+    </label>
+    <label><span class="lx">Amount in every deposit (step 8 only)</span><span class="ls">Amount</span> <output id="amountOut"></output>
+      <input type="range" id="amount" min="100" max="1000" step="100">
+    </label>
+    <label><span class="lx">What the amount changes (step 8)</span><span class="ls">Changes</span>
+      <select id="grow" aria-label="What the amount changes">
+        <option value="1">Richness and width</option>
+        <option value="0">Richness only</option>
+      </select>
+    </label>
+    <label><span class="lx">Hut, 1 is the best (step 9; or click one)</span><span class="ls">Hut</span> <output id="rankOut"></output>
+      <input type="range" id="rank" min="1" max="12" step="1">
+    </label>
+    <label><span class="lx">What the potters need (steps 9 and 10)</span><span class="ls">Needs</span> <output id="needOut"></output>
+      <input type="range" id="need" min="50" max="200" step="10">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (what drives the step: sides that clash, turns that fit, draws, rolls, distances)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>What the sources say, and what this page adds.</strong>
+    From the studio: tiles that touch only where their sides match, four turns, large pieces laid whole before the rest, marked places, kinds and amounts between a smallest and a largest value, a deposit that is richest in the middle, and the start chosen last.
+    The studio doesn't say what happens when no tile fits, how the limits are kept, or how “closest” is measured, so those parts are this page's own.
+    It describes one roll for each deposit, its amount. Separate settings for number, size and richness are a rule of this repository, <a href="../specific/terrain/#TERR-35">TERR-35</a>, taken from Factorio, and the studio's own bug report shows why.
+    The page on <a href="../examples/the-riftbreaker/">The Riftbreaker</a> describes the whole generator with its sources.
+  </div>
+
+  <h2 data-full-only>Eight more seeds</h2>
+  <p class="lede" data-full-only>The finished maps of the seeds next to this one, with the settings chosen above. The camp lies at the best hut, and the circle holds enough clay, peat and fresh water; its radius stands below. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    Method: <a href="https://www.gamedeveloper.com/design/systematic-chaos-procedural-map-generation-in-the-riftbreaker" target="_blank" rel="noopener">Bomak, 2020</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="resources-then-the-start.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Demo for <em>procedural-generation-guidelines</em>. Sources, all by EXOR Studios unless another name is given:
+      <a href="https://www.gamedeveloper.com/design/systematic-chaos-procedural-map-generation-in-the-riftbreaker">Systematic Chaos: Procedural Map Generation in The Riftbreaker</a>
+      (Piotr Bomak, Game Developer blog, 10 September 2020; Developer, before release) for the order of the whole process, the information on each edge, tiles that touch only where their sides match, turns of 0, 90, 180 and 270 degrees, tiles that may repeat,
+      large structures put on the map “in its entirety” before “the surrounding area is then filled”, the places marked by designers, the kind drawn before the amount, the amount as “a simple roll between the minimum and maximum values”, the field that is richest towards its middle, and the start chosen after everything else, “the closest to the minimum basic resources necessary for the player”; also for the size of 5 by 5 tiles;
+      <a href="https://steamcommunity.com/games/780310/announcements/detail/1728750078247740321">Scavenger hunt: resources in The Riftbreaker</a> (Steam, 6 December 2019; Developer, alpha) for places that don't say what they will hold, or whether they will hold anything, a smallest and a largest value for every kind, and the reason: no map without a basic resource;
+      <a href="https://steamcommunity.com/games/780310/announcements/detail/530979020978782543">Adjusting Custom Difficulty to Your Liking</a> (Steam, 25 July 2025; Developer, beta of version 2.0) for the setting from 1% to 1000% whose bug made deposits grow “not only in density, but also size, taking over the entire map”;
+      <a href="https://steamcommunity.com/games/780310/announcements/detail/3723956416432217908">Acidic Plains Biome Gets a Revamp</a> (Steam, 21 April 2023; Developer) for a set of nine tiles;
+      the <a href="https://exorstudios.github.io/riftbreaker-wiki/docs/game-reflection/classes/resource_volume/">ResourceVolume</a> page of the studio's modding wiki (2023; Official data), whose fields have a smallest and a largest number of deposits beside a smallest and a largest amount; only the names are known, not what the game does with them.
+      For three separate settings: <a href="https://factorio.com/blog/post/fff-282">Friday Facts #282</a> and <a href="https://factorio.com/blog/post/fff-258">#258</a> (Factorio; Developer).
+      The repository's page <a href="../examples/the-riftbreaker/">The Riftbreaker</a> describes the game's generation with these sources.
+      The code here is a new implementation of what they describe; no code, data or picture is copied from them.
+    </p>
+    <p>
+      What is this page's own:
+      <strong>The setting.</strong> The potters, the tidal flat, the nine tiles, the two large pieces, clay, peat, springs and salt, and every number about them: 3 to 5 deposits of clay, 3 to 5 of peat, 2 to 4 springs and 1 to 3 of salt, 10 to 14 in all, 12 to 28 squares and 2 to 6 loads a square for each, and a need of 60, 60 and 40 loads.
+      <strong>The three letters.</strong> The article says that each edge carries information for matching, not what it is.
+      <strong>The filling.</strong> Row by row, every tile that fits with the same chance. The studio's modding wiki also names <a href="https://exorstudios.github.io/riftbreaker-wiki/docs/game-reflection/classes/tile_spawn_rule/">a weight and limits for each tile</a>. The large piece is never turned here.
+      <strong>A gap.</strong> Where nothing fits, this page leaves the cell empty in steps 3 and 4, and from step 5 on it begins the fill again until no cell is empty. The article only says that it takes “quite a bit of gymnastics to make it all work”.
+      <strong>The draw of the kinds,</strong> which keeps enough draws for the kinds that are still missing. The post of 2019 sets the limits for the amount; here they hold for the number of deposits.
+      <strong>The size roll</strong> and the number setting. The article has one roll, the amount, inside an area that a designer marked.
+      <strong>The bug.</strong> How fast deposits grew isn't told. Here each becomes as many times wider as it becomes richer.
+      <strong>The distance.</strong> A straight line from a hut to the middle of a deposit. For each basic kind the nearest deposits are counted until they hold enough, and the farthest one needed decides. Creeks are ignored, and nothing here checks that the potters can walk there; no source mentions such a check either.
+      <strong>The comparisons</strong> with a large piece laid last, kinds without limits, a start drawn first and a start near the middle, and all counts over 300 maps. They say nothing about the game's own maps.
+      <strong>Left out:</strong> ground materials, prefabs, props, creatures, and everything after the start.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact picture.
+      See also the sibling demos: <a href="herringbone-wang-tiles.html">A seamless world from hand-made tiles</a>, <a href="factorio-ores.html">Ore patches from spot noise</a> and
+      <a href="freeciv-islands.html">Fair islands and scored starts</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// The generator. The order of the passes follows Piotr Bomak's article of 2020 on The Riftbreaker, written anew for
+// this page. The tiles, the kinds, all numbers and the counts are this page's own. There is no Math.random anywhere in generation.
+// ---------------------------------------------------------------------------
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function RNG(seed) {                   // this page's generator (mulberry32)
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const streamOf = (seed, name) => RNG(hashString(seed + "/" + name));      // one stream of random numbers for each part, all from one seed
+
+// ---- The tiles. A side is S (sand), C (a creek crosses it) or M (salt marsh lies across it); the corners of every tile are sand.
+// Sides go clockwise from the top. Places are in squares of the ground, 20 to a tile.
+const N = 5, CELLS = N * N, Q = 20, G = N * Q;                             // 5 by 5 tiles, 100 by 100 squares
+const TILES = [
+  { name: "Bare flat", sides: "SSSS", at: [[5, 5], [15, 5.5], [5.5, 15], [15, 15]], start: [10, 10] },
+  { name: "Creek", sides: "CSCS", at: [[4.5, 5], [15.5, 13.5]], start: [4.8, 14] },
+  { name: "Bend", sides: "CCSS", at: [[16.5, 3.5], [4.6, 14.5], [14, 15.5]], start: [4.8, 5.5] },
+  { name: "Fork", sides: "CCCS", at: [[4.6, 10], [15.5, 4.5], [15.5, 15.5]] },
+  { name: "Marsh edge", sides: "MSSS", at: [[10, 4], [4.5, 14.5], [15.5, 14.5]], start: [10, 15] },
+  { name: "Marsh corner", sides: "MMSS", at: [[4.8, 14.5], [13.4, 6.6]] },
+  { name: "Creek to marsh", sides: "CMSS", at: [[4.8, 5], [4.4, 15.4], [15.6, 16]], start: [10, 12.4] },
+  { name: "Marsh to creek", sides: "MCSS", at: [[4.6, 13.5], [12.2, 15.5]] },
+  { name: "Marsh bay", sides: "MMMS", at: [[4.2, 10], [13.6, 10]] },
+];
+const PIECES = [
+  { name: "Tidal basin", w: 2, h: 2, N: "SC", E: "SM", S: "MS", W: "CS", at: [[5, 4.6], [35.4, 6.5], [34.5, 35], [5, 33.5]] },
+  { name: "Long channel", w: 3, h: 1, N: "SMS", E: "C", S: "MSS", W: "C", at: [[8, 3.6], [30, 3.6], [10, 16.4], [49, 16]] },
+];
+const hash2 = (i, j, k) => { let h = Math.imul(i + 71, 0x9E3779B1) ^ Math.imul(j + 131, 0x85EBCA77) ^ Math.imul(k + 17, 0xC2B2AE3D); h = Math.imul(h ^ (h >>> 15), 0x2C1B3C6D); h = Math.imul(h ^ (h >>> 12), 0x297A2D39); return ((h ^ (h >>> 15)) >>> 0) / 4294967296; };
+function soft(x, y, k) {               // smooth noise from 0 to 1, for wobbly shores
+  const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v);
+  return (hash2(i, j, k) * (1 - a) + hash2(i + 1, j, k) * a) * (1 - b) + (hash2(i, j + 1, k) * (1 - a) + hash2(i + 1, j + 1, k) * a) * b;
+}
+const segDist = (x, y, a, b, c, d) => { const t = clamp(((x - a) * (c - a) + (y - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2), 0, 1); return Math.hypot(x - a - t * (c - a), y - b - t * (d - b)); };
+const SAND = 0, MARSH = 1, WATER = 2;
+const MID_SIDE = [[10, 0], [20, 10], [10, 20], [0, 10]], INNER = [[14, 6], [14, 14], [6, 14], [6, 6]];
+const SIDES_OF = TILES.map(t => ({ C: [0, 1, 2, 3].filter(d => t.sides[d] === "C"), M: [0, 1, 2, 3].filter(d => t.sides[d] === "M") }));
+const CREEK = 1.35;                    // half the width of a creek, in squares
+// What lies at a point of a tile, in squares from its top left corner. The wobble dies out towards the sides, so that tiles join.
+function groundOf(k, x, y) {
+  const { C, M } = SIDES_OF[k], edge = Math.min(x, y, Q - x, Q - y), calm = clamp(edge / 3.5, 0, 1), wob = (soft(x / 3.1, y / 3.1, k) - 0.5) * 2 * calm;
+  let creek = 99;
+  if (C.length === 2 && C[1] - C[0] === 1) creek = Math.abs(Math.hypot(x - 20, y) - 10);                                       // a bend around the top right corner
+  else if (C.length === 1) { const a = C[0] ? Math.atan2(20 - x, y) : Math.atan2(y, 20 - x); creek = a >= 0 && a <= 1.05 ? Math.abs(Math.hypot(x - 20, y) - 10) : 99; }     // ends in the marsh
+  else for (const d of C) creek = Math.min(creek, segDist(x, y, 10, 10, MID_SIDE[d][0], MID_SIDE[d][1]));
+  if (creek < CREEK + wob * 0.55) return WATER;
+  let marsh = -99;
+  for (const d of M) {
+    marsh = Math.max(marsh, 6.4 - Math.hypot(x - MID_SIDE[d][0], y - MID_SIDE[d][1]));
+    if (M.includes((d + 1) % 4)) marsh = Math.max(marsh, 4.6 - Math.hypot(x - INNER[d][0], y - INNER[d][1]));
+  }
+  return marsh + wob * 1.3 > 0 ? MARSH : SAND;
+}
+const LIPS = PIECES.map(p => {          // where creeks and marsh reach the outer sides of a large piece
+  const W = p.w * Q, H = p.h * Q, out = { C: [], M: [], S: [] };
+  for (let i = 0; i < p.w; i++) { out[p.N[i]].push([i * Q + 10, 0]); out[p.S[i]].push([i * Q + 10, H]); }
+  for (let j = 0; j < p.h; j++) { out[p.E[j]].push([W, j * Q + 10]); out[p.W[j]].push([0, j * Q + 10]); }
+  return out;
+});
+function groundOfPiece(b, x, y) {      // the same for a piece that covers several cells
+  const p = PIECES[b], W = p.w * Q, H = p.h * Q, edge = Math.min(x, y, W - x, H - y), calm = clamp(edge / 3.5, 0, 1), wob = (soft(x / 3.4, y / 3.4, 40 + b) - 0.5) * 2 * calm;
+  const pool = b === 0 ? 11.2 - Math.hypot((x - 20.5) / 1.05, y - 20) : 2.7 - segDist(x, y, 12, 10, 48, 10);
+  if (pool + wob * (b === 0 ? 1.6 : 0.7) > 0) return WATER;
+  for (const m of LIPS[b].C) if (segDist(x, y, m[0], m[1], b === 0 ? clamp(m[0], 12, 30) : clamp(m[0], 12, 48), b === 0 ? clamp(m[1], 12, 28) : 10) < CREEK + wob * 0.55) return WATER;
+  for (const r of LIPS[b].M) if (6.4 - Math.hypot(x - r[0], y - r[1]) + wob * 1.3 > 0) return MARSH;
+  return SAND;
+}
+const turnSides = (s, r) => [0, 1, 2, 3].map(d => s[(d - r + 4) % 4]).join("");             // the sides after r quarter turns clockwise
+const turnPoint = (p, r) => { let [x, y] = p; for (let i = 0; i < r; i++) [x, y] = [Q - y, x]; return [x, y]; };
+const TURNED = TILES.map(t => [0, 1, 2, 3].map(r => turnSides(t.sides, r))), WAYS = new Set(TURNED.flat()).size;        // WAYS: how many different sets of sides the turns make of the nine
+// The ground of every tile in every turn, one value for each square, read at its middle.
+const GROUND = TILES.map((t, k) => { const one = new Uint8Array(Q * Q); for (let y = 0; y < Q; y++) for (let x = 0; x < Q; x++) one[y * Q + x] = groundOf(k, x + .5, y + .5); return one; })
+  .map(one => [0, 1, 2, 3].map(r => { const g = new Uint8Array(Q * Q); for (let y = 0; y < Q; y++) for (let x = 0; x < Q; x++) { const [a, b] = turnPoint([x + .5, y + .5], r); g[Math.floor(b) * Q + Math.floor(a)] = one[y * Q + x]; } return g; }));
+const PIECE_GROUND = PIECES.map((p, b) => { const W = p.w * Q, g = new Uint8Array(W * p.h * Q); for (let y = 0; y < p.h * Q; y++) for (let x = 0; x < W; x++) g[y * W + x] = groundOfPiece(b, x + .5, y + .5); return g; });
+
+// ---- Filling the map. The large piece lies first; then the cells follow row by row, and each new tile has to match every side that already lies.
+const FILL_TRIES = 200;
+function fitsAt(need, turning) {       // the tiles that match what is needed, each with the turns in which it does
+  const out = [];
+  for (let k = 0; k < TILES.length; k++) {
+    const turns = [];
+    for (let r = 0; r < (turning ? 4 : 1); r++) { const s = TURNED[k][r]; if ((need[0] === "" || need[0] === s[0]) && (need[1] === "" || need[1] === s[1]) && (need[2] === "" || need[2] === s[2]) && (need[3] === "" || need[3] === s[3])) turns.push(r); }
+    if (turns.length) out.push({ k, turns });
+  }
+  return out;
+}
+function layPiece(rand, b) {
+  const p = PIECES[b];
+  return { b, x: Math.floor(rand() * (N - p.w + 1)), y: Math.floor(rand() * (N - p.h + 1)), w: p.w, h: p.h };
+}
+const pieceSides = (b, x, y) => { const p = PIECES[b]; return [y === 0 ? p.N[x] : "", x === p.w - 1 ? p.E[y] : "", y === p.h - 1 ? p.S[x] : "", x === 0 ? p.W[y] : ""]; };
+function fillMap(rand, big, turning) {
+  const cells = new Array(CELLS).fill(null), sides = new Array(CELLS).fill(null);
+  if (big) for (let y = 0; y < big.h; y++) for (let x = 0; x < big.w; x++) { const i = (big.y + y) * N + big.x + x; cells[i] = { big: true }; sides[i] = pieceSides(big.b, x, y); }
+  let gaps = 0, fits = 0, filled = 0, order = 0;
+  for (let i = 0; i < CELLS; i++) {
+    if (cells[i]) continue;
+    const x = i % N, a = rand(), b = rand();
+    const need = [i >= N && sides[i - N] ? sides[i - N][2] : "", x < N - 1 && sides[i + 1] ? sides[i + 1][3] : "", i < CELLS - N && sides[i + N] ? sides[i + N][0] : "", x > 0 && sides[i - 1] ? sides[i - 1][1] : ""];
+    const fit = fitsAt(need, turning); order++; filled++; fits += fit.length;
+    if (!fit.length) { gaps++; cells[i] = { gap: true, need, fit, order }; continue; }
+    const f = fit[Math.floor(a * fit.length)], r = f.turns[Math.floor(b * f.turns.length)];
+    cells[i] = { k: f.k, r, need, fit, order }; sides[i] = TURNED[f.k][r];
+  }
+  return { cells, sides, gaps, fits, filled, big };
+}
+function fillUntilWhole(seed, run, big) {   // this page's own way out of a gap (or of a map with fewer than two places to start): begin the fill again with the next random numbers
+  for (let t = 1; ; t++) {
+    const m = fillMap(streamOf(seed, run + "/tiles/" + t), big, true);
+    if ((!m.gaps && m.cells.filter(c => c.k != null && TILES[c.k].start).length > 1) || t === FILL_TRIES) { m.tries = t; return m; }
+  }
+}
+// ---- Places, deposits, starts
+function placesOf(map) {
+  const spots = [], starts = [];
+  map.cells.forEach((c, i) => {
+    if (c.k == null) return;
+    const ox = (i % N) * Q, oy = Math.floor(i / N) * Q, t = TILES[c.k];
+    t.at.forEach(p => { const [x, y] = turnPoint(p, c.r); spots.push({ x: ox + x, y: oy + y, cell: i, k: c.k }); });
+    if (t.start) { const [x, y] = turnPoint(t.start, c.r); starts.push({ x: ox + x, y: oy + y, cell: i, k: c.k }); }
+  });
+  if (map.big) PIECES[map.big.b].at.forEach(p => spots.push({ x: map.big.x * Q + p[0], y: map.big.y * Q + p[1], cell: -1, k: -1 }));
+  return { spots, starts };
+}
+function groundMap(map) {
+  const g = new Uint8Array(G * G);
+  map.cells.forEach((c, i) => {
+    if (c.k == null) return;
+    const ox = (i % N) * Q, oy = Math.floor(i / N) * Q, s = GROUND[c.k][c.r];
+    for (let y = 0; y < Q; y++) for (let x = 0; x < Q; x++) g[(oy + y) * G + ox + x] = s[y * Q + x];
+  });
+  if (map.big) { const s = PIECE_GROUND[map.big.b], W = map.big.w * Q; for (let y = 0; y < map.big.h * Q; y++) for (let x = 0; x < W; x++) g[(map.big.y * Q + y) * G + map.big.x * Q + x] = s[y * W + x]; }
+  return g;
+}
+const KINDS = [
+  { name: "clay", least: 3, most: 5, need: 60 },
+  { name: "peat", least: 3, most: 5, need: 60 },
+  { name: "springs", least: 2, most: 4, need: 40 },
+  { name: "salt", least: 1, most: 3, need: 0 },
+];
+const BASIC = KINDS.map((k, i) => i).filter(i => KINDS[i].need), MARK_R = 3.4, AREA = [12, 28], RICH = [2, 6];     // squares under a deposit, loads in a square
+const limitsOf = num => KINDS.map(k => [Math.max(1, Math.round(k.least * num)), Math.max(1, Math.round(k.most * num))]);
+const sumOf = a => a.reduce((p, q) => p + q, 0);
+function drawKinds(seed, run, spots, num, limited) {
+  const lim = limitsOf(num), lo = sumOf(lim.map(l => l[0])), hi = sumOf(lim.map(l => l[1])), rand = streamOf(seed, run + "/places"), kinds = streamOf(seed, run + "/kinds");
+  const total = Math.min(spots.length, clamp(Math.round((10 + rand() * 4) * num), lo, hi)), left = spots.map((s, i) => i), n = KINDS.map(() => 0), out = [];
+  for (let j = 0; j < total; j++) {
+    const at = left.splice(Math.floor(rand() * left.length), 1)[0], missing = sumOf(n.map((v, k) => Math.max(0, lim[k][0] - v))), must = limited && missing >= total - j;
+    const allowed = KINDS.map((k, i) => i).filter(k => !limited || (must ? n[k] < lim[k][0] : n[k] < lim[k][1]));
+    const kind = allowed[Math.floor(kinds() * allowed.length)];
+    n[kind]++; out.push({ spot: at, kind, must, allowed });
+  }
+  return { draws: out, n, lim, total };
+}
+// Three rolls for each deposit: its size, its richness and where its middle lies inside the marked place.
+function makeDeposits(seed, run, spots, draws, size, rich, wide) {
+  return draws.map((d, j) => {
+    const r4 = streamOf(seed, run + "/deposit/" + j), a = (AREA[0] + r4() * (AREA[1] - AREA[0])) * size, dens = (RICH[0] + r4() * (RICH[1] - RICH[0])) * rich, room = Math.max(0, MARK_R - Math.sqrt(a / Math.PI)), s = spots[d.spot], turn = r4() * 2 * Math.PI, off = Math.sqrt(r4()) * room;
+    return { kind: d.kind, x: s.x + Math.cos(turn) * off, y: s.y + Math.sin(turn) * off, r: Math.sqrt(a / Math.PI) * (wide || 1), area: a, dens, squares: 0, loads: 0, spot: d.spot };
+  });
+}
+const OWNER = new Int16Array(G * G), DEPTH = new Float32Array(G * G);
+// Marks the squares of every deposit on dry ground; a square under two deposits belongs to the one whose middle is nearer, by its own radius.
+function spread(ground, deps, times) {
+  OWNER.fill(-1); DEPTH.fill(9);
+  deps.forEach((d, j) => {
+    d.squares = d.loads = 0;
+    for (let y = Math.max(0, Math.floor(d.y - d.r)); y <= Math.min(G - 1, d.y + d.r); y++) for (let x = Math.max(0, Math.floor(d.x - d.r)); x <= Math.min(G - 1, d.x + d.r); x++) {
+      const t = Math.hypot(x + .5 - d.x, y + .5 - d.y) / d.r, i = y * G + x;
+      if (t <= 1 && t < DEPTH[i] && ground[i] !== WATER) { DEPTH[i] = t; OWNER[i] = j; }
+    }
+  });
+  for (let i = 0; i < G * G; i++) if (OWNER[i] >= 0) { const d = deps[OWNER[i]]; d.squares++; d.loads += d.dens * (times || 1) * (2 - 1.5 * DEPTH[i]); }      // richest in the middle; the mean over a disc is 1
+}
+function freeGround(ground) {          // dry squares without a deposit, and the largest square of them
+  let free = 0, best = 0, bx = 0, by = 0; const run = new Uint8Array(G * G);
+  for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
+    const i = y * G + x;
+    if (ground[i] === WATER || OWNER[i] >= 0) continue;
+    free++; run[i] = x && y ? 1 + Math.min(run[i - 1], run[i - G], run[i - G - 1]) : 1;
+    if (run[i] > best) { best = run[i]; bx = x - best + 1; by = y - best + 1; }
+  }
+  return { free: free / (G * G), side: best, x: bx, y: by };
+}
+// How far a camp has to go for the least it needs of every basic kind: for each kind the nearest deposits until they hold enough, then the farthest of them.
+function reachOf(start, deps, factor) {
+  let reach = 0, short = false; const used = [], got_ = {};
+  for (const k of BASIC) {
+    const near = deps.map((d, j) => [Math.hypot(d.x - start.x, d.y - start.y), j]).filter(q => deps[q[1]].kind === k).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const need = KINDS[k].need * (factor || 1); let got = 0, last = 0;
+    for (const [dist, j] of near) { if (got >= need) break; got += deps[j].loads; last = dist; used.push({ j, dist, k }); }
+    if (got < need) short = true;
+    got_[k] = got;
+    reach = Math.max(reach, last);
+  }
+  return { reach, short, used, got: got_ };
+}
+
+// ---- Counts over many maps. Run 0 is the map on show, runs 1 to 299 use other streams of the same seed.
+const RUNS = 300, FAR = 40;            // FAR: two tiles
+const pieceOf = (seed, run, big) => layPiece(streamOf(seed, run + "/piece"), big);
+const clashes = (sides, b, x0, y0) => {      // how many outer sides of a large piece would disagree with a finished map if it lay at x0, y0
+  const p = PIECES[b], beside = [[0, -1, 2], [1, 0, 3], [0, 1, 0], [-1, 0, 1]]; let n = 0;
+  for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) pieceSides(b, x, y).forEach((s, d) => {
+    const u = x0 + x + beside[d][0], v = y0 + y + beside[d][1];
+    if (s && u >= 0 && v >= 0 && u < N && v < N && sides[v * N + u][beside[d][2]] !== s) n++;
+  });
+  return n;
+};
+function spotsForPiece(b) { const p = PIECES[b], out = []; for (let y = 0; y <= N - p.h; y++) for (let x = 0; x <= N - p.w; x++) out.push([x, y]); return out; }
+function fillStats(seed, big) {
+  const st = { fixed: 0, turned: 0, alone: 0, late: 0, fitsFixed: 0, fitsTurned: 0, cells: 0 };
+  for (let m = 0; m < RUNS; m++) {
+    const p = pieceOf(seed, m, big), a = fillMap(streamOf(seed, m + "/tiles/1"), p, false), b = fillMap(streamOf(seed, m + "/tiles/1"), p, true), c = fillMap(streamOf(seed, m + "/tiles/1"), null, true);
+    st.fixed += a.gaps > 0; st.turned += b.gaps > 0; st.alone += c.gaps > 0; st.fitsFixed += a.fits; st.fitsTurned += b.fits; st.cells += a.filled;
+    st.late += !c.gaps && spotsForPiece(big).some(q => !clashes(c.sides, big, q[0], q[1]));
+  }
+  return st;
+}
+function runOf(seed, run, big) {
+  const map = fillUntilWhole(seed, run, pieceOf(seed, run, big)); let lies = null;
+  return { map, ...placesOf(map), get ground() { return lies || (lies = groundMap(map)); } };      // the ground only when a count asks for it
+}
+function kindStats(runs, seed, num) {
+  const st = { limited: 0, free: 0 }, lacks = q => BASIC.some(k => !q.n[k]);
+  runs.forEach((r, m) => { st.limited += lacks(drawKinds(seed, m, r.spots, num, true)); st.free += lacks(drawKinds(seed, m, r.spots, num, false)); });
+  return st;
+}
+const nearest = list => list.reduce((b, q, i) => (q < list[b] ? i : b), 0);
+const middleStart = starts => nearest(starts.map(s => Math.hypot(s.x - G / 2, s.y - G / 2)));
+const firstStart = (seed, run, starts) => Math.floor(streamOf(seed, run + "/first")() * starts.length);
+function startStats(runs, seed, P) {
+  const st = { last: [], first: [], mid: [], short: 0 };
+  runs.forEach((r, m) => {
+    const deps = makeDeposits(seed, m, r.spots, drawKinds(seed, m, r.spots, P.num, P.limits).draws, P.size, P.rich);
+    spread(r.ground, deps);
+    const all = r.starts.map(s => reachOf(s, deps, P.need));
+    if (all[0].short) { st.short++; return; }                               // too little on the whole map, wherever the camp lies
+    const d = all.map(q => q.reach);
+    st.last.push(d[nearest(d)]); st.first.push(d[firstStart(seed, m, r.starts)]); st.mid.push(d[middleStart(r.starts)]);
+  });
+  return st;
+}
+const median = a => { const b = [...a].sort((p, q) => p - q), h = b.length >> 1; return b.length % 2 ? b[h] : (b[h - 1] + b[h]) / 2; };
+
+// ---------------------------------------------------------------------------
+// Words, steps and state
+// ---------------------------------------------------------------------------
+const fmt = n => n.toLocaleString("en");
+const plural = (n, word, many) => fmt(n) + " " + (n === 1 ? word : many || word + "s");
+const pct = v => (v > 0 && v < 0.005 ? "less than 1%" : Math.round(v * 100) + "%");
+const listOf = a => (a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]);
+const ofNine = n => (n === 9 ? "all nine" : (n ? word(n) : "none") + " of the nine");
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+const word = n => WORDS[n] || fmt(n);
+const A_SIDE = { S: "sand", C: "a creek", M: "marsh" }, LETTER = { S: "sand", C: "creek", M: "marsh" }, SIDE = ["top", "right", "bottom", "left"], BESIDE = ["above", "to the right of", "below", "to the left of"];
+const sq = v => (v > 0 && v < 1 ? "less than 1" : fmt(Math.round(v)));
+const range = (a, b) => (a === b ? fmt(a) : fmt(a) + " to " + fmt(b));
+const loadsText = v => (Math.round(v * 10) / 10).toString();
+const turnsText = c => "turned " + [0, 90, 180, 270][c.r] + "°";
+const NEED = { 0: "clay", 1: "peat", 2: "fresh water" };
+const again = D => (D.map.tries > 1 ? " With this seed, the first fill had " + (D.turned.gaps ? (D.turned.gaps === 1 ? "an empty cell" : "empty cells") : "too few huts") + ", so the demo filled the map again: this is try " + D.map.tries + "." : "");
+const asNow = P => (P.num !== 100 || P.size !== 100 || P.rich !== 100 ? " The settings of step 7 still hold: " + listOf([["number", P.num], ["size", P.size], ["richness", P.rich]].filter(q => q[1] !== 100).map(q => q[0] + " " + q[1] + "%")) + "." : "");
+const SETTINGS = ["num", "size", "rich"];
+// Each step: a short name, then its title, its text and its caption, all written from the current state.
+const STEPS = [
+  ["Tiles", () => "Nine tiles with a letter on each side",
+    (D, P) => "Some potters want to settle on a tidal flat, and its map is laid from nine tiles drawn by hand. Each side carries a letter: S for sand, C for a creek that crosses it, M for salt marsh. Two tiles may touch only where their letters agree. As they lie, " + ofNine(D.fits.length) + " can lie " + BESIDE[P.side] + " tile " + P.tile + ".",
+    (D, P) => cap(ofNine(D.fits.length)) + " can lie " + BESIDE[P.side] + " tile " + P.tile + "."],
+  ["Large piece", (D, P) => (P.inside ? "Laid last, the large piece would clash" : "The large piece is laid first"),
+    (D, P) => "The " + PIECES[P.big].name.toLowerCase() + " covers " + word(PIECES[P.big].w * PIECES[P.big].h) + " cells, so that nothing cuts through its water. It is laid first and whole, at a place drawn at random, and its " + word(8) + " outer sides have letters too. "
+      + (P.inside ? "The map here was filled without it, and each number says how many of its sides would clash if it were laid there now." : "Laid last, it would need a place where all of them match.") + " Of " + RUNS + " maps filled without it, " + fmt(D.fill.late) + " have such a place.",
+    (D, P) => (P.inside ? "Each number counts the sides that would clash there." : "Laid last, it would find a place in " + fmt(D.fill.late) + " of " + RUNS + " maps.")],
+  ["As they lie", () => "Fill the rest without turning a tile",
+    (D, P) => "The free cells are filled row by row. For each one, the demo looks for the tiles whose sides match everything that already lies beside it, and draws one; the small number says how many fitted, on average " + D.avgFixed + " of the nine. " + (D.fixed.gaps ? "Where none fits, the cell stays empty: " + plural(D.fixed.gaps, "time") + " on this map." : "Here every cell found a tile, which is rare: " + fmt(D.fill.fixed) + " of " + RUNS + " maps have an empty cell.") + " All nine were drawn with sand at their left, so to the right of a creek or marsh nothing can follow.",
+    D => (D.fixed.gaps ? cap(word(D.fixed.gaps)) + (D.fixed.gaps === 1 ? " cell stays" : " cells stay") + " empty because no tile fits." : "Every cell found a tile here, which is rare.")],
+  ["Turned", () => "Let the tiles turn",
+    (D, P) => "A tile may also lie turned by 90, 180 or 270 degrees. The nine drawings can then lie in " + WAYS + " different ways, and on average " + D.avgTurned + " of them fit a cell instead of " + D.avgFixed + ". " + (D.turned.gaps ? cap(word(D.turned.gaps)) + (D.turned.gaps === 1 ? " cell still stays" : " cells still stay") + " empty here, and " : "Here every cell finds a tile, but ") + fmt(D.fill.turned) + " of " + RUNS + " maps have an empty cell; without the large piece, " + (D.fill.alone ? fmt(D.fill.alone) : "none") + " would. The source doesn't say what its generator does then.",
+    (D, P) => "Maps with an empty cell: " + fmt(D.fill.turned) + " of " + RUNS + " instead of " + fmt(D.fill.fixed) + "."],
+  ["Places", () => "The tiles bring marked places",
+    (D, P) => "Whoever drew a tile also marked where a deposit may lie (dashed rings) and where the camp may start (huts). A ring doesn't say what it will hold, or whether it will hold anything. The places turn with their tile, so " + (D.copies.length > 1 ? "all " + word(D.copies.length) + " copies of tile " + D.copy + " have the same ones." : D.copies.length ? "they stay the same wherever a tile lies." : "every copy of a tile has the same ones; tile " + D.copy + " isn't on this map.") + again(D),
+    D => "This map has " + D.spots.length + " rings for deposits and " + D.starts.length + " huts for a start."],
+  ["Kinds", (D, P) => "Draw a place and a kind, " + (P.limits ? "within limits" : "without limits"),
+    (D, P) => "The demo draws a ring and then a kind, " + D.kinds.total + " times. The potters can't do without clay, peat for the kiln and fresh water from springs; salt is an extra. "
+      + (P.limits ? "Each kind has a smallest and a largest number, and once only as many draws are left as are still needed, only missing kinds may come up. Without limits, " : "Any kind may come up at any time, and " + D.freeSays + ". Of " + RUNS + " maps drawn like this, ") + fmt(D.kindSt.free) + (P.limits ? " of " + RUNS + " maps would lack one of the three basic kinds." : (D.kindSt.free === 1 ? " lacks" : " lack") + " one of the three basic kinds; with limits, " + (D.kindSt.limited ? fmt(D.kindSt.limited) : "none") + (D.kindSt.limited === 1 ? " does." : " do.")),
+    (D, P) => (P.limits ? "Without limits, " + fmt(D.kindSt.free) + " of " + RUNS + " maps would lack a basic kind." : cap(D.freeSays) + ".")],
+  ["Rolls", () => "Number, size and richness are three settings",
+    (D, P) => "Each deposit rolls how many squares it covers (a tile has 20 by 20) and how many loads lie in a square, more in its middle than at its rim. " + D.rollSays + " The studio describes only one roll, for the amount; three separate settings are the advice of rule TERR-35.",
+    D => D.rollShort],
+  ["One for two", (D, P) => (P.grow ? "One setting that also moves another" : "The repaired setting moves one thing"),
+    (D, P) => (P.grow ? "A setting for the amount should only make deposits richer. In the studio's game a bug once made them larger too, until they took over the whole map. How fast they grew isn't told; here each gets as many times wider as it gets richer. " + D.growSays
+      : "Here the amount changes only how many loads lie in a square. " + D.growSays) + asNow(P),
+    (D, P) => D.growShort],
+  ["The start", (D, P) => (D.rank === 1 ? "Choose the start last, near what is needed" : "Another hut, for comparison"),
+    (D, P) => "Only now does the demo look at the huts. From each one it measures how far the potters must go until they have enough clay, peat and fresh water, and it takes the hut with the shortest way. "
+      + (D.short ? "This map doesn't hold enough " + D.short + ", wherever the camp lies, so the distances only cover what there is." : D.rank === 1 ? "Hut 1 has enough within " + sq(D.sel.reach) + " squares, the worst hut only within " + sq(D.ranked[D.ranked.length - 1].reach) + "." : "Hut " + D.rank + " has enough only within " + sq(D.sel.reach) + " squares, the best hut within " + sq(D.ranked[0].reach) + ".") + asNow(P),
+    (D, P) => (D.short ? "The whole map doesn't hold enough " + D.short + "." : D.rank === 1 ? "The best of " + D.ranked.length + " huts has enough within " + sq(D.sel.reach) + " squares, the worst within " + sq(D.ranked[D.ranked.length - 1].reach) + "." : "Hut " + D.rank + " has enough within " + sq(D.sel.reach) + " squares, the best within " + sq(D.ranked[0].reach) + ".")],
+  ["Last or first", () => "The start chosen last, or fixed first",
+    (D, P) => { const s = D.startSt; return s.last.length < 2 ? "With these settings nearly every map holds too little for the camp, so there is nothing to compare. Lower the needs or raise the settings of step 7." + asNow(P)
+      : "The same maps with the start chosen in three ways. A comes last, as in step 9: half of the maps need at most " + sq(median(s.last)) + " squares. B is a hut drawn before any deposit is known (at most " + sq(median(s.first)) + "), and C is the hut nearest the middle, also fixed before (at most " + sq(median(s.mid)) + "). Choosing last moves no deposit, though: on " + (D.farLast ? fmt(D.farLast) : "none") + " of the " + s.last.length + " maps even the best hut needs more than " + FAR + " squares." + (s.short ? " " + cap(plural(s.short, "map")) + (s.short === 1 ? " holds" : " hold") + " too little and " + (s.short === 1 ? "is" : "are") + " left out." : "") + asNow(P); },
+    (D, P) => { const s = D.startSt; return s.last.length < 2 ? "Nearly every map holds too little for the camp." : "Half of " + s.last.length + " maps need at most " + sq(median(s.last)) + " squares, instead of " + sq(median(s.first)) + " or " + sq(median(s.mid)) + "."; }],
+];
+const S = { TILES: 0, PIECE: 1, FIXED: 2, TURNED: 3, PLACES: 4, KINDS: 5, ROLLS: 6, GROW: 7, START: 8, MANY: 9 };
+const DEFAULTS = { seed: "clay-4", step: 1, tile: 2, side: 2, big: 0, cell: 0, copies: 0, limits: true, set: 1, num: 100, size: 100, rich: 100, amount: 500, grow: 1, rank: 1, need: 100, inside: false };   // cell and copies: 0 lets the demo choose
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0
+
+// ---------------------------------------------------------------------------
+// Everything a step needs, computed once per state
+// ---------------------------------------------------------------------------
+const CACHE = new Map();
+function keep(key, make) {             // the last few results of the heavier counts
+  if (CACHE.has(key)) return CACHE.get(key);
+  const v = make(); if (CACHE.size > 40) CACHE.delete(CACHE.keys().next().value);
+  CACHE.set(key, v); return v;
+}
+let RUNS_KEPT = { key: "", runs: null };
+function runsOf(P) {
+  const key = P.big + "|" + P.seed;
+  if (RUNS_KEPT.key !== key) RUNS_KEPT = { key, runs: Array.from({ length: RUNS }, (_, m) => runOf(P.seed, m, P.big)) };
+  return RUNS_KEPT.runs;
+}
+const lay = (P, D, times) => { spread(D.ground, D.deps, times); D.owner = OWNER.slice(); D.depth = DEPTH.slice(); };
+const factors = P => ({ num: P.num / 100, size: P.size / 100, rich: P.rich / 100, need: P.need / 100, limits: P.limits });
+function derive(P) {
+  const s = P.step, D = {}, F = factors(P), id = P.seed + "|" + P.big;
+  if (s === S.TILES) { const want = TILES[P.tile - 1].sides[P.side]; D.want = want; D.fits = TILES.map((t, k) => k).filter(k => TILES[k].sides[(P.side + 2) % 4] === want); D.fitsTurned = TILES.filter(t => t.sides.includes(want)).length; return D; }
+  D.piece = pieceOf(P.seed, 0, P.big);
+  if (s <= S.TURNED) {
+    D.fill = keep("fill|" + id, () => fillStats(P.seed, P.big));
+    D.avgFixed = (D.fill.fitsFixed / D.fill.cells).toFixed(1); D.avgTurned = (D.fill.fitsTurned / D.fill.cells).toFixed(1);
+    if (s === S.PIECE) { D.whole = fillMap(streamOf(P.seed, "0/tiles/1"), null, true); D.clash = spotsForPiece(P.big).map(q => ({ x: q[0], y: q[1], n: clashes(D.whole.sides, P.big, q[0], q[1]) })); return D; }
+  }
+  D.turned = fillMap(streamOf(P.seed, "0/tiles/1"), D.piece, true);
+  if (s <= S.TURNED) {
+    D.fixed = fillMap(streamOf(P.seed, "0/tiles/1"), D.piece, false);
+    D.now = s === S.FIXED ? D.fixed : D.turned;
+    const gap = m => m.cells.findIndex(c => c.gap), auto = gap(D.now) >= 0 ? gap(D.now) : gap(D.fixed) >= 0 ? gap(D.fixed) : D.now.cells.findIndex(c => c.order === 1);
+    D.at = P.cell ? D.now.cells.findIndex(c => c.order === Math.min(P.cell, D.now.filled)) : auto;
+    return D;
+  }
+  Object.assign(D, runOf(P.seed, 0, P.big));
+  const count = TILES.map((t, k) => D.map.cells.filter(c => c.k === k).length);
+  D.copy = P.copies || nearest(count.map(v => -v)) + 1;
+  D.copies = D.map.cells.map((c, i) => i).filter(i => D.map.cells[i].k === D.copy - 1);
+  if (s === S.PLACES) return D;
+  D.kinds = drawKinds(P.seed, 0, D.spots, F.num, P.limits);
+  if (s === S.KINDS) {
+    const lacks = BASIC.filter(k => !D.kinds.n[k]), over = KINDS.map((q, k) => k).filter(k => D.kinds.n[k] > D.kinds.lim[k][1]);
+    D.kindSt = keep("kinds|" + id + "|" + P.num, () => kindStats(runsOf(P), P.seed, F.num));
+    D.freeSays = lacks.length ? "this map has no " + listOf(lacks.map(k => NEED[k])) : over.length ? "this map has " + listOf(over.map(k => D.kinds.n[k] + " deposits of " + KINDS[k].name.replace("springs", "fresh water"))) : "this map happens to have some of every basic kind";
+    return D;
+  }
+  D.deps = makeDeposits(P.seed, 0, D.spots, D.kinds.draws, F.size, F.rich, s === S.GROW && P.grow ? P.amount / 100 : 1);
+  lay(P, D, s === S.GROW ? P.amount / 100 : 1);
+  D.loads = sumOf(D.deps.map(d => d.loads)); D.squares = sumOf(D.deps.map(d => d.squares));
+  if (s === S.ROLLS) {
+    const plain = drawKinds(P.seed, 0, D.spots, 1, P.limits).total, v = P[SETTINGS[P.set]], area = AREA.map(a => Math.round(a * F.size)), dens = RICH.map(r => loadsText(r * F.rich));
+    D.plain = plain; D.area = area; D.dens = dens;
+    const says = ["The number of deposits is " + D.kinds.total + (P.num === 100 ? "" : " instead of " + plain), "each covers " + area.join(" to ") + " squares" + (P.size === 100 ? "" : " instead of " + AREA.join(" to ")), "a square holds " + dens.join(" to ") + " loads on average" + (P.rich === 100 ? "" : " instead of " + RICH.join(" to "))];
+    const others = [["size", "richness"], ["number", "richness"], ["number", "size"]][P.set], name = ["Number", "Size", "Richness"][P.set];
+    D.rollSays = says[0] + ", " + says[1] + ", and " + says[2] + ". Change one setting, and the other two stay as they are.";
+    D.rollShort = v === 100 ? name + " is at 100%: change it and watch the other two." : name + " " + v + "%: " + ["there are " + D.kinds.total + " deposits instead of " + plain, "each covers " + area.join(" to ") + " squares instead of " + AREA.join(" to "), "a square holds " + dens.join(" to ") + " loads instead of " + RICH.join(" to ")][P.set] + "; " + others[0] + " and " + others[1] + " stay.";
+  }
+  if (s === S.GROW) {
+    D.open = freeGround(D.ground);
+    D.curve = keep("curve|" + [id, P.num, P.size, P.rich, P.limits].join("|"), () => Array.from({ length: 10 }, (_, i) => { const deps = makeDeposits(P.seed, 0, D.spots, D.kinds.draws, F.size, F.rich, i + 1); spread(D.ground, deps, i + 1); return { ...freeGround(D.ground), loads: sumOf(deps.map(d => d.loads)) }; }));
+    const a = D.curve[0], b = D.open, at = "At " + P.amount + "%, ";
+    D.growSays = P.amount === 100 ? "At 100% nothing has changed yet: " + pct(b.free) + " of the map is free ground." : P.grow
+      ? at + pct(b.free) + " of the map is free ground instead of " + pct(a.free) + ", and the largest free square has sides of " + b.side + " squares instead of " + a.side + "."
+      : at + "a square holds " + P.amount / 100 + " times as much, and the free ground stays at " + pct(b.free) + " of the map.";
+    D.growShort = P.amount === 100 ? "At 100% nothing has changed yet." : P.grow ? "At " + P.amount + "%, only " + pct(b.free) + " of the map is free ground instead of " + pct(a.free) + "." : "At " + P.amount + "% the free ground stays at " + pct(b.free) + " of the map.";
+  }
+  if (s >= S.START) {
+    const all = D.starts.map((q, i) => ({ i, ...reachOf(q, D.deps, F.need) }));
+    D.ranked = [...all].sort((p, q) => p.reach - q.reach || p.i - q.i);
+    D.rank = Math.min(P.rank, all.length); D.sel = D.ranked[D.rank - 1];
+    D.short = all[0].short ? listOf(BASIC.filter(k => all[0].got[k] < KINDS[k].need * F.need).map(k => NEED[k])) : "";
+    D.three = [D.ranked[0].i, firstStart(P.seed, 0, D.starts), middleStart(D.starts)]; D.all = all;
+  }
+  if (s === S.MANY) {
+    D.startSt = keep("start|" + [id, P.num, P.size, P.rich, P.limits, P.need].join("|"), () => startStats(runsOf(P), P.seed, F));
+    D.farLast = D.startSt.last.filter(v => v > FAR).length;
+  }
+  return D;
+}
+
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f7f5ef", face: "#ffffff", ink: "#1f2328", muted: "#5b626c", line: "#d9d4c6", soft: "#ebe7db", edge: "#a39c88", accent: "#2b6cb0", on: "#ffffff", ok: "#23753c", warn: "#b3320c", mark: "#7a2f9d", bar: "#a69f8c",
+    sand: [236, 221, 184], sand2: [226, 208, 166], marsh: [172, 193, 128], marsh2: [134, 160, 92], water: [141, 187, 204], water2: [160, 201, 215], shore: [104, 146, 164], seam: "rgba(80,66,36,.28)", hatch: "rgba(179,50,12,.55)",
+    kinds: [[190, 84, 42], [84, 60, 44], [32, 88, 190], [250, 250, 252]], kindInk: ["#8f3a17", "#3c2a1e", "#173f8c", "#6d7480"], hut: "#ffffff" },
+  dark: { bg: "#1a1c22", face: "#23262e", ink: "#e8eaed", muted: "#aab1bb", line: "#3a3f4a", soft: "#2c3039", edge: "#7b8190", accent: "#6fa8f0", on: "#0d1117", ok: "#6fcf8f", warn: "#ff9b73", mark: "#e0b2ff", bar: "#8b8f9b",
+    sand: [106, 96, 72], sand2: [94, 84, 62], marsh: [74, 92, 58], marsh2: [56, 74, 43], water: [37, 72, 92], water2: [46, 84, 105], shore: [92, 138, 160], seam: "rgba(235,225,190,.22)", hatch: "rgba(255,155,115,.6)",
+    kinds: [[232, 122, 74], [44, 29, 20], [92, 156, 255], [244, 246, 250]], kindInk: ["#ffb08c", "#d9b99c", "#b4d2ff", "#ffffff"], hut: "#14161b" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const rgb = (a, t) => "rgba(" + a.join(",") + "," + (t == null ? 1 : t) + ")";
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+const LABELS = [];                     // the boxes of all text drawn on the main canvas, for the overlap check
+function T(ctx, s, x, y, o) {
+  o = o || {};
+  setFont(ctx, o.size || 12, o.bold);
+  if (o.max && ctx.measureText(s).width > o.max) { while (s.length > 1 && ctx.measureText(s + "…").width > o.max) s = s.slice(0, -1); s += "…"; }
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.color || palette().ink; ctx.fillText(s, x, y);
+  const tw = ctx.measureText(s).width, x0 = o.align === "right" ? x - tw : o.align === "center" ? x - tw / 2 : x;
+  if (ctx.canvas.id === "view") LABELS.push([s, x0, y - (o.size || 12) * 0.5, tw, (o.size || 12)]);
+  return tw;
+}
+function para(ctx, s, x, y, w, o) {      // a paragraph, wrapped to a width; returns the y under it
+  o = o || {}; setFont(ctx, o.size || 12, o.bold);
+  const lh = o.lh || Math.round((o.size || 12) * 1.32);
+  let line = "";
+  for (const wd of s.split(" ")) {
+    const next = line ? line + " " + wd : wd;
+    if (line && ctx.measureText(next).width > w) { T(ctx, line, x, y + lh / 2, o); y += lh; line = wd; setFont(ctx, o.size || 12, o.bold); } else line = next;
+  }
+  if (line) { T(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function box(ctx, x, y, w, h, fill, stroke, width, r, dash) {
+  ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, r == null ? 3 : r);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash); ctx.stroke(); }
+  ctx.restore();
+}
+function disc(ctx, x, y, r, fill, stroke, width, dash) { ctx.save(); if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1.5; ctx.stroke(); } ctx.restore(); }
+const head = (ctx, pal, s, x, y, w) => { T(ctx, s, x, y + 7, { size: 12.5, bold: true, max: w }); return y + 19; };
+const note = (ctx, pal, s, x, y, w, o) => para(ctx, s, x, y, w, { size: 11.5, color: pal.muted, ...(o || {}) });
+function hatch(ctx, colour, x, y, w, h, gap) { ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.strokeStyle = colour; ctx.lineWidth = 1; ctx.beginPath(); for (let k = -h; k < w; k += gap) { ctx.moveTo(x + k, y + h); ctx.lineTo(x + k + h, y); } ctx.stroke(); ctx.restore(); }
+
+// The art of a tile: what lies at each point, painted at 6 pixels a square, once for each palette. It is the same on every map, because tiles are drawn by hand.
+const ART = 6, ARTS = new Map(), LIES = new Map();
+function artOf(kind, k) {
+  const id = themeName() + kind + k;
+  if (ARTS.has(id)) return ARTS.get(id);
+  const pal = palette(), w = (kind === "t" ? 1 : PIECES[k].w) * Q * ART, h = (kind === "t" ? 1 : PIECES[k].h) * Q * ART;
+  let g = LIES.get(kind + k);
+  if (!g) { g = new Uint8Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) g[y * w + x] = kind === "t" ? groundOf(k, (x + .5) / ART, (y + .5) / ART) : groundOfPiece(k, (x + .5) / ART, (y + .5) / ART); LIES.set(kind + k, g); }
+  const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+  const ctx = cv.getContext("2d"), img = ctx.createImageData(w, h), salt = kind === "t" ? k : 40 + k;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x, v = g[i]; let c;
+    if (v === WATER) c = (x && g[i - 1] !== WATER) || (x < w - 1 && g[i + 1] !== WATER) || (y && g[i - w] !== WATER) || (y < h - 1 && g[i + w] !== WATER) ? pal.shore : Math.sin(y / 5.2 + 1.3 * Math.sin(x / 13 + salt)) > 0.93 ? pal.water2 : pal.water;
+    else if (v === MARSH) c = hash2(x >> 2, y >> 1, salt) > 0.8 ? pal.marsh2 : pal.marsh;
+    else c = Math.sin((x * 0.42 + y) / 6.4 + 2.2 * soft(x / 40, y / 40, 90 + salt)) > 0.9 ? pal.sand2 : pal.sand;
+    img.data[i * 4] = c[0]; img.data[i * 4 + 1] = c[1]; img.data[i * 4 + 2] = c[2]; img.data[i * 4 + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0); ARTS.set(id, cv); return cv;
+}
+function tileArt(ctx, k, r, x, y, s) { ctx.save(); ctx.imageSmoothingQuality = "high"; ctx.translate(x + s / 2, y + s / 2); ctx.rotate(r * Math.PI / 2); ctx.drawImage(artOf("t", k), -s / 2, -s / 2, s, s); ctx.restore(); }
+function pieceArt(ctx, b, x, y, s) { ctx.save(); ctx.imageSmoothingQuality = "high"; ctx.drawImage(artOf("p", b), x, y, PIECES[b].w * s, PIECES[b].h * s); ctx.restore(); }
+
+// Marks
+function letterAt(ctx, pal, l, x, y, strong) { disc(ctx, x, y, 8, strong ? pal.accent : pal.face, strong ? pal.accent : pal.ink, 1.2); T(ctx, l, x, y + .5, { size: 11, bold: true, align: "center", color: strong ? pal.on : pal.ink }); }
+const sidePoint = (d, x, y, w, h, inset) => (d === 0 ? [x + w / 2, y + inset] : d === 1 ? [x + w - inset, y + h / 2] : d === 2 ? [x + w / 2, y + h - inset] : [x + inset, y + h / 2]);
+function badge(ctx, pal, s, x, y, warn) { setFont(ctx, 11, true); const w = Math.max(15, ctx.measureText(s).width + 7); box(ctx, x, y, w, 15, pal.face, warn ? pal.warn : pal.edge, 1, 3); T(ctx, s, x + w / 2, y + 8, { size: 11, bold: true, align: "center", color: warn ? pal.warn : pal.ink }); return w; }
+function glyph(ctx, pal, kind, x, y, s, plate) {        // clay: a brick, peat: a stack, springs: a drop, salt: a crystal
+  if (plate) disc(ctx, x, y, s + 3, pal.face, pal.kindInk[kind], 1.2);
+  if (kind === 1) { ctx.fillStyle = pal.kindInk[1]; const h = Math.max(1.8, s * .44), gap = Math.max(1.1, s * .24); for (const q of [-1, 0, 1]) ctx.fillRect(x - s * .9, y + q * (h + gap) - h / 2, s * 1.8, h); return; }
+  ctx.save(); ctx.fillStyle = rgb(pal.kinds[kind]); ctx.strokeStyle = pal.kindInk[kind]; ctx.lineWidth = 1.2; ctx.beginPath();
+  if (kind === 0) ctx.rect(x - s * .95, y - s * .62, s * 1.9, s * 1.24);
+  if (kind === 2) { ctx.moveTo(x, y - s * 1.05); ctx.bezierCurveTo(x + s * .3, y - s * .4, x + s * .8, y, x + s * .8, y + s * .3); ctx.arc(x, y + s * .25, s * .8, 0, Math.PI); ctx.bezierCurveTo(x - s * .8, y, x - s * .3, y - s * .4, x, y - s * 1.05); }
+  if (kind === 3) { ctx.moveTo(x, y - s); ctx.lineTo(x + s * .8, y); ctx.lineTo(x, y + s); ctx.lineTo(x - s * .8, y); ctx.closePath(); }
+  ctx.fill(); ctx.stroke(); ctx.restore();
+}
+function hut(ctx, pal, x, y, s, label, colour) {        // a small house; its number or letter stands inside
+  setFont(ctx, 11, true);
+  const w = label ? Math.max(15, ctx.measureText(label).width + 7) : s * 1.7, top = label ? -13 : -s * 1.15, eave = label ? -6 : -s * .2, foot = label ? 8 : s * .9;
+  ctx.save(); ctx.beginPath(); ctx.moveTo(x, y + top); ctx.lineTo(x + w / 2 + 2, y + eave); ctx.lineTo(x + w / 2, y + eave); ctx.lineTo(x + w / 2, y + foot); ctx.lineTo(x - w / 2, y + foot); ctx.lineTo(x - w / 2, y + eave); ctx.lineTo(x - w / 2 - 2, y + eave); ctx.closePath();
+  ctx.fillStyle = colour || pal.hut; ctx.fill(); ctx.lineWidth = 1.4; ctx.lineJoin = "round"; ctx.strokeStyle = colour ? pal.face : pal.ink; ctx.stroke(); ctx.restore();
+  if (label) T(ctx, label, x, y + 1.5, { size: 11, bold: true, align: "center", color: colour ? pal.on : pal.ink });
+}
+const ring = (ctx, pal, x, y, r) => { disc(ctx, x, y, r, null, pal === PALETTES.dark ? "rgba(20,22,27,.55)" : "rgba(255,255,255,.75)", 3.5); disc(ctx, x, y, r, null, pal.ink, 1.3, [3.2, 2.6]); };
+
+function drawGround(ctx, pal, map, x, y, c, faint) {
+  const s = Q * c;
+  map.cells.forEach((q, i) => {
+    const px = x + (i % N) * s, py = y + Math.floor(i / N) * s;
+    if (q && q.k != null) tileArt(ctx, q.k, q.r, px, py, s);
+    else if (!q || q.gap) { ctx.fillStyle = pal.face; ctx.fillRect(px, py, s, s); }
+    if (q && q.gap) { hatch(ctx, pal.hatch, px, py, s, s, 7); setFont(ctx, 11, true); const tw = ctx.measureText("none fits").width + 6; box(ctx, px + (s - tw) / 2, py + s / 2 - 9, tw, 18, pal.face, pal.warn, 1, 3); T(ctx, "none fits", px + s / 2, py + s / 2 + .5, { size: 11, bold: true, color: pal.warn, align: "center" }); }
+  });
+  if (map.big) pieceArt(ctx, map.big.b, x + map.big.x * s, y + map.big.y * s, s);
+  if (!faint) {
+    const inside = (i, j) => map.big && i >= map.big.x && i < map.big.x + map.big.w && j >= map.big.y && j < map.big.y + map.big.h;
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      if (i && !(inside(i, j) && inside(i - 1, j))) seg(ctx, x + i * s, y + j * s, x + i * s, y + (j + 1) * s, pal.seam, 1);
+      if (j && !(inside(i, j) && inside(i, j - 1))) seg(ctx, x + i * s, y + j * s, x + (i + 1) * s, y + j * s, pal.seam, 1);
+    }
+  }
+  box(ctx, x, y, N * s, N * s, null, pal.edge, 1, 0);
+}
+const toneOfRolls = v => clamp(.15 + .8 * v / 14, .15, .95);          // step 7: a plainer scale, so that the middle stands out
+const tone = v => clamp(0.34 + 0.62 * Math.log(Math.max(v, 1)) / Math.log(120), 0.34, 0.96);
+function drawDeposits(ctx, pal, D, x, y, c, times, plain, shade) {        // every square of a deposit, darker where it holds more
+  const X = i => Math.round(x + i * c), Y = i => Math.round(y + i * c), at = (i, j) => (i < 0 || j < 0 || i >= G || j >= G ? -1 : D.owner[j * G + i]);
+  const lines = KINDS.map(() => []);
+  for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) {
+    const o = at(i, j); if (o < 0) continue;
+    const d = D.deps[o]; ctx.fillStyle = rgb(pal.kinds[d.kind], (shade || tone)(d.dens * times * (2 - 1.5 * D.depth[j * G + i])).toFixed(2));
+    ctx.fillRect(X(i), Y(j), X(i + 1) - X(i), Y(j + 1) - Y(j));
+    const L = lines[d.kind];
+    if (at(i - 1, j) !== o) L.push(X(i), Y(j), X(i), Y(j + 1)); if (at(i + 1, j) !== o) L.push(X(i + 1), Y(j), X(i + 1), Y(j + 1));
+    if (at(i, j - 1) !== o) L.push(X(i), Y(j), X(i + 1), Y(j)); if (at(i, j + 1) !== o) L.push(X(i), Y(j + 1), X(i + 1), Y(j + 1));
+  }
+  lines.forEach((L, k) => { ctx.strokeStyle = pal.kindInk[k]; ctx.lineWidth = 1.2; ctx.beginPath(); for (let i = 0; i < L.length; i += 4) { ctx.moveTo(L[i], L[i + 1]); ctx.lineTo(L[i + 2], L[i + 3]); } ctx.stroke(); });
+  if (!plain) D.deps.forEach(d => glyph(ctx, pal, d.kind, x + d.x * c, y + d.y * c, c < 4 ? 4 : 4.6, true));
+}
+
+// Rows of the panel beside the map
+function row(ctx, pal, label, value, x, y, w, o) { o = o || {}; T(ctx, label, x + (o.indent || 0), y + 7, { size: 12, bold: o.bold, color: o.color || pal.ink, max: w - 70 }); T(ctx, value, x + w, y + 7, { size: 12, bold: true, align: "right", color: o.vcolor || pal.ink }); return y + 17; }
+function bar(ctx, pal, label, v, top, value, x, y, w, colour, lw) {
+  T(ctx, label, x, y + 7, { size: 11.5, max: lw - 6 });
+  const bx = x + lw, bw = w - lw - 34;
+  box(ctx, bx, y + 2, bw, 10, pal.soft, null, 0, 2); if (v > 0) box(ctx, bx, y + 2, Math.max(1.5, bw * v / top), 10, colour, null, 0, 2);
+  T(ctx, value, x + w, y + 7, { size: 11.5, bold: true, align: "right" }); return y + 17;
+}
+function legend(ctx, pal, items, x, y, w) {            // [draw, text]: as many as fit in a row
+  let cx = x;
+  for (const [paint, text] of items) {
+    setFont(ctx, 11.5); const tw = ctx.measureText(text).width + 24;
+    if (cx > x && cx + tw > x + w) { cx = x; y += 19; }
+    paint(cx + 8, y + 8); T(ctx, text, cx + 20, y + 8, { size: 11.5, max: w - 20 }); cx += tw + 9;
+  }
+  return y + 19;
+}
+const swatch = (ctx, pal, c) => (x, y) => box(ctx, x - 7, y - 6, 14, 12, rgb(c), pal.edge, 1, 2);
+const KEY = {
+  ground: (ctx, pal) => [[swatch(ctx, pal, pal.sand), "sand"], [swatch(ctx, pal, pal.water), "creek, water"], [swatch(ctx, pal, pal.marsh), "salt marsh"]],
+  letters: (ctx, pal) => [["S", "sand", pal.sand], ["C", "creek", pal.water], ["M", "marsh", pal.marsh]].map(q => [(x, y) => { box(ctx, x - 8, y - 8, 16, 16, rgb(q[2]), pal.edge, 1, 2); T(ctx, q[0], x, y + .5, { size: 11, bold: true, align: "center" }); }, q[1]]),
+  kinds: (ctx, pal) => KINDS.map((k, i) => [(x, y) => glyph(ctx, pal, i, x, y, 4.6, true), i === 2 ? "spring" : k.name]),
+};
+
+// Step 1: the nine tiles; the chosen one and those that can lie at its chosen side stay bright
+function drawTiles(ctx, pal, D, P, x, y, size) {
+  const cell = size / 3, s = Math.round(cell * .745);
+  TILES.forEach((t, k) => {
+    const tx = x + (k % 3) * cell + (cell - s) / 2, ty = y + Math.floor(k / 3) * cell + 5, me = k === P.tile - 1, fits = D.fits.includes(k);
+    tileArt(ctx, k, 0, tx, ty, s);
+    if (!me && !fits) { ctx.globalAlpha = .62; ctx.fillStyle = pal.bg; ctx.fillRect(tx, ty, s, s); ctx.globalAlpha = 1; }
+    box(ctx, tx, ty, s, s, null, me ? pal.accent : fits ? pal.ok : pal.edge, me ? 4 : fits ? 2.5 : 1, 2);
+    [0, 1, 2, 3].forEach(d => { const [a, b] = sidePoint(d, tx, ty, s, s, 11); letterAt(ctx, pal, t.sides[d], a, b, me && d === P.side); });
+    if (fits) { disc(ctx, tx + 11, ty + 11, 8, pal.ok, pal.face, 1); T(ctx, "✓", tx + 11, ty + 11.5, { size: 11.5, bold: true, align: "center", color: pal.on }); }
+    T(ctx, (k + 1) + " " + t.name, tx + s / 2, ty + s + 11, { size: 11.5, bold: me || fits, align: "center", color: me ? pal.accent : fits ? pal.ok : pal.muted, max: cell - 1 });
+  });
+}
+function cellFrame(ctx, pal, i, x, y, c) { const s = Q * c, px = x + (i % N) * s, py = y + Math.floor(i / N) * s; box(ctx, px + 1.5, py + 1.5, s - 3, s - 3, null, pal.face, 6, 2); box(ctx, px + 1.5, py + 1.5, s - 3, s - 3, null, pal.accent, 3, 2); }
+
+function drawMap(ctx, pal, D, P, x, y, c) {
+  const s = P.step, z = Q * c, size = G * c;
+  if (s === S.TILES) { drawTiles(ctx, pal, D, P, x, y, size); return; }
+  if (s === S.PIECE) {
+    if (P.inside) {
+      drawGround(ctx, pal, D.whole, x, y, c);
+      const p = PIECES[P.big], best = Math.min(...D.clash.map(q => q.n));
+      D.clash.forEach(q => { const a = x + (q.x + p.w / 2) * z, b = y + (q.y + p.h / 2) * z, on = q.n === best; disc(ctx, a, b, 12, on ? pal.accent : pal.face, on ? pal.face : pal.ink, 1.5); T(ctx, String(q.n), a, b + .5, { size: 13, bold: true, align: "center", color: on ? pal.on : pal.ink }); });
+      return;
+    }
+    drawGround(ctx, pal, { cells: new Array(CELLS).fill(null), big: D.piece }, x, y, c);
+    const px = x + D.piece.x * z, py = y + D.piece.y * z;
+    for (let j = 0; j < D.piece.h; j++) for (let i = 0; i < D.piece.w; i++) pieceSides(P.big, i, j).forEach((l, d) => { if (l) { const [a, b] = sidePoint(d, px + i * z, py + j * z, z, z, 11); letterAt(ctx, pal, l, a, b); } });
+    box(ctx, px, py, D.piece.w * z, D.piece.h * z, null, pal.accent, 3, 2);
+    return;
+  }
+  if (s === S.FIXED || s === S.TURNED) {
+    drawGround(ctx, pal, D.now, x, y, c);
+    D.now.cells.forEach((q, i) => { if (q.order) badge(ctx, pal, String(q.fit.length), x + (i % N) * z + 5, y + Math.floor(i / N) * z + 5, q.gap); });
+    cellFrame(ctx, pal, D.at, x, y, c);
+    return;
+  }
+  drawGround(ctx, pal, D.map, x, y, c, s > S.KINDS);
+  if (s === S.PLACES) {
+    D.copies.forEach(i => cellFrame(ctx, pal, i, x, y, c));
+    D.spots.forEach(q => ring(ctx, pal, x + q.x * c, y + q.y * c, MARK_R * c));
+    D.starts.forEach(q => hut(ctx, pal, x + q.x * c, y + q.y * c, 7.5));
+  }
+  if (s === S.KINDS) {
+    const used = new Set(D.kinds.draws.map(q => q.spot));
+    D.spots.forEach((q, i) => { if (!used.has(i)) { ctx.globalAlpha = .5; disc(ctx, x + q.x * c, y + q.y * c, MARK_R * c, null, pal.ink, 1.2, [3.2, 2.6]); ctx.globalAlpha = 1; } });
+    D.kinds.draws.forEach(q => { const p = D.spots[q.spot], a = x + p.x * c, b = y + p.y * c; disc(ctx, a, b, MARK_R * c, pal.face, pal.kindInk[q.kind], 2); glyph(ctx, pal, q.kind, a, b, c < 4 ? 6.5 : 7.5); });
+  }
+  if (s === S.ROLLS) {       // the kind stands beside its deposit here, so that the squares stay visible
+    drawDeposits(ctx, pal, D, x, y, c, 1, true, toneOfRolls);
+    D.kinds.draws.forEach(q => { const p = D.spots[q.spot]; ctx.globalAlpha = .55; disc(ctx, x + p.x * c, y + p.y * c, MARK_R * c, null, pal.ink, 1, [3.2, 2.6]); ctx.globalAlpha = 1; });
+    D.deps.forEach(d => { const far = Math.max(d.r, MARK_R * .8) * c * .72 + 6, a = x + d.x * c, b = y + d.y * c; glyph(ctx, pal, d.kind, a + (a + far + 8 > x + size ? -far : far), b + (b - far - 8 < y ? far : -far), 4, true); });
+  }
+  if (s === S.GROW) {
+    drawDeposits(ctx, pal, D, x, y, c, P.amount / 100);
+    if (D.open.side > 1) {
+      const w = D.open.side * c, a = x + D.open.x * c, b = y + D.open.y * c, text = D.open.side + " × " + D.open.side; setFont(ctx, 12, true); const tw = ctx.measureText(text).width + 12;
+      box(ctx, a, b, w, w, null, pal.face, 5, 1); box(ctx, a, b, w, w, null, pal.mark, 2.5, 1);
+      if (w > tw + 6) { box(ctx, a + w / 2 - tw / 2, b + w / 2 - 9, tw, 18, pal.face, pal.mark, 1.2, 3); T(ctx, text, a + w / 2, b + w / 2 + .5, { size: 12, bold: true, align: "center", color: pal.mark }); }
+    }
+  }
+  if (s === S.START || s === S.MANY) {
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, size, size); ctx.clip();
+    drawDeposits(ctx, pal, D, x, y, c, 1);
+    const P2 = q => [x + q.x * c, y + q.y * c];
+    if (s === S.START) {
+      const at = D.starts[D.sel.i], [a, b] = P2(at);
+      disc(ctx, a, b, D.sel.reach * c, null, pal.face, 5); disc(ctx, a, b, D.sel.reach * c, null, pal.mark, 2.5);
+      for (const u of D.sel.used) { const [p, q] = P2(D.deps[u.j]); seg(ctx, a, b, p, q, pal.face, 5); seg(ctx, a, b, p, q, pal.mark, 2.2); }
+      for (const u of D.sel.used) { const [p, q] = P2(D.deps[u.j]); glyph(ctx, pal, u.k, p, q, c < 4 ? 4.6 : 5.4, true); }
+      D.ranked.forEach((q, i) => { if (i !== D.rank - 1) { const [p, r] = P2(D.starts[q.i]); hut(ctx, pal, p, r, 8, String(i + 1)); } });
+      hut(ctx, pal, a, b, 8, String(D.rank), pal.mark);
+    } else {
+      [[1, [9, 5]], [2, [2.5, 4]], [0, null]].filter(q => !q[0] || D.three[q[0]] !== D.three[0]).forEach(([k, dash]) => {     // one hut chosen twice gets one circle
+        const [a, b] = P2(D.starts[D.three[k]]), r = D.all[D.three[k]].reach * c; disc(ctx, a, b, r, null, pal.face, 4.5); disc(ctx, a, b, r, null, k ? pal.ink : pal.mark, 2.3, dash); });
+      const names = new Map(); D.three.forEach((i, k) => names.set(i, (names.get(i) || "") + "ABC"[k]));
+      names.forEach((n, i) => { const [a, b] = P2(D.starts[i]); hut(ctx, pal, a, b, 8, [...n].join(" "), n.includes("A") ? pal.mark : null); });
+    }
+    ctx.restore(); box(ctx, x, y, size, size, null, pal.edge, 1, 0);
+  }
+}
+const needLine = need => need.map((l, d) => (l ? A_SIDE[l] + " at the " + SIDE[d] : null)).filter(q => q);
+function drawPanel(ctx, pal, D, P, x, y, w) {
+  const s = P.step, tall = w > 300, y0 = y;
+  if (s === S.TILES) {
+    const d = P.side, me = P.tile - 1;
+    y = head(ctx, pal, "Tile " + P.tile + " has " + D.want + ", " + LETTER[D.want] + ", at its " + SIDE[d], x, y, w);
+    y = note(ctx, pal, D.fits.length ? "As they lie, these can touch it there:" : "As they lie, none can touch it there: no tile has " + A_SIDE[D.want] + " at its " + SIDE[(d + 2) % 4] + ".", x, y, w) + 5;
+    const flat = d % 2 === 1, t = D.fits.length > 6 ? 40 : flat ? 54 : 52, pw = flat ? 2 * t : t, ph = flat ? t : 2 * t, gap = flat ? 14 : 9, per = Math.floor((w + gap) / (pw + gap));
+    D.fits.forEach((k, i) => {
+      const a = x + (i % per) * (pw + gap), b = y + Math.floor(i / per) * (ph + 21), first = d === 1 || d === 2;
+      const mine = [a, b], other = [a + (flat ? t : 0), b + (flat ? 0 : t)], [p, q] = first ? [mine, other] : [other, mine];
+      tileArt(ctx, me, 0, p[0], p[1], t); tileArt(ctx, k, 0, q[0], q[1], t);
+      box(ctx, q[0], q[1], t, t, null, pal.ok, 1.5, 1); box(ctx, p[0], p[1], t, t, null, pal.accent, 2, 1);
+      T(ctx, flat ? (first ? P.tile + " + " + (k + 1) : k + 1 + " + " + P.tile) : (first ? P.tile + " over " + (k + 1) : k + 1 + " over " + P.tile), a + pw / 2, b + ph + 8, { size: 11, align: "center", max: pw + gap - 2 });
+    });
+    y += Math.ceil(D.fits.length / per) * (ph + 21) + 4;
+    y = note(ctx, pal, D.fitsTurned === D.fits.length ? "Turning them would add no other tile." : "If tiles could turn, " + ofNine(D.fitsTurned) + " could.", x, y, w, { color: pal.ink }) + 8;
+    return legend(ctx, pal, KEY.letters(ctx, pal), x, y, w);
+  }
+  if (s === S.PIECE) {
+    const p = PIECES[P.big], places = spotsForPiece(P.big).length;
+    y = head(ctx, pal, p.name + ", " + p.w + " × " + p.h + " cells", x, y, w);
+    y = note(ctx, pal, P.inside ? "Each number: how many of its 8 sides would clash if it were laid there on this finished map. Blue: the fewest, " + Math.min(...D.clash.map(q => q.n)) + "." : "Drawn: one of " + places + " places where all of it lies on the map. The letters on its outer sides hold for every tile that comes beside it.", x, y, w) + 10;
+    y = head(ctx, pal, "Maps with a place for it, of " + RUNS, x, y, w) + 1;
+    y = bar(ctx, pal, "laid first", RUNS, RUNS, String(RUNS), x, y, w, pal.ok, 66);
+    y = bar(ctx, pal, "laid last", D.fill.late, RUNS, String(D.fill.late), x, y, w, pal.warn, 66) + 6;
+    y = note(ctx, pal, "“Laid last” takes maps that were filled without it, with tiles that may turn, and looks for a place where all its sides match.", x, y, w) + 10;
+    return legend(ctx, pal, KEY.letters(ctx, pal), x, y, w);
+  }
+  if (s === S.FIXED || s === S.TURNED) {
+    const q = D.now.cells[D.at], turning = s === S.TURNED, z = 62, rows = needLine(q.need);
+    y = head(ctx, pal, "Cell " + q.order + ": " + (q.fit.length ? q.fit.length + " of 9 tiles " + (q.fit.length === 1 ? "fits" : "fit") : "no tile fits"), x, y, w);
+    box(ctx, x + 1, y + 1, z, z, pal.face, pal.accent, 2.5, 2); T(ctx, String(q.order), x + 1 + z / 2, y + 1 + z / 2, { size: 15, bold: true, align: "center", color: pal.accent });
+    q.need.forEach((l, d) => { if (l) { const [a, b] = sidePoint(d, x + 1, y + 1, z, z, 12); letterAt(ctx, pal, l, a, b); } });
+    note(ctx, pal, (rows.length ? "It needs " + listOf(rows) + "." : "Nothing lies beside it yet.") + (q.gap ? " It stays empty." : " Drawn: tile " + (q.k + 1) + (turning && q.r ? ", " + turnsText(q) : "") + "."), x + z + 12, y + 2, w - z - 12, { color: pal.ink });
+    y += z + 12;
+    const per = tall ? 5 : 3, cw = w / per, t = 46;
+    TILES.forEach((tile, k) => {
+      const f = q.fit.find(v => v.k === k), a = x + (k % per) * cw, b = y + Math.floor(k / per) * (t + 9), mine = q.k === k;
+      tileArt(ctx, k, f ? (mine ? q.r : f.turns[0]) : 0, a + 1, b + 1, t);
+      if (!f) { ctx.globalAlpha = .62; ctx.fillStyle = pal.bg; ctx.fillRect(a + 1, b + 1, t, t); ctx.globalAlpha = 1; }
+      box(ctx, a + 1, b + 1, t, t, null, mine ? pal.accent : f ? pal.ok : pal.edge, mine ? 3 : f ? 1.8 : 1, 2);
+      T(ctx, String(k + 1), a + t + 7, b + 13, { size: 11.5, bold: !!f, color: f ? pal.ink : pal.muted }); T(ctx, f ? "✓" : "✗", a + t + 7, b + 31, { size: 13, bold: true, color: f ? pal.ok : pal.muted });
+    });
+    y += Math.ceil(9 / per) * (t + 9) + 3;
+    y = head(ctx, pal, "Maps with an empty cell, of " + RUNS, x, y, w);
+    y = bar(ctx, pal, "tiles as they lie", D.fill.fixed, RUNS, fmt(D.fill.fixed), x, y, w, pal.warn, 104);
+    if (turning) { y = bar(ctx, pal, "tiles that turn", D.fill.turned, RUNS, fmt(D.fill.turned), x, y, w, pal.accent, 104); y = bar(ctx, pal, "no large piece", D.fill.alone, RUNS, fmt(D.fill.alone), x, y, w, pal.accent, 104); }
+    y += 5;
+    return legend(ctx, pal, [[(a, b) => badge(ctx, pal, "3", a - 8, b - 7), "tiles that fitted there"], ...(D.now.gaps ? [[(a, b) => { hatch(ctx, pal.hatch, a - 7, b - 6, 14, 12, 5); box(ctx, a - 7, b - 6, 14, 12, null, pal.warn, 1, 1); }, "empty"]] : [])], x, y, w);
+  }
+  if (s === S.PLACES) {
+    const k = D.copy - 1, t = TILES[k], z = tall ? 116 : 128;
+    y = head(ctx, pal, "Tile " + D.copy + ", as it was drawn", x, y, w) + 1;
+    tileArt(ctx, k, 0, x + 1, y, z); box(ctx, x + 1, y, z, z, null, pal.accent, 2.5, 2);
+    t.at.forEach(p => ring(ctx, pal, x + 1 + p[0] * z / Q, y + p[1] * z / Q, MARK_R * z / Q)); if (t.start) hut(ctx, pal, x + 1 + t.start[0] * z / Q, y + t.start[1] * z / Q, 9);
+    let ty = y; const tx = x + z + 12, tw = w - z - 12, turns = D.copies.map(i => [0, 90, 180, 270][D.map.cells[i].r]);
+    ty = para(ctx, plural(t.at.length, "ring") + (t.start ? ", 1 hut" : ", no hut"), tx, ty, tw, { size: 12, bold: true }) + 4;
+    ty = note(ctx, pal, D.copies.length ? "On this map " + (D.copies.length === 1 ? "it lies once" : "it lies " + D.copies.length + " times") + " (framed), turned by " + listOf([0, 90, 180, 270].filter(v => turns.includes(v)).map(v => v + "°")) + "." : "It isn't on this map.", tx, ty, tw);
+    y = Math.max(y + z, ty) + 12;
+    y = head(ctx, pal, "On the whole map", x, y, w);
+    y = row(ctx, pal, "rings: possible deposits", fmt(D.spots.length), x, y, w);
+    y = row(ctx, pal, "huts: possible starts", fmt(D.starts.length), x, y, w) + 8;
+    y = note(ctx, pal, "Step 6 will use only some of the rings, and step 9 only one of the huts.", x, y, w) + 8;
+    return legend(ctx, pal, [[(a, b) => ring(ctx, pal, a, b, 6.5), "marked for a deposit"], [(a, b) => hut(ctx, pal, a, b + 1, 7), "marked for a start"]], x, y, w);
+  }
+  if (s === S.KINDS) {
+    y = head(ctx, pal, "Deposits of each kind", x, y, w);
+    KINDS.forEach((k, i) => {
+      const n = D.kinds.n[i], [lo, hi] = D.kinds.lim[i], shown = Math.max(hi, n), step = Math.min(19, (w - 92) / shown), r = Math.min(8, step / 2 - .7), ok = n >= lo && n <= hi, lacks = !n && k.need;
+      glyph(ctx, pal, i, x + 8, y + 9, 5, true); T(ctx, i === 2 ? "springs" : k.name, x + 21, y + 9, { size: 12, max: 48 });
+      for (let j = 0; j < shown; j++) { const a = x + 74 + j * step + step / 2 - 1; if (j < n) box(ctx, a - r, y + 9 - r, 2 * r, 2 * r, rgb(pal.kinds[i]), P.limits && j >= hi ? pal.warn : pal.kindInk[i], 1.4, 2); else box(ctx, a - r, y + 9 - r, 2 * r, 2 * r, null, lacks ? pal.warn : pal.edge, 1.2, 2, [3, 2]); }
+      T(ctx, String(n), x + w, y + 9, { size: 12.5, bold: true, align: "right", color: lacks ? pal.warn : pal.ink });
+      T(ctx, (P.limits ? "at least " + lo + ", at most " + hi : lacks ? "missing" : ok ? "no limits" : n > hi ? "more than the limits allow" : "fewer than the limits ask"), x + 74, y + 25, { size: 11, color: lacks ? pal.warn : pal.muted, max: w - 90 });
+      y += 37;
+    });
+    y = head(ctx, pal, "In the order drawn", x, y + 2, w);
+    const per = Math.floor(w / 20.5);
+    D.kinds.draws.forEach((q, j) => { const a = x + 9 + (j % per) * 20.5, b = y + 9 + Math.floor(j / per) * 23; glyph(ctx, pal, q.kind, a, b, 5, true); if (q.must) seg(ctx, a - 7, b + 11, a + 7, b + 11, pal.mark, 2.5); });
+    y += Math.ceil(D.kinds.draws.length / per) * 23 + 3;
+    if (P.limits) y = note(ctx, pal, D.kinds.draws.some(q => q.must) ? "Underlined: only a missing kind was allowed." : "No draw had to be a missing kind.", x, y, w, { size: 11 }) + 7; else y += 6;
+    y = head(ctx, pal, "Maps that lack a basic kind, of " + RUNS, x, y, w);
+    y = bar(ctx, pal, "with limits", D.kindSt.limited, RUNS, String(D.kindSt.limited), x, y, w, pal.accent, 82);
+    y = bar(ctx, pal, "without", D.kindSt.free, RUNS, String(D.kindSt.free), x, y, w, pal.warn, 82);
+    return y + 3;
+  }
+  if (s === S.ROLLS) {
+    const F = factors(P), base = P.num === 100 && P.size === 100 && P.rich === 100;
+    [["Number", P.num, plural(D.kinds.total, "deposit")], ["Size", P.size, D.area.join(" to ") + " squares"], ["Richness", P.rich, D.dens.join(" to ") + " a square"]].forEach(([n, v, t], i) => {
+      const me = i === P.set; if (me) box(ctx, x - 4, y - 2, w + 6, 19, pal.soft, pal.accent, 1.2, 3);
+      T(ctx, n, x + 1, y + 7.5, { size: 12, bold: true }); T(ctx, v + "%", x + 110, y + 7.5, { size: 12, bold: true, align: "right", color: v === 100 ? pal.muted : pal.accent }); T(ctx, t, x + w - 2, y + 7.5, { size: 12, align: "right", max: 134 }); y += 21;
+    });
+    y += 8; T(ctx, "loads in a square; each mark a deposit", x, y + 6, { size: 11.5, color: pal.muted }); y += 17;
+    const h = 206, x0 = x + 22, x1 = x + w - 4, X = v => x0 + (x1 - x0) * v / 60, Y = v => y + h - h * v / 13;
+    box(ctx, x0, y, x1 - x0, h, pal.face, pal.edge, 1, 0);
+    for (const v of [4, 8, 12]) { seg(ctx, x0, Y(v), x1, Y(v), pal.line, 1); T(ctx, String(v), x0 - 5, Y(v), { size: 11, color: pal.muted, align: "right" }); }
+    for (const v of [20, 40, 60]) { if (v < 60) seg(ctx, X(v), y, X(v), y + h, pal.line, 1); T(ctx, String(v), X(v), y + h + 10, { size: 11, color: pal.muted, align: v === 60 ? "right" : "center" }); }
+    if (!base) box(ctx, X(AREA[0]), Y(RICH[1]), X(AREA[1]) - X(AREA[0]), Y(RICH[0]) - Y(RICH[1]), null, pal.muted, 1.3, 0, [4, 3]);
+    box(ctx, X(AREA[0] * F.size), Y(RICH[1] * F.rich), X(AREA[1] * F.size) - X(AREA[0] * F.size), Y(RICH[0] * F.rich) - Y(RICH[1] * F.rich), null, pal.accent, 2, 0);
+    D.deps.forEach(d => glyph(ctx, pal, d.kind, X(d.area), Y(d.dens), 4.8));
+    y += h + 18; T(ctx, "squares that a deposit covers", x1, y + 6, { size: 11.5, color: pal.muted, align: "right" }); y += 18;
+    y = row(ctx, pal, "on the whole map", fmt(Math.round(D.loads)) + " loads", x, y, w);
+    y = legend(ctx, pal, [[(a, b) => box(ctx, a - 7, b - 5, 14, 10, null, pal.accent, 2, 0), "what the rolls allow"], ...(base ? [] : [[(a, b) => box(ctx, a - 7, b - 5, 14, 10, null, pal.muted, 1.3, 0, [4, 3]), "at 100%"]])], x, y + 2, w);
+    y = legend(ctx, pal, [[(a, b) => { [2, 7, 20].forEach((v, i) => box(ctx, a - 8 + i * 5, b - 5, 5, 10, rgb(pal.kinds[0], toneOfRolls(v)), null, 0, 0)); box(ctx, a - 8, b - 5, 15, 10, null, pal.kindInk[0], 1, 0); }, "stronger: more loads in a square"]], x, y, w);
+    return legend(ctx, pal, KEY.kinds(ctx, pal), x, y, w);
+  }
+  if (s === S.GROW) {
+    const a = D.curve[0], b = D.open;
+    y = head(ctx, pal, "Ground without water or deposit", x, y, w) + 5;
+    const h = 150, x0 = x + 34, x1 = x + w - 8, X = v => x0 + (x1 - x0) * (v - 1) / 9, Y = v => y + h - h * v;
+    box(ctx, x0, y, x1 - x0, h, pal.face, pal.edge, 1, 0);
+    for (const v of [0, .5, 1]) { if (v === .5) seg(ctx, x0, Y(v), x1, Y(v), pal.line, 1); T(ctx, v * 100 + "%", x0 - 5, Y(v) + (v === 1 ? 5 : v ? 0 : -4), { size: 11, color: pal.muted, align: "right" }); }
+    for (const v of [1, 5, 10]) T(ctx, v * 100 + "%", X(v) + (v === 1 ? 4 : 0), y + h + 10, { size: 11, color: pal.muted, align: v === 10 ? "right" : v === 1 ? "left" : "center" });
+    const line = (f, colour, dash, width) => { ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.setLineDash(dash); ctx.beginPath(); for (let i = 0; i < 10; i++) ctx[i ? "lineTo" : "moveTo"](X(i + 1), Y(f(i))); ctx.stroke(); ctx.restore(); };
+    line(() => a.free, pal.accent, P.grow ? [6, 4] : [], P.grow ? 1.8 : 2.8); line(i => D.curve[i].free, pal.warn, P.grow ? [] : [6, 4], P.grow ? 2.8 : 1.8);
+    disc(ctx, X(P.amount / 100), Y(b.free), 5.5, P.grow ? pal.warn : pal.accent, pal.face, 2);
+    y += h + 22;
+    y = legend(ctx, pal, [[(p, q) => seg(ctx, p - 8, q, p + 8, q, pal.warn, P.grow ? 2.8 : 1.8, P.grow ? [] : [6, 4]), "richness and width grow"], [(p, q) => seg(ctx, p - 8, q, p + 8, q, pal.accent, P.grow ? 1.8 : 2.8, P.grow ? [6, 4] : []), "only the richness grows"], [(p, q) => box(ctx, p - 6, q - 6, 12, 12, null, pal.mark, 2.5, 1), "largest free square"]], x, y, w) + 7;
+    T(ctx, "100%", x + w - 62, y + 6, { size: 11.5, color: pal.muted, align: "right" }); T(ctx, P.amount + "%", x + w, y + 6, { size: 11.5, bold: true, align: "right" }); y += 17;
+    const pair = (l, p, q) => { T(ctx, l, x, y + 7, { size: 12, max: 128 }); T(ctx, p, x + w - 62, y + 7, { size: 12, color: pal.muted, align: "right" }); T(ctx, q, x + w, y + 7, { size: 12, bold: true, align: "right" }); y += 18; };
+    const short = v => pct(v).replace("less than ", "< "); pair("free ground", short(a.free), short(b.free)); pair("largest free square", a.side + " × " + a.side, b.side ? b.side + " × " + b.side : "none"); pair("loads on the map", fmt(Math.round(a.loads)), fmt(Math.round(D.loads)));
+    return legend(ctx, pal, KEY.kinds(ctx, pal), x, y + 8, w);
+  }
+  if (s === S.START) {
+    y = head(ctx, pal, "Squares to go, hut by hut", x, y, w) + 1;
+    const n = D.ranked.length, rh = Math.min(17, 226 / n), top = Math.max(...D.ranked.map(q => q.reach), 1);
+    D.ranked.forEach((q, i) => {
+      const me = i === D.rank - 1, cy = y + (i + .5) * rh, bw = (w - 60) * q.reach / top;
+      T(ctx, String(i + 1), x + 16, cy + .5, { size: 11.5, bold: me, align: "right", color: me ? pal.mark : pal.ink });
+      box(ctx, x + 24, cy - Math.min(5, rh / 2 - 1.5), bw, Math.min(10, rh - 3), me ? pal.mark : pal.bar, null, 0, 2); T(ctx, sq(q.reach), x + 30 + bw, cy + .5, { size: 11.5, bold: me, color: me ? pal.mark : pal.ink });
+    });
+    y += n * rh + 11;
+    y = head(ctx, pal, "What hut " + D.rank + " needs", x, y, w);
+    for (const k of BASIC) {
+      const u = D.sel.used.filter(q => q.k === k), far = Math.max(...u.map(q => q.dist), 0), dec = far === D.sel.reach;
+      glyph(ctx, pal, k, x + 8, y + 9, 5, true);
+      T(ctx, Math.round(KINDS[k].need * P.need / 100) + " loads: " + plural(u.length, "deposit"), x + 22, y + 9, { size: 12, max: w - 60 }); T(ctx, sq(far), x + w, y + 9, { size: 12, bold: dec, align: "right", color: dec ? pal.mark : pal.ink }); y += 20;
+    }
+    y = note(ctx, pal, "The farthest deposit it needs sets the circle. A tile is 20 squares wide.", x, y + 3, w) + 6;
+    return legend(ctx, pal, KEY.kinds(ctx, pal).slice(0, 4), x, y, w);
+  }
+  // Step 10: three ways to fix the start, on the same maps
+  const st = D.startSt, many = st.last.length > 1, B = 12, bins = a => { const h = new Array(B).fill(0); for (const v of a) h[Math.min(B - 1, Math.floor(v / 10))]++; return h; }, H = [st.last, st.first, st.mid].map(bins), top = Math.max(1, ...H.flat());
+  y = head(ctx, pal, "Squares to go, on " + st.last.length + " maps", x, y, w);
+  [["A", "last, the nearest", st.last], ["B", "first, any hut", st.first], ["C", "first, in the middle", st.mid]].forEach(([l, t, a], k) => {
+    y += 4; const colour = k ? pal.bar : pal.mark, x0 = x + 4, x1 = x + w - 4, X = v => x0 + (x1 - x0) * v / 120, h = 58;
+    hut(ctx, pal, x + 10, y + 11, 8, l, k ? null : pal.mark); seg(ctx, x + 23, y + 11, x + 43, y + 11, k ? pal.ink : pal.mark, 2.3, [null, [7, 4], [2.5, 3.5]][k]); T(ctx, t, x + 49, y + 11, { size: 12, max: w - 106 }); if (many) T(ctx, "half ≤ " + sq(median(a)), x + w, y + 11, { size: 12, bold: true, align: "right", color: k ? pal.ink : pal.mark });
+    y += 24; box(ctx, x0, y, x1 - x0, h, pal.face, null, 0, 0);
+    H[k].forEach((v, i) => { if (v) box(ctx, X(i * 10) + 1, y + h - Math.max(1.5, (h - 4) * v / top), X(10) - X(0) - 2, Math.max(1.5, (h - 4) * v / top), colour, null, 0, 1); });
+    seg(ctx, x0, y + h, x1, y + h, pal.edge, 1); if (many) { const m = X(Math.min(120, median(a))); seg(ctx, m, y, m, y + h, pal.face, 4.5); seg(ctx, m, y, m, y + h, pal.ink, 1.8, [3, 2]); }
+    if (k === 2) for (const v of [0, 40, 80, 120]) T(ctx, v === 120 ? "120" : String(v), X(v), y + h + 9, { size: 11, color: pal.muted, align: v === 0 ? "left" : v === 120 ? "right" : "center" });
+    y += h + (k === 2 ? 20 : 3);
+  });
+  y = note(ctx, pal, "Each bar counts maps; at the upright line, half of them have enough. The circles show how far it is on this map: A " + sq(D.all[D.three[0]].reach) + ", B " + sq(D.all[D.three[1]].reach) + ", C " + sq(D.all[D.three[2]].reach) + ".", x, y + 1, w) + 8;
+  return legend(ctx, pal, KEY.kinds(ctx, pal), x, y, w);
+}
+
+const WIDE_H = 436, HIT = { x: 0, y: 0, c: 1 };
+function draw(canvas, P, o) {
+  const t1 = performance.now(), pal = palette(), narrow = !!o.narrow, width = narrow ? 372 : 700, D = derive(P), c = narrow ? 3.6 : 4.2, pad = narrow ? 6 : 8;
+  const go = ctx => {
+    LABELS.length = 0;
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    drawMap(ctx, pal, D, P, pad, pad, c);
+    return narrow ? drawPanel(ctx, pal, D, P, pad + 1, pad + G * c + 14, 356) : drawPanel(ctx, pal, D, P, pad + G * c + 16, pad, 246);
+  };
+  Object.assign(HIT, { x: pad, y: pad, c });
+  canvas.width = width; canvas.height = narrow ? 1500 : WIDE_H;
+  let bottom = go(canvas.getContext("2d"));
+  if (narrow) { canvas.height = Math.ceil(clamp(bottom + 8, 200, 1500)); go(canvas.getContext("2d")); }   // measured once, then drawn at its own height
+  HIT.bottom = bottom;
+  return { D, ms: performance.now() - t1 };
+}
+function drawMini(canvas, P) {         // the finished map of another seed, with the camp at its best hut
+  const pal = palette(), D = derive({ ...P, step: S.START, rank: 1 }); canvas.width = canvas.height = 240;
+  const ctx = canvas.getContext("2d"), c = 2.4; drawGround(ctx, pal, D.map, 0, 0, c, true); drawDeposits(ctx, pal, D, 0, 0, c, 1, true);
+  const at = D.starts[D.sel.i]; ctx.save(); disc(ctx, at.x * c, at.y * c, D.sel.reach * c, null, pal.face, 4); disc(ctx, at.x * c, at.y * c, D.sel.reach * c, null, pal.mark, 2); ctx.restore(); hut(ctx, pal, at.x * c, at.y * c, 9, null, pal.mark);
+  return D;
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: a note on the step, and the inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function renderSide(D) {
+  const box_ = $("side"), P = state, s = P.step; box_.textContent = "";
+  const h = t => box_.append(el("h3", t)), p = t => box_.append(el("p", t));
+  h("From the source, and not");
+  p([
+    "The article says that each side of a tile carries information for matching, and that tiles touch only where their sides match. The three letters and the nine tiles are this page's own; nine is also the number of tiles that one landscape of the game had until 2023.",
+    "The article lays large structures whole and then fills the area around them. The count for “laid last” is this page's own test of why.",
+    "In the article tiles may turn, so this step only shows what is lost without it. Filling row by row, with the same chance for every tile that fits, is this page's choice.",
+    "Turns of 0, 90, 180 and 270 degrees come from the article. What happens when nothing fits doesn't; from step 5 on this page fills the map again.",
+    "Places for resources and for the start are marked by the designers of a tile, and a place says nothing about its kind. How many there are on a tile is this page's own.",
+    "The studio wrote in 2019 that every kind has a smallest and a largest value, so that no map lacks a basic resource. It means amounts; here the limits hold for the number of deposits. How the draw keeps the limits is this page's own.",
+    "From the article: a roll of the amount between two limits, and a deposit that is richest in its middle. The roll for the size and the three settings are not.",
+    "From the studio, July 2025: a setting from 1% to 1000% scales the amounts, and a bug made the deposits larger too. That the width grows as fast as the richness is this page's guess at how it could look.",
+    "From the article: after all resources are spread, the start closest to the least amount of basic resources is chosen. It gives no formula; the measure here is this page's reading.",
+    "B and C are this page's comparisons. In 2019 the studio wrote that the necessary resources are guaranteed within a certain radius of the start, though a player may still walk the wrong way.",
+  ][s]);
+  if (!P.inside) return;
+  h("Inside");
+  const cells = m => m.cells.filter(c => c.order).map(c => c.order + ": " + (c.gap ? "none" : "tile " + (c.k + 1) + (c.r ? ", " + [0, 90, 180, 270][c.r] + "°" : "") + " of " + c.fit.length)).join("; ") + ".";
+  if (s === S.TILES) { p("Sides from the top, clockwise: " + TILES.map((t, k) => (k + 1) + " " + t.sides).join(", ") + "."); p("Going clockwise, every pair of two letters occurs on some tile. That is why a tile that may turn always fits where only its left and top sides are taken."); }
+  if (s === S.PIECE) { p("Outer sides: top " + PIECES[P.big].N + ", right " + PIECES[P.big].E + ", bottom " + PIECES[P.big].S + ", left " + PIECES[P.big].W + "."); p("Clashing sides on the finished map, place by place: " + D.clash.map(q => q.n).join(", ") + "."); }
+  if (s === S.FIXED || s === S.TURNED) { p("Cells in the order of filling, with the tile drawn and the number that fitted. " + cells(D.now)); const q = D.now.cells[D.at]; if (s === S.TURNED && q.fit.length) p("Cell " + q.order + ": " + q.fit.map(f => "tile " + (f.k + 1) + " at " + f.turns.map(r => r * 90 + "°").join(", ")).join("; ") + "."); p("On average " + (D.now.fits / D.now.filled).toFixed(1) + " tiles fitted a cell on this map."); }
+  if (s >= S.PLACES) p("The map was full after " + plural(D.map.tries, "try", "tries") + ". " + (s === S.PLACES ? cells(D.map) : ""));
+  if (s === S.PLACES) p("Rings and huts on each tile: " + TILES.map((t, k) => (k + 1) + ": " + t.at.length + (t.start ? " and 1" : " and 0")).join("; ") + "; the large piece: " + PIECES[P.big].at.length + " and 0.");
+  if (s === S.KINDS) p("Draws, with the kinds that were allowed: " + D.kinds.draws.map((q, j) => (j + 1) + ": " + KINDS[q.kind].name + " (" + (q.allowed.length === KINDS.length ? "any" : q.allowed.map(k => KINDS[k].name).join(", ")) + ")").join("; ") + ".");
+  if (s >= S.ROLLS) p("Deposits, with the squares they cover and their loads: " + D.deps.map(d => KINDS[d.kind].name + " " + d.squares + " / " + Math.round(d.loads)).join("; ") + ".");
+  if (s === S.GROW) p("Free ground from 100% to 1000% when the width grows too: " + D.curve.map(q => pct(q.free)).join(", ") + ".");
+  if (s === S.START || s === S.MANY) p("Squares to go from each hut, the best first: " + D.ranked.map((q, i) => (i + 1) + ": " + q.reach.toFixed(1)).join("; ") + ".");
+  if (s === S.MANY && D.startSt.last.length > 1) p("Maps whose start needs more than " + FAR + " squares: A " + D.farLast + ", B " + D.startSt.first.filter(v => v > FAR).length + ", C " + D.startSt.mid.filter(v => v > FAR).length + ". The farthest of all: A " + sq(Math.max(...D.startSt.last)) + ", B " + sq(Math.max(...D.startSt.first)) + ", C " + sq(Math.max(...D.startSt.mid)) + ".");
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  const flag = k => (q.has(k) ? q.get(k) === "1" : DEFAULTS[k]);
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  for (const [k, lo, hi] of [["tile", 1, 9], ["side", 0, 3], ["big", 0, PIECES.length - 1], ["cell", 0, CELLS], ["copies", 0, 9], ["set", 0, 2], ["grow", 0, 1], ["rank", 1, CELLS]]) state[k] = Math.round(numq(k, lo, hi));
+  for (const k of ["num", "size", "rich", "need"]) state[k] = Math.round(numq(k, 50, 200) / 10) * 10;
+  state.amount = Math.round(numq("amount", 100, 1000) / 100) * 100;
+  for (const k of ["limits", "inside"]) state[k] = flag(k);
+}
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1 });
+  for (const k of ["tile", "side", "big", "cell", "copies", "set", "num", "size", "rich", "amount", "grow", "rank", "need"]) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]);
+  for (const k of ["limits", "inside"]) if (state[k] !== DEFAULTS[k]) q.set(k, state[k] ? 1 : 0);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["tile", "side_"], ["big", "inside"], ["cell", "seed"], ["cell", "big"], ["copies", "seed"], ["limits", "seed"], ["set", "val"], ["amount", "grow"], ["rank", "need"], ["need", "seed"]];
+const CREDIT = ["Bomak, 2020", "(EXOR Studios)"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]);
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm"> ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("Method: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; notes and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout(title, caption) {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + title + "."), " " + caption);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the seed and every setting";
+  [...$("steps").children].forEach((q, i) => { q.title = STEPS[i][0]; });
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryFor = "";
+function drawGallery() {
+  const box_ = $("gallery"), key = [state.seed, state.big, state.limits, state.num, state.size, state.rich, state.need, themeName()].join("|");
+  if (key === galleryFor) return;
+  galleryFor = key;
+  box_.textContent = "";
+  for (let k = 1; k <= 8; k++) {
+    const name = (state.seed + "-" + k).slice(-40), b = document.createElement("button"), cv = document.createElement("canvas");
+    const D = drawMini(cv, { ...state, seed: name }), label = document.createElement("span"), result = D.short ? "too little " + D.short.replace("fresh water", "water") : sq(D.sel.reach) + " squares";
+    label.textContent = "Seed “" + name + "” · " + result;
+    b.setAttribute("aria-label", "Open the map of seed " + name + ": " + result);
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = name; state.cell = state.copies = 0; state.rank = 1; state.step = clamp(S.START, state.lo, state.hi); update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+  }
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const { D, ms } = draw(view, state, { narrow: state.narrow });
+  renderSide(D);
+  const s = state.step, title = STEPS[s][1](D, state), text = STEPS[s][2](D, state), caption = STEPS[s][3](D, state);
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  view.setAttribute("aria-label", (s === S.TILES ? "Nine tiles of a tidal flat" : "A map of a tidal flat, 5 by 5 cells, seed " + state.seed) + ". Step " + (s + 1) + ": " + title + ". " + text + (state.inside ? " The inside is shown." : ""));
+  view.classList.toggle("pick", [S.TILES, S.FIXED, S.TURNED, S.PLACES, S.START].includes(s));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  $("tile").value = state.tile; $("tileOut").textContent = state.tile; $("side_").value = String(state.side); $("big").value = String(state.big);
+  const cells = CELLS - PIECES[state.big].w * PIECES[state.big].h, cell = D.now ? D.now.cells[D.at].order : Math.min(state.cell || 1, cells);
+  $("cell").max = cells; $("cell").value = cell; $("cellOut").textContent = cell + " of " + cells;
+  const copy = D.copy || state.copies || derive({ ...state, step: S.PLACES }).copy; $("copies").value = copy; $("copiesOut").textContent = copy;
+  const v = state[SETTINGS[state.set]]; $("set").value = String(state.set); $("val").value = v; $("valOut").textContent = v + "%";
+  $("amount").value = state.amount; $("amountOut").textContent = state.amount + "%"; $("grow").value = String(state.grow);
+  const huts = (D.starts || derive({ ...state, step: S.PLACES }).starts).length, rank = D.rank || Math.min(state.rank, huts); $("rank").max = huts; $("rank").value = rank; $("rankOut").textContent = rank + " of " + huts;
+  $("need").value = state.need; $("needOut").textContent = state.need + "%";
+  $("limits").checked = state.limits; $("inside").checked = state.inside;
+  $("budget").textContent = "Seed “" + state.seed + "” · " + PIECES[state.big].name.toLowerCase() + (D.kinds ? " · " + D.kinds.total + " deposits" : "") + (D.ranked && s === S.START && !D.short ? " · best hut " + sq(D.ranked[0].reach) + " squares from enough" : "");
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout(title, caption);
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 120);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  const go = d => { state.step = clamp(state.step + d, state.lo, state.hi); update(); };
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  const setSeed = text => { state.seed = text; state.cell = state.copies = 0; state.rank = 1; update(); };       // the picks belong to one map
+  $("reroll").addEventListener("click", () => {
+    // A new seed name. Only this choice isn't seeded.
+    const words = ["amber", "birch", "cobalt", "dune", "ember", "fjord", "garnet", "harbor", "indigo", "juniper", "kelp", "lumen", "maple", "nectar", "onyx", "pebble", "quartz", "raven", "sable", "tundra"];
+    const r = crypto.getRandomValues(new Uint32Array(2));
+    setSeed(words[r[0] % words.length] + "-" + (r[1] % 1000));
+    $("seed").value = state.seed;
+  });
+  $("seed").addEventListener("change", e => { setSeed(e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  for (const id of ["tile", "cell", "copies", "amount", "rank", "need"]) $(id).addEventListener("input", e => { state[id] = parseFloat(e.target.value); update(); });
+  $("val").addEventListener("input", e => { state[SETTINGS[state.set]] = parseFloat(e.target.value); update(); });
+  for (const [id, key] of [["side_", "side"], ["big", "big"], ["set", "set"], ["grow", "grow"]]) $(id).addEventListener("change", e => { state[key] = parseInt(e.target.value, 10) || 0; if (key === "big") { state.cell = state.copies = 0; state.rank = 1; } update(); });
+  for (const id of ["limits", "inside"]) $(id).addEventListener("change", e => { state[id] = e.target.checked; update(); });
+  view.addEventListener("click", e => {
+    const r = view.getBoundingClientRect(), k = view.width / r.width, bx = view.clientLeft, x = ((e.clientX - r.left - bx) * k - HIT.x) / HIT.c, y = ((e.clientY - r.top - bx) * k - HIT.y) / HIT.c, s = state.step;
+    if (x < 0 || y < 0 || x >= G || y >= G) return;
+    if (s === S.TILES) { state.tile = Math.floor(y / G * 3) * 3 + Math.floor(x / G * 3) + 1; update(); return; }
+    const D = derive(state), i = Math.floor(y / Q) * N + Math.floor(x / Q);
+    if ((s === S.FIXED || s === S.TURNED) && D.now.cells[i].order) { state.cell = D.now.cells[i].order; update(); }
+    if (s === S.PLACES && D.map.cells[i].k != null) { state.copies = D.map.cells[i].k + 1; update(); }
+    if (s === S.START) { const d = D.ranked.map(q => Math.hypot(D.starts[q.i].x - x, D.starts[q.i].y - y)), best = nearest(d); if (d[best] < 6) { state.rank = best + 1; update(); } }
+  });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this map"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
