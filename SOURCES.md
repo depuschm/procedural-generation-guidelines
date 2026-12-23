@@ -47,7 +47,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-2417 sources.
+2422 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -612,6 +612,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Lee, Lim, Anandkumar and Zhu, Adversarial Skill Chaining for Long-Horizon Robot Manipulation via Terminal State Regularization (CoRL 2021)](https://arxiv.org/abs/2111.07999) | [specific/behaviour](specific/behaviour/README.md) | 2026-12-22 |
 | 7 | [Lehman et al., The Surprising Creativity of Digital Evolution (arXiv, 2018)](https://arxiv.org/abs/1803.03453) | [specific/animation](specific/animation/README.md) | 2026-12-21 |
 | 7 | [Lengyel, The Transvoxel Algorithm for Voxel Terrain](https://transvoxel.org/) | [specific/meshes](specific/meshes/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-19 |
+| 7 | [Lewis et al., Practice and Theory of Blendshape Facial Models (Eurographics, 2014, PDF)](https://graphics.cs.uh.edu/wp-content/papers/2014/2014-EG-blendshape_STAR.pdf) | [specific/meshes](specific/meshes/README.md) | 2026-12-23 |
 | 7 | [Lewis, Choosing Effective Utility-Based Considerations (Game AI Pro 3, chapter 13, 2017)](https://www.gameaipro.com/GameAIPro3/GameAIPro3_Chapter13_Choosing_Effective_Utility-Based_Considerations.pdf) | [specific/behaviour](specific/behaviour/README.md) | 2026-12-22 |
 | 7 | [Liapis, Yannakakis and Togelius, Sentient Sketchbook: Computer-Aided Game Level Authoring (FDG 2013)](https://antoniosliapis.com/papers/sentient_sketchbook.pdf) | [general/showcase](general/showcase.md) | 2026-12-15 |
 | 7 | [Liapis, Yannakakis and Togelius, Towards a Generic Method of Evaluating Game Levels (AIIDE 2013)](https://antoniosliapis.com/papers/towards_a_generic_method_of_evaluating_game_levels.pdf) | [general/showcase](general/showcase.md) | 2026-12-15 |
@@ -622,6 +623,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Liu et al., Deep Learning for Procedural Content Generation (2020)](https://arxiv.org/abs/2010.04548) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 7 | [LocalThunk, Balatro 1.0.1f patch notes (2024)](https://steamcommunity.com/games/2379780/announcements/detail/4208127528883891676) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
 | 7 | [Longpre et al., A Pretrainer's Guide to Training Data: Measuring the Effects of Data Age, Domain Coverage, Quality, & Toxicity (arXiv, 2023)](https://arxiv.org/abs/2305.13169) | [general/machine-learning](general/machine-learning.md) | 2026-12-22 |
+| 7 | [Loper et al., SMPL: A Skinned Multi-Person Linear Model (2015, PDF)](https://files.is.tue.mpg.de/black/papers/SMPL2015.pdf) | [specific/animation](specific/animation/README.md), [specific/characters](specific/characters/README.md), [specific/meshes](specific/meshes/README.md) | 2026-12-23 |
 | 7 | [Luanti 5.18.1, src/mapgen/mapgen.cpp (GitHub)](https://github.com/luanti-org/luanti/blob/5.18.1/src/mapgen/mapgen.cpp) | [examples/luanti](examples/luanti/README.md), [specific/dungeons](specific/dungeons/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
 | 7 | [Luanti 5.18.1, src/mapgen/mapgen_v7.cpp (GitHub)](https://github.com/luanti-org/luanti/blob/5.18.1/src/mapgen/mapgen_v7.cpp) | [examples/luanti](examples/luanti/README.md), [examples/minecraft](examples/minecraft/README.md), [general/density-functions](general/density-functions.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
 | 7 | [Luanti 5.18.1, src/mapgen/mapgen_valleys.cpp (GitHub)](https://github.com/luanti-org/luanti/blob/5.18.1/src/mapgen/mapgen_valleys.cpp) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
@@ -1179,7 +1181,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Brzozowski, More news on the upcoming v1.0 patch (8 February 2024)](https://keeperrl.com/more-news-on-the-upcoming-v1-0-patch/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 6 | [Brzozowski, Steeds and z-level overhaul (4 February 2022)](https://keeperrl.com/steeds-and-z-level-overhaul/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 6 | [Brzozowski, Warlord mode and moddable map generation (24 September 2020)](https://keeperrl.com/warlord-mode-and-moddable-map-generation/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
-| 6 | [Brégier et al., Human Mesh Modeling for Anny Body (2025)](https://arxiv.org/abs/2511.03589) | [examples/makehuman](examples/makehuman/README.md) | 2026-12-23 |
+| 6 | [Brégier et al., Human Mesh Modeling for Anny Body (2025)](https://arxiv.org/abs/2511.03589) | [examples/makehuman](examples/makehuman/README.md), [specific/characters](specific/characters/README.md) | 2026-12-23 |
 | 6 | [Buck, Mazes for Programmers (Pragmatic Bookshelf)](https://pragprog.com/titles/jbmaze/mazes-for-programmers/) | [general/agents](general/agents.md), [general/reading-list](general/reading-list.md) | 2026-11-28 |
 | 6 | [Butcher and Griesemer, The Illusion of Intelligence: The Integration of AI and Level Design in Halo (GDC 2002, slides)](https://halo.bungie.org/misc/gdc.2002.haloai/talk.html) | [examples/halo](examples/halo/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-22 |
 | 6 | [Cameron Browne, Modern Techniques for Ancient Games (IEEE CIG 2018)](https://arxiv.org/abs/2101.10066) | [examples/ludii-reconstructions](examples/ludii-reconstructions/README.md) | 2026-12-15 |
@@ -1635,6 +1637,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Josh Ge, Procedural Map Generation (2014)](https://www.gridsagegames.com/blog/2014/06/procedural-map-generation/) | [examples/cogmind](examples/cogmind/README.md), [examples/openxcom](examples/openxcom/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-29 |
 | 6 | [Josh Ge, The Scrap Engine (2022)](https://www.gridsagegames.com/blog/2022/10/the-scrap-engine/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 6 | [jsfxr (GitHub)](https://github.com/chr15m/jsfxr) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
+| 6 | [Justesen et al., Illuminating Generalization in Deep Reinforcement Learning through Procedural Level Generation (arXiv, 2018)](https://arxiv.org/abs/1806.10729) | [general/machine-learning](general/machine-learning.md) | 2026-12-23 |
 | 6 | [Kapoulkine, Voxel terrain: physics](https://zeux.io/2017/12/30/voxel-terrain-physics/) | [examples/roblox-terrain](examples/roblox-terrain/README.md), [specific/meshes](specific/meshes/README.md) | 2026-12-09 |
 | 6 | [Kartal, Sohre and Guy, Data Driven Sokoban Puzzle Generation with Monte Carlo Tree Search (AIIDE 2016)](https://ojs.aaai.org/index.php/AIIDE/article/view/12859) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 6 | [Karth, Preliminary Poetics of Procedural Generation in Games (ToDiGRA, 2019)](https://todigra.org/index.php/todigra/article/download/1776/1776) | [examples/annals-of-the-parrigues](examples/annals-of-the-parrigues/README.md) | 2026-12-22 |
@@ -1755,7 +1758,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Lyu et al., Keeping LLMs Aligned After Fine-tuning: The Crucial Role of Prompt Templates (NeurIPS 2024)](https://arxiv.org/abs/2402.18540) | [general/machine-learning](general/machine-learning.md) | 2026-12-22 |
 | 6 | [Macgregor, The making of Audiosurf (PC Gamer, 2018)](https://www.pcgamer.com/the-making-of-audiosurf-the-synesthesia-simulator/) | [examples/audiosurf](examples/audiosurf/README.md) | 2026-12-23 |
 | 6 | [Magenta RealTime: An Open-Weights Live Music Model (2025)](https://magenta.tensorflow.org/magenta-realtime) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-22 |
-| 6 | [MakeHuman community, Basemesh and helpers (MPFB documentation)](https://static.makehumancommunity.org/mpfb/docs/assets/concept_basemesh_and_helpers.html) | [examples/makehuman](examples/makehuman/README.md) | 2026-12-23 |
+| 6 | [MakeHuman community, Basemesh and helpers (MPFB documentation)](https://static.makehumancommunity.org/mpfb/docs/assets/concept_basemesh_and_helpers.html) | [examples/makehuman](examples/makehuman/README.md), [specific/meshes](specific/meshes/README.md) | 2026-12-23 |
 | 6 | [MakeHuman community, What is a target? (MPFB documentation)](https://static.makehumancommunity.org/mpfb/docs/assets/concept_targets.html) | [examples/makehuman](examples/makehuman/README.md) | 2026-12-23 |
 | 6 | [MakeHuman, 0_modeling_8_random.py (state of June 2024)](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/plugins/0_modeling_8_random.py) | [examples/makehuman](examples/makehuman/README.md), [general/randomness](general/randomness.md), [specific/characters](specific/characters/README.md) | 2026-12-23 |
 | 6 | [MakeHuman, proxy.py (state of June 2024)](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/shared/proxy.py) | [examples/makehuman](examples/makehuman/README.md), [specific/meshes](specific/meshes/README.md) | 2026-12-23 |
@@ -1978,8 +1981,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Oskar Stålberg, Organic Towns from Square Tiles (IndieCade Europe 2019, video)](https://www.youtube.com/watch?v=1hqt8JkYRdI) | [examples/townscaper](examples/townscaper/README.md), [specific/cities](specific/cities/README.md) | 2026-12-02 |
 | 6 | [Oskar Stålberg, post on X about Bad North's merged island mesh (13 November 2018)](https://x.com/OskSta/status/1062374549407350790) | [examples/bad-north](examples/bad-north/README.md) | 2026-12-05 |
 | 6 | [Oskar Stålberg, post on X about Bad North's navigability check (9 October 2017)](https://x.com/OskSta/status/917405214638006273) | [examples/bad-north](examples/bad-north/README.md) | 2026-12-05 |
-| 6 | [osm2city manual, Parameters (cities for FlightGear from OpenStreetMap)](https://osm2city.readthedocs.io/en/latest/parameters.html) | [general/taxonomy](general/taxonomy.md) | 2026-12-22 |
+| 6 | [osm2city manual, Parameters (cities for FlightGear from OpenStreetMap)](https://osm2city.readthedocs.io/en/latest/parameters.html) | [general/taxonomy](general/taxonomy.md), [specific/cities](specific/cities/README.md) | 2026-12-22 |
 | 6 | [Outerra, Procedural grass rendering (2012)](https://outerra.blogspot.com/2012/05/procedural-grass-rendering.html) | [examples/ghost-of-tsushima](examples/ghost-of-tsushima/README.md) | 2026-12-22 |
+| 6 | [Outerra, Procedural terrain algorithm visualization (2009)](https://outerra.blogspot.com/2009/02/procedural-terrain-algorithm.html) | [specific/terrain](specific/terrain/README.md) | 2026-12-23 |
 | 6 | [Overgrowth source code at commit 245fe48, animationclient.cpp](https://raw.githubusercontent.com/WolfireGames/overgrowth/245fe4828631c84c0023d29d1525f5716ccb6106/Source/Graphics/animationclient.cpp) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
 | 6 | [Overgrowth source code at commit 245fe48, export_anm.py](https://raw.githubusercontent.com/WolfireGames/overgrowth/245fe4828631c84c0023d29d1525f5716ccb6106/Data/BlenderScript/addons/io_anm/export_anm.py) | [examples/overgrowth](examples/overgrowth/README.md), [specific/animation](specific/animation/README.md) | 2026-12-05 |
 | 6 | [ozz-animation, Look-at sample (Guillaume Blanc)](https://guillaumeblanc.github.io/ozz-animation/samples/look_at/) | [specific/animation](specific/animation/README.md) | 2026-12-21 |
@@ -2465,13 +2469,14 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [zeux, meshoptimizer (GitHub)](https://github.com/zeux/meshoptimizer) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
 | 6 | [Zhang et al., Video Game Level Repair via Mixed Integer Linear Programming (AIIDE 2020)](https://arxiv.org/abs/2010.06627) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 6 | [Zhang, Sciutto, Agrawala and Fatahalian, Vid2Player: Controllable Video Sprites that Behave and Appear like Professional Tennis Players (arXiv, 2020)](https://arxiv.org/abs/2008.04524) | [specific/animation](specific/animation/README.md) | 2026-12-21 |
+| 6 | [Zhang, Vinyals, Munos and Bengio, A Study on Overfitting in Deep Reinforcement Learning (arXiv, 2018)](https://arxiv.org/abs/1804.06893) | [general/machine-learning](general/machine-learning.md) | 2026-12-23 |
 | 6 | [Zubek and Horswill, Logic Programming in Commercial Games: Experiences and Lessons Learned (slides, 2023, PDF)](https://ianhorswill.github.io/Talks/Logic-programming-talk.pdf) | [examples/city-of-gangsters](examples/city-of-gangsters/README.md) | 2026-12-22 |
 | 6 | [Zucconi, The World Generation of Minecraft](https://www.alanzucconi.com/2022/06/05/minecraft-world-generation/) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md), [general/agents](general/agents.md), [specific/caves](specific/caves/README.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
 | 6 | [Černý et al., Using Behavior Objects to Manage Complexity in Virtual Worlds (2015)](https://arxiv.org/abs/1508.00377) | [specific/behaviour](specific/behaviour/README.md) | 2026-12-22 |
 
 ## Further reading (1–5)
 
-3913 sources.
+3919 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -2578,8 +2583,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Arnis, building_eras.rs (commit 00ca325, source code)](https://github.com/louis-e/arnis/blob/00ca325cf42482c992eb1d1af2af701b695987d3/src/element_processing/building_eras.rs) | [examples/arnis](examples/arnis/README.md) | 2026-12-23 |
 | 5 | [Arnis, building_sources.rs (commit 00ca325, source code)](https://github.com/louis-e/arnis/blob/00ca325cf42482c992eb1d1af2af701b695987d3/src/building_sources.rs) | [examples/arnis](examples/arnis/README.md), [specific/cities](specific/cities/README.md) | 2026-12-23 |
 | 5 | [Arnis, commit a758033 (why percentiles were given up)](https://github.com/louis-e/arnis/commit/a7580337716f8dcb451a7d4727b89361bc06f201) | [examples/arnis](examples/arnis/README.md) | 2026-12-23 |
-| 5 | [Arnis, commit bb1fb63 (says why one default height was replaced)](https://github.com/louis-e/arnis/commit/bb1fb63c841e19dffa4277cf1e448f464daf9ab7) | [examples/arnis](examples/arnis/README.md) | 2026-12-23 |
-| 5 | [Arnis, data_processing.rs (commit 00ca325, source code)](https://github.com/louis-e/arnis/blob/00ca325cf42482c992eb1d1af2af701b695987d3/src/data_processing.rs) | [examples/arnis](examples/arnis/README.md) | 2026-12-23 |
+| 5 | [Arnis, commit bb1fb63 (says why one default height was replaced)](https://github.com/louis-e/arnis/commit/bb1fb63c841e19dffa4277cf1e448f464daf9ab7) | [examples/arnis](examples/arnis/README.md), [specific/cities](specific/cities/README.md) | 2026-12-23 |
+| 5 | [Arnis, data_processing.rs (commit 00ca325, source code)](https://github.com/louis-e/arnis/blob/00ca325cf42482c992eb1d1af2af701b695987d3/src/data_processing.rs) | [examples/arnis](examples/arnis/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-23 |
 | 5 | [Arnis, deterministic_rng.rs (commit 00ca325, source code)](https://github.com/louis-e/arnis/blob/00ca325cf42482c992eb1d1af2af701b695987d3/src/deterministic_rng.rs) | [examples/arnis](examples/arnis/README.md), [general/randomness](general/randomness.md) | 2026-12-23 |
 | 5 | [Arnis, highways.rs (commit 00ca325, source code)](https://github.com/louis-e/arnis/blob/00ca325cf42482c992eb1d1af2af701b695987d3/src/element_processing/highways.rs) | [examples/arnis](examples/arnis/README.md) | 2026-12-23 |
 | 5 | [Arnis, main.rs (commit 00ca325, source code)](https://github.com/louis-e/arnis/blob/00ca325cf42482c992eb1d1af2af701b695987d3/src/main.rs) | [examples/arnis](examples/arnis/README.md) | 2026-12-23 |
@@ -2665,6 +2670,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Blain, "There are no wrong choices", interview with Jonathan Dumont (GamesRadar, 2018)](https://www.gamesradar.com/there-are-no-wrong-choices-assassins-creed-odysseys-creative-director-on-why-making-love-war-and-hard-decisions-in-ancient-greece-is-so-much-fun/) | [examples/assassins-creed-odyssey](examples/assassins-creed-odyssey/README.md) | 2026-12-22 |
 | 5 | [BLCMods Wiki, Understanding BL3 Item Serial Numbers](https://github.com/BLCM/BLCMods/wiki/Understanding-BL3-Item-Serial-Numbers) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 5 | [Blender Extensions, Sapling Tree Gen](https://extensions.blender.org/add-ons/sapling-tree-gen/) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
+| 5 | [Blender Manual, Surface Deform Modifier](https://docs.blender.org/manual/en/latest/modeling/modifiers/deform/surface_deform.html) | [specific/meshes](specific/meshes/README.md) | 2026-12-23 |
 | 5 | [Blind, Developing Simplicity With Dylan White (Rift Wizard 2, interview)](https://www.youtube.com/watch?v=wRmL54Ue-n4) | [examples/rift-wizard](examples/rift-wizard/README.md) | 2026-12-22 |
 | 5 | [Blobfish, Brotato Demo Update 0.1.1 (Steam, 16 June 2022)](https://steamcommunity.com/games/1942280/announcements/detail/5974602444916618654) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 5 | [Blobfish, Brotato is now out in Early Access! (Steam, 27 September 2022)](https://steamcommunity.com/games/1942280/announcements/detail/3282584538860723442) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
@@ -3072,7 +3078,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [FreeOrion commit 3c91a87, starts with a variety of planets (Michael Courtney, 2023)](https://github.com/freeorion/freeorion/commit/3c91a871ab76c78a1cdc16f877cfe9ddeb4edf1d) | [examples/freeorion](examples/freeorion/README.md) | 2026-12-23 |
 | 5 | [FreeOrion commit 51e4d28, reseeding before each step (Vezzra, 2014)](https://github.com/freeorion/freeorion/commit/51e4d2863a1deeb00879e1885d34503b2385f4b5) | [examples/freeorion](examples/freeorion/README.md) | 2026-12-23 |
 | 5 | [FreeOrion commit 5395c20, homes need enough systems nearby (Vezzra, 2015)](https://github.com/freeorion/freeorion/commit/5395c209462e6ba7e6ecf8822645647640ee7afe) | [examples/freeorion](examples/freeorion/README.md) | 2026-12-23 |
-| 5 | [FreeOrion commit bce9879, monsters drawn from a list (Vezzra, 2016)](https://github.com/freeorion/freeorion/commit/bce98797e652fbf8f5c61e66a01cbd109a55a34e) | [examples/freeorion](examples/freeorion/README.md) | 2026-12-23 |
+| 5 | [FreeOrion commit bce9879, monsters drawn from a list (Vezzra, 2016)](https://github.com/freeorion/freeorion/commit/bce98797e652fbf8f5c61e66a01cbd109a55a34e) | [examples/freeorion](examples/freeorion/README.md), [general/randomness](general/randomness.md) | 2026-12-23 |
 | 5 | [FreeOrion, ChangeLog.md (17 December 2026)](https://github.com/freeorion/freeorion/blob/329d010743e5d3d4cd00357f139f0a201a6f037c/ChangeLog.md) | [examples/freeorion](examples/freeorion/README.md) | 2026-12-23 |
 | 5 | [FreeOrion, monster_fleets.inf (17 December 2026)](https://github.com/freeorion/freeorion/blob/329d010743e5d3d4cd00357f139f0a201a6f037c/default/scripting/monster_fleets.inf) | [examples/freeorion](examples/freeorion/README.md) | 2026-12-23 |
 | 5 | [FreeOrion, MultiplayerCommon.cpp (17 December 2026)](https://github.com/freeorion/freeorion/blob/329d010743e5d3d4cd00357f139f0a201a6f037c/util/MultiplayerCommon.cpp) | [examples/freeorion](examples/freeorion/README.md) | 2026-12-23 |
@@ -3470,7 +3476,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Maher, Elite (or, The Universe on 32 K Per Day) (The Digital Antiquarian, 2013)](https://www.filfre.net/2013/12/elite/) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 5 | [Maher, Part 3](https://www.filfre.net/2024/02/the-rise-of-pomg-part-3-competition-and-conflict/) | [examples/ultima-online](examples/ultima-online/README.md) | 2026-12-01 |
 | 5 | [Majora's Mask Randomizer 3.0, MessageUtils.cs (source code)](https://github.com/ZoeyZolotova/mm-rando/blob/v3.0/MMR.Randomizer/Utils/MessageUtils.cs) | [specific/quests](specific/quests/README.md) | 2026-12-22 |
-| 5 | [MakeHuman community, Clothes, hair and body parts (MPFB documentation)](https://static.makehumancommunity.org/mpfb/docs/assets/concept_clothes_hair_bodyparts.html) | [examples/makehuman](examples/makehuman/README.md) | 2026-12-23 |
+| 5 | [MakeHuman community, Clothes, hair and body parts (MPFB documentation)](https://static.makehumancommunity.org/mpfb/docs/assets/concept_clothes_hair_bodyparts.html) | [examples/makehuman](examples/makehuman/README.md), [specific/meshes](specific/meshes/README.md) | 2026-12-23 |
 | 5 | [MakeHuman community, What is the current status of MakeHuman?](https://static.makehumancommunity.org/makehuman/faq/current_status.html) | [examples/makehuman](examples/makehuman/README.md) | 2026-12-23 |
 | 5 | [MakeHuman team, Professional mesh topology](https://static.makehumancommunity.org/makehuman/docs/professional_mesh_topology.html) | [examples/makehuman](examples/makehuman/README.md) | 2026-12-23 |
 | 5 | [MakeHuman, algos3d.py (state of June 2024)](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/core/algos3d.py) | [examples/makehuman](examples/makehuman/README.md) | 2026-12-23 |
@@ -3613,6 +3619,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [NetHack Wiki forum, Motivation for move to LUA?](https://nethackwiki.com/wiki/Forum:Motivation_for_move_to_LUA%3F) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
 | 5 | [NetHack Wiki, Sokoban](https://nethackwiki.com/wiki/Sokoban) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 5 | [Netorabo, Why game developers want to make shooters, page 4 (2018)](https://nlab.itmedia.co.jp/cont/articles/3284514/4/) | [examples/touhou](examples/touhou/README.md) | 2026-12-22 |
+| 5 | [NetworkX documentation, spanner](https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.sparsifiers.spanner.html) | [general/sampling](general/sampling.md) | 2026-12-23 |
 | 5 | [New Release: 0 A.D. Release 28: Boiorix (play0ad.com)](https://play0ad.com/new-release-0-a-d-release-28-boiorix/) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 5 | [New Release: Alpha 5 Edetania (Wildfire Games forums)](https://wildfiregames.com/forum/topic/14739-new-release-alpha-5-edetania/) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 5 | [New Wave: Dylan Fitterer on Audiosurf (Rock Paper Shotgun, 2008)](https://www.rockpapershotgun.com/new-wave-dylan-fitterer-on-audiosurf) | [examples/audiosurf](examples/audiosurf/README.md) | 2026-12-23 |
@@ -3709,6 +3716,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [OpenRA 858393b, FuzzMapGeneratorCommand.cs (source code)](https://github.com/OpenRA/OpenRA/blob/858393b16c9510b799ed183bdbea8d15aadd420f/OpenRA.Mods.Common/UtilityCommands/FuzzMapGeneratorCommand.cs) | [examples/openra](examples/openra/README.md) | 2026-12-22 |
 | 5 | [OpenRA 858393b, MatrixUtils.cs (source code)](https://github.com/OpenRA/OpenRA/blob/858393b16c9510b799ed183bdbea8d15aadd420f/OpenRA.Mods.Common/MapGenerator/MatrixUtils.cs) | [examples/openra](examples/openra/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-22 |
 | 5 | [OpenRA 858393b, NoiseUtils.cs (source code)](https://github.com/OpenRA/OpenRA/blob/858393b16c9510b799ed183bdbea8d15aadd420f/OpenRA.Mods.Common/MapGenerator/NoiseUtils.cs) | [examples/openra](examples/openra/README.md), [general/noise](general/noise.md), [specific/terrain](specific/terrain/README.md) | 2026-12-22 |
+| 5 | [OpenStreetMap Carto v6.1.0, project.mml (source code)](https://raw.githubusercontent.com/gravitystorm/openstreetmap-carto/v6.1.0/project.mml) | [specific/terrain](specific/terrain/README.md) | 2026-12-23 |
 | 5 | [OpenTTD 15.3, CREDITS.md (GitHub)](https://github.com/OpenTTD/OpenTTD/blob/15.3/CREDITS.md) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
 | 5 | [OpenTTD 15.3, src/console_cmds.cpp (GitHub)](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/console_cmds.cpp) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
 | 5 | [OpenTTD 15.3, src/heightmap.cpp (GitHub)](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/heightmap.cpp) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
@@ -3998,6 +4006,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [rot.js manual, Maze generators](https://ondras.github.io/rot.js/manual/#map/maze) | [general/agents](general/agents.md) | 2026-11-28 |
 | 5 | [RPG Codex Interview: Faster Than Light, Spaceship Simulation Roguelike (2012)](https://rpgcodex.net/article.php?id=8133) | [examples/ftl](examples/ftl/README.md) | 2026-12-02 |
 | 5 | [Rubin, Limit Theory Q&A: Limitless Procedural Good Timiness (2012)](https://www.spacegamejunkie.com/featured/limit-theory-qa-limitless-procedural-good-timiness/) | [examples/limit-theory](examples/limit-theory/README.md) | 2026-12-22 |
+| 5 | [Rust standard library, HashMap](https://doc.rust-lang.org/std/collections/struct.HashMap.html) | [general/randomness](general/randomness.md) | 2026-12-23 |
 | 5 | [Rust Wiki, Creating a server](https://wiki.facepunch.com/rust/Creating-a-server) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
 | 5 | [Rust Wiki, Map Data](https://wiki.facepunch.com/rust/Map_Data) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
 | 5 | [Rust Wiki, Procedural Generation Customization](https://wiki.facepunch.com/rust/procedural_generation_customization) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
@@ -4246,6 +4255,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [The Arreat Summit (Blizzard), Diablo II: Lord of Destruction, Basics](https://classic.battle.net/diablo2exp/basics/) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 5 | [The Batch, AI Creates an Interactive Minecraft-Like World in Real Time (November 2024)](https://www.deeplearning.ai/the-batch/ai-creates-an-interactive-minecraft-like-world-in-real-time) | [examples/oasis](examples/oasis/README.md), [general/machine-learning](general/machine-learning.md) | 2026-12-22 |
 | 5 | [The Coding Train, Coding Challenge 11: 3D Terrain Generation with Perlin Noise](https://thecodingtrain.com/challenges/11-3d-terrain-generation-with-perlin-noise) | [general/showcase](general/showcase.md) | 2026-11-28 |
+| 5 | [The Go Blog, Go maps in action](https://go.dev/blog/maps) | [general/randomness](general/randomness.md) | 2026-12-23 |
 | 5 | [THE IRONY, realistic dismemberment and gore effects in Unity (Sylopon, 80 Level, 2026)](https://80.lv/articles/creating-realistic-dismemberment-gore-effects-in-unity) | [specific/meshes](specific/meshes/README.md) | 2026-12-22 |
 | 5 | [The Laws of Online World Design](https://www.raphkoster.com/games/laws-of-online-world-design/the-laws-of-online-world-design/) | [examples/ultima-online](examples/ultima-online/README.md) | 2026-12-02 |
 | 5 | [The making of Supreme Commander, page 2 (PC Gamer, 2013)](https://www.pcgamer.com/the-making-of-supreme-commander/2/) | [examples/supreme-commander-2](examples/supreme-commander-2/README.md) | 2026-12-06 |
@@ -4786,6 +4796,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Balatro Wiki, Erratic Deck](https://balatrowiki.org/w/Erratic_Deck) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
 | 4 | [Balatro Wiki, Planet cards](https://balatrowiki.org/w/Planet_cards) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
 | 4 | [Balatro Wiki, Spectral cards: Usage notes](https://balatrowiki.org/w/Spectral_cards#Usage_Notes) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
+| 4 | [Balatro Wiki, Steel Joker](https://balatrowiki.org/w/Steel_Joker) | [specific/items](specific/items/README.md) | 2026-12-23 |
 | 4 | [Balatro Wiki, Updates](https://balatrowiki.org/w/Updates) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
 | 4 | [bargain, Level Editor Guide - Delver (Steam guide, September 2013)](https://steamcommunity.com/sharedfiles/filedetails/?id=178004868) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 4 | [Barotrauma 1.0 out now! (Steam, 13 March 2023)](https://store.steampowered.com/news/app/602960/view/5070528810307179646) | [examples/barotrauma](examples/barotrauma/README.md) | 2026-12-22 |
@@ -5061,7 +5072,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Freeciv21, server/generator/temperature_map.cpp](https://github.com/longturn/freeciv21/blob/master/server/generator/temperature_map.cpp) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
 | 4 | [FreeOrion commit 03a2f61, a spiral arm for each player (O01eg, 2026)](https://github.com/freeorion/freeorion/commit/03a2f61d05232ec89faa9d9995718ba2ae5ce4c6) | [examples/freeorion](examples/freeorion/README.md) | 2026-12-23 |
 | 4 | [FreeOrion commit 6a2812e, a tag for monsters that alter starlanes (LGM-Doyle, 2016)](https://github.com/freeorion/freeorion/commit/6a2812e33b1020c62ee61c0390524cd221a1f5c9) | [examples/freeorion](examples/freeorion/README.md) | 2026-12-23 |
-| 4 | [FreeOrion commit 78e61d5, systems sorted before planets are added (LGM-Doyle, 2017)](https://github.com/freeorion/freeorion/commit/78e61d51d31e63b2de0632935f40e3be69ab6f84) | [examples/freeorion](examples/freeorion/README.md) | 2026-12-23 |
+| 4 | [FreeOrion commit 78e61d5, systems sorted before planets are added (LGM-Doyle, 2017)](https://github.com/freeorion/freeorion/commit/78e61d51d31e63b2de0632935f40e3be69ab6f84) | [examples/freeorion](examples/freeorion/README.md), [general/randomness](general/randomness.md) | 2026-12-23 |
 | 4 | [FreeOrion commit b08be61, distance of monsters left to the data (LGM-Doyle, 2017)](https://github.com/freeorion/freeorion/commit/b08be61865ae3e52bbd2ee5c86f907b083678271) | [examples/freeorion](examples/freeorion/README.md) | 2026-12-23 |
 | 4 | [FreeOrion commit d14604f, natives on home worlds fixed (Vezzra, 2015)](https://github.com/freeorion/freeorion/commit/d14604f5d262991bdb444200f7614f94e8f00b62) | [examples/freeorion](examples/freeorion/README.md) | 2026-12-23 |
 | 4 | [FreeOrion commit e8be020, extra stars that close gaps (LGM-Doyle, 2016)](https://github.com/freeorion/freeorion/commit/e8be02070d8526b5eb4c3090df1eb83f64a70773) | [examples/freeorion](examples/freeorion/README.md) | 2026-12-23 |
@@ -5380,7 +5391,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [MakeHuman, modeling_modifiers.json (state of June 2024)](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/modifiers/modeling_modifiers.json) | [examples/makehuman](examples/makehuman/README.md) | 2026-12-23 |
 | 4 | [MakeHuman, modeling_modifiers_desc.json (state of June 2024)](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/modifiers/modeling_modifiers_desc.json) | [examples/makehuman](examples/makehuman/README.md) | 2026-12-23 |
 | 4 | [MakeHuman, proxychooser.py (state of June 2024)](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/apps/gui/proxychooser.py) | [examples/makehuman](examples/makehuman/README.md) | 2026-12-23 |
-| 4 | [MakeHuman, target files for the large sliders (state of June 2024)](https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/macrodetails) | [examples/makehuman](examples/makehuman/README.md) | 2026-12-23 |
+| 4 | [MakeHuman, target files for the large sliders (state of June 2024)](https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/macrodetails) | [examples/makehuman](examples/makehuman/README.md), [specific/meshes](specific/meshes/README.md) | 2026-12-23 |
 | 4 | [Marek Rosa, Statement on Space Engineers GitHub (4 August 2017)](https://blog.marekrosa.org/2017/08/statement-on-space-engineers-github/) | [examples/space-engineers](examples/space-engineers/README.md) | 2026-12-08 |
 | 4 | [MarioGPT in the NeurIPS 2023 proceedings](https://proceedings.neurips.cc/paper_files/paper/2023/hash/a9bbeb2858dfbdbd4c19814e5d80ec60-Abstract-Conference.html) | [examples/mario-gpt](examples/mario-gpt/README.md) | 2026-12-23 |
 | 4 | [MarioGPT, bert.py](https://raw.githubusercontent.com/shyamsn97/mario-gpt/e62bb2b0106a00734e724e272ba94fb179ad959a/mario_gpt/lm/bert.py) | [examples/mario-gpt](examples/mario-gpt/README.md) | 2026-12-23 |
