@@ -47,7 +47,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3234 sources.
+3235 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1003,7 +1003,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Samuel R. Buss, Introduction to Inverse Kinematics with Jacobian Transpose, Pseudoinverse and Damped Least Squares methods (2009)](https://mathweb.ucsd.edu/~sbuss/ResearchWeb/ikmethods/iksurvey.pdf) | [general/showcase](general/showcase.md), [specific/animation](specific/animation/README.md) | 2026-12-08 |
 | 7 | [Sapling Tree Gen 0.3.5, utils.py (Blender add-ons, May 2024)](https://github.com/blender/blender-addons/blob/b42d68627734cb18af0e6f41537063984313a284/add_curve_sapling/utils.py) | [examples/sapling-tree-gen](examples/sapling-tree-gen/README.md), [examples/speedtree](examples/speedtree/README.md), [general/randomness](general/randomness.md), [specific/animation](specific/animation/README.md), [specific/meshes](specific/meshes/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-12-23 |
 | 7 | [Schaul, A Video Game Description Language for Model-based or Interactive Learning (IEEE CIG 2013)](https://schaul.site44.com/publications/pyvgdl.pdf) | [examples/gvgai](examples/gvgai/README.md) | 2026-12-23 |
-| 7 | [Schlesinger, Your Puzzle Is A Secret Dungeon (Roguelike Celebration 2022, video)](https://www.youtube.com/watch?v=5PF9RB0_ifM) | [examples/knotwords](examples/knotwords/README.md) | 2026-12-23 |
+| 7 | [Schlesinger, Your Puzzle Is A Secret Dungeon (Roguelike Celebration 2022, video)](https://www.youtube.com/watch?v=5PF9RB0_ifM) | [examples/knotwords](examples/knotwords/README.md), [general/machine-learning](general/machine-learning.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-23 |
 | 7 | [Schuller, How did Rogue Generate its Random Dungeons? (How to Make an RPG)](https://howtomakeanrpg.com/r/a/rogue-dungeon-generation.html) | [examples/angband](examples/angband/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 7 | [Scott Turner, Here Dragons Abound (blog)](https://heredragonsabound.blogspot.com/) | [general/showcase](general/showcase.md) | 2026-12-21 |
 | 7 | [Screeps backend 3.3.3, lib/cli/map.js (generateRoom)](https://github.com/screeps/backend-local/blob/723767a450f245e67f2ebff39fe4d98a6ff8fbc9/lib/cli/map.js) | [examples/screeps](examples/screeps/README.md), [general/cellular-automata](general/cellular-automata.md), [general/randomness](general/randomness.md), [general/taxonomy](general/taxonomy.md), [specific/caves](specific/caves/README.md), [specific/dungeons](specific/dungeons/README.md), [specific/items](specific/items/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
@@ -2511,6 +2511,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [No Man's Sky Wiki, Galaxy](https://nomanssky.fandom.com/wiki/Galaxy) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 6 | [No Man's Sky: A Universe Filled With Lore and Language](https://blog.playstation.com/2016/03/03/no-mans-sky-a-universe-filled-with-lore-and-language/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-12-05 |
 | 6 | [No Man's Sky: A Whole Universe to Explore](https://blog.playstation.com/2014/08/26/no-mans-sky-a-whole-universe-to-explore/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-12-05 |
+| 6 | [Noclip, The Making of Loop Hero (2021, video)](https://www.youtube.com/watch?v=FZeVzpYQFf8) | [examples/loop-hero](examples/loop-hero/README.md), [specific/game-design](specific/game-design/README.md) | 2026-12-23 |
 | 6 | [noguchi, How ARC Raiders taught a giant many-legged robot to walk: report of the GDC talk (4Gamer, 2026, Japanese)](https://www.4gamer.net/games/609/G060942/20260312064/) | [examples/arc-raiders](examples/arc-raiders/README.md), [general/machine-learning](general/machine-learning.md), [specific/animation](specific/animation/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-22 |
 | 6 | [Noguchi, Mozart: Musical Game in C K. 516f (1990)](https://www.asahi-net.or.jp/~RB5H-NGC/e/k516f.htm) | [examples/musical-dice-games](examples/musical-dice-games/README.md) | 2026-12-23 |
 | 6 | [Noisestorm, Development Update #19 (Steam, 2 August 2022)](https://steamcommunity.com/games/774801/announcements/detail/3367021957757193126) | [examples/crab-champions](examples/crab-champions/README.md), [specific/quests](specific/quests/README.md) | 2026-12-23 |
