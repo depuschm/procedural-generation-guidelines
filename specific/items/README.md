@@ -187,6 +187,7 @@ An offer can also look at the player's situation first and leave out what can't 
 | [Project Zomboid](../../examples/project-zomboid/README.md) | Loot by kind of room and container, in two tiers for filler and for what matters, and tools that count what really appears (Developer, Build 41 and 42) | [Play Your Cardz Right, 2023](https://steamcommunity.com/games/108600/announcements/detail/3635004526674526598) |
 | [Star of Providence](../../examples/star-of-providence/README.md) | Weapons with two or three traits drawn by chance; each weapon takes only some traits, and a swap pays health and money (Developer; Wiki for the limits) | [Devlog, 22 July 2016](https://monolithdevs.tumblr.com/post/147778892468/weapons-are-a-thing-theres-six-of-them-at-the), [Commentary, 2025](https://www.youtube.com/watch?v=wXAglNzW8y4) |
 | [Loop Hero](../../examples/loop-hero/README.md) | Gear with one to four bonuses by colour, in a pack where a new item pushes out the oldest (Observed; Developer: mock-up) | [PC Gamer, 2021](https://www.pcgamer.com/loop-hero-tips-guide/) |
+| [Minecraft Dungeons](../../examples/minecraft-dungeons/README.md) | Gear with random enchantments to choose from; since 2022 a merchant exchanges one for another at a price that grows with each try and has a ceiling (Developer) | [Mojang, 1.17.0.0](https://store.steampowered.com/news/app/1672970/view/3508896037512998276) |
 
 ## Tutorials and further reading
 

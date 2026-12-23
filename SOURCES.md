@@ -47,7 +47,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3213 sources.
+3216 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -827,6 +827,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Mojang, Minecraft Java Edition 1.18.2](https://www.minecraft.net/en-us/article/minecraft-java-edition-1-18-2) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md), [examples/minecraft/terrain](examples/minecraft/terrain.md), [general/density-functions](general/density-functions.md) | 2026-11-28 |
 | 7 | [Mojang, Minecraft Snapshot 21w41a](https://www.minecraft.net/en-us/article/minecraft-snapshot-21w41a) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md), [general/randomness](general/randomness.md) | 2026-12-19 |
 | 7 | [Mojang, New World Generation in Java Available for Testing](https://www.minecraft.net/en-us/article/new-world-generation-java-available-testing) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md), [examples/minecraft/terrain](examples/minecraft/terrain.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
+| 7 | [Mojang, The road to Dungeons (2020)](https://www.minecraft.net/en-us/article/the-road-dungeons) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md), [general/taxonomy](general/taxonomy.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-23 |
 | 7 | [Mongeau, Behind the Sound of No Man's Sky: A Q&A with Paul Weir on Procedural Audio (A Sound Effect, 2017)](https://www.asoundeffect.com/no-mans-sky-sound-procedural-audio/) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 7 | [Montfort, Curveship-py 0.6.01 (source code, 2020)](https://nickm.com/curveship/curveship-py-0601.zip) | [examples/curveship](examples/curveship/README.md), [specific/derived-content](specific/derived-content/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-23 |
 | 7 | [Montfort, Curveship: An Interactive Fiction System for Interactive Narrating (NAACL HLT workshop, 2009)](https://aclanthology.org/W09-2008/) | [examples/curveship](examples/curveship/README.md) | 2026-12-23 |
@@ -2450,6 +2451,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [misode, mcmeta (vanilla Minecraft data per version)](https://github.com/misode/mcmeta) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/terrain](examples/minecraft/terrain.md) | 2026-11-28 |
 | 6 | [MIT Technology Review, This AI-generated version of Minecraft (October 2024)](https://www.technologyreview.com/2024/10/31/1106461/this-ai-generated-minecraft-may-represent-the-future-of-real-time-video-generation/) | [examples/luanti](examples/luanti/README.md), [examples/minecraft](examples/minecraft/README.md), [examples/oasis](examples/oasis/README.md) | 2026-12-22 |
 | 6 | [Mitchell, Stokes, Frank and Holmes, Bandwidth-Optimal Random Shuffling for GPUs (arXiv, version 2 of 2022)](https://arxiv.org/abs/2106.06161) | [general/randomness](general/randomness.md) | 2026-12-22 |
+| 6 | [Mojang, Minecraft Dungeons Diaries: Environments (video, February 2020)](https://www.youtube.com/watch?v=4k8CzSaReU8) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
+| 6 | [Mojang, Minecraft Dungeons Diaries: Gameplay (video, before the release)](https://www.youtube.com/watch?v=rn4rPCTrpLM) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-23 |
 | 6 | [Mojang, Minecraft Snapshot 20w28a](https://www.minecraft.net/en-us/article/minecraft-snapshot-20w28a) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md), [examples/minecraft/terrain](examples/minecraft/terrain.md) | 2026-11-28 |
 | 6 | [Mojang, Minecraft Snapshot 23w04a](https://www.minecraft.net/en-us/article/minecraft-snapshot-23w04a) | [specific/textures](specific/textures/README.md) | 2026-12-21 |
 | 6 | [Molyneux, Postmortem: Lionhead Studios' Black & White (Game Developer)](https://www.gamedeveloper.com/design/postmortem-lionhead-studios-i-black-white-i-) | [examples/black-and-white](examples/black-and-white/README.md), [specific/behaviour](specific/behaviour/README.md), [specific/characters](specific/characters/README.md) | 2026-12-04 |
@@ -3267,7 +3270,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-6728 sources.
+6762 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -4996,6 +4999,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [MobileSyrup, Housemarque developers unpack their mysterious PS5 exclusive Returnal (2021)](https://mobilesyrup.com/2021/02/25/returnal-ps5-housemarque-interview/) | [examples/returnal](examples/returnal/README.md) | 2026-12-23 |
 | 5 | [Modding body parts](https://thesaplinggame.com/ugc) | [examples/the-sapling](examples/the-sapling/README.md) | 2026-12-23 |
 | 5 | [Mohanty et al., Measuring Sample Efficiency and Generalization in Reinforcement Learning Benchmarks: NeurIPS 2020 Procgen Benchmark (2021)](https://arxiv.org/abs/2103.15332) | [examples/procgen-benchmark](examples/procgen-benchmark/README.md) | 2026-12-23 |
+| 5 | [Mojang and Double Eleven, Minecraft Dungeons Diaries: What loot is the Tower hiding?! (video, 2021)](https://www.youtube.com/watch?v=Sv1mpK_QMbM) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
+| 5 | [Mojang, Ask Mojang Home Edition #3: Extra Levels?! (video, 2020)](https://www.youtube.com/watch?v=gj5csQJ6Tz8) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
+| 5 | [Mojang, Minecraft Dungeons Diaries: Flames of the Nether DLC (video, 2021)](https://www.youtube.com/watch?v=2mtAJJMrlTM) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
 | 5 | [Mojang, Speedrunning Minecraft!](https://www.minecraft.net/en-us/article/speedrunning-minecraft) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 5 | [Molinari, The Anatomy of a Shmup (2010)](https://www.gamedeveloper.com/design/the-anatomy-of-a-shmup) | [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-12-22 |
 | 5 | [Montfort, Different Ways of Narrating with Curveship-js (TextGenEd, 2023)](https://wacclearinghouse.org/repository/collections/textgened/creative-explorations/different-ways-of-narrating-with-curveship-js/) | [examples/curveship](examples/curveship/README.md) | 2026-12-23 |
@@ -5435,6 +5441,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Pugstorm, The Sunken Sea Update! (Steam, 15 June 2022)](https://steamcommunity.com/games/1621690/announcements/detail/3351254920156850146) | [examples/core-keeper](examples/core-keeper/README.md) | 2026-12-23 |
 | 5 | [Pugstorm, Weekly Community Wrap Up: 1st September 2023 (Steam)](https://steamcommunity.com/games/1621690/announcements/detail/3675554676963276396) | [examples/core-keeper](examples/core-keeper/README.md) | 2026-12-23 |
 | 5 | [Pugstorm, Which Biome Should You Build Your Base In? (Steam, 26 January 2022)](https://steamcommunity.com/games/1621690/announcements/detail/3104670157405724789) | [examples/core-keeper](examples/core-keeper/README.md) | 2026-12-23 |
+| 5 | [Puleo, Minecraft Dungeons interview (Game Rant, 13 May 2020)](https://gamerant.com/minecraft-dungeons-interview/) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
 | 5 | [Push Square, The Last Guardian's Cat-Bird Will Be Contrary Like a Real Animal (2016)](https://www.pushsquare.com/news/2016/05/the_last_guardians_cat-bird_will_be_contrary_like_a_real_animal) | [specific/behaviour](specific/behaviour/README.md) | 2026-12-22 |
 | 5 | [PuzzleScript documentation, Randomness](https://www.puzzlescript.net/Documentation/randomness.html) | [examples/puzzlescript](examples/puzzlescript/README.md) | 2026-12-23 |
 | 5 | [PuzzleScript Plus documentation, Solver](https://auroriax.github.io/PuzzleScript/Documentation/solver.html) | [examples/puzzlescript](examples/puzzlescript/README.md) | 2026-12-23 |
@@ -6685,6 +6692,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Audiosurf Wiki, Updates](https://audiosurf.fandom.com/wiki/Updates) | [examples/audiosurf](examples/audiosurf/README.md) | 2026-12-23 |
 | 4 | [Audiosurf, Quiet Storm (2010)](https://steamcommunity.com/games/Audiosurf/announcements/detail/181447790132617832) | [examples/audiosurf](examples/audiosurf/README.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-23 |
 | 4 | [Audiosurf, Thursday Radio! Killing Thursby! (2009)](https://steamcommunity.com/games/Audiosurf/announcements/detail/73340440493511258) | [examples/audiosurf](examples/audiosurf/README.md) | 2026-12-23 |
+| 4 | [Avard, Minecraft Dungeons review (GamesRadar+, 22 May 2020)](https://www.gamesradar.com/minecraft-dungeons-review/) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-23 |
 | 4 | [azum4roll, AssignStartingPlots defaults for VP (CivFanatics, 2020)](https://forums.civfanatics.com/threads/assignstartingplots-defaults-for-vp.662444/) | [examples/civilization](examples/civilization/README.md), [examples/freeciv](examples/freeciv/README.md), [examples/unciv](examples/unciv/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
 | 4 | [Bagoum, What is Danmokou? (documentation, version 11.2.0)](https://dmk.bagoum.com/docs/articles/top.html) | [examples/danmokou](examples/danmokou/README.md) | 2026-12-23 |
 | 4 | [Bainter, gain.json, a volume for each piece (Generative.fm generators, data)](https://github.com/generativefm/generators/blob/9dac7733301401ba0dbb8e6103ea45cfa312038a/normalize/gain.json) | [examples/generative-fm](examples/generative-fm/README.md) | 2026-12-23 |
@@ -6823,6 +6831,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Blind Mind Studios, YoungSystem.txt (Star Ruler 2 source, 21 April 2020)](https://github.com/BlindMindStudios/StarRuler2-Source/blob/beec9bff697ffbebafaeb66d0cba1856a02cb6db/data/systems/regular/YoungSystem.txt) | [examples/star-ruler-2](examples/star-ruler-2/README.md) | 2026-12-23 |
 | 4 | [Blobfish, Patch 1.1.11 (Steam, 19 June 2025)](https://steamcommunity.com/games/1942280/announcements/detail/499450652730065116) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 4 | [Blobfish, Patch 1.1.2.0 (Steam, 27 October 2024)](https://steamcommunity.com/games/1942280/announcements/detail/4529024857187287522) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 4 | [Boddy, Minecraft Dungeons breaks down Ancient Hunts and Apocalypse Plus changes (Windows Central, 17 February 2021)](https://www.windowscentral.com/minecraft-dungeons-breaks-down-ancient-hunts-and-apocalypse-plus-changes-flames-nether-dlc) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
+| 4 | [Boddy, Minecraft Dungeons' level designers talk about creating a procedurally generated world (Windows Central, 15 May 2020)](https://www.windowscentral.com/minecraft-dungeons-level-designers-talk-about-creating-procedurally-generated-world) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
 | 4 | [Bogost, The Cartoonist Aims to Bring Newsgames to the Masses (MediaShift, 2010)](https://mediashift.org/2010/09/the-cartoonist-aims-to-bring-newsgames-to-the-masses243/) | [examples/game-o-matic](examples/game-o-matic/README.md) | 2026-12-06 |
 | 4 | [Borderlands Wiki (Fandom), Material Grade](https://borderlands.fandom.com/wiki/Material_Grade) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [Borderlands Wiki (Fandom), Prefix](https://borderlands.fandom.com/wiki/Prefix) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
@@ -6842,6 +6852,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Brotato Wiki, Updates (list of patches)](https://brotato.wiki.spellsandguns.com/Updates) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 4 | [Brown, Downwell's Dual Purpose Design (Game Maker's Toolkit, video)](https://www.youtube.com/watch?v=i5C1Uj7jJCg) | [examples/downwell](examples/downwell/README.md) | 2026-12-23 |
 | 4 | [Brown, La musique générative au service du jeu (seminar summary, Université Paris 1, 2025, PDF, in French)](https://institut-acte.pantheonsorbonne.fr/sites/default/files/2025-03/d.brown_.pdf) | [examples/rise-of-the-tomb-raider](examples/rise-of-the-tomb-raider/README.md) | 2026-12-22 |
+| 4 | [Brown, Minecraft Dungeons lead talks next DLC and the future endgame roadmap (Windows Central, 4 July 2020)](https://www.windowscentral.com/minecraft-dungeons-team-talks-jungle-awakens-and-future-endgame) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
 | 4 | [Brown, The Dynamic Percussion System (Improtech Paris-Athina 2019, workshop summary)](https://ikparisathina.ircam.fr/pages/saturday-28-lectures-and-workshops.html) | [examples/rise-of-the-tomb-raider](examples/rise-of-the-tomb-raider/README.md) | 2026-12-22 |
 | 4 | [Brown, The Swindle PC review (PCGamesN, July 2015)](https://www.pcgamesn.com/the-swindle/the-swindle-pc-review) | [examples/the-swindle](examples/the-swindle/README.md) | 2026-12-23 |
 | 4 | [Brunskill, Unexplored 2 review (PC Gamer, 2022)](https://www.pcgamer.com/unexplored-2-review/) | [examples/unexplored-2](examples/unexplored-2/README.md) | 2026-12-23 |
@@ -6942,6 +6953,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [ConcernedApe, Mini Dev Update #5 (2013)](https://www.stardewvalley.net/mini-dev-update-5/) | [examples/stardew-valley](examples/stardew-valley/README.md) | 2026-12-08 |
 | 4 | [ConcernedApe, Stardew Valley 1.6.15 Patch now available (Steam, 2024)](https://store.steampowered.com/news/app/413150/view/517448731263500640) | [examples/stardew-valley](examples/stardew-valley/README.md) | 2026-12-08 |
 | 4 | [ConcernedApe, Stardew Valley 1.6.9 changelog (2024)](https://www.stardewvalley.net/stardew-valley-1-6-9-changelog/) | [examples/stardew-valley](examples/stardew-valley/README.md) | 2026-12-08 |
+| 4 | [Conditt, 'Minecraft Dungeons' is the reason 'Minecraft' has evil villagers (Engadget, 9 April 2020)](https://www.engadget.com/minecraft-dungeons-preview-interview-130029404.html) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
 | 4 | [Context Free 3.5.1, astexpression.cpp (source code)](https://github.com/MtnViewJohn/context-free/blob/82ffed9493f585109fa0595c3ffc35d33367b708/src-common/astexpression.cpp) | [examples/context-free](examples/context-free/README.md) | 2026-12-23 |
 | 4 | [Context Free 3.5.1, HSBColor.h (source code)](https://github.com/MtnViewJohn/context-free/blob/82ffed9493f585109fa0595c3ffc35d33367b708/src-common/HSBColor.h) | [examples/context-free](examples/context-free/README.md) | 2026-12-23 |
 | 4 | [Context Free 3.5.1, main.cpp of the command-line program (source code)](https://github.com/MtnViewJohn/context-free/blob/82ffed9493f585109fa0595c3ffc35d33367b708/src-unix/main.cpp) | [examples/context-free](examples/context-free/README.md) | 2026-12-23 |
@@ -6956,7 +6968,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Cook, A Rogue Dream, LevelGenerator.java (2013)](https://github.com/cutgarnetgames/roguedream/blob/4fccb0ca371e1d1a7fab90b00ff9fe83046fac1e/RogueDream/src/net/cutgar/ard/generator/LevelGenerator.java) | [examples/a-rogue-dream](examples/a-rogue-dream/README.md) | 2026-12-23 |
 | 4 | [Cook, A Rogue Dream, PlayState.java (2013)](https://github.com/cutgarnetgames/roguedream/blob/4fccb0ca371e1d1a7fab90b00ff9fe83046fac1e/RogueDream/src/net/cutgar/ard/state/PlayState.java) | [examples/a-rogue-dream](examples/a-rogue-dream/README.md) | 2026-12-23 |
 | 4 | [Cooper, On Groundhog Day, Wordle Started Reusing Words (CNET, 2026)](https://www.cnet.com/tech/gaming/wordle-reuses-answer-new-york-times-games-policy-change/) | [examples/wordle](examples/wordle/README.md) | 2026-12-23 |
+| 4 | [Corden, Minecraft Dungeons 'The Cloudy Climb': Features and everything we know (Windows Central, updated 21 January 2022)](https://www.windowscentral.com/minecraft-dungeons-the-cloudy-climb) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
 | 4 | [Core Keeper Wiki (Fandom), World](https://core-keeper.fandom.com/wiki/World) | [examples/core-keeper](examples/core-keeper/README.md) | 2026-12-23 |
+| 4 | [Cork, Minecraft Dungeons: Mojang unearths a bit more info (Game Informer, 17 May 2019)](https://gameinformer.com/preview/2019/05/17/mojang-unearths-a-bit-more-info) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
 | 4 | [cosmic-space-boxinator README (Cameron)](https://raw.githubusercontent.com/smcameron/cosmic-space-boxinator/5b5ed23b43defea0446da89ec54a19095243e3ce/README.md) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md) | 2026-12-06 |
 | 4 | [Cosmos 7.04](https://www.nomanssky.com/2026/09/cosmos-7-04/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-12-05 |
 | 4 | [Cosmos 7.05](https://www.nomanssky.com/2026/09/cosmos-7-05/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-12-05 |
@@ -8009,15 +8023,22 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Mindustry v160.8, core/src/mindustry/maps/planet/AsteroidGenerator.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/maps/planet/AsteroidGenerator.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
 | 4 | [Mindustry v160.8, core/src/mindustry/ui/dialogs/CampaignRulesDialog.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/ui/dialogs/CampaignRulesDialog.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
 | 4 | [Mindustry v160.8, core/src/mindustry/Vars.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/Vars.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
+| 4 | [Minecraft Dungeons producer on collaborating with Mojang (Nintendo Life, July 2020)](https://www.nintendolife.com/news/2020/07/feature_minecraft_dungeons_producer_on_collaborating_with_mojang_and_expanding_one_of_gamings_biggest_ips) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
 | 4 | [Minecraft Wiki, Carver definition](https://minecraft.wiki/w/Carver_definition) | [examples/minecraft/terrain](examples/minecraft/terrain.md) | 2026-11-28 |
 | 4 | [Minecraft Wiki, Commands/fill](https://minecraft.wiki/w/Commands/fill) | [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
 | 4 | [Minecraft Wiki, Commands/fillbiome](https://minecraft.wiki/w/Commands/fillbiome) | [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
+| 4 | [Minecraft Wiki, Dungeons:Ancient Hunt](https://minecraft.wiki/w/Dungeons:Ancient_Hunt) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
+| 4 | [Minecraft Wiki, Dungeons:Daily Trial](https://minecraft.wiki/w/Dungeons:Daily_Trial) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
+| 4 | [Minecraft Wiki, Dungeons:Location](https://minecraft.wiki/w/Dungeons:Location) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
+| 4 | [Minecraft Wiki, Dungeons:Secret Mission](https://minecraft.wiki/w/Dungeons:Secret_Mission) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
+| 4 | [Minecraft Wiki, Dungeons:Tower](https://minecraft.wiki/w/Dungeons:Tower) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
 | 4 | [Minecraft Wiki, Java Edition 1.7.2](https://minecraft.wiki/w/Java_Edition_1.7.2) | [examples/minecraft/history](examples/minecraft/history.md) | 2026-11-28 |
 | 4 | [Minecraft Wiki, Java Edition 26.1](https://minecraft.wiki/w/Java_Edition_26.1) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md) | 2026-11-28 |
 | 4 | [Minecraft Wiki, Java Edition 26.3 Snapshot 10](https://minecraft.wiki/w/Java_Edition_26.3_Snapshot_10) | [examples/minecraft/terrain](examples/minecraft/terrain.md) | 2026-11-28 |
 | 4 | [Minecraft Wiki, Java Edition 26.4 (upcoming)](https://minecraft.wiki/w/Java_Edition_26.4) | [examples/minecraft/history](examples/minecraft/history.md) | 2026-11-28 |
 | 4 | [Minecraft Wiki, Java Edition Alpha v1.2.0](https://minecraft.wiki/w/Java_Edition_Alpha_v1.2.0) | [examples/minecraft/history](examples/minecraft/history.md) | 2026-11-28 |
 | 4 | [Minecraft Wiki, Java Edition Beta 1.8](https://minecraft.wiki/w/Java_Edition_Beta_1.8) | [examples/minecraft/history](examples/minecraft/history.md) | 2026-11-28 |
+| 4 | [Minecraft Wiki, Minecraft Dungeons](https://minecraft.wiki/w/Minecraft_Dungeons) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
 | 4 | [Minecraft Wiki, Placed feature](https://minecraft.wiki/w/Placed_feature) | [examples/minecraft/structures](examples/minecraft/structures.md), [examples/minecraft/terrain](examples/minecraft/terrain.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
 | 4 | [Minecraft Wiki, Template pool](https://minecraft.wiki/w/Template_pool) | [examples/minecraft/structures](examples/minecraft/structures.md) | 2026-11-28 |
 | 4 | [Minor Key Games, Eldritch: about, source code and licence](https://eldritchgame.com/about.html) | [examples/eldritch](examples/eldritch/README.md) | 2026-12-23 |
@@ -8030,12 +8051,22 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Mohawk Games, Old World Update #129 (24 October 2024)](https://mohawkgames.com/2024/10/24/old-world-update-129/) | [examples/old-world](examples/old-world/README.md), [general/randomness](general/randomness.md) | 2026-12-23 |
 | 4 | [Mohawk Games, Old World Update #151 (7 October 2026)](https://mohawkgames.com/2026/10/07/old-world-update-151/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
 | 4 | [Mohawk Games, Old World: Multiplayer Unlocked! (16 September 2020)](https://mohawkgames.com/2020/09/16/old-world-multiplayer-unlocked/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
+| 4 | [Mojang and Double Eleven, Minecraft Dungeons Diaries: Echoing Void DLC (video, 2021)](https://www.youtube.com/watch?v=d4c6N71EvhU) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
+| 4 | [Mojang, Minecraft Dungeons 1.15.0.0 patch notes (Steam, 25 May 2022)](https://store.steampowered.com/news/app/1672970/view/3189123589809254986) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
+| 4 | [Mojang, Minecraft Dungeons 1.15.1.0 patch notes (Steam, 8 June 2022)](https://store.steampowered.com/news/app/1672970/view/3350128386109093719) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-23 |
+| 4 | [Mojang, Minecraft Dungeons 1.16.2.0 patch notes (Steam, 19 October 2022)](https://store.steampowered.com/news/app/1672970/view/3293844715153760115) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
+| 4 | [Mojang, Minecraft Dungeons 1.17.0.0 patch notes (Steam, 30 November 2022)](https://store.steampowered.com/news/app/1672970/view/3508896037512998276) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md), [general/randomness](general/randomness.md), [specific/items](specific/items/README.md) | 2026-12-23 |
+| 4 | [Mojang, Minecraft Dungeons Diaries: Creeping Winter DLC (video, 2020)](https://www.youtube.com/watch?v=K-HWZqLXR98) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
+| 4 | [Mojang, Minecraft Dungeons Diaries: Howling Peaks DLC (video, 2020)](https://www.youtube.com/watch?v=d9u6feiMtrs) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
+| 4 | [Mojang, Minecraft Dungeons live demo! Release month! Cows! (X019, video, 2019)](https://www.youtube.com/watch?v=AWNM93KyvOM) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
+| 4 | [Mojang, New Pets Are Here! - Minecraft Dungeons (video, October 2022)](https://www.youtube.com/watch?v=2HMY0qyIDXI) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
 | 4 | [Mojo, Secret History of Monkey Island 2: Trivia (2008)](https://mixnmojo.com/features/sitefeatures/LucasArts-Secret-History-Monkey-Island-2-LeChucks-Revenge/5) | [examples/monkey-island-2](examples/monkey-island-2/README.md) | 2026-12-22 |
 | 4 | [Montfort, Curveship 0.5 Released (2011)](https://nickm.com/post/2011/02/curveship_released/) | [examples/curveship](examples/curveship/README.md) | 2026-12-23 |
 | 4 | [Montfort, curveship.js on the project page (version 0.4)](https://nickm.com/curveship/js/curveship.js) | [examples/curveship](examples/curveship/README.md) | 2026-12-23 |
 | 4 | [Montfort, witness.js, example of Curveship (2021)](https://nickm.com/curveship/js/examples/robbery/witness.js) | [examples/curveship](examples/curveship/README.md) | 2026-12-23 |
 | 4 | [Moore, Interview with Mohawk Games: 4X Strategy Goodness (LadiesGamers, 7 May 2022)](https://ladiesgamers.com/interview-with-mohawk-games-4x-strategy-goodness/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
 | 4 | [Moria / Umoria Release Highlights since 1981 (umoria.org)](https://umoria.org/highlights/) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 4 | [Moritz, How the loot system works in Minecraft Dungeons (Mein-MMO, 23 August 2019, in German)](https://mein-mmo.de/minecraft-dungeons-so-funktioniert-das-loot-system-im-neuen-dungeon-crawler/) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
 | 4 | [Morrison, CNET (2020)](https://www.cnet.com/culture/a-game-for-our-times-townscaper/) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
 | 4 | [motifrenderelement.js](https://github.com/pernyblom/pernyblom.github.io/blob/4c7bda3cd3457bed7a781f2fe879ddf97651f4e9/abundant-music/js/motifrenderelement.js) | [examples/abundant-music](examples/abundant-music/README.md) | 2026-12-23 |
 | 4 | [Mythic_Freak, AoM Code Reference: Player](https://mythicfreak.github.io/aomcodereference/aom/scripting/xs/rm/Player.html) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
@@ -8292,6 +8323,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [pouët.net, fr-030: candytron by Farbrausch](https://www.pouet.net/prod.php?which=9424) | [examples/kkrieger](examples/kkrieger/README.md) | 2026-12-02 |
 | 4 | [pouët.net, fr-041: debris. by Farbrausch](https://www.pouet.net/prod.php?which=30244) | [examples/kkrieger](examples/kkrieger/README.md) | 2026-12-02 |
 | 4 | [pouët.net, fr-08: .the .product by Farbrausch](https://www.pouet.net/prod.php?which=1221) | [examples/kkrieger](examples/kkrieger/README.md) | 2026-12-02 |
+| 4 | [Prescott, New Minecraft Dungeons video is all about the blocky environments (PC Gamer, 25 February 2020)](https://www.pcgamer.com/new-minecraft-dungeons-video-is-all-about-the-blocky-environments/) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
 | 4 | [Press kit](https://thesaplinggame.com/press/sheet.html) | [examples/spore](examples/spore/README.md), [examples/the-sapling](examples/the-sapling/README.md) | 2026-12-23 |
 | 4 | [Priestman, Waypoint](https://www.vice.com/en/article/rain-world-is-like-stalker-but-a-platformer-and-youre-a-rodent/) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 4 | [Priority Interrupt, Bugfix update 1.01 (Steam, 7 February 2018)](https://steamcommunity.com/games/249630/announcements/detail/1671268934745056250) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
@@ -8723,6 +8755,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Taisei Project, stage1.c (source code, commit 820dee1)](https://github.com/taisei-project/taisei/blob/820dee1025fa8324af21b088b58e74bc760b0822/src/stages/stage1/stage1.c) | [examples/taisei-project](examples/taisei-project/README.md) | 2026-12-23 |
 | 4 | [Taisei Project, stagedraw.c (source code, commit 820dee1)](https://github.com/taisei-project/taisei/blob/820dee1025fa8324af21b088b58e74bc760b0822/src/stagedraw.c) | [examples/taisei-project](examples/taisei-project/README.md) | 2026-12-23 |
 | 4 | [Taisei Project, stageinfo.c (source code, commit 820dee1)](https://github.com/taisei-project/taisei/blob/820dee1025fa8324af21b088b58e74bc760b0822/src/stageinfo.c) | [examples/taisei-project](examples/taisei-project/README.md) | 2026-12-23 |
+| 4 | [Taking Minecraft Into New Genres: an interview with Måns Olson and Daniel Björkefors (Press Start, 5 May 2020)](https://press-start.com.au/features/2020/05/05/taking-minecraft-into-new-genres-an-interview-with-minecraft-dungeons-mans-olson-and-daniel-bjorkefors/) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
 | 4 | [TalkChess, Repeating games with switched colors reduces Elo error (2020)](https://talkchess.com/viewtopic.php?p=831473) | [specific/game-design](specific/game-design/README.md) | 2026-12-22 |
 | 4 | [Tangaria, Angband variants table](https://tangaria.com/variants/) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 4 | [Tapp, Review: Moon Hunters (Nintendo Wire, 2017)](https://nintendowire.com/news/2017/11/15/review-moon-hunters/) | [examples/moon-hunters](examples/moon-hunters/README.md) | 2026-12-23 |
@@ -9066,6 +9099,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Vlambeer, Nuclear Throne Update 89 (Steam, 6 September 2015)](https://steamcommunity.com/games/nuclearthrone/announcements/detail/38633528824518915) | [examples/nuclear-throne](examples/nuclear-throne/README.md) | 2026-12-22 |
 | 4 | [Vlambeer, Wasteland Kings (itch.io)](https://vlambeer.itch.io/wasteland-kings) | [examples/nuclear-throne](examples/nuclear-throne/README.md) | 2026-12-22 |
 | 4 | [Vogel, Cuphead, Cruelty, and Selling Unfairness To You (2018)](https://www.gamedeveloper.com/design/cuphead-cruelty-and-selling-unfairness-to-you-) | [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-12-22 |
+| 4 | [Vogel, Minecraft Dungeons review (Nintendo Life, 6 June 2020)](https://www.nintendolife.com/reviews/switch-eshop/minecraft_dungeons) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
 | 4 | [voicelinegenerator.js](https://github.com/pernyblom/pernyblom.github.io/blob/4c7bda3cd3457bed7a781f2fe879ddf97651f4e9/abundant-music/js/voicelinegenerator.js) | [examples/abundant-music](examples/abundant-music/README.md) | 2026-12-23 |
 | 4 | [Wallis, Q&A: Ubisoft's Petz executive producer Tony Van (2006)](https://www.gamedeveloper.com/game-platforms/q-a-ubisoft-s-i-petz-i-executive-producer-tony-van) | [examples/petz](examples/petz/README.md) | 2026-12-22 |
 | 4 | [Wang et al., Residual-MPPI: Online Policy Customization for Continuous Control (arXiv, 2024)](https://arxiv.org/abs/2407.00898) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
@@ -9502,6 +9536,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [GVGAI, one-step look-ahead Agent.java (source code, commit e58ff65)](https://github.com/GAIGResearch/GVGAI/blob/e58ff6597319155218759cc178931e05b81b524c/src/tracks/singlePlayer/simple/sampleonesteplookahead/Agent.java) | [examples/gvgai](examples/gvgai/README.md) | 2026-12-23 |
 | 3 | [Hawkins, The Swindle Review: Procedurally Generated Crime (Shacknews, July 2015)](https://www.shacknews.com/article/90612/the-swindle-review-procedurally-generated-crime) | [examples/the-swindle](examples/the-swindle/README.md) | 2026-12-23 |
 | 3 | [Hedgewars, Download](https://www.hedgewars.org/download.html) | [examples/hedgewars](examples/hedgewars/README.md) | 2026-12-23 |
+| 3 | [Henley, Minecraft Dungeons review (TechRadar, 22 May 2020)](https://www.techradar.com/reviews/minecraft-dungeons) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
 | 3 | [Hey there, considering buying this (Steam forum, 2014)](https://steamcommunity.com/app/319250/discussions/0/616189106369260507/) | [examples/magicmaker](examples/magicmaker/README.md) | 2026-12-22 |
 | 3 | [Hogarty, The Swindle is Spelunky meets Deus Ex (PCGamesN, October 2014)](https://www.pcgamesn.com/the-swindle/the-swindle-is-spelunky-meets-deus-ex) | [examples/the-swindle](examples/the-swindle/README.md) | 2026-12-23 |
 | 3 | [Hopkins, comment on Edith and SimAntics (Hacker News, October 2019)](https://news.ycombinator.com/item?id=21310954) | [examples/the-sims](examples/the-sims/README.md) | 2026-12-22 |
@@ -9610,6 +9645,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [MicropolisCore, Reverse Diagrams page (Don Hopkins, commit 86d991a, 2026)](https://github.com/SimHacker/MicropolisCore/blob/86d991a286b8271a20643c421aceeec67db311aa/apps/micropolis/website/pages/reverse-diagrams/README.md) | [examples/simcity](examples/simcity/README.md) | 2026-12-23 |
 | 3 | [MicropolisCore, traffic.cpp (commit 86d991a, 2026)](https://github.com/SimHacker/MicropolisCore/blob/86d991a286b8271a20643c421aceeec67db311aa/packages/micropolis-engine/src/traffic.cpp) | [examples/simcity](examples/simcity/README.md) | 2026-12-23 |
 | 3 | [Mindustry v160.8, core/src/mindustry/maps/planet/TantrosPlanetGenerator.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/maps/planet/TantrosPlanetGenerator.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
+| 3 | [Minecraft Dungeons on Steam (store page)](https://store.steampowered.com/app/1672970/Minecraft_Dungeons/) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
+| 3 | [Minecraft Wiki, Dungeons:Seasonal Adventure](https://minecraft.wiki/w/Dungeons:Seasonal_Adventure) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
 | 3 | [Minor Key Games, Eldritch Reanimated (Steam, 13 April 2019)](https://store.steampowered.com/news/app/252630/view/2886200631335713284) | [examples/eldritch](examples/eldritch/README.md) | 2026-12-23 |
 | 3 | [Minor Key Games, Eldritch: Mountains of Madness now available! (Steam, 19 December 2013)](https://store.steampowered.com/news/app/252630/view/2886200631335713897) | [examples/eldritch](examples/eldritch/README.md) | 2026-12-23 |
 | 3 | [Mohawk Games, A Note to our Community (11 May 2022)](https://mohawkgames.com/2022/05/11/old-world-localization-delay/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |

@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "minecraft-dungeons": "lucide/package-open",
     "moon-hunters": "lucide/stars",
     "downwell": "lucide/arrow-big-down",
     "eldritch": "lucide/door-closed-locked",

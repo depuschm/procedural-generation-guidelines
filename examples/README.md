@@ -57,6 +57,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists, or 
 ### Action RPGs and dungeon crawlers
 
 - [Diablo](diablo/README.md) (action RPG): sixteen dungeon levels from four stage generators, each level rebuilt from its seed on every visit, and loot from item levels, affixes and item seeds.
+- [Minecraft Dungeons](minecraft-dungeons/README.md) (action role-playing, 2020): missions from rooms that designers build in Minecraft and test in the game's own view, fixed rooms for the story and chance on the side paths, joins that failed and were repaired in 2022, and two ways to use the rooms again; from the makers' videos, interviews and patch notes, with the wiki and reviews.
 - [Moon Hunters](moon-hunters/README.md) (action RPG, 2016), with Shattered Planet (2014): levels from single tiles and then from hand-built pieces, nine traits read from the player's choices, and a myth about each hero at the end.
 - [Borderlands](borderlands/README.md) (action role-playing, first-person shooter): guns built from weighted parts for each slot, by manufacturer, rarity and level, with names from their parts, from 2009 to Borderlands 4.
 - [Path of Exile](path-of-exile/README.md) (action role-playing): items whose modifiers are filtered by item level and base-type tags and drawn by weight, one per group, in tiers; currency items that reroll them in place of gold; and areas laid out from graphs of tiles or rooms.
