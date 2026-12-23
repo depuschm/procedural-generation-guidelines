@@ -7641,6 +7641,9 @@ These sites answer scripted requests with a bot check, so CI's link checks skip 
 | https://cdm.link/portal-2s-musical-world-available-free-in-non-adaptive-form-for-testing/ | curl on 2026-12-23: HTTP 200, no redirect from this address; "in the foreground only in a few scenes" | how often the layers come to the front | examples/portal-2/README.md |
 | https://store.steampowered.com/app/620/ | curl on 2026-12-23: HTTP 200, no redirect; "Released Apr 18, 2011" | release date | examples/portal-2/README.md |
 | https://www.thinkwithportals.com/blog.php | curl on 2026-12-23: HTTP 200, no redirect; 8 May 2012, "The Perpetual Testing Initiative (PeTI) is live!" | date of the Puzzle Maker | examples/portal-2/README.md |
+| https://github.com/amitp/mapgen2/blob/d0b09469777fcaa211c31edcefa59f13f416141f/Map.as | raw file read with curl on 2026-12-23: HTTP 200; assignOceanCoastAndLand: "Oceans are all polygons connected to the edge of the map" | flood from the edge of the map | specific/terrain/README.md |
+| https://arxiv.org/abs/1711.00464 | curl on 2026-12-23: HTTP 200, no redirect; arXiv PDF read; "a family of models with identical ELBO, but different quantitative and qualitative characteristics", "report rate and distortion values independently" | copy or invent | general/machine-learning.md |
+| https://store.steampowered.com/app/219680/Proteus/ | curl on 2026-12-23: HTTP 200, no redirect; "the soundtrack to your play is created by your surroundings" | music from the surroundings | specific/sound-and-music/README.md |
 
 ## Only partly checked
 

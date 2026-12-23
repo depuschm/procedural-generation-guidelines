@@ -61,6 +61,14 @@ With 90 kinds of events and 32 steps, there are 90 to the power of 32 possible m
 
 The simplest way to mix two melodies is to go through the steps and toss a coin at each: take the event from A or from B. The further along, the more often B wins. The authors call this the data version and compare their model with it. Every note then comes from a real melody, but "the higher-level qualities are lost" ([Magenta, March 2018](https://magenta.withgoogle.com/music-vae)). MusicVAE never picks from A or B. It writes a whole melody from a point between them, so it can use notes that neither has. In the paper's printed example, the middle has a repeating pattern like A's, a higher register with pauses like B's, and "a new shared musical key" ([Roberts et al., 2018](https://arxiv.org/abs/1803.05428)).
 
+The demo shows this on woven ribbons, with a small network of its own and no music. Its weaver has a rule, so it can count how many knots each way of mixing breaks.
+
+<div class="demo" data-demo="halfway-between-two-ribbons" data-step="6" data-steps="1-8" markdown>
+
+[Interactive demo: halfway between two ribbons, steps 1 to 8](../../demos/halfway-between-two-ribbons.html#step=6&steps=1-8)
+
+</div>
+
 The way from A to B is a detail with a reason. Nearly all points drawn from 512 bell curves lie at about the same distance from the centre: 19 out of 20 between about 21 and 24 (this page's calculation). A straight line between two of them passes nearer to the centre, where hardly any lie. So the paper and the Python code go along an arc instead ([Roberts et al., 2018](https://arxiv.org/abs/1803.05428), [music_vae_generate.py](https://github.com/magenta/magenta/blob/c15687ebd1c1cc12658cd468c737d3c24c02b918/magenta/models/music_vae/music_vae_generate.py)). The JavaScript package takes the straight line, and its authors left a note to change that in a related function ([magenta-js, model.ts](https://github.com/magenta/magenta-js/blob/96bad8837da43beb53f2e5aaea9f29f3db4bdddb/music/src/music_vae/model.ts)).
 
 ### What the authors measured
@@ -83,6 +91,14 @@ Read the last row with care. That a test of this size found no significant diffe
 ### The balance between copying and inventing
 
 Step 4 has a dial. Turn down the weight of the second aim, and copies get better, "but with potentially worse random samples" ([music_vae, README](https://github.com/magenta/magenta/blob/c15687ebd1c1cc12658cd468c737d3c24c02b918/magenta/models/music_vae/README.md)). There is no one right setting, so the makers offer two trained models for the same drum rhythms: one for "more *realistic* sampling" and one for "*better reconstruction and interpolation*" ([music_vae, README](https://github.com/magenta/magenta/blob/c15687ebd1c1cc12658cd468c737d3c24c02b918/magenta/models/music_vae/README.md)). Beat Blender loads one of each kind. The first invents new beats, and the second blends the four beats in the corners ([Beat Blender, index.js](https://github.com/googlecreativelab/beat-blender/blob/af42ce5ce4fdcfc981b3dc7f84cc70ee7d9302b3/js/index.js)).
+
+The last step of the demo turns that dial, here called the pull, for five ribbon networks, and counts exact copies and inventions that keep the weaver's rule.
+
+<div class="demo" data-demo="halfway-between-two-ribbons" data-step="10" data-steps="9-10" markdown>
+
+[Interactive demo: halfway between two ribbons, steps 9 to 10](../../demos/halfway-between-two-ribbons.html#step=10&steps=9-10)
+
+</div>
 
 ### The same piece twice
 
@@ -148,7 +164,7 @@ What other generators can learn from this one. Lessons that no rule covers yet s
 | --- | --- | --- |
 | To get something between two finished things, don't take pieces from each. Turn both into a description from which a whole can be built, and move from one description to the other. Halfway, picking events by chance scored worst of the three ways tested | [`ML-33`](../../general/machine-learning.md#ML-33), [`AUDIO-35`](../../specific/sound-and-music/README.md#AUDIO-35) for changes in music during play. Compare [`VEG-22`](../../specific/vegetation/README.md#VEG-22), which warns against averaging types | [Roberts et al., 2018](https://arxiv.org/abs/1803.05428), [Magenta, March 2018](https://magenta.withgoogle.com/music-vae) |
 | Plan all parts first, and give the writer of the details so little memory that it has to follow the plan. A strong writer of details may otherwise ignore it | [`GRAM-2`](../../general/grammars.md#GRAM-2), [`AUDIO-32`](../../specific/sound-and-music/README.md#AUDIO-32) | [Roberts et al., 2018](https://arxiv.org/abs/1803.05428) |
-| Decide whether a learned model should copy well or invent well, because one setting trades one for the other. If you need both, use two models, as Beat Blender does | [Machine learning](../../general/machine-learning.md): no rule yet | [music_vae, README](https://github.com/magenta/magenta/blob/c15687ebd1c1cc12658cd468c737d3c24c02b918/magenta/models/music_vae/README.md), [Beat Blender, index.js](https://github.com/googlecreativelab/beat-blender/blob/af42ce5ce4fdcfc981b3dc7f84cc70ee7d9302b3/js/index.js) |
+| Decide whether a learned model should copy well or invent well, because one setting trades one for the other. If you need both, use two models, as Beat Blender does | [`ML-34`](../../general/machine-learning.md#ML-34) | [music_vae, README](https://github.com/magenta/magenta/blob/c15687ebd1c1cc12658cd468c737d3c24c02b918/magenta/models/music_vae/README.md), [Beat Blender, index.js](https://github.com/googlecreativelab/beat-blender/blob/af42ce5ce4fdcfc981b3dc7f84cc70ee7d9302b3/js/index.js) |
 | When a learned model returns a player's own piece, put the original back in its place. The copy is close but not the same, and the player knows the difference (the second half is our addition) | [`ML-32`](../../general/machine-learning.md#ML-32) | [Melody Mixer, demo_4.js](https://github.com/googlecreativelab/melody-mixer/blob/a118ffe252d151f5c55579e91728609b8ba4ad70/demo_4/demo_4.js), [Beat Blender, index.js](https://github.com/googlecreativelab/beat-blender/blob/af42ce5ce4fdcfc981b3dc7f84cc70ee7d9302b3/js/index.js), [Roberts et al., 2018](https://arxiv.org/abs/1803.05428) |
 | To get a slider for something you can count, subtract the average of the examples with the least of it from the average of those with the most. Then count your other qualities as well, because the slider may move them | [`ML-28`](../../general/machine-learning.md#ML-28) finds sliders by looking, [`CHAR-27`](../../specific/characters/README.md#CHAR-27) keeps them apart | [Roberts et al., 2018](https://arxiv.org/abs/1803.05428) |
 | If players should be able to keep or share a result, save the result itself. A point alone gives other notes each time, unless the model always takes the likeliest event, and even then it needs the same model | [`AUDIO-2`](../../specific/sound-and-music/README.md#AUDIO-2), [`ML-8`](../../general/machine-learning.md#ML-8) | [music_vae_generate.py](https://github.com/magenta/magenta/blob/c15687ebd1c1cc12658cd468c737d3c24c02b918/magenta/models/music_vae/music_vae_generate.py), [magenta-js, model.ts](https://github.com/magenta/magenta-js/blob/96bad8837da43beb53f2e5aaea9f29f3db4bdddb/music/src/music_vae/model.ts), [Roberts et al., 2018](https://arxiv.org/abs/1803.05428) |
