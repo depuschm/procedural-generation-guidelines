@@ -180,6 +180,14 @@ On a globe, the ranking of [`TERR-24`](#TERR-24) has to count equal areas. The d
 - `5` `TERR-31` **Read the ground under the whole base of a large building before you place it, not at one point.** Since Update 5 Hytale's V1 generator can check "additional points around its base to make sure the terrain is suitable", by default for buildings from 20 blocks and with a difference of 2 blocks allowed. For one kind of structure Vintage Story reads the height of every column under it and two blocks around, and sets it by the average of the five lowest. ([Hytale, Update 5 patch notes](https://hytale.com/news/2026/5/update-5-patch-notes), [Hytale, PrefabPatterns](https://docs.hytale.com/assets/worldgen/prefabpatterns/), [Vintage Story, GenStoryStructures.cs](https://github.com/anegostudios/vssurvivalmod/blob/7870ec0f3ec68da3c6ebfc4024612bfc02260e0a/Systems/WorldGen/Standard/ChunkGen/6.GenStructures/Story/GenStoryStructures.cs))
 - `5` `TERR-18` **After the main shape, run small repair passes for what plays badly, such as wide areas of hills and mountains, islands of one tile and coasts that rise too steeply.** Freeciv puts plains "here and there" in highlands because it doesn't want "huge areas of hills/mountains", and turns islands of one tile into sea; OpenTTD lets the land rise only a little per tile for up to 35 tiles in from the edges that must be water, so that coasts slope gently. ([Freeciv 3.2.7, mapgen.c](https://github.com/freeciv/freeciv/blob/R3_2_7/server/generator/mapgen.c), [OpenTTD 15.3, tgp.cpp](https://github.com/OpenTTD/OpenTTD/blob/15.3/src/tgp.cpp))
 
+The demo shows [`TERR-40`](#TERR-40) on a garden wall: air runs in from the top edge up to a drawn line, and three small mistakes in the drawing or in the starting points fool it.
+
+<div class="demo" data-demo="a-ledge-for-every-snail" data-step="2" data-steps="1-2" markdown>
+
+[Interactive demo: a ledge for every snail, steps 1 to 2](../../demos/a-ledge-for-every-snail.html#step=2&steps=1-2)
+
+</div>
+
 ### Hand-made worlds
 
 - `6` `TERR-22` **In a world that people lay out by hand, let scripts do the large, repetitive work, and keep editing by hand for the small places where play is tight.** Ultima Online's second map was painted flat with dummy tiles, then scripts raised its tiers, varied the tiles, added slopes and placed the transition tiles, and only narrow passages and ramps were edited by hand; Far Cry 5's team built procedural tools to fill its large open spaces quickly, while still allowing fine tuning of smaller locations for tight gameplay. ([Koster, Ultima Online terrain](https://www.raphkoster.com/games/snippets/ultima-online-terrain/), [Carrier, Far Cry 5](https://blog.playstation.com/2018/03/22/the-procedural-world-generation-of-far-cry-5/))
