@@ -56,6 +56,15 @@ The demo below runs Doran and Parberry's market of agents, with money kept in wh
 
 </div>
 
+A stock that shrinks in short games can grow in long ones. In very large worlds of [Dorfromantik](../../examples/dorfromantik/README.md) the stack of tiles grew, and the makers tried two brakes with their players and took both back ([Beta 0.5.0.1b](https://steamcommunity.com/games/1455840/announcements/detail/3105798593258022213), [Beta 0.5.0.2b](https://steamcommunity.com/games/1455840/announcements/detail/3105799413146595921)). The demo compares what costs and what pays in small and large quilts, and tries both brakes on many of them ([`ECO-14`](#ECO-14)).
+
+<div class="demo" data-demo="a-quilt-that-asks-for-more" data-step="7" data-steps="7-10" markdown>
+
+[Interactive demo: a quilt that asks for more, steps 7 to 10](../../demos/a-quilt-that-asks-for-more.html#step=7&steps=7-10)
+
+</div>
+
+
 **What Ultima Online learned.** In alpha, the ecology worked. In beta it was rewritten, creatures were put to sleep when no player was near, which ended the large-scale effects, and the radial searches and path-finding cost too much processor time ([Koster, part 2](https://www.raphkoster.com/2006/06/04/uos-resource-system-part-2/), [Koster, Did players destroy the UO ecology?](https://www.raphkoster.com/games/snippets/did-players-destroy-the-uo-ecology/)). Resources had come from a fixed bank, which drains refilled; players hoarded fur and wool, the bank ran dry and deer, rabbits and sheep stopped spawning. The designers then let new resources flow in at a steady rate and let drains destroy what flowed out ([Simpson](https://gwern.net/doc/economics/mechanism-design/1999-04-07-simpson-theingameconomicsofultimaonline.html), [Koster, part 2](https://www.raphkoster.com/2006/06/04/uos-resource-system-part-2/), [Koster, Did players destroy the UO ecology?](https://www.raphkoster.com/games/snippets/did-players-destroy-the-uo-ecology/)). The shopkeepers had simulated supply and demand, but players trained their crafting skills by making goods nobody wanted, so shops filled with stock, stopped buying, and were finally made to buy anyway, printing gold to do it ([Simpson](https://gwern.net/doc/economics/mechanism-design/1999-04-07-simpson-theingameconomicsofultimaonline.html), [Koster, The evolution of UO's economy](https://www.raphkoster.com/games/snippets/the-evolution-of-uos-economy/)).
 
 <div class="demo" data-demo="uo-resources" data-step="8" data-steps="4-9" markdown>
