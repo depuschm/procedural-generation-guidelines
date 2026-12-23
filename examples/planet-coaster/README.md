@@ -63,6 +63,14 @@ The usual method searches a way for each walker, for example with A*. Then the w
 
 The goals don't know of each other either. They meet through the field of density and speed from step 4, to which all guests contribute. By the maker's account this is where the lanes come from, in which people walk past each other, and the way round a jam. They emerge, and aren't programmed as such. In the talk Mc Carthy says that the method was heavily influenced by two works, and the first is a paper, Continuum Crowds ([talk, 2018](https://www.youtube.com/watch?v=EItfSy6GBis)). Its authors describe the same two effects and give a reason for the lanes: in a dense crowd it is hard to walk against the flow and easy to walk with it ([Treuille, Cooper and Popović, 2006](https://grail.cs.washington.edu/projects/crowd-flows/continuum-crowds.pdf)). How far the game follows the paper's formulas isn't said.
 
+The demo below tries out fields and searches on a meadow with hedges, visitors and six stalls. All numbers are its own, and it has neither lanes nor the game's sizes. Three things stand out. What counts is how many visitors share a goal: with ten or fewer for each, a search for everybody costs less, and with more than 100 the fields always win. In between, searches that join a way already found keep up for a long time. When a gap in a hedge closes, nobody has to start again, because repairing the fields takes about a tenth of the work. And in a jam a small price on occupied ground brings people to their stall sooner, while a high one sends them on long detours.
+
+<div class="demo" data-demo="a-harvest-fair-with-six-stalls" data-step="4" data-steps="3-9" markdown>
+
+[Interactive demo: A harvest fair with six stalls, steps 3 to 9](../../demos/a-harvest-fair-with-six-stalls.html#step=4&steps=3-9)
+
+</div>
+
 ### Paths of any shape
 
 The first prototype was one large flat grid. In the game, paths curve, climb, and cross over each other. A single grid can't hold two paths one above the other, and it would waste memory on places where nobody may walk ([talk, 2018](https://www.youtube.com/watch?v=EItfSy6GBis)). A sum shows how much. Say a square kilometre is divided into cells of one metre, and there are 200 goals. That makes a million cells, each with 200 directions to remember: 200 million. The sum is this page's. The cell size follows from the article, where a grid of 4 by 4 metres has 4 by 4 cells.

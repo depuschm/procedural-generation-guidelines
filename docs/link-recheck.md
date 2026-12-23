@@ -9346,7 +9346,6 @@ These sites answer scripted requests with a bot check, so CI's link checks skip 
 | https://www.gamedeveloper.com/design/how-do-you-plan-for-extraordinary-moments-in-procedural-design- | curl on 2026-12-23: HTTP 200, no redirect; "80 percent normal gameplay, 20 percent unexpected" | share of the unexpected | examples/moon-hunters/README.md |
 | https://www.gamereactor.eu/your-personality-is-the-key-in-moon-hunters/ | curl on 2026-12-23: HTTP 200, no redirect; "no matter what you vote for, your personality, your reputation would grow up your way" | votes and reputation | examples/moon-hunters/README.md |
 | https://gdcvault.com/play/1025017/ | curl on 2026-12-23: HTTP 200, no redirect; "Using examples from the speaker's own system-driven writing" | a talk that wasn't read | examples/moon-hunters/README.md |
-| https://nintendowire.com/news/2017/11/15/review-moon-hunters/ | curl on 2026-12-23: HTTP 200, no redirect; "have only seen the same events a handful of times" | camp, repetition | examples/moon-hunters/README.md |
 | https://www.windowscentral.com/moon-hunters-review | curl on 2026-12-23: HTTP 200, no redirect; "Most (but not all) locations consume one of your days" | the map, an end without a fight | examples/moon-hunters/README.md |
 | https://www.pushsquare.com/reviews/ps4/moon_hunters | curl on 2026-12-23: HTTP 200, no redirect; "exploration can start to become a little stale after multiple runs" | repetition, luck | examples/moon-hunters/README.md |
 | https://store.steampowered.com/app/320040/Moon_Hunters/ | curl on 2026-12-23: HTTP 200, no redirect; "Mar 10, 2016" | release, setting, Eternal Echoes | examples/moon-hunters/README.md |
@@ -9425,6 +9424,7 @@ These sites answer scripted requests with a bot check, so CI's link checks skip 
 | https://www.pcgamer.com/gaming-industry/kerbal-space-program-developers-confirm-layoffs-are-coming-at-the-end-of-june/ | curl on 2026-12-23: HTTP 200, no redirect; "will be laid off as of June 28th" | end of the team | examples/kerbal-space-program/README.md |
 | https://www.youtube.com/watch?v=kvytgzvqlgQ | Subscribr on 2026-12-23: machine-made transcript read in full (Webclaw found no captions); confirms the far view made first, four biomes, large tiles of one to three kilometres, textures that grow with distance | how a planet of the second game is made | examples/kerbal-space-program/README.md |
 | https://developer.nvidia.com/gpugems/gpugems2/part-i-geometric-complexity/chapter-2-terrain-rendering-using-gpu-based-geometry | curl on 2026-12-23: HTTP 200, no redirect; "the outer perimeter of each level must lie on the grid of the next-coarser level" | nested grids that move on by a strip of new samples | specific/terrain/README.md |
+| https://www.redblobgames.com/pathfinding/tower-defense/ | curl on 2026-12-23: HTTP 200, no redirect; "instead of running A* once per enemy, we can run an algorithm once" | one search from the goal for all walkers | specific/behaviour/README.md |
 
 ## Only partly checked
 

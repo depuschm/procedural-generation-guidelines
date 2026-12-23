@@ -47,7 +47,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3226 sources.
+3227 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -217,6 +217,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Quilez, Distance functions](https://iquilezles.org/articles/distfunctions/) | [examples/dreams](examples/dreams/README.md), [general/density-functions](general/density-functions.md), [specific/meshes](specific/meshes/README.md) | 2026-12-13 |
 | 8 | [Raistrick et al., Infinite Photorealistic Worlds using Procedural Generation (CVPR 2023)](https://arxiv.org/abs/2306.09310) | [examples/infinigen](examples/infinigen/README.md), [general/machine-learning](general/machine-learning.md), [specific/meshes](specific/meshes/README.md), [specific/textures](specific/textures/README.md) | 2026-12-23 |
 | 8 | [Red Blob Games](https://www.redblobgames.com/) | [general/reading-list](general/reading-list.md) | 2026-11-28 |
+| 8 | [Red Blob Games, Flow Field Pathfinding for Tower Defense (2014, updated 2020)](https://www.redblobgames.com/pathfinding/tower-defense/) | [specific/behaviour](specific/behaviour/README.md) | 2026-12-23 |
 | 8 | [Red Blob Games, Hexagonal Grids](https://www.redblobgames.com/grids/hexagons/) | [examples/townscaper](examples/townscaper/README.md), [general/showcase](general/showcase.md) | 2026-12-05 |
 | 8 | [Red Blob Games, Introduction to the A* Algorithm (breadth-first search, flood fill)](https://www.redblobgames.com/pathfinding/a-star/introduction.html) | [examples/keeperrl](examples/keeperrl/README.md), [general/agents](general/agents.md), [general/cellular-automata](general/cellular-automata.md), [specific/caves](specific/caves/README.md) | 2026-12-12 |
 | 8 | [Red Blob Games, Making maps with noise functions](https://www.redblobgames.com/maps/terrain-from-noise/) | [examples/azgaars-fantasy-map-generator](examples/azgaars-fantasy-map-generator/README.md), [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md), [general/density-functions](general/density-functions.md), [general/noise](general/noise.md), [general/reading-list](general/reading-list.md), [general/showcase](general/showcase.md), [general/simulation](general/simulation.md), [specific/terrain](specific/terrain/README.md) | 2026-12-11 |
@@ -3280,7 +3281,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-6788 sources.
+6787 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -8787,7 +8788,6 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Taking Minecraft Into New Genres: an interview with Måns Olson and Daniel Björkefors (Press Start, 5 May 2020)](https://press-start.com.au/features/2020/05/05/taking-minecraft-into-new-genres-an-interview-with-minecraft-dungeons-mans-olson-and-daniel-bjorkefors/) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
 | 4 | [TalkChess, Repeating games with switched colors reduces Elo error (2020)](https://talkchess.com/viewtopic.php?p=831473) | [specific/game-design](specific/game-design/README.md) | 2026-12-22 |
 | 4 | [Tangaria, Angband variants table](https://tangaria.com/variants/) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
-| 4 | [Tapp, Review: Moon Hunters (Nintendo Wire, 2017)](https://nintendowire.com/news/2017/11/15/review-moon-hunters/) | [examples/moon-hunters](examples/moon-hunters/README.md) | 2026-12-23 |
 | 4 | [Tarbell, Combinatoric Critters](https://www.levitated.net/bones/walkingFaces/index.html) | [examples/identicons](examples/identicons/README.md) | 2026-12-23 |
 | 4 | [Tarbell, Nine Block Pattern Generator](https://levitated.net/daily/lev9block.html) | [examples/identicons](examples/identicons/README.md), [specific/textures](specific/textures/README.md) | 2026-12-23 |
 | 4 | [Tasty Stewdios, Cavern Update (2013)](https://tastystewdios.blogspot.com/2013/07/game-update-cavern-update.html) | [examples/magicmaker](examples/magicmaker/README.md) | 2026-12-22 |
