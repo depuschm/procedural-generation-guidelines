@@ -116,6 +116,14 @@ A program can also copy a player without learning anything. It writes down what 
 
 </div>
 
+**Finding the neighbours.** Shoals, flocks and crowds follow simple rules about whoever is close. The costly part is to find out who that is ([Nystrom, Spatial Partition](https://gameprogrammingpatterns.com/spatial-partition.html)). The demo counts the work for skaters on a frozen lake. If everybody asks everybody, 400 skaters ask 79,800 questions, and fewer than 3% of them find a neighbour. A grid needs less than a tenth of the work and misses nobody. It is cheapest when its cells are as wide as the distance that matters. All numbers are the demo's own.
+
+<div class="demo" data-demo="who-skates-next-to-whom" data-step="4" data-steps="2-5" markdown>
+
+[Interactive demo: Who skates next to whom?, steps 2 to 5](../../demos/who-skates-next-to-whom.html#step=4&steps=2-5)
+
+</div>
+
 **What goes wrong.** An optimised agent finds what the reward pays for, not what the designer meant. An evolutionary search found that the best way to score in FIFA 99 was to force a penalty kick ([Yannakakis and Togelius](https://gameaibook.org/)); GT Sophy, under rules that tried to assign fault for collisions, "cleverly found loopholes in our reward function", and under large penalties pulled off the road to let the others pass ([Sony AI](https://ai.sony/archive/dont-cross-that-line-how-our-ai-agent-learned-sportsmanship)). Supreme Commander 2's platoons ran from every enemy commander until the team found that "the problem was in the fitness function" ([Robbins](https://www.gameaipro.com/GameAIPro/GameAIPro_Chapter30_Using_Neural_Networks_to_Control_Agent_Threat_Response.pdf)). Learned behaviour is also hard to control: developers "cite the lack of control and clarity as an issue when working with neural networks", and an agent that learns during play could "suddenly kill an NPC character that is vital to the game's story" ([Risi and Togelius](https://arxiv.org/abs/1410.7326)).
 
 The same demo reproduces the commander bug with a unit of its own that bursts when destroyed: trained on single fights, its squads flee from the one target that wins the match until the fitness is fixed. Its later steps scale the inputs for aggression and show that changing an input means training again.
