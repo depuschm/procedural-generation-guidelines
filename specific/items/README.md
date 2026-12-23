@@ -184,6 +184,7 @@ An offer can also look at the player's situation first and leave out what can't 
 | [Heat Signature](../../examples/heat-signature/README.md) | Every item is a list of trait names without numbers, and the game knows what each trait does to a weapon, a grenade or a teleporter (Developer) | [Francis, GDC 2018](https://www.youtube.com/watch?v=r4-O_7wSyAQ) |
 | [Against the Storm](../../examples/against-the-storm/README.md) | Offers three blueprints from one group, made by the goods and the stage of the game, and holds back bonuses and rewards that the land or the species can't use; the makers keep some useless draws on purpose (Developer, 2022 to 2025) | [Update 1.6](https://steamcommunity.com/games/1336490/announcements/detail/543343729673503454) |
 | [Songs of Conquest](../../examples/songs-of-conquest/README.md) | A list of objects for each kind of region, with place, number, guard and a list to fall back on (documentation) | [Documentation](https://www.songsofconquest.com/modding/rmg) |
+| [Project Zomboid](../../examples/project-zomboid/README.md) | Loot by kind of room and container, in two tiers for filler and for what matters, and tools that count what really appears (Developer, Build 41 and 42) | [Play Your Cardz Right, 2023](https://steamcommunity.com/games/108600/announcements/detail/3635004526674526598) |
 
 ## Tutorials and further reading
 

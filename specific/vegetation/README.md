@@ -211,6 +211,7 @@ Grass needs its own answer, because a field has far more blades than a forest ha
 | [Tiny Glade](../../examples/tiny-glade/README.md) | Ivy grows along walls while the player builds, and finds the nearest walls through a flat grid, so that it can cross from one to the next and follow changes (Developer, prototype of 2022) | [Opara, July 2022](https://x.com/anastasiaopara/status/1543163392852197376) |
 | [Humankind](../../examples/humankind/README.md) | Forests from shared hand-made layouts whose trees are picked by biome in the last step; a tree on a river, a mountain or a road removes itself (Developer: talk of 2023) | [Raulin, EPC 2023](https://www.youtube.com/watch?v=MTWuJmtHhmw) |
 | [Pacific Drive](../../examples/pacific-drive/README.md) | Offline, in Houdini: large trees influence where rocks go, not the other way round, rules differ near roads and rivers, and plants must not hide what stops a car (Developer, 2024) | [Game Developer, 2024](https://www.gamedeveloper.com/art/the-exceptionally-cool-ways-pacific-drive-used-randomized-terrain-to-shape-player-goals) |
+| [Project Zomboid](../../examples/project-zomboid/README.md) | Plants that take over streets and houses: mixtures by type of soil, stages of growth, and a season in which each plant turns at its own moment (Developer, 2014) | [Turbo Boost, 2014](https://projectzomboid.com/blog/news/2014/09/turbo-boost/) |
 
 ## Tutorials and further reading
 

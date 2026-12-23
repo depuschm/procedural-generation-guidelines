@@ -31,6 +31,14 @@ Generators of game scenarios arrange events rather than space: what happens, to 
 
 </div>
 
+A quest that fits its pattern can still be impossible for the character who gets it ([`QUEST-4`](#QUEST-4)). The maker of [Streets of Rogue](../../examples/streets-of-rogue/README.md#a-mission-that-every-character-can-finish) repaired this patch by patch. The next demo counts what the checks achieve, what they cost, and what a second way to finish each task does instead.
+
+<div class="demo" data-demo="who-can-do-this-errand" data-step="7" data-steps="4-9" markdown>
+
+[Interactive demo: who can do this errand?, steps 4 to 9](../../demos/who-can-do-this-errand.html#step=7&steps=4-9)
+
+</div>
+
 When a quest takes place in a level with locks and keys, its tasks form a mission graph, and the level is laid out to follow it ([`DUNG-6`](../dungeons/README.md#DUNG-6)). The textbook generates missions in steps: one step makes a random sequence of tasks, and the next turns it into something that makes sense for the game, such as lock and key relations ([PCG book, chapter 5](https://www.pcgbook.com/chapter05.pdf)). Grammars find it hard to relate events far apart, such as foreshadowing at the start of a story, so a constraint solver is the better tool for that ([`GRAM-6`](../../general/grammars.md#GRAM-6)).
 
 The world can also be finished before the quest, so that a generator only decides where the key items lie. Fan-made randomizers for older games work this way. The one for [Ocarina of Time](../../examples/oot-randomizer/README.md) assumes that the player has every key item, takes one away at a time and puts it in a place that can still be reached with the rest ([Fill.py](https://github.com/OoTRandomizer/OoT-Randomizer/blob/v9.1/Fill.py)). In a study on five generated worlds, hiding the items at random failed in 86% to 99.9% of the runs, and this method in 0.002% at most. It also took the longest for a single run ([Johnson et al., 2021](https://www.ece.lsu.edu/lpeng/papers/IEEE-Acc-21.pdf)). The demo compares the ways on harbours of its own:
@@ -246,3 +254,4 @@ The size of a goal can follow the player too. In [Dorfromantik](../../examples/d
 - `6` [Sketching a Map of the Storylets Design Space](https://mkremins.github.io/publications/Storylets_SketchingAMap.pdf) (Max Kreminski and Noah Wardrip-Fruin, ICIDS 2018): the common parts of storylet systems, the ways they differ, and the games that use them.
 - `6` [A Survey on Story Generation Techniques for Authoring Computational Narratives](https://pure.tudelft.nl/ws/files/44107261/10021770_Survey.pdf) (Ben Kybartas and Rafael Bidarra, IEEE Transactions on Computational Intelligence and AI in Games, 2017, accepted manuscript): story generators sorted by how much of the plot and of the story's space they automate.
 - `6` [Bowls of Oatmeal and Text Generation](https://emshort.blog/2016/09/21/bowls-of-oatmeal-and-text-generation/) (Emily Short, 2016): generated text matters when it is tied to the game's state, as when a robot's way of talking shows what the player has taught her.
+- `5` [Knowledge-Driven Generative Design of Role-Playing Game Scenarios](https://www.mdpi.com/2076-3417/16/6/2966) (Wojciech Owczarek, Julia Wróbel and Damian Pęszor, Applied Sciences, 2026, open access): language models write adventures for a game master from a graph of the game world's people, objects, places and events. The authors conclude that short outlines, not filled at random, may be the better basis. Models that graded the results were less strict than people.

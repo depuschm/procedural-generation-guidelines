@@ -97,6 +97,14 @@ A generator that places hundreds of things can always close a path by accident. 
 
 Most of these fixes removed one cause. Version 1.12 is the first whose notes name a test of the result, whatever the cause (this page's reading).
 
+The next demo follows such a series of repairs in a harbour town where a postman can't reach every door. Then it compares them with one test of the finished town.
+
+<div class="demo" data-demo="every-fix-but-the-test" data-step="4" data-steps="1-10" markdown>
+
+[Interactive demo: every fix but the test, steps 1 to 10](../../demos/every-fix-but-the-test.html#step=4&steps=1-10)
+
+</div>
+
 ### When the makers changed the taste of the maps
 
 In 1.5 the studio reworked all random maps. The aim was that they should resemble the hand-made Conquest maps, in look and in play. They got hills, more kinds of treasure and fewer resources ([March 2025](https://steamcommunity.com/games/867210/announcements/detail/530966980715349726)). A week later players complained. One found about a fifth of the earlier pickups around the start, and liked the abundance because it "moves the game along" ([Steam forum, March 2025](https://steamcommunity.com/app/867210/discussions/0/596269981727987210/), Observed).
@@ -142,7 +150,7 @@ What other generators can learn from this one. Lessons that no rule covers yet n
 
 | Lesson | Related rules | Source |
 | --- | --- | --- |
-| Test the finished map from the first version on, with a limit on the attempts. Fixing causes one by one took four years here, and each new kind of object can bring a new one. The test needs to know only one thing: can every start reach the others? | [`DUNG-3`](../../specific/dungeons/README.md#DUNG-3), [`DUNG-12`](../../specific/dungeons/README.md#DUNG-12), [`TAX-1`](../../general/taxonomy.md#TAX-1) | [Changelog archive](https://www.songsofconquest.com/changelog-archive), [1.12](https://www.songsofconquest.com/changelogs) |
+| Test the finished map from the first version on, with a limit on the attempts. Fixing causes one by one took four years here, and each new kind of object can bring a new one. The test needs to know only one thing: can every start reach the others? It doesn't replace the repairs: in [our demo](../../demos/every-fix-but-the-test.html#step=10), five attempts with a test but without repairs still left more blocked towns than the repairs alone | [`DUNG-3`](../../specific/dungeons/README.md#DUNG-3), [`DUNG-12`](../../specific/dungeons/README.md#DUNG-12), [`TAX-1`](../../general/taxonomy.md#TAX-1) | [Changelog archive](https://www.songsofconquest.com/changelog-archive), [1.12](https://www.songsofconquest.com/changelogs) |
 | For fair starts, let one region copy the contents, the size and the guards of another, and let each keep its own shape. Both sides then find the same goods, and the map needn't look mirrored (the last point is this page's reading) | [`TERR-16`](../../specific/terrain/README.md#TERR-16) | [Documentation](https://www.songsofconquest.com/modding/rmg), [layout post](https://steamcommunity.com/games/867210/announcements/detail/3524658636187315956) |
 | Decide what happens to a place that is free in one player's land and not in the other's. Leave it empty for a duel, fill it for a relaxed match, and make it a switch in the plan | [`TERR-16`](../../specific/terrain/README.md#TERR-16); compare [`TAX-37`](../../general/taxonomy.md#TAX-37) | [0.88](https://www.songsofconquest.com/changelog-archive), [documentation](https://www.songsofconquest.com/modding/rmg) |
 | Equal goods aren't equal chances when the sides need different things. If every start gets the same rare mine, the faction that needs it wins the draw. Check the match for each pair of factions, not only the totals (a player's report; the advice is this page's) | [Terrain](../../specific/terrain/README.md): no rule yet; [`TERR-15`](../../specific/terrain/README.md#TERR-15) compares starts by one total | [Steam forum, March 2025](https://steamcommunity.com/app/867210/discussions/0/596269981727987210/) |
