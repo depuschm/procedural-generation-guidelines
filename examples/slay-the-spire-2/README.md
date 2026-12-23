@@ -106,6 +106,14 @@ At the release, Ascension level 6 was called Gloom and meant fewer rest sites ([
 
 Giovannetti's reason is about what players can know. A map with few rest sites may come from the setting or from the dice, and "it's often too hard to tell" which. A price is there for everybody to read, and Giovannetti expected it to be felt much more than Gloom ([v0.102.0](https://steamcommunity.com/games/2868840/announcements/detail/507357952986842135)).
 
+The next demo lets you judge such a setting yourself, in a park with fewer benches. It also shows that a price is easy to read, but doesn't take the luck out of a walk.
+
+<div class="demo" data-demo="the-setting-or-the-dice" data-step="3" data-steps="1-10" markdown>
+
+[Interactive demo: the setting or the dice?, steps 1 to 10](../../demos/the-setting-or-the-dice.html#step=3&steps=1-10)
+
+</div>
+
 ### One run on several computers
 
 In a team, players share a path but have cards, gold and relics of their own. A chest holds one relic for each player, and if two want the same one, chance decides ([PC Gamer, 2026](https://www.pcgamer.com/games/roguelike/slay-the-spire-2-multiplayer-co-op/)). The makers don't describe their network code. Their patch notes show what can go wrong with it.

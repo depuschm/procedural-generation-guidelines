@@ -190,6 +190,14 @@ The demo compares the two ways of [`DESIGN-35`](#DESIGN-35) on a small pushing g
 
 </div>
 
+Showing the rule and the odds ([`DESIGN-30`](#DESIGN-30)) isn't enough when a difficulty setting only shifts the odds of something that varies anyway: players still can't tell it from bad luck. The makers of [Slay the Spire 2](../../examples/slay-the-spire-2/README.md#a-difficulty-setting-that-looked-like-bad-luck) took one back for this reason. The next demo compares five kinds of such a setting.
+
+<div class="demo" data-demo="the-setting-or-the-dice" data-step="9" data-steps="7-10" markdown>
+
+[Interactive demo: the setting or the dice?, steps 7 to 10](../../demos/the-setting-or-the-dice.html#step=9&steps=7-10)
+
+</div>
+
 ## How to check
 
 - `8` [Ludi's playability filter](https://evolution.sigevo.org/issues/pdf/SIGEVOlution0602.pdf) (Browne, 2012): play every generated game against itself many times and measure how often it ends with a result, whether it favours one side, and how long it lasts, before any slower evaluation. Checks `SBS-5` and "Filter every rule set with cheap checks before you evaluate it fully, …".

@@ -84,6 +84,8 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "streets-of-rogue": "lucide/traffic-cone",
+    "songs-of-conquest": "lucide/church",
     "wordle": "lucide/rectangle-ellipsis",
     "slay-the-spire-2": "lucide/unlink",
     "unexplored-2": "lucide/backpack",
