@@ -47,7 +47,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3192 sources.
+3193 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -832,6 +832,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Moxon, Generating system names (Elite on the 6502)](https://elite.bbcelite.com/deep_dives/generating_system_names.html) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 7 | [Moxon, Twisting the system seeds (Elite on the 6502)](https://elite.bbcelite.com/deep_dives/twisting_the_system_seeds.html) | [examples/elite](examples/elite/README.md), [general/randomness](general/randomness.md), [specific/space](specific/space/README.md) | 2026-12-22 |
 | 7 | [Nasr et al., The Attacker Moves Second](https://arxiv.org/abs/2510.09023) | [general/machine-learning](general/machine-learning.md) | 2026-12-22 |
+| 7 | [Nava, Creating the Art of ABZU (GDC 2017, video)](https://www.youtube.com/watch?v=l9NX06mvp2E) | [examples/abzu](examples/abzu/README.md), [specific/animation](specific/animation/README.md) | 2026-12-23 |
 | 7 | [Neal and Hayles, Designing AI for Killer Instinct (GDC 2016, video)](https://www.youtube.com/watch?v=9yydYjQ1GLg) | [examples/killer-instinct](examples/killer-instinct/README.md), [general/machine-learning](general/machine-learning.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-23 |
 | 7 | [Neal, Killer Instinct: Shadow Training Manual, V1.0 (2015)](https://www.ultra-combo.com/shadow-training-manual-v1-0/) | [examples/killer-instinct](examples/killer-instinct/README.md) | 2026-12-23 |
 | 7 | [Neff, Hand Gesture Synthesis for Conversational Characters (preprint)](https://www.cs.ucdavis.edu/~neff/papers/HandGestureSynthesisForConversationalCharacters_PREPRINT.pdf) | [specific/animation](specific/animation/README.md) | 2026-12-22 |

@@ -9267,6 +9267,7 @@ These sites answer scripted requests with a bot check, so CI's link checks skip 
 | https://grail.cs.washington.edu/projects/crowd-flows/ | curl on 2026-12-23: HTTP 200, no redirect; names the paper and its film | further reading | examples/planet-coaster/README.md |
 | https://www.gameaipro.com/GameAIPro/GameAIPro_Chapter23_Crowd_Pathfinding_and_Steering_Using_Flow_Field_Tiles.pdf | curl on 2026-12-23: HTTP 200, no redirect; "In the Supreme Commander 2 engine, the world is broken up into individual sectors containing grid squares" | further reading | examples/planet-coaster/README.md |
 | https://www.gamedeveloper.com/audio/dynamic-game-audio-ambience-bringing-i-prototype-i-s-new-york-city-to-life | curl on 2026-12-23: HTTP 200, no redirect; “a crowd sound of 40 people faded to a quarter the amplitude does not sound like a crowd of 10 people” | grouped sounds for crowds and traffic, small and large groups recorded apart | specific/sound-and-music/README.md |
+| https://www.youtube.com/watch?v=l9NX06mvp2E | oEmbed on 2026-12-23: HTTP 200, title “Creating the Art of ABZU”; Webclaw on 2026-12-23: captions read; confirms the four swimming motions, stored shapes for biting and turning, about 350,000 kelp leaves, terrain from patches | fish without skeletons, kelp, terrain | examples/abzu/README.md |
 
 ## Only partly checked
 
