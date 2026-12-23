@@ -169,6 +169,14 @@ Compton's essay groups methods by how they work: distribution, parametric method
 - `5` `TAX-38` **When a thing must find a place, draw from all the places that fit instead of trying random ones.** List the valid places, or visit every place in a shuffled order and take the first that fits. If nothing is found, there really is no place left. Space Station 14 once picked a random tile for a vein of ore and searched outwards, and lost veins. Now it lists every tile whose rock can hold the ore, and goes on from another one when a vein gets stuck. The price is a look at every tile. Angband visits all squares of an area in random order until one suits. Where chance decides only what kind of thing appears, [`TAX-4`](#TAX-4) limits the tries instead. ([BiomeSystem.cs](https://github.com/space-wizards/space-station-14/blob/111c43c169aa944e77db384f0c192d1719a512a2/Content.Server/Parallax/BiomeSystem.cs), [Space Station 14, commit d7eb7b7](https://github.com/space-wizards/space-station-14/commit/d7eb7b700c72a7aa56e6bb2181ed5cd622f04a83), [Angband 4.2.6, gen-util.c](https://github.com/angband/angband/blob/4.2.6/src/gen-util.c))
 - `5` `TAX-36` **If a result fails only because something is missing, add it instead of starting again.** The part that adds must read what is there. In Rift Wizard, a level with too few or too many floors gets more random changes, each of which makes more of the kind of tile that the map lacks, until it passes. In Barotrauma, if no island in the abyss has a cave when the last one is made, that one gets it. Limit the tries here too ([`TAX-4`](#TAX-4)), and check again afterwards what the addition may have broken. ([White, 2020](https://www.gamedeveloper.com/design/generating-cool-levels-for-rift-wizard), [Level.cs](https://github.com/FakeFishGames/Barotrauma/blob/421399c809e4c56ee7ceb0427ab2c6eb1796152a/Barotrauma/BarotraumaShared/SharedSource/Map/Levels/Level.cs))
 
+The demo shows [`TAX-29`](#TAX-29) with maize fields for a treasure hunt and five tests, and counts every square that the program looks at. All 120 orders keep the same fields, but the worst costs nearly six times as much as the best. The formula, measured on the first 20 fields, comes within 1% of the best order here. Simply running the cheapest test first is about 10% dearer, and running the strictest first saves almost nothing against an average order.
+
+<div class="demo" data-demo="the-quick-question-first" data-step="4" data-steps="3-7" markdown>
+
+[Interactive demo: The quick question first, steps 3 to 7](../demos/the-quick-question-first.html#step=4&steps=3-7)
+
+</div>
+
 The demo shows [`TAX-62`](#TAX-62) with a garden wall in the rain. Sixteen snails need a dry ledge, and the list of wishes gets shorter until each has one. It also compares giving up the distance at once with giving it up bit by bit.
 
 <div class="demo" data-demo="a-ledge-for-every-snail" data-step="6" data-steps="5-8" markdown>

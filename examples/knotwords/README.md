@@ -74,6 +74,14 @@ Two things brought it back. One was a sliding word game on a newspaper's site, w
 
 **On to Puzzmo.** Schlesinger later made the puzzle generators for Puzzmo, a puzzle site that Gage started with others ([Schlesinger, games](https://www.jackschlesinger.com/games), [Game Developer, 2023](https://www.gamedeveloper.com/design/puzzmo-co-creator-zach-gage-on-building-newspaper-games-that-can-last-forever)). In 2024 he described the same method: a solver plays each puzzle and scores it for difficulty and for "interesting-ness". How many techniques does it need? How hard are they to see? How many different ways lead through it? Some variants of the site's games took too long to generate. He helped them in two ways. What can be worked out once goes into a table, and the tests that are quick and fail most often run first. Where every puzzle failed the test for interest, he loosened the rules, played the results, and then looked at whether a loosened rule had been there for a reason ([Schlesinger, 2024](https://www.jackschlesinger.com/post/remix-postmortem)).
 
+He gives no numbers for either way. The demo below tries both, and a third, with maize fields and five tests of its own. There the order saves about two thirds of the work against an average order. A table for one of the tests saves only about 1%, because that test was a small part of the bill once the order was right. So it pays to look first where the work goes.
+
+<div class="demo" data-demo="the-quick-question-first" data-step="9" data-steps="8-10" markdown>
+
+[Interactive demo: The quick question first, steps 8 to 10](../../demos/the-quick-question-first.html#step=9&steps=8-10)
+
+</div>
+
 **What the sources don't say.** No source found tells how the grid is filled, how the zones are cut, which techniques the Knotwords solver knows, how its notes become a score, how many candidates are thrown away or how long one takes. None says that the difficulty was compared with how long players need. In May 2022 Gage said of the game: "We don't collect any data" ([The Talk Show, 2022](https://daringfireball.net/thetalkshow/2022/05/09/ep-346)). Nothing was found about other languages either. In December 2026 the App Store lists English only ([App Store](https://apps.apple.com/us/app/knotwords/id1598756238)). Schlesinger's talk of October 2022 may answer some of this.
 
 ## Versions

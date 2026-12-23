@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The quick question first: the order of the tests in a generate-and-test loop, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { font: inherit; padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  @media (max-width: 560px) {   /* all steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; padding: 3px 4px; }
+    .embed .ccap { min-height: 4.35em; }   /* room for three lines, so that the controls stay in place */
+  }
+  @media (max-width: 380px) {   /* the same row in the frame of the site on a phone, 343 px wide */
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .cnav { padding-left: 5px; padding-right: 5px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 1px; }
+    .embed .cnav .btn { min-width: 28px; padding: 3px 2px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 2.6em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .side p + h3, .side .legend + h3 { margin-top: 14px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; position: relative; }
+  /* A slider with a Play button, or a row of buttons. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .ctl .line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ctl input[type="range"] { flex: 1 1 auto; min-width: 60px; width: auto; margin: 0; }
+  .ctl .btn { padding: 4px 11px; min-width: 5.2em; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1.4 1 260px; max-width: 390px; font-size: .84rem; color: var(--muted); min-width: 0; min-height: 34px; }
+  .ckey .ctl .line { flex: 1 1 auto; min-width: 0; }
+  .ckey .ctl output { flex: none; min-width: 3.1em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .controls .ctl output { min-width: 3.1em; }
+  .controls input[type="range"] { width: 100%; margin: 2px 0; }
+  .ckey label.check { flex: 1 1 210px; }
+  .embed .credit { white-space: nowrap; }
+  @media (max-width: 380px) { .embed .credit .aft { display: none; } }
+  .controls label, .controls .ctl { justify-content: flex-start; }
+  .controls .check { align-self: end; min-height: 34px; }
+  .ckey label.check { flex: 0 1 auto; }
+  /* On a phone every step has the same room: four lines for the caption and two rows for the controls. */
+  .embed.narrow .ccap { min-height: 5.8em; }
+  .embed.narrow .ckey { min-height: 80px; align-content: flex-start; }
+  .side .long { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; } .side .long { margin-bottom: 8px; } .side .long:focus-visible { outline: 3px solid var(--accent); }
+  .note p { margin: 0 0 8px; } .note p:last-child { margin-bottom: 0; }
+  .ckey label:has(select) { flex: 0 1 auto; max-width: 100%; } .ckey select { flex: 0 1 auto; }
+  .ckey label output.word { min-width: 4.4em; } .ckey label output { min-width: 3.4em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } .legend .long-item { grid-column: 1 / -1; }
+  .side .legend + p { margin-top: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>The quick question first</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    A generator that makes many candidates and keeps the good ones throws most of its work away. The order of its tests decides how much work that is, but not which candidates are kept. Jack Schlesinger made slow puzzle generators for Puzzmo usable by re-ordering the checks “so the fastest and most likely to fail ran as early as possible”, and by working out once what every puzzle needs (see <a href="../examples/knotwords/">Knotwords</a>, “On to Puzzmo”). Here a program mows paths into a maize field for a treasure hunt, and five tests decide which fields are kept.
+    <strong>The fields, the tests and all numbers are this page’s own. The numbers are counted while the tests run, not measured in seconds.</strong>
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="440" role="img" aria-label="A maize field with mown paths"></canvas>
+      <div class="meta">
+        <span id="budgetLine"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this state</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Farm, the seed (any text)</span><span class="ls">Farm</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Farm, the seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label><span class="lx">Which field</span><span class="ls">Field</span> <output id="fieldOut"></output><input type="range" id="field" min="1" max="400" step="1" aria-label="Which field"></label>
+    <label><span class="lx">Colour the fields by this test</span><span class="ls">Test</span><select id="show" aria-label="Colour the fields by this test"></select></label>
+    <label><span class="lx">The order of step 3</span><span class="ls">Order</span><select id="bad" aria-label="The order of step 3"></select></label>
+    <label><span class="lx">The order of step 4</span><span class="ls">Order</span><select id="good" aria-label="The order of step 4"></select></label>
+    <label><span class="lx">Order, from the cheapest (1) to the dearest (120)</span><span class="ls">Order</span> <output id="rankOut"></output><input type="range" id="rank" min="1" max="120" step="1" aria-label="Order, from the cheapest to the dearest"></label>
+    <label><span class="lx">Fields measured for the formula</span><span class="ls">Measured</span> <output id="sampleOut"></output><input type="range" id="sample" min="0" max="5" step="1" aria-label="Fields measured for the formula"></label>
+    <label><span class="lx">Squares per entry of the table</span><span class="ls">Pattern of</span><select id="part" aria-label="Squares per entry of the table"></select></label>
+    <label><span class="lx">“Amount”: at least so many mown squares</span><span class="ls">At least</span> <output id="leastOut"></output><input type="range" id="least" min="20" max="80" step="5" aria-label="Amount: at least so many mown squares"></label>
+    <label><span class="lx">Cuts per field: 26, and so many more or fewer</span><span class="ls">Unlike</span> <output id="mixOut"></output><input type="range" id="mix" min="0" max="20" step="2" aria-label="Cuts per field, 26 and up to so many more or fewer"></label>
+    <label><span class="lx">Fields that are made</span><span class="ls">Fields</span> <output id="nOut"></output><input type="range" id="n" min="100" max="800" step="100" aria-label="Fields that are made"></label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the numbers behind the picture)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <p><strong>What to take along.</strong> Run each test on its own on a few dozen candidates, count what it costs and what it lets through, and sort (<a href="../general/taxonomy/#TAX-29">TAX-29</a>). Here the costs lie so far apart that “cheapest first” is nearly as good as the formula. The formula earns its place where a rather cheap test hardly rejects anything, as “Amount” does. For sets of game rules see <a href="../specific/game-design/#DESIGN-6">DESIGN-6</a>, and give every loop a limit (<a href="../general/taxonomy/#TAX-4">TAX-4</a>).</p>
+    <p>Three things to watch. A tally of the reasons why candidates failed depends on the order, so count them with every test run on its own. A shared note (step 8) has to be thrown away with its candidate. And once the order is right, look at what is left: here it is one search that few candidates reach, and the making of the fields.</p>
+  </div>
+  <div class="note" data-full-only>
+    <p><strong>How far to trust the counts.</strong> We repeated them on 40 farms, with four settings for how unlike the fields are and 13 for the amount, 2,080 cases of 400 fields. The formula’s order was within 0.05% of the best of all 120 in 87% of them, 0.2% dearer on average and 9.6% at worst. To measure again after every test, on the fields that are left, sounds better: it beat the formula in 154 cases and lost to it in 36, but on average it was no better. The gap between the orders with “Edge” before both dear tests and all the others (step 5) was clear in 1,300 cases; in the rest the two groups overlap.</p>
+    <p>All this hangs on tests whose costs lie far apart. With five tests of about the same price the shares would decide, and with five tests that never say no the order wouldn’t matter at all.</p>
+  </div>
+
+  <h2 data-full-only>Eight farms, each with the first field that passes all five tests</h2>
+  <p class="lede" data-full-only>Click one to see that field in step 1.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    After <a href="https://www.jackschlesinger.com/post/remix-postmortem" target="_blank" rel="noopener">Schlesinger (2024)</a> <a href="https://cs.utexas.edu/~dsb/cs386d/Readings/QueryProcessing/PredicateMigration.pdf" target="_blank" rel="noopener">Hellerstein (1993)</a>
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="the-quick-question-first.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Where the ideas come from:
+      <a href="https://www.jackschlesinger.com/post/remix-postmortem">Schlesinger, Puzzmo Remix – Design Postmortem, 2024</a> (Developer): slow generators got quicker by working things out in advance, like a phone book that is made only once, and by re-ordering the checks. He gives no numbers and no list of his checks.
+      <a href="https://cs.utexas.edu/~dsb/cs386d/Readings/QueryProcessing/PredicateMigration.pdf">Hellerstein and Stonebraker, Predicate Migration, 1993</a>: the formula of step 6, for databases that ask several costly questions about each entry. It assumes that the answers don’t depend on each other; step 7 looks at what happens when they do.
+      <a href="https://www.gamedeveloper.com/programming/procedural-level-generation-in-worm-run">Wallace, Procedural Level Generation in Worm Run, 2014</a> (Developer): a very cheap check that rules out about 75% of the pieces is done first.
+      This demo has no connection with these authors or with Puzzmo.
+    </p>
+    <p>
+      What is this page’s own:
+      <strong>The fields.</strong> 15 by 11 squares, kept as one number for each row. Four mowers make about 26 straight cuts, turn after each one, and drive out at the edge one time in seven. The first begins at the gate.
+      <strong>A look</strong> is one read or one write of a stored number: a square of the field, a note of a test, or an entry of a table. Sums, comparisons and the loop itself aren’t counted, and neither is the time that a computer needs for them. Another way to count would give other numbers.
+      <strong>The tests</strong> stop as soon as they know the answer: “Edge” at the second opening, “Amount” as soon as it has found enough, “Islands” at the first square that the walk didn’t reach. For “Two ways” the chest is the square that the walk reaches last. The first way runs back along the distances; the search for a second one may push the first aside, so it finds two ways whenever there are two. We compared its answer with a slow check that blocks every square in turn, on 7,200 fields: no difference.
+    </p>
+    <p>
+      <strong>The bills.</strong> Every test is run once on every field, and the bill of an order is the sum of the looks up to the first no. In steps 3 to 5 and 8 the loop is also really run in that order, and the page compares the fields that it keeps. We checked for four sets of fields, with and without notes and tables, that sum and run agree in all 120 orders.
+      <strong>The table</strong> of step 9 is a small one for a small job. A computer can count the squares of a row in one instruction; the table stands for anything about a part of a candidate that takes work and never changes. The bills in step 9 leave out its making; the last bar of step 10 includes it.
+      <strong>Making a field</strong> in step 10 counts one write for each row and a read and a write for each square that a mower drives over.
+      The farm “Marsh Hill” is shown first because its counts lie close to the middle of 160 names that we tried.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page’s address, so a copied link reproduces this exact picture.
+      See also the sibling demos <a href="path-puzzles.html">Path puzzles by generate and test</a>, on how rare good candidates get, <a href="grass-blades.html">A field of grass made blade by blade</a>, with five tests in two orders, <a href="the-laziest-way-to-pass.html">The laziest way to pass</a>, on tests that leave a gap, and <a href="every-fix-but-the-test.html">Every fix but the test</a>, on testing the finished map.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// Seeded numbers: every number depends only on a key and a counter
+// ---------------------------------------------------------------------------
+function hash(text) { let h = 2166136261; for (const c of String(text)) h = Math.imul(h ^ c.codePointAt(0), 16777619); return h >>> 0; }
+function stir(a, b) { let h = Math.imul(a ^ Math.imul(b + 0x9e3779b9 | 0, 0x85ebca6b), 0xc2b2ae35); h ^= h >>> 13; h = Math.imul(h, 0x27d4eb2f); h ^= h >>> 16; h = Math.imul(h, 0x165667b1); return (h ^ h >>> 15) >>> 0; }
+const luck = (a, b) => stir(a, b) / 4294967296;
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+// ---------------------------------------------------------------------------
+// The bill: every read and every write of a stored number goes through one of these three functions.
+// A stored number is a square of the field, a note that a test keeps, or an entry of a table.
+// ---------------------------------------------------------------------------
+let looks = 0;
+const rd = (a, i) => { looks++; return a[i]; };
+const wr = (a, i, v) => { looks++; a[i] = v; };
+const mown = (f, q) => { looks++; return f[q / W | 0] >> (q % W) & 1; };
+
+// ---------------------------------------------------------------------------
+// The field: 15 by 11 squares, one number for each row, one bit for each square. Four mowers drive through the maize.
+// ---------------------------------------------------------------------------
+const W = 15, H = 11, N = W * H, GATE = 10 * W + 7, ENTRY = GATE - W, MIDDLE = 5 * W + 7, MOWERS = 4, CUTS = 26;
+const DX = [1, 0, -1, 0], DY = [0, 1, 0, -1];
+function mow(h, mix) {
+  let n = 0; const d = k => Math.floor(luck(h, n++) * k), f = new Uint16Array(H); looks += H;      // planting: one write for each row
+  const cut = (x, y) => { looks += 2; f[y] |= 1 << x; };                                           // mowing: read the row, write it back
+  const cuts = CUTS - mix + d(2 * mix + 1); cut(7, 10);
+  for (let m = 0; m < MOWERS; m++) {                       // the first mower begins at the gate, the others somewhere
+    let x = m ? 1 + 2 * d(7) : 7, y = m ? 1 + 2 * d(5) : 9, dir = m ? d(4) : [0, 2, 3, 3][d(4)]; cut(x, y);
+    for (let c = Math.floor((cuts + m) / MOWERS); c > 0; c--) {
+      for (let len = 1 + d(3); len; len--) {
+        const u = x + DX[dir], v = y + DY[dir];
+        if (u === 0 || v === 0 || u === W - 1 || v === H - 1) { if (d(7) === 0) cut(u, v); break; }      // at the edge: one time in seven the mower drives out
+        cut(u, v); x = u + DX[dir]; y = v + DY[dir]; cut(x, y);
+      }
+      dir = (dir + (d(2) ? 1 : 3)) % 4;
+    }
+  }
+  return f;
+}
+const EDGE = []; for (let x = 0; x < W; x++) EDGE.push(x); for (let y = 1; y < H; y++) EDGE.push(y * W + W - 1); for (let x = W - 2; x >= 0; x--) EDGE.push((H - 1) * W + x); for (let y = H - 2; y > 0; y--) EDGE.push(y * W);
+const NEXT = Array.from({ length: N }, (_, q) => [0, 1, 2, 3].filter(k => { const x = q % W + DX[k], y = (q / W | 0) + DY[k]; return x >= 0 && y >= 0 && x < W && y < H; }).map(k => q + DX[k] + W * DY[k]));
+
+// Walk through everything that can be reached from the gate, nearest squares first, and note the distance of each.
+const DIST = new Int32Array(N), LINE = new Int16Array(N); let zero = 0;      // each fill counts from a new zero, so old notes never have to be wiped
+function fill(f) {
+  if (zero > 2e9) { DIST.fill(0); zero = 0; } zero += N + 1; const z = zero; let n = 0; wr(DIST, ENTRY, z); wr(LINE, n++, ENTRY);
+  for (let i = 0; i < n; i++) { const q = rd(LINE, i), d = rd(DIST, q); for (const b of NEXT[q]) if (rd(DIST, b) < z && mown(f, b)) { wr(DIST, b, d + 1); wr(LINE, n++, b); } }
+  return { z, n, chest: LINE[n - 1] };                     // the chest lies on the square that was reached last: none is farther away
+}
+// Is there a second way from the chest to the gate that shares no square with the first?
+// The first way runs downhill in the distances. The search for the second one may push the first aside (Menger, by augmenting paths).
+const DOWN = new Int16Array(N), UP = new Int16Array(N), MARK = new Int32Array(2 * N), TODO = new Int16Array(2 * N); let round = 0;
+function second(f, F, out) {
+  let q = F.chest, d = rd(DIST, q), n = 0; if (++round > 1e9) { MARK.fill(0); round = 1; } const line_ = [q];
+  while (q !== ENTRY) for (const b of NEXT[q]) if (rd(DIST, b) === d - 1) { wr(DOWN, q, b); wr(UP, b, q); line_.push(b); q = b; d--; break; }
+  const on = b => DIST[b] >= F.z && line_[line_.length - 1 - (DIST[b] - F.z)] === b;                // does b lie on the first way?
+  const from = out ? new Map() : null, go = (b, side, p) => { const s = b + side * N; if (rd(MARK, s) === round) return; wr(MARK, s, round); wr(TODO, n++, s); if (out) from.set(s, p); };
+  go(F.chest, 0, -1);
+  for (let i = 0; i < n; i++) {
+    const s = rd(TODO, i), p = s % N;
+    if (s >= N) { const b = rd(UP, p); if (b !== F.chest) { go(b, 0, s); go(b, 1, s); } continue; }      // met the first way: only back along it, towards the chest
+    const down = on(p) ? rd(DOWN, p) : -1;
+    for (const b of NEXT[p]) {
+      if (b === down || !mown(f, b)) continue;
+      if (b === ENTRY) { if (out) { from.set(ENTRY, s); out.push(line_, from); } return true; }
+      if (b === F.chest) continue; if (on(b)) { if (rd(DOWN, b) !== p) go(b, 1, s); } else go(b, 0, s);
+    }
+  }
+  return false;
+}
+
+// ---------------------------------------------------------------------------
+// The five tests. f: the field, least: how much must be mown, note: what the tests of one field may share (or null)
+// ---------------------------------------------------------------------------
+const MID = 0, OUT = 1, AMOUNT = 2, ISLES = 3, WAYS = 4, ALL = [0, 1, 2, 3, 4];
+function filled(f, note) { if (!note) return fill(f); looks++; if (note.fill) return note.fill; looks++; return note.fill = fill(f); }      // look for the note; write it if it is missing
+const TEST = [
+  f => mown(f, MIDDLE) === 1,
+  f => { let n = 0; for (const q of EDGE) if (mown(f, q) && ++n > 1) return false; return true; },
+  (f, least) => { let n = 0; for (let q = 0; q < N; q++) if (mown(f, q) && ++n >= least) return true; return false; },
+  (f, least, note) => { const F = filled(f, note); for (let q = 0; q < N; q++) if (mown(f, q) && rd(DIST, q) < F.z) return false; return true; },
+  (f, least, note) => { const F = filled(f, note); return F.n > 1 && second(f, F); },
+];
+const count = work_ => { const a = looks; const v = work_(); return [v, looks - a]; };
+
+// The table of step 9: for every pattern of k squares in a row, how many of them are mown
+const TABLES = new Map();
+function table(k) { if (!TABLES.has(k)) { const t = new Uint8Array(1 << k), [, cost] = count(() => { for (let i = 1; i < 1 << k; i++) wr(t, i, rd(t, i >> 1) + (i & 1)); }); TABLES.set(k, { t, cost }); } return TABLES.get(k); }
+function amountBy(f, least, k) { const t = table(k).t, m = (1 << k) - 1; let n = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x += k) { n += rd(t, rd(f, y) >> x & m); if (n >= least) return true; } return false; }
+
+// ---------------------------------------------------------------------------
+// Many fields: what each test says and costs, for every field, counted by running it
+// ---------------------------------------------------------------------------
+function farm(h, mix, n) {
+  const f = [], cost = ALL.map(() => new Float64Array(n)), again = ALL.map(() => new Float64Array(n)), alone = ALL.map(() => new Float64Array(n)), pass = new Uint8Array(n); let make = 0;
+  for (let i = 0; i < n; i++) {
+    const [g, c] = count(() => mow(stir(h, i), mix)); f.push(g); make += c;
+    for (const t of [MID, OUT, ISLES, WAYS]) { const [ok, c_] = count(() => TEST[t](g, 0, null)); cost[t][i] = alone[t][i] = again[t][i] = c_; if (ok) pass[i] |= 1 << t; }
+    for (const [t, u] of [[ISLES, WAYS], [WAYS, ISLES]]) { const note = { fill: null }; alone[t][i] = count(() => TEST[t](g, 0, note))[1]; note.fill = null; TEST[u](g, 0, note); again[t][i] = count(() => TEST[t](g, 0, note))[1]; }
+  }
+  return { f, n, cost, again, alone, pass, make: make / n };
+}
+// The same fields with the test for the amount, which depends on a setting. k: squares per entry of the table, 0 for none
+function asked(F, least, k) {
+  if (k) table(k);                                         // the table is a bill of its own, so it is made before the counting begins
+  const c = new Float64Array(F.n), pass = F.pass.slice(); for (let i = 0; i < F.n; i++) { const [ok, c_] = count(() => (k ? amountBy(F.f[i], least, k) : TEST[AMOUNT](F.f[i], least))); c[i] = c_; if (ok) pass[i] |= 1 << AMOUNT; }
+  const put = l => l.map((v, t) => (t === AMOUNT ? c : v)), A = { F, f: F.f, n: F.n, least, k, pass, make: F.make, cost: put(F.cost), again: put(F.again), alone: put(F.alone) };
+  // fields with the same five answers go through every order in the same way, so their looks can be added up once
+  A.groups = []; for (let i = 0; i < F.n; i++) { const g = A.groups[pass[i]] = A.groups[pass[i]] || { m: pass[i], n: 0, cost: [0, 0, 0, 0, 0], again: [0, 0, 0, 0, 0], alone: [0, 0, 0, 0, 0] }; g.n++; for (const t of ALL) { g.cost[t] += A.cost[t][i]; g.again[t] += A.again[t][i]; g.alone[t] += A.alone[t][i]; } }
+  A.groups = A.groups.filter(Boolean); A.share = ALL.map(t => sum(A.groups.map(g => (g.m >> t & 1 ? g.n : 0))) / F.n); A.mean = ALL.map(t => sum(A.groups.map(g => g.cost[t])) / F.n);
+  A.kept = []; for (let i = 0; i < F.n; i++) if (pass[i] === 31) A.kept.push(i); return A;
+}
+const sum = l => l.reduce((a, v) => a + v, 0);
+// What an order costs, test by test: how many fields arrive, how many go on, and how many looks they take
+function course(A, order, share) {
+  let left = A.groups, filled_ = false; const l = [];
+  for (const t of order) { const by = share ? ((t === ISLES || t === WAYS) && filled_ ? "again" : "alone") : "cost", go = left.filter(g => g.m >> t & 1); l.push({ t, in: sum(left.map(g => g.n)), out: sum(go.map(g => g.n)), looks: sum(left.map(g => g[by][t])) }); if (t === ISLES || t === WAYS) filled_ = true; left = go; }
+  return l;
+}
+// The bill for one field on average. With notes: one write more for each field, to clear the note
+function bill(A, order, share) {
+  let s = share ? A.n : 0;
+  for (const g of A.groups) { let filled_ = false; for (const t of order) { const walks = t === ISLES || t === WAYS; s += !share ? g.cost[t] : walks && filled_ ? g.again[t] : g.alone[t]; if (walks) filled_ = true; if (!(g.m >> t & 1)) break; } }
+  return s / A.n;
+}
+// The loop itself: throw a field out at the first "no"
+function run(A, order, share) {
+  const note = share ? { fill: null } : null, kept_ = [], stop = new Int8Array(A.n).fill(-1), from = looks;
+  for (let i = 0; i < A.n; i++) { if (note) { note.fill = null; looks++; } let ok = true; for (const t of order) if (!(t === AMOUNT && A.k ? amountBy(A.f[i], A.least, A.k) : TEST[t](A.f[i], A.least, note))) { ok = false; stop[i] = t; break; } if (ok) kept_.push(i); }
+  return { looks: looks - from, kept: kept_, stop };
+}
+const ORDERS = []; (function go(a, rest) { if (!rest.length) ORDERS.push(a); rest.forEach((t, i) => go([...a, t], rest.filter((v, j) => j !== i))); })([], ALL);
+const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]), codeOf = o => o.join("");
+const rankOf = (s, c) => (s - 1) / c;
+const byRank = (share, mean) => [...ALL].sort((a, b) => rankOf(share[a], mean[a]) - rankOf(share[b], mean[b]) || mean[a] - mean[b]);
+// The formula with the numbers of the first k fields only
+function guess(A, k) { const s = ALL.map(t => { let n = 0; for (let i = 0; i < k; i++) n += A.pass[i] >> t & 1; return n / k; }), c = ALL.map(t => sum([...A.cost[t].subarray(0, k)]) / k); return { s, c, order: byRank(s, c) }; }
+const byCost = A => [...ALL].sort((a, b) => A.mean[a] - A.mean[b]), byShare = A => [...ALL].sort((a, b) => A.share[a] - A.share[b] || A.mean[a] - A.mean[b]);
+function ranked(A, share) { return ORDERS.map(o => ({ o, v: bill(A, o, share) })).sort((a, b) => a.v - b.v || (codeOf(a.o) < codeOf(b.o) ? -1 : 1)); }
+// Work that is done once and kept. When the time for one picture is over, the rest is left for the next slice.
+const store = new Map(), clock = { until: Infinity, missing: 0 };
+function kept(key, work_) {
+  if (store.has(key)) return store.get(key);
+  if (performance.now() > clock.until) { clock.missing++; return undefined; }
+  const v = work_(); if (store.size > 4000) store.clear(); store.set(key, v); return v;
+}
+const farmOf = (h, mix, n) => kept(["farm", h, mix, n].join("|"), () => farm(h, mix, n));
+const askedOf = (h, mix, n, least, k) => kept(["asked", h, mix, n, least, k].join("|"), () => { const F = farmOf(h, mix, n) || farm(h, mix, n); return asked(F, least, k); });
+const rankedOf = (key, A, share) => kept(["ranked", key, share].join("|"), () => ranked(A, share));
+const runOf = (key, A, o, share) => kept(["run", key, codeOf(o), share].join("|"), () => run(A, o, share));
+const OTHERS = ["Hay Barn", "Mill Lane", "Oakley", "Marsh End", "Larkfield", "Nether Farm", "Sunny Bank", "Stony Field", "Far Meadow", "Elm Row", "Crow Hill", "Fox Corner", "Upper Farm", "Rye Hill", "Long Acre", "Brook Farm", "Dove House", "Ash Yard", "High Field", "Plum Farm"];
+const SAMPLES = [5, 10, 20, 40, 80, 160], LEASTS = Array.from({ length: 13 }, (_, i) => 20 + 5 * i);
+
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const WIDE = [700, 440], PHONE = [372, 540];
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#faf8f1", ink: "#1f2328", muted: "#565e67", line: "#d3d0c5", quiet: "#ebe8de", accent: "#1f5fa8", red: "#b0301c", good: "#2f6b2c", corn: "#6f9440", cornInk: "#4f6f28", ear: "#e2b63a", path: "#f3e6c4", pathInk: "#a98f58",
+    test: ["#2f73b3", "#bf5b14", "#7a5fae", "#17806f", "#b3355f"], on: "#ffffff", one: "#1d4f8c", two: "#a8321a", wood: "#8a5a34", woodInk: "#50321a", gold: "#f0b429", island: "#c9b79a", ghost: "#6b7480", bar: "#8b949e", off: "#dcd8cb", offPath: "#f1eee4", keep: "#48701c", keepPath: "#ffe9a8" },
+  dark: { bg: "#15191b", ink: "#e8ebee", muted: "#abb4bc", line: "#39434b", quiet: "#262e33", accent: "#7ab2f4", red: "#ff9a80", good: "#a9dc98", corn: "#4c6b2c", cornInk: "#7fa352", ear: "#d9ae3c", path: "#8f805c", pathInk: "#cdbd92",
+    test: ["#69a7e2", "#e58d4a", "#b09add", "#45b9a5", "#e87a9f"], on: "#10151a", one: "#d5e8ff", two: "#ffd2c2", wood: "#c08a5b", woodInk: "#ecd0b2", gold: "#f0b429", island: "#5d5646", ghost: "#98a2ab", bar: "#77828c", off: "#2f373c", offPath: "#1c2124", keep: "#86b84c", keepPath: "#fff1c4" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+let labels = null;                     // filled only while a test looks for labels that touch
+let hits = [];                         // the places in the picture that can be tapped
+let phone = false;                     // is the narrow picture being drawn? Its small print is a little larger, because a phone may show it at 343 px
+let sharp = 1;                         // pixels of the canvas for one unit of the picture: 2 on a fine screen
+const least_ = size => (phone ? Math.max(12, size) : size);
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function T(ctx, s, x, y, o) {
+  let size = o.exact ? o.size : least_(o.size || 12);
+  setFont(ctx, size, o.bold);
+  if (o.max) { while (size > (phone ? 11.5 : 10.5) && ctx.measureText(s).width > o.max) setFont(ctx, size -= 0.5, o.bold); while (s.length > 2 && ctx.measureText(s).width > o.max) s = s.replace(/…$/, "").slice(0, -1) + "…"; }
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle"; ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  const w = ctx.measureText(s).width;
+  if (labels) { const q = x - (o.align === "center" ? w / 2 : o.align === "right" ? w : 0); labels.push({ s, x0: q, y0: y - size * 0.45, x1: q + w, y1: y + size * 0.45 }); }
+  return w;
+}
+function wide(ctx, s, size, bold) { setFont(ctx, least_(size), bold); return ctx.measureText(s).width; }
+const small = (ctx, pal, s, x, y, o) => T(ctx, s, x, y, { size: 11.5, color: pal.muted, ...(o || {}) });
+const head = (ctx, pal, s, x, y, o) => T(ctx, s, x, y, { size: 12.5, bold: true, color: pal.ink, ...(o || {}) });
+function para(ctx, pal, s, x, y, w, o) {      // a few words over several lines; returns the middle of the line after the last
+  const q = { size: 12, lh: 15.5, color: pal.ink, ...(o || {}) }; let l = "";
+  const flush = () => { if (l) { T(ctx, l, x, y, { ...q, max: w }); y += q.lh; } l = ""; };
+  for (const word_ of s.split(" ")) { const next_ = l ? l + " " + word_ : word_; if (l && wide(ctx, next_, q.size, q.bold) > w) { flush(); l = word_; } else l = next_; } flush(); return y;
+}
+function line(ctx, pts, colour, width, dash) {
+  if (pts.length < 2) return;
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.lineJoin = ctx.lineCap = "round"; if (dash) { ctx.setLineDash(dash); ctx.lineCap = "butt"; }
+  ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); ctx.restore();
+}
+function box(ctx, x, y, w, h, fill_, stroke, width, r) {
+  if (w <= 0 || h <= 0) return;
+  ctx.save(); ctx.beginPath(); if (r) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+  if (fill_) { ctx.fillStyle = fill_; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.stroke(); } ctx.restore();
+}
+function disc(ctx, x, y, r, fill_, stroke, width) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); if (fill_) { ctx.fillStyle = fill_; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1.5; ctx.stroke(); } }
+const cross = (ctx, x, y, r, col, w) => { line(ctx, [[x - r, y - r], [x + r, y + r]], col, w); line(ctx, [[x - r, y + r], [x + r, y - r]], col, w); };
+const tick = (ctx, x, y, r, col, w) => line(ctx, [[x - r, y], [x - r * 0.25, y + r * 0.75], [x + r, y - r * 0.8]], col, w);
+// The small print under a picture: what the marks mean. Items that don't fit go to the next row; returns the height of the last row.
+function keyRow(ctx, pal, items, x, y, w) { let a = x; for (const [mark, text, room] of items) { const r = room || 22, b = r + wide(ctx, text, 11.5) + 13; if (a > x && a + b - 13 > x + w) { a = x; y += phone ? 18 : 17; } mark(ctx, a + (r - 4) / 2, y); small(ctx, pal, text, a + r, y); a += b; } return y; }
+function frameTitle(ctx, pal, a, b, w) { const q = wide(ctx, b, 11.5); head(ctx, pal, a, 10, 12, { max: w - 34 - q }); small(ctx, pal, b, w - 10, 12, { align: "right" }); }
+
+// ---- The field and what stands in it. x, y: the middle; s: about the size ----
+const cell = (f, x, y) => f[y] >> x & 1;
+function tablePic(ctx, pal, x, y, s) {        // a picnic table seen from above
+  const o = Math.max(0.8, s * 0.05); for (const d of [-0.38, 0.38]) box(ctx, x - s * 0.42, y + d * s - s * 0.07, s * 0.84, s * 0.14, pal.wood, pal.woodInk, o, s * 0.05);
+  box(ctx, x - s * 0.46, y - s * 0.22, s * 0.92, s * 0.44, pal.wood, pal.woodInk, o, s * 0.05); line(ctx, [[x - s * 0.42, y], [x + s * 0.42, y]], pal.woodInk, o * 0.8);
+}
+function chestPic(ctx, pal, x, y, s) {
+  const o = Math.max(0.8, s * 0.06), w = s * 0.92; box(ctx, x - w / 2, y - s * 0.08, w, s * 0.46, pal.wood, pal.woodInk, o, s * 0.05); ctx.save(); ctx.beginPath(); ctx.ellipse(x, y - s * 0.08, w / 2, s * 0.32, 0, Math.PI, 0); ctx.closePath(); ctx.fillStyle = pal.wood; ctx.fill(); ctx.strokeStyle = pal.woodInk; ctx.lineWidth = o; ctx.stroke(); ctx.restore();
+  box(ctx, x - s * 0.1, y - s * 0.16, s * 0.2, s * 0.26, pal.gold, pal.woodInk, o * 0.8, s * 0.03);
+}
+function gatePic(ctx, pal, x, y, s) { const o = Math.max(1, s * 0.08); line(ctx, [[x - s * 0.4, y - s * 0.4], [x - s * 0.4, y + s * 0.4]], pal.woodInk, o * 1.6); line(ctx, [[x + s * 0.4, y - s * 0.4], [x + s * 0.4, y + s * 0.4]], pal.woodInk, o * 1.6); for (const d of [-0.2, 0.15]) line(ctx, [[x - s * 0.4, y + d * s], [x + s * 0.4, y + d * s]], pal.wood, o * 1.4); }
+function ground(ctx, pal, f, x, y, k, o) {     // maize and mown squares; k: size of one square
+  const q = o || {}; box(ctx, x, y, W * k, H * k, q.path || pal.path); ctx.fillStyle = q.corn || pal.corn;
+  for (let b = 0; b < H; b++) for (let a = 0; a < W; a++) if (!cell(f, a, b)) { let l = 1; while (a + l < W && !cell(f, a + l, b)) l++; ctx.fillRect(x + a * k - 0.2, y + b * k - 0.2, l * k + 0.4, k + 0.4); a += l; }
+  if (k < 11) return; const key = stir(f[3] * 65536 + f[7], f[5]);
+  for (let b = 0; b < H; b++) for (let a = 0; a < W; a++) if (!cell(f, a, b)) for (let j = 0; j < 3; j++) { const u = luck(key, (b * W + a) * 8 + j), v = luck(key, (b * W + a) * 8 + j + 4), px = x + (a + 0.2 + 0.3 * j + 0.08 * u) * k, py = y + (b + 0.3 + 0.45 * v) * k; line(ctx, [[px, py + k * 0.24], [px, py - k * 0.1]], pal.cornInk, Math.max(1, k * 0.06)); if (u > 0.45) disc(ctx, px, py - k * 0.08, k * 0.075, pal.ear); }
+}
+// Two ways from the gate to the chest, only for the picture (its looks are not on the bill): the search of the test, read back
+function waysOf(f) {
+  const from = looks, F = fill(f), out = []; if (F.n < 2) { looks = from; return { F, ways: [] }; }
+  const ok = second(f, F, out); let ways = [];
+  if (!ok) { let q = F.chest; const l = [q]; while (q !== ENTRY) { q = NEXT[q].find(b => DIST[b] === DIST[q] - 1); l.push(q); } ways = [l]; }
+  else { // add the second search to the first way: pieces used in both directions fall away
+    const [first, back] = out, arc = new Set(); for (let i = 1; i < first.length; i++) arc.add(first[i - 1] + ">" + first[i]);
+    const add = (a, b) => { if (arc.has(b + ">" + a)) arc.delete(b + ">" + a); else arc.add(a + ">" + b); };
+    let to = ENTRY, s = back.get(ENTRY); while (s !== -1) { const p = s % N; if (p !== to) add(p, to); to = p; s = back.get(s); }
+    for (let w = 0; w < 2; w++) { let q = F.chest; const l = [q]; for (let i = 0; i < N && q !== ENTRY; i++) { const b = NEXT[q].find(v => arc.has(q + ">" + v)); arc.delete(q + ">" + b); l.push(b); q = b; } ways.push(l); }
+    ways.sort((a, b) => a.length - b.length);
+  }
+  const seen = new Uint8Array(N); for (let q = 0; q < N; q++) seen[q] = DIST[q] >= F.z ? 1 : 0; const dist = Array.from(DIST, d => (d >= F.z ? d - F.z : -1)); looks = from; return { F, ways, seen, dist };
+}
+function fieldPic(ctx, pal, f, x, y, k) {      // the large field with everything that the tests look for
+  ground(ctx, pal, f, x, y, k); const M = q => [x + (q % W + 0.5) * k, y + ((q / W | 0) + 0.5) * k], V = waysOf(f);
+  for (let q = 0; q < N; q++) if (cell(f, q % W, q / W | 0) && V.seen && !V.seen[q]) { const [a, b] = M(q); box(ctx, a - k / 2, b - k / 2, k, k, pal.island); line(ctx, [[a - k * 0.3, b + k * 0.3], [a + k * 0.3, b - k * 0.3]], pal.red, Math.max(1, k * 0.07)); }
+  const off = V.ways.length > 1 ? 0 : 0;
+  V.ways.forEach((l, i) => line(ctx, l.concat(GATE).map(M).map(([a, b]) => [a + off, b + off]), i ? pal.two : pal.one, Math.max(2, k * 0.17), i ? [k * 0.32, k * 0.22] : null));
+  for (const q of EDGE) if (q !== GATE && cell(f, q % W, q / W | 0)) { const [a, b] = M(q); disc(ctx, a, b, k * 0.46, pal.bg, pal.red, Math.max(1.5, k * 0.09)); cross(ctx, a, b, k * 0.2, pal.red, Math.max(1.5, k * 0.1)); }
+  const [mx, my] = M(MIDDLE), open = cell(f, 7, 5); if (open) tablePic(ctx, pal, mx, my, k * 0.92); else { disc(ctx, mx, my, k * 0.62, pal.bg, pal.red, Math.max(1.5, k * 0.09)); tablePic(ctx, pal, mx, my, k * 0.74); }
+  if (V.F && V.F.n > 1) { const [a, b] = M(V.F.chest); chestPic(ctx, pal, a, b, k * 1.02); } const [gx, gy] = M(GATE); gatePic(ctx, pal, gx, gy + k * 0.05, k * 0.95); return V;
+}
+// A sign for each test
+function sign(ctx, pal, t, x, y, s) {
+  box(ctx, x - s / 2, y - s / 2, s, s, pal.test[t], null, 0, s * 0.2); const c = pal.on, w = Math.max(1.2, s * 0.1);
+  if (t === MID) { box(ctx, x - s * 0.3, y - s * 0.12, s * 0.6, s * 0.24, c); for (const d of [-0.27, 0.27]) line(ctx, [[x - s * 0.24, y + d * s], [x + s * 0.24, y + d * s]], c, w * 0.8); }
+  if (t === OUT) line(ctx, [[x - s * 0.09, y + s * 0.28], [x - s * 0.28, y + s * 0.28], [x - s * 0.28, y - s * 0.28], [x + s * 0.28, y - s * 0.28], [x + s * 0.28, y + s * 0.28], [x + s * 0.09, y + s * 0.28]], c, w);
+  if (t === AMOUNT) for (let i = 0; i < 9; i++) if (i !== 2 && i !== 6) box(ctx, x + (i % 3 - 1) * s * 0.24 - s * 0.09, y + ((i / 3 | 0) - 1) * s * 0.24 - s * 0.09, s * 0.18, s * 0.18, c);
+  if (t === ISLES) { disc(ctx, x - s * 0.12, y + s * 0.08, s * 0.2, c); disc(ctx, x + s * 0.24, y - s * 0.22, s * 0.1, c); }
+  if (t === WAYS) { ctx.save(); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.ellipse(x, y, s * 0.16, s * 0.27, 0, 0, 7); ctx.stroke(); ctx.restore(); disc(ctx, x, y - s * 0.28, s * 0.09, c); disc(ctx, x, y + s * 0.28, s * 0.09, c); }
+}
+const say = (ctx, pal, t, x, y, o) => { const q = o || {}, s = q.s || 17; sign(ctx, pal, t, x + s / 2, y, s); return s + 6 + T(ctx, NAMES[t], x + s + 6, y, { size: 12.5, bold: true, color: pal.ink, ...q }); };
+// An order as a row of signs, with names where there is room; returns its width
+function chips(ctx, pal, order, x, y, names) { let a = x; order.forEach((t, i) => { if (i) { line(ctx, [[a - 11, y], [a - 5, y]], pal.muted, 1.3); line(ctx, [[a - 8, y - 3], [a - 5, y], [a - 8, y + 3]], pal.muted, 1.3); } if (names) a += say(ctx, pal, t, a, y, { size: 12, s: 16 }) + 16; else { sign(ctx, pal, t, a + 8, y, 16); a += 32; } }); return a - x - 16; }
+// Many small fields, one pixel for a square. look(i): [maize, mown] as colours, or null
+const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+function wall(ctx, pal, A, x, y, cols, rows, colours) {
+  const n = Math.min(A.n, cols * rows), pw = W + 2, ph = H + 2, cv = document.createElement("canvas"); cv.width = cols * pw; cv.height = rows * ph; const c = cv.getContext("2d"), im = c.createImageData(cv.width, cv.height), memo = new Map(), get = s => { if (!memo.has(s)) memo.set(s, rgb(s)); return memo.get(s); };
+  const put = (a, b, q) => { const k = 4 * (b * cv.width + a); im.data[k] = q[0]; im.data[k + 1] = q[1]; im.data[k + 2] = q[2]; im.data[k + 3] = 255; };
+  for (let i = 0; i < n; i++) { const [corn, path, frame] = colours(i).map(v => v && get(v)), a = i % cols * pw, b = (i / cols | 0) * ph; if (frame) for (let v = 0; v < ph; v++) for (let u = 0; u < pw; u++) put(a + u, b + v, frame); for (let v = 0; v < H; v++) for (let u = 0; u < W; u++) put(a + u + 1, b + v + 1, cell(A.f[i], u, v) ? path : corn); }
+  c.putImageData(im, 0, 0); ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(cv, x, y, cv.width, cv.height); ctx.restore(); return { n, pw, ph };
+}
+const natural = pal => [pal.keep, pal.keepPath, pal.ink];
+// ---------------------------------------------------------------------------
+// What each step needs, worked out from the state alone
+// ---------------------------------------------------------------------------
+const S_ = { ONE: 0, FIVE: 1, BAD: 2, GOOD: 3, EVERY: 4, RULE: 5, TIED: 6, NOTE: 7, TABLE: 8, WORTH: 9 };
+const DEFAULTS = { seed: "Marsh Hill", step: 0, field: 5, n: 400, least: 40, mix: 6, show: 1, bad: 0, good: 4, own: "34210", rank: 1, sample: 2, part: 1, inside: false };
+const state = { ...DEFAULTS, lo: 0, hi: 0, embed: false, more: false, theme: "", narrow: false };
+const big = v => Math.round(v).toLocaleString("en-US"), upper = s => s.charAt(0).toUpperCase() + s.slice(1), pct = v => (v > 0 && v < 0.005 ? "less than 1%" : v < 1 && v > 0.995 ? "over 99%" : Math.round(100 * v) + "%"), pc1 = v => (100 * v).toFixed(1) + "%";
+const pcs = v => (v > 0 && v < 0.005 ? "<1%" : v < 1 && v > 0.995 ? ">99%" : Math.round(100 * v) + "%"), looksOf = v => big(v) + (Math.round(v) === 1 ? " look" : " looks");
+const plural = (n, word_, many) => big(n) + " " + (n === 1 ? word_ : many || word_ + "s"), times = v => (v < 9.95 ? v.toFixed(1) : big(v)), minus = (v, k) => (v < 0 ? "−" : "") + Math.abs(v).toFixed(k);
+const NAMES = ["Middle", "Edge", "Amount", "Islands", "Two ways"], PARTS = [5, 8, 15], DOTS = "…";
+const ASKS = least => ["Is the middle mown, for a picnic table?", "Is the gate the only opening in the edge?", "Are at least " + least + " squares mown?", "Can you walk to every mown square?", "Do two separate ways lead to the chest?"];
+const PRESETS = ["dearest first", "cheapest first", "strictest first", "by the formula", "best of 120", "worst of 120", "your own"];
+const orderBy = (i, A, R, own) => [() => byCost(A).reverse(), () => byCost(A), () => byShare(A), () => byRank(A.share, A.mean), () => R[0].o, () => R[119].o, () => [...own].map(Number)][i]();
+const DEAR = o => Math.min(o.indexOf(ISLES), o.indexOf(WAYS)), early = (o, t) => o.indexOf(t) < DEAR(o);      // does this test come before both tests that walk through the field?
+const inWords = o => o.map(t => NAMES[t]).join(", ");
+const avgOf = R => sum(R.map(r => r.v)) / R.length;
+// The two ways to save, for one farm: everything that step 10 shows
+function worth(h, P, k) {
+  const A = askedOf(h, P.mix, P.n, P.least, 0), B = A && askedOf(h, P.mix, P.n, P.least, k); if (!A || !B) return undefined; const key = [h, P.mix, P.n, P.least].join("|"), R = rankedOf(key, A, false), Q = R && rankedOf(key, A, true), U = Q && rankedOf(key + "|" + k, B, true); if (!U) return undefined;
+  return { kept: A.kept.length, make: A.make, v: [R[119].v, avgOf(R), bill(A, byShare(A)), bill(A, byCost(A)), bill(A, byRank(A.share, A.mean)), R[0].v, Q[0].v, U[0].v + table(k).cost / P.n], avgNote: avgOf(Q) };
+}
+function derive(P) {
+  const h = hash(P.seed), s = P.step, D = { s, P, h }; clock.missing = 0; const key = [h, P.mix, P.n, P.least].join("|"), A = D.A = askedOf(h, P.mix, P.n, P.least, 0) || asked(farm(h, P.mix, P.n), P.least, 0), R = D.R = rankedOf(key, A, false) || ranked(A, false);
+  D.i = clamp(P.field, 1, P.n) - 1; D.mean = avgOf(R); D.rule = byRank(A.share, A.mean); D.ruleBill = bill(A, D.rule);
+  if (s === S_.ONE) { D.ok = ALL.map(t => A.pass[D.i] >> t & 1); D.costs = ALL.map(t => A.cost[t][D.i]); D.passed = sum(D.ok); }
+  if (s === S_.BAD || s === S_.GOOD) {
+    const a = orderBy(P.bad, A, R, P.own), b = orderBy(P.good, A, R, P.own); D.order = s === S_.BAD ? a : b; D.other = a; D.rows = course(A, D.order); D.bill = bill(A, D.order); D.was = bill(A, a);
+    D.top = Math.max(...R.map(r => sum(course(A, r.o).map(q => (q.in ? q.looks / q.in : 0))))); D.run = runOf(key, A, D.order, false) || run(A, D.order, false); D.runWas = runOf(key, A, a, false) || run(A, a, false);
+    D.differ = 0; for (let i = 0; i < A.n; i++) if ((D.run.stop[i] < 0) !== (D.runWas.stop[i] < 0)) D.differ++; D.moved = 0; for (let i = 0; i < A.n; i++) if (D.run.stop[i] !== D.runWas.stop[i]) D.moved++;
+  }
+  if (s === S_.EVERY || s === S_.NOTE) {               // run all 120 orders for real, and compare which fields they keep
+    const share = s === S_.NOTE; D.ran = 0; D.wrong = 0; D.bills = 0; for (const o of ORDERS) { const r = runOf(key, A, o, share); if (!r) continue; D.ran++; if (!same(r.kept, A.kept)) D.wrong++; if (Math.abs(r.looks / A.n - bill(A, o, share)) > 1e-6) D.bills++; }
+  }
+  if (s === S_.EVERY) { D.pick = R[P.rank - 1]; D.rows = course(A, D.pick.o); // the cheap test whose place matters most: where the two groups of orders are farthest apart
+    D.key = [MID, OUT, AMOUNT].map(t => ({ t, v: avgOf(R.filter(r => !early(r.o, t))) / avgOf(R.filter(r => early(r.o, t))) })).sort((a, b) => b.v - a.v)[0].t; D.in = R.filter(r => early(r.o, D.key)); D.out = R.filter(r => !early(r.o, D.key)); }
+  if (s === S_.RULE) {
+    D.k = Math.min(SAMPLES[P.sample], P.n); D.g = guess(A, D.k); D.gBill = bill(A, D.g.order); D.miss = D.gBill / R[0].v - 1; D.place = R.findIndex(r => same(r.o, D.g.order)) + 1;
+    const missOf = (A_, R_, k) => bill(A_, guess(A_, Math.min(k, A_.n)).order) / R_[0].v - 1; D.sizes = SAMPLES.map(k => missOf(A, R, k));
+    D.dots = OTHERS.map(o => kept(["sizes", o, P.mix, P.n, P.least].join("|"), () => { const A_ = askedOf(hash(o), P.mix, P.n, P.least, 0) || asked(farm(hash(o), P.mix, P.n), P.least, 0), R_ = ranked(A_, false); return SAMPLES.map(k => missOf(A_, R_, k)); }));
+  }
+  if (s === S_.TIED) {
+    D.after = ALL.map(a => { const g = A.groups.filter(q => q.m >> a & 1), n = sum(g.map(q => q.n)); return ALL.map(b => (n ? sum(g.map(q => (q.m >> b & 1 ? q.n : 0))) / n : undefined)); });
+    D.curve = LEASTS.map(v => kept(["curve", h, P.mix, P.n, v].join("|"), () => { const B = askedOf(h, P.mix, P.n, v, 0) || asked(farm(h, P.mix, P.n), v, 0), R_ = ranked(B, false); return { rule: bill(B, byRank(B.share, B.mean)) / R_[0].v - 1, cheap: bill(B, byCost(B)) / R_[0].v - 1 }; }));
+    D.dots = OTHERS.map(o => kept(["tied", o, P.mix, P.n].join("|"), () => { const F = farmOf(hash(o), P.mix, P.n) || farm(hash(o), P.mix, P.n); return LEASTS.map(v => { const B = asked(F, v, 0), R_ = ranked(B, false); return bill(B, byRank(B.share, B.mean)) / R_[0].v - 1; }); }));
+    let most = null; for (const a of ALL) for (const b of ALL) if (a !== b && D.after[a][b] !== undefined) { const d = D.after[a][b] - A.share[b]; if (!most || Math.abs(d) > Math.abs(most.d)) most = { a, b, d }; } D.most = most; D.miss = D.ruleBill / R[0].v - 1;
+  }
+  if (s === S_.NOTE) {
+    const Q = D.Q = rankedOf(key, A, true) || ranked(A, true); D.walk = kept("walk|" + key, () => sum(A.f.map(f => count(() => fill(f))[1])) / A.n) || 0;
+    const m = l => sum([...l]) / l.length; D.alone = [ISLES, WAYS].map(t => m(A.alone[t])); D.again = [ISLES, WAYS].map(t => m(A.again[t])); D.meanNote = avgOf(Q); const o = [...D.R[0].o], bad = byCost(A).reverse();
+    D.lines = [["average of all 120", D.mean, D.meanNote], ["dearest first", bill(A, bad), bill(A, bad, true)], ["best order", R[0].v, bill(A, o, true)]]; D.best = Q[0]; D.both = (g => sum(g.slice(0, Math.max(0, 1 + Math.max(...[ISLES, WAYS].map(t => o.indexOf(t))))).slice(-1).map(r => r.in)))(course(A, o));
+  }
+  if (s === S_.TABLE) {
+    const k = PARTS[P.part], B = D.B = askedOf(h, P.mix, P.n, P.least, k) || asked(A.F, P.least, k), RB = D.RB = rankedOf(key + "|" + k, B, false) || ranked(B, false); D.k = k; D.old = A.mean[AMOUNT]; D.now = B.mean[AMOUNT]; D.price = table(k).cost; D.pays = Math.ceil(D.price / (D.old - D.now));
+    D.sizes = PARTS.map(q => { const C = askedOf(h, P.mix, P.n, P.least, q) || asked(A.F, P.least, q); return { k: q, price: table(q).cost, c: C.mean[AMOUNT] }; }); const r = course(A, R[0].o), at = r.find(q => q.t === AMOUNT); D.reach = at.in; D.part = at.looks / sum(r.map(q => q.looks));
+    { const o = R[0].o, need = o.slice(0, o.indexOf(AMOUNT)).reduce((m, q) => m | 1 << q, 0); let seen = 0; D.after = 0; for (let i = 0; i < A.n && !D.after; i++) if ((A.pass[i] & need) === need && ++seen === D.pays) D.after = i + 1; if (!D.after && D.reach) D.after = D.pays / D.reach * A.n; }
+    D.sameBill = bill(B, R[0].o); D.save = R[0].v - D.sameBill; D.wrong = 0; for (let i = 0; i < A.n; i++) if (A.pass[i] !== B.pass[i]) D.wrong++;
+  }
+  if (s === S_.WORTH) { const k = PARTS[P.part], id = o => ["worth", o, P.mix, P.n, P.least, k].join("|"); D.me = worth(h, P, k); if (!D.me) clock.missing++; D.all = OTHERS.map(o => { const v = kept(id(o), () => worth(hash(o), P, k) || null); if (v === null) { store.delete(id(o)); clock.missing++; return undefined; } return v; }); }
+  D.missing = clock.missing; return D;
+}
+
+// ---------------------------------------------------------------------------
+// The picture of each step
+// ---------------------------------------------------------------------------
+const farmName = P => "farm “" + (P.seed.length > 16 ? P.seed.slice(0, 15) + DOTS : P.seed) + "”";
+const MARKS = pal => ({
+  gate: [(c, x, y) => gatePic(c, pal, x, y, 15), "gate"], chest: [(c, x, y) => chestPic(c, pal, x, y, 15), "chest, at the farthest square"], one: [(c, x, y) => line(c, [[x - 9, y], [x + 9, y]], pal.one, 3.6), "first way"], two: [(c, x, y) => line(c, [[x - 9, y], [x + 9, y]], pal.two, 3.6, [6, 4]), "second way"],
+  isle: [(c, x, y) => { box(c, x - 6, y - 6, 12, 12, pal.island); line(c, [[x - 4, y + 4], [x + 4, y - 4]], pal.red, 1.5); }, "can’t be reached"], hole: [(c, x, y) => { disc(c, x, y, 7, pal.bg, pal.red, 1.6); cross(c, x, y, 3, pal.red, 1.8); }, "opening"], table: [(c, x, y) => tablePic(c, pal, x, y, 15), "picnic table"], noTable: [(c, x, y) => { disc(c, x, y, 8, pal.bg, pal.red, 1.6); tablePic(c, pal, x, y, 11); }, "no room for it"],
+  keep: [(c, x, y) => { box(c, x - 7, y - 6, 14, 12, pal.keepPath, pal.ink, 1.4); box(c, x - 4, y - 4, 4, 8, pal.keep); box(c, x + 2, y - 4, 3, 8, pal.keep); }, "kept"], stop: [(c, x, y) => { for (const t of ALL) box(c, x - 10 + 4 * t, y - 6, 4, 12, pal.test[t]); }, "stopped by the test of this colour", 26],
+});
+const meter = (ctx, pal, v, x, y, w, h, col) => { box(ctx, x, y - h / 2, w, h, pal.quiet, null, 0, 2); box(ctx, x, y - h / 2, Math.max(v > 0 ? 1.5 : 0, v * w), h, col, null, 0, 2); };
+// The bill as an area: the width of a block is the number of fields that arrive, its height is what the test costs for one of them
+function blocks(rows, n, x, y, w, h, top) { let b = y; return rows.map(r => { const hh = r.in ? Math.max(3, r.looks / r.in / top * h) : 0, q = { r, x, y: b, w: r.in / n * w, h: hh }; b += hh + (hh ? 1 : 0); return q; }); }
+function billScene(ctx, pal, D, w) {                   // 3 and 4: one order, its bill as an area, and where every field stops
+  const { P, A, s } = D, good = s === S_.GOOD, m = MARKS(pal), name = PRESETS[P[good ? "good" : "bad"]];
+  frameTitle(ctx, pal, upper(name) + ": " + big(D.bill) + " looks for a field", phone ? "" : good ? "before: " + big(D.was) : big(D.bill * A.n) + " for all " + big(A.n), w);
+  const cx = 10, cy = 26, cw = phone ? 352 : 420, ch = phone ? 172 : 206, B = blocks(D.rows, A.n, cx, cy, cw, ch, D.top), lx = phone ? 10 : 474, right = phone ? 362 : 690, lh = phone ? 22 : 41, ly = phone ? cy + ch + 21 : cy + 9;
+  box(ctx, cx, cy, cw, ch + 5, pal.quiet, null, 0, 3);
+  B.forEach((b, i) => { const c = pal.test[b.r.t]; box(ctx, b.x, b.y, b.w, b.h, c); if (b.h > 15 && b.w > 14) T(ctx, String(i + 1), b.x + 7, b.y + Math.min(b.h / 2, 12), { size: 12, bold: true, color: pal.on, align: "center" }); });
+  if (good) { const O = blocks(course(A, D.other), A.n, cx, cy, cw, ch, D.top), l = [[cx, cy]]; for (const b of O) if (b.h) l.push([b.x + b.w, b.y], [b.x + b.w, b.y + b.h]); l.push([cx, l[l.length - 1][1]]); line(ctx, l, pal.ghost, 1.6, [5, 3]); }
+  if (!phone) B.forEach((b, i) => { if (b.h) line(ctx, [[b.x + b.w + 2, b.y + b.h / 2], [cx + cw + 6, b.y + b.h / 2], [lx - 18, ly + i * lh], [lx - 14, ly + i * lh]], b.r.in < A.n && b.w < cw - 4 ? pal.muted : pal.muted, 0.9); });
+  D.rows.forEach((r, i) => {
+    const y = ly + i * lh, all_ = sum(D.rows.map(q => q.looks)) || 1; T(ctx, String(i + 1), lx - (phone ? 0 : 6), y, { size: 12, color: pal.muted, align: phone ? "left" : "center" });
+    say(ctx, pal, r.t, lx + (phone ? 13 : 5), y, phone ? { s: 15, size: 12 } : {}); T(ctx, phone ? big(r.looks) : looksOf(r.looks), right, y, { size: 12, color: pal.ink, align: "right" });
+    const words_ = r.in ? big(r.in) + " arrive, " + big(r.out) + " go on" : "no field gets here"; if (phone) small(ctx, pal, r.in ? big(r.in) + " → " + big(r.out) : "nobody", 206, y, { align: "center" }); else { small(ctx, pal, words_, lx + 28, y + 15.5); small(ctx, pal, pcs(r.looks / all_), right, y + 15.5, { align: "right" }); }
+    if (i) hits.push({ x: lx - 10, y: y - lh / 2 + (phone ? 0 : 6), w: right - lx + 14, h: lh, go: () => { const o = [...D.order]; [o[i - 1], o[i]] = [o[i], o[i - 1]]; own(good ? "good" : "bad", o); } });
+  });
+  const y1 = phone ? ly + 5 * lh + 2 : cy + ch + 20; if (!phone) small(ctx, pal, "Width: fields that arrive. Height: looks for one of them. So the area is the bill." + (good ? " Dashed: the order before." : ""), 10, y1);
+  const cols = phone ? 20 : 40, rows = phone ? 10 : 10, n = Math.min(A.n, cols * rows), y2 = y1 + (phone ? 0 : 20); head(ctx, pal, n < A.n ? "The first " + n + " of the " + big(A.n) + " fields" : "All " + A.n + " fields", 10, y2); small(ctx, pal, good ? (phone ? (D.differ ? D.differ + " differ" : "the same " + A.kept.length + " kept") : plural(A.kept.length, "field") + " kept, " + (D.differ ? D.differ + " differ" : "the same as before")) : big(A.kept.length) + (phone ? " kept" : " kept in the end"), right, y2, { align: "right" });
+  wall(ctx, pal, A, 10, y2 + 11, cols, rows, i => (D.run.stop[i] < 0 ? natural(pal) : [pal.test[D.run.stop[i]], pal.offPath]));
+  keyRow(ctx, pal, [m.keep, m.stop], 10, y2 + 11 + rows * (H + 2) + 13, w - 20);
+}
+const SCENES = [
+  function oneScene(ctx, pal, D, w) {                  // 1: one field and its five answers
+    const { P, A, i } = D, m = MARKS(pal), k = phone ? 21 : 26, x = phone ? 28 : 10, y = 26; frameTitle(ctx, pal, "Field " + (i + 1) + " passes " + (D.passed === 5 ? "all five tests" : D.passed + " of 5 tests"), farmName(P), w);
+    const V = fieldPic(ctx, pal, A.f[i], x, y, k), top = Math.max(...D.costs, 700), x0 = phone ? 10 : 416, right = phone ? 362 : 690, y0 = phone ? 275 : 35, lh = phone ? 33 : 57.5, asks = ASKS(P.least);
+    ALL.forEach(t => {
+      const a = y0 + t * lh, ok = D.ok[t], txt = ok ? "yes" : "no", tw = wide(ctx, txt, 12.5, true); say(ctx, pal, t, x0, a); T(ctx, txt, right, a, { size: 12.5, bold: true, color: ok ? pal.good : pal.red, align: "right" }); if (ok) tick(ctx, right - tw - 11, a, 5, pal.good, 2.2); else cross(ctx, right - tw - 11, a, 4, pal.red, 2.2);
+      if (phone) { small(ctx, pal, looksOf(D.costs[t]), 300, a, { align: "right" }); small(ctx, pal, asks[t], x0 + 23, a + 15, { max: 330 }); }
+      else { small(ctx, pal, asks[t], x0 + 23, a + 16.5, { max: 252 }); const s_ = looksOf(D.costs[t]); meter(ctx, pal, D.costs[t] / top, x0 + 23, a + 33, 172, 9, pal.test[t]); T(ctx, s_, right, a + 33, { size: 12, color: pal.ink, align: "right" }); }
+    });
+    const cols = phone ? 7 : 12, step_ = phone ? 50.6 : 56.6, tw = phone ? 46 : 52, y1 = phone ? 441 : 326, z = tw / W, from = clamp(i - (cols >> 1), 0, Math.max(0, A.n - cols));
+    if (!phone) small(ctx, pal, "Tap a field:", 10, y1); const y2 = phone ? y1 : y1 + 10;
+    for (let c = 0; c < cols && from + c < A.n; c++) { const j = from + c, a = 10 + c * step_, q = ALL.filter(t => !(A.pass[j] >> t & 1)); ground(ctx, pal, A.f[j], a, y2, z); box(ctx, a, y2, W * z, H * z, null, j === i ? pal.ink : pal.line, j === i ? 2.4 : 1); if (!phone) small(ctx, pal, q.length ? 5 - q.length + " of 5" : "passes", a + tw / 2, y2 + H * z + 10, { align: "center", ...(q.length ? {} : { bold: true, color: pal.good }) }); hits.push({ x: a, y: y2, w: tw + 3, h: H * z + 14, go: () => set("field", j + 1) }); }
+    const its = [m.gate, [m.chest[0], phone ? "chest" : m.chest[1]], ...(V.ways.length ? [m.one] : []), ...(V.ways.length > 1 ? [m.two] : []), ...(D.ok[MID] ? [m.table] : [m.noTable]), ...(D.ok[OUT] ? [] : [m.hole]), ...(D.ok[ISLES] ? [] : [m.isle])]; keyRow(ctx, pal, its, 10, phone ? 488 : 410, w - 20);
+  },
+  function fiveScene(ctx, pal, D, w) {                 // 2: each test on its own, on all fields
+    const { P, A } = D, t0 = P.show, m = MARKS(pal), top = Math.max(...A.mean); frameTitle(ctx, pal, "Each test alone, on all " + big(A.n) + " fields", phone ? "" : farmName(P), w);
+    const c1 = phone ? 108 : 124, w1 = phone ? 74 : 190, c2 = phone ? 232 : 392, w2 = phone ? 84 : 226, lh = phone ? 26 : 34, y0 = phone ? 58 : 60; small(ctx, pal, "lets through", c1, 36); small(ctx, pal, phone ? "looks" : "looks for one field, on average", c2, 36);
+    ALL.forEach(t => { const y = y0 + t * lh; if (t === t0) box(ctx, 4, y - lh / 2 + 1, w - 8, lh - 2, pal.quiet, pal.muted, 1, 4); say(ctx, pal, t, 10, y); meter(ctx, pal, A.share[t], c1, y, w1, 11, pal.test[t]); T(ctx, pcs(A.share[t]), c1 + w1 + 7, y, { size: 12, color: pal.ink }); meter(ctx, pal, A.mean[t] / top, c2, y, w2, 11, pal.test[t]); T(ctx, A.mean[t] < 9.95 && A.mean[t] % 1 ? A.mean[t].toFixed(1) : big(A.mean[t]), c2 + w2 + 7, y, { size: 12, bold: true, color: pal.ink }); hits.push({ x: 0, y: y - lh / 2, w, h: lh, go: () => set("show", t) }); });
+    const cols = phone ? 20 : 40, rows = phone ? 20 : 10, n = Math.min(A.n, cols * rows), y1 = y0 + 5 * lh + (phone ? 4 : 10), yes = Math.round(A.share[t0] * A.n); head(ctx, pal, (phone ? NAMES[t0] : "“" + NAMES[t0] + "”") + " lets " + big(yes) + " of " + big(A.n) + " fields through", 10, y1); if (!phone || n < A.n) small(ctx, pal, n < A.n ? (phone ? n + " shown" : "the first " + n + " are shown") : "", phone ? 362 : 690, y1, { align: "right" });
+    wall(ctx, pal, A, 10, y1 + 13, cols, rows, i => (A.pass[i] >> t0 & 1 ? [pal.corn, pal.keepPath] : [pal.off, pal.offPath])); keyRow(ctx, pal, [[(c, x, y) => { box(c, x - 7, y - 6, 14, 12, pal.corn); box(c, x - 3, y - 6, 5, 12, pal.keepPath); }, "passes this test"], [(c, x, y) => { box(c, x - 7, y - 6, 14, 12, pal.off, pal.line, 1); box(c, x - 3, y - 6, 5, 12, pal.offPath); }, "fails it"]], 10, y1 + 13 + rows * (H + 2) + 14, w - 20);
+  },
+  billScene, billScene,
+  function everyScene(ctx, pal, D, w) {                // 5: all 120 orders
+    const { P, A, R } = D, x = 10, cw = phone ? 352 : 680, y = phone ? 42 : 40, h = phone ? 226 : 214, top = R[119].v * 1.02, p = cw / 120, Y = v => y + h - v / top * h; frameTitle(ctx, pal, "All 120 orders, from cheap to dear", phone ? "" : "looks for a field, " + farmName(P), w);
+    small(ctx, pal, big(R[119].v), phone ? 362 : 690, y - 9, { align: "right" });
+    R.forEach((r, i) => { let b = y + h; const on = i === P.rank - 1; if (on) box(ctx, x + i * p - 2, Y(r.v) - 2, p + 4, y + h + 13 - Y(r.v) + 2, pal.ink); for (const q of course(A, r.o)) { const k = q.looks / A.n / top * h; b -= k; box(ctx, x + i * p, b, Math.max(1, p - (phone ? 0.4 : 1)), k, pal.test[q.t]); } if (on) { const c = x + (i + 0.5) * p; ctx.save(); ctx.beginPath(); ctx.moveTo(c - 5, b - 12); ctx.lineTo(c + 5, b - 12); ctx.lineTo(c, b - 4); ctx.closePath(); ctx.fillStyle = pal.ink; ctx.fill(); ctx.restore(); } if (early(r.o, D.key)) disc(ctx, x + (i + 0.5) * p, y + h + 7, phone ? 1.3 : 2, on ? pal.bg : pal.ink); });
+    const my = Y(D.mean), s_ = "average " + big(D.mean); line(ctx, [[x, my], [x + cw, my]], pal.ink, 1.2, [5, 4]); small(ctx, pal, s_, x + 4, my - 10, { color: pal.ink });
+    const y1 = y + h + (phone ? 24 : 25), r = D.pick, span = l => (l.length ? big(l[0].v) + " to " + big(l[l.length - 1].v) : "–"); hits.push({ x, y, w: cw, h: h + 12, go: q => set("rank", clamp(Math.floor((q[0] - x) / p) + 1, 1, 120)) });
+    disc(ctx, x + 4, y1, 2.4, pal.ink); small(ctx, pal, NAMES[D.key] + " before both dear tests: " + D.in.length + " orders, " + span(D.in), x + 13, y1, { color: pal.ink, max: cw - 14 }); small(ctx, pal, "No dot: the other " + D.out.length + " orders, " + span(D.out), x + 13, y1 + 16, { color: pal.ink, max: cw - 14 });
+    const y2 = y1 + (phone ? 42 : 40); head(ctx, pal, "Order " + P.rank + " of 120: " + big(r.v) + " looks for a field", x, y2);
+    if (phone) D.rows.forEach((q, i) => { const a = y2 + 22 + i * 21; T(ctx, String(i + 1), x, a, { size: 12, color: pal.muted }); say(ctx, pal, q.t, x + 13, a, { s: 15, size: 12 }); small(ctx, pal, q.in ? big(q.in) + " arrive" : "nobody", 232, a, { align: "right" }); T(ctx, big(q.looks / A.n), 362, a, { size: 12, color: pal.ink, align: "right" }); });
+    else D.rows.forEach((q, i) => { const a = x + i * 137; if (i) { line(ctx, [[a - 14, y2 + 23], [a - 7, y2 + 23]], pal.muted, 1.4); line(ctx, [[a - 10, y2 + 20], [a - 7, y2 + 23], [a - 10, y2 + 26]], pal.muted, 1.4); } say(ctx, pal, q.t, a, y2 + 23); small(ctx, pal, q.in ? big(q.in) + " arrive" : "nobody arrives", a, y2 + 41); small(ctx, pal, looksOf(q.looks / A.n), a, y2 + 56, { color: pal.ink }); });
+    const y3 = phone ? 516 : 422, done = D.ran * A.n; small(ctx, pal, (D.ran < 120 ? "Running them: " + D.ran + " of 120. " : phone ? "All really run. " : "All 120 were really run on the " + big(A.n) + " fields. ") + big(done) + " answers, " + (D.wrong ? D.wrong + " lists differ" : "the same " + A.kept.length + " kept") + ".", x, y3, { color: pal.good, max: cw });
+  },
+  function ruleScene(ctx, pal, D, w) {                 // 6: the formula, and what its order costs
+    const { P, A, R, g, k } = D; frameTitle(ctx, pal, "Measured on the first " + k + " fields only", phone ? "" : farmName(P), w);
+    const c = phone ? [10, 178, 226, 362] : [10, 186, 250, 420], lh = phone ? 24 : 27, y0 = phone ? 60 : 62; small(ctx, pal, "order", c[0], 38); small(ctx, pal, "share", c[1], 38, { align: "right" }); small(ctx, pal, phone ? "looks" : "looks", c[2], 38, { align: "right" }); small(ctx, pal, "(share − 1) ÷ looks", c[3], 38, { align: "right" });
+    g.order.forEach((t, i) => { const y = y0 + i * lh, v = rankOf(g.s[t], g.c[t]); T(ctx, String(i + 1), c[0], y, { size: 12, color: pal.muted }); say(ctx, pal, t, c[0] + 14, y); T(ctx, g.s[t].toFixed(2), c[1], y, { size: 12, color: pal.ink, align: "right" }); T(ctx, big(g.c[t]), c[2], y, { size: 12, color: pal.ink, align: "right" }); T(ctx, v === 0 ? "0" : minus(v, 5), c[3], y, { size: 12, bold: true, color: pal.ink, align: "right" }); });
+    const list = [["this order", D.gBill, 1], ["best of 120", R[0].v], ["cheapest first", bill(A, byCost(A))], ["strictest first", bill(A, byShare(A))], ["average of 120", D.mean], ["dearest first", bill(A, byCost(A).reverse())]], x = phone ? 10 : 456, x1 = x + (phone ? 108 : 92), y1 = phone ? 192 : 38, W_ = phone ? 200 : 100, top = Math.max(...list.map(l => l[1])), dy = phone ? 18 : 24; small(ctx, pal, phone ? "looks for a field, all " + big(A.n) + " fields" : "looks for a field, on all " + big(A.n), x, y1);
+    list.forEach(([s, v, me], i) => { const y = y1 + (phone ? 20 : 24) + i * dy; small(ctx, pal, s, x, y, { color: pal.ink, bold: !!me }); box(ctx, x1, y - 5.5, Math.max(2, v / top * W_), 11, me ? pal.accent : pal.bar, null, 0, 2); T(ctx, big(v), x1 + v / top * W_ + 6, y, { size: 12, bold: !!me, color: pal.ink }); });
+    // how much is lost by measuring few fields: this farm as bars, 20 other farms as dots
+    const y2 = phone ? 330 : 222, X = phone ? 34 : 40, cw = phone ? 328 : 650, h = phone ? 118 : 132, yb = y2 + 28 + h, cap_ = 0.3, p = cw / SAMPLES.length, Y = v => yb - Math.min(v, cap_ * 1.06) / (cap_ * 1.12) * h; head(ctx, pal, phone ? "Extra looks, by how many are measured" : "Extra looks over the best order, when only so many fields are measured", 10, y2);
+    for (const v of [0, 0.1, 0.2, 0.3]) { line(ctx, [[X, Y(v)], [X + cw, Y(v)]], v ? pal.line : pal.muted, 1); small(ctx, pal, Math.round(100 * v) + "%", X - 5, Y(v), { align: "right" }); }
+    const at = P.sample; SAMPLES.forEach((k_, i) => { const a = X + (i + 0.5) * p, v = D.sizes[i], bw = Math.min(26, p * 0.32); if (i === at) box(ctx, a - p / 2 + 2, y2 + 14, p - 4, h + 32, pal.quiet, null, 0, 4); if (i === at) for (const q of [0, 0.1, 0.2, 0.3]) line(ctx, [[a - p / 2 + 2, Y(q)], [a + p / 2 - 2, Y(q)]], q ? pal.line : pal.muted, 1);
+      box(ctx, a - p * 0.36, Math.min(Y(v), yb - 2), bw, Math.max(2, yb - Y(v)), pal.accent); D.dots.forEach((d, j) => { if (!d) return; const q = d[i], u = a + p * 0.02 + (j % 7) * p * 0.055; if (q > cap_ * 1.06) { const b = Y(9); line(ctx, [[u - 3, b + 3], [u, b - 2], [u + 3, b + 3]], pal.red, 1.8); } else disc(ctx, u, Y(q), phone ? 2 : 2.6, null, pal.ink, 1.1); }); small(ctx, pal, k_ + (phone ? "" : " fields"), a, yb + 12, { align: "center", bold: i === at, color: i === at ? pal.ink : pal.muted }); hits.push({ x: a - p / 2, y: y2 + 10, w: p, h: h + 34, go: () => set("sample", i) }); });
+    keyRow(ctx, pal, [[(c_, a, b) => box(c_, a - 6, b - 5, 12, 10, pal.accent), "this farm"], [(c_, a, b) => disc(c_, a, b, 3, null, pal.ink, 1.2), phone ? "20 other farms" : "each of 20 other farms"], [(c_, a, b) => line(c_, [[a - 4, b + 3], [a, b - 3], [a + 4, b + 3]], pal.red, 1.8), "more than 30%"]], 10, phone ? yb + 34 : yb + 34, w - 20);
+  },
+  function tiedScene(ctx, pal, D, w) {                 // 7: tests that depend on each other
+    const { P, A, R } = D, x = 10, lw = phone ? 86 : 90, cw = phone ? 53 : 53, ch = phone ? 26 : 31, y0 = phone ? 62 : 64; frameTitle(ctx, pal, "Share that a test lets through", "", w);
+    ALL.forEach((t, j) => { sign(ctx, pal, t, x + lw + (j + 0.5) * cw, 38, 18); });
+    [null, ...ALL].forEach((a, i) => { const y = y0 + i * ch; if (a === null) head(ctx, pal, "of all fields", x, y, { size: 12 }); else { small(ctx, pal, "after", x, y); sign(ctx, pal, a, x + (phone ? 47 : 46), y, 17); }
+      ALL.forEach((b, j) => { const v = a === null ? A.share[b] : D.after[a][b], u = x + lw + j * cw; if (a === b) { small(ctx, pal, "–", u + cw / 2, y, { align: "center" }); return; } const d = v === undefined ? 0 : v - A.share[b], big_ = Math.abs(d) >= 0.03, far = D.most && a === D.most.a && b === D.most.b; box(ctx, u + 1, y - ch / 2 + 1, cw - 2, ch - 2, a === null ? pal.quiet : null, far ? pal.ink : pal.line, far ? 2 : 1, 3); T(ctx, v === undefined ? "–" : Math.round(100 * v) + "%", u + cw / 2 - (a === null ? 0 : 7), y, { size: 12, bold: big_, color: pal.ink, align: "center" }); if (big_ && a !== null) { const up = d > 0 ? -1 : 1, q = u + cw - 9, c = d > 0 ? pal.good : pal.red; line(ctx, [[q, y - 4.5 * up], [q, y + 4.5 * up]], c, 1.7); line(ctx, [[q - 3, y + 1.5 * up], [q, y + 4.8 * up], [q + 3, y + 1.5 * up]], c, 1.7); } }); });
+    const y1 = y0 + 5.5 * ch + 13; keyRow(ctx, pal, [[(c, a, b) => { line(c, [[a, b + 4], [a, b - 4]], pal.good, 1.7); line(c, [[a - 3, b - 1], [a, b - 4.5], [a + 3, b - 1]], pal.good, 1.7); }, "at least 3 points more", 16], [(c, a, b) => { line(c, [[a, b - 4], [a, b + 4]], pal.red, 1.7); line(c, [[a - 3, b + 1], [a, b + 4.5], [a + 3, b + 1]], pal.red, 1.7); }, "or fewer", 16]], x, y1, phone ? 352 : 340);
+    const X = phone ? 40 : 422, W_ = phone ? 320 : 268, y2 = phone ? y1 + 24 : 38, h = phone ? 140 : 160, yb = y2 + 20 + h, others_ = D.dots.filter(Boolean), vals = D.curve.filter(Boolean).flatMap(c => [c.rule, c.cheap]).concat(others_.flat()), top = Math.max(0.05, ...vals) * 1.1, Y = v => yb - v / top * h, p = W_ / 13; head(ctx, pal, "Extra looks, by how much must be mown", phone ? 10 : 388, phone ? y2 : 12);
+    const g = top > 0.2 ? 0.1 : top > 0.08 ? 0.05 : 0.02; for (let v = 0; v <= top; v += g) { line(ctx, [[X, Y(v)], [X + W_, Y(v)]], v ? pal.line : pal.muted, 1); small(ctx, pal, Math.round(100 * v) + "%", X - 5, Y(v), { align: "right" }); }
+    D.curve.forEach((c, i) => { const a = X + (i + 0.5) * p, on = LEASTS[i] === P.least; if (on) { box(ctx, a - p / 2 + 0.5, y2 + 12, p - 1, h + 26, pal.quiet, null, 0, 3); line(ctx, [[a - p / 2 + 0.5, yb], [a + p / 2 - 0.5, yb]], pal.muted, 1); } if (c) { box(ctx, a - p * 0.32, Y(c.cheap), p * 0.64, yb - Y(c.cheap), null, pal.ghost, 1.3); box(ctx, a - p * 0.32, Y(c.rule), p * 0.64, Math.max(c.rule > 0 ? 1.5 : 0, yb - Y(c.rule)), pal.accent); } others_.forEach((d, j) => { if (d[i] >= 0.0005) disc(ctx, a + ((j * 7) % 5 - 2) * p * 0.1, Y(d[i]), phone ? 1.8 : 2.2, pal.bg, pal.ink, 1); }); if (on || i % 2 === 0) small(ctx, pal, String(LEASTS[i]), a, yb + 11, { align: "center", bold: on, color: on ? pal.ink : pal.muted }); hits.push({ x: a - p / 2, y: y2, w: p, h: h + 36, go: () => set("least", LEASTS[i]) }); });
+    const y3 = yb + (phone ? 29 : 30); keyRow(ctx, pal, [[(c, a, b) => box(c, a - 6, b - 5, 12, 10, pal.accent), "by the formula"], [(c, a, b) => box(c, a - 6, b - 5, 12, 10, null, pal.ghost, 1.3), "cheapest first"], [(c, a, b) => disc(c, a, b, 3, pal.bg, pal.ink, 1.2), phone ? "20 other farms" : "20 other farms, formula"]], phone ? 10 : 388, y3, phone ? 352 : 302);
+    const y4 = phone ? y3 + 26 : 310, l = [["By the formula", D.rule, D.ruleBill], ["Best of 120", R[0].o, R[0].v]]; head(ctx, pal, (phone ? "At least " + P.least + ": " : "Here, with at least " + P.least + " squares: ") + (D.miss < 0.0005 ? "the formula is as good as the best" : "the formula costs " + pc1(D.miss) + " extra"), 10, y4, { max: w - 20 });
+    l.forEach(([s, o, v], i) => { const y = y4 + (phone ? 21 : 27) + i * (phone ? 22 : 29); small(ctx, pal, s, 10, y, { color: pal.ink }); chips(ctx, pal, o, phone ? 112 : 112, y, !phone); T(ctx, v.toFixed(1) + (phone ? "" : " looks"), phone ? 362 : 690, y, { size: 12, bold: true, color: pal.ink, align: "right" }); });
+    if (!phone) para(ctx, pal, "Outlined: the largest change. " + changeText(D), 10, y4 + 87, 680, { size: 12, color: pal.muted });
+  },
+  function noteScene(ctx, pal, D, w) {                 // 8: one walk, used by two tests
+    const { P, A } = D, k = phone ? 9 : 13, x = 10, y = 30, f = A.f[D.i], V = waysOf(f), far = V.dist ? Math.max(...V.dist) : 1; frameTitle(ctx, pal, "One walk through the field serves two tests", phone ? "" : "field " + (D.i + 1), w); ground(ctx, pal, f, x, y, k);
+    if (V.dist) V.dist.forEach((d, q) => { if (d >= 0) { const a = x + q % W * k, b = y + (q / W | 0) * k; ctx.save(); ctx.globalAlpha = 0.18 + 0.72 * d / Math.max(1, far); box(ctx, a, b, k, k, pal.accent); ctx.restore(); } }); chestPic(ctx, pal, x + (V.F.chest % W + 0.5) * k, y + ((V.F.chest / W | 0) + 0.5) * k, k * 1.3); gatePic(ctx, pal, x + 7.5 * k, y + 10.5 * k, k * 1.1);
+    const fx = x + W * k, fy = y + H * k; if (!phone) { small(ctx, pal, "The bluer, the farther from the gate.", x, fy + 13); small(ctx, pal, "The walk alone: " + big(D.walk) + " looks on average", x, fy + 29, { color: pal.ink }); }
+    const X = phone ? 160 : 262, right = phone ? 362 : 690, bw = phone ? 122 : 300, top = Math.max(...D.alone, ...D.again), lh = phone ? 52 : 74; [ISLES, WAYS].forEach((t, i) => { const a = y + (phone ? 8 : 12) + i * lh; line(ctx, [[fx + 4, y + H * k / 2], [X - 8, a]], pal.muted, 1.2); say(ctx, pal, t, X, a); if (!phone) small(ctx, pal, t === ISLES ? "Is every mown square on the walk?" : "The chest: the farthest square of the walk", X + 94, a); [["alone", D.alone[i], pal.bar], [phone ? "after" : "after " + NAMES[t === ISLES ? WAYS : ISLES], D.again[i], pal.test[t]]].forEach(([s, v, c], j) => { const b = a + (phone ? 15 : 19) + j * (phone ? 14 : 18), u = X + (phone ? 34 : 92); small(ctx, pal, s, X, b, { color: pal.ink }); box(ctx, u, b - 5, v / top * bw, 10, c, null, 0, 2); T(ctx, big(v), u + v / top * bw + 6, b, { size: 12, bold: true, color: pal.ink }); }); });
+    if (phone) { para(ctx, pal, "Bluer: farther from the gate. The walk alone takes " + big(D.walk) + " looks on average.", 10, fy + 16, 352, { size: 12, color: pal.muted }); }
+    const y1 = phone ? 192 : 236, x1 = phone ? 10 : 158, W_ = phone ? 270 : 400, mx = Math.max(...D.lines.map(l => l[1])); head(ctx, pal, "Looks for a field, without the note and with it", 10, y1);
+    D.lines.forEach(([s, a, b], i) => { const Y = y1 + (phone ? 21 : 27) + i * (phone ? 52 : 46), Z = phone ? Y + 15 : Y - 3; small(ctx, pal, upper(s), 10, phone ? Y : Y + 4, { color: pal.ink, bold: true }); box(ctx, x1, Z - 6, a / mx * W_, 12, pal.bar, null, 0, 2); T(ctx, big(a), x1 + a / mx * W_ + 6, Z, { size: 12, color: pal.ink }); box(ctx, x1, Z + 8, b / mx * W_, 12, pal.accent, null, 0, 2); T(ctx, big(b), x1 + b / mx * W_ + 6, Z + 14, { size: 12, bold: true, color: pal.ink }); T(ctx, Math.abs(b / a - 1) < 0.005 ? "0%" : (b < a ? "−" : "+") + pct(Math.abs(1 - b / a)), right, phone ? Y : Y + 4, { size: 12.5, bold: true, color: pal.ink, align: "right" }); });
+    const y2 = phone ? 384 : 402; keyRow(ctx, pal, [[(c, a, b) => box(c, a - 6, b - 5, 12, 10, pal.bar), "each test walks for itself"], [(c, a, b) => box(c, a - 6, b - 5, 12, 10, pal.accent), "the walk is noted down for both"]], 10, y2 - (phone ? 10 : 12), w - 20);
+    const y3 = phone ? 416 : 414, words_ = (D.ran < 120 ? "Running all orders again: " + D.ran + " of 120. " : "All 120 orders run again with notes: ") + big(D.ran * A.n) + " answers, " + (D.wrong ? D.wrong + " lists differ." : "the same " + A.kept.length + " fields kept."); if (phone) { const e = para(ctx, pal, words_, 10, y3, 352, { size: 12, color: pal.good }); head(ctx, pal, "Best order with notes: " + big(D.best.v) + " looks", 10, e + 12); chips(ctx, pal, D.best.o, 10, e + 36, false); para(ctx, pal, D.best.o.every((t, i) => t === D.R[0].o[i]) ? "The same order as without them." : "Without notes another order was best.", 10, e + 62, 352, { size: 12, color: pal.muted }); } else small(ctx, pal, words_, 10, y3 + 6, { color: pal.good, max: 680 });
+  },
+  function tableScene(ctx, pal, D, w) {                // 9: a table that is made once
+    const { P, A, B, R, RB, k } = D, m = 1 << k; frameTitle(ctx, pal, (phone ? "“Amount”: " : "A table for “Amount”: ") + big(m) + " patterns of " + k + " squares", "", w);
+    // a row of the field, cut into parts, and the entry of the table
+    const f = A.f[D.i], row = [5, 3, 7, 1, 9].find(q => { let n = 0; for (let a = 0; a < W; a++) n += cell(f, a, q); return n > 5 && n < 13; }) || 5, z = phone ? 13 : 15, y0 = 40; let u = 10; small(ctx, pal, phone ? "row" : "one row", 10, y0); u += phone ? 28 : 52; const x0 = u; let total = 0;
+    for (let a = 0; a < W; a += k) { const l = Math.min(k, W - a); let n = 0; for (let j = 0; j < l; j++) { const on = cell(f, a + j, row); n += on; box(ctx, u + j * z, y0 - z / 2, z, z, on ? pal.path : pal.corn, on ? pal.pathInk : pal.cornInk, 0.8); } total += n; T(ctx, String(n), u + l * z / 2, y0 + z / 2 + 10, { size: 12, bold: true, color: pal.ink, align: "center" }); box(ctx, u - 0.5, y0 - z / 2 - 0.5, l * z + 1, z + 1, null, pal.ink, 1.6); u += l * z + 7; }
+    if (phone) small(ctx, pal, "= " + total + " mown", u + 2, y0, { color: pal.ink }); else { small(ctx, pal, "Without a table: a look for each square.", u + 12, y0 - 6, { color: pal.ink, max: 680 - u }); small(ctx, pal, "With it: two for each part, " + total + " mown in this row.", u + 12, y0 + 11, { max: 680 - u }); }
+    const y1 = phone ? 82 : 84, X = 46, cw = phone ? 312 : 350, h = phone ? 166 : 226, yt = y1 + 16, yb = yt + h, top = Math.max(D.old * 1.75, 60), LX = v => X + Math.log10(v) / 5 * cw, Y = v => yb - Math.min(v, top) / top * h; head(ctx, pal, "Looks each time that “Amount” is asked", 10, y1); const g = top > 160 ? 50 : 20; for (let v = 0; v <= top; v += g) { line(ctx, [[X, Y(v)], [X + cw, Y(v)]], v ? pal.line : pal.muted, 1); small(ctx, pal, String(v), X - 6, Y(v), { align: "right" }); }
+    for (let e = 0; e <= 5; e++) { line(ctx, [[LX(10 ** e), yb], [LX(10 ** e), yb + 4]], pal.muted, 1); if (e < 5) small(ctx, pal, big(10 ** e), LX(10 ** e), yb + 12, { align: "center" }); } small(ctx, pal, "times that it is asked", X + cw, yb + 28, { align: "right" });
+    line(ctx, [[X, Y(D.old)], [X + cw, Y(D.old)]], pal.ink, 1.8, [6, 4]); D.sizes.forEach(q => { const on = q.k === k, l = []; for (let e = 0; e <= 5.001; e += 0.02) { const v = q.price / 10 ** e + q.c; if (v <= top) l.push([LX(10 ** e), Y(v)]); } line(ctx, l, on ? pal.test[AMOUNT] : pal.bar, on ? 3 : 1.4); });
+    const pay = D.pays; if (pay >= 1 && pay <= 1e5) { disc(ctx, LX(pay), Y(D.old), 5, pal.bg, pal.test[AMOUNT], 2.4); }
+    const ky = yb + (phone ? 44 : 46), e1 = keyRow(ctx, pal, [[(c, a, b) => line(c, [[a - 8, b], [a + 8, b]], pal.ink, 1.8, [5, 3]), "without a table"], [(c, a, b) => line(c, [[a - 8, b], [a + 8, b]], pal.test[AMOUNT], 3), "with it, its making included"], [(c, a, b) => line(c, [[a - 8, b], [a + 8, b]], pal.bar, 1.4), "other sizes"]], 10, ky, phone ? 352 : 390);
+    const x2 = phone ? 10 : 424, y2 = phone ? e1 + 24 : y1, right = phone ? 362 : 690; head(ctx, pal, "The whole bill, looks for a field", x2, y2); const lines_ = [["best order, no table", R[0].o, R[0].v], ["the same order, with it", R[0].o, D.sameBill], ["best order with it", RB[0].o, RB[0].v]], mx = Math.max(...lines_.map(l => l[2]));
+    lines_.forEach(([s, o, v], i) => { const y = y2 + 20 + i * (phone ? 40 : 66); small(ctx, pal, upper(s), x2, y, { color: pal.ink }); T(ctx, big(v), right, y, { size: 12, bold: true, color: pal.ink, align: "right" }); if (!phone) { box(ctx, x2, y + 10, v / mx * 266, 9, i ? pal.accent : pal.bar, null, 0, 2); chips(ctx, pal, o, x2, y + 31, false); } else chips(ctx, pal, o, x2, y + 18, false); });
+    const y3 = phone ? 0 : y2 + 232; if (!phone) para(ctx, pal, "In the best order without a table, " + big(D.reach) + " of " + big(A.n) + " fields reach “Amount”: " + pct(D.part) + " of the bill. So the table has paid after about " + about(D.after) + " fields.", x2, y3, 266, { size: 12, color: pal.muted });
+    small(ctx, pal, "Same answers with and without the table: " + (D.wrong ? D.wrong + " fields differ" : big(A.n) + " of " + big(A.n) + " fields") + ".", 10, phone ? 516 : 422, { color: pal.good, max: w - 20 });
+  },
+  function worthScene(ctx, pal, D, w) {                // 10: what every idea is worth, on this farm and on 20 others
+    const { P, me } = D; frameTitle(ctx, pal, "Looks for a field: this farm and 20 others", phone ? "" : P.n + " fields on each", w); if (!me) return;
+    const names = ["Worst of 120", "Average of 120", "Strictest first", "Cheapest first", "By the formula", "Best of 120", "Best, one walk", phone ? "… and table" : "… and a table"], all_ = D.all.filter(Boolean), top = Math.max(...me.v, ...all_.flatMap(q => q.v)), x = phone ? 104 : 122, W_ = phone ? 206 : 500, y0 = phone ? 42 : 40, lh = phone ? 48 : 36, X = v => x + v / top * W_, right = phone ? 362 : 690;
+    names.forEach((s, i) => { const y = y0 + i * lh, v = me.v[i]; small(ctx, pal, s, 10, y, { color: pal.ink, bold: i === 4 }); box(ctx, x, y - 9, W_, 18, pal.quiet, null, 0, 2); box(ctx, x, y - 9, v / top * W_, 18, i < 3 ? pal.bar : pal.accent, null, 0, 2); all_.forEach((q, j) => disc(ctx, X(q.v[i]), y + ((j * 7) % 5 - 2) * 2.6, phone ? 1.8 : 2.2, pal.bg, pal.ink, 1)); T(ctx, big(v), right, y, { size: 12.5, bold: true, color: pal.ink, align: "right" }); });
+    const y = y0 + 8 * lh + (phone ? 2 : 6); line(ctx, [[10, y - lh / 2 - 1], [right, y - lh / 2 - 1]], pal.line, 1); small(ctx, pal, "Making a field", 10, y, { color: pal.ink }); box(ctx, x, y - 9, W_, 18, pal.quiet, null, 0, 2); box(ctx, x, y - 9, me.make / top * W_, 18, pal.corn, null, 0, 2); T(ctx, big(me.make), right, y, { size: 12.5, bold: true, color: pal.ink, align: "right" });
+    const y1 = keyRow(ctx, pal, [[(c, a, b) => { box(c, a - 8, b - 6, 8, 12, pal.bar); box(c, a, b - 6, 8, 12, pal.accent); }, "this farm"], [(c, a, b) => disc(c, a, b, 3, pal.bg, pal.ink, 1.2), "another farm"], [(c, a, b) => box(c, a - 7, b - 6, 14, 12, pal.corn), "the same in every order"]], 10, y + (phone ? 28 : 30), w - 20);
+    const done = D.all.filter(Boolean).length; small(ctx, pal, done < 20 ? "Counting: " + done + " of 20 farms." : (phone ? "" : "From the average to the best of 120, “cheapest first” goes ") + (phone ? "Cheapest first goes " : "") + pct(wayTo(D)) + (phone ? " of the way to the best." : " of the way, on average over these 21 farms."), 10, y1 + (phone ? 26 : 24), { color: pal.ink, max: w - 20 });
+  },
+];
+const about = v => (v < 1 ? "–" : v < 100 ? big(v) : big(+v.toPrecision(2)));
+const wayTo = D => { const l = [D.me, ...D.all.filter(Boolean)]; return sum(l.map(q => (q.v[1] - q.v[3]) / (q.v[1] - q.v[5]))) / l.length; };
+const changeText = D => { const q = D.most, A = D.A; return !q || Math.abs(q.d) < 0.005 ? "No test changes what another lets through." : "“" + NAMES[q.b] + "” lets " + pct(A.share[q.b]) + " of all fields through, but " + pct(D.after[q.a][q.b]) + " of those that have passed “" + NAMES[q.a] + "”."; };
+function draw(canvas, P) {
+  const from = performance.now(), D = derive(P); phone = P.narrow; const [w, h] = phone ? PHONE : WIDE; sharp = Math.min(2, Math.max(1, Math.ceil(window.devicePixelRatio || 1)));
+  if (canvas.width !== w * sharp || canvas.height !== h * sharp) { canvas.width = w * sharp; canvas.height = h * sharp; } const ctx = canvas.getContext("2d"), pal = palette(); ctx.setTransform(sharp, 0, 0, sharp, 0, 0); ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, w, h); hits = []; SCENES[P.step](ctx, pal, D, w, h); return { D, ms: performance.now() - from };
+}
+// ---------------------------------------------------------------------------
+// The steps: short name, title, text, caption. Every number comes from the state that the picture shows.
+// ---------------------------------------------------------------------------
+const listed = l => (l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]);
+const keptWords = A => (A.kept.length ? plural(A.kept.length, "field") : "no field"), quote = t => "“" + NAMES[t] + "”";
+const lets = v => (v === 0 ? "nothing" : pct(v)), more = v => (v < 0.0005 ? "is as cheap as the best" : "costs " + pc1(v) + " more than the best");
+const byWord = P => ["the dearest test first", "the cheapest test first", "the strictest test first", "the order of the formula", "the best of all 120 orders", "the worst of all 120 orders", "your own order"][P];
+const STEPS = [
+  ["One field", D => "Five questions about one field",
+    D => "For a treasure hunt a program lets four mowers drive through a maize field at random, and then asks five questions about the result. " + (D.passed === 5 ? "This field passes all five" : D.passed === 0 ? "This field fails all five" : "This field fails " + listed(ALL.filter(t => !D.ok[t]).map(quote))) + ". The chest lies on the square that is farthest from the gate. The bill counts looks, not seconds: one for every time that a test reads or writes a square of the field or a note of its own.",
+    D => { const c = D.costs, a = Math.max(...c), t = c.indexOf(a); return "“Middle” needs one look, “" + NAMES[t] + "” " + big(a) + "."; }],
+  ["Five tests", D => { const A = D.A, m = byCost(A); return "The dearest test costs " + big(A.mean[m[4]]) + " times the cheapest"; },
+    D => { const A = D.A, q = byShare(A)[0], dear = q === ISLES || q === WAYS; return "Each test is run alone on all " + big(A.n) + " fields. The two that walk through the field cost most: " + big(A.mean[ISLES]) + " and " + big(A.mean[WAYS]) + " looks on average, against " + big(A.mean[OUT]) + " for the edge and " + big(A.mean[MID]) + " for the middle. The strictest is " + quote(q) + ", which lets " + lets(A.share[q]) + " through, " + (dear ? "but it is one of the two dear ones. So neither the price nor the strictness alone says which question should come first." : "and it is not one of the dear ones. So here a strict question is also a quick one."); },
+    D => quote(D.P.show) + " lets " + lets(D.A.share[D.P.show]) + " through and takes " + looksOf(D.A.mean[D.P.show]) + " on average."],
+  ["One order", D => upper(byWord(D.P.bad)) + ": " + big(D.bill) + " looks for a field",
+    D => { const r = D.rows, all_ = sum(r.map(q => q.looks)), a = r[0], k = D.A.kept.length; return "A field is thrown away at the first no, so only the first test sees every field. " + (D.P.bad === 0 ? "Somebody who begins with what matters most to the children may write the tests in this order. " : "") + quote(a.t) + " alone takes " + pct(a.looks / all_) + " of the bill, and looks through " + big(a.in) + " fields of which " + (k ? big(k) : "none") + " will be kept in the end. Tap a test in the list to move it one place earlier."; },
+    D => big(D.A.n) + " fields, " + big(D.bill * D.A.n) + " looks, " + keptWords(D.A) + " kept."],
+  ["Better order", D => (same(D.order, D.other) ? "The same order as in step 3" : D.bill < D.was ? "The same " + (D.A.kept.length ? plural(D.A.kept.length, "field") : "empty result") + " for " + big(D.bill) + " looks instead of " + big(D.was) : "Another order, and no better"),
+    D => { const r = D.rows, two = r.slice(0, 2), left = two[1].out, x = D.was / D.bill; return "Now " + byWord(D.P.good) + ". " + (D.bill < D.was ? "The bill is " + times(x) + " times smaller. " : D.bill > D.was ? "The bill is higher than in step 3. " : "") + "After " + quote(two[0].t) + " and " + quote(two[1].t) + " only " + big(left) + " of " + big(D.A.n) + " fields are left. We compared the answers for all " + big(D.A.n) + " fields: " + (D.differ ? D.differ + " differ" : "none differs, because a test says the same whenever it is asked") + ". " + (D.moved ? "What does change is the reason on record: " + big(D.moved) + " fields are now stopped by another test, so a tally of reasons says little about the fields." : ""); },
+    D => (D.differ ? D.differ + " answers differ." : big(D.A.n) + " answers compared, none differs: " + (D.A.kept.length === 0 ? "no field is kept in either order." : "the same " + (D.A.kept.length === 1 ? "field is" : big(D.A.kept.length) + " fields are") + " kept."))],
+  ["All 120", D => "All 120 orders: from " + big(D.R[0].v) + " to " + big(D.R[119].v) + " looks",
+    D => { const a = D.in, b = D.out, clear = a[a.length - 1].v < b[0].v; return "Five tests can stand in 120 orders. We ran them all: they keep the same fields, and the dearest order costs " + times(D.R[119].v / D.R[0].v) + " times the cheapest one. Much of that hangs on one question: does " + quote(D.key) + " come before both tests that walk through the field? The " + a.length + " orders in which it does cost " + big(a[0].v) + " to " + big(a[a.length - 1].v) + " looks, the others " + big(b[0].v) + " to " + big(b[b.length - 1].v) + (clear ? ", without any overlap" : "") + "."; },
+    D => "The best is " + inWords(D.R[0].o) + "."],
+  ["Formula", D => (D.place === 1 ? "The formula finds the best order after " + D.k + " fields" : D.miss < 0.0005 ? "The formula’s order is as cheap as the best" : "The formula’s order costs " + (D.miss < 0.01 ? "only " : "") + pc1(D.miss) + " more than the best"),
+    D => { const g = D.g, t = g.order[1], bad = D.dots.filter(Boolean).map(d => d[D.P.sample]), done = bad.length === OTHERS.length, far = Math.max(...bad), strict = bill(D.A, byShare(D.A)) / D.R[0].v; return "Nobody has to try all orders. Databases take the share that a test lets through, subtract 1, divide by the cost, and run the smallest result first (Hellerstein and Stonebraker, 1993). For " + quote(t) + " that is (" + g.s[t].toFixed(2) + " − 1) ÷ " + big(g.c[t]) + " = " + minus(rankOf(g.s[t], g.c[t]), 4) + ". Measured on " + D.k + " fields, the order is number " + D.place + " of 120" + (done ? "; on 20 other farms " + (far < 0.0005 ? "it is as cheap as their best" : "it costs at most " + pc1(far) + " more than their best") : "") + ". Here “cheapest first” " + more(bill(D.A, byCost(D.A)) / D.R[0].v - 1) + ", “strictest first” " + (strict < 1.095 ? more(strict - 1) : "costs " + times(strict) + " times as much") + "."; },
+    D => "Its order: " + inWords(D.g.order) + "."],
+  ["Depends", D => { const c = D.curve; if (!c.every(Boolean)) return "Tests that depend on each other"; const m = Math.max(...c.map(q => q.rule)); return m < 0.0005 ? "Dependent tests do the formula no harm here" : "Dependent tests cost the formula up to " + pc1(m) + " here"; },
+    D => { const c = D.curve; if (!c.every(Boolean) || !D.dots.every(Boolean)) return "The bills are still being counted."; const m = Math.max(...c.map(q => q.rule)), at = LEASTS[c.findIndex(q => q.rule === m)], good = c.filter(q => q.rule < 0.0005).length, far = Math.max(...D.dots.flat()); return "The formula assumes that a test lets through the same share wherever it stands. That isn’t so: fields with many paths tend to pass several tests at once. " + changeText(D) + " On this farm the formula’s order is as cheap as the best for " + good + " of 13 amounts" + (m < 0.0005 ? "" : ", and costs " + pc1(m) + " more at worst, with at least " + at + " squares") + "; on 20 other farms " + (far < 0.0005 ? "it is always as cheap." : "it costs " + pc1(far) + " more at worst."); },
+    D => (D.miss < 0.0005 ? "With at least " + D.P.least + " squares the formula’s order is as cheap as the best." : "With at least " + D.P.least + " squares the formula’s order costs " + pc1(D.miss) + " more than the best.")],
+  ["Share", D => { const [, , b] = D.lines, v = 1 - b[2] / b[1]; return v < 0.005 ? "One walk for two tests saves nothing in the best order" : "One walk for two tests saves " + pct(v) + " in the best order"; },
+    D => { const [m, , b] = D.lines, keep = same(D.best.o, D.R[0].o), v = 1 - b[2] / b[1], u = 1 - m[2] / m[1]; return "“Islands” and “Two ways” both begin with the same walk from the gate, about " + big(D.walk) + " looks. If the first of them notes it down, the other can use it. This saves " + pct(u) + " in the average order and " + (v < 0.005 ? "nothing" : pct(v)) + " in the best one" + (v < u ? ", because there few fields get as far as the second of the two" : "") + ". " + (keep ? "" : "With notes another order is best: " + inWords(D.best.o) + ". ") + "The note must be cleared for every new field, or a test answers for the field before."; },
+    D => "Without the note " + big(D.R[0].v) + " looks, with it " + big(D.lines[2][2]) + "; the kept fields are the same."],
+  ["Table", D => "A table pays after " + plural(D.pays, "question") + " and saves " + pc1(Math.max(0, D.save / D.R[0].v)) + " of the bill",
+    D => { const o = D.RB[0].o, moved = !same(o, D.R[0].o); return "What is the same for all fields can be worked out once: here, how many squares are mown in each of the " + big(1 << D.k) + " patterns of " + D.k + " squares. Making the table takes " + big(D.price) + " looks, and “Amount” then needs " + big(D.now) + " instead of " + big(D.old) + ". But in the best order " + (D.reach ? "only " + big(D.reach) + " of " + big(D.A.n) + " fields get as far as “Amount”" : "no field gets as far as “Amount”") + ", so the whole bill falls from " + big(D.R[0].v) + " to " + big(D.sameBill) + (moved ? ", or to " + big(D.RB[0].v) + " if the test moves forward" : "") + (D.reach ? ". It has paid after " + plural(D.pays, "question") + ", which takes about " + about(D.after) + " fields" : "") + ". Look first where the looks go, and then make a table for that."; },
+    D => "“Amount” takes " + pct(D.part) + " of the best order’s bill; in that order no table for it can save more."],
+  ["Worth it?", D => (D.me ? "From " + big(D.me.v[1]) + " looks in an average order to " + big(D.me.v[5]) + " in the best" : "What was it worth?"),
+    D => { if (!D.me || !D.all.every(Boolean)) return "The other farms are still being counted."; const v = D.me.v, m = D.me.make, w = wayTo(D); return (v[1] > 1.5 * v[5] ? "The order matters a lot here" : "The order matters little here") + (w > 0.995 ? ", and the simple rule “cheapest first” goes all the way from the average order to the best. " : (w > 0.8 ? ", but the simple rule does most of it: “cheapest first” goes " : ". “Cheapest first” goes ") + pct(w) + " of the way from the average order to the best, and the formula adds nearly all of the rest. ") + "“Strictest first” costs " + pct(v[2] / v[1]) + " of what an average order costs. " + (v[7] < v[5] ? "A shared walk and a table, its making included, bring the bill from " + big(v[5]) + " to " + big(v[7]) : "A shared walk brings the bill from " + big(v[5]) + " to " + big(v[6]) + ", but the making of so large a table lifts it to " + big(v[7])) + ". Making a field takes another " + big(m) + " looks, which no order can save" + (m > 0.5 * v[7] ? ": after all this it is " + pct(m / (m + v[7])) + " of the work, so the next step would be to make better fields." : "."); },
+    D => (D.me ? "Making a field takes " + big(D.me.make) + " looks in every order." : "")],
+];
+const N_STEPS = STEPS.length, titleOf = D => STEPS[D.s][1](D), captionOf = D => STEPS[D.s][3](D);
+// ---------------------------------------------------------------------------
+// Beside the picture: the legend, and the inside of each step
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag_, text, cls) { const e = document.createElement(tag_); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function renderSide(D) {
+  const box_ = $("side"), s = D.s, P = D.P, A = D.A, pal = palette(), m = MARKS(pal), p = x => box_.append(el("p", x));
+  box_.textContent = ""; box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend"), keep_ = labels; labels = null;
+  const item = (mark, text) => { const li = el("li"), c = el("canvas"); c.width = c.height = 48; c.style.width = c.style.height = "24px"; c.style.flex = "none"; const ctx = c.getContext("2d"); ctx.scale(2, 2); mark(ctx, 12, 12); if (text.length >= 14) li.className = "long-item"; li.append(c, el("span", text)); lg.append(li); };
+  const sq = (f, e) => (c, a, b) => box(c, a - 7, b - 6, 14, 12, f, e, 1.2, 1), asks = ASKS(P.least);
+  if (s === S_.ONE) { for (const k of ["gate", "chest", "one", "two", "isle"]) item(...m[k]); item(m.hole[0], "opening beside the gate"); item(m.table[0], "picnic table in the middle"); item(m.noTable[0], "the middle isn’t mown"); }
+  ALL.forEach(t => item((c, a, b) => sign(c, pal, t, a, b, 20), NAMES[t] + ": " + asks[t]));
+  if (s === S_.FIVE) { item(sq(pal.corn), "maize of a field that passes"); item(sq(pal.off, pal.line), "maize of a field that fails"); }
+  if (s === S_.BAD || s === S_.GOOD) { item(m.keep[0], "a field that is kept"); item(m.stop[0], "a field in the colour of the test that stops it"); if (s === S_.GOOD) item((c, a, b) => line(c, [[a - 10, b], [a + 10, b]], pal.ghost, 1.8, [5, 3]), "the outline of the bill in step 3"); }
+  if (s === S_.EVERY) { item((c, a, b) => disc(c, a, b, 2.6, pal.ink), NAMES[D.key] + " comes before Islands and Two ways"); item((c, a, b) => line(c, [[a - 10, b], [a + 10, b]], pal.ink, 1.4, [5, 4]), "average of all 120"); }
+  if (s === S_.RULE) { item(sq(pal.accent), "the formula’s order, this farm"); item((c, a, b) => disc(c, a, b, 3, null, pal.ink, 1.2), "the same on 20 other farms"); item((c, a, b) => line(c, [[a - 4, b + 3], [a, b - 3], [a + 4, b + 3]], pal.red, 1.8), "more than 30% too many"); }
+  if (s === S_.TIED) { item((c, a, b) => { line(c, [[a, b + 5], [a, b - 5]], pal.good, 1.8); line(c, [[a - 3, b - 2], [a, b - 5], [a + 3, b - 2]], pal.good, 1.8); }, "lets through at least 3 points more than of all fields"); item((c, a, b) => { line(c, [[a, b - 5], [a, b + 5]], pal.red, 1.8); line(c, [[a - 3, b + 2], [a, b + 5], [a + 3, b + 2]], pal.red, 1.8); }, "at least 3 points less"); item(sq(pal.accent), "by the formula, above the best"); item(sq(null, pal.ghost), "cheapest first, above the best"); item((c, a, b) => disc(c, a, b, 3, pal.bg, pal.ink, 1.2), "the formula on 20 other farms, where it isn’t the best"); }
+  if (s === S_.NOTE) { item(sq(pal.bar), "each test walks for itself"); item(sq(pal.accent), "the walk is noted down for both; in the field: bluer is farther from the gate"); }
+  if (s === S_.TABLE) { item((c, a, b) => line(c, [[a - 9, b], [a + 9, b]], pal.ink, 1.8, [5, 3]), "“Amount” without a table"); item((c, a, b) => line(c, [[a - 9, b], [a + 9, b]], pal.test[AMOUNT], 3), "with the table of this step"); item((c, a, b) => line(c, [[a - 9, b], [a + 9, b]], pal.bar, 1.4), "with tables of other sizes"); item((c, a, b) => disc(c, a, b, 5, pal.bg, pal.test[AMOUNT], 2.4), "here the table has paid"); }
+  if (s === S_.WORTH) { item(sq(pal.accent), "this farm, bills after a sensible order"); item(sq(pal.bar), "this farm, three other bills"); item((c, a, b) => disc(c, a, b, 3, pal.bg, pal.ink, 1.2), "another farm"); item(sq(pal.corn), "making the field, the same in every order"); }
+  labels = keep_; box_.append(lg);
+  const tips = ["Tap a small field to look at it.", "Tap a test to colour the fields by its answer.", "Tap a test in the list to move it one place earlier.", "Tap a test in the list to move it one place earlier.", "Tap a bar to see its order.", "Tap a column to measure that many fields.", "Tap a bar to change how much must be mown.", "", "", ""][s]; if (tips) p(tips);
+  if (!state.inside) return; box_.append(el("h3", "Inside"));
+  const scroll = (l, name) => { const all_ = el("div", null, "long num"); all_.tabIndex = 0; all_.setAttribute("role", "region"); all_.setAttribute("aria-label", name); l.forEach(s_ => all_.append(el("p", s_))); box_.append(all_); };
+  const step_ = r => NAMES[r.t] + ": " + big(r.in) + " arrive, " + big(r.out) + " go on, " + big(r.looks) + " looks";
+  if (s === S_.ONE) { const V = waysOf(A.f[D.i]); p("Mown squares: " + sum(Array.from(A.f[D.i], v => { let n = 0; for (let j = 0; j < W; j++) n += v >> j & 1; return n; })) + ". On the walk from the gate: " + V.F.n + ". The chest is " + (V.ways.length ? V.ways[0].length : 0) + " steps from the gate" + (V.ways.length > 1 ? " on the first way, " + V.ways[1].length + " on the second" : "") + "."); scroll(Array.from(A.f[D.i], (v, y) => Array.from({ length: W }, (_, x) => (v >> x & 1 ? "·" : "█")).join("") + "  " + v), "The field as eleven numbers"); }
+  if (s === S_.FIVE) { scroll(ALL.map(t => { const l = [...A.cost[t]].sort((a, b) => a - b); return NAMES[t] + ": lets through " + big(A.share[t] * A.n) + " of " + big(A.n) + "; " + big(l[0]) + " to " + big(l[l.length - 1]) + " looks, on average " + A.mean[t].toFixed(1); }), "The five tests"); p("A test stops as soon as it knows its answer, so its price differs from field to field."); }
+  if (s === S_.BAD || s === S_.GOOD) { scroll(D.rows.map(step_), "The order"); p("Kept: " + (A.kept.length ? "fields " + A.kept.slice(0, 24).map(i => i + 1).join(", ") + (A.kept.length > 24 ? " and " + (A.kept.length - 24) + " more" : "") : "none") + "."); }
+  if (s === S_.EVERY) scroll(D.R.map((r, i) => (i + 1) + ". " + inWords(r.o) + ": " + r.v.toFixed(1)), "All orders");
+  if (s === S_.RULE) { p("From all " + big(A.n) + " fields the formula gets: " + inWords(D.rule) + ", " + D.ruleBill.toFixed(1) + " looks."); scroll(D.g.order.map(t => NAMES[t] + ": (" + D.g.s[t].toFixed(3) + " − 1) ÷ " + D.g.c[t].toFixed(1) + " = " + minus(rankOf(D.g.s[t], D.g.c[t]), 6)).concat(OTHERS.map((o, j) => o + ": " + (D.dots[j] ? D.dots[j].map((v, i) => SAMPLES[i] + " fields +" + pc1(v)).join(", ") : DOTS))), "The formula, and 20 other farms"); }
+  if (s === S_.TIED) { const g = A.share.reduce((a, v, t) => a, 0); let left = 1, guess_ = 0; for (const t of D.rule) { guess_ += left * A.mean[t]; left *= A.share[t]; } p("If the tests didn’t depend on each other, the formula’s order would cost " + guess_.toFixed(1) + " looks and keep " + (left * A.n).toFixed(1) + " fields. It costs " + D.ruleBill.toFixed(1) + " and keeps " + A.kept.length + "."); scroll(D.curve.map((c, i) => "At least " + LEASTS[i] + ": " + (c ? "formula +" + pc1(c.rule) + ", cheapest first +" + pc1(c.cheap) : DOTS)), "All amounts"); scroll(OTHERS.map((o, j) => o + ": " + (D.dots[j] ? D.dots[j].map(pc1).join(", ") : DOTS)), "The formula on 20 other farms, for 20 to 80 squares"); }
+  if (s === S_.NOTE) scroll(ORDERS.map(o => ({ o, a: bill(A, o), b: bill(A, o, true) })).sort((a, b) => a.b - b.b).map((r, i) => (i + 1) + ". " + inWords(r.o) + ": " + r.b.toFixed(1) + ", without notes " + r.a.toFixed(1)), "All orders with notes");
+  if (s === S_.TABLE) scroll(D.sizes.map(q => "Patterns of " + q.k + ": " + big(q.price) + " looks to make, " + q.c.toFixed(1) + " to ask, pays after " + big(Math.ceil(q.price / (D.old - q.c)))).concat(D.RB.slice(0, 8).map((r, i) => (i + 1) + ". " + inWords(r.o) + ": " + r.v.toFixed(1))), "Tables, and the best orders with this one");
+  if (s === S_.WORTH && D.me) scroll([["This farm", D.me], ...OTHERS.map((o, j) => [o, D.all[j]])].map(([o, q]) => o + ": " + (q ? q.v.map(big).join(", ") + "; " + q.kept + " kept" : DOTS)), "All farms");
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+const RANGE = { field: [1, 800, 1], rank: [1, 120, 1], sample: [0, 5, 1], least: [20, 80, 5], mix: [0, 20, 2], n: [100, 800, 100] };      // sliders
+const MENUS = { show: [0, 4, 1], bad: [0, 6, 1], good: [0, 6, 1], part: [0, 2, 1] };
+const TICKBOX = ["inside"];
+const SHOWN = { field: [0, 7], show: [1], bad: [2, 3], good: [3], rank: [4], sample: [5], part: [8, 9], least: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], mix: [1, 2, 3, 4, 5, 6, 7, 8, 9], n: [1, 2, 3, 4, 5, 6, 7, 8, 9] };
+const SAID = { least: v => v + (state.narrow ? "" : " mown"), mix: v => "±" + v, sample: v => SAMPLES[v] + (state.narrow ? "" : " fields") };      // how the value of a slider is written
+const snap = (v, [lo, hi, st]) => clamp(lo + Math.round((v - lo) / st) * st, lo, hi);
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const whole_ = (text, lo, hi) => { const n = parseFloat(text); return Number.isFinite(n) ? Math.round(clamp(n, lo, hi)) : null; };
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = N_STEPS - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, N_STEPS), b = clamp(parseInt(m[2], 10), 1, N_STEPS);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp((whole_(q.get("step"), 1, N_STEPS) || 1) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  for (const [k, r] of [...Object.entries(RANGE), ...Object.entries(MENUS)]) { const v = whole_(q.get(k), r[0], r[1]); state[k] = v == null ? DEFAULTS[k] : snap(v, r); }
+  for (const k of TICKBOX) state[k] = q.get(k) === "1";
+  state.own = /^(?=.*0)(?=.*1)(?=.*2)(?=.*3)(?=.*4)[0-4]{5}$/.test(q.get("own") || "") ? q.get("own") : DEFAULTS.own; state.field = Math.min(state.field, state.n);
+}
+// Only what differs from the defaults goes into the address, after the seed and the step.
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1 });
+  for (const k of [...Object.keys(RANGE), ...Object.keys(MENUS)]) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]);
+  for (const k of TICKBOX) if (state[k]) q.set(k, 1);
+  if (state.own !== DEFAULTS.own) q.set("own", state.own);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function goTo(i) { const to = clamp(i, state.lo, state.hi); if (to === state.step) return; state.step = to; update(); }
+function buildControls() {
+  STEPS.forEach(([short_], i) => { const b = el("button", (i + 1) + ". " + short_); b.type = "button"; b.dataset.step = i; b.addEventListener("click", () => goTo(i)); $("steps").appendChild(b); });
+  const menu = (id, l) => l.forEach((n, k) => { const o = el("option", n); o.value = k; $(id).append(o); }); menu("show", NAMES); menu("bad", PRESETS); menu("good", PRESETS); menu("part", PARTS.map(k => k + " squares"));
+}
+function set(k, v) { state[k] = snap(v, RANGE[k] || MENUS[k]); if (k === "n") state.field = Math.min(state.field, state.n); update(); }
+function own(which, order) { state.own = codeOf(order); state[which] = 6; update(); }
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["field", "least"], ["show", "least"], ["bad", "least"], ["good", "least"], ["rank", "least"], ["sample", "least"], ["least", "mix"], ["field", "least"], ["part", "least"], ["seed", "least"]];
+const LAY = { order: [], placed: -1 };
+const holder = id => $(id).closest("label, .ctl");
+
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag_, cls, html) => { const e = document.createElement(tag_); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key_ = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more_ = mk_("div", "cmore");
+  key_.id = "ckey"; cap_.id = "ccap"; more_.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), [first, second] = credit.querySelectorAll("a:not(#openFull)"), open = $("openFull"), also = el("span", " and ", "nm");
+  also.append(second); credit.textContent = "";
+  credit.append(el("span", "After ", "aft"), first, also, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more_.append(left, right);
+  stage.after(nav, cap_, key_, foot, more_);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key_; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncCaption(D) {
+  if (!state.embed) return;
+  const cap_ = $("ccap"), t = titleOf(D);
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + t + (/[?.]$/.test(t) ? "" : ".")), " " + captionOf(D));
+}
+function syncLayout() {
+  if (!state.embed) return;
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(holder);
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryFor = "";
+function drawGallery() {               // eight farms, each with the first field that passes all five tests
+  const box_ = $("gallery"), id = [state.mix, state.least, state.n, themeName()].join("|"); if (id === galleryFor) return;
+  galleryFor = id; box_.textContent = ""; const pal = palette(), keep_ = phone, was = labels; phone = false; labels = null;
+  OTHERS.slice(0, 8).forEach(name => {
+    const A = askedOf(hash(name), state.mix, state.n, state.least, 0), i = A.kept.length ? A.kept[0] : 0, b = el("button"), cv = el("canvas"); b.type = "button"; cv.width = 540; cv.height = 396; const ctx = cv.getContext("2d"); ctx.scale(2, 2); fieldPic(ctx, pal, A.f[i], 0, 0, 18);
+    const label = name + ": " + (A.kept.length ? "field " + (i + 1) + ", " + A.kept.length + " of " + A.n + " kept" : "none of " + A.n + " kept"); b.setAttribute("aria-label", "Go to the farm " + label); b.append(cv, el("span", label));
+    b.addEventListener("click", () => { state.seed = name; state.field = i + 1; state.step = clamp(S_.ONE, state.lo, state.hi); update(); window.scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" }); }); box_.appendChild(b);
+  }); phone = keep_; labels = was;
+}
+const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+const SEEN = [
+  "A maize field with mown paths, a gate, a chest at the farthest square and the ways to it; beside it the five tests with their answers and what each of them cost; below, twelve small fields to choose from",
+  "Five tests with two bars each, one for the share of fields that they let through and one for the looks that they need; below, small pictures of the fields, bright where the chosen test says yes",
+  "The bill of one order as five blocks, as wide as the number of fields that arrive and as high as the test is dear; below, the fields in the colour of the test that stopped them",
+  "The same picture for a better order, with the outline of the bill before; below, the same fields, with the same ones kept",
+  "A bar for each of the 120 orders, sorted from cheap to dear, with a dot below each order in which the test of the edge comes before the two dear tests",
+  "The formula worked out for the five tests, the bills of six orders as bars, and a chart of how much is lost when only a few fields are measured",
+  "A table of the share that each test lets through after each other test, and bars for what the formula loses for thirteen amounts of mown squares",
+  "A field coloured by the distance from the gate, two tests that use this walk, and the bills of three orders without and with a shared note",
+  "A row of a field cut into parts with the entries of the table, curves for the looks of one question with and without a table, and three bills",
+  "Eight bills as bars, from the worst order to the best one with a note and a table, with dots for 20 other farms, and the looks for making a field",
+];
+let waitTimer = 0;
+const FIRST = 150, SLICE = 60;         // milliseconds: how long the first picture may calculate, and each later one
+function update(slice) {
+  clearTimeout(waitTimer);
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const s = state.step;
+  for (const k of Object.keys(SHOWN)) holder(k).hidden = !SHOWN[k].includes(s);
+  for (const k of TICKBOX) $(k).checked = state[k];
+  for (const k of Object.keys(MENUS)) $(k).value = state[k]; $("field").max = state.n;
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  syncLayout();
+  if (slice !== true) writeHash();      // a later slice changes nothing, and must not overwrite an address that has just been set
+  clock.until = performance.now() + (slice === true ? SLICE : FIRST);
+  const { D, ms } = draw(view, state), title_ = titleOf(D); clock.until = Infinity;
+  for (const k of Object.keys(RANGE)) { const t = (SAID[k] || String)(state[k]); $(k).value = state[k]; $(k + "Out").textContent = t; $(k).setAttribute("aria-valuetext", t); }
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + N_STEPS + ": " + title_; $("stepText").textContent = STEPS[s][2](D).trim(); renderSide(D); syncCaption(D);
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  $("budgetLine").textContent = "Farm “" + state.seed + "” · " + big(state.n) + " fields, " + D.A.kept.length + " kept";
+  view.setAttribute("aria-label", SEEN[s] + ". Step " + (s + 1) + ": " + title_ + (/[?.]$/.test(title_) ? " " : ". ") + captionOf(D));
+  renderCount++; if (window.pggDemo || !D.missing) window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: renderCount, ms, missing: D.missing };
+  clearTimeout(galleryTimer); if (D.missing) { waitTimer = setTimeout(() => update(true), 0); return; }      // a long count goes on in slices; the test hook waits for the first full picture
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 250);
+}
+
+function bind() {
+  const go = d => goTo(state.step + d);
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  const setSeed = text => { state.seed = text; update(); };
+  $("reroll").addEventListener("click", () => {
+    // A new seed name. Only this choice isn't seeded.
+    const words = ["acre", "ash", "barley", "barn", "brook", "chaff", "clover", "cob", "ear", "furrow", "gate", "hay", "hedge", "husk", "lark", "meadow", "mill", "oat", "rye", "stubble"];
+    const r = crypto.getRandomValues(new Uint32Array(2));
+    setSeed(words[r[0] % words.length] + "-" + (r[1] % 1000));
+  });
+  $("seed").addEventListener("change", e => { setSeed(e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  for (const k of Object.keys(RANGE)) $(k).addEventListener("input", e => set(k, parseInt(e.target.value, 10) || 0));
+  for (const k of TICKBOX) $(k).addEventListener("change", e => { state[k] = e.target.checked; update(); });
+  for (const k of Object.keys(MENUS)) $(k).addEventListener("change", e => set(k, parseInt(e.target.value, 10) || 0));
+  const under = e => { const r = view.getBoundingClientRect(), w = state.narrow ? PHONE : WIDE, x = (e.clientX - r.left) * w[0] / r.width, y = (e.clientY - r.top) * w[1] / r.height, h = hits.find(q => x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h); return h && { go: () => h.go([x, y]) }; };
+  view.addEventListener("click", e => { const h = under(e); if (h) h.go(); });
+  view.addEventListener("mousemove", e => { view.style.cursor = under(e) ? "pointer" : ""; });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest && e.target.closest("input, textarea, select") || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", () => update());
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last_ = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last_) { last_ = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+buildControls();
+readHash();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
