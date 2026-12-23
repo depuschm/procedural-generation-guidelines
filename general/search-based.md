@@ -108,6 +108,14 @@ The kinds don't have to form a grid. [Thrive](../examples/thrive/README.md) buil
 | Constrained MAP-Elites | Keeps a feasible and an infeasible population in each cell, the infeasible one evolving towards meeting the constraints | Diverse content that must also be playable | [Khalifa et al., 2018](https://arxiv.org/abs/1806.04718), [Gravina et al., 2019](https://arxiv.org/abs/1907.04053) |
 | Novelty search and constrained novelty search | Rewards candidates for being different from those found before, optionally only among feasible ones | Exploring a space when no good fitness function exists | [Gravina et al., 2019](https://arxiv.org/abs/1907.04053) |
 
+What can a search do with a candidate that breaks a rule? It can throw it away. [Talakat](../examples/talakat/README.md) instead keeps it in a second group of the same cell, and a child can end up in another group than its parents ([Khalifa et al., 2018](https://arxiv.org/abs/1806.04718)). The demo compares both ways on lantern shows of its own:
+
+<div class="demo" data-demo="two-groups-per-cell" data-step="6" data-steps="4-10" markdown>
+
+[Interactive demo: two groups in every cell, steps 4 to 10](../demos/two-groups-per-cell.html#step=6&steps=4-10)
+
+</div>
+
 ## Key rules
 
 ### Designing the search
@@ -181,3 +189,4 @@ The kinds don't have to form a grid. [Thrive](../examples/thrive/README.md) buil
 | [MarioGPT](../examples/mario-gpt/README.md) | Novelty search over levels: the model rewrites a slice of 40 to 80 columns, a second model mends the joint, and a level is kept if its predicted path is new enough (Developer: paper of 2023) | [Sudhakaran et al., 2023](https://arxiv.org/abs/2302.05981) |
 | [Talakat](../examples/talakat/README.md) (Khalifa et al., research, 2018) | Bullet hell levels evolved with constrained MAP-Elites over entropy, risk and distribution; the score is how long an agent with tunable dexterity and strategy survives, and the constraints are a limit on spawners and enough bullets on the screen (Developer) | [Khalifa et al., 2018](https://arxiv.org/abs/1806.04718) |
 | [ProcTHOR](../examples/procthor/README.md) | Grows 100 floor plans for one outline and keeps the one whose room areas match the wanted shares best (Developer: source code, December 2022) | [floorplan_generation.py](https://github.com/allenai/procthor/blob/53d5bd4c8c96a699e6a615dc390abb670cc9d353/procthor/generation/floorplan_generation.py) |
+| [Baba is Y'all](../examples/baba-is-yall/README.md) (Charity et al., research, 2020 and 2021) | A MAP-Elites map of 262,144 cells that people fill: they submit the levels and rate them, and a 2+2 evolution strategy only improves single drafts; 96 levels of a study with 76 people filled 57 cells (Developer) | [Charity et al., 2020](https://arxiv.org/abs/2003.14294), [Charity et al., 2022](https://arxiv.org/abs/2203.02035) |

@@ -68,6 +68,14 @@ These are results of the authors' own agents, not properties of the generator. T
 | Do mazes need more? | A separate maze test in the CoinRun paper, sizes 3 to 25, with a view of 9 by 9 cells, 3 runs | With 1,000 levels, 92.09% of the training mazes and 68.13% of new ones were solved. With 128,000 levels the gap was gone: 99.06% against 99.1% | Developer (CoinRun paper, table 3) | [Cobbe et al., 2019](https://arxiv.org/abs/1812.02341) |
 | Can the games themselves be kept back? | The NeurIPS 2020 contest, second round: 6 public games and 4 hidden ones, 200 training levels for each game, 8 million timesteps, scores on 1,000 random levels | Yes. Teams sent in their code, and the organisers trained and tested it, also on the four games that the teams "did not have access to" | Developer (competition paper) | [Mohanty et al., 2021](https://arxiv.org/abs/2103.15332) |
 
+The demo repeats three of these tests on a small scale: training sets of different size, levels in a fixed order, and a gap that is small only because both scores are poor. Its learner is a table and not a neural network, and all scores in it are its own.
+
+<div class="demo" data-demo="seen-and-unseen-levels" data-step="6" data-steps="1-9" markdown>
+
+[Interactive demo: seen and unseen levels, steps 1 to 9](../../demos/seen-and-unseen-levels.html#step=6&steps=1-9)
+
+</div>
+
 What the sources don't say: why the numbers in the code are what they are, how the authors arrived at the 99% of solvable levels, and how fast each single game runs. The paper doesn't name the release that its results were made with. The README gives shares for two of its faults but only "a low probability" for Miner. It gives no reason for the switches for looks in step 5. The paper counts six games with a memory setting but names seven; in the code it is six, without CoinRun. The competition paper doesn't describe how the levels of the four hidden games are made.
 
 ## Versions

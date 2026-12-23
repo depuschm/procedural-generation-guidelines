@@ -122,6 +122,8 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "obstacle-tower": "lucide/key-square",
+    "baba-is-yall": "lucide/grip",
     "procthor": "lucide/sofa",
     "infinigen": "lucide/flower-2",
     "noctis": "lucide/satellite",

@@ -94,6 +94,14 @@ The demo below fills the addresses of a hand-drawn floor plan with rooms in the 
 
 </div>
 
+**Maps with gaps.** Map data often has the outline of a building but not its height. [Arnis](../../examples/arnis/README.md) turns such maps into Minecraft worlds. It throws out impossible numbers ([osm_parser.rs](https://github.com/louis-e/arnis/blob/00ca325cf42482c992eb1d1af2af701b695987d3/src/osm_parser.rs)), draws a missing number of storeys from a table by type and ground area, and lets a house that shares walls with buildings of known height take their median ([buildings.rs](https://github.com/louis-e/arnis/blob/00ca325cf42482c992eb1d1af2af701b695987d3/src/element_processing/buildings.rs)). The demo tries this on an invented street, whose true heights it knows. In its model, neighbours are the best guess only if they are alike often enough:
+
+<div class="demo" data-demo="half-known-street" data-step="7" data-steps="3-9" markdown>
+
+[Interactive demo: a street with half its data, steps 3 to 9](../../demos/half-known-street.html#step=7&steps=3-9)
+
+</div>
+
 **Towns on cells.** Small towns are often made of cells rather than roads. Watabou's Medieval Fantasy City Generator scatters points on a spiral, turns them into Voronoi cells (see the [Voronoi cells step of the sampling demo](../../demos/sampling-and-voronoi.html#step=5)) and relaxes the central ones. The inner cells become the town, inside walls if it has them, streets run along cell edges from the gates to the centre, and each district is split into buildings ([Watabou, Model.hx](https://github.com/watabou/TownGeneratorOS/blob/master/Source/com/watabou/towngenerator/building/Model.hx), [Ward.hx](https://github.com/watabou/TownGeneratorOS/blob/master/Source/com/watabou/towngenerator/wards/Ward.hx)). Townscaper uses an irregular grid of quads, and chooses the piece for each cell from the shape around it ([Boris the Brave, Townscaper Grid](https://boristhebrave.com/docs/sylves/1/articles/tutorials/townscaper.html), [Thompson, How Townscaper Works](https://www.gamedeveloper.com/game-platforms/how-townscaper-works-a-story-four-games-in-the-making)). Minecraft builds villages from hand-made pieces joined at named connectors ([Minecraft Wiki, Jigsaw structure](https://minecraft.wiki/w/Jigsaw_structure)), and an infinite city can be filled with Wave Function Collapse area by area as the player approaches ([Kleineberg](https://marian42.de/article/wfc/)); for why the order of filling matters, see [`CONS-11`](../../general/constraint-solving.md#CONS-11).
 
 <div class="demo" data-demo="townscaper-grid" data-step="3" data-steps="1-8" markdown>

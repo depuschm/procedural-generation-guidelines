@@ -91,6 +91,14 @@ The words don't have to be written by people. For [MarioGPT](../examples/mario-g
 
 </div>
 
+**Programs that learn by playing.** Here a generator makes the levels, and the learner plays them. A program that trains on few levels can learn those by heart, so what counts is its score on levels that it hasn't met. In some games of the [Procgen Benchmark](../examples/procgen-benchmark/README.md) the two scores met only at 10,000 training levels ([Cobbe et al., 2020](https://arxiv.org/abs/1912.01588)). A new look is a test of its own. After training on 100 towers of [Obstacle Tower](../examples/obstacle-tower/README.md), two standard methods climbed 0.8 and 3.4 floors of new towers on average, but only 0.6 and 0.8 if the look was new as well ([Juliani et al., 2019](https://arxiv.org/abs/1902.01378)). The demo shows the gap with a small learner of its own, which is a table and not a neural network:
+
+<div class="demo" data-demo="seen-and-unseen-levels" data-step="6" data-steps="2-6" markdown>
+
+[Interactive demo: seen and unseen levels, steps 2 to 6](../demos/seen-and-unseen-levels.html#step=6&steps=2-6)
+
+</div>
+
 **What it takes.** Game content is scarce: the whole Nintendo Entertainment System library is about 237 MB, more than a hundred times smaller than a standard text corpus, and data usually comes from a single game or series ([Summerville et al.](https://arxiv.org/abs/1702.00539)). The Video Game Level Corpus offered 428 levels from 12 games in 2016 ([Summerville et al., VGLC](https://arxiv.org/abs/1606.07487)), and for most games the content is neither available nor free of intellectual property rights ([Gallotta et al.](https://arxiv.org/abs/2402.18659)). A model learns to imitate playable content, not to guarantee it, so its output needs the checks that any generator's does ([`TAX-1`](taxonomy.md#TAX-1)), and a comparison of its expressive range with the training data's ([`TAX-7`](taxonomy.md#TAX-7)), as Summerville and Mateas did.
 
 ## Techniques
@@ -178,6 +186,7 @@ The words don't have to be written by people. For [MarioGPT](../examples/mario-g
 | [Procgen Benchmark](../examples/procgen-benchmark/README.md) | The other way round: rules make the levels and learning agents play them. On 16 games with 100 to 100,000 training levels, agents needed up to 10,000 levels before new ones went as well as old ones (Developer, 2020) | [Cobbe et al., 2020](https://arxiv.org/abs/1912.01588) |
 | [Infinigen](../examples/infinigen/README.md) | The other way round: rules make the pictures and vision programs learn from them. Trained on 30,000 pairs of nature scenes, a depth program did best of eight on a plant, but not on rooms (Developer, 2023) | [Raistrick et al., 2023](https://arxiv.org/abs/2306.09310) |
 | [ProcTHOR](../examples/procthor/README.md) | Rules make furnished houses, and agents learn in them to find and move things. With 10 to 10,000 training houses, success rose at every step in two of four test sets and dipped at 1,000 in the other two (Developer: paper, 2022) | [Deitke et al., 2022](https://arxiv.org/abs/2206.06994) |
+| [Obstacle Tower](../examples/obstacle-tower/README.md) | The other way round: rules make the floors and learning agents climb them. After training on 100 towers, two standard methods solved 0.8 and 3.4 floors of new towers, and 0.6 and 0.8 with a new look as well (Developer: paper, version 1.0) | [Juliani et al., 2019](https://arxiv.org/abs/1902.01378) |
 
 ## Tutorials and further reading
 

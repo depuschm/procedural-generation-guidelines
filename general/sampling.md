@@ -54,6 +54,14 @@ The cells make a graph for gameplay. Amit Patel started mapgen2, the generator b
 
 </div>
 
+**Paths between points.** A triangulation is also a good start for a network of roads, paths or star lanes. It has far more links than a map needs, so a generator takes links away where a short way round remains. [FreeOrion](../examples/freeorion/README.md) tests each link once, and a later cut can lengthen the way round of an earlier one ([UniverseGenerator.cpp](https://github.com/freeorion/freeorion/blob/329d010743e5d3d4cd00357f139f0a201a6f037c/server/UniverseGenerator.cpp)). If the limit must hold in the finished network, work the other way round: start without links, and add one only if its ends are still too far apart. The result is called a spanner, and the limit holds whatever the order of the links ([Ahmed et al., Graph Spanners, section 4.2](https://arxiv.org/abs/1909.03152)). The demo compares both ways on the same map:
+
+<div class="demo" data-demo="starlanes-thinned-out" data-step="7" data-steps="3-9" markdown>
+
+[Interactive demo: paths from too many links, steps 3 to 9](../demos/starlanes-thinned-out.html#step=7&steps=3-9)
+
+</div>
+
 Infinite worlds need point sets that can be built one region at a time. Bridson's algorithm grows outward from earlier points, so a region's points depend on everything generated before them. A jittered grid takes each cell's point from a hash of the cell's coordinates, so any point can be found without building the whole set ([Boris the Brave, Fractal Jittered Voronoi Partitions](https://www.boristhebrave.com/2026/08/29/fractal-jittered-voronoi-partitions/), [`SEED-5`](randomness.md#SEED-5)). Minecraft places structures on such a grid of chunks ([Minecraft Wiki, Structure set](https://minecraft.wiki/w/Structure_set)). Recursive Wang tiles regenerate any part of an infinite blue-noise set deterministically, with a density that can vary ([Kopf et al., Recursive Wang Tiles](https://johanneskopf.de/publications/blue_noise/)).
 
 Factorio places its ore patches region by region with spot noise: candidate points from the seed in each square region, taken in order of favourability until the region's target amount is reached, so that any region can be generated on its own ([TOGoS, Friday Facts #258](https://factorio.com/blog/post/fff-258)).
@@ -120,7 +128,7 @@ How a position is measured matters as much as how it is drawn. Age of Empires II
 
 ### Networks between points
 
-- `6` `SAMP-12` **To make a network of routes, start from all the links of a triangulation and take links away, but only while the two ends stay connected, and within a few steps if detours should be short.** FreeOrion removes a starlane only if another way of at most 8, 3 or 1 jumps remains, so one setting decides how dense the network is. Thrive removes random links between its map regions while the map stays in one piece. A network thinned with a limit on detours is called a spanner, and NetworkX can compute one. Measure the detours at the end if the limit must hold, since a later removal can cut an earlier way round. ([UniverseGenerator.cpp](https://github.com/freeorion/freeorion/blob/329d010743e5d3d4cd00357f139f0a201a6f037c/server/UniverseGenerator.cpp), [PatchMapGenerator.cs](https://github.com/Revolutionary-Games/Thrive/blob/30161e867840151b90abb8129fb33ac26b6298a8/src/microbe_stage/PatchMapGenerator.cs), [NetworkX, spanner](https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.sparsifiers.spanner.html))
+- `6` `SAMP-12` **To make a network of routes, start from all the links of a triangulation and take links away, but only while the two ends stay connected, and within a few steps if detours should be short.** FreeOrion removes a starlane only if another way of at most 8, 3 or 1 jumps remains, so one setting decides how dense the network is. Thrive removes random links between its map regions while the map stays in one piece. A network thinned with a limit on detours is called a spanner, and NetworkX can compute one. Measure the detours at the end if the limit must hold, since a later removal can cut an earlier way round. Or build up from no links, and add only those whose ends are still too far apart: then the limit holds. ([Ahmed et al., 2019](https://arxiv.org/abs/1909.03152), [UniverseGenerator.cpp](https://github.com/freeorion/freeorion/blob/329d010743e5d3d4cd00357f139f0a201a6f037c/server/UniverseGenerator.cpp), [PatchMapGenerator.cs](https://github.com/Revolutionary-Games/Thrive/blob/30161e867840151b90abb8129fb33ac26b6298a8/src/microbe_stage/PatchMapGenerator.cs), [NetworkX, spanner](https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.sparsifiers.spanner.html))
 
 ### Infinite and chunked worlds
 

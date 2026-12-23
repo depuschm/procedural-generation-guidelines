@@ -64,6 +64,14 @@ Karl Sims made the skeleton part of what evolves. A body is written as a directe
 
 </div>
 
+**Shapes from stored changes.** Many bodies can also come from one mesh. [MakeHuman](../../examples/makehuman/README.md) stores each change as a list of points and moves, and a slider adds a share of it ([algos3d.py](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/core/algos3d.py)). Two changes that work alone can clash when both are added. Then somebody makes the combined shape too, and the program weights it by the product of the two sliders ([Lewis et al., 2014](https://graphics.cs.uh.edu/wp-content/papers/2014/2014-EG-blendshape_STAR.pdf)). Clothes are tied to the points of the body, so one piece follows every body ([proxy.py](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/shared/proxy.py)). The demo shows this on the outline of a clay pot with a handle:
+
+<div class="demo" data-demo="one-outline-many-pots" data-step="8" data-steps="4-9" markdown>
+
+[Interactive demo: one outline, many pots, steps 4 to 9](../../demos/one-outline-many-pots.html#step=8&steps=4-9)
+
+</div>
+
 **Finishing.** Nobody cleans up a generated model by hand, so the program must also make it cheap to draw. Spore bakes each creation into one mesh, one texture page and one material, with levels of detail ([Rigblocks, slides](https://www.cs.cmu.edu/~ajw/s2007/0248-Rigblocks-slides.pdf)), and simplifiers remove triangles in the order of least error ([Garland and Heckbert](https://www.cs.cmu.edu/~garland/Papers/quadrics.pdf), [meshoptimizer](https://github.com/zeux/meshoptimizer)). When this runs on the player's machine it costs loading time: .kkrieger, which computes everything when it starts, gave up mesh optimisation for that reason ([Wen, 2005](https://www.gamedeveloper.com/design/interview-frugal-fragging-with-i-kkrieger-i-)).
 
 The demo below simplifies a generated terrain the way Garland and Heckbert describe: a plane for every triangle, a quadric for every vertex, the pairs that may be merged, a target and a cost for each pair, and the cheapest pair contracted first until the mesh is small enough. Later steps compare solved and fixed placement by an error measured from sampled points, and show folded triangles, planes that hold an open border, and separate parts that join ([Garland and Heckbert](https://www.cs.cmu.edu/~garland/Papers/quadrics.pdf)).
