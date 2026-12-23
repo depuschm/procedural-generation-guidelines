@@ -50,7 +50,19 @@ Steps 1 to 6 are the article's, in its order (its step 5 is split here into 5 an
 | 10 | **Add rifts.** Several exits lead to different next levels, and open when the level is cleared. In the beta of July 2021 the most a level could have went from 6 to 4; in the full release 3 became slightly more likely | Branching choice between generated levels | Developer (beta and full release, 2021) | [Rift Wizard Showcase, 2020](https://www.youtube.com/watch?v=VVRomN99Ygw), [Beta Update 20210716](https://steamcommunity.com/games/1271280/announcements/detail/4696675601984928570), [Full Launch, 2021](https://steamcommunity.com/games/1271280/announcements/detail/2954912787217812107) |
 | 11 | **Let the player look, choose and start.** Behind a rift the player sees the next level with its enemies, items and shrines. They can go back and look into another, or click on a square of the level to start there | [Risks shown before the choice](../../specific/dungeons/README.md#DUNG-18) | Developer (2020), Observed (full release, 2021) | [White, Rift Wizard Showcase, 2020](https://www.youtube.com/watch?v=VVRomN99Ygw), [PC Gamer, 2021](https://www.pcgamer.com/old-school-roguelike-rift-wizard-is-no-looker-but-its-a-tactical-slaughterfest-so-deep-you-could-drown/) |
 
+<div class="demo" data-demo="chain-of-mutators" data-step="4" data-steps="1-6" markdown>
+
+[Interactive demo: a map from a chain of small changes, steps 1 to 6](../../demos/chain-of-mutators.html#step=4&steps=1-6)
+
+</div>
+
 **Why the order matters.** White writes that the mutators would all be boring on their own, and that the combinations give the variety. The place in the chain changes what a mutator does to the result. Symmetry near the end is obvious, while in the middle it only leaves traces. A border drawn last is very plain to see, while one drawn near the start still has a small effect. Steps 5 and 6 also shape the level: a blank grid that goes through the last steps becomes a maze, and a set of random squares becomes a traditional dungeon map ([White, 2020](https://www.gamedeveloper.com/design/generating-cool-levels-for-rift-wizard)).
+
+<div class="demo" data-demo="chain-of-mutators" data-step="7" data-steps="7-9" markdown>
+
+[Interactive demo: a map from a chain of small changes, steps 7 to 9](../../demos/chain-of-mutators.html#step=7&steps=7-9)
+
+</div>
 
 **What came before.** Until September 2020 the game used what White calls a "much more deterministic, hand specified algorithm": it made paths, then open spaces, and then had a chance to turn the inside of some open spaces into walls or chasms. Players had said that their many tools met too few different situations. The ready-made algorithms that White found mostly gave maps that all felt alike, while the game's spells need different ground, such as mazes for one and open spaces for another. The old recipe can be written as a chain of mutators, so every level that it could make is still possible ([White, 2020](https://www.gamedeveloper.com/design/generating-cool-levels-for-rift-wizard)).
 

@@ -30,6 +30,14 @@ Cogmind's tunnelers dig a map from the exits that a hand-made plan marks: each h
 
 </div>
 
+The number of diggers can also steer itself. In the prototype of Nuclear Throne, a digger's chance to start another digger depends on how many are at work, and as long as there is more than one, each has a growing chance to destroy itself ([Vlambeer, Random level generation in Nuclear Throne](https://root.indienova.com/blogread/1766)). The demo compares this with fixed chances. Its numbers are its own, because the post gives none for these two chances:
+
+<div class="demo" data-demo="floor-by-diggers" data-step="5" data-steps="4-6" markdown>
+
+[Interactive demo: a floor dug by diggers, steps 4 to 6](../demos/floor-by-diggers.html#step=5&steps=4-6)
+
+</div>
+
 A perfect maze has exactly one path between any two cells, so it is a spanning tree of the grid ([Nystrom, Rooms and Mazes](https://journal.stuffwithstuff.com/2014/12/21/rooms-and-mazes/)). Several maze algorithms are random walks with a rule about where they may carve. The recursive backtracker walks into unvisited cells only, and backs up to the last cell with an unvisited neighbour when it gets stuck ([Buck, Recursive Backtracking](https://weblog.jamisbuck.org/2010/12/27/maze-generation-recursive-backtracking)). Aldous-Broder is a plain random walk that carves a passage whenever it enters a cell for the first time. Wilson's algorithm walks from an unvisited cell until it hits the maze, erases the loops, and adds the path. These two choose among all possible mazes with equal probability (a uniform spanning tree), which the others don't, but they are slow ([Buck, Aldous-Broder](https://weblog.jamisbuck.org/2011/1/17/maze-generation-aldous-broder-algorithm), [Buck, Wilson's algorithm](https://weblog.jamisbuck.org/2011/1/20/maze-generation-wilson-s-algorithm)). Randomized Prim's and Kruskal's algorithms join cells along random edges instead of walking, and the growing tree algorithm behaves like the backtracker or like Prim's depending on which cell it picks next ([Buck, Growing Tree](https://weblog.jamisbuck.org/2011/1/27/maze-generation-growing-tree-algorithm)).
 
 Each algorithm leaves its own texture. In Pullen's measurements on orthogonal grids, about 10 percent of the cells in a recursive backtracker's maze are dead ends, against about 29 percent for Wilson's and Aldous-Broder, 30 for Kruskal's and 32 for simplified Prim's. Binary tree and sidewinder mazes are biased towards one corner or edge, and Aldous-Broder takes about ten times as long as the backtracker ([Pullen, Think Labyrinth](https://www.astrolog.org/labyrnth/algrithm.htm)). Buck sums up the same differences: long, winding passages from the backtracker and hunt-and-kill, many short cul-de-sacs from Prim's and Kruskal's ([Buck, Algorithm Recap](https://weblog.jamisbuck.org/2011/2/7/maze-generation-algorithm-recap)).

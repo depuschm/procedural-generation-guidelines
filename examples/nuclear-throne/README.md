@@ -52,6 +52,12 @@ The steps of the jam prototype, Wasteland Kings, in the order in which Vlambeer'
 | 11 | Every wall side, wall top and floor tile gets one of four pictures for its area. The first is very common, and the second or third is shown 22% of the time. The fourth was meant for less than 1% of the time, but its code was broken and nobody ever saw it | [Randomness](../../general/randomness.md) | Developer (prototype) | [Vlambeer, repost](https://root.indienova.com/blogread/1766) |
 | 12 | The exit isn't part of the layout. It appears when the last enemy dies, so the generator hardly has to care where start and exit lie. What enemies drop disappears after a while, which draws players to places they wouldn't visit otherwise | [Dungeons and levels](../../specific/dungeons/README.md) | Developer (prototype) | [Vlambeer, repost](https://root.indienova.com/blogread/1766), [Nijman, 2026](https://gameno.es/transcripcion-de-la-entrevista-a-jan-willem-nijman/) |
 
+<div class="demo" data-demo="floor-by-diggers" data-step="4" data-steps="1-10" markdown>
+
+[Interactive demo: a floor dug by diggers, steps 1 to 10](../../demos/floor-by-diggers.html#step=4&steps=1-10)
+
+</div>
+
 What the sources don't say: no source found gives the chances to turn, to split or to die, the largest number of diggers, or the chances of enemies. The post doesn't explain how weapon chests get into the Scrapyard, where diggers never turn by 180 degrees. For the finished game, no source found says whether the 110 tiles and the other numbers of the prototype still hold, or whether the game now checks for blocked corridors. No source found describes how the areas added after the jam are dug. The Palace has had an algorithm of its own since Update 30, but the note doesn't say how it works. For the first three areas, the wiki describes the finished game in terms close to the prototype's: large open ground with some corridors in the [Desert](https://nuclear-throne.fandom.com/wiki/Desert), much narrower corridors in the [Sewers](https://nuclear-throne.fandom.com/wiki/Sewers), and a mix of both in the [Scrapyard](https://nuclear-throne.fandom.com/wiki/Scrapyard).
 
 ## Versions
