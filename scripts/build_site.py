@@ -122,6 +122,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "traveller": "lucide/dice-6",
     "spaceship-generator": "lucide/plane",
     "identicons": "lucide/fingerprint",
     "generative-fm": "lucide/headphones",

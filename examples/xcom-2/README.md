@@ -79,6 +79,14 @@ The table lists plans that the talk describes and that the finished game doesn't
 | Five types of plot, with guerrilla operations only in small towns | A third of all missions fell on one type, and testers saw small towns far too often | Slums as a sixth type, late in production, with half as many maps as the others | [Hess, GDC 2018](https://www.youtube.com/watch?v=5jrq5rDI4dk) |
 | All missions are random | Something was missing: Enemy Unknown had a series of big, staged missions that carried the story | One fixed parcel at the end of a generated map | [Hess, GDC 2018](https://www.youtube.com/watch?v=5jrq5rDI4dk) |
 
+The demo plays the first plans through on a fairground of its own: turned fronts, missing zones, paths that belong to the layout, and sizes that don't join. The pieces, the draw and all counts are the demo's ([Hess, GDC 2018](https://www.youtube.com/watch?v=5jrq5rDI4dk)).
+
+<div class="demo" data-demo="a-fair-with-holes-in-it" data-step="3" data-steps="2-9" markdown>
+
+[Interactive demo: a map with holes in it, steps 2 to 9](../../demos/a-fair-with-holes-in-it.html#step=3&steps=2-9)
+
+</div>
+
 ### What the expansion added
 
 War of the Chosen (2017) used the same system for new kinds of places, and changed the old ones (Developer: talk, 2018).
