@@ -155,6 +155,14 @@ The engine, its variables and the test level are the demo's own; the modifiers a
 - `5` `DESIGN-29` **When all players share one store of generated results, tell the player who finds something first, and keep the mark.** The store already knows what exists, so the check is cheap, and it gives players of a game without set goals something to look for. Infinite Craft shows "First Discovery", Infinite Alchemy gives a "first discovery seal", and a body in Elite Dangerous keeps its "Discovered by" tag. If every new result costs money, limit how many a player can ask for: a script once tried as many of Infinite Alchemy's combinations as it could. ([O'Dwyer, February 2024](https://quuxplusone.github.io/blog/2024/02/08/infinite-craft/), [Shankar, Infinite Alchemy, README](https://raw.githubusercontent.com/sshh12/llm_alchemy/9aa47c5d31603889fd040b494aa693b7ae6e4f40/README.md), [Shankar, 2024](https://blog.sshh.io/p/infinite-alchemy), [Ars Technica, 2017](https://arstechnica.com/gaming/2017/02/elite-dangerous-2-3-expansion-adds-camera-multicrew-and-a-certain-7-exoplanets/))
 - `4` `DESIGN-25` **When an abstract game should be about something, give it a title, a small theme or a short explanation, because players may not find the meaning in its rules alone.** Testers of Gemini's games understood the rules and the meaning better once a game had a thematic title and instructions that said what the shapes stand for, though some stayed confused. Rod Humble built The Marriage from rules, coloured squares and circles only, called it "very difficult" to understand and a "game that requires explanation", and published its rules and meaning beside it, to be read after playing. ([Osborn et al., 2019](https://cdn.aaai.org/ojs/5225/5225-52-8323-1-10-20190920.pdf), [Humble, The Marriage](https://www.rodvik.com/games/the-marriage/))
 
+The demo compares the two ways of [`DESIGN-35`](#DESIGN-35) on a small pushing game: a crowd that is shown the missing kinds of level, and a crowd in which each visitor is asked for one. The share that follows the list comes from the study of Baba is Y'all, and the share that follows a request is a slider, because no source has measured it ([Charity et al., 2022](https://arxiv.org/abs/2203.02035)):
+
+<div class="demo" data-demo="words-that-make-rules" data-step="8" data-steps="6-9" markdown>
+
+[Interactive demo: which kinds of level are missing, steps 6 to 9](../../demos/words-that-make-rules.html#step=8&steps=6-9)
+
+</div>
+
 ## How to check
 
 - `8` [Ludi's playability filter](https://evolution.sigevo.org/issues/pdf/SIGEVOlution0602.pdf) (Browne, 2012): play every generated game against itself many times and measure how often it ends with a result, whether it favours one side, and how long it lasts, before any slower evaluation. Checks `SBS-5` and "Filter every rule set with cheap checks before you evaluate it fully, …".

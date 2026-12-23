@@ -122,6 +122,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "boxoban": "lucide/square-stack",
     "crafter": "lucide/tent-tree",
     "gdmc": "lucide/trophy",
     "simcity": "lucide/building",

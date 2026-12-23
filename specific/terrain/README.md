@@ -49,6 +49,14 @@ Another way is to make the land itself alike for all. [OpenRA](../../examples/op
 
 </div>
 
+A map can also be richer where two players meet, so that they have something to fight for. [Star Ruler 2](../../examples/star-ruler-2/README.md) divides the way to the nearest home by the way to the second nearest, and gives the places in between better things ([`TERR-38`](#TERR-38); [map_generation.as](https://github.com/BlindMindStudios/StarRuler2-Source/blob/beec9bff697ffbebafaeb66d0cba1856a02cb6db/scripts/server/map_generation.as)). A formula from research, difference divided by sum, puts places in the same order ([Liapis et al., 2013](https://antoniosliapis.com/papers/towards_a_generic_method_of_evaluating_game_levels.pdf)):
+
+<div class="demo" data-demo="richer-between" data-step="4" data-steps="2-7" markdown>
+
+[Interactive demo: better things where two players meet, steps 2 to 7](../../demos/richer-between.html#step=4&steps=2-7)
+
+</div>
+
 The size of the map changes what fits on it ([`TERR-19`](#TERR-19)). [Rust](../../examples/rust/README.md) leaves the launch site and the excavator out of maps smaller than 3,500, the ring road out of maps smaller than 4,000 and the railway out of maps smaller than 4,250, and has prefab mountains only from 5,000 ([Transport Helicopter Update](https://rust.facepunch.com/news/transport-helicopter-update), [CCTV Update](https://rust.facepunch.com/news/cctv-update), [Zipline & Rail Update](https://rust.facepunch.com/news/zipline-update), [Modular Turrets (February 2020)](https://rust.facepunch.com/news/february-2020)).
 
 <div class="demo" data-demo="rust-island" data-step="11" data-steps="8-11" data-hash="size=3750" markdown>

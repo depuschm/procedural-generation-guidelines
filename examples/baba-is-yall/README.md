@@ -64,6 +64,14 @@ The groups in a cell differ from those of [Talakat](../talakat/README.md), the s
 
 In version 1, 35 of 58 levels (60.3%) were made by both. The authors call the lower share in version 2 "a disappointing finding", because they had put much work into making the two sides fit together ([Charity et al., 2022](https://arxiv.org/abs/2203.02035)).
 
+The demo shows steps of this kind on a small pushing game of its own: rules noted at the start and at the win, an address made of nine questions, the empty cells, and what might happen if visitors were asked to fill one. The last part is an assumption of the demo; the papers didn't test it ([Charity et al., 2020](https://arxiv.org/abs/2003.14294)):
+
+<div class="demo" data-demo="words-that-make-rules" data-step="4" data-steps="1-9" markdown>
+
+[Interactive demo: which kinds of level are missing, steps 1 to 9](../../demos/words-that-make-rules.html#step=4&steps=1-9)
+
+</div>
+
 **What people used.** The study of version 2 asked people to play a level, to make one, to test it and to submit it. The first 100 got a gift card of 10 dollars if they followed the instructions. 173 answers came in, and 76 were valid. These shares are of those 76 people. They could make more than one level, so the rows overlap (Developer, second paper):
 
 | What they did | Share of the 76 | Source |
