@@ -69,6 +69,14 @@ A sixth demo mines puzzles instead of building them, as Lichess does from played
 
 </div>
 
+A level can also be built from what the player will do. The demo draws a list of actions with their times, lets a dandelion seed fly, and sets each thing down where it is needed, so there is always a way ([`PUZZ-1`](#PUZZ-1)). Then it looks for shorter ways, because a plan that uses three things doesn't prove that they are needed ([`PUZZ-2`](#PUZZ-2), [`PUZZ-5`](#PUZZ-5)).
+
+<div class="demo" data-demo="a-garden-for-one-flight" data-step="9" data-steps="6-10" markdown>
+
+[Interactive demo: a garden for one flight, steps 6 to 10](../../demos/a-garden-for-one-flight.html#step=9&steps=6-10)
+
+</div>
+
 **Making it the right difficulty.** What is hard for a computer and hard for a person differ: some small Sokoban puzzles that a computer solves at once by brute force take people hours ([Jarušek and Pelánek](https://www.fi.muni.cz/~xpelanek/publications/stairs2010-final.pdf)). Tatham's Sudoku generator grades a puzzle by the hardest kind of reasoning it needs ([Tatham, Solo](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/solo.html)). Pelánek models how people solve, step by step, and finds that difficulty comes both from how hard each step is and from how the steps depend on each other ([Pelánek, Sudoku](https://www.fi.muni.cz/~xpelanek/publications/flairs-sudoku.pdf)). Nikoli, a Japanese puzzle publisher, still makes its Sudoku by hand and argues that a generated puzzle can have one hard step at the start and nothing interesting after it ([Nikoli, Why hand made](https://www.nikoli.co.jp/en/puzzles/sudoku/why_hand_made/)).
 
 <div class="demo" data-demo="box-puzzles" data-step="9" data-steps="9-10" markdown>

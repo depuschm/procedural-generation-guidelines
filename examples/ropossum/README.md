@@ -47,6 +47,14 @@ Steps 1 to 8 are the generator of 2013, in the order in which it works on one le
 | 7 | **Try the moves in depth.** If several moves make sense, the program tries them in a fixed order: cut a rope, press an air cushion, let go of a rocket, pop a bubble, wait. It follows the first one to its end before it goes back and tries the next. After each move it leaves the physics alone for a while before it asks again: 10 updates after a cut, 12 after waiting, 15 after an air cushion or a bubble, and 17 after a rocket. It stops at 80 moves in a row, which is about 15 seconds of play. To be able to go back, the public code copies the whole state of the game before each try. It also gives up on a level after about 1,500 tries | Depth-first search with a limit | Developer (agent paper; copies and 1,500: source code) | [Shaker et al., 2013, agent paper](https://cdn.aaai.org/ojs/12690/12690-52-16207-1-2-20201228.pdf), [RyseAgent.cs](https://github.com/ZGTR/CRUST-Physics-Engine/blob/7d8ca68451afcc20a7c0983ac57e2417a0111315/CRUSTEngine/CRUSTEngine/ProjectEngines/PCGEngine/PlayabilityManagers/Ryse/RyseAgent.cs) |
 | 8 | **Turn the result into a number, or stop.** The first solvable level ends the search. Otherwise a quarter of the new score comes from step 3, and three quarters from the smallest distance to Om Nom at which the candy ended. Both are scaled to lie between 0 and 1. The first should be high and the second small, and the paper doesn't say how the formula makes the two point the same way | [Weighted sum](../../general/search-based.md#SBS-4) | Developer (agent paper) | [Shaker et al., 2013, agent paper](https://cdn.aaai.org/ojs/12690/12690-52-16207-1-2-20201228.pdf) |
 
+The demo shows the order of 2013 with a dandelion seed that has to land in a flower pot: things placed at random, a score without a flight, a player by chance, and a player that drops every move after which nothing is in reach. The garden and all counts are the demo's own.
+
+<div class="demo" data-demo="a-garden-for-one-flight" data-step="4" data-steps="1-5" markdown>
+
+[Interactive demo: a garden for one flight, steps 1 to 5](../../demos/a-garden-for-one-flight.html#step=4&steps=1-5)
+
+</div>
+
 ### Share the work with a designer (2013 to 2015)
 
 | Step | What happens | Technique | Evidence | Source |
@@ -64,6 +72,14 @@ Steps 1 to 8 are the generator of 2013, in the order in which it works on one le
 | 14 | **Try again, then score the timeline.** A try fails if an action can't be carried out in time or the candy is lost. In the public code it also fails if the candy crosses its own path or two pieces overlap. The same timeline is then played again with other random choices, and the function meant for the search allows 40 tries. The paper's score adds up the length of play, loops in the path, overlaps and whether the timeline can be built, and the last two weigh most. The public code scores differently. A failed timeline gets the worst score if the candy crossed its own path, and otherwise mostly the share of its actions that it never reached. The search stops at the first timeline that works | Bounded retries, then a score | Developer (timeline paper; crossing, 40 and share: source code) | [Shaker et al., 2015, timeline paper](https://vbn.aau.dk/ws/files/226436304/progressive.pdf), [GenSimAgent.cs](https://github.com/ZGTR/CRUST-Physics-Engine/blob/7d8ca68451afcc20a7c0983ac57e2417a0111315/CRUSTEngine/CRUSTEngine/ProjectEngines/PCGEngine/PlayabilityManagers/GenSim/GenSimAgent.cs), [GenSimManager.cs](https://github.com/ZGTR/CRUST-Physics-Engine/blob/7d8ca68451afcc20a7c0983ac57e2417a0111315/CRUSTEngine/CRUSTEngine/ProjectEngines/PCGEngine/Generators/GenManagers/GenSimManager.cs) |
 
 The program that starts from the public code is the editor with steps 9 to 11. It has a further window in which the designer sets the actions on a time bar by hand, and the program tries up to 20 times to build a level under them ([GenSimTimeBar.cs](https://github.com/ZGTR/CRUST-Physics-Engine/blob/7d8ca68451afcc20a7c0983ac57e2417a0111315/CRUSTEngine/CRUSTEngine/FormsManipualtion/GenSimTimeBar.cs)). The breeding and the Prolog program of step 6 are separate Java programs, and they aren't in the repository.
+
+The second half of the demo turns the order round, as the timeline paper does. In its gardens a plan that uses three things often has a shorter way, so it looks for one.
+
+<div class="demo" data-demo="a-garden-for-one-flight" data-step="7" data-steps="6-10" markdown>
+
+[Interactive demo: a garden for one flight, steps 6 to 10](../../demos/a-garden-for-one-flight.html#step=7&steps=6-10)
+
+</div>
 
 ## What was measured
 
