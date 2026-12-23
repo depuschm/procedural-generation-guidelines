@@ -110,6 +110,14 @@ In the first game the zombies come in waves that get denser. A very large one, l
 
 Fan explains the early wave as a choice against something else. Some games secretly get easier for weak players. He avoids that, because players who find out can exploit it, and because it spoiled games for him. His own rule passes this test: "we're not changing the health of any of the zombies", and a player who knows it will still play as well as possible ([Fan, 2019](https://www.youtube.com/watch?v=_o2aNOKe1NU)).
 
+The demo tries the rule on a pancake garden with mice as guests, a quick cook and a slow one. In its counts holding back never pays, as Fan says, as long as spare time is worth nothing. If the cook can bake ahead in that time, holding back does pay. And a limit of 75 percent left hurries the slow cook too. All numbers are the demo's own.
+
+<div class="demo" data-demo="the-next-guest-comes-early" data-step="3" data-steps="1-10" markdown>
+
+[Interactive demo: the next guest comes early, steps 1 to 10](../../demos/the-next-guest-comes-early.html#step=3&steps=1-10)
+
+</div>
+
 **What the sources don't say.** For the music: what plays after hand 8, how the notes and the recordings share the phases in detail, and whether chance picks anything at all. For the waves: which zombies come, in which lane, and how much of that is random. The two accounts of the deck also differ. In 2009 Fan said that it was put into the game, in 2010 that the team never got far with it ([Arendt, 2009](https://www.escapistmagazine.com/exclusive-the-brains-behind-plants-vs-zombies/), [PC Gamer, page 2](https://www.pcgamer.com/making-of-plants-vs-zombies/2/)).
 
 ## Versions

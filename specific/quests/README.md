@@ -101,6 +101,14 @@ Risk of Rain 2's combat directors pace by budget instead: each earns credits eve
 
 </div>
 
+Pace can also follow the player without any measure of stress. In [Plants vs. Zombies](../../examples/plants-vs-zombies/README.md) the next wave comes at once when enough of the present one is gone, and the zombies stay as strong as they are ([Fan, 2019](https://www.youtube.com/watch?v=_o2aNOKe1NU)). The demo compares a clock, such a limit and both, for cooks from slow to quick. It also asks whether players gain anything by holding back: not here, unless they can use the time they win ([`QUEST-29`](#QUEST-29), [`QUEST-14`](#QUEST-14)).
+
+<div class="demo" data-demo="the-next-guest-comes-early" data-step="5" data-steps="3-9" markdown>
+
+[Interactive demo: the next guest comes early, steps 3 to 9](../../demos/the-next-guest-comes-early.html#step=5&steps=3-9)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |

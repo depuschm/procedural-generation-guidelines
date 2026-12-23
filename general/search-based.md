@@ -148,6 +148,8 @@ What can a search do with a candidate that breaks a rule? It can throw it away. 
 
 </div>
 
+[GAVEL](../examples/gavel/README.md) goes a third way: a failed game may hold a cell for as long as no better one wants it ([`SBS-26`](#SBS-26)). Whether that pays depends on the search. In [a small copy of it](../demos/one-bracket-at-a-time.html#step=9) it made no clear difference.
+
 ## Key rules
 
 ### Designing the search

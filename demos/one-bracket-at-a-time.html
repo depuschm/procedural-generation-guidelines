@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One bracket at a time: how a program changes a board game by one rule, tests the result and keeps the best of each kind, in ten steps</title>
+<style>  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .num { font-variant-numeric: tabular-nums; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { font: inherit; padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  .embed.narrow .ccap { min-height: 5.8em; }      /* equally high at every step, also on a phone */
+  .embed.narrow .ckey { min-height: 80px; align-content: flex-start; }
+  @media (max-width: 560px) {   /* ten steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; padding: 3px 4px; }
+  }
+  @media (max-width: 376px) {
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .cnav { padding-left: 4px; padding-right: 4px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 0; }
+    .embed .cnav .btn { min-width: 27px; padding: 3px 0; }
+    .cfoot { font-size: .75rem; margin-left: 8px; margin-right: 8px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 4.6em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .side p + h3, .side .legend + h3 { margin-top: 14px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; }
+  .ckey label output { min-width: 3.4em; }
+  .ckey label.wide { flex: 1.5 1 300px; max-width: 400px; }
+  .ctl { display: flex; align-items: center; gap: 8px; font-size: .88rem; color: var(--muted); }
+  .ckey .ctl { flex: 0 0 auto; min-height: 34px; }
+  .ctl .btn { white-space: nowrap; }
+  .ckey .ctl .btn { min-width: 74px; }
+  .side p { margin-bottom: 6px; }
+  /* ---- The board of step 10 can be played with the keyboard ---- */
+  canvas#view:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .ckey .ctl .btn { min-width: 0; }
+  .embed .credit { white-space: nowrap; }
+  .controls .ctl { flex-wrap: wrap; align-self: end; }
+  .ctl .lx { white-space: nowrap; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>One bracket at a time</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    How can a program invent a board game? One way: take a game that works, cut out a single rule, put another one in its place, and play the result many times to see whether it is still a game.
+    The research program <a href="../examples/gavel/">GAVEL</a> did this in 2024 with a language model that writes the new rule (<a href="https://arxiv.org/abs/2407.09388">Todd et al.</a>).
+    <strong>This page does it in small, with acorns, chestnuts and thirty games of its own. It has no language model: its program only counts which rules stood in such places before.</strong>
+    Click through the steps, change a rule, and play what comes out.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="436" role="img" aria-label="The text of a small board game in brackets, beside a board with acorns and chestnuts"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this state</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed (any text)</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label><span class="lx">Game (steps 1, 2, 3, 7 and 8)</span><span class="ls">Game</span> <output id="gameOut"></output>
+      <input type="range" id="game" min="1" max="30" step="1" aria-label="Game">
+    </label>
+    <label><span class="lx">Bracket (steps 1 to 3)</span><span class="ls">Bracket</span> <output id="cutOut"></output>
+      <input type="range" id="cut" min="0" max="20" step="1" aria-label="Bracket">
+    </label>
+    <label><span class="lx">Temperature (steps 2 to 6)</span><span class="ls">Temperature</span> <output id="heatOut"></output>
+      <input type="range" id="heat" min="50" max="150" step="25" aria-label="Temperature">
+    </label>
+    <label><span class="lx">Text to look at (steps 5 and 6)</span><span class="ls">Text</span> <output id="textOut"></output>
+      <input type="range" id="text" min="1" max="100" step="1" aria-label="Text to look at">
+    </label>
+    <label><span class="lx">Measure set by hand (step 7)</span><span class="ls">Measure</span>
+      <select id="which" aria-label="Measure set by hand">
+        <option value="0">balance</option>
+        <option value="1">decided</option>
+        <option value="2">ended</option>
+        <option value="3">choice</option>
+        <option value="4">thinking pays</option>
+      </select>
+    </label>
+    <label><span class="lx">Its value</span><span class="ls">Its value</span> <output id="badOut"></output>
+      <input type="range" id="bad" min="0" max="100" step="5" aria-label="Value of the measure">
+    </label>
+    <label><span class="lx">Round of the search (step 9)</span><span class="ls">Round</span> <output id="roundOut"></output>
+      <input type="range" id="round" min="0" max="30" step="1" aria-label="Round of the search">
+    </label>
+    <label><span class="lx">Games that failed (steps 9 and 10)</span><span class="ls">Failed games</span>
+      <select id="keep" aria-label="Games that failed">
+        <option value="1">may stay</option>
+        <option value="0">must go</option>
+      </select>
+    </label>
+    <label><span class="lx">Square of the grid (step 9)</span><span class="ls">Square</span> <output id="cellOut"></output>
+      <input type="range" id="cell" min="0" max="40" step="1" aria-label="Square of the grid">
+    </label>
+    <label><span class="lx">Family line (step 10)</span><span class="ls">Line</span> <output id="lineOut"></output>
+      <input type="range" id="line" min="1" max="40" step="1" aria-label="Family line">
+    </label>
+    <label><span class="lx">Game in the line (step 10)</span><span class="ls">Game</span> <output id="atOut"></output>
+      <input type="range" id="at" min="1" max="7" step="1" aria-label="Game in the line">
+    </label>
+    <div class="ctl" role="group" aria-label="Your game (step 10)"><span class="lx">Your game</span>
+      <button class="btn" id="undo" type="button">Take back</button><button class="btn" id="again" type="button">Start again</button>
+    </div>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (what drives the step)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>What follows the source, and what is this page’s own.</strong>
+    From the paper and its public code come: games as nested brackets; cutting out one pair and filling the gap with the text on both sides in view; the three temperatures 0.5, 1 and 1.5 and the question how many fills are new and valid; starting games that were held back; three games a round, one gap in each and three fills; dropping what isn’t new; 100 games by chance first, then ten games between thinking players and ten of one against chance; the marks −3, −2, −1 and 0.01 to 1; the harmonic mean; and a grid in which a failed game may hold an empty square.
+    This page’s own are the rule language, the thirty games, the counts in place of a language model, the grid with 40 squares and its three hand-picked facts, 30 rounds instead of 500, and every number in the pictures except the violet marks in step 4, which come from table 2 of the paper. The three marks of one of GAVEL’s starting games, in the text of step 8, were read from its saved results; the <a href="../examples/gavel/">page on GAVEL</a> links them.
+  </div>
+  <div class="note" data-full-only>
+    <strong>Where it is weaker than the original.</strong>
+    The counts can only put in brackets that they have seen, in new combinations; a language model can write ones that nobody has written. The thinking players here have a fixed number of tries, in GAVEL a quarter of a second for each move. The boards are so small that the marks come out high and many games look good.
+    Keeping failed games as stepping stones made little difference in this small search: compare both settings in step 9 with a few seeds. Nor does a mark say that a game is fun. The authors write the same of theirs, and let people choose. The repository’s page on <a href="../examples/gavel/">GAVEL</a> has the evidence; <a href="board-games.html">New board games, judged by playing themselves</a> breeds rules without anything learned, and <a href="map-elites.html">Levels by search</a> explains the grid with levels.
+  </div>
+
+  <p class="credit" data-embed-only>
+    After <a href="https://arxiv.org/abs/2407.09388" target="_blank" rel="noopener">Todd et al., 2024</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="one-bracket-at-a-time.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Sources:
+      Graham Todd, Alexander G. Padula, Matthew Stephenson, Éric Piette, Dennis J.N.J. Soemers and Julian Togelius, <a href="https://arxiv.org/abs/2407.09388">GAVEL: Generating Games Via Evolution and Language Models</a> (2024), and its public code: <a href="https://github.com/gdrtodd/gavel/blob/1a849c3ba00c3ecb1194c202451a617ef0556b60/mutators.py">mutators.py</a>, <a href="https://github.com/gdrtodd/gavel/blob/1a849c3ba00c3ecb1194c202451a617ef0556b60/fitness_helpers.py">fitness_helpers.py</a> and <a href="https://github.com/gdrtodd/gavel/blob/1a849c3ba00c3ecb1194c202451a617ef0556b60/archives.py">archives.py</a>.
+      No text, code or game of GAVEL or Ludii is used here.
+    </p>
+    <p>
+      How the model works:
+      <strong>Filling.</strong> For every pair of brackets in 24 games the page notes the piece, up to ten words before it and up to ten after it. For a hole it counts, outwards from the gap, how many words agree on each side. A piece is drawn with the weight 2 to the power of agreeing words ÷ temperature, or 0 if none agrees. Only its outer word goes into the hole; each of its parts is then a hole of its own, whose left side is known and whose right side is known only for the last part.
+      <strong>Reading.</strong> A text can be read if every bracket has the parts that its first word needs.
+      <strong>Playing.</strong> Two players take turns; a game that isn’t over after 60 nuts counts as a draw without an end. The thinking player takes a win if it sees one, avoids moves that lose at once, and spreads 24 tries over the rest, more of them on what looks good; each try goes on by chance to the end. Your opponent in step 10 has 600 tries.
+      <strong>The mark.</strong> −3: can’t be read. −2: over in under two moves on average. −1: with players who lay by chance, one side wins over half of all games more than the other, or fewer than half of the positions leave a choice; or, with thinking players, under a fifth of the games end, they last under three moves, or under a tenth leave a choice (a fourth limit of the public code, on the use of the board, is left out). Otherwise the harmonic mean of five measures. The paper names a sixth, how much of the board gets used; the public code leaves it out of the mark, and so does this page.
+      <strong>The same dice.</strong> The test games of a text depend on the seed and on the text. The same text always gets the same mark, but two texts that mean the same get different test games.
+      <strong>Changes that change nothing</strong> are found by a check of this page’s own: parent and child play 100 games by chance with the same dice, and every move and result must be the same.
+      <strong>The family lines</strong> are sorted so that the ones that show most come first: a last game with a mark of at least 0.5, a failed ancestor, a change that changes nothing, then length and mark.
+    </p>
+    <p>
+      In step 10 the board can also be played with the keyboard: move to the picture with the Tab key, use the arrow keys, and lay a nut with Enter.
+      Everything is deterministic: the seed, all settings and your moves are stored in the page’s address, so a copied link reproduces this exact picture.
+      See also <a href="coevolved-games.html">Parts that evolve together</a> and <a href="ngram-levels.html">what a program learns by counting neighbours</a>.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// The method is the one of GAVEL (Todd et al., 2024), in small: cut one bracket out of a game, fill the gap, test, keep the
+// best of each kind. The rule language, the thirty games, the counts that stand in for a language model, the players and
+// every number are this page's own. No Math.random anywhere.
+// ---------------------------------------------------------------------------
+// @logic
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const sum = a => a.reduce((x, y) => x + y, 0), mean = a => (a.length ? sum(a) / a.length : 0);
+function hashString(s) {                // FNV-1a, 32 bit, with a last stir so that names that differ in one digit land far apart
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); return (h ^ (h >>> 16)) >>> 0;
+}
+function stream(name) {                 // mulberry32: one row of random numbers for each name
+  let a = hashString(name);
+  return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
+// ----- The rule language: every bracket is one word, perhaps a number, and brackets inside it. ROLE says what a bracket is, NEED which roles its parts must have.
+const ROLE = { game: "game", board: "board", square: "size", wide: "size", turn: "turn", lay: "lay", then: "then", free: "place", beside: "place", apart: "place", lowest: "place", rim: "place", either: "place", take: "deed", flip: "deed", between: "target", shut: "target", near: "target",
+  ends: "ends", when: "when", row: "question", patch: "question", corners: "question", edge: "question", bridge: "question", group: "question", have: "question", full: "question", stuck: "question", you: "result", they: "result", nobody: "result", most: "result" };
+const NEED = { game: ["board", "turn", "ends"], board: ["size"], turn: ["lay"], lay: ["place"], then: ["deed"], either: ["place", "place"], take: ["target"], flip: ["target"], when: ["question", "result"] };
+const A_ROLE = { game: "a whole game", board: "a board", size: "a size", turn: "a turn", lay: "a move", then: "an extra", place: "a place", deed: "a deed", target: "a target", ends: "the endings", when: "an ending", question: "a question", result: "a result" };
+// A game is kept as a list of words: "(row", "4", ")". A place is one bracket in it, from s to e.
+const toWords = text => text.replace(/\)/g, " ) ").trim().split(/\s+/), toText = w => w.join(" ").replace(/ \)/g, ")");
+function brackets(w) {                  // all brackets of a game, in the order in which they open
+  const out = [], open = [];
+  for (let i = 0; i < w.length; i++) if (w[i] === ")") { const b = open.pop(); b.e = i + 1; } else if (w[i][0] === "(") { const b = { s: i, e: 0, head: [w[i].slice(1)], kids: [], depth: open.length, up: open.length ? open[open.length - 1] : null, i: out.length }; if (b.up) b.up.kids.push(b); open.push(b); out.push(b); } else open[open.length - 1].head.push(w[i]);
+  return out;
+}
+function faultIn(b) {                   // "" if the program can read the bracket, or the first thing that it can't make sense of
+  const h = b.head[0]; let need = NEED[h] || [];
+  if (h === "ends") need = b.kids.length ? b.kids.map(() => "when") : ["when"];
+  if (h === "turn" && b.kids.length > 1) need = ["lay", "then"];
+  for (let i = 0; i < Math.max(need.length, b.kids.length); i++) { const k = b.kids[i]; if (!k) return "(" + h + " …) lacks " + A_ROLE[need[i]]; const r = ROLE[k.head[0]]; if (r !== need[i]) return need[i] ? "(" + h + " …) needs " + A_ROLE[need[i]] + " there, not " + A_ROLE[r] : "(" + h + " …) has a part too many"; }
+  for (const k of b.kids) { const f = faultIn(k); if (f) return f; }
+  return "";
+}
+
+// ----- The games. All thirty are this page's own; the first 24 are read, the last 6 are held back.
+const G_ = (name, size, place, extra, ...ends) => ({ name, words: toWords("(game (board (" + size + ")) (turn (lay " + place + ")" + (extra ? " (then " + extra + ")" : "") + ") (ends " + ends.map(e => "(when " + e + ")").join(" ") + "))") });
+const READ = [
+  G_("Three Acorns", "square 3", "(free)", "", "(row 3) (you win)", "(full) (nobody wins)"),
+  G_("Long Hedge", "square 5", "(free)", "", "(row 4) (you win)", "(full) (nobody wins)"),
+  G_("Snug Row", "square 4", "(beside any)", "", "(row 4) (you win)", "(full) (nobody wins)"),
+  G_("Tumble Down", "wide 6 5", "(lowest)", "", "(row 4) (you win)", "(full) (nobody wins)"),
+  G_("Shy Rows", "square 4", "(free)", "", "(row 3) (you lose)", "(full) (nobody wins)"),
+  G_("Turncoats", "square 4", "(beside theirs)", "(flip (between))", "(full) (most wins)"),
+  G_("Turncoat Rows", "square 5", "(beside any)", "(flip (between))", "(row 5) (you win)", "(full) (most wins)"),
+  G_("Nutcracker", "square 5", "(free)", "(take (between))", "(row 4) (you win)", "(full) (nobody wins)"),
+  G_("Footbridge", "square 5", "(free)", "", "(bridge) (you win)", "(full) (nobody wins)"),
+  G_("Winding Bridge", "square 5", "(either (beside own) (rim))", "", "(bridge) (you win)", "(stuck) (nobody wins)"),
+  G_("Keep Apart", "square 5", "(apart any)", "", "(stuck) (you win)"),
+  G_("Last Nut", "square 5", "(apart own)", "", "(stuck) (they win)"),
+  G_("Three Corners", "square 4", "(beside any)", "", "(corners 3) (you win)", "(full) (nobody wins)"),
+  G_("Rim Run", "square 5", "(rim)", "", "(row 3) (you win)", "(stuck) (nobody wins)"),
+  G_("Bird Nest", "square 4", "(free)", "", "(patch) (you win)", "(full) (nobody wins)"),
+  G_("Falling Nest", "wide 6 4", "(lowest)", "", "(patch) (you win)", "(full) (nobody wins)"),
+  G_("No Nest", "square 4", "(free)", "", "(patch) (you lose)", "(full) (they win)"),
+  G_("Thicket", "square 5", "(apart theirs)", "", "(group 5) (you win)", "(stuck) (nobody wins)"),
+  G_("Loners", "square 5", "(free)", "", "(group 4) (you lose)", "(full) (nobody wins)"),
+  G_("Shake the Tree", "square 4", "(free)", "(flip (near))", "(full) (most wins)"),
+  G_("Shake Three", "square 4", "(free)", "(flip (near))", "(row 4) (they lose)", "(full) (most wins)"),
+  G_("Fenced In", "square 5", "(free)", "(take (shut))", "(have 9) (you win)", "(stuck) (nobody wins)"),
+  G_("Pantry", "square 5", "(free)", "(take (between))", "(have 8) (they lose)", "(full) (nobody wins)"),
+  G_("Edge of the Wood", "square 5", "(beside any)", "", "(edge 7) (you win)", "(full) (nobody wins)"),
+];
+const HELD = [
+  G_("Four, Not Three", "square 5", "(free)", "", "(row 4) (you win)", "(row 3) (you lose)", "(full) (nobody wins)"),
+  G_("Falling Turncoats", "wide 6 4", "(lowest)", "(flip (between))", "(full) (most wins)"),
+  G_("Bridge or Corners", "square 5", "(beside any)", "", "(bridge) (you win)", "(corners 3) (you win)", "(full) (nobody wins)"),
+  G_("Crowded Nest", "square 4", "(free)", "(take (near))", "(patch) (you win)", "(stuck) (nobody wins)"),
+  G_("Quiet Rows", "square 4", "(apart own)", "", "(row 3) (you win)", "(stuck) (they win)"),
+  G_("Hoard", "wide 6 4", "(beside own)", "(take (between))", "(group 6) (you win)", "(full) (most wins)"),
+];
+const GAMES = [...HELD, ...READ];
+
+// ----- What has been counted: for each bracket inside the 24 games that were read, the words before it and the words after it
+const NEAR = 10;                        // so many words on each side are compared
+const PLACES = READ.flatMap((g, k) => brackets(g.words).slice(1).map(b => ({ game: k, head: b.head, kids: b.kids.length, text: toText(g.words.slice(b.s, b.e)), before: g.words.slice(Math.max(0, b.s - NEAR), b.s).reverse(), after: g.words.slice(b.e, b.e + NEAR) })));
+function agree(p, before, after) {      // how many words agree, counted from the gap to the left and to the right
+  let n = 0; const b = before.length;
+  for (let i = 0; i < p.before.length && i < b && p.before[i] === before[b - 1 - i]; i++) n++;
+  if (after) for (let i = 0; i < p.after.length && i < after.length && p.after[i] === after[i]; i++) n++;
+  return n;
+}
+const VOTE = new Float64Array(PLACES.length);
+// One bracket for a gap, from the outside in: a place is drawn, the more words agree the likelier; its first word goes into the gap, and then each of its parts is a gap of its own.
+function write(before, after, heat, rnd, deep = 0) {
+  let all = 0, k = 0; const up = Math.pow(2, 1 / heat);
+  for (let i = 0; i < PLACES.length; i++) { const n = agree(PLACES[i], before, after); all += VOTE[i] = n ? Math.pow(up, n) : 0; }
+  let r = rnd() * all; while (k < PLACES.length - 1 && (r -= VOTE[k]) > 0) k++;
+  const p = PLACES[k], out = ["(" + p.head[0], ...p.head.slice(1)];
+  if (deep < 7) for (let i = 0; i < p.kids; i++) out.push(...write([...before, ...out], i === p.kids - 1 && after ? [")", ...after] : null, heat, rnd, deep + 1));
+  out.push(")"); return out;
+}
+const fill = (w, b, heat, rnd) => write(w.slice(0, b.s), w.slice(b.e), heat, rnd);
+const swap = (w, b, piece) => [...w.slice(0, b.s), ...piece, ...w.slice(b.e)];
+function writeAll(heat, rnd) { const out = ["(game"]; for (let i = 0; i < 3; i++) out.push(...write(out, i === 2 ? [")"] : null, heat, rnd, 1)); out.push(")"); return out; }
+
+// ----- The boards. At most 30 squares, so the nuts of one player fit into one whole number: one bit for each square.
+const GEO = new Map();
+function geo(w, h) {
+  const key = w * 10 + h; if (GEO.has(key)) return GEO.get(key);
+  const N = w * h, g = { w, h, N, all: 2 ** N - 1, L: 0, R: 0, T: 0, B: 0, patch: 0, rays: [], start: {}, shift: [1, w, w + 1, w - 1] }, on = (x, y) => x >= 0 && x < w && y >= 0 && y < h, bit = (x, y) => 1 << (y * w + x);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (!x) g.L |= bit(x, y); if (x === w - 1) g.R |= bit(x, y); if (!y) g.T |= bit(x, y); if (y === h - 1) g.B |= bit(x, y); if (on(x + 1, y + 1)) g.patch |= bit(x, y);
+    g.rays.push([[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]].map(([i, j]) => { const r = []; for (let k = 1; on(x + i * k, y + j * k); k++) r.push(bit(x + i * k, y + j * k)); return r; }).filter(r => r.length > 1));
+  }
+  for (const n of [3, 4, 5]) g.start[n] = [[1, 0], [0, 1], [1, 1], [-1, 1]].map(([i, j]) => { let m = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (on(x + i * (n - 1), y + j * (n - 1))) m |= bit(x, y); return m; });
+  g.rim = g.L | g.R | g.T | g.B; g.corner = (g.L | g.R) & (g.T | g.B); GEO.set(key, g); return g;
+}
+const count = v => { v -= (v >>> 1) & 0x55555555; v = (v & 0x33333333) + ((v >>> 2) & 0x33333333); return Math.imul((v + (v >>> 4)) & 0x0f0f0f0f, 0x01010101) >>> 24; };
+const beside = (g, m) => (((m & ~g.R) << 1) | ((m & ~g.L) >>> 1) | (m << g.w) | (m >>> g.w)) & g.all;
+const spread = (g, s, m) => { let p; do { p = s; s |= beside(g, s) & m; } while (s !== p); return s; };
+const nth = (m, k) => { while (k--) m &= m - 1; return 31 - Math.clz32(m & -m); };
+const bitsOf = m => { const o = []; for (; m; m &= m - 1) o.push(31 - Math.clz32(m & -m)); return o; };
+
+// A game made ready for play
+function ready(w) {
+  const all = brackets(w), [board, turn, ends] = all[0].kids, z = board.kids[0].head, then = turn.kids[1];
+  return { g: z[0] === "square" ? geo(+z[1], +z[1]) : geo(+z[1], +z[2]), place: turn.kids[0].kids[0], deed: then ? then.kids[0].head[0] : "", target: then ? then.kids[0].kids[0].head[0] : "", ends: ends.kids.map(e => ({ ask: e.kids[0].head[0], n: +e.kids[0].head[1] || 0, res: e.kids[1].head.join(" "), b: e })) };
+}
+function region(g, p, own, their) {     // the squares that a place allows; "beside" and "apart" allow every square as long as there is no such nut
+  switch (p.head[0]) {
+    case "rim": return g.rim;
+    case "lowest": { const f = g.all & ~(own | their); return f & ~(f >>> g.w); }
+    case "either": return region(g, p.kids[0], own, their) | region(g, p.kids[1], own, their);
+    case "beside": case "apart": { const m = p.head[1] === "own" ? own : p.head[1] === "theirs" ? their : own | their; if (!m) return g.all; const n = beside(g, m); return p.head[0] === "beside" ? n : g.all & ~n; }
+    default: return g.all;
+  }
+}
+const options = (G, own, their) => region(G.g, G.place, own, their) & G.g.all & ~(own | their);
+function rowAt(g, m, n) { const st = g.start[n]; if (st) for (let d = 0; d < 4; d++) { let v = m & st[d]; for (let i = 1; i < n && v; i++) v &= m >>> (g.shift[d] * i); if (v) return [d, v & -v]; } return null; }
+function holds(G, q, own, their, next) {
+  const g = G.g;
+  switch (q.ask) {
+    case "row": { const st = g.start[q.n]; for (let d = 0; d < 4; d++) { let v = own & st[d]; for (let i = 1; i < q.n && v; i++) v &= own >>> (g.shift[d] * i); if (v) return true; } return false; }
+    case "patch": return (own & (own >>> 1) & (own >>> g.w) & (own >>> (g.w + 1)) & g.patch) !== 0;
+    case "corners": return count(own & g.corner) >= q.n;
+    case "edge": return count(own & g.rim) >= q.n;
+    case "have": return count(own) >= q.n;
+    case "bridge": { let s = own & g.L; if (s && spread(g, s, own) & g.R) return true; s = own & g.T; return s !== 0 && (spread(g, s, own) & g.B) !== 0; }
+    case "group": { let r = own; while (r) { const s = spread(g, r & -r, own); if (count(s) >= q.n) return true; r &= ~s; } return false; }
+    case "full": return (own | their) === g.all;
+    default: return !next;              // stuck
+  }
+}
+// One move: a nut is laid on square q, and the extra of the turn follows. me and it hold the nuts of the one who lays and of the other.
+let me = 0, it = 0, next = 0, by = -1, laid = 0;
+function lay(G, q) {
+  const g = G.g, one = 1 << q; me |= one; laid++;
+  if (!G.deed) return 0;
+  let hit = 0;
+  if (G.target === "between") { for (const r of g.rays[q]) { let m = 0; for (const c of r) { if (it & c) m |= c; else { if (me & c) hit |= m; break; } } } }
+  else if (G.target === "near") hit = beside(g, one) & it;
+  else for (let r = beside(g, one) & it; r;) { const s = spread(g, r & -r, it); if (!(beside(g, s) & ~(me | it))) hit |= s; r &= ~s; }
+  it &= ~hit; if (G.deed === "flip") me |= hit;
+  return hit;
+}
+const ON = 0, WIN = 1, LOSE = 2, DRAW = 3, OPEN = 4;   // for the one who has just laid; OPEN: nobody can lay, and no rule says what now
+function verdict(G) {                   // the endings are asked in the order of the text
+  next = options(G, it, me); by = -1;
+  for (let i = 0; i < G.ends.length; i++) if (holds(G, G.ends[i], me, it, next)) { by = i; const r = G.ends[i].res; if (r === "most wins") { const d = count(me) - count(it); return d > 0 ? WIN : d < 0 ? LOSE : DRAW; } return r === "you win" || r === "they lose" ? WIN : r === "nobody wins" ? DRAW : LOSE; }
+  return next ? ON : OPEN;
+}
+
+// ----- The two players: one lays anywhere by chance; one thinks: it tries each move, ends the game many times by chance, and prefers what went well
+const LIMIT = 60, THINK = 24, GAMES_R = 100, GAMES_T = 10;
+let dice = 1; const roll = n => { dice ^= dice << 13; dice ^= dice >>> 17; dice ^= dice << 5; return (dice >>> 0) % n; };
+const setDice = name => { dice = hashString(name) | 1; };
+function toTheEnd(G, can, n) {          // by chance to the end; 1 if the one to move now wins, -1 if the other does
+  let s = 1;
+  for (; n < LIMIT; n++) { lay(G, nth(can, roll(count(can)))); const v = verdict(G); if (v) return v === WIN ? s : v === LOSE ? -s : 0; can = next; const t = me; me = it; it = t; s = -s; }
+  return 0;
+}
+function think(G, own, their, can, n, tries) {
+  const list = [], all = bitsOf(can);
+  for (const q of all) { me = own; it = their; lay(G, q); const v = verdict(G); if (v === WIN) return q; if (v !== LOSE) list.push({ q, me, it, next, v, s: 0, k: 0 }); }
+  if (!list.length) return all[roll(all.length)];
+  if (list.length === 1) return list[0].q;
+  for (let i = list.length - 1; i > 0; i--) { const j = roll(i + 1); [list[i], list[j]] = [list[j], list[i]]; }
+  for (let t = 0; t < tries || t < list.length; t++) {
+    let c = list[t]; if (t >= list.length) { let top = -9; const l = Math.log(t); for (const o of list) { const v = o.s / o.k + Math.sqrt(l / o.k); if (v > top) { top = v; c = o; } } }
+    if (c.v === ON) { me = c.it; it = c.me; c.s -= toTheEnd(G, c.next, n + 1); } c.k++;
+  }
+  return list.reduce((a, b) => (b.k > a.k || (b.k === a.k && b.s > a.s) ? b : a)).q;
+}
+// A whole game. who: how many tries the first and the second player have for a move; 0 stands for chance
+function play(G, who, log) {
+  let own = 0, their = 0, can = options(G, 0, 0), s = 0, n = 0, choice = 0;
+  while (can && n < LIMIT) {
+    if (can & (can - 1)) choice++;
+    const q = who[s] ? think(G, own, their, can, n, who[s]) : nth(can, roll(count(can)));
+    me = own; it = their; const hit = lay(G, q), v = verdict(G); n++;
+    if (log) log.push({ q, s, hit, a: s ? it : me, b: s ? me : it, by: v ? by : -1 });
+    if (v) return { win: v === WIN ? s : v === LOSE ? 1 - s : -1, n, choice, end: v !== OPEN };
+    own = it; their = me; can = next; s = 1 - s;
+  }
+  return { win: -1, n, choice, end: false };
+}
+
+// ----- The tests, from cheap to expensive, and the mark
+const FLOOR = 0.01, NAMES = ["balance", "decided", "ended", "choice", "thinking pays"];
+const harmonic = v => v.length / sum(v.map(x => 1 / Math.max(FLOOR, x)));
+function tally(list) { const n = list.length, t = [0, 0, 0]; let len = 0, choice = 0, end = 0; for (const r of list) { t[r.win < 0 ? 2 : r.win]++; len += r.n; choice += r.choice; end += r.end; } return { n, wins: t, balance: 1 - Math.abs(t[0] - t[1]) / n, decided: 1 - t[2] / n, ended: end / n, choice: len ? choice / len : 0, turns: len / n }; }
+const many = (G, n, who) => Array.from({ length: n }, (_, i) => play(G, who(i)));
+// The first tests: can the program read it, and is it a game at all when both players lay by chance? They stop at the first fault. cost: nuts laid in each test, on the board and in the head
+function quick(w, name) {
+  const fault = faultIn(brackets(w)[0]), o = { name, fault, mark: -3, gate: 0, cost: [0, 0], random: null, self: null, values: null, why: fault };
+  if (fault) return o;
+  const G = o.G = ready(w); setDice(name); laid = 0; const r = o.random = tally(many(G, GAMES_R, () => [0, 0])); o.cost[0] = laid; o.gate = 1;
+  if (r.turns < 2) { o.mark = -2; o.why = "over in " + r.turns.toFixed(1) + " moves on average"; }
+  else if (r.balance < 0.5) { o.mark = -1; o.why = "one side wins far too often (" + r.wins[0] + " to " + r.wins[1] + ")"; }
+  else if (r.choice < 0.5) { o.mark = -1; o.why = "often only one square is allowed"; }
+  else { o.mark = 0; o.gate = 2; }
+  return o;
+}
+// The dear tests, only for a game that is left: ten games of two thinking players, and ten of a thinking player against chance
+function more(o) {
+  if (o.gate !== 2 || o.mark) return o;
+  const G = o.G; setDice(o.name + "|think"); laid = 0; const t = o.self = tally(many(G, GAMES_T, () => [THINK, THINK])), d = many(G, GAMES_T, i => (i % 2 ? [0, THINK] : [THINK, 0])); o.cost[1] = laid;
+  o.values = [t.balance, t.decided, t.ended, t.choice, d.filter((x, i) => x.win === i % 2).length / GAMES_T];
+  if (t.ended < 0.2 || t.turns < 3 || t.choice < 0.1) { o.mark = -1; o.why = t.ended < 0.2 ? "hardly any game comes to an end" : t.turns < 3 ? "over in " + t.turns.toFixed(1) + " moves on average" : "hardly any choice"; }
+  else { o.mark = harmonic(o.values); o.gate = 3; }
+  return o;
+}
+const test = (w, name) => more(quick(w, name));
+
+// ----- The grid: the best game of each kind. Three facts that are read off the text give a game its square.
+const GOALS = ["row", "shape", "amount", "bridge", "no room"], WAYS = ["anywhere", "some places", "takes", "turns over"], ACROSS = 2 * WAYS.length, CELLS = ACROSS * GOALS.length;
+const GOAL_OF = { row: 0, patch: 1, corners: 1, edge: 2, group: 2, have: 2, bridge: 3, full: 4, stuck: 4 };
+function cellOf(w) {                    // row: what the first ending with a winner asks; column: up to 16 squares or more, and what a turn does
+  const G = ready(w), e = G.ends.find(q => q.res !== "nobody wins") || G.ends[0];
+  return ACROSS * GOAL_OF[e.ask] + (G.g.N > 16 ? WAYS.length : 0) + (G.deed ? (G.deed === "take" ? 2 : 3) : G.place.head[0] === "free" ? 0 : 1);
+}
+const ROUNDS = 30, PICKS = 3, FILLS = 3;
+// The search: each round draws three games from the grid, cuts one bracket out of each and fills it three times.
+function newRun(seed, keep) {
+  const R = { seed, keep, round: 0, rnd: stream(seed + "|search"), cells: Array(CELLS).fill(null), log: [], known: new Map(), all: [], tried: 0, same: 0, bad: 0, failed: 0, passed: 0, taken: 0 };
+  HELD.forEach((g, i) => { const o = newcomer(R, g.words, null, 0); o.name = g.name; settle(R, o); }); R.log.push(R.cells.slice());
+  return R;
+}
+function newcomer(R, words, from, round, cut) { const text = toText(words); let t = R.known.get(text); if (!t) R.known.set(text, t = test(words, R.seed + "|" + text)); const o = { id: R.all.length, words, text, from, round, cut, mark: t.mark, t, cell: t.mark === -3 ? -1 : cellOf(words) }; R.all.push(o); return o; }
+function settle(R, o) { if (o.cell < 0 || (o.mark < 0 && !R.keep && o.from)) return false; const was = R.cells[o.cell]; if (was && was.mark >= o.mark) return false; R.cells[o.cell] = o; o.beat = was; if (was) R.taken++; return true; }
+function oneRound(R) {
+  const full = R.cells.filter(Boolean), seen = new Set(); R.round++;
+  const picks = Array.from({ length: PICKS }, () => full[Math.floor(R.rnd() * full.length)]), born = [];
+  for (const p of picks) { const b = brackets(p.words).slice(1), cut = b[Math.floor(R.rnd() * b.length)]; for (let i = 0; i < FILLS; i++) { const piece = fill(p.words, cut, 1, R.rnd); born.push({ p, cut, piece, words: swap(p.words, cut, piece) }); } }
+  for (const c of born) { const text = toText(c.words); R.tried++; if (text === c.p.text || seen.has(text)) { R.same++; continue; } seen.add(text);
+    const o = newcomer(R, c.words, c.p, R.round, { s: c.cut.s, old: toText(c.p.words.slice(c.cut.s, c.cut.e)), now: toText(c.piece) }); if (o.mark === -3) R.bad++; else if (o.mark < 0) R.failed++; else R.passed++; settle(R, o); }
+  R.log.push(R.cells.slice());
+}
+const lineOf = o => { const l = []; for (; o; o = o.from) l.unshift(o); return l; };
+// Do two games play the same? With the same dice, all 100 games by chance must go the same way.
+function alike(a, b) { const run = w => { const G = ready(w); setDice("alike"); return Array.from({ length: GAMES_R }, () => { const l = [], r = play(G, [0, 0], l); return r.win + ":" + r.end + ":" + G.g.N + ":" + l.map(m => m.q + "." + m.a + "." + m.b).join(","); }).join("|"); }; return run(a) === run(b); }
+const idle = o => (o.from ? (o.idle === undefined ? (o.idle = alike(o.words, o.from.words)) : o.idle) : false);
+// The family lines of a finished grid, the ones that show most first: a last game that is good, a failed ancestor, then a change that changes nothing, then the length and the mark
+function linesOf(R) {
+  if (R.lines) return R.lines;
+  const w = l => (l[l.length - 1].mark >= 0.5 ? 16 : 0) + (l.slice(1, -1).some(o => o.mark < 0) ? 8 : 0) + (l.some(idle) ? 4 : 0) + Math.min(l.length, 6) + l[l.length - 1].mark;
+  return (R.lines = R.cells.filter(o => o && o.mark > 0 && o.from).map(lineOf).sort((a, b) => w(b) - w(a) || a[a.length - 1].cell - b[b.length - 1].cell));
+}
+// How often a child pushed its own parent out of the square, and how often the change between them had changed nothing
+function heirs(R, round) { const l = R.all.filter(o => o.round <= round && o.beat && o.beat === o.from); return [l.length, l.filter(idle).length]; }
+
+// ----- What each bracket means, in plain words
+const OF = { any: "a nut", own: "one of your own nuts", theirs: "one of their nuts" };
+function meaning(h) {
+  const [w, n, m] = h;
+  return { game: "A whole game: the board, what a player does in a turn, and how it ends.", board: "The board on which the nuts lie.", square: "A board of " + n + " by " + n + " squares.", wide: "A board of " + n + " squares across and " + m + " down.",
+    turn: "What a player does in a turn.", lay: "You lay one nut of your own. The bracket inside says where.", free: "On any empty square.", beside: "On an empty square next to " + OF[n] + ", side by side. If there is none yet: anywhere.", apart: "On an empty square that has not " + OF[n] + " next to it, side by side.", lowest: "On the lowest empty square of a column, as if nuts fell down.", rim: "On an empty square at the rim.", either: "On a square that one or the other bracket allows.",
+    then: "What happens after a nut was laid.", take: "Their nuts are taken off the board. The bracket inside says which.", flip: "Their nuts turn into yours. The bracket inside says which.", between: "All their nuts in a straight line between the new nut and another one of yours.", shut: "Their groups that have no empty square next to them.", near: "All their nuts next to the new one, side by side.",
+    ends: "How a game ends. After every turn the questions are asked in this order, and the first yes counts.", when: "An ending: a question, and what a yes means.", row: "Do you have " + n + " nuts in a line, in any direction?", patch: "Do four of your nuts make a block of two by two?", corners: "Do you hold " + n + " corners?", edge: "Do you have " + n + " nuts at the rim?", bridge: "Do your nuts link two opposite sides?", group: "Do " + n + " of your nuts hang together?", have: "Do you have " + n + " nuts on the board?", full: "Is there no empty square left?", stuck: "Does the other player have no square to lay on?",
+    you: "The player who has just laid " + (n === "win" ? "wins." : "loses."), they: n === "win" ? "The other player wins." : "The other player loses, so the one who has just laid wins.", nobody: "Nobody wins: a draw.", most: "Whoever has more nuts on the board wins." }[w];
+}
+// The rules in one short paragraph, for somebody who wants to play
+function rulesOf(G) {
+  const place = p => ({ free: "on any empty square", lowest: "on the lowest empty square of a column", rim: "at the rim", either: p.kids.length ? place(p.kids[0]) + " or " + place(p.kids[1]) : "", beside: "next to " + OF[p.head[1]], apart: "not next to " + OF[p.head[1]] })[p.head[0]], n = q => q.n;
+  const deed = G.deed ? { between: "Their nuts in a line between the new nut and another of yours ", near: "Their nuts next to the new one ", shut: "Their groups without an empty square beside them " }[G.target] + (G.deed === "take" ? "come off. " : "turn into yours. ") : "";
+  const ask = q => ({ row: "with " + n(q) + " in a row", patch: "with a block of two by two", corners: "with " + n(q) + " corners", edge: "with " + n(q) + " nuts at the rim", bridge: "with a link between opposite sides", group: "with a group of " + n(q), have: "with " + n(q) + " nuts on the board", full: "if no empty square is left", stuck: "if the other can’t lay" })[q.ask], res = { "you win": "you win ", "they lose": "you win ", "you lose": "you lose ", "they win": "you lose ", "nobody wins": "it’s a draw ", "most wins": "whoever has more nuts wins " };
+  return "Lay " + place(G.place) + ". " + deed + "After your nut, " + G.ends.map(q => res[q.res] + ask(q)).join("; ") + ".";
+}
+function proof(G, q, own) {             // the squares that answer a question with yes
+  const g = G.g;
+  if (q.ask === "row") { let m = 0; for (let d = 0; d < 4; d++) { let v = own & g.start[q.n][d]; for (let i = 1; i < q.n; i++) v &= own >>> (g.shift[d] * i); for (let i = 0; i < q.n; i++) m |= v << (g.shift[d] * i); } return m; }
+  if (q.ask === "patch") { const v = own & (own >>> 1) & (own >>> g.w) & (own >>> (g.w + 1)) & g.patch; return v | (v << 1) | (v << g.w) | (v << (g.w + 1)); }
+  if (q.ask === "corners") return own & g.corner; if (q.ask === "edge") return own & g.rim; if (q.ask === "have") return own;
+  if (q.ask === "group") { let m = 0; for (let r = own; r;) { const s = spread(g, r & -r, own); if (count(s) >= q.n) m |= s; r &= ~s; } return m; }
+  if (q.ask === "bridge") { let s = own & g.L; s = s && spread(g, s, own); if (s & g.R) return s; s = own & g.T; return s ? spread(g, s, own) : 0; }
+  return 0;
+}
+// A position that shows what a bracket does, from up to 60 games by chance
+function scene(seed, words, b) {
+  const G = ready(words); setDice(seed + "|scene|" + toText(words)); const games = Array.from({ length: 60 }, () => { const l = []; play(G, [0, 0], l); return l; });
+  const has = r => { for (let q = b; q; q = q.up) if (r.includes(ROLE[q.head[0]])) return q; return null; }, none = { q: -1, s: 0, hit: 0, a: 0, b: 0, by: -1 };
+  let l = games[0], i = l.length - 1, show = "end", ok = true;
+  if (has(["then"])) { show = "deed"; let best = -1; games.forEach(k => k.forEach((m, j) => { const n = count(m.hit); if (n && (n > best || (n === best && j > 9 && i <= 9))) { best = n; l = k; i = j; } })); ok = best > 0; }
+  else if (has(["when"])) { const w = has(["when"]), nth_ = w.up.kids.indexOf(w), k = games.find(k => k[k.length - 1].by === nth_); ok = !!k; if (k) { l = k; i = k.length - 1; } show = ok ? "proof" : "never"; }
+  else if (has(["lay", "turn"])) { show = "place"; i = Math.max(0, Math.min(l.length - 2, Math.floor(G.g.N * 0.3))); }
+  else if (has(["board"])) { show = "board"; i = -1; }
+  const m = l[i] || none, o = { G, m, show, ok, games: games.length }, own = m.s ? m.b : m.a;
+  o.allowed = show === "place" ? options(G, m.s ? m.a : m.b, m.s ? m.b : m.a) : 0; o.who = 1 - m.s; o.proof = m.by >= 0 && show !== "deed" ? proof(G, G.ends[m.by], own) : 0;
+  return o;
+}
+
+// ----- Counts that take longer are done in slices: a job goes on until it is done or the time is up
+// What was worked out is kept: the last 40 large results, and the tests of single games in a store of their own
+const KEPT = new Map(), PLAYED = new Map();
+function kept(key, make, store = KEPT, most = 40) { let v = store.get(key); if (v === undefined) v = make(); store.delete(key); store.set(key, v); if (store.size > most) store.delete(store.keys().next().value); return v; }
+const played = (key, make) => kept(key, make, PLAYED, 1500);
+const job = (n, step) => ({ at: 0, n, step });
+function workOn(jobs, late) { for (const j of jobs) while (j.at < j.n) { j.step(j.at++); if (late()) return jobs.every(q => q.at >= q.n); } return true; }
+
+const TRIES = 100, DRAWS = 300, HEATS = [0.5, 0.75, 1, 1.25, 1.5], POOL = 300, REPEATS = 200, TESTS = [10, 30, 100];
+const KNOWN = new Set(GAMES.map(g => toText(g.words)));
+// A hundred texts, and what the cheap tests say. kind 0: one bracket of a held-back game is changed; 1: a whole game is written
+function batch(seed, heat, kind) {
+  return kept(["batch", seed, heat, kind].join("|"), () => {
+    const rnd = stream(seed + (kind ? "|whole" : "|piece"));
+    return Array.from({ length: TRIES }, (_, i) => {
+      const o = { i }; if (kind) o.words = writeAll(heat, rnd); else { const g = HELD[Math.floor(rnd() * HELD.length)], b = brackets(g.words).slice(1), cut = b[Math.floor(rnd() * b.length)], piece = fill(g.words, cut, heat, rnd); Object.assign(o, { from: g.name, old: toText(g.words.slice(cut.s, cut.e)), now: toText(piece), words: swap(g.words, cut, piece) }); }
+      o.text = toText(o.words); o.fault = faultIn(brackets(o.words)[0]); o.known = KNOWN.has(o.text);
+      o.t = played("quick|" + seed + "|" + o.text, () => quick(o.words, seed + "|" + o.text)); o.sort = o.known ? 0 : o.fault ? 1 : o.t.mark < 0 && o.t.gate < 2 ? 2 : 3; return o;
+    });
+  });
+}
+function fillsOf(seed, list, name, heat) {   // 300 fills of random brackets of these games
+  return kept(["fills", seed, name, heat].join("|"), () => { const rnd = stream(seed + "|" + name), n = [0, 0, 0]; for (let i = 0; i < DRAWS; i++) { const g = list[Math.floor(rnd() * list.length)], b = brackets(g.words).slice(1), cut = b[Math.floor(rnd() * b.length)], piece = fill(g.words, cut, heat, rnd); n[toText(piece) === toText(g.words.slice(cut.s, cut.e)) ? 0 : faultIn(brackets(swap(g.words, cut, piece))[0]) ? 1 : 2]++; } return n; });
+}
+const markOf = (seed, g) => played("test|" + seed + "|" + toText(g.words), () => test(g.words, seed + "|" + toText(g.words)));
+// The measures of a game that fails by chance already, taken all the same
+const measuresOf = (seed, g) => markOf(seed, g).values || played("all the same|" + seed + "|" + toText(g.words), () => { const o = quick(g.words, seed + "|" + toText(g.words)); o.gate = 2; o.mark = 0; return more(o).values; });
+function pool(seed, g) {                // many real games of one kind, played once; each mark then draws its games from them
+  return kept("pool|" + seed + "|" + toText(g.words), () => { const G = ready(g.words), P = { self: [], luck: [] }; P.job = job(POOL / 10, i => { setDice(seed + "|pool|" + toText(g.words) + "|" + i); for (let k = 0; k < 10; k++) { P.self.push(play(G, [THINK, THINK])); const r = play(G, k % 2 ? [0, THINK] : [THINK, 0]); P.luck.push(r.win === k % 2 ? 1 : 0); } }); return P; });
+}
+const markFrom = (self, luck) => { const t = tally(self); return t.ended < 0.2 || t.turns < 3 || t.choice < 0.1 ? 0 : harmonic([t.balance, t.decided, t.ended, t.choice, mean(luck)]); };
+function repeated(seed, g, P) {
+  return kept("repeat|" + seed + "|" + toText(g.words), () => { const rnd = stream(seed + "|repeat"), pick = l => l[Math.floor(rnd() * l.length)]; return { all: markFrom(P.self, P.luck), rows: TESTS.map(n => Array.from({ length: REPEATS }, () => markFrom(Array.from({ length: n }, () => pick(P.self)), Array.from({ length: n }, () => pick(P.luck))))) }; });
+}
+const runOf = (seed, keep) => kept("run|" + seed + "|" + keep, () => { const R = newRun(seed, keep); R.job = job(ROUNDS, () => oneRound(R)); return R; });
+const shotOf = o => o.shot || (o.shot = (() => { const G = ready(o.words), l = []; setDice("shot|" + o.text); play(G, [0, 0], l); return { G, m: l[l.length - 1] || { a: 0, b: 0 } }; })());
+
+// ----- A game between the visitor, who has the acorns and begins, and the program. The visitor's squares are in the address; the program's answers follow from them.
+const HARD = 600;
+function match(seed, words, text) {
+  const G = ready(words), o = { G, a: 0, b: 0, moves: "", can: options(G, 0, 0), over: 0, by: -1, last: -1, hit: 0, n: 0, open: false };
+  const turn = (q, s) => { me = s ? o.b : o.a; it = s ? o.a : o.b; o.hit = lay(G, q); const v = verdict(G); o.a = s ? it : me; o.b = s ? me : it; o.last = q; o.n++; o.can = next; if (v) { o.over = v === WIN ? 1 + s : v === LOSE ? 2 - s : 3; o.by = by; o.by_ = s; o.open = v === OPEN; } else if (o.n >= LIMIT) { o.over = 3; o.open = true; } };
+  if (!o.can) { o.over = 3; o.open = true; }
+  for (const ch of text) { const q = parseInt(ch, 36); if (o.over || !(q < G.g.N) || !(o.can & (1 << q))) break; o.moves += ch; o.before = { a: o.a, b: o.b }; turn(q, 0); if (!o.over) { setDice(seed + "|you|" + toText(words) + "|" + o.moves); turn(think(G, o.b, o.a, o.can, o.n, HARD), 1); } }
+  o.proof = o.over && o.by >= 0 ? proof(G, G.ends[o.by], o.by_ ? o.b : o.a) : 0;
+  return o;
+}
+function hopes(o, seed) {               // the inside: how often the visitor would win from each allowed square if both then lay by chance
+  setDice(seed + "|hopes|" + o.a + "|" + o.b); return bitsOf(o.can).map(q => { let s = 0; for (let i = 0; i < 60; i++) { me = o.a; it = o.b; lay(o.G, q); const v = verdict(o.G); if (v) { s += v === WIN ? 1 : v === LOSE ? 0 : 0.5; continue; } const can = next, t = me; me = it; it = t; s += (1 - toTheEnd(o.G, can, o.n + 1)) / 2; } return [q, s / 60]; });
+}
+
+// ----- Everything that a step shows, worked out from the state
+const Q_ = { READ: 0, CUT: 1, FILL: 2, COPY: 3, WHOLE: 4, TESTS: 5, MARK: 6, SURE: 7, GRID: 8, LINE: 9 };
+const DEFAULTS = { seed: "squirrel-26", step: 1, game: 1, cut: 8, heat: 100, text: 1, which: 0, bad: 10, round: ROUNDS, keep: 1, cell: 0, line: 1, at: 0, moves: "", inside: false };
+function derive(P) {
+  const s = P.step, D = { s, jobs: [], wait: false }, need = j => { D.jobs.push(j); return j.at >= j.n; }, heat = D.heat = P.heat / 100;
+  if (s <= Q_.FILL || s === Q_.MARK || s === Q_.SURE) { D.g = GAMES[P.game - 1]; D.read = P.game > HELD.length; }
+  if (s <= Q_.FILL) { D.all = brackets(D.g.words); D.cut = clamp(P.cut, s ? 1 : 0, D.all.length - 1); D.b = D.all[D.cut]; D.old = toText(D.g.words.slice(D.b.s, D.b.e)); }
+  if (s === Q_.READ) D.scene = scene(P.seed, D.g.words, D.b);
+  if (s === Q_.CUT) { const before = D.g.words.slice(0, D.b.s), after = D.g.words.slice(D.b.e); D.near = PLACES.map((p, i) => ({ p, i, n: agree(p, before, after) })).sort((a, b) => b.n - a.n || a.i - b.i); D.votes = D.near.map(o => (o.n ? Math.pow(2, o.n / heat) : 0)); D.every = sum(D.votes); }
+  if (s === Q_.FILL) {
+    const rnd = stream([P.seed, "draws", P.game, D.cut].join("|")), seen = new Map(); D.fresh = D.valid = D.both = 0;
+    for (let i = 0; i < DRAWS; i++) { const piece = fill(D.g.words, D.b, heat, rnd), text = toText(piece); let o = seen.get(text); if (!o) seen.set(text, o = { text, piece, n: 0, old: text === D.old, fault: faultIn(brackets(swap(D.g.words, D.b, piece))[0]) }); o.n++; if (i < 3) (D.three = D.three || []).push(o); D.fresh += !o.old; D.valid += !o.fault; D.both += !o.old && !o.fault; }
+    D.list = [...seen.values()].sort((a, b) => b.n - a.n);
+  }
+  if (s === Q_.COPY) { D.rows = [READ, HELD].map((l, k) => ({ now: fillsOf(P.seed, l, k ? "held" : "read", heat), line: HEATS.map(h => fillsOf(P.seed, l, k ? "held" : "read", h)) })); }
+  if (s === Q_.WHOLE || s === Q_.TESTS) {
+    D.sets = (s === Q_.WHOLE ? [0, 1] : [0]).map(k => batch(P.seed, heat, k)); D.n = D.sets.map(l => [0, 1, 2, 3].map(v => l.filter(o => o.sort === v).length)); D.pick = P.text - 1;
+  }
+  if (s === Q_.TESTS) {
+    const l = D.sets[0], left = l.filter(o => o.sort === 3); if (!need(kept(["dear", P.seed, heat].join("|"), () => job(left.length, i => more(left[i].t))))) D.wait = true;
+    const uses = l.filter(o => o.sort >= 2), dear = left.filter(o => o.t.cost[1]); D.lanes = [l.filter(o => !o.sort), l.filter(o => o.sort === 1), l.filter(o => o.sort === 2), left.filter(o => o.t.mark < 0), left.filter(o => o.t.mark > 0)];
+    D.costs = [mean(uses.map(o => o.t.cost[0])), mean(dear.map(o => o.t.cost[1]))]; D.total = [sum(uses.map(o => o.t.cost[0])) + sum(dear.map(o => o.t.cost[1])), l.filter(o => !o.fault).length * D.costs[1]];
+  }
+  if (s === Q_.MARK) {
+    if (!need(kept("library|" + P.seed, () => job(GAMES.length, i => markOf(P.seed, GAMES[i]))))) D.wait = true;
+    else { D.t = markOf(P.seed, D.g); D.values = measuresOf(P.seed, D.g).slice(); D.true = D.values[P.which]; D.values[P.which] = P.bad / 100; D.plain = mean(D.values); D.mark = harmonic(D.values); D.lib = GAMES.map((g, i) => ({ g, i, t: markOf(P.seed, g) })).filter(o => o.t.mark > 0).map(o => ({ ...o, plain: mean(o.t.values), mark: o.t.mark })).sort((a, b) => b.plain - a.plain || a.i - b.i); D.gone = GAMES.length - D.lib.length; }
+  }
+  if (s === Q_.SURE) { const p = pool(P.seed, D.g); if (!need(p.job)) D.wait = true; else { D.rep = repeated(P.seed, D.g, p); D.first = markOf(P.seed, D.g).mark; D.rows = D.rep.rows.map(l => { const q = l.slice().sort((a, b) => a - b); return { l, lo: q[Math.floor(0.05 * q.length)], hi: q[Math.ceil(0.95 * q.length) - 1] }; }); const l = D.rep.rows[0]; D.pairs = [0, 0, 0]; for (let i = 0; i < REPEATS; i += 2) D.pairs[l[i + 1] > l[i] + 1e-9 ? 0 : l[i + 1] < l[i] - 1e-9 ? 2 : 1]++; } }
+  if (s === Q_.GRID || s === Q_.LINE) {
+    const R = D.R = runOf(P.seed, P.keep); if (!need(R.job)) D.wait = true;
+    if (s === Q_.GRID) { D.round = Math.min(P.round, R.round); D.cells = R.log[D.round]; D.full = D.cells.filter(Boolean); D.pass = D.full.filter(o => o.mark > 0); const best = D.pass.reduce((a, b) => (b.mark > a.mark ? b : a), D.pass[0]); D.cell = P.cell && D.cells[P.cell - 1] ? P.cell - 1 : best ? best.cell : 0; D.o = D.cells[D.cell]; D.via = D.pass.filter(o => lineOf(o).slice(1, -1).some(a => a.mark < 0)).length; const born = R.all.filter(o => o.round <= D.round && o.from); D.sort = [D.round * PICKS * FILLS - born.length, born.filter(o => o.mark === -3).length, born.filter(o => o.mark < 0 && o.mark > -3).length, born.filter(o => o.mark > 0).length]; }
+    else if (!D.wait) { const L = linesOf(R); D.lines = L.length; D.nth = clamp(P.line, 1, L.length) - 1; D.line = L[D.nth]; D.at = P.at ? clamp(P.at, 1, D.line.length) - 1 : D.line.length - 1; D.o = D.line[D.at]; D.m = match(P.seed, D.o.words, P.moves); if (P.inside && !D.m.over) D.hopes = hopes(D.m, P.seed); }
+  }
+  return D;
+}
+
+// @draw
+// ---------------------------------------------------------------------------
+// Drawing: a wooden tray with acorns and chestnuts, and the text of a game beside it. Text is drawn at its real size, so
+// a narrow page gets a narrower picture instead of a scaled-down one.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#faf7ef", ink: "#2a2118", muted: "#655a4c", line: "#d9cfbd", soft: "#ece4d4", halo: "#fffdf7", chip: "#fffdf8", accent: "#1f64ad", bad: "#a92a1c", good: "#23703a", tint: "#d9e8f8", badTint: "#f6ddd7",
+    tray: "#a98459", field: ["#e4ebcf", "#d8e2bf"], fieldLine: "#b9c69a", nut: ["#dc9a33", "#7c2f1c"], nutLine: ["#5a3b12", "#3a130a"], cap: "#6b4a22", pale: "#ecc79b", allow: "#1f64ad", seal: "#7a4d93" },
+  dark: { bg: "#191713", ink: "#efe8db", muted: "#b9ae9c", line: "#4a4236", soft: "#342e25", halo: "#191713", chip: "#25211a", accent: "#7ab4f5", bad: "#ff9384", good: "#71cf8c", tint: "#1f3a58", badTint: "#4c2620",
+    tray: "#6d5335", field: ["#333c28", "#2c3522"], fieldLine: "#4e5b3c", nut: ["#eaaa45", "#a34a30"], nutLine: ["#fbe0ae", "#f3b9a2"], cap: "#8f6a38", pale: "#f2d3ac", allow: "#7ab4f5", seal: "#cfa2e8" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", monospace';
+let FONT = SANS, FIXED = MONO, labels = null;          // changed only by a test: other fonts, and a list of all texts drawn
+function setFont(ctx, size, bold, mono) { ctx.font = (bold ? "600 " : "") + size + "px " + (mono ? FIXED : FONT); }
+function T(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold, o.mono);
+  if (o.max && ctx.measureText(s).width > o.max) { s += "…"; while (s.length > 2 && ctx.measureText(s).width > o.max) s = s.slice(0, -2).trimEnd() + "…"; }
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  if (o.halo) { ctx.save(); ctx.strokeStyle = o.halo; ctx.lineWidth = 3.2; ctx.lineJoin = "round"; ctx.strokeText(s, x, y); ctx.restore(); }
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  const w = ctx.measureText(s).width; if (labels) { const q = x - (o.align === "center" ? w / 2 : o.align === "right" ? w : 0); labels.push({ s, x0: q, y0: y - (o.size || 12) * 0.5, x1: q + w, y1: y + (o.size || 12) * 0.5 }); }
+  return w;
+}
+function para(ctx, s, x, y, w, o) {      // a paragraph, wrapped to a width; returns the y under it. most: so many lines, the last one ends with …
+  const size = o.size || 12, lh = o.lh || Math.round(size * 1.35), rows = []; setFont(ctx, size, o.bold, o.mono); let line = "";
+  for (const word of s.split(" ")) { const next_ = line ? line + " " + word : word; if (line && ctx.measureText(next_).width > w) { rows.push(line); line = word; } else line = next_; }
+  if (line) rows.push(line);
+  if (o.most && rows.length > o.most) { rows.length = o.most; rows[o.most - 1] += " …"; while (rows[o.most - 1].length > 3 && ctx.measureText(rows[o.most - 1]).width > w) rows[o.most - 1] = rows[o.most - 1].slice(0, -3).trimEnd() + " …"; }
+  for (const r of rows) { T(ctx, r, x, y + lh / 2, { ...o, max: w + 1 }); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) { ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.lineCap = dash ? "butt" : "round"; if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore(); }
+function poly(ctx, pts, colour, width, dash) { if (pts.length < 2) return; ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.lineJoin = "round"; if (dash) ctx.setLineDash(dash); ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke(); ctx.restore(); }
+function box(ctx, x, y, w, h, fill_, stroke, width, r, dash) { ctx.save(); ctx.beginPath(); if (r) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); if (fill_) { ctx.fillStyle = fill_; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash); ctx.stroke(); } ctx.restore(); }
+function disc(ctx, x, y, r, fill_, stroke, width) { ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); if (fill_) { ctx.fillStyle = fill_; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1.5; ctx.stroke(); } ctx.restore(); }
+function cross(ctx, x, y, r, colour, width) { seg(ctx, x - r, y - r, x + r, y + r, colour, width); seg(ctx, x - r, y + r, x + r, y - r, colour, width); }
+function hatch(ctx, x, y, w, h, colour, gap, alpha) { ctx.save(); ctx.globalAlpha = alpha || 1; ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.strokeStyle = colour; ctx.lineWidth = 1; ctx.beginPath(); for (let v = -h; v < w; v += gap || 5) { ctx.moveTo(x + v, y + h); ctx.lineTo(x + v + h, y); } ctx.stroke(); ctx.restore(); }
+const num = v => Math.round(v).toLocaleString("en");
+const plural = (n, word, many_) => num(n) + " " + (n === 1 ? word : many_ || word + "s");
+const pct = v => (v > 0 && v < 0.005 ? "less than 1%" : v < 1 && v >= 0.995 ? "over 99%" : Math.round(v * 100) + "%");
+const two = v => (v > 0 && v < 0.005 ? "under 0.01" : v < 1 && v >= 0.995 ? "0.99" : v.toFixed(2)), markText = m => (m < 0 ? "−" + -m : two(m));
+const head = (c, pal, s, x, y, o) => T(c, s, x, y, { size: 12, bold: true, color: pal.ink, ...o });
+const small = (c, pal, s, x, y, o) => T(c, s, x, y, { size: 11.5, color: pal.muted, ...o });
+const code = (c, pal, s, x, y, o) => T(c, s, x, y, { size: 11.5, color: pal.ink, mono: true, ...o });
+const note = (c, pal, s, x, y, w, o) => para(c, s, x, y, w, { size: 11.5, color: pal.muted, lh: 15, ...o });
+
+// ----- Nuts and trays
+function nut(c, pal, who, x, y, r) {
+  c.save(); c.translate(x, y); c.lineJoin = "round"; c.lineWidth = Math.max(0.7, r * 0.12); c.strokeStyle = pal.nutLine[who]; c.fillStyle = pal.nut[who];
+  if (r < 4.2) { c.beginPath(); if (who) c.arc(0, 0, r, 0, 7); else { c.moveTo(0, r * 1.15); c.lineTo(-r, -r * 0.7); c.lineTo(r, -r * 0.7); c.closePath(); } c.fill(); c.stroke(); c.restore(); return; }
+  if (who) {                              // a chestnut: round, dark, with a pale foot
+    c.beginPath(); c.moveTo(0, -r * 0.95); c.bezierCurveTo(r * 0.5, -r * 0.8, r * 1.05, -r * 0.35, r * 0.95, r * 0.25); c.bezierCurveTo(r * 0.85, r * 0.95, -r * 0.85, r * 0.95, -r * 0.95, r * 0.25); c.bezierCurveTo(-r * 1.05, -r * 0.35, -r * 0.5, -r * 0.8, 0, -r * 0.95); c.fill(); c.stroke();
+    c.beginPath(); c.ellipse(0, r * 0.5, r * 0.62, r * 0.25, 0, 0, 7); c.fillStyle = pal.pale; c.fill();
+  } else {                                // an acorn: longish, light, with a cap
+    c.beginPath(); c.moveTo(-r * 0.62, -r * 0.25); c.bezierCurveTo(-r * 0.7, r * 0.45, -r * 0.35, r * 0.75, 0, r); c.bezierCurveTo(r * 0.35, r * 0.75, r * 0.7, r * 0.45, r * 0.62, -r * 0.25); c.closePath(); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(-r * 0.78, -r * 0.2); c.bezierCurveTo(-r * 0.75, -r * 0.95, r * 0.75, -r * 0.95, r * 0.78, -r * 0.2); c.closePath(); c.fillStyle = pal.cap; c.fill(); c.stroke(); c.beginPath(); c.moveTo(0, -r * 0.76); c.lineTo(r * 0.12, -r * 1.04); c.stroke();
+  }
+  c.restore();
+}
+const mid = (S, g, q) => [S.x + ((q % g.w) + 0.5) * S.k, S.y + (((q / g.w) | 0) + 0.5) * S.k];
+function tray(c, pal, S, g) {
+  const e = S.k > 14 ? 5 : 2; box(c, S.x - e, S.y - e, g.w * S.k + 2 * e, g.h * S.k + 2 * e, pal.tray, null, 0, S.k > 14 ? 6 : 3);
+  for (let q = 0; q < g.N; q++) box(c, S.x + (q % g.w) * S.k, S.y + ((q / g.w) | 0) * S.k, S.k, S.k, pal.field[((q % g.w) + ((q / g.w) | 0)) % 2]);
+  if (S.k > 14) for (let i = 1; i < Math.max(g.w, g.h); i++) { if (i < g.w) seg(c, S.x + i * S.k, S.y, S.x + i * S.k, S.y + g.h * S.k, pal.fieldLine, 1); if (i < g.h) seg(c, S.x, S.y + i * S.k, S.x + g.w * S.k, S.y + i * S.k, pal.fieldLine, 1); }
+}
+function nuts(c, pal, S, g, a, b) { for (let q = 0; q < g.N; q++) { const w = a & (1 << q) ? 0 : b & (1 << q) ? 1 : -1; if (w >= 0) nut(c, pal, w, ...mid(S, g, q), S.k * (S.k > 14 ? 0.34 : 0.36)); } }
+const frame = (c, pal, S, g, m, colour, width, dash) => bitsOf(m).forEach(q => { const d = width / 2 + 1.5; box(c, S.x + (q % g.w) * S.k + d, S.y + ((q / g.w) | 0) * S.k + d, S.k - 2 * d, S.k - 2 * d, null, colour, width, 4, dash); });
+const allowed = (c, pal, S, g, m) => bitsOf(m).forEach(q => { const [x, y] = mid(S, g, q); disc(c, x, y, Math.max(3.4, S.k * 0.11), pal.halo, pal.allow, 2); });
+const spot = (c, pal, S, g, q) => { if (q >= 0) { const [x, y] = mid(S, g, q); disc(c, x + S.k * 0.35, y - S.k * 0.35, Math.max(2.6, S.k * 0.075), pal.ink, pal.halo, 1); } };
+const trayIn = (g, x, y, w, h, most) => { const k = Math.floor(Math.min(w / g.w, h / g.h, most)); return { x: Math.round(x + (w - k * g.w) / 2), y, k, w: k * g.w, h: k * g.h }; };
+
+// ----- The text of a game, one bracket below the other, with a box for every bracket
+const HOLE = "▢";
+const holed = (w, b) => [...w.slice(0, b.s), "(" + HOLE, ")", ...w.slice(b.e)];
+function gameText(c, pal, words, x, y, w, o = {}) {
+  const size = o.size || 12.5, lh = o.lh || 17, all = brackets(words), out = [], rects = new Map(); setFont(c, size, false, true);
+  const wide = s => c.measureText(s).width, sp = wide(" "); let cx = 0, line = 0;
+  const put = (i, gap) => { if (gap) cx += sp; const t = words[i], hole = t === "(" + HOLE, tw = hole ? 62 : i && words[i - 1] === "(" + HOLE ? 0 : wide(t); out.push({ i, t, x: cx, w: tw, line, hole }); cx += tw; };
+  const go = (b, ind) => {
+    const h = b.head[0], part = words.slice(b.s, b.e), len = wide(toText(part).replace("(" + HOLE + ")", "")) + (part.includes("(" + HOLE) ? 62 : 0);
+    if (!(h === "game" || h === "ends" || (h === "turn" && b.kids.length > 1)) && ind + len + 3 * sp <= w) { for (let i = b.s; i < b.e; i++) put(i, i > b.s && words[i] !== ")"); return; }
+    put(b.s, false); for (let i = b.s + 1; words[i] !== ")" && words[i][0] !== "("; i++) put(i, true);
+    for (const k of b.kids) { line++; cx = ind + 2 * sp; go(k, ind + 2 * sp); } put(b.e - 1, false);
+  };
+  go(all[0], 0);
+  for (const b of all) { let x1 = 0, l1 = 0, l0 = 99, x0 = 9999; for (const t of out) if (t.i >= b.s && t.i < b.e) { x1 = Math.max(x1, t.x + t.w); x0 = Math.min(x0, t.x); l1 = Math.max(l1, t.line); l0 = Math.min(l0, t.line); } rects.set(b.i, { x: x + x0 - 2.5, y: y + l0 * lh + 0.5, w: x1 - x0 + 5, h: (l1 - l0 + 1) * lh - 1 }); }
+  if (o.nest) for (const b of all) { const r = rects.get(b.i); box(c, r.x, r.y + 1, r.w, r.h - 2, null, pal.line, 1, 3); }
+  if (o.sel !== undefined) { const r = rects.get(o.sel); box(c, r.x, r.y, r.w, r.h, pal.tint, pal.accent, 1.6, 4); }
+  if (o.new_) { const r = [...rects.values()][all.findIndex(b => b.s === o.new_)]; if (r) box(c, r.x, r.y, r.w, r.h, pal.tint, pal.accent, 1.6, 4); }
+  for (const t of out) {
+    const yy = y + (t.line + 0.5) * lh; if (t.hole) { box(c, x + t.x + 2, yy - lh / 2 + 2, t.w - 4, lh - 4, pal.soft, pal.accent, 1.5, 4, [4, 3]); continue; } if (!t.w) continue;
+    if (t.t[0] === "(") { T(c, "(", x + t.x, yy, { size, mono: true, color: pal.muted }); T(c, t.t.slice(1), x + t.x + wide("("), yy, { size, mono: true, color: pal.ink }); setFont(c, size, false, true); } else T(c, t.t, x + t.x, yy, { size, mono: true, color: t.t === ")" ? pal.muted : pal.ink });
+  }
+  if (o.go) for (const b of all.slice().reverse()) if (b.i >= (o.from || 0)) hot(rects.get(b.i), () => o.go(b.i));
+  return { bottom: y + (line + 1) * lh, rects };
+}
+// Places in the picture that can be clicked; the first one that fits counts, so the innermost bracket comes first
+let HOT = []; const hot = (r, go) => HOT.push({ ...r, go });
+
+// ----- The marks that a picture uses, explained in one row under it
+function keyRow(ctx, pal, x, y, w, items) {
+  let cx = x, top = y;
+  for (const [iw, fn, s] of items) { setFont(ctx, 11.5); const need = iw + 5 + ctx.measureText(s).width; if (cx > x && cx + need > x + w) { cx = x; top += 17; } fn(ctx, cx, top + 8.5); T(ctx, s, cx + iw + 5, top + 9, { size: 11.5, color: pal.muted }); cx += need + (w < 400 ? 9 : 14); }
+  return top + 17;
+}
+const KEY = {
+  nut: (who, s) => pal => [14, (c, x, y) => nut(c, pal, who, x + 7, y, 6.6), s],
+  allow: s => pal => [10, (c, x, y) => disc(c, x + 5, y, 3.8, pal.halo, pal.allow, 2), s],
+  frame: (colour, s, dash) => pal => [13, (c, x, y) => box(c, x + 1, y - 5.5, 11, 11, null, pal[colour], 2, 3, dash), s],
+  spot: s => pal => [8, (c, x, y) => disc(c, x + 4, y, 2.8, pal.ink, pal.halo, 1), s],
+  cell: (kind, s) => pal => [12, (c, x, y) => tile(c, pal, kind, x, y - 6, 12), s],
+};
+// One small square for one text: 0 nothing new, 1 can't be read, 2 fails a test, 3 passes. Shape and colour both tell them apart.
+function tile(c, pal, kind, x, y, k) {
+  if (kind === 0) { box(c, x + 1, y + 1, k - 2, k - 2, pal.soft, pal.line, 1, 2); return; }
+  if (kind === 1) { box(c, x + 1, y + 1, k - 2, k - 2, pal.badTint, null, 0, 2); cross(c, x + k / 2, y + k / 2, k * 0.24, pal.bad, Math.max(1.3, k * 0.11)); return; }
+  if (kind === 2) { box(c, x + 1, y + 1, k - 2, k - 2, pal.badTint, pal.bad, 1, 2); hatch(c, x + 1.5, y + 1.5, k - 3, k - 3, pal.bad, 3.6); return; }
+  box(c, x + 1, y + 1, k - 2, k - 2, pal.accent, null, 0, 2); if (k > 9) disc(c, x + k / 2, y + k / 2, k * 0.17, pal.halo);
+}
+const bar = (c, pal, x, y, w, v, colour, h) => { box(c, x, y, w, h || 9, pal.soft, null, 0, 2); if (v > 0) box(c, x, y, Math.max(1.5, w * Math.min(1, v)), h || 9, colour, null, 0, 2); };
+const WIDE_H = 436, NARROW_H = 470;
+
+// ----- The steps. Each returns the lowest y it used.
+function dRead(c, pal, D, P, L_) {
+  const nx = L_.narrow, X = D.scene, g = X.G.g, m = X.m, own = pal.accent;
+  const t = gameText(c, pal, D.g.words, nx ? 12 : 16, nx ? 26 : 34, nx ? 348 : 346, { sel: D.cut, nest: P.inside, size: nx ? 12 : 14, lh: nx ? 16 : 21, go: i => { state.cut = i; update(); } });
+  const S = nx ? trayIn(g, 14, t.bottom + 13, 192, 200, 48) : trayIn(g, 376, 34, 312, 262, 60); if (nx) S.x = 16;
+  tray(c, pal, S, g); if (X.show !== "board") { nuts(c, pal, S, g, m.a, m.b); if (X.show === "place") allowed(c, pal, S, g, X.allowed); if (X.show === "deed" && X.ok) frame(c, pal, S, g, m.hit, own, 2.4, D.b && X.G.deed === "take" ? [4, 3] : null); if (X.show === "deed" || X.show === "place") spot(c, pal, S, g, m.q); if (X.proof) frame(c, pal, S, g, X.proof, own, 2.4); }
+  const keys = [KEY.nut(0, "goes first"), KEY.nut(1, "goes second")]; if (X.show === "place") keys.push(KEY.allow("allowed"), KEY.spot("last nut")); if (X.show === "deed" && X.ok) keys.push(KEY.frame("accent", X.G.deed === "take" ? "taken off" : "turned over", X.G.deed === "take" ? [4, 3] : null), KEY.spot("last nut")); if (X.proof) keys.push(KEY.frame("accent", "why it is over"));
+  let y; if (!nx) keyRow(c, pal, 376, S.y + S.h + 11, 312, keys.map(k => k(pal)));
+  const [bx, by_, bw] = nx ? [S.x + S.w + 16, t.bottom + 6, 372 - (S.x + S.w + 16) - 12] : [16, 336, 668];
+  const text = X.show === "never" ? "In " + X.games + " games by chance this ending never came up." : X.show === "deed" && !X.ok ? "In " + X.games + " games by chance this never happened." : X.show === "place" ? "The picture shows where the " + (X.who ? "chestnut" : "acorn") + " may be laid next." : X.show === "deed" ? "The last nut did this to " + plural(count(m.hit), "nut") + "." : X.show === "board" ? "The picture shows the board before the first nut." : m.by >= 0 ? "In the picture a game has just ended this way." : "";
+  if (nx) { let yy = note(c, pal, D.old, bx, by_, bw, { mono: true, bold: true, color: pal.accent, size: 11.5, most: 5 }); yy = note(c, pal, meaning(D.b.head), bx, yy + 5, bw, { color: pal.ink }); yy = note(c, pal, text, bx, yy + 5, bw); return keyRow(c, pal, 12, Math.max(S.y + S.h + 7, yy + 3), 350, keys.map(k => k(pal))); }
+  box(c, 10, 326, 680, 98, pal.chip, pal.line, 1, 8); y = note(c, pal, D.old, 22, 334, bw - 10, { mono: true, bold: true, color: pal.accent, size: 12.5, lh: 17, most: 2 }); y = para(c, meaning(D.b.head), 22, y + 4, bw - 10, { size: 13, color: pal.ink, lh: 18 }); note(c, pal, text, 22, y + 3, bw - 10, { size: 12 });
+  return 424;
+}
+// The concordance: gaps in the games that were read, the ones with the most agreeing words first
+function gaps(c, pal, D, P, L_, y, rows) {
+  const nx = L_.narrow, sz = nx ? 11 : 11.5, side = nx ? 104 : 206, midw = nx ? 112 : 172, x0 = nx ? 34 : 50, xm = x0 + side, xr = xm + midw, lh = nx ? 18.5 : 19;
+  head(c, pal, nx ? "agree" : "agree", nx ? 6 : 10, y + 6, { size: 11.5 }); head(c, pal, nx ? "before it" : "words before the gap", xm - 8, y + 6, { size: 11.5, align: "right" }); head(c, pal, nx ? "in the gap" : "what stood there", xm + midw / 2, y + 6, { size: 11.5, align: "center" }); head(c, pal, nx ? "after it" : "words after it", xr + 8, y + 6, { size: 11.5 }); if (!nx) head(c, pal, "game", 640, y + 6, { size: 11.5, align: "center" }); y += 16;
+  D.near.slice(0, rows).forEach((o, i) => {
+    const yy = y + i * lh + lh / 2, p = o.p; if (i % 2 === 0) box(c, nx ? 4 : 8, yy - lh / 2, nx ? 364 : 684, lh, pal.soft, null, 0, 3);
+    T(c, String(o.n), nx ? 20 : 26, yy, { size: 12, bold: true, color: pal.ink, align: "center" });
+    const before = D.g.words.slice(0, D.b.s), after = D.g.words.slice(D.b.e); let cx = xm - 8; setFont(c, sz, false, true); const sp = c.measureText(" ").width; let same = true;
+    for (let k = 0; k < p.before.length; k++) { same = same && p.before[k] === before[before.length - 1 - k]; const t = p.before[k]; setFont(c, sz, false, true); const w = c.measureText(t).width; if (cx - w < x0) break; T(c, t, cx, yy, { size: sz, mono: true, color: same ? pal.accent : pal.muted, align: "right" }); if (same) seg(c, cx - w, yy + 7, cx, yy + 7, pal.accent, 1.2); cx -= w + (t === ")" ? 0 : sp); }
+    box(c, xm, yy - lh / 2 + 1.5, midw, lh - 3, pal.chip, pal.accent, 1, 4); code(c, pal, p.text, xm + midw / 2, yy, { size: sz, align: "center", max: midw - 8 });
+    cx = xr + 8; same = true; for (let k = 0; k < p.after.length; k++) { same = same && p.after[k] === after[k]; const t = p.after[k]; if (k && t !== ")") cx += sp; setFont(c, sz, false, true); const w = c.measureText(t).width; if (cx + w > (nx ? 368 : 588)) break; T(c, t, cx, yy, { size: sz, mono: true, color: same ? pal.accent : pal.muted }); if (same) seg(c, cx, yy + 7, cx + w, yy + 7, pal.accent, 1.2); cx += w; }
+    if (!nx) small(c, pal, READ[p.game].name, 640, yy, { align: "center", max: 100, size: 11 });
+  });
+  return y + rows * lh;
+}
+const slip = (c, pal, text, x, y, w, most) => { setFont(c, 12.5, false, true); const y1 = para(c, text, x + 10, y + 7, w - 20, { size: 12.5, mono: true, color: pal.ink, lh: 17, most }); box(c, x, y, w, y1 - y + 6, null, pal.accent, 1.6, 6); return y1 + 6; };
+function dCut(c, pal, D, P, L_) {
+  const nx = L_.narrow, t = gameText(c, pal, holed(D.g.words, D.b), nx ? 12 : 16, nx ? 26 : 30, nx ? 348 : 330, { size: nx ? 12 : 12.5, lh: nx ? 15.5 : 17 });
+  D.all.slice().reverse().forEach(b => { if (b.i) { const r = t.rects.get(b.i); if (r && b.s < D.b.s) hot(r, () => { state.cut = b.i; update(); }); } });
+  let y;
+  if (nx) { head(c, pal, "Cut out:", 12, t.bottom + 12); const w = c.measureText("Cut out:").width; code(c, pal, D.old, 18 + w, t.bottom + 12, { size: 12, max: 336 - w }); y = t.bottom + 24; }
+  else { head(c, pal, "Cut out", 376, 40); const y1 = slip(c, pal, D.old, 376, 50, 312, 3); note(c, pal, "The other " + plural(D.g.words.length - (D.b.e - D.b.s), "word") + " stay as they are, on both sides of the hole. A closing bracket counts as a word.", 376, y1 + 8, 312); y = Math.max(t.bottom + 8, 178); }
+  head(c, pal, nx ? "The likest of " + PLACES.length + " gaps in the 24 games" : "The likest of the " + PLACES.length + " gaps that the program has seen, in 24 games", nx ? 8 : 12, y + 6, { size: nx ? 12 : 12.5 }); y += 19;
+  y = gaps(c, pal, D, P, L_, y, nx ? Math.min(12, Math.floor((432 - y) / 18.5)) : 10);
+  small(c, pal, nx ? "Blue and underlined: agrees with the text around the hole." : "Blue and underlined: agrees with the text around the hole, up to " + NEAR + " words on each side.", nx ? 10 : 12, y + 10);
+  return y + 18;
+}
+const VERDICT = o => (o.old ? "the old text" : o.fault ? "new, but can’t be read" : "new, and can be read");
+function dFill(c, pal, D, P, L_) {
+  const nx = L_.narrow, t = gameText(c, pal, holed(D.g.words, D.b), nx ? 12 : 16, nx ? 26 : 32, nx ? 348 : 330, { size: nx ? 12 : 12.5, lh: nx ? 15 : 17 }); let y = nx ? t.bottom + 6 : 30;
+  const x = nx ? 10 : 368, w = nx ? 352 : 322; head(c, pal, "Three fills for the hole", x, y + 6); y += 17;
+  for (const o of D.three) { const h = nx ? 33 : 46; box(c, x, y, w, h, pal.chip, o.old ? pal.line : o.fault ? pal.bad : pal.accent, 1.4, 6); tile(c, pal, o.old ? 0 : o.fault ? 1 : 3, x + 8, y + h / 2 - 8, 16); code(c, pal, o.text, x + 32, y + (nx ? 11 : 15), { size: 12, bold: true, max: w - 40 }); small(c, pal, o.fault ? VERDICT(o) + ": " + o.fault : VERDICT(o), x + 32, y + h - (nx ? 9 : 14), { max: w - 40, color: o.fault ? pal.bad : pal.muted }); y += h + (nx ? 4 : 6); }
+  y = nx ? y + 4 : Math.max(t.bottom + 14, y + 8, 214); head(c, pal, "What comes out in " + DRAWS + " fills of this hole", nx ? 10 : 16, y + 6); y += 17;
+  const rows = nx ? clamp(Math.floor((440 - y) / 17) - 1, 2, 6) : 7, top = D.list[0].n, bx = nx ? 196 : 366, bw = nx ? 132 : 270, tx = nx ? 28 : 38, lh = nx ? 17 : 20, rest = D.list.slice(rows);
+  D.list.slice(0, rows).forEach((o, i) => { const yy = y + i * lh + lh / 2; tile(c, pal, o.old ? 0 : o.fault ? 1 : 3, nx ? 10 : 16, yy - 6.5, 13); code(c, pal, o.text, tx, yy, { size: nx ? 11 : 12, max: bx - tx - 8 }); box(c, bx, yy - 5, Math.max(2, (bw * o.n) / top), 10, o.old ? pal.muted : o.fault ? pal.bad : pal.accent, null, 0, 2); small(c, pal, String(o.n), bx + Math.max(2, (bw * o.n) / top) + 6, yy, { color: pal.ink, bold: true }); });
+  y += Math.min(rows, D.list.length) * lh; if (rest.length) { small(c, pal, "and " + plural(rest.length, "other text") + ", " + sum(rest.map(o => o.n)) + " times in all", tx, y + 8); y += 17; }
+  return keyRow(c, pal, nx ? 10 : 16, Math.max(y + 2, nx ? 0 : 392), nx ? 352 : 668, [KEY.cell(0, "the old text")(pal), KEY.cell(3, "new, can be read")(pal), KEY.cell(1, "can’t be read")(pal)]);
+}
+// Of 300 fills: 18% new and valid in games from the training set, 43% in games held back, at temperature 1; and at 0.5 and 1.5 (Todd et al., table 2, top-k 50)
+const PAPER = [[0.5, 0.1667, 0.46], [1, 0.1833, 0.43], [1.5, 0.21, 0.2833]];
+function dCopy(c, pal, D, P, L_) {
+  const nx = L_.narrow, k = nx ? 11.6 : 12.6, per = 30, names = ["Games that it has read", "Games held back"]; let y = nx ? 24 : 28;
+  D.rows.forEach((r, i) => { const x = nx ? 12 : 12, w = per * k; head(c, pal, names[i], x, y + 7); small(c, pal, nx ? pct(r.now[2] / DRAWS) + " new, can be read" : "new and can be read: " + pct(r.now[2] / DRAWS), x + w, y + 7, { align: "right", bold: true, color: pal.accent }); y += 17; let n = 0; [2, 1, 0].forEach(v => { for (let q = 0; q < r.now[v]; q++, n++) tile(c, pal, [0, 1, 3][v], x + (n % per) * k, y + ((n / per) | 0) * k, k); }); y += Math.ceil(DRAWS / per) * k + (nx ? 8 : 20); });
+  if (!nx) keyRow(c, pal, 12, y - 8, 380, [KEY.cell(3, "new, can be read")(pal), KEY.cell(1, "new, can’t be read")(pal), KEY.cell(0, "the old text")(pal)]); else y = keyRow(c, pal, 12, y - 4, 350, [KEY.cell(3, "new, can be read")(pal), KEY.cell(1, "can’t be read")(pal), KEY.cell(0, "the old text")(pal)]) + 5;
+  const X0 = nx ? 46 : 456, X1 = nx ? 352 : 668, Y0 = nx ? y + 18 : 74, Y1 = nx ? 426 : 340, px = t => X0 + 14 + ((X1 - X0 - 28) * (t - 0.5)), py = v => Y1 - (Y1 - Y0) * v / 0.8;
+  if (nx) head(c, pal, "New and can be read, by temperature", 12, y + 5); else { head(c, pal, "New and can be read,", 430, 35); head(c, pal, "of " + DRAWS + " fills, by temperature", 430, 51); }
+  for (const v of nx ? [0, 0.4, 0.8] : [0, 0.2, 0.4, 0.6, 0.8]) { seg(c, X0, py(v), X1, py(v), pal.line, 1); small(c, pal, Math.round(v * 100) + "%", X0 - 6, py(v), { align: "right", size: 11 }); } for (const t of HEATS) small(c, pal, String(t), px(t), Y1 + 10, { align: "center", size: 11, color: t === D.heat ? pal.ink : pal.muted, bold: t === D.heat });
+  seg(c, px(D.heat), Y0, px(D.heat), Y1, pal.muted, 1, [3, 3]);
+  D.rows.forEach((r, i) => { const pts = HEATS.map((t, j) => [px(t), py(r.line[j][2] / DRAWS)]); poly(c, pts, pal.accent, 2.2, i ? null : [6, 4]); pts.forEach(p => (i ? disc(c, ...p, 4, pal.accent, pal.bg, 1.5) : box(c, p[0] - 3.8, p[1] - 3.8, 7.6, 7.6, pal.bg, pal.accent, 2))); });
+  for (const [t, a, b] of PAPER) { disc(c, px(t), py(b), 4.6, null, pal.seal, 2); box(c, px(t) - 4.4, py(a) - 4.4, 8.8, 8.8, null, pal.seal, 2); }
+  const K = [[18, (q, x, yy) => { seg(q, x, yy, x + 18, yy, pal.accent, 2.2); disc(q, x + 9, yy, 4, pal.accent); }, nx ? "held back" : "held back, this demo"], [18, (q, x, yy) => { seg(q, x, yy, x + 18, yy, pal.accent, 2.2, [6, 4]); box(q, x + 5, yy - 4, 8, 8, pal.bg, pal.accent, 2); }, nx ? "read" : "read, this demo"], [24, (q, x, yy) => { disc(q, x + 6, yy, 4.6, null, pal.seal, 2); box(q, x + 14, yy - 4.4, 8.8, 8.8, null, pal.seal, 2); }, "the same in GAVEL’s paper"]];
+  return nx ? keyRow(c, pal, 12, Y1 + 18, 352, K) : (K.forEach((q, i) => keyRow(c, pal, 456, 362 + i * 18, 230, [q])), 418);
+}
+const SORTS = ["known already", "can’t be read", "fails in play", "passes"];
+function dWhole(c, pal, D, P, L_) {
+  const nx = L_.narrow, k = nx ? 16 : 20.5, per = 10, xs = nx ? [12, 196] : [14, 246]; let y = nx ? 26 : 30;
+  ["One bracket changed", "The whole game written"].forEach((s, i) => { const l = D.sets[i].slice().sort((a, b) => b.sort - a.sort || a.i - b.i); head(c, pal, s, xs[i], y + 6); l.forEach((o, n) => { const x = xs[i] + (n % per) * k, yy = y + 17 + ((n / per) | 0) * k; tile(c, pal, o.sort, x, yy, k); hot({ x, y: yy, w: k, h: k }, () => { state.text = o.i + 1; update(); }); if (o.i === D.pick) box(c, x - 0.5, yy - 0.5, k + 1, k + 1, null, pal.ink, 2.2, 3); }); });
+  y += 17 + per * k + (nx ? 6 : 10);
+  const X = nx ? 12 : 474, w = nx ? 348 : 214; let yy = nx ? y : 30; if (!nx) { head(c, pal, "Of " + TRIES + " texts each", X, yy + 6); yy += 20; }
+  const cw = nx ? 100 : 98; if (!nx) { small(c, pal, "bracket", X + 22, yy + 4, { size: 11 }); small(c, pal, "whole", X + 22 + cw, yy + 4, { size: 11 }); yy += 14; }
+  [3, 2, 1, 0].forEach(v => { if (nx) { tile(c, pal, v, X, yy + 1, 13); small(c, pal, SORTS[v], X + 19, yy + 8); [0, 1].forEach(i => { bar(c, pal, X + 122 + i * 116, yy + 3, 78, D.n[i][v] / TRIES, v === 3 ? pal.accent : pal.muted); small(c, pal, String(D.n[i][v]), X + 205 + i * 116, yy + 8, { bold: true, color: pal.ink }); }); yy += 17; } else { tile(c, pal, v, X, yy + 1, 14); small(c, pal, SORTS[v], X + 22, yy + 8, { color: pal.ink }); [0, 1].forEach(i => { bar(c, pal, X + 22 + i * cw, yy + 17, 62, D.n[i][v] / TRIES, v === 3 ? pal.accent : pal.muted); small(c, pal, String(D.n[i][v]), X + 89 + i * cw, yy + 22, { bold: true, color: pal.ink }); }); yy += 41; } });
+  y = nx ? yy + 6 : 268; if (!nx) box(c, 10, y, 680, 158, pal.chip, pal.line, 1, 8);
+  const tx = nx ? 12 : 22, tw = nx ? 348 : 656, [a, b] = D.sets.map(l => l[D.pick]), fate = o => (o.sort === 0 ? "a game that the program knew" : o.sort === 1 ? "can’t be read: " + o.fault : o.sort === 2 ? "fails with players who lay by chance: " + o.t.why : "passes the first tests");
+  y += nx ? 0 : 10; head(c, pal, "Number " + (D.pick + 1) + ", one bracket, in “" + a.from + "”", tx, y + 6); y = para(c, a.old + " → " + a.now, tx, y + 14, tw, { size: nx ? 11.5 : 12, mono: true, color: pal.ink, lh: nx ? 15 : 16, most: 2 }); y = note(c, pal, fate(a), tx, y, tw, { color: a.sort === 3 ? pal.accent : pal.muted, most: 1 });
+  y += nx ? 6 : 8; head(c, pal, "Number " + (D.pick + 1) + ", a whole game", tx, y + 6); y = para(c, b.text, tx, y + 14, tw, { size: nx ? 11.5 : 12, mono: true, color: pal.ink, lh: nx ? 15 : 16, most: nx ? 3 : 2 }); y = note(c, pal, fate(b), tx, y, tw, { color: b.sort === 3 ? pal.accent : pal.muted, most: nx ? 2 : 1 });
+  return nx ? y : 426;
+}
+function measures(c, pal, x, y, w, values, o = {}) {   // five bars, the measures of a game
+  const lw = o.lw || 88, lh = o.lh || 20; NAMES.forEach((n, i) => { const v = values[i], yy = y + i * lh + lh / 2; small(c, pal, n, x, yy, { color: i === o.which ? pal.ink : pal.muted, bold: i === o.which }); bar(c, pal, x + lw, yy - 5, w - lw - 40, v, i === o.which ? pal.bad : pal.accent, 10); if (i === o.which) hatch(c, x + lw, yy - 5, (w - lw - 40) * v, 10, pal.halo, 4); small(c, pal, two(v), x + w, yy, { align: "right", bold: true, color: pal.ink }); }); return y + 5 * lh;
+}
+const drawn = n => (n ? " and " + plural(n, "draw") : "");
+function dTests(c, pal, D, P, L_) {
+  const nx = L_.narrow, names = ["Is it new?", "Can it be read?", "Play by chance", "Play with thought", "A mark"], subs = ["compare the texts", "read the brackets", GAMES_R + " games", 2 * GAMES_T + " games", "from five measures"], cost = [0, 0, D.costs[0], D.costs[1], null], kinds = [0, 1, 2, 2, 3], here = D.lanes.findIndex(l => l.some(o => o.i === D.pick)), dots = nx ? 20 : 10, k = nx ? 11 : 11.6;
+  const costText = v => (v === null ? "" : v ? "about " + around(v) + " nuts" : "no nut laid"); let y = nx ? 24 : 28; const lw = nx ? 352 : 128, gap = 8.5, most = Math.max(...D.lanes.map(l => Math.ceil(l.length / dots)));
+  D.lanes.forEach((l, i) => {
+    const x = nx ? 10 : 9 + i * (lw + gap), h = nx ? 24 + Math.max(1, Math.ceil(l.length / dots)) * k : 0;
+    if (nx) { head(c, pal, names[i], x, y + 6); small(c, pal, i < 4 ? costText(cost[i]) + ", " + plural(l.length, "falls", "fall") : l.length + " are left", x + lw, y + 6, { align: "right" }); }
+    else { box(c, x, y, lw, 72, pal.chip, i === here ? pal.ink : pal.line, i === here ? 2 : 1, 6); head(c, pal, names[i], x + lw / 2, y + 14, { align: "center" }); small(c, pal, subs[i], x + lw / 2, y + 30, { align: "center" }); small(c, pal, costText(cost[i]), x + lw / 2, y + 45, { align: "center" }); small(c, pal, i < 4 ? plural(l.length, "falls", "fall") : l.length + (l.length === 1 ? " is left" : " are left"), x + lw / 2, y + 61, { align: "center", bold: true, color: i < 4 ? pal.ink : pal.accent }); if (i < 4) { c.save(); c.fillStyle = pal.muted; c.beginPath(); c.moveTo(x + lw + 1.5, y + 31); c.lineTo(x + lw + 7.5, y + 36); c.lineTo(x + lw + 1.5, y + 41); c.fill(); c.restore(); } }
+    l.forEach((o, n) => { const dx = x + (nx ? 4 : 6) + (n % dots) * k, dy = y + (nx ? 15 : 80) + ((n / dots) | 0) * k; tile(c, pal, kinds[i], dx, dy, k); hot({ x: dx, y: dy, w: k, h: k }, () => { state.text = o.i + 1; update(); }); if (o.i === D.pick) box(c, dx - 1, dy - 1, k + 2, k + 2, null, pal.ink, 2.2, 3); }); if (nx) y += h - 2;
+  });
+  y = nx ? y + 4 : Math.max(118 + most * k, 186); const X = nx ? 10 : 12, w = nx ? 352 : 676, full = Math.max(...D.total), bx = nx ? X : 250, bw = nx ? w - 74 : 350;
+  head(c, pal, nx ? "Nuts laid, on the board and in the head" : "All nuts laid, on the board and in the head", X, y + 6); y += 17; [[nx ? "in this order" : "in this order, about", D.total[0]], [nx ? "thinkers for all" : "thinking players for every readable text", D.total[1]]].forEach(([s, v], i) => { small(c, pal, s, X, y + 7, { color: pal.ink }); const b0 = nx ? X + 122 : bx, b1 = nx ? 150 : bw; box(c, b0, y + 2, Math.max(2, (b1 * v) / full), 10, i ? pal.muted : pal.accent, null, 0, 2); small(c, pal, (v / 1e6).toFixed(1) + " million", b0 + (b1 * v) / full + 6, y + 7, { bold: true, color: pal.ink }); y += 17; });
+  const o = D.sets[0][D.pick], t = o.t; y = nx ? y + 6 : Math.max(y + 8, 268); const H_ = 426 - y; if (!nx) box(c, 10, y, 680, H_, pal.chip, pal.line, 1, 8);
+  const tx = nx ? 10 : 22; let yy = y + (nx ? 0 : 9); head(c, pal, "Number " + (D.pick + 1) + ", from “" + o.from + "”", tx, yy + 6); yy = para(c, o.old + " → " + o.now, tx, yy + 14, nx ? 352 : 360, { size: nx ? 11.5 : 12, mono: true, color: pal.ink, lh: 15, most: 2 });
+  const fate = o.sort === 0 ? "Falls at the first question: this text isn’t new." : o.sort === 1 ? "Can’t be read: " + o.fault + "." : here === 2 ? "By chance, " + t.why + "." : here === 3 ? "With thinking players, " + t.why + "." : "By chance " + t.random.wins[0] + " to " + t.random.wins[1] + drawn(t.random.wins[2]) + "; between two who think " + t.self.wins[0] + " to " + t.self.wins[1] + drawn(t.self.wins[2]) + "."; yy = note(c, pal, fate, tx, yy + 2, nx ? 352 : 360, { most: nx ? 3 : 4 });
+  if (here === 4) { if (nx) { head(c, pal, "Mark: " + two(t.mark), tx, yy + 8, { color: pal.accent }); yy = measures(c, pal, tx, yy + 17, 352, t.values, { lw: 92, lh: Math.min(17, (442 - yy) / 5) }); } else { head(c, pal, "Mark: " + two(t.mark), 412, y + 15, { color: pal.accent }); measures(c, pal, 412, y + 25, 266, t.values, { lw: 92, lh: Math.min(20, (H_ - 32) / 5) }); } }
+  else if (!nx) { head(c, pal, "Mark: " + (o.sort === 0 ? "none" : markText(t.mark)), 412, y + 15); note(c, pal, o.sort === 0 ? "Old texts aren’t tested." : o.sort === 1 ? "What can’t be read gets −3." : "A game that fails gets −1, or −2 if it can’t be played at all.", 412, y + 25, 262); }
+  return nx ? yy : 426;
+}
+function dMark(c, pal, D, P, L_) {
+  const nx = L_.narrow, X = nx ? 12 : 14, w = nx ? 348 : 324; let y = nx ? 24 : 28; head(c, pal, "Five measures of “" + D.g.name + "”" + (D.t.mark < 0 && nx ? ", which fails “play by chance”" : ""), X, y + 7, { max: w }); y = measures(c, pal, X, y + 16, w, D.values, { which: P.which, lw: 94, lh: nx ? 17 : 21 });
+  y += nx ? 3 : 8; seg(c, X, y, X + w, y, pal.line, 1); y += nx ? 3 : 7; [["ordinary average", D.plain, pal.muted], ["harmonic mean", D.mark, pal.accent]].forEach(([s, v, col], i) => { const yy = y + (nx ? 9 : 12); head(c, pal, s, X, yy); const b0 = X + 116, bw = w - 116 - 42; bar(c, pal, b0, yy - 6, bw, v, col, 12); head(c, pal, two(v), X + w, yy, { align: "right", color: i ? pal.accent : pal.ink, size: 13 }); y += nx ? 19 : 25; });
+  if (!nx) note(c, pal, D.t.mark < 0 ? "Hatched: set by hand. This game already fails “play by chance”: " + D.t.why + "." : "Hatched: set by hand. The others are measured in " + 2 * GAMES_T + " games. Nothing counts as less than " + FLOOR + ".", X, y + 6, w, { most: 2 });
+  // The mark as the one measure goes from 0 to 1
+  const X0 = nx ? 40 : 396, X1 = nx ? 350 : 676, Y0 = nx ? y + 20 : 52, Y1 = nx ? y + 124 : 248, px = v => X0 + (X1 - X0) * v, py = v => Y1 - (Y1 - Y0) * v, others = v => D.values.map((q, i) => (i === P.which ? v : q));
+  head(c, pal, nx ? "The mark, if only “" + NAMES[P.which] + "” changes" : "The mark, if only “" + NAMES[P.which] + "” changes", nx ? 12 : 372, nx ? y + 8 : 35); for (const v of [0, 0.5, 1]) { seg(c, X0, py(v), X1, py(v), pal.line, 1); small(c, pal, String(v), X0 - 6, py(v), { align: "right", size: 11 }); small(c, pal, String(v), px(v), Y1 + 10, { align: "center", size: 11 }); }
+  const at = P.bad / 100, xs = Array.from({ length: 101 }, (_, i) => i / 100); poly(c, xs.map(v => [px(v), py(mean(others(v)))]), pal.muted, 2.2, [6, 4]); poly(c, xs.map(v => [px(v), py(harmonic(others(v)))]), pal.accent, 2.6); seg(c, px(at), py(D.plain), px(at), py(D.mark), pal.ink, 1.2, [2, 3]); box(c, px(at) - 4, py(D.plain) - 4, 8, 8, pal.bg, pal.muted, 2.2); disc(c, px(at), py(D.mark), 5, pal.accent, pal.bg, 1.5);
+  y = nx ? Y1 + 20 : 270; const n = D.lib.length, x0 = nx ? 34 : 60, step = ((nx ? 348 : 676) - x0) / n, top = y + (nx ? 24 : 26), bot = nx ? Math.min(436, top + 90) : 396, qy = v => bot - (bot - top) * v; head(c, pal, nx ? "The games that pass, each with both marks" : "The " + n + " of our " + GAMES.length + " games that pass the tests, each with both marks", nx ? 12 : 14, y + 7);
+  for (const v of [0, 0.5, 1]) { seg(c, x0 - 4, qy(v), x0 + n * step, qy(v), pal.line, 1); small(c, pal, String(v), x0 - 9, qy(v), { align: "right", size: 11 }); }
+  D.lib.forEach((o, i) => { const x = x0 + (i + 0.5) * step; if (o.i === P.game - 1) box(c, x - step / 2 + 0.5, top - 7, step - 1, bot - top + 14, pal.tint, null, 0, 3); seg(c, x, qy(o.plain), x, qy(o.mark), pal.accent, 1.2); box(c, x - 3.2, qy(o.plain) - 3.2, 6.4, 6.4, pal.bg, pal.muted, 1.8); disc(c, x, qy(o.mark), 3.6, pal.accent); hot({ x: x - step / 2, y: top - 8, w: step, h: bot - top + 16 }, () => { state.game = o.i + 1; update(); }); });
+  return keyRow(c, pal, nx ? 12 : 60, bot + 9, nx ? 350 : 620, [[18, (q, x, yy) => { seg(q, x, yy, x + 18, yy, pal.muted, 2, [5, 3]); box(q, x + 5.5, yy - 3.5, 7, 7, pal.bg, pal.muted, 1.8); }, "ordinary average"], [18, (q, x, yy) => { seg(q, x, yy, x + 18, yy, pal.accent, 2.2); disc(q, x + 9, yy, 4, pal.accent); }, "harmonic mean"], ...(nx || D.t.mark < 0 ? [] : [[12, (q, x, yy) => box(q, x, yy - 6, 12, 12, pal.tint, null, 0, 3), "the game above"]])]);
+}
+function dSure(c, pal, D, P, L_) {
+  const nx = L_.narrow, X0 = nx ? 20 : 100, X1 = nx ? 352 : 500, px = v => X0 + (X1 - X0) * v, BIN = 40, rowH = nx ? 88 : 96; let y = nx ? 26 : 30; head(c, pal, "“" + D.g.name + "”, " + (D.first < 0 ? REPEATS + " marks, though it fails “play by chance”" : "marked " + REPEATS + " times"), nx ? 12 : 14, y + 6, { max: nx ? 348 : 480 }); y += nx ? 16 : 18;
+  D.rows.forEach((r, i) => {
+    const n = Array(BIN + 1).fill(0); r.l.forEach(v => n[Math.round(v * BIN)]++); const top = Math.max(...n), base = y + rowH - (nx ? 12 : 20), hh = nx ? 46 : 62;
+    if (nx) { head(c, pal, TESTS[i] + " games", 12, y + 9); small(c, pal, "nine of ten: " + two(r.lo) + " to " + two(r.hi), 360, y + 9, { align: "right" }); } else { head(c, pal, String(TESTS[i]), 52, base - 32, { align: "center", size: 18 }); small(c, pal, "games", 52, base - 14, { align: "center" }); small(c, pal, "nine of ten marks lie", 516, base - 40); small(c, pal, "between", 516, base - 25); head(c, pal, two(r.lo) + " and " + two(r.hi), 516, base - 8, { size: 13 }); }
+    box(c, px(r.lo), base - hh - 2, Math.max(2, px(r.hi) - px(r.lo)), hh + 2, pal.tint, null, 0, 3); seg(c, X0, base, X1, base, pal.muted, 1); const bw = (X1 - X0) / BIN; n.forEach((v, j) => { if (v) box(c, px(j / BIN) - bw / 2 + 1, base - (hh - 4) * v / top, bw - 2, (hh - 4) * v / top, pal.accent, null, 0, 1.5); });
+    seg(c, px(D.rep.all), base - hh - 2, px(D.rep.all), base, pal.ink, 1.6, [4, 3]); if (!i && D.first > 0) { const x = px(D.first); c.save(); c.fillStyle = pal.bad; c.strokeStyle = pal.bg; c.beginPath(); c.moveTo(x, base + 1); c.lineTo(x - 5.5, base + 10); c.lineTo(x + 5.5, base + 10); c.closePath(); c.fill(); c.restore(); } y += rowH;
+  });
+  const ax = y - (nx ? 12 : 20) + (nx ? 9 : 10); for (const v of [0, 0.25, 0.5, 0.75, 1]) small(c, pal, String(v), px(v), ax, { align: "center", size: 11 }); y = ax + (nx ? 12 : 16);
+  const K = [[12, (q, x, yy) => seg(q, x + 6, yy - 6, x + 6, yy + 6, pal.ink, 1.6, [4, 3]), "all " + POOL + " games"], ...(D.first < 0 ? [] : [[12, (q, x, yy) => { q.save(); q.fillStyle = pal.bad; q.beginPath(); q.moveTo(x + 6, yy - 5); q.lineTo(x + 0.5, yy + 4); q.lineTo(x + 11.5, yy + 4); q.closePath(); q.fill(); q.restore(); }, "from its first 10 games"]])]; y = keyRow(c, pal, nx ? 12 : 100, y, 350, K);
+  const n = D.pairs, X = nx ? 12 : 14, w = nx ? 348 : 672; y += nx ? 6 : 8; head(c, pal, nx ? "Marked twice, 10 games each: the second mark is" : "The same game marked twice, with 10 games each. In " + REPEATS / 2 + " pairs the second mark is", X, y + 6); y += 16; let x = X; ["higher", "equal", "lower"].forEach((s, i) => { const v = (w * n[i]) / (REPEATS / 2); if (!v) return; box(c, x, y, v, nx ? 22 : 24, [pal.accent, pal.soft, pal.muted][i]); if (v > 60) T(c, s + ": " + n[i], x + v / 2, y + (nx ? 11 : 12), { size: 12, bold: true, color: i === 1 ? pal.ink : pal.bg, align: "center" }); else if (v > 16) T(c, String(n[i]), x + v / 2, y + 11, { size: 12, bold: true, color: i === 1 ? pal.ink : pal.bg, align: "center" }); x += v; });
+  return y + (nx ? 24 : 26);
+}
+function square(c, pal, o, x, y, w, h, on, mini) {    // one square of the grid with the game that holds it
+  if (!o) { box(c, x + 1, y + 1, w - 2, h - 2, null, on ? pal.ink : pal.line, on ? 2.4 : 1, 4, on ? null : [2, 3]); return; }
+  const bad = o.mark < 0; box(c, x + 1, y + 1, w - 2, h - 2, bad ? pal.badTint : pal.chip, null, 0, 4); if (!bad) { c.save(); c.globalAlpha = 0.12 + 0.5 * o.mark ** 3; box(c, x + 1, y + 1, w - 2, h - 2, pal.accent, null, 0, 4); c.restore(); } else hatch(c, x + 1, y + 1, w - 2, h - 2, pal.bad, 6, 0.45);
+  const s = shotOf(o), g = s.G.g, k = Math.min(mini / g.w, mini / g.h), S = { x: x + (w - g.w * k) / 2, y: y + 4 + (mini - g.h * k) / 2, k }; tray(c, pal, S, g); nuts(c, pal, S, g, s.m.a, s.m.b);
+  T(c, markText(o.mark), x + w / 2, y + h - 8, { size: 11, bold: true, color: bad ? pal.bad : pal.ink, align: "center", halo: bad ? pal.badTint : null }); box(c, x + 1, y + 1, w - 2, h - 2, null, on ? pal.ink : bad ? pal.bad : pal.accent, on ? 2.6 : 1, 4);
+}
+function dGrid(c, pal, D, P, L_) {
+  const nx = L_.narrow, X = nx ? 58 : 74, cw = nx ? 38 : 45.5, ch = nx ? 42 : 54, Y = nx ? 56 : 64; head(c, pal, "up to 16 squares", X + 2 * cw, Y - 28, { align: "center" }); head(c, pal, "more squares", X + 6 * cw, Y - 28, { align: "center" }); seg(c, X + 4 * cw, Y - 36, X + 4 * cw, Y + 5 * ch, pal.muted, 1.4);
+  for (let i = 0; i < ACROSS; i++) small(c, pal, ["free", "place", "take", "turn"][i % 4], X + (i + 0.5) * cw, Y - 10, { align: "center", size: 11 }); GOALS.forEach((s, i) => small(c, pal, s, X - 6, Y + (i + 0.5) * ch, { align: "right", color: pal.ink }));
+  D.cells.forEach((o, i) => { const x = X + (i % ACROSS) * cw, y = Y + ((i / ACROSS) | 0) * ch; square(c, pal, o, x, y, cw, ch, i === D.cell && !D.wait, nx ? 22 : 34); hot({ x, y, w: cw, h: ch }, () => { state.cell = i + 1; update(); }); });
+  let y = Y + 5 * ch + 6; if (!nx) { note(c, pal, "free: on any empty square · place: only on some squares", 14, y, 440, { size: 11, lh: 14 }); note(c, pal, "take: nuts are taken off · turn: nuts turn over", 14, y + 14, 440, { size: 11, lh: 14 }); y += 32; } else note(c, pal, "free: any empty square · place: only some squares", 12, y - 1, 354, { size: 11, lh: 13 }), note(c, pal, "take: nuts come off · turn: nuts turn over", 12, y + 12, 354, { size: 11, lh: 13 }), y += 30;
+  const all = Math.max(1, sum(D.sort)), names = ["nothing new", "can’t be read", "fail a test", "pass"], W_ = nx ? 348 : 430, x0 = nx ? 12 : 14; if (!nx) { small(c, pal, D.wait ? "The search is still running: round " + D.R.round + " of " + ROUNDS : "Round " + D.round + ": " + plural(D.round * PICKS * FILLS, "text") + " so far", x0, y + 6, { color: pal.ink }); y += 15; }
+  let x = x0; D.sort.forEach((v, i) => { const w = (W_ * v) / all; if (w) { box(c, x, y, w, 11, [pal.soft, pal.badTint, pal.badTint, pal.accent][i], i === 1 || i === 2 ? pal.bad : null, 1); if (i === 2) hatch(c, x, y, w, 11, pal.bad, 4); } x += w; }); y += 14; const y1 = keyRow(c, pal, x0, y, W_ + 6, D.sort.map((v, i) => KEY.cell(i, (nx ? names[i].replace("nothing new", "not new") : names[i]) + " " + v)(pal)));
+  const o = D.o, tx = nx ? 12 : 466, tw = nx ? 348 : 224; y = nx ? y1 + 3 : 30; if (D.wait) { if (!nx) note(c, pal, "Every new game has to be played, so this takes a moment.", tx, y, tw); return nx ? 460 : 426; }
+  if (!o) { note(c, pal, "This square is empty: no game of this kind has turned up yet.", tx, y, tw); return nx ? 460 : 426; }
+  const line = lineOf(o); if (nx) { head(c, pal, (o.name ? "“" + o.name + "”, a starting game" : "Born in round " + o.round + ", from “" + line[0].name + "”") + ": " + markText(o.mark), tx, y + 6, { max: tw }); y = para(c, o.text, tx, y + 14, tw, { size: 11, mono: true, color: pal.ink, lh: 14, most: 3 }); return y; }
+  head(c, pal, o.name ? "“" + o.name + "”" : "Born in round " + o.round, tx, y + 6); small(c, pal, o.name ? "one of the six starting games" : "from “" + line[0].name + "”, " + plural(line.length - 1, "change"), tx, y + 22); y = gameText(c, pal, o.words, tx - 4, y + 34, 236, { size: 11, lh: 15.5 }).bottom + 10;
+  head(c, pal, "Mark: " + markText(o.mark), tx, y + 6, { color: o.mark < 0 ? pal.bad : pal.accent, size: 13 }); y += 18; if (o.mark < 0) note(c, pal, "Failed: " + o.t.why + ". It may stay as long as no better game wants this square.", tx, y, tw); else y = measures(c, pal, tx, y, tw, o.t.values, { lw: 90, lh: 18 });
+  return 426;
+}
+function dLine(c, pal, D, P, L_) {
+  const nx = L_.narrow; if (D.wait) { note(c, pal, "The search of step 9 is running first: round " + D.R.round + " of " + ROUNDS + ".", nx ? 12 : 16, 34, nx ? 348 : 600); return nx ? 460 : 426; }
+  const l = D.line, n = l.length, gap = nx ? 11 : 20, w = Math.min(nx ? 62 : 104, ((nx ? 350 : 676) - (n - 1) * gap) / n), h = nx ? 38 : 44; let y = nx ? 24 : 28;
+  l.forEach((o, i) => { const x = (nx ? 11 : 12) + i * (w + gap), on = i === D.at, bad = o.mark < 0; box(c, x, y, w, h, bad ? pal.badTint : pal.chip, null, 0, 6); if (bad) hatch(c, x + 1, y + 1, w - 2, h - 2, pal.bad, 7, 0.4); box(c, x, y, w, h, null, on ? pal.ink : bad ? pal.bad : pal.accent, on ? 2.6 : 1.2, 6); T(c, i ? (w < 58 ? "r. " : "round ") + o.round : "start", x + w / 2, y + (nx ? 11 : 13), { size: 11, color: pal.muted, align: "center", halo: bad ? pal.badTint : null }); T(c, markText(o.mark), x + w / 2, y + h - (nx ? 12 : 14), { size: nx ? 13 : 15, bold: true, color: bad ? pal.bad : pal.ink, align: "center", halo: bad ? pal.badTint : null });
+    if (i) { const X = x - gap / 2; if (idle(o)) { seg(c, X - (nx ? 3.5 : 5), y + h / 2 - 3, X + (nx ? 3.5 : 5), y + h / 2 - 3, pal.seal, 2.2); seg(c, X - (nx ? 3.5 : 5), y + h / 2 + 3, X + (nx ? 3.5 : 5), y + h / 2 + 3, pal.seal, 2.2); } else { c.save(); c.fillStyle = pal.muted; c.beginPath(); c.moveTo(X - 3, y + h / 2 - 5); c.lineTo(X + 4, y + h / 2); c.lineTo(X - 3, y + h / 2 + 5); c.fill(); c.restore(); } } hot({ x, y, w, h }, () => { state.at = i + 1; state.moves = ""; update(); }); });
+  y += h + (nx ? 6 : 9); const o = D.o, X = nx ? 12 : 14, W_ = nx ? 348 : 672; if (o.cut) { para(c, o.cut.old + " → " + o.cut.now, X, y, W_, { size: nx ? 11 : 12, mono: true, color: pal.ink, lh: nx ? 14 : 16, most: 2 }); y += nx ? 28 : 32; } else { para(c, "“" + o.name + "”, one of the six games that were held back.", X, y, W_, { size: 12, color: pal.ink, lh: 16, most: nx ? 2 : 1 }); y += nx ? 28 : 32; }
+  const why = o.mark < 0 ? "It failed: " + o.t.why + "." : idle(o) ? "This changes nothing: with the same dice, " + GAMES_R + " games went the same way." + (o.mark > o.from.mark ? " Yet the mark rose." : o.mark < o.from.mark ? " Yet the mark fell." : "") : !o.from ? "The line starts here." : o.from.mark < 0 ? "Better than its parent, which had failed." : o.mark > o.from.mark ? "Better than its parent." : "Its mark is " + (o.mark < o.from.mark ? "lower than" : "equal to") + " its parent’s, but it took another square."; note(c, pal, why, X, y, W_, { most: 2, color: idle(o) ? pal.seal : pal.muted }); y += nx ? 32 : 20;
+  // The board, for a game against the program
+  const M = D.m, g = M.G.g, S = nx ? trayIn(g, 14, y + 8, 186, 170, 40) : trayIn(g, 14, y + 10, 300, 426 - y - 24, 56); if (nx) S.x = 17; tray(c, pal, S, g); if (M.proof) frame(c, pal, S, g, M.proof, pal.accent, 2.4); nuts(c, pal, S, g, M.a, M.b); if (!M.over) { if (D.hopes) D.hopes.forEach(([q, v]) => { const [x, yy] = mid(S, g, q); T(c, Math.round(v * 100) + "%", x, yy, { size: 11, bold: true, color: pal.allow, align: "center" }); }); else allowed(c, pal, S, g, M.can); if (P.ring >= 0) frame(c, pal, S, g, 1 << P.ring, pal.ink, 2.2); } spot(c, pal, S, g, M.last);
+  BOARD = { S, g }; const free = M.over ? 0 : M.can; bitsOf(free).forEach(q => hot({ x: S.x + (q % g.w) * S.k, y: S.y + ((q / g.w) | 0) * S.k, w: S.k, h: S.k }, () => layAt(q)));
+  const said = !M.over ? (M.n ? "Your turn." : "You have the acorns and begin.") + (D.hopes ? " Tap a square." : " Tap a ring.") : (M.over === 1 ? "You win." : M.over === 2 ? "The program wins." : M.open ? "Nobody can lay any more, and no rule says who wins." : "Nobody wins."), reason = M.over && M.by >= 0 ? M.G.ends[M.by] : null, last = reason ? toText(o.words.slice(reason.b.s, reason.b.e)) : "";
+  if (nx) { const tx = S.x + S.w + 14, tw = 362 - tx; let yy = para(c, said, tx, y + 4, tw, { size: 12.5, bold: true, color: M.over === 1 ? pal.good : pal.ink, lh: 16 }); if (last) yy = note(c, pal, last, tx, yy + 2, tw, { mono: true, size: 11, lh: 14, color: pal.accent }); yy = note(c, pal, rulesOf(M.G), tx, yy + 3, tw, { size: 11, lh: 13.5, most: last ? 6 : 8 }); yy = keyRow(c, pal, tx, Math.max(yy + 2, S.y + S.h - 32), tw, [KEY.nut(0, "you")(pal), KEY.nut(1, "program")(pal), KEY.spot("last nut")(pal)]); return gameText(c, pal, o.words, 12, Math.max(S.y + S.h + 9, yy + 3), 350, { size: 11, lh: 13.4, new_: o.cut ? o.cut.s : 0 }).bottom; }
+  let yy = gameText(c, pal, o.words, 344, y + 6, 340, { size: 12.5, lh: 17, new_: o.cut ? o.cut.s : 0 }).bottom + 10; yy = Math.max(yy, y + 6 + 8 * 17); box(c, 336, yy, 354, 426 - yy, pal.chip, pal.line, 1, 8); let y2 = para(c, said, 348, yy + 7, 330, { size: 13, bold: true, color: M.over === 1 ? pal.good : pal.ink, lh: 17 }); if (last) { code(c, pal, last, 348, y2 + 8, { size: 12, max: 330, color: pal.accent }); y2 += 17; } note(c, pal, rulesOf(M.G), 348, y2 + 2, 330, { most: Math.floor((398 - y2) / 15) }); keyRow(c, pal, 348, 402, 330, [KEY.nut(0, "you")(pal), KEY.nut(1, "the program")(pal), KEY.spot("last nut")(pal)]);
+  return 426;
+}
+let BOARD = null;
+const PICTURES = [dRead, dCut, dFill, dCopy, dWhole, dTests, dMark, dSure, dGrid, dLine];
+const titleOf = D => { const s = D.s; return s <= Q_.FILL || s === Q_.MARK || s === Q_.SURE ? "“" + D.g.name + "”, a game that " + (D.read ? "was read" : "was held back") : s === Q_.COPY ? DRAWS + " fills each" : s === Q_.WHOLE ? TRIES + " texts each, from the same counts" : s === Q_.TESTS ? TRIES + " changed games" : s === Q_.GRID ? "The best game of each kind" : D.wait ? "" : "Line " + (D.nth + 1) + " of " + D.lines; };
+function draw(canvas, P) {
+  const t1 = performance.now(), pal = palette(), L_ = P.narrow ? { narrow: true, width: 372, pad: 11 } : { narrow: false, width: 700, pad: 12 }, s = P.step, D = derive(P);
+  canvas.width = L_.width; canvas.height = P.narrow ? NARROW_H : WIDE_H; const ctx = canvas.getContext("2d"); HOT = []; if (labels) labels.length = 0;
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  T(ctx, titleOf(D), L_.pad, 12, { size: 12, color: pal.muted, max: L_.width - 2 * L_.pad - 78 }); T(ctx, "step " + (s + 1) + " of " + N_STEPS, L_.width - L_.pad, 12, { size: 12, color: pal.muted, align: "right" });
+  const bottom = D.wait && s !== Q_.GRID && s !== Q_.LINE ? (note(ctx, pal, "Test games are being played: " + sum(D.jobs.map(j => j.at)) + " of " + sum(D.jobs.map(j => j.n)) + " parts are done.", L_.pad + 4, 34, L_.width - 40), 60) : PICTURES[s](ctx, pal, D, P, L_);
+  return { D, ms: performance.now() - t1, bottom };
+}
+
+// ---------------------------------------------------------------------------
+// The steps: the short name, the title, the text and the caption. They follow the settings, so they are functions.
+// ---------------------------------------------------------------------------
+const WAIT = "The test games are still being played.";
+const named = D => "“" + D.g.name + "”", inAll = n => pct(n / DRAWS), million = v => (v / 1e6).toFixed(1) + " million", around = v => num(v < 10000 ? Math.round(v / 100) * 100 : Math.round(v / 1000) * 1000);
+const higher = (a, b) => (Math.abs(a - b) <= 8 ? 0 : a > b ? 1 : -1);
+const ends_ = D => D.line[D.line.length - 1];
+const STEPS = [
+  ["Brackets", () => "A game is a text made of brackets",
+    (P, D) => named(D) + " is a whole game for two: a board, what a player does in a turn, and how it ends. Every pair of brackets is a rule or a part of one, and brackets hold brackets. Click a pair: the sentence says what it does, and the board shows it. The language and all " + GAMES.length + " games are this page’s own.",
+    () => "Click a pair of brackets to see what it does."],
+  ["Cut", () => "Cut one pair of brackets out",
+    (P, D) => "Whatever pair is cut, the program knows where the hole is, and the rest of the game stays as it was. GAVEL asks a language model that has learned from 49,968 such gaps; this page only has a list of the " + PLACES.length + " pieces in " + READ.length + " games, each with the words around it. " + (D.read ? "This game is one of the " + READ.length + ", so its own gap heads the list. " : "") + "The more words agree around a gap, the likelier its piece is drawn: at temperature 1 each further word doubles the chance.",
+    (P, D) => (D.read ? "This game was read, so its own gap comes first, with " + plural(D.near[0].n, "agreeing word") + "." : "In the likest gap " + plural(D.near[0].n, "word") + (D.near[0].n === 1 ? " agrees" : " agree") + " with the text around this hole.")],
+  ["Fill", () => "Fill the hole three times",
+    (P, D) => "Each fill is drawn from what stood in such gaps: first the outer word, then each part of it like a hole of its own. It can be the old text again, a new text that can be read, or one that breaks the language. Of " + DRAWS + " fills of this hole " + inAll(D.fresh) + " are new, " + inAll(D.valid) + " can be read, and " + inAll(D.both) + " are both. A higher temperature lets unlikely pieces in more often.",
+    (P, D) => "Of " + DRAWS + " fills of this hole, " + inAll(D.both) + " are new and can be read."],
+  ["Copy", (P, D) => (D.rows[1].now[2] > D.rows[0].now[2] + 15 ? "Games that it hasn’t read give more new ones" : "Read or held back, here it hardly matters"),
+    (P, D) => "The program fills " + DRAWS + " holes in the " + READ.length + " games that it has read, and " + DRAWS + " in the " + HELD.length + " that were held back. It puts the old text back in " + inAll(D.rows[0].now[0]) + " of the first and in " + inAll(D.rows[1].now[0]) + " of the second, because the pieces of a game that it has read are in its list. GAVEL’s model does the same, which is why its search starts from 14 games that were held back. At a higher temperature more fills can’t be read.",
+    (P, D) => "New and can be read: " + inAll(D.rows[0].now[2]) + " in games that were read, " + inAll(D.rows[1].now[2]) + " in the others."],
+  ["Whole", (P, D) => { const h = higher(D.n[0][3], D.n[1][3]); return h > 0 ? "Changing one bracket works better than writing a whole game" : h < 0 ? "Here whole games do better than changed ones" : "One bracket or a whole game: here about the same"; },
+    (P, D) => "The same list can also write a whole game, from the first word on. Every piece is a risk, and a game has about " + Math.round(PLACES.length / READ.length) + " of them: " + D.n[1][1] + " of " + TRIES + " written games can’t be read, against " + D.n[0][1] + " of " + TRIES + " changed ones, and " + plural(D.n[1][0], "written game is", "written games are") + " known already. " + D.n[0][3] + " changed games and " + D.n[1][3] + " written ones pass the first tests. The paper names it as an advantage that the whole game needn’t be written anew, but doesn’t count it; these counts are this page’s own.",
+    (P, D) => "Of " + TRIES + " each, " + D.n[0][3] + " changed games and " + D.n[1][3] + " written ones pass the first tests."],
+  ["Tests", () => "Cheap tests first",
+    (P, D) => "Four questions sort the changed games, from free to dear. " + GAMES_R + " games between two players who lay by chance cost about " + around(D.costs[0]) + " nuts; " + 2 * GAMES_T + " games with players who think cost about " + around(D.costs[1]) + ", nearly all of them laid only in the head. What falls early never gets that far. That makes " + million(D.total[0]) + " nuts in all; with thinking players for every text that can be read it would be about " + million(D.total[1]) + ".",
+    (P, D) => "The test with thinking players costs " + Math.round(D.costs[1] / D.costs[0]) + " times as much as the one by chance."],
+  ["Mark", (P, D) => (D.plain - D.mark > 0.1 ? "One bad measure sinks the mark" : "Without a bad measure the two averages agree"),
+    (P, D) => "The mark joins five measures: how evenly the two sides win, how few games are drawn, how many come to an end, how often there is a choice of squares, and how often thinking beats chance. " + (D.plain - D.mark > 0.1 ? "With “" + NAMES[P.which] + "” at " + two(P.bad / 100) + " an ordinary average gives " + two(D.plain) + ", but the harmonic mean gives " + two(D.mark) + ", because small values pull it down. " : "With “" + NAMES[P.which] + "” at " + two(P.bad / 100) + " the ordinary average is " + two(D.plain) + " and the harmonic mean " + two(D.mark) + "; lower the one measure to see them part. ") + "GAVEL uses the harmonic mean, so that a game can’t make up for one bad failure.",
+    (P, D) => "With “" + NAMES[P.which] + "” at " + two(P.bad / 100) + ", the average says " + two(D.plain) + " and the harmonic mean " + two(D.mark) + "."],
+  ["Sure?", (P, D) => (D.rows[0].hi - D.rows[0].lo > 0.1 ? "Ten test games give a rough mark" : "This game’s mark hardly moves"),
+    (P, D) => "The same game is marked " + REPEATS + " times each with 10, 30 and 100 games of either kind, drawn from games that were really played. With 10 games nine of ten marks lie between " + two(D.rows[0].lo) + " and " + two(D.rows[0].hi) + ", with 100 between " + two(D.rows[2].lo) + " and " + two(D.rows[2].hi) + ". So a game can beat itself: marked twice with 10 games, its second mark is higher in " + D.pairs[0] + " of " + REPEATS / 2 + " pairs. GAVEL plays 10, too, and one of its starting games got 0.95, 0.88 and 0.77 in three runs.",
+    (P, D) => "With 10 games, nine of ten marks lie between " + two(D.rows[0].lo) + " and " + two(D.rows[0].hi) + "."],
+  ["Grid", () => "Keep the best game of every kind",
+    (P, D) => "A square stands for a kind of game: what its first ending with a winner asks, what a turn does, and how large the board is. In each round three games are picked, one bracket is cut out of each, and each hole is filled three times; a new game moves in if its square is empty or its mark is higher. " + (P.keep ? "A game that failed (hatched) may hold a square until a better one comes. " : "Here a new game that failed has to go. ") + "After round " + D.round + ", " + plural(D.pass.length, "square holds a game that passes", "squares hold games that pass") + ", and " + (D.via || "none") + " of these had a failed ancestor on the way.",
+    (P, D) => "Round " + D.round + ": " + plural(D.pass.length, "kind has a game that passes", "kinds have a game that passes") + (P.keep ? ", " + (D.via || "none") + " by way of a failed one." : "; failed ones must go.")],
+  ["Play", () => "One family line, and your turn",
+    (P, D) => "This is how “" + D.line[0].name + "” became another game, in " + plural(D.line.length - 1, "change") + " of one bracket each. " + (D.line.slice(1, -1).some(o => o.mark < 0) ? "An ancestor on the way had failed, but it held an empty square. " : "") + (D.line.some(o => idle(o) && o.mark > o.from.mark) ? "Where you see “=”, the change changed nothing, and if the mark rose there, it rose only because other test games were played. " : D.line.some(idle) ? "Where you see “=”, the change changed nothing. " : "") + "Play any game of the row against the program, which plays " + HARD + " games in its head for each of its moves; whether it is fun, no mark can say.",
+    (P, D) => "From " + markText(D.line[0].mark) + " to " + markText(ends_(D).mark) + " in " + plural(D.line.length - 1, "change") + "; tap the board to play the framed game."],
+];
+
+// ---------------------------------------------------------------------------
+// Small helpers for the page, and the legend beside the picture
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 44; c.height = 44; c.style.width = "22px"; c.style.height = "22px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2); draw_(ctx, pal); li.append(c, el("span", text));
+  return li;
+}
+const some = (list, n) => (list.length > n ? list.slice(0, n).join("; ") + "; and " + (list.length - n) + " more" : list.join("; "));
+function renderSide(D) {
+  const box_ = $("side"), s = D.s, P = state;
+  box_.textContent = ""; box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend"), add = (fn, text) => lg.append(legendItem(fn, text)), kinds = l => l.forEach(([k, t]) => add((c, p) => tile(c, p, k, 2, 2, 18), t));
+  if ([Q_.READ, Q_.GRID, Q_.LINE].includes(s)) { add((c, p) => nut(c, p, 0, 11, 11, 9), "Acorn: goes first"); add((c, p) => nut(c, p, 1, 11, 11, 9), "Chestnut: goes second"); }
+  if (s === Q_.READ || s === Q_.LINE) { add((c, p) => disc(c, 11, 11, 5.5, p.halo, p.allow, 2.6), "A square where the next nut may go"); add((c, p) => disc(c, 11, 11, 4, p.ink, p.halo, 1), "The last nut"); add((c, p) => box(c, 3, 3, 16, 16, null, p.accent, 2.4, 4), "Why the game is over"); }
+  if (s === Q_.CUT || s === Q_.FILL) add((c, p) => box(c, 1, 5, 20, 12, p.soft, p.accent, 1.6, 4, [4, 3]), "The hole");
+  if (s === Q_.CUT) add((c, p) => { T(c, "ab", 11, 9, { size: 13, mono: true, align: "center", color: p.accent }); seg(c, 3, 18, 19, 18, p.accent, 1.5); }, "Agrees with the text around the hole");
+  if (s === Q_.FILL || s === Q_.COPY) kinds([[0, "The old text"], [1, "New, but can’t be read"], [3, "New, and can be read"]]);
+  if (s === Q_.COPY) add((c, p) => { disc(c, 7, 11, 4.6, null, p.seal, 2); box(c, 13, 6.5, 8, 8, null, p.seal, 2); }, "GAVEL’s paper: held back, and read");
+  if (s === Q_.WHOLE || s === Q_.TESTS) { kinds([[0, "A game that is known already"], [1, "Can’t be read"], [2, s === Q_.TESTS ? "Fails a test by play" : "Fails when both players lay by chance"], [3, s === Q_.TESTS ? "Passes all tests" : "Passes the first tests"]]); add((c, p) => box(c, 3, 3, 16, 16, null, p.ink, 2.4, 3), "The text below"); }
+  if (s === Q_.MARK) { add((c, p) => { seg(c, 1, 11, 21, 11, p.muted, 2, [5, 3]); box(c, 7, 7, 8, 8, p.bg, p.muted, 2); }, "Ordinary average"); add((c, p) => { seg(c, 1, 11, 21, 11, p.accent, 2.4); disc(c, 11, 11, 4.6, p.accent); }, "Harmonic mean"); add((c, p) => { box(c, 1, 6, 20, 10, p.bad, null, 0, 2); hatch(c, 1, 6, 20, 10, p.halo, 4); }, "The measure set by hand"); }
+  if (s === Q_.SURE) { add((c, p) => box(c, 5, 4, 12, 15, p.accent, null, 0, 2), "How many marks fall there"); add((c, p) => box(c, 2, 2, 18, 18, p.tint), "Nine of ten marks"); add((c, p) => seg(c, 11, 1, 11, 21, p.ink, 1.8, [4, 3]), "The mark from all " + POOL + " games"); }
+  if (s === Q_.GRID || s === Q_.LINE) { add((c, p) => { box(c, 2, 2, 18, 18, p.chip, null, 0, 4); c.save(); c.globalAlpha = 0.6; box(c, 2, 2, 18, 18, p.accent, null, 0, 4); c.restore(); }, s === Q_.GRID ? "Passes; the bluer, the higher its mark" : "Passes"); add((c, p) => { box(c, 2, 2, 18, 18, p.badTint, p.bad, 1.2, 4); hatch(c, 2, 2, 18, 18, p.bad, 6); }, "Failed a test"); }
+  if (s === Q_.LINE) add((c, p) => { seg(c, 4, 8, 18, 8, p.seal, 2.6); seg(c, 4, 14, 18, 14, p.seal, 2.6); }, "A change that changes nothing");
+  box_.append(lg);
+  if (!P.inside || D.wait) return;
+  box_.append(el("h3", "Inside")); const p_ = t => box_.append(el("p", t, "num"));
+  if (s === Q_.READ) { p_("The thin boxes in the picture show every pair of brackets. This game has " + D.all.length + " of them, in up to " + (Math.max(...D.all.map(b => b.depth)) + 1) + " levels."); p_("The text in one line: " + toText(D.g.words)); p_("Kind of the chosen bracket: " + A_ROLE[ROLE[D.b.head[0]]] + "."); }
+  if (s === Q_.CUT) { p_("Chance of each gap: 0 if no word agrees, otherwise 2 to the power of (agreeing words ÷ " + D.heat + ")."); D.near.slice(0, 8).forEach((o, i) => p_(o.p.text + " from “" + READ[o.p.game].name + "”: " + o.n + " words, " + pct(D.votes[i] / D.every))); p_("Gaps in which no word agrees: " + D.near.filter(o => !o.n).length + "."); }
+  if (s === Q_.FILL) { p_("Different texts in " + DRAWS + " fills: " + D.list.length + "."); const f = D.list.filter(o => o.fault); if (f.length) p_("Why some can’t be read: " + some([...new Set(f.map(o => o.fault))], 6) + "."); p_("All fills: " + some(D.list.map(o => o.text + " " + o.n), 14) + "."); }
+  if (s === Q_.COPY) ["Read", "Held back"].forEach((n, i) => D.rows[i].line.forEach((r, j) => p_(n + ", temperature " + HEATS[j] + ": " + r[0] + " old, " + r[2] + " new and readable, " + r[1] + " can’t be read")));
+  if (s === Q_.WHOLE) D.sets.forEach((l, k) => { const m = new Map(); l.filter(o => o.sort === 1).forEach(o => m.set(o.fault, (m.get(o.fault) || 0) + 1)); p_((k ? "Whole games" : "One bracket") + ", first faults: " + (m.size ? some([...m].sort((a, b) => b[1] - a[1]).map(([t, n]) => n + " × " + t), 7) : "none") + "."); p_("Different texts among those that pass: " + new Set(l.filter(o => o.sort === 3).map(o => o.text)).size + " of " + D.n[k][3] + "."); });
+  if (s === Q_.TESTS) { p_("Why games fail: " + some([...D.lanes[2], ...D.lanes[3]].map(o => (o.i + 1) + ": " + o.t.why), 8) + "."); p_("Marks of those that pass: " + D.lanes[4].map(o => two(o.t.mark)).sort().reverse().join(", ") + "."); p_("A text that turned up twice is played only once."); }
+  if (s === Q_.MARK) { p_("Ordinary average: (" + D.values.map(two).join(" + ") + ") ÷ 5 = " + two(D.plain)); p_("Harmonic mean: 5 ÷ (" + D.values.map(v => "1/" + two(Math.max(FLOOR, v))).join(" + ") + ") = " + two(D.mark)); p_("“" + NAMES[P.which] + "” as measured: " + two(D.true) + ". Games of ours that fail a test: " + D.gone + "."); }
+  if (s === Q_.SURE) { p_("In all " + POOL + " games: mark " + two(D.rep.all) + "."); D.rows.forEach((r, i) => p_(TESTS[i] + " games: average mark " + two(mean(r.l)) + ", lowest " + two(Math.min(...r.l)) + ", highest " + two(Math.max(...r.l)) + ".")); p_("If no game is drawn, one more win for the same side moves the balance by " + 2 / TESTS[0] + " with 10 games, and by " + 2 / TESTS[2] + " with 100."); }
+  if (s === Q_.GRID) { const R = D.R; p_("Texts so far: " + sum(D.sort) + ". Nothing new: " + D.sort[0] + "; can’t be read: " + D.sort[1] + "; failed: " + D.sort[2] + "; passed: " + D.sort[3] + "."); p_("Squares with a failed game: " + (D.full.length - D.pass.length) + "; empty: " + (CELLS - D.full.length) + "."); p_("Sum of the marks that pass: " + sum(D.pass.map(o => o.mark)).toFixed(1) + "."); const [a, b] = heirs(R, D.round); p_("So far a child has pushed its own parent out " + plural(a, "time") + ". In " + b + " of these the change had changed nothing: other test games just went better."); }
+  if (s === Q_.LINE) { p_("The numbers on the board: how often you would win from there if both players went on by chance, in 60 games each."); D.line.forEach((o, i) => p_((i ? "Round " + o.round + ", " + o.cut.old + " → " + o.cut.now : "Start") + ": " + (o.t.values ? NAMES.map((n, j) => n + " " + two(o.t.values[j])).join(", ") : o.t.why))); }
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+const N_STEPS = STEPS.length;
+// Lowest, highest and step of every number
+const SLIDERS = { game: [1, GAMES.length, 1], cut: [0, 24, 1], heat: [50, 150, 25], text: [1, TRIES, 1], bad: [0, 100, 5], round: [0, ROUNDS, 1], cell: [0, CELLS, 1], line: [1, CELLS, 1], at: [0, 40, 1] };
+const SELECTS = { which: [0, 4, 1], keep: [0, 1, 1] };
+const KEYS_ = { ...SLIDERS, ...SELECTS };
+const state = { ...DEFAULTS, lo: 0, hi: N_STEPS - 1, ring: -1 };
+const snap = (v, [lo, hi, st]) => +clamp(Math.round((v - lo) / st) * st + lo, lo, hi).toFixed(4);
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, r) => { const v = parseFloat(q.get(k)); return Number.isFinite(v) ? snap(v, r) : DEFAULTS[k]; };
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = N_STEPS - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, N_STEPS), b = clamp(parseInt(m[2], 10), 1, N_STEPS);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(numq("step", [1, N_STEPS, 1]) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  for (const k of Object.keys(KEYS_)) state[k] = numq(k, KEYS_[k]);
+  state.moves = (q.get("moves") || "").toLowerCase().replace(/[^0-9a-t]/g, "").slice(0, LIMIT);
+  state.inside = q.get("inside") === "1"; state.ring = -1;
+}
+// Only what differs from the defaults goes into the address, after the seed and the step.
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1 });
+  for (const k of Object.keys(KEYS_)) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]);
+  if (state.moves) q.set("moves", state.moves);
+  if (state.inside) q.set("inside", 1);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  STEPS.forEach(([short], i) => {
+    const b = el("button", (i + 1) + ". " + short); b.type = "button"; b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); }); $("steps").appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// The compact embedded layout: the picture, the steps, a caption, two controls, "More" and the credit.
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["cut", "game"], ["cut", "game"], ["cut", "heat"], ["heat"], ["heat", "text"], ["text", "heat"], ["which", "bad"], ["game"], ["round", "keep"], ["at", "undo"]];
+const CREDIT = ["Todd et al., 2024", " (GAVEL)", ""];      // the middle part is left out at phone widths
+const LAY = { order: [], placed: -1 };
+const holder = id => $(id).closest("label, .ctl");
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more_ = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more_.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm">' + CREDIT[1] + "</span>" + CREDIT[2];
+  credit.textContent = "";
+  credit.append("After ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more_.append(left, right);
+  stage.after(nav, cap_, key, foot, more_);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over_ = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - (innerWidth < 377 ? 3.5 : innerWidth < 561 ? 5.5 : 9.5);
+  nav.classList.remove("tight", "tighter");
+  if (over_()) nav.classList.add("tight");
+  if (over_()) nav.classList.add("tighter");
+}
+function syncCaption(P, D) {
+  const s = P.step, t = D.wait ? STEPS[s][0] : STEPS[s][1](P, D);
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + N_STEPS + ": " + t; $("stepText").textContent = D.wait ? WAIT : STEPS[s][2](P, D);
+  if (!state.embed) return;
+  const cap_ = $("ccap"); cap_.textContent = "";
+  cap_.append(el("strong", (s + 1) + ". " + t + (/[?.]$/.test(t) ? "" : ".")), " " + (D.wait ? WAIT : STEPS[s][3](P, D)));
+}
+function syncLayout() {
+  if (!state.embed) return;
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(holder);
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let renderCount = 0, work = 0, NOW = null;
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+const OUT = { game: v => (v <= HELD.length ? "" : "read, ") + v + " of " + GAMES.length, cut: (v, D) => (D.b ? D.cut + " of " + (D.all.length - 1) : "–"), heat: v => String(v / 100), text: v => v + " of " + TRIES, bad: v => two(v / 100), round: (v, D) => (D.wait ? "…" : v + " of " + ROUNDS), cell: v => (v ? String(v) : "the best"), line: (v, D) => (D.lines ? D.nth + 1 + " of " + D.lines : "–"), at: (v, D) => (D.line ? D.at + 1 + " of " + D.line.length : "–") };
+const ALT = ["The text of a game in brackets, with one pair marked, a board that shows what it does, and a sentence about it", "The text of the game with a hole, the piece that was cut out, and a list of gaps in other games with the words before and after them", "The text of the game with a hole, three fills, and bars that count what comes out in many fills", "Two fields of 300 small squares, one for each fill, and a chart of the share of new and readable fills by temperature", "Two fields of 100 small squares, for changed games and for games written whole, bars that count them, and one text of each", "Five gates with the texts that fall at each of them as small squares, two bars for the cost, and one text in detail", "Five bars for the measures of a game, two bars for its average and harmonic mean, a chart of both, and the marks of the games that pass", "Three charts that show how far the marks of one game are spread with 10, 30 and 100 test games, and a bar for pairs of marks", "A grid of 40 kinds of games with small boards and marks, a bar that sorts all texts so far, and the text of one game", "A row of games from the start to the end of a family line, the change that made one of them, its text, and a board to play it"];
+
+// Test games that take longer are played in short pieces. The picture shows how far they are; the test hook reports a render only when all are done.
+function keepPlaying() { work = setTimeout(() => { const D = derive(state); if (workOn(D.jobs, (t => () => performance.now() - t > 30)(performance.now()))) { update(); return; } draw(view, state); keepPlaying(); }, 0); }
+function layAt(q) { if (!NOW || !NOW.m) return; state.moves = NOW.m.moves + q.toString(36); state.ring = -1; update(); }
+
+function update() {
+  clearTimeout(work);
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow(); document.body.classList.toggle("narrow", state.narrow);
+  const { D, ms, bottom } = draw(view, state), s = state.step; NOW = D;
+  if (D.m && D.m.moves !== state.moves) state.moves = D.m.moves;      // squares that aren't allowed are dropped from the address
+  syncCaption(state, D); renderSide(D);
+  $("budget").textContent = "Seed “" + state.seed + "”"; $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  view.setAttribute("aria-label", (D.wait ? WAIT : STEPS[s][3](state, D)) + " " + ALT[s] + ". Step " + (s + 1) + ": " + (D.wait ? STEPS[s][0] : STEPS[s][1](state, D)));
+  [...$("steps").children].forEach((b, i) => { b.setAttribute("aria-pressed", String(i === s)); b.hidden = i < state.lo || i > state.hi; });
+  $("prev").disabled = s <= state.lo; $("next").disabled = s >= state.hi;
+  if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  $("cut").min = s === Q_.READ ? 0 : 1; if (D.all) $("cut").max = D.all.length - 1; if (D.lines) $("line").max = D.lines; if (D.line) $("at").max = D.line.length; $("at").min = 1;
+  for (const k of Object.keys(SLIDERS)) { $(k).value = k === "cut" && D.b ? D.cut : k === "at" ? (D.line ? D.at + 1 : 1) : k === "line" && D.lines ? D.nth + 1 : state[k]; $(k + "Out").textContent = OUT[k](state[k], D); }
+  for (const k of Object.keys(SELECTS)) $(k).value = String(state[k]);
+  $("inside").checked = state.inside; $("undo").disabled = $("again").disabled = !(D.m && D.m.moves);
+  if (s === Q_.LINE) view.tabIndex = 0; else { view.removeAttribute("tabindex"); if (document.activeElement === view) view.blur(); }
+  syncLayout(); writeHash();
+  if (D.wait) keepPlaying(); else window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: ++renderCount, bottom, ms };
+}
+
+function bind() {
+  const go = d => { state.step = clamp(state.step + d, state.lo, state.hi); update(); };
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  const setSeed = text => { state.seed = text; state.moves = ""; update(); };
+  $("reroll").addEventListener("click", () => {
+    // A new seed name. Only this choice isn't seeded.
+    const words = ["squirrel", "hazel", "beech", "oak", "maple", "moss", "fern", "jay", "badger", "dormouse", "thicket", "clearing", "windfall", "burrow", "twig", "bark", "conker", "glade", "root", "hedge"];
+    const r = crypto.getRandomValues(new Uint32Array(2));
+    setSeed(words[r[0] % words.length] + "-" + (r[1] % 1000));
+  });
+  $("seed").addEventListener("change", e => { setSeed(e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  for (const id of Object.keys(SLIDERS)) $(id).addEventListener("input", e => { state[id] = snap(parseFloat(e.target.value), SLIDERS[id]); if (id === "line" || id === "at") state.moves = ""; if (id === "line") state.at = 0; update(); });
+  for (const id of Object.keys(SELECTS)) $(id).addEventListener("change", e => { state[id] = snap(parseInt(e.target.value, 10) || 0, SELECTS[id]); if (id === "keep") state.moves = ""; update(); });
+  $("inside").addEventListener("change", e => { state.inside = e.target.checked; update(); });
+  $("undo").addEventListener("click", () => { state.moves = state.moves.slice(0, -1); update(); });
+  $("again").addEventListener("click", () => { state.moves = ""; update(); });
+  // The picture can be clicked: a bracket, a small square, a game or a square of the board
+  const under = e => { const r = view.getBoundingClientRect(), k = view.width / r.width, x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k; return HOT.find(h => x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h); };
+  view.addEventListener("click", e => { const h = under(e); if (h) h.go(); });
+  view.addEventListener("mousemove", e => { view.style.cursor = under(e) ? "pointer" : ""; });
+  view.addEventListener("keydown", e => {   // the board of step 10 with the keyboard: arrows move a frame, Enter lays a nut
+    if (state.step !== Q_.LINE || !NOW || !NOW.m || NOW.m.over || e.altKey || e.ctrlKey || e.metaKey) return; const g = NOW.m.G.g, d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: g.w, ArrowUp: -g.w }[e.key], at = state.ring < 0 || state.ring >= g.N ? nth(NOW.m.can, 0) : state.ring;
+    if (d) { const to = at + d; state.ring = state.ring < 0 ? at : to < 0 || to >= g.N || (Math.abs(d) === 1 && ((to / g.w) | 0) !== ((at / g.w) | 0)) ? at : to; } else if (e.key === "Enter" || e.key === " ") { if (state.ring >= 0 && NOW.m.can & (1 << state.ring)) { e.preventDefault(); e.stopPropagation(); layAt(state.ring); return; } } else return;
+    e.preventDefault(); e.stopPropagation(); update();
+  });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select") || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

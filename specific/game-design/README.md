@@ -151,6 +151,14 @@ Tests such as [`DESIGN-6`](#DESIGN-6) and [`DESIGN-9`](#DESIGN-9) have to be com
 
 </div>
 
+A mark from a few test games is rough, whoever plays them. The demo marks one game 200 times, with 10, 30 and 100 test games each. Of many results the highest is therefore often a lucky one, which is why the best should be tested again ([`DESIGN-28`](#DESIGN-28)).
+
+<div class="demo" data-demo="one-bracket-at-a-time" data-step="8" data-steps="6-8" markdown>
+
+[Interactive demo: one bracket at a time, steps 6 to 8](../../demos/one-bracket-at-a-time.html#step=8&steps=6-8)
+
+</div>
+
 ### Search
 
 - `7` `DESIGN-12` **Shape the space with constraints, and add a constraint each time a playtest finds a broken combination.** Variations Forever forbids an "escape" goal in a world walled in on every side, knowledge its authors took from playtesting broken games, and can narrow the space to games won by pushing one character into another; Game-O-Matic's patches repair conflicts between its recipes in the same spirit (see [`CONS-8`](../../general/constraint-solving.md#CONS-8)). ([Smith and Mateas](https://expressiveintelligence.github.io/papers/ieeecig20_vf.pdf), [Treanor et al.](https://www.pcgworkshop.com/archive/treanor2012gameomatic.pdf), [PCG book, chapter 6](https://www.pcgbook.com/chapter06.pdf))

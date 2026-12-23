@@ -54,6 +54,14 @@ Everything is a pair of brackets, and brackets hold brackets. So a program can c
 
 This is why GAVEL's model fills gaps and doesn't rewrite games. It sees the text on both sides of the hole, it changes one thing at a time, and it needs no collection of recorded changes to learn from ([Todd et al., 2024](https://arxiv.org/abs/2407.09388)).
 
+The demo does this in small, with acorns, chestnuts and thirty games of its own. Counts of the words around a gap stand in for the language model. It also compares changing one bracket with writing a whole game, which the paper doesn't measure.
+
+<div class="demo" data-demo="one-bracket-at-a-time" data-step="2" data-steps="1-5" markdown>
+
+[Interactive demo: one bracket at a time, steps 1 to 5](../../demos/one-bracket-at-a-time.html#step=2&steps=1-5)
+
+</div>
+
 ### Step by step
 
 Steps 1 to 5 happen once. Steps 6 to 10 are one round of the search, and a run of the paper has 500 rounds.
@@ -85,6 +93,14 @@ Steps 1 to 5 happen once. Steps 6 to 10 are one round of the search, and a run o
 The mark is the harmonic mean of the measures, a kind of average that one low value pulls down hard. The authors chose it so that a game can't make up for one bad failure with good values elsewhere. No measure counts as less than 0.01 ([Todd et al., 2024](https://arxiv.org/abs/2407.09388)).
 
 The limit of 50 moves has a price, and the authors name it: it "necessarily excludes many potentially interesting games". They accept it to keep the tests affordable ([Todd et al., 2024](https://arxiv.org/abs/2407.09388)).
+
+The second half of the demo runs such tests on its own games: the four gates and their cost, the harmonic mean, how rough a mark from ten games is, and a small grid whose games can be played.
+
+<div class="demo" data-demo="one-bracket-at-a-time" data-step="6" data-steps="6-10" markdown>
+
+[Interactive demo: one bracket at a time, steps 6 to 10](../../demos/one-bracket-at-a-time.html#step=6&steps=6-10)
+
+</div>
 
 ### What the two axes mean
 
@@ -188,6 +204,6 @@ What other generators can learn from this one. Lessons that no rule covers yet n
 | Before a long search, put the works you know on its map. If many of them share a square, the map can't tell them apart | [`SBS-7`](../../general/search-based.md#SBS-7) | [Todd et al., 2024](https://arxiv.org/abs/2407.09388), appendix D |
 | Run your tests on works that you know are good. If a classic fails, you learn which kinds of game the generator will never show you | [`DESIGN-38`](../../specific/game-design/README.md#DESIGN-38) | First grids of runs [1](https://github.com/gdrtodd/gavel/blob/1a849c3ba00c3ecb1194c202451a617ef0556b60/exp_outputs/main_experiment_seed_1_05_18_24/archive_0.pkl), [2](https://github.com/gdrtodd/gavel/blob/1a849c3ba00c3ecb1194c202451a617ef0556b60/exp_outputs/main_experiment_seed_2_05_18_24/archive_0.pkl) and [3](https://github.com/gdrtodd/gavel/blob/1a849c3ba00c3ecb1194c202451a617ef0556b60/exp_outputs/main_experiment_seed_3_05_18_24/archive_0.pkl) |
 | If one bad failure should sink a candidate, join the measures by a harmonic mean, not by an ordinary average | [Search-based generation](../../general/search-based.md): no rule yet | [Todd et al., 2024](https://arxiv.org/abs/2407.09388) |
-| Give a failed candidate a place as long as nobody else wants it. More than a third of the passing games here had a failed ancestor | [`SBS-26`](../../general/search-based.md#SBS-26) | [archives.py](https://github.com/gdrtodd/gavel/blob/1a849c3ba00c3ecb1194c202451a617ef0556b60/archives.py), saved grids of runs [1](https://github.com/gdrtodd/gavel/blob/1a849c3ba00c3ecb1194c202451a617ef0556b60/exp_outputs/main_experiment_seed_1_05_18_24/archive_500.pkl), [2](https://github.com/gdrtodd/gavel/blob/1a849c3ba00c3ecb1194c202451a617ef0556b60/exp_outputs/main_experiment_seed_2_05_18_24/archive_500.pkl) and [3](https://github.com/gdrtodd/gavel/blob/1a849c3ba00c3ecb1194c202451a617ef0556b60/exp_outputs/main_experiment_seed_3_05_18_24/archive_500.pkl) |
+| Give a failed candidate a place as long as nobody else wants it. More than a third of the passing games here had a failed ancestor. No source ran the search without failed games, so this shows that it happens, not that it helps | [`SBS-26`](../../general/search-based.md#SBS-26) | [archives.py](https://github.com/gdrtodd/gavel/blob/1a849c3ba00c3ecb1194c202451a617ef0556b60/archives.py), saved grids of runs [1](https://github.com/gdrtodd/gavel/blob/1a849c3ba00c3ecb1194c202451a617ef0556b60/exp_outputs/main_experiment_seed_1_05_18_24/archive_500.pkl), [2](https://github.com/gdrtodd/gavel/blob/1a849c3ba00c3ecb1194c202451a617ef0556b60/exp_outputs/main_experiment_seed_2_05_18_24/archive_500.pkl) and [3](https://github.com/gdrtodd/gavel/blob/1a849c3ba00c3ecb1194c202451a617ef0556b60/exp_outputs/main_experiment_seed_3_05_18_24/archive_500.pkl) |
 | Treat a mark from ten games as rough. Play more before a small lead decides, and let people choose among the best: YavaGo was only third on its shortlist | [`DESIGN-28`](../../specific/game-design/README.md#DESIGN-28), [`DESIGN-16`](../../specific/game-design/README.md#DESIGN-16) | [Shortlist entry of YavaGo](https://github.com/gdrtodd/gavel/blob/1a849c3ba00c3ecb1194c202451a617ef0556b60/exp_outputs/main_experiment_seed_2_05_18_24/yavalath_samples/game_2.lud), first grids of runs [1](https://github.com/gdrtodd/gavel/blob/1a849c3ba00c3ecb1194c202451a617ef0556b60/exp_outputs/main_experiment_seed_1_05_18_24/archive_0.pkl), [2](https://github.com/gdrtodd/gavel/blob/1a849c3ba00c3ecb1194c202451a617ef0556b60/exp_outputs/main_experiment_seed_2_05_18_24/archive_0.pkl) and [3](https://github.com/gdrtodd/gavel/blob/1a849c3ba00c3ecb1194c202451a617ef0556b60/exp_outputs/main_experiment_seed_3_05_18_24/archive_0.pkl) |
 | Look for parts that nothing uses before you show a result to people. A test by play alone doesn't see them | [`DESIGN-9`](../../specific/game-design/README.md#DESIGN-9) | [Todd et al., 2024](https://arxiv.org/abs/2407.09388), section 7 |

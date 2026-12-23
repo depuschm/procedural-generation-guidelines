@@ -161,6 +161,14 @@ The words don't have to be written by people. For [MarioGPT](../examples/mario-g
 - `5` `ML-12` **Choose the examples in a prompt as carefully as its rules, and test the prompt on inputs that aren't among them.** Examples taught Infinite Craft's model better than explanations, but after "Batman plus Superman equals Justice League" it tried "to make everything a pop culture reference". In Zhao et al.'s tests the choice of the examples, and even their order, moved GPT-3's accuracy from near chance to near the best results of the time. Infinite Alchemy keeps the examples in its prompt out of the set of combinations that it is tested on. ([Eurogamer, May 2024](https://www.eurogamer.net/behind-infinite-craft-one-of-the-internets-favourite-time-killers-its-creator-wrangles-with-ai-alchemy), [Zhao et al., 2021](https://arxiv.org/abs/2102.09690), [Shankar, Infinite Alchemy, prompts](https://raw.githubusercontent.com/sshh12/llm_alchemy/9aa47c5d31603889fd040b494aa693b7ae6e4f40/server/ai/prompts.ts))
 - `5` `ML-13` **Choose a model and its prompt by how the answers play on a fixed set of inputs, not by how capable the model is.** Agarwal tried a newer model for Infinite Craft and says that crafting gets too easy when the model is too smart: results should come about as a player expects, but the model shouldn't guess everything. Infinite Alchemy compared three kinds of prompt on about 140 combinations, and asks for "the result most people would guess". A new model is also a new version of the rules, see [`ML-8`](#ML-8). ([The Orthogonal Bet, August 2025](https://open.spotify.com/episode/5aXxrf1UmBGaG2TZibNFxo), [Shankar, Infinite Alchemy, prompts](https://raw.githubusercontent.com/sshh12/llm_alchemy/9aa47c5d31603889fd040b494aa693b7ae6e4f40/server/ai/prompts.ts))
 
+A model that has read a game tends to give it back. GAVEL's authors measured this and started their search from games that the model hadn't read ([Todd et al., 2024](https://arxiv.org/abs/2407.09388)). The demo repeats the test in small and shows the paper's numbers beside its own ([`ML-34`](#ML-34)).
+
+<div class="demo" data-demo="one-bracket-at-a-time" data-step="4" data-steps="3-5" markdown>
+
+[Interactive demo: one bracket at a time, steps 3 to 5](../demos/one-bracket-at-a-time.html#step=4&steps=3-5)
+
+</div>
+
 The demo shows three of these rules on woven ribbons: mixing learned descriptions ([`ML-33`](#ML-33)), putting the originals back at the ends ([`ML-32`](#ML-32)), and the choice between copying and inventing ([`ML-34`](#ML-34)).
 
 <div class="demo" data-demo="halfway-between-two-ribbons" data-step="7" data-steps="5-10" markdown>
