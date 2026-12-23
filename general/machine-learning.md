@@ -217,6 +217,7 @@ The demo shows three of these rules on woven ribbons: mixing learned description
 | [WaveFunctionCollapse](../examples/wavefunctioncollapse/README.md) | Learns from a single small picture which patterns exist and how often. A study with a changed copy adds more examples and small counterexamples, which forbid pairs that nobody wanted (Analysis: research, 2018) | [Karth and Smith, 2018](https://arxiv.org/abs/1809.04432) |
 | [MusicVAE](../examples/music-vae/README.md) | A variational autoencoder trained on millions of melodies, drum rhythms and trios. A plan for each bar raised the share of steps rebuilt in 16-bar melodies from 62.0% to 81.2%, and mixes made between two points stayed as likely as real melodies (Developer: paper, 2018) | [Roberts et al., 2018](https://arxiv.org/abs/1803.05428) |
 | [MetaDrive](../examples/metadrive/README.md) | Agents trained on 1 to 1,000 generated road maps: with one map about 0.1 to 0.2 of the attempts on new maps succeeded, with 1,000 about 0.8 to 0.95; more generated maps didn't help on recorded roads (Developer: papers, 2020 and 2021) | [Li et al., 2020](https://arxiv.org/abs/2012.13681), [Li et al., 2021](https://arxiv.org/abs/2109.12674) |
+| [Killer Instinct](../examples/killer-instinct/README.md) | Learning without a trained model: the examples themselves are kept and the most similar ones looked up among 20,000 to 40,000 events in less than a millisecond on the Xbox One (Developer, 2016) | [Neal and Hayles, GDC 2016](https://www.youtube.com/watch?v=9yydYjQ1GLg) |
 
 ## Tutorials and further reading
 
