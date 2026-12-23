@@ -182,6 +182,7 @@ Talk of the Town, the simulation under [Bad News](../examples/bad-news/README.md
 | [The Sims: objects that advertise what they offer](../examples/the-sims/README.md) | Every object runs in turn as a small program of its own, and a Sim's needs change over time at fixed rates (Developer, 2001) | [Forbus and Wright, 2001](https://qrg.northwestern.edu/papers/Files/Programming_Objects_in_The_Sims.pdf) |
 | [Wildermyth](../examples/wildermyth/README.md) | Between chapters about ten years pass: heroes age, retire and have children, and short stories tell what they did (Wiki, Developer) | [Chapter](https://wildermyth.com/wiki/Chapter), [Tidings](https://wildermyth.com/wiki/Tidings) |
 | [Versu](../examples/versu/README.md) | A simulation of social situations as a set of logical sentences: each action adds or removes sentences, which starts or ends practices and changes opinions and moods (Developer) | [Evans and Short, 2014](https://www.cs.uky.edu/~sgware/reading/papers/evans2014versu.pdf) |
+| [Sandspiel](../examples/sandspiel/README.md) | Joins falling sand to a simulation of moving air: burning cells push the air, and each element moves when the wind passes its own threshold (Developer: source code, 9 September 2026) | [Bittker, Making Sandspiel](https://maxbittker.com/making-sandspiel/), [lib.rs](https://github.com/MaxBittker/sandspiel/blob/9936e06b07a583aedfba9589c0cead2917f405fb/crate/src/lib.rs) |
 
 ## Tutorials and further reading
 
