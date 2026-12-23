@@ -133,6 +133,14 @@ The demo below shows the difference. Every other demo on this page makes poses; 
 
 </div>
 
+**A body without a skeleton.** Physics can also carry a body that has no fixed shape. The monster of [Carrion](../../examples/carrion/README.md) is a bunch of joined circles that pulls itself along with its tentacles ([TweakTown, 2020](https://www.tweaktown.com/articles/9535/carrion-interview-team-phobia-talks-80s-horror-ps4-ports-and-more/index.html)). To make that work was "actually quite simple", writes its programmer, and to make it solid and fun was the real challenge ([Krośkiewicz, 2021](https://blog.playstation.com/2021/10/22/carrion-bursts-onto-ps4-today/)). See [`ANIM-43`](#ANIM-43). The demo below shows with a model of its own why the numbers take so long: when the bunch grows, strings and ribbons that were right for a small one no longer are. The strength of the ribbons has to grow with the weight. More ribbons that share the same strength don't help.
+
+<div class="demo" data-demo="lanterns-that-pull-themselves-along" data-step="8" data-steps="7-10" markdown>
+
+[Interactive demo: Lanterns that pull themselves along, steps 7 to 10](../../demos/lanterns-that-pull-themselves-along.html#step=8&steps=7-10)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |

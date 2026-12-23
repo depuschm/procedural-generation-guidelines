@@ -54,6 +54,14 @@ No source gives the order of the work inside one frame. The order here is this p
 
 **What the sources don't say.** They don't say what joins two circles, how many circles there are, or how stiff the body is. They don't say how a tentacle finds its hold, how many hold at once, when one lets go, or how its pull reaches the body. They don't say how the skin over the circles is drawn, how the body squeezes through narrow pipes, or how a sound is matched to a movement. They give no time per frame.
 
+The demo below tries out answers to some of these questions, with a bunch of paper lanterns that is pulled along by ribbons. The way the ribbons take hold and let go is the demo's own, not the game's. In its counts the choice of the next hold matters a lot: a bunch that always takes the farthest nail ahead keeps up with its goal, and one that takes the nearest often gets stuck. Its last steps show a wall without nails, as in the room that taught players what carries the monster.
+
+<div class="demo" data-demo="lanterns-that-pull-themselves-along" data-step="3" data-steps="1-7" markdown>
+
+[Interactive demo: Lanterns that pull themselves along, steps 1 to 7](../../demos/lanterns-that-pull-themselves-along.html#step=3&steps=1-7)
+
+</div>
+
 Many viewers thought of [INSIDE](../inside/README.md) when they first saw the monster. Chomicki hadn't played it when the work on Carrion began, and calls the connection "very distant" ([Screen Rant, 2020](https://screenrant.com/carrion-game-krzysztof-chomicki-interview/)). That page goes into the kind of detail that is missing here, because its makers gave a long talk. But it gives away the end of that game. That the two belong together is this page's view.
 
 ## Versions
