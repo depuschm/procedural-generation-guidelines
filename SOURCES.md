@@ -47,7 +47,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-2387 sources.
+2388 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -299,7 +299,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Bippinbits, Dome Keeper: A Keeper's Duty - Out Now! (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/4396159337027279925) | [examples/dome-keeper](examples/dome-keeper/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-21 |
 | 7 | [Bippinbits, Dome Keeper: Hotfix For Unbalanced Wave Generation (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/3482999795548098871) | [examples/dome-keeper](examples/dome-keeper/README.md), [specific/dungeons](specific/dungeons/README.md), [specific/quests](specific/quests/README.md) | 2026-12-21 |
 | 7 | [Bittker, Sandspiel, lib.rs (9 September 2026)](https://github.com/MaxBittker/sandspiel/blob/9936e06b07a583aedfba9589c0cead2917f405fb/crate/src/lib.rs) | [examples/sandspiel](examples/sandspiel/README.md), [general/cellular-automata](general/cellular-automata.md), [general/simulation](general/simulation.md) | 2026-12-23 |
-| 7 | [Bittker, Sandspiel, species.rs (9 September 2026)](https://github.com/MaxBittker/sandspiel/blob/9936e06b07a583aedfba9589c0cead2917f405fb/crate/src/species.rs) | [examples/sandspiel](examples/sandspiel/README.md) | 2026-12-23 |
+| 7 | [Bittker, Sandspiel, species.rs (9 September 2026)](https://github.com/MaxBittker/sandspiel/blob/9936e06b07a583aedfba9589c0cead2917f405fb/crate/src/species.rs) | [examples/sandspiel](examples/sandspiel/README.md), [general/cellular-automata](general/cellular-automata.md) | 2026-12-23 |
 | 7 | [BLCMods Wiki, Borderlands 3 Item and Weapon Parts](https://github.com/BLCM/BLCMods/wiki/Borderlands-3-Item-and-Weapon-Parts) | [examples/borderlands](examples/borderlands/README.md), [examples/diablo](examples/diablo/README.md), [general/constraint-solving](general/constraint-solving.md), [specific/characters](specific/characters/README.md), [specific/meshes](specific/meshes/README.md) | 2026-11-30 |
 | 7 | [BLCMods Wiki, Understanding Item and Weapon Parts Definitions (Borderlands 2 and The Pre-Sequel)](https://github.com/BLCM/BLCMods/wiki/Understanding-Item-and-Weapon-Parts-Definitions) | [examples/borderlands](examples/borderlands/README.md), [examples/diablo](examples/diablo/README.md) | 2026-11-30 |
 | 7 | [Blizzard Entertainment, US 10,456,680 B2: Determining play of the game based on gameplay events (Google Patents)](https://patents.google.com/patent/US10456680B2/en) | [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
@@ -1104,7 +1104,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Bell, BBC Elite (original BBC Micro sources)](http://www.iancgbell.clara.net/elite/bbc/index.htm) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 6 | [Benjamin Jillich, Motion Matching in O3DE, a Data-Driven Animation Technique (2022)](https://docs.o3de.org/blog/posts/blog-motionmatching/) | [examples/the-last-of-us-part-ii](examples/the-last-of-us-part-ii/README.md) | 2026-12-06 |
 | 6 | [Bentley, Zen of Streaming: Building and Loading Ghost of Tsushima (GDC 2021, slides)](https://media.gdcvault.com/GDC+2021/ghost_streaming_gdc2021.pdf) | [examples/ghost-of-tsushima](examples/ghost-of-tsushima/README.md) | 2026-12-22 |
-| 6 | [BestRideEver: A Talk with Dylan Fitterer (Charge Shot, 2009)](https://chargeshot.blogspot.com/2009/01/bestrideever-talk-with-dylan-fitterer.html) | [examples/audiosurf](examples/audiosurf/README.md) | 2026-12-23 |
+| 6 | [BestRideEver: A Talk with Dylan Fitterer (Charge Shot, 2009)](https://chargeshot.blogspot.com/2009/01/bestrideever-talk-with-dylan-fitterer.html) | [examples/audiosurf](examples/audiosurf/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
 | 6 | [bfxr2 (GitHub)](https://github.com/increpare/bfxr2) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 6 | [Bhaumik, Togelius, Yannakakis and Khalifa, Evolutionary Level Repair (2025)](https://arxiv.org/abs/2506.19359) | [general/search-based](general/search-based.md) | 2026-12-22 |
 | 6 | [Biofeedback in Gameplay](https://steamcdn-a.akamaihd.net/apps/valve/2011/ValveBiofeedback-Ambinder.pdf) | [examples/left-4-dead](examples/left-4-dead/README.md), [specific/quests](specific/quests/README.md) | 2026-12-04 |
@@ -1747,7 +1747,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Mateas and Stern, Façade: An Experiment in Building a Fully-Realized Interactive Drama (GDC 2003; Georgia Tech course copy)](https://faculty.cc.gatech.edu/~isbell/classes/reading/papers/MateasSternGDC03.pdf) | [examples/facade](examples/facade/README.md), [general/taxonomy](general/taxonomy.md), [specific/quests](specific/quests/README.md) | 2026-12-15 |
 | 6 | [Mateas and Stern, Natural Language Understanding in Façade: Surface-text Processing (TIDSE 2004; Chulalongkorn University course copy)](https://www.cp.eng.chula.ac.th/~vishnu/gameResearch/story_november_2005/MateasSternTIDSE04.pdf) | [examples/facade](examples/facade/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-15 |
 | 6 | [Mawhorter and Mateas, Procedural Level Generation Using Occupancy-Regulated Extension (CIG 2010)](https://www.cs.hmc.edu/~pmawhorter/research/papers/procedural_level_generation_using_occupancy_regulated_extension-Mawhorter_Mateas-2010.pdf) | [general/showcase](general/showcase.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-05 |
-| 6 | [Max Bittker, Making Sandspiel](https://maxbittker.com/making-sandspiel/) | [examples/sandspiel](examples/sandspiel/README.md), [general/cellular-automata](general/cellular-automata.md), [general/showcase](general/showcase.md), [general/simulation](general/simulation.md) | 2026-11-28 |
+| 6 | [Max Bittker, Making Sandspiel](https://maxbittker.com/making-sandspiel/) | [examples/sandspiel](examples/sandspiel/README.md), [general/cellular-automata](general/cellular-automata.md), [general/showcase](general/showcase.md), [general/simulation](general/simulation.md), [general/taxonomy](general/taxonomy.md) | 2026-11-28 |
 | 6 | [Maxim Gumin, MarkovJunior syntax overview (syntax.md)](https://raw.githubusercontent.com/mxgmn/MarkovJunior/main/syntax.md) | [general/cellular-automata](general/cellular-automata.md) | 2026-12-22 |
 | 6 | [Maxim Gumin, TextureSynthesis (GitHub)](https://github.com/mxgmn/TextureSynthesis) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 6 | [Maxim Gumin, WaveFunctionCollapse, Model.cs](https://github.com/mxgmn/WaveFunctionCollapse/blob/master/Model.cs) | [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
@@ -2259,6 +2259,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [The Coding Train, Coding Challenge 171: Wave Function Collapse](https://thecodingtrain.com/challenges/171-wave-function-collapse) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [The Coding Train, The Nature of Code (video track)](https://thecodingtrain.com/tracks/the-nature-of-code-2) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [The Making Of... Left 4 Dead](https://www.gamesradar.com/making-left-4-dead/) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
+| 6 | [The Powder Toy, Simulation.cpp (source code)](https://github.com/The-Powder-Toy/The-Powder-Toy/blob/b3e723a7ad4d21e89c3632305d8d16bc5f3512d5/src/simulation/Simulation.cpp) | [general/simulation](general/simulation.md) | 2026-12-23 |
 | 6 | [The Rise of POMG, Part 2: Multima](https://www.filfre.net/2024/02/the-rise-of-pomg-part-2-multima/) | [examples/ultima-online](examples/ultima-online/README.md) | 2026-12-01 |
 | 6 | [The Ur-Quan Masters source code at commit 3ec5f47, gentopo.c (fault formation on a map that wraps)](https://sourceforge.net/p/sc2/uqm/ci/3ec5f474b366d7ecc72bec6dfe23367520a1918d/tree/sc2/src/uqm/planets/gentopo.c?format=raw) | [examples/star-control-ii](examples/star-control-ii/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-06 |
 | 6 | [The Ur-Quan Masters source code at commit 3ec5f47, plandata.c (the star map and the planet type tables)](https://sourceforge.net/p/sc2/uqm/ci/3ec5f474b366d7ecc72bec6dfe23367520a1918d/tree/sc2/src/uqm/plandata.c?format=raw) | [examples/star-control-ii](examples/star-control-ii/README.md) | 2026-12-06 |
@@ -2408,7 +2409,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Wiki, Expeditions](https://darkestdungeon.wiki.gg/wiki/Expeditions) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 6 | [Wiki, Locations (Darkest Dungeon II)](https://darkestdungeon.wiki.gg/wiki/Locations_%28Darkest_Dungeon_II%29) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
 | 6 | [Wiki, Relationships](https://darkestdungeon.wiki.gg/wiki/Relationships) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md), [specific/characters](specific/characters/README.md) | 2026-12-02 |
-| 6 | [Wilburn, Catching Waveforms: Dylan Fitterer speaks (Ars Technica, 2008)](https://arstechnica.com/gaming/2008/03/catching-waveforms-audiosurf-creator-dylan-speaks/) | [examples/audiosurf](examples/audiosurf/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-23 |
+| 6 | [Wilburn, Catching Waveforms: Dylan Fitterer speaks (Ars Technica, 2008)](https://arstechnica.com/gaming/2008/03/catching-waveforms-audiosurf-creator-dylan-speaks/) | [examples/audiosurf](examples/audiosurf/README.md), [general/taxonomy](general/taxonomy.md), [specific/platformer-levels](specific/platformer-levels/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-23 |
 | 6 | [Wilson, End-game Maps (2012)](https://www.pathofexile.com/forum/view-thread/55194) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 6 | [Wilson, Rethinking Gold as a Currency](https://www.pathofexile.com/forum/view-thread/55102) | [examples/diablo](examples/diablo/README.md), [examples/path-of-exile](examples/path-of-exile/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
 | 6 | [Wittens, Making Worlds 1: Of Spheres and Cubes (2009)](https://acko.net/blog/making-worlds-1-of-spheres-and-cubes/) | [specific/space](specific/space/README.md) | 2026-12-05 |
@@ -2441,7 +2442,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-3768 sources.
+3772 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -2612,8 +2613,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Bitner, Update 1.1.0.0 (The Glitch Update) Is Live (17 November 2017)](https://steamcommunity.com/games/603530/announcements/detail/2668808741598812615) | [examples/a-robot-named-fight](examples/a-robot-named-fight/README.md) | 2026-12-23 |
 | 5 | [Bitner, Version 1.1.0.0 is coming soon (22 October 2017)](https://steamcommunity.com/games/603530/announcements/detail/2972799169584778638) | [examples/a-robot-named-fight](examples/a-robot-named-fight/README.md) | 2026-12-23 |
 | 5 | [Bittker and Wilson, Sandspiel Studio, block reference (10 October 2026)](https://github.com/MaxBittker/sandspiel-studio/blob/f48878eb9a733678d5e63c96b59065500fd752d3/docs/blocks.md) | [examples/sandspiel](examples/sandspiel/README.md) | 2026-12-23 |
-| 5 | [Bittker and Wilson, Sandspiel Studio, updateSchemes.js (10 October 2026)](https://github.com/MaxBittker/sandspiel-studio/blob/f48878eb9a733678d5e63c96b59065500fd752d3/src/simulation/updateSchemes.js) | [examples/sandspiel](examples/sandspiel/README.md) | 2026-12-23 |
-| 5 | [Bittker, Sandspiel, fluid.js (9 September 2026)](https://github.com/MaxBittker/sandspiel/blob/9936e06b07a583aedfba9589c0cead2917f405fb/js/fluid.js) | [examples/sandspiel](examples/sandspiel/README.md) | 2026-12-23 |
+| 5 | [Bittker and Wilson, Sandspiel Studio, updateSchemes.js (10 October 2026)](https://github.com/MaxBittker/sandspiel-studio/blob/f48878eb9a733678d5e63c96b59065500fd752d3/src/simulation/updateSchemes.js) | [examples/sandspiel](examples/sandspiel/README.md), [general/cellular-automata](general/cellular-automata.md) | 2026-12-23 |
+| 5 | [Bittker, Sandspiel, fluid.js (9 September 2026)](https://github.com/MaxBittker/sandspiel/blob/9936e06b07a583aedfba9589c0cead2917f405fb/js/fluid.js) | [examples/sandspiel](examples/sandspiel/README.md), [general/simulation](general/simulation.md) | 2026-12-23 |
 | 5 | [Bittker, Sandspiel, index.js (9 September 2026)](https://github.com/MaxBittker/sandspiel/blob/9936e06b07a583aedfba9589c0cead2917f405fb/js/index.js) | [examples/sandspiel](examples/sandspiel/README.md) | 2026-12-23 |
 | 5 | [Bittker, Sandspiel, ui.js (9 September 2026)](https://github.com/MaxBittker/sandspiel/blob/9936e06b07a583aedfba9589c0cead2917f405fb/js/components/ui.js) | [examples/sandspiel](examples/sandspiel/README.md) | 2026-12-23 |
 | 5 | [Bittker, Simulating Sand: Building Interactivity With WebAssembly (JSConf EU 2019)](https://www.youtube.com/watch?v=-dD-EaZ29hs) | [examples/sandspiel](examples/sandspiel/README.md) | 2026-12-23 |
@@ -2644,7 +2645,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Brian Walker, Brogue website (with 1.7.5 source download)](https://sites.google.com/site/broguegame/) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 5 | [Brick Block](https://oskarstalberg.com/game/house/index.html) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
 | 5 | [BridgeHands, Computer Deals in Bridge](https://www.bridgehands.com/C/Computer_Deals.htm) | [specific/puzzles](specific/puzzles/README.md) | 2026-12-22 |
-| 5 | [Brogue CE 1.15.1, Globals.c](https://github.com/BrogueCE/BrogueCE/blob/v1.15.1/src/brogue/Globals.c) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 5 | [Brogue CE 1.15.1, Globals.c](https://github.com/BrogueCE/BrogueCE/blob/v1.15.1/src/brogue/Globals.c) | [examples/brogue](examples/brogue/README.md), [general/cellular-automata](general/cellular-automata.md) | 2026-11-29 |
 | 5 | [Brogue CE 1.15.1, Grid.c](https://github.com/BrogueCE/BrogueCE/blob/v1.15.1/src/brogue/Grid.c) | [examples/brogue](examples/brogue/README.md), [general/cellular-automata](general/cellular-automata.md) | 2026-11-29 |
 | 5 | [Brogue CE 1.15.1, Monsters.c](https://github.com/BrogueCE/BrogueCE/blob/v1.15.1/src/brogue/Monsters.c) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 5 | [Brogue CE 1.15.1, Recordings.c](https://github.com/BrogueCE/BrogueCE/blob/v1.15.1/src/brogue/Recordings.c) | [examples/brogue](examples/brogue/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-11-29 |
@@ -2903,6 +2904,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Evil Empire, Beta for the next update "All Pain No Gain" is now open! (Steam, 7 April 2026)](https://steamcommunity.com/games/1942280/announcements/detail/521994651777893642) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 5 | [Evil Empire, Brotato Primal Dread DLC - Out Now! (Steam, 2 November 2026)](https://steamcommunity.com/games/1942280/announcements/detail/719046160957835350) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 5 | [Evil Empire, Devs Q&A (Steam, 7 October 2025)](https://steamcommunity.com/games/1942280/announcements/detail/506214931042929117) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 5 | [EvilCo Games, Creating rhythm games (Game Developer, 2017)](https://www.gamedeveloper.com/audio/creating-rhythm-games) | [general/taxonomy](general/taxonomy.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-23 |
 | 5 | [Evolution source code at commit bf7be3c, Bone.cs](https://raw.githubusercontent.com/keiwando/evolution/bf7be3c03d400f697b27916356b83e1d72afffd8/Assets/Scripts/Creature/Body/Bone.cs) | [examples/evolution](examples/evolution/README.md) | 2026-12-15 |
 | 5 | [Evolution source code at commit bf7be3c, ClimbingObjectiveTracker.cs](https://raw.githubusercontent.com/keiwando/evolution/bf7be3c03d400f697b27916356b83e1d72afffd8/Assets/Scripts/Util/ClimbingObjectiveTracker.cs) | [examples/evolution](examples/evolution/README.md) | 2026-12-15 |
 | 5 | [Evolution source code at commit bf7be3c, CreatureBuilder.cs](https://raw.githubusercontent.com/keiwando/evolution/bf7be3c03d400f697b27916356b83e1d72afffd8/Assets/Scripts/Controllers/CreatureBuilder.cs) | [examples/evolution](examples/evolution/README.md) | 2026-12-15 |
@@ -2987,7 +2989,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [fast-check documentation](https://fast-check.dev/) | [general/agents](general/agents.md), [general/cellular-automata](general/cellular-automata.md), [general/constraint-solving](general/constraint-solving.md), [general/grammars](general/grammars.md), [general/noise](general/noise.md), [general/sampling](general/sampling.md), [general/search-based](general/search-based.md), [general/simulation](general/simulation.md), [specific/animation](specific/animation/README.md), [specific/characters](specific/characters/README.md), [specific/cities](specific/cities/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md), [specific/game-design](specific/game-design/README.md), [specific/quests](specific/quests/README.md), [specific/textures](specific/textures/README.md) | 2026-11-28 |
 | 5 | [FastNoise2](https://github.com/Auburn/FastNoise2) | [general/density-functions](general/density-functions.md), [general/noise](general/noise.md) | 2026-11-28 |
 | 5 | [fastscapelib-fortran, StreamPowerLaw.f90 (GitHub)](https://github.com/fastscape-lem/fastscapelib-fortran/blob/master/src/StreamPowerLaw.f90) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
-| 5 | [Fatès, A guided tour of asynchronous cellular automata (arXiv 2014)](https://arxiv.org/abs/1406.0792) | [examples/sandspiel](examples/sandspiel/README.md) | 2026-12-23 |
+| 5 | [Fatès, A guided tour of asynchronous cellular automata (arXiv 2014)](https://arxiv.org/abs/1406.0792) | [examples/sandspiel](examples/sandspiel/README.md), [general/cellular-automata](general/cellular-automata.md) | 2026-12-23 |
 | 5 | [Façade (video game) (Wikipedia)](https://en.wikipedia.org/wiki/Fa%C3%A7ade_%28video_game%29) | [examples/facade](examples/facade/README.md) | 2026-12-15 |
 | 5 | [Fehr and Courant, fast-wfc](https://github.com/math-fehr/fast-wfc) | [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
 | 5 | [Fenlon, Avowed and hitstop, with Obsidian (PC Gamer)](https://www.pcgamer.com/games/rpg/if-youve-been-worried-about-avowed-not-looking-punchy-enough-obsidians-combat-designer-has-a-hitstop-animation-superpower-that-might-reassure-you/) | [specific/items](specific/items/README.md) | 2026-12-22 |
@@ -4521,7 +4523,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wilson, The Design of Unique Items (2012)](https://www.pathofexile.com/forum/view-thread/55170) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 5 | [Wilson, What's in Patch 0.9.3? (2011)](https://www.pathofexile.com/forum/view-thread/55152) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 5 | [Wilson, Why we hate being called an MMORPG (2010)](https://www.pathofexile.com/forum/view-thread/55086) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
-| 5 | [winter.dev, Making games with Falling Sand part 1](https://winter.dev/articles/falling-sand-simulations/) | [examples/sandspiel](examples/sandspiel/README.md) | 2026-12-23 |
+| 5 | [winter.dev, Making games with Falling Sand part 1](https://winter.dev/articles/falling-sand-simulations/) | [examples/sandspiel](examples/sandspiel/README.md), [general/cellular-automata](general/cellular-automata.md) | 2026-12-23 |
 | 5 | [Wischik, Black & White creature training](https://wischik.com/lu/senses/bwcreature.html) | [examples/black-and-white](examples/black-and-white/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-22 |
 | 5 | [Wolfire, Overgrowth 1.0 (Wolfire blog, 2017)](https://www.wolfire.com/blog/2017/10/Overgrowth-1-0/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
 | 5 | [Wolfire, Overgrowth 1.2: Combat improvements (Wolfire blog, 2018)](https://www.wolfire.com/blog/2018/03/Overgrowth-1-2---Combat-improvements/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
@@ -4567,6 +4569,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wood, Arc Raiders' killer robots aren't learning in real time (GamesRadar+, 2026)](https://www.gamesradar.com/games/third-person-shooter/arc-raiders-killer-robots-arent-learning-in-real-time-but-embark-will-sneak-in-ai-upgrades-based-on-player-behavior-we-keep-trying-to-make-the-flying-drones-better-and-better/) | [examples/arc-raiders](examples/arc-raiders/README.md) | 2026-12-22 |
 | 5 | [Wood, The Arc in Arc Raiders have multiple "brains" (GamesRadar+, 2026)](https://www.gamesradar.com/games/third-person-shooter/the-arc-in-arc-raiders-have-multiple-brains-and-they-all-love-pursuing-you-because-embark-gives-them-rewards-in-real-time-via-machine-learning-i-learned-to-walk-on-my-own/) | [examples/arc-raiders](examples/arc-raiders/README.md) | 2026-12-22 |
 | 5 | [Wooller, doctoral thesis on note sequence morphing, chapter 1: Introduction](https://renewooller.github.io/assets/thesis/1.Introduction_p1-20.pdf) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-22 |
+| 5 | [Woolley and Stanley, Exploring Promising Stepping Stones by Combining Novelty Search with Interactive Evolution (arXiv, 2012)](https://arxiv.org/abs/1207.6682) | [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
 | 5 | [Worldgen Rewrite (Cataclysm: DDA forum thread, 2015)](https://discourse.cataclysmdda.org/t/worldgen-rewrite/8934) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 5 | [Worlds Part II 5.52](https://www.nomanssky.com/2025/02/worlds-part-ii-5-52/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-12-05 |
 | 5 | [Worldwalker, A Farewell](https://wildermyth.itch.io/wildermyth/devlog/753068/a-farewell) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
@@ -4670,7 +4673,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Audiosurf 2, Updated: improved UI (2013)](https://steamcommunity.com/games/235800/announcements/detail/1909816483169031349) | [examples/audiosurf](examples/audiosurf/README.md) | 2026-12-23 |
 | 4 | [Audiosurf Update Released, 4 February 2009](https://store.steampowered.com/oldnews/2220) | [examples/audiosurf](examples/audiosurf/README.md) | 2026-12-23 |
 | 4 | [Audiosurf Wiki, Updates](https://audiosurf.fandom.com/wiki/Updates) | [examples/audiosurf](examples/audiosurf/README.md) | 2026-12-23 |
-| 4 | [Audiosurf, Quiet Storm (2010)](https://steamcommunity.com/games/Audiosurf/announcements/detail/181447790132617832) | [examples/audiosurf](examples/audiosurf/README.md) | 2026-12-23 |
+| 4 | [Audiosurf, Quiet Storm (2010)](https://steamcommunity.com/games/Audiosurf/announcements/detail/181447790132617832) | [examples/audiosurf](examples/audiosurf/README.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-23 |
 | 4 | [Audiosurf, Thursday Radio! Killing Thursby! (2009)](https://steamcommunity.com/games/Audiosurf/announcements/detail/73340440493511258) | [examples/audiosurf](examples/audiosurf/README.md) | 2026-12-23 |
 | 4 | [azum4roll, AssignStartingPlots defaults for VP (CivFanatics, 2020)](https://forums.civfanatics.com/threads/assignstartingplots-defaults-for-vp.662444/) | [examples/civilization](examples/civilization/README.md), [examples/freeciv](examples/freeciv/README.md), [examples/unciv](examples/unciv/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
 | 4 | [Balatro Wiki, Erratic Deck](https://balatrowiki.org/w/Erratic_Deck) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
@@ -5688,6 +5691,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Terraria Wiki, 1.4.0.1 (Journey's End)](https://terraria.wiki.gg/wiki/1.4.0.1) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
 | 4 | [Terraria Wiki, 1.4.4](https://terraria.wiki.gg/wiki/1.4.4) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
 | 4 | [Terraria Wiki, 1.4.6](https://terraria.wiki.gg/wiki/1.4.6) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
+| 4 | [The Powder Toy, DUST.cpp (source code)](https://github.com/The-Powder-Toy/The-Powder-Toy/blob/b3e723a7ad4d21e89c3632305d8d16bc5f3512d5/src/simulation/elements/DUST.cpp) | [general/simulation](general/simulation.md) | 2026-12-23 |
 | 4 | [The Spelunky Showlike, 18: Exploring Brogue with Brian Walker (2019)](https://thespelunkyshowlike.libsyn.com/18-exploring-brogue-with-brian-walker) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 4 | [The Ur-Quan Masters 0.7.0, solarsys.c (global generator, seed saved and restored)](https://sourceforge.net/p/sc2/uqm/ci/v0.7.0/tree/sc2/src/uqm/planets/solarsys.c?format=raw) | [examples/star-control-ii](examples/star-control-ii/README.md) | 2026-12-06 |
 | 4 | [The Ur-Quan Masters source code at commit 3ec5f47, genchmmr.c (the Chmmr system)](https://sourceforge.net/p/sc2/uqm/ci/3ec5f474b366d7ecc72bec6dfe23367520a1918d/tree/sc2/src/uqm/planets/generate/genchmmr.c?format=raw) | [examples/star-control-ii](examples/star-control-ii/README.md) | 2026-12-06 |
@@ -6173,6 +6177,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Technical Infinite Craft Wiki, Nothing](https://technicalinfinitecraft.miraheze.org/wiki/Nothing) | [examples/infinite-craft](examples/infinite-craft/README.md) | 2026-12-22 |
 | 3 | [The Escapist, Behind the Scenery and Characters of Left 4 Dead 2 (2010)](https://www.escapistmagazine.com/behind-the-scenery-and-characters-of-left-4-dead-2/) | [examples/left-4-dead-2](examples/left-4-dead-2/README.md) | 2026-12-22 |
 | 3 | [The Music of Tomb Raider, Developer Crystal Dynamics Elaborates on the Dynamic Percussion System (2015)](https://www.musicoftombraider.com/2015/10/developer-crystal-dynamics-elaborates.html) | [examples/rise-of-the-tomb-raider](examples/rise-of-the-tomb-raider/README.md) | 2026-12-22 |
+| 3 | [The Powder Toy, SimulationConfig.h (source code)](https://github.com/The-Powder-Toy/The-Powder-Toy/blob/b3e723a7ad4d21e89c3632305d8d16bc5f3512d5/src/SimulationConfig.h) | [general/simulation](general/simulation.md) | 2026-12-23 |
 | 3 | [The Ur-Quan Masters source code at commit 3ec5f47, pl_stuff.c (drawing the planet sphere)](https://sourceforge.net/p/sc2/uqm/ci/3ec5f474b366d7ecc72bec6dfe23367520a1918d/tree/sc2/src/uqm/planets/pl_stuff.c?format=raw) | [examples/star-control-ii](examples/star-control-ii/README.md) | 2026-12-06 |
 | 3 | [The Ur-Quan Masters source code at commit 3ec5f47, units.h (screen and map sizes)](https://sourceforge.net/p/sc2/uqm/ci/3ec5f474b366d7ecc72bec6dfe23367520a1918d/tree/sc2/src/uqm/units.h?format=raw) | [examples/star-control-ii](examples/star-control-ii/README.md) | 2026-12-06 |
 | 3 | [Threes! (Steam)](https://store.steampowered.com/app/1818570/Threes/) | [examples/threes](examples/threes/README.md) | 2026-12-23 |
