@@ -48,6 +48,14 @@ Cellular automata and walkers work on a grid and look at neighbours, so they are
 
 </div>
 
+A walker doesn't stop at the border of a chunk (one of the squares in which a large world is made). Vintage Story therefore lets every chunk run all the walks that could reach it, each with the same random numbers, and dig only the part that lies inside itself. The chunks can then be made in any order ([GenPartial.cs](https://github.com/anegostudios/vsessentialsmod/blob/06673b67318e002332b6aa8b3d0308f11d2aba99/Systems/WorldGen/Standard/GenPartial.cs)).
+
+<div class="demo" data-demo="caves-across-chunks" data-step="6" data-steps="3-10" markdown>
+
+[Interactive demo: tunnels that cross chunk borders, steps 3 to 10](../../demos/caves-across-chunks.html#step=6&steps=3-10)
+
+</div>
+
 Deep Rock Galactic builds its caves from hand-made room templates instead: each template is a cluster of simple volumes, such as spheres, half spheres and planes, which the generator warps, mirrors and overlaps, carves out of solid rock with the same operation that players dig with, and roughens with the biome's noise ([Ghost Ship, Cave generation](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/4593196713081471259), [PCGamesN, 2018](https://www.pcgamesn.com/deep-rock-galactic/deep-rock-galactic-unreal-engine-4)).
 
 <div class="demo" data-demo="drg-caves" data-step="4" data-steps="3-8" markdown>
@@ -89,7 +97,7 @@ Deep Rock Galactic builds its caves from hand-made room templates instead: each 
 
 ### Choosing a method
 
-- `5` `CAVE-5` **Use noise caves when chunks must be generated independently, and walkers or cellular automata on a bounded area when you need control over connectivity.** Noise caves are computed with the base terrain, point by point; cellular automata need their neighbours, and a single random walk guarantees a connected level. Minecraft combines noise caves with carvers. ([Minecraft Wiki, Cave](https://minecraft.wiki/w/Cave), [RogueBasin, Random Walk Cave Generation](https://www.roguebasin.com/index.php/Random_Walk_Cave_Generation), [RogueBasin, Cellular Automata Method](https://www.roguebasin.com/index.php/Cellular_Automata_Method_for_Generating_Random_Cave-Like_Levels))
+- `5` `CAVE-5` **Use noise caves when chunks must be generated independently, and walkers or cellular automata on a bounded area when you need control over connectivity.** Noise caves are computed with the base terrain, point by point; cellular automata need their neighbours, and a single random walk guarantees a connected level. Minecraft combines noise caves with carvers. A walker can still cross chunks that are made one at a time if each chunk replays every walk in range, as in Vintage Story; the price is that each walk is run many times. ([Vintage Story, GenPartial.cs](https://github.com/anegostudios/vsessentialsmod/blob/06673b67318e002332b6aa8b3d0308f11d2aba99/Systems/WorldGen/Standard/GenPartial.cs), [Minecraft Wiki, Cave](https://minecraft.wiki/w/Cave), [RogueBasin, Random Walk Cave Generation](https://www.roguebasin.com/index.php/Random_Walk_Cave_Generation), [RogueBasin, Cellular Automata Method](https://www.roguebasin.com/index.php/Cellular_Automata_Method_for_Generating_Random_Cave-Like_Levels))
 
 ### Connectivity
 
@@ -131,6 +139,7 @@ Deep Rock Galactic builds its caves from hand-made room templates instead: each 
 | [Vintage Story](../../examples/vintage-story/README.md) | A walker digs each cave in 109 to 144 steps with branches and shafts. Each chunk column replays the caves of all columns up to 5 away and digs only its own part. Below height 12 the caves fill with basalt or lava (Developer: source code, 1.22.7) | [GenCaves.cs](https://github.com/anegostudios/vsessentialsmod/blob/06673b67318e002332b6aa8b3d0308f11d2aba99/Systems/WorldGen/Standard/ChunkGen/3.GenCaves/GenCaves.cs), [GenPartial.cs](https://github.com/anegostudios/vsessentialsmod/blob/06673b67318e002332b6aa8b3d0308f11d2aba99/Systems/WorldGen/Standard/GenPartial.cs) |
 | [Battle for Wesnoth](../../examples/battle-for-wesnoth/README.md) | A Lua generator for some campaign maps grows chambers by random spread and digs passages between them as cheapest paths; the map's author lists the chambers, their chances and their links (Developer: source code, 1.21.0-dev) | [cave_map_generator.lua](https://github.com/wesnoth/wesnoth/blob/de1a76fbda1d9df8b3aed05abb1c7a55eedc7df1/data/lua/cave_map_generator.lua), [4_Gathering_Materials.cfg](https://github.com/wesnoth/wesnoth/blob/de1a76fbda1d9df8b3aed05abb1c7a55eedc7df1/data/campaigns/Sceptre_of_Fire/scenarios/4_Gathering_Materials.cfg) |
 | [Barotrauma](../../examples/barotrauma/README.md) | How caves for divers sit beside a path for a submarine: each cave goes to the point on a distance field that is closest to the tunnels but far enough away, a jagged line from midpoint displacement and two to four branches shape it, and a straight passage joins it to the nearest tunnel (Developer: source code, 1.15.41.0) | [Level.cs](https://github.com/FakeFishGames/Barotrauma/blob/421399c809e4c56ee7ceb0427ab2c6eb1796152a/Barotrauma/BarotraumaShared/SharedSource/Map/Levels/Level.cs), [CaveGenerationParams.cs](https://github.com/FakeFishGames/Barotrauma/blob/421399c809e4c56ee7ceb0427ab2c6eb1796152a/Barotrauma/BarotraumaShared/SharedSource/Map/Levels/CaveGenerationParams.cs) |
+| [The Riftbreaker](../../examples/the-riftbreaker/README.md) | Crystal Caverns: tiles filled with rock that players can dig, opened by black and white masks drawn and turned at random, with a second kind of mask for skylights (Developer, 2023) | [Tiles for the Caverns, 2023](https://steamcommunity.com/games/780310/announcements/detail/3695806473537025152) |
 
 ## Tutorials and further reading
 

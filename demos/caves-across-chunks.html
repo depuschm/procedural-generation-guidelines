@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tunnels that cross chunk borders: the same walk, run again by every chunk, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 4.2em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  .ckey label output { min-width: 2.6em; }
+  .side .legend + p { margin-top: 10px; }
+  .side p { margin-bottom: 6px; }
+  .controls .row output { flex: none; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Tunnels that cross chunk borders</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    A game with an endless world makes it chunk by chunk, where the player goes. How can a cave run through several chunks if each one is made alone, in any order?
+    Vintage Story lets every chunk run the walks of all chunks up to 5 away again and dig only its own part, as the
+    <a href="https://github.com/anegostudios/vsessentialsmod/blob/06673b67318e002332b6aa8b3d0308f11d2aba99/Systems/WorldGen/Standard/GenPartial.cs">code that its studio publishes</a> shows.
+    This page follows that idea in an endless piece of wood with beetle tunnels, seen from above.
+    <strong>The wood, the beetles, the flat walker and every map are this page's own; nothing here comes from the game's world, and every count is computed on this page.</strong>
+    Click through the steps, move the sliders and send the visitors on other ways.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="444" role="img" aria-label="Beetle tunnels in a piece of wood that is made in chunks"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Previous step</button>
+    <button class="btn" id="next">Next step →</button>
+    <button class="btn" id="copy" data-full-only>Copy link to this wood</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed (any text)</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label id="walkLabel"><span class="lx">Chunks made so far (step 1)</span><span class="ls">Chunks made</span> <output id="walkOut"></output>
+      <input type="range" id="walk" min="1" max="60" step="1">
+    </label>
+    <label id="chanceLabel"><span class="lx">Chance that a tunnel starts in a chunk</span><span class="ls">Chance</span> <output id="chanceOut"></output>
+      <input type="range" id="chance" min="20" max="60" step="1">
+    </label>
+    <label id="atLabel"><span class="lx">Steps walked (steps 3 and 6)</span><span class="ls">Steps walked</span> <output id="atOut"></output>
+      <input type="range" id="at" min="1" max="144" step="1">
+    </label>
+    <label id="pickLabel"><span class="lx">Which tunnel (steps 3 and 6)</span><span class="ls">Tunnel</span> <output id="pickOut"></output>
+      <input type="range" id="pick" min="1" max="5" step="1">
+    </label>
+    <label id="borderLabel"><span class="lx">Which border the tunnel crosses (step 6)</span><span class="ls">Border</span> <output id="borderOut"></output>
+      <input type="range" id="border" min="1" max="4" step="1">
+    </label>
+    <label class="check" id="missLabel"><input type="checkbox" id="miss"> <span class="lx">Show the missing parts (step 4)</span><span class="ls">Show the missing parts</span></label>
+    <label id="orderLabel"><span class="lx">Ways of the two visitors (steps 1, 5 and 7)</span><span class="ls">Ways</span>
+      <span class="row"><output id="orderOut"></output><button class="btn" id="order" type="button">Other ways</button></span>
+    </label>
+    <label id="lateLabel"><span class="lx">Writes into chunks that don't exist yet (step 5)</span><span class="ls">Early writes</span>
+      <select id="late" aria-label="Writes into chunks that don't exist yet">
+        <option value="0">are lost</option>
+        <option value="1">are kept for later</option>
+      </select>
+    </label>
+    <label id="madeLabel"><span class="lx">Chunks each visitor has made (steps 5 and 7)</span><span class="ls">Chunks made</span> <output id="madeOut"></output>
+      <input type="range" id="made" min="1" max="60" step="1">
+    </label>
+    <label id="turnsLabel"><span class="lx">What a walker does at a knot (step 8)</span><span class="ls">At a knot</span>
+      <select id="turns" aria-label="What a walker does at a knot">
+        <option value="1">the walker turns</option>
+        <option value="0">it walks on, digs nothing</option>
+      </select>
+    </label>
+    <label id="rangeLabel"><span class="lx">Range: how far a chunk looks for walks (steps 9 and 10)</span><span class="ls">Range</span> <output id="rangeOut"></output>
+      <input type="range" id="range" min="1" max="6" step="1">
+    </label>
+    <label id="lenLabel"><span class="lx">Longest walk, in steps (steps 9 and 10)</span><span class="ls">Longest walk</span> <output id="lenOut"></output>
+      <input type="range" id="len" min="48" max="208" step="32">
+    </label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (orders, lengths, seeds, draws and counts)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>What comes from the game's code, and what doesn't.</strong> The numbers 32, 5, 37% and 109 to 144 are in the code of version 1.22.7, and so is the replay itself. The game's walker digs in three dimensions, with shafts, and is much richer than the flat one here.
+    Steps 4 and 5 show ways that the game does not use for its caves; they are this page's own, to show what the replay is good for. For later work, such as ruins and trees, the game takes another way: a chunk waits until its neighbours exist, and then writes into them
+    (<a href="https://github.com/anegostudios/vsapi/blob/63d33f70018c606fb0f70ead900fe90625fbd7b2/Server/Worldgen/EnumWorldGenPass.cs">EnumWorldGenPass.cs</a>).
+    The repository's page on <a href="../examples/vintage-story/">Vintage Story</a> tells the other steps of the generator, and <a href="../general/randomness/">Randomness and seeds</a> has the rules on seeds for places (<a href="../general/randomness/#SEED-3">SEED-3</a>, <a href="../general/randomness/#SEED-5">SEED-5</a>).
+  </div>
+
+  <h2 data-full-only>Eight more seeds</h2>
+  <p class="lede" data-full-only>The same 60 chunks of eight other pieces of wood, made by replay with the chance chosen above. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    After: <a href="https://github.com/anegostudios/vsessentialsmod/blob/06673b67318e002332b6aa8b3d0308f11d2aba99/Systems/WorldGen/Standard/GenPartial.cs" target="_blank" rel="noopener">Vintage Story's code</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="caves-across-chunks.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Sources, both from the public source code of Vintage Story 1.22.7 (Anego Studios, August 2026; Developer: source code):
+      <a href="https://github.com/anegostudios/vsessentialsmod/blob/06673b67318e002332b6aa8b3d0308f11d2aba99/Systems/WorldGen/Standard/GenPartial.cs">GenPartial.cs</a>,
+      for the replay: to make one chunk column, the code goes through all columns within a range, sets the random numbers from each column's position, and runs that column's work for the chunk being made; and
+      <a href="https://github.com/anegostudios/vsessentialsmod/blob/06673b67318e002332b6aa8b3d0308f11d2aba99/Systems/WorldGen/Standard/ChunkGen/3.GenCaves/GenCaves.cs">GenCaves.cs</a>,
+      for the range of 5; for one roll of 100 against the chance in each column; for the longest walk, the range times 32 minus 16, of which up to a quarter is taken away at random (109 to 144 steps); for the momentum, where nine tenths of the last turn stay;
+      for rare new directions, sharp turns, swelling, shrinking and branches that go on counting where their parent stands; for digging only inside the chunk being made; and for places next to water, where only the digging is skipped and the walk goes on.
+      The chance of 37% is the default in <a href="https://github.com/anegostudios/vsessentialsmod/blob/06673b67318e002332b6aa8b3d0308f11d2aba99/Systems/WorldGen/Standard/TerraGenConfig.cs">TerraGenConfig.cs</a>.
+      The rule that later passes wait for their neighbours is in <a href="https://github.com/anegostudios/vsapi/blob/63d33f70018c606fb0f70ead900fe90625fbd7b2/Server/Worldgen/EnumWorldGenPass.cs">EnumWorldGenPass.cs</a>.
+      The repository's page <a href="../examples/vintage-story/">Vintage Story</a> describes the whole generator.
+      The code here is new and was written from that reading; no code, comment or data is copied from the game.
+    </p>
+    <p>
+      What is this page's own:
+      <strong>The setting.</strong> The wood, its grain and knots, the beetles, the lamp and the two visitors.
+      <strong>The walker.</strong> It is flat, one tile a step, and its numbers for width, swelling, sharp turns and branches are chosen so that a map seen from above stays readable; the game's branches come more often, and its shafts, water, lava and hot springs are left out.
+      <strong>Steps 4 and 5</strong>, the two ways that fail, and the ways of the visitors.
+      <strong>Step 8.</strong> The knots, and the walkers that turn at them; in the game, water plays the part of the knot that only stops the digging, and there the whole place is skipped, not single tiles.
+      <strong>The settings.</strong> The range and the longest walk can be set apart from each other in steps 9 and 10; in the code the second follows from the first. In the game a shaft can add steps to a cave, so the bound shown here holds for this page's walker, not for every cave of the game.
+      <strong>The random numbers.</strong> A hash of the seed and the chunk's position starts a generator of this page's own (mulberry32); the game uses another.
+      <strong>Everything measured</strong>, never the game's results: tiles, cut tunnels, mouths and walks, and the table of step 9 with its 400 tunnels per length.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact picture.
+      See also the sibling demos, <a href="luanti-mapchunk.html">One mapchunk, from noise to decorations</a>, where a neighbour fills only what is still unset,
+      <a href="cellular-automata.html">Caves from cellular automata</a>, where two finished chunks are joined afterwards, and <a href="recipe-asteroids.html">asteroids kept as a recipe</a>, with one stream per cell.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// The wood. Every random number comes from a hash of the seed and a position, so any chunk can be worked out at any
+// time. The way chunks run walks again follows the published code named in the footer, written anew for this page;
+// the walker is a flat version of this page's own. There is no Math.random anywhere in generation.
+// ---------------------------------------------------------------------------
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const SIZE = 32, RANGE = 5, LONGEST = 144, CHANCE = 37;      // the source's numbers: tiles along a chunk, chunks, steps, percent
+const COLS = 10, ROWS = 6, N = COLS * ROWS;                  // the piece of wood shown here, in chunks
+const TAU = Math.PI * 2;
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function hashAt(world, cx, cy, salt) { // the world's seed, a position and a salt, mixed into 32 bits
+  let h = Math.imul(world ^ salt, 0x9E3779B1);
+  h = Math.imul(h ^ (h >>> 15) ^ (cx | 0), 0x85EBCA6B);
+  h = Math.imul(h ^ (h >>> 13) ^ (cy | 0), 0xC2B2AE35);
+  h = Math.imul(h ^ (h >>> 16), 0x27D4EB2F);
+  return (h ^ (h >>> 15)) >>> 0;
+}
+function RNG(seed) {                   // this page's generator (mulberry32)
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// The roll of one chunk, and the beetle that starts there if the roll is below the chance.
+const BEETLE = 0x51ab, KNOT = 0x1e07, GRAIN = 0x77d1;
+function beetleOf(world, cx, cy) {
+  const seed = hashAt(world, cx, cy, BEETLE), r = RNG(seed);
+  return { cx, cy, seed, roll: Math.floor(r() * 100), x: (cx + r()) * SIZE, y: (cy + r()) * SIZE, dir: r() * TAU, bulk: 0.2 + r() * 1.3, less: r(), walk: Math.floor(r() * 4294967296) };
+}
+const stepsOf = (b, longest) => longest - Math.floor(b.less * longest / 4);     // between three quarters of the longest walk and all of it
+
+// One walk with its branches. step(x, y, radius, i, part) is called for every step; a branch goes on counting where its
+// parent stands, so nothing gets farther from the start than the longest walk allows.
+// around(x, y, radius, heading), if given, may return another heading (step 8).
+const swells = [];                     // the swell from start to end, worked out once for each length: this only saves time
+const swellOf = to => swells[to] || (swells[to] = Float64Array.from({ length: to + 1 }, (_, i) => Math.sin(Math.PI * i / to)));
+const BRANCH = 90;                     // one chance in 90 per step for a branch, half of that on a branch
+function runWalk(b, longest, step, around) {
+  const parts = [{ x: b.x, y: b.y, dir: b.dir, from: 0, to: stepsOf(b, longest), level: 0, up: 0, seed: b.walk }];
+  for (let k = 0; k < parts.length; k++) {
+    const p = parts[k], r = RNG(p.seed), swell = swellOf(p.to);
+    let x = p.x, y = p.y, a = p.dir, turn = 0, extra = 0, push = 0;
+    for (let i = p.from + 1; i <= p.to; i++) {
+      const radius = Math.max(1.1, 1.4 + swell[i] * b.bulk + extra);
+      if (around) { const to = around(x, y, radius, a); if (to != null) { a = to; turn = 0; } }
+      x += Math.cos(a); y += Math.sin(a);
+      step(x, y, radius, i, k);
+      const e = r();                   // one number decides about all the rare events
+      if (e < 0.003) a = r() * TAU;                                          // a new direction
+      else if (e < 0.0106) a += (r() - 0.5) * Math.PI;                       // a sharp turn, up to a quarter each way
+      else if (e < 0.022) push = 0.25 + r() * 0.35;                          // swell
+      else if (e < 0.034) push = -0.2 - r() * 0.3;                           // shrink
+      else if (p.level < 2 && e > 1 - 1 / (BRANCH * (p.level + 1))) {        // a branch, to one side
+        const side = r() < 0.5 ? -1 : 1;
+        parts.push({ x, y, dir: a + side * (0.6 + r() * 0.9), from: i, to: p.to - Math.floor(r() * 0.5 * p.to), level: p.level + 1, up: k, seed: Math.floor(r() * 4294967296) });
+      }
+      extra = clamp((extra + push) * 0.985, -1.2, 1.6); push *= 0.8;
+      const u = r(), v = r();
+      turn = 0.9 * turn + (u - v) * r();                                     // momentum: nine tenths of the last turn stay
+      a += 0.1 * turn;
+    }
+  }
+  return parts;
+}
+// A walk written down: x, y, radius, step and part of every step.
+function trace(b, longest, around) {
+  const t = { b, x: [], y: [], r: [], i: [], k: [], n: stepsOf(b, longest) };
+  t.parts = runWalk(b, longest, (x, y, r, i, k) => { t.x.push(x); t.y.push(y); t.r.push(r); t.i.push(i); t.k.push(k); }, around);
+  t.branches = t.parts.filter((p, k) => k && p.to > p.from).length;
+  return t;
+}
+
+// Digging: a disc opens the tiles whose middle lies inside it. grid covers gw x gh chunks from chunk (gx, gy).
+const makeGrid = (gx, gy, gw, gh, Type) => ({ gx, gy, gw, gh, w: gw * SIZE, h: gh * SIZE, a: new (Type || Uint8Array)(gw * gh * SIZE * SIZE) });
+function digIn(g, cx, cy, x, y, r, v) {              // only the part inside chunk (cx, cy); returns the tiles that changed
+  const tx0 = Math.max(cx * SIZE, Math.ceil(x - r - 0.5)), tx1 = Math.min(cx * SIZE + SIZE - 1, Math.floor(x + r - 0.5));
+  const ty0 = Math.max(cy * SIZE, Math.ceil(y - r - 0.5)), ty1 = Math.min(cy * SIZE + SIZE - 1, Math.floor(y + r - 0.5));
+  const ox = g.gx * SIZE, oy = g.gy * SIZE, rr = r * r;
+  let n = 0;
+  for (let ty = ty0; ty <= ty1; ty++) {
+    const dy = ty + 0.5 - y;
+    let o = (ty - oy) * g.w + tx0 - ox;
+    for (let tx = tx0; tx <= tx1; tx++, o++) { const dx = tx + 0.5 - x; if (dx * dx + dy * dy < rr && g.a[o] !== v) { g.a[o] = v; n++; } }
+  }
+  return n;
+}
+const inGrid = (g, cx, cy) => cx >= g.gx && cy >= g.gy && cx < g.gx + g.gw && cy < g.gy + g.gh;
+// Digs a whole walk, in the chunks that may be dug. upTo: stop after this step.
+function digWalk(g, t, may, v, upTo) {
+  let n = 0;
+  for (let q = 0; q < t.x.length; q++) {
+    if (upTo != null && t.i[q] > upTo) continue;
+    const x = t.x[q], y = t.y[q], r = t.r[q];
+    const c0 = Math.floor((x - r) / SIZE), c1 = Math.floor((x + r) / SIZE), d0 = Math.floor((y - r) / SIZE), d1 = Math.floor((y + r) / SIZE);
+    for (let cy = d0; cy <= d1; cy++) for (let cx = c0; cx <= c1; cx++) if (inGrid(g, cx, cy) && (!may || may(cx, cy))) n += digIn(g, cx, cy, x, y, r, v);
+  }
+  return n;
+}
+// Does a disc open at least one tile of chunk (cx, cy)? The tile middle nearest to the disc's middle decides.
+function touches(cx, cy, x, y, r) {
+  const nx = clamp(Math.floor(x), cx * SIZE, cx * SIZE + SIZE - 1) + 0.5 - x, ny = clamp(Math.floor(y), cy * SIZE, cy * SIZE + SIZE - 1) + 0.5 - y;
+  return nx * nx + ny * ny < r * r;
+}
+// All chunks that a walk digs in, as a map from "cx,cy" to its distance from the start chunk.
+function chunksOf(b, longest, t) {
+  const seen = new Map(); let lx = NaN, ly = NaN;
+  const see = (x, y, r) => {
+    const c0 = Math.floor((x - r) / SIZE), c1 = Math.floor((x + r) / SIZE), d0 = Math.floor((y - r) / SIZE), d1 = Math.floor((y + r) / SIZE);
+    if (c0 === c1 && d0 === d1 && c0 === lx && d0 === ly) return;
+    for (let cy = d0; cy <= d1; cy++) for (let cx = c0; cx <= c1; cx++) {
+      const key = cx + "," + cy;
+      if (!seen.has(key) && touches(cx, cy, x, y, r)) seen.set(key, Math.max(Math.abs(cx - b.cx), Math.abs(cy - b.cy)));
+    }
+    if (c0 === c1 && d0 === d1) { lx = c0; ly = d0; } else lx = ly = NaN;
+  };
+  if (t) for (let q = 0; q < t.x.length; q++) see(t.x[q], t.y[q], t.r[q]); else runWalk(b, longest, see);
+  return seen;
+}
+
+// The replay. One chunk is made from the seed alone: it runs the walks of all chunks within the range again, and digs only
+// what falls inside itself. Nothing is read from any other chunk, and nothing is kept for the next one.
+function makeChunk(world, cx, cy, o) {
+  const g = makeGrid(cx, cy, 1, 1), range = o.range, stats = { asked: 0, walks: 0, reach: 0, steps: 0 };
+  const lo = cx * SIZE, hi = lo + SIZE, to = cy * SIZE, bo = to + SIZE;
+  for (let dy = -range; dy <= range; dy++) for (let dx = -range; dx <= range; dx++) {
+    stats.asked++;
+    const b = beetleOf(world, cx + dx, cy + dy);
+    if (b.roll >= o.chance) continue;
+    stats.walks++;
+    let hit = 0;
+    runWalk(b, o.longest, (x, y, r) => {
+      stats.steps++;
+      if (x + r > lo && x - r < hi && y + r > to && y - r < bo) hit += digIn(g, cx, cy, x, y, r, 1);
+    });
+    if (hit) stats.reach++;
+  }
+  return { a: g.a, stats };
+}
+function pasteChunk(g, cx, cy, a) {
+  for (let y = 0; y < SIZE; y++) g.a.set(a.subarray(y * SIZE, y * SIZE + SIZE), ((cy - g.gy) * SIZE + y) * g.w + (cx - g.gx) * SIZE);
+}
+
+// Visitors. A visitor crosses the map in lanes, two chunks apart, on a path that wobbles a little. A chunk is made when the
+// lamp first reaches it, which gives the order of the 60 chunks.
+const LAMP = 0.8;                      // reach of the lamp, in chunks
+function visitor(world, k, who) {
+  const r = RNG(hashAt(world, k, 0, 0x3c1)), kind = Math.floor(r() * 8), other = (Math.floor(r() * 4) * 2 + 1 - (kind & 1)) % 8;       // one goes by rows, the other by columns
+  const v = who ? other : kind, q = RNG(hashAt(world, k, who + 1, 0x3c2));
+  const byRow = !(v & 1), long = byRow ? COLS : ROWS, wide = byRow ? ROWS : COLS, pts = [];
+  const p1 = q() * TAU, p2 = q() * TAU, amp = 0.15 + q() * 0.15;
+  let forth = true;
+  for (let lane = 1; lane < wide; lane += 2) {
+    const add = (u, w) => pts.push([u, w]);
+    for (let j = 0; j <= long * 10 - 6; j++) { const u = 0.3 + j / 10, s = forth ? u : long - u; add(s, lane + amp * Math.sin(s * 1.3 + p1 + lane) + amp * 0.6 * Math.sin(s * 2.9 + p2)); }
+    if (lane + 2 < wide) { const [u0, w0] = pts[pts.length - 1]; for (let j = 1; j < 20; j++) add(u0, w0 + j / 10); }
+    forth = !forth;
+  }
+  const path = pts.map(([u, w]) => { if (v & 2) u = long - u; if (v & 4) w = wide - w; return byRow ? [u, w] : [w, u]; });
+  const rank = new Int16Array(N).fill(-1), order = [], at = [];
+  const away = (px, py, cx, cy) => Math.hypot(Math.max(cx - px, 0, px - cx - 1), Math.max(cy - py, 0, py - cy - 1));
+  path.forEach(([px, py], j) => {                    // if the lamp reaches several chunks at once, the nearest one is made first
+    const now = []; for (let c = 0; c < N; c++) if (rank[c] < 0) { const d = away(px, py, c % COLS, Math.floor(c / COLS)); if (d <= LAMP) now.push([d, c]); }
+    for (const [, c] of now.sort((a, b) => a[0] - b[0] || a[1] - b[1])) { rank[c] = order.length; order.push(c); at.push(j); }
+  });
+  for (let c = 0; c < N; c++) if (rank[c] < 0) { rank[c] = order.length; order.push(c); at.push(path.length - 1); }
+  return { path, rank, order, at };
+}
+const inMap = (cx, cy) => cx >= 0 && cy >= 0 && cx < COLS && cy < ROWS;
+const cell = (cx, cy) => cy * COLS + cx;
+const nameOf = (cx, cy) => "ABCDEF"[cy] + (cx + 1);
+
+// All walks that can reach the map (chunks up to the range around it), each run once: a shortcut for drawing.
+// scratch tests check that it gives the same tiles as makeChunk for every chunk.
+function allWalks(world, chance) {
+  const out = [];
+  for (let cy = -RANGE; cy < ROWS + RANGE; cy++) for (let cx = -RANGE; cx < COLS + RANGE; cx++) {
+    const b = beetleOf(world, cx, cy);
+    if (b.roll < chance) out.push(trace(b, LONGEST));
+  }
+  return out;
+}
+// Where the middle of a walk crosses from one chunk into the next.
+function crossings(t, upTo) {
+  const out = [];
+  for (let q = 1; q < t.x.length; q++) {
+    if (t.k[q] !== t.k[q - 1] || (upTo != null && t.i[q] > upTo)) continue;
+    const ax = Math.floor(t.x[q - 1] / SIZE), ay = Math.floor(t.y[q - 1] / SIZE), bx = Math.floor(t.x[q] / SIZE), by = Math.floor(t.y[q] / SIZE);
+    if (ax === bx && ay === by) continue;
+    const across = ax !== bx, line = across ? Math.max(ax, bx) * SIZE : Math.max(ay, by) * SIZE;
+    const f = across ? (line - t.x[q - 1]) / (t.x[q] - t.x[q - 1]) : (line - t.y[q - 1]) / (t.y[q] - t.y[q - 1]);
+    out.push({ q, a: [ax, ay], b: [bx, by], x: t.x[q - 1] + f * (t.x[q] - t.x[q - 1]), y: t.y[q - 1] + f * (t.y[q] - t.y[q - 1]), across, r: t.r[q] });
+  }
+  return out;
+}
+
+// Step 5: chunks write their tunnels into the neighbours when they are made. A write into a chunk that isn't there yet is
+// lost, or kept in a list until the chunk is made. made: how many chunks the visitor has made so far.
+function writeOver(walks, vis, made, keep) {
+  const g = makeGrid(0, 0, COLS, ROWS), late = new Set();
+  for (const t of walks) {
+    const from = inMap(t.b.cx, t.b.cy) ? vis.rank[cell(t.b.cx, t.b.cy)] : -1;
+    if (from < 0 || from >= made) continue;
+    digWalk(g, t, (cx, cy) => { const c = vis.rank[cell(cx, cy)]; return c < made && (keep || c <= from); }, 1);
+    for (const key of t.seen.keys()) { const [cx, cy] = key.split(",").map(Number); if (inMap(cx, cy) && vis.rank[cell(cx, cy)] < from) late.add(cell(cx, cy)); }
+  }
+  return { g, late: late.size };
+}
+function differ(a, b, visA, visB, made) {          // tiles that differ, in the chunks that both visitors have made
+  const out = { onlyA: 0, onlyB: 0, both: 0, chunks: 0, shared: 0, g: makeGrid(0, 0, COLS, ROWS) };
+  for (let c = 0; c < N; c++) {
+    if (visA.rank[c] >= made || visB.rank[c] >= made) continue;
+    out.shared++;
+    let d = 0; const ox = (c % COLS) * SIZE, oy = Math.floor(c / COLS) * SIZE;
+    for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) {
+      const o = (oy + y) * a.w + ox + x, p = a.a[o], q = b.a[o];
+      if (p && q) { out.both++; out.g.a[o] = 1; } else if (p) { out.onlyA++; d++; out.g.a[o] = 2; } else if (q) { out.onlyB++; d++; out.g.a[o] = 3; }
+    }
+    if (d) out.chunks++;
+  }
+  out.n = out.onlyA + out.onlyB;
+  return out;
+}
+
+// Step 8: hard knots in the wood, at most one in a chunk and always whole inside it.
+function knotOf(world, cx, cy) {
+  const r = RNG(hashAt(world, cx, cy, KNOT));
+  if (r() >= 0.6) return null;
+  const size = 3.5 + r() * 3;
+  return { x: cx * SIZE + size + 1 + r() * (SIZE - 2 * size - 2), y: cy * SIZE + size + 1 + r() * (SIZE - 2 * size - 2), r: size };
+}
+// A walker that turns along a knot instead of running into it.
+const turnAt = knot => (x, y, r, a) => {
+  const nx = x - knot.x, ny = y - knot.y, d = Math.hypot(nx, ny);
+  if (d > knot.r + r + 1 || d < 0.01) return null;
+  const along = (Math.cos(a) * nx + Math.sin(a) * ny) / d;
+  if (along >= 0) return null;
+  const tx = Math.cos(a) - along * nx / d, ty = Math.sin(a) - along * ny / d;
+  return Math.hypot(tx, ty) < 1e-6 ? a + Math.PI / 2 : Math.atan2(ty, tx);
+};
+// The whole map made by replay, with knots. turns: the walkers turn at the knots of the chunk that is being made, the only
+// ones it knows. Otherwise they walk on, and only the digging is skipped at a knot.
+function knotWorld(world, chance, walks, turns) {
+  const g = makeGrid(0, 0, COLS, ROWS), runs = [], byKey = new Map(walks.map(t => [t.b.cx + "," + t.b.cy, t]));
+  for (let c = 0; c < N; c++) {
+    const cx = c % COLS, cy = Math.floor(c / COLS), knot = knotOf(world, cx, cy), mine = new Map();
+    for (let dy = -RANGE; dy <= RANGE; dy++) for (let dx = -RANGE; dx <= RANGE; dx++) {
+      const key = (cx + dx) + "," + (cy + dy), plain = byKey.get(key);
+      if (!plain) continue;
+      const t = turns && knot ? trace(plain.b, LONGEST, turnAt(knot)) : plain;
+      digWalk(g, t, (a, b) => a === cx && b === cy, 1);
+      if (t.x.some((x, q) => Math.floor(x / SIZE) === cx && Math.floor(t.y[q] / SIZE) === cy)) mine.set(key, t);
+    }
+    if (knot) for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) { const px = cx * SIZE + x, py = cy * SIZE + y; if (Math.hypot(px + 0.5 - knot.x, py + 0.5 - knot.y) < knot.r) g.a[py * g.w + px] = 0; }
+    runs.push(mine);
+  }
+  // A mouth: a walk, as run by one chunk, crosses that chunk's border into another chunk of the map. It leads on if the other
+  // chunk's run of the same walk is at the same place at the same step.
+  let mouths = 0; const broken = [];
+  runs.forEach((mine, c) => {
+    const cx = c % COLS, cy = Math.floor(c / COLS);
+    for (const [key, t] of mine) for (const m of crossings(t)) {
+      const here = m.a[0] === cx && m.a[1] === cy, there = m.b[0] === cx && m.b[1] === cy;
+      if (!here && !there) continue;
+      const o = here ? m.b : m.a;
+      if (!inMap(o[0], o[1])) continue;
+      mouths++;
+      const u = runs[cell(o[0], o[1])].get(key);
+      if (!u || Math.hypot(u.x[m.q] - t.x[m.q], u.y[m.q] - t.y[m.q]) > 1) broken.push({ ...m, key, here: c, other: cell(o[0], o[1]), t });
+    }
+  });
+  return { g, mouths, broken, runs };
+}
+
+// Steps 9 and 10: many tunnels of one seed, one started in each of SAMPLE chunks far from the map, for each longest walk.
+const SAMPLE = 400, LENGTHS = [48, 80, 112, 144, 176, 208], MAX_RANGE = 6;
+function reachTable(world) {
+  return LENGTHS.map(longest => {
+    const far = new Array(9).fill(0), rings = new Array(9).fill(0); let steps = 0;
+    for (let k = 0; k < SAMPLE; k++) {
+      const b = beetleOf(world, 7000 + k, 900), seen = chunksOf(b, longest); let m = 0;
+      for (const d of seen.values()) { m = Math.max(m, d); rings[Math.min(8, d)]++; }
+      far[Math.min(8, m)]++;
+    }
+    const cut = [], used = [];
+    for (let r = 0; r <= MAX_RANGE; r++) { cut.push(far.slice(r + 1).reduce((a, b) => a + b, 0)); used.push(rings.slice(0, r + 1).reduce((a, b) => a + b, 0) / SAMPLE); }
+    return { longest, far, cut, used };      // cut[r]: tunnels of the sample that leave range r; used[r]: chunks a tunnel digs in, within range r
+  });
+}
+const safeRange = longest => Math.ceil((longest + SIZE / 2) / SIZE);     // the source's rule read backwards: longest walk = range x 32 - 16
+
+// ---------------------------------------------------------------------------
+// Steps and state
+// ---------------------------------------------------------------------------
+const num = v => Math.round(v).toLocaleString("en");
+const one = v => (Math.abs(v - Math.round(v)) < 0.05 ? String(Math.round(v)) : v.toFixed(1));
+const pc = v => (v > 0 && v < 0.005 ? "less than 1%" : v < 1 && v >= 0.995 ? "more than 99%" : Math.round(v * 100) + "%");
+const plural = (n, word, many) => num(n) + " " + (n === 1 ? word : many || word + "s");
+const listOf = a => (a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]);
+const chanceText = P => (P.chance === CHANCE ? "The game's code uses the same chance." : "The game's code uses " + CHANCE + "%.");
+const S = { CHUNKS: 0, ROLL: 1, WALK: 2, OWN: 3, WRITE: 4, REPLAY: 5, ORDER: 6, KNOTS: 7, RANGE: 8, PRICE: 9 };
+// Each step: a short name, then its title, its text and its caption, written from the current state, so they hold at every setting.
+const STEPS = [
+  ["Chunks", () => "The wood is made where you look",
+    (P, D) => "This piece of wood has no edge. It is made in chunks of " + SIZE + " × " + SIZE + " tiles, and a chunk is made when a visitor's lamp first reaches it: " + (P.walk < N ? P.walk + " of the " + N + " chunks of this map so far. " : "all " + N + " chunks of this map by now. ")
+      + (D.open ? "Beetles have bored tunnels through the wood, and here " + (D.open === 1 ? "one place" : D.open + " places") + " can be seen where a tunnel runs on into a chunk that isn't made yet. " : "Beetles have bored tunnels through the wood, and most of them run through several chunks. ")
+      + "How can a chunk know of a tunnel that starts in a chunk nobody has made?",
+    (P, D) => (P.walk < N ? P.walk + " of " + N + " chunks are made" : "All " + N + " chunks are made") + (D.open ? ", and " + (D.open === 1 ? "one tunnel runs" : "in " + D.open + " places a tunnel runs") + " on into one that isn't made yet." : ".")],
+  ["Roll", () => "A roll in each chunk: does a tunnel start here?",
+    (P, D) => "Each chunk rolls a number from 0 to 99. Below " + P.chance + ", a beetle starts one tunnel in it, so the chance is " + P.chance + "%. " + chanceText(P) + " The roll, the place and the direction all follow from the seed and the chunk's position, so they can be worked out for any chunk, made or not. Here a tunnel starts in " + D.inner.length + " of " + N + " chunks.",
+    (P, D) => "Below " + P.chance + " a beetle starts: in " + D.inner.length + " of these " + N + " chunks."],
+  ["Walk", () => "A walker digs, and it leaves its chunk",
+    (P, D) => "A walker digs the tunnel, one tile further with each step. It keeps nine tenths of its last turn for the next one, so it bends instead of trembling. Now and then it swells, shrinks, turns sharply or starts a branch. "
+      + (D.at < D.hero.n ? "After " + D.at + " of its " + D.hero.n + " steps, this one has dug in " + plural(D.heroChunks, "chunk") + "." : "This one takes " + D.hero.n + " steps, of at most " + LONGEST + ", and digs in " + plural(D.heroChunks, "chunk") + "."),
+    (P, D) => (D.at < D.hero.n ? "After " + D.at + " of " + D.hero.n + " steps, the walk that starts in " + D.home + " has dug in " + plural(D.heroChunks, "chunk") + "." : "The walk starts in " + D.home + ", takes " + D.hero.n + " steps and digs in " + plural(D.heroChunks, "chunk") + ".")],
+  ["Own only", (P, D) => (D.cut ? "Dig only your own tunnels, and they stop at the border" : "Dig only your own tunnels"),
+    (P, D) => "A first idea: each chunk runs only its own walker, and digs only inside itself. Then no chunk needs another one. " + (D.cut ? "But " + (D.cut === D.inner.length ? "all " + D.cut : D.cut + " of the " + D.inner.length) + " tunnels that start on this map are cut off at a border, and " + pc(D.lost) + " of their tiles are never dug. " : "None of the " + D.inner.length + " tunnels that start on this map reaches a border here. ")
+      + (P.miss ? "The dotted parts are missing." : "Tick the box to see what is missing."),
+    (P, D) => (D.cut ? (D.cut === D.inner.length ? "All " + D.cut : D.cut + " of " + D.inner.length) + " tunnels are cut off, and " + pc(D.lost) + " of their tiles are never dug." : "No tunnel of this map reaches a border.")],
+  ["Write over", (P, D) => (P.late ? "Early writes kept for later" + (D.wa.late || D.wb.late ? ": finished chunks still change" : ": no finished chunk has changed yet") : D.diff.n ? "Write into the neighbours, and the order of visits decides" : "Write into the neighbours: no difference so far"),
+    (P, D) => "A second idea: when a chunk is made, it digs its whole tunnel, also in the chunks around it. " + (P.late
+      ? "What falls into a chunk that isn't there yet is kept in a list until that chunk is made. " + (D.diff.n ? "In the " + D.diff.shared + " chunks that both visitors have made, " + plural(D.diff.n, "tile") + " still " + (D.diff.n === 1 ? "differs" : "differ") + ", because tunnels are on their way from chunks that only one of them has made. " : D.diff.shared ? "In the " + D.diff.shared + " chunks that both visitors have made, no tile differs. " : "So far the visitors have no chunk in common. ")
+      : "What falls into a chunk that isn't there yet is lost. " + (D.diff.n ? "Two visitors go different ways, and get different wood from the same seed: " + num(D.diff.n) + " of " + plural(D.diff.n + D.diff.both, "dug tile") + " differ. " : D.diff.shared ? "In the " + D.diff.shared + " chunks that both visitors have made, no tile differs yet. " : "So far the visitors have no chunk in common. "))
+      + (D.wa.late || D.wb.late ? "And chunks change after they were finished, when a tunnel arrives from a chunk made later: " + D.wa.late + " chunks for visitor A, " + D.wb.late + " for B." : ""),
+    (P, D) => (D.diff.n ? num(D.diff.n) + " of " + plural(D.diff.n + D.diff.both, "dug tile") + " differ" + (D.diff.shared < N ? " in the " + D.diff.shared + " chunks both have made" : "") : D.diff.shared ? "No tile differs" + (D.diff.shared < N ? " in the " + D.diff.shared + " chunks both have made" : "") : "The visitors have no chunk in common yet")
+      + (D.wa.late || D.wb.late ? "; " + D.wa.late + " and " + D.wb.late + " chunks changed after they were finished." : ".")],
+  ["Replay", () => "Run the same walk again, and dig only your part",
+    (P, D) => "The way out: a chunk runs not only its own walker, but the walkers of all chunks up to " + RANGE + " away, and digs only what falls inside itself. " + (D.pair ? "Here " + D.pair.a + " and " + D.pair.b + " both run the walk that starts in " + D.home + ". The walk's random numbers follow from the position of " + D.home + ", so both get the same " + D.hero.n + " steps. " + D.pair.a + " digs one part, " + D.pair.b + " another, and the parts meet at the border, although neither chunk has looked at the other." : "This tunnel crosses no border on the map, so choose another one."),
+    (P, D) => (D.pair ? D.pair.a + " and " + D.pair.b + " run the same walk from " + D.home + "; each digs only what falls inside itself." : "This tunnel crosses no border on the map.")],
+  ["Any order", () => "Any order of visits gives the same wood",
+    (P, D) => "The same two visitors go the same ways as in step 5, but now every chunk is made by replay. " + (D.diff.shared ? "In " + (D.diff.shared === N ? "all " + N + " chunks" : "the " + D.diff.shared + " chunks that both have made") + ", " + plural(D.diff.n, "tile") + (D.diff.n === 1 ? " differs" : " differ") + ", and no finished chunk ever changes. " : "So far they have no chunk in common. ")
+      + "A chunk asks only the seed, never a neighbour. So it also has its part of tunnels that start in chunks nobody has made: here " + D.outside + " of the " + D.reaching + " tunnels on the map start beyond its edge.",
+    (P, D) => (D.diff.shared ? plural(D.diff.n, "tile") + (D.diff.n === 1 ? " differs" : " differ") + (D.old.n ? "; with the writes of step 5 it was " + num(D.old.n) + "." : ".") : "The visitors have no chunk in common yet.")],
+  ["Blind", (P, D) => (P.turns ? (D.kn.broken.length ? "A walker that reacts to the wood breaks the replay" : "Walkers that react to the wood") : "A walker must not react to the wood"),
+    (P, D) => "This wood also has hard knots. " + (P.turns
+      ? "Here a walker turns when it meets one. But the chunk that is being made knows only its own knots, so two chunks can walk the same tunnel in different ways: " + (D.kn.broken.length ? num(D.kn.broken.length) + " of " + plural(D.kn.mouths, "tunnel mouth") + " at the borders lead nowhere. Any order of visits still gives the same wood, but there its tunnels no longer meet." : "here, by luck, all " + num(D.kn.mouths) + " tunnel mouths at the borders still meet.")
+      : "Here a walker walks on through a knot, and only the digging is skipped, as the game does next to water. The walk is the same for every chunk, so " + (D.kn.broken.length ? num(D.kn.broken.length) + " of " + plural(D.kn.mouths, "tunnel mouth") + " lead nowhere." : "all " + plural(D.kn.mouths, "tunnel mouth") + " at the borders meet.") + (D.knTurn.broken.length ? " With walkers that turn, " + num(D.knTurn.broken.length) + " would lead nowhere." : "")),
+    (P, D) => (D.kn.broken.length ? num(D.kn.broken.length) + " of " + plural(D.kn.mouths, "tunnel mouth") + " at the borders lead nowhere, because each chunk knows only its own knots." : "All " + num(D.kn.mouths) + " tunnel mouths at the borders meet" + (P.turns ? " here, by luck." : ", because the walk is the same for every chunk."))],
+  ["Range", (P, D) => (D.cutShare ? "Too small a range cuts long tunnels off" : "A range that no walk gets past"),
+    (P, D) => "A chunk beyond the range never runs this walk, so there the tunnel would end in a straight cut. With range " + P.R + " and walks of up to " + P.L + " steps, " + (D.cutShare ? num(D.cutShare * SAMPLE) + " of " + SAMPLE + " tunnels are cut off" : "none of " + SAMPLE + " tunnels is cut off") + (P.R >= safeRange(P.L) ? ", and none can be. " : D.cutShare ? ". " : ", though a rare one could be. ")
+      + "The game's code avoids the question: it takes the longest walk from the range, " + RANGE + " × " + SIZE + " − " + SIZE / 2 + " = " + LONGEST + " steps.",
+    (P, D) => "Range " + P.R + ", walks of up to " + P.L + " steps: " + (D.cutShare ? num(D.cutShare * SAMPLE) + " of " + SAMPLE + " tunnels are cut off at the range's border." : "none of " + SAMPLE + " tunnels is cut off" + (P.R >= safeRange(P.L) ? ", and none can be." : "."))],
+  ["Price", () => "The price: the same walks, again and again",
+    (P, D) => "To make chunk " + D.name + " with range " + P.R + ", " + D.asked + " chunks are asked. " + (D.run ? "The " + (D.run === 1 ? "one beetle that starts in them walks" : D.run + " beetles that start in them all walk") + " again, and " + (D.hits === 0 ? "none of them" : D.hits === 1 ? "one walk" : D.hits + " of the walks") + " " + (D.hits < 2 ? "reaches" : "reach") + " the chunk. " : "No beetle starts in them. ")
+      + "Over the whole wood, every tunnel is walked " + D.asked + " times, once for each chunk in range, and " + one(D.used) + " of these walks dig something on average. " + (P.R > safeRange(P.L) ? "Range " + safeRange(P.L) + " would already be enough for walks this long." : D.cutShare ? "A smaller range costs less, but this one cuts off " + pc(D.cutShare) + " of the tunnels." : P.R < safeRange(P.L) ? "This range is cheaper than the safe one, " + safeRange(P.L) + ", and still cuts off none of " + SAMPLE + " tunnels." : "A walk that misses costs only its steps, because nothing is dug."),
+    (P, D) => "At range " + P.R + ", every tunnel is walked " + D.asked + " times, and about " + one(D.used) + " of these walks dig something."],
+];
+const DEFAULTS = { seed: "cedar", step: 1, chance: CHANCE, walk: 26, at: 0, pick: 1, border: 1, miss: false, order: 0, late: 0, made: N, turns: 1, range: 0, len: LONGEST, inside: false };
+const state = { ...DEFAULTS, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0
+const rangeAt = P => P.range || (P.step === S.RANGE ? 2 : RANGE);       // until the slider is moved, step 9 starts with a range that is too small
+// Results that several renders share: a theme or a new width must not walk everything again.
+const memo = new Map();
+function once(key, make) {
+  if (!memo.has(key)) { if (memo.size > 40) memo.delete(memo.keys().next().value); memo.set(key, make()); }
+  return memo.get(key);
+}
+function woodOf(seed, chance) {
+  return once("wood|" + chance + "|" + seed, () => {
+    const world = hashString(seed), walks = allWalks(world, chance), g = makeGrid(0, 0, COLS, ROWS);
+    for (const t of walks) { t.seen = chunksOf(t.b, LONGEST, t); digWalk(g, t, null, 1); }
+    return { world, walks, inner: walks.filter(t => inMap(t.b.cx, t.b.cy)), g };
+  });
+}
+// The tunnels offered in steps 3 and 6: those that stay on the map, cross a few chunks and have a branch come first.
+function heroesOf(W) {
+  return W.inner.map(t => {
+    const cs = [...t.seen.keys()].map(k => k.split(",").map(Number)), xs = cs.map(c => c[0]), ys = cs.map(c => c[1]);
+    const out = cs.filter(c => !inMap(c[0], c[1])).length, span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) + 1, pairs = pairsOf(W, t).length;
+    const u = t.b.x - t.b.cx * SIZE, w = t.b.y - t.b.cy * SIZE, edge = Math.min(u, w, SIZE - u, SIZE - w);         // a start in the open is easier to see
+    return { t, v: out * 50 + Math.max(0, span - 5) * 30 + Math.abs(span - 4) * 8 + Math.abs(clamp(t.branches, 0, 4) - 1.5) * 3 - Math.min(4, pairs) * 6 + Math.max(0, 7 - edge) * 1.5 + (pairs ? 0 : 500) };
+  }).sort((a, b) => a.v - b.v).slice(0, 5).map(h => h.t);
+}
+// The borders that the main tunnel crosses, where both chunks get a fair part of the digging.
+function pairsOf(W, t) {
+  const seen = new Set(), all = [];
+  for (const m of crossings(t)) {
+    if (t.k[m.q] !== 0 || !inMap(...m.a) || !inMap(...m.b)) continue;
+    const key = [cell(...m.a), cell(...m.b)].sort((a, b) => a - b).join("|");
+    if (seen.has(key)) continue;
+    seen.add(key); all.push({ m, a: nameOf(...m.a), b: nameOf(...m.b), ca: m.a, cb: m.b });
+  }
+  const part = c => { const g = makeGrid(c[0], c[1], 1, 1); return digWalk(g, t, null, 1); };
+  const fair = all.filter(p => part(p.ca) >= 40 && part(p.cb) >= 40);
+  return (fair.length ? fair : all).slice(0, 6);
+}
+function derive(P) {
+  const s = P.step, W = woodOf(P.seed, P.chance), D = { W, inner: W.inner };
+  P.R = rangeAt(P); P.L = P.len;
+  if (s === S.CHUNKS || s === S.WRITE || s === S.ORDER) { D.visA = once("vis|0|" + P.order + "|" + P.seed, () => visitor(W.world, P.order, 0)); D.visB = once("vis|1|" + P.order + "|" + P.seed, () => visitor(W.world, P.order, 1)); }
+  if (s === S.CHUNKS) {
+    D.ends = [];
+    const made = c => inMap(...c) && D.visA.rank[cell(...c)] < P.walk;
+    for (const t of W.walks) for (const m of crossings(t)) { const a = made(m.a), b = made(m.b); if (a !== b && inMap(...m.a) && inMap(...m.b)) D.ends.push(m); }
+    D.open = D.ends.length;
+  } else if (s === S.WALK || s === S.REPLAY) {
+    D.heroes = once("heroes|" + P.chance + "|" + P.seed, () => heroesOf(W));
+    if (!D.heroes.length) { const t = trace(beetleOf(W.world, 4, 2), LONGEST); t.seen = chunksOf(t.b, LONGEST, t); D.heroes = [t]; }     // no tunnel at all: next to impossible
+    D.pickNow = clamp(P.pick, 1, D.heroes.length);
+    D.hero = D.heroes[D.pickNow - 1]; D.home = nameOf(D.hero.b.cx, D.hero.b.cy);
+    D.at = P.at ? Math.min(P.at, D.hero.n) : D.hero.n;
+    const g = makeGrid(-6, -6, COLS + 12, ROWS + 12); digWalk(g, D.hero, null, 1, D.at);
+    const part = {}; for (const key of D.hero.seen.keys()) { const [cx, cy] = key.split(",").map(Number); let n = 0; for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) n += g.a[((cy + 6) * SIZE + y) * g.w + (cx + 6) * SIZE + x]; if (n) part[key] = n; }
+    D.part = part; D.heroChunks = Object.keys(part).length;
+    { const cs = [...D.hero.seen.keys()].map(key => key.split(",").map(Number)), xs = cs.map(c => c[0]), ys = cs.map(c => c[1]); D.span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) + 1; }
+    D.pairs = pairsOf(W, D.hero); D.borderNow = clamp(P.border, 1, Math.max(1, D.pairs.length)); D.pair = D.pairs[D.borderNow - 1] || null;
+  } else if (s === S.OWN) {
+    Object.assign(D, once("own|" + P.chance + "|" + P.seed, () => {
+      const own = makeGrid(0, 0, COLS, ROWS), big = makeGrid(-6, -6, COLS + 12, ROWS + 12, Int32Array), ghost = makeGrid(0, 0, COLS, ROWS); let kept = 0, all = 0, cut = 0; const marks = [];
+      W.inner.forEach((t, j) => {
+        const home = (cx, cy) => cx === t.b.cx && cy === t.b.cy;
+        digWalk(own, t, home, 1); digWalk(ghost, t, null, 1);
+        kept += digWalk(big, t, home, 2 * j + 1); digWalk(big, t, null, 0); all += digWalk(big, t, null, 2 * j + 2);
+        if (t.seen.size > 1) cut++;
+        for (const m of crossings(t)) if (home(...m.a) !== home(...m.b)) marks.push(m);
+      });
+      return { own, ghost, kept, all, cut, marks, lost: all ? 1 - kept / all : 0 };
+    }));
+  } else if (s === S.WRITE || s === S.ORDER) {
+    const key = P.order + "|" + P.made + "|" + P.chance + "|" + P.seed;
+    const write = keep => once("write|" + keep + "|" + key, () => { const wa = writeOver(W.inner, D.visA, P.made, keep), wb = writeOver(W.inner, D.visB, P.made, keep); return { wa, wb, diff: differ(wa.g, wb.g, D.visA, D.visB, P.made) }; });
+    if (s === S.WRITE) Object.assign(D, write(!!P.late));
+    else {
+      // Really made twice, chunk by chunk in the two orders, so that the 0 is counted and not assumed.
+      Object.assign(D, once("replay|" + key, () => {
+        const stats = { walks: 0, reach: 0, steps: 0 };
+        const go = vis => { const g = makeGrid(0, 0, COLS, ROWS); for (let j = 0; j < P.made; j++) { const c = vis.order[j], cx = c % COLS, cy = Math.floor(c / COLS), m = makeChunk(W.world, cx, cy, { range: RANGE, longest: LONGEST, chance: P.chance }); pasteChunk(g, cx, cy, m.a); stats.walks += m.stats.walks; stats.reach += m.stats.reach; stats.steps += m.stats.steps; } return { g, late: 0 }; };
+        const wa = go(D.visA), wb = go(D.visB);
+        return { wa, wb, diff: differ(wa.g, wb.g, D.visA, D.visB, P.made), stats };
+      }));
+      D.old = write(false).diff;
+      const on = W.walks.filter(t => [...t.seen.keys()].some(k => inMap(...k.split(",").map(Number))));
+      D.reaching = on.length; D.outside = on.filter(t => !inMap(t.b.cx, t.b.cy)).length;
+    }
+  } else if (s === S.KNOTS) {
+    D.knTurn = once("knots|1|" + P.chance + "|" + P.seed, () => knotWorld(W.world, P.chance, W.walks, true));
+    D.kn = P.turns ? D.knTurn : once("knots|0|" + P.chance + "|" + P.seed, () => knotWorld(W.world, P.chance, W.walks, false));
+    // One example: a tunnel that starts on the map and whose two runs part clearly.
+    const rate = m => { const u = D.knTurn.runs[m.other].get(m.key); return u ? Math.min(40, Math.hypot(u.x[m.q] - m.t.x[m.q], u.y[m.q] - m.t.y[m.q])) + (inMap(m.t.b.cx, m.t.b.cy) ? 60 : 0) + (m.t.k[m.q] === 0 ? 30 : 0) - m.t.i[m.q] / 4 - ([m.here, m.other].some(c => c % COLS === 0 || c % COLS === COLS - 1 || c < COLS || c >= N - COLS) ? 25 : 0) : -1; };
+    const best = D.knTurn.broken.map(m => ({ m, v: rate(m) })).filter(x => x.v >= 0).sort((a, b) => b.v - a.v)[0];
+    if (best) { const m = best.m; D.ex = { m, here: m.here, other: m.other, one: D.kn.runs[m.here].get(m.key) || m.t, two: D.kn.runs[m.other].get(m.key) || m.t, k: m.t.k[m.q], upTo: Math.min(m.t.n, m.t.i[m.q] + 26) }; }
+  } else if (s === S.RANGE || s === S.PRICE) {
+    D.table = once("table|" + P.seed, () => reachTable(W.world));
+    D.row = D.table.find(r => r.longest === P.L);
+    D.cutShare = D.row.cut[P.R] / SAMPLE; D.used = D.row.used[P.R]; D.asked = (2 * P.R + 1) ** 2;
+    if (s === S.RANGE) {
+      const best = W.inner.map(t => ({ t, far: Math.max(...t.seen.values()), size: t.seen.size })).sort((a, b) => b.far - a.far || b.size - a.size)[0];
+      const b = best ? best.t.b : beetleOf(W.world, 4, 2), t = P.L === LONGEST && best ? best.t : trace(b, P.L);
+      const near = (cx, cy) => Math.max(Math.abs(cx - b.cx), Math.abs(cy - b.cy)) <= P.R;
+      const g = makeGrid(b.cx - 6, b.cy - 6, 13, 13), all = makeGrid(b.cx - 6, b.cy - 6, 13, 13);
+      digWalk(all, t, null, 1); digWalk(g, t, near, 1);
+      D.far = Math.max(...chunksOf(b, P.L, t).values());
+      Object.assign(D, { t, b, g, all, home: nameOf(b.cx, b.cy), marks: crossings(t).filter(m => near(...m.a) !== near(...m.b)) });
+    } else {
+      // The chunk that is being made: of the eight in the middle of the map, the one with the most dug tiles.
+      let best = -1; for (let cy = 2; cy < 4; cy++) for (let cx = 3; cx < 7; cx++) { let n = 0; for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) n += W.g.a[(cy * SIZE + y) * W.g.w + cx * SIZE + x]; if (n > best) { best = n; D.cx = cx; D.cy = cy; } }
+      D.name = nameOf(D.cx, D.cy); D.lines = [];
+      const g = makeGrid(D.cx - 6, D.cy - 6, 13, 13); D.steps = 0;
+      for (let dy = -P.R; dy <= P.R; dy++) for (let dx = -P.R; dx <= P.R; dx++) {
+        const b = beetleOf(W.world, D.cx + dx, D.cy + dy); if (b.roll >= P.chance) continue;
+        const t = trace(b, P.L); D.steps += t.x.length;
+        D.lines.push({ t, hit: digWalk(g, t, (cx, cy) => cx === D.cx && cy === D.cy, 1) > 0 || chunksOf(b, P.L, t).has(D.cx + "," + D.cy) });
+      }
+      D.g = g; D.run = D.lines.length; D.hits = D.lines.filter(l => l.hit).length;
+    }
+  }
+  return D;
+}
+
+// ---------------------------------------------------------------------------
+// Drawing. Text is drawn at its real size, so a narrow page gets a narrower, taller picture instead of a scaled-down one.
+// The numbers never depend on the size of the picture: they all come from derive().
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f7f5ef", face: "#ffffff", ink: "#1f2328", muted: "#5f6670", line: "#e0dbce", edge: "#b9b19c", accent: "#1f5fae", on: "#ffffff", warn: "#c0231c", halo: "#ffffff", hatch: "#dcd6c7", grid: "rgba(74,46,24,.42)",
+    wood: [228, 202, 157], grain: 9, open: [88, 56, 31], shade: [62, 37, 19], ghost: [160, 116, 74], a: [43, 108, 190], b: [222, 128, 30], b2: [246, 196, 128], veil: "rgba(247,245,239,.5)", beetle: "#0b6b5d", knot: ["#a9794a", "#8a5c33", "#6f4726"], tag: "rgba(255,250,240,.86)", miss: "#4a2c16", one: "#1f5fae", two: "#b4510a" },
+  dark: { bg: "#1a1c22", face: "#22252d", ink: "#e6e8eb", muted: "#a2a9b3", line: "#343944", edge: "#6b7180", accent: "#7fb4f5", on: "#0d1117", warn: "#ff8176", halo: "#0d0f13", hatch: "#333844", grid: "rgba(255,236,208,.30)",
+    wood: [128, 97, 64], grain: 7, open: [27, 18, 12], shade: [14, 9, 6], ghost: [186, 150, 108], a: [111, 168, 240], b: [240, 160, 72], b2: [164, 100, 36], veil: "rgba(26,28,34,.5)", beetle: "#4fd1b8", knot: ["#4a311d", "#93693e", "#bd8f5c"], tag: "rgba(24,20,16,.80)", miss: "#f0dcc0", one: "#9ccbff", two: "#ffb469" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+let FONT = SANS;
+const LABELS = [];                     // the boxes of all labels of the last picture, for the checks
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + FONT; }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+function T(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 12, o.bold);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  const w = ctx.measureText(s).width, x0 = o.align === "right" ? x - w : o.align === "center" ? x - w / 2 : x;
+  if (o.tag) box(ctx, x0 - 3, y - (o.size || 12) * 0.62, w + 6, (o.size || 12) * 1.2, o.tag, null, 0, 3);
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  const m = ctx.getTransform();        // a mark in a key is drawn in its own space
+  if (ctx.canvas.id === "view") LABELS.push({ s, x: x0 + m.e / m.a, y: y + m.f / m.d - (o.size || 12) * 0.5, w, h: o.size || 12 });
+  return w;
+}
+function para(ctx, s, x, y, w, o) {      // a paragraph, wrapped to a width; returns the y under it
+  setFont(ctx, o.size || 12, o.bold);
+  const lh = o.lh || Math.round((o.size || 12) * 1.35);
+  let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T(ctx, line, x, y + lh / 2, o); y += lh; line = word; setFont(ctx, o.size || 12, o.bold); } else line = next;
+  }
+  if (line) { T(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function box(ctx, x, y, w, h, fill, stroke, width, r, dash) {
+  ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, r == null ? 4 : r);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash); ctx.stroke(); }
+  ctx.restore();
+}
+const rgb = c => "rgb(" + c.join(",") + ")";
+
+// The grain of the wood is a function of the position too, so it runs on across the chunks.
+const grains = new Map();
+function grainOf(world, g) {
+  const key = [world, g.gx, g.gy, g.gw, g.gh].join("|");
+  if (!grains.has(key)) {
+    if (grains.size > 12) grains.delete(grains.keys().next().value);
+    const out = new Float32Array(g.w * g.h), LX = 48, LY = 20;
+    const at = (i, j) => hashAt(world, i, j, GRAIN) / 4294967296;
+    for (let y = 0; y < g.h; y++) {
+      const wy = g.gy * SIZE + y, j = Math.floor(wy / LY), fy = wy / LY - j, sy = fy * fy * (3 - 2 * fy);
+      let li = NaN, p = 0, q = 0;
+      for (let x = 0; x < g.w; x++) {
+        const wx = g.gx * SIZE + x, i = Math.floor(wx / LX), fx = wx / LX - i, sx = fx * fx * (3 - 2 * fx);
+        if (i !== li) { li = i; const a = at(i, j), b = at(i + 1, j), c = at(i, j + 1), d = at(i + 1, j + 1); p = a + (c - a) * sy; q = b + (d - b) * sy; }
+        out[y * g.w + x] = Math.sin((wy + 26 * (p + (q - p) * sx)) * 0.72);
+      }
+    }
+    grains.set(key, out);
+  }
+  return grains.get(key);
+}
+// Paints a grid of tiles into the picture. code(o, tx, ty): 0 wood, 1 open, 2 only A, 3 only B, 4 missing, 5 nothing there.
+let measuring = false;                 // a narrow picture is laid out once for its height, and only then painted
+function paintWood(ctx, pal, world, g, code, x, y, scale) {
+  if (measuring) return;
+  const c = document.createElement("canvas"); c.width = g.w; c.height = g.h;
+  const cx = c.getContext("2d"), im = cx.createImageData(g.w, g.h), d = im.data, gr = grainOf(world, g);
+  const put = (p, v, add) => { d[p] = v[0] + add; d[p + 1] = v[1] + add; d[p + 2] = v[2] + add; d[p + 3] = 255; };
+  for (let ty = 0, o = 0; ty < g.h; ty++) for (let tx = 0; tx < g.w; tx++, o++) {
+    const v = code(o, tx, ty), p = o * 4;
+    if (v === 5) continue;
+    if (v === 1) put(p, ty > 0 && code(o - g.w, tx, ty - 1) !== 1 ? pal.shade : pal.open, 0);
+    else if (v === 2) put(p, pal.a, 0);
+    else if (v === 3) put(p, (tx + ty) % 6 < 3 ? pal.b : pal.b2, 0);
+    else if (v === 4 && (tx + 2 * (ty % 2)) % 4 === 0) put(p, pal.shade, 0);
+    else if (v === 4) put(p, pal.ghost, 0);
+    else put(p, pal.wood, gr[o] * pal.grain);
+  }
+  cx.putImageData(im, 0, 0);
+  ctx.save(); ctx.imageSmoothingEnabled = !Number.isInteger(scale * ctx.getTransform().a); ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(c, x, y, g.w * scale, g.h * scale); ctx.restore();
+}
+function hatch(ctx, pal, x, y, w, h) {
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.fillStyle = pal.bg; ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = pal.hatch; ctx.lineWidth = 1; ctx.beginPath();
+  for (let q = -h; q < w; q += 7) { ctx.moveTo(x + q, y + h); ctx.lineTo(x + q + h, y); }
+  ctx.stroke(); ctx.restore();
+}
+// A view: which chunks are shown, where, and how large. X and Y turn tiles into places in the picture.
+function viewOf(gx, gy, gw, gh, x, y, chunk) {
+  const s = chunk / SIZE;
+  return { gx, gy, gw, gh, x, y, chunk, s, w: gw * chunk, h: gh * chunk, X: t => x + (t - gx * SIZE) * s, Y: t => y + (t - gy * SIZE) * s, CX: c => x + (c - gx) * chunk, CY: c => y + (c - gy) * chunk };
+}
+function gridLines(ctx, pal, V) {
+  ctx.save(); ctx.strokeStyle = pal.grid; ctx.lineWidth = 1; ctx.beginPath();
+  for (let i = 0; i <= V.gw; i++) { const x = Math.round(V.x + i * V.chunk) + 0.5; ctx.moveTo(x, V.y); ctx.lineTo(x, V.y + V.h); }
+  for (let j = 0; j <= V.gh; j++) { const y = Math.round(V.y + j * V.chunk) + 0.5; ctx.moveTo(V.x, y); ctx.lineTo(V.x + V.w, y); }
+  ctx.stroke(); ctx.restore();
+}
+function gridNames(ctx, pal, V) {
+  for (let i = 0; i < V.gw; i++) T(ctx, String(V.gx + i + 1), V.x + (i + 0.5) * V.chunk, V.y - 8, { size: 11, color: pal.muted, align: "center" });
+  for (let j = 0; j < V.gh; j++) T(ctx, "ABCDEF"[V.gy + j], V.x - 9, V.y + (j + 0.5) * V.chunk, { size: 11, color: pal.muted, align: "center" });
+}
+function clipTo(ctx, V, fn) { ctx.save(); ctx.beginPath(); ctx.rect(V.x, V.y, V.w, V.h); ctx.clip(); fn(); ctx.restore(); }
+function ring(ctx, pal, V, c, colour, width, dash) {      // a frame around one chunk
+  const x = V.CX(c[0]), y = V.CY(c[1]);
+  ctx.save(); ctx.strokeStyle = pal.halo; ctx.lineWidth = width + 2; ctx.strokeRect(x + 1.5, y + 1.5, V.chunk - 3, V.chunk - 3);
+  ctx.strokeStyle = colour; ctx.lineWidth = width; if (dash) ctx.setLineDash(dash); ctx.strokeRect(x + 1.5, y + 1.5, V.chunk - 3, V.chunk - 3); ctx.restore();
+}
+// The beetle marks where a walk starts and which way it goes.
+function beetle(ctx, pal, x, y, dir, r) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(dir);
+  ctx.strokeStyle = pal.halo; ctx.lineWidth = r * 0.9; ctx.lineCap = "round";
+  const body = () => { ctx.beginPath(); ctx.ellipse(-r * 0.25, 0, r, r * 0.72, 0, 0, TAU); }, headShape = () => { ctx.beginPath(); ctx.arc(r * 0.95, 0, r * 0.42, 0, TAU); };
+  const horns = () => { ctx.beginPath(); ctx.moveTo(r * 1.2, -r * 0.1); ctx.lineTo(r * 1.9, -r * 0.6); ctx.moveTo(r * 1.2, r * 0.1); ctx.lineTo(r * 1.9, r * 0.6); };
+  body(); ctx.stroke(); headShape(); ctx.stroke(); horns(); ctx.lineWidth = r * 0.75; ctx.stroke();
+  ctx.fillStyle = pal.beetle; body(); ctx.fill(); headShape(); ctx.fill();
+  ctx.strokeStyle = pal.beetle; ctx.lineWidth = Math.max(1, r * 0.24); horns(); ctx.stroke();
+  ctx.strokeStyle = pal.halo; ctx.lineWidth = Math.max(0.8, r * 0.16); ctx.beginPath(); ctx.moveTo(-r * 1.15, 0); ctx.lineTo(r * 0.5, 0); ctx.stroke();
+  ctx.restore();
+}
+// A tunnel cut off at a border: a bar across its mouth.
+function cutBar(ctx, pal, x, y, across, half) {
+  const dx = across ? 0 : half, dy = across ? half : 0;
+  seg(ctx, x - dx, y - dy, x + dx, y + dy, pal.halo, 6); seg(ctx, x - dx, y - dy, x + dx, y + dy, pal.warn, 3.2);
+}
+const barsOn = (ctx, pal, V, marks) => clipTo(ctx, { x: V.x - 3, y: V.y - 3, w: V.w + 6, h: V.h + 6 }, () => marks.forEach(m => cutBar(ctx, pal, V.X(m.x), V.Y(m.y), m.across, Math.max(6, (m.r + 1.5) * V.s))));
+function line(ctx, V, t, colour, width, o) {             // the middle line of a walk; o: k (one part only), upTo, dash
+  o = o || {};
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.lineJoin = "round"; if (o.dash) ctx.setLineDash(o.dash); ctx.beginPath();
+  let last = -1;
+  for (let q = 0; q < t.x.length; q++) {
+    if ((o.k != null && t.k[q] !== o.k) || (o.upTo != null && t.i[q] > o.upTo)) continue;
+    if (t.k[q] !== last) { const p = t.parts[t.k[q]]; ctx.moveTo(V.X(p.x), V.Y(p.y)); last = t.k[q]; }
+    ctx.lineTo(V.X(t.x[q]), V.Y(t.y[q]));
+  }
+  ctx.stroke(); ctx.restore();
+}
+// The key under a picture: every mark that the picture uses, with its name. Returns the y under it.
+function keyRow(ctx, pal, items, x, y, w) {
+  let cx = x; const lh = 17;
+  for (const [draw_, text, iw] of items) {
+    const mw = iw || 20; setFont(ctx, 11.5);
+    const tw = ctx.measureText(text).width, need = mw + 6 + tw;
+    if (cx > x && cx + need > x + w) { cx = x; y += lh; }
+    ctx.save(); ctx.translate(cx, y); draw_(ctx, mw); ctx.restore();
+    T(ctx, text, cx + mw + 6, y + lh / 2, { size: 11.5, color: pal.ink });
+    cx += need + 16;
+  }
+  return y + lh;
+}
+// Marks for the key and the legend, drawn in a space of mw x 17.
+const K = pal => ({
+  wood: [(c, w) => box(c, 0, 3, w, 11, rgb(pal.wood), pal.edge, 1, 2)],
+  open: (c, w) => box(c, 0.5, 3.5, w - 1, 10, rgb(pal.open), pal.edge, 1, 2),
+  none: (c, w) => { hatch(c, pal, 0, 3, w, 11); box(c, 0.5, 3.5, w - 1, 10, null, pal.edge, 1, 0); },
+  beetle: (c, w) => beetle(c, pal, w / 2 - 1, 8.5, 0, 5),
+  cut: (c, w) => cutBar(c, pal, w / 2, 8.5, true, 7),
+  way: colour => (c, w) => seg(c, 0, 8.5, w, 8.5, colour, 2),
+  lamp: (c, w) => { c.beginPath(); c.arc(w / 2, 8.5, 6.5, 0, TAU); c.strokeStyle = pal.accent; c.lineWidth = 1.5; c.setLineDash([3, 2]); c.stroke(); c.setLineDash([]); c.beginPath(); c.arc(w / 2, 8.5, 2.6, 0, TAU); c.fillStyle = pal.accent; c.fill(); },
+  frame: (colour, dash) => (c, w) => { c.save(); c.strokeStyle = colour; c.lineWidth = 2; if (dash) c.setLineDash(dash); c.strokeRect(w / 2 - 7, 2.5, 13, 12); c.restore(); },
+  a: (c, w) => box(c, 0, 3, w, 11, rgb(pal.a), null, 0, 2),
+  b: (c, w) => { c.save(); c.beginPath(); c.rect(0, 3, w, 11); c.clip(); c.fillStyle = rgb(pal.b2); c.fillRect(0, 3, w, 11); c.strokeStyle = rgb(pal.b); c.lineWidth = 2.2; c.beginPath(); for (let q = -11; q < w; q += 5) { c.moveTo(q, 14); c.lineTo(q + 11, 3); } c.stroke(); c.restore(); },
+  ghost: (c, w) => { box(c, 0, 3, w, 11, rgb(pal.ghost), null, 0, 0); c.fillStyle = rgb(pal.shade); for (let y = 0; y < 5; y++) for (let x = 0; x < w / 4; x++) c.fillRect(x * 4 + (y % 2) * 2, 4 + y * 2, 1, 1); },
+  knot: (c, w) => knotAt(c, pal, w / 2, 8.5, 7),
+  walked: (colour, width, dash) => (c, w) => seg(c, 0, 8.5, w, 8.5, colour, width, dash),
+});
+function knotAt(ctx, pal, x, y, r) {
+  [1, 0.68, 0.36].forEach((f, i) => { ctx.beginPath(); ctx.arc(x, y, r * f, 0, TAU); ctx.fillStyle = pal.knot[i]; ctx.fill(); });
+  ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.strokeStyle = pal.knot[2]; ctx.lineWidth = 1; ctx.stroke();
+}
+const head = (ctx, pal, s, x, y, w, align) => { T(ctx, s, align === "center" ? x + w / 2 : x, y + 7, { size: 12, bold: true, color: pal.ink, max: w, align }); return y + 18; };
+// The usual view of steps 1 to 4 and 8: the whole map, with the names of the chunks at its edge.
+const mainView = narrow => (narrow ? viewOf(0, 0, COLS, ROWS, 19, 17, 35) : viewOf(0, 0, COLS, ROWS, 36, 18, 64));
+const bee = V => clamp(V.chunk * 0.085, 3.2, 5.5);
+
+function wayOf(ctx, V, vis, made, colour, width) {      // the way of a visitor so far
+  const end = vis.at[made - 1];
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.lineJoin = "round"; ctx.beginPath();
+  for (let j = 0; j <= end; j++) { const [x, y] = vis.path[j]; if (j) ctx.lineTo(V.CX(x), V.CY(y)); else ctx.moveTo(V.CX(x), V.CY(y)); }
+  ctx.stroke(); ctx.restore();
+  return vis.path[end];
+}
+const orderNumbers = (ctx, pal, V, vis, made) => { for (let c = 0; c < N; c++) if (vis.rank[c] < made) T(ctx, String(vis.rank[c] + 1), V.CX(c % COLS + 0.5), V.CY(Math.floor(c / COLS) + 0.5), { size: 11, bold: true, color: pal.ink, align: "center", tag: pal.tag }); };
+
+function mChunks(ctx, pal, D, P, w, narrow) {
+  const V = mainView(narrow), g = D.W.g, rank = D.visA.rank;
+  hatch(ctx, pal, V.x, V.y, V.w, V.h);
+  paintWood(ctx, pal, D.W.world, g, (o, tx, ty) => (rank[cell(tx >> 5, ty >> 5)] < P.walk ? g.a[o] : 5), V.x, V.y, V.s);
+  gridLines(ctx, pal, V); gridNames(ctx, pal, V);
+  clipTo(ctx, V, () => {
+    wayOf(ctx, V, D.visA, P.walk, pal.halo, 4.5);
+    const [x, y] = wayOf(ctx, V, D.visA, P.walk, pal.accent, 2);
+    ctx.beginPath(); ctx.arc(V.CX(x), V.CY(y), LAMP * V.chunk, 0, TAU); ctx.fillStyle = "rgba(255,214,120,.20)"; ctx.fill();
+    ctx.strokeStyle = pal.halo; ctx.lineWidth = 4; ctx.stroke(); ctx.setLineDash([6, 4]); ctx.strokeStyle = pal.accent; ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
+    ctx.beginPath(); ctx.arc(V.CX(x), V.CY(y), 5, 0, TAU); ctx.fillStyle = pal.accent; ctx.fill(); ctx.strokeStyle = pal.halo; ctx.lineWidth = 1.5; ctx.stroke();
+  });
+  if (P.inside) orderNumbers(ctx, pal, V, D.visA, P.walk);
+  const k = K(pal), items = [[k.lamp, "the visitor and the reach of the lamp"], [k.way(pal.accent), "the way so far"], [k.open, "tunnel"]];
+  if (P.walk < N) items.push([k.none, "not made yet"]);
+  if (P.inside) items.push([(c, m) => T(c, "7", m / 2, 8.5, { size: 11, bold: true, color: pal.ink, align: "center" }), "order in which they were made"]);
+  return keyRow(ctx, pal, items, V.x, V.y + V.h + 6, w - V.x - 4);
+}
+
+function mRoll(ctx, pal, D, P, w, narrow) {
+  const V = mainView(narrow), g = D.W.g, fs = narrow ? 11 : 12;
+  paintWood(ctx, pal, D.W.world, g, () => 0, V.x, V.y, V.s);
+  gridLines(ctx, pal, V); gridNames(ctx, pal, V);
+  for (let c = 0; c < N; c++) {
+    const cx = c % COLS, cy = Math.floor(c / COLS), b = beetleOf(D.W.world, cx, cy), on = b.roll < P.chance;
+    if (!on) { T(ctx, String(b.roll), V.CX(cx + 0.5), V.CY(cy + 0.5), { size: fs, color: pal.ink, align: "center" }); continue; }
+    ring(ctx, pal, V, [cx, cy], pal.beetle, 2);
+    const lx = b.x / SIZE - cx, ly = b.y / SIZE - cy, right = lx < 0.5, low = ly < 0.5, off = narrow ? 5 : 8;
+    const bx = clamp(V.X(b.x), V.CX(cx) + 9, V.CX(cx + 1) - 9), by = clamp(V.Y(b.y), V.CY(cy) + 9, V.CY(cy + 1) - 9);
+    beetle(ctx, pal, bx, by, b.dir, narrow ? 3.4 : bee(V));
+    T(ctx, String(b.roll), right ? V.CX(cx + 1) - off : V.CX(cx) + off, low ? V.CY(cy + 1) - off - 4 : V.CY(cy) + off + 5, { size: fs, bold: true, color: pal.ink, align: right ? "right" : "left" });
+    if (P.inside && !narrow) T(ctx, stepsOf(b, LONGEST) + " st.", right ? V.CX(cx + 1) - off : V.CX(cx) + off, low ? V.CY(cy + 1) - off - 19 : V.CY(cy) + off + 20, { size: 11, color: pal.ink, align: right ? "right" : "left" });
+  }
+  const k = K(pal), items = [[k.frame(pal.beetle), "rolled below " + P.chance + ": a tunnel starts"], [k.beetle, "its place and direction"], [(c, m) => T(c, "62", m / 2, 8.5, { size: 11.5, color: pal.ink, align: "center" }), "the roll, 0 to 99"]];
+  if (P.inside && !narrow) items.push([(c, m) => T(c, "st.", m / 2, 8.5, { size: 11, color: pal.ink, align: "center" }), "steps it will take"]);
+  return keyRow(ctx, pal, items, V.x, V.y + V.h + 6, w - V.x - 4);
+}
+
+function mWalk(ctx, pal, D, P, w, narrow) {
+  const V = mainView(narrow), g = makeGrid(0, 0, COLS, ROWS), t = D.hero;
+  digWalk(g, t, null, 1, D.at);
+  paintWood(ctx, pal, D.W.world, g, o => g.a[o], V.x, V.y, V.s);
+  gridLines(ctx, pal, V); gridNames(ctx, pal, V);
+  ring(ctx, pal, V, [t.b.cx, t.b.cy], pal.accent, 2.5);
+  const k = K(pal), items = [[k.frame(pal.accent), "the chunk where the walk starts"], [k.beetle, "its start"]];
+  clipTo(ctx, V, () => {
+    if (P.inside) {
+      line(ctx, V, t, pal.halo, 1.6, { upTo: D.at });
+      for (let q = 0; q < t.x.length; q++) if (t.i[q] <= D.at && t.i[q] % 10 === 0) { ctx.beginPath(); ctx.arc(V.X(t.x[q]), V.Y(t.y[q]), Math.max(2, t.r[q] * V.s), 0, TAU); ctx.strokeStyle = pal.halo; ctx.lineWidth = 1.2; ctx.stroke(); }
+    }
+    beetle(ctx, pal, V.X(t.b.x), V.Y(t.b.y), t.b.dir, bee(V));
+    if (D.at < t.n) for (let q = 0; q < t.x.length; q++) if (t.i[q] === D.at) { ctx.beginPath(); ctx.arc(V.X(t.x[q]), V.Y(t.y[q]), t.r[q] * V.s + 2, 0, TAU); ctx.strokeStyle = pal.halo; ctx.lineWidth = 4; ctx.stroke(); ctx.strokeStyle = pal.warn; ctx.lineWidth = 2; ctx.stroke(); }
+  });
+  if (D.at < t.n) items.push([(c, m) => { c.beginPath(); c.arc(m / 2, 8.5, 5, 0, TAU); c.strokeStyle = pal.warn; c.lineWidth = 2; c.stroke(); }, "where it digs now"]);
+  if (P.inside) items.push([(c, m) => { box(c, 0, 1, m, 15, rgb(pal.open), null, 0, 2); c.beginPath(); c.arc(m / 2, 8.5, 5, 0, TAU); c.strokeStyle = pal.halo; c.lineWidth = 1.2; c.stroke(); seg(c, 1, 8.5, m - 1, 8.5, pal.halo, 1.4); }, "its middle line, a ring every 10 steps"]);
+  else items.push([k.open, "dug by this walk; other tunnels are left out"]);
+  return keyRow(ctx, pal, items, V.x, V.y + V.h + 6, w - V.x - 4);
+}
+
+function mOwn(ctx, pal, D, P, w, narrow) {
+  const V = mainView(narrow), g = D.own;
+  paintWood(ctx, pal, D.W.world, g, P.miss ? o => (g.a[o] ? 1 : D.ghost.a[o] ? 4 : 0) : o => g.a[o], V.x, V.y, V.s);
+  gridLines(ctx, pal, V); gridNames(ctx, pal, V);
+  if (P.inside) for (const t of D.inner) line(ctx, V, t, pal.halo, 1);
+  for (const t of D.inner) beetle(ctx, pal, V.X(t.b.x), V.Y(t.b.y), t.b.dir, bee(V));
+  barsOn(ctx, pal, V, D.marks.filter(m => m.x > 0 && m.y > 0 && m.x < COLS * SIZE && m.y < ROWS * SIZE));
+  const k = K(pal), items = [[k.beetle, "a tunnel starts"], [k.cut, "cut off at a border"], [k.open, "dug"]];
+  if (P.miss) items.push([k.ghost, "never dug"]);
+  if (P.inside) items.push([(c, m) => { box(c, 0, 3, m, 11, rgb(pal.open), null, 0, 2); seg(c, 1, 8.5, m - 1, 8.5, pal.halo, 1.2); }, "the whole walk"]);
+  return keyRow(ctx, pal, items, V.x, V.y + V.h + 6, w - V.x - 4);
+}
+
+// Steps 5 and 7: two visitors, two orders, and where their maps differ.
+function mTwo(ctx, pal, D, P, w, narrow) {
+  const cs = narrow ? 17.6 : 32, gap = narrow ? 8 : 20, x0 = narrow ? 6 : 20, k = K(pal);
+  const small = (vis, res, who, x) => {
+    const y = head(ctx, pal, narrow ? "Visitor " + who : "Visitor " + who + (P.made < N ? ", " + plural(P.made, "chunk") + " made" : ", all " + N + " chunks made"), x, 4, cs * COLS), V = viewOf(0, 0, COLS, ROWS, x, y, cs);
+    hatch(ctx, pal, V.x, V.y, V.w, V.h);
+    paintWood(ctx, pal, D.W.world, res.g, (o, tx, ty) => (vis.rank[cell(tx >> 5, ty >> 5)] < P.made ? res.g.a[o] : 5), V.x, V.y, V.s);
+    gridLines(ctx, pal, V);
+    clipTo(ctx, V, () => {
+      wayOf(ctx, V, vis, P.made, pal.halo, narrow ? 3 : 4); const [ex, ey] = wayOf(ctx, V, vis, P.made, pal.accent, narrow ? 1.4 : 1.8), [sx, sy] = vis.path[0];
+      const dotAt = (px, py, full) => { ctx.beginPath(); ctx.arc(V.CX(px), V.CY(py), narrow ? 3.5 : 5, 0, TAU); ctx.fillStyle = full ? pal.accent : pal.halo; ctx.fill(); ctx.strokeStyle = full ? pal.halo : pal.accent; ctx.lineWidth = 2; ctx.stroke(); };
+      dotAt(ex, ey, false); dotAt(sx, sy, true);
+    });
+    if (P.inside && !narrow) orderNumbers(ctx, pal, V, vis, P.made);
+    return y + cs * ROWS;
+  };
+  small(D.visA, D.wa, "A", x0);
+  let y = small(D.visB, D.wb, "B", x0 + cs * COLS + gap) + 8;
+  const big = narrow ? 36 : 32, V = viewOf(0, 0, COLS, ROWS, narrow ? 6 : x0, y + 18, big), d = D.diff;
+  head(ctx, pal, "Where their maps differ", V.x, y, V.w);
+  hatch(ctx, pal, V.x, V.y, V.w, V.h);
+  const both = c => D.visA.rank[c] < P.made && D.visB.rank[c] < P.made;
+  paintWood(ctx, pal, D.W.world, d.g, (o, tx, ty) => (both(cell(tx >> 5, ty >> 5)) ? d.g.a[o] : 5), V.x, V.y, V.s);
+  gridLines(ctx, pal, V);
+  const items = [[k.way(pal.accent), "the way, from the full dot to the open one"], [k.open, "dug in both maps"], [k.a, "only in A's map"], [k.b, "only in B's map"]];
+  if (P.made < N) items.splice(2, 0, [k.none, "not made yet"]);
+  let x = V.x, tw = V.w; if (narrow) y = V.y + V.h + 10; else { x = x0 + cs * COLS + gap; y += 18; tw = cs * COLS; }
+  const bigN = T(ctx, num(d.n), x, y + 14, { size: 28, bold: true, color: d.n ? pal.warn : pal.ink });
+  T(ctx, d.n === 1 ? "tile differs" : "tiles differ", x + bigN + 8, y + 18, { size: 14, bold: true, color: pal.ink });
+  y += 34;
+  y = para(ctx, d.shared ? "of " + plural(d.n + d.both, "dug tile") + " in the " + d.shared + " chunks that both have made" : "The visitors have no chunk in common yet", x, y, tw, { size: 12, color: pal.ink }) + 4;
+  y = para(ctx, "Finished chunks that changed later: " + D.wa.late + " for A, " + D.wb.late + " for B", x, y, tw, { size: 12, color: pal.ink }) + 8;
+  if (P.step === S.WRITE && !narrow) y = para(ctx, "Only tunnels that start in the " + N + " chunks are made here.", x, y - 4, tw, { size: 11.5, color: pal.muted }) + 6;
+  if (P.step === S.ORDER && !narrow) y = para(ctx, "Each chunk was made on its own, by " + num(D.stats.walks / (2 * P.made)) + " walks on average.", x, y - 4, tw, { size: 11.5, color: pal.muted }) + 6;
+  for (const it of narrow ? [items] : [items.slice(0, 1), items.slice(1, -2), items.slice(-2)]) y = keyRow(ctx, pal, it, x, y, tw);
+  return Math.max(y, V.y + V.h);
+}
+
+// Step 6: one walk, run by two chunks.
+function mReplay(ctx, pal, D, P, w, narrow) {
+  const t = D.hero, p = D.pair, k = K(pal), size = D.span <= 4 ? 4 : 5, gw = size, gh = size;
+  if (!p) { const V = mainView(narrow); paintWood(ctx, pal, D.W.world, D.W.g, () => 0, V.x, V.y, V.s); gridLines(ctx, pal, V); return para(ctx, "This tunnel crosses no border on the map. Choose another one.", V.x, V.y + V.h + 6, V.w, { size: 12, color: pal.ink }); }
+  // The part of the map to show: it holds the two chunks and, if it can, the start of the walk and the middle of the tunnel.
+  const frame = (a, b, start, axis, max) => {
+    const lo = Math.min(a, b), hi = Math.max(a, b), all = [...t.seen.keys()].map(key => Number(key.split(",")[axis])), mid = (Math.min(...all) + Math.max(...all) + 1) / 2;
+    let best = 0, cost = Infinity;
+    for (let g0 = Math.max(0, hi - size + 1); g0 <= Math.min(max - size, lo); g0++) { const v = Math.abs(g0 + size / 2 - mid) + (start < g0 || start >= g0 + size ? 10 : 0); if (v < cost) { cost = v; best = g0; } }
+    return best;
+  };
+  const gx = frame(p.ca[0], p.cb[0], t.b.cx, 0, COLS), gy = frame(p.ca[1], p.cb[1], t.b.cy, 1, ROWS);
+  const digs = c => { const hit = new Array(t.n + 1).fill(false), g = makeGrid(c[0], c[1], 1, 1); for (let q = 0; q < t.x.length; q++) if (touches(c[0], c[1], t.x[q], t.y[q], t.r[q])) { if (t.i[q] <= D.at) digIn(g, c[0], c[1], t.x[q], t.y[q], t.r[q], 1); hit[t.i[q]] = true; } return { hit, n: g.a.reduce((a, b) => a + b, 0) }; };
+  const A = digs(p.ca), B = digs(p.cb);
+  const panel = (x, y, chunk, title, mine) => {
+    y = head(ctx, pal, title, x, y, chunk * gw);
+    const V = viewOf(gx, gy, gw, gh, x, y, chunk), g = makeGrid(gx, gy, gw, gh);
+    digWalk(g, t, (cx, cy) => mine.some(c => c[0] === cx && c[1] === cy), 1, D.at);
+    paintWood(ctx, pal, D.W.world, g, o => g.a[o], V.x, V.y, V.s);
+    gridLines(ctx, pal, V);
+    clipTo(ctx, V, () => {
+      // the walk is drawn as a line only where this chunk doesn't dig
+      ctx.save(); ctx.beginPath(); ctx.rect(V.x, V.y, V.w, V.h); mine.forEach(c => ctx.rect(V.CX(c[0]), V.CY(c[1]), chunk, chunk)); ctx.clip("evenodd");
+      line(ctx, V, t, pal.halo, 3.6, { upTo: D.at }); line(ctx, V, t, pal.accent, 1.8, { upTo: D.at }); ctx.restore();
+      mine.forEach((c, i) => ring(ctx, pal, V, c, mine.length > 1 && i ? pal.two : mine[0] === p.cb ? pal.two : pal.one, 2.5, mine[i] === p.cb ? [6, 3] : null));
+      beetle(ctx, pal, V.X(t.b.x), V.Y(t.b.y), t.b.dir, narrow ? 3.4 : 4.4);
+    });
+    // the names of the two chunks, beside their frames, on the side that has more room next to the walk
+    [p.ca, p.cb].forEach((c, i) => {
+      const level = p.ca[1] === p.cb[1], out = 12 / V.s, spots = level ? [[0.5, -out / SIZE], [0.5, 1 + out / SIZE]] : [[-out * 1.3 / SIZE, 0.5], [1 + out * 1.3 / SIZE, 0.5]];
+      const seen = spots.map(([u, v]) => ({ x: (c[0] + u) * SIZE, y: (c[1] + v) * SIZE })).filter(q => V.X(q.x) > V.x + 12 && V.X(q.x) < V.x + V.w - 12 && V.Y(q.y) > V.y + 9 && V.Y(q.y) < V.y + V.h - 9);
+      seen.forEach(q => { q.near = Math.hypot(t.b.x - q.x, t.b.y - q.y); for (let j = 0; j < t.x.length; j++) q.near = Math.min(q.near, Math.hypot(t.x[j] - q.x, t.y[j] - q.y)); });
+      const q = seen.sort((a, b) => b.near - a.near)[0];
+      T(ctx, i ? p.b : p.a, V.X(q.x), V.Y(q.y), { size: 11, bold: true, color: pal.ink, tag: pal.tag, align: "center" });
+    });
+    return y + chunk * gh;
+  };
+  let y;
+  if (narrow) {
+    y = panel(6, 4, 175 / size, p.a + " is made", [p.ca]); panel(6 + 175 + 10, 4, 175 / size, p.b + " is made", [p.cb]);
+    y = panel(56, y + 8, 260 / size, "Both together", [p.ca, p.cb]);
+  } else {
+    y = panel(8, 4, 210 / size, "When " + p.a + " is made", [p.ca]); panel(245, 4, 210 / size, "When " + p.b + " is made", [p.cb]); panel(482, 4, 210 / size, "Both together", [p.ca, p.cb]);
+    T(ctx, "+", 231.5, 127, { size: 20, bold: true, color: pal.ink, align: "center" }); T(ctx, "=", 468.5, 127, { size: 20, bold: true, color: pal.ink, align: "center" });
+  }
+  y += 10;
+  const x = narrow ? 6 : 8, W_ = narrow ? 360 : 684;
+  y = head(ctx, pal, "The " + t.n + " steps of the walk, as each chunk runs them", x, y, W_);
+  const lab = narrow ? 30 : 34, bx = x + lab, bw = W_ - lab, X = i => bx + bw * i / t.n, rh = narrow ? 20 : 26;
+  [[p.a, A, pal.one, null], [p.b, B, pal.two, [6, 3]]].forEach(([name, u, colour, dash]) => {
+    T(ctx, name, x, y + rh / 2, { size: 12, bold: true, color: pal.ink });
+    box(ctx, bx, y + 2, bw, rh - 4, rgb(pal.wood), null, 0, 0);
+    ctx.fillStyle = rgb(pal.open); let from = -1;
+    for (let i = 1; i <= t.n + 1; i++) { const on = i <= t.n && u.hit[i] && i <= D.at; if (on && from < 0) from = i; if (!on && from >= 0) { ctx.fillRect(X(from - 1), y + 2, X(i - 1) - X(from - 1), rh - 4); from = -1; } }
+    ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = 1.5; if (dash) ctx.setLineDash(dash); ctx.strokeRect(bx, y + 2, bw, rh - 4); ctx.restore();
+    y += rh + 3;
+  });
+  const mark = (c, px, y0, y1) => { seg(c, px, y0, px, y1, pal.halo, 5); seg(c, px, y0, px, y1, pal.warn, 2.4); };
+  if (D.at < t.n) mark(ctx, X(D.at), y - 2 * rh - 6, y - 1);
+  const ticks = [0, 50, 100, t.n].filter((v, i, all) => i === all.length - 1 || t.n - v > (narrow ? 16 : 10));
+  ticks.forEach((v, i) => T(ctx, i === 0 ? "step 0" : String(v), X(v), y + 7, { size: 11, color: pal.muted, align: i === 0 ? "left" : i === ticks.length - 1 ? "right" : "center" }));
+  y += 18;
+  // why the runs are the same: both draw the same numbers
+  const r = RNG(t.b.walk), first = Array.from({ length: narrow ? 5 : 9 }, () => (Math.floor(r() * 1000) / 1000).toFixed(3)).join("  ");
+  y = head(ctx, pal, "The first random numbers of each run", x, y + 2, W_);
+  for (const name of [p.a, p.b]) { T(ctx, name, x, y + 7, { size: 12, bold: true, color: pal.ink }); T(ctx, first + "  …", bx, y + 7, { size: 12, color: pal.ink, max: bw }); y += 16; }
+  y += 3;
+  const items = [[k.open, "dug by this chunk"], [k.walked(pal.accent, 2), "the walk"], [k.beetle, "its start in " + D.home], [k.frame(pal.one), p.a], [k.frame(pal.two, [4, 2]), p.b]];
+  if (D.at < t.n) items.push([(c, m) => mark(c, m / 2, 2, 15), "step " + D.at]);
+  return keyRow(ctx, pal, items, x, y + 1, W_);
+}
+
+function mKnots(ctx, pal, D, P, w, narrow) {
+  const V = mainView(narrow), g = D.kn.g, e = D.ex;
+  paintWood(ctx, pal, D.W.world, g, o => g.a[o], V.x, V.y, V.s);
+  for (let c = 0; c < N; c++) { const q = knotOf(D.W.world, c % COLS, Math.floor(c / COLS)); if (q) knotAt(ctx, pal, V.X(q.x), V.Y(q.y), q.r * V.s); }
+  gridLines(ctx, pal, V); gridNames(ctx, pal, V);
+  const k = K(pal), items = [[k.knot, "hard knot"]];
+  if (D.kn.broken.length) items.push([k.cut, "tunnel mouth that leads nowhere"]);
+  if (e) {
+    const at = c => [c % COLS, Math.floor(c / COLS)], name = c => nameOf(...at(c));
+    ring(ctx, pal, V, at(e.here), pal.one, 2); ring(ctx, pal, V, at(e.other), pal.two, 2, [6, 3]);
+    clipTo(ctx, V, () => {
+      for (const [u, colour, dash] of [[e.one, pal.one, null], [e.two, pal.two, [5, 4]]]) {
+        for (let part = e.k, end = e.upTo; ; ) {                            // the part that is cut, and what leads to it from the start
+          if (!dash) line(ctx, V, u, pal.halo, 4.5, { k: part, upTo: end });
+          line(ctx, V, u, colour, 2.4, { k: part, upTo: end, dash });
+          if (!part) break;
+          end = u.parts[part].from; part = u.parts[part].up;
+        }
+      }
+    });
+    barsOn(ctx, pal, V, D.kn.broken);
+    beetle(ctx, pal, V.X(e.one.b.x), V.Y(e.one.b.y), e.one.b.dir, bee(V));
+    items.push([k.walked(pal.one, 2.4), "one walk, as " + name(e.here) + " runs it"], [k.walked(pal.two, 2.4, [5, 4]), "as " + name(e.other) + " runs it"]);
+  } else barsOn(ctx, pal, V, D.kn.broken);
+  return keyRow(ctx, pal, items, V.x, V.y + V.h + 6, w - V.x - 4);
+}
+
+function mRange(ctx, pal, D, P, w, narrow) {
+  const chunk = narrow ? 27 : 29, x = 10, k = K(pal), b = D.b;
+  let y = head(ctx, pal, "The tunnel of this map that gets farthest", x, 4, chunk * 13);
+  const V = viewOf(b.cx - 6, b.cy - 6, 13, 13, x, y, chunk);
+  paintWood(ctx, pal, D.W.world, D.g, o => D.g.a[o], V.x, V.y, V.s);
+  gridLines(ctx, pal, V);
+  const rx = V.CX(b.cx - P.R), ry = V.CY(b.cy - P.R), rs = (2 * P.R + 1) * chunk;
+  ctx.save(); ctx.fillStyle = pal.veil; ctx.beginPath(); ctx.rect(V.x, V.y, V.w, V.h); ctx.rect(rx, ry, rs, rs); ctx.fill("evenodd"); ctx.restore();
+  paintWood(ctx, pal, D.W.world, D.g, o => (D.all.a[o] && !D.g.a[o] ? 4 : 5), V.x, V.y, V.s);
+  ctx.save();
+  ctx.strokeStyle = pal.halo; ctx.lineWidth = 4.5; ctx.strokeRect(rx + 1, ry + 1, rs - 2, rs - 2); ctx.strokeStyle = pal.accent; ctx.lineWidth = 2.5; ctx.strokeRect(rx + 1, ry + 1, rs - 2, rs - 2); ctx.restore();
+  ring(ctx, pal, V, [b.cx, b.cy], pal.beetle, 1.5);
+  beetle(ctx, pal, V.X(b.x), V.Y(b.y), b.dir, 4);
+  barsOn(ctx, pal, V, D.marks);
+  y = V.y + V.h + 5;
+  const items = [[k.frame(pal.accent), "chunks within range " + P.R + " run this walk"], [k.beetle, "its start in " + D.home]];
+  if (D.marks.length) items.push([k.cut, "cut off"], [k.ghost, "never dug"]);
+  y = keyRow(ctx, pal, items, x, y, narrow ? w - 16 : V.w);
+  // the table: how often a tunnel is cut, against the range and the longest walk
+  const X = narrow ? 10 : V.x + V.w + 22, W_ = narrow ? 352 : w - X - 8, lab = 66, cw = (W_ - lab) / MAX_RANGE, rh = narrow ? 28 : 34;
+  let q = narrow ? y + 12 : 4;
+  q = para(ctx, "Tunnels cut off, of " + SAMPLE, X, q, W_, { size: 12, bold: true, color: pal.ink }) + 4;
+  T(ctx, "Range", X + lab + (W_ - lab) / 2, q + 7, { size: 11, color: pal.muted, align: "center" }); q += 16;
+  T(ctx, "Longest", X, q + 1, { size: 11, color: pal.muted }); T(ctx, "walk", X, q + 14, { size: 11, color: pal.muted });
+  for (let r = 1; r <= MAX_RANGE; r++) T(ctx, String(r), X + lab + (r - 0.5) * cw, q + 10, { size: 12, bold: r === P.R, color: r === P.R ? pal.accent : pal.ink, align: "center" });
+  q += 22;
+  D.table.forEach(row => {
+    const on = row.longest === P.L;
+    T(ctx, String(row.longest), X, q + rh / 2, { size: 12, bold: on, color: on ? pal.accent : pal.ink });
+    for (let r = 1; r <= MAX_RANGE; r++) {
+      const cx = X + lab + (r - 1) * cw, f = row.cut[r] / SAMPLE, safe = r >= safeRange(row.longest);
+      box(ctx, cx + 1, q + 1, cw - 2, rh - 2, pal.face, pal.line, 1, 2);
+      if (f) { ctx.save(); ctx.globalAlpha = 0.12 + 0.5 * f; box(ctx, cx + 1, q + 1, cw - 2, rh - 2, pal.warn, null, 0, 2); ctx.restore(); }
+      T(ctx, safe ? "✓" : String(row.cut[r]), cx + cw / 2, q + rh / 2, { size: 12, bold: safe, color: safe ? pal.accent : pal.ink, align: "center" });
+      if (row.longest === LONGEST && r === RANGE) box(ctx, cx + 3, q + 3, cw - 6, rh - 6, null, pal.ink, 1.2, 2, [3, 2]);
+      if (on && r === P.R) box(ctx, cx, q, cw, rh, null, pal.accent, 2.5, 3);
+    }
+    q += rh;
+  });
+  q += 8;
+  q = keyRow(ctx, pal, [[(c, m) => T(c, "✓", m / 2, 8.5, { size: 12, bold: true, color: pal.accent, align: "center" }), "no walk can get past the range"]], X, q, W_);
+  q = keyRow(ctx, pal, [[k.frame(pal.accent), "the settings chosen here"]], X, q, W_);
+  q = keyRow(ctx, pal, [[(c, m) => box(c, m / 2 - 8, 2, 16, 13, null, pal.ink, 1.2, 2, [3, 2]), "the numbers of the game's code"]], X, q, W_);
+  return Math.max(y, q);
+}
+
+function mPrice(ctx, pal, D, P, w, narrow) {
+  const chunk = narrow ? 27 : 29, x = 10, k = K(pal);
+  let y = head(ctx, pal, "Making chunk " + D.name, x, 4, chunk * 13);
+  const V = viewOf(D.cx - 6, D.cy - 6, 13, 13, x, y, chunk), g = D.g;
+  hatch(ctx, pal, V.x, V.y, V.w, V.h);
+  paintWood(ctx, pal, D.W.world, g, (o, tx, ty) => (Math.max(Math.abs((tx >> 5) - 6), Math.abs((ty >> 5) - 6)) <= P.R ? g.a[o] : 5), V.x, V.y, V.s);
+  gridLines(ctx, pal, V);
+  const rx = V.CX(D.cx - P.R), ry = V.CY(D.cy - P.R), rs = (2 * P.R + 1) * chunk;
+  clipTo(ctx, V, () => {
+    ctx.save(); ctx.beginPath(); ctx.rect(V.x, V.y, V.w, V.h); ctx.rect(V.CX(D.cx), V.CY(D.cy), chunk, chunk); ctx.clip("evenodd");      // inside the chunk itself, the digging is shown
+    for (const l of D.lines) if (!l.hit) line(ctx, V, l.t, pal.miss, 1);
+    for (const l of D.lines) if (l.hit) { line(ctx, V, l.t, pal.halo, 4); line(ctx, V, l.t, pal.accent, 2.2); }
+    ctx.restore();
+    for (const l of D.lines) beetle(ctx, pal, V.X(l.t.b.x), V.Y(l.t.b.y), l.t.b.dir, narrow ? 2.6 : 3);
+  });
+  ctx.save(); ctx.strokeStyle = pal.accent; ctx.lineWidth = 2; ctx.strokeRect(rx + 1, ry + 1, rs - 2, rs - 2); ctx.restore();
+  ring(ctx, pal, V, [D.cx, D.cy], pal.warn, 2.5);
+  y = keyRow(ctx, pal, [[k.frame(pal.warn), "being made"], [k.frame(pal.accent), D.asked + " chunks asked"], [k.walked(pal.accent, 2.4), plural(D.hits, "walk") + " " + (D.hits === 1 ? "reaches" : "reach") + " it"], [k.walked(pal.miss, 1), plural(D.run - D.hits, "walk") + " " + (D.run - D.hits === 1 ? "misses" : "miss")], [k.beetle, "a start"]], x, V.y + V.h + 5, narrow ? w - 16 : V.w);
+  // the bars: walks per tunnel over the whole wood, by range
+  const X = narrow ? 10 : V.x + V.w + 22, W_ = narrow ? 352 : w - X - 8, cw = W_ / MAX_RANGE, most = (2 * MAX_RANGE + 1) ** 2, H = narrow ? 150 : 230;
+  let q = narrow ? y + 12 : 4;
+  q = para(ctx, "How often each tunnel is walked when the whole wood is made", X, q, W_, { size: 12, bold: true, color: pal.ink }) + 18;
+  const base = q + H;
+  for (let r = 1; r <= MAX_RANGE; r++) {
+    const all = (2 * r + 1) ** 2, cx = X + (r - 1) * cw, h = H * all / most, u = H * D.row.used[r] / most, on = r === P.R;
+    ctx.save(); if (!on) ctx.globalAlpha = 0.55; box(ctx, cx + 5, base - h, cw - 10, h, rgb(pal.wood), pal.edge, 1, 0); ctx.restore();
+    box(ctx, cx + 5, base - u, cw - 10, u, rgb(pal.open), pal.edge, 1, 0);
+    if (on) box(ctx, cx + 4, base - h - 1, cw - 8, h + 1, null, pal.accent, 2.5, 0);
+    T(ctx, String(all), cx + cw / 2, base - h - 10, { size: 12, bold: on, color: on ? pal.accent : pal.ink, align: "center" });
+    T(ctx, String(r), cx + cw / 2, base + 10, { size: 12, bold: on, color: on ? pal.accent : pal.ink, align: "center" });
+    const f = D.row.cut[r] / SAMPLE, safe = r >= safeRange(P.L);
+    T(ctx, safe ? "✓" : f === 0 ? "0%" : f < 0.005 ? "<1%" : Math.round(f * 100) + "%", cx + cw / 2, base + 42, { size: 12, bold: safe, color: safe ? pal.accent : f ? pal.warn : pal.ink, align: "center" });
+  }
+  seg(ctx, X, base + 0.5, X + W_, base + 0.5, pal.edge, 1);
+  T(ctx, "range", X + W_ / 2, base + 25, { size: 11, color: pal.muted, align: "center" });
+  T(ctx, "Tunnels cut off (✓: none can be)", X, base + 61, { size: 11, color: pal.muted, max: W_ });
+  q = base + 74;
+  q = keyRow(ctx, pal, [[k.open, "walks that dig something, about " + one(D.used)]], X, q, W_);
+  q = keyRow(ctx, pal, [[(c, m) => box(c, 0, 3, m, 11, rgb(pal.wood), pal.edge, 1, 0), "walks that dig nothing"]], X, q, W_);
+  return Math.max(y, q);
+}
+
+const MAIN = [mChunks, mRoll, mWalk, mOwn, mTwo, mReplay, mTwo, mKnots, mRange, mPrice];
+const WIDE_H = 444, WIDE = 700, SLIM = 372;
+function draw(canvas, P, o) {
+  const t1 = performance.now(), pal = palette(), narrow = !!o.narrow, width = narrow ? SLIM : WIDE, D = derive(P), dpr = clamp(window.devicePixelRatio || 1, 1, 3);
+  const go = height => {
+    canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
+    const ctx = canvas.getContext("2d"); ctx.scale(dpr, dpr);
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, width, height);
+    LABELS.length = 0;
+    return MAIN[P.step](ctx, pal, D, P, width, narrow);
+  };
+  measuring = narrow;
+  let height = go(narrow ? 1100 : WIDE_H);
+  measuring = false;
+  if (narrow) go(Math.ceil(clamp(height + 9, 200, 1100)));               // measured once, then drawn at its own height
+  return { D, ms: performance.now() - t1, bottom: height };
+}
+function drawMini(canvas, seedText, chance) {
+  const W = woodOf(seedText, chance);
+  canvas.width = 320; canvas.height = 192;
+  const ctx = canvas.getContext("2d"), pal = palette(), V = viewOf(0, 0, COLS, ROWS, 0, 0, 32);
+  paintWood(ctx, pal, W.world, W.g, o => W.g.a[o], 0, 0, 1); gridLines(ctx, pal, V);
+  return W;
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend and inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette();
+  c.width = 56; c.height = 36; c.style.width = "28px"; c.style.height = "18px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2); ctx.translate(4, 0.5);
+  draw_(ctx, 20, pal);
+  li.append(c, el("span", text));
+  return li;
+}
+const hex = v => (v >>> 0).toString(16).toUpperCase().padStart(8, "0");
+function renderSide(D) {
+  const box_ = $("side"), s = state.step, P = state, pal = palette(), k = K(pal), W = D.W;
+  box_.textContent = "";
+  box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend"), add = (fn, text) => lg.append(legendItem(fn, text)), p = t => box_.append(el("p", t));
+  add((c, w) => box(c, 0, 3, w, 11, rgb(pal.wood), pal.edge, 1, 2), "Wood");
+  if (s !== S.ROLL) add(k.open, "Tunnel");
+  if (s === S.ROLL) add(k.frame(pal.beetle), "A tunnel starts here");
+  if (![S.CHUNKS, S.WRITE, S.ORDER].includes(s)) add(k.beetle, "Start of a walk, and its direction");
+  if (s === S.CHUNKS) { add(k.lamp, "Visitor and lamp"); add(k.way(pal.accent), "Way so far"); add(k.none, "Not made yet"); }
+  if (s === S.WALK) add(k.frame(pal.accent), "Chunk where the walk starts");
+  if (s === S.OWN || s === S.RANGE) { add(k.cut, "Cut off"); add(k.ghost, "Never dug"); }
+  if (s === S.WRITE || s === S.ORDER) { add(k.a, "Only in A's map"); add(k.b, "Only in B's map"); add(k.way(pal.accent), "Way of a visitor"); if (P.made < N) add(k.none, "Not made yet"); }
+  if (s === S.REPLAY && D.pair) { add(k.walked(pal.accent, 2), "The walk"); add(k.frame(pal.one), "Chunk " + D.pair.a); add(k.frame(pal.two, [4, 2]), "Chunk " + D.pair.b); }
+  if (s === S.KNOTS) { add(k.knot, "Hard knot"); add(k.cut, "Mouth that leads nowhere"); add(k.walked(pal.one, 2.4), "A walk as one chunk runs it"); add(k.walked(pal.two, 2.4, [5, 4]), "As the next chunk runs it"); }
+  if (s === S.RANGE) add(k.frame(pal.accent), "Chunks within the range");
+  if (s === S.PRICE) { add(k.frame(pal.warn), "Chunk being made"); add(k.walked(pal.accent, 2.4), "Walk that reaches it"); add(k.walked(pal.miss, 1), "Walk that misses"); }
+  box_.append(lg);
+  if (s === S.CHUNKS) p("Chunks have names: a letter for the row and a number for the column. The map shows " + N + " chunks; the wood goes on beyond it.");
+  if (s === S.ROLL) p("Move the slider: a higher chance adds tunnels, and none of the others changes, because every chunk keeps its roll.");
+  if (s === S.WALK) p("The momentum, the rare events and the length of the walk follow the game's code. The flat walker and its other numbers are this page's own.");
+  if (s === S.OWN) p("Counted are the " + D.inner.length + " tunnels that start on this map. This way is this page's own example of what goes wrong; the game doesn't use it.");
+  if (s === S.WRITE) p("This way is this page's own example, too. For ruins and trees, the game lets a chunk write into its neighbours, but only once they exist; for a tunnel that can reach " + RANGE + " chunks far, that would be " + ((2 * RANGE + 1) ** 2 - 1) + " chunks to wait for.");
+  if (s === S.REPLAY) p("Two chunks are shown, but every chunk that the tunnel passes does the same, and so does every chunk that it could have passed.");
+  if (s === S.ORDER) p("Both maps were really made here, chunk by chunk in the two orders, and then compared tile by tile.");
+  if (s === S.KNOTS) p("A chunk could also work out the knots of the other chunks from their seeds, but then it needs everything that can turn a walker, for every chunk in range. In the game, water next to a cave stops the digging there, and the walk goes on.");
+  if (s === S.RANGE) p("The table counts tunnels that dig at least one tile in a chunk beyond the range. A branch goes on counting the steps of its parent, so it doesn't get farther either.");
+  if (s === S.PRICE) p("The game's code goes through all " + (2 * RANGE + 1) ** 2 + " chunks for each chunk that it makes, and keeps no list of walks for the next one.");
+  if (!P.inside) return;
+  box_.append(el("h3", "Inside"));
+  if (s === S.CHUNKS) p("Order of the chunks made so far: " + D.visA.order.slice(0, P.walk).map(c => nameOf(c % COLS, Math.floor(c / COLS))).join(", ") + ".");
+  else if (s === S.ROLL) {
+    p("World seed: " + hex(W.world) + ", a hash of “" + P.seed + "”. Each chunk hashes it with its own position; " + [[0, 0], [1, 0], [0, 1]].map(([x, y]) => nameOf(x, y) + " gets " + hex(beetleOf(W.world, x, y).seed)).join(", ") + ".");
+    p("Tunnels start in: " + D.inner.map(t => nameOf(t.b.cx, t.b.cy) + " (" + t.n + " steps)").join(", ") + ".");
+  } else if (s === S.WALK) {
+    const t = D.hero; let q = 0; for (let j = 0; j < t.x.length; j++) if (t.k[j] === 0 && t.i[j] <= D.at) q = j;
+    p("Step " + D.at + ": " + one(t.r[q] * 2) + " tiles wide. Branches so far: " + t.parts.filter((v, j) => j && v.from <= D.at && v.to > v.from).length + " of " + t.branches + ".");
+    p("Tiles dug in each chunk: " + Object.entries(D.part).map(([key, n]) => { const c = key.split(",").map(Number); return (inMap(...c) ? nameOf(...c) : "beyond the map") + " " + n; }).join(", ") + ".");
+  } else if (s === S.OWN) p("Dug: " + num(D.kept) + " of " + num(D.all) + " tiles. Places where a walk is cut at the border of its own chunk: " + D.marks.length + ".");
+  else if (s === S.WRITE || s === S.ORDER) {
+    p("Tiles dug in both maps: " + num(D.diff.both) + ". Only in A's: " + num(D.diff.onlyA) + ". Only in B's: " + num(D.diff.onlyB) + ". Chunks that differ: " + D.diff.chunks + " of " + D.diff.shared + ".");
+    if (D.stats) p("Walks run for the two maps together: " + num(D.stats.walks) + ", of which " + num(D.stats.reach) + " dug something new; " + num(D.stats.steps) + " steps.");
+    for (const [who, vis] of [["A", D.visA], ["B", D.visB]]) p("Order of " + who + ": " + vis.order.slice(0, P.made).map(c => nameOf(c % COLS, Math.floor(c / COLS))).join(", ") + ".");
+  } else if (s === S.REPLAY) {
+    p("Seed of the walk, worked out from the position of " + D.home + ": " + hex(D.hero.b.walk) + ", the same for every chunk that runs it.");
+    p("Tiles dug by each chunk up to step " + D.at + ": " + Object.entries(D.part).map(([key, n]) => { const c = key.split(",").map(Number); return (inMap(...c) ? nameOf(...c) : "beyond the map") + " " + n; }).join(", ") + ".");
+  } else if (s === S.KNOTS) {
+    p("Tunnel mouths at the borders: " + D.kn.mouths + ", of which " + D.kn.broken.length + " lead nowhere. A mouth is a place where a walk, as one chunk runs it, crosses that chunk's border. It leads on if the next chunk's run of the same walk is at the same place at the same step, within one tile.");
+    if (D.ex) { const e = D.ex, q = e.m.q, d = Math.hypot(e.one.x[q] - e.two.x[q], e.one.y[q] - e.two.y[q]); p("The example starts in " + (inMap(e.one.b.cx, e.one.b.cy) ? nameOf(e.one.b.cx, e.one.b.cy) : "a chunk beyond the map") + ". At step " + e.one.i[q] + ", its two runs are " + (d < 0.05 ? "at the same place" : one(d) + " tiles apart") + "."); }
+  } else if (s === S.RANGE) {
+    p("Farthest chunk of this tunnel: " + D.far + " away from " + D.home + ". Its walk takes " + D.t.n + " steps and has " + plural(D.t.branches, "branch", "branches") + ".");
+    p("Of " + SAMPLE + " tunnels with walks of up to " + P.L + " steps, the farthest chunk is " + D.row.far.map((n, d) => [n, d]).filter(v => v[0]).map(([n, d]) => d + " away for " + n).join(", ") + ".");
+  } else if (s === S.PRICE) {
+    p("For chunk " + D.name + ": " + D.asked + " rolls, " + D.run + " walks, " + num(D.steps) + " steps, and " + D.hits + " walks that dig in it.");
+    p("Chunks that a tunnel digs in within each range, on average over " + SAMPLE + " tunnels: " + D.row.used.slice(1).map((v, i) => (i + 1) + ": " + v.toFixed(1)).join(", ") + ".");
+  }
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+const INTS = { chance: [20, 60], walk: [1, N], at: [0, 144], pick: [1, 5], border: [1, 6], order: [0, 99], late: [0, 1], made: [1, N], turns: [0, 1], range: [0, MAX_RANGE] };
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : DEFAULTS[k]; };
+  const flag = k => (q.has(k) ? q.get(k) === "1" : DEFAULTS[k]);
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  for (const [k, [lo, hi]] of Object.entries(INTS)) state[k] = Math.round(numq(k, lo, hi));
+  state.len = LENGTHS[clamp(Math.round((numq("len", LENGTHS[0], LENGTHS[LENGTHS.length - 1]) - LENGTHS[0]) / 32), 0, LENGTHS.length - 1)];
+  state.miss = flag("miss"); state.inside = flag("inside");
+}
+// Settings that stand at their default stay out of the address. "at" and "range" have no value until their slider is moved:
+// then the whole walk is shown, and the range starts at 2 in step 9 and at the source's 5 in step 10.
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1, chance: state.chance });
+  for (const k of [...Object.keys(INTS), "len"]) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]);
+  if (state.miss) q.set("miss", 1);
+  if (state.inside) q.set("inside", 1);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function buildStepButtons() {
+  const box_ = $("steps");
+  STEPS.forEach(([short], i) => {
+    const b = document.createElement("button");
+    b.textContent = (i + 1) + ". " + short;
+    b.dataset.step = i;
+    b.addEventListener("click", () => { state.step = i; update(); });
+    box_.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["walk", "inside"], ["chance", "inside"], ["at", "pick"], ["miss", "chance"], ["order", "late"], ["border", "at"], ["order", "made"], ["turns", "chance"], ["range", "len"], ["range", "len"]];
+const CREDIT = ["Vintage Story's code, 2026", "(Anego Studios)"];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]);
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull");
+  source.innerHTML = CREDIT[0] + '<span class="nm"> ' + CREDIT[1] + "</span>";
+  credit.textContent = "";
+  credit.append("After: ", source, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout(title_, caption_) {
+  if (!state.embed) return;
+  const cap_ = $("ccap");
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + title_ + (/[.?!]$/.test(title_) ? "" : ".")), " " + caption_);
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryFor = "";
+function drawGallery() {
+  const box_ = $("gallery"), key = [state.seed, state.chance, themeName()].join("|");
+  if (key === galleryFor) return;
+  galleryFor = key;
+  box_.textContent = "";
+  for (let k = 1; k <= 8; k++) {
+    const name = state.seed + "-" + k;
+    const b = document.createElement("button");
+    const cv = document.createElement("canvas");
+    const W = drawMini(cv, name, state.chance);
+    const label = document.createElement("span");
+    label.textContent = "Seed “" + name + "” · " + plural(W.inner.length, "tunnel") + " " + (W.inner.length === 1 ? "starts" : "start") + " here";
+    b.setAttribute("aria-label", "Open the wood of seed " + name + ", in which " + plural(W.inner.length, "tunnel") + " start on the map");
+    b.append(cv, label);
+    b.addEventListener("click", () => { state.seed = name.slice(0, 40); update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+  }
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const { D, ms } = draw(view, state, { narrow: state.narrow }), P = state;
+  renderSide(D);
+  const s = P.step, title_ = STEPS[s][1](P, D), text_ = STEPS[s][2](P, D), caption_ = STEPS[s][3](P, D);
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title_;
+  $("stepText").textContent = text_;
+  const what = [
+    () => "A map of " + COLS + " by " + ROWS + " chunks of wood seen from above, " + P.walk + " of them made, with beetle tunnels and the way of a visitor",
+    () => "A map of " + N + " chunks, each with its roll; tunnels start in " + D.inner.map(t => nameOf(t.b.cx, t.b.cy) + " with " + t.b.roll).join(", "),
+    () => "One tunnel that starts in chunk " + D.home + ", dug up to step " + D.at + " of " + D.hero.n,
+    () => "A map in which each chunk dug only its own tunnels, with " + D.marks.length + " marks where a tunnel is cut off at a border",
+    () => "Two maps of the same wood, made in two orders by writing into neighbours, and a third map of the " + num(D.diff.n) + " tiles that differ",
+    () => (D.pair ? "Three pictures of one walk: the part that " + D.pair.a + " digs, the part that " + D.pair.b + " digs, and both together; under them the steps at which each chunk digs" : "The map without a tunnel"),
+    () => "Two maps of the same wood, made in two orders by replay, and a third map of the " + num(D.diff.n) + " tiles that differ",
+    () => "A map with tunnels and hard knots, with " + D.kn.broken.length + " marks where a tunnel mouth leads nowhere",
+    () => "A tunnel with a square around the chunks within range " + P.R + ", and a table of the tunnels cut off, by range and longest walk",
+    () => "Chunk " + D.name + " and the " + D.run + " walks that it runs again at range " + P.R + ", and bars of how often each tunnel is walked at ranges 1 to " + MAX_RANGE,
+  ][s]();
+  view.setAttribute("aria-label", what + ". Step " + (s + 1) + ": " + title_ + (P.inside ? ", with the inside shown" : ""));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+    if (i === s) b.title = title_; else b.removeAttribute("title");
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  const any = (...list) => list.some(i => i >= state.lo && i <= state.hi);
+  for (const [id, ...at] of [["walk", S.CHUNKS], ["at", S.WALK, S.REPLAY], ["pick", S.WALK, S.REPLAY], ["border", S.REPLAY], ["miss", S.OWN], ["order", S.CHUNKS, S.WRITE, S.ORDER], ["late", S.WRITE], ["made", S.WRITE, S.ORDER], ["turns", S.KNOTS], ["range", S.RANGE, S.PRICE], ["len", S.RANGE, S.PRICE]]) $(id + "Label").hidden = state.embed && !any(...at);
+  if (document.activeElement !== $("seed")) $("seed").value = P.seed;
+  $("walk").value = P.walk; $("walkOut").textContent = P.walk + " of " + N;
+  $("chance").value = P.chance; $("chanceOut").textContent = P.chance + "%";
+  const hero = D.hero || null;
+  if (hero) { $("at").max = hero.n; $("pick").max = D.heroes.length; $("border").max = Math.max(1, D.pairs.length); }
+  $("at").value = hero ? D.at : P.at || LONGEST; $("atOut").textContent = hero ? D.at + " of " + hero.n : P.at ? String(P.at) : "all";
+  $("pick").value = hero ? D.pickNow : P.pick; $("pickOut").textContent = hero ? D.pickNow + " of " + D.heroes.length : String(P.pick);
+  $("border").value = hero ? D.borderNow : P.border; $("borderOut").textContent = hero && D.pairs.length ? D.pair.a + " | " + D.pair.b : String(P.border);
+  $("miss").checked = P.miss; $("inside").checked = P.inside;
+  $("orderOut").textContent = "pair " + (P.order + 1);
+  $("late").value = String(P.late); $("turns").value = String(P.turns);
+  $("made").value = P.made; $("madeOut").textContent = P.made + " of " + N;
+  $("range").value = P.R; $("rangeOut").textContent = P.R + (P.R === 1 ? " chunk" : " chunks");
+  $("len").value = P.len; $("lenOut").textContent = P.len + " steps";
+  $("budget").textContent = "Seed “" + P.seed + "” · chance " + P.chance + "% · tunnels start in " + D.inner.length + " of " + N + " chunks";
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout(title_, caption_);
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 120);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };
+}
+
+function bind() {
+  const go = d => { state.step = clamp(state.step + d, state.lo, state.hi); update(); };
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  const setSeed = text => { state.seed = text; update(); };
+  $("reroll").addEventListener("click", () => {
+    // A new seed name. Only this choice isn't seeded.
+    const words = ["alder", "ash", "beam", "beech", "board", "cedar", "elm", "hazel", "larch", "lime", "log", "maple", "oak", "pear", "pine", "plank", "plum", "spruce", "walnut", "yew"];
+    const r = crypto.getRandomValues(new Uint32Array(2));
+    setSeed(words[r[0] % words.length] + "-" + (r[1] % 1000));
+  });
+  $("seed").addEventListener("change", e => { setSeed(e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  for (const id of ["walk", "chance", "pick", "border", "made", "range", "len"]) $(id).addEventListener("input", e => { state[id] = Math.round(parseFloat(e.target.value)); update(); });
+  // The end of the slider means "the whole walk", whatever its length, so another tunnel is shown whole as well.
+  $("at").addEventListener("input", e => { const v = Math.round(parseFloat(e.target.value)); state.at = v >= Number(e.target.max) ? 0 : v; update(); });
+  $("order").addEventListener("click", () => { state.order = (state.order + 1) % 100; update(); });
+  for (const id of ["late", "turns"]) $(id).addEventListener("change", e => { state[id] = e.target.value === "1" ? 1 : 0; update(); });
+  for (const id of ["miss", "inside"]) $(id).addEventListener("change", e => { state[id] = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this wood"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
