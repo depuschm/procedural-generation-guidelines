@@ -44,6 +44,12 @@ A few words that this page uses: *bullet hell*, or *danmaku* in Japanese ("bulle
 - `7` **By search.** Talakat breeds scripts, and a simulated player tries to survive each one. Results are kept in a map with three axes (how much input the simulated player needs, how close the bullets come to it, and how much of the screen they fill), so that the search finds many kinds of levels and not one best level ([Khalifa et al.](https://arxiv.org/abs/1806.04718)).
 - `6` **By learning.** Keiki trains networks on 34 patterns that its first author wrote, mostly after Touhou. Its authors find that patterns made by search "often look non-realistic" ([Wang, Liu and Yannakakis](https://arxiv.org/abs/2107.02991)).
 
+<div class="demo" data-demo="ask-the-dodger" data-step="3" data-steps="2-10" markdown>
+
+[Interactive demo: ask a dodger how hard a pattern is, steps 2 to 10](../../demos/ask-the-dodger.html#step=3&steps=2-10)
+
+</div>
+
 A small game shows what can go wrong with chance alone. Dead Petals, made for a game jam on procedural generation, makes 12 enemies for each run, one harder than the last. The difficulty of an enemy raises the limits between which its speed, spread and bullet size are drawn, and lets its tree of patterns grow deeper. Because each property is drawn by itself, an enemy can get the highest value in all of them; its developer would now give each enemy a set number of points to share out ([bandaloo, on the game's page](https://bandaloo.itch.io/dead-petals)).
 
 A game can also generate everything around the fights and leave the fights to people. Monolith shuffles hand-made rooms, so that "no unbeatable rooms can fall out of the algorithms" ([Miller, in Game Developer](https://www.gamedeveloper.com/design/mixing-bullet-hell-shmup-with-roguelike-in-team-d-13-s-i-monolith-i-)).
@@ -88,7 +94,7 @@ A game can also generate everything around the fights and leave the fights to pe
 
 ## How to check
 
-- `7` [A simulated player with limited skill](https://arxiv.org/abs/1806.04718): Talakat's A* player has two handicaps, repeated actions for slow hands and less thinking time for poor planning. If it survives with both turned up, the level is easy; if only the best setting survives, it's hard. Checks `BUL-3` and `BUL-6`.
+- `7` [A simulated player with limited skill](https://arxiv.org/abs/1806.04718): Talakat's A* player has two handicaps, repeated actions for slow hands and less thinking time for poor planning. A level that it survives even with both turned up is probably easy, and one that only the best setting survives is probably hard. That reading is this page's own: the paper reports no test with people. Checks `BUL-3` and `BUL-6`.
 - `6` [Three measures of a pattern](https://arxiv.org/abs/2107.02991): Keiki compares generated patterns with hand-made ones by how fast they fire, by the size and speed of all bullets together, and by the share of the screen that they cover. The authors warn that these don't say whether a pattern is good. Checks `BUL-6`.
 - `4` [A crowd of simple simulated players](https://aba.hatenablog.com/entry/20081115/p1): in a test of 2008, Kenta Cho let 250 very simple players loose on each generated pattern, and guessed that about ten survivors mean the right difficulty. Later they graded patterns by the [number alive after four seconds](https://aba.hatenablog.com/entry/20081123/p1), and expected to throw both ends of the scale away. Checks `BUL-3` and `BUL-6`.
 
