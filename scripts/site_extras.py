@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "kerbal-space-program": "lucide/space",
     "minecraft-dungeons": "lucide/package-open",
     "moon-hunters": "lucide/stars",
     "downwell": "lucide/arrow-big-down",

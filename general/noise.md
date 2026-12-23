@@ -178,6 +178,7 @@ Noise doesn't have to be a height. In a flow field, a grid of angles laid over a
 | [The Sapling](../examples/the-sapling/README.md) | Noise that weakens towards the edges along a smoothstep curve, so that the map folds into a sphere; a second noise places the mountains and a third shapes them (Developer; video of 2022) | [Stoop, video of 2022](https://www.youtube.com/watch?v=s3iQw2WYvwE) |
 | [Material Maker](../examples/material-maker/README.md) | Value noise with a grid that wraps at the edge of the texture, and a warp that uses the slope of the noise to move the place where bricks are read (Developer: source code, 1.8, December 2026) | [perlin.mmg](https://github.com/RodZill4/material-maker/blob/8ab66fa760e241a125cfcacf54a204778d349f51/addons/material_maker/nodes/perlin.mmg) |
 | [Hedgewars](../examples/hedgewars/README.md) | The Perlin maps add a bonus towards the bottom, compare with a limit, and for tunnels keep only land that touches the bottom row (Developer: source code) | [uLandGenPerlin.pas](https://github.com/hedgewars/hw/blob/078e15ae38d3c05438205c19cd56102ede5a0856/hedgewars/uLandGenPerlin.pas) |
+| [Kerbal Space Program](../examples/kerbal-space-program/README.md) | Simplex noise in a chain with a lower limit, ridges and colour by height, asked for a direction from the planet's centre (Developer, 2013) | [Falanghe and Geelan, 2013](https://www.youtube.com/watch?v=mXTxQko-JH0) |
 
 ## Tutorials and further reading
 
