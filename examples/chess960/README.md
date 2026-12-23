@@ -95,10 +95,10 @@ Both sides start with the same pieces on the same files. White still has the fir
 
 The averages agree. The extremes don't, although the first two rows come from the same author, engine and depth. Barthelemy's version 3 looks at how far such a ranking can be trusted:
 
-- `6` The highest scores depend on how far the engine searches. At depth 10 the top position has +5.89, and none of the top three is still in the top three at depth 20 or beyond. Position 333, the highest at depth 30, falls to about +0.5 at depth 40. The mean and the shape of the distribution stay ([Barthelemy, version 3](https://arxiv.org/abs/2512.14319)).
-- `6` Ordinary chess is nothing special on this scale: at depth 30, its +0.28 is at the 37th percentile of the 960 ([Barthelemy, version 3](https://arxiv.org/abs/2512.14319)).
-- `6` A fair score doesn't mean that both sides have equally hard choices. A second measure, made at depth 15, compares how hard it is for each side to tell its best move from its second best over its first ten moves. The difference between the sides has almost no relation to the score (correlation about 0.15) ([Barthelemy, version 3](https://arxiv.org/abs/2512.14319)).
-- `6` All this is about one engine, not about people. The paper's goal is "not to model human perception or practical playing strength" ([Barthelemy, version 3](https://arxiv.org/abs/2512.14319)).
+- The highest scores depend on how far the engine searches. At depth 10 the top position has +5.89, and none of the top three is still in the top three at depth 20 or beyond. Position 333, the highest at depth 30, falls to about +0.5 at depth 40. The mean and the shape of the distribution stay ([Barthelemy, version 3](https://arxiv.org/abs/2512.14319)).
+- Ordinary chess is nothing special on this scale: at depth 30, its +0.28 is at the 37th percentile of the 960 ([Barthelemy, version 3](https://arxiv.org/abs/2512.14319)).
+- A fair score doesn't mean that both sides have equally hard choices. A second measure, made at depth 15, compares how hard it is for each side to tell its best move from its second best over its first ten moves. The difference between the sides has almost no relation to the score (correlation about 0.15) ([Barthelemy, version 3](https://arxiv.org/abs/2512.14319)).
+- All this is about one engine, not about people. The paper's goal is "not to model human perception or practical playing strength" ([Barthelemy, version 3](https://arxiv.org/abs/2512.14319)).
 
 ## Versions
 

@@ -110,7 +110,7 @@ The demo shows what [`BUL-14`](#BUL-14) does to a garden sprinkler that is desig
 
 ## Tools and libraries
 
-- `6` [Danmokou](https://github.com/Bagoum/danmokou): a free bullet hell engine for Unity with its own scripting language (MIT licence).
+- `6` [Danmokou](https://github.com/Bagoum/danmokou): a free bullet hell engine for Unity with its own scripting language (code under the MIT licence). See the [example page](../../examples/danmokou/README.md).
 - `5` [BulletML](https://www.asahi-net.or.jp/~cs8k-cyu/bulletml/index_e.html): Kenta Cho's own page: the language, its formal definitions and a demo program with source, all free software.
 - `5` [Talakat](https://raw.githubusercontent.com/wiki/amidos2006/Talakat/Scripting-Language.md): the research engine in TypeScript, with a page that explains every parameter of a spawner.
 - `4` [BulletUpHell](https://raw.githubusercontent.com/Dark-Peace/BulletUpHell/main/README.md): a plugin for bullet patterns in Godot.
@@ -126,6 +126,7 @@ The demo shows what [`BUL-14`](#BUL-14) does to a garden sprinkler that is desig
 | [Returnal](../../examples/returnal/README.md) | Patterns designed and tuned by people; in the Hyperion fight green, orange and blue bullets ask for a slow, medium and fast reaction, and each version had to be winnable without a hit (Developer, 2021) | [PlayStation Blog, 2021](https://blog.playstation.com/2021/05/28/returnal-the-making-of-that-unforgettable-hyperion-fight/) |
 | [Gunroar](../../examples/gunroar/README.md) (Kenta Cho, 2005) | Every gun is a short list of numbers. Its share of the difficulty is multiplied or divided for range, aim and limits, and then spent on longer bursts, bullets side by side and shorter pauses; the rest becomes speed through two square roots (Developer: source code, 0.15) | [Gunroar 0.15, turret.d](https://www.asahi-net.or.jp/~cs8k-cyu/windows/gr_e.html) |
 | [Taisei Project](../../examples/taisei-project/README.md) (since 2012) | Each attack is a small program of tasks that wait and go on, with four written values for the four difficulties. In one attack chance sets only where crystals appear and where the boss drifts, while the fans are aimed (Developer: source code, commit 820dee1) | [crystal_rain.c](https://github.com/taisei-project/taisei/blob/820dee1025fa8324af21b088b58e74bc760b0822/src/stages/stage1/spells/crystal_rain.c) |
+| [Danmokou](../../examples/danmokou/README.md) (Bagoum, engine, since 2020) | Attacks are scripts of nested repeaters whose paths are formulas of time, compiled when the script is loaded. Conditions tried on every bullet of a style let bullets change or fire others, and one factor scales numbers and waits to four difficulties (Developer: documentation and source code, 11.2.0) | [Tutorial 1](https://dmk.bagoum.com/docs/articles/t01.html), [Tutorial 2](https://dmk.bagoum.com/docs/articles/t02.html) |
 
 ## Tutorials and further reading
 

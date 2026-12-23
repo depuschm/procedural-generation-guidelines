@@ -150,6 +150,7 @@ Rules on causes and story sifting are in [quests, stories and histories](../ques
 | [Rain World](../../examples/rain-world/README.md) | Scavengers and lizards remember the player: like, fear and how well they know them, and a reputation with each region and community of creatures moves too (Developer, Wiki) | [Jakobsson, devlog, April 2016](https://candlesign.github.io/Rain-World-Devlog/Pages/081#1612), [Rain World Wiki, Behavior](https://rainworld.miraheze.org/wiki/Behavior) |
 | [Ultima Online](../../examples/ultima-online/README.md) | Books that players wrote joined the pool of books that can appear anywhere in the world (Developer) | [Koster, Ultima Online's influence](https://www.raphkoster.com/2017/09/28/ultima-onlines-influence/) |
 | [Taisei Project](../../examples/taisei-project/README.md) | A replay holds the seed, the player's starting state and the input of each stage, and formats since version 1.1 can still be read (Developer: source code, commit 820dee1) | [replay/struct.h](https://github.com/taisei-project/taisei/blob/820dee1025fa8324af21b088b58e74bc760b0822/src/replay/struct.h) |
+| [Danmokou](../../examples/danmokou/README.md) | A replay holds the seed, the settings of the run, three options of the player, and the input of every step at 120 steps a second (Developer: source code, 11.2.0) | [Replayer.cs](https://github.com/Bagoum/danmokou/blob/cd21229fbce6deddfad360497ead6263c04ba6cf/Assets/Danmokou/Plugins/Danmokou/Danmaku/Services/Replayer.cs) |
 
 ## Tutorials and further reading
 

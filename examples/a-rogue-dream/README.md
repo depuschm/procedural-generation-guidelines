@@ -96,11 +96,11 @@ The demo runs the same steps in an invented town where people wonder about sofas
 
 These are plans from the paper of 2014. No source found says that any was carried out.
 
-- `7` Tell kinds of words apart, with a program that marks verbs, nouns and adjectives, and turn plurals back into singulars for the game's messages ([Cook and Colton, 2014](https://cdn.aaai.org/ojs/12745/12745-52-16262-1-2-20201228.pdf)).
-- `7` Choose answers that other generators can build on, instead of drawing them at random ([Cook and Colton, 2014](https://cdn.aaai.org/ojs/12745/12745-52-16262-1-2-20201228.pdf)).
-- `7` Show the word through a metaphor: a soldier who kills civilians could become a wolf that kills sheep. Veale's tool Metaphor Magnet and the knowledge base ConceptNet would supply the links ([Cook and Colton, 2014](https://cdn.aaai.org/ojs/12745/12745-52-16262-1-2-20201228.pdf)).
-- `7` Make the word a move in the game. A child in front of a wall of schools could become somebody who gets past schools, perhaps a teacher ([Cook and Colton, 2014](https://cdn.aaai.org/ojs/12745/12745-52-16262-1-2-20201228.pdf)).
-- `7` Turn the generator into a helper that suggests enemies and abilities to a person who designs a game ([Cook and Colton, 2014](https://cdn.aaai.org/ojs/12745/12745-52-16262-1-2-20201228.pdf)).
+- Tell kinds of words apart, with a program that marks verbs, nouns and adjectives, and turn plurals back into singulars for the game's messages ([Cook and Colton, 2014](https://cdn.aaai.org/ojs/12745/12745-52-16262-1-2-20201228.pdf)).
+- Choose answers that other generators can build on, instead of drawing them at random ([Cook and Colton, 2014](https://cdn.aaai.org/ojs/12745/12745-52-16262-1-2-20201228.pdf)).
+- Show the word through a metaphor: a soldier who kills civilians could become a wolf that kills sheep. Veale's tool Metaphor Magnet and the knowledge base ConceptNet would supply the links ([Cook and Colton, 2014](https://cdn.aaai.org/ojs/12745/12745-52-16262-1-2-20201228.pdf)).
+- Make the word a move in the game. A child in front of a wall of schools could become somebody who gets past schools, perhaps a teacher ([Cook and Colton, 2014](https://cdn.aaai.org/ojs/12745/12745-52-16262-1-2-20201228.pdf)).
+- Turn the generator into a helper that suggests enemies and abilities to a person who designs a game ([Cook and Colton, 2014](https://cdn.aaai.org/ojs/12745/12745-52-16262-1-2-20201228.pdf)).
 
 ## Lessons
 

@@ -112,10 +112,10 @@ At first, a designer who wanted to see a new parcel in the game loaded a suitabl
 
 ### What it cost
 
-- `8` **Light.** Enemy Unknown stored finished light in its maps. With movable pieces this was no longer possible. Light computed during play looked slightly worse and took more computing time, which Hess finds a fair price for any map at any time of day ([Hess, GDC 2018](https://www.youtube.com/watch?v=5jrq5rDI4dk)).
-- `8` **Cinematics.** The view and the background of a scene change every time. There was also no way to save a generated map as a fixed one, so the artists often didn't know how much space they had ([Hess, GDC 2018](https://www.youtube.com/watch?v=5jrq5rDI4dk)).
-- `8` **Stories told by the scenery.** Small pieces have little room for them. Hess blames the size of the pieces for this, not generation as such ([Hess, GDC 2018](https://www.youtube.com/watch?v=5jrq5rDI4dk)).
-- `8` **The artists' control.** Nearly all environment artists preferred fixed maps, because they had less say in how a view would look. Hess warns that a studio led more by its artists may not accept this ([Hess, GDC 2018](https://www.youtube.com/watch?v=5jrq5rDI4dk)).
+- **Light.** Enemy Unknown stored finished light in its maps. With movable pieces this was no longer possible. Light computed during play looked slightly worse and took more computing time, which Hess finds a fair price for any map at any time of day ([Hess, GDC 2018](https://www.youtube.com/watch?v=5jrq5rDI4dk)).
+- **Cinematics.** The view and the background of a scene change every time. There was also no way to save a generated map as a fixed one, so the artists often didn't know how much space they had ([Hess, GDC 2018](https://www.youtube.com/watch?v=5jrq5rDI4dk)).
+- **Stories told by the scenery.** Small pieces have little room for them. Hess blames the size of the pieces for this, not generation as such ([Hess, GDC 2018](https://www.youtube.com/watch?v=5jrq5rDI4dk)).
+- **The artists' control.** Nearly all environment artists preferred fixed maps, because they had less say in how a view would look. Hess warns that a studio led more by its artists may not accept this ([Hess, GDC 2018](https://www.youtube.com/watch?v=5jrq5rDI4dk)).
 
 Hess's own conclusion is a scale. Many small pieces give the most variety but can lack soul. Fewer, larger ones tell more and repeat sooner. Another time, Hess would be "more careful with what I was willing to leave to chance" ([Hess, GDC 2018](https://www.youtube.com/watch?v=5jrq5rDI4dk)).
 

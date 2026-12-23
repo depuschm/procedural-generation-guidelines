@@ -122,6 +122,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "danmokou": "lucide/sigma",
     "azgaars-fantasy-map-generator": "lucide/atom",
     "taisei-project": "lucide/asterisk",
     "abundant-music": "lucide/list-music",

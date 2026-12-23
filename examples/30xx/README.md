@@ -64,11 +64,11 @@ The demo below tries out steps 3, 5, 6, 11 and 12 on a mail route over rope brid
 
 The sources leave a good deal open:
 
-- `7` How many chunks a short, medium or long level has, and how likely each rating is at each level number. The notes for 0.43 give one example with four main chunks and one mix, that of level 6 ([notes for 0.43](https://steamcommunity.com/games/1029210/announcements/detail/3273577972909480951)).
-- `7` Whether the lengths and the planned difficulties of 0.43 still hold. The post expected to change the lengths again, above all with 1.0. No later note was found that says so, or that ends the experiment ([notes for 0.43](https://steamcommunity.com/games/1029210/announcements/detail/3273577972909480951)).
-- `7` How likely an enemy is to be raised, how much a raised neighbour lowers that chance, and how near "near" is ([notes for 0.40](https://steamcommunity.com/games/1029210/announcements/detail/3390665855704119632)).
-- `6` How 20XX tells that two chunks are similar, and whether 30XX has the same check or keeps its Gammas out of chunks with a lot of platforming ([20XX notes for 0.967b](https://steamcommunity.com/games/322110/announcements/detail/541952653228269472), [20XX notes for 0.971b](https://steamcommunity.com/games/322110/announcements/detail/514936124356142928)).
-- `6` Whether the game checks that a level can be finished. No note describes such a test. For players' chunks, a player writes that the maker has to complete a chunk before it can be uploaded (Observed: a forum post; [notes for 0.17.0](https://steamcommunity.com/games/1029210/announcements/detail/3011193830023056655), [Steam forum, Community Chunks, 2021](https://steamcommunity.com/app/1029210/discussions/0/3093383255714895511/)).
+- How many chunks a short, medium or long level has, and how likely each rating is at each level number. The notes for 0.43 give one example with four main chunks and one mix, that of level 6 ([notes for 0.43](https://steamcommunity.com/games/1029210/announcements/detail/3273577972909480951)).
+- Whether the lengths and the planned difficulties of 0.43 still hold. The post expected to change the lengths again, above all with 1.0. No later note was found that says so, or that ends the experiment ([notes for 0.43](https://steamcommunity.com/games/1029210/announcements/detail/3273577972909480951)).
+- How likely an enemy is to be raised, how much a raised neighbour lowers that chance, and how near "near" is ([notes for 0.40](https://steamcommunity.com/games/1029210/announcements/detail/3390665855704119632)).
+- How 20XX tells that two chunks are similar, and whether 30XX has the same check or keeps its Gammas out of chunks with a lot of platforming ([20XX notes for 0.967b](https://steamcommunity.com/games/322110/announcements/detail/541952653228269472), [20XX notes for 0.971b](https://steamcommunity.com/games/322110/announcements/detail/514936124356142928)).
+- Whether the game checks that a level can be finished. No note describes such a test. For players' chunks, a player writes that the maker has to complete a chunk before it can be uploaded (Observed: a forum post; [notes for 0.17.0](https://steamcommunity.com/games/1029210/announcements/detail/3011193830023056655), [Steam forum, Community Chunks, 2021](https://steamcommunity.com/app/1029210/discussions/0/3093383255714895511/)).
 
 ## Family
 

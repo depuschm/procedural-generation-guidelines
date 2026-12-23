@@ -253,6 +253,15 @@ def render_item(lines, item, section, path, prefix, ctx):
     kind = "rule" if section == RULES_SECTION else ("reference" if links else None)
     relative = path.relative_to(ROOT).as_posix()
     where = f"{relative}:{item.start + 1}"
+    # On example pages an entry for a source starts with its link. Any other list item is a statement
+    # with its source behind it: it has no score, and its list keeps the order in which it was written.
+    if kind == "reference" and relative.split("/")[0] in DESCRIPTIVE_DIRS and not rest_text.startswith("["):
+        kind = None
+        if current_score is not None:
+            if ctx.fix:
+                first = first[: match.start(2)] + split_prefixes(match.group(2))[2]
+            else:
+                ctx.problems.append(f"{where}: a statement on an example page has no score, remove `{current_score}` (run rank.py fix)")
     score = None
     if kind:
         ctx.ranked_items += 1

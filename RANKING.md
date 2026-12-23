@@ -56,6 +56,8 @@ Example pages ([`examples/`](examples/README.md)) describe how real games genera
 | Analysis | A third party's study of the code, files or behaviour | 4–7 |
 | Observed | Seen in play, without a primary source | Say so in the text. Never the only support for a claim about how the code works |
 
+Only the entries for sources have a score there, and they start with the link. A statement in a list or a table names its source, but has no score of its own.
+
 ## Scoring key rules
 
 Judge each rule on four criteria:
