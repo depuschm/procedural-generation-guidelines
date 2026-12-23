@@ -123,6 +123,14 @@ The eleventh demo walks through a town of its own in which every place plays a v
 
 </div>
 
+**Loops of different lengths.** A few short loops can make a long piece if no two have the same length, because their sounds then drift against each other. Eno described such a piece with three notes ([Eno, 1996](https://inmotionmagazine.com/eno1.html)). Bainter worked out that it would take almost 27 days to repeat ([Bainter, 2019](https://medium.com/@alexbainter/introduction-to-generative-music-91e00e4dba11)). Parviainen rebuilt a piece of this kind, from Eno's *Music for Airports*, for the browser and calls the lengths much more important than where in its loop each sound starts ([Parviainen, 2016](https://teropa.info/blog/2016/07/28/javascript-systems-music.html); [`AUDIO-42`](#AUDIO-42)). In the demo, five bells ring at lengths that you can change, and a table shows which two meet too soon.
+
+<div class="demo" data-demo="loops-that-drift" data-step="5" data-steps="2-7" markdown>
+
+[Interactive demo: loops that drift apart and meet again, steps 2 to 7](../../demos/loops-that-drift.html#step=5&steps=2-7)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |

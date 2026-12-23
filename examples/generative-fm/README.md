@@ -67,7 +67,13 @@ Some results that the table leaves out:
 
 ### Two sums, checked
 
-**Three loops and 27 days.** Eno described a piece with notes that repeat every 23 1/2, 25 7/8 and 29 15/16 seconds "or something like that", and said that such cycles "are not likely to come back into sync again" ([Eno, 1996](https://inmotionmagazine.com/eno1.html)). Bainter answers that they would, but that such a system "would not repeat itself for almost 27 days" ([Bainter, Introduction, 2019](https://medium.com/@alexbainter/introduction-to-generative-music-91e00e4dba11)). A script for this page agrees. In sixteenths of a second the loops are 376, 414 and 479 long. Their least common multiple is 2,330,095.5 seconds, or 26.97 days. Two of the three meet much sooner, after 1.4, 3.1 or 3.4 hours. The fractions matter: with 24, 26 and 30 seconds, all three would meet every 26 minutes.
+**Three loops and 27 days.** Eno described a piece with notes that repeat every 23 1/2, 25 7/8 and 29 15/16 seconds "or something like that", and said that such cycles "are not likely to come back into sync again" ([Eno, 1996](https://inmotionmagazine.com/eno1.html)). Bainter answers that they would, but that such a system "would not repeat itself for almost 27 days" ([Bainter, Introduction, 2019](https://medium.com/@alexbainter/introduction-to-generative-music-91e00e4dba11)). A script for this page agrees. In sixteenths of a second the loops are 376, 414 and 479 long. Their least common multiple is 2,330,095.5 seconds, or 26.97 days. Two of the three meet much sooner, after 1.4, 3.1 or 3.4 hours. The fractions matter: with 24, 26 and 30 seconds, all three would meet every 26 minutes. "Meet" is meant to the fraction, though. All three are within a second of one another again after 25 minutes and 27 seconds, and within half a second after 7 hours and 28 minutes (this page's calculation). The demo shows both kinds of meeting with bell windmills of its own.
+
+<div class="demo" data-demo="loops-that-drift" data-step="6" data-steps="3-9" markdown>
+
+[Interactive demo: loops that drift apart and meet again, steps 3 to 9](../../demos/loops-that-drift.html#step=6&steps=3-9)
+
+</div>
 
 **Four million phrases.** Bainter writes that the piece of step 8 can make "over four million unique phrases", enough for "over 451 days" ([Bainter, Generating More, 2018](https://medium.com/@alexbainter/generating-more-of-my-favorite-aphex-twin-track-cde9b7ecda3a)). A script that rebuilt the chain from the program's data file agrees: 4,147,200 different walks of 9.4 seconds each, or 451.8 days. They come from very little. The chain has 90 entries, and only 16 of them have more than one follower ([aisatsana, piece.js](https://github.com/generativefm/generators/blob/9dac7733301401ba0dbb8e6103ea45cfa312038a/packages/piece-aisatsana/src/piece.js)). The sum counts possible phrases. Nothing stops the program from playing one of them twice.
 
