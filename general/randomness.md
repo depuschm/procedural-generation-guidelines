@@ -89,7 +89,6 @@ A bag is one answer among several. Tetris has used many ways of choosing one of 
 
 </div>
 
-
 A single random number can also feed several choices at once if it is cut into parts. [Identicons](../examples/identicons/README.md) make a whole picture from one 32-bit number: some bits pick a shape, others a turn or a colour. A wrong position in the code is easy to miss, because every picture still looks fine. In one version of Park's program, one bit sets both a turn and a colour, and another bit does nothing ([NineBlockIdenticonRenderer2.java](https://github.com/donpark/identicon/blob/b8988b342678106d0582b9fb70f2b52c227da277/src/com/docuverse/identicon/NineBlockIdenticonRenderer2.java); [`SEED-36`](#SEED-36)). To find such a slip, flip every bit once and look at what changes.
 
 <div class="demo" data-demo="a-crest-from-a-number" data-step="5" data-steps="1-6" markdown>
@@ -97,7 +96,6 @@ A single random number can also feed several choices at once if it is cut into p
 [Interactive demo: a crest from a number, steps 1 to 6](../demos/a-crest-from-a-number.html#step=5&steps=1-6)
 
 </div>
-
 
 The code of Star Control II shows what a slip in the generator and unfair draws look like in a finished game. Its generator has Park and Miller's constants but an unsigned state, so about one draw in 90 comes out 2 higher than their method gives, and the sequences part for good. Its number of planets is a draw modulo 10, drawn again on 0, and its planet types are a byte modulo the number of types, which favours the first types in the list ([random2.c](https://sourceforge.net/p/sc2/uqm/ci/3ec5f474b366d7ecc72bec6dfe23367520a1918d/tree/sc2/src/libs/math/random2.c?format=raw), [orbits.c](https://sourceforge.net/p/sc2/uqm/ci/3ec5f474b366d7ecc72bec6dfe23367520a1918d/tree/sc2/src/uqm/planets/orbits.c?format=raw)).
 
@@ -112,6 +110,14 @@ Space Engineers shows what one stream per place costs. Each cell of its asteroid
 <div class="demo" data-demo="recipe-asteroids" data-step="3" data-steps="1-3" markdown>
 
 [Interactive demo: asteroids kept as a recipe, one stream per cell, steps 1 to 3](../demos/recipe-asteroids.html#step=3&steps=1-3)
+
+</div>
+
+A place in a list is not a stable key either, because it changes for everybody after the one who leaves. A name is, and with a hash of it each thing finds its place without the others ([`SEED-5`](#SEED-5)). That ends where only one thing fits in each place, because then somebody has to yield. The demo compares three ways to settle this. One comes from the question which server on a network should keep which object: every pair of server and object gets a score from a hash, and the highest score wins. If a server fails, only its own objects move ([Thaler and Ravishankar, 1996](https://www.eecs.umich.edu/techreports/cse/96/CSE-TR-316-96.pdf)). In the demo's garden each plot has room for only one gardener, so a few others move all the same, and more of them the fuller the garden is:
+
+<div class="demo" data-demo="everybody-keeps-their-garden-plot" data-step="8" data-steps="7-10" markdown>
+
+[Interactive demo: Everybody keeps their garden plot, steps 7 to 10](../demos/everybody-keeps-their-garden-plot.html#step=8&steps=7-10)
 
 </div>
 

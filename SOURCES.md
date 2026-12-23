@@ -48,7 +48,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3276 sources.
+3277 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1130,6 +1130,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [testmodule.js](https://github.com/pernyblom/pernyblom.github.io/blob/4c7bda3cd3457bed7a781f2fe879ddf97651f4e9/abundant-music/js/testmodule.js) | [examples/abundant-music](examples/abundant-music/README.md), [general/constraint-solving](general/constraint-solving.md), [general/grammars](general/grammars.md), [general/randomness](general/randomness.md), [general/taxonomy](general/taxonomy.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-23 |
 | 7 | [TextWorld at commit 2e28905, chaining.py (source code)](https://github.com/microsoft/TextWorld/blob/2e28905245d3ece9a891b5a23b893ed1634b5b33/textworld/generator/chaining.py) | [examples/textworld](examples/textworld/README.md), [general/search-based](general/search-based.md), [specific/quests](specific/quests/README.md) | 2026-12-23 |
 | 7 | [TextWorld at commit 2e28905, generator/__init__.py (source code)](https://github.com/microsoft/TextWorld/blob/2e28905245d3ece9a891b5a23b893ed1634b5b33/textworld/generator/__init__.py) | [examples/textworld](examples/textworld/README.md) | 2026-12-23 |
+| 7 | [Thaler and Ravishankar, A Name-Based Mapping Scheme for Rendezvous (University of Michigan, 1996)](https://www.eecs.umich.edu/techreports/cse/96/CSE-TR-316-96.pdf) | [general/randomness](general/randomness.md) | 2026-12-23 |
 | 7 | [Thang, How System Era Softworks leveraged UE4 to create Astroneer's wonderful universe (Unreal Engine, 12 June 2019)](https://www.unrealengine.com/spotlights/how-system-era-softworks-leveraged-ue4-to-create-astroneer-s-wonderful-universe) | [examples/astroneer](examples/astroneer/README.md), [general/density-functions](general/density-functions.md), [specific/terrain](specific/terrain/README.md) | 2026-12-23 |
 | 7 | [The Arreat Summit (Blizzard), Diablo II: Lord of Destruction, Magic Items](https://classic.battle.net/diablo2exp/items/magic.shtml) | [examples/diablo](examples/diablo/README.md), [examples/path-of-exile](examples/path-of-exile/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
 | 7 | [The Binding of Isaac: Rebirth Wiki, Level Generation](https://bindingofisaacrebirth.wiki.gg/wiki/Level_Generation) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |

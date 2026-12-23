@@ -9695,6 +9695,7 @@ These sites answer scripted requests with a bot check, so CI's link checks skip 
 | https://www.escapistmagazine.com/team-meat-discusses-cat-identities-in-mew-genics/ | curl on 2026-12-23: HTTP 200, no redirect; text read | cats like furniture | examples/mewgenics/README.md |
 | https://steamcommunity.com/games/686060/announcements/detail/526494450238621614 | curl on 2026-12-23: HTTP 200, no redirect; title of the post: "Patch Notes (1.0.20695)" | order of placing | examples/mewgenics/README.md |
 | https://steamcommunity.com/games/686060/announcements/detail/528750051218948151 | curl on 2026-12-23: HTTP 200, no redirect; title of the post: "Mewgenics Patch 1.0.20941" | misspelt rarity, family tables | examples/mewgenics/README.md |
+| https://www.eecs.umich.edu/techreports/cse/96/CSE-TR-316-96.pdf | curl on 2026-12-23: HTTP 200, no redirect; pages 1 to 16 read as pictures; an object goes to the server with the highest weight, and only the objects of a server that fails move | the highest score decides who gets a place | general/randomness.md |
 
 ## Only partly checked
 
