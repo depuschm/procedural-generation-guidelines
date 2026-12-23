@@ -122,6 +122,8 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "facegen": "lucide/smile",
+    "gunroar": "lucide/ship-wheel",
     "evolved-virtual-creatures": "lucide/bug-play",
     "star-ruler-2": "lucide/sun-dim",
     "obstacle-tower": "lucide/key-square",

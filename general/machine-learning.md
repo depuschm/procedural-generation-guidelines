@@ -187,6 +187,7 @@ The words don't have to be written by people. For [MarioGPT](../examples/mario-g
 | [Infinigen](../examples/infinigen/README.md) | The other way round: rules make the pictures and vision programs learn from them. Trained on 30,000 pairs of nature scenes, a depth program did best of eight on a plant, but not on rooms (Developer, 2023) | [Raistrick et al., 2023](https://arxiv.org/abs/2306.09310) |
 | [ProcTHOR](../examples/procthor/README.md) | Rules make furnished houses, and agents learn in them to find and move things. With 10 to 10,000 training houses, success rose at every step in two of four test sets and dipped at 1,000 in the other two (Developer: paper, 2022) | [Deitke et al., 2022](https://arxiv.org/abs/2206.06994) |
 | [Obstacle Tower](../examples/obstacle-tower/README.md) | The other way round: rules make the floors and learning agents climb them. After training on 100 towers, two standard methods solved 0.8 and 3.4 floors of new towers, and 0.6 and 0.8 with a new look as well (Developer: paper, version 1.0) | [Juliani et al., 2019](https://arxiv.org/abs/1902.01378) |
+| [FaceGen](../examples/facegen/README.md) | Principal component analysis of 273 face scans gives an average and 130 independent modes; new faces are drawn from the learned distribution (Developer: documentation, SDK 3) | [SDK manual, In Depth](https://facegen.com/dl/sdk/doc/manual/indepth.html), [FaceGen FAQ](https://facegen.com/faq.htm) |
 
 ## Tutorials and further reading
 

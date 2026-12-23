@@ -47,7 +47,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-2481 sources.
+2491 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -67,6 +67,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Beyer, Implementation of a method for hydraulic erosion (bachelor's thesis, TU Munich, 2015, author's copy)](https://ardordeosis.github.io/implementation-of-a-method-for-hydraulic-erosion/thesis-beyer.pdf) | [general/simulation](general/simulation.md) | 2026-11-28 |
 | 8 | [Bjørn Arve Lagim, The Music of Anarchy Online: Creating Music for MMOGs (Gamasutra, 2002)](https://www.gamedeveloper.com/audio/the-music-of-i-anarchy-online-i-creating-music-for-mmogs) | [examples/anarchy-online](examples/anarchy-online/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-19 |
 | 8 | [Blackman and Vigna, xoshiro / xoroshiro generators and the PRNG shootout](https://prng.di.unimi.it/) | [general/randomness](general/randomness.md) | 2026-11-28 |
+| 8 | [Blanz and Vetter, A Morphable Model for the Synthesis of 3D Faces (SIGGRAPH 1999, PDF)](https://mi.informatik.uni-siegen.de/projects_data/morphmod2.pdf) | [examples/facegen](examples/facegen/README.md) | 2026-12-23 |
 | 8 | [Blumberg et al., Integrated Learning for Interactive Synthetic Characters (SIGGRAPH 2002)](https://characters.media.mit.edu/Papers/siggraph2002.pdf) | [specific/behaviour](specific/behaviour/README.md) | 2026-12-22 |
 | 8 | [Bob Nystrom, Rooms and Mazes: A Procedural Dungeon Generator](https://journal.stuffwithstuff.com/2014/12/21/rooms-and-mazes/) | [general/agents](general/agents.md), [general/showcase](general/showcase.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-04 |
 | 8 | [Booth, GDC 2009](https://steamcdn-a.akamaihd.net/apps/valve/2009/GDC2009_ReplayableCooperativeGameDesign_Left4Dead.pdf) | [examples/left-4-dead](examples/left-4-dead/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-02 |
@@ -367,6 +368,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Cheong, Jhala, Bae and Young, Automatically Generating Summary Visualizations from Game Logs (AIIDE 2008)](https://cdn.aaai.org/ojs/18692/18692-52-22301-1-10-20210927.pdf) | [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
 | 7 | [Cho, BulletML Reference, ver. 0.21](https://www.asahi-net.or.jp/~cs8k-cyu/bulletml/bulletml_ref_e.html) | [examples/rrootage](examples/rrootage/README.md), [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-12-22 |
 | 7 | [Cho, Bulletsmorph ver. 0.1 (Japanese page)](https://www.asahi-net.or.jp/~cs8k-cyu/bulletml/bulletsmorph/index.html) | [examples/rrootage](examples/rrootage/README.md) | 2026-12-22 |
+| 7 | [Cho, Gunroar 0.15 (official page and source code, 2006)](https://www.asahi-net.or.jp/~cs8k-cyu/windows/gr_e.html) | [examples/gunroar](examples/gunroar/README.md), [general/randomness](general/randomness.md), [specific/bullet-patterns](specific/bullet-patterns/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-23 |
+| 7 | [Cho, Gunroar 0.15, source code (gr0_15.zip)](https://abagames.sakura.ne.jp/windows/gr0_15.zip) | [examples/gunroar](examples/gunroar/README.md) | 2026-12-23 |
 | 7 | [Cho, rRootage 0.24, boss.cc (source code, 2003; state of October 2021)](https://github.com/abagames/rrootage/blob/1a4e316f0791b16492597f502426352bcacd1f89/src/boss.cc) | [examples/rrootage](examples/rrootage/README.md), [examples/talakat](examples/talakat/README.md), [specific/bullet-patterns](specific/bullet-patterns/README.md), [specific/meshes](specific/meshes/README.md) | 2026-12-22 |
 | 7 | [Choy et al., Rigblocks: Player-Deformable Objects (SIGGRAPH 2007 sketch)](https://www.cs.cmu.edu/~ajw/s2007/0248-Rigblocks.pdf) | [examples/spore](examples/spore/README.md), [general/taxonomy](general/taxonomy.md), [specific/meshes](specific/meshes/README.md) | 2026-11-29 |
 | 7 | [Chris McEntee, Rational Design: The Core of Rayman Origins (Game Developer, 2012)](https://www.gamedeveloper.com/design/rational-design-the-core-of-i-rayman-origins-i-) | [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-22 |
@@ -455,6 +458,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [EXOR Studios, Designing Map Tiles for the Caverns Biome (Steam, 24 March 2023)](https://steamcommunity.com/games/780310/announcements/detail/3695806473537025152) | [examples/the-riftbreaker](examples/the-riftbreaker/README.md), [specific/caves](specific/caves/README.md) | 2026-12-23 |
 | 7 | [EXOR Studios, Introducing Prop Sets (Steam, 5 April 2024)](https://steamcommunity.com/games/780310/announcements/detail/4177725694929823738) | [examples/the-riftbreaker](examples/the-riftbreaker/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-23 |
 | 7 | [Fabian Giesen, Debris: Opening the box (2012)](https://fgiesen.wordpress.com/2012/02/13/debris-opening-the-box/) | [examples/kkrieger](examples/kkrieger/README.md), [specific/textures](specific/textures/README.md) | 2026-11-29 |
+| 7 | [FaceGen SDK Manual: In Depth](https://facegen.com/dl/sdk/doc/manual/indepth.html) | [examples/facegen](examples/facegen/README.md), [general/machine-learning](general/machine-learning.md), [general/randomness](general/randomness.md), [specific/characters](specific/characters/README.md), [specific/meshes](specific/meshes/README.md) | 2026-12-23 |
 | 7 | [Facepunch, Devblog 184 (2 November 2017)](https://rust.facepunch.com/news/devblog-184) | [examples/rust](examples/rust/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-04 |
 | 7 | [Facepunch, Devblog 188 (30 November 2017)](https://rust.facepunch.com/news/devblog-188) | [examples/rust](examples/rust/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-12-04 |
 | 7 | [Facepunch, Devblog 59 (7 May 2015)](https://rust.facepunch.com/news/devblog-59) | [examples/rust](examples/rust/README.md), [general/noise](general/noise.md), [general/simulation](general/simulation.md), [specific/terrain](specific/terrain/README.md) | 2026-12-04 |
@@ -1291,6 +1295,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Creatures Wiki, Brain](https://creatures.wiki/Brain) | [examples/creatures](examples/creatures/README.md), [general/search-based](general/search-based.md) | 2026-12-04 |
 | 6 | [Creatures Wiki, Creatures](https://creatures.wiki/Creatures) | [examples/creatures](examples/creatures/README.md) | 2026-12-04 |
 | 6 | [Creatures Wiki, Genetics](https://creatures.wiki/Genetics) | [examples/creatures](examples/creatures/README.md) | 2026-12-04 |
+| 6 | [Crookes et al., How Well Do Computer-Generated Faces Tap Face Expertise? (PLOS ONE, 2015)](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0141353) | [examples/facegen](examples/facegen/README.md) | 2026-12-23 |
 | 6 | [Cubiomes Viewer](https://github.com/Cubitect/cubiomes-viewer) | [examples/minecraft](examples/minecraft/README.md) | 2026-11-28 |
 | 6 | [cuwo, open server implementation for Cube World (GitHub)](https://github.com/matpow2/cuwo) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 6 | [D3, d3-delaunay: Voronoi diagrams](https://d3js.org/d3-delaunay/voronoi) | [general/sampling](general/sampling.md) | 2026-11-28 |
@@ -1372,6 +1377,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Ebert et al., Texturing and Modeling: A Procedural Approach, 3rd edition (Elsevier)](https://shop.elsevier.com/books/texturing-and-modeling/ebert/978-1-55860-848-1) | [general/reading-list](general/reading-list.md) | 2026-11-28 |
 | 6 | [Ed Key, Proteus coming to PS3 and Vita in October with geographically-generated islands (PlayStation Blog, 2013)](https://blog.playstation.com/archive/2013/10/08/proteus-coming-to-ps3-and-vita-in-october-with-geographically-generated-islands/) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-05 |
 | 6 | [Edmund McMillen, Postmortem: McMillen and Himsl's The Binding of Isaac](https://www.gamedeveloper.com/business/postmortem-mcmillen-and-himsl-s-i-the-binding-of-isaac-i-) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md), [specific/items](specific/items/README.md) | 2026-11-28 |
+| 6 | [Egger et al., 3D Morphable Face Models: Past, Present and Future (arXiv, 2019)](https://arxiv.org/abs/1909.01815) | [examples/facegen](examples/facegen/README.md) | 2026-12-23 |
 | 6 | [Embark Studios, texture-synthesis (GitHub)](https://github.com/EmbarkStudios/texture-synthesis) | [general/randomness](general/randomness.md), [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 6 | [Embark Studios, The Evolution of ARC Raiders, episode 3: Building ARC Machines (YouTube, 2025)](https://www.youtube.com/watch?v=DRlhpzc7ImA) | [examples/arc-raiders](examples/arc-raiders/README.md) | 2026-12-22 |
 | 6 | [Emily Short, Bowls of Oatmeal and Text Generation](https://emshort.blog/2016/09/21/bowls-of-oatmeal-and-text-generation/) | [examples/voyageur](examples/voyageur/README.md), [general/showcase](general/showcase.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md), [specific/quests](specific/quests/README.md) | 2026-11-28 |
@@ -1423,6 +1429,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Fabian Giesen, Half-edge based mesh representations: theory (2012)](https://fgiesen.wordpress.com/2012/02/21/half-edge-based-mesh-representations-theory/) | [examples/kkrieger](examples/kkrieger/README.md), [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
 | 6 | [Fabian Giesen, How to generate cellular textures (2010)](https://fgiesen.wordpress.com/2010/03/28/how-to-generate-cellular-textures/) | [examples/kkrieger](examples/kkrieger/README.md), [general/noise](general/noise.md), [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 6 | [Fabian Giesen, Metaprogramming for madmen (2012)](https://fgiesen.wordpress.com/2012/04/08/metaprogramming-for-madmen/) | [examples/kkrieger](examples/kkrieger/README.md), [specific/textures](specific/textures/README.md) | 2026-11-29 |
+| 6 | [FaceGen SDK Manual: FAQ](https://facegen.com/dl/sdk/doc/manual/faq.html) | [examples/facegen](examples/facegen/README.md) | 2026-12-23 |
+| 6 | [FaceGen SDK Manual: Mesh Integration](https://facegen.com/dl/sdk/doc/manual/meshintegration.html) | [examples/facegen](examples/facegen/README.md), [specific/meshes](specific/meshes/README.md) | 2026-12-23 |
+| 6 | [FaceGen SDK Manual: Overview](https://facegen.com/dl/sdk/doc/manual/overview.html) | [examples/facegen](examples/facegen/README.md) | 2026-12-23 |
+| 6 | [FaceGenBaseLibrary, FgCmdBase.cpp (state of April 2025)](https://github.com/SingularInversions/FaceGenBaseLibrary/blob/d13ad459350274b4da31566513a663c85e3de311/source/LibFgBase/src/FgCmdBase.cpp) | [examples/facegen](examples/facegen/README.md) | 2026-12-23 |
 | 6 | [Facepunch, CCTV Update (5 March 2020)](https://rust.facepunch.com/news/cctv-update) | [examples/rust](examples/rust/README.md), [general/constraint-solving](general/constraint-solving.md), [specific/terrain](specific/terrain/README.md) | 2026-12-04 |
 | 6 | [Facepunch, Crafting Update (6 March 2025)](https://rust.facepunch.com/news/crafting-update) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
 | 6 | [Facepunch, Devblog 145 (26 January 2017)](https://rust.facepunch.com/news/devblog-145) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
@@ -2208,7 +2218,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Sebastian Krośkiewicz, Carrion bursts onto PS4 today (PlayStation Blog, 2021)](https://blog.playstation.com/2021/10/22/carrion-bursts-onto-ps4-today/) | [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-22 |
 | 6 | [Sebastian Lague, Coding Adventure: Procedural Moons and Planets (video)](https://www.youtube.com/watch?v=lctXaT9pxA0) | [general/showcase](general/showcase.md) | 2026-11-29 |
 | 6 | [Sebastian Lague, Procedural Terrain Generation (YouTube playlist)](https://www.youtube.com/playlist?list=PLFt_AvWsXl0eBW2EiBtl_sxmDtSgZBxB3) | [general/showcase](general/showcase.md) | 2026-11-29 |
-| 6 | [Sephton, Interview: Kenta Cho, indie game developer (2024)](https://blog.gingerbeardman.com/2024/02/10/interview-kenta-cho-indie-game-developer/) | [examples/rrootage](examples/rrootage/README.md) | 2026-12-22 |
+| 6 | [Sephton, Interview: Kenta Cho, indie game developer (2024)](https://blog.gingerbeardman.com/2024/02/10/interview-kenta-cho-indie-game-developer/) | [examples/gunroar](examples/gunroar/README.md), [examples/rrootage](examples/rrootage/README.md) | 2026-12-22 |
 | 6 | [Shadows of Doubt Wiki, Cases](https://shadows-of-doubt.fandom.com/wiki/Cases) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md), [specific/quests](specific/quests/README.md) | 2026-12-01 |
 | 6 | [Shadows of Doubt Wiki, City](https://shadows-of-doubt.fandom.com/wiki/City) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-02 |
 | 6 | [Shaker, Nicolau, Yannakakis, Togelius and O'Neill, Evolving Levels for Super Mario Bros Using Grammatical Evolution (CIG 2012)](https://julian.togelius.com/Shaker2012Evolving.pdf) | [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-05 |
@@ -2535,7 +2545,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-4098 sources.
+4129 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -2761,6 +2771,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Blobfish, Update 0.8.0.3 (Steam, 13 February 2023)](https://steamcommunity.com/games/1942280/announcements/detail/3681165789425519120) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 5 | [Blobfish, Update 1.0.1.3 (Steam, 5 December 2023)](https://steamcommunity.com/games/1942280/announcements/detail/3881602608981549635) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 5 | [Bob Nystrom, rooms-and-mazes (demo code)](https://github.com/munificent/rooms-and-mazes) | [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
+| 5 | [Boeckel, abagames-gunroar (port of Gunroar, 2014 to 2017)](https://github.com/mathstuf/abagames-gunroar) | [examples/gunroar](examples/gunroar/README.md) | 2026-12-23 |
 | 5 | [Bomak, What We Never Had To Fix (EXOR Studios' blog, 30 January 2026)](https://www.exorstudios.com/blog/rb-prototype) | [examples/the-riftbreaker](examples/the-riftbreaker/README.md) | 2026-12-23 |
 | 5 | [Borderlands Wiki (Fandom), Borderlands 3 Weapons](https://borderlands.fandom.com/wiki/Borderlands_3_Weapons) | [examples/borderlands](examples/borderlands/README.md), [examples/diablo](examples/diablo/README.md) | 2026-11-30 |
 | 5 | [Borderlands Wiki (Fandom), Borderlands 4 Parts System](https://borderlands.fandom.com/wiki/Borderlands_4_Parts_System) | [examples/borderlands](examples/borderlands/README.md), [examples/diablo](examples/diablo/README.md) | 2026-11-30 |
@@ -2859,6 +2870,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [ChipTone (SFB Games, itch.io)](https://sfbgames.itch.io/chiptone) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [Cho, BulletML (home page), ver. 0.21](https://www.asahi-net.or.jp/~cs8k-cyu/bulletml/index_e.html) | [examples/rrootage](examples/rrootage/README.md), [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-12-22 |
 | 5 | [Cho, diary: generated boss barrages (2 November 2008, Japanese)](https://aba.hatenablog.com/entry/20081102/p1) | [examples/rrootage](examples/rrootage/README.md), [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-12-22 |
+| 5 | [Cho, diary: raising the rank, on Gunroar (3 August 2005, Japanese)](https://aba.hatenablog.com/entry/20050803/p1) | [examples/gunroar](examples/gunroar/README.md) | 2026-12-23 |
+| 5 | [Cho, diary: random elements and score attack (3 August 2005, Japanese)](https://aba.hatenablog.com/entry/20050803/p2) | [examples/gunroar](examples/gunroar/README.md) | 2026-12-23 |
 | 5 | [Cho, diary: the parameters that make up a barrage (27 November 2008, Japanese)](https://aba.hatenablog.com/entry/20081127/p1) | [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-12-22 |
 | 5 | [Cho, diary: WARNING FOREVER and balance (18 August 2003, Japanese)](https://aba.hatenablog.com/entry/20030818/p1) | [examples/rrootage](examples/rrootage/README.md) | 2026-12-22 |
 | 5 | [Cho, rRootage 0.24, barragemanager.cc (source code)](https://github.com/abagames/rrootage/blob/1a4e316f0791b16492597f502426352bcacd1f89/src/barragemanager.cc) | [examples/rrootage](examples/rrootage/README.md), [general/randomness](general/randomness.md) | 2026-12-22 |
@@ -3067,6 +3080,13 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [EXOR Studios, Vegetation system in The Riftbreaker (Steam, 26 July 2019)](https://steamcommunity.com/games/780310/announcements/detail/2702641529273129040) | [examples/the-riftbreaker](examples/the-riftbreaker/README.md) | 2026-12-23 |
 | 5 | [Eyal (te4.org wiki)](https://te4.org/wiki/Eyal) | [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md) | 2026-12-02 |
 | 5 | [Fabian Giesen, x86 code compression in kkrunchy (2011)](https://fgiesen.wordpress.com/2011/01/24/x86-code-compression-in-kkrunchy/) | [examples/kkrieger](examples/kkrieger/README.md) | 2026-12-02 |
+| 5 | [FaceGen FAQ](https://facegen.com/faq.htm) | [examples/facegen](examples/facegen/README.md), [general/machine-learning](general/machine-learning.md), [specific/characters](specific/characters/README.md) | 2026-12-23 |
+| 5 | [FaceGen Modeller Manual](https://facegen.com/modeller_manual.htm) | [examples/facegen](examples/facegen/README.md) | 2026-12-23 |
+| 5 | [FaceGen SDK Manual: Engine Integration](https://facegen.com/dl/sdk/doc/manual/integration.html) | [examples/facegen](examples/facegen/README.md) | 2026-12-23 |
+| 5 | [FaceGen SDK Manual: File Formats](https://facegen.com/dl/sdk/doc/manual/fileformats.html) | [examples/facegen](examples/facegen/README.md), [general/randomness](general/randomness.md) | 2026-12-23 |
+| 5 | [FaceGen SDK Manual: Requirements](https://facegen.com/dl/sdk/doc/manual/requirements.html) | [examples/facegen](examples/facegen/README.md) | 2026-12-23 |
+| 5 | [FaceGen SDK Manual: Source Code](https://facegen.com/dl/sdk/doc/manual/sourcecode.html) | [examples/facegen](examples/facegen/README.md) | 2026-12-23 |
+| 5 | [FaceGen, scan demographics (table of scans, ZIP)](https://facegen.com/download/scanDemographicsForPublic.zip) | [examples/facegen](examples/facegen/README.md) | 2026-12-23 |
 | 5 | [Facepunch, 10 Years Of Rust update (7 December 2023)](https://rust.facepunch.com/news/10-years-of-rust) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
 | 5 | [Facepunch, Above-ground Trains Update (5 May 2022)](https://rust.facepunch.com/news/above-ground-trains-update) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
 | 5 | [Facepunch, Arctic Update (3 February 2022)](https://rust.facepunch.com/news/arctic-update) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
@@ -4220,7 +4240,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Shattered Pixel Dungeon 4.0.3, SewerBossLevel.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/SewerBossLevel.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
 | 5 | [Shattered Pixel Dungeon 4.0.3, SewerLevel.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/SewerLevel.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md), [general/cellular-automata](general/cellular-automata.md) | 2026-12-02 |
 | 5 | [Shattered Pixel Dungeon 4.0.3, VaultLevel.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/VaultLevel.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
-| 5 | [Sheffield, The Indie Shooter Roundtable: Mak, Cho, and Omega Fire At Will (2008)](https://www.gamedeveloper.com/design/the-indie-shooter-roundtable-mak-cho-and-omega-fire-at-will) | [examples/rrootage](examples/rrootage/README.md), [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-12-22 |
+| 5 | [Sheffield, The Indie Shooter Roundtable: Mak, Cho, and Omega Fire At Will (2008)](https://www.gamedeveloper.com/design/the-indie-shooter-roundtable-mak-cho-and-omega-fire-at-will) | [examples/gunroar](examples/gunroar/README.md), [examples/rrootage](examples/rrootage/README.md), [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-12-22 |
 | 5 | [Sherratt, 7 Day Roguelike 2016: Procedural Generation](https://www.gridbugs.org/7drl2016-procedural-generation/) | [specific/meshes](specific/meshes/README.md) | 2026-12-22 |
 | 5 | [Shlomi Fish, Report: The solvability statistics of the Freecell Pro 4-Freecells Deals (2016, updated 2018)](https://fc-solve.shlomifish.org/charts/fc-pro--4fc-deals-solvability--report/) | [examples/freecell](examples/freecell/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-08 |
 | 5 | [Short, Conversation as Gameplay (Talk) (2019)](https://emshort.blog/2019/01/20/conversation-as-gameplay-talk/) | [examples/versu](examples/versu/README.md) | 2026-12-23 |
@@ -5059,6 +5079,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Cameron, gaseous-giganticus noise scales (images)](https://smcameron.github.io/space-nerds-in-space/gaseous-giganticus-noise-scale.html) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md) | 2026-12-06 |
 | 4 | [Campaign](https://wildermyth.com/wiki/Campaign) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 4 | [Canabalt (Wikipedia)](https://en.wikipedia.org/wiki/Canabalt) | [examples/canabalt](examples/canabalt/README.md) | 2026-12-06 |
+| 4 | [Cao et al., A Flexible Neural Representation of Faces in the Human Brain (2020, PDF)](https://par.nsf.gov/servlets/purl/10212115) | [examples/facegen](examples/facegen/README.md) | 2026-12-23 |
 | 4 | [Carter, Canceled Kickstarter game Limit Theory opens its source code (2022)](https://www.gamedeveloper.com/production/canceled-kickstarter-game-i-limit-theory-i-opens-its-source-code) | [examples/limit-theory](examples/limit-theory/README.md) | 2026-12-22 |
 | 4 | [Cataclysm-DDA 0.I-1, data/credits/en.credits (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/data/credits/en.credits) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 4 | [Cataclysm-DDA release 0.I-1 (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/releases/tag/0.I-1) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
@@ -5081,6 +5102,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Charity, full_biy_LEVELS.json (KekeCompetition, commit 091d297)](https://raw.githubusercontent.com/MasterMilkX/KekeCompetition/091d297c8d95ef1ff691e6d9fe836c17be096916/Keke_JS/json_levels/full_biy_LEVELS.json) | [examples/baba-is-yall](examples/baba-is-yall/README.md) | 2026-12-23 |
 | 4 | [Charity, random_REPORT.json (KekeCompetition, commit 091d297)](https://raw.githubusercontent.com/MasterMilkX/KekeCompetition/091d297c8d95ef1ff691e6d9fe836c17be096916/Keke_JS/reports/random_REPORT.json) | [examples/baba-is-yall](examples/baba-is-yall/README.md) | 2026-12-23 |
 | 4 | [Cho, diary: barrages against 250 simulated players (15 November 2008, Japanese)](https://aba.hatenablog.com/entry/20081115/p1) | [examples/rrootage](examples/rrootage/README.md), [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-12-22 |
+| 4 | [Cho, diary: Gunroar 0.1 (18 June 2005, Japanese)](https://aba.hatenablog.com/entry/20050618/p1) | [examples/gunroar](examples/gunroar/README.md) | 2026-12-23 |
 | 4 | [Cho, diary: ranks by survivors (23 November 2008, Japanese)](https://aba.hatenablog.com/entry/20081123/p1) | [examples/rrootage](examples/rrootage/README.md), [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-12-22 |
 | 4 | [Cho, diary: rRootage 0.23 (15 August 2003, Japanese)](https://aba.hatenablog.com/entry/20030815/p1) | [examples/rrootage](examples/rrootage/README.md) | 2026-12-22 |
 | 4 | [Cho, rRootage (ABA Games page)](https://www.asahi-net.or.jp/~cs8k-cyu/windows/rr_e.html) | [examples/rrootage](examples/rrootage/README.md) | 2026-12-22 |
@@ -5206,6 +5228,13 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [EXOR Studios, TileSpawnRule (The Riftbreaker Modding Wiki, 2023)](https://exorstudios.github.io/riftbreaker-wiki/docs/game-reflection/classes/tile_spawn_rule/) | [examples/the-riftbreaker](examples/the-riftbreaker/README.md) | 2026-12-23 |
 | 4 | [EXOR Studios, World Expansion III Open Beta is Live! (Steam, 24 May 2024)](https://steamcommunity.com/games/780310/announcements/detail/4149582637349537698) | [examples/the-riftbreaker](examples/the-riftbreaker/README.md) | 2026-12-23 |
 | 4 | [F-Droid, Unciv](https://f-droid.org/en/packages/com.unciv.app/) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
+| 4 | [FaceGen About](https://facegen.com/about.htm) | [examples/facegen](examples/facegen/README.md) | 2026-12-23 |
+| 4 | [FaceGen Customizer User Manual](https://facegen.com/customizer_help.htm) | [examples/facegen](examples/facegen/README.md) | 2026-12-23 |
+| 4 | [FaceGen Modeller](https://facegen.com/modeller.htm) | [examples/facegen](examples/facegen/README.md) | 2026-12-23 |
+| 4 | [FaceGen SDK Manual: Commands](https://facegen.com/dl/sdk/doc/manual/commands.html) | [examples/facegen](examples/facegen/README.md) | 2026-12-23 |
+| 4 | [FaceGen SDK Manual: Quick Start](https://facegen.com/dl/sdk/doc/manual/quick.html) | [examples/facegen](examples/facegen/README.md) | 2026-12-23 |
+| 4 | [FaceGen SDK Products](https://facegen.com/sdk.htm) | [examples/facegen](examples/facegen/README.md) | 2026-12-23 |
+| 4 | [FaceGenBaseLibrary, FgMath.cpp (state of April 2025)](https://github.com/SingularInversions/FaceGenBaseLibrary/blob/d13ad459350274b4da31566513a663c85e3de311/source/LibFgBase/src/FgMath.cpp) | [examples/facegen](examples/facegen/README.md) | 2026-12-23 |
 | 4 | [fastscapelib-fortran, Diffusion.f90 (GitHub)](https://github.com/fastscape-lem/fastscapelib-fortran/blob/master/src/Diffusion.f90) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
 | 4 | [Fenlon, The Witcher 3's animators created 7,000 new animations in one year for the DLC (PC Gamer, 2017)](https://www.pcgamer.com/the-witcher-3s-animators-created-7000-new-animations-in-one-year-for-the-dlc/) | [examples/the-witcher-3](examples/the-witcher-3/README.md) | 2026-12-22 |
 | 4 | [FIDE, Qualification for the Freestyle Chess World Championship 2027, Regulations (PDF)](https://handbook.fide.com/files/handbook/FreeStyle2027Qualification.pdf) | [examples/chess960](examples/chess960/README.md) | 2026-12-22 |
@@ -5556,6 +5585,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Ludomotion, Unexplored The Dark Ritual on Steam](https://store.steampowered.com/app/913920/Unexplored_The_Dark_Ritual/) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
 | 4 | [Lunder IT, LIT Creature Forge (Steam)](https://store.steampowered.com/app/4701600/LIT_Creature_Forge/) | [examples/evolved-virtual-creatures](examples/evolved-virtual-creatures/README.md) | 2026-12-23 |
 | 4 | [Macgregor, Will Wright says the original Sims AI was actually too good (PC Gamer, 2025)](https://www.pcgamer.com/games/the-sims/will-wright-says-the-original-sims-ai-was-actually-too-good-almost-anything-the-player-did-was-worse-than-the-sims-running-on-autopilot/) | [examples/the-sims](examples/the-sims/README.md) | 2026-12-22 |
+| 4 | [Mado no Mori, Gunroar 0.1 (30 June 2005, Japanese)](https://forest.watch.impress.co.jp/article/2005/06/30/gunroar.html) | [examples/gunroar](examples/gunroar/README.md) | 2026-12-23 |
 | 4 | [Mado no Mori, rRootage review (2003, Japanese)](https://forest.watch.impress.co.jp/article/2003/03/18/rrootage.html) | [examples/rrootage](examples/rrootage/README.md) | 2026-12-22 |
 | 4 | [magnesium oxide, the annals of the parrigues (review, 2024)](https://magnesiumoxide.neocities.org/reviews/books/the-annals-of-the-parrigues/) | [examples/annals-of-the-parrigues](examples/annals-of-the-parrigues/README.md) | 2026-12-22 |
 | 4 | [Major new Supreme Commander 2 patch reworks economy (PC Gamer, 2013)](https://www.pcgamer.com/major-new-supreme-commander-2-patch-reworks-economy-the-games-not-ours/) | [examples/supreme-commander-2](examples/supreme-commander-2/README.md) | 2026-12-06 |
@@ -5603,6 +5633,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Microsoft, "Halo 3" Records More Than $300 Million in First-Week Sales Worldwide (2007)](https://news.microsoft.com/source/2007/10/04/global-entertainment-phenomenon-halo-3-records-more-than-300-million-in-first-week-sales-worldwide/) | [examples/halo](examples/halo/README.md) | 2026-12-22 |
 | 4 | [Microsoft, Bungie Studios Prepares "Halo Nation" to Finish the Fight (2006)](https://news.microsoft.com/source/2006/11/15/bungie-studios-prepares-halo-nation-to-finish-the-fight/) | [examples/halo](examples/halo/README.md) | 2026-12-22 |
 | 4 | [Miles (ColePowered Games), Shadows of Doubt DevBlog 26: Populating the Population: Sculpting Faces (2021)](https://colepowered.com/shadows-of-doubt-devblog-26-populating-the-population-sculpting-faces/) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
+| 4 | [Miller, Retro Like You've Never Seen It Before (The Escapist, 2006)](https://www.escapistmagazine.com/retro-like-youve-never-seen-it-before/) | [examples/gunroar](examples/gunroar/README.md) | 2026-12-23 |
 | 4 | [Mindustry 6.0 Build 105, SerpuloPlanetGenerator.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v105/core/src/mindustry/maps/planet/SerpuloPlanetGenerator.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
 | 4 | [Mindustry 6.0 Build 122, SerpuloPlanetGenerator.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v122/core/src/mindustry/maps/planet/SerpuloPlanetGenerator.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
 | 4 | [Mindustry 7.0 Build 136, ErekirPlanetGenerator.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v136/core/src/mindustry/maps/planet/ErekirPlanetGenerator.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
@@ -5659,6 +5690,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Nuclear Throne Wiki, Sewers](https://nuclear-throne.fandom.com/wiki/Sewers) | [examples/nuclear-throne](examples/nuclear-throne/README.md) | 2026-12-22 |
 | 4 | [Nuclear Throne Wiki, The Palace](https://nuclear-throne.fandom.com/wiki/The_Palace) | [examples/nuclear-throne](examples/nuclear-throne/README.md) | 2026-12-22 |
 | 4 | [O'Dwyer, The algebraic structure of Infinite Craft (2024)](https://quuxplusone.github.io/blog/2024/03/03/infinite-craft-theory/) | [examples/infinite-craft](examples/infinite-craft/README.md) | 2026-12-22 |
+| 4 | [Oblivion Construction Set Wiki, Races](https://cs.uesp.net/wiki/Race) | [examples/facegen](examples/facegen/README.md) | 2026-12-23 |
 | 4 | [Obsidian v20 build 2025.05.22, README.md (GitHub)](https://github.com/obsidian-level-maker/Obsidian/blob/Obsidian-v20-20250522/README.md) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
 | 4 | [Obsidian v21 build 2025.12.26, AUTHORS.md (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/AUTHORS.md) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
 | 4 | [Obsidian v21 build 2025.12.26, games/doom/fabs/stairs/curve_32.lua (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/games/doom/fabs/stairs/curve_32.lua) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
@@ -5939,8 +5971,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Shattered Pixel Dungeon 4.0.3, WndGameInProgress.java](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v4.0.3/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/windows/WndGameInProgress.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
 | 4 | [Shawn Farner, Borderlands 3 Has An Insane Amount Of Gun Possibilities (SVG, 2019)](https://www.svg.com/163056/borderlands-3-has-an-insane-amount-of-gun-possibilities/) | [examples/borderlands](examples/borderlands/README.md) | 2026-12-01 |
 | 4 | [Shimooka and White, Battle for Wesnoth (The Architecture of Open Source Applications, volume 1)](https://aosabook.org/en/v1/wesnoth.html) | [examples/battle-for-wesnoth](examples/battle-for-wesnoth/README.md) | 2026-12-22 |
+| 4 | [Shmups Wiki, Gunroar](https://shmups.wiki/library/Gunroar) | [examples/gunroar](examples/gunroar/README.md) | 2026-12-23 |
 | 4 | [Short, Versu SDK Closed Beta (2013)](https://emshort.blog/2013/07/27/versu-sdk-closed-beta/) | [examples/versu](examples/versu/README.md) | 2026-12-23 |
 | 4 | [SideFX, Far Cry 5 (community page)](https://www.sidefx.com/community/far-cry-5/) | [examples/far-cry-5](examples/far-cry-5/README.md) | 2026-12-22 |
+| 4 | [Singular Inversion Releases FaceGen Modeller 3.0 (Game Developer, 2003)](https://www.gamedeveloper.com/game-platforms/singular-inversion-releases-facegen-modeller-3-0) | [examples/facegen](examples/facegen/README.md) | 2026-12-23 |
+| 4 | [Singular Inversions Releases FaceGen Modeller 2.0 (Game Developer, 2001)](https://www.gamedeveloper.com/game-platforms/singular-inversions-releases-facegen-modeller-2-0) | [examples/facegen](examples/facegen/README.md) | 2026-12-23 |
 | 4 | [Slay the Spire Wiki, Patch Notes](https://slaythespire.wiki.gg/wiki/Patch_Notes) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 4 | [Slipped, This Week In Veloren 124: Caves (2021)](https://veloren.net/blog/devblog-124/) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
 | 4 | [smog_alado, 2019](https://www.reddit.com/r/IntoTheBreach/comments/dhxkzv/discussion_diving_deep_inside_the_final_mission/) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
@@ -6386,6 +6421,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Brogue Wiki, Sunday Seed Contest](https://brogue.fandom.com/wiki/Sunday_Seed_Contest) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 3 | [Brown, Software (danielbrownmusic.com)](https://www.danielbrownmusic.com/software/) | [examples/rise-of-the-tomb-raider](examples/rise-of-the-tomb-raider/README.md) | 2026-12-22 |
 | 3 | [Brown, Threes! update makes games slightly faster, slightly less random (Pocket Gamer, 2014)](https://www.pocketgamer.com/threes/threes-update-makes-games-slightly-faster-slightly-less-random/) | [examples/threes](examples/threes/README.md) | 2026-12-23 |
+| 3 | [Cho, diary: Gunroar 0.11 (3 July 2005, Japanese)](https://aba.hatenablog.com/entry/20050703/p1) | [examples/gunroar](examples/gunroar/README.md) | 2026-12-23 |
+| 3 | [Cho, diary: Gunroar 0.14 (11 September 2005, Japanese)](https://aba.hatenablog.com/entry/20050911/p1) | [examples/gunroar](examples/gunroar/README.md) | 2026-12-23 |
+| 3 | [Cho, diary: Gunroar 0.15 (18 March 2006, Japanese)](https://aba.hatenablog.com/entry/20060318/p1) | [examples/gunroar](examples/gunroar/README.md) | 2026-12-23 |
 | 3 | [Cho, rRootage 0.24, bar_s.xml (pattern file)](https://github.com/abagames/rrootage/blob/1a4e316f0791b16492597f502426352bcacd1f89/psy/bar_s.xml) | [examples/rrootage](examples/rrootage/README.md) | 2026-12-22 |
 | 3 | [Cho, rRootage 0.24, rr.h (source code)](https://github.com/abagames/rrootage/blob/1a4e316f0791b16492597f502426352bcacd1f89/src/rr.h) | [examples/rrootage](examples/rrootage/README.md) | 2026-12-22 |
 | 3 | [Cho, rRootage, first commit on GitHub (January 2018)](https://github.com/abagames/rrootage/tree/e906622611ff3d168867248644eaff6ddfa75862) | [examples/rrootage](examples/rrootage/README.md) | 2026-12-22 |
@@ -6406,6 +6444,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Electronic Arts, Peggle Blast (game page)](https://www.ea.com/games/peggle/peggle-blast) | [examples/peggle](examples/peggle/README.md) | 2026-12-22 |
 | 3 | [elexis, Delete checkIfInClass proxy (2018)](https://gitea.wildfiregames.com/0ad/0ad/commit/5447a203186ca10554b863524327da8314819819) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 3 | [Evolution on Google Play](https://play.google.com/store/apps/details?id=com.keiwando.Evolution&hl=en) | [examples/evolution](examples/evolution/README.md) | 2026-12-15 |
+| 3 | [FaceGenBaseLibrary, LICENSE.txt](https://github.com/SingularInversions/FaceGenBaseLibrary/blob/d13ad459350274b4da31566513a663c85e3de311/LICENSE.txt) | [examples/facegen](examples/facegen/README.md) | 2026-12-23 |
 | 3 | [Finn Brice, Forest Biome (Starbound dev blog, 2012)](https://playstarbound.com/forest-biome/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 3 | [FreeOrion commit 329d010, the state this page describes (17 December 2026)](https://github.com/freeorion/freeorion/commit/329d010743e5d3d4cd00357f139f0a201a6f037c) | [examples/freeorion](examples/freeorion/README.md) | 2026-12-23 |
 | 3 | [FreeOrion, ANCIENT_RUINS.focs.txt (17 December 2026)](https://github.com/freeorion/freeorion/blob/329d010743e5d3d4cd00357f139f0a201a6f037c/default/scripting/specials/planet/ANCIENT_RUINS.focs.txt) | [examples/freeorion](examples/freeorion/README.md) | 2026-12-23 |
@@ -6471,6 +6510,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [METAGAME folder (CMU AI Repository)](https://www.cs.cmu.edu/Groups/AI/areas/games/metagame/) | [examples/metagame](examples/metagame/README.md) | 2026-12-06 |
 | 3 | [Mindustry v160.8, core/src/mindustry/maps/planet/TantrosPlanetGenerator.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/maps/planet/TantrosPlanetGenerator.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
 | 3 | [Nuclear Throne (Steam)](https://store.steampowered.com/app/242680/Nuclear_Throne/) | [examples/nuclear-throne](examples/nuclear-throne/README.md) | 2026-12-22 |
+| 3 | [Oblivion Construction Set Wiki, Face Advanced Tab](https://cs.uesp.net/wiki/Face_Advanced_Tab) | [examples/facegen](examples/facegen/README.md) | 2026-12-23 |
+| 3 | [Oblivion Construction Set Wiki, Face Tab](https://cs.uesp.net/wiki/Face_Tab) | [examples/facegen](examples/facegen/README.md) | 2026-12-23 |
 | 3 | [obstacle-tower-source, first open release, README](https://github.com/Unity-Technologies/obstacle-tower-source/blob/500b8dfd67f0893fbf6ed84400938c5ba9d89d13/README.md) | [examples/obstacle-tower](examples/obstacle-tower/README.md) | 2026-12-23 |
 | 3 | [obstacle-tower-source, LICENSE](https://github.com/Unity-Technologies/obstacle-tower-source/blob/7dfbf7c5a290823d7d8f08b323dcd5b24d188a68/LICENSE) | [examples/obstacle-tower](examples/obstacle-tower/README.md) | 2026-12-23 |
 | 3 | [obstacle-tower-source, PatrolRobot.cs](https://github.com/Unity-Technologies/obstacle-tower-source/blob/7dfbf7c5a290823d7d8f08b323dcd5b24d188a68/Assets/ObstacleTower/Scripts/EnemyLogic/PatrolRobot.cs) | [examples/obstacle-tower](examples/obstacle-tower/README.md) | 2026-12-23 |
