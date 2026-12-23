@@ -122,6 +122,8 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "blaseball": "lucide/nut",
+    "ropossum": "lucide/scissors",
     "music-vae": "lucide/piano",
     "hedgewars": "lucide/squirrel",
     "parsec47": "lucide/tornado",
