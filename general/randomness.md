@@ -81,6 +81,14 @@ A bag is one answer among several. Tetris has used many ways of choosing one of 
 
 </div>
 
+**Testing the test.** [`SEED-22`](#SEED-22) asks for a check that fails on a generator that you know is biased. The demo does this with a town hall clock on which seven faults are hidden. Two plain lists, who never came and who came when they mustn't, find four of the seven kinds and hardly accuse anybody. Counting against an expected number finds more, but the more questions one asks, the more good figures look guilty by chance, unless the questions share one limit. A test that takes its expected numbers from the faulty program itself finds nothing. All counts are the demo's own.
+
+<div class="demo" data-demo="the-figure-that-never-came" data-step="9" data-steps="8-10" markdown>
+
+[Interactive demo: The figure that never came, steps 8 to 10](../demos/the-figure-that-never-came.html#step=9&steps=8-10)
+
+</div>
+
 
 A single random number can also feed several choices at once if it is cut into parts. [Identicons](../examples/identicons/README.md) make a whole picture from one 32-bit number: some bits pick a shape, others a turn or a colour. A wrong position in the code is easy to miss, because every picture still looks fine. In one version of Park's program, one bit sets both a turn and a colour, and another bit does nothing ([NineBlockIdenticonRenderer2.java](https://github.com/donpark/identicon/blob/b8988b342678106d0582b9fb70f2b52c227da277/src/com/docuverse/identicon/NineBlockIdenticonRenderer2.java); [`SEED-36`](#SEED-36)). To find such a slip, flip every bit once and look at what changes.
 

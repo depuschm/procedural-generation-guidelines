@@ -127,10 +127,18 @@ Others hardly minded. Game Informer found that the search for one answer always 
 | 1.2, 18 April 2025 | The game had read the rarities from another save file. Changes by the player leaked from one file into the next, and for some people uncommon and rare rooms may have come too rarely | [1.2, April 2025](https://steamcommunity.com/games/1569580/announcements/detail/516333443304391037) |
 | 1.4.5, 22 May 2025 | One effect that would do nothing at the moment is now replaced by its opposite. Safes that have been opened stay open on later days | [1.4.5, May 2025](https://steamcommunity.com/games/1569580/announcements/detail/516336614597722730) |
 | 1.5, 18 June 2025 | Players can take back their changes to rarities. One room no longer appears in the wrong wing, one comes less often in rows 2 and 3, and one group of rooms has odds that lie a little closer together | [1.5, June 2025](https://steamcommunity.com/games/1569580/announcements/detail/516339151333752867) |
-| 1.6, 29 September 2025 | Repairs to the draw: a kind of room that couldn't come at edges and corners, one copy too many of that kind, and a few rooms that couldn't be drawn in some places | [1.6, September 2025](https://steamcommunity.com/games/1569580/announcements/detail/543369627969782403) |
+| 1.6, 29 September 2025 | Repairs to the draw: a kind of room that couldn't come at edges and corners, one copy too many of that kind, and a few rooms that couldn't be drawn in some places. A bug that had "eluded us for a long time" kept something rare from ever being dug up | [1.6, September 2025](https://steamcommunity.com/games/1569580/announcements/detail/543369627969782403) |
 | 1.7, 29 April 2026 | When the game offers an improvement for a room, new players are less likely to get one for a room that they have never built. The bonus for green rooms no longer brings others too | [1.7, April 2026](https://steamcommunity.com/games/1569580/announcements/detail/686378575516926243) |
 | 1.7.3, 16 September 2026 | Two more faults that could show in special cases: one room left the pool by mistake, and another became rarer than intended | [1.7.3, September 2026](https://steamcommunity.com/games/1569580/announcements/detail/672879825739842764) |
 | 1.10, announced | Meant to be the last large update, with the final balance of rooms and items. Ros speaks of very slight changes, because the balance was to be right at release | [1.4.5, May 2025](https://steamcommunity.com/games/1569580/announcements/detail/516336614597722730), [Testing talk, 2025](https://www.youtube.com/watch?v=z08rqlKkssg) |
+
+Such faults give no error, and the total can look right while everything comes at the wrong time or place. The demo below counts the visits of forty figures on a town hall clock against the number that should be there, first in all and then by hour, weather and the figure before. The clock is the demo's own and has nothing to do with the game's rooms.
+
+<div class="demo" data-demo="the-figure-that-never-came" data-step="7" data-steps="5-7" markdown>
+
+[Interactive demo: The figure that never came, steps 5 to 7](../../demos/the-figure-that-never-came.html#step=7&steps=5-7)
+
+</div>
 
 ## Lessons
 

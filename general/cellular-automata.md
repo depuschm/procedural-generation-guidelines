@@ -158,6 +158,7 @@ A cell's next state depends on its neighbours, so a cellular automaton is not a 
 | [WolframTones](../examples/wolframtones/README.md) | Music from one-dimensional automata, usually with five neighbours and so about 4 billion rules; the edge can wrap or stay open, and a wrapped piece must repeat in the end (Official data, read in 2026) | [How It Works](https://tones.wolfram.com/about/how-it-works), [FAQs](https://tones.wolfram.com/about/faqs/) |
 | [MarkovJunior](../examples/markovjunior/README.md) | One of its kinds of node counts neighbours by colour for all cells and then recolours them, for caves and the Game of Life (Developer: source code) | [Convolution.cs](https://github.com/mxgmn/MarkovJunior/blob/42aaf24bcf54ae164fba49c0a59348297904a676/source/Convolution.cs) |
 | [From Dust](../examples/from-dust/README.md) | Plants that spread over soil on the grid of a simulated landscape, with Conway's Game of Life named as an influence (Developer, 2010) | [VideoGamer, 2010](https://www.videogamer.com/previews/from-dust-interview/) |
+| [Galak-Z](../examples/galak-z/README.md) | Makes the first draft of each room, 17 × 17 cells filled about half and smoothed for about ten rounds; the finished pattern is stored, because running the automaton for every room while loading took too long (Developer: talks, 2014 and 2017) | [Aikman, Unite 2014](https://www.youtube.com/watch?v=ySTpjT6JYFU), [Aikman, GDC 2017](https://www.youtube.com/watch?v=0vST4IvG5CE) |
 
 ## Tutorials and further reading
 

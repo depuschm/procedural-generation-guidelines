@@ -83,6 +83,14 @@ Not every part is equally good. Before the first game came out, the studio asked
 
 Testing was one of the harder parts, says Pearl. The team had tools to jump to a place in the campaign and to make a certain quest or event appear. That shows that the event works. It doesn't show whether players will meet it in a normal game. Events have a chance to appear, like loot, and some have a very low one, so three whole games may pass without the one that somebody waits for. After the release there were still events that Pearl hadn't met. The studio had fewer than 70 people. What helped was to let friends and families play on a couple of weekends, to listen to them comparing notes, and to judge from that how often things turned up ([GDC stream, 2019](https://www.youtube.com/watch?v=7liVo_cb2s0)). Remnant II had several such tests as well ([MCV/DEVELOP, 2023](https://mcvuk.com/business-news/consoles/when-we-made-remnant-2/)).
 
+The demo below shows the difference with a town hall clock and forty little figures. All of them come when they are called by hand. After a week of listening 19 have never come by themselves, and most of these are only rare. Twenty friends who compare notes still miss nine. The clock and its numbers are the demo's own.
+
+<div class="demo" data-demo="the-figure-that-never-came" data-step="2" data-steps="1-4" markdown>
+
+[Interactive demo: The figure that never came, steps 1 to 4](../../demos/the-figure-that-never-came.html#step=2&steps=1-4)
+
+</div>
+
 Rare events had a good side, too. Pearl saw players announce in public that they had one in their world, and invite whoever still needed it ([GDC stream, 2019](https://www.youtube.com/watch?v=7liVo_cb2s0)).
 
 ### How much is enough?

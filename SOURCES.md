@@ -47,7 +47,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3193 sources.
+3197 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -57,6 +57,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Adams, Simulation Principles from Dwarf Fortress (Game AI Pro 2, 2015)](https://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter41_Simulation_Principles_from_Dwarf_Fortress.pdf) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [general/simulation](general/simulation.md) | 2026-12-05 |
 | 8 | [advil, Behind the scenes on retrofitting DCSS' seeding (Stone Soup blog, 2019)](https://crawl.develz.org/wordpress/behind-the-scenes-on-retrofitting-dcss-seeding) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md), [examples/rogue](examples/rogue/README.md), [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md) | 2026-11-30 |
 | 8 | [Age of Empires Support, Generated Map Basics (Age of Empires IV)](https://support.ageofempires.com/hc/en-us/articles/4865310033684-Generated-Map-Basics) | [examples/age-of-empires](examples/age-of-empires/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-18 |
+| 8 | [Aikman, Galak-Z: Forever: Building Space-Dungeons Organically (GDC 2015)](https://www.youtube.com/watch?v=38xLmlomvyE) | [examples/galak-z](examples/galak-z/README.md), [specific/caves](specific/caves/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-23 |
+| 8 | [Aikman, Generating Procedural Dungeons in Galak Z (Unite 2014)](https://www.youtube.com/watch?v=ySTpjT6JYFU) | [examples/galak-z](examples/galak-z/README.md), [general/cellular-automata](general/cellular-automata.md), [specific/caves](specific/caves/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-23 |
 | 8 | [Alex Evans, Learning from Failure: renderers for Dreams PS4 (SIGGRAPH 2015 slides)](https://advances.realtimerendering.com/s2015/AlexEvans_SIGGRAPH-2015-sml.pdf) | [examples/dreams](examples/dreams/README.md), [general/density-functions](general/density-functions.md), [general/randomness](general/randomness.md), [specific/meshes](specific/meshes/README.md) | 2026-12-06 |
 | 8 | [Andreas Aristidou, FABRIK project page](https://www.andreasaristidou.com/FABRIK.php) | [specific/animation](specific/animation/README.md) | 2026-12-18 |
 | 8 | [Angband Dev Team, Angband source code at release 4.2.6 (GitHub)](https://github.com/angband/angband/tree/4.2.6) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
@@ -294,6 +296,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Age of Empires Support, Random Map Scripting Commands (Age of Empires III: Definitive Edition)](https://support.ageofempires.com/hc/en-us/articles/8478836252564-Random-Map-Scripting-Commands) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 7 | [Ahmed et al., Graph Spanners: A Tutorial Review (2019)](https://arxiv.org/abs/1909.03152) | [general/sampling](general/sampling.md) | 2026-12-23 |
 | 7 | [AI Dungeon 2 play.py (commit 591f318)](https://github.com/Latitude-Archives/AIDungeon/blob/591f318091f46306d01a5307505534a32bd18024/play.py) | [examples/ai-dungeon](examples/ai-dungeon/README.md), [examples/textworld](examples/textworld/README.md), [general/machine-learning](general/machine-learning.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-22 |
+| 7 | [Aikman, Galak-Z: Forever: Building Space-Dungeons Organically (GDC Vault)](https://gdcvault.com/play/1021999/Galak-Z-Forever-Building-Space) | [examples/galak-z](examples/galak-z/README.md) | 2026-12-23 |
 | 7 | [Alex Wiltshire, How Hades plays with Greek myths (Rock Paper Shotgun, 2020)](https://www.rockpapershotgun.com/how-hades-plays-with-greek-myths) | [examples/hades](examples/hades/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
 | 7 | [Alex Wiltshire, How Risk Of Rain Increases Difficulty Over Time (Rock Paper Shotgun, 2016)](https://www.rockpapershotgun.com/risk-of-rain-difficulty) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
 | 7 | [Alex Wiltshire, How Unexplored generates great roguelike dungeons (Rock Paper Shotgun, 2017)](https://www.rockpapershotgun.com/how-unexplored-generates-great-roguelike-dungeons) | [examples/obstacle-tower](examples/obstacle-tower/README.md), [examples/unexplored-2](examples/unexplored-2/README.md), [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
@@ -1565,6 +1568,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Cole Jefferies, Shadows of Doubt DevBlog 36: A Roadmap Update (2023)](https://colepowered.com/shadows-of-doubt-devblog-36-a-roadmap-update/) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md), [general/randomness](general/randomness.md) | 2026-12-01 |
 | 6 | [Cole Jefferies, Shadows of Doubt DevBlog 37: The Road to New Content (2023)](https://colepowered.com/shadows-of-doubt-devblog-37-the-road-to-new-content/) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md), [general/randomness](general/randomness.md) | 2026-12-01 |
 | 6 | [Cole Jefferies, Shadows of Doubt DevBlog 7: There's been a (Procedurally Generated) Murder! (2018)](https://colepowered.com/shadows-of-doubt-devblog-7-theres-been-a-procedurally-generated-murder/) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
+| 6 | [Coleman, Aikman, Short, Adams, Khandaker-Kokoris and Kruel, 6 Techniques for Leveraging AI in Procedural Content Generation (GDC 2017)](https://www.youtube.com/watch?v=0vST4IvG5CE) | [examples/galak-z](examples/galak-z/README.md), [general/cellular-automata](general/cellular-automata.md), [general/taxonomy](general/taxonomy.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-23 |
 | 6 | [ColePowered Games, Initial Modding Support Update + Shadows of Doubt V 36.04 Patch Notes (Steam, 2023)](https://steamcommunity.com/games/986130/announcements/detail/3900744175193348420) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-23 |
 | 6 | [ColePowered Games, Shadows of Doubt Mod Documentation](https://shadowsofdoubt.notion.site/Shadows-of-Doubt-Mod-Documentation-33744ac558304d89997e88f2051280f7) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 6 | [ColePowered Games, Shadows of Doubt Mod Documentation: Character Traits](https://shadowsofdoubt.notion.site/Character-Traits-2b114499770a8074900fef8130d19bf3) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
@@ -3247,7 +3251,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-6665 sources.
+6684 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -3278,6 +3282,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [1.0.2](https://www.cellardoorgames.com/roguelegacy2-patch/v102) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 5 | [1.2.1](https://www.cellardoorgames.com/roguelegacy2-patch/v121) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 5 | [1.2.2](https://www.cellardoorgames.com/roguelegacy2-patch/v122) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
+| 5 | [17-BIT, Galak-Z Coming to PS Vita (PlayStation Blog, 7 March 2014)](https://blog.playstation.com/2014/03/07/galak-z-coming-to-ps-vita/) | [examples/galak-z](examples/galak-z/README.md) | 2026-12-23 |
 | 5 | [2K Newsroom, Borderlands 4 Unveils Action-Packed Gameplay Deep Dive (30 April 2025)](https://newsroom.2k.com/news/borderlands-4-unveils-action-packed-gameplay-deep-dive) | [examples/borderlands](examples/borderlands/README.md), [examples/diablo](examples/diablo/README.md) | 2026-11-30 |
 | 5 | [2K, Borderlands 4 Gameplay Showcase (2025)](https://2k.com/games/borderlands/borderlands-4/news/gameplay-showcase/) | [examples/borderlands](examples/borderlands/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-30 |
 | 5 | [2Retr0, GodotGrass (GitHub, 2024)](https://github.com/2Retr0/GodotGrass/blob/3785bec8e2567f57faf3b9a6c0e617af710d090a/README.md) | [examples/ghost-of-tsushima](examples/ghost-of-tsushima/README.md) | 2026-12-22 |
@@ -5228,6 +5233,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [PC Gamer, Townscaper's developer on its 'radically casual' design](https://www.pcgamer.com/townscapers-developer-on-how-its-radically-casual-design-is-inspiring-a-new-wave-of-low-stress-builders-to-adapt-the-blueprint/) | [examples/bad-north](examples/bad-north/README.md), [examples/tiny-glade](examples/tiny-glade/README.md), [examples/townscaper](examples/townscaper/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-01 |
 | 5 | [PC Gamer, Valheim devs 'really hope' players start the game over for Hearth and Home (2021)](https://www.pcgamer.com/valheim-devs-really-hope-players-start-the-game-over-for-hearth-and-home/) | [examples/valheim](examples/valheim/README.md) | 2026-12-23 |
 | 5 | [PCG book, Appendix A: Game-designer interviews](https://www.pcgbook.com/interviews.pdf) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 5 | [PCG Shotgun: 6 Techniques for Leveraging AI in Content Generation (GDC Vault, 2017)](https://gdcvault.com/play/1024146/) | [examples/galak-z](examples/galak-z/README.md) | 2026-12-23 |
 | 5 | [PCG Workshop, past workshops](https://www.pcgworkshop.com/archive.php) | [general/reading-list](general/reading-list.md) | 2026-11-28 |
 | 5 | [PCGamesN, 2023](https://www.pcgamesn.com/path-of-exile-2/drops-crafting-uncut-gems) | [examples/diablo](examples/diablo/README.md), [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 5 | [Peel, Making it in Unreal: play Spyro with proper reptile physics in Snake Pass (PCGamesN, October 2016)](https://www.pcgamesn.com/snake-pass/making-it-in-unreal-play-spyro-with-proper-reptile-physics-in-snake-pass) | [examples/spyder](examples/spyder/README.md) | 2026-12-23 |
@@ -5466,6 +5472,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Revolutionary Games Studio, Devblog 34: Sticky Phylogeny (2022)](https://www.revolutionarygamesstudio.com/devblog-34-sticky-phylogeny) | [examples/thrive](examples/thrive/README.md) | 2026-12-22 |
 | 5 | [Revolutionary Games Studio, Devblog 44: Oxygenating (2024)](https://www.revolutionarygamesstudio.com/devblog-44-oxygenating) | [examples/thrive](examples/thrive/README.md) | 2026-12-22 |
 | 5 | [Revolutionary Games Studio, Devblog 53: The Birds and the Bees Update (2026)](https://www.revolutionarygamesstudio.com/devblog-53-the-birds-and-the-bees-update) | [examples/thrive](examples/thrive/README.md) | 2026-12-22 |
+| 5 | [Riemersma, The Hilbert curve (CompuPhase)](https://www.compuphase.com/hilbert.htm) | [examples/galak-z](examples/galak-z/README.md) | 2026-12-23 |
 | 5 | [RimWorld Wiki, AI Storytellers](https://rimworldwiki.com/wiki/AI_Storytellers) | [examples/rimworld](examples/rimworld/README.md), [general/taxonomy](general/taxonomy.md), [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 5 | [RimWorld Wiki, AI Storytellers: New colonist events](https://rimworldwiki.com/wiki/AI_Storytellers#New_colonist_events) | [examples/rimworld](examples/rimworld/README.md) | 2026-12-01 |
 | 5 | [RimWorld Wiki, Backstories: Random vs player-generated](https://rimworldwiki.com/wiki/Backstories#Random_vs_player-generated) | [examples/rimworld](examples/rimworld/README.md) | 2026-12-01 |
@@ -6252,6 +6259,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Watabou, TownGeneratorOS: Ward.hx (commit 7fbc87a)](https://github.com/watabou/TownGeneratorOS/blob/7fbc87a9398cc508af24de93f79cf2ad027f352b/Source/com/watabou/towngenerator/wards/Ward.hx) | [examples/procgen-arcana](examples/procgen-arcana/README.md) | 2026-12-23 |
 | 5 | [Watch Dogs: Legion \| The Design and Tech Behind Play As Anyone](https://www.youtube.com/watch?v=mMFqK7dn5Wo) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-02 |
 | 5 | [Watts, PopCap, free-to-play, and the seeds of Plants vs Zombies 2 (Shacknews, 2013)](https://www.shacknews.com/article/80995/popcap-free-to-play-and-the-seeds-of-plants-vs) | [examples/plants-vs-zombies](examples/plants-vs-zombies/README.md) | 2026-12-23 |
+| 5 | [Wawro, Combat game development: The fight to finish Galak-Z (Gamasutra/Game Developer, 9 May 2014)](https://www.gamedeveloper.com/design/combat-game-development-the-fight-to-finish-i-galak-z-i-) | [examples/galak-z](examples/galak-z/README.md) | 2026-12-23 |
 | 5 | [Wawro, Sir, You Are Being Hunted, and the advantages of procedural generation (Gamasutra, 2014)](https://www.gamedeveloper.com/design/-i-sir-you-are-being-hunted-i-and-the-advantages-of-procedural-generation) | [examples/sir-you-are-being-hunted](examples/sir-you-are-being-hunted/README.md) | 2026-12-23 |
 | 5 | [WCA incident 24, Old version of TNoodle used for Pyraminx scrambles (2018)](https://www.worldcubeassociation.org/incidents/24) | [examples/tnoodle](examples/tnoodle/README.md) | 2026-12-22 |
 | 5 | [WCA Regulations 2007](https://regulations.worldcubeassociation.org/history/files/regulations2007.html) | [examples/tnoodle](examples/tnoodle/README.md) | 2026-12-22 |
@@ -7210,6 +7218,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [fastscapelib-fortran, Diffusion.f90 (GitHub)](https://github.com/fastscape-lem/fastscapelib-fortran/blob/master/src/Diffusion.f90) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
 | 4 | [Fenlon, Ancient history's wild stories play out in Old World (PC Gamer, 14 April 2020)](https://www.pcgamer.com/old-world-4x-preview/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
 | 4 | [Fenlon, Last week's standout game was a one-of-a-kind bullet hell FPS (PC Gamer, 27 May 2026)](https://www.pcgamer.com/games/fps/steam-may-have-just-thrown-its-weight-behind-bullet-heaven-but-last-weeks-standout-game-was-a-one-of-a-kind-bullet-hell-fps/) | [examples/luna-abyss](examples/luna-abyss/README.md) | 2026-12-23 |
+| 4 | [Fenlon, Making Galak-Z: a day in the life of an indie studio in Kyoto (PC Gamer, December 2014)](https://www.pcgamer.com/making-galak-z-a-day-in-the-life-of-an-indie-studio-in-kyoto-japan/) | [examples/galak-z](examples/galak-z/README.md) | 2026-12-23 |
 | 4 | [Fenlon, The Witcher 3's animators created 7,000 new animations in one year for the DLC (PC Gamer, 2017)](https://www.pcgamer.com/the-witcher-3s-animators-created-7000-new-animations-in-one-year-for-the-dlc/) | [examples/the-witcher-3](examples/the-witcher-3/README.md) | 2026-12-22 |
 | 4 | [Fenlon, Unexplored 2 is playable today via Fig's Open Access (PC Gamer, 2019)](https://www.pcgamer.com/unexplored-2-open-access/) | [examples/unexplored-2](examples/unexplored-2/README.md) | 2026-12-23 |
 | 4 | [fer, picbreeder_genomes_lineages.ipynb (commit 67c270c, 2025)](https://github.com/akarshkumar0101/fer/blob/67c270c197d8243435d6a9ad036e26c9c5e3712d/src/picbreeder_genomes_lineages.ipynb) | [examples/picbreeder](examples/picbreeder/README.md) | 2026-12-23 |
@@ -7308,6 +7317,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Game Informer, 2024](https://gameinformer.com/news/2024/04/05/footage-of-monoliths-canceled-nolan-batman-game-that-became-shadow-of-mordor) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 4 | [GAME Watch, GDC 2018 report on Kohata's talk (2018, in Japanese)](https://game.watch.impress.co.jp/docs/news/1113358.html) | [examples/nier-automata](examples/nier-automata/README.md) | 2026-12-23 |
 | 4 | [Game Watch, GDC 2019 report on Assassin's Creed Odyssey's world (2019, in Japanese)](https://game.watch.impress.co.jp/docs/news/1176117.html) | [examples/assassins-creed-odyssey](examples/assassins-creed-odyssey/README.md) | 2026-12-22 |
+| 4 | [GAME Watch, GDC Indie Game Summit report on Galak-Z (3 March 2015, Japanese)](https://game.watch.impress.co.jp/docs/news/690992.html) | [examples/galak-z](examples/galak-z/README.md) | 2026-12-23 |
 | 4 | [Game Watch, report on Tanaka's CEDEC 2021 talk on animating giant characters (2021, in Japanese)](https://game.watch.impress.co.jp/docs/news/1345995.html) | [examples/the-last-guardian](examples/the-last-guardian/README.md) | 2026-12-15 |
 | 4 | [Game*Spark, Streets of Rogue interview with Matt Dabrowski (2019, Japanese)](https://www.gamespark.jp/article/2019/07/18/91441.html) | [examples/streets-of-rogue](examples/streets-of-rogue/README.md) | 2026-12-23 |
 | 4 | [GameBanshee, Star Wars Galaxies Developer Diary (2009, excerpt of Eidson's diary on Massively)](https://www.gamebanshee.com/news/93798-star-wars-galaxies-developer-diary-v15-93798.html) | [examples/star-wars-galaxies](examples/star-wars-galaxies/README.md) | 2026-12-23 |
@@ -7998,6 +8008,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [NetHack Wiki, Maze](https://nethackwiki.com/wiki/Maze) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
 | 4 | [NetHack Wiki, Random number generator](https://nethackwiki.com/wiki/Random_number_generator) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
 | 4 | [New Indiecade Version! (Prom Week site, 2012)](https://promweek.soe.ucsc.edu/2012/10/17/new-indiecade-interface/) | [examples/prom-week](examples/prom-week/README.md) | 2026-12-22 |
+| 4 | [New, GDC 2015: Using Mathematics to create organic dungeons in Galak-Z (Thumbsticks, 4 March 2015)](https://www.thumbsticks.com/gdc-2015-using-mathematics-to-create-organic-dungeons-in-galak-z/) | [examples/galak-z](examples/galak-z/README.md) | 2026-12-23 |
 | 4 | [Newsweek, Wordle creator shares tip for players (2022)](https://www.newsweek.com/entertainment/wordle-creator-interview-difficulty-tips-advice-1668500) | [examples/wordle](examples/wordle/README.md) | 2026-12-23 |
 | 4 | [Nick Breckon, Borderlands E3 Impressions: Style, and Substance (Shacknews, 2009)](https://www.shacknews.com/article/59038/borderlands-e3-impressions-style-and) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [Nick Meinhold, virtual-creatures, evolution/mod.rs (commit 38f403c, 2026)](https://raw.githubusercontent.com/nickmeinhold/virtual-creatures/38f403ca0cb70dda0a66421a77bb9b0733b48a8f/src/evolution/mod.rs) | [examples/evolved-virtual-creatures](examples/evolved-virtual-creatures/README.md) | 2026-12-23 |
@@ -8490,6 +8501,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Silberling, The New York Times edits Wordle answer list after Roe v. Wade leak (TechCrunch, 2022)](https://techcrunch.com/2022/05/09/wordle-fetus-answer-roe-v-wade/) | [examples/wordle](examples/wordle/README.md) | 2026-12-23 |
 | 4 | [Singular Inversion Releases FaceGen Modeller 3.0 (Game Developer, 2003)](https://www.gamedeveloper.com/game-platforms/singular-inversion-releases-facegen-modeller-3-0) | [examples/facegen](examples/facegen/README.md) | 2026-12-23 |
 | 4 | [Singular Inversions Releases FaceGen Modeller 2.0 (Game Developer, 2001)](https://www.gamedeveloper.com/game-platforms/singular-inversions-releases-facegen-modeller-2-0) | [examples/facegen](examples/facegen/README.md) | 2026-12-23 |
+| 4 | [Sinha, Galak-Z: The Dimensional Interview (GamingBolt, before the release)](https://gamingbolt.com/galak-z-the-dimensional-interview-a-modern-halo-and-far-cry-3-mixed-in-a-2d-shell) | [examples/galak-z](examples/galak-z/README.md) | 2026-12-23 |
 | 4 | [Size Five Games, The Swindle (Steam store page)](https://store.steampowered.com/app/369110/The_Swindle/) | [examples/the-swindle](examples/the-swindle/README.md) | 2026-12-23 |
 | 4 | [Skaz, Map editor territory constraints and caps (Steam guide, 2021)](https://steamcommunity.com/sharedfiles/filedetails/?id=2578790339) | [examples/humankind](examples/humankind/README.md) | 2026-12-23 |
 | 4 | [Slay the Spire Wiki, Patch Notes](https://slaythespire.wiki.gg/wiki/Patch_Notes) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
@@ -9178,6 +9190,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [zasdarq, 2020](https://www.reddit.com/r/IntoTheBreach/comments/i92ia2/belated_news_switch_version_has_the_localization/) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 4 | [Zeno Rogue, History of HyperRogue (official site)](https://roguetemple.com/z/hyper/history.php) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
 | 3 | [0ad/0ad on GitHub (archived mirror)](https://github.com/0ad/0ad) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 3 | [17-BIT, GALAK-Z: The Void + Season 5 DLC Out Today (PlayStation Blog, 4 August 2016)](https://blog.playstation.com/2016/08/04/galak-z-the-void-season-5-dlc-out-today/) | [examples/galak-z](examples/galak-z/README.md) | 2026-12-23 |
+| 3 | [17-BIT, It Takes a Village to Launch the GALAK-Z (PlayStation Blog, 4 August 2015)](https://blog.playstation.com/2015/08/04/it-takes-a-village-to-launch-the-galak-z/) | [examples/galak-z](examples/galak-z/README.md) | 2026-12-23 |
+| 3 | [17-BIT, The Void DLC is free and live now!! (Steam, 6 May 2016)](https://store.steampowered.com/news/app/300580/view/2905340928362309402) | [examples/galak-z](examples/galak-z/README.md) | 2026-12-23 |
 | 3 | [3DO Club News, with MicroProse's C.P.U. Bach advertisement (The 3DO Company, Internet Archive scan)](https://archive.org/download/3DO_Club_News_1995_3DO_Company_US/3DO_Club_News_1995_3DO_Company_US_text.pdf) | [examples/cpu-bach](examples/cpu-bach/README.md) | 2026-12-22 |
 | 3 | [80 Level, Interview: Raph Koster on Stars Reach](https://80.lv/articles/interview-mmo-pioneer-raph-koster-on-stars-reach-and-the-future-of-sandbox-game-design) | [examples/star-wars-galaxies](examples/star-wars-galaxies/README.md) | 2026-12-23 |
 | 3 | [8BitBeard, DLC content? (Steam forum, 2025)](https://steamcommunity.com/app/1555980/discussions/0/612032279991046741/) | [examples/mother-machine](examples/mother-machine/README.md) | 2026-12-23 |
@@ -9334,6 +9349,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [faatal, v1.x Developer Diary, post 553144 (May 2024)](https://community.7daystodie.com/threads/v1-x-developer-diary.35064/page-57#post-553144) | [examples/7-days-to-die](examples/7-days-to-die/README.md) | 2026-12-23 |
 | 3 | [FaceGenBaseLibrary, LICENSE.txt](https://github.com/SingularInversions/FaceGenBaseLibrary/blob/d13ad459350274b4da31566513a663c85e3de311/LICENSE.txt) | [examples/facegen](examples/facegen/README.md) | 2026-12-23 |
 | 3 | [Far Future Enterprises, home page](https://www.farfuture.net/) | [examples/traveller](examples/traveller/README.md) | 2026-12-23 |
+| 3 | [Fenlon, Galak-Z transforms into a PC game on October 29 (PC Gamer, 19 October 2015)](https://www.pcgamer.com/galak-z-pc-release-date-arcade-mode/) | [examples/galak-z](examples/galak-z/README.md) | 2026-12-23 |
 | 3 | [Fenlon, I've now played exactly one bullet hell FPS (PC Gamer, 26 March 2024)](https://www.pcgamer.com/games/fps/ive-now-played-exactly-one-bullet-hell-fps-and-im-ready-for-this-to-be-the-next-big-genre/) | [examples/luna-abyss](examples/luna-abyss/README.md) | 2026-12-23 |
 | 3 | [fer, LICENSE (commit 67c270c)](https://github.com/akarshkumar0101/fer/blob/67c270c197d8243435d6a9ad036e26c9c5e3712d/LICENSE) | [examples/picbreeder](examples/picbreeder/README.md) | 2026-12-23 |
 | 3 | [fer, process_pb.py (commit 67c270c, 2025)](https://github.com/akarshkumar0101/fer/blob/67c270c197d8243435d6a9ad036e26c9c5e3712d/src/process_pb.py) | [examples/picbreeder](examples/picbreeder/README.md) | 2026-12-23 |
@@ -9453,6 +9469,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Infinigen, project site](https://infinigen.org/) | [examples/infinigen](examples/infinigen/README.md) | 2026-12-23 |
 | 3 | [Infinigen, README (version 1.27.0, December 2026)](https://github.com/princeton-vl/infinigen/blob/3a33ea7191a9cece395eb572ee6136643b3c2a80/README.md) | [examples/infinigen](examples/infinigen/README.md) | 2026-12-23 |
 | 3 | [Infinite Craft by neal.fun (App Store)](https://apps.apple.com/us/app/infinite-craft-by-neal-fun/id6499235533) | [examples/infinite-craft](examples/infinite-craft/README.md) | 2026-12-22 |
+| 3 | [Jackson, Galak-Z: The Dimensional Review (GamingBolt, September 2015)](https://gamingbolt.com/galak-z-the-dimensional-review) | [examples/galak-z](examples/galak-z/README.md) | 2026-12-23 |
 | 3 | [Jarrard, Super Meat Boy Forever interview: Tommy Refenes forever (Shacknews, 2019)](https://www.shacknews.com/article/114053/super-meat-boy-forever-interview-tommy-refenes-forever) | [examples/super-meat-boy-forever](examples/super-meat-boy-forever/README.md) | 2026-12-23 |
 | 3 | [Jim Rossignol, Some Time With: Cube World (Alpha) (Rock Paper Shotgun, 2013)](https://www.rockpapershotgun.com/some-time-with-cube-world) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 3 | [Johansen, Bluesky: at work on The Big Forest (2024)](https://bsky.app/profile/runevision.bsky.social/post/3l5hcidamwn2p) | [examples/the-big-forest](examples/the-big-forest/README.md) | 2026-12-23 |
@@ -9461,8 +9478,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Johansen, Bluesky: more varied puzzle items (2025)](https://bsky.app/profile/runevision.bsky.social/post/3m5lbmzfojc2v) | [examples/the-big-forest](examples/the-big-forest/README.md) | 2026-12-23 |
 | 3 | [Johansen, Bluesky: plans for the creatures (2026)](https://bsky.app/profile/runevision.bsky.social/post/3mrx7ke35bs2h) | [examples/the-big-forest](examples/the-big-forest/README.md) | 2026-12-23 |
 | 3 | [John Walker, Impressions: Delver Alpha (Rock Paper Shotgun, 10 September 2013)](https://www.rockpapershotgun.com/impressions-delver-alpha) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
+| 3 | [Joshi, Flying by the Seat of Our Pants: GALAK-Z (GDC 2016, GDC Vault)](https://gdcvault.com/play/1023088/Flying-by-the-Seat-of) | [examples/galak-z](examples/galak-z/README.md) | 2026-12-23 |
 | 3 | [Joystiq, Addictive iOS puzzling comes in Threes (Engadget, January 2014)](https://www.engadget.com/2014-01-30-addictive-ios-puzzling-comes-in-threes.html) | [examples/threes](examples/threes/README.md) | 2026-12-23 |
 | 3 | [Justin Olivetti, Jukebox Heroes: Anarchy Online's soundtrack (Engadget, 2012)](https://www.engadget.com/2012-12-18-jukebox-heroes-anarchy-onlines-soundtrack.html) | [examples/anarchy-online](examples/anarchy-online/README.md) | 2026-12-08 |
+| 3 | [Kazdal, GALAK-Z: A 16-Bit Space Shooter for the Next Generation (PlayStation Blog, 10 June 2013)](https://blog.playstation.com/2013/06/10/galak-z-a-16-bit-space-shooter-for-the-next-generation/) | [examples/galak-z](examples/galak-z/README.md) | 2026-12-23 |
 | 3 | [Khalifa, Talakat website, level MedLow/5,0,1 (generated script)](https://www.akhalifa.com/talakat/results/MedLow/5,0,1.json) | [examples/talakat](examples/talakat/README.md) | 2026-12-23 |
 | 3 | [Khalifa, Talakat website, parameters.json (settings file)](https://www.akhalifa.com/talakat/assets/parameters.json) | [examples/talakat](examples/talakat/README.md) | 2026-12-23 |
 | 3 | [Khalifa, Talakat website, selected levels (list of the 18 fixed levels)](https://www.akhalifa.com/talakat/results/selectedLevels.txt) | [examples/talakat](examples/talakat/README.md) | 2026-12-23 |
@@ -9524,6 +9543,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Material Maker, sdcircle.mmg (commit 8ab66fa, 2026)](https://github.com/RodZill4/material-maker/blob/8ab66fa760e241a125cfcacf54a204778d349f51/addons/material_maker/nodes/sdcircle.mmg) | [examples/material-maker](examples/material-maker/README.md) | 2026-12-23 |
 | 3 | [MathGroup, announcement of WolframTones (2005)](https://forums.wolfram.com/mathgroup/archive/2005/Sep/msg00254.html) | [examples/wolframtones](examples/wolframtones/README.md) | 2026-12-23 |
 | 3 | [Mauran, There are two different Wordle answers today (Mashable, 2022)](https://mashable.com/article/wordle-284-two-different-answers-explanation) | [examples/wordle](examples/wordle/README.md) | 2026-12-23 |
+| 3 | [McFerran, 17-BIT's Jake Kazdal On The Journey (Nintendo Life, 2020)](https://www.nintendolife.com/news/2020/12/feature_17-bits_jake_kazdal_on_the_journey_from_nintendo_game_counsellor_to_making_games_in_japan) | [examples/galak-z](examples/galak-z/README.md) | 2026-12-23 |
 | 3 | [MetaDrive, test_build_city.py (commit 20057ec, 2026)](https://github.com/metadriverse/metadrive/blob/20057ec69f622f0f2657141ec6d460a729b703d9/metadrive/tests/test_env/test_build_city.py) | [examples/metadrive](examples/metadrive/README.md) | 2026-12-23 |
 | 3 | [METAGAME folder (CMU AI Repository)](https://www.cs.cmu.edu/Groups/AI/areas/games/metagame/) | [examples/metagame](examples/metagame/README.md) | 2026-12-06 |
 | 3 | [Micropolis, rand.c (commit c1ba672, 2026)](https://github.com/SimHacker/micropolis/blob/c1ba672d6d9afbba50658fbc33da7f2d59ad0d29/micropolis-activity/src/sim/rand.c) | [examples/simcity](examples/simcity/README.md) | 2026-12-23 |
@@ -9572,6 +9592,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Mohawk Games, Wonders and Dynasties DLC Released (11 January 2024)](https://mohawkgames.com/2024/01/11/wonders-and-dynasties-dlc-released/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
 | 3 | [Mohawk Games, Wrath of Gods DLC Released (3 March 2025)](https://mohawkgames.com/2025/03/03/wrath-of-gods-dlc-released/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
 | 3 | [MonsterID, parts](https://github.com/splitbrain/monsterID/tree/5597f177b473343ff5cad9a6e0e5b255312c6096/parts) | [examples/identicons](examples/identicons/README.md) | 2026-12-23 |
+| 3 | [Narcisse, Galak-Z: The Kotaku Review (11 August 2015)](https://kotaku.com/galak-z-the-kotaku-review-1723466909) | [examples/galak-z](examples/galak-z/README.md) | 2026-12-23 |
 | 3 | [Nelson, Sales will dictate if From Dust gets multiplayer, level editor (Joystiq, 2010)](https://www.engadget.com/2010-09-30-sales-will-dictate-if-from-dust-gets-multiplayer-level-editor.html) | [examples/from-dust](examples/from-dust/README.md) | 2026-12-23 |
 | 3 | [Noisestorm, The Future Of Crab Champions (Steam, 18 March 2026)](https://steamcommunity.com/games/774801/announcements/detail/498348851509331000) | [examples/crab-champions](examples/crab-champions/README.md) | 2026-12-23 |
 | 3 | [Norris, Super Meat Boy Forever Review (VGChartz, 2020)](https://www.vgchartz.com/article/446817/super-meat-boy-forever-ns/) | [examples/super-meat-boy-forever](examples/super-meat-boy-forever/README.md) | 2026-12-23 |
@@ -9643,6 +9664,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Ray Fowler, LICENSE (Remnants of the Precursors source, 6 May 2022)](https://github.com/rayfowler/rotp-public/blob/e3726fc22c2c44316306c50c79779e3da1c4c140/LICENSE) | [examples/remnants-of-the-precursors](examples/remnants-of-the-precursors/README.md) | 2026-12-23 |
 | 3 | [Ray Fowler, Remnants of the Precursors (itch.io game page)](https://rayfowler.itch.io/remnants-of-the-precursors) | [examples/remnants-of-the-precursors](examples/remnants-of-the-precursors/README.md) | 2026-12-23 |
 | 3 | [Ray Fowler, UserPreferences.java (Remnants of the Precursors source, 6 May 2022)](https://github.com/rayfowler/rotp-public/blob/e3726fc22c2c44316306c50c79779e3da1c4c140/src/rotp/ui/UserPreferences.java) | [examples/remnants-of-the-precursors](examples/remnants-of-the-precursors/README.md) | 2026-12-23 |
+| 3 | [Reeves, Galak-Z: The Dimensional Review (Game Informer, 6 August 2015)](https://gameinformer.com/games/galak-z_the_dimensional/b/playstation4/archive/2015/08/06/galak-z-the-dimensional-game-informer-review) | [examples/galak-z](examples/galak-z/README.md) | 2026-12-23 |
 | 3 | [Reeves, Super Meat Boy Forever Review: Hardcore Hurdling (Game Informer, 2021)](https://gameinformer.com/review/super-meat-boy-forever/super-meat-boy-forever-review-hardcore-hurdling) | [examples/super-meat-boy-forever](examples/super-meat-boy-forever/README.md) | 2026-12-23 |
 | 3 | [Robohash](https://robohash.org/) | [examples/identicons](examples/identicons/README.md) | 2026-12-23 |
 | 3 | [RogueBasin, 7DRL Challenge 2013](https://www.roguebasin.com/index.php?title=7DRL_Challenge_2013) | [examples/a-rogue-dream](examples/a-rogue-dream/README.md) | 2026-12-23 |
@@ -9664,6 +9686,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Saltzman, Really Bad Chess+ (Common Sense Media, 2021)](https://www.commonsensemedia.org/game-reviews/really-bad-chess) | [examples/really-bad-chess](examples/really-bad-chess/README.md) | 2026-12-23 |
 | 3 | [Sanderson, Oh, wait, actually the best Wordle opener is not crane (3Blue1Brown, 2022, video)](https://www.3blue1brown.com/lessons/wordle-2/) | [examples/wordle](examples/wordle/README.md) | 2026-12-23 |
 | 3 | [Sapling Tree Gen 0.3.5, willow.py (preset)](https://github.com/blender/blender-addons/blob/b42d68627734cb18af0e6f41537063984313a284/add_curve_sapling/presets/willow.py) | [examples/sapling-tree-gen](examples/sapling-tree-gen/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
+| 3 | [Schilling, Galak-Z review (PC Gamer, 9 November 2015)](https://www.pcgamer.com/galak-z-the-dimensional-review/) | [examples/galak-z](examples/galak-z/README.md) | 2026-12-23 |
 | 3 | [Schlesinger and Gage, Knotwords 1.0.10 (Steam, December 2022)](https://steamcommunity.com/games/1963900/announcements/detail/5509622255173262256) | [examples/knotwords](examples/knotwords/README.md) | 2026-12-23 |
 | 3 | [Schlesinger and Gage, Knotwords 1.0.23 (Steam, May 2024)](https://steamcommunity.com/games/1963900/announcements/detail/4173226535402851081) | [examples/knotwords](examples/knotwords/README.md) | 2026-12-23 |
 | 3 | [Schlesinger and Gage, Knotwords 1.0.5 (Steam, May 2022)](https://steamcommunity.com/games/1963900/announcements/detail/3203758876951198011) | [examples/knotwords](examples/knotwords/README.md) | 2026-12-23 |

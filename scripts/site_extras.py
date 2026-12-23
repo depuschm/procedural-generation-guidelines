@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "galak-z": "lucide/line-squiggle",
     "planet-coaster": "lucide/ferris-wheel",
     "abzu": "lucide/fish",
     "old-world": "lucide/tags",

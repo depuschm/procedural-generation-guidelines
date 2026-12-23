@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The figure that never came: how a test finds rare content that is broken, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { font: inherit; padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  @media (max-width: 560px) {   /* all steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; padding: 3px 4px; }
+    .embed .ccap { min-height: 4.35em; }   /* room for three lines, so that the controls stay in place */
+  }
+  @media (max-width: 380px) {   /* the same row in the frame of the site on a phone, 343 px wide */
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .cnav { padding-left: 5px; padding-right: 5px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 1px; }
+    .embed .cnav .btn { min-width: 28px; padding: 3px 2px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 2.6em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .side p + h3, .side .legend + h3 { margin-top: 14px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; position: relative; }
+  /* A slider with a Play button, or a row of buttons. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .ctl .line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ctl input[type="range"] { flex: 1 1 auto; min-width: 60px; width: auto; margin: 0; }
+  .ctl .btn { padding: 4px 11px; min-width: 5.2em; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1.4 1 260px; max-width: 390px; font-size: .84rem; color: var(--muted); min-width: 0; min-height: 34px; }
+  .ckey .ctl .line { flex: 1 1 auto; min-width: 0; }
+  .ckey .ctl output { flex: none; min-width: 3.1em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .controls .ctl output { min-width: 3.1em; }
+  .controls input[type="range"] { width: 100%; margin: 2px 0; }
+  .ckey label.check { flex: 1 1 210px; }
+  .embed .credit { white-space: nowrap; }
+  @media (max-width: 380px) { .embed .credit .aft { display: none; } }
+  .controls label, .controls .ctl { justify-content: flex-start; }
+  .controls .check { align-self: end; min-height: 34px; }
+  .ckey label.check { flex: 0 1 auto; }
+  /* On a phone every step has the same room: four lines for the caption and two rows for the controls. */
+  .embed.narrow .ccap { min-height: 5.8em; }
+  .embed.narrow .ckey { min-height: 80px; align-content: flex-start; }
+  .side .long { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; } .side .long { margin-bottom: 8px; } .side .long:focus-visible { outline: 3px solid var(--accent); }
+  .note p { margin: 0 0 8px; } .note p:last-child { margin-bottom: 0; }
+  .ckey label:has(select) { flex: 0 1 auto; max-width: 100%; } .ckey select { flex: 0 1 auto; }
+  .ckey label output.word { min-width: 4.4em; } .ckey label output { min-width: 3.4em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } .legend .long-item { grid-column: 1 / -1; }
+  .side .legend + p { margin-top: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>The figure that never came</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Whoever calls up a rare event by hand sees that it works, but not whether it ever comes. The makers of Remnant: From the Ashes met this problem before their release (see <a href="../examples/remnant-ii/">Remnant II</a>), and the patch notes of Blue Prince tell of faults in its draws that lasted for months (see <a href="../examples/blue-prince/">Blue Prince</a>). Here a town hall clock has forty little figures, and seven of them have a fault. We look for them by ear, with friends and with a program, and then test the test.
+    <strong>The clock, its figures, their faults and every number are this page’s own. Neither studio gives its odds or the number of test games.</strong>
+  </p>
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="440" role="img" aria-label="A town hall clock and forty figures"></canvas>
+      <div class="meta">
+        <span id="budgetLine"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this state</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Town, the seed (any text)</span><span class="ls">Town</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Town, the seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label><span class="lx">Figure to look at</span><span class="ls">Figure</span> <output id="figOut" class="word"></output><input type="range" id="fig" min="1" max="40" step="1" aria-label="Figure to look at"></label>
+    <label><span class="lx">Somebody listens for</span><span class="ls">Listen</span> <output id="listenOut" class="word"></output><input type="range" id="listen" min="1" max="60" step="1" aria-label="Somebody listens for so many days"></label>
+    <label><span class="lx">Friends</span><span class="ls">Friends</span> <output id="friendsOut"></output><input type="range" id="friends" min="1" max="60" step="1" aria-label="Friends"></label>
+    <label class="check"><input type="checkbox" id="nights"> <span class="lx">They take turns at night, too</span><span class="ls">Also at night</span></label>
+    <label><span class="lx">What counts as an hour for a visit</span><span class="ls">Expect</span><select id="expect" aria-label="What counts as an hour for a visit"></select></label>
+    <label><span class="lx">The program listens for</span><span class="ls">Days</span> <output id="daysOut" class="word"></output><input type="range" id="days" min="0" max="5" step="1" aria-label="The program listens for"></label>
+    <label><span class="lx">Suspicious if a good figure is so far off in fewer than</span><span class="ls">Limit</span> <output id="limitOut" class="word"></output><input type="range" id="limit" min="0" max="9" step="1" aria-label="Suspicious if a good figure is so far off in fewer than"></label>
+    <label><span class="lx">With the fault it comes … as often</span><span class="ls">It comes</span><select id="factor" aria-label="With the fault it comes so often"></select></label>
+    <label><span class="lx">How often the figure should come, per hour</span><span class="ls">Chance</span> <output id="rareOut" class="word"></output><input type="range" id="rare" min="0" max="8" step="1" aria-label="How often the figure should come, per hour"></label>
+    <label><span class="lx">Test</span><span class="ls">Test</span><select id="test" aria-label="Test"></select></label>
+    <label><span class="lx">Fault that we put in</span><span class="ls">Fault</span><select id="plant" aria-label="Fault that we put in"></select></label>
+    <label class="check"><input type="checkbox" id="share"> <span class="lx">Every cut: share the limit among all its questions</span><span class="ls">Share the limit</span></label>
+    <label class="check"><input type="checkbox" id="show"> <span class="lx">Show which figures have a fault</span><span class="ls">Show the faults</span></label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the numbers behind the picture)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <p><strong>What to take along.</strong> Call rare things up by hand to see that they work, and then count many runs without help to see that they come (<a href="../general/taxonomy/#TAX-9">TAX-9</a>, <a href="../specific/quests/#QUEST-23">QUEST-23</a>, <a href="../general/taxonomy/#TAX-13">TAX-13</a>). Begin with two plain lists that need no expected number: what never came, and what came where the rules forbid it. In this demo, after 1,000 days, they find all four kinds of fault that stop a figure or send it out at the wrong time, and hardly ever accuse a good one. After a week the first list is mostly bad luck.</p>
+    <p><strong>Then put the right number beside each count.</strong> Let the program write down in how many hours a figure could have come, and multiply that by its chance. Wrong odds need this number, and time: with a limit of 1 in 1,000, about 8 expected visits for a figure that never comes, 30 for one that comes twice as often and 67 for one that comes half as often. Count by place, hour and circumstance as well (<a href="../general/randomness/#SEED-22">SEED-22</a>, <a href="../general/taxonomy/#TAX-57">TAX-57</a>), but share the limit among all these questions, or they accuse good figures. And let the test ring once on a clock that you broke yourself.</p>
+  </div>
+  <div class="note" data-full-only>
+    <p><strong>How far to trust the counts.</strong> We repeated step 10 on 400 clocks that don’t belong to this town. After 1,000 days “never came” found 2.00 of the 7 faults per clock, the two lists 4.00, the total 4.12, its own rule 5.59 and every cut 6.38. They accused 0.003, 0.003, 0.045, 0.045 and 0.86 good figures per clock; with a shared limit, every cut found 6.35 and accused 0.06. After a week the two lists accused 12.5. So the simplest test does much of the work, if it has enough days. The many cuts add one thing, the missing midnight, which nothing else shows reliably. The total alone never sees that a figure is twelve hours off. On 200 clocks, 20 friends left 7.3 figures that nobody had met, 2.6 of them with a fault; 60 friends who also listened at night left 2.6, and 2.1 of them had one. The worked-out numbers fit, too: over 2.4 million hours without a fault, all 39 figures with a formula came as often as it says, within the usual luck.</p>
+    <p>What would change them: every clock here has one fault of each of the seven kinds, which is our choice. In a game with more wrong odds and fewer impossible conditions, the two lists would find a smaller part, so look at the kinds in step 9 rather than at the sum. No wish is rarer than one visit in 5,000 hours; with rarer ones, “never came” needs more days. And the hours are independent draws. A game that draws without putting back, or that helps after bad luck, spreads its counts less than this page assumes.</p>
+  </div>
+  <h2 data-full-only>Eight other towns, one week each</h2>
+  <p class="lede" data-full-only>Pale figures never came in that week. Seven figures of every town have a fault. Click a town to go there.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    After <a href="https://www.youtube.com/watch?v=7liVo_cb2s0" target="_blank" rel="noopener">Pearl (2019)</a> <a href="https://steamcommunity.com/games/1569580/announcements/detail/543369627969782403" target="_blank" rel="noopener">Dogubomb (2025)</a>
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="the-figure-that-never-came.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Where the ideas come from:
+      <a href="https://www.youtube.com/watch?v=7liVo_cb2s0">John Pearl on the GDC stream, 2019</a> (Developer: interview), about Remnant: From the Ashes: tools could make an event appear, which shows that it works (step 1); in normal play somebody may not get a certain thing in three whole games (steps 2 and 3); friends and families on a couple of weekends, and their talk about who had seen what, gave a sense of how often things come (step 4).
+      Dogubomb’s patch notes for Blue Prince (Developer): <a href="https://steamcommunity.com/games/1569580/announcements/detail/543369627969782403">1.6, September 2025</a>, with a bug “that has eluded us for a long time” and kept something rare from being dug up (the figure that never comes), and a kind of room that couldn’t come at corners and edges (the missing midnight); <a href="https://steamcommunity.com/games/1569580/announcements/detail/516333443304391037">1.2, April 2025</a>, with rarities read from another save file (wrong odds); <a href="https://steamcommunity.com/games/1569580/announcements/detail/686378575516926243">1.7, April 2026</a>, with a bonus for green rooms that also brought others (a rule at the wrong time).
+      The idea that a test must fail on a generator with a known fault is rule <a href="../general/randomness/#SEED-22">SEED-22</a>, where its sources are named. The pages <a href="../examples/remnant-ii/">Remnant II</a> and <a href="../examples/blue-prince/">Blue Prince</a> tell the rest. This demo has no connection with the games or their makers, and nothing in it comes from their files.
+    </p>
+    <p>
+      What is this page’s own: <strong>everything that is counted</strong>, the clock, the list of wishes, the seven kinds of fault, the tests and their limits. The sources don’t say how either studio counts.
+      <strong>The hours.</strong> At every full hour each figure rolls for itself, so several can come at once. It rains a quarter of the time, six hours on average. “Right after the goose” means in the hour after the goose came. The chance always counts for the hours in which the figure may come.
+      <strong>The expected numbers.</strong> A figure that isn’t allowed right after the dog may come in 1 − (the part of hours with the dog) of all hours, one that never comes twice in a row in 1 / (1 + chance), and so on. For the sweeper, who comes only after an hour in which nobody came, all other figures, the hour and the weather matter at once, and we give no short formula: this page counts those hours on the same clock without its faults, for 100,000 hours. With “hours from the log” it needs neither.
+      <strong>The limit.</strong> For a count of k in n allowed hours, the page adds up the chances of all counts at least as far off on the same side and doubles the sum. For figures whose own visits change their hours, such as the drummer, that is only nearly exact.
+    </p>
+    <p>
+      <strong>The faults.</strong> Each clock has one of every kind, on figures that chance picks among those that can have it. A clock with a fault and one without use the same dice. <strong>The friends</strong> each have a clock with the same wishes and the same faults, but other dice; they listen on two Saturdays and Sundays, from 8 to 22 o’clock, or round the clock.
+      <strong>The town.</strong> Of 10,880 names we took “Barley Moor” because there the ghost is the figure that never comes, the rooster is twelve hours off and the cat forgets the dog, and chose the dice so that its counts lie close to the expected ones. The 100 other clocks of steps 6, 9 and 10 lie close to the middle of 400.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page’s address, so a copied link reproduces this exact picture.
+      See also the sibling demos <a href="both-on-the-same-day.html">Both on the same day</a>, on how long a wait can get when nothing is broken, <a href="seven-kinds-of-luck.html">Seven kinds of luck</a>, with a loaded wheel that is found by counting, <a href="the-setting-or-the-dice.html">The setting or the dice?</a>, on two heaps that overlap, <a href="which-harbour-which-parcel.html">Which harbour, which parcel?</a>, on draws that are tied to each other, and <a href="something-is-wrong-but-where.html">Something is wrong, but where?</a>, on what a check should say.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// Seeded numbers: every number depends only on a key and a counter
+// ---------------------------------------------------------------------------
+function hash(text) { let h = 2166136261; for (const c of String(text)) h = Math.imul(h ^ c.codePointAt(0), 16777619); return h >>> 0; }
+function stir(a, b) { let h = Math.imul(a ^ Math.imul(b + 0x9e3779b9 | 0, 0x85ebca6b), 0xc2b2ae35); h ^= h >>> 13; h = Math.imul(h, 0x27d4eb2f); h ^= h >>> 16; h = Math.imul(h, 0x165667b1); return (h ^ h >>> 15) >>> 0; }
+const FULL = 4294967296, luck = (a, b) => stir(a, b) / FULL;
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+// ---------------------------------------------------------------------------
+// The list of wishes: forty figures, and when each of them may come
+// ---------------------------------------------------------------------------
+// Rules: any hour; day (6 to 17 o'clock); night (18 to 5); late (22 to 3, across midnight); noon; rain; dry;
+// not: not in the hour after somebody; only: only in the hour after somebody; once: never twice in a row; quiet: only after an hour in which nobody came
+const FIG = [
+  ["Dog", "any"], ["Fox", "any"], ["Goose", "any"], ["Juggler", "any"], ["King", "any"], ["Baker", "any"], ["Bear", "any"], ["Postman", "any"],
+  ["Rooster", "day"], ["Gardener", "day"], ["Bee", "day"], ["Painter", "day"], ["Teacher", "day"], ["Butterfly", "day"],
+  ["Owl", "night"], ["Hedgehog", "night"], ["Moon", "night"], ["Watchman", "night"], ["Moth", "night"], ["Stargazer", "night"],
+  ["Ghost", "late"], ["Bat", "late"], ["Burglar", "late"], ["Cook", "noon"],
+  ["Frog", "rain"], ["Snail", "rain"], ["Duck", "rain"], ["Umbrella", "rain"], ["Kite", "dry"], ["Lizard", "dry"], ["Cyclist", "dry"],
+  ["Cat", "not", 0], ["Mouse", "not", 31], ["Hare", "not", 1], ["Queen", "not", 4], ["Gosling", "only", 2], ["Nurse", "only", 3], ["Drummer", "once"], ["Dancer", "once"], ["Sweeper", "quiet"],
+].map(([name, rule, who]) => ({ name, rule, who: who === undefined ? -1 : who }));
+const N = FIG.length, DAY = 24, SWEEPER = N - 1;
+const LATE = h => h >= 22 || h <= 3, INDAY = h => h >= 6 && h < 18;
+const BYHOUR = { any: () => true, day: INDAY, night: h => !INDAY(h), late: LATE, noon: h => h === 12 };
+const RAIN = 0.25, STOPS = 1 / 6, STARTS = STOPS * RAIN / (1 - RAIN);      // it rains a quarter of the time, six hours on average
+// Chances: one in so many of the hours in which the figure may come. The ones that others wait for come often.
+const OFTEN = [4, 5, 6, 7, 8, 9, 10, 12], RARER = [10, 12, 15, 20, 25, 30, 40, 50, 60, 80, 100, 120, 150, 200, 250, 300, 400, 500, 600, 800, 1000, 1200, 1500, 2000];
+const BUSY = [0, 1, 2, 3, 4, 31, 37, 38];
+const SCARCE = 1 / 4000;                     // no wish may be rarer than this, counted over all hours
+const SHARE0 = { any: 1, day: 0.5, night: 0.5, late: 0.25, noon: 1 / 24, rain: RAIN, dry: 1 - RAIN, not: 0.88, only: 0.12, once: 0.88, quiet: 0.2 };
+function shuffled(l, key) { const a = l.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(luck(key, i) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+// ---------------------------------------------------------------------------
+// The faults: what the clock does instead of the wish
+// ---------------------------------------------------------------------------
+const KINDS = ["and", "zero", "swap", "rule", "gap", "half", "double"];
+const FAULT = { NONE: 0, AND: 1, ZERO: 2, SWAP: 3, RULE: 4, GAP: 5, HALF: 6, DOUBLE: 7 };
+const MAYHAVE = {
+  1: (f, n) => f.rule === "late",                                       // "after 22 and before 4": never true
+  2: (f, n) => n >= 200,                                                // the chance goes into a field for whole per cent and becomes 0
+  3: (f, n) => ["day", "night", "noon", "late"].includes(f.rule),       // am and pm mixed up: twelve hours too late
+  4: (f, n) => f.rule === "not" || f.rule === "dry",                    // the rule was forgotten
+  5: (f, n) => f.rule === "any" && n <= 100,                            // one hour is missing: midnight is 0, and the table starts with 1
+  6: (f, n) => true, 7: (f, n) => true };                               // half as often, twice as often
+// The clock of a seed: its wishes (one in odds[f]) and its faults (fault[f], 0 for none)
+function makeClock(h) {
+  const odds = new Array(N).fill(0), key = stir(h, 7001), many = shuffled(OFTEN, key); BUSY.forEach((f, i) => { odds[f] = many[i]; });
+  const deck = shuffled([...RARER, ...RARER], stir(h, 7002)); let at = 0;
+  FIG.forEach((f, i) => { if (odds[i]) return; const top = SHARE0[f.rule] / SCARCE, low = f.rule === "noon" || f.rule === "only" || f.rule === "quiet" ? 0.2 : 1; let n = deck[at++]; if (low < 1) n = Math.max(2, Math.round(n * low)); while (n > top) n = Math.round(n / 2); odds[i] = n; });
+  const fault = new Array(N).fill(0);
+  [1, 2, 3, 4, 5, 6, 7].forEach(k => { const l = FIG.map((_, i) => i).filter(i => !fault[i] && MAYHAVE[k](FIG[i], odds[i])); if (l.length) fault[l[Math.floor(luck(h, 7010 + k) * l.length)]] = k; });
+  return { h, odds, fault };
+}
+// The part of all hours in which a figure may come, worked out from the wishes alone. NaN: no short formula (the sweeper).
+// comes(f): the part of all hours in which f does come
+function shareOf(odds, f) {
+  const r = FIG[f].rule, w = FIG[f].who;
+  if (r === "not") return 1 - comes(odds, w); if (r === "only") return comes(odds, w); if (r === "once") return 1 / (1 + 1 / odds[f]); if (r === "quiet") return NaN;
+  return r === "rain" ? RAIN : r === "dry" ? 1 - RAIN : r === "noon" ? 1 / 24 : r === "late" ? 6 / 24 : r === "any" ? 1 : 0.5;
+}
+const comes = (odds, f) => shareOf(odds, f) / odds[f];
+
+// ---------------------------------------------------------------------------
+// The clock runs, and a program writes down every hour: the weather and who came
+// ---------------------------------------------------------------------------
+// The dice belong to a town (dice), a figure and an hour. A clock with faults and one without use the same dice.
+// The log counts who came by hour, by weather and by who came the hour before, and how many hours of each kind there were.
+// awake: the hours of a week in which somebody listens. The clock runs on without them.
+const Q_ = N + 1, NOBODY = N;                // who came the hour before: NOBODY stands for an empty hour
+const LEAD = [...new Set(FIG.map((f, i) => (f.rule === "once" ? i : f.who)).filter(w => w >= 0))], LEADER = FIG.map((f, i) => LEAD.indexOf(f.rule === "once" ? i : f.who));      // the figures that others depend on
+const CODE = { any: 0, day: 1, night: 2, late: 3, noon: 4, rain: 5, dry: 6, not: 7, only: 8, once: 9, quiet: 10 }, RULE = Int8Array.from(FIG, f => CODE[f.rule]), WHO = Int8Array.from(FIG, (f, i) => (f.rule === "once" ? i : f.who));
+const newLog = () => ({ hours: 0, came: new Int32Array(N), at: new Int32Array(N * 48), kind: new Int32Array(48), after: new Int32Array(Q_ * 48), pair: new Int32Array(LEAD.length * Q_), before: new Int32Array(N * Q_), wrong: new Int32Array(N) });
+const copyLog = l => { const o = {}; for (const k of Object.keys(l)) o[k] = typeof l[k] === "number" ? l[k] : l[k].slice(); return o; };
+// May figure f come? h: the hour, wet: does it rain, was: who came the hour before, empty: nobody came the hour before
+function mayCome(f, h, wet, was, empty) {
+  switch (RULE[f]) { case 0: return 1; case 1: return h >= 6 && h < 18 ? 1 : 0; case 2: return h < 6 || h >= 18 ? 1 : 0; case 3: return h >= 22 || h <= 3 ? 1 : 0; case 4: return h === 12 ? 1 : 0; case 5: return wet; case 6: return 1 - wet; case 7: case 9: return 1 - was[WHO[f]]; case 8: return was[WHO[f]]; default: return empty; }
+}
+const chanceOf = (clock, fault, f) => (fault[f] === FAULT.AND || fault[f] === FAULT.ZERO ? 0 : fault[f] === FAULT.HALF ? 0.5 : fault[f] === FAULT.DOUBLE ? 2 : 1) / clock.odds[f];
+// What the clock itself does with its rule, right or wrong
+const lets = (k, f, h, wet, was, empty) => (k === FAULT.SWAP ? mayCome(f, (h + 12) % 24, wet, was, empty) : k === FAULT.RULE ? 1 : k === FAULT.GAP && h === 0 ? 0 : mayCome(f, h, wet, was, empty));
+function runClock(clock, dice, hours, o) {
+  o = o || {}; const fault = o.fault || clock.fault, log = newLog(), marks = o.marks, out = [], keep = o.keep, awake = o.awake;
+  const key = new Int32Array(N), lim = new Float64Array(N); for (let f = 0; f < N; f++) { key[f] = stir(dice, 500 + f); lim[f] = FULL * chanceOf(clock, fault, f); }
+  const sky = stir(dice, 499), was = new Uint8Array(N), here = new Int32Array(N), last = new Int32Array(N); let rain = 0, nl = 0, m = 0;
+  for (let t = 0; t < hours; t++) {
+    const h = t % 24, u = luck(sky, t), empty = t > 0 && !nl ? 1 : 0; let n = 0; rain = t === 0 ? (u < RAIN ? 1 : 0) : rain ? (u >= STOPS ? 1 : 0) : (u < STARTS ? 1 : 0);
+    for (let f = 0; f < N; f++) if (stir(key[f], t) < lim[f] && lets(fault[f], f, h, rain, was, empty)) here[n++] = f;
+    if (!awake || awake[t % 168]) {
+      const c = h * 2 + rain; log.hours++; log.kind[c]++;
+      for (let i = 0; i < n; i++) { const f = here[i]; log.came[f]++; log.at[f * 48 + c]++; if (!mayCome(f, h, rain, was, empty)) log.wrong[f]++; for (let j = 0; j < nl; j++) log.before[f * Q_ + last[j]]++; if (empty) log.before[f * Q_ + NOBODY]++; }
+      for (let j = 0; j < nl; j++) { log.after[last[j] * 48 + c]++; for (let w = 0; w < LEAD.length; w++) if (was[LEAD[w]]) log.pair[w * Q_ + last[j]]++; } if (empty) log.after[NOBODY * 48 + c]++;
+    }
+    if (keep) keep.push({ t, h, rain, here: [...here.subarray(0, n)], empty });
+    for (let j = 0; j < nl; j++) was[last[j]] = 0; for (let i = 0; i < n; i++) { was[here[i]] = 1; last[i] = here[i]; } nl = n;
+    if (marks && t + 1 === marks[m]) { out.push(copyLog(log)); m++; }
+  }
+  return marks ? out : log;
+}
+// In how many of these hours was figure f allowed to come? All of it follows from the log. Cells: 24 hours × dry or rain
+const freeCell = (f, c) => mayCome(f, c >> 1, c & 1, null, 0);
+function cellsOf(log, f) { const r = RULE[f], o = new Int32Array(48), a = r === 10 ? NOBODY : WHO[f]; for (let c = 0; c < 48; c++) o[c] = r < 7 ? (freeCell(f, c) ? log.kind[c] : 0) : r === 8 || r === 10 ? log.after[a * 48 + c] : log.kind[c] - log.after[a * 48 + c]; return o; }
+const mayOf = (log, f) => cellsOf(log, f).reduce((a, v) => a + v, 0);
+function mayAfter(log, f, x) { const r = RULE[f]; if (r === 10) return x === NOBODY ? log.after.slice(NOBODY * 48).reduce((a, v) => a + v, 0) : 0; let n = 0; if (r < 7) { for (let c = 0; c < 48; c++) if (freeCell(f, c)) n += log.after[x * 48 + c]; return n; } for (let c = 0; c < 48; c++) n += log.after[x * 48 + c]; const p = x === NOBODY ? 0 : log.pair[LEADER[f] * Q_ + x]; return r === 8 ? p : n - p; }
+
+// ---------------------------------------------------------------------------
+// How rare is such a count? n hours, a chance of p in each, k times seen
+// ---------------------------------------------------------------------------
+const LG = [0]; function lgam(n) { while (LG.length <= Math.min(n, 4000)) LG.push(LG[LG.length - 1] + Math.log(LG.length)); if (n <= 4000) return LG[n]; const x = n + 1; return (x - 0.5) * Math.log(x) - x + 0.9189385332046727 + 1 / (12 * x) - 1 / (360 * x * x * x); }      // ln(n!)
+function atMost(k, n, p) { if (k < 0) return 0; if (k >= n) return 1; const m = n * p; if (k > m) return 1 - atLeastSum(k + 1, n, p); let term = Math.exp(lgam(n) - lgam(k) - lgam(n - k) + k * Math.log(p) + (n - k) * Math.log1p(-p)), s = term; for (let i = k; i > 0; i--) { term *= i * (1 - p) / ((n - i + 1) * p); s += term; if (term < s * 1e-9) break; } return Math.min(1, s); }
+function atLeastSum(k, n, p) { let term = Math.exp(lgam(n) - lgam(k) - lgam(n - k) + k * Math.log(p) + (n - k) * Math.log1p(-p)), s = term; for (let i = k; i < n; i++) { term *= (n - i) * p / ((i + 1) * (1 - p)); s += term; if (term < s * 1e-9) break; } return Math.min(1, s); }
+function atLeast(k, n, p) { if (k <= 0) return 1; if (k > n) return 0; return k > n * p ? atLeastSum(k, n, p) : 1 - atMost(k - 1, n, p); }
+// The chance of a count at least so far off, to this side or the other: twice the smaller tail
+function rarity(k, n, p) { if (!n) return k ? 0 : 1; if (p >= 1) return k === n ? 1 : 0; if (p <= 0) return k ? 0 : 1; const m = n * p; return Math.min(1, 2 * (k <= m ? atMost(k, n, p) : atLeast(k, n, p))); }
+// Counts near the expected number need no sum: nobody would call them strange
+const PLAIN = 1, rough = (k, n, p) => { if (!n) return k ? 0 : PLAIN; const d = k - n * p; return d * d < 1.6 * n * p * (1 - p) ? PLAIN : rarity(Math.min(k, n), n, p); };
+
+// ---------------------------------------------------------------------------
+// What a program reads from the log: every count beside the number that the wishes promise
+// ---------------------------------------------------------------------------
+const CUTS = 24 + 2 + Q_, total48 = (l, f) => { let n = 0; for (let c = 0; c < 48; c++) n += l[f * 48 + c]; return n; };
+// The counts of figure f in one cut. part: list of [came, hours in which it might have come]
+function cutOf(log, f, cut) {
+  const o = [], cells = cellsOf(log, f), at = c => log.at[f * 48 + c];
+  if (cut === "hour") for (let h = 0; h < 24; h++) o.push([at(2 * h) + at(2 * h + 1), cells[2 * h] + cells[2 * h + 1]]);
+  if (cut === "rain") for (let w = 0; w < 2; w++) { let a = 0, b = 0; for (let h = 0; h < 24; h++) { a += at(2 * h + w); b += cells[2 * h + w]; } o.push([a, b]); }
+  if (cut === "before") for (let x = 0; x < Q_; x++) o.push([log.before[f * Q_ + x], mayAfter(log, f, x)]);
+  return o;
+}
+// How rare each count is if the clock follows its wishes. total: all of them; own: only the hours in which it may come, and 0 if it
+// ever came in another one; cuts: the rarest of all counts by hour, weather and the one before; itself: against what the clock does, not what it should do
+function judge(log, clock, fault, deep) {
+  return FIG.map((_, f) => {
+    const p = 1 / clock.odds[f], may = mayOf(log, f), came = log.came[f], wrong = log.wrong[f], r = { came, may, wrong, hope: may * p, total: rough(came, may, p), own: wrong ? 0 : rough(came, may, p) };
+    if (deep) { r.cuts = r.own; if (r.cuts > 0) for (const c of ["hour", "rain", "before"]) for (const [k, n] of cutOf(log, f, c)) { const q = rough(k, n, p); if (q < r.cuts) r.cuts = q; }
+      const k = fault[f]; let n = may; if (k === FAULT.RULE) n = log.hours; if (k === FAULT.GAP) n -= log.kind[0] + log.kind[1]; if (k === FAULT.SWAP) { n = 0; for (let c = 0; c < 48; c++) if (freeCell(f, (c + 24) % 48)) n += log.kind[c]; } r.itself = rough(came, n, chanceOf(clock, fault, f)); }
+    return r;
+  });
+}
+// ---------------------------------------------------------------------------
+// How many hours does a fault need to show? n hours that count, chance p, and the clock really does it factor times as often
+// ---------------------------------------------------------------------------
+function edges(n, p, limit) {      // the counts at which the alarm rings: up to lo, and from hi on
+  const m = n * p; let a = -1, b = Math.floor(m); if (rarity(0, n, p) < limit) { a = 0; while (b - a > 1) { const c = (a + b) >> 1; if (rarity(c, n, p) < limit) a = c; else b = c; } } const lo = a;
+  a = Math.ceil(m); b = Math.min(n, Math.ceil(m + 12 * Math.sqrt(m) + 40)); if (rarity(b, n, p) >= limit) return [lo, n + 1]; while (b - a > 1) { const c = (a + b) >> 1; if (rarity(c, n, p) < limit) b = c; else a = c; } return [lo, b];
+}
+function rings(n, p, factor, limit) { const [lo, hi] = edges(n, p, limit), q = Math.min(1, p * factor); return Math.min(1, (lo >= 0 ? (q ? atMost(lo, n, q) : 1) : 0) + (hi <= n && q ? atLeast(hi, n, q) : 0)); }
+// ---------------------------------------------------------------------------
+// Counting, once for each question, and in slices if it takes long
+// ---------------------------------------------------------------------------
+const sum = l => l.reduce((a, v) => a + v, 0), CLOCKS = 100, SOUND = new Array(N).fill(0);
+const store = new Map(), clock_ = { until: Infinity, missing: 0 };
+// Work that is done once and kept. When the time for one picture is over, the rest is left for the next slice.
+function kept(key, work) {
+  if (store.has(key)) return store.get(key);
+  if (performance.now() > clock_.until) { clock_.missing++; return undefined; }
+  const v = work(); if (store.size > 6000) store.clear(); store.set(key, v); return v;
+}
+// Things that are small enough to be there at once, whatever the time
+const now_ = (key, work) => { if (!store.has(key)) store.set(key, work()); return store.get(key); };
+const DAYS = [7, 30, 100, 300, 1000, 3000], LIMITS = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 100000], WEEK = 168, WEEKENDS = 4;      // two weekends are four days
+const OURS = 250;                          // which dice our own clock gets
+const FACTORS = [0, 0.25, 0.5, 0.75, 1.25, 1.5, 2, 3], RARES = [10, 20, 50, 100, 200, 500, 1000, 2000, 4000];
+const clockOf = h => now_("clock|" + h, () => makeClock(h));
+// Our clock with its faults, or without them (fault: a list), over so many hours. The first week is the same in every step.
+const logOf = (h, hours, fault, name) => now_(["log", h, hours, name || "own"].join("|"), () => runClock(clockOf(h), stir(h, OURS), hours, { fault: fault || clockOf(h).fault }));
+const judged = (h, hours, deep) => now_(["judge", h, hours].join("|"), () => judge(logOf(h, hours), clockOf(h), clockOf(h).fault, true));
+// The sweeper: no short formula for the hours after which nobody came. So count them on this clock without its faults.
+const TRYOUT = 100000, quietShare = h => now_("quiet|" + h, () => mayOf(runClock(clockOf(h), stir(h, 3), TRYOUT, { fault: SOUND }), SWEEPER) / TRYOUT);
+const shareIn = (h, f) => (f === SWEEPER ? quietShare(h) : shareOf(clockOf(h).odds, f));
+// Friends: each has a clock of the same make at home, with other dice, and listens on two weekends
+const listening = nights => Uint8Array.from({ length: WEEK }, (_, i) => (i >= 120 && (nights || (i % 24 >= 8 && i % 24 <= 22)) ? 1 : 0));
+const friendLog = (h, i, nights) => now_(["friend", h, i, nights ? 1 : 0].join("|"), () => { const l = runClock(clockOf(h), stir(h, 2600 + i), 2 * WEEK, { awake: listening(nights) }); return { came: l.came, may: FIG.map((_, f) => mayOf(l, f)), hours: l.hours }; });
+
+// Many clocks: 100 other towns, each with a fault of every kind. All six lengths are marks of the same run.
+const FIELDS = 6;                            // came, came when it must not, and how rare: total, own rule, every cut, against the clock itself
+const townOf = (h, i) => stir(h, 9000 + i);
+function packed(log, clock, fault, deep) { const o = new Float64Array(N * FIELDS); judge(log, clock, fault, deep).forEach((r, f) => { o.set([r.came, r.wrong, r.total, r.own, deep ? r.cuts : 1, deep ? r.itself : 1], f * FIELDS); }); return o; }
+const manyClocks = (h, last) => { const l = []; for (let i = 0; i < CLOCKS; i++) { const q = kept(["many", h, last, i].join("|"), () => { const c = makeClock(townOf(h, i)), marks = DAYS.slice(0, last + 1).map(d => d * 24); return { fault: c.fault, at: runClock(c, stir(c.h, 1), marks[last], { marks }).map(g => packed(g, c, c.fault, true)) }; }); if (!q) break; l.push(q); } return l; };
+const soundClocks = (h, last) => { const l = []; for (let i = 0; i < CLOCKS; i++) { const q = kept(["sound", h, last, i].join("|"), () => { const c = makeClock(townOf(h, i)); return packed(runClock(c, stir(c.h, 2), DAYS[last] * 24, { fault: SOUND }), c, SOUND, false); }); if (!q) break; l.push(q); } return l; };
+
+// ---------------------------------------------------------------------------
+// The tests: does this one ring for figure f? q: the packed numbers of one clock, lim: the limit
+// ---------------------------------------------------------------------------
+const T_ = { HAND: 0, NEVER: 1, WRONG: 2, TOTAL: 3, OWN: 4, CUTS: 5, ITSELF: 6, TWO: 7 };
+function ringsFor(test, q, f, lim, share) {
+  const a = f * FIELDS;
+  switch (test) { case 1: return q[a] === 0; case 2: return q[a + 1] > 0; case 3: return q[a + 2] < lim; case 4: return q[a + 3] < lim; case 5: return share ? q[a + 3] < lim || q[a + 4] < lim / CUTS : q[a + 4] < lim; case 6: return q[a + 5] < lim; case 7: return q[a] === 0 || q[a + 1] > 0; default: return false; }
+}
+// Over many clocks: how often each kind of fault is found, how many faults of seven, how many sound figures are accused
+function score(list, at, test, lim, share) {
+  const found = new Array(8).fill(0); let accused = 0, clocks = 0;
+  for (const q of list) { let a = 0; for (let f = 0; f < N; f++) if (ringsFor(test, q.at[at], f, lim, share)) { if (q.fault[f]) found[q.fault[f]]++; else a++; } accused += a; if (a) clocks++; }
+  const n = list.length || 1; return { n: list.length, found, all: sum(found) / n, accused: accused / n, clocks };
+}
+// The smallest number of times that a figure should have come, so that at least 9 of 10 clocks with this fault ring
+const needed = (factor, one, lim) => now_(["need", factor, one, lim].join("|"), () => { const p = 1 / one, ok = m => rings(Math.round(m * one), p, factor, lim) >= 0.9; let m = 1; while (m < 1e6 && !(ok(m) && ok(m * 1.03) && ok(m * 1.07))) m *= 1.04; let a = m / 1.04; for (let i = 0; i < 6; i++) { const c = (a + m) / 2; if (ok(c)) m = c; else a = c; } return m; });
+
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const WIDE = [700, 440], PHONE = [372, 540];
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f8f6f0", ink: "#1f2328", muted: "#565e67", line: "#d5d0c4", quiet: "#ebe7dc", accent: "#1f5fa8", soft: "#d5e4f5", red: "#b0301c", redSoft: "#f6d8cf", good: "#2f6b2c", goodSoft: "#d3e8c9", bar: "#8b949e", ghost: "#6b7480", wait: "#e2dfd5", card: "#fffdf8",
+    out: "#3a3632", skin: "#eec39a", hair: "#6b472d", boot: "#4a4038", wood: "#a87445", woodInk: "#5d3a1c", shade: "rgba(60,50,40,0.14)", bat: "#5b5470", paleness: 0.28, day: "#fdf3cf", night: "#c9d3ea", wall: "#e9d9bb", wallInk: "#8a7452", roof: "#a9513a", stage: "#3f4a68", rain: "#4a86b8", dry: "#d9a433", lamp: "#7fb56b", false_: "#e2836b", lineC: "#a05fb0" },
+  dark: { bg: "#15191b", ink: "#e8ebee", muted: "#abb4bc", line: "#39434b", quiet: "#283036", accent: "#7ab2f4", soft: "#1f3f60", red: "#ff9a80", redSoft: "#55281f", good: "#a9dc98", goodSoft: "#27472a", bar: "#77828c", ghost: "#98a2ab", wait: "#2b3338", card: "#1d2326",
+    out: "#0b0d0e", skin: "#e9b98f", hair: "#8a5f3f", boot: "#6d6056", wood: "#b0804f", woodInk: "#e2c39e", shade: "rgba(0,0,0,0.16)", bat: "#8f86ad", paleness: 0.3, day: "#4b432a", night: "#2a3350", wall: "#6f6350", wallInk: "#c9b48e", roof: "#8a4634", stage: "#1a2136", rain: "#6fa9d8", dry: "#dcae4a", lamp: "#4f8a45", false_: "#a8503c", lineC: "#cf9be0" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+let labels = null;                     // filled only while a test looks for labels that touch
+let hits = [];                         // the places in the picture that can be tapped
+let phone = false;                     // is the narrow picture being drawn? Its small print is a little larger, because a phone may show it at 343 px
+let sharp = 1;                         // pixels of the canvas for one unit of the picture: 2 on a fine screen
+const least = size => (phone ? Math.max(12, size) : size);
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function T(ctx, s, x, y, o) {
+  if (o.hide) return 0;
+  let size = o.exact ? o.size : least(o.size || 12);
+  setFont(ctx, size, o.bold);
+  if (o.max) { while (size > (phone ? 11.5 : 10.5) && ctx.measureText(s).width > o.max) setFont(ctx, size -= 0.5, o.bold); while (s.length > 2 && ctx.measureText(s).width > o.max) s = s.replace(/…$/, "").slice(0, -1) + "…"; }
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle"; ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  const w = ctx.measureText(s).width;
+  if (labels && !o.quiet) { const q = x - (o.align === "center" ? w / 2 : o.align === "right" ? w : 0); labels.push({ s, x0: q, y0: y - size * 0.45, x1: q + w, y1: y + size * 0.45 }); }
+  return w;
+}
+function wide(ctx, s, size, bold) { setFont(ctx, least(size), bold); return ctx.measureText(s).width; }
+const small = (ctx, pal, s, x, y, o) => T(ctx, s, x, y, { size: 11.5, color: pal.muted, ...(o || {}) });
+const head = (ctx, pal, s, x, y, o) => T(ctx, s, x, y, { size: 12.5, bold: true, color: pal.ink, ...(o || {}) });
+function para(ctx, pal, s, x, y, w, o) {      // a few words over several lines; returns the middle of the line after the last
+  const q = { size: 12, lh: 15.5, color: pal.ink, ...(o || {}) }; let l = "";
+  const flush = () => { if (l) { T(ctx, l, x, y, { ...q, max: w }); y += q.lh; } l = ""; };
+  for (const word_ of s.split(" ")) { const next_ = l ? l + " " + word_ : word_; if (l && wide(ctx, next_, q.size, q.bold) > w) { flush(); l = word_; } else l = next_; } flush(); return y;
+}
+function line(ctx, pts, colour, width, dash) {
+  if (pts.length < 2) return;
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.lineJoin = ctx.lineCap = "round"; if (dash) { ctx.setLineDash(dash); ctx.lineCap = "butt"; }
+  ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); ctx.restore();
+}
+function shape(ctx, pts, fill, stroke, width) { ctx.save(); ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.lineJoin = "round"; ctx.stroke(); } ctx.restore(); }
+function box(ctx, x, y, w, h, fill, stroke, width, r) {
+  if (w <= 0 || h <= 0) return;
+  ctx.save(); ctx.beginPath(); if (r) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.stroke(); } ctx.restore();
+}
+function dashed(ctx, x, y, w, h, col) { if (w <= 0 || h <= 0) return; ctx.save(); ctx.setLineDash([3, 2]); ctx.strokeStyle = col; ctx.lineWidth = 1.3; ctx.strokeRect(x, y, w, h); ctx.restore(); }
+function disc(ctx, x, y, r, fill, stroke, width) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1.5; ctx.stroke(); } }
+function oval(ctx, x, y, a, b, t, fill, stroke, width) { ctx.beginPath(); ctx.ellipse(x, y, a, b, t || 0, 0, 7); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.stroke(); } }
+const cross = (ctx, x, y, r, col, w) => { line(ctx, [[x - r, y - r], [x + r, y + r]], col, w); line(ctx, [[x - r, y + r], [x + r, y - r]], col, w); };
+const tick = (ctx, x, y, r, col, w) => line(ctx, [[x - r, y], [x - r * 0.25, y + r * 0.75], [x + r, y - r * 0.75]], col, w);
+// The small print under a picture: what the marks mean. Items that don't fit go to the next row; returns the height of the last row.
+function keyRow(ctx, pal, items, x, y, w) { let a = x; for (const [mark, text, room] of items) { const r = room || 22, b = r + wide(ctx, text, 11.5) + 13; if (a > x && a + b - 13 > x + w) { a = x; y += phone ? 19 : 18; } mark(ctx, a + (r - 4) / 2, y); small(ctx, pal, text, a + r, y); a += b; } return y; }
+
+// ---- The forty figures, little painted wood. x: the middle, y: the ground, s: the height ----
+const HAT = { Juggler: "jester", King: "crown", Baker: "scarf", Postman: "cap", Gardener: "straw", Painter: "beret", Teacher: "bun", Watchman: "cap", Stargazer: "point", Burglar: "wool", Cook: "toque", Umbrella: "none", Kite: "none", Queen: "crown", Nurse: "nurse", Drummer: "tall", Sweeper: "flat" };
+const COAT = { Juggler: ["#d8483a", "#e9a13b"], King: ["#a8323c"], Baker: ["#d9b27c"], Postman: ["#3f6fb5"], Gardener: ["#5d9a56"], Painter: ["#7a78b8"], Teacher: ["#8a6a9c"], Watchman: ["#3d5a78"], Stargazer: ["#5a4a9c"], Burglar: ["#5b6168"], Cook: ["#f4f1e8"], Umbrella: ["#d79a2f"], Kite: ["#4f9aa8"], Queen: ["#3f8d74"], Nurse: ["#8fc3dd"], Drummer: ["#c23f3f"], Sweeper: ["#6d6259"] };
+const TALL = ["Juggler", "Umbrella", "Stargazer"];
+function fig(ctx, pal, k, x, y, s, pale) {
+  const name = FIG[k].name, O = pal.out, w = clamp(1.05 / s, 0.016, 0.05); ctx.save(); ctx.translate(x, y); ctx.scale(s, s); if (pale) ctx.globalAlpha = pal.paleness; ctx.lineJoin = ctx.lineCap = "round"; if (TALL.includes(name)) ctx.scale(0.89, 0.89);
+  const E = (a, b, c, d, f, t) => oval(ctx, a, b, c, d, t || 0, f, O, w), P = (l, f) => shape(ctx, l, f, O, w), L = (l, c, q) => line(ctx, l, c || O, q || w), B = (a, b, c, d, f, r) => box(ctx, a, b, c, d, f, O, w, r || 0), D = (a, b, r, f) => disc(ctx, a, b, r, f), eyes = (a, b, d, r) => { D(a - d, b, r || 0.022, O); D(a + d, b, r || 0.022, O); };
+  const curve = (l, f, open) => { ctx.beginPath(); ctx.moveTo(l[0], l[1]); for (let i = 2; i < l.length; i += 4) ctx.quadraticCurveTo(l[i], l[i + 1], l[i + 2], l[i + 3]); if (!open) ctx.closePath(); if (f) { ctx.fillStyle = f; ctx.fill(); } ctx.strokeStyle = O; ctx.lineWidth = w; ctx.stroke(); };
+  const tube = (l, c, q) => { L(l, O, q + 2 * w); L(l, c, q); }, stick = () => L([[0, 0], [0, -0.4]], pal.wood, 0.035);
+  const beast = (c, ears, belly, z, more) => {      // an animal that sits and looks at you
+    ctx.save(); ctx.scale(z, z); if (more === "tail") { curve([0.16, -0.06, 0.5, -0.02, 0.4, -0.34, 0.3, -0.5, 0.24, -0.3], c); } if (more === "thin") L([[0.18, -0.06], [0.36, -0.05], [0.42, -0.2]], c, 0.035); if (more === "cat") tube([[0.18, -0.08], [0.36, -0.12], [0.36, -0.34]], c, 0.06);
+    E(0, -0.25, 0.23, 0.25, c); E(0, -0.2, 0.13, 0.16, belly); E(-0.12, -0.03, 0.09, 0.045, c); E(0.12, -0.03, 0.09, 0.045, c);
+    if (ears === "long") for (const u of [-1, 1]) { E(u * 0.09, -0.92, 0.055, 0.18, c, u * 0.12); E(u * 0.09, -0.9, 0.022, 0.11, belly, u * 0.12); }
+    if (ears === "point") for (const u of [-1, 1]) P([[u * 0.21, -0.66], [u * 0.2, -0.95], [u * 0.04, -0.79]], c);
+    if (ears === "round") for (const u of [-1, 1]) E(u * 0.17, -0.78, 0.075, 0.075, c); if (ears === "big") for (const u of [-1, 1]) { E(u * 0.2, -0.78, 0.13, 0.13, c); E(u * 0.2, -0.78, 0.07, 0.07, belly); }
+    E(0, -0.62, 0.22, 0.2, c); if (ears === "flop") for (const u of [-1, 1]) E(u * 0.21, -0.61, 0.065, 0.15, "#7a4f2b", u * -0.25);
+    E(0, -0.55, 0.11, 0.08, belly); D(0, -0.59, 0.032, O); eyes(0, -0.67, 0.09, 0.026); if (more === "cat" || more === "thin") for (const u of [-1, 1]) L([[u * 0.1, -0.56], [u * 0.27, -0.58]], O, w * 0.7); ctx.restore();
+  };
+  const bird = (c, neck, hx, hy, hr, hc, beak) => { L([[-0.04, -0.12], [-0.06, 0]], beak, 0.035); L([[0.07, -0.12], [0.06, 0]], beak, 0.035); P([[0.24, -0.34], [0.42, -0.42], [0.32, -0.2]], c); if (neck) tube([[-0.14, -0.36], [hx + 0.02, hy + 0.08]], c, neck); E(0.03, -0.28, 0.28, 0.18, c); curve([-0.06, -0.32, 0.1, -0.42, 0.24, -0.27, 0.08, -0.14, -0.06, -0.32], pal.shade); P([[hx - hr * 0.8, hy - 0.05], [hx - hr - 0.13, hy + 0.01], [hx - hr * 0.8, hy + 0.05]], beak); E(hx, hy, hr, hr, hc); D(hx - hr * 0.3, hy - hr * 0.2, 0.024, O); };
+  const wings = (a, b, c) => { stick(); for (const u of [-1, 1]) { ctx.save(); ctx.scale(u, 1); a(); ctx.restore(); } E(0, -0.52, 0.045, 0.17, c); D(0, -0.7, 0.05, c); for (const u of [-1, 1]) L([[0, -0.72], [u * 0.09, -0.86]], O, w); if (b) b(); };
+  const folk = (hat, coat) => {      // a person in a coat
+    const c = coat[0]; if (name === "Umbrella") { L([[0.2, -0.3], [0.2, -0.84]], pal.wood, 0.03); } if (name === "Kite") { L([[0.18, -0.42], [0.33, -0.72]], O, w * 0.8); P([[0.33, -0.98], [0.46, -0.82], [0.33, -0.62], [0.2, -0.82]], "#e2574c"); L([[0.33, -0.98], [0.33, -0.62]], O, w * 0.7); L([[0.2, -0.82], [0.46, -0.82]], O, w * 0.7); }
+    if (name === "Sweeper") { L([[0.26, -0.02], [0.26, -0.8]], pal.wood, 0.035); P([[0.18, -0.16], [0.34, -0.16], [0.38, 0], [0.14, 0]], "#d8b45a"); } if (name === "Burglar") { E(0.22, -0.42, 0.17, 0.2, "#c9b48a"); }
+    E(-0.09, -0.03, 0.085, 0.04, pal.boot); E(0.09, -0.03, 0.085, 0.04, pal.boot); curve([-0.15, -0.55, -0.2, -0.3, -0.24, -0.08, 0, -0.03, 0.24, -0.08, 0.2, -0.3, 0.15, -0.55, 0, -0.62, -0.15, -0.55], c);
+    if (coat[1]) { ctx.save(); ctx.beginPath(); ctx.moveTo(0, -0.58); ctx.lineTo(0.15, -0.55); ctx.lineTo(0.23, -0.08); ctx.lineTo(0, -0.055); ctx.closePath(); ctx.fillStyle = coat[1]; ctx.fill(); ctx.restore(); } else if (name === "King" || name === "Queen") { P([[-0.05, -0.57], [0.05, -0.57], [0.08, -0.06], [-0.08, -0.06]], "#f5ead2"); } else for (const v of [-0.42, -0.3, -0.18]) D(0, v, 0.016, O);
+    const up = name === "Juggler" || name === "Kite" ? -0.6 : -0.3, arm = (u, b) => { tube([[u * 0.16, -0.5], [u * 0.24, (b - 0.5) / 2], [u * 0.21, b]], c, 0.075); D(u * 0.21, b, 0.045, pal.skin); };
+    if (hat === "bun") E(0, -0.92, 0.075, 0.07, pal.hair); if (["bun", "none", "crown", "nurse"].includes(hat)) E(0, -0.74, 0.185, 0.17, name === "King" ? "#c9c4ba" : pal.hair); E(0, -0.7, 0.15, 0.15, pal.skin); eyes(0, -0.71, 0.055); ctx.beginPath(); ctx.arc(0, -0.67, 0.05, 0.3, Math.PI - 0.3); ctx.strokeStyle = O; ctx.lineWidth = w; ctx.stroke();
+    if (name === "King") { curve([-0.14, -0.68, -0.12, -0.5, 0, -0.5, 0.12, -0.5, 0.14, -0.68, 0, -0.56, -0.14, -0.68], "#e9e4d8"); } if (name === "Teacher") { for (const u of [-1, 1]) oval(ctx, u * 0.06, -0.71, 0.045, 0.045, 0, null, O, w); } if (name === "Burglar") { B(-0.15, -0.755, 0.3, 0.085, "#2c3035", 0.02); for (const u of [-1, 1]) D(u * 0.055, -0.71, 0.022, "#fff"); }
+    if (hat === "crown") P([[-0.13, -0.8], [-0.16, -0.99], [-0.07, -0.89], [0, -1], [0.07, -0.89], [0.16, -0.99], [0.13, -0.8]], "#f2c230"); if (hat === "toque") { B(-0.12, -0.9, 0.24, 0.12, "#fbf8ef"); for (const [a, b, r] of [[-0.1, -0.93, 0.08], [0.1, -0.93, 0.08], [0, -0.97, 0.1]]) E(a, b, r, r, "#fbf8ef"); box(ctx, -0.11, -0.93, 0.22, 0.1, "#fbf8ef"); }
+    if (hat === "cap" || hat === "flat") { curve([-0.16, -0.77, -0.14, -0.95, 0, -0.95, 0.14, -0.95, 0.16, -0.77], hat === "flat" ? "#4d453e" : name === "Postman" ? "#2f5592" : "#2b4056"); B(-0.2, -0.8, 0.28, 0.045, O, 0.02); } if (hat === "straw") { E(0, -0.81, 0.28, 0.055, "#ecc768"); curve([-0.13, -0.82, -0.12, -0.98, 0, -0.98, 0.12, -0.98, 0.13, -0.82], "#ecc768"); }
+    if (hat === "beret") E(-0.05, -0.86, 0.19, 0.075, "#c23f4e", -0.15); if (hat === "wool") curve([-0.155, -0.75, -0.15, -0.95, 0, -0.95, 0.15, -0.95, 0.155, -0.75], "#2c3035"); if (hat === "scarf") { curve([-0.165, -0.72, -0.16, -0.93, 0, -0.93, 0.16, -0.93, 0.165, -0.72, 0, -0.83, -0.165, -0.72], "#d8483a"); } if (hat === "point") { P([[-0.18, -0.79], [0.02, -1.12], [0.18, -0.79]], "#5a4a9c"); D(0.01, -0.9, 0.035, "#f2c230"); }
+    if (hat === "jester") { P([[-0.15, -0.8], [-0.29, -0.97], [-0.02, -0.92], [0.02, -0.92], [0.29, -0.97], [0.15, -0.8]], "#3f8d74"); D(-0.29, -0.97, 0.035, "#f2c230"); D(0.29, -0.97, 0.035, "#f2c230"); } if (hat === "nurse") { P([[-0.13, -0.8], [-0.16, -0.94], [0.16, -0.94], [0.13, -0.8]], "#fbfbf8"); D(-0.022, -0.885, 0.027, "#d8483a"); D(0.022, -0.885, 0.027, "#d8483a"); shape(ctx, [[-0.047, -0.875], [0.047, -0.875], [0, -0.825]], "#d8483a"); } if (hat === "tall") { B(-0.12, -1.02, 0.24, 0.23, "#2f3b5c", 0.03); D(0, -0.9, 0.03, "#f2c230"); }
+    arm(-1, up); arm(1, up);
+    if (name === "Juggler") for (const [a, b, q] of [[-0.3, -0.78, "#4b88c9"], [0, -1.08, "#e2574c"], [0.32, -0.8, "#f2c230"]]) E(a, b, 0.05, 0.05, q); if (name === "Baker") { E(0, -0.3, 0.19, 0.08, "#c98a45"); for (const u of [-0.08, 0, 0.08]) L([[u - 0.02, -0.34], [u + 0.02, -0.27]], "#f1d3a0", 0.022); } if (name === "Postman") { B(-0.13, -0.39, 0.26, 0.17, "#fdfaf0"); L([[-0.13, -0.39], [0, -0.29], [0.13, -0.39]], O, w); }
+    if (name === "Gardener") { for (const [a, b] of [[-0.29, -0.42], [-0.17, -0.42], [-0.23, -0.5], [-0.23, -0.36]]) D(a, b, 0.05, "#ef8fae"); D(-0.23, -0.42, 0.04, "#f2c230"); L([[-0.23, -0.34], [-0.21, -0.12]], "#4c8f45", 0.03); } if (name === "Painter") { E(-0.24, -0.3, 0.12, 0.09, "#d3a76a"); D(-0.29, -0.32, 0.026, "#d8483a"); D(-0.22, -0.35, 0.026, "#4b88c9"); D(-0.19, -0.27, 0.026, "#f2c230"); L([[0.21, -0.3], [0.27, -0.56]], pal.wood, 0.03); D(0.275, -0.58, 0.035, "#4b88c9"); }
+    if (name === "Teacher") { B(-0.15, -0.38, 0.3, 0.18, "#4b88c9", 0.02); L([[0, -0.38], [0, -0.2]], O, w); } if (name === "Watchman") { L([[-0.21, -0.3], [-0.27, -0.3]], O, 0.02); B(-0.34, -0.29, 0.14, 0.19, "#ffdf6b", 0.03); L([[-0.35, -0.3], [-0.19, -0.3]], O, 0.03); L([[-0.35, -0.1], [-0.19, -0.1]], O, 0.03); } if (name === "Stargazer") { tube([[-0.1, -0.36], [0.33, -0.62]], "#c79a4b", 0.08); }
+    if (name === "Cook") { L([[0.21, -0.28], [0.3, -0.58]], "#8b949e", 0.028); E(0.31, -0.6, 0.055, 0.055, "#b8c0c8"); D(-0.21, -0.3, 0.045, pal.skin); curve([-0.12, -0.47, 0, -0.4, 0.12, -0.47, 0.03, -0.36, 0, -0.4, -0.05, -0.36, -0.12, -0.47], "#d8483a"); } if (name === "Drummer") { E(0, -0.18, 0.2, 0.06, "#e9d9b0"); B(-0.2, -0.33, 0.4, 0.15, "#4b88c9"); E(0, -0.33, 0.2, 0.065, "#fbf6e6"); L([[-0.21, -0.32], [-0.06, -0.4]], pal.wood, 0.028); L([[0.21, -0.32], [0.06, -0.4]], pal.wood, 0.028); }
+    if (name === "Nurse") { E(-0.02, -0.28, 0.13, 0.065, "#fbfbf8"); D(-0.02, -0.28, 0.03, "#d8483a"); } if (name === "Umbrella") { curve([-0.36, -0.82, -0.28, -1.12, 0.06, -1.1, 0.4, -1.12, 0.48, -0.82, 0.38, -0.88, 0.27, -0.82, 0.17, -0.88, 0.06, -0.82, -0.05, -0.88, -0.15, -0.82, -0.26, -0.88, -0.36, -0.82], "#d8483a"); L([[0.06, -1.1], [0.06, -0.83]], O, w * 0.8); }
+  };
+  switch (name) {
+    case "Dog": beast("#b98350", "flop", "#f2e3c8", 1); break; case "Fox": beast("#dd7a34", "point", "#fbf3e2", 1, "tail"); break; case "Bear": beast("#8b5f3d", "round", "#d9b98c", 1.06); break; case "Cat": beast("#8d949c", "point", "#eceff2", 0.98, "cat"); break; case "Mouse": beast("#b9b3ad", "big", "#f3d9d3", 0.84, "thin"); break; case "Hare": beast("#c9a97f", "long", "#f7ecda", 0.92); break;
+    case "Goose": bird("#fbfaf4", 0.13, -0.22, -0.78, 0.1, "#fbfaf4", "#ee8a2b"); break; case "Duck": bird("#a98a63", 0.12, -0.2, -0.56, 0.125, "#3f8d5a", "#f2c230"); break; case "Gosling": ctx.scale(0.86, 0.86); bird("#f5d451", 0.13, -0.17, -0.54, 0.14, "#f5d451", "#ee8a2b"); break;
+    case "Rooster": for (const [a, b, c] of [[0.44, -0.66, "#2f6f5e"], [0.5, -0.5, "#3f8d74"], [0.44, -0.36, "#2f6f5e"]]) curve([0.16, -0.36, 0.3, b - 0.12, a, b, 0.4, b + 0.14, 0.18, -0.24], c); bird("#b7532d", 0.17, -0.2, -0.72, 0.115, "#d98b3a", "#f2c230"); P([[-0.3, -0.82], [-0.29, -0.96], [-0.22, -0.87], [-0.18, -0.98], [-0.13, -0.86], [-0.07, -0.92], [-0.1, -0.79]], "#d8323a"); E(-0.27, -0.6, 0.035, 0.055, "#d8323a"); break;
+    case "Owl": P([[-0.24, -0.72], [-0.22, -0.98], [-0.06, -0.83]], "#8a6a4a"); P([[0.24, -0.72], [0.22, -0.98], [0.06, -0.83]], "#8a6a4a"); E(0, -0.43, 0.29, 0.42, "#a27d57"); E(0, -0.28, 0.17, 0.23, "#e9d6b4"); for (const u of [-1, 1]) { E(u * 0.25, -0.38, 0.08, 0.24, "#7b5c3f", u * 0.15); E(u * 0.11, -0.66, 0.105, 0.105, "#fff6d8"); D(u * 0.1, -0.66, 0.05, O); E(u * 0.08, -0.02, 0.055, 0.03, "#ee8a2b"); } P([[-0.04, -0.6], [0.04, -0.6], [0, -0.51]], "#ee8a2b"); break;
+    case "Hedgehog": { const l = []; for (let i = 0; i <= 14; i++) { const a = Math.PI * (1 + i / 14), r = i % 2 ? 0.44 : 0.35; l.push([0.06 + r * 0.95 * Math.cos(a), -0.1 + r * 1.25 * Math.sin(a)]); } P(l, "#7b5c3f"); } curve([-0.22, -0.32, -0.3, -0.26, -0.48, -0.12, -0.4, -0.02, 0.3, -0.03, 0.3, -0.12, -0.02, -0.14, -0.04, -0.3, -0.22, -0.32], "#e6c79c"); D(-0.47, -0.13, 0.035, O); D(-0.28, -0.2, 0.026, O); E(-0.14, -0.02, 0.05, 0.025, "#e6c79c"); E(0.16, -0.02, 0.05, 0.025, "#e6c79c"); break;
+    case "Moon": stick(); ctx.beginPath(); ctx.arc(0, -0.58, 0.38, -1.15, 1.15, true); ctx.quadraticCurveTo(-0.16, -0.58, 0.155, -0.925); ctx.closePath(); ctx.fillStyle = "#f5cf52"; ctx.fill(); ctx.strokeStyle = O; ctx.lineWidth = w; ctx.stroke(); D(-0.17, -0.66, 0.03, O); L([[-0.13, -0.48], [-0.08, -0.45], [-0.03, -0.46]], O, w); D(0.16, -0.62, 0.045, "#f5cf52"); D(0.28, -0.46, 0.03, "#f5cf52"); break;
+    case "Bee": stick(); for (const u of [-1, 1]) E(u * 0.15, -0.74, 0.1, 0.18, "#e3eef5", u * 0.6); E(0, -0.48, 0.32, 0.2, "#f5c93b"); ctx.save(); ctx.beginPath(); ctx.ellipse(0, -0.48, 0.31, 0.19, 0, 0, 7); ctx.clip(); box(ctx, -0.02, -0.7, 0.09, 0.44, O); box(ctx, 0.15, -0.7, 0.08, 0.44, O); ctx.restore(); D(-0.2, -0.52, 0.03, O); L([[-0.24, -0.64], [-0.32, -0.76]], O, w); L([[-0.18, -0.66], [-0.2, -0.79]], O, w); break;
+    case "Butterfly": wings(() => { E(0.22, -0.68, 0.2, 0.16, "#ee7f3b", -0.5); E(0.17, -0.42, 0.14, 0.13, "#f2b53b", 0.5); D(0.25, -0.7, 0.05, "#fff3d8"); }, null, "#4a3527"); break;
+    case "Moth": wings(() => { P([[0.02, -0.68], [0.44, -0.78], [0.38, -0.44], [0.03, -0.5]], "#b7aa95"); P([[0.03, -0.52], [0.28, -0.44], [0.2, -0.26], [0.02, -0.36]], "#d3c8b4"); D(0.28, -0.63, 0.045, "#6d6259"); }, null, "#8c7d68"); break;
+    case "Bat": wings(() => { curve([0.05, -0.62, 0.2, -0.86, 0.46, -0.78, 0.42, -0.6, 0.45, -0.46, 0.36, -0.54, 0.3, -0.42, 0.22, -0.5, 0.15, -0.36, 0.1, -0.44, 0.04, -0.4], pal.bat); }, () => { P([[-0.12, -0.72], [-0.12, -0.92], [-0.02, -0.8]], pal.bat); P([[0.12, -0.72], [0.12, -0.92], [0.02, -0.8]], pal.bat); E(0, -0.54, 0.1, 0.18, pal.bat); E(0, -0.72, 0.125, 0.11, pal.bat); D(-0.05, -0.73, 0.025, "#fff"); D(0.05, -0.73, 0.025, "#fff"); P([[-0.04, -0.66], [-0.015, -0.66], [-0.028, -0.62]], "#fff"); P([[0.04, -0.66], [0.015, -0.66], [0.028, -0.62]], "#fff"); }, pal.bat); break;
+    case "Frog": for (const u of [-1, 1]) { E(u * 0.25, -0.13, 0.14, 0.13, "#5f9d49"); E(u * 0.27, -0.03, 0.13, 0.035, "#7fbf5a"); } E(0, -0.25, 0.27, 0.23, "#6fb052"); E(0, -0.18, 0.17, 0.14, "#d9ebb0"); E(0, -0.47, 0.25, 0.16, "#6fb052"); for (const u of [-1, 1]) { E(u * 0.14, -0.63, 0.085, 0.085, "#6fb052"); D(u * 0.14, -0.64, 0.05, "#fff"); D(u * 0.14, -0.64, 0.027, O); } curve([-0.17, -0.45, 0, -0.35, 0.17, -0.45], null, true); break;
+    case "Snail": curve([-0.44, -0.02, -0.5, -0.3, -0.36, -0.36, -0.22, -0.34, -0.2, -0.14, 0.2, -0.16, 0.44, -0.02], "#e6c79c"); L([[-0.4, -0.34], [-0.46, -0.52]], O, 0.026); L([[-0.31, -0.35], [-0.3, -0.54]], O, 0.026); D(-0.46, -0.53, 0.035, O); D(-0.3, -0.55, 0.035, O); E(0.08, -0.38, 0.28, 0.28, "#c9743c"); oval(ctx, 0.08, -0.36, 0.18, 0.18, 0, "#e9a765", O, w); oval(ctx, 0.08, -0.34, 0.08, 0.08, 0, "#c9743c", O, w); break;
+    case "Lizard": tube([[0.12, -0.2], [0.34, -0.12], [0.43, -0.26], [0.36, -0.4]], "#8fb63f", 0.055); for (const [a, b] of [[-0.12, -0.22], [0.12, 0.02]]) { L([[a, -0.2], [a - 0.07, -0.02]], O, 0.075); L([[a, -0.2], [a - 0.07, -0.02]], "#8fb63f", 0.045); } E(-0.02, -0.24, 0.25, 0.12, "#8fb63f"); for (const u of [-0.1, 0.02, 0.13]) D(u, -0.3, 0.026, "#e0951d"); E(-0.28, -0.4, 0.16, 0.11, "#8fb63f", 0.3); L([[-0.2, -0.3], [-0.14, -0.27]], "#8fb63f", 0.12); D(-0.3, -0.44, 0.032, O); L([[-0.42, -0.36], [-0.27, -0.33]], O, w); break;
+    case "Ghost": curve([-0.27, -0.02, -0.33, -0.98, 0, -0.98, 0.33, -0.98, 0.27, -0.02, 0.2, -0.12, 0.135, -0.02, 0.07, -0.12, 0, -0.02, -0.07, -0.12, -0.135, -0.02, -0.2, -0.12, -0.27, -0.02], "#f4f6fa"); E(-0.09, -0.66, 0.045, 0.065, O); E(0.09, -0.66, 0.045, 0.065, O); E(0, -0.48, 0.045, 0.06, O); E(-0.27, -0.4, 0.09, 0.05, "#f4f6fa", -0.5); E(0.27, -0.4, 0.09, 0.05, "#f4f6fa", 0.5); break;
+    case "Cyclist": for (const u of [-1, 1]) { oval(ctx, u * 0.25, -0.18, 0.165, 0.165, 0, null, O, 0.045); D(u * 0.25, -0.18, 0.025, O); } L([[-0.25, -0.18], [-0.08, -0.42], [0.14, -0.4], [0.25, -0.18], [0.02, -0.18], [-0.08, -0.42]], "#d8483a", 0.04); L([[0.02, -0.18], [0.14, -0.4]], "#d8483a", 0.04); tube([[0.12, -0.44], [0.06, -0.3], [0.04, -0.14]], "#3d5a78", 0.07); tube([[0.12, -0.46], [0.02, -0.68]], "#e9a13b", 0.17); L([[-0.08, -0.42], [-0.17, -0.48]], O, 0.04); tube([[0, -0.62], [-0.16, -0.5]], "#e9a13b", 0.06); E(-0.04, -0.83, 0.12, 0.12, pal.skin); curve([-0.17, -0.85, -0.14, -1, -0.02, -0.98, 0.1, -0.96, 0.09, -0.83], "#4b88c9"); D(-0.1, -0.83, 0.02, O); break;
+    case "Dancer": L([[-0.05, -0.36], [-0.05, -0.03]], pal.skin, 0.055); L([[0.05, -0.36], [0.22, -0.2], [0.05, -0.12]], pal.skin, 0.055); E(-0.06, -0.02, 0.06, 0.028, "#df5f86"); for (const u of [-1, 1]) tube([[u * 0.09, -0.54], [u * 0.27, -0.72], [u * 0.12, -0.96]], pal.skin, 0.045); E(0, -0.36, 0.34, 0.085, "#f4a3bd"); curve([-0.1, -0.56, -0.05, -0.46, -0.09, -0.36, 0, -0.33, 0.09, -0.36, 0.05, -0.46, 0.1, -0.56, 0, -0.6, -0.1, -0.56], "#df5f86"); E(0, -0.88, 0.06, 0.05, pal.hair); E(0, -0.74, 0.135, 0.13, pal.hair); E(0, -0.71, 0.115, 0.12, pal.skin); eyes(0, -0.71, 0.045); break;
+    default: folk(HAT[name], COAT[name]);
+  }
+  ctx.restore();
+}
+// ---------------------------------------------------------------------------
+// Words
+// ---------------------------------------------------------------------------
+const DOTS = "…", big = v => Math.round(v).toLocaleString("en-US"), upper = s => s.charAt(0).toUpperCase() + s.slice(1), r1 = v => (Math.round(v * 10 + 1e-7) / 10).toFixed(1), plural = (n, word_, many) => big(n) + " " + (n === 1 ? word_ : many || word_ + "s");
+const listed = l => (l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]), firstFew = (l, n) => (l.length <= n ? listed(l) : l.slice(0, n).join(", ") + " and " + (l.length - n) + " more");
+// Expected numbers: small ones with a decimal
+const about = v => (v >= 99.95 ? big(v) : v >= 0.05 ? r1(v).replace(/\.0$/, "") : v > 0 ? "less than 0.1" : "0");
+// Chances in per cent: never a round 0 or 100 for something that isn't certain
+const pct = p => { const v = 100 * p; return p <= 0 ? "0%" : p >= 1 ? "100%" : v < 0.1 ? "under 0.1%" : v < 1 ? v.toFixed(1) + "%" : v > 99.5 ? "over 99%" : Math.round(v) + "%"; };
+const times = n => (n === 1 ? "once" : big(n) + " times"), cameTimes = n => (n ? "came " + times(n) : "never came");
+const oneIn = p => (p <= 0 ? "never" : p >= 0.4 ? "usual" : p < 1e-6 ? "1 in millions" : "1 in " + big(Number((1 / p).toPrecision(2))));
+const nm = f => FIG[f].name, low = f => nm(f).toLowerCase(), the = f => "the " + low(f), The = f => "The " + low(f);
+const WISH = { any: "at any hour", day: "by day, 6 to 17 o’clock", night: "at night, 18 to 5 o’clock", late: "late, 22 to 3 o’clock", noon: "at noon", rain: "when it rains", dry: "in dry weather", once: "never twice in a row", quiet: "after an empty hour" };
+const wish = f => (FIG[f].rule === "not" ? "not right after " + the(FIG[f].who) : FIG[f].rule === "only" ? "only right after " + the(FIG[f].who) : WISH[FIG[f].rule]);
+const mayS = f => "may come " + (FIG[f].rule === "not" ? "in any hour but the one after " + the(FIG[f].who) : FIG[f].rule === "once" ? "at any hour, but never twice in a row" : wish(f));
+const BRIEF = { any: "any hour", day: "by day", night: "at night", late: "22 to 3", noon: "noon", rain: "rain", dry: "dry", once: "not twice", quiet: "after nobody" }, brief = f => (FIG[f].rule === "not" ? "not after " + low(FIG[f].who) : FIG[f].rule === "only" ? "after " + low(FIG[f].who) : BRIEF[FIG[f].rule]);
+const KIND = ["", "impossible hours", "set to zero", "12 hours off", "rule forgotten", "no midnight", "half as often", "twice as often"], KINDSHORT = ["", "hours", "zero", "12 h off", "rule", "midn.", "half", "twice"];
+const WHY = f => ["", "its program asks for an hour from 22 on that is also no later than 3, and no hour is both", "its chance was typed into a field for whole per cent and became 0", "its program mixes up morning and evening, so it comes twelve hours off", "its program forgot the rule “" + wish(f) + "”", "its table starts with hour 1, so it never comes at midnight, which is hour 0", "it comes only half as often as it should", "it is in the table twice and comes twice as often"];
+const EXPECT = ["every hour counts", "hours from the wishes", "hours from the log"];
+const TESTS = ["Called by hand", "Never came", "Came when it mustn’t", "The total", "Its own rule", "Every cut", "Asks the clock", "The two lists"];
+const day_ = P => DAYS[P.days], hoursIn = P => day_(P) * 24, daysLong = n => plural(n, "day"), oneOf = P => LIMITS[P.limit], limOf = P => 1 / LIMITS[P.limit];
+
+// ---------------------------------------------------------------------------
+// What each step needs, worked out from the state alone
+// ---------------------------------------------------------------------------
+const S_ = { HAND: 0, WEEK: 1, LUCK: 2, FRIENDS: 3, COUNT: 4, FAR: 5, CUT: 6, HALF: 7, BELL: 8, MANY: 9 };
+const DEFAULTS = { seed: "Barley Moor", step: 0, fig: 0, listen: 7, friends: 20, nights: false, days: 4, expect: 2, limit: 5, factor: 3, rare: 5, plant: 1, test: 6, share: false, show: false, inside: false };
+const state = { ...DEFAULTS, lo: 0, hi: 0, embed: false, more: false, theme: "", narrow: false };
+const stay = (h, f, may) => Math.pow(1 - 1 / clockOf(h).odds[f], may);
+const ORDER = h => now_("order|" + h, () => { const c = clockOf(h); return FIG.map((_, i) => i).sort((a, b) => shareIn(h, b) / c.odds[b] - shareIn(h, a) / c.odds[a]); });      // from the most frequent to the rarest, by the wishes
+function derive(P) {
+  const h = hash(P.seed), c = clockOf(h), s = P.step, D = { P, s, h, c, D: day_(P), hours: hoursIn(P), lim: limOf(P) }, bad = k => c.fault.indexOf(k); clock_.missing = 0; D.hero = bad(1);
+  const auto = [D.hero, 0, D.hero, 0, D.hero, bad(6), bad(3), 0, 0, 0][s]; D.f = P.fig ? P.fig - 1 : auto; D.odds = c.odds[D.f]; D.kind = c.fault[D.f];
+  if (s === S_.WEEK || s === S_.LUCK) {
+    const l = D.log = logOf(h, P.listen * 24); D.missing = FIG.map((_, f) => f).filter(f => !l.came[f]); D.may = FIG.map((_, f) => mayOf(l, f)); D.stay = D.may.map((n, f) => stay(h, f, n)); D.soundMiss = sum(D.stay);
+    D.sorted = D.missing.slice().sort((a, b) => D.stay[a] - D.stay[b] || a - b); D.empty = 0; for (let i = 0; i < 48; i++) D.empty += l.after[NOBODY * 48 + i]; D.out = sum(l.came); D.sameDice = [...logOf(h, P.listen * 24, SOUND, "sound").came].filter(v => !v).length;
+  }
+  if (s === S_.WEEK) D.cal = now_(["cal", h, P.listen].join("|"), () => { const keep = []; runClock(c, stir(h, OURS), P.listen * 24, { keep }); return keep.map(q => q.here); });
+  if (s === S_.LUCK) { D.part = shareIn(h, D.f); D.after = lim => Math.log(lim) / Math.log(1 - 1 / D.odds) / (24 * D.part); }
+  if (s === S_.FRIENDS) { D.logs = Array.from({ length: P.friends }, (_, i) => friendLog(h, i, P.nights)); D.met = FIG.map((_, f) => D.logs.reduce((a, l) => a + (l.came[f] ? 1 : 0), 0)); D.may = FIG.map((_, f) => D.logs.reduce((a, l) => a + l.may[f], 0)); D.each = D.logs[0].hours; D.all = D.each * P.friends; D.order = ORDER(h); D.nobody = D.order.filter(f => !D.met[f]); D.stay = D.may.map((n, f) => stay(h, f, n)); D.soundMiss = sum(D.stay); D.hope = FIG.map((_, f) => D.logs.reduce((a, l) => a + 1 - stay(h, f, l.may[f]), 0)); }
+  if (s === S_.COUNT || s === S_.FAR || s === S_.CUT) { D.log = logOf(h, D.hours); D.j = judged(h, D.hours); D.order = ORDER(h); }
+  if (s === S_.COUNT) {
+    D.maybe = [0, 1, 2].map(m => FIG.map((_, f) => (m === 0 ? D.hours : m === 1 ? Math.round(shareIn(h, f) * D.hours) : D.j[f].may))); D.hopeBy = D.maybe.map(l => l.map((n, f) => n / c.odds[f]));
+    D.offBy = D.maybe.map(l => l.map((n, f) => rough(D.j[f].came, n, 1 / c.odds[f]) < D.lim)); D.off = D.offBy[P.expect]; D.hope = D.hopeBy[P.expect]; D.accused = D.offBy.map(l => l.filter((v, f) => v && !c.fault[f]).length); D.caught = D.offBy.map(l => l.filter((v, f) => v && c.fault[f]).length); D.innocent = FIG.map((_, f) => f).filter(f => D.off[f] && !c.fault[f]); D.zero = D.order.filter(f => !D.j[f].came);
+  }
+  if (s === S_.FAR) {
+    D.off = D.j.map(r => r.total < D.lim); D.accused = FIG.map((_, f) => f).filter(f => D.off[f] && !c.fault[f]); D.caught = FIG.map((_, f) => f).filter(f => D.off[f] && c.fault[f]);
+    D.span = now_(["span", h, P.days, P.limit].join("|"), () => D.j.map((r, f) => { const [a, b] = edges(r.may, 1 / c.odds[f], D.lim); return [(a + 1) / r.hope, (b - 1) / r.hope]; }));
+    D.sound = soundClocks(h, P.days); D.hist = [0, 0, 0, 0, 0, 0]; D.false_ = D.mild = 0; for (const q of D.sound) { let a = 0; for (let f = 0; f < N; f++) { if (ringsFor(T_.TOTAL, q, f, D.lim)) a++; if (ringsFor(T_.TOTAL, q, f, 0.05)) D.mild++; } D.hist[Math.min(5, a)]++; D.false_ += a; } D.n = D.sound.length;
+  }
+  if (s === S_.CUT) {
+    const p = 1 / D.odds; D.r = D.j[D.f]; D.cut = {}; for (const k of ["hour", "rain", "before"]) D.cut[k] = cutOf(D.log, D.f, k).map(([k_, n]) => ({ k: k_, n, hope: n * p, off: rough(k_, n, p) < D.lim })); D.cut.any = Object.values(D.cut).some(l => l.some(q => q.off)); D.totalOff = D.r.total < D.lim;
+    D.lamps = now_(["lamps", h, P.days, P.limit].join("|"), () => FIG.map((_, f) => [D.j[f].total < D.lim, ...["hour", "rain", "before"].map(k => cutOf(D.log, f, k).some(([a, n]) => rough(a, n, 1 / c.odds[f]) < D.lim))])); D.lit = [0, 1, 2, 3].map(i => D.lamps.filter(l => l[i]).length); D.litBad = [0, 1, 2, 3].map(i => D.lamps.filter((l, f) => l[i] && c.fault[f]).length); D.anyBad = D.lamps.filter((l, f) => l.some(Boolean) && c.fault[f]).length; D.anySound = D.lamps.filter((l, f) => l.some(Boolean) && !c.fault[f]).length;
+  }
+  if (s === S_.HALF) {
+    D.x = FACTORS[P.factor - 1]; D.one = RARES[P.rare]; D.need = FACTORS.map(x => needed(x, D.one, D.lim)); D.needDays = D.need.map(m => m * D.one / 24); D.m = D.hours / D.one; D.p = 1 / D.one; D.edge = edges(D.hours, D.p, D.lim); D.ring = rings(D.hours, D.p, D.x, D.lim); D.wrongly = rings(D.hours, D.p, 1, D.lim);
+  }
+  if (s === S_.BELL) {
+    D.f = bad(P.plant); D.kind = P.plant; D.odds = c.odds[D.f]; const only = c.fault.map(k => (k === P.plant ? k : 0)); D.pair = [SOUND, only].map((fault, i) => { const g = logOf(h, D.hours, fault, i ? "only" + P.plant : "sound"), q = now_(["pack", h, D.hours, i ? P.plant : 0].join("|"), () => packed(g, c, fault, true)); const l = FIG.map((_, f) => f).filter(f => ringsFor(P.test - 0, q, f, D.lim, P.share)); return { came: g.came[D.f], wrong: g.wrong[D.f], may: mayOf(g, D.f), l }; });
+    D.many = manyClocks(h, P.days); D.n = D.many.length; D.rows = [0, 1, 2, 3, 4, 5, 6].map(t => score(D.many, P.days, t, D.lim, P.share));
+  }
+  if (s === S_.MANY) { const last = Math.max(4, P.days); D.many = manyClocks(h, last); D.n = D.many.length; D.last = last; D.tests = [T_.NEVER, T_.TWO, T_.TOTAL, T_.OWN, T_.CUTS]; D.rows = D.tests.map(t => score(D.many, P.days, t, D.lim, P.share)); D.lines = D.tests.map(t => DAYS.slice(0, last + 1).map((_, i) => score(D.many, i, t, D.lim, P.share))); }
+  D.missingWork = clock_.missing; return D;
+}
+// ---------------------------------------------------------------------------
+// The picture of each step
+// ---------------------------------------------------------------------------
+function frameTitle(ctx, pal, a, b, w) { const q = b ? wide(ctx, b, 11.5) : 0; head(ctx, pal, a, 10, 12, { max: w - (b ? 34 : 20) - q }); if (b) small(ctx, pal, b, w - 10, 12, { align: "right" }); }
+const tap = (x, y, w, h, go) => hits.push({ x, y, w, h, go }), pick = f => set("fig", f + 1);
+const bang = (ctx, pal, x, y, s) => { shape(ctx, [[x, y - s], [x + s, y + s * 0.8], [x - s, y + s * 0.8]], pal.red, null); T(ctx, "!", x, y + s * 0.14, { size: s * 1.45, exact: true, bold: true, color: pal.bg, align: "center", quiet: true }); };
+// The marks that say which figures are really faulty (only if the reader asks for it)
+const reveal = (ctx, pal, x, y, w, h) => { ctx.save(); ctx.setLineDash([5, 3]); ctx.strokeStyle = pal.red; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.roundRect(x, y, w, h, 5); ctx.stroke(); ctx.restore(); };
+const faultKey = (D, pal) => (D.P.show ? [[(c, a, b) => reveal(c, pal, a - 6, b - 7, 12, 14), "has a fault"]] : []);
+const partOf = (D, n) => (n < CLOCKS ? " (" + n + " counted so far)" : "");
+const towns = D => (D.n < CLOCKS ? D.n + " of " + CLOCKS + " clocks so far" : CLOCKS + " clocks");
+
+// ---- The town hall: a clock, and under it the stage on which a figure comes out ----
+function tower(ctx, pal, x, y, w, h, hour, k, o) {
+  o = o || {}; const c = x + w / 2, roof = h * 0.2, ww = w * 0.8, x0 = c - ww / 2, top = y + roof, r = Math.min(ww * 0.25, h * 0.14), cy = top + r + h * 0.035, sy = cy + r + h * 0.04, sh = y + h - sy - h * 0.045, sw = ww * 0.74;
+  box(ctx, x0, top, ww, h - roof, pal.wall, pal.wallInk, 1.4); for (let i = 1; i < 5; i++) for (const u of [0, 1]) { const by = top + (h - roof) * (i / 5), bx = u ? x0 + ww - ww * 0.09 : x0; line(ctx, [[bx, by], [bx + ww * 0.09, by]], pal.wallInk, 0.8); }
+  shape(ctx, [[c - ww * 0.6, top], [c, y], [c + ww * 0.6, top]], pal.roof, pal.wallInk, 1.4); disc(ctx, c, y + roof * 0.62, roof * 0.17, o.bell ? "#f2c230" : pal.card, pal.wallInk, 1.2);
+  if (o.bell) { for (const u of [-1, 1]) for (const q of [0.34, 0.5]) { ctx.beginPath(); ctx.arc(c, y + roof * 0.62, roof * q + 2, u > 0 ? -0.7 : Math.PI - 0.7, u > 0 ? 0.7 : Math.PI + 0.7); ctx.strokeStyle = pal.red; ctx.lineWidth = 2; ctx.stroke(); } }
+  disc(ctx, c, cy, r, pal.card, pal.wallInk, 2); for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; line(ctx, [[c + Math.sin(a) * r * 0.8, cy - Math.cos(a) * r * 0.8], [c + Math.sin(a) * r * 0.92, cy - Math.cos(a) * r * 0.92]], pal.ink, i % 3 ? 1 : 1.8); }
+  const a = hour % 12 * Math.PI / 6; line(ctx, [[c, cy], [c + Math.sin(a) * r * 0.5, cy - Math.cos(a) * r * 0.5]], pal.ink, Math.max(2, r * 0.09)); line(ctx, [[c, cy], [c, cy - r * 0.74]], pal.ink, Math.max(1.4, r * 0.055)); disc(ctx, c, cy, Math.max(1.6, r * 0.07), pal.red);
+  const sx = c - sw / 2; ctx.save(); ctx.beginPath(); ctx.moveTo(sx, sy + sh); ctx.lineTo(sx, sy + sw * 0.18); ctx.quadraticCurveTo(c, sy - sw * 0.16, sx + sw, sy + sw * 0.18); ctx.lineTo(sx + sw, sy + sh); ctx.closePath(); ctx.fillStyle = pal.stage; ctx.fill(); ctx.strokeStyle = pal.wallInk; ctx.lineWidth = 1.4; ctx.stroke(); ctx.restore();
+  box(ctx, sx - sw * 0.06, sy + sh - 2, sw * 1.12, h * 0.035, pal.wood, pal.woodInk, 1); for (const u of [-1, 1]) shape(ctx, [[c + u * sw / 2, sy + sw * 0.18], [c + u * sw * 0.62, sy + sw * 0.24], [c + u * sw * 0.62, sy + sh - 1], [c + u * sw / 2, sy + sh - 2]], pal.roof, pal.wallInk, 1);
+  if (k >= 0) fig(ctx, pal, k, c, sy + sh - 3, Math.min(sh * 0.78, sw * 0.9)); return { sx, sy, sw, sh, c };
+}
+// ---- A shelf with all forty. each(f): { line: text under the figure, col, off: pale, on: chosen, mark } ----
+function shelf(ctx, pal, x, y, cw, ch, cols, size, names, each, D) {
+  for (let f = 0; f < N; f++) {
+    const a = x + (f % cols) * cw, b = y + Math.floor(f / cols) * ch, q = each(f) || {}, feet = b + ch - (names ? 15 : 0) - (q.line !== undefined ? 15 : 0) - 5;
+    box(ctx, a + 1.5, b + 1.5, cw - 3, ch - 3, q.on ? pal.soft : q.fill || pal.quiet, q.on ? pal.accent : q.edge || null, q.on ? 2 : 1.2, 5); fig(ctx, pal, f, a + cw / 2, feet, size, q.off); if (names) T(ctx, nm(f), a + cw / 2, feet + 11.5, { size: 11.5, color: pal.ink, align: "center", max: cw - 4 });
+    if (q.line !== undefined) T(ctx, q.line, a + cw / 2, feet + (names ? 25.5 : 11), { size: 11.5, color: q.col || pal.muted, align: "center", bold: q.strong, max: cw - 4 }); if (q.tick) tick(ctx, a + cw - 10, b + 10, 4, pal.good, 2.2);
+    if (D.P.show && D.s && D.c.fault[f]) reveal(ctx, pal, a + 2, b + 2, cw - 4, ch - 4); tap(a, b, cw, ch, () => pick(f));
+  }
+}
+// ---- Forty columns, from the most frequent figure to the rarest, in one row or in two. R: { x, y, w, h } of the plot. each(ctx, f, x, w, row) draws one ----
+function columns(ctx, pal, D, rows, icon, each, chosen) {
+  const n = N / rows.length; rows.forEach((R, j) => { const cw = R.w / n; for (let i = 0; i < n; i++) { const f = D.order[j * n + i], x = R.x + i * cw, on = f === chosen; if (on) box(ctx, x, R.y - 6, cw, R.h + 12 + (icon ? icon.h : 0), pal.soft, pal.accent, 1.3, 3); each(f, x, cw, R); if (icon) { const lift = icon.stagger && i % 2 ? icon.h / 2 : 0; fig(ctx, pal, f, x + cw / 2, R.y + R.h + icon.h / (icon.stagger ? 2 : 1) + lift + 1, icon.s); } if (D.P.show && D.c.fault[f]) reveal(ctx, pal, x + 0.5, R.y - 5, cw - 1, R.h + 10); tap(x, R.y - 8, cw, R.h + 16 + (icon ? icon.h : 0), () => pick(f)); } });
+}
+const logScale = (lo, hi, y, h) => v => y + h - clamp(Math.log(Math.max(v, lo) / lo) / Math.log(hi / lo), 0, 1.02) * h;
+
+const SCENES = [
+  // 1 ---- the clock, and forty figures that all work when they are called ----
+  (ctx, pal, D, w, h) => {
+    const f = D.f, n = phone; frameTitle(ctx, pal, "Forty figures, each called by hand", "40 of 40 work", w); const words = (x, y, room) => { head(ctx, pal, The(f), x, y, { size: 15 }); let q = para(ctx, pal, upper(mayS(f)) + ",", x, y + 20, room); q = para(ctx, pal, "in 1 of " + big(D.odds) + " such hours.", x, q, room); tick(ctx, x + 6, q + 8, 6, pal.good, 2.8); T(ctx, "Works when called", x + 19, q + 8, { size: 12.5, bold: true, color: pal.good, max: room - 18 }); };
+    if (n) { tower(ctx, pal, 6, 26, 150, 196, 12, f); words(170, 60, 194); shelf(ctx, pal, 8, 232, 44.5, 59, 8, 40, false, k => ({ on: k === f, tick: true }), D); return; }
+    tower(ctx, pal, 8, 26, 190, 292, 12, f); words(16, 338, 184); shelf(ctx, pal, 206, 25, 60.7, 81.5, 8, 50, true, k => ({ on: k === f, tick: true }), D);
+  },
+  // 2 ---- a calendar of hours, and who has come ----
+  (ctx, pal, D, w, h) => {
+    const n = phone, L = D.P.listen, x = n ? 52 : 58, cw = n ? 12.9 : 17.6, y = n ? 44 : 44, rh = Math.min(n ? 9 : 13, (n ? 72 : 91) / L), tone = [pal.wait, pal.soft, "#6fa0d8", pal.accent]; frameTitle(ctx, pal, "Who came out in " + (L === 7 ? "a week" : daysLong(L)), n ? "" : "each square is one full hour", w);
+    for (const t of [0, 6, 12, 18, 23]) small(ctx, pal, String(t), x + (t + 0.5) * cw, y - 11, { align: "center" }); for (let d = 0; d < L; d++) for (let t = 0; t < 24; t++) { const k = Math.min(3, D.cal[d * 24 + t].length); box(ctx, x + t * cw + 0.5, y + d * rh + (rh > 4 ? 0.5 : 0), cw - 1, rh - (rh > 4 ? 1 : 0.2), tone[k]); }
+    small(ctx, pal, "day 1", x - 6, y + Math.max(rh / 2, 4), { align: "right" }); if (L > 1) small(ctx, pal, "day " + L, x - 6, y + Math.max((L - 0.5) * rh, 18), { align: "right" });
+    const b = y + Math.max(L * rh, 22) + 13, sq = i => (c, a, d) => box(c, a - 6, d - 6, 12, 12, tone[i]); if (n) keyRow(ctx, pal, [[sq(0), "nobody"], [sq(1), "1"], [sq(2), "2"], [sq(3), "3 or more figures"]], 8, b, w - 16);
+    else { const tx = x + 24 * cw + 18; head(ctx, pal, big(L * 24) + " full hours", tx, y + 4); small(ctx, pal, plural(D.out, "time") + " a figure came", tx, y + 22, { color: pal.ink }); small(ctx, pal, "in " + plural(D.empty, "hour") + " nobody", tx, y + 39, { color: pal.ink }); keyRow(ctx, pal, [[sq(0), "nobody"], [sq(1), "1"], [sq(2), "2"], [sq(3), "3 or more"]], tx, y + 60, w - tx - 6); }
+    const sy = n ? 160 : 156; head(ctx, pal, D.missing.length + " of 40 have never come" + (n ? "" : " in " + (L === 7 ? "this week" : daysLong(L))), 10, sy - 9 + (n ? 0 : 1)); if (!n) { if (D.P.show) small(ctx, pal, "red dashes: it has a fault", w - 10, sy - 8, { align: "right", color: pal.red }); else small(ctx, pal, "how often each has come:", w - 10, sy - 8, { align: "right" }); } else if (D.P.show) small(ctx, pal, "dashes: a fault", w - 10, sy - 9, { align: "right", color: pal.red });
+    const each = f => { const k = D.log.came[f]; return { line: k ? big(k) + "×" : "never", col: k ? pal.muted : pal.red, strong: !k, off: !k, on: D.P.fig === f + 1, fill: k ? pal.quiet : pal.bg, edge: k ? null : pal.line }; };
+    if (n) shelf(ctx, pal, 8, sy, 44.5, 75, 8, 44, false, each, D); else shelf(ctx, pal, 8, sy + 2, 68.4, 70, 10, 34, true, each, D);
+  },
+  // 3 ---- the missing ones: how likely is it that a good figure stays away so long? ----
+  (ctx, pal, D, w, h) => {
+    const n = phone, L = D.P.listen, W = n ? w - 16 : 392, most = n ? 11 : 15, l = D.sorted.slice(0, D.sorted.length > most ? most - 1 : most), rh = n ? 22 : 25, y0 = 46, x = 8, bx = x + (n ? 178 : 196), bw = x + W - bx - 40; frameTitle(ctx, pal, "Never came in " + (L === 7 ? "a week" : daysLong(L)) + ": is that luck?", "", n ? w : 410);
+    small(ctx, pal, "possible hours", bx - 8, 30, { align: "right" }); small(ctx, pal, n ? "good ones stay away" : "a good one stays away", x + W, 30, { align: "right" }); if (!l.length) para(ctx, pal, "Every figure has come at least once.", x + 4, 60, W);
+    l.forEach((f, i) => { const y = y0 + i * rh, on = f === D.f, q = D.stay[f]; box(ctx, x, y, W, rh - 2, on ? pal.soft : pal.quiet, on ? pal.accent : null, 1.6, 4); fig(ctx, pal, f, x + 14, y + rh - 4, rh - 7); T(ctx, nm(f), x + 29, y + rh / 2 - 1, { size: 12, bold: on, color: pal.ink }); small(ctx, pal, big(D.may[f]), bx - 8, y + rh / 2 - 1, { align: "right", color: pal.ink }); box(ctx, bx, y + 5, bw, rh - 12, pal.wait, null, 0, 2); box(ctx, bx, y + 5, Math.max(1.5, bw * q), rh - 12, q < 0.05 ? pal.red : pal.bar, null, 0, 2); T(ctx, pct(q), x + W - 5, y + rh / 2 - 1, { size: 12, bold: true, color: q < 0.05 ? pal.red : pal.ink, align: "right" }); if (D.P.show && D.c.fault[f]) reveal(ctx, pal, x + 1, y + 1, W - 2, rh - 4); tap(x, y, W, rh, () => pick(f)); });
+    if (D.sorted.length > l.length) small(ctx, pal, "and " + (D.sorted.length - l.length) + " more, all likelier than these", x + 6, y0 + l.length * rh + 9); const ly = y0 + most * rh + 10; if (!n) small(ctx, pal, "Red: less than 1 in 20. " + (D.P.show ? "Red dashes: it has a fault." : ""), x + 4, ly);
+    const R = n ? { x: 48, y: 332, w: 310, h: 146 } : { x: 452, y: 62, w: 232, h: 190 }, lo = 1, hi = 3000, X = d => R.x + Math.log(clamp(d, lo, hi) / lo) / Math.log(hi / lo) * R.w, Y = v => R.y + R.h - v * R.h, p = d => Math.pow(1 - 1 / D.odds, 24 * D.part * d); head(ctx, pal, The(f_(D)) + ", if it were good", n ? 8 : 418, n ? 304 : 12); small(ctx, pal, "chance that it has not come yet" + (n ? ", by days" : ""), n ? 8 : 418, n ? 320 : 30);
+    for (const v of [0, 0.5, 1]) { line(ctx, [[R.x, Y(v)], [R.x + R.w, Y(v)]], pal.line, 1); small(ctx, pal, Math.round(100 * v) + "%", R.x - 5, Y(v), { align: "right" }); } for (const d of [1, 10, 100, 1000]) small(ctx, pal, big(d), X(d), R.y + R.h + 11, { align: "center" }); if (!n) small(ctx, pal, "days", R.x + R.w, R.y + R.h + 26, { align: "right" });
+    const pts = []; for (let i = 0; i <= 90; i++) { const d = Math.pow(hi, i / 90); pts.push([X(d), Y(p(d))]); } line(ctx, pts, pal.accent, 2.6); line(ctx, [[X(L), R.y], [X(L), R.y + R.h]], pal.ink, 1.2, [4, 3]); disc(ctx, X(L), Y(p(L)), 4.6, pal.bg, pal.ink, 2); const now = (L === 1 ? "1 day" : L + " days") + ": " + pct(p(L)), left = X(L) + 10 + wide(ctx, now, 12, true) > w - 6; T(ctx, now, X(L) + (left ? -9 : 9), clamp(Y(p(L)) - 11, R.y + 8, R.y + R.h - 12), { size: 12, bold: true, color: pal.ink, align: left ? "right" : "left" });
+    if (n) { small(ctx, pal, "1 in 20 after " + big(Math.ceil(D.after(0.05))) + " days, 1 in 1,000 after " + big(Math.ceil(D.after(0.001))), 8, R.y + R.h + 34, { color: pal.ink, max: w - 14 }); return; }
+    let y = 300; const say = (a, b) => { small(ctx, pal, a, 424, y); T(ctx, b, w - 12, y, { size: 12, bold: true, color: pal.ink, align: "right" }); y += 19; }; say("may come", wish(D.f)); say("chance in such an hour", "1 in " + big(D.odds)); say("only 1 in 20 stays away for", daysLong(Math.ceil(D.after(0.05)))); say("only 1 in 1,000 for", daysLong(Math.ceil(D.after(0.001)))); y += 8; box(ctx, 418, y - 8, w - 426, 46, pal.quiet, null, 0, 4); say("never came here", D.missing.length + " of 40"); say("a good clock misses", r1(D.soundMiss) + " on average");
+  },
+  // 4 ---- friends compare notes ----
+  (ctx, pal, D, w, h) => {
+    const n = phone, F = D.P.friends, x = n ? 24 : 62, cw = n ? 8.6 : 15.7, top = n ? 44 : 78, room = n ? 226 : 176, rh = Math.min(n ? 10 : 9, room / F), W = cw * N, by = top + F * rh; frameTitle(ctx, pal, plural(F, "friend") + ", two weekends, one list", n ? "" : "from the most frequent figure to the rarest", w);
+    if (n) small(ctx, pal, "often", x, 31); if (n) small(ctx, pal, "rare", x + W, 31, { align: "right" }); D.order.forEach((f, i) => { const a = x + i * cw, none = !D.met[f]; if (none) box(ctx, a + 0.3, top - 4, cw - 0.6, F * rh + 8, pal.redSoft, null, 0, 2); if (!n) fig(ctx, pal, f, a + cw / 2, i % 2 ? 50 : 72, 21); for (let k = 0; k < F; k++) { const y = top + (k + 0.5) * rh; if (D.logs[k].came[f]) disc(ctx, a + cw / 2, y, Math.max(1.1, Math.min(cw, rh) * 0.38), pal.accent); else if (rh > 4) disc(ctx, a + cw / 2, y, 0.8, pal.bar); } if (D.P.show && D.c.fault[f]) reveal(ctx, pal, a + 0.5, top - 4, cw - 1, F * rh + 8); });
+    if (!n) { small(ctx, pal, "friend 1", x - 6, top + Math.max(rh / 2, 4), { align: "right" }); if (F > 1) small(ctx, pal, "friend " + F, x - 6, top + Math.max((F - 0.5) * rh, 18), { align: "right", max: 54 }); }
+    const Y0 = n ? 306 : 290, H = n ? 74 : 58, Y = v => Y0 + H - v / Math.max(1, F) * H; head(ctx, pal, "How many friends have met it", 10, Y0 - 14); D.order.forEach((f, i) => { const a = x + i * cw; box(ctx, a + 1.2, Y(D.met[f]), cw - 2.4, Y0 + H - Y(D.met[f]), pal.accent); line(ctx, [[a + 0.8, Y(D.hope[f])], [a + cw - 0.8, Y(D.hope[f])]], pal.ink, 2); if (!D.met[f]) cross(ctx, a + cw / 2, top + F * rh / 2, n ? 2.6 : 4, pal.red, 2); }); line(ctx, [[x, Y0 + H], [x + W, Y0 + H]], pal.line, 1); small(ctx, pal, String(F), x - 5, Y0 + 3, { align: "right" }); small(ctx, pal, "0", x - 5, Y0 + H - 2, { align: "right" });
+    let y = Y0 + H + 16; y = keyRow(ctx, pal, [[(c, a, b) => disc(c, a, b, 4, pal.accent), "met"], [(c, a, b) => { box(c, a - 6, b - 8, 12, 16, pal.redSoft); cross(c, a, b, 4, pal.red, 2); }, "met by nobody"], [(c, a, b) => line(c, [[a - 8, b], [a + 8, b]], pal.ink, 2), "as many as the wishes promise"], ...faultKey(D, pal)], 10, y, w - 16) + 20;
+    T(ctx, "Nobody has met: " + D.nobody.length + " of 40", 10, y, { size: 12.5, bold: true, color: pal.red }); para(ctx, pal, D.nobody.length ? firstFew(D.nobody.map(low), n ? 14 : 24) + "." : "Every figure was met by somebody.", 10, y + 17, w - 20);
+  },
+  // 5 ---- a program listens: the count beside the expected number ----
+  (ctx, pal, D, w, h) => {
+    const n = phone, f = D.f, top = Math.max(...D.hope, ...D.j.map(r => r.came)) * 1.4, lo = 0.5; frameTitle(ctx, pal, daysLong(D.D) + ", counted by a program", n ? "" : "each step up is ten times as many", w); const rows = n ? [{ x: 34, y: 46, w: 330, h: 142 }, { x: 34, y: 238, w: 330, h: 142 }] : [{ x: 44, y: 38, w: 648, h: 236 }];
+    rows.forEach(R => { const Y = logScale(lo, top, R.y, R.h); for (let v = 1; v < top; v *= 10) { line(ctx, [[R.x, Y(v)], [R.x + R.w, Y(v)]], pal.line, 1); small(ctx, pal, v >= 1000 ? v / 1000 + "k" : String(v), R.x - 5, Y(v), { align: "right" }); } line(ctx, [[R.x, R.y + R.h], [R.x + R.w, R.y + R.h]], pal.muted, 1); });
+    columns(ctx, pal, D, rows, n ? { s: 16, h: 20 } : { s: 22, h: 48, stagger: true }, (k, x, cw, R) => { const Y = logScale(lo, top, R.y, R.h), a = D.j[k].came, off = D.off[k], e = D.hope[k]; if (a) box(ctx, x + 2.4, Y(a), cw - 4.8, R.y + R.h - Y(a), off ? pal.red : pal.accent, null, 0, 1); else T(ctx, "0", x + cw / 2, R.y + R.h - 8, { size: 13, bold: true, color: off ? pal.red : pal.ink, align: "center" }); line(ctx, [[x + 0.8, Y(e)], [x + cw - 0.8, Y(e)]], pal.bg, 4.6); line(ctx, [[x + 0.8, Y(e)], [x + cw - 0.8, Y(e)]], pal.ink, 2.2); if (off) bang(ctx, pal, x + cw / 2, Math.min(Y(Math.max(a, lo)), Y(e)) - 9, 5); }, f);
+    let y = n ? 414 : 339; y = keyRow(ctx, pal, [[(c, a, b) => box(c, a - 6, b - 6, 12, 12, pal.accent), "counted"], [(c, a, b) => line(c, [[a - 8, b], [a + 8, b]], pal.ink, 2.4), "expected"], [(c, a, b) => { box(c, a - 9, b - 6, 9, 12, pal.red); bang(c, pal, a + 5, b, 5); }, n ? "too far off" : "so far off in fewer than 1 of " + big(oneOf(D.P)) + " cases", 26], ...faultKey(D, pal)], 10, y, w - 14);
+    const r = D.j[f], by = y + 14, bh = n ? 98 : 72; box(ctx, 8, by, w - 16, bh, pal.quiet, null, 0, 5); fig(ctx, pal, f, n ? 34 : 44, by + bh - 9, n ? 44 : 54); const tx = n ? 66 : 88, m = D.maybe[D.P.expect][f];
+    head(ctx, pal, The(f) + ": " + wish(f), tx, by + 15, { size: 13, max: w - tx - 14 }); T(ctx, big(m) + " hours × 1 in " + big(D.odds) + " = " + about(D.hope[f]) + " expected", tx, by + 34, { size: 12, color: pal.ink, max: w - tx - 14 }); T(ctx, "counted: " + big(r.came), tx, by + 52, { size: 12.5, bold: true, color: D.off[f] ? pal.red : pal.ink });
+    const t = ["Taken for this: all " + big(m) + " hours.", f === SWEEPER ? "No short formula: counted on a good clock." : "Taken for this: its part of all hours, by the wishes.", "Taken for this: the hours in the log that allow it."][D.P.expect]; if (n) small(ctx, pal, t, tx, by + 71, { max: w - tx - 14 }); else small(ctx, pal, t, w - 18, by + 52, { align: "right" });
+  },
+  // 6 ---- how far off is too far? ----
+  (ctx, pal, D, w, h) => {
+    const n = phone, R = n ? { x: 36, y: 62, w: 330, h: 214 } : { x: 34, y: 60, w: 418, h: 296 }, top = 2.6, Y = v => R.y + R.h - Math.min(v, top) / top * R.h; frameTitle(ctx, pal, "Counted, as a multiple of what was expected", "", n ? w : 460); small(ctx, pal, n ? "often" : "comes often", R.x, 32); small(ctx, pal, n ? "rare" : "comes rarely", R.x + R.w, 32, { align: "right" });
+    for (const v of [0, 0.5, 1, 1.5, 2]) { line(ctx, [[R.x, Y(v)], [R.x + R.w, Y(v)]], v === 1 ? pal.ink : pal.line, v === 1 ? 1.4 : 1); small(ctx, pal, v + "×", R.x - 4, Y(v), { align: "right" }); }
+    columns(ctx, pal, D, [R], null, (f, x, cw) => { const [a, b] = D.span[f], v = D.j[f].came / D.j[f].hope, off = D.off[f], y = Y(v); box(ctx, x + cw / 2 - 2.2, Y(b), 4.4, Y(Math.max(0, a)) - Y(b), pal.bar, null, 0, 2); if (off) shape(ctx, [[x + cw / 2, y - 5.5], [x + cw / 2 + 5.5, y], [x + cw / 2, y + 5.5], [x + cw / 2 - 5.5, y]], pal.red, pal.bg, 1.2); else disc(ctx, x + cw / 2, y, n ? 3 : 3.6, pal.accent, pal.bg, 1.2); }, D.f);
+    let y = keyRow(ctx, pal, [[(c, a, b) => box(c, a - 2, b - 8, 4.4, 16, pal.bar, null, 0, 2), "a good figure stays inside"], [(c, a, b) => disc(c, a, b, 4, pal.accent), "count"], [(c, a, b) => shape(c, [[a, b - 6], [a + 6, b], [a, b + 6], [a - 6, b]], pal.red), "too far off"], ...faultKey(D, pal)], 8, R.y + R.h + 18, n ? w - 14 : 446); const r = D.j[D.f];
+    if (!n) { T(ctx, The(D.f) + ": " + about(r.hope) + " expected, " + big(r.came) + " counted.", 10, y + 21, { size: 12, bold: true, color: pal.ink }); small(ctx, pal, r.total >= 1 ? "About as many as expected." : "A good one would be so far off in " + oneIn(r.total).replace("usual", "nearly half") + " cases." , 10, y + 38, { color: pal.ink, max: 440 }); }
+    else { y += 20; T(ctx, The(D.f) + ": " + about(r.hope) + " expected, " + big(r.came) + " counted", 10, y, { size: 12, bold: true, color: pal.ink, max: w - 18 }); }
+    const Q = n ? { x: 16, y: 386, w: 340, h: 92 } : { x: 480, y: 224, w: 206, h: 112 }, k = Math.max(5, ...D.hist); if (n) { head(ctx, pal, "False alarms on " + (D.n < CLOCKS ? D.n : CLOCKS) + " clocks without a fault", 10, 358, { max: w - 16 }); }
+    else { box(ctx, 472, 26, w - 480, 136, pal.quiet, null, 0, 5); head(ctx, pal, "Too far off on this clock: " + (D.caught.length + D.accused.length), 482, 42); let q = 62; const say = (a, b, c) => { small(ctx, pal, a, 482, q, { color: pal.ink }); T(ctx, b, w - 18, q, { size: 12.5, bold: true, color: c || pal.ink, align: "right" }); q += 19; }; say("with a fault", String(D.caught.length)); say("good, but accused", String(D.accused.length), D.accused.length ? pal.red : pal.ink); say("faults not seen", String(7 - D.caught.length)); const l = D.order.filter(f => D.off[f]).map(low); para(ctx, pal, l.length ? firstFew(l, 5) : "nobody", 482, q + 3, w - 500, { size: 12, lh: 14.5, color: pal.red }); head(ctx, pal, "Forty judged at once", 474, 182); small(ctx, pal, (D.n < CLOCKS ? D.n + " so far of " : "") + CLOCKS + " clocks without a fault", 474, 199); }
+    const p = Q.w / 6; line(ctx, [[Q.x, Q.y + Q.h], [Q.x + Q.w, Q.y + Q.h]], pal.line, 1); D.hist.forEach((v, i) => { const x = Q.x + i * p, bh = v / k * Q.h; box(ctx, x + 4, Q.y + Q.h - bh, p - 8, bh, i ? pal.red : pal.bar, null, 0, 1); T(ctx, String(v), x + p / 2, Q.y + Q.h - bh - 8, { size: 12, bold: true, color: pal.ink, align: "center" }); small(ctx, pal, i === 5 ? "5+" : String(i), x + p / 2, Q.y + Q.h + 11, { align: "center" }); });
+    small(ctx, pal, "false alarms on one clock", Q.x + Q.w / 2, Q.y + Q.h + 28, { align: "center" }); if (n) return; T(ctx, r2_(D.false_ / Math.max(1, D.n)) + " on average", Q.x + Q.w / 2, Q.y + Q.h + 52, { size: 12.5, bold: true, color: pal.ink, align: "center" }); small(ctx, pal, "40 × 1 in " + big(oneOf(D.P)) + " would be " + r2_(40 * D.lim), Q.x + Q.w / 2, Q.y + Q.h + 70, { align: "center" });
+  },
+  // 7 ---- one figure, cut by hour, weather and the one before ----
+  (ctx, pal, D, w, h) => {
+    const n = phone, f = D.f, r = D.r; frameTitle(ctx, pal, The(f) + ": " + wish(f), n ? "" : daysLong(D.D), w); const bars_ = (R, l, name, say, most) => { const top = Math.max(1, ...l.map(q => Math.max(q.k, q.hope))) * 1.12, p = R.w / l.length; line(ctx, [[R.x, R.y + R.h], [R.x + R.w, R.y + R.h]], pal.muted, 1); l.forEach((q, i) => { const x = R.x + i * p, bw = Math.min(p - 2.5, most || 40), a = x + (p - bw) / 2, bh = q.k / top * R.h, e = R.y + R.h - q.hope / top * R.h; box(ctx, a, R.y + R.h - bh, bw, bh, q.off ? pal.red : pal.accent, null, 0, 1); line(ctx, [[a - 1, e], [a + bw + 1, e]], pal.bg, 4); line(ctx, [[a - 1, e], [a + bw + 1, e]], pal.ink, 2); if (q.off) bang(ctx, pal, x + p / 2, Math.min(R.y + R.h - bh, e) - 8, n ? 4.5 : 5); const t = say(i); if (t) small(ctx, pal, t, x + p / 2, R.y + R.h + 11, { align: "center" }); }); };
+    const H = n ? { x: 10, y: 118, w: 352, h: 74 } : { x: 196, y: 56, w: 494, h: 96 }, A = n ? { x: 10, y: 244, w: 78, h: 62 } : { x: 196, y: 206, w: 100, h: 76 }, B = n ? { x: 108, y: 244, w: 256, h: 62 } : { x: 336, y: 206, w: 354, h: 76 }, lead = [0, 1, 2, 3, 4, 31, 37, 38, NOBODY];
+    const off = D.totalOff; if (n) { fig(ctx, pal, f, 34, 84, 54); T(ctx, "expected " + about(r.hope), 70, 42, { size: 12.5, color: pal.ink }); T(ctx, "counted " + big(r.came), 70, 60, { size: 12.5, bold: true, color: off ? pal.red : pal.ink }); T(ctx, off ? "The total is too far off." : "The total looks fine.", 70, 80, { size: 12.5, bold: true, color: off ? pal.red : pal.good }); }
+    else { fig(ctx, pal, f, 92, 150, 104); T(ctx, "expected " + about(r.hope), 92, 176, { size: 13, color: pal.ink, align: "center" }); T(ctx, "counted " + big(r.came), 92, 195, { size: 13, bold: true, color: off ? pal.red : pal.ink, align: "center" }); T(ctx, off ? "The total is too far off." : "The total looks fine.", 92, 217, { size: 12.5, bold: true, color: off ? pal.red : pal.good, align: "center" }); T(ctx, D.cut.any ? "A cut shows a fault." : "So do all the cuts.", 92, 236, { size: 12.5, bold: true, color: D.cut.any ? pal.red : off ? pal.bg : pal.good, align: "center", hide: off && !D.cut.any }); }
+    head(ctx, pal, "By the hour", H.x, H.y - (n ? 17 : 22)); bars_(H, D.cut.hour, "hour", i => (n ? (i % 6 === 0 || i === 23 ? String(i) : "") : String(i))); head(ctx, pal, n ? "Weather" : "By the weather", A.x, A.y - (n ? 17 : 22)); bars_(A, D.cut.rain, "rain", i => (i ? "rain" : "dry"), 30); head(ctx, pal, n ? "By who came the hour before" : "By who came the hour before (the nine most frequent)", B.x, B.y - (n ? 17 : 22), { max: B.w });
+    const nine = lead.map(x => D.cut.before[x]), pb = B.w / 9; bars_(B, nine, "before", () => ""); lead.forEach((x, i) => { const a = B.x + (i + 0.5) * pb; if (x === NOBODY) small(ctx, pal, n ? "none" : "nobody", a, B.y + B.h + 12, { align: "center", max: pb + 6 }); else fig(ctx, pal, x, a, B.y + B.h + 21, 18); });
+    const L = n ? { x: 72, y: 392, cw: 7.4, rh: 15 } : { x: 124, y: 350, cw: 14.2, rh: 14 }, name = n ? ["total", "hour", "weather", "before"] : ["the total", "by the hour", "by the weather", "by the one before"]; head(ctx, pal, n ? "All forty: a red lamp is a suspicious count" : "All forty: a red lamp where a count is too far off", 10, L.y - (n ? 34 : 41) + (n ? 14 : 0));
+    D.order.forEach((k, i) => { const x = L.x + i * L.cw; if (k === f) box(ctx, x - 0.5, L.y - (n ? 4 : 24), L.cw + 1, 4 * L.rh + (n ? 8 : 26), pal.soft, pal.accent, 1.2, 3); if (!n) fig(ctx, pal, k, x + L.cw / 2, L.y - 4, 16); for (let j = 0; j < 4; j++) { const on = D.lamps[k][j]; disc(ctx, x + L.cw / 2, L.y + (j + 0.5) * L.rh, n ? 3 : 4.4, on ? pal.red : pal.wait, on ? null : pal.line, 0.8); } if (D.P.show && D.c.fault[k]) reveal(ctx, pal, x, L.y - 3, L.cw, 4 * L.rh + 5); tap(x, L.y - 24, L.cw, 4 * L.rh + 30, () => pick(k)); }); name.forEach((t, j) => small(ctx, pal, t, L.x - 6, L.y + (j + 0.5) * L.rh, { align: "right" }));
+    let y = L.y + 4 * L.rh + 16; keyRow(ctx, pal, [[(c, a, b) => box(c, a - 6, b - 6, 12, 12, pal.accent), "counted"], [(c, a, b) => line(c, [[a - 8, b], [a + 8, b]], pal.ink, 2), "expected"], [(c, a, b) => { box(c, a - 9, b - 6, 9, 12, pal.red); bang(c, pal, a + 5, b, 5); }, n ? "too far off" : "too far off: fewer than 1 in " + big(oneOf(D.P)), 26], ...faultKey(D, pal)], 10, y, w - 14); if (n) { T(ctx, D.cut.any ? (off ? "The cuts show it, too." : "The total hides it, a cut shows it.") : off ? "No cut stands out by itself." : "No count is suspicious.", 10, y + 24, { size: 12.5, bold: true, color: D.cut.any || off ? pal.red : pal.good }); }
+  },
+  // 8 ---- a fault that never reaches zero ----
+  (ctx, pal, D, w, h) => {
+    const n = phone, P = D.P, x = n ? 112 : 176, W = (n ? w - 60 : w - 78) - x, y0 = 50, rh = n ? 25 : 24, lo = 1, hi = 1e6, X = d => x + clamp(Math.log(d / lo) / Math.log(hi / lo), 0, 1) * W, name = v => (v === 0 ? "never" : v === 0.5 ? "half" : v === 2 ? "twice" : v === 3 ? "three times" : String(v).replace("0.25", "¼").replace("0.75", "¾").replace("1.25", "1¼").replace("1.5", "1½") + (n ? "" : " times")); frameTitle(ctx, pal, "Days until 9 of 10 such clocks ring", n ? "" : "for a figure that should come in 1 of " + big(D.one) + " hours", w);
+    small(ctx, pal, n ? "it comes" : "it comes so often:", 10, 31); for (const [d, t] of [[1, "1"], [10, "10"], [100, "100"], [1000, "1k"], [10000, "10k"], [100000, "100k"], [1000000, "1m"]]) { line(ctx, [[X(d), y0 - 8], [X(d), y0 + 8 * rh]], pal.line, 1); small(ctx, pal, t, X(d), y0 - 19 + (n ? 0 : 0), { align: "center" }); }
+    FACTORS.forEach((v, i) => { const y = y0 + i * rh, on = i === P.factor - 1, d = D.needDays[i]; box(ctx, 8, y - 1, w - 16, rh - 2, on ? pal.soft : null, on ? pal.accent : null, 1.6, 4); T(ctx, name(v), n ? 14 : 16, y + rh / 2 - 1, { size: 12.5, bold: on, color: pal.ink }); box(ctx, x, y + 5, Math.max(2, X(d) - x), rh - 14, on ? pal.accent : pal.bar, null, 0, 2); T(ctx, big(Number(d.toPrecision(2))), w - 14, y + rh / 2 - 1, { size: 12, bold: on, color: pal.ink, align: "right" }); tap(8, y, w - 16, rh, () => set("factor", i + 1)); }); line(ctx, [[X(D.D), y0 - 8], [X(D.D), y0 + 8 * rh]], pal.red, 1.6, [4, 3]);
+    const R = n ? { x: 12, y: 326, w: 348, h: 116 } : { x: 16, y: 292, w: 430, h: 104 }, m = D.m, q = D.p * D.x, sd = Math.sqrt(m), sf = Math.sqrt(Math.max(m * D.x, 0)), a = Math.max(0, Math.floor(Math.min(m - 4.2 * sd, m * D.x - 4 * sf))), b = Math.ceil(Math.max(m + 4.2 * sd, m * D.x + 4 * sf, 6)), step = Math.max(1, Math.ceil((b - a) / 90)), k0 = [], dens = (k, p) => (p <= 0 ? (k <= 0 ? 1 : 0) : atMost(Math.min(D.hours, k + step - 1), D.hours, p) - atMost(k - 1, D.hours, p)); for (let k = a; k <= b; k += step) k0.push(k); const s0 = k0.map(k => dens(k, D.p)), s1 = k0.map(k => dens(k, q)), top = Math.max(...s0, ...(D.x ? s1 : [0])), Xk = k => R.x + (k - a) / (b - a + step) * R.w, bw = Math.max(1.2, R.w / k0.length - (R.w / k0.length > 4 ? 1 : 0)), [l_, h_] = D.edge;
+    head(ctx, pal, "How often it comes in " + daysLong(D.D) + (n ? "" : ", on many clocks"), 10, R.y - (n ? 30 : 32) + (n ? 4 : 0)); if (l_ >= a) box(ctx, R.x, R.y - 6, Math.max(2, Xk(l_ + 1) - R.x), R.h + 6, pal.redSoft); if (h_ <= b) box(ctx, Xk(h_), R.y - 6, R.x + R.w - Xk(h_), R.h + 6, pal.redSoft);
+    k0.forEach((k, i) => { const u = Math.min(1, s0[i] / top) * R.h, v = Math.min(1, s1[i] / top) * R.h; box(ctx, Xk(k), R.y + R.h - u, bw, u, pal.bar); if (v > 0.4) { ctx.save(); ctx.globalAlpha = 0.72; box(ctx, Xk(k), R.y + R.h - v, D.x ? bw : Math.max(bw, 7), v, pal.accent); ctx.restore(); } }); line(ctx, [[R.x, R.y + R.h], [R.x + R.w, R.y + R.h]], pal.muted, 1); small(ctx, pal, big(a), R.x, R.y + R.h + 11); small(ctx, pal, big(b), R.x + R.w, R.y + R.h + 11, { align: "right" }); if (Xk(m) - wide(ctx, about(m), 11.5) / 2 > R.x + wide(ctx, big(a), 11.5) + 8 && Xk(m) + wide(ctx, about(m), 11.5) / 2 < R.x + R.w - wide(ctx, big(b), 11.5) - 8) small(ctx, pal, about(m), Xk(m) + bw / 2, R.y + R.h + 11, { align: "center" });
+    const items = [[(c, u, v) => box(c, u - 6, v - 6, 12, 12, pal.bar), "good"], [(c, u, v) => box(c, u - 6, v - 6, 12, 12, pal.accent), D.x ? "comes " + name(D.x).replace(/ times$/, " ×") : "never comes"], [(c, u, v) => box(c, u - 6, v - 6, 12, 12, pal.redSoft, pal.red, 1), "the alarm rings"], [(c, u, v) => line(c, [[u, v - 8], [u, v + 8]], pal.red, 1.8, [4, 3]), daysLong(D.D), 16]]; keyRow(ctx, pal, items, 10, R.y + R.h + 29, n ? w - 14 : 440);
+    if (n) { T(ctx, "With this fault it rings on " + pct(D.ring) + " of the clocks", 10, h - 32, { size: 12.5, bold: true, color: pal.ink, max: w - 16 }); small(ctx, pal, "The alarm wants " + big(D.need[P.factor - 1]) + " expected visits.", 10, h - 13, { color: pal.ink, max: w - 16 }); return; }
+    let y = 277; const say = (t, u, c) => { small(ctx, pal, t, 470, y, { color: pal.ink }); T(ctx, u, w - 14, y, { size: 12.5, bold: true, color: c || pal.ink, align: "right" }); y += 19; }; box(ctx, 460, 262, w - 468, 154, pal.quiet, null, 0, 5); say("expected visits", about(m)); say("the alarm rings up to", l_ >= 0 ? big(l_) : "no count"); say("and from", h_ <= D.hours ? big(h_) : "no count"); say("rings with this fault", pct(D.ring)); say("rings on a good one", pct(D.wrongly)); line(ctx, [[470, y - 7], [w - 14, y - 7]], pal.line, 1); small(ctx, pal, "to ring on 9 of 10 clocks it wants", 470, y + 7, { color: pal.ink }); T(ctx, big(D.need[P.factor - 1]) + " expected visits", w - 14, y + 26, { size: 13, bold: true, color: pal.accent, align: "right" });
+  },
+  // 9 ---- the test itself is tested ----
+  (ctx, pal, D, w, h) => {
+    const n = phone, P = D.P, f = D.f; frameTitle(ctx, pal, "Test: " + TESTS[P.test].toLowerCase(), n ? "" : daysLong(D.D) + ", the same dice for both clocks", w); const half_ = w / 2;
+    D.pair.forEach((q, i) => { const x = i * half_ + 6, tw = n ? 82 : 118, th = n ? 112 : 142, rang = q.l.length > 0; tower(ctx, pal, x, 26, tw, th, 12, i ? f : -1, { bell: rang }); const tx = x + tw + (n ? 4 : 10), room = half_ - tw - (n ? 12 : 26); let y = 38; y = para(ctx, pal, i ? "One known fault" : "No fault", tx, y, room, { size: 13, bold: true, color: pal.ink }); const right = i ? rang : !rang; if (i) y = para(ctx, pal, The(f) + ": " + KIND[P.plant], tx, y + 1, room, { size: 12, lh: 14.5 }); if (i && !n) { y = para(ctx, pal, cameTimes(q.came) + (q.wrong ? ", " + (q.wrong === q.came ? "all" : big(q.wrong)) + " in the wrong hours" : ""), tx, y + 1, room, { size: 12, lh: 14.5, color: pal.muted }); } T(ctx, rang ? "It rings" : "It is silent", tx, n ? 118 : 138, { size: 13.5, bold: true, color: right ? pal.good : pal.red }); small(ctx, pal, right ? "as it should" : i ? "but must ring" : "but must not", tx, n ? 134 : 155, { color: right ? pal.good : pal.red, max: room + 8 }); });
+    line(ctx, [[half_, 30], [half_, n ? 140 : 164]], pal.line, 1); const top = n ? 208 : 222, lw = n ? 92 : 160, cw = (w - 12 - lw) / 8, rh = n ? 38 : 25, x0 = 6 + lw; head(ctx, pal, n ? "It rings on so many of " + towns(D) : "On how many of " + CLOCKS + " clocks does each test ring?" + partOf(D, D.n), 10, top - (n ? 50 : 40) + (n ? 2 : 0), { max: w - 16 });
+    const cap2 = (n ? ["good", "hours", "zero", "12 h off", "rule", "mid-night", "half", "twice"] : ["good figure", "impossible hours", "set to zero", "12 hours off", "rule forgotten", "no midnight", "half as often", "twice as often"]); cap2.forEach((t, i) => { const c = x0 + (i + 0.5) * cw, l = t.replace("-", "- ").split(" "); const lines = l.length > 2 ? [l.slice(0, 2).join(" "), l.slice(2).join(" ")] : l; lines.forEach((u, j) => T(ctx, u, c, top - 24 + j * 13 + (lines.length === 1 ? 6 : 0), { size: 11.5, bold: !n && i === P.plant, color: i === P.plant ? pal.accent : pal.muted, align: "center", max: cw - 1 })); });
+    const short_ = ["By hand", "Never came", "Came when it mustn’t", "The total", "Its own rule", "Every cut", "Asks the clock"]; D.rows.forEach((r, j) => { const y = top + j * rh, on = j === P.test; box(ctx, 6, y, w - 12, rh - 2, on ? pal.soft : pal.quiet, on ? pal.accent : null, 1.6, 4); if (n) para(ctx, pal, short_[j], 11, y + (wide(ctx, short_[j], 12, on) > lw - 8 ? 11 : 18), lw - 6, { size: 12, lh: 14, bold: on }); else T(ctx, TESTS[j], 14, y + rh / 2 - 1, { size: 12.5, bold: on, color: pal.ink }); for (let i = 0; i < 8; i++) { const v = i ? r.found[i] : r.clocks, a = x0 + i * cw, u = D.n ? v / D.n : 0; ctx.save(); ctx.globalAlpha = i ? 0.12 + 0.75 * u : Math.min(0.9, u * 1.2); if (u > 0) box(ctx, a + 2, y + 3, cw - 4, rh - 8, i ? pal.lamp : pal.false_, null, 0, 3); ctx.restore(); T(ctx, String(v), a + cw / 2, y + rh / 2 - 1, { size: 12, bold: on && i === P.plant, color: u ? pal.ink : pal.muted, align: "center" }); if (on && i === P.plant) box(ctx, a + 1, y + 2, cw - 2, rh - 6, null, pal.accent, 1.8, 3); tap(a, y, cw, rh, () => { state.test = j; if (i) state.plant = i; update(); }); } tap(6, y, lw, rh, () => set("test", j)); });
+    const y = top + 7 * rh + (n ? 12 : 13); keyRow(ctx, pal, [[(c, a, b) => box(c, a - 6, b - 6, 12, 12, pal.lamp), "finds the fault"], [(c, a, b) => box(c, a - 6, b - 6, 12, 12, pal.false_), n ? "accuses a good one" : "accuses a good figure"]], 10, y, w - 14); if (n) small(ctx, pal, "midn.: no midnight", w - 10, y + 0, { align: "right", hide: true });
+  },
+  // 10 ---- both mistakes, many clocks ----
+  (ctx, pal, D, w, h) => {
+    const n = phone, P = D.P, x = 8, lw = n ? 0 : 150, rh = n ? 45 : 32, y0 = n ? 46 : 48, W = w - 16, bx = n ? 16 : x + lw, b1 = n ? 176 : 268, gx = n ? 236 : 508, b2 = n ? 92 : 136, tone = [pal.bar, pal.ink, pal.lineC, pal.accent, pal.red], dash = [[3, 3], null, [8, 4], null, null]; frameTitle(ctx, pal, daysLong(D.D) + ", " + towns(D) + " with seven faults each", "", w);
+    small(ctx, pal, "faults found, of 7", bx, 32); small(ctx, pal, n ? "good ones accused" : "good figures accused, per clock", gx - (n ? 0 : 0), 32, { max: w - gx - 4 }); const most = Math.max(1, ...D.rows.map(r => r.accused));
+    D.rows.forEach((r, j) => { const y = y0 + j * rh, by = n ? y + 21 : y + 7, bh = n ? 14 : 16; box(ctx, x, y, W, rh - 3, pal.quiet, null, 0, 4); T(ctx, TESTS[D.tests[j]], n ? 16 : 16, n ? y + 11 : y + rh / 2 - 1.5, { size: 12.5, bold: true, color: pal.ink }); box(ctx, bx, by, b1, bh, pal.wait, null, 0, 2); box(ctx, bx, by, b1 * r.all / 7, bh, pal.lamp, null, 0, 2); T(ctx, r2_(r.all), bx + b1 + (n ? 6 : 8), by + bh / 2, { size: 12.5, bold: true, color: pal.ink }); box(ctx, gx, by, Math.max(r.accused ? 1.5 : 0, b2 * r.accused / most), bh, pal.false_, null, 0, 2); T(ctx, r2_(r.accused), r.accused / most > 0.6 ? gx + b2 * r.accused / most - 5 : gx + b2 * r.accused / most + 6, by + bh / 2, { size: 12.5, bold: true, color: pal.ink, align: r.accused / most > 0.6 ? "right" : "left" }); });
+    const R = n ? { x: 26, y: 330, w: 142, h: 118 } : { x: 34, y: 252, w: 290, h: 122 }, Q = n ? { x: 212, y: 330, w: 146, h: 118 } : { x: 396, y: 252, w: 290, h: 122 }, m = D.last, high = Math.max(2, ...D.lines.flat().map(r => r.accused)) * 1.05, stepUp = high > 8 ? 4 : high > 3 ? 2 : 1;
+    [[R, "Faults found of 7, by days", 7, [0, 2, 4, 6], r => r.all], [Q, n ? "Good ones accused" : "Good figures accused per clock, by days", high, [0, 1, 2, 3].map(v => v * stepUp).filter(v => v < high), r => r.accused]].forEach(([Z, name, top, marks, val], side_) => {
+      const X = i => Z.x + i / m * Z.w, Y = v => Z.y + Z.h - v / top * Z.h; head(ctx, pal, name, Z.x - (n ? 18 : 24), Z.y - (n ? 18 : 20), { max: Z.w + 26 }); for (const v of marks) { line(ctx, [[Z.x, Y(v)], [Z.x + Z.w, Y(v)]], pal.line, 1); small(ctx, pal, String(v), Z.x - 6, Y(v), { align: "right" }); }
+      if (P.days <= m) box(ctx, X(P.days) - 1, Z.y - 6, 2, Z.h + 6, pal.accent); DAYS.slice(0, m + 1).forEach((d, i) => { if (!n || i === 0 || i === 2 || i === 4 && m < 5 || i === 5) small(ctx, pal, d > 999 ? d / 1000 + "k" : String(d), X(i), Z.y + Z.h + 12, { align: "center" }); tap(X(i) - Z.w / m / 2, Z.y - 8, Z.w / m, Z.h + 28, () => set("days", i)); });
+      if (D.n) (side_ ? [1, 0, 3, 2, 4] : [0, 1, 2, 3, 4]).forEach(j => line(ctx, D.lines[j].map((r, i) => [X(i), Y(val(r))]), tone[j], j === 1 || j === 3 || j === 4 ? 2.6 : 2, dash[j])); });
+    const y = keyRow(ctx, pal, D.tests.map((t, j) => [(c, a, b) => line(c, [[a - 11, b], [a + 11, b]], tone[j], 2.6, dash[j]), TESTS[t].toLowerCase(), 30]), 10, R.y + R.h + 31, w - 14);
+    small(ctx, pal, n ? "The two lists: never came; came when it mustn’t." : "The two lists: figures that never came, and figures that came when they mustn’t. They need no expected number.", 10, y + (n ? 21 : 19), { color: pal.ink, max: w - 16 });
+  },
+];
+const f_ = D => D.f, r2_ = v => (v > 0 && v < 0.005 ? "0.01" : (Math.round(v * 100) / 100).toFixed(2));
+function draw(canvas, P) {
+  const from = performance.now(), D = derive(P); phone = P.narrow; const [w, h] = phone ? PHONE : WIDE; sharp = Math.min(2, Math.max(1, Math.ceil(window.devicePixelRatio || 1)));
+  if (canvas.width !== w * sharp || canvas.height !== h * sharp) { canvas.width = w * sharp; canvas.height = h * sharp; } const ctx = canvas.getContext("2d"), pal = palette(); ctx.setTransform(sharp, 0, 0, sharp, 0, 0); ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, w, h); hits = []; SCENES[P.step](ctx, pal, D, w, h); return { D, ms: performance.now() - from };
+}
+// ---------------------------------------------------------------------------
+// The steps: short name, title, text, caption. Every number comes from the state that the picture shows.
+// ---------------------------------------------------------------------------
+const COUNTING = "The clocks are still being counted.", inDays = L => (L === 7 ? "a week" : daysLong(L)), theseDays = L => (L === 7 ? "this week" : "these " + daysLong(L)).replace("these 1 day", "this day");
+const TIMES = { 0: "never comes", 0.25: "comes a quarter as often", 0.5: "comes half as often", 0.75: "comes three quarters as often", 1.25: "comes a quarter more often", 1.5: "comes half again as often", 2: "comes twice as often", 3: "comes three times as often" };
+const TITLES = { 0: "A figure that never comes", 0.25: "A quarter as often", 0.5: "Half as often", 0.75: "Three quarters as often", 1.25: "A quarter more often", 1.5: "Half again as often", 2: "Twice as often", 3: "Three times as often" };
+const good_ = (n, more) => (n ? big(n) + " good " + (n === 1 ? "figure" : "figures") : "no good figure") + (more || ""), longDays = d => (d < 1 ? "less than a day" : daysLong(d < 100 ? Math.ceil(d) : Number(d.toPrecision(2)))), perClock = v => (v ? r2_(v) + " good figures per clock" : "no good figure");
+const STEPS = [
+  ["By hand", () => "All forty figures work",
+    D => "At every full hour a small program decides by chance which of the town hall’s forty figures come out. A list of wishes says how often each of them should come, and when: at night, in rain, not right after the dog. The mechanic can also call a figure by hand, past chance and condition, and has called all forty: all forty come out, turn round and go in again. That shows that they work, but not that they will ever come.",
+    D => The(D.f) + " works, like all the others. But will it ever come by itself?"],
+  ["A week", D => (D.missing.length > 1 ? D.missing.length + " figures that nobody has seen" : D.missing.length ? "One figure that nobody has seen" : "Every figure has come at least once"),
+    D => { const l = D.missing.filter(f => D.c.fault[f]).length; return "Now nobody calls. For " + inDays(D.P.listen) + " somebody writes down every full hour, day and night: " + plural(D.out, "time") + " a figure came, and " + (D.missing.length ? D.missing.length + " of the 40 never did. Some of them are rare, so that is no wonder. Others may have a fault, and the list doesn’t tell which." : "all of the 40 did.") + (D.P.show ? " The red dashes mark the seven that really have one: " + l + " of them " + (l === 1 ? "is" : "are") + " among those that never came." : ""); },
+    D => plural(D.out, "visit") + " in " + inDays(D.P.listen) + ", and " + D.missing.length + " of 40 figures never came."],
+  ["Luck?", () => "Bad luck, or a fault?",
+    D => { const f = D.f, q = D.stay[f], k = D.log.came[f]; return The(f) + " " + mayS(f) + ", with a chance of 1 in " + big(D.odds) + " each time, so it stays away with " + big(D.odds - 1) + " in " + big(D.odds) + ". In " + theseDays(D.P.listen) + " there were " + plural(D.may[f], "such hour") + ", and without a fault it would stay away in all of them with a chance of " + pct(q) + (k ? "; it " + cameTimes(k) : "") + ". Even a clock on which every figure is good would miss " + r1(D.soundMiss) + " of the 40 on average in that time, and " + D.missing.length + " are missing here. So a short list of the missing accuses the rare, and only patience makes it a proof: after " + longDays(D.after(0.001)) + " only 1 good clock in 1,000 would still be waiting for " + the(f) + "."; },
+    D => { const q = D.stay[D.f]; return D.log.came[D.f] ? The(D.f) + " did come: " + times(D.log.came[D.f]) + "." : "Even a good " + low(D.f) + " stays away so long with a chance of " + pct(q) + (q < 0.001 ? ". Hardly luck." : q < 0.05 ? ". That is suspicious." : ". That proves nothing yet."); }],
+  ["Friends", D => plural(D.P.friends, "friend") + (D.P.friends === 1 ? " listens on two weekends" : " compare notes"),
+    D => { const F = D.P.friends, k = D.nobody.length; return (F === 1 ? "One friend of the clockmakers gets" : big(F) + " friends of the clockmakers get") + " a clock of the same make for two weekends, " + (F === 1 ? "and listens" : "each with luck of its own, and together they listen") + " for " + big(D.all) + " hours. " + (F === 1 ? "More friends could compare their notes and see" : "Their notes also show") + " how often a figure comes: one that few have met is rare, but it works. " + (k ? (k === 1 ? "One figure is" : k + " figures are") + " left that nobody has met; good clocks would leave " + r1(D.soundMiss) + " on average. " : "Nobody is left out. ") + (D.P.nights ? (F === 1 ? "Awake at night, too, this friend hears" : "Because they take turns at night, too, they hear") + " the late figures as well as all others." : (F === 1 ? "And asleep at night, a friend hears" : "And because they all sleep at the same time, they hear") + " only one of the six late hours from 22 to 3 o’clock" + (F === 1 ? "." : ", however many they are.")); },
+    D => (D.P.friends === 1 ? "One friend has met " : "Together they have met ") + (N - D.nobody.length) + " of 40" + (D.nobody.includes(D.hero) ? ", but " + (D.P.friends === 1 ? "not " : "nobody has met ") + the(D.hero) + "." : ".")],
+  ["Expected", () => "The number that should be there",
+    D => { const a = D.accused, m = D.P.expect; return "A program can listen for " + daysLong(D.D) + ", or " + big(D.hours) + " hours, in a moment, but beside each count belongs the number to expect: the chance multiplied by the hours in which the figure may come. Whoever takes all hours for every figure accuses " + good_(a[0]) + " on this clock. Hours worked out from the wishes " + (a[1] ? "still accuse " + good_(a[1]) + ", because" : "are better, but") + " real rain and faulty neighbours change them: if the goose comes too often, so does the gosling that follows it. The program’s own log, which counts the hours that really allowed a visit, accuses " + (a[2] ? good_(a[2]) : "none") + "." + (m === 2 ? "" : m === 1 ? " The picture shows the second way." : " The picture shows the first way."); },
+    D => { const w = ["If every hour counted, ", "By the wishes, ", ""][D.P.expect], k = D.innocent.length; return D.P.expect < 2 && k ? w + good_(k) + " would look wrong." : (w ? w + the(D.f) : The(D.f)) + " should have come " + plural_(D.hope[D.f], "time") + ". It " + cameTimes(D.j[D.f].came) + "."; }],
+  ["Limit", () => "How far off is too far?",
+    D => { const L = big(oneOf(D.P)); return "Chance hardly ever hits the expected number, and rare figures miss it by more. So a count gets a limit: it is suspicious if a good figure would be so far off in fewer than 1 of " + L + " cases. A milder limit sees more faults, but forty figures are judged at once" + (D.n < CLOCKS ? "" : ": with 1 in 20 there would be " + r1(D.mild / CLOCKS) + " false alarms per clock") + ". " + (D.n < CLOCKS ? COUNTING : "With 1 in " + L + " there " + (D.false_ === 1 ? "was " : "were ") + (D.false_ ? plural(D.false_, "false alarm") : "no false alarms") + " on " + CLOCKS + " clocks without a fault, and on our clock it sees " + D.caught.length + " of the 7 faults" + (D.accused.length ? " and accuses " + good_(D.accused.length) : "") + "."); },
+    D => "With 1 in " + big(oneOf(D.P)) + ", " + D.caught.length + " of the 7 faults show here" + (D.n < CLOCKS ? "." : ". On 100 clocks without a fault: " + plural(D.false_, "false alarm") + ".")],
+  ["Cuts", D => (!D.totalOff && D.cut.any ? (D.kind ? "The total is right, and the clock is wrong" : "A false alarm from many questions") : D.totalOff ? "Here the total is already wrong" : "Nothing to see from any side"),
+    D => { const r = D.r, out = D.kind && D.cut.any; return The(D.f) + " should have come " + plural_(r.hope, "time") + " in " + daysLong(D.D) + " and " + cameTimes(r.came) + ", " + (D.totalOff ? "so the total is too far off." : "so the total looks fine.") + " The same visits can be counted by the hour, by the weather and by who came the hour before, each beside its own expected number: "
+      + (out ? (r.wrong ? (r.wrong === r.came ? "all " : "") + big(r.wrong) + " of them " + (r.wrong === 1 ? "was" : "were") + " in hours in which it must not come. " : "that shows a fault. ") + upper(WHY(D.f)[D.kind]) + "." : D.cut.any ? "one of these many counts is too far off, although this figure is good." : D.totalOff ? "no single one of them is far enough off." : D.kind ? "this figure does have a fault, but no count shows it yet." : "none of them is suspicious.")
+      + " On this clock the total shows " + D.litBad[0] + " of the 7 faults, and with all cuts it is " + D.anyBad + (D.anySound ? ", but " + good_(D.anySound, D.anySound === 1 ? " is" : " are") + " accused as well." : "."); },
+    D => (D.totalOff ? "Expected " + about(D.r.hope) + ", counted " + big(D.r.came) + ". The total shows it already." : D.cut.any ? (D.kind ? "The total hides " + (D.kind === FAULT.GAP ? "the missing midnight. The hours show it." : D.r.wrong && D.r.wrong === D.r.came ? "that every visit came at the wrong time." : D.r.wrong ? plural(D.r.wrong, "visit") + " that must not be." : "a fault that a cut shows.") : "This figure is good: with so many counts, one is far off by chance.") : "Neither the total nor a cut is suspicious.")],
+  ["Half", D => TITLES[D.x] + ": how long until it shows?",
+    D => { const i = D.P.factor - 1; return (D.x === 0 ? "This fault is the easiest to see: " : "Some faults never reach zero: ") + "a figure that should come in 1 of " + big(D.one) + " hours is expected " + plural_(D.m, "time") + " in " + daysLong(D.D) + ", and if it " + TIMES[D.x] + ", the alarm rings on " + pct(D.ring) + " of such clocks. What counts is not the days but how often the figure should have come by then. This fault wants about " + big(D.need[i]) + " expected visits, which takes " + longDays(D.needDays[i]) + " here; " + (D.x === 0 ? "a figure that comes half as often wants " + big(D.need[2]) + "." : "a figure that never comes wants " + big(D.need[0]) + "."); },
+    D => "That shows after " + longDays(D.needDays[D.P.factor - 1]) + (D.x === 0 ? ", half as often only after " + longDays(D.needDays[2]) + "." : ", a figure that never comes after " + longDays(D.needDays[0]) + ".")],
+  ["Test the test", () => "A test that has to ring",
+    D => { const t = D.P.test, a = D.pair[0].l.length > 0, b = D.pair[1].l.length > 0, own = D.pair[1].l.includes(D.f); return "How do we know that the test works? It must be silent on a clock without a fault, and ring on the same clock with one fault that we put in ourselves. " + (t === T_.ITSELF ? "“Asks the clock” takes its expected numbers from the clock’s own program instead of the list of wishes, so it always finds what it expects" + (a || b ? ", but for a false alarm by chance. " : ": it is silent on both clocks. ") + "Whoever tries it on good clocks only will never notice." : "“" + TESTS[t] + "” " + (a ? "rings on the good clock, which it shouldn’t, and " : "is silent on the good clock and ") + (own ? "rings on the broken one." : b ? "rings on the broken one, but not because of this fault." : "stays silent on the broken one: for this fault it is no test.") + " A test that has only ever met good clocks may be one of the silent ones in the table."); },
+    D => { const a = D.pair[0].l.length > 0, b = D.pair[1].l.length > 0, own = D.pair[1].l.includes(D.f); return "“" + TESTS[D.P.test] + "” " + (a ? "rings on the good clock" : "is silent on the good clock") + (a === b ? ", and on the broken one, too." : b ? " and rings on the broken one." : " and silent on the broken one.") + (own ? "" : D.P.test === T_.ITSELF || D.P.test === T_.HAND ? " It finds no fault." : " It doesn’t find this fault."); }],
+  ["Many clocks", D => "Two plain lists, and what counting adds",
+    D => { const [ne, two, tot, own, cut] = D.rows; if (D.n < CLOCKS) return COUNTING + " So far there are " + D.n + " of " + CLOCKS + "."; return CLOCKS + " clocks from other towns have seven faults each, one of every kind. After " + daysLong(D.D) + " two plain lists, “never came” and “came when it mustn’t”, find " + r2_(two.all) + " of the 7 and accuse " + perClock(two.accused) + (D.P.days > 0 ? " (after 7 days it was " + r2_(D.lines[1][0].accused) + ")" : "") + ", without any expected number. Counting each figure by its own rule finds " + r2_(own.all) + ". Every cut finds " + r2_(cut.all) + ", but asks " + CUTS + " questions about each figure and accuses " + perClock(cut.accused) + (D.P.share ? "; each question gets only its share of the limit." : "; a stricter limit for so many questions helps (tick the box)."); },
+    D => (D.n < CLOCKS ? COUNTING : "Two lists: " + r2_(D.rows[1].all) + " of 7 found, " + r2_(D.rows[1].accused) + " good ones accused. Every cut: " + r2_(D.rows[4].all) + " and " + r2_(D.rows[4].accused) + ".")],
+];
+const plural_ = (v, w) => about(v) + " " + (about(v) === "1" ? w : w + "s");
+const N_STEPS = STEPS.length, titleOf = D => STEPS[D.s][1](D), captionOf = D => STEPS[D.s][3](D);
+// ---------------------------------------------------------------------------
+// Beside the picture: the legend, and the inside of each step
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag_, text, cls) { const e = document.createElement(tag_); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function renderSide(D) {
+  const box_ = $("side"), s = D.s, P = D.P, pal = palette(), p = x => box_.append(el("p", x));
+  box_.textContent = ""; box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend"), keep_ = labels, keepPhone = phone; labels = null; phone = false;
+  const item = (mark, text) => { const li = el("li"), c = el("canvas"); c.width = c.height = 48; c.style.width = c.style.height = "24px"; c.style.flex = "none"; const ctx = c.getContext("2d"); ctx.scale(2, 2); mark(ctx, 12, 12); if (text.length >= 14) li.className = "long-item"; li.append(c, el("span", text)); lg.append(li); };
+  const sq = (f, e) => (c, a, b) => box(c, a - 7, b - 6, 14, 12, f, e, 1.2, 1), ln = (col, w, d) => (c, a, b) => line(c, [[a - 10, b], [a + 10, b]], col, w, d), fg = k => (c, a, b) => fig(c, pal, k, a, b + 10, 20);
+  if (s === S_.HAND) { item(fg(D.f), "the figure on the stage"); item((c, a, b) => tick(c, a, b, 5, pal.good, 2.6), "works when it is called"); }
+  if (s === S_.WEEK) { item((c, a, b) => fig(c, pal, D.missing.length ? D.missing[0] : 0, a, b + 10, 20, true), "pale: never came"); item(sq(pal.wait), "an hour in which nobody came"); item(sq(pal.accent), "three figures or more in one hour"); }
+  if (s === S_.LUCK) { item(sq(pal.bar), "a good figure often stays away so long"); item(sq(pal.red), "less than 1 in 20 would"); item(ln(pal.accent, 2.6), "chance that a good one hasn’t come yet"); item(ln(pal.ink, 1.4, [4, 3]), "days written down so far"); }
+  if (s === S_.FRIENDS) { item((c, a, b) => disc(c, a, b, 5, pal.accent), "this friend has met the figure"); item(ln(pal.ink, 2.4), "friends who should have met it, by the wishes"); item(sq(pal.redSoft), "nobody has met it"); }
+  if (s === S_.COUNT || s === S_.CUT) { item(sq(pal.accent), "counted"); item(ln(pal.ink, 2.4), "expected"); item((c, a, b) => bang(c, pal, a, b, 8), "a good figure is so far off in fewer than 1 of " + big(oneOf(P)) + " cases"); }
+  if (s === S_.CUT) item((c, a, b) => disc(c, a, b, 5, pal.red), "at least one such count is too far off");
+  if (s === S_.FAR) { item((c, a, b) => box(c, a - 2.5, b - 9, 5, 18, pal.bar, null, 0, 2), "where a good figure may lie"); item((c, a, b) => disc(c, a, b, 5, pal.accent), "count, as a multiple of the expected number"); item((c, a, b) => shape(c, [[a, b - 7], [a + 7, b], [a, b + 7], [a - 7, b]], pal.red), "too far off"); }
+  if (s === S_.HALF) { item(sq(pal.bar), "a good figure"); item(sq(pal.accent), "the chosen fault"); item(sq(pal.redSoft, pal.red), "counts at which the alarm rings"); item(ln(pal.red, 1.8, [4, 3]), "the number of days that is set"); }
+  if (s === S_.BELL) { item(sq(pal.lamp), "clocks on which the test finds this fault"); item(sq(pal.false_), "clocks on which it accuses a good figure"); }
+  if (s === S_.MANY) { item(sq(pal.lamp), "faults found"); item(sq(pal.false_), "good figures accused"); }
+  if (P.show && SHOWN.show.includes(s)) item((c, a, b) => reveal(c, pal, a - 8, b - 8, 16, 16), "has a fault");
+  labels = keep_; phone = keepPhone; box_.append(lg);
+  const tips = ["Tap a figure to call it.", "Tap a figure to see its wish under “Show the inside”.", "Tap a row to see its curve.", "", "Tap a column to see how the number is worked out.", "Tap a column to see its numbers.", "Tap a column of lamps to look at another figure.", "Tap a bar to choose a fault.", "Tap a number in the table to try that test on that fault.", "Tap the curves to change the number of days."][s]; if (tips) p(tips);
+  if (s === S_.CUT) p("Red in a cut also stands for visits where the wishes allow none.");
+  if (s === S_.BELL || s === S_.MANY) [[T_.NEVER, "Never came: the count is 0."], [T_.WRONG, "Came when it mustn’t: at least one visit in an hour that the wishes don’t allow."], [T_.TOTAL, "The total: all visits against the expected number."], [T_.OWN, "Its own rule: visits in the hours that allow it against the expected number, and no visit in any other."], [T_.CUTS, "Every cut: the same, and also by hour, by weather and by who came the hour before."]].forEach(q => p(q[1])); if (s === S_.BELL) p("Asks the clock: the total against the chance and the hours that the clock’s own program uses.");
+  if (!state.inside) return; box_.append(el("h3", "Inside"));
+  const scroll = (l, name) => { const all_ = el("div", null, "long num"); all_.tabIndex = 0; all_.setAttribute("role", "region"); all_.setAttribute("aria-label", name); l.forEach(s_ => all_.append(el("p", s_))); box_.append(all_); }, order = ORDER(D.h), c = D.c;
+  if (s === S_.HAND) { p("The list of wishes. The last number is how often a figure should come in 1,000 days."); scroll(order.map(f => nm(f) + ": " + wish(f) + ", 1 in " + big(c.odds[f]) + "; " + about(24000 * shareIn(D.h, f) / c.odds[f])), "Wishes"); }
+  if (s === S_.WEEK || s === S_.LUCK) { p("Hours in which a figure could come, visits, and the chance that a good one stays away so long." + (s === S_.WEEK ? " A clock without faults and with the same dice would miss " + D.sameDice + " in this time." : "")); scroll(order.map(f => nm(f) + " (" + brief(f) + ", 1 in " + big(c.odds[f]) + "): " + plural(D.may[f], "hour") + ", " + plural(D.log.came[f], "visit") + ", " + pct(D.stay[f])), "Figures"); }
+  if (s === S_.FRIENDS) { p("Each friend listens for " + D.each + " hours. How many have met a figure, how many should have, and the chance that no friend meets it."); scroll(order.map(f => nm(f) + ": " + D.met[f] + ", " + r1(D.hope[f]) + ", " + pct(D.stay[f])), "Figures"); }
+  if (s === S_.COUNT) { p("Counted, and expected in three ways: all hours, worked out from the wishes, taken from the log. A star stands for a count too far off."); scroll(order.map(f => nm(f) + ": " + big(D.j[f].came) + "; " + [0, 1, 2].map(m => about(D.hopeBy[m][f]) + (D.offBy[m][f] ? "*" : "")).join(", ")), "Counts"); p("The part of all hours in which it may come, for figures that depend on others:"); scroll(FIG.map((q, f) => f).filter(f => ["not", "only", "once", "quiet"].includes(FIG[f].rule)).map(f => nm(f) + ", " + wish(f) + ": " + (f === SWEEPER ? "no short formula; on this clock without its faults " + (100 * quietShare(D.h)).toFixed(1) + "% of 100,000 hours" : (FIG[f].rule === "once" ? "1 / (1 + 1/" + c.odds[f] + ")" : FIG[f].rule === "not" ? "1 − " + (100 * comes(c.odds, FIG[f].who)).toFixed(1) + "%" : "as often as " + the(FIG[f].who) + " comes") + " = " + (100 * shareOf(c.odds, f)).toFixed(1) + "%")), "Formulas"); }
+  if (s === S_.FAR) { p("Expected, counted, and how rare it is that a good figure is so far off."); scroll(order.map(f => nm(f) + ": " + about(D.j[f].hope) + ", " + big(D.j[f].came) + ", " + oneIn(D.j[f].total) + (D.off[f] ? "*" : "")), "Counts"); }
+  if (s === S_.CUT) { p("Counted / expected by the hour:"); scroll(D.cut.hour.map((q, i) => i + " o’clock: " + big(q.k) + " / " + about(q.hope) + (q.off ? "*" : "")), "By the hour"); p("By who came the hour before:"); scroll(D.cut.before.map((q, i) => (i === NOBODY ? "nobody" : nm(i)) + ": " + big(q.k) + " / " + about(q.hope) + (q.off ? "*" : "")), "By the one before"); p("Total too far off: " + (listed(order.filter(f => D.lamps[f][0]).map(low)) || "none") + ". Only a cut: " + (listed(order.filter(f => !D.lamps[f][0] && D.lamps[f].some(Boolean)).map(low)) || "none") + "."); }
+  if (s === S_.HALF) scroll(FACTORS.map((v, i) => CHOICES.factor[i] + ": " + big(D.need[i]) + " expected visits, " + longDays(D.needDays[i])), "Faults");
+  if (s === S_.BELL) { D.pair.forEach((q, i) => p((i ? "With the fault" : "Without a fault") + ": " + the(D.f) + " " + cameTimes(q.came) + " in " + big(q.may) + " hours that allow it, " + q.wrong + " in other hours. The test accuses " + (listed(q.l.map(the)) || "nobody") + ".")); p("The fault: " + WHY(D.f)[P.plant] + "."); }
+  if (s === S_.MANY && D.n) D.tests.forEach((t, j) => p(TESTS[t] + ": " + KIND.slice(1).map((k, i) => k + " " + D.rows[j].found[i + 1]).join(", ") + ". Clocks with a false alarm: " + D.rows[j].clocks + "."));
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+const RANGE = { fig: [0, N, 1], listen: [1, 60, 1], friends: [1, 60, 1], days: [0, DAYS.length - 1, 1], limit: [0, LIMITS.length - 1, 1], rare: [0, RARES.length - 1, 1] };      // sliders
+const MENUS = { expect: [0, 2, 1], factor: [1, FACTORS.length, 1], plant: [1, 7, 1], test: [0, 6, 1] };
+const TICKBOX = ["nights", "share", "show", "inside"];
+const SHOWN = { fig: [0, 1, 2, 4, 5, 6], listen: [1, 2], friends: [3], nights: [3], days: [4, 5, 6, 7, 8, 9], expect: [4], limit: [4, 5, 6, 7, 8, 9], factor: [7], rare: [7], plant: [8], test: [8], share: [8, 9], show: [1, 2, 3, 4, 5, 6] };
+let shownFig = 0;                      // the figure that the picture is about, also when the reader hasn't chosen one
+const SAID = { fig: () => nm(shownFig), listen: v => daysLong(v), days: v => (state.narrow ? big(DAYS[v]) + " d" : daysLong(DAYS[v])), limit: v => "1 in " + big(LIMITS[v]), rare: v => "1 in " + big(RARES[v]) };      // how the value of a slider is written
+const snap = (v, [lo, hi, st]) => clamp(lo + Math.round((v - lo) / st) * st, lo, hi);
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const whole_ = (text, lo, hi) => { const n = parseFloat(text); return Number.isFinite(n) ? Math.round(clamp(n, lo, hi)) : null; };
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = N_STEPS - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, N_STEPS), b = clamp(parseInt(m[2], 10), 1, N_STEPS);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp((whole_(q.get("step"), 1, N_STEPS) || 1) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  for (const [k, r] of [...Object.entries(RANGE), ...Object.entries(MENUS)]) { const v = whole_(q.get(k), r[0], r[1]); state[k] = v == null ? DEFAULTS[k] : snap(v, r); }
+  for (const k of TICKBOX) state[k] = q.get(k) === "1";
+}
+// Only what differs from the defaults goes into the address, after the seed and the step.
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1 });
+  for (const k of [...Object.keys(RANGE), ...Object.keys(MENUS)]) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]);
+  for (const k of TICKBOX) if (state[k]) q.set(k, 1);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function goTo(i) { const to = clamp(i, state.lo, state.hi); if (to === state.step) return; state.step = to; update(); }
+const CHOICES = { expect: EXPECT, factor: FACTORS.map(v => (v === 0 ? "never" : v === 0.25 ? "a quarter" : v === 0.5 ? "half" : v === 0.75 ? "three quarters" : v === 1.25 ? "1¼ times" : v === 1.5 ? "1½ times" : v === 2 ? "twice" : "three times")), plant: KIND.slice(1), test: TESTS.slice(0, 7) };
+function buildControls() {
+  STEPS.forEach(([short_], i) => { const b = el("button", (i + 1) + ". " + short_); b.type = "button"; b.dataset.step = i; b.addEventListener("click", () => goTo(i)); $("steps").appendChild(b); });
+  for (const k of Object.keys(CHOICES)) CHOICES[k].forEach((t, i) => { const o = el("option", t); o.value = i + MENUS[k][0]; $(k).append(o); });
+}
+function set(k, v) { state[k] = snap(v, RANGE[k] || MENUS[k]); update(); }
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["fig", "seed"], ["listen", "show"], ["listen", "fig"], ["friends", "nights"], ["expect", "fig"], ["limit", "days"], ["fig", "days"], ["factor", "rare"], ["test", "plant"], ["days", "share"]];
+const keysNow = () => KEYS[state.step];
+const LAY = { order: [], placed: -1 };
+const holder = id => $(id).closest("label, .ctl");
+
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag_, cls, html) => { const e = document.createElement(tag_); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key_ = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more_ = mk_("div", "cmore");
+  key_.id = "ckey"; cap_.id = "ccap"; more_.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), [first, second] = credit.querySelectorAll("a:not(#openFull)"), open = $("openFull"), also = el("span", " and ", "nm");
+  also.append(second); credit.textContent = "";
+  credit.append(el("span", "After ", "aft"), first, also, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more_.append(left, right);
+  stage.after(nav, cap_, key_, foot, more_);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key_; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncCaption(D) {
+  if (!state.embed) return;
+  const cap_ = $("ccap"), t = titleOf(D);
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + t + (/[?.]$/.test(t) ? "" : ".")), " " + captionOf(D));
+}
+function syncLayout() {
+  if (!state.embed) return;
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  const want = state.step + keysNow().join();
+  if (LAY.placed === want) return;      // only move controls when the step or the cure changes, never while one is being dragged
+  LAY.placed = want;
+  const keys = keysNow().map(holder);
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryFor = "";
+const OTHERS = ["Linden", "Harbour", "Windmill", "Orchard", "Quarry", "Chapel", "Ferry", "Larch"];
+function drawGallery() {               // eight other towns: which figures never came in a week
+  const box_ = $("gallery"), id = themeName(); if (id === galleryFor) return;
+  galleryFor = id; box_.textContent = ""; const pal = palette(), keep_ = phone; phone = false;
+  OTHERS.forEach(name => {
+    const b = el("button"), cv = el("canvas"), h = hash(name), l = logOf(h, WEEK); b.type = "button"; cv.width = 420; cv.height = 260; const ctx = cv.getContext("2d"); ctx.scale(2, 2); box(ctx, 0, 0, 210, 130, pal.bg); let miss = 0;
+    for (let f = 0; f < N; f++) { const x = 5 + (f % 8) * 25, y = 3 + Math.floor(f / 8) * 25, no = !l.came[f]; if (no) miss++; box(ctx, x + 0.5, y + 0.5, 24, 24, no ? pal.bg : pal.quiet, no ? pal.line : null, 1, 3); fig(ctx, pal, f, x + 12.5, y + 22, 18, no); }
+    const label = name + ": " + miss + " never came in a week"; b.setAttribute("aria-label", "Go to the town " + label); b.append(cv, el("span", label));
+    b.addEventListener("click", () => { state.seed = name; state.fig = 0; state.step = clamp(S_.WEEK, state.lo, state.hi); state.listen = 7; update(); window.scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" }); }); box_.appendChild(b);
+  }); phone = keep_;
+}
+const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+const SEEN = [
+  "A town hall clock with one figure on its stage, beside a shelf with forty painted figures, each with a tick",
+  "A calendar of full hours, shaded by how many figures came, and forty figures with how often each has come; those that never came are pale",
+  "A list of the figures that never came, with a bar for the chance that a good one would stay away so long, and a falling curve for one of them",
+  "A grid with a row for every friend and a column for every figure, with a dot where they have met, and bars for how many friends have met each figure",
+  "Forty bars for how often each figure came, each with a mark for the number that was expected, and the sum for one figure",
+  "Forty counts as a multiple of the expected number, each with a grey bar for the range of a good figure, and bars for the false alarms on many clocks",
+  "One figure’s visits by the hour, by the weather and by who came the hour before, each beside its expected number, and four rows of lamps for all forty figures",
+  "Bars for how many days eight kinds of fault need to show, and two heaps for how often a good figure and one with a fault come",
+  "Two clocks, one without a fault and one with a known fault, each with a bell, and a table of how often seven tests ring for seven kinds of fault",
+  "A table of five tests with the faults they find and the good figures they accuse, and curves for the faults found by the number of days",
+];
+let waitTimer = 0;
+
+const FIRST = 170, SLICE = 60;         // milliseconds: how long the first picture may calculate, and each later one
+function update(slice) {
+  clearTimeout(waitTimer);
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const s = state.step;
+  for (const k of Object.keys(SHOWN)) holder(k).hidden = !SHOWN[k].includes(s);
+  for (const k of TICKBOX) $(k).checked = state[k];
+  for (const k of Object.keys(MENUS)) $(k).value = state[k];
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  syncLayout();
+  if (slice !== true) writeHash();      // a later slice changes nothing, and must not overwrite an address that has just been set
+  clock_.until = performance.now() + (slice === true ? SLICE : FIRST);
+  const { D, ms } = draw(view, state), title_ = titleOf(D); clock_.until = Infinity; shownFig = D.f; $("fig").min = 1;
+  for (const k of Object.keys(RANGE)) { const t = (SAID[k] || String)(state[k]); $(k).value = k === "fig" ? shownFig + 1 : state[k]; $(k + "Out").textContent = t; $(k).setAttribute("aria-valuetext", t); }
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + N_STEPS + ": " + title_; $("stepText").textContent = STEPS[s][2](D).trim(); renderSide(D); syncCaption(D);
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  $("budgetLine").textContent = "Town “" + state.seed + "” · 40 figures, 7 of them with a fault" + (s >= S_.COUNT && s !== S_.HALF ? " · " + daysLong(DAYS[state.days]) : "");
+  view.setAttribute("aria-label", SEEN[s] + ". Step " + (s + 1) + ": " + title_ + (/[?.]$/.test(title_) ? " " : ". ") + captionOf(D));
+  renderCount++; if (window.pggDemo || !D.missingWork) window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: renderCount, ms, missing: D.missingWork };
+  clearTimeout(galleryTimer); if (D.missingWork) { waitTimer = setTimeout(() => update(true), 0); return; }      // a long count goes on in slices; the test hook waits for the first full picture
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 250);
+}
+
+function bind() {
+  const go = d => goTo(state.step + d);
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  const setSeed = text => { state.seed = text; update(); };
+  $("reroll").addEventListener("click", () => {
+    // A new seed name. Only this choice isn't seeded.
+    const words = ["alder", "amber", "barley", "beacon", "bell", "bridge", "castle", "cherry", "copper", "ferry", "harbour", "hazel", "heron", "lantern", "linden", "maple", "market", "mill", "pebble", "swallow"];
+    const r = crypto.getRandomValues(new Uint32Array(2));
+    setSeed(words[r[0] % words.length] + "-" + (r[1] % 1000));
+  });
+  $("seed").addEventListener("change", e => { setSeed(e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  for (const k of Object.keys(RANGE)) $(k).addEventListener("input", e => set(k, parseInt(e.target.value, 10) || 0));
+  for (const k of TICKBOX) $(k).addEventListener("change", e => { state[k] = e.target.checked; update(); });
+  for (const k of Object.keys(MENUS)) $(k).addEventListener("change", e => set(k, parseInt(e.target.value, 10) || 0));
+  const under = e => { const r = view.getBoundingClientRect(), w = state.narrow ? PHONE : WIDE, x = (e.clientX - r.left) * w[0] / r.width, y = (e.clientY - r.top) * w[1] / r.height; return hits.find(q => x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h); };
+  view.addEventListener("click", e => { const h = under(e); if (h) h.go(); });
+  view.addEventListener("mousemove", e => { view.style.cursor = under(e) ? "pointer" : ""; });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest && e.target.closest("input, textarea, select") || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", () => update());
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last_ = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last_) { last_ = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+buildControls();
+readHash();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
