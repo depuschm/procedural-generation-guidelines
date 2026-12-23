@@ -58,6 +58,14 @@ The list of rules can also change while the game runs. In [Star Wars Galaxies](.
 
 </div>
 
+**One curve for points and for a density.** A density function answers how much of something belongs at a spot. The same shape can also place single points. [Gaia Sky](../examples/gaia-sky/README.md) draws the arms of a galaxy both ways: stars are placed one by one near a curve, and gas is a density that uses the same curve, so the two show one galaxy. Noise in the density must not be finer than the grid that it is worked out on ([galgen.billboard.comp.glsl](https://github.com/langurmonkey/gaiasky/blob/c3ba10af67796a4cfb1d772200a31eb15fdb790b/assets/shader/compute/galgen.billboard.comp.glsl), [galaxy.glsl](https://github.com/langurmonkey/gaiasky/blob/c3ba10af67796a4cfb1d772200a31eb15fdb790b/assets/shader/lib/galaxy.glsl)).
+
+<div class="demo" data-demo="a-galaxy-from-its-class" data-step="5" data-steps="3-8" markdown>
+
+[Interactive demo: a galaxy from its class, steps 3 to 8](../demos/a-galaxy-from-its-class.html#step=5&steps=3-8)
+
+</div>
+
 Minecraft's set of functions changes between versions. Java Edition 26.3 (September 2026) replaced `y_clamped_gradient` with `gradient`, renamed `cache_once` to `cache`, removed `cache_2d`, `flat_cache` and `shifted_noise` (the `noise` function gained shift fields instead), and switched evaluation to single precision. Java Edition 26.4, in pre-release now, replaces `interpolated` with `upscale` and adds `domain_warp`. `range_choice` and `spline` remain ([Minecraft Wiki, Density function](https://minecraft.wiki/w/Density_function)).
 
 The demo below builds an overworld in the manner of Minecraft from one density function: splines that turn climate noises into a height offset and a factor, a height bias plus 3D noise, solid wherever the density is above zero, and caves as more terms of the same function.

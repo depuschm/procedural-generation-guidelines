@@ -55,6 +55,14 @@ The steps start with what exists before play. Steps 4 to 13 then run over and ov
 
 The first flowers show why the tree of step 2 matters. An animal gains nothing from eating nectar before there is nectar, and a flower gains nothing from nectar before an animal eats it. So the in-between forms do two jobs: the first flower with nectar can still use the wind, and the first mouth for nectar "can also eat plants as a whole" ([Flower update](https://thesaplinggame.com/flower/)). In the archive, the part `stigma` uses only the wind, its child `petals` uses wind and animals, and the flowers that grow from `petals` use only animals ([raw_resources.zip](https://the-sapling-builds.s3.eu-central-1.amazonaws.com/raw_resources.zip)). In a stream of one week in September 2020, many colourful flowers had evolved after one day, but Stoop adds that tests had shown this to be unlikely and that "we were quite lucky there" ([video](https://www.youtube.com/watch?v=flmm-Y5KePo)).
 
+The demo tries this in a meadow of its own, with and without in-between forms. Its parts, prices and chances are invented, because the game publishes none ([Flower update](https://thesaplinggame.com/flower/)).
+
+<div class="demo" data-demo="two-jobs-for-one-part" data-step="6" data-steps="1-8" markdown>
+
+[Interactive demo: two jobs for one part, steps 1 to 8](../../demos/two-jobs-for-one-part.html#step=6&steps=1-8)
+
+</div>
+
 Further measures keep the walking cheap. Since 9.32 the game doesn't look up the ground for each foot; it knows the height at a few thousand points and takes a mean of those nearby, in which closer points count for more ([Patch 9.32](https://steamcommunity.com/games/997380/announcements/detail/3096781881292076219), [video](https://www.youtube.com/watch?v=s3iQw2WYvwE)). Since 10.21 distant animals that can't fly aren't animated, and the game doesn't work out the bend of their knees ([Patch 10.21](https://steamcommunity.com/games/997380/announcements/detail/3334377111790148216)).
 
 The sources leave some things open. They don't say how a fight is decided, how likely most kinds of mutation are, how large a group must be to become a species, or how the new planet generator shapes its land. For the music, they don't name the scale, or say how often fragments change and whether there are pauses. Five of the developer's videos have no captions that could be read for this page, among them the ones of 2021 on walking, on eggs and hunters, and on the hidden melody.

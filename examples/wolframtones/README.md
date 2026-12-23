@@ -55,6 +55,14 @@ The help pages describe the parts, not the program's order of work. The order of
 
 What the sources don't say: the tests for a style aren't published. The FAQs speak of "many complex search criteria", and Wolfram of "heuristics we've defined", without naming one ([FAQs](https://tones.wolfram.com/about/faqs/), [Wolfram, 2011](https://writings.stephenwolfram.com/2011/06/music-mathematica-and-the-computational-universe/)). No source found says how a lead, a chord or a bass picks its cells, how a drum algorithm reads a beat, what makes a rule number "nearby", or how the search chooses a seed. No source found measures how often listeners recognise the style they asked for.
 
+The demo tries the idea on a ribbon that a loom weaves by a rule, and plays it with chimes. How each part picks its notes is the demo's own, because the site doesn't publish that ([How It Works](https://tones.wolfram.com/about/how-it-works), [Composition Controls](https://tones.wolfram.com/about/controls/)).
+
+<div class="demo" data-demo="a-score-from-a-pattern" data-step="6" data-steps="1-7" markdown>
+
+[Interactive demo: music woven by a rule, steps 1 to 7](../../demos/a-score-from-a-pattern.html#step=6&steps=1-7)
+
+</div>
+
 ### The patent
 
 Stephen Wolfram filed the patent on 14 February 2005. It is about giving many phones and other devices tones of their own that still sound good. The terms of use say that the site is protected by patent law, but not by which patent ([Terms of use](https://legal.wolfram.com/terms/wolfram-tones-terms/)). The numbers below are examples in the patent, not settings of the site.
@@ -68,6 +76,14 @@ Stephen Wolfram filed the patent on 14 February 2005. It is about giving many ph
 | Doubles | Optionally, one of two melodies that are too similar is removed. A server can also take each melody off its list once it has been handed out | A new piece is unique "with overwhelming probability". No check is mentioned | Developer (patent, 2005); Official data (site) | [US patent 7,560,636](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/7560636), [FAQs](https://tones.wolfram.com/about/faqs/) |
 
 The patent also gives a reason for using automata at all. A simple local rule does the same thing whenever it meets the same cells, so it makes motifs, small figures that come back. Entirely random sequences "lack structure" ([US patent 7,560,636](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/7560636)).
+
+The next steps of the demo put a thousand rules and a thousand ribbons of random notes to the same five tests, which are the demo's own. The stricter the test for order, the fewer random ribbons pass ([US patent 7,560,636](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/7560636)).
+
+<div class="demo" data-demo="a-score-from-a-pattern" data-step="9" data-steps="8-10" markdown>
+
+[Interactive demo: music woven by a rule, steps 8 to 10](../../demos/a-score-from-a-pattern.html#step=9&steps=8-10)
+
+</div>
 
 ### Other ways to hear an automaton
 

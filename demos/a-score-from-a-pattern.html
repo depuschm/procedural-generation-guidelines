@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Music woven by a rule: a cellular automaton read as a score, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { font: inherit; padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  @media (max-width: 560px) {   /* ten steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; padding: 3px 4px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 4.6em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .side p + h3, .side .legend + h3 { margin-top: 14px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; }
+  /* The step slider with its Play button. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .ctl .line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ctl input[type="range"] { flex: 1 1 auto; min-width: 60px; width: auto; margin: 0; }
+  .ctl .btn { padding: 4px 11px; min-width: 5.2em; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1.4 1 260px; max-width: 390px; font-size: .84rem; color: var(--muted); min-width: 0; min-height: 34px; }
+  .ckey .ctl .line { flex: 1 1 auto; }
+  .ckey .ctl output { flex: none; min-width: 1.9em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .ckey label output { min-width: 3.4em; }
+  /* ---- This demo: sound, playback over the picture, and lists of numbers ---- */
+  .board { position: relative; }
+  #over { position: absolute; pointer-events: none; }
+  .btn.play { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; min-width: 5.6em; }
+  .btn.play[aria-pressed="true"] { background: var(--chip); color: var(--fg); }
+  .ckey .btn.play { min-height: 32px; padding: 3px 14px; font-size: .86rem; flex: none; }
+  .ckey label { max-width: 270px; flex-basis: 180px; }
+  .ckey label output { min-width: 2.6em; }
+  .side .legend li { align-items: flex-start; line-height: 1.35; }
+  .side .legend canvas { margin-top: 1px; }
+  .side .scroll { max-height: 200px; overflow: auto; margin: 2px 0 8px; }
+  footer ul { margin: 0 0 10px; padding-left: 20px; }
+  footer li { margin: 0 0 5px; }
+  .embed.narrow .ccap { min-height: 4.35em; }
+  .embed.narrow .ckey { min-height: 82px; align-content: flex-start; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Music woven by a rule</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    Can a pattern be a score? WolframTones, a website that Wolfram Research opened in 2005, looks for a simple rule that makes a rich pattern of black and white cells, tips the pattern <a href="https://tones.wolfram.com/about/how-it-works">on its side</a> and reads it as music for several instruments.
+    This page tries the idea in an invented mill, where a loom weaves a ribbon from a card with eight boxes and a cabinet of chimes plays it.
+    <strong>The mill, the card at the start, the scales, the sounds, the way each part picks its notes and every test are this page's own.</strong> The site doesn't publish how its parts pick notes or what its search asks for, and nothing here is taken from one of its pieces.
+    Everything can be read without sound. Music plays only when you press Play, and it starts quietly.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="436" role="img" aria-label="A woven ribbon that is read as music"></canvas>
+      <canvas id="over" hidden aria-hidden="true"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn play" id="play" type="button" aria-pressed="false">▶ Play</button>
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this ribbon</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Seed (any text): the first row of the ribbon</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label><span class="lx">Number of the card, 0 to 255 (or click on its boxes in step 1)</span><span class="ls">Card</span> <output id="ruleOut"></output>
+      <input type="range" id="rule" min="0" max="255" step="1" aria-label="Number of the card">
+    </label>
+    <label><span class="lx">Threads: the width of the ribbon, later its height</span><span class="ls">Threads</span> <output id="nOut"></output>
+      <input type="range" id="n" min="8" max="20" step="1" aria-label="Number of threads">
+    </label>
+    <label><span class="lx">What lies beyond the edge (all steps but 8 and 9)</span><span class="ls">Edge</span>
+      <select id="edge" aria-label="What lies beyond the edge"><option value="ring">A ring</option><option value="open">Open</option></select>
+    </label>
+    <label><span class="lx">Volume (starts low)</span><span class="ls">Volume</span> <output id="volOut"></output>
+      <input type="range" id="vol" min="0" max="100" step="5" aria-label="Volume">
+    </label>
+    <label><span class="lx">Thread to look at (steps 1 and 2)</span><span class="ls">Thread</span> <output id="colOut"></output>
+      <input type="range" id="col" min="1" max="20" step="1" aria-label="Thread to look at">
+    </label>
+    <label><span class="lx">Row (steps 2 and 3)</span><span class="ls">Row</span> <output id="tOut"></output>
+      <input type="range" id="t" min="2" max="64" step="1" aria-label="Row">
+    </label>
+    <label><span class="lx">Turn of the ribbon, in degrees (step 3)</span><span class="ls">Turn</span> <output id="turnOut"></output>
+      <input type="range" id="turn" min="0" max="90" step="5" aria-label="Turn of the ribbon in degrees">
+    </label>
+    <label><span class="lx">Notes of the scale in an octave (from step 4)</span><span class="ls">Scale</span>
+      <select id="scale" aria-label="Scale"><option value="5">5 notes</option><option value="7">7 notes</option><option value="12">All 12 notes</option></select>
+    </label>
+    <label class="check"><input type="checkbox" id="join"> <span class="lx">Join neighbours in time into one held note (step 5)</span><span class="ls">Join neighbours in time</span></label>
+    <label><span class="lx">Order in which the parts choose (from step 6)</span><span class="ls">Order</span>
+      <select id="order" aria-label="Order of the parts">
+        <option value="0">Lead, chords, bass</option><option value="1">Lead, bass, chords</option><option value="2">Chords, lead, bass</option>
+        <option value="3">Chords, bass, lead</option><option value="4">Bass, lead, chords</option><option value="5">Bass, chords, lead</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" id="take"> <span class="lx">Each part keeps its notes from the next (step 6)</span><span class="ls">Taken is taken</span></label>
+    <label><span class="lx">Which of the 25 ribbons (step 8; or click on one)</span><span class="ls">Ribbon</span> <output id="pickOut"></output>
+      <input type="range" id="pick" min="1" max="25" step="1" aria-label="Which of the 25 ribbons">
+    </label>
+    <label><span class="lx">Share of the figures that must return (steps 8 and 9)</span><span class="ls">Must return</span> <output id="needOut"></output>
+      <input type="range" id="need" min="0" max="80" step="5" aria-label="Share of the figures that must return, in percent">
+    </label>
+    <label><span class="lx">Which ribbon plays (step 9)</span><span class="ls">Hear</span>
+      <select id="hear" aria-label="Which ribbon plays"><option value="card">From a card</option><option value="random">Random notes</option></select>
+    </label>
+    <label><span class="lx">What is changed (step 10)</span><span class="ls">Change</span>
+      <select id="vari" aria-label="What is changed"><option value="0">1 cell</option><option value="1">2 cells</option><option value="2">1 box</option><option value="3">2 boxes</option><option value="4">New first row</option></select>
+    </label>
+    <label><span class="lx">Another choice of the same size (step 10)</span><span class="ls">Choice</span> <output id="altOut"></output>
+      <input type="range" id="alt" min="1" max="20" step="1" aria-label="Another choice of the same size">
+    </label>
+    <div class="ctl" id="adoptBox"><span class="lx">Go on from the variation in step 10</span><span class="line"><button class="btn" id="adopt" type="button">Make it the piece</button></span></div>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the numbers behind the picture)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>What the site says, and what it doesn't.</strong>
+    Its help pages say that the pattern is tipped on its side, that height gives the pitch through a scale, that an unbroken run of black cells can be one note, that the edge can wrap around, and that the instruments take their cells in the order of a list, each leaving the rest to the next.
+    They don't say how a lead, a chord or a bass picks its cells, which tests a style has to pass, or how the search moves from rule to rule. Every such gap is filled here with the simplest thing that works on a ribbon of 64 rows.
+    The site also derives drums from the notes of each beat; this page leaves them out.
+  </div>
+  <div class="note" data-full-only>
+    <strong>Counts, not taste.</strong> The tests in steps 8 and 9 ask whether a ribbon stops, loops, is too thin or too full, and whether its small figures return. They were chosen to be easy to see and to count. A ribbon that passes can still sound dull, and one that fails can sound fine: that is for your ears.
+    The repository's page on <a href="../examples/wolframtones/">WolframTones</a> has the evidence for every part of the site. The rule behind step 6 is on the page about <a href="../specific/sound-and-music/">sound and music</a>, and the rule behind step 9 on the one about <a href="../general/taxonomy/">kinds of generators</a>.
+  </div>
+
+  <h2 data-full-only>Eight more first rows</h2>
+  <p class="lede" data-full-only>The same card, threads and edge, with the seeds next to this one. Click a ribbon to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    After <a href="https://tones.wolfram.com/about/how-it-works" target="_blank" rel="noopener">WolframTones, How It Works</a>.
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="a-score-from-a-pattern.html">Open full demo</a>
+  </p>
+
+  <footer data-full-only>
+    <p>Prototype demo for <em>procedural-generation-guidelines</em>. Sources, and what this page takes from each:</p>
+    <ul>
+      <li><a href="https://tones.wolfram.com/about/how-it-works">How It Works</a> (Wolfram Research, read in December 2026; Official data): a row of cells and a rule that names a colour for every arrangement of neighbours; the pattern tipped on its side, with height as pitch in a scale; a run of black cells as one note; parts that take different sides of one pattern; about 4 billion rules with five neighbours, and complex behaviour found by searching.</li>
+      <li><a href="https://tones.wolfram.com/about/controls/">Composition Controls</a> (the same; Official data): the binary digits of the rule number as the answers; an edge that wraps around or a pattern that goes on without an end; roles that pick off their cells in the order of a list and leave the others to the next; a lead and a bass with one note at a time and chords with a few; variations with more and more cells or a rule farther away.</li>
+      <li><a href="https://tones.wolfram.com/about/faqs/">Frequently Asked Questions</a> (the same; Official data): on a ring a piece must repeat in the end, and is less likely to die out; a scale with too many notes often sounds bad; five pictures of variations to choose from; a search that rejects what it considers obviously bad.</li>
+      <li><a href="https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/7560636">US patent 7,560,636</a> (Stephen Wolfram, filed 2005, granted 2009; Developer): strict filters for data with little structure and milder ones for data that have it; a filter alone on entirely random sequences would throw out almost all of them; simple local rules bring motifs back, and what is too simple bores. The patent doesn't say that it describes the site.</li>
+    </ul>
+    <p>
+      What is this page's own:
+      <strong>The setting</strong>: the mill, the ribbon, the card and the cabinet.
+      <strong>The sizes</strong>: 8 to 20 threads, 64 rows of 0.16 seconds, four rows to a beat, a first row with even odds for dark and light, and the card at the start.
+      <strong>The turn</strong>: the left edge becomes the lowest note.
+      <strong>The scales</strong> on A, and four simple computed sounds.
+      <strong>The parts</strong>: the lead takes the highest note that starts whenever it is silent; the chords take up to three notes that start on a beat, from the lowest up; the bass takes the lowest note that starts on a beat whenever it is silent, and sounds an octave lower.
+      <strong>The search</strong>: 1,000 cards from the seed, five tests and their limits, figures of 4 rows by 4 threads, and random ribbons whose share of dark cells is drawn from the range that the tests allow.
+      <strong>The measure in step 10</strong>: a note is kept if the variation has a note that starts at the same moment and the same height.
+      Every count is a count in this demo, not a finding of the sources.
+    </p>
+    <p>
+      Everything is deterministic: the seed and all settings are stored in the page's address, so a copied link reproduces this exact picture. Playing never changes the address.
+      See also the sibling demos <a href="cellular-automata.html">Caves from cellular automata</a>, <a href="scored-melody.html">A melody chosen note by note, by rules and points</a> and <a href="binary-rhythms.html">Rhythms that keep to the beat</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// The ribbon, its notes, the parts, the tests and the variations. One-dimensional cellular automata with the usual rule
+// numbers; the rest is this page's own. No Math.random anywhere.
+// ---------------------------------------------------------------------------
+// @logic
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+function hashString(s) {               // FNV-1a, 32 bit, with a last stir so that names that differ in one digit land far apart
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16;
+  return h >>> 0;
+}
+function RNG(name) {                   // this page's generator (mulberry32), started from the name of a stream
+  let a = hashString(name);
+  return () => {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// ----- The ribbon. A row is a whole number: bit x is thread x, counted from the left edge, 1 for dark and 0 for light.
+const ROWS = 64, BEAT = 4;             // rows of one ribbon, and rows to a beat
+const bit = (row, x) => (row >>> x) & 1;
+const ones = v => { let n = 0; for (; v; v &= v - 1) n++; return n; };
+const allDark = n => 2 ** n - 1;
+function seededRow(seed, n) { const r = RNG(seed + "/first row"); let row = 0; for (let x = 0; x < n; x++) if (r() < 0.5) row |= 1 << x; return row; }
+// The three (reach 1) or five (reach 2) cells above a thread, read from left to right as a binary number: the box of the card.
+function boxOf(row, x, n, reach) { let k = 0; for (let d = -reach; d <= reach; d++) k = k * 2 + bit(row, (x + d + n) % n); return k; }
+function nextRow(rule, row, n, reach) {                 // one row on a ring of n threads
+  const m = (1 << (2 * reach + 1)) - 1; let out = 0, k = boxOf(row, 0, n, reach);
+  for (let x = 0; ; ) { if ((rule >>> k) & 1) out |= 1 << x; if (++x === n) return out; const y = x + reach; k = ((k << 1) & m) | ((row >>> (y < n ? y : y - n)) & 1); }
+}
+// A ribbon: its rows, and for every row the two cells just beyond its edges (bit 0 left, bit 1 right).
+function onRing(rule, row, n, reach) {
+  const rows = [row]; for (let t = 1; t < ROWS; t++) rows.push(nextRow(rule, rows[t - 1], n, reach || 1));
+  return { rows, n, beyond: rows.map(r => bit(r, n - 1) | bit(r, 0) << 1) };
+}
+// The open edge: the cloth goes on to both sides without an end, all light in the first row, and the ribbon is cut out of its middle.
+function onOpen(rule, row, n) {
+  const pad = ROWS + 1, W = n + 2 * pad, rows = [], beyond = []; let a = new Uint8Array(W), b = new Uint8Array(W), far = 0;
+  for (let x = 0; x < n; x++) a[pad + x] = bit(row, x);
+  for (let t = 0; t < ROWS; t++) {
+    let v = 0; for (let x = 0; x < n; x++) if (a[pad + x]) v |= 1 << x;
+    rows.push(v); beyond.push(a[pad - 1] | a[pad + n] << 1);
+    let k = far * 6 + a[0];             // the three cells above the first one: far, far, a[0], then one step to the right at a time
+    for (let x = 0; x < W; x++) { k = ((k << 1) & 7) | (x + 1 < W ? a[x + 1] : far); b[x] = (rule >>> k) & 1; }
+    far = (rule >>> (far * 7)) & 1; [a, b] = [b, a];
+  }
+  return { rows, n, beyond };
+}
+const weave = (rule, row, n, edge) => (edge === "open" ? onOpen(rule, row, n) : onRing(rule, row, n, 1));
+const boxAt = (C, t, x) => ((x ? bit(C.rows[t], x - 1) : C.beyond[t] & 1) << 2) | (bit(C.rows[t], x) << 1) | (x < C.n - 1 ? bit(C.rows[t], x + 1) : C.beyond[t] >> 1);
+const darkOf = rows => rows.reduce((s, r) => s + ones(r), 0);
+function firstReturn(rows) { const seen = new Map(); for (let t = 0; t < rows.length; t++) { if (seen.has(rows[t])) return [seen.get(rows[t]), t]; seen.set(rows[t], t); } return null; }
+function stillFrom(rows) { let t = rows.length - 1; while (t > 0 && rows[t - 1] === rows[rows.length - 1]) t--; return rows.length - t > TAIL ? t : -1; }      // the row from which nothing changes any more, or -1
+// After how many rows a ring comes back to a row that it had before (Brent's way of finding a loop). Null: more than 65,000.
+const MOST = 131072;
+function loopOf(rule, row, n) {
+  let power = 1, len = 1, a = row, b = nextRow(rule, row, n, 1), used = 1;
+  while (a !== b) { if (power === len) { a = b; power *= 2; len = 0; } b = nextRow(rule, b, n, 1); len++; if (++used > MOST) return null; }
+  let p = row, q = row, before = 0; for (let i = 0; i < len; i++) q = nextRow(rule, q, n, 1);
+  while (p !== q) { p = nextRow(rule, p, n, 1); q = nextRow(rule, q, n, 1); before++; }
+  return { len, before, all: len + before };                                                        // all: rows until the first return
+}
+// ----- From cells to notes, and to the parts
+const SCALES = { 5: [0, 3, 5, 7, 10], 7: [0, 2, 3, 5, 7, 8, 10], 12: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] };
+const LOWEST = 45;                     // the A two octaves below the A of a tuning fork, as a MIDI number
+const pitchOf = (x, scale) => LOWEST + 12 * Math.floor(x / SCALES[scale].length) + SCALES[scale][x % SCALES[scale].length];
+function notesOf(rows, n, join) {      // a note: thread x, first row t, length d; joined, a run of dark cells is one note
+  const out = [];
+  for (let t = 0; t < rows.length; t++) for (let x = 0; x < n; x++) if (bit(rows[t], x) && !(join && t && bit(rows[t - 1], x))) { let d = 1; if (join) while (t + d < rows.length && bit(rows[t + d], x)) d++; out.push({ x, t, d }); }
+  return out;                          // in the order of time, and from the lowest up
+}
+function rubs(rows, n, scale) { return rows.map(r => { for (let x = 1; x < n; x++) if (bit(r, x) && bit(r, x - 1) && pitchOf(x, scale) - pitchOf(x - 1, scale) === 1) return 1; return 0; }); }
+const LEAD = 0, CHORDS = 1, BASS = 2, ORDERS = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
+function choose(part, notes, free) {   // what one part takes, among the notes that are free. These three ways are this page's own
+  const out = []; let busy = 0;
+  for (let i = 0; i < notes.length; ) {
+    const t = notes[i].t, here = []; for (; i < notes.length && notes[i].t === t; i++) if (free[i]) here.push(i);
+    if (!here.length) continue;
+    if (part === CHORDS) { if (t % BEAT === 0) out.push(...here.slice(0, 3)); }
+    else if (t >= busy && (part === LEAD || t % BEAT === 0)) { const k = part === LEAD ? here[here.length - 1] : here[0]; out.push(k); busy = t + notes[k].d; }
+  }
+  return out;
+}
+function share(notes, order, take) {   // the parts look one after the other; with take, each keeps what it plays from the next
+  const free = notes.map(() => true), who = notes.map(() => []), parts = [null, null, null];
+  for (const p of ORDERS[order]) { const got = choose(p, notes, free); parts[p] = got; for (const i of got) { who[i].push(p); if (take) free[i] = false; } }
+  return { who, parts, left: who.filter(w => !w.length).length, twice: who.filter(w => w.length > 1).length };
+}
+// ----- Tests for a ribbon
+const FIG = 4, seenFig = new Uint16Array(65536), FKEYS = new Int32Array(ROWS * 20);
+function figures(rows, n) {            // the share of the 4 x 4 figures, with a note that starts in them, that are found a second time
+  let count = 0, again = 0;
+  for (let t = 0; t + FIG <= ROWS; t++) {
+    const a = rows[t], b = rows[t + 1], c = rows[t + 2], d = rows[t + 3], start = (a & ~(t ? rows[t - 1] : 0)) | (b & ~a) | (c & ~b) | (d & ~c);
+    for (let x = 0; x + FIG <= n; x++) if ((start >>> x) & 15) { const k = ((a >>> x) & 15) << 12 | ((b >>> x) & 15) << 8 | ((c >>> x) & 15) << 4 | ((d >>> x) & 15); FKEYS[count++] = k; seenFig[k]++; }
+  }
+  for (let i = 0; i < count; i++) if (seenFig[FKEYS[i]] > 1) again++;
+  for (let i = 0; i < count; i++) seenFig[FKEYS[i]] = 0;
+  return count ? again / count : 0;
+}
+const THIN = 0.2, FULL = 0.6, TRIES = 1000, REASONS = ["stops", "loops", "thin", "full", "random", "passes"];
+const TAIL = 8;
+function copyOf(rows) {                // the last 8 rows are a copy of 8 rows that lie this many rows earlier; 0: they aren't
+  for (let p = 1; p <= ROWS - TAIL; p++) { let t = ROWS - TAIL; while (t < ROWS && rows[t] === rows[t - p]) t++; if (t === ROWS) return p; }
+  return 0;
+}
+function measure(rows, n) { return { copy: copyOf(rows), dark: darkOf(rows) / (n * ROWS), fig: figures(rows, n) }; }
+const verdict = (m, need) => (m.copy === 1 ? 0 : m.copy ? 1 : m.dark < THIN ? 2 : m.dark > FULL ? 3 : m.fig < need ? 4 : 5);      // the first test that fails, or 5
+function drawCards(seed, row, n) {     // large cards with 32 boxes, all with the same first row, on a ring
+  const r = RNG(seed + "/cards"), out = [];
+  for (let i = 0; i < TRIES; i++) { const rule = Math.floor(r() * 4294967296), rows = onRing(rule, row, n, 2).rows; out.push({ rule, rows, m: measure(rows, n) }); }
+  return out;
+}
+function drawRandom(seed, n) {         // the same number of ribbons in which every cell is dark or light by chance
+  const r = RNG(seed + "/random notes"), out = [];
+  for (let i = 0; i < TRIES; i++) { const p = THIN + (FULL - THIN) * r(), rows = []; for (let t = 0; t < ROWS; t++) { let v = 0; for (let x = 0; x < n; x++) if (r() < p) v |= 1 << x; rows.push(v); } out.push({ p, rows, m: measure(rows, n) }); }
+  return out;
+}
+// ----- Variations: what is changed, and how many notes of the piece are still there, with the same start and the same height
+const KINDS = ["1 cell", "2 cells", "1 box", "2 boxes", "new row"], FRESH = 100;
+function changesOf(kind, n, seed) {    // every change of a kind as [cells to flip, boxes to flip]; the last kind has no end, so 100 are drawn
+  const m = kind < 2 ? n : 8, out = [];
+  if (kind === 4) { const r = RNG(seed + "/other rows"); for (let i = 0; i < FRESH; i++) out.push([Math.floor(r() * 2 ** n), 0]); return out; }
+  for (let a = 0; a < m; a++) { if (kind % 2 === 0) out.push(1 << a); else for (let b = a + 1; b < m; b++) out.push(1 << a | 1 << b); }
+  return out.map(v => (kind < 2 ? [v, 0] : [0, v]));
+}
+const startsOf = rows => rows.map((r, t) => r & ~(t ? rows[t - 1] : 0));
+function keptShare(A, B) { let all = 0, k = 0; for (let t = 0; t < ROWS; t++) { all += ones(A[t]); k += ones(A[t] & B[t]); } return all ? k / all : 0; }
+// @end
+
+// ---------------------------------------------------------------------------
+// State, and what each step needs from it
+// ---------------------------------------------------------------------------
+const Q_ = { CARD: 0, WEAVE: 1, TURN: 2, NOTES: 3, HELD: 4, PARTS: 5, EDGE: 6, SEARCH: 7, RANDOM: 8, VARY: 9 }, N_STEPS = 10, SHOWN = 25, MIN_N = 8, MAX_N = 20;
+const DEFAULTS = { seed: "mill-5", rule: 225, n: 17, flip: 0, edge: "ring", col: 9, t: 40, turn: 90, scale: "5", join: true, order: "0", take: true, pick: 0, need: 40, hear: "card", vari: "0", alt: 1, vol: 40, inside: false };
+const NUMS = { rule: [0, 255, 1], n: [MIN_N, MAX_N, 1], flip: [0, allDark(MAX_N), 1], col: [1, MAX_N, 1], t: [2, ROWS, 1], turn: [0, 90, 5], pick: [0, SHOWN, 1], need: [0, 80, 5], alt: [1, 20, 1], vol: [0, 100, 5] };
+const CHOICES = { edge: ["ring", "open"], scale: ["5", "7", "12"], order: ["0", "1", "2", "3", "4", "5"], hear: ["card", "random"], vari: ["0", "1", "2", "3", "4"] }, FLAGS = ["join", "take", "inside"];
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: N_STEPS - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0
+const cache = new Map();
+function kept(key, make) { if (!cache.has(key)) { if (cache.size > 60) cache.clear(); cache.set(key, make()); } return cache.get(key); }
+const firstRow = P => (seededRow(P.seed, P.n) ^ P.flip) & allDark(P.n);
+function derive(P) {
+  const s = P.step, n = P.n, row = firstRow(P), C = weave(P.rule, row, n, P.edge), D = { s, n, row, C, rows: C.rows, dark: darkOf(C.rows), x: Math.min(P.col, n) - 1, t: P.t - 1 };
+  D.notes = notesOf(D.rows, n, true); D.scale = Number(P.scale);
+  if (s <= Q_.WEAVE) { D.y = s ? D.t : 1; D.box = boxAt(C, D.y - 1, D.x); D.uses = new Array(8).fill(0); for (let x = 0; x < n; x++) D.uses[boxAt(C, D.y - 1, x)]++; }
+  if (s === Q_.TURN) { D.sound = []; for (let x = 0; x < n; x++) if (bit(D.rows[D.t], x)) D.sound.push(x + 1); }
+  if (s === Q_.NOTES) { D.rub = rubs(D.rows, n, D.scale); D.rubs = D.rub.reduce((a, b) => a + b, 0); D.span = pitchOf(n - 1, D.scale) - pitchOf(0, D.scale); }
+  if (s === Q_.HELD) { D.shown = notesOf(D.rows, n, P.join); D.lens = new Array(8).fill(0); for (const q of D.shown) D.lens[Math.min(8, q.d) - 1]++; D.longest = D.notes.reduce((a, q) => Math.max(a, q.d), 0); }
+  if (s >= Q_.PARTS) D.S = share(D.notes, P.order, s !== Q_.PARTS || P.take);
+  if (s === Q_.PARTS) D.all = ORDERS.map((o, k) => partCounts(D.notes, share(D.notes, k, P.take)));
+  if (s === Q_.EDGE) {
+    D.two = [onRing(P.rule, row, n), onOpen(P.rule, row, n)]; D.back = firstReturn(D.two[0].rows); D.still = D.two.map(q => stillFrom(q.rows));
+    D.loops = kept(["loops", P.seed, P.rule, P.flip, n].join("|"), () => { const out = []; for (let m = MIN_N; m <= MAX_N; m++) out.push({ m, loop: loopOf(P.rule, m === n ? row : seededRow(P.seed, m), m) }); return out; });
+    D.loop = D.loops[n - MIN_N].loop;
+    D.census = kept(["census", row, n].join("|"), () => ["ring", "open"].map(e => { let still = 0, loops = 0; for (let r = 0; r < 256; r++) { const c = copyOf(weave(r, row, n, e).rows); if (c === 1) still++; else if (c) loops++; } return { still, loops }; }));
+  }
+  if (s === Q_.SEARCH || s === Q_.RANDOM) { D.cards = kept(["cards", P.seed, row, n].join("|"), () => drawCards(P.seed, row, n)); D.count = tally(D.cards, P.need / 100); }
+  if (s === Q_.SEARCH) { const good = D.cards.slice(0, SHOWN).findIndex(q => verdict(q.m, P.need / 100) === 5); D.k = P.pick ? P.pick - 1 : Math.max(0, good); D.one = D.cards[D.k]; }
+  if (s === Q_.RANDOM) {
+    D.random = kept(["random", P.seed, n].join("|"), () => drawRandom(P.seed, n)); D.count2 = tally(D.random, P.need / 100);
+    D.curve = kept(["curve", P.seed, row, n].join("|"), () => { const out = []; for (let v = 0; v <= 80; v += 5) out.push([v, tally(D.cards, v / 100)[5], tally(D.random, v / 100)[5]]); return out; });
+    const best = a => { let k = a.findIndex(q => verdict(q.m, P.need / 100) === 5); const ok = k >= 0; if (!ok) { k = 0; a.forEach((q, i) => { const f = z => (verdict(z.m, 0) === 5 ? 1 : 0) + z.m.fig; if (f(q) > f(a[k])) k = i; }); } return { k, ok, ...a[k] }; };
+    D.pair = [best(D.cards), best(D.random)];
+  }
+  if (s === Q_.VARY) {
+    const base = startsOf(D.rows);
+    D.kinds = kept(["vary", P.seed, row, P.rule, n, P.edge].join("|"), () => KINDS.map((name, k) => { const list = changesOf(k, n, P.seed), v = list.map(c => keptShare(base, startsOf(varied(P, row, k, c).rows))); return { name, list, v, mean: v.reduce((a, b) => a + b, 0) / v.length, lo: Math.min(...v), hi: Math.max(...v) }; }));
+    D.chosen = D.kinds.map((q, k) => { const i = Math.floor(RNG(P.seed + "/variation " + k + " " + P.alt)() * q.list.length); return { i, change: q.list[i], v: q.v[i], C: varied(P, row, k, q.list[i]) }; });
+    D.k = Number(P.vari); D.now = D.chosen[D.k];
+  }
+  return D;
+}
+const varied = (P, row, kind, [cells, boxes]) => weave(P.rule ^ boxes, kind === 4 ? cells : row ^ cells, P.n, P.edge);
+const tally = (list, need) => { const c = [0, 0, 0, 0, 0, 0]; for (const q of list) c[verdict(q.m, need)]++; return c; };
+function partCounts(notes, S) { return S.parts.map(p => ({ notes: p.length, beats: p.filter(i => notes[i].t % BEAT === 0).length, height: p.length ? p.reduce((a, i) => a + notes[i].x + 1, 0) / p.length : 0 })); }
+
+// ---------------------------------------------------------------------------
+// Drawing. Text is drawn at its real size, so a narrow page gets a narrower, taller picture instead of a scaled-down one.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+// The ribbon and its threads look the same in both themes, so "dark" and "light" cells keep their names.
+const PALETTES = {
+  light: { bg: "#f9f8f4", ink: "#1f2328", muted: "#565e69", line: "#d3d0c6", frame: "#6b7382", soft: "#e4e1d8", chip: "#ffffff", halo: "#f9f8f4", accent: "#2b6cb0", warn: "#b3261e",
+    cloth: "#eadfc6", seam: "#d3c4a2", yarn: "#29324f", rest: "#a08f6b", fresh: "#e07b1f", pale: "#a9adb8", part: ["#c03f0c", "#1f62b8", "#0a6a4e"], text: ["#b0390a", "#1f62b8", "#0a6a4e"], sum: ["#8b93a1", "#5f6f96", "#d9b23c", "#a8703c", "#c06a92", "#1c7f5e"] },
+  dark: { bg: "#17191d", ink: "#e8ebee", muted: "#a9b1bb", line: "#3a4048", frame: "#98a1b0", soft: "#2e343b", chip: "#20242a", halo: "#17191d", accent: "#6fa8f0", warn: "#ff8a7f",
+    cloth: "#d8ccb0", seam: "#bfb18f", yarn: "#222a44", rest: "#8d7d5b", fresh: "#d96f12", pale: "#8c919e", part: ["#b83a08", "#1c5bae", "#086247"], text: ["#ff9a66", "#7fb2fa", "#4fcfa4"], sum: ["#6d7582", "#6f80ab", "#d9b23c", "#b27a45", "#c9749c", "#2f9f79"] },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+let stage = { heads: [], hits: [], scale: 1 };          // what playback and clicks need to know about the last picture
+let labels = null;                     // filled only while a test looks for labels that touch
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function widthOf(ctx, s, size, bold) { setFont(ctx, size, bold); return ctx.measureText(s).width; }
+function T(ctx, s, x, y, o) {
+  s = String(s); setFont(ctx, o.size || 12, o.bold);
+  if (o.max) while (s.length > 2 && ctx.measureText(s).width > o.max) s = s.replace(/…$/, "").slice(0, -1) + "…";
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  if (o.halo) { ctx.save(); ctx.strokeStyle = o.halo; ctx.lineWidth = 3.5; ctx.lineJoin = "round"; ctx.strokeText(s, x, y); ctx.restore(); }
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  const w = ctx.measureText(s).width; if (labels) { const q = x - (o.align === "center" ? w / 2 : o.align === "right" ? w : 0); labels.push({ s, x0: q, y0: y - (o.size || 12) * 0.5, x1: q + w, y1: y + (o.size || 12) * 0.5 }); }
+  return w;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) { ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore(); }
+function box(ctx, x, y, w, h, fill, stroke, width, r, dash) {
+  ctx.save(); ctx.beginPath(); if (r) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash); ctx.stroke(); } ctx.restore();
+}
+function disc(ctx, x, y, r, fill, stroke, width) { ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1.5; ctx.stroke(); } ctx.restore(); }
+function arrow(ctx, x1, y1, x2, y2, colour, width) {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = 4 + (width || 1.5) * 1.6; seg(ctx, x1, y1, x2 - Math.cos(a) * h * 0.7, y2 - Math.sin(a) * h * 0.7, colour, width || 1.5);
+  ctx.save(); ctx.fillStyle = colour; ctx.beginPath(); ctx.moveTo(x2, y2); for (const q of [2.6, -2.6]) ctx.lineTo(x2 + Math.cos(a + q) * h, y2 + Math.sin(a + q) * h); ctx.fill(); ctx.restore();
+}
+// One line of marks with their meaning. Items: [width of the mark, draw(ctx, x, cy), text]
+function keyRow(ctx, pal, x, y, w, items) {
+  let cx = x, top = y;
+  for (const [iw, fn, s] of items) {
+    const need = iw + 5 + widthOf(ctx, s, 11.5); if (cx > x && cx + need > x + w) { cx = x; top += 18; }
+    fn(ctx, cx, top + 8.5); T(ctx, s, cx + iw + 5, top + 9, { size: 11.5, color: pal.muted }); cx += need + 14;
+  }
+  return top + 18;
+}
+const num = v => v.toLocaleString("en");
+const plural = (n, word, many_) => num(n) + " " + (n === 1 ? word : many_ || word + "s");
+const listOf = a => (a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]);
+const pct = v => (v > 0 && v < 0.005 ? "less than 1%" : v < 1 && v >= 0.995 ? "over 99%" : Math.round(v * 100) + "%");
+const shade = v => (v ? "dark" : "light");
+const NOTE_NAMES = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"], nameOf = p => NOTE_NAMES[p % 12], PART_NAMES = ["Lead", "Chords", "Bass"], partList = o => ORDERS[o].map(p => PART_NAMES[p]);
+const ROW_S = 0.16;                    // seconds for one row
+const lasts = rows => { const s = rows * ROW_S; if (s < 60) return s.toFixed(s < 10 ? 1 : 0) + " s"; const m = Math.floor(s / 60); return m < 60 ? m + " min " + Math.round(s % 60 < 59.5 ? s % 60 : 59) + " s" : Math.floor(m / 60) + " h " + (m % 60) + " min"; };
+
+// ----- Cells and notes
+function cell(ctx, pal, x, y, a, dark, faint) { ctx.save(); if (faint) ctx.globalAlpha = 0.5; box(ctx, x, y, a, a, dark ? pal.yarn : pal.cloth); box(ctx, x + 0.5, y + 0.5, a - 1, a - 1, null, dark ? pal.yarn : pal.seam, 1, 0, faint ? [3, 2] : null); ctx.restore(); }
+// A ribbon on its side: time to the right, the left edge of the cloth at the bottom.
+function cloth(ctx, pal, rows, n, X, Y, cw, ch, o) {
+  o = o || {}; const px = t => X + Math.round(t * cw), py = x => Y + Math.round((n - x) * ch), W = px(rows.length) - X, H = Math.round(n * ch), g = ch >= 5 && cw >= 4 ? 1 : 0;
+  ctx.save(); if (o.alpha) ctx.globalAlpha = o.alpha; box(ctx, X, Y, W, H, pal.cloth);
+  if (!o.plain) for (let t = BEAT; t < rows.length; t += BEAT) seg(ctx, px(t) - 0.5, Y, px(t) - 0.5, Y + H, pal.seam, 1);
+  if (o.cells !== false) { ctx.fillStyle = o.colour || pal.yarn; for (let t = 0; t < rows.length; t++) for (let x = 0; x < n; x++) if (bit(rows[t], x)) ctx.fillRect(px(t), py(x + 1) + (g ? 0.5 : 0), px(t + 1) - px(t) - g, py(x) - py(x + 1) - g); }
+  ctx.restore(); return { X, Y, cw, ch, n, w: W, h: H };
+}
+function bar(ctx, pal, x, y, w, h, kind) {               // a note: 0 lead, 1 chords, 2 bass, -1 nobody's, "n" just a note
+  const r = Math.min(3, h / 2.5);
+  if (kind === -1) { box(ctx, x + 0.5, y + 0.5, w - 1, h - 1, null, pal.rest, 1, r); return; }
+  box(ctx, x, y, w, h, kind === "n" ? pal.yarn : pal.part[kind], null, 0, r);
+  if (kind === 1) { ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.clip(); for (let q = x + 2.5; q < x + w; q += 4) seg(ctx, q, y, q, y + h, pal.cloth, 1.2); ctx.restore(); }
+  if (kind === 2) seg(ctx, x + 2, y + h / 2, x + w - 2, y + h / 2, pal.cloth, Math.max(1.6, h * 0.24));
+}
+const barAt = (g, q) => { const x = g.X + Math.round(q.t * g.cw), y = g.Y + Math.round((g.n - 1 - q.x) * g.ch); return [x + 0.5, y + 1, Math.round((q.t + q.d) * g.cw) - Math.round(q.t * g.cw) - 1.5, Math.round((g.n - q.x) * g.ch) - Math.round((g.n - 1 - q.x) * g.ch) - 2]; };
+function rowAxis(ctx, pal, g, y) { const every = g.cw > 8 ? 8 : 16; for (let t = 0; t < ROWS; t += every) T(ctx, (t ? "" : "row ") + (t + 1), g.X + (t + 0.5) * g.cw + (t ? 0 : -g.cw / 2), y, { size: 11, color: pal.muted, align: t ? "center" : "left" }); T(ctx, "time →", g.X + g.w, y, { size: 11, color: pal.muted, align: "right" }); }
+const head = g => { stage.heads.push(g); return g; };
+const swatch = (pal, kind, w) => (c, x, y) => { box(c, x - 1, y - 7, (w || 20) + 2, 14, pal.cloth, null, 0, 2); bar(c, pal, x + 1, y - 4.5, (w || 20) - 2, 9, kind); };
+const cellKey = (pal, dark) => (c, x, y) => cell(c, pal, x, y - 6, 12, dark);
+
+// ----- The steps. Each returns the lowest y it used.
+// One box of a card: the three cells above, the answer below.
+function cardBox(ctx, pal, x, y, a, k, dark, o) {
+  for (let q = 0; q < 3; q++) cell(ctx, pal, x + q * (a + 1), y, a, (k >> (2 - q)) & 1);
+  seg(ctx, x + 1.5 * a + 1, y + a + 3, x + 1.5 * a + 1, y + a + (o || 9) - 2, pal.muted, 1.5); cell(ctx, pal, x + a + 1, y + a + (o || 9), a, dark);
+}
+function dCard(ctx, pal, D, P, L) {
+  const nar = P.narrow, w = L.width - 2 * L.pad, X = L.pad, n = D.n, a = Math.floor(Math.min(nar ? 20 : 36, w / (n + 1.7))), x0 = Math.round(L.width / 2 - n * a / 2), y1 = L.top + 23, gap = nar ? 34 : 60, y2 = y1 + a + gap, C = D.C;
+  T(ctx, "Row 1" + (P.flip ? (nar ? ": the seed, changed" : " comes from the seed and your changes") : " comes from the seed" + (nar ? "" : " (click on a cell to change it)")) + (nar ? "; pale: beyond the edge." : ". Pale cells at the ends: beyond the edge."), X, L.top + 8, { size: 12, color: pal.muted, max: w });
+  const side = [C.beyond[0] & 1, C.beyond[0] >> 1], gh = Math.round(a * 0.7), ghost = [x0 - gh - 5, x0 + n * a + 5];
+  for (const k of [0, 1]) cell(ctx, pal, ghost[k], y1 + (a - gh) / 2, gh, side[k], true);
+  for (let x = 0; x < n; x++) { cell(ctx, pal, x0 + x * a, y1, a - 1, bit(D.rows[0], x)); cell(ctx, pal, x0 + x * a, y2, a - 1, bit(D.rows[1], x)); stage.hits.push({ x: x0 + x * a, y: y1, w: a, h: a, cell: x }, { x: x0 + x * a, y: y1 + a, w: a, h: gap + a, thread: x }); }
+  const tx = x0 + D.x * a + (a - 1) / 2;                // the three cells above, and the new one
+  for (const d of [-1, 0, 1]) {
+    const x = D.x + d, out = x < 0 ? 0 : x >= n ? 1 : -1, fx = out < 0 ? x0 + x * a : ghost[out], fa = out < 0 ? a - 1 : gh, fy = out < 0 ? y1 : y1 + (a - gh) / 2;
+    box(ctx, fx - 1.5, fy - 1.5, fa + 3, fa + 3, null, pal.warn, 2.5); seg(ctx, fx + fa / 2, fy + fa + 2, tx + d * 3, y2 - 8, pal.warn, 1.5);
+  }
+  arrow(ctx, tx, y2 - 9, tx, y2 - 2, pal.warn, 2); box(ctx, tx - (a - 1) / 2 - 1.5, y2 - 1.5, a + 2, a + 2, null, pal.warn, 2.5);
+  let y = y2 + a + 12; T(ctx, "Row 2, woven with the card. Thread " + (D.x + 1) + " is marked.", X, y, { size: 12, color: pal.muted });
+  y += nar ? 24 : 38; T(ctx, (nar ? "The card: a box for each look of three cells" : "The card: one box for each way that three cells can look. Click on a box to flip its answer."), X, y, { size: 12, bold: true, color: pal.ink, max: w });
+  y += 14; const per = nar ? 4 : 8, bw = (w - (per - 1) * 7) / per, bh = nar ? 88 : 126, q = nar ? 17 : 22;
+  for (let i = 0; i < 8; i++) {
+    const k = 7 - i, bx = X + (i % per) * (bw + 7), by = y + Math.floor(i / per) * (bh + 7), dark = (P.rule >> k) & 1, on = k === D.box;
+    box(ctx, bx, by, bw, bh, pal.chip, on ? pal.warn : pal.line, on ? 2.5 : 1, 6); cardBox(ctx, pal, bx + (bw - 3 * q - 2) / 2, by + (nar ? 11 : 16), q, k, dark, 14);
+    T(ctx, dark ? "adds " + 2 ** k : "adds 0", bx + bw / 2, by + bh - 13, { size: 11.5, bold: !!dark, color: dark ? pal.ink : pal.muted, align: "center" }); stage.hits.push({ x: bx, y: by, w: bw, h: bh, box: k });
+  }
+  y += (nar ? 2 * bh + 7 : bh) + 17;
+  const parts = []; for (let k = 7; k >= 0; k--) if ((P.rule >> k) & 1) parts.push(2 ** k);
+  T(ctx, "Card " + P.rule + (parts.length > 1 ? " = " + parts.join(" + ") : parts.length ? ": one box says dark" : ": no box says dark"), X, y, { size: 12.5, bold: true, color: pal.ink, max: w });
+  return y + 8;
+}
+function dWeave(ctx, pal, D, P, L) {
+  const nar = P.narrow, w = L.width - 2 * L.pad, X = L.pad, n = D.n, C = D.C, u = nar ? 4 : 6, Y = L.top + 20, uw = nar ? 4 : Math.min(6, 104 / n), H = ROWS * u, right = X + Math.round(n * uw) + (nar ? 30 : 42);
+  T(ctx, nar ? "The loom" : "The loom, row by row", X, L.top + 7, { size: 12, color: pal.muted, max: nar ? 70 : 150 });
+  box(ctx, X, Y, n * uw, H, pal.soft); for (let x = 0; x <= n; x++) seg(ctx, X + x * uw, Y, X + x * uw, Y + H, pal.line, 1);
+  box(ctx, X, Y, n * uw, P.t * u, pal.cloth); ctx.fillStyle = pal.yarn; for (let t = 0; t < P.t; t++) for (let x = 0; x < n; x++) if (bit(D.rows[t], x)) ctx.fillRect(X + x * uw, Y + t * u, uw, u);
+  const by = Y + (D.t - 1) * u; box(ctx, X - 2, by - 1, n * uw + 4, 2 * u + 2, null, pal.warn, 2);
+  // the last two rows, large
+  const room = L.width - L.pad - right, a = Math.floor(Math.min(nar ? 14 : 27, room / (n + 1.4))), x0 = right + Math.round(a * 0.7) + 4, y1 = Y + (nar ? 20 : 26), y2 = y1 + a + (nar ? 30 : 48), gh = Math.round(a * 0.62), ghost = [x0 - gh - 4, x0 + n * a + 4];
+  seg(ctx, X + n * uw + 3, by + u, right - 4, y1 + a, pal.warn, 1.2, [4, 3]);
+  T(ctx, "Row " + D.t + ", woven before", x0, y1 - 11, { size: 12, color: pal.muted });
+  for (const k of [0, 1]) cell(ctx, pal, ghost[k], y1 + (a - gh) / 2, gh, k ? C.beyond[D.t - 1] >> 1 : C.beyond[D.t - 1] & 1, true);
+  for (let x = 0; x < n; x++) { cell(ctx, pal, x0 + x * a, y1, a - 1, bit(D.rows[D.t - 1], x)); cell(ctx, pal, x0 + x * a, y2, a - 1, bit(D.rows[D.t], x)); stage.hits.push({ x: x0 + x * a, y: y1, w: a, h: y2 + a - y1, thread: x }); }
+  const tx = x0 + D.x * a + (a - 1) / 2;
+  for (const d of [-1, 0, 1]) { const x = D.x + d, out = x < 0 ? 0 : x >= n ? 1 : -1, fx = out < 0 ? x0 + x * a : ghost[out], fa = out < 0 ? a - 1 : gh, fy = out < 0 ? y1 : y1 + (a - gh) / 2; box(ctx, fx - 1, fy - 1, fa + 2, fa + 2, null, pal.warn, 2); seg(ctx, fx + fa / 2, fy + fa + 2, tx + d * 2, y2 - 7, pal.warn, 1.3); }
+  arrow(ctx, tx, y2 - 9, tx, y2 - 2, pal.warn, 1.6); box(ctx, tx - (a - 1) / 2 - 1, y2 - 1, a + 1, a + 1, null, pal.warn, 2);
+  T(ctx, "Row " + (D.t + 1) + ", the newest", x0, y2 + a + 10, { size: 12, color: pal.muted });
+  // how often each box was used for this row
+  let y = y2 + a + (nar ? 34 : 52); T(ctx, nar ? "Boxes used for row " + (D.t + 1) : "How often each box of the card was used for row " + (D.t + 1), right, y, { size: 12, bold: true, color: pal.ink, max: room });
+  y += 14; const per = nar ? 4 : 8, bw = room / per, q = nar ? 13 : 17, bh = nar ? 78 : 170, most = Math.max(...D.uses);
+  for (let i = 0; i < 8; i++) {
+    const k = 7 - i, bx = right + (i % per) * bw, yy = y + Math.floor(i / per) * bh, on = k === D.box; if (on) box(ctx, bx + 1, yy - 1, bw - 4, bh - (nar ? 8 : 0), null, pal.warn, 2, 5);
+    cardBox(ctx, pal, bx + (bw - 4 - 3 * q - 2) / 2, yy + 5, q, k, (P.rule >> k) & 1, 9);
+    const hy = yy + 2 * q + 22; T(ctx, D.uses[k] ? D.uses[k] + "×" : "–", bx + bw / 2 - 2, hy, { size: 12, bold: true, color: D.uses[k] ? pal.ink : pal.muted, align: "center" });
+    if (!nar) box(ctx, bx + bw / 2 - 9, hy + 11, 14, Math.max(1, 80 * D.uses[k] / most), D.uses[k] ? pal.frame : pal.line);
+  }
+  return Math.max(Y + H, y + (nar ? 2 : 1) * bh) + 2;
+}
+function dTurn(ctx, pal, D, P, L) {
+  const nar = P.narrow, w = L.width - 2 * L.pad, n = D.n, a = P.turn * Math.PI / 180, areaH = nar ? 236 : 288, cx = L.width / 2, cy = L.top + areaH / 2 + (nar ? 4 : 2), pad = nar ? 46 : 60;
+  const s = Math.min((w - pad * Math.cos(a) * 0.5 - (nar ? 20 : 26)) / (ROWS * Math.sin(a) + n * Math.cos(a)), (areaH - (nar ? 34 : 44)) / (ROWS * Math.cos(a) + n * Math.sin(a))), at = (x, y) => [cx + x * Math.cos(a) + y * Math.sin(a), cy - x * Math.sin(a) + y * Math.cos(a)];
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(-a); const W = n * s, H = ROWS * s; box(ctx, -W / 2, -H / 2, W, H, pal.cloth); ctx.fillStyle = pal.yarn;
+  for (let t = 0; t < ROWS; t++) for (let x = 0; x < n; x++) if (bit(D.rows[t], x)) ctx.fillRect(-W / 2 + x * s, -H / 2 + t * s, s + 0.3, s + 0.3);
+  box(ctx, -W / 2 - 3, -H / 2 + D.t * s - 1, W + 6, s + 2, null, pal.warn, 2.5); ctx.restore();
+  const A = at(-W / 2 - 9, -H / 2), B = at(-W / 2 - 9, H / 2); arrow(ctx, A[0], A[1], B[0], B[1], pal.ink, 1.6); const M = at(-W / 2 - 9 - (P.turn < 30 ? 20 : 12), 0); T(ctx, "time", M[0], M[1], { size: 12, bold: true, color: pal.ink, align: "center", halo: pal.halo });
+  const E = at(-W / 2, -H / 2 - 9), F = at(W / 2, -H / 2 - 9); arrow(ctx, E[0], E[1], F[0], F[1], pal.ink, 1.6);
+  const G_ = at(0, -H / 2 - (P.turn > 60 ? (nar ? 0 : 0) : 21)); if (P.turn > 60) T(ctx, "height", at(W / 2, -H / 2 - 9)[0] - 6, at(W / 2, -H / 2 - 9)[1] - 10, { size: 12, bold: true, color: pal.ink, halo: pal.halo }); else T(ctx, "threads", G_[0], G_[1], { size: 12, bold: true, color: pal.ink, align: "center", halo: pal.halo });
+  // the marked row, as it was woven and as it is heard
+  let y = L.top + areaH + (nar ? 16 : 18); seg(ctx, L.pad, y - 10, L.pad + w, y - 10, pal.line, 1);
+  const q = nar ? Math.min(11, 176 / n) : Math.min(15, 270 / n), v = nar ? 5 : Math.min(5.4, 92 / n), x0 = L.pad, y0 = y + 22; T(ctx, "Row " + P.t + " as it was woven", x0, y + 6, { size: 12, color: pal.muted });
+  for (let x = 0; x < n; x++) cell(ctx, pal, x0 + x * q, y0, q - 1, bit(D.rows[D.t], x)); box(ctx, x0 - 2, y0 - 2, n * q + 3, q + 3, null, pal.warn, 2);
+  T(ctx, "thread 1", x0, y0 + q + 11, { size: 11, color: pal.muted }); T(ctx, String(n), x0 + n * q, y0 + q + 11, { size: 11, color: pal.muted, align: "right" });
+  const ax = x0 + n * q + 12, bx = ax + (nar ? 34 : 60); arrow(ctx, ax, y0 + q / 2, bx - 8, y0 + q / 2, pal.warn, 2);
+  for (let x = 0; x < n; x++) box(ctx, bx, y + 1 + (n - 1 - x) * v, nar ? 12 : 14, v, bit(D.rows[D.t], x) ? pal.yarn : pal.cloth); box(ctx, bx - 2, y - 1, nar ? 16 : 18, n * v + 4, null, pal.warn, 2);
+  const tx = bx + (nar ? 24 : 32), tw = L.pad + w - tx, words = D.sound.length ? (D.sound.length === 1 ? "one height: " : D.sound.length + " heights: ") + listOf(D.sound) : "no height: silence"; T(ctx, "Moment " + P.t + (nar ? "" : " of the piece"), tx, y + 6, { size: 12, bold: true, color: pal.ink, max: tw });
+  wrap(ctx, words, tx, y + 18, tw, { size: 12, color: pal.ink }); return y + Math.max(n * v, 60) + 4;
+}
+function wrap(ctx, s, x, y, w, o) {    // a paragraph, wrapped to a width; returns the y under it
+  const size = o.size || 12, lh = Math.round(size * 1.35); let line = "";
+  for (const word of s.split(" ")) { const next = line ? line + " " + word : word; if (line && widthOf(ctx, next, size, o.bold) > w) { T(ctx, line, x, y + lh / 2, o); y += lh; line = word; } else line = next; }
+  if (line) { T(ctx, line, x, y + lh / 2, o); y += lh; } return y;
+}
+function dNotes(ctx, pal, D, P, L) {
+  const nar = P.narrow, w = L.width - 2 * L.pad, X = L.pad, n = D.n, low = pitchOf(0, D.scale), keys = D.span + 1, KH = nar ? 250 : 318, kh = KH / Math.max(24, keys), Y = L.top + 22, kw = nar ? 26 : 46, mapW = nar ? 30 : 62, rx = X + kw + mapW, ch = Math.min(nar ? 13.4 : 15, KH / n), top = Y + Math.round((KH - n * ch) / 2), KY = Y + Math.round((KH - keys * kh) / 2), nameW = nar ? 27 : 32;
+  T(ctx, nar ? "Chimes" : "Notes of a piano", X, L.top + 8, { size: 12, color: pal.muted }); T(ctx, "The ribbon: every dark cell is a short note", rx + nameW, L.top + 8, { size: 12, color: pal.muted, max: L.width - L.pad - rx - nameW });
+  const used = new Map(); for (let x = 0; x < n; x++) used.set(pitchOf(x, D.scale), x);
+  for (let k = 0; k < keys; k++) {     // the keys of a piano, from the lowest up; the ones of the scale are marked
+    const p = low + k, y = KY + (keys - 1 - k) * kh, black = nameOf(p).length > 1; box(ctx, X, y, kw, kh, black ? "#3a3f4a" : "#f6f4ee", pal.frame, 0.6);
+    if (used.has(p)) { const x = used.get(p), y2 = top + (n - 1 - x + 0.5) * ch; disc(ctx, X + kw - 7, y + kh / 2, Math.min(3.4, kh * 0.42), pal.warn, "#ffffff", 0.8); seg(ctx, X + kw, y + kh / 2, rx - 3, y2, pal.warn, 1); }
+  }
+  for (let x = 0; x < n; x++) T(ctx, nameOf(pitchOf(x, D.scale)) + (Math.floor(pitchOf(x, D.scale) / 12) - 1), rx, top + (n - 1 - x + 0.5) * ch + 0.5, { size: 11, color: pal.ink });
+  const gx = rx + nameW, g = head(cloth(ctx, pal, D.rows, n, gx, top, (L.width - L.pad - gx) / ROWS, ch));
+  const by = top + g.h + 5; for (let t = 0; t < ROWS; t++) if (D.rub[t]) box(ctx, gx + Math.round(t * g.cw), by, Math.max(2, g.cw - 1.5), 6, pal.warn);
+  rowAxis(ctx, pal, g, by + 15);
+  let y = Math.max(by + 24, Y + KH) + (nar ? 10 : 8); const a = nar ? 22 : 27;
+  T(ctx, "One octave has 12 notes. The scale uses " + D.scale + ":", X, y + 6, { size: 12, color: pal.muted }); y += nar ? 18 : 16;
+  for (let k = 0; k < 12; k++) { const on = SCALES[D.scale].includes(k); box(ctx, X + k * a, y, a - 2, 18, on ? pal.warn : pal.chip, on ? pal.warn : pal.line, 1, 3); T(ctx, nameOf(LOWEST + k), X + k * a + a / 2 - 1, y + 9.5, { size: 11, bold: on, color: on ? (themeName() === "dark" ? "#17191d" : "#ffffff") : pal.muted, align: "center" }); }
+  const words = D.rubs ? "a rub: two notes a semitone apart, in " + D.rubs + " of " + ROWS + " rows" : "no two notes a semitone apart sound together", kx = nar ? X : X + 12 * a + 16, ky = nar ? y + 27 : y; if (D.rubs) box(ctx, kx, ky + 6, 14, 6, pal.warn); T(ctx, words, kx + (D.rubs ? 20 : 0), ky + 9.5, { size: 11.5, color: pal.muted, max: X + w - kx - 20 });
+  return ky + 20;
+}
+function dHeld(ctx, pal, D, P, L) {
+  const nar = P.narrow, w = L.width - 2 * L.pad, X = L.pad, n = D.n, cw = w / ROWS, ch = (nar ? 100 : 136) / n; let y = L.top;
+  T(ctx, plural(D.dark, "dark cell"), X, y + 8, { size: 12, bold: true, color: pal.ink }); const g1 = head(cloth(ctx, pal, D.rows, n, X, y + 18, cw, ch)); y += 18 + g1.h + 8;
+  T(ctx, plural(D.shown.length, "note") + (P.join ? ", with neighbours in time joined" : ", one for every cell"), X, y + 8, { size: 12, bold: true, color: pal.ink, max: w });
+  const g2 = head(cloth(ctx, pal, D.rows, n, X, y + 18, cw, ch, { cells: false })); for (const q of D.shown) bar(ctx, pal, ...barAt(g2, q), "n"); rowAxis(ctx, pal, g2, y + 18 + g2.h + 10); y += 18 + g2.h + 28;
+  // how many notes of each length
+  T(ctx, "How long the notes are, in rows", X, y + 4, { size: 12, color: pal.muted }); y += nar ? 24 : 12; const cx = nar ? X : X + 200, cW = X + w - cx, bh = nar ? 46 : 50, step = cW / 8, most = Math.max(1, ...D.lens); if (!nar) y -= 14;
+  for (let k = 0; k < 8; k++) { const h = D.lens[k] ? Math.max(1.5, (bh - 4) * D.lens[k] / most) : 0, x = cx + k * step; box(ctx, x + step * 0.18, y + bh - h, step * 0.64, h, pal.yarn, themeName() === "dark" ? pal.frame : null, 1); seg(ctx, x, y + bh, x + step, y + bh, pal.frame, 1); T(ctx, String(D.lens[k]), x + step / 2, y + bh - h - 7, { size: 11.5, bold: true, color: D.lens[k] ? pal.ink : pal.muted, align: "center" }); T(ctx, k === 7 ? (nar ? "8+" : "8 or more") : String(k + 1), x + step / 2, y + bh + 10, { size: 11, color: pal.muted, align: "center", max: step + 4 }); }
+  return y + bh + 17;
+}
+function dParts(ctx, pal, D, P, L) {
+  const nar = P.narrow, w = L.width - 2 * L.pad, X = L.pad, n = D.n, S = D.S, cw = w / ROWS, ch = (nar ? 136 : 206) / n; let y = L.top + 2;
+  const names = partList(P.order), items = ORDERS[P.order].map((p, i) => [20, swatch(pal, p), (i + 1) + ". " + PART_NAMES[p]]); items.push([20, swatch(pal, -1), "left over, silent"]); if (S.twice) items.push([16, (c, x, yy) => box(c, x + 1, yy - 6, 13, 12, null, pal.warn, 2.2), "by more than one part"]);
+  y = keyRow(ctx, pal, X, y, w, items) + 4;
+  const g = head(cloth(ctx, pal, D.rows, n, X, y, cw, ch, { cells: false }));
+  D.notes.forEach((q, i) => { const r = barAt(g, q), who = S.who[i]; if (who.length < 2) bar(ctx, pal, ...r, who.length ? who[0] : -1); else { const h = r[3] / who.length; who.forEach((p, k) => bar(ctx, pal, r[0], r[1] + k * h, r[2], h, p)); box(ctx, r[0] - 1, r[1] - 1, r[2] + 2, r[3] + 2, null, pal.warn, 2); } });
+  rowAxis(ctx, pal, g, y + g.h + 10); y += g.h + 28;
+  // all six orders, with what each part gets
+  T(ctx, nar ? "Six orders. Right: notes of the bass, mean height" : "All six orders: notes for each part, and the mean height of the bass (1 is the lowest)", X, y + 2, { size: 12, color: pal.muted, max: w }); y += 13;
+  const rh = nar ? 19 : 22, lab = nar ? 74 : 148, hx = X + w - (nar ? 58 : 88), bx = X + lab, bw = hx - bx - 8, most = Math.max(1, ...D.all.map(a => a.reduce((s, q) => s + q.notes, 0)));
+  ORDERS.forEach((o, k) => {
+    const yy = y + k * rh, on = k === Number(P.order), A = D.all[k]; if (on) box(ctx, X - 5, yy, w + 10, rh, pal.soft, pal.accent, 1.5, 4);
+    if (nar) o.forEach((p, i) => T(ctx, PART_NAMES[p].slice(0, 1) + (i < 2 ? " ›" : ""), X + i * 24, yy + rh / 2, { size: 11.5, bold: on, color: pal.ink })); else T(ctx, o.map(p => PART_NAMES[p]).join(" › "), X, yy + rh / 2, { size: 12, bold: on, color: pal.ink });
+    let x = bx; for (const p of o) { const len = bw * A[p].notes / most; if (!A[p].notes) continue; box(ctx, x, yy + 2, len, rh - 4, pal.cloth); bar(ctx, pal, x + 1, yy + 3, Math.max(1, len - 2), rh - 6, p); const s = String(A[p].notes), tw = widthOf(ctx, s, 11.5, true); if (len > tw + 10) { box(ctx, x + len / 2 - tw / 2 - 4, yy + 3, tw + 8, rh - 6, pal.cloth, null, 0, 3); T(ctx, s, x + len / 2, yy + rh / 2 + 0.5, { size: 11.5, bold: true, color: "#1f2328", align: "center" }); } x += len; }
+    T(ctx, A[2].notes ? (nar ? A[2].notes + " at " : "bass at ") + A[2].height.toFixed(1) : nar ? "–" : "no bass", X + w, yy + rh / 2, { size: 12, bold: on, color: pal.ink, align: "right" });
+  });
+  return y + 6 * rh;
+}
+function dEdge(ctx, pal, D, P, L) {
+  const nar = P.narrow, w = L.width - 2 * L.pad, X = L.pad, n = D.n, cw = w / ROWS, ch = (nar ? 92 : 112) / n; let y = L.top;
+  ["ring", "open"].forEach((e, k) => {
+    const on = P.edge === e, C = D.two[k], from = D.still[k];
+    const words = (k ? (nar ? "Open edge" : "Open: the cloth goes on above and below, unseen") : nar ? "Ring: top meets bottom" : "Ring: the top and bottom threads are neighbours") + (from >= 0 ? (C.rows[ROWS - 1] ? (nar ? ": stuck from row " : "; stuck on one chord from row ") : "; silent from row ") + (from + 1) : "");
+    T(ctx, words, X, y + 8, { size: 12, bold: on, color: on ? pal.ink : pal.muted, max: w - 60 }); if (on) T(ctx, "chosen", X + w, y + 8, { size: 11.5, bold: true, color: pal.accent, align: "right" });
+    const g = cloth(ctx, pal, C.rows, n, X, y + 18, cw, ch); if (on) { box(ctx, X - 2, y + 16, g.w + 4, g.h + 4, null, pal.accent, 2.5, 2); head(g); } else { box(ctx, X, y + 18, g.w, g.h, null, pal.frame, 1); }
+    if (!k && D.back) { const xa = X + D.back[0] * cw, xb = X + D.back[1] * cw, yy = y + 18 + g.h + 8; for (const xx of [xa, xb]) { seg(ctx, xx + 1, y + 18, xx + 1, yy, pal.warn, 2.5); disc(ctx, xx + 1, yy, 3, pal.warn); } T(ctx, "row " + (D.back[1] + 1) + " is row " + (D.back[0] + 1) + " again", (xb + 8 + 130 > X + w ? xa - 6 : xb + 8), yy + 0.5, { size: 11.5, color: pal.warn, align: xb + 8 + 130 > X + w ? (xa - 6 - 130 < X ? "left" : "right") : "left", halo: pal.halo }); }
+    y += 18 + g.h + (k ? 10 : 17); if (k) rowAxis(ctx, pal, g, y);
+  });
+  // the number of rows until the ring returns, for every number of threads
+  y += 19; T(ctx, nar ? "Ring: rows until the first return" : "On the ring: rows until the first return, for every number of threads, with this card", X, y, { size: 12, color: pal.muted, max: w }); y += 21;
+  const H = nar ? 74 : 66, lx = X + 54, sx = (X + w - lx) / D.loops.length, top = 5, Y_ = v => y + H - H * Math.log10(Math.max(1, v)) / top;
+  for (const v of [10, 1000, 100000]) { seg(ctx, lx, Y_(v), X + w, Y_(v), pal.line, 1); T(ctx, num(v), lx - 6, Y_(v), { size: 11, color: pal.muted, align: "right" }); }
+  D.loops.forEach((q, i) => {
+    const x = lx + (i + 0.5) * sx, on = q.m === n, v = q.loop ? q.loop.all : 65536 * 1.4, yy = Y_(v); if (on) box(ctx, x - sx / 2, y - 14, sx, H + 30, null, pal.accent, 2, 4);
+    seg(ctx, x, y + H, x, yy, on ? pal.warn : pal.frame, 2); if (q.loop) disc(ctx, x, yy, 4, on ? pal.warn : pal.frame); else arrow(ctx, x, yy + 6, x, yy - 5, on ? pal.warn : pal.frame, 2);
+    if (!nar) T(ctx, q.loop ? num(q.loop.all) : "65,000+", x, yy - 10, { size: 11, bold: on, color: pal.ink, align: "center", halo: pal.halo }); T(ctx, String(q.m), x, y + H + 9, { size: 11, bold: on, color: on ? pal.ink : pal.muted, align: "center" });
+  });
+  T(ctx, "threads", X, y + H + 9, { size: 11, color: pal.muted });
+  return y + H + 16;
+}
+const SHORT = { wide: ["stops", "loops", "too thin", "too full", "too random", "passes"], narrow: ["stops", "loops", "thin", "full", "random", "passes"] };
+function dSearch(ctx, pal, D, P, L) {
+  const nar = P.narrow, w = L.width - 2 * L.pad, X = L.pad, n = D.n, need = P.need / 100, cw = nar ? 1 : 2, ch = 2, pw = ROWS * cw, gap = (w - 5 * pw) / 4, ph = n * ch, tight = !nar && n > 17, rh = ph + (tight ? 17 : 19); let y = L.top + 2;
+  T(ctx, nar ? "The first 25 of " + num(TRIES) + " random large cards" : "The first 25 of " + num(TRIES) + " random cards with 32 boxes, all with the same first row, on a ring", X, y + 6, { size: 12, color: pal.muted, max: w }); y += tight ? 17 : 19;
+  for (let i = 0; i < SHOWN; i++) {
+    const q = D.cards[i], v = verdict(q.m, need), x = X + (i % 5) * (pw + gap), yy = y + Math.floor(i / 5) * rh, on = i === D.k; cloth(ctx, pal, q.rows, n, x, yy, cw, ch, { plain: true, alpha: v === 5 ? 1 : 0.42 });
+    if (v === 5) box(ctx, x - 1, yy - 1, pw + 2, ph + 2, null, pal.sum[5], 2); if (on) box(ctx, x - 3, yy - 3, pw + 6, ph + 6, null, pal.accent, 3, 2);
+    T(ctx, (i + 1) + (nar ? "" : ".") + " " + (v === 5 && !nar ? "✓ " : "") + SHORT[nar ? "narrow" : "wide"][v], x, yy + ph + (tight ? 9 : 9.5), { size: 11, bold: v === 5 || on, color: v === 5 ? pal.ink : pal.muted, max: pw + gap - 2 }); stage.hits.push({ x: x - 3, y: yy - 3, w: pw + 6, h: rh, pick: i + 1 });
+  }
+  y += 5 * rh + 5; const m = D.one.m, v = verdict(m, need), h = nar ? 52 : tight ? n * 2 : n * 3.2, bw = nar ? w : 384, g = head(cloth(ctx, pal, D.one.rows, n, X, y, bw / ROWS, h / n)); box(ctx, X - 1.5, y - 1.5, g.w + 3, g.h + 3, null, pal.accent, 2.5, 2);
+  const tx = nar ? X : X + bw + 14, tw = X + w - tx; const ty = nar ? y + h + 14 : y + 6, step = tight ? 14 : 15.5;
+  T(ctx, "No. " + (D.k + 1) + ": " + SHORT.wide[v] + ", card " + num(D.one.rule), tx, ty, { size: 12, bold: true, color: pal.ink, max: tw });
+  T(ctx, pct(m.dark) + " dark; " + (m.copy === 1 ? "at the end nothing changes" : m.copy ? "loops every " + m.copy + " rows at the end" : "no loop at the end"), tx, ty + step, { size: 11.5, color: pal.muted, max: tw }); T(ctx, pct(m.fig) + " of its small figures return", tx, ty + 2 * step, { size: 11.5, color: pal.muted, max: tw });
+  y += nar ? h + 62 : h + 13;
+  // the whole thousand, by the first test that failed
+  T(ctx, "All " + num(TRIES) + " by the first test that they fail:", X, y + 4, { size: 12, color: pal.muted, max: w }); y += 13; let x = X;
+  const order = [5, 1, 0, 3, 2, 4]; for (const k of order) { const len = w * D.count[k] / TRIES; if (len) box(ctx, x, y, len, 13, pal.sum[k], pal.bg, 1); x += len; }
+  return keyRow(ctx, pal, X, y + 16, w, order.filter(k => D.count[k]).map(k => [11, (c, xx, yy) => box(c, xx, yy - 5.5, 11, 11, pal.sum[k]), SHORT.wide[k] + " " + num(D.count[k])]));
+}
+function dRandom(ctx, pal, D, P, L) {
+  const nar = P.narrow, w = L.width - 2 * L.pad, X = L.pad, n = D.n, pw = nar ? w : (w - 20) / 2, h = nar ? 58 : 76; let y = L.top + 2;
+  D.pair.forEach((q, k) => {
+    const x = nar ? X : X + k * (pw + 20), yy = nar ? y + k * (h + 40) : y, on = (P.hear === "card") === !k; T(ctx, (k ? "Random notes" : "From a card") + " (no. " + num(q.k + 1) + ")", x, yy + 7, { size: 12, bold: true, color: pal.ink }); if (on) T(ctx, "chosen", x + pw, yy + 7, { size: 11.5, bold: true, color: pal.accent, align: "right" });
+    const g = cloth(ctx, pal, q.rows, n, x, yy + 17, pw / ROWS, h / n, { plain: true }); if (on) { head(g); box(ctx, x - 1.5, yy + 15.5, g.w + 3, g.h + 3, null, pal.accent, 2.5, 2); }
+    T(ctx, (q.ok ? "the first that passes: " : "none passes; this comes closest: ") + pct(q.m.fig) + " return", x, yy + 17 + g.h + 11, { size: 11.5, color: pal.muted, max: pw });
+  });
+  y += nar ? 2 * (h + 40) + 4 : h + 42;
+  T(ctx, "How many of " + num(TRIES) + " ribbons pass all five tests", X, y + 6, { size: 12, bold: true, color: pal.ink, max: w }); y += 24;
+  const lx = X + 40, cW = w - 40 - (nar ? 8 : 16), H = nar ? 178 : 208, X_ = v => lx + cW * v / 80, Y_ = v => y + H - H * v / TRIES, cols = [pal.text[2], pal.text[0]];
+  for (const v of [0, 250, 500, 750, 1000]) { seg(ctx, lx, Y_(v), lx + cW, Y_(v), pal.line, 1); T(ctx, num(v), lx - 6, Y_(v), { size: 11, color: pal.muted, align: "right" }); }
+  for (const v of [0, 20, 40, 60, 80]) T(ctx, v + "%", X_(v), Y_(0) + 12, { size: 11, color: pal.muted, align: "center" });
+  T(ctx, nar ? "share of its figures that must return →" : "share of a ribbon's figures that must return: a stricter test →", lx + cW / 2, Y_(0) + 28, { size: 11.5, color: pal.muted, align: "center", max: w });
+  seg(ctx, X_(P.need), Y_(1000), X_(P.need), Y_(0), pal.accent, 2);
+  for (const k of [0, 1]) { ctx.save(); ctx.strokeStyle = cols[k]; ctx.lineWidth = 2.5; if (k) ctx.setLineDash([6, 4]); ctx.beginPath(); D.curve.forEach((q, i) => (i ? ctx.lineTo : ctx.moveTo).call(ctx, X_(q[0]), Y_(q[k + 1]))); ctx.stroke(); ctx.restore(); D.curve.forEach(q => (k ? disc(ctx, X_(q[0]), Y_(q[2]), 3.2, pal.bg, cols[1], 2) : box(ctx, X_(q[0]) - 3, Y_(q[1]) - 3, 6, 6, cols[0]))); }
+  // the numbers at the chosen strictness, in two tags beside the line
+  const a = D.count[5], b = D.count2[5], left = P.need > 40, tag = (v, k, yy) => { const s = (k ? "random notes " : "cards ") + num(v), tw = widthOf(ctx, s, 12.5, true) + 26, x = left ? X_(P.need) - 9 - tw : X_(P.need) + 9; box(ctx, x, yy - 10, tw, 20, pal.chip, cols[k], 1.5, 5); if (k) disc(ctx, x + 10, yy, 3.6, pal.bg, cols[1], 2); else box(ctx, x + 6.5, yy - 3.5, 7, 7, cols[0]); T(ctx, s, x + 19, yy + 0.5, { size: 12.5, bold: true, color: pal.ink }); };
+  let ya = Y_(a) - 17, yb = Y_(b) - 17; if (Math.abs(ya - yb) < 23) { if (a >= b) ya = yb - 23; else yb = ya - 23; } const hi = Math.min(ya, yb); if (hi < y + 6) { ya += y + 6 - hi; yb += y + 6 - hi; if (Math.abs(ya - yb) < 23) { if (a >= b) yb = ya + 23; else ya = yb + 23; } } tag(a, 0, ya); tag(b, 1, yb);
+  return Y_(0) + 36;
+}
+function dVary(ctx, pal, D, P, L) {
+  const nar = P.narrow, w = L.width - 2 * L.pad, X = L.pad, n = D.n, cw = w / ROWS, ch = (nar ? 100 : 148) / n, V = D.now.C.rows, A = D.rows; let y = L.top + 2;
+  y = keyRow(ctx, pal, X, y, w, [[14, (c, x, yy) => { box(c, x - 1, yy - 7, 16, 14, pal.cloth); box(c, x + 1, yy - 5, 12, 10, pal.yarn); }, "as in the piece"], [14, (c, x, yy) => { box(c, x - 1, yy - 7, 16, 14, pal.cloth); box(c, x + 1, yy - 5, 12, 10, pal.fresh); }, nar ? "new" : "dark only in the variation"], [14, (c, x, yy) => { box(c, x - 1, yy - 7, 16, 14, pal.cloth); box(c, x + 1.5, yy - 4.5, 11, 9, null, pal.rest, 1.2); }, nar ? "gone" : "dark only in the piece"]]) + 4;
+  const g = head(cloth(ctx, pal, V.map((r, t) => r & A[t]), n, X, y, cw, ch)), px = t => X + Math.round(t * cw), py = x => y + Math.round((n - x) * ch);
+  for (let t = 0; t < ROWS; t++) for (let x = 0; x < n; x++) { const v = bit(V[t], x), a = bit(A[t], x), wd = px(t + 1) - px(t), hh = py(x) - py(x + 1); if (v && !a) { ctx.fillStyle = pal.fresh; ctx.fillRect(px(t), py(x + 1) + 0.5, wd - 1, hh - 1); } if (a && !v) box(ctx, px(t) + 0.5, py(x + 1) + 1, wd - 2, hh - 2, null, pal.rest, 1); }
+  box(ctx, X - 1.5, y - 1.5, g.w + 3, g.h + 3, null, pal.accent, 2.5, 2); rowAxis(ctx, pal, g, y + g.h + 11); y += g.h + 27;
+  const pw = nar ? 64 : 128, c2 = nar ? 1 : 2, gap = (w - 5 * pw) / 4;
+  D.chosen.forEach((q, k) => { const x = X + k * (pw + gap), on = k === D.k; cloth(ctx, pal, q.C.rows, n, x, y, c2, 2, { plain: true }); if (on) box(ctx, x - 3, y - 3, pw + 6, 2 * n + 6, null, pal.accent, 3, 2); const s = nar ? KINDS[k] : KINDS[k] + ": " + pct(q.v) + " kept"; T(ctx, s, x, y + 2 * n + 12, { size: 11, bold: on, color: pal.ink, max: pw + gap - 2 }); if (nar) T(ctx, pct(q.v).replace("over 99%", "99%+").replace("less than ", "<") + " kept", x, y + 2 * n + 25, { size: 11, bold: on, color: pal.ink, max: pw + gap - 2 }); stage.hits.push({ x: x - 3, y: y - 3, w: pw + 6, h: 2 * n + (nar ? 30 : 20), vari: String(k) }); });
+  y += 2 * n + (nar ? 44 : 30);
+  T(ctx, nar ? "Share of the piece's notes that are kept" : "Share of the piece's notes that are kept: a dot for each change (blue: pictures above), a line at the mean", X, y, { size: 12, color: pal.muted, max: w }); y += 11;
+  if (nar) y = keyRow(ctx, pal, X, y - 3, w, [[6, (c, x, yy) => disc(c, x + 3, yy, 2.8, pal.frame), "a change"], [8, (c, x, yy) => disc(c, x + 4, yy, 3.4, null, pal.accent, 1.5), "a picture above"], [4, (c, x, yy) => seg(c, x + 2, yy - 7, x + 2, yy + 7, pal.warn, 3), "the mean"]]) + 3;
+  const lab = nar ? 112 : 142, lx = X + lab, cW = w - lab - 42, X_ = v => lx + cW * v, rh = nar ? 18 : 20;
+  for (const v of [0, 0.25, 0.5, 0.75, 1]) { seg(ctx, X_(v), y, X_(v), y + 5 * rh + 3, pal.line, 1); T(ctx, Math.round(v * 100) + "%", X_(v), y + 5 * rh + 11, { size: 11, color: pal.muted, align: "center" }); }
+  D.kinds.forEach((q, k) => {
+    const yy = y + (k + 0.5) * rh + 1, on = k === D.k; T(ctx, q.name + (k < 4 ? (nar ? " (" : ", all ") + q.list.length + (nar ? ")" : " ways") : (nar ? " (" : ", ") + q.list.length + (nar ? ")" : " drawn")), X, yy, { size: 11.5, bold: on, color: on ? pal.ink : pal.muted, max: lab - 4 });
+    ctx.save(); ctx.globalAlpha = q.v.length > 60 ? 0.35 : 0.7; q.v.forEach((v, i) => disc(ctx, X_(v), yy + ((i * 7) % 5 - 2) * 1.3, 2.6, pal.frame)); ctx.restore(); seg(ctx, X_(q.mean), yy - 7, X_(q.mean), yy + 7, pal.warn, 3); T(ctx, pct(q.mean), X + w, yy, { size: 12, bold: true, color: pal.warn, align: "right" });
+    disc(ctx, X_(D.chosen[k].v), yy + ((D.chosen[k].i * 7) % 5 - 2) * 1.3, on ? 5 : 3.4, on ? pal.accent : null, on ? pal.bg : pal.accent, 1.5);
+  });
+  return y + 5 * rh + 18;
+}
+const DRAW = [dCard, dWeave, dTurn, dNotes, dHeld, dParts, dEdge, dSearch, dRandom, dVary], WIDE_H = 440;
+function draw(canvas, P) {
+  const t0 = performance.now(), pal = palette(), L = P.narrow ? { width: 372, pad: 10, top: 26 } : { width: 700, pad: 20, top: 26 }, D = derive(P), sc = window.devicePixelRatio >= 1.5 ? 2 : 1;
+  const go = () => {
+    const ctx = canvas.getContext("2d"); ctx.setTransform(sc, 0, 0, sc, 0, 0); ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, canvas.width, canvas.height); stage = { heads: [], hits: [], scale: sc }; if (labels) labels = [];
+    const name = "Ribbon “" + P.seed + "”", st = "step " + (P.step + 1) + " of " + N_STEPS, big = P.step === Q_.SEARCH || P.step === Q_.RANDOM, nw = T(ctx, name, L.pad, 13, { size: 12, bold: true, color: pal.ink, max: P.narrow ? 130 : 240 });
+    T(ctx, "· " + (big ? "" : "card " + P.rule + ", ") + D.n + " threads" + (big ? "" : P.narrow ? ", " + P.edge : P.edge === "ring" ? " on a ring" : ", open edge"), L.pad + nw + 6, 13, { size: 12, color: pal.muted, max: L.width - 2 * L.pad - nw - 80 });
+    T(ctx, st, L.width - L.pad, 13, { size: 12, color: pal.muted, align: "right" }); return DRAW[P.step](ctx, pal, D, P, L);
+  };
+  canvas.width = L.width * sc; canvas.height = (P.narrow ? 1000 : WIDE_H) * sc; const bottom = go();
+  if (P.narrow) { canvas.height = Math.ceil(clamp(bottom + 9, 200, 1000)) * sc; go(); }        // measured once, then drawn at its own height
+  return { D, ms: performance.now() - t0, bottom };
+}
+
+// ---------------------------------------------------------------------------
+// The words of each step: short name, title, one-sentence caption, full text. Every number comes from the current state.
+// ---------------------------------------------------------------------------
+const scaleWords = P => (P.scale === "12" ? "all 12 notes" : P.scale + " notes") + " of an octave", partsText = o => { const a = partList(o); return a[0].toLowerCase() + ", then " + a[1].toLowerCase() + ", then " + a[2].toLowerCase(); };
+const worst = c => { let k = 0; for (let i = 1; i < 5; i++) if (c[i] > c[k]) k = i; return [k, c[k]]; };
+const oneIn = (v, all) => (!v || v === all ? "" : " (1 in " + (all / v < 10 ? (all / v).toFixed(1).replace(/\.0$/, "") : num(Math.round(all / v))) + ")"), between = q => (pct(q.lo) === pct(q.hi) ? pct(q.lo) : "between " + pct(q.lo) + " and " + pct(q.hi));
+const STEPS = [
+  ["Card", () => "A card with eight boxes decides every cell",
+    (D, P) => "Above thread " + (D.x + 1) + " the cells are " + [2, 1, 0].map(k => shade((D.box >> k) & 1)).join(", ") + "; the card's box for that says " + shade((P.rule >> D.box) & 1) + ".",
+    (D, P) => "A loom weaves a ribbon of " + D.n + " threads, row by row. To set a new cell it looks at three cells of the row before: the one above it and that one's two neighbours. Three cells can be dark or light in eight ways, so the card has eight boxes with an answer in each. The answers are the digits of a binary number, and that number names the card: " + P.rule + "."],
+  ["Weave", () => "The same card makes every row",
+    (D, P) => P.t + " of " + ROWS + " rows are woven, each from the row above it.",
+    (D, P) => "Every row is woven from the row above it with the same card, so the card, the first row and what lies beyond the edge settle the whole ribbon: after the first row nothing is left to chance. " + P.t + " of " + ROWS + " rows are woven here. The two marked rows are shown large, with the boxes that the loom used for them."],
+  ["Turn", (D, P) => (P.turn === 90 ? "On its side, the ribbon is a score" : "Turn the ribbon on its side"),
+    (D, P) => (P.turn === 90 ? "Row " + P.t + " is now moment " + P.t + ", and each thread has a height." : "Turned by " + P.turn + "°. At 90° time runs to the right and each thread has a height."),
+    (D, P) => "WolframTones tips the pattern of its rule on its side and treats it as a musical score. The mill does the same with its ribbon: at 90° time runs from left to right, and a thread becomes a height. Row " + P.t + " of the weaving is then moment " + P.t + " of the piece" + (D.sound.length ? ", and its " + plural(D.sound.length, "dark cell") + (D.sound.length === 1 ? " says" : " say") + " what sounds at that moment." : "; it has no dark cell, so that moment is silent.")],
+  ["Notes", () => "Each height gets a note from a scale",
+    (D, P) => (D.rubs ? "With " + scaleWords(P) + ", notes a semitone apart sound together in " + D.rubs + " of " + ROWS + " rows." : "With " + scaleWords(P) + ", no two notes a semitone apart sound together."),
+    (D, P) => "The mill's music cabinet has one chime for each thread. The lowest is an A, and the others follow a scale with " + scaleWords(P) + ", so " + D.n + " threads span " + D.span + " semitones. The more notes a scale has, the closer they lie: " + (D.rubs ? "here two notes a semitone apart sound together in " + D.rubs + " of " + ROWS + " rows, a rub that many people hear as harsh." : "in this ribbon and scale, two notes a semitone apart, which many people hear as harsh, never sound together.") + " The site's own advice is that too many notes in a scale often make a piece sound bad."],
+  ["Held", (D, P) => (P.join ? "Dark cells side by side in time become one long note" : "Without joining, every cell is struck anew"),
+    (D, P) => (P.join ? plural(D.dark, "dark cell") + (D.dark === 1 ? " becomes " : " become ") + plural(D.notes.length, "note") + (D.longest ? "; the longest lasts " + plural(D.longest, "row") : "") + "." : plural(D.dark, "dark cell") + (D.dark === 1 ? " is" : " are") + " as many short notes; joined, they would be " + num(D.notes.length) + "."),
+    (D, P) => (P.join ? "An unbroken run of dark cells at one height is played as one held note. So " + plural(D.dark, "dark cell") + (D.dark === 1 ? " becomes " : " become ") + plural(D.notes.length, "note") + ", and the pattern makes the rhythm as well as the tune." : "Now every dark cell is a short note of its own, and a long run is the same note struck again and again. Joined, the " + plural(D.dark, "cell") + " would make " + plural(D.notes.length, "note") + ".") + " The site calls this its most straightforward way to make notes and says that it has others."],
+  ["Parts", (D, P) => (P.take ? "Three parts choose in turn, and what is taken is gone" : "Three parts choose, and nobody keeps what they take"),
+    (D, P) => { if (!P.take) return D.S.twice ? plural(D.S.twice, "note") + (D.S.twice === 1 ? " is" : " are") + " played by more than one part, whatever the order." : "Here no note is played twice, but nothing prevents it."; const first = P.order >= "4", a = D.all[P.order][2], b = D.all[first ? 0 : 4][2]; return "The bass gets " + plural(a.notes, "note") + " here; " + (first ? "last" : "first") + " in the list it would get " + b.notes + "."; },
+    (D, P) => (P.take ? "The parts look at the notes in the order of a list, here " + partsText(P.order) + ", and each keeps what it takes from the next, so the first has the best choice on the beats." : "Now every part looks at all the notes as if it were alone, so the order no longer matters, and " + plural(D.S.twice, "note") + (D.S.twice === 1 ? " is" : " are") + " played by more than one part.") + " The lead, whenever it is silent, takes the highest note that starts; the chords take up to three notes that start on a beat, from the lowest up; the bass, whenever it is silent, takes the lowest note that starts on a beat. " + num(D.S.left) + " of " + plural(D.notes.length, "note") + (D.S.left === 1 ? " is" : " are") + " left over. The list is the site's idea, but how its parts pick isn't published, so these ways are the demo's own."],
+  ["Edge", () => "A ring must repeat one day, an open edge needn't",
+    D => (D.loop ? "The ring returns to an old row after " + plural(D.loop.all, "row") : "The ring hasn't returned to an old row after 65,000 rows") + "; the open ribbon " + (D.still[1] < 0 ? "never has to." : (D.two[1].rows[ROWS - 1] ? "holds one chord" : "is silent") + " from row " + (D.still[1] + 1) + " on."),
+    D => "On a ring the two edge threads are neighbours. A ring of " + D.n + " threads has only " + num(2 ** D.n) + " different rows, so one must return, and then everything repeats: " + (D.loop ? "here that happens after " + plural(D.loop.all, "row") + ", or " + lasts(D.loop.all) + " of music" : "here none has returned after 65,000 rows, or " + lasts(65536) + " of music") + ". With an open edge the cloth goes on to both sides, and the ribbon shows only its middle. Of all 256 cards with this first row, " + D.census[0].still + " are stuck at the end of the " + ROWS + " rows on the ring, silent or on one endless chord, and " + D.census[1].still + " with the open edge."],
+  ["Search", () => "Draw many cards, and keep those that pass",
+    (D, P) => { const [k, v] = worst(D.count); return "Of " + num(TRIES) + " random cards, " + num(D.count[5]) + (D.count[5] === 1 ? " passes" : " pass") + (v ? "; most often a ribbon fails because it " + ["stops", "loops", "is too thin", "is too full", "is too random"][k] : "") + "."; },
+    (D, P) => "A larger card looks at five cells instead of three, so it has 32 boxes, and " + num(2 ** 32) + " such cards are possible. The mill draws " + num(TRIES) + " at random and tests each ribbon: it must not stop or loop, 20% to 60% of its cells must be dark, and at least " + P.need + "% of its small figures must return somewhere. " + num(D.count[5]) + (D.count[5] === 1 ? " passes." : " pass.") + " The site searches for rules too, but its tests aren't public: these five are the demo's own."],
+  ["Random", D => { const a = D.count[5], b = D.count2[5]; return b > a ? "Without a strict test for order, random notes pass more often" : b === a ? "Here both sources pass equally often" : b * 5 <= a ? "Ask for order, and random notes hardly ever pass" : "The stricter the test for order, the fewer random notes pass"; },
+    D => "Of " + num(TRIES) + " each, " + num(D.count[5]) + " ribbons from cards pass, and " + (D.count2[5] ? num(D.count2[5]) : "none") + " of random notes.",
+    (D, P) => { const a = D.count[5], b = D.count2[5], c = D.curve[0]; return "Now " + num(TRIES) + " ribbons are filled with random notes and take the same five tests. If no figure has to return, " + num(c[2]) + " of them pass and " + num(c[1]) + " of those from cards, because random notes hardly ever stop or loop. " + (P.need ? "If " + P.need + "% must return, " + num(b) + (b === 1 ? " is" : " are") + " left of the random ones" + oneIn(b, TRIES) + " and " + num(a) + " of those from cards" + oneIn(a, TRIES) + ". " : "") + (!P.need ? "Move the slider to ask for order." : !a && !b ? "Neither source gives anything here: loosen a test, or draw more." : b * 5 <= a ? "So if you want order, first take a source that has it, and only then make the test stricter; the tests count figures, they don't hear which ribbon sounds better." : "This test is too mild to keep the random notes out: ask for more."); }],
+  ["Vary", D => (!D.notes.length ? "A silent ribbon has no notes to keep" : D.kinds[0].mean < 0.5 ? "One changed cell already changes most of the notes" : "One changed cell keeps most of the notes here, on average"),
+    D => (!D.notes.length ? "This ribbon has no notes, so a change can only add some." : "One changed cell keeps " + pct(D.kinds[0].mean) + " of the notes on average, one changed box " + pct(D.kinds[2].mean) + ", a new first row " + pct(D.kinds[4].mean) + "."),
+    (D, P) => "The site offers five pictures of variations, with larger and larger changes to the first row and the rule. " + (!D.notes.length ? "This ribbon is silent, so there is nothing to compare: change the card or a cell of the first row. " : "Here every cell and every box is changed in turn and the notes are compared: one changed cell keeps " + between(D.kinds[0]) + " of the " + plural(D.notes.length, "note") + ", one changed box of the card " + between(D.kinds[2]) + ". ") + "A small change in the numbers can be a large one in the music, so measure how far a variation is before you call it small."],
+];
+
+// ---------------------------------------------------------------------------
+// Sound and playback: only when the reader presses Play. Playing changes nothing in the address. Without sound the same
+// line runs over the picture in silence.
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+const SR = 22050, MASTER = 0.5, PLAY = "▶ Play", STOP = "■ Stop";
+const volume = () => MASTER * Math.pow(state.vol / 100, 1.5);
+let actx = null, playing = null, current = null, playKey = "";
+// Four simple sounds: sine waves at these multiples of the note, each with its loudness; then attack, fading time and level. A held note fades to a third and stays there.
+const VOICES = [{ f: [[1, 1], [2, 0.3], [3, 0.16], [4, 0.05]], up: 0.012, fade: 1.1, level: 0.3 }, { f: [[1, 1], [2, 0.42], [3, 0.1]], up: 0.02, fade: 0.8, level: 0.17 }, { f: [[1, 1], [2, 0.6], [3, 0.3], [4, 0.1]], up: 0.006, fade: 0.7, level: 0.42 }, { f: [[1, 1], [2, 0.24], [3.01, 0.09]], up: 0.003, fade: 0.45, level: 0.2 }];
+const SINE = Float32Array.from({ length: 4097 }, (_, i) => Math.sin(2 * Math.PI * i / 4096));
+function planOf(D, P) {                  // the notes that the current step plays: [note, voice]; null where there are none yet
+  const s = P.step; if (s < Q_.NOTES) return null;
+  if (s === Q_.NOTES) return notesOf(D.rows, D.n, false).map(q => [q, 3]);
+  if (s === Q_.HELD) return D.shown.map(q => [q, 3]);
+  const rows = s === Q_.SEARCH ? D.one.rows : s === Q_.RANDOM ? D.pair[P.hear === "card" ? 0 : 1].rows : s === Q_.VARY ? D.now.C.rows : D.rows, notes = s <= Q_.EDGE ? D.notes : notesOf(rows, D.n, true), S = s <= Q_.EDGE ? D.S : share(notes, P.order, true), out = [];
+  S.parts.forEach((p, k) => p.forEach(i => out.push([notes[i], k]))); return out;
+}
+function soundOf(plan, scale) {          // the whole piece as samples, no louder than a fixed peak
+  const total = Math.round((ROWS * ROW_S + 0.4) * SR), out = new Float32Array(total);
+  for (const [q, v] of plan) {
+    const V = VOICES[v], hz = 440 * Math.pow(2, (pitchOf(q.x, scale) - (v === BASS ? 12 : 0) - 69) / 12), a = Math.round(q.t * ROW_S * SR), n = Math.round((q.d * ROW_S + 0.05) * SR), rel = Math.round(0.07 * SR), up = V.up * SR, level = V.level * Math.pow(220 / hz, 0.3), k = Math.exp(-1 / (V.fade * SR));
+    for (const [m, loud] of V.f) { if (hz * m > 9000) continue; let ph = 0, env = 0.7; const dp = hz * m / SR * 4096; for (let i = 0; i < n && a + i < total; i++) { out[a + i] += level * loud * (0.3 + env) * Math.min(1, i / up, (n - i) / rel) * SINE[ph | 0]; env *= k; ph += dp; if (ph >= 4096) ph -= 4096; } }
+  }
+  let top = 0; for (const x of out) top = Math.max(top, Math.abs(x)); if (top > 0.9) for (let i = 0; i < total; i++) out[i] *= 0.9 / top;
+  return out;
+}
+function stopPlaying() {
+  if (!playing) return;
+  const me = playing; playing = null; cancelAnimationFrame(me.raf); try { me.src.stop(); me.out.disconnect(); } catch (e) { /* no sound was running */ }
+  $("over").hidden = true; $("play").textContent = PLAY; $("play").setAttribute("aria-pressed", "false");
+}
+function light(row) {                    // the picture over the picture: a line where the music is, and a frame around every note that sounds
+  const over = $("over"), ctx = over.getContext("2d"), pal = palette(), sc = stage.scale;
+  if (over.width !== view.width || over.height !== view.height) { over.width = view.width; over.height = view.height; }
+  over.style.left = view.offsetLeft + view.clientLeft + "px"; over.style.top = view.offsetTop + view.clientTop + "px"; over.style.width = view.clientWidth + "px"; over.style.height = view.clientHeight + "px";
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, over.width, over.height); ctx.setTransform(sc, 0, 0, sc, 0, 0);
+  for (const g of stage.heads) {
+    const x = g.X + Math.min(ROWS, row) * g.cw; seg(ctx, x, g.Y - 3, x, g.Y + g.h + 3, "#ffffff", 4.5); seg(ctx, x, g.Y - 3, x, g.Y + g.h + 3, "#b3261e", 2);
+    for (const [q] of playing.plan) if (row >= q.t && row < q.t + q.d) { const r = barAt(g, q); box(ctx, r[0] - 1, r[1] - 1, r[2] + 2, r[3] + 2, null, "#ffffff", 4); box(ctx, r[0] - 1, r[1] - 1, r[2] + 2, r[3] + 2, null, "#b3261e", 2); }
+  }
+}
+function startPlaying(from) {
+  stopPlaying(); const plan = current && current.plan; if (!plan) return;
+  const start = from ? clamp(from, 0, ROWS - 1) * ROW_S : 0, len = ROWS * ROW_S, me = playing = { plan, raf: 0, src: null, out: null, clock: "own", t0: 0, row: start / ROW_S, theme: themeName() }, own = () => performance.now() / 1000; let lastAudio = -1, stuck = own();
+  try {                                  // with sound, the audio clock leads; without it, the page's own clock does
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) throw new Error("no audio");
+    actx = actx || new AC(); if (actx.state === "suspended") actx.resume();
+    const data = soundOf(plan, Number(state.scale)), buf = actx.createBuffer(1, data.length, SR); buf.getChannelData(0).set(data);
+    me.src = actx.createBufferSource(); me.src.buffer = buf; me.out = actx.createGain(); me.out.gain.value = volume(); me.src.connect(me.out); me.out.connect(actx.destination); me.t0 = actx.currentTime + 0.06; me.src.start(me.t0, start); me.clock = "audio";
+  } catch (e) { me.t0 = own(); }
+  $("play").textContent = STOP; $("play").setAttribute("aria-pressed", "true"); $("over").hidden = false;
+  const tick = () => {
+    if (playing !== me) return;
+    if (themeName() !== me.theme) { update(); return; }        // asking for the theme in every frame can swallow the browser's own "change" event
+    if (me.clock === "audio") { const now = actx.currentTime; if (now !== lastAudio) { lastAudio = now; stuck = own(); } else if (own() - stuck > 0.6) { me.t0 = own() - Math.max(0, now - me.t0); me.clock = "own"; } }   // an audio clock that stands still: the page's clock takes over
+    const run = Math.max(0, (me.clock === "audio" ? actx.currentTime : own()) - me.t0) + start; if (run >= len + 0.25) { stopPlaying(); return; }
+    me.row = run / ROW_S; light(me.row); me.raf = requestAnimationFrame(tick);
+  };
+  tick();
+}
+
+// ---------------------------------------------------------------------------
+// Side panel: legend and inside
+// ---------------------------------------------------------------------------
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function legendItem(draw_, text) {
+  const li = el("li"), c = el("canvas"), pal = palette(); c.width = 56; c.height = 40; c.style.width = "28px"; c.style.height = "20px"; c.style.flex = "none";
+  const ctx = c.getContext("2d"); ctx.scale(2, 2); draw_(ctx, pal); li.append(c, el("span", text)); return li;
+}
+const digits = (row, n) => { let s = ""; for (let x = 0; x < n; x++) s += bit(row, x); return s; };
+const some = (a, most) => (a.length > most ? a.slice(0, most).join(", ") + " and " + num(a.length - most) + " more" : a.join(", "));
+function renderSide(D) {
+  const box_ = $("side"), s = D.s, P = state, n = D.n; box_.textContent = ""; box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend"), add = (fn, text) => lg.append(legendItem(fn, text)), p = t => box_.append(el("p", t)), frame = (get, w) => (c, q) => box(c, 4, 3, 18, 14, null, get(q), w || 2.5, 2);
+  if (s !== Q_.PARTS) { add((c, q) => cell(c, q, 6, 3, 14, 1), s < Q_.NOTES ? "Dark cell" : s <= Q_.HELD ? "Dark cell: a sound" : "Dark cell: a part may play it"); add((c, q) => cell(c, q, 6, 3, 14, 0), s < Q_.NOTES ? "Light cell" : "Light cell: silence"); }
+  if (s <= Q_.WEAVE) { add((c, q) => cell(c, q, 7, 4, 11, 1, true), "Cell beyond the edge" + (P.edge === "ring" ? ", the same as the thread at the other end" : ", not part of the ribbon")); add(frame(q => q.warn), "The marked cell, the three above it, and their box"); }
+  if (s === Q_.TURN) add(frame(q => q.warn), "The marked row");
+  if (s === Q_.NOTES) { add((c, q) => disc(c, 14, 10, 4, q.warn), "Note of the scale, tied to its height"); add((c, q) => box(c, 7, 7, 14, 6, q.warn), "Rub: two notes a semitone apart"); }
+  if (s === Q_.HELD) add((c, q) => swatch(q, "n", 22)(c, 3, 10), "One note, as long as its run of cells");
+  if (s === Q_.PARTS) { PART_NAMES.forEach((name, k) => add((c, q) => swatch(q, k, 22)(c, 3, 10), name)); add((c, q) => swatch(q, -1, 22)(c, 3, 10), "Left over: nobody plays it"); if (!P.take) add(frame(q => q.warn), "Played by more than one part"); }
+  if (s >= Q_.EDGE) add(frame(q => q.accent), s === Q_.EDGE ? "The chosen edge, which plays" : "The chosen ribbon, which plays");
+  if (s === Q_.EDGE) add((c, q) => { seg(c, 14, 3, 14, 13, q.warn, 2.5); disc(c, 14, 14, 3, q.warn); }, "First row that returns, and its first time");
+  if (s === Q_.SEARCH) { add(frame(q => q.sum[5], 2), "Passes all five tests"); add((c, q) => { c.globalAlpha = 0.42; box(c, 4, 3, 18, 14, q.cloth); box(c, 8, 6, 5, 8, q.yarn); }, "Pale: fails a test"); }
+  if (s === Q_.RANDOM) { add((c, q) => { seg(c, 2, 10, 26, 10, q.text[2], 2.5); box(c, 11, 7, 6, 6, q.text[2]); }, "Ribbons from cards"); add((c, q) => { seg(c, 2, 10, 26, 10, q.text[0], 2.5, [5, 3]); disc(c, 14, 10, 3.2, q.bg, q.text[0], 2); }, "Ribbons of random notes"); }
+  if (s === Q_.VARY) { add((c, q) => box(c, 6, 4, 14, 12, q.fresh), "Dark only in the variation"); add((c, q) => { box(c, 5, 3, 16, 14, q.cloth); box(c, 7, 5, 12, 10, null, q.rest, 1.2); }, "Dark only in the piece"); add((c, q) => disc(c, 14, 10, 3, q.frame), "One change"); add((c, q) => disc(c, 14, 10, 4, null, q.accent, 1.5), "The change in the picture above"); add((c, q) => seg(c, 14, 2, 14, 18, q.warn, 3), "Mean of the row"); }
+  box_.append(lg);
+  if (current && current.plan) p("While it plays, a red line shows the moment, and the notes that sound are framed in red. " + (s >= Q_.EDGE ? "The parts and their order are those of step 6. " : "") + "Click in the ribbon to jump.");
+  if (s === Q_.SEARCH || s === Q_.RANDOM) p("A figure is a square of 4 rows by 4 threads in which a note starts. It returns if the same square is found at a second place, higher, lower, earlier or later. A ribbon stops if its last 8 rows are all alike, and loops if they are a copy of 8 rows before. The first test that fails is counted.");
+  if (s === Q_.VARY) p("A note is kept if the variation has a note that starts at the same moment and the same height; notes that come in addition aren't counted. “Choice” picks another change of the same size, and “Make it the piece” goes on from it.");
+  if (s === Q_.EDGE) p("Red dots and lines belong to the ring. The lower chart uses the first row that the seed gives for each number of threads. An arrow means more than 65,000 rows.");
+  if (!P.inside) return;
+  box_.append(el("h3", "Inside"));
+  if (s === Q_.CARD) { p("Card " + P.rule + " in binary: " + P.rule.toString(2).padStart(8, "0") + ". The first digit belongs to dark, dark, dark."); p("Row 1: " + digits(D.rows[0], n)); p("Row 2: " + digits(D.rows[1], n)); p("Box used for each thread, as the sum of 4, 2 and 1 for dark cells: " + Array.from({ length: n }, (_, x) => boxAt(D.C, 0, x)).join(", ") + "."); }
+  if (s === Q_.WEAVE) { p("Dark cells in each row so far: " + D.rows.slice(0, P.t).map(ones).join(", ") + "."); p("Row " + D.t + ": " + digits(D.rows[D.t - 1], n)); p("Row " + (D.t + 1) + ": " + digits(D.rows[D.t], n)); }
+  if (s === Q_.TURN) p("Heights that sound in rows " + P.t + " to " + Math.min(ROWS, P.t + 5) + ": " + D.rows.slice(P.t - 1, P.t + 5).map(r => { const a = []; for (let x = 0; x < n; x++) if (bit(r, x)) a.push(x + 1); return a.join(" ") || "none"; }).join("; ") + ".");
+  if (s === Q_.NOTES) p("Heights and their notes: " + Array.from({ length: n }, (_, x) => { const m = pitchOf(x, D.scale); return (x + 1) + " = " + nameOf(m) + (Math.floor(m / 12) - 1) + " (" + Math.round(440 * 2 ** ((m - 69) / 12)) + " Hz)"; }).join(", ") + ".");
+  if (s === Q_.HELD) { p("Mean length: " + (D.shown.length ? (D.dark / D.shown.length).toFixed(2) : "0") + " rows. At " + ROW_S + " s for a row the ribbon lasts " + (ROWS * ROW_S).toFixed(1) + " s."); p("First notes as height, first row, length: " + some(D.shown.map(q => (q.x + 1) + "/" + (q.t + 1) + "/" + q.d), 24) + "."); }
+  if (s === Q_.PARTS) { ORDERS[P.order].forEach(k => { const A = D.all[P.order][k], a = D.S.parts[k].map(i => D.notes[i]); p(PART_NAMES[k] + ": " + plural(A.notes, "note") + ", " + A.beats + " on a beat, mean height " + A.height.toFixed(1) + ". Heights in order: " + (some(a.map(q => q.x + 1), 20) || "none") + "."); }); p("Dark cells that are played: " + num(D.notes.reduce((t, q, i) => t + (D.S.who[i].length ? q.d : 0), 0)) + " of " + num(D.dark) + ". A beat has " + BEAT + " rows."); }
+  if (s === Q_.EDGE) { p("Threads, rows before the loop, length of the loop: " + D.loops.map(q => q.m + ": " + (q.loop ? num(q.loop.before) + " + " + num(q.loop.len) : "more than 65,000")).join("; ") + "."); p("All 256 cards, this first row, " + ROWS + " rows. Ring: " + D.census[0].still + " stuck at the end, " + D.census[0].loops + " others in a loop. Open: " + D.census[1].still + " and " + D.census[1].loops + "."); }
+  if (s === Q_.SEARCH) { p("By first failed test: " + REASONS.map((r, k) => r + " " + num(D.count[k])).join(", ") + "."); const good = D.cards.map((q, i) => (verdict(q.m, P.need / 100) === 5 ? i + 1 : 0)).filter(Boolean); p("Ribbons that pass: " + (some(good, 20) || "none") + "."); p("Ribbon " + (D.k + 1) + ": " + (D.one.m.dark * 100).toFixed(1) + "% dark, " + (D.one.m.fig * 100).toFixed(1) + "% of the figures return."); }
+  if (s === Q_.RANDOM) { const t = el("div", null, "scroll"); t.tabIndex = 0; for (const [v, a, b] of D.curve) t.append(el("p", "At least " + v + "%: " + num(a) + " from cards, " + num(b) + " of random notes.")); box_.append(t); p("Share of dark cells in the random ribbon shown: drawn as " + pct(D.pair[1].p) + ", found " + pct(D.pair[1].m.dark) + "."); }
+  if (s === Q_.VARY) { const c = D.now.change, list = (v, m) => { const a = []; for (let i = 0; i < m; i++) if ((v >> i) & 1) a.push(i); return a; }; p("This variation: " + (D.k === 4 ? "first row " + digits(c[0], n) : D.k < 2 ? "thread " + list(c[0], n).map(v => v + 1).join(" and ") + " flipped in the first row" : "card " + (P.rule ^ c[1]) + " instead of " + P.rule) + ". It keeps " + (D.now.v * 100).toFixed(1) + "% of the notes."); D.kinds.slice(0, 3).filter((q, k) => k !== 1).forEach(q => p(q.name + ", every way: " + q.v.map(v => Math.round(v * 100) + "%").join(", ") + ".")); }
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+const toStep = (v, k) => { const [lo, hi, st] = NUMS[k]; return clamp(Math.round(v / st) * st, lo, hi); };
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1)); state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || ""); state.lo = 0; state.hi = N_STEPS - 1;       // an optional range such as steps=3-5, numbered from 1
+  if (m) { const a = clamp(parseInt(m[1], 10), 1, N_STEPS), b = clamp(parseInt(m[2], 10), 1, N_STEPS); state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1; }
+  const st = parseInt(q.get("step"), 10); state.step = clamp((Number.isFinite(st) ? st : 1) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1"; state.more = state.embed && q.get("more") === "1"; state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  for (const k in NUMS) { const v = parseFloat(q.get(k)); state[k] = Number.isFinite(v) ? toStep(v, k) : DEFAULTS[k]; }
+  for (const k in CHOICES) state[k] = CHOICES[k].includes(q.get(k)) ? q.get(k) : DEFAULTS[k];
+  for (const k of FLAGS) state[k] = q.get(k) === "1" ? true : q.get(k) === "0" ? false : DEFAULTS[k];
+  state.flip &= allDark(state.n);
+}
+function stateParams(full) {             // only what differs from the defaults goes into the address, after the seed and the step
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1 });
+  for (const k of [...Object.keys(NUMS), ...Object.keys(CHOICES)]) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]);
+  for (const k of FLAGS) if (state[k] !== DEFAULTS[k]) q.set(k, state[k] ? 1 : 0);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) { if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1)); if (state.embed) q.set("embed", 1); if (state.embed && state.more) q.set("more", 1); }
+  return q.toString();
+}
+function writeHash() { history.replaceState(null, "", "#" + stateParams(false)); $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true); }   // the link: the same state, without embed, steps and more
+function buildStepButtons() { STEPS.forEach(([short], i) => { const b = el("button", (i + 1) + ". " + short); b.type = "button"; b.dataset.step = i; b.addEventListener("click", () => { state.step = i; update(); }); $("steps").append(b); }); }
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence caption, Play and
+// the step's one or two key controls; everything else moves behind "More". The elements are moved, not copied.
+// ---------------------------------------------------------------------------
+const KEYS = [["rule", "col"], ["t", "col"], ["turn", "t"], ["scale", "rule"], ["join", "rule"], ["order", "take"], ["edge", "n"], ["pick", "need"], ["need", "hear"], ["vari", "alt"]];      // the controls that matter most at each step
+const range = (a, b) => i => i >= a && i <= b, USES = { rule: i => i !== Q_.SEARCH && i !== Q_.RANDOM, edge: i => i !== Q_.SEARCH && i !== Q_.RANDOM, vol: range(3, 9), col: range(0, 1), t: range(1, 2), turn: range(2, 2), scale: range(3, 9), join: range(4, 4), order: range(5, 9), take: range(5, 5), pick: range(7, 7), need: range(7, 8), hear: range(8, 8), vari: range(9, 9), alt: range(9, 9), adopt: range(9, 9) };
+const holder = id => $(id).closest("label, .ctl"), LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; }, stage_ = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  [...$("steps").children].forEach((b, i) => { b.textContent = ""; b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm", " " + STEPS[i][0])); b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0]; });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step"); $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step"); $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement, nav = mk_("div", "cnav"), key = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more = mk_("div", "cmore"), moreBtn = mk_("button", "morebtn");
+  key.id = "ckey"; cap_.id = "ccap"; more.id = "more"; cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true"); explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next")); key.append($("play")); oldNav.remove(); moreBtn.type = "button"; moreBtn.id = "moreBtn"; moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), full = $("openFull"); source.innerHTML = 'WolframTones<span class="nm">, How It Works</span>'; credit.textContent = ""; credit.append("After ", source, " · ", full); foot.append(moreBtn, credit);
+  const left = mk_("div"), right = mk_("div"); left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls); right.append($("side")); more.append(left, right); stage_.after(nav, cap_, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav; moreBtn.addEventListener("click", () => { state.more = !state.more; update(); }); window.addEventListener("resize", fitNav);
+}
+function fitNav() {                      // as many step names as fit on one row: all of them, only the current one, or none
+  const nav = LAY.nav, over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 5.5;
+  nav.classList.remove("tight", "tighter"); if (over()) nav.classList.add("tight"); if (over()) nav.classList.add("tighter");
+}
+function syncLayout(D) {
+  if (!state.embed) return;
+  const cap_ = $("ccap"), q = STEPS[state.step]; cap_.textContent = ""; cap_.append(el("strong", (state.step + 1) + ". " + q[1](D, state) + "."), " " + q[2](D, state));
+  view.parentElement.style.background = palette().bg; $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more)); b.title = state.more ? "" : "The full explanation, the volume, the legend, the seed and every setting"; fitNav();
+  if (LAY.placed === state.step) return; LAY.placed = state.step;      // controls move only when the step changes, never while one is being dragged
+  const keys = KEYS[state.step].map(holder); for (const node of keys) LAY.key.append(node); for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryFor = "";
+function drawGallery() {
+  const key = [state.seed, state.rule, state.n, state.edge, themeName()].join("|"); if (key === galleryFor) return; galleryFor = key; const fresh = [];
+  for (let k = 1; k <= 8; k++) {
+    const name = state.seed.slice(0, 37) + "-" + k, C = weave(state.rule, seededRow(name, state.n), state.n, state.edge), notes = notesOf(C.rows, state.n, true).length, b = el("button"), cv = el("canvas"); b.type = "button"; cv.width = ROWS * 8; cv.height = state.n * 10; cloth(cv.getContext("2d"), palette(), C.rows, state.n, 0, 0, 8, 10, { plain: true });
+    b.setAttribute("aria-label", "Open the ribbon of seed " + name + ": " + plural(notes, "note")); b.append(cv, el("span", "“" + name + "” · " + plural(notes, "note"))); b.addEventListener("click", () => { setSeed(name); window.scrollTo({ top: 0, behavior: "smooth" }); }); fresh.push(b);
+  }
+  $("gallery").replaceChildren(...fresh);
+}
+const isNarrow = () => view.parentElement.clientWidth < 520;      // a narrow page gets a narrow picture at full text size
+function describe(D) {                   // the picture in words
+  const P = state, on = D.n + " threads";
+  return [
+    () => "A first row of " + on + ", the second row under it, and a card of eight boxes with the number " + P.rule,
+    () => "A ribbon of " + on + " with " + P.t + " rows woven, the last two rows large, and how often each box of the card was used",
+    () => "The ribbon turned by " + P.turn + " degrees, with row " + P.t + " marked; below it that row as woven and as a column of heights",
+    () => "A piano keyboard tied by lines to the " + D.n + " heights of the ribbon, which has " + plural(D.dark, "dark cell") + ", and the notes of one octave with the scale marked",
+    () => "The ribbon as " + plural(D.dark, "dark cell") + ", below it as " + plural(D.shown.length, "note") + ", and a chart of their lengths",
+    () => "The ribbon's notes shared among " + partList(P.order).join(", ").toLowerCase() + ": " + D.all[P.order].map((a, k) => PART_NAMES[k].toLowerCase() + " " + a.notes).join(", ") + ", left over " + D.S.left + "; below it bars for all six orders",
+    () => "Two ribbons from the same card and first row, on a ring and with an open edge, and a chart of the rows until a ring returns for 8 to 20 threads",
+    () => "Twenty-five small ribbons, each with the test that it fails or a tick; ribbon " + (D.k + 1) + " is shown large; a bar for all " + num(TRIES) + ", of which " + D.count[5] + " pass",
+    () => "Two ribbons, one from a card and one of random notes, above a chart of how many of " + num(TRIES) + " pass as the test gets stricter; at " + P.need + " percent " + D.count[5] + " and " + D.count2[5],
+    () => "The ribbon with its changed cells marked, five small variations that keep " + D.chosen.map(q => pct(q.v)).join(", ") + " of the notes, and a chart with a dot for each change",
+  ][D.s]();
+}
+function update() {
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;      // "" follows the system (Auto) and writes no theme to the address
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow(); document.body.classList.toggle("narrow", state.narrow);
+  // Another picture: the old sound stops, and nothing starts by itself. "More", "Show the inside" and the volume let it play on.
+  const key = [stateParams(false).replace(/&?(more|inside|vol)=[^&]*/g, ""), themeName(), state.narrow, window.devicePixelRatio >= 1.5].join("|"); if (key !== playKey) stopPlaying(); playKey = key;
+  const { D, ms, bottom } = draw(view, state), s = state.step, q = STEPS[s], title_ = q[1](D, state); current = { D, plan: playing ? playing.plan : planOf(D, state) }; if (playing && playing.out) playing.out.gain.value = volume();
+  renderSide(D);
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + N_STEPS + ": " + title_; $("stepText").textContent = q[3](D, state);
+  view.setAttribute("aria-label", describe(D) + ". Step " + (s + 1) + ": " + title_); view.style.cursor = stage.hits.length ? "pointer" : "";
+  [...$("steps").children].forEach((b, i) => { b.setAttribute("aria-pressed", String(i === s)); b.hidden = i < state.lo || i > state.hi; });
+  $("prev").disabled = s <= state.lo; $("next").disabled = s >= state.hi; $("play").hidden = !current.plan; $("play").disabled = !!current.plan && !current.plan.length;
+  for (const id in USES) holder(id).hidden = state.embed && ![...STEPS.keys()].some(i => i >= state.lo && i <= state.hi && USES[id](i));   // an embedded range of steps shows only its own settings
+  if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  $("col").max = state.n; const shown = { col: D.x + 1, pick: s === Q_.SEARCH ? D.k + 1 : state.pick || 1 }, outs = { turn: state.turn + "°", need: state.need + "%", vol: state.vol + "%", pick: s === Q_.SEARCH || state.pick ? String(shown.pick) : "auto" };
+  for (const k in NUMS) if (k !== "flip") { $(k).value = shown[k] || state[k]; $(k + "Out").textContent = outs[k] || shown[k] || state[k]; }
+  for (const k in CHOICES) $(k).value = state[k]; for (const k of FLAGS) $(k).checked = state[k];
+  $("budget").textContent = "Ribbon “" + state.seed + "” · " + (D.cards ? num(TRIES) + " random cards, " + num(D.count[5]) + " pass" : "card " + state.rule + " · " + plural(D.dark, "dark cell") + " · " + plural(D.notes.length, "note")); $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout(D); writeHash(); clearTimeout(galleryTimer); if (!state.embed) galleryTimer = setTimeout(drawGallery, 200);
+  window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: ++renderCount, bottom, ms };
+}
+function setSeed(text) { state.seed = text; state.flip = 0; state.pick = 0; update(); }
+function bind() {
+  const go = d => { state.step = clamp(state.step + d, state.lo, state.hi); update(); };
+  $("prev").addEventListener("click", () => go(-1)); $("next").addEventListener("click", () => go(1));
+  $("reroll").addEventListener("click", () => {        // a new seed name: only this choice isn't seeded
+    const words = ["amber", "birch", "cobalt", "dune", "ember", "fjord", "garnet", "harbor", "indigo", "juniper", "kelp", "lumen", "maple", "nectar", "onyx", "pebble", "quartz", "raven", "sable", "tundra"], r = crypto.getRandomValues(new Uint32Array(2)); setSeed(words[r[0] % words.length] + "-" + (r[1] % 1000));
+  });
+  $("seed").addEventListener("change", e => { setSeed(e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  for (const k in NUMS) if (k !== "flip") $(k).addEventListener("input", e => { state[k] = toStep(parseFloat(e.target.value), k); if (k === "n") { state.flip = 0; state.pick = 0; } update(); });
+  for (const k in CHOICES) $(k).addEventListener("change", e => { state[k] = e.target.value; update(); });
+  for (const k of FLAGS) $(k).addEventListener("change", e => { state[k] = e.target.checked; update(); });
+  $("adopt").addEventListener("click", () => { const q = derive({ ...state, step: Q_.VARY }), [cells, boxes] = q.now.change; if (q.k === 4) state.flip = cells ^ seededRow(state.seed, state.n); else state.flip ^= cells; state.rule ^= boxes; state.alt = state.alt % NUMS.alt[1] + 1; update(); });       // and the next choice, or the same change would lead straight back
+  $("play").addEventListener("click", () => { if (playing) stopPlaying(); else startPlaying(); });
+  view.addEventListener("click", e => {
+    const r = view.getBoundingClientRect(), f = view.width / stage.scale / r.width, x = (e.clientX - r.left) * f, y = (e.clientY - r.top) * f, g = playing && stage.heads.find(q => x >= q.X && x <= q.X + q.w && y >= q.Y && y <= q.Y + q.h); if (g) { startPlaying((x - g.X) / g.cw); return; }
+    const h = stage.hits.find(q => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h); if (!h) return;
+    if (h.box != null) state.rule ^= 1 << h.box; if (h.cell != null) { state.flip ^= 1 << h.cell; state.col = h.cell + 1; } if (h.thread != null) state.col = h.thread + 1; if (h.pick) state.pick = h.pick; if (h.vari) state.vari = h.vari; update();
+  });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stopPlaying(); }); window.addEventListener("pagehide", () => stopPlaying());      // a hidden page falls silent
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; } catch { $("copy").textContent = "Copy the address bar"; } setTimeout(() => { $("copy").textContent = "Copy link to this ribbon"; }, 1500); });
+  document.addEventListener("keydown", e => { if (e.target.closest("input, textarea, select") || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); }); darkQuery.addEventListener("change", update);
+  if (window.parent !== window && "ResizeObserver" in window) {        // embedded: tell the parent page how tall we are, so it can size the frame without scroll bars
+    let last = 0; new ResizeObserver(() => { if (!state.embed) return; const height = Math.ceil(document.body.getBoundingClientRect().height); if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); } }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
