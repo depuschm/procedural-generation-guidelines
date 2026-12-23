@@ -105,6 +105,14 @@ When every piece is drawn alone, nothing watches over the level as a whole ([`PL
 
 </div>
 
+That demo plans the ratings of one level. The next one shows what happens when the player fails: a new level after each slip rewards a lucky draw, and the same level rewards practice ([Super Meat Boy Forever](../../examples/super-meat-boy-forever/README.md)).
+
+<div class="demo" data-demo="the-same-path-again" data-step="6" data-steps="4-7" markdown>
+
+[Interactive demo: the same path again, steps 4 to 7](../../demos/the-same-path-again.html#step=6&steps=4-7)
+
+</div>
+
 A level of one screen may be too small for pieces. For [TowerFall](../../examples/towerfall/README.md)'s last tower, Thorson drew whole layouts by hand, left some areas open for the game to fill, and let it mirror the result ([Thorson, November 2014](https://towerfall.tumblr.com/post/102467865299/procedural-level-mutation), [`PLAT-23`](#PLAT-23)). The one big chest follows a stricter rule than the small ones ([`PLAT-24`](#PLAT-24)). The demo makes arenas in this way, in a greenhouse with layouts, objects and fill methods of its own. Its last steps show who reaches each place first, and compare arenas from one layout with arenas joined from pieces, at four level sizes:
 
 <div class="demo" data-demo="one-shell-arenas" data-step="10" data-steps="7-10" markdown>

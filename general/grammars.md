@@ -119,6 +119,14 @@ The demo shows [`GRAM-15`](#GRAM-15) with a mole that digs a garden: it gets stu
 
 </div>
 
+The mole's program goes back to the top of its list after every rule. PuzzleScript does it differently: it uses each rule until it finds nothing new, and only then takes the next one. The order matters there too, as the same two rules show in two gardens.
+
+<div class="demo" data-demo="a-turn-in-slow-motion" data-step="5" data-steps="4-5" markdown>
+
+[Interactive demo: a turn in slow motion, steps 4 to 5](../demos/a-turn-in-slow-motion.html#step=5&steps=4-5)
+
+</div>
+
 The demo shows [`GRAM-16`](#GRAM-16) with a hero's name that is saved on a pile. A story inside the story puts its own name on top, and when it ends, the first one is back.
 
 <div class="demo" data-demo="a-story-inside-a-story" data-step="5" data-steps="3-6" markdown>

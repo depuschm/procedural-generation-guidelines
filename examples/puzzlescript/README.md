@@ -69,6 +69,14 @@ On the left stands the pattern to look for, here two neighbouring cells. The arr
 
 Boris the Brave calls steps 5 to 7 "an incredible insight": motion is a state that rules can match, and not a change that they would have to express ([PuzzleScript Rules](https://www.boristhebrave.com/2024/06/10/puzzlescript-rules/)). Lavelle says something close, that the movement system "is what gives it its real power" ([About](https://www.puzzlescript.net/Documentation/about.html)). What stays hard are counting, diagonals and movements over many turns ([Rules](https://www.puzzlescript.net/Documentation/rules.html)).
 
+The demo slows one key press down until every part of a turn can be seen. The garden, its rules and the arrows are the demo's own.
+
+<div class="demo" data-demo="a-turn-in-slow-motion" data-step="3" data-steps="1-7" markdown>
+
+[Interactive demo: a turn in slow motion, steps 1 to 7](../../demos/a-turn-in-slow-motion.html#step=3&steps=1-7)
+
+</div>
+
 ### Chance, seeds and undo
 
 | Word | What is drawn | Source |
@@ -81,6 +89,12 @@ All three draw from one generator, which gets its seed when the level is loaded 
 
 Undo puts back the board, but not the state of the generator. If you undo a move and make it again, a random rule can therefore end differently, and the same goes for a restart (this page's reading of `DoUndo` and `DoRestart` in [engine.js](https://github.com/increpare/PuzzleScript/blob/8abf7da0ba8a5d183751933387fb23f2be890999/src/js/engine.js)). Replays still work, because undo and restart are recorded as inputs of their own and use up the same numbers again ([makegif.js](https://github.com/increpare/PuzzleScript/blob/8abf7da0ba8a5d183751933387fb23f2be890999/src/js/makegif.js), [testingFrameWork.js](https://github.com/increpare/PuzzleScript/blob/8abf7da0ba8a5d183751933387fb23f2be890999/src/tests/resources/testingFrameWork.js)). The repository holds 530 such sessions as tests (this page's count). Each is played again, and the final board must be the same ([testdata.js](https://github.com/increpare/PuzzleScript/blob/8abf7da0ba8a5d183751933387fb23f2be890999/src/tests/resources/testdata.js), [DEVELOPMENT.md](https://github.com/increpare/PuzzleScript/blob/8abf7da0ba8a5d183751933387fb23f2be890999/DEVELOPMENT.md)).
 
+<div class="demo" data-demo="a-turn-in-slow-motion" data-step="8" data-steps="8-8" markdown>
+
+[Interactive demo: a turn in slow motion, step 8](../../demos/a-turn-in-slow-motion.html#step=8&steps=8-8)
+
+</div>
+
 The engine has one generator of its own, for sound effects. A game stores a sound as a single number. Its last digit picks one of ten kinds, such as an explosion or a jump, and all but its last two digits seed the draw of the sound's settings ([sfxr.js, `generateFromSeed`](https://github.com/increpare/PuzzleScript/blob/8abf7da0ba8a5d183751933387fb23f2be890999/src/js/sfxr.js), [Sounds](https://www.puzzlescript.net/Documentation/sounds.html)). Buttons in the editor draw new numbers for the author to try. For music, which the engine lacks, Lavelle has mused about the same idea ([Frequently Asked Questions](https://www.puzzlescript.net/Documentation/faq.html)).
 
 ### Generators written in the language itself
@@ -91,6 +105,12 @@ A few people used the rules to build levels, not only to play them (Developer: t
 - In April 2018 the user 8BitLlama showed a random world. Random points stand 8 tiles apart, and the tiles between them get heights graded from one point to the next. Nothing guards against places that can't be reached, but the player can dig through rock ([Procedural Generation](https://groups.google.com/g/puzzlescript/c/W_pqjFg8V0M)).
 
 The posts themselves don't show the rules. This page's own sketch of a maze needs one: `random [ Room | Rock | Rock ] -> [ Room | Door | Room ]`, between `startloop` and `endloop`, on a board of rock with one room. Each round opens one random wall. MarkovJunior has the same idea as a [`one` node](../markovjunior/README.md#what-each-kind-of-node-does-in-one-turn). But step 6 sets a limit here. A loop makes at most 201 rounds in a turn, which is enough for a maze of 14 × 14 rooms and not for 15 × 15 (this page's reading and calculation from [engine.js, `applyRules`](https://github.com/increpare/PuzzleScript/blob/8abf7da0ba8a5d183751933387fb23f2be890999/src/js/engine.js); not run in the engine). A larger one has to go on in further turns, with `again`.
+
+<div class="demo" data-demo="a-turn-in-slow-motion" data-step="9" data-steps="9-9" markdown>
+
+[Interactive demo: a turn in slow motion, step 9](../../demos/a-turn-in-slow-motion.html#step=9&steps=9-9)
+
+</div>
 
 ### How a program plays any of these games
 

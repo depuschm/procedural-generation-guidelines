@@ -76,6 +76,14 @@ Two more demos show learning from players with tracks, arenas and rules of their
 
 </div>
 
+A program can also copy a player without learning anything. It writes down what the player did in each moment, looks for the moments most like the present one, and plays on from there, as Killer Instinct does ([Neal and Hayles, GDC 2016](https://www.youtube.com/watch?v=9yydYjQ1GLg)). The demo shows what the bonus for the next row, the running figures and newer recordings do ([`BHV-49`](#BHV-49)).
+
+<div class="demo" data-demo="a-copy-that-looks-things-up" data-step="5" data-steps="3-10" markdown>
+
+[Interactive demo: a copy that looks things up, steps 3 to 10](../../demos/a-copy-that-looks-things-up.html#step=5&steps=3-10)
+
+</div>
+
 **Planned during play.** In F.E.A.R., engineers implemented goals and actions, designers assigned a set of each to every type of character, and during play a planner searched for actions whose effects satisfy the most relevant goal ([Orkin, 2004](https://cdn.aaai.org/Workshops/2004/WS-04-04/WS04-04-006.pdf)). Characters with the same goals and different actions then behave differently: a rat, which has no means of attacking, fails to find a plan for the goal of killing an enemy and falls back to patrolling ([Orkin, 2006](https://pages.cs.wisc.edu/~dyer/cs540/handouts/gdc2006_orkin_jeff_fear.pdf)). The demo below plans in the same way with a garden, keepers, facts and actions of its own: change the cost of one action to change the plan, or step on to see three kinds of keeper share the same goals.
 
 <div class="demo" data-demo="goal-planner" data-step="4" data-steps="1-9" markdown>

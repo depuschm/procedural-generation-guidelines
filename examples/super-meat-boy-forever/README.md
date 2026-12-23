@@ -104,10 +104,18 @@ The editor that players got in 2024 is the team's own, with a new setting for th
 
 The finished game leaves less to chance than its first version did. Refenes told points 1 to 3 in October 2017 ([GamingBolt, 2017](https://gamingbolt.com/super-meat-boy-forever-interview-a-meaty-return)):
 
-1. At first the chunks were placed completely at random, and a death made a new level. Players went on "until you got lucky enough to get to the end" ([GamingBolt, 2017](https://gamingbolt.com/super-meat-boy-forever-interview-a-meaty-return)).
+1. At first the chunks were placed completely at random, and a death made a new level. That was "way more of a challenge to the player than I wanted to present", and players went on "until you got lucky enough to get to the end" ([GamingBolt, 2017](https://gamingbolt.com/super-meat-boy-forever-interview-a-meaty-return)).
 2. The levels then stayed the same after a death, and chunks were chosen by their difficulty, to follow what Refenes calls a cadence: "start the player out slow, ramp them up a bit, bring them back down, and then finish with a bang" ([GamingBolt, 2017](https://gamingbolt.com/super-meat-boy-forever-interview-a-meaty-return)).
 3. Beating a level was to raise its rank and make a harder version of it. For light levels four such steps were planned. Refenes thought then that a par time "wouldn't really work" on generated levels ([GamingBolt, 2017](https://gamingbolt.com/super-meat-boy-forever-interview-a-meaty-return)).
 4. The interview of 2021 no longer mentions the cadence or the ranks. It says only that chunks are sorted by difficulty, and the par is back, as the sum of the chunks' pars ([GamingBolt, 2021](https://gamingbolt.com/super-meat-boy-forever-interview-controls-levels-story-and-more)). In the finished game an S rank means a level without a death ([Podgorski, 2022](https://thegemsbok.com/art-reviews-and-articles/super-meat-boy-forever-analysis/)).
+
+The demo counts what the change does, with hens that cross a stream. If every slip brings a new path, more than half of the wins come on the easiest quarter of all paths. If the path stays, practice brings the win. The pieces, the rule for practice and all counts are the demo's own.
+
+<div class="demo" data-demo="the-same-path-again" data-step="4" data-steps="1-10" markdown>
+
+[Interactive demo: the same path again, steps 1 to 10](../../demos/the-same-path-again.html#step=4&steps=1-10)
+
+</div>
 
 Refenes had a plain reason for not generating the ground and the saws. Without some control over the difficulty, the game would feel unfair, and levels need thoughtful design. "We aren't randomly placing saws or calculating jumps", and what the player gets are "Meat Boy flash cards" ([PC Games Insider, 2017](https://www.pcgamesinsider.biz/indie-interview/66238/we-wanted-it-to-have-two-buttons-and-still-feel-and-play-like-super-meat-boy/)).
 
