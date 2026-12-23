@@ -105,6 +105,14 @@ The repair also reaches old saves, because it sits in the core of the generator.
 
 Most of these faults have one thing in common, by this page's reading: the same place was worked out twice, and the results differed. Twice can mean on two computers, before and after loading, or in two versions of the game.
 
+The demo below lets two children dig in the same sand dune, each on their own computer, and tries such faults one by one. The way of sharing is the demo's own, because the studio doesn't tell its method. It also shows a fault of another kind: a chunk that isn't drawn again after a dig in its neighbour. All numbers agree then, only the picture is old, and loading mends it. That would fit the note of July 2025, that loading again usually helps ([July 2025](https://steamcommunity.com/games/361420/announcements/detail/518594755730342021)), but the studio doesn't name the cause.
+
+<div class="demo" data-demo="two-people-one-dune" data-step="6" data-steps="2-9" markdown>
+
+[Interactive demo: Two people, one dune, steps 2 to 9](../../demos/two-people-one-dune.html#step=6&steps=2-9)
+
+</div>
+
 ### The knobs that players get
 
 Since July 2023 a new save can be a Custom Game. Each planet then has settings for gravity, wind and seed. Each biome, cave layers included, has a weight, and a frequency each for POIs, decorators, puzzles, resources and snail shells. A whole set of settings gets a number that friends can type in ([Custom Games, 2023](https://steamcommunity.com/games/361420/announcements/detail/3685682069234949597)).
