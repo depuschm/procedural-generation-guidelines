@@ -122,6 +122,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "star-ruler-2": "lucide/sun-dim",
     "obstacle-tower": "lucide/key-square",
     "baba-is-yall": "lucide/grip",
     "procthor": "lucide/sofa",

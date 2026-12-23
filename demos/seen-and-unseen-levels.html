@@ -145,6 +145,7 @@
   .ckey input[type="number"] { font-size: .84rem; padding: 3px 8px; }
   .side .legend + p { margin-top: 10px; }
   .embed.narrow .ckey label { min-height: 31px; }
+  .embed.narrow .ccap { min-height: 4.35em; }
   .embed.narrow .ckey { gap: 4px 22px; min-height: 72px; align-content: flex-start; }
   @media (max-width: 560px) { .embed .steps { gap: 3px; } .embed .steps button, .embed .cnav .btn, .embed .cnav.tight .steps button { min-width: 30px; padding: 3px 4px; } .cnav { gap: 3px; } }
   .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
@@ -1338,7 +1339,7 @@ const label_ = D => [
 ][state.step]();
 
 // Every change goes through update(): the controls at once, then the trainings in slices, then the picture.
-let turn = 0;
+let turn = 0, busy = true, reportHeight = () => {};      // busy: no finished picture yet, so an embed doesn't report its height
 function update() {
   // Colour theme: "" follows the system (Auto) and writes no theme to the address.
   if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
@@ -1364,6 +1365,7 @@ function update() {
   writeHash();
   clearTimeout(galleryTimer);
   // The trainings: a first long slice, then short ones with a progress bar. A newer change stops an older one.
+  busy = true;
   const me = ++turn, list = jobsOf(state).filter(j => !lab.done.has(j.key)), all = list.length;
   let i = 0, spent = 0, limit = 140;
   const work = () => {
@@ -1371,7 +1373,7 @@ function update() {
     const t0 = performance.now();
     while (i < all && performance.now() - t0 < limit) runJob(lab, list[i++]);
     spent += performance.now() - t0; limit = 60;
-    if (i < all) { drawProgress(view, state, i, all); setTimeout(work, 0); return; }
+    if (i < all) { drawProgress(view, state, i, all); syncLayout("The ferries are still training."); setTimeout(work, 0); return; }
     finish(lab, spent, all);
   };
   work();
@@ -1388,6 +1390,7 @@ function finish(lab, spent, trained) {
   $("budget").textContent = "Seed “" + state.seed + "” · training set of " + big(SIZES[state.size]) + " · sees " + SIGHTS[state.sight].name + " · " + big(MOVES[state.moves]) + " moves";
   $("summary").textContent = (trained ? "trained " + trained + (trained === 1 ? " ferry" : " ferries") + " in " + Math.round(spent) + " ms, " : "") + "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
   syncLayout(STEPS[s][3](D));
+  busy = false; reportHeight();
   if (!state.embed) galleryTimer = setTimeout(drawGallery, 300);
   window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount };      // only finished pictures count as rendered
 }
@@ -1427,11 +1430,12 @@ function bind() {
   // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
   if (window.parent !== window && "ResizeObserver" in window) {
     let last = 0;
-    new ResizeObserver(() => {
-      if (!state.embed) return;
+    reportHeight = () => {
+      if (!state.embed || busy) return;
       const height = Math.ceil(document.body.getBoundingClientRect().height);
       if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
-    }).observe(document.body);
+    };
+    new ResizeObserver(reportHeight).observe(document.body);
   }
 }
 
