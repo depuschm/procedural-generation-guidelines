@@ -65,6 +65,14 @@ The steps follow one call that Burrows gives as an example: `stargen -D4 -s42 -n
 - `7` The Earth is no exception. Without averaging, the copy of the Earth went 14.5, 13.1, 15.3, 11.6, 17.5, 7.0, 22.9 and −9.2 °C, and on from there. With it, the copy settled after two rounds (this page's rebuild of [enviro.c, `calculate_surface_temp`](https://github.com/zakski/accrete-starform-stargen/blob/f029fbf06bbedb6dbedbaee43c3686a8a1d3745d/originals/burrows/src/main/c/enviro.c)).
 - `7` The best worlds suffer most. If the loop just stops after 26 rounds without averaging, the planets that pass the test for being like the Earth drop from 92 to 4 (this page's rebuild of [stargen.c, `check_planet`](https://github.com/zakski/accrete-starform-stargen/blob/f029fbf06bbedb6dbedbaee43c3686a8a1d3745d/originals/burrows/src/main/c/stargen.c)).
 
+The demo shows why keeping part of the old value helps. Its climate is much simpler than StarGen's, and its worlds and counts are its own, so its numbers can't be compared with those above.
+
+<div class="demo" data-demo="a-climate-that-swings" data-step="5" data-steps="3-10" markdown>
+
+[Interactive demo: a climate that won't sit still, steps 3 to 10](../../demos/a-climate-that-swings.html#step=5&steps=3-10)
+
+</div>
+
 **How rare is a good world?** In the test run of more than half a million systems, 10,000 for each of the 51 stars, StarGen counted 71,118 planets with breathable air and 10,914 like the Earth. A system with three breathable planets of the type terrestrial took a million more ([Extreme Planets from StarGen](https://eldacur.com/~brons/NerdCorner/StarGen/Extremes.html)). Burrows has never seen a habitable planet around a star below about 0.63 solar masses, because the cloud of such a star seldom makes large enough planets close enough in ([Run StarGen](https://fast-times.eldacur.com/StarGen/RunStarGen.html)).
 
 **What happens when the cloud changes.** Dole chose the numbers of the cloud to get systems like ours, and Isaacman and Sagan tried others. Twice the mass already led to "a near-catastrophic accumulation of gas by the large planets". With ten times the mass, the planets together could outweigh the cloud that they came from. When the dust moved on more stretched orbits, a typical run left 6 planets, on rounder ones 15. The mass of the nuclei made no difference ([Isaacman and Sagan, 1976](https://ntrs.nasa.gov/citations/19770006045)).
