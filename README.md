@@ -127,6 +127,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [Enter the Gungeon](examples/enter-the-gungeon/README.md) | Hand-made flows of rooms, varied by rules and laid out loops first |
 |  | [Nuclear Throne](examples/nuclear-throne/README.md) | Small levels dug by walkers that turn, split and die, with a few numbers per area and chests dropped where a walker turns back or stops |
 |  | [Dead Cells](examples/dead-cells/README.md) | A hand-made island and a hand-made graph for each biome, filled with hand-made rooms that fit, then enemies from a budget |
+|  | [A Robot Named Fight: a Metroidvania from an item order](examples/a-robot-named-fight/README.md) | The order of the abilities is drawn first, then the map is built around it as a loop of areas whose paths start with a lock for the newest ability, filled with hand-made rooms whose parts adapt, from the public source code |
 |  | [Slay the Spire](examples/slay-the-spire/README.md) | Act maps from six walks up a grid, room types from a shuffled list, and shared seeds |
 |  | [FTL: Faster Than Light](examples/ftl/README.md) | Sectors of beacons, text events dealt out by quotas from data files, and a rebel fleet that sweeps across each map |
 |  | [Rogue Legacy](examples/rogue-legacy/README.md) | A castle grown door by door from hand-made rooms for every heir, and heirs with random classes, spells and traits |
@@ -252,6 +253,7 @@ How real games generate their content, step by step. Grouped by genre, as in the
 |  | [Star Control II](examples/star-control-ii/README.md) | The planets, moons and surfaces of 502 hand-placed stars, generated again on every visit from each star's position on the map and each world's position in its orbit, from the 3DO code that fans keep as The Ur-Quan Masters |
 | Action games | [Ape Out](examples/ape-out/README.md) | A simulated jazz drummer that picks patterns by intensity and similarity from a pool a neural network generated |
 |  | [Ballblazer](examples/ballblazer/README.md) | Theme music improvised while the game plays by riffology, which strings together riffs that musicians wrote |
+|  | [Audiosurf: tracks from the player's own music](examples/audiosurf/README.md) | Race tracks built from any song: loudness becomes slope and speed, spikes become coloured blocks, tuned by ear, with tags for the songs that come out flat |
 |  | [Overgrowth](examples/overgrowth/README.md) | Characters animated from a few key poses, blended, fitted to speed, corrected by IK and balance, and active ragdolls weighted bone by bone, from open-source code |
 | Platform and adventure games | [Canabalt](examples/canabalt/README.md) | An endless city built one building at a time, with each gap, width and climb sized from the runner's current speed |
 |  | [Cloudberry Kingdom](examples/cloudberry-kingdom/README.md) | Fast platformer levels built block by block by a depth-first search that keeps a block only if a player AI can still reach it, with thousands of parameters behind one difficulty rating |
