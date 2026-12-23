@@ -72,6 +72,7 @@ What came before and after, as far as sources say, with what each one changed in
 | Game | Year | Descends from | What it changed in generation | Evidence | Source |
 | --- | --- | --- | --- | --- | --- |
 | Horizon Zero Dawn | 2017 | — | The first of this family: hand-made plants and rocks placed around the player during play, from density maps that artists describe with networks of logic | Developer | [van Muijden, speaker notes](https://www.slideshare.net/slideshow/gpubased-procedural-placement-in-horizon-zero-dawn/72897079) |
+| [Astroneer](../astroneer/README.md) | 2019 | Horizon Zero Dawn (influence) | The idea of artists' graphs that give a probability for each object, carried from a map to three dimensions: each voxel of a planet gets its ground and its objects from one graph | Developer | [Game Developer, 2018](https://www.gamedeveloper.com/design/devs-weigh-in-on-the-best-ways-to-use-but-not-abuse-procedural-generation) |
 | Horizon Forbidden West | 2022 | Horizon Zero Dawn (sequel) | A higher density of assets. A placement system still places most of the plants, often in batches of hundreds, and a new way of texturing draws them; no source found describes changes to the logic itself | Developer | [McLaren, Adventures with Deferred Texturing](https://media.gdcvault.com/GDC+2022/Speaker+Slides/AdventuresWithDeferred_McLaren_James.pdf) |
 
 <!-- /lineage:horizon-zero-dawn -->

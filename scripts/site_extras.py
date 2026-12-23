@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "astroneer": "lucide/earth-lock",
     "crab-champions": "lucide/shell",
     "7-days-to-die": "lucide/grid-2x2-plus",
     "procgen-arcana": "lucide/wand",
