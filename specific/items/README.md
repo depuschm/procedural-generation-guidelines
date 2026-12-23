@@ -171,6 +171,7 @@ The chance of each rarity can also follow the player's progress rather than the 
 | [Traveller](../../examples/traveller/README.md) | Nearly every value is the sum of two dice plus an earlier result, so that middle values are common and each step of a modifier counts | [Traveller SRD, World Creation](https://www.traveller-srd.com/core-rules/world-creation/) |
 | [Musical dice games](../../examples/musical-dice-games/README.md) | The sum of two dice picks from a list of eleven, so the middle entries come up up to six times as often as the ends (Analysis) | [Lorrain, 2003](http://jim.afim-asso.org/jim2003/articles/lorrain.pdf) |
 | [VCMI](../../examples/vcmi/README.md) | Piles of treasure filled up to a value drawn from the zone's ranges, by rarity and with limits for each zone; the guard and the distance to other piles follow from the value (source code, December 2026) | [TreasurePlacer.cpp](https://github.com/vcmi/vcmi/blob/4b7dbb07b1ea0e3f15a01b4eefe5dba7cee00f6b/lib/rmg/modificators/TreasurePlacer.cpp) |
+| [Heat Signature](../../examples/heat-signature/README.md) | Every item is a list of trait names without numbers, and the game knows what each trait does to a weapon, a grenade or a teleporter (Developer) | [Francis, GDC 2018](https://www.youtube.com/watch?v=r4-O_7wSyAQ) |
 
 ## Tutorials and further reading
 

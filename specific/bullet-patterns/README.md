@@ -103,6 +103,14 @@ The demo shows what [`BUL-14`](#BUL-14) does to a garden sprinkler that is desig
 - `6` `BUL-12` **Make every bullet readable: draw enemy bullets above everything else, with strong contrast, and give patterns that run at the same time different bullets.** Boghog's guide advises a bright core with a dark edge, over backgrounds in middle tones. Molinari names Touhou as the example for patterns that can be told apart. A generator that combines patterns has to choose their looks as well. ([Boghog's guide](https://shmups.wiki/library/Boghog's_bullet_hell_shmup_101), [Molinari, 2010](https://www.gamedeveloper.com/design/the-anatomy-of-a-shmup))
 - `5` `BUL-16` **To move a group as one, let an invisible leader fly the path, and place every member relative to it.** The shape then holds through any turn, and a new path is written once. Danmokou's tutorial builds an arrow of bullets this way. The wiki of gdxAI, a library for behaviour in games, recommends an invisible leader for groups of characters too: no member has to take over when another one dies. ([Danmokou, Tutorial 8](https://dmk.bagoum.com/docs/articles/t08.html), [gdxAI wiki, Formation Motion](https://github.com/libgdx/gdx-ai/wiki/Formation-Motion))
 
+The demo shows what [`BUL-9`](#BUL-9) makes possible and why [`BUL-11`](#BUL-11) is needed. Two small orders give another picture in another order, a small box of them gives 150 patterns of which many look alike, and each order multiplies the drops until the lawn is full.
+
+<div class="demo" data-demo="a-drop-that-hands-on-its-orders" data-step="3" data-steps="2-5" markdown>
+
+[Interactive demo: a drop that hands on its orders, steps 2 to 5](../../demos/a-drop-that-hands-on-its-orders.html#step=3&steps=2-5)
+
+</div>
+
 The demo shows [`BUL-16`](#BUL-16) with an arrow of paper cranes: first every crane turns by itself, then an unseen leader takes the whole arrow round the bend.
 
 <div class="demo" data-demo="cranes-that-keep-their-shape" data-step="7" data-steps="6-8" markdown>

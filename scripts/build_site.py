@@ -122,6 +122,8 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "heat-signature": "lucide/scan-eye",
+    "skiddy": "lucide/snowflake",
     "metadrive": "lucide/car",
     "blaseball": "lucide/nut",
     "ropossum": "lucide/scissors",
