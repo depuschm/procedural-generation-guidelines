@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "everspace": "lucide/satellite-dish",
     "spyder": "lucide/bug",
     "star-of-providence": "lucide/moon-star",
     "carrion": "lucide/lasso",
