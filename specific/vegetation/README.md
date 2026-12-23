@@ -71,6 +71,14 @@ Placement can also be baked offline and cleared afterwards. In Ghost Recon Wildl
 
 </div>
 
+Plants can also hide what matters for play. In [Pacific Drive](../../examples/pacific-drive/README.md) bushes that a car can drive through must not cover the rocks and trees that stop it. The next demo compares ways to check this from the eye of somebody who comes down a hill.
+
+<div class="demo" data-demo="what-the-bushes-hide" data-step="6" data-steps="5-10" markdown>
+
+[Interactive demo: what the bushes hide, steps 5 to 10](../../demos/what-the-bushes-hide.html#step=6&steps=5-10)
+
+</div>
+
 Far Cry 5's biome tool gives each species a viability, a score for every spot made from curves over fields such as occlusion, slope and altitude. Where plants crowd each other, the higher priority wins, then the higher viability. The size of a tree comes from its viability or from its distance to the edge of the forest, and later species read the masks that earlier ones leave ([Carrier, GDC 2018](https://media.gdcvault.com/gdc2018/presentations/ProceduralWorldGeneration.pdf)). The demo below shows these steps with land and plants of its own.
 
 <div class="demo" data-demo="forest-viability" data-step="6" data-steps="5-8" markdown>
