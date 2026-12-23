@@ -47,7 +47,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-2422 sources.
+2424 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -791,6 +791,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Rune Skovbo Johansen, LayerProcGen: Planning at Scale](https://runevision.github.io/LayerProcGen/md_PlanningAtScale.html) | [general/density-functions](general/density-functions.md) | 2026-12-22 |
 | 7 | [Rune Skovbo Johansen, Locomotion System and thesis Automated Semi-Procedural Animation for Character Locomotion (2009)](https://runevision.com/tech/locomotion/) | [specific/animation](specific/animation/README.md) | 2026-11-29 |
 | 7 | [Ryan and Mateas, Simulating Character Knowledge Phenomena in Talk of the Town (Game AI Pro 3, chapter 37, 2017)](https://www.gameaipro.com/GameAIPro3/GameAIPro3_Chapter37_Simulating_Character_Knowledge_Phenomena_in_Talk_of_the_Town.pdf) | [examples/bad-news](examples/bad-news/README.md), [general/simulation](general/simulation.md), [general/taxonomy](general/taxonomy.md), [specific/characters](specific/characters/README.md) | 2026-12-08 |
+| 7 | [Ryan, Mateas and Wardrip-Fruin, A Lightweight Videogame Dialogue Manager (DiGRA/FDG, 2016)](https://dl.digra.org/index.php/dl/article/view/798) | [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-23 |
 | 7 | [Samuel R. Buss, Introduction to Inverse Kinematics with Jacobian Transpose, Pseudoinverse and Damped Least Squares methods (2009)](https://mathweb.ucsd.edu/~sbuss/ResearchWeb/ikmethods/iksurvey.pdf) | [general/showcase](general/showcase.md), [specific/animation](specific/animation/README.md) | 2026-12-08 |
 | 7 | [Schuller, How did Rogue Generate its Random Dungeons? (How to Make an RPG)](https://howtomakeanrpg.com/r/a/rogue-dungeon-generation.html) | [examples/angband](examples/angband/README.md), [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 7 | [Scott Turner, Here Dragons Abound (blog)](https://heredragonsabound.blogspot.com/) | [general/showcase](general/showcase.md) | 2026-12-21 |
@@ -1113,6 +1114,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Batterystaple, Revenant's Rise: 30XX 1.1 Patch Notes (Steam, 14 December 2023)](https://steamcommunity.com/games/1029210/announcements/detail/7602703156611754468) | [examples/30xx](examples/30xx/README.md) | 2026-12-22 |
 | 6 | [Batterystaple, The year is... 30XX! (Steam, 13 February 2020)](https://steamcommunity.com/games/322110/announcements/detail/3944527533128957684) | [examples/30xx](examples/30xx/README.md) | 2026-12-22 |
 | 6 | [Battle for Wesnoth, attack.cpp (GitHub)](https://github.com/wesnoth/wesnoth/blob/de1a76fbda1d9df8b3aed05abb1c7a55eedc7df1/src/ai/default/attack.cpp) | [specific/behaviour](specific/behaviour/README.md) | 2026-12-23 |
+| 6 | [Bavarian et al., Efficient Training of Language Models to Fill in the Middle (arXiv, 2022)](https://arxiv.org/abs/2207.14255) | [general/machine-learning](general/machine-learning.md) | 2026-12-23 |
 | 6 | [Bay 12 Games, Dwarf Fortress Development](https://www.bay12games.com/dwarves/dev.html) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
 | 6 | [Bay 12 Games, Dwarf Fortress development log, 2015](https://www.bay12games.com/dwarves/dev_2015.html) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-04 |
 | 6 | [Bayer, Broguelike Dungeon Creation, Part 1 (2020)](https://anderoonies.github.io/2020/03/17/brogue-generation.html) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
@@ -1130,7 +1132,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [BLCMods Wiki, Understanding Borderlands Weight and Probability Values](https://github.com/BLCM/BLCMods/wiki/Understanding-Borderlands-Weight-and-Probability-Values) | [examples/borderlands](examples/borderlands/README.md), [specific/items](specific/items/README.md) | 2026-11-30 |
 | 6 | [Blender 5.3 Manual, Geometry Nodes: Introduction](https://docs.blender.org/manual/en/latest/modeling/geometry_nodes/introduction.html) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
 | 6 | [Blender 5.3 Manual, Modifiers: Introduction](https://docs.blender.org/manual/en/latest/modeling/modifiers/introduction.html) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
-| 6 | [Blind, Rift Wizard - The Ultimate Wizard Simulator with Dylan White (2021, interview)](https://www.youtube.com/watch?v=xsmbVWflwpw) | [examples/rift-wizard](examples/rift-wizard/README.md), [examples/rogue](examples/rogue/README.md), [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-22 |
+| 6 | [Blind, Rift Wizard - The Ultimate Wizard Simulator with Dylan White (2021, interview)](https://www.youtube.com/watch?v=xsmbVWflwpw) | [examples/rift-wizard](examples/rift-wizard/README.md), [examples/rogue](examples/rogue/README.md), [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md), [specific/dungeons](specific/dungeons/README.md), [specific/game-design](specific/game-design/README.md) | 2026-12-22 |
 | 6 | [Blizzard Support, Hearthstone Shop (card pack drop rates)](https://us.support.blizzard.com/en/help/article/32545) | [specific/items](specific/items/README.md) | 2026-11-29 |
 | 6 | [Blobfish, Brotato 1.0 Release (Steam, 23 June 2023)](https://steamcommunity.com/games/1942280/announcements/detail/3681177834684479742) | [examples/brotato](examples/brotato/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
 | 6 | [Blobfish, Brotato Demo Update 0.1.0 (Steam, 13 June 2022)](https://steamcommunity.com/games/1942280/announcements/detail/3339995921110357998) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
@@ -6039,7 +6041,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [White, Patch One (Rift Wizard 2, 2025)](https://steamcommunity.com/games/2058570/announcements/detail/547856738465873938) | [examples/rift-wizard](examples/rift-wizard/README.md) | 2026-12-22 |
 | 4 | [White, Rift Wizard 2 (announcement, 2023)](https://steamcommunity.com/games/1271280/announcements/detail/3717216145558322850) | [examples/rift-wizard](examples/rift-wizard/README.md) | 2026-12-22 |
 | 4 | [White, Roadmap Update 6 (2021)](https://steamcommunity.com/games/1271280/announcements/detail/3029206676575673601) | [examples/rift-wizard](examples/rift-wizard/README.md) | 2026-12-22 |
-| 4 | [White, Roadmap Update 7 (2021)](https://steamcommunity.com/games/1271280/announcements/detail/2971794942820506652) | [examples/rift-wizard](examples/rift-wizard/README.md) | 2026-12-22 |
+| 4 | [White, Roadmap Update 7 (2021)](https://steamcommunity.com/games/1271280/announcements/detail/2971794942820506652) | [examples/rift-wizard](examples/rift-wizard/README.md), [specific/game-design](specific/game-design/README.md) | 2026-12-22 |
 | 4 | [White, Spring Cleaning Patch (2022)](https://steamcommunity.com/games/1271280/announcements/detail/5122290496064881788) | [examples/rift-wizard](examples/rift-wizard/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-22 |
 | 4 | [Whoa Constrictor, Bad Seeds List (Steam forum, 2016)](https://steamcommunity.com/app/319250/discussions/0/371918937259816542/) | [examples/magicmaker](examples/magicmaker/README.md) | 2026-12-22 |
 | 4 | [Whoa Constrictor, Getting stuck on levels (Steam forum, 2014)](https://steamcommunity.com/app/319250/discussions/0/616189742653596294/) | [examples/magicmaker](examples/magicmaker/README.md) | 2026-12-22 |

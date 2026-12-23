@@ -108,6 +108,14 @@ A solver can also guarantee the goal: an answer set program generates the level 
 
 </div>
 
+**A map around an item order.** Where abilities open the way, the order of the abilities can come first and the map after it. [A Robot Named Fight](../../examples/a-robot-named-fight/README.md) draws the order, sees what each new ability opens that nothing before it did, and puts just that kind of obstacle at the start of the next paths ([LayoutGenerator.cs](https://github.com/BartMartner/OpenARNF/blob/91cf2b01c0c5143cac9f343f859447473d201843/Assets/Scripts/LayoutGeneration/LayoutGenerator.cs)). So the newest ability has a use at once, and the way to the goal asks for the last one. In step 9 of the demo a walker with nothing in the bag tries to finish 200 such maps, and 200 with looser rules for the obstacles.
+
+<div class="demo" data-demo="map-from-an-item-order" data-step="9" data-steps="6-10" markdown>
+
+[Interactive demo: a map built around an item order, steps 6 to 10](../../demos/map-from-an-item-order.html#step=9&steps=6-10)
+
+</div>
+
 **How large a level should be.** Rooms or tiles say little about how long a level takes. For [Invisible, Inc.](../../examples/invisible-inc/README.md) Klei measured the time to the first goal, the second and the exit, made its largest levels smaller, and then sized the other levels from those ([Lantz, GDC 2015](https://www.youtube.com/watch?v=-8ZkIKPIDdY)). See [`DUNG-38`](#DUNG-38). In the demo, a level with 6.7 times as many blocks takes a walk only about 3.5 times as long.
 
 <div class="demo" data-demo="museum-at-night" data-step="10" data-steps="9-10" markdown>
