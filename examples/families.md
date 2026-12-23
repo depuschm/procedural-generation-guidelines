@@ -55,6 +55,11 @@ flowchart LR
     g_star_control_ii["Star Control II<br/>1992"]
     g_the_ur_quan_masters["The Ur-Quan Masters<br/>2002"]
   end
+  subgraph f_evolved_virtual_creatures ["Evolved Virtual Creatures's family"]
+    g_evolved_virtual_creatures["Evolved Virtual Creatures<br/>1994"]
+    g_evolution["Evolution<br/>2016"]
+    g_lit_creature_forge["LIT Creature Forge<br/>2026"]
+  end
   subgraph f_x_com ["UFO: Enemy Unknown (X-COM: UFO Defense)'s family"]
     g_ufo_enemy_unknown["UFO: Enemy Unknown (X-COM: UFO Defense)<br/>1994"]
     g_openxcom["OpenXcom<br/>2010"]
@@ -207,6 +212,7 @@ flowchart LR
   g_dungeonmaker -->|influence| g_cogmind
   g_left_4_dead -->|influence| g_vermintide
   g_civilization_v -->|sequel| g_civilization_vi
+  g_evolved_virtual_creatures -->|influence| g_evolution
   g_minecraft -->|influence| g_vintage_story
   g_xcom_enemy_unknown -->|sequel| g_xcom_2
   g_spelunky -->|influence| g_dead_cells
@@ -240,8 +246,9 @@ flowchart LR
   g_path_of_exile -->|sequel| g_path_of_exile_2
   g_borderlands_3 -->|sequel| g_borderlands_4
   g_civilization_vi -->|sequel| g_civilization_vii
+  g_evolved_virtual_creatures -->|based on| g_lit_creature_forge
   classDef page stroke-width:3px
-  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_oolite,g_elite_dangerous,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_minecraft,g_deep_rock_galactic,g_left_4_dead,g_left_4_dead_2,g_ultima_online,g_star_wars_galaxies,g_path_of_exile,g_shadow_of_mordor,g_rogue_legacy,g_watch_dogs_legion,g_into_the_breach,g_darkest_dungeon,g_wildermyth,g_balatro,g_vampire_survivors,g_brotato,g_hades,g_risk_of_rain_2,g_openttd,g_cube_world,g_veloren,g_cataclysm_dda,g_civilization,g_freeciv,g_luanti,g_vintage_story,g_oasis,g_obsidian,g_shattered_pixel_dungeon,g_age_of_empires_ii,g_0_ad,g_openxcom,g_unciv,g_tales_of_maj_eyal,g_rift_wizard,g_star_control_ii,g_worm_run,g_pioneer,g_barotrauma,g_facade,g_versu page
+  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_oolite,g_elite_dangerous,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_minecraft,g_deep_rock_galactic,g_left_4_dead,g_left_4_dead_2,g_ultima_online,g_star_wars_galaxies,g_path_of_exile,g_shadow_of_mordor,g_rogue_legacy,g_watch_dogs_legion,g_into_the_breach,g_darkest_dungeon,g_wildermyth,g_balatro,g_vampire_survivors,g_brotato,g_hades,g_risk_of_rain_2,g_openttd,g_cube_world,g_veloren,g_cataclysm_dda,g_civilization,g_freeciv,g_luanti,g_vintage_story,g_oasis,g_obsidian,g_shattered_pixel_dungeon,g_age_of_empires_ii,g_0_ad,g_openxcom,g_unciv,g_tales_of_maj_eyal,g_rift_wizard,g_star_control_ii,g_worm_run,g_pioneer,g_barotrauma,g_facade,g_versu,g_evolved_virtual_creatures,g_evolution page
 ```
 
 <!-- /lineage-tree -->
@@ -256,6 +263,7 @@ flowchart LR
 | Elite's family | 6 | 1984 to 2014 | [Elite's family](elite/README.md#elites-family) |
 | Civilization's family | 9 | 1991 to 2025 | [Family](civilization/README.md#family) |
 | Star Control II's family | 2 | 1992 to 2002 | [Family](star-control-ii/README.md#family) |
+| Evolved Virtual Creatures's family | 3 | 1994 to 2026 | [Family](evolved-virtual-creatures/README.md#family) |
 | UFO: Enemy Unknown (X-COM: UFO Defense)'s family | 5 | 1994 to 2016 | [Family](openxcom/README.md#family) |
 | Transport Tycoon Deluxe's family | 2 | 1995 to 2004 | [Family](openttd/README.md#family) |
 | Diablo's family | 8 | 1996 to 2025 | [Diablo's family](diablo/README.md#diablos-family) |

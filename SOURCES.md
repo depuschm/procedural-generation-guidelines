@@ -47,7 +47,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-2476 sources.
+2481 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -139,7 +139,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Kalogerakis, Chaudhuri, Koller and Koltun, A Probabilistic Model for Component-Based Shape Synthesis (SIGGRAPH 2012, authors' copy)](https://kalo-ai.github.io/papers/ShapeSynthesis/ShapeSynthesis.pdf) | [specific/meshes](specific/meshes/README.md) | 2026-12-13 |
 | 8 | [Kapoulkine, Large Voxel Landscapes on Mobile (SIGGRAPH 2020)](https://zeux.io/data/siggraph2020.pdf) | [examples/roblox-terrain](examples/roblox-terrain/README.md), [specific/meshes](specific/meshes/README.md), [specific/terrain](specific/terrain/README.md), [specific/textures](specific/textures/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-12-22 |
 | 8 | [Karl Sims, Artificial Evolution for Computer Graphics (SIGGRAPH 1991)](https://www.karlsims.com/papers/SimsSiggraph91.pdf) | [general/search-based](general/search-based.md), [general/showcase](general/showcase.md), [specific/textures](specific/textures/README.md) | 2026-12-11 |
-| 8 | [Karl Sims, Evolving Virtual Creatures (SIGGRAPH 1994)](https://www.karlsims.com/papers/siggraph94.pdf) | [examples/evolution](examples/evolution/README.md), [general/showcase](general/showcase.md), [specific/animation](specific/animation/README.md), [specific/meshes](specific/meshes/README.md) | 2026-12-19 |
+| 8 | [Karl Sims, Evolving Virtual Creatures (SIGGRAPH 1994)](https://www.karlsims.com/papers/siggraph94.pdf) | [examples/evolution](examples/evolution/README.md), [examples/evolved-virtual-creatures](examples/evolved-virtual-creatures/README.md), [general/search-based](general/search-based.md), [general/showcase](general/showcase.md), [specific/animation](specific/animation/README.md), [specific/meshes](specific/meshes/README.md) | 2026-12-19 |
 | 8 | [Karth and Smith, WaveFunctionCollapse is Constraint Solving in the Wild](https://dl.acm.org/doi/pdf/10.1145/3102071.3110566) | [general/constraint-solving](general/constraint-solving.md), [general/reading-list](general/reading-list.md), [general/taxonomy](general/taxonomy.md) | 2026-11-29 |
 | 8 | [Karth and Smith, WaveFunctionCollapse is Constraint Solving in the Wild (FDG 2017, authors' copy)](https://adamsmith.as/papers/wfc_is_constraint_solving_in_the_wild.pdf) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 8 | [KdotJPG, OpenSimplex2](https://github.com/KdotJPG/OpenSimplex2) | [general/noise](general/noise.md) | 2026-12-12 |
@@ -592,6 +592,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Jurafsky and Martin, Speech and Language Processing, 3rd edition draft, Appendix K: Frame-Based Dialogue Systems (2026)](https://web.stanford.edu/~jurafsky/slp3/K.pdf) | [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-15 |
 | 7 | [Kapoulkine, Voxel terrain: storage](https://zeux.io/2017/03/27/voxel-terrain-storage/) | [examples/roblox-terrain](examples/roblox-terrain/README.md), [specific/meshes](specific/meshes/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-09 |
 | 7 | [Karakovskiy and Togelius, The Mario AI Benchmark and Competitions (2012)](https://julian.togelius.com/Karakovskiy2012The.pdf) | [examples/infinite-mario-bros](examples/infinite-mario-bros/README.md) | 2026-12-09 |
+| 7 | [Karl Sims, Evolving 3D Morphology and Behavior by Competition (Artificial Life IV, 1994)](https://www.karlsims.com/papers/alife94.pdf) | [examples/evolved-virtual-creatures](examples/evolved-virtual-creatures/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-23 |
 | 7 | [Karlsson, Squad Coordination in Days Gone (Game AI Pro Online Edition, 2021)](https://www.gameaipro.com/GameAIProOnlineEdition2021/GameAIProOnlineEdition2021_Chapter12_Squad_Coordination_in_Days_Gone.pdf) | [specific/behaviour](specific/behaviour/README.md) | 2026-12-22 |
 | 7 | [Keen Software House, SpaceEngineers source code (GitHub, archived; mods-only licence)](https://github.com/KeenSoftwareHouse/SpaceEngineers) | [examples/space-engineers](examples/space-engineers/README.md), [general/density-functions](general/density-functions.md), [general/noise](general/noise.md), [general/randomness](general/randomness.md), [specific/meshes](specific/meshes/README.md), [specific/space](specific/space/README.md) | 2026-12-08 |
 | 7 | [KeeperRL 1.0 hotfix 19, campaign.cpp (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/campaign.cpp) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
@@ -623,7 +624,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Lechner et al., Procedural Modeling of Urban Land Use (NC State University technical report, 2007)](https://arxiv.org/abs/2510.15877) | [general/showcase](general/showcase.md) | 2026-12-09 |
 | 7 | [Lee Hutchinson, War Stories: How Star Control II was almost a much more boring game (Ars Technica, 2018)](https://arstechnica.com/gaming/2018/12/video-how-star-control-ii-was-almost-a-much-more-boring-game/) | [examples/star-control-ii](examples/star-control-ii/README.md) | 2026-12-06 |
 | 7 | [Lee, Lim, Anandkumar and Zhu, Adversarial Skill Chaining for Long-Horizon Robot Manipulation via Terminal State Regularization (CoRL 2021)](https://arxiv.org/abs/2111.07999) | [specific/behaviour](specific/behaviour/README.md) | 2026-12-22 |
-| 7 | [Lehman et al., The Surprising Creativity of Digital Evolution (arXiv, 2018)](https://arxiv.org/abs/1803.03453) | [specific/animation](specific/animation/README.md) | 2026-12-21 |
+| 7 | [Lehman et al., The Surprising Creativity of Digital Evolution (arXiv, 2018)](https://arxiv.org/abs/1803.03453) | [examples/evolved-virtual-creatures](examples/evolved-virtual-creatures/README.md), [specific/animation](specific/animation/README.md) | 2026-12-21 |
 | 7 | [Lengyel, The Transvoxel Algorithm for Voxel Terrain](https://transvoxel.org/) | [specific/meshes](specific/meshes/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-19 |
 | 7 | [Lewis et al., Practice and Theory of Blendshape Facial Models (Eurographics, 2014, PDF)](https://graphics.cs.uh.edu/wp-content/papers/2014/2014-EG-blendshape_STAR.pdf) | [specific/meshes](specific/meshes/README.md) | 2026-12-23 |
 | 7 | [Lewis, Choosing Effective Utility-Based Considerations (Game AI Pro 3, chapter 13, 2017)](https://www.gameaipro.com/GameAIPro3/GameAIPro3_Chapter13_Choosing_Effective_Utility-Based_Considerations.pdf) | [specific/behaviour](specific/behaviour/README.md) | 2026-12-22 |
@@ -1244,6 +1245,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Charity and Togelius, Keke AI Competition: Solving puzzle levels in a dynamically changing mechanic space (2022)](https://arxiv.org/abs/2209.04911) | [examples/baba-is-yall](examples/baba-is-yall/README.md) | 2026-12-23 |
 | 6 | [Charity, Dave, Khalifa and Togelius, Baba is Y'all 2.0: Design and Investigation of a Collaborative Mixed-Initiative System (2022)](https://arxiv.org/abs/2203.02035) | [examples/baba-is-yall](examples/baba-is-yall/README.md), [general/search-based](general/search-based.md), [general/taxonomy](general/taxonomy.md), [specific/game-design](specific/game-design/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-22 |
 | 6 | [Chen et al., Diffusion Forcing (2024)](https://arxiv.org/abs/2407.01392) | [examples/oasis](examples/oasis/README.md), [general/machine-learning](general/machine-learning.md) | 2026-12-22 |
+| 6 | [Cheney, MacCurdy, Clune and Lipson, Unshackling Evolution (GECCO 2013)](https://www.uvm.edu/neurobotics/pubs/pdf/2013_CheneyMacCurdyCluneLipson_UnshacklingEvolution_GECCO.pdf) | [examples/evolved-virtual-creatures](examples/evolved-virtual-creatures/README.md) | 2026-12-23 |
 | 6 | [ChessTempo User Guide (Chess Tempo, PDF, 2025)](https://chesstempo.com/manual/en/manual.pdf) | [specific/puzzles](specific/puzzles/README.md) | 2026-12-15 |
 | 6 | [Cho, Bulletsmorph ver. 0.1 (English page)](https://www.asahi-net.or.jp/~cs8k-cyu/bulletml/bulletsmorph/index_e.html) | [examples/rrootage](examples/rrootage/README.md) | 2026-12-22 |
 | 6 | [Cho, rRootage 0.24, attractmanager.c (source code)](https://github.com/abagames/rrootage/blob/1a4e316f0791b16492597f502426352bcacd1f89/src/attractmanager.c) | [examples/rrootage](examples/rrootage/README.md), [general/randomness](general/randomness.md) | 2026-12-22 |
@@ -1740,6 +1742,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Lagarde, RenderMonkey sample project for rain effects (2013, ZIP archive)](https://seblagarde.wordpress.com/wp-content/uploads/2013/01/rendermonkey-raineffects2.pdf) | [examples/remember-me](examples/remember-me/README.md) | 2026-12-22 |
 | 6 | [Lagarde, Water drop 3b: Physically based wet surfaces (2013)](https://seblagarde.wordpress.com/2013/04/14/water-drop-3b-physically-based-wet-surfaces/) | [examples/remember-me](examples/remember-me/README.md) | 2026-12-22 |
 | 6 | [Lague, Hydraulic-Erosion (GitHub)](https://github.com/SebLague/Hydraulic-Erosion) | [general/simulation](general/simulation.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
+| 6 | [Lai et al., Virtual Creature Morphology - A Review (Computer Graphics Forum, 2021)](https://research.gold.ac.uk/id/eprint/30008/1/review_virtualcreatures_cameraready.pdf) | [examples/evolved-virtual-creatures](examples/evolved-virtual-creatures/README.md) | 2026-12-23 |
 | 6 | [Laird and Duchi, Creating Human-like Synthetic Characters with Multiple Skill Levels (AAAI Spring Symposium, 2001)](https://www.qrg.northwestern.edu/Resources/aigames.org/2001/Laird.pdf) | [specific/behaviour](specific/behaviour/README.md) | 2026-12-22 |
 | 6 | [Lamperski and Tahouri, Real-time Procedural Percussion Scoring in Tomb Raider's Stealth Combat (GDC 2016, GDC Vault)](https://www.gdcvault.com/play/1023215/Real-time-Procedural-Percussion-Scoring) | [examples/rise-of-the-tomb-raider](examples/rise-of-the-tomb-raider/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-22 |
 | 6 | [Land, interview of summer 1998 (Mojo round-up)](https://mixnmojo.com/features/interviews/Michael-Land-Interview-Round-up/2) | [examples/monkey-island-2](examples/monkey-island-2/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-22 |
@@ -1750,6 +1753,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Lee et al., Motion Fields for Interactive Character Animation (PDF, 2010)](https://grail.cs.washington.edu/projects/motion-fields/motion-fields.pdf) | [examples/for-honor](examples/for-honor/README.md) | 2026-12-23 |
 | 6 | [Left 4 Dead 2 interview with Doug Lombardi, page 2](https://www.eurogamer.net/left-4-dead-2-interview?page=2) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 6 | [Lehman and Miikkulainen, Boosting Interactive Evolution using Human Computation Markets (TPNC, 2013)](https://nn.cs.utexas.edu/downloads/papers/lehman.tpnc13.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-12-23 |
+| 6 | [Lehman and Stanley, Evolving a Diversity of Creatures through Novelty Search and Local Competition (GECCO 2011)](https://groups.csail.mit.edu/EVO-DesignOpt/gecco2011Proceedings/proceedings/p211.pdf) | [examples/evolved-virtual-creatures](examples/evolved-virtual-creatures/README.md) | 2026-12-23 |
 | 6 | [Leurent and Mercat, Social Attention for Autonomous Decision-Making in Dense Traffic (arXiv, 2019)](https://arxiv.org/abs/1911.12250) | [specific/behaviour](specific/behaviour/README.md) | 2026-12-22 |
 | 6 | [LevelEV.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/EVs/LevelEV.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 6 | [libnoise, Cache module](https://libnoise.sourceforge.net/docs/classnoise_1_1module_1_1Cache.html) | [general/density-functions](general/density-functions.md) | 2026-11-28 |
@@ -2051,6 +2055,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Pell, TR-315 record page](https://www.cl.cam.ac.uk/techreports/UCAM-CL-TR-315.html) | [examples/metagame](examples/metagame/README.md) | 2026-12-06 |
 | 6 | [Persson, Infinite Mario Bros LevelScene.java (2006)](https://raw.githubusercontent.com/josago/ATAA2014/b7dd3c43a1777cee543862349dedb7666e251426/src/com/mojang/mario/LevelScene.java) | [examples/infinite-mario-bros](examples/infinite-mario-bros/README.md) | 2026-12-09 |
 | 6 | [Persson, Infinite Mario Bros README.txt (2006)](https://raw.githubusercontent.com/josago/ATAA2014/0fb05f28d1a5e5462d3c8ebf0523f1846065589d/README.txt) | [examples/infinite-mario-bros](examples/infinite-mario-bros/README.md) | 2026-12-09 |
+| 6 | [Peter Krčah, Evolution and Learning of Virtual Robots (doctoral thesis, 2016)](https://dspace.cuni.cz/bitstream/handle/20.500.11956/81821/140051350.pdf?isAllowed=y&sequence=1) | [examples/evolved-virtual-creatures](examples/evolved-virtual-creatures/README.md) | 2026-12-23 |
 | 6 | [Peter Langston, Lucasfilm Games (personal website, 2005)](https://www.langston.com/LFGames/index.php) | [examples/ballblazer](examples/ballblazer/README.md) | 2026-12-06 |
 | 6 | [PeterN, OpenTTD PR #10063 (scale towns and industries by land)](https://github.com/OpenTTD/OpenTTD/pull/10063) | [examples/openttd](examples/openttd/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
 | 6 | [Peters, Free blue noise textures (2016)](https://momentsingraphics.de/BlueNoise.html) | [general/sampling](general/sampling.md) | 2026-11-28 |
@@ -2530,7 +2535,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-4094 sources.
+4098 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -3397,6 +3402,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [jsfxr, sfxr.js source](https://github.com/chr15m/jsfxr/blob/master/sfxr.js) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [JTippetts, accidental-noise-library (GitHub)](https://github.com/JTippetts/accidental-noise-library) | [general/noise](general/noise.md) | 2026-11-28 |
 | 5 | [Kapoulkine, Eight years at Roblox](https://zeux.io/2020/08/02/eight-years-at-roblox/) | [examples/roblox-terrain](examples/roblox-terrain/README.md) | 2026-12-09 |
+| 5 | [Karl Sims, Evolved Virtual Creatures (project page)](https://www.karlsims.com/evolved-virtual-creatures.html) | [examples/evolved-virtual-creatures](examples/evolved-virtual-creatures/README.md) | 2026-12-23 |
 | 5 | [Kate Compton, tracery.js (getRandomIndex uses Math.random)](https://github.com/galaxykate/tracery/blob/master/tracery.js) | [general/grammars](general/grammars.md) | 2026-11-28 |
 | 5 | [Kaufmann, Procedural Animation: Locomotion (Part 1) (Little Polygon, 2023)](https://blog.littlepolygon.com/posts/loco1/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
 | 5 | [kchapelier/poisson-disk-sampling (GitHub)](https://github.com/kchapelier/poisson-disk-sampling) | [general/sampling](general/sampling.md) | 2026-11-28 |
@@ -3414,7 +3420,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [KeeperRL 1.0 hotfix 19, village_behaviour.cpp (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/village_behaviour.cpp) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 5 | [KeeperRL 1.0 hotfix 19, z_level_info.cpp (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/z_level_info.cpp) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 5 | [KeeperRL, commit 95d2be4 on master (27 October 2025, GitHub)](https://github.com/miki151/keeperrl/commit/95d2be4e97db2243210a71918e36a533ad94dcd1) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
-| 5 | [Keiwan Donyagard, Evolution (official page)](https://keiwando.com/evolution/) | [examples/evolution](examples/evolution/README.md), [general/search-based](general/search-based.md) | 2026-12-15 |
+| 5 | [Keiwan Donyagard, Evolution (official page)](https://keiwando.com/evolution/) | [examples/evolution](examples/evolution/README.md), [examples/evolved-virtual-creatures](examples/evolved-virtual-creatures/README.md), [general/search-based](general/search-based.md) | 2026-12-15 |
 | 5 | [Keiwan Donyagard, Evolution FAQ: How do the muscles work?](https://keiwando.com/evolution/faq/muscles/) | [examples/evolution](examples/evolution/README.md) | 2026-12-15 |
 | 5 | [Keiwan Donyagard, Evolution FAQ: How does the Neural Network control the muscles?](https://keiwando.com/evolution/faq/network-muscle-control/) | [examples/evolution](examples/evolution/README.md) | 2026-12-15 |
 | 5 | [Keiwan Donyagard, Evolution FAQ: How should I interpret the units?](https://keiwando.com/evolution/faq/units/) | [examples/evolution](examples/evolution/README.md), [specific/animation](specific/animation/README.md) | 2026-12-15 |
@@ -3425,7 +3431,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Keiwan Donyagard, Evolution FAQ: What is an Evolutionary Algorithm?](https://keiwando.com/evolution/faq/evolutionary-algorithm/) | [examples/evolution](examples/evolution/README.md) | 2026-12-15 |
 | 5 | [Keiwan Donyagard, Evolution FAQ: Why can muscles both expand and contract?](https://keiwando.com/evolution/faq/muscles-expand-contract/) | [examples/evolution](examples/evolution/README.md), [specific/animation](specific/animation/README.md) | 2026-12-15 |
 | 5 | [Keiwan Donyagard, Evolution FAQ: Why did you make this game?](https://keiwando.com/evolution/faq/why-did-you-make-this/) | [examples/evolution](examples/evolution/README.md), [general/search-based](general/search-based.md) | 2026-12-15 |
-| 5 | [Keiwan Donyagard, Evolution FAQ: Why don't the creatures evolve their body shapes as well?](https://keiwando.com/evolution/faq/evolve-body/) | [examples/evolution](examples/evolution/README.md) | 2026-12-15 |
+| 5 | [Keiwan Donyagard, Evolution FAQ: Why don't the creatures evolve their body shapes as well?](https://keiwando.com/evolution/faq/evolve-body/) | [examples/evolution](examples/evolution/README.md), [examples/evolved-virtual-creatures](examples/evolved-virtual-creatures/README.md) | 2026-12-15 |
 | 5 | [Keiwan Donyagard, Evolution FAQ: Why don't you just limit the length of the muscles?](https://keiwando.com/evolution/faq/glitch-fix/) | [examples/evolution](examples/evolution/README.md) | 2026-12-15 |
 | 5 | [Kelly, Grow Up takes Bud the robot to new frontiers (PC Gamer, 2016)](https://www.pcgamer.com/grow-up-takes-bud-the-robot-to-new-frontiers/) | [examples/grow-home](examples/grow-home/README.md) | 2026-12-22 |
 | 5 | [Ken Perlin, Noise and Turbulence (Academy Award page)](https://mrl.cs.nyu.edu/~perlin/doc/oscar.html) | [general/noise](general/noise.md) | 2026-11-28 |
@@ -4404,6 +4410,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Therrien, devlog, October 2016](https://candlesign.github.io/Rain-World-Devlog/Pages/086#1700) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 5 | [TheVGLC/TheVGLC (GitHub)](https://github.com/TheVGLC/TheVGLC) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 5 | [Thomas Harris, AOE2 Random Map Scripting Part 1 – The Basics (2021)](https://twharris.dev/2021/04/11/aoe2-random-map-scripting-part-1-the-basics/) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
+| 5 | [Thomas S. Ray, Aesthetically Evolved Virtual Pets (Artificial Life 7 workshop, 2000)](https://tomray.me/pubs/alife7a/) | [examples/evolved-virtual-creatures](examples/evolved-virtual-creatures/README.md) | 2026-12-23 |
 | 5 | [Thompson, Combat Evolved: The Encounter Design of Halo 3 (2018)](https://www.gamedeveloper.com/design/combat-evolved-the-encounter-design-of-halo-3) | [examples/halo](examples/halo/README.md) | 2026-12-22 |
 | 5 | [Thompson, Watch Dogs 2, 2020](https://www.gamedeveloper.com/design/how-spreadsheets-power-civilian-ai-in-watch-dogs-2) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md), [specific/characters](specific/characters/README.md) | 2026-12-03 |
 | 5 | [Thorson, Detailing Process (TowerFall blog, 1 October 2014)](https://towerfall.tumblr.com/post/98906957031/detailing-process-i-still-want-to-prototype-a-new) | [examples/towerfall](examples/towerfall/README.md) | 2026-12-22 |
@@ -5547,6 +5554,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Ludomotion, The Lost Creatures Update (1.17) (Steam news, 2017)](https://store.steampowered.com/news/app/506870/view/2486412956119886893) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
 | 4 | [Ludomotion, Unexplored Mithril Run on Steam](https://store.steampowered.com/app/633410/Unexplored_Mithril_Run/) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
 | 4 | [Ludomotion, Unexplored The Dark Ritual on Steam](https://store.steampowered.com/app/913920/Unexplored_The_Dark_Ritual/) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
+| 4 | [Lunder IT, LIT Creature Forge (Steam)](https://store.steampowered.com/app/4701600/LIT_Creature_Forge/) | [examples/evolved-virtual-creatures](examples/evolved-virtual-creatures/README.md) | 2026-12-23 |
 | 4 | [Macgregor, Will Wright says the original Sims AI was actually too good (PC Gamer, 2025)](https://www.pcgamer.com/games/the-sims/will-wright-says-the-original-sims-ai-was-actually-too-good-almost-anything-the-player-did-was-worse-than-the-sims-running-on-autopilot/) | [examples/the-sims](examples/the-sims/README.md) | 2026-12-22 |
 | 4 | [Mado no Mori, rRootage review (2003, Japanese)](https://forest.watch.impress.co.jp/article/2003/03/18/rrootage.html) | [examples/rrootage](examples/rrootage/README.md) | 2026-12-22 |
 | 4 | [magnesium oxide, the annals of the parrigues (review, 2024)](https://magnesiumoxide.neocities.org/reviews/books/the-annals-of-the-parrigues/) | [examples/annals-of-the-parrigues](examples/annals-of-the-parrigues/README.md) | 2026-12-22 |
@@ -5632,6 +5640,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [NetHack Wiki, Random number generator](https://nethackwiki.com/wiki/Random_number_generator) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
 | 4 | [New Indiecade Version! (Prom Week site, 2012)](https://promweek.soe.ucsc.edu/2012/10/17/new-indiecade-interface/) | [examples/prom-week](examples/prom-week/README.md) | 2026-12-22 |
 | 4 | [Nick Breckon, Borderlands E3 Impressions: Style, and Substance (Shacknews, 2009)](https://www.shacknews.com/article/59038/borderlands-e3-impressions-style-and) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
+| 4 | [Nick Meinhold, virtual-creatures, evolution/mod.rs (commit 38f403c, 2026)](https://raw.githubusercontent.com/nickmeinhold/virtual-creatures/38f403ca0cb70dda0a66421a77bb9b0733b48a8f/src/evolution/mod.rs) | [examples/evolved-virtual-creatures](examples/evolved-virtual-creatures/README.md) | 2026-12-23 |
 | 4 | [Nintendo, Middle-earth: Shadow Bundle](https://www.nintendo.com/en-gb/Games/Nintendo-Switch-2-games/Middle-earth-Shadow-Bundle-3205382.html) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 4 | [NME, 2021](https://www.nme.com/features/darkest-dungeon-2-how-redhook-studios-are-reinventing-their-roguelike-classic-3085987) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md), [specific/characters](specific/characters/README.md) | 2026-12-02 |
 | 4 | [NME, Left 4 Dead veterans reveal AI Director 2.0 (2021)](https://www.nme.com/news/left-4-dead-veterans-reveal-ai-director-2-0-3097693) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-02 |
