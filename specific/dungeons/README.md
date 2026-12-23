@@ -108,6 +108,14 @@ A solver can also guarantee the goal: an answer set program generates the level 
 
 </div>
 
+**How large a level should be.** Rooms or tiles say little about how long a level takes. For [Invisible, Inc.](../../examples/invisible-inc/README.md) Klei measured the time to the first goal, the second and the exit, made its largest levels smaller, and then sized the other levels from those ([Lantz, GDC 2015](https://www.youtube.com/watch?v=-8ZkIKPIDdY)). See [`DUNG-38`](#DUNG-38). In the demo, a level with 6.7 times as many blocks takes a walk only about 3.5 times as long.
+
+<div class="demo" data-demo="museum-at-night" data-step="10" data-steps="9-10" markdown>
+
+[Interactive demo: a museum locked for the night, steps 9 to 10](../../demos/museum-at-night.html#step=10&steps=9-10)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |
