@@ -47,7 +47,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3170 sources.
+3173 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1250,6 +1250,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Abuthawabeh and Aupetit, A Force-directed Power Diagram Approach for Interactive Voronoi Treemaps (EuroVis 2020 short paper)](https://diglib7.eg.org/bitstream/handle/10.2312/evs20201057/109-113.pdf) | [general/sampling](general/sampling.md) | 2026-12-23 |
 | 6 | [accrete-starform-stargen, README.md (GitHub)](https://github.com/zakski/accrete-starform-stargen/blob/f029fbf06bbedb6dbedbaee43c3686a8a1d3745d/README.md) | [examples/stargen](examples/stargen/README.md) | 2026-12-23 |
 | 6 | [Adami and Brown, Evolutionary Learning in the 2D Artificial Life System Avida (1994)](https://arxiv.org/abs/adap-org/9405003) | [examples/avida](examples/avida/README.md), [general/search-based](general/search-based.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-23 |
+| 6 | [Adams, Remnant 2 Doesn't Want You and Your Friends to Experience the Same Game (IGN First, March 2023, video)](https://www.youtube.com/watch?v=iDW0rQWZYVI) | [examples/remnant-ii](examples/remnant-ii/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-23 |
 | 6 | [Adan, Simulation 2S540, lecture 7: variance reduction techniques](https://iadan.win.tue.nl/2S540/lecture7.pdf) | [general/randomness](general/randomness.md) | 2026-12-23 |
 | 6 | [Adobe Substance 3D Designer, Incorrect image output](https://experienceleague.adobe.com/en/docs/substance-3d-designer/using/technical-issues/incorrect-image-output) | [specific/textures](specific/textures/README.md) | 2026-12-05 |
 | 6 | [Adobe Substance 3D Designer, Output size](https://experienceleague.adobe.com/en/docs/substance-3d-designer/using/substance-graphs/output-size) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
@@ -1837,6 +1838,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Forgotten Empires, RMS Features (Age of Empires II: Definitive Edition)](https://www.forgottenempires.net/age-of-empires-ii-definitive-edition/rms-features) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 6 | [ForgottenArbiter, Correlated Randomness in Slay the Spire (2020)](https://forgottenarbiter.github.io/Correlated-Randomness/) | [examples/slay-the-spire-2](examples/slay-the-spire-2/README.md), [examples/slay-the-spire](examples/slay-the-spire/README.md), [general/randomness](general/randomness.md) | 2026-11-29 |
 | 6 | [Four Quarters, Postmortem: Loop Hero (Game Developer, 26 August 2021)](https://www.gamedeveloper.com/design/postmortem-loop-hero) | [examples/loop-hero](examples/loop-hero/README.md) | 2026-12-23 |
+| 6 | [Francis with Adams, Design lessons from the procedural puzzle pieces of Remnant II (Game Developer, 2023)](https://www.gamedeveloper.com/design/design-lessons-from-the-procedural-puzzle-pieces-of-remnant-ii) | [examples/remnant-ii](examples/remnant-ii/README.md), [general/randomness](general/randomness.md), [general/taxonomy](general/taxonomy.md), [specific/dungeons](specific/dungeons/README.md), [specific/quests](specific/quests/README.md) | 2026-12-23 |
+| 6 | [Francis with Pearl, GDC plays Remnant: From the Ashes with design director John Pearl (GDC, September 2019, video)](https://www.youtube.com/watch?v=7liVo_cb2s0) | [examples/remnant-ii](examples/remnant-ii/README.md), [general/taxonomy](general/taxonomy.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-23 |
 | 6 | [Francis, Dealing with Scope Change in Heat Signature and Gunpoint (GDC 2018, video)](https://www.youtube.com/watch?v=r4-O_7wSyAQ) | [examples/heat-signature](examples/heat-signature/README.md), [specific/items](specific/items/README.md) | 2026-12-23 |
 | 6 | [Francis, Heat Signature's Fair Points Update: Reacting To Good Reviews (2017)](https://www.pentadact.com/2017-11-22-heat-signatures-fair-points-update-reacting-to-good-reviews/) | [examples/heat-signature](examples/heat-signature/README.md), [specific/quests](specific/quests/README.md) | 2026-12-23 |
 | 6 | [Francis, Improving Heat Signature's Randomly Generated Ships, Inside And Out (2014)](https://www.pentadact.com/2014-07-19-improving-heat-signatures-randomly-generated-ships-inside-and-out/) | [examples/heat-signature](examples/heat-signature/README.md) | 2026-12-23 |
@@ -3224,7 +3227,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-6555 sources.
+6582 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -4084,6 +4087,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Façade (video game) (Wikipedia)](https://en.wikipedia.org/wiki/Fa%C3%A7ade_%28video_game%29) | [examples/facade](examples/facade/README.md) | 2026-12-15 |
 | 5 | [Fear Your Shadow in Killer Instinct (Xbox Wire, 2015)](https://news.xbox.com/en-us/2015/05/29/games-killer-instinct-season-2-shadows/) | [examples/killer-instinct](examples/killer-instinct/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-12-23 |
 | 5 | [Fehr and Courant, fast-wfc](https://github.com/math-fehr/fast-wfc) | [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md), [examples/wavefunctioncollapse](examples/wavefunctioncollapse/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
+| 5 | [Fenlon with Adams, Remnant: From the Ashes is a secret-filled shooter with an unlikely inspiration: Terraria (PC Gamer, 2019)](https://www.pcgamer.com/remnant-from-the-ashes-is-a-secret-filled-shooter-with-an-unlikely-inspiration-terraria/) | [examples/remnant-ii](examples/remnant-ii/README.md), [specific/quests](specific/quests/README.md) | 2026-12-23 |
 | 5 | [Fenlon, Avowed and hitstop, with Obsidian (PC Gamer)](https://www.pcgamer.com/games/rpg/if-youve-been-worried-about-avowed-not-looking-punchy-enough-obsidians-combat-designer-has-a-hitstop-animation-superpower-that-might-reassure-you/) | [specific/items](specific/items/README.md) | 2026-12-22 |
 | 5 | [Fenlon, Unexplored 2 is a bold, ambitious roguelike about adventuring across a vast world (PC Gamer, 2019)](https://www.pcgamer.com/unexplored-2-game-roguelike-adventure/) | [examples/unexplored-2](examples/unexplored-2/README.md) | 2026-12-23 |
 | 5 | [fer, cppn.py (commit 67c270c, 2025)](https://github.com/akarshkumar0101/fer/blob/67c270c197d8243435d6a9ad036e26c9c5e3712d/src/cppn.py) | [examples/picbreeder](examples/picbreeder/README.md) | 2026-12-23 |
@@ -4131,6 +4135,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [ForgottenArbiter, Is Every Game of Slay the Spire Winnable? (2020)](https://forgottenarbiter.github.io/Is-Every-Seed-Winnable/) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 5 | [ForgottenArbiter, SeedSearch (Slay the Spire seed-search mod)](https://github.com/ForgottenArbiter/SeedSearch) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 5 | [Former BioWare lead Mark Darrah on Mass Effect Andromeda (GamesRadar+, 2026)](https://www.gamesradar.com/games/mass-effect/former-bioware-lead-says-mass-effect-andromeda-devs-chased-starfield-style-procedural-planet-generation-for-way-too-long/) | [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
+| 5 | [Francis, Combat, co-op, and proc gen: Inside the design of Remnant: From the Ashes (Game Developer, 2019)](https://www.gamedeveloper.com/design/combat-co-op-and-proc-gen-inside-the-design-of-i-remnant-from-the-ashes-i-) | [examples/remnant-ii](examples/remnant-ii/README.md) | 2026-12-23 |
 | 5 | [Francis, Heat Signature dev log: Ship Shapes and What Now (2016, video)](https://www.youtube.com/watch?v=_cV8ha2ys_U) | [examples/heat-signature](examples/heat-signature/README.md) | 2026-12-23 |
 | 5 | [Francis, How Rembrandt, Princess Mononoke, and an emu with arms inspired Inside's flesh potato (PC Gamer, 2017)](https://www.pcgamer.com/how-rembrandt-princess-mononoke-and-an-emu-with-arms-inspired-insides-flesh-potato/) | [examples/inside](examples/inside/README.md) | 2026-12-08 |
 | 5 | [Freeciv 3.2.7, common/map.h](https://github.com/freeciv/freeciv/blob/R3_2_7/common/map.h) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
@@ -5176,6 +5181,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Patch v13.57 (Steam)](https://steamcommunity.com/games/997380/announcements/detail/531001851032635878) | [examples/the-sapling](examples/the-sapling/README.md), [specific/characters](specific/characters/README.md) | 2026-12-23 |
 | 5 | [Patel, Procedurally generated annotations (Red Blob Games, 2019)](https://simblob.blogspot.com/2019/11/procedurally-generating-annotations.html) | [examples/procgen-arcana](examples/procgen-arcana/README.md) | 2026-12-23 |
 | 5 | [Patrick Klepek, How 'Hades' Made a Genre Known for Being Impossibly Hard Accessible (Vice, 2020)](https://www.vice.com/en/article/how-hades-made-a-genre-known-for-being-impossibly-hard-accessible/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 5 | [Pavey with Adams, When We Made… Remnant II (MCV/DEVELOP, 2023)](https://mcvuk.com/business-news/consoles/when-we-made-remnant-2/) | [examples/remnant-ii](examples/remnant-ii/README.md) | 2026-12-23 |
 | 5 | [Pavey, Growing The Bonsai, with Hollie Emery and Benni Hill (MCV/DEVELOP, 9 February 2023)](https://mcvuk.com/business-news/growing-the-bonsai-hollie-emery-and-benni-hill-on-carefully-cultivating-change-as-bonsai-collective-works-on-luna-abyss/) | [examples/luna-abyss](examples/luna-abyss/README.md) | 2026-12-23 |
 | 5 | [Pavlovich, interview on the score of Red Dead Redemption 2 (The Hollywood Reporter, 2019)](https://www.hollywoodreporter.com/news/general-news/red-dead-redemption-2-official-score-launches-digital-platforms-1230363/) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-22 |
 | 5 | [Paxton, State of the game: December 2025 (Endless Legend 2)](https://community.amplitude-studios.com/amplitude-studios/endless-legend-2/blogs/1021-state-of-the-game-december-2025) | [examples/humankind](examples/humankind/README.md) | 2026-12-23 |
@@ -5397,6 +5403,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Rain World Wiki, Behavior](https://rainworld.miraheze.org/wiki/Behavior) | [examples/rain-world](examples/rain-world/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
 | 5 | [Rain World Wiki, Expedition](https://rainworld.miraheze.org/wiki/Expedition) | [examples/rain-world](examples/rain-world/README.md), [specific/quests](specific/quests/README.md) | 2026-12-01 |
 | 5 | [Rain World Wiki, Remix](https://rainworld.miraheze.org/wiki/Remix) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
+| 5 | [Randall with Cureton and To, I had a peek at Remnant 2's newly-announced second DLC (PC Gamer, 2024)](https://www.pcgamer.com/games/third-person-shooter/i-had-a-peek-at-remnant-2s-newly-announced-second-dlc-the-forgotten-kingdom-which-fleshes-out-the-forests-of-yaesha-with-gorgeous-vistas-and-machine-gun-pottery/) | [examples/remnant-ii](examples/remnant-ii/README.md) | 2026-12-23 |
 | 5 | [Random Level Generation Presentation](https://www.youtube.com/watch?v=GcM9Ynfzll0) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-02 |
 | 5 | [Random Map Generator Internals (0 A.D. wiki)](https://gitea.wildfiregames.com/0ad/0ad/wiki/Random_Map_Generator_Internals) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 5 | [Raulin, Système d'instancing dans Endless Legend (Paris Unity3D meetup, slides, French)](https://www.slideshare.net/slideshow/systeme-dinstancing-dans-endless-legend-reskin/45992412) | [examples/humankind](examples/humankind/README.md) | 2026-12-23 |
@@ -6773,6 +6780,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Brzozowski, New content in KeeperRL Alpha 29 (3 September 2019)](https://keeperrl.com/new-content-in-keeperrl-alpha-29/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 4 | [BulletUpHell, README (Godot plugin)](https://raw.githubusercontent.com/Dark-Peace/BulletUpHell/main/README.md) | [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-12-22 |
 | 4 | [Bungie Weekly Update, 8 August 2008 (kept by halo.bungie.org)](https://halo.bungie.org/bwu/index.html?item=190) | [examples/halo](examples/halo/README.md) | 2026-12-22 |
+| 4 | [Burke with Fikac, Remnant II Demo and Interview at Summer Game Fest 2023 (Gaming Trend, video)](https://www.youtube.com/watch?v=hVeLRkdUVuU) | [examples/remnant-ii](examples/remnant-ii/README.md) | 2026-12-23 |
 | 4 | [Burnes, Rise of the Tomb Raider Graphics & Performance Guide (NVIDIA, 2016)](https://www.nvidia.com/en-us/geforce/guides/rise-of-the-tomb-raider-graphics-and-performance-guide/) | [examples/rise-of-the-tomb-raider](examples/rise-of-the-tomb-raider/README.md) | 2026-12-22 |
 | 4 | [Bycer, The Swindle: Steampunk Stealing (Game Wisdom, July 2015)](https://game-wisdom.com/analysis/the-swindle) | [examples/the-swindle](examples/the-swindle/README.md) | 2026-12-23 |
 | 4 | [ByteRiot (Maschinen-Mensch), A Bit Too Quick to Resort to Cannibalism (Steam forum, September 2016)](https://steamcommunity.com/app/358130/discussions/0/350542145689459422/) | [examples/curious-expedition](examples/curious-expedition/README.md) | 2026-12-23 |
@@ -6919,6 +6927,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [CTWC, Official Rules (2026)](https://thectwc.com/rules/) | [examples/tetris](examples/tetris/README.md), [general/randomness](general/randomness.md) | 2026-12-23 |
 | 4 | [Cube World Wiki, Artifacts](https://cubeworld.fandom.com/wiki/Artifacts) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 4 | [Cube World Wiki, Landscape](https://cubeworld.fandom.com/wiki/Landscape) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
+| 4 | [Cureton, Multiplayer in REMNANT (Steam, 31 July 2019)](https://steamcommunity.com/games/617290/announcements/detail/1608267372448799461) | [examples/remnant-ii](examples/remnant-ii/README.md) | 2026-12-23 |
 | 4 | [Curious Expedition 2 Wiki, Club Competitions](http://wiki.maschinen-mensch.com/CE2/Club_Competitions) | [examples/curious-expedition](examples/curious-expedition/README.md) | 2026-12-23 |
 | 4 | [Curious Expedition 2 Wiki, Expeditions](http://wiki.maschinen-mensch.com/CE2/Expeditions) | [examples/curious-expedition](examples/curious-expedition/README.md) | 2026-12-23 |
 | 4 | [Curious Expedition 2 Wiki, Objectives](http://wiki.maschinen-mensch.com/CE2/Objectives) | [examples/curious-expedition](examples/curious-expedition/README.md) | 2026-12-23 |
@@ -7186,6 +7195,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [First Tutorial](https://pernyblom.github.io/abundant-music/tutorials/introduction.html) | [examples/abundant-music](examples/abundant-music/README.md) | 2026-12-23 |
 | 4 | [Fitterer, Mono Midway (Audiosurf 2 blog, 2013)](https://blog.audiosurf2.com/post/64397812829/mono-midway-im-planning-to-release-a-new) | [examples/audiosurf](examples/audiosurf/README.md) | 2026-12-23 |
 | 4 | [Fleming, Ghost of Tsushima: the road to launch (PlayStation Blog, 2020)](https://blog.playstation.com/2020/07/16/ghost-of-tsushima-the-road-to-launch/) | [examples/ghost-of-tsushima](examples/ghost-of-tsushima/README.md) | 2026-12-22 |
+| 4 | [Flotat with To, Gunfire Games' Cindy To on Remnant II at Summer Game Fest 2023 (mxdwn, video)](https://www.youtube.com/watch?v=1CPMJM-BmwY) | [examples/remnant-ii](examples/remnant-ii/README.md) | 2026-12-23 |
 | 4 | [Flux, How to Set Up a Core Keeper Dedicated Server (2026)](https://runonflux.com/games/core-keeper/setup-guide) | [examples/core-keeper](examples/core-keeper/README.md) | 2026-12-23 |
 | 4 | [FMG, LICENSE (1.163.2)](https://github.com/Azgaar/Fantasy-Map-Generator/blob/3cd1a6b599a6b56d35299fe92d0fa68199b5f754/LICENSE) | [examples/azgaars-fantasy-map-generator](examples/azgaars-fantasy-map-generator/README.md) | 2026-12-23 |
 | 4 | [FMG, README (1.163.2)](https://github.com/Azgaar/Fantasy-Map-Generator/blob/3cd1a6b599a6b56d35299fe92d0fa68199b5f754/README.md) | [examples/azgaars-fantasy-map-generator](examples/azgaars-fantasy-map-generator/README.md), [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-12-23 |
@@ -7357,6 +7367,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Guerrilla, Out of Sight, Out of Mind: Improving Visualization of AI Info (2014)](https://www.guerrilla-games.com/read/out-of-sight-out-of-mind-improving-visualization-of-ai-info) | [examples/killzone-2](examples/killzone-2/README.md) | 2026-12-09 |
 | 4 | [Guinness World Records, First use of procedural generation in a videogame](https://www.guinnessworldrecords.com/world-records/first-use-of-procedural-generation-in-a-video-game/) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 4 | [Guinness World Records, Most star systems in a space trading videogame](https://www.guinnessworldrecords.com/world-records/88877-most-star-systems-in-a-space-trading-videogame) | [examples/elite-dangerous](examples/elite-dangerous/README.md) | 2026-12-05 |
+| 4 | [Gunfire Games, Free Content Updates - September 2019 (Steam, 9 September 2019)](https://steamcommunity.com/games/617290/announcements/detail/1601515140369670216) | [examples/remnant-ii](examples/remnant-ii/README.md) | 2026-12-23 |
+| 4 | [Gunfire Games, Remnant II Hot Fix Notes: 396,960 (Steam, 15 November 2023)](https://steamcommunity.com/games/1282100/announcements/detail/3796032947665298209) | [examples/remnant-ii](examples/remnant-ii/README.md) | 2026-12-23 |
+| 4 | [Gunfire Games, Swamps of Corsus - Update Notes (Steam, 27 April 2020)](https://steamcommunity.com/games/617290/announcements/detail/3414234378070972666) | [examples/remnant-ii](examples/remnant-ii/README.md) | 2026-12-23 |
+| 4 | [Gunfire Games, The Dark Horizon DLC – Now Live! (Steam, 24 September 2024)](https://steamcommunity.com/games/1282100/announcements/detail/4657374275880524692) | [examples/remnant-ii](examples/remnant-ii/README.md) | 2026-12-23 |
+| 4 | [Gunfire Games, Update 214857 (Steam, 29 August 2019)](https://steamcommunity.com/games/617290/announcements/detail/1603766307627173887) | [examples/remnant-ii](examples/remnant-ii/README.md) | 2026-12-23 |
 | 4 | [Guzdial, Shah and Riedl, Towards Automated Let's Play Commentary (arXiv, 2018)](https://arxiv.org/abs/1809.09424) | [specific/derived-content](specific/derived-content/README.md) | 2026-12-02 |
 | 4 | [GVGAI, constructive LevelData.java (source code, commit e58ff65)](https://github.com/GAIGResearch/GVGAI/blob/e58ff6597319155218759cc178931e05b81b524c/src/tracks/levelGeneration/constructiveLevelGenerator/LevelData.java) | [examples/gvgai](examples/gvgai/README.md) | 2026-12-23 |
 | 4 | [GVGAI, genetic RuleGenerator.java (source code, commit de4c71c, 10 May 2017)](https://github.com/GAIGResearch/GVGAI/blob/de4c71c3cdc0515d09b677ffaad7c369a13db16e/src/tracks/ruleGeneration/geneticRuleGenerator/RuleGenerator.java) | [examples/gvgai](examples/gvgai/README.md) | 2026-12-23 |
@@ -7409,6 +7424,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Hilliard, Super Meat Boy Forever: How To Fight A Boss In An Auto Runner (Game Informer, 2018)](https://gameinformer.com/preview/2018/09/03/how-to-fight-a-boss-in-an-auto-runner) | [examples/super-meat-boy-forever](examples/super-meat-boy-forever/README.md) | 2026-12-23 |
 | 4 | [historic_bruno, Remove rmgen tool (2011)](https://gitea.wildfiregames.com/0ad/0ad/commit/469d0fe5c59fdcd6637965d20d4aa3d1df423f62) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 4 | [Hogarty, From Dust preview (Gamereactor, 2010)](https://www.gamereactor.eu/from-dust-preview/) | [examples/from-dust](examples/from-dust/README.md) | 2026-12-23 |
+| 4 | [Hoglund with Cureton and To, Remnant 2 expansion 'The Forgotten Kingdom' makes a promise (Windows Central, 2024)](https://www.windowscentral.com/gaming/remnant-2-the-forgotten-kingdom-makes-the-promise-were-not-going-to-short-you-on-content-ever) | [examples/remnant-ii](examples/remnant-ii/README.md) | 2026-12-23 |
 | 4 | [Holiday Expeditions 2026 7.16](https://www.nomanssky.com/2026/12/holiday-expeditions-2026-7-16/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-12-05 |
 | 4 | [HolleBill, Beginners Guide: Quests, Rewards, Tile Placement (Steam, 2021)](https://steamcommunity.com/sharedfiles/filedetails/?id=2440566562) | [examples/dorfromantik](examples/dorfromantik/README.md) | 2026-12-23 |
 | 4 | [Hon, Puzzmo (mssv, 2023)](https://mssv.net/2023/11/21/puzzmo/) | [examples/really-bad-chess](examples/really-bad-chess/README.md) | 2026-12-23 |
@@ -7471,6 +7487,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Infinite Refraction, index.html](https://raw.githubusercontent.com/edbutler/infinite-refraction/61535d5fdbeddfec3865683ee598fd2f4e4825e1/game/index.html) | [examples/infinite-refraction](examples/infinite-refraction/README.md) | 2026-12-06 |
 | 4 | [Infinite Refraction, math.lp](https://raw.githubusercontent.com/edbutler/infinite-refraction/61535d5fdbeddfec3865683ee598fd2f4e4825e1/generator/refraction/math.lp) | [examples/infinite-refraction](examples/infinite-refraction/README.md) | 2026-12-06 |
 | 4 | [Institute of Digital Games, Procedurally Generated Game: DATA Agent game released (2018)](https://game.edu.mt/blog/data-agent/) | [examples/data-adventures](examples/data-adventures/README.md) | 2026-12-23 |
+| 4 | [Intel Gaming with Pearl, Gunfire Games Expands the Remnant Franchise (2024)](https://game.intel.com/stories/gunfire-games-expands-the-remnant-franchise/) | [examples/remnant-ii](examples/remnant-ii/README.md) | 2026-12-23 |
 | 4 | [Into the Breach Wiki, Corporate Reputation](https://intothebreach.fandom.com/wiki/Corporate_Reputation) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 4 | [Into the Breach Wiki, Detritus Disposal](https://intothebreach.fandom.com/wiki/Detritus_Disposal) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 4 | [Into the Breach Wiki, Environments](https://intothebreach.fandom.com/wiki/Environments) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
@@ -7592,7 +7609,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Krueger, Returnal 2.0 update brings Suspend Cycle and photo mode (PlayStation Blog, 2021)](https://blog.playstation.com/2021/10/26/returnal-2-0-update-brings-suspend-cycle-and-photo-mode/) | [examples/returnal](examples/returnal/README.md) | 2026-12-23 |
 | 4 | [Lahti, Loop Hero review (PC Gamer, 4 March 2021)](https://www.pcgamer.com/loop-hero-review/) | [examples/loop-hero](examples/loop-hero/README.md) | 2026-12-23 |
 | 4 | [Lahti, Loop Hero tips (PC Gamer, 19 March 2021)](https://www.pcgamer.com/loop-hero-tips-guide/) | [examples/loop-hero](examples/loop-hero/README.md), [specific/items](specific/items/README.md) | 2026-12-23 |
+| 4 | [Lane with Pearl, Remnant: From the Ashes devs were 'really surprised' by 1.6 million sales (PC Gamer, 2020)](https://www.pcgamer.com/remnant-from-the-ashes-sales-interview/) | [examples/remnant-ii](examples/remnant-ii/README.md) | 2026-12-23 |
 | 4 | [Lane, Limit Theory dev releases source code of the cancelled space sim (2022)](https://www.pcgamer.com/limit-theory-dev-releases-source-code-of-the-cancelled-space-sim-officially-ends-project/) | [examples/limit-theory](examples/limit-theory/README.md) | 2026-12-22 |
+| 4 | [Lane, Remnant 2 review (PC Gamer, 2023)](https://www.pcgamer.com/remnant-2-review/) | [examples/remnant-ii](examples/remnant-ii/README.md) | 2026-12-23 |
 | 4 | [Langerman and Uno, Threes!, Fives, 1024!, and 2048 are Hard (2015)](https://arxiv.org/abs/1505.04274) | [examples/threes](examples/threes/README.md) | 2026-12-23 |
 | 4 | [Larry Cohen's site, Just Ask Martha: No Hanky Panky with Computer Deals](https://www.larryco.com/bridge-articles/just-ask-martha) | [specific/puzzles](specific/puzzles/README.md) | 2026-12-22 |
 | 4 | [Latitude, AI model differences (AI Dungeon help)](https://help.voyage.io/ai-model-differences) | [examples/ai-dungeon](examples/ai-dungeon/README.md) | 2026-12-22 |
@@ -7806,6 +7825,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [MATRIXSYNTH, Interview with Portal 2's Mike Morasky (2012)](https://www.matrixsynth.com/2012/04/interview-with-portal-2s-mike-morasky.html) | [examples/portal-2](examples/portal-2/README.md) | 2026-12-23 |
 | 4 | [Maxis, Spore API sample creation file (model XML)](https://www.spore.com/static/model/500/226/147/500226147573.xml) | [examples/spore](examples/spore/README.md), [specific/meshes](specific/meshes/README.md) | 2026-11-29 |
 | 4 | [Maxis, Spore API stats](https://www.spore.com/rest/stats) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
+| 4 | [Maza, Dynamic Generation & The World Stones in REMNANT (Steam, 25 July 2019)](https://steamcommunity.com/games/617290/announcements/detail/3267843285185862140) | [examples/remnant-ii](examples/remnant-ii/README.md) | 2026-12-23 |
 | 4 | [Mazecast, Interview with Tonda Ros (April 2025)](https://www.mazecast.com/2025/04/interview-with-tonda-ros.html) | [examples/blue-prince](examples/blue-prince/README.md) | 2026-12-23 |
 | 4 | [McConnell, Game Informer interview (2013)](https://gameinformer.com/b/features/archive/2013/02/12/music-spotlight-sly-cooper-thieves-in-time-composer-peter-mcconnell) | [examples/monkey-island-2](examples/monkey-island-2/README.md) | 2026-12-22 |
 | 4 | [McKenzie, Procedural Windows in Pounce Light's Tiny Glade Get an Upgrade (80 Level, 2023)](https://80.lv/articles/procedural-windows-in-pounce-light-s-tiny-glade-get-an-upgrade) | [examples/tiny-glade](examples/tiny-glade/README.md) | 2026-12-23 |
@@ -9337,6 +9357,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [GraphDungeonGenerator, LICENSE.md](https://github.com/amidos2006/GraphDungeonGenerator/blob/3d55c329d2cf31b7c5941f7e3e66f2b873cc8f24/LICENSE.md) | [examples/obstacle-tower](examples/obstacle-tower/README.md) | 2026-12-23 |
 | 3 | [Gravatar, Identicons, MonsterID's, and Wavatars! Oh my!](https://blog.gravatar.com/2008/04/22/identicons-monsterids-and-wavatars-oh-my/) | [examples/identicons](examples/identicons/README.md) | 2026-12-23 |
 | 3 | [Gruber, Good Sudoku by Zach Gage (Daring Fireball, 2020)](https://daringfireball.net/2020/07/good_sudoku_by_zach_gage) | [examples/knotwords](examples/knotwords/README.md) | 2026-12-23 |
+| 3 | [Gunfire Games, Major quality of life improvements update - 10.26.23 (Steam, 26 October 2023)](https://steamcommunity.com/games/1282100/announcements/detail/3740861944749463130) | [examples/remnant-ii](examples/remnant-ii/README.md) | 2026-12-23 |
+| 3 | [Gunfire Games, Remnant 2 Patch Notes: 08.10.23 (Steam, 10 August 2023)](https://steamcommunity.com/games/1282100/announcements/detail/5302478229888929466) | [examples/remnant-ii](examples/remnant-ii/README.md) | 2026-12-23 |
+| 3 | [Gunfire Games, Remnant II Hotfix Notes: 453,438 (Steam, 12 November 2024)](https://steamcommunity.com/games/1282100/announcements/detail/4479486532875453030) | [examples/remnant-ii](examples/remnant-ii/README.md) | 2026-12-23 |
+| 3 | [Gunfire Games, Remnant II is available now! (Steam, 25 July 2023)](https://steamcommunity.com/games/1282100/announcements/detail/3663166064332902217) | [examples/remnant-ii](examples/remnant-ii/README.md) | 2026-12-23 |
+| 3 | [Gunfire Games, Remnant: From the Ashes Is Available Now! (Steam, 20 August 2019)](https://steamcommunity.com/games/617290/announcements/detail/2545017531283883222) | [examples/remnant-ii](examples/remnant-ii/README.md) | 2026-12-23 |
+| 3 | [Gunfire Games, The Awakened King DLC - Patch Notes (Steam, 14 November 2023)](https://steamcommunity.com/games/1282100/announcements/detail/3775766114354329745) | [examples/remnant-ii](examples/remnant-ii/README.md) | 2026-12-23 |
 | 3 | [GVGAI, CompetitionParameters.java (source code, commit e58ff65)](https://github.com/GAIGResearch/GVGAI/blob/e58ff6597319155218759cc178931e05b81b524c/src/core/competition/CompetitionParameters.java) | [examples/gvgai](examples/gvgai/README.md) | 2026-12-23 |
 | 3 | [GVGAI, LICENSE.txt (commit e58ff65, July 2021)](https://github.com/GAIGResearch/GVGAI/blob/e58ff6597319155218759cc178931e05b81b524c/LICENSE.txt) | [examples/gvgai](examples/gvgai/README.md) | 2026-12-23 |
 | 3 | [GVGAI, one-step look-ahead Agent.java (source code, commit e58ff65)](https://github.com/GAIGResearch/GVGAI/blob/e58ff6597319155218759cc178931e05b81b524c/src/tracks/singlePlayer/simple/sampleonesteplookahead/Agent.java) | [examples/gvgai](examples/gvgai/README.md) | 2026-12-23 |
@@ -9485,6 +9511,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Overgrowth website (Wolfire Games)](https://overgrowth.wolfire.com/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
 | 3 | [Panagakos, all 960 positions with Stockfish 17 at depth 20 (TalkChess, 2026)](https://talkchess.com/viewtopic.php?p=993016) | [examples/chess960](examples/chess960/README.md) | 2026-12-22 |
 | 3 | [PC Gamer, The Curious Expedition review (Early Access) (2015)](https://www.pcgamer.com/the-curious-expedition-review-early-access/) | [examples/curious-expedition](examples/curious-expedition/README.md) | 2026-12-23 |
+| 3 | [Pearl and Bonstead, Necropolis Now: New Remnant II DLC Lands (Intel Gaming, 2024)](https://game.intel.com/stories/necropolis-now-new-remnant-ii-dlc-lands/) | [examples/remnant-ii](examples/remnant-ii/README.md) | 2026-12-23 |
 | 3 | [Peel, Some of The Witcher 3's cinematic conversation was "untouched by the human hand" (PCGamesN, 2016)](https://www.pcgamesn.com/the-witcher-3-wild-hunt/some-of-the-witcher-3s-cinematic-conversation-was-untouched-by-the-human-hand) | [examples/the-witcher-3](examples/the-witcher-3/README.md) | 2026-12-22 |
 | 3 | [Phobia Game Studio, A blast from the past - Carrion prototypes! (Steam, 26 July 2021)](https://steamcommunity.com/games/953490/announcements/detail/2974049280343444319) | [examples/carrion](examples/carrion/README.md) | 2026-12-23 |
 | 3 | [Phobia Game Studio, CARRION spreads onto PlayStation 5 (Steam, 29 April 2023)](https://steamcommunity.com/games/953490/announcements/detail/3705942560786938975) | [examples/carrion](examples/carrion/README.md) | 2026-12-23 |
@@ -9507,6 +9534,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [PuzzleScript, LICENSE (commit 8abf7da)](https://github.com/increpare/PuzzleScript/blob/8abf7da0ba8a5d183751933387fb23f2be890999/LICENSE) | [examples/puzzlescript](examples/puzzlescript/README.md) | 2026-12-23 |
 | 3 | [PuzzleScript, testdata.js (commit 8abf7da)](https://github.com/increpare/PuzzleScript/blob/8abf7da0ba8a5d183751933387fb23f2be890999/src/tests/resources/testdata.js) | [examples/puzzlescript](examples/puzzlescript/README.md) | 2026-12-23 |
 | 3 | [PuzzleScript, testingFrameWork.js (commit 8abf7da)](https://github.com/increpare/PuzzleScript/blob/8abf7da0ba8a5d183751933387fb23f2be890999/src/tests/resources/testingFrameWork.js) | [examples/puzzlescript](examples/puzzlescript/README.md) | 2026-12-23 |
+| 3 | [Randall with Cureton and To, 'We try not to make it painful, except when it comes to skill' (PC Gamer, 2024)](https://www.pcgamer.com/games/third-person-shooter/we-try-not-to-make-it-painful-except-when-it-comes-to-skill-remnant-2-design-leads-talk-adding-player-driven-qol-features-and-the-task-of-making-a-player-friendly-soulslike/) | [examples/remnant-ii](examples/remnant-ii/README.md) | 2026-12-23 |
 | 3 | [Random Biome Library (0 A.D. wiki)](https://gitea.wildfiregames.com/0ad/0ad/wiki/Random_Biome_Library) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 3 | [Random Map Scripting Functions (0 A.D. wiki, 2004-2005 design)](https://gitea.wildfiregames.com/0ad/0ad/wiki/Random_Map_Scripting_Functions) | [examples/0-ad](examples/0-ad/README.md), [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 3 | [Raw Fury, Dome Keeper](https://rawfury.com/games/dome-keeper/) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
@@ -9556,6 +9584,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Shaun Prescott, Cube World video offers glimpse of how questing will work (PC Gamer, 2014)](https://www.pcgamer.com/cube-world-video-offers-glimpse-of-how-questing-will-work/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 3 | [Show HN: Linjat (22 January 2019)](https://news.ycombinator.com/item?id=18968378) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
 | 3 | [Sinha, Luna Abyss Review: Abyss Watcher (GamingBolt, 21 May 2026)](https://gamingbolt.com/luna-abyss-review-abyss-watcher) | [examples/luna-abyss](examples/luna-abyss/README.md) | 2026-12-23 |
+| 3 | [Sinha, Remnant 2 – Procedural World Generation Randomizes Biomes, Enemies, NPCs and Much More (GamingBolt, 2023)](https://gamingbolt.com/remnant-2-procedural-world-generation-randomizes-biomes-enemies-npcs-and-much-more) | [examples/remnant-ii](examples/remnant-ii/README.md) | 2026-12-23 |
 | 3 | [Slater, Golden Ruby submits a Worm Run update (Pocket Gamer, 2013)](https://www.pocketgamer.com/worm-run/golden-ruby-takes-a-leaf-out-of-halfbricks-book-by-submitting-a-worm-run-update/) | [examples/worm-run](examples/worm-run/README.md) | 2026-12-22 |
 | 3 | [Slater, Really Bad Chess review (Pocket Gamer, 2016)](https://www.pocketgamer.com/really-bad-chess/review/) | [examples/really-bad-chess](examples/really-bad-chess/README.md) | 2026-12-23 |
 | 3 | [Slater, Worm Run is now available for Android (Pocket Gamer, 2014)](https://www.pocketgamer.com/worm-run/gigantic-worm-dodging-endless-runner-worm-run-is-now-available-for-android/) | [examples/worm-run](examples/worm-run/README.md) | 2026-12-22 |
@@ -9727,6 +9756,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Tyron, De-jank and game juice update, v1.17.0 (Vintage Story, 2022)](https://www.vintagestory.at/blog.html/news/stable-de-jank-and-game-juice-update-1170-r329/) | [examples/vintage-story](examples/vintage-story/README.md) | 2026-12-22 |
 | 3 | [Tyron, Steel age and character customization, v1.14.0 (Vintage Story, 2020)](https://www.vintagestory.at/blog.html/news/stable-steel-age-and-character-customization-v1140-r270/) | [examples/vintage-story](examples/vintage-story/README.md) | 2026-12-22 |
 | 3 | [Unciv, initial commit](https://github.com/yairm210/Unciv/commit/45b4131c0b7c9aa9c63cfca26ac744056aa70b71) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
+| 3 | [UploadVR, Diving Into The Design Of From Other Suns With Gunfire Games (November 2017)](https://www.uploadvr.com/design-from-other-suns-gunfire-games/) | [examples/remnant-ii](examples/remnant-ii/README.md) | 2026-12-23 |
 | 3 | [Valve, Official Portal 2 Website, Blog](https://www.thinkwithportals.com/blog.php) | [examples/portal-2](examples/portal-2/README.md) | 2026-12-23 |
 | 3 | [Valve, The Fourth Season (Steam, 21 January 2026)](https://steamcommunity.com/games/CSGO/announcements/detail/511855214544814489) | [examples/counter-strike](examples/counter-strike/README.md) | 2026-12-22 |
 | 3 | [Van der Berg, Generating maps in OpenRA (2016)](https://www.thomasvanderberg.nl/blog/generating-maps-in-openra/) | [examples/openra](examples/openra/README.md) | 2026-12-22 |
