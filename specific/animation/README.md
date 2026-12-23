@@ -125,6 +125,14 @@ The demo below shows the difference. Every other demo on this page makes poses; 
 
 </div>
 
+**Who decides where the character is.** A search among clips doesn't answer that. In [For Honor](../../examples/for-honor/README.md) code moves a point, the same code runs ahead to give the search its path, and the body may be at most 15 cm away from the point ([Clavet, GDC 2016, slides 64 to 69](https://media.gdcvault.com/gdc2016/Presentations/Clavet_Simon_MotionMatching.pdf)). Holden's example does the same, with a soft pull and a largest distance and angle ([Holden, controller.cpp](https://raw.githubusercontent.com/orangeduck/Motion-Matching/57b7250e0d34a4e456a34d47e24c2f05fdcc711e/controller.cpp)). Pulling the body back has a price: it can bring in "quite a lot of foot sliding" ([Holden, Code vs Data Driven Displacement](https://theorangeduck.com/page/code-vs-data-driven-displacement)). See [`ANIM-39`](#ANIM-39) and [`ANIM-40`](#ANIM-40).
+
+<div class="demo" data-demo="body-on-a-leash" data-step="5" data-steps="4-10" markdown>
+
+[Interactive demo: the code walks, the body follows, steps 4 to 10](../../demos/body-on-a-leash.html#step=5&steps=4-10)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |

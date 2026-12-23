@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The code walks, the body follows: a predicted path that knows the walls, and a body on a leash, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 4.2em; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  /* ---- This demo's own controls ---- */
+  .field { display: flex; flex-direction: column; gap: 4px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .field .row { flex-wrap: nowrap; }
+  .field input[type="range"] { flex: 1 1 auto; min-width: 60px; margin: 0; }
+  .field output, .controls output { color: var(--fg); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #play { min-width: 7.6em; } #play, #jump { white-space: nowrap; }
+  .ckey .field { flex: 1 1 400px; flex-direction: row; align-items: center; gap: 8px; font-size: .84rem; }
+  .ckey .field > span:first-child { display: none; }
+  .ckey .field output { min-width: 4.1em; text-align: right; font-weight: 600; }
+  .ckey label { flex: 1 1 190px; }
+  .controls .field { grid-column: span 2; }
+  .side p { margin: 0 0 7px; }
+  @media (max-width: 560px) { .controls .field { grid-column: auto; } .ckey .field { flex-basis: 100%; } .ckey label { max-width: none; } #play { min-width: 0; } }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>The code walks, the body follows</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    A player wants the same push of the stick to do the same thing every time. Recorded movement can't promise that: every recorded stride has its own length and its own turn.
+    For Ubisoft Montreal's fighting game For Honor, Simon Clavet described a way out in
+    <a href="https://media.gdcvault.com/gdc2016/Presentations/Clavet_Simon_MotionMatching.pdf">a talk at GDC 2016</a>: the character is two things, a point that only code moves, and an animated body that follows it on a short leash.
+    Daniel Holden compares ways to keep the two together in <a href="https://theorangeduck.com/page/code-vs-data-driven-displacement">Code vs Data Driven Displacement</a>, with working code.
+    This page builds the pair for a porter with a parcel in a walled yard.
+    <strong>The porter, its strides, the yard, the route and every count are this page's own; nothing here is from the game, and the strides are written by code, not recorded.</strong>
+    Click through the steps, move the time and press Play. Nothing moves until you do.
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="450" role="img" aria-label="A point moved by code and a body that follows it, in a walled yard from above"></canvas>
+      <div class="meta">
+        <span id="budget"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" aria-label="Sources and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this moment</button>
+  </div>
+
+  <div class="controls">
+    <div class="field" id="tLabel"><span>Time on the route (a route lasts 14 s)</span>
+      <span class="row" style="flex:1 1 auto;min-width:0"><button class="btn" id="play" type="button">▶ Play</button><input type="range" id="t" min="0" max="840" step="1" aria-label="Time on the route, in frames of a sixtieth of a second"><output id="tOut"></output><button class="btn" id="jump" type="button">Next wish</button></span>
+    </div>
+    <label><span class="lx">Seed (any text): the yard, the wishes and the plates</span><span class="ls">Seed</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Seed"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label><span class="lx">Half-life of the point's spring (short: stiff; all steps)</span><span class="ls">Spring</span> <output id="hlOut"></output>
+      <input type="range" id="hl" min="0.1" max="0.5" step="0.01" aria-label="Half-life of the point's spring in seconds">
+    </label>
+    <label><span class="lx">Set of strides (steps 3 to 9; step 10 shows both)</span><span class="ls">Strides</span>
+      <select id="set" aria-label="Set of strides"><option value="0">quick: 85 strides</option><option value="1">heavy: 74 strides</option></select>
+    </label>
+    <label><span class="lx">Half-life of the soft pull (short: strong; steps 7 to 10)</span><span class="ls">Pull</span> <output id="pullOut"></output>
+      <input type="range" id="pull" min="0.05" max="0.8" step="0.01" aria-label="Half-life of the soft pull in seconds">
+    </label>
+    <label><span class="lx">Length of the leash (steps 8 to 10)</span><span class="ls">Leash</span> <output id="leashOut"></output>
+      <input type="range" id="leash" min="0" max="60" step="1" aria-label="Length of the leash in centimetres">
+    </label>
+    <label class="check"><input type="checkbox" id="cap"> <span>Limit the pull to half the body's own speed</span></label>
+    <label class="check"><input type="checkbox" id="soft"> <span>Soft pull together with the leash (steps 8 and 10)</span></label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (more marks in the picture of steps 2 to 5, and the numbers behind every step)</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <strong>What is For Honor's, and what isn't.</strong> The point moved by a spring, the prediction by the same code with stops at walls and ledges, the body moved by its animation and the 15 cm come from the slides of March 2016, a year before the game came out.
+    No source says that these numbers are the ones of the released game. The soft pull, its limit and the largest angle come from Holden's article and code, which aren't about For Honor.
+    The page on <a href="../examples/for-honor/">For Honor</a> gives the evidence for each step of the game's system, and the page on <a href="../specific/animation/">animation</a> has the rules:
+    <a href="../specific/animation/#ANIM-40">ANIM-40</a> on the prediction (steps 2 to 5) and <a href="../specific/animation/#ANIM-39">ANIM-39</a> on the point and the leash (steps 6 to 10).
+    How a search picks recordings is the subject of another demo, <a href="motion-matching.html">Choosing motion instead of making it</a>.
+  </div>
+
+  <h2 data-full-only>Eight of the sixteen routes in the counts</h2>
+  <p class="lede" data-full-only>The way of the point (line) and of the body (dots) over a whole route, with the settings and the way of following of the step above. Under each: the distance between the two. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>After <a href="https://media.gdcvault.com/gdc2016/Presentations/Clavet_Simon_MotionMatching.pdf" target="_blank" rel="noopener">Clavet, 2016</a> and <a href="https://theorangeduck.com/page/code-vs-data-driven-displacement" target="_blank" rel="noopener">Holden, 2021</a> · <a id="openFull" data-open-full target="_blank" rel="noopener" href="body-on-a-leash.html">Open full demo</a></p>
+
+  <footer data-full-only>
+    <p>
+      Demo for <em>procedural-generation-guidelines</em>. Sources:
+      <a href="https://media.gdcvault.com/gdc2016/Presentations/Clavet_Simon_MotionMatching.pdf">Motion Matching and The Road to Next-Gen Animation</a>
+      (Simon Clavet, Ubisoft Montreal, GDC 2016, slides; Developer, in development): the code decides the real simulation point (slide 64), a spring and damper on its velocity (65), animations that follow the simulation and move the character (66 and 67),
+      a clamp of 15 cm around the simulation (68), the simulation code run ahead to predict the path, with stops on walls and ledges (69 and 70), candidates judged by where they lead (55), and a game that could be played without animation (73).
+      <a href="https://www.youtube.com/watch?v=4pdcA3mhe0E">His second talk</a> (October 2016, read as a machine transcript) adds the guide lines along walls and ledges, three moments with the last one a second ahead, and that the point is where a fighter gets hit.
+      <a href="https://theorangeduck.com/page/code-vs-data-driven-displacement">Code vs Data Driven Displacement</a> (Daniel Holden, 2021), for the drift of a character that only its animation moves, the soft adjustment with a half-life, its limit of half the character's own speed, and the clamp by distance and angle; and his example
+      <a href="https://raw.githubusercontent.com/orangeduck/Motion-Matching/57b7250e0d34a4e456a34d47e24c2f05fdcc711e/controller.cpp">controller.cpp</a>,
+      for the numbers (a half-life of 0.27 s for the point, 0.1 s and 0.2 s for the pull on place and facing, 15 cm and 90° for the clamp, a prediction of one second) and for collisions inside the prediction.
+      The code here is new and written from these descriptions; no code or text is copied.
+    </p>
+    <p>
+      What is this page's own.
+      <strong>The setting:</strong> the yard, its walls, the porter, the plates, and the script of wishes, which runs at walls on purpose.
+      <strong>The point:</strong> it runs at 2.5 m/s and collides as a circle of 30 cm (Holden's code: 4 m/s and 60 cm). At a wall it loses the speed that goes into the wall, which Holden's code leaves in its spring. It faces the way it moves, not the way the stick points.
+      <strong>The strides:</strong> two sets written by code from a pace at the start, a pace at the end and a turn. Every stride lasts a third of a second. They are chosen three at a time, only at footfalls, by an exact search; the real systems compare poses too, and may jump at any moment and blend. There is no blending here, and no locking of the feet, which both sources use to hide a part of the sliding.
+      <strong>The measures:</strong> sliding is the distance that the pull and the leash move the body, added up over all frames. A body “inside a wall” has its middle in one, or is out of the yard. “Begins to slow or turn” is the start of the first stride that loses a fifth or more of its speed towards the wall. It is looked for from one second before the meeting, or from the last new wish if that is later, to 1.25 s after it. A meeting counts when the point runs into a wall with more than 0.8 m/s.
+      <strong>The counts</strong> run over the 16 seeds “name-1” to “name-16” and are never results of the sources. With other strides or another route they would be different.
+      <strong>Left out:</strong> ledges, slopes, sideways running, attacks, other characters, and the turning of the body towards its future place (slides 80 to 86).
+    </p>
+    <p>
+      Everything is deterministic: the seed, the time and all settings are stored in the page's address, so a copied link reproduces this exact picture.
+      See also the sibling demos, <a href="motion-matching.html">Choosing motion instead of making it</a>, <a href="planned-footholds.html">Planned footholds</a>
+      and <a href="look-before-you-place.html">Look before you place</a>.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// The model: a point moved by code, the same code run ahead, and a body that can only play strides.
+// Lengths are metres, times are frames of 1/60 s, angles are radians. Nothing here reads a clock or Math.random.
+// ---------------------------------------------------------------------------
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+function hashString(s) {               // FNV-1a, 32 bit
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function RNG(seed) {                   // this page's generator (mulberry32)
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const FPS = 60, DT = 1 / FPS, FRAMES = 840, YARD_W = 12, YARD_H = 6.6;
+const RUN = 2.5;                       // the speed that a fully pushed stick asks for
+const RADIUS = 0.3;                    // the point collides as a circle of this radius
+const AHEAD = 60;                      // the prediction looks one second ahead
+const DEG = Math.PI / 180, LN2 = Math.LN2;
+const wrap = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
+
+// The yard: four outer walls and a few blocks, as rectangles [x0, y0, x1, y1].
+function makeYard(seedText) {
+  const r = RNG(hashString(seedText + "/yard")), blocks = [], GAP = 1.25;
+  const kinds = [[2.6, 0.35], [0.35, 2.4], [1.1, 1.1], [1.9, 0.35], [0.35, 1.8]];
+  const first = Math.floor(r() * 2);
+  const want = [kinds[first], kinds[1 - first], kinds[2], kinds[3 + Math.floor(r() * 2)]];
+  for (const [w, h] of want) {
+    for (let tries = 0; tries < 60; tries++) {
+      // a wall may touch the outer wall on one side, or stand free
+      let x = 1.4 + r() * (YARD_W - 2.8 - w), y = 1.4 + r() * (YARD_H - 2.8 - h);
+      const join = r();
+      if (h > w && join < 0.5) y = join < 0.25 ? 0 : YARD_H - h;
+      const b = [x, y, x + w, y + h];
+      if (blocks.every(c => b[0] > c[2] + GAP || c[0] > b[2] + GAP || b[1] > c[3] + GAP || c[1] > b[3] + GAP)) { blocks.push(b); break; }
+    }
+  }
+  const T = 6;                          // outside the yard counts as wall
+  const outer = [[-T, -T, YARD_W + T, 0], [-T, YARD_H, YARD_W + T, YARD_H + T], [-T, 0, 0, YARD_H], [YARD_W, 0, YARD_W + T, YARD_H]];
+  return { blocks, rects: outer.concat(blocks) };
+}
+const inRect = (b, x, y, grow) => x > b[0] - grow && x < b[2] + grow && y > b[1] - grow && y < b[3] + grow;
+const inWall = (yard, x, y, grow) => yard.rects.some(b => inRect(b, x, y, grow || 0));
+
+// The one function that moves the point: a critically damped spring on the velocity, then the walls.
+// p: { x, y, vx, vy, ax, ay, h, w, g } with the facing h, its turning speed w and its goal g. walls: the yard, or null to leave them out.
+function movePoint(p, sx, sy, half, walls) {
+  const k = 2 * LN2 / half, e = Math.exp(-k * DT);       // the spring's rate from its half-life
+  // the exact solution of the spring over one frame, for x and for y
+  const gx = sx * RUN, gy = sy * RUN, ux0 = p.vx - gx, uy0 = p.vy - gy, ux1 = p.ax + ux0 * k, uy1 = p.ay + uy0 * k;
+  let x = p.x + gx * DT + (ux0 + ux1 / k - e * (ux0 + ux1 * DT + ux1 / k)) / k, y = p.y + gy * DT + (uy0 + uy1 / k - e * (uy0 + uy1 * DT + uy1 / k)) / k;
+  let vx = e * (ux0 + ux1 * DT) + gx, vy = e * (uy0 + uy1 * DT) + gy, ax = e * (p.ax - ux1 * k * DT), ay = e * (p.ay - uy1 * k * DT), hit = null;
+  if (walls) {
+    const R = walls.rects;
+    for (let i = 0; i < R.length; i++) {
+      const b = R[i]; if (x <= b[0] - RADIUS || x >= b[2] + RADIUS || y <= b[1] - RADIUS || y >= b[3] + RADIUS) continue;
+      const dx = x - clamp(x, b[0], b[2]), dy = y - clamp(y, b[1], b[3]), d = Math.sqrt(dx * dx + dy * dy);
+      if (d >= RADIUS || d === 0) continue;
+      const nx = dx / d, ny = dy / d, into = -(vx * nx + vy * ny), pull = -(ax * nx + ay * ny);
+      x += nx * (RADIUS - d); y += ny * (RADIUS - d);    // push the circle out, and drop the speed into the wall
+      if (into > 0) { vx += into * nx; vy += into * ny; hit = { nx, ny, into }; }
+      if (pull > 0) { ax += pull * nx; ay += pull * ny; }
+    }
+  }
+  // the facing: a spring of the same kind, towards the way the point moves
+  const g = vx * vx + vy * vy > 0.12 ? Math.atan2(vy, vx) : p.g, j0 = wrap(p.h - g), j1 = p.w + j0 * k;
+  return { x, y, vx, vy, ax, ay, h: g + e * (j0 + j1 * DT), w: e * (p.w - j1 * k * DT), g, hit };
+}
+// The same function, run ahead with the stick held as it is now.
+function predict(p, sx, sy, half, walls, n) {
+  const out = [p]; let q = p;
+  for (let i = 0; i < (n || AHEAD); i++) { q = movePoint(q, sx, sy, half, walls); out.push(q); }
+  return out;
+}
+
+// The player: a fixed script of stick directions from the seed. It is written once, against the spring of 0.27 s,
+// so other settings of the spring get the same wishes.
+const HALF0 = 0.27;
+function rayDist(yard, x, y, a) {      // how far a ray runs before it meets a wall, and that wall's side
+  const cx = Math.cos(a), cy = Math.sin(a); let best = 99, n = null;
+  for (const b of yard.rects) {
+    const x0 = b[0] - RADIUS, y0 = b[1] - RADIUS, x1 = b[2] + RADIUS, y1 = b[3] + RADIUS;
+    let t0 = 0, t1 = 99, side = null;
+    for (const [o, d, lo, hi, ax] of [[x, cx, x0, x1, 0], [y, cy, y0, y1, 1]]) {
+      if (Math.abs(d) < 1e-9) { if (o < lo || o > hi) t0 = 1e9; continue; }
+      let a0 = (lo - o) / d, a1 = (hi - o) / d; if (a0 > a1) { const s = a0; a0 = a1; a1 = s; }
+      if (a0 > t0) { t0 = a0; side = ax; } t1 = Math.min(t1, a1);
+    }
+    if (t0 < t1 && side !== null && t0 < best) { best = t0; n = side; }
+  }
+  return { d: best, across: n === null ? 1 : Math.abs(n === 0 ? cx : cy) };   // across: 1 for straight at the wall
+}
+function makeScript(seedText, yard) {
+  const r = RNG(hashString(seedText + "/stick")), stick = [], segs = [];
+  let x, y;
+  do { x = 1 + r() * (YARD_W - 2); y = 1 + r() * (YARD_H - 2); } while (inWall(yard, x, y, RADIUS + 0.25));
+  const start = { x, y, vx: 0, vy: 0, ax: 0, ay: 0, h: 0, w: 0, g: 0, hit: null };
+  let p = start, a = 0; const track = [start];
+  const kinds = ["wall", "slant", "cross", "wall", "stop", "turn", "slant", "cross", "wall", "turn", "slant", "cross"];
+  // the first is always a wall run; the rest is shuffled
+  for (let i = kinds.length - 1; i > 1; i--) { const j = 1 + Math.floor(r() * i); [kinds[i], kinds[j]] = [kinds[j], kinds[i]]; }
+  const pick = (kind) => {
+    let best = null, bs = -1e9;
+    for (let i = 0; i < 48; i++) {
+      const c = i / 48 * 2 * Math.PI, q = rayDist(yard, p.x + p.vx * 0.2, p.y + p.vy * 0.2, c), turn = Math.abs(wrap(c - a));
+      let s = r() * 1.2;
+      if (kind === "wall") s += (q.across > 0.985 ? 4 : 0) - Math.abs(q.d - 2.8);
+      else if (kind === "slant") s += (q.across > 0.6 && q.across < 0.86 ? 4 : 0) - Math.abs(q.d - 2.4);
+      else if (kind === "turn") s += (turn > 2.2 ? 4 : 0) + Math.min(q.d, 3);
+      else s += Math.min(q.d, 4.5) + (turn > 0.5 && turn < 2 ? 1 : 0);
+      if (segs.length && turn < 0.3) s -= 3;
+      if (s > bs) { bs = s; best = { a: c, d: q.d }; }
+    }
+    return best;
+  };
+  for (let k = 0; stick.length < FRAMES; k++) {
+    const kind = kinds[k % kinds.length], from = stick.length;
+    let sx = 0, sy = 0, len, wallRun = kind === "wall" || kind === "slant";
+    if (kind === "stop") len = 36 + Math.floor(r() * 24);
+    else {
+      const c = pick(kind); a = c.a; sx = Math.cos(a); sy = Math.sin(a);
+      len = wallRun ? 150 : 55 + Math.floor(r() * 45);
+      if (!wallRun) len = Math.min(len, Math.max(24, Math.round((c.d - 0.6) / RUN * 60)));
+    }
+    const hold = 26 + Math.floor(r() * 16); let since = -1;
+    for (let i = 0; i < len && stick.length < FRAMES; i++) {
+      p = movePoint(p, sx, sy, HALF0, yard); track.push(p); stick.push([sx, sy]);
+      if (wallRun) { if (since < 0 && p.hit && p.hit.into > 0.8) since = 0; if (since >= 0 && ++since > hold) break; }
+    }
+    segs.push({ from, to: stick.length, kind, sx, sy, a: kind === "stop" ? null : a });
+  }
+  return { start, stick, segs, track };       // track: the way of the point with the spring of 0.27 s
+}
+
+// The strides: the "recordings", written by code. A stride lasts 20 frames, one foot's step. It has a pace at its start
+// and its end and a turn, and from these its own way over the ground, with the sway of a runner.
+const STRIDE = 20;
+const SETS = [
+  { name: "quick", levels: [0, 0.9, 1.75, 2.5, 3], turns: [[0, 50, 95], [0, 40, 80], [0, 30, 60], [0, 18, 36], [0, 14]], sway: 0.025, jump: 2 },
+  { name: "heavy", levels: [0, 0.65, 1.3, 1.9, 2.5, 2.9], turns: [[0, 35, 70], [0, 28, 56], [0, 22, 44], [0, 16, 32], [0, 12, 24], [0, 10]], sway: 0.045, jump: 1 },
+];
+const smooth = u => u * u * (3 - 2 * u);
+SETS.forEach(S => {
+  S.from = S.levels.map(() => []); S.all = [];
+  S.levels.forEach((v0, i) => S.levels.forEach((v1, j) => {
+    if (Math.abs(i - j) > S.jump) return;
+    const sizes = S.turns[Math.max(i, j)];
+    for (const d of sizes) for (const sg of d ? [-1, 1] : [1]) {
+      const turn = d * sg * DEG, fx = [0], fy = [0], fh = [0]; let x = 0, y = 0;
+      for (let f = 1; f <= STRIDE; f++) {
+        const u = (f - 0.5) / STRIDE, v = v0 + (v1 - v0) * smooth(u), h = turn * smooth(u);
+        x += v * DT * Math.cos(h); y += v * DT * Math.sin(h); fx.push(x); fy.push(y); fh.push(turn * smooth(f / STRIDE));
+      }
+      const wide = S.sway * Math.min(1, (v0 + v1) / 4), sway = fx.map((q, f) => wide * Math.sin(Math.PI * f / STRIDE));   // to the side of the standing foot
+      const c = { id: S.all.length, i, j, v0, v1, turn, fx, fy, fh, sway, x, y };
+      S.all.push(c); S.from[i].push(c);
+    }
+  }));
+});
+
+// The search, at every footfall: chains of three strides, one second in all, against three moments of the wanted path.
+// It is exact: a branch is left only when its cost so far, plus the least that its next stride must cost (no stride from
+// there is long or short enough to reach the wanted place), is not lower than the best full chain.
+const COST = { pos: [0.6, 0.9, 1], face: 0.06, pace: 0.02, turn: 0.01 };
+SETS.forEach(S => {
+  S.tab = S.from.map(list => ({ n: list.length, list, x: Float64Array.from(list, c => c.x), y: Float64Array.from(list, c => c.y), t: Float64Array.from(list, c => c.turn), j: Int32Array.from(list, c => c.j),
+    own: Float64Array.from(list, c => COST.pace * (c.v1 - c.v0) ** 2 + COST.turn * c.turn * c.turn), far: Math.max(...list.map(c => Math.hypot(c.x, c.y))), near: Math.min(...list.map(c => Math.hypot(c.x, c.y))) }));
+});
+const BUF = [0, 1].map(() => ({ cost: new Float64Array(64), x: new Float64Array(64), y: new Float64Array(64), h: new Float64Array(64), order: new Int32Array(64) }));
+function expand(tab, x, y, h, base, q, wp, buf) {        // every stride from here, sorted by cost
+  const ch = Math.cos(h), sh = Math.sin(h);
+  for (let i = 0; i < tab.n; i++) {
+    const nx = x + ch * tab.x[i] - sh * tab.y[i], ny = y + sh * tab.x[i] + ch * tab.y[i], nh = h + tab.t[i], dx = nx - q.x, dy = ny - q.y, dh = wrap(nh - q.h);
+    buf.x[i] = nx; buf.y[i] = ny; buf.h[i] = nh; const c = base + wp * (dx * dx + dy * dy) + COST.face * dh * dh + tab.own[i]; buf.cost[i] = c;
+    let k = i; while (k > 0 && buf.cost[buf.order[k - 1]] > c) { buf.order[k] = buf.order[k - 1]; k--; } buf.order[k] = i;
+  }
+}
+const least = (tab, x, y, q, wp) => { const d = Math.sqrt((q.x - x) ** 2 + (q.y - y) ** 2), m = d > tab.far ? d - tab.far : d < tab.near ? tab.near - d : 0; return wp * m * m; };
+function choose(S, level, bx, by, bh, want) {
+  let best = 1e9, a = 0, b = 0, c = 0;
+  const T0 = S.tab[level], B0 = BUF[0], B1 = BUF[1], q = want[2], wp = COST.pos[2];
+  expand(T0, bx, by, bh, 0, want[0], COST.pos[0], B0);
+  for (let i = 0; i < T0.n; i++) {
+    const p = B0.order[i]; if (B0.cost[p] >= best) break;
+    const T1 = S.tab[T0.j[p]]; if (B0.cost[p] + least(T1, B0.x[p], B0.y[p], want[1], COST.pos[1]) >= best) continue; expand(T1, B0.x[p], B0.y[p], B0.h[p], B0.cost[p], want[1], COST.pos[1], B1);
+    for (let j = 0; j < T1.n; j++) {
+      const r = B1.order[j]; if (B1.cost[r] >= best) break;
+      const T2 = S.tab[T1.j[r]]; if (B1.cost[r] + least(T2, B1.x[r], B1.y[r], q, wp) >= best) continue;
+      const x = B1.x[r], y = B1.y[r], h = B1.h[r], base = B1.cost[r], ch = Math.cos(h), sh = Math.sin(h);
+      for (let k = 0; k < T2.n; k++) {
+        const dx = x + ch * T2.x[k] - sh * T2.y[k] - q.x, dy = y + sh * T2.x[k] + ch * T2.y[k] - q.y;
+        let cost = base + wp * (dx * dx + dy * dy) + T2.own[k]; if (cost >= best) continue;
+        const dh = wrap(h + T2.t[k] - q.h); cost += COST.face * dh * dh;
+        if (cost < best) { best = cost; a = p; b = r; c = k; }
+      }
+    }
+  }
+  const s0 = T0.list[a], s1 = S.tab[s0.j].list[b];
+  return { chain: [s0, s1, S.tab[s1.j].list[c]], cost: best };
+}
+
+// The point's whole route.
+function makeRoute(seedText, half) {
+  const yard = makeYard(seedText), sc = makeScript(seedText, yard), pts = [sc.start], meets = [];
+  let p = sc.start;
+  for (let f = 0; f < FRAMES; f++) {
+    p = half === HALF0 ? sc.track[f + 1] : movePoint(p, sc.stick[f][0], sc.stick[f][1], half, yard); pts.push(p);
+    if (p.hit && p.hit.into > 0.8 && !(meets.length && f + 1 - meets[meets.length - 1].f < 20)) {
+      const before = pts[f], sp = Math.hypot(before.vx, before.vy);
+      meets.push({ f: f + 1, into: p.hit.into, sp, front: p.hit.into / Math.max(sp, 1e-6), nx: p.hit.nx, ny: p.hit.ny });
+    }
+  }
+  let len = 0; for (let f = 1; f <= FRAMES; f++) len += Math.hypot(pts[f].x - pts[f - 1].x, pts[f].y - pts[f - 1].y);
+  return { yard, sc, pts, meets, len, half, asked: [null, null] };
+}
+// What the search is asked at every footfall: the path 20, 40 and 60 frames ahead, without the walls (0) or with them (1).
+function asks(route, walls) {
+  if (route.asked[walls]) return route.asked[walls];
+  const out = [];
+  for (let f = 0; f < FRAMES; f += STRIDE) {
+    const st = route.sc.stick[f], q = predict(route.pts[f], st[0], st[1], route.half, walls ? route.yard : null);
+    out.push([q[20], q[40], q[60]]);
+  }
+  return route.asked[walls] = out;
+}
+// The body on that route. o.set: which strides. o.walls: does the prediction know the walls? o.pull: half-life of the
+// pull, 0 for none. o.cap: is the pull limited to half the body's own speed? o.leash, o.angle: the limits, or null.
+const tracks = () => { const n = FRAMES + 1, B = {}; for (const k of ["x", "y", "h", "v", "d", "a", "slip"]) B[k] = new Float64Array(n); B.tug = new Uint8Array(n); B.twist = new Uint8Array(n); return B; };
+const SPARE = tracks();                // the counts over many routes write every body into the same arrays
+function makeBody(route, o, spare) {
+  const S = SETS[o.set], ask = asks(route, o.walls ? 1 : 0), n = FRAMES + 1, B = Object.assign({}, spare ? SPARE : tracks(), { o, plays: [], slide: 0, turned: 0 });
+  if (spare) { B.tug.fill(0); B.twist.fill(0); B.v[0] = B.d[0] = B.a[0] = B.slip[0] = 0; }
+  const p0 = route.pts[0];
+  let x = p0.x, y = p0.y, h = p0.h, level = 0, play = null, foot = 1;
+  B.x[0] = x; B.y[0] = y; B.h[0] = h;
+  const g = o.pull > 0 ? 1 - Math.exp(-LN2 * DT / o.pull) : 0, g2 = o.pull > 0 ? 1 - Math.exp(-LN2 * DT / (2 * o.pull)) : 0;   // the facing is pulled half as fast
+  for (let f = 0; f < FRAMES; f++) {
+    const k = f % STRIDE;
+    if (k === 0) {
+      const got = choose(S, level, x, y, h, ask[f / STRIDE]);
+      foot = -foot; play = { f, c: got.chain[0], chain: got.chain, foot, x, y, h, cost: got.cost, level };
+      B.plays.push(play); level = play.c.j;
+    }
+    // 1. the stride moves and turns the body
+    const c = play.c, dh = c.fh[k + 1] - c.fh[k], base = h - c.fh[k];
+    const lx = c.fx[k + 1] - c.fx[k], ly = c.fy[k + 1] - c.fy[k], sw = (c.sway[k + 1] - c.sway[k]) * play.foot;
+    const cb = Math.cos(base), sb = Math.sin(base);
+    x += cb * lx - sb * (ly + sw); y += sb * lx + cb * (ly + sw); h += dh;
+    const own = Math.sqrt(lx * lx + ly * ly) / DT;
+    // 2. the pull and 3. the leash: movement that the stride doesn't contain
+    const q = route.pts[f + 1], x1 = x, y1 = y, h1 = h;
+    if (o.pull > 0) {
+      let mx = (q.x - x) * g, my = (q.y - y) * g; const m = Math.sqrt(mx * mx + my * my), top = 0.5 * own * DT;
+      if (o.cap && m > top) { mx *= top / m; my *= top / m; }
+      x += mx; y += my;
+      let mh = wrap(q.h - h) * g2; const topH = 0.5 * Math.abs(dh);
+      if (o.cap && Math.abs(mh) > topH) mh = Math.sign(mh) * topH;
+      h += mh;
+    }
+    if (o.leash != null) {
+      const dx = x - q.x, dy = y - q.y, d = Math.sqrt(dx * dx + dy * dy);
+      if (d > o.leash) { x = q.x + dx * o.leash / (d || 1); y = q.y + dy * o.leash / (d || 1); B.tug[f + 1] = 1; }
+    }
+    if (o.angle != null) { const d = wrap(h - q.h); if (Math.abs(d) > o.angle) { h = q.h + Math.sign(d) * o.angle; B.twist[f + 1] = 1; } }
+    const slip = Math.sqrt((x - x1) ** 2 + (y - y1) ** 2), ex = x - q.x, ey = y - q.y;
+    B.slide += slip; B.turned += Math.abs(wrap(h - h1)); B.slip[f + 1] = slip;
+    B.x[f + 1] = x; B.y[f + 1] = y; B.h[f + 1] = h; B.v[f + 1] = own;
+    B.d[f + 1] = Math.sqrt(ex * ex + ey * ey); B.a[f + 1] = Math.abs(wrap(h - q.h));
+  }
+  let sum = 0, max = 0, maxF = 0; for (let f = 0; f <= FRAMES; f++) { sum += B.d[f]; if (B.d[f] > max) { max = B.d[f]; maxF = f; } }
+  B.mean = sum / n; B.max = max; B.maxF = maxF;
+  return B;
+}
+
+// Four bell plates in the floor, near the route, for the last step: a rule of the game that has to ask somebody.
+const PLATE_R = 0.4;
+function makePlates(seedText, yard, sc) {
+  const r = RNG(hashString(seedText + "/plates")), out = [];
+  for (let i = 0; i < 4; i++) for (let tries = 0; tries < 40; tries++) {
+    const f = Math.floor(FRAMES * (i + 0.15 + 0.7 * r()) / 4), a = r() * 2 * Math.PI, d = r() * 0.42, x = sc.track[f + 1].x + d * Math.cos(a), y = sc.track[f + 1].y + d * Math.sin(a);
+    if (inWall(yard, x, y, PLATE_R + 0.05) || out.some(q => Math.hypot(q.x - x, q.y - y) < 1.1)) continue;
+    out.push({ x, y }); break;
+  }
+  return out;
+}
+// The bells: every time somebody steps on a plate. at(f) gives the place that the rule asks for.
+function bells(plates, at) {
+  const out = [], on = plates.map(() => null);
+  for (let f = 0; f <= FRAMES; f++) { const q = at(f); plates.forEach((p, i) => {
+    const is = (q.x - p.x) ** 2 + (q.y - p.y) ** 2 < PLATE_R * PLATE_R;
+    if (is && !on[i]) out.push(on[i] = { i, f, to: f }); else if (!is) on[i] = null; if (on[i]) on[i].to = f;
+  }); }
+  return out;
+}
+
+// When does the body begin to slow or turn at a wall? The first stride that loses a fifth or more of its speed towards
+// that wall, among the strides chosen since the wish last changed and not earlier than a second before the meeting,
+// because the wall can't be in a prediction before that. In frames after the meeting (negative: before it), or null.
+const LOOK = 75;                       // frames shown and searched on each side of a meeting
+function brake(route, B, m) {
+  const from = Math.max(m.f - AHEAD, route.sc.segs.find(s => m.f - 1 >= s.from && m.f - 1 < s.to).from);
+  for (const p of B.plays) {
+    if (p.f < from || p.f > m.f + LOOK) continue;
+    const at = (v, h) => -v * (Math.cos(h) * m.nx + Math.sin(h) * m.ny), a = at(p.c.v0, p.h), z = at(p.c.v1, p.h + p.c.turn);
+    if (a > 1.2 && z < 0.8 * a) return p.f - m.f;
+  }
+  return null;
+}
+const wallTime = (route, B) => { let n = 0; for (let f = 0; f <= FRAMES; f++) if (inWall(route.yard, B.x[f], B.y[f], 0)) n++; return n; };
+// How good is the prediction? For every moment: how far from the predicted place is the point one second later?
+function foresight(route) {
+  const err = [], held = []; let maxHeld = 0, nHeld = 0, sum = 0, nCh = 0, maxCh = 0;
+  for (let f = 0; f + AHEAD <= FRAMES; f += 5) {
+    const st = route.sc.stick, q = predict(route.pts[f], st[f][0], st[f][1], route.half, route.yard)[AHEAD], p = route.pts[f + AHEAD], e = Math.hypot(q.x - p.x, q.y - p.y);
+    let same = true; for (let i = f + 1; i < f + AHEAD && same; i++) if (st[i][0] !== st[f][0] || st[i][1] !== st[f][1]) same = false;
+    err.push(e); held.push(same);
+    if (same) { nHeld++; maxHeld = Math.max(maxHeld, e); } else { nCh++; sum += e; maxCh = Math.max(maxCh, e); }
+  }
+  return { every: 5, err, held, nHeld, maxHeld, nCh, meanCh: nCh ? sum / nCh : 0, maxCh };
+}
+
+// ---------------------------------------------------------------------------
+// Caches, counts over many routes, and what each step needs
+// ---------------------------------------------------------------------------
+const MANY = 16;                       // routes in every count: the seeds "name-1" to "name-16"
+const SWEEP = [0, 0.05, 0.15, 0.3, 0.6, null];              // lengths of the leash in step 9; null is no leash
+const memo = new Map();
+function once(key, make) { if (!memo.has(key)) { if (memo.size > 900) memo.clear(); memo.set(key, make()); } return memo.get(key); }
+const routeOf = (seed, hl) => once("r|" + seed + "|" + hl, () => makeRoute(seed, hl));
+const bodyOf = (seed, hl, o) => once("b|" + seed + "|" + hl + "|" + JSON.stringify(o), () => makeBody(routeOf(seed, hl), o));
+const platesOf = (seed, hl) => once("p|" + seed, () => { const r = routeOf(seed, hl); return makePlates(seed, r.yard, r.sc); });
+const siblings = seed => Array.from({ length: MANY }, (_, i) => seed + "-" + (i + 1));
+// One way of following, counted over the many routes.
+function tally(seed, hl, o) {
+  return once("t|" + seed + "|" + hl + "|" + JSON.stringify(o), () => {
+    const T = { mean: 0, max: 0, slide: 0, len: 0, wall: 0, tug: 0, twist: 0, twistRoutes: 0, meets: 0, brakes: [] };
+    for (const name of siblings(seed)) {
+      const r = routeOf(name, hl), B = makeBody(r, o, true);
+      T.mean += B.mean / MANY; T.max = Math.max(T.max, B.max); T.slide += B.slide; T.len += r.len; T.wall += wallTime(r, B) / MANY;
+      let tw = 0; for (let f = 1; f <= FRAMES; f++) { T.tug += B.tug[f] / (FRAMES * MANY); tw += B.twist[f]; } T.twist += tw / (FRAMES * MANY); if (tw) T.twistRoutes++;
+      for (const m of r.meets) { T.meets++; T.brakes.push(brake(r, B, m)); }
+    }
+    T.rate = T.slide / T.len;          // metres of sliding for every metre of the route
+    T.before = T.brakes.filter(b => b !== null && b < 0).length;
+    return T;
+  });
+}
+const FREE = (set, walls) => ({ set, walls, pull: 0, cap: true, leash: null, angle: null });
+const PULLED = P => ({ set: P.set, walls: true, pull: P.pull, cap: P.cap, leash: null, angle: null });
+const LEASHED = (P, set, leash, soft) => ({ set, walls: true, pull: soft ? P.pull : 0, cap: P.cap, leash, angle: leash === null ? null : Math.PI / 2 });
+
+const S = { POINT: 0, AHEAD: 1, STRIDES: 2, NOWALL: 3, WALL: 4, DRIFT: 5, PULL: 6, LEASH: 7, PRICE: 8, RULES: 9 };
+const GROUP = [0, 0, 0, 1, 1, 2, 2, 2, 3, 4];         // steps of one group show the same moment
+const nearestMeet = (route, t) => route.meets.reduce((b, m) => (b === null || Math.abs(m.f - t) < Math.abs(b.f - t) ? m : b), null);
+const BEFORE_MEET = 18;
+// The bells of one route: every ring that the point causes, and what the two bodies would have made of it.
+function compareBells(route, plates, bodies) {
+  const mine = bells(plates, f => route.pts[f]), rows = mine.map(b => ({ ...b, by: "point", got: [null, null] })), counts = [];
+  bodies.forEach((B, k) => {
+    const c = { missed: 0, extra: 0, late: 0, sum: 0, same: 0 };
+    for (const b of bells(plates, f => ({ x: B.x[f], y: B.y[f] }))) {
+      let best = null; for (const r of rows) if (r.by === "point" && r.i === b.i && !r.got[k] && Math.abs(r.f - b.f) < 60 && (!best || Math.abs(r.f - b.f) < Math.abs(best.f - b.f))) best = r;
+      if (best) best.got[k] = b; else {
+        c.extra++; const other = rows.find(r => r.by === "body" && r.i === b.i && !r.got[k] && Math.abs(r.f - b.f) < 60);
+        if (other) other.got[k] = b; else { const row = { ...b, by: "body", got: [null, null] }; row.got[k] = b; rows.push(row); }
+      }
+    }
+    for (const r of rows) if (r.by === "point") { if (!r.got[k]) c.missed++; else { const d = Math.abs(r.got[k].f - r.f); c.sum += d; if (d) c.late++; else c.same++; } }
+    counts.push(c);
+  });
+  rows.sort((a, b) => a.f - b.f);
+  return { rows, counts, rung: mine.length };
+}
+function bellTally(P) {
+  return once("bells|" + [P.seed, P.hl, P.pull, P.cap, P.soft, P.leash].join("|"), () => {
+    const T = [0, 1].map(() => ({ routes: 0, missed: 0, extra: 0, late: 0, sum: 0, same: 0 })); let rung = 0;
+    for (const name of siblings(P.seed)) {
+      const r = routeOf(name, P.hl), q = compareBells(r, platesOf(name, P.hl), [0, 1].map(k => makeBody(r, LEASHED(P, k, P.leash, P.soft))));
+      rung += q.rung; q.counts.forEach((c, k) => { for (const v of ["missed", "extra", "late", "sum", "same"]) T[k][v] += c[v]; if (c.missed + c.extra + c.late) T[k].routes++; });
+    }
+    return { rung, T };
+  });
+}
+function derive(P) {
+  const R = routeOf(P.seed, P.hl), D = { R, t: P.t, p: R.pts[P.t], st: R.sc.stick[Math.min(P.t, FRAMES - 1)] }, s = P.step;
+  D.seg = R.sc.segs.find(g => P.t < g.to) || R.sc.segs[R.sc.segs.length - 1];
+  D.play = Math.min(Math.floor(P.t / STRIDE), FRAMES / STRIDE - 1);
+  const get = o => bodyOf(P.seed, P.hl, o);
+  if (s === S.AHEAD) { D.path = predict(D.p, D.st[0], D.st[1], P.hl, R.yard); D.fore = once("f|" + P.seed + "|" + P.hl, () => foresight(R)); }
+  if (s === S.STRIDES) D.B = get(FREE(P.set, true));
+  if (s === S.NOWALL || s === S.WALL) {
+    D.meet = nearestMeet(R, P.t); D.A = get(FREE(P.set, false)); D.B = get(FREE(P.set, true));
+    D.pathA = predict(D.p, D.st[0], D.st[1], P.hl, null); D.pathB = predict(D.p, D.st[0], D.st[1], P.hl, R.yard);
+    if (D.meet) { D.brA = brake(R, D.A, D.meet); D.brB = brake(R, D.B, D.meet); }
+    D.tA = tally(P.seed, P.hl, FREE(P.set, false)); D.tB = tally(P.seed, P.hl, FREE(P.set, true)); D.wA = wallTime(R, D.A); D.wB = wallTime(R, D.B);
+  }
+  if (s === S.DRIFT) { D.B = get(FREE(P.set, true)); D.tB = tally(P.seed, P.hl, FREE(P.set, true)); }
+  if (s === S.PULL) { D.B = get(PULLED(P)); D.C = get(FREE(P.set, true)); D.tB = tally(P.seed, P.hl, PULLED(P)); D.tC = tally(P.seed, P.hl, FREE(P.set, true)); }
+  if (s === S.LEASH) {
+    D.B = get(LEASHED(P, P.set, P.leash, P.soft)); const no = P.soft ? PULLED(P) : FREE(P.set, true); D.C = get(no); D.tC = tally(P.seed, P.hl, no); D.tB = tally(P.seed, P.hl, LEASHED(P, P.set, P.leash, P.soft));
+    D.tugs = []; for (let f = 1; f <= FRAMES; f++) if (D.B.tug[f]) { const l = D.tugs[D.tugs.length - 1]; if (l && l[1] === f - 1) l[1] = f; else D.tugs.push([f, f]); }
+  }
+  if (s === S.PRICE) {
+    D.sweep = [true, false].map(soft => SWEEP.map(l => tally(P.seed, P.hl, LEASHED(P, P.set, l, soft))));
+    D.here = [true, false].map(soft => tally(P.seed, P.hl, LEASHED(P, P.set, P.leash, soft)));
+  }
+  if (s === S.RULES) {
+    D.plates = platesOf(P.seed, P.hl); D.both = [0, 1].map(k => get(LEASHED(P, k, P.leash, P.soft))); D.B = D.both[P.set];
+    D.bells = compareBells(R, D.plates, D.both); D.bt = bellTally(P);
+  }
+  return D;
+}
+// The moment that a step opens with, worked out from the route.
+function defaultT(P) {
+  const R = routeOf(P.seed, P.hl), g = GROUP[P.step];
+  if (g === 0) {
+    let best = 60, bs = -1;
+    R.sc.segs.forEach((s, i) => {
+      const o = R.sc.segs[i - 1]; if (!o || s.a === null) return;
+      const t = Math.ceil((s.from + 4) / STRIDE) * STRIDE + 6; if (t + AHEAD >= FRAMES) return;
+      const turn = o.a === null ? 0.5 : Math.abs(wrap(s.a - o.a)), clear = !R.meets.some(m => m.f > t - 30 && m.f < t + AHEAD + 5), held = s.to >= t + AHEAD;
+      const pace = Math.hypot(R.pts[t].vx, R.pts[t].vy), score = (clear ? 4 : 0) + (held ? 2 : 0) + (pace > 1.2 && o.a !== null ? 2 : 0) + (turn > 0.8 && turn < 2.4 ? 1.5 : 0);
+      if (score > bs) { bs = score; best = t; }
+    });
+    return best;
+  }
+  if (g === 1) {
+    const A = bodyOf(P.seed, P.hl, FREE(P.set, false)), B = bodyOf(P.seed, P.hl, FREE(P.set, true)); let best = null, bs = -1e9;
+    for (const m of R.meets) {
+      const a = brake(R, A, m), b = brake(R, B, m); let deep = 0;
+      for (let f = m.f; f < Math.min(FRAMES, m.f + 45); f++) deep += (inWall(R.yard, A.x[f], A.y[f], 0) ? 1 : 0) - (inWall(R.yard, B.x[f], B.y[f], 0) ? 2 : 0);
+      const score = (m.front > 0.97 ? 20 : 0) + (b !== null && b < 0 ? 25 : 0) + (a === null || a > 0 ? 25 : 0) + deep + (m.f + 60 <= FRAMES ? 10 : 0);
+      if (score > bs) { bs = score; best = m; }
+    }
+    return best ? Math.max(0, best.f - BEFORE_MEET) : 60;
+  }
+  if (g === 2) {                        // the leash acts, and without it the body would be far away
+    const A = bodyOf(P.seed, P.hl, FREE(P.set, true)), B = bodyOf(P.seed, P.hl, PULLED(P)), L = bodyOf(P.seed, P.hl, LEASHED(P, P.set, P.leash, true)); let best = B.maxF, bd = -1;
+    for (let f = 30; f <= FRAMES - 30; f++) { const v = Math.min(A.d[f], B.d[f]); if (L.tug[f] && v > bd) { bd = v; best = f; } }
+    return best;
+  }
+  if (g === 4) {
+    const B = [0, 1].map(k => bodyOf(P.seed, P.hl, LEASHED(P, k, P.leash, P.soft))), q = compareBells(R, platesOf(P.seed, P.hl), B); let best = null, bs = -1;
+    for (const r of q.rows) { const p = R.pts[r.f], c = platesOf(P.seed, P.hl)[r.i], v = r.by === "body" ? ((p.x - c.x) ** 2 + (p.y - c.y) ** 2 < PLATE_R * PLATE_R ? 25 : 35) : r.got.reduce((n, g) => n + (g ? Math.min(20, Math.abs(g.f - r.f)) : 30), 0); if (v > bs) { bs = v; best = r; } }
+    return best ? Math.min(FRAMES, best.f + 2) : 60;
+  }
+  return 60;
+}
+// Where the jump button goes from here.
+const JUMP = ["Next wish", "Next wish", "Next wish", "Next wall", "Next wall", "Largest drift", "Largest drift", "Next tug", null, "Next bell"];
+function jumpTo(P, D) {
+  const after = (list, now) => { const l = list.filter(v => v >= 0 && v <= FRAMES).sort((a, b) => a - b); return l.length ? (l.find(v => v > now) ?? l[0]) : null; };
+  if (P.step <= S.STRIDES) return after(D.R.sc.segs.slice(1).map(s => Math.ceil((s.from + 4) / STRIDE) * STRIDE + 6), P.t);
+  if (P.step <= S.WALL) return after(D.R.meets.map(m => Math.max(0, m.f - BEFORE_MEET)), D.meet ? Math.max(P.t, D.meet.f - BEFORE_MEET) : P.t);
+  if (P.step <= S.PULL) return D.B.maxF;
+  if (P.step === S.LEASH) return after(D.tugs.filter(q => q[1] - q[0] >= 4).map(q => Math.round((q[0] + q[1]) / 2)), P.t);
+  if (P.step === S.RULES) return after(D.bells.rows.map(r => Math.min(FRAMES, r.f + 2)), P.t);
+  return null;
+}
+// The feet. The standing foot keeps the place on the ground that its stride gives it, seen from the body: when the body
+// is moved by anything but the stride, the foot moves along, and that is the sliding. The other foot swings to its next place.
+function feetOf(B, f) {
+  const i = Math.min(Math.floor(f / STRIDE), B.plays.length - 1), pl = B.plays[i], k = f - i * STRIDE;
+  const spot = (len, turn, side) => { const r = 0.36 * len, a = turn * 0.35; return [r * Math.cos(a) - side * 0.09 * Math.sin(a), r * Math.sin(a) + side * 0.09 * Math.cos(a)]; };
+  const c = pl.c, h = c.fh[k], sway = c.sway[k] * pl.foot, rx = c.fx[k], ry = c.fy[k] + sway, bh = B.h[f], bx = B.x[f], by = B.y[f];
+  const world = q => { const dx = q[0] - rx, dy = q[1] - ry, a = bh - h, ca = Math.cos(a), sa = Math.sin(a); return { x: bx + ca * dx - sa * dy, y: by + sa * dx + ca * dy }; };
+  const stand = world(spot(Math.hypot(c.x, c.y), c.turn, pl.foot));
+  // the swinging foot: from its last place to where the stride after this one will need it
+  const prev = i ? B.plays[i - 1].c : null, back = prev ? spot(Math.hypot(prev.x, prev.y), prev.turn, -pl.foot) : [0, -pl.foot * 0.09];
+  const from = prev ? (() => { const dx = back[0] - prev.x, dy = back[1] - prev.y, ca = Math.cos(prev.turn), sa = Math.sin(prev.turn); return [ca * dx + sa * dy, -sa * dx + ca * dy]; })() : back;
+  const n = spot(c.v1 / 3, 0, -pl.foot), ca = Math.cos(c.turn), sa = Math.sin(c.turn), to = [c.x + ca * n[0] - sa * n[1], c.y + sa * n[0] + ca * n[1]], u = smooth(k / STRIDE);
+  const swing = world([from[0] + (to[0] - from[0]) * u, from[1] + (to[1] - from[1]) * u]);
+  return { stand: { ...stand, h: bh - h + c.turn * 0.35, side: pl.foot }, swing: { ...swing, h: bh, side: -pl.foot }, play: i };
+}
+
+// ---------------------------------------------------------------------------
+// Drawing. Text is drawn at its real size, so a narrow page gets a narrower, taller picture instead of a scaled-down one.
+// ---------------------------------------------------------------------------
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f7f5ef", face: "#ffffff", ink: "#1f2328", muted: "#646b76", line: "#e2ddd0", soft: "#f0ede3", edge: "#b0a893", floor: "#fbfaf5", grid: "#ebe6da", wall: "#8b8577", wallEdge: "#5f5a4e",
+    point: "#1c5fa8", path: "#1c5fa8", body: "#b4530a", bodyFill: "#f0b487", other: "#7a3f9d", otherFill: "#d3b5e4", wish: "#23743c", slide: "#c0232b", head: "#5b3a22", parcel: "#fff3df", halo: "rgba(251,250,245,.9)", plate: "#d9a520" },
+  dark: { bg: "#1a1c22", face: "#20232b", ink: "#e6e8eb", muted: "#a5acb6", line: "#363b46", soft: "#282c35", edge: "#6b7180", floor: "#21242c", grid: "#2c303a", wall: "#6a7080", wallEdge: "#9aa1b0",
+    point: "#7db6f7", path: "#7db6f7", body: "#f2a15c", bodyFill: "#8a4f20", other: "#cf9bf0", otherFill: "#5d3a78", wish: "#66cc88", slide: "#ff7b76", head: "#f0d2b4", parcel: "#4a3c28", halo: "rgba(33,36,44,.9)", plate: "#e3b341" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const FONT = { family: SANS };
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + FONT.family; }
+function fit(ctx, s, max) {
+  if (ctx.measureText(s).width <= max) return s;
+  CUTS.push(s);
+  while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
+  return s + "…";
+}
+let LABELS = [], CUTS = [];            // where the picture's text went, for the checks: boxes, and texts that had to be cut
+function T(ctx, s, x, y, o) {
+  setFont(ctx, o.size || 11, o.bold);
+  if (o.max) s = fit(ctx, s, o.max);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle";
+  const w = ctx.measureText(s).width, x0 = o.align === "right" ? x - w : o.align === "center" ? x - w / 2 : x;
+  if (o.halo) { ctx.save(); ctx.lineJoin = "round"; ctx.lineWidth = 4; ctx.strokeStyle = o.halo; ctx.strokeText(s, x, y); ctx.restore(); }
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  LABELS.push({ s, x: x0, y: y - (o.size || 11) / 2, w, h: o.size || 11 });
+  return w;
+}
+function para(ctx, s, x, y, w, o) {      // a paragraph, wrapped to a width; returns the y under it
+  setFont(ctx, o.size || 11, o.bold);
+  const lh = o.lh || Math.round((o.size || 11) * 1.32); let line = "";
+  for (const word of s.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > w) { T(ctx, line, x, y + lh / 2, o); y += lh; line = word; setFont(ctx, o.size || 11, o.bold); } else line = next;
+  }
+  if (line) { T(ctx, line, x, y + lh / 2, o); y += lh; }
+  return y;
+}
+function seg(ctx, x1, y1, x2, y2, colour, width, dash) {
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+function box(ctx, x, y, w, h, fill, stroke, width, r) {
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, r || 0);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.stroke(); }
+}
+function poly(ctx, pts, colour, width, dash) {
+  if (pts.length < 2) return;
+  ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.lineJoin = ctx.lineCap = "round"; if (dash) { ctx.setLineDash(dash); ctx.lineCap = "butt"; }
+  ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke(); ctx.restore();
+}
+function dot(ctx, x, y, r, fill, stroke, width) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1.5; ctx.stroke(); } }
+function arrow(ctx, x1, y1, x2, y2, colour, width) {
+  const a = Math.atan2(y2 - y1, x2 - x1), n = 4 + width * 2.2, bx = x2 - n * 0.8 * Math.cos(a), by = y2 - n * 0.8 * Math.sin(a);
+  if (Math.hypot(x2 - x1, y2 - y1) > n) seg(ctx, x1, y1, bx, by, colour, width);
+  ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - n * Math.cos(a - 0.45), y2 - n * Math.sin(a - 0.45)); ctx.lineTo(x2 - n * Math.cos(a + 0.45), y2 - n * Math.sin(a + 0.45)); ctx.closePath(); ctx.fillStyle = colour; ctx.fill();
+}
+function tri(ctx, x, y, r, colour, up) { ctx.beginPath(); ctx.moveTo(x, up ? y - r : y + r); ctx.lineTo(x - r, up ? y + r * 0.8 : y - r * 0.8); ctx.lineTo(x + r, up ? y + r * 0.8 : y - r * 0.8); ctx.closePath(); ctx.fillStyle = colour; ctx.fill(); }
+const head = (ctx, pal, s, x, y, w) => { T(ctx, s, x, y + 7, { size: 11.5, bold: true, color: pal.ink, max: w }); return y + 17; };
+// Words for numbers
+const cm = v => (v < 1e-9 ? "0 cm" : v < 0.001 ? "less than 0.1 cm" : v < 0.0995 ? (v * 100).toFixed(1).replace(/\.0$/, "") + " cm" : v < 0.995 ? Math.round(v * 100) + " cm" : v.toFixed(v < 9.95 ? 1 : 0) + " m");
+const sec = f => (f / FPS).toFixed(2) + " s", sec1 = f => (f > 0 && f < 3 ? "less than 0.1 s" : (f / FPS).toFixed(1) + " s");
+const rel = b => (b === null ? "not within " + (LOOK / FPS).toFixed(2) + " s" : b < 0 ? sec(-b) + " before" : b > 0 ? sec(b) + " after" : "just as it meets the wall");
+const pc = v => (v > 0 && v < 0.005 ? "less than 1%" : Math.round(v * 100) + "%");
+const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+const deg = a => Math.round(a / DEG) + "°";
+
+// The yard in a box: whole (the default), or a window around a place.
+function yardView(ctx, pal, R, bx, by, bw, bh, o) {
+  o = o || {};
+  const s = o.scale || Math.min(bw / YARD_W, bh / YARD_H);
+  let cx = o.cx == null ? YARD_W / 2 : o.cx, cy = o.cy == null ? YARD_H / 2 : o.cy;
+  if (o.scale) {                       // keep the window near the yard
+    const mx = bw / s / 2, my = bh / s / 2, rim = o.rim == null ? 0.35 : o.rim;
+    cx = 2 * mx > YARD_W + 2 * rim ? YARD_W / 2 : clamp(cx, mx - rim, YARD_W + rim - mx); cy = 2 * my > YARD_H + 2 * rim ? YARD_H / 2 : clamp(cy, my - rim, YARD_H + rim - my);
+  }
+  const V = { s, avoid: [], X: x => bx + bw / 2 + (x - cx) * s, Y: y => by + bh / 2 + (y - cy) * s, bx, by, bw, bh };
+  V.P = q => [V.X(q.x), V.Y(q.y)];
+  ctx.save(); ctx.beginPath(); ctx.rect(bx, by, bw, bh); ctx.clip();
+  ctx.fillStyle = pal.wall; ctx.fillRect(bx, by, bw, bh);
+  ctx.fillStyle = pal.floor; ctx.fillRect(V.X(0), V.Y(0), YARD_W * s, YARD_H * s);
+  for (let i = 1; i < YARD_W; i++) seg(ctx, V.X(i), V.Y(0), V.X(i), V.Y(YARD_H), pal.grid, 1);
+  for (let i = 1; i < YARD_H; i++) seg(ctx, V.X(0), V.Y(i), V.X(YARD_W), V.Y(i), pal.grid, 1);
+  for (const b of R.yard.blocks) { ctx.fillStyle = pal.wall; ctx.fillRect(V.X(b[0]), V.Y(b[1]), (b[2] - b[0]) * s, (b[3] - b[1]) * s); ctx.strokeStyle = pal.wallEdge; ctx.lineWidth = 1; ctx.strokeRect(V.X(b[0]), V.Y(b[1]), (b[2] - b[0]) * s, (b[3] - b[1]) * s); }
+  ctx.strokeStyle = pal.wallEdge; ctx.lineWidth = 1; ctx.strokeRect(V.X(0), V.Y(0), YARD_W * s, YARD_H * s);
+  return V;
+}
+function endView(ctx, pal, V) { ctx.restore(); box(ctx, V.bx + 0.5, V.by + 0.5, V.bw - 1, V.bh - 1, null, pal.edge, 1, 3); }
+const linePts = (V, at, a, b, every) => { const out = []; for (let f = Math.max(0, a); f <= b; f += every || 3) out.push(V.P(at(f))); if (b >= 0) out.push(V.P(at(b))); return out; };
+const TRAIL = 210;                     // how much of the way behind is drawn: 3.5 seconds
+function pointTrail(ctx, pal, V, R, t, from) { poly(ctx, linePts(V, f => R.pts[f], from == null ? t - TRAIL : from, t), pal.point, 2); }
+function bodyTrail(ctx, V, B, a, b, colour, dash, width) { poly(ctx, linePts(V, f => ({ x: B.x[f], y: B.y[f] }), a, b), colour, width || 2, dash || [1.5, 3.5]); }
+function drawPoint(ctx, pal, V, p, o) {
+  o = o || {};
+  const [x, y] = V.P(p), r = RADIUS * V.s;
+  if (!o.noRing) { ctx.save(); ctx.globalAlpha = 0.85; ctx.setLineDash([3, 3]); dot(ctx, x, y, r, null, pal.point, 1.2); ctx.restore(); }
+  if (o.facing) { arrow(ctx, x, y, x + Math.cos(p.h) * r * 0.95, y + Math.sin(p.h) * r * 0.95, pal.point, 2); for (const k of [0.45, 0.8]) V.avoid.push([x + Math.cos(p.h) * r * k, y + Math.sin(p.h) * r * k, 7]); }
+  dot(ctx, x, y, o.r || 5, pal.point, pal.floor, 1.5); dot(ctx, x, y, (o.r || 5) * 0.32, pal.floor); V.avoid.push([x, y, 8]);
+}
+function drawWish(ctx, pal, V, p, st) {
+  const [x, y] = V.P(p), r = Math.max(RADIUS * V.s, 11);
+  if (st[0] || st[1]) { arrow(ctx, x + st[0] * (r + 3), y + st[1] * (r + 3), x + st[0] * (r + 27), y + st[1] * (r + 27), pal.wish, 3); for (const k of [6, 15, 24]) V.avoid.push([x + st[0] * (r + k), y + st[1] * (r + k), 7]); }
+  else { box(ctx, x + r + 4, y - 4, 8, 8, pal.wish, null, 0, 1); V.avoid.push([x + r + 8, y, 7]); }
+}
+function foot(ctx, x, y, h, s, fill, stroke) { ctx.beginPath(); ctx.ellipse(x, y, Math.max(3, 0.125 * s), Math.max(1.6, 0.05 * s), h, 0, 7); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); } }
+// The porter from above: two feet, shoulders, a head, and a parcel held in front, so that the facing shows.
+function porter(ctx, pal, V, x, y, h, feet, o) {
+  o = o || {}; const s = V.s, main = o.other ? pal.other : pal.body, fill = o.other ? pal.otherFill : pal.bodyFill, X = V.X(x), Y = V.Y(y);
+  if (feet && !o.ghost) for (const f of [feet.swing, feet.stand]) foot(ctx, V.X(f.x), V.Y(f.y), f.h, s, f === feet.stand ? main : fill, main);
+  ctx.save(); ctx.translate(X, Y); ctx.rotate(h);
+  if (o.ghost) { ctx.globalAlpha = 0.95; ctx.setLineDash([3, 2.5]); }
+  const e = (cx, cy, rx, ry, f, st, w) => { ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, 7); if (f) { ctx.fillStyle = f; ctx.fill(); } ctx.strokeStyle = st; ctx.lineWidth = w; ctx.stroke(); };
+  ctx.beginPath(); ctx.rect(0.1 * s, -0.12 * s, 0.17 * s, 0.24 * s); if (!o.ghost) { ctx.fillStyle = pal.parcel; ctx.fill(); } ctx.strokeStyle = main; ctx.lineWidth = 1.2; ctx.stroke();
+  e(0, 0, 0.12 * s, 0.24 * s, o.ghost ? null : fill, main, 1.5);
+  if (!o.ghost) e(0.02 * s, 0, 0.085 * s, 0.085 * s, pal.head, pal.floor, 1);
+  ctx.restore(); V.avoid.push([X, Y, 0.25 * s], [X + 0.2 * s * Math.cos(h), Y + 0.2 * s * Math.sin(h), 0.15 * s]);
+}
+const drawBody = (ctx, pal, V, B, f, o) => porter(ctx, pal, V, B.x[f], B.y[f], B.h[f], feetOf(B, f), o);
+// Footprints of the strides played, and in red the way each standing foot slid.
+function prints(ctx, pal, V, B, a, b, o) {
+  o = o || {};
+  for (let i = Math.max(0, Math.floor(a / STRIDE)); i * STRIDE < b; i++) {
+    const f0 = i * STRIDE, f1 = Math.min(b, f0 + STRIDE), q = feetOf(B, f0).stand;
+    if (o.skid) {
+      const pts = []; let len = 0, last = null;
+      for (let f = f0; f <= Math.min(f1, f0 + STRIDE - 1); f += 1) { const s = feetOf(B, f).stand; if (last) len += Math.hypot(s.x - last.x, s.y - last.y); last = s; pts.push(V.P(s)); }
+      if (len > 0.01) { poly(ctx, pts, pal.slide, Math.max(3, 0.07 * V.s)); if (V.s > 60) { ctx.save(); ctx.globalAlpha = 0.9; poly(ctx, pts, pal.floor, 1, [2, 3]); ctx.restore(); } }
+    }
+    foot(ctx, V.X(q.x), V.Y(q.y), q.h, V.s, null, o.other ? pal.other : pal.body);
+  }
+}
+// A label beside a place: of many positions around it, the one that covers the fewest marks and no other label.
+function placeLabel(ctx, V, s, at, gap, colour, halo, size) {
+  size = size || 11; setFont(ctx, size, true);
+  const w = ctx.measureText(s).width, h = size + 1; let best = null, bs = 1e9;
+  for (let k = 0; k < 3; k++) for (let i = 0; i < 16; i++) {
+    const a = -Math.PI / 2 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.PI / 8, c = Math.cos(a), q = Math.sin(a), g = gap + k * 9;
+    const cx = clamp(at[0] + c * (g + w / 2), V.bx + w / 2 + 4, V.bx + V.bw - w / 2 - 4), cy = clamp(at[1] + q * (g + h / 2), V.by + h / 2 + 3, V.by + V.bh - h / 2 - 3);
+    let score = k * 3 + Math.abs(c) * 3;
+    for (const [x, y, r] of [...V.avoid, [at[0], at[1], gap - 3]]) { const dx = Math.max(Math.abs(x - cx) - w / 2, 0), dy = Math.max(Math.abs(y - cy) - h / 2, 0), d = Math.sqrt(dx * dx + dy * dy); if (d < r) score += 6 + (r - d); }
+    for (const l of LABELS) if (l.x < cx + w / 2 + 3 && l.x + l.w > cx - w / 2 - 3 && l.y < cy + h / 2 + 2 && l.y + l.h > cy - h / 2 - 2) score += 500;
+    if (score < bs) { bs = score; best = [cx, cy]; }
+  }
+  T(ctx, s, best[0], best[1], { size, bold: true, color: colour, align: "center", halo });
+}
+function names(ctx, pal, V, p, b, o) {
+  o = o || {}; const a = V.P(p), ring = o.noRing ? 13 : Math.max(RADIUS * V.s + 5, 13);
+  if (b) {
+    const q = V.P(b), e = [clamp(q[0], V.bx + 6, V.bx + V.bw - 6), clamp(q[1], V.by + 6, V.by + V.bh - 6)], away = Math.hypot(q[0] - e[0], q[1] - e[1]), colour = o.other ? pal.other : pal.body;
+    if (away > 0.15 * V.s) {           // out of the picture: an arrow at the edge points to it
+      const d = Math.atan2(q[1] - e[1], q[0] - e[0]); arrow(ctx, e[0] - 20 * Math.cos(d), e[1] - 20 * Math.sin(d), e[0], e[1], colour, 2.5); V.avoid.push([...e, 10]);
+      placeLabel(ctx, V, o.body || "the body", e, 14, colour, pal.halo); placeLabel(ctx, V, o.point || "the point", a, ring, pal.point, pal.halo); return;
+    }
+    placeLabel(ctx, V, o.body || "the body", q, Math.max(0.26 * V.s + 3, 9), colour, pal.halo);
+  }
+  placeLabel(ctx, V, o.point || "the point", a, ring, pal.point, pal.halo);
+}
+// The path ahead: small dots, and rings at the three moments that the search looks at.
+function pathAhead(ctx, pal, V, path, o) {
+  o = o || {}; const col = o.color || pal.path, rings = [];
+  for (let i = 4; i < path.length; i += 4) { const [x, y] = V.P(path[i]); dot(ctx, x, y, 1.7, col); V.avoid.push([x, y, 3]); }
+  [20, 40, 60].forEach((k, i) => { const [x, y] = V.P(path[k]), l = rings[rings.length - 1]; dot(ctx, x, y, 4.5, pal.floor, col, 1.8); V.avoid.push([x, y, 6]);
+    if (l && Math.hypot(l.x - x, l.y - y) < 13) { l.s += ", " + ["⅓ s", "⅔ s", "1 s"][i]; l.x = x; l.y = y; } else rings.push({ x, y, s: ["⅓ s", "⅔ s", "1 s"][i] }); });
+  if (o.times) for (const q of rings) placeLabel(ctx, V, q.s, [q.x, q.y], 9, col, pal.halo, 10.5);
+}
+// A chart's frame. yt and xt: [value, text] pairs.
+function frame(ctx, pal, x, y, w, h, o) {
+  const ml = o.ml == null ? 34 : o.ml, x0 = x + ml, x1 = x + w - (o.mr == null ? 8 : o.mr), y0 = y + 4, y1 = y + h - (o.xt ? 15 : 4);
+  const C = { x0, x1, y0, y1, X: v => x0 + (x1 - x0) * (v - o.x0) / (o.x1 - o.x0), Y: v => y1 - (y1 - y0) * clamp((v - o.y0) / (o.y1 - o.y0), 0, 1) };
+  box(ctx, x0, y0, x1 - x0, y1 - y0, pal.face);
+  for (const [v, s] of o.yt) { seg(ctx, x0, Math.round(C.Y(v)) + 0.5, x1, Math.round(C.Y(v)) + 0.5, pal.line, 1); T(ctx, s, x0 - 5, C.Y(v), { size: 10.5, color: pal.muted, align: "right" }); }
+  for (const [v, s] of o.xt || []) { seg(ctx, C.X(v), y1, C.X(v), y1 + 3, pal.edge, 1); T(ctx, s, C.X(v), y1 + 10, { size: 10.5, color: pal.muted, align: "center" }); }
+  box(ctx, x0, y0, x1 - x0, y1 - y0, null, pal.edge, 1);
+  return C;
+}
+const TIME_T = [0, 2, 4, 6, 8, 10, 12, 14].map(v => [v * FPS, v + " s"]);
+const series = (C, n, at, every) => { const out = []; for (let i = 0; i <= n; i += every || 2) out.push([C.X(i), C.Y(at(i))]); return out; };
+function nowLine(ctx, pal, C, t) { const x = Math.round(C.X(t)) + 0.5; seg(ctx, x, C.y0 - 3, x, C.y1 + 3, pal.ink, 1.5); tri(ctx, x, C.y0 - 4, 4, pal.ink, false); }
+// A key: one mark and its words a line in a column, or flowing along a row.
+function key(ctx, pal, items, x, y, w, flow) {
+  let cx = x;
+  for (const [fn, s] of items) {
+    setFont(ctx, 11);
+    if (flow) {
+      const tw = ctx.measureText(s).width + 30;
+      if (cx > x && cx + tw > x + w) { cx = x; y += 17; }
+      ctx.save(); ctx.translate(cx, y); fn(ctx, pal); ctx.restore(); T(ctx, s, cx + 26, y + 8, { size: 11, color: pal.ink, max: w - 26 }); cx += tw + 10;
+    } else { ctx.save(); ctx.translate(x, y); fn(ctx, pal); ctx.restore(); y = Math.max(y + 17, para(ctx, s, x + 27, y + 1, w - 27, { size: 11, color: pal.ink }) + 3); }
+  }
+  return flow ? y + 17 : y;
+}
+// Marks for the keys, each drawn in a field of 22 by 16.
+const M = {
+  point: (c, p) => { dot(c, 11, 8, 5, p.point, p.floor, 1.5); dot(c, 11, 8, 1.6, p.floor); },
+  pointWay: (c, p) => { poly(c, [[0, 12], [22, 4]], p.point, 2); M.point(c, p); },
+  bodyWay: (c, p) => { poly(c, [[0, 8], [22, 8]], p.body, 2.2, [1.5, 3.5]); M.body(c, p); },
+  twoPaths: (c, p) => { dot(c, 1, 8, 1.6, p.other); dot(c, 6, 8, 3.8, p.floor, p.other, 1.8); dot(c, 13, 8, 1.6, p.point); dot(c, 18, 8, 3.8, p.floor, p.point, 1.8); },
+  ring: (c, p) => { c.save(); c.setLineDash([3, 3]); dot(c, 11, 8, 7, null, p.point, 1.2); c.restore(); },
+  trail: (c, p) => poly(c, [[1, 11], [21, 5]], p.point, 2),
+  wish: (c, p) => arrow(c, 2, 8, 20, 8, p.wish, 3),
+  ahead: (c, p) => { for (const x of [2, 6, 10]) dot(c, x, 8, 1.6, p.path); dot(c, 17, 8, 4, p.floor, p.path, 1.8); },
+  body: (c, p) => { c.beginPath(); c.ellipse(11, 8, 4, 7.5, 0, 0, 7); c.fillStyle = p.bodyFill; c.fill(); c.strokeStyle = p.body; c.lineWidth = 1.5; c.stroke(); dot(c, 11.5, 8, 2.6, p.head); },
+  other: (c, p) => { c.beginPath(); c.ellipse(11, 8, 4, 7.5, 0, 0, 7); c.fillStyle = p.otherFill; c.fill(); c.strokeStyle = p.other; c.lineWidth = 1.5; c.stroke(); dot(c, 11.5, 8, 2.6, p.head); },
+  print: (c, p) => { foot(c, 6, 5, 0, 40, null, p.body); foot(c, 16, 11, 0, 40, null, p.body); },
+  chain: (c, p) => { poly(c, [[1, 12], [21, 4]], p.body, 3); dot(c, 11, 8, 3, p.floor, p.body, 1.5); },
+  skid: (c, p) => poly(c, [[3, 9], [19, 7]], p.slide, 6),
+  red: (c, p) => { c.fillStyle = p.slide; c.fillRect(2, 5, 18, 6); },
+  solid: (c, p) => poly(c, [[1, 8], [21, 8]], p.body, 2),
+  dashed: (c, p) => poly(c, [[1, 8], [21, 8]], p.muted, 1.6, [4, 3]),
+  otherLine: (c, p) => poly(c, [[1, 8], [21, 8]], p.other, 2, [5, 3]),
+  pointLine: (c, p) => poly(c, [[1, 8], [21, 8]], p.point, 2),
+  ghost: (c, p) => { c.save(); c.setLineDash([3, 2.5]); c.beginPath(); c.ellipse(11, 8, 4, 7.5, 0, 0, 7); c.strokeStyle = p.body; c.lineWidth = 1.5; c.stroke(); c.restore(); },
+  begin: (c, p) => { tri(c, 7, 8, 5, p.other, false); tri(c, 17, 8, 5, p.body, false); },
+  begin2: (c, p) => tri(c, 11, 8, 5, p.other, false),
+  meet: (c, p) => tri(c, 11, 8, 5, p.wallEdge, true),
+  start: (c, p) => tri(c, 11, 8, 5, p.wish, true),
+  leash: (c, p) => { c.save(); c.setLineDash([4, 3]); dot(c, 11, 8, 7, null, p.slide, 1.6); c.restore(); },
+  plate: (c, p) => dot(c, 11, 8, 6.5, p.plate, p.ink, 1),
+};
+// The stick as a small dial, with its words beside it.
+function dial(ctx, pal, D, x, y, w) {
+  const r = 21, cx = x + r + 1, cy = y + r + 1, st = D.st, any = st[0] || st[1];
+  dot(ctx, cx, cy, r, pal.face, pal.edge, 1.5); dot(ctx, cx, cy, 2, pal.edge);
+  if (any) arrow(ctx, cx, cy, cx + st[0] * (r - 3), cy + st[1] * (r - 3), pal.wish, 3); else box(ctx, cx - 5, cy - 5, 10, 10, pal.wish, null, 0, 1);
+  T(ctx, "The wish", x + 2 * r + 10, y + 13, { size: 11.5, bold: true, color: pal.wish });
+  T(ctx, any ? "run at " + RUN + " m/s" : "stand still", x + 2 * r + 10, y + 29, { size: 11, color: pal.ink, max: w - 2 * r - 10 });
+  return y + 2 * r + 8;
+}
+const speedOf = p => Math.hypot(p.vx, p.vy);
+// Marks under a time axis: new wishes and meetings with a wall.
+function eventMarks(ctx, pal, C, R) { for (const s of R.sc.segs.slice(1)) tri(ctx, C.X(s.from), C.y1 - 4, 3.5, pal.wish, true); for (const m of R.meets) tri(ctx, C.X(m.f), C.y1 - 4, 3.5, pal.wallEdge, true); }
+
+// Step 1: the point, the wish and the walls.
+function mPoint(ctx, pal, D, P, x, y, w, narrow) {
+  const R = D.R, vw = narrow ? w : 506, vh = narrow ? Math.round(w * YARD_H / YARD_W) : 278;
+  const V = yardView(ctx, pal, R, x, y, vw, vh);
+  pointTrail(ctx, pal, V, R, D.t); drawWish(ctx, pal, V, D.p, D.st); drawPoint(ctx, pal, V, D.p, { facing: false });
+  names(ctx, pal, V, D.p, null);
+  endView(ctx, pal, V);
+  const items = [[M.point, "the point, moved by code"], [M.ring, "its ring, which the walls stop"], [M.trail, "its way so far (3.5 s)"], [M.wish, "the wish: the stick, from the seed"]];
+  let cy = y;
+  if (!narrow) { const cx = x + vw + 14, cw = w - vw - 14; cy = dial(ctx, pal, D, cx, cy, cw) + 4; cy = key(ctx, pal, items, cx, cy, cw);
+    cy = para(ctx, "Now " + speedOf(D.p).toFixed(1) + " m/s. The spring needs " + riseTime(P.hl).toFixed(2) + " s for 90% of a new speed.", cx, cy + 4, cw, { size: 11, color: pal.muted }); }
+  y += vh + 6;
+  if (narrow) y = key(ctx, pal, items, x, y, w, true) + 4;
+  y = head(ctx, pal, narrow ? "Speed in m/s: wish (dashed), point (solid)" : "Speed in m/s: asked for (dashed) and of the point (solid)", x, y, w);
+  const h = narrow ? 96 : 98, C = frame(ctx, pal, x, y, w, h, { x0: 0, x1: FRAMES, y0: 0, y1: 3, yt: [[0, "0"], [1, "1"], [2, "2"], [3, "3"]], xt: TIME_T, ml: 22 });
+  poly(ctx, series(C, FRAMES, i => { const s = R.sc.stick[Math.min(i, FRAMES - 1)]; return s[0] || s[1] ? RUN : 0; }, 2), pal.muted, 1.5, [4, 3]);
+  poly(ctx, series(C, FRAMES, i => speedOf(R.pts[i])), pal.point, 2);
+  eventMarks(ctx, pal, C, R); nowLine(ctx, pal, C, D.t);
+  return key(ctx, pal, [[M.start, "a new wish"], [M.meet, "the point meets a wall"]], x + 20, y + h + 2, w - 20, true);
+}
+const riseTime = hl => { let u = 1; for (let i = 0; i < 30; i++) u = Math.log(10 * (1 + u)); return u * hl / (2 * LN2); };   // when (1 + u) e^-u falls to a tenth
+
+// Step 2: the prediction.
+function mAhead(ctx, pal, D, P, x, y, w, narrow) {
+  const R = D.R, vw = narrow ? w : 506, vh = narrow ? 230 : 278, end = D.path[AHEAD];
+  const V = yardView(ctx, pal, R, x, y, vw, vh, { scale: narrow ? 62 : 80, cx: (D.p.x + end.x) / 2, cy: (D.p.y + end.y) / 2 });
+  pointTrail(ctx, pal, V, R, D.t);
+  if (P.inside) poly(ctx, linePts(V, f => R.pts[f], D.t, Math.min(FRAMES, D.t + AHEAD)), pal.body, 5, [2, 5]);
+  drawWish(ctx, pal, V, D.p, D.st); V.avoid.push([...V.P(D.p), 9]); pathAhead(ctx, pal, V, D.path, { times: true }); drawPoint(ctx, pal, V, D.p);
+  names(ctx, pal, V, D.p, null);
+  endView(ctx, pal, V);
+  const items = [[M.pointWay, "the point now, with its ring and its way"], [M.ahead, "where the same code takes it, if the wish stays"], [M.wish, "the wish now"]];
+  if (P.inside) items.push([(c, p) => poly(c, [[1, 8], [21, 8]], p.body, 5, [2, 5]), "inside: where it really goes"]);
+  const f2 = Math.min(FRAMES, D.t + AHEAD), off = D.t + AHEAD <= FRAMES ? Math.hypot(R.pts[f2].x - end.x, R.pts[f2].y - end.y) : null;
+  const line = off === null ? "The route ends in less than a second." : D.seg.to >= D.t + AHEAD ? "Here the wish stays for the next second: the prediction is " + (off < 1e-9 ? "right." : "off by " + cm(off) + ".") : "Here a new wish comes in " + sec(D.seg.to - D.t) + ": one second later the point is " + cm(off) + " from the last ring.";
+  y = beside(ctx, pal, D, items, line, x, y, w, vw, vh, narrow);
+  y = head(ctx, pal, narrow ? "How far off is each prediction, 1 s later?" : "How far off is the prediction made at each moment, one second later?", x, y, w);
+  const F = D.fore, h = narrow ? 96 : 98, top = Math.max(1, Math.ceil(F.maxCh)), C = frame(ctx, pal, x, y, w, h, { x0: 0, x1: FRAMES, y0: 0, y1: top, yt: [[0, "0"], [top / 2, cm(top / 2)], [top, top + " m"]], xt: TIME_T, ml: 38 });
+  const pts = F.err.map((e, i) => [C.X(i * F.every), C.Y(e)]);
+  ctx.beginPath(); ctx.moveTo(pts[0][0], C.y1); pts.forEach(q => ctx.lineTo(q[0], q[1])); ctx.lineTo(pts[pts.length - 1][0], C.y1); ctx.closePath(); ctx.save(); ctx.globalAlpha = 0.18; ctx.fillStyle = pal.point; ctx.fill(); ctx.restore();
+  poly(ctx, pts, pal.point, 2);
+  for (const s of R.sc.segs.slice(1)) tri(ctx, C.X(s.from), C.y0 + 5, 3.5, pal.wish, true);
+  nowLine(ctx, pal, C, D.t);
+  return key(ctx, pal, [[M.start, narrow ? "a new wish: the second before it is off" : "a new wish: only predictions made in the second before one are off"]], x + 36, y + h + 2, w - 36, true);
+}
+// The column beside a wide picture, or the rows under a narrow one: the dial, the key and a sentence.
+function beside(ctx, pal, D, items, line, x, y, w, vw, vh, narrow, noDial) {
+  if (narrow) { y = key(ctx, pal, items, x, y + vh + 6, w, true) + 1; return line ? para(ctx, line, x, y, w, { size: 11, color: pal.muted }) + 5 : y + 4; }
+  const cx = x + vw + 14, cw = w - vw - 14; let cy = y;
+  if (!noDial) cy = dial(ctx, pal, D, cx, cy, cw) + 4;
+  cy = key(ctx, pal, items, cx, cy, cw);
+  if (line) para(ctx, line, cx, cy + 4, cw, { size: 11, color: pal.muted });
+  return y + vh + 6;
+}
+
+// Step 3: the body and its strides.
+function mStrides(ctx, pal, D, P, x, y, w, narrow) {
+  const R = D.R, B = D.B, t = D.t, vw = narrow ? w : 506, vh = narrow ? 240 : 278, pl = B.plays[D.play], f0 = pl.f, set = SETS[P.set];
+  const st = R.sc.stick[f0], path = predict(R.pts[f0], st[0], st[1], P.hl, R.yard), end = path[AHEAD];
+  const fitTo = [D.p, end, { x: B.x[t], y: B.y[t] }], ends = [[pl.x, pl.y, pl.h]], lines = [];
+  pl.chain.forEach(c => { const [ax, ay, ah] = ends[ends.length - 1], ca = Math.cos(ah), sa = Math.sin(ah); lines.push(Array.from({ length: STRIDE / 2 + 1 }, (_, i) => ({ x: ax + ca * c.fx[2 * i] - sa * c.fy[2 * i], y: ay + sa * c.fx[2 * i] + ca * c.fy[2 * i] }))); ends.push([ax + ca * c.x - sa * c.y, ay + sa * c.x + ca * c.y, ah + c.turn]); });
+  ends.forEach(e => fitTo.push({ x: e[0], y: e[1] })); const xs = fitTo.map(q => q.x), ys = fitTo.map(q => q.y), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const V = yardView(ctx, pal, R, x, y, vw, vh, { scale: Math.min(narrow ? 66 : 92, vw / (x1 - x0 + 0.9), vh / (y1 - y0 + 0.9)), cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 });
+  prints(ctx, pal, V, B, t - 150, t);
+  pointTrail(ctx, pal, V, R, t, t - 90);
+  if (P.inside) for (const c of set.from[pl.level]) { const ca = Math.cos(pl.h), sa = Math.sin(pl.h); poly(ctx, Array.from({ length: 5 }, (_, i) => V.P({ x: pl.x + ca * c.fx[5 * i] - sa * c.fy[5 * i], y: pl.y + sa * c.fx[5 * i] + ca * c.fy[5 * i] })), pal.muted, 1); const q = V.P({ x: pl.x + ca * c.x - sa * c.y, y: pl.y + sa * c.x + ca * c.y }); dot(ctx, q[0], q[1], 2, pal.muted); }
+  pathAhead(ctx, pal, V, path);
+  lines.forEach((l, i) => { const q = l.map(V.P); poly(ctx, q, pal.body, i ? 2.5 : 4.5); q.forEach(k => V.avoid.push([k[0], k[1], 4])); }); ends.slice(1).forEach((e, i) => { const q = V.P({ x: e[0], y: e[1] }); dot(ctx, q[0], q[1], 3.2, pal.floor, pal.body, 1.8); });
+  drawPoint(ctx, pal, V, D.p, { noRing: true }); drawBody(ctx, pal, V, B, t);
+  names(ctx, pal, V, D.p, { x: B.x[t], y: B.y[t] }, { noRing: true });
+  endView(ctx, pal, V);
+  const c = pl.c, items = [[M.pointWay, "the point and its way"], [M.ahead, "the path asked for at this footfall"], [M.chain, "the three strides that fit it best; the thick one is played"], [M.print, "footprints"]];
+  if (P.inside) items.push([(q, p) => { for (const a of [2, 8, 14]) seg(q, 2, 8, 20, a, p.muted, 1); }, "inside: every stride that could follow"]);
+  const line = "Stride " + (D.play + 1) + " of " + B.plays.length + ": from " + num(c.v0) + " to " + num(c.v1) + " m/s, " + (c.turn ? "turns " + deg(Math.abs(c.turn)) + (c.turn < 0 ? " left" : " right") : "no turn") + ", " + cm(Math.hypot(c.x, c.y)) + " long.";
+  y = beside(ctx, pal, D, items, line, x, y, w, vw, vh, narrow);
+  y = head(ctx, pal, narrow ? "The strides: pace in m/s, and turns" : "The strides played, one block each: pace in m/s, and turns under it", x, y, w);
+  const h = narrow ? 66 : 69, C = frame(ctx, pal, x, y, w, h, { x0: 0, x1: FRAMES, y0: 0, y1: 3.2, yt: [[0, "0"], [1, "1"], [2, "2"], [3, "3"]], ml: 22 });
+  const C2 = frame(ctx, pal, x, y + h, w, 44, { x0: 0, x1: FRAMES, y0: -95, y1: 95, yt: [], xt: TIME_T, ml: 22 }), mid = (C2.y0 + C2.y1) / 2;
+  T(ctx, "L", x + 17, C2.y0 + 5, { size: 10.5, color: pal.muted, align: "right" }); T(ctx, "R", x + 17, C2.y1 - 4, { size: 10.5, color: pal.muted, align: "right" });
+  B.plays.forEach((q, i) => {
+    const a = C.X(q.f) + 0.75, b = C.X(q.f + STRIDE) - 0.75, on = i === D.play;
+    ctx.beginPath(); ctx.moveTo(a, C.y1); ctx.lineTo(a, C.Y(q.c.v0)); ctx.lineTo(b, C.Y(q.c.v1)); ctx.lineTo(b, C.y1); ctx.closePath(); ctx.fillStyle = on ? pal.body : pal.bodyFill; ctx.fill();
+    const v = q.c.turn / DEG; if (v) { ctx.fillStyle = on ? pal.body : pal.bodyFill; const yy = C2.Y(-v); ctx.fillRect(a, Math.min(mid, yy), b - a, Math.abs(yy - mid)); }
+  });
+  seg(ctx, C2.x0, mid, C2.x1, mid, pal.edge, 1);
+  nowLine(ctx, pal, C, t);
+  return y + h + 44 + 2;
+}
+const num = v => String(Math.round(v * 100) / 100);
+
+// Steps 4 and 5: one meeting with a wall.
+function meetScene(ctx, pal, D, P, x, y, w, h, scale, other) {
+  const R = D.R, t = D.t, m = D.meet, B = other ? D.A : D.B, path = other ? D.pathA : D.pathB, at = R.pts[m.f];
+  const hw = w / scale / 2 - 0.5, hh = h / scale / 2 - 0.5;    // looks at the meeting, but keeps the point in the picture
+  const V = yardView(ctx, pal, R, x, y, w, h, { scale, cx: clamp(at.x + m.nx * 0.55, D.p.x - hw, D.p.x + hw), cy: clamp(at.y + m.ny * 0.45, D.p.y - hh, D.p.y + hh), rim: 1.6 });
+  const a = Math.max(0, m.f - LOOK), later = Math.min(FRAMES, m.f + 30);
+  pointTrail(ctx, pal, V, R, t, a); prints(ctx, pal, V, B, a, t, { other });
+  bodyTrail(ctx, V, B, Math.min(t, later), later, other ? pal.other : pal.body, [3, 3], 1.5);
+  if (t < later) drawBody(ctx, pal, V, B, later, { ghost: true, other });
+  if (P.inside) { const pl = B.plays[D.play]; let q = [pl.x, pl.y, pl.h]; pl.chain.forEach(c => { const ca = Math.cos(q[2]), sa = Math.sin(q[2]), l = Array.from({ length: 11 }, (_, i) => V.P({ x: q[0] + ca * c.fx[2 * i] - sa * c.fy[2 * i], y: q[1] + sa * c.fx[2 * i] + ca * c.fy[2 * i] })); poly(ctx, l, other ? pal.other : pal.body, 3); q = [q[0] + ca * c.x - sa * c.y, q[1] + sa * c.x + ca * c.y, q[2] + c.turn]; }); }
+  drawBody(ctx, pal, V, B, t, { other }); drawPoint(ctx, pal, V, D.p); pathAhead(ctx, pal, V, path, { color: other ? pal.other : pal.point });
+  names(ctx, pal, V, D.p, { x: B.x[t], y: B.y[t] }, { other });
+  endView(ctx, pal, V);
+  return V;
+}
+// Speed towards the wall around the meeting: of the point, and of the strides that each body plays.
+function wallChart(ctx, pal, D, P, x, y, w, h, both) {
+  const R = D.R, m = D.meet, t0 = m.f - LOOK, t1 = m.f + LOOK, rows = both ? 2 : 1;
+  const C = frame(ctx, pal, x, y, w, h, { x0: -LOOK, x1: LOOK, y0: 0, y1: 3.2, yt: [[0, "0"], [1, "1"], [2, "2"], [3, "3"]], xt: [-60, -30, 0, 30, 60].map(v => [v, v < 0 ? "−" + sec1(-v) : v ? "+" + sec1(v) : "wall"]), ml: 22 });
+  const run = (at, colour, dash, width) => { const pts = []; for (let f = Math.max(1, t0); f <= Math.min(FRAMES, t1); f++) pts.push([C.X(f - m.f), C.Y(at(f))]); poly(ctx, pts, colour, width, dash); };
+  const X0 = Math.round(C.X(0)) + 0.5; ctx.fillStyle = pal.soft; ctx.fillRect(X0, C.y0 + 1, C.x1 - X0 - 1, C.y1 - C.y0 - 2); seg(ctx, X0, C.y0, X0, C.y1, pal.wallEdge, 3);
+  const own = B => f => -B.v[f] * (Math.cos(B.h[f]) * m.nx + Math.sin(B.h[f]) * m.ny);
+  run(f => -(R.pts[f].vx * m.nx + R.pts[f].vy * m.ny), pal.point, null, 1.6);
+  run(own(D.A), pal.other, [5, 3], 2.4); if (both) run(own(D.B), pal.body, null, 2.4);
+  if (D.t >= t0 && D.t <= t1) nowLine(ctx, pal, C, D.t - m.f);
+  const mark = (b, colour, row, name) => {
+    if (b === null) return;
+    const bx = C.X(b), yy = C.y0 + 9 + row * 15, s = name + ": " + (b ? rel(b) : "0 s"); seg(ctx, bx, yy, bx, C.y1, colour, 1, [2, 2]); tri(ctx, bx, yy, 5, colour, false);
+    setFont(ctx, 10.5, true); const tw = ctx.measureText(s).width, left = b >= 0 ? bx + 9 + tw > C.x1 - 2 : bx - tw - 10 > C.x0 + 2; T(ctx, s, left ? bx - 9 : bx + 9, yy, { size: 10.5, bold: true, color: colour, align: left ? "right" : "left", halo: pal.halo });
+  };
+  if (both) mark(D.brB, pal.body, 0, "walls in"); mark(D.brA, pal.other, both ? 1 : 0, both ? "walls left out" : "begins");
+  return C;
+}
+function mNoWall(ctx, pal, D, P, x, y, w, narrow) {
+  const vw = narrow ? w : 506, vh = narrow ? 230 : 256;
+  if (!D.meet) return para(ctx, "With this spring the point meets no wall on this route. Try another seed.", x, y + 10, w, { size: 12, color: pal.ink });
+  meetScene(ctx, pal, D, P, x, y, vw, vh, narrow ? 62 : 82, true);
+  const items = [[(c, p) => { for (const q of [2, 6, 10]) dot(c, q, 8, 1.6, p.other); dot(c, 17, 8, 4, p.floor, p.other, 1.8); }, "the path ahead, walls left out"], [M.other, "the body that follows it"], [(c, p) => { c.save(); c.setLineDash([3, 2.5]); c.beginPath(); c.ellipse(11, 8, 4, 7.5, 0, 0, 7); c.strokeStyle = p.other; c.lineWidth = 1.5; c.stroke(); c.restore(); }, "the body half a second after the point met the wall"], [M.pointWay, "the point and its way; the wall stops its ring"]];
+  if (P.inside) items.push([(c, p) => poly(c, [[1, 11], [21, 5]], p.other, 3), "inside: the strides chosen"]);
+  y = beside(ctx, pal, D, items, "In " + MANY + " routes the body began before the point met the wall in " + D.tA.before + " of " + D.tA.meets + " meetings.", x, y, w, vw, vh, narrow, true);
+  y = head(ctx, pal, narrow ? "Speed towards the wall, in m/s" : "Speed towards the wall around this meeting, in m/s", x, y, w);
+  const h = narrow ? 112 : 118; wallChart(ctx, pal, D, P, x, y, w, h, false); y += h + 2;
+  return key(ctx, pal, [[M.pointLine, "the point"], [M.otherLine, "the strides of the body"], [M.begin2, "it begins to slow or turn"]], x + 20, y, w - 20, true);
+}
+function mWall(ctx, pal, D, P, x, y, w, narrow) {
+  if (!D.meet) return para(ctx, "With this spring the point meets no wall on this route. Try another seed.", x, y + 10, w, { size: 12, color: pal.ink });
+  const gap = 10, vw = narrow ? w : (w - gap) / 2, vh = narrow ? 176 : 196, y0 = y;
+  y = head(ctx, pal, "Walls left out of the prediction", x, y, vw); meetScene(ctx, pal, D, P, x, y, vw, vh, narrow ? 56 : 60, true);
+  let y2 = narrow ? y + vh + 8 : y0; const x2 = narrow ? x : x + vw + gap;
+  y2 = head(ctx, pal, "Walls in the prediction", x2, y2, vw); meetScene(ctx, pal, D, P, x2, y2, vw, vh, narrow ? 56 : 60, false);
+  y = y2 + vh + 5;
+  y = key(ctx, pal, [[M.twoPaths, narrow ? "path ahead" : "the path ahead"], [M.ghost, narrow ? "0.5 s after the wall" : "the body 0.5 s after the wall"], [M.print, "footprints"], [M.ring, "ring of the point"], ...(P.inside ? [[(c, p) => { poly(c, [[0, 10], [10, 6]], p.other, 3); poly(c, [[12, 10], [22, 6]], p.body, 3); }, "inside: strides"]] : [])], x, y, w, true) + 1;
+  y = head(ctx, pal, narrow ? "Speed towards the wall, in m/s" : "Speed towards the wall around this meeting, in m/s", x, y, w);
+  const h = narrow ? 124 : 118; wallChart(ctx, pal, D, P, x, y, w, h, true); y += h + 1;
+  y = key(ctx, pal, [[M.pointLine, "the point"], [M.otherLine, narrow ? "walls left out" : "strides, walls left out"], [M.solid, narrow ? "walls in" : "strides, walls in"], [M.begin, "begins to slow or turn"]], x + 20, y, w - 20, true) + 2;
+  return para(ctx, MANY + " routes: the body began before the point met the wall in " + D.tA.before + " of " + D.tA.meets + " meetings with the walls left out, in " + D.tB.before + " with them in.", x, y, w, { size: 11, color: pal.ink });
+}
+
+// Steps 6 to 8: the drift, with nothing, with the pull and with the leash.
+function closeUp(ctx, pal, D, P, x, y, w, h, leash) {
+  const R = D.R, B = D.B, t = D.t, p = D.p, dx = Math.abs(B.x[t] - p.x), dy = Math.abs(B.y[t] - p.y), room = leash == null ? 1.1 : Math.max(0.85, 2 * leash - dy + 0.2);
+  const V = yardView(ctx, pal, R, x, y, w, h, { scale: Math.min(w / Math.max(1.5, dx + room + 0.4), h / Math.max(1, dy + room)), cx: (B.x[t] + p.x) / 2, cy: (B.y[t] + p.y) / 2, rim: 0.8 });
+  pointTrail(ctx, pal, V, R, t, t - 60); prints(ctx, pal, V, B, t - 60, t, { skid: true });
+  const [px, py] = V.P(p), [bx, by] = [V.X(B.x[t]), V.Y(B.y[t])], act = leash != null && B.tug[t];
+  drawBody(ctx, pal, V, B, t);
+  if (leash != null) {
+    const r = Math.max(2, leash * V.s); ctx.save(); ctx.globalAlpha = act ? 0.2 : 0.08; dot(ctx, px, py, r, pal.slide); ctx.restore(); ctx.save(); ctx.setLineDash([5, 3]); dot(ctx, px, py, r, null, pal.slide, 2); ctx.restore();
+    for (let i = 0; i < 12; i++) V.avoid.push([px + r * Math.cos(i * Math.PI / 6), py + r * Math.sin(i * Math.PI / 6), 6]);
+  }
+  seg(ctx, px, py, bx, by, act ? pal.slide : pal.ink, act ? 4 : 1.5); drawPoint(ctx, pal, V, p, { noRing: true, facing: true });
+  for (let k = 1; k < 5; k++) V.avoid.push([px + (bx - px) * k / 5, py + (by - py) * k / 5, 4]);
+  // a measure in the corner
+  const unit = 0.5 * V.s; box(ctx, x + 6, y + h - 22, unit + 12, 18, pal.halo, null, 0, 3); seg(ctx, x + 11, y + h - 8, x + 11 + unit, y + h - 8, pal.ink, 2); T(ctx, "50 cm", x + 11 + unit / 2, y + h - 15, { size: 10.5, color: pal.ink, align: "center" });
+  names(ctx, pal, V, p, { x: B.x[t], y: B.y[t] }, { noRing: true });
+  endView(ctx, pal, V);
+}
+// The whole yard and a close-up beside it, or under it on a narrow page.
+function pairOf(ctx, pal, x, y, w, narrow, vh, title, left, right) {
+  const gap = 10, vw = narrow ? w : Math.round(vh * YARD_W / YARD_H), small = narrow ? Math.round(w * YARD_H / YARD_W) : vh, y0 = y;
+  y = head(ctx, pal, "The yard", x, y, vw); left(x, y, vw, small);
+  const x2 = narrow ? x : x + vw + gap, w2 = narrow ? w : w - vw - gap, h2 = narrow ? 190 : vh, y2 = head(ctx, pal, title, x2, narrow ? y + small + 7 : y0, w2);
+  right(x2, y2, w2, h2);
+  return y2 + h2 + 5;
+}
+function driftPair(ctx, pal, D, P, x, y, w, narrow, leash, vh) {
+  const R = D.R, B = D.B, C = D.C, t = D.t;
+  return pairOf(ctx, pal, x, y, w, narrow, vh, "Close up: " + cm(B.d[t]) + " apart" + (leash != null && B.tug[t] ? ", the leash acts" : ""), (x, y, vw, vh) => {
+    const V = yardView(ctx, pal, R, x, y, vw, vh);
+    pointTrail(ctx, pal, V, R, t);
+    if (C) { bodyTrail(ctx, V, C, t - TRAIL, t, pal.other, [5, 3], 1.5); drawBody(ctx, pal, V, C, t, { ghost: true, other: true }); }
+    bodyTrail(ctx, V, B, t - TRAIL, t, pal.body, [1.5, 3.5], 2.2); drawBody(ctx, pal, V, B, t); drawPoint(ctx, pal, V, D.p, { noRing: true, r: 4 });
+    endView(ctx, pal, V);
+  }, (x, y, w, h) => closeUp(ctx, pal, D, P, x, y, w, h, leash));
+}
+const niceTop = v => [0.2, 0.3, 0.4, 0.6, 0.8, 1, 1.2, 1.6, 2, 2.4, 3, 4, 6].find(q => q >= v) || Math.ceil(v);
+const driftTicks = top => { const s = [0.05, 0.1, 0.2, 0.25, 0.5, 1, 2].find(q => top / q <= 4.2) || top / 2, out = []; for (let v = 0; v <= top + 1e-9; v += s) out.push([v, top >= 1 ? num(v) + (v ? " m" : "") : Math.round(v * 100) + (v ? " cm" : "")]); return out; };
+function mDrift(ctx, pal, D, P, x, y, w, narrow) {
+  const s = P.step, B = D.B, leash = s === S.LEASH ? P.leash : null, C_ = D.C, q = D.tB, z = D.tC, without = s === S.PULL ? "nothing" : P.soft ? "the pull alone" : "nothing";
+  y = driftPair(ctx, pal, D, P, x, y, w, narrow, leash, s === S.LEASH ? 180 : 198);
+  const items = [[M.pointWay, "the point"], [M.bodyWay, "the body"]];
+  if (C_) items.push([M.otherLine, s === S.PULL ? "without the pull" : "without the leash"]);
+  if (B.slide > 0.01) items.push([M.skid, narrow ? "the foot slides" : "the standing foot slides"]);
+  if (leash != null) items.push([M.leash, "leash, " + cm(leash)]);
+  y = key(ctx, pal, items, x, y, w, true) + 1;
+  y = head(ctx, pal, s === S.LEASH && !narrow ? "Distance between body and point (red: the leash acts)" : "Distance between body and point", x, y, w);
+  const h = s === S.LEASH ? (narrow ? 110 : 94) : (narrow ? 120 : s === S.DRIFT ? 143 : 130), top = s === S.LEASH ? niceTop(Math.max(0.4, P.leash * 1.9)) : niceTop(C_ ? Math.max(B.max, C_.max) : B.max);
+  const C = frame(ctx, pal, x, y, w, h, { x0: 0, x1: FRAMES, y0: 0, y1: top, yt: driftTicks(top), xt: TIME_T, ml: 40 });
+  ctx.save(); ctx.beginPath(); ctx.rect(C.x0, C.y0, C.x1 - C.x0, C.y1 - C.y0); ctx.clip();
+  if (leash != null) { ctx.fillStyle = pal.slide; ctx.globalAlpha = 0.22; for (const [a, b] of D.tugs) ctx.fillRect(C.X(a) - 0.5, C.y0, Math.max(1.5, C.X(b) - C.X(a) + 1), C.y1 - C.y0); ctx.globalAlpha = 1; }
+  if (C_) poly(ctx, series(C, FRAMES, i => C_.d[i]), pal.other, 1.6, [5, 3]);
+  if (leash != null) seg(ctx, C.x0, C.Y(leash), C.x1, C.Y(leash), pal.slide, 1.4);
+  poly(ctx, series(C, FRAMES, i => B.d[i]), pal.body, 2.2);
+  ctx.restore();
+  if (leash != null && C_.max > top) T(ctx, "up to " + cm(C_.max) + " without it", C.x1 - 6, C.y0 + 8, { size: 10.5, color: pal.other, align: "right", halo: pal.halo });
+  nowLine(ctx, pal, C, D.t); y += h + 1;
+  if (s === S.LEASH) {                 // the angle between the two facings, with its own limit
+    y = head(ctx, pal, narrow ? "Angle between the two facings, limit 90°" : "Angle between the facings of the two, limit 90°", x, y, w);
+    const C2 = frame(ctx, pal, x, y, w, 38, { x0: 0, x1: FRAMES, y0: 0, y1: 120, yt: [[0, "0°"], [90, "90°"]], ml: 40 });
+    seg(ctx, C2.x0, C2.Y(90), C2.x1, C2.Y(90), pal.slide, 1.4);
+    for (let f = 1; f <= FRAMES; f++) if (B.twist[f]) { ctx.save(); ctx.globalAlpha = 0.3; ctx.fillStyle = pal.slide; ctx.fillRect(C2.X(f) - 1, C2.y0, 2, C2.y1 - C2.y0); ctx.restore(); }
+    poly(ctx, series(C2, FRAMES, i => B.a[i] / DEG), pal.body, 1.6); seg(ctx, C2.X(D.t), C2.y0, C2.X(D.t), C2.y1, pal.ink, 1.5); y += 38;
+  }
+  const slides = v => (v.slide > 0.01 ? cmRate(v.rate) + " of sliding for every metre" : "no sliding"), one = v => cm(v.mean) + " apart on average, " + cm(v.max) + " at most, " + slides(v);
+  y += 2;
+  if (!C_) return para(ctx, "This route: " + cm(B.mean) + " apart on average, " + cm(B.max) + " at most. " + MANY + " routes: " + one(q) + ".", x, y, w, { size: 11, color: pal.ink });
+  y = para(ctx, MANY + " routes " + (s === S.PULL ? "with the pull: " : "with the leash: ") + one(q) + ".", x, y, w, { size: 11, color: pal.body });
+  return para(ctx, "With " + without + ": " + one(z) + ".", x, y, w, { size: 11, color: pal.other });
+}
+
+// Step 9: what a leash of each length costs and buys, over many routes.
+function mPrice(ctx, pal, D, P, x, y, w, narrow) {
+  const gap = 16, cw = narrow ? w : (w - gap) / 2, ch = narrow ? 190 : 330, n = SWEEP.length, XS = SWEEP.map(l => (l === null ? 72 : l * 100)), hx = P.leash * 100;
+  const xt = SWEEP.map((l, i) => [XS[i], l === null ? "none" : String(Math.round(l * 100))]);
+  const chart = (title, x, y, get, top, unit, step, hereGet) => {
+    y = head(ctx, pal, title, x, y, cw);
+    const yt = []; for (let v = 0; v <= top + 1e-9; v += step) yt.push([v, Math.round(v * 100) + ""]);
+    const C = frame(ctx, pal, x, y, cw, ch, { x0: -3, x1: 77, y0: 0, y1: top, yt, xt, ml: 28 });
+    seg(ctx, C.X(66), C.y0, C.X(66), C.y1, pal.line, 1, [2, 2]);
+    const lx = C.X(hx); ctx.save(); ctx.globalAlpha = 0.14; ctx.fillStyle = pal.slide; ctx.fillRect(lx - 5, C.y0, 10, C.y1 - C.y0); ctx.restore();
+    [[0, pal.body, null], [1, pal.other, [5, 3]]].forEach(([k, colour, dash]) => {
+      const pts = D.sweep[k].map((t, i) => [C.X(XS[i]), C.Y(get(t))]);
+      poly(ctx, pts.slice(0, n - 1), colour, 2.2, dash);
+      pts.forEach((q, i) => { const over = get(D.sweep[k][i]) > top; if (over) { tri(ctx, q[0] + (k ? 6 : -6), C.y0 + 7, 4, colour, true); } else if (k) box(ctx, q[0] - 3, q[1] - 3, 6, 6, colour); else dot(ctx, q[0], q[1], 3.4, colour); });
+    });
+    hereGet(C, lx); return y + ch;
+  };
+  const tops = v => [0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1, 1.2].find(q => q >= v) || 1.5, most = Math.max(...D.sweep.flat().map(t => t.rate)), top1 = tops(most * 1.08);
+  const label = (C, lx, v, s, colour, side, dy) => { const right = side > 0 || lx - 48 < C.x0; T(ctx, s, right ? lx + 9 : lx - 9, clamp(C.Y(v) + dy, C.y0 + 8, C.y1 - 8), { size: 11, bold: true, color: colour, align: right ? "left" : "right", halo: pal.halo }); };
+  // the upper of the two numbers goes over its line, the lower one under it, each on the side where its line leaves room
+  const both = (C, lx, get, say, fall) => { const a = get(D.here[0]), b = get(D.here[1]), up = a >= b; if (say(a) === say(b)) { label(C, lx, a, say(a), pal.ink, fall, -14); return; } label(C, lx, a, say(a), pal.body, up ? fall : -fall, up ? -14 : 15); label(C, lx, b, say(b), pal.other, up ? -fall : fall, up ? 15 : -14); };
+  const e1 = chart(narrow ? "Price: cm of sliding per metre of route" : "The price: cm of sliding for every metre of route", x, y, t => t.rate, top1, "cm", top1 > 0.45 ? 0.2 : 0.1, (C, lx) => both(C, lx, t => t.rate, cmRate, 1));
+  const y2 = narrow ? e1 + 8 : y, x2 = narrow ? x : x + cw + gap;
+  const e2 = chart(narrow ? "Bought: average distance in cm" : "What it buys: the average distance, in cm", x2, y2, t => t.mean, tops(Math.max(...D.sweep.flat().map(t => t.mean)) * 1.08), "cm", 0.1, (C, lx) => both(C, lx, t => t.mean, cm, -1));
+  y = Math.max(e1, e2) + 3;
+  y = key(ctx, pal, [[(c, p) => { poly(c, [[1, 8], [21, 8]], p.body, 2.2); dot(c, 11, 8, 3.4, p.body); }, "leash and pull"], [(c, p) => { poly(c, [[1, 8], [21, 8]], p.other, 2.2, [5, 3]); box(c, 8, 5, 6, 6, p.other); }, "leash alone"], [(c, p) => { c.globalAlpha = 0.25; c.fillStyle = p.slide; c.fillRect(6, 1, 10, 14); }, "the leash set now"]], x, y, w, true);
+  return para(ctx, "Along the bottom: the length of the leash in cm, “none” for no leash. Every dot is the mean of " + MANY + " routes, " + Math.round(D.here[0].len) + " m in all. No leash: up to " + cm(D.sweep[0][n - 1].max) + " apart with the pull alone, up to " + cm(D.sweep[1][n - 1].max) + " with nothing.", x, y + 3, w, { size: 11, color: pal.muted });
+}
+const cmRate = v => (v * 100).toFixed(v < 0.0995 ? 1 : 0) + " cm";
+
+// Step 10: the same bells, asked of the point and of two bodies.
+function mRules(ctx, pal, D, P, x, y, w, narrow) {
+  const R = D.R, t = D.t, all = D.bells.rows, near = all.reduce((b, r) => (!b || Math.abs(r.f - t) < Math.abs(b.f - t) ? r : b), null), plateAt = near ? D.plates[near.i] : D.plates[0];
+  const on = (q, p) => (q.x - p.x) ** 2 + (q.y - p.y) ** 2 < PLATE_R * PLATE_R;
+  const scene = (V, big) => {
+    D.plates.forEach(p => { const [px, py] = V.P(p), lit = on(D.p, p), rr = PLATE_R * V.s; ctx.save(); ctx.globalAlpha = lit ? 0.75 : 0.28; dot(ctx, px, py, rr, pal.plate); ctx.restore(); dot(ctx, px, py, rr, null, pal.ink, lit ? 3 : 1); });
+    const a = big ? t - 40 : t - TRAIL; pointTrail(ctx, pal, V, R, t, a);
+    D.both.forEach((B, k) => bodyTrail(ctx, V, B, a, t, k ? pal.other : pal.body, k ? [5, 3] : [1.5, 3.5], big ? 2.2 : 1.6));
+    if (!big) { drawBody(ctx, pal, V, D.B, t, { other: P.set === 1 }); drawPoint(ctx, pal, V, D.p, { noRing: true, r: 4 }); return; }
+    D.both.forEach((B, k) => { const [bx, by] = [V.X(B.x[t]), V.Y(B.y[t])]; box(ctx, bx - 5, by - 5, 10, 10, k ? pal.other : pal.body, pal.floor, 1.5, k ? 0 : 5); });
+    drawPoint(ctx, pal, V, D.p, { noRing: true });
+  };
+  // the close-up looks at the edge of the plate where the first of the three came onto it
+  const who = near && near.by === "body" ? D.both[near.got[0] ? 0 : 1] : null, came = !near ? plateAt : who ? { x: who.x[near.f], y: who.y[near.f] } : R.pts[near.f], mid = [(came.x - plateAt.x) * 0.75, (came.y - plateAt.y) * 0.75];
+  y = pairOf(ctx, pal, x, y, w, narrow, 236, near ? "Plate " + "ABCD"[near.i] + ": the point is " + (on(D.p, plateAt) ? "on it" : "not on it") : "Close up", (x, y, vw, vh) => {
+    const V = yardView(ctx, pal, R, x, y, vw, vh); scene(V, false);
+    D.plates.forEach(p => V.avoid.push([...V.P(p), PLATE_R * V.s]));
+    D.plates.forEach((p, i) => placeLabel(ctx, V, "ABCD"[i], V.P(p), PLATE_R * V.s + 3, pal.ink, pal.halo, 12));
+    endView(ctx, pal, V);
+  }, (x, y, w, h) => {
+    const V = yardView(ctx, pal, R, x, y, w, h, { scale: h / 1.1, cx: plateAt.x + mid[0], cy: plateAt.y + mid[1], rim: 0.3 }); scene(V, true); endView(ctx, pal, V);
+  });
+  y = key(ctx, pal, [[M.point, "the point"], [(c, p) => { poly(c, [[0, 8], [22, 8]], p.body, 2, [1.5, 3.5]); dot(c, 11, 8, 5, p.body); }, "body, quick strides"], [(c, p) => { poly(c, [[0, 8], [22, 8]], p.other, 2, [5, 3]); box(c, 6, 3, 10, 10, p.other); }, "body, heavy strides"], [M.plate, narrow ? "a plate" : "a plate that rings a bell"]], x, y, w, true) + 2;
+  y = head(ctx, pal, "This route: when does each bell ring?", x, y, w);
+  const stays = r => on(R.pts[r.f], D.plates[r.i]), pointSays = r => (r.by === "point" ? sec(r.f) : stays(r) ? "on it" : "not on it");
+  const max = narrow ? 9 : 8; let from = 0; const cur = all.indexOf(near); if (all.length > max) from = clamp(cur - 3, 0, all.length - max);
+  const rows = all.slice(from, from + max), more = all.length - rows.length, delta = (r, k) => { const g = r.got[k]; if (r.by === "body") return g ? (stays(r) ? "rings again" : "rings") : "–"; if (!g) return "missed"; const d = g.f - r.f; return d ? (d > 0 ? "+" : "−") + sec(Math.abs(d)) : "same"; };
+  const plain = v => v === "same" || v === "–", col = (v, k) => (plain(v) ? pal.muted : k ? pal.other : pal.body);
+  if (narrow) {
+    const c = [0, 26, 130, 232]; ["", "the point", "quick body", "heavy body"].forEach((v, i) => T(ctx, v, x + c[i], y + 8, { size: 11, bold: true, color: [pal.ink, pal.point, pal.body, pal.other][i] })); y += 18;
+    for (const r of rows) { if (r === near) box(ctx, x, y, w, 16, pal.soft, pal.edge, 1, 3); T(ctx, "ABCD"[r.i], x + 8, y + 8, { size: 11, bold: true, color: pal.ink }); T(ctx, pointSays(r), x + c[1], y + 8, { size: 11, color: r.by === "point" ? pal.ink : pal.muted }); [0, 1].forEach(k => { const v = delta(r, k); T(ctx, v, x + c[2 + k], y + 8, { size: 11, bold: !plain(v), color: col(v, k) }); }); y += 17; }
+    if (more) { T(ctx, "and " + more + " more", x + 8, y + 8, { size: 11, color: pal.muted }); y += 16; }
+  } else {
+    const lw = 118, cwid = (w - lw) / max;
+    [["plate", pal.muted], ["the point", pal.point], ["quick body", pal.body], ["heavy body", pal.other]].forEach(([v, c], i) => T(ctx, v, x + 2, y + 8 + i * 17, { size: 11, bold: i > 0, color: c }));
+    rows.forEach((r, i) => {
+      const cx = x + lw + cwid * (i + 0.5); if (r === near) box(ctx, cx - cwid / 2 + 2, y - 1, cwid - 4, 69, pal.soft, pal.edge, 1, 4);
+      T(ctx, "ABCD"[r.i], cx, y + 8, { size: 11, bold: true, color: pal.ink, align: "center" }); T(ctx, pointSays(r), cx, y + 25, { size: 11, color: r.by === "point" ? pal.ink : pal.muted, align: "center" });
+      [0, 1].forEach(k => { const v = delta(r, k); T(ctx, v, cx, y + 42 + k * 17, { size: 11, bold: !plain(v), color: col(v, k), align: "center" }); });
+    });
+    if (more) T(ctx, "and " + more + " more, at other times", x + w, y - 9, { size: 11, color: pal.muted, align: "right" });
+    y += 72;
+  }
+  const q = D.bt, off = c => c.missed + " missed, " + c.extra + " extra, " + c.late + " at another time" + (c.late ? ", by " + (c.sum / c.late / FPS).toFixed(2) + " s on average" : "");
+  y = para(ctx, MANY + " routes, " + plural(q.rung, "bell") + ". Asked of the point: the same bells with both sets of strides.", x, y + 2, w, { size: 11, color: pal.point });
+  y = para(ctx, "Asked of the quick body: " + off(q.T[0]) + ".", x, y, w, { size: 11, color: pal.body });
+  return para(ctx, "Asked of the heavy body: " + off(q.T[1]) + ".", x, y, w, { size: 11, color: pal.other });
+}
+
+const MAIN = [mPoint, mAhead, mStrides, mNoWall, mWall, mDrift, mDrift, mDrift, mPrice, mRules];
+const WIDE_H = 450;
+const sharp = () => clamp(Math.ceil(window.devicePixelRatio || 1), 1, 2);     // twice the pixels on a fine screen; the picture is the same
+function draw(canvas, P, o) {
+  const t1 = performance.now(), pal = palette(), narrow = !!o.narrow, width = narrow ? 372 : 700, s = P.step, D = derive(P), pad = narrow ? 6 : 10, z = sharp(); LABELS = []; CUTS = [];
+  const go = (ctx, h) => {
+    ctx.setTransform(z, 0, 0, z, 0, 0); ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, width, h);
+    const right = T(ctx, "step " + (s + 1) + " of " + STEPS.length, width - pad, 13, { size: 12, color: pal.muted, align: "right" }), time = s === S.PRICE ? "" : " · " + sec(P.t) + " of " + FRAMES / FPS + " s";
+    setFont(ctx, 12, true); let name = "“" + P.seed + "”"; const room = width - 2 * pad - right - 14;     // a long seed is cut, never the time
+    if (ctx.measureText("Seed " + name + time).width > room) { let n = P.seed.length; while (n > 1 && ctx.measureText("Seed “" + P.seed.slice(0, n) + "…”" + time).width > room) n--; name = "“" + P.seed.slice(0, n) + "…”"; }
+    T(ctx, "Seed " + name + time, pad, 13, { size: 12, bold: true, color: pal.ink });
+    return MAIN[s](ctx, pal, D, P, pad, 25, width - 2 * pad, narrow);
+  };
+  let height = WIDE_H;
+  if (narrow) { const key_ = s + "|" + P.inside; const probe = document.createElement("canvas"); probe.width = 8; probe.height = 8; height = Math.ceil(clamp(go(probe.getContext("2d"), 8) + 10, 200, 1500)); LABELS = []; CUTS = []; if (play.on) height = NARROW_H[key_] = Math.max(NARROW_H[key_] || 0, height); else NARROW_H[key_] = height; }
+  if (canvas.width !== width * z) canvas.width = width * z; if (canvas.height !== height * z) canvas.height = height * z;
+  const bottom = go(canvas.getContext("2d"), height);
+  return { D, ms: performance.now() - t1, bottom, height };
+}
+const NARROW_H = {};
+function drawMini(canvas, seedText, P) {
+  const pal = palette(), R = routeOf(seedText, P.hl), o = P.step <= S.WALL ? FREE(P.set, true) : P.step === S.DRIFT ? FREE(P.set, true) : P.step === S.PULL ? PULLED(P) : LEASHED(P, P.set, P.leash, P.soft), B = bodyOf(seedText, P.hl, o);
+  canvas.width = 300; canvas.height = 165;
+  const ctx = canvas.getContext("2d"), V = yardView(ctx, pal, R, 0, 0, 300, 165);
+  poly(ctx, linePts(V, f => R.pts[f], 0, FRAMES), pal.point, 1.6); bodyTrail(ctx, V, B, 0, FRAMES, pal.body, [1.5, 3], 1.6); drawPoint(ctx, pal, V, R.pts[0], { noRing: true, r: 4 });
+  endView(ctx, pal, V);
+  return B;
+}
+
+// ---------------------------------------------------------------------------
+// Steps and state. Titles and texts are written from the current numbers, so they stay true in every setting.
+// ---------------------------------------------------------------------------
+const inWalls = v => (v === 0 ? "no time" : v < 3 ? "less than 0.1 s" : (v / FPS).toFixed(1) + " s");
+const slid = q => (q.slide > 0.01 ? "sliding " + cmRate(q.rate) + " for every metre" : "no sliding"), signed = v => String(v).replace("-", "−");
+const atWall = b => (b === null ? "not within " + (LOOK / FPS).toFixed(2) + " s of the point's meeting with the wall" : b === 0 ? "as the point meets the wall" : rel(b) + " the point meets the wall");
+const inWall_ = w => (w === 0 ? "never inside a wall" : inWalls(w) + " of every " + FRAMES / FPS + " s inside a wall");
+const NOMEET = "With this spring the point meets no wall on this route, so there is nothing to see here. Try another seed or another half-life.";
+const STEPS = [
+  { short: "Point", title: () => "Code moves a point, and nothing else does",
+    text: (D, P) => "A script from the seed pushes a stick: that is the player's wish. A spring turns the wish into speed, so the point answers at once but not abruptly: with this half-life it needs " + riseTime(P.hl).toFixed(2) + " s for 90% of a new speed. Walls stop it, and no stride has a say in where it goes: the same wish always gives the same way.",
+    cap: () => "A stick from the seed, a spring and the walls decide where the character is." },
+  { short: "Ahead", title: () => "The same code, run one second ahead",
+    text: D => { const F = D.fore; return "To see what comes next, the code doesn't estimate: it calls the function that moves the point 60 more times, with the stick held as it is now. " + (F.nHeld ? "While the wish stays, the point goes exactly there: of " + F.err.length + " moments tested on this route, " + F.nHeld + " have no new wish in the next second, and their predictions are " + (F.maxHeld < 1e-9 ? "all right" : "off by " + cm(F.maxHeld) + " at most") + ". " : "") + "A new wish makes the old prediction wrong, here by " + cm(F.meanCh) + " on average after one second, and the next prediction corrects it."; },
+    cap: () => "60 more calls of the function that moves the point, with the stick held as it is." },
+  { short: "Strides", title: () => "The body can only play strides",
+    text: (D, P) => "The body can't go just anywhere: it has " + SETS[P.set].all.length + " strides, each with its own length, pace and turn, as a recording would have. At every footfall a search looks three strides ahead for the ones that come closest to the path at three moments, the last of them one second away. The first of the three is played, and it moves the body, not the point.",
+    cap: () => "At every footfall it takes the strides that come closest to the path asked for." },
+  { short: "No walls", title: () => "Leave out the walls, and the path runs through them",
+    text: D => !D.meet ? NOMEET : "Here the prediction runs the spring but forgets the walls, so the path goes on through the wall, and the search finds strides for just that path. At this meeting the body begins to slow or turn " + atWall(D.brA) + ". In " + MANY + " routes it began before the point met the wall in " + D.tA.before + " of " + D.tA.meets + " meetings, and it spent " + inWalls(D.tA.wall) + " of every " + FRAMES / FPS + " s inside a wall, because nothing holds it back yet.",
+    cap: D => D.meet ? "The strides fit the path asked for, and that path leads into the wall." : "No wall is met on this route." },
+  { short: "Walls", title: D => { const a = D.tA.before, b = D.tB.before, n = D.tB.meets; return b > n / 2 && b > a ? "With the walls in, the body mostly slows or turns first" : b > a ? "With the walls in, the body slows or turns earlier" : "The walls in the prediction"; },
+    text: D => !D.meet ? NOMEET : "The same wish, strides and search, but the function run ahead is the whole one, walls included: the path stops or bends at the wall up to a second before the point gets there, so a stride that slows or turns can fit best early. At this meeting the body begins to slow or turn " + atWall(D.brB) + "; with the walls left out, " + (D.brA === D.brB ? "at the same moment" : rel(D.brA)) + ". In " + MANY + " routes it began before the point met the wall in " + D.tB.before + " of " + D.tB.meets + " meetings instead of " + D.tA.before + ", and spent " + inWalls(D.tB.wall) + " of every " + FRAMES / FPS + " s inside a wall instead of " + inWalls(D.tA.wall) + ".",
+    cap: D => D.meet ? "Same wish, same strides: only the path asked for is different." : "No wall is met on this route." },
+  { short: "Drift", title: () => "Left alone, the body wanders off the point",
+    text: D => "The search starts from where the body is, so a body that has fallen behind looks for strides that catch up. But a stride is only so long and turns only so far, and a new wish has to wait for the next footfall. On this route the body is " + cm(D.B.mean) + " from the point on average and " + cm(D.B.max) + " at most; in " + MANY + " routes " + cm(D.tB.mean) + " and " + cm(D.tB.max) + ".",
+    cap: () => "The search tries to catch up, but its strides don't fit every wish." },
+  { short: "Pull", title: D => (D.tB.mean < D.tC.mean ? "A soft pull helps, but sets no limit" : "A soft pull sets no limit"),
+    text: (D, P) => "In every frame the body is also moved a little towards the point, so that half the distance would be gone in " + P.pull.toFixed(2) + " s. " + (P.cap ? "The pull may add at most half the body's own speed, so that a standing body doesn't slide. " : "Here it may pull at any speed, even while the body stands. ") + "In " + MANY + " routes the average distance is " + cm(D.tB.mean) + " instead of " + cm(D.tC.mean) + ", and the largest " + cm(D.tB.max) + " instead of " + cm(D.tC.max) + ". The price is movement that no stride contains: the standing foot slides, " + cmRate(D.tB.rate) + " for every metre of the route.",
+    cap: () => "Every frame moves the body a little towards the point, and its feet slide for it." },
+  { short: "Leash", title: (D, P) => (P.leash > 0 ? "The leash: never more than " + cm(P.leash) + " apart" : "A leash of 0 cm: the body is tied to the point"),
+    text: (D, P) => (P.leash > 0 ? "One hard rule comes last: a body more than " + cm(P.leash) + " from the point is put back to " + cm(P.leash) : "One hard rule comes last: in every frame the body is put back on the point") + ", and the two facings may differ by at most 90°. " + (D.tugs.length ? "On this route the leash acts " + pc(D.B.tug.reduce((a, b) => a + b, 0) / FRAMES) + " of the time; without it the body gets " + cm(D.C.max) + " away. " : "On this route it never acts: even without it the body gets only " + cm(D.C.max) + " away. ") + (P.leash > 0.02 ? "Inside the leash the strides keep their own movement. " : "") + "The price is sliding: " + cmRate(D.tB.rate) + " for every metre in " + MANY + " routes, " + (D.tC.slide < 0.01 ? "against none" : cmRate(D.tC.rate) === cmRate(D.tB.rate) ? "as much as" : "against " + cmRate(D.tC.rate)) + (P.soft ? " with the pull alone." : " without a leash."),
+    cap: (D, P) => (!D.tugs.length ? "Beyond that distance the body would be put back; on this route it never gets there." : P.leash > 0 ? "Beyond that distance the body is put back, and in the red parts of the graph it is." : "The body is put back on the point in every frame.") },
+  { short: "Price", title: D => { const down = r => r.every((t, i) => !i || t.rate <= r[i - 1].rate + 1e-9); return down(D.sweep[0]) && down(D.sweep[1]) ? "The shorter the leash, the more the feet slide" : "What a leash of each length costs"; },
+    text: (D, P) => { const at = l => SWEEP.indexOf(l), a = D.sweep[1], b = D.sweep[0]; return "Sliding is movement of the body that no stride contains. With the leash alone it is " + cmRate(a[at(0.6)].rate) + " for every metre of the route at a length of 60 cm, " + cmRate(a[at(0.15)].rate) + " at 15 cm, and " + cmRate(a[at(0)].rate) + " at 0 cm, where the body is tied to the point. With the soft pull as well, " + (b.every((q, i) => q.mean <= a[i].mean + 1e-9) ? "the body is closer on average, but " : "") + "it slides " + cmRate(b[SWEEP.length - 1].rate) + " even without a leash. How far apart the two may be is a choice for the designers of a game."; },
+    cap: () => "Two ways to follow, " + SWEEP.length + " lengths of the leash, " + MANY + " routes for every dot." },
+  { short: "Rules", title: () => "The rules ask the point, so the strides can't change them",
+    text: (D, P) => { const q = D.bt, [a, b] = q.T; return ["No", "One", "Two", "Three", "Four"][D.plates.length] + " plate" + (D.plates.length === 1 ? "" : "s") + " in the floor ring" + (D.plates.length === 1 ? "s" : "") + " a bell. The rule asks the point, whose code never reads the body, so the bells are the same with either set of strides. " + (a.routes + b.routes === 0 ? "With this leash the body is always on the point, so asking the body gives the same bells too." : "Asked of the body, the rule would depend on the strides: in " + a.routes + " of " + MANY + " routes a bell is missed, extra or at another time with the quick set, and in " + b.routes + " with the heavy one. In a fight, the question would be whether a sword hits."); },
+    cap: () => "Same bells with either set of strides; asked of the body, they would differ." },
+];
+STEPS[9].cap = D => (D.bt.T[0].routes + D.bt.T[1].routes === 0 ? "With this leash the body is on the point, so both answers agree." : "The point rings the same bells with either set; asked of the body, they would differ.");
+// Where each step comes from, for the panel beside the picture.
+const FROM = [
+  "From the sources: in For Honor “the code decides the real simulation point”, with a spring and damper on its velocity (Clavet, slides 64 and 65). The half-life of 0.27 s is the one in Holden's code, which runs at 4 m/s; the 2.5 m/s and the ring of 30 cm are this page's own.",
+  "From the sources: “Run actual simulation code to predict future trajectory” (Clavet, slide 69). Holden's code calls the function that moves the character, too, for three points that end one second ahead.",
+  "From the sources: check “where a piece of animation brings you if you play it” (Clavet, slide 55), then let the animation move the character (slides 66 and 67). This page's own: the strides, written by code in place of recordings, and a search only at footfalls. The game may jump to any moment of its recordings.",
+  "The sources put the walls into the prediction. Leaving them out is this page's own comparison.",
+  "From the sources: “Predict stops on walls and ledges” (Clavet, slide 69), in the game with guide lines along walls and ledges; Holden's code runs its collisions inside the prediction. This page's own: “begins to slow or turn” means the first stride that loses a fifth or more of its speed towards the wall.",
+  "From the sources: Holden shows this case first. A search that starts from where the character is brings it back only in part, and it can drift far and clip into walls.",
+  "From the sources: the pull and its limit of half the character's own speed are Holden's, and so is the half-life of 0.1 s; the facing is pulled half as fast. For Honor's slides name no such pull; they turn the body over time (slides 80 to 86).",
+  "From the sources: “Clamp the entity 15 cm around the simulation” (Clavet, slide 68). Holden's code has the same 15 cm, and a largest angle of 90°, which For Honor's slides don't mention.",
+  "This page's own count. The sources give no numbers for the sliding; Holden calls the balance something for designers and animators to find.",
+  "From the sources: “Possible to play the game without animation!” (Clavet, slide 73). In October 2016 Clavet said that the point is where a fighter gets hit. The plates and the bells are this page's own.",
+];
+const DEFAULTS = { seed: "crate-4", step: 1, hl: 0.27, set: 0, pull: 0.1, cap: true, soft: true, leash: 0.15, inside: false };
+const state = { ...DEFAULTS, t: 0, step: DEFAULTS.step - 1, lo: 0, hi: STEPS.length - 1, embed: false, more: false, theme: "", narrow: false };   // state.step counts from 0
+
+// ---------------------------------------------------------------------------
+// Side panel: where the step comes from, and the inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function renderSide(D, P) {
+  const box_ = $("side"), s = P.step, R = D.R, p = t => box_.append(el("p", t));
+  box_.textContent = "";
+  box_.append(el("h3", "Source or own")); p(FROM[s]);
+  if (!P.inside) return;
+  box_.append(el("h3", "Inside"));
+  const xy = q => "(" + q.x.toFixed(2) + ", " + q.y.toFixed(2) + ")";
+  if (s !== S.PRICE) p("Frame " + P.t + " of " + FRAMES + ". The point is at " + xy(D.p) + " m, moves at " + speedOf(D.p).toFixed(2) + " m/s and faces " + signed(Math.round(D.p.h / DEG)) + "°.");
+  if (s === S.POINT) {
+    p("The script: " + R.sc.segs.map(g => sec1(g.from) + (g.a === null ? " stand" : " " + signed(Math.round(g.a / DEG)) + "°")).join("; ") + ". It was written once against the spring of 0.27 s, so another half-life gets the same wishes.");
+    p("The point meets a wall at " + (R.meets.map(m => sec(m.f)).join(", ") || "no moment") + ". At a wall it loses only the part of its speed that goes into the wall.");
+  } else if (s === S.AHEAD) {
+    p("Path ahead: " + [20, 40, 60].map(k => sec1(k) + " " + xy(D.path[k])).join("; ") + ".");
+    p("Tested every " + D.fore.every + " frames: " + D.fore.nHeld + " moments without a new wish in the next second, off by " + cm(D.fore.maxHeld) + " at most; " + D.fore.nCh + " with one, off by " + cm(D.fore.meanCh) + " on average and " + cm(D.fore.maxCh) + " at most.");
+  } else if (s === S.STRIDES || s === S.NOWALL || s === S.WALL) {
+    const one = (B, name) => { const q = B.plays[D.play]; p(name + "stride " + (D.play + 1) + " of " + B.plays.length + ", cost " + q.cost.toFixed(3) + ". The three strides: " + q.chain.map(c => num(c.v0) + "→" + num(c.v1) + " m/s" + (c.turn ? ", " + deg(Math.abs(c.turn)) + (c.turn < 0 ? " left" : " right") : "")).join("; ") + "."); };
+    if (s === S.STRIDES) { one(D.B, "Now: "); p(SETS[P.set].from[D.B.plays[D.play].level].length + " of the " + SETS[P.set].all.length + " strides can follow the pace of the last one. The cost adds the squared distances from the path after each stride, a little for the facing, and a little for changes of pace and for turns."); }
+    else {
+      one(D.A, "Walls left out: "); if (s === S.WALL) one(D.B, "Walls in: ");
+      const show = (T_) => { const h = [0, 0, 0, 0, 0, 0]; T_.brakes.forEach(b => h[b === null ? 5 : b < -30 ? 0 : b < 0 ? 1 : b < 30 ? 2 : b < 60 ? 3 : 4]++); return h[0] + " more than 0.5 s before, " + h[1] + " up to 0.5 s before, " + h[2] + " up to 0.5 s after, " + h[3] + " up to 1 s after, " + h[4] + " later, " + h[5] + " never in the time looked at"; };
+      p("When the body begins, over the " + D.tA.meets + " meetings of " + MANY + " routes. Walls left out: " + show(D.tA) + "." + (s === S.WALL ? " Walls in: " + show(D.tB) + "." : ""));
+    }
+  } else if (s === S.DRIFT || s === S.PULL || s === S.LEASH) {
+    const B = D.B, t = P.t; p("The body is at " + xy({ x: B.x[t], y: B.y[t] }) + " m, " + cm(B.d[t]) + " from the point, and faces " + deg(B.a[t]) + " away from its facing. Its strides alone would move it at " + B.v[t].toFixed(2) + " m/s; in this frame it was moved by another " + (B.slip[t] * 100).toFixed(2) + " cm.");
+    p("This route: distance " + cm(B.mean) + " on average, " + cm(B.max) + " at most at " + sec(B.maxF) + "; sliding " + cm(B.slide) + " in all on " + R.len.toFixed(1) + " m." + (s === S.LEASH ? " The leash acts in " + plural(D.tugs.length, "stretch").replace("stretchs", "stretches") + ", the limit of the angle in " + plural(B.twist.reduce((a, b) => a + b, 0), "frame") + "." : ""));
+    const row = (n, q) => p(n + ", " + MANY + " routes: distance " + cm(q.mean) + " on average, " + cm(q.max) + " at most; " + slid(q) + "; " + inWall_(q.wall) + (q.twistRoutes ? "; the limit of the angle acts on " + q.twistRoutes + " routes" : "") + ".");
+    if (s === S.DRIFT) row("Nothing", D.tB); if (s === S.PULL) { row("Nothing", D.tC); row("Pull", D.tB); } if (s === S.LEASH) { row(P.soft ? "Pull alone" : "Nothing", D.tC); row(P.soft ? "Pull and leash" : "Leash alone", D.tB); }
+  } else if (s === S.PRICE) {
+    [0, 1].forEach(k => p((k ? "Leash alone" : "Leash and pull") + ": " + SWEEP.map((l, i) => { const q = D.sweep[k][i]; return (l === null ? "no leash" : Math.round(l * 100) + " cm") + ": " + slid(q) + ", " + cm(q.mean) + " apart, " + (l === null ? "" : "acts " + pc(q.tug) + " of the time, ") + inWall_(q.wall); }).join("; ") + "."));
+  } else {
+    p("The plates have a radius of " + cm(PLATE_R) + " and are placed near the route by the seed. A bell rings when the place that the rule asks for comes onto a plate.");
+    p("Asked of the body in " + MANY + " routes with " + D.bt.rung + " bells: " + D.bt.T.map((c, k) => SETS[k].name + " set: " + c.same + " at the same frame, " + c.late + " at another (" + (c.late ? (c.sum / c.late / FPS).toFixed(2) : "0") + " s off on average), " + c.missed + " missed, " + c.extra + " extra").join("; ") + ".");
+  }
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const numq = (k, lo, hi, d) => { const n = parseFloat(q.get(k)); return Number.isFinite(n) ? clamp(n, lo, hi) : d === undefined ? DEFAULTS[k] : d; };
+  const flag = k => (q.has(k) ? q.get(k) === "1" : DEFAULTS[k]);
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = STEPS.length - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, STEPS.length), b = clamp(parseInt(m[2], 10), 1, STEPS.length);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp(Math.round(numq("step", 1, STEPS.length)) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  const two = v => Math.round(v * 100) / 100;
+  state.hl = two(numq("hl", 0.1, 0.5)); state.set = Math.round(numq("set", 0, 1)); state.pull = two(numq("pull", 0.05, 0.8));
+  state.leash = Math.round(numq("leash", 0, 60, DEFAULTS.leash * 100)) / 100;
+  state.cap = flag("cap"); state.soft = flag("soft"); state.inside = flag("inside");
+  state.t = Math.round(numq("t", 0, FRAMES, defaultT(state)));
+}
+function stateParams(full) {
+  const b = v => (v ? 1 : 0), q = new URLSearchParams({ seed: state.seed, step: state.step + 1, t: state.t, hl: state.hl, set: state.set, pull: state.pull, cap: b(state.cap), soft: b(state.soft), leash: Math.round(state.leash * 100), inside: b(state.inside) });
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < STEPS.length - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function goStep(i) {
+  if (i === state.step) return;
+  const same = GROUP[i] === GROUP[state.step]; stopPlay(false); state.step = i;
+  if (!same) state.t = defaultT(state);        // steps of one group show the same moment
+  update();
+}
+function buildStepButtons() {
+  STEPS.forEach((q, i) => { const b = el("button", (i + 1) + ". " + q.short); b.type = "button"; b.addEventListener("click", () => goStep(i)); $("steps").appendChild(b); });
+}
+
+// ---------------------------------------------------------------------------
+// Play: the clock only says which frame is due, and the frame alone decides the picture. The address keeps the frame it
+// started from, and when the playing ends by itself the picture goes back to it. Stop keeps the frame it stopped at.
+// Steps 4, 5 and 8 play at half speed, because what they show takes a fraction of a second.
+// ---------------------------------------------------------------------------
+const play = { on: false, t: 0, from: 0, end: 0, at: 0, last: 0, run: 0, pace: 1 };
+const shown = () => (play.on ? { ...state, t: play.t } : state);
+const SLOW = [1, 1, 1, 0.5, 0.5, 1, 1, 0.5, 1, 1];
+function startPlay() {
+  let from = state.t, end = FRAMES;
+  if (state.step === S.NOWALL || state.step === S.WALL) {      // these two play one meeting
+    const m = nearestMeet(routeOf(state.seed, state.hl), state.t); if (m) { end = Math.min(FRAMES, m.f + LOOK); const a = Math.max(0, m.f - LOOK); if (from < a || from > end - 6) from = a; }
+  }
+  if (from >= end) from = 0;
+  Object.assign(play, { on: true, t: from, from, end, at: 0, pace: SLOW[state.step] }); const run = ++play.run;
+  update(); requestAnimationFrame(q => tick(q, run));
+}
+function stopPlay(keep) { if (play.on && keep) state.t = play.t; play.on = false; }
+function tick(q, run) {
+  if (!play.on || run !== play.run) return;    // stopped, or started anew since
+  if (!play.at || q - play.last > 250) { play.at = q; play.from = play.t; }   // the start, or back from a hidden tab
+  play.last = q;
+  const due = Math.min(play.end, play.from + Math.floor((q - play.at) * FPS * play.pace / 1000));
+  if (due !== play.t) { play.t = due; paint(); }
+  if (play.t >= play.end) { play.on = false; update(); return; }
+  requestAnimationFrame(z => tick(z, run));
+}
+function paint() {                     // one frame of the playing: the picture and the time, nothing else
+  const P = shown(), { D } = draw(view, P, { narrow: state.narrow });
+  $("t").value = P.t; $("tOut").textContent = sec(P.t);
+  window.pggDemo = { ...window.pggDemo, rendered: ++renderCount, t: P.t, playing: play.on, D };
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+// The controls that matter most at each step, most important first (at most two).
+const KEYS = [["t", "hl"], ["t", "inside"], ["t", "set"], ["t", "inside"], ["t", "set"], ["t", "set"], ["t", "pull"], ["t", "leash"], ["leash", "set"], ["t", "leash"]];
+const LAY = { order: [], placed: -1 };
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i].short;
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i].short); b.title = STEPS[i].short;
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key_ = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot_ = mk_("div", "cfoot"), more = mk_("div", "cmore");
+  key_.id = "ckey"; cap_.id = "ccap"; more.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  foot_.append(moreBtn, document.querySelector(".credit"));
+  // "More": the full text, the numbers under the picture and all settings on the left; the sources and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more.append(left, right);
+  stage.after(nav, cap_, key_, foot_, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key_; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncLayout(D) {
+  if (!state.embed) return;
+  const cap_ = $("ccap"), q = STEPS[state.step];
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + q.title(D, state) + "."), " " + q.cap(D, state));
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the sources, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(id => $(id).closest("label, .field"));
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, renderCount = 0, galleryFor = "";
+function drawGallery() {
+  const P = state, key_ = [P.seed, P.hl, P.set, P.pull, P.cap, P.soft, P.leash, Math.min(Math.max(P.step, S.WALL), S.LEASH), themeName()].join("|");
+  if (key_ === galleryFor) return;
+  galleryFor = key_;
+  const box_ = $("gallery"); box_.textContent = "";
+  for (const name of siblings(state.seed).slice(0, 8)) {
+    const b = el("button"), cv = el("canvas"); b.type = "button";
+    const B = drawMini(cv, name, state), words = "“" + name + "” · " + cm(B.mean) + " on average, up to " + cm(B.max);
+    b.setAttribute("aria-label", "Open the route of seed " + words);
+    b.append(cv, el("span", words));
+    b.addEventListener("click", () => { stopPlay(false); state.seed = name.slice(0, 40); state.t = defaultT(state); update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    box_.appendChild(b);
+  }
+}
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+let jumpGoal = null;
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const P = shown(), s = state.step, { D, ms } = draw(view, P, { narrow: state.narrow }), q = STEPS[s], title = q.title(D, P), text = q.text(D, P);
+  renderSide(D, P);
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + STEPS.length + ": " + title;
+  $("stepText").textContent = text;
+  const where = D.B ? " The body is " + cm(D.B.d[P.t]) + " from the point." : "";
+  view.setAttribute("aria-label", "Step " + (s + 1) + ": " + title + ". A walled yard from above" + (s === S.PRICE ? ": two charts over the length of the leash. " : ", " + sec(P.t) + " into the route." + where + " ") + text);
+  [...$("steps").children].forEach((b, i) => { b.setAttribute("aria-pressed", String(i === s)); b.hidden = i < state.lo || i > state.hi; });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  $("t").value = P.t; $("tOut").textContent = sec(P.t);
+  $("hl").value = state.hl; $("hlOut").textContent = state.hl.toFixed(2) + " s";
+  $("pull").value = state.pull; $("pullOut").textContent = state.pull.toFixed(2) + " s";
+  $("leash").value = Math.round(state.leash * 100); $("leashOut").textContent = Math.round(state.leash * 100) + " cm";
+  $("set").value = String(state.set); $("cap").checked = state.cap; $("soft").checked = state.soft; $("inside").checked = state.inside;
+  const timed = s !== S.PRICE; $("tLabel").hidden = !timed;
+  $("play").textContent = play.on ? "■ Stop" : SLOW[s] < 1 ? (state.narrow ? "▶ Slow" : "▶ Half speed") : "▶ Play"; $("play").setAttribute("aria-label", play.on ? "Stop playing" : "Play the route from here" + (SLOW[s] < 1 ? " at half speed" : ""));
+  jumpGoal = timed ? jumpTo(state, D) : null; $("jump").textContent = JUMP[s] || "Next"; $("jump").disabled = jumpGoal === null || play.on;
+  $("budget").textContent = "Seed “" + state.seed + "” · a route of " + D.R.len.toFixed(1) + " m, " + plural(D.R.sc.segs.length, "wish").replace("wishs", "wishes") + ", " + plural(D.R.meets.length, "meeting") + " with a wall";
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  syncLayout(D);
+  writeHash();
+  clearTimeout(galleryTimer);
+  if (!state.embed && !play.on) galleryTimer = setTimeout(drawGallery, 150);
+  window.pggDemo = { steps: STEPS.length, step: s + 1, rendered: ++renderCount, t: P.t, playing: play.on, D, ms };
+}
+
+function bind() {
+  const go = d => goStep(clamp(state.step + d, state.lo, state.hi));
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  const setSeed = text => { stopPlay(false); state.seed = text; state.t = defaultT(state); update(); };
+  $("reroll").addEventListener("click", () => {
+    // A new seed name. Only this choice isn't seeded.
+    const words = ["amber", "birch", "cobalt", "dune", "ember", "fjord", "garnet", "harbor", "indigo", "juniper", "kelp", "lumen", "maple", "nectar", "onyx", "pebble", "quartz", "raven", "sable", "tundra"];
+    const r = crypto.getRandomValues(new Uint32Array(2));
+    setSeed(words[r[0] % words.length] + "-" + (r[1] % 1000));
+  });
+  $("seed").addEventListener("change", e => { setSeed(e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  $("t").addEventListener("input", e => { stopPlay(false); state.t = clamp(parseInt(e.target.value, 10) || 0, 0, FRAMES); update(); });
+  $("play").addEventListener("click", () => { if (play.on) { stopPlay(true); update(); } else startPlay(); });
+  $("jump").addEventListener("click", () => { if (jumpGoal !== null) { stopPlay(false); state.t = jumpGoal; update(); } });
+  // A setting changed while the route plays doesn't stop it: the playing goes on from the same frame with the new setting.
+  for (const id of ["hl", "pull"]) $(id).addEventListener("input", e => { state[id] = Math.round(parseFloat(e.target.value) * 100) / 100; update(); });
+  $("leash").addEventListener("input", e => { state.leash = Math.round(parseFloat(e.target.value)) / 100; update(); });
+  $("set").addEventListener("change", e => { state.set = e.target.value === "1" ? 1 : 0; update(); });
+  for (const id of ["cap", "soft", "inside"]) $(id).addEventListener("change", e => { state[id] = e.target.checked; update(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this moment"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; stopPlay(false); readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", update);
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+readHash();
+buildStepButtons();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
