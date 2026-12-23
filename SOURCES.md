@@ -7,7 +7,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Start here (9–10)
 
-33 sources.
+34 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -42,12 +42,13 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 9 | [Smith, Treanor, Whitehead and Mateas, Rhythm-Based Level Generation for 2D Platformers (FDG 2009)](https://expressiveintelligence.github.io/papers/smith-fdg-09.pdf) | [examples/canabalt](examples/canabalt/README.md), [examples/sure-footing](examples/sure-footing/README.md), [general/search-based](general/search-based.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-15 |
 | 9 | [Stanley, Bryant and Miikkulainen, Real-Time Neuroevolution in the NERO Video Game (IEEE TEC, 2005)](https://nn.cs.utexas.edu/downloads/papers/stanley.ieeetec05.pdf) | [specific/behaviour](specific/behaviour/README.md) | 2026-12-14 |
 | 9 | [Togelius et al., Search-based Procedural Content Generation: A Taxonomy and Survey](https://julian.togelius.com/Togelius2011Searchbased.pdf) | [general/reading-list](general/reading-list.md), [general/search-based](general/search-based.md), [general/taxonomy](general/taxonomy.md), [specific/items](specific/items/README.md) | 2026-12-14 |
+| 9 | [W3C, Understanding Success Criterion 2.3.1: Three Flashes or Below Threshold (WCAG 2.2)](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html) | [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-12-23 |
 | 9 | [Writing a procedural puzzle generator (Snellman, 2019)](https://www.snellman.net/blog/archive/2019-05-14-procedural-puzzle-generator/) | [examples/linjat](examples/linjat/README.md), [general/search-based](general/search-based.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-15 |
 | 9 | [Wurman et al., Outracing champion Gran Turismo drivers with deep reinforcement learning (Nature, 2022; open copy)](https://www.cs.utexas.edu/~pstone/Papers/bib2html-links/nature22.pdf) | [examples/gt-sophy](examples/gt-sophy/README.md), [general/machine-learning](general/machine-learning.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-15 |
 
 ## Recommended (6–8)
 
-3257 sources.
+3264 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -116,6 +117,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Fox and Towle, Evolving Worlds from Chaos: Darkest Dungeon 2's procedural generation (GDC 2025, video)](https://www.youtube.com/watch?v=9j3I3owY8a8) | [examples/darkest-dungeon-ii](examples/darkest-dungeon-ii/README.md), [examples/darkest-dungeon](examples/darkest-dungeon/README.md), [general/constraint-solving](general/constraint-solving.md), [general/sampling](general/sampling.md), [general/taxonomy](general/taxonomy.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-23 |
 | 8 | [Freeciv map generator at release 3.2.7 (GitHub)](https://github.com/freeciv/freeciv/tree/R3_2_7/server/generator) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-13 |
 | 8 | [Fuentes, Designing the Terrain System of Flight Simulator: Representing the Earth (Asobo, GDC 2022, slides)](https://www.asobostudio.com/files/inline-images/Designing_Terrain_System_Fuentes_Lionel.pdf) | [examples/microsoft-flight-simulator](examples/microsoft-flight-simulator/README.md), [general/machine-learning](general/machine-learning.md), [general/sampling](general/sampling.md), [general/taxonomy](general/taxonomy.md), [specific/terrain](specific/terrain/README.md), [specific/textures](specific/textures/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-12-22 |
+| 8 | [Game Accessibility Guidelines, Avoid flickering images and repetitive patterns](https://gameaccessibilityguidelines.com/avoid-flickering-images-and-repetitive-patterns/) | [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-12-23 |
 | 8 | [Garland and Heckbert, Surface Simplification Using Quadric Error Metrics (SIGGRAPH 1997)](https://www.cs.cmu.edu/~garland/Papers/quadrics.pdf) | [general/showcase](general/showcase.md), [specific/meshes](specific/meshes/README.md) | 2026-12-13 |
 | 8 | [Geiss, Generating Complex Procedural Terrains Using the GPU (GPU Gems 3, chapter 1)](https://developer.nvidia.com/gpugems/gpugems3/part-i-geometry/chapter-1-generating-complex-procedural-terrains-using-gpu) | [general/density-functions](general/density-functions.md), [specific/meshes](specific/meshes/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-12 |
 | 8 | [Ghost Ship Games, Below Decks at Ghost Ship: Cave generation in Deep Rock Galactic (Steam, 6 September 2024)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/4593196713081471259) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md), [examples/luanti](examples/luanti/README.md), [examples/minecraft](examples/minecraft/README.md), [general/taxonomy](general/taxonomy.md), [specific/caves](specific/caves/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-14 |
@@ -179,6 +181,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [METAGAME in Symmetric Chess-Like Games (Pell, TR-277)](https://www.kmjn.org/pdf/UCAM-CL-TR-277.pdf) | [examples/metagame](examples/metagame/README.md), [general/grammars](general/grammars.md), [specific/game-design](specific/game-design/README.md) | 2026-12-06 |
 | 8 | [Michael Booth, The AI Systems of Left 4 Dead (Valve, 2009, slides)](https://steamcdn-a.akamaihd.net/apps/valve/2009/ai_systems_of_l4d_mike_booth.pdf) | [examples/left-4-dead](examples/left-4-dead/README.md), [examples/rimworld](examples/rimworld/README.md), [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md), [examples/warframe](examples/warframe/README.md), [general/randomness](general/randomness.md), [general/search-based](general/search-based.md), [specific/behaviour](specific/behaviour/README.md), [specific/dungeons](specific/dungeons/README.md), [specific/items](specific/items/README.md), [specific/platformer-levels](specific/platformer-levels/README.md), [specific/quests](specific/quests/README.md) | 2026-12-10 |
 | 8 | [Michal Mach and Maksym Zhuravlov, Motion Matching in The Last of Us Part II (GDC 2021, slides and notes)](https://s3.amazonaws.com/nd.images/research/tlou2/motion_matching_in_tlou2_nd_final.pptx) | [examples/the-last-of-us-part-ii](examples/the-last-of-us-part-ii/README.md), [specific/animation](specific/animation/README.md) | 2026-12-06 |
+| 8 | [Microsoft, Xbox Accessibility Guideline 118: Photosensitivity](https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/118) | [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-12-23 |
 | 8 | [Mikola Lysenko, Meshing in a Minecraft Game (0 FPS, 2012)](https://0fps.net/2012/06/30/meshing-in-a-minecraft-game/) | [specific/meshes](specific/meshes/README.md) | 2026-12-13 |
 | 8 | [Mindustry v160.8, core/src/mindustry/maps (source folder, GitHub)](https://github.com/Anuken/Mindustry/tree/v160.8/core/src/mindustry/maps) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-19 |
 | 8 | [Mindustry v160.8, core/src/mindustry/maps/planet/SerpuloPlanetGenerator.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/maps/planet/SerpuloPlanetGenerator.java) | [examples/mindustry](examples/mindustry/README.md), [general/noise](general/noise.md), [specific/dungeons](specific/dungeons/README.md), [specific/items](specific/items/README.md) | 2026-12-13 |
@@ -645,6 +648,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Humphreys, Exploring HTN Planners through Example (Game AI Pro, chapter 12, 2013)](https://www.gameaipro.com/GameAIPro/GameAIPro_Chapter12_Exploring_HTN_Planners_through_Example.pdf) | [specific/behaviour](specific/behaviour/README.md) | 2026-12-15 |
 | 7 | [Hunicke and Chapman, AI for Dynamic Difficulty Adjustment in Games (2004)](https://users.cs.northwestern.edu/~hunicke/pubs/Hamlet.pdf) | [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-22 |
 | 7 | [Hunt and Thomas, OO in One Sentence: Keep It DRY, Shy, and Tell the Other Guy (IEEE Software, 2004)](https://media.pragprog.com/articles/may_04_oo1.pdf) | [general/taxonomy](general/taxonomy.md) | 2026-12-22 |
+| 7 | [Hunt, A deep dive into the audio system behind Beat Hazard 3 (2023, video)](https://www.youtube.com/watch?v=gXOZDCGIiq8) | [examples/beat-hazard](examples/beat-hazard/README.md), [specific/platformer-levels](specific/platformer-levels/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-23 |
 | 7 | [Hurley-Smith, Patsakis and Hernandez-Castro, On the Unbearable Lightness of FIPS 140-2 Randomness Tests (IEEE TIFS, 2020, accepted version)](https://kar.kent.ac.uk/81881/1/09069949.pdf) | [general/randomness](general/randomness.md) | 2026-12-22 |
 | 7 | [Hutchinson, Level Generation in a 2D Sidescrolling Platformer (2014)](https://www.gamedeveloper.com/design/level-generation-in-a-2d-sidescrolling-platformer) | [examples/magicmaker](examples/magicmaker/README.md), [general/cellular-automata](general/cellular-automata.md), [general/taxonomy](general/taxonomy.md), [specific/dungeons](specific/dungeons/README.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-22 |
 | 7 | [HyperRogue 13.1p, barriers.cpp (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/barriers.cpp) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
@@ -2038,6 +2042,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Huang, Mordatch and Pathak, One Policy to Control Them All (2020)](https://arxiv.org/abs/2007.04976) | [specific/animation](specific/animation/README.md) | 2026-12-23 |
 | 6 | [Hudson, Probably Designed: Conversation with Brian Long and Dan DiIorio (podcast with transcript, 14 October 2025)](https://my.playful.work/probably-designed-conversation-with-brian-long-and-dan-diiorio/) | [examples/luck-be-a-landlord](examples/luck-be-a-landlord/README.md) | 2026-12-23 |
 | 6 | [Hudson, Probably Designed: Luck Be A Ballionaire (podcast with transcript, 7 October 2025)](https://my.playful.work/probably-designed-luck-be-a-ballionaire/) | [examples/luck-be-a-landlord](examples/luck-be-a-landlord/README.md) | 2026-12-23 |
+| 6 | [Hunt, Beat Hazard 2 Dev Blog #3: Game Loop (2018, video)](https://www.youtube.com/watch?v=Llecn4LnrHY) | [examples/beat-hazard](examples/beat-hazard/README.md) | 2026-12-23 |
+| 6 | [Hunt, I did a AMA Reddit post (2012)](https://www.coldbeamgames.com/blog/i-did-a-ama-reddit-post-lots-of-faqs-answered) | [examples/beat-hazard](examples/beat-hazard/README.md), [specific/platformer-levels](specific/platformer-levels/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-23 |
 | 6 | [Hvidtfeldt Christensen, Structural Synthesis using a Context Free Design Grammar Approach (2009)](https://hvidtfeldts.net/Structure-Synth-GA2009.pdf) | [examples/context-free](examples/context-free/README.md) | 2026-12-23 |
 | 6 | [HYG Database (astronexus.com)](https://www.astronexus.com/projects/hyg) | [specific/space](specific/space/README.md) | 2026-12-05 |
 | 6 | [HyperRogue 13.1p, changelog.txt (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/changelog.txt) | [examples/hyperrogue](examples/hyperrogue/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
@@ -2216,6 +2222,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Koster, Dynamic POIs (2010)](https://www.raphkoster.com/2010/04/30/dynamic-pois/) | [examples/star-wars-galaxies](examples/star-wars-galaxies/README.md), [specific/quests](specific/quests/README.md) | 2026-12-23 |
 | 6 | [Koster, The evolution of UO's economy](https://www.raphkoster.com/games/snippets/the-evolution-of-uos-economy/) | [examples/ultima-online](examples/ultima-online/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
 | 6 | [Koster, Ultima Online's influence](https://www.raphkoster.com/2017/09/28/ultima-onlines-influence/) | [examples/ultima-online](examples/ultima-online/README.md), [specific/characters](specific/characters/README.md), [specific/derived-content](specific/derived-content/README.md), [specific/quests](specific/quests/README.md) | 2026-12-01 |
+| 6 | [Kotaku, One Man's Quest To Make Your Music Hurt You (2010)](https://kotaku.com/beat-hazard-one-mans-quest-to-make-your-music-hurt-you-5520256) | [examples/beat-hazard](examples/beat-hazard/README.md) | 2026-12-23 |
 | 6 | [kovarex and TOGoS, Friday Facts #200 – Plans for 0.16](https://factorio.com/blog/post/fff-200) | [examples/factorio](examples/factorio/README.md), [general/noise](general/noise.md) | 2026-12-01 |
 | 6 | [Kreminski and Wardrip-Fruin, Sketching a Map of the Storylets Design Space (ICIDS 2018)](https://mkremins.github.io/publications/Storylets_SketchingAMap.pdf) | [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 6 | [Kris Graft, Head in the cloud: Flight Simulator's cutting-edge tech, today and tomorrow (Game Developer, 2021, interview with Jorg Neumann)](https://www.gamedeveloper.com/game-platforms/head-in-the-cloud-i-flight-simulator-i-s-cutting-edge-tech-today-and-tomorrow) | [examples/microsoft-flight-simulator](examples/microsoft-flight-simulator/README.md) | 2026-12-22 |
@@ -2922,6 +2929,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Snell, Knotwords offers crossword puzzles… without clues (Six Colors, 2022)](https://sixcolors.com/post/2022/04/knotwords-offers-crossword-puzzles-without-clues/) | [examples/knotwords](examples/knotwords/README.md) | 2026-12-23 |
 | 6 | [Solberg, Transforming animation with machine learning (Embark Studios, 2021)](https://medium.com/embarkstudios/transforming-animation-with-machine-learning-27ac694590c) | [examples/arc-raiders](examples/arc-raiders/README.md) | 2026-12-22 |
 | 6 | [Sony AI, Gran Turismo Sophy, Five Years On (2026)](https://ai.sony/archive/gran-turismo-sophy-five-years-on-from-nature-cover-to-open-frontier) | [examples/gt-sophy](examples/gt-sophy/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-04 |
+| 6 | [Space Game Junkie, Podcast #403: Beat Hazard 3, with Steve Hunt (2022, video)](https://www.youtube.com/watch?v=MSSWAQMVPDc) | [examples/beat-hazard](examples/beat-hazard/README.md), [specific/bullet-patterns](specific/bullet-patterns/README.md), [specific/meshes](specific/meshes/README.md) | 2026-12-23 |
 | 6 | [Space Nerds In Space, planetary_ring_data.c](https://raw.githubusercontent.com/smcameron/space-nerds-in-space/b2d66c97338a881750f3e415e93e410dd92f8c67/planetary_ring_data.c) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md), [general/randomness](general/randomness.md) | 2026-12-06 |
 | 6 | [Space Nerds In Space, snis_server.c](https://raw.githubusercontent.com/smcameron/space-nerds-in-space/b2d66c97338a881750f3e415e93e410dd92f8c67/snis_server.c) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md), [specific/space](specific/space/README.md) | 2026-12-06 |
 | 6 | [Space Station 14 documentation, Dungeons](https://docs.spacestation14.com/en/space-station-14/mapping/dungeons.html) | [examples/space-station-14](examples/space-station-14/README.md) | 2026-12-23 |
@@ -3311,7 +3319,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-6907 sources.
+6939 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -3536,6 +3544,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Bayer, Broguelike Dungeon Creation (live re-creation)](https://anderoonies.github.io/projects/brogue/) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 5 | [Bayer, Broguelike Dungeon Creation, Part 2 (2020)](https://anderoonies.github.io/2020/04/07/brogue-generation-2.html) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 5 | [bazaarBot](https://github.com/larsiusprime/bazaarBot) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
+| 5 | [Beat Hazard 2, Leaderboard Tracks (Steam discussion, 2019)](https://steamcommunity.com/app/618740/discussions/0/1741104717709878570/) | [examples/beat-hazard](examples/beat-hazard/README.md) | 2026-12-23 |
+| 5 | [Beat Hazard 2, V1.043 (2018)](https://steamcommunity.com/games/618740/announcements/detail/1700568333325882795) | [examples/beat-hazard](examples/beat-hazard/README.md) | 2026-12-23 |
+| 5 | [Beat Hazard 3, V0.309 Big code change (2023)](https://steamcommunity.com/games/1493520/announcements/detail/3802787074185165480) | [examples/beat-hazard](examples/beat-hazard/README.md), [general/randomness](general/randomness.md) | 2026-12-23 |
 | 5 | [beegee, VCMI forum, post 55 (29 July 2013)](https://forum.vcmi.eu/t/random-map-generator/542/55) | [examples/vcmi](examples/vcmi/README.md) | 2026-12-23 |
 | 5 | [Bell and Zhang, DockRMSD (Journal of Cheminformatics, 2019)](https://link.springer.com/article/10.1186/s13321-019-0362-7) | [general/search-based](general/search-based.md) | 2026-12-22 |
 | 5 | [Bell, 'Wordle': One Year Later (GDC 2023, GDC Vault)](https://www.gdcvault.com/play/1029425/-Wordle-One-Year) | [examples/wordle](examples/wordle/README.md) | 2026-12-23 |
@@ -3780,6 +3791,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [ClassType.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/Types/ClassType.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 5 | [Clements, Wordle editor Tracy Bennett reveals what words get the most complaints (TODAY, 2023)](https://www.today.com/popculture/wordle-editor-tracy-bennett-interview-rcna64987) | [examples/wordle](examples/wordle/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-23 |
 | 5 | [Colantonio, AI is making your Candy Crush Saga sessions less frustrating (Digital Trends, 2024)](https://www.digitaltrends.com/gaming/candy-crush-saga-ai-interview-gdc-2024/) | [examples/candy-crush-saga](examples/candy-crush-saga/README.md), [general/search-based](general/search-based.md) | 2026-12-22 |
+| 5 | [Cold Beam Games, BH2 Open Mic (help page)](https://www.coldbeamgames.com/bh2-open-mic.html) | [examples/beat-hazard](examples/beat-hazard/README.md) | 2026-12-23 |
+| 5 | [Cold Beam Games, BH2 Proc Ships (help page)](https://www.coldbeamgames.com/bh2-proc-ships.html) | [examples/beat-hazard](examples/beat-hazard/README.md) | 2026-12-23 |
 | 5 | [Cole Jefferies, Shadows of Doubt DevBlog 12: HDRP Makes Things Prettier (2019)](https://colepowered.com/shadows-of-doubt-devblog-12-hdrp-makes-things-prettier/) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 5 | [Cole Jefferies, Shadows of Doubt DevBlog 15: Moving in the Citizens (2019)](https://colepowered.com/shadows-of-doubt-devblog-15-moving-in-the-citizens/) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md), [examples/the-sims](examples/the-sims/README.md), [specific/characters](specific/characters/README.md) | 2026-12-01 |
 | 5 | [Cole Jefferies, Shadows of Doubt DevBlog 1: A Detective Management Game! (2018)](https://colepowered.com/shadows-of-doubt-a-detective-management-game/) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
@@ -4405,6 +4418,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Golly](https://golly.sourceforge.io/) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 5 | [Golly Help, QuickLife (rule notation)](https://golly.sourceforge.io/Help/Algorithms/QuickLife.html) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 5 | [Goodman, A Conversation With Streets of Rogue Developer Matt Dabrowski (SXU Student Media, 2022)](https://sxustudentmedia.com/a-conversation-with-streets-of-rogue-developer-matt-dabrowski/) | [examples/streets-of-rogue](examples/streets-of-rogue/README.md) | 2026-12-23 |
+| 5 | [Goodwin, 718 on Beat Hazard (Electron Dance, 2010)](https://www.electrondance.com/716-on-beat-hazard/) | [examples/beat-hazard](examples/beat-hazard/README.md) | 2026-12-23 |
 | 5 | [Google Benchmark](https://github.com/google/benchmark) | [general/noise](general/noise.md) | 2026-11-28 |
 | 5 | [Google, Project Genie: Experimenting with infinite, interactive worlds (January 2026)](https://blog.google/innovation-and-ai/models-and-research/google-deepmind/project-genie/) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 5 | [Google, Update on the Autocomplete API (2015)](https://developers.google.com/search/blog/2015/07/update-on-autocomplete-api) | [examples/a-rogue-dream](examples/a-rogue-dream/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
@@ -4485,6 +4499,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [How Watch Dogs: Legion's quantum systems create near infinite possibilities](https://www.pcgamesn.com/watch-dogs-legion/missions) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md), [specific/cities](specific/cities/README.md) | 2026-12-12 |
 | 5 | [Huebner, Palmer and Packer, Human Supervision is Key to Achieving Accurate AI-assisted Wildlife Identifications in Camera Trap Images (Citizen Science: Theory and Practice, 2024)](https://theoryandpractice.citizenscienceassociation.org/articles/10.5334/cstp.752) | [specific/puzzles](specific/puzzles/README.md) | 2026-12-15 |
 | 5 | [Huijbregts, Horizon Zero Dawn Remastered: A deep dive into its enhancements (PlayStation Blog, 2024)](https://blog.playstation.com/2024/10/17/horizon-zero-dawn-remastered-a-deep-dive-into-its-enhancements/) | [examples/horizon-zero-dawn](examples/horizon-zero-dawn/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-12-05 |
+| 5 | [Hunt, Beat Hazard 2 Dev Blog #14: Party mode (2019, video)](https://www.youtube.com/watch?v=blRpgIbkozg) | [examples/beat-hazard](examples/beat-hazard/README.md) | 2026-12-23 |
+| 5 | [Hunt, Beat Hazard 2 Dev Blog #2: Big Ship! (2018, video)](https://www.youtube.com/watch?v=JSde-qbRC7M) | [examples/beat-hazard](examples/beat-hazard/README.md) | 2026-12-23 |
+| 5 | [Hunt, Beat Hazard 2: Unfolding Procedural Bosses (2018)](https://www.coldbeamgames.com/blog/beat-hazard-2-unfolding-procedural-bosses) | [examples/beat-hazard](examples/beat-hazard/README.md) | 2026-12-23 |
+| 5 | [Hunt, Introducing Beat Hazard Ultra (PlayStation Blog, 2011)](https://blog.playstation.com/archive/2011/08/09/introducing-beat-hazard-ultra-a-one-man-psn-game) | [examples/beat-hazard](examples/beat-hazard/README.md) | 2026-12-23 |
 | 5 | [Hutson, Computers Evolve a New Path Toward Human Intelligence (Quanta Magazine, 2019)](https://www.quantamagazine.org/computers-evolve-a-new-path-toward-human-intelligence-20191106/) | [examples/picbreeder](examples/picbreeder/README.md) | 2026-12-23 |
 | 5 | [hvcc, Heavy Compiler Collection (GitHub)](https://github.com/Wasted-Audio/hvcc) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [HyperRogue 13.1p, classes.cpp (GitHub)](https://github.com/zenorogue/hyperrogue/blob/v13.1p/classes.cpp) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
@@ -6806,6 +6824,16 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Bayer, rogue-monster (GitHub)](https://github.com/anderoonies/rogue-monster) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 4 | [BBC News, This solo developer spent 8 years making his game (2026, video)](https://www.youtube.com/watch?v=rroQ72EDHI0) | [examples/blue-prince](examples/blue-prince/README.md) | 2026-12-23 |
 | 4 | [Beat Blender (Experiments with Google, 2018)](https://experiments.withgoogle.com/beat-blender) | [examples/music-vae](examples/music-vae/README.md) | 2026-12-23 |
+| 4 | [Beat Hazard 2, New Feature: Music generated player ships! (2019)](https://steamcommunity.com/games/618740/announcements/detail/1599256909888124822) | [examples/beat-hazard](examples/beat-hazard/README.md) | 2026-12-23 |
+| 4 | [Beat Hazard 2, New Zen+ difficulty and gameplay update (2021)](https://steamcommunity.com/games/618740/announcements/detail/2959410043899909377) | [examples/beat-hazard](examples/beat-hazard/README.md) | 2026-12-23 |
+| 4 | [Beat Hazard 2, Scoring change (2020)](https://steamcommunity.com/games/618740/announcements/detail/2915479020807015106) | [examples/beat-hazard](examples/beat-hazard/README.md) | 2026-12-23 |
+| 4 | [Beat Hazard 2, V1.047 (2018)](https://steamcommunity.com/games/618740/announcements/detail/3223912906842213086) | [examples/beat-hazard](examples/beat-hazard/README.md) | 2026-12-23 |
+| 4 | [Beat Hazard 2, V1.100 Update (2019)](https://steamcommunity.com/games/618740/announcements/detail/2892912290286738598) | [examples/beat-hazard](examples/beat-hazard/README.md) | 2026-12-23 |
+| 4 | [Beat Hazard 3, Happy Birthday! Open Mic stereo sfx! (2026)](https://steamcommunity.com/games/1493520/announcements/detail/491595988298896304) | [examples/beat-hazard](examples/beat-hazard/README.md) | 2026-12-23 |
+| 4 | [Beat Hazard 3, Phase 2 Update: Lock & Load! (2023)](https://steamcommunity.com/games/1493520/announcements/detail/3689054062182671950) | [examples/beat-hazard](examples/beat-hazard/README.md) | 2026-12-23 |
+| 4 | [Beat Hazard 3, V 0.111 No Strobing Option! (2022)](https://steamcommunity.com/games/1493520/announcements/detail/3444719198702754660) | [examples/beat-hazard](examples/beat-hazard/README.md), [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-12-23 |
+| 4 | [Beat Hazard 3, V 0.122 Galaxy presets (2022)](https://steamcommunity.com/games/1493520/announcements/detail/3530288135722190250) | [examples/beat-hazard](examples/beat-hazard/README.md) | 2026-12-23 |
+| 4 | [Beat Hazard 3, V0.317 Visibility changes! (2023)](https://steamcommunity.com/games/1493520/announcements/detail/7423682540490421845) | [examples/beat-hazard](examples/beat-hazard/README.md) | 2026-12-23 |
 | 4 | [Bel and Vimont, Developing the interactive dynamic natural world of 'From Dust' (SIGGRAPH 2011, abstract)](https://history.siggraph.org/learning/developing-the-interactive-dynamic-natural-world-of-from-dust-by-bel-and-vimont/) | [examples/from-dust](examples/from-dust/README.md) | 2026-12-23 |
 | 4 | [Bell and Braben, Elite Interview Part One (Channel 4 Bits, 2000, Bell's archive)](http://www.elitehomepage.org/archive/c0122000.txt) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 4 | [Betts, Creating FPS Open Worlds Using Procedural Techniques (GDC 2014)](https://gdcvault.com/play/1020340/Creating-FPS-Open-Worlds-Using) | [examples/sir-you-are-being-hunted](examples/sir-you-are-being-hunted/README.md) | 2026-12-23 |
@@ -7022,6 +7050,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Cloud Gardens, The Pumpkin Patch: Halloween Chapter (Steam, 29 October 2020)](https://store.steampowered.com/news/app/1372320/view/5340665615427443879) | [examples/cloud-gardens](examples/cloud-gardens/README.md) | 2026-12-23 |
 | 4 | [Cloud Gardens, Update #3: Railroads Chapter, Sandbox Tools, and More! (Steam, 22 December 2020)](https://store.steampowered.com/news/app/1372320/view/2919986423990320296) | [examples/cloud-gardens](examples/cloud-gardens/README.md) | 2026-12-23 |
 | 4 | [Cloudberry Kingdom on Steam (store page, no longer for sale)](https://store.steampowered.com/app/210870/Cloudberry_Kingdom/) | [examples/cloudberry-kingdom](examples/cloudberry-kingdom/README.md) | 2026-12-08 |
+| 4 | [Cold Beam Games, BH2 Enemies (help page)](https://www.coldbeamgames.com/bh2-enemies.html) | [examples/beat-hazard](examples/beat-hazard/README.md) | 2026-12-23 |
 | 4 | [Cole Jefferies, Shadows of Doubt DevBlog 25: Closed Alpha Conclusions (2021)](https://colepowered.com/shadows-of-doubt-devblog-25-closed-alpha-conclusions/) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 4 | [Cole Jefferies, Shadows of Doubt DevBlog 3: Moving Forward (2018)](https://colepowered.com/shadows-of-doubt-devblog-3-moving-forward/) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 4 | [Cole Jefferies, Shadows of Doubt DevBlog 41: 1.0! (2024)](https://colepowered.com/shadows-of-doubt-devblog-1-0/) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
@@ -7228,6 +7257,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Digital Extremes, Update 6.4 Hotfixes (patch notes, 2013)](https://www.warframe.com/en/patch-notes/pc/6-4-0) | [examples/warframe](examples/warframe/README.md) | 2026-12-23 |
 | 4 | [Digital Extremes, Wukong Prime: Hotfix 25.3.2 (patch notes, 2019)](https://www.warframe.com/en/patch-notes/pc/25-3-2) | [examples/warframe](examples/warframe/README.md) | 2026-12-23 |
 | 4 | [Digital Trends, interview with Alexey Pajitnov and Henk Rogers (2015)](https://www.digitaltrends.com/gaming/interview-with-the-tetris-company-creators-alexei-pajitnov-and-henk-rogers/) | [examples/tetris](examples/tetris/README.md) | 2026-12-23 |
+| 4 | [Digitally Downloaded, Review: Beat Hazard Ultra (2011)](https://www.digitallydownloaded.net/2011/10/review-beat-hazard-ultra-psn.html) | [examples/beat-hazard](examples/beat-hazard/README.md) | 2026-12-23 |
 | 4 | [DiIorio, Content Patch #1 (Steam, 22 January 2021)](https://steamcommunity.com/games/1404850/announcements/detail/3055097584340741788) | [examples/luck-be-a-landlord](examples/luck-be-a-landlord/README.md) | 2026-12-23 |
 | 4 | [DiIorio, Content Patch #15 -- Reworked User Interface (Steam, 15 July 2022)](https://steamcommunity.com/games/1404850/announcements/detail/5157201627304113496) | [examples/luck-be-a-landlord](examples/luck-be-a-landlord/README.md) | 2026-12-23 |
 | 4 | [DiIorio, Content Patch #18 -- Landlord Boss Fight (Steam, 11 November 2022)](https://steamcommunity.com/games/1404850/announcements/detail/5938586960563999075) | [examples/luck-be-a-landlord](examples/luck-be-a-landlord/README.md) | 2026-12-23 |
@@ -7553,6 +7583,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Ghost Ship Games, UPDATE 33: NEW FRONTIERS (Steam, 4 February 2021)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/3029203154509224465) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 4 | [Ghost Ship Games, UPDATE 34 - Hotfix 4 (Steam, 5 May 2021)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/3068617895596460554) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 4 | [Ghost Ship Games, Update 9: Drill You Later! (Steam, 9 March 2018)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/1671271470677582983) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
+| 4 | [God Minded Gaming, Review of Beat Hazard 2 (2020)](https://www.godmindedgaming.com/reviews/beat_hazard_2.html) | [examples/beat-hazard](examples/beat-hazard/README.md) | 2026-12-23 |
 | 4 | [Goddard, reply in How to get your shadow to fight (Killer Instinct Forums, 2016)](https://forums.ultra-combo.com/t/how-to-get-your-shadow-to-fight/16307/16) | [examples/killer-instinct](examples/killer-instinct/README.md) | 2026-12-23 |
 | 4 | [Godot Engine showcase, Brotato](https://godotengine.org/showcase/brotato/) | [examples/brotato](examples/brotato/README.md) | 2026-12-03 |
 | 4 | [Gohr, MonsterID project page](https://www.splitbrain.org/projects/monsterid) | [examples/identicons](examples/identicons/README.md) | 2026-12-23 |
@@ -7652,6 +7683,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [hugomg, FTL Cheatsheet, generator.py](https://github.com/hugomg/ftl-cheatsheet/blob/master/generator.py) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 4 | [Huijbregts, Ghost of Tsushima Director's Cut is coming to PC (PlayStation Blog, 2024)](https://blog.playstation.com/2024/03/06/ghost-of-tsushima-directors-cut-is-coming-to-pc-on-may-16/) | [examples/ghost-of-tsushima](examples/ghost-of-tsushima/README.md) | 2026-12-22 |
 | 4 | [Humankind Wiki (Fandom), Map](https://humankind.fandom.com/wiki/Map) | [examples/humankind](examples/humankind/README.md) | 2026-12-23 |
+| 4 | [Hunt, Beat Hazard 2 Dev Blog #1: First Look (2018, video)](https://www.youtube.com/watch?v=qqvzLC3M4t4) | [examples/beat-hazard](examples/beat-hazard/README.md) | 2026-12-23 |
+| 4 | [Hunt, Beat Hazard 2 Dev Blog #8: What next? (2018, video)](https://www.youtube.com/watch?v=2DQlLgz7A9M) | [examples/beat-hazard](examples/beat-hazard/README.md) | 2026-12-23 |
 | 4 | [Hurley, Former Mass Effect animator explains Andromeda's animation problems (GamesRadar, 2017)](https://www.gamesradar.com/former-mass-effect-animator-explains-andromedas-animation-problems-with-beautiful-clarity/) | [examples/the-witcher-3](examples/the-witcher-3/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-22 |
 | 4 | [HyperRogue FAQ (official site)](https://roguetemple.com/z/hyper/faq.php) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
 | 4 | [HyperRogue Wiki, Crossroads](https://hyperrogue.fandom.com/wiki/Crossroads) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
@@ -8806,6 +8839,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Steam, A Robot Named Fight](https://store.steampowered.com/app/603530/A_Robot_Named_Fight/) | [examples/a-robot-named-fight](examples/a-robot-named-fight/README.md) | 2026-12-23 |
 | 4 | [Steam, Audiosurf](https://store.steampowered.com/app/12900/AudioSurf/) | [examples/audiosurf](examples/audiosurf/README.md) | 2026-12-23 |
 | 4 | [Steam, Audiosurf 2](https://store.steampowered.com/app/235800/Audiosurf_2/) | [examples/audiosurf](examples/audiosurf/README.md) | 2026-12-23 |
+| 4 | [Steam, Beat Hazard](https://store.steampowered.com/app/49600/Beat_Hazard/) | [examples/beat-hazard](examples/beat-hazard/README.md) | 2026-12-23 |
+| 4 | [Steam, Beat Hazard 2](https://store.steampowered.com/app/618740/Beat_Hazard_2/) | [examples/beat-hazard](examples/beat-hazard/README.md) | 2026-12-23 |
+| 4 | [Steam, Beat Hazard 3](https://store.steampowered.com/app/1493520/Beat_Hazard_3/) | [examples/beat-hazard](examples/beat-hazard/README.md) | 2026-12-23 |
 | 4 | [Steam, Chasm (store page)](https://store.steampowered.com/app/312200/) | [examples/chasm](examples/chasm/README.md) | 2026-12-23 |
 | 4 | [Steam, City of Gangsters](https://store.steampowered.com/app/1386780/City_of_Gangsters/) | [examples/city-of-gangsters](examples/city-of-gangsters/README.md) | 2026-12-22 |
 | 4 | [Steam, Delver](https://store.steampowered.com/app/249630/Delver/) | [examples/delver](examples/delver/README.md) | 2026-12-12 |
@@ -9460,6 +9496,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Bainter, Projects](https://alexbainter.com/projects) | [examples/generative-fm](examples/generative-fm/README.md) | 2026-12-23 |
 | 3 | [Barotrauma 1.15.41.0, Physics.cs (source code)](https://github.com/FakeFishGames/Barotrauma/blob/421399c809e4c56ee7ceb0427ab2c6eb1796152a/Barotrauma/BarotraumaShared/SharedSource/Physics/Physics.cs) | [examples/barotrauma](examples/barotrauma/README.md) | 2026-12-22 |
 | 3 | [Barotrauma, EULA.txt](https://github.com/FakeFishGames/Barotrauma/blob/421399c809e4c56ee7ceb0427ab2c6eb1796152a/EULA.txt) | [examples/barotrauma](examples/barotrauma/README.md) | 2026-12-22 |
+| 3 | [Beat Hazard 2, Scoring just consistently doesn't make sense (Steam discussion, 2021)](https://steamcommunity.com/app/618740/discussions/0/3111392579700380169/) | [examples/beat-hazard](examples/beat-hazard/README.md) | 2026-12-23 |
+| 3 | [Beat Hazard, The cheat boss (Steam discussion, 2017)](https://steamcommunity.com/app/49600/discussions/0/1457328392105310801/) | [examples/beat-hazard](examples/beat-hazard/README.md) | 2026-12-23 |
+| 3 | [Beat Hazard, What determines the enemy type spawns? (Steam discussion, 2014)](https://steamcommunity.com/app/49600/discussions/0/624076027416141523/) | [examples/beat-hazard](examples/beat-hazard/README.md) | 2026-12-23 |
 | 3 | [Big Bang Pixel, Skiddy The Slippery Puzzle (YouTube, trailer)](https://www.youtube.com/watch?v=sObRw4LSpkI) | [examples/skiddy](examples/skiddy/README.md) | 2026-12-23 |
 | 3 | [Big Red Barrel, Review: The Swindle (July 2015)](https://www.bigredbarrel.com/2015/07/29/review-the-swindle/) | [examples/the-swindle](examples/the-swindle/README.md) | 2026-12-23 |
 | 3 | [Bippinbits, Dome Keeper: A Design For Life: Dome Keeper's Design Inspirations! (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/3298345868494364310) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
@@ -10145,6 +10184,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Thrive 30161e8, LICENSE.txt (licence)](https://github.com/Revolutionary-Games/Thrive/blob/30161e867840151b90abb8129fb33ac26b6298a8/LICENSE.txt) | [examples/thrive](examples/thrive/README.md) | 2026-12-22 |
 | 3 | [tinyBuild, Streets of Rogue is live, and Free This Weekend! (Steam, 10 March 2017)](https://steamcommunity.com/games/512900/announcements/detail/483414098542232703) | [examples/streets-of-rogue](examples/streets-of-rogue/README.md) | 2026-12-23 |
 | 3 | [tinyBuild, We have a Steam page! Introducing Alpha 13 (Steam, 7 October 2016)](https://steamcommunity.com/games/512900/announcements/detail/813289059991550813) | [examples/streets-of-rogue](examples/streets-of-rogue/README.md) | 2026-12-23 |
+| 3 | [TL;DR Scoring High (Steam guide for Beat Hazard 3)](https://steamcommunity.com/sharedfiles/filedetails/?id=3282982146) | [examples/beat-hazard](examples/beat-hazard/README.md) | 2026-12-23 |
 | 3 | [Tom Senior, Terraria has received its last update (PC Gamer, 2012)](https://www.pcgamer.com/terraria-has-received-its-last-update-we-have-decided-that-it-is-time-to-move-on-says-dev/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 3 | [Tom's Guide, WordleBot is a new tool to help you beat Wordle (2022)](https://www.tomsguide.com/news/wordlebot-is-a-new-tool-to-help-you-beat-wordle-and-its-brilliant) | [examples/wordle](examples/wordle/README.md) | 2026-12-23 |
 | 3 | [TowerFall blog, TowerFall available today for Nintendo Switch (27 September 2018)](https://towerfall.tumblr.com/post/178513432316/towerfall-available-today-for-nintendo-switch-with) | [examples/towerfall](examples/towerfall/README.md) | 2026-12-22 |
