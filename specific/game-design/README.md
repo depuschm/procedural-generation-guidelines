@@ -263,6 +263,7 @@ Showing the rule and the odds ([`DESIGN-30`](#DESIGN-30)) isn't enough when a di
 | [Reigns](../../examples/reigns/README.md#four-values-that-keep-a-reign-short) (Nerial, 2016) | Four values that kill when empty and when full, and figures that left the screen late in development because testers stopped reading the text (Developer, 2017) | [Alliot, GDC 2017](https://www.youtube.com/watch?v=tDdtbh-oUTU) |
 | [The Lords of Midnight and Midwinter](../../examples/lords-of-midnight/README.md) | A map of about 4,000 places drawn by hand, and about 32,000 views of it put together by rules during play (Developer) | [Sinclair User Annual, 1984](https://oldwww.nvg.ntnu.no/sinclair/industry/programmers/mikesingleton_sua84.htm) |
 | [Covert Action](../../examples/covert-action/README.md#two-explanations-for-one-failure) (MicroProse, 1990) | Why generated cases and long break-ins didn't make one good game: the designer's explanation, a critic's, and what readers add (Developer; Analysis) | [Johnson, 2009](https://www.designer-notes.com/game-developer-column-5-sids-rules/), [Maher, 2017](https://www.filfre.net/2017/03/whats-the-matter-with-covert-action/) |
+| [ToeJam & Earl](../../examples/toejam-and-earl/README.md) | What random levels need around them: a third game without starting over took away their point, says the designer; and what two players need who part in a random world (Developer) | [Johnson, 2005](https://gamecola.net/2005/07/the-gamecola-interview-greg-johnson/) |
 
 ## Tutorials and further reading
 
