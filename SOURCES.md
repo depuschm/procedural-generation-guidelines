@@ -48,7 +48,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3452 sources.
+3455 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -460,7 +460,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Clavet, Motion Matching for Realistic Animation in "For Honor" (2016, video)](https://www.youtube.com/watch?v=4pdcA3mhe0E) | [examples/for-honor](examples/for-honor/README.md), [specific/animation](specific/animation/README.md) | 2026-12-23 |
 | 7 | [Cobbe, Klimov, Hesse, Kim and Schulman, Quantifying Generalization in Reinforcement Learning (ICML 2019)](https://arxiv.org/abs/1812.02341) | [examples/procgen-benchmark](examples/procgen-benchmark/README.md) | 2026-12-23 |
 | 7 | [Codemasters, Dirt 4 Q&A with Lead Technical Designer Jason Evans (reprinted by Bsimracing, 2017)](https://www.bsimracing.com/dirt-4-qa-with-lead-technical-designer-jason-evans/) | [examples/dirt-4](examples/dirt-4/README.md) | 2026-12-23 |
-| 7 | [Cole Jefferies, Shadows of Doubt DevBlog 10: Gameplay Loop (2018)](https://colepowered.com/shadows-of-doubt-devblog-10-gameplay-loop/) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md), [general/simulation](general/simulation.md), [specific/quests](specific/quests/README.md) | 2026-12-01 |
+| 7 | [Cole Jefferies, Shadows of Doubt DevBlog 10: Gameplay Loop (2018)](https://colepowered.com/shadows-of-doubt-devblog-10-gameplay-loop/) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md), [general/simulation](general/simulation.md), [specific/behaviour](specific/behaviour/README.md), [specific/quests](specific/quests/README.md) | 2026-12-01 |
 | 7 | [Cole Jefferies, Shadows of Doubt DevBlog 13: Creating Procedural Interiors (2019)](https://colepowered.com/shadows-of-doubt-devblog-13-creating-procedural-interiors/) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md), [general/taxonomy](general/taxonomy.md), [specific/cities](specific/cities/README.md) | 2026-12-21 |
 | 7 | [Cole Jefferies, Shadows of Doubt DevBlog 14: Interior Colours (2019)](https://colepowered.com/shadows-of-doubt-devblog-14-interior-colours/) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 7 | [Cole Jefferies, Shadows of Doubt DevBlog 17: Ventilation Shafts (2019)](https://colepowered.com/shadows-of-doubt-devblog-17-ventilation-shafts/) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
@@ -2424,6 +2424,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Lomas et al., Optimizing Challenge in an Educational Game Using Large-Scale Design Experiments (CHI 2013)](https://www.stat.cmu.edu/~brian/463-663/project-part-one/Optimizing%20Challenge.pdf) | [specific/puzzles](specific/puzzles/README.md) | 2026-12-22 |
 | 6 | [Long, How King balances human and AI-powered design in Candy Crush Saga (Mobilegamer.biz, April 2024)](https://mobilegamer.biz/how-king-balances-human-and-ai-powered-design-in-candy-crush-saga/) | [examples/candy-crush-saga](examples/candy-crush-saga/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-22 |
 | 6 | [Longturn documentation, Map Generator (Freeciv21)](https://longturn.readthedocs.io/en/stable/Coding/mapgen.html) | [examples/freeciv](examples/freeciv/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
+| 6 | [Lord of Midnight (2nd Sinclair User Annual, 1984, on Planet Sinclair)](https://oldwww.nvg.ntnu.no/sinclair/industry/programmers/mikesingleton_sua84.htm) | [examples/lords-of-midnight](examples/lords-of-midnight/README.md), [specific/game-design](specific/game-design/README.md) | 2026-12-24 |
 | 6 | [Love et al., General Game Playing: Game Description Language Specification (Stanford, 2008)](http://ggp.stanford.edu/readings/gdl_spec.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 6 | [Luanti 5.18.1, builtin/settingtypes.txt (GitHub)](https://github.com/luanti-org/luanti/blob/5.18.1/builtin/settingtypes.txt) | [examples/luanti](examples/luanti/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
 | 6 | [Luanti 5.18.1, src/emerge.cpp (GitHub)](https://github.com/luanti-org/luanti/blob/5.18.1/src/emerge.cpp) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
@@ -2467,6 +2468,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Magenta, music_vae, trained_model.py (source code, January 2026)](https://github.com/magenta/magenta/blob/c15687ebd1c1cc12658cd468c737d3c24c02b918/magenta/models/music_vae/trained_model.py) | [examples/music-vae](examples/music-vae/README.md) | 2026-12-23 |
 | 6 | [Magenta, music_vae_generate.py (source code, January 2026)](https://github.com/magenta/magenta/blob/c15687ebd1c1cc12658cd468c737d3c24c02b918/magenta/models/music_vae/music_vae_generate.py) | [examples/music-vae](examples/music-vae/README.md) | 2026-12-23 |
 | 6 | [Magenta.js, music_vae/model.ts (source code, March 2024)](https://github.com/magenta/magenta-js/blob/96bad8837da43beb53f2e5aaea9f29f3db4bdddb/music/src/music_vae/model.ts) | [examples/music-vae](examples/music-vae/README.md) | 2026-12-23 |
+| 6 | [Maher, Mike Singleton and The Lords of Midnight (The Digital Antiquarian, 2014)](https://www.filfre.net/2014/01/mike-singleton-and-the-lords-of-midnight/) | [examples/lords-of-midnight](examples/lords-of-midnight/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-24 |
 | 6 | [MakeHuman community, Basemesh and helpers (MPFB documentation)](https://static.makehumancommunity.org/mpfb/docs/assets/concept_basemesh_and_helpers.html) | [examples/makehuman](examples/makehuman/README.md), [specific/meshes](specific/meshes/README.md) | 2026-12-23 |
 | 6 | [MakeHuman community, What is a target? (MPFB documentation)](https://static.makehumancommunity.org/mpfb/docs/assets/concept_targets.html) | [examples/makehuman](examples/makehuman/README.md) | 2026-12-23 |
 | 6 | [MakeHuman, 0_modeling_8_random.py (state of June 2024)](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/plugins/0_modeling_8_random.py) | [examples/makehuman](examples/makehuman/README.md), [general/randomness](general/randomness.md), [specific/characters](specific/characters/README.md) | 2026-12-23 |
@@ -3251,6 +3253,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [The Life & Times of Video Games, Soundbite: Henk Rogers on randomness and dilemmas in Tetris (2019)](https://lifeandtimes.games/episodes/files/soundbite-henk-rogers) | [examples/tetris](examples/tetris/README.md), [general/randomness](general/randomness.md) | 2026-12-23 |
 | 6 | [The Making Of... Left 4 Dead](https://www.gamesradar.com/making-left-4-dead/) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
 | 6 | [The New Yorker, Are KenKen Puzzles the Future of Logic-Based Games? (film, 2020)](https://www.youtube.com/watch?v=PKWcc5uHkls) | [examples/kenken](examples/kenken/README.md) | 2026-12-24 |
+| 6 | [The One 27, Midwinter II: work in progress (December 1990, Internet Archive text)](https://archive.org/stream/The_One_Issue_027/The_One_Issue_027_djvu.txt) | [examples/lords-of-midnight](examples/lords-of-midnight/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-24 |
 | 6 | [The Powder Toy, Simulation.cpp (source code)](https://github.com/The-Powder-Toy/The-Powder-Toy/blob/b3e723a7ad4d21e89c3632305d8d16bc5f3512d5/src/simulation/Simulation.cpp) | [general/simulation](general/simulation.md) | 2026-12-23 |
 | 6 | [The Rise of POMG, Part 2: Multima](https://www.filfre.net/2024/02/the-rise-of-pomg-part-2-multima/) | [examples/ultima-online](examples/ultima-online/README.md) | 2026-12-01 |
 | 6 | [The Ur-Quan Masters source code at commit 3ec5f47, gentopo.c (fault formation on a map that wraps)](https://sourceforge.net/p/sc2/uqm/ci/3ec5f474b366d7ecc72bec6dfe23367520a1918d/tree/sc2/src/uqm/planets/gentopo.c?format=raw) | [examples/star-control-ii](examples/star-control-ii/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-06 |
@@ -3507,7 +3510,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-7592 sources.
+7606 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -3566,6 +3569,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [abell, Gravatars: why publishing your email's hash is not a good idea](http://www.developer.it/post/gravatars-why-publishing-your-email-s-hash-is-not-a-good-idea) | [examples/identicons](examples/identicons/README.md), [general/randomness](general/randomness.md) | 2026-12-23 |
 | 5 | [Accidental Noise Library](https://accidentalnoise.sourceforge.net/) | [general/noise](general/noise.md) | 2026-11-28 |
 | 5 | [accrete-starform-stargen, LICENSE (GitHub)](https://github.com/zakski/accrete-starform-stargen/blob/f029fbf06bbedb6dbedbaee43c3686a8a1d3745d/LICENSE) | [examples/stargen](examples/stargen/README.md) | 2026-12-23 |
+| 5 | [ACE 28, Midwinter (January 1990, Internet Archive text)](https://archive.org/stream/ace-magazine-pdfs/AcePdf028_djvu.txt) | [examples/lords-of-midnight](examples/lords-of-midnight/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-24 |
 | 5 | [Adam Axler, How PlaySide Studios built KILL KNIGHT's visual identity (Unity blog, 2025)](https://unity.com/blog/how-playside-studios-built-kill-knight-visual-identity) | [specific/textures](specific/textures/README.md) | 2026-12-22 |
 | 5 | [Adams, Villains in Dwarf Fortress (Roguelike Celebration 2018)](https://www.youtube.com/watch?v=4-7TtPX5uhg) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-29 |
 | 5 | [Adobe Substance 3D Painter, How to bake mesh maps](https://experienceleague.adobe.com/en/docs/substance-3d-painter/using/baking/how-to-bake-mesh-maps) | [specific/textures](specific/textures/README.md) | 2026-12-22 |
@@ -7356,6 +7360,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Boddy, Minecraft Dungeons' level designers talk about creating a procedurally generated world (Windows Central, 15 May 2020)](https://www.windowscentral.com/minecraft-dungeons-level-designers-talk-about-creating-procedurally-generated-world) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
 | 4 | [Bogost, The Cartoonist Aims to Bring Newsgames to the Masses (MediaShift, 2010)](https://mediashift.org/2010/09/the-cartoonist-aims-to-bring-newsgames-to-the-masses243/) | [examples/game-o-matic](examples/game-o-matic/README.md) | 2026-12-06 |
 | 4 | [Bolding, All my Darkest Dungeon 2 characters hate each other (PC Gamer, 25 October 2021)](https://www.pcgamer.com/all-my-darkest-dungeon-2-characters-hate-each-other-and-im-having-a-great-time/) | [examples/darkest-dungeon-ii](examples/darkest-dungeon-ii/README.md) | 2026-12-23 |
+| 4 | [Bolingbroke, Game 432: The Lords of Midnight (The CRPG Addict, 2021)](https://crpgaddict.blogspot.com/2021/09/game-432-lords-of-midnight-1984.html) | [examples/lords-of-midnight](examples/lords-of-midnight/README.md) | 2026-12-24 |
 | 4 | [Borderlands Wiki (Fandom), Material Grade](https://borderlands.fandom.com/wiki/Material_Grade) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [Borderlands Wiki (Fandom), Prefix](https://borderlands.fandom.com/wiki/Prefix) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [Borderlands Wiki (Fandom), Vault Hunter's Relic](https://borderlands.fandom.com/wiki/Vault_Hunter%27s_Relic) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
@@ -8780,6 +8785,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Moritz, How the loot system works in Minecraft Dungeons (Mein-MMO, 23 August 2019, in German)](https://mein-mmo.de/minecraft-dungeons-so-funktioniert-das-loot-system-im-neuen-dungeon-crawler/) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
 | 4 | [Morrison, CNET (2020)](https://www.cnet.com/culture/a-game-for-our-times-townscaper/) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
 | 4 | [Morton, Islands of Insight has a great gauntlet of logic puzzles (PC Gamer, 2024)](https://www.pcgamer.com/islands-of-insight-has-a-great-gauntlet-of-logic-puzzles-that-overshadows-its-beautiful-but-aimless-world/) | [examples/islands-of-insight](examples/islands-of-insight/README.md) | 2026-12-24 |
+| 4 | [Moss, The Life & Times of Video Games 9: Midwinter (2018, partial transcript)](https://lifeandtimes.games/episodes/files/9.html) | [examples/lords-of-midnight](examples/lords-of-midnight/README.md) | 2026-12-24 |
 | 4 | [motifrenderelement.js](https://github.com/pernyblom/pernyblom.github.io/blob/4c7bda3cd3457bed7a781f2fe879ddf97651f4e9/abundant-music/js/motifrenderelement.js) | [examples/abundant-music](examples/abundant-music/README.md) | 2026-12-23 |
 | 4 | [Motor Sport, How a rally driver is shaping DiRT Rally 2.0 (2018)](https://www.motorsportmagazine.com/articles/e-sports/esports/how-rally-driver-shaping-dirt-rally-20/) | [examples/dirt-4](examples/dirt-4/README.md) | 2026-12-23 |
 | 4 | [Moxon, Index of all deep dive articles (The Sentinel on the BBC Micro)](https://thesentinel.bbcelite.com/deep_dives/) | [examples/the-sentinel](examples/the-sentinel/README.md) | 2026-12-24 |
@@ -9710,6 +9716,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [The journey starts today! (and when I say today I mean early next year) (Steam, April 2024)](https://steamcommunity.com/games/686060/announcements/detail/4167591962337109896) | [examples/mewgenics](examples/mewgenics/README.md) | 2026-12-23 |
 | 4 | [The Legend of Zelda (video game) (Wikipedia)](https://en.wikipedia.org/wiki/The_Legend_of_Zelda_%28video_game%29) | [examples/a-robot-named-fight](examples/a-robot-named-fight/README.md), [examples/star-of-providence](examples/star-of-providence/README.md), [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md) | 2026-12-23 |
 | 4 | [The Loadout, on Pacific Drive's save system (1 March 2024)](https://theloadout.com/pacific-drive/save-system-update) | [examples/pacific-drive](examples/pacific-drive/README.md) | 2026-12-23 |
+| 4 | [The Lords of Midnight (Super Chart Island, 2025)](https://superchartisland.com/the-lords-of-midnight/) | [examples/lords-of-midnight](examples/lords-of-midnight/README.md) | 2026-12-24 |
 | 4 | [The New York Times Company, Wordle Is Joining The New York Times Games (2022)](https://www.nytco.com/press/wordle-new-york-times-games/) | [examples/wordle](examples/wordle/README.md) | 2026-12-23 |
 | 4 | [The New York Times, Wordle Review No. 1,689 (2026)](https://www.nytimes.com/2026/02/01/crosswords/wordle-review-1689.html) | [examples/wordle](examples/wordle/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
 | 4 | [The Opinionated Gamers, Review of Oath (2021)](https://opinionatedgamers.com/2021/11/08/review-of-oath-chronicles-of-empire-and-exile/) | [examples/oath](examples/oath/README.md) | 2026-12-24 |
@@ -10162,6 +10169,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [zasdarq, 2019](https://www.reddit.com/r/IntoTheBreach/comments/d88qsn/comment/f1977d2/) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 4 | [zasdarq, 2020](https://www.reddit.com/r/IntoTheBreach/comments/i92ia2/belated_news_switch_version_has_the_localization/) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 4 | [Zeno Rogue, History of HyperRogue (official site)](https://roguetemple.com/z/hyper/history.php) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
+| 4 | [ZXSR, reviews of Doomdark's Revenge (Spectrum Computing)](https://spectrumcomputing.co.uk/zxsr.php?id=6201) | [examples/lords-of-midnight](examples/lords-of-midnight/README.md) | 2026-12-24 |
+| 4 | [ZXSR, reviews of The Lords of Midnight (Spectrum Computing)](https://spectrumcomputing.co.uk/zxsr.php?id=6604) | [examples/lords-of-midnight](examples/lords-of-midnight/README.md) | 2026-12-24 |
 | 4 | [ZXSR, reviews of The Sentinel (Spectrum Computing)](https://spectrumcomputing.co.uk/zxsr.php?id=4400) | [examples/the-sentinel](examples/the-sentinel/README.md) | 2026-12-24 |
 | 4 | [Zzap!64 11, The Lucasfilm Interview, part 2 (March 1986, Internet Archive text)](https://archive.org/stream/zzapp_64_issue_011_600dpi/Zzap640011Hi_djvu.txt) | [examples/rescue-on-fractalus](examples/rescue-on-fractalus/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-24 |
 | 4 | [Zzap!64 20, The Sentinel review (December 1986, Internet Archive text)](https://archive.org/stream/zzapp_64_issue_020_600dpi/Zzap640020Hi_djvu.txt) | [examples/the-sentinel](examples/the-sentinel/README.md) | 2026-12-24 |
@@ -10313,12 +10322,14 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Cook, A Rogue Dream, RogueDream.java (2013)](https://github.com/cutgarnetgames/roguedream/blob/4fccb0ca371e1d1a7fab90b00ff9fe83046fac1e/RogueDream/src/net/cutgar/ard/RogueDream.java) | [examples/a-rogue-dream](examples/a-rogue-dream/README.md) | 2026-12-23 |
 | 3 | [Core Keeper Wiki (atma.gg), World](https://corekeeper.atma.gg/en/World) | [examples/core-keeper](examples/core-keeper/README.md) | 2026-12-23 |
 | 3 | [Corrosion Hour, Pacific Drive Review (2024)](https://www.corrosionhour.com/pacific-drive-review/) | [examples/pacific-drive](examples/pacific-drive/README.md) | 2026-12-23 |
+| 3 | [Coulson, MapCreator, read me (Aminet)](https://aminet.net/dev/amos/mapcreator.readme) | [examples/lords-of-midnight](examples/lords-of-midnight/README.md) | 2026-12-24 |
 | 3 | [CPPN-X, LICENSE (commit 8643d00)](https://github.com/JoostHuizinga/cppnx/blob/8643d004f293816a9619fd05931e6c1b3be5db18/LICENSE) | [examples/picbreeder](examples/picbreeder/README.md) | 2026-12-23 |
 | 3 | [Create Digital Music, Portal 2's Musical World (2011)](https://cdm.link/portal-2s-musical-world-available-free-in-non-adaptive-form-for-testing/) | [examples/portal-2](examples/portal-2/README.md) | 2026-12-23 |
 | 3 | [createdistribution.xml](https://github.com/pernyblom/pernyblom.github.io/blob/4c7bda3cd3457bed7a781f2fe879ddf97651f4e9/abundant-music/js/createdistribution.xml) | [examples/abundant-music](examples/abundant-music/README.md) | 2026-12-23 |
 | 3 | [Cube World Wiki, Realm](https://cubeworld.fandom.com/wiki/Realm) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 3 | [Cunningham, Review: Super Meat Boy Forever (Hardcore Gamer, 2020)](https://hardcoregamer.com/reviews/review-super-meat-boy-forever/394795/) | [examples/super-meat-boy-forever](examples/super-meat-boy-forever/README.md) | 2026-12-23 |
 | 3 | [Daily expedition instead of regular settlement? (Steam forum, May 2023)](https://steamcommunity.com/app/1336490/discussions/0/3819659084189209934/) | [examples/against-the-storm](examples/against-the-storm/README.md) | 2026-12-23 |
+| 3 | [Data Driven Gamer, The Lords of Midnight: Won! (2022)](https://datadrivengamer.blogspot.com/2022/02/the-lords-of-midnight-won.html) | [examples/lords-of-midnight](examples/lords-of-midnight/README.md) | 2026-12-24 |
 | 3 | [Davies, SpaceshipGenerator, LICENSE (f9d9a3c, 2017)](https://github.com/a1studmuffin/SpaceshipGenerator/blob/f9d9a3cdff096ce2ad22d645c54c9143f14d8550/LICENSE) | [examples/spaceship-generator](examples/spaceship-generator/README.md) | 2026-12-23 |
 | 3 | [Delisted Games, Dirt 4](https://delistedgames.com/dirt-4/) | [examples/dirt-4](examples/dirt-4/README.md) | 2026-12-23 |
 | 3 | [Deogracias, Frustrating follow-up: Super Meat Boy Forever review (Gaming Trend, 2021)](https://gamingtrend.com/reviews/frustrating-follow-up-super-meat-boy-forever-review/) | [examples/super-meat-boy-forever](examples/super-meat-boy-forever/README.md) | 2026-12-23 |
@@ -10353,6 +10364,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Edwards, The Swindle (Cane and Rinse, October 2018)](https://caneandrinse.com/the-swindle/) | [examples/the-swindle](examples/the-swindle/README.md) | 2026-12-23 |
 | 3 | [Electronic Arts, Peggle Blast (game page)](https://www.ea.com/games/peggle/peggle-blast) | [examples/peggle](examples/peggle/README.md) | 2026-12-22 |
 | 3 | [elexis, Delete checkIfInClass proxy (2018)](https://gitea.wildfiregames.com/0ad/0ad/commit/5447a203186ca10554b863524327da8314819819) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 3 | [Eli's Software Encyclopedia, Midwinter (MicroProse, 1989)](https://elisoftware.org/wiki/Midwinter_%28PC,_5_1/4%22_Disk%29_Microprose_-_1989_USA,_Canada_Release) | [examples/lords-of-midnight](examples/lords-of-midnight/README.md) | 2026-12-24 |
 | 3 | [Eli's Software Encyclopedia, Rescue on Fractalus! (Epyx, 1985)](https://elisoftware.org/wiki/Rescue_On_Fractalus!_%28C64_and_Atari_8-Bit,_5_1/4%22_Disk%29_Epyx_-_1985_USA,_Canada_Release) | [examples/rescue-on-fractalus](examples/rescue-on-fractalus/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-24 |
 | 3 | [Engadget, 'Abzu': a scuba diving game that's part Zen, part 'Journey' (10 June 2015)](https://www.engadget.com/2015-06-10-abzu-hands-on.html) | [examples/abzu](examples/abzu/README.md) | 2026-12-23 |
 | 3 | [Engadget, Twitter shut off its free API and it's breaking a lot of apps (2023)](https://www.engadget.com/twitter-shut-off-its-free-api-and-its-breaking-a-lot-of-apps-222011637.html) | [examples/tracery](examples/tracery/README.md) | 2026-12-23 |
@@ -10482,6 +10494,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Get multiple altars for a boss (Elder) on the map (Steam forum, March 2024)](https://steamcommunity.com/app/892970/discussions/0/4295943916782871349/) | [examples/valheim](examples/valheim/README.md) | 2026-12-23 |
 | 3 | [Giant Squid (studio site)](https://giantsquidstudios.com/) | [examples/abzu](examples/abzu/README.md) | 2026-12-23 |
 | 3 | [Gilmour, Try and outrun enormous invertebrates in 2D endless-runner Worm Run (Pocket Gamer, 2013)](https://www.pocketgamer.com/worm-run/try-and-outrun-enormous-invertebrates-in-2d-endless-runner-worm-run/) | [examples/worm-run](examples/worm-run/README.md) | 2026-12-22 |
+| 3 | [Giovetti, Midwinter (Compute! 139, April 1992)](https://www.atarimagazines.com/compute/issue139/116_Midwinter.php) | [examples/lords-of-midnight](examples/lords-of-midnight/README.md) | 2026-12-24 |
 | 3 | [Godot Engine showcase, Dome Keeper](https://godotengine.org/showcase/dome-keeper/) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
 | 3 | [Grant, Designing 10,000 Handcrafted Puzzles for 'Islands of Insight' (GDC 2025, GDC Vault, summary)](https://gdcvault.com/play/1035540/Designing-10-000-Handcrafted-Puzzles) | [examples/islands-of-insight](examples/islands-of-insight/README.md) | 2026-12-24 |
 | 3 | [GraphDungeonGenerator, LICENSE.md](https://github.com/amidos2006/GraphDungeonGenerator/blob/3d55c329d2cf31b7c5941f7e3e66f2b873cc8f24/LICENSE.md) | [examples/obstacle-tower](examples/obstacle-tower/README.md) | 2026-12-23 |
@@ -10566,6 +10579,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Level Editor and Workshop Feedback (Steam forum, 2019)](https://steamcommunity.com/app/512900/discussions/0/1658943011696209780/) | [examples/streets-of-rogue](examples/streets-of-rogue/README.md) | 2026-12-23 |
 | 3 | [lichess-puzzler generator/util.py (commit ced10d2, 2022)](https://raw.githubusercontent.com/ornicar/lichess-puzzler/ced10d26c84c053e901da6c35bc3ffd12fcdf29d/generator/util.py) | [examples/lichess-puzzles](examples/lichess-puzzles/README.md) | 2026-12-15 |
 | 3 | [lichess-puzzler LICENSE (commit 7d6714d, 2020)](https://raw.githubusercontent.com/ornicar/lichess-puzzler/7d6714dcdc6885dac94d05f80dfdbaef43600332/LICENSE) | [examples/lichess-puzzles](examples/lichess-puzzles/README.md) | 2026-12-15 |
+| 3 | [Lilura1, Midwinter (2022)](https://lilura1.blogspot.com/2022/02/Midwinter-IBM-PC-Maelstrom-Games-Mike-Singleton.html) | [examples/lords-of-midnight](examples/lords-of-midnight/README.md) | 2026-12-24 |
 | 3 | [Linjat CMakeLists.txt (commit 915d2db)](https://raw.githubusercontent.com/jsnell/linjat/915d2db10bbecc0f8342be043d3a1a0389088616/CMakeLists.txt) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
 | 3 | [Linjat LICENSE (commit 915d2db)](https://raw.githubusercontent.com/jsnell/linjat/915d2db10bbecc0f8342be043d3a1a0389088616/LICENSE) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
 | 3 | [Linjat README (commit 915d2db)](https://raw.githubusercontent.com/jsnell/linjat/915d2db10bbecc0f8342be043d3a1a0389088616/README.md) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
@@ -10794,6 +10808,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [San Filippo (Forest), Race The Sun 1.44 Is Out! (Flippfly, 4 February 2015)](https://flippfly.com/race-the-sun-1-44-is-out/) | [examples/race-the-sun](examples/race-the-sun/README.md) | 2026-12-24 |
 | 3 | [Sanderson, Oh, wait, actually the best Wordle opener is not crane (3Blue1Brown, 2022, video)](https://www.3blue1brown.com/lessons/wordle-2/) | [examples/wordle](examples/wordle/README.md) | 2026-12-23 |
 | 3 | [Sapling Tree Gen 0.3.5, willow.py (preset)](https://github.com/blender/blender-addons/blob/b42d68627734cb18af0e6f41537063984313a284/add_curve_sapling/presets/willow.py) | [examples/sapling-tree-gen](examples/sapling-tree-gen/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
+| 3 | [Scent of a Gamer, Doomdark's Revenge (2014)](https://scentofagamer.wordpress.com/2014/03/08/cgrddr/) | [examples/lords-of-midnight](examples/lords-of-midnight/README.md) | 2026-12-24 |
 | 3 | [Schilling, Galak-Z review (PC Gamer, 9 November 2015)](https://www.pcgamer.com/galak-z-the-dimensional-review/) | [examples/galak-z](examples/galak-z/README.md) | 2026-12-23 |
 | 3 | [Schlesinger and Gage, Knotwords 1.0.10 (Steam, December 2022)](https://steamcommunity.com/games/1963900/announcements/detail/5509622255173262256) | [examples/knotwords](examples/knotwords/README.md) | 2026-12-23 |
 | 3 | [Schlesinger and Gage, Knotwords 1.0.23 (Steam, May 2024)](https://steamcommunity.com/games/1963900/announcements/detail/4173226535402851081) | [examples/knotwords](examples/knotwords/README.md) | 2026-12-23 |
@@ -10809,6 +10824,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [script-doctor, conf/config.py (commit 0a1a686)](https://github.com/smearle/script-doctor/blob/0a1a6863e1a35a8c1a81efaf9c16f46bdbb691b1/conf/config.py) | [examples/puzzlescript](examples/puzzlescript/README.md) | 2026-12-23 |
 | 3 | [Secret Mode, Wobbledogs' new update is OUT NOW! (Steam, 9 December 2026)](https://steamcommunity.com/games/1424330/announcements/detail/685272339021038133) | [examples/wobbledogs](examples/wobbledogs/README.md) | 2026-12-23 |
 | 3 | [SF Encyclopedia, Elite](https://sf-encyclopedia.com/entry/elite) | [examples/traveller](examples/traveller/README.md) | 2026-12-23 |
+| 3 | [SF Encyclopedia, Midwinter](https://sf-encyclopedia.com/entry/midwinter) | [examples/lords-of-midnight](examples/lords-of-midnight/README.md) | 2026-12-24 |
 | 3 | [SF Encyclopedia, The Sentinel](https://sf-encyclopedia.com/entry/sentinel_the) | [examples/the-sentinel](examples/the-sentinel/README.md) | 2026-12-24 |
 | 3 | [Shadow Lab and Shadow Points Questions (Killer Instinct Forums, 2019)](https://forums.ultra-combo.com/t/shadow-lab-and-shadow-points-questions/25722) | [examples/killer-instinct](examples/killer-instinct/README.md) | 2026-12-23 |
 | 3 | [Shadow Lab questions (Killer Instinct Forums, 2016)](https://forums.ultra-combo.com/t/shadow-lab-questions/3930) | [examples/killer-instinct](examples/killer-instinct/README.md) | 2026-12-23 |
@@ -11001,6 +11017,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [The Indie Stone, Night Terrors (Steam, 11 July 2016)](https://steamcommunity.com/games/108600/announcements/detail/804273796407906704) | [examples/project-zomboid](examples/project-zomboid/README.md) | 2026-12-23 |
 | 3 | [The Indie Stone, Pancake House (of death) (Steam, 15 August 2016)](https://steamcommunity.com/games/108600/announcements/detail/798647447681164415) | [examples/project-zomboid](examples/project-zomboid/README.md) | 2026-12-23 |
 | 3 | [The Indie Stone, RELEASED: Build 30 - Have a 30 New Year (Steam, 29 December 2014)](https://steamcommunity.com/games/108600/announcements/detail/201866195657258108) | [examples/project-zomboid](examples/project-zomboid/README.md) | 2026-12-23 |
+| 3 | [The Late Night Session, Greatest Games: Midwinter (2018)](https://thelatenightsession.com/2018/05/12/greatest-games-midwinter/) | [examples/lords-of-midnight](examples/lords-of-midnight/README.md) | 2026-12-24 |
 | 3 | [The Music of Tomb Raider, Developer Crystal Dynamics Elaborates on the Dynamic Percussion System (2015)](https://www.musicoftombraider.com/2015/10/developer-crystal-dynamics-elaborates.html) | [examples/rise-of-the-tomb-raider](examples/rise-of-the-tomb-raider/README.md) | 2026-12-22 |
 | 3 | [The Powder Toy, SimulationConfig.h (source code)](https://github.com/The-Powder-Toy/The-Powder-Toy/blob/b3e723a7ad4d21e89c3632305d8d16bc5f3512d5/src/SimulationConfig.h) | [general/simulation](general/simulation.md) | 2026-12-23 |
 | 3 | [The Ur-Quan Masters source code at commit 3ec5f47, pl_stuff.c (drawing the planet sphere)](https://sourceforge.net/p/sc2/uqm/ci/3ec5f474b366d7ecc72bec6dfe23367520a1918d/tree/sc2/src/uqm/planets/pl_stuff.c?format=raw) | [examples/star-control-ii](examples/star-control-ii/README.md) | 2026-12-06 |
