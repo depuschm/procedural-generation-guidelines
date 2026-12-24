@@ -1162,7 +1162,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Thrive 30161e8, PatchMapGenerator.cs (source code)](https://github.com/Revolutionary-Games/Thrive/blob/30161e867840151b90abb8129fb33ac26b6298a8/src/microbe_stage/PatchMapGenerator.cs) | [examples/thrive](examples/thrive/README.md), [general/sampling](general/sampling.md) | 2026-12-22 |
 | 7 | [tnoodle-lib, Puzzle.java (v0.20.2)](https://github.com/thewca/tnoodle-lib/blob/v0.20.2/scrambles/src/main/java/org/worldcubeassociation/tnoodle/scrambles/Puzzle.java) | [examples/tnoodle](examples/tnoodle/README.md), [general/randomness](general/randomness.md), [general/taxonomy](general/taxonomy.md) | 2026-12-22 |
 | 7 | [tnoodle-lib, README.md (v0.20.2)](https://github.com/thewca/tnoodle-lib/blob/v0.20.2/README.md) | [examples/tnoodle](examples/tnoodle/README.md) | 2026-12-22 |
-| 7 | [Todd et al., GAVEL: Generating Games Via Evolution and Language Models (2024)](https://arxiv.org/abs/2407.09388) | [examples/gavel](examples/gavel/README.md), [general/machine-learning](general/machine-learning.md), [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
+| 7 | [Todd et al., GAVEL: Generating Games Via Evolution and Language Models (2024)](https://arxiv.org/abs/2407.09388) | [examples/gavel](examples/gavel/README.md), [general/machine-learning](general/machine-learning.md), [general/search-based](general/search-based.md), [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 7 | [Togelius and Schmidhuber, An Experiment in Automatic Game Design (2008)](https://julian.togelius.com/Togelius2008An.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 7 | [Togelius, Justinussen and Hartzen, Compositional Procedural Content Generation (PCG Workshop 2012)](https://www.pcgworkshop.com/archive/togelius2012compositional.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-12-22 |
 | 7 | [Togelius, Nelson and Liapis, Characteristics of Generatable Games (2014)](https://www.kmjn.org/publications/Generatable_PCG14.pdf) | [examples/metagame](examples/metagame/README.md), [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
@@ -1648,7 +1648,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Cottrell, The Chess960 Numbers Decoded](https://www.russellcottrell.com/Chess/Chess960.htm) | [examples/chess960](examples/chess960/README.md) | 2026-12-22 |
 | 6 | [Couture, Finding hope in the maniacal absurdity of The Game Band's Blaseball (Game Developer, 2021)](https://www.gamedeveloper.com/game-platforms/finding-hope-in-the-maniacal-absurdity-of-the-game-band-s-i-blaseball-i-) | [examples/blaseball](examples/blaseball/README.md) | 2026-12-23 |
 | 6 | [Couture, Rain World: Downpour](https://www.gamedeveloper.com/design/channeling-the-calm-and-the-co-op-in-rain-world-downpour) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
-| 6 | [Couture, Road to the IGF: Dicey Dungeons (Game Developer, 2019)](https://www.gamedeveloper.com/business/road-to-the-igf-cavanagh-houston-dobbe-s-i-dicey-dungeons-i-) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
+| 6 | [Couture, Road to the IGF: Dicey Dungeons (Game Developer, 2019)](https://www.gamedeveloper.com/business/road-to-the-igf-cavanagh-houston-dobbe-s-i-dicey-dungeons-i-) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md), [specific/game-design](specific/game-design/README.md) | 2026-12-24 |
 | 6 | [Couture, The importance of conversation and player stories in Moon Hunters (2016)](https://www.gamedeveloper.com/design/the-importance-of-conversation-and-player-stories-in-i-moon-hunters-i-) | [examples/moon-hunters](examples/moon-hunters/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-23 |
 | 6 | [Couture, Turning road noise into music in Mini Motorways (Game Developer, 2022)](https://www.gamedeveloper.com/design/turning-road-noise-into-music-mini-motorways) | [examples/mini-metro](examples/mini-metro/README.md), [examples/mini-motorways](examples/mini-motorways/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-15 |
 | 6 | [cppreference, std::philox_engine](https://en.cppreference.com/cpp/numeric/random/philox_engine) | [general/randomness](general/randomness.md) | 2026-11-28 |
@@ -3365,7 +3365,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-7101 sources.
+7102 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -5067,7 +5067,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Mega Crit, Slay the Spire Weekly Patch 30: Skewer (Steam, 22 June 2018)](https://steamcommunity.com/games/646570/announcements/detail/1699428479880368388) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 5 | [Mega Crit, Slay the Spire Weekly Patch 3: Balance Balance Balance (Steam, 8 December 2017)](https://steamcommunity.com/games/646570/announcements/detail/1462971926879287268) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 5 | [Mega Crit, Slay the Spire Weekly Patch 50: The Final Act (Steam, 16 November 2018)](https://steamcommunity.com/games/646570/announcements/detail/2535985526469289504) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
-| 5 | [Mega Crit, The Neowsletter, December 2026 (Steam)](https://steamcommunity.com/games/2868840/announcements/detail/737064457493022193) | [examples/slay-the-spire-2](examples/slay-the-spire-2/README.md) | 2026-12-23 |
+| 5 | [Mega Crit, The Neowsletter, December 2026 (Steam)](https://steamcommunity.com/games/2868840/announcements/detail/737064457493022193) | [examples/slay-the-spire-2](examples/slay-the-spire-2/README.md), [specific/game-design](specific/game-design/README.md) | 2026-12-23 |
 | 5 | [Mega Crit, The Neowsletter, November 2025 (Steam)](https://steamcommunity.com/games/2868840/announcements/detail/590661965751255381) | [examples/slay-the-spire-2](examples/slay-the-spire-2/README.md) | 2026-12-23 |
 | 5 | [Mega Crit, The Neowsletter, September 2025 (Steam)](https://steamcommunity.com/games/2868840/announcements/detail/538864759138681406) | [examples/downwell](examples/downwell/README.md), [examples/eldritch](examples/eldritch/README.md), [examples/everspace](examples/everspace/README.md), [examples/luck-be-a-landlord](examples/luck-be-a-landlord/README.md), [examples/mother-machine](examples/mother-machine/README.md), [examples/pacific-drive](examples/pacific-drive/README.md), [examples/slay-the-spire-2](examples/slay-the-spire-2/README.md), [examples/spelunky](examples/spelunky/README.md) | 2026-12-23 |
 | 5 | [Megabonk on Steam (store page)](https://store.steampowered.com/app/3405340/Megabonk/) | [examples/megabonk](examples/megabonk/README.md) | 2026-12-21 |
@@ -6323,6 +6323,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Undertow Games, Sneak peek: Alien Ruins Overhaul (2021)](https://barotraumagame.com/gameplay-features/sneak-peek-alien-ruins-overhaul/) | [examples/barotrauma](examples/barotrauma/README.md) | 2026-12-22 |
 | 5 | [Undertow Games, Sneak peek: Outposts Unlocked (2020)](https://barotraumagame.com/gameplay-features/sneak-peek-outposts-unlocked/) | [examples/barotrauma](examples/barotrauma/README.md) | 2026-12-22 |
 | 5 | [Undertow Games, Sneak peek: The Environment Overhaul (2020)](https://barotraumagame.com/announcements/sneak-peek-the-environment-overhaul/) | [examples/barotrauma](examples/barotrauma/README.md) | 2026-12-22 |
+| 5 | [UNDP, Human Development Report 2025, Technical notes](https://hdr.undp.org/sites/default/files/2025_HDR/HDR25_Technical_Notes.pdf) | [general/search-based](general/search-based.md) | 2026-12-24 |
 | 5 | [unholyjoe, Alpha 21 Dev Diary, post 519009 (May 2023)](https://community.7daystodie.com/threads/alpha-21-dev-diary.28129/page-311#post-519009) | [examples/7-days-to-die](examples/7-days-to-die/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
 | 5 | [Unity 6.3 LTS scripting reference, Renderer.sharedMaterial](https://docs.unity.com/en-us/engine/6000.3/script-reference/unityengine/renderer/sharedmaterial) | [specific/dungeons](specific/dungeons/README.md) | 2026-12-21 |
 | 5 | [Unity 6.6 Manual, Add trees to the terrain](https://docs.unity.com/en-us/engine/6000.6/manual/creating-environments/script-terrain/terrain-trees/terrain-trees) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |

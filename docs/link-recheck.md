@@ -9824,6 +9824,7 @@ These sites answer scripted requests with a bot check, so CI's link checks skip 
 | https://steamcommunity.com/games/330020/announcements/detail/4927504113156641714 | curl on 2026-12-24: HTTP 200, no redirect; "the eighth and final stop" | end of the plan of updates, online play | examples/children-of-morta/README.md |
 | https://gameinformer.com/2019/06/03/children-of-morta-makes-dungeon-crawling-a-family-affair | curl on 2026-12-24: HTTP 200, no redirect; "November 20, 2019 (Switch)" | release dates | examples/children-of-morta/README.md |
 | https://80.lv/articles/making-a-procedurally-generated-narrative-driven-roguelike-in-unity | curl on 2026-12-24: HTTP 200, no redirect; "the custom tool that Dead Mage built in Unity to balance the fresh feeling of random events with the narrative progression" | what the lost Unity interview was about | examples/children-of-morta/README.md |
+| https://hdr.undp.org/sites/default/files/2025_HDR/HDR25_Technical_Notes.pdf | curl on 2026-12-24: HTTP 200, no redirect; PDF read; 'Using the arithmetic mean of the two education indices allows perfect substitutability'; 'The HDI is the geometric mean of the three dimensional indices' | how marks are joined into one | general/search-based.md |
 
 ## Only partly checked
 
