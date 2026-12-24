@@ -62,6 +62,14 @@ The pathfinder did what it was asked. A designer set a point A and a point B, an
 
 A pathfinder adds up what a way costs. Slope, curves, water and even bridges can be such costs. In a published method of 2010, which the road tool of [Ghost Recon Wildlands](../ghost-recon-wildlands/README.md) follows, bridges and tunnels come out of the search by themselves, where they are cheaper than the way round ([Galin et al., 2010](https://perso.liris.cnrs.fr/egalin/Articles/2010-roads.pdf)). So bridges alone don't defeat it. But there a bridge stands where the land calls for one, not where it would be a thrill. A score turns the question round: it counts what a finished line offers (this page's reading).
 
+The demo shows this with a slide on a river bank. A path search finds the cheapest way from an otter's den to the water. Then the way gets points for what it offers: good speed, bends and humps. Bank, otters, wishes and points are the demo's own.
+
+<div class="demo" data-demo="a-slide-for-otters" data-step="4" data-steps="2-5" markdown>
+
+[Interactive demo: A slide for otters, steps 2 to 5](../../demos/a-slide-for-otters.html#step=4&steps=2-5)
+
+</div>
+
 The article and the interview below it differ in three points. The answers of the maker count for more.
 
 | Point | The article's introduction | Kharitonov's answers | Source |
@@ -82,6 +90,14 @@ Others have published how they bred roads and tracks. None of this describes Rid
 | How are two lines crossed that don't touch? | Two lines swap a stretch of the row, from one place in the list to another. The two lines need no common point (this page's reading). In a study of 2006 on race tracks, crossover was left out on purpose, to rule out that mixing two genomes does damage | [Al-Hadad and Mawdesley, 2010](https://www.scitepress.org/papers/2010/30602/30602.pdf), [Togelius, De Nardi and Lucas, 2006](https://julian.togelius.com/Togelius2006Making.pdf) |
 | How does a line mutate? | Moving one point alone wasn't good enough, even after 50,000 generations. So the neighbours on both sides were moved onto straight lines towards the new point. In a test in two dimensions the cost was then 36% lower, after only 1,000 generations (this page's calculation from the two results). Some sharp bends stayed | [Al-Hadad and Mawdesley, 2010](https://www.scitepress.org/papers/2010/30602/30602.pdf) |
 | What happens to impossible children? | Tracks for a car simulator that couldn't be closed were thrown away, and another one was made | [Cardamone, Loiacono and Lanzi, 2011](https://groups.csail.mit.edu/EVO-DesignOpt/gecco2011Proceedings/proceedings/p395.pdf) |
+
+In the demo's model crossing hardly matters. On 1,000 banks the lines bred with it scored between 0.4 points less and 1 point more, of 100, than those bred without it. The steps below show why: when two lines that never touch swap a stretch, nearly every child is worse than its parents. Taking the neighbours along when a point moves does help.
+
+<div class="demo" data-demo="a-slide-for-otters" data-step="6" data-steps="6-7" markdown>
+
+[Interactive demo: A slide for otters, steps 6 to 7](../../demos/a-slide-for-otters.html#step=6&steps=6-7)
+
+</div>
 
 ### Real mountains, or mountains for play?
 

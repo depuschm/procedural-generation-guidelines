@@ -123,6 +123,14 @@ The simplest search has no memory at all: it draws again and again until a candi
 
 </div>
 
+Before you breed anything, compare with simpler searches that may score as many candidates. The makers of [Riders Republic](../examples/riders-republic/README.md) bred bike trails, because the cheapest way through the land was no good ride ([Kharitonov, 2022](https://news.ubisoft.com/en-us/article/7Jdttfpxq3rykQWpGsVFDa/using-algorithms-to-create-riders-republics-trail-network)). In the demo's small model of this, whole lines are scored too. One line that is changed again and again, and kept when it gets no worse, does as well as breeding. The second half of the time brings only a few points more. And what nobody asks for, such as a place for a ramp, hardly ever turns up. All numbers are the demo's own.
+
+<div class="demo" data-demo="a-slide-for-otters" data-step="10" data-steps="8-10" markdown>
+
+[Interactive demo: A slide for otters, steps 8 to 10](../demos/a-slide-for-otters.html#step=10&steps=8-10)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |
