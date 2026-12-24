@@ -48,7 +48,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3332 sources.
+3336 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -883,12 +883,14 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [NetHack 5.0.0, src/sp_lev.c (GitHub)](https://github.com/NetHack/NetHack/blob/NetHack-5.0.0_Released/src/sp_lev.c) | [examples/nethack](examples/nethack/README.md) | 2026-11-29 |
 | 7 | [Nielsen, Barros, Togelius and Nelson, General Video Game Evaluation Using Relative Algorithm Performance Profiles (EvoApplications 2015)](https://julian.togelius.com/Nielsen2015General.pdf) | [examples/gvgai](examples/gvgai/README.md), [specific/game-design](specific/game-design/README.md) | 2026-12-23 |
 | 7 | [Nielsen, Barros, Togelius and Nelson, Towards Generating Arcade Game Rules with VGDL (2015)](https://www.kmjn.org/publications/GeneratingVGDL_CIG15.pdf) | [examples/gvgai](examples/gvgai/README.md), [specific/game-design](specific/game-design/README.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-11-29 |
+| 7 | [Nifflas, Music algorithm showcase (Roguelike Celebration 2025, video)](https://www.youtube.com/watch?v=WbgdXalXPus) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md), [general/randomness](general/randomness.md) | 2026-12-24 |
 | 7 | [No Man's Sky: How I Learned to Love Procedural Art](https://www.youtube.com/watch?v=vcEA41eBOGs) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-12-05 |
 | 7 | [Noctis IV, NOCTIS-0.CPP (build 3.2, commit ea006a3, 2018)](https://github.com/dgcole/noctis-iv-lr/blob/ea006a39d352924dbba3078d0b551a2ae3c3744f/src/NOCTIS-0.CPP) | [examples/noctis](examples/noctis/README.md), [general/randomness](general/randomness.md), [specific/space](specific/space/README.md), [specific/textures](specific/textures/README.md) | 2026-12-23 |
 | 7 | [Noctis IV, NOCTIS-1.CPP (build 3.2, commit ea006a3, 2018)](https://github.com/dgcole/noctis-iv-lr/blob/ea006a39d352924dbba3078d0b551a2ae3c3744f/src/NOCTIS-1.CPP) | [examples/noctis](examples/noctis/README.md), [general/randomness](general/randomness.md), [specific/terrain](specific/terrain/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-12-23 |
 | 7 | [Noisestorm, Development Update #3 (Steam, 2 January 2021)](https://steamcommunity.com/games/774801/announcements/detail/2910979783394515516) | [examples/crab-champions](examples/crab-champions/README.md), [general/taxonomy](general/taxonomy.md), [specific/terrain](specific/terrain/README.md) | 2026-12-23 |
 | 7 | [Noita Wiki, Modding: Making a custom environment](https://noita.wiki.gg/wiki/Modding:_Making_a_custom_environment) | [examples/noita](examples/noita/README.md) | 2026-12-20 |
 | 7 | [NumPy, Parallel random number generation](https://numpy.org/doc/stable/reference/random/parallel.html) | [general/agents](general/agents.md), [general/randomness](general/randomness.md) | 2026-12-19 |
+| 7 | [Nygren, Music Algorithm Smorgasbord (Everything Procedural Conference 2025, video)](https://www.youtube.com/watch?v=TztpcVKahYE) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-24 |
 | 7 | [Nystrom, Spatial Partition (Game Programming Patterns)](https://gameprogrammingpatterns.com/spatial-partition.html) | [specific/behaviour](specific/behaviour/README.md) | 2026-12-23 |
 | 7 | [O'Neil, A Real-Time Procedural Universe, Part Two: Rendering Planetary Bodies (Game Developer, 2001)](https://www.gamedeveloper.com/programming/a-real-time-procedural-universe-part-two-rendering-planetary-bodies) | [specific/space](specific/space/README.md) | 2026-12-05 |
 | 7 | [O'Neill, C++ Seeding Surprises (PCG blog, 2015)](https://www.pcg-random.org/posts/cpp-seeding-surprises.html) | [general/randomness](general/randomness.md) | 2026-12-23 |
@@ -1656,6 +1658,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Couture, Finding hope in the maniacal absurdity of The Game Band's Blaseball (Game Developer, 2021)](https://www.gamedeveloper.com/game-platforms/finding-hope-in-the-maniacal-absurdity-of-the-game-band-s-i-blaseball-i-) | [examples/blaseball](examples/blaseball/README.md) | 2026-12-23 |
 | 6 | [Couture, Rain World: Downpour](https://www.gamedeveloper.com/design/channeling-the-calm-and-the-co-op-in-rain-world-downpour) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 6 | [Couture, Road to the IGF: Dicey Dungeons (Game Developer, 2019)](https://www.gamedeveloper.com/business/road-to-the-igf-cavanagh-houston-dobbe-s-i-dicey-dungeons-i-) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md), [specific/game-design](specific/game-design/README.md) | 2026-12-24 |
+| 6 | [Couture, Road to the IGF: Nifflas Games' Uurnog Uurnlimited (Game Developer, 2018)](https://www.gamedeveloper.com/game-platforms/road-to-the-igf-nifflas-games-i-uurnog-uurnlimited-i-) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
 | 6 | [Couture, The importance of conversation and player stories in Moon Hunters (2016)](https://www.gamedeveloper.com/design/the-importance-of-conversation-and-player-stories-in-i-moon-hunters-i-) | [examples/moon-hunters](examples/moon-hunters/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-23 |
 | 6 | [Couture, Turning road noise into music in Mini Motorways (Game Developer, 2022)](https://www.gamedeveloper.com/design/turning-road-noise-into-music-mini-motorways) | [examples/mini-metro](examples/mini-metro/README.md), [examples/mini-motorways](examples/mini-motorways/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-15 |
 | 6 | [cppreference, std::philox_engine](https://en.cppreference.com/cpp/numeric/random/philox_engine) | [general/randomness](general/randomness.md) | 2026-11-28 |
@@ -1757,6 +1760,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Doom Wiki, OBLIGE](https://doomwiki.org/wiki/OBLIGE) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
 | 6 | [Dormans, Generating World Maps for Unexplored 2 (Game Developer, 2019)](https://www.gamedeveloper.com/design/generating-world-maps-for-unexplored-2) | [examples/unexplored-2](examples/unexplored-2/README.md), [general/grammars](general/grammars.md), [specific/terrain](specific/terrain/README.md) | 2026-12-23 |
 | 6 | [Dormans, Unexplored 2 Dev Blog: Tiles to Curves (80 Level, 2019)](https://80.lv/articles/unexplored-2-dev-blog-tiles-to-curves) | [examples/unexplored-2](examples/unexplored-2/README.md) | 2026-12-23 |
+| 6 | [Dransfield, Ynglet preview: bubble doddle (Wireframe, on Film Stories, 2020)](https://filmstories.co.uk/gaming/ynglet-preview-bubble-doddle/) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-24 |
 | 6 | [Dring, How King is using AI to speed up development of new Candy Crush levels (GamesIndustry.biz, 2024)](https://www.gamesindustry.biz/how-king-is-using-ai-to-speed-up-development-of-new-candy-crush-levels) | [examples/candy-crush-saga](examples/candy-crush-saga/README.md), [general/search-based](general/search-based.md), [general/taxonomy](general/taxonomy.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-22 |
 | 6 | [DrPetter, Basic sound theory and synthesis (2010)](https://www.drpetter.se/article_sound.html) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 6 | [Dunham, A Skilled Leader (2011)](https://kingofdragonpass.blogspot.com/2011/12/skilled-leader.html) | [examples/king-of-dragon-pass](examples/king-of-dragon-pass/README.md) | 2026-12-23 |
@@ -3387,7 +3391,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-7121 sources.
+7167 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -5251,6 +5255,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Nichol, Competing in the Obstacle Tower Challenge (2019)](https://blog.aqnichol.com/2019/07/24/competing-in-the-obstacle-tower-challenge/) | [examples/obstacle-tower](examples/obstacle-tower/README.md) | 2026-12-23 |
 | 5 | [Nicolas Cannasse, CastleDB (GitHub)](https://github.com/ncannasse/castle) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
 | 5 | [Niehaus and Fiebrink, Making Up 3D Bodies (2021)](https://ualresearchonline.arts.ac.uk/id/eprint/16917/1/NiehausFiebrink_SIGGRAPHArts2021.pdf) | [examples/makehuman](examples/makehuman/README.md) | 2026-12-23 |
+| 5 | [Nifflas, Adaptive music algorithm: Koyaanisqatsi (2026, video)](https://www.youtube.com/watch?v=wzQ6_3JAa5U) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
+| 5 | [Nifflas, Bluesky: how letters become notes (2025)](https://bsky.app/profile/nifflas.bsky.social/post/3m6cqshp75s2b) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
 | 5 | [Nikoli, Why hand made (Sudoku)](https://www.nikoli.co.jp/en/puzzles/sudoku/why_hand_made/) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 5 | [Nintendo Life, Battling the Viking horde with Bad North dev Plausible Concept (2018)](https://www.nintendolife.com/news/2018/05/feature_battling_the_viking_horde_with_bad_north_dev_plausible_concept) | [examples/bad-north](examples/bad-north/README.md) | 2026-12-05 |
 | 5 | [Nintendo UK, Interview: Taking on hordes of invading Vikings in Bad North (April 2018)](https://www.nintendo.com/en-gb/News/2018/April/Interview-Taking-on-hordes-of-invading-Vikings-in-Bad-North-1368315.html) | [examples/bad-north](examples/bad-north/README.md) | 2026-12-05 |
@@ -7113,6 +7119,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [ByteRiot (Maschinen-Mensch), Witness a village full moon ritual (Steam forum, August 2021)](https://steamcommunity.com/app/1040230/discussions/0/3060742484832330716/) | [examples/curious-expedition](examples/curious-expedition/README.md) | 2026-12-23 |
 | 4 | [Bytten Studio](https://www.bytten-studio.com/) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
 | 4 | [Bytten Studio, Lenna's Inception patch notes for v1.1.8 (2022)](https://steamcommunity.com/games/1114870/announcements/detail/3122684555903189868) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
+| 4 | [Caballero, Ynglet's gameplay inspired by Ecco the Dolphin, its music by... algorithms? (Gamereactor, 2021)](https://www.gamereactor.eu/ynglets-gameplay-inspired-by-ecco-the-dolphin-its-music-by-algorithms/) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
 | 4 | [Calamity](https://wildermyth.com/wiki/Calamity) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 4 | [Caldwell, Wot I Think: Heat Signature (Rock Paper Shotgun, 2017)](https://www.rockpapershotgun.com/heat-signature-review) | [examples/heat-signature](examples/heat-signature/README.md) | 2026-12-23 |
 | 4 | [Caligari87, ObAddon repository (GitHub)](https://github.com/caligari87/ObAddon) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
@@ -7701,6 +7708,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [GamesRadar+, Borderlands 4 dev says the way we've done guns before is great (2025)](https://www.gamesradar.com/games/borderlands/borderlands-4-dev-says-the-way-weve-done-guns-before-is-great-but-gearbox-is-still-overhauling-its-weapons-to-offer-even-more-opportunity-for-surprise/) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [GamesRadar+, Borderlands 4 laughs in the face of Borderlands 3's 1 billion guns (2025)](https://www.gamesradar.com/games/borderlands/borderlands-4-laughs-in-the-face-of-borderlands-3s-1-billion-guns-as-gearbox-says-theres-30-billion-this-time-which-the-devs-kept-track-of-using-a-matrix-style-wall-of-weapons/) | [examples/borderlands](examples/borderlands/README.md), [specific/meshes](specific/meshes/README.md) | 2026-11-30 |
 | 4 | [GamesRadar+, Tiny Tina's Wonderlands uses the same weapon tech that put a billion guns in Borderlands 3 (2021)](https://www.gamesradar.com/tiny-tinas-wonderlands-uses-the-same-weapon-tech-that-put-a-billion-guns-in-borderlands-3/) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
+| 4 | [GamesRadar, Uurnog Uurnlimited is weird, inventive, and mechanically brilliant (2017)](https://www.gamesradar.com/uurnog-uurnlimited-is-weird-inventive-and-mechanically-brilliant-a-perfect-fit-for-nintendo-switch/) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
 | 4 | [GamingBolt, 2024](https://gamingbolt.com/path-of-exile-2s-new-endgame-detailed-waystones-towers-corruption-and-more-revealed) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 4 | [GamingBolt, Planet Coaster 2 Interview with Dave Bamber and Simon Jordan (2024)](https://gamingbolt.com/planet-coaster-2-interview-water-parks-coaster-customization-ps5-pro-enhancements-and-more) | [examples/planet-coaster](examples/planet-coaster/README.md) | 2026-12-23 |
 | 4 | [GamingBolt, The Last of Us Part 2's new motion mapping technique (October 2019)](https://gamingbolt.com/the-last-of-us-part-2s-new-motion-mapping-technique-provides-incredible-next-gen-leap-in-animations) | [examples/the-last-of-us-part-ii](examples/the-last-of-us-part-ii/README.md) | 2026-12-06 |
@@ -8438,6 +8446,44 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Newsweek, Wordle creator shares tip for players (2022)](https://www.newsweek.com/entertainment/wordle-creator-interview-difficulty-tips-advice-1668500) | [examples/wordle](examples/wordle/README.md) | 2026-12-23 |
 | 4 | [Nick Breckon, Borderlands E3 Impressions: Style, and Substance (Shacknews, 2009)](https://www.shacknews.com/article/59038/borderlands-e3-impressions-style-and) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [Nick Meinhold, virtual-creatures, evolution/mod.rs (commit 38f403c, 2026)](https://raw.githubusercontent.com/nickmeinhold/virtual-creatures/38f403ca0cb70dda0a66421a77bb9b0733b48a8f/src/evolution/mod.rs) | [examples/evolved-virtual-creatures](examples/evolved-virtual-creatures/README.md) | 2026-12-23 |
+| 4 | [Nifflas, Adaptive music algorithm: Train Stop (2026, video)](https://www.youtube.com/watch?v=qBawJYqOcE4) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
+| 4 | [Nifflas, Adaptive Music Performance from Rhythm Doggo (2024, video)](https://www.youtube.com/watch?v=BZLowyMMdvs) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
+| 4 | [Nifflas, Bluesky: 70 settings (2026)](https://bsky.app/profile/nifflas.bsky.social/post/3myhwl4rdvs2h) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
+| 4 | [Nifflas, Bluesky: a formula in every field (2025)](https://bsky.app/profile/nifflas.bsky.social/post/3m3sl36rnx225) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
+| 4 | [Nifflas, Bluesky: a language that cannot crash (2025)](https://bsky.app/profile/nifflas.bsky.social/post/3lvvgorwkpc2l) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-24 |
+| 4 | [Nifflas, Bluesky: a neural network of their own (2026)](https://bsky.app/profile/nifflas.bsky.social/post/3n32l3et6dc2m) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
+| 4 | [Nifflas, Bluesky: a talk on note choice (2026)](https://bsky.app/profile/nifflas.bsky.social/post/3myn6obp2322h) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
+| 4 | [Nifflas, Bluesky: a version for others (2026)](https://bsky.app/profile/nifflas.bsky.social/post/3n2qakhwdgs2b) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
+| 4 | [Nifflas, Bluesky: awkward shows intent (2025)](https://bsky.app/profile/nifflas.bsky.social/post/3m3socthk4s2t) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
+| 4 | [Nifflas, Bluesky: boss music (2026)](https://bsky.app/profile/nifflas.bsky.social/post/3ml6zdu25c22s) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
+| 4 | [Nifflas, Bluesky: capitals and effects (2025)](https://bsky.app/profile/nifflas.bsky.social/post/3m6cqvlnxj22b) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
+| 4 | [Nifflas, Bluesky: copying the state of the music (2025)](https://bsky.app/profile/nifflas.bsky.social/post/3m3agepy24c2c) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
+| 4 | [Nifflas, Bluesky: decisions that stay (2026)](https://bsky.app/profile/nifflas.bsky.social/post/3mdvuo6rm2k2l) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
+| 4 | [Nifflas, Bluesky: Easy mode (2026)](https://bsky.app/profile/nifflas.bsky.social/post/3mr7yxqdvbc22) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
+| 4 | [Nifflas, Bluesky: game state in the music (2025)](https://bsky.app/profile/nifflas.bsky.social/post/3m3sko7n6gk2o) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
+| 4 | [Nifflas, Bluesky: Hard mode (2026)](https://bsky.app/profile/nifflas.bsky.social/post/3mq2ioo4dvk2i) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
+| 4 | [Nifflas, Bluesky: length of a word (2025)](https://bsky.app/profile/nifflas.bsky.social/post/3m6cr7qvemk2b) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
+| 4 | [Nifflas, Bluesky: menu and credits music (2025)](https://bsky.app/profile/nifflas.bsky.social/post/3m6cl6gqdmk2r) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
+| 4 | [Nifflas, Bluesky: misspellings needed (2025)](https://bsky.app/profile/nifflas.bsky.social/post/3m22jhbggvs2s) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
+| 4 | [Nifflas, Bluesky: modding the music (2026)](https://bsky.app/profile/nifflas.bsky.social/post/3n42sq6y5e22l) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
+| 4 | [Nifflas, Bluesky: movement and rhythm (2026)](https://bsky.app/profile/nifflas.bsky.social/post/3mrbdrp26hk2o) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
+| 4 | [Nifflas, Bluesky: music before the level (2026)](https://bsky.app/profile/nifflas.bsky.social/post/3mfi7o253nk2r) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
+| 4 | [Nifflas, Bluesky: music software in the game (2025)](https://bsky.app/profile/nifflas.bsky.social/post/3mb4tg7luvs2w) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
+| 4 | [Nifflas, Bluesky: nondeterministic music (2025)](https://bsky.app/profile/nifflas.bsky.social/post/3m3npx5htjc2f) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
+| 4 | [Nifflas, Bluesky: overtones checked against the scale (2025)](https://bsky.app/profile/nifflas.bsky.social/post/3m3nplwdrgc2f) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-24 |
+| 4 | [Nifflas, Bluesky: some notes get another reverb (2025)](https://bsky.app/profile/nifflas.bsky.social/post/3m23b22omis2t) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
+| 4 | [Nifflas, Bluesky: sorting by chance (2026)](https://bsky.app/profile/nifflas.bsky.social/post/3myeyxkmxic2b) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
+| 4 | [Nifflas, Bluesky: the awkward unit (2025)](https://bsky.app/profile/nifflas.bsky.social/post/3makut5qqj22l) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
+| 4 | [Nifflas, Bluesky: the start of a song (2026)](https://bsky.app/profile/nifflas.bsky.social/post/3mdvujbfuis2l) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
+| 4 | [Nifflas, Bluesky: three programs open (2026)](https://bsky.app/profile/nifflas.bsky.social/post/3mghpbitldk2h) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
+| 4 | [Nifflas, Bluesky: three tracks of the player (2026)](https://bsky.app/profile/nifflas.bsky.social/post/3me33zasqo22g) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
+| 4 | [Nifflas, Bluesky: values of a note (2025)](https://bsky.app/profile/nifflas.bsky.social/post/3m6crpkvyok2b) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
+| 4 | [Nifflas, Bluesky: voices and channels (2025)](https://bsky.app/profile/nifflas.bsky.social/post/3m23axl7nis2t) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
+| 4 | [Nifflas, Bluesky: what awkward means (2025)](https://bsky.app/profile/nifflas.bsky.social/post/3m3so63vwms2t) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-24 |
+| 4 | [Nifflas, Hotdog's Dev Diary #1 (Steam, July 2026)](https://store.steampowered.com/news/app/4090240/view/696519283891503750) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
+| 4 | [Nifflas, Hotdog's Dev Diary: Xmas Edition (Steam, December 2026)](https://store.steampowered.com/news/app/4090240/view/391413824907904494) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
+| 4 | [Nifflas, Ondskan: algorithmic music software performance (2022, video)](https://www.youtube.com/watch?v=o_prMiiZg0A) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
+| 4 | [Nifflas, Twitter Democratic Beat Experiment (2022, video)](https://www.youtube.com/watch?v=ph-jU1VWyJo) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
 | 4 | [Nine Gates Studio, An example of vertical interactive music in NieR:Automata (2017, in Japanese)](http://blog.nine-gates.com/1307/) | [examples/nier-automata](examples/nier-automata/README.md) | 2026-12-23 |
 | 4 | [Nintendo Everything, Abzu dev on the technical challenges of bringing the game to Switch (27 November 2018)](https://nintendoeverything.com/abzu-dev-on-the-technical-challenges-of-bringing-the-game-to-switch/) | [examples/abzu](examples/abzu/README.md) | 2026-12-23 |
 | 4 | [Nintendo, Middle-earth: Shadow Bundle](https://www.nintendo.com/en-gb/Games/Nintendo-Switch-2-games/Middle-earth-Shadow-Bundle-3205382.html) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
@@ -9067,6 +9113,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Steam, Monkey Island 2 Special Edition](https://store.steampowered.com/app/32460/Monkey_Island_2_Special_Edition_LeChucks_Revenge/) | [examples/monkey-island-2](examples/monkey-island-2/README.md) | 2026-12-22 |
 | 4 | [Steam, Proteus](https://store.steampowered.com/app/219680/Proteus/) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-23 |
 | 4 | [Steam, Returnal](https://store.steampowered.com/app/1649240/Returnal/) | [examples/returnal](examples/returnal/README.md) | 2026-12-23 |
+| 4 | [Steam, Rhythm Doggo](https://store.steampowered.com/app/4090240/Rhythm_Doggo/) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
 | 4 | [Steam, Screeps: World](https://store.steampowered.com/app/464350/Screeps_World/) | [examples/screeps](examples/screeps/README.md) | 2026-12-12 |
 | 4 | [Steam, Slay the Spire 2 (store page)](https://store.steampowered.com/app/2868840/Slay_the_Spire_2/) | [examples/slay-the-spire-2](examples/slay-the-spire-2/README.md) | 2026-12-23 |
 | 4 | [Steam, SpaceEngine (store page)](https://store.steampowered.com/app/314650/SpaceEngine/) | [examples/spaceengine](examples/spaceengine/README.md) | 2026-12-05 |
@@ -9399,6 +9446,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Unreal, 1998 video game (Wikipedia)](https://en.wikipedia.org/wiki/Unreal_%281998_video_game%29) | [examples/unreal](examples/unreal/README.md) | 2026-12-08 |
 | 4 | [UploadVR, Townscaper VR arrives this October](https://www.uploadvr.com/townscaper-vr-arrives-october/) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
 | 4 | [Uses This, Oleg Dolya (2020)](https://usesthis.com/interviews/oleg.dolya/) | [examples/procgen-arcana](examples/procgen-arcana/README.md) | 2026-12-23 |
+| 4 | [Uses This: Nicklas Nygren (2017)](https://usesthis.com/interviews/nicklas.nygren/) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
 | 4 | [Using Unity to Help Solve Reinforcement Learning (Brennan et al., NeurIPS 2024)](https://mlanthology.org/neurips/2024/brennan2024neurips-using/) | [examples/xland](examples/xland/README.md) | 2026-12-23 |
 | 4 | [UW CSE News, 2015](https://news.cs.washington.edu/2015/01/21/uw-cses-center-for-game-science-releases-refraction-2-for-ipad/) | [examples/infinite-refraction](examples/infinite-refraction/README.md) | 2026-12-06 |
 | 4 | [Valheim Wiki (Fandom), Biomes](https://valheim.fandom.com/wiki/Biomes) | [examples/valheim](examples/valheim/README.md) | 2026-12-23 |
@@ -9688,6 +9736,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [17-BIT, It Takes a Village to Launch the GALAK-Z (PlayStation Blog, 4 August 2015)](https://blog.playstation.com/2015/08/04/it-takes-a-village-to-launch-the-galak-z/) | [examples/galak-z](examples/galak-z/README.md) | 2026-12-23 |
 | 3 | [17-BIT, The Void DLC is free and live now!! (Steam, 6 May 2016)](https://store.steampowered.com/news/app/300580/view/2905340928362309402) | [examples/galak-z](examples/galak-z/README.md) | 2026-12-23 |
 | 3 | [3DO Club News, with MicroProse's C.P.U. Bach advertisement (The 3DO Company, Internet Archive scan)](https://archive.org/download/3DO_Club_News_1995_3DO_Company_US/3DO_Club_News_1995_3DO_Company_US_text.pdf) | [examples/cpu-bach](examples/cpu-bach/README.md) | 2026-12-22 |
+| 3 | [505 Pulse, Rhythm Doggo's Playtest is open (Steam, July 2026)](https://store.steampowered.com/news/app/4090240/view/696519845214158869) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
+| 3 | [505 Pulse, Rhythm Doggo's Publisher and Private Playtest (Steam, June 2026)](https://store.steampowered.com/news/app/4090240/view/708900378262896701) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
 | 3 | [80 Level, Interview: Raph Koster on Stars Reach](https://80.lv/articles/interview-mmo-pioneer-raph-koster-on-stars-reach-and-the-future-of-sandbox-game-design) | [examples/star-wars-galaxies](examples/star-wars-galaxies/README.md) | 2026-12-23 |
 | 3 | [8BitBeard, DLC content? (Steam forum, 2025)](https://steamcommunity.com/app/1555980/discussions/0/612032279991046741/) | [examples/mother-machine](examples/mother-machine/README.md) | 2026-12-23 |
 | 3 | [A Sharp, Six Ages 2 website](https://sixages.com/) | [examples/king-of-dragon-pass](examples/king-of-dragon-pass/README.md) | 2026-12-23 |

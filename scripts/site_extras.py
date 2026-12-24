@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "rhythm-doggo": "lucide/music-2",
     "tears-of-the-kingdom": "lucide/cable",
     "children-of-morta": "lucide/house-heart",
     "oath": "lucide/archive",
