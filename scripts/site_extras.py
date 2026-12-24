@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "phoenix-point": "lucide/fish-symbol",
     "frontier-elite-2": "lucide/galaxy",
     "covert-action": "lucide/search-check",
     "seven-cities-of-gold": "lucide/hard-drive",

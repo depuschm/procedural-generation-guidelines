@@ -91,6 +91,14 @@ Steps 4 and 7 turn the investigation round. In Murder on the Zinderneuf one want
 
 The first way has a strength that the others lack. No false lead can be recognised by its poor quality, because it was written as a possible truth. That is this page's conclusion from the method. A long-time player confirms the effect: even after many games they were sometimes led to a story that was going on aboard but had nothing to do with the murder ([Maher, 2013](https://www.filfre.net/2013/02/free-fall-part-2-murder-on-the-zinderneuf/), in the comments).
 
+The demo puts it to the test with a winter fair, where a big gingerbread heart is missing. For a detective who knows the stock of stories, 67 of 100 things invented at random are out at the first look, but only 7 of 100 that belong to another story. Things copied one by one from the stories are just as hard to spot, though. A newcomer who doesn't know the stories is misled by all kinds alike.
+
+<div class="demo" data-demo="who-took-the-gingerbread" data-step="5" data-steps="2-10" markdown>
+
+[Interactive demo: Who took the gingerbread?, steps 2 to 10](../../demos/who-took-the-gingerbread.html#step=5&steps=2-10)
+
+</div>
+
 ### Can every case be solved?
 
 - **Zinderneuf fixes the truth before the first question**, so there is always an answer. Whether the clues always suffice, no maker says. The same long-time player reports that now and then the clue at the scene of the crime is unclear enough to lead to the wrong story, and calls it the luck of the draw ([Freeman, interview, 1997](https://dadgum.com/halcyon/BOOK/FREEFALL.HTM), [Maher, 2013](https://www.filfre.net/2013/02/free-fall-part-2-murder-on-the-zinderneuf/)).
