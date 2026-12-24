@@ -104,7 +104,7 @@ Other games linked to it:
 
 | Game | Link to Star Control II | Evidence | Source |
 | --- | --- | --- | --- |
-| Starflight (Binary Systems, 1986) | Wikipedia says Reiche had helped Greg Johnson on Starflight, that the developers "would draw large inspiration from Starflight", and that the game "is sometimes credited as a spiritual successor to Starflight". No source found for this page describes how Starflight generates its worlds, so it isn't in the family table | Wiki | [Wikipedia, Star Control II](https://en.wikipedia.org/wiki/Star_Control_II) |
+| [Starflight](../starflight/README.md) (Binary Systems, 1986) | Reiche had helped Greg Johnson with Starflight. Afterwards, Johnson recalls, Reiche said: "I want to do that. I have my own vision of it." Johnson then helped with Star Control II. No source found says that its generator took anything from Starflight's, so it isn't in the family table | Developer (interview) | [Oral history of Starflight, 2026](https://www.timeextension.com/features/the-making-of-starflight-dont-let-me-die-until-this-game-is-out-an-oral-history-of-the-trailblazing-space-sandbox-sim) |
 
 ## Lessons
 

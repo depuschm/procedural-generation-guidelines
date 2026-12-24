@@ -48,7 +48,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3438 sources.
+3440 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -2122,6 +2122,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Hades Wiki, Chamber Reward](https://hades.fandom.com/wiki/Chamber_Reward) | [examples/hades](examples/hades/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
 | 6 | [Hades Wiki, Chambers and Encounters](https://hades.fandom.com/wiki/Chambers_and_Encounters) | [examples/hades](examples/hades/README.md), [specific/dungeons](specific/dungeons/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
 | 6 | [Hague, Halcyon Days: David Fox (1997)](https://dadgum.com/halcyon/BOOK/FOX.HTM) | [examples/rescue-on-fractalus](examples/rescue-on-fractalus/README.md) | 2026-12-24 |
+| 6 | [Ham, Starflight, Star Bright: An Interview with Tim Lee (Forth Dimensions IX/2, 1987)](https://www.forth.org/fd/FD-V09N2.pdf) | [examples/starflight](examples/starflight/README.md), [general/randomness](general/randomness.md), [general/simulation](general/simulation.md), [general/taxonomy](general/taxonomy.md), [specific/space](specific/space/README.md) | 2026-12-24 |
 | 6 | [Harlin and Roget, Monkey Island 2 Special Edition interview, part 2 (Mojo, 2011)](https://mixnmojo.com/features/interviews/Jesse-Harlin-and-Wilbert-Roget/2) | [examples/monkey-island-2](examples/monkey-island-2/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-22 |
 | 6 | [Harris, Behind the AI and physics of Wobbledogs' procedurally goofy Wobbledogs (Gamasutra, 2021)](https://www.gamedeveloper.com/design/behind-the-ai-and-physics-of-i-wobbledogs-i-procedurally-goofy-wobbledogs) | [examples/wobbledogs](examples/wobbledogs/README.md), [general/search-based](general/search-based.md), [specific/animation](specific/animation/README.md), [specific/behaviour](specific/behaviour/README.md), [specific/characters](specific/characters/README.md) | 2026-12-23 |
 | 6 | [Haske, Exploring the Hidden Depths of Abzû (Inverse, 27 September 2016)](https://www.inverse.com/article/21362-abz-creative-director-matt-nava-interview) | [examples/abzu](examples/abzu/README.md), [specific/behaviour](specific/behaviour/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-23 |
@@ -3126,6 +3127,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [StarGen (30 December 2008), Credits.txt](https://github.com/zakski/accrete-starform-stargen/blob/f029fbf06bbedb6dbedbaee43c3686a8a1d3745d/originals/burrows/src/main/resources/Credits.txt) | [examples/stargen](examples/stargen/README.md) | 2026-12-23 |
 | 6 | [StarGen (30 December 2008), main.c (source code)](https://github.com/zakski/accrete-starform-stargen/blob/f029fbf06bbedb6dbedbaee43c3686a8a1d3745d/originals/burrows/src/main/c/main.c) | [examples/stargen](examples/stargen/README.md) | 2026-12-23 |
 | 6 | [StarGen II, README.md (GitHub)](https://github.com/sphinkie/stargen-ii/blob/6ad71da251acb46f2623a0c700d1069faf15950a/README.md) | [examples/stargen](examples/stargen/README.md) | 2026-12-23 |
+| 6 | [Stay Forever, The Making Of Starflight, an oral history (Time Extension, 2026)](https://www.timeextension.com/features/the-making-of-starflight-dont-let-me-die-until-this-game-is-out-an-oral-history-of-the-trailblazing-space-sandbox-sim) | [examples/star-control-ii](examples/star-control-ii/README.md), [examples/starflight](examples/starflight/README.md), [general/randomness](general/randomness.md), [general/taxonomy](general/taxonomy.md), [specific/quests](specific/quests/README.md), [specific/space](specific/space/README.md) | 2026-12-24 |
 | 6 | [Stefan Gustavson, webgl-noise](https://github.com/stegu/webgl-noise) | [general/noise](general/noise.md) | 2026-11-28 |
 | 6 | [Stern, Virtual Babyz: Believable Agents with Narrative Intelligence (AAAI Fall Symposium, 1999)](https://cdn.aaai.org/Symposia/Fall/1999/FS-99-01/FS99-01-009.pdf) | [examples/petz](examples/petz/README.md) | 2026-12-22 |
 | 6 | [Steve Haske, 'Starbound' Offers a Totally Different Kind of Space Adventure (Inverse, 2016)](https://www.inverse.com/article/19751-starbound-developer-interview-finn-brice) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
@@ -3493,7 +3495,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-7538 sources.
+7548 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -4732,6 +4734,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Heyms, Procedural World Building in Ghost Recon Wildlands (80 Level, 2017)](https://80.lv/articles/procedural-world-building-in-ghost-recon-wildlands) | [examples/ghost-recon-wildlands](examples/ghost-recon-wildlands/README.md), [specific/cities](specific/cities/README.md) | 2026-12-15 |
 | 5 | [Hill and Horswill, 5000 Characters at Video Frame Rate using Declarative Programming (2024)](https://ceur-ws.org/Vol-3926/paper1.pdf) | [examples/the-sims](examples/the-sims/README.md) | 2026-12-22 |
 | 5 | [Historical Dance Bibliography, Kirnberger 1757 (German)](https://bib.hda.org.ru/books/kirberger_1757_german) | [examples/musical-dice-games](examples/musical-dice-games/README.md) | 2026-12-23 |
+| 5 | [Hoffman, When the Stars Align (The Escapist, 2010)](https://www.escapistmagazine.com/when-the-stars-align/) | [examples/starflight](examples/starflight/README.md) | 2026-12-24 |
 | 5 | [Hogg, Creating the Way of the Warrior for Ghost of Tsushima (VFX Voice, 2020)](https://vfxvoice.com/creating-the-way-of-the-warrior-for-ghost-of-tsushima/) | [examples/ghost-of-tsushima](examples/ghost-of-tsushima/README.md) | 2026-12-22 |
 | 5 | [Holden, A New Era of Performance Capture with Machine Learning (GDC 2019, session page)](https://www.gdcvault.com/play/1026038/A-New-Era-of-Performance) | [examples/assassins-creed-odyssey](examples/assassins-creed-odyssey/README.md) | 2026-12-22 |
 | 5 | [Holmes, Moppin (Downwell) - Sup, Holmes? Ep 182 (video)](https://www.youtube.com/watch?v=S3juLtL_cgo) | [examples/downwell](examples/downwell/README.md), [examples/eldritch](examples/eldritch/README.md), [examples/everspace](examples/everspace/README.md), [examples/luck-be-a-landlord](examples/luck-be-a-landlord/README.md), [examples/mother-machine](examples/mother-machine/README.md), [examples/pacific-drive](examples/pacific-drive/README.md), [examples/slay-the-spire-2](examples/slay-the-spire-2/README.md), [examples/spelunky](examples/spelunky/README.md) | 2026-12-23 |
@@ -5134,6 +5137,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Maher, Part 3](https://www.filfre.net/2024/02/the-rise-of-pomg-part-3-competition-and-conflict/) | [examples/ultima-online](examples/ultima-online/README.md) | 2026-12-01 |
 | 5 | [Maher, Peter Molyneux's Kingdom in a Box (The Digital Antiquarian, 2016)](https://www.filfre.net/2016/06/peter-molyneuxs-kingdom-in-a-box/) | [examples/populous](examples/populous/README.md) | 2026-12-24 |
 | 5 | [Maher, SimCity, Part 1: Will Wright's City in a Box (The Digital Antiquarian, 2016)](https://www.filfre.net/2016/06/simcity-part-1-will-wrights-city-in-a-box/) | [examples/simcity](examples/simcity/README.md), [general/cellular-automata](general/cellular-automata.md) | 2026-12-23 |
+| 5 | [Maher, Starflight (The Digital Antiquarian, 2014)](https://www.filfre.net/2014/10/starflight/) | [examples/starflight](examples/starflight/README.md), [specific/quests](specific/quests/README.md) | 2026-12-24 |
 | 5 | [Majava et al., Prim's Labyrinth (PuzzleScript group, 2015)](https://groups.google.com/g/puzzlescript/c/5jiuf1mCzhY) | [examples/puzzlescript](examples/puzzlescript/README.md) | 2026-12-23 |
 | 5 | [Majora's Mask Randomizer 3.0, MessageUtils.cs (source code)](https://github.com/ZoeyZolotova/mm-rando/blob/v3.0/MMR.Randomizer/Utils/MessageUtils.cs) | [specific/quests](specific/quests/README.md) | 2026-12-22 |
 | 5 | [MakeHuman community, Clothes, hair and body parts (MPFB documentation)](https://static.makehumancommunity.org/mpfb/docs/assets/concept_clothes_hair_bodyparts.html) | [examples/makehuman](examples/makehuman/README.md), [specific/meshes](specific/meshes/README.md) | 2026-12-23 |
@@ -9434,6 +9438,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Starostin, Game review: The Elder Scrolls - Daggerfall (2024)](https://onlysolitaire.substack.com/p/game-review-the-elder-scrolls-daggerfall) | [examples/daggerfall](examples/daggerfall/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-24 |
 | 4 | [Stat](https://wildermyth.com/wiki/Stat) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 4 | [staticharmonygenerator.js](https://github.com/pernyblom/pernyblom.github.io/blob/4c7bda3cd3457bed7a781f2fe879ddf97651f4e9/abundant-music/js/staticharmonygenerator.js) | [examples/abundant-music](examples/abundant-music/README.md) | 2026-12-23 |
+| 4 | [Stay Forever, Starflight (SF 166, podcast with transcript, German, 2026)](https://www.stayforever.de/podcast/starflight) | [examples/starflight](examples/starflight/README.md) | 2026-12-24 |
 | 4 | [Stealth Docs, The Swindle's Imperfect Burglary (video)](https://www.youtube.com/watch?v=GuTdMKqzPCk) | [examples/the-swindle](examples/the-swindle/README.md) | 2026-12-23 |
 | 4 | [Steam forum, Are all maps hand-crafted or not? (February 2024)](https://steamcommunity.com/app/1458140/discussions/0/4348859098828884561) | [examples/pacific-drive](examples/pacific-drive/README.md) | 2026-12-23 |
 | 4 | [Steam forum, Venice islands in map editor? (2021)](https://steamcommunity.com/app/1281630/discussions/0/3073118388431712462/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
@@ -9602,6 +9607,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [The CRPG Addict, Arena: First Seed (2026)](https://crpgaddict.blogspot.com/2026/04/arena-first-seed.html) | [examples/daggerfall](examples/daggerfall/README.md) | 2026-12-24 |
 | 4 | [The CRPG Addict, Arena: Thou Hast Gained an Eighth (2026)](https://crpgaddict.blogspot.com/2026/04/arena-thou-hast-gained-eighth.html) | [examples/daggerfall](examples/daggerfall/README.md) | 2026-12-24 |
 | 4 | [The CRPG Addict, Arena: Urban Sprawl (2026)](https://crpgaddict.blogspot.com/2026/03/arena-urban-sprawl.html) | [examples/daggerfall](examples/daggerfall/README.md) | 2026-12-24 |
+| 4 | [The CRPG Addict, Starflight: Earth and Other Planets (2010)](https://crpgaddict.blogspot.com/2010/09/starflight-earth-and-other-planets.html) | [examples/starflight](examples/starflight/README.md) | 2026-12-24 |
+| 4 | [The CRPG Addict, Starflight: Mining and Trade (2010)](https://crpgaddict.blogspot.com/2010/09/starflight-mining-and-trade.html) | [examples/starflight](examples/starflight/README.md) | 2026-12-24 |
 | 4 | [The first experimental build of the Scary & Sexy update is out! (Steam)](https://steamcommunity.com/games/997380/announcements/detail/4477234095318892692) | [examples/the-sapling](examples/the-sapling/README.md) | 2026-12-23 |
 | 4 | [The Food & Fire update is out! (patch 11.18) (Steam)](https://steamcommunity.com/games/997380/announcements/detail/3855707727955028111) | [examples/the-sapling](examples/the-sapling/README.md) | 2026-12-23 |
 | 4 | [The Fun Pimps, 7 Days to Die (Steam store page)](https://store.steampowered.com/app/251570/7_Days_to_Die/) | [examples/7-days-to-die](examples/7-days-to-die/README.md) | 2026-12-23 |
@@ -9653,6 +9660,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [The Indie Stone, Tales From the Metaverse (blog, January 2013)](https://projectzomboid.com/blog/news/2013/01/tales-from-the-metaverse/) | [examples/project-zomboid](examples/project-zomboid/README.md) | 2026-12-23 |
 | 4 | [The Indie Stone, The Biting Point (Steam, 1 June 2015)](https://steamcommunity.com/games/108600/announcements/detail/137703846169295484) | [examples/project-zomboid](examples/project-zomboid/README.md) | 2026-12-23 |
 | 4 | [The Indie Stone, Tidy Up Time (Steam, 29 August 2024)](https://steamcommunity.com/games/108600/announcements/detail/4572929880426988564) | [examples/project-zomboid](examples/project-zomboid/README.md) | 2026-12-23 |
+| 4 | [The J Man, Starflight (Just Games Retro, 2026)](https://www.justgamesretro.com/genesis/starflight) | [examples/starflight](examples/starflight/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-24 |
 | 4 | [The journey starts today! (and when I say today I mean early next year) (Steam, April 2024)](https://steamcommunity.com/games/686060/announcements/detail/4167591962337109896) | [examples/mewgenics](examples/mewgenics/README.md) | 2026-12-23 |
 | 4 | [The Legend of Zelda (video game) (Wikipedia)](https://en.wikipedia.org/wiki/The_Legend_of_Zelda_%28video_game%29) | [examples/a-robot-named-fight](examples/a-robot-named-fight/README.md), [examples/star-of-providence](examples/star-of-providence/README.md), [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md) | 2026-12-23 |
 | 4 | [The Loadout, on Pacific Drive's save system (1 March 2024)](https://theloadout.com/pacific-drive/save-system-update) | [examples/pacific-drive](examples/pacific-drive/README.md) | 2026-12-23 |
@@ -10448,6 +10456,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Hey there, considering buying this (Steam forum, 2014)](https://steamcommunity.com/app/319250/discussions/0/616189106369260507/) | [examples/magicmaker](examples/magicmaker/README.md) | 2026-12-22 |
 | 3 | [Hogarty, The Swindle is Spelunky meets Deus Ex (PCGamesN, October 2014)](https://www.pcgamesn.com/the-swindle/the-swindle-is-spelunky-meets-deus-ex) | [examples/the-swindle](examples/the-swindle/README.md) | 2026-12-23 |
 | 3 | [Hopkins, comment on Edith and SimAntics (Hacker News, October 2019)](https://news.ycombinator.com/item?id=21310954) | [examples/the-sims](examples/the-sims/README.md) | 2026-12-22 |
+| 3 | [Horowitz, Interview: Greg Johnson (Sega-16, 2005)](https://www.sega-16.com/2005/02/interview-greg-johnson/) | [examples/starflight](examples/starflight/README.md) | 2026-12-24 |
 | 3 | [How to Play Prom Week! (Prom Week site, 2019)](https://promweek.soe.ucsc.edu/2019/05/24/how-to-play-prom-week/) | [examples/prom-week](examples/prom-week/README.md) | 2026-12-22 |
 | 3 | [How To Win This Game, page 5 (Steam forum, May 2023)](https://steamcommunity.com/app/1336490/discussions/0/7155698768553998737/?ctp=5) | [examples/against-the-storm](examples/against-the-storm/README.md) | 2026-12-23 |
 | 3 | [Hughes, Super Meat Boy Forever Review (TheSixthAxis, 2021)](https://www.thesixthaxis.com/2021/01/11/super-meat-boy-forever-review/) | [examples/super-meat-boy-forever](examples/super-meat-boy-forever/README.md) | 2026-12-23 |
@@ -10922,6 +10931,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Tetris Wiki, Power-on pattern](https://tetris.wiki/Power-on_pattern) | [examples/tetris](examples/tetris/README.md) | 2026-12-23 |
 | 3 | [The Artisan of Glimmith (Steam store page)](https://store.steampowered.com/app/4160210/The_Artisan_of_Glimmith/) | [examples/islands-of-insight](examples/islands-of-insight/README.md) | 2026-12-24 |
 | 3 | [The Collection Chamber, Sentinel Returns](https://collectionchamber.blogspot.com/p/sentinel-returns.html) | [examples/the-sentinel](examples/the-sentinel/README.md) | 2026-12-24 |
+| 3 | [The CRPG Addict, Starflight II: Final Rating (2013)](https://crpgaddict.blogspot.com/2013/03/starflight-ii-final-rating.html) | [examples/starflight](examples/starflight/README.md) | 2026-12-24 |
+| 3 | [The CRPG Addict, Starflight: Final Assessment (2010)](https://crpgaddict.blogspot.com/2010/09/starflight-final-assessment.html) | [examples/starflight](examples/starflight/README.md) | 2026-12-24 |
 | 3 | [The Escapist, Behind the Scenery and Characters of Left 4 Dead 2 (2010)](https://www.escapistmagazine.com/behind-the-scenery-and-characters-of-left-4-dead-2/) | [examples/left-4-dead-2](examples/left-4-dead-2/README.md) | 2026-12-22 |
 | 3 | [The Fun Pimps, 1.0 is Now Out! (Steam, 25 July 2024)](https://steamcommunity.com/games/251570/announcements/detail/4335361829054336691) | [examples/7-days-to-die](examples/7-days-to-die/README.md) | 2026-12-23 |
 | 3 | [The Fun Pimps, A New Chapter for The Fun Pimps and 7 Days to Die (Steam, 24 March 2026)](https://steamcommunity.com/games/251570/announcements/detail/512986184073348794) | [examples/7-days-to-die](examples/7-days-to-die/README.md) | 2026-12-23 |
@@ -11021,6 +11032,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [YinYin, Content (Steam forum, 2025)](https://steamcommunity.com/app/1555980/discussions/0/591766950678372991/) | [examples/mother-machine](examples/mother-machine/README.md) | 2026-12-23 |
 | 3 | [YinYin, party game or campaign style game? (Steam forum, 2025)](https://steamcommunity.com/app/1555980/discussions/0/591766834833860635/) | [examples/mother-machine](examples/mother-machine/README.md) | 2026-12-23 |
 | 3 | [YinYin, review of Mother Machine (Steam, 2025)](https://steamcommunity.com/id/y2f/recommended/1555980/) | [examples/mother-machine](examples/mother-machine/README.md) | 2026-12-23 |
+| 3 | [Young, Sandbox Space Sims: Starflight (2014)](https://www.shamusyoung.com/twentysidedtale/?p=22022) | [examples/starflight](examples/starflight/README.md) | 2026-12-24 |
 | 3 | [ZXSR, reviews of Rescue on Fractalus! (Spectrum Computing)](https://spectrumcomputing.co.uk/zxsr.php?id=4111) | [examples/rescue-on-fractalus](examples/rescue-on-fractalus/README.md) | 2026-12-24 |
 | 2 | [Hacker News, comment on Spaceship Generator (sandworm101, 2016)](https://news.ycombinator.com/item?id=11929955) | [examples/spaceship-generator](examples/spaceship-generator/README.md) | 2026-12-23 |
 | 2 | [Hacker News, comment on Spaceship Generator (Tloewald, 2016)](https://news.ycombinator.com/item?id=11929760) | [examples/spaceship-generator](examples/spaceship-generator/README.md) | 2026-12-23 |
