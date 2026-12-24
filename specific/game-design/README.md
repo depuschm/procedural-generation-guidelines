@@ -257,6 +257,7 @@ Showing the rule and the odds ([`DESIGN-30`](#DESIGN-30)) isn't enough when a di
 | [Loop Hero](../../examples/loop-hero/README.md) | Rules that answer the player's favourite tricks: every second village brings bandits, close battlefields bring mimics (Developer: interviews) | [DTF, 2021](https://dtf.ru/gamedev/660318-igrok-dolzhen-iskat-uyazvimosti-i-brat-ih-na-vooruzhenie-beseda-s-avtorami-loop-hero) |
 | [Luck be a Landlord](../../examples/luck-be-a-landlord/README.md) | Two years of balance changes with their reasons, by one maker who collects no data; difficulty moved out of the base game into 20 floors (Developer, 2021 to 2025) | [Content Patch #5](https://steamcommunity.com/games/1404850/announcements/detail/3016823329564341799), [Olexa, interview, 2022](https://www.youtube.com/watch?v=W6UpGWUoufk) |
 | [Dicey Dungeons](../../examples/dicey-dungeons/README.md) | Makes many games from one set of cards by changing a rule per episode, and draws further rules during a run from lists that keep clashing pairs apart (Developer, 2019 and 2020) | [Cavanagh, Dicey Dungeons 0.17, 2019](https://diceydungeons.com/blog/2019/05/20/version-17.html) |
+| [Oath](../../examples/oath/README.md) (Leder Games, 2021), a board game | Each game sets the goal of the next, and with the expansion of 2026 players also change rules, which after three tries sit in the setup or on cards whose owners remind the table (Developer) | [Retrospective, 2026](https://www.youtube.com/watch?v=sOl2_EfLoWo) |
 
 ## Tutorials and further reading
 

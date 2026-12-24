@@ -86,7 +86,7 @@ Glaiel wanted breeding to have a price. Without one, two identical cats would gi
 | Way | How it goes | What spoke against it, or for it | Source |
 | --- | --- | --- | --- |
 | Look for a shared ancestor | Go back from both parents until a cat turns up on both sides | In a family that looks "more like a spiderweb", two cats are related in several ways at once, and some have no name | [Inbreeding 101, July 2025](https://steamcommunity.com/games/686060/announcements/detail/529850584204837362) |
-| Count five generations | Twice as many places each time, so 32 in the fifth. If fewer than 32 different ancestors fill them, there was inbreeding. Glaiel had read on a wiki that Crusader Kings does it like this | Simple, and probably good enough. But it is only an estimate and sees nothing older | [Inbreeding 101, July 2025](https://steamcommunity.com/games/686060/announcements/detail/529850584204837362) |
+| Count five generations | Twice as many places each time, so 32 in the fifth. If fewer than 32 different ancestors fill them, somebody is an ancestor twice. Glaiel had read on a wiki that Crusader Kings does it like this | Simple, and probably good enough. But it is only an estimate and sees nothing older | [Inbreeding 101, July 2025](https://steamcommunity.com/games/686060/announcements/detail/529850584204837362) |
 | Keep the kinship of every pair | One number for each two living cats, as dog breeders do with their dogs | Exact, however old the family is, and only "a couple of lines of code" | [Inbreeding 101, July 2025](https://steamcommunity.com/games/686060/announcements/detail/529850584204837362) |
 
 The third way works like this. Two strays have a kinship of 0. A cat has a kinship of one half with itself, or more if it is inbred. When a kitten is born, its number with each other cat is the average of its mother's and its father's number with that cat ([Therneau's notes on the R package kinship2](https://cran.r-project.org/web/packages/kinship2/vignettes/kinship_code_details.html) explain the same formula). How inbred the kitten is can then be read off at once: it is the kinship of its parents ([Inbreeding 101, July 2025](https://steamcommunity.com/games/686060/announcements/detail/529850584204837362)).
@@ -96,6 +96,14 @@ A small example, worked out for this page. Two strays have a son and a daughter.
 The trick is in what may be forgotten. A new kitten needs only the numbers of its parents, and a dead cat will have no more kittens. So its row can go. The table grows with the cats that are alive, not with the years. Glaiel reckoned with 100 cats, which makes about 10,000 numbers in a saved game ([Inbreeding 101, July 2025](https://steamcommunity.com/games/686060/announcements/detail/529850584204837362)). One tester kept up to 400 ([McMillen, The Indie Piece, December 2025](https://www.youtube.com/watch?v=eR2UVtQtR3Y)). By this page's sum that makes 160,000 numbers, or half as many if each pair is stored once.
 
 "Is it all necessary?" Glaiel asks. Would a rougher sum have had much the same effect? "Maybe" ([Inbreeding 101, July 2025](https://steamcommunity.com/games/686060/announcements/detail/529850584204837362)).
+
+The demo goes through this table with guinea pigs in a village club. All families and counts are the demo's own. It also gives one answer to Glaiel's question. In its closed herd of 24 the count of five generations stands still at about 14 of 32 from the fourth year on, while the inbreeding by the table goes on rising, from 8% to 56% in year 40. The rough count is still good enough to pick the less related of two partners.
+
+<div class="demo" data-demo="how-related-are-two-guinea-pigs" data-step="5" data-steps="1-8" markdown>
+
+[Interactive demo: How related are two guinea pigs?, steps 1 to 8](../../demos/how-related-are-two-guinea-pigs.html#step=5&steps=1-8)
+
+</div>
 
 ### Three limits on kittens in 18 days
 

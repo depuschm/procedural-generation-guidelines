@@ -219,6 +219,7 @@ The demo shows how far a template with slots goes ([`DIAL-9`](#DIAL-9)). Eight t
 | [Curious Expedition](../../examples/curious-expedition/README.md) | Alternatives inside a sentence: synonyms were given up for words that make players look for a cause (Developer) | [Djemili, 2026](https://riad.de/blog/procedural-generation-lessons/) |
 | [Wordle](../../examples/wordle/README.md) | A dictionary's five-letter words cut from about 13,000 to about 2,500 by one person with three buttons, after an algorithm had failed (Developer, 2022) | [PC Gamer, 2022](https://www.pcgamer.com/wordles-original-word-list-included-zizel-and-golps/) |
 | [DiRT 4](../../examples/dirt-4/README.md) (Codemasters, 2017) | A co-driver's directions for roads that nobody has driven: every call recorded several times in an even voice, cut into segments and played by where the car is (Developer) | [Coleman, Beyond the Gloves, 2017](https://www.youtube.com/watch?v=fDyfhLMMuX4) |
+| [Children of Morta](../../examples/children-of-morta/README.md) | Thought bubbles and a narrator in the start room, chosen by story events and then by importance, so that they don't get in each other's way (Developer) | [Saeedy, 2020](https://www.gamedeveloper.com/design/the-design-challenges-of-quot-children-of-morta-quot-) |
 
 ## Tutorials and further reading
 
