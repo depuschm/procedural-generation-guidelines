@@ -84,6 +84,8 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "pitfall": "lucide/joystick",
+    "the-sentinel": "lucide/tower-control",
     "anno": "lucide/warehouse",
     "daggerfall": "lucide/milestone",
     "starfield": "lucide/caravan",
