@@ -1,6 +1,6 @@
 # Heaven's Vault
 
-Heaven's Vault is an archaeological science-fiction adventure game by inkle, the studio of 80 Days and the Sorcery! series. It came out for Windows and PlayStation 4 on 16 April 2019, and for Nintendo Switch on 28 January 2021. Jon Ingold and Joseph Humfrey designed it, Ingold wrote it, and it was built in Unity ([Wikipedia, Heaven's Vault](https://en.wikipedia.org/wiki/Heaven%27s_Vault)). The player is Aliya Elasra, an archaeologist who sails between the moons of the Nebula with her robot, Six, to find a missing roboticist. On the way she translates inscriptions in Ancient, an invented language in which, the developers say, over a thousand words can be found ([Wikipedia, Heaven's Vault](https://en.wikipedia.org/wiki/Heaven%27s_Vault)).
+Heaven's Vault is an archaeological science-fiction adventure game by inkle, the studio of [80 Days](../80-days/README.md) and the Sorcery! series. It came out for Windows and PlayStation 4 on 16 April 2019, and for Nintendo Switch on 28 January 2021. Jon Ingold and Joseph Humfrey designed it, Ingold wrote it, and it was built in Unity ([Wikipedia, Heaven's Vault](https://en.wikipedia.org/wiki/Heaven%27s_Vault)). The player is Aliya Elasra, an archaeologist who sails between the moons of the Nebula with her robot, Six, to find a missing roboticist. On the way she translates inscriptions in Ancient, an invented language in which, the developers say, over a thousand words can be found ([Wikipedia, Heaven's Vault](https://en.wikipedia.org/wiki/Heaven%27s_Vault)).
 
 > Entries are sorted by score from 1 to 10 ([criteria](../../RANKING.md)): 9–10 start here or strongly recommended, 6–8 recommended, 1–5 further reading or conditional.
 
@@ -73,6 +73,23 @@ The demo below follows steps 4 and 5 on an island of its own, with two character
 | What a generated artefact adds to the story | Writers' icing, started by the artefact's attributes and chosen from an automated player's logs | Developer (before release) | [Ingold, 2017](https://www.gamedeveloper.com/design/authored-embellishments-to-procedural-narrative) |
 | Which inscription the player translates | The game, from the player's dictionary, translations and location | Developer, reported by the press | [Game Developer, 2019](https://www.gamedeveloper.com/design/how-inkle-developed-its-own-ancient-language-for-i-heaven-s-vault-i-) |
 | How a scene is shot | Game code, from the situation, such as two people talking | Developer | [Game Developer, Knockin' on Heaven's Vault](https://www.gamedeveloper.com/design/knockin-on-i-heaven-s-vault-i-how-inkle-designed-its-first-3d-game) |
+
+## Family
+
+What came before and after, as far as sources say, as data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:sorcery -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| Sorcery! | 2013 | — | The first of this family: a gamebook of the 1980s whose places lie on a map, with a small choice every 100 words or so and all steps kept, so that the player can go back along the way | Developer | [Ingold, September 2016](https://www.gamedeveloper.com/business/postmortem-i-steve-jackson-s-sorcery-i-series-by-inkle) |
+| [80 Days](../80-days/README.md) | 2014 | Sorcery! (successor) | The whole globe instead of one country, routes that open as rewards, a clock and a purse, and stories that stay in their city | Developer | [Postmortem, 2015](https://www.gamedeveloper.com/business/postmortem-inkle-s-i-80-days-i-), [Ingold, September 2016](https://www.gamedeveloper.com/business/postmortem-i-steve-jackson-s-sorcery-i-series-by-inkle) |
+| Sorcery! 3 | 2015 | Sorcery!, 80 Days (successor) | The player may walk anywhere and back; scenes check for themselves what is true, plots are chains of states kept apart from them, and a lake is filled from bags of scenes | Developer | [Ingold, GDC 2017](https://www.youtube.com/watch?v=HZft_U4Fc-U), [inkle, April 2015](https://www.inklestudios.com/2015/04/23/sorcery3-out) |
+| Heaven's Vault | 2019 | Sorcery! 3 (successor) | The chains of knowledge now choose the talk of two people on their walks, and generated finds get written lines | Developer (partly before release) | [Ingold, GDC 2017](https://www.youtube.com/watch?v=HZft_U4Fc-U), [Ingold, May 2020](https://www.gamedeveloper.com/design/dreaming-spires-dynamic-narrative-layer-by-layer) |
+| Pendragon | 2020 | Heaven's Vault (successor) | The same bank of labelled lines on a generated board game, in layers from particular to general, and a manager that remembers earlier plays | Developer (before release) | [Ingold, May 2020](https://www.gamedeveloper.com/design/dreaming-spires-dynamic-narrative-layer-by-layer) |
+| Overboard! | 2021 | Heaven's Vault (successor) | The same model of who knows what in one short voyage, a last scene with a spine and patches, and a list of open questions kept from play to play | Developer | [Game Developer, 2022](https://www.gamedeveloper.com/design/how-get-away-murder-overboard) |
+
+<!-- /lineage:sorcery -->
 
 ## Versions
 

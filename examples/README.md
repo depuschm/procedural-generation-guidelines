@@ -306,6 +306,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists, or 
 - [Voyageur](voyageur/README.md) (interactive fiction, role-playing, on its itch.io page): a galaxy for each game, and a paragraph for every planet from Improv, a grammar library that keeps the text consistent with a model of the planet.
 - [Road 96](road-96/README.md) (adventure, 2021): about 60 hand-written scenes in any order, with conditions, moods that may not come three times in a row, a new hero for every trip and a date that ends the game for everybody; and how two later games of the studio gave up parts of this.
 - [Fallen London](fallen-london/README.md) (role-playing game, interactive fiction, since 2009): hand-written scenes chosen by numbers called qualities, some at fixed places and some from a weighted deck; the studio's own tool and rules for writers, and what went wrong with the deck in fifteen years.
+- [80 Days](80-days/README.md) (interactive fiction, adventure, 2014): hand-written scenes for 150 cities and over 400 journeys, chosen by where the player goes and by a list of conditions; hidden routes that open as rewards, a clock and a purse, what the makers planned to generate and dropped, and what they did with the method in Sorcery!, Pendragon and Overboard!.
 
 ### Tools and other media
 
