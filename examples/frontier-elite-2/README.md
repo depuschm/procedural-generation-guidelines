@@ -139,6 +139,14 @@ How the ground gets its shape, no source explains. This much is known.
 
 **True distances cost time.** Three days of flight are 26 seconds at 10,000 times the speed (this page's calculation, with numbers from [McCarthy, 1994](http://www.ibiblio.org/GameBytes/issue18/greviews/frontier/frontier.html) and [Lilura1, 2022](https://lilura1.blogspot.com/2022/02/Frontier-Elite-2-Review.html)). So the game keeps its honest scale, and the player seldom has to sit through it. The FrontierAstro author calls this a "stroke of genius" ([FrontierAstro](https://www.frontierastro.co.uk/25.html)).
 
+What does such a clock ask of the player? In the demo a ferry needs ten hours for one crossing, and the visitor may let time run faster. At 1,000 times the speed most boats that come near can still be answered by hand, at 3,000 times hardly any. So a clock that fast has to stop by itself.
+
+<div class="demo" data-demo="the-long-ferry" data-step="3" data-steps="1-7" markdown>
+
+[Interactive demo: The long ferry, steps 1 to 7](../../demos/the-long-ferry.html#step=3&steps=1-7)
+
+</div>
+
 **Some of the variety isn't there.** Karth writes that a fault in how the density enters the seed makes some sectors repeat. It hardly mattered, because ships weren't meant to travel that far, and most such faults came out only years later ([Karth, 9 September 2015](https://procedural-generation.isaackarth.com/2015/09/09/because-i-cant-find-my-copy-at-the-moment-the.html)).
 
 ### From Elite to Elite Dangerous
