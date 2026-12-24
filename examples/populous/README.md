@@ -129,6 +129,14 @@ The demo tries this out on camp sites. A warden levels 30 meadows to make room f
 
 **Powermonger** (1990) grew out of an attempt by Corpes to do the engine of Populous with polygons. Its players can't change the land any more, and somebody at Bullfrog chose the land for them. That the one follows from the other is this page's reading. Alex Trowers, a newcomer who had tested games at weekends, made the islands with Corpes's landscape generator, and then set every item on them by hand. In the game's own editor all that could be changed about the land was the number that started the generator. Trowers clicked its digits up and down on tiny arrows, let the land be made, and looked at it. It "was and remains the worst editor I've ever used" ([Time Extension, 2024](https://www.timeextension.com/features/the-making-of-powermonger-bullfrogs-forgotten-rts-follow-up-to-populous)).
 
+Try such a dial yourself. In the demo a number makes a small market, and five good ones are wanted for the summer. In order, the dial needs twice as many clicks as a simple button. Jumping about, it needs more than eight times as many.
+
+<div class="demo" data-demo="which-market-shall-we-open" data-step="2" data-steps="1-4" markdown>
+
+[Interactive demo: Which market shall we open?, steps 1 to 4](../../demos/which-market-shall-we-open.html#step=2&steps=1-4)
+
+</div>
+
 **Topia World Builder** (2012), for iPhone and iPad, is Corpes's return to land that people shape, this time smooth and under a finger ([Corpes, July 2014](https://glenncorpes.blogspot.com/2014/07/topia-for-android-and-future-updates.html)). Before the release he wrote that its levels are built from fractals, with "a fair amount of user control" ([Corpes, January 2012](https://glenncorpes.blogspot.com/2012/01/topia-whats-delay.html)). At first the game stored a world as a recording of everything that the player had done to it. To come back to it, people had to watch the whole recording in real time ([Pocket Gamer.biz, 2012](https://www.pocketgamer.biz/gods-work-the-making-of-topia-world-builder/)). Version 1.2 gave up what Corpes calls "a weird, confusing timeline". It stores each world as it looks, in one to two megabytes ([Corpes, April 2013](https://glenncorpes.blogspot.com/2013/04/topia-v12-released.html)).
 
 ## Family

@@ -97,6 +97,14 @@ Must a repair cost all seeds? Nobody has told how the Anno games deal their isla
 
 The hunt for seeds has tools of its own. The menu of Anno 117 had its faults here: in one window the button for a random seed was missing, and for some time the seed couldn't be typed in. Both were repaired ([Patch 2.0, August 2026](https://www.anno-union.com/updates/anno-117-pax-romana-patch-2-0/), [Patch 2.1, September 2026](https://www.anno-union.com/updates/anno-117-pax-romana-patch-2-1/)). In October 2026 the studio itself pointed to a program by two players, Taludas and Drullo321, which searches seeds for a wanted set of islands and crops ([Union Update, October 2026](https://www.anno-union.com/union-update-aegyptus-is-calling-community-spotlight/)). How that program works isn't told here, since such tools may rest on the game's files.
 
+Why does such a program help so much? The demo counts how many small markets somebody must look at until five good ones are found, with a formula as the judge. If broken markets are thrown out first, it takes 94 looks, in the middle one of 40 towns. Sorted by shade, which this judge likes, it takes 13. Sorted by a number that means little to the judge, it can take more than without any order.
+
+<div class="demo" data-demo="which-market-shall-we-open" data-step="7" data-steps="5-7" markdown>
+
+[Interactive demo: Which market shall we open?, steps 5 to 7](../../demos/which-market-shall-we-open.html#step=7&steps=5-7)
+
+</div>
+
 ### Where the studio gave up chance
 
 **Anno 2205 (2015)** had no random maps. Its maps measured 800 by 800 squares and held five islands on average, against 1,200 by 1,200 squares in Anno 1404 and Anno 2070, and around 25 islands in Anno 2070 ([Riegert, September 2017](https://www.anno-union.com/multisession-gameplay-in-anno-1800/)). Two years later the studio listed "randomly generated maps" among the things that long-time fans had missed ([Our Vision, August 2017](https://www.anno-union.com/devblog-our-vision/)). Asked whether the maps of Anno 1800 would be generated at random, the team answered: "Yes!" ([Answers, September 2017](https://www.anno-union.com/union-update-voting-spotlight-and-qna/)).
