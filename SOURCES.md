@@ -48,7 +48,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3409 sources.
+3415 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -599,6 +599,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Francis, What Astroneer's devs learned while leaving Early Access (Game Developer, 1 April 2019)](https://www.gamedeveloper.com/design/what-i-astroneer-i-s-devs-learned-while-leaving-early-access) | [examples/astroneer](examples/astroneer/README.md), [specific/meshes](specific/meshes/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-23 |
 | 7 | [Frank and Stern, Multiple Character Interaction Between Believable Characters (CGDC 1998)](https://www.gamedeveloper.com/design/gdc-classic-multiple-character-interaction-in-i-petz-i-games) | [examples/petz](examples/petz/README.md), [specific/behaviour](specific/behaviour/README.md), [specific/characters](specific/characters/README.md) | 2026-12-22 |
 | 7 | [Frank, Stern and Resner, Socially Intelligent Virtual Petz (AAAI Fall Symposium, 1997)](https://cdn.aaai.org/Symposia/Fall/1997/FS-97-02/FS97-02-010.pdf) | [examples/petz](examples/petz/README.md), [specific/animation](specific/animation/README.md), [specific/behaviour](specific/behaviour/README.md), [specific/characters](specific/characters/README.md) | 2026-12-22 |
+| 7 | [Frechenhäuser, DevBlog: Island Creation in Anno 117: Pax Romana (2025)](https://www.anno-union.com/devblog-island-creation-in-anno-117-pax-romana/) | [examples/anno](examples/anno/README.md), [general/taxonomy](general/taxonomy.md), [specific/terrain](specific/terrain/README.md) | 2026-12-24 |
 | 7 | [Freeciv 3.2.7, server/generator/mapgen.c](https://github.com/freeciv/freeciv/blob/R3_2_7/server/generator/mapgen.c) | [examples/civilization](examples/civilization/README.md), [examples/freeciv](examples/freeciv/README.md), [examples/unciv](examples/unciv/README.md), [general/agents](general/agents.md), [general/randomness](general/randomness.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
 | 7 | [Freeciv 3.2.7, server/generator/startpos.c](https://github.com/freeciv/freeciv/blob/R3_2_7/server/generator/startpos.c) | [examples/freeciv](examples/freeciv/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
 | 7 | [FreeOrion, empires.py (17 December 2026)](https://github.com/freeorion/freeorion/blob/329d010743e5d3d4cd00357f139f0a201a6f037c/default/python/universe_generation/empires.py) | [examples/freeorion](examples/freeorion/README.md), [examples/remnants-of-the-precursors](examples/remnants-of-the-precursors/README.md), [general/taxonomy](general/taxonomy.md), [specific/space](specific/space/README.md) | 2026-12-23 |
@@ -1284,6 +1285,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Willmott, Maxis Sketches (SIGGRAPH 2007)](https://www.andrewwillmott.com/maxis-sketches) | [examples/spore](examples/spore/README.md) | 2026-12-22 |
 | 7 | [Wilson, A tale of two clocks (web.dev)](https://web.dev/articles/audio-scheduling) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-22 |
 | 7 | [Wilson, Harvest Crafting manifesto](https://www.pathofexile.com/forum/view-thread/3069670) | [examples/path-of-exile](examples/path-of-exile/README.md), [specific/items](specific/items/README.md) | 2026-12-01 |
+| 7 | [Wolf, DevBlog: Island creation (Anno 1800, 2018)](https://www.anno-union.com/devblog-island-creation/) | [examples/anno](examples/anno/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-24 |
 | 7 | [Wolfram, US patent 7,560,636: Method and system for generating signaling tone sequences (filed 2005, granted 2009)](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/7560636) | [examples/wolframtones](examples/wolframtones/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
 | 7 | [WolframTones, Composition Controls](https://tones.wolfram.com/about/controls/) | [examples/wolframtones](examples/wolframtones/README.md), [general/taxonomy](general/taxonomy.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-23 |
 | 7 | [WolframTones, How It Works](https://tones.wolfram.com/about/how-it-works) | [examples/wolframtones](examples/wolframtones/README.md), [general/cellular-automata](general/cellular-automata.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-23 |
@@ -1380,6 +1382,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Angband Releases: 2.4.frog-knows (official site)](https://rephial.org/release/2.4.fk) | [examples/angband](examples/angband/README.md), [examples/rogue](examples/rogue/README.md), [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md) | 2026-11-29 |
 | 6 | [Angband Releases: 3.3.0 (official site)](https://rephial.org/release/3.3.0) | [examples/angband](examples/angband/README.md), [examples/rogue](examples/rogue/README.md), [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md) | 2026-11-29 |
 | 6 | [Angband Releases: 4.1.0 (official site)](https://rephial.org/release/4.1.0) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
+| 6 | [Anno Union, DevBlog: Arriving in Aegyptus (2026)](https://www.anno-union.com/devblog-arriving-in-aegyptus/) | [examples/anno](examples/anno/README.md), [specific/game-design](specific/game-design/README.md) | 2026-12-24 |
+| 6 | [Anno Union, DevBlog: New World Expansion and New Islands (2022)](https://www.anno-union.com/devblog-new-world-expansion-and-new-islands/) | [examples/anno](examples/anno/README.md), [general/taxonomy](general/taxonomy.md), [specific/dungeons](specific/dungeons/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-24 |
+| 6 | [Anno Union, Devblog: Travelling to the volcano island (2026)](https://www.anno-union.com/devblog-travelling-to-the-volcano-island/) | [examples/anno](examples/anno/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-24 |
 | 6 | [Anthony Giovannetti, 'Slay the Spire': Metrics Driven Design and Balance (GDC 2019, video)](https://www.youtube.com/watch?v=7rqfbvnO_H0) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 6 | [Antoun et al., Generating Natural Language Retellings from Prom Week Play Traces (PCG Workshop 2015)](https://www.pcgworkshop.com/archive/antoun2015generating.pdf) | [examples/prom-week](examples/prom-week/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
 | 6 | [Anuken, v8 Build 150 release notes (GitHub, 23 July 2025)](https://github.com/Anuken/Mindustry/releases/tag/v150) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
@@ -1508,7 +1513,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Bertsimas and Paskov, An Exact and Interpretable Solution to Wordle (2022, preprint)](https://auction-upload-files.s3.amazonaws.com/Wordle_Paper_Final.pdf) | [examples/wordle](examples/wordle/README.md) | 2026-12-23 |
 | 6 | [BestRideEver: A Talk with Dylan Fitterer (Charge Shot, 2009)](https://chargeshot.blogspot.com/2009/01/bestrideever-talk-with-dylan-fitterer.html) | [examples/audiosurf](examples/audiosurf/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
 | 6 | [Bethesda, Starfield Creation Kit, Biome Markers](https://starfield.creationkit.bethesda.net/Biome_Markers) | [examples/starfield](examples/starfield/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-24 |
-| 6 | [Bethesda, Starfield Creation Kit, Block Pattern Editor](https://starfield.creationkit.bethesda.net/Block_Pattern_Editor) | [examples/starfield](examples/starfield/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-24 |
+| 6 | [Bethesda, Starfield Creation Kit, Block Pattern Editor](https://starfield.creationkit.bethesda.net/Block_Pattern_Editor) | [examples/starfield](examples/starfield/README.md), [specific/dungeons](specific/dungeons/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-24 |
 | 6 | [Bethesda, Starfield Creation Kit, Creating Overlays and World Spaces](https://starfield.creationkit.bethesda.net/Creating_Overlays_and_World_Spaces) | [examples/starfield](examples/starfield/README.md) | 2026-12-24 |
 | 6 | [Bethesda, Starfield Creation Kit, Instanced vs Unique Content](https://starfield.creationkit.bethesda.net/Instanced_vs_Unique_Content) | [examples/starfield](examples/starfield/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-24 |
 | 6 | [Bethesda, Starfield Creation Kit, Radiant Planet Locations for Quests](https://starfield.creationkit.bethesda.net/Radiant_Planet_Locations_for_Quests) | [examples/starfield](examples/starfield/README.md), [specific/quests](specific/quests/README.md) | 2026-12-24 |
@@ -2675,7 +2680,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Obsidian v21 build 2025.12.26, scripts/automata.lua (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/scripts/automata.lua) | [examples/obsidian](examples/obsidian/README.md), [general/cellular-automata](general/cellular-automata.md), [specific/caves](specific/caves/README.md) | 2026-12-02 |
 | 6 | [Obsidian v21 build 2025.12.26, scripts/defs.lua (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/scripts/defs.lua) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
 | 6 | [Obsidian v21 build 2025.12.26, scripts/item.lua (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/scripts/item.lua) | [examples/obsidian](examples/obsidian/README.md), [specific/items](specific/items/README.md) | 2026-12-02 |
-| 6 | [Obsidian v21 build 2025.12.26, scripts/prefab.lua (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/scripts/prefab.lua) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
+| 6 | [Obsidian v21 build 2025.12.26, scripts/prefab.lua (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/scripts/prefab.lua) | [examples/obsidian](examples/obsidian/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
 | 6 | [Obsidian v21 build 2025.12.26, scripts/room.lua (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/scripts/room.lua) | [examples/obsidian](examples/obsidian/README.md), [general/cellular-automata](general/cellular-automata.md) | 2026-12-02 |
 | 6 | [Obsidian v21 build 2025.12.26, scripts/shapes.lua (GitHub)](https://github.com/GTD-Carthage/Obsidian-Content/blob/Obsidian-v21-20251226/scripts/shapes.lua) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
 | 6 | [Obsidian wiki, Prefabs (GitHub)](https://github.com/obsidian-level-maker/Obsidian/wiki/Prefabs) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
@@ -2918,6 +2923,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Richter, AlHaija and Koltun, Enhancing Photorealism Enhancement (2021)](https://arxiv.org/abs/2105.04619) | [general/machine-learning](general/machine-learning.md) | 2026-12-23 |
 | 6 | [Richter, AlHaija and Koltun, Enhancing Photorealism Enhancement (project page, 2021)](https://isl-org.github.io/PhotorealismEnhancement/) | [general/machine-learning](general/machine-learning.md) | 2026-12-23 |
 | 6 | [Riedl, Weird AI Yankovic: Generating Parody Lyrics (2020)](https://arxiv.org/abs/2009.12240) | [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-24 |
+| 6 | [Riegert, Multisession gameplay in Anno 1800 (2017)](https://www.anno-union.com/multisession-gameplay-in-anno-1800/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
 | 6 | [RimWorld Wiki, Cassandra Classic](https://rimworldwiki.com/wiki/Cassandra_Classic) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 6 | [RimWorld Wiki, Raid points: Adaption factor](https://rimworldwiki.com/wiki/Raid_points#Adaption_factor) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 6 | [RimWorld Wiki, Raid points: Other factors](https://rimworldwiki.com/wiki/Raid_points#Other_factors) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
@@ -3464,7 +3470,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-7410 sources.
+7457 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -3583,6 +3589,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Angband Releases: 4.0.0 (official site)](https://rephial.org/release/4.0.0) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 5 | [Angband Releases: 4.1.1 (official site)](https://rephial.org/release/4.1.1) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 5 | [Anna Koselke, Stardew Valley creator 'wanted the mines to be like Terraria' (GamesRadar+, 27 February 2026)](https://www.gamesradar.com/games/simulation/stardew-valley-creator-wanted-the-mines-to-be-like-terraria-but-it-was-way-too-ambitious-in-the-end-should-have-been-an-entire-game-on-its-own/) | [examples/stardew-valley](examples/stardew-valley/README.md) | 2026-12-08 |
+| 5 | [Anno Union, Anno 1800: Game Update 8 (2020)](https://www.anno-union.com/updates/game-update-8-june-2-2020/) | [examples/anno](examples/anno/README.md), [general/randomness](general/randomness.md), [specific/terrain](specific/terrain/README.md) | 2026-12-24 |
+| 5 | [Anno Union, DevBlog: Have it your way (2018)](https://www.anno-union.com/what-you-will/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
+| 5 | [Anno Union, DevBlog: Newspaper (2019)](https://www.anno-union.com/breaking-news/) | [examples/anno](examples/anno/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-12-24 |
+| 5 | [Anno Union, DevBlog: Treasures of the soil (2018)](https://www.anno-union.com/devblog-treasures-of-the-soil/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
+| 5 | [Anno Union, Union Update: Island creation contest, with answers by Simon (2018)](https://www.anno-union.com/union-update-island-creation-contest/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
 | 5 | [Anuken, 6.0 Build 105 alpha release notes (GitHub, 15 September 2020)](https://github.com/Anuken/Mindustry/releases/tag/v105) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
 | 5 | [Anuken, 7.0 Build 136 alpha release notes (GitHub, 16 July 2022)](https://github.com/Anuken/Mindustry/releases/tag/v136) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
 | 5 | [Anuken, Arc framework at 7445105cd2, Simplex.java (GitHub)](https://github.com/Anuken/Arc/blob/7445105cd2/arc-core/src/arc/util/noise/Simplex.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
@@ -7027,6 +7038,22 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Angband Releases: 4.2.3 (official site)](https://rephial.org/release/4.2.3) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 4 | [AngbandPlus, the Angband Variant Repository (Nick McConnell)](https://nickmcconnell.github.io/AngbandPlus/) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 4 | [Animal Uprising and Secret Mode, Wobbledogs press kit (ZIP, March 2022)](https://wobbledogs.com/files/Wobbledogs_PressKit_2022.zip) | [examples/wobbledogs](examples/wobbledogs/README.md) | 2026-12-23 |
+| 4 | [Anno Union, 25 Years of Anno (2023)](https://www.anno-union.com/25-years-of-anno/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
+| 4 | [Anno Union, Anno 117: Pax Romana, Patch 1.3 (2025)](https://www.anno-union.com/updates/anno-117-pax-romana-patch-1-3/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
+| 4 | [Anno Union, Anno 117: Pax Romana, Patch 1.6.1 (2026)](https://www.anno-union.com/updates/anno-117-pax-romana-patch-1-6-1/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
+| 4 | [Anno Union, Anno 117: Pax Romana, Patch 2.0 (2026)](https://www.anno-union.com/updates/anno-117-pax-romana-patch-2-0/) | [examples/anno](examples/anno/README.md), [general/randomness](general/randomness.md) | 2026-12-24 |
+| 4 | [Anno Union, Anno 117: Pax Romana, Patch 3.0 (2026)](https://www.anno-union.com/updates/anno-117-pax-romana-patch-3-0/) | [examples/anno](examples/anno/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-24 |
+| 4 | [Anno Union, Anno 1800: Game Update 16 (2022)](https://www.anno-union.com/updates/anno-1800-game-update-16/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
+| 4 | [Anno Union, Community Contest, Design an island for Latium (2025)](https://www.anno-union.com/community-contest-design-an-island-for-latium/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
+| 4 | [Anno Union, DevBlog: Defining a Creative Vision (2024)](https://www.anno-union.com/devblog-defining-a-creative-vision/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
+| 4 | [Anno Union, DevBlog: Land of Lions, Scholars and Research (2020)](https://www.anno-union.com/devblog-scholars-and-research/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
+| 4 | [Anno Union, DevBlog: Let's go on an adventure (2018)](https://www.anno-union.com/im-going-on-an-adventure/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
+| 4 | [Anno Union, DevBlog: Our Vision (2017)](https://www.anno-union.com/devblog-our-vision/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
+| 4 | [Anno Union, DevBlog: Sunken Treasures (2019)](https://www.anno-union.com/devblog-sunken-treasures/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
+| 4 | [Anno Union, DevBlog: The Anno Engine (2021)](https://www.anno-union.com/devblog-the-anno-engine/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
+| 4 | [Anno Union, Union Update: Islands and decorations (2018)](https://www.anno-union.com/union-update-islands-and-decorations/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
+| 4 | [Anno Union, Union Update: Multiplayer Hotfix, Livestream and Community Spotlight (2025)](https://www.anno-union.com/union-update-multiplayer-hotfix-livestream-and-community-spotlight/) | [examples/anno](examples/anno/README.md), [general/randomness](general/randomness.md) | 2026-12-24 |
+| 4 | [Anno Union, Union Update: Voting, Spotlight and QnA (2017)](https://www.anno-union.com/union-update-voting-spotlight-and-qna/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
 | 4 | [Antiquity news, AI simulation helps calculate the rules of an unknown Roman board game (2026)](https://antiquity.ac.uk/news/2026/ai-simulation-helps-calculate-rules-unknown-roman-board-game) | [examples/ludii-reconstructions](examples/ludii-reconstructions/README.md) | 2026-12-15 |
 | 4 | [Anuken, Arc framework at 7445105cd2, Ridged.java (GitHub)](https://github.com/Anuken/Arc/blob/7445105cd2/arc-core/src/arc/util/noise/Ridged.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
 | 4 | [ApacheThunder, ExpandTheGungeon (mod source code)](https://github.com/ApacheThunder/ExpandTheGungeon) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
@@ -9324,6 +9351,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [staticharmonygenerator.js](https://github.com/pernyblom/pernyblom.github.io/blob/4c7bda3cd3457bed7a781f2fe879ddf97651f4e9/abundant-music/js/staticharmonygenerator.js) | [examples/abundant-music](examples/abundant-music/README.md) | 2026-12-23 |
 | 4 | [Stealth Docs, The Swindle's Imperfect Burglary (video)](https://www.youtube.com/watch?v=GuTdMKqzPCk) | [examples/the-swindle](examples/the-swindle/README.md) | 2026-12-23 |
 | 4 | [Steam forum, Are all maps hand-crafted or not? (February 2024)](https://steamcommunity.com/app/1458140/discussions/0/4348859098828884561) | [examples/pacific-drive](examples/pacific-drive/README.md) | 2026-12-23 |
+| 4 | [Steam forum, Venice islands in map editor? (2021)](https://steamcommunity.com/app/1281630/discussions/0/3073118388431712462/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
 | 4 | [Steam store, Deep Rock Galactic: Rogue Core](https://store.steampowered.com/app/2605790/Deep_Rock_Galactic_Rogue_Core/) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 4 | [Steam, 1.2.88](https://steamcommunity.com/games/590380/announcements/detail/3655268188656791501) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-23 |
 | 4 | [Steam, 20XX (store page)](https://store.steampowered.com/app/322110/20XX/) | [examples/30xx](examples/30xx/README.md) | 2026-12-22 |
@@ -9668,6 +9696,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Tyron, World Generation Extreme Edition, v1.2.0 (Vintage Story, 2016)](https://www.vintagestory.at/blog.html/news/world-generation-extreme-edition-v120-r60/) | [examples/vintage-story](examples/vintage-story/README.md) | 2026-12-22 |
 | 4 | [Tyron, World Generation Part 1 (Vintage Story, 2016)](https://www.vintagestory.at/blog.html/news/world-generation-part-1-r9/) | [examples/vintage-story](examples/vintage-story/README.md) | 2026-12-22 |
 | 4 | [Ubisoft, Assassin's Creed Odyssey 1.5.1 patch notes (2019)](https://www.ubisoft.com/en-us/game/assassins-creed/news/5Gyva15dyOsSBE91wYvVY9/assassins-creed-odyssey-151-patch-notes) | [examples/assassins-creed-odyssey](examples/assassins-creed-odyssey/README.md) | 2026-12-22 |
+| 4 | [Ubisoft, DevBlog: Have it your way (2019)](https://www.ubisoft.com/en-au/game/anno/1800/news-updates/5jpMEFTsLQiwlXEjtyYcaR/devblog-have-it-your-way) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
 | 4 | [Ubisoft, For Honor Available Now (2017)](https://news.ubisoft.com/en-us/article/2WbkxcccYu0lhgSzKgWdyc/for-honor-available-now-on-ps4-xbox-one-and-pc) | [examples/for-honor](examples/for-honor/README.md) | 2026-12-23 |
 | 4 | [Ubisoft, Grow Home: A Bug Report from an Eager Young Fan (2024)](https://www.ubisoft.com/en-gb/company/careers/locations/uk/news/57z5IHDEpOteOGGiicbVEH/grow-home-a-bug-report-from-an-eager-young-fan) | [examples/grow-home](examples/grow-home/README.md) | 2026-12-22 |
 | 4 | [UC Santa Cruz Magazine, Kate Compton: serious play (2025)](https://magazine.ucsc.edu/2025/02/kate-compton-serious-play/) | [examples/tracery](examples/tracery/README.md) | 2026-12-23 |
@@ -10004,6 +10033,21 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Alto's Odyssey, players' reviews (App Store Australia, 2018 to 2024)](https://apps.apple.com/au/app/altos-odyssey/id1182456409?see-all=reviews&platform=watch) | [examples/altos-odyssey](examples/altos-odyssey/README.md), [specific/quests](specific/quests/README.md) | 2026-12-24 |
 | 3 | [Alto's Odyssey: The Lost City (now Remastered), App Store page](https://apps.apple.com/us/app/altos-odyssey-remastered/id1538650027) | [examples/altos-odyssey](examples/altos-odyssey/README.md) | 2026-12-24 |
 | 3 | [Amplitude Studios, Humankind Holi Event (2022)](https://community.amplitude-studios.com/amplitude-studios/humankind/blogs/805-celebrate-the-colors-of-humankind-with-the-holi-event) | [examples/humankind](examples/humankind/README.md) | 2026-12-23 |
+| 3 | [Anno Union, Anno 117: Pax Romana, It's launch day! (2025)](https://www.anno-union.com/anno-117-pax-romana-its-launch-day/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
+| 3 | [Anno Union, Anno 117: Pax Romana, Patch 1.5 (2026)](https://www.anno-union.com/updates/anno-117-pax-romana-patch-1-5/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
+| 3 | [Anno Union, Anno 117: Pax Romana, Patch 2.1 (2026)](https://www.anno-union.com/updates/anno-117-pax-romana-patch-2-1/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
+| 3 | [Anno Union, Anno 1800: Game Update 2 (2019)](https://www.anno-union.com/updates/game-update-2-may-15-2019/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
+| 3 | [Anno Union, Anno 1800: Game Update 3 (2019)](https://www.anno-union.com/updates/game-update-3-june-5-2019/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
+| 3 | [Anno Union, Anno 1800: Game Update 4 (2019)](https://www.anno-union.com/updates/game-update-4-july-30-2019/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
+| 3 | [Anno Union, DevBlog: Anno 1602 History Edition (2020)](https://www.anno-union.com/devblog-anno-1602-history-edition-2/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
+| 3 | [Anno Union, DevBlog: Anno 1701 History Edition (2020)](https://www.anno-union.com/devblog-anno-1701-history-edition/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
+| 3 | [Anno Union, Happy Holidays 2026 and a brief look into the future (2026)](https://www.anno-union.com/happy-holidays-2026-and-a-brief-look-into-the-future/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
+| 3 | [Anno Union, Union Update: Aegyptus is calling and Community Spotlight (2026)](https://www.anno-union.com/union-update-aegyptus-is-calling-community-spotlight/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
+| 3 | [Anno Union, Union Update: July at our doorstep (2019)](https://www.anno-union.com/union-update-that-is-what-i-call-an-island/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
+| 3 | [Anno Union, Union Update: Recapping a busy February (2025)](https://www.anno-union.com/union-update-recapping-a-busy-february/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
+| 3 | [Anno Union, Union Update: Release Delay, Player Milestone and Free Weekend (2026)](https://www.anno-union.com/union-update-release-delay-player-milestone-and-free-weekend/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
+| 3 | [Anno Union, Union Update: Web update, island contest and more (2018)](https://www.anno-union.com/union-update-web-update-island-contest-and-more/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
+| 3 | [Anno Union, Vote: Community Expedition Event (2018)](https://www.anno-union.com/set-sail-for-the-expeditions/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
 | 3 | [App Store, Really Bad Chess+ (2021 to 2026)](https://apps.apple.com/us/app/really-bad-chess/id1551670264) | [examples/really-bad-chess](examples/really-bad-chess/README.md) | 2026-12-23 |
 | 3 | [Arnis 2.0.0, Cargo.toml (2024)](https://github.com/louis-e/arnis/blob/00ab57e1eaa9ca821911bfafe7e65538c31de6d5/Cargo.toml) | [examples/arnis](examples/arnis/README.md) | 2026-12-23 |
 | 3 | [Arnis, commit 1e88970 (tagged v1.0.0)](https://github.com/louis-e/arnis/commit/1e8897089d613f3c12c5f5220ad697afdee3df72) | [examples/arnis](examples/arnis/README.md) | 2026-12-23 |
@@ -10056,6 +10100,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Blaseball Wiki, Timeline](https://www.blaseball.wiki/w/Timeline) | [examples/blaseball](examples/blaseball/README.md) | 2026-12-23 |
 | 3 | [Blaseball Wiki, Wills](https://www.blaseball.wiki/w/Wills) | [examples/blaseball](examples/blaseball/README.md) | 2026-12-23 |
 | 3 | [Blaseball Wiki, Wyatt Masoning](https://www.blaseball.wiki/w/Wyatt_Masoning) | [examples/blaseball](examples/blaseball/README.md) | 2026-12-23 |
+| 3 | [Blast.tv, Anno 117's Best Seed (2025)](https://blast.tv/gaming/news/anno-117-best-seed) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
 | 3 | [Blender 2.80, bmo_symmetrize.c](https://github.com/blender/blender/blob/v2.80/source/blender/bmesh/operators/bmo_symmetrize.c) | [examples/spaceship-generator](examples/spaceship-generator/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
 | 3 | [Blender 2.80, bmo_utils.c](https://github.com/blender/blender/blob/v2.80/source/blender/bmesh/operators/bmo_utils.c) | [examples/spaceship-generator](examples/spaceship-generator/README.md) | 2026-12-23 |
 | 3 | [Blender 3.0, bmesh_opdefines.c](https://github.com/blender/blender/blob/v3.0.0/source/blender/bmesh/intern/bmesh_opdefines.c) | [examples/spaceship-generator](examples/spaceship-generator/README.md) | 2026-12-23 |
@@ -10533,6 +10578,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Players on what is procedural in Road 96 (Steam discussion, 2022)](https://steamcommunity.com/app/1466640/discussions/0/3410930328917323776) | [examples/road-96](examples/road-96/README.md) | 2026-12-24 |
 | 3 | [Pocket Gamer, Really Bad Chess is out now on Android (2017)](https://www.pocketgamer.com/really-bad-chess/zach-gages-really-bad-chess-is-out-now-on-android-published-by-noodlecake/) | [examples/really-bad-chess](examples/really-bad-chess/README.md) | 2026-12-23 |
 | 3 | [Polygon, Really Bad Chess, how to play (Puzzmo)](https://www.polygon.com/24126394/really-bad-chess-puzzmo/) | [examples/really-bad-chess](examples/really-bad-chess/README.md) | 2026-12-23 |
+| 3 | [Power Up Gaming, 5 Best Map Seeds in Anno 117: Pax Romana (2025)](https://powerupgaming.co.uk/2025/11/18/best-map-seeds-in-anno-117-pax-romana/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
 | 3 | [PQube, Spyder: Agent 8 is coming to PC and consoles! (4 June 2026)](https://pqube.co.uk/news/spyder-agent-8-is-coming-to-pc-and-consoles/) | [examples/spyder](examples/spyder/README.md) | 2026-12-23 |
 | 3 | [Procgen Benchmark, env_test.py (commit 37b521d)](https://github.com/openai/procgen/blob/37b521dbb530f0734fd82f72d921f5e0e715c0d1/procgen/env_test.py) | [examples/procgen-benchmark](examples/procgen-benchmark/README.md) | 2026-12-23 |
 | 3 | [Procgen Benchmark, LICENSE (commit 37b521d)](https://github.com/openai/procgen/blob/37b521dbb530f0734fd82f72d921f5e0e715c0d1/LICENSE) | [examples/procgen-benchmark](examples/procgen-benchmark/README.md) | 2026-12-23 |
@@ -10604,6 +10650,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Shadow not fighting back (Killer Instinct Forums, 2017)](https://forums.ultra-combo.com/t/shadow-not-fighting-back/18708) | [examples/killer-instinct](examples/killer-instinct/README.md) | 2026-12-23 |
 | 3 | [Shadows of Doubt Wiki, Newspaper](https://shadows-of-doubt.fandom.com/wiki/Newspaper) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 3 | [Shaun Prescott, Cube World video offers glimpse of how questing will work (PC Gamer, 2014)](https://www.pcgamer.com/cube-world-video-offers-glimpse-of-how-questing-will-work/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
+| 3 | [Shazoo, on Wuslwiz's study of map generation in Anno 117 (2025, in Russian)](https://shazoo.ru/2025/11/13/175498/igrok-anno-117-obnaruzil-sereznye-problemy-s-generaciei-kart-cto-vliiaet-na-reigrabelnost) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
 | 3 | [Short, Moon Hunters Launches on PS4 July 19, 2016 (PlayStation Blog, 2016)](https://blog.playstation.com/2016/05/27/moon-hunters-launches-on-ps4-july-12-2016/) | [examples/moon-hunters](examples/moon-hunters/README.md) | 2026-12-23 |
 | 3 | [Show HN: Linjat (22 January 2019)](https://news.ycombinator.com/item?id=18968378) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
 | 3 | [Sinha, Luna Abyss Review: Abyss Watcher (GamingBolt, 21 May 2026)](https://gamingbolt.com/luna-abyss-review-abyss-watcher) | [examples/luna-abyss](examples/luna-abyss/README.md) | 2026-12-23 |
@@ -10669,6 +10716,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Square Enix, Rise of the Tomb Raider: 20 Year Celebration press release (2016)](https://press.na.square-enix.com/Video-Game-and-Entertainment-Icon-Celebrates-Two-Decades-of-Adventures) | [examples/rise-of-the-tomb-raider](examples/rise-of-the-tomb-raider/README.md) | 2026-12-22 |
 | 3 | [Star of Providence Wiki, Team D-13](https://starofprovidence.wiki.gg/wiki/Team_D-13) | [examples/star-of-providence](examples/star-of-providence/README.md) | 2026-12-23 |
 | 3 | [Star of Providence Wiki, Unlockables](https://starofprovidence.wiki.gg/wiki/Unlockables) | [examples/star-of-providence](examples/star-of-providence/README.md) | 2026-12-23 |
+| 3 | [Steam forum, All map seeds look the same (2025)](https://steamcommunity.com/app/3274580/discussions/0/802331141613903410/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
+| 3 | [Steam forum, Always the same starting island? (2025)](https://steamcommunity.com/app/3274580/discussions/0/802331141614130977/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
+| 3 | [Steam forum, Anno1800, Map Types and Best Map Seeds (2019)](https://steamcommunity.com/app/916440/discussions/0/1678064284147598504/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
+| 3 | [Steam forum, Anyone found the best island seeds yet? (2019)](https://steamcommunity.com/app/916440/discussions/0/1642041106350394251/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
 | 3 | [Steam forum, Anything after hole 10,000? (Desert Golfing, 2018 to 2021)](https://steamcommunity.com/app/757040/discussions/0/1696043806557606087) | [examples/desert-golfing](examples/desert-golfing/README.md) | 2026-12-24 |
 | 3 | [Steam forum, bug report with seed 6FCB14A3 (August 2018)](https://steamcommunity.com/app/312200/discussions/0/1741090666216542670/) | [examples/chasm](examples/chasm/README.md) | 2026-12-23 |
 | 3 | [Steam forum, Build 42 seeds, Map Generation? (2025)](https://steamcommunity.com/app/108600/discussions/0/592888028697999558) | [examples/project-zomboid](examples/project-zomboid/README.md) | 2026-12-23 |
@@ -10680,6 +10731,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Steam forum, level 25 and nothing to work towards (Race The Sun, 2013 to 2014)](https://steamcommunity.com/app/253030/discussions/0/630800443189035095/) | [examples/race-the-sun](examples/race-the-sun/README.md) | 2026-12-24 |
 | 3 | [Steam forum, level 25 and nothing to work towards, page 2 (Race The Sun, 2014)](https://steamcommunity.com/app/253030/discussions/0/630800443189035095/?ctp=2) | [examples/race-the-sun](examples/race-the-sun/README.md) | 2026-12-24 |
 | 3 | [Steam forum, level 25 and nothing to work towards, page 3 (Race The Sun, 2014)](https://steamcommunity.com/app/253030/discussions/0/630800443189035095/?ctp=3) | [examples/race-the-sun](examples/race-the-sun/README.md) | 2026-12-24 |
+| 3 | [Steam forum, Starting islands always the same? (2025)](https://steamcommunity.com/app/3274580/discussions/0/802331141614037940/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
+| 3 | [Steam forum, Wait this game only has TWO maps? (2025)](https://steamcommunity.com/app/3274580/discussions/0/802331141614250807/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
 | 3 | [Steam forum, Where did the flow go? (Race The Sun, September 2014)](https://steamcommunity.com/app/253030/discussions/0/613936673569721558/) | [examples/race-the-sun](examples/race-the-sun/README.md) | 2026-12-24 |
 | 3 | [Steam forum, Why error calculating ranks (Race The Sun, 2015 to 2020)](https://steamcommunity.com/app/253030/discussions/0/535152276592998521/) | [examples/race-the-sun](examples/race-the-sun/README.md), [general/randomness](general/randomness.md) | 2026-12-24 |
 | 3 | [Steam forum, World Portal bug? (Race The Sun, June 2014)](https://steamcommunity.com/app/253030/discussions/0/522729901453735211/) | [examples/race-the-sun](examples/race-the-sun/README.md) | 2026-12-24 |

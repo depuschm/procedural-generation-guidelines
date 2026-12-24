@@ -312,6 +312,11 @@ flowchart LR
     g_mapgen2_html5["mapgen2 (HTML5)<br/>2017"]
     g_mapgen4["mapgen4<br/>2018"]
   end
+  subgraph f_anno ["Family of Anno 2070"]
+    g_anno_2070["Anno 2070<br/>2011"]
+    g_anno_2205["Anno 2205<br/>2015"]
+    g_anno["Anno 1800 and Anno 117<br/>2019"]
+  end
   subgraph f_game_o_matic ["Family of Game-O-Matic"]
     g_game_o_matic["Game-O-Matic<br/>2012"]
     g_the_game_o_mat["The Game-O-Mat<br/>2021"]
@@ -559,6 +564,7 @@ flowchart LR
   g_pixel_dungeon -->|fork| g_shattered_pixel_dungeon
   g_the_binding_of_isaac -->|remake| g_the_binding_of_isaac_rebirth
   g_ski_safari -->|influence| g_altos_adventure
+  g_anno_2070 -->|sequel| g_anno_2205
   g_audiosurf -->|sequel| g_audiosurf_2
   g_talk_of_the_town -->|based on| g_bad_news
   g_dungeonmaker -->|influence| g_cogmind
@@ -611,6 +617,7 @@ flowchart LR
   g_cube_world -->|influence| g_veloren
   g_boxoban -->|based on| g_gym_sokoban
   g_mapgen2 -->|successor| g_mapgen4
+  g_anno_2205 -->|sequel| g_anno
   g_horizon_zero_dawn -->|influence| g_astroneer
   g_dwarf_fortress -->|influence| g_barotrauma
   g_space_station_13 -->|influence| g_barotrauma
@@ -688,7 +695,7 @@ flowchart LR
   g_slay_the_spire -->|sequel| g_slay_the_spire_2
   g_road_96 -->|successor| g_tides_of_tomorrow
   classDef page stroke-width:3px
-  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_oolite,g_elite_dangerous,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_slay_the_spire_2,g_minecraft,g_deep_rock_galactic,g_left_4_dead,g_left_4_dead_2,g_warframe,g_ultima_online,g_star_wars_galaxies,g_path_of_exile,g_shadow_of_mordor,g_rogue_legacy,g_watch_dogs_legion,g_into_the_breach,g_darkest_dungeon,g_darkest_dungeon_2,g_wildermyth,g_luck_be_a_landlord,g_balatro,g_vampire_survivors,g_brotato,g_hades,g_risk_of_rain_2,g_openttd,g_cube_world,g_veloren,g_cataclysm_dda,g_civilization,g_freeciv,g_luanti,g_vintage_story,g_crafter,g_oasis,g_obsidian,g_shattered_pixel_dungeon,g_age_of_empires_ii,g_0_ad,g_openxcom,g_xcom_2,g_unciv,g_tales_of_maj_eyal,g_rift_wizard,g_star_control_ii,g_worm_run,g_pioneer,g_barotrauma,g_facade,g_versu,g_evolved_virtual_creatures,g_evolution,g_chasm,g_mini_metro,g_mini_motorways,g_space_station_14,g_freeorion,g_remnants_of_the_precursors,g_30xx,g_unexplored,g_obstacle_tower,g_unexplored_2,g_game_o_matic,g_king_of_dragon_pass,g_infinite_refraction,g_supreme_commander_2,g_fear,g_quake_iii_arena,g_horizon_zero_dawn,g_astroneer,g_ghost_of_tsushima,g_grow_home,g_black_and_white,g_microsoft_flight_simulator,g_rise_of_the_tomb_raider,g_killzone_2,g_halo_ce,g_halo_2,g_halo_3,g_battlefield_bad_company,g_battlefield_3,g_wavefunctioncollapse,g_bad_north,g_townscaper,g_tiny_glade,g_audiosurf,g_audiosurf_2,g_simcity,g_micropolis,g_the_sims,g_the_binding_of_isaac,g_star_of_providence,g_the_binding_of_isaac_rebirth,g_a_robot_named_fight,g_invisible_inc,g_ultima_ratio_regum,g_keeperrl,g_hyperrogue,g_megabonk,g_spore,g_the_sapling,g_noctis,g_mapgen1,g_mapgen2,g_azgaars_fantasy_map_generator,g_stargen,g_identicon,g_monsterid,g_wavatars,g_threes,g_canabalt,g_sure_footing,g_coinrun,g_procgen_benchmark,g_boxoban,g_infinite_mario_bros,g_mario_gpt,g_sandspiel,g_sandspiel_studio,g_openra,g_ghost_recon_wildlands,g_hammurabi,g_talk_of_the_town,g_bad_news,g_freecell,g_oot_randomizer,g_petz,g_gemini,g_germinate,g_talakat,g_baba_is_yall,g_the_witcher_3,g_assassins_creed_odyssey,g_creatures,g_traveller,g_spaceship_generator,g_musicvae,g_metadrive,g_the_swindle,g_humankind,g_pacific_drive,g_mother_machine,g_everspace,g_everspace_2,g_remnant_ii,g_eldritch,g_downwell,g_riders_republic,g_breath_of_the_wild,g_tears_of_the_kingdom,g_road_96,g_race_the_sun,g_fallen_london,g_altos_adventure,g_altos_odyssey,g_80_days,g_heavens_vault,g_arena,g_daggerfall,g_starfield page
+  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_oolite,g_elite_dangerous,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_slay_the_spire_2,g_minecraft,g_deep_rock_galactic,g_left_4_dead,g_left_4_dead_2,g_warframe,g_ultima_online,g_star_wars_galaxies,g_path_of_exile,g_shadow_of_mordor,g_rogue_legacy,g_watch_dogs_legion,g_into_the_breach,g_darkest_dungeon,g_darkest_dungeon_2,g_wildermyth,g_luck_be_a_landlord,g_balatro,g_vampire_survivors,g_brotato,g_hades,g_risk_of_rain_2,g_openttd,g_cube_world,g_veloren,g_cataclysm_dda,g_civilization,g_freeciv,g_luanti,g_vintage_story,g_crafter,g_oasis,g_obsidian,g_shattered_pixel_dungeon,g_age_of_empires_ii,g_0_ad,g_openxcom,g_xcom_2,g_unciv,g_tales_of_maj_eyal,g_rift_wizard,g_star_control_ii,g_worm_run,g_pioneer,g_barotrauma,g_facade,g_versu,g_evolved_virtual_creatures,g_evolution,g_chasm,g_mini_metro,g_mini_motorways,g_space_station_14,g_freeorion,g_remnants_of_the_precursors,g_30xx,g_unexplored,g_obstacle_tower,g_unexplored_2,g_game_o_matic,g_king_of_dragon_pass,g_infinite_refraction,g_supreme_commander_2,g_fear,g_quake_iii_arena,g_horizon_zero_dawn,g_astroneer,g_ghost_of_tsushima,g_grow_home,g_black_and_white,g_microsoft_flight_simulator,g_rise_of_the_tomb_raider,g_killzone_2,g_halo_ce,g_halo_2,g_halo_3,g_battlefield_bad_company,g_battlefield_3,g_wavefunctioncollapse,g_bad_north,g_townscaper,g_tiny_glade,g_audiosurf,g_audiosurf_2,g_simcity,g_micropolis,g_the_sims,g_the_binding_of_isaac,g_star_of_providence,g_the_binding_of_isaac_rebirth,g_a_robot_named_fight,g_invisible_inc,g_ultima_ratio_regum,g_keeperrl,g_hyperrogue,g_megabonk,g_spore,g_the_sapling,g_noctis,g_mapgen1,g_mapgen2,g_azgaars_fantasy_map_generator,g_stargen,g_identicon,g_monsterid,g_wavatars,g_threes,g_canabalt,g_sure_footing,g_coinrun,g_procgen_benchmark,g_boxoban,g_infinite_mario_bros,g_mario_gpt,g_sandspiel,g_sandspiel_studio,g_openra,g_ghost_recon_wildlands,g_hammurabi,g_talk_of_the_town,g_bad_news,g_freecell,g_oot_randomizer,g_petz,g_gemini,g_germinate,g_talakat,g_baba_is_yall,g_the_witcher_3,g_assassins_creed_odyssey,g_creatures,g_traveller,g_spaceship_generator,g_musicvae,g_metadrive,g_the_swindle,g_humankind,g_pacific_drive,g_mother_machine,g_everspace,g_everspace_2,g_remnant_ii,g_eldritch,g_downwell,g_riders_republic,g_breath_of_the_wild,g_tears_of_the_kingdom,g_road_96,g_race_the_sun,g_fallen_london,g_altos_adventure,g_altos_odyssey,g_80_days,g_heavens_vault,g_arena,g_daggerfall,g_starfield,g_anno page
 ```
 
 <!-- /lineage-tree -->
@@ -749,6 +756,7 @@ flowchart LR
 | Cataclysm | 3 | 2010 to 2020 | [Cataclysm](cataclysm-dda/README.md#family) |
 | Refraction | 3 | 2010 to 2015 | [Infinite Refraction](infinite-refraction/README.md#family) |
 | mapgen1 | 5 | 2010 to 2018 | [Realm of the Mad God](realm-of-the-mad-god/README.md#family) |
+| Anno 2070 | 3 | 2011 to 2019 | [Anno](anno/README.md#family) |
 | Game-O-Matic | 2 | 2012 to 2021 | [Game-O-Matic](game-o-matic/README.md#family) |
 | Ghost Recon: Future Soldier | 2 | 2012 to 2017 | [Ghost Recon Wildlands](ghost-recon-wildlands/README.md#family) |
 | Pixel Dungeon | 2 | 2012 to 2014 | [Shattered Pixel Dungeon](shattered-pixel-dungeon/README.md#family) |
