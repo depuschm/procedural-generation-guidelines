@@ -86,6 +86,14 @@ Then began the work on speed. Flight simulators of the time showed three or four
 
 Because the processor did nearly everything, the game is only as fast as the processor. The Commodore 64's runs at about 1 megahertz, so the mountains move more slowly there than on the Atari ([Fox, ANTIC 37](https://www.savetz.com/antic-interviews/transcripts/i037/i037-transcript.html)).
 
+The demo takes a paper boat past paper hills, with a clerk who can do 12,000 sums a second. Every hill is a line cut in the middle and pushed, again and again. How often may it be cut if six pictures a second are to be left? The ways to save work in the demo are common ones. No source says that the game used them.
+
+<div class="demo" data-demo="six-pictures-a-second" data-step="2" data-steps="1-5" markdown>
+
+[Interactive demo: Six pictures a second, steps 1 to 5](../../demos/six-pictures-a-second.html#step=2&steps=1-5)
+
+</div>
+
 ### A game built around its land
 
 In 1986 Fox said that the team "came up with the graphics idea first" and that "the game came out of the graphics routine" ([Zzap!64, February 1986](https://archive.org/stream/zzapp_64_issue_010_600dpi/Zzap640010Hi_djvu.txt)). What did the game then need from the land?
@@ -93,6 +101,14 @@ In 1986 Fox said that the team "came up with the graphics idea first" and that "
 - **Something for a pursuer to crash into.** At first the player had no weapon. The idea was to fly at a mountain, turn away at the last moment, and let the pursuer hit it ([Fox, SlashFilm](https://www.slashfilm.com/550105/video-game-jump-scare-george-lucas/)). George Lucas tried the game for 20 to 30 minutes and missed the fire button, and so it got one ([Fox, Electron Dance](https://www.electrondance.com/changing-lives-david-fox-part-1/), [Fox, Halcyon Days](https://dadgum.com/halcyon/BOOK/FOX.HTM)).
 - **Not much more than an obstacle.** That is Falstein's view. In this game "you don't really care about the fact that they're real landscapes", because the mountains are only in the way ([Zzap!64, February 1986](https://archive.org/stream/zzapp_64_issue_010_600dpi/Zzap640010Hi_djvu.txt)).
 - **A pause.** While the craft stands on the ground no new land is made, and the pilot comes running into view ([Fox, ANTIC 37](https://www.savetz.com/antic-interviews/transcripts/i037/i037-transcript.html)).
+
+What does the pause bring? In the demo a duck on the bank waves, first while the boat drifts, then while it is tied to a jetty. Of 100 other shores, 26 keep six pictures in every second if far hills get fewer cuts, and 91 if the boat also stops. The stop alone isn't enough on any of the 40 shores in the last step of the demo.
+
+<div class="demo" data-demo="six-pictures-a-second" data-step="7" data-steps="6-8" markdown>
+
+[Interactive demo: Six pictures a second, steps 6 to 8](../../demos/six-pictures-a-second.html#step=7&steps=6-8)
+
+</div>
 
 The feel of flying was tried out before the land could be drawn. Langston made a trial on a much larger computer that shows only lines. There the team tuned the flight and tested ideas while the drawing routines for the Atari were still being worked out ([Langston, 1985](https://www.langston.com/Papers/vidgam.pdf), [Fox, Electron Dance](https://www.electrondance.com/changing-lives-david-fox-part-1/)).
 

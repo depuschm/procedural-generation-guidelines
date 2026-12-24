@@ -260,6 +260,7 @@ Showing the rule and the odds ([`DESIGN-30`](#DESIGN-30)) isn't enough when a di
 | [Luck be a Landlord](../../examples/luck-be-a-landlord/README.md) | Two years of balance changes with their reasons, by one maker who collects no data; difficulty moved out of the base game into 20 floors (Developer, 2021 to 2025) | [Content Patch #5](https://steamcommunity.com/games/1404850/announcements/detail/3016823329564341799), [Olexa, interview, 2022](https://www.youtube.com/watch?v=W6UpGWUoufk) |
 | [Dicey Dungeons](../../examples/dicey-dungeons/README.md) | Makes many games from one set of cards by changing a rule per episode, and draws further rules during a run from lists that keep clashing pairs apart (Developer, 2019 and 2020) | [Cavanagh, Dicey Dungeons 0.17, 2019](https://diceydungeons.com/blog/2019/05/20/version-17.html) |
 | [Oath](../../examples/oath/README.md) (Leder Games, 2021), a board game | Each game sets the goal of the next, and with the expansion of 2026 players also change rules, which after three tries sit in the setup or on cards whose owners remind the table (Developer) | [Retrospective, 2026](https://www.youtube.com/watch?v=sOl2_EfLoWo) |
+| [Reigns](../../examples/reigns/README.md#four-values-that-keep-a-reign-short) (Nerial, 2016) | Four values that kill when empty and when full, and figures that left the screen late in development because testers stopped reading the text (Developer, 2017) | [Alliot, GDC 2017](https://www.youtube.com/watch?v=tDdtbh-oUTU) |
 
 ## Tutorials and further reading
 

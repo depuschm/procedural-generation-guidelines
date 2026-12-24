@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "reigns": "lucide/chess-king",
     "kenken": "lucide/table-cells-merge",
     "starflight": "lucide/save",
     "populous": "lucide/arrow-up-down",
