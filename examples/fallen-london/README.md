@@ -82,6 +82,14 @@ How little a new piece needs is shown by an accident. A player bought 500 weasel
 
 One more trick saves work. If a long story asks for ten points of some small thing, such as word from your contacts, then the scenes that give these points can serve the next story too. In the studio's words, you "de-couple the pacing content from the story content". Players see those small scenes very often, so they have to be good ([Pacing, 2012](https://www.failbettergames.com/news/narrative-snippets-pacing)).
 
+The demo plays five of these shapes in a post office run by snails, with one counter on the wall. Six small jobs raise it in every story, and only the way the counter is read makes the story. Scenes, numbers and counts are the demo's own.
+
+<div class="demo" data-demo="one-counter-five-stories" data-step="2" data-steps="1-6" markdown>
+
+[Interactive demo: One counter, five stories, steps 1 to 6](../../demos/one-counter-five-stories.html#step=2&steps=1-6)
+
+</div>
+
 The method has weak sides, and the studio names them. It "isn't good at having a series of things that need to happen in order, unless they're controlled by a single quality" ([Don't Poke That, 2011](https://www.failbettergames.com/news/dont-poke-that-narrative-engineering-principles-part-1)). Long dramatic scenes suffer from the short rhythm ([Diary 2, 2012](https://www.failbettergames.com/news/storynexus-developer-diary-2-fewer-spreadsheets-less-swearing)). Every step has to be booked by hand, as Short says. A small world is dull until it has many scenes, and in a very large one the list of open scenes gets too long ([Short, 2016](https://emshort.blog/2016/04/12/beyond-branching-quality-based-and-salience-based-narrative-structures/)).
 
 ### Few numbers, and one meaning for each
@@ -93,6 +101,14 @@ The method has weak sides, and the studio names them. It "isn't good at having a
 - **Two jobs, two numbers.** Until 2015 a single quality per group, such as Connected: Criminals, stood for the friendship and was also spent. Then the studio split it, one group after another. Favours are spent, and you can hold seven at most. Renown only grows ([Favours and Renown, 2015](https://www.failbettergames.com/news/favours-and-renown)). That the double use was the reason is this page's reading.
 
 Kennedy later doubted the first decision of all. Treating skills, money and chapters alike was deliberate in 2009, but in 2017 Kennedy thought that it "erases too many potentially useful distinctions" ([Kennedy, 2017](https://weatherfactory.biz/qbn-to-resource-narratives/)). And a game shouldn't have dozens of resources to manage, Kennedy said in 2016: "something that we're quite bad at actually" in Fallen London ([Kennedy, GDC 2016](https://www.youtube.com/watch?v=-FfITxaXeqM)).
+
+What goes wrong with too many numbers can be counted. In the demo's delivery three counters steer nine scenes, and 684 of 1,000 visitors who pick by chance get stuck. The number of counters isn't the real trouble, though. A scene does harm by what it doesn't ask for. A new counter for the order helps only if the old upper limits go. Then nobody gets stuck, and the order holds.
+
+<div class="demo" data-demo="one-counter-five-stories" data-step="7" data-steps="7-10" markdown>
+
+[Interactive demo: One counter, five stories, steps 7 to 10](../../demos/one-counter-five-stories.html#step=7&steps=7-10)
+
+</div>
 
 ### How to write a scene that may come at any time
 
