@@ -109,6 +109,14 @@ A program can also copy a player without learning anything. It writes down what 
 
 </div>
 
+**Acted out on a copy during play.** A character can also play its options through before it chooses. The enemies of [Dicey Dungeons](../../examples/dicey-dungeons/README.md#what-a-turn-is-worth) act out every order of their dice and cards on a copy of the fight, score each end and take the best way. If there are too many, they play a few hundred random turns instead ([Cavanagh, 2018](https://www.gamedeveloper.com/design/how-enemy-ai-works-in-dicey-dungeons), [`BHV-47`](#BHV-47)). The next demo compares seven such ways with the same budget. In its counts, looking only one move ahead already beats four fixed rules.
+
+<div class="demo" data-demo="the-cook-who-thinks-ahead" data-step="10" data-steps="3-10" markdown>
+
+[Interactive demo: The cook who thinks the evening through, steps 3 to 10](../../demos/the-cook-who-thinks-ahead.html#step=10&steps=3-10)
+
+</div>
+
 **Behaviour with limits for one scene.** Characters who follow their own wants don't know what a scene is for. In [Halo 2](../../examples/halo/README.md) a squad's orders name a style, a list of allowed and disallowed behaviours ([Isla, 2005](https://www.gamedeveloper.com/programming/gdc-2005-proceeding-handling-complexity-in-the-i-halo-2-i-ai)). In [Versu](../../examples/versu/README.md) a scene can say what is allowed to happen in it ([Short, 2017](https://emshort.blog/2017/05/18/mailbag-writing-for-versu/)). The demo plays one evening 1,000 times, first without such a list and then with one, and shows what a character does when the best choice is switched off.
 
 <div class="demo" data-demo="scenes-set-limits" data-step="4" data-steps="2-4" markdown>
