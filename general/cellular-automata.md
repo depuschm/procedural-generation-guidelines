@@ -61,6 +61,14 @@ In a grid that is changed in place, the order in which cells are visited is enou
 
 </div>
 
+If several threads change one grid, two of them may want the same empty cell. Then a grain is lost. A way out is to cut the grid into blocks of 2 × 2 cells, change each block by itself, and shift the blocks before the next pass. This is also how a graphics card can do it. How the blocks are shifted matters. With the usual two positions, a grain can topple to one side only, until that side is full. So a heap grows by turns, and grains stick to some slopes for ever. Devlin and Schuster use four positions ([2020](https://arxiv.org/abs/2008.06341)). The demo adds that their order counts, too: if the blocks stand at the same height for two passes in a row, everything falls at half the speed. Its feeder, its workers and all counts are the demo's own.
+
+<div class="demo" data-demo="four-seeds-to-a-tray" data-step="5" data-steps="2-10" markdown>
+
+[Interactive demo: Four seeds to a tray, steps 2 to 10](../demos/four-seeds-to-a-tray.html#step=5&steps=2-10)
+
+</div>
+
 HyperRogue runs one during play too, on the hyperbolic plane: the Living Cave starts with rock on 55% of its cells, and each turn a weighted majority rule reshapes the walls near the player ([HyperRogue v13.1p, landgen.cpp](https://github.com/zenorogue/hyperrogue/blob/v13.1p/landgen.cpp), [complex.cpp](https://github.com/zenorogue/hyperrogue/blob/v13.1p/complex.cpp)):
 
 <div class="demo" data-demo="hyperrogue-lands" data-step="8" data-steps="8-8" markdown>
@@ -121,7 +129,7 @@ A cell's next state depends on its neighbours, so a cellular automaton is not a 
 
 ### Chunked and infinite worlds
 
-- `5` `CA-13` **If many threads or the graphics card should move the grains of a falling-sand world, change the grid in separate blocks of 2 × 2 cells, and shift the blocks between passes.** No two blocks share a cell within a pass, so nothing has to be locked, and what leaves a block does so in a later pass. With the usual two positions the piles lean. Devlin and Schuster used four, and a chance for a grain on top of another to stay there. If it toppled half of the time or less, the sand looked like a thick liquid. Not every rule fits into four cells: Anderson had to change the one for electricity. For large chunks on a few threads, see [`CA-6`](#CA-6). ([Anderson, 2026](https://www.youtube.com/watch?v=5gcktCSwkS8), [Devlin and Schuster, 2020](https://arxiv.org/abs/2008.06341))
+- `5` `CA-13` **If many threads or the graphics card should move the grains of a falling-sand world, change the grid in separate blocks of 2 × 2 cells, and shift the blocks between passes.** No two blocks share a cell within a pass, so nothing has to be locked, and what leaves a block does so in a later pass. With the usual two positions every cell has only one way out, so one side of a pile builds up before the other, and grains stick to some slopes. Devlin and Schuster used four, and a chance for a grain on top of another to stay there. Let the blocks stand at another height in every pass, as the demo above shows, or grains fall at half the speed. If it toppled half of the time or less, the sand looked like a thick liquid. Not every rule fits into four cells: Anderson had to change the one for electricity. For large chunks on a few threads, see [`CA-6`](#CA-6). ([Anderson, 2026](https://www.youtube.com/watch?v=5gcktCSwkS8), [Devlin and Schuster, 2020](https://arxiv.org/abs/2008.06341))
 - `5` `CA-5` **To generate one chunk of a cellular automaton on its own, run it on the chunk plus a margin of n × M cells on every side, fill the first generation from each cell's world coordinates, and keep only the chunk.** An effect spreads at most M cells per generation, so the kept cells come out as they would on one infinite grid, in any order of generation ([`SEED-5`](randomness.md#SEED-5)); re-running generations over chunks that already exist, as Johnson et al. do, changes them. ([Wikipedia, Spaceship](https://en.wikipedia.org/wiki/Spaceship_%28cellular_automaton%29), [Johnson et al.](https://julian.togelius.com/Johnson2010Cellular.pdf))
 - `4` `CA-6` **When a simulation such as falling sand moves cells across chunk borders, limit how far one chunk's update may reach, and never update two chunks whose reach overlaps at the same time.** Noita updates its 64 × 64 chunks in four checkerboard passes and lets pixels move at most 32 pixels beyond their chunk, so its threads need no locks; [`DENS-3`](density-functions.md#DENS-3) sets the same kind of limit for decoration passes. ([80 Level, Noita](https://80.lv/articles/noita-a-game-based-on-falling-sand-simulation))
 
