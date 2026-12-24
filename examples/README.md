@@ -302,6 +302,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists, or 
 - [Façade](facade/README.md) (interactive drama, Windows 2005, Mac OS X 2006): typed text turned into about 30 discourse acts by tiers of rules, beats that reorder, interrupt and resume their short joint exchanges, global mix-ins that go a tier deeper each time a topic returns, and a drama manager that picks the next beat to fit a tension arc, from the developers' papers.
 - [Versu](versu/README.md) (interactive stories in text, iPad 2013 and 2014): social practices that offer actions to whoever fills their roles, characters that try each option, score the result by their wants and undo it, a conversation with a next speaker and a set of topics, reactions and broken norms as ordinary actions, opinions that spread by being told, and a story manager or written scenes that keep the plot on course, from the developers' paper, posts and slides.
 - [Voyageur](voyageur/README.md) (interactive fiction, role-playing, on its itch.io page): a galaxy for each game, and a paragraph for every planet from Improv, a grammar library that keeps the text consistent with a model of the planet.
+- [Road 96](road-96/README.md) (adventure, 2021): about 60 hand-written scenes in any order, with conditions, moods that may not come three times in a row, a new hero for every trip and a date that ends the game for everybody; and how two later games of the studio gave up parts of this.
 
 ### Tools and other media
 
