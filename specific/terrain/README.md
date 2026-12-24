@@ -90,6 +90,14 @@ Erosion can also go on during play. In [From Dust](../../examples/from-dust/READ
 
 The water level can move too, and show new land in steps ([`TERR-27`](#TERR-27)). [A demo of a bay at low tide](../../demos/the-last-low-tide.html#step=5) compares many small falls with a few large ones, and shows what is left at the end ([`TERR-42`](#TERR-42)).
 
+Players change the land as well. If they may level it, what is left of the differences that the generator made? The next demo compares six cures on 30 meadows of a camp site.
+
+<div class="demo" data-demo="room-for-one-more-tent" data-step="8" data-steps="5-8" markdown>
+
+[Interactive demo: Room for one more tent, steps 5 to 8](../../demos/room-for-one-more-tent.html#step=8&steps=5-8)
+
+</div>
+
 An erosion filter fakes the look instead: it adds branching gullies and ridges along the slope of any height function as a kind of noise, so every point is still computed on its own and chunks are trivial to generate, but no water is simulated, so a gully sometimes stops halfway down a slope ([Johansen, Fast and Gorgeous Erosion Filter](https://blog.runevision.com/2026/03/fast-and-gorgeous-erosion-filter.html)).
 
 <div class="demo" data-demo="erosion-filter" data-step="8" data-steps="6-12" markdown>
@@ -129,7 +137,6 @@ A map drawn by hand has such an edge too. The makers of [Project Zomboid](../../
 [Interactive demo: past the edge of the drawing, steps 2 to 5](../../demos/past-the-edge-of-the-drawing.html#step=3&steps=2-5)
 
 </div>
-
 
 ## Techniques
 
@@ -197,7 +204,7 @@ On a globe, the ranking of [`TERR-24`](#TERR-24) has to count equal areas. The d
 
 ### Handing over to the game
 
-- `5` `TERR-42` **If the map changes during play, judge every stage of it, above all the last.** In Endless Legend 2 the sea withdraws in steps, and Derek Paxton writes that everything was good at the beginning, but the last map was one open plain, "a bit boring" and without strategic interest. More and larger lakes, which stay when the sea has gone, are his answer. In PUBG the safe zone shrinks during a match, and since April 2018 it favours land over water more and more as the end of the match comes near. Players can wear a difference away, too. In Populous they level the ground to win, and one of them ended with "the entire world covered to a two layer depth". ([Paxton, November 2026](https://community.amplitude-studios.com/amplitude-studios/endless-legend-2/blogs/1118-state-of-the-game-november-2026), [PUBG, PC 1.0 Update 10](https://steamcommunity.com/games/578080/announcements/detail/1651007810318992139), [Populous, Usenet, 1990](https://groups.google.com/g/comp.sys.amiga.games/c/xpy6doa-vbs))
+- `5` `TERR-42` **If the map changes during play, judge every stage of it, above all the last.** In Endless Legend 2 the sea withdraws in steps, and Derek Paxton writes that everything was good at the beginning, but the last map was one open plain, "a bit boring" and without strategic interest. More and larger lakes, which stay when the sea has gone, are his answer. In PUBG the safe zone shrinks during a match, and since April 2018 it favours land over water more and more as the end of the match comes near. Players can wear a difference away, too. In Populous they level the ground to win, and one of them ended with "the entire world covered to a two layer depth". The reward may do this, not the digging itself. In the demo of the camp site above, 7 of 30 levelled meadows were still nearest to their own old land when larger tents always brought more, and 28 when the reward stopped growing at a tent of 4 × 4 squares. That cost 8 of 150 beds. ([Paxton, November 2026](https://community.amplitude-studios.com/amplitude-studios/endless-legend-2/blogs/1118-state-of-the-game-november-2026), [PUBG, PC 1.0 Update 10](https://steamcommunity.com/games/578080/announcements/detail/1651007810318992139), [Populous, Usenet, 1990](https://groups.google.com/g/comp.sys.amiga.games/c/xpy6doa-vbs))
 - `5` `TERR-35` **Give the number of deposits, their size and their richness a setting each, and check that turning one leaves the others alone.** In Factorio 0.16, more frequent enemy bases also became smaller; since 0.17 frequency changes the number and size the size, as already done for resources. In The Riftbreaker a setting for the amount of resources also made the deposits larger, until they covered the map and left no room to build. How evenly the deposits are spread can be one more setting: Humankind first let players set the amount of luxury goods, and then also whether they are spread or clustered. ([Factorio, FFF #282](https://factorio.com/blog/post/fff-282), [FFF #258](https://factorio.com/blog/post/fff-258), [EXOR Studios, July 2025](https://steamcommunity.com/games/780310/announcements/detail/530979020978782543), [Humankind, October 2021](https://community.amplitude-studios.com/amplitude-studios/humankind/blogs/786-october-update-content-overview), [Humankind, May 2022](https://community.amplitude-studios.com/amplitude-studios/humankind/blogs/816-quality-of-life-improvements-part-2))
 - `5` `TERR-33` **Build a hand-made structure from the material of the place where it stands, by exchanging its blocks when you place it.** One set of buildings then fits every region: Vintage Story's ruins "adapt to the local rock strata". In Luanti each biome names the blocks that dungeons are made of, and a call that places a schematic takes a list of replacements. ([Vintage Story, v1.18.0](https://www.vintagestory.at/blog.html/news/v1180-lore-update-the-resonance-archives-stable-release-r352/), [Luanti, lua_api.md](https://github.com/luanti-org/luanti/blob/5.18.1/doc/lua_api.md))
 - `5` `TERR-12` **Hand the game the intermediate fields, such as elevation and moisture, not only the finished map.** The game can then derive its own layers from them: Realm of the Mad God's developers took mapgen2's elevation and moisture as arrays and generated their own biomes, monster zones and vegetation. ([Amit Patel, Polygon map generation FAQ](https://simblob.blogspot.com/2012/02/polygon-map-generation-faq.html))
