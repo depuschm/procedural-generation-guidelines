@@ -77,6 +77,14 @@ Cash had firm ideas about goals. None should be "negative", as in games that ask
 
 So the makers used three ways: more of the missing pieces, smaller goals, and a tool for the player. No source says whether the game looks at the open goals when it builds the slope. The player of April 2018 asks for exactly that. [Dorfromantik](../dorfromantik/README.md) goes the other way round. There the pieces stay blind, and each goal is sized by what already lies on the table.
 
+How long is such a wait? The demo rolls a tea trolley down a garden path whose pieces are drawn without a look at anybody's wishes. A wish for one rare piece comes true after about 17 pieces. A wish for two of them in a row takes twenty times as long, although each piece alone is hardly rarer than the other. All pieces and numbers are the demo's own.
+
+<div class="demo" data-demo="the-wish-that-waits-for-its-hill" data-step="3" data-steps="1-6" markdown>
+
+[Interactive demo: The wish that waits for its hill, steps 1 to 6](../../demos/the-wish-that-waits-for-its-hill.html#step=3&steps=1-6)
+
+</div>
+
 ## What three kinds of desert cost
 
 "The number of game assets has more than tripled", says Nesbitt of Odyssey. In generated games "that can translate very quickly into chaos, so we've spent a huge part of the development process trying to tame that chaos, while still allowing things to interact in interesting ways" ([Pocket Gamer, 2018](https://www.pocketgamer.com/altos-odyssey/interview-a-closer-look-at-team-altos-stunning-sequel-altos-odyssey/)). The first game was no sure help. Much of it had come about as the answer to a single problem, and nobody knew whether those rules would fit other things. Nesbitt's example is the look of the game ([same interview](https://www.pocketgamer.com/altos-odyssey/interview-a-closer-look-at-team-altos-stunning-sequel-altos-odyssey/)). A report after a talk with the team names the redesign of Adventure's systems among the reasons why Odyssey came about half a year late ([PocketGamer.biz, 2018](https://www.pocketgamer.biz/indie-spotlight-altos-odyssey/)). What was redesigned, it doesn't say.
