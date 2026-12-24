@@ -48,7 +48,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3472 sources.
+3478 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -597,6 +597,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [FMOD Studio documentation 2.03, Instrument reference](https://www.fmod.com/docs/2.03/studio/instrument-reference.html) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-15 |
 | 7 | [FMOD Studio documentation 2.03, Parameters reference](https://www.fmod.com/docs/2.03/studio/parameters-reference.html) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-22 |
 | 7 | [Forbus and Wright, Some notes on programming objects in The Sims (2001)](https://qrg.northwestern.edu/papers/Files/Programming_Objects_in_The_Sims.pdf) | [examples/the-sims](examples/the-sims/README.md), [general/simulation](general/simulation.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-22 |
+| 7 | [Fournier, The Ultimate Captive Guide: MapGen, Floor Creation](https://captive.atari.org/Technical/MapGen/FloorCreation.php) | [examples/captive](examples/captive/README.md), [general/agents](general/agents.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-24 |
+| 7 | [Fournier, The Ultimate Captive Guide: MapGen, The Puzzles](https://captive.atari.org/Technical/MapGen/Puzzles.php) | [examples/captive](examples/captive/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-24 |
 | 7 | [Francis, Generating boring levels for fresh experiences in Heat Signature (Roguelike Celebration 2023, video)](https://www.youtube.com/watch?v=3vSCncV5hkI) | [examples/heat-signature](examples/heat-signature/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-23 |
 | 7 | [Francis, Generating Locks And Keys In Heat Signature's Ships (2015)](https://www.pentadact.com/2015-11-28-generating-locks-and-keys-in-heat-signatures-ships/) | [examples/heat-signature](examples/heat-signature/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-23 |
 | 7 | [Francis, Laying Out Heat Signature's Ships: Snakey Vs Branchy (2015)](https://www.pentadact.com/2015-11-26-laying-out-heat-signatures-ships-snakey-vs-branchy/) | [examples/heat-signature](examples/heat-signature/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-23 |
@@ -1618,6 +1620,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Buried Giant Studios, Oath: New Foundations Kickstarter Retrospective (2026, video)](https://www.youtube.com/watch?v=sOl2_EfLoWo) | [examples/oath](examples/oath/README.md), [specific/game-design](specific/game-design/README.md) | 2026-12-24 |
 | 6 | [Burrows, Run StarGen](https://fast-times.eldacur.com/StarGen/RunStarGen.html) | [examples/stargen](examples/stargen/README.md) | 2026-12-23 |
 | 6 | [Butcher and Griesemer, The Illusion of Intelligence: The Integration of AI and Level Design in Halo (GDC 2002, slides)](https://halo.bungie.org/misc/gdc.2002.haloai/talk.html) | [examples/halo](examples/halo/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-22 |
+| 6 | [Byron, Work in Progress: Captive 2 (The One 54, March 1993, Internet Archive text)](https://archive.org/stream/TheOne19Apr90/TheOne/TheOne54-Mar93_djvu.txt) | [examples/captive](examples/captive/README.md), [general/taxonomy](general/taxonomy.md), [specific/cities](specific/cities/README.md) | 2026-12-24 |
 | 6 | [Cameron Browne, Modern Techniques for Ancient Games (IEEE CIG 2018)](https://arxiv.org/abs/2101.10066) | [examples/ludii-reconstructions](examples/ludii-reconstructions/README.md) | 2026-12-15 |
 | 6 | [Cameron, Planetary Rings in Space Nerds In Space (slides)](https://smcameron.github.io/space-nerds-in-space/planetary-rings/example/slideshow.html) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md), [specific/textures](specific/textures/README.md) | 2026-12-06 |
 | 6 | [Canabalt HaxeFlixel port, Player.hx](https://raw.githubusercontent.com/ninjamuffin99/canabalt-hf/a1f44cc39275474b644cea63b30a553c71f235fc/source/Player.hx) | [examples/canabalt](examples/canabalt/README.md) | 2026-12-06 |
@@ -2009,6 +2012,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Forgotten Empires, RMS Features (Age of Empires II: Definitive Edition)](https://www.forgottenempires.net/age-of-empires-ii-definitive-edition/rms-features) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 6 | [ForgottenArbiter, Correlated Randomness in Slay the Spire (2020)](https://forgottenarbiter.github.io/Correlated-Randomness/) | [examples/slay-the-spire-2](examples/slay-the-spire-2/README.md), [examples/slay-the-spire](examples/slay-the-spire/README.md), [general/randomness](general/randomness.md) | 2026-11-29 |
 | 6 | [Four Quarters, Postmortem: Loop Hero (Game Developer, 26 August 2021)](https://www.gamedeveloper.com/design/postmortem-loop-hero) | [examples/loop-hero](examples/loop-hero/README.md) | 2026-12-23 |
+| 6 | [Fournier, The Ultimate Captive Guide: Bugs](https://captive.atari.org/Miscellaneous/Bugs/Bugs.php) | [examples/captive](examples/captive/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-24 |
+| 6 | [Fournier, The Ultimate Captive Guide: MapGen, Introduction](https://captive.atari.org/Technical/MapGen/Introduction.php) | [examples/captive](examples/captive/README.md), [general/randomness](general/randomness.md) | 2026-12-24 |
 | 6 | [Francis with Adams, Design lessons from the procedural puzzle pieces of Remnant II (Game Developer, 2023)](https://www.gamedeveloper.com/design/design-lessons-from-the-procedural-puzzle-pieces-of-remnant-ii) | [examples/remnant-ii](examples/remnant-ii/README.md), [general/randomness](general/randomness.md), [general/taxonomy](general/taxonomy.md), [specific/dungeons](specific/dungeons/README.md), [specific/quests](specific/quests/README.md) | 2026-12-23 |
 | 6 | [Francis with Pearl, GDC plays Remnant: From the Ashes with design director John Pearl (GDC, September 2019, video)](https://www.youtube.com/watch?v=7liVo_cb2s0) | [examples/remnant-ii](examples/remnant-ii/README.md), [general/taxonomy](general/taxonomy.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-23 |
 | 6 | [Francis, Dealing with Scope Change in Heat Signature and Gunpoint (GDC 2018, video)](https://www.youtube.com/watch?v=r4-O_7wSyAQ) | [examples/heat-signature](examples/heat-signature/README.md), [specific/items](specific/items/README.md) | 2026-12-23 |
@@ -3027,6 +3032,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Schottstaedt, Automatic Species Counterpoint (CCRMA report STAN-M-19, 1984)](https://ccrma.stanford.edu/files/papers/stanm19.pdf) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-22 |
 | 6 | [Schreier, The Story Behind Mass Effect: Andromeda's Troubled Five-Year Development (Kotaku, 2017)](https://kotaku.com/the-story-behind-mass-effect-andromedas-troubled-five-1795886428) | [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
 | 6 | [Schrum et al., Text-to-Level Diffusion Models With Various Text Encoders for Super Mario Bros (2025)](https://arxiv.org/abs/2507.00184) | [examples/mario-gpt](examples/mario-gpt/README.md), [general/machine-learning](general/machine-learning.md) | 2026-12-23 |
+| 6 | [Scotford, Capturing the Imagination: Tony Crowther on Captive (The One 25, October 1990, Internet Archive text)](https://archive.org/stream/TheOne19Apr90/TheOne/TheOne25-Oct90_djvu.txt) | [examples/captive](examples/captive/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-24 |
 | 6 | [Scott Turner, Lord of the Rings Map Style](https://heredragonsabound.blogspot.com/2018/10/lord-of-rings-map-style.html) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [Screen Rant, interview with Dracott and Rosen on Pacific Drive (14 February 2023)](https://screenrant.com/alexander-dracott-seth-rosen-interview-pacific-drive/) | [examples/downwell](examples/downwell/README.md), [examples/eldritch](examples/eldritch/README.md), [examples/everspace](examples/everspace/README.md), [examples/luck-be-a-landlord](examples/luck-be-a-landlord/README.md), [examples/mother-machine](examples/mother-machine/README.md), [examples/pacific-drive](examples/pacific-drive/README.md), [examples/slay-the-spire-2](examples/slay-the-spire-2/README.md), [examples/spelunky](examples/spelunky/README.md) | 2026-12-23 |
 | 6 | [Screeps backend 3.3.3, lib/cronjobs.js](https://github.com/screeps/backend-local/blob/723767a450f245e67f2ebff39fe4d98a6ff8fbc9/lib/cronjobs.js) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
@@ -3527,7 +3533,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-7722 sources.
+7760 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -3953,6 +3959,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Canabalt iOS source code, FlxU.m](https://raw.githubusercontent.com/ericjohnson/canabalt-ios/ef43b7d522d744a19bf687bb0575e18fbf3d8e96/flixel-ios/src/Flixel/FlxU.m) | [examples/canabalt](examples/canabalt/README.md) | 2026-12-06 |
 | 5 | [Canabalt iOS source code, PlayState.m](https://raw.githubusercontent.com/ericjohnson/canabalt-ios/ef43b7d522d744a19bf687bb0575e18fbf3d8e96/src/PlayState.m) | [examples/canabalt](examples/canabalt/README.md) | 2026-12-06 |
 | 5 | [CanCan, a solver and generator of KenKen puzzles](https://wpm.github.io/CanCan/) | [examples/kenken](examples/kenken/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-24 |
+| 5 | [Captive 3000 on Steam (Twin-FX)](https://store.steampowered.com/app/4982850/Captive_3000/) | [examples/captive](examples/captive/README.md) | 2026-12-24 |
 | 5 | [Cardamone, Loiacono and Lanzi, Interactive Evolution for the Procedural Generation of Tracks (GECCO 2011)](https://groups.csail.mit.edu/EVO-DesignOpt/gecco2011Proceedings/proceedings/p395.pdf) | [examples/dirt-4](examples/dirt-4/README.md), [examples/riders-republic](examples/riders-republic/README.md), [specific/cities](specific/cities/README.md) | 2026-12-23 |
 | 5 | [Carnevale, Rogue Creator Says We Need A Better Word For Permadeath (Kotaku, 2016)](https://kotaku.com/rogue-creator-says-we-need-a-better-word-for-permadeath-1786822855) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 5 | [Carney, Some Quite Fantastic Shapes: Procedural Narrative & Terry Riley's In C (Roguelike Celebration 2026, video)](https://www.youtube.com/watch?v=SU-VcmsOvZo) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-24 |
@@ -4530,6 +4537,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [ForgottenArbiter, Is Every Game of Slay the Spire Winnable? (2020)](https://forgottenarbiter.github.io/Is-Every-Seed-Winnable/) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 5 | [ForgottenArbiter, SeedSearch (Slay the Spire seed-search mod)](https://github.com/ForgottenArbiter/SeedSearch) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 5 | [Former BioWare lead Mark Darrah on Mass Effect Andromeda (GamesRadar+, 2026)](https://www.gamesradar.com/games/mass-effect/former-bioware-lead-says-mass-effect-andromeda-devs-chased-starfield-style-procedural-planet-generation-for-way-too-long/) | [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
+| 5 | [Fournier, The Ultimate Captive Guide: FAQ](https://captive.atari.org/Miscellaneous/FAQ/FAQ.php) | [examples/captive](examples/captive/README.md), [general/randomness](general/randomness.md) | 2026-12-24 |
+| 5 | [Fournier, The Ultimate Captive Guide: MapGen, Encounters](https://captive.atari.org/Technical/MapGen/Encounters.php) | [examples/captive](examples/captive/README.md) | 2026-12-24 |
+| 5 | [Fournier, The Ultimate Captive Guide: MapGen, Floor Layout](https://captive.atari.org/Technical/MapGen/FloorSections.php) | [examples/captive](examples/captive/README.md) | 2026-12-24 |
+| 5 | [Fournier, The Ultimate Captive Guide: MapGen, The Root Path](https://captive.atari.org/Technical/MapGen/RootPath.php) | [examples/captive](examples/captive/README.md) | 2026-12-24 |
 | 5 | [Fox, INSERT COIN: Lucasfilm Games, the Early Years (2021, video)](https://www.youtube.com/watch?v=xA2trdZzuy4) | [examples/rescue-on-fractalus](examples/rescue-on-fractalus/README.md) | 2026-12-24 |
 | 5 | [Francis, Combat, co-op, and proc gen: Inside the design of Remnant: From the Ashes (Game Developer, 2019)](https://www.gamedeveloper.com/design/combat-co-op-and-proc-gen-inside-the-design-of-i-remnant-from-the-ashes-i-) | [examples/remnant-ii](examples/remnant-ii/README.md) | 2026-12-23 |
 | 5 | [Francis, Heat Signature dev log: Ship Shapes and What Now (2016, video)](https://www.youtube.com/watch?v=_cV8ha2ys_U) | [examples/heat-signature](examples/heat-signature/README.md) | 2026-12-23 |
@@ -6446,6 +6457,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [The Batch, AI Creates an Interactive Minecraft-Like World in Real Time (November 2024)](https://www.deeplearning.ai/the-batch/ai-creates-an-interactive-minecraft-like-world-in-real-time) | [examples/oasis](examples/oasis/README.md), [general/machine-learning](general/machine-learning.md) | 2026-12-22 |
 | 5 | [The Coding Train, Coding Challenge 11: 3D Terrain Generation with Perlin Noise](https://thecodingtrain.com/challenges/11-3d-terrain-generation-with-perlin-noise) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 5 | [The CRPG Addict, Arena: Unreal City (2026)](https://crpgaddict.blogspot.com/2026/04/arena-unreal-city.html) | [examples/daggerfall](examples/daggerfall/README.md) | 2026-12-24 |
+| 5 | [The CRPG Addict, BRIEF: Liberation: Captive II (2021)](https://crpgaddict.blogspot.com/2021/08/brief-liberation-captive-ii-1993.html) | [examples/captive](examples/captive/README.md) | 2026-12-24 |
+| 5 | [The CRPG Addict, Captive: A Long Stretch (2014)](https://crpgaddict.blogspot.com/2014/08/captive-long-stretch.html) | [examples/captive](examples/captive/README.md) | 2026-12-24 |
+| 5 | [The CRPG Addict, Captive: Final Rating (2014)](https://crpgaddict.blogspot.com/2014/09/captive-final-rating.html) | [examples/captive](examples/captive/README.md) | 2026-12-24 |
 | 5 | [The Fun Pimps, 2.5 Survival Revival Update (December 2025)](https://7daystodie.com/2-5-survival-revival-update/) | [examples/7-days-to-die](examples/7-days-to-die/README.md) | 2026-12-23 |
 | 5 | [The Fun Pimps, A17 Early Streaming & Release Notes (November 2018)](https://7daystodie.com/a17-early-streaming-release-notes/) | [examples/7-days-to-die](examples/7-days-to-die/README.md) | 2026-12-23 |
 | 5 | [The Fun Pimps, A19 Official Release Notes (2020)](https://7daystodie.com/a19-official-release-notes/) | [examples/7-days-to-die](examples/7-days-to-die/README.md) | 2026-12-23 |
@@ -7227,6 +7241,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Astle, Wobbledogs Update V1.02.00 (Steam, 24 August 2022)](https://steamcommunity.com/games/1424330/announcements/detail/3335498663115845747) | [examples/wobbledogs](examples/wobbledogs/README.md) | 2026-12-23 |
 | 4 | [AtariProtos, Pitfall!](https://www.atariprotos.com/2600/software/pitfall/pitfall.htm) | [examples/pitfall](examples/pitfall/README.md) | 2026-12-24 |
 | 4 | [AtariProtos, River Raid](https://www.atariprotos.com/2600/software/riverraid/riverraid.htm) | [examples/pitfall](examples/pitfall/README.md) | 2026-12-24 |
+| 4 | [Atkinson, Captive review (Amiga Games Database)](http://agdb.abime.net/DBA1/Capt.html) | [examples/captive](examples/captive/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-24 |
 | 4 | [Attendee's notes, GDC 2017 Part II: Main Conference Notes (blog)](https://blather-rinse-repeat.blogspot.com/2018/11/gdc-2017-part-ii-main-conference-notes.html) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-11-28 |
 | 4 | [Atwood, Identicons for .NET](https://blog.codinghorror.com/identicons-for-net/) | [examples/identicons](examples/identicons/README.md) | 2026-12-23 |
 | 4 | [Audiosurf 2, Audioshmup and Basspusher (2022)](https://steamcommunity.com/games/235800/announcements/detail/3106925761782582717) | [examples/audiosurf](examples/audiosurf/README.md) | 2026-12-23 |
@@ -7632,6 +7647,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Crittenden and others, Populous Worlds (comp.sys.amiga.games, 1990)](https://groups.google.com/g/comp.sys.amiga.games/c/xpy6doa-vbs) | [examples/populous](examples/populous/README.md), [general/randomness](general/randomness.md), [specific/terrain](specific/terrain/README.md) | 2026-12-24 |
 | 4 | [Crochart, Road 96 : on en sait plus sur le jeu de road trip procédural (Clubic, 2020, in French)](https://www.clubic.com/mag/jeux-video/actualite-25905-road-96-on-en-sait-plus-sur-le-jeu-de-road-trip-procedural-developpe-a-montpellier.html) | [examples/road-96](examples/road-96/README.md) | 2026-12-24 |
 | 4 | [Cross, Replaying value: A unity of mechanics and theme in Moon Hunters (2016)](https://www.gamedeveloper.com/design/replaying-value-a-unity-of-mechanics-and-theme-in-i-moon-hunters-i-) | [examples/moon-hunters](examples/moon-hunters/README.md) | 2026-12-23 |
+| 4 | [Crowther, Dungeon Master, third review (Amiga Games Database)](http://agdb.abime.net/DBA1/DungM3.html) | [examples/captive](examples/captive/README.md) | 2026-12-24 |
 | 4 | [Cruz, Why Maddy Thorson Could Never Make a Sequel to TowerFall (Rolling Stone, 13 March 2024)](https://www.rollingstone.com/culture/rs-gaming/maddy-thorson-towerfall-celeste-trans-stories-1234985446/) | [examples/towerfall](examples/towerfall/README.md) | 2026-12-22 |
 | 4 | [CTWC, Official Rules (2026)](https://thectwc.com/rules/) | [examples/tetris](examples/tetris/README.md), [general/randomness](general/randomness.md) | 2026-12-23 |
 | 4 | [Cube World Wiki, Artifacts](https://cubeworld.fandom.com/wiki/Artifacts) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
@@ -7979,6 +7995,23 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Four Quarters, Loop Hero Hotfixes 009-012 (Steam, 12 March 2021)](https://steamcommunity.com/games/1282730/announcements/detail/3013443727731618023) | [examples/loop-hero](examples/loop-hero/README.md) | 2026-12-23 |
 | 4 | [Four Quarters, Loop Hero Serves Up New Tiles & Enemies in v1.1 Update (Steam, 15 June 2021)](https://steamcommunity.com/games/1282730/announcements/detail/2979675609111741493) | [examples/loop-hero](examples/loop-hero/README.md) | 2026-12-23 |
 | 4 | [Four Quarters, Loop Hero v 1.008 (Steam, 7 March 2021)](https://steamcommunity.com/games/1282730/announcements/detail/3012317192178893313) | [examples/loop-hero](examples/loop-hero/README.md) | 2026-12-23 |
+| 4 | [Fournier, The Ultimate Captive Guide: About Antony Crowther](https://captive.atari.org/Main/AboutACrowther/About.php) | [examples/captive](examples/captive/README.md) | 2026-12-24 |
+| 4 | [Fournier, The Ultimate Captive Guide: MapGen, "No Touch" Zones](https://captive.atari.org/Technical/MapGen/NoTouch.php) | [examples/captive](examples/captive/README.md) | 2026-12-24 |
+| 4 | [Fournier, The Ultimate Captive Guide: MapGen, Doors](https://captive.atari.org/Technical/MapGen/Doors.php) | [examples/captive](examples/captive/README.md) | 2026-12-24 |
+| 4 | [Fournier, The Ultimate Captive Guide: MapGen, Fake Walls and Spinners](https://captive.atari.org/Technical/MapGen/FakeWallsSpinners.php) | [examples/captive](examples/captive/README.md) | 2026-12-24 |
+| 4 | [Fournier, The Ultimate Captive Guide: MapGen, Filling Solo Holes](https://captive.atari.org/Technical/MapGen/SoloHoles.php) | [examples/captive](examples/captive/README.md) | 2026-12-24 |
+| 4 | [Fournier, The Ultimate Captive Guide: MapGen, Filling the Map](https://captive.atari.org/Technical/MapGen/FillingMap.php) | [examples/captive](examples/captive/README.md) | 2026-12-24 |
+| 4 | [Fournier, The Ultimate Captive Guide: MapGen, Fire](https://captive.atari.org/Technical/MapGen/CreatingFire.php) | [examples/captive](examples/captive/README.md) | 2026-12-24 |
+| 4 | [Fournier, The Ultimate Captive Guide: MapGen, Grate Traps](https://captive.atari.org/Technical/MapGen/GrateTraps.php) | [examples/captive](examples/captive/README.md) | 2026-12-24 |
+| 4 | [Fournier, The Ultimate Captive Guide: MapGen, Holes](https://captive.atari.org/Technical/MapGen/Holes.php) | [examples/captive](examples/captive/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-24 |
+| 4 | [Fournier, The Ultimate Captive Guide: MapGen, Locking Trill](https://captive.atari.org/Technical/MapGen/LockingTrill.php) | [examples/captive](examples/captive/README.md) | 2026-12-24 |
+| 4 | [Fournier, The Ultimate Captive Guide: MapGen, Player Starting Position](https://captive.atari.org/Technical/MapGen/PlayerStart.php) | [examples/captive](examples/captive/README.md) | 2026-12-24 |
+| 4 | [Fournier, The Ultimate Captive Guide: MapGen, Pushable Walls](https://captive.atari.org/Technical/MapGen/PushableWalls.php) | [examples/captive](examples/captive/README.md) | 2026-12-24 |
+| 4 | [Fournier, The Ultimate Captive Guide: MapGen, Raiser Walls](https://captive.atari.org/Technical/MapGen/RaiserWalls.php) | [examples/captive](examples/captive/README.md) | 2026-12-24 |
+| 4 | [Fournier, The Ultimate Captive Guide: MapGen, Shops and Computers](https://captive.atari.org/Technical/MapGen/ShopsAndComputers.php) | [examples/captive](examples/captive/README.md) | 2026-12-24 |
+| 4 | [Fournier, The Ultimate Captive Guide: MapGen, The Elevators](https://captive.atari.org/Technical/MapGen/Elevators.php) | [examples/captive](examples/captive/README.md) | 2026-12-24 |
+| 4 | [Fournier, The Ultimate Captive Guide: MapGen, The Generators](https://captive.atari.org/Technical/MapGen/PlacingGenerators.php) | [examples/captive](examples/captive/README.md) | 2026-12-24 |
+| 4 | [Fournier, The Ultimate Captive Guide: MapGen, Wall Holes](https://captive.atari.org/Technical/MapGen/WallHoles.php) | [examples/captive](examples/captive/README.md) | 2026-12-24 |
 | 4 | [Fox, Facing Our Failures (GDC 2024, GDC Vault)](https://gdcvault.com/play/1034303/Facing-Our-Failures-Creating-3D) | [examples/darkest-dungeon-ii](examples/darkest-dungeon-ii/README.md) | 2026-12-23 |
 | 4 | [Fox, Rescue on Fractalus! (Electric Eggplant project page)](https://www.electriceggplant.com/rescue.html) | [examples/rescue-on-fractalus](examples/rescue-on-fractalus/README.md) | 2026-12-24 |
 | 4 | [Foxall, report on Snake Pass's developer diary (PCGamesN, 19 March 2017)](https://www.pcgamesn.com/snake-pass/snake-pass-noodle-physics-movement) | [examples/spyder](examples/spyder/README.md) | 2026-12-23 |
@@ -8827,6 +8860,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Mission](https://wildermyth.com/wiki/Mission) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 4 | [Mitchell, Interview With Gamebook Developer inkle on 80 Days (Grab It, 2014)](https://grabitmagazine.com/blog/post/interview-with-gamebook-developer-inkle-on-80-days/) | [examples/80-days](examples/80-days/README.md) | 2026-12-24 |
 | 4 | [Mogensen, Planet Map Generator (online tool)](https://topps.diku.dk/torbenm/maps.msp) | [examples/remnants-of-the-precursors](examples/remnants-of-the-precursors/README.md) | 2026-12-23 |
+| 4 | [Mogged, Review: Liberation CD-32 (comp.sys.amiga.reviews, 1994)](https://ftp.fau.de/mirrors/aminet/docs/rview/Liberation.txt) | [examples/captive](examples/captive/README.md) | 2026-12-24 |
 | 4 | [Mohawk Games, Old World Update #102 (21 December 2022)](https://mohawkgames.com/2022/12/21/old-world-update-102/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
 | 4 | [Mohawk Games, Old World Update #107 (29 March 2023)](https://mohawkgames.com/2023/03/29/old-world-update-107/) | [examples/old-world](examples/old-world/README.md), [general/randomness](general/randomness.md) | 2026-12-23 |
 | 4 | [Mohawk Games, Old World Update #119 (31 January 2024)](https://mohawkgames.com/2024/01/31/old-world-update-119/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
@@ -9657,6 +9691,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Suspicious Developments, New Patch: Version 2017.10.03.2 (Steam, 2017)](https://steamcommunity.com/games/268130/announcements/detail/1497868751895917773) | [examples/heat-signature](examples/heat-signature/README.md) | 2026-12-23 |
 | 4 | [Suspicious Developments, Space Winter is back, there's a patch, and a sale! (Steam, December 2018)](https://steamcommunity.com/games/268130/announcements/detail/1717459369234688727) | [examples/heat-signature](examples/heat-signature/README.md) | 2026-12-23 |
 | 4 | [Suspicious Developments, The Space Birthday Update is out! (Steam, 2018)](https://steamcommunity.com/games/268130/announcements/detail/1708444560034627567) | [examples/heat-signature](examples/heat-signature/README.md) | 2026-12-23 |
+| 4 | [SynTax 22, Ramblings of an Inveterate Games Programmer: interview with Anthony Taglione](https://www.syntax2000.co.uk/issues/22/tag.asc.txt) | [examples/captive](examples/captive/README.md) | 2026-12-24 |
 | 4 | [System Era, ASTRONEER (Steam store page)](https://store.steampowered.com/app/361420/ASTRONEER/) | [examples/astroneer](examples/astroneer/README.md) | 2026-12-23 |
 | 4 | [System Era, Creative Update Is Live! (Steam, 15 November 2019)](https://steamcommunity.com/games/361420/announcements/detail/2550655293412918362) | [examples/astroneer](examples/astroneer/README.md) | 2026-12-23 |
 | 4 | [System Era, Glitchwalkers DLC, New Planet Details, Field Trips - SES Vlog 039 (YouTube, 2024)](https://www.youtube.com/watch?v=XO5cawLjjXI) | [examples/astroneer](examples/astroneer/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
@@ -9746,6 +9781,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [The CRPG Addict, Arena: First Seed (2026)](https://crpgaddict.blogspot.com/2026/04/arena-first-seed.html) | [examples/daggerfall](examples/daggerfall/README.md) | 2026-12-24 |
 | 4 | [The CRPG Addict, Arena: Thou Hast Gained an Eighth (2026)](https://crpgaddict.blogspot.com/2026/04/arena-thou-hast-gained-eighth.html) | [examples/daggerfall](examples/daggerfall/README.md) | 2026-12-24 |
 | 4 | [The CRPG Addict, Arena: Urban Sprawl (2026)](https://crpgaddict.blogspot.com/2026/03/arena-urban-sprawl.html) | [examples/daggerfall](examples/daggerfall/README.md) | 2026-12-24 |
+| 4 | [The CRPG Addict, Captive: Surviving on the Inside (2014)](https://crpgaddict.blogspot.com/2014/09/captive-surviving-on-inside.html) | [examples/captive](examples/captive/README.md) | 2026-12-24 |
+| 4 | [The CRPG Addict, Captive: Won! (2014)](https://crpgaddict.blogspot.com/2014/09/captive-won.html) | [examples/captive](examples/captive/README.md) | 2026-12-24 |
+| 4 | [The CRPG Addict, Game 156: Captive (2014)](https://crpgaddict.blogspot.com/2014/08/game-156-captive-1990.html) | [examples/captive](examples/captive/README.md) | 2026-12-24 |
+| 4 | [The CRPG Addict, Game 234: Knightmare (2016)](https://crpgaddict.blogspot.com/2016/11/game-234-knightmare-1991.html) | [examples/captive](examples/captive/README.md) | 2026-12-24 |
 | 4 | [The CRPG Addict, Starflight: Earth and Other Planets (2010)](https://crpgaddict.blogspot.com/2010/09/starflight-earth-and-other-planets.html) | [examples/starflight](examples/starflight/README.md) | 2026-12-24 |
 | 4 | [The CRPG Addict, Starflight: Mining and Trade (2010)](https://crpgaddict.blogspot.com/2010/09/starflight-mining-and-trade.html) | [examples/starflight](examples/starflight/README.md) | 2026-12-24 |
 | 4 | [The first experimental build of the Scary & Sexy update is out! (Steam)](https://steamcommunity.com/games/997380/announcements/detail/4477234095318892692) | [examples/the-sapling](examples/the-sapling/README.md) | 2026-12-23 |
@@ -10684,9 +10723,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Lavapotion, Hotfix patch 0.92.8 (Steam, 7 February 2024)](https://steamcommunity.com/games/867210/announcements/detail/4031353638208582474) | [examples/songs-of-conquest](examples/songs-of-conquest/README.md) | 2026-12-23 |
 | 3 | [Laz Man, Alpha 19 Dev Diary, post 369402 (June 2020)](https://community.7daystodie.com/threads/alpha-19-dev-diary.16394/page-579#post-369402) | [examples/7-days-to-die](examples/7-days-to-die/README.md) | 2026-12-23 |
 | 3 | [Level Editor and Workshop Feedback (Steam forum, 2019)](https://steamcommunity.com/app/512900/discussions/0/1658943011696209780/) | [examples/streets-of-rogue](examples/streets-of-rogue/README.md) | 2026-12-23 |
+| 3 | [Liberation review (Amiga Games Database)](http://agdb.abime.net/DBA1/Liberat.html) | [examples/captive](examples/captive/README.md) | 2026-12-24 |
 | 3 | [lichess-puzzler generator/util.py (commit ced10d2, 2022)](https://raw.githubusercontent.com/ornicar/lichess-puzzler/ced10d26c84c053e901da6c35bc3ffd12fcdf29d/generator/util.py) | [examples/lichess-puzzles](examples/lichess-puzzles/README.md) | 2026-12-15 |
 | 3 | [lichess-puzzler LICENSE (commit 7d6714d, 2020)](https://raw.githubusercontent.com/ornicar/lichess-puzzler/7d6714dcdc6885dac94d05f80dfdbaef43600332/LICENSE) | [examples/lichess-puzzles](examples/lichess-puzzles/README.md) | 2026-12-15 |
 | 3 | [Lilura1, Frontier: Elite 2 Review (2022)](https://lilura1.blogspot.com/2022/02/Frontier-Elite-2-Review.html) | [examples/frontier-elite-2](examples/frontier-elite-2/README.md), [specific/space](specific/space/README.md) | 2026-12-24 |
+| 3 | [Lilura1, Liberation Captive 2 Amiga (2022)](https://lilura1.blogspot.com/2022/04/Liberation-Captive-2-Amiga-1993-94-Byte-Engineers-Tony-Crowther.html) | [examples/captive](examples/captive/README.md) | 2026-12-24 |
 | 3 | [Lilura1, Midwinter (2022)](https://lilura1.blogspot.com/2022/02/Midwinter-IBM-PC-Maelstrom-Games-Mike-Singleton.html) | [examples/lords-of-midnight](examples/lords-of-midnight/README.md) | 2026-12-24 |
 | 3 | [Linjat CMakeLists.txt (commit 915d2db)](https://raw.githubusercontent.com/jsnell/linjat/915d2db10bbecc0f8342be043d3a1a0389088616/CMakeLists.txt) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
 | 3 | [Linjat LICENSE (commit 915d2db)](https://raw.githubusercontent.com/jsnell/linjat/915d2db10bbecc0f8342be043d3a1a0389088616/LICENSE) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
@@ -10950,6 +10991,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Short, Moon Hunters Launches on PS4 July 19, 2016 (PlayStation Blog, 2016)](https://blog.playstation.com/2016/05/27/moon-hunters-launches-on-ps4-july-12-2016/) | [examples/moon-hunters](examples/moon-hunters/README.md) | 2026-12-23 |
 | 3 | [Short, Rescue on Fractalus (Page 6, issue 19, January 1986)](https://www.page6.org/archive/issue_19/page_37.htm) | [examples/rescue-on-fractalus](examples/rescue-on-fractalus/README.md) | 2026-12-24 |
 | 3 | [Show HN: Linjat (22 January 2019)](https://news.ycombinator.com/item?id=18968378) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
+| 3 | [Silversides, Amiga Classics: Captive (The Average Gamer, 2010)](https://www.theaveragegamer.com/2010/02/24/amiga-classics-captive/) | [examples/captive](examples/captive/README.md) | 2026-12-24 |
 | 3 | [Sinha, Luna Abyss Review: Abyss Watcher (GamingBolt, 21 May 2026)](https://gamingbolt.com/luna-abyss-review-abyss-watcher) | [examples/luna-abyss](examples/luna-abyss/README.md) | 2026-12-23 |
 | 3 | [Sinha, Remnant 2 – Procedural World Generation Randomizes Biomes, Enemies, NPCs and Much More (GamingBolt, 2023)](https://gamingbolt.com/remnant-2-procedural-world-generation-randomizes-biomes-enemies-npcs-and-much-more) | [examples/remnant-ii](examples/remnant-ii/README.md) | 2026-12-23 |
 | 3 | [Slater, Golden Ruby submits a Worm Run update (Pocket Gamer, 2013)](https://www.pocketgamer.com/worm-run/golden-ruby-takes-a-leaf-out-of-halfbricks-book-by-submitting-a-worm-run-update/) | [examples/worm-run](examples/worm-run/README.md) | 2026-12-22 |
@@ -11147,11 +11189,13 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [The Indie Stone, Night Terrors (Steam, 11 July 2016)](https://steamcommunity.com/games/108600/announcements/detail/804273796407906704) | [examples/project-zomboid](examples/project-zomboid/README.md) | 2026-12-23 |
 | 3 | [The Indie Stone, Pancake House (of death) (Steam, 15 August 2016)](https://steamcommunity.com/games/108600/announcements/detail/798647447681164415) | [examples/project-zomboid](examples/project-zomboid/README.md) | 2026-12-23 |
 | 3 | [The Indie Stone, RELEASED: Build 30 - Have a 30 New Year (Steam, 29 December 2014)](https://steamcommunity.com/games/108600/announcements/detail/201866195657258108) | [examples/project-zomboid](examples/project-zomboid/README.md) | 2026-12-23 |
+| 3 | [The King of Grabs, Liberation: Captive 2, Amiga CD32 (2020)](https://thekingofgrabs.com/2020/02/01/liberation-captive-2-amiga-cd32/) | [examples/captive](examples/captive/README.md) | 2026-12-24 |
 | 3 | [The Late Night Session, Greatest Games: Midwinter (2018)](https://thelatenightsession.com/2018/05/12/greatest-games-midwinter/) | [examples/lords-of-midnight](examples/lords-of-midnight/README.md) | 2026-12-24 |
 | 3 | [The Music of Tomb Raider, Developer Crystal Dynamics Elaborates on the Dynamic Percussion System (2015)](https://www.musicoftombraider.com/2015/10/developer-crystal-dynamics-elaborates.html) | [examples/rise-of-the-tomb-raider](examples/rise-of-the-tomb-raider/README.md) | 2026-12-22 |
 | 3 | [The Powder Toy, SimulationConfig.h (source code)](https://github.com/The-Powder-Toy/The-Powder-Toy/blob/b3e723a7ad4d21e89c3632305d8d16bc5f3512d5/src/SimulationConfig.h) | [general/simulation](general/simulation.md) | 2026-12-23 |
 | 3 | [The Ur-Quan Masters source code at commit 3ec5f47, pl_stuff.c (drawing the planet sphere)](https://sourceforge.net/p/sc2/uqm/ci/3ec5f474b366d7ecc72bec6dfe23367520a1918d/tree/sc2/src/uqm/planets/pl_stuff.c?format=raw) | [examples/star-control-ii](examples/star-control-ii/README.md) | 2026-12-06 |
 | 3 | [The Ur-Quan Masters source code at commit 3ec5f47, units.h (screen and map sizes)](https://sourceforge.net/p/sc2/uqm/ci/3ec5f474b366d7ecc72bec6dfe23367520a1918d/tree/sc2/src/uqm/units.h?format=raw) | [examples/star-control-ii](examples/star-control-ii/README.md) | 2026-12-06 |
+| 3 | [Thomas, Captive, second review (Amiga Games Database)](http://agdb.abime.net/DBA1/Capt2.html) | [examples/captive](examples/captive/README.md) | 2026-12-24 |
 | 3 | [Threes! (Steam)](https://store.steampowered.com/app/1818570/Threes/) | [examples/threes](examples/threes/README.md) | 2026-12-23 |
 | 3 | [Thrive 30161e8, LICENSE.txt (licence)](https://github.com/Revolutionary-Games/Thrive/blob/30161e867840151b90abb8129fb33ac26b6298a8/LICENSE.txt) | [examples/thrive](examples/thrive/README.md) | 2026-12-22 |
 | 3 | [tinyBuild, Streets of Rogue is live, and Free This Weekend! (Steam, 10 March 2017)](https://steamcommunity.com/games/512900/announcements/detail/483414098542232703) | [examples/streets-of-rogue](examples/streets-of-rogue/README.md) | 2026-12-23 |

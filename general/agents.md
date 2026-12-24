@@ -155,6 +155,7 @@ SimCity draws its rivers with a walker that turns at random and is now and then 
 | [GDMC](../examples/gdmc/README.md) | Mike's Angels, the winner of 2022, plans a town with agents for roads, plots, farms, trees, a wall, watchtowers and a church. In each of about 60 steps an agent finds the places that meet its constraints, scores a random part of them and takes the best, or skips its turn (Developer) | [van der Staaij et al., 2023](https://arxiv.org/abs/2309.10871) |
 | [Boxoban](../examples/boxoban/README.md) | Carves each room of 10 by 10 cells with one walk of 30 steps by default, a chance of 0.35 to turn, and one of five small patterns emptied at each step (Developer, 2017) | [Weber et al., 2017](https://arxiv.org/abs/1707.06203) |
 | [Eldritch](../examples/eldritch/README.md) | A growing-tree maze in three dimensions that goes on from the newest cell for a set share of the time, "expanding from the last expanded room produces more regular floors for me", and prefers sideways steps to stairs and shafts (Developer: source code) | [Eldritch source code](https://eldritchgame.com/bin/Eldritch-Source-2019-04-16.zip) |
+| [Captive](../examples/captive/README.md) | One digger makes up to 12,289 moves on several floors, never breaks into its own paths, digs rooms on the way and jumps back to start branches (Analysis) | [Fournier, Floor Creation](https://captive.atari.org/Technical/MapGen/FloorCreation.php) |
 
 ## Tutorials and further reading
 
