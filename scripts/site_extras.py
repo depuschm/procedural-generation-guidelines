@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "starfield": "lucide/caravan",
     "islands-of-insight": "lucide/grid-2x2-check",
     "80-days": "lucide/luggage",
     "altos-odyssey": "lucide/trending-down",
