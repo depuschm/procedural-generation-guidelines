@@ -48,7 +48,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3285 sources.
+3294 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -362,6 +362,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Bippinbits, Dome Keeper: A Keeper's Duty - Out Now! (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/4396159337027279925) | [examples/dome-keeper](examples/dome-keeper/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-21 |
 | 7 | [Bippinbits, Dome Keeper: Hotfix For Unbalanced Wave Generation (Steam)](https://steamcommunity.com/games/1637320/announcements/detail/3482999795548098871) | [examples/dome-keeper](examples/dome-keeper/README.md), [specific/dungeons](specific/dungeons/README.md), [specific/quests](specific/quests/README.md) | 2026-12-21 |
 | 7 | [Birdwell, The Cabal: Valve's Design Process For Creating Half-Life (1999)](https://www.gamedeveloper.com/design/the-cabal-valve-s-design-process-for-creating-i-half-life-i-) | [specific/quests](specific/quests/README.md) | 2026-12-23 |
+| 7 | [Birke, Practical procedural world & story generation in Sea Of Rifts (Roguelike Celebration 2024, video)](https://www.youtube.com/watch?v=0jFzBf0mCRY) | [general/constraint-solving](general/constraint-solving.md), [general/randomness](general/randomness.md), [general/taxonomy](general/taxonomy.md), [specific/terrain](specific/terrain/README.md) | 2026-12-24 |
 | 7 | [Bit Kid, Chasm Launches July 31st! (Steam, 9 July 2018)](https://steamcommunity.com/games/312200/announcements/detail/1678037020104093612) | [examples/chasm](examples/chasm/README.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-23 |
 | 7 | [Bittker, Sandspiel, lib.rs (9 September 2026)](https://github.com/MaxBittker/sandspiel/blob/9936e06b07a583aedfba9589c0cead2917f405fb/crate/src/lib.rs) | [examples/sandspiel](examples/sandspiel/README.md), [general/cellular-automata](general/cellular-automata.md), [general/simulation](general/simulation.md) | 2026-12-23 |
 | 7 | [Bittker, Sandspiel, species.rs (9 September 2026)](https://github.com/MaxBittker/sandspiel/blob/9936e06b07a583aedfba9589c0cead2917f405fb/crate/src/species.rs) | [examples/sandspiel](examples/sandspiel/README.md), [general/cellular-automata](general/cellular-automata.md) | 2026-12-23 |
@@ -402,6 +403,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Bruneton, Precomputed Atmospheric Scattering: a New Implementation (2017)](https://ebruneton.github.io/precomputed_atmospheric_scattering/) | [specific/space](specific/space/README.md) | 2026-12-05 |
 | 7 | [Brzozowski, Upcoming features in KeeperRL 1.0 (August 2023)](https://keeperrl.com/upcoming-features-in-keeperrl-1-0/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 7 | [Brzozowski, Z-levels and other new goodies coming in Alpha 27 (January 2019)](https://keeperrl.com/z-levels-and-other-new-goodies-coming-in-alpha-27/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
+| 7 | [Bucklew and Frang, Localizing Caves of Qud (Roguelike Celebration 2026, video)](https://www.youtube.com/watch?v=zNkVNf7Hibw) | [examples/caves-of-qud](examples/caves-of-qud/README.md), [general/grammars](general/grammars.md), [general/taxonomy](general/taxonomy.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-24 |
 | 7 | [Bucklew and Grinblat, End-to-End Procedural Generation in Caves of Qud (GDC 2019, video)](https://www.youtube.com/watch?v=jV-DZqdKlnE) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 7 | [Burgess and Purkeypile, Skyrim's Modular Approach to Level Design (Game Developer, 2013)](https://www.gamedeveloper.com/design/skyrim-s-modular-approach-to-level-design) | [specific/dungeons](specific/dungeons/README.md) | 2026-12-23 |
 | 7 | [Burgiel, How to Lose at Tetris (1997)](http://www.geom.uiuc.edu/java/tetris/tetris.ps) | [examples/tetris](examples/tetris/README.md) | 2026-12-23 |
@@ -1328,6 +1330,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Amplitude Studios, Humankind Map Editor Manual (Steam guide by R3p0rt0laf, 2021)](https://steamcommunity.com/sharedfiles/filedetails/?id=2577470126) | [examples/humankind](examples/humankind/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-23 |
 | 6 | [An Interview with our Level Design Department (2016)](https://www.pathofexile.com/forum/view-thread/1654235) | [examples/path-of-exile](examples/path-of-exile/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-01 |
 | 6 | [Anders Hoff (inconvergent), Differential Line](https://inconvergent.net/generative/differential-line/) | [specific/vegetation](specific/vegetation/README.md) | 2026-12-05 |
+| 6 | [Anderson, Cellular automata in Roguelikes (Roguelike Celebration 2026, video)](https://www.youtube.com/watch?v=5gcktCSwkS8) | [general/cellular-automata](general/cellular-automata.md) | 2026-12-24 |
 | 6 | [Andrew Doull, Unangband Dungeon Generation - Part Two (Vanilla Angband) (Ascii Dreams, 2007)](https://roguelikedeveloper.blogspot.com/2007/11/unangband-dungeon-generation-part-two.html) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 6 | [Andy Kelly, The mind-bending science behind the planets of Elite Dangerous (PC Gamer, 2018)](https://www.pcgamer.com/the-mind-bending-science-behind-the-planets-of-elite-dangerous/) | [examples/elite-dangerous](examples/elite-dangerous/README.md), [general/simulation](general/simulation.md), [specific/space](specific/space/README.md) | 2026-12-05 |
 | 6 | [Angband 4.2.6, changes.txt (GitHub)](https://github.com/angband/angband/blob/4.2.6/changes.txt) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
@@ -1606,6 +1609,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Cole Jefferies, Shadows of Doubt DevBlog 37: The Road to New Content (2023)](https://colepowered.com/shadows-of-doubt-devblog-37-the-road-to-new-content/) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md), [general/randomness](general/randomness.md) | 2026-12-01 |
 | 6 | [Cole Jefferies, Shadows of Doubt DevBlog 7: There's been a (Procedurally Generated) Murder! (2018)](https://colepowered.com/shadows-of-doubt-devblog-7-theres-been-a-procedurally-generated-murder/) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 6 | [Coleman, Aikman, Short, Adams, Khandaker-Kokoris and Kruel, 6 Techniques for Leveraging AI in Procedural Content Generation (GDC 2017)](https://www.youtube.com/watch?v=0vST4IvG5CE) | [examples/galak-z](examples/galak-z/README.md), [general/cellular-automata](general/cellular-automata.md), [general/taxonomy](general/taxonomy.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-23 |
+| 6 | [Coleman, Kitbashing & Databending for Proc-Gen (Roguelike Celebration 2026, video)](https://www.youtube.com/watch?v=gfbKHzXdjnw) | [general/agents](general/agents.md), [general/taxonomy](general/taxonomy.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-24 |
 | 6 | [ColePowered Games, Initial Modding Support Update + Shadows of Doubt V 36.04 Patch Notes (Steam, 2023)](https://steamcommunity.com/games/986130/announcements/detail/3900744175193348420) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-23 |
 | 6 | [ColePowered Games, Shadows of Doubt Mod Documentation](https://shadowsofdoubt.notion.site/Shadows-of-Doubt-Mod-Documentation-33744ac558304d89997e88f2051280f7) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
 | 6 | [ColePowered Games, Shadows of Doubt Mod Documentation: Character Traits](https://shadowsofdoubt.notion.site/Character-Traits-2b114499770a8074900fef8130d19bf3) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-01 |
@@ -1723,6 +1727,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Desolation Update](https://www.nomanssky.com/desolation-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-12-05 |
 | 6 | [Devilution (diasurgical), reconstructed source code of Diablo 1.09b](https://github.com/diasurgical/devilution) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 6 | [DevilutionX (diasurgical), port of Diablo and Hellfire](https://github.com/diasurgical/devilutionX) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
+| 6 | [Devlin and Schuster, Probabilistic Cellular Automata for Granular Media in Video Games (2020)](https://arxiv.org/abs/2008.06341) | [general/cellular-automata](general/cellular-automata.md) | 2026-12-24 |
 | 6 | [Dias, Improv documentation (Read the Docs)](https://improv.readthedocs.io/en/latest/intro.html) | [examples/voyageur](examples/voyageur/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-04 |
 | 6 | [Digital Extremes, Let's Meet: Tim and Erwin (2015)](https://www.warframe.com/en/news/let%E2%80%99s-meet-tim-and-erwin) | [examples/warframe](examples/warframe/README.md) | 2026-12-23 |
 | 6 | [Digital Extremes, Update 21: Chains of Harrow (patch notes, 2017)](https://www.warframe.com/en/patch-notes/pc/21-0-0) | [examples/warframe](examples/warframe/README.md) | 2026-12-23 |
@@ -2187,6 +2192,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Katana 9.0 user guide, Bounding Boxes and Good Data for Renderers (Foundry)](https://learn.foundry.com/katana/9.0/Content/ug/scene_data/bounding_boxes_good_data.html) | [specific/meshes](specific/meshes/README.md) | 2026-12-23 |
 | 6 | [Kate Compton, Tracery](https://tracery.io/) | [examples/tracery](examples/tracery/README.md), [general/grammars](general/grammars.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [Kate Compton, Tracery (GitHub)](https://github.com/galaxykate/tracery) | [general/grammars](general/grammars.md), [specific/characters](specific/characters/README.md), [specific/quests](specific/quests/README.md) | 2026-11-28 |
+| 6 | [Keenan, Roguelike Run Variety: Balancing Intra and Inter (Roguelike Celebration 2026, video)](https://www.youtube.com/watch?v=lRLvwMxCVXY) | [general/taxonomy](general/taxonomy.md) | 2026-12-24 |
 | 6 | [KeeperRL 1.0 hotfix 19, data_free/game_config/biomes.txt (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/data_free/game_config/biomes.txt) | [examples/keeperrl](examples/keeperrl/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-12-02 |
 | 6 | [KeeperRL 1.0 hotfix 19, data_free/game_config/campaign_villains.txt (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/data_free/game_config/campaign_villains.txt) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 6 | [KeeperRL 1.0 hotfix 19, data_free/game_config/enemies.txt (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/data_free/game_config/enemies.txt) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
@@ -2220,6 +2226,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Khronos Vulkan Tutorial, FABRIK: Forward And Backward Reaching IK](https://github.com/KhronosGroup/Vulkan-Tutorial/blob/main/en/Advanced_glTF/Procedural_Animation_IK/03_fabrik.adoc) | [specific/animation](specific/animation/README.md) | 2026-12-14 |
 | 6 | [Khronos Vulkan Tutorial, Foot Placement on Uneven Terrain](https://github.com/KhronosGroup/Vulkan-Tutorial/blob/main/en/Advanced_glTF/Procedural_Animation_IK/04_foot_placement.adoc) | [specific/animation](specific/animation/README.md) | 2026-12-14 |
 | 6 | [Khronos Vulkan Tutorial, Physics-Driven Procedural Lean](https://raw.githubusercontent.com/KhronosGroup/Vulkan-Tutorial/main/en/Advanced_glTF/Procedural_Animation_IK/06_physics_driven_lean.adoc) | [specific/animation](specific/animation/README.md) | 2026-12-21 |
+| 6 | [Kingsford, Exploring the Monte Carlo Forest: Using MCTS to Balance your Game (Roguelike Celebration 2026, video)](https://www.youtube.com/watch?v=9iTJ9Z8p0ao) | [general/search-based](general/search-based.md), [specific/behaviour](specific/behaviour/README.md), [specific/game-design](specific/game-design/README.md) | 2026-12-24 |
 | 6 | [Klonan, Friday Facts #445 – The Biters Bite Back](https://factorio.com/blog/post/fff-445) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
 | 6 | [Klotz and Sullivan, Exactly-Solvable Self-Trapping Lattice Walks, Part I: Trapping in Ladder Graphs (2022)](https://arxiv.org/abs/2207.00539) | [general/agents](general/agents.md) | 2026-12-22 |
 | 6 | [Kniberg, Minecraft terrain generation in a nutshell (video)](https://www.youtube.com/watch?v=CSa5O6knuwI) | [examples/minecraft](examples/minecraft/README.md) | 2026-11-30 |
@@ -2259,6 +2266,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Lamperski and Tahouri, Real-time Procedural Percussion Scoring in Tomb Raider's Stealth Combat (GDC 2016, GDC Vault)](https://www.gdcvault.com/play/1023215/Real-time-Procedural-Percussion-Scoring) | [examples/rise-of-the-tomb-raider](examples/rise-of-the-tomb-raider/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-22 |
 | 6 | [Land, interview of summer 1998 (Mojo round-up)](https://mixnmojo.com/features/interviews/Michael-Land-Interview-Round-up/2) | [examples/monkey-island-2](examples/monkey-island-2/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-22 |
 | 6 | [Laroche, The History of Tetris Randomizers (2018)](https://simon.lc/the-history-of-tetris-randomizers) | [examples/tetris](examples/tetris/README.md), [general/randomness](general/randomness.md) | 2026-12-23 |
+| 6 | [Larsen, Corrupted Databases: Building a Repeatable Logic Puzzle in a Discord Bot (Roguelike Celebration 2026, video)](https://www.youtube.com/watch?v=gxXZRofE5dI) | [general/taxonomy](general/taxonomy.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-24 |
 | 6 | [Latitude, How are AI responses generated? (AI Dungeon help)](https://help.voyage.io/faq/how-are-ai-responses-generated) | [examples/ai-dungeon](examples/ai-dungeon/README.md), [examples/infinite-craft](examples/infinite-craft/README.md) | 2026-12-22 |
 | 6 | [Latitude, How the new Memory System works (2024)](https://latitude.io/news/how-the-new-memory-system-works) | [examples/ai-dungeon](examples/ai-dungeon/README.md) | 2026-12-22 |
 | 6 | [Lavapotion, Songs of Conquest changelog archive (versions 0.75 to 1.10)](https://www.songsofconquest.com/changelog-archive) | [examples/songs-of-conquest](examples/songs-of-conquest/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-23 |
@@ -2655,6 +2663,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [part 2](https://wildermyth.itch.io/wildermyth/devlog/97578/how-to-write-your-own-villain-for-wildermyth-part-2) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 6 | [Parviainen, How Generative Music Works: A Perspective](https://teropa.info/loop/) | [examples/generative-fm](examples/generative-fm/README.md) | 2026-12-23 |
 | 6 | [Parviainen, JavaScript Systems Music (2016)](https://teropa.info/blog/2016/07/28/javascript-systems-music.html) | [examples/generative-fm](examples/generative-fm/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-23 |
+| 6 | [Parviainen, Terry Riley's In C (2017)](https://teropa.info/blog/2017/01/23/terry-rileys-in-c.html) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-24 |
 | 6 | [Patch notes, 0.3.0](https://www.cellardoorgames.com/roguelegacy2-patch/v030) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 6 | [Patch notes, 0.4.0](https://www.cellardoorgames.com/roguelegacy2-patch/v040) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 6 | [Patch notes, 1.0.0](https://www.cellardoorgames.com/roguelegacy2-patch/v100) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
@@ -3031,7 +3040,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Sunshine-Hill and Badler, 2010](https://ojs.aaai.org/index.php/AIIDE/article/view/12389) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-12 |
 | 6 | [Supergiant Games, Hades: The Big Bad Update patch notes (2019)](https://www.supergiantgames.com/blog/hades-big-bad-update-patch-notes/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 6 | [Supergiant Games, Hades: The Blood Price Update patch notes (2020)](https://www.supergiantgames.com/blog/hades-the-blood-price-update-patch-notes/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
-| 6 | [Supergiant Games, Hades: The Long Winter Update patch notes (2020)](https://www.supergiantgames.com/blog/hades-long-winter-update-patch-notes/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 6 | [Supergiant Games, Hades: The Long Winter Update patch notes (2020)](https://www.supergiantgames.com/blog/hades-long-winter-update-patch-notes/) | [examples/hades](examples/hades/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-02 |
 | 6 | [Supergiant Games, Hades: The Nighty Night Update patch notes (2020)](https://www.supergiantgames.com/blog/hades-the-nighty-night-update-patch-notes/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 6 | [Supergiant Games, Hades: The Superstar Update patch notes (2019)](https://www.supergiantgames.com/blog/hades-superstar-update-patch-notes/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 6 | [Supreme Commander 2 Patch 1.26 Pt.1 (Steam announcement)](https://steamcommunity.com/games/SupremeCommander2/announcements/detail/1855754171105578824) | [examples/supreme-commander-2](examples/supreme-commander-2/README.md) | 2026-12-07 |
@@ -3340,7 +3349,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-7053 sources.
+7058 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -3740,6 +3749,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Canabalt iOS source code, PlayState.m](https://raw.githubusercontent.com/ericjohnson/canabalt-ios/ef43b7d522d744a19bf687bb0575e18fbf3d8e96/src/PlayState.m) | [examples/canabalt](examples/canabalt/README.md) | 2026-12-06 |
 | 5 | [Cardamone, Loiacono and Lanzi, Interactive Evolution for the Procedural Generation of Tracks (GECCO 2011)](https://groups.csail.mit.edu/EVO-DesignOpt/gecco2011Proceedings/proceedings/p395.pdf) | [examples/dirt-4](examples/dirt-4/README.md), [examples/riders-republic](examples/riders-republic/README.md), [specific/cities](specific/cities/README.md) | 2026-12-23 |
 | 5 | [Carnevale, Rogue Creator Says We Need A Better Word For Permadeath (Kotaku, 2016)](https://kotaku.com/rogue-creator-says-we-need-a-better-word-for-permadeath-1786822855) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
+| 5 | [Carney, Some Quite Fantastic Shapes: Procedural Narrative & Terry Riley's In C (Roguelike Celebration 2026, video)](https://www.youtube.com/watch?v=SU-VcmsOvZo) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-24 |
 | 5 | [Cataclysm-DDA 0.I-1, data/json/mapgen/house (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/tree/0.I-1/data/json/mapgen/house) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 5 | [Cataclysm-DDA 0.I-1, data/json/mapgen/house/bungalow06.json (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/data/json/mapgen/house/bungalow06.json) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 5 | [Cataclysm-DDA 0.I-1, data/json/overmap (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/tree/0.I-1/data/json/overmap) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
@@ -5457,6 +5467,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [PlayStation Blog, First look at Spelunky 2 gameplay, plus new Derek Yu interview (2018)](https://blog.playstation.com/archive/2018/08/29/first-look-at-spelunky-2-gameplay-plus-new-derek-yu-interview) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 5 | [PlayStation Blog, Unravel the gameplay loop of Pacific Drive (30 November 2023)](https://blog.playstation.com/2023/11/30/unravel-the-gameplay-loop-of-pacific-drive-launching-on-ps5-feb-22/) | [examples/pacific-drive](examples/pacific-drive/README.md), [specific/quests](specific/quests/README.md) | 2026-12-23 |
 | 5 | [Pleines, Jitsev, Preuss and Zimmer, Obstacle Tower Without Human Demonstrations (2020)](https://arxiv.org/abs/2004.00567) | [examples/obstacle-tower](examples/obstacle-tower/README.md), [general/machine-learning](general/machine-learning.md) | 2026-12-23 |
+| 5 | [Plotkin, Mazes: Are We Lost Yet? (Roguelike Celebration 2026, video)](https://www.youtube.com/watch?v=7h3T5NaFpcI) | [specific/dungeons](specific/dungeons/README.md) | 2026-12-24 |
 | 5 | [Podgorski, In Defense of Super Meat Boy Forever (The Gemsbok, 2022)](https://thegemsbok.com/art-reviews-and-articles/super-meat-boy-forever-analysis/) | [examples/super-meat-boy-forever](examples/super-meat-boy-forever/README.md) | 2026-12-23 |
 | 5 | [PoE2DB community wiki, Crafting](https://poe2db.tw/us/Crafting) | [examples/diablo](examples/diablo/README.md), [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 5 | [PoEDB community wiki, Currency](https://poedb.tw/us/Currency) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
@@ -5747,6 +5758,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Sato, Animation technology of For Honor (GAME Watch, 2016, in Japanese)](https://game.watch.impress.co.jp/docs/news/749136.html) | [examples/for-honor](examples/for-honor/README.md) | 2026-12-23 |
 | 5 | [Sato, High-end VR and game graphics at GDC 2016 (CGWORLD, in Japanese)](https://cgworld.jp/feature/1604-gdc2016-03-2.html) | [examples/for-honor](examples/for-honor/README.md) | 2026-12-23 |
 | 5 | [Savage, Why I Love: playing Monkey Bee in Audiosurf (PC Gamer, 2014)](https://www.pcgamer.com/why-i-love-playing-monkey-bee-in-audiosurf/) | [examples/audiosurf](examples/audiosurf/README.md) | 2026-12-23 |
+| 5 | [Savant, Modular Motivations: Building Reactive Roguelike NPCs (Roguelike Celebration 2026, video)](https://www.youtube.com/watch?v=rmddpcmIJ2I) | [specific/characters](specific/characters/README.md) | 2026-12-24 |
 | 5 | [scalachess, Variant.scala (commit 952c527)](https://github.com/lichess-org/scalachess/blob/952c5271103a0fdc26f3e320c3278aa5fea375d2/core/src/main/scala/variant/Variant.scala) | [examples/chess960](examples/chess960/README.md) | 2026-12-22 |
 | 5 | [Schaeffer, Bulitko and Buro, Bots Get Smart (IEEE Spectrum, 2008)](https://spectrum.ieee.org/bots-get-smart) | [examples/fear](examples/fear/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-05 |
 | 5 | [Schankler, Toward a New Grammar of Game Music, New Music USA (2012)](https://newmusicusa.org/nmbx/toward-a-new-grammar-of-game-music/) | [examples/portal-2](examples/portal-2/README.md) | 2026-12-23 |
@@ -6301,6 +6313,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Update 4.0](https://news.ubisoft.com/en-us/article/6y2ZiNTzXjULQqLnZWz9JU/watch-dogs-legion-gets-new-dlc-and-title-update-on-may-4) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-03 |
 | 5 | [Update 5.5](https://news.ubisoft.com/en-us/article/6OwfxETzbL8ITXYUBcAx8M/watch-dogs-legion-assassins-creed-crossover-available-now) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-03 |
 | 5 | [v buckenham, tracery-grammar (Node.js port of Tracery)](https://github.com/v21/tracery) | [general/grammars](general/grammars.md) | 2026-11-28 |
+| 5 | [Vaccarino, The Secret History of Dominion (2013)](https://dominionstrategy.com/2013/06/24/the-secret-history-of-dominion/) | [general/taxonomy](general/taxonomy.md) | 2026-12-24 |
 | 5 | [Valheim, 0.148.6 (23 March 2021)](https://steamcommunity.com/games/892970/announcements/detail/3047221359547604553) | [examples/valheim](examples/valheim/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
 | 5 | [Valheim, 0.150.3 (19 April 2021)](https://steamcommunity.com/games/892970/announcements/detail/5411613798265437193) | [examples/valheim](examples/valheim/README.md) | 2026-12-23 |
 | 5 | [Valheim, Hotfix 1.0.32 (30 November 2026)](https://steamcommunity.com/games/892970/announcements/detail/694278903563291154) | [examples/valheim](examples/valheim/README.md) | 2026-12-23 |
@@ -6533,6 +6546,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Wikipedia, Horizon Forbidden West](https://en.wikipedia.org/wiki/Horizon_Forbidden_West) | [examples/horizon-zero-dawn](examples/horizon-zero-dawn/README.md) | 2026-12-05 |
 | 5 | [Wikipedia, Horizon Zero Dawn](https://en.wikipedia.org/wiki/Horizon_Zero_Dawn) | [examples/horizon-zero-dawn](examples/horizon-zero-dawn/README.md) | 2026-12-05 |
 | 5 | [Wikipedia, HyperRogue](https://en.wikipedia.org/wiki/HyperRogue) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
+| 5 | [Wikipedia, In C](https://en.wikipedia.org/wiki/In_C) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-24 |
 | 5 | [Wikipedia, Killzone 2](https://en.wikipedia.org/wiki/Killzone_2) | [examples/killzone-2](examples/killzone-2/README.md) | 2026-12-09 |
 | 5 | [Wikipedia, Life-like cellular automaton](https://en.wikipedia.org/wiki/Life-like_cellular_automaton) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 5 | [Wikipedia, Lloyd's algorithm](https://en.wikipedia.org/wiki/Lloyd%27s_algorithm) | [general/sampling](general/sampling.md) | 2026-11-28 |
