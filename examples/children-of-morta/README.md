@@ -63,6 +63,14 @@ Many scenes at home were first tied to dying: the hero falls, the player is back
 
 The team thought about breaking off a trip to force the player home, and about moving key scenes into the levels. The answer came from another change, about halfway through the project. Until then only the end of a chapter was a checkpoint. Now each area got one, levels were made shorter, and small bosses from random events and side quests were promoted to guard the end of an area. Everybody who gets on in the game has to beat such a boss. After it the family goes home, and there the main scenes were placed. A short line in the interface and the narrator in the start room remind everybody of the goal ([Saeedy, 2020](https://www.gamedeveloper.com/design/the-design-challenges-of-quot-children-of-morta-quot-)).
 
+The demo plays through both faults and the cure with an otter who carries parcels across a windy lake. A letter from Grandmother comes only after a parcel has fallen into the water, and twelve letters make one story. Otters, lake and all counts are the demo's own. Of its 1,000 otters about half arrive with letters unread, nearly all the others run out of letters, and the story fits only 22. More checkpoints alone make this worse, because fewer parcels get wet. They help once the letters move to the harbours as well.
+
+<div class="demo" data-demo="grandmother-writes-after-the-rain" data-step="4" data-steps="2-8" markdown>
+
+[Interactive demo: Grandmother writes after every wet delivery, steps 2 to 8](../../demos/grandmother-writes-after-the-rain.html#step=4&steps=2-8)
+
+</div>
+
 ### Four tellers that talk at once
 
 In the end, four kinds of pieces told the story. They got in each other's way, and what a player saw could differ widely with their skill. So the pieces were given an order of importance. It was tuned until the last days before the release, and Saeedy admits that nobody in the team had much experience with anything so complex ([Saeedy, 2020](https://www.gamedeveloper.com/design/the-design-challenges-of-quot-children-of-morta-quot-)).
