@@ -80,6 +80,14 @@ It isn't enough to keep each key clear of its own door, because two keys can eac
 
 The shares hold for these invented maps and not for the game. Only the comparison between the rows matters.
 
+Try it yourself: in the demo a mole digs and counts, hatches close its passages, and notes say how to open them. Of 100 burrows with eight hatches 89 can't be finished if the notes lie anywhere, 42 if each only keeps clear of its own hatch, and none by the rule of the smaller number.
+
+<div class="demo" data-demo="the-mole-that-counts" data-step="6" data-steps="2-9" markdown>
+
+[Interactive demo: The mole that counts, steps 2 to 9](../../demos/the-mole-that-counts.html#step=6&steps=2-9)
+
+</div>
+
 For players the order is hard to see. A cell that was dug early may be a long walk from the entrance, and a branch near the entrance may have been dug late. That would explain why Bolingbroke found that the code for a door in an early part of a base might turn up only very late, so that one loops through a base several times ([The CRPG Addict, 1 September 2014](https://crpgaddict.blogspot.com/2014/09/captive-surviving-on-inside.html)). Bolingbroke assumed rules such as "no shops too soon" ([The CRPG Addict, 11 September 2014](https://crpgaddict.blogspot.com/2014/09/captive-final-rating.html)). Fournier describes no such rule for shops, which go into random dead ends ([Fournier, Shops and Computers](https://captive.atari.org/Technical/MapGen/ShopsAndComputers.php)). In two bases Bolingbroke explored for more than an hour before the first shop appeared ([The CRPG Addict, August 2014, second post](https://crpgaddict.blogspot.com/2014/08/captive-long-stretch.html)).
 
 The price is a map without loops. The digger never joins two paths, and Bolingbroke noticed it from the inside: "Never does a late section suddenly re-connect with an early section" ([Fournier, Floor Creation](https://captive.atari.org/Technical/MapGen/FloorCreation.php), [The CRPG Addict, 1 September 2014](https://crpgaddict.blogspot.com/2014/09/captive-surviving-on-inside.html)).
