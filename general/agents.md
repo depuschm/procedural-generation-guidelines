@@ -22,7 +22,7 @@ An agent is a position with a few rules and some state: it looks at the map arou
 
 Diggers carve rooms as well as corridors. The textbook's blind digger turns and places a room by chance, and in a short run already makes a dead-end corridor and two overlapping rooms. Its look-ahead digger places a room or corridor only where it doesn't intersect anything, and stops when it can't, sometimes with a large part of the map still empty ([PCG book, chapter 3](https://www.pcgbook.com/chapter03.pdf)). Tyrant's digger always builds onto the existing dungeon, so every square is reachable. It rejects most of the features it tries: about 40 of 300 attempts per dungeon get built ([Anderson, Dungeon-Building Algorithm](https://www.roguebasin.com/index.php/Dungeon-Building_Algorithm)).
 
-Cogmind's tunnelers dig a map from the exits that a hand-made plan marks: each has a width, a direction and chances to turn and to dig rooms along its sides, and junctions can change its width ([Ge, Mapgen: Tunneling Algorithm](https://www.gridsagegames.com/blog/2014/06/mapgen-tunneling-algorithm/)).
+Cogmind's tunnelers dig a map from the exits that a hand-made plan marks: each has a width, a direction and chances to turn and to dig rooms along its sides, and it sometimes builds a junction where it turns or changes its width ([Ge, Mapgen: Tunneling Algorithm](https://www.gridsagegames.com/blog/2014/06/mapgen-tunneling-algorithm/), [Ge, Procedural Layouts](https://www.gridsagegames.com/blog/2019/03/roguelike-level-design-addendum-procedural-layouts/)).
 
 <div class="demo" data-demo="cogmind-tunnelers" data-step="4" data-steps="4-7" markdown>
 
