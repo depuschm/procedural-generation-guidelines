@@ -110,6 +110,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists, or 
 
 - [Forza: Drivatars](forza/README.md) (racing): AI drivers that learn how each player drives and race in other players' games, from a patent of 2003 to models trained in the cloud since Forza Motorsport 5, with griefing left out of the training and a layer of designer control between the model and the car.
 - [DiRT 4](dirt-4/README.md) (racing, 2017): rally stages at the press of a button, from two sliders, marked zones in a landscape and pieces of road made by hand; how a board game with dice became the generator, how the co-driver was recorded for roads that nobody has driven, what the huge numbers count, and what players recognised; from interviews with the makers.
+- [Riders Republic](riders-republic/README.md) (sports, open world, 2021): trails that evolve between two points, with a score for what a line offers and odds for its parents; why the cheapest way was no good to race on, how seven American landscapes became neighbours, what was changed so that people can ride them, and what the makers leave open, with answers from research; from interviews, posts and videos by the makers.
 - [Gran Turismo: GT Sophy](gt-sophy/README.md) (racing): an opponent trained by deep reinforcement learning on PlayStation 4s, with a reward rebuilt until it raced fairly, chosen by tests and test drivers, and shipped in Gran Turismo 7 from a one-month event in 2023 to permanent versions on hundreds of cars.
 
 ### Sandbox and survival

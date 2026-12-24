@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "riders-republic": "lucide/bike",
     "dicey-dungeons": "lucide/dice-3",
     "mewgenics": "lucide/cat",
     "dirt-4": "lucide/gauge",
