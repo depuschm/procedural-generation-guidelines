@@ -48,7 +48,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3336 sources.
+3339 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -2032,6 +2032,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Gordon, Black & White at 25 (Eurogamer, 2026)](https://www.eurogamer.net/black-and-white-lionhead-peter-moylneux-retrospective-google-deepmind-gemini-ai) | [examples/black-and-white](examples/black-and-white/README.md), [specific/behaviour](specific/behaviour/README.md), [specific/characters](specific/characters/README.md) | 2026-12-04 |
 | 6 | [Goreslavets and Vartazarian with Francis, GDC Plays Loop Hero with Four Quarters team (video, March 2021)](https://www.youtube.com/watch?v=3hoFV6wueQ8) | [examples/loop-hero](examples/loop-hero/README.md), [general/grammars](general/grammars.md), [specific/dungeons](specific/dungeons/README.md), [specific/items](specific/items/README.md) | 2026-12-23 |
 | 6 | [Gotham et al., Open Music Theory 2e: Mediants (LibreTexts copy, CC BY-SA)](https://human.libretexts.org/Bookshelves/Music/Music_Theory/Open_Music_Theory_2e_%28Gotham_et_al.%29/05%3A_Chromaticism/5.15%3A_Mediants) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-15 |
+| 6 | [Graft, 7 questions for Desert Golfing creator Justin Smith (Game Developer, 26 September 2014)](https://www.gamedeveloper.com/design/7-questions-for-i-desert-golfing-i-creator-justin-smith) | [examples/desert-golfing](examples/desert-golfing/README.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-24 |
 | 6 | [Green, A third-person, action, roguelike, bullet-hell arcade thriller: The making of Returnal (Game Developer, 2022)](https://www.gamedeveloper.com/marketing/a-third-person-action-roguelike-bullet-hell-arcade-thriller-the-making-of-returnal) | [examples/returnal](examples/returnal/README.md) | 2026-12-23 |
 | 6 | [Green, Phased Searching with NEAT (2004)](https://sharpneat.sourceforge.io/phasedsearch.html) | [general/search-based](general/search-based.md) | 2026-12-23 |
 | 6 | [Greg Dixon and Nicholas Gulezian, The Soundscape of Suara: An Audio-Reactive Action Game (Game Developer blog, 2018)](https://www.gamedeveloper.com/audio/the-soundscape-of-suara-an-audio-reactive-action-game) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-22 |
@@ -2259,6 +2260,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Khronos Vulkan Tutorial, Foot Placement on Uneven Terrain](https://github.com/KhronosGroup/Vulkan-Tutorial/blob/main/en/Advanced_glTF/Procedural_Animation_IK/04_foot_placement.adoc) | [specific/animation](specific/animation/README.md) | 2026-12-14 |
 | 6 | [Khronos Vulkan Tutorial, Physics-Driven Procedural Lean](https://raw.githubusercontent.com/KhronosGroup/Vulkan-Tutorial/main/en/Advanced_glTF/Procedural_Animation_IK/06_physics_driven_lean.adoc) | [specific/animation](specific/animation/README.md) | 2026-12-21 |
 | 6 | [Kingsford, Exploring the Monte Carlo Forest: Using MCTS to Balance your Game (Roguelike Celebration 2026, video)](https://www.youtube.com/watch?v=9iTJ9Z8p0ao) | [general/search-based](general/search-based.md), [specific/behaviour](specific/behaviour/README.md), [specific/game-design](specific/game-design/README.md) | 2026-12-24 |
+| 6 | [Klepek, One Player's 21,000 Hole Quest to Beat the Seemingly Endless 'Desert Golf' (Vice, 8 January 2018)](https://www.vice.com/en/article/one-players-21000-hole-quest-to-beat-the-seemingly-endless-desert-golf/) | [examples/desert-golfing](examples/desert-golfing/README.md), [general/taxonomy](general/taxonomy.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-24 |
 | 6 | [Klonan, Friday Facts #445 – The Biters Bite Back](https://factorio.com/blog/post/fff-445) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
 | 6 | [Klotz and Sullivan, Exactly-Solvable Self-Trapping Lattice Walks, Part I: Trapping in Ladder Graphs (2022)](https://arxiv.org/abs/2207.00539) | [general/agents](general/agents.md) | 2026-12-22 |
 | 6 | [Kniberg, Minecraft terrain generation in a nutshell (video)](https://www.youtube.com/watch?v=CSa5O6knuwI) | [examples/minecraft](examples/minecraft/README.md) | 2026-11-30 |
@@ -2813,6 +2815,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Rain World Wiki, Lineage System](https://rainworld.miraheze.org/wiki/Lineage_System) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 6 | [Rain World Wiki, Lizards](https://rainworld.miraheze.org/wiki/Lizards) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 6 | [Rain World: Surviving in a Living Ecosystem](https://blog.playstation.com/2017/01/16/rain-world-surviving-in-a-living-ecosystem/) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
+| 6 | [Rajan, Interview With Justin Smith (Surviving the App Store, licence of 2015)](https://github.com/amirrajan/survivingtheappstore/blob/0edd1bac91c8e39f6982ad7f67b1770cab32748e/manuscript/desert-golfing-interview.md) | [examples/desert-golfing](examples/desert-golfing/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-24 |
 | 6 | [Random Map Generator (0 A.D. wiki)](https://gitea.wildfiregames.com/0ad/0ad/wiki/Random_Map_Generator) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 6 | [Random map generator, JavaScript documentation (Wildfire Games)](https://docs.wildfiregames.com/javascript/rmgen/) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 6 | [raw_resources.zip](https://the-sapling-builds.s3.eu-central-1.amazonaws.com/raw_resources.zip) | [examples/the-sapling](examples/the-sapling/README.md) | 2026-12-23 |
@@ -3391,7 +3394,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-7167 sources.
+7181 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -4772,6 +4775,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Kelly, Grow Up takes Bud the robot to new frontiers (PC Gamer, 2016)](https://www.pcgamer.com/grow-up-takes-bud-the-robot-to-new-frontiers/) | [examples/grow-home](examples/grow-home/README.md) | 2026-12-22 |
 | 5 | [Kelly, The making of horror masterpiece Alien: Isolation (PC Gamer, 2021)](https://www.pcgamer.com/the-making-of-horror-masterpiece-alien-isolation-it-was-a-giddy-exhausting-intense-time/) | [examples/alien-isolation](examples/alien-isolation/README.md) | 2026-12-23 |
 | 5 | [Ken Perlin, Noise and Turbulence (Academy Award page)](https://mrl.cs.nyu.edu/~perlin/doc/oscar.html) | [general/noise](general/noise.md) | 2026-11-28 |
+| 5 | [Keogh, Exploring the Desert (Reverse Shot, 30 October 2014)](https://reverseshot.org/features/1927/desert_golfing) | [examples/desert-golfing](examples/desert-golfing/README.md), [general/randomness](general/randomness.md) | 2026-12-24 |
 | 5 | [Kerbal Space Program Wiki, 0.21](https://wiki.kerbalspaceprogram.com/wiki/0.21) | [examples/kerbal-space-program](examples/kerbal-space-program/README.md) | 2026-12-23 |
 | 5 | [Kerr, Abandoning subtlety to create immersive AI encounters (2017)](https://www.gamedeveloper.com/programming/abandoning-subtlety-to-create-immersive-ai-encounters) | [examples/halo](examples/halo/README.md) | 2026-12-22 |
 | 5 | [Kerr, Q&A: Implementing and balancing traversal mechanics in Grow Up (Gamasutra, 2016)](https://www.gamedeveloper.com/design/q-a-implementing-and-balancing-traversal-mechanics-in-i-grow-up-i-) | [examples/grow-home](examples/grow-home/README.md) | 2026-12-22 |
@@ -6820,6 +6824,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [AIWisdom, GDC papers (list of game AI articles)](http://www.aiwisdom.com/byresource_gdc.html) | [examples/black-and-white](examples/black-and-white/README.md) | 2026-12-22 |
 | 4 | [AIWisdom, Learning (list of game AI articles)](http://www.aiwisdom.com/ai_learning.html) | [examples/black-and-white](examples/black-and-white/README.md) | 2026-12-22 |
 | 4 | [Alex Wiltshire, Old school roguelike Rift Wizard is no looker (PC Gamer, 2021)](https://www.pcgamer.com/old-school-roguelike-rift-wizard-is-no-looker-but-its-a-tactical-slaughterfest-so-deep-you-could-drown/) | [examples/rift-wizard](examples/rift-wizard/README.md) | 2026-12-22 |
+| 4 | [Alexander, Working in Video Games This Year Was a Long, Brutal Slog (Vice, 19 December 2014)](https://www.vice.com/en/article/desert-golfing-and-video-gamings-gradual-march-to-the-other-side-887/) | [examples/desert-golfing](examples/desert-golfing/README.md) | 2026-12-24 |
 | 4 | [Alice O'Connor, Brotato scratches that Vampire Survivors itch (Rock Paper Shotgun, 15 November 2022)](https://www.rockpapershotgun.com/brotato-scratches-that-vampire-survivors-itch-faster-and-bloodier) | [examples/brotato](examples/brotato/README.md), [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 4 | [Alissa McAloon, How Supergiant weaves narrative rewards into Hades' cycle of perpetual death (Game Developer, 2020)](https://www.gamedeveloper.com/design/how-supergiant-weaves-narrative-rewards-into-i-hades-i-cycle-of-perpetual-death) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 4 | [AMD GPUOpen, GDC 2018 presentations](https://gpuopen.com/events/gdc-2018-presentations/) | [examples/far-cry-5](examples/far-cry-5/README.md) | 2026-12-22 |
@@ -7376,6 +7381,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Darkvater, OpenTTD 0.5.0 (Final) out (openttd.org, 2007)](https://www.openttd.org/news/2007/02/27/openttd-0-5-0-final-out) | [examples/openttd](examples/openttd/README.md) | 2026-12-02 |
 | 4 | [David L. Craddock, Anything But Sports: The Making of FTL, chapter 2 (Episodic Content, 2015)](https://episodiccontentmag.com/2015/06/10/anything-but-sports-the-making-of-ftl-chapter-2-of-4/) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 4 | [David L. Craddock, Anything But Sports: The Making of FTL, chapter 3 (Episodic Content, 2015)](https://episodiccontentmag.com/2015/07/10/anything-but-sports-the-making-of-ftl-chapter-3-of-4/) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
+| 4 | [Davies, Golf on Mars Review (Finger Guns, 29 June 2020)](https://fingerguns.net/reviews/2020/06/29/golf-on-mars-review-a-new-spin-on-a-classic/) | [examples/desert-golfing](examples/desert-golfing/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-24 |
 | 4 | [Davies, SpaceshipGenerator, LICENSE (0fe0149)](https://github.com/a1studmuffin/SpaceshipGenerator/blob/0fe0149c9d033ac53829c3ace8dddef97209f53c/LICENSE) | [examples/spaceship-generator](examples/spaceship-generator/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
 | 4 | [Davies, SpaceshipGenerator, spaceship_generator.py (06bef8c, June 2016)](https://github.com/a1studmuffin/SpaceshipGenerator/blob/06bef8cd48a78c2aa7ffe66e9b2a63c7660d46b7/spaceship_generator.py) | [examples/spaceship-generator](examples/spaceship-generator/README.md) | 2026-12-23 |
 | 4 | [Davies, SpaceshipGenerator, spaceship_generator.py (849d53e, version 1.1.2)](https://github.com/a1studmuffin/SpaceshipGenerator/blob/849d53e388cadb2aed0c05c0ccbdc73f241ce435/spaceship_generator.py) | [examples/spaceship-generator](examples/spaceship-generator/README.md) | 2026-12-23 |
@@ -8057,6 +8063,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Kotaku, 2019](https://kotaku.com/the-creators-of-into-the-breach-came-very-close-to-givi-1833498295) | [examples/downwell](examples/downwell/README.md), [examples/eldritch](examples/eldritch/README.md), [examples/everspace](examples/everspace/README.md), [examples/into-the-breach](examples/into-the-breach/README.md), [examples/luck-be-a-landlord](examples/luck-be-a-landlord/README.md), [examples/mother-machine](examples/mother-machine/README.md), [examples/pacific-drive](examples/pacific-drive/README.md), [examples/slay-the-spire-2](examples/slay-the-spire-2/README.md), [examples/spelunky](examples/spelunky/README.md) | 2026-12-02 |
 | 4 | [Kris Graft, Spelunky's new Daily Challenge destined to infuriate, engage players (Game Developer, 2013)](https://www.gamedeveloper.com/business/-i-spelunky-i-s-new-daily-challenge-destined-to-infuriate-engage-players) | [examples/spelunky](examples/spelunky/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-11-28 |
 | 4 | [Krueger, Returnal 2.0 update brings Suspend Cycle and photo mode (PlayStation Blog, 2021)](https://blog.playstation.com/2021/10/26/returnal-2-0-update-brings-suspend-cycle-and-photo-mode/) | [examples/returnal](examples/returnal/README.md) | 2026-12-23 |
+| 4 | [Kubas-Meyer, Lost For Thousands of Strokes (The Daily Beast, 2 January 2015)](https://www.thedailybeast.com/lost-for-thousands-of-strokes-desert-golfing-is-angry-birds-as-modern-art) | [examples/desert-golfing](examples/desert-golfing/README.md) | 2026-12-24 |
 | 4 | [Kurokawa, Interview with Moppin (2017, reposted by the interviewer on note in 2022, in Japanese)](https://note.com/game_archeology/n/ne8a5e3da21b1) | [examples/downwell](examples/downwell/README.md) | 2026-12-23 |
 | 4 | [Lahti, Loop Hero review (PC Gamer, 4 March 2021)](https://www.pcgamer.com/loop-hero-review/) | [examples/loop-hero](examples/loop-hero/README.md) | 2026-12-23 |
 | 4 | [Lahti, Loop Hero tips (PC Gamer, 19 March 2021)](https://www.pcgamer.com/loop-hero-tips-guide/) | [examples/loop-hero](examples/loop-hero/README.md), [specific/items](specific/items/README.md) | 2026-12-23 |
@@ -8724,6 +8731,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [pouët.net, fr-08: .the .product by Farbrausch](https://www.pouet.net/prod.php?which=1221) | [examples/kkrieger](examples/kkrieger/README.md) | 2026-12-02 |
 | 4 | [Prescott, New Minecraft Dungeons video is all about the blocky environments (PC Gamer, 25 February 2020)](https://www.pcgamer.com/new-minecraft-dungeons-video-is-all-about-the-blocky-environments/) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
 | 4 | [Press kit](https://thesaplinggame.com/press/sheet.html) | [examples/spore](examples/spore/README.md), [examples/the-sapling](examples/the-sapling/README.md) | 2026-12-23 |
+| 4 | [Priestman, Creator of deliberately bland Desert Golfing rejects 'standing out' on the App Store (Pocket Gamer, 8 August 2014)](https://www.pocketgamer.com/desert-golfing/creator-of-deliberately-bland-desert-golfing-rejects-standing-out-on-the-app-sto/) | [examples/desert-golfing](examples/desert-golfing/README.md) | 2026-12-24 |
 | 4 | [Priestman, Waypoint](https://www.vice.com/en/article/rain-world-is-like-stalker-but-a-platformer-and-youre-a-rodent/) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 4 | [Priority Interrupt, Bugfix update 1.01 (Steam, 7 February 2018)](https://steamcommunity.com/games/249630/announcements/detail/1671268934745056250) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 4 | [Priority Interrupt, Bugfix update 1.02 (Steam, 18 February 2018)](https://steamcommunity.com/games/249630/announcements/detail/3373630322310039763) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
@@ -8912,6 +8920,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Rouli, Spore's .png format (illustrated) (2008)](http://www.rouli.net/2008/08/spores-png-format-illustrated.html) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 4 | [RPGFan, David Brevik Interview (Dave Yeager, 2014)](https://www.rpgfan.com/feature/david-brevik-interview/) | [examples/angband](examples/angband/README.md), [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 4 | [Rubber Duck Games, How Rubber Duck Games developed an Evil Wizard boss fight (Unity blog, 2023)](https://unity.com/blog/games/how-rubber-duck-games-developed-evil-wizard-boss-fight) | [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-12-22 |
+| 4 | [Rudin, Desert Golfing's first unbeatable level has finally been discovered (Kill Screen, 8 March 2016)](https://www.killscreen.com/desert-golfings-first-unbeatable-level-has-finally-been-discovered/) | [examples/desert-golfing](examples/desert-golfing/README.md) | 2026-12-24 |
 | 4 | [Ruin or Redemption: The Making of 'Darkest Dungeon II'](https://gdcvault.com/play/1034208/Ruin-or-Redemption-The-Making) | [examples/darkest-dungeon-ii](examples/darkest-dungeon-ii/README.md) | 2026-12-03 |
 | 4 | [Rust Wiki, Topology](https://wiki.facepunch.com/rust/Topology) | [examples/rust](examples/rust/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-12-04 |
 | 4 | [RustMaps, Map Generator guide](https://rustmaps.com/guides/map-generator) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
@@ -9008,6 +9017,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Slay the Spire Wiki, Patch Notes](https://slaythespire.wiki.gg/wiki/Patch_Notes) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 4 | [Slay the Spire Wiki, Slay the Spire 2: Map Locations](https://slaythespire.wiki.gg/wiki/Slay_the_Spire_2:Map_Locations) | [examples/slay-the-spire-2](examples/slay-the-spire-2/README.md) | 2026-12-23 |
 | 4 | [Slipped, This Week In Veloren 124: Caves (2021)](https://veloren.net/blog/devblog-124/) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
+| 4 | [Smith, Desert Golfing, version history (App Store, 2014 to 2017)](https://apps.apple.com/us/app/desert-golfing/id902062673) | [examples/desert-golfing](examples/desert-golfing/README.md) | 2026-12-24 |
+| 4 | [Smith, Golf On Mars, version history (App Store, 2020)](https://apps.apple.com/us/app/golf-on-mars/id1509500916) | [examples/desert-golfing](examples/desert-golfing/README.md) | 2026-12-24 |
 | 4 | [Smith, Heat Signature is a comic cosmic playground (Rock Paper Shotgun, March 2017)](https://www.rockpapershotgun.com/heat-signature-pause-play) | [examples/heat-signature](examples/heat-signature/README.md) | 2026-12-23 |
 | 4 | [smog_alado, 2019](https://www.reddit.com/r/IntoTheBreach/comments/dhxkzv/discussion_diving_deep_inside_the_final_mission/) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 4 | [smog_alado, 2021](https://www.reddit.com/r/IntoTheBreach/comments/ovyja5/comment/h7dmrko/) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
@@ -9102,6 +9113,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Steam, Endless Legend 2](https://store.steampowered.com/app/3407390/) | [examples/humankind](examples/humankind/README.md) | 2026-12-23 |
 | 4 | [Steam, Everspace](https://store.steampowered.com/app/396750/EVERSPACE/) | [examples/everspace](examples/everspace/README.md) | 2026-12-23 |
 | 4 | [Steam, Everspace 2](https://store.steampowered.com/app/1128920/EVERSPACE_2/) | [examples/everspace](examples/everspace/README.md) | 2026-12-23 |
+| 4 | [Steam, Golf On Mars (2020)](https://store.steampowered.com/app/1340570/Golf_On_Mars/) | [examples/desert-golfing](examples/desert-golfing/README.md) | 2026-12-24 |
 | 4 | [Steam, Heat Signature (store page)](https://store.steampowered.com/app/268130/Heat_Signature/) | [examples/heat-signature](examples/heat-signature/README.md) | 2026-12-23 |
 | 4 | [Steam, Hexcells Infinite](https://store.steampowered.com/app/304410/Hexcells_Infinite/) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 4 | [Steam, Humankind](https://store.steampowered.com/app/1124300/HUMANKIND/) | [examples/humankind](examples/humankind/README.md) | 2026-12-23 |
@@ -9294,7 +9306,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [The Legend of Zelda (video game) (Wikipedia)](https://en.wikipedia.org/wiki/The_Legend_of_Zelda_%28video_game%29) | [examples/a-robot-named-fight](examples/a-robot-named-fight/README.md), [examples/star-of-providence](examples/star-of-providence/README.md), [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md) | 2026-12-23 |
 | 4 | [The Loadout, on Pacific Drive's save system (1 March 2024)](https://theloadout.com/pacific-drive/save-system-update) | [examples/pacific-drive](examples/pacific-drive/README.md) | 2026-12-23 |
 | 4 | [The New York Times Company, Wordle Is Joining The New York Times Games (2022)](https://www.nytco.com/press/wordle-new-york-times-games/) | [examples/wordle](examples/wordle/README.md) | 2026-12-23 |
-| 4 | [The New York Times, Wordle Review No. 1,689 (2026)](https://www.nytimes.com/2026/02/01/crosswords/wordle-review-1689.html) | [examples/wordle](examples/wordle/README.md) | 2026-12-23 |
+| 4 | [The New York Times, Wordle Review No. 1,689 (2026)](https://www.nytimes.com/2026/02/01/crosswords/wordle-review-1689.html) | [examples/wordle](examples/wordle/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
 | 4 | [The Opinionated Gamers, Review of Oath (2021)](https://opinionatedgamers.com/2021/11/08/review-of-oath-chronicles-of-empire-and-exile/) | [examples/oath](examples/oath/README.md) | 2026-12-24 |
 | 4 | [The Plan! (Steam, May 2025)](https://steamcommunity.com/games/686060/announcements/detail/529845510803030087) | [examples/mewgenics](examples/mewgenics/README.md) | 2026-12-23 |
 | 4 | [The Powder Toy, DUST.cpp (source code)](https://github.com/The-Powder-Toy/The-Powder-Toy/blob/b3e723a7ad4d21e89c3632305d8d16bc5f3512d5/src/simulation/elements/DUST.cpp) | [general/simulation](general/simulation.md) | 2026-12-23 |
@@ -9555,6 +9567,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [voicelinegenerator.js](https://github.com/pernyblom/pernyblom.github.io/blob/4c7bda3cd3457bed7a781f2fe879ddf97651f4e9/abundant-music/js/voicelinegenerator.js) | [examples/abundant-music](examples/abundant-music/README.md) | 2026-12-23 |
 | 4 | [Walden, Behind the superb sound of Zelda (A Sound Effect, 2024)](https://www.asoundeffect.com/zelda-game-sound-design/) | [examples/tears-of-the-kingdom](examples/tears-of-the-kingdom/README.md) | 2026-12-24 |
 | 4 | [Wallis, Q&A: Ubisoft's Petz executive producer Tony Van (2006)](https://www.gamedeveloper.com/game-platforms/q-a-ubisoft-s-i-petz-i-executive-producer-tony-van) | [examples/petz](examples/petz/README.md) | 2026-12-22 |
+| 4 | [Waltorious, I Have Golfed The Desert (5 April 2022)](https://waltoriouswritesaboutgames.com/2022/04/05/i-have-golfed-the-desert/) | [examples/desert-golfing](examples/desert-golfing/README.md) | 2026-12-24 |
 | 4 | [Wang et al., Residual-MPPI: Online Policy Customization for Continuous Control (arXiv, 2024)](https://arxiv.org/abs/2407.00898) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
 | 4 | [Warframe Wiki, AI Director](https://wiki.warframe.com/w/AI_Director) | [examples/warframe](examples/warframe/README.md) | 2026-12-23 |
 | 4 | [Warframe Wiki, Corpus Ship](https://wiki.warframe.com/w/Corpus_Ship) | [examples/warframe](examples/warframe/README.md) | 2026-12-23 |
@@ -9583,7 +9596,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [WCA Regulations, draft dated January 2, 2027 (draft branch)](https://github.com/thewca/wca-regulations/blob/878551e740584fefb5cada0e689650791b74a2f1/wca-regulations.md) | [examples/tnoodle](examples/tnoodle/README.md) | 2026-12-22 |
 | 4 | [Weeks, TCEC DFRC1 (2022)](https://chess960frc.blogspot.com/2022/08/tcec-dfrc1.html) | [examples/chess960](examples/chess960/README.md) | 2026-12-22 |
 | 4 | [Wehrle, Oath Designer Diary 8: Destinations and Paths (Leder Games, 2019)](https://ledergames.com/blogs/news/oath-designer-diary-8-destinations-and-paths-victory-part-3) | [examples/oath](examples/oath/README.md) | 2026-12-24 |
-| 4 | [WEMU, creative:impact with Tracy Bennett (2023)](https://www.wemu.org/show/creative-impact/2023-01-24/creative-impact-whats-in-every-five-letter-wordle-t-r-a-c-y) | [examples/wordle](examples/wordle/README.md) | 2026-12-23 |
+| 4 | [WEMU, creative:impact with Tracy Bennett (2023)](https://www.wemu.org/show/creative-impact/2023-01-24/creative-impact-whats-in-every-five-letter-wordle-t-r-a-c-y) | [examples/wordle](examples/wordle/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
 | 4 | [Werner, Really Bad Chess Review: Really Close (Gamezebo, 2016)](https://www.gamezebo.com/reviews/really-bad-chess-review-really-close/) | [examples/really-bad-chess](examples/really-bad-chess/README.md), [general/randomness](general/randomness.md) | 2026-12-23 |
 | 4 | [Wes Fenlon, So, so many Vampire Survivors clones came out this year (PC Gamer, 29 December 2022)](https://www.pcgamer.com/so-so-many-vampire-survivors-clones-came-out-this-year/) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 4 | [Wes Fenlon, Unexplored weaves personal roguelike stories with clever random generation (PC Gamer, 2017)](https://www.pcgamer.com/unexplored-weaves-personal-roguelike-stories-with-clever-random-generation/) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
@@ -10192,6 +10205,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Noisestorm, The Future Of Crab Champions (Steam, 18 March 2026)](https://steamcommunity.com/games/774801/announcements/detail/498348851509331000) | [examples/crab-champions](examples/crab-champions/README.md) | 2026-12-23 |
 | 3 | [Norris, Super Meat Boy Forever Review (VGChartz, 2020)](https://www.vgchartz.com/article/446817/super-meat-boy-forever-ns/) | [examples/super-meat-boy-forever](examples/super-meat-boy-forever/README.md) | 2026-12-23 |
 | 3 | [Nuclear Throne (Steam)](https://store.steampowered.com/app/242680/Nuclear_Throne/) | [examples/nuclear-throne](examples/nuclear-throne/README.md) | 2026-12-22 |
+| 3 | [O'Connor, On Desert Golfing and naming my company (Game Developer blog, 1 September 2014)](https://www.gamedeveloper.com/design/on-desert-golfing-and-naming-my-company) | [examples/desert-golfing](examples/desert-golfing/README.md) | 2026-12-24 |
 | 3 | [Oblivion Construction Set Wiki, Face Advanced Tab](https://cs.uesp.net/wiki/Face_Advanced_Tab) | [examples/facegen](examples/facegen/README.md) | 2026-12-23 |
 | 3 | [Oblivion Construction Set Wiki, Face Tab](https://cs.uesp.net/wiki/Face_Tab) | [examples/facegen](examples/facegen/README.md) | 2026-12-23 |
 | 3 | [obstacle-tower-source, first open release, README](https://github.com/Unity-Technologies/obstacle-tower-source/blob/500b8dfd67f0893fbf6ed84400938c5ba9d89d13/README.md) | [examples/obstacle-tower](examples/obstacle-tower/README.md) | 2026-12-23 |
@@ -10256,6 +10270,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [PuzzleScript, LICENSE (commit 8abf7da)](https://github.com/increpare/PuzzleScript/blob/8abf7da0ba8a5d183751933387fb23f2be890999/LICENSE) | [examples/puzzlescript](examples/puzzlescript/README.md) | 2026-12-23 |
 | 3 | [PuzzleScript, testdata.js (commit 8abf7da)](https://github.com/increpare/PuzzleScript/blob/8abf7da0ba8a5d183751933387fb23f2be890999/src/tests/resources/testdata.js) | [examples/puzzlescript](examples/puzzlescript/README.md) | 2026-12-23 |
 | 3 | [PuzzleScript, testingFrameWork.js (commit 8abf7da)](https://github.com/increpare/PuzzleScript/blob/8abf7da0ba8a5d183751933387fb23f2be890999/src/tests/resources/testingFrameWork.js) | [examples/puzzlescript](examples/puzzlescript/README.md) | 2026-12-23 |
+| 3 | [Rad, Someone stitched together 10,000 holes in Desert Golfing and made a video (Pocket Gamer, 18 October 2014)](https://www.pocketgamer.com/desert-golfing/someone-stitched-together-10-000-holes-in-desert-golfing-and-made-a-video/) | [examples/desert-golfing](examples/desert-golfing/README.md) | 2026-12-24 |
 | 3 | [Randall with Cureton and To, 'We try not to make it painful, except when it comes to skill' (PC Gamer, 2024)](https://www.pcgamer.com/games/third-person-shooter/we-try-not-to-make-it-painful-except-when-it-comes-to-skill-remnant-2-design-leads-talk-adding-player-driven-qol-features-and-the-task-of-making-a-player-friendly-soulslike/) | [examples/remnant-ii](examples/remnant-ii/README.md) | 2026-12-23 |
 | 3 | [Random Biome Library (0 A.D. wiki)](https://gitea.wildfiregames.com/0ad/0ad/wiki/Random_Biome_Library) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 3 | [Random Map Scripting Functions (0 A.D. wiki, 2004-2005 design)](https://gitea.wildfiregames.com/0ad/0ad/wiki/Random_Map_Scripting_Functions) | [examples/0-ad](examples/0-ad/README.md), [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
@@ -10374,8 +10389,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Square Enix, Rise of the Tomb Raider: 20 Year Celebration press release (2016)](https://press.na.square-enix.com/Video-Game-and-Entertainment-Icon-Celebrates-Two-Decades-of-Adventures) | [examples/rise-of-the-tomb-raider](examples/rise-of-the-tomb-raider/README.md) | 2026-12-22 |
 | 3 | [Star of Providence Wiki, Team D-13](https://starofprovidence.wiki.gg/wiki/Team_D-13) | [examples/star-of-providence](examples/star-of-providence/README.md) | 2026-12-23 |
 | 3 | [Star of Providence Wiki, Unlockables](https://starofprovidence.wiki.gg/wiki/Unlockables) | [examples/star-of-providence](examples/star-of-providence/README.md) | 2026-12-23 |
+| 3 | [Steam forum, Anything after hole 10,000? (Desert Golfing, 2018 to 2021)](https://steamcommunity.com/app/757040/discussions/0/1696043806557606087) | [examples/desert-golfing](examples/desert-golfing/README.md) | 2026-12-24 |
 | 3 | [Steam forum, bug report with seed 6FCB14A3 (August 2018)](https://steamcommunity.com/app/312200/discussions/0/1741090666216542670/) | [examples/chasm](examples/chasm/README.md) | 2026-12-23 |
 | 3 | [Steam forum, Build 42 seeds, Map Generation? (2025)](https://steamcommunity.com/app/108600/discussions/0/592888028697999558) | [examples/project-zomboid](examples/project-zomboid/README.md) | 2026-12-23 |
+| 3 | [Steam forum, how am I supposed to get past this? (Golf On Mars, 2020)](https://steamcommunity.com/app/1340570/discussions/0/4276687120028953205/) | [examples/desert-golfing](examples/desert-golfing/README.md) | 2026-12-24 |
 | 3 | [Steam forum, I thought this was about driving, page 12 (February 2024)](https://steamcommunity.com/app/1458140/discussions/0/4211497623313177355/?ctp=12) | [examples/pacific-drive](examples/pacific-drive/README.md) | 2026-12-23 |
 | 3 | [Steam, ABZU](https://store.steampowered.com/app/384190/ABZU/) | [examples/abzu](examples/abzu/README.md) | 2026-12-23 |
 | 3 | [Steam, Against the Storm](https://store.steampowered.com/app/1336490/Against_the_Storm/) | [examples/against-the-storm](examples/against-the-storm/README.md) | 2026-12-23 |
