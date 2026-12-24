@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "populous": "lucide/arrow-up-down",
     "rescue-on-fractalus": "lucide/plane-takeoff",
     "pitfall": "lucide/joystick",
     "the-sentinel": "lucide/tower-control",

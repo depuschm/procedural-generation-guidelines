@@ -48,7 +48,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3434 sources.
+3438 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -870,6 +870,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Mojang, Minecraft Snapshot 21w41a](https://www.minecraft.net/en-us/article/minecraft-snapshot-21w41a) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md), [general/randomness](general/randomness.md) | 2026-12-19 |
 | 7 | [Mojang, New World Generation in Java Available for Testing](https://www.minecraft.net/en-us/article/new-world-generation-java-available-testing) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md), [examples/minecraft/terrain](examples/minecraft/terrain.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
 | 7 | [Mojang, The road to Dungeons (2020)](https://www.minecraft.net/en-us/article/the-road-dungeons) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md), [general/taxonomy](general/taxonomy.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-23 |
+| 7 | [Molyneux, Classic Game Postmortem: Populous (GDC 2011)](https://www.youtube.com/watch?v=VIaK6y5kdro) | [examples/populous](examples/populous/README.md), [general/taxonomy](general/taxonomy.md), [specific/terrain](specific/terrain/README.md) | 2026-12-24 |
 | 7 | [Mongeau, Behind the Sound of No Man's Sky: A Q&A with Paul Weir on Procedural Audio (A Sound Effect, 2017)](https://www.asoundeffect.com/no-mans-sky-sound-procedural-audio/) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 7 | [Montfort, Curveship-py 0.6.01 (source code, 2020)](https://nickm.com/curveship/curveship-py-0601.zip) | [examples/curveship](examples/curveship/README.md), [specific/derived-content](specific/derived-content/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-23 |
 | 7 | [Montfort, Curveship: An Interactive Fiction System for Interactive Narrating (NAACL HLT workshop, 2009)](https://aclanthology.org/W09-2008/) | [examples/curveship](examples/curveship/README.md) | 2026-12-23 |
@@ -1360,6 +1361,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Alexander, Three Clue Rule (The Alexandrian, 8 May 2008)](https://thealexandrian.net/wordpress/1118/roleplaying-games/three-clue-rule) | [specific/puzzles](specific/puzzles/README.md), [specific/quests](specific/quests/README.md) | 2026-12-23 |
 | 6 | [Alonso et al., Diffusion for World Modeling: Visual Details Matter in Atari (DIAMOND, 2024)](https://arxiv.org/abs/2405.12399) | [examples/oasis](examples/oasis/README.md), [general/machine-learning](general/machine-learning.md) | 2026-12-22 |
 | 6 | [Alvarez, Dahlskog, Font and Togelius, Empowering Quality Diversity in Dungeon Design with Interactive Constrained MAP-Elites (IEEE CoG 2019)](https://arxiv.org/abs/1906.05175) | [examples/baba-is-yall](examples/baba-is-yall/README.md), [general/search-based](general/search-based.md) | 2026-12-01 |
+| 6 | [Amigatronics, Amigamers: Interview to Glenn Corpes (2013)](https://amigatronics.com/2013/09/01/amigamers-interview-to-glenn-corpes-english-version/) | [examples/populous](examples/populous/README.md), [general/taxonomy](general/taxonomy.md), [specific/terrain](specific/terrain/README.md) | 2026-12-24 |
 | 6 | [Amit Patel, Mapgen4: goals](https://simblob.blogspot.com/2018/08/mapgen4-goals.html) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md), [general/simulation](general/simulation.md) | 2026-11-28 |
 | 6 | [Amit Patel, Mapgen4: rainfall](https://simblob.blogspot.com/2018/09/mapgen4-rainfall.html) | [examples/azgaars-fantasy-map-generator](examples/azgaars-fantasy-map-generator/README.md), [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md), [general/showcase](general/showcase.md), [general/simulation](general/simulation.md) | 2026-11-28 |
 | 6 | [Amit Patel, Mapgen4: river representation](https://simblob.blogspot.com/2018/10/mapgen4-river-representation.html) | [specific/terrain](specific/terrain/README.md) | 2026-11-29 |
@@ -3203,6 +3205,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Terraria Wiki, Special world seeds](https://terraria.wiki.gg/wiki/Special_world_seeds) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
 | 6 | [Terraria Wiki, World Seed](https://terraria.wiki.gg/wiki/World_Seed) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
 | 6 | [Terraria Wiki, World size](https://terraria.wiki.gg/wiki/World_size) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
+| 6 | [Tetracorp, Exploring Populous: Level format (Amiga)](https://tetracorp.github.io/populous/analysis/level-format.html) | [examples/populous](examples/populous/README.md), [general/randomness](general/randomness.md), [general/taxonomy](general/taxonomy.md) | 2026-12-24 |
 | 6 | [Tetris Wiki, Random Generator](https://tetris.wiki/Random_Generator) | [examples/tetris](examples/tetris/README.md), [general/randomness](general/randomness.md) | 2026-11-29 |
 | 6 | [TextWorld at commit 2e28905, container.twl (source data)](https://github.com/microsoft/TextWorld/blob/2e28905245d3ece9a891b5a23b893ed1634b5b33/textworld/generator/data/logic/container.twl) | [examples/textworld](examples/textworld/README.md) | 2026-12-23 |
 | 6 | [TextWorld at commit 2e28905, game.py (source code)](https://github.com/microsoft/TextWorld/blob/2e28905245d3ece9a891b5a23b893ed1634b5b33/textworld/generator/game.py) | [examples/textworld](examples/textworld/README.md), [general/randomness](general/randomness.md) | 2026-12-23 |
@@ -3467,6 +3470,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [XLand-MiniGrid: Scalable Meta-Reinforcement Learning Environments in JAX (Nikulin et al., NeurIPS 2024)](https://arxiv.org/abs/2312.12044) | [examples/xland](examples/xland/README.md) | 2026-12-23 |
 | 6 | [Yarwood, Bruce Nesmith on TSR, Elder Scrolls and Daggerfall's 'Miserable' Crunch (Time Extension, 2026)](https://www.timeextension.com/features/best-of-2026-im-the-luckiest-son-of-a-bch-in-the-industry-skyrims-bruce-nesmith-on-tsr-elder-scrolls-and-daggerfalls-miserable-crunch) | [examples/daggerfall](examples/daggerfall/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-24 |
 | 6 | [Yarwood, The Making Of The Elder Scrolls II - Daggerfall (Time Extension, 2026)](https://www.timeextension.com/features/the-making-of-the-elder-scrolls-ii-daggerfall-the-next-thing-i-know-im-building-one-of-the-largest-procedurally-generated-games-ever) | [examples/daggerfall](examples/daggerfall/README.md), [examples/starfield](examples/starfield/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-24 |
+| 6 | [Yarwood, The Making Of: Powermonger (Time Extension, 2024)](https://www.timeextension.com/features/the-making-of-powermonger-bullfrogs-forgotten-rts-follow-up-to-populous) | [examples/populous](examples/populous/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-24 |
 | 6 | [YellowAfterlife, Nuclear Throne: Update 99 (2017)](https://yal.cc/nuclear-throne-u99/) | [examples/nuclear-throne](examples/nuclear-throne/README.md) | 2026-12-22 |
 | 6 | [Yin-Poole, Eric Chahi on From Dust, Peter Molyneux and what's next (Eurogamer, 2011)](https://www.eurogamer.net/eric-chahi-on-from-dust-peter-molyneux-and-whats-next-interview) | [examples/from-dust](examples/from-dust/README.md), [general/simulation](general/simulation.md) | 2026-12-23 |
 | 6 | [Young, Wavatars Process](https://www.shamusyoung.com/twentysidedtale/?p=1463) | [examples/identicons](examples/identicons/README.md), [specific/characters](specific/characters/README.md) | 2026-12-23 |
@@ -3489,7 +3493,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-7520 sources.
+7538 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -3621,6 +3625,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Anuken, Mindustry releases (GitHub)](https://github.com/Anuken/Mindustry/releases) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
 | 5 | [Anuken, v8 Build 147 beta release notes (GitHub, 11 April 2025)](https://github.com/Anuken/Mindustry/releases/tag/v147) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
 | 5 | [Anuken, v8 Build 157 release notes (GitHub, 9 April 2026)](https://github.com/Anuken/Mindustry/releases/tag/v157) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
+| 5 | [Arcade Attack, Glenn Corpes Interview (2015)](https://www.arcadeattack.co.uk/glenn-corpes-interview-bullfrog-ea/) | [examples/populous](examples/populous/README.md) | 2026-12-24 |
 | 5 | [Arendt, Exclusive: The Brains Behind Plants vs. Zombies (The Escapist, 2009)](https://www.escapistmagazine.com/exclusive-the-brains-behind-plants-vs-zombies/) | [examples/plants-vs-zombies](examples/plants-vs-zombies/README.md) | 2026-12-23 |
 | 5 | [Ariutti, Game Audio series: iMuse, part 1 (2024)](https://ariutti.github.io/articles/game_audio_series_imuse_pt1_intro/index.html) | [examples/monkey-island-2](examples/monkey-island-2/README.md) | 2026-12-22 |
 | 5 | [Armagon, July 17th – The challenges of making a microdungeon (Starbound dev blog, 2014)](https://playstarbound.com/july-17th-the-challenges-of-making-a-microdungeon/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
@@ -4894,6 +4899,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Kapoulkine, Eight years at Roblox](https://zeux.io/2020/08/02/eight-years-at-roblox/) | [examples/roblox-terrain](examples/roblox-terrain/README.md) | 2026-12-09 |
 | 5 | [Karl Sims, Evolved Virtual Creatures (project page)](https://www.karlsims.com/evolved-virtual-creatures.html) | [examples/evolved-virtual-creatures](examples/evolved-virtual-creatures/README.md) | 2026-12-23 |
 | 5 | [Karmaker, Vegetation Creation for Video Games (80 Level, 2016)](https://80.lv/articles/vegetation-creation-for-video-games) | [examples/speedtree](examples/speedtree/README.md) | 2026-12-23 |
+| 5 | [Karsmakers and others, Electronic Arts, interview with Bullfrog (ST NEWS 4/4, 1989)](https://st-news.com/issues/st-news-volume-4-issue-4/week-one/electronic-arts) | [examples/populous](examples/populous/README.md) | 2026-12-24 |
 | 5 | [Kate Compton, tracery.js (getRandomIndex uses Math.random)](https://github.com/galaxykate/tracery/blob/master/tracery.js) | [general/grammars](general/grammars.md) | 2026-11-28 |
 | 5 | [Kato, The Sports Desk: 30 Details About Dirt 4 (Game Informer, 2017)](https://gameinformer.com/b/features/archive/2017/04/03/the-sports-desk-30-details-about-dirt-4) | [examples/dirt-4](examples/dirt-4/README.md) | 2026-12-23 |
 | 5 | [Kaufmann, Procedural Animation: Locomotion (Part 1) (Little Polygon, 2023)](https://blog.littlepolygon.com/posts/loco1/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
@@ -5123,8 +5129,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Machinations documentation](https://machinations.io/docs) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
 | 5 | [Magenta, music_vae, configs.py (source code, January 2026)](https://github.com/magenta/magenta/blob/c15687ebd1c1cc12658cd468c737d3c24c02b918/magenta/models/music_vae/configs.py) | [examples/music-vae](examples/music-vae/README.md) | 2026-12-23 |
 | 5 | [Magenta, note-seq, melodies_lib.py (source code, February 2025)](https://github.com/magenta/note-seq/blob/35825508885343fb06f93dc87ff491dbbf034505/note_seq/melodies_lib.py) | [examples/music-vae](examples/music-vae/README.md) | 2026-12-23 |
+| 5 | [Maher, Bullfrog after Populous (The Digital Antiquarian, 2020)](https://www.filfre.net/2020/09/bullfrog-after-populous/) | [examples/populous](examples/populous/README.md) | 2026-12-24 |
 | 5 | [Maher, Elite (or, The Universe on 32 K Per Day) (The Digital Antiquarian, 2013)](https://www.filfre.net/2013/12/elite/) | [examples/elite](examples/elite/README.md) | 2026-12-23 |
 | 5 | [Maher, Part 3](https://www.filfre.net/2024/02/the-rise-of-pomg-part-3-competition-and-conflict/) | [examples/ultima-online](examples/ultima-online/README.md) | 2026-12-01 |
+| 5 | [Maher, Peter Molyneux's Kingdom in a Box (The Digital Antiquarian, 2016)](https://www.filfre.net/2016/06/peter-molyneuxs-kingdom-in-a-box/) | [examples/populous](examples/populous/README.md) | 2026-12-24 |
 | 5 | [Maher, SimCity, Part 1: Will Wright's City in a Box (The Digital Antiquarian, 2016)](https://www.filfre.net/2016/06/simcity-part-1-will-wrights-city-in-a-box/) | [examples/simcity](examples/simcity/README.md), [general/cellular-automata](general/cellular-automata.md) | 2026-12-23 |
 | 5 | [Majava et al., Prim's Labyrinth (PuzzleScript group, 2015)](https://groups.google.com/g/puzzlescript/c/5jiuf1mCzhY) | [examples/puzzlescript](examples/puzzlescript/README.md) | 2026-12-23 |
 | 5 | [Majora's Mask Randomizer 3.0, MessageUtils.cs (source code)](https://github.com/ZoeyZolotova/mm-rando/blob/v3.0/MMR.Randomizer/Utils/MessageUtils.cs) | [specific/quests](specific/quests/README.md) | 2026-12-22 |
@@ -5242,6 +5250,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [McConnell, interview by Luc Gilbertz (iMuse Island, 2003; Mojo)](https://mixnmojo.com/features/interviews/Peter-McConnell-Interview) | [examples/monkey-island-2](examples/monkey-island-2/README.md) | 2026-12-22 |
 | 5 | [McConnell, interview by Matt Diener (Square Enix Music Online, 2011)](https://squareenixmusic.com/features/interviews/petermcconnell.shtml) | [examples/monkey-island-2](examples/monkey-island-2/README.md) | 2026-12-22 |
 | 5 | [McDonald, Interview with Valve's Mike Morasky, Game Audio Network Guild (2011)](https://www.audiogang.org/interview-with-valves-mike-morasky/) | [examples/portal-2](examples/portal-2/README.md) | 2026-12-23 |
+| 5 | [McFerran, How Peter Molyneux Hooked Japan With Populous (Time Extension, 2019)](https://www.timeextension.com/features/how-peter-molyneux-hooked-japan-with-populous) | [examples/populous](examples/populous/README.md) | 2026-12-24 |
 | 5 | [McGee, Thought Shao Kahn was tough? Here's the future of fighting game AI (GamesRadar, 2015)](https://www.gamesradar.com/future-fighting-game-ai/) | [examples/killer-instinct](examples/killer-instinct/README.md) | 2026-12-23 |
 | 5 | [McGregor, Purver and Wiggins, Process Based Evaluation of Computer Generated Poetry (2016)](https://aclanthology.org/W16-5508.pdf) | [examples/angelina](examples/angelina/README.md) | 2026-12-22 |
 | 5 | [McKenzie, Kingdom Developer on Creating Pixel Environments (80 Level, 11 May 2023)](https://80.lv/articles/kingdom-developer-on-creating-pixel-environments) | [examples/cloud-gardens](examples/cloud-gardens/README.md) | 2026-12-23 |
@@ -5708,6 +5717,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [PlayStation Blog, Unravel the gameplay loop of Pacific Drive (30 November 2023)](https://blog.playstation.com/2023/11/30/unravel-the-gameplay-loop-of-pacific-drive-launching-on-ps5-feb-22/) | [examples/pacific-drive](examples/pacific-drive/README.md), [specific/quests](specific/quests/README.md) | 2026-12-23 |
 | 5 | [Pleines, Jitsev, Preuss and Zimmer, Obstacle Tower Without Human Demonstrations (2020)](https://arxiv.org/abs/2004.00567) | [examples/obstacle-tower](examples/obstacle-tower/README.md), [general/machine-learning](general/machine-learning.md) | 2026-12-23 |
 | 5 | [Plotkin, Mazes: Are We Lost Yet? (Roguelike Celebration 2026, video)](https://www.youtube.com/watch?v=7h3T5NaFpcI) | [specific/dungeons](specific/dungeons/README.md) | 2026-12-24 |
+| 5 | [Pocket Gamer.biz, God's work: The making of Topia World Builder (2012)](https://www.pocketgamer.biz/gods-work-the-making-of-topia-world-builder/) | [examples/populous](examples/populous/README.md), [general/randomness](general/randomness.md) | 2026-12-24 |
 | 5 | [Podgorski, In Defense of Super Meat Boy Forever (The Gemsbok, 2022)](https://thegemsbok.com/art-reviews-and-articles/super-meat-boy-forever-analysis/) | [examples/super-meat-boy-forever](examples/super-meat-boy-forever/README.md) | 2026-12-23 |
 | 5 | [PoE2DB community wiki, Crafting](https://poe2db.tw/us/Crafting) | [examples/diablo](examples/diablo/README.md), [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 5 | [PoEDB community wiki, Currency](https://poedb.tw/us/Currency) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
@@ -6998,6 +7008,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Aaron Souppouris, 'Dreams' isn't an enigma, it's 'LittleBigPlanet' reborn (Engadget, 2015)](https://www.engadget.com/2015-10-30-dreams-ps4-paris-games-week.html) | [examples/dreams](examples/dreams/README.md) | 2026-12-06 |
 | 4 | [Abundant Music](https://pernyblom.github.io/abundant-music/index.html) | [examples/abundant-music](examples/abundant-music/README.md) | 2026-12-23 |
 | 4 | [ACM SIGGRAPH, Motion in Games, October 10-12 in San Francisco (2016)](https://www.siggraph.org/news/motion-in-games-october-10-12-in-san-francisco/) | [examples/for-honor](examples/for-honor/README.md) | 2026-12-23 |
+| 4 | [ACMI, Game Masters: Peter Molyneux (2016)](https://www.acmi.net.au/stories-and-ideas/peter-molyneux/) | [examples/populous](examples/populous/README.md) | 2026-12-24 |
 | 4 | [Against the Storm Official Wiki, Blueprints](https://wiki.hoodedhorse.com/Against_the_Storm/Blueprints) | [examples/against-the-storm](examples/against-the-storm/README.md) | 2026-12-23 |
 | 4 | [Against the Storm Official Wiki, Cornerstones and Perks](https://wiki.hoodedhorse.com/Against_the_Storm/Cornerstones_and_Perks) | [examples/against-the-storm](examples/against-the-storm/README.md) | 2026-12-23 |
 | 4 | [Against the Storm Official Wiki, Glades](https://wiki.hoodedhorse.com/Against_the_Storm/Glade) | [examples/against-the-storm](examples/against-the-storm/README.md) | 2026-12-23 |
@@ -7167,6 +7178,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Balatro Wiki, Steel Joker](https://balatrowiki.org/w/Steel_Joker) | [specific/items](specific/items/README.md) | 2026-12-23 |
 | 4 | [Balatro Wiki, Updates](https://balatrowiki.org/w/Updates) | [examples/balatro](examples/balatro/README.md) | 2026-12-02 |
 | 4 | [Baldiraghi, Skiddy - the slippery puzzle, PICO-8 port (Lexaloffle BBS, 2020)](https://www.lexaloffle.com/bbs/?tid=37248) | [examples/skiddy](examples/skiddy/README.md) | 2026-12-23 |
+| 4 | [Bardhan, Years before Fable, Peter Molyneux finished making Populous in 12 hours (GamesRadar+, 2025)](https://www.gamesradar.com/games/strategy/years-before-fable-peter-molyneux-finished-making-proto-city-builder-populous-in-12-hours-because-he-forgot-to-do-it-sooner-there-was-no-end-of-the-game/) | [examples/populous](examples/populous/README.md) | 2026-12-24 |
 | 4 | [bargain, Level Editor Guide - Delver (Steam guide, September 2013)](https://steamcommunity.com/sharedfiles/filedetails/?id=178004868) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 4 | [Barotrauma 1.0 out now! (Steam, 13 March 2023)](https://steamcommunity.com/games/602960/announcements/detail/3666531626480007207) | [examples/barotrauma](examples/barotrauma/README.md) | 2026-12-23 |
 | 4 | [Barotrauma 1.15.41.0, CampaignMode.cs (source code)](https://github.com/FakeFishGames/Barotrauma/blob/421399c809e4c56ee7ceb0427ab2c6eb1796152a/Barotrauma/BarotraumaShared/SharedSource/GameSession/GameModes/CampaignMode.cs) | [examples/barotrauma](examples/barotrauma/README.md) | 2026-12-22 |
@@ -7497,6 +7509,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Cordero and others, Oath: Turn Order (Tabletop Battles, 2022)](https://www.tabletopbattles.com/oath-turn-order/) | [examples/oath](examples/oath/README.md) | 2026-12-24 |
 | 4 | [Core Keeper Wiki (Fandom), World](https://core-keeper.fandom.com/wiki/World) | [examples/core-keeper](examples/core-keeper/README.md) | 2026-12-23 |
 | 4 | [Cork, Minecraft Dungeons: Mojang unearths a bit more info (Game Informer, 17 May 2019)](https://gameinformer.com/preview/2019/05/17/mojang-unearths-a-bit-more-info) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
+| 4 | [Corpes, Topia for Android and future updates (2014)](https://glenncorpes.blogspot.com/2014/07/topia-for-android-and-future-updates.html) | [examples/populous](examples/populous/README.md) | 2026-12-24 |
+| 4 | [Corpes, Topia V1.2 released (2013)](https://glenncorpes.blogspot.com/2013/04/topia-v12-released.html) | [examples/populous](examples/populous/README.md), [general/randomness](general/randomness.md) | 2026-12-24 |
+| 4 | [Corpes, Topia: What's the delay? (2012)](https://glenncorpes.blogspot.com/2012/01/topia-whats-delay.html) | [examples/populous](examples/populous/README.md) | 2026-12-24 |
 | 4 | [cosmic-space-boxinator README (Cameron)](https://raw.githubusercontent.com/smcameron/cosmic-space-boxinator/5b5ed23b43defea0446da89ec54a19095243e3ce/README.md) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md) | 2026-12-06 |
 | 4 | [Cosmos 7.04](https://www.nomanssky.com/2026/09/cosmos-7-04/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-12-05 |
 | 4 | [Cosmos 7.05](https://www.nomanssky.com/2026/09/cosmos-7-05/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-12-05 |
@@ -7531,6 +7546,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Craig Stern, Lenna's Inception announced (Indie RPGs, 2014)](https://indierpgs.com/2014/03/lennas-inception-announced/) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
 | 4 | [Creatures 2 (Creatures Wiki)](https://creatures.wiki/Creatures_2) | [examples/creatures](examples/creatures/README.md) | 2026-12-23 |
 | 4 | [Credits](https://pernyblom.github.io/abundant-music/help/credits.html) | [examples/abundant-music](examples/abundant-music/README.md) | 2026-12-23 |
+| 4 | [Crittenden and others, Populous Worlds (comp.sys.amiga.games, 1990)](https://groups.google.com/g/comp.sys.amiga.games/c/xpy6doa-vbs) | [examples/populous](examples/populous/README.md), [general/randomness](general/randomness.md), [specific/terrain](specific/terrain/README.md) | 2026-12-24 |
 | 4 | [Crochart, Road 96 : on en sait plus sur le jeu de road trip procédural (Clubic, 2020, in French)](https://www.clubic.com/mag/jeux-video/actualite-25905-road-96-on-en-sait-plus-sur-le-jeu-de-road-trip-procedural-developpe-a-montpellier.html) | [examples/road-96](examples/road-96/README.md) | 2026-12-24 |
 | 4 | [Cross, Replaying value: A unity of mechanics and theme in Moon Hunters (2016)](https://www.gamedeveloper.com/design/replaying-value-a-unity-of-mechanics-and-theme-in-i-moon-hunters-i-) | [examples/moon-hunters](examples/moon-hunters/README.md) | 2026-12-23 |
 | 4 | [Cruz, Why Maddy Thorson Could Never Make a Sequel to TowerFall (Rolling Stone, 13 March 2024)](https://www.rollingstone.com/culture/rs-gaming/maddy-thorson-towerfall-celeste-trans-stories-1234985446/) | [examples/towerfall](examples/towerfall/README.md) | 2026-12-22 |
@@ -7650,6 +7666,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Den of Thieves Games, Classic Edition 1.5.2 Patch Notes! (Steam, 15 October 2021)](https://steamcommunity.com/games/242880/announcements/detail/4732712639519018944) | [examples/sir-you-are-being-hunted](examples/sir-you-are-being-hunted/README.md) | 2026-12-23 |
 | 4 | [Dengeki Online, A tour of the MONACA studio (2016, in Japanese)](https://dengekionline.com/elem/000/001/341/1341859/) | [examples/nier-automata](examples/nier-automata/README.md) | 2026-12-23 |
 | 4 | [Dengeki Online, What makes NieR:Automata a NieR? Round table with PlatinumGames (2016, in Japanese)](https://dengekionline.com/elem/000/001/292/1292630/) | [examples/nier-automata](examples/nier-automata/README.md) | 2026-12-23 |
+| 4 | [Dev Game Club, episode 229: Populous The Beginning Bonus (2020)](https://www.devgameclub.com/blog/2020/9/23/dgc-ep-229-populous-the-beginning-bonus) | [examples/populous](examples/populous/README.md) | 2026-12-24 |
+| 4 | [Dev Game Club, episode 230: Bonus Interview with Glenn Corpes (2020)](https://www.devgameclub.com/blog/2020/9/30/dgc-ep-230-bonus-interview-with-glenn-corpes) | [examples/populous](examples/populous/README.md) | 2026-12-24 |
 | 4 | [Dicey Dungeons (Steam)](https://store.steampowered.com/app/861540/Dicey_Dungeons/) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
 | 4 | [Dicey Dungeons Halloween Special (Steam, 28 October 2019)](https://steamcommunity.com/games/861540/announcements/detail/1672451276266012546) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
 | 4 | [Dicey Dungeons, update notes for v1.11.1 (Steam, 17 May 2021)](https://steamcommunity.com/games/861540/announcements/detail/5557983326185942405) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
@@ -8280,6 +8298,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Julian Adams, Lessons we can learn from Cloudberry Kingdom (Game Developer blog, 2013)](https://www.gamedeveloper.com/game-platforms/lessons-we-can-learn-from-cloudberry-kingdom) | [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-22 |
 | 4 | [Junzo Sato, Pangea (Mathematica notebook, 2003)](https://www2.kuh.kumamoto-u.ac.jp/jsato/Pangea/index.htm) | [general/noise](general/noise.md) | 2026-12-22 |
 | 4 | [Kapoulkine, About](https://zeux.io/about/) | [examples/roblox-terrain](examples/roblox-terrain/README.md) | 2026-12-09 |
+| 4 | [Karsmakers, Populous review (ST NEWS 4/3, 1989)](https://st-news.com/issues/st-news-volume-4-issue-3/reviews/populous) | [examples/populous](examples/populous/README.md) | 2026-12-24 |
 | 4 | [Katharine Castle, Dome Keeper review (Rock Paper Shotgun, 2022)](https://www.rockpapershotgun.com/dome-keeper-review) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
 | 4 | [kchapelier, procedural-generation (GitHub list)](https://github.com/kchapelier/procedural-generation) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 4 | [KeeperRL 1.0 hotfix 19, COPYING-MEDIA.txt (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/COPYING-MEDIA.txt) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
@@ -9558,6 +9577,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Terraria Wiki, 1.4.0.1 (Journey's End)](https://terraria.wiki.gg/wiki/1.4.0.1) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
 | 4 | [Terraria Wiki, 1.4.4](https://terraria.wiki.gg/wiki/1.4.4) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
 | 4 | [Terraria Wiki, 1.4.6](https://terraria.wiki.gg/wiki/1.4.6) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
+| 4 | [Tetracorp, Exploring Populous: Introduction](https://tetracorp.github.io/populous/about/introduction.html) | [examples/populous](examples/populous/README.md) | 2026-12-24 |
 | 4 | [TetraField, About the balance of the DLC, with a reply by Lorenz (Steam forum, December 2019)](https://steamcommunity.com/app/603960/discussions/0/2626094636170697345/) | [examples/star-of-providence](examples/star-of-providence/README.md), [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-12-23 |
 | 4 | [Tetris Gymnasium, Randomizer](https://max-we.github.io/Tetris-Gymnasium/components/randomizer/) | [examples/tetris](examples/tetris/README.md) | 2026-12-23 |
 | 4 | [Tetris Wiki, Tetris (Game Boy)](https://tetris.wiki/Tetris_%28Game_Boy%29) | [examples/tetris](examples/tetris/README.md) | 2026-12-23 |
@@ -9676,6 +9696,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [threes-ai, commit a866f06, chance of 1 in 21 (2014)](https://github.com/nneonneo/threes-ai/commit/a866f06d55adb3b2450d321f0a028451661e3659) | [examples/threes](examples/threes/README.md) | 2026-12-23 |
 | 4 | [Thrive on Steam](https://store.steampowered.com/app/1779200/Thrive/) | [examples/thrive](examples/thrive/README.md) | 2026-12-22 |
 | 4 | [Tidings](https://wildermyth.com/wiki/Tidings) | [examples/wildermyth](examples/wildermyth/README.md), [general/simulation](general/simulation.md) | 2026-12-02 |
+| 4 | [Time Extension, Reiko Horimoto on Making Populous SNES's Bonus Levels (2026)](https://www.timeextension.com/news/2026/12/i-remember-thinking-he-had-gorgeous-eyes-reiko-horimoto-on-meeting-peter-molyneux-and-making-populous-sness-bonus-levels) | [examples/populous](examples/populous/README.md) | 2026-12-24 |
 | 4 | [Tina Amini, The Worst Thing Players Did in Borderlands Made It Better (Kotaku, 2012)](https://kotaku.com/the-worst-thing-players-did-in-borderlands-made-it-bett-5898475) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [tinyBuild and Dabrowski, Quick Development Update, Dev Blog 3 (Steam, 15 October 2025)](https://steamcommunity.com/games/2165810/announcements/detail/507340830949770885) | [examples/streets-of-rogue](examples/streets-of-rogue/README.md) | 2026-12-23 |
 | 4 | [tModLoader, 1.4.5 Update Information (issue 5070)](https://github.com/tModLoader/tModLoader/issues/5070) | [examples/terraria](examples/terraria/README.md) | 2026-11-28 |
@@ -10116,7 +10137,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Anno Union, DevBlog: Anno 1602 History Edition (2020)](https://www.anno-union.com/devblog-anno-1602-history-edition-2/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
 | 3 | [Anno Union, DevBlog: Anno 1701 History Edition (2020)](https://www.anno-union.com/devblog-anno-1701-history-edition/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
 | 3 | [Anno Union, Happy Holidays 2026 and a brief look into the future (2026)](https://www.anno-union.com/happy-holidays-2026-and-a-brief-look-into-the-future/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
-| 3 | [Anno Union, Union Update: Aegyptus is calling and Community Spotlight (2026)](https://www.anno-union.com/union-update-aegyptus-is-calling-community-spotlight/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
+| 3 | [Anno Union, Union Update: Aegyptus is calling and Community Spotlight (2026)](https://www.anno-union.com/union-update-aegyptus-is-calling-community-spotlight/) | [examples/anno](examples/anno/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-24 |
 | 3 | [Anno Union, Union Update: July at our doorstep (2019)](https://www.anno-union.com/union-update-that-is-what-i-call-an-island/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
 | 3 | [Anno Union, Union Update: Recapping a busy February (2025)](https://www.anno-union.com/union-update-recapping-a-busy-february/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
 | 3 | [Anno Union, Union Update: Release Delay, Player Milestone and Free Weekend (2026)](https://www.anno-union.com/union-update-release-delay-player-milestone-and-free-weekend/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
@@ -10700,6 +10721,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Runestone only shows me first boss (Steam forum, December 2021)](https://steamcommunity.com/app/892970/discussions/0/4345408777060370145/) | [examples/valheim](examples/valheim/README.md) | 2026-12-23 |
 | 3 | [Runix, Train Track Tile Frequencies (Steam forum, October 2025)](https://steamcommunity.com/app/1455840/discussions/0/597415360364390444/) | [examples/dorfromantik](examples/dorfromantik/README.md) | 2026-12-23 |
 | 3 | [RustMaps, map 4500/1586544950 (with a warning on determinism)](https://rustmaps.com/map/4500_1586544950) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
+| 3 | [Salter, Randomize (Viridian Games, 2003)](https://viridiangames.com/2003/09/23/randomize/) | [examples/populous](examples/populous/README.md) | 2026-12-24 |
 | 3 | [Saltzman, Really Bad Chess+ (Common Sense Media, 2021)](https://www.commonsensemedia.org/game-reviews/really-bad-chess) | [examples/really-bad-chess](examples/really-bad-chess/README.md) | 2026-12-23 |
 | 3 | [San Filippo (Aaron), Race The Sun is 2 years old today (Flippfly, 19 August 2015)](https://flippfly.com/race-the-sun-is-2-years-old-today/) | [examples/race-the-sun](examples/race-the-sun/README.md) | 2026-12-24 |
 | 3 | [San Filippo (Aaron), Race The Sun Kongregate build is out! (Flippfly, 17 September 2012)](https://flippfly.com/race-the-sun-kongregate-build-is-out/) | [examples/race-the-sun](examples/race-the-sun/README.md) | 2026-12-24 |
