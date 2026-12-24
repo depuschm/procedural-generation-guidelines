@@ -255,6 +255,7 @@ Showing the rule and the odds ([`DESIGN-30`](#DESIGN-30)) isn't enough when a di
 | [Slay the Spire 2](../../examples/slay-the-spire-2/README.md) | Took a difficulty level that removed rest sites from the map out again, because players couldn't tell it from an unlucky map, and raised a price instead (Developer, 2026) | [Mega Crit, v0.102.0](https://steamcommunity.com/games/2868840/announcements/detail/507357952986842135) |
 | [Loop Hero](../../examples/loop-hero/README.md) | Rules that answer the player's favourite tricks: every second village brings bandits, close battlefields bring mimics (Developer: interviews) | [DTF, 2021](https://dtf.ru/gamedev/660318-igrok-dolzhen-iskat-uyazvimosti-i-brat-ih-na-vooruzhenie-beseda-s-avtorami-loop-hero) |
 | [Luck be a Landlord](../../examples/luck-be-a-landlord/README.md) | Two years of balance changes with their reasons, by one maker who collects no data; difficulty moved out of the base game into 20 floors (Developer, 2021 to 2025) | [Content Patch #5](https://steamcommunity.com/games/1404850/announcements/detail/3016823329564341799), [Olexa, interview, 2022](https://www.youtube.com/watch?v=W6UpGWUoufk) |
+| [Dicey Dungeons](../../examples/dicey-dungeons/README.md) | Makes many games from one set of cards by changing a rule per episode, and draws further rules during a run from lists that keep clashing pairs apart (Developer, 2019 and 2020) | [Cavanagh, Dicey Dungeons 0.17, 2019](https://diceydungeons.com/blog/2019/05/20/version-17.html) |
 
 ## Tutorials and further reading
 

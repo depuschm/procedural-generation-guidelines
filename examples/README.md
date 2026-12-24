@@ -54,6 +54,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists, or 
 - [Eldritch](eldritch/README.md) (first-person action roguelike, 2013): special rooms placed in an empty grid of 4 × 4 × 3 cells and a maze grown around them, hand-made rooms in eight turns with one look preferred for each level, markers of which only some become enemies or loot, and the maker's account of why a stricter generator failed often and gave levels that were alike.
 - [Balatro](balatro/README.md) (roguelike deck-building): runs from a seed that players can see and type, with a separate random stream for each kind of draw, bosses chosen from those seen least, and shops of jokers, packs and vouchers drawn by weight and rarity.
 - [Luck be a Landlord](luck-be-a-landlord/README.md) (roguelike deck-building, 2021): a slot machine that the player fills with one of three offered symbols after each spin; how rarity keeps the start simple, five ideas that were given up, small chances turned into counts, and a maker who balances alone and without data; from his talk, interviews, patch notes and modding documentation.
+- [Dicey Dungeons](dicey-dungeons/README.md) (roguelike deck-building, 2019): giant dice in small dungeons filled from lists for each episode, one set of cards under changing rules, chance kept in the roll and taken out of the hand, and enemies that search through their whole turn, with the maker's own list of points; from his article, notes, interviews and guide for mod makers.
 
 ### Action RPGs and dungeon crawlers
 

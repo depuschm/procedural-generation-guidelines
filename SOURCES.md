@@ -48,7 +48,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3277 sources.
+3282 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -421,6 +421,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Cataclysm-DDA 0.I-1, doc/JSON/REGION_SETTINGS.md (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/doc/JSON/REGION_SETTINGS.md) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-02 |
 | 7 | [Cataclysm-DDA 0.I-1, src/mapgen.cpp (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/src/mapgen.cpp) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 7 | [Cataclysm-DDA 0.I-1, src/overmap.cpp (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/src/overmap.cpp) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md), [specific/cities](specific/cities/README.md) | 2026-12-02 |
+| 7 | [Cavanagh, How Enemy AI works in Dicey Dungeons (2018)](https://www.gamedeveloper.com/design/how-enemy-ai-works-in-dicey-dungeons) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-24 |
 | 7 | [Caves of Qud Wiki, Modding: Zone Procedural Generation](https://wiki.cavesofqud.com/wiki/Modding:Zone_Procedural_Generation) | [examples/caves-of-qud](examples/caves-of-qud/README.md), [general/noise](general/noise.md) | 2026-12-21 |
 | 7 | [Caves of Qud Wiki, Sultan histories](https://wiki.cavesofqud.com/wiki/Sultan_histories) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-12-21 |
 | 7 | [Celińska-Kopczyńska and Kopczyński, Generating Tree Structures for Hyperbolic Tessellations (arXiv 2021)](https://arxiv.org/abs/2111.12040) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
@@ -1565,6 +1566,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Cataclysm-DDA 0.I-1, src/overmap_noise.cpp (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/src/overmap_noise.cpp) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md), [general/noise](general/noise.md) | 2026-12-02 |
 | 6 | [Cataclysm-DDA 0.I-1, src/overmapbuffer.cpp (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/src/overmapbuffer.cpp) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 6 | [Catlike Coding, Pseudorandom Noise tutorials](https://catlikecoding.com/unity/tutorials/pseudorandom-noise/) | [general/reading-list](general/reading-list.md) | 2026-11-28 |
+| 6 | [Cavanagh, Dicey Dungeons Mod API v1.0 migration guide (2020)](https://github.com/TerryCavanagh/diceydungeons.com/blob/969c1e7d2488a8d2a435c007487e996f5b326b71/modmigrationguide.md) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md), [specific/items](specific/items/README.md) | 2026-12-24 |
 | 6 | [Caves of Qud Wiki, Historic site](https://wiki.cavesofqud.com/wiki/Historic_site) | [examples/caves-of-qud](examples/caves-of-qud/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-29 |
 | 6 | [Caves of Qud Wiki, Markov chain](https://wiki.cavesofqud.com/wiki/Markov_chain) | [examples/caves-of-qud](examples/caves-of-qud/README.md), [general/grammars](general/grammars.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-11-29 |
 | 6 | [Caves of Qud Wiki, Modding: Worlds](https://wiki.cavesofqud.com/wiki/Modding:Worlds) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
@@ -1635,6 +1637,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Cottrell, The Chess960 Numbers Decoded](https://www.russellcottrell.com/Chess/Chess960.htm) | [examples/chess960](examples/chess960/README.md) | 2026-12-22 |
 | 6 | [Couture, Finding hope in the maniacal absurdity of The Game Band's Blaseball (Game Developer, 2021)](https://www.gamedeveloper.com/game-platforms/finding-hope-in-the-maniacal-absurdity-of-the-game-band-s-i-blaseball-i-) | [examples/blaseball](examples/blaseball/README.md) | 2026-12-23 |
 | 6 | [Couture, Rain World: Downpour](https://www.gamedeveloper.com/design/channeling-the-calm-and-the-co-op-in-rain-world-downpour) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
+| 6 | [Couture, Road to the IGF: Dicey Dungeons (Game Developer, 2019)](https://www.gamedeveloper.com/business/road-to-the-igf-cavanagh-houston-dobbe-s-i-dicey-dungeons-i-) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
 | 6 | [Couture, The importance of conversation and player stories in Moon Hunters (2016)](https://www.gamedeveloper.com/design/the-importance-of-conversation-and-player-stories-in-i-moon-hunters-i-) | [examples/moon-hunters](examples/moon-hunters/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-23 |
 | 6 | [Couture, Turning road noise into music in Mini Motorways (Game Developer, 2022)](https://www.gamedeveloper.com/design/turning-road-noise-into-music-mini-motorways) | [examples/mini-metro](examples/mini-metro/README.md), [examples/mini-motorways](examples/mini-motorways/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-15 |
 | 6 | [cppreference, std::philox_engine](https://en.cppreference.com/cpp/numeric/random/philox_engine) | [general/randomness](general/randomness.md) | 2026-11-28 |
@@ -1867,6 +1870,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Finn Brice, Final Approach to 1.0 (Starbound dev blog, 2016)](https://playstarbound.com/final-approach-to-1-0/) | [examples/starbound](examples/starbound/README.md), [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 6 | [Firaxis, Civilization VII guide: Map Types](https://civilization.2k.com/civ-vii/game-guide/gameplay/map-types/) | [examples/civilization](examples/civilization/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-02 |
 | 6 | [Firaxis, Civilization VII Update 1.2.5 notes (2025)](https://civilization.2k.com/civ-vii/game-update-notes/2025-sep-30-patch-1-2-5/) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
+| 6 | [Fisher, Dicey Dungeons: Terry Cavanagh interview (Wireframe, on Film Stories, 2018)](https://filmstories.co.uk/gaming/dicey-dungeons-terry-cavanagh-interview/) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
 | 6 | [Flick, Cube Sphere (Catlike Coding)](https://catlikecoding.com/unity/tutorials/cube-sphere/) | [specific/space](specific/space/README.md) | 2026-12-05 |
 | 6 | [Flight Simulator 2020 SDK, Biome Definitions](https://docs.flightsimulator.com/html/Content_Configuration/Environment/Vegetation/Biome_Definitions.htm) | [examples/microsoft-flight-simulator](examples/microsoft-flight-simulator/README.md) | 2026-12-22 |
 | 6 | [Flight Simulator 2020 SDK, Polygon Objects](https://docs.flightsimulator.com/html/Developer_Mode/Scenery_Editor/Objects/Polygon_Objects.htm) | [examples/microsoft-flight-simulator](examples/microsoft-flight-simulator/README.md) | 2026-12-22 |
@@ -3289,6 +3293,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Williams, How Unreal Engine empowered a small team to build Luna Abyss' beautiful bullet hell prison (Unreal Engine, 30 June 2023)](https://www.unrealengine.com/developer-interviews/how-unreal-engine-empowered-a-small-team-to-build-luna-abyss-beautiful-bullet-hell-prison) | [examples/luna-abyss](examples/luna-abyss/README.md), [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-12-23 |
 | 6 | [Wilson, End-game Maps (2012)](https://www.pathofexile.com/forum/view-thread/55194) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 6 | [Wilson, Rethinking Gold as a Currency](https://www.pathofexile.com/forum/view-thread/55102) | [examples/diablo](examples/diablo/README.md), [examples/path-of-exile](examples/path-of-exile/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
+| 6 | [Wiltshire, Witch-craft: How Dicey Dungeons balances chance and predictability (Game Developer, 2018)](https://www.gamedeveloper.com/design/witch-craft-how-i-dicey-dungeons-i-balances-chance-and-predictability) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md), [specific/items](specific/items/README.md) | 2026-12-24 |
 | 6 | [Wittens, Making Worlds 1: Of Spheres and Cubes (2009)](https://acko.net/blog/making-worlds-1-of-spheres-and-cubes/) | [specific/space](specific/space/README.md) | 2026-12-05 |
 | 6 | [Wolfram, Music, Mathematica, and the Computational Universe (2011)](https://writings.stephenwolfram.com/2011/06/music-mathematica-and-the-computational-universe/) | [examples/wolframtones](examples/wolframtones/README.md) | 2026-12-23 |
 | 6 | [WolframTones, Frequently Asked Questions](https://tones.wolfram.com/about/faqs/) | [examples/wolframtones](examples/wolframtones/README.md), [general/cellular-automata](general/cellular-automata.md) | 2026-12-23 |
@@ -3332,7 +3337,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-7006 sources.
+7035 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -3752,6 +3757,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Cataclysm-DDA release 0.I 'Ito' (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/releases/tag/0.I) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 5 | [Cauley, reply in No progression near end of some levels (Steam forum, 10 September 2020)](https://steamcommunity.com/app/1372320/discussions/0/2949250944136960316/) | [examples/cloud-gardens](examples/cloud-gardens/README.md) | 2026-12-23 |
 | 5 | [Cauley, Stuck at 99%? This is the solution (Steam forum, 19 May 2021)](https://steamcommunity.com/app/1372320/discussions/0/3112529260627885370/) | [examples/cloud-gardens](examples/cloud-gardens/README.md) | 2026-12-23 |
+| 5 | [Cavanagh, Delgado Baudi and contributors, Dicey Modgeons, format of enemies (MIT licence)](https://github.com/TerryCavanagh/diceymodgeons/blob/76c8341b9b76949ef91ad5b534f261bf267e2b99/assets/api_1.0.0/fighters_schema.json) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
+| 5 | [Cavanagh, Dicey Dungeons 0.17 (2019)](https://diceydungeons.com/blog/2019/05/20/version-17.html) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md), [specific/game-design](specific/game-design/README.md) | 2026-12-24 |
+| 5 | [Cavanagh, Dicey Dungeons Version 1.11 (Steam, 18 March 2021)](https://steamcommunity.com/games/861540/announcements/detail/3025829261298867273) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
+| 5 | [Cavanagh, Dicey Dungeons Version 1.5 (Steam, 16 October 2019)](https://steamcommunity.com/games/861540/announcements/detail/1584630449673735895) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
+| 5 | [Cavanagh, Dicey Dungeons Version 1.9 (Steam, 14 September 2020)](https://steamcommunity.com/games/861540/announcements/detail/4649359990226673332) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
 | 5 | [Caves of Qud Wiki, Item mods](https://wiki.cavesofqud.com/wiki/Item_mods) | [examples/caves-of-qud](examples/caves-of-qud/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
 | 5 | [Caves of Qud Wiki, Legendary creature](https://wiki.cavesofqud.com/wiki/Legendary_creature) | [examples/caves-of-qud](examples/caves-of-qud/README.md), [specific/characters](specific/characters/README.md) | 2026-11-29 |
 | 5 | [Caves of Qud Wiki, Modding: Intro - Zones and Worlds](https://wiki.cavesofqud.com/wiki/Modding:Intro_-_Zones_and_Worlds) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
@@ -4742,6 +4752,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Lamotte, Creating Large Open Levels with Vegetation (80 Level, 2018)](https://80.lv/articles/creating-large-open-levels-with-vegetation) | [examples/speedtree](examples/speedtree/README.md) | 2026-12-23 |
 | 5 | [Lamotte, Tips on Vegetation Creation For Games (80 Level, 2017)](https://80.lv/articles/tips-on-vegetation-creation-for-games) | [examples/speedtree](examples/speedtree/README.md) | 2026-12-23 |
 | 5 | [Land, interview of January 1998 (Mojo round-up)](https://mixnmojo.com/features/interviews/Michael-Land-Interview-Round-up/3) | [examples/monkey-island-2](examples/monkey-island-2/README.md) | 2026-12-22 |
+| 5 | [Lane, Terry Cavanagh And Chipzel On Inspirations, Characters, And The Crystal Maze (Nintendo Life, 2021)](https://www.nintendolife.com/news/2021/01/feature_dicey_dungeons_terry_cavanagh_and_chipzel_on_inspirations_characters_and_the_crystal_maze) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
 | 5 | [Latitude, How to avoid/fix repetition in my story? (AI Dungeon help)](https://help.voyage.io/faq/how-to-avoidfix-repetition-in-my-story) | [examples/ai-dungeon](examples/ai-dungeon/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-22 |
 | 5 | [Latitude, How we evaluate new AI models for AI Dungeon (2024)](https://latitude.io/news/how-we-evaluate-new-ai-models-for-ai-dungeon) | [examples/ai-dungeon](examples/ai-dungeon/README.md) | 2026-12-22 |
 | 5 | [Latitude, OpenAI and Filters (AI Dungeon help)](https://help.voyage.io/faq/openai-and-filters) | [examples/ai-dungeon](examples/ai-dungeon/README.md), [general/machine-learning](general/machine-learning.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-04 |
@@ -7024,6 +7035,15 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Cataclysm: Bright Nights (GitHub)](https://github.com/cataclysmbn/Cataclysm-BN) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 4 | [Cataclysm: Bright Nights Docs, Releases](https://docs.cataclysmbn.org/game/changelog/) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 4 | [Cauley, reply in What is this? (Steam forum, 7 May 2021)](https://steamcommunity.com/app/1372320/discussions/0/3130541756137438692/) | [examples/cloud-gardens](examples/cloud-gardens/README.md) | 2026-12-23 |
+| 4 | [Cavanagh, Delgado Baudi and contributors, Dicey Modgeons, format of episodes (MIT licence)](https://github.com/TerryCavanagh/diceymodgeons/blob/76c8341b9b76949ef91ad5b534f261bf267e2b99/assets/api_1.0.0/episodes_schema.json) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
+| 4 | [Cavanagh, Dicey Dungeons 0.1 (2018)](https://diceydungeons.com/blog/2018/03/12/version-1.html) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
+| 4 | [Cavanagh, Dicey Dungeons 0.2 (2018)](https://diceydungeons.com/blog/2018/03/23/version-2.html) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
+| 4 | [Cavanagh, Dicey Dungeons 0.3 (2018)](https://diceydungeons.com/blog/2018/03/30/version-3.html) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
+| 4 | [Cavanagh, Dicey Dungeons Version 1.1 (Steam, 18 August 2019)](https://steamcommunity.com/games/861540/announcements/detail/3085449487608390527) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
+| 4 | [Cavanagh, Dicey Dungeons Version 1.10 (Steam, 5 November 2020)](https://steamcommunity.com/games/861540/announcements/detail/2933493419297354416) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
+| 4 | [Cavanagh, Dicey Dungeons Version 1.3 (Steam, 29 August 2019)](https://steamcommunity.com/games/861540/announcements/detail/1613899406785512030) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
+| 4 | [Cavanagh, Dicey Dungeons Version 1.7 (Steam, 31 January 2020)](https://steamcommunity.com/games/861540/announcements/detail/1719747967603929827) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
+| 4 | [Cavanagh, Dicey Dungeons Version 1.8 (Steam, 28 May 2020)](https://steamcommunity.com/games/861540/announcements/detail/2223036005137550234) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
 | 4 | [Caves of Qud Wiki, Book](https://wiki.cavesofqud.com/wiki/Book) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 4 | [Caves of Qud Wiki, Faction relationship reasons](https://wiki.cavesofqud.com/wiki/Faction_relationship_reasons) | [examples/caves-of-qud](examples/caves-of-qud/README.md), [specific/characters](specific/characters/README.md) | 2026-11-29 |
 | 4 | [Caves of Qud Wiki, Goatfolk village](https://wiki.cavesofqud.com/wiki/Goatfolk_village) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
@@ -7277,6 +7297,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Den of Thieves Games, Classic Edition 1.5.2 Patch Notes! (Steam, 15 October 2021)](https://steamcommunity.com/games/242880/announcements/detail/4732712639519018944) | [examples/sir-you-are-being-hunted](examples/sir-you-are-being-hunted/README.md) | 2026-12-23 |
 | 4 | [Dengeki Online, A tour of the MONACA studio (2016, in Japanese)](https://dengekionline.com/elem/000/001/341/1341859/) | [examples/nier-automata](examples/nier-automata/README.md) | 2026-12-23 |
 | 4 | [Dengeki Online, What makes NieR:Automata a NieR? Round table with PlatinumGames (2016, in Japanese)](https://dengekionline.com/elem/000/001/292/1292630/) | [examples/nier-automata](examples/nier-automata/README.md) | 2026-12-23 |
+| 4 | [Dicey Dungeons (Steam)](https://store.steampowered.com/app/861540/Dicey_Dungeons/) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
+| 4 | [Dicey Dungeons Halloween Special (Steam, 28 October 2019)](https://steamcommunity.com/games/861540/announcements/detail/1672451276266012546) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
+| 4 | [Dicey Dungeons, update notes for v1.11.1 (Steam, 17 May 2021)](https://steamcommunity.com/games/861540/announcements/detail/5557983326185942405) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
 | 4 | [Dierk Ohlerich, A History of Farbrausch Tools (Assembly 2003, video on scene.org)](https://files.scene.org/view/parties/2003/assembly03/seminars/20-dierk_ohlerich-a_history_of_farbrausch_tools_xvid.avi) | [examples/kkrieger](examples/kkrieger/README.md) | 2026-12-02 |
 | 4 | [Digital Extremes, Beasts of the Sanctuary: Update 22.20.0 (patch notes, 2018)](https://www.warframe.com/en/patch-notes/pc/22-20-0) | [examples/warframe](examples/warframe/README.md) | 2026-12-23 |
 | 4 | [Digital Extremes, Buried Debts: Update 24.4.0 (patch notes, 2019)](https://www.warframe.com/en/patch-notes/pc/24-4-0) | [examples/warframe](examples/warframe/README.md) | 2026-12-23 |
@@ -7790,6 +7813,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Intercept Games, Kerbal Space Program 2 v0.1.5.0 Patch Notes (Steam, October 2023)](https://steamcommunity.com/games/954850/announcements/detail/5805761195611960190) | [examples/kerbal-space-program](examples/kerbal-space-program/README.md) | 2026-12-23 |
 | 4 | [Intercept Games, KSP2 Performance (Steam, 23 February 2023)](https://steamcommunity.com/games/954850/announcements/detail/3666530358602553131) | [examples/kerbal-space-program](examples/kerbal-space-program/README.md) | 2026-12-23 |
 | 4 | [Intercept Games, Patch One is Go (Steam, 16 March 2023)](https://steamcommunity.com/games/954850/announcements/detail/3707064654230320296) | [examples/kerbal-space-program](examples/kerbal-space-program/README.md) | 2026-12-23 |
+| 4 | [Interview with Dicey Dungeons' Terry Cavanagh (The Avocado, 2020)](https://the-avocado.org/2020/12/28/interview-with-dicey-dungeons-terry-cavanagh/) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
 | 4 | [Into the Breach Wiki, Corporate Reputation](https://intothebreach.fandom.com/wiki/Corporate_Reputation) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 4 | [Into the Breach Wiki, Detritus Disposal](https://intothebreach.fandom.com/wiki/Detritus_Disposal) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
 | 4 | [Into the Breach Wiki, Environments](https://intothebreach.fandom.com/wiki/Environments) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |
@@ -8426,6 +8450,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Overgrowth source code at commit 245fe48, settings_screen.cpp](https://raw.githubusercontent.com/WolfireGames/overgrowth/245fe4828631c84c0023d29d1525f5716ccb6106/Source/GUI/dimgui/settings_screen.cpp) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
 | 4 | [Overland map](https://wildermyth.com/wiki/Overland_map) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 4 | [Oxford, Worm Run Review (Gamezebo, 2013)](https://www.gamezebo.com/reviews/worm-run-review/) | [examples/worm-run](examples/worm-run/README.md) | 2026-12-22 |
+| 4 | [Ozzy, Exclusive interview with Terry Cavanagh (TheXboxHub, 2022)](https://www.thexboxhub.com/exclusive-interview-with-terry-cavanagh-mastermind-of-dicey-dungeons/) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
 | 4 | [Pacific Drive (Steam store page)](https://store.steampowered.com/app/1458140/Pacific_Drive/) | [examples/pacific-drive](examples/pacific-drive/README.md) | 2026-12-23 |
 | 4 | [Pacific Drive Wiki, Expeditions](https://pacificdrive.wiki/view/Expeditions) | [examples/pacific-drive](examples/pacific-drive/README.md) | 2026-12-23 |
 | 4 | [Pacific Drive Wiki, Junction](https://pacificdrive.wiki/view/Junction) | [examples/pacific-drive](examples/pacific-drive/README.md) | 2026-12-23 |
@@ -9364,6 +9389,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Vlambeer, Nuclear Throne Update 89 (Steam, 6 September 2015)](https://steamcommunity.com/games/nuclearthrone/announcements/detail/38633528824518915) | [examples/nuclear-throne](examples/nuclear-throne/README.md) | 2026-12-22 |
 | 4 | [Vlambeer, Wasteland Kings (itch.io)](https://vlambeer.itch.io/wasteland-kings) | [examples/nuclear-throne](examples/nuclear-throne/README.md) | 2026-12-22 |
 | 4 | [Vogel, Cuphead, Cruelty, and Selling Unfairness To You (2018)](https://www.gamedeveloper.com/design/cuphead-cruelty-and-selling-unfairness-to-you-) | [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-12-22 |
+| 4 | [Vogel, Dicey Dungeons Review (Nintendo Life, 2020)](https://www.nintendolife.com/reviews/switch-eshop/dicey_dungeons) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
 | 4 | [Vogel, Minecraft Dungeons review (Nintendo Life, 6 June 2020)](https://www.nintendolife.com/reviews/switch-eshop/minecraft_dungeons) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
 | 4 | [voicelinegenerator.js](https://github.com/pernyblom/pernyblom.github.io/blob/4c7bda3cd3457bed7a781f2fe879ddf97651f4e9/abundant-music/js/voicelinegenerator.js) | [examples/abundant-music](examples/abundant-music/README.md) | 2026-12-23 |
 | 4 | [Wallis, Q&A: Ubisoft's Petz executive producer Tony Van (2006)](https://www.gamedeveloper.com/game-platforms/q-a-ubisoft-s-i-petz-i-executive-producer-tony-van) | [examples/petz](examples/petz/README.md) | 2026-12-22 |
@@ -9622,8 +9648,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Brown, Wobbledogs review (NME, 2022)](https://www.nme.com/reviews/wobbledogs-review-3201989) | [examples/wobbledogs](examples/wobbledogs/README.md) | 2026-12-23 |
 | 3 | [Can't find Queen boss on its spawn places (Steam forum, September 2023)](https://steamcommunity.com/app/892970/discussions/0/6792046983690880894/) | [examples/valheim](examples/valheim/README.md) | 2026-12-23 |
 | 3 | [Carpenter, Wobbledogs has the wackiest videogame dogs yet (Kill Screen, 2016)](https://www.killscreen.com/wobbledogs-wackiest-videogame-dogs-yet/) | [examples/wobbledogs](examples/wobbledogs/README.md) | 2026-12-23 |
+| 3 | [Cavanagh, Dicey Dungeons Version 1.4 (Steam, 14 September 2019)](https://steamcommunity.com/games/861540/announcements/detail/2981869155464626668) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
+| 3 | [Cavanagh, Dicey Dungeons Version 2.1 (Steam, 21 August 2022)](https://steamcommunity.com/games/861540/announcements/detail/3354638961523354561) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
 | 3 | [Cepheus Engine SRD, about.md](https://github.com/orffen/cepheus-srd/blob/0839018902355215fb8148f0b4ce1b1f8e011080/src/about.md) | [examples/traveller](examples/traveller/README.md) | 2026-12-23 |
 | 3 | [Chalk, Here's what XCOM 2: War of the Chosen's devs had to say in a pre-launch AMA (PC Gamer, 2017)](https://www.pcgamer.com/heres-what-xcom-2-war-of-the-chosens-devs-had-to-say-in-a-pre-launch-ama/) | [examples/xcom-2](examples/xcom-2/README.md) | 2026-12-23 |
+| 3 | [Chalk, Terry Cavanagh's next game is a roll-the-bones roguelike (PC Gamer, 2018)](https://www.pcgamer.com/terry-cavanaghs-next-game-is-a-roll-the-bones-roguelike-called-dicey-dungeons/) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
 | 3 | [CHI 2008 programme, session Picture Perfect](https://chi2008.acm.org/program/91.html) | [examples/picbreeder](examples/picbreeder/README.md) | 2026-12-23 |
 | 3 | [Cho, diary: Gunroar 0.11 (3 July 2005, Japanese)](https://aba.hatenablog.com/entry/20050703/p1) | [examples/gunroar](examples/gunroar/README.md) | 2026-12-23 |
 | 3 | [Cho, diary: Gunroar 0.14 (11 September 2005, Japanese)](https://aba.hatenablog.com/entry/20050911/p1) | [examples/gunroar](examples/gunroar/README.md) | 2026-12-23 |
@@ -9666,6 +9695,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Deogracias, Frustrating follow-up: Super Meat Boy Forever review (Gaming Trend, 2021)](https://gamingtrend.com/reviews/frustrating-follow-up-super-meat-boy-forever-review/) | [examples/super-meat-boy-forever](examples/super-meat-boy-forever/README.md) | 2026-12-23 |
 | 3 | [DevPlay, Dorfromantik: Vom Kursprojekt zum Indie Hit (2022, video, German)](https://www.youtube.com/watch?v=RWBGQT0Dx4w) | [examples/dorfromantik](examples/dorfromantik/README.md) | 2026-12-23 |
 | 3 | [devtrackers.gg, Cube World dev tracker (copies of Wollay's posts)](https://devtrackers.gg/cube-world) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
+| 3 | [Dicey Dungeons is out now! (Steam, 13 August 2019)](https://steamcommunity.com/games/861540/announcements/detail/1618401105550711908) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
+| 3 | [Dicey Dungeons Reunion (Steam, 7 July 2022)](https://steamcommunity.com/games/861540/announcements/detail/3354633888476605187) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
+| 3 | [Dicey Dungeons, update notes for v2.0.1 (Steam, 15 July 2022)](https://steamcommunity.com/games/861540/announcements/detail/5136935428981180529) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
 | 3 | [DiIorio, Content Patch #1, Hotfix #3 (Steam, 24 January 2021)](https://steamcommunity.com/games/1404850/announcements/detail/3055097584351899800) | [examples/luck-be-a-landlord](examples/luck-be-a-landlord/README.md) | 2026-12-23 |
 | 3 | [DiIorio, Content Patch #18, Hotfix #18 (Steam, 6 December 2022)](https://steamcommunity.com/games/1404850/announcements/detail/3614731806343160654) | [examples/luck-be-a-landlord](examples/luck-be-a-landlord/README.md) | 2026-12-23 |
 | 3 | [DiIorio, Content Patch #7, Hotfix #5 (Steam, 16 June 2021)](https://steamcommunity.com/games/1404850/announcements/detail/3016830306052280931) | [examples/luck-be-a-landlord](examples/luck-be-a-landlord/README.md) | 2026-12-23 |
@@ -9846,6 +9878,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Infinigen, README (version 1.27.0, December 2026)](https://github.com/princeton-vl/infinigen/blob/3a33ea7191a9cece395eb572ee6136643b3c2a80/README.md) | [examples/infinigen](examples/infinigen/README.md) | 2026-12-23 |
 | 3 | [Infinite Craft by neal.fun (App Store)](https://apps.apple.com/us/app/infinite-craft-by-neal-fun/id6499235533) | [examples/infinite-craft](examples/infinite-craft/README.md) | 2026-12-22 |
 | 3 | [Intercept Games, KSP2 Release Notes - Update v0.2.2.0 (Steam, 11 June 2024)](https://steamcommunity.com/games/954850/announcements/detail/4190116301316073836) | [examples/kerbal-space-program](examples/kerbal-space-program/README.md) | 2026-12-23 |
+| 3 | [Iwaniuk, Dicey Dungeons review (PC Gamer, 2019)](https://www.pcgamer.com/dicey-dungeons-review/) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
 | 3 | [Jackson, Galak-Z: The Dimensional Review (GamingBolt, September 2015)](https://gamingbolt.com/galak-z-the-dimensional-review) | [examples/galak-z](examples/galak-z/README.md) | 2026-12-23 |
 | 3 | [Jarrard, Super Meat Boy Forever interview: Tommy Refenes forever (Shacknews, 2019)](https://www.shacknews.com/article/114053/super-meat-boy-forever-interview-tommy-refenes-forever) | [examples/super-meat-boy-forever](examples/super-meat-boy-forever/README.md) | 2026-12-23 |
 | 3 | [Jim Rossignol, Some Time With: Cube World (Alpha) (Rock Paper Shotgun, 2013)](https://www.rockpapershotgun.com/some-time-with-cube-world) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
@@ -10155,6 +10188,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Space Station 14, WallMountDunGen.cs (22 December 2026)](https://github.com/space-wizards/space-station-14/blob/111c43c169aa944e77db384f0c192d1719a512a2/Content.Shared/Procedural/PostGeneration/WallMountDunGen.cs) | [examples/space-station-14](examples/space-station-14/README.md) | 2026-12-23 |
 | 3 | [Space Station 14, WormCorridorDunGen.cs (22 December 2026)](https://github.com/space-wizards/space-station-14/blob/111c43c169aa944e77db384f0c192d1719a512a2/Content.Shared/Procedural/PostGeneration/WormCorridorDunGen.cs) | [examples/space-station-14](examples/space-station-14/README.md) | 2026-12-23 |
 | 3 | [SpaceshipGenerator, __init__.py (8ed543a, June 2016)](https://github.com/a1studmuffin/SpaceshipGenerator/blob/8ed543a00b46dec2335e3cac0093792138f36ff5/__init__.py) | [examples/spaceship-generator](examples/spaceship-generator/README.md) | 2026-12-23 |
+| 3 | [Speer, Review: Dicey Dungeons (Operation Rainfall, 2019)](https://operationrainfall.com/2019/08/19/review-dicey-dungeons/) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
 | 3 | [sprobertson, comment on retrying a pair in Infinite Craft (Hacker News, January 2024)](https://news.ycombinator.com/item?id=39209691) | [examples/infinite-craft](examples/infinite-craft/README.md) | 2026-12-22 |
 | 3 | [Squad, KSP Loading...: Getting ready to celebrate! (Steam, 10 June 2021)](https://steamcommunity.com/games/220200/announcements/detail/3066369269198833760) | [examples/kerbal-space-program](examples/kerbal-space-program/README.md) | 2026-12-23 |
 | 3 | [Squad, KSP Loading...: Leading up to something special (Steam, 20 May 2021)](https://steamcommunity.com/games/220200/announcements/detail/3065241464545220745) | [examples/kerbal-space-program](examples/kerbal-space-program/README.md) | 2026-12-23 |
