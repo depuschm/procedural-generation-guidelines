@@ -48,7 +48,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3478 sources.
+3484 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -399,6 +399,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Bostock, Visualizing Algorithms: Sampling (2014)](https://bost.ocks.org/mike/algorithms/#sampling) | [general/sampling](general/sampling.md), [general/search-based](general/search-based.md) | 2026-12-21 |
 | 7 | [Bourke, Polygonising a scalar field (Marching Cubes)](https://paulbourke.net/geometry/polygonise/) | [general/density-functions](general/density-functions.md), [specific/meshes](specific/meshes/README.md) | 2026-12-19 |
 | 7 | [Braben, Procedural generation (Elite Dangerous on YouTube, 2012)](https://www.youtube.com/watch?v=iTBvpd3_Vqk) | [examples/elite](examples/elite/README.md), [examples/frontier-elite-2](examples/frontier-elite-2/README.md), [general/simulation](general/simulation.md), [specific/space](specific/space/README.md) | 2026-12-24 |
+| 7 | [Braben, The article about Lander and Zarch (The Micro User, November 1987, Internet Archive text)](https://archive.org/stream/micro-user-057/MICRO%20USER%20057_djvu.txt) | [examples/zarch](examples/zarch/README.md), [general/noise](general/noise.md), [specific/terrain](specific/terrain/README.md) | 2026-12-24 |
 | 7 | [Brent Burley, On Histogram-preserving Blending for Randomized Texture Tiling (JCGT, 2019)](https://jcgt.org/published/0008/04/02/paper.pdf) | [general/showcase](general/showcase.md), [specific/textures](specific/textures/README.md) | 2026-12-08 |
 | 7 | [Brewer, 3D Flight Navigation Using Sparse Voxel Octrees (Game AI Pro 3, 2017)](https://www.gameaipro.com/GameAIPro3/GameAIPro3_Chapter21_3D_Flight_Navigation_Using_Sparse_Voxel_Octrees.pdf) | [examples/warframe](examples/warframe/README.md) | 2026-12-23 |
 | 7 | [Brewer, Knowledge is Power: An Overview of AI Knowledge Representation in Games (Game AI Pro Online Edition, 2021)](https://www.gameaipro.com/GameAIProOnlineEdition2021/GameAIProOnlineEdition2021_Chapter04_Knowledge_is_Power_an_Overview_of_AI_Knowledge_Representation_in_Games.pdf) | [specific/behaviour](specific/behaviour/README.md) | 2026-12-22 |
@@ -891,6 +892,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Moxon, Galaxy and system seeds (Elite on the 6502)](https://elite.bbcelite.com/deep_dives/galaxy_and_system_seeds.html) | [examples/elite](examples/elite/README.md) | 2026-12-22 |
 | 7 | [Moxon, Generating system data (Elite on the 6502)](https://elite.bbcelite.com/deep_dives/generating_system_data.html) | [examples/elite](examples/elite/README.md), [general/sampling](general/sampling.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-22 |
 | 7 | [Moxon, Generating system names (Elite on the 6502)](https://elite.bbcelite.com/deep_dives/generating_system_names.html) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
+| 7 | [Moxon, Generating the landscape (Lander on the Acorn Archimedes)](https://lander.bbcelite.com/deep_dives/generating_the_landscape.html) | [examples/zarch](examples/zarch/README.md), [general/noise](general/noise.md), [specific/terrain](specific/terrain/README.md) | 2026-12-24 |
 | 7 | [Moxon, Generating the landscape (The Sentinel on the BBC Micro)](https://thesentinel.bbcelite.com/deep_dives/generating_the_landscape.html) | [examples/the-sentinel](examples/the-sentinel/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-24 |
 | 7 | [Moxon, Twisting the system seeds (Elite on the 6502)](https://elite.bbcelite.com/deep_dives/twisting_the_system_seeds.html) | [examples/elite](examples/elite/README.md), [general/randomness](general/randomness.md), [specific/space](specific/space/README.md) | 2026-12-22 |
 | 7 | [Nasr et al., The Attacker Moves Second](https://arxiv.org/abs/2510.09023) | [general/machine-learning](general/machine-learning.md) | 2026-12-22 |
@@ -1979,6 +1981,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [FastNoiseLite](https://github.com/Auburn/FastNoiseLite) | [general/noise](general/noise.md) | 2026-11-28 |
 | 6 | [FastNoiseLite, Documentation (wiki)](https://github.com/Auburn/FastNoiseLite/wiki/Documentation) | [general/noise](general/noise.md) | 2026-11-28 |
 | 6 | [FIDE Freestyle Chess World Championship 2026, Regulations (PDF)](https://handbook.fide.com/files/handbook/FreeStyle2026Regulations.pdf) | [examples/chess960](examples/chess960/README.md) | 2026-12-23 |
+| 6 | [Finch, Effective Water Simulation from Physical Models (GPU Gems, chapter 1, 2004)](https://developer.nvidia.com/gpugems/gpugems/part-i-natural-effects/chapter-1-effective-water-simulation-physical-models) | [examples/zarch](examples/zarch/README.md), [general/noise](general/noise.md) | 2026-12-24 |
 | 6 | [Finn Brice, Dungeon Generation (Starbound dev blog, 2012)](https://playstarbound.com/dungeon-generation/) | [examples/starbound](examples/starbound/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-29 |
 | 6 | [Finn Brice, Final Approach to 1.0 (Starbound dev blog, 2016)](https://playstarbound.com/final-approach-to-1-0/) | [examples/starbound](examples/starbound/README.md), [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 6 | [Firaxis, Civilization VII guide: Map Types](https://civilization.2k.com/civ-vii/game-guide/gameplay/map-types/) | [examples/civilization](examples/civilization/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-02 |
@@ -2383,6 +2386,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Kroh, Planet Design: The Shaping of Corellia, page 2 (2001, archived)](http://web.archive.org/web/20011217063141/http://starwarsgalaxies.station.sony.com/team/articles/corellia_2.jsp) | [examples/star-wars-galaxies](examples/star-wars-galaxies/README.md) | 2026-12-23 |
 | 6 | [Kroh, Planet Design: The Shaping of Corellia, page 4 (2001, archived)](http://web.archive.org/web/20011217071113/http://starwarsgalaxies.station.sony.com/team/articles/corellia_4.jsp) | [examples/star-wars-galaxies](examples/star-wars-galaxies/README.md) | 2026-12-23 |
 | 6 | [Kroupa, On the variation of the Initial Mass Function (2001)](https://arxiv.org/abs/astro-ph/0009005) | [specific/space](specific/space/README.md) | 2026-12-05 |
+| 6 | [Krouwel, The Making of Zarch (written for Edge)](https://www.sockmonsters.com/TheMakingOfZarch.html) | [examples/zarch](examples/zarch/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-24 |
 | 6 | [Krueger, Creating Returnal's otherworldly enemies (PlayStation Blog, 2021)](https://blog.playstation.com/2021/04/14/creating-returnals-otherworldly-enemies-vfx-driven-tentacle-tech-and-deep-sea-inspirations/) | [examples/returnal](examples/returnal/README.md) | 2026-12-23 |
 | 6 | [KTH, Introduction to the rules for music performance](https://www.speech.kth.se/music/performance/performance_intro.html) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-23 |
 | 6 | [Kumar, Clune, Lehman and Stanley, Questioning Representational Optimism in Deep Learning: The Fractured Entangled Representation Hypothesis (arXiv, 2025)](https://arxiv.org/abs/2505.11581) | [examples/picbreeder](examples/picbreeder/README.md), [general/search-based](general/search-based.md), [specific/textures](specific/textures/README.md) | 2026-12-23 |
@@ -2666,10 +2670,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [mora, Interview with the MONACA staff on NieR:Automata's soundtrack (2017, in Japanese)](https://mora.jp/topics/interview/nier-soundtrack/) | [examples/nier-automata](examples/nier-automata/README.md) | 2026-12-23 |
 | 6 | [Morris, Overgrowth Open Source Announcement (Wolfire blog, 2022)](https://www.wolfire.com/blog/2022/04/Overgrowth-Open-Source-Announcement/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
 | 6 | [Motion Matching for Unity documentation, Guide for Animation Authoring / Sourcing (PDF)](https://motion-matching-for-unity.readthedocs.io/en/latest/Motion%20Matching%20-%20Guide%20for%20Animation%20Authoring.pdf) | [specific/animation](specific/animation/README.md) | 2026-12-22 |
+| 6 | [Moxon, Drawing the landscape (Lander on the Acorn Archimedes)](https://lander.bbcelite.com/deep_dives/drawing_the_landscape.html) | [examples/zarch](examples/zarch/README.md) | 2026-12-24 |
 | 6 | [Moxon, elite-source-code-bbc-micro-cassette (GitHub)](https://github.com/markmoxon/elite-source-code-bbc-micro-cassette) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 6 | [Moxon, Extended system descriptions (Elite on the 6502)](https://elite.bbcelite.com/deep_dives/extended_system_descriptions.html) | [examples/elite](examples/elite/README.md), [general/grammars](general/grammars.md) | 2026-11-29 |
 | 6 | [Moxon, Ghy routine (BBC Micro cassette Elite, annotated source)](https://elite.bbcelite.com/cassette/main/subroutine/ghy.html) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 6 | [Moxon, Market item prices and availability (Elite on the 6502)](https://elite.bbcelite.com/deep_dives/market_item_prices_and_availability.html) | [examples/elite](examples/elite/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-11-29 |
+| 6 | [Moxon, Placing objects on the map (Lander on the Acorn Archimedes)](https://lander.bbcelite.com/deep_dives/placing_objects_on_the_map.html) | [examples/zarch](examples/zarch/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-12-24 |
 | 6 | [Moxon, Seed number generation (The Sentinel on the BBC Micro)](https://thesentinel.bbcelite.com/deep_dives/seed_number_generation.html) | [examples/the-sentinel](examples/the-sentinel/README.md) | 2026-12-24 |
 | 6 | [Moxon, The landscape secret code (The Sentinel on the BBC Micro)](https://thesentinel.bbcelite.com/deep_dives/the_landscape_secret_code.html) | [examples/the-sentinel](examples/the-sentinel/README.md), [general/randomness](general/randomness.md) | 2026-12-24 |
 | 6 | [Muratori, The Color of Noise (2014)](https://caseymuratori.com/blog_0010) | [general/sampling](general/sampling.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
@@ -3533,7 +3539,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-7760 sources.
+7780 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -4579,7 +4585,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Froholt, The story of Rogue (Spillhistorie.no, 2024, interview with Glenn Wichman)](https://spillhistorie.no/2024/07/14/the-story-of-rogue/) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 5 | [From Battlegrounds to Fairways: Terrain Procedural Tools in Frostbite](https://gdcvault.com/play/1029086/From-Battlegrounds-to-Fairways-Terrain) | [examples/battlefield](examples/battlefield/README.md) | 2026-12-08 |
 | 5 | [Frontier Developments, Elite Dangerous (Elite Academy page)](https://www.elitedangerous.com/elite-academy) | [examples/elite-dangerous](examples/elite-dangerous/README.md), [examples/elite](examples/elite/README.md) | 2026-11-29 |
-| 5 | [Frontier Developments, Our games](https://www.frontier.co.uk/games/history) | [examples/elite](examples/elite/README.md), [examples/frontier-elite-2](examples/frontier-elite-2/README.md) | 2026-12-24 |
+| 5 | [Frontier Developments, Our games](https://www.frontier.co.uk/games/history) | [examples/elite](examples/elite/README.md), [examples/frontier-elite-2](examples/frontier-elite-2/README.md), [examples/zarch](examples/zarch/README.md) | 2026-12-24 |
 | 5 | [Frontier, Elite Dangerous Update 14 and Beyond: Live and Legacy Modes (2022)](https://www.elitedangerous.com/news/elite-dangerous-update-14-and-beyond-live-and-legacy-modes) | [examples/elite-dangerous](examples/elite-dangerous/README.md) | 2026-12-05 |
 | 5 | [Frontier, Planet Coaster Dev Diary #5: The Guest Brain (2016, video)](https://www.youtube.com/watch?v=cuQh7IJCrs4) | [examples/planet-coaster](examples/planet-coaster/README.md) | 2026-12-23 |
 | 5 | [Frostbite (game engine) (Wikipedia)](https://en.wikipedia.org/wiki/Frostbite_%28game_engine%29) | [examples/battlefield](examples/battlefield/README.md) | 2026-12-06 |
@@ -4788,6 +4794,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Henrik Glass, erodr (GitHub)](https://github.com/henrikglass/erodr) | [general/simulation](general/simulation.md) | 2026-11-28 |
 | 5 | [Heyms, Procedural World Building in Ghost Recon Wildlands (80 Level, 2017)](https://80.lv/articles/procedural-world-building-in-ghost-recon-wildlands) | [examples/ghost-recon-wildlands](examples/ghost-recon-wildlands/README.md), [specific/cities](specific/cities/README.md) | 2026-12-15 |
 | 5 | [Hill and Horswill, 5000 Characters at Video Frame Rate using Declarative Programming (2024)](https://ceur-ws.org/Vol-3926/paper1.pdf) | [examples/the-sims](examples/the-sims/README.md) | 2026-12-22 |
+| 5 | [Hill, Hill Noise (Naming Things, 2017)](https://blog.bruce-hill.com/hill-noise) | [examples/zarch](examples/zarch/README.md), [general/noise](general/noise.md) | 2026-12-24 |
 | 5 | [Historical Dance Bibliography, Kirnberger 1757 (German)](https://bib.hda.org.ru/books/kirberger_1757_german) | [examples/musical-dice-games](examples/musical-dice-games/README.md) | 2026-12-23 |
 | 5 | [Hoffman, When the Stars Align (The Escapist, 2010)](https://www.escapistmagazine.com/when-the-stars-align/) | [examples/starflight](examples/starflight/README.md) | 2026-12-24 |
 | 5 | [Hogg, Creating the Way of the Warrior for Ghost of Tsushima (VFX Voice, 2020)](https://vfxvoice.com/creating-the-way-of-the-warrior-for-ghost-of-tsushima/) | [examples/ghost-of-tsushima](examples/ghost-of-tsushima/README.md) | 2026-12-22 |
@@ -5458,7 +5465,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Motion Twin, Let's talk about procedural generation, VLOG 2 (2017, video)](https://www.youtube.com/watch?v=tyMrRW-Li_I) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-12-01 |
 | 5 | [Mower, First, Do No Harm to the Gameplay (techarthub, 2026)](https://techarthub.com/first-do-no-harm-to-the-gameplay/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
 | 5 | [Moxon, Anti-cracker checks (The Sentinel on the BBC Micro)](https://thesentinel.bbcelite.com/deep_dives/anti-cracker_checks.html) | [examples/the-sentinel](examples/the-sentinel/README.md) | 2026-12-24 |
+| 5 | [Moxon, BigLander: technical information](https://lander.bbcelite.com/hacks/big_lander/technical_information.html) | [examples/zarch](examples/zarch/README.md) | 2026-12-24 |
+| 5 | [Moxon, Comparing Lander to Zarch (Lander on the Acorn Archimedes)](https://lander.bbcelite.com/deep_dives/comparing_lander_to_zarch.html) | [examples/zarch](examples/zarch/README.md) | 2026-12-24 |
+| 5 | [Moxon, Depth-sorting with the graphics buffers (Lander on the Acorn Archimedes)](https://lander.bbcelite.com/deep_dives/depth-sorting_with_the_graphics_buffers.html) | [examples/zarch](examples/zarch/README.md) | 2026-12-24 |
 | 5 | [Moxon, Generating random numbers (Elite on the 6502)](https://elite.bbcelite.com/deep_dives/generating_random_numbers.html) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
+| 5 | [Moxon, In David Braben's own words (Lander on the Acorn Archimedes)](https://lander.bbcelite.com/deep_dives/in_david_brabens_own_words.html) | [examples/zarch](examples/zarch/README.md) | 2026-12-24 |
+| 5 | [Moxon, Lander's origins on the ARM1 (Lander on the Acorn Archimedes)](https://lander.bbcelite.com/deep_dives/landers_origins_on_the_arm1.html) | [examples/zarch](examples/zarch/README.md) | 2026-12-24 |
 | 5 | [Moxon, Random number generation (The Sentinel on the BBC Micro)](https://thesentinel.bbcelite.com/deep_dives/random_number_generation.html) | [examples/the-sentinel](examples/the-sentinel/README.md) | 2026-12-24 |
 | 5 | [Moxon, The Elite source code family tree (Elite on the 6502)](https://elite.bbcelite.com/deep_dives/the_elite_source_code_family_tree.html) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 5 | [Moxon, Tile data (The Sentinel on the BBC Micro)](https://thesentinel.bbcelite.com/deep_dives/tile_data.html) | [examples/the-sentinel](examples/the-sentinel/README.md) | 2026-12-24 |
@@ -5954,6 +5966,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [RealmEye wiki, Maps of the Realm](https://www.realmeye.com/wiki/maps-of-the-realm) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
 | 5 | [RealmEye wiki, The Realm](https://www.realmeye.com/wiki/the-realm) | [examples/realm-of-the-mad-god](examples/realm-of-the-mad-god/README.md) | 2026-11-28 |
 | 5 | [Red Blob Games, BFS for dungeon generation](https://www.redblobgames.com/x/2043-bfs-dungeons/) | [specific/dungeons](specific/dungeons/README.md) | 2026-11-28 |
+| 5 | [Red Blob Games, Terrain generation with sine waves (2017)](https://www.redblobgames.com/x/1733-sine-wave-terrain/) | [examples/zarch](examples/zarch/README.md) | 2026-12-24 |
 | 5 | [Red Bull, Levels: How they made Riders Republic (2021, video)](https://www.youtube.com/watch?v=-zG7nsywe9E) | [examples/riders-republic](examples/riders-republic/README.md) | 2026-12-24 |
 | 5 | [Red Hook Studios, 2.02.78608, Steadfast Steward's Update (Steam, 27 June 2025, test version)](https://steamcommunity.com/games/1940340/announcements/detail/523095184762733026) | [examples/darkest-dungeon-ii](examples/darkest-dungeon-ii/README.md) | 2026-12-23 |
 | 5 | [Red Hook, Town Events update, 2016](https://steamcommunity.com/games/262060/announcements/detail/833540384449479783) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md) | 2026-12-02 |
@@ -6489,6 +6502,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [The Laws of Online World Design](https://www.raphkoster.com/games/laws-of-online-world-design/the-laws-of-online-world-design/) | [examples/ultima-online](examples/ultima-online/README.md) | 2026-12-02 |
 | 5 | [The making of Supreme Commander, page 2 (PC Gamer, 2013)](https://www.pcgamer.com/the-making-of-supreme-commander/2/) | [examples/supreme-commander-2](examples/supreme-commander-2/README.md) | 2026-12-06 |
 | 5 | [The New York Times, Wordle (Help Center)](https://help.nytimes.com/360011158491-New-York-Times-Games/24611727334932-Wordle) | [examples/wordle](examples/wordle/README.md) | 2026-12-23 |
+| 5 | [The One 28, The One on One: David Braben (January 1991, Internet Archive text)](https://archive.org/stream/The_One_Issue_028/The_One_Issue_028_djvu.txt) | [examples/zarch](examples/zarch/README.md) | 2026-12-24 |
 | 5 | [The Phrozen Keep, Levels.txt File Guide (2003, Diablo II 1.09x)](https://www.d2mods.info/forum/kb/viewarticle?a=232) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 5 | [The Saturday Paper: Goldilocks And The Three Puzzles](https://www.gamedeveloper.com/business/the-saturday-paper-goldilocks-and-the-three-puzzles) | [examples/infinite-refraction](examples/infinite-refraction/README.md) | 2026-12-06 |
 | 5 | [The Ur-Quan Masters (project home page)](https://sc2.sourceforge.net/) | [examples/star-control-ii](examples/star-control-ii/README.md) | 2026-12-06 |
@@ -7096,6 +7110,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [8BitLlama et al., [concept] Procedural Generation (PuzzleScript group, 2018)](https://groups.google.com/g/puzzlescript/c/W_pqjFg8V0M) | [examples/puzzlescript](examples/puzzlescript/README.md) | 2026-12-23 |
 | 4 | [A Link to the Past Entrance Randomizer, LICENSE](https://github.com/LLCoolDave/ALttPEntranceRandomizer/blob/master/LICENSE) | [examples/oot-randomizer](examples/oot-randomizer/README.md) | 2026-12-23 |
 | 4 | [Aaron Souppouris, 'Dreams' isn't an enigma, it's 'LittleBigPlanet' reborn (Engadget, 2015)](https://www.engadget.com/2015-10-30-dreams-ps4-paris-games-week.html) | [examples/dreams](examples/dreams/README.md) | 2026-12-06 |
+| 4 | [Abbott, Zarch optimization project (JASPP, YouTube, 2017)](https://www.youtube.com/watch?v=xrN2soK60bA) | [examples/zarch](examples/zarch/README.md) | 2026-12-24 |
 | 4 | [Abundant Music](https://pernyblom.github.io/abundant-music/index.html) | [examples/abundant-music](examples/abundant-music/README.md) | 2026-12-23 |
 | 4 | [ACM SIGGRAPH, Motion in Games, October 10-12 in San Francisco (2016)](https://www.siggraph.org/news/motion-in-games-october-10-12-in-san-francisco/) | [examples/for-honor](examples/for-honor/README.md) | 2026-12-23 |
 | 4 | [ACMI, Game Masters: Peter Molyneux (2016)](https://www.acmi.net.au/stories-and-ideas/peter-molyneux/) | [examples/populous](examples/populous/README.md) | 2026-12-24 |
@@ -7425,6 +7440,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Borderlands Wiki (Fandom), Material Grade](https://borderlands.fandom.com/wiki/Material_Grade) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [Borderlands Wiki (Fandom), Prefix](https://borderlands.fandom.com/wiki/Prefix) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [Borderlands Wiki (Fandom), Vault Hunter's Relic](https://borderlands.fandom.com/wiki/Vault_Hunter%27s_Relic) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
+| 4 | [Braben, A Life in Pixels (BAFTA Guru, YouTube, 2016)](https://www.youtube.com/watch?v=PJlxHeUZ_bQ) | [examples/zarch](examples/zarch/README.md) | 2026-12-24 |
 | 4 | [Braben, Elite: Frequently Asked Questions (2000 to 2002, Bell archive)](http://www.elitehomepage.org/archive/c2031200.htm) | [examples/frontier-elite-2](examples/frontier-elite-2/README.md) | 2026-12-24 |
 | 4 | [Brendan Caldwell, Premature Evaluation: Delver (Rock Paper Shotgun, 21 November 2016)](https://www.rockpapershotgun.com/premature-evaluation-delver) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 4 | [Brent Sodman, tweet about deterministic generation for daily runs (July 2017)](https://x.com/DodgeRollBrent/status/883421656496189441) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
@@ -8675,6 +8691,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Manley, Kerbal Space Program: Interview With Lead Developer Felipe Falanghe (October 2013, video)](https://www.youtube.com/watch?v=CupGRIL2h64) | [examples/kerbal-space-program](examples/kerbal-space-program/README.md) | 2026-12-23 |
 | 4 | [Manning, I Am All Love Blaseball (And You Can Too) (August 2020)](https://catacalypto.substack.com/p/i-am-all-love-blaseball-and-so-can) | [examples/blaseball](examples/blaseball/README.md) | 2026-12-23 |
 | 4 | [Manning, Rise in Violence (2020)](https://catacalypto.substack.com/p/rise-in-violence) | [examples/blaseball](examples/blaseball/README.md) | 2026-12-23 |
+| 4 | [Manwaring, Virus review (Amiga Games Database)](http://agdb.abime.net/DBM1/Virus.html) | [examples/zarch](examples/zarch/README.md) | 2026-12-24 |
 | 4 | [MapMagic World Generator, issue 233: float parsing in most locales](https://gitlab.com/denispahunov/mapmagic/-/issues/233) | [general/randomness](general/randomness.md) | 2026-12-23 |
 | 4 | [Marek Rosa, Statement on Space Engineers GitHub (4 August 2017)](https://blog.marekrosa.org/2017/08/statement-on-space-engineers-github/) | [examples/space-engineers](examples/space-engineers/README.md) | 2026-12-08 |
 | 4 | [MarioGPT in the NeurIPS 2023 proceedings](https://proceedings.neurips.cc/paper_files/paper/2023/hash/a9bbeb2858dfbdbd4c19814e5d80ec60-Abstract-Conference.html) | [examples/mario-gpt](examples/mario-gpt/README.md) | 2026-12-23 |
@@ -8889,7 +8906,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Moss, The Life & Times of Video Games 9: Midwinter (2018, partial transcript)](https://lifeandtimes.games/episodes/files/9.html) | [examples/lords-of-midnight](examples/lords-of-midnight/README.md) | 2026-12-24 |
 | 4 | [motifrenderelement.js](https://github.com/pernyblom/pernyblom.github.io/blob/4c7bda3cd3457bed7a781f2fe879ddf97651f4e9/abundant-music/js/motifrenderelement.js) | [examples/abundant-music](examples/abundant-music/README.md) | 2026-12-23 |
 | 4 | [Motor Sport, How a rally driver is shaping DiRT Rally 2.0 (2018)](https://www.motorsportmagazine.com/articles/e-sports/esports/how-rally-driver-shaping-dirt-rally-20/) | [examples/dirt-4](examples/dirt-4/README.md) | 2026-12-23 |
+| 4 | [Moxon, About this project (Lander on the Acorn Archimedes)](https://lander.bbcelite.com/about_site/about_this_project.html) | [examples/zarch](examples/zarch/README.md) | 2026-12-24 |
+| 4 | [Moxon, BigLander](https://lander.bbcelite.com/hacks/big_lander/) | [examples/zarch](examples/zarch/README.md) | 2026-12-24 |
+| 4 | [Moxon, Index of all deep dive articles (Lander on the Acorn Archimedes)](https://lander.bbcelite.com/deep_dives/) | [examples/zarch](examples/zarch/README.md) | 2026-12-24 |
 | 4 | [Moxon, Index of all deep dive articles (The Sentinel on the BBC Micro)](https://thesentinel.bbcelite.com/deep_dives/) | [examples/the-sentinel](examples/the-sentinel/README.md) | 2026-12-24 |
+| 4 | [Moxon, Lander on the Acorn Archimedes](https://lander.bbcelite.com/) | [examples/zarch](examples/zarch/README.md) | 2026-12-24 |
 | 4 | [Moxon, Program flow of the main title loop (The Sentinel on the BBC Micro)](https://thesentinel.bbcelite.com/deep_dives/program_flow_of_the_main_title_loop.html) | [examples/the-sentinel](examples/the-sentinel/README.md) | 2026-12-24 |
 | 4 | [Moxon, The Sentinel on the BBC Micro](https://thesentinel.bbcelite.com/) | [examples/the-sentinel](examples/the-sentinel/README.md) | 2026-12-24 |
 | 4 | [Myers, Fallen London Changes: April 2014 (Failbetter Games)](https://www.failbettergames.com/news/fallen-london-changes-april-2014) | [examples/fallen-london](examples/fallen-london/README.md), [specific/quests](specific/quests/README.md) | 2026-12-24 |
@@ -9209,6 +9230,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Press kit](https://thesaplinggame.com/press/sheet.html) | [examples/spore](examples/spore/README.md), [examples/the-sapling](examples/the-sapling/README.md) | 2026-12-23 |
 | 4 | [Priestman, Creator of deliberately bland Desert Golfing rejects 'standing out' on the App Store (Pocket Gamer, 8 August 2014)](https://www.pocketgamer.com/desert-golfing/creator-of-deliberately-bland-desert-golfing-rejects-standing-out-on-the-app-sto/) | [examples/desert-golfing](examples/desert-golfing/README.md) | 2026-12-24 |
 | 4 | [Priestman, Waypoint](https://www.vice.com/en/article/rain-world-is-like-stalker-but-a-platformer-and-youre-a-rodent/) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
+| 4 | [Primozic, Investigating Hill Noise for Terrain Generation (2023)](https://cprimozic.net/notes/posts/investigating-hill-noise-for-terrain-generation/) | [examples/zarch](examples/zarch/README.md), [general/noise](general/noise.md) | 2026-12-24 |
 | 4 | [Priority Interrupt, Bugfix update 1.01 (Steam, 7 February 2018)](https://steamcommunity.com/games/249630/announcements/detail/1671268934745056250) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 4 | [Priority Interrupt, Bugfix update 1.02 (Steam, 18 February 2018)](https://steamcommunity.com/games/249630/announcements/detail/3373630322310039763) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 4 | [Priority Interrupt, Delver 1.0 is available now! (Steam, 2 February 2018)](https://steamcommunity.com/games/249630/announcements/detail/1671268301094702642) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
@@ -10412,6 +10434,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Carpenter, Wobbledogs has the wackiest videogame dogs yet (Kill Screen, 2016)](https://www.killscreen.com/wobbledogs-wackiest-videogame-dogs-yet/) | [examples/wobbledogs](examples/wobbledogs/README.md) | 2026-12-23 |
 | 3 | [Cavanagh, Dicey Dungeons Version 1.4 (Steam, 14 September 2019)](https://steamcommunity.com/games/861540/announcements/detail/2981869155464626668) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
 | 3 | [Cavanagh, Dicey Dungeons Version 2.1 (Steam, 21 August 2022)](https://steamcommunity.com/games/861540/announcements/detail/3354638961523354561) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
+| 3 | [Centre for Computing History, V2000](https://www.computinghistory.org.uk/det/58628/V2000) | [examples/zarch](examples/zarch/README.md) | 2026-12-24 |
 | 3 | [Cepheus Engine SRD, about.md](https://github.com/orffen/cepheus-srd/blob/0839018902355215fb8148f0b4ce1b1f8e011080/src/about.md) | [examples/traveller](examples/traveller/README.md) | 2026-12-23 |
 | 3 | [Chalk, Here's what XCOM 2: War of the Chosen's devs had to say in a pre-launch AMA (PC Gamer, 2017)](https://www.pcgamer.com/heres-what-xcom-2-war-of-the-chosens-devs-had-to-say-in-a-pre-launch-ama/) | [examples/xcom-2](examples/xcom-2/README.md) | 2026-12-23 |
 | 3 | [Chalk, Terry Cavanagh's next game is a roll-the-bones roguelike (PC Gamer, 2018)](https://www.pcgamer.com/terry-cavanaghs-next-game-is-a-roll-the-bones-roguelike-called-dicey-dungeons/) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
@@ -10729,6 +10752,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Lilura1, Frontier: Elite 2 Review (2022)](https://lilura1.blogspot.com/2022/02/Frontier-Elite-2-Review.html) | [examples/frontier-elite-2](examples/frontier-elite-2/README.md), [specific/space](specific/space/README.md) | 2026-12-24 |
 | 3 | [Lilura1, Liberation Captive 2 Amiga (2022)](https://lilura1.blogspot.com/2022/04/Liberation-Captive-2-Amiga-1993-94-Byte-Engineers-Tony-Crowther.html) | [examples/captive](examples/captive/README.md) | 2026-12-24 |
 | 3 | [Lilura1, Midwinter (2022)](https://lilura1.blogspot.com/2022/02/Midwinter-IBM-PC-Maelstrom-Games-Mike-Singleton.html) | [examples/lords-of-midnight](examples/lords-of-midnight/README.md) | 2026-12-24 |
+| 3 | [Lilura1, Zarch, Archimedes (2022)](https://lilura1.blogspot.com/2022/02/Zarch-Archimedes-David-Braben-1987.html) | [examples/zarch](examples/zarch/README.md) | 2026-12-24 |
 | 3 | [Linjat CMakeLists.txt (commit 915d2db)](https://raw.githubusercontent.com/jsnell/linjat/915d2db10bbecc0f8342be043d3a1a0389088616/CMakeLists.txt) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
 | 3 | [Linjat LICENSE (commit 915d2db)](https://raw.githubusercontent.com/jsnell/linjat/915d2db10bbecc0f8342be043d3a1a0389088616/LICENSE) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
 | 3 | [Linjat README (commit 915d2db)](https://raw.githubusercontent.com/jsnell/linjat/915d2db10bbecc0f8342be043d3a1a0389088616/README.md) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
@@ -10758,6 +10782,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [MakeHuman, universal-female-young-averagemuscle-averageweight.target (state of June 2024)](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/macrodetails/universal-female-young-averagemuscle-averageweight.target) | [examples/makehuman](examples/makehuman/README.md) | 2026-12-23 |
 | 3 | [Maliszewski, White Dwarf Interviews Marc Miller (Grognardia, 2022)](https://grognardia.blogspot.com/2022/01/white-dwarf-interviews-marc-miller.html) | [examples/traveller](examples/traveller/README.md) | 2026-12-23 |
 | 3 | [Mamer, Ozark Softscape: Creators of MULE](https://www.oocities.org/conspiracyprime/e2_ozark.htm) | [examples/seven-cities-of-gold](examples/seven-cities-of-gold/README.md) | 2026-12-24 |
+| 3 | [Manwaring, Conqueror review (Amiga Games Database)](http://agdb.abime.net/DBA1/Conq.html) | [examples/zarch](examples/zarch/README.md) | 2026-12-24 |
 | 3 | [Marchiafava, Alien: Isolation review (Game Informer, 2014)](https://gameinformer.com/games/alien_isolation/b/playstation4/archive/2014/10/03/alien-isolation-review-game-informer) | [examples/alien-isolation](examples/alien-isolation/README.md) | 2026-12-23 |
 | 3 | [MarkovJunior, MarkovJunior.csproj (commit 42aaf24, 2026)](https://github.com/mxgmn/MarkovJunior/blob/42aaf24bcf54ae164fba49c0a59348297904a676/MarkovJunior.csproj) | [examples/markovjunior](examples/markovjunior/README.md) | 2026-12-23 |
 | 3 | [Marshall, interviewed by PC Games Insider, Dan Marshall wants to invest in your game (June 2017)](https://www.pcgamesinsider.biz/interview/65948/dan-marshall-wants-to-invest-in-your-game/) | [examples/the-swindle](examples/the-swindle/README.md) | 2026-12-23 |
@@ -10881,6 +10906,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [OpenSSH 10.6p2, readconf.c](https://github.com/openssh/openssh-portable/blob/d449e662b6b8b8cb20e852d8084c269af1c5e8f1/readconf.c) | [examples/identicons](examples/identicons/README.md) | 2026-12-23 |
 | 3 | [Overgrowth website (Wolfire Games)](https://overgrowth.wolfire.com/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
 | 3 | [Panagakos, all 960 positions with Stockfish 17 at depth 20 (TalkChess, 2026)](https://talkchess.com/viewtopic.php?p=993016) | [examples/chess960](examples/chess960/README.md) | 2026-12-22 |
+| 3 | [Patterson, 'Virus' vs. 'Zarch' (Byte Cellar, 2010)](https://bytecellar.com/2010/12/28/virus-vs-zarch-a-look-at-two-braben-classics/) | [examples/zarch](examples/zarch/README.md) | 2026-12-24 |
 | 3 | [PC Gamer, Abzu makes the ocean feel like home (17 November 2020)](https://www.pcgamer.com/abzu-makes-the-ocean-feel-like-home/) | [examples/abzu](examples/abzu/README.md) | 2026-12-23 |
 | 3 | [PC Gamer, Boundary broken (2023)](https://www.pcgamer.com/boundary-broken-starfield-sleuths-bypass-invisible-walls-prove-planet-tiles-are-connected-like-no-mans-sky/) | [examples/starfield](examples/starfield/README.md) | 2026-12-24 |
 | 3 | [PC Gamer, Kerbal Space Program developers confirm layoffs are coming at the end of June (29 May 2024)](https://www.pcgamer.com/gaming-industry/kerbal-space-program-developers-confirm-layoffs-are-coming-at-the-end-of-june/) | [examples/kerbal-space-program](examples/kerbal-space-program/README.md) | 2026-12-23 |

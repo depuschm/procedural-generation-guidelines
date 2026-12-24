@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "zarch": "lucide/wind",
     "captive": "lucide/hash",
     "phoenix-point": "lucide/fish-symbol",
     "frontier-elite-2": "lucide/galaxy",
