@@ -6,6 +6,39 @@ Plans that the maintainer has decided on but not scheduled. Read this before add
 
 Keep adding demos for the techniques and content types, one idea per step, each following its sources ([demos/README.md](../demos/README.md)). The "Demo ideas" in the [showcase](../general/showcase.md#demo-ideas) list candidates.
 
+## Where we stopped (24 December 2026)
+
+The rounds of new game pages and demos are paused. These notes say where to pick up again.
+
+**Game pages to consider.** None of them has been researched yet, so look first whether the sources carry a page.
+
+- With known starting points: Crossy Road (GDC 2015 talk), Transport Fever 2, Deep Rock Galactic: Survivor (interview on 80 Level), The Crush House's dialogue system (Nerial, Game Developer), Trackmania, Darktide, MiniHack, Football Manager's young players, the sound of GTA V and of Overwatch, The Powder Toy, Sea of Thieves, X-Plane, the randomizer of A Link to the Past.
+- Probably thin: Sword of Fargoal, Telengard, Universe Sandbox, Songs of Syx, Helldivers 2, Elden Ring Nightreign.
+- Not before their time: Mr Magpie's Harmless Card Game (after 18 February 2027) and Sea of Rifts (after its release).
+- Thinnest content types: bullet patterns, puzzles, space, textures, game design and platformer levels.
+
+**Demo ideas that no demo covers yet.** The page or rule in brackets explains the background.
+
+- How many waves hide a wave? (Zarch and Lander, `NOISE-18`)
+- Does the enemy learn, or is it luck? (Phoenix Point, `BHV-54`)
+- One rule for how mass is spread, used at three sizes (Frontier: Elite II, `SPACE-9`)
+- Who lives next door? Places ranked by their distance to a few centres (The Seven Cities of Gold, `CITY-25`)
+- Mountains where plates meet: no demo grows plates yet (Around The World)
+- A chain of five handovers, and a plot that goes on without the player (Covert Action)
+- Ten minutes for everybody: testing levels with few people (KenKen, `PUZZ-12`)
+- One small map seen in many views (The Lords of Midnight)
+- What the postcard promised: a description that must agree with the place (Starflight, `TAX-28`)
+- The seventeenth time: when a set of phrases wears out (Daggerfall, `DIAL-4`)
+- A shed with an empty rim on a slope (Starfield, `DUNG-2`, `TERR-31`)
+- How often may the big moment come? (Alto's Odyssey, `TAX-73`)
+- Room to fall (Downwell, `PLAT-27`)
+- A quilt from threads, patches or scenes (Moon Hunters, `TAX-72`)
+- The inn that never throws a game away (Fallen London, `SEED-51`)
+
+**Lessons without a rule.** Search the example pages for "no rule yet". Most rest on a single source, and a rule needs two that don't depend on each other.
+
+**What only a person can do.** Listen to the demos with sound, which nobody has done so far. Open the pages that refuse scripts ([link-recheck.md](link-recheck.md) lists them).
+
 ## Next: content beyond worlds
 
 The content types began with the game space layer of the [Hendrikx pyramid](../general/taxonomy.md), and every layer now has some: textures, meshes, animation, sound, and dialogue and text among game bits; cities, ecosystems, characters and their behaviour among game systems; quests, puzzles, game rules and content derived from play above them. More will follow from every layer, not only world generation.

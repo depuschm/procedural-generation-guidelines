@@ -94,6 +94,14 @@ What do makers do about it? The sources show three ways.
 
 How much does the first way throw away? This page counted it for 4 × 4 grids with a program of its own. Neighbouring cages were joined at random until a given number was left, with four cells at most in a cage and sums as clues, in 20,000 tries for each number. (Some tries for six and five cages got stuck earlier and weren't counted.) With twelve cages, about 87 of 100 cuts had one solution. With eight it was 43, with six 16, and with five 6. (With all four operations: 87, 45, 20 and 9.) The second way, joining only while one solution remained and without a limit on size, ended with five cages on average, and always with one solution. The same program found 1,691,690 ways to cut a 4 × 4 grid into connected cages, against 576 full grids. By this count, nearly all the variety of small puzzles comes from the cut. The counts say nothing about larger grids, or about how hard the puzzles are.
 
+The demo does the same with a kitchen garden: pumpkins for numbers, hedges for borders, and one sign with the sum in each plot. It shows the swap that hides from the signs, and pulls hedges down at random or one at a time. Down to six plots, throwing bad cuts away takes fewer tests than going hedge by hedge. Below that it's the other way round. The gardens that go hedge by hedge to the end are often too hard: 44 of 100 can't be finished without trying numbers out.
+
+<div class="demo" data-demo="how-many-beds-may-share-a-sign" data-step="5" data-steps="2-10" markdown>
+
+[Interactive demo: How many beds may share a sign?, steps 2 to 10](../../demos/how-many-beds-may-share-a-sign.html#step=5&steps=2-10)
+
+</div>
+
 Tatham thought of something similar. A comment in Keen asks whether to join neighbouring cages step by step when a puzzle comes out too easy. The idea was left out for the moment, because it didn't seem to matter for the speed ([Keen, source archive](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/puzzles.tar.gz)).
 
 **One solution isn't enough.** The authors of the paper first joined cages for as long as the solution stayed the only one. These puzzles were "too difficult for human solvers". So they stop earlier, where a list of rules that a person might use no longer leads to the end ([Haraguchi et al., 2012](https://barrel.repo.nii.ac.jp/records/4577)).
