@@ -62,6 +62,14 @@ A fifth demo searches the whole space, as Michael Fogleman did for the sliding-c
 
 </div>
 
+The next demo looks for something else in such a graph: one position that every solution has to pass. The makers of [Islands of Insight](../../examples/islands-of-insight/README.md) chose generated sliding puzzles in a similar way ([Grant, 2024](https://www.youtube.com/watch?v=Q2H1SjdkdBY)).
+
+<div class="demo" data-demo="the-one-gap-in-the-hedge" data-step="10" data-steps="5-10" markdown>
+
+[Interactive demo: The one gap in the hedge, steps 5 to 10](../../demos/the-one-gap-in-the-hedge.html#step=10&steps=5-10)
+
+</div>
+
 "Can be solved" and "can't be spoiled" are two different promises ([`PUZZ-1`](#PUZZ-1)). In the next demo 386 of 500 random ponds can be solved, but in 174 of these a wrong move leaves no way out. One search answers both questions.
 
 <div class="demo" data-demo="leaves-that-always-get-home" data-step="7" data-steps="5-10" markdown>
@@ -149,7 +157,7 @@ In a puzzle about guessing, the answers that look like the right one say much ab
 | Enumerate the state space | Visits every position once, groups positions that can reach each other, and keeps from each group the one farthest from the goal | Small puzzles, such as 6×6 Rush Hour, where a full database is possible | [Fogleman, Solving Rush Hour](https://www.michaelfogleman.com/rush/) |
 | Search by simulated play | Builds the puzzle through simulated moves with Monte Carlo tree search, scored by features that predicted difficulty in a user study | Sokoban-like puzzles, with an answer at any time the search is stopped | [Kartal, Sohre and Guy](https://ojs.aaai.org/index.php/AIIDE/article/view/12859) |
 | Evolution with a playing agent | Evolves levels from a grammar and keeps those that an agent with a physics simulation can solve, around parts the designer fixed | Physics puzzles, such as Cut the Rope (Ropossum) | [PCG book, chapter 11](https://www.pcgbook.com/chapter11.pdf) |
-| Key moves in the graph of positions | Draws every position as a point and every move as a line, and looks for a point without which the graph falls apart. If it lies between start and goal, every solution has to pass it. Many such points are trivial moves at the start or the end. Those at which several pieces can move gave the best puzzles in Islands of Insight | Sliding and pushing puzzles that are small enough to search completely | [Grant, ThinkyCon, 2024](https://www.youtube.com/watch?v=Q2H1SjdkdBY) |
+| Key moves in the graph of positions | Draws every position as a point and every move as a line, and looks for a point without which the graph falls apart. If it lies between start and goal, every solution has to pass it. Most only cut off a corner, about four of five in the demo above, and others are trivial moves at the start or the end. Those at which several pieces can move gave the best puzzles in Islands of Insight | Sliding and pushing puzzles that are small enough to search completely | [Grant, ThinkyCon, 2024](https://www.youtube.com/watch?v=Q2H1SjdkdBY) |
 
 ## Key rules
 

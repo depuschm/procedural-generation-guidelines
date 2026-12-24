@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The one gap in the hedge: what makes a generated sliding puzzle interesting, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { font: inherit; padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  @media (max-width: 560px) {   /* all steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; padding: 3px 4px; }
+    .embed .ccap { min-height: 4.35em; }   /* room for three lines, so that the controls stay in place */
+  }
+  @media (max-width: 380px) {   /* the same row in the frame of the site on a phone, 343 px wide */
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .cnav { padding-left: 5px; padding-right: 5px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 1px; }
+    .embed .cnav .btn { min-width: 28px; padding: 3px 2px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 2.6em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .side p + h3, .side .legend + h3 { margin-top: 14px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; position: relative; }
+  /* A slider with a Play button, or a row of buttons. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .ctl .line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ctl input[type="range"] { flex: 1 1 auto; min-width: 60px; width: auto; margin: 0; }
+  .ctl .btn { padding: 4px 11px; min-width: 5.2em; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1.4 1 260px; max-width: 390px; font-size: .84rem; color: var(--muted); min-width: 0; min-height: 34px; }
+  .ckey .ctl .line { flex: 1 1 auto; min-width: 0; }
+  .ckey .ctl output { flex: none; min-width: 3.1em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .controls .ctl output { min-width: 3.1em; }
+  .controls input[type="range"] { width: 100%; margin: 2px 0; }
+  .ckey label.check { flex: 1 1 210px; }
+  .embed .credit { white-space: nowrap; }
+  @media (max-width: 380px) { .embed .credit .aft { display: none; } }
+  .controls label, .controls .ctl { justify-content: flex-start; }
+  .controls .check { align-self: end; min-height: 34px; }
+  .ckey label.check { flex: 0 1 auto; }
+  /* On a phone every step has the same room: four lines for the caption and two rows for the controls. */
+  .embed.narrow .ccap { min-height: 5.8em; }
+  .embed.narrow .ckey { min-height: 80px; align-content: flex-start; }
+  .side .long { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; } .side .long { margin-bottom: 8px; } .side .long:focus-visible { outline: 3px solid var(--accent); }
+  .note p { margin: 0 0 8px; } .note p:last-child { margin-bottom: 0; }
+  .ckey label:has(select) { flex: 0 1 auto; max-width: 100%; } .ckey select { flex: 0 1 auto; }
+  .ckey label output.word { min-width: 4.4em; } .ckey label output { min-width: 3.4em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } .legend .long-item { grid-column: 1 / -1; }
+  .side .legend + p { margin-top: 8px; }
+  .ctl select { font: inherit; font-size: .84rem; padding: 3px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); flex: none; max-width: none; }
+  .ctl .btn { white-space: nowrap; flex: none; }
+  @media (min-width: 700px) { body:not(.embed) .controls .ctl.two { grid-column: span 2; } }
+  .ckey .ctl.two { flex: 1.8 1 320px; max-width: 420px; }
+  .ckey .ctl.play { flex: 1.8 1 330px; max-width: 430px; } .ctl.play .line { gap: 6px; } .ctl.play select { flex: 1 1 auto; min-width: 0; width: 100%; }
+  .ctl.play .btn { min-width: 0; padding: 4px 10px; } .ckey .ctl.play .btn { padding: 3px 9px; } .ckey .ctl.play .only-full { display: none; }
+  .ckey select { min-height: 30px; } .controls input[type="range"] { min-width: 0; }
+  .embed.narrow .ckey { gap: 4px 14px; }
+  .ctl.help .btn { min-width: 0; } .ckey .ctl.help { flex: 0 1 auto; }
+  /* Beside the picture there is room for the legend only as high as the picture; the rest of it scrolls. */
+  @media (min-width: 860px) { body:not(.embed) .side { max-height: 468px; overflow-y: auto; } body:not(.embed) .side:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; } }
+</style>
+
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>The one gap in the hedge</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    For the game Islands of Insight, a program made hundreds of sliding puzzles, and only some were kept. Its director Elyot Grant tells how the good ones were found: draw all positions of a puzzle as a graph, and look for one position on which everything depends. Alone, that often found a trivial move. It helped to ask that several pieces can move there (<a href="https://www.youtube.com/watch?v=Q2H1SjdkdBY">Grant, ThinkyCon, 2024</a>). This page tries the idea on a small pasture with a ewe, hay bales and hurdles. Then it counts: what does such a filter find, and do players get stuck at that place?
+    <strong>The idea is Grant’s. The pastures, the players, the measures and all counts are this page’s own.</strong>
+  </p>
+
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="440" role="img" aria-label="A pasture with a ewe, bales and hurdles"></canvas>
+      <div class="meta">
+        <span id="budgetLine"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" role="region" tabindex="0" aria-label="Legend and internal state"></div>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this state</button>
+  </div>
+
+  <div class="controls">
+    <label><span class="lx">Name of the pasture, from which all chance is drawn (any text)</span><span class="ls">Name</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Name of the pasture"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <div class="ctl play two"><span class="lx">Choose a move, or tap a piece in the picture and then a dot</span><span class="ls">Move</span><div class="line"><select id="pick" aria-label="Moves that are possible now"></select><button class="btn" id="moveIt" type="button">Slide</button><button class="btn" id="back" type="button" aria-label="Take the last move back" title="Take the last move back">↶</button><button class="btn" id="anew" type="button">New</button></div></div>
+    <div class="ctl help"><span class="lx">Stuck?</span><span class="ls">Stuck?</span><div class="line"><button class="btn" id="best" type="button">Make a good move</button></div></div>
+    <label><span class="lx">Which player to look at</span><span class="ls">Player</span><select id="player" aria-label="Which player to look at"></select></label>
+    <label><span class="lx">Which position to look at (or tap one in the map)</span><span class="ls">Position</span> <output id="spotOut"></output><input type="range" id="spot" min="1" max="150" step="1" aria-label="Which position to look at"></label>
+    <label><span class="lx">Which cut point to look at (or tap one in the map)</span><span class="ls">Cut point</span> <output id="cutOut"></output><input type="range" id="cut" min="1" max="60" step="1" aria-label="Which cut point to look at"></label>
+    <label><span class="lx">Which gap to look at</span><span class="ls">Gap</span> <output id="gapOut"></output><input type="range" id="gap" min="1" max="12" step="1" aria-label="Which gap to look at"></label>
+    <label><span class="lx">A choice at the gap: at least so many pieces can move</span><span class="ls">Choice from</span> <output id="freeOut"></output><input type="range" id="free" min="2" max="4" step="1" aria-label="A choice at the gap: at least so many pieces can move"></label>
+    <label><span class="lx">Only puzzles whose shortest way is at least so long</span><span class="ls">Length from</span> <output id="leastOut"></output><input type="range" id="least" min="5" max="10" step="1" aria-label="Only puzzles whose shortest way is at least so long"></label>
+    <label><span class="lx">Which way of choosing to look at</span><span class="ls">Pick</span><select id="way" aria-label="Which way of choosing to look at"></select></label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside</span><span class="ls">Show the inside</span></label>
+  </div>
+
+  <div class="note" data-full-only>
+    <p><strong>What to take along.</strong> If you look for a key move in the graph of a puzzle, don’t stop at any point that cuts the graph: most of these only cut off a corner. Look for a point that every way from the start to the goal passes, and leave out the first and the last move. Then count the pieces that can move there. Without that, you mostly get places at which little can be done.</p>
+    <p>But don’t take the filter for a measure of difficulty (<a href="../specific/puzzles/#PUZZ-9">PUZZ-9</a>, <a href="../specific/puzzles/#PUZZ-10">PUZZ-10</a>). It tells you that a puzzle has one place that everybody must find. Whether that place is hard to find, and whether finding it is fun, somebody has to try out. So make more puzzles than you need, and pick by hand (<a href="../general/taxonomy/#TAX-5">TAX-5</a>).</p>
+  </div>
+
+  <h2 data-full-only>Eight pastures</h2>
+  <p class="lede" data-full-only>The first pasture of each name that suits steps 1 to 6, and its map with the gaps. Click one to use its name.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+
+  <p class="credit" data-embed-only>
+    After <a href="https://www.youtube.com/watch?v=Q2H1SjdkdBY" target="_blank" rel="noopener">Grant<span class="nm">, ThinkyCon 2024</span></a>
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="the-one-gap-in-the-hedge.html">Open full demo</a>
+  </p>
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Where the ideas come from:
+      Elyot Grant, <a href="https://www.youtube.com/watch?v=Q2H1SjdkdBY">How we put 10,000 handmade puzzles in Islands of Insight, ThinkyCon, 2024</a> (read as a machine-made transcript): random sliding puzzles, the graph of their positions, the articulation point or cut vertex as the sign of a key move, not too many positions, often only a trivial move at the start or the end, and then the demand that several pieces can move there. In Grant’s words, the generator then “started selecting real gems”. The talk gives no counts and no code. It also says that a puzzle was changed when it was too easy or too hard; this page only chooses.
+      Petr Jarušek and Radek Pelánek, <a href="https://www.fi.muni.cz/~xpelanek/publications/stairs2010-final.pdf">Difficulty Rating of Sokoban Puzzle, 2010</a>: positions as points whose size is the number of visits, a player who moves partly by chance, and people who spend more time far from the goal and finish rather quickly once they are halfway. Their model mixes chance with moves towards the goal; they name a pull towards an apparent goal and a memory for positions as possible extensions. Our second and third player are simple versions of these two.
+      This demo has no connection with the game, and shows none of its puzzles.
+    </p>
+    <p>
+      What is this page’s own:
+      <strong>The pastures.</strong> 5 × 5 places, 2 to 4 bushes, a ewe of two places, and other pieces until 3 to 5 places are free. The gate goes to the place at the edge that the ewe reaches last. We throw away pastures with more than 150 positions, and those in which the ewe gets everywhere in fewer than five moves. About one in 16 is left.
+      <strong>A move</strong> is one piece in one direction, as far as you like. Pieces of the same shape are interchangeable. When the ewe is at the gate, the puzzle is over, so nothing behind the gate counts.
+      <strong>Gap</strong> is our word for a cut point that every way from the start to the gate passes. Grant only speaks of articulation points.
+      <strong>The players.</strong> For the first two, the averages are worked out exactly. The one with a memory is played 60 times for each puzzle, and 400 times in steps 3 and 6.
+      <strong>The map</strong> is laid out with springs. Only its lines mean something, not the distances.
+      <strong>Steps 1 to 6</strong> show the first puzzle of the stock with 30 to 90 positions, a shortest way of 6 to 12 moves, and a gap away from the ends at which three pieces or more can move, with ten positions or more on both sides. Such puzzles are rare.
+    </p>
+    <p>
+      <strong>What held, and what didn’t.</strong> We tried 30 names, each with a stock of 1,000 puzzles.
+      A cut point alone says nothing: 907 to 935 puzzles of 1,000 have one, and four of five cut points only cut off a corner. 363 to 421 puzzles have a gap.
+      The ends: 31 to 35% of the gaps lie one move from the start or the gate. That is what an even spread would give, 31 to 34%. But they are easy: a player by chance needs only 0.40 to 0.51 times as many tries there as elsewhere on the way.
+      The pieces: 2.2 can move at a gap on average, and 3.4 elsewhere on the way. To ask for three or more, away from the ends, leaves 128 to 168 puzzles and raises the tries of the player by chance from about 6.6 to 8.1.
+      Stuck at the gap? No more than elsewhere: 0.92 to 1.15 times as many tries by chance, 0.84 to 1.15 times in haste. Only the player with a memory needs a little more, 1.05 to 1.15 times.
+      The whole puzzle: against twins without a gap, these puzzles take 1.27 to 1.74 times as many moves by chance and 1.26 to 1.97 times in haste, but 0.92 to 1.15 times with a memory. With fewer pieces at the gap it is 1.02 to 1.61, 1.07 to 2.02 and 0.83 to 1.08 times, so the choice at the gap adds little.
+      Before and after: by chance, 83 to 86% of the moves are made on the start’s side of the main gap, where 53 to 62% of the positions lie. But puzzles without a gap are like that, too: 82 to 83% of the moves are made more than halfway from the gate, where 66 to 68% of the positions lie (ten names).
+    </p>
+    <p>
+      <strong>How far to trust the numbers.</strong>
+      We changed the rules and counted again, with two to six names each: moves of one place at a time, the gate at any place that is five or more moves away, at most 60 or at most 400 positions, a shortest way of eight or more, and a hasty player who is two or ten times as likely to follow the ewe. In all of these, players of each kind needed between 0.83 and 1.22 times as many tries at a gap with three or more pieces as elsewhere, and the first two needed longer for the whole puzzle than for its twins.
+      Four or more pieces at the gap are too rare for a verdict: 8 to 21 puzzles of 1,000.
+      And all this is about three simple players and small pastures. A person looks ahead, gets an idea, and may find a move hard to see for reasons that no graph shows. This page has asked nobody, so it can’t say whether anybody likes a puzzle.
+    </p>
+    <p>
+      Everything is deterministic: the name of the pasture, your moves and all settings are stored in the page’s address, so a copied link reproduces this exact picture.
+      See also the sibling demos <a href="car-puzzle-states.html">Sliding-car puzzles from their whole state space</a>, which looks for the position farthest from the goal, <a href="box-puzzles.html">Box puzzles that can always be solved</a>, <a href="leaves-that-always-get-home.html">Leaves that always get home</a>, on puzzles that can’t be spoiled, and <a href="the-quick-question-first.html">The quick question first</a>, on the order of tests.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// Seeded numbers: every number depends only on a key and a counter, so it doesn't matter who asks first
+// ---------------------------------------------------------------------------
+function hash(text) { let h = 2166136261; for (const c of String(text)) h = Math.imul(h ^ c.codePointAt(0), 16777619); return h >>> 0; }
+function stir(a, b) { let h = Math.imul(a ^ Math.imul(b + 0x9e3779b9 | 0, 0x85ebca6b), 0xc2b2ae35); h ^= h >>> 13; h = Math.imul(h, 0x27d4eb2f); h ^= h >>> 16; h = Math.imul(h, 0x165667b1); return (h ^ h >>> 15) >>> 0; }
+const luck = (a, b) => stir(a, b) / 4294967296;
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const STORE = new Map(); function keep(key, make) { if (!STORE.has(key)) { if (STORE.size > 160) STORE.clear(); STORE.set(key, make()); } return STORE.get(key); }
+
+// ---------------------------------------------------------------------------
+// A pasture of 5 × 5 places. Piece 0 is the ewe; bushes never move. A place is a number from 0 to 24, and a piece
+// lies at the place of its upper left corner. What a piece covers is a number with one bit for each place.
+// ---------------------------------------------------------------------------
+const SIDE = 5, PLACES = SIDE * SIDE, MOST_POSITIONS = 150, LEAST_WAY = 5, MOST_PIECES = 10;
+const SHAPES = [[1, 1], [2, 1], [1, 2], [3, 1], [1, 3], [2, 2]];      // width and height
+const COVER = new Map();
+function coverOf(w, h) {                          // for each place: what a piece of this size covers there, or 0 if it doesn't fit
+  const k = w * 8 + h; if (!COVER.has(k)) { const l = Array(PLACES).fill(0); for (let y = 0; y + h <= SIDE; y++) for (let x = 0; x + w <= SIDE; x++) for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) l[y * SIDE + x] |= 1 << (y + b) * SIDE + x + a; COVER.set(k, l); } return COVER.get(k);
+}
+// Draw a pasture: 2 to 4 bushes, the ewe, then other pieces until 3 to 5 places are free.
+function drawPasture(key) {
+  let u = 0, used = 0, bushes = 0; const roll = n => Math.floor(luck(key, u++) * n), many = 2 + roll(3);
+  for (let i = 0; i < many;) { const c = roll(PLACES); if (!(bushes >> c & 1)) { bushes |= 1 << c; i++; } } used = bushes;
+  const put = (w, h) => { const c = coverOf(w, h), l = []; for (let a = 0; a < PLACES; a++) if (c[a] && !(c[a] & used)) l.push(a); if (!l.length) return -1; const a = l[roll(l.length)]; used |= c[a]; return a; };
+  const ewe = roll(2) ? [2, 1] : [1, 2], P = [{ w: ewe[0], h: ewe[1], at: put(...ewe) }]; if (P[0].at < 0) return null;
+  let free = PLACES - many - 2; const want = 3 + roll(3);
+  for (let t = 0; free > want && t < 40; t++) { const [w, h] = SHAPES[roll(6)]; if (w * h > free - want) continue; const at = put(w, h); if (at >= 0) { P.push({ w, h, at }); free -= w * h; } }
+  if (free > want || P.length > MOST_PIECES) return null;
+  const rest = P.slice(1).sort((a, b) => a.w * 8 + a.h - b.w * 8 - b.h || a.at - b.at); return { bushes, pieces: [P[0], ...rest], gate: -1 };
+}
+// All positions that can be reached, breadth first, so dist is the number of moves from the start. A move is one piece in
+// one direction, as far as you like. Pieces of the same shape are interchangeable. At the gate the puzzle is over.
+function explore(B) {
+  const n = B.pieces.length, cover = B.pieces.map(p => coverOf(p.w, p.h)), twin = B.pieces.map((p, i) => i > 1 && p.w === B.pieces[i - 1].w && p.h === B.pieces[i - 1].h), id = new Map(), at = [], out = [], dist = [];
+  const add = (v, d) => { for (let i = 2; i < n; i++) for (let j = i; twin[j] && v[j] < v[j - 1]; j--) { const t = v[j]; v[j] = v[j - 1]; v[j - 1] = t; } let k = 0; for (let i = 0; i < n; i++) k = k * PLACES + v[i]; let q = id.get(k); if (q === undefined) { q = at.length; id.set(k, q); at.push(v); dist.push(d); } return q; };
+  add(B.pieces.map(p => p.at), 0);
+  for (let i = 0; i < at.length; i++) {
+    if (at.length > MOST_POSITIONS) return null; const v = at[i], go = []; out.push(go); if (v[0] === B.gate) continue; let full = B.bushes; for (let p = 0; p < n; p++) full |= cover[p][v[p]];
+    for (let p = 0; p < n; p++) { const a = v[p], rest = full & ~cover[p][a], x = a % SIDE, { w } = B.pieces[p], room = [SIDE - w - x, x, PLACES, PLACES];
+      for (let d = 0; d < 4; d++) for (let s = 1; s <= room[d]; s++) { const b = a + STRIDE[d] * s; if (b < 0 || b >= PLACES || !cover[p][b] || cover[p][b] & rest) break; const q = v.slice(); q[p] = b; go.push([p, b, add(q, dist[i] + 1)]); if (B.short) break; } }
+  }
+  return { B, at, out, dist, n: at.length };
+}
+const STRIDE = [1, -1, SIDE, -SIDE];
+function wayBack(A) {                             // moves from each position to the gate, and the neighbours of each position
+  const { n, out, at, B } = A, over = A.over = at.map(v => v[0] === B.gate), nb = A.nb = out.map(g => g.map(e => e[2])), left = A.left = Array(n).fill(-1), q = [];
+  for (let i = 0; i < n; i++) for (const e of out[i]) if (over[e[2]]) nb[e[2]].push(i); for (let i = 0; i < n; i++) if (over[i]) { left[i] = 0; q.push(i); } for (const i of q) for (const j of nb[i]) if (left[j] < 0) { left[j] = left[i] + 1; q.push(j); }
+  A.L = left[0]; A.gates = over.filter(Boolean).length; A.inPlay = n - A.gates; return A;
+}
+// Cut points: positions without which the map falls apart (Tarjan's walk through the graph). The start doesn't count.
+function cutPoints(A) {
+  const { n, nb } = A, num = Array(n).fill(0), low = Array(n).fill(0), cut = Array(n).fill(false), todo = [[0, -1, 0]]; let c = 1; num[0] = low[0] = 1;
+  while (todo.length) { const t = todo[todo.length - 1], [v, from] = t; if (t[2] < nb[v].length) { const w = nb[v][t[2]++]; if (w === from) continue; if (num[w]) low[v] = Math.min(low[v], num[w]); else { num[w] = low[w] = ++c; todo.push([w, v, 0]); } } else { todo.pop(); if (from >= 0) { low[from] = Math.min(low[from], low[v]); if (from && low[v] >= num[from]) cut[from] = true; } } }
+  return cut;
+}
+function parts(A, gone) {                         // the parts of the map without one position: part 0 holds the start
+  const part = Array(A.n).fill(-1), list = []; for (let s = 0; s < A.n; s++) if (s !== gone && part[s] < 0) { const q = [s]; part[s] = list.length; for (const i of q) for (const j of A.nb[i]) if (j !== gone && part[j] < 0) { part[j] = list.length; q.push(j); } list.push({ size: q.length, gate: q.some(i => A.over[i]) }); }
+  return { part, list };
+}
+const piecesFree = (A, i) => new Set(A.out[i].map(e => e[0])).size;      // how many pieces can move in this position
+const middleOf = g => g.d >= 2 && g.left >= 2;    // a gap away from the ends: at least two moves from the start and from the gate
+function study(A) {                               // the gaps: cut points that every way from the start to the gate passes
+  wayBack(A); const cut = A.cut = cutPoints(A); A.cuts = []; A.gaps = []; A.way = [];
+  for (let i = 1; i < A.n; i++) {
+    if (A.over[i]) continue; const on = A.dist[i] + A.left[i] === A.L; if (on) A.way.push(i); if (!cut[i]) continue; A.cuts.push(i);
+    if (on) { const { part, list } = parts(A, i); if (!list[0].gate) A.gaps.push({ i, d: A.dist[i], left: A.left[i], free: piecesFree(A, i), moves: A.out[i].length, on: A.out[i].filter(e => part[e[2]] > 0 && list[part[e[2]]].gate).length }); }
+  }
+  A.gaps.sort((a, b) => a.d - b.d); A.cuts.sort((a, b) => A.dist[a] / (A.dist[a] + A.left[a]) - A.dist[b] / (A.dist[b] + A.left[b]) || a - b);
+  const mid = A.gaps.filter(middleOf), from = mid.length ? mid : A.gaps; A.main = from.length ? [...from].sort((a, b) => b.free - a.free || b.moves - a.moves || a.d - b.d)[0] : null;      // the main gap: away from the ends if there is one, with the most pieces that can move
+  return A;
+}
+// One puzzle, or null: the gate goes to the place at the edge that the ewe reaches last.
+function makePuzzle(key) {
+  const B = drawPasture(key); if (!B) return null; const A = explore(B); if (!A) return null; const seen = new Set(), { w, h } = B.pieces[0]; let far = 0, l = [];
+  for (let i = 0; i < A.n; i++) { const a = A.at[i][0]; if (seen.has(a)) continue; seen.add(a); const x = a % SIDE, y = (a - x) / SIDE; if (x && y && x + w < SIDE && y + h < SIDE) continue; if (A.dist[i] > far) { far = A.dist[i]; l = []; } if (A.dist[i] === far) l.push(a); }
+  if (far < LEAST_WAY) return null; B.gate = l[Math.floor(luck(key, 991) * l.length)]; return study(explore(B));
+}
+
+// ---------------------------------------------------------------------------
+// Three players. The first two forget everything: their chances depend only on the position, so their averages can be
+// worked out exactly. The third remembers where it has been; it is played 60 times and averaged.
+// ---------------------------------------------------------------------------
+const CHANCE = 0, HASTY = 1, MEMORY = 2, GAMES = 60, HASTE = 4;
+function chances(A, who, i) {
+  if (who === CHANCE) return A.out[i].map(() => 1 / A.out[i].length);
+  const g = A.B.gate, off = a => Math.abs(a % SIDE - g % SIDE) + Math.abs(Math.floor(a / SIDE) - Math.floor(g / SIDE)), now = off(A.at[i][0]), l = A.out[i].map(e => { if (e[0]) return 1; const d = off(e[1]) - now; return d < 0 ? HASTE : d > 0 ? 1 / HASTE : 1; }), all = l.reduce((a, b) => a + b, 0); return l.map(x => x / all);
+}
+// stay: how many moves an average player makes from each position before the gate; sum: all of them together.
+// tries: the same for those players only who come to the position at all (only worked out if asked for).
+function play(A, who, key, want) {
+  const { n, out, over } = A, stay = Array(n).fill(0), tries = Array(n).fill(0);
+  if (who === MEMORY) {
+    const came = Array(n).fill(0), games = want > 1 ? want : GAMES; let u = 0;
+    for (let g = 0; g < games; g++) { const been = Array(n).fill(0); let i = 0; been[0] = 1; came[0]++; while (!over[i]) { stay[i]++; let least = Infinity, l = []; for (const e of out[i]) { const b = been[e[2]]; if (b < least) { least = b; l = []; } if (b === least) l.push(e[2]); } i = l[Math.floor(luck(key, u++) * l.length)]; if (!been[i]++) came[i]++; } }
+    for (let i = 0; i < n; i++) { if (came[i]) tries[i] = stay[i] / came[i]; stay[i] /= games; }
+  } else {
+    const ids = [], row = Array(n).fill(-1); for (let i = 0; i < n; i++) if (!over[i]) { row[i] = ids.length; ids.push(i); } const m = ids.length, w = want ? 2 * m : m + 1;
+    const M = ids.map(() => new Float64Array(w)); ids.forEach((i, c) => { M[c][c] += 1; const p = chances(A, who, i); out[i].forEach((e, k) => { const r = row[e[2]]; if (r >= 0) M[r][c] -= p[k]; }); if (want) M[c][m + c] = 1; }); if (!want) M[0][m] = 1;
+    for (let i = 0; i < m; i++) { const R = M[i], p = 1 / R[i]; for (let c = i; c < w; c++) R[c] *= p; for (let r = want ? 0 : i + 1; r < m; r++) if (r !== i) { const f = M[r][i]; if (f) { const Q_ = M[r]; for (let c = i; c < w; c++) Q_[c] -= f * R[c]; } } }
+    if (want) ids.forEach((i, r) => { stay[i] = M[r][m]; tries[i] = M[r][m + r]; }); else for (let r = m - 1; r >= 0; r--) { let s = M[r][m]; for (let c = r + 1; c < m; c++) s -= M[r][c] * stay[ids[c]]; stay[ids[r]] = s; }
+  }
+  return { stay, tries, sum: stay.reduce((a, b) => a + b, 0) };
+}
+
+// ---------------------------------------------------------------------------
+// The stock: 1,000 random puzzles, and what is written down about each
+// ---------------------------------------------------------------------------
+const STOCK = 1000, TWINS = 5;
+const mean = l => (l.length ? l.reduce((a, b) => a + b, 0) / l.length : 0);
+const middle = l => { const q = [...l].sort((a, b) => a - b), h = q.length >> 1; return !q.length ? 0 : q.length % 2 ? q[h] : (q[h - 1] + q[h]) / 2; };
+function noteDown(A, key) {
+  const gapAt = new Set(A.gaps.map(g => g.i)), others = Array(MOST_PIECES + 1).fill(0); for (const i of A.way) if (!gapAt.has(i)) others[piecesFree(A, i)]++;
+  return { key, L: A.L, n: A.n, cuts: A.cuts.length, gaps: A.gaps.map(({ d, left, free, moves, on }) => ({ d, left, free, moves, on })), main: A.gaps.indexOf(A.main), others, sum: null };
+}
+function letPlay(q) {                             // the three players on one puzzle of the stock
+  const A = makePuzzle(q.key), has = q.main >= 0, rest = has ? A.way.filter(i => i !== A.main.i) : []; q.sum = []; q.tries = []; q.else_ = [];
+  for (let who = 0; who < 3; who++) { const V = play(A, who, stir(q.key, 7), has); q.sum.push(V.sum); if (has) { q.tries.push(V.tries[A.main.i]); q.else_.push(mean(rest.map(i => V.tries[i]).filter(x => x > 0))); } }
+}
+
+// ---------------------------------------------------------------------------
+// What each step needs
+// ---------------------------------------------------------------------------
+const Q = { SLIDE: 0, MAP: 1, PLAYER: 2, TAKE: 3, CUTS: 4, CHOICE: 5, MANY: 6, WAYS: 7, PLAY: 8, TELL: 9 }, N_STEPS = 10;
+const PLAYERS = [["By chance", "the player by chance"], ["Hasty", "the hasty player"], ["With a memory", "the player with a memory"]];
+const WAYS = ["By chance", "Longest way", "Any gap", "Gap with a choice"];
+const clock = { until: Infinity, missing: 0 };     // long counts run in slices: what isn't ready yet is counted in the next slice
+let shelf = { seed: null };                        // the stock of the present name
+function stockOf(seed, played) {
+  if (shelf.seed !== seed) shelf = { seed, h: stir(hash(seed + "/pastures"), 1), list: [], tried: 0, played: 0 }; const S = shelf;
+  for (let i = 0; (i < 12 && S.list.length < 12) || performance.now() < clock.until; i++) { if (played && S.played < S.list.length) letPlay(S.list[S.played++]); else if (S.list.length < STOCK) { const key = stir(S.h, S.tried++), A = makePuzzle(key); if (A) S.list.push(noteDown(A, key)); } else break; }
+  if (S.list.length < STOCK || played && S.played < S.list.length) clock.missing++; return S;
+}
+const suits = A => A.main && middleOf(A.main) && A.main.free >= 3 && A.L >= 6 && A.L <= 12 && A.n >= 30 && A.n <= 90 && A.cuts.length - A.gaps.length >= 2 && (l => l[0].size >= 10 && l.some((p, k) => k && p.gate && p.size >= 10))(parts(A, A.main.i).list);
+function mainPuzzle(seed) {                        // steps 1 to 6: the first puzzle of the stock that has something to show
+  const h = stir(hash(seed + "/pastures"), 1); let no = 0, t = 0, A, first = null; for (; t < 40000; t++) { A = makePuzzle(stir(h, t)); if (!A) continue; no++; if (!first && A.main) first = { A, no, key: stir(h, t) }; if (suits(A)) return { A, no, key: stir(h, t) }; } return first;
+}
+const mainGap = q => q.gaps[q.main], withChoice = (q, k) => q.main >= 0 && middleOf(mainGap(q)) && mainGap(q).free >= k;
+function chosen(list, w, k) { return w === 0 ? list : w === 1 ? [...list].map((q, i) => [q, i]).sort((a, b) => b[0].L - a[0].L || a[1] - b[1]).slice(0, Math.max(1, Math.round(list.length / 10))).map(q => q[0]) : list.filter(q => (w === 2 ? q.gaps.length : withChoice(q, k))); }
+function fourPicks(S, k) { const had = new Set(), l = []; for (let w = 0; w < 4; w++) { const q = chosen(S.list, w, k).find(x => !had.has(x.key)) || null; if (q) had.add(q.key); l.push(q); } return l; }
+function twinsOf(q, plain) { return (plain.get(q.L) || []).map(t => [Math.abs(Math.log(t.n / q.n)), t]).sort((a, b) => a[0] - b[0]).slice(0, TWINS).map(t => t[1]); }
+function verdict(S, k) {                           // for each player and group: the whole puzzle against its twins, and the gap against the rest of the way
+  const list = S.list.slice(0, S.played), plain = new Map(); for (const q of list) if (!q.gaps.length) { if (!plain.has(q.L)) plain.set(q.L, []); plain.get(q.L).push(q); }
+  const has = list.filter(q => q.gaps.length), groups = [has.filter(q => !middleOf(mainGap(q))), has.filter(q => middleOf(mainGap(q)) && mainGap(q).free < k), has.filter(q => withChoice(q, k))];
+  return groups.map(g => { const t = g.map(q => [q, twinsOf(q, plain)]).filter(z => z[1].length >= 3); return PLAYERS.map((_, w) => ({ n: g.length, whole: t.map(([q, l]) => q.sum[w] / middle(l.map(z => z.sum[w]))), gap: g.filter(q => q.else_[w] > 0).map(q => q.tries[w] / q.else_[w]) })); });
+}
+// The moves that were made, written as one letter each: the number of the move in the list of possible moves
+const LETTERS = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ", MOST_MOVES = 90;
+function replay(A, path) {
+  let i = 0, at = [...A.at[0]]; const list = [{ i, at }];
+  for (const c of path) { const e = A.out[i][LETTERS.indexOf(c)]; if (!e) break; const who = at.indexOf(A.at[i][e[0]]); at = [...at]; at[who] = e[1]; i = e[2]; list.push({ i, at }); }
+  const go = A.out[i].map((e, k) => ({ k, who: at.indexOf(A.at[i][e[0]]), from: A.at[i][e[0]], to: e[1], i: e[2] })); return { A, list, i, at, go, over: A.over[i], made: list.length - 1, full: list.length > MOST_MOVES };
+}
+function measure(P) {
+  const s = P.step, D = { P, s };
+  if (s <= Q.CHOICE) {
+    const M = keep("main|" + P.seed, () => mainPuzzle(P.seed)), A = M.A; D.A = A; D.no = M.no; D.key = M.key;
+    if (s === Q.PLAYER || s === Q.TAKE) { D.line = keep("line|" + P.seed, () => A.at.map((_, i) => i).filter(i => i && !A.over[i]).sort((a, b) => A.dist[a] / (A.dist[a] + A.left[a]) - A.dist[b] / (A.dist[b] + A.left[b]) || a - b)); D.k = P.spot ? Math.min(P.spot, D.line.length) : D.line.indexOf(A.main.i) + 1; D.i = D.line[D.k - 1]; }
+    if (s === Q.TAKE) D.parts = parts(A, D.i);
+    if (s === Q.CUTS) { D.k = P.cut ? Math.min(P.cut, A.cuts.length) : A.cuts.indexOf(A.main.i) + 1; D.i = A.cuts[D.k - 1]; D.gap = A.gaps.find(g => g.i === D.i) || null; D.parts = parts(A, D.i); }
+    if (s === Q.CHOICE) { D.k = P.gap ? Math.min(P.gap, A.gaps.length) : A.gaps.indexOf(A.main) + 1; D.gap = A.gaps[D.k - 1]; D.i = D.gap.i; D.parts = parts(A, D.i); }
+    if (s === Q.PLAYER || s === Q.CHOICE) D.V = keep("play|" + P.seed, () => PLAYERS.map((_, w) => play(A, w, stir(M.key, 8), 400)));
+  }
+  if (s === Q.SLIDE || s === Q.MAP) D.G = replay(D.A, P.path);
+  if (s === Q.MANY) { D.S = stockOf(P.seed, false); D.list = D.S.list.filter(q => q.L >= P.least); }
+  if (s === Q.WAYS) { D.S = stockOf(P.seed, true); D.list = D.S.list.slice(0, D.S.played); D.R = WAYS.map((_, w) => chosen(D.list, w, P.free)); }
+  if (s === Q.PLAY) { D.S = stockOf(P.seed, false); D.four = fourPicks(D.S, 3).map(q => q && { q, A: keep("one|" + q.key, () => makePuzzle(q.key)) }); D.pick = D.four[P.way] || D.four[0]; D.A = D.pick.A; D.G = replay(D.A, P.path); }
+  if (s === Q.TELL) { D.S = stockOf(P.seed, true); D.R = verdict(D.S, P.free); }
+  return D;
+}
+
+// ---------------------------------------------------------------------------
+// The map: every position gets a place, found by springs along the lines and a push between all points.
+// Across, a point is drawn towards its share of the way from the start to the gate. The picture only; nothing is counted from it.
+// ---------------------------------------------------------------------------
+function arrange(A) {
+  if (A.xy) return A.xy; const n = A.n, s = Math.sqrt(n), X = new Float64Array(n), Y = new Float64Array(n), T = new Float64Array(n), FX = new Float64Array(n), FY = new Float64Array(n), pairs = []; A.nb.forEach((l, i) => l.forEach(j => { if (i < j) pairs.push(i, j); }));
+  for (let i = 0; i < n; i++) { T[i] = (A.dist[i] / (A.dist[i] + A.left[i]) - 0.5) * s * 2.6; X[i] = T[i] + luck(i, 5) - 0.5; Y[i] = (luck(i, 3) - 0.5) * s; }
+  const rounds = 320; for (let t = 0; t < rounds; t++) {
+    FX.fill(0); FY.fill(0); const most = 0.5 * (1 - t / rounds) + 0.01;
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const dx = X[i] - X[j], dy = Y[i] - Y[j], f = 1.1 / (dx * dx + dy * dy + 0.02); FX[i] += dx * f; FY[i] += dy * f; FX[j] -= dx * f; FY[j] -= dy * f; }
+    for (let k = 0; k < pairs.length; k += 2) { const i = pairs[k], j = pairs[k + 1], dx = X[i] - X[j], dy = Y[i] - Y[j], f = 0.32 * Math.sqrt(dx * dx + dy * dy); FX[i] -= dx * f; FY[i] -= dy * f; FX[j] += dx * f; FY[j] += dy * f; }
+    for (let i = 0; i < n; i++) { const fx = FX[i] + (T[i] - X[i]) * 0.12, fy = FY[i] - Y[i] * 0.04, d = Math.sqrt(fx * fx + fy * fy), m = d > most ? most / d : 1; X[i] += fx * m; Y[i] += fy * m; }
+  }
+  const lo = a => Math.min(...a), hi = a => Math.max(...a), x0 = lo(X), x1 = hi(X), y0 = lo(Y), y1 = hi(Y); return A.xy = { x: [...X].map(x => (x - x0) / (x1 - x0 || 1)), y: [...Y].map(y => (y - y0) / (y1 - y0 || 1)), long: (x1 - x0) / (y1 - y0 || 1), pairs };
+}
+
+// ---------------------------------------------------------------------------
+// Words
+// ---------------------------------------------------------------------------
+const NUMBERS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+const word_ = n => NUMBERS[n] || whole(n), upper = s => s.charAt(0).toUpperCase() + s.slice(1);
+const whole = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+const f1 = x => (x >= 1000 ? whole(x) : x >= 99.95 ? String(Math.round(x)) : x.toFixed(1)), f2 = x => x.toFixed(2), pct = x => (x > 0 && x < 0.5 ? "<1%" : x > 99.5 && x < 100 ? "over 99%" : Math.round(x) + "%");
+const some = (n, w, many) => (n === 1 ? "one " + w : word_(n) + " " + (many || w + "s")), count_ = (n, w, many) => whole(n) + " " + (n === 1 ? w : many || w + "s");
+const KIND = p => (p.w * p.h === 1 ? "Round bale" : p.w * p.h === 2 ? "Bale" : p.w * p.h === 3 ? "Hurdle" : "Trough");
+const letterOf = i => String.fromCharCode(64 + i), nameOf = (B, i) => (i ? KIND(B.pieces[i]) + " " + letterOf(i) : "Ewe");
+const wayOf = (a, b) => { const x = b % SIDE - a % SIDE, y = Math.floor(b / SIDE) - Math.floor(a / SIDE), d = Math.abs(x + y); return (x > 0 ? "right" : x < 0 ? "left" : y > 0 ? "down" : "up") + (d > 1 ? " " + d : ""); };
+const moveName = (B, m) => nameOf(B, m.who) + " " + wayOf(m.from, m.to);
+const soFar = D => (D.missing ? " so far" : "");
+const DEFINE = ["This player takes any of the possible moves with the same chance.", "This player looks at nothing but the ewe. A move that brings her nearer to the gate, counted in rows and columns, is four times as likely as a move of another piece, and a move that takes her away is four times less likely.", "This player remembers every position and goes where it has been least often; if that leaves several moves, chance decides."];
+const farShare = (A, V) => 100 * A.left.reduce((s, l, i) => s + (l > A.L / 2 ? V.stay[i] : 0), 0) / V.sum, farPlaces = A => 100 * A.left.filter((l, i) => !A.over[i] && l > A.L / 2).length / A.inPlay;
+const partsSay = D => { const l = D.parts.list, corners = l.filter((p, k) => k && !p.gate), split = !l[0].gate; return { n: l.length, split, corners }; };
+const inOrder = l => l.map((p, k) => ({ k, p })).sort((a, b) => (b.k === 0) - (a.k === 0) || b.p.gate - a.p.gate || b.p.size - a.p.size);      // the parts: first the one with the start, then those with the gate, then corners
+const endsOf = list => { const g = list.flatMap(q => q.gaps.map(z => ({ ...z, L: q.L }))); return { n: g.length, ends: g.filter(z => !middleOf(z)).length, even: g.reduce((s, z) => s + 2 / (z.L - 1), 0), free: mean(g.map(z => z.free)), other: (o => o[0] ? o[1] / o[0] : 0)(list.reduce((s, q) => { q.others.forEach((c, f) => { s[0] += c; s[1] += c * f; }); return s; }, [0, 0])) }; };
+const tellSay = (R, g, w, what) => middle(R[g][w][what]), over1 = l => l.filter(x => x > 1).length;
+const near1 = x => x > 0.85 && x < 1.2;
+const sideShare = (D, w) => [100 * D.A.at.reduce((s, _, i) => s + (D.parts.part[i] === 0 ? D.V[w].stay[i] : 0), 0) / D.V[w].sum, 100 * D.parts.list[0].size / D.A.inPlay];
+
+// ---------------------------------------------------------------------------
+// What the steps say: [name of the button, title, text, sentence in the compact view]. Every number comes from the counts above.
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["Slide", D => (D.G.over ? "The ewe is at the gate" : "Bring the ewe to the clover at the gate"),
+    D => "A small pasture, made by a program. The ewe wants the clover at the gate, and other things stand in her way. Everything on the grass slides: the ewe, the bales, the hurdles and the trough. Only the bushes stay. One move is one piece in one direction, as far as you like. Tap a piece, then a dot, or choose a move from the list. The shortest way takes " + some(D.A.L, "move") + ".",
+    D => (D.G.over ? "You needed " + some(D.G.made, "move") + "; the shortest way takes " + word_(D.A.L) + "." : "Tap a piece, then a dot. " + (D.G.made ? upper(some(D.G.made, "move")) + " made; f" : "F") + "rom here the gate is " + some(D.A.left[D.G.i], "move") + " away.")],
+  ["Map", D => "Every position is a point, every move a line",
+    D => "Now draw the pasture after every possible move, and after every move from there, and so on. This pasture has " + D.A.n + " positions, so the map has " + D.A.n + " points. A line joins two positions that are one move apart, and each move can be taken back. Bales of the same shape count as the same. Where the ewe is at the gate, the puzzle is over. Slide the pieces, and watch yourself walk over the map; the points where you haven’t been stay pale.",
+    D => { const n = new Set(D.G.list.map(q => q.i)).size; return "The map has " + D.A.n + " positions. You have seen " + (n === 1 ? "one of them" : word_(n) + " of them") + (D.G.over ? ", and the ewe is at the gate." : "."); }],
+  ["Players", D => { const V = D.V[D.P.player], w = D.P.player; return ["By chance, it takes ", "In haste, it takes ", "With a memory, it takes "][w] + f1(V.sum) + " moves"; },
+    D => { const V = D.V, A = D.A, w = D.P.player; return "How would somebody do who just tries? " + DEFINE[w] + " The bigger the circle, the more moves this player makes from there: " + f1(V[w].sum) + " in all on average, where the shortest way takes " + word_(A.L) + ". " + pct(farShare(A, V[w])) + " of these moves are made more than halfway from the gate, where " + pct(farPlaces(A)) + " of the positions lie. People who solved Sokoban puzzles also spent more time far from the goal (Jarušek and Pelánek, 2010). " + upper([0, 1, 2].filter(q => q !== w).map(q => PLAYERS[q][1] + " needs " + f1(V[q].sum) + " moves").join(", and ")) + "."; },
+    D => "The shortest way takes " + word_(D.A.L) + ". " + pct(farShare(D.A, D.V[D.P.player])) + " of the moves are made more than halfway from the gate."],
+  ["Take away", D => { const q = partsSay(D); return q.n === 1 ? "Without this position, the map still hangs together" : q.split ? "Without this position, no way leads to the gate" : "Without this position, only a corner is cut off"; },
+    D => { const q = partsSay(D), l = D.parts.list, g = l.filter((p, k) => k && p.gate), c = q.corners.reduce((s, p) => s + p.size, 0); return "Take one point off the map, with all its lines. " + (q.n === 1 ? "Here nothing else happens: every other position can still be reached from every other one. " : "Here the map falls into " + word_(q.n) + " parts. " + (q.split ? "The start is in one of them, with " + some(l[0].size, "position") + ", and the gate in another, with " + g.map(p => whole(p.size)).join(" and ") + ". So everybody who solves this puzzle passes this position. " : "But the start and the gate are still in the same part, and only " + some(c || g.reduce((s, p) => s + p.size, 0), "position") + " can’t be reached any more. ")) + "In the study of graphs, a point without which a graph falls apart is an articulation point or a cut vertex; here it is a cut point. Try other positions with the slider, or tap them."; },
+    D => { const q = partsSay(D), l = D.parts.list; return q.n === 1 ? "The other " + (D.A.n - 1) + " positions stay in one part." : "The map falls into " + word_(q.n) + " parts: " + inOrder(l).map(q => q.p.size).join(", ").replace(/, (?=\d+$)/, " and ") + " positions" + (q.split ? "." : ". The start can still reach the gate."); }],
+  ["Cut points", D => { const A = D.A; return upper(some(A.cuts.length, "cut point")) + ", but only " + (A.gaps.length === A.cuts.length ? "gaps" : some(A.gaps.length, "gap")); },
+    D => { const A = D.A, side = A.cuts.length - A.gaps.length, e = A.gaps.filter(g => !middleOf(g)).length; return "This map has " + some(A.cuts.length, "cut point") + ". " + (side ? upper(word_(side)) + " of them only cut off a corner, and nobody has to go there. " : "") + (A.gaps.length === 1 ? "The other one is" : "The other " + word_(A.gaps.length) + " are") + " different: every way from the start to the gate passes " + (A.gaps.length === 1 ? "it" : "them") + ". We call such a point a gap, like the one gap in a hedge between two meadows. The strip below the map shows where the gaps lie on the shortest way" + (e ? "; " + (e === A.gaps.length ? "all of them" : word_(e)) + (e === 1 ? " is" : " are") + " at the ends, only one move from the start or from the gate" : "") + ". This pasture isn’t a typical one: it is number " + D.no + " of its stock, the first that suits these steps."; },
+    D => { const g = D.gap, l = D.parts.list; return g ? "This one is a gap: every way passes it, " + some(g.d, "move") + " from the start and " + word_(g.left) + " from the gate." : "This one only cuts off a corner of " + some(l.slice(1).reduce((s, p) => s + p.size, 0), "position") + "."; }],
+  ["Choice", D => { const g = D.gap; return "At this gap, " + some(g.free, "piece") + " can move"; },
+    D => { const g = D.gap, A = D.A, o = A.way.filter(i => !A.gaps.some(z => z.i === i)).map(i => piecesFree(A, i)), t = D.V.map(v => v.tries[g.i]); return "Elyot Grant reports that a cut point alone was often just a trivial move at the start or the end. What helped was to ask that several pieces can move there, because the right move is then harder to see. At this gap " + some(g.free, "piece") + " can move, with " + some(g.moves, "move") + " altogether, and " + (g.on === 1 ? "one of them leads" : word_(g.on) + " of them lead") + " to the gate’s side. " + (o.length ? "At the other positions on a shortest way it is " + f1(mean(o)) + " pieces on average. " : "") + "Tries count how often a player who has come to a position moves from it before the gate: here " + f1(t[0]) + " by chance, " + f1(t[1]) + " in haste and " + f1(t[2]) + " with a memory. By chance, " + pct(sideShare(D, 0)[0]) + " of all moves are made on the start’s side of the gap, where " + pct(sideShare(D, 0)[1]) + " of the positions lie."; },
+    D => { const g = D.gap; return (g.on === g.moves ? "Every move leads" : upper(word_(g.on)) + " of the " + word_(g.moves) + " moves " + (g.on === 1 ? "leads" : "lead")) + " on to the gate’s side. By chance, a player needs " + f1(D.V[0].tries[g.i]) + " tries here."; }],
+  ["Many", D => { const l = D.list, c = l.filter(q => q.cuts).length, g = l.filter(q => q.gaps.length).length; return "Of " + whole(l.length) + " puzzles, " + whole(c) + " have a cut point and " + whole(g) + " a gap"; },
+    D => { const l = D.list, e = endsOf(l), ch = l.filter(q => withChoice(q, D.P.free)).length, share = 100 * e.ends / (e.n || 1), even = 100 * e.even / (e.n || 1); return "Now a stock of " + whole(D.S.list.length) + " random puzzles" + soFar(D) + (D.P.least > LEAST_WAY ? ", of which " + whole(l.length) + " need " + D.P.least + " moves or more" : "") + ". Almost every map has a cut point, so that alone says nothing. A gap is rarer. " + pct(share) + " of the gaps lie at the ends, " + (Math.abs(share - even) < 5 ? "about as many as" : share > even ? "more than" : "fewer than") + " if they were spread evenly over the way (" + pct(even) + "). But a gap tends to be a narrow place in the pasture, too: " + f1(e.free) + " pieces can move there on average, and " + f1(e.other) + " at the other positions on the way. " + whole(ch) + " puzzles have a gap away from the ends at which " + word_(D.P.free) + " or more can move."; },
+    D => { const e = endsOf(D.list); return pct(100 * e.ends / (e.n || 1)) + " of the gaps lie at the ends. " + upper(f1(e.free)) + " pieces can move at a gap, " + f1(e.other) + " elsewhere on the way."; }],
+  ["Four ways", D => "Four ways to choose from the same stock",
+    D => { const w = D.P.player, m = D.R.map(l => middle(l.map(q => q.sum[w] / q.L))), t = l => middle(l.filter(q => q.main >= 0).map(q => q.tries[w])); return "To choose by chance means any of the " + whole(D.list.length) + " puzzles" + soFar(D) + ". The other ways take the tenth part with the longest shortest ways, all with a gap, or all with a choice at the gap: a gap away from the ends at which " + word_(D.P.free) + " or more pieces can move. Each number is the middle one of its group. In this order, " + PLAYERS[w][1] + " makes " + m.filter((_, i) => D.R[i].length).map(f1).join(", ").replace(/, (?=[^,]+$)/, " and ") + " times as many moves as the shortest way has." + (D.R[3].length ? " With a choice, the tries at the gap go from " + f1(t(D.R[2])) + " to " + f1(t(D.R[3])) + ". Whether that is much, the last step says." : ""); },
+    D => { const w = D.P.player, t = l => middle(l.filter(q => q.main >= 0).map(q => q.tries[w])); return "At the main gap, " + PLAYERS[w][1] + " needs " + f1(t(D.R[2])) + " tries, and " + f1(t(D.R[3])) + " if " + word_(D.P.free) + " pieces or more can move there."; }],
+  ["Play", D => WAYS[D.P.way] + ": " + (D.G.over ? "solved" : D.pick.q.gaps.length ? "a puzzle with " + some(D.pick.q.gaps.length, "gap") : "a puzzle without a gap"),
+    D => { const q = D.pick.q, m = q.main >= 0 ? mainGap(q) : null; return "One puzzle for each way of choosing, always the first that fits, or the longest. This one: " + ["the first of the stock", "the one with the longest shortest way", "the first with a gap", "the first with a gap away from the ends at which three or more pieces can move"][D.P.way] + ". It has " + D.A.n + " positions, the shortest way takes " + some(q.L, "move") + ", and " + (m ? "at its main gap " + some(m.free, "piece") + " can move, " + some(m.d, "move") + " from the start and " + word_(m.left) + " from the gate" : "it has no gap") + ". Play all four. Where did you get stuck, and which did you like? That is what no count on this page can tell. The map shows only where you have been."; },
+    D => (D.G.over ? "You needed " + some(D.G.made, "move") + "; the shortest way takes " + word_(D.A.L) + "." : "The shortest way takes " + some(D.A.L, "move") + "." + (D.G.made ? " " + upper(some(D.G.made, "move")) + " made." : " Tap a piece, then a dot."))],
+  ["Verdict", D => { const l = D.R[2][D.P.player].gap, x = middle(l); return D.missing ? "Still counting: " + whole(D.S.played) + " of " + whole(STOCK) + " puzzles" : !l.length ? "No puzzle here has such a choice at the gap" : "At the gap it takes " + (near1(x) ? "about as many tries as" : x > 1 ? "more tries than" : "fewer tries than") + " elsewhere"; },
+    D => { const R = D.R, w = D.P.player, wh = g => tellSay(R, g, w, "whole"), ga = g => tellSay(R, g, w, "gap"), h = R[2][w].whole, z = R[2][w].gap, k = word_(D.P.free); return "First, whole puzzles against their twins: puzzles without a gap that have an equally long shortest way and about as many positions. " + (h.length ? "With " + k + " or more pieces to move at the gap, " + PLAYERS[w][1] + " makes " + f2(wh(2)) + " times as many moves as in the twins; in " + over1(h) + " of " + h.length + " puzzles" + soFar(D) + " it is more than there. " : "") + (R[1][w].whole.length ? "With fewer pieces it is " + f2(wh(1)) + " times. " : "") + "Second, the tries at the gap against those elsewhere on the way: " + f2(ga(0)) + " times at the ends" + (R[1][w].gap.length ? ", " + f2(ga(1)) + " with fewer pieces" : "") + (z.length ? " and " + f2(ga(2)) + " with " + k + " or more. " + (Math.min(ga(0), R[1][w].gap.length ? ga(1) : 9) < 0.85 ? "So the filter throws out easy gaps." : "So for this player, the filter changes little.") + " Those that stay are " + (near1(ga(2)) ? "much like any other place on the way" : ga(2) > 1 ? "harder than the rest of the way" : "still easier than the rest of the way") : "") + ". These are simple players. What people enjoy, this page can’t measure."; },
+    D => { const w = D.P.player, R = D.R[2][w]; return R.gap.length ? ["By chance", "In haste", "With a memory"][w] + ": × " + f2(middle(R.whole)) + " moves in the whole puzzle, × " + f2(middle(R.gap)) + " tries at the gap." : "Choose fewer pieces."; }],
+];
+const titleOf = D => STEPS[D.s][1](D), captionOf = D => STEPS[D.s][3](D).trim();
+
+// ---------------------------------------------------------------------------
+// Drawing: small helpers
+// ---------------------------------------------------------------------------
+const WIDE = [700, 440], PHONE = [372, 540];
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f7f9f1", ink: "#22291f", muted: "#58624f", line: "#d2dac6", quiet: "#e9eee0", accent: "#1c5d9c", paper: "#ffffff", grass: "#bcd69a", grass2: "#b2ce8e", bush: "#4d7a3a", bushTop: "#6c9a50", wood: "#8a6240", woodTop: "#b98d62", straw: "#dcc48c", strawInk: "#8b6f38", twine: "#a3482d", stone: "#8d959c", water: "#8fc1da", wool: "#fbfaf4", woolInk: "#6f6a5c", face: "#3a3532", clover: "#2f8f4a", bloom: "#fdf6fb", edge: "#a9b39b", point: "#6d7a62", pale: "#cbd4be", start: "#1c5d9c", startPart: "#5a94c8", gatePart: "#3c9b57", corner: "#b8662b", gap: "#b3266b", gapInk: "#ffffff", cut: "#8a5a10", bar: "#b9cfa3", bar2: "#d9b7cc", hand: "#1c5d9c" },
+  dark: { bg: "#13180f", ink: "#eaeee3", muted: "#aab4a0", line: "#39432f", quiet: "#20281a", accent: "#7ab4f0", paper: "#1c2417", grass: "#45612f", grass2: "#3f5a2a", bush: "#22401b", bushTop: "#35602a", wood: "#a87b52", woodTop: "#6d4b2e", straw: "#bfa566", strawInk: "#4e3d17", twine: "#7a2f1a", stone: "#7a838b", water: "#4a88a8", wool: "#eeece2", woolInk: "#4a463c", face: "#2a2624", clover: "#7fd894", bloom: "#fbe9f4", edge: "#5d6b51", point: "#a3b195", pale: "#46523b", start: "#7ab4f0", startPart: "#5f9bd6", gatePart: "#5fc27b", corner: "#e29a5a", gap: "#ef77ae", gapInk: "#2a0316", cut: "#e3ad4c", bar: "#4c6a37", bar2: "#7c4562", hand: "#ffffff" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+const palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+let labels = null;                     // filled only while a test looks for labels that touch
+let hits = [];                         // the places in the picture that can be tapped
+let phone = false;                     // is the narrow picture being drawn? Its small print is a little larger, because a phone may show it at 343 px
+let sharp = 1;                         // pixels of the canvas for one unit of the picture: 2 on a fine screen
+const least_ = size => (phone ? Math.max(12, size) : size);
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function T_(ctx, s, x, y, o) {
+  let size = o.exact ? o.size : least_(o.size || 12); s = String(s); setFont(ctx, size, o.bold);
+  if (o.max) { while (size > (phone ? 11 : 10.5) && ctx.measureText(s).width > o.max) setFont(ctx, size -= 0.5, o.bold); while (s.length > 2 && ctx.measureText(s).width > o.max) s = s.replace(/…$/, "").slice(0, -1) + "…"; }
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle"; const w = ctx.measureText(s).width;
+  if (o.halo) { ctx.strokeStyle = o.halo; ctx.lineWidth = 3.5; ctx.lineJoin = "round"; ctx.strokeText(s, x, y); } ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  if (labels && !o.part) { const q = x - (o.align === "center" ? w / 2 : o.align === "right" ? w : 0); labels.push({ s, x0: q, y0: y - size * 0.45, x1: q + w, y1: y + size * 0.45, size }); }
+  return w;
+}
+function wide(ctx, s, size, bold) { setFont(ctx, least_(size), bold); return ctx.measureText(s).width; }
+const small = (ctx, pal, s, x, y, o) => T_(ctx, s, x, y, { size: 11.5, color: pal.muted, ...(o || {}) });
+const head = (ctx, pal, s, x, y, o) => T_(ctx, s, x, y, { size: 12.5, bold: true, color: pal.ink, ...(o || {}) });
+function para(ctx, pal, s, x, y, w, o) {      // a few words over several lines; returns the middle of the line after the last
+  const size = o && o.size || 12, step = o && o.step || 16; let cur = "";
+  for (const word of s.split(" ")) { const next = cur ? cur + " " + word : word; if (cur && wide(ctx, next, size, o && o.bold) > w) { T_(ctx, cur, x, y, { color: pal.muted, size, ...(o || {}) }); y += step; cur = word; } else cur = next; }
+  if (cur) { T_(ctx, cur, x, y, { color: pal.muted, size, ...(o || {}) }); y += step; } return y;
+}
+function line(ctx, pts, colour, width, dash) {
+  if (pts.length < 2) return; ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.lineJoin = ctx.lineCap = "round"; if (dash) { ctx.setLineDash(dash); ctx.lineCap = "butt"; }
+  ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); ctx.restore();
+}
+function box(ctx, x, y, w, h, fill_, stroke, width, r, dash) {
+  if (w <= 0 || h <= 0) return; ctx.save(); ctx.beginPath(); if (r) ctx.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2)); else ctx.rect(x, y, w, h);
+  if (fill_) { ctx.fillStyle = fill_; ctx.fill(); } if (stroke) { if (dash) ctx.setLineDash(dash); ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.stroke(); } ctx.restore();
+}
+function disc(ctx, x, y, r, fill_, stroke, width) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); if (fill_) { ctx.fillStyle = fill_; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1.5; ctx.stroke(); } }
+function oval(ctx, x, y, rx, ry, fill_, stroke, width) { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7); if (fill_) { ctx.fillStyle = fill_; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.stroke(); } }
+function shape(ctx, pts, fill_, stroke, width) { ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); if (fill_) { ctx.fillStyle = fill_; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.stroke(); } }
+// The small print of a picture: what the marks mean. Items that don't fit go to the next row; returns the height of the last row.
+function keyRow(ctx, pal, items, x, y, w) { let a = x; for (const [mark, text, room_] of items) { const r = room_ || 18, b = r + wide(ctx, text, 11.5) + 13; if (a > x && a + b - 13 > x + w) { a = x; y += phone ? 17 : 16; } mark(ctx, a + (r - 4) / 2, y); small(ctx, pal, text, a + r, y); a += b; } return y; }
+const M_ = () => (phone ? 10 : 14), WID = () => (phone ? PHONE : WIDE)[0] - 2 * M_();
+function frameTitle(ctx, pal, a, b) { const w = (phone ? PHONE : WIDE)[0], m = M_(), q = b ? wide(ctx, b, 11.5) : -14; head(ctx, pal, a, m, 12, { max: w - 2 * m - 14 - q }); if (b) small(ctx, pal, b, w - m, 12, { align: "right" }); }
+
+// ---------------------------------------------------------------------------
+// Drawing: the pasture and what stands on it, seen from above
+// ---------------------------------------------------------------------------
+function ewe(ctx, pal, x, y, w, h, c, turn) {      // turn: 0 right, 1 left, 2 down, 3 up
+  ctx.save(); ctx.translate(x + w / 2, y + h / 2); ctx.rotate([0, Math.PI, Math.PI / 2, -Math.PI / 2][turn]); ctx.scale(c / 60, c / 60); const L = 60;
+  for (const s of [-1, 1]) for (const a of [-26, 8]) oval(ctx, a, s * 21, 5, 4, pal.face);
+  const blobs = []; for (let i = 0; i < 12; i++) { const a = i / 12 * 2 * Math.PI; blobs.push([-9 + 27 * Math.cos(a), 14 * Math.sin(a), 9]); } for (const [a, b, r] of blobs) disc(ctx, a, b, r, pal.wool, pal.woolInk, 2.4); oval(ctx, -9, 0, 31, 18, pal.wool); for (const [a, b, r] of blobs) disc(ctx, a, b, r - 0.6, pal.wool);
+  for (const [a, b] of [[-26, -5], [-12, 7], [2, -6], [-18, 13], [-4, -14]]) { ctx.beginPath(); ctx.arc(a, b, 4.5, 0.4, 3.6); ctx.strokeStyle = pal.woolInk; ctx.lineWidth = 1.3; ctx.stroke(); }
+  for (const s of [-1, 1]) { ctx.save(); ctx.translate(31, s * 12); ctx.rotate(s * 0.9); oval(ctx, 0, 0, 3.6, 7.5, pal.face); ctx.restore(); } oval(ctx, 36, 0, 14.5, 9.5, pal.face); disc(ctx, 24, 0, 7.5, pal.wool); for (const s of [-1, 1]) disc(ctx, 38, s * 5, 1.9, pal.wool);
+  ctx.restore();
+}
+function piece(ctx, pal, p, x, y, c, turn, plain) {      // x, y: the upper left corner; c: the size of one place
+  const g = c * 0.06, X = x + g, Y = y + g, w = p.w * c - 2 * g, h = p.h * c - 2 * g, a = p.w * p.h, lw = Math.max(0.8, c / 40);
+  if (turn != null) { box(ctx, X, Y, w, h, pal.accent + "26", pal.accent, lw * 1.3, c * 0.3); ewe(ctx, pal, x, y, p.w * c, p.h * c, c * 0.97, turn); return; }
+  if (a === 1) { const r = w / 2; disc(ctx, X + r, Y + r, r, pal.straw, pal.strawInk, lw); if (!plain) { ctx.beginPath(); for (let i = 0; i <= 50; i++) { const t = i / 50 * 15, q = r * 0.84 * (1 - i / 56); ctx.lineTo(X + r + q * Math.cos(t), Y + r + q * Math.sin(t)); } ctx.strokeStyle = pal.strawInk; ctx.lineWidth = lw * 0.8; ctx.globalAlpha = 0.55; ctx.stroke(); ctx.globalAlpha = 1; } }
+  else if (a === 2) { box(ctx, X, Y, w, h, pal.straw, pal.strawInk, lw, c * 0.09); const long = p.w > 1; if (!plain) { ctx.save(); ctx.globalAlpha = 0.5; for (let i = 0; i < 16; i++) { const u = 0.06 + 0.8 * luck(i, 21), v = 0.1 + 0.8 * luck(i, 22), q = long ? [X + u * w, Y + v * h] : [X + v * w, Y + u * h]; line(ctx, [q, long ? [q[0] + c * 0.14, q[1] + (luck(i, 23) - 0.5) * c * 0.1] : [q[0] + (luck(i, 23) - 0.5) * c * 0.1, q[1] + c * 0.14]], pal.strawInk, lw * 0.8); } ctx.restore(); } for (const t of [0.27, 0.73]) line(ctx, long ? [[X + t * w, Y], [X + t * w, Y + h]] : [[X, Y + t * h], [X + w, Y + t * h]], pal.twine, lw * 1.5); }
+  else if (a === 3) { box(ctx, X, Y, w, h, pal.woodTop, pal.wood, lw, c * 0.06); const long = p.w > 1; for (let i = 0; i < 4; i++) { const t = (i + 0.5) / 4; line(ctx, long ? [[X + 2 * lw, Y + t * h], [X + w - 2 * lw, Y + t * h]] : [[X + t * w, Y + 2 * lw], [X + t * w, Y + h - 2 * lw]], pal.wood, lw * 1.2); } for (let i = 0; i < 7; i++) { const t = (i + 0.5) / 7; if (long) box(ctx, X + t * w - c * 0.05, Y - lw, c * 0.1, h + 2 * lw, pal.wood, null, 0, c * 0.03); else box(ctx, X - lw, Y + t * h - c * 0.05, w + 2 * lw, c * 0.1, pal.wood, null, 0, c * 0.03); } }
+  else { box(ctx, X, Y, w, h, pal.stone, pal.woolInk, lw, c * 0.18); box(ctx, X + c * 0.17, Y + c * 0.17, w - c * 0.34, h - c * 0.34, pal.water, pal.woolInk, lw * 0.7, c * 0.1); if (!plain) for (const [u, v] of [[0.3, 0.42], [0.5, 0.62], [0.42, 0.28]]) line(ctx, [[X + u * w, Y + v * h], [X + (u + 0.09) * w, Y + (v - 0.025) * h], [X + (u + 0.18) * w, Y + v * h]], "#ffffffb0", lw * 1.1); }
+}
+function clover(ctx, pal, x, y, r) { for (let i = 0; i < 3; i++) { const a = i / 3 * 2 * Math.PI - Math.PI / 2; disc(ctx, x + r * 0.55 * Math.cos(a), y + r * 0.55 * Math.sin(a), r * 0.52, pal.clover); } }
+function gateSide(B) { const { w, h } = B.pieces[0], x = B.gate % SIDE, y = Math.floor(B.gate / SIDE), l = [x + w === SIDE, x === 0, y + h === SIDE, y === 0], order = w > 1 ? [0, 1, 2, 3] : [2, 3, 0, 1]; return order.find(k => l[k]); }
+// o: letters, hand (a piece that was picked up), go (the moves that are possible), on (step 6: which of them lead on)
+function pasture(ctx, pal, x, y, size, B, at, o = {}) {
+  const b = Math.round(size * 0.05), c = (size - 2 * b) / SIDE, X = p => x + b + p % SIDE * c, Y = p => y + b + Math.floor(p / SIDE) * c, tiny = c < 24, side = gateSide(B), g = B.gate, e = B.pieces[0], lw = Math.max(1, c / 26);
+  box(ctx, x + b * 0.4, y + b * 0.4, size - b * 0.8, size - b * 0.8, pal.grass2, null, 0, 3); for (let i = 0; i < PLACES; i++) box(ctx, X(i), Y(i), c + 0.3, c + 0.3, i % 2 ? pal.grass : pal.grass2);
+  // the fence, with the gate standing open
+  const f = b * 0.5, a0 = x + f, a1 = x + size - f, b0 = y + f, b1 = y + size - f, gx0 = X(g), gx1 = X(g) + e.w * c, gy0 = Y(g), gy1 = Y(g) + e.h * c, rail = (p, q) => line(ctx, [p, q], pal.wood, Math.max(1.6, b * 0.3)), across = side > 1, gy = side === 2 ? b1 : b0, gx = side === 0 ? a1 : a0;
+  for (const [k, p, q] of [[0, [a1, b0], [a1, b1]], [1, [a0, b0], [a0, b1]], [2, [a0, b1], [a1, b1]], [3, [a0, b0], [a1, b0]]]) { if (k !== side) rail(p, q); else if (across) { if (gx0 - p[0] > b) rail(p, [gx0, p[1]]); if (q[0] - gx1 > b) rail([gx1, p[1]], q); } else { if (gy0 - p[1] > b) rail(p, [p[0], gy0]); if (q[1] - gy1 > b) rail([p[0], gy1], q); } }
+  if (!tiny) for (let k = 0; k <= SIDE; k++) { const u = x + b + k * c, v = y + b + k * c; for (const [s_, px, py] of [[0, a1, v], [1, a0, v], [2, u, b1], [3, u, b0]]) if (s_ !== side || (across ? u <= gx0 + 1 || u >= gx1 - 1 : v <= gy0 + 1 || v >= gy1 - 1)) box(ctx, px - b * 0.3, py - b * 0.3, b * 0.6, b * 0.6, pal.wood, null, 0, 1); }
+  const post = Math.max(2.2, b * 0.42); if (across) { for (const u of [gx0, gx1]) disc(ctx, u, gy, post, pal.clover, pal.bg, 1); } else for (const v of [gy0, gy1]) disc(ctx, gx, v, post, pal.clover, pal.bg, 1);
+  { const n = across ? e.w * 3 : e.h * 3; for (let k = 0; k < n; k++) clover(ctx, pal, across ? gx0 + (k + 0.5) / n * (gx1 - gx0) : gx, across ? gy : gy0 + (k + 0.5) / n * (gy1 - gy0), b * 0.34); }
+  // the clover at the gate
+  box(ctx, gx0 + c * 0.05, gy0 + c * 0.05, e.w * c - c * 0.1, e.h * c - c * 0.1, pal.clover + "2e", pal.clover, tiny ? 1 : 1.6, c * 0.14, [c * 0.12, c * 0.08]);
+  for (let k = 0; k < (tiny ? 4 : 10); k++) { const t = e.w * e.h, i = k % t, u = 0.2 + 0.6 * luck(k, 31), v = 0.2 + 0.6 * luck(k, 32), px = gx0 + (e.w > 1 ? i : 0) * c + u * c, py = gy0 + (e.h > 1 ? i : 0) * c + v * c; if (k % 5 === 4) disc(ctx, px, py, c * 0.07, pal.bloom, pal.clover, 0.8); else clover(ctx, pal, px, py, c * (tiny ? 0.17 : 0.13)); }
+  for (let i = 0; i < PLACES; i++) if (B.bushes >> i & 1) { const cx = X(i) + c / 2, cy = Y(i) + c / 2; for (let k = 0; k < 7; k++) { const a = k / 7 * 6.283; disc(ctx, cx + c * 0.27 * Math.cos(a), cy + c * 0.27 * Math.sin(a), c * 0.2, pal.bush); } disc(ctx, cx, cy, c * 0.3, pal.bush); if (!tiny) for (let k = 0; k < 6; k++) disc(ctx, cx + (luck(i * 9 + k, 41) - 0.5) * c * 0.62, cy + (luck(i * 9 + k, 42) - 0.5) * c * 0.62, c * 0.075, pal.bushTop); }
+  const turn = e.w > 1 ? (side === 0 || side !== 1 && gx0 > X(at[0]) ? 0 : 1) : side === 2 || side !== 3 && gy0 > Y(at[0]) ? 2 : 3; at.forEach((p, i) => { piece(ctx, pal, B.pieces[i], X(p), Y(p), c, i ? null : turn, tiny); if (o.hand === i) box(ctx, X(p) + 1, Y(p) + 1, B.pieces[i].w * c - 2, B.pieces[i].h * c - 2, null, pal.hand, 3, c * 0.12); });
+  box(ctx, gx0 + c * 0.05, gy0 + c * 0.05, e.w * c - c * 0.1, e.h * c - c * 0.1, null, pal.bg, tiny ? 2.4 : 4, c * 0.14); box(ctx, gx0 + c * 0.05, gy0 + c * 0.05, e.w * c - c * 0.1, e.h * c - c * 0.1, null, pal.clover, tiny ? 1.4 : 2.4, c * 0.14, [c * 0.12, c * 0.08]);
+  if (o.letters) at.forEach((p, i) => { if (!i) return; const r = Math.max(8, c * 0.17), cx = X(p) + B.pieces[i].w * c / 2, cy = Y(p) + B.pieces[i].h * c / 2; disc(ctx, cx, cy, r, pal.paper); T_(ctx, letterOf(i), cx, cy + 0.5, { size: Math.max(11, r * 1.25), exact: true, bold: true, align: "center", color: pal.ink, part: true }); });
+  if (!o.go) return c;
+  const by = new Map(); for (const m of o.go) { const d = STRIDE.findIndex((z, k) => (m.to - m.from) % z === 0 && Math.sign(m.to - m.from) === Math.sign(z) && (k < 2 ? Math.floor(m.to / SIDE) === Math.floor(m.from / SIDE) : m.to % SIDE === m.from % SIDE)), s = Math.abs(m.to - m.from) / Math.abs(STRIDE[d]), k = m.who + "," + d; if (!by.has(k)) by.set(k, { who: m.who, d, from: m.from, stops: [] }); by.get(k).stops.push({ s, m }); }
+  for (const { who, d, from, stops } of by.values()) {
+    const p = B.pieces[who], x0 = X(from), y0 = Y(from), w = p.w * c, h = p.h * c, dx = [1, -1, 0, 0][d], dy = [0, 0, 1, -1][d], ex = x0 + w / 2 + dx * w / 2, ey = y0 + h / 2 + dy * h / 2, far = Math.max(...stops.map(z => z.s));
+    if (o.on) { const stop = s => (s - 0.7) * c, on = stops.some(z => o.on(z.m)); line(ctx, [[ex - dx * c * 0.12, ey - dy * c * 0.12], [ex + dx * stop(far), ey + dy * stop(far)]], pal.bg, 5); line(ctx, [[ex - dx * c * 0.12, ey - dy * c * 0.12], [ex + dx * stop(far), ey + dy * stop(far)]], on ? pal.gap : pal.ink, 2.4); for (const { s, m } of stops) { const q = o.on(m), u = ex + dx * stop(s), v = ey + dy * stop(s); disc(ctx, u, v, c * (q ? 0.13 : 0.09), q ? pal.gap : pal.bg, q ? pal.bg : pal.ink, q ? 1.4 : 2); } continue; }
+    if (o.hand === who) for (const { s, m } of stops) { const sx = dx > 0 ? x0 + w + (s - 1) * c : dx < 0 ? x0 - s * c : x0, sy = dy > 0 ? y0 + h + (s - 1) * c : dy < 0 ? y0 - s * c : y0, sw = dx ? c : w, sh = dy ? c : h; box(ctx, sx + 2, sy + 2, sw - 4, sh - 4, pal.hand + "33", pal.hand, 1.6, c * 0.12, [4, 3]); disc(ctx, sx + sw / 2, sy + sh / 2, c * 0.13, pal.hand, pal.bg, 1.4); hits.push({ x: sx, y: sy, w: sw, h: sh, go: () => makeMove(m.k) }); }
+    else { const t = c * 0.1, u = ex + dx * c * 0.03, v = ey + dy * c * 0.03; shape(ctx, dx ? [[u, v - t], [u + dx * t * 1.1, v], [u, v + t]] : [[u - t, v], [u, v + dy * t * 1.1], [u + t, v]], pal.ink, pal.bg, 1); }
+  }
+  if (!o.on) at.forEach((p, i) => { const l = o.go.filter(m => m.who === i); if (l.length) hits.push({ x: X(p), y: Y(p), w: B.pieces[i].w * c, h: B.pieces[i].h * c, go: () => (l.length === 1 ? makeMove(l[0].k) : pickUp(o.hand === i ? 0 : i + 1)) }); });
+  return c;
+}
+
+// ---------------------------------------------------------------------------
+// Drawing: the map of all positions
+// ---------------------------------------------------------------------------
+function place(A, x, y, w, h) { const { x: u, y: v, long } = arrange(A), m = 11, W = w - 2 * m, H = h - 2 * m, k = clamp(W / H / long, 0.55, 1.8), H2 = Math.min(H, W / long * (k > 1 ? 1 : 1) / 0.55), W2 = Math.min(W, H * long * 1.8); return i => [x + w / 2 + (u[i] - 0.5) * W2, y + h / 2 + (v[i] - 0.5) * H2]; }
+const pointSize = (A, w, h) => clamp(Math.sqrt(w * h / A.n) * 0.13, 2.6, 6.5);
+function mark(ctx, kind, x, y, r, fill_, stroke, width) {
+  if (kind === "gate") box(ctx, x - r, y - r, 2 * r, 2 * r, fill_, stroke, width, 1); else if (kind === "corner") shape(ctx, [[x, y - r * 1.2], [x + r * 1.15, y + r * 0.85], [x - r * 1.15, y + r * 0.85]], fill_, stroke, width); else if (kind === "gap") shape(ctx, [[x, y - r * 1.35], [x + r * 1.35, y], [x, y + r * 1.35], [x - r * 1.35, y]], fill_, stroke, width); else if (kind === "ring") { disc(ctx, x, y, r, fill_, stroke, width); } else disc(ctx, x, y, r, fill_, stroke, width);
+}
+function startMark(ctx, pal, x, y, r) { disc(ctx, x, y, r + 2.6, pal.bg, pal.start, 2.2); disc(ctx, x, y, r * 0.72, pal.start); }
+function gateMark(ctx, pal, x, y, r) { box(ctx, x - r - 1, y - r - 1, 2 * r + 2, 2 * r + 2, pal.clover, pal.bg, 1, 1.5); }
+function here(ctx, pal, x, y, r) { disc(ctx, x, y, r + 3.6, null, pal.bg, 4.5); disc(ctx, x, y, r + 3.6, null, pal.ink, 2.2); }
+// o.look(i): [kind, size, fill, outline] of a point, or null to leave it out; o.join(i, j): colour of a line, or null
+function mapOf(ctx, pal, A, x, y, w, h, o) {
+  const at = place(A, x, y, w, h), r = pointSize(A, w, h), { pairs } = arrange(A), order = A.at.map((_, i) => i);
+  for (let k = 0; k < pairs.length; k += 2) { const c = o.join ? o.join(pairs[k], pairs[k + 1]) : pal.edge; if (c) line(ctx, [at(pairs[k]), at(pairs[k + 1])], c, 1); }
+  if (o.trail) { line(ctx, o.trail.map(at), pal.accent, 2.6); }
+  if (o.size) order.sort((a, b) => o.size(b) - o.size(a));
+  for (const i of order) { const l = o.look(i, r); if (!l) continue; const [a, b] = at(i); mark(ctx, l[0], a, b, l[1], l[2], l[3], l[4]); }
+  if (o.ends !== false) { A.over.forEach((q, i) => { if (q) gateMark(ctx, pal, ...at(i), r * 0.8); }); startMark(ctx, pal, ...at(0), r * 0.8); }
+  if (o.top) o.top(at, r); if (o.tap) A.at.forEach((_, i) => { if (o.tap(i)) { const [a, b] = at(i); hits.push({ x: a - 7, y: b - 7, w: 14, h: 14, cx: a, cy: b, go: () => o.tap(i)() }); } }); return { at, r };
+}
+const KEY = {
+  start: pal => [(c, a, b) => startMark(c, pal, a, b, 3.4), "start"], gate: pal => [(c, a, b) => gateMark(c, pal, a, b, 3.4), "at the gate"], here: (pal, t) => [(c, a, b) => { disc(c, a, b, 3.4, pal.point); disc(c, a, b, 6, null, pal.ink, 2); }, t || "you", 20],
+  trail: pal => [(c, a, b) => line(c, [[a - 8, b], [a + 8, b]], pal.accent, 2.6), "your way", 24], seen: pal => [(c, a, b) => disc(c, a, b, 4, pal.point), "seen"], pale: pal => [(c, a, b) => disc(c, a, b, 4, pal.pale), "not yet"],
+  gap: pal => [(c, a, b) => mark(c, "gap", a, b, 5, pal.gap, pal.bg, 1), "gap"], cut: pal => [(c, a, b) => mark(c, "ring", a, b, 4.4, pal.bg, pal.cut, 2.4), "cuts off a corner only"],
+};
+function facts(ctx, pal, l, x, y, w, step) { for (const [n, t] of l) { const a = T_(ctx, n, x, y, { size: 15, bold: true, color: pal.ink }); y = para(ctx, pal, t, x + a + 6, y + 0.5, w - a - 6, { size: 12, step: 15 }) - 15 + (step || 23); } return y; }
+function yourMoves(ctx, pal, D, x, y, w, per, rows, gap) {      // the positions you have been at, as small pictures
+  const G = D.G, s = (w - gap * (per - 1)) / per, room = per * rows, l = G.list, skip = l.length > room ? l.length - room + 1 : 0;
+  for (let k = 0; k < room; k++) { const u = x + k % per * (s + gap), v = y + Math.floor(k / per) * (s + gap); if (skip && !k) { T_(ctx, "+" + skip, u + s / 2, v + s / 2, { size: 13, bold: true, align: "center", color: pal.muted }); continue; } const q = l[skip ? skip + k - 1 : k]; if (q) { pasture(ctx, pal, u, v, s, D.A.B, q.at); if (q === l[l.length - 1]) box(ctx, u - 1, v - 1, s + 2, s + 2, null, pal.accent, 2.4, 4); } else box(ctx, u + 1, v + 1, s - 2, s - 2, null, pal.line, 1, 4, [3, 3]); }
+  return y + rows * (s + gap);
+}
+const ICONS = [["the ewe", [2, 1], 0], ["bales", [2, 1]], ["round bales", [1, 1]], ["hurdles", [3, 1]], ["troughs", [2, 2]], ["bushes stay", 0]];
+function icon(ctx, pal, k, x, y, s) {              // in the middle of a square of size s
+  const [, dim, turn] = ICONS[k], c = dim ? s / Math.max(2, dim[0]) : s / 1.5; if (!dim) { const cx = x + s / 2, cy = y + s / 2; for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283; disc(ctx, cx + c * 0.27 * Math.cos(a), cy + c * 0.27 * Math.sin(a), c * 0.2, pal.bush); } disc(ctx, cx, cy, c * 0.3, pal.bush); for (let i = 0; i < 5; i++) disc(ctx, cx + (luck(i, 41) - 0.5) * c * 0.6, cy + (luck(i, 42) - 0.5) * c * 0.6, c * 0.08, pal.bushTop); return; }
+  piece(ctx, pal, { w: dim[0], h: dim[1] }, x + (s - dim[0] * c) / 2, y + (s - dim[1] * c) / 2, c, turn, false);
+}
+function bars(ctx, pal, l, x, y, w, rh, o = {}) {    // [name, value, text, chosen, colour]
+  const top = Math.max(...l.map(q => q[1])), nameW = 9 + Math.max(...l.map(q => wide(ctx, q[0], 12, true))), tw = o.textW || 44; l.forEach(([name, v, t, on, colour], i) => { const b = y + i * rh; T_(ctx, name, x, b + rh / 2, { size: 12, bold: on, color: on ? pal.ink : pal.muted }); box(ctx, x + nameW, b + 3, Math.max(2, (w - nameW - tw) * v / top), rh - 6, colour || (on ? pal.accent : pal.bar), null, 0, 3); T_(ctx, t, x + nameW + (w - nameW - tw) * v / top + 6, b + rh / 2, { size: 12, bold: on, color: pal.ink }); }); return y + l.length * rh;
+}
+function spread(ctx, pal, l, x, y, w, h, lo, hi, o = {}) {    // how a group is spread, on a scale on which each doubling is equally long
+  const n = o.bins || 36, u = v => clamp((Math.log(v) - Math.log(lo)) / (Math.log(hi) - Math.log(lo)), 0, 1), c = Array(n).fill(0); for (const v of l) c[Math.min(n - 1, Math.floor(u(v) * n))]++; const top = Math.max(1, ...c); line(ctx, [[x, y + h], [x + w, y + h]], pal.line, 1);
+  c.forEach((k, i) => { if (k) box(ctx, x + i * w / n + 0.5, y + h - k / top * h, w / n - 1, k / top * h, o.colour || pal.bar, null, 0, 1); }); if (l.length) { const m = x + u(middle(l)) * w; line(ctx, [[m, y - 1], [m, y + h]], pal.accent, 2.6); shape(ctx, [[m - 4.5, y - 5], [m + 4.5, y - 5], [m, y + 2]], pal.accent); } return v => x + u(v) * w;
+}
+const tapSpot = (D, key, l) => i => { const k = l.indexOf(i); return k >= 0 ? () => set(key, k + 1) : null; };
+function meadows(ctx, pal, D, x, y, w, h) {        // the shortest way as a strip of meadows, with a hedge at each gap
+  const A = D.A, u = d => x + 14 + (w - 28) * d / A.L, gs = A.gaps; box(ctx, x, y, w, h, pal.grass, null, 0, 5);
+  let last = 0; const cuts = [...gs.map(g => g.d), A.L], from = [0, ...gs.map(g => g.d)], part = gs.map(g => parts(A, g.i)), before = gs.map((g, k) => part[k].list[0].size), total = A.n; const sizes = cuts.map((_, k) => (k < gs.length ? before[k] : total) - (k ? before[k - 1] + 1 : 0));
+  line(ctx, [[u(0), y + h / 2], [u(A.L), y + h / 2]], pal.wool, 2, [3, 4]); for (let d = 0; d <= A.L; d++) disc(ctx, u(d), y + h / 2, 2.6, pal.wool, pal.woolInk, 0.8);
+  gs.forEach((g, k) => { const a = u(g.d), on = D.gap && D.gap.i === g.i; for (let v = y + 4; v < y + h - 1; v += 5.5) if (Math.abs(v - y - h / 2) > 9) disc(ctx, a + (v * 7 % 3 - 1), v, 4.6, pal.bush); mark(ctx, "gap", a, y + h / 2, on ? 6.5 : 5, pal.gap, on ? pal.ink : pal.bg, on ? 2 : 1); hits.push({ x: a - 12, y, w: 24, h, go: () => set("cut", A.cuts.indexOf(g.i) + 1) }); });
+  startMark(ctx, pal, u(0), y + h / 2, 3.6); gateMark(ctx, pal, u(A.L), y + h / 2, 3.8);
+  sizes.forEach((n, k) => { const a = (u(from[k]) + u(cuts[k])) / 2, room = u(cuts[k]) - u(from[k]); if (k) last = 1; T_(ctx, whole(n), a, y + h + 10, { size: 12, bold: true, align: "center", color: pal.ink, max: room }); }); return last;
+}
+function table(ctx, pal, o) {
+  const x = M_(), w = WID(), { cols, rows, y, on, pick } = o, nameW = phone ? 0 : o.nameW, cw = (w - nameW) / cols.length, hh = o.head ?? 32, rh = o.rowH;
+  cols.forEach((c, i) => c.split("|").forEach((t, l, all) => small(ctx, pal, t, x + nameW + (i + 0.5) * cw, y + hh / 2 + (l - (all.length - 1) / 2) * 13.5, { align: "center", bold: true, size: 11.5, max: cw - 3 })));
+  rows.forEach((r, i) => { const yy = y + hh + i * rh; if (i === on) box(ctx, x - 5, yy, w + 10, rh, pal.quiet, pal.accent, 1.6, 5); else line(ctx, [[x, yy], [x + w, yy]], pal.line, 1); T_(ctx, r.name, x, yy + (phone ? 10 : r.sub ? rh / 2 - 7 : rh / 2 + 0.5), { size: 12, bold: true, color: pal.ink, max: nameW ? nameW - 8 : undefined }); if (r.sub) small(ctx, pal, r.sub, phone ? x + w : x, yy + (phone ? 10 : rh / 2 + 8), { align: phone ? "right" : "left", max: phone ? w - wide(ctx, r.name, 12, true) - 10 : nameW - 6 });
+    r.cells.forEach((c, k) => { const a = x + nameW + k * cw + 2, ch = phone ? rh - 22 : Math.min(rh - 8, 26), cy = phone ? yy + 18 : yy + (rh - ch) / 2; if (c.u != null) { box(ctx, a, cy, cw - 4, ch, pal.quiet, null, 0, 3); box(ctx, a, cy, Math.max(c.u > 0 ? 2 : 0, (cw - 4) * c.u), ch, c.gap ? pal.bar2 : pal.bar, null, 0, 3); } T_(ctx, c.t, a + cw / 2 - 2, cy + ch / 2 + 0.5, { size: 12, align: "center", color: c.faint ? pal.muted : pal.ink, bold: !c.faint }); }); if (pick) hits.push({ x: x - 5, y: yy, w: w + 10, h: rh, go: () => pick(i) }); });
+  return y + hh + rows.length * rh;
+}
+const playSay = D => { const G = D.G; return [[G.made, G.made === 1 ? "move made" : "moves made"], [D.A.left[G.i], G.over ? "to the gate: solved" : "to the gate from here, at least"], [D.A.L, "in the shortest way from the start"]]; };
+
+const SCENE_PIC = [
+  // 1. Slide
+  (ctx, pal, D) => {
+    const G = D.G, B = D.A.B; frameTitle(ctx, pal, "The pasture “" + D.P.seed + "”", phone ? "" : "the dashed place at the gate is where the ewe wants to be"); const o = { letters: true, hand: D.P.hand - 1, go: G.over || G.full ? [] : G.go };
+    if (phone) { pasture(ctx, pal, 10, 24, 262, B, G.at, o); ICONS.forEach((q, k) => { icon(ctx, pal, k, 300, 24 + k * 43, 28); small(ctx, pal, q[0], 314, 61 + k * 43, { align: "center" }); }); head(ctx, pal, "Your positions", 10, 304); small(ctx, pal, some(G.made, "move") + " made", 362, 304, { align: "right" }); yourMoves(ctx, pal, D, 10, 318, 352, 5, 3, 7); return; }
+    pasture(ctx, pal, 14, 28, 400, B, G.at, o); const x = 432, w = 254; head(ctx, pal, "Your positions", x, 38); small(ctx, pal, some(G.made, "move") + " made", x + w, 38, { align: "right" }); const y = yourMoves(ctx, pal, D, x, 52, w, 4, 3, 7) + 8; head(ctx, pal, "What slides, and what doesn’t", x, y + 4); ICONS.forEach((q, k) => { const a = x + k % 2 * 128, b = y + 18 + Math.floor(k / 2) * 45; icon(ctx, pal, k, a, b, 38); small(ctx, pal, q[0], a + 46, b + 19); });
+  },
+  // 2. The map
+  (ctx, pal, D) => {
+    const { A, G } = D, seen = new Set(G.list.map(q => q.i)), lines = arrange(A).pairs.length / 2, o = { letters: true, hand: D.P.hand - 1, go: G.over || G.full ? [] : G.go }; frameTitle(ctx, pal, "The pasture and its map", phone ? "" : "a line: one move apart");
+    const f = [[A.n, "positions"], [lines, "lines, one for each move there and back"], [A.gates, A.gates === 1 ? "position with the ewe at the gate" : "positions with the ewe at the gate"], [A.L, "moves in the shortest way"]]; const next = new Map(G.go.map(m => [m.i, m.k]));
+    const draw_ = (x, y, w, h) => mapOf(ctx, pal, A, x, y, w, h, { look: (i, r) => ["dot", r * (seen.has(i) ? 1.1 : 0.85), seen.has(i) ? pal.point : pal.pale], trail: G.list.map(q => q.i), top: (at, r) => here(ctx, pal, ...at(G.i), r), tap: i => (next.has(i) && !G.full ? () => makeMove(next.get(i)) : null) }); const keys = [KEY.here(pal), KEY.trail(pal), KEY.seen(pal), KEY.pale(pal), KEY.start(pal), KEY.gate(pal)];
+    if (phone) { pasture(ctx, pal, 10, 24, 214, B_(D), G.at, o); facts(ctx, pal, f, 236, 34, 128, 32); draw_(4, 242, 364, 256); keyRow(ctx, pal, keys, 10, 511, 352); return; }
+    pasture(ctx, pal, 14, 28, 266, B_(D), G.at, o); facts(ctx, pal, f, 16, 314, 262, 27); draw_(290, 22, 404, 374); keyRow(ctx, pal, keys, 300, 410, 386);
+  },
+  // 3. Players
+  (ctx, pal, D) => {
+    const { A, V, P } = D, v = V[P.player], most = Math.max(...v.stay), R = phone ? 15 : 19, size = i => R * Math.sqrt(v.stay[i] / most); frameTitle(ctx, pal, "Where " + PLAYERS[P.player][1] + " spends the moves", phone ? "" : "average of all such players");
+    const draw_ = (x, y, w, h) => mapOf(ctx, pal, A, x, y, w, h, { ends: false, size, join: () => pal.line, look: i => ["dot", Math.max(1.4, size(i)), i ? pal.point + "cc" : pal.start + "cc", pal.bg, 1], top: (at, r) => { A.over.forEach((q, i) => { if (q) gateMark(ctx, pal, ...at(i), 3.4); }); here(ctx, pal, ...at(D.i), size(D.i) - 1); }, tap: tapSpot(D, "spot", D.line) });
+    const three = (x, y, w, rh) => { head(ctx, pal, "Moves to the gate", x, y); bars(ctx, pal, [...PLAYERS.map((p, k) => [p[0], V[k].sum, f1(V[k].sum), k === P.player]), ["Shortest way", A.L, whole(A.L), false, pal.clover]], x, y + 11, w, rh); };
+    const spotOn = (x, y, w) => para(ctx, pal, f1(v.stay[D.i]) + " moves from this position, on average", x, y, w, { size: 12, color: pal.ink });
+    const far = (x, y, w, h) => { const c = Array(Math.max(...A.left) + 1).fill(0); A.left.forEach((l, i) => c[l] += v.stay[i]); const m = c.slice(1), top = Math.max(...m), bw = w / m.length; head(ctx, pal, phone ? "Moves, by distance to the gate" : "Moves made at each distance from the gate", x, y); m.forEach((q, k) => { const a = x + w - (k + 1) * bw, z = (h - 30) * q / top; box(ctx, a + 1.5, y + h - 14 - z, bw - 3, z, k + 1 > A.L / 2 ? pal.point : pal.clover, null, 0, 2); if (bw > 17 || k % 2 === 0) small(ctx, pal, k + 1, a + bw / 2, y + h - 5, { align: "center", bold: k + 1 === A.left[D.i], color: k + 1 === A.left[D.i] ? pal.ink : pal.muted }); }); line(ctx, [[x, y + h - 13], [x + w, y + h - 13]], pal.line, 1); };
+    const keys = [[(c, a, b) => { disc(c, a - 4, b, 2.4, pal.point); disc(c, a + 4, b, 5, pal.point); }, "moves made from here", 24], [(c, a, b) => disc(c, a, b, 5, pal.start), "start"], KEY.gate(pal), KEY.here(pal, "looked at")];
+    if (phone) { pasture(ctx, pal, 10, 24, 126, A.B, A.at[D.i]); three(148, 32, 214, 21); spotOn(148, 136, 214); draw_(4, 160, 364, 250); const y = keyRow(ctx, pal, keys.slice(0, 4), 10, 419, 352); far(10, y + 19, 352, 524 - y - 14); return; }
+    pasture(ctx, pal, 14, 28, 226, A.B, A.at[D.i]); spotOn(16, 270, 226); three(14, 316, 240, 25); draw_(262, 22, 432, 288); const y = keyRow(ctx, pal, keys, 272, 320, 414); far(272, y + 23, 414, 412 - y);
+  },
+  // 4. Take one away
+  (ctx, pal, D) => {
+    const { A } = D, { part, list } = D.parts, kind = p => (p === 0 ? "dot" : list[p].gate ? "gate" : "corner"), col = p => (p === 0 ? pal.startPart : list[p].gate ? pal.gatePart : pal.corner); frameTitle(ctx, pal, "The map without one position", phone ? "" : list.length === 1 ? "still in one piece" : "in " + word_(list.length) + " parts");
+    const draw_ = (x, y, w, h) => mapOf(ctx, pal, A, x, y, w, h, { join: (i, j) => (i === D.i || j === D.i ? null : col(part[i])), look: (i, r) => (i === D.i ? null : [kind(part[i]), r * (part[i] ? 1.05 : 1), col(part[i])]), top: (at, r) => { const [a, b] = at(D.i); A.nb[D.i].forEach(j => line(ctx, [at(D.i), at(j)], pal.muted, 1, [2, 3])); disc(ctx, a, b, r + 3, pal.bg, pal.ink, 2); line(ctx, [[a - r * 0.7, b - r * 0.7], [a + r * 0.7, b + r * 0.7]], pal.ink, 2); line(ctx, [[a - r * 0.7, b + r * 0.7], [a + r * 0.7, b - r * 0.7]], pal.ink, 2); }, tap: tapSpot(D, "spot", D.line) });
+    const say = (x, y, w) => { const l = inOrder(list), room = phone ? 4 : 5; l.slice(0, l.length > room ? room - 1 : room).forEach(({ k, p }) => { mark(ctx, kind(k), x + 7, y, 5.5, col(k)); y = para(ctx, pal, whole(p.size) + (k === 0 ? (p.gate ? " with the start and the gate" : " with the start") : p.gate ? (list[0].gate ? " with a gate position" : " with the gate") : " cut off"), x + 20, y, w - 20, { size: 12.5, color: pal.ink }) + 4; }); if (l.length > room) small(ctx, pal, "and " + (l.length - room + 1) + " more parts", x + 20, y); };
+    const keys = [[(c, a, b) => { disc(c, a, b, 6, pal.bg, pal.ink, 1.8); line(c, [[a - 2.6, b - 2.6], [a + 2.6, b + 2.6]], pal.ink, 1.8); line(c, [[a - 2.6, b + 2.6], [a + 2.6, b - 2.6]], pal.ink, 1.8); }, "taken away", 21], KEY.start(pal), KEY.gate(pal)];
+    if (phone) { pasture(ctx, pal, 10, 24, 170, A.B, A.at[D.i]); head(ctx, pal, "Taken away: this one", 192, 34, { max: 172 }); small(ctx, pal, "What is left, in positions:", 192, 56); say(192, 78, 170); draw_(4, 204, 364, 306); keyRow(ctx, pal, keys, 10, 523, 352); return; }
+    pasture(ctx, pal, 14, 28, 232, A.B, A.at[D.i]); head(ctx, pal, "Taken away: this position", 16, 280); small(ctx, pal, "What is left, in positions:", 16, 300); say(16, 322, 236); draw_(262, 22, 432, 380); keyRow(ctx, pal, keys, 272, 416, 414);
+  },
+  // 5. All cut points
+  (ctx, pal, D) => {
+    const { A, gap } = D, cut = new Set(A.cuts), gaps = new Set(A.gaps.map(g => g.i)), { part, list } = D.parts, lost = i => part[i] > 0 && !list[part[i]].gate; frameTitle(ctx, pal, "All cut points of this map", phone ? "" : "a cut point: without it, the map falls apart");
+    const draw_ = (x, y, w, h) => mapOf(ctx, pal, A, x, y, w, h, { look: (i, r) => (gaps.has(i) ? null : cut.has(i) ? ["ring", r * 1.15, pal.bg, pal.cut, 2.4] : lost(i) ? ["corner", r, pal.corner] : ["dot", r * 0.85, pal.pale]), top: (at, r) => { for (const g of A.gaps) mark(ctx, "gap", ...at(g.i), r * 1.35, pal.gap, pal.bg, 1.2); here(ctx, pal, ...at(D.i), r + (gap ? 2 : 0)); }, tap: tapSpot(D, "cut", A.cuts) });
+    const say = (x, y, w) => { head(ctx, pal, gap ? "A gap" : "Cuts off a corner only", x, y); return para(ctx, pal, gap ? "Every way from the start to the gate passes this position." : "Start and gate still hang together without it.", x, y + 18, w, { size: 12.5, color: pal.ink }); };
+    const keys = [KEY.gap(pal), KEY.cut(pal), KEY.here(pal, "looked at"), ...(D.A.cuts.length > A.gaps.length ? [[(c, a, b) => mark(c, "corner", a, b, 4.4, pal.corner), "cut off by it"]] : [])], strip = (x, y, w, h) => { small(ctx, pal, phone ? "Shortest way; positions " + (A.gaps.length === 1 ? "on both sides" : "between the gaps") : "The shortest way, and the positions " + (A.gaps.length === 1 ? "on both sides of the gap" : "before, between and after the gaps"), x, y - 11, { max: w }); meadows(ctx, pal, D, x, y, w, h); };
+    if (phone) { pasture(ctx, pal, 10, 24, 150, A.B, A.at[D.i]); say(174, 40, 188); draw_(4, 180, 364, 226); keyRow(ctx, pal, keys, 10, 418, 352); strip(10, 468, 352, 44); return; }
+    pasture(ctx, pal, 14, 28, 232, A.B, A.at[D.i]); say(16, 280, 232); draw_(262, 22, 432, 306); keyRow(ctx, pal, keys, 272, 336, 414); strip(272, 380, 414, 36); facts(ctx, pal, [[A.cuts.length, "cut points"], [A.gaps.length, A.gaps.length === 1 ? "gap among them" : "gaps among them"]], 16, 372, 232, 24);
+  },
+  // 6. The choice at a gap
+  (ctx, pal, D) => {
+    const { A, gap, V } = D, { part, list } = D.parts, B = A.B, go = A.out[D.i].map((e, k) => ({ k, who: e[0], from: A.at[D.i][e[0]], to: e[1], i: e[2] })), on = m => part[m.i] > 0 && list[part[m.i]].gate; frameTitle(ctx, pal, "Every move at gap " + D.k + " of " + A.gaps.length, phone ? "" : some(gap.d, "move") + " from the start, " + word_(gap.left) + " from the gate");
+    const chart = (x, y, w, h) => { head(ctx, pal, "Pieces that can move, by moves from the start", x, y, { max: w }); const top = Math.max(4, ...A.way.map(i => piecesFree(A, i))), gy = y + 24, gh = h - 54, u = d => x + 20 + (w - 30) * (A.L > 2 ? (d - 1) / (A.L - 2) : 0.5), v = f => gy + gh - gh * f / top; for (let f = 0; f <= top; f++) if (top < 7 || f % 2 === 0) { line(ctx, [[x + 14, v(f)], [x + w, v(f)]], pal.line, 1); small(ctx, pal, f, x + 8, v(f), { align: "right" }); }
+      const cell = new Map(); for (const i of A.way) if (!A.gaps.some(g => g.i === i)) { const k = A.dist[i] + "," + piecesFree(A, i); cell.set(k, (cell.get(k) || 0) + 1); } for (const [k, n] of cell) { const [d, f] = k.split(",").map(Number); disc(ctx, u(d), v(f), Math.min(8, 3 + 1.3 * Math.sqrt(n)), pal.point); } for (const g of A.gaps) { mark(ctx, "gap", u(g.d), v(g.free), g === gap ? 8 : 6, pal.gap, g === gap ? pal.ink : pal.bg, g === gap ? 2 : 1); hits.push({ x: u(g.d) - 11, y: v(g.free) - 11, w: 22, h: 22, go: () => set("gap", A.gaps.indexOf(g) + 1) }); }
+      for (let d = 1; d < A.L; d++) small(ctx, pal, d, u(d), gy + gh + 12, { align: "center" }); mark(ctx, "gap", x + 19, gy + gh + 27, 5, pal.gap, pal.bg, 1); const a = small(ctx, pal, A.gaps.length === 1 ? "the gap" : "gaps", x + 29, gy + gh + 27); disc(ctx, x + 46 + a, gy + gh + 27, 4.5, pal.point); small(ctx, pal, phone ? "others" : "other positions on a shortest way", x + 55 + a, gy + gh + 27); };
+    const moves = (x, y, w, rows) => { head(ctx, pal, "The " + go.length + " moves from here", x, y); const l = [...go].sort((a, b) => on(b) - on(a) || a.who - b.who), room = rows * 2, cw = w / 2; l.slice(0, l.length > room ? room - 1 : room).forEach((m, k) => { const a = x + Math.floor(k / rows) * cw, b = y + 19 + k % rows * 17, q = on(m); disc(ctx, a + 6, b, q ? 5 : 3.6, q ? pal.gap : pal.bg, q ? pal.bg : pal.ink, q ? 1 : 1.8); T_(ctx, moveName(B, m), a + 17, b, { size: 12, bold: q, color: q ? pal.ink : pal.muted, max: cw - 20 }); }); if (l.length > room) small(ctx, pal, "and " + (l.length - room + 1) + " more", x + cw + 17, y + 19 + (rows - 1) * 17); };
+    const keys = [[(c, a, b) => disc(c, a, b, 5, pal.gap, pal.bg, 1), "leads on to the gate’s side"], [(c, a, b) => disc(c, a, b, 3.6, pal.bg, pal.ink, 1.8), "doesn’t"]], tries = (x, y, w, rh) => { head(ctx, pal, "Tries at this gap", x, y); bars(ctx, pal, PLAYERS.map((p, k) => [phone && k === MEMORY ? "Memory" : p[0], V[k].tries[D.i], f1(V[k].tries[D.i]), true, pal.bar2]), x, y + 10, w, rh, { textW: 34 }); };
+    if (phone) { pasture(ctx, pal, 10, 24, 196, B, A.at[D.i], { letters: true, go, on }); tries(216, 34, 146, 30); keyRow(ctx, pal, keys.map(k => [k[0], k[1].replace("leads on to the gate’s side", "leads on")]), 216, 146, 146); moves(10, 238, 352, 6); chart(10, 368, 352, 164); return; }
+    pasture(ctx, pal, 14, 28, 318, B, A.at[D.i], { letters: true, go, on }); keyRow(ctx, pal, keys, 18, 362, 312); tries(352, 376, 334, 18); chart(352, 38, 334, 196); moves(352, 252, 334, 6); para(ctx, pal, "Tries: how often a player who has come here moves from here, before the gate is reached.", 18, 390, 312, { size: 11.5, step: 15 });
+  },
+  // 7. Many pastures
+  (ctx, pal, D) => {
+    const { list, P } = D, n = list.length, gaps = list.flatMap(q => q.gaps.map(g => ({ ...g, L: q.L }))), funnel = [["Puzzles that can be solved", n], ["with a cut point", list.filter(q => q.cuts).length], ["with a gap: every way passes it", list.filter(q => q.gaps.length).length], ["with a gap away from the ends", list.filter(q => q.main >= 0 && middleOf(mainGap(q))).length], ["and " + word_(P.free) + " or more pieces can move there", list.filter(q => withChoice(q, P.free)).length]];
+    frameTitle(ctx, pal, whole(D.S.list.length) + " random puzzles" + soFar(D), phone ? "" : "from " + whole(D.S.tried) + " random pastures" + (P.least > LEAST_WAY ? "; shown: " + P.least + " moves or more" : "")); const x = M_(), w = WID();
+    funnel.forEach(([t, c], k) => { const rh = phone ? 31 : 25, y = 24 + k * rh; if (phone) { T_(ctx, t, x, y + 8, { size: 12, color: pal.ink }); T_(ctx, whole(c), x + w, y + 8, { size: 12, bold: true, align: "right", color: pal.ink }); box(ctx, x, y + 17, w, 9, pal.quiet, null, 0, 3); box(ctx, x, y + 17, Math.max(c ? 2 : 0, w * c / (n || 1)), 9, k > 1 ? pal.bar2 : pal.bar, null, 0, 3); } else { const a = 256; T_(ctx, t, x, y + 12, { size: 12.5, color: pal.ink, max: a - 14 }); box(ctx, x + a, y + 3, w - a - 46, 18, pal.quiet, null, 0, 3); box(ctx, x + a, y + 3, Math.max(c ? 2 : 0, (w - a - 46) * c / (n || 1)), 18, k > 1 ? pal.bar2 : pal.bar, null, 0, 3); T_(ctx, whole(c), x + w, y + 12, { size: 12.5, bold: true, align: "right", color: pal.ink }); } });
+    const near = [1, 2, 3, 4], got = near.map(k => gaps.filter(g => (k < 4 ? Math.min(g.d, g.left) === k : Math.min(g.d, g.left) >= 4)).length), even = near.map(k => gaps.reduce((s, g) => { let c = 0; for (let d = 1; d < g.L; d++) { const e = Math.min(d, g.L - d); if (k < 4 ? e === k : e >= 4) c++; } return s + c / (g.L - 1); }, 0)), G = gaps.length || 1;
+    const freeMost = 6, atGap = Array(freeMost + 1).fill(0), other = Array(freeMost + 1).fill(0); for (const g of gaps) atGap[Math.min(freeMost, g.free)]++; for (const q of list) q.others.forEach((c, f) => other[Math.min(freeMost, f)] += c); const O = other.reduce((a, b) => a + b, 0) || 1;
+    const twin = (x0, y0, w0, h0, title, names, a, b, foot, aKey, bKey) => { head(ctx, pal, title, x0, y0, { max: w0 }); const base = y0 + h0 - 44, H = h0 - 86, top = Math.max(0.01, ...a, ...b), bw = w0 / names.length; names.forEach((t, k) => { const m = x0 + (k + 0.5) * bw, c = Math.min(30, bw * 0.36); box(ctx, m - c - 1, base - H * a[k] / top, c, H * a[k] / top, pal.gap, null, 0, 2); box(ctx, m + 2, base - H * b[k] / top, c - 1, H * b[k] / top, pal.bg, pal.ink, 1.4, 2); small(ctx, pal, pct(100 * a[k]), m - c / 2 - 1, base - H * a[k] / top - 8, { align: "center", color: pal.ink, max: c + 8 }); small(ctx, pal, t, m, base + 10, { align: "center" }); }); line(ctx, [[x0, base], [x0 + w0, base]], pal.muted, 1); small(ctx, pal, foot, x0 + w0 / 2, base + 25, { align: "center" }); box(ctx, x0, y0 + 11, 10, 10, pal.gap, null, 0, 2); const z = small(ctx, pal, aKey, x0 + 15, y0 + 16.5); box(ctx, x0 + z + 28, y0 + 11.5, 9, 9, pal.bg, pal.ink, 1.4, 2); small(ctx, pal, bKey, x0 + z + 42, y0 + 16.5); };
+    const one = (x0, y0, w0, h0) => twin(x0, y0, w0, h0, "Where do the gaps lie?", ["1", "2", "3", "4 or more"], got.map(c => c / G), even.map(c => c / G), "moves from the nearer end", "gaps", "if spread evenly"), two = (x0, y0, w0, h0) => twin(x0, y0, w0, h0, "How many pieces can move?", ["1", "2", "3", "4", "5", "6 or more"], atGap.slice(1).map(c => c / G), other.slice(1).map(c => c / O), "pieces that can move", "at a gap", "elsewhere on the way");
+    if (phone) { one(x, 194, w, 172); two(x, 372, w, 172); } else { one(x, 172, 316, 272); two(x + 346, 172, 326, 272); }
+  },
+  // 8. Four ways to choose
+  (ctx, pal, D) => {
+    const { P, R } = D, w = P.player, has = R.map(l => l.filter(q => q.main >= 0)), m = (l, f) => middle(l.map(f)); frameTitle(ctx, pal, "Four ways to choose from " + whole(D.list.length) + " puzzles" + soFar(D), phone ? "" : "each number: the middle one of its group");
+    const col = [[l => l.length, whole], [l => m(l, q => q.n), whole], [l => m(l, q => q.L), whole], [(l, h) => m(h, q => mainGap(q).free), whole, 1], [(l, h) => m(h, q => q.tries[w]), f1, 1], [(l, h) => m(h, q => q.else_[w]), f1], [l => m(l, q => q.sum[w]), f1]], val = R.map((l, i) => col.map(([f]) => f(l, has[i]))), top = col.map((_, k) => Math.max(...val.map(v => v[k])) || 1); top[4] = top[5] = Math.max(top[4], top[5]);
+    const subs = ["every puzzle", "the tenth with the most", "every way passes it", word_(P.free) + " pieces or more"], end = table(ctx, pal, { y: 20, head: 34, nameW: 146, rowH: phone ? 45 : 41, cols: phone ? ["puz-|zles", "posi-|tions", "short.|way", "pieces|at gap", "tries|at gap", "tries|elsew.", "moves|to gate"] : ["puzzles", "positions", "shortest|way", "pieces at|the gap", "tries at|the gap", "tries|elsewhere", "moves to|the gate"], rows: WAYS.map((name, i) => ({ name, sub: subs[i], cells: col.map(([, t, gap], k) => (R[i].length ? { t: t(val[i][k]), u: k ? val[i][k] / top[k] : val[i][k] / (D.list.length || 1), gap } : { t: "–", faint: true })) })) });
+    line(ctx, [[M_(), end], [M_() + WID(), end]], pal.line, 1); const all = D.list.map(q => q.sum[w] / q.L).sort((a, b) => a - b), lo = (all[0] || 1) * 0.95, hi = (all[all.length - 1] || 10) * 1.05, x = M_() + (phone ? 0 : 146), W = WID() - (phone ? 0 : 146), y = end + (phone ? 18 : 18), rh = phone ? 57 : 43; head(ctx, pal, phone ? "How many times the shortest way" : "Moves of " + PLAYERS[w][1] + ", as a multiple of the shortest way", M_(), y); small(ctx, pal, phone ? "blue: middle" : "blue: the middle one", M_() + WID(), y, { align: "right" });
+    let u = null; R.forEach((l, i) => { const b = y + 13 + i * rh, v = l.map(q => q.sum[w] / q.L), at = phone ? 16 : 4; T_(ctx, WAYS[i], M_(), phone ? b + 7 : b + rh / 2 + 4, { size: 12, color: pal.ink }); if (v.length) { u = spread(ctx, pal, v, x, b + at + 4, W - 48, rh - at - 12, lo, hi, { bins: phone ? 34 : 48, colour: i > 1 ? pal.bar2 : pal.bar }); T_(ctx, "× " + f1(middle(v)), x + W, b + rh / 2 + 6, { size: 12.5, bold: true, align: "right", color: pal.accent }); } else small(ctx, pal, "none in the stock", x, b + rh / 2 + 4); });
+    if (u) { const b = y + 13 + 4 * rh + 5; let last = -99; for (const t of [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000]) { const z = wide(ctx, "× " + t, 11.5) / 2; if (t >= lo && t <= hi && u(t) - z > last + 6) { small(ctx, pal, "× " + t, u(t), b, { align: "center" }); last = u(t) + z; } } }
+  },
+  // 9. Play one of each
+  (ctx, pal, D) => {
+    const { G, A, P } = D, seen = new Set(G.list.map(q => q.i)), next = new Map(G.go.map(m => [m.i, m.k])), gap = new Set(A.gaps.map(g => g.i)); frameTitle(ctx, pal, "One puzzle for each way of choosing", phone ? "" : "tap one to play it");
+    const o = { letters: true, hand: P.hand - 1, go: G.over || G.full ? [] : G.go }, small_ = (k, x, y, s, side) => { const f = D.four[k], on = k === P.way; if (on) box(ctx, x - 4, y - 4, side ? side + 8 : s + 8, s + (side ? 8 : 8), pal.quiet, pal.accent, 2, 6); if (f) pasture(ctx, pal, x, y, s, f.A.B, f.A.at[0]); if (side) { const z = para(ctx, pal, WAYS[k], x + s + 9, y + s / 2 - 14, side - s - 10, { size: 12, bold: true, color: pal.ink, step: 15 }); if (f) small(ctx, pal, some(f.q.L, "move"), x + s + 9, z + 2); } hits.push({ x: x - 4, y: y - 4, w: (side || s) + 8, h: s + 8, go: () => setWay(k) }); };
+    const draw_ = (x, y, w, h) => mapOf(ctx, pal, A, x, y, w, h, { join: (i, j) => (seen.has(i) || seen.has(j) || G.over ? pal.edge : pal.line), look: (i, r) => (seen.has(i) || G.over ? (gap.has(i) ? ["gap", r * 1.2, pal.gap, pal.bg, 1] : ["dot", r * (seen.has(i) ? 1.1 : 0.85), seen.has(i) ? pal.point : pal.pale]) : ["dot", r * 0.55, pal.pale]), trail: G.list.map(q => q.i), top: (at, r) => here(ctx, pal, ...at(G.i), r), tap: i => (next.has(i) && !G.full ? () => makeMove(next.get(i)) : null) }), keys = [KEY.here(pal), KEY.trail(pal), KEY.start(pal), KEY.gate(pal), KEY.gap(pal)];
+    if (phone) { for (let k = 0; k < 4; k++) { const s = 72, x = 14 + k * 90.7; small_(k, x, 28, s); WAYS[k].replace("Gap with a choice", "Gap, choice").split(" ").reduce((l, t) => { if (l.length && (l[l.length - 1] + " " + t).length < 9) l[l.length - 1] += " " + t; else l.push(t); return l; }, []).slice(0, 2).forEach((t, q) => small(ctx, pal, t, x + s / 2, 114 + q * 14, { align: "center", bold: k === P.way, color: k === P.way ? pal.ink : pal.muted })); } pasture(ctx, pal, 10, 142, 206, A.B, G.at, o); facts(ctx, pal, playSay(D), 228, 156, 136, 40); draw_(4, 352, 364, 156); keyRow(ctx, pal, keys, 10, 520, 352); return; }
+    for (let k = 0; k < 4; k++) small_(k, 18, 34 + k * 101, 86, 190); pasture(ctx, pal, 222, 28, 262, A.B, G.at, o); facts(ctx, pal, playSay(D), 226, 312, 256, 28); para(ctx, pal, G.over ? "Now the map shows everything, with the gaps." : "The gaps are shown when you come to them.", 226, 402, 256, { size: 12 }); draw_(490, 22, 206, 330); keyRow(ctx, pal, keys, 496, 370, 194);
+  },
+  // 10. The verdict
+  (ctx, pal, D) => {
+    const { R, P } = D, w = P.player, names = ["Gap at the ends", "Gap away from them, under " + word_(P.free) + " pieces", "Gap away from them, " + word_(P.free) + " or more"]; frameTitle(ctx, pal, "Is it really harder at the gap?", phone ? "blue: the middle one" : whole(D.S.played) + " puzzles" + soFar(D) + "; the blue mark is the middle one");
+    const panel = (x, y, wd, rh, title, what) => { const bot = y + 14 + 3 * rh; head(ctx, pal, title, x, y, { max: wd }); const X = x, W = wd - 84, lo = what === "whole" ? 1 / 16 : 1 / 8, hi = what === "whole" ? 16 : 8; let u = null; R.forEach((g, i) => { const l = g[w][what], b = y + 12 + i * rh; small(ctx, pal, names[i], X, b + 8, { color: pal.ink }); if (!l.length) { small(ctx, pal, "none", X, b + rh - 16); return; } u = spread(ctx, pal, l, X, b + 21, W, rh - 27, lo, hi, { bins: phone ? 30 : 32, colour: i === 2 ? pal.bar2 : pal.bar }); T_(ctx, "× " + f2(middle(l)), x + wd, b + rh / 2 + 4, { size: 13, bold: true, align: "right", color: pal.accent }); small(ctx, pal, over1(l) + "/" + l.length + " more", x + wd, b + rh / 2 + 19, { align: "right" }); });
+      u = v => X + clamp((Math.log(v) - Math.log(lo)) / (Math.log(hi) - Math.log(lo)), 0, 1) * W; for (let i = 0; i < 3; i++) line(ctx, [[u(1), y + 12 + i * rh + 17], [u(1), y + 12 + i * rh + rh - 6]], pal.ink, 1.2, [3, 3]); for (const [v, t] of what === "whole" ? [[1 / 8, "× ⅛"], [1, "the same"], [8, "× 8"]] : [[0.25, "× ¼"], [1, "the same"], [4, "× 4"]]) small(ctx, pal, t, u(v), bot + 6, { align: "center" }); return bot + 14; };
+    const sum = (x, y, wd, rh) => { const nw = phone ? 104 : 190, c = (wd - nw) / 3; head(ctx, pal, "All three players", x, y); small(ctx, pal, phone ? word_(P.free) + " or more pieces at the gap" : "puzzles in which " + word_(P.free) + " or more pieces can move at the gap", phone ? x + wd : x + wide(ctx, "All three players", 12.5, true) + 12, y, { align: phone ? "right" : "left" }); PLAYERS.forEach((p, k) => { const m = x + nw + (k + 0.5) * c; small(ctx, pal, phone && k === MEMORY ? "Memory" : p[0], m, y + 18, { align: "center", bold: k === w, color: k === w ? pal.ink : pal.muted, max: c - 4 }); [["whole", y + 18 + rh], ["gap", y + 18 + 2 * rh]].forEach(([q, b]) => T_(ctx, "× " + f2(tellSay(R, 2, k, q)), m, b, { size: 12.5, bold: true, align: "center", color: k === w ? pal.accent : pal.ink })); }); T_(ctx, phone ? "Whole puzzle" : "Whole puzzle, against twins", x, y + 18 + rh, { size: 12, color: pal.ink }); T_(ctx, phone ? "At the gap" : "At the gap, against elsewhere", x, y + 18 + 2 * rh, { size: 12, color: pal.ink }); };
+    if (phone) { let y = panel(10, 34, 352, 58, "The whole puzzle: moves, against twins", "whole"); y = panel(10, y + 14, 352, 58, "At the gap: tries, against elsewhere", "gap"); line(ctx, [[10, y + 4], [362, y + 4]], pal.line, 1); sum(10, y + 18, 352, 16); return; }
+    const y = panel(14, 36, 322, 88, "The whole puzzle: moves, against its twins", "whole"); panel(364, 36, 322, 88, "At the main gap: tries, against elsewhere", "gap"); line(ctx, [[14, y + 6], [686, y + 6]], pal.line, 1); sum(14, y + 24, 672, 19);
+  },
+];
+const B_ = D => D.A.B;
+function draw(cv, P) {
+  const t0 = performance.now(); clock.missing = 0; const D = measure(P), pal = palette(); D.missing = clock.missing; phone = !!P.narrow; const [w, h] = phone ? PHONE : WIDE; sharp = Math.min(3, Math.max(1, Math.round(window.devicePixelRatio || 1))); if (cv.width !== w * sharp || cv.height !== h * sharp) { cv.width = w * sharp; cv.height = h * sharp; }
+  const ctx = cv.getContext("2d"); ctx.setTransform(sharp, 0, 0, sharp, 0, 0); ctx.lineJoin = ctx.lineCap = "round"; hits = []; if (labels) labels.length = 0; ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, w, h); SCENE_PIC[P.step](ctx, pal, D, w, h); return { D, ms: performance.now() - t0 };
+}
+
+// ---------------------------------------------------------------------------
+// Beside the picture: the legend, and the inside of each step
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag_, text, cls) { const e = document.createElement(tag_); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+const placeName = a => "row " + (Math.floor(a / SIDE) + 1) + ", column " + (a % SIDE + 1);
+function renderSide(D) {
+  const box_ = $("side"), { s, P } = D, pal = palette(), p = x => box_.append(el("p", x)); box_.textContent = ""; box_.append(el("h3", "Legend"));
+  const lg = el("ul", null, "legend"), keep__ = labels, was = phone; labels = null; phone = false;
+  const item = (draw_, text) => { const li = el("li", null, "long-item"), c = el("canvas"); c.width = c.height = 48; c.style.width = c.style.height = "24px"; c.style.flex = "none"; const ctx = c.getContext("2d"); ctx.scale(2, 2); draw_(ctx, 12, 12); li.append(c, el("span", text)); lg.append(li); };
+  const pic = (k, text) => item(c => icon(c, pal, k, 0, 0, 24), text), board = s <= Q.CHOICE || s === Q.PLAY, map = s >= Q.MAP && s <= Q.CUTS || s === Q.PLAY;
+  if (board) { pic(0, "the ewe: she has to get to the gate"); pic(1, "a bale, a round bale, a hurdle or a trough: they all slide"); pic(5, "a bush: it stays"); item((c, x, y) => { box(c, 2, 5, 20, 14, pal.clover + "2e", pal.clover, 1.5, 3, [3, 2]); clover(c, pal, x, y, 4); }, "where the ewe has to stand"); }
+  if (map) { item((c, x, y) => startMark(c, pal, x, y, 4), "the start"); item((c, x, y) => gateMark(c, pal, x, y, 4), "a position with the ewe at the gate: the puzzle is over"); item((c, x, y) => { disc(c, x, y, 4, pal.point); disc(c, x, y, 8, null, pal.ink, 2); }, s === Q.MAP || s === Q.PLAY ? "where you are" : "the position shown in the pasture"); }
+  if (s === Q.PLAYER) item((c, x, y) => { disc(c, x - 6, y, 3, pal.point); disc(c, x + 4, y, 7, pal.point); }, "the area of a circle: how many moves this player makes from there");
+  if (s === Q.TAKE) { item((c, x, y) => disc(c, x, y, 5.5, pal.startPart), "the part with the start"); item((c, x, y) => box(c, x - 5, y - 5, 10, 10, pal.gatePart), "a part with the gate"); item((c, x, y) => mark(c, "corner", x, y, 6, pal.corner), "a part that is cut off"); }
+  if (s === Q.CUTS || s === Q.CHOICE || s === Q.PLAY) item((c, x, y) => mark(c, "gap", x, y, 6, pal.gap, pal.bg, 1), "a gap");
+  if (s === Q.CUTS) item((c, x, y) => mark(c, "ring", x, y, 5.5, pal.bg, pal.cut, 2.6), "a cut point that only cuts off a corner");
+  if (s === Q.CHOICE) { item((c, x, y) => { line(c, [[2, y], [16, y]], pal.gap, 2.4); disc(c, 17, y, 4.5, pal.gap, pal.bg, 1); }, "a move that leads on to the gate’s side"); item((c, x, y) => { line(c, [[2, y], [16, y]], pal.ink, 2.4); disc(c, 17, y, 3.2, pal.bg, pal.ink, 2); }, "a move that doesn’t"); }
+  if (s >= Q.WAYS && s !== Q.PLAY) item((c, x, y) => { [4, 9, 14, 8, 4].forEach((h, i) => box(c, 1 + i * 4.5, 20 - h, 3.6, h, pal.bar)); line(c, [[x, 3], [x, 20]], pal.accent, 2.4); }, "how a group is spread, and its middle one");
+  if (s === Q.MANY) { item((c, x, y) => box(c, 5, 5, 14, 14, pal.gap, null, 0, 2), "the gaps of all puzzles"); item((c, x, y) => box(c, 5, 5, 14, 14, pal.bg, pal.ink, 1.6, 2), "to compare with"); }
+  box_.append(lg); labels = keep__; phone = was; box_.append(el("h3", "Words"));
+  p("Position: how everything stands in the pasture. Move: one piece slides in one direction, as far as you like.");
+  if (s >= Q.TAKE) p("Cut point: a position without which the map falls apart. The start doesn’t count as one.");
+  if (s >= Q.CUTS) p("Gap: a cut point that every way from the start to the gate passes. At the ends: one move from the start or from the gate. Away from the ends: two or more from both.");
+  if (s >= Q.CHOICE) p("On the way: a position on one of the shortest ways, without the start and the gate.");
+  if (s >= Q.CHOICE && s !== Q.MANY) p("Tries at a position: how often a player who has come there moves from it before the gate. One try means: through at once.");
+  if (s >= Q.MANY) p("Main gap of a puzzle: the one away from the ends at which the most pieces can move. If all are at the ends, the one of them with the most.");
+  if (s === Q.PLAYER || s >= Q.CHOICE && s !== Q.MANY && s !== Q.PLAY) PLAYERS.forEach((q, k) => p(q[0] + ": " + DEFINE[k]));
+  if (s === Q.TELL) p("Twins of a puzzle: up to five puzzles of the same stock without a gap, with an equally long shortest way and the closest number of positions. We compare with the middle one of them.");
+  if (!P.inside) return; box_.append(el("h3", "The inside"));
+  const scroll = (rows_, name) => { const all_ = el("div", null, "long"); all_.tabIndex = 0; all_.setAttribute("role", "region"); all_.setAttribute("aria-label", name); rows_.forEach(t => all_.append(el("p", t))); box_.append(all_); };
+  const A = D.A;
+  if (A) {
+    p("The pieces at the start, by their upper left corner:"); scroll(A.B.pieces.map((q, i) => nameOf(A.B, i) + ", " + q.w + " × " + q.h + ": " + placeName(q.at)), "Pieces");
+    p("All " + A.n + " positions, in the order in which the search found them:"); scroll(A.at.map((_, i) => i + 1 + ". " + (A.over[i] ? "At the gate, " + count_(A.dist[i], "move") + " from the start" : count_(A.dist[i], "move") + " from the start, " + A.left[i] + " to the gate, " + count_(piecesFree(A, i), "piece") + " and " + count_(A.out[i].length, "move") + (A.gaps.some(g => g.i === i) ? ", a gap" : A.cut[i] ? ", a cut point" : "") + (D.V && !A.over[i] ? ", " + PLAYERS[P.player][0].toLowerCase() + " " + f2(D.V[P.player].stay[i]) + " moves" : ""))), "Positions"); return;
+  }
+  const list = D.list || D.S.list; p("The first 60 puzzles of the stock:"); scroll(list.slice(0, 60).map((q, i) => i + 1 + ". " + q.n + " positions, shortest way " + q.L + ", " + count_(q.cuts, "cut point") + (q.gaps.length ? ", gaps after " + q.gaps.map(g => g.d + " (" + g.free + ")").join(", ") + " moves (pieces that can move)" : ", no gap") + (q.sum ? "; moves to the gate " + q.sum.map(f1).join(", ") : "")), "Stock");
+}
+
+// ---------------------------------------------------------------------------
+// UI and URL state (the seed and settings live in the address, so links reproduce pictures)
+// ---------------------------------------------------------------------------
+const RANGE = { spot: [0, 150, 1], cut: [0, 60, 1], gap: [0, 12, 1], least: [LEAST_WAY, 10, 1], free: [2, 4, 1], hand: [0, MOST_PIECES, 1] };
+const MENUS = { player: [0, 2, 1], way: [0, 3, 1] };
+const TICKBOX = ["inside"];
+const SHOWN = { pick: [Q.SLIDE, Q.MAP, Q.PLAY], best: [Q.SLIDE, Q.MAP, Q.PLAY], player: [Q.PLAYER, Q.WAYS, Q.TELL], spot: [Q.PLAYER, Q.TAKE], cut: [Q.CUTS], gap: [Q.CHOICE], least: [Q.MANY], free: [Q.MANY, Q.WAYS, Q.TELL], way: [Q.PLAY] };
+const PLAYED = [Q.SLIDE, Q.MAP, Q.PLAY];
+const KEYS = [["pick", "best"], ["pick", "best"], ["player", "spot"], ["spot"], ["cut"], ["gap"], ["free", "least"], ["player", "free"], ["way", "pick"], ["player", "free"]];      // the controls that matter most at each step (at most two)
+const GALLERY = ["Beech Bank", "Cuckoo Mead", "Fox Corner", "Hazel Dip", "Lark Hill", "Mill Close", "Otter Lea", "Rook Down"];
+const DEFAULTS = { seed: "Willow Meadow", step: 0, player: 0, spot: 0, cut: 0, gap: 0, least: LEAST_WAY, free: 3, way: 3, hand: 0, path: "", inside: false };
+const state = { ...DEFAULTS, lo: 0, hi: N_STEPS - 1, embed: false, more: false, theme: "", narrow: false };      // step counts from 0 here, and from 1 in the address
+const SEEN = [
+  "A fenced pasture of five by five places with a ewe, bales, hurdles, troughs and bushes, seen from above, a gate with clover, and small pictures of the positions so far",
+  "The pasture, and beside it the map of all its positions: points joined by lines, with your way on it",
+  "The map with a circle at each position, as large as the number of moves the player makes there, bars for three players, and bars for the distance to the gate",
+  "The map without one position, its parts drawn in different shapes, and the pasture in the position that was taken away",
+  "The map with all cut points marked, and a strip of meadows with a hedge at each gap",
+  "The pasture at a gap with an arrow for every move, a chart of how many pieces can move along the way, and a list of the moves",
+  "Bars that show how many puzzles of the stock have a cut point, a gap and a choice at the gap, and two bar charts on where the gaps lie and how many pieces can move there",
+  "A table with four ways to choose puzzles, and below it how many moves the player needs in each group",
+  "Four small pastures, one for each way of choosing; the chosen one large, with the part of its map that you have seen",
+  "Two panels with three groups of puzzles each: moves in the whole puzzle against similar puzzles, and tries at the gap against elsewhere on the way",
+];
+const snap = (v, [lo, hi, st]) => clamp(lo + Math.round((v - lo) / st) * st, lo, hi);
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const whole_ = (text, lo, hi) => { const n = parseFloat(text); return Number.isFinite(n) ? Math.round(clamp(n, lo, hi)) : null; };
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = N_STEPS - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, N_STEPS), b = clamp(parseInt(m[2], 10), 1, N_STEPS);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp((whole_(q.get("step"), 1, N_STEPS) || 1) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  for (const [k, r] of [...Object.entries(RANGE), ...Object.entries(MENUS)]) { const v = whole_(q.get(k), r[0], r[1]); state[k] = v == null ? DEFAULTS[k] : snap(v, r); }
+  for (const k of TICKBOX) state[k] = q.get(k) === "1";
+  state.path = PLAYED.includes(state.step) ? (q.get("path") || "").replace(/[^0-9a-zA-Z]/g, "").slice(0, MOST_MOVES) : ""; if (!PLAYED.includes(state.step)) state.hand = 0;      // the moves made in the pasture
+}
+// Only what differs from the defaults goes into the address, after the seed and the step.
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1 });
+  for (const k of [...Object.keys(RANGE), ...Object.keys(MENUS)]) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]);
+  for (const k of TICKBOX) if (state[k]) q.set(k, 1);
+  if (state.path) q.set("path", state.path);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function goTo(i) {                     // steps 1 and 2 share one play; everywhere else it starts anew
+  const to = clamp(i, state.lo, state.hi); if (to === state.step) return; if (!(state.step <= Q.MAP && to <= Q.MAP)) state.path = ""; state.hand = 0; state.step = to; update();
+}
+let playNow = null;                    // the visitor's play in the picture
+function makeMove(k) { if (!playNow || playNow.over || playNow.full || !playNow.go[k]) return; state.path = state.path.slice(0, playNow.made) + LETTERS[k]; state.hand = 0; update(); }
+function pickUp(h) { state.hand = h; update(); }
+function setWay(k) { state.way = k; state.path = ""; state.hand = 0; update(); }
+function set(k, v) { state[k] = snap(v, RANGE[k] || MENUS[k]); if (k === "way") { state.path = ""; state.hand = 0; } update(); }
+function buildControls() {
+  STEPS.forEach(([short_], i) => { const b = el("button", (i + 1) + ". " + short_); b.type = "button"; b.dataset.step = i; b.addEventListener("click", () => goTo(i)); $("steps").appendChild(b); });
+  const menu = (id, names) => names.forEach((n, k) => { const o = el("option", n); o.value = k; $(id).append(o); });
+  menu("player", PLAYERS.map(q => q[0])); menu("way", WAYS);
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const LAY = { order: [], placed: -1 };
+const holder = id => $(id).closest("label, .ctl");
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag_, cls, html) => { const e = document.createElement(tag_); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key_ = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more_ = mk_("div", "cmore");
+  key_.id = "ckey"; cap_.id = "ccap"; more_.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), first = credit.querySelector("a:not(#openFull)"), open = $("openFull"); credit.textContent = "";
+  credit.append(el("span", "After ", "aft"), first, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more_.append(left, right);
+  stage.after(nav, cap_, key_, foot, more_);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key_; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncCaption(D) {
+  if (!state.embed) return;
+  const cap_ = $("ccap"), t = titleOf(D);
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + t + (/[?.]$/.test(t) ? "" : ".")), " " + captionOf(D));
+}
+function syncLayout() {
+  if (!state.embed) return;
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(holder);
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+
+let galleryTimer = 0, waitTimer = 0, spent = 0, renderCount = 0, galleryFor = "";
+const FIRST = 110, SLICE = 60;         // milliseconds: how long the first picture may count, and each later one
+function drawGallery() {               // eight names, each with its pasture and its map
+  const box_ = $("gallery"), id = [themeName(), sharp].join(); if (id === galleryFor) return;
+  galleryFor = id; box_.textContent = ""; const pal = palette();
+  GALLERY.forEach(name => {
+    const { A } = keep("main|" + name, () => mainPuzzle(name)), b = el("button"), cv = el("canvas");
+    b.type = "button"; cv.width = 480; cv.height = 212; b.setAttribute("aria-label", "Go to " + name); b.append(cv, el("span", name + ": " + A.n + " positions, " + A.L + " moves, " + some(A.gaps.length, "gap"))); box_.appendChild(b);
+    const c = cv.getContext("2d"), was = phone, l = labels, h = hits; labels = null; phone = false; hits = []; c.scale(2, 2); box(c, 0, 0, 240, 106, pal.bg); pasture(c, pal, 4, 6, 94, A.B, A.at[0]);
+    mapOf(c, pal, A, 100, 2, 138, 102, { join: () => pal.line, look: (i, r) => [A.gaps.some(g => g.i === i) ? "gap" : "dot", A.gaps.some(g => g.i === i) ? r * 1.3 : r * 0.85, A.gaps.some(g => g.i === i) ? pal.gap : pal.point] }); phone = was; labels = l; hits = h;
+    b.addEventListener("click", () => { state.seed = name; state.path = ""; state.hand = state.spot = state.cut = state.gap = 0; if (state.step > Q.CUTS && Q.CUTS >= state.lo && Q.CUTS <= state.hi) state.step = Q.CUTS; update(); window.scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" }); });
+  });
+}
+const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+function update(slice) {
+  clearTimeout(waitTimer);
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const s = state.step;
+  for (const k of Object.keys(SHOWN)) holder(k).hidden = !SHOWN[k].includes(s);
+  for (const k of TICKBOX) $(k).checked = state[k];
+  for (const k of Object.keys(MENUS)) $(k).value = state[k];
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  syncLayout();
+  if (slice !== true) writeHash();      // a later slice changes nothing, and must not overwrite an address that has just been set
+  clock.until = performance.now() + (slice === true ? SLICE : FIRST);
+  const { D, ms } = draw(view, state), title_ = titleOf(D); clock.until = Infinity; spent = slice === true ? spent + ms : ms;      // all slices of one picture together
+  const slide = (k, value, top, text) => { $(k).min = k in { least: 1, free: 1 } ? RANGE[k][0] : 1; $(k).max = top; $(k).value = value; $(k + "Out").textContent = text; $(k).setAttribute("aria-valuetext", text); };
+  if (D.line) slide("spot", D.k, D.line.length, D.k + " of " + D.line.length); if (s === Q.CUTS) slide("cut", D.k, D.A.cuts.length, D.k + " of " + D.A.cuts.length); if (s === Q.CHOICE) { slide("gap", D.k, D.A.gaps.length, D.k + " of " + D.A.gaps.length); $("gap").disabled = D.A.gaps.length < 2; }
+  slide("least", state.least, RANGE.least[1], state.least + (state.least === 1 ? " move" : " moves")); slide("free", state.free, RANGE.free[1], state.free + " pieces");
+  playNow = PLAYED.includes(s) ? D.G : null;
+  if (playNow) { const pick = $("pick"), was = pick.value, go = playNow.over || playNow.full ? [] : [...playNow.go].sort((a, b) => a.who - b.who || a.k - b.k); pick.textContent = ""; go.forEach(m => { const o = el("option", moveName(D.A.B, m)); o.value = m.k; pick.append(o); }); if (!go.length) pick.append(el("option", playNow.over ? "At the gate" : "Long enough")); else { const mine = go.find(m => m.who === state.hand - 1); pick.value = mine ? mine.k : go[0].k; if (!mine && go.some(m => String(m.k) === was)) pick.value = was; } pick.disabled = $("moveIt").disabled = $("best").disabled = !go.length; $("back").disabled = $("anew").disabled = !playNow.made; }
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + N_STEPS + ": " + title_; $("stepText").textContent = STEPS[s][2](D).trim(); renderSide(D); syncCaption(D);
+  $("summary").textContent = "worked out in " + (spent < 10 ? spent.toFixed(1) : Math.round(spent)) + " ms";
+  $("budgetLine").textContent = "“" + state.seed + "” · " + (s <= Q.CHOICE ? "puzzle number " + D.no + " of this stock, " + D.A.n + " positions" : s === Q.PLAY ? D.A.n + " positions" : whole(s === Q.MANY ? D.S.list.length : D.S.played) + " puzzles from " + whole(D.S.tried) + " random pastures");
+  view.setAttribute("aria-label", SEEN[s] + ". Step " + (s + 1) + ": " + title_ + (/[?.]$/.test(title_) ? " " : ". ") + captionOf(D));
+  renderCount++; if (window.pggDemo || !D.missing) window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: renderCount, ms: spent, missing: D.missing };
+  clearTimeout(galleryTimer); if (D.missing) { waitTimer = setTimeout(() => update(true), 0); return; }      // a long count goes on in slices; the test hook waits for the first full picture
+  if (!state.embed) galleryTimer = setTimeout(drawGallery, 250);
+}
+
+function bind() {
+  const go = d => goTo(state.step + d);
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  const setSeed = text => { if (text !== state.seed) { state.path = ""; state.hand = state.spot = state.cut = state.gap = 0; } state.seed = text; update(); };
+  $("reroll").addEventListener("click", () => {
+    // A new seed name. Only this choice isn't seeded.
+    const words = ["Alder", "Badger", "Barley", "Birch", "Bramble", "Clover", "Cowslip", "Curlew", "Daisy", "Elder", "Fern", "Finch", "Hawthorn", "Heather", "Linnet", "Marsh", "Meadow", "Poppy", "Sorrel", "Thistle"];
+    const r = crypto.getRandomValues(new Uint32Array(2));
+    setSeed(words[r[0] % words.length] + " Field " + (r[1] % 1000));
+  });
+  $("seed").addEventListener("change", e => { setSeed(e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  for (const k of ["spot", "cut", "gap", "least", "free"]) $(k).addEventListener("input", e => set(k, parseInt(e.target.value, 10) || 0));
+  for (const k of TICKBOX) $(k).addEventListener("change", e => { state[k] = e.target.checked; update(); });
+  for (const k of Object.keys(MENUS)) $(k).addEventListener("change", e => set(k, parseInt(e.target.value, 10) || 0));
+  $("moveIt").addEventListener("click", () => makeMove(parseInt($("pick").value, 10)));
+  $("best").addEventListener("click", () => { const m = playNow && playNow.go.find(q => playNow.A.left[q.i] < playNow.A.left[playNow.i]); if (m) makeMove(m.k); });
+  $("back").addEventListener("click", () => { state.path = state.path.slice(0, Math.max(0, playNow.made - 1)); state.hand = 0; update(); });
+  $("anew").addEventListener("click", () => { state.path = ""; state.hand = 0; update(); });
+  const under = e => {
+    const r = view.getBoundingClientRect(), w = state.narrow ? PHONE : WIDE, x = (e.clientX - r.left) * w[0] / r.width, y = (e.clientY - r.top) * w[1] / r.height; let best = null, near = 15;
+    for (const q of hits) if (q.cx != null) { const d = Math.hypot(x - q.cx, y - q.cy); if (d < near) { near = d; best = q; } }      // the points of the map lie close together: the nearest one counts
+    return best || hits.find(q => q.cx == null && x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h);
+  };
+  view.addEventListener("click", e => { const h = under(e); if (h) h.go(); });
+  view.addEventListener("mousemove", e => { view.style.cursor = under(e) ? "pointer" : ""; });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest && e.target.closest("input, textarea, select") || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", () => update());
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last_ = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last_) { last_ = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+
+buildControls();
+readHash();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
