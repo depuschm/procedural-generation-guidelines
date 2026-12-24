@@ -87,6 +87,14 @@ A seed only means something together with the program that reads it. Anno player
 
 Games that are already running keep their map. When a crop of Latium had turned up on an island in Albion, the repair reached only new games: "Fertilities cannot be changed in existing saves" ([Patch 2.0, August 2026](https://www.anno-union.com/updates/anno-117-pax-romana-patch-2-0/)). Bigger additions are possible at the rim. New World Rising and Prophecies of Ash both widened a region towards the north and put new islands there, also in running games ([New World Expansion, November 2022](https://www.anno-union.com/devblog-new-world-expansion-and-new-islands/), [The volcano island, April 2026](https://www.anno-union.com/devblog-travelling-to-the-volcano-island/)). In July 2026 the large island Cinis got more building land, also in running games. The note blames "earthquakes". New slots for mines and rivers and new coast were left out, to keep old saves working ([Patch 1.6.1, July 2026](https://www.anno-union.com/updates/anno-117-pax-romana-patch-1-6-1/)).
 
+Must a repair cost all seeds? Nobody has told how the Anno games deal their islands. The demo uses a weekly market of its own, laid out by a number, in which about one market in eleven has no bread. A repair that puts the bread down first changes all 1,000 old markets. One that looks at the finished market, and only then changes something, leaves about 900 as they were.
+
+<div class="demo" data-demo="the-good-seed-is-gone" data-step="4" data-steps="2-6" markdown>
+
+[Interactive demo: The good seed is gone, steps 2 to 6](../../demos/the-good-seed-is-gone.html#step=4&steps=2-6)
+
+</div>
+
 The hunt for seeds has tools of its own. The menu of Anno 117 had its faults here: in one window the button for a random seed was missing, and for some time the seed couldn't be typed in. Both were repaired ([Patch 2.0, August 2026](https://www.anno-union.com/updates/anno-117-pax-romana-patch-2-0/), [Patch 2.1, September 2026](https://www.anno-union.com/updates/anno-117-pax-romana-patch-2-1/)). In October 2026 the studio itself pointed to a program by two players, Taludas and Drullo321, which searches seeds for a wanted set of islands and crops ([Union Update, October 2026](https://www.anno-union.com/union-update-aegyptus-is-calling-community-spotlight/)). How that program works isn't told here, since such tools may rest on the game's files.
 
 ### Where the studio gave up chance

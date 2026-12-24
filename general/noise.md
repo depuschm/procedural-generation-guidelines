@@ -179,6 +179,7 @@ Noise doesn't have to be a height. In a flow field, a grid of angles laid over a
 | [Material Maker](../examples/material-maker/README.md) | Value noise with a grid that wraps at the edge of the texture, and a warp that uses the slope of the noise to move the place where bricks are read (Developer: source code, 1.8, December 2026) | [perlin.mmg](https://github.com/RodZill4/material-maker/blob/8ab66fa760e241a125cfcacf54a204778d349f51/addons/material_maker/nodes/perlin.mmg) |
 | [Hedgewars](../examples/hedgewars/README.md) | The Perlin maps add a bonus towards the bottom, compare with a limit, and for tunnels keep only land that touches the bottom row (Developer: source code) | [uLandGenPerlin.pas](https://github.com/hedgewars/hw/blob/078e15ae38d3c05438205c19cd56102ede5a0856/hedgewars/uLandGenPerlin.pas) |
 | [Kerbal Space Program](../examples/kerbal-space-program/README.md) | Simplex noise in a chain with a lower limit, ridges and colour by height, asked for a direction from the planet's centre (Developer, 2013) | [Falanghe and Geelan, 2013](https://www.youtube.com/watch?v=mXTxQko-JH0) |
+| [Rescue on Fractalus!](../examples/rescue-on-fractalus/README.md) | Mountains from a fractal rule that fills in detail between given points, by one of the authors of the paper of 1982 on such methods (Developer, reported by Antic) | [Antic, August 1984](https://www.atarimagazines.com/v3n4/lucasfilm.html) |
 
 ## Tutorials and further reading
 
