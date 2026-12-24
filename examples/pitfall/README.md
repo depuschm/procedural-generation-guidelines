@@ -54,6 +54,14 @@ Three facts hold for every counter of this kind.
 - **Not every rule runs through all of them.** Of the 256 rules for eight places that Daly tried by program, 16 do ([Daly, 2026](https://devnonsense.com/posts/pitfall-lfsr-math/)).
 - **Each one that does can also run backwards.** The new place still holds a trace of the one that fell out, so that one can be worked out again ([Daly, 2026](https://devnonsense.com/posts/pitfall-lfsr-math/)).
 
+The demo builds such a counter with five lamps. A hedgehog walks along a canal of 31 locks, in both directions. The canal and its rule are the demo's own, not the game's.
+
+<div class="demo" data-demo="a-canal-walked-both-ways" data-step="2" data-steps="1-5" markdown>
+
+[Interactive demo: A canal that can be walked both ways, steps 1 to 5](../../demos/a-canal-walked-both-ways.html#step=2&steps=1-5)
+
+</div>
+
 ### Pitfall!: from one number to a jungle
 
 The steps describe the cartridge of 1982. No article says which of its versions was studied.
@@ -111,18 +119,26 @@ Every number from 1 to 255 comes exactly once. So the counter works like a shuff
 | --- | --- | --- | --- |
 | Each kind of middle | 32 times, and the single hole 31 times. Three of the eight bits are set, and the other five can be anything, which makes 32 numbers. The missing zero would have been a single hole | Our count from the published rule | [Evoniuk](https://evoniuk.github.io/posts/pitfall.html) |
 | Treasures | 32, eight of each kind. Activision gives the same number for all of them together | Our count, Official data | [Evoniuk](https://evoniuk.github.io/posts/pitfall.html), [Activision, 2019](https://blog.activision.com/activision/2019-04/RetroVision-Feature-Part-1-Happy-37th-Birthday-Pitfall-Harry) |
-| From one treasure to the next | 2 to 23 screens | Our count | [Evoniuk](https://evoniuk.github.io/posts/pitfall.html) |
+| From one treasure to the next | 2 to 23 screens. That is more even than chance: in shuffled rows of 255 the longest way is 31 on average | Our count | [Evoniuk](https://evoniuk.github.io/posts/pitfall.html) |
 | Crocodiles | 32 screens, half of them with a vine | Our count | [Evoniuk](https://evoniuk.github.io/posts/pitfall.html) |
 | Screens that hold the same things | Each pair of middle and object comes four times, and one pair three times. Only the trees and the side of the wall differ. "Many rooms located in different parts of the game" hold "the exact same objects and hazards", the makers of the learning program found | Our count, Observed (2019) | [Evoniuk](https://evoniuk.github.io/posts/pitfall.html), [Go-Explore, appendix A.12](https://arxiv.org/abs/1901.10995) |
 
 The row has a hidden order, too. The bits move by one place with each step. After three steps, the three bits that chose the object choose the middle. So the object on a screen tells what pit comes three screens to the right. Three logs that lie still always mean a treasure there: 24 of the 32 treasures are announced like this, and 4 more by a silver bar, though only every second silver bar does that. For the last 4 the sign stays hidden, because on a crocodile screen no object is shown (our count from [Evoniuk](https://evoniuk.github.io/posts/pitfall.html)). The trees give something away as well. One of their two bits also says on which side the wall in the tunnel stands. So two of the four patterns go with a wall on the left, and two with one on the right. No source says that Crane planned any of this or that players used it.
+
+In the demo the thing on the path gives away the gate two locks further on. Reading other lamps for each choice doesn't cure it. The signs only move. What helps is to mix the number once more before it is read, and that keeps the full round and the way back.
+
+<div class="demo" data-demo="a-canal-walked-both-ways" data-step="7" data-steps="6-8" markdown>
+
+[Interactive demo: A canal that can be walked both ways, steps 6 to 8](../../demos/a-canal-walked-both-ways.html#step=7&steps=6-8)
+
+</div>
 
 ### What the counter couldn't do
 
 - **Change one screen.** The number decides everything, so Crane could only pick the start and the way the bits are read, and another way of reading changes many screens at once (our reading of [Crane, GDC 2011](https://www.youtube.com/watch?v=MBT1OK6VAIU)).
 - **Favour anything.** Each kind of middle comes 32 times, wanted or not (our count from [Evoniuk](https://evoniuk.github.io/posts/pitfall.html)). River Raid has limits beside its numbers for this ([Shaw, 2011](https://www.vintagecomputing.com/index.php/archives/800)).
 - **Make 255 different places.** The numbers differ, but the same things come back up to four times ([Go-Explore, appendix A.12](https://arxiv.org/abs/1901.10995)).
-- **Go straight to a far screen.** The rule knows only the next one and the one before. Even the tunnel takes its three steps one after another ([Crane, GDC 2011](https://www.youtube.com/watch?v=MBT1OK6VAIU)).
+- **Go straight to a far screen.** The rule knows only the next one and the one before. Even the tunnel takes its three steps one after another ([Crane, GDC 2011](https://www.youtube.com/watch?v=MBT1OK6VAIU)). Somebody who used only the tunnel would pass 85 of the 255 screens, because three divides 255 (our count).
 - **Go on for ever.** With eight bits the round is over after 255 ([Singer](https://case.edu/artsci/math/singer/publish/LFSR.pdf)). That suits a circle. River Raid's row lasts much longer: Shaw says that it takes a long time to repeat ([Shaw, 2011](https://www.vintagecomputing.com/index.php/archives/800)).
 
 ### River Raid: a river from short pieces
