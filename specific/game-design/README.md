@@ -262,6 +262,7 @@ Showing the rule and the odds ([`DESIGN-30`](#DESIGN-30)) isn't enough when a di
 | [Oath](../../examples/oath/README.md) (Leder Games, 2021), a board game | Each game sets the goal of the next, and with the expansion of 2026 players also change rules, which after three tries sit in the setup or on cards whose owners remind the table (Developer) | [Retrospective, 2026](https://www.youtube.com/watch?v=sOl2_EfLoWo) |
 | [Reigns](../../examples/reigns/README.md#four-values-that-keep-a-reign-short) (Nerial, 2016) | Four values that kill when empty and when full, and figures that left the screen late in development because testers stopped reading the text (Developer, 2017) | [Alliot, GDC 2017](https://www.youtube.com/watch?v=tDdtbh-oUTU) |
 | [The Lords of Midnight and Midwinter](../../examples/lords-of-midnight/README.md) | A map of about 4,000 places drawn by hand, and about 32,000 views of it put together by rules during play (Developer) | [Sinclair User Annual, 1984](https://oldwww.nvg.ntnu.no/sinclair/industry/programmers/mikesingleton_sua84.htm) |
+| [Covert Action](../../examples/covert-action/README.md#two-explanations-for-one-failure) (MicroProse, 1990) | Why generated cases and long break-ins didn't make one good game: the designer's explanation, a critic's, and what readers add (Developer; Analysis) | [Johnson, 2009](https://www.designer-notes.com/game-developer-column-5-sids-rules/), [Maher, 2017](https://www.filfre.net/2017/03/whats-the-matter-with-covert-action/) |
 
 ## Tutorials and further reading
 

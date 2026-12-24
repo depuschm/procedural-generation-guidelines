@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "covert-action": "lucide/search-check",
     "seven-cities-of-gold": "lucide/hard-drive",
     "lords-of-midnight": "lucide/chess-knight",
     "reigns": "lucide/chess-king",
