@@ -98,11 +98,19 @@ What one saves in space one pays in time. On the Atari 800, a home computer, Bou
 
 How does a written ruin get onto a computed planet? The usual way would be to draw the place, with its lake and its island, and to store all of it. Johnson's team turned this round: "I was supposed to find suitable places among the generated worlds." Johnson might come across an island in the middle of a lake and decide that the ruin belonged there. "All we had to store were the coordinates." Yet the place looked as if somebody had made it for the ruin ([Johnson, oral history](https://www.timeextension.com/features/the-making-of-starflight-dont-let-me-die-until-this-game-is-out-an-oral-history-of-the-trailblazing-space-sandbox-sim)).
 
-With 800 planets the chance is good that something suitable exists already. One only has to find it (this page's reasoning).
+With 800 planets the chance is good that something suitable exists already. One only has to find it (this page's reasoning). But a wish can be too rare. If one place in 270 fits it, about one set of 800 in twenty has no such place at all.
 
 The coordinates then do a second job, this time for the player. A star has two numbers on the star map, the planet has its place in the system, and the ground has latitude and longitude. A reviewer who played the Mega Drive version says that nobody would find ruins or special things without such directions, because even one planet is too large to search ([Just Games Retro](https://www.justgamesretro.com/genesis/starflight)). The CRPG Addict tried it on Earth, landed near four large cities and found nothing ([CRPG Addict, Earth and Other Planets](https://crpgaddict.blogspot.com/2010/09/starflight-earth-and-other-planets.html)). So friendly aliens and messages in ruins hand out addresses ([Just Games Retro](https://www.justgamesretro.com/genesis/starflight)). What must be known can mostly be learned in several ways, and some of the vital things exist more than once, in quite different places ([Maher, 2014](https://www.filfre.net/2014/10/starflight/)).
 
-There is a risk that the makers don't mention. An address on computed ground is right only as long as the rule stays exactly the same. After a small change the island may be somewhere else, and the ruin stands in the water. Whoever works like this should finish the generator first, or check all addresses after each change (this page's reasoning, see [`TAX-53`](../../general/taxonomy.md#TAX-53) and [`SEED-41`](../../general/randomness.md#SEED-41)).
+There is a risk that the makers don't mention. An address on computed ground is right only as long as the rule stays exactly the same. After a change the island may be somewhere else, and the ruin stands in the water. Whoever works like this should finish the generator first, or check all addresses after each change (this page's reasoning, see [`TAX-53`](../../general/taxonomy.md#TAX-53) and [`SEED-41`](../../general/randomness.md#SEED-41)).
+
+The demo looks for an island for a tea house in 800 garden ponds. How bad a change is depends on its kind. One more random number at the start leaves none of 100 tea houses in a good place, and nearly all of them stand in the water. If a number of the rule only shifts a little, 70 to 86 of 100 still stand well.
+
+<div class="demo" data-demo="a-place-for-the-tea-house" data-step="8" data-steps="2-9" markdown>
+
+[Interactive demo: A place for the tea house, steps 2 to 9](../../demos/a-place-for-the-tea-house.html#step=8&steps=2-9)
+
+</div>
 
 ### The same ground from space and on foot
 
