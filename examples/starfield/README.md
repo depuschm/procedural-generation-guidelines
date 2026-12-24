@@ -88,12 +88,20 @@ If a player finds the same cave on two planets, the program took it from its lis
 | --- | --- | --- |
 | Do all before repeating | Has everything in this group been used once? | [Creation Kit, Planet Content Manager](https://starfield.creationkit.bethesda.net/Planet_Content_Manager) |
 | Days until reset | Has enough time passed in the game? | [Creation Kit, Planet Content Manager](https://starfield.creationkit.bethesda.net/Planet_Content_Manager) |
-| Per landing area, per planet, per system | How many are there already around here? | [Creation Kit, Planet Content Manager](https://starfield.creationkit.bethesda.net/Planet_Content_Manager) |
+| Per planet, per surface world, per system | How many are there already around here? | [Creation Kit, Planet Content Manager](https://starfield.creationkit.bethesda.net/Planet_Content_Manager) |
 | In total | How many are in the saved game? A place that was cleared away no longer counts | [Creation Kit, Planet Content Manager](https://starfield.creationkit.bethesda.net/Planet_Content_Manager) |
-| Per request | How many may come at one time? The number is drawn from a curve | [Creation Kit, Planet Content Manager](https://starfield.creationkit.bethesda.net/Planet_Content_Manager) |
-| Smallest distance | How far is the next one? | [Creation Kit, Planet Content Manager](https://starfield.creationkit.bethesda.net/Planet_Content_Manager) |
+| Per request | How many may come at one time? For blocks that is one landing area, for a scan one planet. The number is drawn from a curve | [Creation Kit, Planet Content Manager](https://starfield.creationkit.bethesda.net/Planet_Content_Manager) |
+| Smallest distance | How close may other content stand? | [Creation Kit, Planet Content Manager](https://starfield.creationkit.bethesda.net/Planet_Content_Manager) |
 
 Events have limits of their own. There are four grades, from common to rare, and *unique* for what may happen only once in a game. A script can also make an event wait before it comes again ([Creation Kit, Overlay Encounters](https://starfield.creationkit.bethesda.net/Overlay_Encounters)).
+
+Bethesda doesn't say which values the game uses. The demo tries such limits on a postman who passes 36 garden huts, drawn from a box of twelve. Without a limit, half of all postmen have met some hut twice by the fifth. Each limit asks something that the postman doesn't care about: the calendar, the map or the saved game. All values are the demo's own.
+
+<div class="demo" data-demo="when-may-the-blue-hut-come-back" data-step="6" data-steps="3-7" markdown>
+
+[Interactive demo: When may the blue hut come back?, steps 3 to 7](../../demos/when-may-the-blue-hut-come-back.html#step=6&steps=3-7)
+
+</div>
 
 There is also a rule about contents. A place that may return can't hold anything that exists only once, such as a single character. The editor warns about it. The documentation says plainly what the price is: players can meet such content more than once, "and potentially find it repetitive". The other way has a price too. A place that stands on one moon may never be found, unless a quest leads there ([Creation Kit, Instanced vs Unique Content](https://starfield.creationkit.bethesda.net/Instanced_vs_Unique_Content)).
 
