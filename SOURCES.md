@@ -48,7 +48,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3346 sources.
+3347 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -865,7 +865,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Moxon, Generating system names (Elite on the 6502)](https://elite.bbcelite.com/deep_dives/generating_system_names.html) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 7 | [Moxon, Twisting the system seeds (Elite on the 6502)](https://elite.bbcelite.com/deep_dives/twisting_the_system_seeds.html) | [examples/elite](examples/elite/README.md), [general/randomness](general/randomness.md), [specific/space](specific/space/README.md) | 2026-12-22 |
 | 7 | [Nasr et al., The Attacker Moves Second](https://arxiv.org/abs/2510.09023) | [general/machine-learning](general/machine-learning.md) | 2026-12-22 |
-| 7 | [Nava, Creating the Art of ABZU (GDC 2017, video)](https://www.youtube.com/watch?v=l9NX06mvp2E) | [examples/abzu](examples/abzu/README.md), [specific/animation](specific/animation/README.md) | 2026-12-23 |
+| 7 | [Nava, Creating the Art of ABZU (GDC 2017, video)](https://www.youtube.com/watch?v=l9NX06mvp2E) | [examples/abzu](examples/abzu/README.md), [specific/animation](specific/animation/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-23 |
 | 7 | [Neal and Hayles, Designing AI for Killer Instinct (GDC 2016, video)](https://www.youtube.com/watch?v=9yydYjQ1GLg) | [examples/killer-instinct](examples/killer-instinct/README.md), [general/machine-learning](general/machine-learning.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-23 |
 | 7 | [Neal, Killer Instinct: Shadow Training Manual, V1.0 (2015)](https://www.ultra-combo.com/shadow-training-manual-v1-0/) | [examples/killer-instinct](examples/killer-instinct/README.md) | 2026-12-23 |
 | 7 | [Neff, Hand Gesture Synthesis for Conversational Characters (preprint)](https://www.cs.ucdavis.edu/~neff/papers/HandGestureSynthesisForConversationalCharacters_PREPRINT.pdf) | [specific/animation](specific/animation/README.md) | 2026-12-22 |
@@ -2306,6 +2306,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Laird and Duchi, Creating Human-like Synthetic Characters with Multiple Skill Levels (AAAI Spring Symposium, 2001)](https://www.qrg.northwestern.edu/Resources/aigames.org/2001/Laird.pdf) | [specific/behaviour](specific/behaviour/README.md) | 2026-12-22 |
 | 6 | [Lamperski and Tahouri, Real-time Procedural Percussion Scoring in Tomb Raider's Stealth Combat (GDC 2016, GDC Vault)](https://www.gdcvault.com/play/1023215/Real-time-Procedural-Percussion-Scoring) | [examples/rise-of-the-tomb-raider](examples/rise-of-the-tomb-raider/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-22 |
 | 6 | [Land, interview of summer 1998 (Mojo round-up)](https://mixnmojo.com/features/interviews/Michael-Land-Interview-Round-up/2) | [examples/monkey-island-2](examples/monkey-island-2/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-22 |
+| 6 | [Landscape Patch System (Unreal Engine documentation)](https://dev.epicgames.com/documentation/en-us/unreal-engine/landscape-patch-system) | [specific/terrain](specific/terrain/README.md) | 2026-12-24 |
 | 6 | [Laroche, The History of Tetris Randomizers (2018)](https://simon.lc/the-history-of-tetris-randomizers) | [examples/tetris](examples/tetris/README.md), [general/randomness](general/randomness.md) | 2026-12-23 |
 | 6 | [Larsen, Corrupted Databases: Building a Repeatable Logic Puzzle in a Discord Bot (Roguelike Celebration 2026, video)](https://www.youtube.com/watch?v=gxXZRofE5dI) | [general/taxonomy](general/taxonomy.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-24 |
 | 6 | [Latitude, How are AI responses generated? (AI Dungeon help)](https://help.voyage.io/faq/how-are-ai-responses-generated) | [examples/ai-dungeon](examples/ai-dungeon/README.md), [examples/infinite-craft](examples/infinite-craft/README.md) | 2026-12-22 |
@@ -5606,7 +5607,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Procedural Reality, ltheory-old 0535d46, Asteroid.cpp (source code)](https://github.com/JoshParnell/ltheory-old/blob/0535d46d04db78ecb2bcf532f79a8b366757bb3d/src/liblt/Game/Renderable/Asteroid.cpp) | [examples/limit-theory](examples/limit-theory/README.md) | 2026-12-22 |
 | 5 | [Procedural Reality, ltheory-old 0535d46, README](https://github.com/JoshParnell/ltheory-old/blob/0535d46d04db78ecb2bcf532f79a8b366757bb3d/README.md) | [examples/limit-theory](examples/limit-theory/README.md) | 2026-12-22 |
 | 5 | [Procedural Reality, ltheory-old 0535d46, StationType/Generate.lts (source code)](https://github.com/JoshParnell/ltheory-old/blob/0535d46d04db78ecb2bcf532f79a8b366757bb3d/resource/script/Item/StationType/Generate.lts) | [examples/limit-theory](examples/limit-theory/README.md) | 2026-12-22 |
-| 5 | [Procedural Terrain in EA SPORTS PGA Tour](https://www.ea.com/news/procedural-terrain-in-ea-sports-pga-tour) | [examples/battlefield](examples/battlefield/README.md) | 2026-12-06 |
+| 5 | [Procedural Terrain in EA SPORTS PGA Tour](https://www.ea.com/news/procedural-terrain-in-ea-sports-pga-tour) | [examples/battlefield](examples/battlefield/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-06 |
 | 5 | [ProceduralLevelScreen.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/Screens/ProceduralLevelScreen.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 5 | [Procgen Benchmark, basic-abstract-game.cpp (commit 37b521d)](https://github.com/openai/procgen/blob/37b521dbb530f0734fd82f72d921f5e0e715c0d1/procgen/src/basic-abstract-game.cpp) | [examples/procgen-benchmark](examples/procgen-benchmark/README.md) | 2026-12-23 |
 | 5 | [Procgen Benchmark, climber.cpp (commit 37b521d)](https://github.com/openai/procgen/blob/37b521dbb530f0734fd82f72d921f5e0e715c0d1/procgen/src/games/climber.cpp) | [examples/procgen-benchmark](examples/procgen-benchmark/README.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-23 |
