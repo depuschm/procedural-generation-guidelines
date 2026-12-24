@@ -58,6 +58,14 @@ No source says so. In 2021 an interviewer asks Aaron San Filippo the question di
 
 Two things in play take some weight off this. On an open plain one can fly around a bad spot (our reading). And the glider can carry help: a jump that lifts it over obstacles, and an *emergency portal* that throws it into the air when a crash would have ended the flight ([Steam guide](https://steamcommunity.com/sharedfiles/filedetails/?id=203298348)).
 
+How much weight that is can be counted. In the demo a swallow flies through an orchard put together from twelve squares that a person drew. Each square has a way through by itself. At high speed only about a third of the corridors of eight squares can still be flown through. If the same orchard is three squares wide, it is about 97%. With many more trees the width helps less. The squares, speeds and counts are the demo's own.
+
+<div class="demo" data-demo="around-not-through" data-step="4" data-steps="3-8" markdown>
+
+[Interactive demo: Around, not through, steps 3 to 8](../../demos/around-not-through.html#step=4&steps=3-8)
+
+</div>
+
 ### What was thrown away
 
 The studio published its progress almost every week in the summer of 2012, so the steps can be followed.
