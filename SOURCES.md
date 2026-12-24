@@ -48,7 +48,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3467 sources.
+3468 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1359,6 +1359,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [AI Dungeon 2 story/story_manager.py (commit 591f318)](https://github.com/Latitude-Archives/AIDungeon/blob/591f318091f46306d01a5307505534a32bd18024/story/story_manager.py) | [examples/ai-dungeon](examples/ai-dungeon/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-22 |
 | 6 | [AI Dungeon 2 story/utils.py (commit 591f318)](https://github.com/Latitude-Archives/AIDungeon/blob/591f318091f46306d01a5307505534a32bd18024/story/utils.py) | [examples/ai-dungeon](examples/ai-dungeon/README.md) | 2026-12-22 |
 | 6 | [AI Summit: Missions Played As Anyone in 'Watch Dogs: Legion'](https://gdcvault.com/play/1027145/AI-Summit-Missions-Played-As) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-10 |
+| 6 | [Alan Bradley, Why space games still struggle with the scale of the universe (Space.com, 2026)](https://www.space.com/entertainment/space-games/why-space-games-still-struggle-with-the-scale-of-the-universe) | [specific/space](specific/space/README.md) | 2026-12-24 |
 | 6 | [Alan Wolfe, Beyond White Noise RNG (EA SEED, slides)](https://media.contentapi.ea.com/content/dam/ea/seed/presentations/seed-wolfe-beyond-white-noise-deck.pdf) | [general/randomness](general/randomness.md) | 2026-12-22 |
 | 6 | [Alemi et al., Fixing a Broken ELBO (2018)](https://arxiv.org/abs/1711.00464) | [general/machine-learning](general/machine-learning.md) | 2026-12-23 |
 | 6 | [Alex Calvin, 10 years of FTL: The making of an enduring spaceship simulator (Ars Technica, 2022)](https://arstechnica.com/gaming/2022/11/ten-years-of-ftl-the-making-of-an-enduring-spaceship-simulator/) | [examples/downwell](examples/downwell/README.md), [examples/eldritch](examples/eldritch/README.md), [examples/everspace](examples/everspace/README.md), [examples/ftl](examples/ftl/README.md), [examples/luck-be-a-landlord](examples/luck-be-a-landlord/README.md), [examples/mother-machine](examples/mother-machine/README.md), [examples/pacific-drive](examples/pacific-drive/README.md), [examples/slay-the-spire-2](examples/slay-the-spire-2/README.md), [examples/spelunky](examples/spelunky/README.md), [specific/quests](specific/quests/README.md) | 2026-11-30 |
@@ -8684,7 +8685,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Maxis, Spore API stats](https://www.spore.com/rest/stats) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 4 | [Maza, Dynamic Generation & The World Stones in REMNANT (Steam, 25 July 2019)](https://steamcommunity.com/games/617290/announcements/detail/3267843285185862140) | [examples/remnant-ii](examples/remnant-ii/README.md) | 2026-12-23 |
 | 4 | [Mazecast, Interview with Tonda Ros (April 2025)](https://www.mazecast.com/2025/04/interview-with-tonda-ros.html) | [examples/blue-prince](examples/blue-prince/README.md) | 2026-12-23 |
-| 4 | [McCarthy, Frontier (Elite II) (GameBytes 18, 1994)](http://www.ibiblio.org/GameBytes/issue18/greviews/frontier/frontier.html) | [examples/elite](examples/elite/README.md), [examples/frontier-elite-2](examples/frontier-elite-2/README.md) | 2026-12-24 |
+| 4 | [McCarthy, Frontier (Elite II) (GameBytes 18, 1994)](http://www.ibiblio.org/GameBytes/issue18/greviews/frontier/frontier.html) | [examples/elite](examples/elite/README.md), [examples/frontier-elite-2](examples/frontier-elite-2/README.md), [specific/space](specific/space/README.md) | 2026-12-24 |
 | 4 | [McConnell, Game Informer interview (2013)](https://gameinformer.com/b/features/archive/2013/02/12/music-spotlight-sly-cooper-thieves-in-time-composer-peter-mcconnell) | [examples/monkey-island-2](examples/monkey-island-2/README.md) | 2026-12-22 |
 | 4 | [McGrath, Dirt 4 Coming to PS4 This June (PlayStation Blog, 2017)](https://blog.playstation.com/2017/01/26/dirt-4-coming-to-ps4-this-june-4-things-you-need-to-know/) | [examples/dirt-4](examples/dirt-4/README.md) | 2026-12-23 |
 | 4 | [McKenzie, Cloud Gardens' Plant Simulation Tool Now Available as a Unity Editor Package (80 Level, 20 July 2023)](https://80.lv/articles/cloud-gardens-plant-simulation-tool-now-available-as-a-unity-editor-package) | [examples/cloud-gardens](examples/cloud-gardens/README.md) | 2026-12-23 |
@@ -10650,7 +10651,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Level Editor and Workshop Feedback (Steam forum, 2019)](https://steamcommunity.com/app/512900/discussions/0/1658943011696209780/) | [examples/streets-of-rogue](examples/streets-of-rogue/README.md) | 2026-12-23 |
 | 3 | [lichess-puzzler generator/util.py (commit ced10d2, 2022)](https://raw.githubusercontent.com/ornicar/lichess-puzzler/ced10d26c84c053e901da6c35bc3ffd12fcdf29d/generator/util.py) | [examples/lichess-puzzles](examples/lichess-puzzles/README.md) | 2026-12-15 |
 | 3 | [lichess-puzzler LICENSE (commit 7d6714d, 2020)](https://raw.githubusercontent.com/ornicar/lichess-puzzler/7d6714dcdc6885dac94d05f80dfdbaef43600332/LICENSE) | [examples/lichess-puzzles](examples/lichess-puzzles/README.md) | 2026-12-15 |
-| 3 | [Lilura1, Frontier: Elite 2 Review (2022)](https://lilura1.blogspot.com/2022/02/Frontier-Elite-2-Review.html) | [examples/frontier-elite-2](examples/frontier-elite-2/README.md) | 2026-12-24 |
+| 3 | [Lilura1, Frontier: Elite 2 Review (2022)](https://lilura1.blogspot.com/2022/02/Frontier-Elite-2-Review.html) | [examples/frontier-elite-2](examples/frontier-elite-2/README.md), [specific/space](specific/space/README.md) | 2026-12-24 |
 | 3 | [Lilura1, Midwinter (2022)](https://lilura1.blogspot.com/2022/02/Midwinter-IBM-PC-Maelstrom-Games-Mike-Singleton.html) | [examples/lords-of-midnight](examples/lords-of-midnight/README.md) | 2026-12-24 |
 | 3 | [Linjat CMakeLists.txt (commit 915d2db)](https://raw.githubusercontent.com/jsnell/linjat/915d2db10bbecc0f8342be043d3a1a0389088616/CMakeLists.txt) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
 | 3 | [Linjat LICENSE (commit 915d2db)](https://raw.githubusercontent.com/jsnell/linjat/915d2db10bbecc0f8342be043d3a1a0389088616/LICENSE) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |

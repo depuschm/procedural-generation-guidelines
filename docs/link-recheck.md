@@ -10555,6 +10555,7 @@ These sites answer scripted requests with a bot check, so CI's link checks skip 
 | https://forceforgood.co.uk/simulation/frontier-elite-2/ | curl on 2026-12-24: HTTP 200, no redirect; "the planets don’t have much detail, away from spaceports" | ground, flickering detail | examples/frontier-elite-2/README.md |
 | https://lilura1.blogspot.com/2022/02/Frontier-Elite-2-Review.html | curl on 2026-12-24: HTTP 200, no redirect; "by 10 to 10,000 times the normal rate" | time acceleration | examples/frontier-elite-2/README.md |
 | https://science.nasa.gov/universe/exoplanets/will-the-real-first-exoplanet-please-stand-up/ | curl on 2026-12-24: HTTP 200, no redirect; "announced the discovery of two in 1992" | what was known about other planets in 1993 | examples/frontier-elite-2/README.md |
+| https://www.space.com/entertainment/space-games/why-space-games-still-struggle-with-the-scale-of-the-universe | curl on 2026-12-24: HTTP 200, no redirect; "This absolutely IS a design conflict that all space games have to solve"; X4's "scaled tiers of engine technologies with increasingly limited steering", jump gates, "teleportation and time acceleration"; Elite Dangerous: "Three methods of travel", "travel is peppered with events and resource management" | how players get through true distances | specific/space/README.md |
 
 ## Only partly checked
 
