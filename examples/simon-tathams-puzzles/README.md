@@ -74,6 +74,8 @@ What other generators can learn from this one. Lessons that no rule covers yet n
 
 ## Tutorials and further reading
 
+The page on [KenKen](../kenken/README.md) goes through the generator of Keen, the collection's version of that puzzle, step by step.
+
 - `7` [Simon Tatham's Portable Puzzle Collection](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/) (Simon Tatham; Developer): the 40 puzzles, each playable on the web, with its manual and the download of the source.
 - `6` [Developer documentation](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/) (Simon Tatham; Developer): the whole guide for writing a puzzle in the framework, of which the chapter on new puzzles is one part.
 - `6` [Solo](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/solo.html) (Simon Tatham, manual; Developer): the Sudoku variants and how their difficulty levels are defined.

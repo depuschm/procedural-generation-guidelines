@@ -48,7 +48,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3440 sources.
+3448 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -650,6 +650,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Gustavson and McEwan, Tiling Simplex Noise and Flow Noise in Two and Three Dimensions (JCGT 2022)](https://jcgt.org/published/0011/01/02/paper.pdf) | [specific/textures](specific/textures/README.md) | 2026-11-30 |
 | 7 | [Haegler, Müller and Van Gool, Procedural Modeling for Digital Cultural Heritage (2009, ETH Zurich record)](https://www.research-collection.ethz.ch/items/54de4f3a-7f5c-4c02-80f9-3199ce821363) | [general/search-based](general/search-based.md) | 2026-12-21 |
 | 7 | [Hafner, Benchmarking the Spectrum of Agent Capabilities (2021)](https://arxiv.org/abs/2109.06780) | [examples/crafter](examples/crafter/README.md), [examples/luanti](examples/luanti/README.md), [examples/minecraft](examples/minecraft/README.md), [general/machine-learning](general/machine-learning.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-23 |
+| 7 | [Haraguchi, Abe and Maruoka, How to Produce BlockSum Instances with Various Levels of Difficulty (2012)](https://barrel.repo.nii.ac.jp/records/4577) | [examples/kenken](examples/kenken/README.md), [general/search-based](general/search-based.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-24 |
 | 7 | [Hedgewars, BehindTheHedge: Random Maps (sheepluva, 2014)](https://www.hedgewars.org/BehindTheHedge1) | [examples/hedgewars](examples/hedgewars/README.md) | 2026-12-23 |
 | 7 | [Hedgewars, outline.rs (commit 078e15a, 2026)](https://github.com/hedgewars/hw/blob/078e15ae38d3c05438205c19cd56102ede5a0856/rust/landgen/src/outline_template_based/outline.rs) | [examples/hedgewars](examples/hedgewars/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-23 |
 | 7 | [Heitz and Neyret, High-Performance By-Example Noise using a Histogram-Preserving Blending Operator (HPG 2018)](https://eheitzresearch.wordpress.com/722-2/) | [general/showcase](general/showcase.md), [specific/textures](specific/textures/README.md) | 2026-11-30 |
@@ -1085,6 +1086,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Simon and others, Learning a Latent Space of Multitrack Measures (2018)](https://arxiv.org/abs/1806.00195) | [examples/music-vae](examples/music-vae/README.md) | 2026-12-23 |
 | 7 | [Simon Clavet, Motion Matching and The Road to Next-Gen Animation (GDC 2016)](https://www.gdcvault.com/play/1022985/Motion-Matching-and-The-Road) | [examples/for-honor](examples/for-honor/README.md), [examples/the-last-of-us-part-ii](examples/the-last-of-us-part-ii/README.md), [specific/animation](specific/animation/README.md) | 2026-11-30 |
 | 7 | [Simon Tatham's Portable Puzzle Collection](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/) | [examples/simon-tathams-puzzles](examples/simon-tathams-puzzles/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-22 |
+| 7 | [Simon Tatham's Portable Puzzle Collection, source archive (Keen, keen.c)](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/puzzles.tar.gz) | [examples/kenken](examples/kenken/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-24 |
 | 7 | [Simon Tatham, How to write a new puzzle: Choosing a puzzle (developer documentation)](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/writing.html#writing-editorial) | [examples/simon-tathams-puzzles](examples/simon-tathams-puzzles/README.md) | 2026-12-05 |
 | 7 | [Simon Tatham, Writing a soluble-grid generator for Mines (2019)](https://www.chiark.greenend.org.uk/~sgtatham/quasiblog/mines-solver/) | [examples/simon-tathams-puzzles](examples/simon-tathams-puzzles/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-05 |
 | 7 | [SimonCeder, Regions part 1 (Unciv pull request #5556)](https://github.com/yairm210/Unciv/pull/5556) | [examples/civilization](examples/civilization/README.md), [examples/freeciv](examples/freeciv/README.md), [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
@@ -1746,6 +1748,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [David L. Craddock, Anything But Sports: The Making of FTL, chapter 4 (Episodic Content, 2015)](https://episodiccontentmag.com/2015/08/10/anything-but-sports-the-making-of-ftl-chapter-4-of-4/) | [examples/ftl](examples/ftl/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-30 |
 | 6 | [David Rosen, The Procedural Animation of Gibbon: Beyond the Trees (Wolfire Games, video)](https://www.youtube.com/watch?v=KCKdGlpsdlo) | [examples/gibbon-beyond-the-trees](examples/gibbon-beyond-the-trees/README.md) | 2026-12-05 |
 | 6 | [Davies, SpaceshipGenerator, README (0fe0149)](https://github.com/a1studmuffin/SpaceshipGenerator/blob/0fe0149c9d033ac53829c3ace8dddef97209f53c/README.md) | [examples/spaceship-generator](examples/spaceship-generator/README.md) | 2026-12-23 |
+| 6 | [Davis, Kenken For Teachers (2010)](https://mathcircle.berkeley.edu/sites/default/files/archivedocs/2009_2010/lectures/0910lecturespdf/kenken_tom_davis.pdf) | [examples/kenken](examples/kenken/README.md) | 2026-12-24 |
 | 6 | [Dax Gazaway, Converting Game Design Attributes to Numbers: Searching for the Right Numbers (InformIT, 2021)](https://www.informit.com/articles/article.aspx?p=3128856&seqNum=4) | [general/taxonomy](general/taxonomy.md) | 2026-12-22 |
 | 6 | [de Plater, PlayStation Blog, 2018](https://blog.playstation.com/archive/2018/07/17/the-5-big-changes-coming-to-ps4-action-rpg-middle-earth-shadow-of-war-with-todays-massive-update/) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 6 | [Dead Cells patch notes, Update 10: Release (2018)](https://deadcells.com/patchnotes/10) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
@@ -2322,6 +2325,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Keiwan Donyagard, Evolution FAQ: What is a Neural Network?](https://keiwando.com/evolution/faq/neural-network/) | [examples/evolution](examples/evolution/README.md) | 2026-12-15 |
 | 6 | [Keiwan Donyagard, Evolution FAQ: Why does the fitness drop between generations sometimes?](https://keiwando.com/evolution/faq/fitness-drop/) | [examples/evolution](examples/evolution/README.md) | 2026-12-15 |
 | 6 | [Kemen, Maximizing Depth Buffer Range and Precision (Outerra, 2012)](https://outerra.blogspot.com/2012/11/maximizing-depth-buffer-range-and.html) | [specific/space](specific/space/README.md) | 2026-12-05 |
+| 6 | [KenKen, The Kenerator](https://www.kenkenpuzzle.com/about_kenerator) | [examples/kenken](examples/kenken/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-24 |
 | 6 | [Kennedy, Choice, Consequence and Complicity (GDC 2016)](https://www.youtube.com/watch?v=-FfITxaXeqM) | [examples/fallen-london](examples/fallen-london/README.md) | 2026-12-24 |
 | 6 | [Kennedy, I've stopped talking about quality-based narrative, I've started talking about resource narrative (Weather Factory, 2017)](https://weatherfactory.biz/qbn-to-resource-narratives/) | [examples/fallen-london](examples/fallen-london/README.md), [examples/king-of-dragon-pass](examples/king-of-dragon-pass/README.md) | 2026-12-24 |
 | 6 | [Kennedy, The Smart Kinetic Self-Avoiding Walk and Schramm-Loewner Evolution (2014, revised 2015)](https://arxiv.org/abs/1408.6714) | [general/agents](general/agents.md) | 2026-12-22 |
@@ -2626,6 +2630,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [misode, mcmeta (vanilla Minecraft data per version)](https://github.com/misode/mcmeta) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/terrain](examples/minecraft/terrain.md) | 2026-11-28 |
 | 6 | [MIT Technology Review, This AI-generated version of Minecraft (October 2024)](https://www.technologyreview.com/2024/10/31/1106461/this-ai-generated-minecraft-may-represent-the-future-of-real-time-video-generation/) | [examples/luanti](examples/luanti/README.md), [examples/minecraft](examples/minecraft/README.md), [examples/oasis](examples/oasis/README.md) | 2026-12-22 |
 | 6 | [Mitchell, Stokes, Frank and Holmes, Bandwidth-Optimal Random Shuffling for GPUs (arXiv, version 2 of 2022)](https://arxiv.org/abs/2106.06161) | [general/randomness](general/randomness.md) | 2026-12-22 |
+| 6 | [Miyamoto, KenKen: Happiness Through Math (Talks at Google, 2016)](https://www.youtube.com/watch?v=gh4YV3VvmEE) | [examples/kenken](examples/kenken/README.md) | 2026-12-24 |
+| 6 | [Miyamoto, Tetsuya Miyamoto: Creator of KenKen (Google TechTalks, 2016)](https://www.youtube.com/watch?v=RD7cyxz_t94) | [examples/kenken](examples/kenken/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-24 |
 | 6 | [Mojang, Minecraft Dungeons Diaries: Environments (video, February 2020)](https://www.youtube.com/watch?v=4k8CzSaReU8) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
 | 6 | [Mojang, Minecraft Dungeons Diaries: Gameplay (video, before the release)](https://www.youtube.com/watch?v=rn4rPCTrpLM) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-23 |
 | 6 | [Mojang, Minecraft Snapshot 20w28a](https://www.minecraft.net/en-us/article/minecraft-snapshot-20w28a) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md), [examples/minecraft/terrain](examples/minecraft/terrain.md) | 2026-11-28 |
@@ -3063,9 +3069,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Siliconera, 2020](https://www.siliconera.com/rogue-legacy-2-interview/) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 6 | [Siliconera, A Robot Named Fight's developer interview (Alistair Wong, September 2017)](https://www.siliconera.com/robot-named-fight-developer-talks-keeping-things-surprising-gory-metroidvania/) | [examples/a-robot-named-fight](examples/a-robot-named-fight/README.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-23 |
 | 6 | [Simon Tatham's Portable Puzzle Collection, developer documentation (contents)](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/) | [examples/simon-tathams-puzzles](examples/simon-tathams-puzzles/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
+| 6 | [Simon Tatham, Portable Puzzle Collection manual: Keen](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/keen.html) | [examples/kenken](examples/kenken/README.md) | 2026-12-24 |
 | 6 | [Simon Tatham, Portable Puzzle Collection manual: Sixteen](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/sixteen.html) | [specific/puzzles](specific/puzzles/README.md) | 2026-12-22 |
 | 6 | [Simon Tatham, Portable Puzzle Collection manual: Solo](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/solo.html) | [examples/simon-tathams-puzzles](examples/simon-tathams-puzzles/README.md), [examples/sudokuwiki](examples/sudokuwiki/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
-| 6 | [Simon Tatham, Portable Puzzle Collection manual: Specifying games with the game ID](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/common.html#common-id) | [examples/simon-tathams-puzzles](examples/simon-tathams-puzzles/README.md), [general/randomness](general/randomness.md), [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
+| 6 | [Simon Tatham, Portable Puzzle Collection manual: Specifying games with the game ID](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/common.html#common-id) | [examples/kenken](examples/kenken/README.md), [examples/simon-tathams-puzzles](examples/simon-tathams-puzzles/README.md), [general/randomness](general/randomness.md), [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 6 | [Simon Tatham, Writing a solver for Net (2019)](https://www.chiark.greenend.org.uk/~sgtatham/quasiblog/net-solver/) | [examples/simon-tathams-puzzles](examples/simon-tathams-puzzles/README.md) | 2026-12-05 |
 | 6 | [SimonCeder, Regions part 2 (Unciv pull request #5663)](https://github.com/yairm210/Unciv/pull/5663) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
 | 6 | [Simoncini et al., Centric Selection: a Way to Tune the Exploration/Exploitation Trade-off (2011)](https://arxiv.org/abs/1107.4163) | [general/search-based](general/search-based.md) | 2026-12-23 |
@@ -3239,6 +3246,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [The Indie Stone, Zleigh Ride (Steam, 21 December 2023)](https://steamcommunity.com/games/108600/announcements/detail/3908626109410186536) | [examples/project-zomboid](examples/project-zomboid/README.md) | 2026-12-23 |
 | 6 | [The Life & Times of Video Games, Soundbite: Henk Rogers on randomness and dilemmas in Tetris (2019)](https://lifeandtimes.games/episodes/files/soundbite-henk-rogers) | [examples/tetris](examples/tetris/README.md), [general/randomness](general/randomness.md) | 2026-12-23 |
 | 6 | [The Making Of... Left 4 Dead](https://www.gamesradar.com/making-left-4-dead/) | [examples/left-4-dead](examples/left-4-dead/README.md) | 2026-12-01 |
+| 6 | [The New Yorker, Are KenKen Puzzles the Future of Logic-Based Games? (film, 2020)](https://www.youtube.com/watch?v=PKWcc5uHkls) | [examples/kenken](examples/kenken/README.md) | 2026-12-24 |
 | 6 | [The Powder Toy, Simulation.cpp (source code)](https://github.com/The-Powder-Toy/The-Powder-Toy/blob/b3e723a7ad4d21e89c3632305d8d16bc5f3512d5/src/simulation/Simulation.cpp) | [general/simulation](general/simulation.md) | 2026-12-23 |
 | 6 | [The Rise of POMG, Part 2: Multima](https://www.filfre.net/2024/02/the-rise-of-pomg-part-2-multima/) | [examples/ultima-online](examples/ultima-online/README.md) | 2026-12-01 |
 | 6 | [The Ur-Quan Masters source code at commit 3ec5f47, gentopo.c (fault formation on a map that wraps)](https://sourceforge.net/p/sc2/uqm/ci/3ec5f474b366d7ecc72bec6dfe23367520a1918d/tree/sc2/src/uqm/planets/gentopo.c?format=raw) | [examples/star-control-ii](examples/star-control-ii/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-06 |
@@ -3495,7 +3503,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-7548 sources.
+7564 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -3916,6 +3924,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Canabalt HaxeFlixel port, Obstacle.hx](https://raw.githubusercontent.com/ninjamuffin99/canabalt-hf/a1f44cc39275474b644cea63b30a553c71f235fc/source/Obstacle.hx) | [examples/canabalt](examples/canabalt/README.md) | 2026-12-06 |
 | 5 | [Canabalt iOS source code, FlxU.m](https://raw.githubusercontent.com/ericjohnson/canabalt-ios/ef43b7d522d744a19bf687bb0575e18fbf3d8e96/flixel-ios/src/Flixel/FlxU.m) | [examples/canabalt](examples/canabalt/README.md) | 2026-12-06 |
 | 5 | [Canabalt iOS source code, PlayState.m](https://raw.githubusercontent.com/ericjohnson/canabalt-ios/ef43b7d522d744a19bf687bb0575e18fbf3d8e96/src/PlayState.m) | [examples/canabalt](examples/canabalt/README.md) | 2026-12-06 |
+| 5 | [CanCan, a solver and generator of KenKen puzzles](https://wpm.github.io/CanCan/) | [examples/kenken](examples/kenken/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-24 |
 | 5 | [Cardamone, Loiacono and Lanzi, Interactive Evolution for the Procedural Generation of Tracks (GECCO 2011)](https://groups.csail.mit.edu/EVO-DesignOpt/gecco2011Proceedings/proceedings/p395.pdf) | [examples/dirt-4](examples/dirt-4/README.md), [examples/riders-republic](examples/riders-republic/README.md), [specific/cities](specific/cities/README.md) | 2026-12-23 |
 | 5 | [Carnevale, Rogue Creator Says We Need A Better Word For Permadeath (Kotaku, 2016)](https://kotaku.com/rogue-creator-says-we-need-a-better-word-for-permadeath-1786822855) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 5 | [Carney, Some Quite Fantastic Shapes: Procedural Narrative & Terry Riley's In C (Roguelike Celebration 2026, video)](https://www.youtube.com/watch?v=SU-VcmsOvZo) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-24 |
@@ -4679,6 +4688,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Graham, identicon: lib.rs](https://github.com/dgraham/identicon/blob/118b7156069709ec3775391916e0abd037bf4968/src/lib.rs) | [examples/identicons](examples/identicons/README.md), [specific/textures](specific/textures/README.md) | 2026-12-23 |
 | 5 | [Graham, identicon: README](https://github.com/dgraham/identicon/blob/118b7156069709ec3775391916e0abd037bf4968/README.md) | [examples/identicons](examples/identicons/README.md) | 2026-12-23 |
 | 5 | [Graham, Initial Movement Features (Wolfire blog, 2010)](https://www.wolfire.com/blog/2010/04/Initial-Movement-Features/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
+| 5 | [Grandmaster Puzzles, TomTom Rules and Info](https://www.gmpuzzles.com/blog/tomtom-rules-and-info/) | [examples/kenken](examples/kenken/README.md) | 2026-12-24 |
 | 5 | [Grant, 30 Puzzle Design Lessons, Part 2 of 3 (2021, video)](https://www.youtube.com/watch?v=iUi2vMZajco) | [examples/islands-of-insight](examples/islands-of-insight/README.md) | 2026-12-24 |
 | 5 | [Graphics Interface 2019, Simon Clavet (speaker page)](https://conferences.graphicsinterface.org/2019/speakers/simon-clavet/) | [examples/for-honor](examples/for-honor/README.md) | 2026-12-23 |
 | 5 | [Green, Super Meat Boy Forever Plants the Seeds of Freedom with a Unique Approach to Level Design (The A.V. Club, 2019)](https://www.avclub.com/super-meat-boy-forever) | [examples/super-meat-boy-forever](examples/super-meat-boy-forever/README.md) | 2026-12-23 |
@@ -4706,6 +4716,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Hades Wiki, Well of Charon](https://hades.fandom.com/wiki/Well_of_Charon) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 5 | [Hall, Ghost Recon: The Ghosts of Bolivia (Polygon, 2016)](https://www.polygon.com/features/2016/12/9/13881762/ghost-recon-wildlands-setting-bolivia-map/) | [examples/ghost-recon-wildlands](examples/ghost-recon-wildlands/README.md) | 2026-12-15 |
 | 5 | [Handrahan, Everspace 2: Rockfish's not so difficult second album (Schade interview, GamesIndustry.biz, 2019)](https://www.gamesindustry.biz/rockfish-interview-everspace-2) | [examples/everspace](examples/everspace/README.md) | 2026-12-23 |
+| 5 | [Haraguchi and Ono, BlockSum is NP-Complete (2013)](https://barrel.repo.nii.ac.jp/records/4573) | [examples/kenken](examples/kenken/README.md) | 2026-12-24 |
 | 5 | [Harger, Behind Façade: An Interview of Andrew Stern and Michael Mateas (ELMCIP Knowledge Base, 2005)](https://elmcip.net/sites/default/files/media/critical_writing/attachments/mateas_stern.pdf) | [examples/facade](examples/facade/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-15 |
 | 5 | [Harlin and Roget, Monkey Island 2 Special Edition interview, part 1 (Mojo, 2011)](https://mixnmojo.com/features/interviews/Jesse-Harlin-and-Wilbert-Roget/1) | [examples/monkey-island-2](examples/monkey-island-2/README.md) | 2026-12-22 |
 | 5 | [Harlin, interview (Game Audio Network Guild, 2010)](https://www.audiogang.org/interview-with-lucasarts-jesse-harlin/) | [examples/monkey-island-2](examples/monkey-island-2/README.md) | 2026-12-22 |
@@ -6152,6 +6163,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Snapjaw Games, The Fifth Expedition: Current development status (Steam, 25 November 2017)](https://steamcommunity.com/games/453030/announcements/detail/1471977982256714326) | [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
 | 5 | [Snapjaw Games, The Fifth Expedition: State of the Game 2.0 (Steam, 23 December 2016)](https://steamcommunity.com/games/453030/announcements/detail/705209403623479215) | [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
 | 5 | [Snell, Interview: Game developer Zach Gage on Pile-Up Poker and resisting dark patterns (Six Colors, 2024)](https://sixcolors.com/post/2024/08/interview-game-developer-zach-gage-on-pile-up-poker-and-resisting-dark-patterns/) | [examples/really-bad-chess](examples/really-bad-chess/README.md) | 2026-12-23 |
+| 5 | [Snyder, KenKen (Grandmaster Puzzles, 2009)](https://www.grandmasterpuzzles.com/kenken.htm) | [examples/kenken](examples/kenken/README.md) | 2026-12-24 |
 | 5 | [Solving Minesweeper and making it better (Magnus Hovland Hoff)](https://magnushoff.com/articles/minesweeper/) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
 | 5 | [Song et al., Autonomous Overtaking in Gran Turismo Sport Using Curriculum Reinforcement Learning (arXiv, 2021)](https://arxiv.org/abs/2103.14666) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
 | 5 | [Sony AI, Event Tables for Efficient Experience Replay (2023)](https://ai.sony/archive/event-tables-for-efficient-experience-replay) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
@@ -7672,6 +7684,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Dengeki Online, What makes NieR:Automata a NieR? Round table with PlatinumGames (2016, in Japanese)](https://dengekionline.com/elem/000/001/292/1292630/) | [examples/nier-automata](examples/nier-automata/README.md) | 2026-12-23 |
 | 4 | [Dev Game Club, episode 229: Populous The Beginning Bonus (2020)](https://www.devgameclub.com/blog/2020/9/23/dgc-ep-229-populous-the-beginning-bonus) | [examples/populous](examples/populous/README.md) | 2026-12-24 |
 | 4 | [Dev Game Club, episode 230: Bonus Interview with Glenn Corpes (2020)](https://www.devgameclub.com/blog/2020/9/30/dgc-ep-230-bonus-interview-with-glenn-corpes) | [examples/populous](examples/populous/README.md) | 2026-12-24 |
+| 4 | [DevicePlus, interview with Tetsuya Miyamoto (2017, in Japanese)](https://deviceplus.jp/trend/etoj-kenken-puzzle-inventors-tips-for-engineers) | [examples/kenken](examples/kenken/README.md) | 2026-12-24 |
 | 4 | [Dicey Dungeons (Steam)](https://store.steampowered.com/app/861540/Dicey_Dungeons/) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
 | 4 | [Dicey Dungeons Halloween Special (Steam, 28 October 2019)](https://steamcommunity.com/games/861540/announcements/detail/1672451276266012546) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
 | 4 | [Dicey Dungeons, update notes for v1.11.1 (Steam, 17 May 2021)](https://steamcommunity.com/games/861540/announcements/detail/5557983326185942405) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
@@ -7934,6 +7947,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [FTL Wiki, Store (event)](https://ftl.fandom.com/wiki/Store) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 4 | [FTL: Hyperspace, documentation home](https://ftl-hyperspace.github.io/FTL-Hyperspace/en/) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 4 | [FTL: Hyperspace, Features](https://ftl-hyperspace.github.io/FTL-Hyperspace/en/features/) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
+| 4 | [Fuhrer, The Origin of the KenKen Puzzle (Hey, Good Game)](https://www.hey.gg/blog/kenken) | [examples/kenken](examples/kenken/README.md) | 2026-12-24 |
 | 4 | [Fumoto, Everything Went Down Well (Screenshake 2016 keynote, video)](https://www.youtube.com/watch?v=12vimsFtKPU) | [examples/downwell](examples/downwell/README.md) | 2026-12-23 |
 | 4 | [Funcom, Anarchy Online: Music Collection (Steam, 2017)](https://store.steampowered.com/app/663420/Anarchy_Online_Music_Collection/) | [examples/anarchy-online](examples/anarchy-online/README.md) | 2026-12-08 |
 | 4 | [Gach, Chasm: The Kotaku Review (2018)](https://kotaku.com/chasm-the-kotaku-review-1828029598) | [examples/chasm](examples/chasm/README.md) | 2026-12-23 |
@@ -8143,6 +8157,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Hilliard, Game Informer (19 January 2014)](https://gameinformer.com/games/mew-genics/b/ios/archive/2014/01/19/birthing-and-breeding-cats-in-mew-genics) | [examples/mewgenics](examples/mewgenics/README.md) | 2026-12-23 |
 | 4 | [Hilliard, Super Meat Boy Forever: Dodging Saw Blades On A Touchscreen (Game Informer, 2014)](https://gameinformer.com/games/super_meat_boy_forever/b/ios/archive/2014/08/29/dodging-saw-blades-on-a-touchscreen) | [examples/super-meat-boy-forever](examples/super-meat-boy-forever/README.md) | 2026-12-23 |
 | 4 | [Hilliard, Super Meat Boy Forever: How To Fight A Boss In An Auto Runner (Game Informer, 2018)](https://gameinformer.com/preview/2018/09/03/how-to-fight-a-boss-in-an-auto-runner) | [examples/super-meat-boy-forever](examples/super-meat-boy-forever/README.md) | 2026-12-23 |
+| 4 | [Hintz, Have fun and do basic math with KenKen puzzles (Deseret News, 2015)](https://www.deseret.com/2015/4/28/20563639/have-fun-and-do-basic-math-with-kenken-puzzles/) | [examples/kenken](examples/kenken/README.md) | 2026-12-24 |
 | 4 | [historic_bruno, Remove rmgen tool (2011)](https://gitea.wildfiregames.com/0ad/0ad/commit/469d0fe5c59fdcd6637965d20d4aa3d1df423f62) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 4 | [Hodgson, Happy 37th Birthday, Pitfall Harry! (Activision, 2019)](https://blog.activision.com/activision/2019-04/RetroVision-Feature-Part-1-Happy-37th-Birthday-Pitfall-Harry) | [examples/pitfall](examples/pitfall/README.md) | 2026-12-24 |
 | 4 | [Hodgson, Pitfall! Prototypes (Activision, 2019)](https://blog.activision.com/activision/2019-04/RetroVision-Feature-Part-2-Pitfall-Prototypes) | [examples/pitfall](examples/pitfall/README.md) | 2026-12-24 |
@@ -8323,6 +8338,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Ken Allsop, Dome Keeper (PCGamesN, 2022)](https://www.pcgamesn.com/dome-keeper/terraria-meets-aliens) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
 | 4 | [Ken Allsop, New indie roguelike Megabonk defies launch warnings (PCGamesN, 2025)](https://www.pcgamesn.com/megabonk/new-action-roguelike-out-now) | [examples/megabonk](examples/megabonk/README.md) | 2026-12-21 |
 | 4 | [Ken Allsop, Slay the Spire 2's 'randomness' is broken, you're not just being superstitious (PCGamesN, 2026)](https://www.pcgamesn.com/slay-the-spire-2/correlated-rng) | [examples/slay-the-spire-2](examples/slay-the-spire-2/README.md) | 2026-12-23 |
+| 4 | [KenKen, FAQ](https://www.kenkenpuzzle.com/faq) | [examples/kenken](examples/kenken/README.md) | 2026-12-24 |
+| 4 | [KenKen, Our Story (2026)](https://discover.kenkenpuzzle.com/about) | [examples/kenken](examples/kenken/README.md) | 2026-12-24 |
 | 4 | [Kent and others, Same chronological order for events damages replayability (Steam forum, November 2024)](https://steamcommunity.com/app/597180/discussions/1/4625855423768032153/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
 | 4 | [Kerbal Space Program Wiki, Kerbin](https://wiki.kerbalspaceprogram.com/wiki/Kerbin) | [examples/kerbal-space-program](examples/kerbal-space-program/README.md) | 2026-12-23 |
 | 4 | [Kerr, Elegance, not simplicity: Devs weigh in on Downwell (Game Developer, 27 October 2015)](https://www.gamedeveloper.com/design/elegance-not-simplicity-devs-weigh-in-on-i-downwell-s-i-irresistible-charm) | [examples/downwell](examples/downwell/README.md) | 2026-12-23 |
@@ -8425,6 +8442,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Linjat puzzles.json (commit b7e4c20)](https://raw.githubusercontent.com/jsnell/linjat/b7e4c20b6d8bc725fd6e59526cbd28c0bc72e7ff/www/data/puzzles.json) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
 | 4 | [Linjat src/main.cc (commit b7e4c20)](https://raw.githubusercontent.com/jsnell/linjat/b7e4c20b6d8bc725fd6e59526cbd28c0bc72e7ff/src/main.cc) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
 | 4 | [Linzmayer, Mastering River Raid (Creative Computing Video and Arcade Games, 1983)](https://www.atarimagazines.com/cva/v1n2/riverraid.php) | [examples/pitfall](examples/pitfall/README.md) | 2026-12-24 |
+| 4 | [Lipton and Regan, Have Ten Years Brought Us Closer? (2019)](https://rjlipton.com/2019/02/18/have-ten-years-brought-us-closer/) | [examples/kenken](examples/kenken/README.md) | 2026-12-24 |
 | 4 | [Liquidream, Tiny River Raid (Lexaloffle BBS, 2017)](https://www.lexaloffle.com/bbs/?pid=36300) | [examples/pitfall](examples/pitfall/README.md) | 2026-12-24 |
 | 4 | [Liss, Old World: Wonders and Dynasties Review (eXplorminate, 12 February 2024)](https://explorminate.org/old-world-wonders-and-dynasties-review/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
 | 4 | [Livingston, Blue Prince review (PC Gamer, 7 April 2025)](https://www.pcgamer.com/games/puzzle/blue-prince-review/) | [examples/blue-prince](examples/blue-prince/README.md) | 2026-12-23 |
@@ -9888,6 +9906,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Veloren 0.18.0, common/src/terrain/biome.rs (GitLab)](https://gitlab.com/veloren/veloren/-/blob/v0.18.0/common/src/terrain/biome.rs) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
 | 4 | [Veloren 0.18.0, common/src/terrain/mod.rs (GitLab)](https://gitlab.com/veloren/veloren/-/blob/v0.18.0/common/src/terrain/mod.rs) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
 | 4 | [Veloren 0.18.0, LICENSE (GitLab)](https://gitlab.com/veloren/veloren/-/blob/v0.18.0/LICENSE) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
+| 4 | [Vennebush, AWOKK, Day 4: My Puzzles (2016)](https://mathjokes4mathyfolks.wordpress.com/2016/09/22/awokk-day-4-my-puzzles/) | [examples/kenken](examples/kenken/README.md) | 2026-12-24 |
 | 4 | [Versu, Blood & Laurels now in the App Store (12 June 2014)](https://versu.com/2014/06/12/blood-laurels-now-in-the-app-store/) | [examples/versu](examples/versu/README.md) | 2026-12-23 |
 | 4 | [Versu, FAQ (2014)](https://versu.com/support/faq/) | [examples/versu](examples/versu/README.md) | 2026-12-23 |
 | 4 | [Versu, News about Versu and Blood & Laurels (6 June 2014)](https://versu.com/2014/06/06/news-about-versu-and-blood-laurels/) | [examples/versu](examples/versu/README.md) | 2026-12-23 |
@@ -10497,6 +10516,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Justin Olivetti, Jukebox Heroes: Anarchy Online's soundtrack (Engadget, 2012)](https://www.engadget.com/2012-12-18-jukebox-heroes-anarchy-onlines-soundtrack.html) | [examples/anarchy-online](examples/anarchy-online/README.md) | 2026-12-08 |
 | 3 | [Kazdal, GALAK-Z: A 16-Bit Space Shooter for the Next Generation (PlayStation Blog, 10 June 2013)](https://blog.playstation.com/2013/06/10/galak-z-a-16-bit-space-shooter-for-the-next-generation/) | [examples/galak-z](examples/galak-z/README.md) | 2026-12-23 |
 | 3 | [Kelly, 80 Days review (PC Gamer, 2015)](https://www.pcgamer.com/80-days-review/) | [examples/80-days](examples/80-days/README.md) | 2026-12-24 |
+| 3 | [KenKen, About the Creator](https://www.kenkenpuzzle.com/teachers_creator) | [examples/kenken](examples/kenken/README.md) | 2026-12-24 |
+| 3 | [KenKen, Cool Facts](https://www.kenkenpuzzle.com/about_facts) | [examples/kenken](examples/kenken/README.md) | 2026-12-24 |
+| 3 | [KenKen, How to play online](https://www.kenkenpuzzle.com/howto_online) | [examples/kenken](examples/kenken/README.md) | 2026-12-24 |
+| 3 | [KenKen, Team](https://www.kenkenpuzzle.com/about_team) | [examples/kenken](examples/kenken/README.md) | 2026-12-24 |
+| 3 | [KenKen, What's KenKen?](https://www.kenkenpuzzle.com/about_what) | [examples/kenken](examples/kenken/README.md) | 2026-12-24 |
 | 3 | [Kerbal Space Program 2 on Steam (store page)](https://store.steampowered.com/app/954850/Kerbal_Space_Program_2/) | [examples/kerbal-space-program](examples/kerbal-space-program/README.md) | 2026-12-23 |
 | 3 | [Kerbal Space Program on Steam (store page)](https://store.steampowered.com/app/220200/Kerbal_Space_Program/) | [examples/kerbal-space-program](examples/kerbal-space-program/README.md) | 2026-12-23 |
 | 3 | [Khalifa, Talakat website, level MedLow/5,0,1 (generated script)](https://www.akhalifa.com/talakat/results/MedLow/5,0,1.json) | [examples/talakat](examples/talakat/README.md) | 2026-12-23 |
