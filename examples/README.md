@@ -304,6 +304,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists, or 
 - [Versu](versu/README.md) (interactive stories in text, iPad 2013 and 2014): social practices that offer actions to whoever fills their roles, characters that try each option, score the result by their wants and undo it, a conversation with a next speaker and a set of topics, reactions and broken norms as ordinary actions, opinions that spread by being told, and a story manager or written scenes that keep the plot on course, from the developers' paper, posts and slides.
 - [Voyageur](voyageur/README.md) (interactive fiction, role-playing, on its itch.io page): a galaxy for each game, and a paragraph for every planet from Improv, a grammar library that keeps the text consistent with a model of the planet.
 - [Road 96](road-96/README.md) (adventure, 2021): about 60 hand-written scenes in any order, with conditions, moods that may not come three times in a row, a new hero for every trip and a date that ends the game for everybody; and how two later games of the studio gave up parts of this.
+- [Fallen London](fallen-london/README.md) (role-playing game, interactive fiction, since 2009): hand-written scenes chosen by numbers called qualities, some at fixed places and some from a weighted deck; the studio's own tool and rules for writers, and what went wrong with the deck in fifteen years.
 
 ### Tools and other media
 

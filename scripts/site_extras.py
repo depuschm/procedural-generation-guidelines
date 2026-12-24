@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "fallen-london": "lucide/drama",
     "race-the-sun": "lucide/sunset",
     "road-96": "lucide/signpost-big",
     "desert-golfing": "lucide/flag-triangle-right",
