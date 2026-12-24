@@ -93,7 +93,15 @@ Daggerfall is famous for its size. The figures don't agree, and nobody read here
 | Ted Peterson, 2021 | Twice the size of Great Britain | From memory | [Peterson, March 2021](https://www.youtube.com/watch?v=nivB0f8NOyM) |
 | Inverse, 2018 | 62,394 square miles | Names no source | [Weaver, September 2018](https://www.inverse.com/article/48844-elder-scrolls-6-series-evolution-interview) |
 
-Nesmith thinks that all such numbers miss the point. Ten deserts and a hundred thousand deserts look the same to a player, who only sees that it is desert. A sandwich shop may offer 6,000 sandwiches, if you count every mixture of cheese, meat and vegetables. But people "don't see the permutations", they see that there are eight kinds of things. Skyrim feels large to Nesmith because one keeps finding something new, and this "often requires human effort" ([Nesmith, March 2026](https://www.timeextension.com/features/best-of-2026-im-the-luckiest-son-of-a-bch-in-the-industry-skyrims-bruce-nesmith-on-tsr-elder-scrolls-and-daggerfalls-miserable-crunch)).
+Nesmith thinks that all such numbers miss the point. Ten deserts and a hundred thousand deserts look the same to a player, who only sees that it is desert. A sandwich shop may offer 6,000 sandwiches, if you count every mixture of cheese, meat and vegetables. But people "don't see the permutations", they see the types of cheese, meat and vegetables, eight in all. Skyrim feels large to Nesmith because one keeps finding something new, and this "often requires human effort" ([Nesmith, March 2026](https://www.timeextension.com/features/best-of-2026-im-the-luckiest-son-of-a-bch-in-the-industry-skyrims-bruce-nesmith-on-tsr-elder-scrolls-and-daggerfalls-miserable-crunch)).
+
+The demo runs such a stall with 6,000 sandwiches from 29 things and asks how many kinds are left for somebody who doesn't notice small changes. The way it compares two sandwiches is a simple stand-in for an eye, not a measurement of people. The number depends on the eye: about 110, 25 or 9 kinds for a careful, a middling and a careless one.
+
+<div class="demo" data-demo="six-thousand-sandwiches" data-step="4" data-steps="1-4" markdown>
+
+[Interactive demo: Six thousand sandwiches, steps 1 to 4](../../demos/six-thousand-sandwiches.html#step=4&steps=1-4)
+
+</div>
 
 ### What the makers say today
 
