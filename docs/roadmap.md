@@ -43,7 +43,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - Two windows on one pond: the same ripples from a number and a clock, until one clock runs ahead (Sea of Thieves, `SPACE-10`)
 - One moment, three pairs of ears: who should hear which line (Overwatch, `DIAL-1`)
 - What hangs on the ferry: an option that takes a part of the world away (Endless Space 2)
-- Home before the lamps go out: the best route as a measure for the size of a map and the length of an evening (Strange Adventures in Infinite Space, `DESIGN-44`)
 - The bell and the flood: a danger that moves and could destroy its own remedy (Strange Adventures in Infinite Space, `QUEST-37`)
 - The first step is always dry: three ways to keep a hidden danger away from the start (Strange Adventures in Infinite Space, `PUZZ-7`)
 - Fences with a bulge: what redrawing, shrinking and giving up each do for parts that collide (Palapeli, `DUNG-14`)
