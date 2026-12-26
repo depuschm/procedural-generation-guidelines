@@ -130,13 +130,21 @@ The help came from another team. The gameplay programmers were working on flight
 | 20 m | 26 m | 30% | partly muffled | [GDC 2016](https://www.youtube.com/watch?v=zF_jcrTCMsA), [Montreal, part 4](https://www.youtube.com/watch?v=F2N8bbzhHd8) |
 | 20 m | 40 m | 100% | fully muffled | [GDC 2016](https://www.youtube.com/watch?v=zF_jcrTCMsA), [Montreal, part 4](https://www.youtube.com/watch?v=F2N8bbzhHd8) |
 
-One thing stays open. All three examples start from 20 metres, and Neumann also names 20 metres as "our range". So the detour may be compared with the straight line, or always with 20 metres. For the enemy upstairs it matters a lot: three metres away and three metres of detour would be 100% in one reading and 15% in the other (this page's sums, from [GDC 2016](https://www.youtube.com/watch?v=zF_jcrTCMsA)).
+One thing stays open. All three examples start from 20 metres, and Neumann also names 20 metres as "our range". So the detour may be compared with the straight line, or always with 20 metres. For the enemy upstairs it matters a lot: three metres away and three metres of detour would be 100% in one reading and 15% in the other (this page's sums, from [GDC 2016](https://www.youtube.com/watch?v=zF_jcrTCMsA)). In the houses of the demo below, the two readings differ most close to the ear. There only the comparison with the straight line makes such a neighbour quiet enough.
 
 The result is a smooth value instead of a switch. As an enemy comes nearer to the corner, their steps grow clearer, so that one can tell when they will appear. In a hiding place the world goes quiet, and that is information too. Lawlor calls it maybe the most important feature for playing by sound: one can almost "listen to the walls" ([GDC 2016](https://www.youtube.com/watch?v=zF_jcrTCMsA), [Montreal, part 4](https://www.youtube.com/watch?v=F2N8bbzhHd8)). A line such as the one that comes with McCree's deadly ultimate more or less ignores walls on purpose, because everybody must take cover at once ([Montreal, part 4](https://www.youtube.com/watch?v=F2N8bbzhHd8)).
 
-**Where it got in its own way.** To save data, steps on carpet were steps on concrete with a filter that takes away the high tones. The filter for walls did the same, and in Wwise the two add up. A step on carpet, barely behind a corner, vanished altogether. The team had to go through all carpet steps and give them another kind of filter ([Montreal, part 4](https://www.youtube.com/watch?v=F2N8bbzhHd8)). Each part was right, and the sum was wrong ([`TAX-19`](../../general/taxonomy.md#TAX-19)).
+In the demo an old dog listens to a cat with a bell. With a ray the bell jumps by 15 dB as the cat comes round a corner. With the way round it changes by less than 1 dB at a time, and grows before the cat can be seen.
 
-Other games on this site answer the same question in other ways. In [NieR:Automata](../nier-automata/README.md) people drew the zones for muffled sound by hand. [Tears of the Kingdom](../tears-of-the-kingdom/README.md) of 2023 looks for a path through voxels, as Overwatch does, but there each sound has one loudness, near that of the real thing, and the rest follows from the place.
+<div class="demo" data-demo="how-far-round-the-wall" data-step="6" data-steps="1-9" markdown>
+
+[Interactive demo: How far is it round the wall?, steps 1 to 9](../../demos/how-far-round-the-wall.html#step=6&steps=1-9)
+
+</div>
+
+**Where it got in its own way.** To save data, steps on carpet were steps on concrete with a filter that takes away the high tones. The filter for walls did the same, and in Wwise the two add up. A step on carpet, barely behind a corner, vanished altogether. The team had to go through all carpet steps and give them another kind of filter ([Montreal, part 4](https://www.youtube.com/watch?v=F2N8bbzhHd8)). Each part was right, and the sum was wrong ([`TAX-19`](../../general/taxonomy.md#TAX-19)). In step 9 of the demo, a rug and a wall do the same to somebody in clogs.
+
+Other games on this site answer the same question in other ways. In [NieR:Automata](../nier-automata/README.md) people drew the zones for muffled sound by hand. In the demo this comes close to the way round if each room gets its best value, but the sound jumps in every doorway. [Tears of the Kingdom](../tears-of-the-kingdom/README.md) of 2023 looks for a path through voxels, as Overwatch does, but there each sound has one loudness, near that of the real thing, and the rest follows from the place.
 
 ## An echo from four rays
 
