@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "endless-space-2": "lucide/share-2",
     "spilled-mushrooms": "lucide/turtle",
     "sea-of-thieves": "lucide/cloud",
     "overwatch-sound": "lucide/ear-off",
