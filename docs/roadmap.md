@@ -12,9 +12,11 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 
 **Game pages to consider.** None of them has been researched yet, so look first whether the sources carry a page.
 
+- Next in line: Vib-Ribbon (courses made from any music CD; Time Extension spoke with its makers in October 2026) and Crossfire (an online role-playing game with public source code, whose random maps have layouts such as onion, spiral and maze). One search each on 26 December found these starting points.
 - With known starting points: Trackmania, Darktide, the sound of GTA V (Japanese reports on the talk of 2014; the recording on GDC Vault can't be fetched by a script), The Void Rains Upon Her Heart (an interview of 2017 on bosses that attack in random order).
 - Searched once on 26 December, without a source by the makers on the generator: Tooth and Tail, Descenders, Unrailed!, Hexcells Infinite, Crypt of the NecroDancer. For Dungeon Alchemist only short remarks turned up. The studio of Future Unfolding wrote about its worlds, but its site bars AI assistants, so a person would have to read it. The same holds for Starsector, whose developer describes the making of its sectors on a blog that bars AI assistants. For The Battle of Polytopia, Slipways, Sundered and Avorion one search each found nothing by the makers on how the generator works.
 - Needs a person or a recording turned into text: Catacomb Kids. The talk "Constructing the Catacombs" (GDC 2015) explains its level generator, but GDC Vault has only the video. Nervous System writes about jigsaw puzzles whose pieces grow like crystals, but its site bars an AI assistant.
+- Searched once without a source on the generator: Naev and Endless Sky, whose star maps seem to be made by hand, and Warning Forever, whose one interview that turned up is about other things.
 - Probably thin: Football Manager's young players (a search on 26 December found mostly fan guides), Sword of Fargoal, Telengard, Universe Sandbox, Songs of Syx, Helldivers 2, Elden Ring Nightreign.
 - Not before their time: Mr Magpie's Harmless Card Game (after 18 February 2027) and Sea of Rifts (after its release).
 - Thinnest content types: bullet patterns, puzzles, space, textures, game design and platformer levels.
@@ -43,7 +45,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - Two windows on one pond: the same ripples from a number and a clock, until one clock runs ahead (Sea of Thieves, `SPACE-10`)
 - One moment, three pairs of ears: who should hear which line (Overwatch, `DIAL-1`)
 - What hangs on the ferry: an option that takes a part of the world away (Endless Space 2)
-- The bell and the flood: a danger that moves and could destroy its own remedy (Strange Adventures in Infinite Space, `QUEST-37`)
 - The first step is always dry: three ways to keep a hidden danger away from the start (Strange Adventures in Infinite Space, `PUZZ-7`)
 - Fences with a bulge: what redrawing, shrinking and giving up each do for parts that collide (Palapeli, `DUNG-14`)
 - Every fence in its own strip: a room for each random line, and what it costs (Palapeli, `SAMP-15`)
