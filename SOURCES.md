@@ -48,7 +48,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3578 sources.
+3582 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -62,6 +62,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Aikman, Generating Procedural Dungeons in Galak Z (Unite 2014)](https://www.youtube.com/watch?v=ySTpjT6JYFU) | [examples/galak-z](examples/galak-z/README.md), [general/cellular-automata](general/cellular-automata.md), [specific/caves](specific/caves/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-24 |
 | 8 | [Alex Evans, Learning from Failure: renderers for Dreams PS4 (SIGGRAPH 2015 slides)](https://advances.realtimerendering.com/s2015/AlexEvans_SIGGRAPH-2015-sml.pdf) | [examples/dreams](examples/dreams/README.md), [general/density-functions](general/density-functions.md), [general/randomness](general/randomness.md), [specific/meshes](specific/meshes/README.md) | 2026-12-06 |
 | 8 | [Andreas Aristidou, FABRIK project page](https://www.andreasaristidou.com/FABRIK.php) | [specific/animation](specific/animation/README.md) | 2026-12-18 |
+| 8 | [Andres, Board Game Design Day: KeyForge: Creating the World's First Unique Deck Game (GDC 2019, video)](https://www.youtube.com/watch?v=Gk3NITPmMvI) | [examples/keyforge](examples/keyforge/README.md), [general/grammars](general/grammars.md), [general/randomness](general/randomness.md), [general/taxonomy](general/taxonomy.md), [specific/items](specific/items/README.md) | 2026-12-26 |
 | 8 | [Angband Dev Team, Angband source code at release 4.2.6 (GitHub)](https://github.com/angband/angband/tree/4.2.6) | [examples/angband](examples/angband/README.md) | 2026-11-29 |
 | 8 | [Asirvatham and Hoppe, Terrain Rendering Using GPU-Based Geometry Clipmaps (GPU Gems 2, chapter 2, 2005)](https://developer.nvidia.com/gpugems/gpugems2/part-i-geometric-complexity/chapter-2-terrain-rendering-using-gpu-based-geometry) | [specific/terrain](specific/terrain/README.md) | 2026-12-24 |
 | 8 | [Authoring Consistent Landscapes with Flora and Fauna](https://www.cs.purdue.edu/homes/bbenes/papers/Nocca21ToG.pdf) | [general/showcase](general/showcase.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-15 |
@@ -2115,6 +2116,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [GamesBeat, Bethesda's Nesmith reflects on the difficult birth of Skyrim's Radiant Story system (2012)](https://gamesbeat.com/bethesdas-nesmith-reflects-on-the-difficult-birth-of-skyrims-radiant-story-system/) | [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 6 | [GamesBeat, Shadow of Mordor's Nemesis system draws from Burnout, football, and an architecture book (2015)](https://gamesbeat.com/shadow-of-mordors-nemesis-system-draws-from-burnout-football-and-an-architecture-book/) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md), [specific/characters](specific/characters/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-12-02 |
 | 6 | [GamesBeat, Shadow of Mordor's Nemesis system draws from Burnout, football, and an architecture book, page 2 (2015)](https://gamesbeat.com/shadow-of-mordors-nemesis-system-draws-from-burnout-football-and-an-architecture-book/2/) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
+| 6 | [Garfield and Gary, Think Like a Game Designer #11: Richard Garfield (podcast, 2019)](https://justingarydesign.substack.com/p/think-like-a-game-designer-11-richard-8fd) | [examples/keyforge](examples/keyforge/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-26 |
 | 6 | [Garst, Developing Spore: An oral history 10 years on (Game Developer, 2018)](https://www.gamedeveloper.com/audio/developing-i-spore-i-an-oral-sporal-history-10-years-on) | [examples/spore](examples/spore/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-29 |
 | 6 | [gaseous-giganticus README (Cameron)](https://raw.githubusercontent.com/smcameron/gaseous-giganticus/f08cc5d683197481e9a3bde2e7b76afff8762c34/README.md) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md), [general/simulation](general/simulation.md) | 2026-12-06 |
 | 6 | [Gaudl et al., Rapid game jams with fluidic games: A user study & design methodology (Entertainment Computing, 2018)](https://www.kmjn.org/publications/RapidGameJams_EntCom.pdf) | [examples/gamika](examples/gamika/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-08 |
@@ -2141,6 +2143,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Gemini, simulate.py (commit e6ab676)](https://raw.githubusercontent.com/ExpressiveIntelligence/Gemini/e6ab676e99d303e6d44292a0d66a1e3c7ba5808b/asp/simulate.py) | [examples/gemini-germinate](examples/gemini-germinate/README.md), [general/search-based](general/search-based.md), [specific/game-design](specific/game-design/README.md) | 2026-12-22 |
 | 6 | [geninfo.js](https://github.com/pernyblom/pernyblom.github.io/blob/4c7bda3cd3457bed7a781f2fe879ddf97651f4e9/abundant-music/js/geninfo.js) | [examples/abundant-music](examples/abundant-music/README.md), [general/randomness](general/randomness.md) | 2026-12-23 |
 | 6 | [Getting Players Emotionally Invested in Procedural Characters in 'Wildermyth'](https://gdcvault.com/play/1027614/Independent-Games-Summit-Session-Getting) | [examples/wildermyth](examples/wildermyth/README.md), [specific/characters](specific/characters/README.md) | 2026-12-02 |
+| 6 | [Ghost Galaxy, 'Tis But A Token (2022)](https://keyforging.com/tis-but-a-token/) | [examples/keyforge](examples/keyforge/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-26 |
+| 6 | [Ghost Galaxy, Dis in Formats (2022)](https://keyforging.com/dis-in-formats/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
 | 6 | [Ghost Ship Games, UPDATE 21: GOING LETHAL (Steam, 6 February 2019)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/1750114627262954070) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 6 | [Gillick, Roberts and Engel, GrooVAE: Generating and Controlling Expressive Drum Performances (Magenta, 2019)](https://magenta.withgoogle.com/groovae) | [examples/music-vae](examples/music-vae/README.md) | 2026-12-23 |
 | 6 | [Gingold, SimCity reverse diagrams (2016)](https://smalltalkzoo.computerhistory.org/users/Dan/uploads/SimCityReverseDiagrams.pdf) | [examples/simcity](examples/simcity/README.md) | 2026-12-23 |
@@ -3633,7 +3637,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-8304 sources.
+8343 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -4607,6 +4611,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Famitsu, GDC 2024 report on the physics of Tears of the Kingdom (2024, in Japanese)](https://www.famitsu.com/news/202403/21337727.html) | [examples/tears-of-the-kingdom](examples/tears-of-the-kingdom/README.md) | 2026-12-24 |
 | 5 | [Famitsu, How the music of NieR:Automata is made: Okabe, Hoashi and Saito (2016, in Japanese)](https://www.famitsu.com/news/201608/17113095.html) | [examples/nier-automata](examples/nier-automata/README.md) | 2026-12-23 |
 | 5 | [Famitsu, report on the CEDEC 2017 talk on Trico's procedural animation (2017, in Japanese)](https://www.famitsu.com/news/201709/01140918.html) | [examples/the-last-guardian](examples/the-last-guardian/README.md), [specific/animation](specific/animation/README.md) | 2026-12-15 |
+| 5 | [Fantasy Flight Games, Quixo the "Adventurer": Brad Andres on KeyForge (2018, repost by Miniature Gaming Guide)](https://miniaturegamingguide.com/quixo-the-adventurer/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
 | 5 | [FAQ](https://thesaplinggame.com/faq) | [examples/the-sapling](examples/the-sapling/README.md), [general/simulation](general/simulation.md) | 2026-12-23 |
 | 5 | [Far Cry 5 (Wikipedia)](https://en.wikipedia.org/wiki/Far_Cry_5) | [examples/far-cry-5](examples/far-cry-5/README.md) | 2026-12-22 |
 | 5 | [Far Cry New Dawn (Wikipedia)](https://en.wikipedia.org/wiki/Far_Cry_New_Dawn) | [examples/far-cry-5](examples/far-cry-5/README.md) | 2026-12-22 |
@@ -4798,6 +4803,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [GamingBolt, The Riftbreaker Interview: Progression, Crafting, Length, and More (28 June 2021)](https://gamingbolt.com/the-riftbreaker-interview-progression-crafting-length-and-more) | [examples/the-riftbreaker](examples/the-riftbreaker/README.md) | 2026-12-23 |
 | 5 | [Garbe et al., StoryAssembler (FDG 2019)](https://mkremins.github.io/publications/StoryAssembler.pdf) | [examples/gemini-germinate](examples/gemini-germinate/README.md) | 2026-12-22 |
 | 5 | [García Jimeno, Análisis musical y arquitectura textual (JoSSIT 8, 2025)](https://uvadoc.uva.es/server/api/core/bitstreams/e88ee46b-922f-4f75-9fb6-0d53ad33d325/content) | [examples/monkey-island-2](examples/monkey-island-2/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-22 |
+| 5 | [Garfield and Gary, Think Like a Game Designer #31: Richard Garfield (podcast, 2021)](https://justingarydesign.substack.com/p/think-like-a-game-designer-31-richard-047) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
 | 5 | [gaseous-gusty-ball README (Cameron, 2026)](https://raw.githubusercontent.com/smcameron/gaseous-gusty-ball/772a570b385942e40569c47ca7fa9b2380bcc0d3/README.md) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md) | 2026-12-06 |
 | 5 | [Gaudl et al., Exploring Novel Game Spaces with Fluidic Games (AISB, arXiv 2018)](https://arxiv.org/abs/1803.01403) | [examples/gamika](examples/gamika/README.md) | 2026-12-08 |
 | 5 | [GAVEL, archives.py (commit 1a849c3)](https://github.com/gdrtodd/gavel/blob/1a849c3ba00c3ecb1194c202451a617ef0556b60/archives.py) | [examples/gavel](examples/gavel/README.md), [general/search-based](general/search-based.md) | 2026-12-23 |
@@ -4841,6 +4847,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Gerli, La storia di Noctis, il No Man's Sky italiano (Multiplayer.it, 2023)](https://multiplayer.it/articoli/la-storia-di-noctis-il-no-mans-sky-italiano.html) | [examples/noctis](examples/noctis/README.md) | 2026-12-23 |
 | 5 | [Gerli, The Making Of Noctis (Time Extension, 2023)](https://www.timeextension.com/features/the-making-of-noctis-the-no-mans-sky-forerunner-whose-creator-retreated-from-the-world) | [examples/noctis](examples/noctis/README.md) | 2026-12-23 |
 | 5 | [Ghoshal, How Alto's Odyssey transports players to a whole new world (The Next Web, 5 March 2018)](https://thenextweb.com/news/how-altos-odyssey-transports-players-to-a-whole-new-world) | [examples/altos-odyssey](examples/altos-odyssey/README.md), [specific/game-design](specific/game-design/README.md) | 2026-12-24 |
+| 5 | [Ghost Galaxy, KeyForge Master Rulebook 18.4 (2026)](https://keyforging.com/wp-content/uploads/2026/06/KeyForge-Master-Rulebook-v18-4.pdf) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
+| 5 | [Ghost Galaxy, KeyForge: Grim Reminders, The Wind Which Blew Us Here! (Gamefound update 9, 2023)](https://gamefound.com/en/projects/ghost-galaxy-games/keyforge-grim-reminders/updates/9) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
 | 5 | [Ghost Ship Games and Pugstorm, Streaming Core Keeper with Pugstorm! (YouTube, 2025)](https://www.youtube.com/watch?v=65BqNnWyZPs) | [examples/core-keeper](examples/core-keeper/README.md) | 2026-12-23 |
 | 5 | [Ghost Ship Games, Below Decks at Ghost Ship: in the studio with Mission Control (Steam, 9 July 2024)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/4240783699902507168) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-30 |
 | 5 | [Ghost Ship Games, Biome change for Update 33 (Steam, 8 January 2021)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/2931247325901225083) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
@@ -6689,6 +6697,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [TextWorld at commit 2e28905, text_grammar.py (source code)](https://github.com/microsoft/TextWorld/blob/2e28905245d3ece9a891b5a23b893ed1634b5b33/textworld/generator/text_grammar.py) | [examples/textworld](examples/textworld/README.md), [examples/tracery](examples/tracery/README.md) | 2026-12-23 |
 | 5 | [TextWorld at commit 2e28905, tw-make (source code)](https://github.com/microsoft/TextWorld/blob/2e28905245d3ece9a891b5a23b893ed1634b5b33/scripts/tw-make) | [examples/textworld](examples/textworld/README.md) | 2026-12-23 |
 | 5 | [TextWorld at commit 2e28905, world.py (source code)](https://github.com/microsoft/TextWorld/blob/2e28905245d3ece9a891b5a23b893ed1634b5b33/textworld/generator/world.py) | [examples/textworld](examples/textworld/README.md) | 2026-12-23 |
+| 5 | [Tharp, Keyforge Data Scraping Part 3: Plots (2018)](https://d3v6tisschbcnk.cloudfront.net/keyforge-data-scraping-part-3-plots/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
 | 5 | [Thawonmas and Shuda, Comic Layout for Automatic Comic Generation from Game Log (IFIP, 2008)](https://rd.springer.com/content/pdf/10.1007/978-0-387-09701-5_10.pdf) | [general/showcase](general/showcase.md), [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
 | 5 | [The Arreat Summit (Blizzard), Diablo II: Lord of Destruction, Basics](https://classic.battle.net/diablo2exp/basics/) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
 | 5 | [The Batch, AI Creates an Interactive Minecraft-Like World in Real Time (November 2024)](https://www.deeplearning.ai/the-batch/ai-creates-an-interactive-minecraft-like-world-in-real-time) | [examples/oasis](examples/oasis/README.md), [general/machine-learning](general/machine-learning.md) | 2026-12-22 |
@@ -8278,6 +8287,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Fallen London patch notes, week ending 9 August 2024 (Failbetter forum, posted by a player)](https://community.failbettergames.com/t/patch-notes/19404/477) | [examples/fallen-london](examples/fallen-london/README.md) | 2026-12-24 |
 | 4 | [Falling-sand game (Wikipedia)](https://en.wikipedia.org/wiki/Falling-sand_game) | [examples/sandspiel](examples/sandspiel/README.md), [examples/the-powder-toy](examples/the-powder-toy/README.md) | 2026-12-23 |
 | 4 | [Famitsu, report on the GDC 2016 talk on Downwell (2016, in Japanese)](https://www.famitsu.com/news/201603/16101475.html) | [examples/downwell](examples/downwell/README.md) | 2026-12-23 |
+| 4 | [Fantasy Flight Games, Archon Names (2018, repost by Miniature Gaming Guide)](https://miniaturegamingguide.com/archon-names/) | [examples/keyforge](examples/keyforge/README.md), [general/grammars](general/grammars.md) | 2026-12-26 |
+| 4 | [Fantasy Flight Games, Dark Tidings (2020, repost by Miniature Gaming Guide)](https://miniaturegamingguide.com/dark-tidings/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
+| 4 | [Fantasy Flight Games, Down, But Not Out (2021, repost by Miniature Gaming Guide)](https://miniaturegamingguide.com/down-but-not-out/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
+| 4 | [Fantasy Flight Games, Mass Mutation (2020, repost by Miniature Gaming Guide)](https://miniaturegamingguide.com/mass-mutation/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
 | 4 | [fastscapelib-fortran, Diffusion.f90 (GitHub)](https://github.com/fastscape-lem/fastscapelib-fortran/blob/master/src/Diffusion.f90) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
 | 4 | [Faulkner, Road 96 Review (PlayStation LifeStyle, 2022)](https://www.playstationlifestyle.net/review/865079-road-96-review-ps5-worth-playing) | [examples/road-96](examples/road-96/README.md) | 2026-12-24 |
 | 4 | [Fenlon, Alien: Isolation 2 leads on taking the alien outside (PC Gamer, 2026)](https://www.pcgamer.com/games/horror/an-evolved-game-of-cat-and-mouse-alien-isolation-2-leads-on-taking-the-alien-outside-the-good-kind-of-ai-and-why-a-sequel-took-so-long/) | [examples/alien-isolation](examples/alien-isolation/README.md) | 2026-12-23 |
@@ -8289,6 +8302,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [fer, picbreeder_genomes_lineages.ipynb (commit 67c270c, 2025)](https://github.com/akarshkumar0101/fer/blob/67c270c197d8243435d6a9ad036e26c9c5e3712d/src/picbreeder_genomes_lineages.ipynb) | [examples/picbreeder](examples/picbreeder/README.md) | 2026-12-23 |
 | 4 | [Fernandez, Interview with Alto's Odyssey developer Snowman founder Ryan Cash (Android Authority, 5 August 2018)](https://www.androidauthority.com/interview-altos-snowman-ryan-cash-891232/) | [examples/altos-odyssey](examples/altos-odyssey/README.md) | 2026-12-24 |
 | 4 | [Ferrero, A Study about Adaptive Music through Analysis and Design, Södertörn University (2013)](https://www.diva-portal.org/smash/get/diva2:708038/FULLTEXT01.pdf) | [examples/portal-2](examples/portal-2/README.md) | 2026-12-23 |
+| 4 | [FFG Forum Archive, Deck Algorithm "Card Combos" (2019)](https://ffg-forum-archive.entropicdreams.com/topic/289196-deck-algorithm-card-combos/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
 | 4 | [FIDE, Qualification for the Freestyle Chess World Championship 2027, Regulations (PDF)](https://handbook.fide.com/files/handbook/FreeStyle2027Qualification.pdf) | [examples/chess960](examples/chess960/README.md) | 2026-12-22 |
 | 4 | [figurator.js](https://github.com/pernyblom/pernyblom.github.io/blob/4c7bda3cd3457bed7a781f2fe879ddf97651f4e9/abundant-music/js/figurator.js) | [examples/abundant-music](examples/abundant-music/README.md) | 2026-12-23 |
 | 4 | [Filipowicz and Caldwell, The evolution of Alto's Odyssey: A Q&A with Team Alto (iMore, 21 February 2018)](https://www.imore.com/the-evolution-altos-odyssey-q-and-a) | [examples/altos-odyssey](examples/altos-odyssey/README.md) | 2026-12-24 |
@@ -8502,6 +8516,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Germinate, generate_intent.js (commit 2761bed)](https://raw.githubusercontent.com/ExpressiveIntelligence/Germinate/2761bed74a0ec4fa839057c0059348b1321a2ce2/client/generate_intent.js) | [examples/gemini-germinate](examples/gemini-germinate/README.md) | 2026-12-22 |
 | 4 | [Germinate, main.js (commit 2761bed)](https://raw.githubusercontent.com/ExpressiveIntelligence/Germinate/2761bed74a0ec4fa839057c0059348b1321a2ce2/client/main.js) | [examples/gemini-germinate](examples/gemini-germinate/README.md) | 2026-12-22 |
 | 4 | [Germinate, parse_game_asp.js (commit 2761bed)](https://raw.githubusercontent.com/ExpressiveIntelligence/Germinate/2761bed74a0ec4fa839057c0059348b1321a2ce2/client/parse_game_asp.js) | [examples/gemini-germinate](examples/gemini-germinate/README.md) | 2026-12-22 |
+| 4 | [Ghost Galaxy, 2024 Alliance Restricted List (2024)](https://keyforging.com/2024-alliance-restricted-list/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
+| 4 | [Ghost Galaxy, End of the Twin Deck Service (2026)](https://keyforging.com/end-of-the-twin-deck-service/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
+| 4 | [Ghost Galaxy, It's ALIVE! (2022)](https://keyforging.com/it-is-alive/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
+| 4 | [Ghost Galaxy, Meet the Menagerie (2023)](https://keyforging.com/meet-the-menagerie/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
 | 4 | [Ghost Ship Games, 2018 Roadmap Revealed (Steam, 29 August 2018)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/1707314854877092386) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 4 | [Ghost Ship Games, DRG: Survivor, DarkSwarm, and SpellRogue announced from Ghost Ship Publishing (Steam, 3 March 2023)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/3662027393121456129) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 4 | [Ghost Ship Games, Hey miner! Wanna hear a lot more about Season 05? (Steam, 29 April 2024)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/4170972198114075553) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
@@ -8524,6 +8542,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Ghost Ship Games, UPDATE 33: NEW FRONTIERS (Steam, 4 February 2021)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/3029203154509224465) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 4 | [Ghost Ship Games, UPDATE 34 - Hotfix 4 (Steam, 5 May 2021)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/3068617895596460554) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 4 | [Ghost Ship Games, Update 9: Drill You Later! (Steam, 9 March 2018)](https://steamcommunity.com/games/DeepRockGalactic/announcements/detail/1671271470677582983) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
+| 4 | [Gilbert, What happened to Keyforge? (Tabletop Gaming, 2024)](https://www.tabletopgaming.co.uk/features/what-happened-to-keyforge/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
 | 4 | [Gillen, CIVilized conversation with Soren Johnson (GamesRadar, 2008)](https://www.gamesradar.com/civilized-conversation-with-soren-johnson/) | [examples/seven-cities-of-gold](examples/seven-cities-of-gold/README.md) | 2026-12-24 |
 | 4 | [God Minded Gaming, Review of Beat Hazard 2 (2020)](https://www.godmindedgaming.com/reviews/beat_hazard_2.html) | [examples/beat-hazard](examples/beat-hazard/README.md) | 2026-12-23 |
 | 4 | [Goddard, reply in How to get your shadow to fight (Killer Instinct Forums, 2016)](https://forums.ultra-combo.com/t/how-to-get-your-shadow-to-fight/16307/16) | [examples/killer-instinct](examples/killer-instinct/README.md) | 2026-12-23 |
@@ -9305,6 +9324,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Nava, Creating the Art of 'ABZU' (GDC 2017, GDC Vault)](https://gdcvault.com/play/1024409/Creating-the-Art-of-ABZ) | [examples/abzu](examples/abzu/README.md) | 2026-12-23 |
 | 4 | [Nava, Explore a Lush and Mysterious Ocean World in Giant Squid's ABZÛ (PlayStation Blog, 12 June 2015)](https://blog.playstation.com/2015/06/12/explore-a-lush-and-mysterious-ocean-world-in-giant-squids-abzu/) | [examples/abzu](examples/abzu/README.md) | 2026-12-23 |
 | 4 | [Neff, NARG: Noita Alchemy Recipes](https://neffc.github.io/narg/) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
+| 4 | [Nerdlab, Keyforge: A Game Design Review of the Unique Deck Idea (2019)](https://nerdlab-games.com/keyforge-a-game-design-review-of-the-unique-deck-idea/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
 | 4 | [Nerial, Reigns 10 Year Anniversary Update (Steam, August 2026)](https://store.steampowered.com/news/app/474750/view/701024152480384714) | [examples/reigns](examples/reigns/README.md) | 2026-12-24 |
 | 4 | [Nerial, Reigns: Three Kingdoms, First patch and a thank you (Steam, January 2024)](https://store.steampowered.com/news/app/2437040/view/3966049540921763017) | [examples/reigns](examples/reigns/README.md) | 2026-12-24 |
 | 4 | [Nerial, Reigns: Three Kingdoms, Patch Notes 1.3749.3665 (Steam, January 2024)](https://store.steampowered.com/news/app/2437040/view/3966049540918553506) | [examples/reigns](examples/reigns/README.md) | 2026-12-24 |
@@ -10917,6 +10937,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Blizzard, Overwatch 2 Patch Notes, June 2023](https://overwatch.blizzard.com/en-us/news/patch-notes/live/2023/06/) | [examples/overwatch-sound](examples/overwatch-sound/README.md) | 2026-12-26 |
 | 3 | [Boiling Steam, Sid Meier's Memoir (review)](https://boilingsteam.com/sid-meier-memoir/) | [examples/covert-action](examples/covert-action/README.md) | 2026-12-24 |
 | 3 | [Bokor, Review: City of Gangsters (Third Coast Review, 2021)](https://thirdcoastreview.com/games-tech/2021/08/06/review-city-of-gangsters) | [examples/city-of-gangsters](examples/city-of-gangsters/README.md) | 2026-12-22 |
+| 3 | [Bolding, Magic: The Gathering's creator has a new card game in which every deck is unique (PC Gamer, 2018)](https://www.pcgamer.com/magic-the-gatherings-creator-has-a-new-card-game-in-which-every-deck-is-unique/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
 | 3 | [Bowserinator, The Powder Box, README (2023 to 2024)](https://github.com/Bowserinator/TPTBox/blob/11135b8252e1509e8dac9b90a573d676fdb645b6/README.md) | [examples/sandspiel](examples/sandspiel/README.md), [examples/the-powder-toy](examples/the-powder-toy/README.md) | 2026-12-26 |
 | 3 | [Brewer, Cheng, Dumas and Laidacker, AI Postmortems (GDC Vault, 2013)](https://gdcvault.com/play/1018058) | [examples/warframe](examples/warframe/README.md) | 2026-12-23 |
 | 3 | [Brickless, The game is too hard (Steam forum, 18 February 2024)](https://steamcommunity.com/app/2321470/discussions/0/6292161380819027512/) | [examples/deep-rock-galactic-survivor](examples/deep-rock-galactic-survivor/README.md) | 2026-12-26 |
@@ -10927,6 +10948,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Brown, Software (danielbrownmusic.com)](https://www.danielbrownmusic.com/software/) | [examples/rise-of-the-tomb-raider](examples/rise-of-the-tomb-raider/README.md) | 2026-12-22 |
 | 3 | [Brown, Threes! update makes games slightly faster, slightly less random (Pocket Gamer, 2014)](https://www.pocketgamer.com/threes/threes-update-makes-games-slightly-faster-slightly-less-random/) | [examples/threes](examples/threes/README.md) | 2026-12-23 |
 | 3 | [Brown, Wobbledogs review (NME, 2022)](https://www.nme.com/reviews/wobbledogs-review-3201989) | [examples/wobbledogs](examples/wobbledogs/README.md) | 2026-12-23 |
+| 3 | [Bucholtz, "Unfortunate" KeyForge deck names (The Comeback, 2018)](https://thecomeback.com/gaming/unfortunate-keyforge-deck-titanflayer-farmer-racism.html) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
 | 3 | [Buried Giant Studios, Oath: New Foundations, project updates (BackerKit, 2026)](https://oath-new-foundations.backerkit.com/hosted_preorders/project_updates) | [examples/oath](examples/oath/README.md) | 2026-12-24 |
 | 3 | [Burke, Welcome back to the war: Phoenix Point Year One Edition review (Gaming Trend, 2020)](https://gamingtrend.com/reviews/welcome-back-to-the-war-phoenix-point-year-one-edition-review/) | [examples/phoenix-point](examples/phoenix-point/README.md) | 2026-12-24 |
 | 3 | [Caedes91 and others, Galaxy generation seed (Steam forum, August 2018)](https://steamcommunity.com/app/392110/discussions/0/1744469130482416583/) | [examples/endless-space-2](examples/endless-space-2/README.md) | 2026-12-26 |
@@ -10956,6 +10978,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Cho, rRootage 0.24, rr.h (source code)](https://github.com/abagames/rrootage/blob/1a4e316f0791b16492597f502426352bcacd1f89/src/rr.h) | [examples/rrootage](examples/rrootage/README.md) | 2026-12-22 |
 | 3 | [Cho, rRootage, first commit on GitHub (January 2018)](https://github.com/abagames/rrootage/tree/e906622611ff3d168867248644eaff6ddfa75862) | [examples/rrootage](examples/rrootage/README.md) | 2026-12-22 |
 | 3 | [ChrisC4622, CPU Bach: a review (Michel Buffa's page, CMU)](https://www.cs.cmu.edu/~buffa/videogames/CPUBachReview.html) | [examples/cpu-bach](examples/cpu-bach/README.md) | 2026-12-22 |
+| 3 | [Christiansen, Keyforge: Asi es el nuevo juego de cartas del creador de Magic (La Tercera, 2018, in Spanish)](https://www.latercera.com/mouse/keyforge-magic-richard-garfield/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
 | 3 | [Chucklefish (mollygos), 7th July – Trippy Terrains (Starbound dev blog, 2015)](https://playstarbound.com/7th-july-trippy-terrains/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 3 | [Chucklefish, How the beta is going to work (2013)](https://playstarbound.com/how-the-beta-is-going-to-work/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 3 | [Chucklefish, October 21st – Terrain Generation (Starbound dev blog, 2014)](https://playstarbound.com/october-21st-terrain-generation/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
@@ -11064,6 +11087,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Failbetter Games, Echo Bazaar is becoming Fallen London! (2012)](https://www.failbettergames.com/news/echo-bazaar-is-becoming-fallen-london) | [examples/fallen-london](examples/fallen-london/README.md) | 2026-12-24 |
 | 3 | [Failbetter Games, Shipwreck, Death and Legacies (2013)](https://www.failbettergames.com/news/shipwreckdeath-and-legacies) | [examples/fallen-london](examples/fallen-london/README.md) | 2026-12-24 |
 | 3 | [falsehead, ToeJam & Earl review (HonestGamers)](https://www.honestgamers.com/2195/genesis/toejam-earl/review.html) | [examples/toejam-and-earl](examples/toejam-and-earl/README.md) | 2026-12-24 |
+| 3 | [Fantasy Flight Games, Age of Ascension (2019, repost by Miniature Gaming Guide)](https://miniaturegamingguide.com/age-of-ascension/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
 | 3 | [Far Future Enterprises, home page](https://www.farfuture.net/) | [examples/traveller](examples/traveller/README.md) | 2026-12-23 |
 | 3 | [Fastminer07, The Slow Collapse of Codemasters (2026, video)](https://www.youtube.com/watch?v=DE6n51lgeds) | [examples/dirt-4](examples/dirt-4/README.md) | 2026-12-23 |
 | 3 | [Favis, Children Of Morta Makes Dungeon Crawling A Family Affair (Game Informer, 2019)](https://gameinformer.com/2019/06/03/children-of-morta-makes-dungeon-crawling-a-family-affair) | [examples/children-of-morta](examples/children-of-morta/README.md) | 2026-12-24 |
@@ -11072,6 +11096,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [fer, LICENSE (commit 67c270c)](https://github.com/akarshkumar0101/fer/blob/67c270c197d8243435d6a9ad036e26c9c5e3712d/LICENSE) | [examples/picbreeder](examples/picbreeder/README.md) | 2026-12-23 |
 | 3 | [fer, process_pb.py (commit 67c270c, 2025)](https://github.com/akarshkumar0101/fer/blob/67c270c197d8243435d6a9ad036e26c9c5e3712d/src/process_pb.py) | [examples/picbreeder](examples/picbreeder/README.md) | 2026-12-23 |
 | 3 | [fer, skull.zip (commit 67c270c)](https://github.com/akarshkumar0101/fer/blob/67c270c197d8243435d6a9ad036e26c9c5e3712d/picbreeder_genomes/skull.zip) | [examples/picbreeder](examples/picbreeder/README.md) | 2026-12-23 |
+| 3 | [FFG Forum Archive, How unique is unique? (2018)](https://ffg-forum-archive.entropicdreams.com/topic/281717-how-unique-is-unique) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
 | 3 | [Filippidis, Really Bad Chess Review (GameGrin, 2016)](https://www.gamegrin.com/mobile/really-bad-chess-review/) | [examples/really-bad-chess](examples/really-bad-chess/README.md) | 2026-12-23 |
 | 3 | [Finding Alien challenge arena (Steam forum, February 2025)](https://steamcommunity.com/app/1621690/discussions/0/603021563739072550/) | [examples/core-keeper](examples/core-keeper/README.md) | 2026-12-23 |
 | 3 | [Finn Brice, Forest Biome (Starbound dev blog, 2012)](https://playstarbound.com/forest-biome/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
@@ -11168,6 +11193,17 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Germinate, compiler/package.json (commit 2761bed)](https://raw.githubusercontent.com/ExpressiveIntelligence/Germinate/2761bed74a0ec4fa839057c0059348b1321a2ce2/compiler/package.json) | [examples/gemini-germinate](examples/gemini-germinate/README.md) | 2026-12-22 |
 | 3 | [Geryk, In search of old New Worlds (Computer Games Magazine 182, on Wargame_[space], 2014)](https://www.wargamespace.com/2014/05/05/in-search-of-old-new-worlds/) | [examples/seven-cities-of-gold](examples/seven-cities-of-gold/README.md) | 2026-12-24 |
 | 3 | [Get multiple altars for a boss (Elder) on the map (Steam forum, March 2024)](https://steamcommunity.com/app/892970/discussions/0/4295943916782871349/) | [examples/valheim](examples/valheim/README.md) | 2026-12-23 |
+| 3 | [Ghost Galaxy, Deck Clones](https://keyforging.com/deck-clones/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
+| 3 | [Ghost Galaxy, Enhance Your Vault Experience (2023)](https://keyforging.com/enhance-your-vault-experience/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
+| 3 | [Ghost Galaxy, Ghost Galaxy Acquires KeyForge (2022)](https://keyforging.com/ghost-galaxy-acquires-keyforge/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
+| 3 | [Ghost Galaxy, Introducing KeyForge: Discovery (2024)](https://keyforging.com/introducing-keyforge-discovery/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
+| 3 | [Ghost Galaxy, KeyForge Alternative Formats Guide 1.1 (2026)](https://keyforging.com/wp-content/uploads/2026/05/KeyForge-AFG-v1.1b.pdf) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
+| 3 | [Ghost Galaxy, KeyForge: Crucible Clash Coming in September (2025)](https://keyforging.com/keyforge-crucible-clash-in-september/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
+| 3 | [Ghost Galaxy, KeyForge: Tokens of Change Announcement (2024)](https://keyforging.com/keyforge-tokens-of-change-announcement/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
+| 3 | [Ghost Galaxy, KeyForge: Unchained 2023 Deck](https://keyforging.com/products/keyforge-unchained-2023-deck/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
+| 3 | [Ghost Galaxy, More Than Just a Token Character (2022)](https://keyforging.com/token-creatures/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
+| 3 | [Ghost Galaxy, The Winds of Exchange Nears (2023)](https://keyforging.com/the-winds-of-exchange-nears/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
+| 3 | [Ghost Galaxy, Winds of Gamefound (2022)](https://keyforging.com/winds-of-gamefound/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
 | 3 | [Giant Squid (studio site)](https://giantsquidstudios.com/) | [examples/abzu](examples/abzu/README.md) | 2026-12-23 |
 | 3 | [Gilmour, Try and outrun enormous invertebrates in 2D endless-runner Worm Run (Pocket Gamer, 2013)](https://www.pocketgamer.com/worm-run/try-and-outrun-enormous-invertebrates-in-2d-endless-runner-worm-run/) | [examples/worm-run](examples/worm-run/README.md) | 2026-12-22 |
 | 3 | [Giovetti, Midwinter (Compute! 139, April 1992)](https://www.atarimagazines.com/compute/issue139/116_Midwinter.php) | [examples/lords-of-midnight](examples/lords-of-midnight/README.md) | 2026-12-24 |
@@ -11482,6 +11518,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Pocket Gamer, Really Bad Chess is out now on Android (2017)](https://www.pocketgamer.com/really-bad-chess/zach-gages-really-bad-chess-is-out-now-on-android-published-by-noodlecake/) | [examples/really-bad-chess](examples/really-bad-chess/README.md) | 2026-12-23 |
 | 3 | [Polygon, Really Bad Chess, how to play (Puzzmo)](https://www.polygon.com/24126394/really-bad-chess-puzzmo/) | [examples/really-bad-chess](examples/really-bad-chess/README.md) | 2026-12-23 |
 | 3 | [Potter, Phoenix Point review: Return of the king? (Film Stories, 2020)](https://filmstories.co.uk/reviews/phoenix-point-review-return-of-the-king/) | [examples/phoenix-point](examples/phoenix-point/README.md) | 2026-12-24 |
+| 3 | [Poulsen and Thurot, Two Minds about KeyForge (Space-Biff!, 2019)](https://spacebiff.com/2019/06/18/keyforge/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
 | 3 | [Powder Toy Wiki, Saves](https://powdertoy.co.uk/Wiki/W/Saves.html) | [examples/the-powder-toy](examples/the-powder-toy/README.md) | 2026-12-26 |
 | 3 | [Power Up Gaming, 5 Best Map Seeds in Anno 117: Pax Romana (2025)](https://powerupgaming.co.uk/2025/11/18/best-map-seeds-in-anno-117-pax-romana/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
 | 3 | [PQube, Spyder: Agent 8 is coming to PC and consoles! (4 June 2026)](https://pqube.co.uk/news/spyder-agent-8-is-coming-to-pc-and-consoles/) | [examples/spyder](examples/spyder/README.md) | 2026-12-23 |
@@ -11572,6 +11609,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Short, Moon Hunters Launches on PS4 July 19, 2016 (PlayStation Blog, 2016)](https://blog.playstation.com/2016/05/27/moon-hunters-launches-on-ps4-july-12-2016/) | [examples/moon-hunters](examples/moon-hunters/README.md) | 2026-12-23 |
 | 3 | [Short, Rescue on Fractalus (Page 6, issue 19, January 1986)](https://www.page6.org/archive/issue_19/page_37.htm) | [examples/rescue-on-fractalus](examples/rescue-on-fractalus/README.md) | 2026-12-24 |
 | 3 | [Show HN: Linjat (22 January 2019)](https://news.ycombinator.com/item?id=18968378) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
+| 3 | [Shut Up & Sit Down, Games News 26/11/18](https://www.shutupandsitdown.com/games-news-26-11-18/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
 | 3 | [Silversides, Amiga Classics: Captive (The Average Gamer, 2010)](https://www.theaveragegamer.com/2010/02/24/amiga-classics-captive/) | [examples/captive](examples/captive/README.md) | 2026-12-24 |
 | 3 | [Simon, Felix, jacksonmj and others, OpenCl (Powder Toy forum, 2010 to 2014)](https://powdertoy.co.uk/Discussions/Thread/View.html?Thread=238&PageNum=7) | [examples/the-powder-toy](examples/the-powder-toy/README.md) | 2026-12-26 |
 | 3 | [Sinha, Luna Abyss Review: Abyss Watcher (GamingBolt, 21 May 2026)](https://gamingbolt.com/luna-abyss-review-abyss-watcher) | [examples/luna-abyss](examples/luna-abyss/README.md) | 2026-12-23 |
@@ -11701,6 +11739,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Steam, TowerFall Ascension (store page)](https://store.steampowered.com/app/251470/) | [examples/towerfall](examples/towerfall/README.md) | 2026-12-22 |
 | 3 | [Steam, Wobbledogs (store page)](https://store.steampowered.com/app/1424330/Wobbledogs/) | [examples/wobbledogs](examples/wobbledogs/README.md) | 2026-12-23 |
 | 3 | [Steam, X-Plane 12](https://store.steampowered.com/app/2014780/XPlane_12/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 3 | [Stegmaier, Is There Value in One-of-a-Kind Products and Rewards? (2018)](https://stonemaiergames.com/is-there-value-in-one-of-a-kind-products-and-rewards-ks-lesson-255/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
 | 3 | [Steighner, Riders Republic Review: One Nation, Under Fun (COGconnected, 2021)](https://cogconnected.com/review/riders-republic-review/) | [examples/riders-republic](examples/riders-republic/README.md) | 2026-12-24 |
 | 3 | [Stoo, Frontier: Elite 2 (A Force For Good, 2003)](https://forceforgood.co.uk/simulation/frontier-elite-2/) | [examples/frontier-elite-2](examples/frontier-elite-2/README.md) | 2026-12-24 |
 | 3 | [Stormbirds, Recap of the FSA Live Interview with Austin Meyer and Anna Cicognani (2022)](https://stormbirds.blog/2022/07/16/recap-of-the-fsa-live-interview-with-x-planes-austin-meyers-and-orbx-ceo-anna-cicognani/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
@@ -11765,6 +11804,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Team Meat, Super Meat Boy Forever, Small fixes to gameplay and Forever Forge (Steam, 17 January 2024)](https://steamcommunity.com/games/581660/announcements/detail/3964923641003408055) | [examples/super-meat-boy-forever](examples/super-meat-boy-forever/README.md) | 2026-12-23 |
 | 3 | [Technical Infinite Craft Wiki, Nothing](https://technicalinfinitecraft.miraheze.org/wiki/Nothing) | [examples/infinite-craft](examples/infinite-craft/README.md) | 2026-12-22 |
 | 3 | [Tetris Wiki, Power-on pattern](https://tetris.wiki/Power-on_pattern) | [examples/tetris](examples/tetris/README.md) | 2026-12-23 |
+| 3 | [Tharp, Keyforge Data Scraping Part 1: The API (2018)](https://d3v6tisschbcnk.cloudfront.net/keyforge-data-scraping-part-1-the-api/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
 | 3 | [The Artisan of Glimmith (Steam store page)](https://store.steampowered.com/app/4160210/The_Artisan_of_Glimmith/) | [examples/islands-of-insight](examples/islands-of-insight/README.md) | 2026-12-24 |
 | 3 | [The Collection Chamber, Sentinel Returns](https://collectionchamber.blogspot.com/p/sentinel-returns.html) | [examples/the-sentinel](examples/the-sentinel/README.md) | 2026-12-24 |
 | 3 | [The CRPG Addict, Starflight II: Final Rating (2013)](https://crpgaddict.blogspot.com/2013/03/starflight-ii-final-rating.html) | [examples/starflight](examples/starflight/README.md) | 2026-12-24 |
@@ -11920,6 +11960,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [ZXSR, reviews of Rescue on Fractalus! (Spectrum Computing)](https://spectrumcomputing.co.uk/zxsr.php?id=4111) | [examples/rescue-on-fractalus](examples/rescue-on-fractalus/README.md) | 2026-12-24 |
 | 2 | [Amplitude Studios, Join us for our Gamescom Beer2Gether! (Steam, 9 August 2018)](https://steamcommunity.com/games/392110/announcements/detail/1701684721089920541) | [examples/endless-space-2](examples/endless-space-2/README.md) | 2026-12-26 |
 | 2 | [DoubleF, Procedural Maps (Powder Toy forum, May 2017)](https://powdertoy.co.uk/Discussions/Thread/View.html?Thread=21698) | [examples/the-powder-toy](examples/the-powder-toy/README.md) | 2026-12-26 |
+| 2 | [FFG Forum Archive, Cards and their value, page 3 (2018)](https://ffg-forum-archive.entropicdreams.com/topic/280245-cards-and-their-value/page/3/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
+| 2 | [FFG Forum Archive, Unopened KeyForge deck has mismatched Archon card (2018)](https://ffg-forum-archive.entropicdreams.com/topic/288123-unopened-keyforge-deck-has-mismatched-archon-card/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
+| 2 | [Ghost Galaxy, KeyForge: Draconian Measures is Coming! (2025)](https://keyforging.com/keyforge-draconian-measures-is-coming/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
 | 2 | [Hacker News, comment on Spaceship Generator (sandworm101, 2016)](https://news.ycombinator.com/item?id=11929955) | [examples/spaceship-generator](examples/spaceship-generator/README.md) | 2026-12-23 |
 | 2 | [Hacker News, comment on Spaceship Generator (Tloewald, 2016)](https://news.ycombinator.com/item?id=11929760) | [examples/spaceship-generator](examples/spaceship-generator/README.md) | 2026-12-23 |
 | 2 | [Hacker News, ships in PlayCanvas (daredevildave, 2016)](https://news.ycombinator.com/item?id=11930967) | [examples/spaceship-generator](examples/spaceship-generator/README.md) | 2026-12-23 |
