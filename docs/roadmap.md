@@ -12,7 +12,7 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 
 **Game pages to consider.** None of them has been researched yet, so look first whether the sources carry a page.
 
-- With known starting points: Transport Fever 2, Trackmania, Darktide, MiniHack, Football Manager's young players, the sound of GTA V and of Overwatch, The Powder Toy, Sea of Thieves, X-Plane, the randomizer of A Link to the Past.
+- With known starting points: Trackmania, Darktide, MiniHack, Football Manager's young players, the sound of GTA V and of Overwatch, The Powder Toy, Sea of Thieves, X-Plane, the randomizer of A Link to the Past.
 - Probably thin: Sword of Fargoal, Telengard, Universe Sandbox, Songs of Syx, Helldivers 2, Elden Ring Nightreign.
 - Not before their time: Mr Magpie's Harmless Card Game (after 18 February 2027) and Sea of Rifts (after its release).
 - Thinnest content types: bullet patterns, puzzles, space, textures, game design and platformer levels.

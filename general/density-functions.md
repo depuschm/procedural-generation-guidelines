@@ -106,7 +106,7 @@ Evaluating one point at a time has a price: the function cannot ask about its su
 
 ### Purity
 
-- `8` `DENS-1` **Keep the generator a pure function of the seed and the position, and store player changes separately, as edits applied on top of it.** The function describes only the untouched world, so changes made in play must be tracked another way. A pure function can be evaluated in any order, in parallel and for an infinite world. Seeding by coordinates is in [randomness](randomness.md). ([Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html), [Red Blob Games, Making maps with noise functions](https://www.redblobgames.com/maps/terrain-from-noise/))
+- `8` `DENS-1` **Keep the generator a pure function of the seed and the position, and store player changes separately, as edits applied on top of it.** The function describes only the untouched world, so changes made in play must be tracked another way. A pure function can be evaluated in any order, in parallel and for an infinite world. Seeding by coordinates is in [randomness](randomness.md). It also makes changes easy to take back. If a player of Transport Fever 2 removes a road, the old landscape returns, and paint on the ground can be wiped off "to get back to the generated state". ([Tippetts, 3D Cube World Level Generation](https://accidentalnoise.sourceforge.net/minecraftworlds.html), [Red Blob Games, Making maps with noise functions](https://www.redblobgames.com/maps/terrain-from-noise/), [Transport Fever 2, Urban Games, 2019](https://www.youtube.com/watch?v=pQ-j30eACeY))
 
 ### Implicit shape, explicit passes
 

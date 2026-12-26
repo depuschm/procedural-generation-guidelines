@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "transport-fever": "lucide/tram-front",
     "deep-rock-galactic-survivor": "lucide/bug-off",
     "crossy-road": "lucide/egg",
     "the-crush-house": "lucide/clapperboard",
