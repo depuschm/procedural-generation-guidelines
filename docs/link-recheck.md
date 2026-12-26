@@ -10866,6 +10866,15 @@ These sites answer scripted requests with a bot check, so CI's link checks skip 
 | https://stormbirds.blog/2022/07/16/recap-of-the-fsa-live-interview-with-x-planes-austin-meyers-and-orbx-ceo-anna-cicognani/ | curl on 2026-12-26: HTTP 200, no redirect; "a mile wide and an inch deep" | a remark by Austin Meyer | examples/x-plane/README.md |
 | https://developer.x-plane.com/2017/03/ship-it/ | curl on 2026-12-26: HTTP 200, no redirect; "X-Plane 11.00 is out!" | release date of version 11 | examples/x-plane/README.md |
 | https://developer.x-plane.com/2011/11/we-have-our-first-patch/ | curl on 2026-12-26: HTTP 200, no redirect; "we have the first patch to X-Plane 10" | version 10 was on sale in November 2011 | examples/x-plane/README.md |
+| https://nssdc.gsfc.nasa.gov/planetary/factsheet/ | curl on 2026-12-26: HTTP 200, no redirect; read for the demo | the masses and distances of the planets | demos/one-rule-three-sizes.html |
+| https://nssdc.gsfc.nasa.gov/planetary/factsheet/joviansatfact.html | curl on 2026-12-26: HTTP 200, no redirect; read for the demo | the masses and distances of Jupiter's moons | demos/one-rule-three-sizes.html |
+| https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturniansatfact.html | curl on 2026-12-26: HTTP 200, no redirect; read for the demo | the masses and distances of Saturn's moons | demos/one-rule-three-sizes.html |
+| https://nssdc.gsfc.nasa.gov/planetary/factsheet/uraniansatfact.html | curl on 2026-12-26: HTTP 200, no redirect; read for the demo | the masses and distances of Uranus's moons | demos/one-rule-three-sizes.html |
+| https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html | curl on 2026-12-26: HTTP 200, no redirect; read for the demo | the sun's mass | demos/one-rule-three-sizes.html |
+| https://science.nasa.gov/exoplanets/gas-giant/ | curl on 2026-12-26: HTTP 200, no redirect; read for the demo | two of three explanations for giants close to their star let them wander in | demos/one-rule-three-sizes.html |
+| https://science.nasa.gov/exoplanet-catalog/51-pegasi-b/ | curl on 2026-12-26: HTTP 200, no redirect; read for the demo | 0.61 Jupiter masses at 0.052 AU | demos/one-rule-three-sizes.html |
+| https://arxiv.org/abs/astro-ph/0609253 | curl on 2026-12-26: HTTP 200, no redirect; read for the demo | what a giant that wanders in does to small planets | demos/one-rule-three-sizes.html |
+| https://arxiv.org/abs/1205.2273 | curl on 2026-12-26: HTTP 200, no redirect; read for the demo | about 1.2% of sun-like stars have a giant close by | demos/one-rule-three-sizes.html |
 
 ## Only partly checked
 

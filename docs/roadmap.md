@@ -19,7 +19,12 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 
 **Demo ideas that no demo covers yet.** The page or rule in brackets explains the background.
 
-- One rule for how mass is spread, used at three sizes (Frontier: Elite II, `SPACE-9`)
+- A garden described in ten lines: each detail exact, one of a kind, or anything (MiniHack, `TAX-61`)
+- Two crooked paths mown last, through brambles as thick as you like (MiniHack, `DUNG-1`)
+- A teacher who changed the odds (MiniHack)
+- Mend the map, not the tile (X-Plane, `TAX-87`)
+- The first rule that fits: cliffs and warmth against a wrong map (X-Plane)
+- A wall of any length from nine panels (X-Plane)
 - Who lives next door? Places ranked by their distance to a few centres (The Seven Cities of Gold, `CITY-25`)
 - Mountains where plates meet: no demo grows plates yet (Around The World)
 - A chain of five handovers, and a plot that goes on without the player (Covert Action)

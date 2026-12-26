@@ -100,6 +100,14 @@ Braben's own words fit what Edge and Karth write better than what Guinness write
 
 **What could the rule be checked against?** Astronomers had announced the first two planets outside our solar system in 1992, around a pulsar, the remains of a dead star. The first one around a normal star followed in October 1995 ([NASA](https://science.nasa.gov/universe/exoplanets/will-the-real-first-exoplanet-please-stand-up/)). Braben puts it more strongly and says that Frontier came "before a single planet was discovered" ([Braben, 2012](https://www.youtube.com/watch?v=iTBvpd3_Vqk)). In any case there was hardly more to compare with than our own system (this page's reasoning). But this one holds smaller copies of itself, as the video points out: Jupiter and Saturn have a similar spread of mass around them. What remained was to look at the results. And "incredibly they did" seem realistic, says Braben ([Braben, 2012](https://www.youtube.com/watch?v=iTBvpd3_Vqk)).
 
+The demo does this comparison with NASA's figures and with a curve of its own. The shape holds: for the sun's planets and for the big moons of Jupiter, Saturn and Uranus, the heaviest body is never the first or the last. The numbers don't. All planets together weigh 1/750 of the sun, and the big moons only 1/4,000 to 1/9,800 of their giant. The curve also comes out tidier than nature, unless a body may sometimes take almost nothing of its share. Four small systems can't settle the matter, because blind chance puts as many bodies in order in 13 of 100 tries.
+
+<div class="demo" data-demo="one-rule-three-sizes" data-step="4" data-steps="1-6" markdown>
+
+[Interactive demo: One rule, three sizes, steps 1 to 6](../../demos/one-rule-three-sizes.html#step=4&steps=1-6)
+
+</div>
+
 In 1993 Braben was frank about how little there was to go on. "Many of the details in astronomy books are actually surmised", and nobody knew how many planets there are ([Edge, December 1993](https://archive.org/stream/Edge_Gaming/Edge%20Gaming%20Magazine%20003_djvu.txt)).
 
 ### Which stars are real?
@@ -174,8 +182,8 @@ What did the later game take over? The setting and the aim, as far as the source
 | Lesson | Related rules | Source |
 | --- | --- | --- |
 | Put in what is known, and let the generator fill the rest. Plan time for the data: Braben had to collect it from many places | [`SPACE-6`](../../specific/space/README.md#SPACE-6), [`SPACE-11`](../../specific/space/README.md#SPACE-11) | [Edge, December 1993](https://archive.org/stream/Edge_Gaming/Edge%20Gaming%20Magazine%20003_djvu.txt), [Braben, 1999](https://www.sslmit.unibo.it/zat/files/elite4/afe_E4news.htm) |
-| Begin a star system with an assumption about the matter around the star, and draw the planets from it. Braben found the results realistic, years before there were other planets to compare them with | [`SPACE-9`](../../specific/space/README.md#SPACE-9) | [Braben, 2012](https://www.youtube.com/watch?v=iTBvpd3_Vqk) |
-| If you copy nature and have only one real example, look for smaller cases of the same thing. Braben points to Jupiter and Saturn, which have a spread of mass around them much like the sun's | [`SIM-24`](../../general/simulation.md#SIM-24) | [Braben, 2012](https://www.youtube.com/watch?v=iTBvpd3_Vqk) |
+| Begin a star system with an assumption about the matter around the star, and draw the planets from it. Braben found the results realistic, years before there were other planets to compare them with. Such a curve can't make the giants close to their star that astronomers have found since 1995 | [`SPACE-9`](../../specific/space/README.md#SPACE-9) | [Braben, 2012](https://www.youtube.com/watch?v=iTBvpd3_Vqk) |
+| If you copy nature and have only one real example, look for smaller cases of the same thing. Braben points to Jupiter and Saturn, which have a spread of mass of the same shape around them | [`SIM-24`](../../general/simulation.md#SIM-24) | [Braben, 2012](https://www.youtube.com/watch?v=iTBvpd3_Vqk) |
 | Billions of worlds take no space, but they can still feel alike. Braben's answer is richer ingredients, made by artists | [`TAX-6`](../../general/taxonomy.md#TAX-6) | [BAFTA talk, 2009](https://rainycatz.wordpress.com/2009/09/17/life-in-video-games-%E2%80%93-david-braben-interviewed-by-phil-elliot-at-bafta/), [Braben, 2012](https://www.youtube.com/watch?v=iTBvpd3_Vqk), [McCarthy, 1994](http://www.ibiblio.org/GameBytes/issue18/greviews/frontier/frontier.html) |
 | If distances are true, give players a way to skip them, and keep the world going meanwhile | [`SPACE-12`](../../specific/space/README.md#SPACE-12) | [McCarthy, 1994](http://www.ibiblio.org/GameBytes/issue18/greviews/frontier/frontier.html), [Clayton, 1993](https://www.math.uh.edu/~barrett/data/all/Frontier), [FrontierAstro](https://www.frontierastro.co.uk/25.html) |
 | Give players something to do that depends on the ground, or a computed planet is only a view | [`TERR-48`](../../specific/terrain/README.md#TERR-48) | [Karth, 23 September 2015](https://procedural-generation.isaackarth.com/2015/09/23/frontier-first-encounters-the-third-elite-game.html) |
