@@ -71,6 +71,14 @@ For the second half we wrote a small model. It isn't the game's generator. It pu
 
 So the two rules do different work. The number of groups decides whether you share. The distance decides how soon you notice (this page's own model, after [Frogsquadron, 2017](https://steamcommunity.com/app/392110/discussions/0/1291817208497538642/)).
 
+The demo plays the same through with beekeepers in valleys whose passes are closed by snow until May. As many valleys as keepers is best there on most lands. Every missing valley makes two more share one. But more valleys than keepers don't help either. In May, when the passes open, 1.4 of eight keepers have a rival within a walk of 10 km with eight valleys, and 1.9 with twelve, because a small valley ends close to every home. A smallest distance mends that, if it counts the ways that open later. Measured on the paths of April it changes nothing across a border (the demo's own counts, which say nothing about why the game placed its empires as it did).
+
+<div class="demo" data-demo="valleys-under-snow" data-step="5" data-steps="3-6" markdown>
+
+[Interactive demo: Valleys under snow, steps 3 to 6](../../demos/valleys-under-snow.html#step=5&steps=3-6)
+
+</div>
+
 The complaint didn't go away. Players reported close neighbours with standard placement in October 2017, and with any setting in November 2026 ([Vodyani spawn problem, 2017](https://steamcommunity.com/app/392110/discussions/0/1480982338950804964/), [Clustered start, 2026](https://steamcommunity.com/app/392110/discussions/0/570429190779727197/)). In the first thread one of them noted that everybody can have a constellation of their own with the right settings. No release note that we read names a change to the placement of the empires.
 
 ### What hangs on the number of constellations
