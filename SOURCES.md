@@ -7,7 +7,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Start here (9–10)
 
-34 sources.
+35 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -17,6 +17,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 9 | [Aristidou, Lasenby, Chrysanthou and Shamir, Inverse Kinematics Techniques in Computer Graphics: A Survey (Computer Graphics Forum 2018, authors' copy)](https://www.andreasaristidou.com/publications/papers/IK_survey.pdf) | [general/showcase](general/showcase.md), [specific/animation](specific/animation/README.md) | 2026-12-08 |
 | 9 | [Bridson, Fast Poisson Disk Sampling in Arbitrary Dimensions (SIGGRAPH 2007 sketch)](https://www.cs.ubc.ca/~rbridson/docs/bridson-siggraph07-poissondisk.pdf) | [general/sampling](general/sampling.md), [specific/vegetation](specific/vegetation/README.md) | 2026-12-05 |
 | 9 | [Compton, So you want to build a generator...](https://galaxykate0.tumblr.com/post/139774965871/so-you-want-to-build-a-generator) | [general/constraint-solving](general/constraint-solving.md), [general/grammars](general/grammars.md), [general/reading-list](general/reading-list.md), [general/showcase](general/showcase.md), [general/taxonomy](general/taxonomy.md) | 2026-11-28 |
+| 9 | [Draves and Reckase, The Fractal Flame Algorithm (2003, revised November 2008)](https://flam3.com/flame_draves.pdf) | [examples/electric-sheep](examples/electric-sheep/README.md), [specific/textures](specific/textures/README.md) | 2026-12-26 |
 | 9 | [Efros and Freeman, Image Quilting for Texture Synthesis and Transfer (SIGGRAPH 2001)](https://people.eecs.berkeley.edu/~efros/research/quilting.html) | [specific/textures](specific/textures/README.md) | 2026-12-08 |
 | 9 | [Efros and Freeman, Image Quilting for Texture Synthesis and Transfer (SIGGRAPH 2001, authors' copy)](https://people.eecs.berkeley.edu/~efros/research/quilting/quilting.pdf) | [specific/textures](specific/textures/README.md) | 2026-12-15 |
 | 9 | [Efros and Leung, Texture Synthesis by Non-parametric Sampling (ICCV 1999)](https://people.eecs.berkeley.edu/~efros/research/EfrosLeung.html) | [specific/textures](specific/textures/README.md) | 2026-12-08 |
@@ -48,7 +49,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3611 sources.
+3625 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -110,6 +111,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Dole, Formation of Planetary Systems by Aggregation: A Computer Simulation (RAND P-4226, 1969)](https://www.rand.org/pubs/papers/P4226.html) | [examples/stargen](examples/stargen/README.md), [general/showcase](general/showcase.md), [general/simulation](general/simulation.md), [specific/space](specific/space/README.md) | 2026-12-05 |
 | 8 | [Doran and Parberry, A Prototype Quest Generator Based on a Structural Analysis of Quests from Four MMORPGs (PCG 2011)](https://ianparberry.com/pubs/pcg2011.pdf) | [specific/quests](specific/quests/README.md) | 2026-12-10 |
 | 8 | [Doran and Parberry, Controlled Procedural Terrain Generation Using Software Agents (authors' manuscript, 2010)](https://ianparberry.com/pubs/terrain.pdf) | [general/agents](general/agents.md), [general/showcase](general/showcase.md) | 2026-12-20 |
+| 8 | [Draves, Evolution and Collective Intelligence of the Electric Sheep (2007)](https://draves.org/aoae07/draves-aoae07.pdf) | [examples/electric-sheep](examples/electric-sheep/README.md), [general/search-based](general/search-based.md) | 2026-12-26 |
+| 8 | [Draves, The Electric Sheep Screen-Saver: A Case Study in Aesthetic Evolution (2005)](https://draves.org/evomusart05/evomusart05draves.pdf) | [examples/electric-sheep](examples/electric-sheep/README.md), [general/search-based](general/search-based.md), [specific/animation](specific/animation/README.md) | 2026-12-26 |
 | 8 | [Dungeon Crawl Stone Soup source code at release 0.34.1 (GitHub)](https://github.com/crawl/crawl/tree/0.34.1) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
 | 8 | [Dungeon Crawl Stone Soup source code at release 0.35.0 (GitHub)](https://github.com/crawl/crawl/tree/0.35.0) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-12-04 |
 | 8 | [Earendel and Genhis, Friday Facts #390 – Noise expressions 2.0](https://factorio.com/blog/post/fff-390) | [examples/factorio](examples/factorio/README.md), [general/density-functions](general/density-functions.md) | 2026-12-18 |
@@ -547,6 +550,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Dolya, how One Page Dungeon works (itch.io)](https://itch.io/post/11093690) | [examples/procgen-arcana](examples/procgen-arcana/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-23 |
 | 7 | [Dormans, A Table-Top Feel: Designing Unexplored 2's Fortune System To Replace Virtual Dice Rolling (Game Developer, 2021)](https://www.gamedeveloper.com/design/a-table-top-feel-designing-unexplored-2-s-fortune-system-to-replace-virtual-dice-rolling) | [examples/unexplored-2](examples/unexplored-2/README.md) | 2026-12-23 |
 | 7 | [Dormans, The Theory of The Place: A level design philosophy for Unexplored 2 (Game Developer, 2021)](https://www.gamedeveloper.com/game-platforms/the-theory-of-the-place-a-level-design-philosophy-for-unexplored-2) | [examples/unexplored-2](examples/unexplored-2/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-23 |
+| 7 | [Draves et al., The Aesthetics and Fractal Dimension of Electric Sheep (2008)](https://sprott.physics.wisc.edu/pubs/paper303.pdf) | [examples/electric-sheep](examples/electric-sheep/README.md) | 2026-12-26 |
+| 7 | [Draves, database of generation 165 (13 October 2004)](https://draves.org/evomusart05/165.xml) | [examples/electric-sheep](examples/electric-sheep/README.md), [general/search-based](general/search-based.md), [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-12-26 |
 | 7 | [DrPetter, sfxr (2007)](https://www.drpetter.se/project_sfxr.html) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-22 |
 | 7 | [Dunham, Anatomy of a Scene (2013)](https://kingofdragonpass.blogspot.com/2013/08/anatomy-of-scene.html) | [examples/king-of-dragon-pass](examples/king-of-dragon-pass/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md), [specific/quests](specific/quests/README.md) | 2026-12-23 |
 | 7 | [Dunham, How Many Scenes? (2012)](https://kingofdragonpass.blogspot.com/2012/09/how-many-scenes.html) | [examples/king-of-dragon-pass](examples/king-of-dragon-pass/README.md) | 2026-12-23 |
@@ -601,6 +606,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Fernández and Vico, AI Methods in Algorithmic Composition: A Comprehensive Survey (JAIR, 2013)](https://arxiv.org/abs/1402.0585) | [examples/wolframtones](examples/wolframtones/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-22 |
 | 7 | [FIDE, Laws of Chess from 1 January 2023, Guidelines II: Chess960 Rules](https://handbook.fide.com/chapter/E012023) | [examples/chess960](examples/chess960/README.md), [specific/game-design](specific/game-design/README.md) | 2026-12-23 |
 | 7 | [Firaxis (Ken Pruiksma), Improved Map Generation (Civilization VII, 1.2.5)](https://2k.com/games/civilization/civ-vii/game-guide/gameplay/map-generation/) | [examples/civilization](examples/civilization/README.md), [examples/freeciv](examples/freeciv/README.md), [examples/unciv](examples/unciv/README.md), [general/sampling](general/sampling.md), [general/taxonomy](general/taxonomy.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
+| 7 | [flam3 (repository at commit 1cdfc77, 2026)](https://github.com/scottdraves/flam3/tree/1cdfc77275821182ad3c057e629c75a240dd52d3) | [examples/electric-sheep](examples/electric-sheep/README.md) | 2026-12-26 |
+| 7 | [flam3, flam3-genome.c (commit 1cdfc77, 2026)](https://github.com/scottdraves/flam3/blob/1cdfc77275821182ad3c057e629c75a240dd52d3/flam3-genome.c) | [examples/electric-sheep](examples/electric-sheep/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-26 |
+| 7 | [flam3, flam3.c (commit 1cdfc77, 2026)](https://github.com/scottdraves/flam3/blob/1cdfc77275821182ad3c057e629c75a240dd52d3/flam3.c) | [examples/electric-sheep](examples/electric-sheep/README.md) | 2026-12-26 |
 | 7 | [Flight Simulator 2020 SDK, Using the SDK (Procedural World Generation)](https://docs.flightsimulator.com/html/Introduction/Using_The_SDK.htm) | [examples/microsoft-flight-simulator](examples/microsoft-flight-simulator/README.md) | 2026-12-22 |
 | 7 | [Florian Himsl, Binding of Isaac: Room Generation Explained! (video)](https://www.youtube.com/watch?v=1-HIA6-LBJc) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md), [general/showcase](general/showcase.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-30 |
 | 7 | [Florianz, The Challenge of Creating Audio for Planet Coaster (Develop Conference 2017, video)](https://www.youtube.com/watch?v=vI56yo2RZQg) | [examples/planet-coaster](examples/planet-coaster/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-23 |
@@ -1807,6 +1815,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Darius Kazemi, Spelunky's Procedural Space (2009)](https://tinysubversions.com/2009/09/spelunkys-procedural-space/index.html) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 6 | [Darkest Dungeon Radiant Public Beta](https://steamcommunity.com/games/262060/announcements/detail/514936412775434339) | [examples/darkest-dungeon](examples/darkest-dungeon/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
 | 6 | [DarkGod, Tales of Maj'Eyal 1.6 "A Late Delivery from Avalon" is released! (2019)](https://te4.org/blogs/darkgod/2019/10/news/tales-majeyal-16-late-delivery-avalon-released) | [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md) | 2026-12-02 |
+| 6 | [Datashader documentation, Plotting Pitfalls](https://datashader.org/user_guide/Plotting_Pitfalls.html) | [examples/electric-sheep](examples/electric-sheep/README.md), [specific/textures](specific/textures/README.md) | 2026-12-26 |
 | 6 | [Dave Crooks, Q&A: The guns and dungeons of Enter the Gungeon (Game Developer, April 2016)](https://www.gamedeveloper.com/design/q-a-the-guns-and-dungeons-of-i-enter-the-gungeon-i-) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md), [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-11-29 |
 | 6 | [Davenport, From The Elder Scrolls to the US Secret Service: where videogame trees come from (PC Gamer, 2017)](https://www.pcgamer.com/from-the-elder-scrolls-to-the-us-secret-service-where-videogame-trees-come-from/) | [examples/speedtree](examples/speedtree/README.md) | 2026-12-23 |
 | 6 | [David Craddock, How Breath of the Wild Challenged Conventions in Zelda Games (Shacknews, 2017)](https://www.shacknews.com/article/99265/how-breath-of-the-wild-challenged-conventions-in-zelda-games) | [general/simulation](general/simulation.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-22 |
@@ -1887,6 +1896,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Dormans, Unexplored 2 Dev Blog: Tiles to Curves (80 Level, 2019)](https://80.lv/articles/unexplored-2-dev-blog-tiles-to-curves) | [examples/unexplored-2](examples/unexplored-2/README.md) | 2026-12-23 |
 | 6 | [Dransfield, Ynglet preview: bubble doddle (Wireframe, on Film Stories, 2020)](https://filmstories.co.uk/gaming/ynglet-preview-bubble-doddle/) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-24 |
 | 6 | [Draradech, Jigsaw puzzle generator: jigsaw.html (commit 8238b07, 2022)](https://github.com/Draradech/jigsaw/blob/8238b07fd61d27016560b9cb4e0ad6d7a78fee56/jigsaw.html) | [examples/palapeli](examples/palapeli/README.md) | 2026-12-26 |
+| 6 | [Draves, History (2008 to 2009)](https://scottdraves.com/history.html) | [examples/electric-sheep](examples/electric-sheep/README.md) | 2026-12-26 |
+| 6 | [Draves, Logarithmic Mating (24 June 2005)](https://draves.org/blog/archives/000301.html) | [examples/electric-sheep](examples/electric-sheep/README.md) | 2026-12-26 |
 | 6 | [Dring, How King is using AI to speed up development of new Candy Crush levels (GamesIndustry.biz, 2024)](https://www.gamesindustry.biz/how-king-is-using-ai-to-speed-up-development-of-new-candy-crush-levels) | [examples/candy-crush-saga](examples/candy-crush-saga/README.md), [general/search-based](general/search-based.md), [general/taxonomy](general/taxonomy.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-22 |
 | 6 | [DrPetter, Basic sound theory and synthesis (2010)](https://www.drpetter.se/article_sound.html) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 6 | [Dunham, A Skilled Leader (2011)](https://kingofdragonpass.blogspot.com/2011/12/skilled-leader.html) | [examples/king-of-dragon-pass](examples/king-of-dragon-pass/README.md) | 2026-12-23 |
@@ -2048,6 +2059,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Firaxis, Civilization VII guide: Map Types](https://2k.com/games/civilization/civ-vii/game-guide/gameplay/map-types/) | [examples/civilization](examples/civilization/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-02 |
 | 6 | [Firaxis, Civilization VII Update 1.2.5 notes (2025)](https://2k.com/games/civilization/civ-vii/game-update-notes/2025-sep-30-patch-1-2-5/) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
 | 6 | [Fisher, Dicey Dungeons: Terry Cavanagh interview (Wireframe, on Film Stories, 2018)](https://filmstories.co.uk/gaming/dicey-dungeons-terry-cavanagh-interview/) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
+| 6 | [flam3, README with changelog (commit 1cdfc77, 2026)](https://github.com/scottdraves/flam3/blob/1cdfc77275821182ad3c057e629c75a240dd52d3/README.txt) | [examples/electric-sheep](examples/electric-sheep/README.md) | 2026-12-26 |
 | 6 | [Flick, Cube Sphere (Catlike Coding)](https://catlikecoding.com/unity/tutorials/cube-sphere/) | [specific/space](specific/space/README.md) | 2026-12-05 |
 | 6 | [Flight Simulator 2020 SDK, Biome Definitions](https://docs.flightsimulator.com/html/Content_Configuration/Environment/Vegetation/Biome_Definitions.htm) | [examples/microsoft-flight-simulator](examples/microsoft-flight-simulator/README.md) | 2026-12-22 |
 | 6 | [Flight Simulator 2020 SDK, Polygon Objects](https://docs.flightsimulator.com/html/Developer_Mode/Scenery_Editor/Objects/Polygon_Objects.htm) | [examples/microsoft-flight-simulator](examples/microsoft-flight-simulator/README.md) | 2026-12-22 |
@@ -3128,6 +3140,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Ryan, Summerville, Mateas and Wardrip-Fruin, Toward Characters Who Observe, Tell, Misremember, and Lie (EXAG 2015)](https://cdn.aaai.org/ojs/12825/12825-52-16341-1-2-20201228.pdf) | [examples/bad-news](examples/bad-news/README.md), [specific/characters](specific/characters/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
 | 6 | [Sagristà, Volumetric galaxy rendering (2026)](https://tonisagrista.com/blog/2026/galaxy-rendering/) | [examples/gaia-sky](examples/gaia-sky/README.md) | 2026-12-23 |
 | 6 | [Sagristà, What's new in Gaia Sky 3.1 (2021)](https://tonisagrista.com/blog/2021/whats-new-gaiasky-31x/) | [specific/space](specific/space/README.md) | 2026-12-05 |
+| 6 | [Salganik, Dodds and Watts, Experimental Study of Inequality and Unpredictability in an Artificial Cultural Market (2006)](https://www.princeton.edu/~mjs3/salganik_dodds_watts06_full.pdf) | [examples/electric-sheep](examples/electric-sheep/README.md), [general/search-based](general/search-based.md) | 2026-12-26 |
 | 6 | [Salge et al., Impressions of the GDMC AI Settlement Generation Challenge in Minecraft (2021)](https://arxiv.org/abs/2108.02955) | [examples/gdmc](examples/gdmc/README.md) | 2026-12-23 |
 | 6 | [Salmon and others, Parallel random numbers: as easy as 1, 2, 3 (SC 2011)](https://doi.org/10.1145/2063384.2063405) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 6 | [Samuel et al., Leveraging Procedural Narrative and Gameplay (ICCC 2017)](https://computationalcreativity.net/iccc2017/CCSJ/samuel.pdf) | [examples/gemini-germinate](examples/gemini-germinate/README.md) | 2026-12-22 |
@@ -3262,6 +3275,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [SpeedTree Modeler documentation, Real-time modeling tips](https://docs.speedtree.com/doku.php?id=real-time_modeling_tips) | [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 6 | [SpeedTree Runtime SDK 10, Level of detail](https://docs.unity.com/en-us/speedtree-runtime-sdk/10/level-of-detail) | [examples/speedtree](examples/speedtree/README.md) | 2026-12-23 |
 | 6 | [SpeedTree: Games, Movies, and Defense Contracting? (Sechrest interview, 80 Level, 2015)](https://80.lv/articles/14989) | [examples/speedtree](examples/speedtree/README.md) | 2026-12-23 |
+| 6 | [Speice, Playing with fire: The fractal flame algorithm (2024)](https://speice.io/2024/11/playing-with-fire/) | [examples/electric-sheep](examples/electric-sheep/README.md) | 2026-12-26 |
+| 6 | [Speice, Playing with fire: Tone mapping and color (2024)](https://speice.io/2024/11/playing-with-fire-log-density/) | [examples/electric-sheep](examples/electric-sheep/README.md) | 2026-12-26 |
 | 6 | [spelunky.fyi, Overlunky documentation (Spelunky 2 scripting API)](https://spelunky-fyi.github.io/overlunky/) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 6 | [Spranger, From Research to Deployment in One Year (Sony AI, 2023)](https://ai.sony/archive/from-research-to-deployment-in-one-year-gt-sophy-is-now-available-to-all-gt7-players) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
 | 6 | [Stanley, Exploiting Regularity Without Development (AAAI Fall Symposium, 2006)](https://cdn.aaai.org/Symposia/Fall/2006/FS-06-03/FS06-03-008.pdf) | [examples/picbreeder](examples/picbreeder/README.md) | 2026-12-23 |
@@ -3666,7 +3681,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-8487 sources.
+8506 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -4467,6 +4482,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Door Randomizer, KeyDoorShuffle.py (commit 5124071)](https://github.com/aerinon/ALttPDoorRandomizer/blob/512407184e92d8b1f3c43ef273684fff5da6f206/KeyDoorShuffle.py) | [examples/alttpr](examples/alttpr/README.md) | 2026-12-26 |
 | 5 | [Double Negative, A Discussion With Ted Peterson (2021, video)](https://www.youtube.com/watch?v=nivB0f8NOyM) | [examples/daggerfall](examples/daggerfall/README.md), [specific/cities](specific/cities/README.md) | 2026-12-24 |
 | 5 | [Doucet, BazaarBot](https://www.gamedeveloper.com/design/bazaarbot-an-open-source-economics-engine) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
+| 5 | [Draves, 12 March 2006, on the democracy of the sheep](https://draves.org/blog/archives/000374.html) | [examples/electric-sheep](examples/electric-sheep/README.md) | 2026-12-26 |
 | 5 | [Dreyfus, Héam and Kouchnarenko, Random Grammar-based Testing for Covering All Non-Terminals (arXiv, 2013)](https://arxiv.org/abs/1311.6606) | [general/grammars](general/grammars.md) | 2026-12-22 |
 | 5 | [DungeonMaker 2.0 manual, Tunneler demos (Peter Henningsen)](https://dungeonmaker.sourceforge.net/DM2_Manual/manual3.html) | [examples/cogmind](examples/cogmind/README.md), [examples/rogue](examples/rogue/README.md), [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md) | 2026-11-30 |
 | 5 | [Dunham, 50 Years of Text Games / Storylets with Casting (2021)](https://kingofdragonpass.blogspot.com/2021/08/kodp-on-web-50-years-of-text-games.html) | [examples/king-of-dragon-pass](examples/king-of-dragon-pass/README.md) | 2026-12-23 |
@@ -4492,6 +4508,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Edgar for Unity, WrongPositionGameObjects.cs](https://github.com/OndrejNepozitek/Edgar-Unity/blob/15426945e47bed1a74fe35a486efa7ba97e57927/Runtime/Grid2D/Common/Diagnostics/Checks/WrongPositionGameObjects.cs) | [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
 | 5 | [Effects](https://wildermyth.com/wiki/Effects) | [examples/wildermyth](examples/wildermyth/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
 | 5 | [Ego (te4.org wiki)](https://te4.org/wiki/Ego) | [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md), [specific/items](specific/items/README.md) | 2026-12-04 |
+| 5 | [electricsheep (repository at commit d63a51a, 2026)](https://github.com/scottdraves/electricsheep/tree/d63a51aee34b642eea3a9d5e300af84ebd0fa91f) | [examples/electric-sheep](examples/electric-sheep/README.md) | 2026-12-26 |
 | 5 | [elexis, Delete BaseHeight property from random map JSON files (2018)](https://gitea.wildfiregames.com/0ad/0ad/commit/c5b7ecefa146c8aaa051789d33fc062cabcdf655) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 5 | [elexis, Separate rmgen from rmgen-common (2018)](https://gitea.wildfiregames.com/0ad/0ad/commit/e5349abdcd3e995c7703bdb324d03f4f197f6942) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 5 | [Elite Wiki, Planetinfo.plist](https://wiki.alioth.net/index.php/Planetinfo.plist) | [examples/oolite](examples/oolite/README.md) | 2026-12-08 |
@@ -4679,6 +4696,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Firaxis, Civilization VII Update 1.5.0 notes (Steam, 2026)](https://store.steampowered.com/news/app/1295660/view/683012924902474392) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
 | 5 | [Firaxis, Civilization VII Update 1.5.1 notes (Steam, 2026)](https://steamcommunity.com/games/1295660/announcements/detail/672885171308987154) | [examples/civilization](examples/civilization/README.md) | 2026-12-02 |
 | 5 | [Five on Friday, 10 August 2007](https://www.uoguide.com/Five_on_Friday_-_August_10,_2007) | [examples/ultima-online](examples/ultima-online/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
+| 5 | [flam3, commit 26f5c53 (18 November 2010)](https://github.com/scottdraves/flam3/commit/26f5c53f097f58cbd11e00c30c31e1dfec3ece7b) | [examples/electric-sheep](examples/electric-sheep/README.md) | 2026-12-26 |
+| 5 | [flam3, interpolation.c (commit 1cdfc77, 2026)](https://github.com/scottdraves/flam3/blob/1cdfc77275821182ad3c057e629c75a240dd52d3/interpolation.c) | [examples/electric-sheep](examples/electric-sheep/README.md) | 2026-12-26 |
+| 5 | [flam3, palettes.c (commit 1cdfc77, 2026)](https://github.com/scottdraves/flam3/blob/1cdfc77275821182ad3c057e629c75a240dd52d3/palettes.c) | [examples/electric-sheep](examples/electric-sheep/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-26 |
+| 5 | [flam3, src/palettes.c (commit ac95d6e, before 18 November 2010)](https://github.com/scottdraves/flam3/blob/ac95d6e4736aaf8a5b19f11004621e858e16e3a8/src/palettes.c) | [examples/electric-sheep](examples/electric-sheep/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-26 |
+| 5 | [flam3, variations.c (commit 1cdfc77, 2026)](https://github.com/scottdraves/flam3/blob/1cdfc77275821182ad3c057e629c75a240dd52d3/variations.c) | [examples/electric-sheep](examples/electric-sheep/README.md) | 2026-12-26 |
 | 5 | [Flight Simulator 2024 SDK, Using the SDK (Procedural World Generation)](https://docs.flightsimulator.com/msfs2024/retail/introduction/using-the-sdk/) | [examples/microsoft-flight-simulator](examples/microsoft-flight-simulator/README.md) | 2026-12-22 |
 | 5 | [Flippfly, Race The Sun Release Notes (April to November 2013)](https://flippfly.com/racethesun/releasenotes/) | [examples/race-the-sun](examples/race-the-sun/README.md) | 2026-12-24 |
 | 5 | [Flippfly, Simplex World Creator (video, 26 April 2013)](https://www.youtube.com/watch?v=ZavFCEXzSb0) | [examples/race-the-sun](examples/race-the-sun/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-24 |
@@ -8237,6 +8259,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Dowd, Steam Just Quietly Released the Trashiest Game of the Year (Inverse, 2024)](https://www.inverse.com/gaming/the-crush-house-devolver-steam) | [examples/the-crush-house](examples/the-crush-house/README.md) | 2026-12-26 |
 | 4 | [Downwell on Steam (store page)](https://store.steampowered.com/app/360740/Downwell/) | [examples/downwell](examples/downwell/README.md) | 2026-12-23 |
 | 4 | [Dransfield, Children of Morta preview: family matters (Film Stories, 2019)](https://filmstories.co.uk/gaming/children-of-morta-preview-family-matters/) | [examples/children-of-morta](examples/children-of-morta/README.md) | 2026-12-24 |
+| 4 | [Draves, page of the EvoMUSART 2005 paper with the data of generation 165](https://draves.org/evomusart05/) | [examples/electric-sheep](examples/electric-sheep/README.md) | 2026-12-26 |
+| 4 | [Draves, tracking parentage (February 2004)](https://draves.org/blog/archives/000044.html) | [examples/electric-sheep](examples/electric-sheep/README.md) | 2026-12-26 |
 | 4 | [Dreamschool, Dreams under the Hood #2 with Alex Evans (fan summary, 2019)](https://dreamskool.wordpress.com/2019/11/27/dreams-under-the-hood-2-with-alex-evans/) | [examples/dreams](examples/dreams/README.md) | 2026-12-06 |
 | 4 | [DualShockers, Bytten Studio announces split from Chucklefish (2019)](https://www.dualshockers.com/lennas-inception-first-trailer/) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
 | 4 | [DualShockers, Ubisoft Introduces Motion Matching (2016)](https://www.dualshockers.com/ubisoft-introduces-motion-matching-the-first-step-to-next-gen-animation/) | [examples/for-honor](examples/for-honor/README.md) | 2026-12-23 |
@@ -8253,6 +8277,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Edge 4, Testscreen: Frontier: Elite II (January 1994, Internet Archive text)](https://archive.org/stream/Edge_Gaming/Edge%20Gaming%20Magazine%20004_djvu.txt) | [examples/frontier-elite-2](examples/frontier-elite-2/README.md) | 2026-12-24 |
 | 4 | [el_zilcho, How to get 100k points (and beyond) (Steam, 2021, updated 2022)](https://steamcommunity.com/sharedfiles/filedetails/?id=2675577910) | [examples/dorfromantik](examples/dorfromantik/README.md) | 2026-12-23 |
 | 4 | [Electric Playground, What to Expect from Steep, interview with Arnaud Ragot (2016, video)](https://www.youtube.com/watch?v=nsu2cbzS6vE) | [examples/riders-republic](examples/riders-republic/README.md) | 2026-12-24 |
+| 4 | [Electric Sheep Archive](https://electricsheep.com/archives/) | [examples/electric-sheep](examples/electric-sheep/README.md) | 2026-12-26 |
+| 4 | [Electric Sheep, FAQ](https://electricsheep.org/faq/) | [examples/electric-sheep](examples/electric-sheep/README.md) | 2026-12-26 |
+| 4 | [Electric Sheep, home page](https://electricsheep.org/) | [examples/electric-sheep](examples/electric-sheep/README.md) | 2026-12-26 |
+| 4 | [electricsheep, playlist.lua (commit d63a51a, 2026)](https://github.com/scottdraves/electricsheep/blob/d63a51aee34b642eea3a9d5e300af84ebd0fa91f/client_generic/Runtime/Scripts/playlist.lua) | [examples/electric-sheep](examples/electric-sheep/README.md) | 2026-12-26 |
+| 4 | [electricsheep, readme (commit d63a51a, 2026)](https://github.com/scottdraves/electricsheep/blob/d63a51aee34b642eea3a9d5e300af84ebd0fa91f/readme.txt) | [examples/electric-sheep](examples/electric-sheep/README.md) | 2026-12-26 |
+| 4 | [electricsheep, SheepDownloader.cpp (commit d63a51a, 2026)](https://github.com/scottdraves/electricsheep/blob/d63a51aee34b642eea3a9d5e300af84ebd0fa91f/client_generic/ContentDownloader/SheepDownloader.cpp) | [examples/electric-sheep](examples/electric-sheep/README.md) | 2026-12-26 |
 | 4 | [Electronic Arts, Plants vs. Zombies Heroes Kicks Off the Lawn of a New Battle (press release, 2016)](https://s204.q4cdn.com/701424631/files/doc_news/2016/10/1/994181.pdf) | [examples/plants-vs-zombies](examples/plants-vs-zombies/README.md) | 2026-12-23 |
 | 4 | [Electronic Games, March 1984, review of Murder on the Zinderneuf (scanned text)](https://archive.org/stream/Electronic_Games_Volume_02_Number_12_1984-03_Reese_Communications_US/Electronic_Games_Volume_02_Number_12_1984-03_Reese_Communications_US_djvu.txt) | [examples/covert-action](examples/covert-action/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-24 |
 | 4 | [Elite Wiki, Galactic Hyperdrive](https://wiki.alioth.net/index.php/Galactic_Hyperdrive) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
@@ -8392,6 +8422,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [First movement update build is live (Steam)](https://steamcommunity.com/games/997380/announcements/detail/806833468634825964) | [examples/the-sapling](examples/the-sapling/README.md) | 2026-12-23 |
 | 4 | [First Tutorial](https://pernyblom.github.io/abundant-music/tutorials/introduction.html) | [examples/abundant-music](examples/abundant-music/README.md) | 2026-12-23 |
 | 4 | [Fitterer, Mono Midway (Audiosurf 2 blog, 2013)](https://blog.audiosurf2.com/post/64397812829/mono-midway-im-planning-to-release-a-new) | [examples/audiosurf](examples/audiosurf/README.md) | 2026-12-23 |
+| 4 | [flam3, flam3-palettes.xml (commit 1cdfc77, 2026)](https://github.com/scottdraves/flam3/blob/1cdfc77275821182ad3c057e629c75a240dd52d3/flam3-palettes.xml) | [examples/electric-sheep](examples/electric-sheep/README.md) | 2026-12-26 |
+| 4 | [flam3, parser.c (commit 1cdfc77, 2026)](https://github.com/scottdraves/flam3/blob/1cdfc77275821182ad3c057e629c75a240dd52d3/parser.c) | [examples/electric-sheep](examples/electric-sheep/README.md) | 2026-12-26 |
 | 4 | [Fleming, Ghost of Tsushima: the road to launch (PlayStation Blog, 2020)](https://blog.playstation.com/2020/07/16/ghost-of-tsushima-the-road-to-launch/) | [examples/ghost-of-tsushima](examples/ghost-of-tsushima/README.md) | 2026-12-22 |
 | 4 | [Flippfly, Race The Sun 1.52 Released (Steam, 25 October 2026)](https://steamcommunity.com/games/racethesun/announcements/detail/669505930872756078) | [examples/race-the-sun](examples/race-the-sun/README.md) | 2026-12-24 |
 | 4 | [Flippfly, Whisker Squadron goes OFF THE RAILS (Steam, 18 February 2022)](https://store.steampowered.com/news/app/1303400/view/3139575590467967412) | [examples/race-the-sun](examples/race-the-sun/README.md) | 2026-12-24 |
@@ -10746,6 +10778,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Vogel, Dicey Dungeons Review (Nintendo Life, 2020)](https://www.nintendolife.com/reviews/switch-eshop/dicey_dungeons) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
 | 4 | [Vogel, Minecraft Dungeons review (Nintendo Life, 6 June 2020)](https://www.nintendolife.com/reviews/switch-eshop/minecraft_dungeons) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
 | 4 | [voicelinegenerator.js](https://github.com/pernyblom/pernyblom.github.io/blob/4c7bda3cd3457bed7a781f2fe879ddf97651f4e9/abundant-music/js/voicelinegenerator.js) | [examples/abundant-music](examples/abundant-music/README.md) | 2026-12-23 |
+| 4 | [Walcott Hilborn and Draves, Survey Results Part 1 (15 March 2009)](https://draves.org/blog/archives/000617.html) | [examples/electric-sheep](examples/electric-sheep/README.md) | 2026-12-26 |
 | 4 | [Walden, Behind the superb sound of Zelda (A Sound Effect, 2024)](https://www.asoundeffect.com/zelda-game-sound-design/) | [examples/tears-of-the-kingdom](examples/tears-of-the-kingdom/README.md) | 2026-12-24 |
 | 4 | [Wallis, Q&A: Ubisoft's Petz executive producer Tony Van (2006)](https://www.gamedeveloper.com/game-platforms/q-a-ubisoft-s-i-petz-i-executive-producer-tony-van) | [examples/petz](examples/petz/README.md) | 2026-12-22 |
 | 4 | [Waltorious, I Have Golfed The Desert (5 April 2022)](https://waltoriouswritesaboutgames.com/2022/04/05/i-have-golfed-the-desert/) | [examples/desert-golfing](examples/desert-golfing/README.md) | 2026-12-24 |
@@ -11175,6 +11208,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Echo, Alpha 21 Dev Stream #4 (YouTube, 2023)](https://www.youtube.com/watch?v=FoxceW-S1U0) | [examples/7-days-to-die](examples/7-days-to-die/README.md) | 2026-12-23 |
 | 3 | [Edge, Sim-ilar lines (February 2021, free part)](https://pocketmags.com/ca/edge-magazine/february-2021/articles/sim-ilar-lines) | [examples/wobbledogs](examples/wobbledogs/README.md) | 2026-12-23 |
 | 3 | [Edwards, The Swindle (Cane and Rinse, October 2018)](https://caneandrinse.com/the-swindle/) | [examples/the-swindle](examples/the-swindle/README.md) | 2026-12-23 |
+| 3 | [Electric Sheep, credits](https://electricsheep.org/credits/) | [examples/electric-sheep](examples/electric-sheep/README.md) | 2026-12-26 |
 | 3 | [Electronic Arts, Peggle Blast (game page)](https://www.ea.com/games/peggle/peggle-blast) | [examples/peggle](examples/peggle/README.md) | 2026-12-22 |
 | 3 | [elexis, Delete checkIfInClass proxy (2018)](https://gitea.wildfiregames.com/0ad/0ad/commit/5447a203186ca10554b863524327da8314819819) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 3 | [Eli's Software Encyclopedia, Midwinter (MicroProse, 1989)](https://elisoftware.org/wiki/Midwinter_%28PC,_5_1/4%22_Disk%29_Microprose_-_1989_USA,_Canada_Release) | [examples/lords-of-midnight](examples/lords-of-midnight/README.md) | 2026-12-24 |

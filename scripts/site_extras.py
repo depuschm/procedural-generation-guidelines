@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "electric-sheep": "lucide/vote",
     "dominion": "lucide/store",
     "palapeli": "lucide/component",
     "strange-adventures": "lucide/coffee",
