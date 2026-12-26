@@ -21,7 +21,7 @@ A note on evidence: almost every source is the developers' own, either posts on 
 ## Adopted references
 
 - `8` [Procedural stars update](https://spaceengine.org/news/blog100201/) (SpaceEngine, 1 February 2010; Developer): the tree of stars ordered by brightness, the density of stars from a luminosity function and the galaxy's shape, nodes made on demand, a seed for each star, and names from addresses. **Start here.**
-- `7` [Overview of the 0.991 Universe Generation Update](https://spaceengine.org/news/blog250911) (SpaceEngine, 11 September 2025; Developer): what the current generator changed and why: new seeds for star systems, more dwarf planets, and new systems of globular clusters.
+- `7` [Overview of the 0.991 Universe Generation Update](https://spaceengine.org/news/blog250911) (SpaceEngine, 11 September 2025; Developer): what the current generator changed and why: more varied systems of planets, more dwarf planets, and new systems of globular clusters.
 - `7` [Creating a star](https://spaceengine.org/manual/making-addons/creating-a-star/) (SpaceEngine manual; Official data): how a catalogue star's missing values are computed or generated, and when it gets a generated planetary system.
 - `7` [Creating a DSO](https://spaceengine.org/manual/making-addons/creating-a-dso/) (SpaceEngine manual; Official data): models for galaxies and nebulae chosen by type, textures that place a galaxy's nebulae, clusters and blue stars, and the suppression of generated objects near the Sun.
 

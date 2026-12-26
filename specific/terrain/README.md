@@ -92,7 +92,7 @@ The size of the map changes what fits on it ([`TERR-19`](#TERR-19)). [Rust](../.
 
 Large or infinite worlds are generated in chunks, such as Minecraft's columns of 16×16 blocks. A function of world position gives the same value on both sides of a chunk border, so seams appear only where something is local to a chunk: noise sampled in chunk coordinates, a pass that reads or writes across the border, or meshes of neighbouring chunks built at different levels of detail ([Minecraft Wiki, World generation](https://minecraft.wiki/w/World_generation), [Lengyel, Transvoxel](https://transvoxel.org/)).
 
-What one chunk writes into its neighbours needs a rule too. Luanti generates each mapchunk with a border of one mapblock around it, so that trees and caves can reach across, and fills only the nodes that are still unset, so that what a neighbour wrote survives ([Luanti 5.18.1, mapgen.cpp](https://github.com/luanti-org/luanti/blob/5.18.1/src/mapgen/mapgen.cpp)):
+What one chunk writes into its neighbours needs a rule too. Luanti generates each mapchunk with a border of one mapblock around it, so that trees and caves can reach across, and fills only the nodes that are still unset, so that what a neighbour wrote survives ([Luanti 5.18.1, mapgen.cpp](https://github.com/luanti-org/luanti/blob/5.18.1/src/mapgen/mapgen.cpp), [mapgen_v7.cpp](https://github.com/luanti-org/luanti/blob/5.18.1/src/mapgen/mapgen_v7.cpp)):
 
 <div class="demo" data-demo="luanti-mapchunk" data-step="13" data-steps="11-13" markdown>
 
