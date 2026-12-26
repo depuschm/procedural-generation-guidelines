@@ -102,9 +102,19 @@ A creature has four variants, and one of them is hard for this player. The playe
 | --- | --- | --- | --- |
 | The player beats the hard variant in 50 of 100 battles | 39 of 100 battles | in 58 of 100 campaigns | [Gollop, EGX Rezzed 2018](https://www.youtube.com/watch?v=FYI6vZ_wjGc) |
 | The player beats it in 70 of 100 battles | 31 of 100 battles | in 40 of 100 campaigns | [Gollop, EGX Rezzed 2018](https://www.youtube.com/watch?v=FYI6vZ_wjGc) |
-| The player reloads until every battle is won, so nothing is left to select | 25 of 100 battles, like any other | in 20 of 100 campaigns | [Gollop, EGX Rezzed 2018](https://www.youtube.com/watch?v=FYI6vZ_wjGc) |
+| The player reloads until every battle is won, so nothing is left to select | 25 of 100 battles that count, like any other. Of the battles played it's 39 | in 20 of 100 campaigns | [Gollop, EGX Rezzed 2018](https://www.youtube.com/watch?v=FYI6vZ_wjGc) |
 
 So a loop that learns from the enemy's rare victories says little to a player who nearly always wins, and nothing to one who loads an older save after each loss. Players of Phoenix Point wrote that many do just that ([Forum, June 2020](https://forums.snapshotgames.com/t/human-enemies-and-evolution-system/10884), [Forum, January 2020](https://forums.snapshotgames.com/t/dynamic-difficulty-and-evolution/8582)). What they see is that enemies grow, not that they choose.
+
+All the evidence lies in the battles that follow an enemy victory. After a defeat a learning enemy and a lucky one do the same. Somebody who only counts variants needs 200 battles in the first row of the toy, and 755 in the second, to tell the two apart with 1 error in 20. Somebody who looks only at the battle after each defeat of their own needs about 18 and 27 (this page's calculation).
+
+The demo shows the same with snails that visit a garden in four kinds of shell. It counts how long a gardener needs to tell learning from luck, and what a sign, small successes and several shells at once change about that.
+
+<div class="demo" data-demo="does-the-enemy-learn-or-is-it-luck" data-step="6" data-steps="3-7" markdown>
+
+[Interactive demo: Does the enemy learn, or is it luck?, steps 3 to 7](../../demos/does-the-enemy-learn-or-is-it-luck.html#step=6&steps=3-7)
+
+</div>
 
 ### What it costs to win
 
