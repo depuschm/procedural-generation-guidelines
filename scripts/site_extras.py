@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "crossfire": "lucide/key",
     "vib-ribbon": "lucide/disc",
     "electric-sheep": "lucide/vote",
     "dominion": "lucide/store",
