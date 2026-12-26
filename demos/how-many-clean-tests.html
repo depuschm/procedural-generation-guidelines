@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How many clean tests? What a batch without a fault says, and what it leaves open. Step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { font: inherit; padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  @media (max-width: 560px) {   /* all steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; padding: 3px 4px; }
+    .embed .ccap { min-height: 4.35em; }   /* room for three lines, so that the controls stay in place */
+  }
+  @media (max-width: 380px) {   /* the same row in the frame of the site on a phone, 343 px wide */
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .cnav { padding-left: 5px; padding-right: 5px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 1px; }
+    .embed .cnav .btn { min-width: 28px; padding: 3px 2px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 2.6em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .side p + h3, .side .legend + h3 { margin-top: 14px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; position: relative; }
+  /* A slider with a Play button, or a row of buttons. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .ctl .line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ctl input[type="range"] { flex: 1 1 auto; min-width: 60px; width: auto; margin: 0; }
+  .ctl .btn { padding: 4px 11px; min-width: 5.2em; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1.4 1 260px; max-width: 390px; font-size: .84rem; color: var(--muted); min-width: 0; min-height: 34px; }
+  .ckey .ctl .line { flex: 1 1 auto; min-width: 0; }
+  .ckey .ctl output { flex: none; min-width: 3.1em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .controls .ctl output { min-width: 3.1em; }
+  .controls input[type="range"] { width: 100%; margin: 2px 0; }
+  .ckey label.check { flex: 1 1 210px; }
+  .embed .credit { white-space: nowrap; }
+  @media (max-width: 380px) { .embed .credit .aft { display: none; } }
+  .controls label, .controls .ctl { justify-content: flex-start; }
+  .controls .check { align-self: end; min-height: 34px; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ctl.few .btn { min-width: 0; } .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; }
+  .ckey .ctl.few .btn { padding: 3px 10px; } .ckey .line .btn { white-space: nowrap; } .tog .line { gap: 5px; }
+  .tog .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; } .tog .btn:disabled { opacity: 1; }
+  @media (max-width: 380px) { .ckey .ctl.few .btn { padding: 3px 8px; } }
+  /* On a phone every step has the same room: four lines for the caption and two rows for the controls. */
+  .embed.narrow .ccap { min-height: 5.8em; }
+  .embed.narrow .ckey { min-height: 80px; align-content: flex-start; }
+  .side .long { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; } .side .long { margin-bottom: 8px; } .side .long:focus-visible { outline: 3px solid var(--accent); }
+  .note p { margin: 0 0 8px; } .note p:last-child { margin-bottom: 0; }
+  .ckey label:has(select) { flex: 0 1 auto; max-width: 100%; } .ckey select { flex: 0 1 auto; }
+  .ckey label output.word { min-width: 4.4em; } .ckey label output { min-width: 3.4em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } .legend .long-item { grid-column: 1 / -1; }
+  .side .legend + p { margin-top: 8px; }
+  .side pre { margin: 0 0 8px; font: 11px/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: auto; }
+  .btn[hidden] { display: none; }
+  .ckey .ctl:has(select) { flex: 0 1 auto; } .ctl select { min-width: 0; }
+  .ctl.few .btn { min-width: 0; white-space: nowrap; }
+  .controls .ctl.few .line { flex-wrap: wrap; gap: 6px; }
+  .ckey .ctl.few .line { gap: 5px; }
+  .side .long { max-height: 170px; }
+  /* On a wide full page a long legend scrolls beside the picture instead of pushing the steps down. */
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 470px; overflow: auto; } }
+  .side:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  /* ---- This demo ---- */
+  .ckey label output { min-width: 1.6em; } .ckey #widthOut { min-width: 3.1em; } .ckey #testsOut { min-width: 2.9em; } .ckey #lowOut, .ckey #highOut { min-width: 2.2em; } .ckey #numberOut, .ckey #chainOut, .ckey #testerOut { min-width: 2.1em; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>How many clean tests?</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    A workshop builds marble runs, and a small program designs them. You test sixty boards, then six hundred, and every marble lands in its cup. Is the program sound? This one isn’t: it has a rare fault, and you can watch how long it hides. The author of the random dungeons in <a href="../examples/crossfire/#the-author-a-player-and-a-rare-fault">Crossfire</a> had tried hundreds of maps, and still a player found some in two parts. The rule is <a href="../general/taxonomy/#TAX-89">TAX-89</a>.
+    <strong>The workshop, its program, both faults and all numbers are this page’s own.</strong>
+  </p>
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="440" role="img" aria-label="A marble run and the list of its gutters"></canvas>
+      <div class="meta">
+        <span id="budgetLine"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" tabindex="0" aria-label="Legend and internal state"></div>
+  </div>
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this state</button>
+  </div>
+  <div class="controls">
+    <label><span class="lx">Workshop, the seed of all lots (any text)</span><span class="ls">Workshop</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Workshop, the seed of all lots"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label><span class="lx">Number of the board</span><span class="ls">Board</span> <output id="numberOut"></output><input type="range" id="number" aria-label="Number of the board"></label>
+    <div class="ctl few"><span class="lx">Test (or tap a batch)</span><div class="line" id="batches"><button class="btn" id="more60" type="button">Test 60 more</button><button class="btn" id="again" type="button">Start again</button></div></div>
+    <label><span class="lx">Clean tests, or tests for each tester</span><span class="ls">Tests</span> <output id="testsOut"></output><input type="range" id="tests" aria-label="Number of tests"></label>
+    <label><span class="lx">Width of the board in fingers (far left: by lot)</span><span class="ls">Width</span> <output id="widthOut"></output><input type="range" id="width" aria-label="Width of the board in fingers"></label>
+    <label><span class="lx">Another bad board</span><span class="ls">Another</span> <output id="whichOut"></output><input type="range" id="which" aria-label="Another bad board"></label>
+    <label><span class="lx">Look at tester (or tap one)</span><span class="ls">Tester</span> <output id="testerOut"></output><input type="range" id="tester" aria-label="Which tester to look at"></label>
+    <label><span class="lx">How sure do you want to be?</span><span class="ls">Sure</span><select id="sure" aria-label="How sure do you want to be?"></select></label>
+    <label><span class="lx">Boards in the chain</span><span class="ls">Boards</span> <output id="chainOut"></output><input type="range" id="chain" aria-label="Boards in the chain"></label>
+    <label><span class="lx">Widest board on the stairs, in fingers</span><span class="ls">Widest</span> <output id="widestOut"></output><input type="range" id="widest" aria-label="Widest board on the stairs, in fingers"></label>
+    <label><span class="lx">Staircase (or tap one)</span><span class="ls">Stairs</span> <output id="stairsOut"></output><input type="range" id="stairs" aria-label="Which staircase to look at"></label>
+    <label><span class="lx">Of 100 tests, on boards of 11 fingers</span><span class="ls">On 11</span> <output id="lowOut"></output><input type="range" id="low" aria-label="Of 100 tests, on boards of 11 fingers"></label>
+    <label><span class="lx">Of 100 tests, on boards of 30 fingers</span><span class="ls">On 30</span> <output id="highOut"></output><input type="range" id="high" aria-label="Of 100 tests, on boards of 30 fingers"></label>
+    <label><span class="lx">What the customer writes (or tap a row)</span><span class="ls">Report</span><select id="report" aria-label="What the customer writes"></select></label>
+    <label><span class="lx">Way to test (or tap a row)</span><span class="ls">Way</span><select id="way" aria-label="Way to test"></select></label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the numbers behind the picture)</span><span class="ls">Show the inside</span></label>
+  </div>
+  <div class="note" data-full-only>
+    <p><strong>What we count.</strong> A test is one marble on one board. A board is 11 to 30 fingers wide and gets half as many gutters, rounded down. “By lot” means that every width comes equally often. A gutter is as long as the shortest of three lots from 1 to 7 fingers, so 7 fingers come once in 343 gutters. A board is bad if a gutter sticks out, and in steps 8 and 10 also if the plank was too short.</p>
+    <p><strong>What the 95 means.</strong> It’s about testers, not about our program. If more than 1 board in 101 were bad, at least 95 of 100 testers would have seen it within 300 tests. A program just at this limit still passes with 5 of 100 testers. Nobody may say “it’s sound in 95 of 100 cases”. The three is the natural logarithm of 20. For 90 of 100 testers it’s 2.3, for 99 it’s 4.6. The rule is always a little too careful: 30 of 100 instead of 25.9 after 10 clean tests, 1 instead of 0.99 after 300.</p>
+    <p><strong>What tests can’t tell.</strong> That boards of 14 fingers or more never have the first fault isn’t a result of tests. A gutter fits on neither side only if the board is less than twice as wide as the gutter is long, and no gutter is longer than 7 fingers. One such thought settles what a million clean tests leave open, but only for this fault.</p>
+    <p><strong>The same number for every width hardly helps.</strong> We had expected more from it. With 15 tests for each of the 20 widths, 28.4 of 100 testers see the first fault, and by lot 28.2. What helps is more tests where faults sit. With a third at 11 fingers, a third at 30 and a third by lot, 83 see the narrow fault and 77 the wood fault, instead of 28 and 29.</p>
+    <p><strong>What the ends cost.</strong> A fault that hits every width alike is seen equally often with every split. But suppose that 1 board in 20 of those with 20 fingers were bad, and no other. (Our program has no such fault.) Then 300 tests by lot would show it to 53 of 100 testers, the 90 by lot in our split to 20, and half and half to nobody.</p>
+    <p><strong>What loaded dice hide.</strong> With all lengths equally often, a gutter sticks out on 2.4 of 100 boards, and 33 of 100 lack wood. With fair dice it’s 0.11 of 100 each. But at 20 fingers, too, 15 of 100 loaded boards lack wood, and with fair dice only 1 in 1.7 million. So loaded dice say what can happen, not whether it matters. And they only help against faults that hang on a rare lot.</p>
+    <p><strong>A recipe mends one case.</strong> Suppose the repair saws two fingers off every gutter that still sticks out. Board 727 of Quince Street would pass, and still 1 board in 12,688 would be bad, always one of 11 fingers. To rule that out takes about 38,000 clean tests by lot, or 1,900 at 11 fingers. So the old board is the first test after a repair, and then come new ones of its kind. Keep it for the next version, too (<a href="../general/randomness/#SEED-41">SEED-41</a>).</p>
+    <p><strong>Boards or staircases?</strong> The limit belongs to the thing that was tested. 300 clean boards are only six clean staircases of 50. Somebody asked the same under Cook’s article, about the pages and the sentences of a book. If the boards don’t depend on each other, one can be turned into the other: fewer than 1 bad board in 101 means fewer than 39 blocked staircases of 100.</p>
+    <p><strong>What this can’t show.</strong> We know both faults, so every chance can be worked out. A real tester knows neither what is wrong nor where. Our marble never overlooks a bad board, but people who look at a hundred pictures do. And a test of every result before it’s used, as in <a href="../specific/dungeons/#DUNG-1">DUNG-1</a>, only catches what it looks for.</p>
+  </div>
+  <h2 data-full-only>Eight more workshops</h2>
+  <p class="lede" data-full-only>The same program with other lots, and the first bad board of each. Click one to open it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+  <p class="credit" data-embed-only>
+    After <a href="https://www.johndcook.com/blog/2010/03/30/statistical-rule-of-three/" target="_blank" rel="noopener">Cook, 2010</a>
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="how-many-clean-tests.html">Open full demo</a>
+  </p>
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Where the ideas come from:
+      The rule of thumb, three divided by the number of tests, where the three comes from, and the question about pages and sentences are in John D. Cook’s article <a href="https://www.johndcook.com/blog/2010/03/30/statistical-rule-of-three/">Estimating the chances of something that hasn’t happened yet, 2010</a> and the comments below it.
+      Peter Mardahl, who wrote Crossfire’s random maps, “ran hundreds of test cases” to see that all parts of a map are joined (<a href="https://mailman.metalforge.org/pipermail/crossfire/2001-April/004738.html">12 April 2001</a>, Developer). A player had found a map in two parts (<a href="https://mailman.metalforge.org/pipermail/crossfire/2001-April/004729.html">Crow, 11 April 2001</a>) and asked for the settings and the seed to be saved with every map (<a href="https://mailman.metalforge.org/pipermail/crossfire/2001-April/004739.html">12 April 2001</a>).
+      Mark Wedel doubted that this would work, since another system may draw other random numbers (<a href="https://mailman.metalforge.org/pipermail/crossfire/2001-April/004742.html">12 April 2001</a>). In 2003 it was built in, and the developers could reproduce a fault from it. For a while the seed on display was one too high, and somebody had to take one off (<a href="https://mailman.metalforge.org/pipermail/crossfire/2003-March/000307.html">3 March 2003</a>).
+      How often such a fault comes in a model of that game, and that it sits on the small maps, is on the page <a href="../examples/crossfire/#the-author-a-player-and-a-rare-fault">Crossfire</a>. This demo has no connection with the game or its makers, and shows nothing of it.
+    </p>
+    <p>
+      What is this page’s own: <strong>the workshop, the marble runs, the program with both faults, the widths, lengths and the plank, the testers, the staircases, the split of the tests, the five kinds of report, the loaded dice, the list of cases, every measure and every number.</strong> No source gives a way to share out tests over sizes, or says what a recipe is worth in tests.
+    </p>
+    <p>
+      <strong>Exact or counted.</strong> Every chance is worked out exactly, by following the place of the marble, or the wood that is used up, from gutter to gutter. The testers, staircases, searches and batches in the pictures are real boards from the program, and there chance can be kind or unkind: a hundred testers are often four or five off, a hundred staircases two. Over 240 names of workshops they agree: on average 71.7 of 100 testers see nothing in 300 tests (worked out: 71.8), 5.3 of 100 staircases of 50 boards are blocked (5.4), and 66.6 testers see both faults with the split of step 8 (66.3). A second program, written apart from this one with other random numbers and with fractions, gave the same chances for all widths and all ways of testing.
+    </p>
+    <p>
+      The lots of a board belong to its width and its number. So the same recipe always makes the same board, and the testers of one way roll the same boards in every picture. Everything is deterministic: the seed and all settings are stored in the page’s address, so a copied link reproduces this exact picture.
+      See also the sibling demos <a href="the-figure-that-never-came.html">The figure that never came</a>, on content that never shows up in a test, <a href="the-quick-question-first.html">The quick question first</a>, on the order of tests, <a href="every-fix-but-the-test.html">Every fix but the test</a>, on testing every finished map, and <a href="how-many-keys-are-there-really.html">How many keys are there really?</a>, on chance finds among many results.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// Chance: every lot comes from the seed, and belongs to one board, which is named by its width and its number
+// ---------------------------------------------------------------------------
+const range = n => Array.from({ length: n }, (_, i) => i), clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v)), sum = l => l.reduce((a, b) => a + b, 0);
+function hash(text) { let h = 2166136261; for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 16; h = Math.imul(h, 2246822507); h ^= h >>> 13; return h >>> 0; }
+function stir(seed, a, b) { let h = seed ^ Math.imul(a + 1, 0x9e3779b1); h = Math.imul(h ^ h >>> 15, 0x85ebca6b); h ^= Math.imul(b + 1, 0xc2b2ae35); h = Math.imul(h ^ h >>> 16, 0x7feb352d); h = Math.imul(h ^ h >>> 15, 0x2c1b3c6d); h = Math.imul(h ^ h >>> 14, 0x297a2d39); return (h ^ h >>> 15) >>> 0; }
+// ---------------------------------------------------------------------------
+// The program that designs marble runs, with its two faults. It’s as short as this, and both faults are really in it.
+//   A board is 11 to 30 fingers wide and gets half as many gutters. The marble starts at some finger at the top.
+//   For every gutter the program draws three lengths from 1 to 7 fingers and takes the shortest, and then a side.
+//   If the gutter doesn’t fit on that side, it’s turned round. Nobody looks whether it fits on the other side: the first fault.
+//   With o.plank all gutters are sawn from one plank, and nobody looks whether it’s long enough: the second fault.
+// ---------------------------------------------------------------------------
+const NARROWEST = 11, WIDEST = 30, USUAL = 20, LONGEST = 7, PLANK = 46, WIDTHS = range(WIDEST - NARROWEST + 1).map(i => NARROWEST + i), gutters = w => w >> 1;
+const FAULT = { NONE: 0, NARROW: 1, WOOD: 2 };
+function roll(seed, w, number, o = {}, log) {      // rolls one marble. log: keep every gutter, for the picture
+  let s = stir(seed, number, w); const next = () => { s = s + 0x6d2b79f5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return (t ^ t >>> 14) >>> 0; };
+  let c = 1 + next() % w, wood = PLANK, fault = FAULT.NONE; const n = gutters(w);
+  for (let k = 0; k < n; k++) {
+    if (o.colour) next();      // a newer program that also draws a colour for every gutter
+    const dice = next(), a = 1 + dice % LONGEST, b = 1 + (dice / LONGEST | 0) % LONGEST, d = 1 + (dice / LONGEST ** 2 | 0) % LONGEST, long = o.loaded ? a : Math.min(a, b, d), lot = next() >>> 31 ? 1 : -1;
+    let side = lot, to = c + side * long; if (to < 1 || to > w) { side = -side; to = c + side * long; }      // no room there: turn it round
+    const out = to < 1 || to > w, have = o.plank ? Math.min(wood, long) : long; if (o.plank) wood -= have;
+    if (!fault) { fault = have < long ? FAULT.WOOD : out ? FAULT.NARROW : FAULT.NONE; if (fault && !log) return fault; }
+    if (log) log.push({ c, three: [a, b, d], long, lot, side, out, have, to }); c = clamp(to, 1, w);      // the next gutter starts at the edge of the board again
+  }
+  if (log) log.end = c; return fault;
+}
+const widthOf = (seed, number) => NARROWEST + stir(seed, number, 77) % WIDTHS.length;      // “by lot”: every width equally often
+function runOf(seed, w, number, o) { const steps = []; const fault = roll(seed, w, number, o, steps); return { w, number, steps, end: steps.end, fault, at: steps.findIndex(q => (fault === FAULT.NARROW ? q.out : q.have < q.long)) }; }
+// ---------------------------------------------------------------------------
+// Lists of tests. Each tester rolls other boards: the number of a board says from which list it is, for which tester, and the how manieth
+// ---------------------------------------------------------------------------
+const LIST = { LOT: 0, NARROW: 1, WIDE: 2, USUAL: 3, EACH: 4, LOADED: 5, STAIRS: 6, SEARCH: 7, WIDTH: 8 }, V2 = { plank: true }, LOADED = { plank: true, loaded: true }, COLOUR = { colour: true };
+const numberIn = (list, tester, j) => list * 20000000 + tester * 100000 + j;
+const widthIn = (list, seed, number, j) => (list === LIST.NARROW ? NARROWEST : list === LIST.WIDE ? WIDEST : list === LIST.USUAL ? USUAL : list === LIST.EACH ? NARROWEST + (j - 1) % WIDTHS.length : widthOf(seed, number));
+const book = new Map(), once = (key, make) => { if (!book.has(key)) { if (book.size > 1500) book.clear(); book.set(key, make()); } return book.get(key); };
+// The first test at which a tester sees each of the two faults (Infinity: not within “upTo” tests). Goes on where it stopped last time.
+// need: the faults that matter, so that nobody rolls thousands of narrow boards to look for the fault of the wide ones
+const BOTH = 3; function firsts(seed, list, tester, upTo, need = BOTH) {
+  const q = once(["f", seed, list, tester].join("|"), () => ({ n: 0, narrow: Infinity, wood: Infinity })), o = list === LIST.LOADED ? LOADED : V2, open = () => need & FAULT.NARROW && q.narrow === Infinity || need & FAULT.WOOD && q.wood === Infinity;
+  while (q.n < upTo && open()) { const j = ++q.n, number = numberIn(list, tester, j), f = roll(seed, widthIn(list, seed, number, j), number, o); if (f === FAULT.NARROW && j < q.narrow) q.narrow = j; if (f === FAULT.WOOD && j < q.wood) q.wood = j; }
+  return { narrow: q.narrow <= upTo ? q.narrow : Infinity, wood: q.wood <= upTo ? q.wood : Infinity };
+}
+// The faulty boards of the workshop’s own list, or of one width
+const badOnes = (seed, w, many_) => once(["bad", seed, w].join("|"), () => { const l = []; for (let i = 1; l.length < many_ && i < 100000; i++) { const v = w || widthOf(seed, i); if (v <= 2 * LONGEST - 1 && roll(seed, v, i) === FAULT.NARROW) l.push({ w: v, number: i }); } return l; });
+// ---------------------------------------------------------------------------
+// Worked out exactly: how often a board of this width is bad
+// ---------------------------------------------------------------------------
+const lengthOdds = loaded => range(LONGEST).map(i => (loaded ? 1 / LONGEST : ((LONGEST - i) ** 3 - (LONGEST - i - 1) ** 3) / LONGEST ** 3));
+function narrowOdds(w, loaded) {      // the first fault: follow the chance of every place of the marble from gutter to gutter
+  const odds = lengthOdds(loaded); let at = range(w + 2).map(c => (c >= 1 && c <= w ? 1 / w : 0)), bad = 0;
+  for (let k = 0; k < gutters(w); k++) { const then = at.map(() => 0); for (let c = 1; c <= w; c++) odds.forEach((p, i) => { const l = c - i - 1, r = c + i + 1, q = at[c] * p; if (l < 1 && r > w) bad += q; else if (l < 1) then[r] += q; else if (r > w) then[l] += q; else { then[l] += q / 2; then[r] += q / 2; } }); at = then; }
+  return bad;
+}
+function woodOdds(w, loaded) {      // the second one: the chance that so many gutters together are longer than the plank
+  const odds = lengthOdds(loaded), n = gutters(w); let total = [1]; for (let k = 0; k < n; k++) { const then = Array(total.length + LONGEST).fill(0); total.forEach((q, s) => odds.forEach((p, i) => (then[s + i + 1] += q * p))); total = then; } return sum(total.slice(PLANK + 1));
+}
+const ODDS = [false, true].map(loaded => ({ narrow: WIDTHS.map(w => narrowOdds(w, loaded)), wood: WIDTHS.map(w => woodOdds(w, loaded)) })), mean = l => sum(l) / l.length;
+const narrowAt = w => ODDS[0].narrow[w - NARROWEST], woodAt = w => ODDS[0].wood[w - NARROWEST], P1 = mean(ODDS[0].narrow), P2 = mean(ODDS[0].wood);      // P1, P2: with every width equally often
+const seen = (p, n) => (p > 0 ? Math.min(1 - 1e-15, -Math.expm1(n * Math.log1p(-p))) : 0), hidden = (p, n) => Math.exp(n * Math.log1p(-p));      // the chance to see a fault in n tests, and not to see it
+const needed = (p, sure) => Math.ceil(Math.log1p(-sure) / Math.log1p(-p) - 1e-9), limit = (n, sure) => -Math.expm1(Math.log1p(-sure) / n);      // tests until so many testers have seen it; the most frequent fault that so many clean tests leave open
+// ---------------------------------------------------------------------------
+// What one step shows
+// ---------------------------------------------------------------------------
+const S_ = { ONE: 0, BATCH: 1, FAULT: 2, HUNDRED: 3, KNOW: 4, SMALL: 5, STAIRS: 6, SPLIT: 7, RECIPE: 8, WAYS: 9 };
+const MOST = 3000, BATCH = 60, BY_LOT = 10, FEWEST = [null, 60, null, 300, 300, 300, null, 300, null, 300], SURE = [0.9, 0.95, 0.99], HUNDRED = 100, SOLD = 2000, FEW = 30;
+const testsIn = P => P.tests ?? FEWEST[P.step] ?? 300, widthIn_ = P => P.width ?? (P.step === S_.SMALL ? NARROWEST : BY_LOT), LAST_BAD = 2 * LONGEST - 1;      // boards of 14 fingers or more always have room on one side
+const R_ = { BROKEN: 0, WIDTH: 1, NUMBER: 2, RECIPE: 3, NEWER: 4 }, REPORTS = range(5);
+const W_ = { LOT: 0, USUAL: 1, NARROW: 2, EACH: 3, THIRDS: 4, TEN: 5, LOADED: 6, CASES: 7, EVERY: 8, RECIPE: 9 }, WAYS = range(10);
+const CASES = sum(WIDTHS) * LONGEST * 2;      // every width, every place of the marble, every length and both sides
+// A split of n tests: some on the narrowest boards, some on the widest, and the rest by lot
+const splitOf = (n, low, high) => { const a = Math.round(n * low / 100), b = Math.min(n - a, Math.round(n * high / 100)); return { low: a, high: b, rest: n - a - b }; };
+function chancesOf(q) { const a = hidden(narrowAt(NARROWEST), q.low), b = hidden(woodAt(WIDEST), q.high), noNarrow = a * hidden(P1, q.rest), noWood = b * hidden(P2, q.rest), none = a * b * hidden(P1 + P2, q.rest); return { narrow: 1 - noNarrow, wood: 1 - noWood, both: Math.max(0, 1 - noNarrow - noWood + none), none }; }
+const bestSplit = n => once("best" + n, () => { let top = null; for (let a = 0; a <= 100; a += 5) for (let b = 0; a + b <= 100; b += 5) { const v = chancesOf(splitOf(n, a, b)).both; if (!top || v > top.v + 1e-12) top = { low: a, high: b, v }; } return top; });
+function sawIn(seed, tester, q) {      // what one tester sees with such a split, on real boards
+  const a = firsts(seed, LIST.NARROW, tester, q.low, FAULT.NARROW), b = firsts(seed, LIST.WIDE, tester, q.high, FAULT.WOOD), c = firsts(seed, LIST.LOT, tester, q.rest); return { narrow: a.narrow <= q.low || c.narrow <= q.rest, wood: b.wood <= q.high || c.wood <= q.rest };
+}
+const thirds = n => { const k = Math.round(n / 3); return { low: k, high: k, rest: n - 2 * k }; };
+function wayOf(way, n) {      // worked out: the chance to see each fault, the work, and how many bad boards the customers get among 2,000
+  const every = (l, m) => 1 - l.reduce((a, p) => a * hidden(p, m / WIDTHS.length), 1), O = ODDS[0]; let narrow, wood, work = n;
+  if (way === W_.LOT || way === W_.TEN) { work = way === W_.TEN ? 10 * n : n; narrow = seen(P1, work); wood = seen(P2, work); }
+  if (way === W_.USUAL) { narrow = seen(narrowAt(USUAL), n); wood = seen(woodAt(USUAL), n); }
+  if (way === W_.NARROW) { narrow = seen(narrowAt(NARROWEST), n); wood = seen(woodAt(NARROWEST), n); }
+  if (way === W_.EACH) { narrow = every(O.narrow, n); wood = every(O.wood, n); }
+  if (way === W_.THIRDS) ({ narrow, wood } = chancesOf(thirds(n)));
+  if (way === W_.LOADED) { narrow = seen(mean(ODDS[1].narrow), n); wood = seen(mean(ODDS[1].wood), n); }
+  if (way === W_.CASES) { narrow = 1; wood = 0; work = CASES; }
+  if (way === W_.EVERY || way === W_.RECIPE) { narrow = seen(P1, SOLD); wood = seen(P2, SOLD); work = way === W_.EVERY ? SOLD : narrow + wood; }
+  return { narrow, wood, work, sold: way === W_.EVERY ? 0 : way === W_.RECIPE ? narrow + wood : SOLD * (P1 * (1 - narrow) + P2 * (1 - wood)) };      // a fault that is seen gets mended. By recipe, the first customer of each fault is the last one
+}
+function saw(way, seed, tester, n) {      // the same, on real boards
+  const f = (list, m, need) => { const q = firsts(seed, list, tester, m, need); return { narrow: q.narrow <= m, wood: q.wood <= m }; };
+  return way === W_.USUAL ? f(LIST.USUAL, n) : way === W_.NARROW ? f(LIST.NARROW, n, FAULT.NARROW) : way === W_.EACH ? f(LIST.EACH, n) : way === W_.LOADED ? f(LIST.LOADED, n) : way === W_.CASES ? { narrow: true, wood: false } : way === W_.THIRDS ? sawIn(seed, tester, thirds(n)) : f(LIST.LOT, way === W_.TEN ? 10 * n : way === W_.LOT ? n : SOLD);
+}
+// Step 7: the place of the first bad board on each of 100 staircases, up to 200 boards long
+const LONGEST_CHAIN = 200, stairBoard = (seed, stairs, j, widest) => { const number = numberIn(LIST.STAIRS, 0, 0) + stairs * 1000 + j; return { number, w: NARROWEST + stir(seed, number, 77) % (widest - NARROWEST + 1) }; };
+const blockedAt = (seed, widest) => once(["stairs", seed, widest].join("|"), () => range(HUNDRED).map(s => { for (let j = 1; j <= LONGEST_CHAIN; j++) { const b = stairBoard(seed, s + 1, j, widest); if (roll(seed, b.w, b.number) === FAULT.NARROW) return j; } return Infinity; }));
+// Step 9: the boards that the workshop rolls until it sees the fault, for every kind of report
+function searchFor(seed, report, bad, which) {
+  return once(["search", seed, report, which].join("|"), () => {
+    const l = []; let n = 0, start; const go = (w, number, o) => { const fault = roll(seed, w, number, o); const b = { w, number, o, fault }; if (!n++) start = b; l.push(b); if (l.length > 40) l.shift(); return fault === FAULT.NARROW; };
+    if (report === R_.RECIPE) go(bad.w, bad.number); else if (report === R_.NUMBER) WIDTHS.map(w => [stir(seed, bad.number, 200 + w), w]).sort((a, b) => a[0] - b[0]).some(q => go(q[1], bad.number));
+    else if (!(report === R_.NEWER && go(bad.w, bad.number, COLOUR))) for (let j = 1; j < 100000; j++) { const number = numberIn(LIST.SEARCH, which, j); if (go(report === R_.BROKEN ? widthOf(seed, number) : bad.w, number, report === R_.NEWER ? COLOUR : undefined)) break; }
+    return { n, l, start };
+  });
+}
+const costOf = (report, w) => (report === R_.RECIPE ? { mean: 1, sure: 1 } : report === R_.NUMBER ? { mean: (WIDTHS.length + 1) / 2, sure: Math.ceil(0.95 * WIDTHS.length) } : (p => ({ mean: 1 / p, sure: needed(p, 0.95) }))(report === R_.BROKEN ? P1 : narrowAt(w)));
+function measure(P) {
+  const s = P.step, seed = hash(P.seed), D = { s, P, seed, n: testsIn(P) }, n = D.n;
+  if (s === S_.ONE) { const w = widthIn_(P); D.w = w === BY_LOT ? widthOf(seed, P.number) : w; D.run = runOf(seed, D.w, P.number); }
+  if (s === S_.BATCH) { D.bad = once(["list", seed].join("|"), () => range(MOST).map(i => i + 1).filter(i => roll(seed, widthOf(seed, i), i) === FAULT.NARROW)).filter(i => i <= n); D.from = Math.max(1, n - BATCH + 1); D.wall = range(n - D.from + 1).map(i => D.from + i).map(i => runOf(seed, widthOf(seed, i), i)); }
+  if (s === S_.FAULT) { const w = widthIn_(P), own = w === BY_LOT, l = own || w <= LAST_BAD ? badOnes(seed, own ? 0 : w, 12) : null, q = l ? l[P.which - 1] : { w, number: P.which }; D.own = own; D.w = q.w; D.p = narrowAt(q.w); D.run = runOf(seed, q.w, q.number); }
+  if (s === S_.HUNDRED) { D.first = range(HUNDRED).map(t => firsts(seed, LIST.LOT, t + 1, MOST, FAULT.NARROW).narrow); D.blind = D.first.filter(v => v > n).length; D.worked = hidden(P1, n); }
+  if (s === S_.KNOW) { D.sure = SURE[P.sure]; D.factor = [2.3, 3, 4.6][P.sure]; D.lim = limit(n, D.sure); D.rule = D.factor / n; D.rows = [10, 30, 100, 300, 1000, 3000]; if (!D.rows.includes(n)) D.rows = [...D.rows, n].sort((a, b) => a - b); }
+  if (s === S_.SMALL) { D.w = widthIn_(P); D.lot = D.w === BY_LOT; D.p = D.lot ? P1 : narrowAt(D.w); D.see = seen(D.p, n); D.seeLot = seen(P1, n); D.first = [badOnes(seed, 0, 12)[0], D.lot ? null : D.w <= LAST_BAD ? badOnes(seed, D.w, 12)[0] : null]; D.run = D.p > 0 ? runOf(seed, (D.first[1] || D.first[0]).w, (D.first[1] || D.first[0]).number) : runOf(seed, D.w, 1); }
+  if (s === S_.STAIRS) { D.p = mean(WIDTHS.filter(w => w <= P.widest).map(narrowAt)); D.first = blockedAt(seed, P.widest); D.blocked = D.first.filter(v => v <= P.chain).length; D.worked = seen(D.p, P.chain); D.stairs = P.stairs ?? Math.max(1, D.first.findIndex(v => v <= P.chain) + 1); D.at = D.first[D.stairs - 1]; D.boards = range(P.chain).map(j => { const b = stairBoard(seed, D.stairs, j + 1, P.widest); return P.chain <= 100 ? runOf(seed, b.w, b.number) : { w: b.w, steps: null }; }); }
+  if (s === S_.SPLIT) { D.q = splitOf(n, P.low, P.high); D.c = chancesOf(D.q); D.best = bestSplit(n); D.real = range(HUNDRED).map(t => sawIn(seed, t + 1, D.q)); D.plans = [[P.low, P.high], [0, 0], [50, 50], [100, 0]].map(([a, b]) => ({ a, b, c: chancesOf(splitOf(n, a, b)) })); D.map = range(21).map(a => range(21 - a).map(b => chancesOf(splitOf(n, 5 * a, 5 * b)).both)); }
+  if (s === S_.RECIPE) { D.bad = badOnes(seed, 0, 12)[P.which - 1]; D.run = runOf(seed, D.bad.w, D.bad.number); D.tries = REPORTS.map(r => searchFor(seed, r, D.bad, P.which)); D.costs = REPORTS.map(r => costOf(r, D.bad.w)); D.t = D.tries[P.report]; D.cost = D.costs[P.report]; }
+  if (s === S_.WAYS) { D.rows = WAYS.map(w => wayOf(w, n)); D.row = D.rows[P.way]; D.real = WAYS.map(w => range(FEW).map(t => saw(w, seed, t + 1, n))); }
+  return D;
+}
+// ---------------------------------------------------------------------------
+// The words
+// ---------------------------------------------------------------------------
+const Cap = t => t[0].toUpperCase() + t.slice(1), word = n => ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"][n] ?? num(n), listed = l => (l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]);
+const num = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, ","), many = (n, one, more) => (n === 1 ? "one " + one : word(n) + " " + (more || one + "s")), big = v => (v < 1e6 ? num(v) : (v / 1e6).toFixed(1) + " million");
+// A chance as so many of 100. Nothing that can happen is written as 0, and nothing that can fail as 100
+const of100 = f => (f <= 1e-15 ? "0" : f < 0.0005 ? "<0.1" : f < 0.0995 ? (100 * f).toFixed(1).replace(/\.0$/, "") : f < 1 && f >= 0.995 ? (f >= 0.9995 ? ">99.9" : (100 * f).toFixed(1)) : String(Math.round(100 * f))), said = f => of100(f).replace("<", "less than ").replace(">", "more than ");
+const oneIn = p => (p > 0 ? "1 in " + big(1 / p) : "never"), oneBoard = p => "1 board in " + big(1 / p), some_ = v => (v < 0.05 ? (v > 1e-15 ? "<0.1" : "0") : v.toFixed(1).replace(/\.0$/, ""));
+const testers = f => (f >= 1 ? "all testers" : f >= 0.995 ? "nearly all testers" : said(f) + " of 100 testers");
+const WAY = ["by lot", "the usual width only", "the narrowest only", "as many of each width", "a third at each end", "ten times as many", "loaded dice", "every case of one gutter", "each board before it’s sold", "customers with a recipe"];
+const REPORT = ["“A board was broken”", "with the width", "with the number", "with width and number", "same, newer program"], REPORT_ = ["A board was broken.", "It was W fingers wide.", "It was number N.", "It was W wide, number N.", "It was W wide, number N."];
+const fingers = w => w + " fingers", marble = r => (r.fault === FAULT.NONE ? "lands in the cup" : "lands on the floor");
+const STEPS = [
+  ["One board", D => "Board " + num(D.P.number) + ", " + fingers(D.w) + " wide: the marble " + marble(D.run),
+    () => "A program designs marble runs for a workshop. For every gutter it draws a length, the shortest of three lots from 1 to 7 fingers, and then a side. If there’s no room on that side, it turns the gutter round. Then somebody rolls a marble down the finished board: does it land in the cup?",
+    () => "Every gutter gets a length and a side by lot, and a marble is the test."],
+  ["A batch", D => { const l = D.bad.length; return !l ? num(D.n) + " boards tested, and every marble landed in its cup" : l === 1 ? "The first fault, at test " + num(D.bad[0]) : "The first fault at test " + num(D.bad[0]) + ", and " + word(l) + " among " + num(D.n) + " boards"; },
+    D => "The boards are 11 to 30 fingers wide, every width equally often, and each is made and tested only once. " + (D.bad.length ? "It took " + num(D.bad[0]) + " tests until a marble landed on the floor. Would you have gone on for so long?" : "So far there’s nothing to see. Press “Test 60 more” as often as you like, and stop when you’d say that the program is sound."),
+    D => (D.bad.length ? "Would you have gone on for so long?" : "Would you sell these boards now, or test 60 more?")],
+  ["The fault", D => (D.p > 0 ? "Turned round, and no room there either" : fingers(D.w) + " wide: one of the two sides always has room"),
+    D => "The program turns a gutter round if it doesn’t fit, but nobody looks whether it fits on the other side. On boards of 14 fingers or more it always does. " + (D.p > 0 ? "On this one, " + fingers(D.w) + " wide, a long gutter from the middle fits on neither side: it sticks out, and the marble lands on the floor. Long gutters are rare, so only " + oneBoard(D.p) + " of this width is bad, and by lot " + oneBoard(P1) + "." : "So here the fault can’t happen, however many boards you test. Make the board narrower than 14, and red places appear in the middle."),
+    D => (D.p > 0 ? "On a narrow board, a long gutter from the middle fits on neither side." : "Below 14 fingers, red places appear in the middle.")],
+  ["100 testers", D => (D.blind === 0 ? "Every one of the 100 testers has seen the fault within " + num(D.n) + " boards" : D.blind + " of 100 testers saw no fault in " + num(D.n) + " boards"),
+    D => "It’s the same program for everybody, and " + oneBoard(P1) + " is bad, worked out exactly. A hundred testers roll " + num(D.n) + " boards each, all different. " + (D.blind ? Cap(D.blind === 1 ? "one of them sees" : num(D.blind) + " of them see") + " no fault and would call the program sound" : "All of them see the fault") + "; on average it’s " + said(D.worked) + " of 100. Only after " + num(needed(P1, 0.95)) + " boards would 95 of 100 have seen it.",
+    () => "They all test the same faulty program, each with other boards."],
+  ["What you know", D => num(D.n) + " clean tests rule out a fault on about " + oneIn(D.rule) + " boards, and none much rarer",
+    D => { const h = Math.round(100 * D.sure); return "Every marble landed in its cup: what do you know now? If more than " + oneBoard(D.lim) + " were bad, at least " + h + " of 100 testers would have seen it in " + num(D.n) + " tests. The rule of thumb says nearly the same: " + (D.factor === 3 ? "three" : D.factor) + " divided by the number of tests. " + (P1 > D.lim ? "Our fault, at " + oneIn(P1) + ", would have shown." : "Our fault, at " + oneIn(P1) + ", may still be there."); },
+    D => (D.factor === 3 ? "The rule of thumb: three divided by the number of tests." : "For " + Math.round(100 * D.sure) + " of 100, the three becomes " + D.factor + ".")],
+  ["Small boards", D => (D.lot ? "All widths by lot: " + oneBoard(D.p) + " is bad, and " + testers(D.see) + " see it" : D.p > 0 ? fingers(D.w) + " wide: " + oneBoard(D.p) + " is bad, and " + testers(D.see) + " see it" : fingers(D.w) + " wide: this fault never comes, however long you test"),
+    D => "The same fault, looked at by width. With " + num(D.n) + " tests by lot, " + said(D.seeLot) + " of 100 testers see it, and with " + num(D.n) + " on the narrowest boards alone " + said(seen(narrowAt(NARROWEST), D.n)) + ". It takes " + num(needed(narrowAt(NARROWEST), 0.95)) + " narrow boards until 95 of 100 have seen it, but " + num(needed(P1, 0.95)) + " boards by lot. Somebody who tests only boards of the usual " + fingers(USUAL) + " will never see it.",
+    D => num(D.n) + " tests by lot show it to " + testers(D.seeLot) + ", on " + fingers(NARROWEST) + " to " + testers(seen(narrowAt(NARROWEST), D.n)).replace(" of 100 testers", "") + "."],
+  ["A staircase", D => D.P.chain + " boards in a row: " + said(D.worked) + " of 100 staircases are blocked",
+    D => "A customer hangs " + D.P.chain + " boards down a staircase, one below the other, for one marble. A single bad board stops it. " + oneBoard(D.p) + " is bad" + (D.P.widest === WIDEST ? "" : " if none is wider than " + fingers(D.P.widest)) + ", so " + said(D.worked) + " of 100 such staircases are blocked, and " + D.blocked + " of the 100 pictured ones. A tester with 300 clean boards by lot can only promise fewer than " + said(-Math.expm1(Math.log(0.05) * D.P.chain / 300)) + " of 100, if the widths are the same.",
+    D => (D.P.widest === WIDEST ? "The longer the chain, the sooner it meets a rare fault." : "On narrow stairs hang narrow boards, and those are bad more often.")],
+  ["Where to test", D => (D.q.rest === D.n ? "All " + num(D.n) + " tests by lot: " : num(D.q.low) + " tests on the narrowest, " + num(D.q.high) + " on the widest: ") + testers(D.c.both) + " see both faults",
+    D => "The next version saws all gutters of a board from one plank of " + fingers(PLANK) + ", and on the widest boards it’s sometimes too short. So now there are two faults, one at each end, and nobody knows of them. Share out " + num(D.n) + " tests: some on boards of 11 fingers, some on 30, the rest by lot. The star is the best split for these two, but it leaves nothing for a fault in between.",
+    () => "A second fault sits on the widest boards. The star is the best split."],
+  ["A recipe", D => (D.P.report === R_.RECIPE ? "The recipe with width and number: one board, and there’s the fault" : D.P.report === R_.NEWER && D.t.n > 1 ? "The same recipe in a newer program: another board, and no fault" : D.P.report === R_.NEWER ? "A newer program makes another board, which is bad only by chance" : (D.P.report === R_.BROKEN ? "“A board was broken”" : D.P.report === R_.WIDTH ? "Only the width" : "Only the number") + ": the fault shows after " + (D.t.n === 1 ? "one board" : num(D.t.n) + " boards")),
+    D => "A customer writes that a marble landed on the floor. If that’s all, the workshop must roll " + num(1 / P1) + " boards on average until it sees the fault, and " + num(1 / narrowAt(D.bad.w)) + " if it knows the width. With width and number, the recipe of the board, the program makes the same board again. That works only as long as it draws the same lots in the same order, so the version belongs to the recipe.",
+    D => [ "Without a recipe the workshop looks for one bad board among " + num(1 / P1) + ".", "The width alone leaves " + num(1 / narrowAt(D.bad.w)) + " boards to roll, on average.", "One piece is missing, and there are 20 widths to try.", "The same width and number make the same board again.", "One more lot for every gutter, and the number makes another board."][D.P.report]],
+  ["Ten ways", D => { const r = D.row, w = D.P.way; return Cap(WAY[w]) + ": " + (w === W_.EVERY ? "no customer gets a bad board" : w === W_.RECIPE ? "each fault reaches one customer, and then one board shows it" : r.narrow >= 0.995 && r.wood >= 0.995 ? "nearly all testers see both faults" : testers(r.narrow) + " see the narrow fault, " + (r.wood > 1e-15 ? said(r.wood) : "none") + " the wood fault"); },
+    D => { const r = D.rows; return "Two faults, one on narrow and one on wide boards, and " + num(SOLD) + " boards to sell. With " + num(D.n) + " tests by lot, " + of100(r[W_.LOT].narrow) + " and " + of100(r[W_.LOT].wood) + " of 100 testers see them; with loaded dice, where all lengths come equally often, " + (r[W_.LOADED].narrow >= 0.995 ? "nearly everybody sees both" : "it’s " + of100(r[W_.LOADED].narrow) + " and " + said(r[W_.LOADED].wood)) + ". Loaded dice show what can go wrong, but not how often. Only a marble down every board before it’s sold keeps all bad ones from the customers."; },
+    D => WAYS_[D.P.way]],
+];
+const WAYS_ = [
+  "Every width equally often, as the customers get them.",
+  "Twenty fingers is the width that everybody tries first.",
+  "It finds one fault nearly at once and can’t see the other.",
+  "The same share for every width is hardly better than the lot.",
+  "A third at 11 fingers, a third at 30, and a third by lot.",
+  "More of the same helps, for ten times the work.",
+  "All lengths equally often, so long gutters aren’t rare any more.",
+  "All " + num(CASES) + " cases of a single gutter are listed, but no plank is added up.",
+  "The test belongs to the program: a bad board is thrown away.",
+  "No test before the sale, but every board can be made again.",
+];
+const titleOf = D => STEPS[D.s][1](D), textOf = D => STEPS[D.s][2](D).trim(), captionOf = D => STEPS[D.s][3](D);
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const WIDE = [700, 440], PHONE = [372, 572];
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {
+  light: { bg: "#f8f9f6", ink: "#23262d", muted: "#5b616b", line: "#dfe2dd", quiet: "#eceee9", faint: "#8a8f8c", halo: "#ffffff", accent: "#1f5fa8", track: "#e0e4de", mark: "#fbe7b4", good: "#1c7645", bad: "#c0341d", wood2: "#7a3fa0", board: "#f3dfb9", rim: "#8a5a2b", gutter: "#6b4220", ball: "#1f5fa8", calm: "#8b98a8" },
+  dark: { bg: "#15181c", ink: "#eceef2", muted: "#a9afba", line: "#2e333a", quiet: "#1e2227", faint: "#7c828f", halo: "#0b0d12", accent: "#7ab2f4", track: "#2c3138", mark: "#4b3d1c", good: "#6fcf98", bad: "#ff8468", wood2: "#cba6f7", board: "#3d3122", rim: "#a9824f", gutter: "#e0bd86", ball: "#7ab2f4", calm: "#6f7b8a" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light"), palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+let labels = null, figures = null;     // filled only while a test looks for labels that touch each other or lie on a figure
+let hits = [];                         // the places in the picture that can be tapped
+let phone = false;                     // is the narrow picture being drawn? Its small print is a little larger, because a phone may show it at 343 px
+let sharp = 1;                         // device pixels for one pixel of the picture
+const least_ = size => Math.max(size, phone ? 11.8 : 11);
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function say(ctx, s, x, y, o) {          // one line of text; o.max: the widest it may get
+  let size = o.least ? o.size : least_(o.size || 12); setFont(ctx, size, o.bold);
+  if (o.max) { while (size > (phone ? 11.5 : 10.5) && ctx.measureText(s).width > o.max) setFont(ctx, size -= 0.5, o.bold); while (s.length > 2 && ctx.measureText(s).width > o.max) s = s.replace(/…$/, "").slice(0, -1) + "…"; }
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle"; const w = ctx.measureText(s).width;
+  if (o.halo) { ctx.strokeStyle = o.halo; ctx.lineWidth = 3.5; ctx.lineJoin = "round"; ctx.strokeText(s, x, y); } ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  if (labels) { const q = x - (o.align === "center" ? w / 2 : o.align === "right" ? w : 0); labels.push({ s, x0: q, y0: y - size * 0.45, x1: q + w, y1: y + size * 0.45, size, over: o.over }); }
+  return w;
+}
+function wide(ctx, s, size, bold) { setFont(ctx, least_(size), bold); return ctx.measureText(s).width; }
+const small = (ctx, pal, s, x, y, o) => say(ctx, s, x, y, { size: 11.5, color: pal.muted, ...(o || {}) }), head = (ctx, pal, s, x, y, o) => say(ctx, s, x, y, { size: 12.5, bold: true, color: pal.ink, ...(o || {}) }), figure = (ctx, pal, s, x, y, o) => say(ctx, s, x, y, { size: 13, bold: true, color: pal.ink, align: "right", ...(o || {}) });
+function trace(ctx, pts, close) { ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); if (close) ctx.closePath(); }
+function line(ctx, pts, colour, width, dash) { if (pts.length < 2) return; ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.lineJoin = ctx.lineCap = "round"; if (dash) { ctx.setLineDash(dash); ctx.lineCap = "butt"; } trace(ctx, pts); ctx.stroke(); ctx.restore(); }
+function shape(ctx, pts, fill_, stroke, width) { trace(ctx, pts, true); if (fill_) { ctx.fillStyle = fill_; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.lineJoin = "round"; ctx.stroke(); } }
+function box(ctx, x, y, w, h, fill_, stroke, width, r) { if (w <= 0 || h <= 0) return; ctx.beginPath(); if (r) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); if (fill_) { ctx.fillStyle = fill_; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.stroke(); } }
+function disc(ctx, x, y, r, fill_, stroke, width) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); if (fill_) { ctx.fillStyle = fill_; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1.5; ctx.stroke(); } }
+const tap = (x, y, w, h, go) => hits.push({ x, y, w, h, go }), solid = (x0, y0, x1, y1, what) => { if (figures) figures.push({ x0, y0, x1, y1, what }); };
+// The small print under a picture: what the marks mean. Items that don’t fit go to the next row; returns the height of the last row
+function keyRow(ctx, pal, items, x, y, w) { let a = x; for (const [mark_, text, room_] of items) { const r = room_ ?? 22, b = r + wide(ctx, text, 11.5) + 12; if (a > x && a + b - 12 > x + w) { a = x; y += phone ? 18 : 17; } mark_(ctx, a + (r - 6) / 2, y); small(ctx, pal, text, a + r, y); a += b; } return y; }
+const soft = (c, a) => { const h = i => parseInt(c.slice(i, i + 2), 16); return "rgba(" + h(1) + "," + h(3) + "," + h(5) + "," + a + ")"; };
+function cross(ctx, x, y, c, r = 4.4, w = 2.4) { line(ctx, [[x - r, y - r], [x + r, y + r]], c, w); line(ctx, [[x + r, y - r], [x - r, y + r]], c, w); }
+function tick(ctx, x, y, c, r = 5) { line(ctx, [[x - r, y], [x - r * 0.3, y + r * 0.7], [x + r, y - r * 0.8]], c, 2.4); }
+function bar(ctx, pal, x, y, w, h, f, colour) { box(ctx, x, y, w, h, pal.track, null, 0, 2); if (f > 1e-12) box(ctx, x, y, Math.max(2, w * Math.min(1, f)), h, colour, null, 0, 2); }
+// The frame of a chart: c is the place, xs and ys are the marks, X and Y turn a value into a place
+function frame(ctx, pal, c, xs, ys, tx = String, ty = String) { for (const v of ys) { line(ctx, [[c.x, c.Y(v)], [c.x + c.w, c.Y(v)]], v === ys[0] ? pal.faint : pal.line, 1); const t = ty(v); if (t) small(ctx, pal, t, c.x - 6, c.Y(v), { align: "right" }); } for (const v of xs) { const t = tx(v); if (c.ticks !== false) line(ctx, [[c.X(v), c.y + c.h], [c.X(v), c.y + c.h + 3]], pal.faint, 1); if (t) small(ctx, pal, t, c.X(v), c.y + c.h + 12, { align: "center" }); } }
+const chart = (x, y, w, h, x0, x1, y1) => ({ x, y, w, h, X: v => x + (v - x0) / (x1 - x0) * w, Y: v => y + h * (1 - v / y1) });
+// A table. cols: { h: two lines of heading, x, align } or { bar: true, x, w }. rows: { v: the texts, on, go }
+function table(ctx, pal, o) {
+  const { x, y, w, rh } = o; o.cols.forEach(c => (c.h || []).forEach((t, k) => { if (t) small(ctx, pal, t, c.hx ?? c.x, y + 14 * k, { align: c.align, color: k ? pal.muted : pal.ink, bold: !k }); })); const top = y + (o.lines ?? 2) * 14 + 1;
+  o.rows.forEach((r, i) => { const a = top + i * rh, m = r.mid ? a + r.mid : a + rh / 2 - 1; box(ctx, x - 6, a, w + 12, rh - 2, r.on ? pal.mark : i % 2 ? null : pal.quiet, r.on ? pal.accent : null, 1.6, 6); o.cols.forEach((c, k) => { const t = r.v[k]; if (t === null || t === undefined) return; if (c.bar) bar(ctx, pal, c.x, m + (c.dy || 0) - 5, c.w, 10, t, c.c || r.c || pal.accent); else if (typeof t === "function") t(c.x, m + (c.dy || 0)); else say(ctx, t, c.x, m + (c.dy || 0), { size: 12.5, bold: k ? !!c.bold : r.on, color: (r.tint && r.tint[k]) || pal.ink, align: c.align, max: c.max }); }); if (r.go) tap(x - 6, a, w + 12, rh - 2, r.go); }); return top + o.rows.length * rh;
+}
+// ---- Little pictures: a marble run, a tester, a star ----
+// A marble run in a frame. x, y: its top left corner, u: one finger. Returns its width and height
+const runSize = (w, u) => [w * u, (gutters(w) + 1.6) * 2 * u];
+function drawRun(ctx, pal, r, x, y, u, o = {}) {
+  const [W, H] = runSize(r.w, u), X = c => x + (c - 0.5) * u, Y = j => y + (2 * j + 1.9) * u, bad = r.fault !== FAULT.NONE, tint = r.fault === FAULT.WOOD ? pal.wood2 : pal.bad, fine = u >= 2.6;
+  box(ctx, x, y, W, H, pal.board, bad && !fine ? tint : pal.rim, fine ? Math.max(1.5, u * 0.3) : bad ? 1.6 : 1, Math.min(4, u)); solid(x, y, x + W, y + H, "run"); if (!r.steps) return [W, H];
+  const drop = 0.9 * u, at = bad ? r.at : 99; r.steps.forEach((q, j) => {
+    const a = X(q.c - q.side * 0.45), full = X(q.to), e = X(q.c + q.side * q.have), y0 = Y(j), slope = b => y0 + drop * Math.abs(b - X(q.c)) / Math.max(1e-6, Math.abs(full - X(q.c))), fat = fine ? Math.max(1.8, u * 0.24) : Math.max(1, u * 0.55);
+    if (q.have < q.long) { line(ctx, [[e, slope(e)], [full, y0 + drop]], pal.wood2, Math.max(1, fat * 0.6), fine ? [3, 3] : null); if (q.have > 0) line(ctx, [[a, y0], [e, slope(e)]], pal.gutter, fat); } else line(ctx, [[a, y0], [full, y0 + drop]], q.out && j === at ? pal.bad : pal.gutter, fat);
+  });
+  const foot = y + H - (fine ? u * 0.3 : 1), cup = X(r.end), cw = u * 0.72; if (fine) line(ctx, [[cup - cw, foot - u * 1.1], [cup - cw * 0.75, foot], [cup + cw * 0.75, foot], [cup + cw, foot - u * 1.1]], pal.good, Math.max(1.8, u * 0.2));
+  const b = Math.max(1.6, u * 0.36); if (fine) {      // the way of the marble, dotted
+    const way = [[X(r.steps[0].c), y + u * 0.9]]; for (let j = 0; j < r.steps.length; j++) { const q = r.steps[j], to = X(q.c + q.side * q.have), y0 = Y(j); way.push([X(q.c), y0 - b * 1.1]); if (q.have) way.push([to, y0 + drop * (q.have / q.long) - b * 1.1]); if (j === at) break; } const last_ = way[way.length - 1]; way.push([last_[0], (bad && r.fault === FAULT.NARROW ? y + H : foot) - b]);
+    line(ctx, way, pal.ball, Math.max(1.2, u * 0.1), [1.5, 3.5]); disc(ctx, way[0][0], way[0][1], b * 0.75, null, pal.ball, 1.2); disc(ctx, last_[0], way[way.length - 1][1], b, pal.ball, pal.halo, 1);
+  } else if (bad && r.at >= 0) { const q = r.steps[r.at], bx = X(q.c + q.side * q.have); disc(ctx, bx, y + H - 1, 2, pal.ball); }
+  return [W, H];
+}
+function person(ctx, pal, x, y, s, saw_, on) {      // a tester, x, y: the middle, s: half of the height. saw_: has seen the fault
+  const c = saw_ ? pal.bad : pal.calm; if (on) box(ctx, x - s * 0.98, y - s * 1.12, s * 1.96, s * 2.24, pal.mark, pal.accent, 1.8, 4); disc(ctx, x, y - s * 0.55, s * 0.34, c); ctx.beginPath(); ctx.roundRect(x - s * 0.62, y - s * 0.12, s * 1.24, s * 1.02, [s * 0.5, s * 0.5, 2, 2]); ctx.fillStyle = c; ctx.fill(); if (s > 7) { if (saw_) cross(ctx, x, y + s * 0.42, pal.halo, s * 0.22, 1.8); else line(ctx, [[x - s * 0.28, y + s * 0.42], [x - s * 0.06, y + s * 0.62], [x + s * 0.32, y + s * 0.2]], pal.halo, 1.8); } solid(x - s * 0.7, y - s, x + s * 0.7, y + s, "tester");
+}
+function star(ctx, x, y, s, c, stroke) { shape(ctx, range(10).map(i => { const a = Math.PI * (i / 5 - 0.5), r = i % 2 ? s * 0.45 : s; return [x + r * Math.cos(a), y + r * Math.sin(a)]; }), c, stroke, 1.2); }
+// Marks for the small print
+const swMark = (c, s) => (ctx, x, y) => box(ctx, x - 7, y - 6, 14, 12, c, s, 1.2, 2), lineMark = (c, w, d) => (ctx, x, y) => line(ctx, [[x - 8, y], [x + 8, y]], c, w || 3, d), manMark = (pal, saw_) => (ctx, x, y) => person(ctx, pal, x, y, 8.5, saw_), ballMark = pal => (ctx, x, y) => disc(ctx, x, y, 4.6, pal.ball, pal.halo, 1), cupMark = pal => (ctx, x, y) => line(ctx, [[x - 6, y - 5], [x - 4.4, y + 5], [x + 4.4, y + 5], [x + 6, y - 5]], pal.good, 2.2), starMark = pal => (ctx, x, y) => star(ctx, x, y, 7, pal.good, pal.halo), crossMark = c => (ctx, x, y) => cross(ctx, x, y, c, 4.2), tickMark = c => (ctx, x, y) => tick(ctx, x, y, c, 5);
+const fault2 = (pal, f) => (f === FAULT.WOOD ? pal.wood2 : pal.bad), mix = (a, b, t) => { const h = (c, i) => parseInt(c.slice(i, i + 2), 16); return "#" + [1, 3, 5].map(i => Math.round(h(a, i) + (h(b, i) - h(a, i)) * t).toString(16).padStart(2, "0")).join(""); };
+// ---- One drawing for each step ----
+const DRAW = [
+  (ctx, pal, D) => {
+    const r = D.run, w = r.w, n = r.steps.length, room_ = r.fault ? 2.4 : 0.5, side_ = s => (s > 0 ? "right" : "left"); head(ctx, pal, "Board " + num(r.number) + ", " + fingers(w) + " wide", 14, 11);
+    const aw = phone ? 344 : 316, ah = phone ? 346 : 386, u = Math.min(aw / (w + 2 * room_), ah / runSize(w, 1)[1], 19), [W, H] = runSize(w, u); drawRun(ctx, pal, r, 14 + (aw - W) / 2, 26 + (phone ? (ah - H) / 2 : 0), u);
+    const turned = r.steps.filter(q => q.side !== q.lot).length;
+    if (phone) { const y = 390; head(ctx, pal, "Every gutter: length and side", 14, y); r.steps.forEach((q, j) => { const col = Math.floor(j / 5), x = 14 + col * 116, a = y + 20 + (j % 5) * 20; small(ctx, pal, (j + 1) + ".", x + 16, a, { align: "right" }); small(ctx, pal, q.long + " " + side_(q.side) + (q.side !== q.lot ? " ↻" : ""), x + 21, a, { color: q.out ? pal.bad : pal.ink, bold: q.out }); }); keyRow(ctx, pal, [[(c, a, b) => say(c, "↻", a, b, { size: 13, bold: true, color: pal.ink, align: "center", over: true }), "turned round", 18], [ballMark(pal), "marble", 16], [cupMark(pal), "cup", 18]], 14, 518, 344); small(ctx, pal, "The length is the shortest of three lots.", 14, 538); small(ctx, pal, r.fault ? "Gutter " + (r.at + 1) + " sticks out." : turned ? (turned === 1 ? "One gutter was" : Cap(word(turned)) + " gutters were") + " turned round." : "No gutter had to be turned round.", 14, 556, { color: r.fault ? pal.bad : pal.muted, bold: !!r.fault }); return; }
+    const x = 360, rows = r.steps.map((q, j) => ({ v: [String(j + 1), String(q.c), q.three.join(", "), String(q.long), side_(q.lot), q.side === q.lot ? "" : "↻ " + side_(q.side), q.to < 1 || q.to > w ? "out" : String(q.to)], tint: [pal.muted, 0, pal.muted, 0, q.side === q.lot ? 0 : pal.muted, q.out ? pal.bad : 0, q.out ? pal.bad : 0] })); table(ctx, pal, { x, y: 11, w: 326, rh: 24, rows, cols: [{ x, h: ["Gutter", ""] }, { x: 450, align: "right", h: ["marble", "at finger"] }, { x: 466, h: ["three", "lots"] }, { x: 556, align: "right", bold: true, h: ["length", ""] }, { x: 566, h: ["side", "by lot"] }, { x: 608, bold: true, h: ["", "turned"] }, { x: 684, align: "right", h: ["ends at", "finger"] }] });
+    keyRow(ctx, pal, [[ballMark(pal), "the marble", 18], [cupMark(pal), "the cup", 20], [(c, a, b) => say(c, "↻", a, b, { size: 13, bold: true, color: pal.ink, align: "center", over: true }), "no room on that side: turned round", 18]], 14, 424, 672);
+  },
+  (ctx, pal, D) => {
+    const cols = phone ? 8 : 12, cw = phone ? 43 : 56, ch = phone ? 47 : 58, u = phone ? 1.34 : 1.68, l = D.bad.length; head(ctx, pal, "The boards " + num(D.from) + " to " + num(D.n), 14, 11); say(ctx, l ? (l === 1 ? "one fault" : word(l) + " faults") + " so far" : "no fault so far", phone ? 358 : 686, 11, { size: 13, bold: true, align: "right", color: l ? pal.bad : pal.good });
+    const y0 = 24; D.wall.forEach((r, i) => { const [W, H] = runSize(r.w, u), x = 14 + (i % cols + 0.5) * cw - W / 2, y = y0 + (Math.floor(i / cols) + 1) * ch - 3 - H; if (r.fault) box(ctx, 14 + (i % cols) * cw + 0.5, y - 4, cw - 1, H + 7, pal.mark, pal.bad, 1.8, 4); drawRun(ctx, pal, r, x, y, u); });
+    const y = y0 + (phone ? 8 : 5) * ch + (phone ? 16 : 22), per = phone ? 25 : 50, sw = (phone ? 344 : 672) / per; head(ctx, pal, "All batches of 60 boards", 14, y); small(ctx, pal, phone ? "tap to go there" : "Tap a batch to go there.", phone ? 358 : 686, y, { align: "right" });
+    range(MOST / BATCH).forEach(i => { const x = 14 + (i % per) * sw, a = y + 12 + Math.floor(i / per) * (sw + 2), done = Math.min(1, Math.max(0, (D.n - i * BATCH) / BATCH)), bad = D.bad.filter(b => b > i * BATCH && b <= (i + 1) * BATCH).length; box(ctx, x + 0.5, a, sw - 2, sw - 2, pal.track, null, 0, 2); if (done > 0) box(ctx, x + 0.5, a, (sw - 2) * done, sw - 2, bad ? pal.bad : pal.good, null, 0, 2); if (bad) cross(ctx, x + sw / 2 - 0.5, a + sw / 2 - 1, pal.halo, sw * 0.2, 1.8); solid(x, a, x + sw - 2, a + sw - 2, "batch"); tap(x, a - 3, sw, sw + 6, () => set("tests", (i + 1) * BATCH)); });
+    const k = [[swMark(pal.good), "a clean batch"], [(c, a, b) => { box(c, a - 7, b - 6, 14, 12, pal.bad, null, 0, 2); cross(c, a, b, pal.halo, 3, 1.8); }, "a batch with a fault"], [swMark(pal.track), "not tested yet"]]; if (phone) { keyRow(ctx, pal, k, 14, y + 58, 344); small(ctx, pal, "So far, " + num(D.n) + " marbles were rolled, one for every board.", 14, y + 98, { color: pal.ink }); small(ctx, pal, l ? "The first fault was board " + num(D.bad[0]) + "." : "All of them landed in the cup.", 14, y + 115, { color: l ? pal.bad : pal.ink, bold: !!l }); }
+    else { keyRow(ctx, pal, k, 14, y + 46, 672); small(ctx, pal, "One marble for every board: " + num(D.n) + " tests." + (l ? " The first fault was board " + num(D.bad[0]) + "." : ""), 14, y + 72, { color: pal.ink }); }
+  },
+  (ctx, pal, D) => {
+    const r = D.run, w = r.w, room_ = 2.6, aw = phone ? 344 : 306, ah = phone ? 268 : 330; head(ctx, pal, "Board " + num(r.number) + ", " + fingers(w) + " wide", 14, 11); const u = Math.min(aw / (w + 2 * room_), ah / runSize(w, 1)[1], 18), [W, H] = runSize(w, u); drawRun(ctx, pal, r, 14 + (aw - W) / 2, 26, u);
+    const q = r.fault ? r.steps[r.at] : null, fy = phone ? 26 + ah + 14 : 26 + H + 22; if (q) small(ctx, pal, "Gutter " + (r.at + 1) + " is " + fingers(q.long) + " long and sticks out.", 14, fy, { color: pal.bad, bold: true, max: phone ? 344 : 318 }); else small(ctx, pal, "Every gutter fits on one side at least.", 14, fy, { color: pal.good, bold: true });
+    const x = phone ? 52 : 372, y = phone ? 340 : 46, gw = phone ? 240 : 250, cw = gw / w, rh = phone ? 20 : 30, odds = lengthOdds(false); head(ctx, pal, phone ? "Does a gutter fit?" : "Does a gutter fit, and on which side?", phone ? 14 : 340, phone ? 326 : 11); if (!phone) small(ctx, pal, "fingers long", 340, 32); else small(ctx, pal, "so often", 358, 326, { align: "right" }); if (!phone) small(ctx, pal, "so often", 686, 32, { align: "right" });
+    range(LONGEST).forEach(i => { const long = LONGEST - i, a = y + i * rh; say(ctx, String(long), x - 10, a + rh / 2, { size: 12, bold: true, color: pal.ink, align: "right" }); small(ctx, pal, "1 in " + (long === 7 ? "343" : (1 / odds[long - 1]).toFixed(1).replace(/\.0$/, "")), phone ? 358 : 686, a + rh / 2, { align: "right", bold: long > 5 });
+      range(w).forEach(k => { const c = k + 1, l_ = c - long >= 1, r_ = c + long <= w, x0 = x + k * cw; box(ctx, x0 + 0.5, a + 0.5, cw - 1, rh - 1.5, l_ && r_ ? pal.track : l_ || r_ ? mix(pal.track, pal.accent, 0.42) : pal.bad, null, 0, cw > 14 ? 3 : 1); if (!l_ && !r_) cross(ctx, x0 + cw / 2, a + rh / 2, pal.halo, Math.min(5, cw * 0.24), 2); }); });
+    r.steps.forEach((g, j) => { if (r.fault && j > r.at) return; const cx = x + (g.c - 0.5) * cw, cy = y + (LONGEST - g.long + 0.5) * rh, on = j === r.at; if (!on) disc(ctx, cx, cy, Math.min(4, cw * 0.32), pal.ball, pal.halo, 1); else disc(ctx, cx, cy, Math.min(rh * 0.44, Math.max(6, cw * 0.44)), null, pal.ball, 2.6); }); solid(x, y, x + gw, y + rh * LONGEST, "grid");
+    const by = y + rh * LONGEST; [1, Math.ceil(w / 2), w].forEach(c => small(ctx, pal, String(c), x + (c - 0.5) * cw, by + 9, { align: "center" })); small(ctx, pal, "the finger where the marble falls", x + gw / 2, by + 24, { align: "center" });
+    const k = [[swMark(pal.track, pal.faint), phone ? "fits on both sides" : "fits on both sides"], [swMark(mix(pal.track, pal.accent, 0.42)), phone ? "on one side" : "on one side only: turned if need be"], [(c, a, b) => { box(c, a - 7, b - 6, 14, 12, pal.bad, null, 0, 2); cross(c, a, b, pal.halo, 3, 1.8); }, phone ? "on neither" : "on neither side"], [(c, a, b) => disc(c, a, b, 3.6, pal.ball, pal.halo, 1), phone ? "a gutter" : "a gutter of this board", 16]];
+    if (phone) keyRow(ctx, pal, k, 14, 522, 344); else { keyRow(ctx, pal, k, 340, 318, 346); small(ctx, pal, "“So often”: a length is the shortest of three lots,", 340, 382); small(ctx, pal, "so long gutters are rare.", 340, 398); small(ctx, pal, q ? "The blue marble shows where it fell." : "The marble lands in the cup.", 14, fy + 18); }
+    if (phone) small(ctx, pal, D.p > 0 ? "Of this width, " + oneBoard(D.p) + " is bad." : "Of this width, no board is ever bad.", 14, 559, { color: D.p > 0 ? pal.bad : pal.good, bold: true }); else say(ctx, D.p > 0 ? "Of this width, " + oneBoard(D.p) + " is bad." : "Of this width, no board is ever bad.", 14, fy + 40, { size: 13, bold: true, color: D.p > 0 ? pal.bad : pal.good });
+  },
+  (ctx, pal, D) => {
+    const cols = phone ? 20 : 10, gx = phone ? 17.2 : 30, gy = phone ? 25 : 32, s = phone ? 10.4 : 13.4, me = D.P.tester - 1; head(ctx, pal, "100 testers, " + num(D.n) + " boards each", 14, 11); D.first.forEach((v, i) => { const x = 14 + (i % cols + 0.5) * gx, y = 38 + Math.floor(i / cols) * gy; person(ctx, pal, x, y, s, v <= D.n, i === me); tap(x - gx / 2, y - gy / 2, gx, gy, () => set("tester", i + 1)); });
+    const v = D.first[me], told = "Tester " + D.P.tester + " " + (v <= D.n ? "saw the first fault at test " + num(v) : v <= MOST ? "would have seen it at test " + num(v) : "wouldn’t see it in " + num(MOST) + " tests") + ".";
+    const c = phone ? chart(42, 206, 312, 228, 0, MOST, 100) : chart(378, 38, 296, 268, 0, MOST, 100); head(ctx, pal, phone ? "Testers who have seen nothing, of 100" : "Testers who have seen no fault, of 100", phone ? 14 : 346, c.y - 27 + (phone ? 9 : 0)); frame(ctx, pal, c, [0, 1000, 2000, 3000], [0, 20, 40, 60, 80, 100], num); small(ctx, pal, "boards that each has tested", c.x + c.w, c.y + c.h + 28, { align: "right" });
+    const real = [], l = D.first.filter(q => q <= MOST).sort((a, b) => a - b); let left = HUNDRED, px = 0; l.forEach(q => { real.push([c.X(px), c.Y(left)], [c.X(q), c.Y(left)]); left--; px = q; }); real.push([c.X(px), c.Y(left)], [c.X(MOST), c.Y(left)]); line(ctx, [[c.X(D.n), c.y], [c.X(D.n), c.y + c.h]], pal.accent, 1.4, [4, 3]); line(ctx, real, pal.calm, 2); line(ctx, range(101).map(i => [c.X(i * MOST / 100), c.Y(100 * hidden(P1, i * MOST / 100))]), pal.halo, 5); line(ctx, range(101).map(i => [c.X(i * MOST / 100), c.Y(100 * hidden(P1, i * MOST / 100))]), pal.ink, 2.4); disc(ctx, c.X(D.n), c.Y(100 * D.worked), 5, pal.ink, pal.halo, 1.6); solid(c.x, c.y, c.x + c.w, c.y + c.h, "chart"); tap(c.x, c.y, c.w, c.h, (x) => set("tests", (x - c.x) / c.w * MOST));
+    const k = [[manMark(pal, false), "saw no fault"], [manMark(pal, true), "has seen it"], [lineMark(pal.ink, 2.6), "worked out"], [lineMark(pal.calm, 2.2), "these 100"]], facts = [[D.blind + " of 100", "saw no fault, pictured"], [said(D.worked) + " of 100", "worked out"]];
+    if (phone) { facts.forEach(([a, b], i) => { say(ctx, a, 14 + i * 184, 480, { size: 15, bold: true, color: i ? pal.ink : pal.muted }); small(ctx, pal, b, 14 + i * 184, 497); }); keyRow(ctx, pal, k, 14, 519, 344); small(ctx, pal, told, 14, 559, { color: pal.ink }); } else { small(ctx, pal, told, 14, 366, { color: pal.ink }); small(ctx, pal, "Tap a tester.", 14, 383); keyRow(ctx, pal, k, 14, 416, 672); facts.forEach(([a, b], i) => { say(ctx, a, 378 + i * 160, 362, { size: 17, bold: true, color: i ? pal.ink : pal.muted }); small(ctx, pal, b, 378 + i * 160, 382); }); }
+  },
+  (ctx, pal, D) => {
+    const lo = Math.log10(3), hi = 4.7, c = phone ? chart(42, 28, 312, 212, lo, hi, 100) : chart(42, 32, 330, 300, lo, hi, 100), X = v => c.X(Math.log10(v)), h = Math.round(100 * D.sure); head(ctx, pal, "Testers who’d see nothing in " + num(D.n) + " tests, of 100", 14, 11); const xl = clamp(X(1 / D.lim), c.x, c.x + c.w); box(ctx, c.x, c.y, xl - c.x, c.h, soft(pal.bad, 0.12)); box(ctx, xl, c.y, c.x + c.w - xl, c.h, soft(pal.good, 0.12));
+    frame(ctx, pal, c, [1, 2, 3, 4], [0, 20, 40, 60, 80, 100], v => num(10 ** v)); small(ctx, pal, "if the fault is on 1 board in so many", c.x + c.w, c.y + c.h + 28, { align: "right" }); const pts = range(161).map(i => { const v = 10 ** (lo + (hi - lo) * i / 160); return [X(v), c.Y(100 * hidden(1 / v, D.n))]; }); line(ctx, pts, pal.halo, 5); line(ctx, pts, pal.ink, 2.4);
+    const ours = X(1 / P1), oy = c.Y(100 * hidden(P1, D.n)); line(ctx, [[ours, c.y], [ours, c.y + c.h]], pal.accent, 1.6, [4, 3]); disc(ctx, ours, oy, 5, pal.accent, pal.halo, 1.6); line(ctx, [[xl, c.y], [xl, c.y + c.h]], pal.ink, 1.2); const low_ = oy > c.y + c.h - 28; say(ctx, "our fault: 1 in " + num(1 / P1), low_ ? Math.min(ours, xl) - 7 : ours + 7, low_ ? c.y + 40 : c.y + c.h - 14, { size: 12, bold: true, color: pal.accent, halo: pal.halo, align: low_ ? "right" : "left", over: true }); const rx = clamp(X(1 / D.rule), c.x, c.x + c.w); shape(ctx, [[rx, c.y + 1], [rx - 5.5, c.y - 9], [rx + 5.5, c.y - 9]], pal.good, pal.halo, 1); solid(c.x, c.y, c.x + c.w, c.y + c.h, "chart");
+    const x = phone ? 14 : 408, y = phone ? 312 : 11, w = phone ? 344 : 278, rows = D.rows.map(n => { const l = limit(n, D.sure), on = n === D.n, pc = v => (100 * v < 1 ? (100 * v).toFixed(2) : (100 * v).toFixed(1).replace(/\.0$/, "")); return { v: [num(n), pc(D.factor / n), pc(l), oneIn(l)], on, go: n >= 20 ? () => set("tests", n) : null }; }), rh = phone ? 24 : D.rows.length > 6 ? 32 : 37; table(ctx, pal, { x, y, w, rh, rows, cols: [{ x, bold: true, h: ["Clean", "tests"] }, { x: phone ? 146 : 530, align: "right", h: [(D.factor === 3 ? "3" : D.factor) + " ÷ tests,", "of 100"] }, { x: phone ? 246 : 604, align: "right", h: ["exactly,", "of 100"] }, { x: phone ? 354 : 684, align: "right", bold: true, h: ["", "that is"] }] });
+    const k = [[swMark(soft(pal.bad, 0.25), pal.bad), h + " of 100 would have seen it"], [swMark(soft(pal.good, 0.25), pal.good), "may still be there"], [(q, a, b) => shape(q, [[a, b + 5], [a - 5, b - 4], [a + 5, b - 4]], pal.good), "the rule of thumb", 18]]; if (phone) keyRow(ctx, pal, k, 14, 536, 344); else { keyRow(ctx, pal, k, 14, 388, 372); head(ctx, pal, "After " + num(D.n) + " clean tests", 408, 298); [[pal.bad, "as good as ruled out:", "more than " + oneBoard(D.lim)], [pal.good, "may still be there:", "everything rarer" + (P1 > D.lim ? "" : ", such as ours")]].forEach(([col, a, b], i) => { box(ctx, 408, 312 + i * 40, 4, 32, col, null, 0, 1); small(ctx, pal, a, 420, 320 + i * 40); say(ctx, b, 420, 337 + i * 40, { size: 13, bold: true, color: col }); }); small(ctx, pal, "Tap a row.", 686, 412, { align: "right" }); }
+  },
+  (ctx, pal, D) => {
+    const c = phone ? chart(42, 34, 270, 190, 0, WIDTHS.length, 100) : chart(42, 34, 400, 250, 0, WIDTHS.length, 100), cw = c.w / WIDTHS.length, bx = c.x + c.w + (phone ? 12 : 16), bw = phone ? 28 : 40; head(ctx, pal, "Testers who see the fault in " + num(D.n) + " tests, of 100", 14, 11); frame(ctx, pal, { ...c, ticks: false }, [], [0, 20, 40, 60, 80, 100]);
+    WIDTHS.forEach((w, i) => { const p = narrowAt(w), f = seen(p, D.n), x = c.x + i * cw, on = w === D.w; if (on) box(ctx, x, c.y, cw, c.h, pal.mark, pal.accent, 1.6, 3); if (p > 0) { box(ctx, x + cw * 0.14, c.Y(100 * f), cw * 0.72, c.h * f, pal.bad, null, 0, 2); } else line(ctx, [[x + cw * 0.25, c.y + c.h - 2], [x + cw * 0.75, c.y + c.h - 2]], pal.good, 3); if (!phone || w % 3 === 2 && w < 29 || w === 30) small(ctx, pal, String(w), x + cw / 2, c.y + c.h + 12, { align: "center", color: on ? pal.ink : pal.muted, bold: on }); tap(x, c.y - 4, cw, c.h + 24, () => set("width", w)); });
+    if (D.lot) box(ctx, bx - 4, c.y, bw + 8, c.h, pal.mark, pal.accent, 1.6, 3); line(ctx, [[bx - 4, c.y + c.h], [bx + bw + 4, c.y + c.h]], pal.faint, 1); box(ctx, bx, c.Y(100 * D.seeLot), bw, c.h * D.seeLot, pal.calm, null, 0, 2); small(ctx, pal, "by lot", bx + bw / 2, c.y + c.h + 12, { align: "center", bold: D.lot, color: D.lot ? pal.ink : pal.muted }); tap(bx - 4, c.y - 4, bw + 8, c.h + 24, () => set("width", BY_LOT)); const tag = (x, f, col) => f > 0 && small(ctx, pal, f >= 0.995 ? "99+" : of100(f), x, Math.min(c.Y(100 * f) - 7, c.y + c.h - 8), { align: "center", bold: true, color: col, halo: pal.bg, over: true }); tag(bx + bw / 2, D.seeLot, pal.muted); if (!D.lot) tag(c.x + (D.w - NARROWEST + 0.5) * cw + (D.w === NARROWEST ? 4 : 0), D.see, pal.bad); solid(c.x, c.y, c.x + c.w, c.y + c.h, "chart"); small(ctx, pal, "all " + num(D.n) + " boards of this width, in fingers", c.x + c.w / 2, c.y + c.h + 29, { align: "center" });
+    const cols = [[phone ? "This width" : fingers(D.lot ? NARROWEST : D.w) + " wide", D.lot ? narrowAt(NARROWEST) : D.p, D.lot ? badOnes(D.seed, NARROWEST, 12)[0] : D.first[1]], ["All by lot", P1, D.first[0]]], ty = phone ? 280 : 336; if (phone) cols[0][0] = fingers(D.lot ? NARROWEST : D.w); const rows = [["Bad boards", q => (q[1] > 0 ? "1 in " + num(1 / q[1]) : "none")], ["Until 95 of 100 have seen it", q => (q[1] > 0 ? num(needed(q[1], 0.95)) + " tests" : "never")], [phone ? "First seen here" : "First seen in this workshop", q => (q[2] ? "at test " + num(q[2].number) : "never")]].map(([t, f], i) => ({ v: [t, f(cols[0]), f(cols[1])], tint: [0, cols[0][1] > 0 ? pal.bad : pal.good, 0] }));
+    table(ctx, pal, { x: 14, y: ty, w: phone ? 344 : 440, rh: phone ? 27 : 24, lines: 1, rows, cols: [{ x: 14, h: [""] }, { x: phone ? 270 : 330, align: "right", bold: true, h: [cols[0][0]] }, { x: phone ? 354 : 448, align: "right", h: [cols[1][0]] }] });
+    const r = D.run, ax = phone ? 14 : 534, aw = phone ? 196 : 152, ay = phone ? 398 : 56, ah = phone ? 158 : 250, u = Math.min(aw / (r.w + (r.fault ? 5 : 1)), ah / runSize(r.w, 1)[1], 11), [W, H] = runSize(r.w, u); drawRun(ctx, pal, r, ax + (aw - W) / 2, ay + (phone ? (ah - H) / 2 : 0), u); const cx = phone ? 222 : 534, cy = phone ? 414 : 16; small(ctx, pal, "Board " + num(r.number) + ",", cx, cy, { color: pal.ink, bold: true }); small(ctx, pal, fingers(r.w) + " wide:", cx, cy + 16); small(ctx, pal, r.fault ? "it sticks out" : "all fits", cx, cy + 32, { color: r.fault ? pal.bad : pal.good, bold: true });
+    const k = [[swMark(pal.bad), "tests on one width"], [swMark(pal.calm), "tests by lot"], [lineMark(pal.good, 3), "never seen"]]; if (phone) k.forEach((q, i) => { q[0](ctx, 230, 480 + i * 20); small(ctx, pal, q[1], 244, 480 + i * 20); }); else { k.forEach((q, i) => { q[0](ctx, 542, 350 + i * 20); small(ctx, pal, q[1], 558, 350 + i * 20); }); small(ctx, pal, "Tap a column.", 534, 412); }
+  },
+  (ctx, pal, D) => {
+    const n = D.P.chain, aw = phone ? 344 : 672, ah = phone ? 200 : 181; let cols = 1; for (; cols < 99; cols++) { const s = aw / cols; if (Math.ceil(n / cols) * s * 1.06 <= ah) break; } const s = Math.min(aw / cols, phone ? 48 : 56), u = s * 0.9 / 31, sh = s * 1.06; const ok = D.at > n; head(ctx, pal, "Staircase " + D.stairs + ": " + (ok ? "the marble comes down" : "stopped at board " + D.at), 14, 11, { color: ok ? pal.good : pal.bad });
+    const spot = j => { const i = Math.floor(j / cols); return [14 + ((i % 2 ? cols - 1 - j % cols : j % cols) + 0.5) * s, 24 + (i + 1) * sh - 2]; }, end = Math.min(n, D.at) - 1; line(ctx, range(end + 1).map(j => spot(j)).map(([x, y]) => [x, y - 5 * u]), pal.ball, 1.6, [2, 3]);
+    D.boards.forEach((r, j) => { const i = Math.floor(j / cols), k = i % 2 ? cols - 1 - j % cols : j % cols, hit = j + 1 === D.at, q = { ...r, fault: hit ? FAULT.NARROW : FAULT.NONE }, [W, H] = runSize(r.w, u), x = 14 + (k + 0.5) * s - W / 2, y = 24 + (i + 1) * sh - 2 - H; if (hit) box(ctx, 14 + k * s + 0.5, y - 3, s - 1, H + 5, pal.mark, pal.bad, 1.8, 3); if (j + 1 > D.at) ctx.globalAlpha = 0.35; drawRun(ctx, pal, u < 0.9 ? { ...q, steps: null } : q, x, y, u); ctx.globalAlpha = 1; }); { const [x, y] = spot(end); if (ok) disc(ctx, x + s * 0.5, y - 3, 3.4, pal.ball, pal.halo, 1); }
+    const y1 = phone ? 240 : 222, sc = 20, sw = phone ? 17.2 : 16, sy = phone ? 17.2 : 20; head(ctx, pal, "100 staircases: " + D.blocked + " blocked", 14, y1); D.first.forEach((v, i) => { const x = 14 + (i % sc) * sw, y = y1 + 13 + Math.floor(i / sc) * sy, bad = v <= n, on = i === D.stairs - 1; box(ctx, x + 1, y + 1, sw - 3, sy - 4, bad ? pal.bad : mix(pal.track, pal.good, 0.5), on ? pal.accent : null, 2.4, 2); if (bad) cross(ctx, x + sw / 2 - 0.5, y + sy / 2 - 1, pal.halo, 3, 1.8); solid(x, y, x + sw, y + sy, "stairs"); tap(x, y, sw, sy, () => set("stairs", i + 1)); });
+    const c = phone ? chart(42, 374, 312, 108, 0, LONGEST_CHAIN, 100) : chart(394, 246, 288, 128, 0, LONGEST_CHAIN, 100); head(ctx, pal, "Blocked staircases of 100, worked out", phone ? 14 : 362, phone ? 357 : 222); frame(ctx, pal, c, [0, 50, 100, 150, 200], [0, 50, 100]); small(ctx, pal, "boards in the chain", c.x + c.w, c.y + c.h + 28, { align: "right" });
+    const curve = p => range(41).map(i => [c.X(i * 5), c.Y(100 * seen(p, i * 5))]); line(ctx, curve(narrowAt(NARROWEST)), pal.faint, 1.6, [2, 3]); if (D.P.widest !== WIDEST) line(ctx, curve(P1), pal.faint, 1.6, [6, 4]); line(ctx, curve(D.p), pal.halo, 5); line(ctx, curve(D.p), pal.bad, 2.6); disc(ctx, c.X(n), c.Y(100 * D.worked), 5, pal.bad, pal.halo, 1.6); solid(c.x, c.y, c.x + c.w, c.y + c.h, "chart"); tap(c.x, c.y, c.w, c.h, x => set("chain", (x - c.x) / c.w * LONGEST_CHAIN));
+    const k = [[lineMark(pal.bad, 2.6), phone ? "these widths" : "11 to " + D.P.widest + " fingers"], ...(D.P.widest !== WIDEST ? [[lineMark(pal.faint, 1.8, [6, 4]), "11 to 30"]] : []), [lineMark(pal.faint, 1.8, [2, 3]), phone ? "only 11 fingers" : "only 11"]]; if (phone) { keyRow(ctx, pal, k, 14, 531, 344); small(ctx, pal, "Tap a staircase to see it.", 14, 558); } else { keyRow(ctx, pal, k, 362, 422, 330); say(ctx, said(D.worked) + " of 100", 14, 362, { size: 17, bold: true, color: pal.bad }); small(ctx, pal, "are blocked, worked out for " + n + " boards", 14, 382); small(ctx, pal, "Tap a staircase to see it.", 14, 422); }
+  },
+  (ctx, pal, D) => {
+    const { q, c: v, n } = D, c = phone ? chart(42, 28, 312, 92, 0, WIDTHS.length, 1) : chart(42, 30, 370, 112, 0, WIDTHS.length, 1), cw = c.w / WIDTHS.length, own = WIDTHS.map(w => (w === NARROWEST ? q.low : w === WIDEST ? q.high : 0)), lot = q.rest / WIDTHS.length, top = Math.max(...own) + lot, cap = Math.max(10, Math.ceil(top / 50) * 50); const Y = t => c.y + c.h * (1 - t / cap); head(ctx, pal, phone ? num(n) + " tests, by width" : "Where the " + num(n) + " tests go, by width", 14, 11);
+    [0, cap / 2, cap].forEach(t => { line(ctx, [[c.x, Y(t)], [c.x + c.w, Y(t)]], t ? pal.line : pal.faint, 1); small(ctx, pal, num(t), c.x - 6, Y(t), { align: "right" }); }); WIDTHS.forEach((w, i) => { const x = c.x + i * cw; if (lot > 0) box(ctx, x + cw * 0.14, Y(lot), cw * 0.72, c.y + c.h - Y(lot), pal.calm, null, 0, 1); if (own[i]) box(ctx, x + cw * 0.14, Y(lot + own[i]), cw * 0.72, Y(lot) - Y(lot + own[i]), pal.accent, null, 0, 1); if (i % (phone ? 3 : 2) === 0 && w < 29 || w === 30) small(ctx, pal, String(w), x + cw / 2, c.y + c.h + 11, { align: "center" }); }); solid(c.x, c.y, c.x + c.w, c.y + c.h, "chart");
+    const sy = c.y + c.h + 23; [[ODDS[0].narrow, pal.bad], [ODDS[0].wood, pal.wood2]].forEach(([l, col]) => WIDTHS.forEach((w, i) => { const p = l[i]; if (p > 2e-5) box(ctx, c.x + i * cw + 1, sy, cw - 2, 9, soft(col, clamp(0.25 + 0.75 * (Math.log10(p) + 5) / 3.3, 0.2, 1)), null, 0, 2); })); small(ctx, pal, "too narrow", c.x, sy + 18, { color: pal.bad, bold: true }); small(ctx, pal, phone ? "not enough wood" : "not enough wood", c.x + c.w, sy + 18, { color: pal.wood2, bold: true, align: "right" }); if (!phone) small(ctx, pal, "where they are", c.x + c.w / 2, sy + 18, { align: "center" });
+    const ty = phone ? 182 : 216, names = ["Your split", "All by lot", "Half and half", "All on the narrowest"], rows = D.plans.map((p, i) => ({ v: [names[i], of100(p.c.narrow), of100(p.c.wood), of100(p.c.both)], on: !i, tint: [0, pal.bad, pal.wood2, 0], go: i ? () => split(p.a, p.b) : null })); table(ctx, pal, { x: 14, y: ty, w: phone ? 344 : 398, rh: phone ? 24 : 29, rows, cols: [{ x: 14, h: ["Of 100 testers, so", "many see"] }, { x: phone ? 210 : 238, align: "right", h: ["the narrow", "fault"] }, { x: phone ? 288 : 326, align: "right", h: ["the wood", "fault"] }, { x: phone ? 354 : 408, align: "right", bold: true, h: ["", "both"] }] });
+    const m = phone ? 7.6 : 10, mx = phone ? 44 : 474, my = phone ? 338 : 30, ms = m * 21, both = D.real.filter(t => t.narrow && t.wood).length, one = D.real.filter(t => t.narrow !== t.wood).length; head(ctx, pal, phone ? "Every split" : "Every split of the tests", phone ? 14 : 446, phone ? 322 : 11); D.map.forEach((l, a) => l.forEach((p, b) => { const x = mx + a * m, y = my + ms - (b + 1) * m; box(ctx, x, y, m + 0.3, m + 0.3, mix(pal.track, pal.good, p)); })); D.map.forEach((l, a) => l.forEach((p, b) => tap(mx + a * m, my + ms - (b + 1) * m, m, m, () => split(5 * a, 5 * b))));
+    const at = (a, b) => [mx + (a / 5 + 0.5) * m, my + ms - (b / 5 + 0.5) * m]; line(ctx, [[mx, my], [mx, my + ms], [mx + ms, my + ms]], pal.faint, 1); star(ctx, ...at(D.best.low, D.best.high), phone ? 7 : 8, pal.mark, pal.ink); disc(ctx, ...at(D.P.low, D.P.high), phone ? 5 : 6, null, pal.halo, 5); disc(ctx, ...at(D.P.low, D.P.high), phone ? 5 : 6, null, pal.accent, 2.8); solid(mx, my, mx + ms, my + ms, "map"); [0, 50, 100].forEach(t => { small(ctx, pal, String(t), mx - 5, my + ms - (t / 5 + 0.5) * m, { align: "right" }); small(ctx, pal, String(t), mx + (t / 5 + 0.5) * m, my + ms + 10, { align: "center" }); }); small(ctx, pal, "of 100 tests on 11 fingers →", mx, my + ms + 26);
+    if (phone) small(ctx, pal, "↑ on 30 fingers", mx + m * 9.5, my + m, { over: true }); else { small(ctx, pal, "↑ of 100 tests", 686, my + 8, { align: "right", over: true }); small(ctx, pal, "on 30 fingers", 686, my + 24, { align: "right", over: true }); } const k = [[(z, a, b) => star(z, a, b, 7, pal.mark, pal.ink), "the best split for both"], [(z, a, b) => disc(z, a, b, 5, null, pal.accent, 2.8), "your split"]], bar_ = (x, y, w) => { [[both, pal.good], [one, mix(pal.track, pal.good, 0.4)], [100 - both - one, pal.track]].reduce((a, [t, col]) => { box(ctx, x + a, y, w * t / 100, 12, col, null, 0, 0); return a + w * t / 100; }, 0); solid(x, y, x + w, y + 12, "bar"); };
+    if (phone) { const x = 218; k.forEach((z, i) => { z[0](ctx, x + 8, 384 + i * 19); small(ctx, pal, i ? "your split" : "the best for both", x + 22, 384 + i * 19); }); small(ctx, pal, "100 real testers:", x, 424, { color: pal.ink, bold: true }); bar_(x, 434, 140); [["both", both], ["one", one], ["none", 100 - both - one]].forEach(([t, z], i) => small(ctx, pal, z + " saw " + t, x, 460 + i * 17)); keyRow(ctx, pal, [[swMark(pal.accent), "chosen"], [swMark(pal.calm), "by lot"]], 14, 554, 344); small(ctx, pal, "Tap the map or a row.", 358, 554, { align: "right" }); }
+    else { keyRow(ctx, pal, k, 446, 284, 240); small(ctx, pal, "100 real testers with this split:", 446, 324, { color: pal.ink, bold: true }); bar_(446, 335, 240); small(ctx, pal, both + " saw both, " + one + " one, " + (100 - both - one) + " none", 446, 360); keyRow(ctx, pal, [[swMark(pal.accent), "chosen for this width"], [swMark(pal.calm), "by lot"]], 14, 412, 400); small(ctx, pal, "Tap the map or a row.", 686, 412, { align: "right" }); }
+  },
+  (ctx, pal, D) => {
+    const r = D.run, p = D.P.report, t = D.t, room9 = phone ? 24 : 36, newer = p === R_.NEWER, l = newer && t.n > room9 ? [t.start, ...t.l.slice(1 - room9)] : t.l.slice(-room9), note_ = REPORT_[p].replace("W", D.bad.w).replace("N", num(D.bad.number)); head(ctx, pal, phone ? "The customer’s board" : "The customer’s board", 14, 11);
+    const aw = phone ? 120 : 150, ah = phone ? 138 : 170, u = Math.min(aw / (r.w + 5), ah / runSize(r.w, 1)[1]), [W, H] = runSize(r.w, u); drawRun(ctx, pal, r, 14 + (aw - W) / 2, 26, u);
+    const lx = phone ? 146 : 14, ly = phone ? 28 : 210, lw = phone ? 212 : 166, words_ = ["A marble landed", "on the floor."], more_ = p === R_.BROKEN ? [] : p === R_.WIDTH ? ["The board is", fingers(D.bad.w) + " wide."] : p === R_.NUMBER ? ["It was board", "number " + num(D.bad.number) + "."] : [fingers(D.bad.w) + " wide,", "number " + num(D.bad.number) + "."]; const lh = phone ? 92 : 84; box(ctx, lx, ly, lw, lh, pal.halo, pal.faint, 1.2, 3); line(ctx, [[lx + 8, ly + 1], [lx + lw / 2, ly + 13], [lx + lw - 8, ly + 1]], pal.faint, 1); [...words_, ...more_].forEach((s, i) => say(ctx, s, lx + 12, ly + 24 + i * 16, { size: 12, color: i > 1 ? pal.accent : pal.ink, bold: i > 1, over: true })); solid(lx, ly, lx + lw, ly + lh, "letter");
+    if (phone) { small(ctx, pal, "What the customer writes", 146, 136); if (p === R_.NEWER) small(ctx, pal, "The program is newer now.", 146, 153, { color: pal.bad, bold: true }); } else { small(ctx, pal, p === R_.NEWER ? "The program is newer now." : "What the customer writes", 14, 306, { color: p === R_.NEWER ? pal.bad : pal.muted, bold: p === R_.NEWER }); }
+    const x0 = phone ? 14 : 214, y0 = phone ? 172 : 11, cols = 12, cw = phone ? 28.6 : 39.3, ch = phone ? 32 : 43, uu = cw * 0.86 / 31; head(ctx, pal, "What the workshop rolls", x0, y0); say(ctx, t.n === 1 ? "one board" : num(t.n) + " boards", phone ? 358 : 686, y0, { size: 13, bold: true, align: "right", color: t.n === 1 ? pal.good : pal.bad });
+    if (l.length <= 1) { const b = l[0], q = runOf(D.seed, b.w, b.number, b.o || {}), v = Math.min((phone ? 66 : 118) / runSize(q.w, 1)[1], 12), [w1] = runSize(q.w, v); drawRun(ctx, pal, q, x0 + (phone ? 20 : 30) + v * 2.5, y0 + 16, v); const tx = x0 + (phone ? 20 : 30) + w1 + v * 5 + 14; small(ctx, pal, "number " + num(q.number) + ", " + fingers(q.w), tx, y0 + (phone ? 28 : 40), { color: pal.ink }); small(ctx, pal, "the same board as the customer’s,", tx, y0 + (phone ? 45 : 58)); small(ctx, pal, "gutter for gutter", tx, y0 + (phone ? 61 : 74)); }
+    else l.forEach((b, i) => { const q = runOf(D.seed, b.w, b.number, b.o || {}), [w1, h1] = runSize(q.w, uu), x = x0 + (i % cols + 0.5) * cw - w1 / 2, y = y0 + 12 + (Math.floor(i / cols) + 1) * ch - 2 - h1; if (q.fault) box(ctx, x0 + (i % cols) * cw, y - 3, cw - 1, h1 + 5, pal.mark, pal.bad, 1.8, 3); drawRun(ctx, pal, q, x, y, uu); if (newer && !i) box(ctx, x0 + 0.5, y - 3, cw - 2, h1 + 5, null, pal.accent, 1.8, 3); });
+    const nl = phone ? 264 : 160; if (l.length > 1) small(ctx, pal, newer ? (t.n > 1 ? "First the recipe, now without a fault. Then the " + (t.n > l.length ? "last " + (l.length - 1) + "." : "others.") : "") : t.n > l.length ? "The last " + l.length + " are shown, and the very last one has the fault." : "The last one has the fault.", x0, nl, { max: phone ? 344 : 470 }); else small(ctx, pal, "The fault is there at the first try.", x0, nl, { color: pal.good, bold: true });
+    const x = phone ? 14 : 220, ty = phone ? 286 : 186, rows = REPORTS.map(i => ({ v: [REPORT[i], i === R_.NUMBER ? "10.5" : num(D.costs[i].mean), num(D.costs[i].sure), num(D.tries[i].n)], on: i === p, go: () => set("report", i), tint: [0, D.costs[i].mean < 1.5 ? pal.good : 0, 0, D.tries[i].n === 1 ? pal.good : 0] })); table(ctx, pal, { x, y: ty, w: phone ? 344 : 466, rh: phone ? 34 : 34, rows, cols: [{ x, h: ["Boards to roll until", "the fault shows"], max: phone ? 164 : 220 }, { x: phone ? 230 : 500, align: "right", bold: true, h: ["on", "average"] }, { x: phone ? 296 : 592, align: "right", h: ["for 95", "of 100"] }, { x: phone ? 354 : 682, align: "right", h: ["in this", "case"] }] });
+    if (phone) { small(ctx, pal, "After the repair, the same board is the first test.", 14, 506, { color: pal.ink }); small(ctx, pal, "It shows that this case is mended, not all of them.", 14, 523); small(ctx, pal, "Tap a row.", 14, 552); } else { small(ctx, pal, "After the repair, the same board is the first test. It shows that this case is mended, not all of them.", 14, 410, { color: pal.ink }); small(ctx, pal, "Tap a row.", 14, 340); }
+  },
+  (ctx, pal, D) => {
+    const X = phone ? [14, 176, 224, 290, 354] : [14, 258, 318, 408, 684], strip = (i, x, y, w) => { const u = w / FEW; D.real[i].forEach((t, k) => { [[t.narrow, pal.bad], [t.wood, pal.wood2]].forEach(([v, col], j) => box(ctx, x + k * u + 0.4, y + j * 7, u - 1, 6, v ? col : pal.track, null, 0, 1)); }); solid(x, y, x + w, y + 13, "testers"); };
+    const rows = WAYS.map((w, i) => { const r = D.rows[i], work = w === W_.CASES ? num(CASES) + (phone ? "*" : " cases") : w === W_.RECIPE ? some_(r.work) : num(r.work), v = [Cap(WAY[w]), of100(r.narrow), of100(r.wood), work, some_(r.sold)]; return { v: phone ? [...v, (x, y) => strip(i, x, y - 6, 116)] : [v[0], v[1], v[2], v[3], v[4], (x, y) => strip(i, x, y - 6, 150)], on: i === D.P.way, mid: phone ? 11 : 0, go: () => set("way", i), tint: [0, r.narrow > 0 ? pal.bad : pal.muted, r.wood > 0 ? pal.wood2 : pal.muted, 0, r.sold < 0.05 ? pal.good : 0] }; });
+    if (phone) table(ctx, pal, { x: 14, y: 11, w: 344, rh: 46, rows, cols: [{ x: 14, h: ["Two faults,", num(D.n) + " tests"] }, { x: X[1], align: "right", bold: true, dy: 20, h: ["narrow", "fault"] }, { x: X[2], align: "right", bold: true, dy: 20, h: ["wood", "fault"] }, { x: X[3], align: "right", dy: 20, h: ["boards", "rolled"] }, { x: X[4], align: "right", bold: true, dy: 20, h: ["bad ones", "sold"] }, { x: 14, dy: 20 }] });
+    else table(ctx, pal, { x: 14, y: 11, w: 672, rh: 35, rows, cols: [{ x: 14, h: ["Two faults, " + num(D.n) + " tests", "of 100 testers, so many see"], max: 196 }, { x: X[1], align: "right", bold: true, h: ["narrow", "fault"] }, { x: X[2], align: "right", bold: true, h: ["wood", "fault"] }, { x: X[3], align: "right", h: ["boards", "rolled"] }, { x: X[4], align: "right", bold: true, h: ["bad boards", "among " + num(SOLD) + " sold"] }, { x: 432, h: ["30 testers", "on real boards"] }] });
+    const k = [[(z, a, b) => box(z, a - 4, b - 4, 8, 8, pal.bad, null, 0, 1), "saw the narrow fault", 16], [(z, a, b) => box(z, a - 4, b - 4, 8, 8, pal.wood2, null, 0, 1), "saw the wood fault", 16], ...(phone ? [] : [[(z, a, b) => box(z, a - 4, b - 4, 8, 8, pal.track, null, 0, 1), "didn’t see it", 16]])]; if (phone) { keyRow(ctx, pal, k, 14, 518, 344); small(ctx, pal, "Bad ones: of " + num(SOLD) + ", if a fault that was seen is mended.", 14, 537); small(ctx, pal, "* Cases of a gutter, not boards. Squares: 30 testers.", 14, 554); } else { keyRow(ctx, pal, k, 14, 412, 440); small(ctx, pal, "A fault that is seen gets mended.", 686, 412, { align: "right" }); }
+  },
+];
+function draw(canvas, P) {
+  const t0 = performance.now(); phone = !!P.narrow; const [W, H] = phone ? PHONE : WIDE; sharp = Math.min(3, Math.max(1, window.devicePixelRatio || 1)); if (canvas.width !== Math.round(W * sharp) || canvas.height !== Math.round(H * sharp)) { canvas.width = Math.round(W * sharp); canvas.height = Math.round(H * sharp); }
+  const ctx = canvas.getContext("2d"), pal = palette(); ctx.setTransform(sharp, 0, 0, sharp, 0, 0); box(ctx, 0, 0, W, H, pal.bg); hits = []; const D = measure(P); DRAW[P.step](ctx, pal, D); return { D, ms: performance.now() - t0 };
+}
+// ---------------------------------------------------------------------------
+// Beside the picture: the legend, and the inside of each step
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const view = $("view");
+function el(tag_, text, cls) { const e = document.createElement(tag_); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function renderSide(D) {
+  const box_ = $("side"), { s } = D, pal = palette(), p = x => box_.append(el("p", x)), keep_ = [labels, figures, phone, sharp, hits]; box_.textContent = ""; box_.append(el("h3", "Legend")); labels = figures = null; phone = false; sharp = 2;
+  const lg = el("ul", null, "legend"), item = (m, text) => { const li = el("li", null, "long-item"), c = el("canvas"); c.width = 72; c.height = 48; c.style.width = "36px"; c.style.height = "24px"; c.style.flex = "none"; const ctx = c.getContext("2d"); ctx.scale(2, 2); m(ctx, 18, 12); li.append(c, el("span", text)); lg.append(li); };
+  if ([S_.ONE, S_.FAULT, S_.SMALL, S_.RECIPE].includes(s)) { item(ballMark(pal), "the marble, with its way as dots"); item(cupMark(pal), "the cup, where the program expects the marble"); item(lineMark(pal.gutter, 3), "a gutter"); item(lineMark(pal.bad, 3), "a gutter that sticks out"); }
+  if (s === S_.HUNDRED) { item(manMark(pal, false), "a tester who has seen no fault"); item(manMark(pal, true), "a tester who has seen one"); }
+  if (s === S_.BATCH || s === S_.STAIRS) item(swMark(pal.board, pal.rim), "a board, drawn to scale"); if (s === S_.BATCH) item(swMark(pal.mark, pal.bad), "a board whose marble lands on the floor"); if (s === S_.STAIRS) item(swMark(pal.mark, pal.bad), "the board that stops the marble");
+  if (s === S_.KNOW) { item(lineMark(pal.ink, 2.6), "testers of 100 who would see nothing"); item(lineMark(pal.accent, 1.8, [4, 3]), "how rare our fault really is"); }
+  if (s === S_.SPLIT || s === S_.WAYS) { item(swMark(pal.bad), "the first fault: too narrow for a long gutter"); item(swMark(pal.wood2), "the second one: not enough wood"); }
+  if (lg.children.length) box_.append(lg); [labels, figures, phone, sharp, hits] = keep_;
+  box_.append(el("h3", "What we count")); p("One test is one marble on one board. A board is bad if a gutter sticks out" + (s >= S_.SPLIT && s !== S_.RECIPE ? " or isn’t whole" : "") + ". “By lot” means that every width from 11 to 30 fingers comes equally often, and that no board is tested twice.");
+  if (s === S_.HUNDRED || s === S_.KNOW || s === S_.SMALL) p("“Worked out” follows the chance of every place of the marble from gutter to gutter. Nothing is counted there."); if (s === S_.WAYS) p("“Bad boards among 2,000 sold” is an average. It supposes that a fault is mended as soon as somebody sees it, and that nothing is mended if nobody does.");
+  if (s === S_.RECIPE) p("“For 95 of 100”: after so many boards, 95 of 100 workshops have seen the fault. The third number is what happened here.");
+  if (!D.P.inside) return; box_.append(el("h3", "The inside")); const long = l => { const e = el("div", null, "long num"); e.tabIndex = 0; e.setAttribute("aria-label", "List"); l.forEach(t => e.append(el("p", t))); box_.append(e); }, gut = r => r.steps.map((q, j) => (j + 1) + ". finger " + q.c + ", lots " + q.three.join(" ") + ", length " + q.long + ", " + (q.lot > 0 ? "right" : "left") + (q.side !== q.lot ? ", turned to the " + (q.side > 0 ? "right" : "left") : "") + (q.out ? ", sticks out" : ""));
+  if (s === S_.ONE || s === S_.FAULT) { p("The marble starts at finger " + D.run.steps[0].c + ". The gutters one by one:"); long(gut(D.run)); }
+  if (s === S_.BATCH) { p("Bad boards so far:"); long(D.bad.length ? D.bad.map(i => "board " + num(i) + ", " + fingers(widthOf(D.seed, i)) + " wide") : ["none"]); }
+  if (s === S_.HUNDRED) { p("The first fault of each tester, at test:"); long(D.first.map((v, i) => (i + 1) + ": " + (v <= MOST ? num(v) : "more than " + num(MOST)))); }
+  if (s === S_.KNOW) { p("The most frequent fault that " + num(D.n) + " clean tests leave open is 1 − (1 − " + D.sure + ") to the power of 1 ÷ " + num(D.n) + " = " + (100 * D.lim).toFixed(3) + " of 100. The rule: " + D.factor + " ÷ " + num(D.n) + " = " + (100 * D.rule).toFixed(3) + "."); }
+  if (s === S_.SMALL || s === S_.SPLIT) { p("Bad boards by width, worked out:"); long(WIDTHS.map(w => w + ": " + oneIn(narrowAt(w)) + (s === S_.SPLIT ? ", wood " + oneIn(woodAt(w)) : ""))); }
+  if (s === S_.STAIRS) { p("The first bad board of each staircase, within 200:"); long(D.first.map((v, i) => (i + 1) + ": " + (v <= LONGEST_CHAIN ? v : "none"))); }
+  if (s === S_.SPLIT) p("The best split for both: " + D.best.low + " of 100 tests on 11 fingers and " + D.best.high + " on 30. Then " + said(D.best.v) + " of 100 testers see both.");
+  if (s === S_.RECIPE) { p("The last boards that were rolled:"); long(D.t.l.slice().reverse().map(b => "number " + num(b.number) + ", " + fingers(b.w) + (b.o ? ", newer program" : "") + (b.fault ? ": bad" : ""))); }
+  if (s === S_.WAYS) { p("With loaded dice, so many boards of 100 are bad, too narrow and not enough wood:"); long(WIDTHS.map((w, i) => w + ": " + of100(ODDS[1].narrow[i]) + " and " + of100(ODDS[1].wood[i]) + ", with fair dice " + oneIn(narrowAt(w)) + " and " + oneIn(woodAt(w)))); }
+}
+// ---------------------------------------------------------------------------
+// The state, the address and the controls
+// ---------------------------------------------------------------------------
+const RANGE = { number: [1, 1000, 1], tests: [20, MOST, 20], width: [BY_LOT, WIDEST, 1], which: [1, 12, 1], tester: [1, HUNDRED, 1], chain: [5, LONGEST_CHAIN, 5], widest: [NARROWEST, WIDEST, 1], stairs: [1, HUNDRED, 1], low: [0, 100, 5], high: [0, 100, 5] };
+const MENUS = { sure: 3, report: REPORTS.length, way: WAYS.length };
+const SLIDERS = Object.keys(RANGE), TICKBOX = ["inside"];
+const SHOWN = { seed: range(10), number: [0], batches: [1], tests: [1, 3, 4, 5, 7, 9], width: [0, 2, 5], which: [2, 8], tester: [3], sure: [4], chain: [6], widest: [6], stairs: [6], low: [7], high: [7], report: [8], way: [9], inside: range(10) };
+const KEYS = [["number", "width"], ["batches", "tests"], ["width", "which"], ["tests", "tester"], ["tests", "sure"], ["width", "tests"], ["chain", "widest"], ["low", "high"], ["report", "which"], ["way", "tests"]];      // the two most important controls of each step
+const SEEN_AS = [
+  "A marble run with its gutters, and a table of the lots for every gutter",
+  "The last sixty boards on a wall, and a row of batches that are clean or not",
+  "A marble run, and a table of all places of the marble and all lengths of a gutter that shows where it fits",
+  "A hundred testers who have seen the fault or not, and a curve of those who haven’t, by the number of tests",
+  "A curve of testers who would see nothing, by how rare a fault is, and a table of clean tests and what they rule out",
+  "Columns of testers who see the fault, for tests on one width each, and a marble run of the chosen width",
+  "A long chain of boards, a hundred staircases that are free or blocked, and a curve by the length of the chain",
+  "Tests shared out by width, a table of four plans, and a map of all splits with the best one",
+  "The customer’s board and letter, the boards that the workshop rolls, and a table of five kinds of report",
+  "A table of ten ways to test, with what they find, their work, and the bad boards that customers get",
+];
+const DEFAULTS = { seed: "Quince Street", number: 1, tests: null, width: null, which: 1, tester: 1, chain: 50, widest: WIDEST, stairs: null, low: 35, high: 35, sure: 1, report: R_.BROKEN, way: W_.LOADED, inside: false };
+const N_STEPS = STEPS.length, state = { ...DEFAULTS, step: 0, lo: 0, hi: 9, embed: false, more: false, theme: "", narrow: false };
+const snap = (v, [lo, hi, st]) => clamp(lo + Math.round((v - lo) / st) * st, lo, hi);
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const number_ = (text, lo, hi) => { const n = parseFloat(text); return Number.isFinite(n) ? clamp(n, lo, hi) : null; }, whole_ = (...a) => { const n = number_(...a); return n == null ? null : Math.round(n); };
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = N_STEPS - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, N_STEPS), b = clamp(parseInt(m[2], 10), 1, N_STEPS);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp((whole_(q.get("step"), 1, N_STEPS) || 1) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  for (const k of SLIDERS) { const r = RANGE[k], v = number_(q.get(k), r[0], r[1]); state[k] = v == null ? DEFAULTS[k] : snap(v, r); }
+  if (state.low + state.high > 100) state.high = 100 - state.low;
+  for (const k of Object.keys(MENUS)) { const v = whole_(q.get(k), 1, MENUS[k]); state[k] = v == null ? DEFAULTS[k] : v - 1; }      // numbered from 1 in the address
+  for (const k of TICKBOX) state[k] = q.has(k) ? q.get(k) === "1" : DEFAULTS[k];
+}
+// Only what differs from the defaults goes into the address, after the seed and the step.
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1 });
+  for (const k of SLIDERS) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]);
+  for (const k of Object.keys(MENUS)) if (state[k] !== DEFAULTS[k]) q.set(k, state[k] + 1);
+  for (const k of TICKBOX) if (state[k] !== DEFAULTS[k]) q.set(k, state[k] ? 1 : 0);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function goTo(i) { const to = clamp(i, state.lo, state.hi); if (to === state.step) return; state.step = to; update(); }
+function buildControls() {
+  STEPS.forEach(([short_], i) => { const b = el("button", (i + 1) + ". " + short_); b.type = "button"; b.dataset.step = i; b.addEventListener("click", () => goTo(i)); $("steps").appendChild(b); });
+  for (const k of SLIDERS) { $(k).min = RANGE[k][0]; $(k).max = RANGE[k][1]; $(k).step = RANGE[k][2]; }
+  const option = (id, l) => l.forEach((t, v) => { const o = el("option", t); o.value = v; $(id).append(o); });
+  option("sure", SURE.map(v => Math.round(100 * v) + " of 100 testers")); option("report", REPORT); option("way", WAY);
+}
+function set(k, v) { state[k] = RANGE[k] ? snap(v, RANGE[k]) : v; if (k === "low") state.high = Math.min(state.high, 100 - state.low); if (k === "high") state.low = Math.min(state.low, 100 - state.high); update(); }
+function split(a, b) { state.low = a; state.high = b; update(); }
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const LAY = { order: [], placed: -1 };
+const holder = id => $(id).closest("label, .ctl");
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag_, cls, html) => { const e = document.createElement(tag_); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key_ = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more_ = mk_("div", "cmore");
+  key_.id = "ckey"; cap_.id = "ccap"; more_.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), first = credit.querySelector("a:not(#openFull)"), open = $("openFull"); credit.textContent = "";
+  credit.append(el("span", "After ", "aft"), first, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more_.append(left, right);
+  stage.after(nav, cap_, key_, foot, more_);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key_; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncCaption(D) {
+  if (!state.embed) return;
+  const cap_ = $("ccap"), t = titleOf(D);
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + t + (/[?.!]$/.test(t) ? "" : ".")), " " + captionOf(D));
+}
+function syncLayout() {
+  if (!state.embed) return;
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(holder);
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+let galleryTimer = 0, renderCount = 0, galleryFor = "";
+const SOME = ["Larch Lane", "Plum Yard", "Old Tannery", "Attic Works", "Walnut Court", "Elm Yard", "Alder Loft", "Bird Cherry"];
+function drawGallery() {               // other workshops: the first bad board of each
+  const box_ = $("gallery"), id = themeName(); if (id === galleryFor) return; galleryFor = id; box_.textContent = "";
+  SOME.forEach((seed, i) => { const b = el("button"), cv = el("canvas"), name_ = el("span", seed); b.type = "button"; cv.width = 480; cv.height = 300; b.append(cv, name_); box_.appendChild(b); b.addEventListener("click", () => { fresh(seed); window.scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" }); });
+    setTimeout(() => { if (galleryFor !== id) return; const c = cv.getContext("2d"), was = [phone, sharp, labels, figures, hits], pal = palette(), h = hash(seed), q = badOnes(h, 0, 12)[0], r = runOf(h, q.w, q.number); phone = false; sharp = 2; labels = figures = null; hits = []; c.scale(2, 2); box(c, 0, 0, 240, 150, pal.bg); const u = Math.min(9.2, 134 / runSize(r.w, 1)[1]), [W] = runSize(r.w, u); drawRun(c, pal, r, 120 - W / 2, 8, u); name_.textContent = seed + ": board " + num(q.number) + ", " + fingers(q.w); [phone, sharp, labels, figures, hits] = was; }, 20 * i);
+  });
+}
+function fresh(seed) { state.seed = seed; state.number = 1; state.which = 1; update(); }
+const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+function update() {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const s = state.step;
+  for (const k of Object.keys(SHOWN)) holder(k).hidden = !SHOWN[k].includes(s);
+  for (const k of TICKBOX) $(k).checked = state[k];
+  for (const k of Object.keys(MENUS)) $(k).value = state[k];
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  syncLayout();
+  writeHash();
+  const { D, ms } = draw(view, state), title_ = titleOf(D), value = { tests: D.n, width: widthIn_(state), stairs: D.stairs }, told = { width: v => (v === BY_LOT ? "by lot" : String(v)), tests: num, number: num };
+  for (const k of SLIDERS) { if (!SHOWN[k].includes(s)) continue; const v = value[k] ?? state[k], t = (told[k] || String)(v); $(k).value = v; $(k + "Out").textContent = t; $(k).setAttribute("aria-valuetext", t); }
+  $("more60").disabled = D.n >= MOST; $("again").disabled = D.n <= BATCH;
+  $("stepTitle").textContent = "Step " + (s + 1) + " of " + N_STEPS + ": " + title_; $("stepText").textContent = textOf(D); renderSide(D); syncCaption(D);
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  $("budgetLine").textContent = "“" + (state.seed.length > 18 ? state.seed.slice(0, 17) + "…" : state.seed) + "”";
+  view.setAttribute("aria-label", SEEN_AS[s] + ". Step " + (s + 1) + ": " + title_ + (/[?.!]$/.test(title_) ? " " : ". ") + captionOf(D));
+  renderCount++; window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: renderCount, ms };
+  clearTimeout(galleryTimer); if (!state.embed) galleryTimer = setTimeout(drawGallery, 250);
+}
+function bind() {
+  const go = d => goTo(state.step + d);
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  $("reroll").addEventListener("click", () => {
+    // A new seed name. Only this choice isn't seeded.
+    const a = ["Alder", "Apple", "Ash", "Beech", "Birch", "Cherry", "Elm", "Hazel", "Juniper", "Larch", "Lime", "Maple", "Oak", "Pear", "Rowan", "Willow"], b = ["Attic", "Cellar", "Corner", "Court", "Gate", "Lane", "Loft", "Mill", "Path", "Row", "Shed", "Stairs", "Street", "Tannery", "Works", "Yard"];
+    const r = crypto.getRandomValues(new Uint32Array(3));
+    fresh(a[r[0] % a.length] + " " + b[r[1] % b.length] + " " + (1 + r[2] % 99));
+  });
+  $("seed").addEventListener("change", e => { fresh(e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  for (const k of SLIDERS) $(k).addEventListener("input", e => set(k, parseFloat(e.target.value) || 0));
+  for (const k of TICKBOX) $(k).addEventListener("change", e => { state[k] = e.target.checked; update(); });
+  for (const k of Object.keys(MENUS)) $(k).addEventListener("change", e => set(k, parseInt(e.target.value, 10) || 0));
+  $("more60").addEventListener("click", () => set("tests", Math.min(MOST, testsIn(state) + BATCH)));
+  $("again").addEventListener("click", () => { state.tests = null; update(); });
+  const place = e => { const r = view.getBoundingClientRect(), w = state.narrow ? PHONE : WIDE; return [(e.clientX - r.left) * w[0] / r.width, (e.clientY - r.top) * w[1] / r.height]; }, under = e => { const [x, y] = place(e); return hits.slice().reverse().find(q => x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h); };
+  view.addEventListener("click", e => { const h = under(e); if (h) h.go(...place(e)); });
+  view.addEventListener("mousemove", e => { view.style.cursor = under(e) ? "pointer" : ""; });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest && e.target.closest("input, textarea, select") || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); });
+  darkQuery.addEventListener("change", () => update());
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last_ = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last_) { last_ = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+buildControls();
+readHash();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
