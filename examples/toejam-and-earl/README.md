@@ -110,7 +110,15 @@ One can put numbers on that feeling. We assume that all kinds turn up equally of
 | 20 | 20% | 20% | This page's calculation, 25 kinds from [Harris, 2015](https://www.gamedeveloper.com/design/-play-79-the-re-return-of-toejam-earl) |
 | 24 | 100% | 4% | This page's calculation, 25 kinds from [Harris, 2015](https://www.gamedeveloper.com/design/-play-79-the-re-return-of-toejam-earl) |
 
-So the danger grows with what the player knows, without any rule about levels. Somebody who opens everything, known or not, would in the long run know only about half of the kinds, 12 on average, however long the game lasts (this page's calculation, same assumption). And opening the Randomizer teaches nothing, because it hides itself again as well. Only the man in the carrot suit can point it out in time (this page's reading of [Harris, 2015](https://www.gamedeveloper.com/design/-play-79-the-re-return-of-toejam-earl) and [Sega-16, 2004](https://www.sega-16.com/2004/07/toejam-earl/)).
+So the danger grows with what the player knows, without any rule about levels. Somebody who opens everything, known or not, would in the long run know half of the other 24 kinds, 12 on average, however long the game lasts (this page's calculation, same assumption). That is an average: at any one moment a player may know none of them or nearly all. And opening the Randomizer teaches nothing, because it hides itself again as well. Only the man in the carrot suit can point it out in time (this page's reading of [Harris, 2015](https://www.gamedeveloper.com/design/-play-79-the-re-return-of-toejam-earl) and [Sega-16, 2004](https://www.sega-16.com/2004/07/toejam-earl/)).
+
+The demo counts this with a pantry of 25 kinds of jam whose labels nobody can read, one of which swaps all the labels. It shows why the average stays at half, and when to stop opening unknown jars. If 100 jars are still to come and an awful jam costs as much as two good ones bring, the best moment is at 18 known labels.
+
+<div class="demo" data-demo="the-jar-that-swaps-the-labels" data-step="3" data-steps="3-6" markdown>
+
+[Interactive demo: The jar that swaps the labels, steps 3 to 6](../../demos/the-jar-that-swaps-the-labels.html#step=3&steps=3-6)
+
+</div>
 
 **How far may a bad draw go?** Johnson gave a rule in 2015: "As long as the player can feel like, 'Oh, I could have done something better,' you're kind of on safe ground, but the ice can still get pretty thin sometimes." Because presents can be named first, even the Total Bummer is "not completely unfair". Johnson still meant to leave it out of the new game, as too harsh ([Johnson, 2015](https://gameinformer.com/b/features/archive/2015/03/16/getting-to-know-the-man-behind-toejam-amp-earl)). It is in the finished game all the same ([Nintendo Life, 2019](https://www.nintendolife.com/reviews/switch-eshop/toejam_and_earl_back_in_the_groove)). A strengthened one takes the Earthlings nearby along ([update of February 2018](https://toejam-and-earl-back-in-the-groove.backerkit.com/hosted_preorders/project_updates?page=14)).
 
