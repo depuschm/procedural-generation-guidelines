@@ -68,13 +68,13 @@ The steps are Lander's. Steps 1 to 3 happen in one short routine that is asked f
 
 "With a few of these the landscape looked artificial, like an egg box", Krouwel writes after the talk with Braben. With more waves, and more different ones, it looked natural and still kept its soft roll ([Krouwel, The Making of Zarch](https://www.sockmonsters.com/TheMakingOfZarch.html)). Several things help.
 
-- **The directions differ.** The waves cross at odd angles. Hill gives the same advice for a noise made of sines: waves of similar size should be neither parallel nor at right angles to each other ([Hill, 2017](https://blog.bruce-hill.com/hill-noise)).
+- **The directions differ.** The waves cross at odd angles. Hill gives the same advice for a noise made of sines: waves of similar size should be neither parallel nor at right angles to each other ([Hill, 2017](https://blog.bruce-hill.com/hill-noise)). In our demo below this advice doesn't make distant places any less alike.
 - **The sizes differ.** If the map is 256 tiles wide, the longest wave is 115 tiles long and the shortest 21 (this page's calculation from [Moxon, Generating the landscape](https://lander.bbcelite.com/deep_dives/generating_the_landscape.html)).
 - **The sea breaks it up.** "The landscape is a bit too uniform without the water", says Braben ([Braben, The Micro User, November 1987](https://archive.org/stream/micro-user-057/MICRO%20USER%20057_djvu.txt)).
 - **The window is small.** A picture shows 12 × 10 tiles, less than one length of even the shortest wave. That would be 0.2% of the land. A player never sees the pattern, only one slope of it (this page's calculation from [Moxon, Drawing the landscape](https://lander.bbcelite.com/deep_dives/drawing_the_landscape.html) and [Moxon, Generating the landscape](https://lander.bbcelite.com/deep_dives/generating_the_landscape.html)).
 - **The colours hide it.** A patchwork of green and brown lies over the slopes, and no two games have the same trees ([Moxon, Drawing the landscape](https://lander.bbcelite.com/deep_dives/drawing_the_landscape.html), [Moxon, Placing objects on the map](https://lander.bbcelite.com/deep_dives/placing_objects_on_the_map.html)).
 
-From high above, or with few waves, the pattern comes back. Primozic tried 11 waves as ground in 2023. Close up the lumps had "about the same size, shape, and spacing", and from afar the land looked "pretty grid like and inorganic" ([Primozic, 2023](https://cprimozic.net/notes/posts/investigating-hill-noise-for-terrain-generation/)). We measured it. Move the whole land by more than 40 tiles, more than three pictures, and compare it with itself. A likeness of 1 means that it looks exactly the same there. Each figure is the best likeness anywhere on a map of 256 × 256 tiles, before the sea is cut in. Our random waves go up and down between 2 and 12 times along the map.
+From high above, or with few waves, the pattern comes back. Primozic tried 11 waves as ground in 2023, with lengths from 220 down to 1. Close up the lumps had "about the same size, shape, and spacing", and from afar the land looked "pretty grid like and inorganic" ([Primozic, 2023](https://cprimozic.net/notes/posts/investigating-hill-noise-for-terrain-generation/)). We measured it. Move the whole land by more than 40 tiles, more than three pictures, and compare it with itself. A likeness of 1 means that it looks exactly the same there. Each figure is the best likeness anywhere on a map of 256 × 256 tiles, before the sea is cut in. Our random waves go up and down between 2 and 12 times along the map.
 
 | Waves | Best likeness with another part of the same land | Idea from |
 | --- | --- | --- |
@@ -87,6 +87,14 @@ From high above, or with few waves, the pattern comes back. Primozic tried 11 wa
 | 48 random waves | 0.31 on average | This page's calculation, 300 sets, idea from [Krouwel, The Making of Zarch](https://www.sockmonsters.com/TheMakingOfZarch.html) |
 
 So Krouwel's sentence holds, but the way is long. Six waves are enough for a window of twelve tiles. They wouldn't be enough for a view over the whole country.
+
+The demo shows it with a rose blanket on which a cat walks. As long as the cat sees two metres, waves and noise are hard to tell apart. The larger the view, the plainer the copies. Each doubling of the view then costs about ten more waves.
+
+<div class="demo" data-demo="how-many-waves-hide-a-wave" data-step="7" data-steps="5-8" markdown>
+
+[Interactive demo: How many waves hide a wave?, steps 5 to 8](../../demos/how-many-waves-hide-a-wave.html#step=7&steps=5-8)
+
+</div>
 
 The land also has a grain. Three of the six waves run in almost the same direction, within two degrees. Along that line the ground is nearly twice as steep as across it, so hills stretch into ridges (this page's calculation from [Moxon, Generating the landscape](https://lander.bbcelite.com/deep_dives/generating_the_landscape.html)). Whether Braben meant that, no source says.
 
@@ -112,7 +120,7 @@ For Virus there is a witness. Its scanner "shows your entire world", which is sq
 
 Moxon writes that "the lower 47% of this landscape" is flooded ([Moxon, Generating the landscape](https://lander.bbcelite.com/deep_dives/generating_the_landscape.html)). That is a share of the possible height. Counted by area, 42% of Lander's land is sea. In Moxon's picture of Zarch's scanner it is 44% (this page's counts, from [Moxon, Generating the landscape](https://lander.bbcelite.com/deep_dives/generating_the_landscape.html)).
 
-Here the two figures are close, because the cut lies near the middle. Elsewhere they aren't. Heights that are sums of waves crowd around the middle, and peaks and deep holes are rare.
+Here the two figures are close, because the cut lies near the middle. Elsewhere they aren't. Heights that are sums of several waves crowd around the middle, and peaks and deep holes are rare. In our demo, water up to 30% of the height covers 16% of the ground made from six waves, on average ([step 4](../../demos/how-many-waves-hide-a-wave.html#step=4)).
 
 | Cut at this share of the height | Share of the area that becomes sea | Idea from |
 | --- | --- | --- |

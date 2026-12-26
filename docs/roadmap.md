@@ -19,7 +19,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 
 **Demo ideas that no demo covers yet.** The page or rule in brackets explains the background.
 
-- How many waves hide a wave? (Zarch and Lander, `NOISE-18`)
 - Does the enemy learn, or is it luck? (Phoenix Point, `BHV-54`)
 - One rule for how mass is spread, used at three sizes (Frontier: Elite II, `SPACE-9`)
 - Who lives next door? Places ranked by their distance to a few centres (The Seven Cities of Gold, `CITY-25`)
