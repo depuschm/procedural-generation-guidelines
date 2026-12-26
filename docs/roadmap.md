@@ -43,6 +43,11 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - Two windows on one pond: the same ripples from a number and a clock, until one clock runs ahead (Sea of Thieves, `SPACE-10`)
 - One moment, three pairs of ears: who should hear which line (Overwatch, `DIAL-1`)
 - What hangs on the ferry: an option that takes a part of the world away (Endless Space 2)
+- The kite that needs its string: what a test at the end does to the odds of the pieces (KeyForge, `SEED-46`)
+- Printed once: pictures that are unique by the draw, by a list, and still not at the end of the line (KeyForge)
+- Two good words: names whose words are harmless alone (KeyForge, `GRAM-12`)
+- Stacked on the quay: one promise, dealt in several ways, and how hard each makes it (Mahjong solitaire, `PUZZ-42`)
+- Long rows, long columns: what the shape of a board does to its odds (Mahjong solitaire)
 
 **Lessons without a rule.** Search the example pages for "no rule yet". Most rest on a single source, and a rule needs two that don't depend on each other.
 

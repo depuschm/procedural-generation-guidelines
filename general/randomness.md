@@ -472,6 +472,7 @@ The demo compares three tests on a generator of paper garlands. You change one l
 | [A Link to the Past Randomizer](../examples/alttpr/README.md) | Shuffles one list of places and uses it twice; because the second use turns it round, dungeons with many keys get up to twice their share of needed items (code; a player's count over 1,000,000 deals) | [Dungeon Progression Biases](https://alttpr.ddrkirby.com/dungeons/dungeon-progression-biases/) |
 | [The Powder Toy](../examples/the-powder-toy/README.md) | Loading a save starts the dice from the clock, undoing restores them, and the menus and the picture have dice of their own (Developer: source code, version 100.1) | [GameModel.cpp](https://github.com/The-Powder-Toy/The-Powder-Toy/blob/d768aeb89acad986bd252d7e904bf44bb374545f/src/gui/game/GameModel.cpp) |
 | [KeyForge](../examples/keyforge/README.md) | Works out with the birthday problem when two of its decks would be equal, after about fifteen trillion, and still compares a code of each new one with all the others (Developer, 2019) | [Andres, GDC 2019](https://www.youtube.com/watch?v=Gk3NITPmMvI) |
+| [Mahjong solitaire](../examples/mahjong-solitaire/README.md) | Game numbers that name a board only together with the layout and the mode, one program that puts the mode into the number, and a test that compares the deals of one seed with a stored list (Developer: source code) | [gameview.cpp](https://invent.kde.org/games/kmahjongg/-/blob/00ad1685a979fe2b385db6f5e3fde5ca49a3c8c6/src/gameview.cpp) |
 
 ## Tutorials and further reading
 

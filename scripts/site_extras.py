@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "mahjong-solitaire": "lucide/layers-2",
     "keyforge": "lucide/wallet-cards",
     "endless-space-2": "lucide/share-2",
     "spilled-mushrooms": "lucide/turtle",
