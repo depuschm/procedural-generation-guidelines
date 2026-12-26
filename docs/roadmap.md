@@ -12,7 +12,7 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 
 **Game pages to consider.** None of them has been researched yet, so look first whether the sources carry a page.
 
-- Next in line: Rush Hour (a sliding puzzle whose positions one program has searched completely) and Roche Fusion (an arcade shooter whose developers wrote about how its fights are generated). After them Boggle (sixteen letter dice in two editions, compared by simulation, and a computer analysis of 2001). One search each on 26 December found these.
+- Next in line: Rush Hour (a sliding puzzle whose positions one program has searched completely). After it Boggle (sixteen letter dice in two editions, compared by simulation, and a computer analysis of 2001). One search each on 26 December found these.
 - With known starting points: Trackmania, Darktide, the sound of GTA V (Japanese reports on the talk of 2014; the recording on GDC Vault can't be fetched by a script), The Void Rains Upon Her Heart (an interview of 2017 on bosses that attack in random order).
 - Searched once on 26 December, without a source by the makers on the generator: Tooth and Tail, Descenders, Unrailed!, Hexcells Infinite, Crypt of the NecroDancer. For Dungeon Alchemist only short remarks turned up. The studio of Future Unfolding wrote about its worlds, but its site bars AI assistants, so a person would have to read it. The same holds for Starsector, whose developer describes the making of its sectors on a blog that bars AI assistants. For The Battle of Polytopia, Slipways, Sundered and Avorion one search each found nothing by the makers on how the generator works.
 - Needs a person or a recording turned into text: Catacomb Kids. The talk "Constructing the Catacombs" (GDC 2015) explains its level generator, but GDC Vault has only the video. Nervous System writes about jigsaw puzzles whose pieces grow like crystals, but its site bars an AI assistant.
@@ -51,6 +51,8 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - Four signs, ten obstacles: joined signs that still show their parts, and how much they may tremble (Vib-Ribbon)
 - A key on each side of the gate: why it needs no plan, and the order of two repairs that takes a key away (Crossfire)
 - What a mirror costs: the same floor, half the way (Crossfire, `DUNG-46`)
+- A caterer on credit: the same courses, saved for or bought on debt, and then a slow eater (Roche Fusion, `QUEST-13`)
+- The promise that may be empty: a limit on bad luck that leaks (Roche Fusion, `ITEM-10`)
 - One firefly, a whole picture: a jumping point, the logarithm, a full turn as a loop, and a test that looks at one moment (Electric Sheep, `TEX-41`)
 - How soon it all comes back: 25 songs, ten each evening, and how long until all were heard (Dominion)
 - Printed once: pictures that are unique by the draw, by a list, and still not at the end of the line (KeyForge)
