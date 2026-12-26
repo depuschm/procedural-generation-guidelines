@@ -141,7 +141,15 @@ To see the difference, we gave five of the 53 cards in each house a need: two un
 | Throw the deck away | none | 62% | 0.61 | this page's own model, after [Andres, GDC 2019](https://www.youtube.com/watch?v=Gk3NITPmMvI) |
 | Bring the partner along | none | none | 1.42 | this page's own model, after [Andres, GDC 2019](https://www.youtube.com/watch?v=Gk3NITPmMvI) |
 
-A test at the end makes the cards that it tests much rarer, here by 60%. A deck with two such cards has two chances to fail. So the cards with the most interesting demands disappear, although their rarity says otherwise. Company keeps nearly all of them, and pays with a few more copies of the partners. That fits what players saw: the one card that reached six copies is one that others bring along.
+A test at the end makes the cards that it tests much rarer, here by 60%. Such a card stays only if its partner is among the other eleven cards of its house, and that happens in about 36 of 100 cases. How many cards have a need hardly matters for this; it only makes the pile of rejected decks larger. So the cards with the most interesting demands disappear, although their rarity says otherwise. Company keeps nearly all of them, and pays with a few more copies of the partners. That fits what players saw: the one card that reached six copies is one that others bring along.
+
+The demo shows the same with surprise boxes from a toy shop, where a kite needs a string. With five kinds of toys that have a need, throwing away the bad boxes makes kites 36% and puppets 66% rarer. If the string comes along, kites lose only 14%, and strings come 18% more often. If the odds are then corrected as well, nothing is useless, no toy is too rare, and no box is thrown away. All numbers are the demo's own.
+
+<div class="demo" data-demo="the-kite-that-needs-its-string" data-step="4" data-steps="2-6" markdown>
+
+[Interactive demo: The kite that needs its string, steps 2 to 6](../../demos/the-kite-that-needs-its-string.html#step=4&steps=2-6)
+
+</div>
 
 ## Names
 
