@@ -131,6 +131,14 @@ Five things can be read from it. All are statements about the model:
 - **The direction matters as well.** Built from the table up, boards are about as hard as with the shortcut. That fits the player who found GNOME's boards so much easier than KMahjongg's, although the fault of 2009 played a part in that, too. Even with the shifted list, 98.5% of the boards in the model could be cleared ([KDE bug 184592](https://bugs.kde.org/show_bug.cgi?id=184592)).
 - **No way is even.** All ways but the second favour some of the boards that can be solved. If you want each of them equally often, you have to deal at random and test (this page's own; [`SEED-21`](../../general/randomness.md#SEED-21) gives the reason, and [de Bondt's solver](https://www.math.ru.nl/~debondt/mjsolver.html) could do the test).
 
+The demo asks the same of 48 crates on a quay. Four ways of building the heap all leave a solution, and a careless dock hand wins 38, 21, 41 and 26 of 100 games. A dial shows a reason: the closer together the two crates of a pair come open, the easier the heap. Changing only this takes the wins from 23 to 57 of 100. For a little heap of 12 crates it shows all 5,775 ways to paint the signs, and how often each builder makes each of them. All counts are the demo's own.
+
+<div class="demo" data-demo="stacked-on-the-quay" data-step="5" data-steps="2-7" markdown>
+
+[Interactive demo: Stacked on the quay, steps 2 to 7](../../demos/stacked-on-the-quay.html#step=5&steps=2-7)
+
+</div>
+
 Building from the table up also gets stuck more often. On the turtle 66.8% of the tries failed in the model, against 6.6% from the top down, so it took three tries for a board on average (50,000 boards each; the programs' own rates may differ).
 
 **Checks and settings.** The tiles are 36 kinds of four. The random numbers are our own (xoroshiro128+, fixed seeds), the program is in C++ and ran for about 15 minutes on two cores. Three published numbers served as a test. Of 40,000 random turtles 3.00% can't be cleared (± 0.17; de Bondt has 2.959%). In a longer run of 200,000 boards the careless player won 5.89% (± 0.04; Narkiewicz has 5.92%). Flat boards of 12 × 12 and of 9 rows of 16 can be cleared in 96% and 3% of the cases, as in de Bondt's figure. A second, slow program in Python, written from the rules alone, agreed within chance on the turtle, and on a board of 24 tiles that it searched completely ([de Bondt, 2020](https://arxiv.org/abs/2010.09014), [Narkiewicz, 2025](https://mahjong-pro.com/mahjong-solitaire-strategy-guide/)). It is a model of the methods, not of the programs: their lists, their random numbers and their extra rules aren't in it.
@@ -151,6 +159,14 @@ What does it change? In the model the careless player went on after each shuffle
 | Deal them again from a solution | 0.59 | 3.6% | this page's own model, after [game.vala, 2026](https://gitlab.gnome.org/GNOME/gnome-mahjongg/-/blob/dc80b06fae6547766ca8090680b70b6918485347/src/game.vala) |
 
 What no shuffle can save is a tower: the places themselves are the trouble, and not the tiles on them. DevNash writes that every position can be recovered. By our reading, a tower is the exception there, too. GNOME's NEWS is more careful, and says that boards "remain solvable when possible" ([NEWS](https://gitlab.gnome.org/GNOME/gnome-mahjongg/-/blob/dc80b06fae6547766ca8090680b70b6918485347/NEWS)). Undo still helps there, but in GNOME's game not back past a shuffle, which clears the list of moves ([game.vala, 2026](https://gitlab.gnome.org/GNOME/gnome-mahjongg/-/blob/dc80b06fae6547766ca8090680b70b6918485347/src/game.vala)).
+
+In the demo's quay, a swap opens a way out of 15 of 100 stuck games, and a new deal out of 84. The other 16 have a tower that holds more than half of the crates that are left. Going back always helps, but in the middle case the mistake lies nine moves behind.
+
+<div class="demo" data-demo="stacked-on-the-quay" data-step="8" data-steps="8-10" markdown>
+
+[Interactive demo: Stacked on the quay, steps 8 to 10](../../demos/stacked-on-the-quay.html#step=8&steps=8-10)
+
+</div>
 
 ## Numbers and what they name
 

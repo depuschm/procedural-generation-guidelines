@@ -48,7 +48,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - The first step is always dry: three ways to keep a hidden danger away from the start (Strange Adventures in Infinite Space, `PUZZ-7`)
 - Printed once: pictures that are unique by the draw, by a list, and still not at the end of the line (KeyForge)
 - Two good words: names whose words are harmless alone (KeyForge, `GRAM-12`)
-- Stacked on the quay: one promise, dealt in several ways, and how hard each makes it (Mahjong solitaire, `PUZZ-42`)
 - Long rows, long columns: what the shape of a board does to its odds (Mahjong solitaire)
 
 **Lessons without a rule.** Search the example pages for "no rule yet". Most rest on a single source, and a rule needs two that don't depend on each other.
