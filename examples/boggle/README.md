@@ -90,7 +90,7 @@ Why dice, and not a bag of letter tiles? Nobody who made them says so in a sourc
 
 Most of the work is done by the shares: how many of the 96 faces have an E, and how many a Z. They turn 34 words into 91. Dice add something to that, because a letter that has been drawn can't come from the same die again. A board with four equal letters is rarer with dice (16%) than if each place is drawn alone (26%). But a bag does the same (this page's own model, after [Bananagrammer, 2013](https://www.bananagrammer.com/2013/10/the-boggle-cube-redesign-and-its-effect.html)).
 
-What dice can do and a bag can't is to forbid. Two letters that share a die, and have no other, never meet. In the newer set F and K are such a pair, and so are B and J ([Bananagrammer, 2013](https://www.bananagrammer.com/2013/10/the-boggle-cube-redesign-and-its-effect.html)).
+What dice can do and a bag can't is to promise and to forbid. A die with nothing but vowels would always give one, but neither set has such a die. Two letters that share a die, and have no other, never meet. In the newer set F and K are such a pair, and so are B and J ([Bananagrammer, 2013](https://www.bananagrammer.com/2013/10/the-boggle-cube-redesign-and-its-effect.html)).
 
 ### Spread evenly, and boards get less even
 
@@ -98,9 +98,15 @@ The surprise is in the last two rows. Vowels decide much: a board with two of th
 
 A die with two vowels shows one in a third of all throws. Sixteen such dice are sixteen separate chances, and sometimes few of them come true. A die with six vowels always shows one, and a die without any never does. They bring no chance into the total at all. There is a general law behind it. If the average stays the same, the total varies most when all chances are equal ([Tang and Tang, 2019](https://arxiv.org/pdf/1908.10024)).
 
-The older dice come close to that worst case. Fourteen of them have exactly two vowels, one has three and one four. It looks like a plan, though no source says that it was one. Its boards have fewer words than those of a bag with the same 96 letters, 90.6 against 93.0. We put these letters together at random 200 times, and every one of these sets gave more words than the real one. If only the vowels are spread evenly and all else is left to chance, the average is 91.6, so the vowels explain more than half of the loss. The newer dice have between none and four vowels each. They do as well as the average of 200 random sets (this page's own model, after [Bananagrammer, 2013](https://www.bananagrammer.com/2013/10/the-boggle-cube-redesign-and-its-effect.html)).
+The older dice come close to that worst case. Fourteen of them have exactly two vowels, one has three and one four. Of the 1,404 ways to put 35 vowels on 16 dice only two make their number less steady. It looks like a plan, though no source says that it was one. Its boards have fewer words than those of a bag with the same 96 letters, 90.6 against 93.0. We put these letters together at random 200 times, and every one of these sets gave more words than the real one. If only the vowels are spread evenly and all else is left to chance, the average is 91.6, so the vowels explain more than half of the loss. The newer dice have between none and four vowels each. They do as well as the average of 200 random sets, and that is no accident: dice that are filled by lot are on average the same as a bag (this page's own model, after [Bananagrammer, 2013](https://www.bananagrammer.com/2013/10/the-boggle-cube-redesign-and-its-effect.html)).
 
-The harm is small: with the newer letters, spreading the vowels evenly costs 1.4 words on average. The gain on the other side is larger. If all vowels stand on six dice, little more than half as many boards are dull, with the same letters. It has a price that our table doesn't show. Every board then has five or six vowels, and players will soon know it.
+The harm is small: with the newer letters, spreading the vowels evenly costs 1.4 words on average. The gain on the other side is larger. If all vowels stand on six dice, little more than half as many boards are dull, with the same letters. It has a price that our table doesn't show. Every board then has five or six vowels, and players will soon know it. The demo shows both with seeds in boxes: exact chances for every way to pack them, a proof with two boxes, and what certainty costs.
+
+<div class="demo" data-demo="six-seeds-in-every-box" data-step="3" data-steps="2-6" markdown>
+
+[Interactive demo: Six seeds in every box, steps 2 to 6](../../demos/six-seeds-in-every-box.html#step=3&steps=2-6)
+
+</div>
 
 ## The other dice
 
