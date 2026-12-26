@@ -13,6 +13,7 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 **Game pages to consider.** None of them has been researched yet, so look first whether the sources carry a page.
 
 - With known starting points: Trackmania, Darktide, the sound of GTA V.
+- Searched once on 26 December, without a source by the makers on the generator: Tooth and Tail, Descenders, Unrailed!, Hexcells Infinite, Crypt of the NecroDancer. For Dungeon Alchemist only short remarks turned up. The studio of Future Unfolding wrote about its worlds, but its site bars AI assistants, so a person would have to read it.
 - Probably thin: Football Manager's young players (a search on 26 December found mostly fan guides), Sword of Fargoal, Telengard, Universe Sandbox, Songs of Syx, Helldivers 2, Elden Ring Nightreign.
 - Not before their time: Mr Magpie's Harmless Card Game (after 18 February 2027) and Sea of Rifts (after its release).
 - Thinnest content types: bullet patterns, puzzles, space, textures, game design and platformer levels.
@@ -41,6 +42,11 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - A shovel instead of a test for open ways (Deep Rock Galactic: Survivor, `TAX-34`)
 - Geese that follow one field while hedges are cut (Deep Rock Galactic: Survivor, `BHV-52`)
 - How far is a quarter of an hour? A town that grows by what lies within reach (Transport Fever, `CITY-22`)
+- Verses that fit in any order: a riddle from lines that rhyme within themselves (Sea of Thieves, `QUEST-35`)
+- Two windows on one pond: the same ripples from a number and a clock, until one clock runs ahead (Sea of Thieves, `SPACE-10`)
+- One moment, three pairs of ears: who should hear which line (Overwatch, `DIAL-1`)
+- What hangs on the ferry: an option that takes a part of the world away (Endless Space 2)
+- Give up sooner: why more tries help little when the starts differ (Spilled Mushrooms, `TAX-4`)
 
 **Lessons without a rule.** Search the example pages for "no rule yet". Most rest on a single source, and a rule needs two that don't depend on each other.
 
