@@ -6,13 +6,13 @@ Plans that the maintainer has decided on but not scheduled. Read this before add
 
 Keep adding demos for the techniques and content types, one idea per step, each following its sources ([demos/README.md](../demos/README.md)). The "Demo ideas" in the [showcase](../general/showcase.md#demo-ideas) list candidates.
 
-## Where we stopped (24 December 2026)
+## What could come next (26 December 2026)
 
-The rounds of new game pages and demos are paused. These notes say where to pick up again.
+The rounds of new game pages and demos went on after a pause of two days. This list is what is left to choose from.
 
 **Game pages to consider.** None of them has been researched yet, so look first whether the sources carry a page.
 
-- With known starting points: Crossy Road (GDC 2015 talk), Transport Fever 2, Deep Rock Galactic: Survivor (interview on 80 Level), The Crush House's dialogue system (Nerial, Game Developer), Trackmania, Darktide, MiniHack, Football Manager's young players, the sound of GTA V and of Overwatch, The Powder Toy, Sea of Thieves, X-Plane, the randomizer of A Link to the Past.
+- With known starting points: Crossy Road (GDC 2015 talk), Transport Fever 2, Deep Rock Galactic: Survivor (interview on 80 Level), Trackmania, Darktide, MiniHack, Football Manager's young players, the sound of GTA V and of Overwatch, The Powder Toy, Sea of Thieves, X-Plane, the randomizer of A Link to the Past.
 - Probably thin: Sword of Fargoal, Telengard, Universe Sandbox, Songs of Syx, Helldivers 2, Elden Ring Nightreign.
 - Not before their time: Mr Magpie's Harmless Card Game (after 18 February 2027) and Sea of Rifts (after its release).
 - Thinnest content types: bullet patterns, puzzles, space, textures, game design and platformer levels.

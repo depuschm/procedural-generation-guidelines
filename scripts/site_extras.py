@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "the-crush-house": "lucide/clapperboard",
     "toejam-and-earl": "lucide/gift",
     "zarch": "lucide/wind",
     "captive": "lucide/hash",
