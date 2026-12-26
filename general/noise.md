@@ -190,6 +190,7 @@ A sum of a few sine waves is cheap, but its pattern comes back ([`NOISE-18`](#NO
 | [Kerbal Space Program](../examples/kerbal-space-program/README.md) | Simplex noise in a chain with a lower limit, ridges and colour by height, asked for a direction from the planet's centre (Developer, 2013) | [Falanghe and Geelan, 2013](https://www.youtube.com/watch?v=mXTxQko-JH0) |
 | [Rescue on Fractalus!](../examples/rescue-on-fractalus/README.md) | Mountains from a fractal rule that fills in detail between given points, by one of the authors of the paper of 1982 on such methods (Developer, reported by Antic) | [Antic, August 1984](https://www.atarimagazines.com/v3n4/lucasfilm.html) |
 | [Zarch and Lander](../examples/zarch/README.md) | The ground of Lander is no noise at all but a sum of six sine waves with whole numbers of ups and downs along the map, so it joins itself at the edges; this page's calculation shows how much the waves repeat, and how many would hide it (Developer, Analysis) | [Moxon, Generating the landscape](https://lander.bbcelite.com/deep_dives/generating_the_landscape.html) |
+| [Deep Rock Galactic: Survivor](../examples/deep-rock-galactic-survivor/README.md) | Two layers of noise for a flat cave, one for ground and one for rock, with a random offset instead of a visible seed (Developer, 2026) | [Boll, 80.lv, December 2026](https://80.lv/articles/how-deep-rock-galactic-survivor-s-levels-were-designed-around-mining) |
 
 ## Tutorials and further reading
 
