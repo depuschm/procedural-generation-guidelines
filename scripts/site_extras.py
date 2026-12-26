@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "ricochet-robots": "lucide/magnet",
     "boggle": "lucide/case-sensitive",
     "rush-hour": "lucide/square-parking",
     "roche-fusion": "lucide/hand-coins",
