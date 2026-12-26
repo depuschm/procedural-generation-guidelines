@@ -63,6 +63,14 @@ Two other ways were ruled out first:
 
 An example with cards of our own shows the trouble. A helper carries 2 stones a day for 3 days, so 6 in all. On the third day another helper arrives and lets everybody stay a day longer. Now the first has carried 8. Whoever builds the game from its end must know on the first day what came on the third. The way out is to play forwards and to count at the end. Weachock had the idea from his brother. He says that it can still be seen as going backwards: the critters don't collect the mushrooms, they spill them as they go ([Puzzle generation, 2024](https://scizzorz.github.io/mushrooms.pd/posts/puzzles/)).
 
+The demo tries it with a week at the beach. Seven helpers come one after the other, and the visitor chooses a cove for each. Such a puzzle can be written from its end, but most of its numbers are wrong. Over 250 deals, all coves were right in only 20 of 100 weeks. In 61 the goal was too low, and in 20 it was too high somewhere, so that the planned week falls short. Counting anew after every step mends this, but the last count is the whole week played forwards (all counts are the demo's own).
+
+<div class="demo" data-demo="spill-first-gather-afterwards" data-step="3" data-steps="2-4" markdown>
+
+[Interactive demo: Spill first, gather afterwards, steps 2 to 4](../../demos/spill-first-gather-afterwards.html#step=3&steps=2-4)
+
+</div>
+
 ## Most random plays are dull
 
 A random play gives a puzzle that can be solved, but seldom a good one. Weachock's reason is that over half of all plays skip an area or send most of the critters to one, and that the others then hold hardly any mushrooms. Such puzzles are "incredibly obvious to solve" ([Puzzle generation, 2024](https://scizzorz.github.io/mushrooms.pd/posts/puzzles/)).
@@ -119,6 +127,14 @@ Playing forwards has a price in the design. While the generator plays, the goal 
 Both were rebuilt so that they work in the same way however many mushrooms are there. Now the gopher is in some of the hardest puzzles, and its maker writes: "I do not enjoy puzzles with a Gopher" ([Puzzle generation, 2024](https://scizzorz.github.io/mushrooms.pd/posts/puzzles/)).
 
 Our model shows the size of the effect. In every deal we replaced one helper with another, who stays for three days and can take 6 stones on one of them. In one version this helper waits until 6 or fewer are left, in the other until the third day. With the first, 1,769 plays won the middle puzzle, and with the second 294. By this count the helper who watches the goal makes the puzzle about six times as easy. The generator also needed more deals for each puzzle, 4.5 instead of 2.3, because one card did nothing (this page's own model, 4,000 puzzles each, after [Puzzle generation, 2024](https://scizzorz.github.io/mushrooms.pd/posts/puzzles/)).
+
+The demo shows the opposite case as well. A helper who gathers only while plenty is left does well as long as the supply is endless, and stands idle later. Then about half of the puzzles can't be won at all. So the promise holds only if every card does the same with the goal lying there as with an endless supply. A simple test is to play one finished week twice, once in each way (the demo's own finding).
+
+<div class="demo" data-demo="spill-first-gather-afterwards" data-step="7" data-steps="5-8" markdown>
+
+[Interactive demo: Spill first, gather afterwards, steps 5 to 8](../../demos/spill-first-gather-afterwards.html#step=7&steps=5-8)
+
+</div>
 
 ## One answer or many?
 
