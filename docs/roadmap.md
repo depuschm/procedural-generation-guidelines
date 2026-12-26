@@ -29,9 +29,14 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - The seventeenth time: when a set of phrases wears out (Daggerfall, `DIAL-4`)
 - A shed with an empty rim on a slope (Starfield, `DUNG-2`, `TERR-31`)
 - How often may the big moment come? (Alto's Odyssey, `TAX-73`)
-- Room to fall (Downwell, `PLAT-27`)
 - A quilt from threads, patches or scenes (Moon Hunters, `TAX-72`)
 - The inn that never throws a game away (Fallen London, `SEED-51`)
+- Goals that point at the furniture: a photographer whose wishes can be met without the people (The Crush House, `DESIGN-42`)
+- Many lines, few evenings: written lines counted against situations (The Crush House, `DIAL-6`)
+- The same hall in a new look, which loses one sign at a time (Crossy Road, `QUEST-19`)
+- A shovel instead of a test for open ways (Deep Rock Galactic: Survivor, `TAX-34`)
+- Geese that follow one field while hedges are cut (Deep Rock Galactic: Survivor, `BHV-52`)
+- How far is a quarter of an hour? A town that grows by what lies within reach (Transport Fever, `CITY-22`)
 
 **Lessons without a rule.** Search the example pages for "no rule yet". Most rest on a single source, and a rule needs two that don't depend on each other.
 

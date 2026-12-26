@@ -62,6 +62,14 @@ Fumoto set out to make every generated level as interesting as he could. He pack
 
 In the next build he used far fewer platforms, dropped obstacles such as spikes, and let more floating enemies chase the player. He wasn't certain that it would work, but it did ([GDC 2016](https://www.youtube.com/watch?v=M8SwpDKAWdg)). He also gave up a rule. Until then the next platform always had to be on the screen, because he felt that "otherwise it would be kind of unfair" ([GDC 2016](https://www.youtube.com/watch?v=M8SwpDKAWdg)). With the boots it was better when the platform lay out of sight. The player then has to dodge enemies and make the shots last until the next place to land comes into view ([Famitsu, 2016](https://www.famitsu.com/news/201603/16101475.html)).
 
+The demo repeats this step with a dandelion seed in a hollow tree. In the packed tree a careful seed never needs a puff, so it moves exactly like a beetle that can only walk. The seed has the most room with about half of the ledges, not with none. What counts as room here is time in the air with a choice where to land. The floating enemies that Downwell gained in the same build are missing, so a long fall is emptier than in the game.
+
+<div class="demo" data-demo="room-to-fall" data-step="3" data-steps="1-5" markdown>
+
+[Interactive demo: Room to fall, steps 1 to 5](../../demos/room-to-fall.html#step=3&steps=1-5)
+
+</div>
+
 ## Family
 
 Fumoto says that "how the level generator works is quite similar" to Spelunky ([Sup, Holmes?, episode 182](https://www.youtube.com/watch?v=S3juLtL_cgo)).
