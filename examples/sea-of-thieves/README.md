@@ -99,7 +99,17 @@ In 2019 a voyage was made at the moment when somebody paid for it. Only then did
 
 A map with a cross is the easy case: pick a spot on the island and draw an X. A riddle leads the crew from landmark to landmark until the last step says where to dig. The team tried it on paper first. Somebody wrote some riddles by hand, simple props stood in as landmarks, and a real chest with coins waited for the winners. When a program was to take over, it needed three things. Landmarks that are worth finding had to be marked on the islands. There had to be a way to choose among them so that the steps "link together". And each of them had to be described in words. The result worked, and it felt like "a shopping list" ([Riddle Quests, 2017](https://www.youtube.com/watch?v=hDhX5abdGTo)). So the designers wanted rhymes. The trick was where to put them. Each step rhymes within itself, and the next step doesn't have to rhyme with it. The designers call this the step that made rhyming possible ([Riddle Quests, 2017](https://www.youtube.com/watch?v=hDhX5abdGTo)). This page's reading of why: any step can now follow any other, and nobody has to write a rhyme for each pair.
 
+The demo counts what that saves, with a baker who hides a cake in a village of twelve landmarks. A rhyme inside each line takes 12 lines. A couplet of its own for every pair of landmarks would take 132, and 48 lines are enough if four landmarks share a sound. A new landmark costs one line in the first case and 24 in the second. How soon a reader sees a line again depends only on how many lines there are, not on where they rhyme. All counts are the demo's own.
+
+<div class="demo" data-demo="verses-that-fit-in-any-order" data-step="3" data-steps="2-5" markdown>
+
+[Interactive demo: Verses that fit in any order, steps 2 to 5](../../demos/verses-that-fit-in-any-order.html#step=3&steps=2-5)
+
+</div>
+
 Two more decisions concern the reader. The crew sees only the step that it is on. The others are there as smeared ink, so that everybody knows how many are left and nobody can skip to the end. And when a riddle asks for ten paces, the game slows the player to a counted walk while the compass is raised, with a small shake for each step ([Riddle Quests, 2017](https://www.youtube.com/watch?v=hDhX5abdGTo)).
+
+Whose ten paces are meant matters too. In [step 8 of the demo](../../demos/verses-that-fit-in-any-order.html#step=8) a child who counts a grown-up's paces, twice ten with a turn, ends up 4.8 m from the spot, and the grown-up 1.5 m (the demo's own model, with guessed mistakes). A game that slows everybody to the same walk has no such trouble.
 
 The landmarks aren't anonymous. The artists gave each island a theme with things to discover, and the riddles point at them ([Stevenson, GDC 2018](https://www.youtube.com/watch?v=BzppoQTG3m0)). Some of them come from players. When one person had fallen to their death more often than anybody else in the tests, Rare put a memorial at the foot of the cliff, and such places turn up in riddles as well ([Game Informer, 2017](https://gameinformer.com/b/features/archive/2017/11/17/how-rare-cast-away-its-developmental-process-for-sea-of-thieves)).
 
