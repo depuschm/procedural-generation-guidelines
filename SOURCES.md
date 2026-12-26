@@ -49,7 +49,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3651 sources.
+3654 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -758,6 +758,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Jamis Buck, Maze Generation: Algorithm Recap](https://weblog.jamisbuck.org/2011/2/7/maze-generation-algorithm-recap) | [general/agents](general/agents.md), [general/showcase](general/showcase.md) | 2026-12-21 |
 | 7 | [Jarulf's Guide to Diablo and Hellfire (v1.63, web edition for freeablo)](https://wheybags.gitlab.io/jarulfs-guide/) | [examples/diablo](examples/diablo/README.md) | 2026-12-21 |
 | 7 | [Jarulf's Guide to Diablo and Hellfire: Item creation in dungeon](https://wheybags.gitlab.io/jarulfs-guide/#item-creation-in-dungeon) | [examples/diablo](examples/diablo/README.md), [specific/items](specific/items/README.md) | 2026-12-21 |
+| 7 | [Jarušek and Pelánek, What Determines Difficulty of Transport Puzzles? (FLAIRS 2011)](https://www.fi.muni.cz/~xpelanek/publications/flairs-transport.pdf) | [examples/rush-hour](examples/rush-hour/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-26 |
 | 7 | [Jason Grinblat, Procedurally Generating History in Caves of Qud (GDC 2018, video)](https://www.youtube.com/watch?v=H0sLa1y3BW4) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-11-29 |
 | 7 | [Jayanth, Unfair Game (PRACTICE 2015, NYU Game Center, video)](https://www.youtube.com/watch?v=47Zg3vLNsMo) | [examples/80-days](examples/80-days/README.md) | 2026-12-24 |
 | 7 | [Jeremy Moore, Terrain Rendering in Far Cry 5 (GDC 2018, slides with speaker notes)](https://media.gdcvault.com/gdc2018/presentations/TerrainRenderingFarCry5.pdf) | [examples/far-cry-5](examples/far-cry-5/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-22 |
@@ -1306,6 +1307,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Vampire Survivors Wiki, Enemies (last edited October 2026)](https://vampire.survivors.wiki/w/Enemies) | [examples/vampire-survivors](examples/vampire-survivors/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md), [specific/quests](specific/quests/README.md) | 2026-12-25 |
 | 7 | [Vampire Survivors Wiki, Level up (last edited October 2026)](https://vampire.survivors.wiki/w/Level_up) | [examples/vampire-survivors](examples/vampire-survivors/README.md), [specific/items](specific/items/README.md) | 2026-12-25 |
 | 7 | [Vampire Survivors Wiki, Treasure Chest (last edited June 2026)](https://vampire.survivors.wiki/w/Treasure_Chest) | [examples/vampire-survivors](examples/vampire-survivors/README.md), [specific/items](specific/items/README.md) | 2026-12-25 |
+| 7 | [Van Assema, On the Hardness of 6x6 Rush Hour (2014)](https://staff.fnwi.uva.nl/b.bredeweg/pdf/BSc/20132014/VanAssema.pdf) | [examples/rush-hour](examples/rush-hour/README.md), [general/search-based](general/search-based.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-26 |
 | 7 | [van den Berg, Planter, README (commit 7de8ed4)](https://github.com/noio/games.noio.planter/blob/7de8ed4227a7189c10056971f86b9caacdcb7056/README.md) | [examples/cloud-gardens](examples/cloud-gardens/README.md), [specific/meshes](specific/meshes/README.md) | 2026-12-23 |
 | 7 | [van der Staaij et al., Believable Minecraft Settlements by Means of Decentralised Iterative Planning (2023)](https://arxiv.org/abs/2309.10871) | [examples/gdmc](examples/gdmc/README.md), [general/agents](general/agents.md), [specific/cities](specific/cities/README.md) | 2026-12-23 |
 | 7 | [van Muijden, GPU-Based Run-Time Procedural Placement in Horizon: Zero Dawn (GDC Vault, 2017)](https://www.gdcvault.com/play/1024120/GPU-Based-Run-Time-Procedural) | [examples/horizon-zero-dawn](examples/horizon-zero-dawn/README.md) | 2026-12-05 |
@@ -2694,7 +2696,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [METAGAME: A New Challenge for Games and Learning (Pell, TR-276 record page)](https://www.cl.cam.ac.uk/techreports/UCAM-CL-TR-276.html) | [examples/metagame](examples/metagame/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-06 |
 | 6 | [METAGAME: A New Challenge for Games and Learning (Pell, TR-276, PostScript)](https://www.cl.cam.ac.uk/techreports/UCAM-CL-TR-276.ps.gz) | [examples/metagame](examples/metagame/README.md) | 2026-12-06 |
 | 6 | [Michael Cook, Deep Space Exploration: Generating Design Challenges (Game Developer, 2016)](https://www.gamedeveloper.com/design/deep-space-exploration-generating-design-challenges) | [examples/gamika](examples/gamika/README.md) | 2026-12-08 |
-| 6 | [Michael Fogleman, Solving Rush Hour, the Puzzle (2018)](https://www.michaelfogleman.com/rush/) | [general/showcase](general/showcase.md), [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
+| 6 | [Michael Fogleman, Solving Rush Hour, the Puzzle (2018)](https://www.michaelfogleman.com/rush/) | [examples/rush-hour](examples/rush-hour/README.md), [general/search-based](general/search-based.md), [general/showcase](general/showcase.md), [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 6 | [Michels and Sikachev, Deferred Snow Deformation in Rise of the Tomb Raider (GPU Pro 7, 2016)](https://www.taylorfrancis.com/chapters/edit/10.1201/b21261-5/deferred-snow-deformation-rise-tomb-raider-anton-kai-michels-peter-sikachev) | [examples/rise-of-the-tomb-raider](examples/rise-of-the-tomb-raider/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-24 |
 | 6 | [Michels and Sikachev, Deferred Snow Deformation in Rise of the Tomb Raider (reprint in GPU Pro 360 Guide to Geometry Manipulation, 2018)](https://www.taylorfrancis.com/chapters/edit/10.1201/b22483-18/deferred-snow-deformation-rise-tomb-raider-anton-kai-michels-peter-sikachev) | [examples/rise-of-the-tomb-raider](examples/rise-of-the-tomb-raider/README.md) | 2026-12-24 |
 | 6 | [Michels et al., Labs R&D: Rendering Techniques in Rise of the Tomb Raider (SIGGRAPH 2015 Talks, PDF)](https://history.siggraph.org/wp-content/uploads/2022/10/2015-Talks-Michels_Labs-R_D-Rendering-Techniques-in-Rise-of-the-Tomb-Raider.pdf) | [examples/rise-of-the-tomb-raider](examples/rise-of-the-tomb-raider/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-22 |
@@ -3304,6 +3306,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Speice, Playing with fire: Tone mapping and color (2024)](https://speice.io/2024/11/playing-with-fire-log-density/) | [examples/electric-sheep](examples/electric-sheep/README.md) | 2026-12-26 |
 | 6 | [spelunky.fyi, Overlunky documentation (Spelunky 2 scripting API)](https://spelunky-fyi.github.io/overlunky/) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 6 | [Spranger, From Research to Deployment in One Year (Sony AI, 2023)](https://ai.sony/archive/from-research-to-deployment-in-one-year-gt-sophy-is-now-available-to-all-gt7-players) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
+| 6 | [Stamp et al., Rush Hour and Dijkstra's Algorithm (2001)](https://www.cs.sjsu.edu/~stamp/cv/papers/rh.pdf) | [examples/rush-hour](examples/rush-hour/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-26 |
 | 6 | [Stanley, Exploiting Regularity Without Development (AAAI Fall Symposium, 2006)](https://cdn.aaai.org/Symposia/Fall/2006/FS-06-03/FS06-03-008.pdf) | [examples/picbreeder](examples/picbreeder/README.md) | 2026-12-23 |
 | 6 | [Stant, Game Design Deep Dive: Creating a new language for Planet Coaster (Game Developer, 2017)](https://www.gamedeveloper.com/audio/game-design-deep-dive-creating-a-new-language-for-i-planet-coaster-i-) | [examples/planet-coaster](examples/planet-coaster/README.md) | 2026-12-23 |
 | 6 | [Starbounder, Biome](https://starbounder.org/Biome) | [examples/starbound](examples/starbound/README.md), [general/constraint-solving](general/constraint-solving.md), [specific/space](specific/space/README.md) | 2026-11-29 |
@@ -3707,7 +3710,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-8609 sources.
+8628 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -4413,6 +4416,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [DDA Docs: Mapgen](https://docs.cataclysmdda.org/JSON/MAPGEN.html) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 5 | [DDA Docs: Overmap Generation](https://docs.cataclysmdda.org/JSON/OVERMAP.html) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 5 | [DDRKirby(ISQ), ALTTPR Compendium, Dungeon Efficiency Analysis](https://alttpr.ddrkirby.com/dungeons/dungeon-efficiency-analysis/) | [examples/alttpr](examples/alttpr/README.md) | 2026-12-26 |
+| 5 | [De Batz de Trenquelleon et al., Procedural Generation of Rush Hour Levels (2022 or later)](https://www.lamsade.dauphine.fr/~cazenave/papers/RushHour.pdf) | [examples/rush-hour](examples/rush-hour/README.md) | 2026-12-26 |
 | 5 | [de Bondt, Solitaire Mahjongg solver (web page)](https://www.math.ru.nl/~debondt/mjsolver.html) | [examples/mahjong-solitaire](examples/mahjong-solitaire/README.md) | 2026-12-26 |
 | 5 | [de Jong, Antegods Code Update: Growing Procedural Plants (Game Developer blog, 4 April 2017)](https://www.gamedeveloper.com/design/antegods-code-update-growing-procedural-plants) | [examples/cloud-gardens](examples/cloud-gardens/README.md) | 2026-12-23 |
 | 5 | [Dead Island 2 devs detail its procedural violence modelling (PC Gamer)](https://www.pcgamer.com/dead-island-2-devs-detail-its-gruesome-procedural-violence-modelling-tech/) | [specific/items](specific/items/README.md) | 2026-12-22 |
@@ -4775,6 +4779,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [FMG, seed.ts (1.163.2)](https://github.com/Azgaar/Fantasy-Map-Generator/blob/3cd1a6b599a6b56d35299fe92d0fa68199b5f754/src/app/seed.ts) | [examples/azgaars-fantasy-map-generator](examples/azgaars-fantasy-map-generator/README.md) | 2026-12-23 |
 | 5 | [FMG, url-params.ts (1.163.2)](https://github.com/Azgaar/Fantasy-Map-Generator/blob/3cd1a6b599a6b56d35299fe92d0fa68199b5f754/src/services/url-params.ts) | [examples/procgen-arcana](examples/procgen-arcana/README.md) | 2026-12-23 |
 | 5 | [FMG, versioning.ts (1.163.2)](https://github.com/Azgaar/Fantasy-Map-Generator/blob/3cd1a6b599a6b56d35299fe92d0fa68199b5f754/src/services/versioning.ts) | [examples/azgaars-fantasy-map-generator](examples/azgaars-fantasy-map-generator/README.md) | 2026-12-23 |
+| 5 | [fogleman/rush, cpp/src/cluster.cpp (commit 3e3b839)](https://github.com/fogleman/rush/blob/3e3b8396891d1802b30cb3129ae31fdedb319480/cpp/src/cluster.cpp) | [examples/rush-hour](examples/rush-hour/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-26 |
+| 5 | [fogleman/rush, cpp/src/enumerator.cpp (commit 3e3b839)](https://github.com/fogleman/rush/blob/3e3b8396891d1802b30cb3129ae31fdedb319480/cpp/src/enumerator.cpp) | [examples/rush-hour](examples/rush-hour/README.md) | 2026-12-26 |
 | 5 | [ForgottenArbiter, Is Every Game of Slay the Spire Winnable? (2020)](https://forgottenarbiter.github.io/Is-Every-Seed-Winnable/) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 5 | [ForgottenArbiter, SeedSearch (Slay the Spire seed-search mod)](https://github.com/ForgottenArbiter/SeedSearch) | [examples/slay-the-spire](examples/slay-the-spire/README.md) | 2026-11-29 |
 | 5 | [Former BioWare lead Mark Darrah on Mass Effect Andromeda (GamesRadar+, 2026)](https://www.gamesradar.com/games/mass-effect/former-bioware-lead-says-mass-effect-andromeda-devs-chased-starfield-style-procedural-planet-generation-for-way-too-long/) | [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
@@ -5029,6 +5035,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Harlin, interview (Game Audio Network Guild, 2010)](https://www.audiogang.org/interview-with-lucasarts-jesse-harlin/) | [examples/monkey-island-2](examples/monkey-island-2/README.md) | 2026-12-22 |
 | 5 | [Harvey Randall, Baldur's Gate 3's spell tooltips have been lying to you for (potentially) months (PC Gamer, 2024)](https://www.pcgamer.com/games/baldurs-gate/baldur-s-gate-3-s-spell-tooltips-have-been-lying-to-you-for-potentially-months-though-if-you-ve-been-running-off-the-chance-to-hit-you-re-just-fine/) | [general/taxonomy](general/taxonomy.md) | 2026-12-22 |
 | 5 | [HATETRIS, hatetris-ai.ts](https://github.com/qntm/hatetris/blob/adb263650df1dfc07a6a756976d23f09ec587c2f/src/enemy-ais/hatetris-ai.ts) | [examples/tetris](examples/tetris/README.md) | 2026-12-23 |
+| 5 | [Hauptman, Elyasaf, Sipper and Karmon, GP-Rush (GECCO 2009, draft)](https://www.moshesipper.com/pubs/gp_rush.pdf) | [examples/rush-hour](examples/rush-hour/README.md) | 2026-12-26 |
 | 5 | [HaxeFlixel 5.8.0, FlxRandom.hx](https://raw.githubusercontent.com/HaxeFlixel/flixel/873d5a61a9a59742bbeda13dff3569f249161f61/flixel/math/FlxRandom.hx) | [examples/canabalt](examples/canabalt/README.md) | 2026-12-06 |
 | 5 | [Hayward, Crossy-overs: How Pac-Man, PSY, and more made their way into Crossy Road (Macworld, 28 January 2016)](https://www.macworld.com/article/227286/crossy-overs-how-pac-man-psy-and-more-made-their-way-into-crossy-road.html) | [examples/crossy-road](examples/crossy-road/README.md) | 2026-12-26 |
 | 5 | [Hearthstone, 31.6 Patch Notes (2025)](https://hearthstone.blizzard.com/en-us/news/24179332/31-6-patch-notes) | [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
@@ -5691,7 +5698,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Mewgenics Butch Jobs Beta 1.2.21759 (Steam, 20 December 2026)](https://steamcommunity.com/games/686060/announcements/detail/562550611789218919) | [examples/mewgenics](examples/mewgenics/README.md) | 2026-12-23 |
 | 5 | [mewo2, terrain: terrain.js (GitHub)](https://github.com/mewo2/terrain/blob/master/terrain.js) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
 | 5 | [Michael Cook, Generative Forensics: Procedural Generation and Information Games (arXiv, 2020)](https://arxiv.org/abs/2004.01768) | [examples/covert-action](examples/covert-action/README.md), [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-02 |
-| 5 | [Michael Fogleman, rush (GitHub)](https://github.com/fogleman/rush) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
+| 5 | [Michael Fogleman, rush (GitHub)](https://github.com/fogleman/rush) | [examples/rush-hour](examples/rush-hour/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 5 | [Michael Keller, FreeCell Frequently Asked Questions (Solitaire Laboratory)](http://solitairelaboratory.com/fcfaq.html) | [examples/freecell](examples/freecell/README.md), [general/randomness](general/randomness.md), [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 5 | [MicroCoG, savedata.sim (a City of Gangsters save file)](https://github.com/ianhorswill/MicroCoG/blob/716661ebaff88884a5ebbfa1c67533591958e080/MicroCoG/savedata.sim) | [examples/city-of-gangsters](examples/city-of-gangsters/README.md) | 2026-12-22 |
 | 5 | [Micropolis manual, Inside The Simulator (Bremer and others)](https://github.com/SimHacker/MicropolisCore/blob/86d991a286b8271a20643c421aceeec67db311aa/documentation/manual/inside.html) | [examples/simcity](examples/simcity/README.md) | 2026-12-23 |
@@ -6895,6 +6902,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Therrien, devlog, October 2016](https://candlesign.github.io/Rain-World-Devlog/Pages/086#1700) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 5 | [TheSixthAxis, How Spyder went from Sumo Digital game jam to Apple Arcade exclusive (6 April 2020)](https://www.thesixthaxis.com/2020/04/06/spyder-sumo-digital-game-jam-apple-arcade-exclusive-snakepass/) | [examples/spyder](examples/spyder/README.md), [specific/animation](specific/animation/README.md) | 2026-12-23 |
 | 5 | [TheVGLC/TheVGLC (GitHub)](https://github.com/TheVGLC/TheVGLC) | [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
+| 5 | [ThinkFun, ThinkFun Launches Universal Rush Hour App For iPad (press release, 2010)](https://www.prnewswire.com/news-releases/thinkfun-launches-universal-rush-hour-app-for-ipadtm-90347174.html) | [examples/rush-hour](examples/rush-hour/README.md) | 2026-12-26 |
 | 5 | [Thio, Sornting, readme (2019)](https://github.com/vibertthio/sornting/blob/75d7b919a5e660110bb3860ca42a57b7cb3e16ab/readme.md) | [examples/music-vae](examples/music-vae/README.md) | 2026-12-23 |
 | 5 | [This is what happens when you run evolution sim The Sapling for 7 days straight](https://www.youtube.com/watch?v=flmm-Y5KePo) | [examples/the-sapling](examples/the-sapling/README.md) | 2026-12-23 |
 | 5 | [Thomas Harris, AOE2 Random Map Scripting Part 1 – The Basics (2021)](https://twharris.dev/2021/04/11/aoe2-random-map-scripting-part-1-the-basics/) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
@@ -7002,6 +7010,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Treuille, Cooper and Popović, Crowd Flows (project page)](https://grail.cs.washington.edu/projects/crowd-flows/) | [examples/planet-coaster](examples/planet-coaster/README.md) | 2026-12-23 |
 | 5 | [trimesh 5.2.2 documentation, trimesh.base (Trimesh)](https://trimesh.org/trimesh.base.html) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
 | 5 | [trimesh 5.2.2 documentation, trimesh.collision](https://trimesh.org/trimesh.collision.html) | [specific/meshes](specific/meshes/README.md) | 2026-12-02 |
+| 5 | [Tromp and Cilibrasi, Limits of Rush Hour Logic Complexity (2005)](https://arxiv.org/abs/cs/0502068) | [examples/rush-hour](examples/rush-hour/README.md) | 2026-12-26 |
 | 5 | [ttencate, global_climate, README.md (GitHub)](https://github.com/ttencate/global_climate/blob/fb3d4d27e6c5449923395177dcf227ad45ba7608/README.md) | [examples/around-the-world](examples/around-the-world/README.md) | 2026-12-23 |
 | 5 | [Tulleken, Poisson Disk Sampling (Dev.Mag, 2008)](http://devmag.org.za/2009/05/03/poisson-disk-sampling/) | [general/sampling](general/sampling.md) | 2026-11-28 |
 | 5 | [Tyler Glaiel, Some experiments in pathfinding + AI (Game Developer blog, 2012)](https://www.gamedeveloper.com/programming/some-experiments-in-pathfinding-ai) | [specific/behaviour](specific/behaviour/README.md) | 2026-12-21 |
@@ -8062,6 +8071,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Context Free wiki, Parameters (2020)](https://github.com/MtnViewJohn/context-free/wiki/Parameters) | [examples/context-free](examples/context-free/README.md) | 2026-12-23 |
 | 4 | [Context Free, cfdg.1 (manual page)](https://github.com/MtnViewJohn/context-free/blob/82ffed9493f585109fa0595c3ffc35d33367b708/cfdg.1) | [examples/context-free](examples/context-free/README.md) | 2026-12-23 |
 | 4 | [Context Free, mtree.cfdg (example grammar)](https://github.com/MtnViewJohn/context-free/blob/82ffed9493f585109fa0595c3ffc35d33367b708/input/mtree.cfdg) | [examples/context-free](examples/context-free/README.md) | 2026-12-23 |
+| 4 | [Contra Costa Times, The puzzle maker (2003, at Jewish World Review)](http://www.jewishworldreview.com/0903/puzzle_maker.asp) | [examples/rush-hour](examples/rush-hour/README.md) | 2026-12-26 |
 | 4 | [Cook and Becker, Vib Ribbon statuette](https://www.cookandbecker.com/en/artwork/52/vib-ribbon-masaya-matsuura.html) | [examples/vib-ribbon](examples/vib-ribbon/README.md) | 2026-12-26 |
 | 4 | [Cook, A Rogue Dream, GoogleAutocomplete.java (2013)](https://github.com/cutgarnetgames/roguedream/blob/4fccb0ca371e1d1a7fab90b00ff9fe83046fac1e/RogueDream/src/net/cutgar/ard/coldread/GoogleAutocomplete.java) | [examples/a-rogue-dream](examples/a-rogue-dream/README.md) | 2026-12-23 |
 | 4 | [Cook, A Rogue Dream, LevelGenerator.java (2013)](https://github.com/cutgarnetgames/roguedream/blob/4fccb0ca371e1d1a7fab90b00ff9fe83046fac1e/RogueDream/src/net/cutgar/ard/generator/LevelGenerator.java) | [examples/a-rogue-dream](examples/a-rogue-dream/README.md) | 2026-12-23 |
@@ -8539,6 +8549,13 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [FMG, Wiki, Chronicle (1.163.2)](https://github.com/Azgaar/Fantasy-Map-Generator/blob/3cd1a6b599a6b56d35299fe92d0fa68199b5f754/docs/wiki/Chronicle.md) | [examples/azgaars-fantasy-map-generator](examples/azgaars-fantasy-map-generator/README.md) | 2026-12-23 |
 | 4 | [FMG, Wiki, Economy (1.163.2)](https://github.com/Azgaar/Fantasy-Map-Generator/blob/3cd1a6b599a6b56d35299fe92d0fa68199b5f754/docs/wiki/Economy.md) | [examples/azgaars-fantasy-map-generator](examples/azgaars-fantasy-map-generator/README.md) | 2026-12-23 |
 | 4 | [FMG, Wiki, Q&A (1.163.2)](https://github.com/Azgaar/Fantasy-Map-Generator/blob/3cd1a6b599a6b56d35299fe92d0fa68199b5f754/docs/wiki/Q&A.md) | [examples/azgaars-fantasy-map-generator](examples/azgaars-fantasy-map-generator/README.md) | 2026-12-23 |
+| 4 | [Fogleman, Projects](https://www.michaelfogleman.com/) | [examples/rush-hour](examples/rush-hour/README.md) | 2026-12-26 |
+| 4 | [fogleman/rush, cmd/forty/main.go (commit 3e3b839)](https://github.com/fogleman/rush/blob/3e3b8396891d1802b30cb3129ae31fdedb319480/cmd/forty/main.go) | [examples/rush-hour](examples/rush-hour/README.md) | 2026-12-26 |
+| 4 | [fogleman/rush, generator.go (commit 3e3b839)](https://github.com/fogleman/rush/blob/3e3b8396891d1802b30cb3129ae31fdedb319480/generator.go) | [examples/rush-hour](examples/rush-hour/README.md) | 2026-12-26 |
+| 4 | [fogleman/rush, generator.go (commit b041271, 23 June 2018)](https://github.com/fogleman/rush/blob/b041271a4f6b9c7e85ace34f4794c2641d20bf3d/generator.go) | [examples/rush-hour](examples/rush-hour/README.md), [general/search-based](general/search-based.md) | 2026-12-26 |
+| 4 | [fogleman/rush, generator.go (commit decd577, 23 June 2018)](https://github.com/fogleman/rush/blob/decd57769e87f09ab7c7ee8dab4aa15461ef3372/generator.go) | [examples/rush-hour](examples/rush-hour/README.md), [general/search-based](general/search-based.md) | 2026-12-26 |
+| 4 | [fogleman/rush, generator.go (commit e623ad3, 24 June 2018)](https://github.com/fogleman/rush/blob/e623ad31ac42d93918fa3c5dafb091278bee6e8f/generator.go) | [examples/rush-hour](examples/rush-hour/README.md) | 2026-12-26 |
+| 4 | [fogleman/rush, model.go (commit 3e3b839)](https://github.com/fogleman/rush/blob/3e3b8396891d1802b30cb3129ae31fdedb319480/model.go) | [examples/rush-hour](examples/rush-hour/README.md) | 2026-12-26 |
 | 4 | [Forgotten Empires, .xs scripting in Age of Empires II: Definitive Edition](https://www.forgottenempires.net/age-of-empires-ii-definitive-edition/xs-scripting-in-age-of-empires-ii-definitive-edition) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 4 | [Four Quarters, Loop Hero Hotfixes 009-012 (Steam, 12 March 2021)](https://steamcommunity.com/games/1282730/announcements/detail/3013443727731618023) | [examples/loop-hero](examples/loop-hero/README.md) | 2026-12-23 |
 | 4 | [Four Quarters, Loop Hero Serves Up New Tiles & Enemies in v1.1 Update (Steam, 15 June 2021)](https://steamcommunity.com/games/1282730/announcements/detail/2979675609111741493) | [examples/loop-hero](examples/loop-hero/README.md) | 2026-12-23 |
@@ -11111,6 +11128,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Abernethy, A Retro Review of Covert Action (GrogHeads, 2014)](https://grogheads.com/review/4294) | [examples/covert-action](examples/covert-action/README.md) | 2026-12-24 |
 | 3 | [Age of Empires Forum, Guides and Ressources for RMS (2024)](https://forums.ageofempires.com/t/guides-and-ressources-for-rms/261354) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 3 | [Age of Kings Heaven, Random Map Scripting Guide (RMSG) listing](https://aok.heavengames.com/blacksmith/showfile.php?fileid=11773) | [examples/0-ad](examples/0-ad/README.md), [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
+| 3 | [Alessi, Fun Thoughts On The Future (interview with Bill Ritchie, 2011)](https://www.gamedeveloper.com/business/fun-thoughts-on-the-future) | [examples/rush-hour](examples/rush-hour/README.md) | 2026-12-26 |
 | 3 | [Alien AI overrated (Steam forum, 2015)](https://steamcommunity.com/app/214490/discussions/0/528398719808604112/) | [examples/alien-isolation](examples/alien-isolation/README.md) | 2026-12-23 |
 | 3 | [All Things How, Transport Fever 3: How to unlock the Megalomaniac and Gigantomaniac maps (2026)](https://allthings.how/transport-fever-3-how-to-unlock-the-megalomaniac-and-gigantomaniac-maps/) | [examples/transport-fever](examples/transport-fever/README.md) | 2026-12-26 |
 | 3 | [Alto's Odyssey, players' reviews (App Store Australia, 2018 to 2024)](https://apps.apple.com/au/app/altos-odyssey/id1182456409?see-all=reviews&platform=watch) | [examples/altos-odyssey](examples/altos-odyssey/README.md), [specific/quests](specific/quests/README.md) | 2026-12-24 |
@@ -11386,6 +11404,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Fisher, Blue Prince's RNG Is Keeping Players From Enjoying The Game (Screen Rant, 15 April 2025)](https://screenrant.com/blue-prince-rng-reactions/) | [examples/blue-prince](examples/blue-prince/README.md) | 2026-12-23 |
 | 3 | [Flatt, Review: Super Meat Boy Forever Lives On Switch (But Why Tho?, 2020)](https://butwhytho.net/2020/12/review-super-meat-boy-forever-lives-on-switch/) | [examples/super-meat-boy-forever](examples/super-meat-boy-forever/README.md) | 2026-12-23 |
 | 3 | [Flynn, Fallen London Player Survey Results 2024/25 (Failbetter Games, 2025)](https://www.failbettergames.com/news/fallen-london-player-survey-results-2024-25) | [examples/fallen-london](examples/fallen-london/README.md) | 2026-12-24 |
+| 3 | [fogleman/rush, cpp/src/config.h (commit 3e3b839)](https://github.com/fogleman/rush/blob/3e3b8396891d1802b30cb3129ae31fdedb319480/cpp/src/config.h) | [examples/rush-hour](examples/rush-hour/README.md) | 2026-12-26 |
 | 3 | [Fortune, The New York Times is making some changes to Wordle (2022)](https://fortune.com/2022/11/08/wordle-rule-changes-2022-more-challenging/) | [examples/wordle](examples/wordle/README.md) | 2026-12-23 |
 | 3 | [Four Quarters on the GDC Twitch channel, announcement of the video (Game Developer, 24 March 2021)](https://www.gamedeveloper.com/design/video-great-design-lessons-and-bugs-from-the-making-of-i-loop-hero-i-) | [examples/loop-hero](examples/loop-hero/README.md) | 2026-12-23 |
 | 3 | [Four Quarters, Loop Hero day 1 & 2 patchnotes (Steam, 6 March 2021)](https://steamcommunity.com/games/1282730/announcements/detail/3012317192175453255) | [examples/loop-hero](examples/loop-hero/README.md) | 2026-12-23 |
@@ -11503,6 +11522,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [GraphDungeonGenerator, LICENSE.md](https://github.com/amidos2006/GraphDungeonGenerator/blob/3d55c329d2cf31b7c5941f7e3e66f2b873cc8f24/LICENSE.md) | [examples/obstacle-tower](examples/obstacle-tower/README.md) | 2026-12-23 |
 | 3 | [Gravatar, Identicons, MonsterID's, and Wavatars! Oh my!](https://blog.gravatar.com/2008/04/22/identicons-monsterids-and-wavatars-oh-my/) | [examples/identicons](examples/identicons/README.md) | 2026-12-23 |
 | 3 | [Gruber, Good Sudoku by Zach Gage (Daring Fireball, 2020)](https://daringfireball.net/2020/07/good_sudoku_by_zach_gage) | [examples/knotwords](examples/knotwords/README.md) | 2026-12-23 |
+| 3 | [gtarawneh/rushhour, README.md (commit 6118569, 2013)](https://github.com/gtarawneh/rushhour/blob/611856914ee37cddd0c9117f1f37a3ed1fd1a13a/README.md) | [examples/rush-hour](examples/rush-hour/README.md) | 2026-12-26 |
 | 3 | [Gunfire Games, Major quality of life improvements update - 10.26.23 (Steam, 26 October 2023)](https://steamcommunity.com/games/1282100/announcements/detail/3740861944749463130) | [examples/remnant-ii](examples/remnant-ii/README.md) | 2026-12-23 |
 | 3 | [Gunfire Games, Remnant 2 Patch Notes: 08.10.23 (Steam, 10 August 2023)](https://steamcommunity.com/games/1282100/announcements/detail/5302478229888929466) | [examples/remnant-ii](examples/remnant-ii/README.md) | 2026-12-23 |
 | 3 | [Gunfire Games, Remnant II Hotfix Notes: 453,438 (Steam, 12 November 2024)](https://steamcommunity.com/games/1282100/announcements/detail/4479486532875453030) | [examples/remnant-ii](examples/remnant-ii/README.md) | 2026-12-23 |
@@ -11891,6 +11911,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [San Filippo (Aaron), Race The Sun Kongregate build is out! (Flippfly, 17 September 2012)](https://flippfly.com/race-the-sun-kongregate-build-is-out/) | [examples/race-the-sun](examples/race-the-sun/README.md) | 2026-12-24 |
 | 3 | [San Filippo (Aaron), Race The Sun Workshop Contest Finalists (Flippfly, 27 March 2014)](https://flippfly.com/race-the-sun-workshop-contest-finalists/) | [examples/race-the-sun](examples/race-the-sun/README.md) | 2026-12-24 |
 | 3 | [San Filippo (Forest), Race The Sun 1.44 Is Out! (Flippfly, 4 February 2015)](https://flippfly.com/race-the-sun-1-44-is-out/) | [examples/race-the-sun](examples/race-the-sun/README.md) | 2026-12-24 |
+| 3 | [San José State University, Rush Hour and Dijkstra's Algorithm (record)](https://scholarworks.sjsu.edu/computer_sci_pub/3/) | [examples/rush-hour](examples/rush-hour/README.md) | 2026-12-26 |
 | 3 | [Sanderson, Oh, wait, actually the best Wordle opener is not crane (3Blue1Brown, 2022, video)](https://www.3blue1brown.com/lessons/wordle-2/) | [examples/wordle](examples/wordle/README.md) | 2026-12-23 |
 | 3 | [Sapling Tree Gen 0.3.5, willow.py (preset)](https://github.com/blender/blender-addons/blob/b42d68627734cb18af0e6f41537063984313a284/add_curve_sapling/presets/willow.py) | [examples/sapling-tree-gen](examples/sapling-tree-gen/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
 | 3 | [Scent of a Gamer, Doomdark's Revenge (2014)](https://scentofagamer.wordpress.com/2014/03/08/cgrddr/) | [examples/lords-of-midnight](examples/lords-of-midnight/README.md) | 2026-12-24 |
@@ -11902,6 +11923,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Schlesinger and Gage, Knotwords 1.0.5 (Steam, May 2022)](https://steamcommunity.com/games/1963900/announcements/detail/3203758876951198011) | [examples/knotwords](examples/knotwords/README.md) | 2026-12-23 |
 | 3 | [Schlesinger, Games (portfolio)](https://www.jackschlesinger.com/games) | [examples/knotwords](examples/knotwords/README.md) | 2026-12-23 |
 | 3 | [Schreier, The Swindle Promises High-Flying Steampunk Thievery (WIRED, July 2011)](https://www.wired.com/2011/07/the-swindle-indie/) | [examples/the-swindle](examples/the-swindle/README.md) | 2026-12-23 |
+| 3 | [ScienceWiz, Authors](https://sciencewiz.com/authors/) | [examples/rush-hour](examples/rush-hour/README.md) | 2026-12-26 |
 | 3 | [Screeps blog, Indiegogo update 2015-01-21](https://blog.screeps.com/2015/05/Indiegogo-update-2015-01-21/) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
 | 3 | [Screeps blog, Indiegogo update 2015-03-01](https://blog.screeps.com/2015/05/Indiegogo-update-2015-03-01/) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
 | 3 | [Screeps blog, Indiegogo update 2015-03-24](https://blog.screeps.com/2015/05/Indiegogo-update-2015-03-24/) | [examples/screeps](examples/screeps/README.md) | 2026-12-02 |
