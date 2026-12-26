@@ -25,7 +25,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - A tree from sixty bits, to cross and to breed (The Powder Toy)
 - Four ways to hide the same key (A Link to the Past Randomizer, `QUEST-25`)
 - A teacher who changed the odds (MiniHack)
-- Mend the map, not the tile (X-Plane, `TAX-87`)
 - The first rule that fits: cliffs and warmth against a wrong map (X-Plane)
 - A wall of any length from nine panels (X-Plane)
 - Who lives next door? Places ranked by their distance to a few centres (The Seven Cities of Gold, `CITY-25`)

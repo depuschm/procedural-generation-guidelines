@@ -112,6 +112,14 @@ The third column is the interesting one. A fault in the art or in the simulator 
 
 Mixing in a second source of water was tried. It "made the DSFs worse as often as it made them better", since lines from two maps don't meet (DSF is the name of the file format). A lake from one map can drown a road from another ([Supnik, December 2011](https://developer.x-plane.com/2011/12/where-is-my-water-the-roadmap-for-osm-and-vectors/)).
 
+The demo prints a picture book of a valley anew every spring, from the villagers' map. Four faults arise in the map, a rule, a stamp and the press. If only the pictures are mended, eight of nine wrong places are back a year later. A pond may be missing because nobody drew it or because a rule drops it, just as lakes and Botany Bay were missing here for two different reasons, and only a look at the steps in between tells which.
+
+<div class="demo" data-demo="mend-the-map-not-the-picture" data-step="3" data-steps="1-6" markdown>
+
+[Interactive demo: Mend the map, not the picture, steps 1 to 6](../../demos/mend-the-map-not-the-picture.html#step=3&steps=1-6)
+
+</div>
+
 ### Baked, or mixed during the flight?
 
 Supnik compares a tile with a cake: once it is baked, one can't take out the flour ([Supnik, May 2007](https://developer.x-plane.com/2007/05/you-cant-unbake-a-cake/)). Flight Simulator X mixed its sources while one flew. There, an add-on could bring better roads and the houses could still keep clear of them, although this didn't always work. In X-Plane the houses had already been fitted to the old roads ([Supnik, October 2008](https://developer.x-plane.com/2008/10/precomputed-scenery-the-good-and-the-bad/), [Supnik, January 2008](https://developer.x-plane.com/2008/01/algo-gen/)).
