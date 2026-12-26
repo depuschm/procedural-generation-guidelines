@@ -643,9 +643,29 @@ def is_site_file(path):
     return path.parts[:1] == ("demos",) and path.suffix == ".html"
 
 
+def subheadings_by_score(text, longest=1000):
+    """Give each score a subheading and a table of its own in the long tables of SOURCES.md.
+
+    The search index holds at most 131,072 positions for one section, and the list of further reading outgrew that.
+    """
+    def by_score(match):
+        head, rows = match.group(1), match.group(2).splitlines()
+        if len(rows) <= longest:
+            return match.group(0)
+        scores = {}
+        for row in rows:
+            scores.setdefault(row.split("|")[1].strip(), []).append(row)
+        return "\n\n".join(f"### Score {score}\n\n{len(group)} sources.\n\n{head}" + "\n".join(group)
+                           for score, group in scores.items()) + "\n"
+
+    return re.sub(r"^(\| Score \|.*\n\| --- .*\n)((?:\| .*\n?)+)", by_score, text, flags=re.M)
+
+
 def write_assets(site):
     """Add the files that the site needs besides the pages."""
     assets = site.STAGE / "assets"
+    sources = site.STAGE / "SOURCES.md"
+    sources.write_text(subheadings_by_score(sources.read_text(encoding="utf-8")), encoding="utf-8")
     (assets / "demos.css").write_text(DEMOS_CSS + FAMILY_TREE_CSS, encoding="utf-8")
     (assets / "demos.js").write_text(DEMOS_JS, encoding="utf-8")
     (assets / "family-tree.js").write_text(FAMILY_TREE_JS, encoding="utf-8")
