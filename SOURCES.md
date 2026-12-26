@@ -48,7 +48,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3513 sources.
+3538 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -795,6 +795,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Lagarde and Harduin, The Art and Rendering of Remember Me (GDC Europe 2013, slides with notes)](https://seblagarde.wordpress.com/wp-content/uploads/2013/08/gdce13_lagarde_harduin_light.pdf) | [examples/remember-me](examples/remember-me/README.md), [general/sampling](general/sampling.md), [general/simulation](general/simulation.md), [specific/textures](specific/textures/README.md) | 2026-12-22 |
 | 7 | [Lagarde et al., Water drop 2a: Dynamic rain and its effects (2012)](https://seblagarde.wordpress.com/2012/12/27/water-drop-2a-dynamic-rain-and-its-effects/) | [examples/remember-me](examples/remember-me/README.md), [general/noise](general/noise.md), [general/sampling](general/sampling.md), [specific/textures](specific/textures/README.md) | 2026-12-22 |
 | 7 | [Lagarde, Water drop 2b: Dynamic rain and its effects (2013)](https://seblagarde.wordpress.com/2013/01/03/water-drop-2b-dynamic-rain-and-its-effects/) | [examples/remember-me](examples/remember-me/README.md), [general/simulation](general/simulation.md), [specific/textures](specific/textures/README.md) | 2026-12-22 |
+| 7 | [Laminar Research, DSF Usage In X-Plane (updated 2024)](https://developer.x-plane.com/article/dsf-usage-in-x-plane/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 7 | [Laminar Research, xptools README (commit 1f417cc, source code)](https://github.com/X-Plane/xptools/blob/1f417ccc97f694e0c3c6321bee505ef45f8c35a7/README.md) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
 | 7 | [Lane and Prusinkiewicz, Generating Spatial Distributions for Multilevel Models of Plant Communities (Graphics Interface 2002)](https://algorithmicbotany.org/papers/eco.gi2002.pdf) | [examples/horizon-zero-dawn](examples/horizon-zero-dawn/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-29 |
 | 7 | [Latitude, How caching and Optimized Context works (2026)](https://latitude.io/news/optimized-context-and-caching) | [examples/ai-dungeon](examples/ai-dungeon/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-22 |
 | 7 | [Latitude, What goes into the Context sent to the AI? (AI Dungeon help)](https://help.voyage.io/faq/what-goes-into-the-context-sent-to-the-ai) | [examples/ai-dungeon](examples/ai-dungeon/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-04 |
@@ -1162,6 +1164,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Sunshine-Hill, Alibi Generation: Fooling All the Players All the Time (Game AI Pro, chapter 37, 2013)](https://www.gameaipro.com/GameAIPro/GameAIPro_Chapter37_Alibi_Generation_Fooling_All_the_Players_All_the_Time.pdf) | [general/simulation](general/simulation.md) | 2026-12-22 |
 | 7 | [Supergiant Games, Hades: Latest Updates (patch notes, 2020 to 2021)](https://www.supergiantgames.com/blog/hades-updates/) | [examples/hades](examples/hades/README.md), [specific/quests](specific/quests/README.md) | 2026-12-25 |
 | 7 | [Supergiant Games, Hades: The Welcome to Hell Update patch notes (2019)](https://www.supergiantgames.com/blog/hades-welcome-to-hell-update-patch-notes/) | [examples/hades](examples/hades/README.md) | 2026-12-25 |
+| 7 | [Supnik, No Raster Land Use Data (X-Plane Developer, 2009)](https://developer.x-plane.com/2009/12/no-raster-land-use-data/) | [examples/x-plane](examples/x-plane/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-26 |
+| 7 | [Supnik, Plausible, Realistic, Procedural and Algorithmic (X-Plane Developer, 2011)](https://developer.x-plane.com/2011/01/plausible-realistic-procedural-and-algorithmic/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 7 | [Supnik, Precomputed Scenery: the Good and the Bad (X-Plane Developer, 2008)](https://developer.x-plane.com/2008/10/precomputed-scenery-the-good-and-the-bad/) | [examples/x-plane](examples/x-plane/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-26 |
+| 7 | [Supnik, When Are We Going To Get High? The Plan For Cities (X-Plane Developer, 2012)](https://developer.x-plane.com/2012/03/when-are-we-going-to-get-high-the-plan-for-cities/) | [examples/x-plane](examples/x-plane/README.md), [specific/cities](specific/cities/README.md) | 2026-12-26 |
 | 7 | [Sébastien Bénard, The Level Design of Dead Cells (deepnight.net, 2020 repost with comments)](https://deepnight.net/tutorial/the-level-design-of-dead-cells-a-hybrid-approach/) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-12-25 |
 | 7 | [Taisei Project, crystal_rain.c (source code, commit 820dee1)](https://github.com/taisei-project/taisei/blob/820dee1025fa8324af21b088b58e74bc760b0822/src/stages/stage1/spells/crystal_rain.c) | [examples/taisei-project](examples/taisei-project/README.md), [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-12-23 |
 | 7 | [Taisei Project, moonlight_rocket.c (source code, commit 820dee1)](https://github.com/taisei-project/taisei/blob/820dee1025fa8324af21b088b58e74bc760b0822/src/stages/stage3/spells/moonlight_rocket.c) | [examples/taisei-project](examples/taisei-project/README.md) | 2026-12-23 |
@@ -2421,6 +2427,15 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Lague, Hydraulic-Erosion (GitHub)](https://github.com/SebLague/Hydraulic-Erosion) | [general/simulation](general/simulation.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
 | 6 | [Lai et al., Virtual Creature Morphology - A Review (Computer Graphics Forum, 2021)](https://research.gold.ac.uk/id/eprint/30008/1/review_virtualcreatures_cameraready.pdf) | [examples/evolved-virtual-creatures](examples/evolved-virtual-creatures/README.md) | 2026-12-23 |
 | 6 | [Laird and Duchi, Creating Human-like Synthetic Characters with Multiple Skill Levels (AAAI Spring Symposium, 2001)](https://www.qrg.northwestern.edu/Resources/aigames.org/2001/Laird.pdf) | [specific/behaviour](specific/behaviour/README.md) | 2026-12-22 |
+| 6 | [Laminar Research, Autogen Block (.agb) File Format Specification (updated 2015)](https://developer.x-plane.com/article/autogen-block-agb-file-format-specification/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 6 | [Laminar Research, Autogen String (.ags) File Format Specification (updated 2015)](https://developer.x-plane.com/article/autogen-string-ags-file-format-specification/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 6 | [Laminar Research, BlockFill.cpp (xptools, commit 1f417cc)](https://github.com/X-Plane/xptools/blob/1f417ccc97f694e0c3c6321bee505ef45f8c35a7/src/XESCore/BlockFill.cpp) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 6 | [Laminar Research, DEMTables.cpp (xptools, commit 1f417cc)](https://github.com/X-Plane/xptools/blob/1f417ccc97f694e0c3c6321bee505ef45f8c35a7/src/XESCore/DEMTables.cpp) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 6 | [Laminar Research, Facade Overview (updated 2015)](https://developer.x-plane.com/article/facade-overview/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 6 | [Laminar Research, Forest (.for) File Format Specification (updated 2022)](https://developer.x-plane.com/article/forest-for-file-format-specification/) | [examples/x-plane](examples/x-plane/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-12-26 |
+| 6 | [Laminar Research, Library (library.txt) File Format Specification (updated 2023)](https://developer.x-plane.com/article/library-library-txt-file-format-specification/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 6 | [Laminar Research, MeshAlgs.cpp (xptools, commit 1f417cc)](https://github.com/X-Plane/xptools/blob/1f417ccc97f694e0c3c6321bee505ef45f8c35a7/src/XESCore/MeshAlgs.cpp) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 6 | [Laminar Research, Zoning.cpp (xptools, commit 1f417cc)](https://github.com/X-Plane/xptools/blob/1f417ccc97f694e0c3c6321bee505ef45f8c35a7/src/XESCore/Zoning.cpp) | [examples/x-plane](examples/x-plane/README.md), [specific/cities](specific/cities/README.md) | 2026-12-26 |
 | 6 | [Lamperski and Tahouri, Real-time Procedural Percussion Scoring in Tomb Raider's Stealth Combat (GDC 2016, GDC Vault)](https://www.gdcvault.com/play/1023215/Real-time-Procedural-Percussion-Scoring) | [examples/rise-of-the-tomb-raider](examples/rise-of-the-tomb-raider/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-22 |
 | 6 | [Land, interview of summer 1998 (Mojo round-up)](https://mixnmojo.com/features/interviews/Michael-Land-Interview-Round-up/2) | [examples/monkey-island-2](examples/monkey-island-2/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-22 |
 | 6 | [Landscape Patch System (Unreal Engine documentation)](https://dev.epicgames.com/documentation/en-us/unreal-engine/landscape-patch-system) | [specific/terrain](specific/terrain/README.md) | 2026-12-24 |
@@ -3244,6 +3259,16 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Supergiant Games, Hades: The Long Winter Update patch notes (2020)](https://www.supergiantgames.com/blog/hades-long-winter-update-patch-notes/) | [examples/hades](examples/hades/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-02 |
 | 6 | [Supergiant Games, Hades: The Nighty Night Update patch notes (2020)](https://www.supergiantgames.com/blog/hades-the-nighty-night-update-patch-notes/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 6 | [Supergiant Games, Hades: The Superstar Update patch notes (2019)](https://www.supergiantgames.com/blog/hades-superstar-update-patch-notes/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 6 | [Supnik, Accuracy, Plausibility, and OSM (X-Plane Developer, 2009)](https://developer.x-plane.com/2009/07/accuracy-plausibility-and-osm/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 6 | [Supnik, Algo-Gen (X-Plane Developer, 2008)](https://developer.x-plane.com/2008/01/algo-gen/) | [examples/x-plane](examples/x-plane/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-26 |
+| 6 | [Supnik, Autogen Is Here, More Coming (X-Plane Developer, 2012)](https://developer.x-plane.com/2012/11/autogen-is-here-more-coming/) | [examples/x-plane](examples/x-plane/README.md), [specific/cities](specific/cities/README.md) | 2026-12-26 |
+| 6 | [Supnik, Bezier Curved Roads From OSM (X-Plane Developer, 2011)](https://developer.x-plane.com/2011/08/bezier-curved-roads-from-osm/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 6 | [Supnik, DSF Recuts: Some Basics (X-Plane Developer, 7 April 2013)](https://developer.x-plane.com/2013/04/dsf-recuts-some-basics/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 6 | [Supnik, OpenStreetMap and X-Plane 10 (X-Plane Developer, 2011)](https://developer.x-plane.com/2011/04/openstreetmap-and-x-plane-10/) | [examples/x-plane](examples/x-plane/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-26 |
+| 6 | [Supnik, Orthophotos Are Not Going Away (X-Plane Developer, 2010)](https://developer.x-plane.com/2010/10/orthophotos-are-not-going-away/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 6 | [Supnik, The Turtle Needs a New Shell (X-Plane Developer, 2024)](https://developer.x-plane.com/2024/02/the-turtle-needs-a-new-shell/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 6 | [Supnik, Where Is My Water: The Roadmap for OSM and Vectors (X-Plane Developer, 2011)](https://developer.x-plane.com/2011/12/where-is-my-water-the-roadmap-for-osm-and-vectors/) | [examples/x-plane](examples/x-plane/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-26 |
+| 6 | [Supnik, You Can't Unbake a Cake (X-Plane Developer, 2007)](https://developer.x-plane.com/2007/05/you-cant-unbake-a-cake/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
 | 6 | [Supreme Commander 2 Patch 1.26 Pt.1 (Steam announcement)](https://steamcommunity.com/games/SupremeCommander2/announcements/detail/1855754171105578824) | [examples/supreme-commander-2](examples/supreme-commander-2/README.md) | 2026-12-07 |
 | 6 | [Supreme Commander 2 Update Released, 31 August 2010 (Steam, 1.2)](https://store.steampowered.com/oldnews/4276) | [examples/supreme-commander-2](examples/supreme-commander-2/README.md), [general/machine-learning](general/machine-learning.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-06 |
 | 6 | [Suspicious Developments, The Space Birthday Update: New Hazards (Steam, 2018)](https://steamcommunity.com/games/268130/announcements/detail/1708443926954410768) | [examples/heat-signature](examples/heat-signature/README.md), [specific/quests](specific/quests/README.md) | 2026-12-23 |
@@ -3568,7 +3593,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-8023 sources.
+8066 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -5018,6 +5043,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [jsfxr, sfxr.js source](https://github.com/chr15m/jsfxr/blob/master/sfxr.js) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [JTippetts, accidental-noise-library (GitHub)](https://github.com/JTippetts/accidental-noise-library) | [general/noise](general/noise.md) | 2026-11-28 |
 | 5 | [Judin, Avatars, identicons, and hash visualization](https://barro.github.io/2018/02/avatars-identicons-and-hash-visualization/) | [examples/identicons](examples/identicons/README.md) | 2026-12-23 |
+| 5 | [Just, Next Generation Trees and OpenGL (X-Plane Developer, 2021)](https://developer.x-plane.com/2021/08/next-generation-trees-and-opengl/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
 | 5 | [Jwlar, Interview w/ TES II: Daggerfall Lead Designer Ted Peterson (2024, video)](https://www.youtube.com/watch?v=bkI2goN7xEA) | [examples/daggerfall](examples/daggerfall/README.md), [specific/behaviour](specific/behaviour/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-24 |
 | 5 | [Kadlac and Rueter, Hey, Good Game: How to Design Obsessive Games by Breaking the Rules (2024)](https://share.transistor.fm/s/5097e11d) | [examples/knotwords](examples/knotwords/README.md), [examples/really-bad-chess](examples/really-bad-chess/README.md) | 2026-12-23 |
 | 5 | [Kalesti, Byron Bullock (Behind the Cinematic, undated)](https://www.behindthecinematic.com/people/byron-bullock/) | [examples/alien-isolation](examples/alien-isolation/README.md) | 2026-12-23 |
@@ -5119,6 +5145,14 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Laddo D, Temple Zone Bug (Steam forum, 2017)](https://steamcommunity.com/app/319250/discussions/0/154644705028422687/) | [examples/magicmaker](examples/magicmaker/README.md) | 2026-12-22 |
 | 5 | [Lague, Hydraulic-Erosion: Erosion.cs (GitHub)](https://github.com/SebLague/Hydraulic-Erosion/blob/master/Assets/Scripts/Erosion.cs) | [general/simulation](general/simulation.md) | 2026-11-28 |
 | 5 | [Lambie, Julian Gollop interview: Phoenix Point, X-COM, Rebelstar and more (Wireframe, on Film Stories, 2018)](https://filmstories.co.uk/gaming/julian-gollop-interview-phoenix-point-x-com-rebelstar-and-more/) | [examples/phoenix-point](examples/phoenix-point/README.md) | 2026-12-24 |
+| 5 | [Laminar Research, GreedyMesh.cpp (xptools, commit 1f417cc)](https://github.com/X-Plane/xptools/blob/1f417ccc97f694e0c3c6321bee505ef45f8c35a7/src/XESCore/GreedyMesh.cpp) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 5 | [Laminar Research, master_terrain.txt (xptools, commit 1f417cc)](https://github.com/X-Plane/xptools/blob/1f417ccc97f694e0c3c6321bee505ef45f8c35a7/src/MeshTool/config/master_terrain.txt) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 5 | [Laminar Research, Scenery System for MSFS Developers (updated 2015)](https://developer.x-plane.com/article/scenery-system-for-msfs-developers/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 5 | [Laminar Research, TensorRoads.cpp (xptools, commit 1f417cc)](https://github.com/X-Plane/xptools/blob/1f417ccc97f694e0c3c6321bee505ef45f8c35a7/src/XESCore/TensorRoads.cpp) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 5 | [Laminar Research, Vector Network (.net) File Format Specification (updated 2024)](https://developer.x-plane.com/article/vector-network-net-file-format-specification/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 5 | [Laminar Research, X-Plane 10 Autogen Scenery File Format (updated 2019)](https://developer.x-plane.com/article/x-plane-10-autogen-scenery-file-format/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 5 | [Laminar Research, X-Plane 12.00 Release Notes](https://www.x-plane.com/kb/x-plane-12-00-release-notes/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 5 | [Laminar Research, XESCore/README.txt (xptools, commit 1f417cc)](https://github.com/X-Plane/xptools/blob/1f417ccc97f694e0c3c6321bee505ef45f8c35a7/src/XESCore/README.txt) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
 | 5 | [Lamotte, Creating Large Open Levels with Vegetation (80 Level, 2018)](https://80.lv/articles/creating-large-open-levels-with-vegetation) | [examples/speedtree](examples/speedtree/README.md) | 2026-12-23 |
 | 5 | [Lamotte, Tips on Vegetation Creation For Games (80 Level, 2017)](https://80.lv/articles/tips-on-vegetation-creation-for-games) | [examples/speedtree](examples/speedtree/README.md) | 2026-12-23 |
 | 5 | [Land, interview of January 1998 (Mojo round-up)](https://mixnmojo.com/features/interviews/Michael-Land-Interview-Round-up/3) | [examples/monkey-island-2](examples/monkey-island-2/README.md) | 2026-12-22 |
@@ -6473,6 +6507,20 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Supergiant Games, Hades: The High Speed Update patch notes (2019)](https://www.supergiantgames.com/blog/hades-the-high-speed-update-patch-notes/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 5 | [Supergiant Games, Stay Sharp for the 'Murder Death Kill' Update (2019)](https://www.supergiantgames.com/blog/hades-stay-sharp-for-the-murder-death-kill-update/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 5 | [Supergiant Games, The Chaos Update is Now Available (2019)](https://www.supergiantgames.com/blog/hades-the-chaos-update-is-now-available/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 5 | [Supnik, 12 GB For the RenderFarm (X-Plane Developer, 2009)](https://developer.x-plane.com/2009/08/12-gb-for-the-renderfarm/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 5 | [Supnik, A Global Scenery Squawk List (X-Plane Developer, 2010)](https://developer.x-plane.com/2010/10/a-global-scenery-squawk-list/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 5 | [Supnik, A Quick Fix for Autogen (X-Plane Developer, 4 April 2013)](https://developer.x-plane.com/2013/04/a-quick-fix-for-autogen/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 5 | [Supnik, Airports in X-Plane: State of the Union (X-Plane Developer, 2013)](https://developer.x-plane.com/2013/10/airports-in-x-plane-state-of-the-union/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 5 | [Supnik, DSF Gets Raster Data (X-Plane Developer, 2011)](https://developer.x-plane.com/2011/08/dsf-gets-raster-data/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 5 | [Supnik, DSF Mesh Formats: v9 vs v10 (X-Plane Developer, 2013)](https://developer.x-plane.com/2013/04/dsf-mesh-formats-v9-vs-v10/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 5 | [Supnik, Facade-Scrapers (X-Plane Developer, 2011)](https://developer.x-plane.com/2011/03/facade_scrapers/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 5 | [Supnik, More Algorithm Pics (X-Plane Developer, 2011)](https://developer.x-plane.com/2011/08/more-algorithm-pics/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 5 | [Supnik, OSM: What Data Will the Global Scenery Use (X-Plane Developer, 2011)](https://developer.x-plane.com/2011/04/osm-what-data-will-the-global-scenery-use/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 5 | [Supnik, Roads: State of the Union (X-Plane Developer, 2007)](https://developer.x-plane.com/2007/10/roads-state-of-the-union/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 5 | [Supnik, The Future of Precomputation (X-Plane Developer, 2011)](https://developer.x-plane.com/2011/08/the-future-of-precomputation/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 5 | [Supnik, We Are All Raster-farians Now (X-Plane Developer, 2024)](https://developer.x-plane.com/2024/03/we-are-all-raster-farians-now/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 5 | [Supnik, Where's Paris? (X-Plane Developer, 2011)](https://developer.x-plane.com/2011/12/wheres-paris/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 5 | [Supnik, Why Does the Global Scenery Take 6 DVDs? (X-Plane Developer, 2010)](https://developer.x-plane.com/2010/02/why-does-the-global-scenery-take-6-dvds/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
 | 5 | [Supreme Commander 2 (Wikipedia)](https://en.wikipedia.org/wiki/Supreme_Commander_2) | [examples/supreme-commander-2](examples/supreme-commander-2/README.md) | 2026-12-06 |
 | 5 | [Supreme Commander 2 interview (Eurogamer, 2010)](https://www.eurogamer.net/supreme-commander-2-interview) | [examples/supreme-commander-2](examples/supreme-commander-2/README.md) | 2026-12-06 |
 | 5 | [Supreme Commander 2 Patch 1.24 (Steam announcement)](https://steamcommunity.com/games/SupremeCommander2/announcements/detail/884025153403175820) | [examples/supreme-commander-2](examples/supreme-commander-2/README.md) | 2026-12-07 |
@@ -7993,7 +8041,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Entities (te4.org wiki)](https://te4.org/wiki/Entities) | [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md) | 2026-12-02 |
 | 4 | [Epic Games, Embark Studios build the award-winning ARC Raiders with Unreal Engine (2026)](https://www.unrealengine.com/developer-interviews/embark-studios-build-the-award-winning-arc-raiders-with-unreal-engine) | [examples/arc-raiders](examples/arc-raiders/README.md) | 2026-12-22 |
 | 4 | [Epokk, The Complete Guide to Cloud Gardens (Steam guide)](https://steamcommunity.com/sharedfiles/filedetails/?id=2224257333) | [examples/cloud-gardens](examples/cloud-gardens/README.md) | 2026-12-23 |
-| 4 | [Erbkamm, Missing Buildings in Your Minecraft World? (Arnis website, 2026)](https://arnismc.com/guides/missing-buildings-openstreetmap.html) | [examples/arnis](examples/arnis/README.md) | 2026-12-23 |
+| 4 | [Erbkamm, Missing Buildings in Your Minecraft World? (Arnis website, 2026)](https://arnismc.com/guides/missing-buildings-openstreetmap.html) | [examples/arnis](examples/arnis/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
 | 4 | [Eremite Games, Brineworks Update 1.9 (Steam, 20 November 2025)](https://steamcommunity.com/games/1336490/announcements/detail/842863696559472745) | [examples/against-the-storm](examples/against-the-storm/README.md) | 2026-12-23 |
 | 4 | [Eremite Games, Community Brainstorm: World Map Modifiers (Steam, 2 December 2022)](https://steamcommunity.com/games/1336490/announcements/detail/3642878850606427886) | [examples/against-the-storm](examples/against-the-storm/README.md) | 2026-12-23 |
 | 4 | [Eremite Games, Demo Update 0.36.9 (Steam, 29 October 2022)](https://steamcommunity.com/games/1336490/announcements/detail/3373785601493564981) | [examples/against-the-storm](examples/against-the-storm/README.md) | 2026-12-23 |
@@ -8054,6 +8102,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [faatal, v1.x Developer Diary, post 558439 (July 2024)](https://community.7daystodie.com/threads/v1-x-developer-diary.35064/page-135#post-558439) | [examples/7-days-to-die](examples/7-days-to-die/README.md) | 2026-12-23 |
 | 4 | [faatal, V2.0-2.4 Storms Brewing Dev Diary, post 596489 (June 2025)](https://community.7daystodie.com/threads/v2-0-2-4-storms-brewing-dev-diary.42281/page-144#post-596489) | [examples/7-days-to-die](examples/7-days-to-die/README.md) | 2026-12-23 |
 | 4 | [faatal, V3.0 Dead Hot Summer Dev Diary, post 637889 (June 2026)](https://community.7daystodie.com/threads/v3-0-dead-hot-summer-dev-diary.46879/page-43#post-637889) | [examples/7-days-to-die](examples/7-days-to-die/README.md) | 2026-12-23 |
+| 4 | [Fabian, comment under The Next Autogen Drop: With 64-Bit (X-Plane Developer, 2012)](https://developer.x-plane.com/2012/09/the-next-autogen-drop-with-64-bit/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
 | 4 | [FaceGen About](https://facegen.com/about.htm) | [examples/facegen](examples/facegen/README.md) | 2026-12-23 |
 | 4 | [FaceGen Customizer User Manual](https://facegen.com/customizer_help.htm) | [examples/facegen](examples/facegen/README.md) | 2026-12-23 |
 | 4 | [FaceGen Modeller](https://facegen.com/modeller.htm) | [examples/facegen](examples/facegen/README.md) | 2026-12-23 |
@@ -8660,6 +8709,13 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Kurokawa, Interview with Moppin (2017, reposted by the interviewer on note in 2022, in Japanese)](https://note.com/game_archeology/n/ne8a5e3da21b1) | [examples/downwell](examples/downwell/README.md) | 2026-12-23 |
 | 4 | [Lahti, Loop Hero review (PC Gamer, 4 March 2021)](https://www.pcgamer.com/loop-hero-review/) | [examples/loop-hero](examples/loop-hero/README.md) | 2026-12-23 |
 | 4 | [Lahti, Loop Hero tips (PC Gamer, 19 March 2021)](https://www.pcgamer.com/loop-hero-tips-guide/) | [examples/loop-hero](examples/loop-hero/README.md), [specific/items](specific/items/README.md) | 2026-12-23 |
+| 4 | [Laminar Research, absolute_terrain.txt (xptools, commit 1f417cc)](https://github.com/X-Plane/xptools/blob/1f417ccc97f694e0c3c6321bee505ef45f8c35a7/src/MeshTool/config/absolute_terrain.txt) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 4 | [Laminar Research, Scenery System Version History (updated 2016)](https://developer.x-plane.com/article/scenery-system-version-history/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 4 | [Laminar Research, What's New in 12.4.4: The SDK Update (September 2026)](https://www.x-plane.com/2026/09/whats-new-in-12-4-4-the-sdk-update/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 4 | [Laminar Research, What's New in 12.4.5? (December 2026)](https://www.x-plane.com/2026/12/whats-new-in-12-4-5-a-bugfix-update/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 4 | [Laminar Research, X-Plane 12 Development Update, May 19, 2022](https://developer.x-plane.com/2022/05/x-plane-12-development-update-may-19-2022/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 4 | [Laminar Research, X-Plane 12 Early Access Is Here! (X-Plane Developer, 2022)](https://developer.x-plane.com/2022/09/x-plane-12-early-access-is-here/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 4 | [Laminar Research, X-Plane Roadmap Update, December 2025](https://www.x-plane.com/2025/12/x-plane-roadmap-update-december-2025/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
 | 4 | [Lane with Pearl, Remnant: From the Ashes devs were 'really surprised' by 1.6 million sales (PC Gamer, 2020)](https://www.pcgamer.com/remnant-from-the-ashes-sales-interview/) | [examples/remnant-ii](examples/remnant-ii/README.md) | 2026-12-23 |
 | 4 | [Lane, 80 Days Review (bit-tech, 2015)](https://bit-tech.net/reviews/gaming/80-days-review/1/) | [examples/80-days](examples/80-days/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-24 |
 | 4 | [Lane, Limit Theory dev releases source code of the cancelled space sim (2022)](https://www.pcgamer.com/limit-theory-dev-releases-source-code-of-the-cancelled-space-sim-officially-ends-project/) | [examples/limit-theory](examples/limit-theory/README.md) | 2026-12-22 |
@@ -8972,6 +9028,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Mewgenics Live! (Steam, August 2026)](https://steamcommunity.com/games/686060/announcements/detail/717913919982667288) | [examples/mewgenics](examples/mewgenics/README.md) | 2026-12-23 |
 | 4 | [Mewgenics on Steam (store page)](https://store.steampowered.com/app/686060/Mewgenics/) | [examples/mewgenics](examples/mewgenics/README.md) | 2026-12-23 |
 | 4 | [Mewgenics Patch 1.0.20941 (Steam, April 2026)](https://steamcommunity.com/games/686060/announcements/detail/528750051218948151) | [examples/mewgenics](examples/mewgenics/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
+| 4 | [Meyer, The X-Plane 10 Core Engine (X-Plane, 2010)](https://www.x-plane.com/2010/09/the-x-plane-10-core-engine/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
 | 4 | [Michael Ciraolo, Lucasfilm & Atari: Creative partners (Antic, August 1984)](https://www.atarimagazines.com/v3n4/lucasfilm.html) | [examples/ballblazer](examples/ballblazer/README.md), [examples/rescue-on-fractalus](examples/rescue-on-fractalus/README.md), [general/noise](general/noise.md) | 2026-12-06 |
 | 4 | [MicroCoG, ReactionTypes.csv](https://github.com/ianhorswill/MicroCoG/blob/716661ebaff88884a5ebbfa1c67533591958e080/MicroCoG/ReactionTypes.csv) | [examples/city-of-gangsters](examples/city-of-gangsters/README.md) | 2026-12-22 |
 | 4 | [Micropolis manual, tutorial (Bremer and others)](https://github.com/SimHacker/MicropolisCore/blob/86d991a286b8271a20643c421aceeec67db311aa/documentation/manual/tutorial.html) | [examples/simcity](examples/simcity/README.md) | 2026-12-23 |
@@ -9900,6 +9957,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Supergiant Games, Hades II: The Olympic Update (2024)](https://www.supergiantgames.com/blog/hades2-olympic-update/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 4 | [Supergiant Games, Hades II: The Warsong Update (2025)](https://www.supergiantgames.com/blog/hades2-warsong-update/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 4 | [Supergiant Games, Introducing 'Hades', Now in Early Access (2018)](https://www.supergiantgames.com/blog/introducing-hades-now-in-early-access/) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 4 | [Supnik, Airport Flattening, the Untold Story (X-Plane Developer, 2007)](https://developer.x-plane.com/2007/01/airport-flattening-the-untold-story/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 4 | [Supnik, An X-Plane Road Map From FlightSimExpo (X-Plane Developer, 2018)](https://developer.x-plane.com/2018/06/an-x-plane-road-map-from-flightsimexpo/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 4 | [Supnik, European Buildings Everywhere (X-Plane Developer, 2007)](https://developer.x-plane.com/2007/05/european-buildings-everywhere/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 4 | [Supnik, If Your Framerate Gets Slower Over Time, It Might Be the Cars (X-Plane Developer, 2012)](https://developer.x-plane.com/2012/04/if-your-framerate-gets-slower-over-time-it-might-be-the-cars/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 4 | [Supnik, Re-recuts and Last Minute Bugs (X-Plane Developer, 2014)](https://developer.x-plane.com/2014/08/re-recuts-and-last-minute-bugs/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 4 | [Supnik, Some Recut DSFs for X-Plane 10.30 (X-Plane Developer, 2014)](https://developer.x-plane.com/2014/08/some-recut-dsfs-for-x-plane-10-30/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
 | 4 | [Supreme Commander 2 update, 15 April 2010 (Steam)](https://store.steampowered.com/oldnews/3707) | [examples/supreme-commander-2](examples/supreme-commander-2/README.md) | 2026-12-06 |
 | 4 | [Supreme Commander 2 update, 15 November 2010 (Steam)](https://store.steampowered.com/oldnews/4652) | [examples/supreme-commander-2](examples/supreme-commander-2/README.md) | 2026-12-06 |
 | 4 | [Supreme Commander 2 v1.2 patch notes (Worthplaying)](https://worthplaying.com/article/2010/8/31/news/76586-supreme-commander-2-all-rolls-out-v12-patch-changes-balance-and-ai-adds-improvements-and-fixes/) | [examples/supreme-commander-2](examples/supreme-commander-2/README.md) | 2026-12-06 |
@@ -10823,6 +10886,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Frontier, Planet Coaster 2 1.5.1 Update Notes (2025)](https://www.planetcoaster.com/updates/1-5-1) | [examples/planet-coaster](examples/planet-coaster/README.md) | 2026-12-23 |
 | 3 | [FrontierAstro, Frontier Elite 2 (versions and boxes)](https://frontierastro.co.uk/Frontier/FE2/intro.html) | [examples/frontier-elite-2](examples/frontier-elite-2/README.md) | 2026-12-24 |
 | 3 | [FrontierAstro, Frontier Elite 2 memories](https://www.frontierastro.co.uk/25.html) | [examples/frontier-elite-2](examples/frontier-elite-2/README.md) | 2026-12-24 |
+| 3 | [FSNews, X-Plane Announces New SDK, Panel Graphics and Scenery Update at FSExpo 2026](https://fsnews.eu/x-plane-announces-new-sdk-panel-graphics-and-scenery-update-at-fsexpo-2026/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
 | 3 | [Funday Games, website](https://www.fundaygames.dk/) | [examples/deep-rock-galactic-survivor](examples/deep-rock-galactic-survivor/README.md) | 2026-12-26 |
 | 3 | [futurezone, on Microsoft's investment in Blackshark.ai (2021, German)](https://futurezone.at/start-ups/microsoft-blacksharkai-20-millionen-dollar/401801401) | [examples/microsoft-flight-simulator](examples/microsoft-flight-simulator/README.md) | 2026-12-22 |
 | 3 | [Gage, Knotwords+ (App Store, 2023 and 2024)](https://apps.apple.com/us/app/knotwords/id6449983614) | [examples/knotwords](examples/knotwords/README.md) | 2026-12-23 |
@@ -11404,12 +11468,16 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Steam, The Elder Scrolls: Arena](https://store.steampowered.com/app/1812290/) | [examples/daggerfall](examples/daggerfall/README.md) | 2026-12-24 |
 | 3 | [Steam, TowerFall Ascension (store page)](https://store.steampowered.com/app/251470/) | [examples/towerfall](examples/towerfall/README.md) | 2026-12-22 |
 | 3 | [Steam, Wobbledogs (store page)](https://store.steampowered.com/app/1424330/Wobbledogs/) | [examples/wobbledogs](examples/wobbledogs/README.md) | 2026-12-23 |
+| 3 | [Steam, X-Plane 12](https://store.steampowered.com/app/2014780/XPlane_12/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
 | 3 | [Steighner, Riders Republic Review: One Nation, Under Fun (COGconnected, 2021)](https://cogconnected.com/review/riders-republic-review/) | [examples/riders-republic](examples/riders-republic/README.md) | 2026-12-24 |
 | 3 | [Stoo, Frontier: Elite 2 (A Force For Good, 2003)](https://forceforgood.co.uk/simulation/frontier-elite-2/) | [examples/frontier-elite-2](examples/frontier-elite-2/README.md) | 2026-12-24 |
+| 3 | [Stormbirds, Recap of the FSA Live Interview with Austin Meyer and Anna Cicognani (2022)](https://stormbirds.blog/2022/07/16/recap-of-the-fsa-live-interview-with-x-planes-austin-meyers-and-orbx-ceo-anna-cicognani/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
 | 3 | [Streets of Rogue Wiki, Daily Run](https://streetsofrogue.fandom.com/wiki/Daily_Run) | [examples/streets-of-rogue](examples/streets-of-rogue/README.md) | 2026-12-23 |
 | 3 | [SudokuWiki, Daily Sudoku](https://www.sudokuwiki.org/Daily_Sudoku) | [examples/sudokuwiki](examples/sudokuwiki/README.md) | 2026-12-22 |
 | 3 | [SudokuWiki, Puzzle Packs](https://www.sudokuwiki.org/ACSPuzzles.aspx) | [examples/sudokuwiki](examples/sudokuwiki/README.md) | 2026-12-22 |
 | 3 | [Sumo Digital, Spyder case study](https://www.sumo-digital.com/case-studies/spyder/) | [examples/spyder](examples/spyder/README.md) | 2026-12-23 |
+| 3 | [Supnik, SHIP IT (X-Plane Developer, 2017)](https://developer.x-plane.com/2017/03/ship-it/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
+| 3 | [Supnik, We Have Our First Patch (X-Plane Developer, 2011)](https://developer.x-plane.com/2011/11/we-have-our-first-patch/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
 | 3 | [SupSuper, Nightly builds fixed (OpenXcom, 2024)](https://openxcom.org/2024/07/nighty-builds-fixed/) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 3 | [Swinbanks, Dirt 4 Review (Player 2, 2017)](https://www.player2.net.au/2017/06/dirt-4-review/) | [examples/dirt-4](examples/dirt-4/README.md) | 2026-12-23 |
 | 3 | [Syndicated Puzzles](https://www.syndicatedpuzzles.com/) | [examples/sudokuwiki](examples/sudokuwiki/README.md) | 2026-12-22 |
