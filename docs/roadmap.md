@@ -14,6 +14,7 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 
 - With known starting points: Trackmania, Darktide, the sound of GTA V (Japanese reports on the talk of 2014; the recording on GDC Vault can't be fetched by a script), The Void Rains Upon Her Heart (an interview of 2017 on bosses that attack in random order).
 - Searched once on 26 December, without a source by the makers on the generator: Tooth and Tail, Descenders, Unrailed!, Hexcells Infinite, Crypt of the NecroDancer. For Dungeon Alchemist only short remarks turned up. The studio of Future Unfolding wrote about its worlds, but its site bars AI assistants, so a person would have to read it. The same holds for Starsector, whose developer describes the making of its sectors on a blog that bars AI assistants. For The Battle of Polytopia, Slipways, Sundered and Avorion one search each found nothing by the makers on how the generator works.
+- Needs a person or a recording turned into text: Catacomb Kids. The talk "Constructing the Catacombs" (GDC 2015) explains its level generator, but GDC Vault has only the video. Nervous System writes about jigsaw puzzles whose pieces grow like crystals, but its site bars an AI assistant.
 - Probably thin: Football Manager's young players (a search on 26 December found mostly fan guides), Sword of Fargoal, Telengard, Universe Sandbox, Songs of Syx, Helldivers 2, Elden Ring Nightreign.
 - Not before their time: Mr Magpie's Harmless Card Game (after 18 February 2027) and Sea of Rifts (after its release).
 - Thinnest content types: bullet patterns, puzzles, space, textures, game design and platformer levels.
@@ -24,7 +25,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - The first rule that fits: cliffs and warmth against a wrong map (X-Plane)
 - A wall of any length from nine panels (X-Plane)
 - Who lives next door? Places ranked by their distance to a few centres (The Seven Cities of Gold, `CITY-25`)
-- Mountains where plates meet: no demo grows plates yet (Around The World; in progress)
 - A chain of five handovers, and a plot that goes on without the player (Covert Action)
 - Ten minutes for everybody: testing levels with few people (KenKen, `PUZZ-12`)
 - One small map seen in many views (The Lords of Midnight)
