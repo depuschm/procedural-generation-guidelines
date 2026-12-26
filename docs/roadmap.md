@@ -20,7 +20,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 
 **Demo ideas that no demo covers yet.** The page or rule in brackets explains the background.
 
-- A garden described in ten lines: each detail exact, one of a kind, or anything (MiniHack, `TAX-61`)
 - A teacher who changed the odds (MiniHack)
 - The first rule that fits: cliffs and warmth against a wrong map (X-Plane)
 - A wall of any length from nine panels (X-Plane)
