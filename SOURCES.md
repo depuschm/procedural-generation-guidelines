@@ -48,7 +48,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3606 sources.
+3611 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1283,6 +1283,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Unreal Engine documentation, Landscape Materials](https://dev.epicgames.com/documentation/unreal-engine/landscape-materials-in-unreal-engine) | [specific/textures](specific/textures/README.md) | 2026-12-22 |
 | 7 | [Unreal Engine documentation, Motion Matching in Unreal Engine](https://dev.epicgames.com/documentation/unreal-engine/motion-matching-in-unreal-engine) | [specific/animation](specific/animation/README.md) | 2026-12-22 |
 | 7 | [uo.com, Loot Generation](https://uo.com/wiki/ultima-online-wiki/items/loot-generation/) | [examples/ultima-online](examples/ultima-online/README.md), [specific/items](specific/items/README.md) | 2026-12-25 |
+| 7 | [Vaccarino, Meaningful Decisions: Design Choices in Dominion (Cardboard Edison, 2015)](https://cardboardedison.com/blog/meaningful-decisions-donald-x-vaccarino-dominion) | [examples/dominion](examples/dominion/README.md), [general/randomness](general/randomness.md), [specific/game-design](specific/game-design/README.md), [specific/items](specific/items/README.md) | 2026-12-26 |
 | 7 | [Vainio, How stunning visual effects bring Ghost of Tsushima to life (PlayStation Blog, 2021)](https://blog.playstation.com/2021/01/12/how-stunning-visual-effects-bring-ghost-of-tsushima-to-life/) | [examples/ghost-of-tsushima](examples/ghost-of-tsushima/README.md), [general/noise](general/noise.md), [specific/animation](specific/animation/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-12-22 |
 | 7 | [Valve, AI Content on Steam (Steamworks Development, January 2024)](https://store.steampowered.com/news/group/4145017/view/3862463747997849618) | [general/machine-learning](general/machine-learning.md) | 2026-12-22 |
 | 7 | [Valve, Weapon Finishes Guide](https://www.counter-strike.net/workshop/workshopfinishes) | [examples/counter-strike](examples/counter-strike/README.md), [specific/textures](specific/textures/README.md) | 2026-12-22 |
@@ -2575,6 +2576,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Magenta.js, music_vae/model.ts (source code, March 2024)](https://github.com/magenta/magenta-js/blob/96bad8837da43beb53f2e5aaea9f29f3db4bdddb/music/src/music_vae/model.ts) | [examples/music-vae](examples/music-vae/README.md) | 2026-12-23 |
 | 6 | [Maher, Mike Singleton and The Lords of Midnight (The Digital Antiquarian, 2014)](https://www.filfre.net/2014/01/mike-singleton-and-the-lords-of-midnight/) | [examples/lords-of-midnight](examples/lords-of-midnight/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-24 |
 | 6 | [Maher, What's the Matter with Covert Action? (The Digital Antiquarian, 2017)](https://www.filfre.net/2017/03/whats-the-matter-with-covert-action/) | [examples/covert-action](examples/covert-action/README.md), [general/constraint-solving](general/constraint-solving.md), [specific/game-design](specific/game-design/README.md) | 2026-12-24 |
+| 6 | [Mahlmann, Togelius and Yannakakis, Evolving Card Sets Towards Balancing Dominion (2012)](https://www.um.edu.mt/library/oar/bitstream/123456789/22933/1/Evolving_card_sets_towards_balancing_dominion.pdf) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
 | 6 | [MakeHuman community, Basemesh and helpers (MPFB documentation)](https://static.makehumancommunity.org/mpfb/docs/assets/concept_basemesh_and_helpers.html) | [examples/makehuman](examples/makehuman/README.md), [specific/meshes](specific/meshes/README.md) | 2026-12-23 |
 | 6 | [MakeHuman community, What is a target? (MPFB documentation)](https://static.makehumancommunity.org/mpfb/docs/assets/concept_targets.html) | [examples/makehuman](examples/makehuman/README.md) | 2026-12-23 |
 | 6 | [MakeHuman, 0_modeling_8_random.py (state of June 2024)](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/plugins/0_modeling_8_random.py) | [examples/makehuman](examples/makehuman/README.md), [general/randomness](general/randomness.md), [specific/characters](specific/characters/README.md) | 2026-12-23 |
@@ -3090,6 +3092,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [RimWorld Wiki, Traits](https://rimworldwiki.com/wiki/Traits) | [specific/characters](specific/characters/README.md) | 2026-12-02 |
 | 6 | [RimWorld Wiki, World generation](https://rimworldwiki.com/wiki/World_generation) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 6 | [RimWorld Wiki, World generation: Create world](https://rimworldwiki.com/wiki/World_generation#Create_world) | [examples/rimworld](examples/rimworld/README.md), [general/randomness](general/randomness.md) | 2026-11-30 |
+| 6 | [Rio Grande Games, Dominion rules, second edition (printing of 2021)](https://www.riograndegames.com/wp-content/uploads/2016/09/Dominion2nd.pdf) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
 | 6 | [Risk of Rain 2 Wiki, Chests](https://riskofrain2.wiki.gg/wiki/Chests) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md), [specific/items](specific/items/README.md) | 2026-12-02 |
 | 6 | [Risk of Rain 2 Wiki, Difficulty](https://riskofrain2.wiki.gg/wiki/Difficulty) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
 | 6 | [Risk of Rain 2 Wiki, Environments](https://riskofrain2.wiki.gg/wiki/Environments) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
@@ -3496,6 +3499,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [uo.com, Treasure Maps](https://uo.com/wiki/ultima-online-wiki/gameplay/treasure-maps/) | [examples/ultima-online](examples/ultima-online/README.md) | 2026-12-01 |
 | 6 | [Upgrading the Nemesis system for Middle-earth: Shadow of War](https://www.gamedeveloper.com/design/upgrading-the-nemesis-system-for-i-middle-earth-shadow-of-war-i-) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
 | 6 | [Urban Games, Transport Fever 3: First Look: Environment (YouTube, 2025)](https://www.youtube.com/watch?v=vsML-WkcoSQ) | [examples/transport-fever](examples/transport-fever/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-26 |
+| 6 | [Vaccarino, Donald X. Vaccarino Talks EXPANSIONS! (The Cardboard Herald, 2026, video)](https://www.youtube.com/watch?v=PwwshO9jtss) | [examples/dominion](examples/dominion/README.md), [general/randomness](general/randomness.md), [general/taxonomy](general/taxonomy.md), [specific/items](specific/items/README.md) | 2026-12-26 |
+| 6 | [Vaccarino, Interview, Part I: Boardgame Design (Dominion Strategy, 2012)](https://dominionstrategy.com/2012/12/20/interview-with-donald-x-vaccarino-part-i-boardgame-design/) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
 | 6 | [Valevski et al., Diffusion Models Are Real-Time Game Engines (GameNGen, 2024)](https://arxiv.org/abs/2408.14837) | [examples/oasis](examples/oasis/README.md), [general/machine-learning](general/machine-learning.md) | 2026-11-28 |
 | 6 | [Valheim, 1.0 Has Arrived! (9 September 2026)](https://steamcommunity.com/games/892970/announcements/detail/692020124159311903) | [examples/valheim](examples/valheim/README.md) | 2026-12-23 |
 | 6 | [Valheim, Patch 0.212.7, Mistlands (December 2022)](https://steamcommunity.com/games/892970/announcements/detail/3647382900915760341) | [examples/valheim](examples/valheim/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-23 |
@@ -3661,7 +3666,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-8443 sources.
+8487 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -4451,6 +4456,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Dom (Toukana), special quest spawn location (Steam forum, July 2021)](https://steamcommunity.com/app/1455840/discussions/0/3046105389671311899/) | [examples/dorfromantik](examples/dorfromantik/README.md), [specific/quests](specific/quests/README.md) | 2026-12-23 |
 | 5 | [Dom (Toukana), Tile seed? (Steam forum, August 2023)](https://steamcommunity.com/app/1455840/discussions/0/3806155895387760328/) | [examples/dorfromantik](examples/dorfromantik/README.md) | 2026-12-23 |
 | 5 | [Dome Keeper on Steam (store page)](https://store.steampowered.com/app/1637320/Dome_Keeper/) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
+| 5 | [Dominion League, FAQ](http://dominionleague.org/faq) | [examples/dominion](examples/dominion/README.md), [specific/game-design](specific/game-design/README.md) | 2026-12-26 |
+| 5 | [Dominion League, Rules and Regulations](http://dominionleague.org/rules) | [examples/dominion](examples/dominion/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-26 |
 | 5 | [Donlan, The Swindle: Dan Marshall's brilliant new cat-burgling platform game (Eurogamer, 2014)](https://www.eurogamer.net/the-swindle-dan-marshalls-brilliant-new-cat-burgling-platform-game) | [examples/the-swindle](examples/the-swindle/README.md) | 2026-12-23 |
 | 5 | [Donovan, The Replay Interviews: David Crane (Game Developer, 2011)](https://www.gamedeveloper.com/design/the-replay-interviews-david-crane) | [examples/pitfall](examples/pitfall/README.md) | 2026-12-24 |
 | 5 | [Donovan, The Replay Interviews: Rob Fulop (2011)](https://www.gamedeveloper.com/business/the-replay-interviews-rob-fulop) | [examples/petz](examples/petz/README.md) | 2026-12-22 |
@@ -4467,6 +4474,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Dunham, Other Clans (2011)](https://kingofdragonpass.blogspot.com/2011/10/other-clans.html) | [examples/king-of-dragon-pass](examples/king-of-dragon-pass/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-23 |
 | 5 | [Dunham, Scene Contest (and 14 other scenes) now available! (2014)](https://kingofdragonpass.blogspot.com/2014/06/scene-contest-and-14-other-scenes-now.html) | [examples/king-of-dragon-pass](examples/king-of-dragon-pass/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
 | 5 | [Dunham, Tags are Magic (2018)](https://blog.sixages.com/index.php/2018/04/16/tags-are-magic/) | [examples/king-of-dragon-pass](examples/king-of-dragon-pass/README.md) | 2026-12-23 |
+| 5 | [Duringer, Dominion AI (Temple Gates Games, 2022)](https://www.templegatesgames.com/dominion-ai/) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
 | 5 | [Dwarf Fortress Wiki, Advanced world generation: World painter](https://dwarffortresswiki.org/index.php/Advanced_world_generation#World_painter) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
 | 5 | [Dwarf Fortress Wiki, Personality value](https://dwarffortresswiki.org/index.php/Personality_value) | [specific/characters](specific/characters/README.md) | 2026-12-02 |
 | 5 | [Dwarf Fortress Wiki, Reclaim fortress mode](https://dwarffortresswiki.org/index.php/Reclaim_fortress_mode) | [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
@@ -5214,6 +5222,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Khalifa, Talakat wiki: Scripting Language](https://raw.githubusercontent.com/wiki/amidos2006/Talakat/Scripting-Language.md) | [examples/talakat](examples/talakat/README.md), [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-12-22 |
 | 5 | [Khalifa, Talakat, Spawner.ts (source code, commit 559da28, January 2018)](https://raw.githubusercontent.com/amidos2006/Talakat/559da289cc80d6d9c62e39b819fd6e8b06d1541f/src/Entities/Spawner.ts) | [examples/talakat](examples/talakat/README.md) | 2026-12-23 |
 | 5 | [Kidwell, The importance of tools when writing Reigns: Her Majesty (Game Developer, 2018)](https://www.gamedeveloper.com/design/the-importance-of-tools-when-writing-i-reigns-her-majesty-i-) | [examples/reigns](examples/reigns/README.md), [general/taxonomy](general/taxonomy.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-24 |
+| 5 | [KingdomCreator, repository at commit 8e5db9f](https://github.com/blakevanlan/KingdomCreator/tree/8e5db9fb926ce0a08e5040fa2f51cdc0c4639e02) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
 | 5 | [Kirnberger, Der allezeit fertige Polonoisen- und Menuettencomponist (Munich copy, title page changed to 1767)](https://www.digitale-sammlungen.de/en/details/bsb10527349) | [examples/musical-dice-games](examples/musical-dice-games/README.md) | 2026-12-23 |
 | 5 | [Kitfox Games, Designing a Procedurally Generated Game (panel at PAX Prime, 2015)](https://www.youtube.com/watch?v=S9pc8li4fuQ) | [examples/moon-hunters](examples/moon-hunters/README.md) | 2026-12-23 |
 | 5 | [Kitfox Games, Moon Hunters: Eternal Echoes Developer Launch Stream (2016)](https://www.youtube.com/watch?v=4EQxKoE6BSQ) | [examples/moon-hunters](examples/moon-hunters/README.md) | 2026-12-23 |
@@ -6265,6 +6274,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [RimWorld Wiki, World generation: Generation process](https://rimworldwiki.com/wiki/World_generation#Generation_process) | [examples/rimworld](examples/rimworld/README.md), [specific/caves](specific/caves/README.md), [specific/terrain](specific/terrain/README.md) | 2026-11-30 |
 | 5 | [RimWorld Wiki, World generation: Roads](https://rimworldwiki.com/wiki/World_generation#Roads) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 5 | [RimWorld Wiki, World generation: Settlements](https://rimworldwiki.com/wiki/World_generation#Settlements) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
+| 5 | [Rio Grande Games, Dominion: Dark Ages rules (2020)](https://www.riograndegames.com/wp-content/uploads/2022/03/Dominion-Rules-DarkAges.pdf) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
+| 5 | [Rio Grande Games, Dominion: Prosperity rules, second edition (2022)](https://www.riograndegames.com/wp-content/uploads/2022/05/Prosperity2nd.pdf) | [examples/dominion](examples/dominion/README.md), [general/randomness](general/randomness.md) | 2026-12-26 |
 | 5 | [Riot Hylia and others, /dev: Skin Thematics and Champion Fantasies (League of Legends, 2024)](https://www.leagueoflegends.com/en-us/news/dev/dev-skin-thematics-and-champion-fantasies/) | [specific/items](specific/items/README.md) | 2026-12-22 |
 | 5 | [Risk of Rain 2 Wiki, Artifacts](https://riskofrain2.wiki.gg/wiki/Artifacts) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
 | 5 | [Risk of Rain 2 Wiki, Family Events](https://riskofrain2.wiki.gg/wiki/Family_Events) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
@@ -6332,6 +6343,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Rosen, Ragdoll physics, part one (Wolfire blog, 2009)](https://www.wolfire.com/blog/2009/05/ragdoll-physics-part-one/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
 | 5 | [Rosen, Rigging and animation (Wolfire blog, 2006)](https://www.wolfire.com/blog/2006/06/rigging-and-animation/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
 | 5 | [Rosetta Code, Perlin noise](https://rosettacode.org/wiki/Perlin_noise) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
+| 5 | [Rosewater, Do the Math (Making Magic, 2025)](https://magic.wizards.com/en/news/making-magic/do-the-math) | [general/randomness](general/randomness.md) | 2026-12-26 |
 | 5 | [Rossignol, Interview: Limit Theory Creator Josh Parnell (2012)](https://www.rockpapershotgun.com/interview-limit-theory-creator-josh-parnell) | [examples/limit-theory](examples/limit-theory/README.md) | 2026-12-22 |
 | 5 | [rot.js manual, Cellular automata generator](https://ondras.github.io/rot.js/manual/#map/cellular) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 5 | [rot.js manual, Dungeon generators (Digger)](https://ondras.github.io/rot.js/manual/#map/dungeon) | [general/agents](general/agents.md) | 2026-11-28 |
@@ -6972,7 +6984,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Urban Games, Transport Fever 2: Development Highlights: World Editing (YouTube, 2019)](https://www.youtube.com/watch?v=pQ-j30eACeY) | [examples/openttd](examples/openttd/README.md), [examples/transport-fever](examples/transport-fever/README.md), [general/density-functions](general/density-functions.md) | 2026-12-26 |
 | 5 | [Urban Games, Transport Fever 3: First Look: Tycoon (YouTube, 2026)](https://www.youtube.com/watch?v=09WJsb-N_04) | [examples/openttd](examples/openttd/README.md), [examples/transport-fever](examples/transport-fever/README.md), [general/simulation](general/simulation.md) | 2026-12-26 |
 | 5 | [v buckenham, tracery-grammar (Node.js port of Tracery)](https://github.com/v21/tracery) | [general/grammars](general/grammars.md) | 2026-11-28 |
-| 5 | [Vaccarino, The Secret History of Dominion (2013)](https://dominionstrategy.com/2013/06/24/the-secret-history-of-dominion/) | [general/taxonomy](general/taxonomy.md) | 2026-12-24 |
+| 5 | [Vaccarino, Dice Tower Dish, part 3: Expansions and Entanglements (2021)](https://dicetowerdish.com/2021/10/31/donald-x-vaccarino-part-3-expansions-and-entanglements/) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
+| 5 | [Vaccarino, Dice Tower Dish, part 7: Vanilla, Variants, and Victory (2021)](https://dicetowerdish.com/2021/12/02/donald-x-vaccarino-part-7-vanilla-variants-and-victory/) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
+| 5 | [Vaccarino, Interview, Part IV (Dominion Strategy, 2019)](https://dominionstrategy.com/2019/03/08/interview-with-donald-x-part-iv/) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
+| 5 | [Vaccarino, The Secret History of Dominion (2013)](https://dominionstrategy.com/2013/06/24/the-secret-history-of-dominion/) | [examples/dominion](examples/dominion/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-24 |
 | 5 | [Valentine, Zenith, project news (2005 to 2007)](https://johnvalentine.co.uk/zenith.php?art=project) | [examples/the-sentinel](examples/the-sentinel/README.md) | 2026-12-24 |
 | 5 | [Valheim, 0.148.6 (23 March 2021)](https://steamcommunity.com/games/892970/announcements/detail/3047221359547604553) | [examples/valheim](examples/valheim/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
 | 5 | [Valheim, 0.150.3 (19 April 2021)](https://steamcommunity.com/games/892970/announcements/detail/5411613798265437193) | [examples/valheim](examples/valheim/README.md) | 2026-12-23 |
@@ -8662,6 +8677,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Hades Wiki, Patches](https://hades.fandom.com/wiki/Patches) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 4 | [Hades Wiki, Saving your Progress](https://hades.fandom.com/wiki/Saving_your_Progress) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 4 | [Hades Wiki, Thanatos](https://hades.fandom.com/wiki/Thanatos) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 4 | [Halawi, Sarmasi, Saltzen and McCoy, Dominion: A New Frontier for AI Research (2024)](https://arxiv.org/abs/2405.06846) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
 | 4 | [Halfhill, Rescue on Fractalus! and Ballblazer (Compute! 64, September 1985)](https://www.atarimagazines.com/compute/issue64/review_rescue.php) | [examples/rescue-on-fractalus](examples/rescue-on-fractalus/README.md) | 2026-12-24 |
 | 4 | [Hamilton, The Best Game Music of 2011, Portal 2, Kotaku (2011)](https://kotaku.com/the-best-game-music-of-2011-portal-2-5868590) | [examples/portal-2](examples/portal-2/README.md) | 2026-12-23 |
 | 4 | [Hardwidge, How AI in Games Works, page 3 (bit-tech, 2009)](https://www.bit-tech.net/reviews/gaming/how-ai-in-games-works/3/) | [examples/fear](examples/fear/README.md) | 2026-12-05 |
@@ -8938,6 +8954,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Killer Instinct, Patch Notes 2.11 (2015)](https://www.ultra-combo.com/patch-notes-2-11/) | [examples/killer-instinct](examples/killer-instinct/README.md) | 2026-12-23 |
 | 4 | [Killer Instinct, Patch Notes 2.12 (2015)](https://www.ultra-combo.com/patch-notes-2-12/) | [examples/killer-instinct](examples/killer-instinct/README.md) | 2026-12-23 |
 | 4 | [Killer Instinct, Shadow Skins coming in 3.5 (2016)](https://www.ultra-combo.com/shadow-skins-coming-3-5/) | [examples/killer-instinct](examples/killer-instinct/README.md) | 2026-12-23 |
+| 4 | [Kim, StarCraft II, Season 4 1v1 Ladder Map Changes (Blizzard, 2011)](https://news.blizzard.com/en-us/article/3780102/season-4-1v1-ladder-map-changes) | [specific/game-design](specific/game-design/README.md) | 2026-12-26 |
+| 4 | [KingdomCreator, randomizer.ts](https://github.com/blakevanlan/KingdomCreator/blob/8e5db9fb926ce0a08e5040fa2f51cdc0c4639e02/src/randomizer/randomizer.ts) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
+| 4 | [KingdomCreator, sets (card data)](https://github.com/blakevanlan/KingdomCreator/tree/8e5db9fb926ce0a08e5040fa2f51cdc0c4639e02/sets) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
 | 4 | [KittnCndy and DizzyDee123, Crystal Sequence after versus match (Steam discussion, 31 May 2015)](https://steamcommunity.com/app/251470/discussions/0/618463446159876679/) | [examples/towerfall](examples/towerfall/README.md) | 2026-12-22 |
 | 4 | [Klei, Acclaimed Procedural Stealth Adventure Invisible, Inc. Hits PS4 Today (PlayStation Blog, 2016)](https://blog.playstation.com/archive/2016/04/19/acclaimed-procedural-stealth-adventure-invisible-inc-hits-ps4-today) | [examples/invisible-inc](examples/invisible-inc/README.md) | 2026-12-23 |
 | 4 | [Kleinman, How 'TES' Keeps Getting Bigger Without Losing Its Soul (Inverse, 2018)](https://www.inverse.com/article/48844-elder-scrolls-6-series-evolution-interview) | [examples/daggerfall](examples/daggerfall/README.md) | 2026-12-24 |
@@ -9932,6 +9951,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [RimWorld Wiki, Modding Tutorials/Quests](https://rimworldwiki.com/wiki/Modding_Tutorials/Quests) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 4 | [RimWorld Wiki, Scenario system](https://rimworldwiki.com/wiki/Scenario_system) | [examples/rimworld](examples/rimworld/README.md) | 2026-11-30 |
 | 4 | [RimWorld Wiki, Sculptures: Story generation](https://rimworldwiki.com/wiki/Sculptures#Story_generation) | [examples/rimworld](examples/rimworld/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-11-30 |
+| 4 | [Rio Grande Games, Dominion rules, first edition](https://www.riograndegames.com/wp-content/uploads/2020/03/Dominion-gameRules.pdf) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
+| 4 | [Rio Grande Games, Dominion: Alchemy rules (2021)](https://www.riograndegames.com/wp-content/uploads/2022/03/Dominion-Rules-Alchemy.pdf) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
+| 4 | [Rio Grande Games, Dominion: Rising Sun rules (2024)](https://www.riograndegames.com/wp-content/uploads/2024/04/DomRisingSunRules.pdf) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
 | 4 | [Risk it for the biscuit (Steam, September 2023)](https://steamcommunity.com/games/686060/announcements/detail/3687939575952384265) | [examples/mewgenics](examples/mewgenics/README.md) | 2026-12-23 |
 | 4 | [Risk of Rain 2 Wiki, Bazaar Between Time](https://riskofrain2.wiki.gg/wiki/Bazaar_Between_Time) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
 | 4 | [Risk of Rain 2 Wiki, Void Seed](https://riskofrain2.wiki.gg/wiki/Void_Seed) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
@@ -10071,6 +10093,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Shimooka and White, Battle for Wesnoth (The Architecture of Open Source Applications, volume 1)](https://aosabook.org/en/v1/wesnoth.html) | [examples/battle-for-wesnoth](examples/battle-for-wesnoth/README.md) | 2026-12-22 |
 | 4 | [Shmups Wiki, Gunroar](https://shmups.wiki/library/Gunroar) | [examples/gunroar](examples/gunroar/README.md) | 2026-12-23 |
 | 4 | [Short, Versu SDK Closed Beta (2013)](https://emshort.blog/2013/07/27/versu-sdk-closed-beta/) | [examples/versu](examples/versu/README.md) | 2026-12-23 |
+| 4 | [Shuffle iT forum, More disliked/banned cards (2020)](https://forum.shuffleit.nl/index.php?topic=4166.0) | [examples/dominion](examples/dominion/README.md), [specific/game-design](specific/game-design/README.md) | 2026-12-26 |
 | 4 | [shuffle-array 1.0.1, index.js (npm package, source code)](https://cdn.jsdelivr.net/npm/shuffle-array@1.0.1/index.js) | [examples/generative-fm](examples/generative-fm/README.md) | 2026-12-23 |
 | 4 | [SideFX, Far Cry 5 (community page)](https://www.sidefx.com/community/far-cry-5/) | [examples/far-cry-5](examples/far-cry-5/README.md) | 2026-12-22 |
 | 4 | [Siggy, Islands of Insight teaches logic puzzles (A Trivial Knot, 2024)](https://freethoughtblogs.com/atrivialknot/2024/03/18/islands-of-insight-teaches-logic-puzzles/) | [examples/islands-of-insight](examples/islands-of-insight/README.md) | 2026-12-24 |
@@ -10604,6 +10627,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Uses This: Nicklas Nygren (2017)](https://usesthis.com/interviews/nicklas.nygren/) | [examples/rhythm-doggo](examples/rhythm-doggo/README.md) | 2026-12-24 |
 | 4 | [Using Unity to Help Solve Reinforcement Learning (Brennan et al., NeurIPS 2024)](https://mlanthology.org/neurips/2024/brennan2024neurips-using/) | [examples/xland](examples/xland/README.md) | 2026-12-23 |
 | 4 | [UW CSE News, 2015](https://news.cs.washington.edu/2015/01/21/uw-cses-center-for-game-science-releases-refraction-2-for-ipad/) | [examples/infinite-refraction](examples/infinite-refraction/README.md) | 2026-12-06 |
+| 4 | [Vaccarino, Dice Tower Dish, part 4: Spin-offs and Stairwells (2021)](https://dicetowerdish.com/2021/11/06/donald-x-vaccarino-part-4-spin-offs-and-stairwells/) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
+| 4 | [Vaccarino, Dice Tower Dish, part 6: Deckbuilders, Development, and Donald X (2021)](https://dicetowerdish.com/2021/11/24/donald-x-vaccarino-part-6-deckbuilders-development-and-donald-x/) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
+| 4 | [Vaccarino, Interview, Part II: Dominion (Dominion Strategy, 2012)](https://dominionstrategy.com/2012/12/21/interview-with-donald-x-vaccarino-part-ii-dominion/) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
+| 4 | [Vaccarino, The Secret History of Dominion: Nocturne (2017)](https://dominionstrategy.com/2017/11/25/the-secret-history-of-dominion-nocturne/) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
 | 4 | [Valentine, Deep Rock Galactic's first spin-off is out now in Early Access (PC Gamer, 14 February 2024)](https://www.pcgamer.com/deep-rock-galactics-first-spin-off-is-out-now-in-early-access-and-its-the-best-autobattler-since-vampire-survivors/) | [examples/deep-rock-galactic-survivor](examples/deep-rock-galactic-survivor/README.md) | 2026-12-26 |
 | 4 | [Valentine, Deep Rock Galactic's new Vampire Survivors-inspired spin-off (PC Gamer, 9 October 2023)](https://www.pcgamer.com/deep-rock-galactics-new-vampire-survivors-inspired-spin-off-proves-everythings-better-with-dwarvesand-you-can-try-it-for-yourself-right-now/) | [examples/deep-rock-galactic-survivor](examples/deep-rock-galactic-survivor/README.md) | 2026-12-26 |
 | 4 | [Valentine, Deep Rock Galactic: Survivor review (PC Gamer, 17 September 2025)](https://www.pcgamer.com/games/roguelike/deep-rock-galactic-survivor-review/) | [examples/deep-rock-galactic-survivor](examples/deep-rock-galactic-survivor/README.md) | 2026-12-26 |
@@ -11401,6 +11428,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Khalifa, Talakat, ClearEvent.ts (source code, commit 559da28, January 2018)](https://raw.githubusercontent.com/amidos2006/Talakat/559da289cc80d6d9c62e39b819fd6e8b06d1541f/src/Events/ClearEvent.ts) | [examples/talakat](examples/talakat/README.md) | 2026-12-23 |
 | 3 | [Khan, SpaceshipGenerator fork, __init__.py (b583938)](https://github.com/smartgnan/SpaceshipGenerator/blob/b583938c6cc309e0b9645797ba4699a88638cb0e/__init__.py) | [examples/spaceship-generator](examples/spaceship-generator/README.md) | 2026-12-23 |
 | 3 | [Killer Instinct Shadow Lab (Gamer Headquarters, 2015)](https://articles.gamerheadquarters.com/article180killerinstinctshadowfight.html) | [examples/killer-instinct](examples/killer-instinct/README.md) | 2026-12-23 |
+| 3 | [KingdomCreator, How does it work](https://github.com/blakevanlan/KingdomCreator/blob/8e5db9fb926ce0a08e5040fa2f51cdc0c4639e02/help/HowDoesItWorks.md) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
+| 3 | [KingdomCreator, How does it work: constraints](https://github.com/blakevanlan/KingdomCreator/blob/8e5db9fb926ce0a08e5040fa2f51cdc0c4639e02/help/HowDoesItWorksRandomizeConstraints.md) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
+| 3 | [KingdomCreator, randomizer-settings.ts](https://github.com/blakevanlan/KingdomCreator/blob/8e5db9fb926ce0a08e5040fa2f51cdc0c4639e02/src/settings/randomizer-settings.ts) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
 | 3 | [kiridjinha, Rules and FAQ (Steam forum, 2025)](https://steamcommunity.com/app/1555980/discussions/0/591766950678379122/) | [examples/mother-machine](examples/mother-machine/README.md) | 2026-12-23 |
 | 3 | [KMahjongg, ChangeLog](https://invent.kde.org/games/kmahjongg/-/blob/00ad1685a979fe2b385db6f5e3fde5ca49a3c8c6/ChangeLog) | [examples/mahjong-solitaire](examples/mahjong-solitaire/README.md) | 2026-12-26 |
 | 3 | [KMahjongg, GameData.cpp (19 January 2009)](https://invent.kde.org/games/kmahjongg/-/blob/b297debe0ba9078f62177fa978dc57e63c72866f/GameData.cpp) | [examples/mahjong-solitaire](examples/mahjong-solitaire/README.md) | 2026-12-26 |
@@ -11669,6 +11699,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Reeves, Galak-Z: The Dimensional Review (Game Informer, 6 August 2015)](https://gameinformer.com/games/galak-z_the_dimensional/b/playstation4/archive/2015/08/06/galak-z-the-dimensional-game-informer-review) | [examples/galak-z](examples/galak-z/README.md) | 2026-12-23 |
 | 3 | [Reeves, Super Meat Boy Forever Review: Hardcore Hurdling (Game Informer, 2021)](https://gameinformer.com/review/super-meat-boy-forever/super-meat-boy-forever-review-hardcore-hurdling) | [examples/super-meat-boy-forever](examples/super-meat-boy-forever/README.md) | 2026-12-23 |
 | 3 | [Riders Republic on Steam (store page)](https://store.steampowered.com/app/2290180/Riders_Republic/) | [examples/riders-republic](examples/riders-republic/README.md) | 2026-12-24 |
+| 3 | [Rio Grande Games, Dominion: Adventures rules (2021)](https://www.riograndegames.com/wp-content/uploads/2022/03/Dominion-Rules-Adventures.pdf) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
+| 3 | [Rio Grande Games, Dominion: Allies rules (2021)](https://www.riograndegames.com/wp-content/uploads/2021/09/Dominion-Allies-Rules.pdf) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
+| 3 | [Rio Grande Games, Dominion: Cornucopia & Guilds rules (2023)](https://www.riograndegames.com/wp-content/uploads/2024/02/CornucopiaGuilds.pdf) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
+| 3 | [Rio Grande Games, Dominion: Empires rules (2021)](https://www.riograndegames.com/wp-content/uploads/2022/03/Dominion-Rules-Empires.pdf) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
+| 3 | [Rio Grande Games, Dominion: Menagerie rules](https://www.riograndegames.com/wp-content/uploads/2020/01/DominionMenagerie.pdf) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
+| 3 | [Rio Grande Games, Dominion: Plunder rules (2022)](https://www.riograndegames.com/wp-content/uploads/2022/08/DomPlunder.pdf) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
 | 3 | [Road 96, Our new game had launched! (Steam, 22 April 2026)](https://store.steampowered.com/news/app/1466640/view/540010953256730719) | [examples/road-96](examples/road-96/README.md) | 2026-12-24 |
 | 3 | [Road 96: Mile 0 (Steam)](https://store.steampowered.com/app/2095340/Road_96_Mile_0/) | [examples/road-96](examples/road-96/README.md) | 2026-12-24 |
 | 3 | [Robohash](https://robohash.org/) | [examples/identicons](examples/identicons/README.md) | 2026-12-23 |
@@ -11728,6 +11764,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Short, Moon Hunters Launches on PS4 July 19, 2016 (PlayStation Blog, 2016)](https://blog.playstation.com/2016/05/27/moon-hunters-launches-on-ps4-july-12-2016/) | [examples/moon-hunters](examples/moon-hunters/README.md) | 2026-12-23 |
 | 3 | [Short, Rescue on Fractalus (Page 6, issue 19, January 1986)](https://www.page6.org/archive/issue_19/page_37.htm) | [examples/rescue-on-fractalus](examples/rescue-on-fractalus/README.md) | 2026-12-24 |
 | 3 | [Show HN: Linjat (22 January 2019)](https://news.ycombinator.com/item?id=18968378) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
+| 3 | [Shuffle iT forum, Familiar Cards (2018)](https://forum.shuffleit.nl/index.php?topic=2916.0) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
 | 3 | [Shut Up & Sit Down, Games News 26/11/18](https://www.shutupandsitdown.com/games-news-26-11-18/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
 | 3 | [Silversides, Amiga Classics: Captive (The Average Gamer, 2010)](https://www.theaveragegamer.com/2010/02/24/amiga-classics-captive/) | [examples/captive](examples/captive/README.md) | 2026-12-24 |
 | 3 | [Simon, Felix, jacksonmj and others, OpenCl (Powder Toy forum, 2010 to 2014)](https://powdertoy.co.uk/Discussions/Thread/View.html?Thread=238&PageNum=7) | [examples/the-powder-toy](examples/the-powder-toy/README.md) | 2026-12-26 |
@@ -11808,6 +11845,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Square Enix, Rise of the Tomb Raider: 20 Year Celebration press release (2016)](https://press.na.square-enix.com/Video-Game-and-Entertainment-Icon-Celebrates-Two-Decades-of-Adventures) | [examples/rise-of-the-tomb-raider](examples/rise-of-the-tomb-raider/README.md) | 2026-12-22 |
 | 3 | [Star of Providence Wiki, Team D-13](https://starofprovidence.wiki.gg/wiki/Team_D-13) | [examples/star-of-providence](examples/star-of-providence/README.md) | 2026-12-23 |
 | 3 | [Star of Providence Wiki, Unlockables](https://starofprovidence.wiki.gg/wiki/Unlockables) | [examples/star-of-providence](examples/star-of-providence/README.md) | 2026-12-23 |
+| 3 | [StarCraft II, Season 3 Ladder Map Pool Updates (Blizzard, 2011)](https://news.blizzard.com/en-us/article/2943356/season-3-ladder-map-pool-updates) | [specific/game-design](specific/game-design/README.md) | 2026-12-26 |
 | 3 | [Steam forum, All map seeds look the same (2025)](https://steamcommunity.com/app/3274580/discussions/0/802331141613903410/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
 | 3 | [Steam forum, Always the same starting island? (2025)](https://steamcommunity.com/app/3274580/discussions/0/802331141614130977/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
 | 3 | [Steam forum, Anno1800, Map Types and Best Map Seeds (2019)](https://steamcommunity.com/app/916440/discussions/0/1678064284147598504/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
@@ -11837,6 +11875,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Steam, Deep Rock Galactic: Survivor (store page)](https://store.steampowered.com/app/2321470/Deep_Rock_Galactic_Survivor/) | [examples/deep-rock-galactic-survivor](examples/deep-rock-galactic-survivor/README.md) | 2026-12-26 |
 | 3 | [Steam, Deep Rock Galactic: Survivor, most helpful negative reviews of all time (in English, read on 26 December 2026)](https://steamcommunity.com/app/2321470/negativereviews/?browsefilter=toprated&filterLanguage=english) | [examples/deep-rock-galactic-survivor](examples/deep-rock-galactic-survivor/README.md) | 2026-12-26 |
 | 3 | [Steam, Deep Rock Galactic: Survivor, most helpful negative reviews of the year (in English, read on 26 December 2026)](https://steamcommunity.com/app/2321470/negativereviews/?browsefilter=trendyear&filterLanguage=english) | [examples/deep-rock-galactic-survivor](examples/deep-rock-galactic-survivor/README.md) | 2026-12-26 |
+| 3 | [Steam, Dominion (Temple Gates Games, store page)](https://store.steampowered.com/app/1131620/Dominion/) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
+| 3 | [Steam, Dominion discussions: Banning cards (April 2025)](https://steamcommunity.com/app/1131620/discussions/0/592893668812143420/) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
 | 3 | [Steam, From Dust](https://store.steampowered.com/app/33460/From_Dust/) | [examples/from-dust](examples/from-dust/README.md) | 2026-12-23 |
 | 3 | [Steam, Moon Hunters](https://store.steampowered.com/app/320040/Moon_Hunters/) | [examples/moon-hunters](examples/moon-hunters/README.md) | 2026-12-23 |
 | 3 | [Steam, Mother Machine (store page)](https://store.steampowered.com/app/1555980/Mother_Machine/) | [examples/mother-machine](examples/mother-machine/README.md) | 2026-12-23 |
@@ -12015,6 +12055,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Urban Games, Train Fever: Developer Info](https://www.train-fever.com/modding/developer/) | [examples/transport-fever](examples/transport-fever/README.md) | 2026-12-26 |
 | 3 | [Urban Games, Train Fever: Diamond crossovers, better usability and many improvements (Steam, 2015)](https://store.steampowered.com/news/app/304730/view/2900837329928183346) | [examples/transport-fever](examples/transport-fever/README.md) | 2026-12-26 |
 | 3 | [Urban Games, Train Fever: Tram catenary, asset tool, map import and many improvements (Steam, 2016)](https://store.steampowered.com/news/app/304730/view/2900837329928183044) | [examples/transport-fever](examples/transport-fever/README.md) | 2026-12-26 |
+| 3 | [Vaccarino, Donald X.'s Guide to 12 Dominion Expansions (2019)](https://dominionstrategy.com/2019/02/22/donald-x-s-guide-to-12-dominion-expansions/) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
 | 3 | [Valve, Official Portal 2 Website, Blog](https://www.thinkwithportals.com/blog.php) | [examples/portal-2](examples/portal-2/README.md) | 2026-12-23 |
 | 3 | [Valve, The Fourth Season (Steam, 21 January 2026)](https://steamcommunity.com/games/CSGO/announcements/detail/511855214544814489) | [examples/counter-strike](examples/counter-strike/README.md) | 2026-12-22 |
 | 3 | [van den Barselaar, Fallen London 2025 Recap and Roadmap for Early 2026 (Failbetter Games, 2025)](https://www.failbettergames.com/news/fallen-london-roadmap-for-early-2026) | [examples/fallen-london](examples/fallen-london/README.md) | 2026-12-24 |
@@ -12071,6 +12112,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Worthplaying, F.E.A.R. v1.02 SDK and server files available (2005)](https://worthplaying.com/article/2005/11/23/news/29233-fear-v102-sdk-win32linux-server-files-available-now) | [examples/fear](examples/fear/README.md) | 2026-12-05 |
 | 3 | [WorthPlaying, Weird Worlds: Return to Infinite Space Now Available (29 November 2005)](https://worthplaying.com/article/2005/11/29/news/29348-weird-worlds-return-to-infinite-space-now-available/) | [examples/strange-adventures](examples/strange-adventures/README.md) | 2026-12-26 |
 | 3 | [Wossname and others, Clustered start (Steam forum, November 2026)](https://steamcommunity.com/app/392110/discussions/0/570429190779727197/) | [examples/endless-space-2](examples/endless-space-2/README.md) | 2026-12-26 |
+| 3 | [Wray, SdJ Re-Reviews #31: Dominion (Opinionated Gamers, 2015)](https://opinionatedgamers.com/2015/12/13/sdj-re-reviews-31-dominion/) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
 | 3 | [Wright, Interfacing to Microworlds (Stanford seminar abstract, 1996)](https://hci.stanford.edu/seminar/abstracts/95-96/960426-wright.html) | [examples/simcity](examples/simcity/README.md) | 2026-12-23 |
 | 3 | [Yahoo Tech, A beginner's guide to Threes (2014)](https://tech.yahoo.com/general/article/a-beginners-guide-to-threes-the-numbers-game-you-77080683484.html) | [examples/threes](examples/threes/README.md) | 2026-12-23 |
 | 3 | [YinYin, Content (Steam forum, 2025)](https://steamcommunity.com/app/1555980/discussions/0/591766950678372991/) | [examples/mother-machine](examples/mother-machine/README.md) | 2026-12-23 |
@@ -12089,6 +12131,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 2 | [Hacker News, ships in PlayCanvas (daredevildave, 2016)](https://news.ycombinator.com/item?id=11930967) | [examples/spaceship-generator](examples/spaceship-generator/README.md) | 2026-12-23 |
 | 2 | [Infinigen, LICENSE (version 1.3.3, May 2024)](https://github.com/princeton-vl/infinigen/blob/f5bcba8de47623da9b715348cf95822445e0e9a7/LICENSE) | [examples/infinigen](examples/infinigen/README.md) | 2026-12-23 |
 | 2 | [Infinigen, trailer_video.gin (version 1.3.3, May 2024)](https://github.com/princeton-vl/infinigen/blob/f5bcba8de47623da9b715348cf95822445e0e9a7/infinigen_examples/configs/trailer_video.gin) | [examples/infinigen](examples/infinigen/README.md) | 2026-12-23 |
+| 2 | [KingdomCreator, rand.ts](https://github.com/blakevanlan/KingdomCreator/blob/8e5db9fb926ce0a08e5040fa2f51cdc0c4639e02/src/utils/rand.ts) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
 | 2 | [MakeHuman community, MakeHuman 1.3.0 has been released (news, 2024)](https://static.makehumancommunity.org/news/2024-05-11-makehuman-1-3-0-has-been-released.html) | [examples/makehuman](examples/makehuman/README.md) | 2026-12-23 |
 | 2 | [Micropolis manual, credits](https://github.com/SimHacker/MicropolisCore/blob/86d991a286b8271a20643c421aceeec67db311aa/documentation/manual/credits.html) | [examples/simcity](examples/simcity/README.md) | 2026-12-23 |
 | 2 | [Micropolis Public Name License (Micropolis GmbH, 2024)](https://github.com/SimHacker/MicropolisCore/blob/86d991a286b8271a20643c421aceeec67db311aa/MicropolisPublicNameLicense.md) | [examples/simcity](examples/simcity/README.md) | 2026-12-23 |
@@ -12100,7 +12143,13 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 2 | [Powder Toy Wiki, Compatibility mode](https://powdertoy.co.uk/Wiki/W/Compatibility_mode.html) | [examples/the-powder-toy](examples/the-powder-toy/README.md) | 2026-12-26 |
 | 2 | [Powder Toy Wiki, Mod collection](https://powdertoy.co.uk/Wiki/W/Mod_collection.html) | [examples/the-powder-toy](examples/the-powder-toy/README.md) | 2026-12-26 |
 | 2 | [Random maps (Steam forum, March 2024)](https://steamcommunity.com/app/867210/discussions/0/4356743320312576439/) | [examples/songs-of-conquest](examples/songs-of-conquest/README.md) | 2026-12-23 |
+| 2 | [Rio Grande Games, Dominion: Hinterlands rules, first edition](https://www.riograndegames.com/wp-content/uploads/2013/02/Dominion-Hinterlands-Rules.pdf) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
+| 2 | [Rio Grande Games, Dominion: Intrigue rules, second edition](https://www.riograndegames.com/wp-content/uploads/2016/09/Dominion-Intrigue-2nd-Edition-Rules.pdf) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
+| 2 | [Rio Grande Games, Dominion: Nocturne rules (2017)](https://www.riograndegames.com/wp-content/uploads/2017/08/Dominion-Nocturne-Rules.pdf) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
+| 2 | [Rio Grande Games, Dominion: Renaissance rules (2021)](https://www.riograndegames.com/wp-content/uploads/2022/03/Dominion-Rules-Renaissance.pdf) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
+| 2 | [Rio Grande Games, Dominion: Seaside rules, second edition (2022)](https://www.riograndegames.com/wp-content/uploads/2022/01/Seaside2nd.pdf) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
 | 2 | [Snitchez, Immortal enemy (Steam forum, 4 August 2017)](https://steamcommunity.com/app/603960/discussions/1/3223871682613309751/) | [examples/star-of-providence](examples/star-of-providence/README.md) | 2026-12-23 |
+| 2 | [Steam, Dominion discussions: Banning cards (November 2023)](https://steamcommunity.com/app/1131620/discussions/0/5774239174019888393/) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
 | 2 | [The Powder Toy, Client.cpp (source code, version 100.1)](https://github.com/The-Powder-Toy/The-Powder-Toy/blob/d768aeb89acad986bd252d7e904bf44bb374545f/src/client/Client.cpp) | [examples/the-powder-toy](examples/the-powder-toy/README.md) | 2026-12-26 |
 | 2 | [The Powder Toy, LICENSE](https://github.com/The-Powder-Toy/The-Powder-Toy/blob/d768aeb89acad986bd252d7e904bf44bb374545f/LICENSE) | [examples/the-powder-toy](examples/the-powder-toy/README.md) | 2026-12-26 |
 | 2 | [The Powder Toy, PROT.cpp (source code, version 100.1)](https://github.com/The-Powder-Toy/The-Powder-Toy/blob/d768aeb89acad986bd252d7e904bf44bb374545f/src/simulation/elements/PROT.cpp) | [examples/the-powder-toy](examples/the-powder-toy/README.md) | 2026-12-26 |
