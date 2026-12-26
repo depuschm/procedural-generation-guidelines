@@ -53,7 +53,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - The lonely summit: climbs, annealing and the complete list on a small ferry deck, and how low the neighbours of the hardest one lie (Rush Hour, `SBS-26`)
 - One move or four? Rank puzzles by moves and by steps, then play them (Rush Hour)
 - Is this one needed? The same barge is idle from one start and needed from another (Rush Hour, `PUZZ-5`)
-- A caterer on credit: the same courses, saved for or bought on debt, and then a slow eater (Roche Fusion, `QUEST-13`)
 - The promise that may be empty: a limit on bad luck that leaks (Roche Fusion, `ITEM-10`)
 - One firefly, a whole picture: a jumping point, the logarithm, a full turn as a loop, and a test that looks at one moment (Electric Sheep, `TEX-41`)
 - How soon it all comes back: 25 songs, ten each evening, and how long until all were heard (Dominion)

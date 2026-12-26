@@ -334,6 +334,14 @@ The next demo belongs to [`TAX-89`](#TAX-89). A small program for marble runs ha
 
 </div>
 
+The next one belongs to [`TAX-90`](#TAX-90). Three kitchens cook at certain prices, and the wishes grow during the evening. With holes between the prices almost every evening falls silent. If each kitchen stretches its range a little, the holes close, and 39 of 100 evenings still fail at the upper end. Wishing again until something fits hides the fault, but the dear wishes are lost, so the game gets easier without anybody noticing:
+
+<div class="demo" data-demo="a-caterer-on-credit" data-step="8" data-steps="8-9" markdown>
+
+[Interactive demo: A caterer on credit, steps 8 to 9](../demos/a-caterer-on-credit.html#step=8&steps=8-9)
+
+</div>
+
 The demo shows [`TAX-61`](#TAX-61) with a toy railway: fix only the number of pieces, their kinds in order, everything but the lengths, or every size. In step 8 the fixed order hardly ever fits, and the piece to blame isn't the one where it fails.
 
 <div class="demo" data-demo="a-railway-from-one-box" data-step="6" data-steps="6-8" markdown>
