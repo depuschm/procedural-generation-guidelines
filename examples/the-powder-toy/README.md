@@ -76,6 +76,14 @@ Particles near the top act before those near the bottom. If you place them well,
 
 A small model shows how sharp that is. It ran the four particles in all 24 possible orders. In the 4 orders in which the part comes before the converter and the converter before the battery, the part fired in every frame. In the other 20 it never fired at all. Without the converter it fired in one frame out of eight (this page's own model, after [Simulation.cpp](https://github.com/The-Powder-Toy/The-Powder-Toy/blob/d768aeb89acad986bd252d7e904bf44bb374545f/src/simulation/Simulation.cpp) and [SPRK.cpp](https://github.com/The-Powder-Toy/The-Powder-Toy/blob/d768aeb89acad986bd252d7e904bf44bb374545f/src/simulation/elements/SPRK.cpp)).
 
+The demo tells the same story at a village fête. Four cooks share a pan, and a pancake comes in every round with only 2 of their 24 orders. Then the fête is saved overnight, which sorts the list. A repair that hides the order altogether is no way out for those who have built on it: of all small machines of this kind only 16 of 100 go on as before.
+
+<div class="demo" data-demo="who-goes-first" data-step="7" data-steps="6-10" markdown>
+
+[Interactive demo: Who goes first?, steps 6 to 10](../../demos/who-goes-first.html#step=7&steps=6-10)
+
+</div>
+
 From such tricks players have built computers. R216K2A of 2018 is a 16-bit computer with a memory of 2,048 cells ([LBPHacker, R216 manual](https://github.com/LBPHacker/R216/blob/343e02d1d395c8109f6728b185ecce744378d2c0/manual.md), [R216K2A thread, 2018](https://powdertoy.co.uk/Discussions/Thread/View.html?Thread=22833)). It often carries out "more than a hundred small operations in a single frame". Its maker is LBPHacker, who also maintains the game. In the manual "time flows downwards": what happens near the top border happens earlier, so a complex part can be told "by its size rather than by the time it takes" ([LBPHacker, R216 manual](https://github.com/LBPHacker/R216/blob/343e02d1d395c8109f6728b185ecce744378d2c0/manual.md)). krawthekrow built a unit that runs the Game of Life, and warns players not to take the craft for engineering: the physics is "in no way realistic", and noise is never a problem ([krawthekrow, Subframe](https://krawthekrow.github.io/subframe.html)).
 
 ### The makers and the quirk

@@ -21,7 +21,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 
 - A garden described in ten lines: each detail exact, one of a kind, or anything (MiniHack, `TAX-61`)
 - A list used twice: go on, turn it round or shuffle again (A Link to the Past Randomizer, `SEED-53`)
-- Who goes first? A small machine that depends on the order of a list (The Powder Toy, `TAX-88`)
 - A tree from sixty bits, to cross and to breed (The Powder Toy)
 - Four ways to hide the same key (A Link to the Past Randomizer, `QUEST-25`)
 - A teacher who changed the odds (MiniHack)
