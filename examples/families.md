@@ -289,8 +289,11 @@ flowchart LR
   end
   subgraph f_powder_game ["Family of Powder Game"]
     g_powder_game["Powder Game<br/>2007"]
+    g_the_powder_toy["The Powder Toy<br/>2008"]
+    g_dust["dust<br/>2015"]
     g_sandspiel["Sandspiel<br/>2018"]
     g_sandspiel_studio["Sandspiel Studio<br/>2022"]
+    g_the_powder_box["The Powder Box<br/>2023"]
   end
   subgraph f_supreme_commander ["Family of Supreme Commander"]
     g_supreme_commander["Supreme Commander<br/>2007"]
@@ -386,6 +389,15 @@ flowchart LR
     g_altos_adventure["Alto's Adventure<br/>2015"]
     g_altos_odyssey["Alto's Odyssey<br/>2018"]
   end
+  subgraph f_alttp_entrance_randomizer ["Family of Super Metroid Randomizer"]
+    g_super_metroid_randomizer["Super Metroid Randomizer<br/>2012"]
+    g_alttp_randomizer["A Link to the Past Randomizer (Dessyreqt and others)<br/>2016"]
+    g_alttp_vt_randomizer["A Link to the Past Randomizer (alttpr.com)<br/>2016"]
+    g_alttp_entrance_randomizer["A Link to the Past Entrance Randomizer<br/>2017"]
+    g_oot_randomizer["Ocarina of Time Randomizer<br/>2018"]
+    g_alttp_door_randomizer["A Link to the Past Door Randomizer<br/>2019"]
+    g_archipelago["Archipelago<br/>2020"]
+  end
   subgraph f_cube_world ["Family of Cube World"]
     g_cube_world["Cube World<br/>2013"]
     g_veloren["Veloren<br/>2018"]
@@ -476,10 +488,6 @@ flowchart LR
   subgraph f_20xx ["Family of 20XX"]
     g_20xx["20XX<br/>2017"]
     g_30xx["30XX<br/>2023"]
-  end
-  subgraph f_alttp_entrance_randomizer ["Family of A Link to the Past Entrance Randomizer"]
-    g_alttp_entrance_randomizer["A Link to the Past Entrance Randomizer<br/>2017"]
-    g_oot_randomizer["Ocarina of Time Randomizer<br/>2018"]
   end
   subgraph f_from_other_suns ["Family of From Other Suns"]
     g_from_other_suns["From Other Suns<br/>2017"]
@@ -655,6 +663,10 @@ flowchart LR
   g_fallen_london -->|successor| g_sunless_sea
   g_spelunky -->|influence| g_the_swindle
   g_left_4_dead -->|influence| g_vermintide
+  g_powder_game -->|influence| g_dust
+  g_the_powder_toy -->|influence| g_dust
+  g_super_metroid_randomizer -->|based on| g_alttp_randomizer
+  g_alttp_randomizer -->|port| g_alttp_vt_randomizer
   g_traveller -->|variant| g_cepheus_engine
   g_civilization_v -->|sequel| g_civilization_vi
   g_evolved_virtual_creatures -->|influence| g_evolution
@@ -662,6 +674,7 @@ flowchart LR
   g_minecraft -->|influence| g_vintage_story
   g_model_synthesis -->|based on| g_wavefunctioncollapse
   g_xcom_enemy_unknown -->|sequel| g_xcom_2
+  g_alttp_vt_randomizer -->|influence| g_alttp_entrance_randomizer
   g_the_binding_of_isaac -->|influence| g_a_robot_named_fight
   g_mapgen2 -->|influence| g_azgaars_fantasy_map_generator
   g_spelunky -->|influence| g_dead_cells
@@ -687,12 +700,14 @@ flowchart LR
   g_musicvae -->|based on| g_multitrack_musicvae
   g_alttp_entrance_randomizer -->|based on| g_oot_randomizer
   g_powder_game -->|influence| g_sandspiel
+  g_dust -->|influence| g_sandspiel
   g_king_of_dragon_pass -->|successor| g_six_ages
   g_canabalt -->|influence| g_sure_footing
   g_launchpad -->|influence| g_sure_footing
   g_cube_world -->|influence| g_veloren
   g_boxoban -->|based on| g_gym_sokoban
   g_mapgen2 -->|successor| g_mapgen4
+  g_alttp_entrance_randomizer -->|based on| g_alttp_door_randomizer
   g_anno_2205 -->|sequel| g_anno
   g_horizon_zero_dawn -->|influence| g_astroneer
   g_dwarf_fortress -->|influence| g_barotrauma
@@ -711,6 +726,7 @@ flowchart LR
   g_train_fever -->|sequel| g_transport_fever_2
   g_ftl -->|influence| g_wildermyth
   g_angband_3_3 -->|version| g_angband_4_2
+  g_alttp_entrance_randomizer -->|fork| g_archipelago
   g_talakat -->|influence| g_baba_is_yall
   g_brogue -->|continuation| g_brogue_ce
   g_cataclysm_dda -->|fork| g_cataclysm_bn
@@ -754,6 +770,7 @@ flowchart LR
   g_six_ages -->|sequel| g_six_ages_2
   g_daggerfall -->|influence| g_starfield
   g_breath_of_the_wild -->|sequel| g_tears_of_the_kingdom
+  g_the_powder_toy -->|influence| g_the_powder_box
   g_slay_the_spire -->|influence| g_balatro
   g_luck_be_a_landlord -->|influence| g_balatro
   g_craftax_classic -->|based on| g_craftax
@@ -780,7 +797,7 @@ flowchart LR
   g_road_96 -->|successor| g_tides_of_tomorrow
   g_transport_fever_2 -->|sequel| g_transport_fever_3
   classDef page stroke-width:3px
-  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_frontier_elite_2,g_frontier_first_encounters,g_oolite,g_elite_dangerous,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_slay_the_spire_2,g_minecraft,g_deep_rock_galactic,g_left_4_dead,g_left_4_dead_2,g_warframe,g_ultima_online,g_star_wars_galaxies,g_path_of_exile,g_shadow_of_mordor,g_rogue_legacy,g_watch_dogs_legion,g_into_the_breach,g_darkest_dungeon,g_darkest_dungeon_2,g_wildermyth,g_luck_be_a_landlord,g_balatro,g_vampire_survivors,g_brotato,g_hades,g_risk_of_rain_2,g_openttd,g_train_fever,g_transport_fever_2,g_transport_fever_3,g_cube_world,g_veloren,g_cataclysm_dda,g_civilization,g_freeciv,g_luanti,g_vintage_story,g_crafter,g_oasis,g_obsidian,g_shattered_pixel_dungeon,g_age_of_empires_ii,g_0_ad,g_openxcom,g_xcom_2,g_phoenix_point,g_unciv,g_tales_of_maj_eyal,g_rift_wizard,g_star_control_ii,g_worm_run,g_pioneer,g_barotrauma,g_facade,g_versu,g_evolved_virtual_creatures,g_evolution,g_chasm,g_mini_metro,g_mini_motorways,g_space_station_14,g_freeorion,g_remnants_of_the_precursors,g_30xx,g_unexplored,g_obstacle_tower,g_unexplored_2,g_game_o_matic,g_king_of_dragon_pass,g_infinite_refraction,g_supreme_commander_2,g_fear,g_quake_iii_arena,g_horizon_zero_dawn,g_astroneer,g_ghost_of_tsushima,g_grow_home,g_black_and_white,g_microsoft_flight_simulator,g_rise_of_the_tomb_raider,g_killzone_2,g_halo_ce,g_halo_2,g_halo_3,g_battlefield_bad_company,g_battlefield_3,g_wavefunctioncollapse,g_bad_north,g_townscaper,g_tiny_glade,g_audiosurf,g_audiosurf_2,g_simcity,g_micropolis,g_the_sims,g_the_crush_house,g_the_binding_of_isaac,g_star_of_providence,g_the_binding_of_isaac_rebirth,g_a_robot_named_fight,g_invisible_inc,g_ultima_ratio_regum,g_keeperrl,g_hyperrogue,g_megabonk,g_deep_rock_galactic_survivor,g_spore,g_the_sapling,g_noctis,g_mapgen1,g_mapgen2,g_azgaars_fantasy_map_generator,g_stargen,g_identicon,g_monsterid,g_wavatars,g_threes,g_canabalt,g_sure_footing,g_coinrun,g_procgen_benchmark,g_boxoban,g_infinite_mario_bros,g_mario_gpt,g_sandspiel,g_sandspiel_studio,g_openra,g_ghost_recon_wildlands,g_hammurabi,g_talk_of_the_town,g_bad_news,g_freecell,g_oot_randomizer,g_petz,g_gemini,g_germinate,g_talakat,g_baba_is_yall,g_the_witcher_3,g_assassins_creed_odyssey,g_creatures,g_traveller,g_spaceship_generator,g_musicvae,g_metadrive,g_the_swindle,g_humankind,g_pacific_drive,g_mother_machine,g_everspace,g_everspace_2,g_remnant_ii,g_eldritch,g_downwell,g_riders_republic,g_breath_of_the_wild,g_tears_of_the_kingdom,g_reigns,g_reigns_her_majesty,g_road_96,g_race_the_sun,g_fallen_london,g_altos_adventure,g_altos_odyssey,g_80_days,g_heavens_vault,g_arena,g_daggerfall,g_starfield,g_anno,g_the_sentinel,g_rescue_on_fractalus,g_populous,g_starflight,g_the_lords_of_midnight,g_doomdarks_revenge,g_midwinter,g_flames_of_freedom,g_seven_cities_of_gold,g_heart_of_africa,g_seven_cities_of_gold_1993,g_captive,g_liberation_captive_2,g_lander,g_zarch,g_toejam_and_earl,g_toejam_and_earl_3,g_back_in_the_groove,g_minihack page
+  class g_rogue,g_nethack,g_angband,g_angband_3_3,g_angband_4_2,g_dcss,g_brogue,g_cogmind,g_brogue_ce,g_elite,g_frontier_elite_2,g_frontier_first_encounters,g_oolite,g_elite_dangerous,g_spelunky,g_dead_cells,g_dwarf_fortress,g_rimworld,g_diablo,g_borderlands,g_borderlands_2,g_borderlands_3,g_borderlands_4,g_ftl,g_slay_the_spire,g_slay_the_spire_2,g_minecraft,g_deep_rock_galactic,g_left_4_dead,g_left_4_dead_2,g_warframe,g_ultima_online,g_star_wars_galaxies,g_path_of_exile,g_shadow_of_mordor,g_rogue_legacy,g_watch_dogs_legion,g_into_the_breach,g_darkest_dungeon,g_darkest_dungeon_2,g_wildermyth,g_luck_be_a_landlord,g_balatro,g_vampire_survivors,g_brotato,g_hades,g_risk_of_rain_2,g_openttd,g_train_fever,g_transport_fever_2,g_transport_fever_3,g_cube_world,g_veloren,g_cataclysm_dda,g_civilization,g_freeciv,g_luanti,g_vintage_story,g_crafter,g_oasis,g_obsidian,g_shattered_pixel_dungeon,g_age_of_empires_ii,g_0_ad,g_openxcom,g_xcom_2,g_phoenix_point,g_unciv,g_tales_of_maj_eyal,g_rift_wizard,g_star_control_ii,g_worm_run,g_pioneer,g_barotrauma,g_facade,g_versu,g_evolved_virtual_creatures,g_evolution,g_chasm,g_mini_metro,g_mini_motorways,g_space_station_14,g_freeorion,g_remnants_of_the_precursors,g_30xx,g_unexplored,g_obstacle_tower,g_unexplored_2,g_game_o_matic,g_king_of_dragon_pass,g_infinite_refraction,g_supreme_commander_2,g_fear,g_quake_iii_arena,g_horizon_zero_dawn,g_astroneer,g_ghost_of_tsushima,g_grow_home,g_black_and_white,g_microsoft_flight_simulator,g_rise_of_the_tomb_raider,g_killzone_2,g_halo_ce,g_halo_2,g_halo_3,g_battlefield_bad_company,g_battlefield_3,g_wavefunctioncollapse,g_bad_north,g_townscaper,g_tiny_glade,g_audiosurf,g_audiosurf_2,g_simcity,g_micropolis,g_the_sims,g_the_crush_house,g_the_binding_of_isaac,g_star_of_providence,g_the_binding_of_isaac_rebirth,g_a_robot_named_fight,g_invisible_inc,g_ultima_ratio_regum,g_keeperrl,g_hyperrogue,g_megabonk,g_deep_rock_galactic_survivor,g_spore,g_the_sapling,g_noctis,g_mapgen1,g_mapgen2,g_azgaars_fantasy_map_generator,g_stargen,g_identicon,g_monsterid,g_wavatars,g_threes,g_canabalt,g_sure_footing,g_coinrun,g_procgen_benchmark,g_boxoban,g_infinite_mario_bros,g_mario_gpt,g_sandspiel,g_sandspiel_studio,g_the_powder_toy,g_openra,g_ghost_recon_wildlands,g_hammurabi,g_talk_of_the_town,g_bad_news,g_freecell,g_alttp_vt_randomizer,g_oot_randomizer,g_petz,g_gemini,g_germinate,g_talakat,g_baba_is_yall,g_the_witcher_3,g_assassins_creed_odyssey,g_creatures,g_traveller,g_spaceship_generator,g_musicvae,g_metadrive,g_the_swindle,g_humankind,g_pacific_drive,g_mother_machine,g_everspace,g_everspace_2,g_remnant_ii,g_eldritch,g_downwell,g_riders_republic,g_breath_of_the_wild,g_tears_of_the_kingdom,g_reigns,g_reigns_her_majesty,g_road_96,g_race_the_sun,g_fallen_london,g_altos_adventure,g_altos_odyssey,g_80_days,g_heavens_vault,g_arena,g_daggerfall,g_starfield,g_anno,g_the_sentinel,g_rescue_on_fractalus,g_populous,g_starflight,g_the_lords_of_midnight,g_doomdarks_revenge,g_midwinter,g_flames_of_freedom,g_seven_cities_of_gold,g_heart_of_africa,g_seven_cities_of_gold_1993,g_captive,g_liberation_captive_2,g_lander,g_zarch,g_toejam_and_earl,g_toejam_and_earl_3,g_back_in_the_groove,g_minihack page
 ```
 
 <!-- /lineage-tree -->
@@ -838,7 +855,7 @@ flowchart LR
 | Identicon (Don Park) | 3 | 2007 | [Identicons](identicons/README.md#family) |
 | Model synthesis (Paul Merrell) | 2 | 2007 to 2016 | [WaveFunctionCollapse](wavefunctioncollapse/README.md#family) |
 | OBLIGE Level Maker | 2 | 2007 to 2021 | [Obsidian](obsidian/README.md#family) |
-| Powder Game | 3 | 2007 to 2022 | [Sandspiel](sandspiel/README.md#family) |
+| Powder Game | 6 | 2007 to 2023 | [The Powder Toy](the-powder-toy/README.md#family) |
 | Supreme Commander | 3 | 2007 to 2014 | [Supreme Commander 2](supreme-commander-2/README.md#family) |
 | Audiosurf | 2 | 2008 to 2015 | [Audiosurf](audiosurf/README.md#family) |
 | Left 4 Dead | 5 | 2008 to 2021 | [Left 4 Dead](left-4-dead/README.md#family) |
@@ -854,6 +871,7 @@ flowchart LR
 | Ghost Recon: Future Soldier | 2 | 2012 to 2017 | [Ghost Recon Wildlands](ghost-recon-wildlands/README.md#family) |
 | Pixel Dungeon | 2 | 2012 to 2014 | [Shattered Pixel Dungeon](shattered-pixel-dungeon/README.md#family) |
 | Ski Safari | 3 | 2012 to 2018 | [Alto's Adventure and Alto's Odyssey](altos-odyssey/README.md#family) |
+| Super Metroid Randomizer | 7 | 2012 to 2020 | [A Link to the Past Randomizer](alttpr/README.md#family) |
 | Cube World | 2 | 2013 to 2018 | [Veloren](veloren/README.md#family) |
 | Race the Sun | 2 | 2013 to 2021 | [Race the Sun](race-the-sun/README.md#family) |
 | Risk of Rain | 3 | 2013 to 2023 | [Risk of Rain 2](risk-of-rain-2/README.md#family) |
@@ -874,7 +892,6 @@ flowchart LR
 | Steep | 2 | 2016 to 2021 | [Riders Republic](riders-republic/README.md#family) |
 | Watch Dogs 2 | 2 | 2016 to 2020 | [Watch Dogs](watch-dogs-legion/README.md#family) |
 | 20XX | 2 | 2017 to 2023 | [30XX](30xx/README.md#family) |
-| A Link to the Past Entrance Randomizer | 2 | 2017 to 2018 | [Ocarina of Time Randomizer](oot-randomizer/README.md#family) |
 | From Other Suns | 3 | 2017 to 2023 | [Remnant II](remnant-ii/README.md#family) |
 | Horizon Zero Dawn | 3 | 2017 to 2022 | [Horizon Zero Dawn](horizon-zero-dawn/README.md#family) |
 | The Legend of Zelda: Breath of the Wild | 2 | 2017 to 2023 | [Tears of the Kingdom](tears-of-the-kingdom/README.md#family) |

@@ -217,6 +217,7 @@ Names that are hidden once per game are all known sooner or later ([`ITEM-17`](#
 | [Dicey Dungeons](../../examples/dicey-dungeons/README.md) | Hands out cards from lists for each episode that mods can extend, with a few sure offers and rewards that depend on the first cards (Official data, 2020; Developer) | [Mod API migration guide, 2020](https://github.com/TerryCavanagh/diceydungeons.com/blob/969c1e7d2488a8d2a435c007487e996f5b326b71/modmigrationguide.md) |
 | [ToeJam & Earl](../../examples/toejam-and-earl/README.md) | 25 kinds of wrapped presents, good and bad, whose paper is drawn anew for each game; a friend names them for money, and one present shuffles all names again (Analysis, 1991) | [Harris, 2015](https://www.gamedeveloper.com/design/-play-79-the-re-return-of-toejam-earl) |
 | [Crossy Road](../../examples/crossy-road/README.md) | A prize machine in which duplicates stay possible and an algorithm ends a long run of bad luck, both told on the support page (Official data); a second and a third draw cost more (Observed, 2024) | [Hipster Whale, support](https://www.hipsterwhale.com/crossy-road-support) |
+| [A Link to the Past Randomizer](../../examples/alttpr/README.md) | Sorts a fixed set of items into four heaps and deals only the needed copies with care; plain things go first into the one dungeon that has far more chests than the others (code, version 31.2.2) | [Randomizer.php](https://github.com/sporchia/alttp_vt_randomizer/blob/219fcafd029dab597b8db400efafd8f56f8b4edb/app/Randomizer.php) |
 
 ## Tutorials and further reading
 

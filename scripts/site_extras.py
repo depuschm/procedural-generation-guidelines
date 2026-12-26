@@ -84,6 +84,8 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "the-powder-toy": "lucide/circuit-board",
+    "alttpr": "lucide/list-restart",
     "x-plane": "lucide/tickets-plane",
     "minihack": "lucide/school",
     "transport-fever": "lucide/tram-front",
