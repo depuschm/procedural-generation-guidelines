@@ -7,7 +7,7 @@ Palapeli is a free jigsaw puzzle game from the KDE community. It turns any pictu
 A jigsaw puzzle is a small and clear case of a problem that many generators have: thousands of parts are drawn at random, and no two of them may get in each other's way. Four things make this program worth a page:
 
 - **Its repairs have a history.** At first the Goldberg slicer shrank and redrew plugs that crossed, and left those that still did. After a player's report in August 2010 it takes such plugs away ([grid-rect.cpp, July 2010](https://invent.kde.org/games/palapeli/-/blob/ec1c2791cf2f468b3e6653e26d1d9685a75dd4d9/slicers/goldberg/grid-rect.cpp), [KDE bug 247036](https://bugs.kde.org/show_bug.cgi?id=247036)). A small model of ours shows what each of these steps is good for.
-- **"Millions of different plug shapes"** came in place of seven drawn ones ([Majewsky, 1 October 2009](https://majewsky.wordpress.com/2009/10/01/palapeli-pieces-drop-shadows/)). How many of them can people tell apart? By our count it's about 1,700, if a gap of 2% goes unnoticed.
+- **"Millions of different plug shapes"** came in place of seven drawn ones ([Majewsky, 1 October 2009](https://majewsky.wordpress.com/2009/10/01/palapeli-pieces-drop-shadows/)). How many of them can people tell apart? By our count one shape in about 1,700 looks like a given one, if a gap of 2% goes unnoticed.
 - **It lost its seed.** The cut of 2009 could be repeated from one stored number ([pattern-jigsaw.cpp, February 2009](https://invent.kde.org/games/palapeli/-/blob/76ddde7e5ddf495ef698bb5ed7a1e5d5c9ded079/patterns/pattern-jigsaw.cpp)). Today's can't, although Majewsky left a note about a seed in 2010 ([KDE bug 233784](https://bugs.kde.org/show_bug.cgi?id=233784)).
 - **Its irregular grid** gets even cells without the usual method. Random points push each other away ([grid-voronoi.cpp](https://invent.kde.org/games/palapeli/-/blob/a38694a000546a2f74fa2f35dbc1658627e0dda1/slicers/goldberg/grid-voronoi.cpp)).
 
@@ -179,6 +179,14 @@ The classic slicer draws each of its numbers in 10,000 steps, so "millions" is f
 | Goldberg slicer, "Very diverse" | 4,500 | 210,000, 190 | 0.2 | this page's own model, after [grid-preset.cpp](https://invent.kde.org/games/palapeli/-/blob/a38694a000546a2f74fa2f35dbc1658627e0dda1/slicers/goldberg/grid-preset.cpp) |
 
 So the step from seven drawn shapes to random ones was large, but it was a step from 14 kinds to some 1,700 and not to millions. How many there are depends on how closely people look. With the settings "Ordinary", a side in a puzzle of 1,000 pieces has one wrong partner on average that fits to within 2%.
+
+The demo asks the same about keys. Five numbers make ten thousand million of them, but a lock forgives a little. So one key in 3,204 opens a given door by chance, and in a growing town the first door that a stranger's key opens comes at house 72 on average. All keys and counts are the demo's own.
+
+<div class="demo" data-demo="how-many-keys-are-there-really" data-step="4" data-steps="1-6" markdown>
+
+[Interactive demo: How many keys are there really?, steps 1 to 6](../../demos/how-many-keys-are-there-really.html#step=4&steps=1-6)
+
+</div>
 
 Is that too few? Mathematicians have asked how many different edges a puzzle needs. Martinsson looks at puzzles of n × n pieces that may be turned, whose edges are drawn evenly from q kinds. When n is large, the pieces almost certainly go together in more than one way if q is below about 1.2 n, and if q is above 2 n, in one way only, apart from swapping pieces that are twins ([Martinsson, 2017](https://arxiv.org/abs/1701.04813)). Taken as a rough guide, 14 kinds are too few beyond about 11 × 11 pieces, and 870 are plenty for any puzzle that Palapeli allows. Pieces that can't be turned need about half as many kinds, by the same way of counting (this page's own sum, after [Martinsson, 2017](https://arxiv.org/abs/1701.04813)).
 
