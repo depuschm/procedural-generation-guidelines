@@ -38,6 +38,14 @@ The second family describes each level of the tree with its own numbers. [Saplin
 
 </div>
 
+**A plan inside the seed.** In [The Powder Toy](../../examples/the-powder-toy/README.md) each plant grows from sixty bits that its seed carries, so players can cross two plants and sow the children. The demo does this with a tree of its own. It breeds towards a goal that the visitor sets, and compares that with drawing new seeds. For a slender tree 48 bred ones get as far as about 150 by chance. Crossing isn't the secret: small changes alone do as well. All counts are the demo's own.
+
+<div class="demo" data-demo="a-tree-from-sixty-bits" data-step="8" data-steps="3-10" markdown>
+
+[Interactive demo: A tree from sixty bits, steps 3 to 10](../../demos/a-tree-from-sixty-bits.html#step=8&steps=3-10)
+
+</div>
+
 **Ruffled leaves and petals.** Growth can shape a leaf as well as a tree. In papers on the long leaf and the blooming lily, Mahadevan proposed that the ruffles of rippled leaves and blooming flowers come from a surface that grows more at its edge. Nervous System's Floraform simulates such growth: a surface that grows fastest at its edge ruffles, while growth that is the same everywhere only wrinkles ([Nervous System, Floraform](https://n-e-r-v-o-u-s.com/blog/?p=6721)). Anders Hoff's differential line does the same with a line in 2D ([Hoff, Differential Line](https://inconvergent.net/generative/differential-line/)).
 
 <div class="demo" data-demo="differential-growth" data-step="6" data-steps="1-8" markdown>

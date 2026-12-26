@@ -151,7 +151,15 @@ How much do sixty bits give? A small model of steps 1 to 5, without other elemen
 | 10 | 40 | 131 | 286 | 619 | [PLNT.cpp](https://github.com/The-Powder-Toy/The-Powder-Toy/blob/d768aeb89acad986bd252d7e904bf44bb374545f/src/simulation/elements/PLNT.cpp) |
 | 31, the most with plain water | 254 | 759 | 1,777 | 4,007 | [PLNT.cpp](https://github.com/The-Powder-Toy/The-Powder-Toy/blob/d768aeb89acad986bd252d7e904bf44bb374545f/src/simulation/elements/PLNT.cpp) |
 
-The range is wide, and no test sorts out the dull ones. One seed in 32 has no direction set in its first program and can only become a bare pole. Two trees from the same genes differed by 8% in their number of cells, two from different genes by 53% (medians of about 300 pairs each, 31 water). So the genes decide the tree, and chance in the growth only ruffles it. The colour hides a small surprise. All seeds that players draw grow green leaves, but one bit of their three pairs is empty. When two of them breed, a new seed has a chance of one in four to get two empty bits there, and then its leaves turn a lighter green (this page's reading of [SEED.cpp](https://github.com/The-Powder-Toy/The-Powder-Toy/blob/d768aeb89acad986bd252d7e904bf44bb374545f/src/simulation/elements/SEED.cpp) and [PLNT.cpp](https://github.com/The-Powder-Toy/The-Powder-Toy/blob/d768aeb89acad986bd252d7e904bf44bb374545f/src/simulation/elements/PLNT.cpp)).
+The range is wide, and no test sorts out the dull ones. One seed in 32 has no direction set in its first program and can only become a bare pole. Others are chains in which each program has one direction. Together about 8 or 9 seeds in 100 never branch (this page's own sum, collisions left out). Two trees from the same genes differed by 8% in their number of cells, two from different genes by 53% (medians of about 300 pairs each, 31 water). So the genes decide the tree, and chance in the growth only ruffles it. The colour hides a small surprise. All seeds that players draw grow green leaves, but one bit of their three pairs is empty. When two of them breed, a new seed has a chance of one in four to get two empty bits there, and then its leaves turn a lighter green (this page's reading of [SEED.cpp](https://github.com/The-Powder-Toy/The-Powder-Toy/blob/d768aeb89acad986bd252d7e904bf44bb374545f/src/simulation/elements/SEED.cpp) and [PLNT.cpp](https://github.com/The-Powder-Toy/The-Powder-Toy/blob/d768aeb89acad986bd252d7e904bf44bb374545f/src/simulation/elements/PLNT.cpp)).
+
+The demo gives such a seed a plant of its own, a small tree with blossoms, and other meanings for its sixty switches. Tap a switch and see what it does: on average more than half do nothing, because no part of the tree reads them. Crossing is less kind than one might think. If each switch comes from one of the two parents at random, about 79 of 100 children look like neither of them.
+
+<div class="demo" data-demo="a-tree-from-sixty-bits" data-step="6" data-steps="1-7" markdown>
+
+[Interactive demo: A tree from sixty bits, steps 1 to 7](../../demos/a-tree-from-sixty-bits.html#step=6&steps=1-7)
+
+</div>
 
 ### Cells with a life of their own
 
