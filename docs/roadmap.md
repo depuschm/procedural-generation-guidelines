@@ -46,7 +46,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - What hangs on the ferry: an option that takes a part of the world away (Endless Space 2)
 - The first step is always dry: three ways to keep a hidden danger away from the start (Strange Adventures in Infinite Space, `PUZZ-7`)
 - The same lantern twice: a favourite is hung up again, unchanged, and wins nothing (Electric Sheep, `SBS-34`)
-- Which hits may stay? Four ways to choose among hits that come too close, and what happens when the beat gets faster than the distance (Vib-Ribbon, `PLAT-26`)
 - Louder than a moment ago: two sums that slide along a sound, and a wall of sound that hides the drum (Vib-Ribbon, `TAX-40`)
 - Four signs, ten obstacles: joined signs that still show their parts, and how much they may tremble (Vib-Ribbon)
 - A key on each side of the gate: why it needs no plan, and the order of two repairs that takes a key away (Crossfire)
