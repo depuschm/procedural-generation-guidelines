@@ -12,7 +12,7 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 
 **Game pages to consider.** None of them has been researched yet, so look first whether the sources carry a page.
 
-- Next in line: nonograms (a research group in Leiden published how its generators turn photos into puzzles). Kenta Cho's crisp-game-lib was published on 26 December.
+- Next in line: nothing is chosen yet. Nonograms and Kenta Cho's crisp-game-lib, the last ones on this list, were published on 26 December.
 - With known starting points: Trackmania (only plugins by players and a neural network turned up; no word from the makers), Shuffle Grand Prix (one short post of 2015 on three versions of its track generator), Darktide, the sound of GTA V (Japanese reports on the talk of 2014; the recording on GDC Vault can't be fetched by a script), The Void Rains Upon Her Heart (an interview of 2017 on bosses that attack in random order).
 - Searched once on 26 December, without a source by the makers on the generator: Tooth and Tail, Descenders, Unrailed!, Hexcells Infinite, Crypt of the NecroDancer. For Dungeon Alchemist only short remarks turned up. The studio of Future Unfolding wrote about its worlds, but its site bars AI assistants, so a person would have to read it. The same holds for Starsector, whose developer describes the making of its sectors on a blog that bars AI assistants. For The Battle of Polytopia, Slipways, Sundered, Avorion, Tiny Wings and Reassembly one search each found nothing by the makers on how the generator works.
 - Needs a person or a recording turned into text: Catacomb Kids. The talk "Constructing the Catacombs" (GDC 2015) explains its level generator, but GDC Vault has only the video. Nervous System writes about jigsaw puzzles whose pieces grow like crystals, but its site bars an AI assistant.
@@ -55,6 +55,9 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - One move or four? Rank puzzles by moves and by steps, then play them (Rush Hour)
 - Is this one needed? The same barge is idle from one start and needed from another (Rush Hour, `PUZZ-5`)
 - The promise that may be empty: a limit on bad luck that leaks (Roche Fusion, `ITEM-10`)
+- One tile too many ways: a grey picture that becomes a puzzle with one solution, cell by cell (nonograms, `PUZZ-51`)
+- Noise or blots: how one round of averaging turns none in 20,000 into one in nine (nonograms, `TAX-44`)
+- The same picture, easy and hard: at most eight changed cells between 7 and 24 rounds of logic (nonograms, `PUZZ-12`)
 - The next number: doorbells from neighbouring seeds, plain and mixed (crisp-game-lib, `SEED-4`)
 - Guess what I like: your order of ten toys against a program's score and against chance (crisp-game-lib, `DESIGN-16`)
 - A clock that gets faster: plain, under a root and by the length of the game (crisp-game-lib, `BUL-14`)
