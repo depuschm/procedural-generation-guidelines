@@ -11022,6 +11022,8 @@ These sites answer scripted requests with a bot check, so CI's link checks skip 
 | https://github.com/The-Powder-Toy/The-Powder-Toy/commit/d42e06f37a93475a09cd2908849b2f33a50513ac | github.com refuses scripts, so read in a clone made on 2026-12-26 (git cat-file: commit); title of the commit | life-like cells | examples/the-powder-toy/README.md |
 | https://github.com/The-Powder-Toy/The-Powder-Toy/commit/79a27c2c90823f1f9212d80c6b2d63cde620855c | github.com refuses scripts, so read in a clone made on 2026-12-26 (git cat-file: commit); title of the commit | first Lua functions | examples/the-powder-toy/README.md |
 | https://github.com/The-Powder-Toy/The-Powder-Toy/commit/f7a0ea8a1177ec2de0ba0629f59480aa2cfa075d | github.com refuses scripts, so read in a clone made on 2026-12-26 (git cat-file: commit); "SEED uses ctype, tmp-tmp4 for genes" | author of the seed | examples/the-powder-toy/README.md |
+| https://arxiv.org/abs/0901.1370 | curl on 2026-12-26: HTTP 200, no redirect; read for the demo | the threshold for sites joined over sides and corners, 0.40725 | demos/two-paths-mown-last.html |
+| https://arxiv.org/abs/cond-mat/0101295 | curl on 2026-12-26: HTTP 200, no redirect; read for the demo | why the change becomes sudden in large grids | demos/two-paths-mown-last.html |
 
 ## Only partly checked
 
