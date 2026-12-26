@@ -137,9 +137,17 @@ Every count above puts the robots down at random in each round. In the game this
 | Sixth to seventeenth | **7.3** | 8% | **11%** | 82% | this page's own model, after [Board.java](https://github.com/smack42/DriftingDroids/blob/1a0864ca3b2e1206f9f22c7fe93c58a972c09984/src/driftingdroids/model/Board.java) |
 | Robots put down anew, all rounds | 6.1 | 15% | 4% | 11% | this page's own model, after [Board.java](https://github.com/smack42/DriftingDroids/blob/1a0864ca3b2e1206f9f22c7fe93c58a972c09984/src/driftingdroids/model/Board.java) |
 
-Scherer's suspicion was right. The game gets harder as it goes on, without any rule that says so. A robot that has moved stands beside something that stopped it, and most often in a corner. From there it can leave in only two directions. After about five rounds the change is complete. Short rounds are half as frequent then, and rounds of more than ten moves three times (this page's own model, after [Board.java](https://github.com/smack42/DriftingDroids/blob/1a0864ca3b2e1206f9f22c7fe93c58a972c09984/src/driftingdroids/model/Board.java)). People don't always find the shortest way, but that doesn't change it. With three needless moves after each round the later rounds are just as long.
+Scherer's suspicion was right. The game gets harder as it goes on, without any rule that says so. A robot that has moved stands beside something that stopped it, and most often in a corner. From there it can leave in only two directions. That is a part of the reason, and by the demo below about half of it. After about five rounds the change is complete. Short rounds are half as frequent then, and rounds of more than ten moves three times (this page's own model, after [Board.java](https://github.com/smack42/DriftingDroids/blob/1a0864ca3b2e1206f9f22c7fe93c58a972c09984/src/driftingdroids/model/Board.java)). People don't always find the shortest way, but that doesn't change it. With three needless moves after each round the later rounds are just as long.
 
-So the averages in the table [above](#how-long-is-a-round), ours included, hold for the first round of a game. A whole game is a little harder than all of them say. No source that we could read gives numbers for this.
+So the averages in the table [above](#how-long-is-a-round), ours included, hold for the first round of a game. A whole game is a little harder than all of them say. No source that we could read gives numbers for this. It isn't a law, though. It comes with targets in corners. We played 60 games of eight rounds on boards of our own with the targets on open squares. The first round took 10.9 moves on average, and rounds five to eight took 10.8. A quarter of these rounds weren't solved within 13 moves and count as 14 (this page's own model, after [Hůla et al., 2023](https://people.ciirc.cvut.cz/~janotmik/ICAART-23.pdf)).
+
+The demo plays the same thing with three stones on a frozen pond, small enough for exact numbers. It also shows how one could have noticed it from random starts, and compares ten ways to go on between two rounds.
+
+<div class="demo" data-demo="where-the-stones-come-to-rest" data-step="5" data-steps="4-10" markdown>
+
+[Interactive demo: Where the stones come to rest, steps 4 to 10](../../demos/where-the-stones-come-to-rest.html#step=5&steps=4-10)
+
+</div>
 
 Gebser and co-authors did something similar on one printed board. They let a solver work through a long row of targets, each from the end of the last, and it was much faster than with fixed starts. They suspected that the regular order of their targets was the reason ([Gebser et al., 2013](https://www.tnt.uni-hannover.de/papers/data/1384/13-LPNMR-gejokaobsascsc13a.pdf)).
 

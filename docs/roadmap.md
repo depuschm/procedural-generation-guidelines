@@ -12,9 +12,9 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 
 **Game pages to consider.** None of them has been researched yet, so look first whether the sources carry a page.
 
-- Next in line: nothing is chosen yet. Nonograms and Kenta Cho's crisp-game-lib, the last ones on this list, were published on 26 December.
+- Next in line: Minesweeper (players found that the boards of the Windows game repeat in cycles; Tatham's Mines mends its boards while it solves them).
 - With known starting points: Trackmania (only plugins by players and a neural network turned up; no word from the makers), Shuffle Grand Prix (one short post of 2015 on three versions of its track generator), Darktide, the sound of GTA V (Japanese reports on the talk of 2014; the recording on GDC Vault can't be fetched by a script), The Void Rains Upon Her Heart (an interview of 2017 on bosses that attack in random order).
-- Searched once on 26 December, without a source by the makers on the generator: Tooth and Tail, Descenders, Unrailed!, Hexcells Infinite, Crypt of the NecroDancer. For Dungeon Alchemist only short remarks turned up. The studio of Future Unfolding wrote about its worlds, but its site bars AI assistants, so a person would have to read it. The same holds for Starsector, whose developer describes the making of its sectors on a blog that bars AI assistants. For The Battle of Polytopia, Slipways, Sundered, Avorion, Tiny Wings and Reassembly one search each found nothing by the makers on how the generator works.
+- Searched once on 26 December, without a source by the makers on the generator: Tooth and Tail, Descenders, Unrailed!, Hexcells Infinite, Crypt of the NecroDancer. For Dungeon Alchemist only short remarks turned up. The studio of Future Unfolding wrote about its worlds, but its site bars AI assistants, so a person would have to read it. The same holds for Starsector, whose developer describes the making of its sectors on a blog that bars AI assistants. For The Battle of Polytopia, Slipways, Sundered, Avorion, Tiny Wings, Reassembly and Jetpack Joyride one search each found nothing by the makers on how the generator works.
 - Needs a person or a recording turned into text: Catacomb Kids. The talk "Constructing the Catacombs" (GDC 2015) explains its level generator, but GDC Vault has only the video. Nervous System writes about jigsaw puzzles whose pieces grow like crystals, but its site bars an AI assistant.
 - Searched once without a source on the generator: Naev and Endless Sky, whose star maps seem to be made by hand, and Warning Forever, whose one interview that turned up is about other things.
 - Probably thin: Football Manager's young players (a search on 26 December found mostly fan guides), Sword of Fargoal, Telengard, Universe Sandbox, Songs of Syx, Helldivers 2, Elden Ring Nightreign.
@@ -61,7 +61,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - The next number: doorbells from neighbouring seeds, plain and mixed (crisp-game-lib, `SEED-4`)
 - Guess what I like: your order of ten toys against a program's score and against chance (crisp-game-lib, `DESIGN-16`)
 - A clock that gets faster: plain, under a root and by the length of the game (crisp-game-lib, `BUL-14`)
-- Where the stones come to rest: a sliding puzzle that gets harder round by round, because its pieces gather in the corners (Ricochet Robots, `PUZZ-48`)
 - A corner for every goal: the same pond with goals in the open and in corners (Ricochet Robots, `PUZZ-47`)
 - Eight faces: four tiles with two sides make 96 yards, and how soon somebody knows them (Ricochet Robots, `SEED-16`)
 - How soon it all comes back: 25 songs, ten each evening, and how long until all were heard (Dominion)
