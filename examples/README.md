@@ -83,6 +83,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists, or 
 - [Ultima Online](ultima-online/README.md) (MMORPG): an early generated ecology, in which creatures were spawned from surplus resources and hunted by their needs, the economy of sources and drains that replaced it, and loot from budgets, in a hand-made world shared by thousands of players.
 - [Star Wars Galaxies](star-wars-galaxies/README.md) (MMORPG, 2003 to 2011): planets described by artists as a stack of rules with circles, boxes and noise, computed point by point on the player's computer and the server; houses and camps that flatten the ground and give it back; lairs, random missions and resources that run out for good; and what weak servers, costly encounters and empty country did to the plan.
 - [Anarchy Online](anarchy-online/README.md) (MMORPG): endless music strung during play from more than 750 recorded samples by the transitions the composers wrote for each one, started on the beat, with a shortest path to the track of a new area or a fight, and fading to silence at regular intervals.
+- [Sea of Thieves](sea-of-thieves/README.md) (shared-world pirate adventure, 2018): one sea from a number and a clock, clouds as objects that mark the only large event, errands made when they are bought and riddles whose lines rhyme by themselves, sharks on arcs, a target for how often ships meet and what kept it up over eight years, a generator for pirates, and tests for all of it.
 
 ### Shooters
 
