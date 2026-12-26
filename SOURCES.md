@@ -49,7 +49,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3684 sources.
+3688 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1151,9 +1151,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Simon and others, Learning a Latent Space of Multitrack Measures (2018)](https://arxiv.org/abs/1806.00195) | [examples/music-vae](examples/music-vae/README.md) | 2026-12-23 |
 | 7 | [Simon Clavet, Motion Matching and The Road to Next-Gen Animation (GDC 2016)](https://www.gdcvault.com/play/1022985/Motion-Matching-and-The-Road) | [examples/for-honor](examples/for-honor/README.md), [examples/the-last-of-us-part-ii](examples/the-last-of-us-part-ii/README.md), [specific/animation](specific/animation/README.md) | 2026-11-30 |
 | 7 | [Simon Tatham's Portable Puzzle Collection](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/) | [examples/simon-tathams-puzzles](examples/simon-tathams-puzzles/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-22 |
-| 7 | [Simon Tatham's Portable Puzzle Collection, source archive (Keen, keen.c)](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/puzzles.tar.gz) | [examples/kenken](examples/kenken/README.md), [examples/nonograms](examples/nonograms/README.md), [general/cellular-automata](general/cellular-automata.md), [general/taxonomy](general/taxonomy.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-24 |
+| 7 | [Simon Tatham's Portable Puzzle Collection, source archive (Keen, keen.c)](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/puzzles.tar.gz) | [examples/kenken](examples/kenken/README.md), [examples/minesweeper](examples/minesweeper/README.md), [examples/nonograms](examples/nonograms/README.md), [examples/simon-tathams-puzzles](examples/simon-tathams-puzzles/README.md), [general/cellular-automata](general/cellular-automata.md), [general/randomness](general/randomness.md), [general/taxonomy](general/taxonomy.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-24 |
 | 7 | [Simon Tatham, How to write a new puzzle: Choosing a puzzle (developer documentation)](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/writing.html#writing-editorial) | [examples/simon-tathams-puzzles](examples/simon-tathams-puzzles/README.md) | 2026-12-05 |
-| 7 | [Simon Tatham, Writing a soluble-grid generator for Mines (2019)](https://www.chiark.greenend.org.uk/~sgtatham/quasiblog/mines-solver/) | [examples/simon-tathams-puzzles](examples/simon-tathams-puzzles/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-05 |
+| 7 | [Simon Tatham, Writing a soluble-grid generator for Mines (2019)](https://www.chiark.greenend.org.uk/~sgtatham/quasiblog/mines-solver/) | [examples/minesweeper](examples/minesweeper/README.md), [examples/simon-tathams-puzzles](examples/simon-tathams-puzzles/README.md), [general/taxonomy](general/taxonomy.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-05 |
 | 7 | [SimonCeder, Regions part 1 (Unciv pull request #5556)](https://github.com/yairm210/Unciv/pull/5556) | [examples/civilization](examples/civilization/README.md), [examples/freeciv](examples/freeciv/README.md), [examples/unciv](examples/unciv/README.md) | 2026-12-26 |
 | 7 | [Simple rules yield complex food webs](https://www.nature.com/articles/35004572) | [general/showcase](general/showcase.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-02 |
 | 7 | [Simulating Mechanics to Study Emergence in Games](https://cdn.aaai.org/ojs/12477/12477-52-16005-1-2-20201228.pdf) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
@@ -1908,6 +1908,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Delver Engine source code, ItemManager.java](https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/managers/ItemManager.java) | [examples/delver](examples/delver/README.md), [specific/items](specific/items/README.md) | 2026-12-02 |
 | 6 | [Delver Engine source code, Level.java](https://github.com/Interrupt/delverengine/blob/master/core/src/main/java/com/interrupt/dungeoneer/game/Level.java) | [examples/delver](examples/delver/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
 | 6 | [Demaine, Hohenberger and Liben-Nowell, Tetris is Hard, Even to Approximate (2002)](https://arxiv.org/abs/cs/0210020) | [examples/tetris](examples/tetris/README.md) | 2026-12-23 |
+| 6 | [Dempsey and Guinn, A Phase Transition in Minesweeper (2020)](https://arxiv.org/abs/2008.04116) | [examples/minesweeper](examples/minesweeper/README.md) | 2026-12-26 |
 | 6 | [Derek Yu and Andy Hull, The Spelunky HD Postmortem (GDC 2011, video)](https://www.youtube.com/watch?v=RiDy6CgBKqs) | [examples/spelunky](examples/spelunky/README.md) | 2026-12-01 |
 | 6 | [Derek Yu, EXPLORER.GMK: An excerpt from the Spelunky book (Game Developer, 2016)](https://www.gamedeveloper.com/design/explorer-gmk-an-excerpt-from-the-spelunky-book) | [examples/spelunky](examples/spelunky/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-28 |
 | 6 | [Derek Yu, Spelunky (Boss Fight Books, 2016)](https://bossfightbooks.com/products/spelunky-by-derek-yu) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
@@ -2529,6 +2530,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Kumar, Clune, Lehman and Stanley, Questioning Representational Optimism in Deep Learning: The Fractured Entangled Representation Hypothesis (arXiv, 2025)](https://arxiv.org/abs/2505.11581) | [examples/picbreeder](examples/picbreeder/README.md), [general/search-based](general/search-based.md), [specific/textures](specific/textures/README.md) | 2026-12-23 |
 | 6 | [Kumar, In-Depth: Bungie On Eight Years Of Halo AI (2008)](https://www.gamedeveloper.com/game-platforms/in-depth-bungie-on-eight-years-of-i-halo-i-ai) | [examples/halo](examples/halo/README.md) | 2026-12-22 |
 | 6 | [Kun, The Cellular Automaton Method for Cave Generation (2012)](https://www.jeremykun.com/2012/07/29/the-cellular-automaton-method-for-cave-generation/) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
+| 6 | [Kunz, Approaches to creating solvable Minesweeper instances (bachelor's thesis, TU Berlin, 2024)](https://doc.neuro.tu-berlin.de/bachelor/2024-BA-BenediktKunz.pdf) | [examples/minesweeper](examples/minesweeper/README.md), [general/constraint-solving](general/constraint-solving.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-26 |
 | 6 | [Kuo et al., JEB_GEN_ write-up: Generative Design In Minecraft (GDMC) (2023)](https://gendesignmc.wdfiles.com/local--files/wiki:2023-settlement-generation-competition/JEB_GEN_writeup%5B1%5D.pdf) | [examples/gdmc](examples/gdmc/README.md) | 2026-12-23 |
 | 6 | [Kybartas and Bidarra, A Survey on Story Generation Techniques for Authoring Computational Narratives (TCIAIG 2017, accepted manuscript)](https://pure.tudelft.nl/ws/files/44107261/10021770_Survey.pdf) | [specific/quests](specific/quests/README.md) | 2026-11-29 |
 | 6 | [Köchel-Verzeichnis, KV Anh. C 30.01 Musikalische Würfelspiele (International Mozarteum Foundation)](https://kv.mozarteum.at/en/work/musikalische-wurfelspiele-8820) | [examples/musical-dice-games](examples/musical-dice-games/README.md) | 2026-12-23 |
@@ -2593,6 +2595,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Long, How King balances human and AI-powered design in Candy Crush Saga (Mobilegamer.biz, April 2024)](https://mobilegamer.biz/how-king-balances-human-and-ai-powered-design-in-candy-crush-saga/) | [examples/candy-crush-saga](examples/candy-crush-saga/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-22 |
 | 6 | [Longturn documentation, Map Generator (Freeciv21)](https://longturn.readthedocs.io/en/stable/Coding/mapgen.html) | [examples/freeciv](examples/freeciv/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
 | 6 | [Lord of Midnight (2nd Sinclair User Annual, 1984, on Planet Sinclair)](https://oldwww.nvg.ntnu.no/sinclair/industry/programmers/mikesingleton_sua84.htm) | [examples/lords-of-midnight](examples/lords-of-midnight/README.md), [specific/game-design](specific/game-design/README.md) | 2026-12-24 |
+| 6 | [Louf, Phase transition for Minesweeper (2025)](https://arxiv.org/abs/2506.01634) | [examples/minesweeper](examples/minesweeper/README.md) | 2026-12-26 |
 | 6 | [Love et al., General Game Playing: Game Description Language Specification (Stanford, 2008)](http://ggp.stanford.edu/readings/gdl_spec.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 6 | [Luanti 5.18.1, builtin/settingtypes.txt (GitHub)](https://github.com/luanti-org/luanti/blob/5.18.1/builtin/settingtypes.txt) | [examples/luanti](examples/luanti/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-02 |
 | 6 | [Luanti 5.18.1, src/emerge.cpp (GitHub)](https://github.com/luanti-org/luanti/blob/5.18.1/src/emerge.cpp) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
@@ -2822,6 +2825,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Montfort and Pérez y Pérez, Integrating a Plot Generator and an Automatic Narrator to Create and Tell Stories (2008)](https://nickm.com/if/mexica-nn_ijwcc08.pdf) | [examples/curveship](examples/curveship/README.md), [specific/quests](specific/quests/README.md) | 2026-12-23 |
 | 6 | [Montfort, Pérez y Pérez, Harrell and Campana, Slant: A Blackboard System to Generate Plot, Figuration, and Narrative Discourse Aspects of Stories (ICCC 2013)](https://nickm.com/articles/Montfort_et_al__Slant.pdf) | [examples/curveship](examples/curveship/README.md), [specific/quests](specific/quests/README.md) | 2026-12-23 |
 | 6 | [Montfort, Stayton and Campana, Expressing the Narrator's Expectations (INT7, 2014)](https://nickm.com/articles/Montfort_et_al__Expressing_the_Narrators_Expectations.pdf) | [examples/curveship](examples/curveship/README.md) | 2026-12-23 |
+| 6 | [Moore, A Boom of Nostalgia With minesweepergame.com (Hey, Good Game, 2024)](https://www.hey.gg/blog/minesweepergame) | [examples/minesweeper](examples/minesweeper/README.md), [general/randomness](general/randomness.md) | 2026-12-26 |
 | 6 | [mora, Interview with the MONACA staff on NieR:Automata's soundtrack (2017, in Japanese)](https://mora.jp/topics/interview/nier-soundtrack/) | [examples/nier-automata](examples/nier-automata/README.md) | 2026-12-23 |
 | 6 | [Morris, Overgrowth Open Source Announcement (Wolfire blog, 2022)](https://www.wolfire.com/blog/2022/04/Overgrowth-Open-Source-Announcement/) | [examples/overgrowth](examples/overgrowth/README.md) | 2026-12-05 |
 | 6 | [Motion Matching for Unity documentation, Guide for Animation Authoring / Sourcing (PDF)](https://motion-matching-for-unity.readthedocs.io/en/latest/Motion%20Matching%20-%20Guide%20for%20Animation%20Authoring.pdf) | [specific/animation](specific/animation/README.md) | 2026-12-22 |
@@ -3084,7 +3088,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [PuzzleScript Plus, README (commit d7be4d6)](https://github.com/Auroriax/PuzzleScriptPlus/blob/d7be4d6f214b2eea2631428375b1dc851824ea80/README.md) | [examples/puzzlescript](examples/puzzlescript/README.md) | 2026-12-23 |
 | 6 | [PuzzleScript, engine.js (commit 8abf7da)](https://github.com/increpare/PuzzleScript/blob/8abf7da0ba8a5d183751933387fb23f2be890999/src/js/engine.js) | [examples/puzzlescript](examples/puzzlescript/README.md), [general/grammars](general/grammars.md) | 2026-12-23 |
 | 6 | [PuzzleScript, README (commit 8abf7da)](https://github.com/increpare/PuzzleScript/blob/8abf7da0ba8a5d183751933387fb23f2be890999/README.md) | [examples/puzzlescript](examples/puzzlescript/README.md) | 2026-12-23 |
-| 6 | [pysol_cards, random.py (Shlomi Fish, commit 9355e1e)](https://raw.githubusercontent.com/shlomif/pysol_cards/9355e1e2bd3228e2a76b292c301493a1dfdea77c/code/pysol_cards/random.py) | [examples/freecell](examples/freecell/README.md) | 2026-12-08 |
+| 6 | [pysol_cards, random.py (Shlomi Fish, commit 9355e1e)](https://raw.githubusercontent.com/shlomif/pysol_cards/9355e1e2bd3228e2a76b292c301493a1dfdea77c/code/pysol_cards/random.py) | [examples/freecell](examples/freecell/README.md), [examples/minesweeper](examples/minesweeper/README.md) | 2026-12-08 |
 | 6 | [python-chess, chess/__init__.py (commit 5206cda)](https://github.com/niklasf/python-chess/blob/5206cda87e14610d6c1dee2e4dbf7b98ae867c4a/chess/__init__.py) | [examples/chess960](examples/chess960/README.md) | 2026-12-22 |
 | 6 | [qntm, Absurdle (2022)](https://qntm.org/absurdle) | [examples/wordle](examples/wordle/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-23 |
 | 6 | [qntm, HATETRIS](https://qntm.org/hatetris) | [examples/tetris](examples/tetris/README.md) | 2026-12-23 |
@@ -3740,7 +3744,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-8752 sources.
+8774 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -4138,6 +4142,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Brian Walker, Brogue website (with 1.7.5 source download)](https://sites.google.com/site/broguegame/) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 5 | [Brick Block](https://oskarstalberg.com/game/house/index.html) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
 | 5 | [BridgeHands, Computer Deals in Bridge](https://www.bridgehands.com/C/Computer_Deals.htm) | [specific/puzzles](specific/puzzles/README.md) | 2026-12-22 |
+| 5 | [Bright, Minesweeper Bugs & Oddities (about 2003)](https://www.curtisbright.com/msx/v0/minesweeperbugs.html) | [examples/minesweeper](examples/minesweeper/README.md), [general/randomness](general/randomness.md) | 2026-12-26 |
 | 5 | [Brindley, Ubisoft Steep: The Terrain That Earns The Name, interview with Igor Manceau (Whitelines, 2016)](https://whitelines.com/snowboard-culture/videos/ubisoft-steep-terrain-earns-name.html) | [examples/riders-republic](examples/riders-republic/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-24 |
 | 5 | [Brogue CE 1.15.1, Globals.c](https://github.com/BrogueCE/BrogueCE/blob/v1.15.1/src/brogue/Globals.c) | [examples/brogue](examples/brogue/README.md), [general/cellular-automata](general/cellular-automata.md) | 2026-11-29 |
 | 5 | [Brogue CE 1.15.1, Grid.c](https://github.com/BrogueCE/BrogueCE/blob/v1.15.1/src/brogue/Grid.c) | [examples/brogue](examples/brogue/README.md), [general/cellular-automata](general/cellular-automata.md) | 2026-11-29 |
@@ -5313,6 +5318,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [kchapelier/poisson-disk-sampling (GitHub)](https://github.com/kchapelier/poisson-disk-sampling) | [general/sampling](general/sampling.md) | 2026-11-28 |
 | 5 | [KDE, Bug 184592: KMahjongg seems ridiculously difficult (2009)](https://bugs.kde.org/show_bug.cgi?id=184592) | [examples/mahjong-solitaire](examples/mahjong-solitaire/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-26 |
 | 5 | [KDE, Bug 233784: improve file size for puzzles created with default slicers (2010)](https://bugs.kde.org/show_bug.cgi?id=233784) | [examples/palapeli](examples/palapeli/README.md), [general/randomness](general/randomness.md) | 2026-12-26 |
+| 5 | [KDE, Bug 92095: intelligent startup, no need for random clicking (2004 to 2008)](https://bugs.kde.org/show_bug.cgi?id=92095) | [examples/minesweeper](examples/minesweeper/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-26 |
 | 5 | [KeeperRL 1.0 hotfix 19, content_factory.cpp (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/content_factory.cpp) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 5 | [KeeperRL 1.0 hotfix 19, data_free/game_config/campaign_info.txt (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/data_free/game_config/campaign_info.txt) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 5 | [KeeperRL 1.0 hotfix 19, data_free/game_config/keeper_creatures.txt (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/data_free/game_config/keeper_creatures.txt) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
@@ -5808,6 +5814,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Minecraft Wiki, World seed: Java Edition](https://minecraft.wiki/w/World_seed#Java_Edition) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md) | 2026-11-28 |
 | 5 | [Minecraft Wiki, World seed: World generation](https://minecraft.wiki/w/World_seed#World_generation) | [examples/minecraft](examples/minecraft/README.md) | 2026-11-28 |
 | 5 | [Minecraft.net, Block of the Week: Rooted Dirt (2022)](https://www.minecraft.net/en-us/article/block-week--rooted-dirt) | [specific/caves](specific/caves/README.md) | 2026-12-22 |
+| 5 | [Minesweeper Board Museum, The Dreamboard](https://mzrg.com/js/mbm/dreamboard.html) | [examples/minesweeper](examples/minesweeper/README.md), [general/randomness](general/randomness.md) | 2026-12-26 |
+| 5 | [MinesweeperHQ, Is Minesweeper Luck? Guess & Win Odds Data (2026)](https://minesweeperhq.com/minesweeper-odds/) | [examples/minesweeper](examples/minesweeper/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-26 |
 | 5 | [Mini Metro (Wikipedia)](https://en.wikipedia.org/wiki/Mini_Metro_%28video_game%29) | [examples/mini-metro](examples/mini-metro/README.md) | 2026-12-05 |
 | 5 | [Mini Metro on Steam (Dinosaur Polo Club)](https://store.steampowered.com/app/287980/) | [examples/mini-metro](examples/mini-metro/README.md) | 2026-12-05 |
 | 5 | [Mini Motorways (Wikipedia)](https://en.wikipedia.org/wiki/Mini_Motorways) | [examples/mini-motorways](examples/mini-motorways/README.md) | 2026-12-15 |
@@ -6180,6 +6188,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Plausible Concept, Bad North patch 2.00, Jotunn Edition (24 July 2019)](https://www.badnorth.com/news/patch/2-00-jotunn-edition) | [examples/bad-north](examples/bad-north/README.md) | 2026-12-05 |
 | 5 | [Plausible Concept, Bad North press kit](https://www.badnorth.com/press-kit) | [examples/bad-north](examples/bad-north/README.md) | 2026-12-05 |
 | 5 | [Plausible Concept, Release bugs and patching plan (24 August 2018)](https://www.badnorth.com/news/2018/8/24/release-bugs-patching-plan) | [examples/bad-north](examples/bad-north/README.md) | 2026-12-05 |
+| 5 | [Play Minesweeper, Minesweeper by the Numbers (2026)](https://play-minesweeper.games/stats/) | [examples/minesweeper](examples/minesweeper/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-26 |
 | 5 | [Playdead, INSIDE Presentations](https://blog.playdead.com/articles/inside_presentations/inside_publications.html) | [examples/inside](examples/inside/README.md) | 2026-12-08 |
 | 5 | [Players on a major bug in the card drawing mechanism of Fallen London (Failbetter forum, 2019)](https://community.failbettergames.com/t/major-bug-in-the-card-drawing-mechanism/18985) | [examples/fallen-london](examples/fallen-london/README.md), [general/randomness](general/randomness.md), [general/taxonomy](general/taxonomy.md) | 2026-12-24 |
 | 5 | [PlayStation Access, Dirt 4 Has Infinite Rally Stages: How Does It Work? (2017, video)](https://www.youtube.com/watch?v=19X9WDpgBB8) | [examples/dirt-4](examples/dirt-4/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
@@ -6651,7 +6660,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Silver, How to automatically create tactical quizzes (ChessBase News, 2021)](https://en.chessbase.com/post/how-to-automatically-create-tactical-quizzes) | [specific/puzzles](specific/puzzles/README.md) | 2026-12-15 |
 | 5 | [Simon (Hypixel Studios), First Look: Chapter 1 and More (2026)](https://hytale.com/news/2026/7/first-look-chapter-1-and-more) | [examples/hytale](examples/hytale/README.md) | 2026-12-22 |
 | 5 | [Simon Tatham, Portable Puzzle Collection developer documentation: Interface to the back end](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/devel/backend.html) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
-| 5 | [Simon Tatham, Portable Puzzle Collection manual: Mines](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/mines.html) | [examples/simon-tathams-puzzles](examples/simon-tathams-puzzles/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
+| 5 | [Simon Tatham, Portable Puzzle Collection manual: Mines](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/mines.html) | [examples/minesweeper](examples/minesweeper/README.md), [examples/simon-tathams-puzzles](examples/simon-tathams-puzzles/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 5 | [SimonCeder, Regions part 3 (Unciv pull request #5690)](https://github.com/yairm210/Unciv/pull/5690) | [examples/unciv](examples/unciv/README.md) | 2026-12-02 |
 | 5 | [SimsCommunity, Former Developer Shares Sims 3 Facts (Matt Brown AMA, 2026)](https://simscommunity.info/2026/01/20/sims-3-facts-sims-4-development-ama/) | [examples/the-sims](examples/the-sims/README.md) | 2026-12-22 |
 | 5 | [Simutrans wiki, Cities, Passengers and Mail](https://simutrans-germany.com/wiki/wiki/en_Cities) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-22 |
@@ -6678,7 +6687,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Snapshot Games, Phoenix Point Firebird Patch Notes 1.30 (Steam, December 2025)](https://store.steampowered.com/news/app/839770/view/538872373928003253) | [examples/phoenix-point](examples/phoenix-point/README.md) | 2026-12-24 |
 | 5 | [Snell, Interview: Game developer Zach Gage on Pile-Up Poker and resisting dark patterns (Six Colors, 2024)](https://sixcolors.com/post/2024/08/interview-game-developer-zach-gage-on-pile-up-poker-and-resisting-dark-patterns/) | [examples/really-bad-chess](examples/really-bad-chess/README.md) | 2026-12-23 |
 | 5 | [Snyder, KenKen (Grandmaster Puzzles, 2009)](https://www.grandmasterpuzzles.com/kenken.htm) | [examples/kenken](examples/kenken/README.md) | 2026-12-24 |
-| 5 | [Solving Minesweeper and making it better (Magnus Hovland Hoff)](https://magnushoff.com/articles/minesweeper/) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
+| 5 | [Solving Minesweeper and making it better (Magnus Hovland Hoff)](https://magnushoff.com/articles/minesweeper/) | [examples/linjat](examples/linjat/README.md), [examples/minesweeper](examples/minesweeper/README.md) | 2026-12-06 |
 | 5 | [Song et al., Autonomous Overtaking in Gran Turismo Sport Using Curriculum Reinforcement Learning (arXiv, 2021)](https://arxiv.org/abs/2103.14666) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
 | 5 | [Sony AI, Event Tables for Efficient Experience Replay (2023)](https://ai.sony/archive/event-tables-for-efficient-experience-replay) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
 | 5 | [Sony AI, Sony AI Announces Full Global Release of GT Sophy 2.0 (2023)](https://ai.sony/archive/sonyai022) | [examples/gt-sophy](examples/gt-sophy/README.md) | 2026-12-06 |
@@ -7845,6 +7854,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Beesley, Joshua speaks about his Crossy Road high score (Guinness World Records, video, 25 March 2025)](https://open.video/@guinnessworldrecords_com/v/joshua-speaks-about-his-crossy-road-high-score) | [examples/crossy-road](examples/crossy-road/README.md) | 2026-12-26 |
 | 4 | [Bel and Vimont, Developing the interactive dynamic natural world of 'From Dust' (SIGGRAPH 2011, abstract)](https://history.siggraph.org/learning/developing-the-interactive-dynamic-natural-world-of-from-dust-by-bel-and-vimont/) | [examples/from-dust](examples/from-dust/README.md) | 2026-12-23 |
 | 4 | [Bell and Braben, Elite Interview Part One (Channel 4 Bits, 2000, Bell's archive)](http://www.elitehomepage.org/archive/c0122000.txt) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
+| 4 | [Berry, Advanced Minesweeper (DataGenetics, 2012)](https://datagenetics.com/blog/june12012/) | [examples/minesweeper](examples/minesweeper/README.md) | 2026-12-26 |
 | 4 | [Bethesda, Everything in Starfield's Free Lanes Update (April 2026)](https://bethesda.net/en-US/news/starfield-free-lanes-terran-armada) | [examples/starfield](examples/starfield/README.md) | 2026-12-24 |
 | 4 | [Bethesda, Starfield Creation Kit, Cells](https://starfield.creationkit.bethesda.net/Cells) | [examples/starfield](examples/starfield/README.md) | 2026-12-24 |
 | 4 | [Bethesda, Starfield Creation Kit, Differences from Fallout 4 to Starfield](https://starfield.creationkit.bethesda.net/Differences_from_Fallout_4_to_Starfield) | [examples/starfield](examples/starfield/README.md) | 2026-12-24 |
@@ -8460,6 +8470,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Dome Keeper Wiki, Caves](https://domekeeper.wiki.gg/wiki/Caves) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
 | 4 | [Donahue, Transport Fever 3 review (But Why Tho, 2026)](https://butwhytho.net/2026/09/review-transport-fever-3-urban-games/) | [examples/transport-fever](examples/transport-fever/README.md) | 2026-12-26 |
 | 4 | [Donlan, The Swindle review (Eurogamer, July 2015)](https://www.eurogamer.net/the-swindle-review) | [examples/the-swindle](examples/the-swindle/README.md) | 2026-12-23 |
+| 4 | [Doucette, Minesweeper and Random Number Generation (2004)](https://xona.com/2004/07/27b.html) | [examples/minesweeper](examples/minesweeper/README.md), [general/randomness](general/randomness.md) | 2026-12-26 |
 | 4 | [Dowd, Steam Just Quietly Released the Trashiest Game of the Year (Inverse, 2024)](https://www.inverse.com/gaming/the-crush-house-devolver-steam) | [examples/the-crush-house](examples/the-crush-house/README.md) | 2026-12-26 |
 | 4 | [Downwell on Steam (store page)](https://store.steampowered.com/app/360740/Downwell/) | [examples/downwell](examples/downwell/README.md) | 2026-12-23 |
 | 4 | [Dransfield, Children of Morta preview: family matters (Film Stories, 2019)](https://filmstories.co.uk/gaming/children-of-morta-preview-family-matters/) | [examples/children-of-morta](examples/children-of-morta/README.md) | 2026-12-24 |
@@ -8872,6 +8883,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [GNOME Mahjongg, issue 57: wrong distribution of chips (2025)](https://gitlab.gnome.org/GNOME/gnome-mahjongg/-/issues/57) | [examples/mahjong-solitaire](examples/mahjong-solitaire/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-26 |
 | 4 | [GNOME Mahjongg, NEWS (commit dc80b06)](https://gitlab.gnome.org/GNOME/gnome-mahjongg/-/blob/dc80b06fae6547766ca8090680b70b6918485347/NEWS) | [examples/mahjong-solitaire](examples/mahjong-solitaire/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-26 |
 | 4 | [GNOME Mahjongg, tests/test-game.vala (commit dc80b06)](https://gitlab.gnome.org/GNOME/gnome-mahjongg/-/blob/dc80b06fae6547766ca8090680b70b6918485347/tests/test-game.vala) | [examples/mahjong-solitaire](examples/mahjong-solitaire/README.md) | 2026-12-26 |
+| 4 | [GNOME, Bug 643351: ensure each game is winnable without luck (2011 to 2018)](https://bugzilla.gnome.org/show_bug.cgi?id=643351) | [examples/minesweeper](examples/minesweeper/README.md) | 2026-12-26 |
 | 4 | [GNOME, Bug 732225: Shuffling should not end up in unplayable state (2014)](https://bugzilla.gnome.org/show_bug.cgi?id=732225) | [examples/mahjong-solitaire](examples/mahjong-solitaire/README.md) | 2026-12-26 |
 | 4 | [gnome-games, mahjongg/ChangeLog (December 2003)](https://gitlab.gnome.org/Archive/gnome-games-collection/-/blob/fccf5ae7f80811f3ccf03625470402d83128f59d/mahjongg/ChangeLog) | [examples/mahjong-solitaire](examples/mahjong-solitaire/README.md) | 2026-12-26 |
 | 4 | [God Minded Gaming, Review of Beat Hazard 2 (2020)](https://www.godmindedgaming.com/reviews/beat_hazard_2.html) | [examples/beat-hazard](examples/beat-hazard/README.md) | 2026-12-23 |
@@ -8920,6 +8932,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [ha55ii, Powder Game (DAN-BALL)](https://dan-ball.jp/en/javagame/dust/) | [examples/sandspiel](examples/sandspiel/README.md), [examples/the-powder-toy](examples/the-powder-toy/README.md) | 2026-12-23 |
 | 4 | [Hacker News, 1D Pac-Man (2024)](https://news.ycombinator.com/item?id=38845510) | [examples/crisp-game-lib](examples/crisp-game-lib/README.md) | 2026-12-26 |
 | 4 | [Hacker News, Every 5x5 Nonogram (May and June 2025)](https://news.ycombinator.com/item?id=44140918) | [examples/nonograms](examples/nonograms/README.md) | 2026-12-26 |
+| 4 | [Hacker News, Making Explainable Minesweeper (July 2025)](https://news.ycombinator.com/item?id=44480852) | [examples/minesweeper](examples/minesweeper/README.md) | 2026-12-26 |
 | 4 | [Hacker News, Ricochet Robots Solver (September 2023)](https://news.ycombinator.com/item?id=37423811) | [examples/ricochet-robots](examples/ricochet-robots/README.md) | 2026-12-26 |
 | 4 | [Hades Wiki, Fishing](https://hades.fandom.com/wiki/Fishing) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 4 | [Hades Wiki, Infernal Trove](https://hades.fandom.com/wiki/Infernal_Trove) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
@@ -9156,6 +9169,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [KDE, Bug 156022: KMahjongg generates non-solvable boards (at least when pressing shuffle)](https://bugs.kde.org/show_bug.cgi?id=156022) | [examples/mahjong-solitaire](examples/mahjong-solitaire/README.md) | 2026-12-26 |
 | 4 | [KDE, Bug 21436: Games without solution (2001)](https://bugs.kde.org/show_bug.cgi?id=21436) | [examples/mahjong-solitaire](examples/mahjong-solitaire/README.md) | 2026-12-26 |
 | 4 | [KDE, Bug 337147: Goldberg slicer / irregular grid sets incorrect relations (2014)](https://bugs.kde.org/show_bug.cgi?id=337147) | [examples/palapeli](examples/palapeli/README.md) | 2026-12-26 |
+| 4 | [KDE, Bug 92097: add randomness avoidance logic (2004, still open)](https://bugs.kde.org/show_bug.cgi?id=92097) | [examples/minesweeper](examples/minesweeper/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-26 |
 | 4 | [KeeperRL 1.0 hotfix 19, COPYING-MEDIA.txt (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/COPYING-MEDIA.txt) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 4 | [KeeperRL 1.0 hotfix 19, data_free/game_config/building_info.txt (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/data_free/game_config/building_info.txt) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-04 |
 | 4 | [KeeperRL 1.0 hotfix 19, data_free/game_config/world_maps.txt (GitHub)](https://github.com/miki151/keeperrl/blob/1_0_hotfix_19/data_free/game_config/world_maps.txt) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
@@ -9314,6 +9328,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Long Now, Will Wright and Brian Eno: Playing with Time (2006)](https://longnow.org/talks/02006-eno-wright/) | [examples/spore](examples/spore/README.md) | 2026-11-29 |
 | 4 | [Longturn documentation, Controlling the Map Generator](https://longturn.readthedocs.io/en/stable/Manuals/Advanced/map-generator.html) | [examples/freeciv](examples/freeciv/README.md) | 2026-12-02 |
 | 4 | [Lord Tom, Atari 2600 River Raid map (VGMaps forum, 2013)](https://www.vgmaps.com/forums/index.php?topic=1904.0) | [examples/pitfall](examples/pitfall/README.md) | 2026-12-24 |
+| 4 | [Lordeiro, Haddad and Cardoso, Multi-Armed Bandits for Minesweeper (2020)](https://arxiv.org/abs/2007.12824) | [examples/minesweeper](examples/minesweeper/README.md) | 2026-12-26 |
 | 4 | [Lorenz, Q&A with Team D-13 (GROGPOD, 2024)](https://github.com/ScottBurger/going_rogue_podcast/blob/de9a286967754e3003aa517051e346b5f58bcefe/docs/providence.md) | [examples/star-of-providence](examples/star-of-providence/README.md) | 2026-12-23 |
 | 4 | [lorenzo_mm (Maschinen-Mensch), Travel speed question (Steam forum, October 2022)](https://steamcommunity.com/app/1040230/discussions/0/3481871357439843031/) | [examples/curious-expedition](examples/curious-expedition/README.md) | 2026-12-23 |
 | 4 | [Lotus Eater, A Corrupt and Callous Monarch: Blue Prince is its own worst enemy (4 June 2025)](https://lotuseater.net/posts/blueprince/) | [examples/blue-prince](examples/blue-prince/README.md) | 2026-12-23 |
@@ -9619,6 +9634,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Minecraft Wiki, Minecraft Dungeons](https://minecraft.wiki/w/Minecraft_Dungeons) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
 | 4 | [Minecraft Wiki, Placed feature](https://minecraft.wiki/w/Placed_feature) | [examples/minecraft/structures](examples/minecraft/structures.md), [examples/minecraft/terrain](examples/minecraft/terrain.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
 | 4 | [Minecraft Wiki, Template pool](https://minecraft.wiki/w/Template_pool) | [examples/minecraft/structures](examples/minecraft/structures.md) | 2026-11-28 |
+| 4 | [Minesweeper Board Museum, World Records](https://mzrg.com/js/mbm/records.html) | [examples/minesweeper](examples/minesweeper/README.md) | 2026-12-26 |
 | 4 | [MiniHack documentation, Level Editor](https://minihack.readthedocs.io/en/latest/getting-started/level_editor.html) | [examples/minihack](examples/minihack/README.md) | 2026-12-26 |
 | 4 | [MiniHack Level Editor, StateCompiler.js (commit 0584508)](https://github.com/minihack-editor/minihack-editor.github.io/blob/05845088df64039b1d88cdca964c8951e49a562a/src/StateCompiler.js) | [examples/minihack](examples/minihack/README.md) | 2026-12-26 |
 | 4 | [MiniHack, corridor5.des (commit 95b11cc)](https://github.com/NetHack-LE/minihack/blob/95b11cc8db68d72a7fe6e7540e75b568b7a811d8/minihack/dat/corridor5.des) | [examples/minihack](examples/minihack/README.md) | 2026-12-26 |
@@ -9670,6 +9686,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Morrison, CNET (2020)](https://www.cnet.com/culture/a-game-for-our-times-townscaper/) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
 | 4 | [Morton, Islands of Insight has a great gauntlet of logic puzzles (PC Gamer, 2024)](https://www.pcgamer.com/islands-of-insight-has-a-great-gauntlet-of-logic-puzzles-that-overshadows-its-beautiful-but-aimless-world/) | [examples/islands-of-insight](examples/islands-of-insight/README.md) | 2026-12-24 |
 | 4 | [Moss, The Life & Times of Video Games 9: Midwinter (2018, partial transcript)](https://lifeandtimes.games/episodes/files/9.html) | [examples/lords-of-midnight](examples/lords-of-midnight/README.md) | 2026-12-24 |
+| 4 | [mossmoss.net, How Often Does Minesweeper Require a Guess? (2026)](https://mossmoss.net/guides/minesweeper-guess-statistics/) | [examples/minesweeper](examples/minesweeper/README.md) | 2026-12-26 |
 | 4 | [motifrenderelement.js](https://github.com/pernyblom/pernyblom.github.io/blob/4c7bda3cd3457bed7a781f2fe879ddf97651f4e9/abundant-music/js/motifrenderelement.js) | [examples/abundant-music](examples/abundant-music/README.md) | 2026-12-23 |
 | 4 | [Motor Sport, How a rally driver is shaping DiRT Rally 2.0 (2018)](https://www.motorsportmagazine.com/articles/e-sports/esports/how-rally-driver-shaping-dirt-rally-20/) | [examples/dirt-4](examples/dirt-4/README.md) | 2026-12-23 |
 | 4 | [Moura, Análise: The Crush House (Hu3BR, 2024, Portuguese)](https://www.hu3br.com/analise-the-crush-house/) | [examples/the-crush-house](examples/the-crush-house/README.md) | 2026-12-26 |
@@ -9950,6 +9967,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [PC Gamer, Spelunky custom seed utility lets you generate and repeat your own set of levels (2014)](https://www.pcgamer.com/spelunky-custom-seed-utility-lets-you-generate-and-repeat-your-own-set-of-levels/) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 4 | [PC Gamer, Starbound: an ambitious 2D sandbox game set in a procedurally generated infinite universe (2013)](https://www.pcgamer.com/starbound-an-ambitious-2d-sandbox-game-set-in-a-procedurallygenerated-infinite-universe/) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 4 | [PC Gamer, Starfield review (2023)](https://www.pcgamer.com/starfield-review/) | [examples/starfield](examples/starfield/README.md) | 2026-12-24 |
+| 4 | [PC Gamer, That time Bill Gates got so obsessed with Minesweeper high scores](https://www.pcgamer.com/that-time-bill-gates-got-so-obsessed-with-minesweeper-high-scores-that-microsoft-staff-had-to-conjure-up-one-he-couldnt-beat/) | [examples/minesweeper](examples/minesweeper/README.md) | 2026-12-26 |
 | 4 | [PC Gamer, Tiny Glade won't stop delighting me with new discoveries](https://www.pcgamer.com/games/city-builder/tiny-glade-wont-stop-delighting-me-with-new-discoveries/) | [examples/tiny-glade](examples/tiny-glade/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-12-22 |
 | 4 | [PC Gamer, Valheim player discovers what's beyond the edge of its enormous map (2021)](https://www.pcgamer.com/valheim-player-discovers-whats-beyond-the-edge-of-its-enormous-map/) | [examples/valheim](examples/valheim/README.md) | 2026-12-23 |
 | 4 | [PC Gamer, Wonder Woman](https://www.pcgamer.com/wonder-woman-game-trailer-nemesis-system/) | [examples/shadow-of-mordor](examples/shadow-of-mordor/README.md) | 2026-12-01 |
@@ -10549,6 +10567,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Stålberg, Nintendo Switch and Mobile](https://steamcommunity.com/games/1291340/announcements/detail/3051724959161181453) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
 | 4 | [Stålberg, Plop plop plop!](https://steamcommunity.com/games/1291340/announcements/detail/2950386280138711217) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
 | 4 | [Stålberg, Townscaper comes to Mac](https://steamcommunity.com/games/1291340/announcements/detail/2762347753598338685) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
+| 4 | [Sublevel Games, Making Explainable Minesweeper (2025)](https://sublevelgames.com/blogs/2025-07-06-making-explainable-minesweeper/) | [examples/minesweeper](examples/minesweeper/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-26 |
 | 4 | [Subset Games, post about the beacon map (X, 2 March 2020)](https://x.com/subsetgames/status/1234309658854084608) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 4 | [Sudhakaran et al., MarioGPT, version 1 (February 2023)](https://arxiv.org/abs/2302.05981v1) | [examples/mario-gpt](examples/mario-gpt/README.md) | 2026-12-23 |
 | 4 | [SudokuWiki, Sudoku Solver Version History](https://www.sudokuwiki.org/Sudoku_Solver___Version_History) | [examples/sudokuwiki](examples/sudokuwiki/README.md) | 2026-12-22 |
@@ -11359,6 +11378,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Bowserinator, The Powder Box, README (2023 to 2024)](https://github.com/Bowserinator/TPTBox/blob/11135b8252e1509e8dac9b90a573d676fdb645b6/README.md) | [examples/sandspiel](examples/sandspiel/README.md), [examples/the-powder-toy](examples/the-powder-toy/README.md) | 2026-12-26 |
 | 3 | [Brewer, Cheng, Dumas and Laidacker, AI Postmortems (GDC Vault, 2013)](https://gdcvault.com/play/1018058) | [examples/warframe](examples/warframe/README.md) | 2026-12-23 |
 | 3 | [Brickless, The game is too hard (Steam forum, 18 February 2024)](https://steamcommunity.com/app/2321470/discussions/0/6292161380819027512/) | [examples/deep-rock-galactic-survivor](examples/deep-rock-galactic-survivor/README.md) | 2026-12-26 |
+| 3 | [Bright, Minesweeper 0.34 (January 2004)](https://www.curtisbright.com/msx/v0/minesweeper.html) | [examples/minesweeper](examples/minesweeper/README.md) | 2026-12-26 |
+| 3 | [Bright, Minesweeper X](https://www.curtisbright.com/msx/) | [examples/minesweeper](examples/minesweeper/README.md) | 2026-12-26 |
 | 3 | [Britt, Dynamic Music in Plants vs. Zombies (class blog, NC State University, 2025)](https://classapps.chass.ncsu.edu/com304/?p=2616) | [examples/plants-vs-zombies](examples/plants-vs-zombies/README.md) | 2026-12-23 |
 | 3 | [Brogue Wiki, History of Brogue](https://brogue.fandom.com/wiki/History_of_Brogue) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
 | 3 | [Brogue Wiki, Sunday Seed Contest](https://brogue.fandom.com/wiki/Sunday_Seed_Contest) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
@@ -11838,6 +11859,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Mindustry v160.8, core/src/mindustry/maps/planet/TantrosPlanetGenerator.java (GitHub)](https://github.com/Anuken/Mindustry/blob/v160.8/core/src/mindustry/maps/planet/TantrosPlanetGenerator.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
 | 3 | [Minecraft Dungeons on Steam (store page)](https://store.steampowered.com/app/1672970/Minecraft_Dungeons/) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
 | 3 | [Minecraft Wiki, Dungeons:Seasonal Adventure](https://minecraft.wiki/w/Dungeons:Seasonal_Adventure) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
+| 3 | [Minesweeper Board Museum](https://mzrg.com/js/mbm/) | [examples/minesweeper](examples/minesweeper/README.md) | 2026-12-26 |
+| 3 | [Minesweeper Board Museum, Other Curiosities](https://mzrg.com/js/mbm/other.html) | [examples/minesweeper](examples/minesweeper/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-26 |
+| 3 | [Minesweeper.now, How Speedrunners Use 3BV/s](https://minesweeper.now/blog/what-is-3bv-in-minesweeper-understanding-efficiency-in-speedrunning) | [examples/minesweeper](examples/minesweeper/README.md) | 2026-12-26 |
 | 3 | [MiniHack, envs/skills_wod.py (first commit, September 2021)](https://github.com/NetHack-LE/minihack/blob/8782a4b20224a6c0c822775fa92edcd428ff12dc/minihack/envs/skills_wod.py) | [examples/minihack](examples/minihack/README.md) | 2026-12-26 |
 | 3 | [MiniHack, lib/dungeon (commit 95b11cc)](https://github.com/NetHack-LE/minihack/blob/95b11cc8db68d72a7fe6e7540e75b568b7a811d8/minihack/lib/dungeon) | [examples/minihack](examples/minihack/README.md) | 2026-12-26 |
 | 3 | [MiniHack, LICENSE](https://github.com/NetHack-LE/minihack/blob/95b11cc8db68d72a7fe6e7540e75b568b7a811d8/LICENSE) | [examples/minihack](examples/minihack/README.md) | 2026-12-26 |
@@ -11892,6 +11916,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Norris, Super Meat Boy Forever Review (VGChartz, 2020)](https://www.vgchartz.com/article/446817/super-meat-boy-forever-ns/) | [examples/super-meat-boy-forever](examples/super-meat-boy-forever/README.md) | 2026-12-23 |
 | 3 | [Nuclear Throne (Steam)](https://store.steampowered.com/app/242680/Nuclear_Throne/) | [examples/nuclear-throne](examples/nuclear-throne/README.md) | 2026-12-22 |
 | 3 | [O'Connor, On Desert Golfing and naming my company (Game Developer blog, 1 September 2014)](https://www.gamedeveloper.com/design/on-desert-golfing-and-naming-my-company) | [examples/desert-golfing](examples/desert-golfing/README.md) | 2026-12-24 |
+| 3 | [O'Dwyer, Explainable Minesweeper and solvable nonograms (2025)](https://quuxplusone.github.io/blog/2025/07/06/explainable-puzzles/) | [examples/minesweeper](examples/minesweeper/README.md) | 2026-12-26 |
 | 3 | [O'Rourke, Alto's Odyssey Review: Amplifying the endless runner (MobileSyrup, 22 February 2018)](https://mobilesyrup.com/2018/02/22/altos-odyssey-review/) | [examples/altos-odyssey](examples/altos-odyssey/README.md) | 2026-12-24 |
 | 3 | [Oblivion Construction Set Wiki, Face Advanced Tab](https://cs.uesp.net/wiki/Face_Advanced_Tab) | [examples/facegen](examples/facegen/README.md) | 2026-12-23 |
 | 3 | [Oblivion Construction Set Wiki, Face Tab](https://cs.uesp.net/wiki/Face_Tab) | [examples/facegen](examples/facegen/README.md) | 2026-12-23 |
@@ -11978,6 +12003,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Players, My issue with TF3 (Steam, Transport Fever 3, 2026)](https://steamcommunity.com/app/3493540/discussions/0/588440437425970415/) | [examples/transport-fever](examples/transport-fever/README.md) | 2026-12-26 |
 | 3 | [Players, Roads: city problem (Steam, Transport Fever, 2018)](https://steamcommunity.com/app/446800/discussions/0/1752358461535070418/) | [examples/transport-fever](examples/transport-fever/README.md) | 2026-12-26 |
 | 3 | [Players, Towns on Mountains (Steam, Transport Fever 3, 2026)](https://steamcommunity.com/app/3493540/discussions/0/804594822447953019/) | [examples/transport-fever](examples/transport-fever/README.md) | 2026-12-26 |
+| 3 | [Playgridia, Is Minesweeper Luck? (2026)](https://playgridia.com/en/blog/is-minesweeper-luck) | [examples/minesweeper](examples/minesweeper/README.md) | 2026-12-26 |
 | 3 | [PlayStation LifeStyle, The PlayStation Classics: Vib-Ribbon (2019)](https://www.playstationlifestyle.net/2019/04/05/the-playstation-classics-vib-ribbon-psone-classic) | [examples/vib-ribbon](examples/vib-ribbon/README.md) | 2026-12-26 |
 | 3 | [Pocket Gamer, Really Bad Chess is out now on Android (2017)](https://www.pocketgamer.com/really-bad-chess/zach-gages-really-bad-chess-is-out-now-on-android-published-by-noodlecake/) | [examples/really-bad-chess](examples/really-bad-chess/README.md) | 2026-12-23 |
 | 3 | [Polygon, Really Bad Chess, how to play (Puzzmo)](https://www.polygon.com/24126394/really-bad-chess-puzzmo/) | [examples/really-bad-chess](examples/really-bad-chess/README.md) | 2026-12-23 |
