@@ -120,11 +120,27 @@ Suppose that the generator drops each site at random, without looking at the oth
 
 The lucky town and the unlucky one differ by almost a factor of three in every row. Now take twelve towns and four of each site. On 99% of such maps some town has a chain of 9 km or more, and on about 20% some other town has one of 3 km or less at the same time. Nobody has to spread the sites on purpose. Pure chance makes the hopeless town and the easy one, often on one map.
 
+The demo plays this through with fields, mills and villages that want bread. It has fewer villages than the map in the sum above and keeps sites a little apart, so its chances are milder: in 26 of 100 draws one village is hopeless and another dull. More sites don't cure it. They only trade hopeless villages for dull ones.
+
+<div class="demo" data-demo="the-mill-at-the-other-end" data-step="2" data-steps="1-4" markdown>
+
+[Interactive demo: The mill at the other end of the valley, steps 1 to 4](../../demos/the-mill-at-the-other-end.html#step=2&steps=1-4)
+
+</div>
+
 More sites help, but only slowly: four times as many halve the way. And they crowd the land. One player keeps industries at the minimum because at higher settings trains have to wriggle around them ([players, March 2020](https://steamcommunity.com/app/1066780/discussions/0/2147595112902780052/)). The makers have added other ways out:
 
 - **Let time repair it.** Since a large update in 2022, Transport Fever 2 can let new industries appear and unused ones vanish ([Urban Games, video, May 2022](https://www.youtube.com/watch?v=CcefDk950Fs)).
 - **Ask the land.** In Transport Fever 3 each industry looks for its biome ([Urban Games, video, July 2026](https://www.youtube.com/watch?v=tdmumafIwwY)). That makes a place look right. It doesn't bring the forest and the sawmill together, as the plank story shows ([players, September 2026](https://steamcommunity.com/app/3493540/discussions/0/588439235122499349/)).
 - **Let the player ask.** One can prospect for an industry within the land of a town, and it has a chance to appear there ([But Why Tho, September 2026](https://butwhytho.net/2026/09/review-transport-fever-3-urban-games/)).
+
+Three findings of the demo bear on this list. Sites on their own kind of land help only if the two kinds lie side by side. A scout who looks for a new field should look near the mill and not near the hungry village: that saves 84 of 100 hopeless villages instead of 26. And one site that the generator itself moves after the draw makes 92 of 100 valleys fit.
+
+<div class="demo" data-demo="the-mill-at-the-other-end" data-step="8" data-steps="5-8" markdown>
+
+[Interactive demo: The mill at the other end of the valley, steps 5 to 8](../../demos/the-mill-at-the-other-end.html#step=8&steps=5-8)
+
+</div>
 
 The first large update of Transport Fever 3, in December 2026, adjusted the spawning of industries once more. The announcement doesn't say how ([Urban Games on Steam, December 2026](https://store.steampowered.com/news/app/3493540/view/702160837624726590)).
 
@@ -228,7 +244,7 @@ The series is part of [the family of Transport Tycoon Deluxe](../families.md), a
 | Turn one setting with the same seed and look at the result. It should do what its name says: a dry map without lakes, if the player asks for one | [`TAX-57`](../../general/taxonomy.md#TAX-57), [`SEED-40`](../../general/randomness.md#SEED-40) | [Urban Games, video, July 2025](https://www.youtube.com/watch?v=vsML-WkcoSQ), [players, October 2026](https://steamcommunity.com/app/3493540/discussions/0/588439235122610471/) |
 | Look for the piece of your land that solves the player's task for nothing. Here it was the river bank | [`DESIGN-31`](../../specific/game-design/README.md#DESIGN-31) | [Urban Games, video, July 2025](https://www.youtube.com/watch?v=vsML-WkcoSQ) |
 | If hard land should matter, put something behind it or in it that players need. Mountains that one can walk around are scenery | [`TERR-48`](../../specific/terrain/README.md#TERR-48), [`DESIGN-42`](../../specific/game-design/README.md#DESIGN-42) | [players, March 2017](https://steamcommunity.com/app/446800/discussions/0/135512305401428235/), [Urban Games, video, July 2026](https://www.youtube.com/watch?v=tdmumafIwwY) |
-| Don't draw sites that need each other as if they were strangers. Chance then makes hopeless and dull starts on one map. If you leave it to chance, give players a way to mend it | [`SEED-46`](../../general/randomness.md#SEED-46), [`TAX-19`](../../general/taxonomy.md#TAX-19) | [players, March 2020](https://steamcommunity.com/app/1066780/discussions/0/2147595112902780052/), [players, September 2026](https://steamcommunity.com/app/3493540/discussions/0/588439235122499349/), [But Why Tho, September 2026](https://butwhytho.net/2026/09/review-transport-fever-3-urban-games/) |
+| Don't draw sites that need each other as if they were strangers. Chance then makes hopeless and dull starts on one map. If you leave it to chance, look at the finished map and move a site or two, or give players a way to mend it | [`SEED-46`](../../general/randomness.md#SEED-46), [`TAX-19`](../../general/taxonomy.md#TAX-19) | [players, March 2020](https://steamcommunity.com/app/1066780/discussions/0/2147595112902780052/), [players, September 2026](https://steamcommunity.com/app/3493540/discussions/0/588439235122499349/), [But Why Tho, September 2026](https://butwhytho.net/2026/09/review-transport-fever-3-urban-games/) |
 | If growth depends on what lies within reach, the spacing of your map is a setting for growth. Tune the two together | [Cities](../../specific/cities/README.md): no rule yet. [`CITY-22`](../../specific/cities/README.md#CITY-22) is about demand and place | [players, October 2023](https://steamcommunity.com/app/1066780/discussions/0/3879346999825598874/), [players, 2019 to 2023](https://steamcommunity.com/app/1066780/discussions/0/3963662566183381517/), [Urban Games, December 2015](https://www.train-fever.com/) |
 | Show what drives a simulated town. If nobody sees the calculation, it can be taken for chance | [`DESIGN-32`](../../specific/game-design/README.md#DESIGN-32) | [Urban Games, December 2015](https://www.train-fever.com/), [Urban Games, video, September 2026](https://www.youtube.com/watch?v=yrDfByRhl6Q) |
 | Keep the generated ground under what players paint and build, so that every change can be taken back | [`DENS-1`](../../general/density-functions.md#DENS-1). [`TAX-53`](../../general/taxonomy.md#TAX-53) looks at edits from the other side | [Urban Games, video, May 2019](https://www.youtube.com/watch?v=pQ-j30eACeY) |
