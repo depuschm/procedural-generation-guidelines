@@ -52,7 +52,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - What a mirror costs: the same floor, half the way (Crossfire, `DUNG-46`)
 - The search that forgot two letters: an average that climbs while the results grow alike (Boggle, `TAX-71`)
 - Which boards may go out? A queue of letter grids and a gate with one rule after another (Boggle)
-- The lonely summit: climbs, annealing and the complete list on a small ferry deck, and how low the neighbours of the hardest one lie (Rush Hour, `SBS-26`)
 - One move or four? Rank puzzles by moves and by steps, then play them (Rush Hour)
 - Is this one needed? The same barge is idle from one start and needed from another (Rush Hour, `PUZZ-5`)
 - The promise that may be empty: a limit on bad luck that leaks (Roche Fusion, `ITEM-10`)
