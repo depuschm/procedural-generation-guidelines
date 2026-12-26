@@ -8,6 +8,8 @@ Beat Hazard is a shooter seen from above. One stick flies the spaceship and the 
 
 How far the sources go: Hunt has explained the principle several times between 2010 and 2023, in interviews, videos, forum answers and update notes, and the accounts agree but for two points, named below the steps. None of them gives a threshold, a formula or a list of what each frequency does.
 
+The page on [Vib-Ribbon](../vib-ribbon/README.md#three-ways-to-hear-a-players-music) compares three games that turn the player's music into levels: one reads the whole song first, one a few seconds ahead, and one only what sounds now.
+
 ## At a glance
 
 | | | Source |

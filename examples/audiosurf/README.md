@@ -8,6 +8,8 @@ Most music pages in this collection are about games that make music. Here the mu
 
 A note on evidence: the algorithm is not published, as far as this page could find. What follows comes from interviews with Fitterer between 2007 and 2018 and from update notes (Developer), from the official guide for people who make skins for Audiosurf 2 (Official data), from a player-written wiki (Wiki), and from players and one journalist who describe finished tracks (Observed). They say what is measured and what it controls. They give almost no numbers. This page doesn't use the game's files, or documents made from them.
 
+The page on [Vib-Ribbon](../vib-ribbon/README.md#three-ways-to-hear-a-players-music) compares three games that turn the player's music into levels: one reads the whole song first, one a few seconds ahead, and one only what sounds now.
+
 ## At a glance
 
 | | | Source |

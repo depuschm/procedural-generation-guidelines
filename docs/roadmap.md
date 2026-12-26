@@ -12,7 +12,7 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 
 **Game pages to consider.** None of them has been researched yet, so look first whether the sources carry a page.
 
-- Next in line: Vib-Ribbon (courses made from any music CD; Time Extension spoke with its makers in October 2026) and Crossfire (an online role-playing game with public source code, whose random maps have layouts such as onion, spiral and maze). One search each on 26 December found these starting points.
+- Next in line: Crossfire (an online role-playing game with public source code, whose random maps have layouts such as onion, spiral and maze). A search on 26 December found this starting point.
 - With known starting points: Trackmania, Darktide, the sound of GTA V (Japanese reports on the talk of 2014; the recording on GDC Vault can't be fetched by a script), The Void Rains Upon Her Heart (an interview of 2017 on bosses that attack in random order).
 - Searched once on 26 December, without a source by the makers on the generator: Tooth and Tail, Descenders, Unrailed!, Hexcells Infinite, Crypt of the NecroDancer. For Dungeon Alchemist only short remarks turned up. The studio of Future Unfolding wrote about its worlds, but its site bars AI assistants, so a person would have to read it. The same holds for Starsector, whose developer describes the making of its sectors on a blog that bars AI assistants. For The Battle of Polytopia, Slipways, Sundered and Avorion one search each found nothing by the makers on how the generator works.
 - Needs a person or a recording turned into text: Catacomb Kids. The talk "Constructing the Catacombs" (GDC 2015) explains its level generator, but GDC Vault has only the video. Nervous System writes about jigsaw puzzles whose pieces grow like crystals, but its site bars an AI assistant.
@@ -47,6 +47,9 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - What hangs on the ferry: an option that takes a part of the world away (Endless Space 2)
 - The first step is always dry: three ways to keep a hidden danger away from the start (Strange Adventures in Infinite Space, `PUZZ-7`)
 - The same lantern twice: a favourite is hung up again, unchanged, and wins nothing (Electric Sheep, `SBS-34`)
+- Which hits may stay? Four ways to choose among hits that come too close, and what happens when the beat gets faster than the distance (Vib-Ribbon, `PLAT-26`)
+- Louder than a moment ago: two sums that slide along a sound, and a wall of sound that hides the drum (Vib-Ribbon, `TAX-40`)
+- Four signs, ten obstacles: joined signs that still show their parts, and how much they may tremble (Vib-Ribbon)
 - One firefly, a whole picture: a jumping point, the logarithm, a full turn as a loop, and a test that looks at one moment (Electric Sheep, `TEX-41`)
 - How soon it all comes back: 25 songs, ten each evening, and how long until all were heard (Dominion)
 - Printed once: pictures that are unique by the draw, by a list, and still not at the end of the line (KeyForge)
