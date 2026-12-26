@@ -46,8 +46,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - One moment, three pairs of ears: who should hear which line (Overwatch, `DIAL-1`)
 - What hangs on the ferry: an option that takes a part of the world away (Endless Space 2)
 - The first step is always dry: three ways to keep a hidden danger away from the start (Strange Adventures in Infinite Space, `PUZZ-7`)
-- Fences with a bulge: what redrawing, shrinking and giving up each do for parts that collide (Palapeli, `DUNG-14`)
-- Every fence in its own strip: a room for each random line, and what it costs (Palapeli, `SAMP-15`)
 - Ten stalls for tonight's market: a share in every box against an idea that lives in one box, and three ways to help it (Dominion, `SEED-54`)
 - The bead that decides: one drawn piece sets a rule for the whole string (Dominion)
 - How soon it all comes back: 25 songs, ten each evening, and how long until all were heard (Dominion)

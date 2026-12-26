@@ -146,7 +146,7 @@ Now the hardest case, 150% and very diverse, with one remedy at a time and at mo
 
 Four things can be read from it. All are statements about the model:
 
-- **The two repairs help each other.** Shrinking alone can't move a plug that sits in a bad place, and drawing alone finds no room when everything is large. Together they lose less than half as many plugs as either one (this page's own, after [grid-rect.cpp](https://invent.kde.org/games/palapeli/-/blob/a38694a000546a2f74fa2f35dbc1658627e0dda1/slicers/goldberg/grid-rect.cpp)).
+- **The two repairs help each other.** Shrinking alone can't move a plug that sits in a bad place, and drawing alone finds no room when everything is large. Together they lose less than half as many plugs as either one, at these settings. For very large tongues the gain is smaller (this page's own, after [grid-rect.cpp](https://invent.kde.org/games/palapeli/-/blob/a38694a000546a2f74fa2f35dbc1658627e0dda1/slicers/goldberg/grid-rect.cpp)).
 - **They cost little size.** After both, the plugs that are left have 95% of the size asked for on average ([grid-rect.cpp](https://invent.kde.org/games/palapeli/-/blob/a38694a000546a2f74fa2f35dbc1658627e0dda1/slicers/goldberg/grid-rect.cpp) sets the 5%).
 - **A fallback makes things alike.** If every second edge is a plain one, a given edge has a double among 470 others, not among 18,000. That is a good reason to have it last and not first ([goldberg-engine.cpp](https://invent.kde.org/games/palapeli/-/blob/a38694a000546a2f74fa2f35dbc1658627e0dda1/slicers/goldberg/goldberg-engine.cpp) draws the fallback).
 - **What's left are the opposite plugs** that Löhnert named. The remark was about the other grids, but by our sums it happens on squares, too: at 150% an average plug is about half as high as the piece. And the trouble is greater with ordinary settings, where 10% of the pieces are hit, than with very diverse ones with 3%. Plugs near the middle avoid their neighbours at the corners and meet each other instead ([KDE bug 247036](https://bugs.kde.org/show_bug.cgi?id=247036), [goldberg-engine.cpp](https://invent.kde.org/games/palapeli/-/blob/a38694a000546a2f74fa2f35dbc1658627e0dda1/slicers/goldberg/goldberg-engine.cpp)).
@@ -165,6 +165,14 @@ One gap seems to be left since 2010. By our reading, one of the tests in the Cai
 | **Let pieces grow.** Start from seeds on a fine grid of cells and let each piece take free cells, then cells of others, until the picture is full. Draw the borders last | ProceduralJigsaw's organic generator | Control: "please cut the puzzles first in some cheap material" | [ProceduralJigsaw, OrganicPuzzleJs](https://github.com/proceduraljigsaw/OrganicPuzzleJs/blob/14ae182f6e67ffb0967479442c30c442786f4c71/README.md) |
 
 The third way isn't only for jigsaws. Amit Patel used it in 2010 for the ragged borders of map regions: as long as the lines stay "within their allocated space", they'd "never cross each other" ([Patel, Polygonal Map Generation](https://theory.stanford.edu/~amitp/game-programming/polygon-map-generation/)).
+
+Which way is better? The demo compares them on the fences of an allotment, each with a bay for a bench. The best repair keeps the most ground, 90% against 79% for rooms. But only rooms never lose a bay, need no order, and let one fence change alone. All gardens and counts are the demo's own.
+
+<div class="demo" data-demo="every-fence-in-its-own-strip" data-step="4" data-steps="3-10" markdown>
+
+[Interactive demo: Every fence in its own strip, steps 3 to 10](../../demos/every-fence-in-its-own-strip.html#step=4&steps=3-10)
+
+</div>
 
 ## How many shapes are there?
 
