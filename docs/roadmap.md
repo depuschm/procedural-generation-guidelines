@@ -58,7 +58,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - Where the stones come to rest: a sliding puzzle that gets harder round by round, because its pieces gather in the corners (Ricochet Robots, `PUZZ-48`)
 - A corner for every goal: the same pond with goals in the open and in corners (Ricochet Robots, `PUZZ-47`)
 - Eight faces: four tiles with two sides make 96 yards, and how soon somebody knows them (Ricochet Robots, `SEED-16`)
-- One firefly, a whole picture: a jumping point, the logarithm, a full turn as a loop, and a test that looks at one moment (Electric Sheep, `TEX-41`)
 - How soon it all comes back: 25 songs, ten each evening, and how long until all were heard (Dominion)
 - Printed once: pictures that are unique by the draw, by a list, and still not at the end of the line (KeyForge)
 - Two good words: names whose words are harmless alone (KeyForge, `GRAM-12`)

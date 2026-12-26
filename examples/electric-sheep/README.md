@@ -6,7 +6,7 @@ Electric Sheep is a free screen saver, not a game. When a computer goes to sleep
 
 A maker of games can learn two things here. One is how a few hundred numbers become a rich picture, and how a program throws away the dull ones. The other is what happens when a crowd steers a generator. Five points make the page worth reading:
 
-- **The logarithm makes the picture.** On a straight scale, two thirds of the pixels that the program hits would stay black in our own measurement. On a logarithmic one none do ([Draves and Reckase, 2008](https://flam3.com/flame_draves.pdf), and this page's own model).
+- **The logarithm makes the picture.** On a straight scale, two thirds of the pixels that the program hits would stay black in our own measurement of small pictures, and more in large ones. On a logarithmic one none do ([Draves and Reckase, 2008](https://flam3.com/flame_draves.pdf), and this page's own model).
 - **A simple test throws away the bad throws.** In 2004 it refused 43% of the random sheep ([Draves, 2007](https://draves.org/aoae07/draves-aoae07.pdf)). By our reading only one of the three limits in today's program does any real work, and the test looks at a single moment of a moving picture ([flam3-genome.c](https://github.com/scottdraves/flam3/blob/1cdfc77275821182ad3c057e629c75a240dd52d3/flam3-genome.c)).
 - **One step seems to have stopped working in 2010.** A pair of brackets moved. By our reading, the program that picks the best of 100 colourings has never found a better one since ([palettes.c](https://github.com/scottdraves/flam3/blob/1cdfc77275821182ad3c057e629c75a240dd52d3/palettes.c), [palettes.c before 18 November 2010](https://github.com/scottdraves/flam3/blob/ac95d6e4736aaf8a5b19f11004621e858e16e3a8/src/palettes.c)).
 - **Votes amplify what people make.** Sheep designed by hand got twice the average rating, bred ones nearly the average, and random ones a sixth of it (this page's own count, after [165.xml](https://draves.org/evomusart05/165.xml)).
@@ -74,7 +74,15 @@ How much is lost? We drew 100 random flames of our own at 400 × 400 pixels with
 | Straight, and the densest 1% may burn out | 29% | this page's own model, after [Draves and Reckase, 2008](https://flam3.com/flame_draves.pdf) |
 | Logarithm | 0% | this page's own model, after [Draves and Reckase, 2008](https://flam3.com/flame_draves.pdf) |
 
+The share isn't a constant. It differs much from flame to flame, and it grows with the picture. For the first garden of the demo below it is 32% at 100 × 100 pixels, 69% at 400 × 400 and 87% at 1,600 × 1,600, with equally many jumps for each pixel. More jumps don't help.
+
 People who plot large sets of points meet the same trouble. The makers of Datashader, a plotting tool, warn that thinly scattered points can be "missed entirely". They try a logarithm first, and then prefer to give each grey about the same number of pixels ([Datashader, Plotting Pitfalls](https://datashader.org/user_guide/Plotting_Pitfalls.html)).
+
+<div class="demo" data-demo="one-firefly-a-whole-picture" data-step="5" data-steps="4-7" markdown>
+
+[Interactive demo: One firefly, a whole picture, steps 4 to 7](../../demos/one-firefly-a-whole-picture.html#step=5&steps=4-7)
+
+</div>
 
 Two details are easy to miss:
 
@@ -103,9 +111,15 @@ The model comes near the count of 2004, whose limits we don't know. What it show
 
 - **Only one limit does the work.** With one jump for each pixel, about 37% of the pixels stay black even if the jumps are spread evenly over the whole square. So the limit for too little black can't be broken, by our reading. Too much white refused fewer than one genome in a thousand, except with very bright palettes. What the test really asks is whether enough of the middle is lit ([flam3-genome.c](https://github.com/scottdraves/flam3/blob/1cdfc77275821182ad3c057e629c75a240dd52d3/flam3-genome.c), and this page's own sum).
 - **It judges the palette as much as the shape.** With palettes of brightness 0.25, 0.38, 0.5 and 0.75, it refuses 76, 41, 29 and 23% of the symmetric recipe. Those that come with the program have 0.38 on average (this page's own model and count, after [flam3-genome.c](https://github.com/scottdraves/flam3/blob/1cdfc77275821182ad3c057e629c75a240dd52d3/flam3-genome.c) and [flam3-palettes.xml](https://github.com/scottdraves/flam3/blob/1cdfc77275821182ad3c057e629c75a240dd52d3/flam3-palettes.xml)).
-- **It looks at one moment.** The test draws the first frame. In our model 31% of the genomes that pass have a moment later in their loop at which they would fail, and 10% of all their frames would. A second look at the same frame changed the verdict in only 1.6% (this page's own model, after [flam3-genome.c](https://github.com/scottdraves/flam3/blob/1cdfc77275821182ad3c057e629c75a240dd52d3/flam3-genome.c)).
+- **It looks at one moment.** The test draws the first frame. In our model 31% of the genomes that pass have a moment later in their loop at which they would fail, and 10% of all their frames would. In the demo's gardens it is 47%. With four looks, spread over the turn, 20% still slip through, and with nine 8%. More than half of these dark moments come from the camera, which stands still while the picture shrinks or moves away. A second look at the same frame changed the verdict in only 1.6% (this page's own model, after [flam3-genome.c](https://github.com/scottdraves/flam3/blob/1cdfc77275821182ad3c057e629c75a240dd52d3/flam3-genome.c)).
 - **It looks at another view.** The program first frames the new genome, with the thinnest 1% cut off on each side. Then it sets the camera of the test back to the square from −1 to 1, and writes the framed version to the file. In our model with today's recipe, 23% of the genomes that pass would fail in the view in which they are stored (this page's reading of [flam3-genome.c](https://github.com/scottdraves/flam3/blob/1cdfc77275821182ad3c057e629c75a240dd52d3/flam3-genome.c), and own model).
 - **Ten tries are few for a strict test.** With 76% refused, all ten fail in 6% of cases, with 43% in 1 of 4,600 (this page's own sum, after [flam3-genome.c](https://github.com/scottdraves/flam3/blob/1cdfc77275821182ad3c057e629c75a240dd52d3/flam3-genome.c)).
+
+<div class="demo" data-demo="one-firefly-a-whole-picture" data-step="10" data-steps="9-10" markdown>
+
+[Interactive demo: One firefly, a whole picture, steps 9 to 10](../../demos/one-firefly-a-whole-picture.html#step=10&steps=9-10)
+
+</div>
 
 None of this makes it a bad test. It is cheap, and it removes empty pictures. Beauty is left to the voters.
 
