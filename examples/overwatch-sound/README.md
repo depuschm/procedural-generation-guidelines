@@ -99,6 +99,14 @@ The player's own gun isn't ranked. After years of making games, the talk says, o
 
 **Why places and not points?** A small sum shows it (this page's own; it takes six equally loud guns and leaves out distance, walls, filters and friends). Without any system, each gun is 7 dB weaker than the other five together. If all six are dangerous and all six are raised by 7 dB, that is still so: when everybody is important, nobody is. With one at +7, two at +2 and three unchanged, the first gun is only 1 dB below all the others together. The starting numbers are those of the table above ([Montreal, part 3](https://www.youtube.com/watch?v=2M5cWHswQsM), [GDC 2016](https://www.youtube.com/watch?v=zF_jcrTCMsA)).
 
+Real sounds aren't equally loud. The demo counts with a school yard of twelve sounds that differ by about 5 dB. If five of them matter at once, plain points let one stand out in 56 of 100 moments, no more often than if the loudest wins. Places do it in 89. They aren't the only cure: points work as well if the loudness follows how far each one lies behind the first.
+
+<div class="demo" data-demo="three-places-at-the-front" data-step="5" data-steps="5-8" markdown>
+
+[Interactive demo: Three places at the front, steps 5 to 8](../../demos/three-places-at-the-front.html#step=5&steps=5-8)
+
+</div>
+
 ## Why the loudest shouldn't win
 
 A common answer to a crowded mix has a long name: high dynamic range audio, or HDR. When a loud sound comes, the game carves out room for it and turns the others down. DICE built a system of this kind for Battlefield: Bad Company in 2008, because fixed rules for what gives way to what would have been needed by the thousands ([MCV, 2008](https://mcvuk.com/development-news/heard-about-battlefield-bad-company/), [`AUDIO-49`](../../specific/sound-and-music/README.md#AUDIO-49)). Lawlor calls it a great system, and Overwatch tried it. But it has one basic rule: "the loudest sound wins" ([GDC 2016](https://www.youtube.com/watch?v=zF_jcrTCMsA)). Two things went wrong:
