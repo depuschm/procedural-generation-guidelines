@@ -260,6 +260,7 @@ Grouped by genre, using the genres that each game's Wikipedia article lists, or 
 - [Blue Prince](blue-prince/README.md) (puzzle, strategy, 2025): a house built anew each day from hand-made rooms, three offered at every door; how rooms change one another's worth, how hand-made puzzles live with chance, 2,000 hours of watched play, and faults in the draw that patches repaired for 17 months. The odds aren't published.
 - [Tetris](tetris/README.md) (falling-block puzzle, 1984): how the next piece is chosen, from plain chance to the bag of seven: what each rule promises about runs and waits, how a biased generator was found by counting, what mathematics says about orders that nobody survives, and two free versions that look for the worst piece.
 - [Skiddy](skiddy/README.md) (sliding puzzle, Windows 8, 2012): an editor places pieces at random under local rules and symmetry, walks through every state that play can reach, throws out levels with a dead end, and rates the rest with stars drawn from play tests; a designer chooses and orders the levels.
+- [Spilled Mushrooms](spilled-mushrooms/README.md) (card puzzle, solitaire, Playdate, 2024): puzzles that can always be solved, made by playing forwards at random and taking the harvest as the goal: why backwards fails when cards act on each other, how two conditions and the best of 27 plays keep out dull ones, what a longer shuffle buys, two traits that the generator couldn't see, and a small model that counts the ways to win.
 
 ### Action-adventure
 

@@ -48,7 +48,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3575 sources.
+3577 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -284,6 +284,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [WCA Regulations, version of April 1, 2026, regulation 4b1](https://www.worldcubeassociation.org/regulations/history/official/2026-04-01#4b1) | [examples/tnoodle](examples/tnoodle/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-22 |
 | 8 | [WCA Regulations, version of April 1, 2026, regulation 4b2](https://www.worldcubeassociation.org/regulations/history/official/2026-04-01#4b2) | [examples/tnoodle](examples/tnoodle/README.md), [general/randomness](general/randomness.md) | 2026-12-22 |
 | 8 | [WCA Regulations, version of April 1, 2026, regulation 4b3](https://www.worldcubeassociation.org/regulations/history/official/2026-04-01#4b3) | [examples/tnoodle](examples/tnoodle/README.md), [general/taxonomy](general/taxonomy.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-22 |
+| 8 | [Weachock, Spilled Mushrooms dev log: Puzzle generation (2024)](https://scizzorz.github.io/mushrooms.pd/posts/puzzles/) | [examples/spilled-mushrooms](examples/spilled-mushrooms/README.md), [general/search-based](general/search-based.md), [general/taxonomy](general/taxonomy.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-26 |
 | 8 | [Weber and Penn, Creation and Rendering of Realistic Trees (SIGGRAPH 1995, course copy)](https://courses.cs.duke.edu/fall02/cps124/resources/p119-weber.pdf) | [examples/sapling-tree-gen](examples/sapling-tree-gen/README.md), [specific/meshes](specific/meshes/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-12-19 |
 | 8 | [Wei, Lefebvre, Kwatra and Turk, State of the Art in Example-based Texture Synthesis (Eurographics 2009 STAR)](https://diglib.eg.org/items/95f4e964-c6cb-4fd0-9b72-ca150a0b249c) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 8 | [Werle and Martinez, Ghost Recon Wildlands: Terrain Tools and Technology (GDC 2017, slides with notes, PDF on Werle's blog)](https://666uille.wordpress.com/wp-content/uploads/2017/03/gdc2017_ghostreconwildlands_terrainandtechnologytools-onlinevideos1.pdf) | [examples/far-cry-5](examples/far-cry-5/README.md), [examples/ghost-recon-wildlands](examples/ghost-recon-wildlands/README.md), [examples/riders-republic](examples/riders-republic/README.md), [general/taxonomy](general/taxonomy.md), [specific/cities](specific/cities/README.md), [specific/terrain](specific/terrain/README.md), [specific/textures](specific/textures/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-12-15 |
@@ -2367,7 +2368,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Justesen et al., Illuminating Generalization in Deep Reinforcement Learning through Procedural Level Generation (arXiv, 2018)](https://arxiv.org/abs/1806.10729) | [general/machine-learning](general/machine-learning.md) | 2026-12-23 |
 | 6 | [Juul, Handmade Pixels: Interview with Zach Gage (2018)](https://www.jesperjuul.net/handmadepixels/interviews/gage.html) | [examples/really-bad-chess](examples/really-bad-chess/README.md) | 2026-12-23 |
 | 6 | [Kapoulkine, Voxel terrain: physics](https://zeux.io/2017/12/30/voxel-terrain-physics/) | [examples/roblox-terrain](examples/roblox-terrain/README.md), [specific/meshes](specific/meshes/README.md) | 2026-12-09 |
-| 6 | [Kartal, Sohre and Guy, Data Driven Sokoban Puzzle Generation with Monte Carlo Tree Search (AIIDE 2016)](https://ojs.aaai.org/index.php/AIIDE/article/view/12859) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
+| 6 | [Kartal, Sohre and Guy, Data Driven Sokoban Puzzle Generation with Monte Carlo Tree Search (AIIDE 2016)](https://ojs.aaai.org/index.php/AIIDE/article/view/12859) | [examples/spilled-mushrooms](examples/spilled-mushrooms/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
 | 6 | [Karth and Smith, Addressing the Fundamental Tension of PCGML with Discriminative Learning (2018)](https://arxiv.org/abs/1809.04432) | [examples/wavefunctioncollapse](examples/wavefunctioncollapse/README.md), [general/machine-learning](general/machine-learning.md) | 2026-12-23 |
 | 6 | [Karth, Preliminary Poetics of Procedural Generation in Games (ToDiGRA, 2019)](https://todigra.org/index.php/todigra/article/download/1776/1776) | [examples/annals-of-the-parrigues](examples/annals-of-the-parrigues/README.md) | 2026-12-22 |
 | 6 | [Katana 9.0 user guide, Bounding Boxes and Good Data for Renderers (Foundry)](https://learn.foundry.com/katana/9.0/Content/ug/scene_data/bounding_boxes_good_data.html) | [specific/meshes](specific/meshes/README.md) | 2026-12-23 |
@@ -3541,6 +3542,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Watch Dogs: Legion and the Player Attention System](https://toronto.ubisoft.com/watch-dogs-legion-and-the-player-attention-system/) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md) | 2026-12-12 |
 | 6 | [Wawro, Abzu and the challenge of conveying emotions through game design (Gamasutra/Game Developer, 2 August 2016)](https://www.gamedeveloper.com/design/-i-abzu-i-and-the-challenge-of-conveying-emotions-through-game-design) | [examples/abzu](examples/abzu/README.md), [specific/animation](specific/animation/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-23 |
 | 6 | [WCA Scrambles](https://www.worldcubeassociation.org/regulations/scrambles) | [examples/tnoodle](examples/tnoodle/README.md) | 2026-12-22 |
+| 6 | [Weachock, Spilled Mushrooms dev log: Inspiration (2024)](https://scizzorz.github.io/mushrooms.pd/posts/inspiration/) | [examples/spilled-mushrooms](examples/spilled-mushrooms/README.md) | 2026-12-26 |
 | 6 | [Weeks, Chess960 Start Positions (table of all 960)](https://www.mark-weeks.com/cfaa/chess960/c960strt.htm) | [examples/chess960](examples/chess960/README.md) | 2026-12-22 |
 | 6 | [Wehrle, Oath Designer Diary 13: Building a Card Atlas (Leder Games, 2020)](https://ledergames.com/blogs/news/oath-designer-diary-13-building-a-card-atlas) | [examples/oath](examples/oath/README.md), [specific/items](specific/items/README.md) | 2026-12-24 |
 | 6 | [Wehrle, Oath: New Foundations Design Diary 3: Family Histories in Oath (Leder Games, 2024)](https://ledergames.com/blogs/news/oath-new-foundations-design-diary-3-family-histories-in-oath) | [examples/oath](examples/oath/README.md) | 2026-12-24 |
@@ -3630,7 +3632,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-8260 sources.
+8269 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -7063,6 +7065,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [WCA Regulations, version of July 1, 2015](https://www.worldcubeassociation.org/regulations/history/official/2015-07-01) | [examples/tnoodle](examples/tnoodle/README.md) | 2026-12-22 |
 | 5 | [WCA Regulations, version of July 17, 2025](https://www.worldcubeassociation.org/regulations/history/official/2025-07-17) | [examples/tnoodle](examples/tnoodle/README.md) | 2026-12-22 |
 | 5 | [WCA, Scramble Accountability Policy, version 2.1](https://documents.worldcubeassociation.org/documents/policies/external/Scramble%20Accountability.pdf) | [examples/tnoodle](examples/tnoodle/README.md) | 2026-12-22 |
+| 5 | [Weachock, Spilled Mushrooms dev log: Concept (2024)](https://scizzorz.github.io/mushrooms.pd/posts/concept/) | [examples/spilled-mushrooms](examples/spilled-mushrooms/README.md) | 2026-12-26 |
 | 5 | [Webb, ACCRETE2 mod 1, READ.ME (1997)](https://github.com/zakski/accrete-starform-stargen/blob/f029fbf06bbedb6dbedbaee43c3686a8a1d3745d/originals/webb/src/main/resources/READ.ME) | [examples/stargen](examples/stargen/README.md) | 2026-12-23 |
 | 5 | [Webster, Really Bad Chess makes chess fun even if you're really bad (The Verge, 2016)](https://www.theverge.com/2016/10/13/13262994/really-bad-chess-zach-gage-iphone-ipad) | [examples/really-bad-chess](examples/really-bad-chess/README.md), [specific/game-design](specific/game-design/README.md) | 2026-12-23 |
 | 5 | [Weeks, Fischer Announces Fischerandom (press release of June 1996)](https://chess960frc.blogspot.com/2009/11/fischer-announces-fischerandom.html) | [examples/chess960](examples/chess960/README.md) | 2026-12-22 |
@@ -8995,6 +8998,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Lunder IT, LIT Creature Forge (Steam)](https://store.steampowered.com/app/4701600/LIT_Creature_Forge/) | [examples/evolved-virtual-creatures](examples/evolved-virtual-creatures/README.md) | 2026-12-23 |
 | 4 | [LWB Errata (pesco, for the 2021 facsimile edition)](https://pesco.github.io/traveller-errata/lwb.html) | [examples/traveller](examples/traveller/README.md), [general/randomness](general/randomness.md) | 2026-12-23 |
 | 4 | [M-HT, parsec47 (port, 2024)](https://github.com/M-HT/parsec47) | [examples/parsec47](examples/parsec47/README.md) | 2026-12-23 |
+| 4 | [MacDonald, Spilled Mushrooms is my new Playdate card game addiction (Engadget, 2024)](https://www.engadget.com/gaming/spilled-mushrooms-is-my-new-playdate-card-game-addiction-140006678.html) | [examples/spilled-mushrooms](examples/spilled-mushrooms/README.md) | 2026-12-26 |
 | 4 | [Macgregor, Reigns: The Witcher review (PC Gamer, 2026)](https://www.pcgamer.com/games/the-witcher/reigns-the-witcher-review/) | [examples/reigns](examples/reigns/README.md) | 2026-12-24 |
 | 4 | [Macgregor, Will Wright says the original Sims AI was actually too good (PC Gamer, 2025)](https://www.pcgamer.com/games/the-sims/will-wright-says-the-original-sims-ai-was-actually-too-good-almost-anything-the-player-did-was-worse-than-the-sims-running-on-autopilot/) | [examples/the-sims](examples/the-sims/README.md) | 2026-12-22 |
 | 4 | [MacInnes, Videogame Classics: Seven Cities of Gold (Game Developer, 2010)](https://www.gamedeveloper.com/design/videogame-classics-seven-cities-of-gold) | [examples/seven-cities-of-gold](examples/seven-cities-of-gold/README.md) | 2026-12-24 |
@@ -9572,6 +9576,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [PlatinumGames, Meet PlatinumGames' NieR:Automata team! Part 2 (2016)](https://www.platinumgames.com/official-blog/article/9018) | [examples/nier-automata](examples/nier-automata/README.md) | 2026-12-23 |
 | 4 | [Plausible Concept, Bad North news archive (2018)](https://www.badnorth.com/news?offset=1545413640036) | [examples/bad-north](examples/bad-north/README.md) | 2026-12-05 |
 | 4 | [Plausible Concept, Bad North team](https://www.badnorth.com/team) | [examples/bad-north](examples/bad-north/README.md) | 2026-12-05 |
+| 4 | [Playdate Community Wiki, Spilled Mushrooms](https://playdate-wiki.com/wiki/Spilled_Mushrooms) | [examples/spilled-mushrooms](examples/spilled-mushrooms/README.md) | 2026-12-26 |
+| 4 | [Playdate store, Spilled Mushrooms](https://play.date/games/spilled-mushrooms/) | [examples/spilled-mushrooms](examples/spilled-mushrooms/README.md) | 2026-12-26 |
 | 4 | [Players and Alexis Kennedy on opportunity card frequency (Failbetter forum, January 2014)](https://community.failbettergames.com/t/opportunity-card-frequency/11234/4) | [examples/fallen-london](examples/fallen-london/README.md) | 2026-12-24 |
 | 4 | [Players and Amplitude Studios, Feedback: Map Design and Generation (Amplitude forum, 2021)](https://community.amplitude-studios.com/amplitude-studios/humankind/forums/210-humankind/threads/39524-feedback-map-design-and-generation?page=0) | [examples/humankind](examples/humankind/README.md) | 2026-12-23 |
 | 4 | [Players, How does a town growth in size? (Steam, Transport Fever 2, 2019 to 2023)](https://steamcommunity.com/app/1066780/discussions/0/3963662566183381517/) | [examples/transport-fever](examples/transport-fever/README.md) | 2026-12-26 |
@@ -10835,6 +10841,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Astle, Patch v1.41 (Steam, 9 September 2021)](https://steamcommunity.com/games/1424330/announcements/detail/2941402621043257695) | [examples/wobbledogs](examples/wobbledogs/README.md) | 2026-12-23 |
 | 3 | [Astle, Release Date Announce! (Steam, 22 February 2022)](https://steamcommunity.com/games/1424330/announcements/detail/3091161894501828634) | [examples/wobbledogs](examples/wobbledogs/README.md) | 2026-12-23 |
 | 3 | [Atkin, Beta games (Compute! 159, December 1993)](https://www.atarimagazines.com/compute/issue159/112_Beta_games.php) | [examples/seven-cities-of-gold](examples/seven-cities-of-gold/README.md) | 2026-12-24 |
+| 3 | [Attack Slug, Spilled Mushrooms - Playdate gameplay + impressions (Destination Playdate, 2024, video)](https://www.youtube.com/watch?v=p35FXHQj-hU) | [examples/spilled-mushrooms](examples/spilled-mushrooms/README.md) | 2026-12-26 |
 | 3 | [audstanley/abundant-music, README](https://github.com/audstanley/abundant-music/blob/c12cb46d1198cf76fa5e53d1e72abfcf44cd2de9/README.md) | [examples/abundant-music](examples/abundant-music/README.md) | 2026-12-23 |
 | 3 | [Bainter, Projects](https://alexbainter.com/projects) | [examples/generative-fm](examples/generative-fm/README.md) | 2026-12-23 |
 | 3 | [Baker, Retrospective of The Seven Cities of Gold Video Game (No Dice No Glory, 2022)](https://nodicenoglory.com/retrospective-of-the-seven-cities-of-gold-video-game/) | [examples/seven-cities-of-gold](examples/seven-cities-of-gold/README.md) | 2026-12-24 |
@@ -11406,6 +11413,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Overwatch Forums, The audio occlusion bug is ruining games (2020)](https://us.forums.blizzard.com/en/overwatch/t/the-audio-occlusion-bug-is-ruining-games/542321) | [examples/overwatch-sound](examples/overwatch-sound/README.md) | 2026-12-26 |
 | 3 | [Page, review of Deep Rock Galactic: Survivor (Steam, 26 December 2025)](https://steamcommunity.com/profiles/76561199497740894/recommended/2321470/) | [examples/deep-rock-galactic-survivor](examples/deep-rock-galactic-survivor/README.md) | 2026-12-26 |
 | 3 | [Panagakos, all 960 positions with Stockfish 17 at depth 20 (TalkChess, 2026)](https://talkchess.com/viewtopic.php?p=993016) | [examples/chess960](examples/chess960/README.md) | 2026-12-22 |
+| 3 | [Panic, Playdate Community Awards 2024: Best Puzzle Game](https://play.date/games/community-awards-2024-puzzle/) | [examples/spilled-mushrooms](examples/spilled-mushrooms/README.md) | 2026-12-26 |
 | 3 | [Patterson, 'Virus' vs. 'Zarch' (Byte Cellar, 2010)](https://bytecellar.com/2010/12/28/virus-vs-zarch-a-look-at-two-braben-classics/) | [examples/zarch](examples/zarch/README.md) | 2026-12-24 |
 | 3 | [PC Gamer, Abzu makes the ocean feel like home (17 November 2020)](https://www.pcgamer.com/abzu-makes-the-ocean-feel-like-home/) | [examples/abzu](examples/abzu/README.md) | 2026-12-23 |
 | 3 | [PC Gamer, Boundary broken (2023)](https://www.pcgamer.com/boundary-broken-starfield-sleuths-bypass-invisible-walls-prove-planet-tiles-are-connected-like-no-mans-sky/) | [examples/starfield](examples/starfield/README.md) | 2026-12-24 |
@@ -11847,6 +11855,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Watabou, Bluesky: loading JSON (2026)](https://bsky.app/profile/watabou.bsky.social/post/3mz276npmz22m) | [examples/procgen-arcana](examples/procgen-arcana/README.md) | 2026-12-23 |
 | 3 | [Watabou, Bluesky: renaming (2025)](https://bsky.app/profile/watabou.bsky.social/post/3lxl3s5myzk27) | [examples/procgen-arcana](examples/procgen-arcana/README.md) | 2026-12-23 |
 | 3 | [Watabou, Mastodon: population and size of a village (2023)](https://mastodon.gamedev.place/@watawatabou/111540006447435644) | [examples/procgen-arcana](examples/procgen-arcana/README.md) | 2026-12-23 |
+| 3 | [Weachock, Spilled Mushrooms 1.1.9 release notes (2025)](https://scizzorz.github.io/mushrooms.pd/posts/1-1-9/) | [examples/spilled-mushrooms](examples/spilled-mushrooms/README.md) | 2026-12-26 |
+| 3 | [Weachock, Spilled Mushrooms 1.2.8 release notes (2025)](https://scizzorz.github.io/mushrooms.pd/posts/1-2-8/) | [examples/spilled-mushrooms](examples/spilled-mushrooms/README.md) | 2026-12-26 |
+| 3 | [Weachock, Spilled Mushrooms 1.3.7 release notes (2026)](https://scizzorz.github.io/mushrooms.pd/posts/1-3-7/) | [examples/spilled-mushrooms](examples/spilled-mushrooms/README.md) | 2026-12-26 |
 | 3 | [Wehrle, A Letter from Cole Wehrle (Leder Games, 2026)](https://ledergames.com/blogs/news/a-letter-from-cole-wehrle) | [examples/oath](examples/oath/README.md) | 2026-12-24 |
 | 3 | [Wesnoth, context_manager.cpp (1.21.0-dev)](https://github.com/wesnoth/wesnoth/blob/de1a76fbda1d9df8b3aed05abb1c7a55eedc7df1/src/editor/map/context_manager.cpp) | [examples/battle-for-wesnoth](examples/battle-for-wesnoth/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-22 |
 | 3 | [Wesnoth, COPYING (1.21.0-dev)](https://github.com/wesnoth/wesnoth/blob/de1a76fbda1d9df8b3aed05abb1c7a55eedc7df1/COPYING) | [examples/battle-for-wesnoth](examples/battle-for-wesnoth/README.md) | 2026-12-22 |
