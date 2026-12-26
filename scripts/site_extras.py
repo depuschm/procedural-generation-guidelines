@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "crisp-game-lib": "lucide/circle-dot",
     "ricochet-robots": "lucide/magnet",
     "boggle": "lucide/case-sensitive",
     "rush-hour": "lucide/square-parking",
