@@ -48,7 +48,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3493 sources.
+3497 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -2147,6 +2147,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Hades Wiki, Chambers and Encounters](https://hades.fandom.com/wiki/Chambers_and_Encounters) | [examples/hades](examples/hades/README.md), [specific/dungeons](specific/dungeons/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
 | 6 | [Hague, Halcyon Days: David Fox (1997)](https://dadgum.com/halcyon/BOOK/FOX.HTM) | [examples/rescue-on-fractalus](examples/rescue-on-fractalus/README.md) | 2026-12-24 |
 | 6 | [Hague, Halcyon Days: Free Fall Associates (1997)](https://dadgum.com/halcyon/BOOK/FREEFALL.HTM) | [examples/covert-action](examples/covert-action/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md), [specific/quests](specific/quests/README.md) | 2026-12-24 |
+| 6 | [Hall and Sum, The Road to Crossy Road (Casual Connect Amsterdam, video, March 2015)](https://www.youtube.com/watch?v=cPYNdi2JC-E) | [examples/crossy-road](examples/crossy-road/README.md), [general/randomness](general/randomness.md) | 2026-12-26 |
 | 6 | [Ham, Starflight, Star Bright: An Interview with Tim Lee (Forth Dimensions IX/2, 1987)](https://www.forth.org/fd/FD-V09N2.pdf) | [examples/starflight](examples/starflight/README.md), [general/randomness](general/randomness.md), [general/simulation](general/simulation.md), [general/taxonomy](general/taxonomy.md), [specific/space](specific/space/README.md) | 2026-12-24 |
 | 6 | [Harlin and Roget, Monkey Island 2 Special Edition interview, part 2 (Mojo, 2011)](https://mixnmojo.com/features/interviews/Jesse-Harlin-and-Wilbert-Roget/2) | [examples/monkey-island-2](examples/monkey-island-2/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-22 |
 | 6 | [Harris, @Play 79: The Re-return of ToeJam & Earl (Gamasutra, 2015)](https://www.gamedeveloper.com/design/-play-79-the-re-return-of-toejam-earl) | [examples/rogue](examples/rogue/README.md), [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md), [examples/toejam-and-earl](examples/toejam-and-earl/README.md), [specific/items](specific/items/README.md) | 2026-12-24 |
@@ -2175,6 +2176,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Hervé and Salge, Comparing PCG metrics with Human Evaluation in Minecraft Settlement Generation (2021)](https://arxiv.org/abs/2107.02457) | [examples/gdmc](examples/gdmc/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
 | 6 | [Hey, Good Game, episode 61: He Made a Game So Big It Needed 27 Puzzle Designers (Elyot Grant, 2025, podcast)](https://share.transistor.fm/s/2cd7952a) | [examples/islands-of-insight](examples/islands-of-insight/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-24 |
 | 6 | [hide, The artisans who create the NieR sound: interview with Okabe, Hoashi and Takahashi (2083WEB, 2017, in Japanese)](https://www.2083.jp/contents/201704nier/) | [examples/nier-automata](examples/nier-automata/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-23 |
+| 6 | [Hipster Whale, Crossy Clean-Up: A reef-freshed Crossy Road experience (4 June 2025)](https://www.crossyroad.com/updates/crossy-clean-up) | [examples/crossy-road](examples/crossy-road/README.md), [specific/quests](specific/quests/README.md) | 2026-12-26 |
+| 6 | [Hipster Whale, Dinosaur World Makeover (31 July 2026)](https://www.crossyroad.com/updates/dino-world-makeover) | [examples/crossy-road](examples/crossy-road/README.md) | 2026-12-26 |
 | 6 | [historic_bruno, Implements random map system (2011)](https://gitea.wildfiregames.com/0ad/0ad/commit/0e0ed94926016742d600ef7b2c4f84e1226f526a) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 6 | [Hocking, Game Developer, 2019](https://www.gamedeveloper.com/design/why-clint-hocking-wanted-every-npc-in-i-watch-dogs-legion-i-to-be-playable) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md), [specific/characters](specific/characters/README.md) | 2026-12-10 |
 | 6 | [Hopoo Games, Development Thoughts #2 (Steam, 8 April 2019)](https://steamcommunity.com/games/632360/announcements/detail/1764756677254082128) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
@@ -2937,6 +2940,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Qu, Rokicki and Yang, Rubik's Cube Scrambling Requires at Least 26 Random Moves (2024)](https://arxiv.org/abs/2410.20630) | [examples/tnoodle](examples/tnoodle/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-22 |
 | 6 | [Quake III: Team Arena mapping help, Design Tips and Suggestions](https://www.icculus.org/gtkradiant/documentation/Team_Arena_Mapping_Help/pages/design_tips.html) | [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-22 |
 | 6 | [Quillfeldt, Interview: Hello Games' audio director on the sound and music of No Man's Sky (Laced Records, 2016)](https://www.lacedrecords.com/blogs/blog/interview-hello-games-audio-director-on-the-sound-and-music-of-no-man-s-sky) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
+| 6 | [Rad, Why did the chicken... the making of Crossy Road (Pocket Gamer.biz, 18 February 2015)](https://www.pocketgamer.biz/making-of-crossy-road/) | [examples/crossy-road](examples/crossy-road/README.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-26 |
 | 6 | [Raffel, The Lakh MIDI Dataset](https://colinraffel.com/projects/lmd/) | [examples/music-vae](examples/music-vae/README.md) | 2026-12-23 |
 | 6 | [Rain World Modding Wiki, World File Format](https://rainworldmodding.miraheze.org/wiki/World_File_Format) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 6 | [Rain World Wiki, Behavior/Personality](https://rainworld.miraheze.org/wiki/Behavior/Personality) | [examples/rain-world](examples/rain-world/README.md), [specific/characters](specific/characters/README.md) | 2026-12-01 |
@@ -3548,7 +3552,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-7840 sources.
+7874 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -4777,7 +4781,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Hades Wiki, Trial of the Gods](https://hades.fandom.com/wiki/Trial_of_the_Gods) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 5 | [Hades Wiki, Well of Charon](https://hades.fandom.com/wiki/Well_of_Charon) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 5 | [Hague, Halcyon Days: Danielle Berry (1997)](https://dadgum.com/halcyon/BOOK/BERRY.HTM) | [examples/seven-cities-of-gold](examples/seven-cities-of-gold/README.md) | 2026-12-24 |
+| 5 | [Hall and Sum, Crossy Road: A Whale of a Time (GDC 2015, slides)](https://media.gdcvault.com/gdc2015/presentations/Hall_Matthew_Crossy_Road_Whale.pdf) | [examples/crossy-road](examples/crossy-road/README.md) | 2026-12-26 |
+| 5 | [Hall, Disney Crossy Road Is The Evolution Of An Australian Mobile Giant (Press Start, 8 April 2016)](https://press-start.com.au/features/2016/04/08/disney-crossy-road-evolution-australian-mobile-giant/) | [examples/crossy-road](examples/crossy-road/README.md) | 2026-12-26 |
 | 5 | [Hall, Ghost Recon: The Ghosts of Bolivia (Polygon, 2016)](https://www.polygon.com/features/2016/12/9/13881762/ghost-recon-wildlands-setting-bolivia-map/) | [examples/ghost-recon-wildlands](examples/ghost-recon-wildlands/README.md) | 2026-12-15 |
+| 5 | [Hall, Interview: The Aussies that re-invented Pac-Man (Digitally Downloaded, 31 August 2015)](https://www.digitallydownloaded.net/2015/08/interview-the-aussies-that-re-invented-pac-man.html) | [examples/crossy-road](examples/crossy-road/README.md) | 2026-12-26 |
 | 5 | [Handrahan, Everspace 2: Rockfish's not so difficult second album (Schade interview, GamesIndustry.biz, 2019)](https://www.gamesindustry.biz/rockfish-interview-everspace-2) | [examples/everspace](examples/everspace/README.md) | 2026-12-23 |
 | 5 | [Haraguchi and Ono, BlockSum is NP-Complete (2013)](https://barrel.repo.nii.ac.jp/records/4573) | [examples/kenken](examples/kenken/README.md) | 2026-12-24 |
 | 5 | [Harger, Behind Façade: An Interview of Andrew Stern and Michael Mateas (ELMCIP Knowledge Base, 2005)](https://elmcip.net/sites/default/files/media/critical_writing/attachments/mateas_stern.pdf) | [examples/facade](examples/facade/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-15 |
@@ -4786,6 +4793,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Harvey Randall, Baldur's Gate 3's spell tooltips have been lying to you for (potentially) months (PC Gamer, 2024)](https://www.pcgamer.com/games/baldurs-gate/baldur-s-gate-3-s-spell-tooltips-have-been-lying-to-you-for-potentially-months-though-if-you-ve-been-running-off-the-chance-to-hit-you-re-just-fine/) | [general/taxonomy](general/taxonomy.md) | 2026-12-22 |
 | 5 | [HATETRIS, hatetris-ai.ts](https://github.com/qntm/hatetris/blob/adb263650df1dfc07a6a756976d23f09ec587c2f/src/enemy-ais/hatetris-ai.ts) | [examples/tetris](examples/tetris/README.md) | 2026-12-23 |
 | 5 | [HaxeFlixel 5.8.0, FlxRandom.hx](https://raw.githubusercontent.com/HaxeFlixel/flixel/873d5a61a9a59742bbeda13dff3569f249161f61/flixel/math/FlxRandom.hx) | [examples/canabalt](examples/canabalt/README.md) | 2026-12-06 |
+| 5 | [Hayward, Crossy-overs: How Pac-Man, PSY, and more made their way into Crossy Road (Macworld, 28 January 2016)](https://www.macworld.com/article/227286/crossy-overs-how-pac-man-psy-and-more-made-their-way-into-crossy-road.html) | [examples/crossy-road](examples/crossy-road/README.md) | 2026-12-26 |
 | 5 | [Hearthstone, 31.6 Patch Notes (2025)](https://hearthstone.blizzard.com/en-us/news/24179332/31-6-patch-notes) | [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
 | 5 | [Hearthstone, 35.6 Patch Notes (2026)](https://hearthstone.blizzard.com/en-us/news/24276665/35-6-patch-notes) | [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
 | 5 | [Hedgewars 1.1.0 released! (unC0Rr, 2026)](https://www.hedgewars.org/node/9523) | [examples/hedgewars](examples/hedgewars/README.md) | 2026-12-23 |
@@ -4878,6 +4886,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [IGN Japan, Acoustic space in NieR:Automata, CEDEC 2017 report (2017, in Japanese)](https://jp.ign.com/cedec-2017/16937/nierautomata2b) | [examples/nier-automata](examples/nier-automata/README.md) | 2026-12-23 |
 | 5 | [IGN, Chasm: Creating an Infinite Metroidvania (2013)](https://sea.ign.com/feature/61986/chasm-creating-an-infinite-metroidvania) | [examples/chasm](examples/chasm/README.md) | 2026-12-23 |
 | 5 | [Indie World interview: Teddy Lee](https://www.nintendo.com/us/whatsnew/indie-world-interview-rogue-legacy-2-game-designer-teddy-lee-talks-about-the-newly-available-heir/) | [examples/rogue-legacy](examples/rogue-legacy/README.md), [specific/characters](specific/characters/README.md) | 2026-12-01 |
+| 5 | [IndieSider #29: PAC-MAN 256 with 3 Sprockets (Gamebits, video, 2 September 2015)](https://www.youtube.com/watch?v=xSJTsxPVSYA) | [examples/crossy-road](examples/crossy-road/README.md) | 2026-12-26 |
 | 5 | [Indigo Gaming, Interview with the Father of the Elder Scrolls, Julian Jensen aka Julian LeFay (2017, video)](https://www.youtube.com/watch?v=IGLGi5RK8V8) | [examples/daggerfall](examples/daggerfall/README.md) | 2026-12-24 |
 | 5 | [Indigo Gaming, Ted Peterson Interview (2018, video)](https://www.youtube.com/watch?v=ZzjvWQCND54) | [examples/daggerfall](examples/daggerfall/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md), [specific/quests](specific/quests/README.md) | 2026-12-24 |
 | 5 | [Indreams, Add/Subtract](https://docs.indreams.me/en/create/resources/edit-mode-guide/sculpt/add-subtract) | [examples/dreams](examples/dreams/README.md) | 2026-12-06 |
@@ -5537,6 +5546,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [New Release: Alpha 5 Edetania (Wildfire Games forums)](https://wildfiregames.com/forum/topic/14739-new-release-alpha-5-edetania/) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 5 | [New Wave: Dylan Fitterer on Audiosurf (Rock Paper Shotgun, 2008)](https://www.rockpapershotgun.com/new-wave-dylan-fitterer-on-audiosurf) | [examples/audiosurf](examples/audiosurf/README.md) | 2026-12-23 |
 | 5 | [New, Breath of the Wild, science, and clever little lies (Thumbsticks, 2017)](https://www.thumbsticks.com/gdc-17-breath-of-the-wild-science-lies/) | [examples/tears-of-the-kingdom](examples/tears-of-the-kingdom/README.md) | 2026-12-24 |
+| 5 | [New, Crossy Road: How Hipster Whale reinvented free-to-play (Thumbsticks, 31 March 2015)](https://www.thumbsticks.com/crossy-road-how-hipster-whale-reinvented-free-to-play/) | [examples/crossy-road](examples/crossy-road/README.md) | 2026-12-26 |
 | 5 | [New, Wardle on Wordle (Thumbsticks, 2022)](https://www.thumbsticks.com/wardle-on-wordle-simple-word-game-global-phenomenon/) | [examples/wordle](examples/wordle/README.md) | 2026-12-23 |
 | 5 | [Nichol, Competing in the Obstacle Tower Challenge (2019)](https://blog.aqnichol.com/2019/07/24/competing-in-the-obstacle-tower-challenge/) | [examples/obstacle-tower](examples/obstacle-tower/README.md) | 2026-12-23 |
 | 5 | [Nicolas Cannasse, CastleDB (GitHub)](https://github.com/ncannasse/castle) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
@@ -7089,6 +7099,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Xeno Arena Update](https://www.nomanssky.com/xeno-arena-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-12-05 |
 | 5 | [XLand-MiniGrid, generate_benchmarks.sh](https://github.com/corl-team/xland-minigrid/blob/0d306d1414dcb6e451358d94e7d9a91879462ee1/scripts/generate_benchmarks.sh) | [examples/xland](examples/xland/README.md) | 2026-12-23 |
 | 5 | [Xu et al., AI Native Games: A Survey and Roadmap (2026)](https://arxiv.org/abs/2607.00527) | [examples/infinite-craft](examples/infinite-craft/README.md) | 2026-12-22 |
+| 5 | [Yang, Crossy Road at NDC 2015 (Inven, 19 May 2015, in Korean)](https://www.inven.co.kr/webzine/news/?news=132757&site=mobilegame) | [examples/crossy-road](examples/crossy-road/README.md) | 2026-12-26 |
 | 5 | [Yang, Design review of Against The Storm (2023)](https://www.blog.radiator.debacle.us/2023/06/design-review-of-against-storm-by.html) | [examples/against-the-storm](examples/against-the-storm/README.md) | 2026-12-23 |
 | 5 | [Yang, Kleinman and Harteveld, GPT for Games: An Updated Scoping Review (2020-2024) (2024)](https://arxiv.org/abs/2411.00308) | [examples/infinite-craft](examples/infinite-craft/README.md) | 2026-12-22 |
 | 5 | [Yang, Marvel's Avengers: the sounds and music magic behind the latest superhero game (NME, 2020)](https://www.nme.com/features/marvels-avengers-the-sounds-and-music-magic-behind-the-latest-superhero-game-2742448) | [examples/rise-of-the-tomb-raider](examples/rise-of-the-tomb-raider/README.md) | 2026-12-22 |
@@ -7106,6 +7117,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Yuu, MarkovJuniorWeb README (2023)](https://github.com/Yuu6883/MarkovJuniorWeb/blob/a0491d55e2062c4742d70b7a5f58414ef2c4ca43/README.md) | [examples/markovjunior](examples/markovjunior/README.md) | 2026-12-23 |
 | 5 | [Zabek, Sir, You Are Being Hunted: Interview with James Carey (GrogHeads, 2013)](https://grogheads.com/interviews/1846) | [examples/sir-you-are-being-hunted](examples/sir-you-are-being-hunted/README.md) | 2026-12-23 |
 | 5 | [Zach and Palm, Dorfromantik: The Board Game, rules (Pegasus Spiele, 2023, PDF)](https://cdn.pegasus.de/public/media/14/0f/e2/1717757209/4250231735486_en-min.pdf) | [examples/dorfromantik](examples/dorfromantik/README.md) | 2026-12-23 |
+| 5 | [Zaharov-Reutt, iTWire interviews Crossy Road co-creators (video, December 2014)](https://www.youtube.com/watch?v=VKp2keQmyLs) | [examples/crossy-road](examples/crossy-road/README.md) | 2026-12-26 |
 | 5 | [zasdarq, 2020](https://www.reddit.com/r/IntoTheBreach/comments/iqui4m/comment/g4vp4kx/) | [examples/into-the-breach](examples/into-the-breach/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-02 |
 | 5 | [Zeno Rogue, HyperRogue official site](https://roguetemple.com/z/hyper/) | [examples/hyperrogue](examples/hyperrogue/README.md), [examples/rogue](examples/rogue/README.md), [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md) | 2026-12-02 |
 | 5 | [Zeno Rogue, Sources of HyperRogue, part I (2016)](https://zenorogue.blogspot.com/2016/03/sources-of-hyperrogue-part-i.html) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
@@ -7153,6 +7165,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Age of Empires II: Definitive Edition, Update 153015 (August 2025)](https://www.ageofempires.com/news/age-of-empires-ii-definitive-edition-update-153015/) | [examples/age-of-empires](examples/age-of-empires/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
 | 4 | [Age of Empires Series Wiki, Random map](https://ageofempires.fandom.com/wiki/Random_map) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 4 | [Age of Empires Support, Using the Terrain Layout Tool (Age of Empires IV)](https://support.ageofempires.com/hc/en-us/articles/4544564998420-Using-the-Terrain-Layout-Tool) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
+| 4 | [agent86, 5 Essential Tips for Crossy Road (Without the Sarcasm, 30 March 2015)](https://www.withoutthesarcasm.com/posts/5-essential-tips-for-crossy-road/) | [examples/crossy-road](examples/crossy-road/README.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-26 |
 | 4 | [AI Dungeon 2 data/scraper.py (commit 591f318)](https://github.com/Latitude-Archives/AIDungeon/blob/591f318091f46306d01a5307505534a32bd18024/data/scraper.py) | [examples/ai-dungeon](examples/ai-dungeon/README.md) | 2026-12-22 |
 | 4 | [AI Dungeon 2 generator/simple/finetune.py (commit 591f318)](https://github.com/Latitude-Archives/AIDungeon/blob/591f318091f46306d01a5307505534a32bd18024/generator/simple/finetune.py) | [examples/ai-dungeon](examples/ai-dungeon/README.md), [general/machine-learning](general/machine-learning.md) | 2026-12-22 |
 | 4 | [AI Dungeon 2 story/grammars/__init__.py (commit 591f318)](https://github.com/Latitude-Archives/AIDungeon/blob/591f318091f46306d01a5307505534a32bd18024/story/grammars/__init__.py) | [examples/ai-dungeon](examples/ai-dungeon/README.md), [general/grammars](general/grammars.md) | 2026-12-22 |
@@ -7241,6 +7254,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Antiquity news, AI simulation helps calculate the rules of an unknown Roman board game (2026)](https://antiquity.ac.uk/news/2026/ai-simulation-helps-calculate-rules-unknown-roman-board-game) | [examples/ludii-reconstructions](examples/ludii-reconstructions/README.md) | 2026-12-15 |
 | 4 | [Anuken, Arc framework at 7445105cd2, Ridged.java (GitHub)](https://github.com/Anuken/Arc/blob/7445105cd2/arc-core/src/arc/util/noise/Ridged.java) | [examples/mindustry](examples/mindustry/README.md) | 2026-12-02 |
 | 4 | [ApacheThunder, ExpandTheGungeon (mod source code)](https://github.com/ApacheThunder/ExpandTheGungeon) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
+| 4 | [App Store, 5 Tips for Crossy Road](https://apps.apple.com/ca/mac/story/id1505864249) | [examples/crossy-road](examples/crossy-road/README.md) | 2026-12-26 |
+| 4 | [App Store, story on Crossy Road](https://apps.apple.com/ca/story/id1457977602) | [examples/crossy-road](examples/crossy-road/README.md) | 2026-12-26 |
 | 4 | [Arcade Attack, The Story of Civilization & Age of Empires: Bruce Shelley Interview (video)](https://www.youtube.com/watch?v=OAOF7ZyULEw) | [examples/covert-action](examples/covert-action/README.md) | 2026-12-24 |
 | 4 | [Arnis 1.0.0, arnis.py (2024)](https://github.com/louis-e/arnis/blob/1e8897089d613f3c12c5f5220ad697afdee3df72/arnis.py) | [examples/arnis](examples/arnis/README.md) | 2026-12-23 |
 | 4 | [Arnis website](https://arnismc.com/) | [examples/arnis](examples/arnis/README.md) | 2026-12-23 |
@@ -7348,6 +7363,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Beat Hazard 3, V 0.111 No Strobing Option! (2022)](https://steamcommunity.com/games/1493520/announcements/detail/3444719198702754660) | [examples/beat-hazard](examples/beat-hazard/README.md), [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-12-23 |
 | 4 | [Beat Hazard 3, V 0.122 Galaxy presets (2022)](https://steamcommunity.com/games/1493520/announcements/detail/3530288135722190250) | [examples/beat-hazard](examples/beat-hazard/README.md) | 2026-12-23 |
 | 4 | [Beat Hazard 3, V0.317 Visibility changes! (2023)](https://steamcommunity.com/games/1493520/announcements/detail/7423682540490421845) | [examples/beat-hazard](examples/beat-hazard/README.md) | 2026-12-23 |
+| 4 | [Beesley, Joshua speaks about his Crossy Road high score (Guinness World Records, video, 25 March 2025)](https://open.video/@guinnessworldrecords_com/v/joshua-speaks-about-his-crossy-road-high-score) | [examples/crossy-road](examples/crossy-road/README.md) | 2026-12-26 |
 | 4 | [Bel and Vimont, Developing the interactive dynamic natural world of 'From Dust' (SIGGRAPH 2011, abstract)](https://history.siggraph.org/learning/developing-the-interactive-dynamic-natural-world-of-from-dust-by-bel-and-vimont/) | [examples/from-dust](examples/from-dust/README.md) | 2026-12-23 |
 | 4 | [Bell and Braben, Elite Interview Part One (Channel 4 Bits, 2000, Bell's archive)](http://www.elitehomepage.org/archive/c0122000.txt) | [examples/elite](examples/elite/README.md) | 2026-11-29 |
 | 4 | [Bethesda, Everything in Starfield's Free Lanes Update (April 2026)](https://bethesda.net/en-US/news/starfield-free-lanes-terran-armada) | [examples/starfield](examples/starfield/README.md) | 2026-12-24 |
@@ -7515,6 +7531,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Calamity](https://wildermyth.com/wiki/Calamity) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 4 | [Caldwell, Alto's Adventure: Tips, tricks, and pointers (iMore, updated 23 February 2018)](https://www.imore.com/altos-adventure-tips-tricks-and-pointers-get-you-past-triple-backflip-and-more) | [examples/altos-odyssey](examples/altos-odyssey/README.md) | 2026-12-24 |
 | 4 | [Caldwell, Alto's Odyssey tips and tricks (iMore, updated 16 April 2019)](https://www.imore.com/altos-odyssey-tips-and-tricks-help-you-escape-lemurs-ride-walls-over-chasms-and-more) | [examples/altos-odyssey](examples/altos-odyssey/README.md) | 2026-12-24 |
+| 4 | [Caldwell, Crossy Road review: I should hate it, but I love it (iMore)](https://www.imore.com/review-i-should-hate-crossy-road-i-love-it) | [examples/crossy-road](examples/crossy-road/README.md) | 2026-12-26 |
 | 4 | [Caldwell, Wot I Think: Heat Signature (Rock Paper Shotgun, 2017)](https://www.rockpapershotgun.com/heat-signature-review) | [examples/heat-signature](examples/heat-signature/README.md) | 2026-12-23 |
 | 4 | [Caligari87, ObAddon repository (GitHub)](https://github.com/caligari87/ObAddon) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
 | 4 | [Cameron, gaseous-giganticus noise scales (images)](https://smcameron.github.io/space-nerds-in-space/gaseous-giganticus-noise-scale.html) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md) | 2026-12-06 |
@@ -7523,6 +7540,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Cantees, Riders Republic Review: Easy Rider (GamingBolt, 2021)](https://gamingbolt.com/riders-republic-review-easy-rider) | [examples/riders-republic](examples/riders-republic/README.md) | 2026-12-24 |
 | 4 | [Cao et al., A Flexible Neural Representation of Faces in the Human Brain (2020, PDF)](https://par.nsf.gov/servlets/purl/10212115) | [examples/facegen](examples/facegen/README.md) | 2026-12-23 |
 | 4 | [CaptMattSparrow, 'XCOM 2' Developer Interview, Part One (Fandom, 2016)](https://www.fandom.com/articles/xcom-2-developer-interview-part-one) | [examples/xcom-2](examples/xcom-2/README.md) | 2026-12-23 |
+| 4 | [Cart Boy, Beat the Backlog: Pac-Man 256 (Source Gaming, 4 June 2022)](https://sourcegaming.info/2022/06/04/beat-the-backlog-pac-man-256/) | [examples/crossy-road](examples/crossy-road/README.md) | 2026-12-26 |
 | 4 | [Carter, Canceled Kickstarter game Limit Theory opens its source code (2022)](https://www.gamedeveloper.com/production/canceled-kickstarter-game-i-limit-theory-i-opens-its-source-code) | [examples/limit-theory](examples/limit-theory/README.md) | 2026-12-22 |
 | 4 | [CAT FIGHT! (Steam, January 2023)](https://steamcommunity.com/games/686060/announcements/detail/5662747178717849360) | [examples/mewgenics](examples/mewgenics/README.md) | 2026-12-23 |
 | 4 | [Cataclysm-DDA 0.I-1, data/credits/en.credits (GitHub)](https://github.com/CleverRaven/Cataclysm-DDA/blob/0.I-1/data/credits/en.credits) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
@@ -7694,6 +7712,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Crittenden and others, Populous Worlds (comp.sys.amiga.games, 1990)](https://groups.google.com/g/comp.sys.amiga.games/c/xpy6doa-vbs) | [examples/populous](examples/populous/README.md), [general/randomness](general/randomness.md), [specific/terrain](specific/terrain/README.md) | 2026-12-24 |
 | 4 | [Crochart, Road 96 : on en sait plus sur le jeu de road trip procédural (Clubic, 2020, in French)](https://www.clubic.com/mag/jeux-video/actualite-25905-road-96-on-en-sait-plus-sur-le-jeu-de-road-trip-procedural-developpe-a-montpellier.html) | [examples/road-96](examples/road-96/README.md) | 2026-12-24 |
 | 4 | [Cross, Replaying value: A unity of mechanics and theme in Moon Hunters (2016)](https://www.gamedeveloper.com/design/replaying-value-a-unity-of-mechanics-and-theme-in-i-moon-hunters-i-) | [examples/moon-hunters](examples/moon-hunters/README.md) | 2026-12-23 |
+| 4 | [Crossy Road Castle, App Store page and version history](https://apps.apple.com/us/app/crossy-road-castle/id1478978570) | [examples/crossy-road](examples/crossy-road/README.md) | 2026-12-26 |
+| 4 | [Crossy Road, App Store page and version history](https://apps.apple.com/us/app/crossy-road/id924373886) | [examples/crossy-road](examples/crossy-road/README.md) | 2026-12-26 |
 | 4 | [Crowther, Dungeon Master, third review (Amiga Games Database)](http://agdb.abime.net/DBA1/DungM3.html) | [examples/captive](examples/captive/README.md) | 2026-12-24 |
 | 4 | [Cruz, Why Maddy Thorson Could Never Make a Sequel to TowerFall (Rolling Stone, 13 March 2024)](https://www.rollingstone.com/culture/rs-gaming/maddy-thorson-towerfall-celeste-trans-stories-1234985446/) | [examples/towerfall](examples/towerfall/README.md) | 2026-12-22 |
 | 4 | [CTWC, Official Rules (2026)](https://thectwc.com/rules/) | [examples/tetris](examples/tetris/README.md), [general/randomness](general/randomness.md) | 2026-12-23 |
@@ -8143,6 +8163,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [GAME Watch, GDC Indie Game Summit report on Galak-Z (3 March 2015, Japanese)](https://game.watch.impress.co.jp/docs/news/690992.html) | [examples/galak-z](examples/galak-z/README.md) | 2026-12-23 |
 | 4 | [Game Watch, report on Tanaka's CEDEC 2021 talk on animating giant characters (2021, in Japanese)](https://game.watch.impress.co.jp/docs/news/1345995.html) | [examples/the-last-guardian](examples/the-last-guardian/README.md) | 2026-12-15 |
 | 4 | [Game*Spark, Streets of Rogue interview with Matt Dabrowski (2019, Japanese)](https://www.gamespark.jp/article/2019/07/18/91441.html) | [examples/streets-of-rogue](examples/streets-of-rogue/README.md) | 2026-12-23 |
+| 4 | [GameAnalytics, Shooting for the Stars: How the devs behind Crossy Road and Shooty Skies became mobile masters](https://www.gameanalytics.com/blog/shooting-for-the-stars-how-the-devs-behind-crossy-road-and-shooty-skies-became-mobile-masters) | [examples/crossy-road](examples/crossy-road/README.md) | 2026-12-26 |
 | 4 | [GameBanshee, Star Wars Galaxies Developer Diary (2009, excerpt of Eidson's diary on Massively)](https://www.gamebanshee.com/news/93798-star-wars-galaxies-developer-diary-v15-93798.html) | [examples/star-wars-galaxies](examples/star-wars-galaxies/README.md) | 2026-12-23 |
 | 4 | [GameBusiness.jp, CEDEC 2015 report on interactive music in Bayonetta 2 (2015, in Japanese)](https://www.gamebusiness.jp/article/2015/09/10/11397.html) | [examples/nier-automata](examples/nier-automata/README.md) | 2026-12-23 |
 | 4 | [GameOverScreen.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/Screens/GameOverScreen.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
@@ -8177,6 +8198,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [GAVEL, FastTraceEndpoint.java (commit 1a849c3)](https://github.com/gdrtodd/gavel/blob/1a849c3ba00c3ecb1194c202451a617ef0556b60/ludii_fork/Generation/src/approaches/symbolic/api/evaluation/FastTraceEndpoint.java) | [examples/gavel](examples/gavel/README.md) | 2026-12-23 |
 | 4 | [GAVEL, StandardEvaluationEndpoint.java (commit 1a849c3)](https://github.com/gdrtodd/gavel/blob/1a849c3ba00c3ecb1194c202451a617ef0556b60/ludii_fork/Generation/src/approaches/symbolic/api/evaluation/StandardEvaluationEndpoint.java) | [examples/gavel](examples/gavel/README.md) | 2026-12-23 |
 | 4 | [GAVEL, utils.py (commit 1a849c3)](https://github.com/gdrtodd/gavel/blob/1a849c3ba00c3ecb1194c202451a617ef0556b60/utils.py) | [examples/gavel](examples/gavel/README.md) | 2026-12-23 |
+| 4 | [GDC Vault, Crossy Road: A Whale of a Time (GDC 2015, recording)](https://gdcvault.com/play/1021897/Crossy-Road-A-Whale-of) | [examples/crossy-road](examples/crossy-road/README.md) | 2026-12-26 |
 | 4 | [GDC Vault, Designing Without a Pitch - FTL Postmortem (2013)](https://www.gdcvault.com/play/1018034/Designing-Without-a-Pitch-FTL) | [examples/ftl](examples/ftl/README.md) | 2026-11-30 |
 | 4 | [GDC Vault, Leveling Up: How AI's Transformative Role in Level Automation Production Adds Business Value in 'Candy Crush Saga' (session page, GDC 2024)](https://gdcvault.com/play/1034366/Leveling-Up-How-AI-s) | [examples/candy-crush-saga](examples/candy-crush-saga/README.md) | 2026-12-22 |
 | 4 | [GDC Vault, The Casual (but Regal) Swipe: Creating Game Mechanics in 'Reigns' (2017, summary)](https://gdcvault.com/play/1024278/) | [examples/reigns](examples/reigns/README.md) | 2026-12-24 |
@@ -8252,7 +8274,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Grinding Gear Games' post](https://www.pathofexile.com/forum/view-thread/2753965) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 4 | [GROGPOD Roguelike Podcast, Star of Providence (April 2024)](https://grogpod.zone/2024-04-10-star-of-providence/) | [examples/star-of-providence](examples/star-of-providence/README.md) | 2026-12-23 |
 | 4 | [Guerrilla, Out of Sight, Out of Mind: Improving Visualization of AI Info (2014)](https://www.guerrilla-games.com/read/out-of-sight-out-of-mind-improving-visualization-of-ai-info) | [examples/killzone-2](examples/killzone-2/README.md) | 2026-12-09 |
+| 4 | [Guinness World Records, Crossy Road World Record High Score, full run (video, 25 March 2025)](https://www.youtube.com/watch?v=nhfveOrXd6Y) | [examples/crossy-road](examples/crossy-road/README.md) | 2026-12-26 |
 | 4 | [Guinness World Records, First use of procedural generation in a videogame](https://www.guinnessworldrecords.com/world-records/first-use-of-procedural-generation-in-a-video-game/) | [examples/frontier-elite-2](examples/frontier-elite-2/README.md) | 2026-11-29 |
+| 4 | [Guinness World Records, Games design student 'beats' Crossy Road (March 2025)](https://www.guinnessworldrecords.com/news/2025/3/games-design-student-beats-crossy-road-with-highest-possible-score) | [examples/crossy-road](examples/crossy-road/README.md) | 2026-12-26 |
 | 4 | [Guinness World Records, Most star systems in a space trading videogame](https://www.guinnessworldrecords.com/world-records/88877-most-star-systems-in-a-space-trading-videogame) | [examples/elite-dangerous](examples/elite-dangerous/README.md) | 2026-12-05 |
 | 4 | [Gunfire Games, Free Content Updates - September 2019 (Steam, 9 September 2019)](https://steamcommunity.com/games/617290/announcements/detail/1601515140369670216) | [examples/remnant-ii](examples/remnant-ii/README.md) | 2026-12-23 |
 | 4 | [Gunfire Games, Remnant II Hot Fix Notes: 396,960 (Steam, 15 November 2023)](https://steamcommunity.com/games/1282100/announcements/detail/3796032947665298209) | [examples/remnant-ii](examples/remnant-ii/README.md) | 2026-12-23 |
@@ -8317,6 +8341,13 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Hilliard, Super Meat Boy Forever: Dodging Saw Blades On A Touchscreen (Game Informer, 2014)](https://gameinformer.com/games/super_meat_boy_forever/b/ios/archive/2014/08/29/dodging-saw-blades-on-a-touchscreen) | [examples/super-meat-boy-forever](examples/super-meat-boy-forever/README.md) | 2026-12-23 |
 | 4 | [Hilliard, Super Meat Boy Forever: How To Fight A Boss In An Auto Runner (Game Informer, 2018)](https://gameinformer.com/preview/2018/09/03/how-to-fight-a-boss-in-an-auto-runner) | [examples/super-meat-boy-forever](examples/super-meat-boy-forever/README.md) | 2026-12-23 |
 | 4 | [Hintz, Have fun and do basic math with KenKen puzzles (Deseret News, 2015)](https://www.deseret.com/2015/4/28/20563639/have-fun-and-do-basic-math-with-kenken-puzzles/) | [examples/kenken](examples/kenken/README.md) | 2026-12-24 |
+| 4 | [Hipster Whale, Crashy Cart (28 November 2025)](https://www.crossyroad.com/updates/crashy-cart) | [examples/crossy-road](examples/crossy-road/README.md) | 2026-12-26 |
+| 4 | [Hipster Whale, Crossy Road Castle press kit](https://www.crossyroadcastle.com/press-kit) | [examples/crossy-road](examples/crossy-road/README.md) | 2026-12-26 |
+| 4 | [Hipster Whale, Crossy Road Castle Support](https://www.hipsterwhale.com/crossy-road-castle-support) | [examples/crossy-road](examples/crossy-road/README.md) | 2026-12-26 |
+| 4 | [Hipster Whale, Crossy Road Support](https://www.hipsterwhale.com/crossy-road-support) | [examples/crossy-road](examples/crossy-road/README.md), [specific/items](specific/items/README.md) | 2026-12-26 |
+| 4 | [Hipster Whale, Crossy Road x Subway Surfers Crossover (27 March 2025)](https://www.crossyroad.com/updates/subwaysurferscrossyroad) | [examples/crossy-road](examples/crossy-road/README.md) | 2026-12-26 |
+| 4 | [Hipster Whale, Eagle's Fiendish Fortress (14 May 2025)](https://www.crossyroadcastle.com/news/eagles-fiendish-fortress-tower-update) | [examples/crossy-road](examples/crossy-road/README.md) | 2026-12-26 |
+| 4 | [Hipster Whale, Speedrun Mode Now Available (28 August 2025)](https://www.crossyroadcastle.com/news/speedrun-mode-unlocked) | [examples/crossy-road](examples/crossy-road/README.md) | 2026-12-26 |
 | 4 | [historic_bruno, Remove rmgen tool (2011)](https://gitea.wildfiregames.com/0ad/0ad/commit/469d0fe5c59fdcd6637965d20d4aa3d1df423f62) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
 | 4 | [Hodgson, Happy 37th Birthday, Pitfall Harry! (Activision, 2019)](https://blog.activision.com/activision/2019-04/RetroVision-Feature-Part-1-Happy-37th-Birthday-Pitfall-Harry) | [examples/pitfall](examples/pitfall/README.md) | 2026-12-24 |
 | 4 | [Hodgson, Pitfall! Prototypes (Activision, 2019)](https://blog.activision.com/activision/2019-04/RetroVision-Feature-Part-2-Pitfall-Prototypes) | [examples/pitfall](examples/pitfall/README.md) | 2026-12-24 |
@@ -9149,6 +9180,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Oxford, Worm Run Review (Gamezebo, 2013)](https://www.gamezebo.com/reviews/worm-run-review/) | [examples/worm-run](examples/worm-run/README.md) | 2026-12-22 |
 | 4 | [Ozzy, Exclusive interview with Terry Cavanagh (TheXboxHub, 2022)](https://www.thexboxhub.com/exclusive-interview-with-terry-cavanagh-mastermind-of-dicey-dungeons/) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
 | 4 | [Ozzy, Joining the Mile 0 club with Road 96 developers DigixArt (TheXboxHub, 2023)](https://www.thexboxhub.com/joining-the-mile-0-club-with-road-96-developers-digixart/) | [examples/road-96](examples/road-96/README.md) | 2026-12-24 |
+| 4 | [PAC-MAN 256, App Store page and version history](https://apps.apple.com/us/app/pac-man-256-arcade-run/id1002340615) | [examples/crossy-road](examples/crossy-road/README.md) | 2026-12-26 |
 | 4 | [Pacific Drive (Steam store page)](https://store.steampowered.com/app/1458140/Pacific_Drive/) | [examples/pacific-drive](examples/pacific-drive/README.md) | 2026-12-23 |
 | 4 | [Pacific Drive Wiki, Expeditions](https://pacificdrive.wiki/view/Expeditions) | [examples/pacific-drive](examples/pacific-drive/README.md) | 2026-12-23 |
 | 4 | [Pacific Drive Wiki, Junction](https://pacificdrive.wiki/view/Junction) | [examples/pacific-drive](examples/pacific-drive/README.md) | 2026-12-23 |
@@ -9222,6 +9254,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Phobia Game Studio, Quality-of-life Update (Steam, 13 June 2021)](https://steamcommunity.com/games/953490/announcements/detail/3033717534705436684) | [examples/carrion](examples/carrion/README.md) | 2026-12-23 |
 | 4 | [Phobia Game Studio, The First Post-Release Update (Steam, 9 August 2020)](https://steamcommunity.com/games/953490/announcements/detail/2735326880613325281) | [examples/carrion](examples/carrion/README.md) | 2026-12-23 |
 | 4 | [Phosit, PR #8104 Make rmgen2 modules](https://gitea.wildfiregames.com/0ad/0ad/pulls/8104) | [examples/0-ad](examples/0-ad/README.md) | 2026-12-02 |
+| 4 | [Photics TV, How To Play Better At Crossy Road (video, 24 August 2024)](https://www.youtube.com/watch?v=KwFkmSKc6Nw) | [examples/crossy-road](examples/crossy-road/README.md) | 2026-12-26 |
 | 4 | [PHP manual, srand](https://www.php.net/manual/en/function.srand.php) | [examples/identicons](examples/identicons/README.md) | 2026-12-23 |
 | 4 | [PhracturedBlue, Planet-rotate code (UQM developer notes, 2002)](https://sourceforge.net/p/sc2/uqm/ci/3ec5f474b366d7ecc72bec6dfe23367520a1918d/tree/sc2/doc/devel/planetrotate?format=raw) | [examples/star-control-ii](examples/star-control-ii/README.md) | 2026-12-06 |
 | 4 | [picbreeder-vlm, README (commit 76c2563, 2026)](https://github.com/smearle/picbreeder-vlm/blob/76c2563787c1789f2b810be2f49970ef819d20af/README.md) | [examples/picbreeder](examples/picbreeder/README.md) | 2026-12-23 |
@@ -9235,6 +9268,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Pittman, Rosa (18 January 2024)](https://www.dphrygian.com/wordpress/?p=199) | [examples/eldritch](examples/eldritch/README.md) | 2026-12-23 |
 | 4 | [Pixel Dungeon, Patch.java](https://github.com/watabou/pixel-dungeon/blob/master/src/com/watabou/pixeldungeon/levels/Patch.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
 | 4 | [Pixel Dungeon, Room.java](https://github.com/watabou/pixel-dungeon/blob/master/src/com/watabou/pixeldungeon/levels/Room.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
+| 4 | [Pixelkin, Crossy Road Castle Review (10 September 2024)](https://pixelkin.org/2024/09/10/crossy-road-castle-review/) | [examples/crossy-road](examples/crossy-road/README.md) | 2026-12-26 |
 | 4 | [Plant, Super Meat Boy Forever Review (Xbox Tavern, 2021)](https://www.xboxtavern.com/super-meat-boy-forever-review/) | [examples/super-meat-boy-forever](examples/super-meat-boy-forever/README.md) | 2026-12-23 |
 | 4 | [PlatinumGames, Meet PlatinumGames' NieR:Automata team! Part 2 (2016)](https://www.platinumgames.com/official-blog/article/9018) | [examples/nier-automata](examples/nier-automata/README.md) | 2026-12-23 |
 | 4 | [Plausible Concept, Bad North news archive (2018)](https://www.badnorth.com/news?offset=1545413640036) | [examples/bad-north](examples/bad-north/README.md) | 2026-12-05 |
@@ -9243,6 +9277,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Players and Amplitude Studios, Feedback: Map Design and Generation (Amplitude forum, 2021)](https://community.amplitude-studios.com/amplitude-studios/humankind/forums/210-humankind/threads/39524-feedback-map-design-and-generation?page=0) | [examples/humankind](examples/humankind/README.md) | 2026-12-23 |
 | 4 | [PlayStation, Everything you need to know about Returnal](https://www.playstation.com/en-us/editorial/everything-you-need-to-know-about-returnal/) | [examples/returnal](examples/returnal/README.md) | 2026-12-23 |
 | 4 | [Plotkin, The longer than I expected Versu post (2013)](https://blog.zarfhome.com/2013/02/the-longer-than-i-expected-versu-post) | [examples/versu](examples/versu/README.md) | 2026-12-23 |
+| 4 | [Pocket Gamer, How to improve your Crossy Road high score (6 December 2021)](https://www.pocketgamer.com/crossy-road/high-score-world-record/) | [examples/crossy-road](examples/crossy-road/README.md) | 2026-12-26 |
 | 4 | [Pocket Gamer, Threes! review (2014)](https://www.pocketgamer.com/threes/review/) | [examples/threes](examples/threes/README.md) | 2026-12-23 |
 | 4 | [Pocket Tactics, Valheim interview (Axelsson and Eyre, 2026)](https://www.pockettactics.com/valheim/interview) | [examples/valheim](examples/valheim/README.md) | 2026-12-23 |
 | 4 | [PoE2DB community wiki, Currency](https://poe2db.tw/us/Currency) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
@@ -9336,6 +9371,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Pugstorm, Introducing Dedicated Servers for Core Keeper (Steam, 11 May 2022)](https://steamcommunity.com/games/1621690/announcements/detail/3185744478433987796) | [examples/core-keeper](examples/core-keeper/README.md) | 2026-12-23 |
 | 4 | [Pugstorm, Play Core Keeper For Free This Weekend! (Steam, 22 August 2024)](https://steamcommunity.com/games/1621690/announcements/detail/4335361829050731752) | [examples/core-keeper](examples/core-keeper/README.md) | 2026-12-23 |
 | 4 | [Pugstorm, Top Tips for New Explorers! (Steam, 1 June 2022)](https://steamcommunity.com/games/1621690/announcements/detail/3190245530488280076) | [examples/core-keeper](examples/core-keeper/README.md) | 2026-12-23 |
+| 4 | [Pure Nintendo, Review: Crossy Road Castle (1 October 2024)](https://purenintendo.com/review-crossy-road-castle-nintendo-switch/) | [examples/crossy-road](examples/crossy-road/README.md) | 2026-12-26 |
 | 4 | [Push Square, The Last of Us 2's motion matching system (September 2019)](https://www.pushsquare.com/news/2019/09/the_last_of_us_2s_motion_matching_system_sounds_like_the_future_of_animation_in_games) | [examples/the-last-of-us-part-ii](examples/the-last-of-us-part-ii/README.md) | 2026-12-06 |
 | 4 | [PuzzleScript documentation, About](https://www.puzzlescript.net/Documentation/about.html) | [examples/puzzlescript](examples/puzzlescript/README.md) | 2026-12-23 |
 | 4 | [PuzzleScript documentation, CollisionLayers](https://www.puzzlescript.net/Documentation/collisionlayers.html) | [examples/puzzlescript](examples/puzzlescript/README.md) | 2026-12-23 |
@@ -10218,6 +10254,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Watson, AVA Fractalus, read me (October 2026)](https://github.com/Harlock123/AVAFractalus/blob/30d42fc041219e4d725945fcc2d55c6422bde646/README.md) | [examples/rescue-on-fractalus](examples/rescue-on-fractalus/README.md) | 2026-12-24 |
 | 4 | [Watts, Cloud Gardens is a quietly beautiful vision of the post-apocalypse (PC Gamer, 14 September 2020)](https://www.pcgamer.com/cloud-gardens-is-a-quietly-beautiful-vision-of-the-post-apocalypse/) | [examples/cloud-gardens](examples/cloud-gardens/README.md) | 2026-12-23 |
 | 4 | [Watts, XCOM 2 Devs Address Mod Support, Procedural Levels (Shacknews, 2015)](https://www.shacknews.com/article/91599/xcom-2-devs-address-mod-support-procedural-levels) | [examples/xcom-2](examples/xcom-2/README.md) | 2026-12-23 |
+| 4 | [WayTooManyGames, Review: Crossy Road Castle (23 September 2024)](https://waytoomany.games/2024/09/23/review-crossy-road-castle-nintendo-switch/) | [examples/crossy-road](examples/crossy-road/README.md) | 2026-12-26 |
 | 4 | [WCA Regulations history](https://www.worldcubeassociation.org/regulations/history) | [examples/tnoodle](examples/tnoodle/README.md) | 2026-12-22 |
 | 4 | [WCA Regulations, draft dated January 2, 2027 (draft branch)](https://github.com/thewca/wca-regulations/blob/878551e740584fefb5cada0e689650791b74a2f1/wca-regulations.md) | [examples/tnoodle](examples/tnoodle/README.md) | 2026-12-22 |
 | 4 | [Weeks, TCEC DFRC1 (2022)](https://chess960frc.blogspot.com/2022/08/tcec-dfrc1.html) | [examples/chess960](examples/chess960/README.md) | 2026-12-22 |
@@ -10419,6 +10456,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Anno Union, Union Update: Web update, island contest and more (2018)](https://www.anno-union.com/union-update-web-update-island-contest-and-more/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
 | 3 | [Anno Union, Vote: Community Expedition Event (2018)](https://www.anno-union.com/set-sail-for-the-expeditions/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
 | 3 | [App Store, Really Bad Chess+ (2021 to 2026)](https://apps.apple.com/us/app/really-bad-chess/id1551670264) | [examples/really-bad-chess](examples/really-bad-chess/README.md) | 2026-12-23 |
+| 3 | [App Store, Run With Friends in Crossy Road Castle](https://apps.apple.com/us/iphone/story/id1505864260) | [examples/crossy-road](examples/crossy-road/README.md) | 2026-12-26 |
 | 3 | [Arnis 2.0.0, Cargo.toml (2024)](https://github.com/louis-e/arnis/blob/00ab57e1eaa9ca821911bfafe7e65538c31de6d5/Cargo.toml) | [examples/arnis](examples/arnis/README.md) | 2026-12-23 |
 | 3 | [Arnis, commit 1e88970 (tagged v1.0.0)](https://github.com/louis-e/arnis/commit/1e8897089d613f3c12c5f5220ad697afdee3df72) | [examples/arnis](examples/arnis/README.md) | 2026-12-23 |
 | 3 | [Arnis, commit 3b51df7 (tagged v3.6.0)](https://github.com/louis-e/arnis/commit/3b51df751b0661091175af560f56c9dd0e8cc42d) | [examples/arnis](examples/arnis/README.md) | 2026-12-23 |
