@@ -48,8 +48,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - The first step is always dry: three ways to keep a hidden danger away from the start (Strange Adventures in Infinite Space, `PUZZ-7`)
 - The same lantern twice: a favourite is hung up again, unchanged, and wins nothing (Electric Sheep, `SBS-34`)
 - One firefly, a whole picture: a jumping point, the logarithm, a full turn as a loop, and a test that looks at one moment (Electric Sheep, `TEX-41`)
-- Ten stalls for tonight's market: a share in every box against an idea that lives in one box, and three ways to help it (Dominion, `SEED-54`)
-- The bead that decides: one drawn piece sets a rule for the whole string (Dominion)
 - How soon it all comes back: 25 songs, ten each evening, and how long until all were heard (Dominion)
 - Printed once: pictures that are unique by the draw, by a list, and still not at the end of the line (KeyForge)
 - Two good words: names whose words are harmless alone (KeyForge, `GRAM-12`)
