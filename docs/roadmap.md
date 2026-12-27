@@ -99,7 +99,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - An edge and its landing: a snow park for penguins, and a landing that is soft at more than one speed (SSX, `TAX-60`, `PLAT-3`)
 - A dot has to hold on to something: a lighthouse room in two colours, and a pattern on the pane, on a sphere or on the walls; large pixels and slow steps, because fine moving patterns flash (Return of the Obra Dinn, `TEX-47`, `TEX-46`)
 - Dots that come and go: a beach ball rolls nearer, and its dots keep their size (Return of the Obra Dinn, `TEX-45`)
-- The wall that breaks into patches: push a grey wall back until two cells fall on one pixel (Return of the Obra Dinn, `TEX-44`)
 - A warm stone on three balls: heat spreads from one spot over a globe of dough, on a flat sheet, on latitude and longitude, on a cube and on hexagons (Universe Sandbox, `SPACE-13`, `SPACE-3`)
 - The planet that never turns: one lantern, one round cheese, and a mean taken before or after the curve (Universe Sandbox, `SIM-29`)
 - Round or not?: a drop of ink on tiles becomes a diamond, a square, an octagon, a circle or a checkerboard (Universe Sandbox, `SIM-28`)

@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The grey wall that breaks up into patches: which cells of a pattern a pixel meets, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { font: inherit; padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  @media (max-width: 560px) {   /* all steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; padding: 3px 4px; }
+    .embed .ccap { min-height: 4.35em; }   /* room for three lines, so that the controls stay in place */
+  }
+  @media (max-width: 380px) {   /* the same row in the frame of the site on a phone, 343 px wide */
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .cnav { padding-left: 5px; padding-right: 5px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 1px; }
+    .embed .cnav .btn { min-width: 28px; padding: 3px 2px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 2.6em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .side p + h3, .side .legend + h3 { margin-top: 14px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; position: relative; }
+  /* A slider with a Play button, or a row of buttons. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .ctl .line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ctl input[type="range"] { flex: 1 1 auto; min-width: 60px; width: auto; margin: 0; }
+  .ctl .btn { padding: 4px 11px; min-width: 5.2em; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1.4 1 260px; max-width: 390px; font-size: .84rem; color: var(--muted); min-width: 0; min-height: 34px; }
+  .ckey .ctl .line { flex: 1 1 auto; min-width: 0; }
+  .ckey .ctl output { flex: none; min-width: 3.1em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .controls .ctl output { min-width: 3.1em; }
+  .controls input[type="range"] { width: 100%; margin: 2px 0; }
+  .ckey label.check { flex: 1 1 210px; }
+  .embed .credit { white-space: nowrap; }
+  @media (max-width: 380px) { .embed .credit .aft { display: none; } }
+  .controls label, .controls .ctl { justify-content: flex-start; }
+  .controls .check { align-self: end; min-height: 34px; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ctl.few .btn { min-width: 0; } .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; }
+  .ckey .ctl.few .btn { padding: 3px 10px; } .ckey .line .btn { white-space: nowrap; } .tog .line { gap: 5px; }
+  .tog .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; } .tog .btn:disabled { opacity: 1; }
+  @media (max-width: 380px) { .ckey .ctl.few .btn { padding: 3px 8px; } }
+  /* On a phone every step has the same room: four lines for the caption and two rows for the controls. */
+  .embed.narrow .ccap { min-height: 5.8em; }
+  .embed.narrow .ckey { min-height: 80px; align-content: flex-start; }
+  .side .long { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; } .side .long { margin-bottom: 8px; } .side .long:focus-visible { outline: 3px solid var(--accent); }
+  .note p { margin: 0 0 8px; } .note p:last-child { margin-bottom: 0; }
+  .ckey label:has(select) { flex: 0 1 auto; max-width: 100%; } .ckey select { flex: 0 1 auto; }
+  .ckey label output.word { min-width: 4.4em; } .ckey label output { min-width: 3.4em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } .legend .long-item { grid-column: 1 / -1; }
+  .side .legend + p { margin-top: 8px; }
+  .side pre { margin: 0 0 8px; font: 11px/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: auto; }
+  .btn[hidden] { display: none; }
+  .ckey .ctl:has(select) { flex: 0 1 auto; } .ctl select { min-width: 0; }
+  .ctl.few .btn { min-width: 0; white-space: nowrap; }
+  .controls .ctl.few .line { flex-wrap: wrap; gap: 6px; }
+  .ckey .ctl.few .line { gap: 5px; }
+  .side .long { max-height: 170px; }
+  /* On a wide full page a long legend scrolls beside the picture instead of pushing the steps down. */
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 470px; overflow: auto; } }
+  .side:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  /* ---- This demo ---- */
+  .ctl .btn { min-width: 0; flex: none; white-space: nowrap; }
+  .ckey .ctl.few .btn { padding: 3px 9px; }
+  .ckey .ctl.few > .ls { display: none; }
+  @media (max-width: 420px) { .ckey .ctl .line { gap: 4px; } .ckey .ctl { max-width: 100%; } }
+  .controls .ctl output { white-space: nowrap; flex: none; } .controls .ctl input[type="range"] { min-width: 40px; }
+  canvas#view { -webkit-tap-highlight-color: transparent; touch-action: manipulation; } canvas#view:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .embed.narrow .ccap { min-height: 4.4em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+  @media (max-width: 380px) { .ckey .ctl.few .line { gap: 4px; } }
+  @media (max-width: 380px) { .embed.narrow .ccap { min-height: 5.8em; } }   /* room for four lines in the narrowest frame */
+  .ckey label output { min-width: 2.2em; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>The grey wall that breaks up into patches</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>
+    A plain grey wall is shown with only two colours. A small square table of numbers decides which pixels turn light, and it’s printed on the wall like wallpaper. Near by all is well. Then a badger moves the wall away, and at one distance the even grey breaks up into light and dark patches. A little farther on all is well again. Why? The question comes from the page on <a href="../examples/return-of-the-obra-dinn/#a-regular-pattern-or-an-irregular-one">Return of the Obra Dinn</a>, whose dots lie on a sphere and not on the screen. The rule is <a href="../specific/textures/#TEX-44">TEX-44</a>, and near it stand <a href="../specific/textures/#TEX-43">TEX-43</a>, <a href="../specific/textures/#TEX-45">TEX-45</a> and <a href="../specific/textures/#TEX-47">TEX-47</a>. <strong>The wall, the badger, the ten ways and all numbers are this page’s own.</strong>
+  </p>
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="440" role="img" tabindex="0" aria-label="A grey wall in two colours"></canvas>
+      <div class="meta">
+        <span id="budgetLine"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" role="region" tabindex="0" aria-label="Legend and internal state"></div>
+  </div>
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this state</button>
+  </div>
+  <div class="controls">
+    <label><span class="lx">Name of the stage. It decides where the wall stands, and everything that comes by lot (any text)</span><span class="ls">Name</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Name of the stage, the seed of everything random"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label><span class="lx">The wall’s grey, of 16 (or pull the mark, or keys W, S; in steps 1, 2 and 5 keys A, D)</span><span class="ls">Grey</span> <output id="nOut"></output><input type="range" id="n" aria-label="The wall’s grey, from 0, dark, to 16, light"></label>
+    <label><span class="lx">Number of the pixel that we look at (or tap a cell, or keys W, S)</span><span class="ls">Number</span> <output id="cellOut"></output><input type="range" id="cell" aria-label="Number of the pixel that we look at"></label>
+    <label><span class="lx">Distance in paces (or pull the badger, or keys A, D)</span><span class="ls">Distance</span> <output id="dOut"></output><input type="range" id="d" aria-label="Distance of the wall in tenths of a pace"></label>
+    <label><span class="lx">Distance in paces (or keys A, D)</span><span class="ls">Distance</span> <output id="cOut"></output><input type="range" id="c" aria-label="Distance of the wall in tenths of a pace"></label>
+    <label><span class="lx">Distance in paces, near 2 (or keys A, D)</span><span class="ls">Distance</span> <output id="nearOut"></output><input type="range" id="near" aria-label="Distance of the wall near 2 paces"></label>
+    <label><span class="lx">How far the wall is turned (or keys W, S)</span><span class="ls">Turned</span> <output id="turnOut"></output><input type="range" id="turn" aria-label="How far the wall is turned, in degrees"></label>
+    <label><span class="lx">Distance in paces (or pull in the picture, or keys A, D)</span><span class="ls">Distance</span> <output id="farOut"></output><input type="range" id="far" aria-label="Distance of the wall in paces"></label>
+    <div class="ctl few tog"><span class="lx">How the table is built (or keys W, S)</span><span class="ls">Table</span><div class="line"><button class="btn" data-kit="0" type="button">By halves</button><button class="btn" data-kit="1" type="button">By thirds</button></div></div>
+    <div class="ctl few tog"><span class="lx">Order of the numbers (or tap a row, or keys W, S)</span><span class="ls">Order</span><div class="line"><button class="btn" data-arr="0" type="button">Halves</button><button class="btn" data-arr="1" type="button">Blue noise</button><button class="btn" data-arr="2" type="button">Slanted</button><button class="btn" data-arr="3" type="button">By lot</button></div></div>
+    <div class="ctl few tog"><span class="lx">Distance in paces (or keys A, D)</span><span class="ls">Paces</span><div class="line"><button class="btn" data-deep="1" type="button">1 pace</button><button class="btn" data-deep="2" type="button">2</button><button class="btn" data-deep="3" type="button">3</button><button class="btn" data-deep="4" type="button">4</button></div></div>
+    <label><span class="lx">Way (or tap a row, or keys W, S)</span><span class="ls">Way</span><select id="way" aria-label="Way"></select></label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the numbers behind the picture)</span><span class="ls">Show the inside</span></label>
+  </div>
+  <div class="note" data-full-only>
+    <p><strong>Large pixels, on purpose.</strong> Fine patterns that change quickly can flash, and that can harm people with photosensitive epilepsy (<a href="../specific/bullet-patterns/#BUL-18">BUL-18</a>). So the picture’s pixels are 4 to 5 screen pixels wide, its two colours lie close together, and nothing moves by itself. While you pull something, the picture changes at most four times a second, and once a second if your system asks for less motion.</p>
+    <p><strong>What a pixel does here.</strong> It asks the one cell under its middle, and compares. The wall stands straight in front of the eye (except in step 6) and is so wide that it fills the picture. The distance is the number of cells side by side under one pixel. “Off by 3 points” means that a square of 16 by 16 pixels has on average 3 light pixels of 100 too many or too few, over all positions of the wall.</p>
+    <p><strong>Why there are small peaks as well.</strong> At 1⅓ paces three pixels meet columns 1, 2 and 3 of four, then again 1, 2 and 3 of the next four. Three can’t be shared out evenly between even and odd. That happens at every distance that is an even number divided by an odd one: 2, 4, 6 and 8 themselves, then ⅔, 1⅓, 2⅔ and so on, off by 8 to 9 points, then 0.8, 1.2, 1.6 and so on, off by about 5. An odd number on top does little harm, because then even and odd take turns: 1, 1½, 1¾ and 3 are exact.</p>
+    <p><strong>Why a peak has a width.</strong> Close to 2 the patches are 1 / (the distance from 2) pixels wide, so 20 pixels at 1.95 and 10 at 1.9. Patches larger than a square make it wrong, and smaller ones cancel out in it. That’s why the peak falls from 34 points to 18 at 1.95 and to 5 at 1.9, although the eye still sees the patches there. Squares of 8 by 8 pixels notice them: with these it’s 19 points at 1.9.</p>
+    <p><strong>A finer table doesn’t help.</strong> Bayer’s table of 64 by 64 has the same light cells as the one of 4 by 4 for each of our greys, so the picture is the same at every distance. What it adds is steps of grey in between.</p>
+    <p><strong>Irregular isn’t enough.</strong> At 4 paces a table of 32 by 32 has only 8 by 8 cells left, and so has one of 64 by 64 at 8 paces. Then a square is off by about 5 points. With 4 by 4 cells left it’s 9 to 14, with 2 by 2 about 20, and with a single one 43, as bad as Bayer’s (grey 5, on average over many tables). So an irregular table should have at least eight times as many cells to a side as fall on a pixel at the farthest distance.</p>
+    <p><strong>And regular isn’t the fault.</strong> The slanted rule has no peak at an even distance, and at worst it’s off by 3 points. But its numbers must be chosen. Of all 3,720 pairs of steps with 61, about a third are off by more than 10 points at some distance between 1 and 8 paces. We took one whose stripes stay narrow, never more than 5 pixels from stripe to stripe. A rule in place of a table isn’t new: Jorge Jimenez showed one in 2014 (<a href="https://blog.demofox.org/2022/01/01/interleaved-gradient-noise-a-different-kind-of-low-discrepancy-sequence/">Wolfe, 2022</a>). In our count that one has no peak at 2 paces either, and is off by up to 6 points elsewhere.</p>
+    <p><strong>The line that no wall can pass (step 9).</strong> If the walls are right on average, a grey with a share <em>g</em> of light pixels can be off by 2 × <em>g</em> × (1 − <em>g</em>) at most, and that happens when every wall comes out plain. At 2 paces that’s so for 25, 50 and 75 of 100, and at 4 paces for all 17 greys.</p>
+    <p><strong>Compared with the page.</strong> Its wall has 800 by 450 pixels, 30% of them light, and the view turns by 5 degrees to either side. Where 2 cells fall on a pixel, about 60% of the squares are wrong there. We counted again with its settings and found the same. Blue noise is then off by 3.0 points and the slanted rule by 1.1, both measured as the page does. If the view doesn’t turn, there are no patches at that distance, and the whole wall gets a single shade.</p>
+    <p><strong>What this leaves out.</strong> One flat wall, and no eye that says what it notices. A square that’s off by 3 points can still look rough, and stripes can look worse than their count. A dot on the wall may keep its place and still blink when the wall moves, because another cell comes under the pixel’s middle. Programs may also soften a table when they look it up, which is somewhere between ways 1 and 6.</p>
+  </div>
+  <h2 data-full-only>Eight more distances</h2>
+  <p class="lede" data-full-only>The same wall by halves on the left and with blue noise on the right, and how many pixels of 100 are light in the part that’s shown. Click one to look at it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+  <p class="credit" data-embed-only>
+    After <a href="https://cv.ulichney.com/papers/1993-void-cluster.pdf" target="_blank" rel="noopener">Ulichney, 1993</a>
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="the-wall-that-breaks-up.html">Open full demo</a>
+  </p>
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Where the ideas come from:
+      Robert Ulichney describes how a picture is compared with a table of thresholds that is repeated over it (steps 1 and 2). He says that the patterns made popular by Bayer in 1973 have “rigid regular structures”, and shows how to make an irregular table by filling the largest gap and emptying the tightest cluster (blue noise, steps 8 to 10). His tables needn’t have a power of two to a side (<a href="https://cv.ulichney.com/papers/1993-void-cluster.pdf">The void-and-cluster method for dither array generation, 1993</a>). He doesn’t speak of tables on walls or of distances.
+      Lucas Pope finds Bayer’s patterns more accurate and blue noise more organic, and advises to use either as little as possible (<a href="https://blog.playstation.com/2019/10/17/return-of-the-obra-dinn-adventures-in-one-bit-out-tomorrow/">PlayStation Blog, 2019</a>). By Alan Zucconi’s account, Pope went over to blue noise because it survived scaling and compression better (<a href="https://www.alanzucconi.com/2018/10/24/shader-showcase-saturday-11/">Zucconi, 2018</a>).
+      Cells that double with the distance are a simple relative of Rune Skovbo Johansen’s method, which adds dots one by one so that nothing jumps (<a href="https://github.com/runevision/Dither3D/blob/34fa85832268dc0649aad24b1b4fe07420782724/README.md">Dither3D, README</a>).
+      The rule by Jorge Jimenez is described by Alan Wolfe (<a href="https://blog.demofox.org/2022/01/01/interleaved-gradient-noise-a-different-kind-of-low-discrepancy-sequence/">2022</a>).
+    </p>
+    <p>
+      What is this page’s own: <strong>the badger and the wall, the explanation by even and odd columns, the table by thirds, the numbers of the slanted rule, ways 1 to 10 with their counts, and every number.</strong> Pope gives no such explanation for the change to blue noise. The demo rebuilds nothing of the game and has no connection with its maker.
+    </p>
+    <p>
+      <strong>Counted twice.</strong> A second program in another language builds Bayer’s table from four copies instead of digits, and walks through all positions of the wall pixel by pixel, 57,600 for each distance. For six greys, two tables and 451 distances it agrees with this page in all 10,824 values. A third one works with fractions and draws 330 pictures again, also turned walls and the ways 6, 7 and 9: all 1,372,800 pixels are the same. The averages over many irregular tables come from the second program.
+    </p>
+    <p>
+      Everything is deterministic: the name and all settings are stored in the page’s address, so a copied link reproduces this exact picture. Nothing moves by itself, and there’s no sound.
+      See also the sibling demos <a href="density-dithering.html">Density maps turned into plants</a>, where thresholds decide where a plant may stand, and <a href="how-many-waves-hide-a-wave.html">How many waves hide a wave?</a>, on patterns that repeat.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// Chance: everything random comes from the seed
+// ---------------------------------------------------------------------------
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v)), range = n => Array.from({ length: n }, (_, i) => i), sum = l => l.reduce((a, b) => a + b, 0);
+function hash(text) { let h = 2166136261; for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 16; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); return (h ^ h >>> 16) >>> 0; }
+const chance = (seed, name) => { let a = hash(seed + " " + name); return () => { a = a + 0x6d2b79f5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+const kept_ = new Map();
+function once(key, make) { if (kept_.has(key)) { const v = kept_.get(key); kept_.delete(key); kept_.set(key, v); return v; } const v = make(); kept_.set(key, v); if (kept_.size > 200) kept_.delete(kept_.keys().next().value); return v; }
+// ---------------------------------------------------------------------------
+// Tables of thresholds. th: one threshold for each cell, between 0 and 16. A cell is light if the wall’s grey is above it. A cell with the number k has a threshold just below k
+// ---------------------------------------------------------------------------
+const GREYS = 16, PACE = 3000, PW = 80, PH = 64, SQ = 16;      // PACE: the fine units in which places are counted, 3,000 for one cell of the wallpaper, so that nothing is rounded
+const fromRanks = (n, rank) => ({ n, th: Float64Array.from(rank, r => (r + 0.5) * GREYS / (n * n)) });
+function byHalves(n) { const rank = []; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let v = 0; for (let b = 1; b < n; b *= 2) { const u = x & b ? 1 : 0, w = y & b ? 1 : 0; v = 4 * v + 2 * (u ^ w) + w; } rank.push(v); } return fromRanks(n, rank); }      // Bayer’s order: the finest split of the columns and rows, even or odd, decides about the quarter
+const byThirds = () => fromRanks(3, [0, 5, 7, 8, 1, 3, 4, 6, 2]);
+const SLANT = { n: 61, right: 13, down: 5 }, slanted = () => ({ n: SLANT.n, th: Float64Array.from({ length: SLANT.n * SLANT.n }, (_, i) => ((SLANT.right * (i % SLANT.n) + SLANT.down * Math.floor(i / SLANT.n)) % SLANT.n + 0.5) * GREYS / SLANT.n) });
+function byLot(n, seed) { const r = chance(seed, "a table by lot " + n), l = range(n * n); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return fromRanks(n, l); }
+function blueNoise(n, seed) {      // after Ulichney: fill the largest gap, empty the tightest cluster. Distances run on over the edge of the table, so that it can be repeated
+  const N = n * n, r = chance(seed, "blue noise " + n), on = new Uint8Array(N), near = new Float64Array(N), rank = new Int32Array(N), reach = Math.min(6, Math.floor((n - 1) / 2)), K = [];
+  for (let v = -reach; v <= reach; v++) for (let u = -reach; u <= reach; u++) K.push([u, v, Math.exp(-(u * u + v * v) / 4.5)]);
+  const turn = (p, s) => { on[p] = s > 0 ? 1 : 0; const x = p % n, y = (p - x) / n; for (const [u, v, w] of K) near[(y + v + n) % n * n + (x + u + n) % n] += s * w; };
+  const tightest = () => { let b = -1; for (let i = 0; i < N; i++) if (on[i] && (b < 0 || near[i] > near[b])) b = i; return b; }, widest = () => { let b = -1; for (let i = 0; i < N; i++) if (!on[i] && (b < 0 || near[i] < near[b])) b = i; return b; };
+  const first = Math.max(2, Math.floor(N / 10)); for (let k = 0; k < first;) { const p = Math.floor(r() * N); if (!on[p]) { turn(p, 1); k++; } }
+  for (let i = 0; i < 20 * N; i++) { const a = tightest(); turn(a, -1); const b = widest(); turn(b, 1); if (a === b) break; }
+  const on0 = on.slice(), near0 = near.slice(); for (let k = first - 1; k >= 0; k--) { const a = tightest(); turn(a, -1); rank[a] = k; } on.set(on0); near.set(near0); for (let k = first; k < N; k++) { const b = widest(); turn(b, 1); rank[b] = k; } return fromRanks(n, rank);
+}
+const HALVES = byHalves(4), FINE = byHalves(64), THIRDS = byThirds(), SLANTED = slanted();
+const ARR = { HALVES: 0, BLUE: 1, SLANT: 2, LOT: 3 }, tableOf = (arr, seed) => (arr === ARR.HALVES ? HALVES : arr === ARR.SLANT ? SLANTED : arr === ARR.BLUE ? once("blue " + seed, () => blueNoise(64, seed)) : once("lot " + seed, () => byLot(64, seed)));
+const numberOf = (T, x, y) => Math.floor(T.th[((y % T.n) + T.n) % T.n * T.n + ((x % T.n) + T.n) % T.n]) + 1;
+const lightCells = (T, g) => Uint8Array.from(T.th, t => (t < g ? 1 : 0)), shareOf = l => { let k = 0; for (const v of l) k += v; return k / l.length; };
+// ---------------------------------------------------------------------------
+// The picture: 80 × 64 pixels. K: how many cells lie side by side under one pixel, in units of 1/3,000 cell. sx, sy: which cell lies in the middle of the picture
+// ---------------------------------------------------------------------------
+const HAIR = 120;      // the wall stands a hair (4% of a cell) to the side, so that the middle of a pixel never falls on the border between two cells
+const cellAt = (i, K, s, size, scale = 1) => Math.floor(((2 * i + 1 - size) * K / 2 + s * PACE + HAIR) / (PACE * scale)), mod = (a, n) => ((a % n) + n) % n;
+function wall(T, g, K, sx, sy, o = {}) {      // which pixels are light. o.scale: cells that are so many times as large; o.w, o.h: a part of the picture, from its left upper corner
+  const w = o.w || PW, h = o.h || PH, W = o.W || w, H = o.H || h, L = lightCells(T, g), X = range(w).map(i => mod(cellAt(i, K, sx, W, o.scale), T.n)), out = new Uint8Array(w * h); for (let j = 0; j < h; j++) { const y = mod(cellAt(j, K, sy, H, o.scale), T.n) * T.n; for (let i = 0; i < w; i++) out[j * w + i] = L[y + X[i]]; } return out;
+}
+// A wall turned about its upright middle line. The eye sees 60 degrees from left to right; its distance is that of the middle line. Returns the light pixels and, for each column, how many cells lie under one pixel, across and down
+const LENS = PW / 2 / Math.tan(Math.PI / 6);
+function turnedWall(T, g, K, sx, sy, degrees) {
+  const L = lightCells(T, g), a = degrees * Math.PI / 180, d = K / PACE, out = new Uint8Array(PW * PH), across = [], down = [], X = [];
+  for (let i = 0; i < PW; i++) { const p = i + 0.5 - PW / 2, q = Math.cos(a) - p / LENS * Math.sin(a), u = d * p / q; across.push(d * Math.cos(a) / (q * q)); down.push(d * Math.cos(a) / q); X.push(Math.floor(u + sx + HAIR / PACE)); for (let j = 0; j < PH; j++) out[j * PW + i] = L[mod(Math.floor((j + 0.5 - PH / 2) * down[i] + sy + HAIR / PACE), T.n) * T.n + mod(X[i], T.n)]; } return { out, across, down, X };
+}
+// ---- Two ways that look at all cells under a pixel, those whose middle lies in it (or the one under the pixel’s middle, if there’s none) ----
+function under_(i, K, s, size) { const a = (2 * i - size) * K / 2 + s * PACE + HAIR, lo = Math.ceil(a / PACE - 0.5), hi = Math.ceil((a + K) / PACE - 0.5) - 1; if (hi >= lo) return [lo, hi]; const c = cellAt(i, K, s, size); return [c, c]; }
+function mixed(T, g, K, sx, sy, compareFirst, w = PW, h = PH, W = w, H = h) {      // compareFirst: the share of light cells under each pixel. Otherwise: is the mean of their thresholds below the grey?
+  const n = T.n, V = compareFirst ? lightCells(T, g) : T.th, tally = (count, K_, s, size) => range(count).map(i => { const [a, b] = under_(i, K_, s, size), l = new Array(n).fill(0); for (let c = a; c <= b; c++) l[mod(c, n)]++; return { l, n: b - a + 1 }; });
+  const X = tally(w, K, sx, W).map(({ l, n: m }) => ({ n: m, r: range(n).map(y => { let a = 0; for (let x = 0; x < n; x++) a += l[x] * V[y * n + x]; return a; }) })), Y = tally(h, K, sy, H), out = new Float64Array(w * h);      // first along the rows of the table, then down
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const { l, n: a } = Y[j], { r, n: b } = X[i]; let v = 0; for (let y = 0; y < n; y++) v += l[y] * r[y]; out[j * w + i] = compareFirst ? v / (a * b) : v < g * a * b ? 1 : 0; } return out;
+}
+const squaresOf = (a, w = PW, h = PH) => { const l = []; for (let v = 0; v + SQ <= h; v += SQ) for (let u = 0; u + SQ <= w; u += SQ) { let k = 0; for (let j = 0; j < SQ; j++) for (let i = 0; i < SQ; i++) k += a[(v + j) * w + u + i]; l.push(k / (SQ * SQ)); } return l; };
+const LIMIT = 10, isWrong = (share, should) => Math.abs(share - should) * 100 > LIMIT;
+// ---------------------------------------------------------------------------
+// How far off is a square of 16 × 16 pixels, on average over all positions of the wall? A distance is p / q cells to a pixel
+// ---------------------------------------------------------------------------
+function exactOff(T, g, p, q) {      // for a small table: every position there is. The answer changes only when the wall moves by 1/q of a cell
+  const n = T.n, L = lightCells(T, g), should = shareOf(L), kinds = new Map(), all = n * q; for (let s = 0; s < all; s++) { const h = new Array(n).fill(0); for (let i = 0; i < SQ; i++) h[Math.floor((i * p + s) / q) % n]++; const k = h.join(); const e = kinds.get(k); if (e) e.w++; else kinds.set(k, { h, w: 1 }); }
+  const l = [...kinds.values()]; let off = 0, wrong = 0; for (const a of l) { const row = new Float64Array(n); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) row[y] += a.h[x] * L[y * n + x]; for (const b of l) { let k = 0; for (let y = 0; y < n; y++) k += b.h[y] * row[y]; const e = Math.abs(k / (SQ * SQ) - should) * 100, w = a.w * b.w; off += w * e; if (e > LIMIT) wrong += w; } } return [off / (all * all), 100 * wrong / (all * all)];
+}
+const TRIES = 100;
+function triedOff(T, g, p, q, places) {      // for a large table: 100 positions drawn from the seed
+  const n = T.n, L = lightCellsOnce(T, g), should = shareOnce(T, g), X = new Int32Array(SQ), Y = new Int32Array(SQ); let off = 0, wrong = 0; for (const [u, v] of places) { const a = Math.floor(u * n * q), b = Math.floor(v * n * q); for (let i = 0; i < SQ; i++) { X[i] = Math.floor((i * p + a) / q) % n; Y[i] = Math.floor((i * p + b) / q) % n * n; } let k = 0; for (let j = 0; j < SQ; j++) for (let i = 0; i < SQ; i++) k += L[Y[j] + X[i]]; const e = Math.abs(k / (SQ * SQ) - should) * 100; off += e; if (e > LIMIT) wrong++; } return [off / places.length, 100 * wrong / places.length];
+}
+function lightCellsOnce(T, g) { if (T.g !== g) { T.g = g; T.L = lightCells(T, g); T.s = shareOf(T.L); } return T.L; }
+const shareOnce = (T, g) => (lightCellsOnce(T, g), T.s), placesOf = seed => once("places " + seed, () => { const r = chance(seed, "positions of the wall"); return range(TRIES).map(() => [r(), r()]); });
+// The distances of the charts: from half a pace to 8 paces, in sixtieths of a pace
+const LO = 30, HI = 480, N_DIST = HI - LO + 1, FAR = [...new Set([...range(76).map(i => 30 + 6 * i), ...range(23).map(i => 40 + 20 * i)])].sort((a, b) => a - b);
+function* curve(off) { const l = []; for (let m = LO; m <= HI; m++) { l.push(off(m)); if ((m - LO) % 30 === 29 && m < HI) yield l; } return l; }
+// ---------------------------------------------------------------------------
+// State, in the address
+// ---------------------------------------------------------------------------
+const N_STEPS = 10, TICKBOX = ["inside"], S_ = { TABLE: 0, PAPER: 1, AWAY: 2, CELLS: 3, TWO: 4, NEAR: 5, ALL: 6, OTHER: 7, GREYS: 8, WAYS: 9 };
+const DEFAULTS = { seed: "Wren Pavilion", n: 5, cell: 7, d: 19, c: 30, start: 0, near: 39, turn: 0, far: 120, kit: 0, arr: 1, deep: 2, way: 0, inside: false };
+const SHOWN = { seed: range(10), n: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], cell: [0], d: [2], c: [3], near: [5], turn: [5], far: [6, 7, 9], kit0: [6], arr0: [7], deep1: [8], way: [9] };
+const KEYS = [["n", "cell"], ["n"], ["d", "n"], ["c", "n"], ["n"], ["near", "turn"], ["far", "kit0"], ["arr0", "far"], ["deep1", "n"], ["way", "far"]];
+const SEEN_AS = ["A square table with the numbers 1 to 16, a row of the same numbers with the wall’s grey as a mark, and the pattern of light and dark pixels that follows", "A picture of 80 by 64 large pixels in two colours, cut into 20 squares, and a magnified part of the wallpaper with its numbers", "A picture of the wall in two colours, the count for each of its 20 squares, and a side view with an eye, a wall on wheels and a badger who moves it", "A row of pixels above a row of wallpaper cells, a line from each pixel to the cell under its middle, the table with the numbers that are met, and the wall", "Four walls of the same grey side by side, and under them the numbers 1 to 16 in four blocks with the wall’s grey as a mark", "A picture of the wall in two colours with large patches, and under it a strip that marks for each pixel whether it meets an even or an odd column", "A curve of how far off the squares are at each distance, a strip of pixels with the columns that they meet, and eight squares from walls at 1 to 8 paces", "A picture of the wall in two colours, a chart with four curves, and a list of four arrangements of the same numbers", "Walls that go from dark to light from left to right, and under them a chart of how far off each grey is", "A table of ten ways, and a part of the wall for the chosen one"];
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: 9, embed: false, more: false, theme: "", narrow: false };
+const NUMBERS = { n: [0, 16], cell: [1, 16], d: [10, 30], c: [10, 40], near: [35, 45], turn: [0, 8], far: [LO, HI], deep: [1, 4] }, FROM_ONE = { start: 4, kit: 2, arr: 4, way: 10 };      // the second kind counts from 1 in the address
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const whole_ = (text, lo, hi) => { const n = parseFloat(text); return Number.isFinite(n) ? Math.round(clamp(n, lo, hi)) : null; };
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  // Optional range of steps, such as steps=3-5 (numbered from 1).
+  const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || "");
+  state.lo = 0; state.hi = N_STEPS - 1;
+  if (m) {
+    const a = clamp(parseInt(m[1], 10), 1, N_STEPS), b = clamp(parseInt(m[2], 10), 1, N_STEPS);
+    state.lo = Math.min(a, b) - 1; state.hi = Math.max(a, b) - 1;
+  }
+  state.step = clamp((whole_(q.get("step"), 1, N_STEPS) || 1) - 1, state.lo, state.hi);
+  state.embed = q.get("embed") === "1";
+  state.more = state.embed && q.get("more") === "1";   // embedded: is "More" open?
+  state.theme = q.get("theme") === "light" || q.get("theme") === "dark" ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  for (const [k, [lo, hi]] of Object.entries(NUMBERS)) state[k] = whole_(q.get(k), lo, hi) ?? DEFAULTS[k];
+  state.far = FAR.reduce((a, b) => (Math.abs(b - state.far) < Math.abs(a - state.far) ? b : a));
+  for (const [k, top] of Object.entries(FROM_ONE)) { const v = whole_(q.get(k), 1, top); state[k] = v === null ? DEFAULTS[k] : v - 1; }
+  for (const k of TICKBOX) state[k] = q.get(k) === "1";
+}
+// Only what differs from the defaults goes into the address, after the seed and the step.
+function stateParams(full) {
+  const q = new URLSearchParams({ seed: state.seed, step: state.step + 1 });
+  for (const k of Object.keys(NUMBERS)) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]); for (const k of Object.keys(FROM_ONE)) if (state[k] !== DEFAULTS[k]) q.set(k, state[k] + 1);
+  for (const k of TICKBOX) if (state[k]) q.set(k, 1);
+  if (state.theme) q.set("theme", state.theme);
+  if (!full) {
+    if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", (state.lo + 1) + "-" + (state.hi + 1));
+    if (state.embed) q.set("embed", 1);
+    if (state.embed && state.more) q.set("more", 1);
+  }
+  return q.toString();
+}
+// ---------------------------------------------------------------------------
+// What each step shows, in numbers. Long counts stop when their time is up, and go on in the next slice
+// ---------------------------------------------------------------------------
+const clock = { until: Infinity, missing: 0, fresh: true }, jobs = new Map();
+function job(key, make) {      // the state of a count, also while it’s still running
+  let j = jobs.get(key); if (!j) j = { g: make(), value: null }; else jobs.delete(key); jobs.set(key, j); if (jobs.size > 60) jobs.delete(jobs.keys().next().value);
+  while (j.g && (clock.fresh || performance.now() < clock.until)) { const r = j.g.next(); clock.fresh = false; if (r.value !== undefined) j.value = r.value; if (r.done) j.g = null; } if (j.g) clock.missing++; return { l: j.value || [], full: !j.g };
+}
+const startOf = seed => once("start " + seed, () => { const r = chance(seed, "where the wall stands"); return [Math.floor(r() * 64), Math.floor(r() * 64)]; });      // the cell in the middle of the picture
+const curveOf = (what, P) => { const g = P.n; return what === "thirds" ? job("c thirds " + g, () => curve(m => exactOff(THIRDS, g, m, 60))) : what === ARR.HALVES ? job("c halves " + g, () => curve(m => exactOff(HALVES, g, m, 60))) : job(["c", what, g, P.seed].join("|"), () => { const places = placesOf(P.seed), T = tableOf(what, P.seed); return curve(m => triedOff(T, g, m, 60, places)); }); };
+const smallBlue = seed => once("small blue " + seed, () => blueNoise(8, seed));
+// The ten ways. Each has a curve over all distances, or a rule for one
+const W_ = { HALVES: 0, FINE: 1, SMALL: 2, BLUE: 3, SLANT: 4, MEAN: 5, AFTER: 6, GLASS: 7, DOUBLE: 8, ODD: 9 };
+const FEW = 36, doubling = m => { let e = 1; while (m > 60 * e) e *= 2; return e; };      // so many times as large are the cells at this distance: never more than one cell to a pixel
+function wayCurve(way, P) {
+  const g = P.n, places = placesOf(P.seed); if (way === W_.HALVES || way === W_.FINE || way === W_.ODD) return curveOf(ARR.HALVES, P); if (way === W_.BLUE) return curveOf(ARR.BLUE, P); if (way === W_.SLANT) return curveOf(ARR.SLANT, P);      // for the 17 whole greys the fine table of halves has the same light cells as the small one
+  if (way === W_.SMALL) return job(["c small", g, P.seed].join("|"), () => curve(m => triedOff(smallBlue(P.seed), g, m, 60, places)));
+  if (way === W_.GLASS) return { l: range(N_DIST).map(() => [0, 0]), full: true }; if (way === W_.DOUBLE) return job("c double " + g, () => curve(m => exactOff(HALVES, g, m, 60 * doubling(m))));
+  return job(["c mixed", way, g].join("|"), () => curve(m => { if (m % 6 && m % 20) return null; const should = g / GREYS; let off = 0, wrong = 0, n = 0; for (const [u, v] of places.slice(0, FEW)) { const a = mixed(HALVES, g, 50 * m, Math.floor(u * 4) + Math.floor(u * 40) % 10 / 10, Math.floor(v * 4) + Math.floor(v * 40) % 10 / 10, way === W_.AFTER, SQ, SQ), e = Math.abs(squaresOf(a, SQ, SQ)[0] - should) * 100; off += e; wrong += e > LIMIT ? 1 : 0; n++; } return [off / n, 100 * wrong / n]; }));
+}
+const worstOf = l => { let b = null; for (let m = 60; m <= HI; m++) { const v = l[m - LO]; if (v && (!b || v[0] > b[0] + 1e-9)) b = [v[0], m]; } return b; };      // from 1 to 8 paces
+const at = (l, m) => (l[m - LO] ? l[m - LO][0] : null);
+function wayWall(P, way, m, w, h, W, H) {      // a part of the picture, by one of the ten ways
+  const [sx, sy] = startOf(P.seed), K = 50 * m, o = { w, h, W, H }; if (way === W_.MEAN || way === W_.AFTER) return mixed(HALVES, P.n, K, sx, sy, way === W_.AFTER, w, h, W, H); if (way === W_.GLASS) return wall(HALVES, P.n, PACE, 0, 0, o); if (way === W_.DOUBLE) return wall(HALVES, P.n, K, sx, sy, { ...o, scale: doubling(m) });
+  return wall(way === W_.FINE ? FINE : way === W_.SMALL ? smallBlue(P.seed) : way === W_.BLUE ? tableOf(ARR.BLUE, P.seed) : way === W_.SLANT ? SLANTED : HALVES, P.n, K, sx, sy, o);
+}
+function measure(P) {
+  const s = P.step, D = { s, P, should: P.n / GREYS }, g = P.n, [sx, sy] = startOf(P.seed); D.sx = sx; D.sy = sy; D.plain = g === 0 || g === GREYS;
+  if (s === S_.TABLE) return D;
+  if (s === S_.PAPER || s === S_.AWAY || s === S_.CELLS) {
+    D.m = s === S_.PAPER ? 60 : 6 * (s === S_.AWAY ? P.d : P.c); D.K = 50 * D.m; D.a = wall(HALVES, g, D.K, sx, sy); D.squares = squaresOf(D.a); D.wrong = D.squares.filter(v => isWrong(v, D.should)).length; D.all = shareOf(D.a);
+    if (s === S_.CELLS) { D.met = new Array(17).fill(0); for (let j = 0; j < PH; j++) for (let i = 0; i < PW; i++) D.met[numberOf(HALVES, cellAt(i, D.K, sx, PW), cellAt(j, D.K, sy, PH))]++; D.kinds = D.met.filter(v => v).length; } return D;
+  }
+  if (s === S_.TWO) { D.four = QUARTERS.map(([u, v]) => { const a = wall(HALVES, g, 2 * PACE, u, v, { w: 40, h: 32 }); return { a, share: shareOf(a) }; }); return D; }
+  if (s === S_.NEAR) { D.K = 150 * P.near; const t = turnedWall(HALVES, g, D.K, sx, sy, P.turn); D.t = t; D.a = P.turn ? t.out : wall(HALVES, g, D.K, sx, sy); D.columns = P.turn ? t.X : range(PW).map(i => cellAt(i, D.K, sx, PW)); D.squares = squaresOf(D.a); D.wrong = D.squares.filter(v => isWrong(v, D.should)).length; D.width = P.near === 40 ? Infinity : 20 / Math.abs(P.near - 40); return D; }
+  if (s === S_.ALL) { D.T = P.kit ? THIRDS : HALVES; D.should = shareOf(lightCells(D.T, g)); D.c = curveOf(P.kit ? "thirds" : ARR.HALVES, P); D.v = at(D.c.l, P.far); D.K = 50 * P.far; D.eight = range(8).map(i => { const a = wall(D.T, g, PACE * (i + 1), sx, sy, { w: SQ, h: SQ }); return { a, share: shareOf(a) }; }); D.plain = D.should === 0 || D.should === 1; return D; }
+  if (s === S_.OTHER) { D.K = 50 * P.far; const T = tableOf(P.arr, P.seed); D.should = shareOf(lightCells(T, g)); D.a = wall(T, g, D.K, sx, sy); D.squares = squaresOf(D.a); D.wrong = D.squares.filter(v => isWrong(v, D.should)).length; D.c = range(4).map(k => curveOf(k, P)); D.v = D.c.map(c => at(c.l, P.far)); D.top = D.c.map(c => (c.full ? worstOf(c.l) : null)); return D; }
+  if (s === S_.GREYS) {
+    const K = PACE * P.deep, p = P.deep, T = tableOf(ARR.BLUE, P.seed), slope = (T_, u, v, h) => { const n = T_.n, out = new Uint8Array(PW * h); for (let j = 0; j < h; j++) for (let i = 0; i < PW; i++) out[j * PW + i] = T_.th[mod(cellAt(j, K, v, h), n) * n + mod(cellAt(i, K, u, PW), n)] < (i + 0.5) / PW * GREYS ? 1 : 0; return out; };
+    D.slopes = QUARTERS.map(([u, v]) => slope(HALVES, u, v, 8)); D.blue = slope(T, sx, sy, 12);
+    D.shares = QUARTERS.map(([u, v]) => shareOf(wall(HALVES, g, K, u, v, { w: SQ, h: SQ }))); D.halves = range(17).map(k => once("grey " + p + " " + k, () => exactOff(HALVES, k, p, 1)[0])); D.other = range(17).map(k => once(["grey blue", P.seed, p, k].join("|"), () => triedOff(T, k, p, 1, placesOf(P.seed))[0])); return D;
+  }
+  D.c = range(10).map(k => wayCurve(k, P)); D.top = D.c.map((c, k) => (k === W_.ODD ? [0, 60] : c.full ? worstOf(c.l) : null)); D.ok = P.way !== W_.ODD || P.far % 120 === 60; D.v = at(D.c[P.way].l, P.far); return D;
+}
+const QUARTERS = [[1, 1], [0, 0], [0, 1], [1, 0]];      // the cell that the pixel right of and below the middle meets: which numbers are left at 2 paces
+// ---------------------------------------------------------------------------
+// The words
+// ---------------------------------------------------------------------------
+const Cap = t => t[0].toUpperCase() + t.slice(1), word = n => ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"][n] ?? String(n);
+const of100 = v => (v > 0 && v < 0.005 ? "less than 1" : v < 1 && v > 0.995 ? "nearly 100" : String(Math.round(100 * v))), pts = v => { const r = Math.round(v); return v >= 0.05 && v < 0.95 ? "less than 1 point" : r + (r === 1 ? " point" : " points"); }, short = v => (v === null || v === undefined ? "…" : v >= 0.05 && v < 0.95 ? "<1" : String(Math.round(v)));
+const dist = m => { const w = Math.floor(m / 60), r = m % 60; return r === 20 ? (w || "") + "⅓" : r === 40 ? (w || "") + "⅔" : r === 0 ? String(w) : (m / 60).toFixed(m % 6 ? 2 : 1); }, paces = m => dist(m) + (m === 60 ? " pace" : " paces");
+const widthWord = w => (w >= 9.5 ? String(Math.round(w)) : w % 1 < 0.01 ? String(Math.round(w)) : Math.floor(w) + " or " + Math.ceil(w)), listed = l => l.slice(0, -1).join(", ") + " and " + l[l.length - 1];
+const ARR_NAME = ["By halves", "Blue noise", "Slanted rule", "By lot"], ARR_LOW = ["by halves", "blue noise", "a slanted rule", "by lot"];
+const WAY = ["By halves", "By halves, 64 × 64", "Blue noise, 8 × 8", "Blue noise, 64 × 64", "Slanted rule", "Average the numbers", "Compare, then average", "Table on the glass", "Cells that double", "Stop at odd paces"], WAY_PHONE = ["Halves", "Halves, 64²", "Blue, 8²", "Blue, 64²", "Slanted rule", "Mean number", "Mean colour", "On the glass", "Doubling", "Odd paces"];
+const HOLDS = [1, 1, 1, 1, 1, 1, 1, 0, 1, 1], TWO_ONLY = [1, 1, 1, 1, 1, 1, 0, 1, 1, 1];      // do the dots keep their place on the wall? Does the picture keep to two colours?
+const WAY_TEXT = [
+  () => "The table as it was, for comparison. Exact at every odd number of paces, and lost at every even one.",
+  () => "A finer table of the same kind, with 4,096 numbers instead of 16. For our greys it makes the very same picture, pixel by pixel. It has more steps of grey, but the order is still built by halves.",
+  D => "Irregular numbers, but a small table. At 2 paces only 16 of its 64 cells are left, at 4 paces four and at 8 just one. " + (D.plain ? "" : "So an irregular order needs many cells as well."),
+  D => "The irregular order in a large table. " + (D.plain ? "" : "No distance is special. ") + "Its price is a little unrest everywhere, and a table that somebody has to make and store.",
+  D => "Each cell to the right adds " + SLANT.right + ", each cell down adds " + SLANT.down + ", and " + SLANT.n + " counts as 0 again. " + (D.plain ? "" : "On average its squares are more even than with blue noise, and there’s no table to store. ") + "Its price: fine stripes that change their slant with the distance.",
+  D => "Each pixel takes the mean of all numbers under it, and then compares. That’s how a picture is usually made smaller. " + (D.plain ? "" : "But the mean of many numbers is always close to the middle, 8½, so a dark grey turns quite dark and a light one quite light."),
+  () => "Each cell is compared first, and then the pixel takes the mean colour of the cells under it. The grey is right at every distance, but only because the pixels are grey themselves now. The picture has given up its two colours.",
+  () => "The table hangs on a pane in front of the eye and not on the wall, so one cell is always one pixel. Every distance is right. But if the wall moves or the eye turns, the wall slides along behind the dots.",
+  D => "Beyond 1, 2 and 4 paces the cells on the wall double their size, so there’s never more than one under a pixel. " + (D.plain ? "" : "The large faults are gone, and small ones stay, as at 1⅓ paces. ") + "At each doubling the dots jump.",
+  () => "The badger stops only at 1, 3, 5 or 7 paces. There the simple table is exact. It costs all the other places, and it helps only a wall that stands quite straight.",
+];
+const WAY_SHORT = [() => "Exact at odd paces, lost at even ones.", () => "More steps of grey, and the same faults.", () => "Irregular, but too few cells are left far away.", () => "A little unrest everywhere, and no bad distance.", () => "Even squares everywhere, with fine stripes.", () => "The mean of many numbers is always near the middle.", () => "The right grey, but no longer in two colours.", () => "Always right, but the wall slides behind the dots.", () => "Only small faults stay, and the dots jump at each doubling.", () => "Right wherever the badger may stop."];
+const patchy = D => !D.plain && D.P.step === S_.AWAY && Math.abs(D.P.d - 20) <= 3;
+const STEPS = [      // name on the button, title, text, one sentence for the small view. What depends on the settings is a function
+  ["Sixteen numbers", ({ P }) => "Number " + P.cell + ", grey " + P.n + ": this pixel " + (P.cell <= P.n ? "turns light" : "stays dark"),
+    ({ P }) => "The wall is grey, but the picture has only two colours. So every pixel gets a number from a small square table, its threshold. If the wall’s grey is at least that number, the pixel turns light, and if not, it stays dark. " + (P.n === 0 ? "A grey of 0 is the dark colour itself, so no pixel turns light." : P.n === 16 ? "A grey of 16 is the light colour itself, so all pixels turn light." : "Here the grey is " + P.n + " of 16, so " + (P.n === 1 ? "one pixel turns" : P.n + " of 16 pixels turn") + " light, and from afar the eye mixes them to that grey."),
+    ({ P }) => (P.n === 0 || P.n === 16 ? "Change the wall’s grey, and tap another cell." : P.n + " of 16 pixels are light. Tap another cell.")],
+  ["Wallpaper", ({ squares: q }) => "At one pace every square has " + of100(q[0]) + " of 100 light pixels, as it should",
+    ({ should }) => "Now the table is printed on the wall again and again, like wallpaper. At one pace from the eye one cell fills one pixel, so no cell is left out. We cut the picture into 20 squares of 16 by 16 pixels and count the light ones. Every square has " + of100(should) + " of 100, just like the wallpaper itself.",
+    () => "One cell for one pixel: the grey is exact."],
+  ["Move it away", D => { const { P, all, wrong, should } = D, d = paces(6 * P.d); return D.plain ? "Plain " + (P.n ? "light" : "dark") + " at every distance" : P.d === 20 ? "At 2 paces the whole wall is wrong: " + of100(all) + " of 100 light instead of " + of100(should) : patchy(D) ? "At " + d + " the wall breaks up into patches" : wrong ? "At " + d + " " + wrong + " of 20 squares " + (wrong === 1 ? "is" : "are") + " wrong" : "At " + d + " no square is wrong"; },
+    D => "A badger moves the wall away from us, and the farther away it is, the smaller the cells of its wallpaper look. " + (D.plain ? "Where all cells have the same colour nothing can go wrong." : "At 1, 1.5 and 3 paces all is well. But close to 2 paces the even grey breaks up into light and dark patches, and at 2 itself nothing of the grey is left. We call a square wrong if its share of light pixels is off by more than " + LIMIT + " of 100."),
+    D => (D.plain ? "Choose a grey between the two colours." : D.P.d === 20 ? "Move the wall a little, to either side." : patchy(D) ? (D.wrong ? D.wrong + " of 20 squares " + (D.wrong === 1 ? "is" : "are") + " off by more than " + LIMIT + " of 100." : "They’re smaller than our squares, so no square is wrong.") : D.wrong ? "On average the squares are off by " + pts(100 * sum(D.squares.map(v => Math.abs(v - D.should))) / 20) + ". Step 7 says why." : "Pull the wall to 2 paces.")],
+  ["Which cells?", D => { const k = D.P.c / 10; return "At " + paces(D.m) + " " + (k === 1 ? "every cell is met" : k % 1 === 0 ? (k === 2 ? "every second" : k === 3 ? "every third" : "every fourth") + " column is met, and " + (D.kinds === 16 ? "still all 16 numbers" : D.kinds === 1 ? "only one of the 16 numbers" : "only " + D.kinds + " of the 16 numbers") : (D.kinds === 16 ? "all 16 numbers are met" : D.kinds + " of the 16 numbers are met")); },
+    D => { const k = D.P.c / 10, lo = Math.min(...D.met.slice(1)), hi = Math.max(...D.met); return "A pixel asks only one cell, the one under its middle, and all others under it are skipped. " + (k === 1 ? "At one pace there are no others." : k === 3 ? "At 3 paces the pixels jump from column 1 to 4, then to 3, 2 and again 1 of the table. So they get round to every number equally often, and the grey stays right." : k === 2 ? "At 2 paces the pixels jump from column " + (D.sx % 2 ? "1 to 3" : "2 to 4") + " of the table and back again, and never come to the others. The rows do the same, so four numbers do the work of sixteen." : k === 4 ? "At 4 paces the pixels jump by a whole table, and every one of them meets the same number. The wall can only be all light or all dark." : hi === lo ? "Here the pixels get round to every number equally often, over the whole picture." + (Math.abs(k - Math.round(k / 2) * 2) < 0.31 ? " But neighbours meet the same few for a while, and so there are patches." : "") : "Here some numbers are met more often than others, from " + lo + " to " + hi + " times."); },
+    D => (D.P.c === 20 || D.P.c === 40 ? "The crossed-out numbers are never asked." : D.P.c === 30 ? "Now try 2 paces." : "Each line leads to the only cell that a pixel asks.")],
+  ["Exactly two", D => (D.plain ? "Four walls of a plain colour: all are right" : "The same grey, four walls: " + listed(D.four.map(q => of100(q.share))) + " of 100 light"),
+    D => "At exactly 2 paces only one block of four numbers is left, 1 to 4, 5 to 8, 9 to 12 or 13 to 16, and which one depends on where the wall stands. That’s because the table is built by halves: each block fills every second cell of every second row, which gives the most even grey near by. " + (D.plain ? "A plain colour doesn’t mind." : "The grey " + D.P.n + " " + (D.P.n % 4 ? "lies within one block, and the other three walls come out plain." : "lies between two blocks, so all four walls come out plain.") + " On average the four are right, at " + of100(D.should) + " of 100, but not one of them is."),
+    D => (D.plain ? "Choose a grey between the two colours." : "Change the grey: only one wall changes at a time.")],
+  ["Nearly two", D => { const d = (D.P.near / 20).toFixed(2).replace(/0$/, "").replace(/\.0?$/, ""); return D.plain ? "Plain " + (D.P.n ? "light" : "dark") + ", so there are no patches" : D.P.turn ? "Turned by " + D.P.turn + " degrees: from " + spanOf(D).join(" to ") + " cells lie under a pixel" : D.P.near === 40 ? "At 2 paces a single patch fills the picture" : "At " + d + " paces the patches are " + widthWord(D.width) + " pixels wide"; },
+    D => (D.plain ? "A plain colour never breaks up. Choose a grey between the two colours." : D.P.turn ? "The right side is farther away now and the left one nearer, so there isn’t one distance any more. The patches are widest where it’s closest to 2. So a wall at 2 paces breaks up into patches as well, unless it stands quite straight, and in a game it hardly ever does." : D.P.near === 40 ? "At exactly 2 paces the pixels never leave the even columns, or never the odd ones. So all of the wall is one of the four walls of the last step." : "Here the pixels still meet every second column, but not quite: after " + widthWord(D.width) + " pixels they have " + (D.P.near < 40 ? "fallen behind" : "run ahead") + " by a whole one, and change from the even columns to the odd ones. The rows do the same. So the wall shows the four walls of the last step beside each other, just as the four blocks lie in the table, only enlarged. The closer to 2, the larger the patches."),
+    D => (D.plain ? "Choose another grey under “More”." : D.P.turn ? "The patches are widest where it’s closest to 2." : D.P.near === 40 ? "Turn the wall a little, or move it." : "The patches are the table itself, enlarged."), ],
+  ["All distances", D => "Built by " + (D.P.kit ? "thirds" : "halves") + ", at " + paces(D.P.far) + ": " + (D.v === null ? "still counting" : D.v < 0.05 ? "exact" : "off by " + pts(D.v)),
+    D => (D.plain ? "A plain colour is right at every distance, so the curve is flat. Choose a grey between the two colours." : D.P.kit ? "This table of 3 by 3 is built by thirds, so it has three sorts of columns, and they must come up equally often. They do at 2 and at 4 paces, but at 3 and 6 the pixels meet only one sort. At 1½ paces they meet two of three. So no distance is bad in itself: it’s bad for an order that is built by the same number." : "The curve shows how far off a square is on average, over all positions of the wall. The table is built by halves, so even and odd columns must come up equally often. At 2, 4, 6 and 8 paces the pixels meet only one of the two sorts, and at 3, 5 and 7 they take turns. At 1⅓ paces they go on by one, one and two columns, so two of three pixels meet the same sort, and that’s a small peak."),
+    D => (D.plain ? "Choose another grey under “More”." : D.P.kit ? "Now 3 and 6 are bad, and 2 and 4 are fine." : "Every even distance is bad, and every odd one is fine.")],
+  ["Other orders", D => ARR_NAME[D.P.arr] + ", at " + paces(D.P.far) + ": " + (D.v[D.P.arr] === null ? "still counting" : D.v[D.P.arr] < 0.05 ? "exact" : "off by " + pts(D.v[D.P.arr])),
+    D => [
+      "All four wallpapers hold the numbers 1 to 16 equally often, only in another order. This is the table of the steps before, with its peaks at every even distance.",
+      "Blue noise is an irregular order that still keeps light pixels apart. What is left when every second cell is skipped is a fair sample of all numbers, so no distance is special. The price: every square is off a little" + (D.v[1] === null || D.plain ? "" : ", here by " + pts(D.v[1])) + ". From 2 paces on it’s about as uneven as numbers by lot, for the cells that are left know nothing of each other.",
+      "Is it the irregular that saves the wall? No: here each cell to the right adds " + SLANT.right + ", each cell down adds " + SLANT.down + ", and " + SLANT.n + " counts as 0 again, as regular as can be. If every second cell is skipped, the next one adds " + 2 * SLANT.right + ", and that gets round to all numbers just as well. Only the steps must be chosen with care, and these are.",
+      "Here the numbers were simply shuffled. At 2 paces the wall is safe, but near by the light pixels clump" + (D.plain || !D.c[3].full || !D.c[1].full ? "" : ": at 1 pace a square is off by " + at(D.c[3].l, 60).toFixed(1) + " points, with blue noise by " + at(D.c[1].l, 60).toFixed(1)) + ".",
+    ][D.P.arr],
+    D => D.plain ? "A plain colour is right in every order." : ["Peaks at every even distance.", "No distance is special, and none is exact.", "Regular as well, and still no peak at 2.", "Safe at 2 paces, and rough near by."][D.P.arr]],
+  ["Which greys?", D => { const p = D.P.deep; return p % 2 ? "At " + p + (p === 1 ? " pace" : " paces") + " every grey comes out right" : "At " + p + " paces every grey is wrong, and the middle ones most"; },
+    D => { const p = D.P.deep; return "These walls go from dark to light, from left to right. " + (p % 2 ? "At " + (p === 1 ? "one pace" : "3 paces") + " all four walls by halves show the whole slope, wherever they stand." : p === 2 ? "At 2 paces each of the four walls by halves squeezes the whole slope into a quarter of its length and is plain beside it, while with blue noise the slope stays a slope. No wall can be farther off on average than the dotted line, and at 25, 50 and 75 of 100 these are just as far off. " : "At 4 paces only one number is left on each wall by halves, so the slope becomes a cliff at one of sixteen places. With blue noise it stays a slope. ") + (p % 2 ? "" : "Only plain dark and plain light always come out right."); },
+    D => (D.P.deep % 2 ? "Now look at 2 paces." : D.plain ? "Plain dark and plain light are always right." : "Grey " + D.P.n + " is off by " + pts(D.halves[D.P.n]) + ", with blue noise by " + pts(D.other[D.P.n]) + ".")],
+  ["Ten ways", D => { const k = D.P.way, v = D.v; return WAY[k] + ", at " + paces(D.P.far) + ": " + (!D.ok ? "not allowed" : v === null || v === undefined ? "still counting" : v < 0.05 ? "exact" : "off by " + pts(v)); },
+    D => WAY_TEXT[D.P.way](D).trim(), D => (D.plain ? "A plain colour is right in every way." : WAY_SHORT[D.P.way](D))],
+];
+const spanOf = D => { const l = [...D.t.across, ...D.t.down]; return [Math.min(...l).toFixed(1), Math.max(...l).toFixed(1)]; };
+const titleOf = D => STEPS[D.s][1](D), textOf = D => STEPS[D.s][2](D), captionOf = D => STEPS[D.s][3](D);
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const WIDE = [700, 440], PHONE = [372, 460];
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const PALETTES = {      // on and off are the two colours of the picture. They lie close together on purpose, so that fine patterns don’t glare
+  light: { bg: "#f8f6ef", ink: "#23262d", muted: "#5b616a", line: "#dcd8cb", quiet: "#eeebe0", faint: "#918d80", halo: "#fffffb", accent: "#1f5fa8", good: "#1d7044", bad: "#b3261e", pick: "#dbe8f7", on: "#e4decb", off: "#66717f", onText: "#23262d", offText: "#ffffff", even: "#1c5a9e", odd: "#a9480c", third: "#1d7044", curve: ["#b3261e", "#1c5a9e", "#1f7f5f", "#7d4fa0"], wood: "#c79a68", woodRim: "#6b4a2a", fur: "#6d7076", furRim: "#33363c", face: "#f7f5ee" },
+  dark: { bg: "#15171c", ink: "#e9ebef", muted: "#a7aeb8", line: "#31353d", quiet: "#24272d", faint: "#7f858d", halo: "#0d0f13", accent: "#7ab2f4", good: "#64cf92", bad: "#ff8a80", pick: "#22364f", on: "#a9b1bc", off: "#454d5a", onText: "#14171c", offText: "#f2f4f7", even: "#7db6f5", odd: "#f0a060", third: "#64cf92", curve: ["#ff8a80", "#7db6f5", "#53c0a0", "#b993dc"], wood: "#7a5a3a", woodRim: "#c29a6c", fur: "#8b9098", furRim: "#c9ced6", face: "#eceae4" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light"), palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+let labels = null, figures = null;     // filled only while a test looks for labels that touch each other or lie on a figure
+let hits = [];                         // the places in the picture that can be tapped
+let phone = false, sharp = 1;          // is the narrow picture being drawn? And how many real pixels is one unit of the drawing?
+const least_ = size => Math.max(size, phone ? 11.8 : 11);
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function say(ctx, s, x, y, o) {          // one line of text; o.max: the widest it may get
+  let size = least_(o.size || 12); setFont(ctx, size, o.bold);
+  if (o.max) { while (size > (phone ? 11.5 : 10.5) && ctx.measureText(s).width > o.max) setFont(ctx, size -= 0.5, o.bold); while (s.length > 2 && ctx.measureText(s).width > o.max) s = s.replace(/…$/, "").slice(0, -1) + "…"; }
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle"; const w = ctx.measureText(s).width;
+  if (o.halo) { ctx.strokeStyle = o.halo; ctx.lineWidth = 3.5; ctx.lineJoin = "round"; ctx.strokeText(s, x, y); } ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  if (labels) { const q = x - (o.align === "center" ? w / 2 : o.align === "right" ? w : 0); labels.push({ s, x0: q, y0: y - size * 0.45, x1: q + w, y1: y + size * 0.45, size, over: o.over }); }
+  return w;
+}
+function wide(ctx, s, size, bold) { setFont(ctx, least_(size), bold); return ctx.measureText(s).width; }
+const small = (ctx, pal, s, x, y, o) => say(ctx, s, x, y, { size: 11.5, color: pal.muted, ...(o || {}) }), head = (ctx, pal, s, x, y, o) => say(ctx, s, x, y, { size: 12.5, bold: true, color: pal.ink, ...(o || {}) });
+function trace(ctx, pts, close) { ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); if (close) ctx.closePath(); }
+function line(ctx, pts, colour, width, dash) { if (pts.length < 2) return; ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.lineJoin = ctx.lineCap = "round"; if (dash) { ctx.setLineDash(dash); ctx.lineCap = "butt"; } trace(ctx, pts); ctx.stroke(); ctx.restore(); }
+function box(ctx, x, y, w, h, fill_, stroke, width, r) { if (w <= 0 || h <= 0) return; ctx.beginPath(); if (r) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); if (fill_) { ctx.fillStyle = fill_; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.stroke(); } }
+function disc(ctx, x, y, r, fill_, stroke, width) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); if (fill_) { ctx.fillStyle = fill_; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1.5; ctx.stroke(); } }
+const tap = (x, y, w, h, go) => hits.push({ x, y, w, h, go }), drag = (x, y, w, h, move) => hits.push({ x, y, w, h, move }), solid = (x0, y0, x1, y1, what) => { if (figures) figures.push({ x0, y0, x1, y1, what }); };
+// The small print under a picture: what the marks mean. Items that don’t fit go to the next row
+function keyRow(ctx, pal, items, x, y, w) { let a = x; for (const [mark_, text, room_] of items) { const r = room_ ?? 21, b = r + wide(ctx, text, 11.5) + 12; if (a > x && a + b - 12 > x + w) { a = x; y += phone ? 18 : 17; } mark_(ctx, a + (r - 6) / 2, y); small(ctx, pal, text, a + r, y); a += b; } return y; }
+const keyHeight = (ctx, items, w) => { let a = 0, n = 1; for (const [, text, room_] of items) { const b = (room_ ?? 21) + wide(ctx, text, 11.5) + 12; if (a && a + b - 12 > w) { a = 0; n++; } a += b; } return (n - 1) * (phone ? 18 : 17); };
+function under(ctx, pal, items) { const F = FRAME(); keyRow(ctx, pal, items, F.x0, F.key - keyHeight(ctx, items, F.x1 - F.x0), F.x1 - F.x0); }      // its last row always ends at the same height
+const FRAME = () => (phone ? { x0: 10, x1: 362, key: 446 } : { x0: 20, x1: 684, key: 426 });
+const handle = (ctx, pal, x, y, up) => { solid(x - 10, y - 10, x + 10, y + 10, "handle"); disc(ctx, x, y, 10, pal.accent, pal.halo, 1.6); for (const d of [-1, 1]) line(ctx, [[2.5, -3], [5.7, 0], [2.5, 3]].map(([a, b]) => (up ? [x + b, y + d * a] : [x + d * a, y + b])), pal.halo, 1.8); };
+function wrap(ctx, t, w, size = 11.5, bold) { const l = []; let a = ""; for (const q of t.split(" ")) { const n = a ? a + " " + q : q; if (a && wide(ctx, n, size, bold) > w) { l.push(a); a = q; } else a = n; } l.push(a); return l; }
+const lines = (ctx, pal, t, x, y, w, o = {}) => { const l = wrap(ctx, t, w, o.size, o.bold); l.forEach((s, i) => small(ctx, pal, s, x, y + i * (o.gap || 15), o)); return y + l.length * (o.gap || 15); };      // returns where the next line may stand
+function cross(ctx, pal, x, y, r = 7) { disc(ctx, x, y, r, pal.bad, pal.halo, 1); const q = r * 0.4; line(ctx, [[x - q, y - q], [x + q, y + q]], pal.halo, r * 0.28); line(ctx, [[x + q, y - q], [x - q, y + q]], pal.halo, r * 0.28); }
+function tick(ctx, pal, x, y, r = 7) { disc(ctx, x, y, r, pal.good, pal.halo, 1); const q = r / 7; line(ctx, [[x - 3.2 * q, y + 0.2 * q], [x - 0.8 * q, y + 2.8 * q], [x + 3.4 * q, y - 2.8 * q]], pal.halo, 2 * q); }
+// ---- The two colours, and the grey between them that the eye would mix (light adds up, so it’s mixed as light) ----
+const rgb = c => { const n = parseInt(c.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; }, toLight = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }, fromLight = v => Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055));
+const between = (pal, share) => { const a = rgb(pal.off), b = rgb(pal.on); return share <= 0 ? a : share >= 1 ? b : a.map((v, i) => fromLight(toLight(v) + share * (toLight(b[i]) - toLight(v)))); }, grey = (pal, share) => "rgb(" + between(pal, share).join() + ")";
+const pads = [];
+// The picture itself. Its pixels are always a whole number of real pixels wide, or the screen would add patterns of its own. most: how wide a pixel should be, in units of the drawing. Returns how wide it is
+const pixelSize = most => Math.max(1, Math.floor(most * 1.02 * sharp)) / sharp, snap = v => Math.round(v * sharp) / sharp;
+function picture(ctx, pal, a, w, h, x, y, most) {
+  const px = pixelSize(most); x = snap(x); y = snap(y); const cv = pads[0] || (pads[0] = document.createElement("canvas")); cv.width = w; cv.height = h; const c = cv.getContext("2d"), im = c.createImageData(w, h), seen = new Map(); for (let i = 0; i < w * h; i++) { let q = seen.get(a[i]); if (!q) seen.set(a[i], q = between(pal, a[i])); im.data[4 * i] = q[0]; im.data[4 * i + 1] = q[1]; im.data[4 * i + 2] = q[2]; im.data[4 * i + 3] = 255; } c.putImageData(im, 0, 0);
+  ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(cv, x, y, w * px, h * px); ctx.restore(); solid(x, y, x + w * px, y + h * px, "picture"); return px;
+}
+const shade = (pal, isLight) => (isLight ? pal.on : pal.off), onShade = (pal, isLight) => (isLight ? pal.onText : pal.offText);
+function cell(ctx, pal, x, y, w, h, k, g, o = {}) {      // one cell of the table with its number, in the colour that it gives
+  const isLight = k <= g; box(ctx, x, y, w, h, o.pale ? pal.quiet : shade(pal, isLight)); if (o.size !== 0) say(ctx, String(k), x + w / 2, y + h / 2 + 0.5 + (o.dy || 0), { size: o.size || 12, bold: !o.pale, color: o.pale ? pal.faint : onShade(pal, isLight), align: "center", over: 1 }); if (o.crossed) line(ctx, [[x + w * 0.22, y + h * 0.78], [x + w * 0.78, y + h * 0.22]], pal.bad, 1.8);
+}
+const twoKey = pal => [[(c, x, y) => box(c, x - 6, y - 6, 12, 12, pal.on, pal.faint, 1), "light pixel"], [(c, x, y) => box(c, x - 6, y - 6, 12, 12, pal.off, pal.faint, 1), "dark pixel"]];
+const pullKey = pal => [(c, x, y) => { disc(c, x, y, 7, pal.accent); for (const d of [-1, 1]) line(c, [[x + d * 1.8, y - 2.2], [x + d * 4, y], [x + d * 1.8, y + 2.2]], pal.halo, 1.4); }, "pull here"];
+// ---- The badger, who moves the wall, and the stage from the side ----
+function badger(ctx, pal, x, y, s) {      // x: its front paw at the wall, y: the floor, s: its height. It looks to the left
+  const u = s / 40; solid(x, y - s, x + 44 * u, y, "badger"); ctx.save(); ctx.translate(x, y); ctx.scale(u, u); const w = 1.4;
+  line(ctx, [[1, -21], [12, -18]], pal.fur, 4.4); ctx.beginPath(); ctx.ellipse(23, -15, 15, 11, 0.35, 0, 7); ctx.fillStyle = pal.fur; ctx.fill(); ctx.strokeStyle = pal.furRim; ctx.lineWidth = w; ctx.stroke(); for (const a of [16, 29]) { line(ctx, [[a, -7], [a + 1, -1.6]], pal.furRim, 4.6); line(ctx, [[a - 2.5, -1.4], [a + 1.5, -1.4]], pal.furRim, 2.6); } line(ctx, [[36, -11], [42, -8]], pal.fur, 4.6);
+  ctx.beginPath(); ctx.moveTo(-1, -27); ctx.quadraticCurveTo(6, -37, 16, -35); ctx.quadraticCurveTo(22, -30, 18, -23); ctx.quadraticCurveTo(8, -21, -1, -25); ctx.closePath(); ctx.fillStyle = pal.face; ctx.fill(); ctx.strokeStyle = pal.furRim; ctx.stroke(); line(ctx, [[3, -28.5], [10, -31.5], [17, -31]], pal.furRim, 3.4); disc(ctx, 15.5, -35.5, 2.6, pal.face, pal.furRim, 1.2); disc(ctx, 8.6, -30.8, 1, pal.face); disc(ctx, -0.8, -26, 1.7, pal.furRim); ctx.restore();
+}
+let grip = 0;
+function stage(ctx, pal, m, y, far_, move) {      // the eye on the left, the wall at m sixtieths of a pace. far_: the farthest place on the floor. move: what happens if somebody pulls
+  const x0 = phone ? 26 : 40, x1 = phone ? 294 : 604, one_ = (x1 - x0) / far_, X = v => x0 + v / 60 * one_, top = y - 47, half = far_ > 4 ? 2 : 4, cellH = far_ > 4 ? 2.6 : phone ? 4 : 4.4, cy = y - 26, x = X(m);
+  line(ctx, [[x0 - 14, y], [phone ? 364 : 684, y]], pal.faint, 1.6); for (let i = 1; i <= far_; i++) { line(ctx, [[X(60 * i), y], [X(60 * i), y + 5]], pal.faint, 1.4); if (!phone || far_ < 5 || i % 2 === 0) small(ctx, pal, String(i) + (i === 1 && far_ < 5 ? " pace" : ""), X(60 * i), y + 13, { align: "center" }); }
+  for (let i = 0; i <= half; i++) { const q = (i - half / 2) * cellH * m / 60; line(ctx, [[x0 + 5, cy], [x, clamp(cy + q, top, y - 4)]], pal.accent, i % half ? 0.9 : 1.3, i % half ? [3, 3] : null); }
+  ctx.save(); trace(ctx, [[x0 + 4, cy - 4], [x0 - 9, cy - 7.5], [x0 - 9, cy + 7.5], [x0 + 4, cy + 4]], true); ctx.fillStyle = pal.accent; ctx.fill(); ctx.restore(); line(ctx, [[x0 - 4, cy + 6], [x0 - 10, y]], pal.accent, 1.8); line(ctx, [[x0 - 4, cy + 6], [x0 + 3, y]], pal.accent, 1.8); solid(x0 - 12, cy - 9, x0 + 6, y, "eye");
+  const w = 6; for (let i = 0; top + i * cellH < y - 5; i++) box(ctx, x, top + i * cellH, w, Math.min(cellH, y - 5 - top - i * cellH), i % 2 ? pal.on : pal.off); box(ctx, x, top, w, y - 5 - top, null, pal.woodRim, 1.2); line(ctx, [[x + w, top + 8], [x + w + 13, y - 5]], pal.woodRim, 1.8); line(ctx, [[x - 3, y - 5], [x + w + 15, y - 5]], pal.woodRim, 2.6); for (const a of [2, 16]) disc(ctx, x + a, y - 2.6, 2.6, pal.wood, pal.woodRim, 1.2); badger(ctx, pal, x + w + 9, y, phone ? 34 : 38); solid(x, top, x + w, y, "wall");
+  if (move) { handle(ctx, pal, x + w + (phone ? 57 : 63), y - 17); drag(x0, top, (phone ? 366 : 696) - x0, y + 6 - top, (px, py, first) => { if (first) grip = X(m) - px; move(clamp((px + grip - x0) / one_ * 60, 0, 60 * far_)); }); }
+}
+// ---- 1. The table, the comparison, and the look from afar ----
+function stepTable(ctx, pal, D) {
+  const { P } = D, g = P.n, u = phone ? 41 : 56, x = phone ? 10 : 20, y = phone ? 26 : 34, W = phone ? [186, 176] : [284, 400]; head(ctx, pal, phone ? "The table" : "The table: one cell for each pixel", x, y - 15); solid(x, y, x + 4 * u, y + 4 * u, "table");
+  for (let v = 0; v < 4; v++) for (let c = 0; c < 4; c++) { const k = numberOf(HALVES, c, v); cell(ctx, pal, x + c * u, y + v * u, u - 1, u - 1, k, g, { size: phone ? 14 : 17 }); tap(x + c * u, y + v * u, u, u, () => set("cell", k)); } for (let v = 0; v < 4; v++) for (let c = 0; c < 4; c++) if (numberOf(HALVES, c, v) === P.cell) box(ctx, x + c * u - 1, y + v * u - 1, u + 1, u + 1, null, pal.accent, 3);
+  const a = W[0], q = phone ? 40 : 52, yy = y + (phone ? 4 : 14), yes = P.cell <= g; head(ctx, pal, phone ? "This pixel" : "What this pixel asks", a, y - 15); box(ctx, a, yy, q, q, grey(pal, g / GREYS), pal.faint, 1); say(ctx, String(g), a + q / 2, yy + q / 2, { size: phone ? 15 : 18, bold: true, color: g > 6 ? pal.onText : pal.offText, align: "center", over: 1 }); small(ctx, pal, phone ? "the wall" : "the wall’s grey", a, yy + q + 11);
+  const b = a + (phone ? 70 : 150); cell(ctx, pal, b, yy, q, q, P.cell, 0, { pale: true, size: phone ? 15 : 18 }); box(ctx, b, yy, q, q, null, pal.accent, 2); small(ctx, pal, "its number", b + q / 2 - (phone ? 4 : 0), yy + q + 11, { align: "center" }); say(ctx, yes ? "≥" : "<", (a + q + b) / 2, yy + q / 2, { size: phone ? 18 : 22, bold: true, color: pal.ink, align: "center" });
+  const e = b + (phone ? 66 : 150); line(ctx, [[b + q + 5, yy + q / 2], [e - 6, yy + q / 2]], pal.ink, 1.6); line(ctx, [[e - 11, yy + q / 2 - 4], [e - 6, yy + q / 2], [e - 11, yy + q / 2 + 4]], pal.ink, 1.6); box(ctx, e, yy, q, q, shade(pal, yes), pal.faint, 1); small(ctx, pal, yes ? "light" : "dark", e + q / 2, yy + q + 11, { align: "center", bold: true, color: pal.ink });
+  const rx = phone ? 10 : 284, rw = phone ? 352 : 400, ry = phone ? 214 : 156, rh = phone ? 22 : 24, one_ = rw / 16; if (phone) lines(ctx, pal, yes ? "The grey is at least as high as the number: light." : "The grey is lower than the number: dark.", 186, y + 86, 176); small(ctx, pal, phone ? "All 16 numbers, and the wall’s grey" : "All 16 numbers in a row, and the wall’s grey as a mark", rx, ry - (phone ? 12 : 13));
+  for (let k = 1; k <= 16; k++) { cell(ctx, pal, rx + (k - 1) * one_, ry, one_ - 1, rh, k, g); tap(rx + (k - 1) * one_, ry, one_, rh, () => set("cell", k)); } box(ctx, rx + (P.cell - 1) * one_ - 1, ry - 1, one_ + 1, rh + 2, null, pal.accent, 2.4); const hx = clamp(rx + g * one_ - 0.5, rx, rx + rw); line(ctx, [[hx, ry - 4], [hx, ry + rh + 8]], pal.accent, 2.4); handle(ctx, pal, clamp(hx, rx + 10, rx + rw - 10), ry + rh + 16); drag(rx - 10, ry + rh + 2, rw + 20, 28, px => set("n", Math.round(clamp((px - rx) / one_, 0, 16)), true));
+  const fy = phone ? 290 : 252, fh = phone ? 26 : 34, px = phone ? 4.3 : 4, half = phone ? 40 : 48; head(ctx, pal, phone ? "From afar" : "The same table again and again, seen from afar", rx, fy - (phone ? 13 : 15)); const p2 = picture(ctx, pal, wall(HALVES, g, PACE, 0, 0, { w: half, h: fh }), half, fh, rx, fy, px), gx = rx + half * p2; box(ctx, gx, snap(fy), phone ? rw - half * p2 : rw - half * p2, fh * p2, grey(pal, g / GREYS));
+  small(ctx, pal, "light and dark pixels", rx, fy + fh * p2 + 12, { max: half * p2 - 6 }); small(ctx, pal, "the grey itself", gx + 8, fy + fh * p2 + 12);
+  if (!phone) lines(ctx, pal, "Low numbers lie far apart, and so do the light pixels. Bayer’s order from 1973.", x, y + 4 * u + 20, 232); under(ctx, pal, [...twoKey(pal), pullKey(pal)]);
+}
+// ---- 2. Wallpaper: one cell for one pixel ----
+function squareLines(ctx, pal, x, y, px, cols, rows) { for (let i = 0; i <= cols; i++) line(ctx, [[x + i * SQ * px, y], [x + i * SQ * px, y + rows * SQ * px]], pal.accent, 1.2); for (let j = 0; j <= rows; j++) line(ctx, [[x, y + j * SQ * px], [x + cols * SQ * px, y + j * SQ * px]], pal.accent, 1.2); }
+function plate(ctx, pal, t, x, y, bad) { const w = wide(ctx, t, 11.5, true) + 9; box(ctx, x - w / 2, y - 9, w, 18, pal.bg, bad ? pal.bad : pal.line, bad ? 1.8 : 1, 4); small(ctx, pal, t, x, y + 0.5, { align: "center", bold: true, color: bad ? pal.bad : pal.ink, over: 1 }); }
+const BIG = () => (phone ? { x: 10, y: 26, most: 4.4 } : { x: 20, y: 28, most: 5 });      // where the picture of 80 × 64 pixels stands
+function plates(ctx, pal, D, x, y, px) { squareLines(ctx, pal, x, y, px, 5, 4); D.squares.forEach((v, i) => plate(ctx, pal, of100(v), x + (i % 5 + 0.5) * SQ * px, y + (Math.floor(i / 5) + 0.5) * SQ * px, isWrong(v, D.should))); }
+function wallpaper(ctx, pal, x, y, cols, rows, u, D) {      // the cells in the middle of the wall, with their numbers. Thick lines: where the table begins again
+  const x0 = D.sx - cols / 2, y0 = D.sy - Math.floor(rows / 2); solid(x, y, x + cols * u, y + rows * u, "wallpaper"); for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) cell(ctx, pal, x + i * u, y + j * u, u - 1, u - 1, numberOf(HALVES, x0 + i, y0 + j), D.P.n); for (let i = 0; i <= cols; i++) if (mod(x0 + i, 4) === 0) line(ctx, [[x + i * u - 0.5, y], [x + i * u - 0.5, y + rows * u - 1]], pal.accent, 1.8); for (let j = 0; j <= rows; j++) if (mod(y0 + j, 4) === 0) line(ctx, [[x, y + j * u - 0.5], [x + cols * u - 1, y + j * u - 0.5]], pal.accent, 1.8);
+}
+function stepPaper(ctx, pal, D) {
+  const B = BIG(); head(ctx, pal, phone ? "Our picture, 80 × 64 pixels" : "Our picture: 80 × 64 pixels, in 20 squares", B.x, B.y - 14); const px = picture(ctx, pal, D.a, PW, PH, B.x, B.y, B.most); plates(ctx, pal, D, snap(B.x), snap(B.y), px); if (phone) small(ctx, pal, "at 1 pace", 362, B.y - 14, { align: "right" });
+  if (phone) { small(ctx, pal, "The middle of the wallpaper: one cell, one pixel", 10, 324, { bold: true, color: pal.ink, max: 352 }); wallpaper(ctx, pal, 10, 335, 12, 3, 29.3, D); }
+  else { head(ctx, pal, "The middle of the wallpaper", 444, B.y - 14); wallpaper(ctx, pal, 444, B.y, 8, 8, 30, D); lines(ctx, pal, "One cell for one pixel, and none left out. Along the thick lines the table begins again.", 444, B.y + 254, 240); stage(ctx, pal, 60, 408, 3); }
+  if (phone) under(ctx, pal, [[(c, x, y) => line(c, [[x - 7, y], [x + 7, y]], pal.accent, 2.4), "here the table begins again"]]);
+}
+// ---- 3. Move it away ----
+function counts(ctx, pal, D, x, y, w, h) { D.squares.forEach((v, i) => { const a = x + i % 5 * w, b = y + Math.floor(i / 5) * h, bad = isWrong(v, D.should); box(ctx, a, b, w - 2, h - 2, grey(pal, v), bad ? pal.bad : null, 2); plate2(ctx, pal, of100(v), a + w / 2 - 1, b + h / 2 - 1, v, bad, h); }); solid(x, y, x + 5 * w, y + 4 * h, "counts"); }
+const plate2 = (ctx, pal, t, x, y, v, bad, h) => say(ctx, t, x, y + 0.5, { size: h > 20 ? 13 : 11.5, bold: true, color: v > 0.38 ? pal.onText : pal.offText, align: "center", over: 1 });
+function stepAway(ctx, pal, D) {
+  const { P } = D, B = BIG(), move = m => set("d", Math.round(clamp(m / 6, 10, 30)), true); head(ctx, pal, "The wall at " + paces(D.m), B.x, B.y - 14); const px = picture(ctx, pal, D.a, PW, PH, B.x, B.y, B.most); if (P.inside) plates(ctx, pal, D, snap(B.x), snap(B.y), px); const bad = D.wrong, t = bad + " of 20 squares wrong";
+  if (phone) { stage(ctx, pal, D.m, 362, 3, move); counts(ctx, pal, D, 192, 388, 34, 15.5); small(ctx, pal, "Light, of 100", 10, 398, { bold: true, color: pal.ink }); small(ctx, pal, "should be " + of100(D.should), 10, 416); small(ctx, pal, t, 10, 434, { bold: true, color: bad ? pal.bad : pal.good }); return; }
+  head(ctx, pal, "Light pixels of 100, square by square", 444, B.y - 14, { max: 242 }); counts(ctx, pal, D, 444, B.y, 48, 40); small(ctx, pal, "It should be " + of100(D.should) + " in each of them.", 444, B.y + 178); (bad ? cross : tick)(ctx, pal, 451, B.y + 202, 7); small(ctx, pal, t, 464, B.y + 202, { bold: true, color: bad ? pal.bad : pal.good, size: 13 }); lines(ctx, pal, "Wrong means off by more than " + LIMIT + ".", 444, B.y + 224, 240);
+  lines(ctx, pal, "All together: " + of100(D.all) + " of 100.", 444, B.y + 246, 240); stage(ctx, pal, D.m, 404, 3, move);
+}
+// ---- 4. Which cells? ----
+function stepCells(ctx, pal, D) {
+  const { P } = D, k = D.m / 60, n = phone ? 16 : 32, x = phone ? 10 : 20, u = (phone ? 352 : 664) / n, y1 = phone ? 26 : 30, ph = phone ? 20 : 22, y2 = phone ? 82 : 86, ch = phone ? 26 : 26; head(ctx, pal, phone ? "A row of pixels asks a row of cells" : "A row of pixels, and the row of cells that it asks", x, y1 - 14);
+  const c0 = cellAt(PW / 2, D.K, D.sx, PW), first = PW / 2, row = cellAt(PH / 2, D.K, D.sy, PH), base = c0 - Math.floor((k - 1) / 2 + 1e-9), met = new Map(), a0 = (2 * first - PW) * D.K / 2 + D.sx * PACE + HAIR;      // the pixels right of the middle; the first cell stands under the first pixel
+  for (let i = 0; i < 40; i++) { const lo = (a0 + i * D.K) / PACE - base, hi = lo + k, mid = (lo + hi) / 2, c = cellAt(first + i, D.K, D.sx, PW) - base; if (hi > n + 0.3) break; const q = numberOf(HALVES, base + c, row), isLight = q <= P.n, X = v => x + clamp(v, 0, n) * u; box(ctx, X(lo) + 0.5, y1, X(hi) - X(lo) - 1.5, ph, shade(pal, isLight), pal.faint, 0.8, 2); line(ctx, [[X(mid), y1 + ph], [X(mid), y2]], pal.accent, 1.6); disc(ctx, X(mid), y1 + ph / 2, 2, onShade(pal, isLight)); line(ctx, [[X(mid) - 3, y2 - 5], [X(mid), y2 - 0.5], [X(mid) + 3, y2 - 5]], pal.accent, 1.6); met.set(c, 1); }
+  solid(x, y1, x + n * u, y1 + ph, "pixels"); solid(x, y2, x + n * u, y2 + ch, "cells"); for (let c = 0; c < n; c++) cell(ctx, pal, x + c * u, y2, u - 1, ch, numberOf(HALVES, base + c, row), P.n, { pale: !met.has(c) });
+  const all = new Array(17).fill(0); for (let q = 1; q < 17; q++) all[q] = D.met[q]; const put = (q, a, b, w, h) => { const c = all[q]; cell(ctx, pal, a, b, w - 2, h - 2, q, P.n, { pale: !c, crossed: !c, size: phone ? 12 : 15, dy: -7 }); small(ctx, pal, c ? (phone && c > 999 ? "" : "× ") + c : "never", a + w / 2 - 1, b + h - 11, { align: "center", over: 1, color: c ? onShade(pal, q <= P.n) : pal.bad, size: 11 }); };
+  if (phone) { head(ctx, pal, "How often each number is asked", 10, 128); for (let q = 1; q <= 16; q++) put(q, 10 + (q - 1) % 8 * 44, 140 + (q > 8 ? 38 : 0), 44, 37); const rows = 48, px = picture(ctx, pal, D.a.subarray(0, PW * rows), PW, rows, 10, 236, 4.4); head(ctx, pal, "The wall at " + paces(D.m) + ", upper part", 10, 226); void px; return; }
+  head(ctx, pal, "How often each number is asked", 20, 146); for (let v = 0; v < 4; v++) for (let c = 0; c < 4; c++) put(numberOf(HALVES, c, v), 20 + c * 70, 160 + v * 58, 70, 58); lines(ctx, pal, "In the whole picture, in the places that the numbers have in the table.", 20, 408, 290); const px = pixelSize(4); head(ctx, pal, "The wall at " + paces(D.m), 684 - PW * px, 146); picture(ctx, pal, D.a, PW, PH, 684 - PW * px, 160, 4);
+}
+// ---- 5. Exactly two ----
+const BLOCK = ["1 to 4", "5 to 8", "9 to 12", "13 to 16"];
+function stepTwo(ctx, pal, D) {
+  const { P } = D, g = P.n, W = phone ? 172 : 160, gap = phone ? 8 : 8, u = W / 4, pick = px_ => set("n", px_, true); if (!phone) head(ctx, pal, "Four walls at 2 paces: the same wall, moved by one cell to the side, down, or both", 20, 14); else head(ctx, pal, "Four walls at 2 paces", 10, 12);
+  D.four.forEach((q, i) => {
+    const x = phone ? 10 + i % 2 * (W + gap) : 20 + i * (W + gap), y = phone ? 40 + Math.floor(i / 2) * 194 : 48, px = picture(ctx, pal, q.a, 40, 32, x, y, W / 40), h = 32 * px, ry = y + h + 6, full = g >= 4 * i + 4, none = g <= 4 * i; small(ctx, pal, "meets " + BLOCK[i].replace(" to ", "–"), x, y - 12); small(ctx, pal, of100(q.share) + " of 100", x + W - 2, y - 12, { align: "right", bold: true, color: isWrong(q.share, D.should) ? pal.bad : pal.ink });
+    for (let k = 1; k <= 4; k++) { cell(ctx, pal, x + (k - 1) * u, ry, u - 1, 22, 4 * i + k, g, { size: 12.5 }); } solid(x, ry, x + W, ry + 22, "ruler"); void full; void none; if (phone && (g > 4 * i || i === 0 && g === 0) && g <= 4 * i + 4) { const hx = x + (g - 4 * i) * u - 0.5; line(ctx, [[hx, ry - 3], [hx, ry + 25]], pal.accent, 2.6); } if (phone) for (let k = 1; k <= 4; k++) tap(x + (k - 1) * u, y, u, h + 32, () => set("n", 4 * i + k === g ? 4 * i + k - 1 : 4 * i + k));
+  });
+  const px = pixelSize(W / 40), ry = 48 + 32 * px + 6, X = v => 20 + v * u + Math.min(3, Math.floor(v / 4)) * gap; if (phone) { small(ctx, pal, "The mark: the wall’s grey, " + g + ". On average the four", 10, 430, { max: 352 }); small(ctx, pal, "walls have " + of100(sum(D.four.map(q => q.share)) / 4) + " of 100, and " + of100(D.should) + " is right.", 10, 446, { max: 352 }); return; }
+  const hx = X(g) - (g % 4 === 0 && g > 0 && g < 16 ? gap - 3 : 0.5); line(ctx, [[hx, ry - 4], [hx, ry + 34]], pal.accent, 2.6); const kx = clamp(hx, 30, 674); handle(ctx, pal, kx, ry + 42); small(ctx, pal, "the wall’s grey: " + g, kx > 420 ? kx - 18 : kx + 18, ry + 43, { align: kx > 420 ? "right" : "left", bold: true, color: pal.ink }); drag(10, ry - 8, 684, 66, x => { let best = 0; for (let k = 0; k <= 16; k++) if (Math.abs(X(k) - x) < Math.abs(X(best) - x)) best = k; pick(best); });
+  const ty = 272, c = 32; solid(20, ty, 20 + 4 * c, ty + 4 * c, "table"); for (let v = 0; v < 4; v++) for (let a = 0; a < 4; a++) { const k = numberOf(HALVES, a, v), here = Math.ceil(k / 4) - 1 === P.start; cell(ctx, pal, 20 + a * c, ty + v * c, c - 1, c - 1, k, g, { pale: !here, size: 13 }); tap(20 + a * c, ty + v * c, c, c, () => set("start", Math.ceil(k / 4) - 1)); }
+  head(ctx, pal, "Where a block of numbers lies in the table", 168, ty + 6); lines(ctx, pal, "Tap the table to see another block. " + BLOCK[P.start][0].toUpperCase() + BLOCK[P.start].slice(1) + " lie in every second column and every second row, and that’s just what the pixels meet at 2 paces.", 168, ty + 28, 500); small(ctx, pal, "On average the four walls have " + of100(sum(D.four.map(q => q.share)) / 4) + " light pixels of 100, and " + of100(D.should) + " is right.", 168, ty + 82, { bold: true, color: pal.ink }); under(ctx, pal, [...twoKey(pal), pullKey(pal)]);
+}
+// ---- 6. Nearly two ----
+const evenMark = pal => (c, x, y, r = 4.6) => disc(c, x, y, r, pal.even), oddMark = pal => (c, x, y, r = 4.6) => box(c, x - r * 0.9, y - r * 0.9, 1.8 * r, 1.8 * r, pal.bg, pal.odd, 1.8);
+function stepNear(ctx, pal, D) {
+  const { P } = D, B = BIG(); head(ctx, pal, P.turn ? "Turned by " + P.turn + " degrees" : "The wall at " + (P.near / 20).toFixed(2) + " paces", B.x, B.y - 14); const px = picture(ctx, pal, D.a, PW, PH, B.x, B.y, B.most), x = snap(B.x), y = snap(B.y);
+  // Which block of four does a patch come from? A small plate in every patch that has room for one
+  if (!D.plain) { const runs = (n, f) => { const l = []; let a = 0; for (let i = 1; i <= n; i++) if (i === n || f(i) !== f(a)) { l.push([a, i, f(a)]); a = i; } return l; }, odd = i => mod(D.columns[i], 2), rows = P.turn ? null : range(PH).map(j => cellAt(j, D.K, D.sy, PH)); if (rows) for (const [a, b, u] of runs(PW, odd)) for (const [c, d, v] of runs(PH, j => mod(rows[j], 2))) if (b - a >= 10 && d - c >= 5) plate(ctx, pal, ["1–4", "9–12", "13–16", "5–8"][u + 2 * v], x + (a + b) / 2 * px, y + (c + d) / 2 * px); }
+  const sy = y + PH * px + (phone ? 12 : 13), mark = [evenMark(pal), oddMark(pal)]; for (let i = 0; i < PW; i++) { const o = mod(D.columns[i], 2), a = x + i * px; if (o) box(ctx, a, sy - 5.5, px - 0.4, 11, pal.even); else box(ctx, a + 0.4, sy - 5, px - 0.8, 10, null, pal.odd, 1); } solid(x, sy - 6, x + PW * px, sy + 6, "strip");
+  if (phone) { keyRow(ctx, pal, [[mark[0], "even column"], [mark[1], "odd column of the table"]], 10, sy + 22, 352); } else keyRow(ctx, pal, [[mark[0], "the pixel meets an even column"], [mark[1], "an odd one"]], x, sy + 21, 420);
+  const tx = phone ? 10 : 444, ty = phone ? 358 : B.y, c = phone ? 42 : 58, two = [[0, 2], [3, 1]]; head(ctx, pal, "The table’s four blocks", phone ? 106 : tx, phone ? ty + 7 : B.y - 14); solid(tx, ty, tx + 2 * c, ty + 2 * c, "blocks");
+  two.forEach((r, v) => r.forEach((b, a) => { const s = clamp(P.n - 4 * b, 0, 4) / 4; box(ctx, tx + a * c, ty + v * c, c - 1, c - 1, grey(pal, s)); say(ctx, ["1–4", "5–8", "9–12", "13–16"][b], tx + (a + 0.5) * c - 0.5, ty + (v + 0.5) * c, { size: phone ? 11.8 : 13, bold: true, align: "center", over: 1, color: s > 0.38 ? pal.onText : pal.offText }); }));
+  const t = D.plain ? "All blocks have one colour, so nothing can be seen." : P.turn ? "Down the picture a pixel meets " + rangeOf(D.t.down) + " cells, across " + rangeOf(D.t.across) + "." : P.near === 40 ? "The even or the odd columns, for the whole width: one block." : (P.near < 40 ? "20 pixels fall " + Math.abs(P.near - 40) : "20 pixels run " + Math.abs(P.near - 40)) + (Math.abs(P.near - 40) === 1 ? " column " : " columns ") + (P.near < 40 ? "behind." : "ahead."); if (phone) { lines(ctx, pal, t, 106, ty + 27, 256); const bad = D.wrong; small(ctx, pal, bad + " of 20 squares wrong", 106, ty + 76, { bold: true, color: bad ? pal.bad : pal.good }); }
+  else { let yy = lines(ctx, pal, "Even and odd columns, even and odd rows: that makes four blocks of four numbers. On the wall they lie in the same order, only enlarged.", 444, B.y + 136, 240) + 10; yy = lines(ctx, pal, t, 444, yy, 240, { bold: true, color: pal.ink }) + 10; const bad = D.wrong; (bad ? cross : tick)(ctx, pal, 451, yy, 7); small(ctx, pal, bad + " of 20 squares wrong", 464, yy, { bold: true, color: bad ? pal.bad : pal.good, size: 13 }); if (!D.plain && !P.turn && D.width < 16) lines(ctx, pal, "A square of 16 pixels holds more than one of these patches, so it can miss them.", 444, yy + 22, 240); }
+}
+const rangeOf = l => Math.min(...l).toFixed(2) + " to " + Math.max(...l).toFixed(2);
+// ---- 7. All distances ----
+const TOP = 50;      // points at the upper edge of the charts
+function axes(ctx, pal, g, X, Y, step, words) { for (const v of [0, 25, 50]) { line(ctx, [[g.x, Y(v)], [g.x + g.w, Y(v)]], pal.line, 1); small(ctx, pal, String(v), g.x - 7, Y(v), { align: "right" }); } for (let d = 1; d <= 8; d++) { line(ctx, [[X(60 * d), Y(0)], [X(60 * d), Y(0) + 4]], pal.faint, 1.2); if (d % step === 0 || step === 1) small(ctx, pal, String(d), X(60 * d), Y(0) + (words ? 13 : 12), { align: "center" }); } }
+const drawCurve = (ctx, l, X, Y, colour, width, dash) => line(ctx, l.map((v, i) => (v ? [X(LO + i), Y(Math.min(TOP, v[0]))] : null)).filter(Boolean), colour, width, dash);
+function sortMark(ctx, pal, kit, r, x, y, s) {      // which column of the table a pixel meets: circles for the even ones, squares for the odd ones; for thirds a circle, a square and a triangle
+  if (kit) { if (r === 0) disc(ctx, x, y, s, pal.even); else if (r === 1) box(ctx, x - s * 0.9, y - s * 0.9, 1.8 * s, 1.8 * s, pal.bg, pal.odd, 1.8); else { trace(ctx, [[x, y - s * 1.1], [x + s * 1.1, y + s * 0.8], [x - s * 1.1, y + s * 0.8]], true); ctx.fillStyle = pal.third; ctx.fill(); } return; } if (r % 2) disc(ctx, x, y, s, pal.even); else box(ctx, x - s * 0.9, y - s * 0.9, 1.8 * s, 1.8 * s, pal.bg, pal.odd, 1.8);      // r counts from 0, so r = 1 is the second column
+}
+function stepAll(ctx, pal, D) {
+  const { P } = D, g = phone ? { x: 30, y: 28, w: 326, h: 112 } : { x: 48, y: 32, w: 600, h: 168 }, X = m => g.x + (m - LO) / (HI - LO) * g.w, Y = v => g.y + g.h - v / TOP * g.h; small(ctx, pal, phone ? "Light pixels too many or too few, of 100" : "How many light pixels too many or too few, of 100, on average over all positions of the wall", phone ? 10 : 20, g.y - 16, { bold: true, color: pal.ink, max: phone ? 352 : 664 }); axes(ctx, pal, g, X, Y, 1);
+  solid(g.x, g.y, g.x + g.w, g.y + g.h, "chart"); drawCurve(ctx, D.c.l, X, Y, pal.curve[P.kit ? 1 : 0], 2.2); line(ctx, [[X(P.far), g.y - 4], [X(P.far), Y(0)]], pal.accent, 1.6); if (D.v !== null) disc(ctx, X(P.far), Y(Math.min(TOP, D.v)), 4.6, pal.halo, pal.accent, 2.4); const pull_ = px => { const m = LO + clamp((px - g.x) / g.w, 0, 1) * (HI - LO); set("far", FAR.reduce((a, b) => (Math.abs(b - m) < Math.abs(a - m) ? b : a)), true); }; drag(g.x - 8, g.y - 6, g.w + 16, g.h + 26, pull_); handle(ctx, pal, X(P.far), Y(0) + (phone ? 30 : 29));
+  hits.push({ x: X(P.far) - 14, y: Y(0) + 12, w: 28, h: 32, move: pull_ }); const lab = dist(P.far) + (D.v === null ? "" : ": " + short(D.v)), lw = wide(ctx, lab, 11.5, true), left = X(P.far) + lw + 14 > g.x + g.w; const ly = D.v !== null && D.v > 36 ? g.y + 22 : g.y + 8; box(ctx, left ? X(P.far) - lw - 13 : X(P.far) + 6, ly - 9, lw + 8, 18, pal.bg, pal.accent, 1.2, 4); small(ctx, pal, lab, left ? X(P.far) - 9 : X(P.far) + 10, ly + 0.5, { align: left ? "right" : "left", bold: true, color: pal.ink, over: 1 });
+  const n = phone ? 16 : 30, u = (phone ? 352 : 664) / n, x0 = phone ? 10 : 20, y0 = phone ? 210 : 266; small(ctx, pal, phone ? "Columns that 16 pixels meet, at " + paces(P.far) : "The columns that 30 pixels in a row meet, at " + paces(P.far), x0, y0 - (phone ? 17 : 18), { bold: true, color: pal.ink }); const cols = range(n).map(i => cellAt(PW / 2 - n / 2 + i, D.K, D.sx, PW)); solid(x0, y0 - 9, x0 + n * u, y0 + 9, "marks"); cols.forEach((c, i) => { box(ctx, x0 + i * u + 0.5, y0 - 9, u - 1, 18, pal.quiet); sortMark(ctx, pal, P.kit, mod(c, P.kit ? 3 : 4), x0 + (i + 0.5) * u, y0, phone ? 5 : 5.6); });
+  D.eight.forEach((q, i) => { const px = pixelSize(phone ? 4.7 : 4), w = SQ * px, a = phone ? 10 + i % 4 * 92 : X(60 * (i + 1)) - w / 2, b = phone ? 236 + Math.floor(i / 4) * 97 : 300; picture(ctx, pal, q.a, SQ, SQ, a, b, phone ? 4.7 : 4); const bad = isWrong(q.share, D.should); if (60 * (i + 1) === P.far) box(ctx, snap(a) - 2, snap(b) - 2, w + 4, w + 4, null, pal.accent, 2.6); small(ctx, pal, (phone ? i + 1 + ": " : "at " + (i + 1) + ": ") + of100(q.share), a + w / 2, b + w + 11, { align: "center", bold: true, color: bad ? pal.bad : pal.good }); tap(a, b, w, w + 18, () => set("far", 60 * (i + 1))); });
+  const M = [[(c, x, y) => sortMark(c, pal, P.kit, 0, x, y, 5), P.kit ? "column 1" : "odd column"], [(c, x, y) => sortMark(c, pal, P.kit, 1, x, y, 5), P.kit ? "column 2" : "even column"]]; if (P.kit) M.push([(c, x, y) => sortMark(c, pal, 1, 2, x, y, 5), "column 3"]); if (phone) under(ctx, pal, M); else { small(ctx, pal, "One square of the wall at each whole distance: light pixels of 100. It should be " + of100(D.should) + ".", 20, 402); under(ctx, pal, M); }
+}
+// ---- 8. Other orders ----
+const DASH = [null, null, [8, 3], [2, 3]];
+function stepOther(ctx, pal, D) {
+  const { P } = D, B = BIG(), move = m => set("far", FAR.reduce((a, b) => (Math.abs(b - m) < Math.abs(a - m) ? b : a)), true); head(ctx, pal, (phone ? ARR_NAME[P.arr] : ARR_NAME[P.arr] + ", the wall") + " at " + paces(P.far), B.x, B.y - 14); picture(ctx, pal, D.a, PW, PH, B.x, B.y, B.most);
+  const g = phone ? { x: 28, y: 334, w: 138, h: 76 } : { x: 470, y: 42, w: 212, h: 118 }, X = m => g.x + (m - LO) / (HI - LO) * g.w, Y = v => g.y + g.h - v / TOP * g.h; small(ctx, pal, phone ? "Off, of 100, by distance" : "Points off, by distance", phone ? 10 : 444, g.y - (phone ? 14 : 28), { bold: true, color: pal.ink, max: phone ? 160 : 240 }); axes(ctx, pal, g, X, Y, 2); solid(g.x, g.y, g.x + g.w, g.y + g.h, "chart");
+  range(4).filter(k => k !== P.arr).concat(P.arr).forEach(k => drawCurve(ctx, D.c[k].l, X, Y, pal.curve[k], k === P.arr ? 2.6 : 1.3, DASH[k])); line(ctx, [[X(P.far), g.y - 3], [X(P.far), Y(0)]], pal.accent, 1.5); const v = D.v[P.arr]; if (v !== null) disc(ctx, X(P.far), Y(Math.min(TOP, v)), 4, pal.halo, pal.accent, 2.2); drag(g.x - 6, g.y - 6, g.w + 12, g.h + 12, px => move(LO + clamp((px - g.x) / g.w, 0, 1) * (HI - LO)));
+  const lx = phone ? 178 : 444, lw = phone ? 184 : 240, ly = phone ? 340 : 206, lh = phone ? 24 : 27, r = phone ? [118, 180] : [168, 234]; small(ctx, pal, "at " + dist(P.far), lx + r[0], ly - 11, { align: "right" }); small(ctx, pal, "worst", lx + r[1], ly - 11, { align: "right" });
+  ARR_NAME.forEach((t, k) => { const y = ly + (k + 0.5) * lh, on = k === P.arr; if (on) box(ctx, lx - 4, y - lh / 2 + 1, lw + 4, lh - 2, pal.pick, pal.accent, 1.4, 5); line(ctx, [[lx + 2, y], [lx + (phone ? 14 : 22), y]], pal.curve[k], 2.4, DASH[k]); small(ctx, pal, phone && k === 2 ? "Slanted" : t, lx + (phone ? 19 : 30), y, { bold: on, color: pal.ink, max: phone ? 74 : 104 }); say(ctx, short(D.v[k]), lx + r[0], y, { size: 12.5, bold: true, align: "right", color: D.v[k] > LIMIT ? pal.bad : pal.ink }); say(ctx, D.top[k] ? short(D.top[k][0]) : "…", lx + r[1], y, { size: 12.5, bold: true, align: "right", color: D.top[k] && D.top[k][0] > LIMIT ? pal.bad : pal.ink }); tap(lx - 4, y - lh / 2, lw + 4, lh, () => set("arr", k)); });
+  if (phone) return; lines(ctx, pal, "Too many or too few of 100 light pixels, on average. Worst: from 1 to 8 paces.", 444, ly + 4 * lh + 14, 240); stage(ctx, pal, P.far, 404, 8, move);
+}
+// ---- 9. Which greys? ----
+function stepGreys(ctx, pal, D) {
+  const { P } = D, x = phone ? 45 : 62, most = phone ? 3.9 : 5, y0 = phone ? 28 : 30, w = PW * pixelSize(most), px = pixelSize(most); head(ctx, pal, (phone ? "By halves, four walls at " : "By halves: four walls that stand differently, at ") + paces(60 * P.deep), phone ? 10 : 20, y0 - 15, { max: phone ? 352 : 440 });
+  const gap = phone ? 4 : 5, h = 8 * px; D.slopes.forEach((a, i) => { const y = y0 + i * (h + gap); picture(ctx, pal, a, PW, 8, x, y, most); small(ctx, pal, P.deep === 2 ? ["1–4", "5–8", "9–12", "13–16"][i] : String(i + 1), x - 5, y + h / 2, { align: "right", size: phone ? 11.8 : 11.5 }); }); const y1 = y0 + 4 * (h + gap) + (phone ? 21 : 22); head(ctx, pal, "Blue noise", phone ? 10 : 20, y1 - 11); picture(ctx, pal, D.blue, PW, 12, x, y1, most);
+  const gy = y1 + 12 * px + (phone ? 24 : 24), gh = phone ? 440 - 24 - gy : 402 - gy, X = v => snap(x) + v / 16 * w, Y = v => gy + gh - v / TOP * gh; small(ctx, pal, "Off on average, of 100", phone ? 10 : 20, gy - 11, { bold: true, color: pal.ink }); for (const v of [0, 25, 50]) { line(ctx, [[X(0), Y(v)], [X(16), Y(v)]], pal.line, 1); small(ctx, pal, String(v), X(0) - 12, Y(v), { align: "right" }); }
+  solid(X(0), gy, X(16), gy + gh, "chart"); drawBound(ctx, pal, X, Y); line(ctx, D.halves.map((v, k) => [X(k), Y(v)]), pal.curve[0], 2.4); line(ctx, D.other.map((v, k) => [X(k), Y(v)]), pal.curve[1], 2, [6, 3]); for (const [a, b] of [[y0 - 2, y0 + 4 * h + 3 * gap + 2], [y1 - 2, y1 + 12 * px + 2], [gy - 2, gy + gh + 3]]) line(ctx, [[X(P.n), a], [X(P.n), b]], pal.accent, 1.6); handle(ctx, pal, X(P.n), gy + gh + 12); drag(X(0) - 10, y0, w + 20, gy + gh + 24 - y0, a => set("n", Math.round(clamp((a - X(0)) / w * 16, 0, 16)), true));
+  if (P.n > 2) small(ctx, pal, "dark", X(0), gy + gh + 13); if (P.n < 14) small(ctx, pal, "light", X(16), gy + gh + 13, { align: "right" }); if (phone) return;
+  const tx = 496; head(ctx, pal, "Grey " + P.n + ", " + of100(D.should) + " of 100", tx, y0 - 15); let y = y0 + 4; D.shares.forEach((v, i) => { box(ctx, tx, y - 7, 14, 14, grey(pal, v), pal.faint, 1); small(ctx, pal, "wall " + (i + 1) + ":", tx + 22, y); small(ctx, pal, of100(v) + " of 100", tx + 150, y, { align: "right", bold: true, color: isWrong(v, D.should) ? pal.bad : pal.good }); y += 21; }); y += 4;
+  y = lines(ctx, pal, "Light pixels in a square of this grey, on each of the four walls.", tx, y, 188) + 12; y = keyRow(ctx, pal, [[(c, a, b) => line(c, [[a - 9, b], [a + 7, b]], pal.curve[0], 2.4), "by halves", 26]], tx, y, 188) + 19; y = keyRow(ctx, pal, [[(c, a, b) => line(c, [[a - 9, b], [a + 7, b]], pal.curve[1], 2, [6, 3]), "blue noise", 26]], tx, y, 188) + 19; y = keyRow(ctx, pal, [[(c, a, b) => line(c, [[a - 9, b], [a + 7, b]], pal.faint, 1.6, [2, 3]), "farthest off possible", 26]], tx, y, 188) + 19;
+  y = lines(ctx, pal, "The chart stands under the walls, grey under grey. Each grey is measured on a wall of its own.", tx, y + 4, 188) + 8; lines(ctx, pal, "Off on average: by halves " + short(D.halves[P.n]) + ", blue noise " + short(D.other[P.n]) + ".", tx, y, 188, { bold: true, color: pal.ink });
+}
+const drawBound = (ctx, pal, X, Y) => line(ctx, range(33).map(i => { const s = i / 32; return [X(16 * s), Y(200 * s * (1 - s))]; }), pal.faint, 1.6, [2, 3]);
+// ---- 10. Ten ways ----
+function stepWays(ctx, pal, D) {
+  const { P } = D, x = phone ? 10 : 20, w = phone ? 352 : 440, y0 = phone ? 36 : 42, rh = phone ? 22 : 34, right = phone ? [178, 226, 280] : [228, 290, 358], holds = phone ? 330 : 420; const H = phone ? [["off at", "1"], ["off at", "2"], ["at", "worst"], ["dots", "stay"]] : [["off at", "1 pace"], ["off at", "2 paces"], ["at worst,", "1 to 8"], ["dots keep to", "the wall"]]; H.forEach((l, i) => l.forEach((t, j) => small(ctx, pal, t, i < 3 ? right[i] : holds, 9 + j * 14, { align: i < 3 ? "right" : "center", size: 11 })));
+  WAY.forEach((t, k) => { const y = y0 + (k + 0.5) * rh, on = k === P.way, l = D.c[k].l; if (on) box(ctx, x - 6, y - rh / 2 + 1, w + 8, rh - 2, pal.pick, pal.accent, 1.4, 5); else if (k) line(ctx, [[x, y - rh / 2], [x + w, y - rh / 2]], pal.line, 1); small(ctx, pal, k + 1 + ". " + (phone ? WAY_PHONE[k] : t), x, y, { color: pal.ink, bold: on, size: 12, max: phone ? 124 : 172 }); const V = [at(l, 60), k === W_.ODD ? -1 : at(l, 120), D.top[k] ? D.top[k][0] : null]; V.forEach((v, i) => say(ctx, v === -1 ? "–" : short(v), right[i], y, { size: 12.5, bold: true, align: "right", color: v === null || v < 0 ? pal.muted : v > LIMIT ? pal.bad : v < 1 ? pal.good : pal.ink })); (HOLDS[k] ? tick : cross)(ctx, pal, holds, y, phone ? 6 : 7); tap(x - 6, y - rh / 2, w + 8, rh, () => set("way", k)); });
+  const n = 40, most = phone ? 4 : 5, px = pixelSize(most), wx = phone ? 10 : 684 - n * px, wy = phone ? 280 : 42, a = wayWall(P, P.way, P.far, n, n, PW, PH); small(ctx, pal, (phone ? "" : "The wall ") + (phone ? "At " : "at ") + paces(P.far), wx, wy - (phone ? 12 : 13), { bold: true, color: pal.ink }); picture(ctx, pal, a, n, n, wx, wy, most); if (!D.ok) { const c = "not here", q = wide(ctx, c, 13, true) + 16; box(ctx, wx + n * px / 2 - q / 2, wy + n * px / 2 - 13, q, 26, pal.bg, pal.bad, 1.8, 5); say(ctx, c, wx + n * px / 2, wy + n * px / 2 + 0.5, { size: 13, bold: true, color: pal.bad, align: "center", over: 1 }); }
+  const tx = phone ? 184 : wx, tw = phone ? 178 : 202; let y = phone ? wy + 6 : wy + n * px + 18; const v = D.v; y = lines(ctx, pal, !D.ok ? "The badger may not stop here." : v === null ? "Still counting." : "Off by " + (v < 0.05 ? "nothing" : pts(v)) + " on average, the worst is " + (D.top[P.way] ? short(D.top[P.way][0]) + (D.top[P.way][0] >= 0.5 ? " at " + paces(D.top[P.way][1]) : "") : "…") + ".", tx, y, tw, { bold: true, color: v > LIMIT ? pal.bad : pal.ink }) + 5; y = lines(ctx, pal, TWO_ONLY[P.way] ? "Two colours only." : (k => k + (k === 1 ? " shade" : " shades") + ", not our two colours.")(new Set(a).size), tx, y, tw, { color: TWO_ONLY[P.way] ? pal.muted : pal.bad }) + 5; lines(ctx, pal, WAY_SHORT[P.way](D), tx, y, tw);
+}
+const DRAWN = [stepTable, stepPaper, stepAway, stepCells, stepTwo, stepNear, stepAll, stepOther, stepGreys, stepWays];
+const roomFor = canvas => { const b = canvas.parentElement.clientWidth, [W, H] = state.narrow ? PHONE : WIDE; return state.embed ? (state.narrow ? b : Math.min(b, 450 * W / H)) : b - 2; };      // how wide the picture will stand on the page
+function draw(canvas, P) {      // the whole picture. Returns what it shows, and how long that took
+  const t0 = performance.now(); phone = P.narrow; const [W, H] = phone ? PHONE : WIDE; sharp = Math.max(0.6, Math.min(3, roomFor(canvas) * (window.devicePixelRatio || 1) / W)); const cw = Math.round(W * sharp), ch = Math.round(H * sharp); if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+  const ctx = canvas.getContext("2d"), pal = palette(); ctx.setTransform(sharp, 0, 0, sharp, 0, 0); box(ctx, 0, 0, W + 1, H + 1, pal.bg); hits = []; clock.missing = 0; const D = measure(P); DRAWN[P.step](ctx, pal, D); return { D, ms: performance.now() - t0 };
+}
+// ---------------------------------------------------------------------------
+// Beside the picture: the legend, what is counted, and the inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id), view = $("view");
+function el(tag_, text, cls) { const e = document.createElement(tag_); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function aside(paint) { const keep_ = [labels, figures, phone, hits, sharp]; labels = figures = null; phone = false; hits = []; paint(); [labels, figures, phone, hits, sharp] = keep_; }      // drawing outside the picture leaves no trace in it
+function renderSide(D) {
+  const box_ = $("side"), { s, P } = D, pal = palette(), p = x => box_.append(el("p", x)), h = x => box_.append(el("h3", x)); box_.textContent = ""; h("Legend");
+  aside(() => {
+    const lg = el("ul", null, "legend"), item = (m, text) => { const li = el("li"), c = el("canvas"); c.width = 72; c.height = 52; c.style.width = "36px"; c.style.height = "26px"; c.style.flex = "none"; const ctx = c.getContext("2d"); ctx.scale(2, 2); m(ctx, 18, 13); li.append(c, el("span", text)); lg.append(li); };
+    item((c, x, y) => box(c, x - 8, y - 8, 16, 16, pal.on, pal.faint, 1), "a light pixel"); item((c, x, y) => box(c, x - 8, y - 8, 16, 16, pal.off, pal.faint, 1), "a dark pixel"); if (s <= S_.CELLS || s === S_.TWO) item((c, x, y) => cell(c, pal, x - 11, y - 11, 22, 22, 7, P.n), "a cell with its number, in the colour that it gives"); if (s === S_.CELLS) item((c, x, y) => cell(c, pal, x - 11, y - 11, 22, 22, 7, P.n, { pale: true }), "a cell that no pixel asks");
+    if (s === S_.PAPER) item((c, x, y) => plate(c, pal, "31", x, y), "light pixels of 100 in this square"); if (s === S_.AWAY) item((c, x, y) => plate(c, pal, "52", x, y, true), "a square that’s off by more than " + LIMIT); if (s === S_.NEAR || s === S_.ALL) { item((c, x, y) => sortMark(c, pal, P.kit && s === S_.ALL, 0, x, y, 7), P.kit && s === S_.ALL ? "the pixel meets column 1, 4, 7 …" : "the pixel meets an odd column, 1 or 3 of the table"); item((c, x, y) => sortMark(c, pal, P.kit && s === S_.ALL, 1, x, y, 7), P.kit && s === S_.ALL ? "column 2, 5, 8 …" : "an even column, 2 or 4"); if (P.kit && s === S_.ALL) item((c, x, y) => sortMark(c, pal, 1, 2, x, y, 7), "column 3, 6, 9 …"); }
+    if (s === S_.OTHER) ARR_NAME.forEach((t, k) => item((c, x, y) => line(c, [[x - 14, y], [x + 14, y]], pal.curve[k], 2.6, DASH[k]), t.toLowerCase())); if (s === S_.GREYS) item((c, x, y) => line(c, [[x - 14, y], [x + 14, y]], pal.faint, 1.8, [2, 3]), "the farthest off that’s possible on average"); if (s === S_.WAYS) { item((c, x, y) => tick(c, pal, x, y, 8), "the dots keep their place on the wall"); item((c, x, y) => cross(c, pal, x, y, 8), "the wall slides behind them"); } if (s !== S_.PAPER && s !== S_.CELLS && s !== S_.WAYS) item((c, x, y) => handle(c, pal, x, y), "pull it"); box_.append(lg);
+  });
+  h("Distance"); p("At 1 pace one cell of the wallpaper lies under one pixel, at 2 paces 2 by 2, and so on. A pixel takes the colour of the cell under its middle. The name decides which cell lies in the middle of the picture.");
+  if (s !== S_.TABLE) { h("What we count"); p("The picture has 80 by 64 pixels, cut into squares of 16 by 16. A square should have as many light pixels of 100 as the wallpaper has light cells, here " + of100(D.should) + ". How far off it is we call its points" + (s <= S_.NEAR ? ", and by more than " + LIMIT + " points it’s wrong." : ".")); }
+  if (s === S_.CELLS) p("The four columns and rows of the table come up again and again. Above you see the pixels right of the middle of the picture, in one row, and the cells under them."); if (s === S_.NEAR) p("The eye sees 60 degrees from left to right, and the wall turns about its upright middle line, which stays at the same distance."); if (s === S_.ALL) p("The curve holds for every position of the wall, all counted: 451 distances from half a pace to 8 paces, a sixtieth apart. The table by thirds has the numbers 1 to 9, and there a grey of 5 lights up three cells of nine.");
+  if (s === S_.OTHER) p("By halves: all positions of the wall. The other three: " + TRIES + " positions drawn from the name, for each of 451 distances. Blue noise and the numbers by lot are tables of 64 by 64 cells, made anew for each name."); if (s === S_.GREYS) p("The slope has every shade between the two colours. The red curve holds for all positions, the blue one for " + TRIES + " of them."); if (s === S_.WAYS) p("Ways 1, 2, 9 and 10 are counted for all positions, ways 3 to 5 for " + TRIES + ". Ways 6 and 7 are tried at " + FEW + " positions, in tenths and thirds of a pace. “At worst” looks at 1 to 8 paces.");
+  if (!P.inside) return; h("The inside"); const list = l => { const e = el("div", null, "long num"); e.tabIndex = 0; e.setAttribute("role", "region"); e.setAttribute("aria-label", "List"); l.forEach(t => e.append(el("p", t))); box_.append(e); }, rows = (T, n) => range(n).map(v => range(n).map(u => numberOf(T, u, v)).join(" ")), numbers = l => l.map((v, i) => [LO + i, v]).filter(([m, v]) => v && m % 6 === 0).map(([m, v]) => dist(m) + ": off by " + v[0].toFixed(1) + ", " + Math.round(v[1]) + "% of the squares wrong");
+  if (s === S_.TABLE) { p("The table, row by row:"); list(rows(HALVES, 4)); return; } if (s === S_.PAPER || s === S_.AWAY) { p("Light pixels of 100 in each square, row by row:"); list(range(4).map(j => D.squares.slice(5 * j, 5 * j + 5).map(v => (100 * v).toFixed(1)).join("  "))); return; }
+  if (s === S_.CELLS) { p("How often each number is asked:"); list(range(16).map(i => "Number " + (i + 1) + ": " + D.met[i + 1])); return; } if (s === S_.TWO) { p("The four walls, and their numbers:"); list(D.four.map((q, i) => BLOCK[i] + ": " + (100 * q.share).toFixed(1) + " light pixels of 100")); return; }
+  if (s === S_.NEAR) { p("Table column that each of the 80 pixels meets, 1 to 4:"); list([D.columns.map(c => mod(c, 4) + 1).join(" ")]); return; } if (s === S_.ALL) { list(numbers(D.c.l)); return; } if (s === S_.OTHER) { p("The first 16 rows and columns of this table:"); list(rows(tableOf(P.arr, P.seed), 16)); list(numbers(D.c[P.arr].l)); return; }
+  if (s === S_.GREYS) { list(range(17).map(k => "Grey " + k + ": by halves " + D.halves[k].toFixed(1) + ", blue noise " + D.other[k].toFixed(1) + ", at most " + (200 * k / 16 * (1 - k / 16)).toFixed(1))); return; } list(numbers(D.c[P.way].l));
+}
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const LAY = { order: [], placed: -1 };
+const holder = id => $(id).closest("label, .ctl");
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag_, cls, html) => { const e = document.createElement(tag_); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage_ = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => {
+    b.textContent = "";
+    b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm"));
+    b.lastChild.textContent = " " + STEPS[i][0];
+    b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0];
+  });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement;
+  const nav = mk_("div", "cnav"), key_ = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more_ = mk_("div", "cmore");
+  key_.id = "ckey"; cap_.id = "ccap"; more_.id = "more";
+  cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true");
+  explain.removeAttribute("aria-live");
+  nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next"));
+  oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn";
+  moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), first = credit.querySelector("a:not(#openFull)"), open = $("openFull"); credit.textContent = "";
+  credit.append(el("span", "After ", "aft"), first, " · ", open);
+  foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div");
+  left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls);
+  right.append($("side"));
+  more_.append(left, right);
+  stage_.after(nav, cap_, key_, foot, more_);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key_; LAY.nav = nav;
+  moreBtn.addEventListener("click", () => { state.more = !state.more; update(); });
+  window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav;
+  // Measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth.
+  const over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;
+  nav.classList.remove("tight", "tighter");
+  if (over()) nav.classList.add("tight");
+  if (over()) nav.classList.add("tighter");
+}
+function syncCaption(D) {
+  if (!state.embed) return;
+  const cap_ = $("ccap"), t = titleOf(D);
+  cap_.textContent = "";
+  cap_.append(el("strong", (state.step + 1) + ". " + t + (/[?.!]$/.test(t) ? "" : ".")), " " + captionOf(D));
+}
+function syncLayout() {
+  if (!state.embed) return;
+  view.parentElement.style.background = palette().bg;
+  $("more").hidden = !state.more;
+  const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more));
+  b.title = state.more ? "" : "The full explanation, the legend, the name and every setting";
+  fitNav();
+  if (LAY.placed === state.step) return;      // only move controls when the step changes, never while one is being dragged
+  LAY.placed = state.step;
+  const keys = KEYS[state.step].map(holder);
+  for (const node of keys) LAY.key.append(node);
+  for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+function writeHash() {
+  history.replaceState(null, "", "#" + stateParams(false));
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);   // same state, without embed, steps and more
+}
+function goTo(i) { const to = clamp(i, state.lo, state.hi); if (to === state.step) return; state.step = to; update(); }
+const GROUPS = { kit: 2, arr: 4, deep: 5 };      // rows of buttons, one of which is pressed
+function buildControls() {
+  STEPS.forEach(([short_], i) => { const b = el("button", (i + 1) + ". " + short_); b.type = "button"; b.dataset.step = i; b.addEventListener("click", () => goTo(i)); $("steps").appendChild(b); });
+  WAY.forEach((t, i) => { const o = el("option", i + 1 + ". " + t); o.value = i; $("way").append(o); });
+  for (const k of Object.keys(GROUPS)) { const b = document.querySelector("[data-" + k + "]"); b.id = k + b.getAttribute("data-" + k); }
+}
+// ---- Fine patterns can flash. So while something is pulled or a key is held down, the picture changes at most four times a second, and once a second if the visitor has asked for less motion ----
+const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+let lastPicture = -Infinity, soonTimer = 0;
+function soon() { clearTimeout(soonTimer); const wait = (calm.matches ? 1000 : 250) - (performance.now() - lastPicture); if (wait <= 0) update(pulling()); else soonTimer = setTimeout(() => update(pulling()), wait); }
+function set(k, v) { if (state[k] === v) return; state[k] = v; soon(); }
+let galleryTimer = 0, renderCount = 0, galleryFor = "", waitTimer = 0, shown = null;
+const SOME = [60, 78, 80, 108, 117, 120, 160, 240];
+function drawGallery() {               // other distances: by halves on the left, blue noise on the right
+  const box_ = $("gallery"), id = [themeName(), state.seed, state.n].join("|"); if (id === galleryFor) return; galleryFor = id; box_.textContent = "";
+  SOME.forEach((m, i) => { const b = el("button"), cv = el("canvas"); b.type = "button"; cv.width = 236; cv.height = 84; const t = el("span", paces(m)); b.append(cv, t); box_.appendChild(b); b.addEventListener("click", () => { state.far = m; state.step = clamp(S_.OTHER, state.lo, state.hi); update(); window.scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" }); });
+    setTimeout(() => { if (galleryFor !== id) return; const pal = palette(), [sx, sy] = startOf(state.seed), w = cv.clientWidth || 236; aside(() => { sharp = Math.min(3, window.devicePixelRatio || 1); cv.width = Math.round(w * sharp); cv.height = Math.round(84 * sharp); const c = cv.getContext("2d"); c.setTransform(sharp, 0, 0, sharp, 0, 0); box(c, 0, 0, w + 1, 85, pal.bg); const two = [ARR.HALVES, ARR.BLUE].map(k => wall(tableOf(k, state.seed), state.n, 50 * m, sx, sy, { w: 27, h: 20, W: PW, H: PH })); two.forEach((a, j) => picture(c, pal, a, 27, 20, w / 2 + (j ? 3 : -3 - 27 * pixelSize(4)), 2, 4)); t.textContent = "At " + paces(m) + ": " + two.map(a => of100(shareOf(a))).join(" and ") + " of 100 light"; }); }, 40 * i);
+  });
+}
+// ---- Long counts go on in slices, and the picture fills up meanwhile ----
+const SLICE = 28;
+function measured(P, budget) { clock.fresh = true; clock.until = performance.now() + budget; const r = draw(view, P); clock.until = Infinity; r.missing = clock.missing; return r; }
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520;
+const headOf = D => "Step " + (D.s + 1) + " of " + N_STEPS + ": " + titleOf(D);
+function update(quiet, slice) {
+  clearTimeout(waitTimer); if (!slice) { clearTimeout(soonTimer); lastPicture = performance.now(); }
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow();
+  document.body.classList.toggle("narrow", state.narrow);
+  const s = state.step;
+  for (const k of Object.keys(SHOWN)) holder(k).hidden = !SHOWN[k].includes(s);
+  for (const k of TICKBOX) $(k).checked = state[k];
+  $("way").value = state.way;
+  for (const k of Object.keys(GROUPS)) document.querySelectorAll("[data-" + k + "]").forEach(b => b.setAttribute("aria-pressed", String(+b.getAttribute("data-" + k) === state[k])));
+  [...$("steps").children].forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(i === s));
+    b.hidden = i < state.lo || i > state.hi;
+  });
+  $("prev").disabled = s <= state.lo;
+  $("next").disabled = s >= state.hi;
+  if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  syncLayout();
+  if (quiet !== true) writeHash();      // while something is pulled or a count goes on, the address waits
+  const { D, ms, missing } = measured(state, SLICE), title_ = titleOf(D); shown = D;
+  const put_ = (id, lo, hi, v, t) => { const e = $(id); e.min = lo; e.max = hi; e.step = 1; e.value = v; $(id + "Out").textContent = t ?? v; e.setAttribute("aria-valuetext", t ?? v); };
+  put_("n", ...NUMBERS.n, state.n); put_("cell", ...NUMBERS.cell, state.cell); put_("d", ...NUMBERS.d, state.d, (state.d / 10).toFixed(1)); put_("c", ...NUMBERS.c, state.c, (state.c / 10).toFixed(1)); put_("near", ...NUMBERS.near, state.near, (state.near / 20).toFixed(2)); put_("turn", 0, 4, state.turn / 2, state.turn + "°"); put_("far", 0, FAR.length - 1, FAR.indexOf(state.far), dist(state.far));
+  for (const [id, t] of [["stepTitle", headOf(D)], ["stepText", textOf(D)]]) if ($(id).textContent !== t) $(id).textContent = t; renderSide(D); syncCaption(D);
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+  $("budgetLine").textContent = "“" + (state.seed.length > 18 ? state.seed.slice(0, 17) + "…" : state.seed) + "”, grey " + state.n + " of 16";
+  view.setAttribute("aria-label", SEEN_AS[s] + ". Step " + (s + 1) + ": " + title_ + (/[?.!]$/.test(title_) ? " " : ". ") + captionOf(D));
+  renderCount++; if (window.pggDemo || !missing) window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: renderCount, ms, missing };      // the test hook waits for the first full picture
+  clearTimeout(galleryTimer); if (missing) { waitTimer = setTimeout(() => update(true, true), 0); return; } if (!state.embed && !pull) galleryTimer = setTimeout(drawGallery, 250);
+}
+// ---- By hand: pull and tap, or the keys ----
+const placeOf = e => { const r = view.getBoundingClientRect(), w = state.narrow ? PHONE : WIDE; return [(e.clientX - r.left) * w[0] / r.width, (e.clientY - r.top) * w[1] / r.height]; };
+const hitAt = (x, y) => { for (let i = hits.length - 1; i >= 0; i--) { const h = hits[i]; if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) return h; } return undefined; };
+let pull = null, swallow = false;      // what is being pulled; and whether the click that follows must be ignored
+const pulling = () => pull !== null;
+const DISTANCE = { [S_.AWAY]: "d", [S_.CELLS]: "c", [S_.NEAR]: "near", [S_.ALL]: "far", [S_.OTHER]: "far", [S_.GREYS]: "deep", [S_.WAYS]: "far" };
+function byKey(e) {      // A, D: the distance (the grey in steps 1, 2 and 5). W, S: the grey, or the choice in steps 1, 6, 7, 8 and 10. True if the key was for the picture
+  const key = e.key.toLowerCase(), s = state.step; if (pull || !["w", "a", "s", "d"].includes(key)) return false; const move = (k, d) => (k === "far" ? set(k, FAR[clamp(FAR.indexOf(state.far) + d, 0, FAR.length - 1)]) : k in NUMBERS ? set(k, clamp(state[k] + d * (k === "turn" ? 2 : 1), ...NUMBERS[k])) : set(k, clamp(state[k] + d, 0, FROM_ONE[k] - 1)));
+  if (key === "a" || key === "d") move(DISTANCE[s] || "n", key === "d" ? 1 : -1); else { const k = { [S_.TABLE]: "cell", [S_.TWO]: "start", [S_.NEAR]: "turn", [S_.ALL]: "kit", [S_.OTHER]: "arr", [S_.WAYS]: "way" }[s] || "n", list = ["start", "kit", "arr", "way"].includes(k); move(k, (key === "w") === list ? -1 : 1); } return true;
+}
+function bind() {
+  const go = d => goTo(state.step + d), on = (id, what) => $(id).addEventListener("click", what);
+  on("prev", () => go(-1)); on("next", () => go(1));
+  on("reroll", () => {
+    // A new name. Only this choice isn't seeded.
+    const a = ["Badger", "Beaver", "Crane", "Finch", "Fox", "Hare", "Hedgehog", "Heron", "Lark", "Marten", "Otter", "Owl", "Plover", "Robin", "Squirrel", "Wren"], b = ["Barn", "Court", "Hall", "House", "Loft", "Pavilion", "Playhouse", "Stage", "Yard"], r = crypto.getRandomValues(new Uint32Array(3));
+    set("seed", a[r[0] % a.length] + " " + b[r[1] % b.length] + " " + (1 + r[2] % 99));
+  });
+  $("seed").addEventListener("change", e => { set("seed", e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  for (const k of ["n", "cell", "d", "c", "near"]) $(k).addEventListener("input", e => set(k, clamp(parseInt(e.target.value, 10) || 0, ...NUMBERS[k])));
+  $("turn").addEventListener("input", e => set("turn", 2 * clamp(parseInt(e.target.value, 10) || 0, 0, 4))); $("far").addEventListener("input", e => set("far", FAR[clamp(parseInt(e.target.value, 10) || 0, 0, FAR.length - 1)]));
+  for (const k of TICKBOX) $(k).addEventListener("change", e => { state[k] = e.target.checked; update(); });
+  $("way").addEventListener("change", e => set("way", clamp(parseInt(e.target.value, 10) || 0, 0, 9)));
+  for (const k of Object.keys(GROUPS)) document.querySelectorAll("[data-" + k + "]").forEach(b => b.addEventListener("click", () => set(k, +b.getAttribute("data-" + k))));
+  view.addEventListener("touchstart", e => { if (e.touches.length !== 1) return; const h = hitAt(...placeOf(e.touches[0])); if (h && h.move) e.preventDefault(); }, { passive: false });      // a finger on something that can be pulled doesn’t scroll the page
+  view.addEventListener("pointerdown", e => { swallow = false; if (e.button) return; const [x, y] = placeOf(e), h = hitAt(x, y); if (!h || !h.move) return; pull = { h }; h.move(x, y, true); try { view.setPointerCapture(e.pointerId); } catch { /* a pointer made by a test */ } });
+  view.addEventListener("pointermove", e => { const [x, y] = placeOf(e); if (!pull) { if (e.pointerType === "mouse") { const h = hitAt(x, y); view.style.cursor = h && !h.move ? "pointer" : h ? "grab" : ""; } return; } pull.h.move(x, y); });
+  const letGo = () => { if (!pull) return; pull = null; swallow = true; writeHash(); soon(); }; view.addEventListener("pointerup", letGo); view.addEventListener("pointercancel", letGo);
+  view.addEventListener("click", e => { if (swallow) { swallow = false; return; } const [x, y] = placeOf(e), h = hitAt(x, y); if (h && !h.move) h.go(x, y); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; }
+    catch { $("copy").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest && e.target.closest("input, textarea, select") || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === "ArrowRight") go(1);
+    if (e.key === "ArrowLeft") go(-1);
+    if (byKey(e)) e.preventDefault();
+  });
+  window.addEventListener("hashchange", () => { const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  let roomWas = 0; window.addEventListener("resize", () => { const r = roomFor(view); if (isNarrow() !== state.narrow || Math.abs(r - roomWas) > 0.5) { roomWas = r; update(true, true); } });      // the pixels of the picture must fit the pixels of the screen again
+  darkQuery.addEventListener("change", () => update());
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    let last_ = 0;
+    new ResizeObserver(() => {
+      if (!state.embed) return;
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height !== last_) { last_ = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); }
+    }).observe(document.body);
+  }
+}
+buildControls();
+readHash();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

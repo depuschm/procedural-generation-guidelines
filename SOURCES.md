@@ -49,7 +49,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3863 sources.
+3864 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -2473,6 +2473,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Intercept Games, Kerbal Space Program 2: Episode 4, Celestial Architecting (October 2021, video)](https://www.youtube.com/watch?v=wnQP5dhxlKU) | [examples/kerbal-space-program](examples/kerbal-space-program/README.md) | 2026-12-23 |
 | 6 | [Interceptor Update](https://www.nomanssky.com/interceptor-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-12-05 |
 | 6 | [Interesting play, couple questions (Steam forum of Galactic Arms Race, June 2014)](https://steamcommunity.com/app/249610/discussions/0/522729358566938959/) | [examples/galactic-arms-race](examples/galactic-arms-race/README.md) | 2026-12-27 |
+| 6 | [Interleaved Gradient Noise: A Different Kind of Low Discrepancy Sequence (Alan Wolfe, 2022)](https://blog.demofox.org/2022/01/01/interleaved-gradient-noise-a-different-kind-of-low-discrepancy-sequence/) | [examples/return-of-the-obra-dinn](examples/return-of-the-obra-dinn/README.md), [specific/textures](specific/textures/README.md) | 2026-12-27 |
 | 6 | [Interview de Yoan Fanise, directeur de Digixart (jeu.video, 2022, in French)](https://jeu.video/article/interview-de-yoan-fanise-directeur-de-digixart-jeu-road-96) | [examples/reigns](examples/reigns/README.md), [examples/road-96](examples/road-96/README.md), [specific/quests](specific/quests/README.md) | 2026-12-24 |
 | 6 | [Interview with Bobby Tahouri, Rise of the Tomb Raider composer (The Music of Tomb Raider, 2015)](https://www.musicoftombraider.com/2015/11/interview-with-bobby-tahouri-rottr-composer.html) | [examples/rise-of-the-tomb-raider](examples/rise-of-the-tomb-raider/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-22 |
 | 6 | [Into the Breach Wiki, Missions](https://intothebreach.fandom.com/wiki/Missions) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-02 |

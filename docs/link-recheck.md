@@ -12336,6 +12336,7 @@ These sites answer scripted requests with a bot check, so CI's link checks skip 
 | https://github.com/Outerra/anteworld/blob/c934988b38fafd9744b7a1ea7c4f89e4b6a81558/readme.md | github.com refuses plain requests here (403), page not opened; the same file at raw.githubusercontent.com on 2026-12-27: HTTP 200, and equal to the clone; "The API is provided for non-commercial and non-military use only" | licence | examples/outerra/README.md |
 | https://outerra.blogspot.com/2011/06/podcast-about-outerra.html | curl on 2026-12-27: HTTP 200, no redirect; "we recorded a hour long interview" | the podcast | examples/outerra/README.md |
 | https://store.steampowered.com/app/257420/Serious_Sam_4/ | curl on 2026-12-27: HTTP 200, no redirect; release date "Sep 24, 2020" | year of Serious Sam 4 in the family | examples/outerra/README.md |
+| https://blog.demofox.org/2022/01/01/interleaved-gradient-noise-a-different-kind-of-low-discrepancy-sequence/ | curl on 2026-12-27: HTTP 200, no redirect; "In 2014, Jorge Jimenez from Activision presented a type of noise optimized for use with Temporal Anti Aliasing" | a slanted rule for thresholds that needs no table | specific/textures/README.md |
 
 ## Only partly checked
 
