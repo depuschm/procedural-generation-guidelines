@@ -122,8 +122,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - The steep street that only one likes: three riders on the same hills, and a dial for the steepness (Tiny Wings, `PLAT-12`)
 - Ruler or test rider?: ten drafts of a hill for tomorrow, measured, or tried by a rider like you and by another (Tiny Wings, `PLAT-13`)
 - New curtains, same room: stripes drawn from the date, two neighbours that look alike, and a day that has already begun (Tiny Wings, `SEED-50`)
-- Doors as tickets: a floor that grows door by door, a tally beside each room, and what taking a door away does (Dungeons of Dredmor, `DUNG-29`)
-- The fair dungeon that stopped growing: the same rooms by lot and by turns, and a dial for the number of doors (Dungeons of Dredmor, `DUNG-45`)
 - Six floors, one pool: known rooms turn grey on the way down, with a limit on each floor and with a memory (Dungeons of Dredmor, `DUNG-11`)
 - A name that furnishes the room: words in a random name that bring a statue or a carpet, and how soon somebody knows them all (Dungeons of Dredmor, `SEED-46`)
 - The eraser that did nothing: painting wishes on a hidden layer against painting what one sees (Mapgen4)

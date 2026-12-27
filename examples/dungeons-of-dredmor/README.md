@@ -124,6 +124,14 @@ An even share would be 0.5 times on a floor.
 - **Short floors hit rare rooms hardest.** With half the area a floor has 18 rooms in place of 31. The large room with one door is then missing in 60% of all games of ten floors, and no longer in 35%. The small one with four doors is still in every one ([our model](#how-our-numbers-were-made)).
 - **Trying harder makes it more uneven.** With one try for each door small rooms (the smallest third) come 1.2 times as often as large ones, with 20 tries 2.4 times and with 200 tries 2.9 times. A crowded floor has only small gaps left, and patience fills them with small rooms ([our model](#how-our-numbers-were-made)). The rule on [counting what was placed](../../specific/dungeons/README.md#DUNG-29) has more on size.
 
+The next demo lets you take doors away from a room, or make it larger, and shows how often it then comes. It has a tree house in place of a dungeon, and a smaller library.
+
+<div class="demo" data-demo="the-tree-house-that-stopped-growing" data-step="3" data-steps="2-4" markdown>
+
+[Interactive demo: The tree house that stopped growing, steps 2 to 4](../../demos/the-tree-house-that-stopped-growing.html#step=3&steps=2-4)
+
+</div>
+
 ### Evening it out has a price
 
 Now all 60 rooms are the mixture: four of each of the 15 ways to have doors on one to four sides, with sizes from 7 to 19 tiles. We change how the program chooses. *Smallest* and *largest third* sort the rooms by area.
@@ -141,7 +149,7 @@ Now all 60 rooms are the mixture: four of each of the 15 ways to have doors on o
 
 The last three ways look through the whole library at every door. That helps them: with 200 tries in place of 20 the lot makes 37 rooms ([our model](#how-our-numbers-were-made)).
 
-**We didn't expect the second column.** The fairer the draw, the smaller the dungeon. An exactly even one has half as many rooms, and every fifth floor stops before the tenth room.
+**We didn't expect the second column.** The fairer the draw, the smaller the dungeon. An exactly even one has half as many rooms, and every fifth floor stops before the tenth room. That holds for a floor of this size. On a small one the gap nearly closes, and on a large one it grows. Drawn by lot, a floor of 49 × 49 tiles gets 9 rooms and one of 200 × 200 gets 90. With a chance of 1/*n* they get 8 and 25 ([our model](#how-our-numbers-were-made)). A fair floor doesn't stop at the edge, but at its own rooms.
 
 The reason is again in the doors. Each room uses one door to come in and offers the others to the next ones. In this library a room has 2.13 doors on average. Drawn by lot, the rooms that get placed have 2.5, because those with many doors are taken more often. The hidden weight had kept the dungeon growing. Without it there is hardly more than one new door for each room, and a few doors that end at a wall stop everything ([our model](#how-our-numbers-were-made)).
 
@@ -159,7 +167,15 @@ One line of a program decides which of the two happens. If rooms may be turned, 
 | 0, 16, 28, 16 | 3.00 | 59 | 49 (0%) | 49 (0%) | [our model](#how-our-numbers-were-made) |
 | 30, 0, 0, 30 | 2.50 | 58 | 25 (17%) | 36 (0%) | [our model](#how-our-numbers-were-made) |
 
-A fair draw needs about two and a half doors for each room to reach the 31 rooms of the unfair one. The average isn't everything. With half dead ends and half crossings it is 2.5 as well, and a fair draw makes 25 rooms from it, while the lot makes 58, mostly crossings. So whoever counts rooms in a library should count their doors, too.
+A fair draw needs about two and a half doors for each room to reach the 31 rooms of the unfair one. That is no number of its own: it's about as many as the rooms have that the lot puts down. The average isn't everything. With half dead ends and half crossings it is 2.5 as well, and a fair draw makes 25 rooms from it, while the lot makes 58, mostly crossings. So whoever counts rooms in a library should count their doors, too.
+
+**Or look before you build.** There is a cure without new doors. Before each room the program tries all rooms with the lowest count at all open doors. It takes the place after which the fewest doors are blocked, which means that no room of the library would fit there any more. With the first library of the table that gives 27 to 28 rooms in place of 19, still with nearly even shares. If a room may be one above the lowest count, it's about 31 ([demo](../../demos/the-tree-house-that-stopped-growing.html), and repeated in [our model](#how-our-numbers-were-made)). The price is work, because some hundred places are compared for each floor.
+
+<div class="demo" data-demo="the-tree-house-that-stopped-growing" data-step="9" data-steps="5-9" markdown>
+
+[Interactive demo: The tree house that stopped growing, steps 5 to 9](../../demos/the-tree-house-that-stopped-growing.html#step=9&steps=5-9)
+
+</div>
 
 ### Six floors from one pool
 
@@ -219,7 +235,7 @@ In what we could read, nobody tells how the program looks for a place for a room
 | --- | --- | --- |
 | Rooms by hand cure sameness inside a room, not between floors. Plan how many rooms each floor can draw from | [`DUNG-9`](../../specific/dungeons/README.md#DUNG-9), [`TAX-79`](../../general/taxonomy.md#TAX-79) | [Baumgart, 2010](https://archive-gaslamp.dredmor.com/2010/07/08/dungeon-creation-and-beautification/), [forum, February 2012](https://archive-community.dredmor.com/threads/concerns-about-floors-11-15-and-high-end-gameplay.2517/) |
 | Doors and size are weights. Make a few thousand floors and count how often each room was placed, before players do | [`DUNG-29`](../../specific/dungeons/README.md#DUNG-29), [`TAX-33`](../../general/taxonomy.md#TAX-33) | [Room Modding Question](https://archive-community.dredmor.com/threads/room-modding-question.2823/), [our model](#one-room-changed-alone) |
-| If you even the shares out, look at the size of the floors in the same test. Give rooms about two and a half doors on average, and hold dead ends back at first | [`DUNG-45`](../../specific/dungeons/README.md#DUNG-45) | [our model](#evening-it-out-has-a-price) |
+| If you even the shares out, look at the size of the floors in the same test. Give rooms more doors, hold dead ends back at first, or let the program look which place blocks the fewest doors | [`DUNG-45`](../../specific/dungeons/README.md#DUNG-45) | [our model](#evening-it-out-has-a-price) |
 | When you add floors, or shorten them, count anew what each floor can draw: rooms, items and traps | [`TAX-33`](../../general/taxonomy.md#TAX-33), [`DUNG-10`](../../specific/dungeons/README.md#DUNG-10) | [Forum, February 2012](https://archive-community.dredmor.com/threads/concerns-about-floors-11-15-and-high-end-gameplay.2517/), [forum, 2013](https://archive-community.dredmor.com/threads/yttg-alleviates-resource-issues-in-nttg-mode.5902/) |
 | Let striking rooms come only once on a floor, and remember them over floors as well | [`DUNG-11`](../../specific/dungeons/README.md#DUNG-11), [`DUNG-51`](../../specific/dungeons/README.md#DUNG-51) | [Patch 1.0.9](https://archive-gaslamp.dredmor.com/2011/12/22/dredmor-patch-1-0-9-the-lord-dredmor-diggle-mas-special/), [our model](#six-floors-from-one-pool) |
 | What a player needs to go on with a build shouldn't hang on a rare room. Put it down first, or let it come again and again until the player takes it, as with the keys | [`ITEM-6`](../../specific/items/README.md#ITEM-6), [`SEED-54`](../../general/randomness.md#SEED-54) | [Baumgart, June 2012](https://archive-gaslamp.dredmor.com/2012/06/27/conquest-of-the-wizardlands-pocket-dimensions-banksters/), [forum, 2013](https://archive-community.dredmor.com/threads/yttg-alleviates-resource-issues-in-nttg-mode.5902/) |
@@ -246,10 +262,12 @@ In what we could read, nobody tells how the program looks for a place for a room
 
 *Dead ends late*: rooms with one door are left out until ten rooms stand. A door where nothing else fits waits. When ten rooms stand, or no other door is open, the waiting doors come back and all rooms are allowed.
 
+*Look first*: every room with the lowest count is tried at every open door. For each place that fits, the program counts the open doors, old and new, at which no room of the library would fit afterwards. It takes a place with the fewest, by lot among equals. Doors that were blocked before don't count.
+
 **Six floors.** A floor stops at 15 rooms. One with fewer is thrown away and made again, with the counts as they were. For the rows with the least-often rule dead ends wait until the eleventh room, since four of 15 rooms are dead ends in the library. Without that the rule can get stuck: unused dead ends collect, come first on the next floor and close it. *Known* is a room whose kind was on an earlier floor of this game.
 
 **What each way may know.** Doors and sizes stand in the entry of the room. Counts of a game need a place in the saved game. Corrected chances need test floors, and a mod makes them wrong again, unless the program repeats the test when it starts. Nothing uses what the player thinks or has seen in earlier games.
 
-**Amount.** A test has one library. The tables on ways and on one room rest on 400 libraries with 200 and 300 floors each, the one on doors and the changed settings on 200 libraries with 200 floors, the one on six floors on 100 libraries with 40 games. The shares of games without a room are worked out for each library from its share of floors without it, to the power of ten.
+**Amount.** A test has one library. The tables on ways and on one room rest on 400 libraries with 200 and 300 floors each, the one on doors and the changed settings on 200 libraries with 200 floors, the one on six floors on 100 libraries with 40 games. The shares of games without a room are worked out for each library from its share of floors without it, to the power of ten. The other sizes of floor rest on 60 libraries with 40 floors. *Look first* was counted by two programs written for the demo, and repeated by a third one on 40 libraries with 20 floors.
 
 **Checks.** A second program in another language does without tries. It lists all rooms that fit at a door, and the chance that one of 20 draws would hit any of them is worked out exactly. It stores rooms as rectangles, where the first one marks tiles. It repeats the rows of all four tables except the corrected chances, with 60 to 200 libraries. Its numbers of rooms lie within 0.7, its factors for doors and size within 0.2, and its percentages within 2 points of the first program's.
