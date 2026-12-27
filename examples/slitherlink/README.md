@@ -150,7 +150,7 @@ How many numbers are left? We ran Loopy's four levels as described in the code, 
 | Hard | 12.2 | 22.9 | 45.8 | this page's own count, after [loopy.c, 2026](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/puzzles.tar.gz) |
 | Only one answer | 10.8 (43%) | 20.4 (42%) | 41.3 (41%) | this page's own count, after [van der Knijff, 2021](https://www.cs.ru.nl/bachelors-theses/2021/Gerhard_van_der_Knijff___1006946___Solving_and_generating_puzzles_with_a_connectivity_constraint.pdf) |
 
-- **A judge with human steps costs few numbers.** It leaves about one more at 5 by 5, two more at 7 by 7, and four more at 10 by 10. Hutton had seen this in 2008. Without trials the puzzles were "nicer", and needed no more numbers, "intriguingly" ([Hutton, README.txt](https://github.com/timhutton/slinker/blob/74a1e9f6484a02d01ab5854c049b56ff9eaa341c/README.txt)). In our count they need a few.
+- **A judge with human steps costs few numbers.** It leaves about one more at 5 by 5, two more at 7 by 7, and four more at 10 by 10. Hutton had seen this in 2008. Without trials the puzzles were "nicer", and needed no more numbers, "intriguingly" ([Hutton, README.txt](https://github.com/timhutton/slinker/blob/74a1e9f6484a02d01ab5854c049b56ff9eaa341c/README.txt)). In our count they need a few. Each level was counted only on boards that it can solve with all numbers, so Easy and Normal had other boards than the last row. For Tricky and Hard they are nearly the same.
 - **The level can't be read from the number of clues.** Easy and Hard leave nearly the same share (this page's own count, after [loopy.c, 2026](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/puzzles.tar.gz)).
 - **It isn't the smallest number.** A random order stops when no single number can go. For 400 loops of 5 by 5 we also worked out the best possible set: 8.7 numbers on average instead of 10.8. The smallest puzzles of 5 by 5 have three numbers (this page's own count, with the list of [Knuth, 2019](https://cs.stanford.edu/~knuth/fasc5c.ps.gz)).
 - **Adding is the longer way round.** Write numbers of a loop at random places until there is one answer, and 16.8 stand on a board of 5 by 5. Take away what isn't needed, and 10.8 are left, as before (this page's own count, after `MakePuzzleByAddingClues` in [SlinkerGrid.cpp](https://github.com/timhutton/slinker/blob/74a1e9f6484a02d01ab5854c049b56ff9eaa341c/src/SlinkerGrid.cpp), which the program doesn't call).
@@ -167,7 +167,17 @@ Loopy, Slinker and the thesis all shuffle the cells before they start. Hutton sa
 | Shuffled | 3.2 | 2.9 | 2.8 | 2.8 | 2.8 | 2.9 | 3.1 | this page's own count of 500 puzzles, after [Hutton, 2008](https://github.com/timhutton/slinker/blob/74a1e9f6484a02d01ab5854c049b56ff9eaa341c/src/SlinkerGrid.cpp) |
 | From the top | **0** | 4.3 | 2.9 | 2.4 | 2.7 | 3.1 | 4.9 | this page's own count of 500 puzzles, after [Hutton, 2008](https://github.com/timhutton/slinker/blob/74a1e9f6484a02d01ab5854c049b56ff9eaa341c/src/SlinkerGrid.cpp) |
 
-The first row was empty in all 500 puzzles, and at 10 by 10 in all 200. The numbers below it nearly always fix the loop without its help. On 5 by 5 that is so for all but 288 of the 1,222,363 loops, and 186 of these aren't fixed by any numbers. Without the first two rows, only 1 in 150 is fixed (this page's own count, with the list of [Knuth, 2019](https://cs.stanford.edu/~knuth/fasc5c.ps.gz)). The total is the same in both orders, 20 numbers. So nobody would notice the fault from an average.
+The first row was empty in all 500 puzzles, and at 10 by 10 in all 200. The numbers below it nearly always fix the loop without its help. On 5 by 5 that is so for all but 288 of the 1,222,363 loops, and 186 of these aren't fixed by any numbers. Without the first two rows, only 1 in 150 is fixed (this page's own count, with the list of [Knuth, 2019](https://cs.stanford.edu/~knuth/fasc5c.ps.gz)). The second row gets what the first one lost: 4.3 numbers instead of 2.9. The total is the same in both orders, 20 numbers. So nobody would notice the fault from an average.
+
+The order can also do good. Ask for the twos first, because they say least, then for the ones, the threes and the noughts, with each group shuffled. On 4 by 4 this leaves 6.3 numbers on average and not 7.0, and 5.9 is the fewest possible. For loops drawn Loopy's way on 5 by 5 it's 9.6 and not 10.7. The puzzles get easier as well. A solver that knows three plain rules and may try out one side finds 96 of 100 of them and not 71. Turned round, with the noughts first, the order makes both worse. The price is a new habit: hardly a 2 is left (this page's own count, with the list of [Knuth, 2019](https://cs.stanford.edu/~knuth/fasc5c.ps.gz)).
+
+The demo shows this with a night watchman who walks a closed round between sheds. It also has the safe sizes, two judges with two promises, and a round to find yourself.
+
+<div class="demo" data-demo="the-night-watchmans-round" data-step="7" data-steps="5-10" markdown>
+
+[Interactive demo: The night watchman's round, steps 5 to 10](../../demos/the-night-watchmans-round.html#step=7&steps=5-10)
+
+</div>
 
 ### Patterns
 
@@ -184,6 +194,8 @@ Puzzles made by hand often have their numbers in a symmetrical pattern. Grandmas
 | Normal | Also notes on two sides that meet: at most one is a line, at least one is a line | 27% | 45% | 72% | [loopy.c, 2026](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/puzzles.tar.gz); this page's own count |
 | Tricky | Also passes these notes on through cells and dots, so that a 3 can act on another 3 across a diagonal of twos | 99.9% | 100% | 100% | [loopy.c, 2026](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/puzzles.tar.gz); this page's own count |
 | Hard | Also remembers which sides are alike and which are opposite, wherever they are, and uses odd and even | 99.9% | 100% | 100% | [loopy.c, 2026](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/puzzles.tar.gz); this page's own count |
+
+These shares depend on how the loops are drawn. On 5 by 5 a solver like Easy finds 25 of 100 boards with all their numbers if Loopy drew them, and 71 of 100 with loops drawn evenly from the complete list (this page's own count, with the list of [Knuth, 2019](https://cs.stanford.edu/~knuth/fasc5c.ps.gz)).
 
 The code names what is missing. The solver doesn't use the fact that every cell is inside or outside ([loopy.c, 2026](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/puzzles.tar.gz)). Players do. Jonathan Olson's guide builds a good part of its method on colouring the two parts ([Olson](https://jonathanolson.net/slitherlink/)).
 

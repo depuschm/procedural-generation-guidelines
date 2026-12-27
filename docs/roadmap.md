@@ -57,7 +57,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - The promise that may be empty: a limit on bad luck that leaks (Roche Fusion, `ITEM-10`)
 - Noise or blots: how one round of averaging turns none in 20,000 into one in nine (nonograms, `TAX-44`)
 - The same picture, easy and hard: at most eight changed cells between 7 and 24 rounds of logic (nonograms, `PUZZ-12`)
-- The night watchman's round: closed walks and the notes that fix them, or don't (Slitherlink, `PUZZ-1`, `PUZZ-54`)
 - Six ways to walk round a pond: the same path drawn by six methods, over a field of all paths of a small size (Slitherlink, `SBS-35`)
 - A maker who can't stop improving: what a habit gives away, and how much spoiling hides it (Slitherlink, `SBS-36`)
 - Half a maze, twice: the same rule at full width, and at half width with a mirror, until the last way dies (Entombed, `DUNG-46`)
