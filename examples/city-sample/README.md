@@ -231,7 +231,7 @@ The times differ most, because each counts something else.
 
 ## What the sources don't say
 
-- We found no word on how many people worked on the city, or for how long. The talks speak of a "relatively small" team ([Marmier, 2022](https://www.youtube.com/watch?v=usJrcwN6T4I)).
+- We found no word on how many people worked on the city, or for how long. Marmier only mentions "the relative small size of our environment team" ([Marmier, 2022](https://www.youtube.com/watch?v=usJrcwN6T4I)).
 - We found no example of a city in Epic's talks that failed, and no share of the 53 runs that were complete ([Marmier, 2022](https://www.youtube.com/watch?v=usJrcwN6T4I)).
 - We found no source that says what happens to a change made by hand on a finished house when the city is made again. The Rule Processor "keeps track" of what it has put down and clears away the old ([Levi, 2022](https://www.youtube.com/watch?v=xLVJP-o0g28)).
 - The widths of the pieces, the limits for stretching and the shortest walls aren't given ([Osborne, 2022](https://www.youtube.com/watch?v=usJrcwN6T4I), [Levi, 2022](https://www.youtube.com/watch?v=xLVJP-o0g28)).
