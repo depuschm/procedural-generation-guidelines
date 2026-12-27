@@ -88,8 +88,24 @@ So a network that gets such a table has to find out by itself how many guns are 
 
 **Two places where the last sentence isn't true:**
 
-- **The circle is cut open.** 359 degrees and 1 degree are neighbours, but they stand at opposite ends of the scale. Whatever lies between two examples is wrong there: the middle of 359 and 1 is 180. In 29 of the 34 examples the direction jumps by more than half a turn at least once from one row to the next (our own count, after [data_make.py](https://github.com/PneuC/Keiki/blob/9774c801e3d928d928cff40bbf197a8a421e939a/data_make.py)). Yi Zhou and colleagues show that networks learn turns badly in such a form, with 6 to 14 times the average error in one of their tests. For an angle in the plane, its sine and cosine together make a form without a cut ([Zhou et al., 2018](https://arxiv.org/abs/1812.07035)).
+- **The circle is cut open.** 359 degrees and 1 degree are neighbours, but they stand at opposite ends of the scale. Where the cut lies between two examples, what stands halfway between them is wrong: the middle of 359 and 1 is 180. In 29 of the 34 examples the direction jumps by more than half a turn at least once from one row to the next (our own count, after [data_make.py](https://github.com/PneuC/Keiki/blob/9774c801e3d928d928cff40bbf197a8a421e939a/data_make.py)). Yi Zhou and colleagues show that networks learn turns badly in such a form, with up to 6 to 14 times the average error in one of their tests, which was about turns in space. For an angle in the plane, its sine and cosine together make a form without a cut ([Zhou et al., 2018](https://arxiv.org/abs/1812.07035)).
 - **Kinds stand in a line.** The middle between kind 1 and kind 9 is kind 5, which has nothing to do with either. The code can also write kind and colour as a list of yes and no, with one place for each kind. None of the three training programs uses that ([dataset.py](https://github.com/PneuC/Keiki/blob/9774c801e3d928d928cff40bbf197a8a421e939a/generator/dataset.py), [TimeGAN, train.py](https://github.com/PneuC/Keiki/blob/9774c801e3d928d928cff40bbf197a8a421e939a/generator/TimeGAN/train.py)).
+
+How much does the cut cost? The [demo](../../demos/which-way-does-the-lamp-turn.html) lets a small network guess where a lighthouse lamp flashes next. With plain numbers it's 41 degrees off on average, with sine and cosine 0.8. The cut also spoils lamps that never pass it: they are 37 degrees off, but only 0.7 if no lamp in the training passes north. Most of the harm lies in what the network must say, not in what it reads.
+
+<div class="demo" data-demo="which-way-does-the-lamp-turn" data-step="3" data-steps="2-5" markdown>
+
+[Interactive demo: Which way does the lamp turn next?, steps 2 to 5](../../demos/which-way-does-the-lamp-turn.html#step=3&steps=2-5)
+
+</div>
+
+Would the turn since the last row be a better number? For one lamp that turns evenly it's the best, 0.15 degrees off. With two lamps in one list it's 39 degrees off, because the turn from one lamp to the other has a cut of its own. It works again, with 0.13 degrees, once somebody writes down whose flash it is. Keiki's rows don't say which gun they belong to.
+
+<div class="demo" data-demo="which-way-does-the-lamp-turn" data-step="8" data-steps="7-9" markdown>
+
+[Interactive demo: Which way does the lamp turn next?, steps 7 to 9](../../demos/which-way-does-the-lamp-turn.html#step=8&steps=7-9)
+
+</div>
 
 [`ML-36`](../../general/machine-learning.md#ML-36) says to try two ways of writing before a long training. The paper doesn't say whether the authors did.
 

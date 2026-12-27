@@ -102,7 +102,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - Round or not?: a drop of ink on tiles becomes a diamond, a square, an octagon, a circle or a checkerboard (Universe Sandbox, `SIM-28`)
 - A finer ruler, a worse hill: twice as many measured heights, and the old noise on top (Outerra, `TERR-53`, `TERR-50`)
 - The hare in the tall grass: the same hiding place for a hawk at every distance (Outerra; a rule needs a second source)
-- Which way does the lamp turn next?: a lighthouse lamp written as directions, as sine and cosine, or as turns (Keiki, `ML-36`)
 - How much room for the duckling?: falling drops grow until the last way between them closes (Keiki, `BUL-3`, `BUL-6`)
 - Four gardeners, one gate: what a second, third and fourth pair of hands save if all must walk in and out (Monaco 2, `DESIGN-44`)
 - Somebody stands here: marks on a theatre floor that are switched on once the prize has its place (Monaco 2, `DUNG-22`)
