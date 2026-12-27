@@ -190,6 +190,7 @@ The next demo proves such a promise with 16 small pictures ([`CA-14`](#CA-14)). 
 | [The Powder Toy](../examples/the-powder-toy/README.md) | Keeps its grains in a list instead of a picture and updates them one after another; 24 life-like rules run beside them in two clean passes (Developer: source code, version 100.1) | [Simulation.cpp](https://github.com/The-Powder-Toy/The-Powder-Toy/blob/d768aeb89acad986bd252d7e904bf44bb374545f/src/simulation/Simulation.cpp) |
 | [Nonograms](../examples/nonograms/README.md) (Pattern, Simon Tatham) | One step only: each random number becomes the mean of its 3 × 3 square, then the higher half turns black. The blots pass the puzzle's test in one of nine tries at 30 × 30, pure noise in none of 20,000 (Developer: source code; this repository's own count) | [pattern.c](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/puzzles.tar.gz) |
 | [Entombed](../examples/entombed/README.md) | Not quite a cellular automaton: each block depends on two new neighbours and three old ones, from left to right. What the rule assumes beyond the edge decides whether the maze can be passed (Analysis, 2021; Developer, 2022) | [Mächler and Naccache, 2021](https://arxiv.org/abs/2104.09982) |
+| [Sentient Sketchbook](../examples/sentient-sketchbook/README.md) | Turns a sketch of 64 to 256 tiles into a detailed strategy map that keeps its paths and narrow places (Developer, 2013) | [Liapis et al., 2013](https://antoniosliapis.com/papers/sentient_sketchbook.pdf) |
 
 ## Tutorials and further reading
 
