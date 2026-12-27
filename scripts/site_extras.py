@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "star-citizen": "lucide/sunrise",
     "eve-online": "lucide/webhook",
     "set-card-game": "lucide/gallery-vertical-end",
     "slitherlink": "lucide/circle-dashed",
