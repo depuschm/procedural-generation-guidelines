@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The hedge that nobody copied: how a new stroke reaches a running search, step by step</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { font: inherit; padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  @media (max-width: 560px) {   /* all steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; padding: 3px 4px; }
+    .embed .ccap { min-height: 4.35em; }   /* room for three lines, so that the controls stay in place */
+  }
+  @media (max-width: 380px) {   /* the same row in the frame of the site on a phone, 343 px wide */
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .cnav { padding-left: 5px; padding-right: 5px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 1px; }
+    .embed .cnav .btn { min-width: 28px; padding: 3px 2px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 2.6em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .side p + h3, .side .legend + h3 { margin-top: 14px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; position: relative; }
+  /* A slider with a Play button, or a row of buttons. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .ctl .line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ctl input[type="range"] { flex: 1 1 auto; min-width: 60px; width: auto; margin: 0; }
+  .ctl .btn { padding: 4px 11px; min-width: 5.2em; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1.4 1 260px; max-width: 390px; font-size: .84rem; color: var(--muted); min-width: 0; min-height: 34px; }
+  .ckey .ctl .line { flex: 1 1 auto; min-width: 0; }
+  .ckey .ctl output { flex: none; min-width: 3.1em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .controls .ctl output { min-width: 3.1em; }
+  .controls input[type="range"] { width: 100%; margin: 2px 0; }
+  .ckey label.check { flex: 1 1 210px; }
+  .embed .credit { white-space: nowrap; }
+  @media (max-width: 380px) { .embed .credit .aft { display: none; } }
+  .controls label, .controls .ctl { justify-content: flex-start; }
+  .controls .check { align-self: end; min-height: 34px; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ctl.few .btn { min-width: 0; } .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; }
+  .ckey .ctl.few .btn { padding: 3px 10px; } .ckey .line .btn { white-space: nowrap; } .tog .line { gap: 5px; }
+  .tog .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; } .tog .btn:disabled { opacity: 1; }
+  @media (max-width: 380px) { .ckey .ctl.few .btn { padding: 3px 8px; } }
+  /* On a phone every step has the same room: four lines for the caption and two rows for the controls. */
+  .embed.narrow .ccap { min-height: 5.8em; }
+  .embed.narrow .ckey { min-height: 80px; align-content: flex-start; }
+  .side .long { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; } .side .long { margin-bottom: 8px; } .side .long:focus-visible { outline: 3px solid var(--accent); }
+  .note p { margin: 0 0 8px; } .note p:last-child { margin-bottom: 0; }
+  .ckey label:has(select) { flex: 0 1 auto; max-width: 100%; } .ckey select { flex: 0 1 auto; }
+  .ckey label output.word { min-width: 4.4em; } .ckey label output { min-width: 3.4em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } .legend .long-item { grid-column: 1 / -1; }
+  .side .legend + p { margin-top: 8px; }
+  .side pre { margin: 0 0 8px; font: 11px/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: auto; }
+  .btn[hidden] { display: none; }
+  .ckey .ctl:has(select) { flex: 0 1 auto; } .ctl select { min-width: 0; }
+  .ctl.few .btn { min-width: 0; white-space: nowrap; }
+  .controls .ctl.few .line { flex-wrap: wrap; gap: 6px; }
+  .ckey .ctl.few .line { gap: 5px; }
+  .side .long { max-height: 170px; }
+  /* On a wide full page a long legend scrolls beside the picture instead of pushing the steps down. */
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 470px; overflow: auto; } }
+  .side:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  /* ---- This demo ---- */
+  .ckey label output, .ckey .ctl output { min-width: 3.4em; } .ckey #limitOut { min-width: 2.4em; }
+  .ctl .btn { min-width: 0; flex: none; white-space: nowrap; }
+  .ckey .ctl.few .btn { padding: 3px 9px; } .ckey .btn:disabled, .ctl .btn:disabled { opacity: .45; }
+  .ckey .ctl.few > .ls { display: none; }
+  @media (max-width: 420px) { .ckey .ctl .line { gap: 4px; } .ckey .ctl { max-width: 100%; } }
+  .controls .ctl output { white-space: nowrap; flex: none; } .controls .ctl input[type="range"] { min-width: 40px; }
+  canvas#view { -webkit-tap-highlight-color: transparent; touch-action: manipulation; } canvas#view:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .embed.narrow .ccap { min-height: 4.4em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+  .nw { display: none; } .embed.narrow .nw { display: inline; } .embed.narrow .wd { display: none; }
+  @media (max-width: 380px) { .ckey .ctl.few .line { gap: 4px; } }
+  @media (max-width: 380px) { .embed.narrow .ccap { min-height: 5.8em; } }   /* room for four lines in the narrowest frame */
+  .ctl .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .ctl output#g4Out { min-width: 4.4em; text-align: center; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .ckey label output.word { min-width: 4em; }
+  .ckey label output, .ckey .ctl output { min-width: 3.1em; }
+  /* ---- This demo ---- */
+  canvas#view { touch-action: pan-y pinch-zoom; }
+  .ckey .ctl { flex: 1 1 250px; } .ckey .ctl.few { flex: 0 1 auto; }
+  .ckey label output, .ckey .ctl output { min-width: 2.7em; } .ckey #strokesOut { min-width: 1.4em; } .ckey #waitOut { min-width: 2.7em; }
+  .ckey .ctl .btn { min-height: 30px; padding: 3px 9px; font-size: .82rem; }
+  .ckey .ctl.few.tog > .ls { display: inline; white-space: nowrap; }
+  .embed.narrow .ccap { min-height: 5.8em; }   /* room for four lines on every phone */
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>The hedge that nobody copied</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>A wombat lays out a garden, place by place. Beside it a bowerbird never stops breeding other gardens from it, and shows the best one of each kind. Then the wombat plants a hedge. Does it turn up in the bowerbird’s gardens? The question comes from a research tool for drawing dungeon rooms, the Evolutionary Dungeon Designer, which works in this way (<a href="../examples/evolutionary-dungeon-designer/#the-grid-lags-behind-the-pen">the page on it</a>). The rule is <a href="../general/search-based/#SBS-30">SBS-30</a>, on pieces that somebody wants to keep; <a href="../general/search-based/#SBS-7">SBS-7</a>, on the axes of such a chart, and <a href="../general/search-based/#SBS-39">SBS-39</a>, on choosing among results, are near. <strong>The gardens, the wombat, the bowerbird and every number here are this page’s own.</strong></p>
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="440" role="img" tabindex="0" aria-label="A garden and a chart of other gardens"></canvas>
+      <div class="meta">
+        <span id="budgetLine"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" role="region" tabindex="0" aria-label="Legend and internal state"></div>
+  </div>
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this state</button>
+  </div>
+  <div class="controls">
+    <label><span class="lx">Name. It decides the garden and everything that comes by lot (any text)</span><span class="ls">Name</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Name of the garden, the seed of everything random"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label><span class="lx">Luck: other lots for the same garden</span><span class="ls">Luck</span> <output id="luckOut"></output><input type="range" id="luck" aria-label="Luck: other lots for the same garden"></label>
+    <div class="ctl few tog"><span class="lx">A tap on the garden puts down (keys: 1 to 4 choose, W A S D move, Enter puts it down)</span><span class="ls">Put</span><div class="line"><button class="btn" data-kind="0" type="button">Lawn</button><button class="btn" data-kind="1" type="button">Hedge</button><button class="btn" data-kind="2" type="button">Flowers</button><button class="btn" data-kind="3" type="button">Hive</button></div></div>
+    <div class="ctl few"><span class="lx">Your garden</span><span class="ls">Garden</span><div class="line" id="start"><button class="btn" data-start="0" type="button">As it came</button><button class="btn" data-start="1" type="button">Nearly empty</button></div></div>
+    <div class="ctl"><span class="lx">Rounds of breeding (or pull the curve)</span><span class="ls">Rounds</span><div class="line"><input type="range" id="rounds" aria-label="Rounds of breeding"><output id="roundsOut"></output><button class="btn" id="roundsPlay" type="button">Play</button></div></div>
+    <label><span class="lx">What makes a kind: the two axes of the chart</span><span class="ls">Axes</span><select id="axes" aria-label="What makes a kind: the two axes of the chart"></select></label>
+    <label><span class="lx">The stroke: how many places the wombat plants or takes away</span><span class="ls">Stroke</span><select id="stroke" aria-label="The stroke: how many places the wombat plants or takes away"></select></label>
+    <label><span class="lx">How long the bowerbird has worked before the stroke</span><span class="ls">Worked before</span><select id="worked" aria-label="How long the bowerbird has worked before the stroke"></select></label>
+    <label><span class="lx">Rounds after the stroke (or pull the curve)</span><span class="ls">Waited</span> <output id="waitOut"></output><input type="range" id="wait" aria-label="Rounds after the stroke"></label>
+    <div class="ctl few tog"><span class="lx">How the bowerbird learns of a stroke</span><span class="ls">Way</span><div class="line"><button class="btn" data-way="0" type="button">Go on</button><button class="btn" data-way="1" type="button">Start again</button><button class="btn" data-way="2" type="button">Into all</button></div></div>
+    <div class="ctl few tog"><span class="lx">Later changes may touch what was drawn</span><span class="ls">Lock</span><div class="line"><button class="btn" data-lock="0" type="button">No lock</button><button class="btn" data-lock="1" type="button">Locked</button></div></div>
+    <div class="ctl few tog"><span class="lx">Who votes</span><span class="ls">Voters</span><div class="line"><button class="btn" data-young="0" type="button">All</button><button class="btn" data-young="1" type="button">Only younger</button></div></div>
+    <div class="ctl"><span class="lx">Places drawn so far (or pull a curve)</span><span class="ls">Drawn</span><div class="line"><input type="range" id="strokes" aria-label="Places drawn so far"><output id="strokesOut"></output><button class="btn" id="strokesPlay" type="button">Play</button></div></div>
+    <label><span class="lx">Rounds between two strokes</span><span class="ls">Between strokes</span><select id="gap" aria-label="Rounds between two strokes"></select></label>
+    <label><span class="lx">Way to look at (or tap a row, or keys W, S)</span><span class="ls">Way</span><select id="ten" aria-label="Way to look at"></select></label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the numbers behind the picture)</span><span class="ls">Show the inside</span></label>
+  </div>
+  <div class="note" data-full-only>
+    <p><strong>A garden is a room of our page in other clothes.</strong> Lawn is floor, hedge is wall, flower beds are treasures, hives are enemies and gates are doors. The size, the recipe for the first garden, the marks, the axes and the breeding are the same. So the numbers can be compared one by one, and they come out again. A new wall of four stands in 2.8 of 100 gardens on show after a hundred more rounds (3 on the page), and in 8.2 after 1,000 (8). It’s in 61 if the search starts again (58), and in 94 if it’s painted into all (93). Twenty voters take away 97 of 100 of its places (83 to 97, depending on the axes). One number differs, because we count in another way: if the helper has worked for only 100 rounds, it’s 11 here and 19 there. This page counts all gardens on show together. The page takes the share in each chart first, and then the average of these shares, so that a chart with three gardens counts as much as a full one.</p>
+    <p><strong>Is it the wombat, or chance?</strong> If nobody tells the bowerbird, a hedge of four turns up in about 0.1 of 100 gardens within 1,000 rounds. So the few that have it after going on do have it from the wombat. With a single place it’s another matter: 1.4 of 25 gardens have hedge there anyway, and where a single place of hedge is taken away, 6.6 have lawn there anyway. What going on adds to chance is about the same for every stroke, 0.6 to 1.1 gardens of 25 (after 1,000 rounds of work, sorted by parts and mirror).</p>
+    <p><strong>When is it all right just to go on?</strong> We counted 96 settings: three pairs of axes, four lengths of work before the stroke, one, two, four and six places, planted or taken away. In all of them, starting again and painting into all reach at least 1.7 times as large a share of the gardens on show, at each of the five moments that we looked at, from 100 to 1,000 rounds later. Counted in gardens, going on can win against starting again. If a single place of hedge is taken away, 7.5 of 25 gardens follow, and after starting again 6.1 of 6. But 6.6 of those 7.5 are the ones that had lawn there by chance.</p>
+    <p><strong>What painting into all destroys.</strong> The kept gardens were good and different without the hedge. With a hedge of four one in ten no longer holds together, and three of four become another kind. With six places it’s 18 and 71 of 100, with one place 4 and 61. Taking hedge away cuts off hardly any garden, but there, too, 30 to 64 of 100 become another kind. So with a hedge of four 25 pictures are only ten kinds at first. The gaps close again: 18 kinds after a hundred rounds, 21 after 200, 25 after 500. How much variety a lock costs depends on the axes. With parts and mirror 21.7 kinds are filled after 1,000 rounds in place of 25.0, but only 16.5 in place of 24.9 if the chart asks where the hedges stand, because four locked places at one side rule out some kinds for good.</p>
+    <p><strong>Starting again costs time, not variety.</strong> After 100, 200, 300, 500 and 1,000 rounds 5, 9, 15, 22 and 25 kinds are filled again. Without a lock the hedge fades meanwhile: 61, 49, 40, 34 and 35 of 100 gardens have it. With a lock all have it, and 20 kinds are filled after 1,000 rounds. So if a thousand rounds take a blink, start again, lock and wait. On this page they take a fraction of a second. Of the tool we only know that its chart fills “in a matter of seconds”. What does get lost for good are the gardens that somebody has just looked at.</p>
+    <p><strong>Marks for the stroke are the gentle way.</strong> With a fifth of all marks for the painted places, all 25 kinds stay on show. A hundred rounds later 16 of 25 gardens have a single new place, 8.5 a hedge of two, 4.3 one of four and 3.5 one of six. It gets better with time: in a smaller count of 200 gardens a hedge of four stood in 8 of 25 after 200 rounds and in 17 after 1,000.</p>
+    <p><strong>The new garden may come even later.</strong> In the published list of steps the drawing is added to the kept rooms only after the best ones have been shown, every hundred rounds. Then the first chart after the stroke has the hedge in 0.0 of 100 gardens, the second one in 1.6, and it’s 5.9 after 1,000 rounds in place of 7.9. Here, as on our page, the new garden goes in at once.</p>
+    <p><strong>Would other voters keep the hedge?</strong> We tried some on 1,000 gardens, after going on. The twenty most like the wombat’s among all kept gardens, not only among those on show, lose 90 of 100 places in place of 96, the five most like it on show 86, and the twenty most like it that descend from the new garden 40. In the study of 2022 the helper compares seven qualities to find its twenty, and we count places that differ. It also paints only some of the places, from half as many as the person has painted up to just as many, chosen by lot. Here every place takes its vote.</p>
+    <p><strong>Who could know it?</strong> In all ten ways the bowerbird needs only what lies in front of it: the drawing, the places that were just painted, its own gardens with their marks, and the round in which each was made. The voters need no more. What it can’t know is whether a stroke is meant, or only a trial. If it paints every stroke into all its gardens, a slip of the pen goes there, too, and has to be taken away by another stroke. How much a stroke should count in the marks somebody has to choose. The averages are for you, not for the bowerbird.</p>
+    <p><strong>Nobody has asked people.</strong> Nothing here was tested with people. In the study of 2022 eight people, a professional designer and seven students, drew rooms while a program painted along. Four of them liked the version best in which it only proposes, two the one in which it paints, one the one in which its tiles can’t be painted over, and one liked the first and the last best. Many were annoyed that it put floor over their walls. The authors name two causes: the vote counts floor as much as walls, and two of the seven qualities may favour open rooms. That most voters descend from the room as it was before the wall is a third one, and only our guess. Nor does anybody know yet whether people would like a chart better that follows their pen.</p>
+    <p><strong>The numbers.</strong> The first garden’s name was chosen because its numbers lie near the averages. Others can be far off them: on one garden the hedge spreads to sixteen of 25, on another to none. The marks here are simpler than the tool’s, and a finer mark may treat a hedge otherwise. If you draw a garden or a hedge of your own, the averages beside it are still those of gardens by the recipe.</p>
+  </div>
+  <h2 data-full-only>Eight more gardens</h2>
+  <p class="lede" data-full-only>Each with its new hedge of four, in blue. The names were taken as they came. Click one to see it in step 3.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+  <p class="credit" data-embed-only>
+    After <a href="https://arxiv.org/abs/2003.03377" target="_blank" rel="noopener">Alvarez et al., 2020</a>
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="the-hedge-that-nobody-copied.html">Open full demo</a>
+  </p>
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Where the ideas come from:
+      a chart with the best room of each kind beside a drawing, bred without end, is from the Evolutionary Dungeon Designer by Alberto Alvarez, Steve Dahlskog, Jose Font and Julian Togelius (<a href="https://arxiv.org/abs/1906.05175">2019</a> and <a href="https://arxiv.org/abs/2003.03377">2020</a>). From them are 1,000 changed copies to start with, 5 by 5 kinds with 25 rooms each that work and 25 that don’t, five parents at a time from kinds drawn by lot, a stretch of tiles from another parent, a change in three of ten, a changed copy of all after every hundred rounds, marks that follow the drawing, the axes for symmetry and likeness, a lock on tiles, and the button to start again.
+      The helper that paints along what most of twenty rooms have, around the last stroke, is from Tinea Larsson, Jose Font and Alberto Alvarez (<a href="https://aeau.github.io/assets/papers/2022/larsson2022-aiide02.pdf">2022</a>), and so is the study with eight people.
+    </p>
+    <p>
+      What is this page’s own: <strong>the wombat, the bowerbird and their gardens, the hedge and the question whether it’s copied, painting it into all kept gardens, marks for the stroke, painting over the pictures, voters by age, the drawing in small strokes, and every number.</strong> The marks, the axis for parts and the two axes for where hedges stand are those of <a href="../examples/evolutionary-dungeon-designer/#how-our-numbers-were-made">the model on our page</a>. They are simpler than the tool’s. What the tool does with a lock in rooms that it already keeps isn’t told. Here a lock only keeps later changes off. The demo rebuilds nothing of the tool’s look and has no connection with its makers.
+    </p>
+    <p>
+      <strong>Counted twice.</strong> The averages come from a second program in another language. It keeps the hedge, the flower beds and the hives of a garden as three numbers of 91 bits, finds what is joined by shifting them, and counts bits. It bred 4,000 gardens for the first settings of steps 3 to 7 and 10 and 400 for each of the 95 others, at least 1,600 for starting again, 400 for each line of step 9 (1,600 for starting again), and 200 or 400 without telling the helper. This page’s own code goes from place to place instead. On 610 gardens it gave the same averages within the play of chance, and on the same 320 gardens the two agree closely: 0.66 and 0.69 gardens with the hedge after going on, 16.6 and 16.7 after painting it into all. The second program also worked out 45,492 single values from this page, such as the marks, kinds and votes of 2,191 gardens, and found no difference.
+    </p>
+    <p>
+      Everything is deterministic: the name, the luck and all settings are stored in the page’s address, also a garden and a hedge of your own, so a copied link reproduces this exact picture. Nothing moves by itself, and there’s no sound. The breeding is done on your own computer, in small portions.
+      See also the sibling demos <a href="map-elites.html">Levels by search</a> and <a href="two-groups-per-cell.html">Two groups in every cell</a>, on how such a chart is filled, <a href="six-cakes-that-look-the-same.html">Six cakes that look the same</a>, on suggestions that really differ, and <a href="edits-that-outlive-the-branch.html">What happens to an edit when the branch is gone?</a>, on keeping work by hand when a program makes things anew.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// Chance: everything that comes by lot follows from the name and the luck
+// ---------------------------------------------------------------------------
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v)), range = n => Array.from({ length: n }, (_, i) => i), sum = l => l.reduce((a, b) => a + b, 0);
+const stir = h => { h ^= h >>> 16; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); return (h ^ h >>> 16) >>> 0; };
+function hash(text) { let h = 2166136261; for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); } return stir(h); }
+const lots = a => () => { a = a + 0x6d2b79f5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const pickOne = (r, n) => Math.floor(r() * n);
+const kept_ = new Map();
+function once(key, make) { if (kept_.has(key)) { const v = kept_.get(key); kept_.delete(key); kept_.set(key, v); return v; } const v = make(); kept_.set(key, v); if (kept_.size > 40) kept_.delete(kept_.keys().next().value); return v; }
+// ---------------------------------------------------------------------------
+// The garden: 13 by 7 places of four kinds, and three gates in its border
+// ---------------------------------------------------------------------------
+const GW = 13, GH = 7, T = GW * GH, LAWN = 0, HEDGE = 1, FLOWER = 2, HIVE = 3, GATES = [9, 39, 82];
+const FREE = range(T).filter(i => !GATES.includes(i));      // a gate never changes
+const BESIDE = range(T).map(i => { const x = i % GW, y = (i - x) / GW, l = []; if (y) l.push(i - GW); if (y < GH - 1) l.push(i + GW); if (x) l.push(i - 1); if (x < GW - 1) l.push(i + 1); return l; });
+const ABOVE = range(T).map(i => (i >= GW ? i - GW : -1)), BELOW = range(T).map(i => (i < T - GW ? i + GW : -1)), LEFT = range(T).map(i => (i % GW ? i - 1 : -1)), RIGHT = range(T).map(i => (i % GW < GW - 1 ? i + 1 : -1));
+const CORNERS = []; for (let y = 0; y < GH - 2; y++) for (let x = 0; x < GW - 2; x++) CORNERS.push(y * GW + x);
+const OPEN = 1, PATH = 2, BEND = 3;
+const queue_ = new Uint8Array(T), been_ = new Uint8Array(T), far_ = new Int8Array(T), ground_ = new Uint8Array(T);
+// Everything that marks and axes ask about a garden. ground_: open lawn (in some 3 by 3 square without hedge), path, or a bend, where paths meet or turn
+function look(k) {
+  let free = 0, flowers = 0, hives = 0; for (let i = 0; i < T; i++) { if (k[i] !== HEDGE) free++; if (k[i] === FLOWER) flowers++; else if (k[i] === HIVE) hives++; ground_[i] = 0; }
+  for (const c of CORNERS) { let y = 0; for (; y < 3; y++) { const a = c + y * GW; if (k[a] === HEDGE || k[a + 1] === HEDGE || k[a + 2] === HEDGE) break; } if (y === 3) for (y = 0; y < 3; y++) { const a = c + y * GW; ground_[a] = ground_[a + 1] = ground_[a + 2] = OPEN; } }
+  let open = 0; for (let i = 0; i < T; i++) { if (ground_[i] === OPEN) open++; else if (k[i] !== HEDGE) { const a = ABOVE[i], b = BELOW[i], c = LEFT[i], d = RIGHT[i], u = a >= 0 && k[a] !== HEDGE, v = b >= 0 && k[b] !== HEDGE, l = c >= 0 && k[c] !== HEDGE, r = d >= 0 && k[d] !== HEDGE, n = u + v + l + r; ground_[i] = n < 2 || n === 2 && (u && v || l && r) ? PATH : BEND; } }
+  let h = 0, t = 1; been_.fill(0); queue_[0] = GATES[0]; been_[GATES[0]] = 1; while (h < t) for (const v of BESIDE[queue_[h++]]) if (!been_[v] && k[v] !== HEDGE) { been_[v] = 1; queue_[t++] = v; } const reach = t;
+  let gates = 0; far_.fill(-1); h = t = 0; if (hives) { for (let i = 0; i < T; i++) if (k[i] === HIVE) { far_[i] = 0; queue_[t++] = i; } while (h < t) { const u = queue_[h++]; if (far_[u] === 10) break; for (const v of BESIDE[u]) if (far_[v] < 0 && k[v] !== HEDGE) { far_[v] = far_[u] + 1; queue_[t++] = v; } } } for (const g of GATES) gates += far_[g] < 0 ? 10 : far_[g];
+  let parts = 0; been_.fill(0); for (let s = 0; s < T; s++) { const kind = ground_[s]; if (!kind || been_[s]) continue; parts++; if (kind === BEND) continue; h = 0; t = 1; queue_[0] = s; been_[s] = 1; while (h < t) for (const v of BESIDE[queue_[h++]]) if (!been_[v] && ground_[v] === kind) { been_[v] = 1; queue_[t++] = v; } }
+  return { free, flowers, hives, open: open / free, reach, gates: gates / 30, parts };
+}
+const holds = k => { const q = look(k); return q.reach === q.free; };
+function mirror(k) { let n = 0, a = 0, b = 0; for (let i = 0; i < T; i++) if (k[i] === HEDGE) { const x = i % GW, y = (i - x) / GW; n++; if (k[y * GW + GW - 1 - x] === HEDGE) a++; if (k[(GH - 1 - y) * GW + x] === HEDGE) b++; } return n ? Math.max(a, b) / n : 1; }
+function lean(k, down) { let n = 0, s = 0; for (let i = 0; i < T; i++) if (k[i] === HEDGE) { n++; const v = down ? Math.floor(i / GW) - 3 : i % GW - 6; s += v < 0 ? 1 : v ? 0 : 0.5; } return n ? s / n : 0.5; }
+const differ = (a, b) => { let n = 0; for (let i = 0; i < T; i++) if (a[i] !== b[i]) n++; return n; };
+// What the helper marks: how near a garden’s mix is to the drawing’s. Nothing asks where a thing stands
+const near = (n, m) => Math.max(0, 1 - Math.abs(n - m) / Math.max(m, 1));
+const partsOfMark = (q, aim) => [Math.max(0, 1 - Math.abs(q.open - aim.open) / Math.max(aim.open, 1 - aim.open)), near(q.flowers, aim.flowers), near(q.hives, aim.hives), 1 - Math.abs(q.gates - aim.gates)], WORTH = [0.5, 0.2, 0.2, 0.1];
+const markOf = (q, aim) => { const p = partsOfMark(q, aim); return p[0] * 0.5 + p[1] * 0.2 + p[2] * 0.2 + p[3] * 0.1; };
+const fifth = v => clamp(Math.ceil(v * 5 - 1e-9) - 1, 0, 4);
+const AXES = [{ x: "parts", y: "mirror" }, { x: "likeness", y: "mirror" }, { x: "left", y: "top" }];
+function placeOf_(k, q, drawing, axes) { return axes === 2 ? [lean(k), lean(k, true)] : [axes ? 1 - differ(k, drawing) / T : Math.min(1, q.parts / 20), mirror(k)]; }
+// A garden by the recipe: three straight hedges of two to five places, each with its mirror image, then four beds of flowers and three hives
+function lay(r) {
+  for (;;) { const k = new Uint8Array(T); for (let b = 0; b < 3; b++) { const n = 2 + pickOne(r, 4), down = pickOne(r, 2), y = pickOne(r, down ? GH - n + 1 : GH), x = pickOne(r, down ? GW : GW - n + 1); for (let q = 0; q < n; q++) { const v = y + (down ? q : 0), u = x + (down ? 0 : q); k[v * GW + u] = k[v * GW + GW - 1 - u] = HEDGE; } }
+    if (GATES.some(g => k[g])) continue; for (let q = 0; q < 7;) { const i = FREE[pickOne(r, FREE.length)]; if (!k[i]) k[i] = q++ < 4 ? FLOWER : HIVE; } if (holds(k)) return k; }
+}
+const withHedge = (k, at) => { const m = k.slice(); for (const i of at) m[i] = HEDGE; return m; }, withLawn = (k, at) => { const m = k.slice(); for (const i of at) m[i] = LAWN; return m; };
+function strokeBy(k, n, r) {      // a straight hedge of n, lying or standing by lot, drawn again until it fits on free lawn and the garden still holds
+  for (let t = 0; t < 500; t++) { const down = pickOne(r, 2), y = pickOne(r, down ? GH - n + 1 : GH), x = pickOne(r, down ? GW : GW - n + 1), at = range(n).map(q => (y + (down ? q : 0)) * GW + x + (down ? 0 : q)); if (at.every(i => !k[i] && !GATES.includes(i)) && holds(withHedge(k, at))) return at; } return null;
+}
+// ---------------------------------------------------------------------------
+// The helper: a search that keeps the best gardens of each kind, with the published numbers
+// ---------------------------------------------------------------------------
+const FIRST = 1000, KEEP = 25, PARENTS = 5, SLIP = 0.3, SHOW = 100, KINDS = 25;
+const YES = 0, NO = 1;      // gardens that hold, and gardens in which some lawn is cut off
+function helper(axes, r) { return { axes, r, cells: range(KINDS).map(() => [[], []]), drawing: null, aim: null, round: 0, made: 0, lock: null, want: null }; }
+function follow(H, k) { H.drawing = k; H.aim = look(k); }
+function judged(H, g) {      // mark and kind of a garden
+  const q = look(g.k); g.ok = q.reach === q.free; g.s = g.ok ? markOf(q, H.aim) : q.reach / q.free; if (H.want && g.ok) g.s = 0.8 * g.s + 0.2 * H.want.reduce((n, i) => n + (g.k[i] === H.drawing[i]), 0) / H.want.length;
+  const [x, y] = placeOf_(g.k, q, H.drawing, H.axes); g.cell = fifth(y) * 5 + fifth(x); return g;
+}
+const fresh = (H, k, kin) => judged(H, { k, s: 0, ok: false, cell: 0, born: H.round, kin });
+function put(H, g) { const l = H.cells[g.cell][g.ok ? YES : NO]; for (const q of l) if (q.s === g.s && !differ(q.k, g.k)) return; l.push(g); }
+function trim(H) { for (const c of H.cells) for (const k of [YES, NO]) { const l = c[k]; let fine = true; for (let i = 1; i < l.length; i++) if (l[i].s > l[i - 1].s) { fine = false; break; } if (!fine) l.sort((a, b) => b.s - a.s); if (l.length > KEEP) l.length = KEEP; } }      // among equals the older ones stay in front
+function touch(H, k) { let i; do i = FREE[pickOne(H.r, FREE.length)]; while (H.lock && H.lock.includes(i)); let v = pickOne(H.r, 3); if (v >= k[i]) v++; k[i] = v; return k; }      // one place becomes something else
+function begin_(H, k) { H.cells = range(KINDS).map(() => [[], []]); follow(H, k); for (let i = 0; i < FIRST; i++) { put(H, fresh(H, touch(H, k.slice()), true)); H.made++; if (i % 250 === 249) trim(H); } }
+function chosen(H, sort) { const full = []; for (let c = 0; c < KINDS; c++) if (H.cells[c][sort].length) full.push(c); if (!full.length) return null; const l = H.cells[full[pickOne(H.r, full.length)]][sort], m = 1 + pickOne(H.r, l.length); let b = pickOne(H.r, l.length); for (let q = 1; q < m; q++) b = Math.min(b, pickOne(H.r, l.length)); return l[b]; }
+function round(H) {
+  H.round++; const kids = []; for (const sort of [YES, NO]) { const p = []; for (let i = 0; i < PARENTS; i++) { const g = chosen(H, sort); if (!g) break; p.push(g); } if (p.length < PARENTS) continue; for (let i = 0; i < PARENTS; i++) { const a = p[i], b = p[(i + 1) % PARENTS]; let u = pickOne(H.r, T + 1), v = pickOne(H.r, T + 1); if (u > v) [u, v] = [v, u]; const k = a.k.slice(); k.set(b.k.subarray(u, v), u); if (H.r() < SLIP) touch(H, k); kids.push([k, a.kin || b.kin]); } }
+  for (const [k, kin] of kids) { put(H, fresh(H, k, kin)); H.made++; } trim(H);
+}
+const keptOf = H => H.cells.flatMap(c => [...c[YES], ...c[NO]]);
+function renew(H, anew, copies, drawing) {      // anew: all marks and kinds are worked out again; copies: a changed copy of every garden; drawing: the wombat’s own garden goes in, too
+  const all = keptOf(H); if (anew) { for (const c of H.cells) c[YES] = [], c[NO] = []; for (const g of all) put(H, judged(H, g)); } if (copies) for (const g of all) { put(H, fresh(H, touch(H, g.k.slice()), g.kin)); H.made++; } if (drawing) put(H, fresh(H, H.drawing.slice(), true)); trim(H);
+}
+const shownBy = H => H.cells.map(c => { for (const g of c[YES]) if (differ(g.k, H.drawing)) return { k: g.k, s: g.s, cell: g.cell, born: g.born, kin: g.kin }; return null; });      // the best of each kind that isn’t the drawing itself
+function branch(H, r) { const B = helper(H.axes, r); B.cells = H.cells.map(c => c.map(l => l.map(g => ({ ...g, kin: false })))); B.drawing = H.drawing; B.aim = H.aim; B.round = H.round; return B; }
+// The ways to tell the helper about a stroke
+const GO = 0, START = 1, PLANT = 2, FRESH = 3, WANT = 4;
+function tell(H, way, k, at, locked) {      // at: the places of the stroke; k: the garden with it
+  if (way === START) { if (locked) H.lock = at; begin_(H, k); return H; }
+  if (way === PLANT) for (const c of H.cells) for (const l of c) for (const g of l) { g.k = g.k.slice(); for (const i of at) g.k[i] = k[i]; }
+  if (locked) H.lock = at; if (way === WANT) H.want = at; follow(H, k); renew(H, true, false, true);
+  if (way === FRESH) { for (let i = 0; i < FIRST; i++) { put(H, fresh(H, touch(H, k.slice()), true)); H.made++; if (i % 250 === 249) trim(H); } }
+  return H;
+}
+// ---------------------------------------------------------------------------
+// Averages, counted beforehand by a second program in another language, over gardens by the recipe
+// ---------------------------------------------------------------------------
+const AVG = {
+  M: "04d0um06a18808q1j20ay1tk0cw1x60q50sq0y916u1411j318k1tm1ak1x30450v605q18n0761j709m1ti0bg1x50qs0qs13s13s1cx1cx1oq1oq1uw1uw09g0ko0uw15w1br6ek6bj09q0j80a52ib0ch0ij06w25u7k27g57ec06e0us0m50ur0ii0hp0iv0gs0ix0hl0ds13u03o0eq04r0kk05c0o205z0qk06l0rl0d40dv0h30js0j30np0l20qo0lk0rj03m0eq04q0ke05n0o10660qq06m0rn0dw0dw0jh0jh0n00n00q30q30rm0rm08l0ea0hl0kd0lk5t15m802s07t0b20y608308z09s0qz7jp7gg7ek04o0ew0ce0e90g30e70g00e30g80e00cv0wt04n0i508c0uc0bi16z0fu1mt0hw1vw0ga0gy0na0rs0ue14w12k1l91791uw04m0i807q0uy0b11840fm1n10i11vo0gi0gi0pv0pv1021021e61e61rt1rt09f0ke0ve19o1hu5im5d400004a07z2ok0770ax07g2c67m87g37ea06d0i10es0i20eq0d60eo0cs0dy0dh0bg1dx0481ig0561oq0661sx0761vu0921x31bl1ei1ez1mf1gr1rf1hi1vn1gd1x704f1ih0591om0661sa06w1vl0861x71cc1cc1jd1jd1ns1ns1sf1sf1vc1vc05v0cf0ij0qz11c79t7af0460b809640a0sg19308k3nt7mx7gk7ey06g1i10xo1ib0th0s60th0rh0te0t20pt14g03y0nh04c0pe04q0qd0560r405p0ri0ly0mk0nd0oz0ny0q60oc0r30oq0rj0420ni04e0pd04q0qa0560r305b0rm0mq0mq0on0on0pn0pn0qr0qr0rf0rf08f0cq0fe0i30k06xb6sa00004d0701rs0gm0k20721gc7n67fx7en0580nm0jg0nm0qz0og0qp0ot0rm0q20mk0wo04g1900671ii0751nt08g1t409v1wo13a14z18r1f61bo1ly1dm1sf1e61wh04d18s05p1ha06q1n107y1t00971wu13y13y1ay1ay1gc1gc1n21n21tw1tw08x0io0qr1101b97cl78z00p03k07l3o10lf0x407n39y7ni7h37fc06n1910pq18u0ws0v80wv0ul0ww0wr0q21ez0631x406l1x806q1x907c1xc08n1xd1rj1tc1ql1w31pp1ww1nj1x81k31xd05y1x40611x70631x80681xb06w1xc1s21s21tu1tu1um1um1vd1vd1wa1wa02q03g04k07m0gf7g279s00p07n0ax4om1581ud09d4mm7ng7gf7eg0811x518z1x413912r13i12013b12d12217r04w0re0500rj0550rm05e0ro05r0rr0qq0qw0qo0r90qk0rj0qi0rp0q70rt04x0rf04w0ri0530rl0580rq05k0rs0qv0qv0r50r50rd0rd0rl0rl0rt0rt05j07h08t0at0d56wm6tf0000270a61zt0lf0qd09p1zj7ou7g57ep0670re0n40re0y50w50xv0vq0xu0wi0vd0y705i1vq0601w606f1wi0771wx0841x81r81s71rd1v41r31w71qc1x01oc1xe05i1vt05o1w905y1wj0681ww06v1x81rd1rd1tb1tb1ug1ug1vu1vu1ww1ww01x02t0400770e07n07iu00000009h3tf16a1sx09r3op7p27gl7ee07b1vr11w1vt1de1cr1db1cc1dj1dk1bx1j208v1xe09a1xe09g1xe09s1xf0ap1xg1rj1t61qq1wc1pa1x31mm1xd1ir1xg0951xe08u1xf08z1xf0921xf09m1xg1sc1sc1u31u31uu1uu1vo1vo1wg1wg02702602k03d06074y70300p04w0i64fu13o1sv0gl4gf7ot7gn7ep0b01xe1c81xe18k18u18m18l18n17a16g1b705f0rs05i0rt05s0ry05w0s10650s30rb0re0rc0rl0rb0rq0r90rw0r80s105e0rs05f0ru05i0rx05o0s005t0s30rf0rf0rm0rm0ro0ro0ru0ru0rx0rx06i07407u08w0a16yp6uo00001r0eh1o90lq0qc0en1r67pb7gh7ey06q0rs0oc0rs0wv0uy0wz0uz0x30vt0tj0zc06k1xf0711xg07d1xg07p1xg08a1xg1su1ty1ta1ww1t41xd1se1xg1qq1xg06f1xf0641xg06c1xg06j1xg06u1xg1t01t01ut1ut1vq1vq1wj1wj1x41x402a02c02t03r05b7n07bm00002t0e33iu17e1tw0de3hc7p87gm7en08n1xg18u1xf1kw1kp1kw1js1l61kv1j11ob03m0vs05f18o06q1ig08d1t70ah1x20q70s50ww14h1191fq1621s81831x203d0wg05a18p06u1jc0941ta0av1wx0qw0qw1111111a51a51l41l41su1su0ch0qg11q1eu1mk6455xw02g07t0bu3i90bs0jw0au3427kg7c97ba06u0w80jq0vv0j80h60jk0gq0jl0hs0dp14j03f0fe03z0la04f0og04n0qy04w0rm0cf0dv0fa0k60ge0nz0he0qr0i00rp03f0fk04a0l804r0oe05d0qj05m0ri0da0da0i80i80lp0lp0pa0pa0qy0qy0b50hl0l70o20p256h51y00p08b0a024e07109208a1o37jd7ai7as0550fc0bv0fe0gj0dx0gv0dl0gh0em0bu0x004y0jk07g0vv09h17q0c31n20di1v00fk0ha0kb0s60oj14r0t41lw0v01uy0520js07e0w009j17u0cr1mj0ek1v40gc0gc0mi0mi0tb0tb13b13b1ch1ch0d00pe11e1h81pm57v52202g07a0bk3wv0670b90ar3lp7me7c47bk0730jg0cm0ju0ff0df0fh0cj0f50ex0bg1dq0281ka02v1qf0391tt0441we0541x918o1bf1by1l71d61rc1di1vu1bw1x802e1k702r1qn0341tr0401wd0501x519u19u1gw1gw1l41l41py1py1td1td08c0fy0ml0vl1767hg7g10340710d14tp0p01a60dq4fy7m37bz7ba0521k30kw1jq0u50rk0uc0r20uf0tu0pt1570380o603i0pu03q0ql03u0ra04c0rs0lh0mb0m10or0md0q80m40ra0lp0ru0380o003b0pq03n0qj0420re04b0ro0m20m20nq0nq0p00p00qg0qg0ra0ra0ax0g60j20ln0nc6oa6ni00001f0d92pj0ex0jz0bq2ch7nh7aq7ax04w0o10ez0o00s90on0sc0oq0sj0rq0ml0xj03818q04m1hp0591ms06a1se07e1wg0wf0yp0z419r10b1j41121rg10m1wd03b18b04p1hp05n1nb06x1so0821wi0xc0xc12k12k1601601au1au1h91h90ad0l20u115q1gh78f75900d01r08n4n40im0x40al4j17o57ay7b206a18o0g918w0xq0to0xb0ss0xm0xm0py1ff0281x602k1x902u1xa03a1xb04i1xe1mv1oj1n31sz1mq1vn1l81x21id1xc0231x602i1x902q1xb0381xc0421xe1ne1ne1pp1pp1r31r31sq1sq1uk1uk03j05006y0bs0o47hg7eb00d02s0dw5gv0zh1tn0by5fg7nr7b77b00521x60nr1x613m12e13o11u13u12z11h18d0360ri03d0rp03l0ru03r0rx0440s50pj0pu0pj0qp0pi0ra0p20rs0ol0s503a0rg03h0ro03k0rs03t0ry0470s20ps0ps0qa0qa0ql0ql0r10r10rk0rk08g0bb0d60f90hq6t56n500001s0go2ss0j70pn0fi2wj7p67bt7b805h0re0ih0re0y60u60y90u70yb0x20un0ze01r1vr0251w802d1wm02m1x003f1xc1dd1fc1dt1oo1db1u01c31wp18r1xa01u1vs02b1wa02l1wn02y1x203n1xd1e61e61gr1gr1in1in1kq1kq1o01o002v04o06i0ae0ir7kk7k800000d0da4ua12y1s30dd4sm7oy7bn7b404i1vu0g61vt1e61b01ea1aa1ea1er1bq1kq03k1xg03n1xg0401xg04k1xg05i1xg1pf1qs1pj1uc1p11wa1nl1xa1kd1xg03g1xf03o1xf03w1xf0491xf04u1xg1pw1pw1s01s01t01t01tz1tz1v91v902y03a03y05k09v74y6ze00d02g0n352e0yy1ro0ky53d7o27ck7b406k1xf0u51xf19z18s19z18l1ai18r17d1d703v0rz03x0s80420se0480sj04g0so0qj0qt0qp0rh0qk0ru0qc0s80py0sg04b0rz04l0sa04n0se04w0sl0560so0qq0qq0r70r70rg0rg0rs0rs0s60s60a40c70di0ez0gg6kt6hm00001j0kl2qe0j50pv0la2s27oy7a77a705y0rx0k00rz0yo0vl0yt0vl0yq0xy0u411402i1xe02q1xe02u1xe0341xe03n1xf1fv1i11h01ru1gv1wc1ft1xe1do1xg02g1xe02i1xe02o1xe0321xe03f1xe1ge1ge1jj1jj1lb1lb1nz1nz1qw1qw03a03u04n0690937i57b60000590kh4lk1321sa0jt4kq7p67b07b705k1xe0m91xe1kw1hj1ku1gd1kt1kt1hm1p603e0u405218n06h1j60841th09v1wy0j60mb0o40zq0r81ct0tp1ra0v31wq03j0u705317k06k1ie08g1sg0b11wg0ko0ko0uo0uo12s12s1bt1bt1jd1jd0eq0ui16c1jo1qj5h25dj03n09j0jq4dj08v0i00he4ef7kx70973i05p0v60b60u60ju0g10js0f20k30il0d716902u0hj0320mm0380ox03g0qt03r0rq0ak0du0bq0kj0c50o40ca0qn0ch0rz02w0hr03b0mn03o0oz03t0qq0440rx0c80c80gs0gs0jv0jv0mi0mi0o70o70ep0ko0ne0pl0ql4yn4xq04p0gc0rj34z05z08e0n53eh7iz72273y03x0h40980ha0j60ed0j60dl0i90hg0de0y104k0kx0600wr07d18k08s1mn09o1vb0d60fe0ff0nt0h31070jf1j80kt1v104r0kg06p0x408418t09t1mb0at1tw0ee0ee0i60i60m00m00qx0qx0x20x20ga0su1581jv1t24kf4c900v06t0k04tv05t0bc0hp4qq7ln72e74306l0lg09x0kg0gb0c20ge0bf0gt0f80aw1ff02a1kn0311r103x1u40541wh06t1xc10113g1351fd1411n214m1ug14d1x402e1kg0351r003w1u20521wc0731x91211211801801bw1bw1gm1gm1lq1lq0aj0ko0ta14x1hp7bj79t02304x0md5ji0jg18n0mk5bx7lh72p73n04s1k50bt1km0vy0qh0vt0p70wd0w50pt17a02i0or02p0qb02t0qy0340ro03g0sd0i90ka0im0nj0ih0pk0hm0r50gs0s202s0oq02v0qd03b0r103h0rs03q0sg0jo0jo0lh0lh0mn0mn0o00o00p40p40eg0jc0ll0o50pr6qj6oz00p07d0rr3yp0cb0iq0sh3q87nf72w74r03y0oo0a70oo0t30mv0so0m00sw0ss0m30yy04s17i06j1gn0751mv07v1si08g1we0oa0qv0po0zy0qd1c20qd1pt0pt1vt04k17e06f1h607e1n408e1t508y1wi0ps0ps0t50t50vi0vi0yh0yh12o12o0ht0up14s1fe1o46rl6j900d02t0nz5a90eh0t80pk55e7ls72973r08017r0c617o0xy0ou0y50nc0yd0y30o01hx01x1x102k1x50321x70401xa05o1xe1bs1f01cl1mb1cd1rh1bd1w118q1xc01x1x102l1x40361x70461xa05w1xd1cv1cv1fu1fu1hu1hu1kj1kj1o61o605307i0ag0gy0w17gu7du01903m0rw5te0ro1q10oy5uk7m572a74404e1x10bv1x114b1081470z514s14410919s02w0r20340ri03d0ru03j0s703v0so0mb0no0m30p80lp0qe0l00ri0k40sc02s0r60310rj0380rs03j0s20420sh0n40n40nw0nw0oa0oa0ou0ou0pm0pm0cm0g40i70ke0mu6gt6d600001f11q3sy0fd0nk10o3s97oo72174l0470r60bj0r80z60th0yu0s40zi0yz0sq11201m1vt01y1w60291wh02s1wq03q1x514u16914a1by13d1mi1181w60xt1x701g1vv0261w902i1wk0321wx04c1x515y15y17417417o17o18k18k19s19s0480780a10fs0rb7ke7ha0000000v35ac0um1nw0su5cy7nz73y74j05i1vx0991vy1ez1861f01841fc1g51ae1lx0251xd02h1xd02m1xd0331xe0411xe1f01ht1gb1ob1g01sg1f01we1bt1xd01z1xd02f1xd02o1xe03c1xe0491xe1g11g11j41j41kp1kp1mv1mv1q11q104j05u06w09o0gn6wm6r800d03h1bk54a0ri1lh16c5937na73g73i0471xd0cn1xd1a816p1aa15d1at19r14o1ds0360rd03a0s103m0se03x0ss04a0t20n90ob0n30pr0mu0qm0mg0rt0ly0sn03d0rh03s0rz0420s704c0si04p0sv0nv0nv0ol0ol0ox0ox0pf0pf0q40q40dq0h00iu0ko0m466862m00003g1783k90fk0nd1723kn7p172r74b04i0rk0df0rl0yp0tt0yo0su0yz0y00ra11z01e1xf01q1xf01x1xf02b1xf0331xf17l1961731ei16b1ob1541ww1241xg01j1xf01y1xf0241xf02e1xf0381xg18i18i19h19h1a11a11aq1aq1bs1bs04k06n0860av0gl7hm7bh00000j15v51q0wd1my15p5297on73073h05a1xf09y1xe1ml1g71m91ff1mo1nd1gv1rc03a0vm04s18b05x1is07b1ta0981x10h90k20l50x30nn1ak0pv1qi0rg1ww03r0vk05e19q0701ka08f1ti0aa1wv0j80j80qt0qt0xk0xk16q16q1ez1ez0gu0w818e1lh1sa5f558001a06i1234ll0830hd0wl4jx7l16xj73x0540vg09v0vn0ld0f90lc0ej0lf0ki0d717202l0iv02q0n802x0pb0350qt0390s508o0c40940jr09h0nh09r0q709l0sa02o0iu02v0n70350p103d0qn03p0s10af0af0eo0eo0hy0hy0k80k80m00m00fo0kx0ni0pd0qy5a258b0690hz16b3kl05a07t10l3mp7lu6xt71o03l0iq06m0ig0ka0ev0k70e80k20k20cu0ys03j0l204i0wr05c18d0681m206m1v30c10e80cw0km0do0wg0ez1hv0f61u703t0ls0530xe0671940731mr07m1ub0d80d80g20g20id0id0ln0ln0oz0oz0ho0u01621k41tk4i14bs00x0650w658r05i0ao0tj5bl7ng6v272t04v0ls07v0l40he0bu0ie0ay0i00gw0ax1h902b1kh0381pm03w1t70581vz0711x30v20yk0xl18h0ym1if0zg1ss0z11x102c1k803d1q00481th05o1w807m1x30xb0xb12g12g16i16i1bs1bs1gx1gx0b40lg0u816e1jk7a178k00x03a14y5h50gk15714b5ap7l76vw71z04n1k20941kg0w50op0w50nt0wg0wn0o817f02s0om02w0q502z0qz0310ro03c0sw0fo0ix0f60lz0er0o80e40qh0d70sp02o0oi02y0pz0340qq03f0rr03q0t50ha0ha0j10j10k20k20l40l40md0md0fi0ke0ml0oi0qi6gv6fu01z07r15y4aa0a80hf14c41m7n76v772103i0of07d0on0sm0m00t70k50t40tn0ko10q03t19y04z1id05g1ns0651t606f1wf0kp0nf0l10uw0kv16k0kc1oa0j81w404419g05m1i00671nq06y1sf07h1w80me0me0oa0oa0pk0pk0r30r30t00t00jd0x61721i91qb6yc6qq00402510k5j00d10tg10l5fi7mx6wk71v05x1ac08p19k10p0mq10i0l311a1160om1jf01z1x002m1x20331x704f1x906q1xc17119q17y1hj17x1nq1791uo14x1x901q1x002t1x203i1x604u1xa0741xd1861861bh1bh1dk1dk1g21g21ja1ja05q0910ck0ki10w7bs79800401z1dh5ia0nq1km1845ms7l56wz72c04d1x009m1x01520yy14y0xp15w15h0ya1ap02i0qu02u0ro0300s60370so03j0ta0ju0lh0j30ns0ii0pf0hr0r60gq0t102u0qv0380rm03f0s503o0su03z0tf0kq0kq0lg0lg0lo0lo0m90m90my0my0do0hd0jr0lz0o86ar65n0080161fu4530d30ly1h93zh7oo6x071j03w0r008r0r10ze0qz0zc0pf0zy0zy0r612p01n1vs0291w802j1wn0311x003u1xc0uy0xq0u81470t91eb0rk1tv0ok1x401p1vt02e1wb0301wq03i1x104i1x90wf0wf0xx0xx0ys0ys0zy0zy11i11i0670ad0eb0l60ww7iy7f000000l1jf57n0md1hn1g65ay7ng6x872k0471vq06c1vp1fk13g1f01281fy1gp1761n501p1xe02h1xe02v1xe03f1xe04f1xf18k1az1a11iq1a01p718w1vc15z1xc01x1xe02h1xe02x1xe03l1xe04p1xf19u19u1d01d01es1es1gu1gu1je1je05f07j09b0cz0kk6y06rb00d01e25o4rn0mc1e020b4us7lz6w87150461xe08y1xe1ai14o1ao1371bb1au10x1e80330r903f0s103i0si03s0t40420u10k10lw0jv0oa0jp0pl0j40ra0if0t403c0r603o0ry03y0sk0470t504h0tu0l60l60lv0lv0mc0mc0mu0mu0nc0nc0ff0io0k80mg0op5zv5ta00402d1yw3r20co0kn1zr3nw7oo6vh7280460re09l0rl10g0rn0zt0qo10r0zp0q014801h1xg01l1xg01r1xg0261xg02o1xg0zf1200ys17u0xp1h10vt1vh0sm1xg01c1xg01n1xg01z1xg02e1xg02z1xg10m10m12612613413414a14a15j15j06s09k0bk0fc0lf7f07bg00000h1ws4wm0nn1g91x24wo7ob6vm70z0411xg06i1xg1m71c01mf19x1mv1ne1ce1rq0ay0w00hq1a60nu1kw0t81ua0xm1x60wc0wj19h1a41ie1jk1s21u21u31x80as0v60h918s0mr1j80t21t00w61wv0w30w319p19p1k11k11tz1tz1x71x707l0eh0jx0ox0r54xs4q700p00p00f2w00dv0jc00c2fi7ji7h17gz0cy0vo0tc0vx0ho0hu0hu0i00hu0hz0d912g0510f006y0lc0830ok0970qo0aa0rf0dr0e40ji0kc0mq0nx0p30qk0ps0rd04q0ew06c0lg07f0ob08a0qg09f0ri0ea0ea0jh0jh0nd0nd0qg0qg0rf0rf0760bl0dx0fk0g24tm4mt01e04z00d23u07l09l0041pw7gk7gn7gn0580fc0d70eq0f00e70fb0e90fr0en0cg0vz07e0iq0dz0wa0l019m0tt1nq1111vp0jb0jg0us0vb1701831l81n81st1w207b0ie0d70ut0jf1760rf1kw0zf1up0jt0jt0ui0ui17z17z1ns1ns1w41w408y0ia0r010816344m3rp00000q01i2uw07q0bk0182gb7hj7gy7gv08m0iu0gq0i20ej0eh0dx0ej0e80dj0au1cq0fe1jp0k11q70n41to0qe1wa0tx1xc1jt1k21po1qb1ss1ts1uk1w31ua1x80fe1iy0jm1pm0mj1t80ph1w30su1x81k61k61pv1pv1ta1ta1w21w21xa1xa06e0bt0gr0mp0su5k05dj00000000c2f410f1ad00a27x7lr7h27gu0hf1jl1cw1kh0tu0t10t70t80tv0tj0pu13w0620ny0710pk07t0qa08j0r409l0ri0nz0o30p40pi0pv0qe0qb0r10qc0rf0600o406u0po07g0qi0850r008y0ra0o70o70pr0pr0qg0qg0r60r60rm0rm06s0b40de0fl0h65x75ql00000p00m1z90hc0lm00q1kb7j87ha7gr06r0nz0l40nx0qx0qm0r20qq0r20q70nv0wp0c019n0gv1iq0ki1o30pi1t60vj1wo1bi1bs1j81jw1nv1ou1sd1tv1us1wy0c419g0gi1i80k21nm0ot1sv0tk1wf1b81b81j01j01oi1oi1u11u11wt1wt0920io0rd1241am5im59l00000000v26b0r10xt00v25o7kn7hc7gx0eg19j11f19r0y30y40xt0xo0xz0wf0r61f40kr1x50lz1x70mp1xa0o51xe0q01xf1wz1x21wi1x61w41xa1vg1xc1th1xe0kw1x50ls1x80mc1xa0na1xd0ov1xe1x41x41x71x71x81x81xc1xc1xe1xe02203d04y08r0i45dr59l00000001h2ad1js1wq0181zk7mp7gy7gu0m31x41rc1x413n12q13j13813k12m13917h08y0rj09s0rl0a60rn0ao0rr0b60rt0re0rg0rd0rj0rd0rl0re0rp0rc0ru08q0rj0980rm09j0rm09s0ro0a30rr0rh0rh0ri0ri0rm0rm0ro0ro0ru0ru06f09a0ay0cq0em5f555o00000000d1qe0mh0rf00f1cp7my7fz7gh09y0ri0pv0rl0x90wd0xc0wg0xd0wo0wt0x20ku1uy0mr1vi0o21w10q11wk0t51x61uy1v21v41vj1ve1vy1vm1wq1vc1x60ki1uw0ly1vj0n91w00p51wg0rk1x41v41v41vm1vm1w21w21wn1wn1xa1xa02s04s0760c50l054q4sx0000000091rn1j31ua00b1l17nv7h17gq0mc1uu1la1vf1da1ca1d51ca1d81cf1cj1hz0qd1xe0rg1xe0ry1xe0sj1xf0te1xf1x21x81wg1xd1vq1xe1u61xf1rb1xf0q21xe0qs1xe0ra1xe0rs1xf0su1xg1x71x71xd1xd1xe1xe1xf1xf1xg1xg02v03w04q06a0a24o24l00000000172m11jk1x400x2bk7nk7fp7gl0rk1xe1s01xf18k19018v19419218718t1aw0ai0rv0b20rw0b70rw0bh0rw0bo0rx0rr0rt0rr0ru0rp0rv0ro0rw0rm0rx0ai0rv0az0rw0b90rw0bf0rw0bm0rw0rt0rt0ru0ru0rv0rv0rw0rw0rw0rw0680870920ab0bf4q54ke00000v01h1hf0ne0rp0111bb7od7hl7gm0bv0rw0qo0rw0wy0vx0wp0vv0wx0we0vb0x50rz1xc0t01xc0ti1xc0tw1xc0ux1xc1xa1xc1x11xc1ww1xc1wr1xc1w41xc0se1xc0tb1xc0tn1xc0u21xc0us1xc1xc1xc1xc1xc1xc1xc1xd1xd1xe1xe02m03x05206r0a445b3wb00000000s1hx1mo1x500w1ef7ot7h67gr0u01xc1r21xf1lz1l71m41l51m71ke1lt1nm0840v30eq19k0jf1k80p71tu0sv1x00w00wf18h19s1hg1ji1qe1t91rz1x407w0uv0ej18p0jq1jf0pf1sr0ty1wq0wu0wu1a31a31jh1jh1tu1tu1x31x30g90vi16p1i91nv4ep49h00001200046g0bm0hw0003vx7jt7bf7c80bb0vk0o30to0hj0hd0hz0hn0i30hq0c412e04m0ey05w0l606o0og0800qn0900rm0df0dt0i10j50lf0n30o40qc0oq0rh04o0ey0640l30740o70840qe08y0rf0dz0dz0jl0jl0nd0nd0q60q60rd0rd0ba0i00lg0nz0p84ec48f01102h0063om06n09c00432d7cg7bg7bx05g0f70ca0ex0fi0dn0fh0dx0gd0fa0bg0wt06q0i70c60uu0ip19r0qp1o00zg1w00jj0jx0tm0uw14e16m1ia1mi1pf1vn06k0hn0bp0t20hf15n0q91k10z51to0jp0jp0vc0vc17i17i1nk1nk1w41w40cq0pl14d1iu1rf3d735f00d01f00446c05v0bc0013xl7jw7cb7cj0800hu0dt0gw0ea0eg0dv0e50dx0ci09r1d506q1j90ab1pl0d61tb0gh1w60k61x91kk1l51or1q31qx1t21ss1vw1rj1x906u1j00ai1pt0d41te0fu1w50ix1x61kg1kg1pu1pu1te1te1wa1wa1x71x70a30k40su13a1d85te5kc00000000a3p20x61a90053kc7lm7bg7cb0b01jc1001jq0ub0td0tv0t70ub0ud0pr14a04o0o705o0pr05z0qg06m0r207q0rl0nl0o00oi0pe0ow0q20p50qu0pf0rg04h0o405b0pn05v0qh06s0r207j0ri0nz0nz0pd0pd0q30q30qz0qz0ri0ri0a60ga0j80ly0nj5e358j00d00p0033o30f60lr00131z7jv7bt7bw05j0o60hg0o60qx0q70rk0qb0rx0qu0ng0wd07h18g0ba1i60ed1nq0j81t60ox1we1b21bm1j21ki1nf1pf1qu1u71s01wt07k18i0bn1i60ex1n40k21sq0q81wa1b11b11jp1jp1oy1oy1ty1ty1x01x00d90rc11f1dn1mt52n4q80000000053fw0my0wk0073fe7k47co7by0al18q0pv18d0xt0xr0xo0x50xv0x00pj1fm09r1x00b01x40c51x60dh1x80fm1xc1wh1wn1w01x21vi1x71u51xa1qt1xc09e1x10ao1x30bw1x60d61x90f51xc1wl1wl1x01x01x61x61xc1xc1xd1xd02x05407j0ca0mw5jb5g70000000063hp1en1ww00438v7nu7d17c60bu1wz1ab1x313h12813812213f12w12g1770610rl06h0rr06u0rt07c0rw07o0rx0rd0ri0rb0rn0r70rq0r30ru0qr0rz05t0rm06q0rq0730rs07j0rv0840rx0rh0rh0rm0rm0rq0rq0rt0rt0rz0rz0820bi0do0ge0j24y44kb00000d00532c0k00rj0042l57mu7d37c506t0rn0lo0rl0x70wm0xp0wk0xv0wm0w30xe09w1va0bm1vq0d11w30fe1wq0iu1x71v81vh1v51w21v11wh1up1wz1to1xe0a91va0bu1vr0d31w40f01wn0i91x31vi1vi1w51w51wf1wf1ww1ww1xb1xb03a0680920ga0sl4yh4w20000000052pz1f41ui0062je7mk7bq7bo0ck1v90z71v61fg1dg1fi1d91fj1ek1dn1k60bp1xf0cq1xg0dn1xg0eh1xg0fr1xg1wt1x21vy1xc1uy1xe1t81xg1pi1xg0bl1xf0cu1xf0dr1xf0em1xf0fu1xg1wz1wz1xb1xb1xd1xd1xe1xe1xf1xf03304f05i07u0cn52n5az0000000073ow1er1xe0053cg7o07bx7bv0ej1xf1d01xg1ap1ab1ap1ak1ay1a51a71cy06u0s607o0s80830s808r0sa0970sc0rz0s30ry0s70rx0s90rq0sa0ro0se0700s707w0s908a0sa08i0sa0920se0s40s40s80s80s90s90sa0sa0sd0sd08w0br0df0ey0go4gr4jh00000000f2s50ld0s800e2fo7ny7c47c208l0s60nn0ru0y30w50y60wp0yf0w80wi0xw0ff1xc0gy1xd0hu1xe0io1xe0ju1xe1x71xb1wn1xe1wc1xf1vs1xf1uy1xg0ez1xc0ge1xc0ha1xd0hr1xe0ip1xe1xc1xc1xf1xf1xg1xg1xg1xg1xg1xg03o05z07u0ax0fy3sh43z0000000022o01gx1xb0042ge7og7b27bx0hx1xc1c51xc1n11l91n31lf1my1lw1ln1ok0790sw0cn1730gj1ja0lm1tw0oi1x80ui0vk15a1841dm1i91lb1t11m71wy07e0sk0cu16o0he1hr0mt1sn0px1wg0ve0ve18r18r1j61j61td1td1wy1wy0k010e1dd1oy1tc3xc3q100d00v0004tx0a00fm0024kq7io75073y0ab0tw0j20td0ip0hw0i40hw0j80i30bb14e03s0gi04g0m304u0ou05m0qo06j0rp0ch0dc0gd0ix0j30my0kz0q20lf0rf03u0g104s0li05d0o00660q50740rf0da0da0ik0ik0n10n10q00q00rb0rb0dg0ju0n80pe0ql3z83vl00601k00043c06m09b0003ud7dn73j73s04i0fs0a80g80h60du0gz0do0gy0gd0b30xv05f0gw09e0te0e71820kq1na0r71v90i40iy0rm0u91221791d01mc1iq1vd05c0g209o0qk0f512u0mj1hm0u81st0js0js0v20v21721721n31n31vq1vq0e30qr15c1ki1sp2qs2kf00j01y0064yx04o0ai0084yb7k272773f06q0hf0b20h40dv0e00d30eh0eo0d608q1er05n1hg0991pc0bu1t60et1wc0hn1xa1jq1kk1o61q61q81te1qs1wa1oc1xd05c1gj09l1ok0ca1se0fr1vr0je1x31k01k01qg1qg1u11u11wh1wh1xe1xe0g10vb15a1fu1o65g759r0000060004lu0t616o0014hr7jc72n73o09r1hj0l81in0wh0u20w70u50wh0vo0pg16q03d0oy0480qa04p0qv0560rg05t0s20ni0of0o80pu0od0ql0o80rb0o00rp03d0op0480q204o0qo05c0re06c0s30oh0oh0pu0pu0qk0qk0r80r80rp0rp0bd0hk0kr0nk0pi58154100600j0005140e40n00004hm7i074w73s04a0ov0c00p60tm0qy0tf0r90tk0tx0on0yf05w16a09q1g80cv1lx0h81rz0m01wh19r1bh1ga1k41jj1oy1mo1tt1mr1wt06m1620b21g00eh1ls0j81ry0ou1w51bz1bz1jw1jw1p71p71ue1ue1wv1wv0iu0z819s1ka1s24nw4ap00600p0024fi0ij0sx0044l67jr73p73l09p16a0fc16p0yv0xp0yo0xg0yd0y90mw1h003e1ww04x1x105z1x507k1x809l1xc1w01wm1v61x01tu1x71rr1xa1mg1xe03j1wx0581x206b1x60811x90a81xa1wk1wk1x41x41x91x91xc1xc1xe1xe04p0960de0kt0y65p85j50000000004hk1ac1wr0004aq7ls74o73v06u1ww0nq1ws15s12t16212s16515j13119804e0rj0580rp05p0rw06g0rz0720s40qw0rb0qk0rl0q90ro0pu0rt0p80s204h0rg05j0rm05z0rs06l0rv0740s60rc0rc0rl0rl0rq0rq0rt0rt0rz0rz0br0g70io0l20n84fd4970000000004k90hl0rm00045z7m173373z05j0rk0eq0rn0z30wu0yr0wv0zc0yl0wj0z403j1ug0541v506c1vn08g1wa0c91wy1ul1ve1u21w51ti1wo1s71x41po1xe03i1ud05g1v506z1vo09c1wg0di1ww1vb1vb1w81w81wo1wo1x11x11xc1xc0560a40fg0pj14j4yh4rj0000000043mz1ah1tq0043je7k875b73w06h1ui0e11v21hh1dn1hd1dd1ho1ha1dg1ma05g1xd06l1xe0791xe0851xe09g1xf1w41wm1v91x51u71xb1rc1xe1lj1xf05h1xd06l1xe07d1xe0891xe09w1xe1wo1wo1x41x41x91x91xc1xc1xe1xe04n06v08z0cb0im56451w0000000004mv1ab1xd0004dn7nq73b74008t1xe0ry1xe1c61af1c61af1ck1c11ak1e004w0s605z0sc0670sf06u0si07c0so0rq0s20rj0sc0re0sf0r70si0qy0sq0540s60620sb06m0se07a0sg07q0sl0s10s10s90s90se0se0si0si0so0so0bs0g60i80jw0lx3ti3ri0000000004bn0iq0sf0003z87ne73w74b06a0s60h00sa0zi0xu0zl0xz0zi0yf0wd0zi05p1x706y1x807r1x808w1x90aj1xe1wq1xa1vg1xd1uo1xe1tn1xg1rk1xg05l1x706q1x807o1x808t1xa0ap1xe1x81x81xd1xd1xe1xe1xg1xg1xg1xg04i07z0b40fr0n13q13wt0000000003ce1dy1x70013927ng74474b08j1x80nb1xd1pw1m01q11lx1q81ph1mw1qe08f0um0dp1a10h81kw0l81tv0o51x00vv0xg15p19k1cm1ip1jo1ta1j81x60920uf0e418b0ig1jw0mv1sn0q81wd0xj0xj1a11a11jg1jg1t91t91x51x50oc1591h31r51v237r30x00h00t0005m00990e50005i47hz6xg6ws0b50vq0hq0us0je0hv0jh0hs0k00iz0ba14203g0i20420mz04l0p20560qt05o0rn0c90dh0f60ik0he0mj0j50px0jg0r803r0hk04q0md0530ob0650q506u0ra0dj0dj0iq0iq0mv0mv0pu0pu0r80r80fa0l40ni0pk0qg44z42r01602g0004nc06h0920004h47ci6yv6xi0420hs08e0if0ja0dj0in0du0jw0j30bq0xy04s0hi0910uj0df19c0ig1o90ms1vl0iy0k40rj0un10c1781bg1nk1eo1w105a0h709j0s00ei14z0kz1il0ql1sq0k30k30uq0uq16q16q1mu1mu1vg1vg0er0s716y1lt1tc2uk2j20080120005nt05d0aq0005mh7jz6xy6wz06d0i60a80i80er0eq0ec0el0f60dz08q1gb0611ik0a31q00cn1tt0f21wc0gw1x81kk1m61nq1rc1ol1tx1of1wi1km1xc0671ig0ao1pm0d51t60gd1w60in1x41m91m91rg1rg1u71u71wj1wj1xc1xc0jm1081a11jk1r55684zz0000000005580rw17600056e7fh6z76xv0aq1j00io1i50xl0tz0xr0tv0xy0y20p916f03l0p604h0q904u0qt05h0ri0600s30my0om0n00pw0n00qu0mg0rg0li0rw03v0p004o0pz0560qg05v0r406t0ru0on0on0q00q00qr0qr0rg0rg0rw0rw0e00jt0mn0p00qk4xk4s800400p0005fm0d40nl00054g7hf6yv6xh04h0p20920oz0uc0rb0uf0rc0uz0up0oz0yu06e1740ae1ht0cy1n40g51sj0k11wi1b81db1gi1li1ib1po1k41ul1j71x106v16e0ao1g40dt1m30he1rr0m11vw1dt1dt1la1la1pu1pu1um1um1x71x70l611z1bo1li1sk4cy41y00000000050i0ia0te0015427fi6y86x609517k0e917210y0xt10k0y910t0zl0nb1ie02g1wv0441x20551x60761xa09m1xd1v61w71tx1ww1sj1x61ps1xa1ke1xf02i1ww04j1x30601x50801x80ap1xb1w91w91ww1ww1x51x51xb1xb1xg1xg0600bf0gl0pw14u5oz5f50000000004xb1851wp0014tp7kz6uy6wj06f1wu0f61wv18u13m19213u18r18b13t1bb0480rq0520s505g0sc05x0sj0680su0qi0r80q50rs0py0s20pc0sb0oc0sj04d0ru05a0s405o0sa06a0sg06v0st0ra0ra0ru0ru0s60s60sf0sf0sn0sn0cj0hn0k50ma0ok45f3zn00000000054o0g10s10004xk7ll6vw6wt0530ru0am0rn10i0ws10n0wq10u0zk0ws10x02y1ue0521va06v1vy0951wl0c21x51ti1uw1sq1vy1ri1wh1pm1x01ly1xf0301uc0501v606z1vk09s1w30dl1wx1ux1ux1w21w21wq1wq1x91x91xg1xg07d0el0m30wl1ay4tz4n500000000044n18m1tg00040w7is6w06xg0641uh0a11up1ju1cy1k21cv1jz1jh1cv1o102l1xf03m1xf0441xf04u1xf0671xf1vd1wg1u91x61sd1xd1pk1xg1ii1xg02e1xf03j1xf04a1xf05c1xf0701xf1wn1wn1x61x61xb1xb1xf1xf1xg1xg05f07y09l0d30jj5gb5b40000000005dn16w1xf0005567n06yz6wx0621xf0g41xc1df1af1d51a21dw1dz19x1ez0400sr04u0sz0540t405p0t80640td0rg0sc0rb0ss0r00t00qm0t70q00ti04i0so0560sx05j0t20690t706u0tc0sb0sb0sq0sq0sy0sy0t70t70te0te0d20h90j90lc0n23on3kn0000040084w10hc0t10034pc7m56yh6xi05e0sq0ch0sw11w0yt11x0z11201130xi11i0371x404q1x405k1x406p1x708k1xa1vw1x21ts1x81sm1x81qe1xc1mi1xe0381x404m1x405r1x606x1x60951xa1x01x01x81x81xb1xb1xe1xe1xg1xg06h0bm0fi0ls0um3sx3vh0000000024301ay1x300240k7mj6wv6vy06d1x40cb1xc1ud1nf1uc1n41ub1sd1om1u9",
+  A: "0eo0h20n70ua0v418z13b1qf16i1x10fz0fz0rq0rq1441441ky1ky1uo1uo0er0ge0ba0az12908608o0c10ee0fl0km0in0ps0k20rf08j08j0do0do0j30j30on0on0r30r304p05e0ak0aa0w209o0at0eb0i00ld0v80vr1hu1191v30ah0ah0gm0gm0qw0qw19k19k1pw1pw0b40cg09f09f1aq0cn0g10ji0st0po16z0wo1ph10c1wx0f90f90pl0pl10l10l1hj1hj1si1si09h0bk0b20aj12307a08h0a30ei0c60l50e90pz0f70rm08i08i0cx0cx0hz0hz0nx0nx0qu0qu0400580aj0a60vz0940av0bv0gx0g80tv0mq1h10q71um0ae0ae0ej0ej0lp0lp0yo0yo1ap1ap07q09z08x08o15008l0e30cm0pq0g614t0kj1ol0nu1wr0dg0dg0ll0ll0ut0ut18w18w1jr1jr0c30do0b00ak10d05608c06o0f407k0lu08b0q808r0rp08f08f0bv0bv0gg0gg0lt0lt0oj0oj0990990aq0ah0u107s0ae0980fe0bl0r80f41f90h21tw09v09v0cx0cx0hi0hi0p60p60w10w106k08608u08l0vj07i0cb0an0o50dd13s0h11o70jv1wp0bp0bp0jg0jg0sc0sc14q14q1el1el0a70bn0b90af0zd04o08005l0gl05w0ms0620q80690rs0760760ar0ar0fa0fa0jj0jj0lw0lw09i0b60bv0ay0r80620a40700f608a0qg0a41en0au1ti09i09i0cl0cl0fq0fq0ke0ke0o10o10a90c60950930nk0hi0i70uj0w017519d1mo1q51s81wx0i70i70wj0wj1a71a71qg1qg1x01x006306t0bw0c211s08308d0d50du0i80jn0n40p50ov0r908b08b0du0du0jk0jk0p60p60r90r905w0660b50b50vp0ab0am0hy0in0tp0v51ef1ho1ql1va0aq0aq0ij0ij0v20v21hf1hf1v61v602s03d09u09u1ba0hc0i90tp0vr15w19f1k61pu1pj1wv0ig0ig0wo0wo1a41a41q91q91wx1wx03q03o0bt0bx11l07t0880cg0dp0h50jj0lm0p30na0rb08e08e0du0du0jr0jr0p70p70r60r603r0420b40b20vx0a10ag0h70ia0sc0uu1bi1gv1n01v50ap0ap0iy0iy0vc0vc1hd1hd1v01v001q02e09l09j1b90g80i00s10w012v19f1fo1q01jd1wu0ib0ib0wm0wm19r19r1pu1pu1ww1ww04804h0bx0bz11u07i08d0bi0dt0f80jk0ik0p90k10r708c08c0dy0dy0jr0jr0p90p90r70r704n04o0ba0b20vj09h0ak0g20ih0qe0vf16p1ha1fs1v10am0am0j10j10vx0vx1hd1hd1uy1uy03e03z09x09x1b00fq0ip0qf0wq0zq19o1a91pi1d41wv0j70j70xg0xg1b01b01qf1qf1wv1wv04h04n0br0bu11507108c0ac0dr0d60jk0g20p20gs0r508h08h0e40e40ju0ju0p70p70r10r104o0500b30b90v10960ao0f60il0nc0ul1121g21981un0az0az0je0je0w70w71hg1hg1v01v002t03909n09n1ar",
+  S: "3q2350275m2c662g6k2j6t2n752q772u732y74327736763aro1uro1uro1srl1tri1lrf1irg1gre1grc1ara19r718r619rs1vrs1vrs1trs1trs1krs1grs1ers1drs18rs16rs15rs15650z7w129b1596198r1e8o1j8i1o8f1s8g1v8e1y8j218m22rq0zrq11ro11rk11rg10rf10rc11r712r113qx14qo14qg16rs10rs12rs12rs11rs10rs10rs10rs10rs10rs10rs10rs104519691c7a1f861j8g1m8r1p8z1s991v8z1z98229726992arm17rl17ri17rg18rg18rc18rb18r517r217qy18qv17qu17rs17rs17rs18rs18rs19rs17rs16rs16rs15rs14rs14rs131s4u2b4x2n502z5334563e593h5b3o5d3r5g3t5i3w5k3y5mrr45rp3urp3irm3crk2xrj2rri2lrg2irc26ra21r71yr31yrs45rs3urs3jrs3crs2vrs2prs2hrs2frs22rs1xrs1trs1t2z2547274w28592a582b5q2c622d682e6m2e722e7i2e7q2frq22ro21rn1yrk1vrj1tri1srf1rrd1pr81pr71or41nr31mrs22rs21rs1yrs1urs1srs1qrs1ors1mrs1lrs1krs1irs1i263k2o3p373t3o3x3v414a444k484q4b4s4f504i534m5a4orr35ro2tro2nrm2hrk2erj28re23rc20ra1zr71vr31sr01prs36rs2urs2mrs2grs2ers26rs21rs1yrs1vrs1rrs1mrs1i1u6x266x286x2f6x2o6x2t6x2x6x326x346x386x3b6x3f6xrq67rq5lrq4zrp4krm3zrl3mrj3drj36re2urd2nra2jr82hrs67rs5lrs4zrs4krs3xrs3krs39rs32rs2ors2grs2brs283a2q4k2p562p5o2o5x2n6i2m6t2m722m7a2n7l2o7p2q7q2srs2nrr2irp2crp28rn25rm22rl1zrj1xri1vrh1urg1trd1rrs2nrs2jrs2crs28rs24rs21rs1yrs1vrs1urs1rrs1qrs1o1k6r216r296r2g6r2h6s2t6s306s326s326s3b6s3g6s3j6trr61rq4vrq4grp43rp3vro3grn32rm2vrl2qrk2jri2drg27rs61rs4urs4frs42rs3trs3frs31rs2urs2ors2hrs29rs243l6y3j6y3j6y3n6y3w6y426y446y476y4a6y4d6y4g6y4k6yrq65rq5krp50ro4orm43rk3sri3jri3crg2yrc2tra2or92nrs65rs5lrs51rs4nrs41rs3qrs3grs38rs2trs2mrs2grs2e3g2s4f2s5d2r5z2q692p6t2o772o7f2o7g2o7p2q7v2r7w2vrr2qrr2nrq2hrp2bro28rn25rn22rk20rj1yrh1xrg1vrd1urs2qrs2mrs2grs2brs28rs24rs22rs1zrs1wrs1urs1srs1r256x2m6x2q6x2z6x336x3d6x3i6x3n6x3o6x3t6x3x6x426xrs68rq51rq4mrp4crq44rp3pro3arm32rl2xrk2sri2mrh2grs67rs51rs4lrs4brs43rs3nrs39rs30rs2urs2prs2jrs2c4h2j502v5b38533t5k445e4f554w4w564s5d4s5k4r5q4m5vrf2ard2gr62kqn2uqg2oq52opg2vp92yp02rop2roc2ro22vrs2ars2grs2hrs2ors2grs2ers2ers2ers25rs22rs20rs1z8i138q1a8h1k751z70246t296y2f6y2h742i7k2j7w2k842lro12ri17r51bq71kps1opj1rox1xox1xoq1zoo20op1zoo1zrs12rs17rs1ars1frs1hrs1irs1lrs1mrs1mrs1mrs1mrs1m5y1e6u1o7g1x7o2f7j2r7b326x3m6p3y6i496h4j6f4r6e4yrk1cr81jqw1oqe1xq81zpv21p128oq2cok2eoc2fnz2hnu2jrs1drs1irs1mrs1srs1trs1srs1urs1trs1rrs1qrs1nrs1l214x2g562r5e2q5s2x5y3463366a3a6d3b6g3g6h3j6j3m6krj4frf49ra43qt49qm3vqc3pps3vpn3sp83koy3ios3fop3irs4ers47rs3zrs3zrs3jrs3brs39rs36rs2srs2lrs2irs2g4s265d2a5k2d5h2j5k2k602l6b2n6k2n6t2n752o782q7i2trp23rl24rb22qs26qq24qi24q426q524q423q223q021py21rs23rs23rs22rs22rs20rs1yrs1yrs1wrs1urs1urs1srs1r283q30423g4d3x4r42514e584f5i4d5o4f5t4k5x4n604r64rm3drd38ra35qt37ql36qc32pp34pb33p632p12yop2wod2xrs3crs37rs33rs31rs2xrs2qrs2lrs2grs2crs27rs21rs1y216w296w2e6w2k6w2m6w2t6w2w6w326w376x3c6x3h6x3n6xrp69rm5trk5br359qu4tql4lq04lpu4gph44p741p43woz3trs68rs5rrs5ars51rs4frs42rs3urs3ors36rs2zrs2trs2p3r2q4y2q5q2q5r2q682r6m2r6v2s712s7h2t7o2v7u2y7u32rq2nro2krm2gr72fr32dr22aqv2aqp28qm27qn26qh24qd23rs2nrs2krs2frs2crs29rs26rs24rs21rs1zrs1yrs1wrs1u1x6p276p2l6q2r6r2s6r2w6r366s376s396s3g6t3m6t3r6tro65ri54rj4nr64fr34aqt3zqa3tpy3ppq3opl3ipa3ep03brs64rs52rs4krs49rs42rs3ors3ars32rs2xrs2prs2irs2c366y3d6y3h6y3l6y3t6y406y446y476y4c6y4h6y4l6y4p6yrn68rm5trh5cr05cqq4uqk4mq24opy4jpk47pb43p441ox40rs67rs5rrs59rs51rs4hrs46rs41rs3rrs3brs34rs30rs2w4z2s5t2r6l2r6p2r6t2r7a2r7j2t7l2t7u2v812y81308234rr2prq2nrl2jr82ir62fr62dqx2dqv2aqs29qr27qo26ql24rs2prs2nrs2irs2frs2crs29rs27rs24rs22rs20rs1yrs1w2d6y2o6y2y6y366y366y3f6y3i6y3j6y3k6y3r6y3x6y416yrp6drm5crl4trc4nr74iqz48qe44q33zpy3vpq3qpk3kpb3hrs6crs5ars4rrs4irs4brs3zrs3mrs3brs35rs2yrs2qrs2k513b4b4e3u563v5r4164466e466k496n4e6q4k6r4o6t4t6ups31pm3qon4co94qnf4xn852mt58ml5bly5clo5dle5cl85irs2yrs3krs3yrs45rs3zrs3vrs3trs3rrs3ers38rs31rs307x1h75216s2c6g2i762m7g2n7s2p842q8i2s8p2u8v2x8w30qo1fpe1wou26oa2coa2fo92goa2goa2fo52go22hnx2hno2irs1drs1rrs1zrs22rs23rs23rs22rs21rs1zrs1zrs1yrs1x6i1v6g2v6e3x614q5x5b5o5r5e615e67596c596f596h5a6kqf1spb2ioh34ng3kmd44lv4dll4hld4ikv4tkl4vkb4wk54vrs1qrs2brs2mrs2trs2wrs2trs2prs2mrs2jrs2frs2brs282m5h2o5y2t69306i396m3g6p3m6r3v6t426u456u4b6v4i6vqd53q65cpr5dpd5eoi5co05enj5dn65gmh5dm65dlq5ell5frs4xrs52rs4vrs4ors4ars42rs3urs3srs3drs38rs33rs30522d562j5d2m602o6q2p782q7j2s7u2t882w8g2y8l318m34r42bqo2fqd2hq12gpq2ipo2ipg2hp72hoz2ios2iok2io52jrs2ars2drs2drs2brs2ars29rs26rs24rs23rs22rs20rs1y3a4g3i553p5m415y4466486c4a6g4c6j4g6m4l6o4q6q4s6rqt41q448pg4cop4enq4pmx4umb4vm24tlh51kw54ko52kg50rs3yrs40rs3urs3qrs3mrs3frs36rs2yrs2vrs2prs2krs2f286x2g6x2p6x316x3b6x3i6x3q6x3w6x466x4c6y4g6y4m6yr66kqw6aqf62py5yp75roi5ro25pnq5qn05lms5ime5im75lrs6irs62rs5nrs5crs4trs4hrs49rs42rs3nrs3frs3ars385e2q5q2r652r6f2s6z2t7d2t7w2v7y2x8c2z8m328m358k3arl2prg2nr22mqq2lqg2kqa2kq02jpr2ipj2jpd2kp42joq2krs2prs2mrs2jrs2grs2drs2crs29rs27rs25rs24rs22rs20226s2f6t2r6t2u6u346v3a6v3l6v3n6w3q6w3v6w416x456xrf6eqi5wpt5jpf58oj5fny5dnf58n253m65clp5dlg59l855rs6crs5krs4xrs4krs4crs40rs3ors3drs37rs30rs2urs2o3x6y426y496y4i6y4u6y4y6y4z6y546y5d6y5i6y5k6y5o6yr56kr06dql67q662pj5xp15wok5vo85ung5on15omo5mmf5prs6hrs67rs5trs5irs53rs4srs4lrs4frs3yrs3qrs3jrs3e602s6a2s6l2s702t7g2u822v872x8e2z8m308u338z378v3crm2rrj2qr62oqw2mqi2nqd2mq12lpt2lpg2lpd2lp52loq2mrs2rrs2prs2mrs2irs2frs2drs2brs29rs27rs26rs24rs222w6y336y386y3e6y3h6y3m6y3q6y3v6y3y6y456y466y486yrf6mqs66q75rpr5ioz5oog5mo05gnm5bmz5gmc5ilz5flr5ars6krs5wrs58rs4srs4krs4ars3yrs3lrs3frs39rs32rs2u",
+  B: "pm0sq80tps0tpj0spv0qqa0oqg0mqm0nqm0lqo0kqr0jqt0jqh0gq70ipl0jpk0jpy0jqb0iqi0iql0iqn0iqo0iqt0hqu0hq40iqf0mqo0oqr0pqn0nqj0kqm0iqo0hqp0iqp0iqq0iqu0ipm12q110pd0ype11pm0wq10tq70tqf0rqf0pqk0nqo0mqm0mqh0lqa0lpj0lpc0mpo0lq20lq90lqf0kqi0kqk0kqn0jqn0jq40oqk0rqm0tqh0vqg0sqb0pq70oqi0lqf0lqh0lqk0mql0mov1np11iog1eod1eol1aoz16ph12pk11pi0zpq0wpt0upu0uqb0vpv0uoz0uot0up10upc0tpg0spd0spb0sp60sp80sp50sop13pm13ps12pr11pl12p110oy0zp30xp00yp50ypb0xpc0x",
+  N: "01201j02002u03t00m01201901g01v00h00t01g02l03o02a02j02w03g04g00v01401501901i01r02k03503e03z03x04404d04s05s01y02002102202303y04404b04m04w07607e07j07o08302302302402402504x04w04w04y05300000200200400600200600600900a00400a00d00i00m00200400400600800300400400300300300300600a00d00k00m00o00o01500200300200300200m00k00m00o00w02002202402602e00a00a00a00a00b01201401401801900000000000000000000000000100000000000000100200000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000g00g00i00k00u00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100200200200100000000000000000000000000000000000000000000000000000000000000200200200200500000000000000000000000000000005c09a0d30hl0ky01102202r03m04k02304y07u0cq0hx0cc0es0gn0i50ke02p03h03q04404s07o0al0ce0fh0iu0ic0j00jh0k60l104o04s04w04x0560hv0is0jc0k40ln0k20k70kh0ki0k806g06h06i06j06l0my0n40n80nj0o000j01c02a04205q00600q00y01k01r00c01801z04006u02e03c04605006m00u01a01i01q01v02802u03y05k08406m06s06w07807c01z02002702502608b08u09209m0b008208c08c08m08c01i01j01j01k01o0aw0b10b90be0c200200a00k00y01u00000000000000200000500d00o01k00400a00e00m01800600600700600b00800a00e00i00z01901801601601800a00a00c00d00c01201001401a01m01i01l01m01m01n00l00m00k00l00m02m02o02s02y03600000000000000200000000000000000000000000000700000000000000400000000000000000000000200400600300600700700400200200200100200c00d00g00f00h00b00c00d00c00g00000000000000000p00s00s00s00w",
+};
+const WORKED = [100, 300, 1000, 3000], LENGTHS = [1, 2, 4, 6], WAITS = [100, 200, 300, 500, 1000], GAPS = [10, 30, 100], ROUNDS = [0, 10, 20, 30, 50, 70, 100, 150, 200, 300, 400, 500, 700, 1000, 1500, 2000, 3000];
+const digits = (text, width, i) => parseInt(text.slice(width * i, width * i + width), 36);
+const MAIN_ROW = 70, START_ROW = 25;
+const main_ = (P, i) => digits(AVG.M, 3, MAIN_ROW * (P.axes + 3 * (P.worked + 4 * (P.len + 4 * P.off))) + i) / 100, start_ = (P, i) => digits(AVG.A, 3, START_ROW * (P.axes + 3 * (P.len + 4 * P.off)) + i) / 100;
+// How many gardens on show have the stroke, and how many are on show at all, on average. way: go on, start again, plant; t: which wait
+const avgWay = (P, way, lock, t) => { if (way === START) { const i = (lock ? 10 : 0) + 2 * t; return { has: start_(P, i), all: start_(P, i + 1) }; } const i = ((way === PLANT ? 1 : 0) + (lock ? 2 : 0)) * 10 + 2 * t; return { has: main_(P, i), all: main_(P, i + 1) }; };
+const avgNever = (P, t) => digits(AVG.N, 3, 5 * (P.axes + 3 * (P.worked + 4 * (P.len + 4 * P.off))) + t) / 100;      // by chance, if nobody tells the helper
+const avgKin = (P, t) => main_(P, 40 + t), avgVote = (P, way, young) => (way === START ? start_(P, 20 + young) : main_(P, 45 + (way === PLANT ? 2 : 0) + young));      // votes: of 100 places of the stroke, how many are lost
+const avgPlant = P => ({ fail: main_(P, 49), move: main_(P, 50), kinds: main_(P, 51), fine: main_(P, 52), failKept: main_(P, 53), moveKept: main_(P, 54) }), avgMark = P => ({ best: main_(P, 55), old: main_(P, 56), elsewhere: main_(P, 57) });
+const avgSmall = (P, way, lock, n) => { const i = 24 * (way === START ? 0 : (way === GO ? 0 : lock ? 2 : 1)) + 2 * (n - 1), t = way === START ? AVG.B : AVG.S, o = way === START ? 24 * (P.axes + 3 * P.gap) : 72 * (P.axes + 3 * (P.worked + 4 * P.gap)); return { share: digits(t, 2, o + i) / 10, all: digits(t, 2, o + i + 1) / 10 }; };
+const TEN = [      // the ten ways of the last step: how to tell the helper, and how long to wait
+  { way: GO, t: 0, six: P => main_(P, 62) }, { way: GO, t: 4, six: P => main_(P, 69) }, { way: GO, lock: 1, t: 0, six: P => main_(P, 64) }, { way: FRESH, t: 0, avg: P => ({ has: main_(P, 58), all: main_(P, 59) }), six: P => main_(P, 66) }, { way: WANT, t: 0, avg: P => ({ has: main_(P, 60), all: main_(P, 61) }), six: P => main_(P, 67) },
+  { way: START, t: 0, six: P => start_(P, 22) }, { way: START, lock: 1, t: 4, six: P => start_(P, 24) }, { way: PLANT, t: 0, six: P => main_(P, 63) }, { way: PLANT, lock: 1, t: 0, six: P => main_(P, 65) }, { way: PLANT, over: true, t: -1, avg: P => ({ has: main_(P, 51), all: main_(P, 51) }), six: P => main_(P, 68) },
+];
+const avgTen = (P, w) => (TEN[w].avg ? TEN[w].avg(P) : avgWay(P, TEN[w].way, TEN[w].lock, TEN[w].t));
+// ---------------------------------------------------------------------------
+// State
+// ---------------------------------------------------------------------------
+const N_STEPS = 10, TICKBOX = ["inside"], S_ = { DRAW: 0, BREED: 1, HEDGE: 2, MARKS: 3, WAIT: 4, WAYS: 5, LOCK: 6, VOTE: 7, SMALL: 8, TEN: 9 };
+const DEFAULTS = { seed: "Kennedia", luck: 1, kind: 1, rounds: 13, axes: 0, worked: 2, len: 2, off: 0, wait: 4, way: 2, vway: 0, lock: 1, young: 0, gap: 1, strokes: 12, pick: 0, ten: 8, garden: "", hedge: "", inside: false };
+const all_ = range(10), later = range(9).slice(2).concat(9), SHOWN = { seed: all_, luck: all_.slice(1), kind0: [0], start: [0], rounds: [1], axes: all_, worked: [2, 3, 4, 5, 6, 7, 8, 9], stroke: [2, 3, 4, 5, 6, 7, 9], wait: [4, 6], way0: [5, 6, 7, 8], lock0: [6, 8], young0: [7], gap: [8], strokes: [8], ten: [9] };
+const KEYS = [["kind0", "start"], ["rounds", "axes"], ["stroke", "worked"], ["stroke", "axes"], ["wait", "worked"], ["way0", "stroke"], ["lock0", "way0"], ["way0", "young0"], ["way0", "strokes"], ["ten", "stroke"]];
+const SEEN_AS = ["A garden of 13 by 7 places from above, to draw on, and what the helper reads from it", "A garden and a chart of 25 small gardens, the best of each kind", "A garden with a new hedge, and a chart of 25 small gardens in which the hedge glows if they have it", "The wombat’s garden and a garden from the chart, with the marks of both, part by part", "A garden, a curve of how many gardens have the hedge after some waiting, and the chart", "A garden, a bar for each of three ways to tell the helper, and the chart", "A garden, a curve with and without a lock, and the chart", "The garden before and after the helper has painted, and the votes of twenty gardens", "A garden drawn place by place, two curves, and the chart", "A table of ten ways to tell the helper, with a bar for each"];
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: 9, embed: false, more: false, theme: "", narrow: false };
+const NUMBERS = { luck: [1, 40], off: [0, 1], lock: [0, 1], young: [0, 1], strokes: [1, 12], pick: [0, 25] }, FROM_ONE = { kind: 4, rounds: ROUNDS.length, axes: 3, worked: 4, len: 4, wait: 5, way: 3, vway: 3, gap: 3, ten: 10 };      // these count from 1 in the address
+const PLACES = /^\d{1,2}(\.\d{1,2}){0,7}$/, SIGNS = "0123456789abcdef", MOST = 8;
+const packed = k => range(46).map(i => SIGNS[k[2 * i] + 4 * (k[2 * i + 1] || 0)]).join("");      // a garden in the address: two places in each sign
+const roomFor = k => FREE.some(i => !k[i] && holds(withHedge(k, [i])));      // is there a place for at least one more hedge?
+function unpacked(t) { if (!/^[0-9a-f]{46}$/.test(t || "")) return null; const k = new Uint8Array(T); [...t].forEach((q, i) => { const v = SIGNS.indexOf(q); k[2 * i] = v & 3; if (2 * i + 1 < T) k[2 * i + 1] = v >> 2; }); return GATES.some(g => k[g]) || !holds(k) || !roomFor(k) ? null : k; }
+const placesOf = t => (t ? t.split(".").map(v => v - 1) : []);
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1)), whole_ = (v, lo, hi) => { const n = parseInt(v, 10); return Number.isFinite(n) ? clamp(n, lo, hi) : null; };
+  state.embed = q.get("embed") === "1"; state.more = q.get("more") === "1"; state.theme = ["light", "dark"].includes(q.get("theme")) ? q.get("theme") : ""; document.body.classList.toggle("embed", state.embed);
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40); let lo = 1, hi = N_STEPS; const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || ""); if (m) { lo = clamp(+m[1], 1, N_STEPS); hi = clamp(+m[2], lo, N_STEPS); } state.lo = lo - 1; state.hi = hi - 1; state.step = clamp((whole_(q.get("step"), 1, N_STEPS) ?? lo) - 1, state.lo, state.hi);
+  for (const [k, [a, b]] of Object.entries(NUMBERS)) state[k] = whole_(q.get(k), a, b) ?? DEFAULTS[k];
+  for (const [k, top] of Object.entries(FROM_ONE)) { const v = whole_(q.get(k), 1, top); state[k] = v === null ? DEFAULTS[k] : v - 1; }
+  state.garden = unpacked(q.get("garden")) ? q.get("garden") : ""; state.hedge = PLACES.test(q.get("hedge") || "") ? q.get("hedge") : ""; for (const k of TICKBOX) state[k] = q.get(k) === "1"; tidy();
+}
+function tidy() {      // a hedge of one’s own must fit on the lawn
+  if (!state.hedge) return; const at = [...new Set(placesOf(state.hedge))].sort((a, b) => a - b), k = gardenOf(state); state.hedge = at.length <= MOST && at.every(i => i >= 0 && i < T && !k[i] && !GATES.includes(i)) && holds(withHedge(k, at)) ? at.map(i => i + 1).join(".") : ""; if (state.hedge) state.len = LENGTHS.reduce((b, n, i) => (Math.abs(n - at.length) < Math.abs(LENGTHS[b] - at.length) ? i : b), 0);      // the averages beside it are for the nearest length
+}
+function stateParams(full) {
+  const q = new URLSearchParams(); q.set("seed", state.seed); q.set("step", state.step + 1); if (!full) { if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", state.lo + 1 + "-" + (state.hi + 1)); if (state.embed) q.set("embed", 1); if (state.more) q.set("more", 1); } if (state.theme) q.set("theme", state.theme);
+  for (const k of Object.keys(NUMBERS)) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]); for (const k of Object.keys(FROM_ONE)) if (state[k] !== DEFAULTS[k]) q.set(k, state[k] + 1); if (state.garden) q.set("garden", state.garden); if (state.hedge) q.set("hedge", state.hedge);
+  for (const k of TICKBOX) if (state[k]) q.set(k, 1); return q.toString();
+}
+// ---------------------------------------------------------------------------
+// What a step shows. Breeding takes time, so it is done in portions: each run goes on where it stopped
+// ---------------------------------------------------------------------------
+const laid = seed => once("laid " + seed, () => lay(lots(hash("garden " + seed)))), gardenOf = P => (P.garden ? once("own " + P.garden, () => unpacked(P.garden)) : laid(P.seed)), keyOf = P => P.seed + "|" + P.garden + "|" + P.luck;
+const chance = (P, what) => lots(hash(what + "|" + P.luck + "|" + P.seed));      // each purpose has lots of its own, so that a setting changes only what depends on it
+function strokeOf(P) {      // the places of the stroke, the garden before it and the garden after it
+  return once("stroke " + keyOf(P) + "|" + P.len + P.off + "|" + P.hedge, () => { const bare = gardenOf(P); let at = P.hedge ? placesOf(P.hedge) : null, n = LENGTHS[P.len]; while (!at && n) { at = strokeBy(bare, n, chance(P, "stroke " + n)); if (!at) n = n > 4 ? 4 : n > 2 ? 2 : n - 1; } const hedged = withHedge(bare, at || []); return { at: at || [], own: !!P.hedge, before: P.off ? hedged : bare, now: P.off ? bare : hedged }; });
+}
+let until = 0;      // the moment at which this portion ends
+const mayGoOn = () => performance.now() < until;
+const RUNS = new Map();      // kept apart from the small things, because they are worth more
+function runFor(key, make) { let v = RUNS.get(key); if (v) RUNS.delete(key); else v = make(); RUNS.set(key, v); if (RUNS.size > 36) RUNS.delete(RUNS.keys().next().value); return v; }
+const listed = (list, H, seen) => { seen[H.round - list] = shownBy(H); };
+function baseRun(P, upTo) {      // the helper at work before any stroke
+  const k = P.step === S_.DRAW || P.step === S_.BREED || P.step === S_.SMALL ? gardenOf(P) : strokeOf(P).before, R = runFor("base " + keyOf(P) + "|" + P.axes + "|" + packed(k), () => { const H = helper(P.axes, chance(P, "breed")); begin_(H, k); return { H, seen: { 0: shownBy(H) }, saved: {} }; });
+  const H = R.H; while (H.round < upTo && mayGoOn()) { if (H.round && H.round % SHOW === 0) renew(H, false, true, true); round(H); if (ROUNDS.includes(H.round)) R.seen[H.round] = shownBy(H); if (WORKED.includes(H.round) && H.round < 3001) R.saved[H.round] = branch(H, null); }
+  R.done = Math.min(H.round, upTo); R.busy = H.round < upTo; return R;
+}
+// After some rounds of work the stroke comes. The saved helper hasn’t yet had its changed copies at the hundred, so it gets them now
+function strokeRun(P, way, lock, upTo) {
+  const worked = WORKED[P.worked], B = baseRun(P, worked); if (B.busy) return { busy: true, done: B.done, of: worked + upTo, seen: {}, last: B.seen };
+  const Q = strokeOf(P), R = runFor(["after", keyOf(P), P.axes, worked, way, lock, packed(Q.before), Q.at.join(".")].join("|"), () => { const H = branch(B.saved[worked], chance(P, "after")); renew(H, false, true, true); for (const c of H.cells) for (const l of c) for (const g of l) g.kin = false; const seen = {}; if (way === PLANT) seen.old = shownBy(H); tell(H, way, Q.now, Q.at, lock); if (way === PLANT) seen[0] = shownBy(H); return { H, from: worked, seen }; });
+  const H = R.H; while (H.round - worked < upTo && mayGoOn()) { if (H.round > worked && H.round % SHOW === 0) renew(H, false, true, true); round(H); if (WAITS.includes(H.round - worked)) R.seen[H.round - worked] = shownBy(H); }
+  R.done = worked + Math.min(H.round - worked, upTo); R.of = worked + upTo; R.busy = H.round - worked < upTo; return R;
+}
+function planOf(P) {      // three hedges of four, place by place. Where there isn’t room for them, shorter ones
+  return once("plan " + keyOf(P), () => { const r = chance(P, "small"); let best = []; for (let t = 0; t < 12 && best.length < 12; t++) { const l = []; let k = gardenOf(P); for (let q = 0; q < 3; q++) { let at = null; for (const n of [4, 2, 1]) { at = strokeBy(k, n, r); if (at) break; } if (!at) break; l.push(...at); k = withHedge(k, at); } if (l.length > best.length) best = l; } return best; });
+}
+function smallRun(P, way, lock, upTo) {
+  const worked = WORKED[P.worked], gap = GAPS[P.gap], B = baseRun(P, worked); if (B.busy) return { busy: true, done: B.done, of: worked + upTo * gap, seen: {}, last: B.seen };
+  const plan = planOf(P), R = runFor(["small", keyOf(P), P.axes, worked, way, lock, gap].join("|"), () => { const H = branch(B.saved[worked], chance(P, "after")); renew(H, false, true, true); return { H, k: gardenOf(P), n: 0, left: 0, seen: {} }; }), H = R.H;
+  while ((R.n < upTo || R.left) && mayGoOn()) {
+    if (!R.left) { const i = plan[R.n++], at = [i]; R.k = withHedge(R.k, at); if (way === START) { begin_(H, R.k); } else { if (way === PLANT) for (const c of H.cells) for (const l of c) for (const g of l) { g.k = g.k.slice(); g.k[i] = HEDGE; } if (lock) H.lock = (H.lock || []).concat(at); follow(H, R.k); renew(H, true, false, true); } R.left = gap; } else if (H.round % SHOW === 0) renew(H, false, true, true);
+    round(H); if (!--R.left) R.seen[R.n] = shownBy(H);
+  }
+  R.busy = !R.seen[upTo]; R.done = H.round; R.of = worked + upTo * gap; return R;
+}
+const hasIt = (g, at, now) => at.reduce((n, i) => n + (g.k[i] === now[i]), 0);
+function tally(l, at, now) { const s = l.filter(Boolean); return { all: s.length, has: s.filter(g => hasIt(g, at, now) === at.length).length, kin: s.filter(g => g.kin).length, share: s.length ? 100 * sum(s.map(g => hasIt(g, at, now))) / (at.length * s.length) : 0, from: s.length ? sum(s.map(g => differ(g.k, now))) / s.length : 0 }; }
+function paintedOver(P, l) {      // the stroke painted over the pictures on show, and what becomes of them
+  const Q = strokeOf(P), H = helper(P.axes, null); follow(H, Q.now); const out = l.filter(Boolean).map(g => { const k = g.k.slice(); for (const i of Q.at) k[i] = Q.now[i]; const n = judged(H, { k, s: 0, ok: false, cell: 0, born: g.born, kin: true }); return { ...n, was: g.cell }; }); return { out, all: out.length, fine: out.filter(g => g.ok).length, moved: out.filter(g => g.ok && g.cell !== g.was).length, kinds: new Set(out.filter(g => g.ok).map(g => g.cell)).size };
+}
+const VOTERS = 20;
+function voteOf(Q, l, since, young) {      // around the stroke, each place takes what most of the voters have. If others are only level, the wombat’s own stays
+  const s = l.filter(Boolean).filter(g => !young || g.born > since), d = new Map(s.map(g => [g, differ(g.k, Q.now)])), voters = s.slice().sort((a, b) => d.get(a) - d.get(b)).slice(0, VOTERS), xs = Q.at.map(i => i % GW), ys = Q.at.map(i => Math.floor(i / GW)), area = { x0: Math.max(0, Math.min(...xs) - 1), x1: Math.min(GW - 1, Math.max(...xs) + 1), y0: Math.max(0, Math.min(...ys) - 1), y1: Math.min(GH - 1, Math.max(...ys) + 1) }, after = Q.now.slice(), votes = {};
+  for (let y = area.y0; y <= area.y1; y++) for (let x = area.x0; x <= area.x1; x++) { const i = y * GW + x; if (GATES.includes(i)) continue; const n = [0, 0, 0, 0]; for (const g of voters) n[g.k[i]]++; votes[i] = n; let b = Q.now[i]; for (const q of [LAWN, HEDGE, FLOWER, HIVE]) if (n[q] > n[b]) b = q; after[i] = b; }
+  return { voters, area, votes, after, gone: Q.at.filter(i => after[i] !== Q.now[i]).length, changed: range(T).filter(i => after[i] !== Q.now[i]).length, fine: holds(after) };
+}
+function measure(P) {
+  const s = P.step, D = { P, s, base: gardenOf(P), own: !!P.garden, worked: WORKED[P.worked] }; until = performance.now() + (P.slice || 110);
+  const need = R => { if (R.busy) { D.busy = true; D.done = R.done; D.of = R.of; D.last = R.last; } return R; };
+  if (s === S_.DRAW) { D.q = look(D.base); D.now = D.base; D.aim = D.q; const [x, y] = placeOf_(D.base, D.q, D.base, P.axes); D.at_ = [x, y]; D.cell = fifth(y) * 5 + fifth(x); return D; }
+  if (s === S_.BREED) { D.now = D.base; const G = ROUNDS[P.rounds], R = need(baseRun(P, G)); D.G = G; D.R = R; if (D.busy) D.of = G; D.seen = R.seen; D.list = R.seen[G]; if (D.list) D.J = tally(D.list, [0], D.now); return D; }
+  if (s === S_.SMALL) {
+    const plan = planOf(P), n = D.n = Math.min(P.strokes, plan.length); D.plan = plan; D.at = plan.slice(0, n); D.now = withHedge(D.base, D.at); const R = need(smallRun(P, P.way, P.lock && P.way === PLANT ? 1 : 0, n)); D.locked = P.lock && P.way === PLANT ? 1 : 0; D.list = R.seen[n]; D.seen = R.seen; if (D.list) D.J = tally(D.list, D.at, D.now); return D;
+  }
+  const Q = D.Q = strokeOf(P); D.at = Q.at; D.now = Q.now;
+  if (s === S_.TEN) { D.rows = TEN.map((w, i) => { const q = avgTen(P, i), R = D.busy ? { busy: true } : w.over ? strokeRun(P, PLANT, 0, 0) : strokeRun(P, w.way, w.lock || 0, WAITS[w.t]); let here = null; if (!R.busy) { if (w.over) { const o = paintedOver(P, R.seen.old); here = { has: o.kinds, all: o.kinds, over: o }; } else here = tally(R.seen[WAITS[w.t]], Q.at, Q.now); } else D.busy = true; return { ...q, six: w.six(P), here }; }); return D; }
+  const way = s === S_.VOTE ? P.vway : s === S_.WAYS || s === S_.LOCK ? P.way : GO, lock = s === S_.LOCK ? P.lock : 0, wait = s === S_.WAIT || s === S_.LOCK ? WAITS[P.wait] : SHOW; D.way = way; D.lock = lock; D.wait = wait;
+  const R = need(strokeRun(P, way, lock, wait)); D.seen = R.seen; D.list = R.seen[wait]; if (!D.list) return D; D.J = tally(D.list, Q.at, Q.now);
+  if (s === S_.HEDGE || s === S_.WAIT || s === S_.WAYS || s === S_.LOCK) D.avg = avgWay(P, way, lock, WAITS.indexOf(wait));
+  if (s === S_.WAYS) { D.three = [GO, START, PLANT].map(w => { const R = strokeRun(P, w, 0, SHOW); if (R.busy) { D.busy = true; D.done = R.done || D.worked; D.of = D.worked + SHOW; return null; } return { ...avgWay(P, w, 0, 0), here: tally(R.seen[SHOW], Q.at, Q.now), old: R.seen.old }; }); if (!D.busy) D.over = paintedOver(P, D.three[PLANT].old); }
+  if (s === S_.MARKS) { D.aim = look(Q.now); const lack = D.list.filter(Boolean).filter(g => hasIt(g, Q.at, Q.now) < Q.at.length).sort((a, b) => b.s - a.s), g = P.pick && D.list[P.pick - 1] || lack[0] || D.list.filter(Boolean)[0]; D.other = g; D.two = [Q.now, g ? g.k : Q.now].map(k => { const q = look(k); return { q, part: partsOfMark(q, D.aim), mark: 100 * markOf(q, D.aim) }; }); D.avgM = avgMark(P); }
+  if (s === S_.VOTE) { D.V = voteOf(Q, D.list, D.worked, P.young); D.lost = avgVote(P, way, P.young); }
+  return D;
+}
+// ---------------------------------------------------------------------------
+// What the steps say. Every number comes from the picture’s own state or from the averages
+// ---------------------------------------------------------------------------
+const Cap = t => t[0].toUpperCase() + t.slice(1), WORDS = ["none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"], word = n => WORDS[n] ?? String(n), comma = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, ","), one = v => (v > 0 && v < 0.05 ? "less than 0.1" : v.toFixed(1)), whole = v => (v > 0 && v < 0.5 ? "less than 1" : comma(v));
+const KIND = ["lawn", "hedge", "flowers", "hive"], KIND_NAME = ["Lawn", "Hedge", "Flowers", "Hive"], AXIS = { parts: ["few parts", "many", "how many parts the hedges make"], mirror: ["crooked", "mirror", "how much of the hedge has hedge opposite"], likeness: ["unlike yours", "alike", "how many places are as in the wombat’s garden"], left: ["on the right", "on the left", "how much of the hedge stands in the left half"], top: ["below", "above", "how much of the hedge stands in the upper half"] };
+const AXES_NAME = ["Parts and mirror", "Likeness and mirror", "Where hedges stand"], AXES_LONG = ["how many parts the hedges make and how much is mirrored", "how like the wombat’s garden it is and how much is mirrored", "how much of the hedge stands on the left and how much above"], STROKE_NAME = [...LENGTHS.map(n => "Plant " + n), ...LENGTHS.map(n => "Take away " + n)];
+const itOf = D => (D.P.off ? "gap" : "hedge"), wholeIt = D => (D.at.length > 1 ? "the whole " : "the ") + itOf(D), places = n => (n === 1 ? "one place" : word(n) + " places"), those = D => (D.at.length > 1 ? "these " + word(D.at.length) + " places" : "this place"), hedgeOf = D => (D.at.length > 1 ? "a hedge of " + word(D.at.length) : "one place of hedge"), of = q => whole(q.all), ratio = q => (q.all ? 100 * q.has / q.all : 0), rounds_ = n => (n === 1 ? "one round" : comma(n) + " rounds");
+const some = (n, all) => (!n ? "none of " + (all === 1 ? "the one garden" : all + " gardens") + " has" : n === all && n > 1 ? "all " + n + " gardens have" : (n === 1 ? "one of " : n + " of ") + all + " gardens " + (n === 1 ? "has" : "have")), avgOf = q => one(q.has) + " of " + of(q);
+const mark_ = v => (v > 99 && v < 99.95 ? v.toFixed(1) : whole(v));
+const WAYS3 = ["Go on", "Start again", "Into all"], wayIn = D => ["going on", "starting again", "putting it into all"][D.way];
+const TEN_NAME = ["Go on", "Go on, wait 1,000 rounds", "Lock, and nothing else", "Go on, 1,000 new copies", "Marks for the stroke", "Start again", "Start, lock, 1,000 rounds", "Put it into all", "Put it into all, lock", "Paint over the pictures"], TEN_PHONE = ["Go on", "Go on, 1,000 rounds", "Lock, nothing else", "1,000 new copies", "Marks for the stroke", "Start again", "Start, lock, 1,000 r.", "Put it into all", "Into all, and lock", "Over the pictures"];
+const BUSY = D => "The bowerbird is breeding: round " + comma(D.done || 0) + " of " + comma(D.of || 0);
+const STEPS = [
+  ["Draw", D => "A garden with " + comma(D.base.reduce((n, v) => n + (v === HEDGE), 0)) + " places of hedge, " + D.q.flowers + (D.q.flowers === 1 ? " flower bed" : " flower beds") + " and " + word(D.q.hives) .replace("none", "no") + (D.q.hives === 1 ? " hive" : " hives"),
+    () => "A wombat lays out a garden: lawn, hedges, flower beds and beehives, with three gates in the border. Everybody must be able to walk from the gates to every place that isn’t hedge. Its helper, a bowerbird, reads only four things from it: how much of the ground is open lawn, how many flower beds and how many hives there are, and how far the gates are from the nearest hive. Draw on it, and watch them change.",
+    D => (nope ? nope : "Pick one of the four, then tap the garden or pull over it.")],
+  ["Breed", D => (D.G ? "After " + rounds_(D.G) + " " + D.J.all + " of 25 kinds have a garden" : "Before the first round: " + D.J.all + " of 25 kinds have a garden"),
+    D => "The bowerbird makes 1,000 copies of the garden, each changed in one place, and sorts them into 25 kinds: by " + AXES_LONG[D.P.axes] + ". In each round ten new gardens are made: each takes a stretch of places from one kept garden and the rest from another, and three in ten are changed in one more place. Every kind keeps its 25 best, and the chart shows the best one. Nobody tells the bowerbird to stop.",
+    D => (D.pick ? "The large one differs from yours in " + places(differ(D.pick.k, D.now)) + "." : "On average they differ from yours in " + one(D.J.from) + " of 91 places. Tap one to see it large.")],
+  ["A stroke", D => (D.P.off ? Cap(places(D.at.length)) + " of hedge taken away: " : Cap(hedgeOf(D)) + " planted: ") + some(D.J.has, D.J.all) + " " + (D.at.length > 1 ? "the whole " + itOf(D) : "it"),
+    D => { const early = avgWay({ ...D.P, worked: 0 }, GO, 0, 0), late = avgWay({ ...D.P, worked: 3 }, GO, 0, 0); return "After " + rounds_(D.worked) + " the wombat " + (D.P.off ? "takes away " + hedgeOf(D) + " (blue frames)" : "plants " + hedgeOf(D) + " (blue)") + ". The bowerbird goes on: it adds the new garden to its own, marks them all by it, and breeds for a hundred more rounds. The chart never shows the wombat’s own garden, and the others descend from it as it was: on average only " + avgOf(D.avg) + " have " + wholeIt(D) + (avgNever(D.P, 0) >= 0.1 ? ", and " + one(avgNever(D.P, 0)) + " would have it by chance" : "") + ". " + (D.P.worked ? "Had it worked for only 100 rounds, it would be " + avgOf(early) + "." : "Had it worked for 3,000 rounds, it would be " + avgOf(late) + "."); },
+    D => (nope ? nope : D.pick ? "The large one has " + (hasIt(D.pick, D.at, D.now) || "none") + " of the " + (D.at.length > 1 ? D.at.length + " places" : "one place") + "." : D.P.hedge ? "Your own " + itOf(D) + ". Tap its places to undo them." : "Tap lawn in the large garden to choose the places yourself.")],
+  ["The marks", D => { const m = mark_(D.two[1].mark), h = D.other && hasIt(D.other, D.at, D.now) === D.at.length; return D.other ? m + " of 100 marks " + (h ? "with " : "without ") + wholeIt(D) : "Nobody is on show to compare with"; },
+    D => "Why does hardly anybody copy it? Marks are given for the right mix: up to 50 for open lawn, 20 for flower beds, 20 for hives and 10 for the way from the gates to the hives. All that is taken from the wombat’s new garden, but nothing asks where a hedge stands. On average the best garden without " + wholeIt(D) + " gets " + one(D.avgM.best) + " of 100, so the new garden is only one good one among hundreds.",
+    () => "Tap another garden in the chart to compare its marks."],
+  ["Waiting", D => "After " + rounds_(D.wait) + " more, " + some(D.J.has, D.J.all) + " " + (D.at.length > 1 ? "the whole " + itOf(D) : "it"),
+    D => "So wait? " + Cap(rounds_(D.wait)) + " after the stroke " + avgOf(D.avg) + " gardens have " + wholeIt(D) + " on average" + (P_(D) ? ", in place of " + one(avgWay(D.P, GO, 0, 0).has) + " after a hundred" : "") + ". By then " + one(avgKin(D.P, D.P.wait)) + " descend from the new garden, too (blue edge), but a child takes only a stretch of places from each parent, and no mark asks for " + those(D) + ". Had nobody told the bowerbird, " + (avgNever(D.P, D.P.wait) < 0.05 ? "next to none" : one(avgNever(D.P, D.P.wait))) + " would have it by chance.",
+    D => (D.pick ? pickSays(D) : "A blue edge: the new garden is among its ancestors.")],
+  ["Three ways", D => WAYS3[D.way] + ": " + some(D.J.has, D.J.all) + " " + (D.at.length > 1 ? "the whole " + itOf(D) : "it"),
+    D => [() => "The first way is to go on: the bowerbird gets the new garden and new marks, and nothing else. A hundred rounds later " + avgOf(D.three[0]) + " gardens have " + wholeIt(D) + " on average. Nothing is thrown away, and only few gardens take the " + itOf(D) + " up.",
+      () => "The second way: all gardens go, and 1,000 copies are made from the new one. " + whole(ratio(D.three[1])) + " of 100 then have " + wholeIt(D) + ", but a hundred rounds later there are only " + whole(D.three[1].all) + " to look at. That mends itself: after 1,000 rounds there are " + whole(avgWay(D.P, START, 0, 4).all) + " again, and by then " + whole(ratio(avgWay(D.P, START, 0, 4))) + " of 100 have it.",
+      () => { const q = avgPlant(D.P); return "The third way: the bowerbird knows which places were painted, and paints them in every garden that it keeps. " + avgOf(D.three[2]) + " gardens then have " + wholeIt(D) + ". It has a price: of the gardens on show " + whole(q.fail) + " of 100 no longer hold together, and " + whole(q.move) + " become another kind, so that 25 pictures are only " + whole(q.kinds) + " kinds at first. A hundred rounds later " + whole(D.three[2].all) + " kinds are filled again."; }][D.way](),
+    D => (D.pick ? pickSays(D) : D.way === PLANT && D.over ? "Here at once: " + (D.over.all - D.over.fine) + " of " + D.over.all + " cut off, " + D.over.moved + " another kind." : D.way === START ? "They differ from yours in only " + one(D.J.from) + " places." : "Tap a row to see that way in the chart.")],
+  ["A lock", D => (D.lock ? "Locked" : "No lock") + ", " + rounds_(D.wait) + " later: " + some(D.J.has, D.J.all) + " " + (D.at.length > 1 ? "the whole " + itOf(D) : "it"),
+    D => { const a = avgWay(D.P, D.way, 0, D.P.wait), b = avgWay(D.P, D.way, 1, D.P.wait), c = rounds_(D.wait); return (D.way === GO ? "A lock keeps later changes off " + those(D) + ". But a lock alone tells nobody what should be there: the old gardens keep their places as they were. " + Cap(c) + " after the stroke " + avgOf(b) + " have " + wholeIt(D) + ", and without the lock " + avgOf(a) + "." : "No mark asks for " + those(D) + ", so breeding wears the " + itOf(D) + " away again: " + c + " after " + wayIn(D) + " " + avgOf(a) + " gardens still have it. A lock keeps later changes off, and then " + (b.all - b.has < 0.05 ? "all" : avgOf(b)) + " have it for good. " + (a.all - b.all > 0.15 ? "The price is variety: " + one(b.all) + " kinds in place of " + one(a.all) + ", because every garden now has the same " + (D.at.length > 1 ? word(D.at.length) + " places" : "place") + "." : "Here it costs no variety to speak of: " + one(b.all) + " kinds in place of " + one(a.all) + ".")); },
+    D => (D.pick ? pickSays(D) : D.way === GO ? "Going on, a lock changes next to nothing." : "Pull the chart to wait longer or less long.")],
+  ["Paint along", D => (D.V.gone ? (D.V.gone === D.at.length ? (D.at.length > 1 ? "All " + places(D.at.length) : "The one place") : Cap(word(D.V.gone)) + " of " + places(D.at.length)) + " of the " + itOf(D) + (D.V.gone === 1 || D.at.length === 1 ? " is" : " are") + " voted away" : "The " + itOf(D) + " stays: nobody votes it away"),
+    D => { const a = avgVote(D.P, D.way, 0), b = avgVote(D.P, D.way, 1); return "Now the helper paints, too, as in a study of 2022. Around the " + itOf(D) + " each place takes what most of twenty gardens have: those on show that are most like the wombat’s. After " + wayIn(D) + ", " + whole(a) + " of 100 places of the " + itOf(D) + " are lost on average. " + (D.way === GO ? "Asking only gardens that are younger than the " + itOf(D) + (a - b > 10 ? " helps a little: " + whole(b) + "." : " hardly helps: " + whole(b) + ", because young gardens have old parents.") : "The voters know the " + itOf(D) + " now, and asking only younger gardens changes little: " + whole(b) + "."); },
+    D => { const n = D.V.voters.length; return (D.P.young ? (n ? word(n)[0].toUpperCase() + word(n).slice(1) + (n === 1 ? " young garden votes." : " young gardens vote.") : "No garden on show is younger, so nobody votes.") : Cap(word(n)) + " gardens vote.") + (n && !D.V.fine ? " The garden no longer holds together!" : ""); }],
+  ["Small strokes", D => Cap(places(D.n)) + " drawn one by one: the gardens on show have " + whole(D.J.share) + " of 100",
+    D => { const n = D.n, g = avgSmall(D.P, GO, 0, n), s = avgSmall(D.P, START, 0, n), p = avgSmall(D.P, PLANT, 0, n), l = avgSmall(D.P, PLANT, 1, n); return "People hardly ever plant four places and then wait. Here the wombat draws three hedges, one place every " + GAPS[D.P.gap] + " rounds, while the bowerbird works. After " + (n === 1 ? "the first place" : places(n)) + " the gardens on show have " + whole(g.share) + " of 100 of what is drawn if it goes on, " + whole(s.share) + " if it starts again each time, " + whole(p.share) + " if each stroke is put into all, and " + whole(l.share) + " with a lock. But then " + one(s.all) + " gardens are on show if it starts again, " + one(p.all) + " if it puts them into all, " + one(l.all) + " with a lock, and " + one(g.all) + " if it goes on."; },
+    D => (D.pick ? "The large one has " + hasIt(D.pick, D.at, D.now) + " of " + D.n + "." : D.P.way === PLANT ? (D.locked ? "Locked: nothing drawn gets lost." : "Not locked: what was drawn first fades first.") : D.P.way === START ? "Always fresh, and always few." : "Each stroke reaches only a few of them.")],
+  ["Ten ways", D => TEN_NAME[D.P.ten] + ": " + avgOf(avgTen(D.P, D.P.ten)) + " have it, on average", D => TEN_TEXT[D.P.ten](D), D => { const q = D.rows[D.P.ten]; return q.here ? "Here " + q.here.has + " of " + q.here.all + "." : "Still breeding this garden’s own numbers."; }],
+];
+const P_ = D => D.P.wait > 0, pickSays = D => { const g = D.pick; return "The large one has " + (hasIt(g, D.at, D.now) || "none") + " of " + (D.at.length > 1 ? D.at.length + " places" : "one place") + " and " + mark_(100 * g.s) + " marks" + (g.kin ? ", and descends from the new garden." : "."); };
+const TEN_TEXT = [
+  D => "The bowerbird gets the new garden and new marks, and breeds for a hundred rounds. That is how our page understands the published tool. All it needs is the drawing itself.",
+  () => "The same, and nobody draws for a thousand rounds. The new garden has more descendants by then, but most of them have only a part of the stroke. It costs nothing but time, and that the wombat keeps still.",
+  () => "The painted places are locked, so that no change touches them. But the old gardens don’t have the stroke, and now they can’t get it by a lucky change either, only from a parent. A lock is for keeping, not for telling.",
+  () => "A thousand changed copies of the new garden are added to the old ones. They must win a place against gardens that have been bred for long, and few do.",
+  D => "The bowerbird knows which places were painted, and gives a fifth of all marks for them. Then breeding works for the wombat and not past it, and no garden is thrown away for it. After a hundred rounds " + avgOf(avgTen(D.P, 4)) + " have the stroke, and more with time. But it’s one more number that somebody has to choose.",
+  D => "All gardens go, and the new one is copied 1,000 times. Most have the stroke, but few kinds are filled, and they are near twins. Whoever saw a garden there that they liked won’t find it again.",
+  D => "Start again, lock the painted places, and wait. In the end all have the stroke, with " + whole(avgTen(D.P, 6).all) + " kinds. If a thousand rounds take a blink, as on this page, that is a good and plain way. If they take a minute, it isn’t.",
+  () => "The painted places are painted into every kept garden, all are marked and sorted again, and breeding goes on. Nearly all have the stroke, and many kinds are left. Later changes will wear it away.",
+  D => "The same, and a lock on the painted places. The bowerbird has to know no more than which places they are. The stroke stays in every garden, and " + whole(avgTen(D.P, 8).all) + " kinds are filled after a hundred rounds.",
+  D => "The quickest: only the 25 pictures are painted over, at once, and nothing else. All that still hold have the stroke, but they fall into only " + whole(avgTen(D.P, 9).all) + " kinds, and the bowerbird itself knows nothing of it. The next pictures lack it again.",
+];
+const titleOf = D => (D.busy && D.s !== S_.TEN ? BUSY(D) : STEPS[D.s][1](D)), textOf = D => (D.busy && D.s !== S_.TEN ? "The numbers and the picture come as soon as the breeding is done." : STEPS[D.s][2](D)), captionOf = D => (D.busy && D.s !== S_.TEN ? "One moment." : STEPS[D.s][3](D));
+let nope = "";      // why the last tap on the garden changed nothing
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const WIDE = [700, 440], PHONE = [372, 557];
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)"), calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+const PALETTES = {
+  light: { bg: "#f8f7f1", ink: "#22272b", muted: "#545c64", line: "#d8d6c8", faint: "#87887c", halo: "#fffffb", accent: "#1b5fc1", good: "#17683d", warm: "#a84300", pick: "#dce8f8", rest: "#c9cbbd" },
+  dark: { bg: "#15171c", ink: "#e9ebef", muted: "#a7aeb8", line: "#343944", faint: "#7f858d", halo: "#0d0f13", accent: "#7ab2f4", good: "#64cf92", warm: "#f5a35b", pick: "#22364f", rest: "#4c525c" },
+};
+const G_ = { lawn: "#dcebba", thread: "#c4d79c", hedge: "#1f4a2b", leaf: "#6fa964", petal: "#cf2e78", heart: "#ffe27a", hive: "#f2a60d", hiveInk: "#3d2800", wood: "#7a5230", sand: "#ecd9ad", blue: "#1257d6", rim: "#ffffff" };      // a garden looks the same by day and by night
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light"), palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+let labels = null, figures = null;     // filled only while a test looks for labels that touch each other or lie on a figure
+let hits = [];                         // the places in the picture that can be tapped
+let phone = false;                     // is the narrow picture being drawn? Its small print is a little larger, because a phone may show it at 343 px
+let sharp = 1, aim = -1;               // aim: the place in the garden that the keyboard points at
+const least_ = size => Math.max(size, phone ? 11.8 : 11);
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function say(ctx, s, x, y, o) {          // one line of text; o.max: the widest it may get
+  let size = least_(o.size || 12); setFont(ctx, size, o.bold);
+  if (o.max) { while (size > (phone ? 11.5 : 10.5) && ctx.measureText(s).width > o.max) setFont(ctx, size -= 0.5, o.bold); while (s.length > 2 && ctx.measureText(s).width > o.max) s = s.replace(/…$/, "").slice(0, -1) + "…"; }
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle"; const w = ctx.measureText(s).width;
+  if (o.halo) { ctx.strokeStyle = o.halo; ctx.lineWidth = 3.5; ctx.lineJoin = "round"; ctx.strokeText(s, x, y); } ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  if (labels) { const q = x - (o.align === "center" ? w / 2 : o.align === "right" ? w : 0); labels.push({ s, x0: q, y0: y - size * 0.45, x1: q + w, y1: y + size * 0.45, size, over: o.over }); }
+  return w;
+}
+function upward(ctx, s, x, y, o) { const size = least_(o.size || 11); setFont(ctx, size, false); const w = ctx.measureText(s).width; ctx.save(); ctx.translate(x, y); ctx.rotate(-Math.PI / 2); ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle"; ctx.fillStyle = o.color; ctx.fillText(s, 0, 0); ctx.restore(); if (labels) { const top = o.align === "right" ? y : o.align === "center" ? y - w / 2 : y - w; labels.push({ s, x0: x - size * 0.45, y0: top, x1: x + size * 0.45, y1: top + w, size }); } return w; }
+function wide(ctx, s, size, bold) { setFont(ctx, least_(size), bold); return ctx.measureText(s).width; }
+const small = (ctx, pal, s, x, y, o) => say(ctx, s, x, y, { size: 11.5, color: pal.muted, ...(o || {}) }), head = (ctx, pal, s, x, y, o) => say(ctx, s, x, y, { size: 12.5, bold: true, color: pal.ink, ...(o || {}) });
+function trace(ctx, pts, close) { ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); if (close) ctx.closePath(); }
+function line(ctx, pts, colour, width, dash) { if (pts.length < 2) return; ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.lineJoin = ctx.lineCap = "round"; if (dash) { ctx.setLineDash(dash); ctx.lineCap = "butt"; } trace(ctx, pts); ctx.stroke(); ctx.restore(); }
+function box(ctx, x, y, w, h, fill_, stroke, width, r) { if (w <= 0 || h <= 0) return; ctx.beginPath(); if (r) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); if (fill_) { ctx.fillStyle = fill_; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.stroke(); } }
+function dashedBox(ctx, x, y, w, h, colour, width, dash, r) { ctx.save(); ctx.setLineDash(dash); box(ctx, x, y, w, h, null, colour, width, r); ctx.restore(); }
+function disc(ctx, x, y, r, fill_, stroke, width) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); if (fill_) { ctx.fillStyle = fill_; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1.5; ctx.stroke(); } }
+const tap = (x, y, w, h, go) => hits.push({ x, y, w, h, go }), drag = (x, y, w, h, move, brush) => hits.push({ x, y, w, h, move, brush }), solid = (x0, y0, x1, y1, what) => { if (figures) figures.push({ x0, y0, x1, y1, what }); };
+// The small print under a picture: what the marks mean. Items that don’t fit go to the next row; the last row always ends at the same height
+function keyRow(ctx, pal, items, x, y, w) { let a = x; for (const [mark_, text, room_] of items) { const r = room_ ?? 21, b = r + wide(ctx, text, 11.5) + 12; if (a > x && a + b - 12 > x + w) { a = x; y += phone ? 18 : 17; } mark_(ctx, a + (r - 6) / 2, y); small(ctx, pal, text, a + r, y); a += b; } return y; }
+const keyHeight = (ctx, items, w) => { let a = 0, n = 1; for (const [, text, room_] of items) { const b = (room_ ?? 21) + wide(ctx, text, 11.5) + 12; if (a && a + b - 12 > w) { a = 0; n++; } a += b; } return (n - 1) * (phone ? 18 : 17); };
+function under(ctx, pal, items) { const x = phone ? 10 : 14, w = phone ? 352 : 672; keyRow(ctx, pal, items, x, (phone ? 546 : 426) - keyHeight(ctx, items, w), w); }
+function wrap(ctx, t, w, size = 11.5, bold) { const l = []; let a = ""; for (const q of t.split(" ")) { const n = a ? a + " " + q : q; if (a && wide(ctx, n, size, bold) > w) { l.push(a); a = q; } else a = n; } l.push(a); return l; }
+const lines = (ctx, pal, t, x, y, w, o = {}) => { const l = wrap(ctx, t, w, o.size, o.bold); l.forEach((s, i) => small(ctx, pal, s, x, y + i * (o.gap || 15), o)); return y + (l.length - 1) * (o.gap || 15); };
+const dashMark = (c, d, w) => (ctx, x, y) => line(ctx, [[x - 8, y], [x + 8, y]], c, w || 2.4, d);
+// ---- The four kinds of places, a whole garden, and the two animals ----
+function sign(ctx, kind, x, y, t, blue) {      // x, y: the corner of the place; t: its side; blue: it belongs to the stroke
+  const fine = t > 11, cx = x + t / 2, cy = y + t / 2;
+  if (blue) { if (kind === HEDGE) { box(ctx, x + t * 0.05, y + t * 0.05, t * 0.9, t * 0.9, G_.blue, G_.rim, Math.max(0.8, t * 0.08), fine ? t * 0.16 : 0); if (fine) for (const [p, q] of [[-0.2, -0.18], [0.2, -0.05], [-0.08, 0.22]]) disc(ctx, cx + p * t, cy + q * t, t * 0.08, "#bcd5ff"); return; } box(ctx, x + t * 0.1, y + t * 0.1, t * 0.8, t * 0.8, G_.lawn, G_.blue, Math.max(1.1, t * 0.13), fine ? t * 0.12 : 0); }
+  if (kind === HEDGE) { box(ctx, x + t * 0.03, y + t * 0.03, t * 0.94, t * 0.94, G_.hedge, null, 0, fine ? t * 0.16 : 0); if (fine) for (const [p, q] of [[-0.24, -0.2], [0.2, -0.24], [0, 0.04], [-0.2, 0.26], [0.26, 0.2]]) disc(ctx, cx + p * t, cy + q * t, t * 0.075, G_.leaf); }
+  if (kind === FLOWER) { if (fine) { for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + i * Math.PI * 0.4; disc(ctx, cx + Math.cos(a) * t * 0.21, cy + Math.sin(a) * t * 0.21, t * 0.15, G_.petal); } disc(ctx, cx, cy, t * 0.12, G_.heart); } else { disc(ctx, cx, cy, t * 0.4, G_.petal); disc(ctx, cx, cy, t * 0.14, G_.heart); } }
+  if (kind === HIVE) { const w = t * (fine ? 0.34 : 0.42), a = cy + t * (fine ? 0.32 : 0.38), h = t * (fine ? 0.66 : 0.78); ctx.beginPath(); ctx.moveTo(cx - w, a); ctx.bezierCurveTo(cx - w, a - h * 0.9, cx - w * 0.55, a - h, cx, a - h); ctx.bezierCurveTo(cx + w * 0.55, a - h, cx + w, a - h * 0.9, cx + w, a); ctx.closePath(); ctx.fillStyle = G_.hive; ctx.fill(); ctx.strokeStyle = G_.hiveInk; ctx.lineWidth = Math.max(0.7, t * 0.06); ctx.stroke(); if (fine) { line(ctx, [[cx - w * 0.93, a - h * 0.36], [cx + w * 0.93, a - h * 0.36]], G_.hiveInk, t * 0.05); line(ctx, [[cx - w * 0.75, a - h * 0.68], [cx + w * 0.75, a - h * 0.68]], G_.hiveInk, t * 0.05); disc(ctx, cx, a - h * 0.14, t * 0.075, G_.hiveInk); } }
+}
+function gardenSign(ctx, pal, k, x, y, t, o = {}) {      // o.at and o.now: the stroke, in blue where the garden has it; o.base: mark the places that differ; o.frame
+  const w = GW * t, h = GH * t, e = Math.max(1, t * 0.11), fine = t > 11; box(ctx, x - e, y - e, w + 2 * e, h + 2 * e, G_.wood); box(ctx, x, y, w, h, G_.lawn); solid(x, y, x + w, y + h, "garden");
+  if (fine) { ctx.beginPath(); for (let i = 1; i < GW; i++) { ctx.moveTo(x + i * t, y); ctx.lineTo(x + i * t, y + h); } for (let i = 1; i < GH; i++) { ctx.moveTo(x, y + i * t); ctx.lineTo(x + w, y + i * t); } ctx.strokeStyle = G_.thread; ctx.lineWidth = 0.7; ctx.stroke(); }
+  for (const i of GATES) { const a = x + (i % GW) * t, b = y + Math.floor(i / GW) * t, up = i < GW, low = i >= T - GW; box(ctx, a, b, t, t, G_.sand); if (up || low) box(ctx, a, up ? b - e : b + t, t, e, G_.sand); else box(ctx, a - e, b, e, t, G_.sand); if (fine) { const p = t * 0.09; for (const z of [0, 1]) if (up || low) disc(ctx, a + z * t, up ? b : b + t, p * 1.5, G_.wood, G_.hiveInk, 0.8); else disc(ctx, a, b + z * t, p * 1.5, G_.wood, G_.hiveInk, 0.8); } }
+  const blue = new Set(o.at ? o.at.filter(i => k[i] === o.now[i]) : []); if (o.ground) { look(k); for (let i = 0; i < T; i++) { const a = x + (i % GW) * t, b = y + Math.floor(i / GW) * t, g = ground_[i]; if (g === PATH) line(ctx, [[a + t * 0.2, b + t * 0.8], [a + t * 0.8, b + t * 0.2]], G_.wood, t * 0.08); if (g === BEND) { line(ctx, [[a + t * 0.2, b + t * 0.8], [a + t * 0.8, b + t * 0.2]], G_.wood, t * 0.08); line(ctx, [[a + t * 0.2, b + t * 0.2], [a + t * 0.8, b + t * 0.8]], G_.wood, t * 0.08); } } }
+  for (let i = 0; i < T; i++) if (k[i] || blue.has(i)) sign(ctx, k[i], x + (i % GW) * t, y + Math.floor(i / GW) * t, t, blue.has(i));
+  if (o.base) for (let i = 0; i < T; i++) if (o.base[i] !== k[i]) { const a = x + (i % GW) * t, b = y + Math.floor(i / GW) * t; box(ctx, a + t * 0.05, b + t * 0.05, t * 0.9, t * 0.9, null, G_.rim, t * 0.17, t * 0.1); box(ctx, a + t * 0.05, b + t * 0.05, t * 0.9, t * 0.9, null, "#a83a00", t * 0.09, t * 0.1); }
+  if (o.area) { const A = o.area; ctx.save(); ctx.setLineDash([6, 4]); box(ctx, x + A.x0 * t, y + A.y0 * t, (A.x1 - A.x0 + 1) * t, (A.y1 - A.y0 + 1) * t, null, "#111111", 2); ctx.restore(); }
+  if (o.frame) box(ctx, x - e - 1.5, y - e - 1.5, w + 2 * e + 3, h + 2 * e + 3, null, o.frame, o.thick || 2.6, 2);
+}
+function tick(ctx, pal, x, y, r) { disc(ctx, x, y, r, G_.blue, "#ffffff", 1.3); line(ctx, [[x - r * 0.45, y + r * 0.02], [x - r * 0.1, y + r * 0.4], [x + r * 0.5, y - r * 0.38]], "#ffffff", Math.max(1.3, r * 0.28)); }
+function wombatSign(ctx, x, y, r) {      // the wombat, from the front
+  ctx.save(); ctx.translate(x, y); ctx.scale(r, r); const ink = "#2f2620"; ctx.lineWidth = 0.13; ctx.strokeStyle = ink; for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(s * 0.62, -0.72, 0.24, 0.3, s * 0.5, 0, 7); ctx.fillStyle = "#94755b"; ctx.fill(); ctx.stroke(); } ctx.beginPath(); ctx.ellipse(0, 0.05, 1, 0.92, 0, 0, 7); ctx.fillStyle = "#a98768"; ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.ellipse(0, 0.42, 0.62, 0.46, 0, 0, 7); ctx.fillStyle = "#c7a888"; ctx.fill(); ctx.beginPath(); ctx.ellipse(0, 0.2, 0.34, 0.22, 0, 0, 7); ctx.fillStyle = ink; ctx.fill(); for (const s of [-1, 1]) disc(ctx, s * 0.5, -0.18, 0.12, ink); ctx.beginPath(); ctx.moveTo(0, 0.4); ctx.lineTo(0, 0.6); ctx.stroke(); ctx.restore();
+}
+function birdSign(ctx, x, y, r) {      // the bowerbird: dark blue, with a pale bill that holds a twig
+  ctx.save(); ctx.translate(x, y); ctx.scale(r, r); const ink = "#0d1330"; ctx.lineWidth = 0.13; ctx.strokeStyle = "#8b98d8"; ctx.lineJoin = "round"; trace(ctx, [[0.5, 0.05], [1.35, 0.7], [0.45, 0.62]], true); ctx.fillStyle = "#1f2f7d"; ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.ellipse(0.12, 0.25, 0.76, 0.54, 0.3, 0, 7); ctx.fillStyle = "#2b3f9e"; ctx.fill(); ctx.stroke(); disc(ctx, -0.42, -0.4, 0.44, "#2b3f9e", "#8b98d8", 0.13); trace(ctx, [[-0.76, -0.56], [-1.3, -0.3], [-0.72, -0.2]], true); ctx.fillStyle = "#e6e2c0"; ctx.fill(); ctx.strokeStyle = ink; ctx.stroke(); line(ctx, [[-1.36, -0.72], [-1.02, 0.18]], "#8a5a2c", 0.17); disc(ctx, -0.5, -0.46, 0.15, "#d9c5ff"); disc(ctx, -0.5, -0.46, 0.07, "#111111"); ctx.restore();
+}
+// ---- Where things go: the wombat’s garden at the left with a panel below it, the chart at the right (on a phone: one below the other) ----
+const LEFT_ = () => (phone ? { x: 10, y: 27, t: 16.5 } : { x: 14, y: 34, t: 17.4 }), SIDE = () => ({ x: 236, y: 24, w: 128, h: 122 }), PANEL = () => (phone ? { x: 10, y: 382, w: 347, h: 112 } : { x: 14, y: 184, w: 228, h: 213 }), CHART = () => (phone ? { x: 25, y: 168, px: 69, py: 38.4, t: 4.86 } : { x: 287, y: 33, px: 82.5, py: 64, t: 5.7 });
+function mine(ctx, pal, D, o = {}) {      // the wombat’s garden, or the one that was tapped in the chart, large
+  const A = o.place || LEFT_(), g = o.own ? null : D.pick; if (g) { birdSign(ctx, A.x + 10, A.y - 16, 7.5); head(ctx, pal, "From the chart", A.x + 24, A.y - 15, { max: GW * A.t - 28 }); gardenSign(ctx, pal, g.k, A.x, A.y, A.t, { at: D.at, now: D.now, base: o.diff ? D.now : null, frame: pal.warm }); } else { wombatSign(ctx, A.x + 9, A.y - 15, 7.6); head(ctx, pal, o.title || (D.own ? "Your own garden" : "The wombat’s garden"), A.x + 24, A.y - 15, { max: GW * A.t - 28 }); gardenSign(ctx, pal, D.now, A.x, A.y, A.t, { at: D.at, now: D.now, area: o.area }); }
+  if (!o.still) tap(A.x, A.y, GW * A.t, GH * A.t, () => set("pick", 0)); return A;
+}
+function arrowText(ctx, pal, a, b, x0, x1, y) { const w = small(ctx, pal, a, x0, y, { size: 11 }), v = small(ctx, pal, b, x1, y, { size: 11, align: "right" }), p = x0 + w + 6, q = x1 - v - 6; if (q - p > 14) { line(ctx, [[p, y], [q, y]], pal.faint, 1); line(ctx, [[q - 4, y - 3], [q, y], [q - 4, y + 3]], pal.faint, 1); } }
+function arrowUp(ctx, pal, a, b, x, y0, y1) { const w = upward(ctx, a, x, y1, { color: pal.muted }), v = upward(ctx, b, x, y0, { color: pal.muted, align: "right" }), p = y1 - w - 6, q = y0 + v + 6; if (p - q > 14) { line(ctx, [[x, p], [x, q]], pal.faint, 1); line(ctx, [[x - 3, q + 4], [x, q], [x + 3, q + 4]], pal.faint, 1); } }
+function chart(ctx, pal, D, o = {}) {      // the 25 kinds, the best garden of each; o.note: what stands under (or, with o.beside, beside) each
+  const C = { ...CHART(), ...(o.place || {}) }, l = D.list || D.last && Object.values(D.last).pop() || [], w = GW * C.t, h = GH * C.t, ax = AXES[D.P.axes]; if (!o.bare) { if (!phone) { birdSign(ctx, C.x + 9, C.y - 18, 7.5); head(ctx, pal, o.title || "The bowerbird’s chart: the best garden of each kind", C.x + 24, C.y - 17, { max: 5 * C.px - 30 }); } else { birdSign(ctx, C.x + 2, C.y - 13, 6.5); head(ctx, pal, o.title || "The best garden of each kind", C.x + 16, C.y - 12, { max: 5 * C.px - 20 }); } }
+  for (let c = 0; c < KINDS; c++) { const x = C.x + (c % 5) * C.px, y = C.y + (4 - Math.floor(c / 5)) * C.py, g = l[c]; if (!g) { dashedBox(ctx, x, y, w, h, pal.faint, 1, [3, 3], 2); continue; }
+    const n = D.at ? hasIt(g, D.at, D.now) : 0, all = D.at && n === D.at.length, hot = o.hot ? o.hot.has(g) : D.P.pick === c + 1; gardenSign(ctx, pal, g.k, x, y, C.t, { at: D.at, now: D.now, frame: hot ? pal.warm : all ? G_.blue : null, thick: hot ? 2.6 : 2.2 }); if (o.kin && g.kin) { box(ctx, x - 4, y - 0.5, 3.4, h + 1, G_.blue, pal.halo, 0.6); } if (all) tick(ctx, pal, x + w - 2, y + 2, phone ? 5 : 5.6);
+    if (o.note) { const t = o.note(g, n); if (o.beside) say(ctx, t, x + w + 4.5, y + h / 2, { size: String(t).length > 3 ? 10.5 : 11.5, color: hot ? pal.ink : pal.muted, bold: hot, max: C.px - w - 5 }); else small(ctx, pal, t, x + w / 2, y + h + (phone ? 8.4 : 9.5), { align: "center", size: 11, color: all ? pal.ink : pal.muted, bold: all, max: C.px }); }
+    if (!o.still) tap(x - 2, y - 2, C.px, C.py, () => set("pick", state.pick === c + 1 ? 0 : c + 1)); }
+  if (o.bare) return C; const X1 = C.x + 4 * C.px + w, Y1 = C.y + 4 * C.py + h, low = Y1 + (o.note && !o.beside ? (phone ? 24 : 26) : 11); arrowText(ctx, pal, AXIS[ax.x][0], AXIS[ax.x][1], C.x, X1, low); arrowUp(ctx, pal, AXIS[ax.y][0], AXIS[ax.y][1], C.x - (phone ? 15 : 14), C.y, Y1); return C;
+}
+function axes_(ctx, pal, R, o) {      // a small chart: returns where a value lies
+  const L = o.left ?? 24, B = o.foot ?? 30, f = o.scale || (v => (v - (o.x0 || 0)) / (o.x1 - (o.x0 || 0))), X = v => R.x + L + (R.w - L - 8) * f(v), Y = v => R.y + R.h - B - (R.h - B - 7) * v / o.y1; for (const v of o.yt) { line(ctx, [[R.x + L, Y(v)], [R.x + R.w - 8, Y(v)]], pal.line, 1); small(ctx, pal, String(v), R.x + L - 5, Y(v), { align: "right", size: 11 }); } for (const v of o.xt) small(ctx, pal, comma(v), X(v), R.y + R.h - B + (phone ? 12 : 11), { align: "center", size: 11 }); if (o.xn) small(ctx, pal, o.xn, R.x + R.w - 6, R.y + R.h - 4, { align: "right", size: 11, max: R.w - 4 }); return { X, Y };
+}
+function bar25(ctx, pal, x, y, w, h, q, here) {      // 25 places in the chart: with the stroke, without it, empty. here: a tick for the garden in the picture
+  const u = w / 25; dashedBox(ctx, x, y, w, h, pal.faint, 1, [3, 3], 1.5); box(ctx, x, y, Math.max(1, u * q.all), h, pal.rest, pal.muted, 0.9, 1.5); box(ctx, x, y, Math.max(q.has > 0 ? 1.5 : 0, u * q.has), h, G_.blue, pal.halo, 0.9, 1.5); if (here) { const t = x + u * here.has; line(ctx, [[t, y - 3], [t, y + h + 3]], pal.halo, 4.6); line(ctx, [[t, y - 3], [t, y + h + 3]], pal.warm, 2.5); }
+}
+const KEY = pal => {
+  const at = kind => (c, x, y) => { box(c, x - 7.5, y - 7.5, 15, 15, G_.lawn, G_.thread, 0.8); sign(c, kind, x - 7.5, y - 7.5, 15); };
+  return { lawn: [at(LAWN), "lawn"], hedge: [at(HEDGE), "hedge"], flower: [at(FLOWER), "flower bed"], hive: [at(HIVE), "hive"], gate: [(c, x, y) => { box(c, x - 7.5, y - 6, 15, 12, G_.sand); disc(c, x - 7, y - 5, 2, G_.wood, G_.hiveInk, 0.7); disc(c, x + 7, y - 5, 2, G_.wood, G_.hiveInk, 0.7); }, "gate"],
+    blue: D => [(c, x, y) => { box(c, x - 7.5, y - 7.5, 15, 15, G_.lawn); sign(c, D.P.off ? LAWN : HEDGE, x - 7.5, y - 7.5, 15, true); }, D.s === S_.SMALL ? "drawn by the wombat" : D.P.off ? "the gap" : "the new hedge"], tick: D => [(c, x, y) => tick(c, pal, x, y, 6), D.s === S_.SMALL ? "has all of it" : D.at && D.at.length > 1 ? "has the whole " + itOf(D) : "has it"], empty: [(c, x, y) => dashedBox(c, x - 8, y - 5, 16, 10, pal.faint, 1, [3, 3], 2), phone ? "none of this kind" : "no garden of this kind"], kin: [(c, x, y) => box(c, x - 2, y - 7, 4, 14, G_.blue, pal.halo, 0.6), phone ? "descends from the new one" : "descends from the new garden", 16],
+    has: [(c, x, y) => box(c, x - 8, y - 5, 16, 10, G_.blue, pal.halo, 0.9, 1.5), "with it"], hasnt: [(c, x, y) => box(c, x - 8, y - 5, 16, 10, pal.rest, pal.muted, 0.9, 1.5), "without it"], here: [(c, x, y) => line(c, [[x, y - 7], [x, y + 7]], pal.warm, 2.5), "in this chart", 16], none: [(c, x, y) => dashedBox(c, x - 8, y - 5, 16, 10, pal.faint, 1, [3, 3], 1.5), "empty"] };
+};
+// ---------------------------------------------------------------------------
+// The pictures of the ten steps
+// ---------------------------------------------------------------------------
+const wait_ = (ctx, pal, D) => { const R = PANEL(), y = phone ? R.y + 40 : R.y + 60, w = R.w - 20, f = D.of ? clamp(D.done / D.of, 0, 1) : 0; head(ctx, pal, "Still breeding", R.x + 10, y); box(ctx, R.x + 10, y + 14, w, 10, null, pal.muted, 1, 3); box(ctx, R.x + 10, y + 14, Math.max(2, w * f), 10, pal.accent, null, 0, 3); small(ctx, pal, "round " + comma(D.done || 0) + " of " + comma(D.of || 0), R.x + 10, y + 38); };
+function stepDraw(ctx, pal, D) {
+  const K = KEY(pal), A = phone ? { x: 10, y: 27, t: 27 } : { x: 14, y: 32, t: 33.6 }, q = D.q; wombatSign(ctx, A.x + 9, A.y - 15, 7.6); head(ctx, pal, D.own ? "Your own garden" : "The wombat’s garden", A.x + 24, A.y - 15); gardenSign(ctx, pal, D.now, A.x, A.y, A.t, { ground: D.P.inside }); drag(A.x, A.y, GW * A.t, GH * A.t, (x, y) => putPlace(clamp(Math.floor((y - A.y) / A.t), 0, GH - 1) * GW + clamp(Math.floor((x - A.x) / A.t), 0, GW - 1)), true);
+  if (aim >= 0) { const a = A.x + (aim % GW) * A.t, b = A.y + Math.floor(aim / GW) * A.t; box(ctx, a, b, A.t, A.t, null, "#111111", 3.4, 3); box(ctx, a, b, A.t, A.t, null, "#ffffff", 1.4, 3); }
+  const rows = [["open lawn", whole(100 * q.open) + "%", "", 50, q.open], ["flower beds", String(q.flowers), "", 20, q.flowers / 10], ["hives", String(q.hives), "", 20, q.hives / 10], ["gate to hive, steps", one(q.gates * 10), "", 10, q.gates]], y0 = phone ? 238 : 292; birdSign(ctx, A.x + 9, y0 - 3, 7.3); head(ctx, pal, "What the bowerbird reads from it", A.x + 24, y0 - 2);
+  rows.forEach(([t, v, more, worth, f], i) => { const cw = phone ? 176 : 111, x = A.x + (phone ? i % 2 : i) * (cw + (phone ? 4 : 0)), y = y0 + 20 + (phone ? Math.floor(i / 2) * 54 : 0), w = cw - 14; small(ctx, pal, t, x, y, { color: pal.ink }); say(ctx, v, x, y + 17, { size: 15, bold: true, color: pal.ink }); if (phone) small(ctx, pal, "up to " + worth + " marks", x + w, y + 17, { align: "right" }); box(ctx, x, y + 28, w, 6, null, pal.faint, 1, 2); box(ctx, x, y + 28, Math.max(1.5, w * clamp(f, 0, 1)), 6, pal.accent, null, 0, 2); if (!phone) { small(ctx, pal, "up to " + worth + " marks", x, y + 47); if (more) lines(ctx, pal, more, x, y + 62, w, { size: 11, gap: 13 }); } });
+  const B = phone ? { x: 26, y: 382, w: 33, h: 22 } : { x: 500, y: 52, w: 37, h: 24 }, ax = AXES[D.P.axes], tx = phone ? 206 : 484, ty = phone ? 384 : 206; head(ctx, pal, "Its kind, one of 25", phone ? 10 : 484, phone ? 367 : 17); for (let c = 0; c < KINDS; c++) { const x = B.x + (c % 5) * B.w, y = B.y + (4 - Math.floor(c / 5)) * B.h, on = c === D.cell; box(ctx, x + 1.5, y + 1.5, B.w - 3, B.h - 3, on ? pal.accent : null, on ? pal.halo : pal.faint, 1, 2); if (on) wombatSign(ctx, x + B.w / 2, y + B.h / 2, 7); } arrowText(ctx, pal, AXIS[ax.x][0], AXIS[ax.x][1], B.x, B.x + 5 * B.w, B.y + 5 * B.h + 11); arrowUp(ctx, pal, AXIS[ax.y][0], AXIS[ax.y][1], B.x - 11, B.y, B.y + 5 * B.h);
+  const say_ = (n, v) => (n === "parts" ? q.parts + (q.parts === 1 ? " part" : " parts") + (q.parts > 20 ? ", more than 20 count as 20" : "") : n === "mirror" ? whole(100 * v) + " of 100 hedges have hedge opposite" : n === "likeness" ? "all places as in the wombat’s garden, of course" : n === "left" ? whole(100 * v) + " of 100 hedges stand on the left" : whole(100 * v) + " of 100 hedges stand above"); let y = lines(ctx, pal, "Across: " + say_(ax.x, D.at_[0]) + ".", tx, ty, phone ? 158 : 204); y = lines(ctx, pal, "Upwards: " + say_(ax.y, D.at_[1]) + ".", tx, y + 20, phone ? 158 : 204); if (ax.x === "parts") lines(ctx, pal, "A part is an open lawn, a path, or a bend.", tx, y + 20, phone ? 158 : 204);
+  under(ctx, pal, [K.lawn, K.hedge, K.flower, K.hive, K.gate, ...(D.P.inside ? [[(c, x, y) => { box(c, x - 7, y - 7, 14, 14, G_.lawn); line(c, [[x - 4, y + 4], [x + 4, y - 4]], G_.wood, 1.4); }, "path"], [(c, x, y) => { box(c, x - 7, y - 7, 14, 14, G_.lawn); line(c, [[x - 4, y + 4], [x + 4, y - 4]], G_.wood, 1.4); line(c, [[x - 4, y - 4], [x + 4, y + 4]], G_.wood, 1.4); }, "bend"]] : [])]);
+}
+function curve25(ctx, pal, R, o) { return axes_(ctx, pal, R, { x1: 1000, y1: 25, yt: phone ? [0, 10, 20] : [0, 5, 10, 15, 20, 25], xt: phone ? [0, 200, 500, 1000] : [0, 200, 500, 1000], xn: "rounds after the stroke", ...o }); }
+const pullWait = (R, C) => drag(R.x, R.y, R.w, R.h, x => { const v = (x - C.X(0)) / (C.X(1000) - C.X(0)) * 1000; state.wait = WAITS.reduce((b, w, i) => (Math.abs(w - v) < Math.abs(WAITS[b] - v) ? i : b), 0); });
+function sideNumbers(ctx, pal, rows) { const R = SIDE(); rows.forEach(([a, b, colour], i) => { const y = R.y + 8 + i * 49; say(ctx, a, R.x, y + 5, { size: 20, bold: true, color: colour || pal.ink, max: R.w }); lines(ctx, pal, b, R.x, y + 23, R.w, { size: 11.5, gap: 12.5 }); }); }
+function stepBreed(ctx, pal, D) {
+  const K = KEY(pal); mine(ctx, pal, D, { diff: true }); chart(ctx, pal, D, { note: phone ? null : g => differ(g.k, D.now) + " differ" }); if (D.busy) { wait_(ctx, pal, D); if (phone) sideNumbers(ctx, pal, [["…", "breeding"]]); under(ctx, pal, [K.empty]); return; }
+  const R = PANEL(), pos = v => { let i = ROUNDS.findIndex(r => r >= v); return i / (ROUNDS.length - 1); }, C = axes_(ctx, pal, R, { x1: 1, scale: pos, y1: 25, yt: phone ? [0, 10, 20] : [0, 5, 10, 15, 20, 25], xt: phone ? [0, 30, 100, 300, 1000, 3000] : [0, 30, 100, 300, 1000, 3000], xn: "rounds" }), pts = ROUNDS.filter(r => r <= D.G && D.seen[r]).map(r => [r, tally(D.seen[r], [0], D.now)]); if (!phone) head(ctx, pal, "This garden, round by round", R.x + 2, R.y - 8);
+  line(ctx, pts.map(([r, q]) => [C.X(r), C.Y(Math.min(25, q.from))]), pal.good, 2.2, [6, 3]); line(ctx, pts.map(([r, q]) => [C.X(r), C.Y(q.all)]), pal.accent, 2.8); disc(ctx, C.X(D.G), C.Y(Math.min(25, D.J.from)), 4, pal.bg, pal.good, 2); disc(ctx, C.X(D.G), C.Y(D.J.all), 4.4, pal.accent, pal.halo, 1.2);
+  drag(R.x, R.y, R.w, R.h, x => { const f = clamp((x - C.X(0)) / (C.X(3000) - C.X(0)), 0, 1); state.rounds = Math.round(f * (ROUNDS.length - 1)); }); if (phone) sideNumbers(ctx, pal, [[D.J.all + " of 25", "kinds have a garden", pal.accent], [one(D.J.from), "places from yours, on average", pal.good]]);
+  under(ctx, pal, [[dashMark(pal.accent, null, 2.8), "kinds with a garden"], [dashMark(pal.good, [6, 3], 2.2), phone ? "places from yours" : "places that differ from yours, on average"], K.empty, ...(D.pick ? [[(c, x, y) => box(c, x - 6, y - 6, 12, 12, null, "#a83a00", 1.8, 1.5), "differs from yours"]] : [])]);
+}
+const rowsOf = (ctx, pal, R, l, o = {}) => { const rh = R.h / l.length; l.forEach((q, i) => { const y = R.y + i * rh, two = !o.flat, bx = two ? R.x : R.x + o.flat, bw = (two ? R.w - 58 : R.w - o.flat - 66), by = two ? y + (phone ? 15 : 18) : y + rh / 2 - 5; if (q.on) box(ctx, R.x - 5, y - (two ? 2 : 0), R.w + 8, rh - (two ? 3 : 0), pal.pick, pal.accent, 1.3, 4); say(ctx, q.t, R.x, two ? y + 7 : y + rh / 2, { size: 12, bold: q.on, color: pal.ink, max: two ? R.w - 6 : o.flat - 6 }); bar25(ctx, pal, bx, by, bw, two ? 12 : 10, q, q.here); say(ctx, avgOf(q), R.x + R.w - 1, by + (two ? 6 : 5), { size: 12, bold: q.on, align: "right", color: pal.ink }); tap(R.x - 5, y - 2, R.w + 8, rh, q.go); }); };
+function stepHedge(ctx, pal, D) {
+  const K = KEY(pal), A = phone ? { x: 10, y: 27, t: 27 } : LEFT_(); mine(ctx, pal, D, { place: A, still: !D.pick }); if (!D.pick) { tap(A.x, A.y, GW * A.t, GH * A.t, (x, y) => plantOwn(clamp(Math.floor((y - A.y) / A.t), 0, GH - 1) * GW + clamp(Math.floor((x - A.x) / A.t), 0, GW - 1))); if (aim >= 0) { const a = A.x + (aim % GW) * A.t, b = A.y + Math.floor(aim / GW) * A.t; box(ctx, a, b, A.t, A.t, null, "#111111", 3.4, 3); box(ctx, a, b, A.t, A.t, null, "#ffffff", 1.4, 3); } }
+  chart(ctx, pal, D, { place: phone ? { y: 243, py: 38 } : null, note: phone ? null : (g, n) => n + " of " + D.at.length }); if (D.busy && !phone) { wait_(ctx, pal, D); under(ctx, pal, [K.empty]); return; } if (D.busy) { small(ctx, pal, "Still breeding: round " + comma(D.done) + " of " + comma(D.of), 10, 480); under(ctx, pal, [K.empty]); return; }
+  const l = WORKED.map((n, i) => ({ t: phone ? "worked " + comma(n) : "after " + comma(n) + " rounds of work", ...avgWay({ ...D.P, worked: i }, GO, 0, 0), on: i === D.P.worked, here: i === D.P.worked ? D.J : null, go: () => set("worked", i) })); if (phone) rowsOf(ctx, pal, { x: 14, y: 456, w: 344, h: 62 }, l, { flat: 104 }); else { head(ctx, pal, "Gardens on show, on average", 14, 176); rowsOf(ctx, pal, { x: 18, y: 192, w: 220, h: 168 }, l); lines(ctx, pal, "A hundred rounds after the stroke. The bar has 25 places, one for each kind.", 14, 374, 228); }
+  under(ctx, pal, [K.blue(D), K.tick(D), K.hasnt, K.none, K.here]);
+}
+const miniChart = () => (phone ? { x: 10, y: 286, px: 72, py: 45.6, t: 4.15 } : { x: 268, y: 222, px: 85.5, py: 36.5, t: 3.8 });
+function pair(ctx, pal, D, a, b) { const t = phone ? 13.3 : 17.4, P = phone ? [[8, 30], [191, 30]] : [[14, 34], [14, 212]]; [a, b].forEach((q, i) => { const [x, y] = P[i]; q.sign(ctx, x + 9, y - 15, 7.6); head(ctx, pal, q.title, x + 23, y - 15, { max: GW * t - 26 }); gardenSign(ctx, pal, q.k, x, y, t, { at: D.at, now: D.now, ...q.o }); if (q.note) (phone ? small(ctx, pal, q.note, x, y + GH * t + 13, { max: 172 }) : lines(ctx, pal, q.note, x, y + GH * t + 14, 228)); }); }
+function stepMarks(ctx, pal, D) {
+  const K = KEY(pal); if (D.busy) { mine(ctx, pal, D); chart(ctx, pal, D); wait_(ctx, pal, D); under(ctx, pal, [K.empty]); return; }
+  const g = D.other, lack = g ? D.at.length - hasIt(g, D.at, D.now) : 0, [a, b] = D.two; pair(ctx, pal, D, { sign: wombatSign, title: phone ? "Wombat: " + mark_(a.mark) + " marks" : mark_(a.mark) + " marks: the wombat’s", k: D.now }, { sign: birdSign, title: phone ? "This one: " + mark_(b.mark) + " marks" : mark_(b.mark) + " marks: from the chart", k: g ? g.k : D.now, o: { frame: pal.warm }, note: lack ? "It lacks " + lack + " of the " + (D.at.length > 1 ? D.at.length + " places." : "one place.") : "It has " + wholeIt(D) + "." });
+  const R = phone ? { x: 8, y: 152, w: 356, rh: 21.5 } : { x: 268, y: 20, w: 422, rh: 33 }, X = phone ? [150, 214, 356] : [410, 480, 690], names = ["open lawn", "flower beds", "hives", phone ? "gate to hive" : "gate to hive, steps"], val = q => [whole(100 * q.open) + "%", q.flowers, q.hives, one(10 * q.gates)]; small(ctx, pal, phone ? "wombat’s" : "the wombat’s", X[0], R.y, { align: "right" }); small(ctx, pal, "this one", X[1], R.y, { align: "right" }); small(ctx, pal, "its marks", X[2], R.y, { align: "right" });
+  names.forEach((t, i) => { const y = R.y + (i + 1) * R.rh, top = 100 * WORTH[i], v = top * b.part[i], bx = X[1] + (phone ? 10 : 18), bw = (phone ? 68 : 118); line(ctx, [[R.x, y - R.rh / 2], [R.x + R.w, y - R.rh / 2]], pal.line, 1); say(ctx, t, R.x, y, { size: 12.5, color: pal.ink }); [val(a.q)[i], val(b.q)[i]].forEach((s, j) => say(ctx, String(s), X[j], y, { size: 12.5, align: "right", bold: j === 1, color: pal.ink })); box(ctx, bx, y - 5, bw * top / 50, 10, null, pal.muted, 1, 1.5); box(ctx, bx, y - 5, Math.max(1, bw * v / 50), 10, pal.accent, null, 0, 1.5); say(ctx, one(v).replace(/\.0$/, "") + " of " + top, X[2], y, { size: 12.5, align: "right", color: pal.ink }); });
+  const M = miniChart(); if (!phone) line(ctx, [[R.x, 185], [R.x + R.w, 185]], pal.line, 1); birdSign(ctx, M.x + 7, M.y - 17, 6.5); head(ctx, pal, phone ? "Marks of all gardens on show" : "The chart, with the marks of each garden", M.x + 21, M.y - 16, { max: 330 }); chart(ctx, pal, D, { place: M, bare: true, beside: !phone, note: q => mark_(100 * q.s), hot: new Set([g]) });
+  under(ctx, pal, [K.blue(D), K.tick(D), [(c, x, y) => box(c, x - 7, y - 5, 14, 10, null, pal.warm, 2.6, 2), "the one compared"], K.empty]);
+}
+function stepWait(ctx, pal, D) {
+  const K = KEY(pal); mine(ctx, pal, D); chart(ctx, pal, D, { kin: true, note: phone ? null : (g, n) => n + " of " + D.at.length }); if (D.busy) { wait_(ctx, pal, D); if (phone) sideNumbers(ctx, pal, [["…", "breeding"]]); under(ctx, pal, [K.empty]); return; }
+  const R = PANEL(), C = curve25(ctx, pal, R, {}), W = WAITS.map((w, i) => [w, avgWay(D.P, GO, 0, i).has, avgKin(D.P, i)]); if (!phone) head(ctx, pal, "Gardens on show, of 25, on average", R.x + 2, R.y - 8); line(ctx, [[C.X(D.wait), C.Y(0)], [C.X(D.wait), C.Y(25)]], pal.muted, 1); line(ctx, [[C.X(0), C.Y(0)], ...W.map(q => [C.X(q[0]), C.Y(q[2])])], pal.muted, 2.2, [6, 3]); line(ctx, [[C.X(0), C.Y(0)], ...W.map(q => [C.X(q[0]), C.Y(q[1])])], pal.accent, 2.8); line(ctx, WAITS.map((w, i) => [C.X(w), C.Y(avgNever(D.P, i))]), pal.warm, 2, [2, 3]); disc(ctx, C.X(D.wait), C.Y(D.J.kin), 4, pal.bg, pal.muted, 2); disc(ctx, C.X(D.wait), C.Y(D.J.has), 4.4, pal.accent, pal.halo, 1.2); pullWait(R, C);
+  if (phone) sideNumbers(ctx, pal, [[D.J.has + " of " + D.J.all, "have " + wholeIt(D), pal.accent], [D.J.kin + " of " + D.J.all, "descend from the new garden"]]); under(ctx, pal, [K.blue(D), K.tick(D), K.kin, [dashMark(pal.accent, null, 2.8), "with " + wholeIt(D)], [dashMark(pal.muted, [6, 3], 2.2), "descendants"], [dashMark(pal.warm, [2, 3], 2), "by chance"], [(c, x, y) => { disc(c, x - 5, y, 3.6, pal.accent); disc(c, x + 5, y, 3.4, pal.bg, pal.muted, 1.8); }, "this chart", 24]]);
+}
+function stepWays(ctx, pal, D) {
+  const K = KEY(pal); mine(ctx, pal, D); chart(ctx, pal, D, { note: phone ? null : (g, n) => n + " of " + D.at.length }); if (D.busy) { wait_(ctx, pal, D); if (phone) sideNumbers(ctx, pal, [["…", "breeding"]]); under(ctx, pal, [K.empty]); return; }
+  const l = D.three.map((q, i) => ({ ...q, t: ["Go on", "Start again from the new garden", "Put it into all kept gardens"][i], on: i === D.way, go: () => set("way", i) })); if (phone) { rowsOf(ctx, pal, { x: 14, y: 390, w: 344, h: 116 }, l); sideNumbers(ctx, pal, [[D.J.has + " of " + D.J.all, "have " + wholeIt(D), pal.accent], [one(D.J.from), "places from yours, on average"]]); }
+  else { head(ctx, pal, "Gardens on show, on average", 14, 176); rowsOf(ctx, pal, { x: 18, y: 192, w: 220, h: 126 }, l); const o = D.over; lines(ctx, pal, D.way === PLANT ? "At once, before breeding goes on: " + (o.all - o.fine) + " of these " + o.all + " gardens are cut off somewhere, " + o.moved + " become another kind, and only " + o.kinds + " kinds are left." : D.way === START ? "These gardens differ from yours in only " + one(D.J.from) + " places on average." : "These gardens differ from yours in " + one(D.J.from) + " places on average.", 14, 336, 228); }
+  under(ctx, pal, [K.blue(D), K.tick(D), K.has, K.hasnt, K.none, K.here]);
+}
+function stepLock(ctx, pal, D) {
+  const K = KEY(pal); mine(ctx, pal, D); chart(ctx, pal, D, { note: phone ? null : (g, n) => n + " of " + D.at.length }); if (D.busy) { wait_(ctx, pal, D); if (phone) sideNumbers(ctx, pal, [["…", "breeding"]]); under(ctx, pal, [K.empty]); return; }
+  const R = PANEL(), C = curve25(ctx, pal, R, {}), W = lock => WAITS.map((w, i) => [w, avgWay(D.P, D.way, lock, i)]); if (!phone) head(ctx, pal, "Gardens on show, of 25, on average", R.x + 2, R.y - 8); line(ctx, [[C.X(D.wait), C.Y(0)], [C.X(D.wait), C.Y(25)]], pal.muted, 1); for (const lock of [0, 1]) { const q = W(lock), d = lock ? null : [5, 3]; line(ctx, q.map(([w, v]) => [C.X(w), C.Y(v.all)]), pal.muted, D.lock === lock ? 2 : 1.4, d); } for (const lock of [D.lock ? 0 : 1, D.lock]) line(ctx, W(lock).map(([w, v]) => [C.X(w), C.Y(v.has)]), pal.accent, D.lock === lock ? 3.2 : 2, lock ? null : [5, 3]);
+  disc(ctx, C.X(D.wait), C.Y(D.J.all), 4, pal.bg, pal.muted, 2); disc(ctx, C.X(D.wait), C.Y(D.J.has), 4.4, pal.accent, pal.halo, 1.2); pullWait(R, C); if (phone) sideNumbers(ctx, pal, [[D.J.has + " of " + D.J.all, "have " + wholeIt(D), pal.accent], [D.lock ? "locked" : "no lock", "after " + rounds_(D.wait)]]);
+  under(ctx, pal, [K.blue(D), K.tick(D), [dashMark(pal.accent, null, 3), "with " + wholeIt(D)], [dashMark(pal.muted, null, 2), "on show"], [dashMark(pal.ink, [5, 3], 2), "dashed: no lock"], [(c, x, y) => { disc(c, x - 5, y, 3.6, pal.accent); disc(c, x + 5, y, 3.4, pal.bg, pal.muted, 1.8); }, "this chart", 24]]);
+}
+function stepVote(ctx, pal, D) {
+  const K = KEY(pal); if (D.busy) { mine(ctx, pal, D); chart(ctx, pal, D); wait_(ctx, pal, D); under(ctx, pal, [K.empty]); return; }
+  const V = D.V; pair(ctx, pal, D, { sign: wombatSign, title: "Before", k: D.now, o: { area: V.area }, note: phone ? "" : "Dashed: where the helper paints." }, { sign: birdSign, title: "After the vote", k: V.after, o: { area: V.area, base: D.now }, note: phone ? "" : (V.changed ? Cap(places(V.changed)) + " changed" + (V.fine ? "." : ", and it no longer holds.") : "Nothing changed.") });
+  const n = D.at.length, R = phone ? { x: 8, y: 160, w: 356, h: 106 } : { x: 268, y: 30, w: 422, h: 158 }, rh = Math.min(phone ? 26 : 38, R.h / n), all = V.voters.length, bx = R.x + (phone ? 26 : 62), bw = R.w - (phone ? 56 : 96), bh = Math.min(phone ? 17 : 21, rh - 3); head(ctx, pal, phone ? "The votes for the " + (n > 1 ? places(n) : "one place") : "The votes of " + (all === 1 ? "one garden" : word(all) + " gardens") + " for " + (n > 1 ? "the " + places(n) : "the place") + " of the " + itOf(D), R.x, phone ? 143 : 17, { max: R.w });
+  D.at.forEach((i, r) => { const y = R.y + (r + 0.5) * rh, v = V.votes[i]; if (!phone) small(ctx, pal, "place " + (r + 1), R.x, y); else small(ctx, pal, String(r + 1), R.x + 4, y); let x = bx; if (!all) { small(ctx, pal, "nobody votes", bx + 4, y); } else for (const kind of [HEDGE, LAWN, FLOWER, HIVE]) { const w = bw * v[kind] / all; if (!w) continue; box(ctx, x, y - bh / 2, w, bh, [G_.lawn, G_.hedge, "#f7bcd6", G_.hive][kind], G_.hiveInk, 0.9); const t = KIND[kind] + " " + v[kind]; if (bh > 11) { const light = kind === HEDGE; if (wide(ctx, t, 11.5) < w - 6) say(ctx, t, x + w / 2, y + 0.5, { size: 11.5, align: "center", color: light ? "#ffffff" : "#1c1c1c", over: 1 }); else if (w > 15) say(ctx, String(v[kind]), x + w / 2, y + 0.5, { size: 11.5, align: "center", color: light ? "#ffffff" : "#1c1c1c", over: 1 }); } x += w; } const t = Math.min(phone ? 18 : 21, rh - 2), sx = R.x + R.w - t; box(ctx, sx, y - t / 2, t, t, G_.lawn, G_.thread, 0.8); sign(ctx, V.after[i], sx, y - t / 2, t, V.after[i] === D.now[i]); if (V.after[i] !== D.now[i]) box(ctx, sx, y - t / 2, t, t, null, "#a83a00", 1.8, 1.5); });
+  const M = miniChart(); birdSign(ctx, M.x + 7, M.y - 17, 6.5); head(ctx, pal, phone ? "Who votes (framed), and how far from yours" : "Who votes (framed), and in how many places each differs", M.x + 21, M.y - 16, { max: phone ? 332 : 390 }); chart(ctx, pal, D, { place: M, bare: true, beside: !phone, note: q => String(differ(q.k, D.now)), hot: new Set(V.voters), still: true });
+  under(ctx, pal, [K.blue(D), [(c, x, y) => { box(c, x - 7, y - 7, 14, 14, G_.lawn); box(c, x - 6.4, y - 6.4, 12.8, 12.8, null, "#a83a00", 1.8, 1.5); }, "changed by the vote"], [(c, x, y) => box(c, x - 7, y - 5, 14, 10, null, pal.warm, 2.6, 2), "votes"], K.hedge, K.flower, K.hive]);
+}
+const LINES = pal => [[pal.warm, [3, 3], "go on"], [pal.good, [8, 3], "start again"], [pal.accent, null, "into all"], [pal.ink, [9, 3, 2, 3], phone ? "into all, lock" : "into all, with a lock"]];
+function stepSmall(ctx, pal, D) {
+  const K = KEY(pal); mine(ctx, pal, D, { title: phone ? D.n + (D.n === 1 ? " place drawn" : " places drawn") : D.own ? "Your own garden" : "The wombat’s garden, " + D.n + " drawn" }); chart(ctx, pal, D, { note: phone ? null : (g, n) => n + " of " + D.n }); if (D.busy) { wait_(ctx, pal, D); if (phone) sideNumbers(ctx, pal, [["…", "breeding"]]); under(ctx, pal, [K.empty]); return; }
+  const L = LINES(pal), at = [[GO, 0], [START, 0], [PLANT, 0], [PLANT, 1]], now = D.way_ = D.P.way === PLANT && D.locked ? 3 : D.P.way, RA = phone ? { x: 6, y: 384, w: 180, h: 124 } : { x: 14, y: 166, w: 228, h: 116 }, RB = phone ? { x: 188, y: 384, w: 178, h: 124 } : { x: 14, y: 280, w: 228, h: 116 }; const A = axes_(ctx, pal, RA, { x0: 0, x1: 12, y1: 100, yt: [0, 50, 100], xt: [1, 6, 12], left: 30, foot: phone ? 34 : 30, xn: "% of what is drawn" }), B = axes_(ctx, pal, RB, { x0: 0, x1: 12, y1: 25, yt: [0, 10, 20], xt: [1, 6, 12], left: 30, foot: phone ? 34 : 30, xn: "gardens on show" });
+  for (const [C, key] of [[A, "share"], [B, "all"]]) { line(ctx, [[C.X(D.n), C.Y(0)], [C.X(D.n), C.Y(key === "all" ? 25 : 100)]], pal.muted, 1); at.map((q, i) => i).sort((a, b) => (a === now) - (b === now)).forEach(i => line(ctx, range(12).map(z => [C.X(z + 1), C.Y(avgSmall(D.P, ...at[i], z + 1)[key])]), L[i][0], i === now ? 3.4 : 1.8, L[i][1])); disc(ctx, C.X(D.n), C.Y(D.J[key]), 4.4, L[now][0], pal.halo, 1.3); } for (const [R, C] of [[RA, A], [RB, B]]) drag(R.x, R.y, R.w, R.h - 6, x => { state.strokes = clamp(Math.round((x - C.X(0)) / (C.X(12) - C.X(0)) * 12), 1, 12); });
+  if (phone) sideNumbers(ctx, pal, [[whole(D.J.share) + "%", "of what is drawn", L[now][0]], [String(D.J.all), D.J.all === 1 ? "garden on show" : "gardens on show"]]); under(ctx, pal, [K.blue({ ...D, P: { ...D.P, off: 0 } }), ...(phone ? [] : [K.tick(D)]), ...L.map(([c, d, t], i) => [dashMark(c, d, i === now ? 3 : 2), t]), ...(phone ? [] : [[(c, x, y) => disc(c, x, y, 4.2, L[now][0], pal.halo, 1.2), "this chart"]])]);
+}
+function stepTen(ctx, pal, D) {
+  const P = D.P, x = phone ? 10 : 16, w = phone ? 352 : 668, y0 = phone ? 34 : 40, rh = phone ? 47.5 : 36.4, X = phone ? [200, 258, 306, 362] : [478, 548, 618, 684], bx = phone ? 10 : 208, bw = phone ? 344 : 216;
+  [["with it,", "average"], ["on show,", "of 25"], ["six", "apart"], ["rounds", "to wait"]].forEach((l, i) => l.forEach((t, j) => small(ctx, pal, t, X[i], 10 + j * 13, { size: 11, align: "right", bold: !i, color: i ? pal.muted : pal.ink })));
+  D.rows.forEach((q, k) => { const y = y0 + (k + 0.5) * rh, on = k === P.ten, ty = phone ? y - 9 : y, by = phone ? y + 10 : y, h = phone ? 9 : 13; if (on) box(ctx, x - 6, y - rh / 2 + 1, w + 12, rh - 2, pal.pick, pal.accent, 1.4, 5); else if (k) line(ctx, [[x, y - rh / 2], [x + w, y - rh / 2]], pal.line, 1); say(ctx, k + 1 + ". " + (phone ? TEN_PHONE : TEN_NAME)[k], x, ty, { size: 12.5, bold: on, color: pal.ink, max: phone ? 156 : 188 }); bar25(ctx, pal, bx, by - h / 2, bw, h, q, q.here); [one(q.has), one(q.all), one(q.six), comma(TEN[k].t < 0 ? 0 : WAITS[TEN[k].t])].forEach((v, i) => say(ctx, v, X[i], ty, { size: 12.5, bold: !i, align: "right", color: pal.ink })); tap(x - 6, y - rh / 2, w + 12, rh, () => set("ten", k)); });
+  const K = KEY(pal); under(ctx, pal, [K.has, K.hasnt, K.none, [K.here[0], phone ? "this garden" : "this garden, with this luck", 16]]);
+}
+const DRAWN = [stepDraw, stepBreed, stepHedge, stepMarks, stepWait, stepWays, stepLock, stepVote, stepSmall, stepTen];
+function draw(canvas, P) {      // the whole picture. Returns what it shows, and how long that took
+  const t0 = performance.now(); phone = P.narrow; const [W, H] = phone ? PHONE : WIDE, ratio = window.devicePixelRatio || 1; sharp = Math.max(1, Math.min(3, ratio)); const cw = Math.round(W * sharp), ch = Math.round(H * sharp), D = measure(P); D.pick = P.pick && D.list && ![S_.MARKS, S_.VOTE, S_.TEN].includes(D.s) ? D.list[P.pick - 1] : null; if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+  const ctx = canvas.getContext("2d"), pal = palette(); ctx.setTransform(sharp, 0, 0, sharp, 0, 0); box(ctx, 0, 0, W, H, pal.bg); hits = []; DRAWN[P.step](ctx, pal, D); return { D, ms: performance.now() - t0 };
+}
+// ---------------------------------------------------------------------------
+// Beside the picture: the legend, what is counted, and the inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id), view = $("view");
+function el(tag_, text, cls) { const e = document.createElement(tag_); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function aside(paint) { const keep_ = [labels, figures, phone, hits, sharp]; labels = figures = null; phone = false; hits = []; paint(); [labels, figures, phone, hits, sharp] = keep_; }      // drawing outside the picture leaves no trace in it
+const spot = i => (i % GW) + 1 + "/" + (Math.floor(i / GW) + 1);
+function renderSide(D) {
+  const box_ = $("side"), { s, P } = D, pal = palette(), p = x => box_.append(el("p", x)), h3 = t => box_.append(el("h3", t)); box_.textContent = ""; h3("Legend");
+  aside(() => {
+    const K = KEY(pal), lg = el("ul", null, "legend"), item = (m, text) => { const li = el("li"), c = el("canvas"); c.width = 76; c.height = 44; c.style.width = "38px"; c.style.height = "22px"; c.style.flex = "none"; const ctx = c.getContext("2d"); ctx.scale(2, 2); m(ctx, 19, 11); li.append(c, el("span", text)); lg.append(li); };
+    if (s !== S_.TEN) { item(K.lawn[0], "lawn, open to walk on"); item(K.hedge[0], "hedge, nobody gets through"); item(K.flower[0], "flower bed"); item(K.hive[0], "beehive"); item(K.gate[0], "gate"); }
+    if (s >= S_.HEDGE && s !== S_.TEN) { const b = K.blue(D); item(b[0], s === S_.SMALL ? "what the wombat has drawn" : P.off ? "a place of the gap: hedge taken away" : "a place of the new hedge"); if (s !== S_.VOTE) item(K.tick(D)[0], s === S_.SMALL ? "a garden with all that is drawn" : "a garden with the whole stroke"); }
+    if (s >= S_.BREED && s !== S_.TEN) item(K.empty[0], "a kind without any garden to show"); if (s === S_.WAIT) item(K.kin[0], "the new garden is among its ancestors"); if (s === S_.HEDGE || s === S_.WAYS || s === S_.TEN) { item(K.has[0], "gardens with the whole stroke, average"); item(K.hasnt[0], "gardens on show without it, average"); item(K.none[0], "kinds without a garden, average"); item(K.here[0], s === S_.TEN ? "this garden: how many have it" : "in the chart: how many have it"); }
+    if (s === S_.BREED) { item(dashMark(pal.accent, null, 2.8), "how many kinds have a garden"); item(dashMark(pal.good, [6, 3], 2.2), "in how many places they differ from yours, on average"); } if (s === S_.WAIT) { item(dashMark(pal.accent, null, 2.8), "gardens with the whole stroke, average"); item(dashMark(pal.muted, [6, 3], 2.2), "descendants of the new garden, average"); } if (s === S_.LOCK) { item(dashMark(pal.accent, null, 3), "gardens with the whole stroke, average"); item(dashMark(pal.muted, null, 2), "gardens on show, average"); item(dashMark(pal.ink, [5, 3], 2), "dashed: the same without a lock"); }
+    if (s === S_.VOTE || s === S_.DRAW) item((c, x, y) => { box(c, x - 7, y - 7, 14, 14, G_.lawn); if (s === S_.VOTE) box(c, x - 6.4, y - 6.4, 12.8, 12.8, null, "#a83a00", 1.8, 1.5); else line(c, [[x - 4, y + 4], [x + 4, y - 4]], G_.wood, 1.4); }, s === S_.VOTE ? "changed by the vote" : "path, crossed: bend (with “Show the inside”)"); if (s === S_.SMALL) LINES(pal).forEach(([c, d], i) => item(dashMark(c, d, 2.6), ["going on", "starting again at each stroke", "each stroke into all kept gardens", "the same, and locked"][i])); if (P.pick && ![S_.DRAW, S_.VOTE, S_.TEN].includes(s)) item((c, x, y) => box(c, x - 7, y - 5, 14, 10, null, pal.warm, 2.6, 2), "the garden from the chart that is shown large"); box_.append(lg);
+  });
+  h3("What counts"); if (s === S_.DRAW) { p("Open lawn: a place that lies in some square of 3 by 3 without a hedge. Path: any other place with at most one way on, or with two that face each other. All others are bends. Joined lawn is one part, joined path one part, and each bend one."); p("Gate to hive: steps from each gate to the nearest hive, ten at most, averaged over the three gates."); }
+  else if (s === S_.BREED) p("A garden is sorted by two qualities into five steps each: up to 20, 40, 60, 80 and 100 of 100. Kept are up to 25 gardens of each kind that hold together, and 25 in which some lawn is cut off. Only the first are shown, and never the wombat’s own."); else if (s === S_.MARKS) p("Marks of a part: full if it’s as in the wombat’s garden, and less the further away it is. The best mark without " + wholeIt(D) + " is averaged over the gardens counted beforehand; the garden as it was before the stroke gets " + one(avgMark(P).old) + " on average, and with a hedge just as long in another place " + one(avgMark(P).elsewhere) + "."); else if (s === S_.VOTE) p("“Like the wombat’s”: the fewest places that differ. If the wombat’s own is level with another kind, it stays. If there are fewer than twenty gardens, all vote. A gate never changes."); else if (s === S_.SMALL) p("Three hedges of four, one place after the other. Counted just before the next stroke: how many of the drawn places a garden on show has, on average."); else if (s === S_.TEN) p("“Six apart”: six gardens on show, picked so that they lie far apart, and in how many places each differs from the most similar of the other five, on average. A person can choose among those."); else p("A garden has the stroke if " + (D.at.length > 1 ? "all its places are" : "the place is") + " as in the wombat’s new garden. A garden with only a part of it counts as one without.");
+  if (s >= S_.HEDGE) p(s === S_.SMALL ? "Averages are over 400 gardens by the recipe for each line, counted beforehand." : "Averages are over 400 gardens by the recipe with straight strokes, counted beforehand" + (P.worked === 2 && P.len === 2 && !P.off && !P.axes && s !== S_.MARKS ? " (here 4,000)" : "") + "." + (P.hedge && s !== S_.SMALL ? " Your own " + itOf(D) + " of " + word(D.at.length) + " is compared with straight ones of " + word(LENGTHS[P.len]) + "." : "") + (P.garden ? " Your own garden may differ from them." : ""));
+  if ([S_.BREED, S_.MARKS, S_.WAIT, S_.WAYS, S_.LOCK, S_.SMALL].includes(s)) p("Keys: W, A, S and D go through the chart, Escape puts the garden back.");
+  if (!P.inside || D.busy) return; h3("The inside"); const list = l => { const e = el("div", null, "long num"); e.tabIndex = 0; e.setAttribute("role", "region"); e.setAttribute("aria-label", "List"); l.forEach(t => e.append(el("p", t))); box_.append(e); }, kindSay = c => AXIS[AXES[P.axes].x][2] + ": step " + (c % 5 + 1) + ", " + AXIS[AXES[P.axes].y][2] + ": step " + (Math.floor(c / 5) + 1);
+  if (s === S_.DRAW) { p("In the garden, paths have a stroke and bends a cross. All other places without hedge are open lawn."); p("Distances from the gates to the nearest hive: " + one(D.q.gates * 10) + " on average. Reached from the upper gate: " + D.q.reach + " of " + D.q.free + " places."); return; }
+  if (s === S_.VOTE) { list(D.at.map((i, r) => "Place " + (r + 1) + " (" + spot(i) + "): " + KIND.map((t, q) => t + " " + D.V.votes[i][q]).join(", "))); return; } if (s === S_.TEN) { list(D.rows.map((q, i) => i + 1 + ". " + TEN_NAME[i] + ": here " + (q.here ? q.here.has + " of " + q.here.all : "…") + ", on average " + avgOf(q))); return; }
+  p("All gardens on show, best marks first:"); list(D.list.map((g, c) => [g, c]).filter(q => q[0]).sort((a, b) => b[0].s - a[0].s).map(([g, c]) => one(100 * g.s) + " marks, " + (s === S_.BREED ? "" : hasIt(g, D.at, D.now) + " of " + D.at.length + ", ") + "made in round " + comma(g.born) + ", " + differ(g.k, D.now) + " places differ. " + Cap(kindSay(c)) + "."));
+}
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const LAY = { order: [], placed: -1 };
+const holder = id => $(id).closest("label, .ctl");
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag_, cls, html) => { const e = document.createElement(tag_); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => { b.textContent = ""; b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm")); b.lastChild.textContent = " " + STEPS[i][0]; b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0]; });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement, nav = mk_("div", "cnav"), key_ = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more_ = mk_("div", "cmore");
+  key_.id = "ckey"; cap_.id = "ccap"; more_.id = "more"; cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true"); explain.removeAttribute("aria-live"); nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next")); oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn"; moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), first = credit.querySelector("a:not(#openFull)"), open = $("openFull"); credit.textContent = ""; credit.append(el("span", "After ", "aft"), first, " · ", open); foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div"); left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls); right.append($("side")); more_.append(left, right); stage.after(nav, cap_, key_, foot, more_);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key_; LAY.nav = nav; moreBtn.addEventListener("click", () => { state.more = !state.more; update(); }); window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav, over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;      // measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth
+  nav.classList.remove("tight", "tighter"); if (over()) nav.classList.add("tight"); if (over()) nav.classList.add("tighter");
+}
+function syncCaption(D) { if (!state.embed) return; const cap_ = $("ccap"), t = titleOf(D); cap_.textContent = ""; cap_.append(el("strong", (state.step + 1) + ". " + t + (/[?.!]$/.test(t) ? "" : ".")), " " + captionOf(D)); }
+function syncLayout() {
+  if (!state.embed) return; view.parentElement.style.background = palette().bg; $("more").hidden = !state.more; const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more)); b.title = state.more ? "" : "The full explanation, the legend, the seed and every setting"; fitNav();
+  if (LAY.placed === state.step) return; LAY.placed = state.step;      // only move controls when the step changes, never while one is being dragged
+  const keys = KEYS[state.step].map(holder); for (const node of keys) LAY.key.append(node); for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+function writeHash() { history.replaceState(null, "", "#" + stateParams(false)); $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true); }      // the full demo opens in the same state, without embed, steps and more
+function goTo(i) { const to = clamp(i, state.lo, state.hi); if (to === state.step) return; halt(); state.step = to; aim = -1; nope = ""; update(); }
+const GROUPS = { kind: 4, way: 3, lock: 2, young: 2 };      // rows of buttons, one of which is pressed
+const keyFor = k => (k === "way" && state.step === S_.VOTE ? "vway" : k);      // the step on painting along remembers its own way
+function options(id, names) { names.forEach((t, i) => { const o = el("option", t); o.value = i; $(id).append(o); }); }
+function buildControls() {
+  STEPS.forEach(([short_], i) => { const b = el("button", (i + 1) + ". " + short_); b.type = "button"; b.dataset.step = i; b.addEventListener("click", () => goTo(i)); $("steps").appendChild(b); });
+  options("ten", TEN_NAME.map((t, i) => i + 1 + ". " + t)); options("axes", AXES_NAME); options("worked", WORKED.map(n => comma(n) + " rounds")); options("stroke", STROKE_NAME); options("gap", GAPS.map(n => n + " rounds")); for (const k of Object.keys(GROUPS)) document.querySelector("[data-" + k + "]").id = k + "0";
+}
+function set(k, v) { halt(); nope = ""; state[k] = v; if (k === "seed") state.garden = ""; if (["seed", "luck"].includes(k)) state.hedge = ""; tidy(); update(pull ? "pull" : undefined); }
+// ---- Drawing on the garden. A place that would cut something off isn’t changed, and the caption says why ----
+function putPlace(i) {
+  const k = gardenOf(state).slice(), kind = state.kind; if (pull && pull.last === i) return; if (pull) pull.last = i; nope = ""; if (GATES.includes(i)) { nope = "That is a gate, and it stays."; return; } if (k[i] === kind) return; k[i] = kind;
+  if (!holds(k)) nope = "Not there: some place could no longer be reached from the gates."; else if (!roomFor(k)) nope = "Leave some lawn, where a hedge can be planted later."; else state.garden = packed(k); if (!pull) update();
+}
+const PLAINEST = (() => { const k = new Uint8Array(T); k[2 * GW + 6] = k[4 * GW + 6] = HEDGE; k[3 * GW + 5] = k[3 * GW + 7] = FLOWER; k[3 * GW + 6] = HIVE; return packed(k); })();
+function begin(what) { halt(); nope = ""; state.garden = what ? PLAINEST : ""; tidy(); update(); }
+function plantOwn(i) {      // choose the places of the stroke oneself
+  halt(); nope = ""; const bare = gardenOf(state), l = placesOf(state.hedge), at = l.indexOf(i); if (at >= 0) l.splice(at, 1); else { if (GATES.includes(i) || bare[i]) nope = "Only lawn can become part of the " + (state.off ? "gap" : "hedge") + "."; else if (l.length >= MOST) nope = "Eight places are enough. Tap one to undo it."; else if (!holds(withHedge(bare, [...l, i]))) nope = "Not there: some place could no longer be reached from the gates."; else l.push(i); }
+  if (!nope) state.hedge = l.sort((a, b) => a - b).map(q => q + 1).join("."); tidy(); update();
+}
+let galleryTimer = 0, moreTimer = 0, renderCount = 0, galleryFor = "", shown = null, pull = null, swallow = false;      // pull: what is being pulled; swallow: the click that follows must be ignored
+const SOME = ["Wattle", "Boronia", "Grevillea", "Lilly Pilly", "Correa", "Waratah", "Hakea", "Bottlebrush"];
+function drawGallery() {               // other names. Small, because each of them has to be bred
+  const box_ = $("gallery"), id = themeName(); if (id === galleryFor || !window.pggDemo) return; galleryFor = id; box_.textContent = "";
+  SOME.forEach(seed => { const b = el("button"), cv = el("canvas"); b.type = "button"; cv.width = 420; cv.height = 238; const t = el("span", seed); b.append(cv, t); box_.appendChild(b); b.addEventListener("click", () => { Object.assign(state, { luck: 1, pick: 0 }); state.step = clamp(S_.HEDGE, state.lo, state.hi); set("seed", seed); window.scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" }); });
+    aside(() => { const c = cv.getContext("2d"), pal = palette(), P = { ...DEFAULTS, seed }, Q = strokeOf(P); c.scale(2, 2); box(c, 0, 0, 210, 119, pal.bg); gardenSign(c, pal, Q.now, 8, 8, 14.9, { at: Q.at, now: Q.now }); }); });
+}
+// ---- Play: it runs only when asked, stops by itself, and leaves the address alone ----
+let playing = null; const PLAYED = { rounds: 320, strokes: 420 };
+function halt() { if (!playing) return; clearTimeout(playing.timer); playing = null; }
+function play(what) {
+  if (playing) { halt(); update(); return; } if (calm.matches) { update(); return; }      // whoever asks for less motion gets the last picture at once
+  playing = { what, at: what === "rounds" ? 0 : 1, timer: 0 }; update("play");
+}
+function nextFrame() { if (!playing) return; playing.timer = setTimeout(() => { if (!playing) return; if (playing.at >= state[playing.what]) { halt(); update("play"); return; } playing.at++; update("play"); }, PLAYED[playing.what]); }
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520, headOf = D => "Step " + (D.s + 1) + " of " + N_STEPS + ": " + titleOf(D);
+function update(quiet) {
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme; document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow(); document.body.classList.toggle("narrow", state.narrow); const s = state.step; for (const k of Object.keys(SHOWN)) holder(k).hidden = !SHOWN[k].includes(s); if (s === S_.SMALL && state.way !== PLANT) holder("lock0").hidden = true; for (const k of TICKBOX) $(k).checked = state[k]; for (const k of ["ten", "axes", "worked", "gap"]) $(k).value = state[k]; $("stroke").value = state.len + 4 * state.off;
+  for (const k of Object.keys(GROUPS)) document.querySelectorAll("[data-" + k + "]").forEach(b => b.setAttribute("aria-pressed", String(+b.getAttribute("data-" + k) === state[keyFor(k)]))); [...$("steps").children].forEach((b, i) => { b.setAttribute("aria-pressed", String(i === s)); b.hidden = i < state.lo || i > state.hi; }); $("prev").disabled = s <= state.lo; $("next").disabled = s >= state.hi; if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  syncLayout(); if (!quiet) writeHash();      // while something is pulled or played, or a long breeding goes on, the address waits
+  const P = playing ? { ...state, [playing.what]: playing.at } : { ...state }; if (quiet === "more") P.slice = 60; const { D, ms } = draw(view, P), title_ = titleOf(D); shown = D; const put_ = (id, lo, hi, v, t) => { const e = $(id); e.min = lo; e.max = hi; e.value = v; $(id + "Out").textContent = t ?? v; e.setAttribute("aria-valuetext", t ?? v); };
+  put_("luck", 1, 40, state.luck); put_("rounds", 0, ROUNDS.length - 1, P.rounds, comma(ROUNDS[P.rounds])); put_("wait", 0, 4, state.wait, comma(WAITS[state.wait])); put_("strokes", 1, D.plan ? D.plan.length : 12, D.plan ? D.n : P.strokes); for (const k of ["rounds", "strokes"]) { const b = $(k + "Play"), on = playing && playing.what === k; b.textContent = on ? "Stop" : "Play"; b.setAttribute("aria-label", on ? "Stop" : k === "rounds" ? "Play the rounds up to here" : "Play the strokes up to here"); }
+  for (const [id, t] of [["stepTitle", headOf(D)], ["stepText", textOf(D)]]) if ($(id).textContent !== t) $(id).textContent = t; if (quiet !== "more" || !D.busy) renderSide(D); syncCaption(D); if (!state.embed && nope) $("stepText").textContent = nope;
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms"; $("budgetLine").textContent = "“" + (state.seed.length > 18 ? state.seed.slice(0, 17) + "…" : state.seed) + "”" + (state.garden ? ", drawn by hand" : "") + ", luck " + state.luck; view.setAttribute("aria-label", SEEN_AS[s] + ". Step " + (s + 1) + ": " + title_ + (/[?.!]$/.test(title_) ? " " : ". ") + captionOf(D));
+  clearTimeout(moreTimer); if (D.busy) { moreTimer = setTimeout(() => update("more"), 0); return; }      // in portions, so that the page stays usable
+  renderCount++; window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: renderCount, ms }; if (playing) nextFrame(); clearTimeout(galleryTimer); if (!state.embed && !pull && !playing) galleryTimer = setTimeout(drawGallery, 250);
+}
+// ---- By hand: pull and tap, or the keys ----
+const placeOf = e => { const r = view.getBoundingClientRect(), w = state.narrow ? PHONE : WIDE; return [(e.clientX - r.left) * w[0] / r.width, (e.clientY - r.top) * w[1] / r.height]; };
+const under_ = (x, y) => { for (let i = hits.length - 1; i >= 0; i--) { const h = hits[i]; if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) return h; } return undefined; };
+function byKey(e) {      // true if the key was for the picture
+  const key = e.key.toLowerCase(), s = state.step, onButton = e.target.closest && e.target.closest("button, a"); if (pull) return false; const dx = key === "d" ? 1 : key === "a" ? -1 : 0, dy = key === "w" ? 1 : key === "s" ? -1 : 0, turn = (k, d, lo, hi) => { set(k, clamp(state[k] + d, lo, hi)); return true; };
+  if (s === S_.DRAW || s === S_.HEDGE) { if (s === S_.DRAW && /^[1-4]$/.test(key)) { set("kind", +key - 1); return true; } if (dx || dy) { nope = ""; if (state.pick && s === S_.HEDGE) state.pick = 0; if (aim < 0) aim = 3 * GW + 6; else aim = clamp(Math.floor(aim / GW) - dy, 0, GH - 1) * GW + clamp(aim % GW + dx, 0, GW - 1); update(); return true; } if ((key === "enter" || key === " ") && aim >= 0 && !onButton) { if (s === S_.DRAW) putPlace(aim); else plantOwn(aim); return true; } return false; }
+  if ([S_.BREED, S_.WAIT, S_.WAYS, S_.LOCK, S_.SMALL, S_.MARKS].includes(s) && (dx || dy)) { const c = state.pick - 1; state.pick = c < 0 ? 13 : clamp(Math.floor(c / 5) + dy, 0, 4) * 5 + clamp(c % 5 + dx, 0, 4) + 1; halt(); update(); return true; } if (key === "escape" && state.pick) { set("pick", 0); return true; } if (dy && s === S_.TEN) return turn("ten", -dy, 0, 9); return false;
+}
+function bind() {
+  const go = d => goTo(state.step + d), on = (id, what) => $(id).addEventListener("click", what); on("prev", () => go(-1)); on("next", () => go(1));
+  on("reroll", () => { const a = ["Acacia", "Banksia", "Boronia", "Bottlebrush", "Correa", "Daisy", "Eucalypt", "Fern", "Fig", "Flannel flower", "Geebung", "Grevillea", "Gum", "Hakea", "Heath", "Lilly Pilly", "Mint", "Orchid", "Paperbark", "Pea", "Rice flower", "Sedge", "Tea tree", "Violet", "Waratah", "Wattle", "Waxflower", "Yam"], r = crypto.getRandomValues(new Uint32Array(2)); set("seed", a[r[0] % a.length] + " " + (1 + r[1] % 99)); });      // a new seed name. Only this choice isn't seeded
+  $("seed").addEventListener("change", e => { set("seed", e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  for (const k of ["luck", "rounds", "wait", "strokes"]) $(k).addEventListener("input", e => set(k, parseInt(e.target.value, 10) || 0)); for (const k of ["rounds", "strokes"]) on(k + "Play", () => play(k));
+  for (const i of [0, 1]) document.querySelector('[data-start="' + i + '"]').addEventListener("click", () => begin(i));
+  for (const k of TICKBOX) $(k).addEventListener("change", e => { state[k] = e.target.checked; update(); }); for (const [k, top] of [["ten", 9], ["axes", 2], ["worked", 3], ["gap", 2]]) $(k).addEventListener("change", e => set(k, clamp(parseInt(e.target.value, 10) || 0, 0, top))); $("stroke").addEventListener("change", e => { const v = clamp(parseInt(e.target.value, 10) || 0, 0, 7); state.off = v >> 2; state.hedge = ""; set("len", v & 3); }); for (const k of Object.keys(GROUPS)) document.querySelectorAll("[data-" + k + "]").forEach(b => b.addEventListener("click", () => set(keyFor(k), +b.getAttribute("data-" + k))));
+  view.addEventListener("pointerdown", e => { swallow = false; if (e.button) return; const [x, y] = placeOf(e), h = under_(x, y); if (!h || !h.move) return; halt(); aim = -1; pull = { h, x, y, moved: e.pointerType !== "touch", last: -1 }; if (pull.moved) { h.move(x, y); tidy(); update("pull"); try { view.setPointerCapture(e.pointerId); } catch { /* a pointer made by a test */ } } });
+  view.addEventListener("pointermove", e => { const [x, y] = placeOf(e); if (!pull) { if (e.pointerType === "mouse") { const h = under_(x, y); view.style.cursor = h && !h.move ? "pointer" : h ? (h.brush ? "crosshair" : "ew-resize") : ""; } return; } if (!pull.moved) { const dx = Math.abs(x - pull.x), dy = Math.abs(y - pull.y); if (Math.max(dx, dy) < 6) return; if (dy > dx) { pull = null; return; } pull.moved = true; try { view.setPointerCapture(e.pointerId); } catch { /* a pointer made by a test */ } } pull.h.move(x, y); tidy(); update("pull"); });      // a finger that moves up or down scrolls the page
+  const letGo = e => { if (!pull) return; if (!pull.moved && e.type === "pointerup") pull.h.move(pull.x, pull.y); pull = null; swallow = true; tidy(); update(); }; view.addEventListener("pointerup", letGo); view.addEventListener("pointercancel", letGo);
+  view.addEventListener("click", e => { if (swallow) { swallow = false; return; } const [x, y] = placeOf(e), h = under_(x, y); if (h && !h.move) { aim = -1; h.go(x, y); } });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; } catch { $("copy").textContent = "Copy the address bar"; } setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500); });
+  document.addEventListener("keydown", e => { if (e.target.closest && e.target.closest("input, textarea, select") || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); if (byKey(e)) e.preventDefault(); });
+  window.addEventListener("hashchange", () => { const was = state.embed; halt(); readHash(); aim = -1; nope = ""; if (state.embed !== was) { location.reload(); return; } update(); }); window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) update(); }); darkQuery.addEventListener("change", () => update()); document.addEventListener("visibilitychange", () => { if (document.hidden && playing) { halt(); update("play"); } });
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) { let last_ = 0; new ResizeObserver(() => { if (!state.embed) return; const height = Math.ceil(document.body.getBoundingClientRect().height); if (height !== last_) { last_ = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); } }).observe(document.body); }
+}
+buildControls();
+readHash();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

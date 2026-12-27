@@ -116,8 +116,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - One door: two duck houses in a pond garden, the land that each can call its own, and a score that calls the safest house the weakest (Sentient Sketchbook, `SBS-1`)
 - Which half do you mean?: a drawing hand makes a pattern, and the program guesses the symmetry and changes both halves (Sentient Sketchbook, `DUNG-46`, `PUZZ-36`)
 - Twenty-five flower beds: a gardener's bed beside a chart with a bed of every kind, full at once and with nearly the same bed in every field (Evolutionary Dungeon Designer, `SBS-7`)
-- The hedge that nobody copied: a hedge drawn while a helper goes on breeding other gardens, and three ways to let them know (Evolutionary Dungeon Designer, `SBS-30`)
-- Twenty neighbours vote on a fence: every place takes what most of twenty pictures have, and the new fence is gone (Evolutionary Dungeon Designer, `SBS-30`)
 - The branch that nobody misses: a picture's formula as a hanging mobile, and which parts can be cut off without changing the picture (Genetic Images, `SBS-22`)
 - Twenty cards, thirteen pictures: random formulas dealt face down, and a guess from the formula alone which ones show nothing (Genetic Images, `TAX-29`)
 - Shine through, or change: two related recipes blended as finished pictures and as recipes (Genetic Images, `TEX-48`)
