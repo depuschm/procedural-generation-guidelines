@@ -109,6 +109,7 @@ What came before and after, as far as sources say, with what each one changed in
 | Game | Year | Descends from | What it changed in generation | Evidence | Source |
 | --- | --- | --- | --- | --- | --- |
 | [Talakat](../talakat/README.md) | 2018 | — | The first of this family, a research project: fights against bosses that shoot patterns, bred in a map of different kinds of level with two groups in every cell, those that work and those that break a rule | Developer | [Khalifa et al., 2018](https://arxiv.org/abs/1806.04718) |
+| [Evolutionary Dungeon Designer](../evolutionary-dungeon-designer/README.md) | 2019 | Talakat (influence) | Takes over the map with two groups of rooms in each cell, and lets it run without end beside a person's drawing, with dimensions that the person chooses | Developer | [Alvarez et al., 2019](https://arxiv.org/abs/1906.05175) |
 | Baba is Y'all | 2020 | Talakat (influence) | Takes over the map with two groups of levels in each cell. Here people and a program fill it together, and nothing that hasn't been solved gets in | Developer | [Charity et al., 2020](https://arxiv.org/abs/2003.14294) |
 
 <!-- /lineage:talakat -->

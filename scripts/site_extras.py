@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "evolutionary-dungeon-designer": "lucide/layout-panel-left",
     "sentient-sketchbook": "lucide/pencil-ruler",
     "sonancia": "lucide/chart-spline",
     "angry-birds-levels": "lucide/weight",
