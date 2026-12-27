@@ -4,6 +4,8 @@ Electric Sheep is a free screen saver, not a game. When a computer goes to sleep
 
 > Entries are sorted by score from 1 to 10 ([criteria](../../RANKING.md)): 9–10 start here or strongly recommended, 6–8 recommended, 1–5 further reading or conditional.
 
+Draves names Karl Sims's [pictures bred from formulas](../genetic-images/README.md) as the inspiration for letting people choose ([Draves, 2005](https://draves.org/evomusart05/evomusart05draves.pdf)).
+
 A maker of games can learn two things here. One is how a few hundred numbers become a rich picture, and how a program throws away the dull ones. The other is what happens when a crowd steers a generator. Five points make the page worth reading:
 
 - **The logarithm makes the picture.** On a straight scale, two thirds of the pixels that the program hits would stay black in our own measurement of small pictures, and more in large ones. On a logarithmic one none do ([Draves and Reckase, 2008](https://flam3.com/flame_draves.pdf), and this page's own model).
@@ -220,6 +222,21 @@ The random sheep that were never drawn are a small riddle. There were 900 of the
 - What was changed on 28 July 2004, when the share of random sheep fell. The [paper](https://draves.org/evomusart05/evomusart05draves.pdf) says that the algorithm "remained fixed with one exception", the limit on votes.
 - Why the server made exact copies, and who had seen the original. The [database](https://draves.org/evomusart05/165.xml) doesn't tell.
 - What happened in the flocks after 2007. The [archive](https://electricsheep.com/archives/) lists generations 242 to 247, but we found no paper about them.
+
+## Family
+
+The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+
+<!-- lineage:genetic-images -->
+
+| Game | Year | Descends from | What it changed in generation | Evidence | Source |
+| --- | --- | --- | --- | --- | --- |
+| [Genetic Images](../genetic-images/README.md) | 1993 | — | The first of this family, research of 1991 and an installation of 1993: pictures worked out from formulas that people breed by picking | Developer | [Sims, 1991](https://www.karlsims.com/papers/SimsSiggraph91.pdf), [Sims, Ars Electronica 1993](https://webarchive.ars.electronica.art/en/archives/festival_archive/festival_catalogs/festival_artikel.asp%3FiProjectID=8824.html) |
+| International Genetic Art II | 1994 | Genetic Images (influence) | A website where all visitors vote on the same pictures | Developer | [Mount, History](https://johnmount.github.io/mzlabs/GeneticArt/history.html) |
+| Electric Sheep | 1999 | Genetic Images (influence) | Moving pictures from a few functions and a jumping point in place of formulas, and a crowd that votes at home | Developer | [Draves, 2005](https://draves.org/evomusart05/evomusart05draves.pdf) |
+| Evolver | 2000 | Genetic Images (based on) | Functions that take whole pictures, a test against dull and double pictures, and a console for the chance of each function | Developer | [McGuire, 2000](https://cs.brown.edu/people/morgan/aa/paper/evolver-paper.htm) |
+
+<!-- /lineage:genetic-images -->
 
 ## Versions
 
