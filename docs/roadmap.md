@@ -58,7 +58,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - Noise or blots: how one round of averaging turns none in 20,000 into one in nine (nonograms, `TAX-44`)
 - The same picture, easy and hard: at most eight changed cells between 7 and 24 rounds of logic (nonograms, `PUZZ-12`)
 - Six groups on twelve tiles: waiting against building, and the same board in pictures and in words (SET, `PUZZ-57`)
-- The post road through one village: a hub, a ring, a circle, and a market that defeats them all (EVE Online, `SAMP-17`)
 - What does the garden owe its gardener? Beds drawn again after people have built beside the good ones (EVE Online, `TERR-43`, `SEED-15`)
 - Which half gets the physics? One small galaxy with simulated stars or simulated planets, and the viewer guesses (EVE Online, `SIM-8`)
 - One stroke paints everywhere: a small globe and its table of climates, where a spot can't be changed alone (Star Citizen, `TAX-76`)

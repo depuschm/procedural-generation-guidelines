@@ -115,7 +115,15 @@ So the same question came up again and again: which place does everybody have to
 | … end at four neighbouring places, joined in a ring (2004) | 35% | 10.9 jumps | [This page's model](#how-our-model-was-made), after [CCP Oveur, 2004](https://www.eveonline.com/news/view/decentralization-of-highway-systems) |
 | … join the four far places in a circle, without a middle | 34% | 10.6 jumps | [This page's model](#how-our-model-was-made) |
 
-The ring helps, and costs half a jump and four more short gates. But four places don't share the crowd into quarters, because whoever crosses the middle passes two or three of them. The studio expected longer ways "by a couple of jumps" ([CCP Oveur, 2004](https://www.eveonline.com/news/view/decentralization-of-highway-systems)). In our net it did no better than a circle without any middle. This says something about nets, not about EVE's own: there people don't travel evenly, and they all want to go to the same market.
+The ring helps, and costs half a jump and four more short gates. But four places don't share the crowd into quarters, because whoever crosses the middle mostly passes two of them, and sometimes three. The studio expected longer ways "by a couple of jumps" ([CCP Oveur, 2004](https://www.eveonline.com/news/view/decentralization-of-highway-systems)). In our net it did no better than a circle without any middle. That depends on where the long gates end. Here they end at 65% of the way to the rim. If they end nearer, the ring is less crowded, and if they end farther out, the circle is. This says something about nets, not about EVE's own: there people don't travel evenly, and they all want to go to the same market.
+
+What makes the crowd is that the long gates *meet*. In a net of 100 places the hub sees 53 of 100 journeys. Take the same four gates, but let ships pass the middle without a stop, as two gates that run right through. Then the busiest place sees 23, which is as many as without any long gate ([this page's model](#how-our-model-was-made)). The demo shows it with post roads and villages.
+
+<div class="demo" data-demo="the-post-road-through-one-village" data-step="6" data-steps="3-8" markdown>
+
+[Interactive demo: The post road through one village, steps 3 to 8](../../demos/the-post-road-through-one-village.html#step=6&steps=3-8)
+
+</div>
 
 ## Facts that waited for a use
 
