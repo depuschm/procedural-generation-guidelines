@@ -128,12 +128,20 @@ Marmier says that every style has a shortest wall, but not how long it is ([Marm
 | 4 m and 5 m | 20 m | 12 m | 7.2 m | [Our calculation](#how-our-numbers-were-made) |
 | 3 m, 4 m and 5 m | 20 m | 10 m | 4.5 m | [Our calculation](#how-our-numbers-were-made) |
 
-- **A second width does more than a looser limit.** With one width of 4 m, stretching by 20% instead of 10% halves the 40 m. A second piece of 5 m brings them down to 12 ([our calculation](#how-our-numbers-were-made)).
-- **The widths shouldn't share a measure.** Pieces of 4 and 6 m can only add up to even numbers. Pieces of 4 and 5 m reach every full metre from 12 on ([our calculation](#how-our-numbers-were-made)).
+- **A second width does more than a looser limit.** With one width of 4 m, stretching by 20% instead of 10% halves the 40 m. A second piece of 5 m brings them down to 12. But it has to be well chosen: a second piece of 8 m does nothing for the length ([our calculation](#how-our-numbers-were-made)).
+- **The second width should be about a quarter larger.** What counts is how evenly the possible rows follow one another. Beside 4 m the best second widths are 4.9 to 5.2 m. Pieces of 4 and 6 m can only add up to even numbers, so one might blame the measure that they share. But 4 and 5.9 m share only 10 cm, and they are safe from 19.8 m, hardly better than the 20 of 4 and 6. The shared measure decides only if it's large or the limit is tight ([our calculation](#how-our-numbers-were-made)).
 - **Letting pieces shrink as well** more than halves the shortest wall for a single width ([our calculation](#how-our-numbers-were-made)).
 - **If only half of the wall may stretch**, those pieces have to stretch twice as far ([our calculation](#how-our-numbers-were-made)).
 
-This sheds another light on something that bothered the makers. Pieces that seemed the same on a real house were "many feet different in width", and none of the houses had one base measure. They merged widths that were close, to save pieces ([Levi, 2022](https://www.youtube.com/watch?v=xLVJP-o0g28)). Each merged width saves work and makes the shortest wall longer (our reading). The kits of Skyrim go the other way: everything is a multiple of one measure ([`DUNG-42`](../../specific/dungeons/README.md#DUNG-42)). That needs no stretching at all, but the lots must keep to the measure, too.
+The demo has bookcases instead of house fronts, ten times smaller. It also shows what a pattern costs. If pieces of 40 and 50 cm must take turns, the wall is safe only from 400 cm on, as with one width alone (the demo's own counts).
+
+<div class="demo" data-demo="a-bookshelf-that-comes-out-even" data-step="6" data-steps="3-10" markdown>
+
+[Interactive demo: A bookshelf that comes out even, steps 3 to 10](../../demos/a-bookshelf-that-comes-out-even.html#step=6&steps=3-10)
+
+</div>
+
+This sheds another light on something that bothered the makers. Pieces that seemed the same on a real house were "many feet different in width", and none of the houses had one base measure. They merged widths that were close, to save pieces ([Levi, 2022](https://www.youtube.com/watch?v=xLVJP-o0g28)). That costs little if the widths are really close. We counted all pairs of second and third widths beside a piece of 40 cm. If they differ by at most 2 cm, 79 of 100 kits lose nothing when one of them goes. If they differ by more than 10 cm, only 10 of 100 do (our count). The kits of Skyrim go the other way: everything is a multiple of one measure ([`DUNG-42`](../../specific/dungeons/README.md#DUNG-42)). That needs no stretching at all, but the lots must keep to the measure, too.
 
 ## Made again instead of mended
 
@@ -246,7 +254,7 @@ The times differ most, because each counts something else.
 | Lesson | Related rules | Source |
 | --- | --- | --- |
 | Decide which outlines your pieces can build, and fit these into the lots, instead of asking the pieces to follow every lot | [`CITY-10`](../../specific/cities/README.md#CITY-10), [`CITY-13`](../../specific/cities/README.md#CITY-13), [`MESH-13`](../../specific/meshes/README.md#MESH-13) | [Marmier, 2022](https://www.youtube.com/watch?v=usJrcwN6T4I) |
-| Work out the shortest wall that your pieces can always fill. If it's too long, add a width that shares no measure with the others | [`GRAM-19`](../../general/grammars.md#GRAM-19), and [`DUNG-42`](../../specific/dungeons/README.md#DUNG-42) for the case with one measure for all | [Marmier and Osborne, 2022](https://www.youtube.com/watch?v=usJrcwN6T4I), [CityEngine, split](https://doc.arcgis.com/en/cityengine/latest/cga/cga-split.htm), [our calculation](#how-our-numbers-were-made) |
+| Work out the shortest wall that your pieces can always fill. If it's too long, add a width about a quarter larger than the narrowest, and don't tie it to a fixed pattern | [`GRAM-19`](../../general/grammars.md#GRAM-19), and [`DUNG-42`](../../specific/dungeons/README.md#DUNG-42) for the case with one measure for all | [Marmier and Osborne, 2022](https://www.youtube.com/watch?v=usJrcwN6T4I), [CityEngine, split](https://doc.arcgis.com/en/cityengine/latest/cga/cga-split.htm), [our calculation](#how-our-numbers-were-made) |
 | Let the generator hand over places with notes, and let rules in the engine decide how each is stored and drawn | [`TAX-84`](../../general/taxonomy.md#TAX-84), [`GRAM-3`](../../general/grammars.md#GRAM-3) | [Levi, 2022](https://www.youtube.com/watch?v=xLVJP-o0g28), [City Sample, documentation](https://dev.epicgames.com/documentation/unreal-engine/city-sample-project-unreal-engine-demonstration) |
 | Judge variety by what one person sees in one street, not by the number of possible results | [`TAX-6`](../../general/taxonomy.md#TAX-6), [`TEX-6`](../../specific/textures/README.md#TEX-6) | [Clifford, 2022](https://www.youtube.com/watch?v=xLVJP-o0g28), [our calculation](#how-our-numbers-were-made) |
 | Write a list of what your pieces can't build, and test each entry by itself | [Taxonomy](../../general/taxonomy.md): no rule yet | [City Sample, documentation](https://dev.epicgames.com/documentation/unreal-engine/city-sample-project-unreal-engine-demonstration), [forum thread](https://forums.unrealengine.com/t/city-sample-in-houdini-cant-process-and-export/593207) |

@@ -68,7 +68,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - Three maps from one drawing: shared steps, and which result to drop when the table is small (RoboBlitz, `DENS-4`)
 - Doors after the fact: room patterns laid over the outline of a house, and doors cut until all is joined (A Valley Without Wind)
 - The room you have seen before: when the first repeat comes, and a fault that hides most of the drawer (A Valley Without Wind, `TAX-33`)
-- A bookshelf that comes out even: boards of a few widths, a little stretching, and the shortest shelf that can always be filled (City Sample, `GRAM-19`)
 - A street of beach huts: when a walker sees the same hut again, and what at eye level delays it (City Sample, `TAX-6`)
 - Seventeen shapes for a hundred gardens: lots of any outline, few shapes that fit inside, and what happens to the rest (City Sample, `CITY-13`)
 - Which brush has children?: three brushes, a score that rises with use and falls without it, and three ways to count (Galactic Arms Race, `SBS-37`)
