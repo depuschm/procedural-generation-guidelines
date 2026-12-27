@@ -7,7 +7,7 @@ Entombed is a maze game that US Games published in 1982 for the Atari 2600, an e
 Each new block of the maze is looked up in a table with 32 entries. In 2018 two researchers printed this table and couldn't explain it. It became known as a mystery, with a story about a drunk programmer. In 2022 one of the two inventors told how it was made. The generator is worth studying for these reasons:
 
 - **The mystery has a short answer.** Two rules about neighbours, two exceptions and chance give all 32 entries. An outside explanation of 2021 and the makers' own rules of 1981 agree entry by entry ([below](#two-explanations-of-one-table); this page's own check of [Mächler and Naccache, 2021](https://arxiv.org/abs/2104.09982) and [Newell, Aycock and Biittner, 2022](https://intarch.ac.uk/journal/issue59/3/full-text.html)).
-- **The table can promise a way, and the game doesn't use it.** The same table keeps every maze open if it's told that there is wall outside the maze. The shipped game assumes an opening there instead. Then only 1 maze in 8 has a way through ([below](#is-there-always-a-way); this page's own count, after [Mächler and Naccache, 2021](https://arxiv.org/abs/2104.09982)).
+- **The table can promise a way, and the game doesn't use it.** The same table keeps every maze open if it's told that there is wall outside the maze. The shipped game assumes an opening to the left, and draws the corner above it by chance. Then only 1 maze in 8 has a way through ([below](#is-there-always-a-way); this page's own count, after [Mächler and Naccache, 2021](https://arxiv.org/abs/2104.09982)).
 - **Two exceptions carry the promise.** With the rules alone fewer than 1 maze in 200 stays open. The makers added them by hand, and for the one that matters most nobody wrote down why ([below](#which-entries-carry-the-promise); this page's own count, [Newell, Aycock and Biittner, 2022](https://intarch.ac.uk/journal/issue59/3/full-text.html)).
 - **The mirror costs more than it seems.** The right half of the screen mirrors the left one, so only half the width can hold a way. Without the mirror 86% of such mazes would have one ([below](#width-mirror-and-direction); this page's own count, after [Newell, Aycock and Biittner, 2022](https://intarch.ac.uk/journal/issue59/3/full-text.html)).
 - **The tool in the player's hand fills the gap.** Players collect pieces that let them break walls. By our model an average maze asks for two broken walls at least ([below](#what-the-tool-says); [Aycock and Copplestone, 2018](https://arxiv.org/abs/1811.02035)).
@@ -85,6 +85,14 @@ Two answers followed. One came from outside, the other from Newell's box of pape
 
 We let a program build the table in both ways. Both give all 32 entries of the printed table. The first two lines even decide the same entries in the same way. So the outsiders had found the makers' own rules from the result alone, a year before these were published. (The makers had one rule more, on crowded places. By our check it never decides anything that the second line wouldn't decide in the same way.)
 
+The demo builds the table step by step, with a hedge maze: first the rule against loners, then the one against lumps, then the two changes by hand.
+
+<div class="demo" data-demo="a-hedge-from-five-neighbours" data-step="4" data-steps="1-4" markdown>
+
+[Interactive demo: A hedge from five neighbours, steps 1 to 4](../../demos/a-hedge-from-five-neighbours.html#step=4&steps=1-4)
+
+</div>
+
 The third condition is what differs. Mächler and Naccache needed it to explain two entries that the other two leave open. For Newell these were repairs. Our reading: both are right. The next section shows that the repairs do what the condition asks for.
 
 The article of 2022 draws a harder line. It calls the table "a red herring", and says that nobody could have found the design from what is left in the game without guessing ([2022](https://intarch.ac.uk/journal/issue59/3/full-text.html)). That holds for the reasons, not for the rules. A table shows what is done. It doesn't show which entry follows from an idea and which one is a patch.
@@ -93,7 +101,7 @@ The article of 2022 draws a harder line. It calls the table "a red herring", and
 
 Newell said in 2008 that he and Muirhead had wondered about "an endless maze that always had a solution" ([2008](https://www.digitpress.com/library/interviews/interview_paul_allen_newell.html)). A picture of the game in the study of 2018 shows a maze without one ([2018, figure 5](https://arxiv.org/abs/1811.02035)). The article of 2022 solves the contradiction: the method has two settings. "Easy" gives mazes that can be passed. "Hard" doesn't, and only this one is in the game. The lines for the easy one were still there in a late printout, switched off. Two changed bytes would bring it back ([2022](https://intarch.ac.uk/journal/issue59/3/full-text.html)).
 
-Read together, the papers say that the two settings differ only in the ends. Mächler and Naccache found that wall on both sides would keep all paths connected ([2021](https://arxiv.org/abs/2104.09982)). The article confirms that this is the easy setting ([2022](https://intarch.ac.uk/journal/issue59/3/full-text.html)). We counted for every combination how many mazes of 60 rows have a way. The block to the upper left stays a matter of chance, and it hardly makes a difference:
+Read together, the papers say that the two settings differ only in the ends. Mächler and Naccache found that wall on both sides would keep all paths connected ([2021](https://arxiv.org/abs/2104.09982)). The article confirms that this is the easy setting ([2022](https://intarch.ac.uk/journal/issue59/3/full-text.html)). We counted how many mazes of 60 rows have a way. In this table the block to the upper left stays a matter of chance, as in the game:
 
 | Assumed to the left of the row | Assumed to the upper right | Mazes with a way | Source |
 | --- | --- | --- | --- |
@@ -104,7 +112,11 @@ Read together, the papers say that the two settings differ only in the ends. Mä
 
 The reason is easy to see. If the program believes that the passage goes on to the left of the maze, it may close it below. But there is only the outer wall. So a dead end arises ([2021](https://arxiv.org/abs/2104.09982)). In our model 11 of 100 runs have no opening below them. Four in five of these closed runs touch the outer wall, the rest touch the middle, and there is none anywhere else.
 
+The assumed opening alone doesn't do it. The corner above it counts as much. If the game kept its opening to the left and always took this corner as wall, every maze of 60 rows would have a way. If it always took the corner as open, it would be 96%. Only the drawn corner brings 11%. As we read it, the imagined passage beside the row then doesn't fit the imagined block above it (this page's own count, after [2021](https://arxiv.org/abs/2104.09982)).
+
 For the easy setting 100% is more than a count. We followed every state that the window can be in while it slides along a row, whatever the row above looks like and however wide it is. In none of them can a run end without an opening below. So there is a way from every open block of every row, and it never has to go up again. Mächler and Naccache argue the same with their conditions ([2021](https://arxiv.org/abs/2104.09982)).
+
+The promise has a price: the mazes get dull. The shortest way through one of them is only 6 steps longer than straight down, on average. In the few open mazes of the game it's 21. The longest straight stretch covers 39 of 60 rows, and in 72% of the mazes it runs along the left wall (this page's own count). That fits the first check, the one against long shafts. In 300,000 rows it acted 10,015 times with the easy setting ([2022](https://intarch.ac.uk/journal/issue59/3/full-text.html)) and 10 times in the game ([2018](https://arxiv.org/abs/1811.02035)). Two changes to the table would mend it. If `..` under `##.` and `#.` under `.##` say open and not chance, both rules still hold, the promise stays, and the way is 20 steps longer than straight down (this page's own count).
 
 With the shipped setting the chance gets smaller with every row:
 
@@ -116,7 +128,7 @@ After the first rows, about one row in 23 closes the last way. So a longer maze 
 
 ### Which entries carry the promise
 
-Seven of the 32. They are the four entries under a gap of one block (`#.#` above), the two for `#..` with an open block to the left, and `..#` with two walls to the left. All seven say open. Keep these and leave the other 25 to chance, and with easy ends every maze still has a way. Change any one of the seven, and the promise is gone (this page's own proof by program, after [2021](https://arxiv.org/abs/2104.09982)).
+Seven of the 32. They are the four entries under a gap of one block (`#.#` above), the two for `#..` with an open block to the left, and `..#` with two walls to the left. All seven say open. Keep these and leave the other 25 to chance, and with easy ends every maze still has a way. Change any one of the seven, and the promise is gone (this page's own proof by program, after [2021](https://arxiv.org/abs/2104.09982)). If the whole table were free, six fixed answers would be enough, in only one way.
 
 The two exceptions are among them. This is what they do:
 
@@ -126,6 +138,14 @@ The two exceptions are among them. This is what they do:
 | With the first exception, `..` and `#..` | 0.1% | 0.7% | this page's own count, after [2022](https://intarch.ac.uk/journal/issue59/3/full-text.html) |
 | With the second, `##` and `..#` | 5.8% | 99.4% | this page's own count, after [2022](https://intarch.ac.uk/journal/issue59/3/full-text.html) |
 | With both: the table of the game | 10.9% | 100% | this page's own count, after [2022](https://intarch.ac.uk/journal/issue59/3/full-text.html) |
+
+The next steps of the demo show what each assumption beyond the edge does, draw the proof as a picture, and let you change any answer.
+
+<div class="demo" data-demo="a-hedge-from-five-neighbours" data-step="6" data-steps="5-10" markdown>
+
+[Interactive demo: A hedge from five neighbours, steps 5 to 10](../../demos/a-hedge-from-five-neighbours.html#step=6&steps=5-10)
+
+</div>
 
 The second one, whose reason was lost, does nearly all of the work. The authors of 2022 found with their reconstruction that it prevents "islands" of open blocks with walls all round ([2022](https://intarch.ac.uk/journal/issue59/3/full-text.html)). It also shows why a table without its reasons is risky. Whoever tidies up such an entry because it breaks the pattern destroys the maze.
 
@@ -143,7 +163,7 @@ The first maze of 1981 was 16 blocks wide and had no mirror ([2022](https://inta
 | 8 blocks, both changes | 56% | this page's own count, after [2022](https://intarch.ac.uk/journal/issue59/3/full-text.html) |
 | 16 blocks, no mirror | 86% | this page's own count, after [2022](https://intarch.ac.uk/journal/issue59/3/full-text.html) |
 | 16 blocks, no mirror, both changes | 99.7% | this page's own count, after [2022](https://intarch.ac.uk/journal/issue59/3/full-text.html) |
-| 32 blocks, no mirror | 3 of 100,000 mazes were shut | this page's own count, after [Newell, 2024](https://www.gamesthatwerent.com/2024/01/the-endless-maze-algorithm/) |
+| 32 blocks, no mirror | about 20 of a million mazes were shut | this page's own count, after [Newell, 2024](https://www.gamesthatwerent.com/2024/01/the-endless-maze-algorithm/) |
 
 The change of direction and the extra exception are ideas from the article of 2022. Its authors saw that the maze tends to push passages to the left, where they end. A reader of the first study, Iikka Keranen, had noticed it too ([2022](https://intarch.ac.uk/journal/issue59/3/full-text.html), [2024](https://www.gamesthatwerent.com/2024/01/the-endless-maze-algorithm/)). The article says that both changes seem to help. In our model the direction helps more.
 
@@ -249,7 +269,7 @@ No source says for certain why the maze was mirrored. In 2008 Newell thought tha
 
 | Lesson | Related rules | Source |
 | --- | --- | --- |
-| Decide on purpose what your rule sees beyond the edge. Here one assumed block makes the difference between a way for all and a way for one in eight | [`CA-2`](../../general/cellular-automata.md#CA-2) | [2021](https://arxiv.org/abs/2104.09982), [2022](https://intarch.ac.uk/journal/issue59/3/full-text.html) |
+| Decide on purpose what your rule sees beyond the edge. Here two assumed blocks make the difference between a way for all and a way for one in eight | [`CA-2`](../../general/cellular-automata.md#CA-2) | [2021](https://arxiv.org/abs/2104.09982), [2022](https://intarch.ac.uk/journal/issue59/3/full-text.html) |
 | If a rule sees only neighbours, prove what it promises by going through its few states. That covers all widths and lengths. A long clean run doesn't | [`CA-14`](../../general/cellular-automata.md#CA-14), [`TAX-89`](../../general/taxonomy.md#TAX-89), [`DUNG-1`](../../specific/dungeons/README.md#DUNG-1) | [2021](https://arxiv.org/abs/2104.09982), [Newell, 2024](https://www.gamesthatwerent.com/2024/01/the-endless-maze-algorithm/) |
 | Write down for each entry of a table which idea or which bad result it comes from. The entry that mattered most here was the one whose reason was lost | [`CA-9`](../../general/cellular-automata.md#CA-9) | [2022](https://intarch.ac.uk/journal/issue59/3/full-text.html), [2018](https://arxiv.org/abs/1811.02035) |
 | If you mirror a level, plan its ways for one half. The mirror fills the screen, but adds no way | [`DUNG-46`](../../specific/dungeons/README.md#DUNG-46) | [2018](https://arxiv.org/abs/1811.02035), [2022](https://intarch.ac.uk/journal/issue59/3/full-text.html) |

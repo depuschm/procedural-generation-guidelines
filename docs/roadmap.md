@@ -57,7 +57,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - The promise that may be empty: a limit on bad luck that leaks (Roche Fusion, `ITEM-10`)
 - Noise or blots: how one round of averaging turns none in 20,000 into one in nine (nonograms, `TAX-44`)
 - The same picture, easy and hard: at most eight changed cells between 7 and 24 rounds of logic (nonograms, `PUZZ-12`)
-- Thirty-two answers: a hedge maze from five neighbours, with exceptions to switch and a choice of what lies beyond the edge (Entombed, `CA-14`)
 - Half a maze, twice: the same rule at full width, and at half width with a mirror, until the last way dies (Entombed, `DUNG-46`)
 - Two promises: a maze where all places are joined beside one where every place leads on (Entombed, `DUNG-27`)
 - One field, four judges: the same hidden stones, and four solvers that call different fields fair (Minesweeper, `PUZZ-50`)
