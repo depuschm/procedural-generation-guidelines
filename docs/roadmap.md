@@ -114,6 +114,8 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - A tower of luggage, built from the top: suitcases on a platform, a rule for each case against a test of the whole pile (Angry Birds levels, `PUZZ-60`)
 - Which case can the porter take?: what starts to move when one case goes, by a quick look and by the sum of forces (Angry Birds levels)
 - Three ways to write down a tower: as a picture, as single drops and as whole rows, each copied with a few errors (Angry Birds levels, `ML-36`)
+- The museum night with a wrong turn: a curve for the evening, creaking floors and night lights, and a child without a map (Sonancia, `DESIGN-19`)
+- Which door creaks worst?: twelve doors put in order by asking which of two is worse, and how fine that order may be used (Sonancia, `DESIGN-51`)
 - Six ways to walk round a pond: the same path drawn by six methods, over a field of all paths of a small size (Slitherlink, `SBS-35`)
 - A maker who can't stop improving: what a habit gives away, and how much spoiling hides it (Slitherlink, `SBS-36`)
 - Half a maze, twice: the same rule at full width, and at half width with a mirror, until the last way dies (Entombed, `DUNG-46`)
