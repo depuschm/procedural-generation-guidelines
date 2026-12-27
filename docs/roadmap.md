@@ -57,8 +57,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - The promise that may be empty: a limit on bad luck that leaks (Roche Fusion, `ITEM-10`)
 - Noise or blots: how one round of averaging turns none in 20,000 into one in nine (nonograms, `TAX-44`)
 - The same picture, easy and hard: at most eight changed cells between 7 and 24 rounds of logic (nonograms, `PUZZ-12`)
-- The bench that wears out: seed packets in groups of three, and two suspects taken apart by changing one thing at a time (SET, `PUZZ-48`)
-- A dealer who looks: draws, stops and what the players no longer have to decide (SET, `PUZZ-56`)
 - Six groups on twelve tiles: waiting against building, and the same board in pictures and in words (SET, `PUZZ-57`)
 - The post road through one village: a hub, a ring, a circle, and a market that defeats them all (EVE Online, `SAMP-17`)
 - What does the garden owe its gardener? Beds drawn again after people have built beside the good ones (EVE Online, `TERR-43`, `SEED-15`)

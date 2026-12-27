@@ -10,7 +10,7 @@ The dealer is a shuffle. Nobody looks at the cards before they lie on the table,
 - **At first 3.2% of the tables have no set, later 7%.** Both numbers are right. They belong to two ways of counting ([below](#which-number-belongs-to-what); [Settergren, 2020](https://github.com/RubeRad/SET/blob/c644b2b0fe62f4daaf798fe6929a797be4f62182/enumerate_deals.tex), [Warne, 2011](https://henrikwarne.com/2011/09/30/10-million-set-games-random-sets/)).
 - **The table wears out, not the deck.** If the sets that players take go back into the deck, the share rises just the same ([below](#why-the-table-gets-poorer); this page's own model, after [Norvig](https://www.norvig.com/SET.html)).
 - **A stop often brings the next one.** After a table without a set, the following table of twelve has none in 30% of the cases ([below](#one-stop-brings-the-next); this page's own model, after [Warne, 2011](https://henrikwarne.com/2011/09/30/10-million-set-games-random-sets/)).
-- **It matters which set is taken.** Depending on the players' habit, between 4.5% and 11% of all tables have no set ([below](#which-set-is-taken); this page's own model, after [Warne, 2011](https://henrikwarne.com/2011/09/30/set-probabilities-revisited/) and [Faulk, 2022](https://mitchellmfaulk.wordpress.com/2022/09/15/clearing-the-table-in-the-game-set-part-3/)).
+- **It matters which set is taken.** Depending on the players' habit, between 3.3% and 11% of all tables have no set ([below](#which-set-is-taken); this page's own model, after [Warne, 2011](https://henrikwarne.com/2011/09/30/set-probabilities-revisited/) and [Faulk, 2022](https://mitchellmfaulk.wordpress.com/2022/09/15/clearing-the-table-in-the-game-set-part-3/)).
 - **No shuffle was hopeless.** Players who take any set clear all 81 cards in 1.2% of the games. Somebody who knew the order could have cleared each of 500,000 decks that we tried ([below](#can-every-deck-be-cleared); this page's own count, after [Faulk, 2022](https://mitchellmfaulk.wordpress.com/2022/09/09/clearing-the-table-in-the-game-set/)).
 - **Twelve cards with exactly six sets**, the form of the daily puzzle, are one deal in 43. A program can simply wait for one ([below](#six-sets-in-twelve-cards); [Settergren, 2020](https://github.com/RubeRad/SET/blob/c644b2b0fe62f4daaf798fe6929a797be4f62182/enumerate_deals.tex)).
 - **The same boards in words took more than twice as long** as in pictures ([below](#what-makes-a-set-hard-to-see); [Nyamsuren and Taatgen, 2013](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0080550)).
@@ -117,7 +117,17 @@ A model can take the suspects apart. In each row only one thing is changed. All 
 | **Only the deck wears.** The nine cards that stay go back into the deck, too, and twelve are dealt anew | 3.2% | 3.2% | 3.3% | 3.3% | 4.7% | this page's own model, after [Norvig](https://www.norvig.com/SET.html) |
 | **Neither.** Three random cards are replaced, set or no set | 3.2% | 3.2% | 3.2% | 3.2% | 3.2% | this page's own test of the model, after [Norvig](https://www.norvig.com/SET.html) |
 
-So Norvig was right. The old cards on the table make the whole rise. The deck stays as good as new until its last few cards. (The table alone would even do a little more. We don't know why.)
+So Norvig was right. The old cards on the table make the whole rise. The deck stays as good as new until its last few cards. It even helps a little that the sets leave it. When the nine cards that stay hold no set, 44 of 100 cards in the deck would complete one of their pairs, but only 26 of 100 that have just been taken. If the taken cards go back, they get in the way.
+
+The old cards do it in two ways, and each makes about half of the rise. Nine of them stay after every set, and twelve stay after a stop. If a stop brought twelve new cards, 5.0% of the second to the 23rd tables would have no set, and not 6.8% (this page's own model, after [Warne, 2011](https://henrikwarne.com/2011/09/30/10-million-set-games-random-sets/)).
+
+The demo plays this with seed packets on a gardener's bench. You can switch the two suspects one at a time, and see what a stop leaves behind.
+
+<div class="demo" data-demo="the-bench-that-wears-out" data-step="7" data-steps="5-8" markdown>
+
+[Interactive demo: The bench that wears out, steps 5 to 8](../../demos/the-bench-that-wears-out.html#step=7&steps=5-8)
+
+</div>
 
 It can be seen on the nine cards that stay. Nine fresh cards hold no set in 29.7% of all cases ([Knuth, 2001](https://www-cs-faculty.stanford.edu/~knuth/programs/setset-all.w), and our count). The nine that are left after the first set hold none in 42%, and from about the fifth round in 50% (this page's own model, after [Warne, 2011](https://henrikwarne.com/2011/09/30/10-million-set-games-random-sets/)). Each round takes a set away and leaves what didn't fit. After a few rounds the old cards can't get any poorer, because three new ones mix in each time. This is our reading of the steep start and the long level part.
 
@@ -130,7 +140,7 @@ The rule for a stop adds three cards and doesn't touch the twelve that failed. O
 | A table of twelve that comes | Share of all such tables | Without a set | Source |
 | --- | --- | --- | --- |
 | after a set from twelve cards: nine old ones, three new | 93% | 5.2% | this page's own model, after [Warne, 2011](https://henrikwarne.com/2011/09/30/10-million-set-games-random-sets/) |
-| after a set from fifteen: twelve old ones | 7% | **30%** | this page's own model, after [Warne, 2011](https://henrikwarne.com/2011/09/30/10-million-set-games-random-sets/) |
+| after a set from fifteen: nothing new. At least ten of the twelve lay there at the stop | 7% | **30%** | this page's own model, after [Warne, 2011](https://henrikwarne.com/2011/09/30/10-million-set-games-random-sets/) |
 
 These few tables make 29% of all tables without a set. The printed odds, and every average, hide this. At the table it may look like a run of bad luck. A house rule helps: if the table stays at fifteen after the first stop, there are 0.7 stops in a game instead of 1.5 ([below](#what-a-dealer-who-looks-can-do)).
 
@@ -144,6 +154,7 @@ With 2.4 sets on the table on average, players have a choice, though in a race t
 | The first one seen, going through a shuffled table | 6.4% | 1.47 | 1.5% | this page's own model; [Warne](https://henrikwarne.com/2011/09/30/10-million-set-games-first-found-set/) has 1.5% for a fixed order |
 | The most alike | 6.7% | 1.55 | 1.2% | this page's own model, after [Warne, 2011](https://henrikwarne.com/2011/09/30/set-probabilities-revisited/) |
 | The one that shares cards with the fewest other sets | **4.5%** | 1.03 | 3.0% | this page's own model, after [Faulk, 2022](https://mitchellmfaulk.wordpress.com/2022/09/09/clearing-the-table-in-the-game-set/) |
+| Leave the most sets among the nine that stay, and then the most cards in the deck that complete a pair | **3.3%** | 0.79 | 3.8% | this page's own model, after [Faulk, 2022](https://mitchellmfaulk.wordpress.com/2022/09/09/clearing-the-table-in-the-game-set/) |
 | The one that shares cards with the most | **11.1%** | 2.57 | 0.2% | this page's own model, after [Faulk, 2022](https://mitchellmfaulk.wordpress.com/2022/09/09/clearing-the-table-in-the-game-set/) |
 | Careful: leave as many possible sets as you can | 4.5% | 1.09 | 13.5% | this page's own model; [Faulk](https://mitchellmfaulk.wordpress.com/2022/09/09/clearing-the-table-in-the-game-set/) has 13.5% |
 | Greedy: leave as few as you can | 9.3% | 2.04 | 0.17% | this page's own model; [Faulk](https://mitchellmfaulk.wordpress.com/2022/09/15/clearing-the-table-in-the-game-set-part-3/) has 0.17% |
@@ -194,12 +205,21 @@ A program knows at once whether there is a set. *Set with Friends*, an open-sour
 | Shuffled deck, and the table stays at fifteen after the first stop | 0.70 | 3.6 sets on a table on average, not 2.6 | this page's own model, after [Faulk, 2022](https://mitchellmfaulk.wordpress.com/2022/09/09/clearing-the-table-in-the-game-set/) |
 | Shuffled deck, fifteen cards from the start | 0.02 | 5.2 sets on a table | this page's own model, after [Norvig](https://www.norvig.com/SET.html) |
 | Put the new cards back and draw again until there is a set | 0.0007 | about 1.07 draws for a table | this page's own model, after [Khesin and Khovanova, 2025](https://arxiv.org/abs/2507.11235) |
+| Toss a coin at each table without a set, and draw again on heads. The first table stays as it is | 0.88 | 3.8% of the later tables have no set | this page's own model, after [Khesin and Khovanova, 2025](https://arxiv.org/abs/2507.11235) |
 | Draw again until there are two or three sets | 0.01 | 1.8 draws for a table, 3 when six cards are left | this page's own model, after [Khesin and Khovanova, 2025](https://arxiv.org/abs/2507.11235) |
 | Draw again until all sets are of level 3 or 4 | 0.02 | 2.9 draws in the middle of the game, 10 when nine cards are left | this page's own model, after [Nyamsuren and Taatgen, 2012](https://www.ai.rug.nl/~niels/publications/11-1183R2.pdf) |
 
 Sets on a table are counted where there are any. The last draw is the limit of all these dealers. When three cards are left, nothing can be chosen, and 6 to 9% of the last tables have no set, much as before. The games don't get longer or shorter: with every dealer in the table 24.4 or 24.5 of 27 sets are taken.
 
 **What gets lost.** With such a dealer, "there is none" is never the answer. Two sources treat it as a part of the game. The authors of the paper on EvenQuads, a similar game, leave the size of the table to the players. With ten cards there is always something to find. With eight "the challenge is either to find a quad or to show that none exists" ([Crager et al., section 1.2](https://arxiv.org/abs/2212.05353)). The game designer Frank Lantz describes evenings with a version that has a "NO SET button", with "the sweet chime of correctness or the harsh whinny of incorrectness" ([Lantz, 2025](https://franklantz.substack.com/p/why-i-love-set)). A stop can also give too much away. Khesin and Khovanova warn of adding only one card. Then the new set must contain this card, and it is "much easier to find" ([section 5](https://arxiv.org/abs/2507.11235)). EvenQuads has just this rule ([section 1.1](https://arxiv.org/abs/2212.05353)).
+
+There is a way between. A dealer who mends only every second bad table keeps "there is none" as a possible answer, and the tables hardly get poorer. The demo compares ten ways, and says what each one takes away from the players.
+
+<div class="demo" data-demo="the-bench-that-wears-out" data-step="10" data-steps="9-10" markdown>
+
+[Interactive demo: The bench that wears out, steps 9 to 10](../../demos/the-bench-that-wears-out.html#step=10&steps=9-10)
+
+</div>
 
 ## What makes a set hard to see
 
@@ -259,7 +279,7 @@ No source that we could read says why there are twelve cards on the table, or ho
 | If a plain shuffle is to make playable deals, put the care into the set of pieces. Make every piece as useful as any other, and let any two be completed by exactly one more | [`PUZZ-55`](../../specific/puzzles/README.md#PUZZ-55), [`TAX-44`](../../general/taxonomy.md#TAX-44), [`TAX-34`](../../general/taxonomy.md#TAX-34) | [Norvig](https://www.norvig.com/SET.html), [Crager et al.](https://arxiv.org/abs/2212.05353), [Khesin and Khovanova, 2025](https://arxiv.org/abs/2507.11235) |
 | Measure in the states that play leaves behind. Later tables lacked a set twice as often as the first one, and five times as often with a larger deck | [`PUZZ-48`](../../specific/puzzles/README.md#PUZZ-48) | [Norvig](https://www.norvig.com/SET.html), [Warne, 2011](https://henrikwarne.com/2011/09/30/10-million-set-games-random-sets/) |
 | When you measure with test players, give them several habits, and say exactly what "random" means | [`PUZZ-39`](../../specific/puzzles/README.md#PUZZ-39) | [Warne, 2011](https://henrikwarne.com/2011/09/30/set-probabilities-revisited/), [Faulk, 2022](https://mitchellmfaulk.wordpress.com/2022/09/15/clearing-the-table-in-the-game-set-part-3/) |
-| Look at what comes after a repair. If it leaves the old pieces lying, the same trouble returns soon | [Puzzles](../../specific/puzzles/README.md): no rule yet | [Warne, 2011](https://henrikwarne.com/2011/09/30/10-million-set-games-random-sets/), [Faulk, 2022](https://mitchellmfaulk.wordpress.com/2022/09/09/clearing-the-table-in-the-game-set/) |
+| Look at what comes after a repair. If it leaves the old pieces lying, the same trouble returns soon | [`PUZZ-48`](../../specific/puzzles/README.md#PUZZ-48) | [Warne, 2011](https://henrikwarne.com/2011/09/30/10-million-set-games-random-sets/), [Faulk, 2022](https://mitchellmfaulk.wordpress.com/2022/09/09/clearing-the-table-in-the-game-set/) |
 | If you print a chance, say for which moment it holds. Players compare it with what they meet, and that is mostly the middle of the game | [`DESIGN-30`](../../specific/game-design/README.md#DESIGN-30) | [Norvig](https://www.norvig.com/SET.html), [Ching, 2021](https://mching.github.io/2021/09/07/set-simulation/) |
 | If one deal in fifty fits, throw the others away. It is fair, and it takes a few lines | [`SEED-21`](../../general/randomness.md#SEED-21), [`TAX-4`](../../general/taxonomy.md#TAX-4) | [Settergren, 2020](https://github.com/RubeRad/SET/blob/c644b2b0fe62f4daaf798fe6929a797be4f62182/enumerate_deals.tex) |
 | A fixed number of answers isn't a fixed difficulty. Count the kinds of answers as well | [`PUZZ-9`](../../specific/puzzles/README.md#PUZZ-9), [`PUZZ-30`](../../specific/puzzles/README.md#PUZZ-30) | [Taatgen et al., 2003](https://www.ai.rug.nl/~niels/publications/SetICCM.pdf), [Nyamsuren and Taatgen, 2012](https://www.ai.rug.nl/~niels/publications/11-1183R2.pdf) |
