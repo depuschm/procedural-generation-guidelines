@@ -180,6 +180,14 @@ Grass needs its own answer, because a field has far more blades than a forest ha
 
 - `7` `VEG-14` **Let artists paint over the generated inputs, and keep their paint as separate layers.** Horizon Zero Dawn's world maps are all generated and all paintable, with painted layers on top of baked ones, and SpeedTree lets artists edit single branches of a generated tree; for keeping edits apart from the generator, see [`DENS-1`](../../general/density-functions.md#DENS-1). ([van Muijden](https://www.slideshare.net/slideshow/gpubased-procedural-placement-in-horizon-zero-dawn/72897079), [SpeedTree, Generators](https://docs.speedtree.com/doku.php?id=generators), [Deussen et al.](https://algorithmicbotany.org/papers/ecosys.sig98.pdf))
 
+Paint can lie on places or on climates. Paint on places can be changed anywhere, but it stays where it is when the inputs change. Paint on climates moves along with them, but one stroke reaches all places that are alike. The demo compares nine ways to paint a world, and patches laid over a painted table are one of them.
+
+<div class="demo" data-demo="one-stroke-paints-everywhere" data-step="10" data-steps="6-10" markdown>
+
+[Interactive demo: One stroke paints everywhere, steps 6 to 10](../../demos/one-stroke-paints-everywhere.html#step=10&steps=6-10)
+
+</div>
+
 ## How to check
 
 - `7` [Hopkins index](https://algorithmicbotany.org/papers/eco.gi2002.pdf) (Lane and Prusinkiewicz, 2002): the average distance from random points to the nearest plant divided by the average distance from a plant to its nearest plant: 1 for random positions, below 1 for spread-out ones and above 1 for clusters. Compute it over many seeds for each species and compare it with a target. Checks `VEG-12`.

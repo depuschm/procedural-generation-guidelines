@@ -87,15 +87,23 @@ V3 reached its limits at Hurston, the first real planet after a few moons. A moo
 
 V4 takes the look out of the land. A square of land now only knows its height, where its water runs, and how much colder it is at the top. What grows there follows from temperature and humidity, and that is asked at each point. So the border between two biomes follows the valleys and slopes, and should look different everywhere ([Terra Firmer, 2019](https://www.youtube.com/watch?v=IfCc_aDNsAw)).
 
-But 128 × 128 grades make 16,384 pairs, and each needs an answer. The team first wrote rules: this tree in this range of temperature, at this altitude. That was "too unwieldy". Then it gave the artists a brush. Whoever paints where it has 20 °C and 50% humidity is "actually painting every single point on the planet that has exactly those climate conditions" ([Terra Firmer, 2019](https://www.youtube.com/watch?v=IfCc_aDNsAw)). On a ball the size of Nyx I, one pair stands for 767 km² on average (our calculation).
+But 128 × 128 grades make 16,384 pairs, and each needs an answer. The team first wrote rules: this tree in this range of temperature, at this altitude. That was "too unwieldy". Then it gave the artists a brush. Whoever paints where it has 20 °C and 50% humidity is "actually painting every single point on the planet that has exactly those climate conditions" ([Terra Firmer, 2019](https://www.youtube.com/watch?v=IfCc_aDNsAw)). On a ball the size of Nyx I, one pair stands for 767 km² on average (our calculation). Whoever paints on the ground hits the common pairs more often than the rare ones. In a model of ours a stroke therefore reaches about three times the average, which would be some 2,300 km².
 
 A film of an artist at work shows what this gives and what it takes ([Painting Planets, 2020](https://www.youtube.com/watch?v=kcaCEYZS1eE)).
 
 | What it gives | What it takes | Source |
 | --- | --- | --- |
-| The climate can be changed when everything is painted. With hot poles instead of cold ones the whole planet rearranges itself within seconds | "You're never just editing one area." Asked for a mask that protects a spot, the artist says that there is none, because another spot with the same values has to look the same | [Painting Planets, 2020](https://www.youtube.com/watch?v=kcaCEYZS1eE) |
+| The climate can be changed when everything is painted. With hot poles instead of cold ones the whole planet rearranges itself within seconds. That leaves no bare ground only if the pairs that no place needed before are painted too (our reading) | "You're never just editing one area." Asked for a mask that protects a spot, the artist says that there is none, because another spot with the same values has to look the same | [Painting Planets, 2020](https://www.youtube.com/watch?v=kcaCEYZS1eE) |
 | The same climate with another table gives another moon. That was done for some moons, "but the players never notice" | If one spot must differ, its climate has to be changed there | [Painting Planets, 2020](https://www.youtube.com/watch?v=kcaCEYZS1eE) |
 | Objects can also ask for the height above the sea | On a moon without a sea, coral suddenly stood on dry land: the ground there lay near the height at which a sea would be | [Painting Planets, 2020](https://www.youtube.com/watch?v=kcaCEYZS1eE) |
+
+The demo paints a small world in this way, with a table of 16 × 16 climates. In 100 worlds of its kind a tap reaches 40 of the 4,256 spots, in about six places, and 82 of 100 spots have a twin on the other side of the ball. A garden in one place alone needs a climate that no other spot has. Then the climate jumps at its edge, or the surroundings change with it (the demo's own counts).
+
+<div class="demo" data-demo="one-stroke-paints-everywhere" data-step="6" data-steps="2-7" markdown>
+
+[Interactive demo: One stroke paints everywhere, steps 2 to 7](../../demos/one-stroke-paints-everywhere.html#step=6&steps=2-7)
+
+</div>
 
 ## The same planet from orbit and from the ground
 
@@ -222,7 +230,7 @@ From the stage to the game it took V2 fourteen months, V4 one month, and V5 twen
 
 | Lesson | Related rules | Source |
 | --- | --- | --- |
-| Let artists paint conditions instead of places when the world is too large to paint. Tell them the price: no spot can be changed alone | [`TAX-76`](../../general/taxonomy.md#TAX-76), [`VEG-14`](../../specific/vegetation/README.md#VEG-14) | [Terra Firmer, 2019](https://www.youtube.com/watch?v=IfCc_aDNsAw), [Painting Planets, 2020](https://www.youtube.com/watch?v=kcaCEYZS1eE) |
+| Let artists paint conditions instead of places when the world is too large to paint. Tell them the price: no spot can be changed alone, unless it gets a climate that no other spot has | [`TAX-76`](../../general/taxonomy.md#TAX-76), [`VEG-14`](../../specific/vegetation/README.md#VEG-14) | [Terra Firmer, 2019](https://www.youtube.com/watch?v=IfCc_aDNsAw), [Painting Planets, 2020](https://www.youtube.com/watch?v=kcaCEYZS1eE) |
 | Keep the shape of the land apart from what grows on it. Then a border between biomes needs no land of its own, and one change of colour is one change | [`TERR-11`](../../specific/terrain/README.md#TERR-11), [`TERR-4`](../../specific/terrain/README.md#TERR-4) | [Terra Firmer, 2019](https://www.youtube.com/watch?v=IfCc_aDNsAw) |
 | Count how many finished results your generator can choose from before you give it more data | [`VEG-28`](../../specific/vegetation/README.md#VEG-28), [`TAX-6`](../../general/taxonomy.md#TAX-6) | [Brave New Worlds, 2024](https://www.youtube.com/watch?v=wYvPpQ25XGc), [this page's model](#how-our-model-was-made) |
 | Write for each kind of plant how well a place suits it, not where it stands, and let a comparison decide | [`VEG-28`](../../specific/vegetation/README.md#VEG-28), [`VEG-13`](../../specific/vegetation/README.md#VEG-13), [`VEG-18`](../../specific/vegetation/README.md#VEG-18) | [Terra Firmer, 2019](https://www.youtube.com/watch?v=IfCc_aDNsAw), [Brave New Worlds, 2024](https://www.youtube.com/watch?v=wYvPpQ25XGc), [Carrier, GDC 2018](https://media.gdcvault.com/gdc2018/presentations/ProceduralWorldGeneration.pdf) |

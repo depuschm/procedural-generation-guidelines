@@ -60,7 +60,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - Six groups on twelve tiles: waiting against building, and the same board in pictures and in words (SET, `PUZZ-57`)
 - What does the garden owe its gardener? Beds drawn again after people have built beside the good ones (EVE Online, `TERR-43`, `SEED-15`)
 - Which half gets the physics? One small galaxy with simulated stars or simulated planets, and the viewer guesses (EVE Online, `SIM-8`)
-- One stroke paints everywhere: a small globe and its table of climates, where a spot can't be changed alone (Star Citizen, `TAX-76`)
 - Painted or competing: twelve finished mixtures against plants with likings, and how often two places look alike (Star Citizen, `VEG-28`)
 - The snow line from orbit: a mountain of snow and grass, and what an average makes of it (Star Citizen, `VEG-22`)
 - Lay it down badly: strict rules that find too few places against loose ones with marks (Marvel's Spider-Man, `TAX-62`, `TAX-29`)
