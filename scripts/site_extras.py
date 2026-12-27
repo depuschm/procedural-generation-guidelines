@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "flappy-bird": "lucide/bird",
     "rainbow-six-siege": "lucide/brick-wall-shield",
     "numberlink": "lucide/link-2",
     "super-hexagon": "lucide/torus",
