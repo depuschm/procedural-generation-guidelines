@@ -129,6 +129,16 @@ The last point is a question of numbers. So we built a model for it.
 
 The loss doesn't creep in. Most of it comes at one step, because the worst join is always the same: the next gap lies half a turn away. As soon as that can't be done, about one join in 24 fails for the best hand. That is rare, but a run of 20 patterns has 19 of them. For the resting hand the step comes earlier, just below 1.33. From there to 0.89 the walls can get half as fast again. In all that range each pattern can be passed, and most runs can't.
 
+That the loss comes all at once has a second cause. Our patterns are turned by whole lanes, so all the worst joins are equally bad. If they may be turned by any angle, the loss for the best hand begins at the same reach and then creeps: 97% of the runs are left at 1.14, 83% at 1.1, 69% at 1.05, 58% at 1.0 and 47% at 0.95 (this page's own model, 1,500 runs for each figure).
+
+The demo shows the same with a ladybird on the rim of a plate, eight places and patterns of its own.
+
+<div class="demo" data-demo="a-ladybird-on-the-rim" data-step="4" data-steps="3-6" markdown>
+
+[Interactive demo: A ladybird on the rim of a plate, steps 3 to 6](../../demos/a-ladybird-on-the-rim.html#step=4&steps=3-6)
+
+</div>
+
 What helps? All at a reach of 1.0, with the same patterns:
 
 | Repair | Best hand | Resting hand | Pause on average | Source |
@@ -141,9 +151,17 @@ What helps? All at a reach of 1.0, with the same patterns:
 | Turn the next pattern so that it can be passed from where the hand is | 100% | 100% | 2.00 | this page's own model, on the case in the [Steam forum, 2018](https://steamcommunity.com/app/221640/discussions/0/1620600279665708925/) |
 | Draw another pattern until one can be passed from where the hand is | 100% | 100% | 2.00 | this page's own model, on the case in the [Steam forum, 2018](https://steamcommunity.com/app/221640/discussions/0/1620600279665708925/) |
 
-- **Measure from the hand, not from the gap.** A gap can be wide, and there can be two of them. A rule that looks only at the walls misses that the hand sits in the other one, or in the middle (this page's own model, after the case in the [Steam forum, 2018](https://steamcommunity.com/app/221640/discussions/0/1620600279665708925/)).
+- **Measure from the hand, or from the farthest place where it could be, and not from the nearest gap.** A gap can be wide, and there can be two of them. A rule that looks only at the way between two gaps misses that the hand sits in the other one, or in the middle. The hand has to be looked up when the last wall has passed. The farthest place needs no look, so every pair can be tested before play, but it changes more joins (this page's own model, after the case in the [Steam forum, 2018](https://steamcommunity.com/app/221640/discussions/0/1620600279665708925/)).
 - **On a ring, turning is the cheapest of these repairs.** It costs no time. Every pattern keeps its share, and at a reach of 1.0 the next one is nearly as hard to guess as before: 6.52 of 6.58 bits. Drawing another pattern shifts the shares, from 12.5% each to 11.9% for those that begin with a single narrow gap and 13.1% for the rest. In a corridor with side walls a pattern can't be turned like this. [Race the Sun](../race-the-sun/README.md#is-there-always-a-way-through) has that case (this page's own model, after the case in the [Steam forum, 2018](https://steamcommunity.com/app/221640/discussions/0/1620600279665708925/)).
 - **What stays new is the join.** Counting mirror images, the model has 12 patterns. A player has met all of them after about 44 draws. But there are 648 different joins, and to meet them all takes about 9,100 draws. At three seconds for a pattern that is two minutes against more than seven hours. After 100 patterns the next one is almost never new. The way into it still is in 78 of 100 cases (this page's own model; that players know the pieces and not the order is what the [Steam forum, 2018](https://steamcommunity.com/app/221640/discussions/0/1620600279665708925/) says).
+
+The later steps of the demo measure from four places. A look at the ladybird that comes one place of walking time too early hardly helps: 43 of 100 rows with a longer pause and 52 with a turn, against 41 without any repair (the demo's own counts).
+
+<div class="demo" data-demo="a-ladybird-on-the-rim" data-step="8" data-steps="7-10" markdown>
+
+[Interactive demo: A ladybird on the rim of a plate, steps 7 to 10](../../demos/a-ladybird-on-the-rim.html#step=8&steps=7-10)
+
+</div>
 
 **What the model can't say.** Whether Super Hexagon has such joins, how long its pauses are, or what the hand can reach there. No source gives these numbers. Many of the 648 joins also feel alike, since only the way round differs. A real hand is late and misses, so it does worse than both of ours.
 

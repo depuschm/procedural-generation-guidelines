@@ -85,7 +85,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - Give it back too early: a stick with a foot gets pushed, and four signs that it stands again (Euphoria, `ANIM-48`)
 - One behaviour for a dwarf and a giant: lengths, mass and time scaled one after the other (Euphoria, `ANIM-49`)
 - Two wishes for one arm: an umbrella against hail and an itching nose, settled by weights (Euphoria, `ANIM-16`)
-- A ladybird on the rim of a plate: petals with gaps fall inwards, each ring can be passed and the run can't (Super Hexagon, `BUL-20`)
 - When is nothing new any more?: a bead stringer whose motifs are known long before their neighbours are (Super Hexagon, `TAX-77`)
 - Seen from the short side: visitors walk towards a cat in the middle of a wide window (Super Hexagon, `BUL-17`)
 - Six ways to walk round a pond: the same path drawn by six methods, over a field of all paths of a small size (Slitherlink, `SBS-35`)
