@@ -66,7 +66,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - One quarter by hand: a person colours the echo of one quarter, and the visitor looks for the rule that does the same (Marvel's Spider-Man, `TAX-82`)
 - A stall in one suitcase: cloths as pictures, as packed pictures or as lists of steps, and the wait at each arrival (RoboBlitz, `TEX-13`, `TEX-42`)
 - Three maps from one drawing: shared steps, and which result to drop when the table is small (RoboBlitz, `DENS-4`)
-- Nine ledges of ten: a cave dug by many diggers, ledges by chance, places without a way back, planks and a repair (A Valley Without Wind, `PLAT-29`, `DUNG-27`)
 - Doors after the fact: room patterns laid over the outline of a house, and doors cut until all is joined (A Valley Without Wind)
 - The room you have seen before: when the first repeat comes, and a fault that hides most of the drawer (A Valley Without Wind, `TAX-33`)
 - A bookshelf that comes out even: boards of a few widths, a little stretching, and the shortest shelf that can always be filled (City Sample, `GRAM-19`)

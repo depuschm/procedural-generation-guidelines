@@ -125,9 +125,17 @@ That 90% of the ledges are there sounds like a safe way. No source says what it 
 | 10% | 99% | 0% | 0% | 0.1% | [This page's model](#how-our-model-was-made) |
 
 - **The step from safe to hopeless is short.** With every ledge in place all come back. At 90% more than a third of all places have no way back, at 80% more than two thirds. Mostly it is all or nothing: one missing ledge near the entrance locks up nearly the whole cave ([model](#how-our-model-was-made)).
-- **The reason is that a ladder is as good as its worst rung.** The average drop here is 15 cells, which takes seven ledges. If each is there with 90%, the whole ladder is there with 48% ([model](#how-our-model-was-made)).
+- **The reason is that a ladder is as good as its worst rung.** The average drop here is 15 cells, which takes seven ledges. If each is there with 90%, the whole ladder is there with 48%. We tested in 3,000 more caves how much this matters. If each ladder is drawn as one piece, with the same 90%, 14% of the places are lost and not 37%. The other cause is that a way home may need several climbs. If only the first of them had to work, 21% would be lost ([model](#how-our-model-was-made)).
 - **A few planks help more than a few ledges.** At 90%, one plank frees everybody in 78 of 100 caves, and three do in 99. At 50% the worst place of a typical cave needs nine planks, at 10% thirty ([model](#how-our-model-was-made)).
-- **A repair would have been cheap.** Draw the ledges at 90%, look for places without a way back, and complete a ladder that leads out. That takes 1.3 more ledges for a cave on average, beside the 479 that are there, and then everybody gets out of every cave. Without any luck, a repair alone needs 114 ledges instead of 532. But then there is often just one way up, and the way back is a fifth longer (145 cells instead of 119) ([model](#how-our-model-was-made)).
+- **A repair would have been cheap.** Draw the ledges at 90%, look for places without a way back, and complete a ladder that leads out. That takes 1.3 more ledges for a cave on average, beside the 479 that are there, and then everybody gets out of every cave. Without any luck, a repair alone needs 114 ledges instead of 532. A better search would get by with fewer, because ours picks its ladders at random. But then there is often just one way up, and the way back is a fifth longer (145 cells instead of 119) ([model](#how-our-model-was-made)).
+
+The demo has small caves with 14 to 30 places for ledges, a frog that hops, and a door. At 90% it loses 28 of 100 places. It also shows the fewest ledges that a repair needs, on average less than half a ledge for each cave (the demo's own counts).
+
+<div class="demo" data-demo="nine-ledges-of-ten" data-step="4" data-steps="2-10" markdown>
+
+[Interactive demo: Nine ledges of ten, steps 2 to 10](../../demos/nine-ledges-of-ten.html#step=4&steps=2-10)
+
+</div>
 
 So the game's two half-measures, ledges and planks, fit together better than either does alone. In the model that holds as long as most ledges are there. Further down the number of planks needed grows quickly, which is what the makers say they want there: planning before one goes. The dropped generator for buildings had contained just such a repair, a search and a door. For the caves we found no word about one.
 
@@ -252,5 +260,7 @@ The model answers one question: if ledges are drawn one by one, from how many pl
 Twelve more runs of the first program, with 2,000 caves each, gave 36% to 40% of the places lost, and 39% to 43% of the caves without anybody locked in. The numbers jump about like this because a single cave is mostly nearly free or nearly closed: in one run of 1,000 caves, 59% had at most a tenth of their places lost, and 37% had more than nine tenths lost.
 
 **How far it holds.** We changed one setting at a time, with 1,000 caves each and ledges at 90%. With half as many diggers 38% of the places are lost. With a jump of three cells and a ledge every third, 24%. With a ledge in every single cell, only 8%, because the jump then reaches over one that is missing. With the entrance in the middle of the cave instead of the top, 3%, but still a third of the caves lock somebody in. So the share of lost places depends a lot on the setting, and most of all on whether the player can skip a ledge. In every case a chance of 90% left some caves locked, and the repair took less than two ledges on average.
+
+Three more settings were tried later, without the repair. With the entrance on the lowest floor only 1% of the places are lost, since falling now leads home. But 11% of all places can't be reached any more, and 23 of 100 caves still lock somebody in. If "about 90%" means whole ladders and not single ledges, about a third of the caves lock somebody in, and not almost 60 of 100. And our jumper steers very freely in the air. If a hop and the fall after it may drift only two cells to the side, about two thirds of the places are lost.
 
 **What it can't show.** Berry's recipe digs in all directions alike, so the caves are full of narrow shafts. The game's caves came from several recipes that we don't know, and were surely easier to climb in places. The model also doesn't know monsters, doors that lead on, or the scrolls. The percentages would be others in the game. What carries over is the order: a chance for each ledge promises little, a search with a repair promises everything, and it costs hardly any ledges.
