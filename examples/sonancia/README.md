@@ -155,7 +155,7 @@ A later paper asked a program to guess from the skin and from events in the game
 
 ## If players stray
 
-The paper of 2015 already names the gap. Horror "often relies on players getting lost in order to enhance suspense, rather than finding the quickest way to the exit" ([Lopes et al., AIIDE 2015](https://cdn.aaai.org/ojs/12778/12778-52-16295-1-2-20201228.pdf)). The authors wanted to give every side way a curve of its own later ([Lopes et al., AIIDE 2015](https://cdn.aaai.org/ojs/12778/12778-52-16295-1-2-20201228.pdf)). The thesis comes back to it: with one way in view, the houses turn out mostly straight, and people wander all the same ([Lopes, thesis, 2017](https://www.um.edu.mt/library/oar/bitstream/123456789/89783/1/PhDThesis_Lopes-Final%20%281%29.pdf)). What does the wandering do to the curve? That can be worked out.
+The paper of 2015 already names the gap. Horror "often relies on players getting lost in order to enhance suspense, rather than finding the quickest way to the exit" ([Lopes et al., AIIDE 2015](https://cdn.aaai.org/ojs/12778/12778-52-16295-1-2-20201228.pdf)). The authors planned a curve of its own for every side way, worked out from the monsters that stand there, so that the sounds fit there as well ([Lopes et al., AIIDE 2015](https://cdn.aaai.org/ojs/12778/12778-52-16295-1-2-20201228.pdf)). The thesis comes back to it: with one way in view, the houses turn out mostly straight, and people wander all the same ([Lopes, thesis, 2017](https://www.um.edu.mt/library/oar/bitstream/123456789/89783/1/PhDThesis_Lopes-Final%20%281%29.pdf)). What does the wandering do to the curve? That can be worked out.
 
 **Our toy mansion.** 12 rooms in 4 × 3 squares. A random tree of doors joins them all, and each other wall gets a door with a chance of 10%. The start is a random room, and the goal is the room that is farthest away, or one of them by lot. On average 6.8 rooms lie on the shortest way. If there are two such ways, one is drawn. The curve is one of the four in the table above, from 0 to 2. Tension is counted by the authors' rule, without lamps. A monster counts again whenever somebody enters its room. For each walk the curve is stretched over all its rooms. There are 4,096 ways to place the monsters, and the program tries them all, so no search can fail. Ties are drawn by lot. Each number is an average over 2,000 mansions with 1,000 new walks in each. A second program with mansions of its own, which works with the exact chance of every walk, gives the same distances to within 0.03.
 
@@ -167,21 +167,31 @@ The paper of 2015 already names the gap. Horror "often relies on players getting
 | --- | --- | --- | --- | --- | --- |
 | Shortest way judged, side rooms left to chance (half have a monster) | 0.37, 90% | 0.56, 85% | 0.75, 81% | **1.10, 74%** | our own model, rule after [Lopes, thesis, 2017](https://www.um.edu.mt/library/oar/bitstream/123456789/89783/1/PhDThesis_Lopes-Final%20%281%29.pdf) |
 | Shortest way judged, side rooms empty | 0.36, 91% | 0.44, 87% | 0.50, 84% | **0.60, 78%** | our own model, rule after [Lopes, thesis, 2017](https://www.um.edu.mt/library/oar/bitstream/123456789/89783/1/PhDThesis_Lopes-Final%20%281%29.pdf) |
-| Every room judged, by the shortest way that leads to it | 0.35, 91% | 0.47, 86% | 0.61, 83% | 0.84, 76% | our own model, idea after [Lopes et al., AIIDE 2015](https://cdn.aaai.org/ojs/12778/12778-52-16295-1-2-20201228.pdf) |
+| Every room judged, by the shortest way that leads to it | 0.35, 91% | 0.47, 86% | 0.61, 83% | 0.84, 76% | our own model, rule after [Lopes, thesis, 2017](https://www.um.edu.mt/library/oar/bitstream/123456789/89783/1/PhDThesis_Lopes-Final%20%281%29.pdf) |
 | A hundred walks judged, by visitors of the same kind | 0.33, 92% | 0.38, 88% | 0.42, 85% | **0.46, 82%** | our own model, rule after [Lopes, thesis, 2017](https://www.um.edu.mt/library/oar/bitstream/123456789/89783/1/PhDThesis_Lopes-Final%20%281%29.pdf) |
 | Decided at the door, each time that somebody enters | 0.36, 92% | 0.40, 88% | 0.44, 84% | 0.49, 78% | our own model, rule after [Lopes, thesis, 2017](https://www.um.edu.mt/library/oar/bitstream/123456789/89783/1/PhDThesis_Lopes-Final%20%281%29.pdf) |
 | For comparison: the monsters of the hundred walks, in shuffled rooms | 0.95, 59% | 0.88, 57% | 0.95, 57% | 1.05, 57% | our own model, rule after [Lopes, thesis, 2017](https://www.um.edu.mt/library/oar/bitstream/123456789/89783/1/PhDThesis_Lopes-Final%20%281%29.pdf) |
 | For comparison: a hundred walks judged against an even 1 | 0.66, 52% | 0.67, 52% | 0.68, 52% | 0.68, 52% | our own model, rule after [Lopes, thesis, 2017](https://www.um.edu.mt/library/oar/bitstream/123456789/89783/1/PhDThesis_Lopes-Final%20%281%29.pdf) |
 
-The first number says how far each room is off the curve, the second how many pairs of rooms on the walk stand in the right order. By chance that's about 50%. On the shortest way itself nothing better than 0.33 and 92% is possible, because tension moves in steps.
+The first number says how far each room is off the curve, the second how many pairs of rooms on the walk stand in the right order. If the monsters are placed by lot that's 48 to 59% for three of the curves, and 78% for the one that only rises, because tension climbs by itself. On the shortest way itself nothing better than 0.33 and 92% is possible, because tension moves in steps.
 
 **A level judged by its shortest way is made for people who know the way.** Without a lead it's as far off the curve (1.10) as one whose monsters were shuffled (1.05). The order survives better, with 74% of the pairs.
 
-**Leave the side rooms empty, and two thirds of the damage are gone.** That costs nothing and needs no guess about players. The price is that a dead end holds nothing to fear.
+**Leave the side rooms empty, and two thirds of the damage are gone.** That needs no guess about players, but it has a price. A dead end then holds nothing to fear, and a monster gives the way away. In the [demo](../../demos/the-museum-night-with-a-wrong-turn.html) visitors who go where it's frightening enter 9 rooms on average in place of 12, and those who prefer quiet rooms enter 13.
 
-**Two things do the harm, and only together.** One is monsters in side rooms, the other is meeting a monster again on the way back. With only one of the two a walk is 0.60 or 0.67 off, and with neither 0.62. With both it's 1.10. Tension climbs faster than it falls, so each needless meeting pushes the sum up.
+**Two things do the harm, and only together.** One is monsters in side rooms, the other is meeting a monster again on the way back. With only one of the two a walk is 0.60 or 0.67 off, and with neither 0.62. With both it's 1.10. The reason lies in the rule: a monster adds 1 and an empty room takes away ½, so the sum climbs as soon as more than one entered room in three has a monster that counts. With both causes it's 44 of 100 entered rooms, with one of them 37 or 30, and with neither 26.
 
-**Judging walks works best, and ten walks nearly do it.** One walk gives 0.80, two give 0.64, five 0.51, ten 0.48 and a hundred 0.46. In so small a house a visitor without a lead has only about 14 different walks.
+**Judging walks works best, and ten walks nearly do it.** One walk gives 0.80, two give 0.64, five 0.51, ten 0.48 and a hundred 0.46. In so small a house a visitor without a lead has only about 14 different walks on average, and in half of the houses ten or fewer.
+
+**One or two walks do worse than plain empty side rooms, unless you also empty the rooms that they didn't enter.** Nobody judges those rooms, so they stay with chance. If they are left empty, one walk gives 0.59 and two give 0.54. Two walks picked on purpose need no guess about how people stray: the shortest, and one that takes every wrong door first. They give 0.52.
+
+The demo below shows this with a dormouse in a museum at night. Its floors creak in place of monsters, and you can lay them yourself.
+
+<div class="demo" data-demo="the-museum-night-with-a-wrong-turn" data-step="3" data-steps="3-8" markdown>
+
+[Interactive demo: The museum night with a wrong turn, steps 3 to 8](../../demos/the-museum-night-with-a-wrong-turn.html#step=3&steps=3-8)
+
+</div>
 
 **The order is hard to repair.** The best placing lifts the pairs from 74% to 82%, and people on the shortest way get 92%. Leading them does more: with a lead of 75% even the second row reaches 87%.
 
@@ -199,11 +209,19 @@ The first number says how far each room is off the curve, the second how many pa
 
 The settings before the change: a monster counts 1, an empty room −0.5, no ceiling, 12 rooms.
 
-**Judging walks wins in every line.** The advice to empty the side rooms doesn't. If tension can't rise above the top of the curve, monsters in side rooms do no harm.
+**Judging walks wins in every line, as long as the judges are like the visitors.** The advice to empty the side rooms doesn't. If tension can't rise above the top of the curve, monsters in side rooms do no harm, and empty ones are even a little worse.
 
-**A wrong guess about people costs little, with one exception.** If the hundred walks come from people with a lead of 80% and the real ones have none, they are 0.50 off in place of 0.46. If all hundred take the shortest way, it's 1.06. The other way round, a house judged by lost visitors is 0.43 off in place of 0.33 for people who go straight. So put some lost visitors among the test walkers, even if you don't know how many there will be.
+**A wrong guess about people often costs little, with two exceptions.** If the hundred walks come from people with a lead of 80% and the real ones have none, they are 0.50 off in place of 0.46. If all hundred take the shortest way, it's 1.06. The other way round, a house judged by lost visitors is 0.43 off in place of 0.33 for people who go straight. So put some lost visitors among the test walkers, even if you don't know how many there will be. The second exception is a matter of taste. If the judges prefer quiet rooms and the real visitors don't, a house with its thrill in the middle is 1.28 off, worse than one with side rooms left to chance, which is 1.17 off ([demo](../../demos/the-museum-night-with-a-wrong-turn.html)).
 
-**What we had expected and didn't find.** We thought that judging walks would bring a lost visitor near the 0.33 of the shortest way. It stops at 0.46, because one placing has to serve many walks. We thought that a curve for each side way, the authors' own plan, would beat empty side rooms. It does so only if a monster frightens once, because the plan forgets the way back. And we thought that no monster should stand where a side way branches off, since people pass there twice. That rule made it worse (0.69 in place of 0.60).
+The last two steps of the demo set seven guesses against seven truths, and compare ten ways to lay the floors.
+
+<div class="demo" data-demo="the-museum-night-with-a-wrong-turn" data-step="9" data-steps="9-10" markdown>
+
+[Interactive demo: The museum night with a wrong turn, steps 9 to 10](../../demos/the-museum-night-with-a-wrong-turn.html#step=9&steps=9-10)
+
+</div>
+
+**What we had expected and didn't find.** We thought that judging walks would bring a lost visitor near the 0.33 of the shortest way. It stops at 0.46, because one placing has to serve many walks. We thought that a wish for every room, also in the side ways, would beat empty side rooms. It does so only if a monster frightens once or if tension has a low ceiling, because such a wish forgets the way back. And we thought that no monster should stand where a side way branches off, since people pass there twice. That rule made it worse (0.69 in place of 0.60).
 
 **In the authors' own two mansions** the same can be worked out. We read rooms, doors, monsters and lamps from the picture of the test levels, and sent our visitor without a lead through them. The wish is each mansion's own tension along its shortest way. In the first, its two side rooms branch off where no monster stands, and 89% of the pairs stay in order. In the second, two of three side rooms branch off rooms with a monster. There it's 68%, and 80% if a monster counts only once ([Lopes, thesis, 2017](https://www.um.edu.mt/library/oar/bitstream/123456789/89783/1/PhDThesis_Lopes-Final%20%281%29.pdf), figure 7.6; our own calculation).
 

@@ -112,7 +112,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - Two hundred bells on one wire: how rich a simulated thing may be before a generator can't make it any more (Subversion, `SIM-8`)
 - Which case can the porter take?: what starts to move when one case goes, by a quick look and by the sum of forces (Angry Birds levels)
 - Three ways to write down a tower: as a picture, as single drops and as whole rows, each copied with a few errors (Angry Birds levels, `ML-36`)
-- The museum night with a wrong turn: a curve for the evening, creaking floors and night lights, and a child without a map (Sonancia, `DESIGN-19`)
 - Which door creaks worst?: twelve doors put in order by asking which of two is worse, and how fine that order may be used (Sonancia, `DESIGN-51`)
 - One door: two duck houses in a pond garden, the land that each can call its own, and a score that calls the safest house the weakest (Sentient Sketchbook, `SBS-1`)
 - Which half do you mean?: a drawing hand makes a pattern, and the program guesses the symmetry and changes both halves (Sentient Sketchbook, `DUNG-46`, `PUZZ-36`)
