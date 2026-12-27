@@ -87,7 +87,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - When is nothing new any more?: a bead stringer whose motifs are known long before their neighbours are (Super Hexagon, `TAX-77`)
 - Seen from the short side: visitors walk towards a cat in the middle of a wide window (Super Hexagon, `BUL-17`)
 - Harder because larger?: the same levels first together and then sorted by size (Numberlink, `PUZZ-12`)
-- Who bit first?: two caterpillars, one leaf, two houses; which kinds of rule mind the order of the bites, and one rebuilt so that it doesn't (Rainbow Six Siege, `SEED-59`, `SEED-58`)
 - The moth-eaten curtain: damage that adds up, joined, left out or mended (Rainbow Six Siege, `MESH-32`)
 - What does a mouse hole let through?: a paper wall with listening points, and holes that fall between them (Rainbow Six Siege, `AUDIO-51`, `TAX-96`)
 - How much time does the next gap need?: a kite, washing lines, and the moment when the drawn height starts to count (Flappy Bird, `PLAT-3`)
