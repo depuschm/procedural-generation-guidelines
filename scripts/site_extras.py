@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "return-of-the-obra-dinn": "lucide/eye",
     "ssx": "lucide/cable-car",
     "lone-echo": "lucide/hand",
     "flappy-bird": "lucide/bird",

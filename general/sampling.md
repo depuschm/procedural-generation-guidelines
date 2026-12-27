@@ -212,6 +212,7 @@ What if the borders themselves are drawn at random? The next demo shows why two 
 | [Sir, You Are Being Hunted](../examples/sir-you-are-being-hunted/README.md) | Shuffles an even grid into an uneven one and uses its Voronoi cells as fields, woods, villages and roads (Developer, 2013 and 2020) | [Betts, interview, 2020](https://www.youtube.com/watch?v=OVeAbf_1H0U), [Betts and Carey, Unite Nordic 2013](https://www.youtube.com/watch?v=GYYuhuarTA0) |
 | [Songs of Conquest](../examples/songs-of-conquest/README.md) | Many spawn points at edges and corners, then those too close to guards and to each other are removed (animation, July 2024) | [Devtalk](https://steamcommunity.com/games/867210/announcements/detail/4264427597960051604) |
 | [Palapeli](../examples/palapeli/README.md) | Irregular jigsaw pieces from Voronoi cells. Random points push each other apart for 0 to 30 rounds in place of Lloyd relaxation, which evens out the areas but leaves many short edges (Developer: source code; the example page's own model) | [grid-voronoi.cpp](https://invent.kde.org/games/palapeli/-/blob/a38694a000546a2f74fa2f35dbc1658627e0dda1/slicers/goldberg/grid-voronoi.cpp) |
+| [Return of the Obra Dinn](../examples/return-of-the-obra-dinn/README.md#a-regular-pattern-or-an-irregular-one) | Went over from Bayer's order to blue noise in 2014 (Developer). A count of ours shows where the regular table fails: as soon as its cells no longer sit on the pixels | [Zucconi, 2018](https://www.alanzucconi.com/2018/10/24/shader-showcase-saturday-11/) |
 
 ## Tutorials and further reading
 
