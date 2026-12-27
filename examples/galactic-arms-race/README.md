@@ -82,17 +82,25 @@ The cure changes what is measured. Say a weapon gets a share of all shots. It ga
 | 45, 35, 20, plain count without loss | At any time | 45%, 35%, 20% | [our model](#how-our-numbers-were-made) |
 
 - **One clear favourite: the rule works.** It breeds almost only from the weapon that is used more than half of the time ([our model](#how-our-numbers-were-made)).
-- **No clear favourite: the last one wins.** Each of the three gains while it's in use and loses it again afterwards. New weapons come when a base falls. So whatever breaks bases breeds, even if it had the fewest shots ([our model](#how-our-numbers-were-made)).
+- **No clear favourite: the last one often wins.** Each of the three gains while it's in use and loses it again afterwards. New weapons come when a base falls. So whatever breaks bases breeds. It needs more than half as many shots as the weapon before it, and that can be enough even if it had the fewest of all ([our model](#how-our-numbers-were-made)).
 - **In a shared world the faithful decide.** Playing longer doesn't help beyond the 1,000 points, but sticking to one weapon does. Next to a pilot of the first kind, the three weapons of one who changes get only 4 to 5% of the draws ([our model](#how-our-numbers-were-made)).
 
 The patent calls the loss a strength, because it "emphasizes emerging new weapon trends" ([patent](https://patents.google.com/patent/US11007441B2/en)). That fits. The score says what you have fired most *lately*. Whether the game uses exactly this rule we can't tell. If the other two share one loss between them, the limit is a third, and two weapons can climb ([our model](#how-our-numbers-were-made)).
+
+The demo tells this with a duck and three brushes, and counts through everything that can happen. The loss sharpens every lead in shots, whatever the reason for it. That's why it can't hold back a weapon that needs many. To count jobs in place of shots would (the demo's own counts).
+
+<div class="demo" data-demo="which-brush-has-children" data-step="3" data-steps="1-6" markdown>
+
+[Interactive demo: Which brush has children?, steps 1 to 6](../../demos/which-brush-has-children.html#step=3&steps=1-6)
+
+</div>
 
 Firing has more than one reason, and the game sees them all alike:
 
 | You may fire a weapon because… | What the game does about it | What stays open | Source |
 | --- | --- | --- | --- |
-| it needs many shots | The loss for the others | | [patent](https://patents.google.com/patent/US11007441B2/en) |
-| you play all day | The top at 1,000 | A loyal player still weighs more than one who changes (our model) | [patent](https://patents.google.com/patent/US11007441B2/en) |
+| it needs many shots | The loss for the others. The patent says that it "ensures that weapons that require more firing do not come to dominate" | In the demo above it does the opposite. A weapon that is used in 20 of 100 jobs but needs four times the shots gets about 75 of 100 draws, and about 50 with a plain count | [patent](https://patents.google.com/patent/US11007441B2/en) |
+| you play all day | The top at 1,000 | In the demo the loss does most of this work. Somebody who changes weapons never comes near the top, however long they play. A loyal player still weighs more | [patent](https://patents.google.com/patent/US11007441B2/en) |
 | you are trying it out | Nothing that we found. "Most players find a weapon, pick it up, test it, drop it again" | The shots vanish with the weapon, but they have already lowered the other two (our reading) | [a developer, August 2014](https://steamcommunity.com/app/249610/discussions/0/34095132084316687/) |
 | nothing better has come along | One drop in five isn't a child, in the patent's example | Nobody can fire what never appeared | [patent](https://patents.google.com/patent/US11007441B2/en) |
 | you like the plain starter | A random weapon from the pool drops | The wish for more of the same is lost (our reading) | [patent](https://patents.google.com/patent/US11007441B2/en) |
@@ -170,6 +178,14 @@ The less a system asks, the more people take part, and the less each answer says
 - **A start that people made.** Team Blockhead Wars also begins with two fixed weapons that "do not contribute to evolution" ([McDuffee and Pantaleev, 2013](https://www.cs.oswego.edu/~alex/AlexPantaleevPCG2013.pdf)). Electric Sheep replaced most of its random genomes with old favourites ([Draves, 2007](https://draves.org/aoae07/draves-aoae07.pdf)).
 - **A limit on one person.** Here it's the top at 1,000. In Electric Sheep it's the ten votes a day, brought in after some had voted many times in a row ([Draves, 2005](https://draves.org/evomusart05/evomusart05draves.pdf)).
 - **A score that fades,** by the shots of the others here, by the day there ([patent](https://patents.google.com/patent/US11007441B2/en), [Draves, 2005](https://draves.org/evomusart05/evomusart05draves.pdf)).
+
+The later steps compare ten ways to ask. One result fits step 9 of the table above, where people decide which weapon goes. In the demo this matters more than who has children. If the least liked brush of three is thrown out each time, 2.7 of them are liked after 60 pictures, even with parents drawn blindly. If any one may go, it's 2.1 even with perfect parents (the demo's own counts). So a player who throws weapons away may do more for the breeding than the score does (our reading).
+
+<div class="demo" data-demo="which-brush-has-children" data-step="9" data-steps="7-10" markdown>
+
+[Interactive demo: Which brush has children?, steps 7 to 10](../../demos/which-brush-has-children.html#step=9&steps=7-10)
+
+</div>
 
 ## The patent, in plain words
 

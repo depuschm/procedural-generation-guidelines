@@ -70,7 +70,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - The room you have seen before: when the first repeat comes, and a fault that hides most of the drawer (A Valley Without Wind, `TAX-33`)
 - A street of beach huts: when a walker sees the same hut again, and what at eye level delays it (City Sample, `TAX-6`)
 - Seventeen shapes for a hundred gardens: lots of any outline, few shapes that fit inside, and what happens to the rest (City Sample, `CITY-13`)
-- Which brush has children?: three brushes, a score that rises with use and falls without it, and three ways to count (Galactic Arms Race, `SBS-37`)
 - What share would nobody give?: three plain mugs among ever more others, and what a share means if nobody cares (Galactic Arms Race, `SBS-34`)
 - The recipe that forgets itself: a spark that asks a recipe at each step, before and after saving (Galactic Arms Race, `SEED-45`)
 - What a small network learns first: stored samples from each round of training, a judge, and prices that come last (RoboRosewater, `ML-36`, `ML-4`)
