@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "roboblitz": "lucide/shrink",
     "marvels-spider-man": "lucide/hotel",
     "star-citizen": "lucide/sunrise",
     "eve-online": "lucide/webhook",
