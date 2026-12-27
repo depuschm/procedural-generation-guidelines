@@ -101,7 +101,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - Dots that come and go: a beach ball rolls nearer, and its dots keep their size (Return of the Obra Dinn, `TEX-45`)
 - The planet that never turns: one lantern, one round cheese, and a mean taken before or after the curve (Universe Sandbox, `SIM-29`)
 - Round or not?: a drop of ink on tiles becomes a diamond, a square, an octagon, a circle or a checkerboard (Universe Sandbox, `SIM-28`)
-- Where does the puddle go?: a gardener's hill, refined with noise by five rules, and rain that shows what each one spoils (Outerra, `TERR-52`, `TERR-36`)
 - A finer ruler, a worse hill: twice as many measured heights, and the old noise on top (Outerra, `TERR-53`, `TERR-50`)
 - The hare in the tall grass: the same hiding place for a hawk at every distance (Outerra; a rule needs a second source)
 - Which way does the lamp turn next?: a lighthouse lamp written as directions, as sine and cosine, or as turns (Keiki, `ML-36`)
