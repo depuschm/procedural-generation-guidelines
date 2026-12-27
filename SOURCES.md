@@ -49,7 +49,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3930 sources.
+3931 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1683,6 +1683,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Batterystaple, The year is... 30XX! (Steam, 13 February 2020)](https://steamcommunity.com/games/322110/announcements/detail/3944527533128957684) | [examples/30xx](examples/30xx/README.md) | 2026-12-22 |
 | 6 | [Battle for Wesnoth, attack.cpp (GitHub)](https://github.com/wesnoth/wesnoth/blob/de1a76fbda1d9df8b3aed05abb1c7a55eedc7df1/src/ai/default/attack.cpp) | [specific/behaviour](specific/behaviour/README.md) | 2026-12-23 |
 | 6 | [Bau et al., Semantic Photo Manipulation with a Generative Image Prior (2019)](https://arxiv.org/abs/2005.07727) | [general/machine-learning](general/machine-learning.md) | 2026-12-23 |
+| 6 | [Baumgart, Dungeon Creation and Beautification (Gaslamp Games, 2010)](https://archive-gaslamp.dredmor.com/2010/07/08/dungeon-creation-and-beautification/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md), [examples/rogue](examples/rogue/README.md), [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-27 |
 | 6 | [Bavarian et al., Efficient Training of Language Models to Fill in the Middle (arXiv, 2022)](https://arxiv.org/abs/2207.14255) | [general/machine-learning](general/machine-learning.md) | 2026-12-23 |
 | 6 | [Bay 12 Games, Dwarf Fortress Development](https://www.bay12games.com/dwarves/dev.html) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
 | 6 | [Bay 12 Games, Dwarf Fortress development log, 2015](https://www.bay12games.com/dwarves/dev_2015.html) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-04 |
@@ -3986,7 +3987,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-9449 sources.
+9497 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -4259,6 +4260,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Battlefield: Bad Company (Wikipedia)](https://en.wikipedia.org/wiki/Battlefield:_Bad_Company) | [examples/battlefield](examples/battlefield/README.md) | 2026-12-06 |
 | 5 | [Bauer, Cooper and Popovic, Automated Redesign of Local Playspace Properties (FDG 2013)](https://grail.cs.washington.edu/wp-content/uploads/2015/08/bauer2013aro.pdf) | [examples/tanagra](examples/tanagra/README.md) | 2026-12-27 |
 | 5 | [Bauman, Karl Sims & Alexander Mordvintsev on Merging Technology and Biology (Le Random, 2025)](https://www.lerandom.art/editorial/karl-sims-alexander-mordvintsev-on-merging-technology-and-biology) | [examples/genetic-images](examples/genetic-images/README.md) | 2026-12-27 |
+| 5 | [Baumgart, The State of the Dungeon, with Vining's comment (Gaslamp Games, 2011)](https://archive-gaslamp.dredmor.com/2011/04/21/the-state-of-the-dungeon/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md), [specific/items](specific/items/README.md) | 2026-12-27 |
 | 5 | [Baxter, Mewgenics: the making of a 14-year game (Springboard, 20 September 2026)](https://darylbaxter.com/posts/the-making-of-mewgenics-ed-mcmillen-and-tyler-glaiel-interview/) | [examples/mewgenics](examples/mewgenics/README.md), [specific/characters](specific/characters/README.md) | 2026-12-23 |
 | 5 | [Bay 12 Games, Development log 2007](https://www.bay12games.com/dwarves/dev_2007.html) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
 | 5 | [Bay 12 Games, Development log 2014](https://www.bay12games.com/dwarves/dev_2014.html) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
@@ -4903,6 +4905,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Double Negative, A Discussion With Ted Peterson (2021, video)](https://www.youtube.com/watch?v=nivB0f8NOyM) | [examples/daggerfall](examples/daggerfall/README.md), [specific/cities](specific/cities/README.md) | 2026-12-24 |
 | 5 | [Doucet, BazaarBot](https://www.gamedeveloper.com/design/bazaarbot-an-open-source-economics-engine) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
 | 5 | [Draves, 12 March 2006, on the democracy of the sheep](https://draves.org/blog/archives/000374.html) | [examples/electric-sheep](examples/electric-sheep/README.md) | 2026-12-26 |
+| 5 | [Dredmor forum, Concerns about Floors 11-15 and high-end gameplay (2012)](https://archive-community.dredmor.com/threads/concerns-about-floors-11-15-and-high-end-gameplay.2517/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-27 |
 | 5 | [Dreyfus, Héam and Kouchnarenko, Random Grammar-based Testing for Covering All Non-Terminals (arXiv, 2013)](https://arxiv.org/abs/1311.6606) | [general/grammars](general/grammars.md) | 2026-12-22 |
 | 5 | [Duncan, Designing 'Lone Echo' & 'Echo Arena's' Virtual Touchscreen Interfaces, page 2 (Road to VR, 2018)](https://roadtovr.com/designing-lone-echo-echo-arena-virtual-touchscreen-interfaces-robert-duncan/2/) | [examples/lone-echo](examples/lone-echo/README.md) | 2026-12-27 |
 | 5 | [DungeonMaker 2.0 manual, Tunneler demos (Peter Henningsen)](https://dungeonmaker.sourceforge.net/DM2_Manual/manual3.html) | [examples/cogmind](examples/cogmind/README.md), [examples/rogue](examples/rogue/README.md), [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md) | 2026-11-30 |
@@ -6784,6 +6787,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Quel Solaar, list of changes since the release (January 2011)](https://www.quelsolaar.com/press.htm) | [examples/love](examples/love/README.md) | 2026-12-27 |
 | 5 | [Quel Solaar, Love: Gameplay (website)](https://www.quelsolaar.com/love/gameplay.html) | [examples/love](examples/love/README.md) | 2026-12-27 |
 | 5 | [r/proceduralgeneration](https://www.reddit.com/r/proceduralgeneration/) | [general/showcase](general/showcase.md) | 2026-11-29 |
+| 5 | [r_b_bergstrom, Interior Dredmorating (Dredmor forum, 2012)](https://archive-community.dredmor.com/threads/interior-dredmorating-version-1-2-6-4.2158/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
 | 5 | [Rabii, We Are Maxwell's Demons: The Thermodynamics of Procedural Generators (Roguelike Celebration 2025, video)](https://www.youtube.com/watch?v=BJ_84d7v3K4) | [general/taxonomy](general/taxonomy.md) | 2026-12-24 |
 | 5 | [Rain World Modding Wiki, Level Editor](https://rainworldmodding.miraheze.org/wiki/Level_Editor) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
 | 5 | [Rain World Wiki, Behavior](https://rainworld.miraheze.org/wiki/Behavior) | [examples/rain-world](examples/rain-world/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-12-01 |
@@ -7725,6 +7729,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [VideoGamer, From Dust Interview (2010)](https://www.videogamer.com/previews/from-dust-interview/) | [examples/from-dust](examples/from-dust/README.md), [general/cellular-automata](general/cellular-automata.md) | 2026-12-23 |
 | 5 | [Viglione, Procedural Prohibition: Bringing Story Generation into a Simulation Game (NarraScope 2023, slides)](https://docs.google.com/presentation/d/1MB31IKxSCfv_ulHDaq0k-qZBCQTNER82/htmlpresent) | [examples/city-of-gangsters](examples/city-of-gangsters/README.md) | 2026-12-22 |
 | 5 | [Vigna, An experimental exploration of Marsaglia's xorshift generators, scrambled](https://vigna.di.unimi.it/ftp/papers/xorshift.pdf) | [examples/context-free](examples/context-free/README.md) | 2026-12-23 |
+| 5 | [Vining, On the Commercialization of Roguelikes (Gaslamp Games, 2011)](https://archive-gaslamp.dredmor.com/2011/04/24/on-the-commercialization-of-roguelikes/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md), [examples/rogue](examples/rogue/README.md), [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md) | 2026-12-27 |
 | 5 | [Vintage Story API, EnumWorldGenPass.cs at 1.22.7 (GitHub)](https://github.com/anegostudios/vsapi/blob/63d33f70018c606fb0f70ead900fe90625fbd7b2/Server/Worldgen/EnumWorldGenPass.cs) | [examples/vintage-story](examples/vintage-story/README.md), [general/density-functions](general/density-functions.md) | 2026-12-22 |
 | 5 | [Vintage Story API, NewNormalizedSimplexFractalNoise.cs at 1.22.7 (GitHub)](https://github.com/anegostudios/vsapi/blob/63d33f70018c606fb0f70ead900fe90625fbd7b2/Math/Noise/NewNormalizedSimplexFractalNoise.cs) | [examples/vintage-story](examples/vintage-story/README.md) | 2026-12-22 |
 | 5 | [Vintage Story essentials mod, DiscGenerator.cs at 1.22.7 (GitHub)](https://github.com/anegostudios/vsessentialsmod/blob/06673b67318e002332b6aa8b3d0308f11d2aba99/Systems/WorldGen/Standard/ChunkGen/5.GenDeposits/Generators/DiscGenerator.cs) | [examples/vintage-story](examples/vintage-story/README.md) | 2026-12-22 |
@@ -8341,6 +8346,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Barthelemy, Not all Chess960 positions are equally complex, version 1 (arXiv, December 2025)](https://arxiv.org/abs/2512.14319v1) | [examples/chess960](examples/chess960/README.md) | 2026-12-22 |
 | 4 | [Batenburg and Kosters, Automatic Generation of Japanese Puzzles (BNAIC 2008, authors' copy)](https://liacs.leidenuniv.nl/~kosterswa/bnaic08JoostWalter.pdf) | [examples/nonograms](examples/nonograms/README.md) | 2026-12-26 |
 | 4 | [Batwolves and Zlandael, Basic guide to song tags (Steam guide, 2013)](https://steamcommunity.com/sharedfiles/filedetails/?id=184807264) | [examples/audiosurf](examples/audiosurf/README.md) | 2026-12-23 |
+| 4 | [Baumgart, Gameplay as a Hierarchy of Cycles, with comments (Gaslamp Games, 2011)](https://archive-gaslamp.dredmor.com/2011/01/23/gameplay-as-a-hierarchy-of-cycles/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
+| 4 | [Baumgart, Of Stairs And Such Twisted Architectures (Gaslamp Games, 2011)](https://archive-gaslamp.dredmor.com/2011/04/28/of-stairs-and-such-twisted-architectures/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
 | 4 | [Bay 12 Games, Development log 2006](https://www.bay12games.com/dwarves/dev_2006.html) | [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-11-28 |
 | 4 | [Bay 12 Games, The Bride Price](https://www.bay12games.com/dwarves/story/tt_bride_price.html) | [specific/quests](specific/quests/README.md) | 2026-12-23 |
 | 4 | [Bayer, Broguelike Dungeon Creation, Part 3 (2020)](https://anderoonies.github.io/2020/11/14/brogue-generation-3.html) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
@@ -9039,6 +9046,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Draves, page of the EvoMUSART 2005 paper with the data of generation 165](https://draves.org/evomusart05/) | [examples/electric-sheep](examples/electric-sheep/README.md) | 2026-12-26 |
 | 4 | [Draves, tracking parentage (February 2004)](https://draves.org/blog/archives/000044.html) | [examples/electric-sheep](examples/electric-sheep/README.md) | 2026-12-26 |
 | 4 | [Dreamschool, Dreams under the Hood #2 with Alex Evans (fan summary, 2019)](https://dreamskool.wordpress.com/2019/11/27/dreams-under-the-hood-2-with-alex-evans/) | [examples/dreams](examples/dreams/README.md) | 2026-12-06 |
+| 4 | [Dredmor forum, Dear Room Modders... (2012)](https://archive-community.dredmor.com/threads/dear-room-modders.3622/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
+| 4 | [Dredmor forum, DoD Modders Handbook (2011)](https://archive-community.dredmor.com/threads/dod-modders-handbook-diggle-edition.1812/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
+| 4 | [Dredmor forum, DoD Modders Handbook, page 2 (2012)](https://archive-community.dredmor.com/threads/dod-modders-handbook-diggle-edition.1812/page-2) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
+| 4 | [Dredmor forum, Room Modding Question (2012)](https://archive-community.dredmor.com/threads/room-modding-question.2823/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-27 |
+| 4 | [Dredmor forum, YTTG (2013)](https://archive-community.dredmor.com/threads/yttg-alleviates-resource-issues-in-nttg-mode.5902/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
 | 4 | [DualShockers, Bytten Studio announces split from Chucklefish (2019)](https://www.dualshockers.com/lennas-inception-first-trailer/) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
 | 4 | [DualShockers, Ubisoft Introduces Motion Matching (2016)](https://www.dualshockers.com/ubisoft-introduces-motion-matching-the-first-step-to-next-gen-animation/) | [examples/for-honor](examples/for-honor/README.md) | 2026-12-23 |
 | 4 | [Duberman, Artistry in Electronic Gaming (Antic, September 1983)](https://www.atarimagazines.com/v2n6/ARTISTRY.html) | [examples/covert-action](examples/covert-action/README.md) | 2026-12-24 |
@@ -9490,6 +9502,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Greszes, An absurdist baseball game is tearing up the internet, thanks to fans (Polygon, 2020)](https://www.polygon.com/features/2020/8/6/21357131/blaseball-fans-absurd-baseball-sim-the-game-band/) | [examples/blaseball](examples/blaseball/README.md) | 2026-12-23 |
 | 4 | [Grid Sage Games development blog (home)](https://www.gridsagegames.com/blog/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 4 | [Griffin, Like Flower and Journey? Prepare to love Abzu (GamesRadar+, 24 June 2015)](https://www.gamesradar.com/liked-flower-and-journey-meet-abzu/) | [examples/abzu](examples/abzu/README.md) | 2026-12-23 |
+| 4 | [Griliopoulos, Generation Proc (PC Gamer, 2015)](https://www.pcgamer.com/generation-proc/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
 | 4 | [Grinding Gear Games' post](https://www.pathofexile.com/forum/view-thread/2753965) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 4 | [GROGPOD Roguelike Podcast, Star of Providence (April 2024)](https://grogpod.zone/2024-04-10-star-of-providence/) | [examples/star-of-providence](examples/star-of-providence/README.md) | 2026-12-23 |
 | 4 | [Guerrilla, Out of Sight, Out of Mind: Improving Visualization of AI Info (2014)](https://www.guerrilla-games.com/read/out-of-sight-out-of-mind-improving-visualization-of-ai-info) | [examples/killzone-2](examples/killzone-2/README.md) | 2026-12-09 |
@@ -9714,6 +9727,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Iwaniuk, Riders Republic review (PC Gamer, 2021)](https://www.pcgamer.com/riders-republic-review/) | [examples/riders-republic](examples/riders-republic/README.md) | 2026-12-24 |
 | 4 | [Jackson, Blaseball is Back. WTF Is Blaseball? (Vice, 2021)](https://www.vice.com/en/article/blaseball-is-back-wtf-is-blaseball/) | [examples/blaseball](examples/blaseball/README.md) | 2026-12-23 |
 | 4 | [jacksonmj and others, Layers! (Powder Toy forum, May 2014)](https://powdertoy.co.uk/Discussions/Thread/View.html?Thread=18779) | [examples/the-powder-toy](examples/the-powder-toy/README.md) | 2026-12-26 |
+| 4 | [Jacobsen, From Rogue-like to Something Unlike You're Used to (Gaslamp Games, 2010)](https://archive-gaslamp.dredmor.com/2010/03/26/from-rogue-like-to-something-unlike-you%e2%80%99re-used-to/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
 | 4 | [Jacques, 'XCOM 2' Dev Details Procedural Generation & Destructibility (Game Rant, 2015)](https://gamerant.com/xcom-2-procedural-level-detail/) | [examples/xcom-2](examples/xcom-2/README.md) | 2026-12-23 |
 | 4 | [JaedanVO, Super Hexagon: The Essentials (Steam guide, 2014)](https://steamcommunity.com/sharedfiles/filedetails/?id=232840798) | [examples/super-hexagon](examples/super-hexagon/README.md) | 2026-12-27 |
 | 4 | [Jagneaux, How Ready At Dawn Crafted 'Lone Echo' (Tech at Meta, 2021)](https://tech.facebook.com/reality-labs/2021/9/how-ready-at-dawn-crafted-lone-echo-vr-adventure/) | [examples/lone-echo](examples/lone-echo/README.md) | 2026-12-27 |
@@ -10823,6 +10837,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [quelsolaar.com](https://www.quelsolaar.com/) | [examples/love](examples/love/README.md) | 2026-12-27 |
 | 4 | [Question about Collection / Passing Isotope Achievements (Steam forum of Galactic Arms Race, August 2014)](https://steamcommunity.com/app/249610/discussions/0/34095132084316687/) | [examples/galactic-arms-race](examples/galactic-arms-race/README.md) | 2026-12-27 |
 | 4 | [Questions and Answers](https://pernyblom.github.io/abundant-music/help/questions.html) | [examples/abundant-music](examples/abundant-music/README.md) | 2026-12-23 |
+| 4 | [r_b_bergstrom, Interior Dredmorating, page 12 (2012)](https://archive-community.dredmor.com/threads/interior-dredmorating-version-1-2-6-4.2158/page-12) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
+| 4 | [r_b_bergstrom, Interior Dredmorating, page 17 (2012)](https://archive-community.dredmor.com/threads/interior-dredmorating-version-1-2-6-4.2158/page-17) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
+| 4 | [r_b_bergstrom, Interior Dredmorating, page 6 (2012)](https://archive-community.dredmor.com/threads/interior-dredmorating-version-1-2-6-4.2158/page-6) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
+| 4 | [r_b_bergstrom, Interior Dredmorating, page 7 (2012)](https://archive-community.dredmor.com/threads/interior-dredmorating-version-1-2-6-4.2158/page-7) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
 | 4 | [Race The Sun 2 on Steam (store page, announced for 2027)](https://store.steampowered.com/app/4872750/Race_The_Sun_2/) | [examples/race-the-sun](examples/race-the-sun/README.md) | 2026-12-24 |
 | 4 | [Race The Sun on Steam (store page)](https://store.steampowered.com/app/253030/Race_The_Sun/) | [examples/race-the-sun](examples/race-the-sun/README.md) | 2026-12-24 |
 | 4 | [RacingGames, How EA Sports WRC is Reinventing the Rally Game (2023)](https://racinggames.gg/article/ea-sports-wrc-interview-reinventing-the-rally-game) | [examples/dirt-4](examples/dirt-4/README.md) | 2026-12-23 |
@@ -11763,6 +11781,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Video Games Chronicle, An in-depth conversation with the creator of KSP2 (23 August 2019)](https://www.videogameschronicle.com/features/interviews/an-in-depth-conversation-with-the-creator-of-ksp2/) | [examples/kerbal-space-program](examples/kerbal-space-program/README.md) | 2026-12-23 |
 | 4 | [Video: Three unorthodox uses for video game AI (Game Developer, 2012)](https://www.gamedeveloper.com/programming/video-three-unorthodox-uses-for-video-game-ai) | [examples/supreme-commander-2](examples/supreme-commander-2/README.md) | 2026-12-06 |
 | 4 | [VideoGamer, Super Hexagon Review (2012)](https://www.videogamer.com/reviews/super-hexagon-review/) | [examples/super-hexagon](examples/super-hexagon/README.md) | 2026-12-27 |
+| 4 | [Vining, Dredmor Patch 1.0.9 (2011)](https://archive-gaslamp.dredmor.com/2011/12/22/dredmor-patch-1-0-9-the-lord-dredmor-diggle-mas-special/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-27 |
+| 4 | [Vining, On Mod Support (2011)](https://archive-gaslamp.dredmor.com/2011/06/08/on-mod-support/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
+| 4 | [Vining, Patch 1.0.8 is up; the DLC is not (2011)](https://archive-gaslamp.dredmor.com/2011/12/12/patch-1-0-8-is-up-the-dlc-is-not/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
 | 4 | [Vintage Story (official site)](https://www.vintagestory.at/) | [examples/vintage-story](examples/vintage-story/README.md) | 2026-12-22 |
 | 4 | [Vintage Story API, GameVersion.cs at 1.22.7 (GitHub)](https://github.com/anegostudios/vsapi/blob/63d33f70018c606fb0f70ead900fe90625fbd7b2/Config/GameVersion.cs) | [examples/vintage-story](examples/vintage-story/README.md) | 2026-12-22 |
 | 4 | [Vintage Story API, LCGRandom.cs at 1.22.7 (GitHub)](https://github.com/anegostudios/vsapi/blob/63d33f70018c606fb0f70ead900fe90625fbd7b2/Math/LCGRandom.cs) | [examples/vintage-story](examples/vintage-story/README.md) | 2026-12-22 |
@@ -12086,6 +12107,16 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Baker, Retrospective of The Seven Cities of Gold Video Game (No Dice No Glory, 2022)](https://nodicenoglory.com/retrospective-of-the-seven-cities-of-gold-video-game/) | [examples/seven-cities-of-gold](examples/seven-cities-of-gold/README.md) | 2026-12-24 |
 | 3 | [Barotrauma 1.15.41.0, Physics.cs (source code)](https://github.com/FakeFishGames/Barotrauma/blob/421399c809e4c56ee7ceb0427ab2c6eb1796152a/Barotrauma/BarotraumaShared/SharedSource/Physics/Physics.cs) | [examples/barotrauma](examples/barotrauma/README.md) | 2026-12-22 |
 | 3 | [Barotrauma, EULA.txt](https://github.com/FakeFishGames/Barotrauma/blob/421399c809e4c56ee7ceb0427ab2c6eb1796152a/EULA.txt) | [examples/barotrauma](examples/barotrauma/README.md) | 2026-12-22 |
+| 3 | [Baumgart, A bit more of Dredmor 1.0.7 and beyond (2011)](https://archive-gaslamp.dredmor.com/2011/11/04/a-bit-more-of-dredmor-1-0-7-and-beyond/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
+| 3 | [Baumgart, Conquest of the Wizardlands launched (2012)](https://archive-gaslamp.dredmor.com/2012/08/01/conquest-of-the-wizardlands-launched-for-dungeons-of-dredmor/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
+| 3 | [Baumgart, Dredmor Beta v0.94.1 (2011)](https://archive-gaslamp.dredmor.com/2011/04/11/dredmor-beta-v0-94-1/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
+| 3 | [Baumgart, Dredmor rc4 Teaser Shots (2011)](https://archive-gaslamp.dredmor.com/2011/06/22/dredmor-rc4-teaser-shots-rpgwatch-interview/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
+| 3 | [Baumgart, Dredmor v0.90 Screenshots (2011)](https://archive-gaslamp.dredmor.com/2011/01/10/dredmor-v0-90-screenshots/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
+| 3 | [Baumgart, Dungeons of Dredmor Patch 1.1.2 (2012)](https://archive-gaslamp.dredmor.com/2012/08/23/dungeons-of-dredmor-patch-1-1-2/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
+| 3 | [Baumgart, Expansion News, with comments (2011)](https://archive-gaslamp.dredmor.com/2011/10/19/expansion-news-diggle-construction-crew-begins-digging-deeper/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
+| 3 | [Baumgart, Pocket Dimensions and Banksters (2012)](https://archive-gaslamp.dredmor.com/2012/06/27/conquest-of-the-wizardlands-pocket-dimensions-banksters/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
+| 3 | [Baumgart, Realm of the Diggle Gods released (2011)](https://archive-gaslamp.dredmor.com/2011/12/15/realm-of-the-diggle-gods-released-for-dungeons-of-dredmor/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
+| 3 | [Baumgart, You Have To Name The Expansion Pack, screenshots and credits (2012)](https://archive-gaslamp.dredmor.com/2012/06/04/dredmor-expansion-you-have-to-name-the-expansion-pack-screenshots/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
 | 3 | [Beat Hazard 2, Scoring just consistently doesn't make sense (Steam discussion, 2021)](https://steamcommunity.com/app/618740/discussions/0/3111392579700380169/) | [examples/beat-hazard](examples/beat-hazard/README.md) | 2026-12-23 |
 | 3 | [Beat Hazard, The cheat boss (Steam discussion, 2017)](https://steamcommunity.com/app/49600/discussions/0/1457328392105310801/) | [examples/beat-hazard](examples/beat-hazard/README.md) | 2026-12-23 |
 | 3 | [Beat Hazard, What determines the enemy type spawns? (Steam discussion, 2014)](https://steamcommunity.com/app/49600/discussions/0/624076027416141523/) | [examples/beat-hazard](examples/beat-hazard/README.md) | 2026-12-23 |
@@ -12247,6 +12278,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Data Driven Gamer, The Lords of Midnight: Won! (2022)](https://datadrivengamer.blogspot.com/2022/02/the-lords-of-midnight-won.html) | [examples/lords-of-midnight](examples/lords-of-midnight/README.md) | 2026-12-24 |
 | 3 | [Data Driven Gamer, The Seven Cities of Gold: Master of none (2022)](https://datadrivengamer.blogspot.com/2022/03/the-seven-cities-of-gold-master-of-none.html) | [examples/seven-cities-of-gold](examples/seven-cities-of-gold/README.md) | 2026-12-24 |
 | 3 | [Davies, SpaceshipGenerator, LICENSE (f9d9a3c, 2017)](https://github.com/a1studmuffin/SpaceshipGenerator/blob/f9d9a3cdff096ce2ad22d645c54c9143f14d8550/LICENSE) | [examples/spaceship-generator](examples/spaceship-generator/README.md) | 2026-12-23 |
+| 3 | [Daynab, Community Spotlight #3 (Gaslamp Games, 2012)](https://archive-gaslamp.dredmor.com/2012/01/27/community-spotlight-3/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
 | 3 | [DDRKirby(ISQ), ALTTPR Compendium, Site Info](https://alttpr.ddrkirby.com/info/site-info/) | [examples/alttpr](examples/alttpr/README.md) | 2026-12-26 |
 | 3 | [Deep Rock Galactic: Survivor Review, Rock and Stone (GamingBolt, 24 September 2025)](https://gamingbolt.com/deep-rock-galactic-survivor-review-rock-and-stone) | [examples/deep-rock-galactic-survivor](examples/deep-rock-galactic-survivor/README.md) | 2026-12-26 |
 | 3 | [Delisted Games, Dirt 4](https://delistedgames.com/dirt-4/) | [examples/dirt-4](examples/dirt-4/README.md) | 2026-12-23 |
@@ -12280,6 +12312,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Downwell, Update 2022 05 31 (Steam)](https://store.steampowered.com/news/app/360740/view/3319728453361219482) | [examples/downwell](examples/downwell/README.md) | 2026-12-23 |
 | 3 | [Draradech, Jigsaw puzzle generator: README](https://github.com/Draradech/jigsaw/blob/8238b07fd61d27016560b9cb4e0ad6d7a78fee56/README.md) | [examples/palapeli](examples/palapeli/README.md) | 2026-12-26 |
 | 3 | [DreadZeppelin, Map generation bug (Steam forum, 29 September 2023)](https://steamcommunity.com/app/2321470/discussions/0/3882722797157759064/) | [examples/deep-rock-galactic-survivor](examples/deep-rock-galactic-survivor/README.md) | 2026-12-26 |
+| 3 | [Dredmor forum, Question about stair placement (2014)](https://archive-community.dredmor.com/threads/question-about-stair-placement.7715/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
+| 3 | [Dredmor forum, Stuck in tiny mysterious dimension (2016)](https://archive-community.dredmor.com/threads/stuck-in-tiny-mysterious-dimension.17124/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
+| 3 | [Dungeons of Dredmor (Steam)](https://store.steampowered.com/app/98800/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
 | 3 | [Dunham, Gold Master (2023)](https://blog.sixages.com/index.php/2023/08/) | [examples/fallen-london](examples/fallen-london/README.md), [examples/king-of-dragon-pass](examples/king-of-dragon-pass/README.md) | 2026-12-23 |
 | 3 | [EA's announcement of The Sims 2 University (Worthplaying, 2005)](https://worthplaying.com/article/2005/2/28/news/22802-the-sims-2-university-simulates-its-way-into-stores/) | [specific/characters](specific/characters/README.md) | 2026-12-22 |
 | 3 | [EA, Plants vs. Zombies: Heroes](https://www.ea.com/games/plants-vs-zombies/plants-vs-zombies-heroes) | [examples/plants-vs-zombies](examples/plants-vs-zombies/README.md) | 2026-12-23 |
@@ -12540,6 +12575,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Islands of Insight (Steam store page)](https://store.steampowered.com/app/2071500/Islands_of_Insight/) | [examples/islands-of-insight](examples/islands-of-insight/README.md) | 2026-12-24 |
 | 3 | [Iwaniuk, Dicey Dungeons review (PC Gamer, 2019)](https://www.pcgamer.com/dicey-dungeons-review/) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
 | 3 | [Jackson, Galak-Z: The Dimensional Review (GamingBolt, September 2015)](https://gamingbolt.com/galak-z-the-dimensional-review) | [examples/galak-z](examples/galak-z/README.md) | 2026-12-23 |
+| 3 | [Jacobsen, Dungeons of Dredmor Free Expansion Available Now! (2012)](https://archive-gaslamp.dredmor.com/2012/06/05/dungeons-of-dredmor-free-expansion-available-now/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
+| 3 | [Jacobsen, Dungeons of Dredmor: Available NOW on Steam! (2011)](https://archive-gaslamp.dredmor.com/2011/07/13/dungeons-of-dredmor-available-now-on-steam/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
 | 3 | [Jagneaux, Bethesda's Most Ambitious RPG Nearly Collapsed the Studio (80 Level, 2026)](https://80.lv/articles/bethesda-s-most-ambitious-rpg-nearly-collapsed-the-entire-studio-in-the-90s) | [examples/daggerfall](examples/daggerfall/README.md) | 2026-12-24 |
 | 3 | [Jarrard, Super Meat Boy Forever interview: Tommy Refenes forever (Shacknews, 2019)](https://www.shacknews.com/article/114053/super-meat-boy-forever-interview-tommy-refenes-forever) | [examples/super-meat-boy-forever](examples/super-meat-boy-forever/README.md) | 2026-12-23 |
 | 3 | [Jim Rossignol, Some Time With: Cube World (Alpha) (Rock Paper Shotgun, 2013)](https://www.rockpapershotgun.com/some-time-with-cube-world) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
@@ -12928,6 +12965,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [RogueBasin, Tales of Maj'Eyal](https://www.roguebasin.com/index.php/Tales_of_Maj%27Eyal) | [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md) | 2026-12-02 |
 | 3 | [RogueBasin, ToME](https://www.roguebasin.com/index.php/ToME) | [examples/rogue](examples/rogue/README.md), [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md) | 2026-12-02 |
 | 3 | [RogueBasin, UnBrogue](https://www.roguebasin.com/index.php/UnBrogue) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
+| 3 | [Roguelike Radio, Interview with Gaslamp Games, with comments (2011)](https://www.roguelikeradio.com/2011/10/interview-with-gaslamp-games-developers.html) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
 | 3 | [Rogueliker, Mother Machine Review Impressions (2025)](https://rogueliker.com/mother-machine-review/) | [examples/mother-machine](examples/mother-machine/README.md) | 2026-12-23 |
 | 3 | [Rule Synergy Analysis using LLMs (2025)](https://arxiv.org/abs/2508.19484) | [examples/roborosewater](examples/roborosewater/README.md) | 2026-12-27 |
 | 3 | [Runestone only shows me first boss (Steam forum, December 2021)](https://steamcommunity.com/app/892970/discussions/0/4345408777060370145/) | [examples/valheim](examples/valheim/README.md) | 2026-12-23 |
@@ -13230,6 +13268,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [The Indie Stone, Night Terrors (Steam, 11 July 2016)](https://steamcommunity.com/games/108600/announcements/detail/804273796407906704) | [examples/project-zomboid](examples/project-zomboid/README.md) | 2026-12-23 |
 | 3 | [The Indie Stone, Pancake House (of death) (Steam, 15 August 2016)](https://steamcommunity.com/games/108600/announcements/detail/798647447681164415) | [examples/project-zomboid](examples/project-zomboid/README.md) | 2026-12-23 |
 | 3 | [The Indie Stone, RELEASED: Build 30 - Have a 30 New Year (Steam, 29 December 2014)](https://steamcommunity.com/games/108600/announcements/detail/201866195657258108) | [examples/project-zomboid](examples/project-zomboid/README.md) | 2026-12-23 |
+| 3 | [The Joystiq Indie Pitch: Dungeons of Dredmor (Engadget, 2011)](https://www.engadget.com/2011-10-22-the-joystiq-indie-pitch-dungeons-of-dredmor.html) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
 | 3 | [The King of Grabs, Liberation: Captive 2, Amiga CD32 (2020)](https://thekingofgrabs.com/2020/02/01/liberation-captive-2-amiga-cd32/) | [examples/captive](examples/captive/README.md) | 2026-12-24 |
 | 3 | [The Late Night Session, Greatest Games: Midwinter (2018)](https://thelatenightsession.com/2018/05/12/greatest-games-midwinter/) | [examples/lords-of-midnight](examples/lords-of-midnight/README.md) | 2026-12-24 |
 | 3 | [The Music of Tomb Raider, Developer Crystal Dynamics Elaborates on the Dynamic Percussion System (2015)](https://www.musicoftombraider.com/2015/10/developer-crystal-dynamics-elaborates.html) | [examples/rise-of-the-tomb-raider](examples/rise-of-the-tomb-raider/README.md) | 2026-12-22 |
@@ -13338,6 +13377,13 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Verbrugge, We Spoke To Insomniac About Bringing New York To Life In Marvel's Spider-Man 2 (Press Start, 2023)](https://press-start.com.au/features/2023/10/20/we-spoke-to-insomniac-about-bringing-new-york-to-life-in-marvels-spider-man-2/) | [examples/marvels-spider-man](examples/marvels-spider-man/README.md) | 2026-12-27 |
 | 3 | [Video Dev Diary: Random Level Generation](https://www.pathofexile.com/forum/view-thread/55129) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-02 |
 | 3 | [Video Gamers Podcast, Pacific Drive deep dive (26 December 2024)](https://videogamerspod.com/episodes/pacific-drive-2024-12-26) | [examples/pacific-drive](examples/pacific-drive/README.md) | 2026-12-23 |
+| 3 | [Vining, Conquest of the Wizardlands (2012)](https://archive-gaslamp.dredmor.com/2012/06/19/dungeons-of-dredmor-conquest-of-the-wizardlands/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
+| 3 | [Vining, Impending Patch Changelog, with Baumgart's comment (2012)](https://archive-gaslamp.dredmor.com/2012/08/13/impending-patch-changelog/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
+| 3 | [Vining, Patch 1.0.10 Changelog (2012)](https://archive-gaslamp.dredmor.com/2012/02/16/patch-1-0-10-changelog/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
+| 3 | [Vining, Patch 1.0.5 Is Now Up (2011)](https://archive-gaslamp.dredmor.com/2011/09/06/patch-1-0-5-is-now-up/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
+| 3 | [Vining, Patch 1.0.6 Changelist (2011)](https://archive-gaslamp.dredmor.com/2011/09/29/patch-1-0-6-changelist/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
+| 3 | [Vining, Really, this is all my fault (Gaslamp Games, 2010)](https://archive-gaslamp.dredmor.com/2010/03/28/really-this-is-all-my-fault/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
+| 3 | [Vining, What's In The Next Patch (2011)](https://archive-gaslamp.dredmor.com/2011/07/16/whats-in-the-next-patch/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
 | 3 | [Vintage Story essentials mod, EnumRockGroup.cs at 1.22.7 (GitHub)](https://github.com/anegostudios/vsessentialsmod/blob/06673b67318e002332b6aa8b3d0308f11d2aba99/Systems/WorldGen/Standard/ChunkGen/2.GenRockStrata/EnumRockGroup.cs) | [examples/vintage-story](examples/vintage-story/README.md) | 2026-12-22 |
 | 3 | [Vintage Story essentials mod, GenLight.cs at 1.22.7 (GitHub)](https://github.com/anegostudios/vsessentialsmod/blob/06673b67318e002332b6aa8b3d0308f11d2aba99/Systems/WorldGen/Standard/ChunkGen/91.GenLight.cs) | [examples/vintage-story](examples/vintage-story/README.md) | 2026-12-22 |
 | 3 | [Vintage Story essentials mod, GenSnowLayer.cs at 1.22.7 (GitHub)](https://github.com/anegostudios/vsessentialsmod/blob/06673b67318e002332b6aa8b3d0308f11d2aba99/Systems/WorldGen/Standard/ChunkGen/92.GenSnowLayer.cs) | [examples/vintage-story](examples/vintage-story/README.md) | 2026-12-22 |
@@ -13400,6 +13446,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [ZXSR, reviews of Rescue on Fractalus! (Spectrum Computing)](https://spectrumcomputing.co.uk/zxsr.php?id=4111) | [examples/rescue-on-fractalus](examples/rescue-on-fractalus/README.md) | 2026-12-24 |
 | 2 | [Amplitude Studios, Join us for our Gamescom Beer2Gether! (Steam, 9 August 2018)](https://steamcommunity.com/games/392110/announcements/detail/1701684721089920541) | [examples/endless-space-2](examples/endless-space-2/README.md) | 2026-12-26 |
 | 2 | [DoubleF, Procedural Maps (Powder Toy forum, May 2017)](https://powdertoy.co.uk/Discussions/Thread/View.html?Thread=21698) | [examples/the-powder-toy](examples/the-powder-toy/README.md) | 2026-12-26 |
+| 2 | [Dredmor forum, Help Fill Out the Mod Wiki (2012)](https://archive-community.dredmor.com/threads/help-fill-out-the-mod-wiki.3418/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
+| 2 | [Dredmor forum, How many tiles in a dungeon level? (2013)](https://archive-community.dredmor.com/threads/how-many-tiles-in-a-dungeon-level.6973/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
 | 2 | [FFG Forum Archive, Cards and their value, page 3 (2018)](https://ffg-forum-archive.entropicdreams.com/topic/280245-cards-and-their-value/page/3/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
 | 2 | [FFG Forum Archive, Unopened KeyForge deck has mismatched Archon card (2018)](https://ffg-forum-archive.entropicdreams.com/topic/288123-unopened-keyforge-deck-has-mismatched-archon-card/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
 | 2 | [Ghost Galaxy, KeyForge: Draconian Measures is Coming! (2025)](https://keyforging.com/keyforge-draconian-measures-is-coming/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
@@ -13430,6 +13478,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 2 | [Rio Grande Games, Dominion: Seaside rules, second edition (2022)](https://www.riograndegames.com/wp-content/uploads/2022/01/Seaside2nd.pdf) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
 | 2 | [Sentient Sketchbook, web service, examples](https://www.sentientsketchbook.com/webservice/examples.html) | [examples/sentient-sketchbook](examples/sentient-sketchbook/README.md) | 2026-12-27 |
 | 2 | [Snitchez, Immortal enemy (Steam forum, 4 August 2017)](https://steamcommunity.com/app/603960/discussions/1/3223871682613309751/) | [examples/star-of-providence](examples/star-of-providence/README.md) | 2026-12-23 |
+| 2 | [Steam forum, Graffiti codes](https://steamcommunity.com/app/98800/discussions/0/864944465800133068/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
 | 2 | [Steam, Dominion discussions: Banning cards (November 2023)](https://steamcommunity.com/app/1131620/discussions/0/5774239174019888393/) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
 | 2 | [Stepney, book notes: Karl Sims](https://www-users.york.ac.uk/~ss44/books/pages/s/KarlSims.htm) | [examples/genetic-images](examples/genetic-images/README.md) | 2026-12-27 |
 | 2 | [The Powder Toy, Client.cpp (source code, version 100.1)](https://github.com/The-Powder-Toy/The-Powder-Toy/blob/d768aeb89acad986bd252d7e904bf44bb374545f/src/client/Client.cpp) | [examples/the-powder-toy](examples/the-powder-toy/README.md) | 2026-12-26 |

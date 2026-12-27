@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "dungeons-of-dredmor": "lucide/cheese",
     "tiny-wings": "lucide/rainbow",
     "genetic-images": "lucide/variable",
     "evolutionary-dungeon-designer": "lucide/layout-panel-left",
