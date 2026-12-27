@@ -114,7 +114,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - Three ways to write down a tower: as a picture, as single drops and as whole rows, each copied with a few errors (Angry Birds levels, `ML-36`)
 - The museum night with a wrong turn: a curve for the evening, creaking floors and night lights, and a child without a map (Sonancia, `DESIGN-19`)
 - Which door creaks worst?: twelve doors put in order by asking which of two is worse, and how fine that order may be used (Sonancia, `DESIGN-51`)
-- Six cakes that look the same: a helper that suggests other icings by a search for difference, by one crowd thinned out and by six searches (Sentient Sketchbook, `SBS-39`)
 - One door: two duck houses in a pond garden, the land that each can call its own, and a score that calls the safest house the weakest (Sentient Sketchbook, `SBS-1`)
 - Which half do you mean?: a drawing hand makes a pattern, and the program guesses the symmetry and changes both halves (Sentient Sketchbook, `DUNG-46`, `PUZZ-36`)
 - Twenty-five flower beds: a gardener's bed beside a chart with a bed of every kind, full at once and with nearly the same bed in every field (Evolutionary Dungeon Designer, `SBS-7`)
