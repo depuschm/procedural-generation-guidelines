@@ -105,7 +105,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - The hare in the tall grass: the same hiding place for a hawk at every distance (Outerra; a rule needs a second source)
 - Which way does the lamp turn next?: a lighthouse lamp written as directions, as sine and cosine, or as turns (Keiki, `ML-36`)
 - How much room for the duckling?: falling drops grow until the last way between them closes (Keiki, `BUL-3`, `BUL-6`)
-- The aunt with one corridor: a house built room by room against open doors, and a cat that wants to go round (Monaco 2, `DUNG-7`)
 - Four gardeners, one gate: what a second, third and fourth pair of hands save if all must walk in and out (Monaco 2, `DESIGN-44`)
 - Somebody stands here: marks on a theatre floor that are switched on once the prize has its place (Monaco 2, `DUNG-22`)
 - Six ways to walk round a pond: the same path drawn by six methods, over a field of all paths of a small size (Slitherlink, `SBS-35`)
