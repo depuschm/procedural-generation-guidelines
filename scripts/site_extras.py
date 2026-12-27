@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "angry-birds-levels": "lucide/weight",
     "subversion": "lucide/elevator",
     "love": "lucide/heart",
     "monaco-2": "lucide/briefcase",
