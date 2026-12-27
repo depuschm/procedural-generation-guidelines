@@ -146,7 +146,7 @@ What is a domino effect, in numbers? The makers don't say. But they give enough 
 | A cross street from shore to shore | 48 | 7% | 24 | [Our calculation](#how-our-numbers-were-made) |
 | An alley or a crime within one tile | 9 | 1.3% | 136 | [Our calculation](#how-our-numbers-were-made) |
 
-Here hand work and changes arrive evenly over the whole time. One avenue does as much as fifteen alleys. So the things to lock first are those that reach furthest, and not simply those that change most often.
+Here hand work and changes arrive evenly over the whole time. One avenue does as much as fifteen alleys. What to lock first depends on what you count. For the harm that is left over, it's the reach times the number of changes still to come. For the harm saved by each change that you forbid, only the reach matters, and then the avenues come first.
 
 Two of the cures were to free each tile from its neighbours and to lock things early. Which one does more? We tried both with nine changed avenues.
 
@@ -156,7 +156,15 @@ Two of the cures were to free each tile from its neighbours and to lock things e
 | only in the first 80% of the time | 41% | 19% | [Our calculation](#how-our-numbers-were-made) |
 | only in the first third | 17% | 8% | [Our calculation](#how-our-numbers-were-made) |
 
-A lock after a third of the time does a little more than cutting the reach to a third, and both together do the most. But the lock must really be early. At 80%, where the game's roads were locked, it saves only a fifth of the harm. So if changes came evenly, the lock can't have been what helped most in this game. More must have come from freer tiles, and from steps that leave hand work alone (our reading). The calculation knows only tiles. It doesn't know that a road may move by a metre or by a block, that most changes may have come early, or that people work where the camera looks. "Touched" means that somebody has to look again, not that all is lost.
+A lock after a third of the time does a little more than cutting the reach to a third, and both together do the most. If a piece of work counts again each time that it's touched, the two cures do the same. But the lock must really be early. At 80%, where the game's roads were locked, it saves only a fifth of the harm. So if changes came evenly, the lock can't have been what helped most in this game. More must have come from freer tiles, and from steps that leave hand work alone (our reading). The calculation knows only tiles. It doesn't know that a road may move by a metre or by a block, that most changes may have come early, or that people work where the camera looks. "Touched" means that somebody has to look again, not that all is lost.
+
+Changes didn't come evenly, by Santiago's account. Artists asked for other roads while they worked their way through the districts ([Santiago, GDC 2019](https://www.youtube.com/watch?v=4aw9uyj9MAE)). Then an early lock saves much less. The demo has a town in which people finish one street after the other, and only streets where they have begun still move. There a lock after a third of the year leaves 71% of the visits and not a third, and one at 80% leaves 95%. Freeing the squares from their neighbours helps in every kind of year alike (the demo's own counts).
+
+<div class="demo" data-demo="the-street-that-moves-last" data-step="5" data-steps="1-7" markdown>
+
+[Interactive demo: The street that moves last, steps 1 to 7](../../demos/the-street-that-moves-last.html#step=5&steps=1-7)
+
+</div>
 
 ## How hand work survives
 
