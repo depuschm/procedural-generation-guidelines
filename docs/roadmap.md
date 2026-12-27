@@ -18,7 +18,7 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - Searched once on 27 December: Dyson Sphere Program and Tiny Wings (no word from the makers on how their worlds or textures come about), and Tower of Guns (the maker calls the choice from a pool of rooms "very brute-force"; the talk of 2015 is only on GDC Vault).
 - Needs a person or a recording turned into text: Catacomb Kids. The talk "Constructing the Catacombs" (GDC 2015) explains its level generator, but GDC Vault has only the video. Nervous System writes about jigsaw puzzles whose pieces grow like crystals, but its site bars an AI assistant.
 - Searched once without a source on the generator: Naev and Endless Sky, whose star maps seem to be made by hand, and Warning Forever, whose one interview that turned up is about other things.
-- Probably thin: Football Manager's young players (a search on 26 December found mostly fan guides), Sword of Fargoal, Telengard, Universe Sandbox, Songs of Syx, Helldivers 2, Elden Ring Nightreign.
+- Probably thin: Football Manager's young players (a search on 26 December found mostly fan guides), Sword of Fargoal, Telengard, Songs of Syx, Helldivers 2, Elden Ring Nightreign.
 - Not before their time: Mr Magpie's Harmless Card Game (after 18 February 2027) and Sea of Rifts (after its release).
 - Thinnest content types: bullet patterns, puzzles, space, textures, game design and platformer levels.
 
@@ -100,6 +100,9 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - A dot has to hold on to something: a lighthouse room in two colours, and a pattern on the pane, on a sphere or on the walls; large pixels and slow steps, because fine moving patterns flash (Return of the Obra Dinn, `TEX-47`, `TEX-46`)
 - Dots that come and go: a beach ball rolls nearer, and its dots keep their size (Return of the Obra Dinn, `TEX-45`)
 - The wall that breaks into patches: push a grey wall back until two cells fall on one pixel (Return of the Obra Dinn, `TEX-44`)
+- A warm stone on three balls: heat spreads from one spot over a globe of dough, on a flat sheet, on latitude and longitude, on a cube and on hexagons (Universe Sandbox, `SPACE-13`, `SPACE-3`)
+- The planet that never turns: one lantern, one round cheese, and a mean taken before or after the curve (Universe Sandbox, `SIM-29`)
+- Round or not?: a drop of ink on tiles becomes a diamond, a square, an octagon, a circle or a checkerboard (Universe Sandbox, `SIM-28`)
 - Six ways to walk round a pond: the same path drawn by six methods, over a field of all paths of a small size (Slitherlink, `SBS-35`)
 - A maker who can't stop improving: what a habit gives away, and how much spoiling hides it (Slitherlink, `SBS-36`)
 - Half a maze, twice: the same rule at full width, and at half width with a mirror, until the last way dies (Entombed, `DUNG-46`)
