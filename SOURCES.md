@@ -49,7 +49,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3891 sources.
+3892 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -315,6 +315,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [0 A.D. Release 28, source/graphics/MapGenerator.cpp](https://gitea.wildfiregames.com/0ad/0ad/src/tag/v0.28.0/source/graphics/MapGenerator.cpp) | [examples/0-ad](examples/0-ad/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
 | 7 | [4Gamer, The methodology of shooting games, part 2 (interview with ZUN, about December 2005)](https://www.4gamer.net/specials/shanghai_alice/zone_t.shtml) | [examples/super-hexagon](examples/super-hexagon/README.md), [examples/touhou](examples/touhou/README.md), [general/randomness](general/randomness.md), [specific/bullet-patterns](specific/bullet-patterns/README.md), [specific/game-design](specific/game-design/README.md) | 2026-12-22 |
 | 7 | [80 Level, Noita: a Game Based on Falling Sand Simulation (interview with Petri Purho, 2019)](https://80.lv/articles/noita-a-game-based-on-falling-sand-simulation) | [examples/noita](examples/noita/README.md), [examples/sandspiel](examples/sandspiel/README.md), [general/cellular-automata](general/cellular-automata.md), [general/constraint-solving](general/constraint-solving.md), [general/randomness](general/randomness.md), [general/simulation](general/simulation.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-21 |
+| 7 | [A Budyko framework for estimating how spatial heterogeneity affects average evapotranspiration (Rouholahnejad Freund and Kirchner, 2017)](https://hess.copernicus.org/articles/21/217/2017/) | [general/simulation](general/simulation.md) | 2026-12-27 |
 | 7 | [A Look At No Man's Sky's Creature Features](https://gameinformer.com/b/features/archive/2014/12/24/a-look-at-no-mans-skys-creature-features) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [specific/animation](specific/animation/README.md), [specific/characters](specific/characters/README.md), [specific/meshes](specific/meshes/README.md) | 2026-12-26 |
 | 7 | [abagames/crisp-game-lib](https://github.com/abagames/crisp-game-lib) | [examples/crisp-game-lib](examples/crisp-game-lib/README.md) | 2026-12-26 |
 | 7 | [Abseil, The Abseil Random Library](https://abseil.io/docs/cpp/guides/random) | [general/randomness](general/randomness.md) | 2026-11-28 |

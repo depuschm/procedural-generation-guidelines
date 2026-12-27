@@ -12456,6 +12456,7 @@ These sites answer scripted requests with a bot check, so CI's link checks skip 
 | https://forums.introversion.co.uk/viewtopic.php?t=41163 | curl on 2026-12-27: HTTP 200, no redirect; "the scenery is completely dynamic" | worlds of squares | examples/subversion/README.md |
 | https://forums.introversion.co.uk/viewtopic.php?t=40368 | curl on 2026-12-27: HTTP 200, no redirect; "The date was the 29th of July 2002, and the project codename was Subversion" | history | examples/subversion/README.md |
 | https://forums.introversion.co.uk/viewtopic.php?t=40363 | curl on 2026-12-27: HTTP 200, no redirect; "Our fourth game is going to be called Subversion" | announcement | examples/subversion/README.md |
+| https://hess.copernicus.org/articles/21/217/2017/ | curl on 2026-12-27: HTTP 200, no redirect; abstract read; confirms that averaging over sub-grid heterogeneity in rain and potential evaporation overestimates average evapotranspiration, by roughly 12% for a sample grid cell in the Himalayas | SIM-29 | general/simulation.md |
 
 ## Only partly checked
 
