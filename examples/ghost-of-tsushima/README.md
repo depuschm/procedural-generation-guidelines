@@ -94,14 +94,16 @@ What the sources found don't say: how far apart the points of the grid are, or h
 
 What came before and after, as far as sources say, with what each one changed in how it makes its content. The table is data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
 
-<!-- lineage:ghost-of-tsushima -->
+<!-- lineage:outerra -->
 
 | Game | Year | Descends from | What it changed in generation | Evidence | Source |
 | --- | --- | --- | --- | --- | --- |
-| Ghost of Tsushima | 2020 | — | The first of this family: every blade of grass is made on the graphics card in each frame, from a jittered grid and maps, and all plants move in the wind | Developer | [Wohllaib, GDC 2021](https://www.youtube.com/watch?v=Ibe1JBF5i5Y), [Rockenbeck, GDC 2021](https://www.youtube.com/watch?v=d61_o4CGQd8) |
+| [Outerra](../outerra/README.md) | 2008 | — | The first of this family: a whole Earth whose detail below the measured grid is invented on the graphics card, and since 2012 grass that grows blade by blade from a map of its height | Developer | [Outerra blog, July 2008](https://outerra.blogspot.com/2008/07/intro.html), [Outerra blog, May 2012](https://outerra.blogspot.com/2012/05/procedural-grass-rendering.html) |
+| Ghost of Tsushima | 2020 | Outerra (influence) | Every blade of grass is made on the graphics card in each frame, from a jittered grid and maps, and all plants move in the wind | Developer | [Wohllaib, GDC 2021](https://www.youtube.com/watch?v=Ibe1JBF5i5Y), [Rockenbeck, GDC 2021](https://www.youtube.com/watch?v=d61_o4CGQd8) |
+| Serious Sam 4 | 2020 | Outerra (influence) | Ground for about 128 by 128 km from a grid of 32 m, with noise by height and angle of repose. The slides name Kemen's blog for the points that are pushed sideways on steep slopes | Developer | [Ladavac, GDC 2019, slides](https://gpuopen.com/download/gdc-2019-agtd2-4-million-acres-serious-sam-4.pdf), [Steam](https://store.steampowered.com/app/257420/Serious_Sam_4/) |
 | Ghost of Yōtei | 2025 | Ghost of Tsushima (sequel) | Twice as many items from the system on the graphics card, and a buffer of weapon strokes that plants read, so that most of them can be cut | Developer | [Bentley, 2025](https://blog.playstation.com/2025/10/23/ghost-of-yotei-tech-deep-dive/) |
 
-<!-- /lineage:ghost-of-tsushima -->
+<!-- /lineage:outerra -->
 
 ## Versions
 

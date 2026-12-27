@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "outerra": "lucide/ruler",
     "universe-sandbox": "lucide/thermometer-sun",
     "return-of-the-obra-dinn": "lucide/eye",
     "ssx": "lucide/cable-car",
