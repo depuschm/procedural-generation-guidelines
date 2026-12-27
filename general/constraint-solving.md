@@ -217,6 +217,7 @@ Constraints can also say only where things may go. A 0 A.D. map script makes eac
 | [Hedgewars](../examples/hedgewars/README.md) | Version 1.1.0 joins tiles by the texts on their sides; a cell that nothing fits empties its neighbours, and after 129 such turns holes are left (Developer: source code) | [wavefront_collapse.rs](https://github.com/hedgewars/hw/blob/078e15ae38d3c05438205c19cd56102ede5a0856/rust/landgen/src/wavefront_collapse/wavefront_collapse.rs) |
 | [Darkest Dungeon II](../examples/darkest-dungeon-ii/README.md) | Paves planned roads with ten shapes of square tiles, then fills the space beside them with tiles of up to six by six squares, whose edges say what may lie next to them, drawn by weight (Developer) | [Fox and Towle, GDC 2025](https://www.youtube.com/watch?v=9j3I3owY8a8) |
 | [Minesweeper](../examples/minesweeper/README.md) | A solver decides which boards are fair. Whether it uses the number of mines left changes the verdict on 5 to 10 boards of 100 (this repository's own count, after a thesis of 2024 and a simulation of 2026) | [Kunz, 2024](https://doc.neuro.tu-berlin.de/bachelor/2024-BA-BenediktKunz.pdf) |
+| [City Sample](../examples/city-sample/README.md#who-does-what) | More than 2,600 rooftop structures from 33 tiles with Wave Function Collapse in the engine, with about 5,000 constraints read off sample layouts instead of written by hand (Developer) | [Osborne, 2022](https://www.youtube.com/watch?v=usJrcwN6T4I) |
 
 ## Tutorials and further reading
 

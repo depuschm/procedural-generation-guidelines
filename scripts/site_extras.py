@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "city-sample": "lucide/construction",
     "a-valley-without-wind": "lucide/align-vertical-distribute-center",
     "roboblitz": "lucide/shrink",
     "marvels-spider-man": "lucide/hotel",

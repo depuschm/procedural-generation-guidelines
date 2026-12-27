@@ -12,7 +12,7 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 
 **Game pages to consider.** None of them has been researched yet, so look first whether the sources carry a page.
 
-- Next in line: Epic's City Sample (the open city of The Matrix Awakens, with a public documentation of its generator). RoboBlitz and A Valley Without Wind were published on 27 December. For Don't Starve one search found only players' descriptions of its world generator.
+- RoboBlitz, A Valley Without Wind and Epic's City Sample were published on 27 December. For Don't Starve one search found only players' descriptions of its world generator.
 - With known starting points: Trackmania (only plugins by players and a neural network turned up; no word from the makers), Shuffle Grand Prix (one short post of 2015 on three versions of its track generator), Darktide, the sound of GTA V (Japanese reports on the talk of 2014; the recording on GDC Vault can't be fetched by a script), The Void Rains Upon Her Heart (an interview of 2017 on bosses that attack in random order).
 - Searched once on 26 December, without a source by the makers on the generator: Tooth and Tail, Descenders, Unrailed!, Hexcells Infinite, Crypt of the NecroDancer. For Dungeon Alchemist only short remarks turned up. The studio of Future Unfolding wrote about its worlds, but its site bars AI assistants, so a person would have to read it. The same holds for Starsector, whose developer describes the making of its sectors on a blog that bars AI assistants. For The Battle of Polytopia, Slipways, Sundered, Avorion, Tiny Wings, Reassembly and Jetpack Joyride one search each found nothing by the makers on how the generator works.
 - Needs a person or a recording turned into text: Catacomb Kids. The talk "Constructing the Catacombs" (GDC 2015) explains its level generator, but GDC Vault has only the video. Nervous System writes about jigsaw puzzles whose pieces grow like crystals, but its site bars an AI assistant.
@@ -70,6 +70,9 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - Nine ledges of ten: a cave dug by many diggers, ledges by chance, places without a way back, planks and a repair (A Valley Without Wind, `PLAT-29`, `DUNG-27`)
 - Doors after the fact: room patterns laid over the outline of a house, and doors cut until all is joined (A Valley Without Wind)
 - The room you have seen before: when the first repeat comes, and a fault that hides most of the drawer (A Valley Without Wind, `TAX-33`)
+- A bookshelf that comes out even: boards of a few widths, a little stretching, and the shortest shelf that can always be filled (City Sample, `GRAM-19`)
+- A street of beach huts: when a walker sees the same hut again, and what at eye level delays it (City Sample, `TAX-6`)
+- Seventeen shapes for a hundred gardens: lots of any outline, few shapes that fit inside, and what happens to the rest (City Sample, `CITY-13`)
 - Six ways to walk round a pond: the same path drawn by six methods, over a field of all paths of a small size (Slitherlink, `SBS-35`)
 - A maker who can't stop improving: what a habit gives away, and how much spoiling hides it (Slitherlink, `SBS-36`)
 - Half a maze, twice: the same rule at full width, and at half width with a mirror, until the last way dies (Entombed, `DUNG-46`)
