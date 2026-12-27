@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "tanagra": "lucide/handshake",
     "roborosewater": "lucide/binary",
     "galactic-arms-race": "lucide/fan",
     "city-sample": "lucide/construction",
