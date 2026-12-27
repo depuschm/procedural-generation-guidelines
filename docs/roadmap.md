@@ -12,7 +12,7 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 
 **Game pages to consider.** None of them has been researched yet, so look first whether the sources carry a page.
 
-- Next in line: nothing is chosen yet. EVE Online and Star Citizen were published on 27 December.
+- Next in line: A Valley Without Wind (its maker's posts on generating interiors for a platformer). Marvel's Spider-Man was published on 27 December.
 - With known starting points: Trackmania (only plugins by players and a neural network turned up; no word from the makers), Shuffle Grand Prix (one short post of 2015 on three versions of its track generator), Darktide, the sound of GTA V (Japanese reports on the talk of 2014; the recording on GDC Vault can't be fetched by a script), The Void Rains Upon Her Heart (an interview of 2017 on bosses that attack in random order).
 - Searched once on 26 December, without a source by the makers on the generator: Tooth and Tail, Descenders, Unrailed!, Hexcells Infinite, Crypt of the NecroDancer. For Dungeon Alchemist only short remarks turned up. The studio of Future Unfolding wrote about its worlds, but its site bars AI assistants, so a person would have to read it. The same holds for Starsector, whose developer describes the making of its sectors on a blog that bars AI assistants. For The Battle of Polytopia, Slipways, Sundered, Avorion, Tiny Wings, Reassembly and Jetpack Joyride one search each found nothing by the makers on how the generator works.
 - Needs a person or a recording turned into text: Catacomb Kids. The talk "Constructing the Catacombs" (GDC 2015) explains its level generator, but GDC Vault has only the video. Nervous System writes about jigsaw puzzles whose pieces grow like crystals, but its site bars an AI assistant.
@@ -64,6 +64,9 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - One stroke paints everywhere: a small globe and its table of climates, where a spot can't be changed alone (Star Citizen, `TAX-76`)
 - Painted or competing: twelve finished mixtures against plants with likings, and how often two places look alike (Star Citizen, `VEG-28`)
 - The snow line from orbit: a mountain of snow and grass, and what an average makes of it (Star Citizen, `VEG-22`)
+- The street that moves last: how far a change reaches, what a lock saves, and what a forgotten mark costs (Marvel's Spider-Man, `TAX-92`)
+- Lay it down badly: strict rules that find too few places against loose ones with marks (Marvel's Spider-Man, `TAX-62`, `TAX-29`)
+- One quarter by hand: a person colours the echo of one quarter, and the visitor looks for the rule that does the same (Marvel's Spider-Man, `TAX-82`)
 - Six ways to walk round a pond: the same path drawn by six methods, over a field of all paths of a small size (Slitherlink, `SBS-35`)
 - A maker who can't stop improving: what a habit gives away, and how much spoiling hides it (Slitherlink, `SBS-36`)
 - Half a maze, twice: the same rule at full width, and at half width with a mirror, until the last way dies (Entombed, `DUNG-46`)
