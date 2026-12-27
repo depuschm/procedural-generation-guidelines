@@ -223,6 +223,7 @@ Names that are hidden once per game are all known sooner or later ([`ITEM-17`](#
 | [Dominion](../../examples/dominion/README.md) | Loadouts of ten cards that all players share; small effects carry a basic use, so that any ten can be played (Developer, 2015) | [Vaccarino, 2015](https://cardboardedison.com/blog/meaningful-decisions-donald-x-vaccarino-dominion) |
 | [Roche Fusion](../../examples/roche-fusion/README.md) | Orbs fall by a chance for each kill, with a draw that is forced after a number of kills without any and a counter that is halved if the draw gives none (Developer: post with pseudo-code, October 2014) | [Less is more](https://rochefusion.com/devlog/242/less-is-more) |
 | [Galactic Arms Race](../../examples/galactic-arms-race/README.md) | New weapons are children of those that players fire. Only their flight and colours are bred, and damage comes from the ship (Developer) | [developer in the Steam forum, June 2014](https://steamcommunity.com/app/249610/discussions/0/522729358566938959/?ctp=2) |` (in place of the row that is there)
+| [RoboRosewater](../../examples/roborosewater/README.md) | Cards with rules texts written by neural networks. Of about 830 published ones a player found about 40% playable as written, and 24 seats' worth of packs were made from 308 of them (Developer) | [Wallace, 2017](https://www.gamedeveloper.com/design/urza-s-dream-engine-the-roborosewater-robodraft-creating-a-machine-learning-algorithm-to-illustrate-magic-cards) |
 
 ## Tutorials and further reading
 
