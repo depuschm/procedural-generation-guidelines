@@ -104,7 +104,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - Where does the puddle go?: a gardener's hill, refined with noise by five rules, and rain that shows what each one spoils (Outerra, `TERR-52`, `TERR-36`)
 - A finer ruler, a worse hill: twice as many measured heights, and the old noise on top (Outerra, `TERR-53`, `TERR-50`)
 - The hare in the tall grass: the same hiding place for a hawk at every distance (Outerra; a rule needs a second source)
-- The sprinkler that fools three meters: a watering plan is shuffled, and only a fourth meter notices (Keiki, `ML-38`, `ML-39`)
 - Which way does the lamp turn next?: a lighthouse lamp written as directions, as sine and cosine, or as turns (Keiki, `ML-36`)
 - How much room for the duckling?: falling drops grow until the last way between them closes (Keiki, `BUL-3`, `BUL-6`)
 - The aunt with one corridor: a house built room by room against open doors, and a cat that wants to go round (Monaco 2, `DUNG-7`)
