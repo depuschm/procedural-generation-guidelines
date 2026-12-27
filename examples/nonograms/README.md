@@ -179,12 +179,28 @@ Bigger pictures need more, but not many. We ran the recipe on 200 crops of five 
 "Simple thresholding of greylevel images usually does not yield puzzles that can be solved by hand", wrote Batenburg and Kosters ([2008](https://liacs.leidenuniv.nl/~kosterswa/bnaic08JoostWalter.pdf)). With these photos that is true from about 20 by 20 on. Three things came out besides:
 
 - **Raising the limit further is the worse repair.** The web page offers it as the quick way. For 83% of our photos of 30 by 30 that fail, another limit gives a puzzle. But it changes 66 cells on average, not 4 or 5 ([Leiden, web page](https://liacs.leidenuniv.nl/~kosterswa/nono/sjoerd/indexeng.html); this page's own model).
-- **Taking black cells away as well hardly helps.** With both directions allowed it was 4.1 cells instead of 4.5 (this page's own model, after [Batenburg et al., 2009](https://liacs.leidenuniv.nl/~kosterswa/constru.pdf)).
+- **Taking black cells away as well saves few cells, but much of the look.** With both directions allowed it was 4.1 cells instead of 4.5. But we also measured how far the grey of each changed cell is from the limit. On the crops of 15 by 15 this price falls from 25 to 13 grey steps, and to 9 if every cell in a row or column that is stuck may change, settled ones too (this page's own model, after [Batenburg et al., 2009](https://liacs.leidenuniv.nl/~kosterswa/constru.pdf)).
 - **Thin drawings are harder to repair than photos.** For the 978 little pictures of Unifont that lines can't solve, a complete search finds one or two cells that do the job in 39% of the cases. For the others the best that we found was between 3 and 25 cells. They have few black cells and no grey ([GNU Unifont 15.1.01](https://ftp.gnu.org/gnu/unifont/unifont-15.1.01/); this page's own count).
+
+The demo does it with a quilt. It tries each single change, runs the loop from Leiden beside your own repair, and compares ten ways. On its pictures the loop needs hardly more patches than the best possible repair, but pays more than three times the lowest price.
+
+<div class="demo" data-demo="a-quilt-with-only-one-answer" data-step="7" data-steps="6-10" markdown>
+
+[Interactive demo: A quilt with only one answer, steps 6 to 10](../../demos/a-quilt-with-only-one-answer.html#step=7&steps=6-10)
+
+</div>
 
 ## What one line at a time can't see
 
 Tatham's solver and the first one from Leiden look at one line at a time. So they refuse some pictures that have only one solution. Tatham shows one of 4 by 4 in a comment. Bella Image had found it in the middle of the 1990s. To solve it, you suppose that one corner is white and follow what this means for two rows, until they contradict each other ([pattern.c, 2026](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/puzzles.tar.gz)).
+
+The first steps of the same demo show both cases side by side: two quilts on which every line is stuck, one with a single answer and one with two.
+
+<div class="demo" data-demo="a-quilt-with-only-one-answer" data-step="5" data-steps="1-5" markdown>
+
+[Interactive demo: A quilt with only one answer, steps 1 to 5](../../demos/a-quilt-with-only-one-answer.html#step=5&steps=1-5)
+
+</div>
 
 How many such puzzles are there? None up to 3 by 3, 1.3% of those with one solution at 5 by 5, and 2.3% at 6 by 6 ([OEIS A242876](https://oeis.org/A242876) and [A391619](https://oeis.org/A391619)). On Wolter's site it was 16% of the drawn puzzles with one solution, and of the random ones at 30 by 30 more than 80% ([Wolter, survey, section 4](https://webpbn.com/survey/)). The group in Leiden wrote that "nearly all" puzzles in collections can be solved by lines ([Batenburg et al., 2009](https://liacs.leidenuniv.nl/~kosterswa/constru.pdf)). On webpbn.com, where anybody can post, it was four of five.
 
