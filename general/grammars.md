@@ -220,6 +220,7 @@ A shape grammar that covers a wall with ready-made pieces has to come out even. 
 | [Cloud Gardens and Planter](../examples/cloud-gardens/README.md) | Rules only propose the next branch; two physics tests against the scene decide, and a line of branches settles whose turn it is (Developer: source code of the package) | [Plant.cs](https://github.com/noio/games.noio.planter/blob/7de8ed4227a7189c10056971f86b9caacdcb7056/Runtime/Plant.cs) |
 | [KeyForge](../examples/keyforge/README.md) | Deck names from patterns with gaps, filled from 18 word lists that the cards of the deck open or close; some names had to be recalled after printing (Developer, 2018 and 2019) | [Andres, GDC 2019](https://www.youtube.com/watch?v=Gk3NITPmMvI), [Archon Names, 2018](https://miniaturegamingguide.com/archon-names/) |
 | [City Sample](../examples/city-sample/README.md#why-a-wall-must-not-be-too-short) | A shape grammar puts pieces of a kit along each wall: the pattern with the smallest gap wins, and marked pieces are stretched to close it, so each style has a shortest wall (Developer; our calculation) | [Osborne, 2022](https://www.youtube.com/watch?v=usJrcwN6T4I) |
+| [Subversion](../examples/subversion/README.md#how-it-works) | One tree for the whole world, with unfinished nodes. A store of rules says how each kind of node gets its children, from a park down to a stairwell, and only where detail is wanted (Developer, 2008) | [Delay, part 12, December 2008](https://forums.introversion.co.uk/viewtopic.php?t=41634) |
 
 ## Tutorials and further reading
 
