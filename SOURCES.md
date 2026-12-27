@@ -49,7 +49,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3929 sources.
+3930 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -781,7 +781,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Intercept Games, Houston, we have a planet (GDC 2023)](https://www.youtube.com/watch?v=kvytgzvqlgQ) | [examples/kerbal-space-program](examples/kerbal-space-program/README.md), [specific/textures](specific/textures/README.md) | 2026-12-23 |
 | 7 | [Isaacman and Sagan, Computer simulations of planetary accretion dynamics: Sensitivity to initial conditions (1976)](https://ntrs.nasa.gov/citations/19770006045) | [examples/stargen](examples/stargen/README.md) | 2026-12-23 |
 | 7 | [Isaksen and Nealen, Comparing Player Skill, Game Variants, and Learning Rates Using Survival Analysis (AIIDE workshop, 2015)](https://cdn.aaai.org/ojs/12846/12846-52-16362-1-2-20201228.pdf) | [examples/flappy-bird](examples/flappy-bird/README.md) | 2026-12-27 |
-| 7 | [Isaksen, Gopstein and Nealen, Exploring Game Space Using Survival Analysis (FDG 2015)](http://www.fdg2015.org/papers/fdg2015_paper_02.pdf) | [examples/flappy-bird](examples/flappy-bird/README.md), [general/search-based](general/search-based.md), [specific/game-design](specific/game-design/README.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-22 |
+| 7 | [Isaksen, Gopstein and Nealen, Exploring Game Space Using Survival Analysis (FDG 2015)](http://www.fdg2015.org/papers/fdg2015_paper_02.pdf) | [examples/flappy-bird](examples/flappy-bird/README.md), [examples/tiny-wings](examples/tiny-wings/README.md), [general/search-based](general/search-based.md), [specific/game-design](specific/game-design/README.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-22 |
 | 7 | [Isla, Building a Better Battle: The Halo 3 AI Objectives System (Bungie, GDC 2008, slides hosted by WPI)](https://web.cs.wpi.edu/~rich/courses/imgd4000-d09/lectures/halo3.pdf) | [examples/halo](examples/halo/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-22 |
 | 7 | [Jakobsson and Therrien, The Rain World Animation Process (GDC 2016, video)](https://www.youtube.com/watch?v=sVntwsrjNe4) | [examples/rain-world](examples/rain-world/README.md), [specific/animation](specific/animation/README.md) | 2026-12-02 |
 | 7 | [Jakobsson, devlog, 24 July 2014](https://candlesign.github.io/Rain-World-Devlog/Pages/034#660) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-25 |
@@ -2403,6 +2403,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Haas, CS 590M Simulation: Efficiency-Improvement Techniques (2020)](https://people.cs.umass.edu/~phaas/CS590M/slides/slecture11h.pdf) | [general/randomness](general/randomness.md) | 2026-12-23 |
 | 6 | [Hades Wiki, Chamber Reward](https://hades.fandom.com/wiki/Chamber_Reward) | [examples/hades](examples/hades/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
 | 6 | [Hades Wiki, Chambers and Encounters](https://hades.fandom.com/wiki/Chambers_and_Encounters) | [examples/hades](examples/hades/README.md), [specific/dungeons](specific/dungeons/README.md), [specific/quests](specific/quests/README.md) | 2026-12-02 |
+| 6 | [Hafizji and Wenderlich, How To Create A Game Like Tiny Wings with Cocos2D 2.X, part 1 (Kodeco, 2013)](https://www.kodeco.com/2723-how-to-create-a-game-like-tiny-wings-with-cocos2d-2-x-part-1) | [examples/tiny-wings](examples/tiny-wings/README.md) | 2026-12-27 |
 | 6 | [Hague, Halcyon Days: David Fox (1997)](https://dadgum.com/halcyon/BOOK/FOX.HTM) | [examples/rescue-on-fractalus](examples/rescue-on-fractalus/README.md) | 2026-12-24 |
 | 6 | [Hague, Halcyon Days: Free Fall Associates (1997)](https://dadgum.com/halcyon/BOOK/FREEFALL.HTM) | [examples/covert-action](examples/covert-action/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md), [specific/quests](specific/quests/README.md) | 2026-12-24 |
 | 6 | [Hall and Sum, The Road to Crossy Road (Casual Connect Amsterdam, video, March 2015)](https://www.youtube.com/watch?v=cPYNdi2JC-E) | [examples/crossy-road](examples/crossy-road/README.md), [general/randomness](general/randomness.md) | 2026-12-26 |
@@ -3985,7 +3986,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-9428 sources.
+9449 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -4588,6 +4589,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [City of Gangsters, update notes for version 1.1.0 (Steam, 2021)](https://steamcommunity.com/games/1386780/announcements/detail/4964645483235560195) | [examples/city-of-gangsters](examples/city-of-gangsters/README.md) | 2026-12-22 |
 | 5 | [City of Gangsters: Map Modding, part 1 (official guide, 2021, PDF)](https://storage.googleapis.com/cog-modding/cog-map-modding-part-1.pdf) | [examples/city-of-gangsters](examples/city-of-gangsters/README.md), [specific/cities](specific/cities/README.md) | 2026-12-22 |
 | 5 | [City of New York, BUILDING (building footprints, open data)](https://data.cityofnewyork.us/City-Government/BUILDING/5zhs-2jue/about_data) | [examples/marvels-spider-man](examples/marvels-spider-man/README.md) | 2026-12-27 |
+| 5 | [Clark, Andreas Illiger (Kill Screen, 11 January 2012)](https://www.killscreen.com/one-andreas-illiger/) | [examples/tiny-wings](examples/tiny-wings/README.md) | 2026-12-27 |
 | 5 | [ClassType.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/Types/ClassType.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 5 | [claude-one-button-game-creation, DESIGNER_LABELS.md](https://github.com/abagames/claude-one-button-game-creation/blob/d81f02a0928b35d9c979e9918aa9dc3c2770821b/archive/retired-play-log-evaluation/DESIGNER_LABELS.md) | [examples/crisp-game-lib](examples/crisp-game-lib/README.md) | 2026-12-26 |
 | 5 | [claude-one-button-game-creation, game-generation.md](https://github.com/abagames/claude-one-button-game-creation/blob/d81f02a0928b35d9c979e9918aa9dc3c2770821b/workflows/game-generation.md) | [examples/crisp-game-lib](examples/crisp-game-lib/README.md) | 2026-12-26 |
@@ -5433,6 +5435,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Hades Wiki, Temple of Styx](https://hades.fandom.com/wiki/Temple_of_Styx) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 5 | [Hades Wiki, Trial of the Gods](https://hades.fandom.com/wiki/Trial_of_the_Gods) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 5 | [Hades Wiki, Well of Charon](https://hades.fandom.com/wiki/Well_of_Charon) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 5 | [Hafizji and Wenderlich, How To Create A Game Like Tiny Wings, part 1, page 2 (Kodeco, 2013)](https://www.kodeco.com/2723-how-to-create-a-game-like-tiny-wings-with-cocos2d-2-x-part-1/page/2) | [examples/tiny-wings](examples/tiny-wings/README.md) | 2026-12-27 |
+| 5 | [Hafizji and Wenderlich, How To Create Dynamic Textures with CCRenderTexture in Cocos2D 2.X (Kodeco, 2013)](https://www.kodeco.com/2724-how-to-create-dynamic-textures-with-ccrendertexture-in-cocos2d-2-x) | [examples/tiny-wings](examples/tiny-wings/README.md) | 2026-12-27 |
 | 5 | [Hague, Halcyon Days: Danielle Berry (1997)](https://dadgum.com/halcyon/BOOK/BERRY.HTM) | [examples/seven-cities-of-gold](examples/seven-cities-of-gold/README.md) | 2026-12-24 |
 | 5 | [Hall and Sum, Crossy Road: A Whale of a Time (GDC 2015, slides)](https://media.gdcvault.com/gdc2015/presentations/Hall_Matthew_Crossy_Road_Whale.pdf) | [examples/crossy-road](examples/crossy-road/README.md) | 2026-12-26 |
 | 5 | [Hall, Disney Crossy Road Is The Evolution Of An Australian Mobile Giant (Press Start, 8 April 2016)](https://press-start.com.au/features/2016/04/08/disney-crossy-road-evolution-australian-mobile-giant/) | [examples/crossy-road](examples/crossy-road/README.md) | 2026-12-26 |
@@ -5552,6 +5556,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Icely Puzzles, I Designed Puzzles For The Largest Puzzle Game (2024, video)](https://www.youtube.com/watch?v=YCe-6BkKL9k) | [examples/islands-of-insight](examples/islands-of-insight/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-24 |
 | 5 | [IGN Japan, Acoustic space in NieR:Automata, CEDEC 2017 report (2017, in Japanese)](https://jp.ign.com/cedec-2017/16937/nierautomata2b) | [examples/nier-automata](examples/nier-automata/README.md) | 2026-12-23 |
 | 5 | [IGN, Chasm: Creating an Infinite Metroidvania (2013)](https://sea.ign.com/feature/61986/chasm-creating-an-infinite-metroidvania) | [examples/chasm](examples/chasm/README.md) | 2026-12-23 |
+| 5 | [Illiger, Tiny Wings, App Store page and version history (2011 to 2026)](https://apps.apple.com/us/app/tiny-wings/id417817520) | [examples/tiny-wings](examples/tiny-wings/README.md), [general/randomness](general/randomness.md), [general/taxonomy](general/taxonomy.md) | 2026-12-27 |
+| 5 | [Illiger, website with the browser version Tiny Wings Origin (2024)](https://www.andreasilliger.com/) | [examples/tiny-wings](examples/tiny-wings/README.md), [general/randomness](general/randomness.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-27 |
 | 5 | [Indie World interview: Teddy Lee](https://www.nintendo.com/us/whatsnew/indie-world-interview-rogue-legacy-2-game-designer-teddy-lee-talks-about-the-newly-available-heir/) | [examples/rogue-legacy](examples/rogue-legacy/README.md), [specific/characters](specific/characters/README.md) | 2026-12-01 |
 | 5 | [IndieSider #29: PAC-MAN 256 with 3 Sprockets (Gamebits, video, 2 September 2015)](https://www.youtube.com/watch?v=xSJTsxPVSYA) | [examples/crossy-road](examples/crossy-road/README.md) | 2026-12-26 |
 | 5 | [Indigo Gaming, Interview with the Father of the Elder Scrolls, Julian Jensen aka Julian LeFay (2017, video)](https://www.youtube.com/watch?v=IGLGi5RK8V8) | [examples/daggerfall](examples/daggerfall/README.md) | 2026-12-24 |
@@ -6085,6 +6091,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [McConnell, interview by Diduz (Lucasdelirium)](https://www.lucasdelirium.it/petermcinterview.php) | [examples/monkey-island-2](examples/monkey-island-2/README.md) | 2026-12-22 |
 | 5 | [McConnell, interview by Luc Gilbertz (iMuse Island, 2003; Mojo)](https://mixnmojo.com/features/interviews/Peter-McConnell-Interview) | [examples/monkey-island-2](examples/monkey-island-2/README.md) | 2026-12-22 |
 | 5 | [McConnell, interview by Matt Diener (Square Enix Music Online, 2011)](https://squareenixmusic.com/features/interviews/petermcconnell.shtml) | [examples/monkey-island-2](examples/monkey-island-2/README.md) | 2026-12-22 |
+| 5 | [McCoy, Wavespark III: tawa suno wasoweli (Lexaloffle BBS, 2024 and 2025)](https://www.lexaloffle.com/bbs/?pid=157143) | [examples/tiny-wings](examples/tiny-wings/README.md) | 2026-12-27 |
 | 5 | [McDonald, Interview with Valve's Mike Morasky, Game Audio Network Guild (2011)](https://www.audiogang.org/interview-with-valves-mike-morasky/) | [examples/portal-2](examples/portal-2/README.md) | 2026-12-23 |
 | 5 | [McFerran, How Peter Molyneux Hooked Japan With Populous (Time Extension, 2019)](https://www.timeextension.com/features/how-peter-molyneux-hooked-japan-with-populous) | [examples/populous](examples/populous/README.md) | 2026-12-24 |
 | 5 | [McFerran, The Making Of Super Hexagon (Time Extension, 2023)](https://www.timeextension.com/features/the-making-of-super-hexagon-the-game-terry-cavanagh-never-expected-anyone-else-to-get) | [examples/super-hexagon](examples/super-hexagon/README.md) | 2026-12-27 |
@@ -7484,6 +7491,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Thrive 30161e8, Settings.cs (source code)](https://github.com/Revolutionary-Games/Thrive/blob/30161e867840151b90abb8129fb33ac26b6298a8/src/engine/Settings.cs) | [examples/thrive](examples/thrive/README.md) | 2026-12-22 |
 | 5 | [Thrive 30161e8, WorldGenerationSettings.cs (source code)](https://github.com/Revolutionary-Games/Thrive/blob/30161e867840151b90abb8129fb33ac26b6298a8/src/general/WorldGenerationSettings.cs) | [examples/thrive](examples/thrive/README.md) | 2026-12-22 |
 | 5 | [Thurot, Five Generations: A Look at Oath (Space-Biff!, 2020)](https://spacebiff.com/2020/01/08/oath/) | [examples/oath](examples/oath/README.md) | 2026-12-24 |
+| 5 | [Tikhonov, Tiny Wings Remake, README (commit 7a66ec8, 2018)](https://raw.githubusercontent.com/haqu/tiny-wings/7a66ec876ad8b36086d2702c7f1156293fa1ce38/README.md) | [examples/tiny-wings](examples/tiny-wings/README.md) | 2026-12-27 |
+| 5 | [Tikhonov, Tiny Wings Remake, Terrain.mm (commit 7a66ec8, 2018)](https://raw.githubusercontent.com/haqu/tiny-wings/7a66ec876ad8b36086d2702c7f1156293fa1ce38/tiny-wings/Game/Objects/Terrain.mm) | [examples/tiny-wings](examples/tiny-wings/README.md), [specific/textures](specific/textures/README.md) | 2026-12-27 |
 | 5 | [tnoodle, ComputerDisplayZip.kt (v1.3.1)](https://github.com/thewca/tnoodle/blob/v1.3.1/server/src/main/kotlin/org/worldcubeassociation/tnoodle/server/zip/ComputerDisplayZip.kt) | [examples/tnoodle](examples/tnoodle/README.md) | 2026-12-22 |
 | 5 | [tnoodle, CoroutineScrambleCacher.kt (v1.3.1)](https://github.com/thewca/tnoodle/blob/v1.3.1/server/src/main/kotlin/org/worldcubeassociation/tnoodle/server/model/cache/CoroutineScrambleCacher.kt) | [examples/tnoodle](examples/tnoodle/README.md) | 2026-12-22 |
 | 5 | [tnoodle, EventData.kt (v1.3.1)](https://github.com/thewca/tnoodle/blob/v1.3.1/server/src/main/kotlin/org/worldcubeassociation/tnoodle/server/model/EventData.kt) | [examples/tnoodle](examples/tnoodle/README.md) | 2026-12-22 |
@@ -8235,6 +8244,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [App Store, 5 Tips for Crossy Road](https://apps.apple.com/ca/mac/story/id1505864249) | [examples/crossy-road](examples/crossy-road/README.md) | 2026-12-26 |
 | 4 | [App Store, 7 tips for surviving Super Hexagon](https://apps.apple.com/lu/mac/story/id1467792429) | [examples/super-hexagon](examples/super-hexagon/README.md) | 2026-12-27 |
 | 4 | [App Store, story on Crossy Road](https://apps.apple.com/ca/story/id1457977602) | [examples/crossy-road](examples/crossy-road/README.md) | 2026-12-26 |
+| 4 | [AppAgent, Andreas Illiger: "Tiny Wings success was scary." (2012)](https://appagent.com/blog/andreas-illiger-tiny-wings-success-was-scary/) | [examples/tiny-wings](examples/tiny-wings/README.md) | 2026-12-27 |
 | 4 | [Arcade Attack, The Story of Civilization & Age of Empires: Bruce Shelley Interview (video)](https://www.youtube.com/watch?v=OAOF7ZyULEw) | [examples/covert-action](examples/covert-action/README.md) | 2026-12-24 |
 | 4 | [Arcen Games, A Valley Without Wind #13: Beta Gameplay Footage Part One (YouTube, 2011)](https://www.youtube.com/watch?v=BkZhmXw8rIw) | [examples/a-valley-without-wind](examples/a-valley-without-wind/README.md) | 2026-12-27 |
 | 4 | [Archipelago, Options.py (commit 9694ed3)](https://github.com/ArchipelagoMW/Archipelago/blob/9694ed3596f1d1e1ff398356f23b10f6ad8d4fee/Options.py) | [examples/alttpr](examples/alttpr/README.md), [specific/game-design](specific/game-design/README.md) | 2026-12-26 |
@@ -8506,6 +8516,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Brown, Minecraft Dungeons lead talks next DLC and the future endgame roadmap (Windows Central, 4 July 2020)](https://www.windowscentral.com/minecraft-dungeons-team-talks-jungle-awakens-and-future-endgame) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
 | 4 | [Brown, The Dynamic Percussion System (Improtech Paris-Athina 2019, workshop summary)](https://ikparisathina.ircam.fr/pages/saturday-28-lectures-and-workshops.html) | [examples/rise-of-the-tomb-raider](examples/rise-of-the-tomb-raider/README.md) | 2026-12-22 |
 | 4 | [Brown, The Swindle PC review (PCGamesN, July 2015)](https://www.pcgamesn.com/the-swindle/the-swindle-pc-review) | [examples/the-swindle](examples/the-swindle/README.md) | 2026-12-23 |
+| 4 | [Brown, Tiny Wings HD Review (Pocket Gamer, 12 July 2012)](https://www.pocketgamer.com/tiny-wings-hd/review/) | [examples/tiny-wings](examples/tiny-wings/README.md) | 2026-12-27 |
 | 4 | [Brunskill, Unexplored 2 review (PC Gamer, 2022)](https://www.pcgamer.com/unexplored-2-review/) | [examples/unexplored-2](examples/unexplored-2/README.md) | 2026-12-23 |
 | 4 | [Brzozowski, New content in KeeperRL Alpha 29 (3 September 2019)](https://keeperrl.com/new-content-in-keeperrl-alpha-29/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 4 | [bstreiff, Toejam & Earl Seeded World Generator](https://bstreiff.github.io/tje-seeder/) | [examples/toejam-and-earl](examples/toejam-and-earl/README.md), [general/randomness](general/randomness.md) | 2026-12-24 |
@@ -8604,6 +8615,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Charity, exec.js (KekeCompetition, commit 091d297)](https://raw.githubusercontent.com/MasterMilkX/KekeCompetition/091d297c8d95ef1ff691e6d9fe836c17be096916/Keke_JS/js/exec.js) | [examples/baba-is-yall](examples/baba-is-yall/README.md) | 2026-12-23 |
 | 4 | [Charity, full_biy_LEVELS.json (KekeCompetition, commit 091d297)](https://raw.githubusercontent.com/MasterMilkX/KekeCompetition/091d297c8d95ef1ff691e6d9fe836c17be096916/Keke_JS/json_levels/full_biy_LEVELS.json) | [examples/baba-is-yall](examples/baba-is-yall/README.md) | 2026-12-23 |
 | 4 | [Charity, random_REPORT.json (KekeCompetition, commit 091d297)](https://raw.githubusercontent.com/MasterMilkX/KekeCompetition/091d297c8d95ef1ff691e6d9fe836c17be096916/Keke_JS/reports/random_REPORT.json) | [examples/baba-is-yall](examples/baba-is-yall/README.md) | 2026-12-23 |
+| 4 | [Chattam, App Store Classics: The sky's the limit with Tiny Wings (The Next Web, 28 February 2011)](https://thenextweb.com/news/app-store-classics-the-skys-the-limit-with-tiny-wings) | [examples/tiny-wings](examples/tiny-wings/README.md) | 2026-12-27 |
 | 4 | [Chatziioannou, Super Meat Boy Forever review: meaty (Wireframe, on Film Stories, 2021)](https://filmstories.co.uk/reviews/super-meat-boy-forever-review-meaty/) | [examples/super-meat-boy-forever](examples/super-meat-boy-forever/README.md) | 2026-12-23 |
 | 4 | [Chen, Deep Reinforcement Learning for Flappy Bird (Stanford course report, 2015)](https://cs229.stanford.edu/proj2015/362_report.pdf) | [examples/flappy-bird](examples/flappy-bird/README.md) | 2026-12-27 |
 | 4 | [Chen, Oon and Zhu, Ricochet Robots is Solved (ICGA Journal, 2011), abstract at OpenAlex](https://api.openalex.org/works/doi:10.3233/ICG-2011-34405) | [examples/ricochet-robots](examples/ricochet-robots/README.md) | 2026-12-26 |
@@ -9512,6 +9524,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Hades Wiki, Patches](https://hades.fandom.com/wiki/Patches) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 4 | [Hades Wiki, Saving your Progress](https://hades.fandom.com/wiki/Saving_your_Progress) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
 | 4 | [Hades Wiki, Thanatos](https://hades.fandom.com/wiki/Thanatos) | [examples/hades](examples/hades/README.md) | 2026-12-02 |
+| 4 | [Hafizji and Wenderlich, How To Create A Game Like Tiny Wings, part 1, page 3 (Kodeco, 2013)](https://www.kodeco.com/2723-how-to-create-a-game-like-tiny-wings-with-cocos2d-2-x-part-1/page/3) | [examples/tiny-wings](examples/tiny-wings/README.md) | 2026-12-27 |
+| 4 | [Hafizji and Wenderlich, How To Create Dynamic Textures, page 2 (Kodeco, 2013)](https://www.kodeco.com/2724-how-to-create-dynamic-textures-with-ccrendertexture-in-cocos2d-2-x/page/2) | [examples/tiny-wings](examples/tiny-wings/README.md) | 2026-12-27 |
 | 4 | [Halawi, Sarmasi, Saltzen and McCoy, Dominion: A New Frontier for AI Research (2024)](https://arxiv.org/abs/2405.06846) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
 | 4 | [Halfhill, Rescue on Fractalus! and Ballblazer (Compute! 64, September 1985)](https://www.atarimagazines.com/compute/issue64/review_rescue.php) | [examples/rescue-on-fractalus](examples/rescue-on-fractalus/README.md) | 2026-12-24 |
 | 4 | [Hamilton, The Best Game Music of 2011, Portal 2, Kotaku (2011)](https://kotaku.com/the-best-game-music-of-2011-portal-2-5868590) | [examples/portal-2](examples/portal-2/README.md) | 2026-12-23 |
@@ -9742,6 +9756,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Jones, crossword-wordlist: README](https://raw.githubusercontent.com/christophsjones/crossword-wordlist/master/README.md) | [examples/crosswords](examples/crosswords/README.md) | 2026-12-27 |
 | 4 | [Jones, Have you tried… taking a crash course in level design in Loop Hero? (GamesRadar+, 9 April 2021)](https://www.gamesradar.com/have-you-tried-taking-a-crash-course-in-level-design-in-loop-hero/) | [examples/loop-hero](examples/loop-hero/README.md) | 2026-12-23 |
 | 4 | [Jordan, NaturalMotion talks hard-hitting tackles in Backbreaker Football (Pocket Gamer, 2009)](https://www.pocketgamer.com/backbreaker-football-tackle-alley/naturalmotion-talks-hard-hitting-tackles-in-backbreaker-football/) | [examples/euphoria](examples/euphoria/README.md) | 2026-12-27 |
+| 4 | [Jordan, Tiny Wings Review (Pocket Gamer, 24 February 2011)](https://www.pocketgamer.com/tiny-wings/review/) | [examples/tiny-wings](examples/tiny-wings/README.md) | 2026-12-27 |
 | 4 | [Josack, More puzzles, now in card form! (Puzzmo Blog, 2024)](https://blog.puzzmo.com/posts/2024/09/02/more-puzzles-now-in-card-form/) | [examples/really-bad-chess](examples/really-bad-chess/README.md) | 2026-12-23 |
 | 4 | [Josh Ge, Cogmind Alpha Access LAUNCHED! (2015)](https://www.gridsagegames.com/blog/2015/05/cogmind-alpha-access-launched/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
 | 4 | [Josh Ge, Year 10 of the Cogmind (2023)](https://www.gridsagegames.com/blog/2023/12/year-10-of-the-cogmind/) | [examples/cogmind](examples/cogmind/README.md) | 2026-11-29 |
@@ -9757,6 +9772,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Katharine Castle, Dome Keeper review (Rock Paper Shotgun, 2022)](https://www.rockpapershotgun.com/dome-keeper-review) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
 | 4 | [Katkoff, How Angry Birds 2 Multiplied Revenues in a Year (Game Developer, 11 July 2017)](https://www.gamedeveloper.com/design/how-angry-birds-2-multiplied-revenues-in-a-year) | [examples/angry-birds-levels](examples/angry-birds-levels/README.md) | 2026-12-27 |
 | 4 | [Kato, SSX Is Climbing to the Summit (Game Informer, April 2011)](https://gameinformer.com/games/ssx/b/xbox360/archive/2011/04/13/ssx-is-climbing-to-the-summit) | [examples/ssx](examples/ssx/README.md) | 2026-12-27 |
+| 4 | [Kazmucha, Tiny Wings: Top 10 tips, hints, and cheats (iMore, updated 7 March 2018)](https://www.imore.com/tiny-wings-top-10-tips-tricks-and-cheats-help-you-fly-higher-and-nest-faster) | [examples/tiny-wings](examples/tiny-wings/README.md) | 2026-12-27 |
 | 4 | [kchapelier, procedural-generation (GitHub list)](https://github.com/kchapelier/procedural-generation) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 4 | [KDE, Bug 156022: KMahjongg generates non-solvable boards (at least when pressing shuffle)](https://bugs.kde.org/show_bug.cgi?id=156022) | [examples/mahjong-solitaire](examples/mahjong-solitaire/README.md) | 2026-12-26 |
 | 4 | [KDE, Bug 21436: Games without solution (2001)](https://bugs.kde.org/show_bug.cgi?id=21436) | [examples/mahjong-solitaire](examples/mahjong-solitaire/README.md) | 2026-12-26 |
@@ -10124,6 +10140,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Maza, Dynamic Generation & The World Stones in REMNANT (Steam, 25 July 2019)](https://steamcommunity.com/games/617290/announcements/detail/3267843285185862140) | [examples/remnant-ii](examples/remnant-ii/README.md) | 2026-12-23 |
 | 4 | [Mazecast, Interview with Tonda Ros (April 2025)](https://www.mazecast.com/2025/04/interview-with-tonda-ros.html) | [examples/blue-prince](examples/blue-prince/README.md) | 2026-12-23 |
 | 4 | [McCarthy, Frontier (Elite II) (GameBytes 18, 1994)](http://www.ibiblio.org/GameBytes/issue18/greviews/frontier/frontier.html) | [examples/elite](examples/elite/README.md), [examples/frontier-elite-2](examples/frontier-elite-2/README.md), [specific/space](specific/space/README.md) | 2026-12-24 |
+| 4 | [McCaskill, Touching the sky: Tiny Wings tips and hints (Pocket Gamer, 20 March 2011)](https://www.pocketgamer.com/tiny-wings/touching-the-sky-tiny-wings-tips-and-hints/) | [examples/tiny-wings](examples/tiny-wings/README.md) | 2026-12-27 |
 | 4 | [McConnell, Game Informer interview (2013)](https://gameinformer.com/b/features/archive/2013/02/12/music-spotlight-sly-cooper-thieves-in-time-composer-peter-mcconnell) | [examples/monkey-island-2](examples/monkey-island-2/README.md) | 2026-12-22 |
 | 4 | [McGinley, GDC 2009 - Day 2.2 - The Indie Game Love-In (Game Developer, 2009)](https://www.gamedeveloper.com/marketing/gdc-2009---day-2-2---the-indie-game-love-in) | [examples/love](examples/love/README.md) | 2026-12-27 |
 | 4 | [McGrath, Dirt 4 Coming to PS4 This June (PlayStation Blog, 2017)](https://blog.playstation.com/2017/01/26/dirt-4-coming-to-ps4-this-june-4-things-you-need-to-know/) | [examples/dirt-4](examples/dirt-4/README.md) | 2026-12-23 |
@@ -11521,6 +11538,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [threes-ai, commit a866f06, chance of 1 in 21 (2014)](https://github.com/nneonneo/threes-ai/commit/a866f06d55adb3b2450d321f0a028451661e3659) | [examples/threes](examples/threes/README.md) | 2026-12-23 |
 | 4 | [Thrive on Steam](https://store.steampowered.com/app/1779200/Thrive/) | [examples/thrive](examples/thrive/README.md) | 2026-12-22 |
 | 4 | [Tidings](https://wildermyth.com/wiki/Tidings) | [examples/wildermyth](examples/wildermyth/README.md), [general/simulation](general/simulation.md) | 2026-12-02 |
+| 4 | [Tikhonov, Tiny Wings Remake, Hero.mm (commit 7a66ec8, 2018)](https://raw.githubusercontent.com/haqu/tiny-wings/7a66ec876ad8b36086d2702c7f1156293fa1ce38/tiny-wings/Game/Objects/Hero.mm) | [examples/tiny-wings](examples/tiny-wings/README.md) | 2026-12-27 |
 | 4 | [Time Extension, Reiko Horimoto on Making Populous SNES's Bonus Levels (2026)](https://www.timeextension.com/news/2026/12/i-remember-thinking-he-had-gorgeous-eyes-reiko-horimoto-on-meeting-peter-molyneux-and-making-populous-sness-bonus-levels) | [examples/populous](examples/populous/README.md) | 2026-12-24 |
 | 4 | [Tina Amini, The Worst Thing Players Did in Borderlands Made It Better (Kotaku, 2012)](https://kotaku.com/the-worst-thing-players-did-in-borderlands-made-it-bett-5898475) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [tinyBuild and Dabrowski, Quick Development Update, Dev Blog 3 (Steam, 15 October 2025)](https://steamcommunity.com/games/2165810/announcements/detail/507340830949770885) | [examples/streets-of-rogue](examples/streets-of-rogue/README.md) | 2026-12-23 |
@@ -12121,6 +12139,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Boiling Steam, Sid Meier's Memoir (review)](https://boilingsteam.com/sid-meier-memoir/) | [examples/covert-action](examples/covert-action/README.md) | 2026-12-24 |
 | 3 | [Bokor, Review: City of Gangsters (Third Coast Review, 2021)](https://thirdcoastreview.com/games-tech/2021/08/06/review-city-of-gangsters) | [examples/city-of-gangsters](examples/city-of-gangsters/README.md) | 2026-12-22 |
 | 3 | [Bolding, Magic: The Gathering's creator has a new card game in which every deck is unique (PC Gamer, 2018)](https://www.pcgamer.com/magic-the-gatherings-creator-has-a-new-card-game-in-which-every-deck-is-unique/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
+| 3 | [Bowman, Angry Birds, Tiny Wings, and the Wide World of Mobile Development (Gameranx, 17 March 2013)](https://gameranx.com/features/id/13442/article/angry-birds-tiny-wings-and-the-wide-world-of-mobile-development/) | [examples/tiny-wings](examples/tiny-wings/README.md) | 2026-12-27 |
 | 3 | [Bowserinator, The Powder Box, README (2023 to 2024)](https://github.com/Bowserinator/TPTBox/blob/11135b8252e1509e8dac9b90a573d676fdb645b6/README.md) | [examples/sandspiel](examples/sandspiel/README.md), [examples/the-powder-toy](examples/the-powder-toy/README.md) | 2026-12-26 |
 | 3 | [Brewer, Cheng, Dumas and Laidacker, AI Postmortems (GDC Vault, 2013)](https://gdcvault.com/play/1018058) | [examples/warframe](examples/warframe/README.md) | 2026-12-23 |
 | 3 | [Brickless, The game is too hard (Steam forum, 18 February 2024)](https://steamcommunity.com/app/2321470/discussions/0/6292161380819027512/) | [examples/deep-rock-galactic-survivor](examples/deep-rock-galactic-survivor/README.md) | 2026-12-26 |
@@ -12389,6 +12408,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Gardiner, Five things I've learned at Failbetter (2016)](https://www.failbettergames.com/news/five-things-chris) | [examples/fallen-london](examples/fallen-london/README.md) | 2026-12-24 |
 | 3 | [Garouda, One of my all time favorite games! (Steam discussion, 2022)](https://steamcommunity.com/app/581660/discussions/0/3425564314015590795) | [examples/super-meat-boy-forever](examples/super-meat-boy-forever/README.md) | 2026-12-23 |
 | 3 | [Garratt, interview with Jeff Farris on Red Faction (CVG, 2001), copy on the Red Faction Wiki](https://www.redfactionwiki.com/wiki/Interview_with_Jeff_Farris_-_CVS) | [examples/rainbow-six-siege](examples/rainbow-six-siege/README.md) | 2026-12-27 |
+| 3 | [Gaston, Tiny Wings Review (VideoGamer, 2011)](https://www.videogamer.com/reviews/tiny-wings-review/) | [examples/tiny-wings](examples/tiny-wings/README.md) | 2026-12-27 |
 | 3 | [GAVEL, best_games/game_3.lud of run 2 (commit 1a849c3)](https://github.com/gdrtodd/gavel/blob/1a849c3ba00c3ecb1194c202451a617ef0556b60/exp_outputs/main_experiment_seed_2_05_18_24/best_games/game_3.lud) | [examples/gavel](examples/gavel/README.md) | 2026-12-23 |
 | 3 | [GAVEL, boolean_concepts_pca_2.pkl (commit 1a849c3)](https://github.com/gdrtodd/gavel/blob/1a849c3ba00c3ecb1194c202451a617ef0556b60/caches/boolean_concepts_pca_2.pkl) | [examples/gavel](examples/gavel/README.md) | 2026-12-23 |
 | 3 | [GAVEL, config.py (commit 1a849c3)](https://github.com/gdrtodd/gavel/blob/1a849c3ba00c3ecb1194c202451a617ef0556b60/config.py) | [examples/gavel](examples/gavel/README.md) | 2026-12-23 |
@@ -12494,6 +12514,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [HumaNature Studios, New ToeJam & Earl Games, 30th Anniversary, & More! (Steam, October 2021)](https://store.steampowered.com/news/app/516110/view/3008959154963927749) | [examples/toejam-and-earl](examples/toejam-and-earl/README.md) | 2026-12-24 |
 | 3 | [Identically-named suspects (Steam forum, Covert Action, 2017)](https://steamcommunity.com/app/327390/discussions/0/1499000547472422120/) | [examples/covert-action](examples/covert-action/README.md) | 2026-12-24 |
 | 3 | [IFDB, An Act of Murder](https://ifdb.org/viewgame?id=x43lndv5htzy38w0) | [examples/covert-action](examples/covert-action/README.md) | 2026-12-24 |
+| 3 | [Illiger, Tiny Wings+, App Store page and version history (Apple Arcade, 2021 to 2025)](https://apps.apple.com/us/app/tiny-wings/id1574882204) | [examples/tiny-wings](examples/tiny-wings/README.md) | 2026-12-27 |
 | 3 | [Impulse Gamer, Mother Machine Review (PC and Steam Deck) (2025)](https://www.impulsegamer.com/mother-machine-review-pc-and-steam-deck/) | [examples/mother-machine](examples/mother-machine/README.md) | 2026-12-23 |
 | 3 | [index.json](https://github.com/pernyblom/pernyblom.github.io/blob/4c7bda3cd3457bed7a781f2fe879ddf97651f4e9/abundant-music/songpresets/index.json) | [examples/abundant-music](examples/abundant-music/README.md) | 2026-12-23 |
 | 3 | [Infinigen Indoors, base_indoors.gin (version 1.14.0, June 2025)](https://github.com/princeton-vl/infinigen/blob/b11700ebac77695d8f53538705cfdc0cd890c54d/infinigen_examples/configs_indoor/base_indoors.gin) | [examples/infinigen](examples/infinigen/README.md) | 2026-12-23 |
@@ -12847,6 +12868,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Press release, Reigns update of March 2017 (Cosmocover for Devolver Digital)](https://www.cosmocover.com/newsroom/royal-adventure-reigns-gets-update-fit-for-a-king/) | [examples/reigns](examples/reigns/README.md) | 2026-12-24 |
 | 3 | [Press release, Reigns: Her Majesty, Transformation Update (Cosmocover for Devolver Digital, July 2018)](https://www.cosmocover.com/newsroom/reigns-her-majesty-expands-and-transforms-in-new-free-update/) | [examples/reigns](examples/reigns/README.md) | 2026-12-24 |
 | 3 | [Press release, Reigns: Three Kingdoms on Netflix (Cosmocover for Devolver Digital, November 2022)](https://www.cosmocover.com/newsroom/reigns-three-kingdoms-brings-epic-tale-of-romance-war-to-netflix/) | [examples/reigns](examples/reigns/README.md) | 2026-12-24 |
+| 3 | [Priestman, Tiny Wings update adds five new Tuna Islands levels and devious shortcut tunnels (Pocket Gamer, 15 August 2014)](https://www.pocketgamer.com/tiny-wings-hd/tiny-wings-update-adds-five-new-tuna-islands-levels-and-devious-shortcut-tunnels/) | [examples/tiny-wings](examples/tiny-wings/README.md) | 2026-12-27 |
 | 3 | [Procedural worlds? (Steam forum of Galactic Arms Race, June 2014)](https://steamcommunity.com/app/249610/discussions/0/522729358546416340/) | [examples/galactic-arms-race](examples/galactic-arms-race/README.md) | 2026-12-27 |
 | 3 | [ProceduralJigsaw, CustomShapeJigsawJs: README (commit 92b2650, 2024)](https://github.com/proceduraljigsaw/CustomShapeJigsawJs/blob/92b26502c6adca238c5d85d0590a18a84d0975cf/README.md) | [examples/palapeli](examples/palapeli/README.md) | 2026-12-26 |
 | 3 | [Procgen Benchmark, env_test.py (commit 37b521d)](https://github.com/openai/procgen/blob/37b521dbb530f0734fd82f72d921f5e0e715c0d1/procgen/env_test.py) | [examples/procgen-benchmark](examples/procgen-benchmark/README.md) | 2026-12-23 |

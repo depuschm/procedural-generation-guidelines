@@ -8,7 +8,7 @@ No text was found in which the makers say how a hill is worked out. What they do
 
 **Where the facts come from.** From interviews, blog posts by Ryan Cash of Snowman and by Nesbitt, a video by the composer of the second game, and press kits (Developer). Release notes and store texts are Official data. Distances and the order of things on the slope come from two guides by the journalist Serenity Caldwell, who played most of the first game and all of the second, and opinions come from reviews (Observed). Nothing comes from the games' files.
 
-Other pages show the neighbours, and the comparison is ours. [Canabalt](../canabalt/README.md) works out each gap from the runner's speed. [Race the Sun](../race-the-sun/README.md) joins patterns that people made. [Desert Golfing](../desert-golfing/README.md) draws one line of ground for everybody. [Dorfromantik](../dorfromantik/README.md) has an answer to the trouble with the goals.
+Other pages show the neighbours, and the comparison is ours. [Canabalt](../canabalt/README.md) works out each gap from the runner's speed. [Race the Sun](../race-the-sun/README.md) joins patterns that people made. [Desert Golfing](../desert-golfing/README.md) draws one line of ground for everybody. [Tiny Wings](../tiny-wings/README.md) has a line of hills that speeds up those who fall at the right moment. [Dorfromantik](../dorfromantik/README.md) has an answer to the trouble with the goals.
 
 ## At a glance
 
