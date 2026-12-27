@@ -431,6 +431,7 @@ The demo shows [`TAX-61`](#TAX-61) with a toy railway: fix only the number of pi
 | [Vib-Ribbon](../examples/vib-ribbon/README.md) | Levels made during play from the player's own CD, with a lead of eight seconds: neither wholly in advance nor only from the present moment (Developer, patents) | [Patent application, 2000](https://data.epo.org/publication-server/rest/v1.2/patents/EP1095681NWA2/document.pdf) |
 | [Crossfire](../examples/crossfire/README.md) | Game space made during play, constructive, in one pass and without a test of the finished map; steered by some lines of text in a door and by palettes drawn as maps (developer: code and documentation) | [Random Maps](https://github.com/partmedia/crossfire-server/blob/bfe896a799b1131862df192b60018030b82616a6/doc/Developers/random-maps.dox) |
 | [Slitherlink](../examples/slitherlink/README.md) (Loopy, Simon Tatham's collection) | Solution first, then clues removed. After the loop has been made as long as single flips can make it, a last random round hides that habit from the players (Developer: source code) | [loopgen.c](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/puzzles.tar.gz) |
+| [SET](../examples/set-card-game/README.md) | A deck that makes playable results nearly always by its own order, so that the dealer needs no test (Analysis) | [Khesin and Khovanova, 2025](https://arxiv.org/abs/2507.11235) |
 
 ## Tutorials and further reading
 

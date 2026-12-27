@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "set-card-game": "lucide/gallery-vertical-end",
     "slitherlink": "lucide/circle-dashed",
     "entombed": "lucide/rows-3",
     "minesweeper": "lucide/shield-alert",

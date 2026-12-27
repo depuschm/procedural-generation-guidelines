@@ -49,7 +49,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3697 sources.
+3705 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1825,6 +1825,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [cppreference, std::philox_engine](https://en.cppreference.com/cpp/numeric/random/philox_engine) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 6 | [Craddock, Procedural Dungeons of Doom: The Making of Rogue, chapter 3 (Episodic Content, 2016)](https://episodiccontentmag.com/2016/06/17/rogue_chapter3/) | [examples/rogue](examples/rogue/README.md) | 2026-11-29 |
 | 6 | [Crafter 1.8.3, crafter/env.py (commit e04542a)](https://github.com/danijar/crafter/blob/e04542a2159f1aad3d4c5ad52e8185717380ee3a/crafter/env.py) | [examples/crafter](examples/crafter/README.md), [general/randomness](general/randomness.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-23 |
+| 6 | [Crager et al., How many cards should you lay out in a game of EvenQuads? (arXiv, 2022, revised 2025)](https://arxiv.org/abs/2212.05353) | [examples/set-card-game](examples/set-card-game/README.md), [specific/game-design](specific/game-design/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-27 |
 | 6 | [Crane, Classic Game Postmortem: Pitfall! (GDC Vault, 2011)](https://www.gdcvault.com/play/1014632/Classic-Game-Postmortem) | [examples/pitfall](examples/pitfall/README.md) | 2026-12-24 |
 | 6 | [Crane, PRGE 2015 panel (Portland Retro Gaming Expo, video)](https://www.youtube.com/watch?v=nbinkHyWde8) | [examples/pitfall](examples/pitfall/README.md), [general/randomness](general/randomness.md) | 2026-12-24 |
 | 6 | [Creatures Wiki, Brain](https://creatures.wiki/Brain) | [examples/creatures](examples/creatures/README.md), [general/search-based](general/search-based.md) | 2026-12-04 |
@@ -2102,6 +2103,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Fassihi, Postmortem: Children of Morta (2020)](https://www.gamedeveloper.com/design/postmortem-children-of-morta) | [examples/children-of-morta](examples/children-of-morta/README.md) | 2026-12-24 |
 | 6 | [FastNoiseLite](https://github.com/Auburn/FastNoiseLite) | [general/noise](general/noise.md) | 2026-11-28 |
 | 6 | [FastNoiseLite, Documentation (wiki)](https://github.com/Auburn/FastNoiseLite/wiki/Documentation) | [general/noise](general/noise.md) | 2026-11-28 |
+| 6 | [Faulk, Clearing the table in the game SET (part 1, 2022)](https://mitchellmfaulk.wordpress.com/2022/09/09/clearing-the-table-in-the-game-set/) | [examples/set-card-game](examples/set-card-game/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-27 |
 | 6 | [ffalt, mah: src/app/model/builder/solvable.ts (commit f3b2131, 22 December 2026)](https://github.com/ffalt/mah/blob/f3b213158d299639e4bbf1bc6cbe79a3380de2bd/src/app/model/builder/solvable.ts) | [examples/mahjong-solitaire](examples/mahjong-solitaire/README.md) | 2026-12-26 |
 | 6 | [FIDE Freestyle Chess World Championship 2026, Regulations (PDF)](https://handbook.fide.com/files/handbook/FreeStyle2026Regulations.pdf) | [examples/chess960](examples/chess960/README.md) | 2026-12-23 |
 | 6 | [Finch, Effective Water Simulation from Physical Models (GPU Gems, chapter 1, 2004)](https://developer.nvidia.com/gpugems/gpugems/part-i-natural-effects/chapter-1-effective-water-simulation-physical-models) | [examples/zarch](examples/zarch/README.md), [general/noise](general/noise.md) | 2026-12-24 |
@@ -2501,6 +2503,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Khalifa, Green, Barros and Togelius, Intentional Computational Level Design (GECCO 2019)](https://arxiv.org/abs/1904.08972) | [examples/talakat](examples/talakat/README.md), [general/search-based](general/search-based.md) | 2026-12-23 |
 | 6 | [Khalifa, Green, Perez-Liebana and Togelius, General Video Game Rule Generation (2019)](https://arxiv.org/abs/1906.05160) | [examples/gvgai](examples/gvgai/README.md), [general/search-based](general/search-based.md), [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 6 | [Khanolkar and Marino, The Craft and Fantasy of VALORANT Weapon Skins (Riot Games, 2020)](https://playvalorant.com/en-us/news/dev/the-craft-and-fantasy-of-valorant-weapon-skins/) | [specific/items](specific/items/README.md) | 2026-12-22 |
+| 6 | [Khesin and Khovanova, SET! From Groups to Games (arXiv, 2025)](https://arxiv.org/abs/2507.11235) | [examples/set-card-game](examples/set-card-game/README.md), [general/taxonomy](general/taxonomy.md), [specific/game-design](specific/game-design/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-27 |
 | 6 | [Khronos Vulkan Tutorial, FABRIK: Forward And Backward Reaching IK](https://github.com/KhronosGroup/Vulkan-Tutorial/blob/main/en/Advanced_glTF/Procedural_Animation_IK/03_fabrik.adoc) | [specific/animation](specific/animation/README.md) | 2026-12-14 |
 | 6 | [Khronos Vulkan Tutorial, Foot Placement on Uneven Terrain](https://github.com/KhronosGroup/Vulkan-Tutorial/blob/main/en/Advanced_glTF/Procedural_Animation_IK/04_foot_placement.adoc) | [specific/animation](specific/animation/README.md) | 2026-12-14 |
 | 6 | [Khronos Vulkan Tutorial, Physics-Driven Procedural Lean](https://raw.githubusercontent.com/KhronosGroup/Vulkan-Tutorial/main/en/Advanced_glTF/Procedural_Animation_IK/06_physics_driven_lean.adoc) | [specific/animation](specific/animation/README.md) | 2026-12-21 |
@@ -2889,9 +2892,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Noita Wiki, Parallel Worlds](https://noita.wiki.gg/wiki/Parallel_Worlds) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
 | 6 | [Noita Wiki, Wand Generation](https://noita.wiki.gg/wiki/Wand_Generation) | [examples/noita](examples/noita/README.md), [specific/items](specific/items/README.md) | 2026-11-28 |
 | 6 | [Norenzayan, Atran, Faulkner and Schaller, Memory and Mystery: The Cultural Selection of Minimally Counterintuitive Narratives (Cognitive Science, 2006, author's copy)](https://www2.psych.ubc.ca/~schaller/Norenzayan2006CogSci.pdf) | [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-22 |
+| 6 | [Norvig, The Odds of Finding a SET in The Card Game SET](https://www.norvig.com/SET.html) | [examples/set-card-game](examples/set-card-game/README.md), [general/randomness](general/randomness.md), [specific/game-design](specific/game-design/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-27 |
 | 6 | [Noteboom, Nair and Cooper, Procedural Level Generation via Program Inversion (AIIDE workshops, 2025)](https://ceur-ws.org/Vol-4090/short4.pdf) | [examples/puzzlescript](examples/puzzlescript/README.md) | 2026-12-23 |
 | 6 | [NumPy, NEP 19, Random number generator policy](https://numpy.org/neps/nep-0019-rng-policy.html) | [general/randomness](general/randomness.md) | 2026-11-28 |
 | 6 | [Nutt, The Technology of F.E.A.R. 2: An Interview on Engine and AI Development (Game Developer, 2008)](https://www.gamedeveloper.com/design/the-technology-of-f-e-a-r-2-an-interview-on-engine-and-ai-development) | [examples/fear](examples/fear/README.md) | 2026-12-05 |
+| 6 | [Nyamsuren and Taatgen, Set as an Instance of a Real-world Visual-cognitive Task (manuscript, 2012)](https://www.ai.rug.nl/~niels/publications/11-1183R2.pdf) | [examples/set-card-game](examples/set-card-game/README.md) | 2026-12-27 |
+| 6 | [Nyamsuren and Taatgen, The Effect of Visual Representation Style in Problem-Solving (PLOS ONE, 2013)](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0080550) | [examples/set-card-game](examples/set-card-game/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-27 |
 | 6 | [O'Brien, Behind Infinite Craft, interview with Neal Agarwal (Eurogamer, 2024)](https://www.eurogamer.net/behind-infinite-craft-one-of-the-internets-favourite-time-killers-its-creator-wrangles-with-ai-alchemy) | [examples/infinite-craft](examples/infinite-craft/README.md), [general/machine-learning](general/machine-learning.md) | 2026-12-22 |
 | 6 | [O'Dwyer and Nicole He, Designing The Crush House, Dear Dwyery 7 (Noclip, YouTube, 2024)](https://www.youtube.com/watch?v=HvMKEZL02so) | [examples/the-crush-house](examples/the-crush-house/README.md), [specific/characters](specific/characters/README.md), [specific/game-design](specific/game-design/README.md), [specific/quests](specific/quests/README.md) | 2026-12-26 |
 | 6 | [O'Neil, A Real-Time Procedural Universe, Part Four: Dynamic Ground Textures and Objects (Game Developer)](https://www.gamedeveloper.com/business/a-real-time-procedural-universe-part-four-dynamic-ground-textures-and-objects) | [specific/space](specific/space/README.md) | 2026-12-05 |
@@ -3245,6 +3251,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Semykin, Беседа с авторами Loop Hero (DTF, 3 March 2021, Russian)](https://dtf.ru/gamedev/660318-igrok-dolzhen-iskat-uyazvimosti-i-brat-ih-na-vooruzhenie-beseda-s-avtorami-loop-hero) | [examples/loop-hero](examples/loop-hero/README.md), [specific/game-design](specific/game-design/README.md) | 2026-12-23 |
 | 6 | [Sephton, Interview: Kenta Cho, indie game developer (2024)](https://blog.gingerbeardman.com/2024/02/10/interview-kenta-cho-indie-game-developer/) | [examples/crisp-game-lib](examples/crisp-game-lib/README.md), [examples/gunroar](examples/gunroar/README.md), [examples/rrootage](examples/rrootage/README.md), [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-12-22 |
 | 6 | [Seth Rosen, On Saving: More Information from Pacific Drive (March 2024, repost of a Steam post)](https://www.eprison.de/spiele/pacific-drive/steam-news/5688680204372426932/7265/58591.html) | [examples/pacific-drive](examples/pacific-drive/README.md) | 2026-12-23 |
+| 6 | [Settergren, Complete Enumeration of the Game SET for up to 12 Cards (draft, 2020)](https://github.com/RubeRad/SET/blob/c644b2b0fe62f4daaf798fe6929a797be4f62182/enumerate_deals.tex) | [examples/set-card-game](examples/set-card-game/README.md) | 2026-12-27 |
 | 6 | [Shadows of Doubt Wiki, Cases](https://shadows-of-doubt.fandom.com/wiki/Cases) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md), [specific/quests](specific/quests/README.md) | 2026-12-01 |
 | 6 | [Shadows of Doubt Wiki, City](https://shadows-of-doubt.fandom.com/wiki/City) | [examples/shadows-of-doubt](examples/shadows-of-doubt/README.md) | 2026-12-02 |
 | 6 | [Shaker, CRUST-Physics-Engine README (commit 7d8ca68, 2017)](https://github.com/ZGTR/CRUST-Physics-Engine/blob/7d8ca68451afcc20a7c0983ac57e2417a0111315/README.md) | [examples/ropossum](examples/ropossum/README.md) | 2026-12-23 |
@@ -3654,6 +3661,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Walton, Rahat and Stovold, Evaluating Mixed-Initiative Procedural Level Design Tools using a Triple-Blind Mixed-Method User Study (2021)](https://arxiv.org/abs/2005.07478) | [general/taxonomy](general/taxonomy.md) | 2026-12-22 |
 | 6 | [Wang, Liu and Yannakakis, Keiki: Towards Realistic Danmaku Generation via Sequential GANs (IEEE CoG 2021)](https://arxiv.org/abs/2107.02991) | [examples/talakat](examples/talakat/README.md), [examples/touhou](examples/touhou/README.md), [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-12-22 |
 | 6 | [Warmonger, VCMI forum, post 290 (5 June 2017)](https://forum.vcmi.eu/t/random-map-generator/542/290) | [examples/vcmi](examples/vcmi/README.md) | 2026-12-23 |
+| 6 | [Warne, SET Probabilities Revisited (2011)](https://henrikwarne.com/2011/09/30/set-probabilities-revisited/) | [examples/set-card-game](examples/set-card-game/README.md) | 2026-12-27 |
 | 6 | [Warp Zoned, In the Year 20XX: An Interview With Chris King of Batterystaple Games (2015)](https://www.warpzoned.com/2015/03/in-the-year-20xx-an-interview-with-chris-king-of-batterystaple-games/) | [examples/30xx](examples/30xx/README.md) | 2026-12-22 |
 | 6 | [Watabou, Medieval Fantasy City Generator](https://watabou.github.io/city-generator/) | [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [Watabou, One Page Dungeon Generator](https://watabou.github.io/one-page-dungeon/) | [general/showcase](general/showcase.md) | 2026-11-28 |
@@ -3753,7 +3761,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-8800 sources.
+8821 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -4266,6 +4274,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Charity, KekeCompetition, JS version, README (commit 091d297)](https://raw.githubusercontent.com/MasterMilkX/KekeCompetition/091d297c8d95ef1ff691e6d9fe836c17be096916/Keke_JS/README.md) | [examples/baba-is-yall](examples/baba-is-yall/README.md) | 2026-12-23 |
 | 5 | [Charity, map.js (KekeCompetition, commit 091d297)](https://raw.githubusercontent.com/MasterMilkX/KekeCompetition/091d297c8d95ef1ff691e6d9fe836c17be096916/Keke_JS/js/map.js) | [examples/baba-is-yall](examples/baba-is-yall/README.md) | 2026-12-23 |
 | 5 | [Charlie Hall, Elite: Dangerous explores the limitless depths of space (Polygon, 2014)](https://www.polygon.com/2014/12/4/7333709/elite-dangerous-milky-way-stellar-forge-human-cruelty/) | [examples/elite-dangerous](examples/elite-dangerous/README.md) | 2026-12-05 |
+| 5 | [Chen, daily_set: game_board.rs (commit of October 2026)](https://github.com/kfc35/daily_set/blob/1a5e1d1c9dd2f927f1ee402e9aeab2b4f65b43bf/src/state/game_board.rs) | [examples/set-card-game](examples/set-card-game/README.md), [general/randomness](general/randomness.md) | 2026-12-27 |
 | 5 | [Chessprogramming wiki, Engine Testing](https://chessprogramming.org/Engine_Testing) | [specific/game-design](specific/game-design/README.md) | 2026-12-22 |
 | 5 | [Chessprogramming wiki, Point Value](https://chessprogramming.org/Point_Value) | [examples/really-bad-chess](examples/really-bad-chess/README.md) | 2026-12-23 |
 | 5 | [Children of Morta, Bergsons' House (Steam, 24 June 2020)](https://steamcommunity.com/games/330020/announcements/detail/2474113571222190616) | [examples/children-of-morta](examples/children-of-morta/README.md), [specific/quests](specific/quests/README.md) | 2026-12-24 |
@@ -4799,6 +4808,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [FastNoise2](https://github.com/Auburn/FastNoise2) | [general/density-functions](general/density-functions.md), [general/noise](general/noise.md) | 2026-11-28 |
 | 5 | [fastscapelib-fortran, StreamPowerLaw.f90 (GitHub)](https://github.com/fastscape-lem/fastscapelib-fortran/blob/master/src/StreamPowerLaw.f90) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
 | 5 | [Fatès, A guided tour of asynchronous cellular automata (arXiv 2014)](https://arxiv.org/abs/1406.0792) | [examples/sandspiel](examples/sandspiel/README.md), [general/cellular-automata](general/cellular-automata.md) | 2026-12-23 |
+| 5 | [Faulk, Clearing the table in the game SET (part 2, 2022)](https://mitchellmfaulk.wordpress.com/2022/09/14/clearing-the-table-in-the-game-set-part-2/) | [examples/set-card-game](examples/set-card-game/README.md) | 2026-12-27 |
+| 5 | [Faulk, Clearing the table in the game SET (part 3, 2022)](https://mitchellmfaulk.wordpress.com/2022/09/15/clearing-the-table-in-the-game-set-part-3/) | [examples/set-card-game](examples/set-card-game/README.md) | 2026-12-27 |
+| 5 | [Faulk, Revisiting "SET Probabilities Revisited" (2022)](https://mitchellmfaulk.wordpress.com/2022/09/12/revisiting-set-probabilities-revisited/) | [examples/set-card-game](examples/set-card-game/README.md) | 2026-12-27 |
 | 5 | [Façade (video game) (Wikipedia)](https://en.wikipedia.org/wiki/Fa%C3%A7ade_%28video_game%29) | [examples/facade](examples/facade/README.md) | 2026-12-15 |
 | 5 | [Fear Your Shadow in Killer Instinct (Xbox Wire, 2015)](https://news.xbox.com/en-us/2015/05/29/games-killer-instinct-season-2-shadows/) | [examples/killer-instinct](examples/killer-instinct/README.md), [specific/derived-content](specific/derived-content/README.md) | 2026-12-23 |
 | 5 | [Fehr and Courant, fast-wfc](https://github.com/math-fehr/fast-wfc) | [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md), [examples/wavefunctioncollapse](examples/wavefunctioncollapse/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
@@ -5400,6 +5412,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Klei, Invisible, Inc.: Update 6 (Steam, 10 November 2014)](https://steamcommunity.com/games/243970/announcements/detail/211994856403088805) | [examples/invisible-inc](examples/invisible-inc/README.md) | 2026-12-23 |
 | 5 | [Klei, Invisible, Inc.: Update 7 (Steam, 25 November 2014)](https://steamcommunity.com/games/243970/announcements/detail/213122561901904393) | [examples/invisible-inc](examples/invisible-inc/README.md) | 2026-12-23 |
 | 5 | [Knight Foundation, Game-O-Matic: interim review of the Knight News Challenge grant](https://s3.amazonaws.com/kf-site-legacy-media/feature_assets/www/KNCsitedemo/pdfs/2010/GameOMatic-2010%20FINAL.pdf) | [examples/game-o-matic](examples/game-o-matic/README.md) | 2026-12-06 |
+| 5 | [Knuth, SETSET-ALL (program, March 2001)](https://www-cs-faculty.stanford.edu/~knuth/programs/setset-all.w) | [examples/set-card-game](examples/set-card-game/README.md) | 2026-12-27 |
 | 5 | [Kobayashi, pzprv3 (README, copy kept by robx)](https://github.com/robx/pzprv3/blob/22bf060bc014672e6ba28e19595f5ab7aadec869/README.md) | [examples/islands-of-insight](examples/islands-of-insight/README.md) | 2026-12-24 |
 | 5 | [Kohler, xmahjongg 3.7, source code (2005)](https://lcdf.org/xmahjongg/xmahjongg-3.7.tar.gz) | [examples/mahjong-solitaire](examples/mahjong-solitaire/README.md) | 2026-12-26 |
 | 5 | [Koncewicz, The 1-Pixel Collision Box (2010)](https://www.gamedeveloper.com/design/the-1-pixel-collision-box) | [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-12-23 |
@@ -5442,6 +5455,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Lane, Terry Cavanagh And Chipzel On Inspirations, Characters, And The Crystal Maze (Nintendo Life, 2021)](https://www.nintendolife.com/news/2021/01/feature_dicey_dungeons_terry_cavanagh_and_chipzel_on_inspirations_characters_and_the_crystal_maze) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
 | 5 | [Lane, The Elder Scrolls' weird relationship with expansions (PC Gamer, 2025)](https://www.pcgamer.com/games/the-elder-scrolls/the-elder-scrolls-weird-relationship-with-expansions-began-a-full-decade-before-the-horse-armour-dlc-in-the-form-of-a-16-quest-addon-to-daggerfall-exclusive-to-one-us-retailer/) | [examples/daggerfall](examples/daggerfall/README.md) | 2026-12-24 |
 | 5 | [Langkemper, Lexica: Dutch letters based on word distributions (commit a208ca2, 2021)](https://github.com/lexica/lexica/commit/a208ca2f58097b43cf3c593f9b3f8abc3fdb06a7) | [examples/boggle](examples/boggle/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-26 |
+| 5 | [Lantz, Why I Love SET (Donkeyspace, 2025)](https://franklantz.substack.com/p/why-i-love-set) | [examples/set-card-game](examples/set-card-game/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-27 |
 | 5 | [Latitude, How to avoid/fix repetition in my story? (AI Dungeon help)](https://help.voyage.io/faq/how-to-avoidfix-repetition-in-my-story) | [examples/ai-dungeon](examples/ai-dungeon/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-22 |
 | 5 | [Latitude, How we evaluate new AI models for AI Dungeon (2024)](https://latitude.io/news/how-we-evaluate-new-ai-models-for-ai-dungeon) | [examples/ai-dungeon](examples/ai-dungeon/README.md) | 2026-12-22 |
 | 5 | [Latitude, OpenAI and Filters (AI Dungeon help)](https://help.voyage.io/faq/openai-and-filters) | [examples/ai-dungeon](examples/ai-dungeon/README.md), [general/machine-learning](general/machine-learning.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-04 |
@@ -6210,6 +6224,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Play Minesweeper, Minesweeper by the Numbers (2026)](https://play-minesweeper.games/stats/) | [examples/minesweeper](examples/minesweeper/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-26 |
 | 5 | [Playdead, INSIDE Presentations](https://blog.playdead.com/articles/inside_presentations/inside_publications.html) | [examples/inside](examples/inside/README.md) | 2026-12-08 |
 | 5 | [Players on a major bug in the card drawing mechanism of Fallen London (Failbetter forum, 2019)](https://community.failbettergames.com/t/major-bug-in-the-card-drawing-mechanism/18985) | [examples/fallen-london](examples/fallen-london/README.md), [general/randomness](general/randomness.md), [general/taxonomy](general/taxonomy.md) | 2026-12-24 |
+| 5 | [PlayMonster, SET: Marsha Falco (inventor stories, 2020)](https://playmonster.com/set-marsha-falco/) | [examples/set-card-game](examples/set-card-game/README.md) | 2026-12-27 |
 | 5 | [PlayStation Access, Dirt 4 Has Infinite Rally Stages: How Does It Work? (2017, video)](https://www.youtube.com/watch?v=19X9WDpgBB8) | [examples/dirt-4](examples/dirt-4/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
 | 5 | [PlayStation Blog, First look at Spelunky 2 gameplay, plus new Derek Yu interview (2018)](https://blog.playstation.com/archive/2018/08/29/first-look-at-spelunky-2-gameplay-plus-new-derek-yu-interview) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 5 | [PlayStation Blog, Unravel the gameplay loop of Pacific Drive (30 November 2023)](https://blog.playstation.com/2023/11/30/unravel-the-gameplay-loop-of-pacific-drive-launching-on-ps5-feb-22/) | [examples/pacific-drive](examples/pacific-drive/README.md), [specific/quests](specific/quests/README.md) | 2026-12-23 |
@@ -6809,6 +6824,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Stern, AI Beyond Computer Games (AAAI Spring Symposium, 1999)](https://www.qrg.northwestern.edu/Resources/aigames.org/1999/stern.html) | [examples/petz](examples/petz/README.md) | 2026-12-22 |
 | 5 | [Stern, Frank and Resner, Virtual Petz: A Hybrid Approach (Autonomous Agents, 1998)](https://alumni.media.mit.edu/~benres/verbiage/Virtual%20Petz%20A%20Hybrid%20Approach%20to%20Creating%20Autonomous,%20Lifelike%20Dogz%20and%20Catz.htm) | [examples/petz](examples/petz/README.md) | 2026-12-22 |
 | 5 | [Steve Hogarty, Every star in the night sky exists in Elite: Dangerous (PCGamesN, 2014)](https://www.pcgamesn.com/elite-dangerous/every-single-star-in-our-night-sky-is-in-elite-dangerous-david-braben-on-re-creating-a-galaxy-all-over-again) | [examples/elite-dangerous](examples/elite-dangerous/README.md), [specific/space](specific/space/README.md) | 2026-12-05 |
+| 5 | [Stevens, Wilson and Kelley, The Maximum Number of Sets for 12 Cards is 14 (IEEE CoG 2025, arXiv version of 2026)](https://arxiv.org/abs/2501.12565) | [examples/set-card-game](examples/set-card-game/README.md) | 2026-12-27 |
 | 5 | [Stevenson, Everspace 2: Interview with Rockfish Games CEO Michael Schade (PowerUp!, 2020)](https://powerup-gaming.com/everspace-2-interview-with-rockfish-games-ceo-michael-schade/) | [examples/everspace](examples/everspace/README.md) | 2026-12-23 |
 | 5 | [Stilphen, DP Interviews: Paul Allen Newell (Digital Press, 2008)](https://www.digitpress.com/library/interviews/interview_paul_allen_newell.html) | [examples/entombed](examples/entombed/README.md) | 2026-12-27 |
 | 5 | [Stockfish 15.1 release post (2022)](https://stockfishchess.org/blog/2022/stockfish-15-1/) | [examples/chess960](examples/chess960/README.md) | 2026-12-22 |
@@ -6888,6 +6904,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [System Era, Custom Games Update (Steam, 13 July 2023)](https://steamcommunity.com/games/361420/announcements/detail/3685682069234949597) | [examples/astroneer](examples/astroneer/README.md) | 2026-12-23 |
 | 5 | [System Era, SES Vlog 007: Terrain 2.0 - Volcanoes, Water & More (YouTube, July 2017)](https://www.youtube.com/watch?v=JtvuK7UK730) | [examples/astroneer](examples/astroneer/README.md) | 2026-12-23 |
 | 5 | [Søren Lundgaard, interviewed by Screen Rant, Deep Rock Galactic Interview (22 May 2024)](https://screenrant.com/deep-rock-galactic-interview/) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
+| 5 | [Taatgen, van Oploo, Braaksma and Niemantsverdriet, How to Construct a Believable Opponent using Cognitive Modeling in the Game of Set (2003)](https://www.ai.rug.nl/~niels/publications/SetICCM.pdf) | [examples/set-card-game](examples/set-card-game/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-27 |
 | 5 | [Tag Reference](https://wildermyth.com/wiki/Tag_Reference) | [examples/wildermyth](examples/wildermyth/README.md), [general/grammars](general/grammars.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-02 |
 | 5 | [Taisei Project, bad_pick.c (source code, commit 820dee1)](https://github.com/taisei-project/taisei/blob/820dee1025fa8324af21b088b58e74bc760b0822/src/stages/stage2/spells/bad_pick.c) | [examples/taisei-project](examples/taisei-project/README.md) | 2026-12-23 |
 | 5 | [Taisei Project, boss.h (source code, commit 820dee1)](https://github.com/taisei-project/taisei/blob/820dee1025fa8324af21b088b58e74bc760b0822/src/boss.h) | [examples/taisei-project](examples/taisei-project/README.md) | 2026-12-23 |
@@ -7303,6 +7320,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Warframe Wiki, Devstream 114, overview (2018)](https://wiki.warframe.com/w/Devstream_114) | [examples/warframe](examples/warframe/README.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-23 |
 | 5 | [Warmonger, VCMI forum, post 105 (23 May 2014)](https://forum.vcmi.eu/t/random-map-generator/542/105) | [examples/vcmi](examples/vcmi/README.md) | 2026-12-23 |
 | 5 | [Warmonger, VCMI forum, post 118 (25 May 2014)](https://forum.vcmi.eu/t/random-map-generator/542/118) | [examples/vcmi](examples/vcmi/README.md) | 2026-12-23 |
+| 5 | [Warne, 10 million SET games simulated using "Random among available Sets" (2011)](https://henrikwarne.com/2011/09/30/10-million-set-games-random-sets/) | [examples/set-card-game](examples/set-card-game/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-27 |
 | 5 | [Watabou, Medieval Fantasy City Generator (itch.io)](https://watabou.itch.io/medieval-fantasy-city-generator) | [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 5 | [Watabou, Procgen Arcana: Cave/Glade](https://watabou.github.io/cave.html) | [examples/procgen-arcana](examples/procgen-arcana/README.md), [specific/caves](specific/caves/README.md) | 2026-12-23 |
 | 5 | [Watabou, Procgen Arcana: City](https://watabou.github.io/city.html) | [examples/procgen-arcana](examples/procgen-arcana/README.md) | 2026-12-23 |
@@ -7593,6 +7611,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [zesterer, This Week In Veloren 31: Generating Towns (2019)](https://veloren.net/blog/devblog-31/) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
 | 5 | [zfedoran, pixel-sprite-generator (GitHub)](https://github.com/zfedoran/pixel-sprite-generator) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
 | 5 | [zfedoran, pixel-sprite-generator.js (source)](https://github.com/zfedoran/pixel-sprite-generator/blob/master/pixel-sprite-generator.js) | [specific/textures](specific/textures/README.md) | 2026-11-29 |
+| 5 | [Zhang and Du, Set with Friends: game.ts (commit of February 2025)](https://github.com/ekzhang/setwithfriends/blob/dcd104cca74b06e8ebc396876e8c7e0e97c5d805/functions/src/game.ts) | [examples/set-card-game](examples/set-card-game/README.md) | 2026-12-27 |
+| 5 | [Zhang and Du, Set with Friends: util.js (commit of February 2025)](https://github.com/ekzhang/setwithfriends/blob/dcd104cca74b06e8ebc396876e8c7e0e97c5d805/src/util.js) | [examples/set-card-game](examples/set-card-game/README.md) | 2026-12-27 |
 | 5 | [ZzFX (GitHub)](https://github.com/KilledByAPixel/ZzFX) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 5 | [ZzFX, ZzFX.js source](https://github.com/KilledByAPixel/ZzFX/blob/master/ZzFX.js) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 4 | ["You Cannot Leave the First Valley" (Steam forum with a developer's answer, 2022)](https://steamcommunity.com/app/1095040/discussions/0/3426689579763738164/) | [examples/unexplored-2](examples/unexplored-2/README.md) | 2026-12-23 |
@@ -7719,6 +7739,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Amplitude Studios, What's Next for Humankind? (February 2022)](https://community.amplitude-studios.com/amplitude-studios/humankind/blogs/802-what-s-next-for-humankind) | [examples/humankind](examples/humankind/README.md) | 2026-12-23 |
 | 4 | [amulware, Roche Fusion Dev Log](https://rochefusion.com/devlog) | [examples/roche-fusion](examples/roche-fusion/README.md) | 2026-12-26 |
 | 4 | [amulware, Roche Fusion press page](https://rochefusion.com/press) | [examples/roche-fusion](examples/roche-fusion/README.md) | 2026-12-26 |
+| 4 | [An, How to Get Good at SET (HMMT Education, slides, 2023)](https://www.mit.edu/~anser/files/set.pdf) | [examples/set-card-game](examples/set-card-game/README.md) | 2026-12-27 |
 | 4 | [Anarchy Online (Wikipedia)](https://en.wikipedia.org/wiki/Anarchy_Online) | [examples/anarchy-online](examples/anarchy-online/README.md) | 2026-12-08 |
 | 4 | [Andelkovic, How King uses AI to test Candy Crush Saga (InfoQ, 2019)](https://www.infoq.com/articles/candy-crush-QA-AI-saga/) | [examples/candy-crush-saga](examples/candy-crush-saga/README.md) | 2026-12-22 |
 | 4 | [Andersen, Road 96 Review (Finger Guns, 2021)](https://fingerguns.net/games/2021/08/20/road-96-review-switch-leave-politics-behind/) | [examples/road-96](examples/road-96/README.md) | 2026-12-24 |
@@ -8008,6 +8029,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Braben, Elite: Frequently Asked Questions (2000 to 2002, Bell archive)](http://www.elitehomepage.org/archive/c2031200.htm) | [examples/frontier-elite-2](examples/frontier-elite-2/README.md) | 2026-12-24 |
 | 4 | [Brendan Caldwell, Premature Evaluation: Delver (Rock Paper Shotgun, 21 November 2016)](https://www.rockpapershotgun.com/premature-evaluation-delver) | [examples/delver](examples/delver/README.md) | 2026-12-02 |
 | 4 | [Brent Sodman, tweet about deterministic generation for daily runs (July 2017)](https://x.com/DodgeRollBrent/status/883421656496189441) | [examples/enter-the-gungeon](examples/enter-the-gungeon/README.md) | 2026-11-29 |
+| 4 | [Brilliant, Set (game) (archived wiki page)](https://brilliant.org/wiki/set-game/) | [examples/set-card-game](examples/set-card-game/README.md) | 2026-12-27 |
 | 4 | [Brogue CE 1.15.1, GlobalsBulletBrogue.c](https://github.com/BrogueCE/BrogueCE/blob/v1.15.1/src/variants/GlobalsBulletBrogue.c) | [examples/brogue](examples/brogue/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-29 |
 | 4 | [Brogue CE 1.15.1, GlobalsRapidBrogue.c](https://github.com/BrogueCE/BrogueCE/blob/v1.15.1/src/variants/GlobalsRapidBrogue.c) | [examples/brogue](examples/brogue/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-29 |
 | 4 | [Brogue CE 1.15.1, IO.c](https://github.com/BrogueCE/BrogueCE/blob/v1.15.1/src/brogue/IO.c) | [examples/brogue](examples/brogue/README.md) | 2026-11-29 |
@@ -8114,6 +8136,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Children of Morta, Family Trials (Steam, 7 April 2021)](https://steamcommunity.com/games/330020/announcements/detail/3010067930124045551) | [examples/children-of-morta](examples/children-of-morta/README.md) | 2026-12-24 |
 | 4 | [Children of Morta, time-limited demo (Steam, 19 June 2019)](https://steamcommunity.com/games/330020/announcements/detail/1624026163633945381) | [examples/children-of-morta](examples/children-of-morta/README.md) | 2026-12-24 |
 | 4 | [Children of Morta, Update 1.0.18 (Steam, 8 October 2019)](https://steamcommunity.com/games/330020/announcements/detail/1609399522967354331) | [examples/children-of-morta](examples/children-of-morta/README.md) | 2026-12-24 |
+| 4 | [Ching, Set Simulation (Dripping Data, 2021)](https://mching.github.io/2021/09/07/set-simulation/) | [examples/set-card-game](examples/set-card-game/README.md), [specific/game-design](specific/game-design/README.md) | 2026-12-27 |
 | 4 | [Cho, AI「先輩、このゲームなんかイマイチっす」 (2025)](https://aba.hatenablog.com/entry/2025/08/17/195620) | [examples/crisp-game-lib](examples/crisp-game-lib/README.md) | 2026-12-26 |
 | 4 | [Cho, AIコーディングエージェント向けのゲーム制作ベンチマークをしてみたい (2026)](https://aba.hatenablog.com/entry/2026/04/25/161542) | [examples/crisp-game-lib](examples/crisp-game-lib/README.md) | 2026-12-26 |
 | 4 | [Cho, diary: barrages against 250 simulated players (15 November 2008, Japanese)](https://aba.hatenablog.com/entry/20081115/p1) | [examples/rrootage](examples/rrootage/README.md), [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-12-22 |
@@ -8389,6 +8412,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Davies, SpaceshipGenerator, spaceship_generator.py (06bef8c, June 2016)](https://github.com/a1studmuffin/SpaceshipGenerator/blob/06bef8cd48a78c2aa7ffe66e9b2a63c7660d46b7/spaceship_generator.py) | [examples/spaceship-generator](examples/spaceship-generator/README.md) | 2026-12-23 |
 | 4 | [Davies, SpaceshipGenerator, spaceship_generator.py (849d53e, version 1.1.2)](https://github.com/a1studmuffin/SpaceshipGenerator/blob/849d53e388cadb2aed0c05c0ccbdc73f241ce435/spaceship_generator.py) | [examples/spaceship-generator](examples/spaceship-generator/README.md) | 2026-12-23 |
 | 4 | [Dawson, DiRT 4 Review (GameGrin, 2017)](https://www.gamegrin.com/reviews/dirt-4-review/) | [examples/dirt-4](examples/dirt-4/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-23 |
+| 4 | [de Vries, Predicting High-level Cognitive Decisions using Low-Level Features from Eye Gaze Data (master's thesis, Leiden, 2009)](https://liacs.leidenuniv.nl/assets/Masterscripties/2009-06TimodeVries.pdf) | [examples/set-card-game](examples/set-card-game/README.md) | 2026-12-27 |
 | 4 | [Dean, Luna Abyss review (Creative Bloq, 20 May 2026)](https://www.creativebloq.com/entertainment/gaming/luna-abyss-review-an-ambitious-indie-bullet-hell-shooter-with-doom-eternal-energy-and-yoko-taro-like-design) | [examples/luna-abyss](examples/luna-abyss/README.md) | 2026-12-23 |
 | 4 | [Death! (Steam, February 2023)](https://steamcommunity.com/games/686060/announcements/detail/3664278558805522375) | [examples/mewgenics](examples/mewgenics/README.md) | 2026-12-23 |
 | 4 | [Debenham, Presenting at Roguelike Celebration 2022!](https://shatteredpixel.com/blog/presenting-at-roguelike-celebration-2022.html) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
@@ -8639,6 +8663,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Fantasy Flight Games, Down, But Not Out (2021, repost by Miniature Gaming Guide)](https://miniaturegamingguide.com/down-but-not-out/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
 | 4 | [Fantasy Flight Games, Mass Mutation (2020, repost by Miniature Gaming Guide)](https://miniaturegamingguide.com/mass-mutation/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
 | 4 | [fastscapelib-fortran, Diffusion.f90 (GitHub)](https://github.com/fastscape-lem/fastscapelib-fortran/blob/master/src/Diffusion.f90) | [examples/veloren](examples/veloren/README.md) | 2026-12-02 |
+| 4 | [Faulk, SET Game Simulator+ (2022)](https://github.com/mitchellfaulk/set-card-game/blob/294a815ddadaad0af25b87d77bbfd9e16a9ba51f/README.md) | [examples/set-card-game](examples/set-card-game/README.md) | 2026-12-27 |
 | 4 | [Faulkner, Road 96 Review (PlayStation LifeStyle, 2022)](https://www.playstationlifestyle.net/review/865079-road-96-review-ps5-worth-playing) | [examples/road-96](examples/road-96/README.md) | 2026-12-24 |
 | 4 | [Fenlon, Alien: Isolation 2 leads on taking the alien outside (PC Gamer, 2026)](https://www.pcgamer.com/games/horror/an-evolved-game-of-cat-and-mouse-alien-isolation-2-leads-on-taking-the-alien-outside-the-good-kind-of-ai-and-why-a-sequel-took-so-long/) | [examples/alien-isolation](examples/alien-isolation/README.md) | 2026-12-23 |
 | 4 | [Fenlon, Ancient history's wild stories play out in Old World (PC Gamer, 14 April 2020)](https://www.pcgamer.com/old-world-4x-preview/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
@@ -9840,6 +9865,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [NullpoMino, GameBoyRandomizer.java](https://github.com/nullpomino/nullpomino/blob/4de098dd0b48d991247313d8dba30b9721e6f9d9/nullpomino-core/src/main/java/net/omegaboshi/nullpomino/game/subsystem/randomizer/GameBoyRandomizer.java) | [examples/tetris](examples/tetris/README.md) | 2026-12-23 |
 | 4 | [NullpoMino, StrictHistoryRandomizer.java](https://github.com/nullpomino/nullpomino/blob/4de098dd0b48d991247313d8dba30b9721e6f9d9/nullpomino-core/src/main/java/net/omegaboshi/nullpomino/game/subsystem/randomizer/StrictHistoryRandomizer.java) | [examples/tetris](examples/tetris/README.md) | 2026-12-23 |
 | 4 | [Nutt, Interview: Cut the Rope Gets a Not-Sequel With Experiments (Gamasutra, 2011)](https://www.gamedeveloper.com/business/interview-i-cut-the-rope-i-gets-a-not-sequel-with-i-experiments-i-) | [examples/ropossum](examples/ropossum/README.md) | 2026-12-23 |
+| 4 | [Nyamsuren and Taatgen, The synergy of top-down and bottom-up attention in complex task](https://www.ai.rug.nl/~niels/publications/paper0567.pdf) | [examples/set-card-game](examples/set-card-game/README.md) | 2026-12-27 |
 | 4 | [O'Connor, The Crush House Review: XOXO (Press Start, 2024)](https://press-start.com.au/reviews/pc-reviews/2024/08/10/the-crush-house-review-xoxo/) | [examples/the-crush-house](examples/the-crush-house/README.md) | 2026-12-26 |
 | 4 | [O'Dwyer, The algebraic structure of Infinite Craft (2024)](https://quuxplusone.github.io/blog/2024/03/03/infinite-craft-theory/) | [examples/infinite-craft](examples/infinite-craft/README.md) | 2026-12-22 |
 | 4 | [O'Reilly, Super Meat Boy Forever Review (Nintendo Life, 2020)](https://www.nintendolife.com/reviews/switch-eshop/super_meat_boy_forever) | [examples/super-meat-boy-forever](examples/super-meat-boy-forever/README.md) | 2026-12-23 |
@@ -11098,6 +11124,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Warframe Wiki, Network Architecture](https://wiki.warframe.com/w/Network_Architecture) | [examples/warframe](examples/warframe/README.md) | 2026-12-23 |
 | 4 | [Warframe Wiki, Tile Sets](https://wiki.warframe.com/w/Tileset) | [examples/warframe](examples/warframe/README.md) | 2026-12-23 |
 | 4 | [Warframe Wiki, Update 19, copy of the patch notes (2016)](https://wiki.warframe.com/w/Update_19) | [examples/warframe](examples/warframe/README.md) | 2026-12-23 |
+| 4 | [Warne, 10 million SET games simulated using "First found Set" (2011)](https://henrikwarne.com/2011/09/30/10-million-set-games-first-found-set/) | [examples/set-card-game](examples/set-card-game/README.md) | 2026-12-27 |
 | 4 | [Watabou, Mastodon: generator, not editor (2023)](https://mastodon.gamedev.place/@watawatabou/111540001275135186) | [examples/procgen-arcana](examples/procgen-arcana/README.md) | 2026-12-23 |
 | 4 | [Watabou, Mastodon: rolling parts of a map again (2023)](https://mastodon.gamedev.place/@watawatabou/111540008988127421) | [examples/procgen-arcana](examples/procgen-arcana/README.md) | 2026-12-23 |
 | 4 | [Watabou, Procgen Arcana: Dwelling](https://watabou.github.io/dwelling.html) | [examples/procgen-arcana](examples/procgen-arcana/README.md) | 2026-12-23 |
@@ -11692,6 +11719,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Ghost Galaxy, More Than Just a Token Character (2022)](https://keyforging.com/token-creatures/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
 | 3 | [Ghost Galaxy, The Winds of Exchange Nears (2023)](https://keyforging.com/the-winds-of-exchange-nears/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
 | 3 | [Ghost Galaxy, Winds of Gamefound (2022)](https://keyforging.com/winds-of-gamefound/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
+| 3 | [Giant Orb, Daily SET Puzzle](https://setpuzzledaily.com/) | [examples/set-card-game](examples/set-card-game/README.md) | 2026-12-27 |
 | 3 | [Giant Squid (studio site)](https://giantsquidstudios.com/) | [examples/abzu](examples/abzu/README.md) | 2026-12-23 |
 | 3 | [Gilmour, Try and outrun enormous invertebrates in 2D endless-runner Worm Run (Pocket Gamer, 2013)](https://www.pocketgamer.com/worm-run/try-and-outrun-enormous-invertebrates-in-2d-endless-runner-worm-run/) | [examples/worm-run](examples/worm-run/README.md) | 2026-12-22 |
 | 3 | [Giovetti, Midwinter (Compute! 139, April 1992)](https://www.atarimagazines.com/compute/issue139/116_Midwinter.php) | [examples/lords-of-midnight](examples/lords-of-midnight/README.md) | 2026-12-24 |
@@ -12139,6 +12167,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Secret Mode, Wobbledogs' new update is OUT NOW! (Steam, 9 December 2026)](https://steamcommunity.com/games/1424330/announcements/detail/685272339021038133) | [examples/wobbledogs](examples/wobbledogs/README.md) | 2026-12-23 |
 | 3 | [Selegun and others, Adamantium always located in a single constellation (Steam forum, 2020 to 2023)](https://steamcommunity.com/app/392110/discussions/0/2922228082037853502/) | [examples/endless-space-2](examples/endless-space-2/README.md) | 2026-12-26 |
 | 3 | [Selegun, ninakoru and others, Does the results change if developed verses probed? (Steam forum, July 2025)](https://steamcommunity.com/app/392110/discussions/0/604161119746061029/) | [examples/endless-space-2](examples/endless-space-2/README.md) | 2026-12-26 |
+| 3 | [Set Daily](https://setdaily.app/) | [examples/set-card-game](examples/set-card-game/README.md) | 2026-12-27 |
 | 3 | [SF Encyclopedia, Elite](https://sf-encyclopedia.com/entry/elite) | [examples/traveller](examples/traveller/README.md) | 2026-12-23 |
 | 3 | [SF Encyclopedia, Midwinter](https://sf-encyclopedia.com/entry/midwinter) | [examples/lords-of-midnight](examples/lords-of-midnight/README.md) | 2026-12-24 |
 | 3 | [SF Encyclopedia, The Sentinel](https://sf-encyclopedia.com/entry/sentinel_the) | [examples/the-sentinel](examples/the-sentinel/README.md) | 2026-12-24 |
