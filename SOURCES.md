@@ -49,7 +49,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3688 sources.
+3691 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -202,6 +202,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 8 | [Murray, Building Worlds Using Math(s) (GDC Vault)](https://gdcvault.com/play/1024514/Building-Worlds-Using) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [general/showcase](general/showcase.md) | 2026-12-12 |
 | 8 | [Napper, Re creating sci-fi's original iconic Alien! (Konsoll 2015, video)](https://www.youtube.com/watch?v=Mvit-HFOLS0) | [examples/alien-isolation](examples/alien-isolation/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-24 |
 | 8 | [NetHack DevTeam, NetHack source code at release 5.0.0 (GitHub)](https://github.com/NetHack/NetHack/tree/NetHack-5.0.0_Released) | [examples/nethack](examples/nethack/README.md) | 2026-12-12 |
+| 8 | [Newell, Aycock and Biittner, Still Entombed After All These Years (Internet Archaeology 59, 2022)](https://intarch.ac.uk/journal/issue59/3/full-text.html) | [examples/entombed](examples/entombed/README.md), [general/cellular-automata](general/cellular-automata.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-27 |
 | 8 | [O'Neil, A Real-Time Procedural Universe, Part One: Generating Planetary Bodies (Game Developer, 2001)](https://www.gamedeveloper.com/programming/a-real-time-procedural-universe-part-one-generating-planetary-bodies) | [specific/space](specific/space/README.md) | 2026-12-19 |
 | 8 | [O'Neil, A Real-Time Procedural Universe, Part Three: Matters of Scale (Game Developer, 2002)](https://www.gamedeveloper.com/programming/a-real-time-procedural-universe-part-three-matters-of-scale) | [specific/space](specific/space/README.md) | 2026-12-19 |
 | 8 | [O'Neil, Accurate Atmospheric Scattering (GPU Gems 2, chapter 16, 2005)](https://developer.nvidia.com/gpugems/gpugems2/part-ii-shading-lighting-and-shadows/chapter-16-accurate-atmospheric-scattering) | [specific/space](specific/space/README.md) | 2026-12-19 |
@@ -353,6 +354,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Art Direction Bootcamp: How I Learned to Love Procedural Art (GDC Vault)](https://gdcvault.com/play/1021805/Art-Direction-Bootcamp-How-I) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-12-05 |
 | 7 | [Avida, avida.cfg (commit 47f13da)](https://github.com/devosoft/avida/blob/47f13dadb547fcf10f620ace60247f38b30b8b16/avida-core/support/config/avida.cfg) | [examples/avida](examples/avida/README.md), [general/search-based](general/search-based.md), [general/simulation](general/simulation.md) | 2026-12-23 |
 | 7 | [Avida, cPopulation.cc (commit 47f13da)](https://github.com/devosoft/avida/blob/47f13dadb547fcf10f620ace60247f38b30b8b16/avida-core/source/main/cPopulation.cc) | [examples/avida](examples/avida/README.md) | 2026-12-23 |
+| 7 | [Aycock and Copplestone, Entombed: An archaeological examination of an Atari 2600 game (2018)](https://arxiv.org/abs/1811.02035) | [examples/entombed](examples/entombed/README.md), [examples/pitfall](examples/pitfall/README.md), [general/agents](general/agents.md), [general/randomness](general/randomness.md), [general/taxonomy](general/taxonomy.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-24 |
 | 7 | [Bagoum, Danmokou Tutorial 1: The First Bullets (documentation, version 11.2.0)](https://dmk.bagoum.com/docs/articles/t01.html) | [examples/danmokou](examples/danmokou/README.md), [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-12-23 |
 | 7 | [Bagoum, Danmokou Tutorial 2: Bullet Controls (documentation, version 11.2.0)](https://dmk.bagoum.com/docs/articles/t02.html) | [examples/danmokou](examples/danmokou/README.md), [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-12-23 |
 | 7 | [Bagoum, Danmokou's Design Philosophy (documentation, version 11.2.0)](https://dmk.bagoum.com/docs/articles/t06.html) | [examples/danmokou](examples/danmokou/README.md) | 2026-12-23 |
@@ -1529,7 +1531,6 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Avida, RELEASE_NOTES (commit 47f13da)](https://github.com/devosoft/avida/blob/47f13dadb547fcf10f620ace60247f38b30b8b16/avida-core/RELEASE_NOTES) | [examples/avida](examples/avida/README.md) | 2026-12-23 |
 | 6 | [Avida, SaveLoadActions.cc (commit 47f13da)](https://github.com/devosoft/avida/blob/47f13dadb547fcf10f620ace60247f38b30b8b16/avida-core/source/actions/SaveLoadActions.cc) | [examples/avida](examples/avida/README.md) | 2026-12-23 |
 | 6 | [Axler, Optimizing Deep Rock Galactic: Survivor for mobile (Unity Blog, 18 September 2026)](https://unity.com/blog/optimizing-deep-rock-galactic-survivor-for-mobile) | [examples/deep-rock-galactic-survivor](examples/deep-rock-galactic-survivor/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-26 |
-| 6 | [Aycock and Copplestone, Entombed: An archaeological examination of an Atari 2600 game (2018)](https://arxiv.org/abs/1811.02035) | [examples/pitfall](examples/pitfall/README.md), [general/randomness](general/randomness.md) | 2026-12-24 |
 | 6 | [Azgaar's Fantasy Map Generator](https://azgaar.github.io/Fantasy-Map-Generator/) | [examples/azgaars-fantasy-map-generator](examples/azgaars-fantasy-map-generator/README.md), [general/showcase](general/showcase.md) | 2026-11-28 |
 | 6 | [Azgaar, Coastline extension and Heightmap templates (2017)](https://azgaar.wordpress.com/2017/10/05/templates/) | [examples/azgaars-fantasy-map-generator](examples/azgaars-fantasy-map-generator/README.md) | 2026-12-23 |
 | 6 | [Azgaar, Settlements, Regions, Routes and Labels (2017)](https://azgaar.wordpress.com/2017/11/21/settlements/) | [examples/azgaars-fantasy-map-generator](examples/azgaars-fantasy-map-generator/README.md) | 2026-12-23 |
@@ -1701,6 +1702,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Brzozowski, Warlord mode and moddable map generation (24 September 2020)](https://keeperrl.com/warlord-mode-and-moddable-map-generation/) | [examples/keeperrl](examples/keeperrl/README.md) | 2026-12-02 |
 | 6 | [Brégier et al., Human Mesh Modeling for Anny Body (2025)](https://arxiv.org/abs/2511.03589) | [examples/makehuman](examples/makehuman/README.md), [specific/characters](specific/characters/README.md) | 2026-12-23 |
 | 6 | [Buchler, Improved Sapling Tree Generator, pastChanges.md](https://github.com/abpy/improved-sapling-tree-generator/blob/f7ae16ff2c73fba2ea6e0320bcd9d2976c27cfdf/pastChanges.md) | [examples/sapling-tree-gen](examples/sapling-tree-gen/README.md), [specific/vegetation](specific/vegetation/README.md) | 2026-12-23 |
+| 6 | [Buck, Maze Generation: Eller's Algorithm (2010)](https://weblog.jamisbuck.org/2010/12/29/maze-generation-eller-s-algorithm) | [examples/entombed](examples/entombed/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-27 |
 | 6 | [Buck, Mazes for Programmers (Pragmatic Bookshelf)](https://pragprog.com/titles/jbmaze/mazes-for-programmers/) | [general/agents](general/agents.md), [general/reading-list](general/reading-list.md) | 2026-11-28 |
 | 6 | [Buried Giant Studios, Oath: New Foundations Kickstarter Retrospective (2026, video)](https://www.youtube.com/watch?v=sOl2_EfLoWo) | [examples/oath](examples/oath/README.md), [specific/game-design](specific/game-design/README.md) | 2026-12-24 |
 | 6 | [Burrows, Run StarGen](https://fast-times.eldacur.com/StarGen/RunStarGen.html) | [examples/stargen](examples/stargen/README.md) | 2026-12-23 |
@@ -1910,7 +1912,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Demaine, Hohenberger and Liben-Nowell, Tetris is Hard, Even to Approximate (2002)](https://arxiv.org/abs/cs/0210020) | [examples/tetris](examples/tetris/README.md) | 2026-12-23 |
 | 6 | [Dempsey and Guinn, A Phase Transition in Minesweeper (2020)](https://arxiv.org/abs/2008.04116) | [examples/minesweeper](examples/minesweeper/README.md) | 2026-12-26 |
 | 6 | [Derek Yu and Andy Hull, The Spelunky HD Postmortem (GDC 2011, video)](https://www.youtube.com/watch?v=RiDy6CgBKqs) | [examples/spelunky](examples/spelunky/README.md) | 2026-12-01 |
-| 6 | [Derek Yu, EXPLORER.GMK: An excerpt from the Spelunky book (Game Developer, 2016)](https://www.gamedeveloper.com/design/explorer-gmk-an-excerpt-from-the-spelunky-book) | [examples/spelunky](examples/spelunky/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-28 |
+| 6 | [Derek Yu, EXPLORER.GMK: An excerpt from the Spelunky book (Game Developer, 2016)](https://www.gamedeveloper.com/design/explorer-gmk-an-excerpt-from-the-spelunky-book) | [examples/entombed](examples/entombed/README.md), [examples/spelunky](examples/spelunky/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-28 |
 | 6 | [Derek Yu, Spelunky (Boss Fight Books, 2016)](https://bossfightbooks.com/products/spelunky-by-derek-yu) | [examples/spelunky](examples/spelunky/README.md) | 2026-11-28 |
 | 6 | [Desolation Update](https://www.nomanssky.com/desolation-update/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-12-05 |
 | 6 | [Devilution (diasurgical), reconstructed source code of Diablo 1.09b](https://github.com/diasurgical/devilution) | [examples/diablo](examples/diablo/README.md) | 2026-11-29 |
@@ -2839,6 +2841,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Moxon, The landscape secret code (The Sentinel on the BBC Micro)](https://thesentinel.bbcelite.com/deep_dives/the_landscape_secret_code.html) | [examples/the-sentinel](examples/the-sentinel/README.md), [general/randomness](general/randomness.md) | 2026-12-24 |
 | 6 | [Muratori, The Color of Noise (2014)](https://caseymuratori.com/blog_0010) | [general/sampling](general/sampling.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
 | 6 | [Muratori, The Nebraska Problem (2014)](https://caseymuratori.com/blog_0011) | [general/sampling](general/sampling.md), [specific/vegetation](specific/vegetation/README.md) | 2026-11-28 |
+| 6 | [Mächler and Naccache, Explaining the Entombed Algorithm (2021)](https://arxiv.org/abs/2104.09982) | [examples/entombed](examples/entombed/README.md), [general/cellular-automata](general/cellular-automata.md) | 2026-12-27 |
 | 6 | [Napper, Game Design Deep Dive: The save system of Alien: Isolation (Game Developer, 2015)](https://www.gamedeveloper.com/design/game-design-deep-dive-the-save-system-of-i-alien-isolation-i-) | [examples/alien-isolation](examples/alien-isolation/README.md) | 2026-12-23 |
 | 6 | [Narkiewicz, Mahjong Solitaire Strategy Guide (mahjong-pro.com, 2025)](https://mahjong-pro.com/mahjong-solitaire-strategy-guide/) | [examples/mahjong-solitaire](examples/mahjong-solitaire/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-26 |
 | 6 | [Naughty Dog, Naughty Dog at GDC 2021 (2021)](https://www.naughtydog.com/blog/naughty_dog_at_gdc_2021) | [examples/the-last-of-us-part-ii](examples/the-last-of-us-part-ii/README.md) | 2026-12-06 |
@@ -3744,7 +3747,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-8774 sources.
+8780 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -3992,6 +3995,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Barotrauma 1.15.41.0, RuinGenerator.cs (source code)](https://github.com/FakeFishGames/Barotrauma/blob/421399c809e4c56ee7ceb0427ab2c6eb1796152a/Barotrauma/BarotraumaShared/SharedSource/Map/Levels/Ruins/RuinGenerator.cs) | [examples/barotrauma](examples/barotrauma/README.md) | 2026-12-22 |
 | 5 | [Barotrauma, The Cave Update (Steam, 10 February 2021)](https://steamcommunity.com/games/602960/announcements/detail/3017944789335331331) | [examples/barotrauma](examples/barotrauma/README.md) | 2026-12-23 |
 | 5 | [Barotrauma, Update: Uncharted Depths (Steam, 9 December 2020)](https://steamcommunity.com/games/602960/announcements/detail/2903097291398423848) | [examples/barotrauma](examples/barotrauma/README.md) | 2026-12-23 |
+| 5 | [Barron and Parkin, Unearthing Entombed (The New Yorker Radio Hour, January 2021, transcript)](https://www.wnycstudios.org/podcasts/tnyradiohour/segments/unearthing-entombed) | [examples/entombed](examples/entombed/README.md) | 2026-12-27 |
 | 5 | [Barton, Matt Chat 485: Bruce Nesmith of Bethesda and TSR (2022, video)](https://www.youtube.com/watch?v=a1hvygLslQ8) | [examples/daggerfall](examples/daggerfall/README.md) | 2026-12-24 |
 | 5 | [Basement Renovator (room editor for The Binding of Isaac)](https://github.com/Basement-Renovator/basement-renovator) | [examples/the-binding-of-isaac](examples/the-binding-of-isaac/README.md) | 2026-11-28 |
 | 5 | [Bassil, 'Blaseball,' an absurd, terrifying, D&D-style baseball simulation (SYFY WIRE, 2020)](https://www.syfy.com/syfy-wire/blaseball-video-game-baseball-fan-art-simulation) | [examples/blaseball](examples/blaseball/README.md) | 2026-12-23 |
@@ -4979,6 +4983,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [García Jimeno, Análisis musical y arquitectura textual (JoSSIT 8, 2025)](https://uvadoc.uva.es/server/api/core/bitstreams/e88ee46b-922f-4f75-9fb6-0d53ad33d325/content) | [examples/monkey-island-2](examples/monkey-island-2/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-22 |
 | 5 | [Garfield and Gary, Think Like a Game Designer #31: Richard Garfield (podcast, 2021)](https://justingarydesign.substack.com/p/think-like-a-game-designer-31-richard-047) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
 | 5 | [gaseous-gusty-ball README (Cameron, 2026)](https://raw.githubusercontent.com/smcameron/gaseous-gusty-ball/772a570b385942e40569c47ca7fa9b2380bcc0d3/README.md) | [examples/space-nerds-in-space](examples/space-nerds-in-space/README.md) | 2026-12-06 |
+| 5 | [Gasking, The Endless Maze algorithm (Games That Weren't, 2024)](https://www.gamesthatwerent.com/2024/01/the-endless-maze-algorithm/) | [examples/entombed](examples/entombed/README.md), [general/cellular-automata](general/cellular-automata.md) | 2026-12-27 |
 | 5 | [Gaudl et al., Exploring Novel Game Spaces with Fluidic Games (AISB, arXiv 2018)](https://arxiv.org/abs/1803.01403) | [examples/gamika](examples/gamika/README.md) | 2026-12-08 |
 | 5 | [GAVEL, archives.py (commit 1a849c3)](https://github.com/gdrtodd/gavel/blob/1a849c3ba00c3ecb1194c202451a617ef0556b60/archives.py) | [examples/gavel](examples/gavel/README.md), [general/search-based](general/search-based.md) | 2026-12-23 |
 | 5 | [GAVEL, java_api.py (commit 1a849c3)](https://github.com/gdrtodd/gavel/blob/1a849c3ba00c3ecb1194c202451a617ef0556b60/java_api.py) | [examples/gavel](examples/gavel/README.md) | 2026-12-23 |
@@ -6791,6 +6796,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Stern, Frank and Resner, Virtual Petz: A Hybrid Approach (Autonomous Agents, 1998)](https://alumni.media.mit.edu/~benres/verbiage/Virtual%20Petz%20A%20Hybrid%20Approach%20to%20Creating%20Autonomous,%20Lifelike%20Dogz%20and%20Catz.htm) | [examples/petz](examples/petz/README.md) | 2026-12-22 |
 | 5 | [Steve Hogarty, Every star in the night sky exists in Elite: Dangerous (PCGamesN, 2014)](https://www.pcgamesn.com/elite-dangerous/every-single-star-in-our-night-sky-is-in-elite-dangerous-david-braben-on-re-creating-a-galaxy-all-over-again) | [examples/elite-dangerous](examples/elite-dangerous/README.md), [specific/space](specific/space/README.md) | 2026-12-05 |
 | 5 | [Stevenson, Everspace 2: Interview with Rockfish Games CEO Michael Schade (PowerUp!, 2020)](https://powerup-gaming.com/everspace-2-interview-with-rockfish-games-ceo-michael-schade/) | [examples/everspace](examples/everspace/README.md) | 2026-12-23 |
+| 5 | [Stilphen, DP Interviews: Paul Allen Newell (Digital Press, 2008)](https://www.digitpress.com/library/interviews/interview_paul_allen_newell.html) | [examples/entombed](examples/entombed/README.md) | 2026-12-27 |
 | 5 | [Stockfish 15.1 release post (2022)](https://stockfishchess.org/blog/2022/stockfish-15-1/) | [examples/chess960](examples/chess960/README.md) | 2026-12-22 |
 | 5 | [Stockfish, src/position.cpp (commit 358d194)](https://github.com/official-stockfish/Stockfish/blob/358d194869379c360bc59992efd73783fbd203ee/src/position.cpp) | [examples/chess960](examples/chess960/README.md) | 2026-12-22 |
 | 5 | [Stone Soup 0.1.1, abyss.cc (Linley Henzell, GitHub)](https://github.com/crawl/crawl/blob/0.1.1/crawl-ref/source/abyss.cc) | [examples/dungeon-crawl-stone-soup](examples/dungeon-crawl-stone-soup/README.md) | 2026-11-29 |
@@ -12398,6 +12404,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Traveller Map, Credits (Joshua Bell)](https://travellermap.com/doc/credits) | [examples/traveller](examples/traveller/README.md) | 2026-12-23 |
 | 3 | [Traveller SRD, Open Game License (Open Gaming Network)](https://www.traveller-srd.com/open-game-license/) | [examples/traveller](examples/traveller/README.md) | 2026-12-23 |
 | 3 | [Treanor, curriculum vitae (American University)](https://www.american.edu/uploads/docs/treanorcv1.pdf) | [examples/game-o-matic](examples/game-o-matic/README.md) | 2026-12-06 |
+| 3 | [Trionfo and Federico, Who Needs Manuals? Entombed (Orphaned Computers & Game Systems, April 2011)](https://www.orphanedgames.com/articles/Entombed_Review/Entombed%20%28Atari%202600%29.html) | [examples/entombed](examples/entombed/README.md) | 2026-12-27 |
 | 3 | [Trunzo, The Seven Cities of Gold (Compute! 52, September 1984)](https://www.atarimagazines.com/compute/issue52/323_1_REVIEWS_THE_SEVEN_CITIES_OF_GOLD.php) | [examples/seven-cities-of-gold](examples/seven-cities-of-gold/README.md) | 2026-12-24 |
 | 3 | [Turn Based Lovers, Phoenix Point: Year One review (2021)](https://turnbasedlovers.com/review/phoenix-point-year-one-review) | [examples/phoenix-point](examples/phoenix-point/README.md) | 2026-12-24 |
 | 3 | [Turner, DiRT 4 Review (SPOnG, 2017)](https://spong.com/feature/10111514/Review-DiRT-4/2) | [examples/dirt-4](examples/dirt-4/README.md) | 2026-12-23 |
@@ -12498,6 +12505,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 2 | [Infinigen, trailer_video.gin (version 1.3.3, May 2024)](https://github.com/princeton-vl/infinigen/blob/f5bcba8de47623da9b715348cf95822445e0e9a7/infinigen_examples/configs/trailer_video.gin) | [examples/infinigen](examples/infinigen/README.md) | 2026-12-23 |
 | 2 | [KingdomCreator, rand.ts](https://github.com/blakevanlan/KingdomCreator/blob/8e5db9fb926ce0a08e5040fa2f51cdc0c4639e02/src/utils/rand.ts) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
 | 2 | [MakeHuman community, MakeHuman 1.3.0 has been released (news, 2024)](https://static.makehumancommunity.org/news/2024-05-11-makehuman-1-3-0-has-been-released.html) | [examples/makehuman](examples/makehuman/README.md) | 2026-12-23 |
+| 2 | [McEvoy, Entombed Secrets Partially Unearthed (Hackaday, September 2019)](https://hackaday.com/2019/09/30/emtombed-secrets-partially-unearthed-as-researchers-dissect-clever-maze-generating-algorithm/) | [examples/entombed](examples/entombed/README.md) | 2026-12-27 |
 | 2 | [Micropolis manual, credits](https://github.com/SimHacker/MicropolisCore/blob/86d991a286b8271a20643c421aceeec67db311aa/documentation/manual/credits.html) | [examples/simcity](examples/simcity/README.md) | 2026-12-23 |
 | 2 | [Micropolis Public Name License (Micropolis GmbH, 2024)](https://github.com/SimHacker/MicropolisCore/blob/86d991a286b8271a20643c421aceeec67db311aa/MicropolisPublicNameLicense.md) | [examples/simcity](examples/simcity/README.md) | 2026-12-23 |
 | 2 | [Micropolis, makefile (commit c1ba672, 2026)](https://github.com/SimHacker/micropolis/blob/c1ba672d6d9afbba50658fbc33da7f2d59ad0d29/micropolis-activity/src/sim/makefile) | [examples/simcity](examples/simcity/README.md) | 2026-12-23 |
@@ -12508,6 +12516,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 2 | [Powder Toy Wiki, Compatibility mode](https://powdertoy.co.uk/Wiki/W/Compatibility_mode.html) | [examples/the-powder-toy](examples/the-powder-toy/README.md) | 2026-12-26 |
 | 2 | [Powder Toy Wiki, Mod collection](https://powdertoy.co.uk/Wiki/W/Mod_collection.html) | [examples/the-powder-toy](examples/the-powder-toy/README.md) | 2026-12-26 |
 | 2 | [Random maps (Steam forum, March 2024)](https://steamcommunity.com/app/867210/discussions/0/4356743320312576439/) | [examples/songs-of-conquest](examples/songs-of-conquest/README.md) | 2026-12-23 |
+| 2 | [Ranking Every Game, Atari 2600 #10: Entombed (2021)](https://rankingeverygame.blogspot.com/2021/02/atari-2600-10-entombed.html) | [examples/entombed](examples/entombed/README.md) | 2026-12-27 |
 | 2 | [Rio Grande Games, Dominion: Hinterlands rules, first edition](https://www.riograndegames.com/wp-content/uploads/2013/02/Dominion-Hinterlands-Rules.pdf) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
 | 2 | [Rio Grande Games, Dominion: Intrigue rules, second edition](https://www.riograndegames.com/wp-content/uploads/2016/09/Dominion-Intrigue-2nd-Edition-Rules.pdf) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
 | 2 | [Rio Grande Games, Dominion: Nocturne rules (2017)](https://www.riograndegames.com/wp-content/uploads/2017/08/Dominion-Nocturne-Rules.pdf) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |

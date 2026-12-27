@@ -12,7 +12,7 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 
 **Game pages to consider.** None of them has been researched yet, so look first whether the sources carry a page.
 
-- Next in line: Entombed (Atari 2600, 1982: an endless maze from a table of 32 entries, which a study of 2018 couldn't explain and one of its inventors told about in 2022). A known starting point after that: Slitherlink (a project at Carleton College, theses, and several developers' posts on adding or removing clues).
+- Next in line: nothing is chosen yet. Entombed was published on 27 December. A known starting point: Slitherlink (a project at Carleton College, theses, and several developers' posts on adding or removing clues).
 - With known starting points: Trackmania (only plugins by players and a neural network turned up; no word from the makers), Shuffle Grand Prix (one short post of 2015 on three versions of its track generator), Darktide, the sound of GTA V (Japanese reports on the talk of 2014; the recording on GDC Vault can't be fetched by a script), The Void Rains Upon Her Heart (an interview of 2017 on bosses that attack in random order).
 - Searched once on 26 December, without a source by the makers on the generator: Tooth and Tail, Descenders, Unrailed!, Hexcells Infinite, Crypt of the NecroDancer. For Dungeon Alchemist only short remarks turned up. The studio of Future Unfolding wrote about its worlds, but its site bars AI assistants, so a person would have to read it. The same holds for Starsector, whose developer describes the making of its sectors on a blog that bars AI assistants. For The Battle of Polytopia, Slipways, Sundered, Avorion, Tiny Wings, Reassembly and Jetpack Joyride one search each found nothing by the makers on how the generator works.
 - Needs a person or a recording turned into text: Catacomb Kids. The talk "Constructing the Catacombs" (GDC 2015) explains its level generator, but GDC Vault has only the video. Nervous System writes about jigsaw puzzles whose pieces grow like crystals, but its site bars an AI assistant.
@@ -57,6 +57,9 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - The promise that may be empty: a limit on bad luck that leaks (Roche Fusion, `ITEM-10`)
 - Noise or blots: how one round of averaging turns none in 20,000 into one in nine (nonograms, `TAX-44`)
 - The same picture, easy and hard: at most eight changed cells between 7 and 24 rounds of logic (nonograms, `PUZZ-12`)
+- Thirty-two answers: a hedge maze from five neighbours, with exceptions to switch and a choice of what lies beyond the edge (Entombed, `CA-14`)
+- Half a maze, twice: the same rule at full width, and at half width with a mirror, until the last way dies (Entombed, `DUNG-46`)
+- Two promises: a maze where all places are joined beside one where every place leads on (Entombed, `DUNG-27`)
 - A garden that comes back: molehills by the remainder of a simple generator, a ring of lawns, and a list of best lawns that shows it (Minesweeper, `SEED-31`)
 - One field, four judges: the same hidden stones, and four solvers that call different fields fair (Minesweeper, `PUZZ-50`)
 - Throw away, mend or add: three ways to a fair field beside an even sample (Minesweeper, `SEED-21`)
