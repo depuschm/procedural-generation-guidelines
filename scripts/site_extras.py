@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "love": "lucide/heart",
     "monaco-2": "lucide/briefcase",
     "keiki": "lucide/table",
     "outerra": "lucide/ruler",
