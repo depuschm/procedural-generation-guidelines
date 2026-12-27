@@ -430,6 +430,7 @@ The demo shows [`TAX-61`](#TAX-61) with a toy railway: fix only the number of pi
 | [Electric Sheep](../examples/electric-sheep/README.md) | Draws each new genome small, throws it away if it is too dark or too bright, and tries again up to ten times (Developer: papers and source code) | [flam3-genome.c](https://github.com/scottdraves/flam3/blob/1cdfc77275821182ad3c057e629c75a240dd52d3/flam3-genome.c) |
 | [Vib-Ribbon](../examples/vib-ribbon/README.md) | Levels made during play from the player's own CD, with a lead of eight seconds: neither wholly in advance nor only from the present moment (Developer, patents) | [Patent application, 2000](https://data.epo.org/publication-server/rest/v1.2/patents/EP1095681NWA2/document.pdf) |
 | [Crossfire](../examples/crossfire/README.md) | Game space made during play, constructive, in one pass and without a test of the finished map; steered by some lines of text in a door and by palettes drawn as maps (developer: code and documentation) | [Random Maps](https://github.com/partmedia/crossfire-server/blob/bfe896a799b1131862df192b60018030b82616a6/doc/Developers/random-maps.dox) |
+| [Slitherlink](../examples/slitherlink/README.md) (Loopy, Simon Tatham's collection) | Solution first, then clues removed. After the loop has been made as long as single flips can make it, a last random round hides that habit from the players (Developer: source code) | [loopgen.c](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/puzzles.tar.gz) |
 
 ## Tutorials and further reading
 
