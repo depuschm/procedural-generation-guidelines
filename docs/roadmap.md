@@ -105,7 +105,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - How much room for the duckling?: falling drops grow until the last way between them closes (Keiki, `BUL-3`, `BUL-6`)
 - Four gardeners, one gate: what a second, third and fourth pair of hands save if all must walk in and out (Monaco 2, `DESIGN-44`)
 - Somebody stands here: marks on a theatre floor that are switched on once the prize has its place (Monaco 2, `DUNG-22`)
-- Which bridge is worth its planks?: a goat, forty possible bridges, and rules that ask for the wrong thing (LOVE, `TAX-97`)
 - Five doors and nobody checks: sheds with several padlocks, and keys thrown into the meadow (LOVE, `QUEST-33`)
 - One tree for the whole wood: copies of one drawing, turned, squashed and roughened until nobody notices (LOVE, `MESH-13`)
 - The night watch hangs two doors: a school that lets everybody get to a room, and a cake that nobody should get to (Subversion, `DUNG-6`, `CITY-14`)
