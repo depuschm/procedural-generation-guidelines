@@ -76,9 +76,17 @@ This fits all that Moore tells. There are two rings, one for odd and one for eve
 
 The reason lies in the remainder. A generator of this simple kind remembers one number. In binary, the lowest digits of this number repeat much sooner than the rest. The remainder by 16 looks only at such low digits. So after 524,288 pairs of draws every column and row comes again in the same order. A board uses about 43 pairs. That leaves room for some 12,100 boards. After an eighth of the way the draws come once more, but ten columns and two rows further on. This is why the Dreamboard has shifted copies. What leaves the board on one side comes in on the other.
 
-The remainder by 30 or by 9 depends on the high digits as well. That is all that saved Expert. The same loop with the high digits instead of the low ones, a change in one line, gives rings of 24.7 million boards on Intermediate (this page's own model).
+The demo shows the same with molehills on a lawn and a number of six digits, small enough to count every start. You can turn the ring by hand, and move a later night until it covers an earlier one.
 
-Doucette's explanation of 2004 shows how easy it is to look at the wrong place. The author tested the generator of a Microsoft compiler, found 2,147,483,648 different seeds, and supposed that there are as many boards. "The real problem is the seed", says the article. Of the generator: "It is good enough" ([Doucette, 2004](https://xona.com/2004/07/27b.html)). By our model it's the other way round. There are plenty of seeds. But whatever the seed, the boards run into the same two rings after 97 games on average, and never leave them.
+<div class="demo" data-demo="a-garden-that-comes-back" data-step="5" data-steps="3-7" markdown>
+
+[Interactive demo: A garden that comes back, steps 3 to 7](../../demos/a-garden-that-comes-back.html#step=5&steps=3-7)
+
+</div>
+
+The remainder by 30 or by 9 depends on the high digits as well. That is all that saved Expert. And it saved it only in part. Its 16 rows, and whether a column is odd or even, still come in the same order after 524,288 pairs, which is about 4,700 boards. The same loop with the high digits instead of the low ones, a change in one line, gives rings of 24.7 million boards on Intermediate (this page's own model).
+
+Doucette's explanation of 2004 shows how easy it is to look at the wrong place. The author tested the generator of a Microsoft compiler, found 2,147,483,648 different seeds, and supposed that there are as many boards. "The real problem is the seed", says the article. Of the generator: "It is good enough" ([Doucette, 2004](https://xona.com/2004/07/27b.html)). By our model it's the other way round. There are plenty of seeds. But whatever the seed, the boards run into the same two rings after 97 games on average, and never leave them. A new seed for every game wouldn't have helped either. The low digits allow 1,048,576 starts and 885,448 different boards, so by chance alone half of the players would see a board again within some 1,030 games. In sessions of 100 it takes about 2,200 (this page's own model).
 
 ### What it means for players
 
@@ -90,7 +98,13 @@ Doucette's explanation of 2004 shows how easy it is to look at the wrong place. 
 | Two players keep only their easiest board of 50,000 games, in sessions of 500. Is it the same one? | In about one pair of five | this page's own model, after [Doucette, 2004](https://xona.com/2004/07/27b.html) |
 | How often does the Dreamboard come? | About once in 24,000 games of a long session. In every second session it can't come at all, because it's only in the ring for even seeds | this page's own model, after [The Dreamboard](https://mzrg.com/js/mbm/dreamboard.html) |
 
-The fourth line may explain why a ranking list found the fault. A single player hardly remembers one board among thousands. But a list keeps the best game of each, and the best games are the easiest boards. If the boards come from a small ring, everybody's best game comes from the same few.
+The fourth line may explain why a ranking list found the fault. A single player hardly remembers one board among thousands. But a list keeps the best game of each, and the best games are the easiest boards. If the boards come from a small ring, everybody's best game comes from the same few. In the demo ten neighbours watch 28 nights each. Their first lawns hold a double in 5 of 100 cases, and their best lawns in 98.
+
+<div class="demo" data-demo="a-garden-that-comes-back" data-step="9" data-steps="9-9" markdown>
+
+[Interactive demo: A garden that comes back, steps 9 to 9](../../demos/a-garden-that-comes-back.html#step=9&steps=9-9)
+
+</div>
 
 Then players turned the fault into a method. Videos showed that the game before the Dreamboard was always the same. So people clicked through as many as 10,000 games to reach it, and played the Dreamboard from memory. One of them built a program to practise on it. In the end "all the top intermediate records were memorized games". A whole row of top players gave up around 2003 and 2004 ([Moore, interview, 2024](https://www.hey.gg/blog/minesweepergame)). The list of accepted world records that the Board Museum shows today has only the two oldest Intermediate records on the Dreamboard, 15 and 12 seconds from the year 2000 ([World Records](https://mzrg.com/js/mbm/records.html)). The 10 seconds that Bright's page of January 2004 calls the current record on this board isn't on it ([Bright, Minesweeper 0.34](https://www.curtisbright.com/msx/v0/minesweeper.html)).
 
