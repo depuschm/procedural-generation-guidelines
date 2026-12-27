@@ -12,7 +12,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 
 **Game pages to consider.** None of them has been researched yet, so look first whether the sources carry a page.
 
-- Next in line: Numberlink, the puzzle behind Flow Free. A maker's own description of a generator, a student's thesis, papers and open programs turned up in one search on 27 December. Nothing says how Flow Free itself makes its levels.
 - For Don't Starve one search found only players' descriptions of its world generator.
 - With known starting points: Trackmania (only plugins by players and a neural network turned up; no word from the makers), Shuffle Grand Prix (one short post of 2015 on three versions of its track generator), Darktide, the sound of GTA V (Japanese reports on the talk of 2014; the recording on GDC Vault can't be fetched by a script), The Void Rains Upon Her Heart (an interview of 2017 on bosses that attack in random order).
 - Searched once on 26 December, without a source by the makers on the generator: Tooth and Tail, Descenders, Unrailed!, Hexcells Infinite, Crypt of the NecroDancer. For Dungeon Alchemist only short remarks turned up. The studio of Future Unfolding wrote about its worlds, but its site bars AI assistants, so a person would have to read it. The same holds for Starsector, whose developer describes the making of its sectors on a blog that bars AI assistants. For The Battle of Polytopia, Slipways, Sundered, Avorion, Tiny Wings, Reassembly and Jetpack Joyride one search each found nothing by the makers on how the generator works.
@@ -87,6 +86,8 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - Two wishes for one arm: an umbrella against hail and an itching nose, settled by weights (Euphoria, `ANIM-16`)
 - When is nothing new any more?: a bead stringer whose motifs are known long before their neighbours are (Super Hexagon, `TAX-77`)
 - Seen from the short side: visitors walk towards a cat in the middle of a wide window (Super Hexagon, `BUL-17`)
+- Thirsty beds: pipes that must pass every garden bed and may not run beside themselves, with each rule switched on and off (Numberlink, `PUZZ-58`, `PUZZ-59`)
+- Harder because larger?: the same levels first together and then sorted by size (Numberlink, `PUZZ-12`)
 - Six ways to walk round a pond: the same path drawn by six methods, over a field of all paths of a small size (Slitherlink, `SBS-35`)
 - A maker who can't stop improving: what a habit gives away, and how much spoiling hides it (Slitherlink, `SBS-36`)
 - Half a maze, twice: the same rule at full width, and at half width with a mirror, until the last way dies (Entombed, `DUNG-46`)
