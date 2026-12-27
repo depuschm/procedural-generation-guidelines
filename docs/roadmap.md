@@ -90,7 +90,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - Who bit first?: two caterpillars, one leaf, two houses; which kinds of rule mind the order of the bites, and one rebuilt so that it doesn't (Rainbow Six Siege, `SEED-59`, `SEED-58`)
 - The moth-eaten curtain: damage that adds up, joined, left out or mended (Rainbow Six Siege, `MESH-32`)
 - What does a mouse hole let through?: a paper wall with listening points, and holes that fall between them (Rainbow Six Siege, `AUDIO-51`, `TAX-96`)
-- The puddles that seem to shrink: three hundred ducklings, equal puddles, nobody learns, and the crowd still seems to improve (Flappy Bird, `DESIGN-49`)
 - How much time does the next gap need?: a kite, washing lines, and the moment when the drawn height starts to count (Flappy Bird, `PLAT-3`)
 - My record grows by itself: skipping stones, and a thrower who never gets better (Flappy Bird, `DESIGN-48`)
 - The gecko that won't be moved: a foot that the visitor drags over stones, least movement against the strongest hold (Lone Echo, `ANIM-55`, `ANIM-44`)
