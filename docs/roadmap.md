@@ -86,7 +86,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - Two wishes for one arm: an umbrella against hail and an itching nose, settled by weights (Euphoria, `ANIM-16`)
 - When is nothing new any more?: a bead stringer whose motifs are known long before their neighbours are (Super Hexagon, `TAX-77`)
 - Seen from the short side: visitors walk towards a cat in the middle of a wide window (Super Hexagon, `BUL-17`)
-- Thirsty beds: pipes that must pass every garden bed and may not run beside themselves, with each rule switched on and off (Numberlink, `PUZZ-58`, `PUZZ-59`)
 - Harder because larger?: the same levels first together and then sorted by size (Numberlink, `PUZZ-12`)
 - Who bit first?: two caterpillars, one leaf, two houses; which kinds of rule mind the order of the bites, and one rebuilt so that it doesn't (Rainbow Six Siege, `SEED-59`, `SEED-58`)
 - The moth-eaten curtain: damage that adds up, joined, left out or mended (Rainbow Six Siege, `MESH-32`)

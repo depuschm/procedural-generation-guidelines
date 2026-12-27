@@ -97,6 +97,14 @@ How much does the rule carry? We listed every full board up to 5 by 5:
 | 5 by 5 | 232,227,462 | 125,226,998 | 72,013,056 | 16,027,290 | this page's own count, after [Yoshinaka et al., 2012](https://orsj.org/wp-content/corsj/or57-11/or57_11_616.pdf) |
 | 5 by 6 | 18,761,103,861 | not counted | not counted | 784,030,205 | [Yoshinaka et al., 2012](https://orsj.org/wp-content/corsj/or57-11/or57_11_616.pdf); this page's own count |
 
+The demo lets you lay the lines yourself, first with cells that may stay empty and then without.
+
+<div class="demo" data-demo="thirsty-beds" data-step="2" data-steps="1-4" markdown>
+
+[Interactive demo: Thirsty beds, steps 1 to 4](../../demos/thirsty-beds.html#step=2&steps=1-4)
+
+</div>
+
 So on 5 by 5 more than three of four puzzles with one solution owe it to the rule. Take the rule away, and they have several. The other way round a single solution doesn't force the lines to use every cell, at least not on tiny boards. On 4 by 5 there are 110,469 puzzles with exactly one solution in which no two equal marks are neighbours. Only 20,797 of them use every cell (this page's own count, after [Janko](https://www.janko.at/Raetsel/Arukone/index.htm)).
 
 ## When is there only one solution?
@@ -123,7 +131,7 @@ Larger boards can't be listed, but one can draw from all of them so that each is
 | 7 by 7, 7 | 0.2% | 82% | 79% | this page's own count, after [Yoshinaka et al., 2012](https://orsj.org/wp-content/corsj/or57-11/or57_11_616.pdf) |
 | 8 by 8, 8 | 8 of 200,000 | 72% | 68% | this page's own count, after [Yoshinaka et al., 2012](https://orsj.org/wp-content/corsj/or57-11/or57_11_616.pdf) |
 
-The first column falls so fast that drawing at random and testing comes to nothing from about 7 by 7 on. The second falls slowly, if there are enough lines. On 7 by 7, tidy boards have one solution in 97% of cases with ten lines, in 47% with five, and in 3% with three (this page's own count, after [gen.py](https://github.com/thomasahle/numberlink/blob/541c30cf23db90d6c1b874c8ab6d1b8d8054a401/gen/gen.py)).
+The first column falls so fast that drawing at random and testing comes to nothing from about 7 by 7 on. The second falls slowly. What counts for it is mostly how long the lines are, and hardly how large the board is. With about five cells to a line, 95 to 97% of the tidy boards of all four sizes have one solution (the count of the demo [below](#what-each-way-favours)). Full boards of any kind lose with the size as well, because each line more is one more chance to lie beside itself. On 7 by 7, tidy boards have one solution in 97% of cases with ten lines, in 47% with five, and in 3% with three (this page's own count, after [gen.py](https://github.com/thomasahle/numberlink/blob/541c30cf23db90d6c1b874c8ab6d1b8d8054a401/gen/gen.py)).
 
 ## A line that lies beside itself
 
@@ -138,7 +146,7 @@ A tidy board also has a law of its own. Two authors describe it, one for solving
 
 The reason is short. If the cell inside a turn were joined to one of its two neighbours on the line, it would belong to that line and lie beside it. So it can only be an end, or turn the same way. In all 16,074,198 tidy boards of 5 by 5 no turn breaks the law (this page's own count, after [Ahle, README](https://github.com/thomasahle/numberlink/blob/541c30cf23db90d6c1b874c8ab6d1b8d8054a401/README.md)). It also says why few lines and one solution don't go together easily. Three lines have six ends, so at most twelve rows hold all the turns of the board.
 
-There is a middle way between the two rules. Write into the rules that no line may lie beside itself, as [Puzzle Baron](https://numberlinks.puzzlebaron.com/) does, a site where one can play boards from Ahle's program ([Ahle, README](https://github.com/thomasahle/numberlink/blob/541c30cf23db90d6c1b874c8ab6d1b8d8054a401/README.md)). Then the many solutions with a detour don't count any more. Of the tidy boards that we drew on 5 by 5 to 8 by 8, with as many lines as rows, about 99% have only one solution under this rule. With three lines on 7 by 7 it is still 97% (this page's own count, after [Puzzle Baron](https://numberlinks.puzzlebaron.com/)).
+There is a middle way between the two rules. Write into the rules that no line may lie beside itself, as [Puzzle Baron](https://numberlinks.puzzlebaron.com/) does, a site where one can play boards from Ahle's program ([Ahle, README](https://github.com/thomasahle/numberlink/blob/541c30cf23db90d6c1b874c8ab6d1b8d8054a401/README.md)). Then the many solutions with a detour don't count any more. Of the tidy boards that we drew on 5 by 5 to 8 by 8, with as many lines as rows, about 99% have only one solution under this rule. The rule helps only together with full boards, though. If cells may stay empty, it changes nothing for a tidy board, because a second solution that lies beside itself always hides another one that doesn't. And on a full board that was made anyhow the two rules together usually leave no solution at all. With five lines on 5 by 5 that is so in 99 of 100 (our count, [demo](../../demos/thirsty-beds.html)). With three lines on 7 by 7, tidy boards still have one solution in 97% of cases (this page's own count, after [Puzzle Baron](https://numberlinks.puzzlebaron.com/)).
 
 ## What each way favours
 
@@ -151,8 +159,16 @@ Four of the ways side by side, at 8 by 8 cells. The first two rows are the measu
 | One walk, cut into lines | 8 | 13% | 19.1 | 34 | 29 of 200,000 | 171 of 200,000 | this page's own count, after [Zhu et al., 2026](https://arxiv.org/abs/2605.15458) |
 | Dominoes, joined | 11.1 | 41% | 18.2 | 25 | all | 71% | this page's own count, after [gen.go, 2012](https://github.com/thomasahle/numberlink/blob/541c30cf23db90d6c1b874c8ab6d1b8d8054a401/gen.go) |
 
-- **One walk, cut into lines, is hardly better than any full board.** Its lines turn less often, but nearly every board has one that lies beside itself, and then a second solution isn't far (this page's own count, after [Zhu et al., 2026](https://arxiv.org/abs/2605.15458)). For training a model this needn't be a fault. The test there looks at ends, connection and full use, and not at one given answer ([Zhu et al., 2026, appendix](https://arxiv.org/abs/2605.15458)).
-- **Dominoes that find no partner stay dominoes.** So 4 of 10 lines join two neighbours, and a player sees them at once. Ahle's newer program refuses such pairs ([gen.py](https://github.com/thomasahle/numberlink/blob/541c30cf23db90d6c1b874c8ab6d1b8d8054a401/gen/gen.py)), and Puzzle Madness throws the whole board away ([Puzzle Madness](https://puzzlemadness.co.uk/howwemakenumberlink/)).
+The demo takes the rules of the puzzle apart in an elephant's garden, and then sets ten ways to make a board side by side, on 5 by 5 with five lines.
+
+<div class="demo" data-demo="thirsty-beds" data-step="9" data-steps="5-10" markdown>
+
+[Interactive demo: Thirsty beds, steps 5 to 10](../../demos/thirsty-beds.html#step=9&steps=5-10)
+
+</div>
+
+- **One walk, cut into lines, is hardly better than any full board.** Its lines turn less often, but nearly every board has one that lies beside itself, and then a second solution isn't far (this page's own count, after [Zhu et al., 2026](https://arxiv.org/abs/2605.15458)). For training a model this needn't be a fault. The test there looks at ends, connection and full use, and not at one given answer ([Zhu et al., 2026, appendix](https://arxiv.org/abs/2605.15458)). The walk also leaves out most good puzzles. On 5 by 5 with five lines only 28 of 100 can come from it at all, because each line must begin beside the end of another (our count, [demo](../../demos/thirsty-beds.html)).
+- **Dominoes that find no partner stay dominoes.** So 4 of 10 lines join two neighbours, and a player sees them at once. Ahle's newer program refuses such pairs ([gen.py](https://github.com/thomasahle/numberlink/blob/541c30cf23db90d6c1b874c8ab6d1b8d8054a401/gen/gen.py)), and Puzzle Madness throws the whole board away ([Puzzle Madness](https://puzzlemadness.co.uk/howwemakenumberlink/)). All lines have an even number of cells, too, but for one on an odd board, since dominoes are only put together ([demo](../../demos/thirsty-beds.html)).
 - **Ends at random are rarely solvable, but fair.** Six pairs on random cells of 6 by 6 can be joined in 1 of about 560 tries. Of those that can, 17% have one solution, against 2.3% of all full boards with six lines. The reason is what is drawn. A puzzle with a thousand solutions is a thousand boards, but only one set of ends (this page's own count, after [Lelipaly, 2025](https://theses.liacs.nl/pdf/2025-2026-LelipalyJJoshua.pdf)).
 
 ### A test on two colours
