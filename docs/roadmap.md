@@ -111,7 +111,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - The night watch hangs two doors: a school that lets everybody get to a room, and a cake that nobody should get to (Subversion, `DUNG-6`, `CITY-14`)
 - One line that grows, at three sizes: streets, garden plots and the rooms of a doll's house, and where it fails (Subversion, `CITY-14`)
 - Two hundred bells on one wire: how rich a simulated thing may be before a generator can't make it any more (Subversion, `SIM-8`)
-- A tower of luggage, built from the top: suitcases on a platform, a rule for each case against a test of the whole pile (Angry Birds levels, `PUZZ-60`)
 - Which case can the porter take?: what starts to move when one case goes, by a quick look and by the sum of forces (Angry Birds levels)
 - Three ways to write down a tower: as a picture, as single drops and as whole rows, each copied with a few errors (Angry Birds levels, `ML-36`)
 - The museum night with a wrong turn: a curve for the evening, creaking floors and night lights, and a child without a map (Sonancia, `DESIGN-19`)
