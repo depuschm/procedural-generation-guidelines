@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "species-alre": "lucide/worm",
     "mapgen4": "lucide/brush",
     "dungeons-of-dredmor": "lucide/cheese",
     "tiny-wings": "lucide/rainbow",
