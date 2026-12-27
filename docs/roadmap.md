@@ -118,7 +118,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - Twenty-five flower beds: a gardener's bed beside a chart with a bed of every kind, full at once and with nearly the same bed in every field (Evolutionary Dungeon Designer, `SBS-7`)
 - The branch that nobody misses: a picture's formula as a hanging mobile, and which parts can be cut off without changing the picture (Genetic Images, `SBS-22`)
 - Twenty cards, thirteen pictures: random formulas dealt face down, and a guess from the formula alone which ones show nothing (Genetic Images, `TAX-29`)
-- Shine through, or change: two related recipes blended as finished pictures and as recipes (Genetic Images, `TEX-48`)
 - One number or two: a tortoise on a tea tray slides over mounds whose width and depth are drawn apart or together, and the days lie wide apart or close (Tiny Wings, `SEED-46`)
 - The steep street that only one likes: three riders on the same hills, and a dial for the steepness (Tiny Wings, `PLAT-12`)
 - Ruler or test rider?: ten drafts of a hill for tomorrow, measured, or tried by a rider like you and by another (Tiny Wings, `PLAT-13`)

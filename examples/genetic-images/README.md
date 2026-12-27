@@ -102,7 +102,15 @@ The same loop of showing and picking was used for other things. What was bred an
 | *Primordial Dance*, a film | Abstract pictures, joined by "genetic cross dissolves": the program finds where two formulas agree and blends the results only where they differ. The last sequence warps a human face (Developer) | The order of the pictures isn't explained (this page's reading) | [Sims, Prix Ars Electronica 1992](https://webarchive.ars.electronica.art/en/archives/prix_archive/prix_projekt.asp%3FiProjectID=2424.html), [Sims, 1991](https://www.karlsims.com/papers/SimsSiggraph91.pdf), section 4.5 |
 | *Liquid Selves*, a film | Curved surfaces from formulas that were mutated, mated and picked, and formulas that warp a picture (Developer) | Particles, morphing between faces and masks, clouds, and heads modelled from polygons (Developer) | [Sims, Prix Ars Electronica 1992](https://webarchive.ars.electronica.art/en/archives/prix_archive/prix_projekt.asp%3FiProjectID=2424.html) |
 
-The blend deserves a second look. If two formulas share a root and differ inside, the picture between them isn't one picture shining through another: the shared outer parts work on the mixture. If the roots differ, an ordinary dissolve is all that comes out ([Sims, 1991](https://www.karlsims.com/papers/SimsSiggraph91.pdf)). McGuire built it again and calls the result "completely alien to our common experience with simple distortion or blending" ([McGuire, 2000](https://cs.brown.edu/people/morgan/aa/paper/evolver-paper.htm)).
+The blend deserves a second look. If two formulas share a root and differ inside, the shared outer parts work on the mixture, and "interesting motions can occur". If the roots differ, an ordinary dissolve is all that comes out ([Sims, 1991](https://www.karlsims.com/papers/SimsSiggraph91.pdf)). McGuire built it again and calls the result "completely alien to our common experience with simple distortion or blending" ([McGuire, 2000](https://cs.brown.edu/people/morgan/aa/paper/evolver-paper.htm)).
+
+**They can, but needn't.** A shared part makes something new only if it bends the mixture, such as a wave, a fold or a threshold. A part that only weighs, adds or turns hands the mixture on, and then the film is exactly the ordinary dissolve. In our [demo](../../demos/shine-through-or-change.html) with woven rugs that happened for 23 of 100 pairs of parent and child. And kinship isn't what helps: two unrelated rugs lost half of the double image once both got the same waves as their last step, while parent and child lost about a fifth on average. How often a film turns out plain depends on the mixture of steps.
+
+<div class="demo" data-demo="shine-through-or-change" data-step="5" data-steps="2-7" markdown>
+
+[Interactive demo: Shine through, or change, steps 2 to 7](../../demos/shine-through-or-change.html#step=5&steps=2-7)
+
+</div>
 
 ## The installation
 

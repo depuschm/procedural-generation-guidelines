@@ -143,6 +143,14 @@ The rotation needs no new numbers, works for every genome, and returns by itself
 
 No source speaks of a test for the transitions. In our model with straight lines, 23% of their frames would fail the test that both ends passed, and 81% of the transitions have at least one such frame (this page's own model, after [Draves, 2005](https://draves.org/evomusart05/evomusart05draves.pdf) and [flam3-genome.c](https://github.com/scottdraves/flam3/blob/1cdfc77275821182ad3c057e629c75a240dd52d3/flam3-genome.c)). A dim moment between two bright pictures can be welcome, of course.
 
+How many frames must one test? In the [demo](../../demos/shine-through-or-change.html) below, with woven rugs in place of sheep, one frame halfway finds 84 of 100 dull films. Two, at a third and at two thirds, find only 58, because most films are dullest in the middle. Seven find 96. The demo also lets a number travel, as the sheep do, and shows one that must not: a number that is only a name for a pattern.
+
+<div class="demo" data-demo="shine-through-or-change" data-step="9" data-steps="8-9" markdown>
+
+[Interactive demo: Shine through, or change, steps 8 to 9](../../demos/shine-through-or-change.html#step=9&steps=8-9)
+
+</div>
+
 ## What the numbers can show
 
 Draves asked whether the votes improve the flock ([Draves, 2005](https://draves.org/evomusart05/evomusart05draves.pdf)). The database of that time is public: one [file](https://draves.org/evomusart05/165.xml) with 6,401 sheep from 13 May to 13 October 2004, each with its parents, times, rating and genome. We counted in it. Like the paper, we start at 13 July, when the limit on votes came in. Of the 3,977 sheep since then, 3,474 were born, which means drawn. The *peak* of a sheep is the highest rating that it ever had.
