@@ -12869,6 +12869,9 @@ These sites answer scripted requests with a bot check, so CI's link checks skip 
 | https://www.pcgamer.com/untitled-goose-game-vinyl-soundtrack-has-a-neat-trick-up-its-sleeve/ | curl on 2026-12-28: HTTP 200, no redirect; "It's a double grooved vinyl" | the vinyl record | examples/untitled-goose-game/README.md |
 | https://www.gamesradar.com/untitled-goose-game-preview/ | curl on 2026-12-28: HTTP 200, no redirect; "a fantastic Dutch troop of geese that just march through towns" (the page has "this fantastic") | how the goose was animated | examples/untitled-goose-game/README.md |
 | https://goose.game/history/ | curl on 2026-12-28: HTTP 200, no redirect; 1.0.2 to 1.1.4, "Added a two-player game mode" | versions | examples/untitled-goose-game/README.md |
+| https://www.cambridge.org/core/journals/journal-of-the-history-of-economic-thought/article/cobweb-theory-market-stability-and-price-expectations/EF014F2F0378CB5CE259E12E5CDD5C2D | curl on 2026-12-28: HTTP 200, no redirect; footnote 8: "explosive oscillation" goes with a price elasticity of supply greater than that of demand | history and border of the cobweb | specific/ecosystems-and-economies/README.md |
+| https://web.mit.edu/jsterman/www/SDG/beergame.html | curl on 2026-12-28: HTTP 200, no redirect; confirms "the supply pipe line contains more than enough" and that customers' demand rises once, from four to eight cases | swings from late answers | specific/ecosystems-and-economies/README.md |
+| https://econpapers.repec.org/RePEc:oup:qjecon:v:52:y:1938:i:2:p:255-280. | curl on 2026-12-28: HTTP 200 after a temporary redirect (302); the summary names continuous, divergent and convergent fluctuation and lags of two and three periods | kinds of swings of the cobweb | demos/everybody-bakes-pretzels.html |
 
 ## Only partly checked
 

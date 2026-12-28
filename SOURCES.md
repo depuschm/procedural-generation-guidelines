@@ -49,7 +49,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-4003 sources.
+4005 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -3279,6 +3279,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Podheim #77, Valheim Developer Reveals Ashlands Challenges & Looks to Deep North (Eyre, May 2024, video)](https://www.youtube.com/watch?v=TPhPMqt3wBU) | [examples/valheim](examples/valheim/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-23 |
 | 6 | [Podheim #78, Full Interview with Valheim Programmer (Smårs, May 2024, video)](https://www.youtube.com/watch?v=5VImqVhWocc) | [examples/valheim](examples/valheim/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-23 |
 | 6 | [PoEDB community wiki, Modifiers](https://poedb.tw/us/Modifiers) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
+| 6 | [Poitras, Cobweb Theory, Market Stability, and Price Expectations (Journal of the History of Economic Thought, 2023)](https://www.cambridge.org/core/journals/journal-of-the-history-of-economic-thought/article/cobweb-theory-market-stability-and-price-expectations/EF014F2F0378CB5CE259E12E5CDD5C2D) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-28 |
 | 6 | [Poivet, Pelachaud and Auvray, Breaking Players' Expectations: the Role of Non-player Characters' Coherence and Consistency (2025)](https://arxiv.org/abs/2512.07388) | [specific/characters](specific/characters/README.md) | 2026-12-22 |
 | 6 | [Polgar, History of Chess960 (FIDE, 2025)](https://www.fide.com/history-of-chess960/) | [examples/chess960](examples/chess960/README.md) | 2026-12-22 |
 | 6 | [Poloni, Notes on the Bastet algorithm](https://fph.altervista.org/prog/bastetalgo.html) | [examples/tetris](examples/tetris/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-23 |
@@ -3647,6 +3648,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Steenberg, Game Development Tools of Love (the game) (2014, video)](https://www.youtube.com/watch?v=khmFGThc5TI) | [examples/love](examples/love/README.md) | 2026-12-27 |
 | 6 | [Stefan Gustavson, webgl-noise](https://github.com/stegu/webgl-noise) | [general/noise](general/noise.md) | 2026-11-28 |
 | 6 | [Stephenson and Renz, Agent-Based Adaptive Level Generation for Dynamic Difficulty Adjustment in Angry Birds (2019)](https://arxiv.org/abs/1902.02518) | [examples/angry-birds-levels](examples/angry-birds-levels/README.md) | 2026-12-27 |
+| 6 | [Sterman, Teaching Takes Off: Flight Simulators for Management Education, "The Beer Game" (MIT)](https://web.mit.edu/jsterman/www/SDG/beergame.html) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-28 |
 | 6 | [Stern, Virtual Babyz: Believable Agents with Narrative Intelligence (AAAI Fall Symposium, 1999)](https://cdn.aaai.org/Symposia/Fall/1999/FS-99-01/FS99-01-009.pdf) | [examples/petz](examples/petz/README.md) | 2026-12-22 |
 | 6 | [Steve Haske, 'Starbound' Offers a Totally Different Kind of Space Adventure (Inverse, 2016)](https://www.inverse.com/article/19751-starbound-developer-interview-finn-brice) | [examples/starbound](examples/starbound/README.md) | 2026-11-29 |
 | 6 | [Stevens and Raybould, Designing a Game for Music: Integrated Design Approaches for Ludic Music and Interactivity (Oxford Handbook of Interactive Audio, 2014)](https://eprints.leedsbeckett.ac.uk/id/eprint/8394/1/DesigningAGameForMusicIntegratedDesignApproachesForLudicMusicInteractivityPV-STEVENS.pdf) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-22 |

@@ -139,7 +139,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - The burrow that leans to the left: a box of rooms with doors on two sides, evenly and unevenly, and who notices a mirror image (The Dungeoning, `DUNG-45`)
 - Which two rooms are farthest apart?: one pair, ten pairs, 300, two searches, and a tunnel that fools them (The Dungeoning, `DUNG-5`)
 - It all began in one room: guess the first room of a level, with one to six tunnels that hide it (The Dungeoning, `DUNG-7`)
-- Everybody bakes pretzels: one price that each sale lowers, bakers who all see the same good price, and a market that swings (Offworld Trading Company)
 - The buyer who never says no: a jam shop that never pays less than three coins (Offworld Trading Company, `ECO-11`)
 - The same valley again: ten thousand postcards in a box, and what the back of the card gives away (Offworld Trading Company, `SEED-31`, `SEED-15`)
 - A hedgehog in every jam jar: jars numbered one after the other, animals by ranges, by a shuffled table or by the whole number, and two faults kept apart (Found numbers, `SEED-4`)
