@@ -132,7 +132,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - What did the counter count?: a creature in front of a wall, a jump key and two counters, one of which stops at the first key that is down (MarioGAN, `SBS-1`)
 - One sign for a hut: the same small network learns huts from four signs and from one (MarioGAN, `ML-36`)
 - Find the squares: one forest's edge read in ten ways, and the reader marks where a grid shows before the counts appear (Just Cause, `VEG-22`)
-- One tree in ten: a rule, a map and a list of corrections that grows, until the rule changes under them (Just Cause, `VEG-14`)
 - Sculpt after planting: ground lowered under a finished wood, and trees in the air and in the water (Just Cause, `TERR-9`)
 - The right tram at the wrong stop: six lines, one tram at a time, a die or a list, and a friendly dispatcher who guesses (Endless Web, `SEED-14`, `ITEM-19`)
 - Six lost lanterns on a web: a tour through settings, with goals at the ends of the lines or inside (Endless Web)

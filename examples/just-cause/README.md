@@ -55,7 +55,7 @@ What if people correct the result? Say that each correction takes 8 bytes.
 | The same, with 1 tree in 100 corrected by hand | 4.8 MB | our own sum, after [Avalanche Studios in the Jungle, 2013](https://www.youtube.com/watch?v=8q_m7MtU2IA) |
 | The same, with 1 tree in 10 corrected by hand | 12 MB | our own sum, after [Avalanche Studios in the Jungle, 2013](https://www.youtube.com/watch?v=8q_m7MtU2IA) |
 
-So corrections don't spoil the saving. The list is as small only when more than half of all trees have been touched. But at one tree in ten the corrections already take twice as much room as the map. The byte counts are ours. How the studio stored its trees we found in no source.
+So corrections don't spoil the saving. The list is as small only when more than half of all trees have been touched. But at one tree in ten the corrections already take twice as much room as the map. The byte counts are ours. How the studio stored its trees we found in no source. All this holds for a list with five bytes for each tree. If place and kind follow from the square that a tree grows in, one bit for each square stores the whole forest. So memory isn't the best reason to keep the rule. That the rule can be changed is ([demo](../../demos/one-tree-in-ten.html)).
 
 ## How it works
 
@@ -75,8 +75,14 @@ No source gives the steps for a Just Cause game. Kraftling and Ljunggren, the di
 Three remarks.
 
 - **The rules are the design.** "There's no magic 'create world' button", says Pihl. The rules "have been carefully designed", and where the result is bad, "good old-fashioned manual labour" mends it ([Pihl and Darnis in PC Gamer, July 2019](https://www.pcgamer.com/how-the-hunter-call-of-the-wild-devs-create-the-prettiest-forests/)).
-- **One change moves everything.** By altering the values of the rules, artists can make "huge changes to how the world is perceived with little effort" ([Kraftling and Ljunggren in 80 Level, March 2019](https://80.lv/articles/generation-zero-behind-the-scenes)). What then becomes of the plants that somebody had moved by hand, no source that we found says.
+- **One change moves everything.** By altering the values of the rules, artists can make "huge changes to how the world is perceived with little effort" ([Kraftling and Ljunggren in 80 Level, March 2019](https://80.lv/articles/generation-zero-behind-the-scenes)). What then becomes of the plants that somebody had moved by hand, no source that we found says. In our demo it depends on how a correction is remembered. By the number of the tree, fewer than 1 of 100 still does what was meant after 10% more trees. By the square or the place it's 99 ([demo](../../demos/one-tree-in-ten.html)).
 - **Rules place more than plants.** Each reserve of Call of the Wild also has hundreds of thousands of "need zones" for its animals, and rules make them ([Pihl and Darnis in PC Gamer, July 2019](https://www.pcgamer.com/how-the-hunter-call-of-the-wild-devs-create-the-prettiest-forests/)).
+
+<div class="demo" data-demo="one-tree-in-ten" data-step="3" data-steps="1-6" markdown>
+
+[Interactive demo: One tree in ten, steps 1 to 6](../../demos/one-tree-in-ten.html#step=3&steps=1-6)
+
+</div>
 
 ### What the rules stand on
 
@@ -124,6 +130,12 @@ A tree that hangs in the air is a fault that anybody can see. Do such trees stil
 | 7 December 2026 | Trees taken out of a lake, a bush taken off a road, "some floating rocks and vegetation" brought down | [Patch 9.4 notes](https://callofthewild.thehunter.com/en/news/patch-notes-9-4) |
 
 Two things strike us. Most faults are named by the hut, lake or road beside them. That fits a world where people look closely only at the places they use (our reading). And the two trees at the huts were mended one at a time. The notes don't say whether a rule or a hand had put them there. Step 7 above offers a possible cause: in Generation Zero, on the same engine, the terrain gets its last changes after the plants are in ([Kraftling and Ljunggren in 80 Level, March 2019](https://80.lv/articles/generation-zero-behind-the-scenes)). That Call of the Wild is made in the same order is our guess. Whoever works like that needs a pass that sets everything down again, as [Ghost Recon Wildlands](../ghost-recon-wildlands/README.md) had one every day.
+
+<div class="demo" data-demo="one-tree-in-ten" data-step="8" data-steps="7-10" markdown>
+
+[Interactive demo: One tree in ten, steps 7 to 10](../../demos/one-tree-in-ten.html#step=8&steps=7-10)
+
+</div>
 
 The work itself can go wrong as well. The summary of the talk of 2013 names troubles in the studio's making of content: "unreliable compilers, long turnaround times and broken builds". It promises to tell what was mended in the years after Just Cause 2 ([SIGGRAPH 2013 course, website](https://github.com/pjcozzi/massiveworlds/blob/02f24325cb071572286f7a8282a2a12e483f01da/index.html)). *Compiler* here means the program that turns the artists' data into the form that the game loads (our reading).
 
