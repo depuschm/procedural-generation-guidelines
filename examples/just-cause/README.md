@@ -158,7 +158,7 @@ The tools above read maps, and maps have cells. How large they were, how the too
 
 In rows 6 and 7 the borders are those of the smaller cells. The number in brackets is what one would see there without a grid.
 
-**Tricks in reading hide the squares, but push the edge away.** Ways 2 and 3 make the grid almost or quite invisible. In exchange the edge lies farther off than with no trick at all.
+**Tricks in reading hide the squares, but push the edge away.** Ways 2 and 3 make the grid almost or quite invisible. In exchange the edge lies farther off than with no trick at all. How far depends on the size of the shift, not on its kind. A typical shift is 4.6 metres in way 2 and 8 in ways 3 and 4. At the same size all three put the edge equally far off, by 5.3 metres. They differ only in how much the edge frays ([demo](../../demos/the-path-that-grew-over.html)).
 
 **We had expected the lot to hide the grid completely. It doesn't quite.** With way 2, 35% of the changes still sit on a border instead of 30%. The lot makes a soft slope from forest to meadow, and the middle of the slope lies on the border between the cells (our own model; the pick is described in [Wohllaib, GDC 2021](https://www.youtube.com/watch?v=Ibe1JBF5i5Y)).
 
@@ -166,7 +166,13 @@ In rows 6 and 7 the borders are those of the smaller cells. The number in bracke
 
 **Bending isn't hiding.** Long waves carry whole squares aside. The changes sit on the borders no more often than by chance, but the edge still runs in stairs.
 
-**What is stored counts most.** One byte for the share does as well as sixteen cells of types in its place. Even 2 bits beat four times as many cells.
+**What is stored counts most.** One byte for the share does as well as sixteen cells of types in its place. Even 2 bits beat four times as many cells. And for the same byte, four smaller cells with 2 bits each do a little better than one with 8, 0.7 metres against 0.9 ([demo](../../demos/the-path-that-grew-over.html)).
+
+<div class="demo" data-demo="the-path-that-grew-over" data-step="3" data-steps="1-5" markdown>
+
+[Interactive demo: The path that grew over, steps 1 to 5](../../demos/the-path-that-grew-over.html#step=3&steps=1-5)
+
+</div>
 
 One question remains. Could somebody know the share? Yes, if the rule can be asked many times for each cell while the map is made, or if a brush with a soft edge paints it. If you get a finished map of types, you can't, and ways 1 to 5 are all that is left. Then way 5 is right more often, and ways 2 and 3 hide the squares better.
 
@@ -186,6 +192,14 @@ Then somebody cuts a path through the wood. A straight lane, free of trees, in a
 | 10. Share, own limit for each spot | 19% | 36% | 50% | 60% | 73% | 80% | our own model, for hand work as in [Pihl and Darnis in PC Gamer, July 2019](https://www.pcgamer.com/how-the-hunter-call-of-the-wild-devs-create-the-prettiest-forests/) |
 
 For narrow lanes the best way of the first table is the worst. A lane of half a cell seldom takes more than half of a cell, and the average with the neighbours brings it below one half. So the lane grows over. A map of types tears it into pieces, but at least keeps its area. For wide lanes the share is the best again.
+
+**Free ground isn't a way through.** Say that a bush fills a square of 4 metres, and that nobody squeezes between two that touch at a corner. Then a lane of 8 metres can be walked from end to end in only 2 of 100 cases with a map of types, although half of its ground is free, and never with a map of shares. At 16 metres, one whole cell, it turns round: 96 of 100 lanes hold in the map of shares and 10 in the map of types. That one needs up to 1.4 cells, for lanes that run at 45 degrees ([demo](../../demos/the-path-that-grew-over.html), 4,000 straight lanes of 160 metres for each width).
+
+<div class="demo" data-demo="the-path-that-grew-over" data-step="6" data-steps="6-10" markdown>
+
+[Interactive demo: The path that grew over, steps 6 to 10](../../demos/the-path-that-grew-over.html#step=6&steps=6-10)
+
+</div>
 
 So a path or a road doesn't belong in that map. Keep it as a line with a width, and clear the spots along it afterwards. In Generation Zero roads are such curves ([Kraftling and Ljunggren in 80 Level, March 2019](https://80.lv/articles/generation-zero-behind-the-scenes)), though nobody says that this was the reason. Outerra also keeps its roads as lines ([Outerra](../outerra/README.md#a-road-on-ground-that-isnt-there-yet)).
 
@@ -237,5 +251,5 @@ The tests count, they don't look. Whether a person sees 35% in place of 30%, or 
 | After the last change to the ground, set every plant down again, and search for trees in the air and in lakes by program | [`TERR-9`](../../specific/terrain/README.md#TERR-9) | [Patch notes, June 2025](https://callofthewild.thehunter.com/en/news/snowfall-update-patch-notes-june-16th-2025), [Patch 9.2 notes](https://callofthewild.thehunter.com/en/news/patch-notes-9-2), [Patch 9.4 notes](https://callofthewild.thehunter.com/en/news/patch-notes-9-4) |
 | Choose between height map and volume by whether you need caves and overhangs, and count the new tools as part of the price | [`TERR-1`](../../specific/terrain/README.md#TERR-1) | [Blomberg in MCV, October 2015](https://mcvuk.com/development-news/how-cat-scan-technology-is-building-just-cause-3s-world/) |
 | If plants are read from a coarse map, store how much of each cell is forest, not only whether. If you only have types, average them to be nearer the truth, or shift the lookup to hide the squares | [`VEG-22`](../../specific/vegetation/README.md#VEG-22) | our own model, for a tool as in [Pihl and Darnis in PC Gamer, July 2019](https://www.pcgamer.com/how-the-hunter-call-of-the-wild-devs-create-the-prettiest-forests/) |
-| Keep paths and roads as lines. A map of shares loses most of what is narrower than about three quarters of a cell | [`VEG-29`](../../specific/vegetation/README.md#VEG-29). For roads in the ground see [`TERR-51`](../../specific/terrain/README.md#TERR-51) | [Kraftling and Ljunggren in 80 Level, March 2019](https://80.lv/articles/generation-zero-behind-the-scenes), our own model |
+| Keep paths and roads as lines. A map of shares loses most of what is narrower than about three quarters of a cell, and a way through needs a whole one | [`VEG-29`](../../specific/vegetation/README.md#VEG-29). For roads in the ground see [`TERR-51`](../../specific/terrain/README.md#TERR-51) | [Kraftling and Ljunggren in 80 Level, March 2019](https://80.lv/articles/generation-zero-behind-the-scenes), our own model |
 | End the forest as a texture on the ground, by way of batches and billboards | [`VEG-5`](../../specific/vegetation/README.md#VEG-5) | [Persson in TechRadar, May 2015](https://www.techradar.com/news/gaming/mad-max-shows-off-the-future-of-video-game-graphics-today-1292720) |
