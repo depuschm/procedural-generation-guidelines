@@ -49,7 +49,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-4023 sources.
+4031 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -993,6 +993,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Mojang, Minecraft Snapshot 21w41a](https://www.minecraft.net/en-us/article/minecraft-snapshot-21w41a) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md), [general/randomness](general/randomness.md) | 2026-12-19 |
 | 7 | [Mojang, New World Generation in Java Available for Testing](https://www.minecraft.net/en-us/article/new-world-generation-java-available-testing) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md), [examples/minecraft/terrain](examples/minecraft/terrain.md), [specific/terrain](specific/terrain/README.md) | 2026-11-28 |
 | 7 | [Mojang, The road to Dungeons (2020)](https://www.minecraft.net/en-us/article/the-road-dungeons) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md), [general/taxonomy](general/taxonomy.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-23 |
+| 7 | [Molinari, answers in Using your own music (Soundodger+, Steam forum, 11 October 2013)](https://steamcommunity.com/app/247140/discussions/0/792923683723407317/) | [examples/soundodger](examples/soundodger/README.md), [general/taxonomy](general/taxonomy.md), [specific/bullet-patterns](specific/bullet-patterns/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-28 |
+| 7 | [Molinari, Soundodger+ editor tutorials, part 4: bullets (video, September 2013)](https://www.youtube.com/watch?v=cNOTaumQbOI) | [examples/soundodger](examples/soundodger/README.md), [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-12-28 |
 | 7 | [Molyneux, Classic Game Postmortem: Populous (GDC 2011)](https://www.youtube.com/watch?v=VIaK6y5kdro) | [examples/populous](examples/populous/README.md), [general/taxonomy](general/taxonomy.md), [specific/terrain](specific/terrain/README.md) | 2026-12-24 |
 | 7 | [Mongeau, Behind the Sound of No Man's Sky: A Q&A with Paul Weir on Procedural Audio (A Sound Effect, 2017)](https://www.asoundeffect.com/no-mans-sky-sound-procedural-audio/) | [examples/no-mans-sky](examples/no-mans-sky/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-11-29 |
 | 7 | [Montfort, Curveship-py 0.6.01 (source code, 2020)](https://nickm.com/curveship/curveship-py-0601.zip) | [examples/curveship](examples/curveship/README.md), [specific/derived-content](specific/derived-content/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-23 |
@@ -3060,6 +3062,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Mojang, Minecraft Dungeons Diaries: Gameplay (video, before the release)](https://www.youtube.com/watch?v=rn4rPCTrpLM) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-23 |
 | 6 | [Mojang, Minecraft Snapshot 20w28a](https://www.minecraft.net/en-us/article/minecraft-snapshot-20w28a) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/history](examples/minecraft/history.md), [examples/minecraft/terrain](examples/minecraft/terrain.md) | 2026-11-28 |
 | 6 | [Mojang, Minecraft Snapshot 23w04a](https://www.minecraft.net/en-us/article/minecraft-snapshot-23w04a) | [specific/textures](specific/textures/README.md) | 2026-12-21 |
+| 6 | [Molinari, Soundodger 2, editor tutorial 2: bullets (video, October 2021)](https://www.youtube.com/watch?v=nRcOOuCIiFw) | [examples/soundodger](examples/soundodger/README.md) | 2026-12-28 |
+| 6 | [Molinari, Soundodger 2, editor tutorial 4: events and advanced bullets (video, October 2021)](https://www.youtube.com/watch?v=g9SilUuqSmY) | [examples/soundodger](examples/soundodger/README.md) | 2026-12-28 |
+| 6 | [Molinari, Soundodger+ editor tutorials, part 2: moving through the editor (video, September 2013)](https://www.youtube.com/watch?v=mKmzb9QCJao) | [examples/soundodger](examples/soundodger/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-28 |
+| 6 | [Molinari, Soundodger+ editor tutorials, part 3: spin rate and time warp (video, September 2013)](https://www.youtube.com/watch?v=UNSCfha97ds) | [examples/soundodger](examples/soundodger/README.md) | 2026-12-28 |
+| 6 | [Molinari, Soundodger+ editor tutorials, part 5: more bullets (video, this upload November 2022)](https://www.youtube.com/watch?v=R-I6N2br3eI) | [examples/soundodger](examples/soundodger/README.md) | 2026-12-28 |
+| 6 | [Molinari, Soundodger+ FAQ (Steam forum, 2013 to 2015)](https://steamcommunity.com/app/247140/discussions/0/792923683730646076/) | [examples/soundodger](examples/soundodger/README.md) | 2026-12-28 |
 | 6 | [Molyneux, Postmortem: Lionhead Studios' Black & White (Game Developer)](https://www.gamedeveloper.com/design/postmortem-lionhead-studios-i-black-white-i-) | [examples/black-and-white](examples/black-and-white/README.md), [specific/behaviour](specific/behaviour/README.md), [specific/characters](specific/characters/README.md) | 2026-12-04 |
 | 6 | [Montfort and contributors, curveship.js (commit 4d5b984, 2022)](https://codeberg.org/nickmontfort/curveship/raw/commit/4d5b9848f301368aab4384b055982c8ac59d6b66/curveship.js) | [examples/curveship](examples/curveship/README.md) | 2026-12-23 |
 | 6 | [Montfort and Pérez y Pérez, Integrating a Plot Generator and an Automatic Narrator to Create and Tell Stories (2008)](https://nickm.com/if/mexica-nn_ijwcc08.pdf) | [examples/curveship](examples/curveship/README.md), [specific/quests](specific/quests/README.md) | 2026-12-23 |
@@ -4079,7 +4087,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-9882 sources.
+9919 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -4557,6 +4565,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [ByteRiot (Maschinen-Mensch), Dynamite and map generation (Steam forum, June 2015)](https://steamcommunity.com/app/358130/discussions/0/618463446165796389/) | [examples/curious-expedition](examples/curious-expedition/README.md) | 2026-12-23 |
 | 5 | [ByteRiot (Maschinen-Mensch), Unwinnable Map (Steam forum, June 2015)](https://steamcommunity.com/app/358130/discussions/1/618463446158806127/) | [examples/curious-expedition](examples/curious-expedition/README.md) | 2026-12-23 |
 | 5 | [Caballero, Team play was considered, but accessibility will be the real key to "the new stage of Tetris" (Gamereactor, 2025)](https://www.gamereactor.eu/team-play-was-considered-but-accessibility-will-be-the-real-key-to-the-new-stage-of-tetris-1647543/) | [examples/tetris](examples/tetris/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-23 |
+| 5 | [Cachia, Aquilina, Martínez and Yannakakis, Procedural Generation of Music-Guided Weapons (University of Malta, 2014)](https://www.um.edu.mt/library/oar//bitstream/123456789/29718/1/Procedural_generation_of_music-guided_weapons_2014.pdf) | [examples/soundodger](examples/soundodger/README.md) | 2026-12-28 |
 | 5 | [Cai et al., Spec2Game (2026)](https://arxiv.org/abs/2610.04253) | [examples/crisp-game-lib](examples/crisp-game-lib/README.md) | 2026-12-26 |
 | 5 | [Calderara, Unexpected Feelings: Counterfactual History in The Seven Cities of Gold (DiGRA 2025, extended abstract)](https://dl.digra.org/index.php/dl/article/download/2543/2536/2572) | [examples/seven-cities-of-gold](examples/seven-cities-of-gold/README.md) | 2026-12-24 |
 | 5 | [Caligari87, fan-maintained OBLIGE 7.70 repository (GitHub)](https://github.com/caligari87/Oblige) | [examples/obsidian](examples/obsidian/README.md) | 2026-12-02 |
@@ -6386,7 +6395,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Mojang, Ask Mojang Home Edition #3: Extra Levels?! (video, 2020)](https://www.youtube.com/watch?v=gj5csQJ6Tz8) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
 | 5 | [Mojang, Minecraft Dungeons Diaries: Flames of the Nether DLC (video, 2021)](https://www.youtube.com/watch?v=2mtAJJMrlTM) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
 | 5 | [Mojang, Speedrunning Minecraft!](https://www.minecraft.net/en-us/article/speedrunning-minecraft) | [general/randomness](general/randomness.md) | 2026-11-28 |
-| 5 | [Molinari, The Anatomy of a Shmup (2010)](https://www.gamedeveloper.com/design/the-anatomy-of-a-shmup) | [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-12-22 |
+| 5 | [Molinari, answer in Question about Auto-Gen (Soundodger+, Steam forum, January 2014)](https://steamcommunity.com/app/247140/discussions/0/630802344469221018/) | [examples/soundodger](examples/soundodger/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-28 |
+| 5 | [Molinari, Soundodger 2 Sunday #32 (stream, April 2023)](https://www.youtube.com/watch?v=xLTTersyOhA) | [examples/soundodger](examples/soundodger/README.md), [specific/game-design](specific/game-design/README.md) | 2026-12-28 |
+| 5 | [Molinari, Soundodger 2 Sunday #33 (stream, April 2023)](https://www.youtube.com/watch?v=BJLqP3hzgDk) | [examples/soundodger](examples/soundodger/README.md) | 2026-12-28 |
+| 5 | [Molinari, Soundodger 2, editor tutorial 1: setting up (video, October 2021)](https://www.youtube.com/watch?v=2O2CmrPHTUk) | [examples/soundodger](examples/soundodger/README.md) | 2026-12-28 |
+| 5 | [Molinari, Soundodger+ editor tutorials, part 1: setting up (video, September 2013)](https://www.youtube.com/watch?v=8EwQr8Ht-Fc) | [examples/soundodger](examples/soundodger/README.md) | 2026-12-28 |
+| 5 | [Molinari, The Anatomy of a Shmup (2010)](https://www.gamedeveloper.com/design/the-anatomy-of-a-shmup) | [examples/soundodger](examples/soundodger/README.md), [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-12-22 |
 | 5 | [Montfort, Different Ways of Narrating with Curveship-js (TextGenEd, 2023)](https://wacclearinghouse.org/repository/collections/textgened/creative-explorations/different-ways-of-narrating-with-curveship-js/) | [examples/curveship](examples/curveship/README.md) | 2026-12-23 |
 | 5 | [Monthly Economic Report](https://www.eveonline.com/news/view/monthly-economic-report-october-2025) | [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
 | 5 | [Morton, Sims don't plan anything (PC Gamer, 2026)](https://www.pcgamer.com/games/the-sims/sims-dont-plan-anything-says-former-sims-4-developer-though-he-always-wanted-to-program-them-to-its-always-shot-down-rightfully-so/) | [examples/the-sims](examples/the-sims/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-22 |
@@ -8701,6 +8715,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Blizzard, Overwatch Patch Notes, October 2018](https://overwatch.blizzard.com/en-us/news/patch-notes/live/2018/10/) | [examples/overwatch-sound](examples/overwatch-sound/README.md) | 2026-12-26 |
 | 4 | [Blobfish, Patch 1.1.11 (Steam, 19 June 2025)](https://steamcommunity.com/games/1942280/announcements/detail/499450652730065116) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
 | 4 | [Blobfish, Patch 1.1.2.0 (Steam, 27 October 2024)](https://steamcommunity.com/games/1942280/announcements/detail/4529024857187287522) | [examples/brotato](examples/brotato/README.md) | 2026-12-02 |
+| 4 | [Blü, Level making: the good, the bad and the ugly (Soundodger+, Steam guide, 2016 and 2017)](https://steamcommunity.com/sharedfiles/filedetails/?id=615908493) | [examples/soundodger](examples/soundodger/README.md), [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-12-28 |
 | 4 | [Boardwalk Puzzles, Shaping a Better Puzzle Experience (2025)](https://boardwalkpuzzles.com/blogs/puzzle-blog/shaping-a-better-puzzle-experience) | [examples/palapeli](examples/palapeli/README.md) | 2026-12-26 |
 | 4 | [Bobby, Endless Space 2 Review (eXplorminate, 18 May 2017)](https://explorminate.org/endless-space-2-review/) | [examples/endless-space-2](examples/endless-space-2/README.md) | 2026-12-26 |
 | 4 | [Boddy, Minecraft Dungeons breaks down Ancient Hunts and Apocalypse Plus changes (Windows Central, 17 February 2021)](https://www.windowscentral.com/minecraft-dungeons-breaks-down-ancient-hunts-and-apocalypse-plus-changes-flames-nether-dlc) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
@@ -10631,6 +10646,14 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Mojang, Minecraft Dungeons live demo! Release month! Cows! (X019, video, 2019)](https://www.youtube.com/watch?v=AWNM93KyvOM) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
 | 4 | [Mojang, New Pets Are Here! - Minecraft Dungeons (video, October 2022)](https://www.youtube.com/watch?v=2HMY0qyIDXI) | [examples/minecraft-dungeons](examples/minecraft-dungeons/README.md) | 2026-12-23 |
 | 4 | [Mojo, Secret History of Monkey Island 2: Trivia (2008)](https://mixnmojo.com/features/sitefeatures/LucasArts-Secret-History-Monkey-Island-2-LeChucks-Revenge/5) | [examples/monkey-island-2](examples/monkey-island-2/README.md) | 2026-12-22 |
+| 4 | [Molinari and players, How to show hitbox? (Soundodger+, Steam forum, October 2013)](https://steamcommunity.com/app/247140/discussions/0/792923683900903797/) | [examples/soundodger](examples/soundodger/README.md) | 2026-12-28 |
+| 4 | [Molinari, Soundodger 2 Sunday #26: creator contest (stream, December 2022)](https://www.youtube.com/watch?v=PJaRo7P89LY) | [examples/soundodger](examples/soundodger/README.md) | 2026-12-28 |
+| 4 | [Molinari, Soundodger 2, update 0.1.3 (video, November 2021)](https://www.youtube.com/watch?v=XvTdv-a8p2I) | [examples/soundodger](examples/soundodger/README.md) | 2026-12-28 |
+| 4 | [Molinari, Soundodger 2, update 0.2.1 (video, January 2022)](https://www.youtube.com/watch?v=jlkl3SRrGdA) | [examples/soundodger](examples/soundodger/README.md) | 2026-12-28 |
+| 4 | [Molinari, Soundodger 2, update 0.5.0 (video, December 2022)](https://www.youtube.com/watch?v=zUUz2G5Dh-o) | [examples/soundodger](examples/soundodger/README.md) | 2026-12-28 |
+| 4 | [Molinari, Soundodger Sunday #11 (stream, June 2015)](https://www.youtube.com/watch?v=mQiRoXi-Nc4) | [examples/soundodger](examples/soundodger/README.md) | 2026-12-28 |
+| 4 | [Molinari, Soundodger+ Sunday #41 (stream, July 2020)](https://www.youtube.com/watch?v=vvg-75XnLqA) | [examples/soundodger](examples/soundodger/README.md) | 2026-12-28 |
+| 4 | [Molinari, Soundodger, launch trailer for the web (video, 18 June 2013)](https://www.youtube.com/watch?v=_jVAVeUVN_g) | [examples/soundodger](examples/soundodger/README.md) | 2026-12-28 |
 | 4 | [Monaco 2 (Steam)](https://store.steampowered.com/app/1063030/) | [examples/monaco-2](examples/monaco-2/README.md) | 2026-12-27 |
 | 4 | [Montfort and Bogost, Racing the Beam (book page, 2009)](https://nickm.com/books/racing_the_beam/) | [examples/pitfall](examples/pitfall/README.md) | 2026-12-24 |
 | 4 | [Montfort, Curveship 0.5 Released (2011)](https://nickm.com/post/2011/02/curveship_released/) | [examples/curveship](examples/curveship/README.md) | 2026-12-23 |
@@ -10999,6 +11022,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Pixel Dungeon, Room.java](https://github.com/watabou/pixel-dungeon/blob/master/src/com/watabou/pixeldungeon/levels/Room.java) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
 | 4 | [Pixelkin, Crossy Road Castle Review (10 September 2024)](https://pixelkin.org/2024/09/10/crossy-road-castle-review/) | [examples/crossy-road](examples/crossy-road/README.md) | 2026-12-26 |
 | 4 | [Plant, Super Meat Boy Forever Review (Xbox Tavern, 2021)](https://www.xboxtavern.com/super-meat-boy-forever-review/) | [examples/super-meat-boy-forever](examples/super-meat-boy-forever/README.md) | 2026-12-23 |
+| 4 | [plat, How to make a level: 101 (Soundodger+, Steam guide, 2016)](https://steamcommunity.com/sharedfiles/filedetails/?id=724574953) | [examples/soundodger](examples/soundodger/README.md) | 2026-12-28 |
 | 4 | [PlatinumGames, Meet PlatinumGames' NieR:Automata team! Part 2 (2016)](https://www.platinumgames.com/official-blog/article/9018) | [examples/nier-automata](examples/nier-automata/README.md) | 2026-12-23 |
 | 4 | [Plausible Concept, Bad North news archive (2018)](https://www.badnorth.com/news?offset=1545413640036) | [examples/bad-north](examples/bad-north/README.md) | 2026-12-05 |
 | 4 | [Plausible Concept, Bad North team](https://www.badnorth.com/team) | [examples/bad-north](examples/bad-north/README.md) | 2026-12-05 |
@@ -11524,6 +11548,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Solver and others, Old World Quick Questions and answers (CivFanatics, page 15, August 2024)](https://forums.civfanatics.com/threads/old-world-quick-questions-and-answers-and-faq.671541/page-15) | [examples/old-world](examples/old-world/README.md), [specific/quests](specific/quests/README.md) | 2026-12-23 |
 | 4 | [Sonancia - From Level to Audio (video, August 2017)](https://www.youtube.com/watch?v=9cS8LUBA2LY) | [examples/sonancia](examples/sonancia/README.md) | 2026-12-27 |
 | 4 | [songsettings.js](https://github.com/pernyblom/pernyblom.github.io/blob/4c7bda3cd3457bed7a781f2fe879ddf97651f4e9/abundant-music/js/songsettings.js) | [examples/abundant-music](examples/abundant-music/README.md) | 2026-12-23 |
+| 4 | [Soundodger 2 (Steam, store page)](https://store.steampowered.com/app/1400910/Soundodger_2/) | [examples/soundodger](examples/soundodger/README.md) | 2026-12-28 |
+| 4 | [Soundodger+ (Steam, store page)](https://store.steampowered.com/app/247140/Soundodger/) | [examples/soundodger](examples/soundodger/README.md) | 2026-12-28 |
+| 4 | [Soundodger+, most helpful player reviews (Steam community)](https://steamcommunity.com/app/247140/reviews/?browsefilter=toprated&filterLanguage=all) | [examples/soundodger](examples/soundodger/README.md), [specific/bullet-patterns](specific/bullet-patterns/README.md) | 2026-12-28 |
 | 4 | [sounds-some-sounds 3.1.1, presets (lib/jsfx/index.js)](https://github.com/abagames/sounds-some-sounds/blob/f89e93c5dd183a76b24c5d25d5eca4b55bfbd434/lib/jsfx/index.js) | [examples/crisp-game-lib](examples/crisp-game-lib/README.md) | 2026-12-26 |
 | 4 | [sounds-some-sounds 3.1.1, random.ts](https://github.com/abagames/sounds-some-sounds/blob/f89e93c5dd183a76b24c5d25d5eca4b55bfbd434/src/random.ts) | [examples/crisp-game-lib](examples/crisp-game-lib/README.md) | 2026-12-26 |
 | 4 | [Source Setup (te4.org wiki)](https://te4.org/wiki/Source_Setup) | [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md) | 2026-12-02 |
@@ -11667,6 +11694,14 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Strange, Your Stage Australia Comparison Test Drive (Inside Sim Racing, 2017, video)](https://www.youtube.com/watch?v=HjJKpUD_rVQ) | [examples/dirt-4](examples/dirt-4/README.md) | 2026-12-23 |
 | 4 | [Strauss and Co, US 8,847,949 B1: Streaming replicated geographic data for display in a three-dimensional environment (Google, 2014)](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/8847949) | [specific/vegetation](specific/vegetation/README.md) | 2026-12-15 |
 | 4 | [Stuart, 17 Clue Proof](https://www.sudokuwiki.org/17_Clue_Proof) | [examples/sudokuwiki](examples/sudokuwiki/README.md) | 2026-12-22 |
+| 4 | [Studio Bean, Soundodger 2, beta version 0.2.6 (Steam, 19 April 2022)](https://store.steampowered.com/news/app/1400910/view/3206008758347936565) | [examples/soundodger](examples/soundodger/README.md) | 2026-12-28 |
+| 4 | [Studio Bean, Soundodger 2, patch 0.1.3 (Steam, 17 November 2021)](https://store.steampowered.com/news/app/1400910/view/3128308348049373994) | [examples/soundodger](examples/soundodger/README.md) | 2026-12-28 |
+| 4 | [Studio Bean, Soundodger 2, S4 levels (Steam, 24 November 2026)](https://store.steampowered.com/news/app/1400910/view/683019270749160245) | [examples/soundodger](examples/soundodger/README.md) | 2026-12-28 |
+| 4 | [Studio Bean, Soundodger 2, update 0.2.0 (Steam, 24 January 2022)](https://store.steampowered.com/news/app/1400910/view/3120432756096402324) | [examples/soundodger](examples/soundodger/README.md) | 2026-12-28 |
+| 4 | [Studio Bean, Soundodger+, update of 6 March 2017 (Steam)](https://store.steampowered.com/news/app/247140/view/2912096327582405476) | [examples/soundodger](examples/soundodger/README.md) | 2026-12-28 |
+| 4 | [Studio Bean, Soundodger+, update of 9 December 2014 (Steam)](https://store.steampowered.com/news/app/247140/view/2912096327582405584) | [examples/soundodger](examples/soundodger/README.md) | 2026-12-28 |
+| 4 | [Studio Bean, Soundodger+: editor tutorials](https://soundodger.com/editor/) | [examples/soundodger](examples/soundodger/README.md) | 2026-12-28 |
+| 4 | [Studio Bean, The Relaunch of Soundodger+ (Steam, 30 June 2024)](https://store.steampowered.com/news/app/247140/view/6850618508611718600) | [examples/soundodger](examples/soundodger/README.md) | 2026-12-28 |
 | 4 | [Stålberg, Garden paths](https://steamcommunity.com/games/1291340/announcements/detail/2762348389370620345) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
 | 4 | [Stålberg, Nintendo Switch and Mobile](https://steamcommunity.com/games/1291340/announcements/detail/3051724959161181453) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
 | 4 | [Stålberg, Plop plop plop!](https://steamcommunity.com/games/1291340/announcements/detail/2950386280138711217) | [examples/townscaper](examples/townscaper/README.md) | 2026-12-01 |
@@ -12419,6 +12454,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [8BitBeard, DLC content? (Steam forum, 2025)](https://steamcommunity.com/app/1555980/discussions/0/612032279991046741/) | [examples/mother-machine](examples/mother-machine/README.md) | 2026-12-23 |
 | 3 | [[0.32.2] Performance Issues (forum, February 2020)](https://community.boxelware.com/index.php?/topic/6033-0322-performance-issues/) | [examples/avorion](examples/avorion/README.md) | 2026-12-28 |
 | 3 | [A player, Better Map Generator Options? (Steam, Transport Fever 2, 2024)](https://steamcommunity.com/app/1066780/discussions/0/4635989156416290255/) | [examples/transport-fever](examples/transport-fever/README.md) | 2026-12-26 |
+| 3 | [A player, review of Soundodger+ (Steam, 14 October 2014)](https://steamcommunity.com/profiles/76561198016536762/recommended/247140/) | [examples/soundodger](examples/soundodger/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-28 |
+| 3 | [A player, review of Soundodger+ (Steam, 22 March 2020)](https://steamcommunity.com/profiles/76561198974232764/recommended/247140/) | [examples/soundodger](examples/soundodger/README.md) | 2026-12-28 |
+| 3 | [A player, review of Soundodger+ (Steam, 28 April 2016)](https://steamcommunity.com/id/Noxis_/recommended/247140/) | [examples/soundodger](examples/soundodger/README.md) | 2026-12-28 |
+| 3 | [A player, review of Soundodger+ (Steam, 7 September 2015)](https://steamcommunity.com/id/HauntedFurret/recommended/247140/) | [examples/soundodger](examples/soundodger/README.md) | 2026-12-28 |
+| 3 | [A player, review of Soundodger+ (Steam, 8 July 2014)](https://steamcommunity.com/id/Ser_Junie/recommended/247140/) | [examples/soundodger](examples/soundodger/README.md) | 2026-12-28 |
+| 3 | [A player, review of Soundodger+ (Steam, in Chinese, 15 May 2016)](https://steamcommunity.com/id/lostemple/recommended/247140/) | [examples/soundodger](examples/soundodger/README.md) | 2026-12-28 |
 | 3 | [A player, review of The Crush House (Steam, 10 August 2024)](https://steamcommunity.com/id/goodguygenc/recommended/2337820/) | [examples/the-crush-house](examples/the-crush-house/README.md) | 2026-12-26 |
 | 3 | [A player, review of The Crush House (Steam, 11 August 2024)](https://steamcommunity.com/profiles/76561198083571011/recommended/2337820/) | [examples/the-crush-house](examples/the-crush-house/README.md) | 2026-12-26 |
 | 3 | [A player, review of The Crush House (Steam, 15 August 2024)](https://steamcommunity.com/id/desertmoongw/recommended/2337820/) | [examples/the-crush-house](examples/the-crush-house/README.md) | 2026-12-26 |
@@ -13307,10 +13348,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [PlatinumGames, NieR:Automata shipments exceed 3.5 million (2018)](https://www.platinumgames.com/official-blog/article/10072) | [examples/nier-automata](examples/nier-automata/README.md) | 2026-12-23 |
 | 3 | [Players on the repair of the card drawing bug in Fallen London (Failbetter forum, October 2019)](https://community.failbettergames.com/t/major-bug-in-the-card-drawing-mechanism/18985/31) | [examples/fallen-london](examples/fallen-london/README.md) | 2026-12-24 |
 | 3 | [Players on what is procedural in Road 96 (Steam discussion, 2022)](https://steamcommunity.com/app/1466640/discussions/0/3410930328917323776) | [examples/road-96](examples/road-96/README.md) | 2026-12-24 |
+| 3 | [Players, Auto-gen overdoes things (Soundodger+, Steam forum, November 2014)](https://steamcommunity.com/app/247140/discussions/0/617320628234735891/) | [examples/soundodger](examples/soundodger/README.md), [specific/game-design](specific/game-design/README.md) | 2026-12-28 |
 | 3 | [Players, Does anyone remember the name of the original trade hub? (EVE Online forum, 2020)](https://forums.eveonline.com/t/does-anyone-remember-the-name-of-the-original-trade-hub/226828) | [examples/eve-online](examples/eve-online/README.md) | 2026-12-27 |
 | 3 | [Players, Flat maps are a lie (Steam, Transport Fever, 2017)](https://steamcommunity.com/app/446800/discussions/0/135512305401428235/) | [examples/transport-fever](examples/transport-fever/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-26 |
 | 3 | [Players, Generated towns and cities (Steam, Transport Fever 3, 2025)](https://steamcommunity.com/app/3493540/discussions/0/594034910828796564/) | [examples/transport-fever](examples/transport-fever/README.md) | 2026-12-26 |
 | 3 | [Players, How to stimulate town growth (Steam, Transport Fever 2, 2023)](https://steamcommunity.com/app/1066780/discussions/0/3879346999825598874/) | [examples/transport-fever](examples/transport-fever/README.md) | 2026-12-26 |
+| 3 | [Players, I was expecting auto generate to have more bullets (Soundodger+, Steam forum, June 2014)](https://steamcommunity.com/app/247140/discussions/0/522729358790125037/) | [examples/soundodger](examples/soundodger/README.md) | 2026-12-28 |
 | 3 | [Players, Industry placement and resource sourcing makes no sense (Steam, Transport Fever 3, 2026)](https://steamcommunity.com/app/3493540/discussions/0/588439235122499349/) | [examples/transport-fever](examples/transport-fever/README.md) | 2026-12-26 |
 | 3 | [Players, Map building game Improvements (Steam, Transport Fever 3, 2025)](https://steamcommunity.com/app/3493540/discussions/0/686365798279686983/) | [examples/transport-fever](examples/transport-fever/README.md) | 2026-12-26 |
 | 3 | [Players, Map generator (Steam, Transport Fever 3, 2026)](https://steamcommunity.com/app/3493540/discussions/0/588439235122610471/) | [examples/transport-fever](examples/transport-fever/README.md) | 2026-12-26 |
@@ -13318,6 +13361,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Players, My issue with TF3 (Steam, Transport Fever 3, 2026)](https://steamcommunity.com/app/3493540/discussions/0/588440437425970415/) | [examples/transport-fever](examples/transport-fever/README.md) | 2026-12-26 |
 | 3 | [Players, Roads: city problem (Steam, Transport Fever, 2018)](https://steamcommunity.com/app/446800/discussions/0/1752358461535070418/) | [examples/transport-fever](examples/transport-fever/README.md) | 2026-12-26 |
 | 3 | [Players, Towns on Mountains (Steam, Transport Fever 3, 2026)](https://steamcommunity.com/app/3493540/discussions/0/804594822447953019/) | [examples/transport-fever](examples/transport-fever/README.md) | 2026-12-26 |
+| 3 | [Players, Where is Auto-Gen Mode? (Soundodger 2, Steam forum, 2022)](https://steamcommunity.com/app/1400910/discussions/0/3464974615673679640/) | [examples/soundodger](examples/soundodger/README.md) | 2026-12-28 |
 | 3 | [Playgridia, Is Minesweeper Luck? (2026)](https://playgridia.com/en/blog/is-minesweeper-luck) | [examples/minesweeper](examples/minesweeper/README.md) | 2026-12-26 |
 | 3 | [PlayStation LifeStyle, The PlayStation Classics: Vib-Ribbon (2019)](https://www.playstationlifestyle.net/2019/04/05/the-playstation-classics-vib-ribbon-psone-classic) | [examples/vib-ribbon](examples/vib-ribbon/README.md) | 2026-12-26 |
 | 3 | [Pocket Gamer, Really Bad Chess is out now on Android (2017)](https://www.pocketgamer.com/really-bad-chess/zach-gages-really-bad-chess-is-out-now-on-android-published-by-noodlecake/) | [examples/really-bad-chess](examples/really-bad-chess/README.md) | 2026-12-23 |
@@ -13649,6 +13693,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Stoo, Frontier: Elite 2 (A Force For Good, 2003)](https://forceforgood.co.uk/simulation/frontier-elite-2/) | [examples/frontier-elite-2](examples/frontier-elite-2/README.md) | 2026-12-24 |
 | 3 | [Stormbirds, Recap of the FSA Live Interview with Austin Meyer and Anna Cicognani (2022)](https://stormbirds.blog/2022/07/16/recap-of-the-fsa-live-interview-with-x-planes-austin-meyers-and-orbx-ceo-anna-cicognani/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
 | 3 | [Streets of Rogue Wiki, Daily Run](https://streetsofrogue.fandom.com/wiki/Daily_Run) | [examples/streets-of-rogue](examples/streets-of-rogue/README.md) | 2026-12-23 |
+| 3 | [Studio Bean, Soundodger+: DLC](https://soundodger.com/dlc/) | [examples/soundodger](examples/soundodger/README.md) | 2026-12-28 |
 | 3 | [SudokuWiki, Daily Sudoku](https://www.sudokuwiki.org/Daily_Sudoku) | [examples/sudokuwiki](examples/sudokuwiki/README.md) | 2026-12-22 |
 | 3 | [SudokuWiki, Puzzle Packs](https://www.sudokuwiki.org/ACSPuzzles.aspx) | [examples/sudokuwiki](examples/sudokuwiki/README.md) | 2026-12-22 |
 | 3 | [Sumo Digital, Spyder case study](https://www.sumo-digital.com/case-studies/spyder/) | [examples/spyder](examples/spyder/README.md) | 2026-12-23 |
