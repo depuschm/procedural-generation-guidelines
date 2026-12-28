@@ -90,7 +90,7 @@ How often would that happen? We rebuilt the level as far as the article tells it
 
 **One key in eight lies where not everybody looks.** Before we counted, we had put it at one in three. A third of the rooms are dead ends when a level has grown. But the tunnels open a third of these, and entrance and exit often take one or two of the rest. What counts is only how many rooms are hidden. Without tunnels, and with so few dead ends hidden that a level again has 1.2 hidden rooms, the result is nearly the same as with two tunnels: 13% of the keys, 8% of the games ([our model](#how-our-numbers-were-made)).
 
-**The spare keys hide the fault.** The first two missed keys have no consequence. So of the games that fail, only 3 in 100 fail by level 5, and half of them at level 13 or later. Without spare keys 64% of all games would fail, and 43 in 100 of these by level 5 ([our model](#how-our-numbers-were-made)). When a player at last stands at a door, the cause lies many levels back. And whoever made the game knows how hidden rooms look. If one finds them all, no game fails, so one's own play can't show the fault (our remark). One post from level 9 fits this well, and proves nothing.
+**The spare keys hide the fault.** The first two missed keys have no consequence. So of the games that fail, only 3 in 100 fail by level 5, and half of them at level 13 or later. Without spare keys 64% of all games would fail, and 43 in 100 of these by level 5 ([our model](#how-our-numbers-were-made)). A player who at last stands at a door has missed the key of that very level. But the first missed key lies eight levels back on average, and nobody had noticed it ([demo](../../demos/the-key-is-in-there.html)). And whoever made the game knows how hidden rooms look. If one finds them all, no game fails, so getting stuck is something that the maker never sees (our remark). It helps to write down where each key lay. That shows the fault within 23 levels in 95 of 100 cases ([demo](../../demos/the-key-is-in-there.html)). One post from level 9 fits this well, and proves nothing.
 
 What helps?
 
@@ -102,7 +102,15 @@ What helps?
 | At the exit, the player hears that something is still hidden, and then finds it 8 times in 10 | 1.7% | 5.4% | A text or a sound | [our model](#how-our-numbers-were-made) |
 | The key's chest never stands in a hidden room | **0%** | **0%** | One condition. Hidden rooms keep all other chests | [our model](#how-our-numbers-were-made) |
 
-The last line is so simple that it needs no model. Dead Cells came to it as well. With its seventh update in 2018 the notes say: "Main Scrolls can no longer spawn in secret areas" ([Dead Cells, update 7](https://deadcells.com/patchnotes/7)). These scrolls are the main reward there and raise the player's stats ([Dead Cells](../dead-cells/README.md#how-it-works)). Whether Donnelly changed the rule isn't told. Two days before the post, version 1.0 had "changed number of keys generated", and the notes don't say in which direction ([Build notes](https://steamcommunity.com/app/295870/discussions/0/558755530145716707/)).
+The last line is so simple that it needs no model. Dead Cells came to it as well. In version 7.4 of April 2018 the notes say: "Main Scrolls can no longer spawn in secret areas" ([Dead Cells, update 7](https://deadcells.com/patchnotes/7)). These scrolls are the main reward there and raise the player's stats ([Dead Cells](../dead-cells/README.md#how-it-works)). Whether Donnelly changed the rule isn't told. Two days before the post, version 1.0 had "changed number of keys generated", and the notes don't say in which direction ([Build notes](https://steamcommunity.com/app/295870/discussions/0/558755530145716707/)).
+
+The demo tells it with a penguin in a hotel, and asks how many testers it takes to find such a fault. With two spare keys it's 40 who play to the end, without spare keys 3.
+
+<div class="demo" data-demo="the-key-is-in-there" data-step="7" data-steps="5-10" markdown>
+
+[Interactive demo: The key is in there, somewhere, steps 5 to 10](../../demos/the-key-is-in-there.html#step=7&steps=5-10)
+
+</div>
 
 ## As many doors on the left as on the right?
 
@@ -140,7 +148,7 @@ Donnelly suspects that there is "a less wasteful way" to find two rooms that lie
 - **Two searches.** Start in any room, go to the farthest one, and from there again to the farthest. In a tree that always gives the longest way. With tunnels it misses it now and then ([our model](#how-our-numbers-were-made)).
 - **One search from every room.** It always finds the longest way. With 67 rooms that is 67 searches, where the pairs took 300 ([our model](#how-our-numbers-were-made)).
 
-There is a side effect. The longest way tends to end in dead ends. On levels without tunnels both of its ends are dead ends in 94 of 100 cases, and with two tunnels in 57 ([our model](#how-our-numbers-were-made)). These are the rooms that step 5 likes to hide. So a program with both rules must say which comes first, or the exit is hidden too. How the game does it isn't told.
+There is a side effect. The longest way tends to end in dead ends. On levels without tunnels both of its ends are dead ends in 94 of 100 cases, and with two tunnels in 57. After 300 drawn pairs it's 89 and 53 ([our model](#how-our-numbers-were-made)). These are the rooms that step 5 likes to hide. So a program with both rules must say which comes first, or the exit is hidden too. How the game does it isn't told.
 
 ## Three ways to begin
 
@@ -182,7 +190,7 @@ In what we could read we found no number of rooms in the library or on a level, 
 | Give every doorway a side and a size, and join only equal ones. Then rooms can be drawn without knowing their neighbours | [`DUNG-2`](../../specific/dungeons/README.md#DUNG-2) | [Donnelly, 2015](https://www.gamedeveloper.com/design/procedural-level-generation-in-the-dungeoning) |
 | What a player needs belongs where everybody can see it. Hidden places are for extras (our wording) | [`ITEM-6`](../../specific/items/README.md#ITEM-6), [`DUNG-55`](../../specific/dungeons/README.md#DUNG-55) | [Steam forum, 2014](https://steamcommunity.com/app/295870/discussions/0/558755530422583110/), [Dead Cells, update 7](https://deadcells.com/patchnotes/7) |
 | If something is hidden, let the player know that much | [`DUNG-49`](../../specific/dungeons/README.md#DUNG-49) | [Steam forum, 2014](https://steamcommunity.com/app/295870/discussions/0/558755530422583110/) |
-| Take the reserve away before you test a promise. Spare keys, lives or bombs move a failure far from its cause | [`TAX-89`](../../general/taxonomy.md#TAX-89) | [our model](#a-key-that-nobody-finds), after the [Steam forum, 2014](https://steamcommunity.com/app/295870/discussions/0/558755530422583110/) |
+| Take the reserve away before you test a promise. Spare keys, lives or bombs hide the first misses. Or write down at each exit how much is left | [`TAX-89`](../../general/taxonomy.md#TAX-89) | [our model](#a-key-that-nobody-finds), after the [Steam forum, 2014](https://steamcommunity.com/app/295870/discussions/0/558755530422583110/) |
 | A level that grows from one room looks like a tree. Join rooms that are near on the map and far on foot | [`DUNG-7`](../../specific/dungeons/README.md#DUNG-7) | [Donnelly, 2015](https://www.gamedeveloper.com/design/procedural-level-generation-in-the-dungeoning) |
 | Count your rooms by the sides on which they open, and make enough that open on both. An uneven stock shows in the shape of the level sooner than in its variety | [`DUNG-45`](../../specific/dungeons/README.md#DUNG-45) | [Donnelly, 2015](https://www.gamedeveloper.com/design/procedural-level-generation-in-the-dungeoning), [our model](#as-many-doors-on-the-left-as-on-the-right) |
 | Choose entrance and exit last, by the way between them. On a level with fewer rooms than you would try pairs, search once from every room | [`DUNG-5`](../../specific/dungeons/README.md#DUNG-5) | [Donnelly, 2015](https://www.gamedeveloper.com/design/procedural-level-generation-in-the-dungeoning), [our model](#the-longest-of-a-few-hundred-ways) |

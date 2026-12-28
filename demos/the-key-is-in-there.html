@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The key is in there, somewhere: a promise that is kept and still leaves guests at a locked lift</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { font: inherit; padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  @media (max-width: 560px) {   /* all steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; padding: 3px 4px; }
+    .embed .ccap { min-height: 4.35em; }   /* room for three lines, so that the controls stay in place */
+  }
+  @media (max-width: 380px) {   /* the same row in the frame of the site on a phone, 343 px wide */
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .cnav { padding-left: 5px; padding-right: 5px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 1px; }
+    .embed .cnav .btn { min-width: 28px; padding: 3px 2px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 2.6em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .side p + h3, .side .legend + h3 { margin-top: 14px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; position: relative; }
+  /* A slider with a Play button, or a row of buttons. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .ctl .line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ctl input[type="range"] { flex: 1 1 auto; min-width: 60px; width: auto; margin: 0; }
+  .ctl .btn { padding: 4px 11px; min-width: 5.2em; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1.4 1 260px; max-width: 390px; font-size: .84rem; color: var(--muted); min-width: 0; min-height: 34px; }
+  .ckey .ctl .line { flex: 1 1 auto; min-width: 0; }
+  .ckey .ctl output { flex: none; min-width: 3.1em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .controls .ctl output { min-width: 3.1em; }
+  .controls input[type="range"] { width: 100%; margin: 2px 0; }
+  .ckey label.check { flex: 1 1 210px; }
+  .embed .credit { white-space: nowrap; }
+  @media (max-width: 380px) { .embed .credit .aft { display: none; } }
+  .controls label, .controls .ctl { justify-content: flex-start; }
+  .controls .check { align-self: end; min-height: 34px; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ctl.few .btn { min-width: 0; } .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; }
+  .ckey .ctl.few .btn { padding: 3px 10px; } .ckey .line .btn { white-space: nowrap; } .tog .line { gap: 5px; }
+  .tog .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; } .tog .btn:disabled { opacity: 1; }
+  @media (max-width: 380px) { .ckey .ctl.few .btn { padding: 3px 8px; } }
+  /* On a phone every step has the same room: four lines for the caption and two rows for the controls. */
+  .embed.narrow .ccap { min-height: 5.8em; }
+  .embed.narrow .ckey { min-height: 80px; align-content: flex-start; }
+  .side .long { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; } .side .long { margin-bottom: 8px; } .side .long:focus-visible { outline: 3px solid var(--accent); }
+  .note p { margin: 0 0 8px; } .note p:last-child { margin-bottom: 0; }
+  .ckey label:has(select) { flex: 0 1 auto; max-width: 100%; } .ckey select { flex: 0 1 auto; }
+  .ckey label output.word { min-width: 4.4em; } .ckey label output { min-width: 3.4em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } .legend .long-item { grid-column: 1 / -1; }
+  .side .legend + p { margin-top: 8px; }
+  .side pre { margin: 0 0 8px; font: 11px/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: auto; }
+  .btn[hidden] { display: none; }
+  .ckey .ctl:has(select) { flex: 0 1 auto; } .ctl select { min-width: 0; }
+  .ctl.few .btn { min-width: 0; white-space: nowrap; }
+  .controls .ctl.few .line { flex-wrap: wrap; gap: 6px; }
+  .ckey .ctl.few .line { gap: 5px; }
+  .side .long { max-height: 170px; }
+  /* On a wide full page a long legend scrolls beside the picture instead of pushing the steps down. */
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 470px; overflow: auto; } }
+  .side:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  /* ---- This demo ---- */
+  .ctl .btn { min-width: 0; flex: none; white-space: nowrap; }
+  .ckey .ctl.few .btn { padding: 3px 9px; } .ckey .btn:disabled, .ctl .btn:disabled { opacity: .45; }
+  @media (max-width: 420px) { .ckey .ctl .line { gap: 4px; } .ckey .ctl { max-width: 100%; } }
+  .controls .ctl output { white-space: nowrap; flex: none; } .controls .ctl input[type="range"] { min-width: 40px; }
+  canvas#view { -webkit-tap-highlight-color: transparent; touch-action: pan-y pinch-zoom; } canvas#view:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+  @media (max-width: 380px) { .ckey .ctl.few .line { gap: 4px; } }
+  .ctl .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .ckey .ctl { flex: 1 1 250px; } .ckey .ctl.few { flex: 0 1 auto; }
+  .ckey label output, .ckey .ctl output { min-width: 3em; } .ckey #walkOut, .ckey #builtOut { min-width: 4em; } .ckey #sparesOut, .ckey #likeOut { min-width: 1.4em; }
+  .ckey .ctl .btn { min-height: 30px; padding: 3px 9px; font-size: .82rem; } #go { min-width: 4.4em; }
+  .ckey .ctl.few.tog > .ls { display: inline; white-space: nowrap; }
+  .embed.narrow .ccap { min-height: 5.8em; }   /* room for four lines on every phone */
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>The key is in there, somewhere</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>A program builds the floors of a hotel, and on every floor the lift to the next one is locked. It promises a key on each floor, and it keeps that promise. Still some guests end up in front of a shut lift, with no key. How can both be true, how often does it happen, and why did nobody tell the maker? The question comes from <a href="../examples/the-dungeoning/#a-key-that-nobody-finds">our page on The Dungeoning</a>, where a player found no key on level 9. The rules are <a href="../specific/dungeons/#DUNG-55">DUNG-55</a>, on what every player needs, <a href="../specific/dungeons/#DUNG-49">DUNG-49</a>, on saying that something is hidden, and <a href="../general/taxonomy/#TAX-89">TAX-89</a>, on testing a promise without its reserve. <strong>This is a model. The hotel, the penguin and every number are this page’s own, how guests look is a guess, and nothing was tested with people.</strong></p>
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="440" role="img" tabindex="0" aria-label="The plan of a hotel floor"></canvas>
+      <div class="meta">
+        <span id="budgetLine"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" role="region" tabindex="0" aria-label="Legend and internal state"></div>
+  </div>
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this state</button>
+  </div>
+  <div class="controls">
+    <label><span class="lx">Name of the hotel. It decides everything that comes by lot (any text)</span><span class="ls">Name</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Name of the hotel, the seed of everything random"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label><span class="lx">Rooms built so far, then the passages (or keys A, D)</span><span class="ls">Built</span> <output id="builtOut"></output><input type="range" id="built" aria-label="Rooms and passages built so far"></label>
+    <label><span class="lx">Floor of this hotel (or keys W, S)</span><span class="ls">Floor</span> <output id="floorOut"></output><input type="range" id="floor" aria-label="Floor of this hotel"></label>
+    <div class="ctl"><span class="lx">Walk of the penguin (or keys A, D, and Space to walk)</span><span class="ls">Walk</span><div class="line"><input type="range" id="walk" aria-label="Rooms on the walk of the penguin"><output id="walkOut"></output><button class="btn" id="go" type="button">Walk</button></div></div>
+    <label><span class="lx">Dead ends that get a curtain</span><span class="ls">Curtains</span> <output id="hideOut"></output><input type="range" id="hide" aria-label="Share of the dead ends that get a curtain, in percent"></label>
+    <label><span class="lx">How much likelier a hidden room holds a chest</span><span class="ls">Likelier</span> <output id="likeOut"></output><input type="range" id="like" aria-label="How many times likelier a hidden room holds a chest"></label>
+    <label><span class="lx">How often a guest notices a curtain</span><span class="ls">Notices</span> <output id="findOut"></output><input type="range" id="find" aria-label="How often a guest notices a curtain, in percent"></label>
+    <label><span class="lx">Stay, or tester (or keys A, D)</span><span class="ls">Stay</span> <output id="stayOut"></output><input type="range" id="stay" aria-label="Number of the stay or tester"></label>
+    <label><span class="lx">Spare keys in the suitcase on arrival</span><span class="ls">Spare keys</span> <output id="sparesOut"></output><input type="range" id="spares" aria-label="Spare keys in the suitcase on arrival"></label>
+    <label><span class="lx">Testers (or pull the chart, or keys A, D)</span><span class="ls">Testers</span> <output id="crowdOut"></output><input type="range" id="crowd" aria-label="Number of testers"></label>
+    <div class="ctl few tog"><span class="lx">How far does each tester play?</span><span class="ls">Test</span><div class="line"><button class="btn" data-long="1" type="button">16 floors</button><button class="btn" data-long="0" type="button">5 floors</button></div></div>
+    <label><span class="lx">Way to look at (or tap a row, or keys W, S)</span><span class="ls">Way</span><select id="way" aria-label="Way to look at"></select></label>
+    <div class="ctl few tog"><span class="lx">Passages broken through between near rooms</span><span class="ls">Passages</span><div class="line"><button class="btn" data-links="0" type="button">None</button><button class="btn" data-links="1" type="button">Two</button><button class="btn" data-links="2" type="button">All</button></div></div>
+    <label class="check"><input type="checkbox" id="learn"> <span class="lx">Guests look more carefully after each key they missed</span><span class="ls">Guests learn</span></label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (rooms, lots and averages)</span><span class="ls">Show the inside</span></label>
+  </div>
+  <div class="note" data-full-only>
+    <p><strong>The floors.</strong> They follow the model on <a href="../examples/the-dungeoning/#how-our-numbers-were-made">our page</a>: 9 by 6 squares, rooms of one or two squares on each side, 45 rooms in the box, at least eight rooms on a floor, two passages if there’s a place for them. The name Miramar was chosen from 40, because its hundred stays lie near the averages. Floor 34 was chosen because its key is missed, and stay 74 because it ends at a lift.</p>
+    <p><strong>One number decides nearly everything.</strong> It is the chance that a guest misses the key of a floor: how often it’s hidden, times how often the curtain isn’t noticed. With the usual settings that is 12.4 of 100 times a half. Curtains, tickets, passages and sharp eyes all work on this number alone. What becomes of a stay follows from it, from the 16 floors and from the spare keys.</p>
+    <p><strong>Is the cause many floors back?</strong> Only for the spare keys. A guest who stands at a shut lift has no spare key left and has missed the key of this very floor. So the key that is wanted always lies on the floor from which the report comes, behind a curtain. What lies further back is the first key missed: 8.1 floors on average.</p>
+    <p><strong>Why the three notebooks can’t change places.</strong> Nobody is stuck without having missed a key, and no key is missed that didn’t lie behind a curtain. So in step 9 a lower notebook never shows its first sign later than the one above it, whatever the settings are. Counting the keys at each lift is worth exactly as much as a test without spare keys, because both show the first miss. If guests notice three curtains of four, it takes 240 testers until one is stuck, but only 6 who count their keys. Where the key lay takes 23 floors, however sharp their eyes are.</p>
+    <p><strong>Give testers different floors.</strong> If all testers play the same 16 floors, because the test program starts from one fixed number, a crowd is worth little. In 68 of 100 cases these floors hide fewer than three keys, and then nobody with two spare keys can get stuck, whether there are 40 testers or 4,000.</p>
+    <p><strong>Not all guests are alike.</strong> If half of them notice every curtain and the others none, just as many curtains are noticed as before, but 16 of 100 stays end at a lift and not 7.3. Then 18 testers are enough. An average guest hides the unlucky ones.</p>
+    <p><strong>Two ways to learn.</strong> In step 7 guests learn from a key they missed. Then 1.2 of 100 stays end with two spare keys, and without spares still 64.2, because the first miss is the last. A test gets harder, too: it takes 252 such testers. It’s different if guests learn from every curtain they notice. Then 18 of 100 end without spare keys and 0.1 with two. So a curtain on the first floor that everybody notices may do more than a spare key. (This variant was only played, over 10,000 stays.)</p>
+    <p><strong>Do the hidden rooms become worthless?</strong> Not here. We gave each floor three chests with sweets besides the one with the key, all drawn alike. Behind 100 curtains lie 31 chests with sweets and 10 with keys. If the key never lies there, the 31 stay. With one other chest on a floor it would be half that remains, with none nothing. A guest who notices every curtain loses nothing at all: that guest has every key anyway. What does get lost is a reason to look for curtains that isn’t greed. The sign at the lift keeps it, at a price of 1.7 stuck guests in 100.</p>
+    <p><strong>What can the program know?</strong> Which rooms are hidden, where the entrance and the lift are, and which rooms lie on the way: all that is settled before the chest is placed, if the program hangs the curtains first. How often a guest notices a curtain it can’t know. Ways 8 to 10 never ask. All the others hang on it.</p>
+    <p><strong>What isn’t in it.</strong> Nobody turns back to look once more, except at the sign. Nobody loses a stay in any other way, finds a key elsewhere or tells others where the curtains are. That a chest is twice as likely behind a curtain, that half of the dead ends are hidden and that half of the curtains are noticed are guesses, taken from our page. With other guesses the shares change much, as the sliders show. The order of the three notebooks and the ways that end the fault don’t.</p>
+  </div>
+  <h2 data-full-only>Eight more hotels</h2>
+  <p class="lede" data-full-only>The first floor of each, with two passages, half of the dead ends hidden and a chest twice as likely there. The names were taken as they came. Click one to see its hundred floors.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+  <p class="credit" data-embed-only>
+    After <a href="https://www.gamedeveloper.com/design/procedural-level-generation-in-the-dungeoning" target="_blank" rel="noopener">Donnelly, 2015</a>
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="the-key-is-in-there.html">Open full demo</a>
+  </p>
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Where the ideas come from:
+      <a href="https://www.gamedeveloper.com/design/procedural-level-generation-in-the-dungeoning">Nick Donnelly, 2015</a>, tells how the levels of The Dungeoning are made. Rooms are joined by matching doorways. Rooms “connected to only one other room” have “a chance of becoming a hidden room”, and these “have a higher chance of containing chests with useful items”. Passages are dug between rooms that are near and far apart on foot, and entrance and exit are the longest way of a few hundred tries. The article gives no numbers for them.
+      In <a href="https://steamcommunity.com/app/295870/discussions/0/558755530422583110/">the forum of the game, May 2014</a>, a player had cleared level 9 and found no key. The maker answered that there should be “at least one door key in a chest on every level”, and that it might have been “in a hidden room somewhere that was difficult to spot”. Nobody wrote again, so <strong>nothing is known about what really happened on that level 9.</strong>
+      <a href="https://deadcells.com/patchnotes/7">Dead Cells, update 7.4 (April 2018)</a>, says: “Main Scrolls can no longer spawn in secret areas”. It gives no reason.
+    </p>
+    <p>
+      The numbers for the floors, half of the dead ends hidden, twice the chance and half of the curtains noticed are guesses from <a href="../examples/the-dungeoning/#how-our-numbers-were-made">our own page</a>. There you also find where the two spare keys (a review) and the 16 floors (a player’s count) come from. What is this page’s own: <strong>the hotel, the penguin, the walk, the testers and their notes, guests who learn, the sweets, the ten ways side by side and every number.</strong> No name, picture, room or enemy of a published game is used, and the demo has no connection with the authors.
+    </p>
+    <p>
+      <strong>Counted twice.</strong> This page builds floors square by square and plays the stays that it shows. Its averages are exact: a table of a million floors for each number of passages says how many rooms and dead ends a floor has, and everything after that is worked out without lots. The tables come from a second program, in C++, that keeps rooms as rectangles, lists all rooms that fit, and works out the entrance and the lift from the chances of all pairs. A third count plays everything by lot, 200,000 stays with 3.2 million floors: the shares of stays that end agree to 0.2 of 100, the floors until the first sign to 1 of 100. With no passages, or as many as fit, 40,000 stays each agree to 0.4 of 100. The numbers of our page come out again: 12.4% hidden keys, 7.3% of the stays that end, and of these 3 of 100 by floor 5 with two spare keys and 43 without.
+    </p>
+    <p>
+      Everything is deterministic: the name and all settings are stored in the page’s address, so a copied link reproduces this exact picture. The penguin walks only after a click, once, and stops by itself. If your system asks for less motion, the button moves it on by one room instead. There’s no sound.
+      See also the sibling demos <a href="how-many-clean-tests.html">How many clean tests?</a>, on what a batch without a fault says, <a href="key-levels.html">Locks and keys that always work</a>, on the order of keys and locks, <a href="four-ways-to-hide-the-same-key.html">Four ways to hide the same key</a>, on where each way likes to put it, and <a href="every-fix-but-the-test.html">Every fix but the test</a>, on what one test of the finished map does.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// Chance: everything that comes by lot follows from the name
+// ---------------------------------------------------------------------------
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v)), range = n => Array.from({ length: n }, (_, i) => i), sum = l => l.reduce((a, b) => a + b, 0);
+const stir = h => { h ^= h >>> 16; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); return (h ^ h >>> 16) >>> 0; };
+function hash(text) { let h = 2166136261; for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); } return stir(h); }
+const lots = a => () => { a = a + 0x6d2b79f5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const mixed = (base, i, j) => lots(stir(base ^ stir(Math.imul(i + 1, 0x9e3779b1) + Math.imul(j, 0x85ebca6b))));      // lots of their own for floor i and purpose j
+const kept_ = new Map();
+function once(key, make) { if (kept_.has(key)) { const v = kept_.get(key); kept_.delete(key); kept_.set(key, v); return v; } const v = make(); kept_.set(key, v); if (kept_.size > 1500) kept_.delete(kept_.keys().next().value); return v; }
+// ---------------------------------------------------------------------------
+// The hotel. A floor has 9 by 6 squares; a room is one or two squares wide and one or two deep.
+// Sides: 0 above, 1 right, 2 below, 3 left. A side has one doorway or none
+// ---------------------------------------------------------------------------
+const GW = 9, GH = 6, FLOORS = 16, FEWEST = 8, PAIRS = 300, FAR = 4, STEP = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+const library = seed => once("rooms " + seed, () => { const r = mixed(hash(seed + "|rooms"), 0, 0), any = n => Math.floor(r() * n), l = []; for (let m = 1; m < 16; m++) for (let k = 0; k < 3; k++) { const w = 1 + any(2), h = 1 + any(2); l.push({ w, h, at: [0, 1, 2, 3].map(s => (m >> s & 1 ? any(s % 2 ? h : w) : -1)) }); } l.by = [0, 1, 2, 3].map(s => range(45).filter(k => l[k].at[s] >= 0)); return l; });      // three rooms for each of the 15 choices of open sides
+const doorOf = (a, s) => [a.x + (s === 1 ? a.w - 1 : s === 3 ? 0 : a.at[s]), a.y + (s === 2 ? a.h - 1 : s === 0 ? 0 : a.at[s])];      // the square inside doorway s
+function grow(L, r) {      // take an open doorway by lot, put a room with a doorway opposite behind it, until no doorway is open
+  const any = n => Math.floor(r() * n), G = new Int8Array(GW * GH).fill(-1), rooms = [], doors = [], open = [];      // doors: room a, side, room b or -1 for a doorway that stays shut, and with which room it came
+  const put = (k, x, y) => { const a = { ...L[k], k, x, y, i: rooms.length }; rooms.push(a); for (let v = y; v < y + a.h; v++) for (let u = x; u < x + a.w; u++) G[v * GW + u] = a.i;
+    for (let s = 0; s < 4; s++) if (a.at[s] >= 0) { const [u, v] = doorOf(a, s), p = u + STEP[s][0], q = v + STEP[s][1], m = open.findIndex(o => { const b = rooms[o.a]; if (o.s !== (s + 2) % 4) return false; const [c, d] = doorOf(b, o.s); return c === p && d === q; }); if (m >= 0) { const o = open.splice(m, 1)[0]; doors.push({ a: o.a, s: o.s, b: a.i, at: a.i }); } else open.push({ a: a.i, s }); } };
+  { const k = any(L.length), a = L[k], mid = v => (v % 2 ? (v - 1) / 2 + any(2) : v / 2); put(k, mid(GW - a.w), mid(GH - a.h)); }
+  while (open.length) {
+    const m = any(open.length), o = open[m], a = rooms[o.a], [u, v] = doorOf(a, o.s), p = u + STEP[o.s][0], q = v + STEP[o.s][1], t = (o.s + 2) % 4, l = L.by[t].slice(); let found = false;
+    for (let n = l.length; n && !found; n--) { const c = any(n), k = l[c], b = L[k]; l[c] = l[n - 1]; const x = p - (t === 1 ? b.w - 1 : t === 3 ? 0 : b.at[t]), y = q - (t === 2 ? b.h - 1 : t === 0 ? 0 : b.at[t]); if (x < 0 || y < 0 || x + b.w > GW || y + b.h > GH) continue; let free = true; for (let d = y; d < y + b.h && free; d++) for (let e = x; e < x + b.w; e++) if (G[d * GW + e] >= 0) { free = false; break; } if (free) { put(k, x, y); rooms[rooms.length - 1].via = o; found = true; } }
+    if (!found) { doors.push({ a: o.a, s: o.s, b: -1, at: rooms.length }); open.splice(m, 1); }
+  }
+  return { rooms, doors, G };
+}
+function steps_(near) { const n = near.length, D = []; for (let i = 0; i < n; i++) { const d = new Int16Array(n).fill(-1), q = [i]; d[i] = 0; for (let k = 0; k < q.length; k++) for (const j of near[q[k]]) if (d[j] < 0) { d[j] = d[q[k]] + 1; q.push(j); } D.push(d); } return D; }      // doors to walk through between any two rooms
+function spots(F) {      // pairs of rooms that a straight passage could join: over a wall, or over one empty square
+  const at = (x, y) => (x < GW && y < GH ? F.G[y * GW + x] : -2), l = new Map(); for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) { const a = at(x, y); if (a < 0) continue; for (const [dx, dy] of [[1, 0], [0, 1]]) { let gap = 0, b = at(x + dx, y + dy); if (b === -1) { gap = 1; b = at(x + 2 * dx, y + 2 * dy); } if (b < 0 || b === a) continue; const id = Math.min(a, b) * 64 + Math.max(a, b); if (!l.has(id)) l.set(id, []); l.get(id).push({ a, b, x, y, dx, dy, gap }); } } return [...l.entries()].sort((p, q) => p[0] - q[0]);
+}
+// Floor i: grown, joined, with its two ends. links: how many passages are dug, 0, 2, or as many as fit
+const LINKS = [0, 2, 99];
+function makeFloor(seed, i, links) {
+  const r0 = mixed(hash(seed + "|grow"), i, 0), L = library(seed); let F, tries = 0; do { F = grow(L, r0); tries++; } while (F.rooms.length < FEWEST);
+  const n = F.rooms.length, near = range(n).map(() => []), dug = [], r = mixed(hash(seed + "|dig"), i, 0); for (const d of F.doors) if (d.b >= 0) { near[d.a].push(d.b); near[d.b].push(d.a); }
+  const single = near.filter(l => l.length === 1).length; let D = steps_(near); if (LINKS[links]) { const S = spots(F); while (dug.length < LINKS[links]) { const c = S.filter(([id]) => D[id >> 6][id & 63] >= FAR); if (!c.length) break; const [id, l] = c[Math.floor(r() * c.length)]; near[id >> 6].push(id & 63); near[id & 63].push(id >> 6); dug.push(l[Math.floor(r() * l.length)]); D = steps_(near); } }
+  const e = mixed(hash(seed + "|ends"), i, 0); let from = 0, to = 1, far = -1; for (let k = 0; k < PAIRS; k++) { const a = Math.floor(e() * n); let b = Math.floor(e() * (n - 1)); if (b >= a) b++; if (D[a][b] > far) { far = D[a][b]; from = a; to = b; } }      // the longest way of 300 pairs; the first one wins
+  const u = mixed(hash(seed + "|curtain"), i, 0), lot = range(n).map(u), ends = range(n).filter(a => near[a].length === 1 && a !== from && a !== to), k = mixed(hash(seed + "|key"), i, 0), key = [k(), k(), k()], v = mixed(hash(seed + "|look"), i, 0), m = mixed(hash(seed + "|more"), i, 0); return { ...F, i, n, tries, near, single, dug, from, to, far, lot, ends, key, seen: range(n).map(v), more: [m(), m(), m(), m()] };
+}
+const floorOf = (seed, i, links) => once("floor " + seed + "|" + i + "|" + links, () => makeFloor(seed, i, links));
+const hiddenOn = (F, share) => F.ends.filter(a => F.lot[a] < share);
+// The key’s chest: any room but the entrance, a hidden one counts w times. One lot says whether it’s a hidden room, the next which one
+function keyAt(F, hid, w, lots_ = F.key) { const free = range(F.n).filter(a => a !== F.from && !hid.includes(a)), part = w * hid.length / (w * hid.length + free.length), behind = lots_[0] >= 1 - part, l = behind ? hid : free; return { room: l[Math.floor(lots_[1] * l.length)], behind, part }; }
+// ---------------------------------------------------------------------------
+// Averages. The tables were counted beforehand on a million floors each: of 100,000 floors, how many have n rooms (from 8 on, split by “/”)
+// and d dead ends that may get a curtain (from 0 on, split by commas). Everything after them is exact
+// ---------------------------------------------------------------------------
+const TABLES = [
+  "692,2286,1519,197,2/468,1947,2046,527,24/297,1583,2311,1021,113,1/190,1216,2296,1517,316,14/118,899,2107,1919,613,64,1/76,651,1820,2133,1027,176,9/53,442,1484,2165,1395,369,33,1/29,305,1150,2021,1694,632,99,4/18,197,851,1762,1852,908,199,18/12,129,611,1479,1841,1192,371,49,2/6,89,440,1163,1735,1378,558,113,9/5,53,308,900,1538,1468,774,210,27,2/2,33,204,678,1311,1438,922,327,57,5/2,20,143,487,1043,1357,1025,461,108,14/1,14,94,341,801,1186,1051,562,176,29,2/1,9,60,236,597,981,997,639,249,54,7/,4,36,160,436,792,897,661,307,83,13,1/,3,23,105,297,590,757,632,339,115,25,3/,1,14,63,202,424,599,573,357,143,35,7,1/,1,9,42,133,293,453,474,331,161,51,9,1/,1,5,26,86,190,332,372,298,164,58,13,2/,,3,16,48,127,230,273,238,152,64,18,3/,,2,10,33,80,147,193,187,128,61,21,4,1/,,1,5,15,47,88,130,131,103,55,21,5,1/,,,3,9,25,53,83,91,74,44,17,5,1/,,,2,6,15,31,54,59,49,32,15,5,1/,,,1,3,10,17,29,36,36,25,14,5,1/,,,1,1,4,10,18,22,21,16,11,4,2/,,,,1,3,5,10,12,12,9,5,2,1/,,,,,1,3,5,7,7,6,3,2,1/,,,,,,1,2,2,4,4,3,1/,,,,,,1,1,2,2,1,1,1/,,,,,,,,,,1,1,1",
+  "1929,1926,700,117,2/1854,2070,918,185,12/1791,2148,1082,245,29,1/1655,2343,1179,336,49,3/1408,2396,1425,410,76,6/1137,2428,1696,531,96,10,1/838,2233,1956,727,144,19,1/599,1934,2112,993,221,30,3/409,1564,2142,1273,350,47,4/280,1215,2018,1514,552,91,8/177,913,1794,1655,777,183,20,1/119,657,1503,1677,977,301,45,3/74,469,1202,1567,1126,451,95,9,1/46,312,924,1415,1203,579,164,21,2/29,203,675,1183,1197,712,240,46,4/16,132,486,938,1095,767,329,77,10,1/10,84,335,713,935,763,381,117,20,2/6,51,224,526,760,706,416,156,36,5/4,31,143,380,600,612,411,183,52,8,1/2,20,96,255,426,503,386,195,67,14,1/1,11,56,164,309,386,341,196,72,17,3/,7,32,104,208,275,269,172,79,22,4,1/,4,19,59,127,192,202,143,71,26,6,1/,2,11,37,80,130,146,116,61,25,7,1/,1,7,21,52,82,97,79,48,21,6,1/,,3,11,27,46,57,57,38,17,6,3/,,2,6,16,28,39,38,28,14,5,2/,,1,3,8,14,20,22,18,11,4,1/,,,1,4,8,11,12,9,6,4,1/,,,1,2,4,7,7,7,4,2,1/,,,,1,2,3,4,4,3,2,1/,,,,,1,2,2,2,1,1/,,,,,,1,1,1,1",
+  "1959,1927,709,117,2/1863,2076,878,183,13/1818,2095,1071,246,29/1795,2204,1156,327,45,4/1754,2226,1302,402,66,7/1675,2241,1371,466,94,11,1/1607,2270,1417,524,121,18,1/1513,2210,1454,571,140,24,2/1425,2119,1478,609,165,30,3/1317,2043,1480,635,179,36,5/1203,1948,1436,645,192,41,7/1114,1854,1408,657,211,45,6,1/1019,1735,1325,640,208,52,8,1/913,1588,1240,621,214,54,10,1/841,1432,1150,580,201,50,9,2/738,1286,1039,511,182,48,10,1/652,1137,893,463,166,43,9,2/563,978,780,406,148,39,9,2/472,804,649,338,123,34,8,1/382,650,513,273,103,28,5,1/309,512,403,207,76,22,5,1/241,385,320,167,61,19,5,1/171,281,224,118,46,14,3/129,207,160,84,30,9,2/85,139,109,54,20,6,2/58,93,73,34,13,4,1/34,59,43,21,7,3/25,38,28,13,5,2/13,20,15,8,3,1/9,13,9,5,2,1/5,7,4,2,1/4,3,2,1,1/1,2,1,1/,1,1,1/1"].map(t => t.split("/").flatMap((l, i) => l.split(",").map((v, d) => ({ n: i + FEWEST, d, x: +v })).filter(q => q.x)));
+const SWEETS = 3, SIGN = 0.8;      // chests with sweets on a floor; how often a guest finds a hidden room after a sign at the lift
+const FACT = range(30).reduce((l, i) => { l.push(i ? l[i - 1] * i : 1); return l; }, []), chance = (d, h, p) => FACT[d] / FACT[h] / FACT[d - h] * p ** h * (1 - p) ** (d - h);
+const averages = (links, share, w) => once("averages " + links + "|" + share + "|" + w, () => {      // over all floors: key: chance that the key lies behind a curtain. even: the same if hidden rooms aren’t likelier
+  const a = { rooms: 0, dead: 0, hid: 0, key: 0, even: 0, both: 0, one: 0, twin: 0, open: 0, hidOpen: 0, sweetOpen: 0 }; let all = 0;
+  for (const { n, d, x } of TABLES[links]) { all += x; a.rooms += x * n; a.dead += x * d; for (let h = 0; h <= d; h++) { const c = x * chance(d, h, share), s = w * h / (w * h + n - 1 - h); if (!c) continue; a.hid += c * h; a.key += c * s; a.even += c * h / (n - 1); a.one += 2 * c * s * (1 - s); if (h) { a.twin += c * s * s / h; a.both += c * s * s * (1 - 1 / h); } a.open += c * (1 - s); a.hidOpen += c * (1 - s) * h; a.sweetOpen += c * (1 - s) * s; } }
+  for (const k of Object.keys(a)) a[k] /= all; return a;
+});
+// A stay: at every lift one key goes. miss(k): the chance to miss the key of a floor after k missed ones; at the last spare key gone, the stay ends at the next miss
+function stays(miss, spares, floors = FLOORS) {
+  let p = range(spares + 1).map(k => (k ? 0 : 1)); const ends = [], going = []; for (let f = 0; f < floors; f++) { going.push(sum(p)); const q = p.map((v, k) => v * miss(k, spares)); ends.push(q[spares]); p = p.map((v, k) => v - q[k] + (k ? q[k - 1] : 0)); }
+  const roof = sum(p); return { ends, going, stuck: sum(ends), played: sum(going), left: roof ? sum(p.map((v, k) => v * (spares - k))) / roof : 0 };
+}
+function twoKeys(a, f, spares, floors = FLOORS) {      // two chests drawn one after the other, perhaps in the same room
+  const none = a.twin * (1 - f) + a.both * (1 - f) ** 2, one = a.one * (1 - f) + a.both * 2 * f * (1 - f); let p = [0]; p[spares] = 1; p = Array.from(p, v => v || 0); let stuck = 0; for (let i = 0; i < floors; i++) { const q = new Array(p.length + 1).fill(0); p.forEach((v, k) => { q[k + 1] += v * (1 - none - one); q[k] += v * one; if (k) q[k - 1] += v * none; else stuck += v * none; }); p = q; } const roof = sum(p); return { stuck, left: sum(p.map((v, k) => v * k)) / roof, none };
+}
+const crowd = stuck => (stuck > 0 ? Math.log(0.05) / Math.log1p(-stuck) : Infinity);      // testers until 95 of 100 crowds have at least one report
+// ---------------------------------------------------------------------------
+// The guest: looks into every room that it can see, and notices each curtain with a chance. A walk, floor by floor, and a stay
+// ---------------------------------------------------------------------------
+function walkOf(F, hid, key, find) {      // room after room: always to the nearest one not seen yet, in the end to the lift
+  const seen = new Set(), way = [F.from], passed = [], found = [], enter = a => { seen.add(a); for (const b of F.near[a]) if (hid.includes(b) && !seen.has(b) && !passed.some(q => q.room === b)) { if ((b === key.room ? F.key[2] : F.seen[b]) < find) { found.push({ at: way.length, room: b }); way.push(b, a); seen.add(b); } else passed.push({ at: way.length - 1, room: b }); } };
+  const search = good => { const back = new Map([[way[way.length - 1], -1]]), q = [...back.keys()]; for (const a of q) { if (good(a)) { const l = []; for (let b = a; back.get(b) !== -1; b = back.get(b)) l.push(b); return l.reverse(); } for (const b of [...F.near[a]].sort((x, y) => x - y)) if (!back.has(b) && !hid.includes(b)) { back.set(b, a); q.push(b); } } return null; };
+  enter(F.from); for (let l = search(a => !seen.has(a)); l; l = search(a => !seen.has(a))) for (const a of l) { way.push(a); if (!seen.has(a)) enter(a); } for (const a of search(a => a === F.to)) way.push(a); return { way, passed, found, got: way.indexOf(key.room), last: way.length - 1 };
+}
+const stayKey = (P, g) => ["stay", P.seed, g, P.links, P.hide, P.like].join("|"), stayOf = (P, g) => once(stayKey(P, g), () => range(FLOORS).map(z => { const F = makeFloor(P.seed, g * FLOORS + z, P.links), hid = hiddenOn(F, P.hide / 100), k = keyAt(F, hid, P.like), k2 = keyAt(F, hid, P.like, F.more); return { behind: k.behind, lot: F.key[2], even: keyAt(F, hid, 1).behind, second: { behind: k2.behind, lot: k2.room === k.room ? F.key[2] : F.more[2] }, sign: F.more[3] }; }));      // which keys lie behind a curtain, and the lot that decides whether it’s noticed; then what the ways of step 10 need
+function play(S, spares, find, learn, floors = FLOORS) {      // left: keys in the suitcase after each lift; end: the floor whose lift stays shut, or 0
+  const l = []; let left = spares, missed = 0; for (let z = 0; z < floors; z++) { const got = !S[z].behind || S[z].lot < 1 - (1 - find) * (learn ? 0.5 ** missed : 1); if (!got) { missed++; left--; } l.push({ got, behind: S[z].behind, left: Math.max(0, left) }); if (left < 0) return { l, end: z + 1, missed }; } return { l, end: 0, missed };
+}
+function endsBy(S, w, P) {      // does this stay end at a lift, if the hotel deals with its keys in way w?
+  const find = P.find / 100, got = q => !q.behind || q.lot < find; if (w > 6) return false; let left = w === 1 ? 0 : w === 2 ? P.spares + 2 : P.spares; for (const q of S) { let n = w === 6 ? +got({ behind: q.even, lot: q.lot }) : +got(q); if (w === 3) n += +got(q.second); if (w === 4 && !n && !left && q.sign < SIGN) n = 1; left += n - 1; if (left < 0) return true; } return false;
+}
+let until_ = 0, busy = false;
+function hundred(P, n = STAYS) { const l = []; for (let g = 0; g < n; g++) { if (g && !kept_.has(stayKey(P, g)) && performance.now() > until_) { busy = true; break; } l.push(stayOf(P, g)); } return l; }      // as many of the hundred stays as fit into this portion of time
+// ---------------------------------------------------------------------------
+// Settings
+// ---------------------------------------------------------------------------
+const STAYS = 100, ALL = 99, SHORT = 5, CROWDS = [1, 2, 3, 5, 10, 20, 50, 100, 200, 500, 1000];
+const S_ = { GROW: 0, DEAD: 1, KEY: 2, HUNDRED: 3, LOOK: 4, STAY: 5, TOWERS: 6, TESTS: 7, NOTES: 8, WAYS: 9 }, N_STEPS = 10;
+const DEFAULTS = { seed: "Miramar", floor: 34, built: 9, hide: 50, like: 2, find: 50, spares: 2, stay: 74, walk: ALL, links: 1, crowd: 5, long: 1, way: 0, learn: false, inside: false };
+const NUMBERS = { floor: [1, 100, 1], built: [1, ALL, 1], hide: [0, 100, 10], like: [1, 6, 1], find: [0, 100, 10], spares: [0, 5, 1], stay: [1, STAYS, 1], walk: [0, ALL, 1] }, FROM_ONE = { links: 3, crowd: 11, long: 2, way: 10 }, TICKBOX = ["learn", "inside"];
+const SHOWN = { seed: range(10), floor: [0, 1, 2, 4], built: [0], links0: range(10), hide: range(10).slice(1), like: range(10).slice(2), find: range(10).slice(4), spares: range(10).slice(5), stay: [5, 8], walk: [4], learn: [6], crowd: [7], long0: [7], way: [9] };
+const KEYS = [["built", "floor"], ["hide", "links0"], ["like", "floor"], ["like", "hide"], ["walk", "find"], ["stay", "spares"], ["spares", "learn"], ["crowd", "long0"], ["stay", "spares"], ["way", "find"]];
+const SEEN_AS = ["The plan of a hotel floor that grows room by room, and the box of rooms beside it", "The plan of a hotel floor with its entrance, its lift, its dead ends and the curtains before some of them", "The plan of a hotel floor with the tickets that each room has in the draw for the key", "A hundred small floor plans with a mark where each key lies", "The plan of a hotel floor with the walk of a penguin that looks for the key, and a hundred squares that say how often it finds one", "Sixteen small floor plans of one stay with the keys in the suitcase after each lift, and bars for other numbers of spare keys", "Two towers of sixteen floors with a cross for each stay that ends there: with spare keys and without", "A chart of how likely it is that a crowd of testers reports a locked lift, by the number of testers", "Three notebooks of one tester, and bars for how many floors must be played until each kind of note shows the fault", "A table of ten ways to deal with hidden keys"];
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: 9, embed: false, more: false, theme: "", narrow: false };
+let walkAt = null;      // while the penguin walks: how far it has come. It never goes into the address
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1)), whole_ = (v, lo, hi) => { const n = parseInt(v, 10); return Number.isFinite(n) ? clamp(n, lo, hi) : null; };
+  state.embed = q.get("embed") === "1"; state.more = q.get("more") === "1"; state.theme = ["light", "dark"].includes(q.get("theme")) ? q.get("theme") : ""; document.body.classList.toggle("embed", state.embed);
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40); let lo = 1, hi = N_STEPS; const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || ""); if (m) { lo = clamp(+m[1], 1, N_STEPS); hi = clamp(+m[2], lo, N_STEPS); } state.lo = lo - 1; state.hi = hi - 1; state.step = clamp((whole_(q.get("step"), 1, N_STEPS) ?? lo) - 1, state.lo, state.hi);
+  for (const [k, [a, b, by]] of Object.entries(NUMBERS)) { const v = whole_(q.get(k), a, b); state[k] = v === null ? DEFAULTS[k] : a + by * Math.round((v - a) / by); }
+  for (const [k, top] of Object.entries(FROM_ONE)) { const v = whole_(q.get(k), 1, top); state[k] = v === null ? DEFAULTS[k] : v - 1; }
+  for (const k of TICKBOX) state[k] = q.get(k) === "1";
+}
+function stateParams(full) {
+  const q = new URLSearchParams(); q.set("seed", state.seed); q.set("step", state.step + 1); if (!full) { if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", state.lo + 1 + "-" + (state.hi + 1)); if (state.embed) q.set("embed", 1); if (state.more) q.set("more", 1); } if (state.theme) q.set("theme", state.theme);
+  for (const k of Object.keys(NUMBERS)) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]); for (const k of Object.keys(FROM_ONE)) if (state[k] !== DEFAULTS[k]) q.set(k, state[k] + 1); for (const k of TICKBOX) if (state[k]) q.set(k, 1); return q.toString();
+}
+// ---------------------------------------------------------------------------
+// What a step shows
+// ---------------------------------------------------------------------------
+// Floors to play until the first sign, so that 95 of 100 tests have one. ends: the chance of a sign on each floor of one stay
+function firstSign(ends) { const all = sum(ends), L = ends.length; if (all <= 0) return { floors: Infinity, testers: Infinity }; const k = Math.floor(Math.log(0.05) / Math.log1p(-all) + 1e-9), rest = (1 - all) ** k; let c = 0; for (let j = 0; j < L; j++) { c += ends[j]; if (1 - rest * (1 - c) >= 0.95 - 1e-9) return { floors: k * L + j + 1, testers: k + 1 }; } return { floors: (k + 1) * L, testers: k + 1 }; }
+const perFloor = p => { const floors = p <= 0 ? Infinity : p >= 0.95 ? 1 : Math.ceil(Math.log(0.05) / Math.log1p(-p) - 1e-9); return { floors, testers: Math.ceil(floors / FLOORS) }; };
+const NOTE = ["“I’m stuck”, five floors each", "“I’m stuck”, whole stays", "The same without spare keys", "Keys in the suitcase at each lift", "Where the key of each floor lay", "No tester: a program looks"];
+const WAY = ["As it is", "No spare keys", "Two more spare keys", "Two keys on every floor", "A sign: “Something is hidden”", "As many passages as fit", "Key no likelier behind a curtain", "Build anew if the key is hidden", "Key on the way to the lift", "Key never behind a curtain"];
+const wayOf = (P, w) => {      // stuck: stays that end at a lift, left: keys over on the roof, keys and sweets: chests for each hidden room
+  const f = P.find / 100, share = P.hide / 100, a = averages(w === 5 ? 2 : P.links, share, P.like), q = a.key * (1 - f), s = w === 1 ? 0 : w === 2 ? P.spares + 2 : P.spares, plain = m => stays(m, s), none = { stuck: 0, left: s }, by = (keys, hid = a.hid, sweets = SWEETS * a.key) => (hid ? { keys: keys / hid, sweets: sweets / hid } : { keys: 0, sweets: 0 });
+  if (w === 3) return { ...twoKeys(a, f, s), ...by(2 * a.key), hid: a.hid }; if (w === 4) return { ...plain((k, n) => (k === n ? q * (1 - SIGN) : q)), ...by(a.key), hid: a.hid }; if (w === 6) return { ...plain(() => a.even * (1 - f)), ...by(a.even), hid: a.hid };
+  if (w === 7) return { ...none, ...by(0, a.hidOpen / a.open, SWEETS * a.sweetOpen / a.open), hid: a.hidOpen / a.open, built: 1 / a.open }; if (w > 7) return { ...none, ...by(0), hid: a.hid }; return { ...plain(() => q), ...by(a.key), hid: a.hid };
+};
+const half_ = e => { let c = 0; return e.ends.findIndex(v => (c += v) >= e.stuck / 2) + 1; };      // half of the stays that end do so up to this floor
+function measure(P) {
+  const s = P.step, share = P.hide / 100, f = P.find / 100, a = averages(P.links, share, P.like), q = a.key * (1 - f), D = { s, P, a, q, f }, missOf = P.learn && s === S_.TOWERS ? k => q * 0.5 ** k : () => q; busy = false; until_ = performance.now() + (P.portion || 70);
+  if (s <= S_.KEY || s === S_.LOOK) { const F = D.F = floorOf(P.seed, P.floor - 1, P.links); D.hid = s === S_.GROW ? [] : hiddenOn(F, share); D.k = keyAt(F, D.hid, P.like); }
+  if (s === S_.GROW) { const F = D.F, L = library(P.seed); D.top = F.n + F.dug.length; D.at = Math.min(P.built, D.top); D.rooms = Math.min(D.at, F.n); D.dug = D.at - D.rooms; const full = D.rooms === F.n; D.open = F.doors.filter(d => d.a < D.rooms && (d.b >= 0 ? d.b >= D.rooms : !full && d.at >= D.rooms)); D.shut = F.doors.filter(d => d.a < D.rooms && d.b < 0 && (full || d.at < D.rooms)); D.now = F.rooms[D.rooms - 1]; D.fits = D.now.via ? L.by[(D.now.via.s + 2) % 4].length : 45; D.L = L; }
+  if (s === S_.DEAD) D.three = range(3).map(k => averages(k, share, P.like));
+  if (s === S_.KEY) D.six = range(6).map(k => averages(P.links, share, k + 1).key);
+  if (s === S_.HUNDRED) { D.l = range(100).map(i => { const F = floorOf(P.seed, i, P.links), hid = hiddenOn(F, share); return { F, hid, k: keyAt(F, hid, P.like) }; }); D.behind = D.l.filter(e => e.k.behind).length; D.by = range(5).map(h => { const l = D.l.filter(e => (h === 4 ? e.hid.length >= 4 : e.hid.length === h)); return { n: l.length, behind: l.filter(e => e.k.behind).length }; }); }
+  if (s === S_.LOOK) { D.W = walkOf(D.F, D.hid, D.k, f); D.at = Math.min(walkAt ?? P.walk, D.W.last); D.missed = D.W.got < 0; }
+  if (s === S_.STAY || s === S_.NOTES) { D.S = stayOf(P, P.stay - 1); D.r = play(D.S, P.spares, f); }
+  if (s === S_.STAY) { D.floors = range(FLOORS).map(z => { const F = floorOf(P.seed, (P.stay - 1) * FLOORS + z, P.links), hid = hiddenOn(F, share); return { F, hid, k: keyAt(F, hid, P.like) }; }); D.miss = range(FLOORS).filter(z => D.S[z].behind && D.S[z].lot >= f).map(z => z + 1); D.other = range(6).map(n => D.miss[n] || 0); }
+  if (s === S_.TOWERS || s === S_.TESTS) { D.l = hundred(P, s === S_.TESTS ? Math.min(STAYS, CROWDS[P.crowd]) : STAYS); D.L = s === S_.TESTS && !P.long ? SHORT : FLOORS; D.A = D.l.map(S => play(S, P.spares, f, P.learn && s === S_.TOWERS, D.L).end); D.B = D.l.map(S => play(S, 0, f, false, D.L).end); D.ea = stays(missOf, P.spares, D.L); D.eb = stays(missOf, 0, D.L); [D.sa, D.sb] = [D.ea, D.eb].map(e => (e.stuck ? sum(e.ends.slice(0, SHORT)) / e.stuck : 0)); }
+  if (s === S_.TESTS) { D.N = CROWDS[P.crowd]; [D.see, D.seeB] = [D.ea, D.eb].map(e => Math.min(0.99999, 1 - (1 - e.stuck) ** D.N)); D.need = crowd(D.ea.stuck); D.needB = crowd(D.eb.stuck); }
+  if (s === S_.NOTES) { const e5 = stays(() => q, P.spares, SHORT), e = stays(() => q, P.spares), e0 = stays(() => q, 0); D.e = e; D.rows = [firstSign(e5.ends), firstSign(e.ends), firstSign(e0.ends), perFloor(q), perFloor(a.key), { floors: perFloor(a.key).floors, testers: 0 }]; D.silent = e.stuck < 1 ? 1 - (1 - q) ** FLOORS / (1 - e.stuck) : 0; D.sign = [D.r.end, D.r.l.findIndex(e => !e.got) + 1, D.r.l.findIndex(e => e.behind) + 1]; }
+  if (s === S_.WAYS) { D.t = range(10).map(w => wayOf(P, w)); D.w = D.t[P.way]; const l = hundred(P), m = hundred({ ...P, links: 2 }); D.n = Math.min(l.length, m.length); D.here = range(10).map(w => (w === 5 ? m : l).slice(0, D.n).filter(S => endsBy(S, w, P)).length); }
+  D.busy = busy; return D;
+}
+// ---------------------------------------------------------------------------
+// Words
+// ---------------------------------------------------------------------------
+const big = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, ","), n100 = v => (v <= 0 ? "0" : v < 0.0005 ? "less than 0.1" : v > 0.9995 && v < 1 - 1e-9 ? "more than 99.9" : (100 * v).toFixed(1).replace(/\.0$/, "")), one = v => v.toFixed(1).replace(/\.0$/, ""), plural = (n, a, b) => (n === 1 ? "one " + a : (n || "no") + " " + (b || a + "s")), few = n => (n > 1e6 ? "more than a million" : big(Math.ceil(n - 1e-9))), and = l => (l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]);
+const DIG = ["no passages", "two passages", "as many passages as fit"], spare = n => (n ? n + " spare key" + (n > 1 ? "s" : "") : "no spare key"), sideName = ["above", "on the right", "below", "on the left"], cap = t => t[0].toUpperCase() + t.slice(1);
+const soFar = D => (D.busy ? "So far, on " + D.l.length + " of " + (D.s === S_.TESTS ? Math.min(STAYS, D.N) : STAYS) + " stays: " : "");
+const STEPS = [
+  ["Grow", () => "Every new room begins at an open doorway",
+    D => "A program builds each floor from a box of 45 rooms. It takes an open doorway by lot, and the first room from the shuffled box that has a doorway opposite and fits. A doorway that finds no room stays shut." + (D.P.links ? " In the end " + (D.P.links === 1 ? "up to two passages are" : "as many passages as fit are") + " broken through, between rooms that lie close together and far apart on foot." : " No passages are broken through here."),
+    D => (D.rooms < D.F.n ? "Room " + D.rooms + " of " + D.F.n + " has just come, and " + (D.open.length === 1 ? "one doorway is" : D.open.length + " doorways are") + " still open." : D.dug < D.F.dug.length ? "All " + D.F.n + " rooms are there" + (D.dug ? ", and one passage." : ", and no doorway is open any more.") : "The floor is finished: " + D.F.n + " rooms and " + plural(D.F.dug.length, "passage") + ".")],
+  ["Curtains", D => (D.a.hid ? "A dead end may get a curtain" : "Without curtains nothing is hidden"),
+    D => "The entrance and the lift are the ends of the longest way among 300 pairs of rooms. Each other room with a single way in " + (D.a.hid ? "gets a curtain with a chance of " + D.P.hide + " in 100, and it looks like wallpaper." : "could get a curtain that looks like wallpaper, but the chance is set to 0.") + " An average floor has " + Math.round(D.a.rooms) + " rooms, and " + one(D.a.hid) + " of them are hidden." + (D.P.links ? " Passages take dead ends away: without any, " + one(D.three[0].dead) + " could get a curtain and not " + one(D.a.dead) + "." : " Two passages would leave " + one(D.three[1].dead) + " dead ends for curtains in place of " + one(D.a.dead) + "."),
+    D => (D.hid.length ? cap(plural(D.hid.length, "room")) + " of " + D.F.n + (D.hid.length > 1 ? " lie" : " lies") : "No room of " + D.F.n + " lies") + " behind a curtain here; on average it’s " + one(D.a.hid) + " of " + Math.round(D.a.rooms) + "."],
+  ["One key", D => (D.a.key ? "There is always a key, but not always in sight" : "There is always a key, and always in sight"),
+    D => "Every lift is locked, so the program puts one key on each floor, in a chest in any room but the entrance. " + (D.P.like > 1 ? "In the draw an open room has one ticket and a hidden one has " + D.P.like + "." : "In the draw every room has one ticket.") + " On this floor " + (D.hid.length ? D.P.like * D.hid.length : "none") + " of the " + tickets(D) + " tickets " + (D.P.like * D.hid.length === 1 ? "lies" : "lie") + " behind curtains. Over all floors the key lies there " + n100(D.a.key) + " times in 100.",
+    D => (D.k.behind ? "On this floor the key lies behind a curtain" : "On this floor the key lies in an open room") + "; the chance of that was " + n100(D.k.behind ? D.k.part : 1 - D.k.part) + " in 100."],
+  ["A hundred", D => "On " + (D.behind || "none") + " of these 100 floors the key is behind a curtain",
+    D => "These are the first hundred floors of this hotel, and each of them has its key: the promise is kept. " + (D.a.key ? "On " + (D.behind || "none") + " of them it lies in a hidden room, and over very many floors on " + n100(D.a.key) + " of 100. The more curtains a floor has, the more often: so what matters is how many rooms are hidden." : "No room is hidden, so every key lies in sight."),
+    D => "Every floor has its key; on average " + n100(D.a.key) + " of 100 lie behind a curtain."],
+  ["Looking", D => (!D.k.behind ? "Here the key lies in an open room" : D.missed ? "Past the curtain, past the key" : "It noticed the curtain, and has the key"),
+    D => "The penguin looks into every room that it can see, and goes to the lift in the end. When it comes by a curtain, it notices it with a chance of " + D.P.find + " in 100. So a floor gives it no key only if two things meet: the key is hidden, and the curtain isn’t noticed. That happens on " + n100(D.q) + " of 100 floors.",
+    D => (D.at < D.W.last ? "Room " + (D.at + 1) + " of " + (D.W.last + 1) + " on its walk: " + (D.W.got >= 0 && D.at >= D.W.got ? "it has the key." : "no key yet.") : D.missed ? "It has been in every room that it could see, and has no key for the lift." : "It has the key" + (D.k.behind ? ", from behind the curtain." : D.hid.length ? ", and whether it noticed the curtains didn’t matter." : ", and there was no curtain to notice."))],
+  ["One stay", D => (D.r.end ? "This stay ends at the lift of floor " + D.r.end : "This stay reaches the roof"),
+    D => "Each guest gets " + FLOORS + " floors of their own, and each lift keeps the key that opens it. " + (D.P.spares ? "With " + spare(D.P.spares) + " in the suitcase, " + (D.P.spares === 1 ? "the first miss costs" : "the first " + D.P.spares + " misses cost") + " nothing. " : "There’s no spare key, so the first key missed ends the stay. ") + (D.miss.length ? "This guest " + (D.r.end ? "missed " : "misses ") + (D.r.missed > 1 ? "the keys of floors " + and(D.miss.slice(0, D.r.missed)) : D.r.missed ? "the key of floor " + D.miss[0] : "none") + "." : "This guest misses none.") + (D.r.end ? " The key that would open this lift lies on this very floor." : ""),
+    D => (D.r.end ? "Stuck on floor " + D.r.end + ", and the key for this lift is on this floor, behind a curtain." : D.r.missed ? cap(plural(D.r.missed, "key")) + " missed on the way, paid with " + (D.r.missed === 1 ? "a spare key." : "spare keys.") : "No key was missed.")],
+  ["Two towers", D => (!D.ea.stuck && !D.eb.stuck ? "Nobody misses a key here" : !D.P.spares ? "Without spare keys the first miss ends the stay" : D.P.learn ? "Spare keys give time to learn" : "Spare keys move the fault up the tower"),
+    D => (D.P.spares ? "The same hundred stays with the same lots, once with " + spare(D.P.spares) + " and once with none. On average " + n100(D.ea.stuck) + " of 100 end at a locked lift, against " + n100(D.eb.stuck) + "." : "A hundred stays without a spare key: on average " + n100(D.eb.stuck) + " of 100 end at a locked lift.") + (D.P.learn ? " After each key missed, these guests overlook only half as many curtains as before" + (D.P.spares ? ": who has no spare key never gets that far." : ", but without a spare key nobody gets that far.") : "") + (D.ea.stuck && D.P.spares ? " Of the stays that end, " + n100(D.sa) + " of 100 do so on the first five floors, without spare keys " + n100(D.sb) + "." : ""),
+    D => (D.busy ? soFar(D) + D.A.filter(Boolean).length + " ended with " + spare(D.P.spares) + ", " + D.B.filter(Boolean).length + " with none." : D.A.filter(Boolean).length + " of these 100 stays end at a lift with " + spare(D.P.spares) + (D.P.spares ? ", " + D.B.filter(Boolean).length + " with none." : "."))],
+  ["Testers", D => (D.a.key ? "Whoever knows every curtain never gets stuck" : "Without curtains there’s nothing to report"),
+    D => "The maker hung the curtains and finds every key, so no stay of the maker’s own ends early. Of other people’s " + (D.P.long ? "stays " : "tests over five floors ") + n100(D.ea.stuck) + " of 100 end at a locked lift. " + (D.ea.stuck ? cap(D.N === 1 ? "one tester reports" : big(D.N) + " testers report") + " it in " + n100(D.see) + " of 100 cases, and for 95 of 100 it takes " + few(D.need) + (D.need <= 1 ? "." : " testers.") : "However many testers there are, none reports it.") + (D.P.spares && D.eb.stuck ? " Without spare keys " + few(D.needB) + (D.needB > 1 ? " are" : " is") + " enough." : ""),
+    D => cap(D.N === 1 ? "a single tester" : big(D.N) + " testers") + (D.ea.stuck ? ": in " + n100(D.see) + " of 100 cases somebody reports a locked lift" + (D.P.spares ? ", without spare keys in " + n100(D.seeB) + "." : ".") : ": nobody ever reports a locked lift.")],
+  ["Notes", D => (D.a.key ? "Write down the keys, not only the end" : "Without curtains no note shows a fault"),
+    D => (!D.a.key ? "Every key lies in sight, so all notes stay clean." : (!D.q ? "These testers notice every curtain, so nobody is stuck and no key is ever short. " : !D.P.spares ? "Without spare keys a stuck guest shows the first miss as soon as a count of the keys would: after " + floors_(D.rows[3]) + ". " : "Of the testers who reach the roof, " + n100(D.silent) + " of 100 have missed a key and see no reason to say so. The keys in the suitcase at each lift show the first miss at once, and nothing in the game has to change: " + floors_(D.rows[3]) + " in place of " + floors_(D.rows[1]).replace(/ floors$/, "") + ". ") + (D.f ? "Where each key lay says more still, since a key found behind a curtain counts as well: " + floors_(D.rows[4]) + "." : "Where each key lay says no more here, because no curtain is ever noticed.") + " Even the maker can write that down, and a program can ask it of finished floors."),
+    D => (!D.a.key ? "All notes stay clean." : "Tester " + D.P.stay + ": " + (D.sign[0] ? "“stuck” on floor " + D.sign[0] : "never stuck") + (D.sign[1] ? ", one key short on floor " + D.sign[1] : ", no key short") + (D.sign[2] ? ", a key behind a curtain on floor " + D.sign[2] + "." : ", no key behind a curtain."))],
+  ["Ten ways", () => "Ten ways side by side",
+    D => WAY[D.P.way] + ". " + waySays(D)[0] + (D.q ? " Spare keys, a second key and a sign only make stuck guests rarer, and the fault harder to see; ways 8 to 10 take it away." : " With these settings no guest misses a key."),
+    D => WAY[D.P.way] + ": " + n100(D.w.stuck) + " of 100 stays end at a locked lift, at this hotel " + D.here[D.P.way] + (D.busy ? " of " + D.n + " so far." : ".")],
+];
+const tickets = D => D.F.n - 1 - D.hid.length + D.P.like * D.hid.length, floors_ = r => (r.floors === Infinity ? "no number of floors" : r.floors > 1e6 ? "more than a million floors" : r.floors === 1 ? "one floor" : big(r.floors) + " floors");
+function waySays(D) {      // what it does and costs; whether the program can know what it needs when it places the chest
+  const w = D.P.way, t = D.w, as = D.t[0], s = D.P.spares, sweets = one(100 * t.sweets); return [
+    ["A hidden room is likelier to hold a chest, and the key lies in one. " + (s ? "The guest starts with " + spare(s) + "." : "The guest starts without a spare key."), "It uses which rooms are hidden: known when the chest is placed. How often guests notice a curtain nobody knows beforehand."],
+    ["The fault is the same, but it shows early. " + (s ? "Good for a test, hard on guests." : "Here that’s what you have already."), "It needs to know nothing."],
+    ["The fault is still there, only later and for fewer. " + (t.stuck ? "It takes " + few(crowd(t.stuck)) + " testers to see it once in 95 of 100 tests." : "Here there’s none to see."), "It needs to know nothing."],
+    [(t.stuck < 0.005 ? "Hardly a guest is ever stuck, and" : "Fewer guests are stuck, " + n100(t.stuck) + " of 100, but") + " on the roof " + one(t.left) + " keys are left over" + (t.left > 8 ? ". The lifts might as well be open." : "."), "It needs to know nothing."],
+    ["Shown at the lift to a guest who has no key left. We assume that " + 100 * SIGN + " of 100 then find the curtain, and the search stays a game.", "That something is still hidden is known at the lift. How many then find it isn’t: watch them."],
+    [D.P.links === 2 ? "Here that’s what you have already." : "Fewer dead ends, so fewer curtains: " + one(t.hid) + " on a floor in place of " + one(as.hid) + ". It treats the cause only in part.", "Known: the floor is finished before the chest is placed."],
+    ["Only the key’s draw changes; the sweets stay likelier behind a curtain." + (t.stuck ? " Better, but still a matter of luck." : ""), "It uses which rooms are hidden: known, if the curtains hang before the chest is placed."],
+    ["No key is hidden any more, but " + (t.built ? one(t.built * 100) : 100) + " floors are built for 100 that stay, and those with many curtains are thrown away most: " + t.hid.toFixed(2) + " curtains on a floor in place of " + as.hid.toFixed(2) + ".", "Known as soon as the floor is finished. Good if the program that places chests can’t be changed."],
+    ["Nobody is ever stuck. But the rooms on the way are all that a guest has to see, about half of the floor, so the search is gone.", "It uses the way from the entrance to the lift: known, if both are chosen before the chest is placed."],
+    ["One condition, and nobody is ever stuck. " + (t.hid ? "The hidden rooms keep all their sweets, " + sweets + " chests for 100 curtains; only the keys are gone from there." : "Here no room is hidden, so nothing changes."), "It uses which rooms are hidden: known, if the curtains hang before the chest is placed."],
+  ][w];
+}
+const stop_ = t => (/[?.!]$/.test(t) ? "" : "."), titleOf = D => STEPS[D.s][1](D), textOf = D => STEPS[D.s][2](D), captionOf = D => STEPS[D.s][3](D);
+const WIDE = [700, 440], PHONE = [372, 544];
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)"), calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+const PALETTES = {
+  light: { bg: "#f8f6f1", ink: "#24262c", muted: "#575c66", line: "#d3cec2", halo: "#fffefa", none: "#e6e1d6", room: "#f7e6c4", fresh: "#cfe6f5", wall: "#54463c", shut: "#b08a5b", open: "#1f5fa8", found: "#17683d", miss: "#b04400", missSoft: "#fbe3d3", hid: "#6f3fa0", hidFill: "#e2d3f1", hidLine: "#b99ad9", gold: "#a87400", walk: "#24262c", go: "#dfe5da", rowA: "#f0ece2", rowB: "#f5f2ea", band: "#dfe6f2", bandRow: "#ebeff7", pick: "#e4e9f3", accent: "#1f5fa8", sign: "#3c4657", signInk: "#ffffff", lift: "#b04400", liftInk: "#ffffff", paper: "#fffefa", paperInk: "#24262c", coat: "#2b3240", belly: "#fffefa", beak: "#e08a1e", eye: "#24262c", bag: "#c98a4b" },
+  dark: { bg: "#15171c", ink: "#e9ebef", muted: "#a8afb9", line: "#3a404c", halo: "#0d0f13", none: "#20242c", room: "#4d4433", fresh: "#2d5270", wall: "#c9bba6", shut: "#8a6b45", open: "#7ab2f4", found: "#64cf92", miss: "#f5a35b", missSoft: "#4a3120", hid: "#cda6f0", hidFill: "#43335a", hidLine: "#7d62a0", gold: "#efc355", walk: "#e9ebef", go: "#2c3430", rowA: "#20242c", rowB: "#1b1e25", band: "#253047", bandRow: "#1f2737", pick: "#273044", accent: "#7ab2f4", sign: "#cbd3e0", signInk: "#15171c", lift: "#f5a35b", liftInk: "#15171c", paper: "#e9e4d6", paperInk: "#15171c", coat: "#5d6b84", belly: "#f5f3ea", beak: "#f0a63c", eye: "#15171c", bag: "#b98550" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light"), palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+let labels = null, figures = null;     // filled only while a test looks for labels that touch each other or lie on a figure
+let hits = [];                         // the places in the picture that can be tapped or pulled
+let phone = false;                     // is the narrow picture being drawn? Its small print is a little larger, because a phone may show it at 343 px
+let sharp = 1;
+const least_ = size => Math.max(size, phone ? 11.8 : 11);
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function say(ctx, s, x, y, o) {          // one line of text; o.max: the widest it may get
+  let size = least_(o.size || 12); setFont(ctx, size, o.bold);
+  if (o.max) { while (size > (phone ? 11.5 : 10.5) && ctx.measureText(s).width > o.max) setFont(ctx, size -= 0.5, o.bold); while (s.length > 2 && ctx.measureText(s).width > o.max) s = s.replace(/…$/, "").slice(0, -1) + "…"; }
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle"; const w = ctx.measureText(s).width;
+  if (o.halo) { ctx.strokeStyle = o.halo; ctx.lineWidth = 3.5; ctx.lineJoin = "round"; ctx.strokeText(s, x, y); } ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  if (labels) { const q = x - (o.align === "center" ? w / 2 : o.align === "right" ? w : 0); labels.push({ s, x0: q, y0: y - size * 0.45, x1: q + w, y1: y + size * 0.45, size, over: o.over }); }
+  return w;
+}
+function wide(ctx, s, size, bold) { setFont(ctx, least_(size), bold); return ctx.measureText(s).width; }
+const small = (ctx, pal, s, x, y, o) => say(ctx, s, x, y, { size: 11.5, color: pal.muted, ...(o || {}) }), head = (ctx, pal, s, x, y, o) => say(ctx, s, x, y, { size: 12.5, bold: true, color: pal.ink, ...(o || {}) });
+function trace(ctx, pts, close) { ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); if (close) ctx.closePath(); }
+function line(ctx, pts, colour, width, dash) { if (pts.length < 2) return; ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.lineJoin = ctx.lineCap = "round"; if (dash) { ctx.setLineDash(dash); ctx.lineCap = "butt"; } trace(ctx, pts); ctx.stroke(); ctx.restore(); }
+function box(ctx, x, y, w, h, fill_, stroke, width, r) { if (w <= 0 || h <= 0) return; ctx.beginPath(); if (r) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); if (fill_) { ctx.fillStyle = fill_; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.stroke(); } }
+function disc(ctx, x, y, r, fill_, stroke, width) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); if (fill_) { ctx.fillStyle = fill_; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1.5; ctx.stroke(); } }
+function hatch(ctx, x, y, w, h, colour, gap = 5) { if (w <= 0 || h <= 0) return; ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.strokeStyle = colour; ctx.lineWidth = 1.4; ctx.beginPath(); for (let a = -h; a < w; a += gap) { ctx.moveTo(x + a, y + h); ctx.lineTo(x + a + h, y); } ctx.stroke(); ctx.restore(); ctx.strokeStyle = colour; ctx.lineWidth = 1.2; ctx.strokeRect(x, y, w, h); }
+const tap = (x, y, w, h, go) => hits.push({ x, y, w, h, go }), drag = (x, y, w, h, move) => hits.push({ x, y, w, h, move }), solid = (x0, y0, x1, y1, what) => { if (figures) figures.push({ x0, y0, x1, y1, what }); };
+function keyRow(ctx, pal, items, x, y, w) { let a = x; for (const [mark_, text, room_] of items) { const r = room_ ?? 21, b = r + wide(ctx, text, 11.5) + 12; if (a > x && a + b - 12 > x + w) { a = x; y += phone ? 18 : 17; } mark_(ctx, a + (r - 6) / 2, y); small(ctx, pal, text, a + r, y); a += b; } return y; }
+const keyHeight = (ctx, items, w) => { let a = 0, n = 1; for (const [, text, room_] of items) { const b = (room_ ?? 21) + wide(ctx, text, 11.5) + 12; if (a && a + b - 12 > w) { a = 0; n++; } a += b; } return (n - 1) * (phone ? 18 : 17); };
+function under(ctx, pal, items) { const x = phone ? 10 : 16, w = phone ? 352 : 668; keyRow(ctx, pal, items, x, (phone ? 532 : 427) - keyHeight(ctx, items, w), w); }
+function wrap(ctx, t, w, size = 11.5, bold) { const l = []; let a = ""; for (const q of t.split(" ")) { const n = a ? a + " " + q : q; if (a && wide(ctx, n, size, bold) > w) { l.push(a); a = q; } else a = n; } l.push(a); return l; }
+const lines = (ctx, pal, t, x, y, w, o = {}) => { const l = wrap(ctx, t, w, o.size, o.bold); l.forEach((s, i) => small(ctx, pal, s, x, y + i * (o.gap || 15), o)); return y + (l.length - 1) * (o.gap || 15); };
+const niceStep = (span, n) => { const e = 10 ** Math.floor(Math.log10(span / n)); return [1, 2, 5, 10].map(v => v * e).find(v => span / v <= n) || 10 * e; }, ticksOf = (a, b, n) => { const st = niceStep(b - a, n), l = []; for (let v = Math.ceil(a / st - 1e-9) * st; v <= b + 1e-9; v += st) l.push(+v.toFixed(6)); return l; };
+// The marks: a key in an open room is a blue disc. Behind a curtain: found, a green diamond; missed, a rust cross; nobody has looked yet, a violet diamond
+const mark = (ctx, pal, x, y, r, kind) => {
+  if (kind === "none") return disc(ctx, x, y, r, pal.bg, pal.hid, 1.8);
+  if (kind === "open") disc(ctx, x, y, r * 0.86, pal.open, pal.halo, 1.2); else if (kind === "missed") { const c = r * 0.72; for (const [col, w] of [[pal.halo, r * 0.95], [pal.miss, r * 0.52]]) { line(ctx, [[x - c, y - c], [x + c, y + c]], col, w); line(ctx, [[x - c, y + c], [x + c, y - c]], col, w); } } else { trace(ctx, [[x, y - r * 1.25], [x + r * 1.1, y], [x, y + r * 1.25], [x - r * 1.1, y]], true); ctx.fillStyle = kind === "found" ? pal.found : pal.hid; ctx.fill(); ctx.strokeStyle = pal.halo; ctx.lineWidth = 1.2; ctx.stroke(); } };
+function keySign(ctx, pal, x, y, k, colour) {      // a small key, about 16 k wide
+  const c = colour || pal.gold; for (const [col, w] of [[pal.halo, 4.4 * k], [c, 2.2 * k]]) { ctx.beginPath(); ctx.arc(x - 4.4 * k, y, 3 * k, 0, 7); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(); line(ctx, [[x - 1.4 * k, y], [x + 7 * k, y], [x + 7 * k, y + 3 * k]], col, w); line(ctx, [[x + 3.6 * k, y], [x + 3.6 * k, y + 2.6 * k]], col, w); }
+}
+function curtain(ctx, pal, x, y, len, upright) {      // three folds before a doorway
+  const n = 3, w = len / n; for (const [col, width] of [[pal.halo, 4.6], [pal.hid, 2.6]]) { ctx.beginPath(); for (let i = 0; i < n; i++) { const a = -len / 2 + i * w; if (upright) { if (!i) ctx.moveTo(x, y + a); ctx.quadraticCurveTo(x + w * 0.9 * (i % 2 ? -1 : 1), y + a + w / 2, x, y + a + w); } else { if (!i) ctx.moveTo(x + a, y); ctx.quadraticCurveTo(x + a + w / 2, y + w * 0.9 * (i % 2 ? -1 : 1), x + a + w, y); } } ctx.strokeStyle = col; ctx.lineWidth = width; ctx.lineCap = "round"; ctx.stroke(); }
+}
+function penguin(ctx, pal, x, y, k, o = {}) {      // stands with its feet at x, y; about 30 k high
+  ctx.save(); ctx.translate(x, y); ctx.scale(o.left ? -k : k, k); const e = (cx, cy, rx, ry, c, turn = 0) => { ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, turn, 0, 7); ctx.fillStyle = c; ctx.fill(); };
+  if (o.bag !== false) { ctx.beginPath(); ctx.roundRect(9.5, -10.5, 11, 9.5, 1.8); ctx.fillStyle = pal.bag; ctx.fill(); ctx.strokeStyle = pal.wall; ctx.lineWidth = 1; ctx.stroke(); ctx.beginPath(); ctx.arc(15, -10.8, 2.4, Math.PI, 0); ctx.stroke(); }
+  e(-3.6, -0.8, 3.6, 1.7, pal.beak); e(3.6, -0.8, 3.6, 1.7, pal.beak); ctx.beginPath(); ctx.ellipse(0, -14.5, 10.2, 14, 0, 0, 7); ctx.fillStyle = pal.coat; ctx.fill(); ctx.strokeStyle = pal.halo; ctx.lineWidth = 1.1; ctx.stroke(); e(-9.4, -12.5, 2.4, 7.4, pal.coat, 0.22); e(9.4, -12.5, 2.4, 7.4, pal.coat, -0.22);
+  e(0, -11.6, 7, 9.6, pal.belly); e(-3, -21, 3.7, 4.1, pal.belly); e(3, -21, 3.7, 4.1, pal.belly); e(-2.7, -21.4, 1.25, 1.5, pal.eye); e(2.7, -21.4, 1.25, 1.5, pal.eye); trace(ctx, [[-2.4, -19], [2.4, -19], [0, -15.8]], true); ctx.fillStyle = pal.beak; ctx.fill(); ctx.restore(); if (!o.free) solid(x - 11 * k, y - 28 * k, x + (o.bag === false ? 11 : 21) * k, y, "penguin");
+}
+// ---------------------------------------------------------------------------
+// The plan of a floor. M: { x, y, t }, t is the side of a square
+// ---------------------------------------------------------------------------
+const SIDES = [[0.5, 0], [1, 0.5], [0.5, 1], [0, 0.5]];
+const doorAt = (F, d) => { const [u, v] = doorOf(F.rooms[d.a], d.s), [a, b] = SIDES[d.s]; return { x: u + a, y: v + b, upright: d.s % 2 === 1, s: d.s }; };
+const cutAt = g => ({ x: g.x + (g.dx ? 1 : 0.5), y: g.y + (g.dy ? 1 : 0.5), upright: !!g.dx, gap: g.gap, dx: g.dx, dy: g.dy });
+function gate(F, a, b) {      // the point or the two points between two rooms that are joined
+  const d = F.doors.find(d => d.b >= 0 && (d.a === a && d.b === b || d.a === b && d.b === a)); if (d) return [doorAt(F, d)]; const g = F.dug.find(g => g.a === a && g.b === b || g.a === b && g.b === a), c = cutAt(g), l = g.gap ? [c, { ...c, x: c.x + g.dx, y: c.y + g.dy }] : [c]; return g.a === a ? l : l.reverse();
+}
+const debris = (ctx, pal, u, v) => { trace(ctx, [[u - 3, v + 1.5], [u - 0.6, v - 3.2], [u + 1, v + 0.6], [u + 3.2, v - 1.4], [u + 1.6, v + 3.2]], true); ctx.fillStyle = pal.wall; ctx.fill(); };      // where a wall was broken through
+const middle = a => [a.x + a.w / 2, a.y + a.h / 2];
+function plan(ctx, pal, F, M, o = {}) {      // o.rooms, o.dug: how much is built; o.hid: rooms behind curtains; o.mini: without details
+  const { x, y, t } = M, X = u => x + u * t, Y = v => y + v * t, n = o.rooms ?? F.n, dug = F.dug.slice(0, o.dug ?? ALL), hid = o.hid || [], w = o.mini ? Math.max(0.8, t * 0.12) : Math.max(1.6, t * 0.06), half = t * 0.21;
+  box(ctx, x - w, y - w, GW * t + 2 * w, GH * t + 2 * w, pal.none, o.mini ? null : pal.line, 1, o.mini ? 1.5 : 4);
+  for (const a of F.rooms.slice(0, n)) { const h = hid.includes(a.i); box(ctx, X(a.x), Y(a.y), a.w * t, a.h * t, h ? pal.hidFill : a.i === n - 1 && o.fresh ? pal.fresh : pal.room); if (h && !o.mini) { ctx.save(); ctx.beginPath(); ctx.rect(X(a.x), Y(a.y), a.w * t, a.h * t); ctx.clip(); ctx.strokeStyle = pal.hidLine; ctx.lineWidth = 1.2; ctx.beginPath(); for (let k = -a.h * t; k < a.w * t; k += 7) { ctx.moveTo(X(a.x) + k, Y(a.y) + a.h * t); ctx.lineTo(X(a.x) + k + a.h * t, Y(a.y)); } ctx.stroke(); ctx.restore(); } }
+  for (const g of dug) if (g.gap) { const c = cutAt(g); if (g.dx) box(ctx, X(c.x), Y(c.y) - half * 0.9, t, half * 1.8, pal.room); else box(ctx, X(c.x) - half * 0.9, Y(c.y), half * 1.8, t, pal.room); if (!o.mini) for (const e of [-1, 1]) line(ctx, g.dx ? [[X(c.x), Y(c.y) + e * half * 0.9], [X(c.x + 1), Y(c.y) + e * half * 0.9]] : [[X(c.x) + e * half * 0.9, Y(c.y)], [X(c.x) + e * half * 0.9, Y(c.y + 1)]], pal.wall, 1.4); }
+  for (const a of F.rooms.slice(0, n)) box(ctx, X(a.x), Y(a.y), a.w * t, a.h * t, null, pal.wall, w);
+  const hole = (p, c, len) => (p.upright ? box(ctx, X(p.x) - w * 0.8, Y(p.y) - len, w * 1.6, 2 * len, c) : box(ctx, X(p.x) - len, Y(p.y) - w * 0.8, 2 * len, w * 1.6, c));
+  for (const d of F.doors) { if (d.a >= n) continue; const p = doorAt(F, d), there = d.b >= 0 && d.b < n; if (there) { const q = [d.a, d.b].find(a => hid.includes(a)); hole(p, pal.room, half); if (q !== undefined) o.mini ? hole(p, pal.hid, half) : curtain(ctx, pal, X(p.x), Y(p.y), t * 0.56, p.upright); } else if (o.open && o.open.includes(d)) { const [a, b] = STEP[d.s], cx = X(p.x) + a * 6, cy = Y(p.y) + b * 6; hole(p, pal.room, half); trace(ctx, [[cx + a * 5, cy + b * 5], [cx - b * 5 - a * 2, cy - a * 5 - b * 2], [cx + b * 5 - a * 2, cy + a * 5 - b * 2]], true); ctx.fillStyle = pal.found; ctx.fill(); ctx.strokeStyle = pal.halo; ctx.lineWidth = 1; ctx.stroke(); } else if (!o.mini) hole(p, pal.shut, half); }
+  for (const g of dug) { const c = cutAt(g), q = [g.a, g.b].find(a => hid.includes(a)); for (const p of g.gap ? [c, { ...c, x: c.x + g.dx, y: c.y + g.dy }] : [c]) { hole(p, pal.room, half); if (!o.mini) for (const e of [-1, 1]) debris(ctx, pal, X(p.x) + (p.upright ? 0 : e * half), Y(p.y) + (p.upright ? e * half : 0)); } if (q !== undefined && !o.mini) curtain(ctx, pal, X(c.x), Y(c.y), t * 0.56, c.upright); }
+}
+function tag(ctx, pal, F, M, i, text, lift) {      // a small sign at the top of a room
+  const a = F.rooms[i], w = wide(ctx, text, 11, true) + 9, x = M.x + (a.x + a.w / 2) * M.t, y = M.y + a.y * M.t + (phone ? 10.5 : 13); box(ctx, x - w / 2, y - 7.5, w, 15, lift ? pal.lift : pal.sign, pal.halo, 1, 3); say(ctx, text, x, y + 0.5, { size: 11, bold: true, align: "center", color: lift ? pal.liftInk : pal.signInk, over: true });
+}
+const signs = (ctx, pal, F, M) => { tag(ctx, pal, F, M, F.from, "In"); tag(ctx, pal, F, M, F.to, "Lift", true); };
+const spotIn = (F, M, i, low) => { const a = F.rooms[i], [u, v] = middle(a), over = i === F.from || i === F.to; return [M.x + u * M.t, over && a.h === 1 ? M.y + (a.y + 0.7) * M.t : M.y + (v + (low || 0)) * M.t]; };
+const PLAN = () => (phone ? { x: 10, y: 30, t: 39 } : { x: 16, y: 32, t: 52 }), SIDE = () => (phone ? { x: 10, y: 284, w: 351 } : { x: 500, y: 34, w: 186 }), BAND = 364;      // BAND: on a wide picture there is room under the plan
+const facts = (ctx, pal, l, x, y, w, dy) => { l.forEach(([t, v, c, bold], i) => { small(ctx, pal, t, x, y + i * dy, { max: w - wide(ctx, v, 13, true) - 8, color: bold ? pal.ink : pal.muted, bold }); say(ctx, v, x + w, y + i * dy, { size: 13, bold: true, align: "right", color: c || pal.ink }); }); return y + l.length * dy; };
+const SIGNS = pal => ({ open: [(c, x, y) => mark(c, pal, x, y, 6, "open"), "key in an open room"], found: [(c, x, y) => mark(c, pal, x, y, 5.4, "found"), "behind a curtain, found"], missed: [(c, x, y) => mark(c, pal, x, y, 5.4, "missed"), "behind a curtain, missed"], hid: [(c, x, y) => mark(c, pal, x, y, 5.4, "hid"), "key behind a curtain"], room: [(c, x, y) => { box(c, x - 7, y - 6, 14, 12, pal.hidFill, pal.wall, 1.2); hatch(c, x - 7, y - 6, 14, 12, pal.hidLine, 5); }, "hidden room"], curtain: [(c, x, y) => curtain(c, pal, x, y, 15, false), "curtain"], shut: [(c, x, y) => { line(c, [[x - 8, y], [x + 8, y]], pal.wall, 3); box(c, x - 4, y - 2.4, 8, 4.8, pal.shut); }, "doorway shut for good"], open_: [(c, x, y) => { trace(c, [[x + 5, y], [x - 3, y - 5], [x - 3, y + 5]], true); c.fillStyle = pal.found; c.fill(); }, "open doorway"], dug: [(c, x, y) => { box(c, x - 9, y - 5, 18, 10, pal.room); for (const e of [-1, 1]) { line(c, [[x + e * 9, y], [x + e * 5, y]], pal.wall, 3); debris(c, pal, x + e * 4.4, y); } }, "passage"] });
+const planHead = (ctx, pal, D, t) => head(ctx, pal, "Floor " + D.P.floor + (t || ""), PLAN().x, phone ? 15 : 17, { max: phone ? 351 : 450 });
+// ---- Step 1 ----
+function stepGrow(ctx, pal, D) {
+  const F = D.F, M = PLAN(), R = SIDE(), n = D.rooms, K = SIGNS(pal); planHead(ctx, pal, D, ", room by room"); plan(ctx, pal, F, M, { rooms: n, dug: D.dug, open: D.open, fresh: n < F.n || !D.dug });
+  F.rooms.slice(0, n).forEach((a, i) => { const last = i === n - 1 && !D.dug, [u, v] = middle(a); say(ctx, String(i + 1), M.x + u * M.t, M.y + v * M.t, { size: phone ? 12 : 13, bold: last, align: "center", color: last ? pal.ink : pal.muted }); });
+  const cols = phone ? 15 : 9, p = R.w / cols, c = phone ? 7.6 : 7, y0 = phone ? R.y + 10 : R.y - 2, via = D.now.via, need = via ? (via.s + 2) % 4 : -1; head(ctx, pal, "The box of 45 rooms", R.x, phone ? R.y : 17);
+  D.L.forEach((b, k) => { const cx = R.x + (k % cols + 0.5) * p, cy = y0 + (Math.floor(k / cols) + 0.5) * (p + (phone ? 0 : 3)), x = cx - b.w * c / 2, y = cy - b.h * c / 2, on = need < 0 || b.at[need] >= 0, here = !D.dug && D.now.k === k; if (here) box(ctx, cx - p / 2 + 0.5, cy - p / 2 + 0.5, p - 1, p - 1, pal.pick, pal.accent, 1.8, 3); ctx.globalAlpha = on ? 1 : 0.3; box(ctx, x, y, b.w * c, b.h * c, here ? pal.fresh : pal.room, pal.wall, 1.3); for (let s = 0; s < 4; s++) if (b.at[s] >= 0) { const [u, v] = [s === 1 ? b.w : s === 3 ? 0 : b.at[s] + 0.5, s === 2 ? b.h : s === 0 ? 0 : b.at[s] + 0.5]; if (s % 2) box(ctx, x + u * c - 1.6, y + v * c - 2, 3.2, 4, pal.found); else box(ctx, x + u * c - 2, y + v * c - 1.6, 4, 3.2, pal.found); } ctx.globalAlpha = 1; });
+  const y = facts(ctx, pal, [["Rooms on this floor", n + " of " + F.n], ["Doorways still open", String(D.open.length)], ["Doorways shut for good", String(D.shut.length)], ["Passages", D.dug + " of " + F.dug.length]], R.x, y0 + (phone ? 3 * p + 14 : 5 * (p + 3) + 24), R.w, phone ? 19 : 25);
+  const t = D.dug ? "The last thing was a passage, drawn from all pairs of rooms that lie close together and at least four doors apart." : via ? "Room " + n + " came through room " + (via.a + 1) + "’s doorway " + sideName[via.s] + ". " + D.fits + " of the 45 rooms have one " + sideName[need] + " (the others are faint), and this was the first that fitted." : "The first room is drawn from the whole box and stands in the middle.";
+  if (phone) lines(ctx, pal, t, R.x, y + 5, R.w, { gap: 16 }); else { penguin(ctx, pal, 32, 403, 1.4, { free: true }); lines(ctx, pal, t, 76, BAND + 6, 404, { gap: 16, color: pal.ink }); }
+  under(ctx, pal, [K.open_, K.shut, K.dug]);
+}
+// ---- Step 2 ----
+function stepDead(ctx, pal, D) {
+  const F = D.F, M = PLAN(), R = SIDE(), K = SIGNS(pal), ends = F.near.filter(l => l.length === 1).length, taken = ends - F.ends.length; planHead(ctx, pal, D, ": the longest way has " + F.far + " doors"); plan(ctx, pal, F, M, { hid: D.hid }); signs(ctx, pal, F, M);
+  for (const a of F.ends) if (!D.hid.includes(a)) { const [x, y] = spotIn(F, M, a); disc(ctx, x, y, 5, null, pal.hid, 1.8); }
+  head(ctx, pal, "This floor", R.x, phone ? R.y : 17); let y = facts(ctx, pal, [["Rooms", String(F.n)], ["with a single way in", String(ends)], [phone ? "of these the entrance or the lift" : "entrance or lift", taken ? "− " + taken : "0"], ["may get a curtain", String(F.ends.length)], ["get one", String(D.hid.length), pal.hid, true]], R.x, R.y + (phone ? 19 : 8), R.w, phone ? 18 : 23);
+  y += phone ? 10 : 22; head(ctx, pal, "On average, by passages", R.x, y); const cols = [0.62, 0.81, 1].map(v => R.x + v * R.w), rows = phone ? 19 : 25; ["none", "two", "all"].forEach((t, k) => { if (k === D.P.links) box(ctx, cols[k] - R.w * 0.175, y + 11, R.w * 0.19, rows * 3 + 2, pal.pick, pal.accent, 1.4, 4); small(ctx, pal, t, cols[k] - 3, y + rows, { align: "right", color: k === D.P.links ? pal.ink : pal.muted, bold: k === D.P.links }); tap(cols[k] - R.w * 0.17, y + 11, R.w * 0.18, rows * 3, () => set("links", k)); });
+  [["dead ends left", e => one(e.dead)], ["hidden", e => one(e.hid)]].forEach(([t, v], j) => { small(ctx, pal, t, R.x, y + rows * (j + 2), { max: R.w * 0.42 }); D.three.forEach((e, k) => say(ctx, v(e), cols[k] - 3, y + rows * (j + 2), { size: 13, bold: true, align: "right", color: j ? pal.hid : pal.ink })); });
+  if (!phone) { lines(ctx, pal, "Averages of a million floors for each column.", R.x, y + rows * 4 - 1, R.w); const x0 = 172, w = 300, y1 = BAND + 22, X = v => x0 + w * v; head(ctx, pal, "The lots of its dead ends", 16, BAND + 2); small(ctx, pal, F.ends.length ? "below the limit: a curtain" : "there are none here", 16, BAND + 19); box(ctx, x0, y1 - 7, w * D.P.hide / 100, 14, pal.hidFill, null, 0, 2); hatch(ctx, x0, y1 - 7, w * D.P.hide / 100, 14, pal.hidLine, 6); line(ctx, [[x0, y1 + 7], [x0 + w, y1 + 7]], pal.muted, 1); for (const v of [0, 50, 100]) small(ctx, pal, String(v), X(v / 100), y1 + 19, { align: "center" }); for (const a of F.ends) mark(ctx, pal, X(F.lot[a]), y1, 5, D.hid.includes(a) ? "hid" : "none"); const lx = X(D.P.hide / 100); line(ctx, [[lx, y1 - 13], [lx, y1 + 11]], pal.accent, 2.2); disc(ctx, lx, y1 - 14, 4.4, pal.accent, pal.halo, 1); drag(x0 - 14, y1 - 24, w + 28, 42, x => set("hide", 10 * Math.round(10 * clamp((x - x0) / w, 0, 1)))); }
+  under(ctx, pal, [[(c, x, y) => disc(c, x, y, 5, null, pal.hid, 1.8), "dead end in sight"], K.room, K.curtain, K.dug]);
+}
+// ---- Step 3 ----
+function ticket(ctx, pal, x, y, n) { const w = 17, h = 13; box(ctx, x - w / 2, y - h / 2, w, h, n ? pal.paper : pal.none, n ? pal.wall : pal.line, 1, 2.5); say(ctx, String(n), x, y + 0.5, { size: 11, bold: true, align: "center", color: n ? pal.paperInk : pal.muted, over: true }); }
+function stepKey(ctx, pal, D) {
+  const F = D.F, M = PLAN(), R = SIDE(), K = SIGNS(pal), all = tickets(D), away = D.P.like * D.hid.length, open = all - away; planHead(ctx, pal, D, ": " + all + " tickets for one key"); plan(ctx, pal, F, M, { hid: D.hid }); signs(ctx, pal, F, M);
+  for (let i = 0; i < F.n; i++) { const [x, y] = spotIn(F, M, i), here = i === D.k.room; if (here) { disc(ctx, x + 10, y, 9.5, pal.halo, D.k.behind ? pal.hid : pal.open, 2.2); keySign(ctx, pal, x + 9.4, y - 0.6, 0.8); } ticket(ctx, pal, x - (here ? 9 : 0), y, i === F.from ? 0 : D.hid.includes(i) ? D.P.like : 1); }
+  const B = phone ? { x: R.x, y: R.y + 13, w: R.w, h: 21 } : { x: 16, y: BAND + 13, w: 468, h: 21 }, cw = B.w / all, free = range(F.n).filter(a => a !== F.from && !D.hid.includes(a)), at = D.k.behind ? open + D.hid.indexOf(D.k.room) * D.P.like + Math.floor((D.P.like - 1) / 2) : free.indexOf(D.k.room); head(ctx, pal, "One ticket is drawn", B.x, phone ? R.y : BAND + 1); range(all).forEach(i => { const x = B.x + i * cw, far = i >= open; box(ctx, x + 0.7, B.y, cw - 1.4, B.h, far ? pal.hidFill : pal.open); if (far) hatch(ctx, x + 0.7, B.y, cw - 1.4, B.h, pal.hid, 5); }); { const x = clamp(B.x + (at + 0.5) * cw, B.x + 9, B.x + B.w - 9), y = B.y + B.h / 2; disc(ctx, x, y, 9.5, pal.halo, D.k.behind ? pal.hid : pal.ink, 2); keySign(ctx, pal, x - 0.6, y - 0.6, 0.8); }
+  if (!phone) head(ctx, pal, "Tickets on this floor", R.x, 17); let y = facts(ctx, pal, [["in open rooms", String(open), pal.open], ["behind curtains", String(away), pal.hid]], R.x, phone ? B.y + 35 : R.y + 8, R.w, phone ? 17 : 23); y += phone ? 8 : 16;
+  head(ctx, pal, phone ? "Keys behind a curtain, by tickets of a hidden room" : "Keys behind a curtain", R.x, y); if (!phone) small(ctx, pal, "by tickets of a hidden room", R.x, y + 16); else small(ctx, pal, "of 100 floors, on average", R.x, y + 16); const top = y + (phone ? 42 : 48), base = phone ? 484 : 376, most = Math.max(0.1, ...D.six), w = R.w / 6; D.six.forEach((v, k) => { const h = v / most * (base - top), on = k + 1 === D.P.like, x = R.x + k * w; if (on) box(ctx, x + 1, top - 17, w - 2, base - top + 36, pal.pick, pal.accent, 1.4, 4); box(ctx, x + w * 0.24, base - h, w * 0.52, h, pal.hid); small(ctx, pal, String(Math.round(100 * v)), x + w / 2, base - h - 8, { align: "center", bold: on, color: pal.ink }); small(ctx, pal, String(k + 1), x + w / 2, base + 10, { align: "center", bold: on, color: on ? pal.ink : pal.muted }); tap(x, top - 17, w, base - top + 36, () => set("like", k + 1)); }); line(ctx, [[R.x, base], [R.x + R.w, base]], pal.muted, 1);
+  if (!phone) small(ctx, pal, "of 100 floors, on average", R.x, base + 30); under(ctx, pal, [[(c, x, y) => box(c, x - 7, y - 5, 14, 10, pal.paper, pal.wall, 1, 2), phone ? "tickets" : "tickets in the draw"], [(c, x, y) => keySign(c, pal, x, y, 0.75), phone ? "the key" : "where the key lies"], K.curtain, K.room]);
+}
+// ---- Step 4 ----
+function stepHundred(ctx, pal, D) {
+  const K = SIGNS(pal), G = phone ? { x: 10, y: 27, dx: 35.3, dy: 27, t: 3.6 } : { x: 14, y: 32, dx: 46, dy: 37, t: 4.7 }, R = phone ? { x: 10, y: 311, w: 351 } : { x: 490, y: 34, w: 196 }; head(ctx, pal, "The first hundred floors", G.x, phone ? 14 : 17);
+  D.l.forEach((e, i) => { const x = G.x + (i % 10) * G.dx, y = G.y + Math.floor(i / 10) * G.dy, on = i + 1 === D.P.floor; if (e.k.behind) box(ctx, x - 2.4, y - 2.4, GW * G.t + 4.8, GH * G.t + 4.8, pal.hid, null, 0, 3); plan(ctx, pal, e.F, { x, y, t: G.t }, { hid: e.hid, mini: true }); const [u, v] = middle(e.F.rooms[e.k.room]); mark(ctx, pal, x + u * G.t, y + v * G.t, e.k.behind ? (phone ? 4.4 : 5.4) : (phone ? 3 : 3.8), e.k.behind ? "hid" : "open"); tap(x, y, G.dx, G.dy, () => { state.step = clamp(S_.KEY, state.lo, state.hi); set("floor", i + 1); }); });
+  head(ctx, pal, phone ? "By the number of curtains on a floor" : "By number of curtains", R.x, phone ? R.y : 17); const base = R.y + (phone ? 98 : 140), most = Math.max(...D.by.map(q => q.n)), w = R.w / 5, H = phone ? 64 : 112; D.by.forEach((q, k) => { const x = R.x + (k + 0.2) * w, h = q.n / most * H, b = q.behind / most * H; box(ctx, x, base - h, w * 0.6, h - b, pal.open); if (b) { box(ctx, x, base - b, w * 0.6, b, pal.hidFill); hatch(ctx, x, base - b, w * 0.6, b, pal.hid, 4); } if (q.n) small(ctx, pal, q.behind + "/" + q.n, x + w * 0.3, base - h - 8, { align: "center", color: pal.ink }); small(ctx, pal, k === 4 ? "4 +" : String(k), x + w * 0.3, base + 11, { align: "center" }); }); line(ctx, [[R.x, base], [R.x + R.w, base]], pal.muted, 1);
+  const y = facts(ctx, pal, [["Hidden keys here", D.behind + " of 100", pal.hid], ["Average", n100(D.a.key) + " of 100", pal.hid], ["Curtains on a floor, average", one(D.a.hid)]], R.x, base + (phone ? 47 : 38), R.w, phone ? 17 : 22); if (!phone) lines(ctx, pal, "Above each bar: floors whose key is hidden, of all floors with so many curtains. Tap a floor to see it large.", R.x, y + 6, R.w); else small(ctx, pal, "Above each bar: floors with a hidden key, of all such floors.", R.x, base + 27);
+  under(ctx, pal, [K.open, K.hid, [(c, x, y) => box(c, x - 6, y - 5, 12, 10, pal.hidFill, pal.wall, 1), "hidden room"]]);
+}
+// ---- Step 5 ----
+function stepLook(ctx, pal, D) {
+  const F = D.F, W = D.W, M = PLAN(), R = SIDE(), K = SIGNS(pal), X = u => M.x + u * M.t, Y = v => M.y + v * M.t; planHead(ctx, pal, D, ": the walk so far"); plan(ctx, pal, F, M, { hid: D.hid }); const pts = []; const at = i => spotIn(F, M, i, 0.1), way = W.way.slice(0, D.at + 1);
+  way.forEach((a, i) => { if (i) for (const p of gate(F, way[i - 1], a)) pts.push([X(p.x), Y(p.y)]); pts.push(at(a)); }); line(ctx, pts, pal.halo, 4.4); line(ctx, pts, pal.walk, 2); signs(ctx, pal, F, M); const seen = new Set(way); for (const a of seen) if (a !== way[way.length - 1] && a !== D.k.room) disc(ctx, ...at(a), 3, pal.walk, pal.halo, 1);
+  for (const q of W.passed) if (q.at <= D.at) { const p = gate(F, F.near[q.room][0], q.room)[0], x = X(p.x), y = Y(p.y); mark(ctx, pal, x + (p.upright ? 0 : M.t * 0.4), y + (p.upright ? M.t * 0.4 : 0), 4.6, "missed"); }
+  { const [x, y] = at(D.k.room), got = W.got >= 0 && D.at >= W.got; if (!got || D.at !== W.got) { disc(ctx, x, y, 9.5, pal.halo, got ? (D.k.behind ? pal.found : pal.open) : D.k.behind ? pal.hid : pal.muted, 2.2); keySign(ctx, pal, x - 0.6, y - 0.6, 0.8, got ? pal.line : null); } } { const [x, y] = at(way[way.length - 1]); penguin(ctx, pal, x, y + M.t * 0.3, phone ? 0.8 : 1.02); }
+  const open = 1 - D.a.key, miss = D.q, found = D.a.key - D.q, share = [open, found, miss], whole = share.map(v => Math.floor(100 * v + 1e-9)); { const left = 100 - sum(whole); [0, 1, 2].sort((a, b) => (100 * share[b] - whole[b]) - (100 * share[a] - whole[a])).slice(0, left).forEach(k => whole[k]++); } head(ctx, pal, "Of 100 floors, on average", R.x, phone ? R.y : 17); const c = phone ? 12.6 : 16.4, gx = R.x, gy = R.y + (phone ? 14 : 0), cols = phone ? 20 : 10; range(100).forEach(i => { const kind = i < whole[0] ? "open" : i < whole[0] + whole[1] ? "found" : "missed"; mark(ctx, pal, gx + (i % cols + 0.5) * c, gy + (Math.floor(i / cols) + 0.5) * c, c * 0.36, kind); });
+  let y = gy + (100 / cols) * c + (phone ? 17 : 20); y = facts(ctx, pal, [["in sight", n100(open), pal.open], ["hidden and found", n100(found), pal.found], ["hidden and missed", n100(miss), pal.miss, true]], R.x, y, R.w, phone ? 19 : 22);
+  const lost = W.passed.filter(q => q.at <= D.at).length, got = W.found.filter(q => q.at <= D.at).length, T = phone ? { x: 10, y: y + 27, w: 351 } : { x: 16, y: BAND + 24, w: 468 }, X_ = i => T.x + 8 + (T.w - 16) * i / W.last; head(ctx, pal, phone ? "This walk" : "This walk, room by room", T.x, T.y - (phone ? 21 : 22)); small(ctx, pal, "curtains noticed: " + got + ", passed by: " + lost, T.x + T.w, T.y - (phone ? 21 : 22), { align: "right", color: lost ? pal.miss : pal.muted });
+  line(ctx, [[X_(0), T.y], [X_(W.last), T.y]], pal.line, 3); line(ctx, [[X_(0), T.y], [X_(D.at), T.y]], pal.walk, 3); range(W.last + 1).forEach(i => disc(ctx, X_(i), T.y, i <= D.at ? 3.2 : 2.4, i <= D.at ? pal.walk : pal.line)); for (const q of W.passed) mark(ctx, pal, X_(q.at) + (W.passed.filter(r => r.at === q.at).indexOf(q)) * 9, T.y + 14, 4.4, q.at <= D.at ? "missed" : "hid"); if (W.got >= 0) { disc(ctx, X_(W.got), T.y, 8.5, pal.halo, D.k.behind ? pal.found : pal.open, 2); keySign(ctx, pal, X_(W.got) - 0.6, T.y - 0.6, 0.72); } disc(ctx, X_(D.at), T.y, 5.4, pal.accent, pal.halo, 1.4); drag(T.x, T.y - 14, T.w, 34, x => set("walk", Math.round(W.last * clamp((x - T.x - 8) / (T.w - 16), 0, 1))));
+  if (!phone) { lines(ctx, pal, "Two things must meet: the key is hidden, on " + n100(D.a.key) + " of 100 floors, and its curtain is overlooked, " + (100 - D.P.find) + " times in 100.", R.x, y + 14, R.w); }
+  under(ctx, pal, [[(c, x, y) => mark(c, pal, x, y, 5, "missed"), phone ? "not noticed" : "curtain not noticed"], K.curtain, [(c, x, y) => { line(c, [[x - 9, y], [x + 9, y]], pal.walk, 2); }, "its walk"], [(c, x, y) => keySign(c, pal, x, y, 0.75), "the key"]]);
+}
+// ---- Step 6 ----
+const pocket = (ctx, pal, x, y, n, k) => { for (let i = 0; i < Math.min(n, 5); i++) keySign(ctx, pal, x - i * 14 * k, y, 0.62 * k); if (!n) line(ctx, [[x - 8, y], [x + 3, y]], pal.muted, 1.6); };
+function stepStay(ctx, pal, D) {
+  const K = SIGNS(pal), G = phone ? { x: 10, y: 28, dx: 90.5, dy: 69, t: 8.6 } : { x: 14, y: 32, dx: 108, dy: 95, t: 11 }, end = D.r.end || 99, R = phone ? { x: 10, y: 321, w: 351 } : { x: 452, y: 34, w: 234 }; head(ctx, pal, "Stay " + D.P.stay + ", floors 1 to 16", G.x, phone ? 14 : 17);
+  D.floors.forEach((e, z) => { const x = G.x + (z % 4) * G.dx, y = G.y + Math.floor(z / 4) * G.dy, off = z + 1 > end, w = GW * G.t, h = GH * G.t; if (z + 1 === end) box(ctx, x - 3.5, y - 3.5, w + 7, h + (phone ? 19 : 25), pal.pick, pal.miss, 2, 4); ctx.globalAlpha = off ? 0.28 : 1; plan(ctx, pal, e.F, { x, y, t: G.t }, { hid: e.hid, mini: true }); const [u, v] = middle(e.F.rooms[e.k.room]); if (!off) mark(ctx, pal, x + u * G.t, y + v * G.t, phone ? 5 : 6, !e.k.behind ? "open" : D.r.l[z].got ? "found" : "missed"); ctx.globalAlpha = 1; const cy = y + h + (phone ? 8.5 : 11); small(ctx, pal, String(z + 1), x, cy, { bold: !off, color: off ? pal.muted : pal.ink }); if (z + 1 === end) small(ctx, pal, "stuck", x + w, cy, { align: "right", bold: true, color: pal.miss }); else if (!off) pocket(ctx, pal, x + w - 5, cy, D.r.l[z].left, phone ? 0.8 : 1); });
+  head(ctx, pal, "The same stay with other spare keys", R.x, phone ? R.y : 17, { max: R.w }); const lab = phone ? 56 : 52, cw = (R.w - lab) / 16, rh = phone ? 24 : 32, y0 = R.y + (phone ? 21 : 16); D.other.forEach((e, n) => { const y = y0 + n * rh, on = n === D.P.spares; if (on) box(ctx, R.x - 4, y - rh / 2 + 1, R.w + 8, rh - 2, pal.pick, pal.accent, 1.5, 4); small(ctx, pal, (n || "no") + " spare", R.x, y, { bold: on, color: on ? pal.ink : pal.muted }); for (let z = 1; z <= 16; z++) { const x = R.x + lab + (z - 0.5) * cw; if (e && z > e) { box(ctx, x - cw * 0.36, y - 5, cw * 0.72, 10, null, pal.line, 1, 2); continue; } if (z === e) mark(ctx, pal, x, y, phone ? 5.4 : 5, "missed"); else { const m = D.miss.includes(z); box(ctx, x - cw * 0.36, y - 5, cw * 0.72, 10, m ? pal.missSoft : pal.go, m ? pal.miss : null, 1.2, 2); } } tap(R.x - 4, y - rh / 2, R.w + 8, rh, () => set("spares", n)); });
+  const y = y0 + 5.5 * rh + (phone ? 12 : 16); if (!phone) { facts(ctx, pal, [["Keys missed up to here", String(D.r.missed), pal.miss], ["Lifts that opened", String(D.r.end ? D.r.end - 1 : 16)]], R.x, y, R.w, 22); lines(ctx, pal, "Beside each floor’s number: the keys left in the suitcase after its lift.", R.x, y + 50, R.w); } else small(ctx, pal, "Under each floor: its number, and the keys left after its lift.", R.x, y);
+  under(ctx, pal, phone ? [K.open, [K.found[0], "hidden, found"], [K.missed[0], "missed"]] : [K.open, K.found, K.missed, [(c, x, y) => box(c, x - 5, y - 5, 10, 10, pal.missSoft, pal.miss, 1.2, 2), "missed, a spare key went"]]);
+}
+// ---- Step 7 ----
+function tower(ctx, pal, T, ends, exact, title, D) {      // rows from floor 16 down to 1, the roof above; one cross for each stay that ended there
+  const n = D.l.length, rh = T.rh, y0 = T.y, Y = f => y0 + (17 - f) * rh, many = ends.filter(e => !e).length; head(ctx, pal, title, T.x, T.y - 24, { max: T.w }); box(ctx, T.x, Y(5) - rh / 2, T.w, 5 * rh, pal.band); trace(ctx, [[T.x + 22, y0 + rh / 2 - 1], [T.x + 34, y0 - rh / 2 - 1], [T.x + T.w - 36, y0 - rh / 2 - 1], [T.x + T.w - 24, y0 + rh / 2 - 1]], true); ctx.fillStyle = pal.go; ctx.fill(); say(ctx, (T.w < 220 ? "Roof: " + many + " of " + n : many + " of " + n + " reach the roof"), T.x + T.w / 2 - 1, y0, { size: 12, bold: true, align: "center", color: pal.ink, max: T.w - (phone ? 48 : 66) });
+  for (let f = 16; f >= 1; f--) { const y = Y(f), l = ends.filter(e => e === f).length, p = Math.min(T.w < 220 ? 11 : 14, (T.w - 66) / Math.max(1, l)); box(ctx, T.x + 22, y - rh / 2 + 1, T.w - 46, rh - 2, f < 6 ? pal.bandRow : f % 2 ? pal.rowA : pal.rowB); small(ctx, pal, String(f), T.x + 16, y, { align: "right" }); for (let i = 0; i < l; i++) mark(ctx, pal, T.x + 31 + i * p, y, Math.min(4.6, p * 0.46), "missed"); small(ctx, pal, exact.ends[f - 1] <= 0 ? "0" : exact.ends[f - 1] < 0.0005 ? "< 0.1" : (100 * exact.ends[f - 1]).toFixed(1), T.x + T.w, y, { align: "right", color: pal.muted }); }
+}
+function stepTowers(ctx, pal, D) {
+  const T = phone ? { y: 58, rh: 23, w: 169 } : { y: 60, rh: 19.6, w: 316 }, K = SIGNS(pal), [xa, xb] = phone ? [8, 194] : [16, 368]; small(ctx, pal, (D.busy ? "So far " + D.l.length + " stays." : "") + (phone ? " At the right edge: of 100 stays, on average" : " At the right edge: how many of 100 stays end on this floor, on average"), phone ? 10 : 16, 13); tower(ctx, pal, { ...T, x: xa }, D.A, D.ea, "With " + spare(D.P.spares), D); tower(ctx, pal, { ...T, x: xb }, D.B, D.eb, "With no spare key", D);
+  const y = T.y + 16.5 * T.rh + (phone ? 12 : 11), say_ = (x, e, v) => phone ? say(ctx, e.stuck ? n100(v) : "–", x + 22, y + 18, { size: 13, bold: true, color: pal.ink }) : small(ctx, pal, e.stuck ? "Of 100 stays that end, " + n100(v) + " do so on floors 1 to 5" : "Nobody gets stuck", x + 2, y, { color: pal.ink, max: T.w }); say_(xa, D.ea, D.sa); say_(xb, D.eb, D.sb); if (phone) small(ctx, pal, "Of 100 stays that end, this many end on floors 1 to 5:", 10, y); under(ctx, pal, [[K.missed[0], phone ? "a stay that ends here" : "a stay that ends at the lift of this floor"], [(c, x, y) => box(c, x - 6, y - 5, 12, 10, pal.band, pal.line, 1), "floors 1 to 5"]]);
+}
+// ---- Step 8 ----
+function stepTests(ctx, pal, D) {
+  const C = phone ? { x: 38, y: 48, w: 322, h: 194 } : { x: 52, y: 54, w: 378, h: 292 }, X = n => C.x + 6 + (C.w - 12) * Math.log10(n) / 3, Y = v => C.y + C.h * (1 - v), K = SIGNS(pal); head(ctx, pal, "How often a crowd of testers sees it", phone ? 10 : 16, phone ? 14 : 17); small(ctx, pal, "of 100 crowds, those with a report" + (D.P.long ? "" : "; five floors each"), phone ? 10 : 16, phone ? 30 : 34);
+  for (const v of [0, 0.25, 0.5, 0.75, 1]) { line(ctx, [[C.x, Y(v)], [C.x + C.w, Y(v)]], pal.line, 1); small(ctx, pal, String(100 * v), C.x - 5, Y(v), { align: "right" }); } for (const n of [1, 10, 100, 1000]) small(ctx, pal, big(n), Math.min(X(n), C.x + C.w - 12), C.y + C.h + 12, { align: "center" }); small(ctx, pal, "testers", C.x + C.w, C.y + C.h + 27, { align: "right" }); line(ctx, [[C.x, Y(0.95)], [C.x + C.w, Y(0.95)]], pal.muted, 1.2, [3, 3]); small(ctx, pal, "95", C.x + C.w - 2, Y(0.95) + 9, { align: "right" });
+  const curve = (p, c, dash) => { line(ctx, range(121).map(i => { const n = 10 ** (i / 40); return [X(n), Y(1 - (1 - p) ** n)]; }), c, 2.6, dash); }; curve(D.eb.stuck, pal.open, [7, 4]); if (D.P.spares) curve(D.ea.stuck, pal.miss); line(ctx, [[X(1), Y(0)], [X(1000), Y(0)]], pal.found, 4); line(ctx, [[X(D.N), C.y], [X(D.N), C.y + C.h]], pal.accent, 1.3, [4, 3]); mark(ctx, pal, X(D.N), Y(D.seeB), 5.6, "open"); if (D.P.spares) mark(ctx, pal, X(D.N), Y(D.see), 5, "missed"); mark(ctx, pal, X(D.N), Y(0), 5, "found"); hits.push({ x: C.x, y: C.y, w: C.w, h: C.h, move: x => { const u = 10 ** (3 * clamp((x - C.x - 6) / (C.w - 12), 0, 1)); set("crowd", CROWDS.reduce((b, n, i) => (Math.abs(Math.log(n / u)) < Math.abs(Math.log(CROWDS[b] / u)) ? i : b), 0)); } });
+  const R = phone ? { x: 10, y: 292, w: 351 } : { x: 452, y: 48, w: 234 }, shown_ = Math.min(STAYS, D.N), cols = phone ? 17 : 10, p = R.w / cols, rh = phone ? 21 : 26, small_ = D.l.length; head(ctx, pal, shown_ < D.N ? "The first 100 of " + big(D.N) + " testers" : D.N === 1 ? "One tester at this hotel" : D.N + " testers at this hotel", R.x, phone ? R.y : 17); range(shown_).forEach(i => { const x = R.x + (i % cols + 0.5) * p, y = R.y + (phone ? 25 : 10) + Math.floor(i / cols) * rh; if (i >= small_) { disc(ctx, x, y, 1.6, pal.line); return; } const e = D.A[i]; if (!e) { disc(ctx, x, y, 2.6, pal.muted); return; } box(ctx, x - p / 2 + 1, y - rh / 2 + 1.5, p - 2, rh - 3, pal.missSoft, pal.miss, 1.2, 3); small(ctx, pal, String(e), x, y, { align: "center", bold: true, color: pal.ink }); });
+  const hit = D.A.filter(Boolean), y = R.y + (phone ? 151 : 266), mid = half_(D.ea); if (shown_ <= 50) { const px = phone ? 26 : R.x + 22, py = R.y + (phone ? 131 : 226); penguin(ctx, pal, px, py, phone ? 1 : 1.5, { free: true }); lines(ctx, pal, "The maker: “I’ve stayed here a thousand times and always got to the roof.”", px + (phone ? 28 : 44), py - (phone ? 21 : 30), R.w - (phone ? 46 : 68), { color: pal.ink, gap: 15.5 }); }
+  facts(ctx, pal, [["Reports" + (D.busy ? " so far" : ""), hit.length + " of " + small_, pal.miss], [phone ? "Average with " + spare(D.P.spares) : "Average", n100(D.ea.stuck) + " of 100", pal.miss], ["Middle floor of reports", D.ea.stuck ? String(mid) : "–"], [phone ? "Testers for 95 of 100 crowds" : "Testers for 95 of 100", D.need === Infinity ? "none will do" : D.need > 1e6 ? "over a million" : few(D.need)]], R.x, y, R.w, phone ? 17 : 21);
+  under(ctx, pal, [...(D.P.spares ? [[(c, x, y) => { line(c, [[x - 8, y], [x + 8, y]], pal.miss, 2.4); mark(c, pal, x, y, 4.4, "missed"); }, spare(D.P.spares)]] : []), [(c, x, y) => { line(c, [[x - 9, y], [x + 9, y]], pal.open, 2.4, [5, 3]); mark(c, pal, x, y, 4.4, "open"); }, "no spare key"], [(c, x, y) => { line(c, [[x - 8, y], [x + 8, y]], pal.found, 3); mark(c, pal, x, y, 4.2, "found"); }, "the maker"], [(c, x, y) => { box(c, x - 7, y - 6, 14, 12, pal.missSoft, pal.miss, 1.2, 3); say(c, "9", x, y + 0.5, { size: 11, bold: true, align: "center", color: pal.ink, over: true }); }, phone ? "stuck on this floor" : "a tester stuck on this floor"]]);
+}
+// ---- Step 9 ----
+function stepNotes(ctx, pal, D) {
+  const K = SIGNS(pal), lab = phone ? 0 : 158, x0 = phone ? 10 : 16, cw = (phone ? 351 : 668 - lab) / 16, rh = phone ? 41 : 31, y0 = phone ? 51 : 48, end = D.r.end || 16, names = ["Stuck?", "Keys after the lift", "Where was the key?"]; head(ctx, pal, "What tester " + D.P.stay + " could write down, floor by floor", x0, phone ? 14 : 17);
+  names.forEach((t, j) => { const y = y0 + j * rh, sign = D.sign[j]; small(ctx, pal, t, x0, phone ? y - 18 : y, { bold: true, color: pal.ink }); for (let z = 0; z < 16; z++) { const x = x0 + lab + (z + 0.5) * cw, e = D.r.l[z], on = z + 1 === sign; box(ctx, x - cw / 2 + 1, y - 10.5, cw - 2, 21, on ? pal.missSoft : e ? pal.rowA : null, on ? pal.miss : pal.line, on ? 2.2 : 1, 3); if (!e) continue; if (j === 0) { if (z + 1 === D.r.end) mark(ctx, pal, x, y, 5.4, "missed"); else small(ctx, pal, "–", x, y, { align: "center" }); } if (j === 1) small(ctx, pal, z + 1 === D.r.end ? "–" : String(e.left), x, y, { align: "center", bold: on, color: pal.ink }); if (j === 2) mark(ctx, pal, x, y, 5.4, !e.behind ? "open" : e.got ? "found" : "missed"); } }); if (!phone) for (let z = 0; z < 16; z++) small(ctx, pal, String(z + 1), x0 + lab + (z + 0.5) * cw, y0 + 2.5 * rh + 6, { align: "center" });
+  const B = phone ? { x: 10, y: 188, w: 351, rh: 45 } : { x: 16, y: 176, w: 668, rh: 35 }; head(ctx, pal, phone ? "Floors to play until 95 of 100 tests show it" : "Floors that testers must play until 95 of 100 tests show the fault (a scale by tens)", B.x, B.y - (phone ? 13 : 6)); const bx = phone ? B.x : B.x + 226, bw = phone ? 196 : 262, L = v => bw * clamp(Math.log10(Math.max(1, v)) / 6, 0.01, 1);
+  D.rows.forEach((r, i) => { const y = B.y + (phone ? 6 : 22) + i * B.rh, yb = phone ? y + 17 : y, c = i < 3 ? pal.miss : i === 3 ? pal.gold : pal.hid, never = r.floors === Infinity; small(ctx, pal, NOTE[i], B.x, y, { color: pal.ink, max: phone ? 351 : 230 }); if (never) small(ctx, pal, "never", bx, yb, { bold: true, color: pal.ink }); else { box(ctx, bx, yb - 7, L(r.floors), 14, c, null, 0, 2); } if (!never) { const t = r.floors > 1e6 ? "over a million" : big(r.floors), u = i === 5 ? "no tester needed" : r.floors > 1e6 ? "" : big(r.testers) + (r.testers === 1 ? " tester" : " testers"); if (phone) small(ctx, pal, t + (u ? ", " + u : ""), 361, yb, { align: "right", color: pal.ink, max: 150 }); else { say(ctx, t, bx + bw + 62, yb, { size: 13, bold: true, align: "right", color: pal.ink }); if (u) small(ctx, pal, u, bx + bw + 74, yb); } } });
+  if (phone) small(ctx, pal, "The bars are on a scale by tens.", B.x, B.y + 6 * B.rh + 11); under(ctx, pal, [[(c, x, y) => box(c, x - 6, y - 6, 12, 12, pal.missSoft, pal.miss, 2, 3), "first sign"], ...(phone ? [[K.open[0], "in sight"], [K.found[0], "hidden, found"], [K.missed[0], "missed"]] : [K.open, K.found, K.missed])]);
+}
+// ---- Step 10 ----
+const WAY_SHORT = ["As it is", "No spare keys", "Two more spare keys", "Two keys on a floor", "A sign: “Still hidden”", "All passages that fit", "Key no likelier there", "Build anew if hidden", "Key on the way", "Key never hidden"], short_ = v => (v > 0 && v < 0.0005 ? "< 0.1" : v > 0.9995 && v < 1 - 1e-9 ? "> 99.9" : n100(v));
+function stepWays(ctx, pal, D) {
+  const x0 = phone ? 8 : 14, w = phone ? 356 : 672, y0 = phone ? 52 : 50, rh = phone ? 29 : 30.6, cols = phone ? [207, 242, 301, 356] : [382, 436, 516, 596, 680], bar = phone ? null : { x: 232, w: 102 }, most = Math.max(0.01, ...D.t.map(e => e.stuck)); const heads = phone ? [["ends at", "a lift"], ["this", "hotel"], ["testers", "to see it"], ["chests", "per 100"]] : [["of 100 stays end", "at a locked lift"], ["at this", D.busy ? "so far" : "hotel"], ["testers", "to see it"], ["keys over", "on the roof"], ["chests per", "100 curtains"]]; heads.forEach((h, k) => h.forEach((t, j) => small(ctx, pal, t, cols[k], 13 + 14 * j, { align: "right" }))); line(ctx, [[x0, y0 - rh / 2 - 1], [x0 + w, y0 - rh / 2 - 1]], pal.line, 1.2);
+  D.t.forEach((e, i) => { const y = y0 + i * rh, on = i === D.P.way; if (on) box(ctx, x0 - 3, y - rh / 2 + 1, w + 6, rh - 2, pal.pick, pal.accent, 1.6, 4); small(ctx, pal, i + 1 + ". " + (phone ? WAY_SHORT : WAY)[i], x0 + 3, y, { color: pal.ink, bold: on, max: phone ? 156 : 214 }); if (bar && e.stuck > 0) box(ctx, bar.x, y - 6, Math.max(1.5, bar.w * e.stuck / most), 12, pal.miss, null, 0, 2); const T = crowd(e.stuck), v = [short_(e.stuck), String(D.here[i]), e.stuck <= 0 ? "–" : T > 99999 ? "> 99,999" : few(T), ...(phone ? [] : [one(e.left)]), e.hid ? String(Math.round(100 * (e.keys + e.sweets))) : "–"]; v.forEach((t, k) => (k ? small(ctx, pal, t, cols[k], y, { align: "right", color: pal.ink }) : say(ctx, t, cols[0], y, { size: 13, bold: true, align: "right", color: e.stuck ? pal.miss : pal.found }))); tap(x0 - 3, y - rh / 2, w + 6, rh, () => set("way", i)); });
+  const y = y0 + 9.5 * rh + 14, [a, b] = waySays(D); line(ctx, [[x0, y - 12], [x0 + w, y - 12]], pal.line, 1.2); const e = lines(ctx, pal, a, x0 + 2, y + 2, w - 4, { color: pal.ink, gap: phone ? 16 : 15 }); lines(ctx, pal, "Can the program know it? " + b, x0 + 2, e + (phone ? 20 : 17), w - 4, { gap: phone ? 16 : 15 }); if (phone) small(ctx, pal, "Last column: chests behind 100 curtains.", x0 + 2, 531);
+}
+const DRAWN = [stepGrow, stepDead, stepKey, stepHundred, stepLook, stepStay, stepTowers, stepTests, stepNotes, stepWays];
+function draw(canvas, P) {      // the whole picture. Returns what it shows, and how long that took
+  const t0 = performance.now(); phone = P.narrow; const [W, H] = phone ? PHONE : WIDE, ratio = window.devicePixelRatio || 1; sharp = Math.max(1, Math.min(3, ratio)); const cw = Math.round(W * sharp), ch = Math.round(H * sharp); if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+  const ctx = canvas.getContext("2d"), pal = palette(); ctx.save(); ctx.setTransform(sharp, 0, 0, sharp, 0, 0); box(ctx, 0, 0, W, H, pal.bg); hits = []; const D = measure(P); DRAWN[P.step](ctx, pal, D); ctx.restore(); return { D, ms: performance.now() - t0 };
+}
+// ---------------------------------------------------------------------------
+// Beside the picture: the legend, what is counted, and the inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id), view = $("view");
+function el(tag_, text, cls) { const e = document.createElement(tag_); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function aside(paint) { const keep_ = [labels, figures, phone, hits, sharp]; labels = figures = null; phone = false; hits = []; paint(); [labels, figures, phone, hits, sharp] = keep_; }      // drawing outside the picture leaves no trace in it
+function renderSide(D) {
+  const box_ = $("side"), { s, P } = D, pal = palette(), p = x => box_.append(el("p", x)), h3 = t => box_.append(el("h3", t)); box_.textContent = ""; h3("Legend");
+  aside(() => {
+    const K = SIGNS(pal), lg = el("ul", null, "legend"), item = (m, text) => { const li = el("li"), c = el("canvas"); c.width = 76; c.height = 44; c.style.width = "38px"; c.style.height = "22px"; c.style.flex = "none"; const ctx = c.getContext("2d"); ctx.scale(2, 2); m(ctx, 19, 11); li.append(c, el("span", text)); lg.append(li); }, of = (...l) => l.forEach(k => item(...K[k]));
+    if (s === S_.GROW) { of("open_", "shut", "dug"); item((c, x, y) => { box(c, x - 9, y - 7, 18, 14, pal.room, pal.wall, 1.4); box(c, x + 7.4, y - 2, 3.2, 4, pal.found); }, "a room of the box and a doorway; faint: no doorway on the side that was needed"); item((c, x, y) => box(c, x - 9, y - 7, 18, 14, pal.fresh, pal.wall, 1.4), "the room that came last"); }
+    if ([S_.DEAD, S_.KEY, S_.LOOK].includes(s)) { of("curtain", "room"); item((c, x, y) => { box(c, x - 9, y - 7, 18, 14, pal.sign, pal.halo, 1, 3); say(c, "In", x, y, { size: 11, bold: true, align: "center", color: pal.signInk }); }, "the entrance"); item((c, x, y) => { box(c, x - 13, y - 7, 26, 14, pal.lift, pal.halo, 1, 3); say(c, "Lift", x, y, { size: 11, bold: true, align: "center", color: pal.liftInk }); }, "the locked lift to the next floor"); of("dug", "shut"); }
+    if (s === S_.DEAD) item((c, x, y) => disc(c, x, y, 5, null, pal.hid, 1.8), "a dead end that got no curtain"); if (s === S_.KEY) item((c, x, y) => ticket(c, pal, x, y, 2), "tickets that a room has in the draw"); if (s === S_.KEY || s === S_.LOOK) item((c, x, y) => keySign(c, pal, x, y, 1), "where the key lies"); if (s === S_.LOOK) { item((c, x, y) => mark(c, pal, x, y, 5.4, "missed"), "a curtain that it didn’t notice, or a floor whose key is missed"); of("open", "found"); }
+    if (s === S_.HUNDRED) of("open", "hid"); if (s === S_.STAY || s === S_.NOTES) of("open", "found", "missed"); if (s === S_.STAY) item((c, x, y) => keySign(c, pal, x, y, 0.9), "a key in the suitcase after this lift"); if (s === S_.TOWERS) item(K.missed[0], "a stay that ends at the lift of this floor"); if (s === S_.TESTS) { item((c, x, y) => line(c, [[x - 13, y], [x + 13, y]], pal.miss, 2.6), "guests with the spare keys you chose"); item((c, x, y) => line(c, [[x - 13, y], [x + 13, y]], pal.open, 2.6, [7, 4]), "guests without a spare key"); item((c, x, y) => line(c, [[x - 13, y], [x + 13, y]], pal.found, 4), "the maker, who finds every key"); }
+    if (s === S_.WAYS) { item((c, x, y) => box(c, x - 12, y - 5, 24, 10, pal.miss, null, 0, 2), "stays that end at a locked lift"); } box_.append(lg);
+  });
+  h3("What counts"); const all = "The averages are exact for the settings, from a count of a million floors.";
+  if (s === S_.GROW) p("Three rooms in the box for each of the 15 ways to have doorways on one to four sides. Sizes and places of the doorways come by lot, once for each hotel. A floor with fewer than eight rooms is torn down and begun again: one in five."); if (s === S_.DEAD) p("300 pairs of rooms are drawn, and the first pair with the most doors between them wins. One of the two is the entrance, the other has the lift. Neither gets a curtain."); if (s === S_.KEY) p("The entrance has no ticket. The lift’s room has one. Three chests with sweets are drawn in the same way; only step 10 counts them.");
+  if (s === S_.HUNDRED) p("Guests with stay number 1 get floors 1 to 16, stay 2 floors 17 to 32, and so on. " + all); if (s === S_.LOOK) p("The guest always goes to the nearest room not seen yet. The order changes nothing: at the end it has been in every open room."); if (s === S_.STAY) p("A stay ends if a guest stands at a lift with no key. Every lift takes one, the first one too. Nothing else can end a stay here.");
+  if (s === S_.TOWERS) p("Crosses: a hundred stays of this hotel, each with floors of its own. Numbers at the right edge: exact averages for your settings. Both towers use the same lots."); if (s === S_.TESTS) p("A crowd sees the fault if at least one tester stands at a locked lift. The curves are exact; the small squares are the first stays of this hotel."); if (s === S_.NOTES) p("Testers play one after the other until one of them writes the first sign. The number says after how many floors 95 of 100 such tests have it. " + all);
+  if (s === S_.WAYS) p("“At this hotel”: how many of its hundred stays end. “Testers to see it”: how many whole stays it takes until 95 of 100 tests have a stuck guest. “Chests behind 100 curtains”: keys and sweets, if each floor has three chests with sweets besides the key’s. Everything but the count for this hotel is an exact average for your settings.");
+  if (!P.inside) return; h3("The inside"); const list = l => { const e = el("div", null, "long num"); e.tabIndex = 0; e.setAttribute("role", "region"); e.setAttribute("aria-label", "List"); l.forEach(t => e.append(el("p", t))); box_.append(e); }, F = D.F, no = l => l.map(v => v + 1);
+  if (s === S_.GROW) list([...(F.tries > 1 ? ["Torn down before this one: " + (F.tries - 1)] : []), ...F.rooms.slice(0, D.rooms).map((a, i) => "Room " + (i + 1) + ": number " + (a.k + 1) + " of the box, " + a.w + " by " + a.h + (a.via ? ", through room " + (a.via.a + 1) : ", the first")), ...F.dug.slice(0, D.dug).map(g => "Passage between rooms " + (g.a + 1) + " and " + (g.b + 1))]); if (s === S_.DEAD) list(["Entrance: room " + (F.from + 1) + ", lift: room " + (F.to + 1), ...F.ends.map(a => "Room " + (a + 1) + ": lot " + F.lot[a].toFixed(2) + (F.lot[a] < P.hide / 100 ? ", below " : ", not below ") + (P.hide / 100).toFixed(1) + (D.hid.includes(a) ? ": a curtain" : ": none"))]);
+  if (s === S_.KEY) list(["Open or hidden: lot " + F.key[0].toFixed(2) + "; hidden from " + (1 - D.k.part).toFixed(2) + " on", "Which of them: lot " + F.key[1].toFixed(2) + ", room " + (D.k.room + 1)]); if (s === S_.HUNDRED) list(["Floors with the key behind a curtain: " + (no(range(100).filter(i => D.l[i].k.behind)).join(", ") || "none")]); if (s === S_.LOOK) list(["Rooms in the order of the walk: " + no(D.W.way).join(", "), ...D.hid.map(a => "Room " + (a + 1) + " behind its curtain: lot " + (a === D.k.room ? F.key[2] : F.seen[a]).toFixed(2) + (D.W.found.some(q => q.room === a) ? ", noticed" : ", not noticed"))]);
+  if (s === S_.STAY || s === S_.NOTES) list(D.S.map((e, z) => "Floor " + (z + 1) + ": " + (e.behind ? "behind a curtain, lot " + e.lot.toFixed(2) + (e.lot < D.f ? ", noticed" : ", missed") : "in an open room") + (D.r.l[z] ? "" : " (not reached)"))); if (s === S_.TOWERS || s === S_.TESTS) list(["Stays that ended with " + spare(P.spares) + ": " + (D.A.map((e, i) => (e ? i + 1 + " (floor " + e + ")" : "")).filter(Boolean).join(", ") || "none"), "Average by floor: " + D.ea.ends.map(v => n100(v)).join(", ")]);
+  if (s === S_.WAYS) list(D.t.map((e, i) => i + 1 + ". " + WAY[i] + ": ends " + n100(e.stuck) + " of 100; " + e.hid.toFixed(2) + " curtains on a floor; behind 100 curtains " + one(100 * e.keys) + " keys and " + one(100 * e.sweets) + " chests with sweets"));
+}
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const LAY = { order: [], placed: -1 };
+const holder = id => $(id).closest("label, .ctl");
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag_, cls, html) => { const e = document.createElement(tag_); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => { b.textContent = ""; b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm")); b.lastChild.textContent = " " + STEPS[i][0]; b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0]; });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement, nav = mk_("div", "cnav"), key_ = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more_ = mk_("div", "cmore");
+  key_.id = "ckey"; cap_.id = "ccap"; more_.id = "more"; cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true"); explain.removeAttribute("aria-live"); nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next")); oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn"; moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), first = credit.querySelector("a:not(#openFull)"), open = $("openFull"); credit.textContent = ""; credit.append(el("span", "After ", "aft"), first, " · ", open); foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div"); left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls); right.append($("side")); more_.append(left, right); stage.after(nav, cap_, key_, foot, more_);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key_; LAY.nav = nav; moreBtn.addEventListener("click", () => { state.more = !state.more; update(); }); window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav, over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;      // measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth
+  nav.classList.remove("tight", "tighter"); if (over()) nav.classList.add("tight"); if (over()) nav.classList.add("tighter");
+}
+function syncCaption(D) { if (!state.embed) return; const cap_ = $("ccap"), t = (state.step + 1) + ". " + titleOf(D), now = t + stop_(t) + " " + captionOf(D); if (cap_.dataset.now === now) return; cap_.dataset.now = now; cap_.textContent = ""; cap_.append(el("strong", t + stop_(t)), " " + captionOf(D)); }
+function syncLayout() {
+  if (!state.embed) return; view.parentElement.style.background = palette().bg; $("more").hidden = !state.more; const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more)); b.title = state.more ? "" : "The full explanation, the legend, the name and every setting"; fitNav();
+  if (LAY.placed === state.step) return; LAY.placed = state.step;      // only move controls when the step changes, never while one is being dragged
+  const keys = KEYS[state.step].map(holder); for (const node of keys) LAY.key.append(node); for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+function writeHash() { history.replaceState(null, "", "#" + stateParams(false)); $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true); }      // the full demo opens in the same state, without embed, steps and more
+function goTo(i) { const to = clamp(i, state.lo, state.hi); if (to === state.step) return; halt(); state.step = to; update(); }
+const GROUPS = { links: 0, long: 0 }, SLIDERS = ["floor", "built", "hide", "like", "find", "spares", "stay", "walk", "crowd"];      // rows of buttons, one of which is pressed; and sliders
+function buildControls() {
+  STEPS.forEach(([short_], i) => { const b = el("button", (i + 1) + ". " + short_); b.type = "button"; b.dataset.step = i; b.addEventListener("click", () => goTo(i)); $("steps").appendChild(b); });
+  WAY.forEach((t, i) => { const o = el("option", i + 1 + ". " + t); o.value = i; $("way").append(o); }); for (const k of Object.keys(GROUPS)) document.querySelector("[data-" + k + "]").id = k + "0";
+}
+function set(k, v) { halt(); if (k === "built" && shown && shown.top && v >= shown.top || k === "walk" && shown && shown.W && v >= shown.W.last) v = ALL; state[k] = v; update(pull ? "pull" : undefined); }      // at its end a slider means “all of it”, on any floor
+// ---------------------------------------------------------------------------
+// The penguin walks only after a click, on step 5, five rooms a second, and stops by itself at the lift
+// ---------------------------------------------------------------------------
+let frame_ = 0, startAt = 0; const PACE = 5;
+function halt() { if (walkAt === null) return; cancelAnimationFrame(frame_); frame_ = 0; walkAt = null; }
+function go() {
+  if (state.step !== S_.LOOK) return; const last = shown.W.last; if (calm.matches) { const v = state.walk >= last ? 0 : state.walk + 1; set("walk", v); return; }      // less motion is wished for: one room for each click
+  if (walkAt !== null) { const v = walkAt; halt(); set("walk", v); return; } state.walk = ALL; writeHash(); startAt = 0; walkAt = 0; update("walk"); frame_ = requestAnimationFrame(goOn);
+}
+function goOn(now) { if (walkAt === null) return; if (!startAt) startAt = now; const v = Math.floor((now - startAt) / 1000 * PACE); if (v >= shown.W.last) { halt(); update("walk"); return; } if (v !== walkAt) { walkAt = v; update("walk"); } frame_ = requestAnimationFrame(goOn); }
+let galleryTimer = 0, moreTimer = 0, renderCount = 0, galleryFor = "", shown = null, pull = null, swallow = false;      // pull: what is being pulled; swallow: the click that follows must be ignored
+const SOME = ["Iceberg", "Seaview", "Harbour", "Lighthouse", "Grand Floe", "Polar Star", "Albatross", "Boathouse"];
+function drawGallery() {               // other hotels
+  const box_ = $("gallery"), id = themeName(); if (id === galleryFor) return; galleryFor = id; box_.textContent = "";
+  SOME.forEach((seed, i) => { const b = el("button"), cv = el("canvas"); b.type = "button"; cv.width = 440; cv.height = 292; const t = el("span", seed); b.append(cv, t); box_.appendChild(b); b.addEventListener("click", () => { state.step = clamp(S_.HUNDRED, state.lo, state.hi); set("seed", seed); window.scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" }); });
+    setTimeout(() => { if (galleryFor !== id) return; const c = cv.getContext("2d"), pal = palette(); aside(() => { sharp = 1; const F = makeFloor(seed, 0, 1), hid = hiddenOn(F, 0.5), k = keyAt(F, hid, 2), M = { x: 13, y: 8, t: 46 }; let n = 0; for (let j = 0; j < 100; j++) { const G = makeFloor(seed, j, 1); if (keyAt(G, hiddenOn(G, 0.5), 2).behind) n++; } box(c, 0, 0, 440, 292, pal.bg); plan(c, pal, F, M, { hid }); signs(c, pal, F, M); const [x, y] = spotIn(F, M, k.room, 0.1); mark(c, pal, x, y, 9, k.behind ? "hid" : "open"); t.textContent = seed + ": " + n + " of 100 keys behind a curtain"; }); }, 80 * i);
+  });
+}
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520, headOf = D => "Step " + (D.s + 1) + " of " + N_STEPS + ": " + titleOf(D);
+function update(quiet) {      // quiet: "more" for the next portion of a count, "pull" while something is pulled, "walk" while the penguin walks. Then the address waits
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme; document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow(); document.body.classList.toggle("narrow", state.narrow); const s = state.step; for (const k of Object.keys(SHOWN)) holder(k).hidden = !SHOWN[k].includes(s); for (const k of TICKBOX) $(k).checked = state[k]; $("way").value = state.way;
+  for (const k of Object.keys(GROUPS)) document.querySelectorAll("[data-" + k + "]").forEach(b => b.setAttribute("aria-pressed", String(+b.getAttribute("data-" + k) === state[k]))); [...$("steps").children].forEach((b, i) => { b.setAttribute("aria-pressed", String(i === s)); b.hidden = i < state.lo || i > state.hi; }); $("prev").disabled = s <= state.lo; $("next").disabled = s >= state.hi; if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  syncLayout(); if (!quiet) writeHash(); const P = { ...state }; if (quiet === "more") P.portion = 60; const { D, ms } = draw(view, P); shown = D; const title_ = titleOf(D);
+  const put_ = (id, v, t, a, b) => { const e = $(id); e.min = a ?? NUMBERS[id][0]; e.max = b ?? NUMBERS[id][1]; e.step = NUMBERS[id] ? NUMBERS[id][2] : 1; e.value = v; $(id + "Out").textContent = t ?? v; e.setAttribute("aria-valuetext", t ?? v); }; for (const k of ["floor", "spares", "stay"]) put_(k, state[k]); for (const k of ["hide", "find"]) put_(k, state[k], state[k] + "%"); put_("like", state.like, "× " + state.like); put_("crowd", state.crowd, big(CROWDS[state.crowd]), 0, CROWDS.length - 1);
+  if (D.top) put_("built", D.at, D.at + " of " + D.top, 1, D.top); if (D.W) put_("walk", D.at, D.at + 1 + " of " + (D.W.last + 1), 0, D.W.last); $("go").textContent = walkAt !== null ? "Stop" : calm.matches ? "Step" : "Walk"; $("go").setAttribute("aria-label", walkAt !== null ? "Stop the penguin" : calm.matches ? "Move the penguin on by one room" : "Let the penguin walk from the start");
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms"; $("budgetLine").textContent = "Hotel “" + (state.seed.length > 18 ? state.seed.slice(0, 17) + "…" : state.seed) + "”"; if (walkAt !== null) return;      // while it walks, the words wait
+  for (const id of ["ccap", "explain"]) if ($(id)) $(id).setAttribute("aria-busy", String(!!D.busy));      // no reading aloud of every portion
+  for (const [id, t] of [["stepTitle", headOf(D)], ["stepText", textOf(D)]]) if ($(id).textContent !== t) $(id).textContent = t; renderSide(D); syncCaption(D); view.setAttribute("aria-label", SEEN_AS[s] + ". Step " + (s + 1) + ": " + title_ + stop_(title_) + " " + captionOf(D));
+  clearTimeout(moreTimer); if (D.busy) { moreTimer = setTimeout(() => update("more"), 0); return; }      // the next portion of a count
+  renderCount++; window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: renderCount, ms }; clearTimeout(galleryTimer); if (!state.embed && !pull) galleryTimer = setTimeout(drawGallery, 250);
+}
+// ---- By hand: pull and tap, or the keys ----
+const placeAt = e => { const r = view.getBoundingClientRect(), w = state.narrow ? PHONE : WIDE; return [(e.clientX - r.left) * w[0] / r.width, (e.clientY - r.top) * w[1] / r.height]; };
+const under_ = (x, y) => { for (let i = hits.length - 1; i >= 0; i--) { const h = hits[i]; if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) return h; } return undefined; };
+function byKey(e) {      // true if the key was for the picture
+  const key = e.key.toLowerCase(), s = state.step; if (pull) return false; const dx = key === "d" ? 1 : key === "a" ? -1 : 0, dy = key === "w" ? 1 : key === "s" ? -1 : 0; if (!dx && !dy) return false;
+  const turn = (k, d) => { const [a, b, by] = k === "built" ? [1, shown.top, 1] : k === "walk" ? [0, shown.W.last, 1] : NUMBERS[k] || [0, FROM_ONE[k] - 1, 1], v = k === "built" || k === "walk" ? shown.at : state[k]; set(k, clamp(v + d * by, a, b)); return true; };
+  if (dx) return turn(["built", "links", "like", "hide", "walk", "stay", "spares", "crowd", "stay", "find"][s], dx); return turn(["floor", "hide", "floor", "like", "find", "spares", "find", "spares", "spares", "way"][s], s === S_.WAYS ? -dy : dy);
+}
+function bind() {
+  const by = d => goTo(state.step + d), on = (id, what) => $(id).addEventListener("click", what); on("prev", () => by(-1)); on("next", () => by(1)); on("go", go);
+  on("reroll", () => { const a = ["Aurora", "Belvedere", "Capstan", "Dolphin", "Excelsior", "Fjord", "Glacier", "Halcyon", "Icefall", "Jetty", "Krill", "Lagoon", "Moorings", "Narwhal", "Overlook", "Petrel", "Quayside", "Riviera", "Snowdrop", "Terminus", "Undertow", "Windward"], r = crypto.getRandomValues(new Uint32Array(2)); set("seed", a[r[0] % a.length] + " " + (1 + r[1] % 99)); });      // a new seed name. Only this choice isn’t seeded
+  $("seed").addEventListener("change", e => { set("seed", e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  for (const k of SLIDERS) $(k).addEventListener("input", e => set(k, parseInt(e.target.value, 10) || 0));
+  for (const k of TICKBOX) $(k).addEventListener("change", e => { halt(); state[k] = e.target.checked; update(); }); $("way").addEventListener("change", e => set("way", clamp(parseInt(e.target.value, 10) || 0, 0, 9))); for (const k of Object.keys(GROUPS)) document.querySelectorAll("[data-" + k + "]").forEach(b => b.addEventListener("click", () => set(k, +b.getAttribute("data-" + k))));
+  const move = (x, y) => { halt(); pull.h.move(x, y); };
+  view.addEventListener("pointerdown", e => { swallow = false; if (e.button) return; const [x, y] = placeAt(e), h = under_(x, y); if (!h || !h.move) return; pull = { h, x, y, moved: e.pointerType !== "touch" }; if (pull.moved) { move(x, y); try { view.setPointerCapture(e.pointerId); } catch { /* a pointer made by a test */ } } });
+  view.addEventListener("pointermove", e => { const [x, y] = placeAt(e); if (!pull) { if (e.pointerType === "mouse") { const h = under_(x, y); view.style.cursor = h && !h.move ? "pointer" : h ? "ew-resize" : ""; } return; } if (!pull.moved) { const dx = Math.abs(x - pull.x), dy = Math.abs(y - pull.y); if (Math.max(dx, dy) < 6) return; if (dy > dx) { pull = null; return; } pull.moved = true; try { view.setPointerCapture(e.pointerId); } catch { /* a pointer made by a test */ } } move(x, y); });      // a finger that moves up or down scrolls the page
+  const letGo = e => { if (!pull) return; if (!pull.moved && e.type === "pointerup") pull.h.move(pull.x, pull.y); pull = null; swallow = true; update(); }; view.addEventListener("pointerup", letGo); view.addEventListener("pointercancel", letGo);
+  view.addEventListener("click", e => { if (swallow) { swallow = false; return; } const [x, y] = placeAt(e), h = under_(x, y); if (h && !h.move) h.go(x, y); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { halt(); state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; } catch { $("copy").textContent = "Copy the address bar"; } setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500); });
+  document.addEventListener("keydown", e => { if (e.target.closest && e.target.closest("input, textarea, select") || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === "ArrowRight") by(1); if (e.key === "ArrowLeft") by(-1); if (e.key === " " && state.step === S_.LOOK && !(e.target.closest && e.target.closest("button, a"))) { e.preventDefault(); if (!e.repeat) go(); return; } if (byKey(e)) e.preventDefault(); });
+  window.addEventListener("hashchange", () => { halt(); const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); }); window.addEventListener("resize", () => { if (isNarrow() !== state.narrow) { halt(); update(); } }); darkQuery.addEventListener("change", () => { halt(); update(); }); calm.addEventListener("change", () => { halt(); update(); }); document.addEventListener("visibilitychange", () => { if (document.hidden && walkAt !== null) { halt(); update(); } });
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) { let last_ = 0; new ResizeObserver(() => { if (!state.embed) return; const height = Math.ceil(document.body.getBoundingClientRect().height); if (height !== last_) { last_ = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); } }).observe(document.body); }
+}
+buildControls();
+readHash();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

@@ -137,7 +137,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - The right tram at the wrong stop: six lines, one tram at a time, a die or a list, and a friendly dispatcher who guesses (Endless Web, `SEED-14`, `ITEM-19`)
 - Six lost lanterns on a web: a tour through settings, with goals at the ends of the lines or inside (Endless Web)
 - Who holds the reins?: a cave whose walls may be moved anywhere, at levers, or at doors into a new cave (Endless Web, `TAX-99`)
-- The key is in there, somewhere: a hotel with sixteen floors, a key on each, some rooms behind curtains, and two spare keys that hide the fault (The Dungeoning, `DUNG-55`, `TAX-89`)
 - The burrow that leans to the left: a box of rooms with doors on two sides, evenly and unevenly, and who notices a mirror image (The Dungeoning, `DUNG-45`)
 - Which two rooms are farthest apart?: one pair, ten pairs, 300, two searches, and a tunnel that fools them (The Dungeoning, `DUNG-5`)
 - It all began in one room: guess the first room of a level, with one to six tunnels that hide it (The Dungeoning, `DUNG-7`)
