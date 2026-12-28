@@ -49,7 +49,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-4031 sources.
+4032 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -2861,6 +2861,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Macgregor, Seeing with your ears: the audio of Alien: Isolation (PC Gamer, 2015)](https://www.pcgamer.com/the-audio-of-alien-isolation/) | [examples/alien-isolation](examples/alien-isolation/README.md) | 2026-12-23 |
 | 6 | [Macgregor, The making of Audiosurf (PC Gamer, 2018)](https://www.pcgamer.com/the-making-of-audiosurf-the-synesthesia-simulator/) | [examples/audiosurf](examples/audiosurf/README.md) | 2026-12-23 |
 | 6 | [MacKay, Information Theory, Inference, and Learning Algorithms (2003)](https://www.inference.org.uk/itprnn/book.pdf) | [examples/crosswords](examples/crosswords/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-12-27 |
+| 6 | [MacKay, Lanchester combat models (2006)](https://arxiv.org/abs/math/0606300) | [examples/impossible-creatures](examples/impossible-creatures/README.md) | 2026-12-28 |
 | 6 | [Magenta RealTime: An Open-Weights Live Music Model (2025)](https://magenta.tensorflow.org/magenta-realtime) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-22 |
 | 6 | [Magenta Studio (Ableton Live Plugin) (v2.0), manual](https://magenta.withgoogle.com/studio) | [examples/music-vae](examples/music-vae/README.md) | 2026-12-23 |
 | 6 | [Magenta, music_vae, data.py (source code, January 2026)](https://github.com/magenta/magenta/blob/c15687ebd1c1cc12658cd468c737d3c24c02b918/magenta/models/music_vae/data.py) | [examples/music-vae](examples/music-vae/README.md) | 2026-12-23 |

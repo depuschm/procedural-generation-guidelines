@@ -13070,6 +13070,7 @@ These sites answer scripted requests with a bot check, so CI's link checks skip 
 | https://www.um.edu.mt/library/oar/bitstream/123456789/29718/1/Procedural_generation_of_music-guided_weapons_2014.pdf | curl on 2026-12-28: HTTP 200, no redirect; easy to predict | weapons steered by music | examples/soundodger/README.md |
 | https://soundodger.com/editor/ | curl on 2026-12-28: HTTP 200, no redirect; a zip file containing the mp3 and finished level | list of the lessons | examples/soundodger/README.md |
 | https://soundodger.com/dlc/ | curl on 2026-12-28: HTTP 200, no redirect; Level By | who made the levels of 2017 | examples/soundodger/README.md |
+| https://arxiv.org/abs/math/0606300 | curl on 2026-12-28: HTTP 200, no redirect; PDF read; a side's fighting strength "varies as the units' fighting effectiveness times the square of their numbers" | strength of armies that fight all at once or one by one | examples/impossible-creatures/README.md |
 
 ## Only partly checked
 

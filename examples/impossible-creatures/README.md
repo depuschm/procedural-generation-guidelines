@@ -134,13 +134,27 @@ The program can know everything in the second column at the moment when the play
 
 **Balanced animals don't make balanced mixes.** If a mix costs what its parents cost, the best one gives twice as much for the money, and four times as much one at a time. It takes each part from the parent that is better there. Relic's lobster with a borrowed head is such a case.
 
-**Adding up isn't the mistake. Adding percentages is.** We had expected a sum to miss that toughness and damage help each other. If all fight at once, it doesn't. There an army of twice the size is about four times as strong. So a creature with twice the toughness and twice the damage is worth two ordinary ones, and a sum says the same. Nor does a sum of the two ever fall below the root of their product. So it gives hardly any bargains, and only makes lopsided creatures too dear. What the price tags get wrong is armour. The first 10 points let a creature last 1.1 times as long. The step from 80 to 90 doubles it.
+**Adding up isn't the mistake. Adding percentages is.** We had expected a sum to miss that toughness and damage help each other. If all fight at once, it doesn't. There an army of twice the size is about four times as strong, as Lanchester's model of combat says, too ([MacKay, 2006](https://arxiv.org/abs/math/0606300)). So a creature with twice the toughness and twice the damage is worth two ordinary ones, and a sum says the same. Nor does a sum of the two ever fall below the root of their product. So it gives hardly any bargains, and only makes lopsided creatures too dear. What the price tags get wrong is armour. The first 10 points let a creature last 1.1 times as long. The step from 80 to 90 doubles it. All this holds for armies of one kind. Put a tough creature in front of hard hitters, and those two multiply as well. With such a wall the root leaves 1.9 on the field, and the sum 1.3 ([demo](../../demos/a-pillow-fight-on-a-footbridge.html#step=8)). No army beats the sum by more than about 1.4 there. So what looks too dear for lopsided creatures is also an insurance.
 
-**But fair to whom?** One at a time, the same creature is worth four ordinary ones. There sums and roots are far too cheap for giants, and only the product is right. On the open field the product is the worst price of all, because the weakest mix in the whole zoo comes in a swarm: about 60 of them for the price of ten ordinary animals. So one price breeds giants in the pass, and the other breeds swarms on the field. Even the player who always builds the strongest creature, whatever it costs, does well with one and badly with the other: price tags give such a player 1.7 on the field, the product 0.5. The power of 0.7 does the least harm of those that we tried. In six cases, with three fronts and armies of 1,000 and 5,000 coins, its best mix is worth 1.5 at most.
+**But fair to whom?** One at a time, the same creature is worth four ordinary ones. There sums and roots are far too cheap for giants, and only the product is right. On the open field the product is the worst price of all, because the weakest mix in the whole zoo comes in a swarm: about 60 of them for the price of ten ordinary animals. So one price breeds giants in the pass, and the other breeds swarms on the field. Even the player who always builds the strongest creature, whatever it costs, does well with one and badly with the other: price tags give such a player 1.7 on the field, the product 0.5. Of these five the power of 0.7 does the least harm. In six cases, with three fronts and armies of 1,000 and 5,000 coins, its best mix is worth 1.5 at most.
+
+A price that is right everywhere exists, but it must know the ground. It asks how many of the mixes hold even with the ordinary animals for the same money, and divides the money by that number. For four at the front that also depends on the size of the army, since the same pass is narrower for a larger one. If the ground isn't known, one can take the average of the right prices for the field and the pass. Then the best mix is worth 1.4 at most, and each mix has one ground on which it pays ([demo](../../demos/a-pillow-fight-on-a-footbridge.html#step=7)). In the next demo twelve lambs beat five grown sheep on a meadow and lose to them on a footbridge.
+
+<div class="demo" data-demo="a-pillow-fight-on-a-footbridge" data-step="2" data-steps="1-2" markdown>
+
+[Interactive demo: A pillow fight on a footbridge, steps 1 to 2](../../demos/a-pillow-fight-on-a-footbridge.html#step=2&steps=1-2)
+
+</div>
 
 **A place is a price, too.** If each creature takes one of ten places and money no longer counts, that is the first row again: a price that is the same for all. The best mix then does as much as two to four times as many ordinary ones. So places need the same care as coins.
 
-**If every price is right, no choice matters.** With the root and all at once, all 36,750 mixes are within a tenth of the best. With price tags it's four of them. A price can only make mixes equal. What makes them different is tasks that need different creatures, and the toy has none.
+**If every price is right, no choice matters.** With the root and all at once, all 36,750 mixes are within a tenth of the best. With price tags it's four of them. A price can only make mixes equal. What makes them different is tasks that need different creatures. A field and a pass are two such tasks, if one price has to serve both.
+
+<div class="demo" data-demo="a-pillow-fight-on-a-footbridge" data-step="7" data-steps="3-10" markdown>
+
+[Interactive demo: A pillow fight on a footbridge, steps 3 to 10](../../demos/a-pillow-fight-on-a-footbridge.html#step=7&steps=3-10)
+
+</div>
 
 ### Which cure helps against which cause?
 
@@ -158,9 +172,9 @@ Two things differ from part to part in the toy: armour, and health with damage. 
 | Toughness times damage | 2.4, 1.0 | 1.3, 1.0 | 2.4, 1.0 | 1.8, 1.0 | [Our model](#how-our-numbers-were-made) |
 
 - **A rule on how many parts each parent gives does nothing.** In 95 of 100 worlds the best mix takes two or three from each anyway ([our model](#how-our-numbers-were-made)).
-- **No tag for armour is right.** Twice as dear, it helps a little. Three times as dear, a mix with hardly any armour is the best, at 1.4 ([our model](#how-our-numbers-were-made)).
+- **No tag for armour is right.** Twice as dear, it helps a little. Three times as dear, a mix with hardly any armour is the best, at 1.4 ([our model](#how-our-numbers-were-made)). What helps is another unit. If 100 points of armour let a creature last twice as long, and 200 three times, points can be added up. Then price tags leave 1.15 and 1.8 on farms of 24 animals, in place of 1.5 and 2.6 ([demo](../../demos/a-pillow-fight-on-a-footbridge.html#step=10)).
 - **A limit is crude, and helps a lot.** At 60 a mix can't have more armour than a single animal. Tellurian has a limit of 60, too ([Tellurian: A Comprehensive Guide](https://steamcommunity.com/sharedfiles/filedetails/?id=1755832415)).
-- **Mending parts one by one is slow.** With 250 parts, 100 repairs do less than one change of the formula. With the 50 parts of ten animals they work faster, and still don't get as far. Only in a world without armour, and one at a time, do repairs beat the sum of toughness and damage ([our model](#how-our-numbers-were-made)).
+- **Mending parts one by one is slow.** With 250 parts, 100 repairs do less than one change of the formula. With the 50 parts of ten animals they work faster, and still don't get as far. Only in a world without armour, and one at a time, do repairs beat the sum of toughness and damage ([our model](#how-our-numbers-were-made)). It's faster if all parts in the best mixes get dearer at once, each by how often it's used. On a farm of 24 animals ten such rounds reach 1.24 on the field, and a hundred of the others 1.28. The formula still does better ([demo](../../demos/a-pillow-fight-on-a-footbridge.html#step=9)).
 
 ### How does the gap grow?
 
@@ -193,7 +207,7 @@ One setting is changed at a time. All at once comes first, one at a time second.
 
 In every row toughness plus damage leaves the smallest gap on the field and the product the largest. In the pass the product leaves the smallest and price tags the largest. How large it is depends above all on how much the parts of one animal differ. If blows can be wasted, swarms gain, and the product becomes worse still on the open field.
 
-**What the toy can't show.** It has no speed, no range, no abilities and no size that grows with the larger parent. No creature is good against one kind and bad against another, so there is no rock, paper, scissors. Fights have no ground and no player who commands. And it can't say what the numbers in Impossible Creatures are.
+**What the toy can't show.** Its armies are all of one kind. It has no speed, no range, no abilities and no size that grows with the larger parent. No creature is good against one kind and bad against another, so there is no rock, paper, scissors. Fights have no ground and no player who commands. And it can't say what the numbers in Impossible Creatures are.
 
 ## What changed over the years
 
@@ -220,7 +234,7 @@ In every row toughness plus damage leaves the smallest gap on the field and the 
 | Lesson | Related rules | Source |
 | --- | --- | --- |
 | Price the finished mix, not its parts, wherever one number multiplies another. Percentages are the usual trap | [`ITEM-32`](../../specific/items/README.md#ITEM-32), [`ITEM-1`](../../specific/items/README.md#ITEM-1) | [Tellurian notes, 2.9.1](https://steamcommunity.com/sharedfiles/filedetails/changelog/655968653?p=2), [Ghoul King, Customization, 2018](https://vigaroeentertainment.blogspot.com/2018/09/impossible-creatures-customization.html), [our model](#which-price-leaves-no-bargain) |
-| Before you choose the formula, ask how many can fight at once. A price that is fair on a field isn't fair in a pass | No rule yet | [Our model](#which-price-leaves-no-bargain) |
+| Before you choose the formula, ask how many can fight at once, compared with the size of an army, and whether an army may mix two kinds. A price that is fair on a field isn't fair in a pass | No rule yet | [Our model](#which-price-leaves-no-bargain) |
 | Mend the formula first, and single parts after that | [`TAX-87`](../../general/taxonomy.md#TAX-87) | [Our model](#which-cure-helps-against-which-cause) |
 | Put a weakness where it can't be swapped out, or it isn't one | Close to it: [`CHAR-2`](../../specific/characters/README.md#CHAR-2), at least one weakness on every opponent | [Ghoul King, Customization, 2018](https://vigaroeentertainment.blogspot.com/2018/09/impossible-creatures-customization.html) |
 | Count the mixes that somebody would use, not those that are possible | [`TAX-6`](../../general/taxonomy.md#TAX-6) | [4Gamer, February 2002](https://www.4gamer.net/games/002/G000250/20020228225545/), [GameSpew, 2015](https://www.gamespew.com/2015/11/impossible-creatures-evolving-rts/) |
