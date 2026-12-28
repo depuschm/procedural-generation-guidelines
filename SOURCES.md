@@ -49,7 +49,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-4000 sources.
+4003 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1082,6 +1082,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Paradis, Procedural Generation of Cinematic Dialogues in Assassin's Creed Odyssey (GDC 2019, video)](https://www.youtube.com/watch?v=DFM5zbekZ7c) | [examples/assassins-creed-odyssey](examples/assassins-creed-odyssey/README.md), [examples/the-witcher-3](examples/the-witcher-3/README.md), [general/taxonomy](general/taxonomy.md), [specific/animation](specific/animation/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-22 |
 | 7 | [Park et al., Generative Agents: Interactive Simulacra of Human Behavior (UIST 2023)](https://arxiv.org/abs/2304.03442) | [specific/characters](specific/characters/README.md), [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-02 |
 | 7 | [Park, AVWW Interior Generator (Technical Overview) (2011)](https://christophermpark.blogspot.com/2011/05/avww-interior-generator-technical.html) | [examples/a-valley-without-wind](examples/a-valley-without-wind/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-27 |
+| 7 | [Parkinson, Honk! (Gameplay, 2021)](https://gameplay.co/untitled-goose-game-music-sound-design/) | [examples/untitled-goose-game](examples/untitled-goose-game/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-28 |
 | 7 | [part 3](https://www.raphkoster.com/2006/06/05/uos-resource-system-part-3/) | [examples/star-wars-galaxies](examples/star-wars-galaxies/README.md), [examples/ultima-online](examples/ultima-online/README.md), [general/grammars](general/grammars.md), [general/simulation](general/simulation.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-25 |
 | 7 | [Patch notes 3.30.0](https://www.pathofexile.com/forum/view-thread/4013680) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-25 |
 | 7 | [Paul Merrell, Model Synthesis (project page)](https://paulmerrell.org/model-synthesis/) | [examples/wavefunctioncollapse](examples/wavefunctioncollapse/README.md), [general/constraint-solving](general/constraint-solving.md), [specific/meshes](specific/meshes/README.md) | 2026-12-21 |
@@ -2276,6 +2277,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [FMG, toponyms-generator.ts (1.163.2)](https://github.com/Azgaar/Fantasy-Map-Generator/blob/3cd1a6b599a6b56d35299fe92d0fa68199b5f754/src/model/society/names/toponyms-generator.ts) | [examples/azgaars-fantasy-map-generator](examples/azgaars-fantasy-map-generator/README.md) | 2026-12-23 |
 | 6 | [FMG, v1.149.0, Desktop App and the TypeScript Migration](https://github.com/Azgaar/Fantasy-Map-Generator/blob/3cd1a6b599a6b56d35299fe92d0fa68199b5f754/docs/updates/v1.149.0/v1.149.0%20-%20Desktop%20App%20and%20the%20TypeScript%20Migration.md) | [examples/azgaars-fantasy-map-generator](examples/azgaars-fantasy-map-generator/README.md) | 2026-12-23 |
 | 6 | [FMG, v1.160.0, Semantic names](https://github.com/Azgaar/Fantasy-Map-Generator/blob/3cd1a6b599a6b56d35299fe92d0fa68199b5f754/docs/updates/v1.160.0/v1.160.0%20-%20Semantic%20names.md) | [examples/azgaars-fantasy-map-generator](examples/azgaars-fantasy-map-generator/README.md), [general/randomness](general/randomness.md) | 2026-12-23 |
+| 6 | [FMOD, Interview: The sound of Untitled Goose Game (2019)](https://www.fmod.com/blog/untitled-goose-game-interview) | [examples/untitled-goose-game](examples/untitled-goose-game/README.md) | 2026-12-28 |
 | 6 | [Foote and Krizanc, Nonogram: Complexity of Inference and Phase Transition Behavior (2025)](https://arxiv.org/abs/2507.07283) | [examples/nonograms](examples/nonograms/README.md) | 2026-12-26 |
 | 6 | [Forbus, Simulation and Modeling: Under the hood of The Sims (Northwestern, lecture slides, 2002)](https://users.cs.northwestern.edu/~forbus/c95-gd/lectures/The_Sims_Under_the_Hood.htm) | [examples/the-sims](examples/the-sims/README.md) | 2026-12-22 |
 | 6 | [Forbus, Under the hood of The Sims, food chain slide (2002)](https://users.cs.northwestern.edu/~forbus/c95-gd/lectures/The_Sims_Under_the_Hood_files/v3_slide0103.htm) | [examples/the-sims](examples/the-sims/README.md) | 2026-12-22 |
@@ -2450,6 +2452,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Harlin and Roget, Monkey Island 2 Special Edition interview, part 2 (Mojo, 2011)](https://mixnmojo.com/features/interviews/Jesse-Harlin-and-Wilbert-Roget/2) | [examples/monkey-island-2](examples/monkey-island-2/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-22 |
 | 6 | [Harris, @Play 79: The Re-return of ToeJam & Earl (Gamasutra, 2015)](https://www.gamedeveloper.com/design/-play-79-the-re-return-of-toejam-earl) | [examples/rogue](examples/rogue/README.md), [examples/tales-of-maj-eyal](examples/tales-of-maj-eyal/README.md), [examples/toejam-and-earl](examples/toejam-and-earl/README.md), [specific/items](specific/items/README.md) | 2026-12-24 |
 | 6 | [Harris, Behind the AI and physics of Wobbledogs' procedurally goofy Wobbledogs (Gamasutra, 2021)](https://www.gamedeveloper.com/design/behind-the-ai-and-physics-of-i-wobbledogs-i-procedurally-goofy-wobbledogs) | [examples/wobbledogs](examples/wobbledogs/README.md), [general/search-based](general/search-based.md), [specific/animation](specific/animation/README.md), [specific/behaviour](specific/behaviour/README.md), [specific/characters](specific/characters/README.md) | 2026-12-23 |
+| 6 | [Harris, Behind the HONK: An Untitled Goose Game Q&A (2019)](https://www.gamedeveloper.com/design/behind-the-honk-an-i-untitled-goose-game-i-q-a) | [examples/untitled-goose-game](examples/untitled-goose-game/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-28 |
 | 6 | [Haske, Exploring the Hidden Depths of Abzû (Inverse, 27 September 2016)](https://www.inverse.com/article/21362-abz-creative-director-matt-nava-interview) | [examples/abzu](examples/abzu/README.md), [specific/behaviour](specific/behaviour/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-23 |
 | 6 | [Hastings and Stanley, Interactive Genetic Engineering of Evolved Video Game Content (PCG Workshop 2010)](https://www.pcgworkshop.com/archive/hastings2010interactive.pdf) | [examples/galactic-arms-race](examples/galactic-arms-race/README.md), [general/showcase](general/showcase.md), [specific/items](specific/items/README.md) | 2026-12-08 |
 | 6 | [Hastings, Guha and Stanley, Demonstrating Automatic Content Generation in the Galactic Arms Race Video Game (AIIDE 2009)](https://ojs.aaai.org/index.php/AIIDE/article/view/12345) | [general/search-based](general/search-based.md), [specific/items](specific/items/README.md) | 2026-11-28 |
@@ -4056,7 +4059,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-9734 sources.
+9749 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -4747,6 +4750,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Couple questions/observations (Steam forum of Galactic Arms Race, July 2014)](https://steamcommunity.com/app/249610/discussions/0/41973820969008455/) | [examples/galactic-arms-race](examples/galactic-arms-race/README.md) | 2026-12-27 |
 | 5 | [Couture, Combining bombastic heists with a fully destructible voxel world in Teardown (Game Developer, 2021)](https://www.gamedeveloper.com/design/combining-bombastic-heists-with-a-fully-destructible-voxel-world-in-i-teardown-i-) | [examples/rainbow-six-siege](examples/rainbow-six-siege/README.md) | 2026-12-27 |
 | 5 | [Couture, Road to the IGF](https://www.gamedeveloper.com/business/road-to-the-igf-videocult-s-i-rain-world-i-) | [examples/rain-world](examples/rain-world/README.md) | 2026-12-01 |
+| 5 | [Couture, Road to the IGF: House House's Untitled Goose Game (2020)](https://www.gamedeveloper.com/game-platforms/road-to-the-igf-house-house-s-i-untitled-goose-game-i-) | [examples/untitled-goose-game](examples/untitled-goose-game/README.md) | 2026-12-28 |
 | 5 | [Couture, Sparking joy through tile placement in idyllic village builder Dorfromantik (Game Developer, 2021)](https://www.gamedeveloper.com/business/sparking-joy-through-tile-placement-in-idyllic-village-builder-i-dorfromantik-i-) | [examples/dorfromantik](examples/dorfromantik/README.md) | 2026-12-23 |
 | 5 | [Couvela and Scullion, A conversation with Reflections (Gamatomic, 2016)](https://www.gamatomic.com/interviews/10403/grow-up) | [examples/grow-home](examples/grow-home/README.md) | 2026-12-22 |
 | 5 | [Cowen, Design nightmare: just how smart is Alien Isolation's monster?, page 2 (TechRadar, 2014)](https://www.techradar.com/news/gaming/design-nightmare-just-how-smart-is-alien-isolation-s-monster-1268919/2) | [examples/alien-isolation](examples/alien-isolation/README.md) | 2026-12-23 |
@@ -5472,6 +5476,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [GOG, Interview: learn more about the awesome Everspace 2 straight from its creators (2023)](https://www.gog.com/news/gog_interview_learn_more_about_the_awesome_everspace_2_straight_from_its_creators) | [examples/everspace](examples/everspace/README.md) | 2026-12-23 |
 | 5 | [Gohr, monsterid.php](https://github.com/splitbrain/monsterID/blob/5597f177b473343ff5cad9a6e0e5b255312c6096/monsterid.php) | [examples/identicons](examples/identicons/README.md), [general/randomness](general/randomness.md) | 2026-12-23 |
 | 5 | [Gohr, MonsterID: README](https://github.com/splitbrain/monsterID/blob/5597f177b473343ff5cad9a6e0e5b255312c6096/README.md) | [examples/identicons](examples/identicons/README.md) | 2026-12-23 |
+| 5 | [Golding, Finding Untitled Goose Game's dynamic music in the world of silent cinema (DiGRA Australia 2020)](https://digraa.org/wp-content/uploads/2020/01/DiGRAA_2020_paper_47.pdf) | [examples/untitled-goose-game](examples/untitled-goose-game/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-28 |
 | 5 | [Golly](https://golly.sourceforge.io/) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 5 | [Golly Help, QuickLife (rule notation)](https://golly.sourceforge.io/Help/Algorithms/QuickLife.html) | [general/cellular-automata](general/cellular-automata.md) | 2026-11-28 |
 | 5 | [Goodman, A Conversation With Streets of Rogue Developer Matt Dabrowski (SXU Student Media, 2022)](https://sxustudentmedia.com/a-conversation-with-streets-of-rogue-developer-matt-dabrowski/) | [examples/streets-of-rogue](examples/streets-of-rogue/README.md) | 2026-12-23 |
@@ -6334,6 +6339,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [MinnMax, The Story Behind Blaseball, The Surreal Online Phenomenon (2020, video interview)](https://www.youtube.com/watch?v=zY1QUv0nemo) | [examples/blaseball](examples/blaseball/README.md) | 2026-12-23 |
 | 5 | [misode, Density Function Generator (Minecraft)](https://misode.github.io/worldgen/density-function/) | [examples/minecraft](examples/minecraft/README.md), [examples/minecraft/terrain](examples/minecraft/terrain.md), [general/density-functions](general/density-functions.md) | 2026-11-30 |
 | 5 | [MIT Hardness Group et al., Tetris is Hard with Just One Piece Type (2026)](https://arxiv.org/abs/2603.09958) | [examples/tetris](examples/tetris/README.md) | 2026-12-23 |
+| 5 | [Mixdown, How Dan Golding created the score for the hilarious Untitled Goose Game](https://mixdownmag.com.au/features/dan-golding-untitled-goose-game/) | [examples/untitled-goose-game](examples/untitled-goose-game/README.md) | 2026-12-28 |
 | 5 | [MobileSyrup, Housemarque developers unpack their mysterious PS5 exclusive Returnal (2021)](https://mobilesyrup.com/2021/02/25/returnal-ps5-housemarque-interview/) | [examples/returnal](examples/returnal/README.md) | 2026-12-23 |
 | 5 | [Modding body parts](https://thesaplinggame.com/ugc) | [examples/the-sapling](examples/the-sapling/README.md) | 2026-12-23 |
 | 5 | [Mohanty et al., Measuring Sample Efficiency and Generalization in Reinforcement Learning Benchmarks: NeurIPS 2020 Procgen Benchmark (2021)](https://arxiv.org/abs/2103.15332) | [examples/procgen-benchmark](examples/procgen-benchmark/README.md) | 2026-12-23 |
@@ -8257,6 +8263,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Abundant Music](https://pernyblom.github.io/abundant-music/index.html) | [examples/abundant-music](examples/abundant-music/README.md) | 2026-12-23 |
 | 4 | [ACM SIGGRAPH, Motion in Games, October 10-12 in San Francisco (2016)](https://www.siggraph.org/news/motion-in-games-october-10-12-in-san-francisco/) | [examples/for-honor](examples/for-honor/README.md) | 2026-12-23 |
 | 4 | [ACMI, Game Masters: Peter Molyneux (2016)](https://www.acmi.net.au/stories-and-ideas/peter-molyneux/) | [examples/populous](examples/populous/README.md) | 2026-12-24 |
+| 4 | [ACMI, World premiere live concert performance of Untitled Goose Game (2022)](https://www.acmi.net.au/about/media/media-releases/world-premiere-live-concert-performance-of-untitled-Goose-Game/) | [examples/untitled-goose-game](examples/untitled-goose-game/README.md) | 2026-12-28 |
 | 4 | [Against the Storm Official Wiki, Blueprints](https://wiki.hoodedhorse.com/Against_the_Storm/Blueprints) | [examples/against-the-storm](examples/against-the-storm/README.md) | 2026-12-23 |
 | 4 | [Against the Storm Official Wiki, Cornerstones and Perks](https://wiki.hoodedhorse.com/Against_the_Storm/Cornerstones_and_Perks) | [examples/against-the-storm](examples/against-the-storm/README.md) | 2026-12-23 |
 | 4 | [Against the Storm Official Wiki, Glades](https://wiki.hoodedhorse.com/Against_the_Storm/Glade) | [examples/against-the-storm](examples/against-the-storm/README.md) | 2026-12-23 |
@@ -8701,6 +8708,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [ByteRiot (Maschinen-Mensch), Seeds! (Steam forum, April 2016)](https://steamcommunity.com/app/358130/discussions/0/364039785164400185/) | [examples/curious-expedition](examples/curious-expedition/README.md) | 2026-12-23 |
 | 4 | [ByteRiot (Maschinen-Mensch), shooting down a bird event (Steam forum, December 2017)](https://steamcommunity.com/app/358130/discussions/0/1480982971166048792/) | [examples/curious-expedition](examples/curious-expedition/README.md) | 2026-12-23 |
 | 4 | [ByteRiot (Maschinen-Mensch), Witness a village full moon ritual (Steam forum, August 2021)](https://steamcommunity.com/app/1040230/discussions/0/3060742484832330716/) | [examples/curious-expedition](examples/curious-expedition/README.md) | 2026-12-23 |
+| 4 | [Byteside, Dan Golding on the ARIA nomination (2020)](https://www.byteside.com/2020/10/dan-golding-untitled-goose-game-aria-interview/) | [examples/untitled-goose-game](examples/untitled-goose-game/README.md) | 2026-12-28 |
 | 4 | [Bytten Studio](https://www.bytten-studio.com/) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
 | 4 | [Bytten Studio, Lenna's Inception patch notes for v1.1.8 (2022)](https://steamcommunity.com/games/1114870/announcements/detail/3122684555903189868) | [examples/lennas-inception](examples/lennas-inception/README.md) | 2026-12-05 |
 | 4 | [C.V.S Odyssey, interview with Hiroshi Hara, extra page (in Japanese)](https://www.ne.jp/asahi/cvs/odyssey/creators/hara/13p.html) | [examples/found-numbers](examples/found-numbers/README.md) | 2026-12-28 |
@@ -9651,6 +9659,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Godot Engine showcase, Brotato](https://godotengine.org/showcase/brotato/) | [examples/brotato](examples/brotato/README.md) | 2026-12-03 |
 | 4 | [Gohr, MonsterID project page](https://www.splitbrain.org/projects/monsterid) | [examples/identicons](examples/identicons/README.md) | 2026-12-23 |
 | 4 | [Goldfarb, Ghost of Tsushima Director's Cut arrives on PS5 and PS4 (PlayStation Blog, 2021)](https://blog.playstation.com/2021/07/01/ghost-of-tsushima-directors-cut-arrives-on-ps5-and-ps4-consoles-on-august-20/) | [examples/ghost-of-tsushima](examples/ghost-of-tsushima/README.md) | 2026-12-22 |
+| 4 | [Golding, Untitled Goose Game (Original Soundtrack) (2020)](https://dangolding.bandcamp.com/album/untitled-goose-game-original-soundtrack) | [examples/untitled-goose-game](examples/untitled-goose-game/README.md) | 2026-12-28 |
 | 4 | [Goodwin, Dabbling with Annwn (Electron Dance, 2018)](https://www.electrondance.com/dabbling-with-annwn/) | [examples/the-sentinel](examples/the-sentinel/README.md) | 2026-12-24 |
 | 4 | [Goodwin, The Warning Orchestra (Electron Dance, 2017)](https://www.electrondance.com/the-warning-orchestra/) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-23 |
 | 4 | [Goodwin, Tomorrow's Promise (Electron Dance, 2011)](https://www.electrondance.com/tomorrows-promise/) | [examples/rescue-on-fractalus](examples/rescue-on-fractalus/README.md) | 2026-12-24 |
@@ -9779,6 +9788,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Hopoo Games, Early Access Content Update 5 (Steam, 11 August 2020)](https://steamcommunity.com/games/632360/announcements/detail/2744334079861093223) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
 | 4 | [Hopoo Games, Survivors of the Void Patch 1.2.4 (Steam, 26 May 2022)](https://steamcommunity.com/games/632360/announcements/detail/3199256164902936129) | [examples/risk-of-rain-2](examples/risk-of-rain-2/README.md) | 2026-12-02 |
 | 4 | [Horscht, Noita Wang Tiler](https://thehorscht.github.io/NoitaWangTiler/) | [examples/noita](examples/noita/README.md) | 2026-11-28 |
+| 4 | [House House, Version History](https://goose.game/history/) | [examples/untitled-goose-game](examples/untitled-goose-game/README.md) | 2026-12-28 |
 | 4 | [How No Man's Sky paints 18 quintillion worlds with an algorithmic brush](https://www.killscreen.com/how-no-mans-sky-paints-18-quintillion-worlds-algorithmic-brush/) | [examples/no-mans-sky](examples/no-mans-sky/README.md) | 2026-12-05 |
 | 4 | [How to Prepare a Game for Localization: 10 Basic Rules (Game Developer)](https://www.gamedeveloper.com/business/how-to-prepare-a-game-for-localization-10-basic-rules) | [specific/textures](specific/textures/README.md) | 2026-12-22 |
 | 4 | [How to stop people from going into hiding? (Steam forum, Covert Action, 2016 to 2019)](https://steamcommunity.com/app/327390/discussions/0/305510202673031039/) | [examples/covert-action](examples/covert-action/README.md), [specific/quests](specific/quests/README.md) | 2026-12-24 |
@@ -10000,6 +10010,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Kent and others, Same chronological order for events damages replayability (Steam forum, November 2024)](https://steamcommunity.com/app/597180/discussions/1/4625855423768032153/) | [examples/old-world](examples/old-world/README.md) | 2026-12-23 |
 | 4 | [Kerbal Space Program Wiki, Kerbin](https://wiki.kerbalspaceprogram.com/wiki/Kerbin) | [examples/kerbal-space-program](examples/kerbal-space-program/README.md) | 2026-12-23 |
 | 4 | [Kerr, Elegance, not simplicity: Devs weigh in on Downwell (Game Developer, 27 October 2015)](https://www.gamedeveloper.com/design/elegance-not-simplicity-devs-weigh-in-on-i-downwell-s-i-irresistible-charm) | [examples/downwell](examples/downwell/README.md) | 2026-12-23 |
+| 4 | [Kerr, Getting goosey with Debussy (2019)](https://www.gamedeveloper.com/audio/getting-goosey-with-debussy-creating-an-adaptive-score-for-i-untitled-goose-game-i-) | [examples/untitled-goose-game](examples/untitled-goose-game/README.md) | 2026-12-28 |
 | 4 | [Kerr, Puzzmo co-creator Zach Gage on building newspaper games that can last forever (Game Developer, 2023)](https://www.gamedeveloper.com/design/puzzmo-co-creator-zach-gage-on-building-newspaper-games-that-can-last-forever) | [examples/knotwords](examples/knotwords/README.md), [examples/really-bad-chess](examples/really-bad-chess/README.md) | 2026-12-23 |
 | 4 | [kevincox/ricochetrobots](https://gitlab.com/kevincox/ricochetrobots) | [examples/ricochet-robots](examples/ricochet-robots/README.md) | 2026-12-26 |
 | 4 | [Khadgar and others, Game should not punish you for getting good (Steam forum, 22 February 2024)](https://steamcommunity.com/app/2321470/discussions/0/4342103279865019166/) | [examples/deep-rock-galactic-survivor](examples/deep-rock-galactic-survivor/README.md) | 2026-12-26 |
@@ -12071,6 +12082,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [VoxelStorm, Procedural City Generation in AdvertCity (2015)](http://voxelstorm.com/devblog/procedural-city-generation-in-advertcity/) | [examples/subversion](examples/subversion/README.md) | 2026-12-27 |
 | 4 | [Walcott Hilborn and Draves, Survey Results Part 1 (15 March 2009)](https://draves.org/blog/archives/000617.html) | [examples/electric-sheep](examples/electric-sheep/README.md) | 2026-12-26 |
 | 4 | [Walden, Behind the superb sound of Zelda (A Sound Effect, 2024)](https://www.asoundeffect.com/zelda-game-sound-design/) | [examples/tears-of-the-kingdom](examples/tears-of-the-kingdom/README.md) | 2026-12-24 |
+| 4 | [Walden, Untitled Goose Game sound (A Sound Effect, 2019)](https://www.asoundeffect.com/untitled-goose-game-sound/) | [examples/untitled-goose-game](examples/untitled-goose-game/README.md) | 2026-12-28 |
 | 4 | [Wallis, Q&A: Ubisoft's Petz executive producer Tony Van (2006)](https://www.gamedeveloper.com/game-platforms/q-a-ubisoft-s-i-petz-i-executive-producer-tony-van) | [examples/petz](examples/petz/README.md) | 2026-12-22 |
 | 4 | [Wallis, Road To The IGF: RoboBlitz's Naked Sky Talk Physical Action (Gamasutra, 2006)](https://www.gamedeveloper.com/game-platforms/road-to-the-igf-i-roboblitz-i-s-naked-sky-talk-physical-action) | [examples/roboblitz](examples/roboblitz/README.md) | 2026-12-27 |
 | 4 | [Waltorious, I Have Golfed The Desert (5 April 2022)](https://waltoriouswritesaboutgames.com/2022/04/05/i-have-golfed-the-desert/) | [examples/desert-golfing](examples/desert-golfing/README.md) | 2026-12-24 |
@@ -12221,6 +12233,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Wikipedia, Tiny Tina's Wonderlands](https://en.wikipedia.org/wiki/Tiny_Tina%27s_Wonderlands) | [examples/borderlands](examples/borderlands/README.md) | 2026-11-30 |
 | 4 | [Wikipedia, Townscaper](https://en.wikipedia.org/wiki/Townscaper) | [examples/townscaper](examples/townscaper/README.md), [specific/cities](specific/cities/README.md) | 2026-11-29 |
 | 4 | [Wikipedia, UFO: Enemy Unknown: Fan-created content](https://en.wikipedia.org/wiki/UFO:_Enemy_Unknown#Fan-created_content) | [examples/openxcom](examples/openxcom/README.md), [examples/phoenix-point](examples/phoenix-point/README.md) | 2026-12-02 |
+| 4 | [Wikipedia, Untitled Goose Game](https://en.wikipedia.org/wiki/Untitled_Goose_Game) | [examples/untitled-goose-game](examples/untitled-goose-game/README.md) | 2026-12-28 |
 | 4 | [Wikipedia, Vampire Survivors–like](https://en.wikipedia.org/wiki/Vampire_Survivors%E2%80%93like) | [examples/vampire-survivors](examples/vampire-survivors/README.md) | 2026-12-02 |
 | 4 | [Wikipedia, X-COM: Terror from the Deep](https://en.wikipedia.org/wiki/X-COM:_Terror_from_the_Deep) | [examples/openxcom](examples/openxcom/README.md) | 2026-12-02 |
 | 4 | [Wikipedia, XCOM: Enemy Unknown](https://en.wikipedia.org/wiki/XCOM:_Enemy_Unknown) | [examples/openxcom](examples/openxcom/README.md), [examples/phoenix-point](examples/phoenix-point/README.md) | 2026-12-02 |
@@ -12298,6 +12311,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [A Tribe Called Cars, Pacific Drive review: Drive to survive (2024)](https://atribecalledcars.com/gaming/pacific-drive-review) | [examples/pacific-drive](examples/pacific-drive/README.md) | 2026-12-23 |
 | 3 | [abagames/game-combinator](https://github.com/abagames/game-combinator) | [examples/crisp-game-lib](examples/crisp-game-lib/README.md) | 2026-12-26 |
 | 3 | [Abernethy, A Retro Review of Covert Action (GrogHeads, 2014)](https://grogheads.com/review/4294) | [examples/covert-action](examples/covert-action/README.md) | 2026-12-24 |
+| 3 | [ACMI, Untitled Goose Game Live (2022)](https://www.acmi.net.au/whats-on/untitled-goose-game-live/) | [examples/untitled-goose-game](examples/untitled-goose-game/README.md) | 2026-12-28 |
 | 3 | [Age of Empires Forum, Guides and Ressources for RMS (2024)](https://forums.ageofempires.com/t/guides-and-ressources-for-rms/261354) | [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 3 | [Age of Kings Heaven, Random Map Scripting Guide (RMSG) listing](https://aok.heavengames.com/blacksmith/showfile.php?fileid=11773) | [examples/0-ad](examples/0-ad/README.md), [examples/age-of-empires](examples/age-of-empires/README.md) | 2026-12-02 |
 | 3 | [agentic-gamedev-games, tags.csv](https://github.com/abagames/agentic-gamedev-games/blob/c62d94a2cce6ad9af40f0eb3d2a55fc29726dd91/tags.csv) | [examples/crisp-game-lib](examples/crisp-game-lib/README.md) | 2026-12-26 |
@@ -12369,6 +12383,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Beat Hazard 2, Scoring just consistently doesn't make sense (Steam discussion, 2021)](https://steamcommunity.com/app/618740/discussions/0/3111392579700380169/) | [examples/beat-hazard](examples/beat-hazard/README.md) | 2026-12-23 |
 | 3 | [Beat Hazard, The cheat boss (Steam discussion, 2017)](https://steamcommunity.com/app/49600/discussions/0/1457328392105310801/) | [examples/beat-hazard](examples/beat-hazard/README.md) | 2026-12-23 |
 | 3 | [Beat Hazard, What determines the enemy type spawns? (Steam discussion, 2014)](https://steamcommunity.com/app/49600/discussions/0/624076027416141523/) | [examples/beat-hazard](examples/beat-hazard/README.md) | 2026-12-23 |
+| 3 | [Berg, Review: Untitled Goose Game (Nintendo Wire, 2019)](https://nintendowire.com/news/2019/09/20/review-untitled-goose-game/) | [examples/untitled-goose-game](examples/untitled-goose-game/README.md) | 2026-12-28 |
 | 3 | [Bethesda, news on Starfield](https://bethesda.net/en-US/game/starfield/news) | [examples/starfield](examples/starfield/README.md) | 2026-12-24 |
 | 3 | [Big Bang Pixel, Skiddy The Slippery Puzzle (YouTube, trailer)](https://www.youtube.com/watch?v=sObRw4LSpkI) | [examples/skiddy](examples/skiddy/README.md) | 2026-12-23 |
 | 3 | [Big Duck Games, Flow Free, the #1 game on iOS is now available for Android (June 2012)](https://bigduckgames.wordpress.com/2012/06/29/flow-free-the-1-game-on-ios-is-now-available-for-android/) | [examples/numberlink](examples/numberlink/README.md) | 2026-12-27 |
@@ -12694,6 +12709,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [GamesRadar+, The retro games that inspired Starfield, according to Todd Howard](https://www.gamesradar.com/the-retro-games-that-inspired-starfield-according-to-todd-howard/) | [examples/traveller](examples/traveller/README.md) | 2026-12-23 |
 | 3 | [GamesRadar, From Dust review (2011)](https://www.gamesradar.com/from-dust-review/) | [examples/from-dust](examples/from-dust/README.md) | 2026-12-23 |
 | 3 | [GamesRadar, Love: hands-on (2009)](https://www.gamesradar.com/love-hands-on/) | [examples/love](examples/love/README.md) | 2026-12-27 |
+| 3 | [GamesRadar, Untitled Goose Game preview (2019)](https://www.gamesradar.com/untitled-goose-game-preview/) | [examples/untitled-goose-game](examples/untitled-goose-game/README.md) | 2026-12-28 |
 | 3 | [GamesRadar, Valheim player builds bridge over the end of the world (2021)](https://www.gamesradar.com/valheim-player-builds-bridge-over-the-end-of-the-world/) | [examples/valheim](examples/valheim/README.md) | 2026-12-23 |
 | 3 | [GamingBolt, Sea of Thieves Character Generator Won't Let You Customize Your Own Pirate (February 2018)](https://gamingbolt.com/sea-of-thieves-character-generator-wont-let-you-customize-your-own-pirate) | [examples/sea-of-thieves](examples/sea-of-thieves/README.md) | 2026-12-26 |
 | 3 | [GamingTrend, Terran Armada and Free Lanes review (2026)](https://gamingtrend.com/reviews/starfield-terran-armada-free-lanes-review/) | [examples/starfield](examples/starfield/README.md) | 2026-12-24 |
@@ -12866,6 +12882,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Kelly, 80 Days review (PC Gamer, 2015)](https://www.pcgamer.com/80-days-review/) | [examples/80-days](examples/80-days/README.md) | 2026-12-24 |
 | 3 | [Kelly, Grappling with the chaos of Just Cause 3 (PC Gamer, 2015)](https://www.pcgamer.com/grappling-with-the-chaos-of-just-cause-3/) | [examples/just-cause](examples/just-cause/README.md) | 2026-12-28 |
 | 3 | [Kemen, Roads (Game Developer, 2009)](https://www.gamedeveloper.com/programming/roads) | [examples/outerra](examples/outerra/README.md) | 2026-12-27 |
+| 3 | [Kemp, Untitled Goose Game review (PC Gamer, 2019)](https://www.pcgamer.com/untitled-goose-game-review/) | [examples/untitled-goose-game](examples/untitled-goose-game/README.md) | 2026-12-28 |
 | 3 | [KenKen, About the Creator](https://www.kenkenpuzzle.com/teachers_creator) | [examples/kenken](examples/kenken/README.md) | 2026-12-24 |
 | 3 | [KenKen, Cool Facts](https://www.kenkenpuzzle.com/about_facts) | [examples/kenken](examples/kenken/README.md) | 2026-12-24 |
 | 3 | [KenKen, How to play online](https://www.kenkenpuzzle.com/howto_online) | [examples/kenken](examples/kenken/README.md) | 2026-12-24 |
@@ -13186,6 +13203,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Power Up Gaming, 5 Best Map Seeds in Anno 117: Pax Romana (2025)](https://powerupgaming.co.uk/2025/11/18/best-map-seeds-in-anno-117-pax-romana/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
 | 3 | [PQube, Spyder: Agent 8 is coming to PC and consoles! (4 June 2026)](https://pqube.co.uk/news/spyder-agent-8-is-coming-to-pc-and-consoles/) | [examples/spyder](examples/spyder/README.md) | 2026-12-23 |
 | 3 | [Prescott, Star Citizen's procedurally generated planets showcased at CitizenCon (PC Gamer, 2016)](https://www.pcgamer.com/star-citizens-procedurally-generated-planets-showcased-at-citizencon/) | [examples/star-citizen](examples/star-citizen/README.md) | 2026-12-27 |
+| 3 | [Prescott, Untitled Goose Game vinyl soundtrack has a neat trick up its sleeve (PC Gamer, 2020)](https://www.pcgamer.com/untitled-goose-game-vinyl-soundtrack-has-a-neat-trick-up-its-sleeve/) | [examples/untitled-goose-game](examples/untitled-goose-game/README.md) | 2026-12-28 |
 | 3 | [Press release, Reigns update of March 2017 (Cosmocover for Devolver Digital)](https://www.cosmocover.com/newsroom/royal-adventure-reigns-gets-update-fit-for-a-king/) | [examples/reigns](examples/reigns/README.md) | 2026-12-24 |
 | 3 | [Press release, Reigns: Her Majesty, Transformation Update (Cosmocover for Devolver Digital, July 2018)](https://www.cosmocover.com/newsroom/reigns-her-majesty-expands-and-transforms-in-new-free-update/) | [examples/reigns](examples/reigns/README.md) | 2026-12-24 |
 | 3 | [Press release, Reigns: Three Kingdoms on Netflix (Cosmocover for Devolver Digital, November 2022)](https://www.cosmocover.com/newsroom/reigns-three-kingdoms-brings-epic-tale-of-romance-war-to-netflix/) | [examples/reigns](examples/reigns/README.md) | 2026-12-24 |
