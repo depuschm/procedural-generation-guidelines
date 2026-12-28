@@ -12924,6 +12924,44 @@ These sites answer scripted requests with a bot check, so CI's link checks skip 
 | https://www.pcgamer.com/avorion-this-is-the-chunky-space-sandbox-i-didnt-know-i-wanted/ | curl on 2026-12-28: HTTP 200, no redirect; text read | own ships | examples/avorion/README.md |
 | https://www.rfc-editor.org/rfc/rfc9923.html | curl on 2026-12-28: HTTP 200, no redirect; confirms "better hash dispersion for small amounts of data with FNV-1a" and "FNV-1a is suggested for general use" | which form of FNV to use | general/randomness.md |
 | https://users.ece.utexas.edu/~valvano/Volume1/E-Book/C8_SwitchLED.htm | curl on 2026-12-28: HTTP 200, no redirect; confirms that a switch bounces "when touched and when released" and that one waits at least 10 ms between two readings | a signal that flutters only after a change | demos/README.md |
+| https://forums.unknownworlds.com/discussion/134904/prefab-areas-the-move-away-from-procedural-generation | curl on 2026-12-28: HTTP 200, no redirect; text read | a developer on what failed and why | examples/subnautica/README.md |
+| https://www.youtube.com/watch?v=AalP65lrtpo | oEmbed on 2026-12-28: HTTP 200; captions read through the Subscribr tool | a developer's talk, two placing tools and their end | examples/subnautica/README.md |
+| https://unknownworlds.com/en/news/terrain-data-format | curl on 2026-12-28: HTTP 200, no redirect; text read | official data, one part of the whole | examples/subnautica/README.md |
+| https://unknownworlds.com/en/news/friday-subnautica-dev-blog | curl on 2026-12-28: HTTP 200, no redirect; text read | the announcement, one paragraph | examples/subnautica/README.md |
+| https://forums.unknownworlds.com/discussion/142291/no-more-terraformer-digging | curl on 2026-12-28: HTTP 200, no redirect; text read | the director's reasons in two posts | examples/subnautica/README.md |
+| https://forums.unknownworlds.com/discussion/134753/steves-dev-stream-of-consciousness | curl on 2026-12-28: HTTP 200, no redirect; text read | a developer on meshing, during development | examples/subnautica/README.md |
+| https://www.youtube.com/watch?v=QdDkVg6pELQ | oEmbed on 2026-12-28: HTTP 200; captions read through the Subscribr tool | lead level designer and lead programmers, short parts of a long stream | examples/subnautica/README.md |
+| https://www.youtube.com/watch?v=7R-x9NSBS2Y | oEmbed on 2026-12-28: HTTP 200; captions read through the Subscribr tool | mostly on design; start, shape and edge of the map | examples/subnautica/README.md |
+| https://unknownworlds.com/en/news/new-loot-system-tech-tree-design | curl on 2026-12-28: HTTP 200, no redirect; text read | one change | examples/subnautica/README.md |
+| https://forums.unknownworlds.com/discussion/134899/destructoid-takes-a-dive-subnautica | curl on 2026-12-28: HTTP 200, no redirect; text read | a developer on people and computing time | examples/subnautica/README.md |
+| https://steamcommunity.com/app/264710/discussions/0/620696522132523981 | curl on 2026-12-28: HTTP 200, no redirect; text read | a developer's answer | examples/subnautica/README.md |
+| https://create.unity.com/creating-the-undersea-world-of-subnautica-case-study | curl on 2026-12-28: HTTP 200, no redirect; text read | a vendor's text with quotes by the technical director | examples/subnautica/README.md |
+| https://forums.unknownworlds.com/discussion/133187/level-design | curl on 2026-12-28: HTTP 200, no redirect; text read | one sentence on the goal | examples/subnautica/README.md |
+| https://unknownworlds.com/en/news/subnautica-concept-art-cave-thing | curl on 2026-12-28: HTTP 200, no redirect; text read | one sentence on caves | examples/subnautica/README.md |
+| https://unknownworlds.com/en/news/subnautica-terrain-test-released | curl on 2026-12-28: HTTP 200, no redirect; text read | announcement | examples/subnautica/README.md |
+| https://unknownworlds.com/en/news/subnautica-pre-alpha-screenshots-continued | curl on 2026-12-28: HTTP 200, no redirect; text read | date of the show | examples/subnautica/README.md |
+| https://unknownworlds.com/en/news/subnautica-earliest-access-state-game | curl on 2026-12-28: HTTP 200, no redirect; text read | plans; shows who Flayra is | examples/subnautica/README.md |
+| https://unknownworlds.com/en/news/dev-update-2 | curl on 2026-12-28: HTTP 200, no redirect; text read | digging | examples/subnautica/README.md |
+| https://unknownworlds.com/en/news/subnautica-early-access-released | curl on 2026-12-28: HTTP 200, no redirect; text read | date | examples/subnautica/README.md |
+| https://unknownworlds.com/en/news/subnautica-update-8-released | curl on 2026-12-28: HTTP 200, no redirect; text read | terraformer | examples/subnautica/README.md |
+| https://unknownworlds.com/en/news/machinery-update-released | curl on 2026-12-28: HTTP 200, no redirect; text read | creatures come back | examples/subnautica/README.md |
+| https://www.youtube.com/watch?v=xyG963F4q-8 | oEmbed on 2026-12-28: HTTP 200; captions read through the Subscribr tool | level designer and artists, five minutes | examples/subnautica/README.md |
+| https://unknownworlds.com/en/news/subnautica-2-ea1-hotfix-2 | curl on 2026-12-28: HTTP 200, no redirect; text read | patch note | examples/subnautica/README.md |
+| https://www.gamesradar.com/games/survival/subnautica-2-adding-better-callouts-for-silver-in-first-patch-as-players-struggle-to-find-any/ | curl on 2026-12-28: HTTP 200, no redirect; text read | news | examples/subnautica/README.md |
+| https://www.pcgamer.com/subnautica-gave-me-the-experience-i-wanted-from-no-mans-sky/ | curl on 2026-12-28: HTTP 200, no redirect; text read | a critic's comparison | examples/subnautica/README.md |
+| https://www.blog.radiator.debacle.us/2018/02/mapping-sea-floors-of-subnautica.html | curl on 2026-12-28: HTTP 200, no redirect; text read | analysis of the level design by playing | examples/subnautica/README.md |
+| https://forums.unknownworlds.com/discussion/140191/removing-the-terraformer | curl on 2026-12-28: HTTP 200, no redirect; text read | players | examples/subnautica/README.md |
+| https://forums.unknownworlds.com/discussion/147614/question-about-terrain-deformation-after-24th-january | curl on 2026-12-28: HTTP 200, no redirect; text read | players | examples/subnautica/README.md |
+| https://forums.unknownworlds.com/discussion/148084/terrain-deformation | curl on 2026-12-28: HTTP 200, no redirect; text read | players | examples/subnautica/README.md |
+| https://forums.unknownworlds.com/discussion/145475/thoughts-on-fragment-randomizaiton | curl on 2026-12-28: HTTP 200, no redirect; text read | players | examples/subnautica/README.md |
+| https://steamcommunity.com/app/264710/discussions/0/1700541698690643632/ | curl on 2026-12-28: HTTP 200, no redirect; text read | players describe how fragments lie | examples/subnautica/README.md |
+| https://steamcommunity.com/app/264710/discussions/0/2860219962093351023/ | curl on 2026-12-28: HTTP 200, no redirect; text read | players compare games | examples/subnautica/README.md |
+| https://steamcommunity.com/app/264710/discussions/0/2860219962101071581/ | curl on 2026-12-28: HTTP 200, no redirect; text read | players | examples/subnautica/README.md |
+| https://steamcommunity.com/app/264710/discussions/0/1694923613863400649/ | curl on 2026-12-28: HTTP 200, no redirect; text read | a player who takes the sea for generated | examples/subnautica/README.md |
+| https://steamcommunity.com/app/264710/discussions/0/412446890552065921/ | curl on 2026-12-28: HTTP 200, no redirect; text read | players | examples/subnautica/README.md |
+| https://store.steampowered.com/app/264710/Subnautica/ | curl on 2026-12-28: HTTP 200, no redirect; text read | store page | examples/subnautica/README.md |
+| https://store.steampowered.com/app/848450/Subnautica_Below_Zero/ | curl on 2026-12-28: HTTP 200, no redirect; text read | store page | examples/subnautica/README.md |
+| https://store.steampowered.com/app/1962700/Subnautica_2/ | curl on 2026-12-28: HTTP 200, no redirect; text read | store page | examples/subnautica/README.md |
 
 ## Only partly checked
 
