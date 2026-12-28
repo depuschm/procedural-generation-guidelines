@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "structure-synth": "lucide/git-branch",
     "pixel-city": "lucide/building-complex",
     "soundodger": "lucide/metronome",
     "impossible-creatures": "lucide/squares-unite",
