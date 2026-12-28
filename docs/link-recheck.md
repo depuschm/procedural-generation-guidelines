@@ -13290,6 +13290,7 @@ These sites answer scripted requests with a bot check, so CI's link checks skip 
 | https://theorangeduck.com/media/uploads/other_stuff/DReCon.pdf | curl on 2026-12-28: HTTP 200, no redirect; PDF read, table 4 sums to 340 microseconds | successor DReCon | examples/deepmimic/README.md |
 | https://theorangeduck.com/media/uploads/other_stuff/SuperTrack.pdf | curl on 2026-12-28: HTTP 200, no redirect; PDF read, "a risky choice in a production setting" | Ubisoft researchers on trial and error | examples/deepmimic/README.md |
 | https://www.youtube.com/watch?v=V-PIu3DgNME | title and channel checked through YouTube oembed by curl on 2026-12-28 (HTTP 200); machine-made captions read | Embark on where learned movement stops | examples/deepmimic/README.md |
+| https://pubs.usgs.gov/pp/0422h/report.pdf | curl on 2026-12-28: HTTP 200, no redirect, PDF of 0.7 MB; robots.txt read to its end; confirms "The maximum possible value of w is 2.2 radians" | a sine as a direction in the bends of rivers | demos/README.md |
 
 ## Only partly checked
 
