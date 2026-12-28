@@ -231,6 +231,7 @@ What such a number is good for depends on who chooses the parents. In the demo's
 | [Found numbers](../../examples/found-numbers/README.md) | Barcode Battler takes life, attack and defence of a fighter from a barcode; Skannerz lets three digits pick one of 126 monsters made by people, and battles decide how strong it gets (Developer, patents) | [US patent 5,212,368](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/5212368), [US patent 6,709,336](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/6709336) |
 | [S.T.A.L.K.E.R. 2](../../examples/stalker/README.md) (GSC Game World, 2024) | Since version 1.5 a character whom the player has met goes on living out of sight and can be met again (Developer, 2025) | [1.5 showcase](https://www.stalker2.com/news/guns-and-looting-update-showcase) |
 | [Impossible Creatures](../../examples/impossible-creatures/README.md) (Relic, 2003) | The player says for each part of a body which of two animals it comes from; speed, sight, armour and abilities come with the part (Observed) | [GamesFirst, February 2003](https://www.gamesfirst.com/articles/2003/impossible-creatures-review/) |
+| [Ecosystem](../../examples/ecosystem/README.md) | Bodies grown from a graph of parts, after Sims, with mirrored limbs that share one piece of DNA, ready-made heads, and symmetry that players missed and got (Developer) | [Johnson, April 2021](https://steamcommunity.com/app/1133120/discussions/0/3077621289891507503/) |
 
 ## Tutorials and further reading
 

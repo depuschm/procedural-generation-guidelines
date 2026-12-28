@@ -118,7 +118,7 @@ The demo replays the falls, the tower and the swinging foot of this table with f
 
 ## Family
 
-The [Evolution](../evolution/README.md) website names Sims' creatures as an inspiration, and the store page of LIT Creature Forge says that it is based on Sims' paper ([Evolution website](https://keiwando.com/evolution/), [Steam, LIT Creature Forge](https://store.steampowered.com/app/4701600/LIT_Creature_Forge/)). The line, as data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
+Tom Johnson names Sims' project as the inspiration for [Ecosystem](../ecosystem/README.md) ([March 2022](https://store.steampowered.com/news/app/1133120/view/3127192599513709610)). The [Evolution](../evolution/README.md) website names Sims' creatures as an inspiration, and the store page of LIT Creature Forge says that it is based on Sims' paper ([Evolution website](https://keiwando.com/evolution/), [Steam, LIT Creature Forge](https://store.steampowered.com/app/4701600/LIT_Creature_Forge/)). The line, as data from [lineage.csv](../lineage.csv), shown with the other families on [Families of games](../families.md):
 
 <!-- lineage:evolved-virtual-creatures -->
 
@@ -126,6 +126,7 @@ The [Evolution](../evolution/README.md) website names Sims' creatures as an insp
 | --- | --- | --- | --- | --- | --- |
 | Evolved Virtual Creatures | 1994 | — | The first of this family, a research project: bodies of blocks and the nerves that move them, bred together from one graph in a physics simulation | Developer | [Sims, SIGGRAPH 1994](https://www.karlsims.com/papers/siggraph94.pdf) |
 | [Evolution](../evolution/README.md) | 2016 | Evolved Virtual Creatures (influence) | The player builds the body, and only the network that moves it evolves | Developer | [Evolution website](https://keiwando.com/evolution/), [FAQ: Evolve body](https://keiwando.com/evolution/faq/evolve-body/) |
+| [Ecosystem](../ecosystem/README.md) | 2021 | Evolved Virtual Creatures (influence) | A shared sea that runs while the player watches: a score for swimming only for the young, then food, mates and hunters decide | Developer | [One Year of Early Access, 2022](https://store.steampowered.com/news/app/1133120/view/3127192599513709610), [interview, 2022](https://www.youtube.com/watch?v=2NGcBefjk3o) |
 | LIT Creature Forge | 2026 | Evolved Virtual Creatures (based on) | A sandbox on a modern physics engine in which bodies and brains evolve, with sliders for population size, length of a test and gravity | Developer (store text) | [Steam, LIT Creature Forge](https://store.steampowered.com/app/4701600/LIT_Creature_Forge/) |
 
 <!-- /lineage:evolved-virtual-creatures -->
