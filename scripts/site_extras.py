@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "offworld-trading-company": "lucide/chart-candlestick",
     "the-dungeoning": "lucide/lock-keyhole",
     "endless-web": "lucide/bed",
     "just-cause": "lucide/palmtree",

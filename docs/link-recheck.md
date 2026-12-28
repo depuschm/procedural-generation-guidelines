@@ -12774,6 +12774,60 @@ These sites answer scripted requests with a bot check, so CI's link checks skip 
 | https://worthplaying.com/article/2014/8/15/reviews/93224-pc-review-the-dungeoning/ | curl on 2026-12-28: HTTP 200, no redirect; review by Dustin Chadwell: "the initial two keys granted at the start" | keys, secrets, ladders | examples/the-dungeoning/README.md |
 | https://worthplaying.com/article/2024/12/17/news/144585-the-rogue-prince-of-persia-reveals-2025-early-access-development-roadmap/ | curl on 2026-12-28: HTTP 200, no redirect; the studio's text: "Sometimes this level generation fails and has to start again" | The Rogue Prince of Persia for comparison | examples/the-dungeoning/README.md |
 | https://news.ubisoft.com/en-us/article/6dh5KsPZx7ZXhplDTxbPHX/the-rogue-prince-of-persia-out-now-on-early-access | curl on 2026-12-28: HTTP 200, no redirect; interview with Lucie Dewagnier of 26 May 2024: "It's based on premade" chunks | The Rogue Prince of Persia for comparison | examples/the-dungeoning/README.md |
+| https://www.designer-notes.com/otc-designer-notes-18-adaptive-gameplay/ | curl on 2026-12-28: HTTP 200, no redirect; text read | map: regions, dead zone; random prices, black market, events | examples/offworld-trading-company/README.md |
+| https://www.designer-notes.com/otc-designer-notes-7-reveal-map/ | curl on 2026-12-28: HTTP 200, no redirect; text read | the clock, the cures turned down, the bonus below zero | examples/offworld-trading-company/README.md |
+| https://www.youtube.com/watch?v=o2C4z_apu2I | oEmbed on 2026-12-28: HTTP 200, title and channel right; captions read through Subscribr | starting prices, auctions, the tournament story, daily challenge, computer players | examples/offworld-trading-company/README.md |
+| https://www.designer-notes.com/otc-designer-notes-2-free-markets/ | curl on 2026-12-28: HTTP 200, no redirect; text read | market, prototype | examples/offworld-trading-company/README.md |
+| https://www.designer-notes.com/otc-designer-notes-8-neutral-colony/ | curl on 2026-12-28: HTTP 200, no redirect; text read | colony, demand | examples/offworld-trading-company/README.md |
+| https://mohawkgames.com/2014/06/16/offworld-rules/ | curl on 2026-12-28: HTTP 200, no redirect; text read | tiles, deposits, founding, price per unit, offworld prices | examples/offworld-trading-company/README.md |
+| https://www.designer-notes.com/offworld-trading-company-early-access-postmortem/ | curl on 2026-12-28: HTTP 200, no redirect; text read | 14 months, daily challenge, repairs within a day, guides | examples/offworld-trading-company/README.md |
+| https://www.designer-notes.com/otc-designer-notes-16-hq-types/ | curl on 2026-12-28: HTTP 200, no redirect; text read | company choice, traces | examples/offworld-trading-company/README.md |
+| https://www.designer-notes.com/otc-designer-notes-13-black-market-part-i/ | curl on 2026-12-28: HTTP 200, no redirect; text read | pairs with a promise | examples/offworld-trading-company/README.md |
+| https://www.designer-notes.com/otc-designer-notes-4-resources/ | curl on 2026-12-28: HTTP 200, no redirect; text read | five raw materials, life support | examples/offworld-trading-company/README.md |
+| https://www.designer-notes.com/otc-designer-notes-3-claims/ | curl on 2026-12-28: HTTP 200, no redirect; text read | +300% to +100% | examples/offworld-trading-company/README.md |
+| https://www.designer-notes.com/otc-designer-notes-9-patent-lab/ | curl on 2026-12-28: HTTP 200, no redirect; text read | shipping costs, power at night | examples/offworld-trading-company/README.md |
+| https://www.designer-notes.com/otc-designer-notes-6-auctions/ | curl on 2026-12-28: HTTP 200, no redirect; text read | winner's curse | examples/offworld-trading-company/README.md |
+| https://www.designer-notes.com/otc-designer-notes-11-hacker-array/ | curl on 2026-12-28: HTTP 200, no redirect; text read | events | examples/offworld-trading-company/README.md |
+| https://www.designer-notes.com/otc-designer-notes-12-offworld-market/ | curl on 2026-12-28: HTTP 200, no redirect; text read | step 12 | examples/offworld-trading-company/README.md |
+| https://www.designer-notes.com/otc-designer-notes-15-black-market-part-iii/ | curl on 2026-12-28: HTTP 200, no redirect; text read | map changes during play | examples/offworld-trading-company/README.md |
+| https://www.designer-notes.com/otc-designer-notes-17-stock-market/ | curl on 2026-12-28: HTTP 200, no redirect; text read | end of a game | examples/offworld-trading-company/README.md |
+| https://www.designer-notes.com/offworld-trading-company-jupiters-forge/ | curl on 2026-12-28: HTTP 200, no redirect; text read | Io, "remarkably robust" | examples/offworld-trading-company/README.md |
+| https://www.designer-notes.com/offworld-and-early-access/ | curl on 2026-12-28: HTTP 200, no redirect; text read | computer players, team play | examples/offworld-trading-company/README.md |
+| https://www.designer-notes.com/offworld-rules-circa-june-2014/ | curl on 2026-12-28: HTTP 200, no redirect; text read | later founders get more claims | examples/offworld-trading-company/README.md |
+| https://mohawkgames.com/2015/02/12/todays-the-day/ | curl on 2026-12-28: HTTP 200, no redirect; text read | start of early access | examples/offworld-trading-company/README.md |
+| https://mohawkgames.com/2016/02/03/modding-tutorials/ | curl on 2026-12-28: HTTP 200, no redirect; text read | modding | examples/offworld-trading-company/README.md |
+| https://mohawkgames.com/2015/04/20/the-campaign-rules/ | curl on 2026-12-28: HTTP 200, no redirect; text read | campaign | examples/offworld-trading-company/README.md |
+| https://mohawkgames.com/2015/04/17/beta-2-update/ | curl on 2026-12-28: HTTP 200, no redirect; text read | seeds 0 to 999, minimum by players, no event twice | examples/offworld-trading-company/README.md |
+| https://mohawkgames.com/2015/05/21/beta-3-update/ | curl on 2026-12-28: HTTP 200, no redirect; text read | clock, 4 tiles, 60 seconds, random map type | examples/offworld-trading-company/README.md |
+| https://mohawkgames.com/2015/06/24/beta-4-update/ | curl on 2026-12-28: HTTP 200, no redirect; text read | black market visible while founding, resource distribution | examples/offworld-trading-company/README.md |
+| https://mohawkgames.com/2015/07/28/beta-5-update/ | curl on 2026-12-28: HTTP 200, no redirect; text read | prices carry over in the campaign | examples/offworld-trading-company/README.md |
+| https://mohawkgames.com/2015/10/28/beta-7-update/ | curl on 2026-12-28: HTTP 200, no redirect; text read | Reveal Map as default, scanning in turns | examples/offworld-trading-company/README.md |
+| https://mohawkgames.com/2015/12/02/beta-8-update/ | curl on 2026-12-28: HTTP 200, no redirect; text read | offworld prices rise, events | examples/offworld-trading-company/README.md |
+| https://mohawkgames.com/2015/12/16/beta-9-update/ | curl on 2026-12-28: HTTP 200, no redirect; text read | Reveal Map in daily challenges | examples/offworld-trading-company/README.md |
+| https://forums.offworldgame.com/475230/offworld-trading-company-beta-10-now-available | curl on 2026-12-28: HTTP 200, no redirect; text read | carbon, water no longer promised, seed shown, slower clock | examples/offworld-trading-company/README.md |
+| https://mohawkgames.com/2016/05/25/offworld-trading-company-patch-3/ | curl on 2026-12-28: HTTP 200, no redirect; text read | events stronger, icy maps | examples/offworld-trading-company/README.md |
+| https://mohawkgames.com/2017/10/10/offworld-trading-company-update-11/ | curl on 2026-12-28: HTTP 200, no redirect; text read | base market demand | examples/offworld-trading-company/README.md |
+| https://mohawkgames.com/2017/10/27/offworld-trading-company-update-12/ | curl on 2026-12-28: HTTP 200, no redirect; text read | computer players' founding | examples/offworld-trading-company/README.md |
+| https://mohawkgames.com/2018/01/19/offworld-trading-company-update-13/ | curl on 2026-12-28: HTTP 200, no redirect; text read | bonus halved, third pair given up | examples/offworld-trading-company/README.md |
+| https://mohawkgames.com/2018/04/23/offworld-trading-company-update-14/ | curl on 2026-12-28: HTTP 200, no redirect; text read | claims for late founders, price floors | examples/offworld-trading-company/README.md |
+| https://www.stardock.com/games/article/513661/offworld-trading-company-update-12362045 | curl on 2026-12-28: HTTP 200, no redirect; text read | colony before deposits, grace period | examples/offworld-trading-company/README.md |
+| https://mohawkgames.com/2016/08/22/ceres-initiative-dlc/ | curl on 2026-12-28: HTTP 200, no redirect; text read | Ceres | examples/offworld-trading-company/README.md |
+| https://www.stardock.com/games/article/482615 | curl on 2026-12-28: HTTP 200, no redirect; text read | Io | examples/offworld-trading-company/README.md |
+| https://www.stardock.com/games/article/482817 | curl on 2026-12-28: HTTP 200, no redirect; text read | campaign lengths, stories | examples/offworld-trading-company/README.md |
+| https://store.steampowered.com/app/271240/Offworld_Trading_Company/ | curl on 2026-12-28: HTTP 200, no redirect; text read | release, players | examples/offworld-trading-company/README.md |
+| https://store.steampowered.com/app/1022910/Offworld_Trading_Company_The_Europa_Wager_Expansion/ | curl on 2026-12-28: HTTP 200, no redirect; text read | Europa | examples/offworld-trading-company/README.md |
+| https://store.steampowered.com/app/1469670/Offworld_Trading_Company_Interdimensional_DLC/ | curl on 2026-12-28: HTTP 200, no redirect; text read | mixed worlds | examples/offworld-trading-company/README.md |
+| https://forums.offworldgame.com/474927/reflections-of-a-rusty-player-on-double-fuel-cost-balance-and-map-genertaio | curl on 2026-12-28: HTTP 200, no redirect; text read | debate, Johnson's two answers | examples/offworld-trading-company/README.md |
+| https://forums.offworldgame.com/474927/reflections-of-a-rusty-player-on-double-fuel-cost-balance-and-map-genertaio/page/2 | curl on 2026-12-28: HTTP 200, no redirect; text read | blackmagic1 on the repeated map, Offworld_Blues | examples/offworld-trading-company/README.md |
+| https://forums.offworldgame.com/467037/map-overview-and-thoughts-on-map-gen | curl on 2026-12-28: HTTP 200, no redirect; text read | map types, ice in Beta 4 | examples/offworld-trading-company/README.md |
+| https://forums.offworldgame.com/470690/quickmatch-resource-allocation-random-events | curl on 2026-12-28: HTTP 200, no redirect; text read | 10 to 15 in a hundred, crushing deposits, events | examples/offworld-trading-company/README.md |
+| https://forums.offworldgame.com/470551/please-implement-reveal-map-in-quickmatches | curl on 2026-12-28: HTTP 200, no redirect; text read | 20 in a hundred, Beta 6 | examples/offworld-trading-company/README.md |
+| https://forums.offworldgame.com/474663/random-map-generation-for-qm | curl on 2026-12-28: HTTP 200, no redirect; text read | 10,000 maps, same events | examples/offworld-trading-company/README.md |
+| https://forums.offworldgame.com/477305/are-market-prices-influenced-by-production | curl on 2026-12-28: HTTP 200, no redirect; text read | only trade moves prices | examples/offworld-trading-company/README.md |
+| https://forums.offworldgame.com/477464/thoughts-on-random-scenario-generation | curl on 2026-12-28: HTTP 200, no redirect; text read | themes | examples/offworld-trading-company/README.md |
+| https://forums.offworldgame.com/495590/resource-minimum-and-resource-presence-meaning | curl on 2026-12-28: HTTP 200, no redirect; text read | the two settings | examples/offworld-trading-company/README.md |
+| https://forums.offworldgame.com/503618/bug-daily-challenge-different-for-some-players | curl on 2026-12-28: HTTP 200, no redirect; text read | seeds 18665 and 18664 | examples/offworld-trading-company/README.md |
+| https://plus.maths.org/toss-overtime | curl on 2026-12-28: HTTP 200, no redirect; text read | mean of two bids | examples/offworld-trading-company/README.md |
 
 ## Only partly checked
 
