@@ -135,7 +135,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - One tree in ten: a rule, a map and a list of corrections that grows, until the rule changes under them (Just Cause, `VEG-14`)
 - Sculpt after planting: ground lowered under a finished wood, and trees in the air and in the water (Just Cause, `TERR-9`)
 - The right tram at the wrong stop: six lines, one tram at a time, a die or a list, and a friendly dispatcher who guesses (Endless Web, `SEED-14`, `ITEM-19`)
-- I turned the knob. Did anything happen?: a biscuit machine, eight biscuits on a tray, and how many trays until one can tell (Endless Web, `BHV-54`, `SBS-12`)
 - Six lost lanterns on a web: a tour through settings, with goals at the ends of the lines or inside (Endless Web)
 - Who holds the reins?: a cave whose walls may be moved anywhere, at levers, or at doors into a new cave (Endless Web, `TAX-99`)
 - The key is in there, somewhere: a hotel with sixteen floors, a key on each, some rooms behind curtains, and two spare keys that hide the fault (The Dungeoning, `DUNG-55`, `TAX-89`)
