@@ -49,7 +49,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-4019 sources.
+4020 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -775,6 +775,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Härkönen et al., GANSpace: Discovering Interpretable GAN Controls (NeurIPS, 2020)](https://arxiv.org/abs/2004.02546) | [general/machine-learning](general/machine-learning.md) | 2026-12-23 |
 | 7 | [Iacovides and Cox, Moving Beyond Fun: Evaluating Serious Experience in Digital Games (CHI 2015, accepted version)](https://eprints.whiterose.ac.uk/id/eprint/130565/1/Evaluating_Serious_Experience_accepted.pdf) | [specific/game-design](specific/game-design/README.md) | 2026-12-22 |
 | 7 | [Ian Parberry, Agent Based Procedural Terrain Generation (project page)](https://ianparberry.com/research/terrain/) | [general/agents](general/agents.md) | 2026-12-20 |
+| 7 | [Iassenev, interview on the survival of artificial intelligence in the Zone, by AIGameDev.com (ixbt.games, June 2008, in Russian)](https://ixbt.games/articles/stalker-chistoe-nebo-intervyu-o-problemah-vyzhivaniya-iskustvennogo-intellekta-v-chernobylskoy-zone.html) | [examples/stalker](examples/stalker/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-28 |
 | 7 | [id Software, Quake III Arena GPL source release (1.32, 2005), README.txt at commit dbe4ddb](https://raw.githubusercontent.com/id-Software/Quake-III-Arena/dbe4ddb10315479fc00086f08e25d968b4b43c49/README.txt) | [examples/quake-iii-arena](examples/quake-iii-arena/README.md) | 2026-12-27 |
 | 7 | [Indreams, Sculpt Mode tools (Dreams user guide)](https://docs.indreams.me/en/create/resources/edit-mode-guide/sculpt/tools) | [examples/dreams](examples/dreams/README.md) | 2026-12-27 |
 | 7 | [Infinigen, generate_nature.py (version 1.3.3, May 2024)](https://github.com/princeton-vl/infinigen/blob/f5bcba8de47623da9b715348cf95822445e0e9a7/infinigen_examples/generate_nature.py) | [examples/infinigen](examples/infinigen/README.md) | 2026-12-23 |
@@ -2543,7 +2544,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Hůla, Adamczyk and Janota, Fast Heuristic for Ricochet Robots (ICAART 2023, author's copy)](https://people.ciirc.cvut.cz/~janotmik/ICAART-23.pdf) | [examples/ricochet-robots](examples/ricochet-robots/README.md), [specific/puzzles](specific/puzzles/README.md) | 2026-12-26 |
 | 6 | [I-am-Erk, Adds some geography (pull request #69912, 2023)](https://github.com/CleverRaven/Cataclysm-DDA/pull/69912) | [examples/cataclysm-dda](examples/cataclysm-dda/README.md) | 2026-12-02 |
 | 6 | [Ian Parberry, Procedural Sokoban Level Generation (project page)](https://ianparberry.com/research/sokoban/) | [specific/puzzles](specific/puzzles/README.md) | 2026-11-29 |
-| 6 | [Iassenev, S.T.A.L.K.E.R. interview](https://www.gamedeveloper.com/game-platforms/interview-inside-the-ai-of-i-s-t-a-l-k-e-r-i-) | [examples/rain-world](examples/rain-world/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
+| 6 | [Iassenev, S.T.A.L.K.E.R. interview](https://www.gamedeveloper.com/game-platforms/interview-inside-the-ai-of-i-s-t-a-l-k-e-r-i-) | [examples/rain-world](examples/rain-world/README.md), [examples/stalker](examples/stalker/README.md), [specific/behaviour](specific/behaviour/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-01 |
 | 6 | [Indreams, Assembly tools](https://docs.indreams.me/en/create/resources/edit-mode-guide/assembly/tools) | [examples/dreams](examples/dreams/README.md) | 2026-12-06 |
 | 6 | [Indreams, Sculpt Mode shapes](https://docs.indreams.me/en/create/resources/edit-mode-guide/sculpt/shapes) | [examples/dreams](examples/dreams/README.md) | 2026-12-06 |
 | 6 | [Infinigen, forest.gin (version 1.3.3, May 2024)](https://github.com/princeton-vl/infinigen/blob/f5bcba8de47623da9b715348cf95822445e0e9a7/infinigen_examples/configs/scene_types/forest.gin) | [examples/infinigen](examples/infinigen/README.md) | 2026-12-23 |
@@ -4075,7 +4076,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-9824 sources.
+9853 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -5521,6 +5522,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Grinding Gear Games, Path of Exile Item Filter Guide](https://www.pathofexile.com/item-filter/about) | [examples/path-of-exile](examples/path-of-exile/README.md), [specific/items](specific/items/README.md) | 2026-11-29 |
 | 5 | [Grøntved and Fasterholdt, Animation & Computerspil (Playdead, slides in Danish)](https://docs.google.com/presentation/d/1QN99FZUQl3KE4c7eg9-GLLEl3Og0FqreJbiTrCc8ZAk/htmlpresent) | [examples/inside](examples/inside/README.md) | 2026-12-08 |
 | 5 | [GS1 Australia, Global Trade Item Number (GTIN)](https://www.gs1au.org/what-we-do/standards/global-trade-item-number-gtin) | [examples/found-numbers](examples/found-numbers/README.md) | 2026-12-28 |
+| 5 | [GSC Game World, Guns & Looting Update Showcase (June 2025)](https://www.stalker2.com/news/guns-and-looting-update-showcase) | [examples/stalker](examples/stalker/README.md), [specific/characters](specific/characters/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-28 |
+| 5 | [GSC Game World, Major Patch 1.1 (Steam, December 2024)](https://store.steampowered.com/news/app/1643320/view/525329871842312365) | [examples/stalker](examples/stalker/README.md) | 2026-12-28 |
+| 5 | [GSC Game World, Patch notes of S.T.A.L.K.E.R. 2, list (2024 to 2026)](https://www.stalker2.com/patch-notes) | [examples/stalker](examples/stalker/README.md) | 2026-12-28 |
 | 5 | [Guerrilla, Automatic Annotations in Killzone 3 and Beyond (2011)](https://www.guerrilla-games.com/read/automatic-annotations-in-killzone-3-and-beyond) | [examples/killzone-2](examples/killzone-2/README.md) | 2026-12-09 |
 | 5 | [GVGAI framework (GitHub)](https://github.com/GAIGResearch/GVGAI) | [examples/gvgai](examples/gvgai/README.md), [specific/game-design](specific/game-design/README.md) | 2026-11-29 |
 | 5 | [GVGAI, GameDescription.java (source code, commit e58ff65)](https://github.com/GAIGResearch/GVGAI/blob/e58ff6597319155218759cc178931e05b81b524c/src/core/game/GameDescription.java) | [examples/gvgai](examples/gvgai/README.md) | 2026-12-23 |
@@ -5962,6 +5966,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Leisurely Luke (Eremite Games), How To Win This Game (Steam forum, May 2023)](https://steamcommunity.com/app/1336490/discussions/0/7155698768553998737/) | [examples/against-the-storm](examples/against-the-storm/README.md) | 2026-12-23 |
 | 5 | [Lelipaly, How to solve and generate Numberlink puzzles using SAT (bachelor's thesis, Leiden, 2025)](https://theses.liacs.nl/pdf/2025-2026-LelipalyJJoshua.pdf) | [examples/numberlink](examples/numberlink/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-12-27 |
 | 5 | [Levin, Two video game soundtrackers on crafting music that players actually hear (MusicTech, 2025)](https://musictech.com/features/interviews/ludvig-forssell-stephen-barton-video-game-soundtrack-production/) | [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-22 |
+| 5 | [Levkovskyi, Q&A (Edge, September 2025, first two answers free)](https://pocketmags.com/edge-magazine/september-2025/articles/q-a) | [examples/stalker](examples/stalker/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-28 |
 | 5 | [Lewis, Get Ready to Grow Home (Ubisoft, 2015)](https://news.ubisoft.com/en-us/article/7fDmgKCCwWJQtyoVoOvvGM/get-ready-to-grow-home) | [examples/grow-home](examples/grow-home/README.md) | 2026-12-22 |
 | 5 | [Lewis, Playing Super Hexagon with Convolutional Neural Networks (Stanford course report, 2016)](https://cs231n.stanford.edu/reports/2016/pdfs/115_Report.pdf) | [examples/super-hexagon](examples/super-hexagon/README.md) | 2026-12-27 |
 | 5 | [lexica/lexica, README.md (commit ed02c52, 2026)](https://github.com/lexica/lexica/blob/ed02c52b883b0699c74a1b7437accc100bb6327c/README.md) | [examples/boggle](examples/boggle/README.md) | 2026-12-26 |
@@ -8233,6 +8238,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Yarn Spinner 3.1 documentation, Storylets and saliency: a primer](https://docs.yarnspinner.dev/3.1/write-yarn-scripts/advanced-scripting/storylets-and-saliency-a-primer) | [specific/dialogue-and-text](specific/dialogue-and-text/README.md) | 2026-12-04 |
 | 5 | [Yarwood, interview with Greg Johnson (Time Extension, 2025)](https://www.timeextension.com/features/interview-we-were-actually-in-line-to-be-segas-mascot-character-toejam-and-earl-co-creator-on-the-origins-of-gamings-funkiest-duo) | [examples/toejam-and-earl](examples/toejam-and-earl/README.md) | 2026-12-24 |
 | 5 | [Yarwood, Playing Your Song (EGM)](https://egmnow.com/playing-your-song-the-evolution-of-dynamic-music-in-games/) | [examples/monkey-island-2](examples/monkey-island-2/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-22 |
+| 5 | [Yavorsky, S.T.A.L.K.E.R., part two, page 2 (GamesRadar, March 2007)](https://www.gamesradar.com/stalker-part-two/2/) | [examples/stalker](examples/stalker/README.md), [specific/quests](specific/quests/README.md) | 2026-12-28 |
 | 5 | [Yeh et al., Multi-Stage Temporal Difference Learning for 2048-like Games (2016)](https://arxiv.org/abs/1606.07374) | [examples/threes](examples/threes/README.md) | 2026-12-23 |
 | 5 | [YellowAfterlife, Changelog of Nuclear Throne and Nuclear Throne Together (commit 5a5d184, 2026)](https://github.com/YAL-Game-Tools/bits-of-nuclear-throne/blob/5a5d184791a8e60185aa3fd77bb42a6b870beddd/Changelog.md) | [examples/nuclear-throne](examples/nuclear-throne/README.md) | 2026-12-22 |
 | 5 | [Yen, Juang and MacGregor, Using Polymorphism to Improve Expert Systems Maintainability (IEEE Expert, 1991, author's copy)](https://www.isi.edu/websites/LOOM/papers/yen/ieee91.pdf) | [general/cellular-automata](general/cellular-automata.md) | 2026-12-22 |
@@ -9246,6 +9252,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Donlan, The Swindle review (Eurogamer, July 2015)](https://www.eurogamer.net/the-swindle-review) | [examples/the-swindle](examples/the-swindle/README.md) | 2026-12-23 |
 | 4 | [Donnelly, The Dungeoning: Build notes (Steam forum, 2014 and 2015)](https://steamcommunity.com/app/295870/discussions/0/558755530145716707/) | [examples/the-dungeoning](examples/the-dungeoning/README.md) | 2026-12-28 |
 | 4 | [Doucette, Minesweeper and Random Number Generation (2004)](https://xona.com/2004/07/27b.html) | [examples/minesweeper](examples/minesweeper/README.md), [general/randomness](general/randomness.md) | 2026-12-26 |
+| 4 | [Dowd, S.T.A.L.K.E.R. 2's biggest promise is missing in action (Inverse, December 2024)](https://www.inverse.com/gaming/stalker-2-ai-a-life-2) | [examples/stalker](examples/stalker/README.md) | 2026-12-28 |
 | 4 | [Dowd, Steam Just Quietly Released the Trashiest Game of the Year (Inverse, 2024)](https://www.inverse.com/gaming/the-crush-house-devolver-steam) | [examples/the-crush-house](examples/the-crush-house/README.md) | 2026-12-26 |
 | 4 | [Downwell on Steam (store page)](https://store.steampowered.com/app/360740/Downwell/) | [examples/downwell](examples/downwell/README.md) | 2026-12-23 |
 | 4 | [Dransfield, Children of Morta preview: family matters (Film Stories, 2019)](https://filmstories.co.uk/gaming/children-of-morta-preview-family-matters/) | [examples/children-of-morta](examples/children-of-morta/README.md) | 2026-12-24 |
@@ -9717,6 +9724,17 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Griliopoulos, Generation Proc (PC Gamer, 2015)](https://www.pcgamer.com/generation-proc/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
 | 4 | [Grinding Gear Games' post](https://www.pathofexile.com/forum/view-thread/2753965) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 4 | [GROGPOD Roguelike Podcast, Star of Providence (April 2024)](https://grogpod.zone/2024-04-10-star-of-providence/) | [examples/star-of-providence](examples/star-of-providence/README.md) | 2026-12-23 |
+| 4 | [GSC Game World, Beginner's Guide & FAQs](https://support.stalker2.com/en-US/kb/article/16/beginners-guide--faqs) | [examples/stalker](examples/stalker/README.md) | 2026-12-28 |
+| 4 | [GSC Game World, Expedition Update Showcase (November 2025)](https://www.stalker2.com/news/expedition-update-showcase) | [examples/stalker](examples/stalker/README.md) | 2026-12-28 |
+| 4 | [GSC Game World, Patch 1.2 (February 2025)](https://www.stalker2.com/patch-notes?id=patch-1-2) | [examples/stalker](examples/stalker/README.md) | 2026-12-28 |
+| 4 | [GSC Game World, Patch 1.3 (March 2025)](https://www.stalker2.com/patch-notes?id=patch-1-3) | [examples/stalker](examples/stalker/README.md) | 2026-12-28 |
+| 4 | [GSC Game World, Patch 1.4 (May 2025)](https://www.stalker2.com/patch-notes?id=patch-1-4) | [examples/stalker](examples/stalker/README.md) | 2026-12-28 |
+| 4 | [GSC Game World, Patch 1.5 (June 2025)](https://www.stalker2.com/patch-notes?id=patch-1-5) | [examples/stalker](examples/stalker/README.md) | 2026-12-28 |
+| 4 | [GSC Game World, S.T.A.L.K.E.R. 2, questions and answers](https://www.stalker2.com/faq) | [examples/stalker](examples/stalker/README.md) | 2026-12-28 |
+| 4 | [GSC Game World, Sealed Truth content update (April 2026)](https://www.stalker2.com/patch-notes?id=sealed-truth-content-update) | [examples/stalker](examples/stalker/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-28 |
+| 4 | [GSC Game World, The Zone Lookout Update Showcase (October 2026)](https://www.stalker2.com/news/zone-lookout-update-showcase) | [examples/stalker](examples/stalker/README.md) | 2026-12-28 |
+| 4 | [GSC Game World, Update 1.7 (November 2025)](https://www.stalker2.com/patch-notes?id=update-1-7-patch-notes) | [examples/stalker](examples/stalker/README.md) | 2026-12-28 |
+| 4 | [GSC Game World, Update 2.0 (August 2026)](https://www.stalker2.com/patch-notes?id=update-2-0) | [examples/stalker](examples/stalker/README.md) | 2026-12-28 |
 | 4 | [Guerrilla, Out of Sight, Out of Mind: Improving Visualization of AI Info (2014)](https://www.guerrilla-games.com/read/out-of-sight-out-of-mind-improving-visualization-of-ai-info) | [examples/killzone-2](examples/killzone-2/README.md) | 2026-12-09 |
 | 4 | [Guinness World Records, Crossy Road World Record High Score, full run (video, 25 March 2025)](https://www.youtube.com/watch?v=nhfveOrXd6Y) | [examples/crossy-road](examples/crossy-road/README.md) | 2026-12-26 |
 | 4 | [Guinness World Records, First use of procedural generation in a videogame](https://www.guinnessworldrecords.com/world-records/first-use-of-procedural-generation-in-a-video-game/) | [examples/frontier-elite-2](examples/frontier-elite-2/README.md) | 2026-11-29 |
@@ -10215,6 +10233,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Lorenz, Q&A with Team D-13 (GROGPOD, 2024)](https://github.com/ScottBurger/going_rogue_podcast/blob/de9a286967754e3003aa517051e346b5f58bcefe/docs/providence.md) | [examples/star-of-providence](examples/star-of-providence/README.md) | 2026-12-23 |
 | 4 | [lorenzo_mm (Maschinen-Mensch), Travel speed question (Steam forum, October 2022)](https://steamcommunity.com/app/1040230/discussions/0/3481871357439843031/) | [examples/curious-expedition](examples/curious-expedition/README.md) | 2026-12-23 |
 | 4 | [Lotus Eater, A Corrupt and Callous Monarch: Blue Prince is its own worst enemy (4 June 2025)](https://lotuseater.net/posts/blueprince/) | [examples/blue-prince](examples/blue-prince/README.md) | 2026-12-23 |
+| 4 | [Lowry, STALKER 2 devs explain why A-Life 2.0 is broken (Windows Central, December 2024)](https://www.windowscentral.com/gaming/stalker-2-devs-explain-why-a-life-is-broken-pledge-to-patch-it) | [examples/stalker](examples/stalker/README.md) | 2026-12-28 |
 | 4 | [Luanti 5.18.1, src/main.cpp (GitHub)](https://github.com/luanti-org/luanti/blob/5.18.1/src/main.cpp) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
 | 4 | [Luanti 5.18.1, src/server.cpp (GitHub)](https://github.com/luanti-org/luanti/blob/5.18.1/src/server.cpp) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
 | 4 | [Luanti 5.18.1, src/util/numeric.cpp (GitHub)](https://github.com/luanti-org/luanti/blob/5.18.1/src/util/numeric.cpp) | [examples/luanti](examples/luanti/README.md) | 2026-12-02 |
@@ -10899,6 +10918,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Patch v14.34 (beta only) (Steam)](https://steamcommunity.com/games/997380/announcements/detail/618845604788830731) | [examples/the-sapling](examples/the-sapling/README.md) | 2026-12-23 |
 | 4 | [Patryk Ferenc, cyclic-dungeon-generation-model](https://github.com/patrykferenc/cyclic-dungeon-generation-model) | [examples/unexplored](examples/unexplored/README.md) | 2026-11-29 |
 | 4 | [Paul James, The Elite: Dangerous Community Q&A (Road to VR, 2014)](https://roadtovr.com/elite-dangerous-community-qa-frontiers-david-braben-answers-questions/) | [examples/frontier-elite-2](examples/frontier-elite-2/README.md) | 2026-12-24 |
+| 4 | [Pavlacka, Bringing the Zone to life, page 1 (GamesRadar, November 2006)](https://www.gamesradar.com/bringing-the-zone-to-life/) | [examples/stalker](examples/stalker/README.md) | 2026-12-28 |
+| 4 | [Pavlacka, Bringing the Zone to life, page 2 (GamesRadar, November 2006, with Bolshakov)](https://www.gamesradar.com/bringing-the-zone-to-life/2/) | [examples/stalker](examples/stalker/README.md) | 2026-12-28 |
 | 4 | [Pawlikowski, Transport Fever 2 Preview: Hope for the Railroad (Gamepressure, 2019)](https://www.gamepressure.com/editorials/transport-fever-2-preview-hope-for-the-railroad/z1197) | [examples/transport-fever](examples/transport-fever/README.md) | 2026-12-26 |
 | 4 | [Paxton, State Of The Game: June 2026 (Endless Legend 2)](https://community.amplitude-studios.com/amplitude-studios/endless-legend-2/blogs/1064-state-of-the-game-june-2026) | [examples/humankind](examples/humankind/README.md) | 2026-12-23 |
 | 4 | [Paxton, State Of The Game: March 2026 (Endless Legend 2)](https://community.amplitude-studios.com/amplitude-studios/endless-legend-2/blogs/1042-state-of-the-game-march-2026) | [examples/humankind](examples/humankind/README.md) | 2026-12-23 |
@@ -12235,6 +12256,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [White, Early Access - Patch Day! (Rift Wizard 3, 2026)](https://steamcommunity.com/games/4366330/announcements/detail/671752657526850401) | [examples/rift-wizard](examples/rift-wizard/README.md) | 2026-12-22 |
 | 4 | [White, Full Launch (2021)](https://steamcommunity.com/games/1271280/announcements/detail/2954912787217812107) | [examples/rift-wizard](examples/rift-wizard/README.md) | 2026-12-22 |
 | 4 | [White, Full Launch Approaches (2021)](https://steamcommunity.com/games/1271280/announcements/detail/2967295219264933180) | [examples/rift-wizard](examples/rift-wizard/README.md) | 2026-12-22 |
+| 4 | [White, Original Stalker A-Life was once so advanced (VideoGamer, March 2025)](https://www.videogamer.com/news/original-stalker-a-life-so-advanced-that-players-were-constantly-outsmarted-by-ai/) | [examples/stalker](examples/stalker/README.md) | 2026-12-28 |
 | 4 | [White, Patch Notes: Upgrades Upgraded (2021)](https://steamcommunity.com/games/1271280/announcements/detail/3028079790879832729) | [examples/rift-wizard](examples/rift-wizard/README.md) | 2026-12-22 |
 | 4 | [White, Patch One (Rift Wizard 2, 2025)](https://steamcommunity.com/games/2058570/announcements/detail/547856738465873938) | [examples/rift-wizard](examples/rift-wizard/README.md) | 2026-12-22 |
 | 4 | [White, Rift Wizard 2 (announcement, 2023)](https://steamcommunity.com/games/1271280/announcements/detail/3717216145558322850) | [examples/rift-wizard](examples/rift-wizard/README.md) | 2026-12-22 |
@@ -12341,6 +12363,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Xbox Wire, Rise of the Tomb Raider Gets an All-Star Composer (2015)](https://news.xbox.com/en-us/2015/10/08/games-rise-of-the-tomb-raider-gets-an-all-star-composer/) | [examples/rise-of-the-tomb-raider](examples/rise-of-the-tomb-raider/README.md) | 2026-12-22 |
 | 4 | [XLand-MiniGrid, LICENSE](https://github.com/corl-team/xland-minigrid/blob/0d306d1414dcb6e451358d94e7d9a91879462ee1/LICENSE) | [examples/xland](examples/xland/README.md) | 2026-12-23 |
 | 4 | [Yarwood, How Failbetter Games devised Sunless Skies' facets progression system (Game Developer, 2019)](https://www.gamedeveloper.com/design/how-failbetter-games-devised-i-sunless-skies-i-facets-progression-system) | [examples/fallen-london](examples/fallen-london/README.md) | 2026-12-24 |
+| 4 | [Yavorsky, S.T.A.L.K.E.R., part two, page 1 (GamesRadar, March 2007)](https://www.gamesradar.com/stalker-part-two/) | [examples/stalker](examples/stalker/README.md) | 2026-12-28 |
 | 4 | [Yearsley, Oath Developer Diary: Keeping the Oath (Leder Games, 2020)](https://ledergames.com/blogs/news/oath-developer-diary-keeping-the-oath) | [examples/oath](examples/oath/README.md) | 2026-12-24 |
 | 4 | [Yin-Poole, Backbreaker Review (VideoGamer, 2010)](https://www.videogamer.com/reviews/backbreaker-review/) | [examples/euphoria](examples/euphoria/README.md) | 2026-12-27 |
 | 4 | [Yoshimura, interview with Greg Johnson, page 3 (Denfaminicogamer, 2019, Japanese)](https://news.denfaminicogamer.jp/interview/190619b/3) | [examples/toejam-and-earl](examples/toejam-and-earl/README.md) | 2026-12-24 |
@@ -12550,6 +12573,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Cepheus Engine SRD, about.md](https://github.com/orffen/cepheus-srd/blob/0839018902355215fb8148f0b4ce1b1f8e011080/src/about.md) | [examples/traveller](examples/traveller/README.md) | 2026-12-23 |
 | 3 | [cgNEAT code (Steam forum of Galactic Arms Race, November 2016)](https://steamcommunity.com/app/249610/discussions/0/217691032447637171/) | [examples/galactic-arms-race](examples/galactic-arms-race/README.md) | 2026-12-27 |
 | 3 | [Chalk, Here's what XCOM 2: War of the Chosen's devs had to say in a pre-launch AMA (PC Gamer, 2017)](https://www.pcgamer.com/heres-what-xcom-2-war-of-the-chosens-devs-had-to-say-in-a-pre-launch-ama/) | [examples/xcom-2](examples/xcom-2/README.md) | 2026-12-23 |
+| 3 | [Chalk, Stalker 2 devs reassure players (PC Gamer, November 2024)](https://www.pcgamer.com/games/fps/stalker-2-devs-reassure-players-yes-a-life-2-0-is-in-the-game-no-its-not-working-right-and-yes-fixes-are-on-the-way/) | [examples/stalker](examples/stalker/README.md) | 2026-12-28 |
 | 3 | [Chalk, Terry Cavanagh's next game is a roll-the-bones roguelike (PC Gamer, 2018)](https://www.pcgamer.com/terry-cavanaghs-next-game-is-a-roll-the-bones-roguelike-called-dicey-dungeons/) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md) | 2026-12-24 |
 | 3 | [Chan, Taylor and Gick, Coarticulation in Speech Production (Canadian Acoustics, 2019, abstract)](https://jcaa.caa-aca.ca/index.php/jcaa/article/view/3243) | [examples/cyberpunk-2077](examples/cyberpunk-2077/README.md) | 2026-12-27 |
 | 3 | [CHI 2008 programme, session Picture Perfect](https://chi2008.acm.org/program/91.html) | [examples/picbreeder](examples/picbreeder/README.md) | 2026-12-23 |
@@ -13568,6 +13592,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Steam, Portal 2](https://store.steampowered.com/app/620/) | [examples/portal-2](examples/portal-2/README.md) | 2026-12-23 |
 | 3 | [Steam, Portal 2 Soundtrack](https://store.steampowered.com/app/323180/) | [examples/portal-2](examples/portal-2/README.md) | 2026-12-23 |
 | 3 | [Steam, Project Zomboid](https://store.steampowered.com/app/108600/Project_Zomboid/) | [examples/project-zomboid](examples/project-zomboid/README.md) | 2026-12-23 |
+| 3 | [Steam, S.T.A.L.K.E.R. 2: Heart of Chornobyl](https://store.steampowered.com/app/1643320/) | [examples/stalker](examples/stalker/README.md) | 2026-12-28 |
+| 3 | [Steam, S.T.A.L.K.E.R.: Call of Pripyat](https://store.steampowered.com/app/41700/) | [examples/stalker](examples/stalker/README.md) | 2026-12-28 |
+| 3 | [Steam, S.T.A.L.K.E.R.: Clear Sky](https://store.steampowered.com/app/20510/) | [examples/stalker](examples/stalker/README.md) | 2026-12-28 |
 | 3 | [Steam, Serious Sam 4 (store page)](https://store.steampowered.com/app/257420/Serious_Sam_4/) | [examples/ghost-of-tsushima](examples/ghost-of-tsushima/README.md), [examples/outerra](examples/outerra/README.md) | 2026-12-27 |
 | 3 | [Steam, Shattered Planet](https://store.steampowered.com/app/305640/Shattered_Planet/) | [examples/moon-hunters](examples/moon-hunters/README.md) | 2026-12-23 |
 | 3 | [Steam, Sid Meier's Covert Action (Classic)](https://store.steampowered.com/app/327390/Covert_Action/) | [examples/covert-action](examples/covert-action/README.md) | 2026-12-24 |
@@ -13780,6 +13807,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [van den Berg, Planter, commit 7de8ed4 (0.3.8, 16 October 2025)](https://github.com/noio/games.noio.planter/commit/7de8ed4227a7189c10056971f86b9caacdcb7056) | [examples/cloud-gardens](examples/cloud-gardens/README.md) | 2026-12-23 |
 | 3 | [van den Berg, Planter, commit a041df0: ignore trigger colliders (15 October 2025)](https://github.com/noio/games.noio.planter/commit/a041df061fc73af398a54bd241064c4629192fdc) | [examples/cloud-gardens](examples/cloud-gardens/README.md) | 2026-12-23 |
 | 3 | [Van der Berg, Generating maps in OpenRA (2016)](https://www.thomasvanderberg.nl/blog/generating-maps-in-openra/) | [examples/openra](examples/openra/README.md) | 2026-12-22 |
+| 3 | [van der Velde, Stalker 2 sleuth (GamesRadar, November 2024)](https://www.gamesradar.com/games/fps/stalker-2-sleuth-discovers-why-the-ai-feels-particularly-harsh-its-because-it-is-but-the-devs-say-theyre-already-working-to-fix-the-broken-monster-spawns/) | [examples/stalker](examples/stalker/README.md) | 2026-12-28 |
 | 3 | [Vanderkam, What up with Boggle? (2014)](https://www.danvk.org/wp/2014-01-25/what-up-with-boggle/index.html) | [examples/boggle](examples/boggle/README.md) | 2026-12-26 |
 | 3 | [Vanilla Wafers and Sublustris, Star Based Planet Order (Steam forum, February 2019)](https://steamcommunity.com/app/392110/discussions/0/1778261844038264663/) | [examples/endless-space-2](examples/endless-space-2/README.md) | 2026-12-26 |
 | 3 | [vedinad, MEGABONK - OUT NOW!! (Steam, September 2025)](https://steamcommunity.com/games/3405340/announcements/detail/534361794856092929) | [examples/megabonk](examples/megabonk/README.md) | 2026-12-21 |
@@ -13824,6 +13852,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Wesnoth, help.cfg (1.21.0-dev)](https://github.com/wesnoth/wesnoth/blob/de1a76fbda1d9df8b3aed05abb1c7a55eedc7df1/data/core/help.cfg) | [examples/battle-for-wesnoth](examples/battle-for-wesnoth/README.md) | 2026-12-22 |
 | 3 | [Wesnoth, project website](https://www.wesnoth.org/) | [examples/battle-for-wesnoth](examples/battle-for-wesnoth/README.md) | 2026-12-22 |
 | 3 | [Wesnoth, README (1.21.0-dev)](https://github.com/wesnoth/wesnoth/blob/de1a76fbda1d9df8b3aed05abb1c7a55eedc7df1/README.md) | [examples/battle-for-wesnoth](examples/battle-for-wesnoth/README.md) | 2026-12-22 |
+| 3 | [White, I've played Stalker 2's 2.0 update (FRVR, August 2026)](https://frvr.com/blog/ive-played-stalker-2-heart-of-chornobyls-massive-2-0-update-and-its-a-transformative-experience-for-gscs-brilliant-open-world-shooter/) | [examples/stalker](examples/stalker/README.md) | 2026-12-28 |
 | 3 | [Why Is The World Pre-Generated? (Steam forum, November 2023)](https://steamcommunity.com/app/892970/discussions/0/3948029052450969775/) | [examples/valheim](examples/valheim/README.md) | 2026-12-23 |
 | 3 | [Wikipedia, C.P.U. Bach](https://en.wikipedia.org/wiki/C.P.U._Bach) | [examples/cpu-bach](examples/cpu-bach/README.md) | 2026-12-22 |
 | 3 | [Wikipedia, Jeff Briggs](https://en.wikipedia.org/wiki/Jeff_Briggs) | [examples/cpu-bach](examples/cpu-bach/README.md) | 2026-12-22 |
@@ -13902,4 +13931,5 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 2 | [The Powder Toy, URAN.cpp (source code, version 100.1)](https://github.com/The-Powder-Toy/The-Powder-Toy/blob/d768aeb89acad986bd252d7e904bf44bb374545f/src/simulation/elements/URAN.cpp) | [examples/the-powder-toy](examples/the-powder-toy/README.md) | 2026-12-26 |
 | 2 | [The Powder Toy, version.h (source code, July 2010)](https://github.com/The-Powder-Toy/The-Powder-Toy/blob/2b8775bc56a1016198010e50a0329db82144c1cc/version.h) | [examples/the-powder-toy](examples/the-powder-toy/README.md) | 2026-12-26 |
 | 2 | [The Powder Toy, WIRE.cpp (source code, version 100.1)](https://github.com/The-Powder-Toy/The-Powder-Toy/blob/d768aeb89acad986bd252d7e904bf44bb374545f/src/simulation/elements/WIRE.cpp) | [examples/the-powder-toy](examples/the-powder-toy/README.md) | 2026-12-26 |
+| 2 | [What is a-Life? (Steam forum of S.T.A.L.K.E.R. 2, November 2024)](https://steamcommunity.com/app/1643320/discussions/0/4626981579416142262/) | [examples/stalker](examples/stalker/README.md) | 2026-12-28 |
 | 1 | [Micropolis (company home page)](https://www.micropolis.com/) | [examples/simcity](examples/simcity/README.md) | 2026-12-23 |
