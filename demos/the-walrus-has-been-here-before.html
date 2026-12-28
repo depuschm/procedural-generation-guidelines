@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The walrus has been here before: how much of a search comes back when a known place is changed</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { font: inherit; padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  @media (max-width: 560px) {   /* all steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; padding: 3px 4px; }
+    .embed .ccap { min-height: 4.35em; }   /* room for three lines, so that the controls stay in place */
+  }
+  @media (max-width: 380px) {   /* the same row in the frame of the site on a phone, 343 px wide */
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .cnav { padding-left: 5px; padding-right: 5px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 1px; }
+    .embed .cnav .btn { min-width: 28px; padding: 3px 2px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 2.6em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .side p + h3, .side .legend + h3 { margin-top: 14px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; position: relative; }
+  /* A slider with a Play button, or a row of buttons. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .ctl .line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ctl input[type="range"] { flex: 1 1 auto; min-width: 60px; width: auto; margin: 0; }
+  .ctl .btn { padding: 4px 11px; min-width: 5.2em; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1.4 1 260px; max-width: 390px; font-size: .84rem; color: var(--muted); min-width: 0; min-height: 34px; }
+  .ckey .ctl .line { flex: 1 1 auto; min-width: 0; }
+  .ckey .ctl output { flex: none; min-width: 3.1em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .controls .ctl output { min-width: 3.1em; }
+  .controls input[type="range"] { width: 100%; margin: 2px 0; }
+  .ckey label.check { flex: 1 1 210px; }
+  .embed .credit { white-space: nowrap; }
+  @media (max-width: 380px) { .embed .credit .aft { display: none; } }
+  .controls label, .controls .ctl { justify-content: flex-start; }
+  .controls .check { align-self: end; min-height: 34px; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ctl.few .btn { min-width: 0; } .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; }
+  .ckey .ctl.few .btn { padding: 3px 10px; } .ckey .line .btn { white-space: nowrap; } .tog .line { gap: 5px; }
+  .tog .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; } .tog .btn:disabled { opacity: 1; }
+  @media (max-width: 380px) { .ckey .ctl.few .btn { padding: 3px 8px; } }
+  /* On a phone every step has the same room: four lines for the caption and two rows for the controls. */
+  .embed.narrow .ccap { min-height: 5.8em; }
+  .embed.narrow .ckey { min-height: 80px; align-content: flex-start; }
+  .side .long { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; } .side .long { margin-bottom: 8px; } .side .long:focus-visible { outline: 3px solid var(--accent); }
+  .note p { margin: 0 0 8px; } .note p:last-child { margin-bottom: 0; }
+  .ckey label:has(select) { flex: 0 1 auto; max-width: 100%; } .ckey select { flex: 0 1 auto; }
+  .ckey label output.word { min-width: 4.4em; } .ckey label output { min-width: 3.4em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } .legend .long-item { grid-column: 1 / -1; }
+  .side .legend + p { margin-top: 8px; }
+  .side pre { margin: 0 0 8px; font: 11px/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: auto; }
+  .btn[hidden] { display: none; }
+  .ckey .ctl:has(select) { flex: 0 1 auto; } .ctl select { min-width: 0; }
+  .ctl.few .btn { min-width: 0; white-space: nowrap; }
+  .controls .ctl.few .line { flex-wrap: wrap; gap: 6px; }
+  .ckey .ctl.few .line { gap: 5px; }
+  .side .long { max-height: 170px; }
+  /* On a wide full page a long legend scrolls beside the picture instead of pushing the steps down. */
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 470px; overflow: auto; } }
+  .side:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  /* ---- This demo ---- */
+  .ctl .btn { min-width: 0; flex: none; white-space: nowrap; }
+  .ckey .ctl.few .btn { padding: 3px 9px; } .ckey .btn:disabled, .ctl .btn:disabled { opacity: .45; }
+  @media (max-width: 420px) { .ckey .ctl .line { gap: 4px; } .ckey .ctl { max-width: 100%; } }
+  .controls .ctl output { white-space: nowrap; flex: none; } .controls .ctl input[type="range"] { min-width: 40px; }
+  canvas#view { -webkit-tap-highlight-color: transparent; touch-action: pan-y pinch-zoom; } canvas#view:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+  @media (max-width: 380px) { .ckey .ctl.few .line { gap: 4px; } }
+  .ctl .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .ckey .ctl { flex: 1 1 250px; } .ckey .ctl.few { flex: 0 1 auto; }
+  .ckey label output, .ckey .ctl output { min-width: 3em; } .ckey #memOut, .ckey #restOut { min-width: 4.1em; } .ckey #tieOut { min-width: 4.6em; }
+  .ckey .ctl .btn { min-height: 30px; padding: 3px 9px; font-size: .82rem; } #run { min-width: 10.4em; } #again { min-width: 6.6em; } #isNew, #isOld { touch-action: manipulation; }
+  .btn.go { border-color: var(--accent); font-weight: 600; box-shadow: 0 0 0 1px var(--accent); }
+  .ckey .ctl.few.tog > .ls, .ckey .ctl.few > .ls { display: inline; white-space: nowrap; }
+  .embed.narrow .ccap { min-height: 5.8em; }   /* room for four lines on every phone */
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+  .ckey select { max-width: 100%; }
+  @media (max-width: 420px) { .embed .ckey { column-gap: 14px; row-gap: 4px; } }
+  @media (max-width: 380px) { .ckey .ctl .btn, .ckey .ctl.few .btn { padding: 3px 5px; } .ckey .ctl.few .line { gap: 3px; } #again { min-width: 0; } .ckey .ctl.few { gap: 6px; } }
+  .embed.narrow canvas#view { max-height: none; }
+  #go { min-width: 8.6em; }
+  @media (max-width: 380px) { #go { min-width: 0; } }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>The walrus has been here before</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>Somebody has searched a foggy bay for eight lost things and knows where they lay. Next summer something is different: the pier, the place of every thing by a little, or of one thing by a lot, whole parts of the bay, or a lot picks one of eight huts for each thing. How much of the search comes back? Games ask this when somebody plays a second time in a world that was made by hand. SteveRock, who worked on the terrain of Subnautica, was “not really convinced” in 2014 that re-arranging large areas is worth it, and found a random start “much simpler”. The question comes from <a href="../examples/subnautica/#what-does-a-lot-give-back">our page on Subnautica</a>. The rules are <a href="../general/taxonomy/#TAX-27">TAX-27</a>, on a new version for people who know the old one, <a href="../specific/dungeons/#DUNG-22">DUNG-22</a>, on marked places that a lot fills, and <a href="../specific/items/#ITEM-23">ITEM-23</a>, on places that can be read from afar. <strong>This is a model. The walrus and every number are this page’s own, and nothing was tested with people.</strong></p>
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="440" role="img" tabindex="0" aria-label="A foggy bay from above, and a walrus who looks for lost things"></canvas>
+      <div class="meta">
+        <span id="budgetLine"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" role="region" tabindex="0" aria-label="Legend and internal state"></div>
+  </div>
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this state</button>
+  </div>
+  <div class="controls">
+    <label><span class="lx">Name of the bay. It decides everything that comes by lot (any text)</span><span class="ls">Name</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Name of the bay, the seed of everything random"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <div class="ctl few tog"><span class="lx">Who searches? (you: tap the map, or keys W, A, S, D, and Q, E, Z, C)</span><div class="line"><button class="btn" data-me="1" type="button">You</button><button class="btn" data-me="0" type="button">The walrus</button></div></div>
+    <div class="ctl few"><span class="lx">The way of the walrus, or yours (or Space)</span><div class="line"><button class="btn" id="go" type="button">Watch him swim</button></div></div>
+    <div class="ctl few tog"><span class="lx">Where does he start? (or keys A, D)</span><div class="line"><button class="btn" data-pier="0" type="button">Same pier</button><button class="btn" data-pier="1" type="button">Another pier</button></div></div>
+    <label><span class="lx">Each thing moves by up to (or pull the chart, or keys A, D)</span><span class="ls">Moved by</span> <output id="rOut"></output><input type="range" id="r" aria-label="How far each thing moves at most, in cells"></label>
+    <label><span class="lx">How many things lie somewhere else (or tap a bar, or keys A, D)</span><span class="ls">Elsewhere</span> <output id="mOut"></output><input type="range" id="m" aria-label="How many things lie anywhere in the bay"></label>
+    <div class="ctl few tog"><span class="lx">What tells the parts apart? (or keys A, D)</span><div class="line"><button class="btn" data-buoy="0" type="button">Any corner</button><button class="btn" data-buoy="1" type="button">Only a buoy</button></div></div>
+    <div class="ctl few tog"><span class="lx">How many parts has the bay?</span><span class="ls">Parts</span><div class="line"><button class="btn" data-n="2" type="button">4</button><button class="btn" data-n="4" type="button">16</button><button class="btn" data-n="8" type="button">64</button></div></div>
+    <div class="ctl few tog"><span class="lx">Does he know that things have moved? (or keys W, S)</span><div class="line"><button class="btn" data-told="0" type="button">Not told</button><button class="btn" data-told="1" type="button">Told</button></div></div>
+    <label><span class="lx">How far he looks round an old place if nobody told him</span><span class="ls">Looks round</span> <output id="roundOut"></output><input type="range" id="round" aria-label="How far he looks round an old place, in cells"></label>
+    <div class="ctl few tog"><span class="lx">What does he know of the huts? (or tap a row, or keys W, S)</span><div class="line"><button class="btn" data-know="0" type="button">His finds</button><button class="btn" data-know="1" type="button">All seen</button><button class="btn" data-know="2" type="button">A list</button></div></div>
+    <label><span class="lx">Huts for each thing</span><span class="ls">Each has</span> <output id="hOut"></output><input type="range" id="h" aria-label="How many huts each thing has"></label>
+    <label><span class="lx">He remembers a find for</span><span class="ls">Remembers</span> <output id="memOut"></output><input type="range" id="mem" aria-label="For how many summers he remembers a find"></label>
+    <label><span class="lx">The summer on show (or pull the chart, or keys A, D)</span><span class="ls">Summer</span> <output id="yearOut"></output><input type="range" id="year" aria-label="Which summer is on show"></label>
+    <label><span class="lx">How far he sees in the fog</span><span class="ls">Sight</span> <output id="sightOut"></output><input type="range" id="sight" aria-label="How far he sees, in cells"></label>
+    <label><span class="lx">How many things are lost</span><span class="ls">Things</span> <output id="kOut"></output><input type="range" id="k" aria-label="How many things are lost"></label>
+    <label><span class="lx">Way to look at (or tap a row, or keys W, S)</span><span class="ls">Way</span><select id="way" aria-label="Way to look at"></select></label>
+    <div class="ctl few tog"><span class="lx">Counted on which bay? (or keys A, D)</span><span class="ls">Bay of</span><div class="line"><button class="btn" data-sea="0" type="button">32 cells</button><button class="btn" data-sea="1" type="button">64 cells</button></div></div>
+    <div class="ctl few tog"><span class="lx">How does the walrus search?</span><span class="ls">He goes</span><div class="line"><button class="btn" data-who="0" type="button">Nearest first</button><button class="btn" data-who="1" type="button">Row by row</button><button class="btn" data-who="2" type="button">Round trip</button></div></div>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (all numbers of this step)</span><span class="ls">Show the inside</span></label>
+  </div>
+  <div class="note" data-full-only>
+    <p><strong>The bay.</strong> It has 32 by 32 cells. He starts in a cell drawn from the 8 by 8 in its middle; another pier is drawn there, too, at least 4 cells from the first. Where there are no huts, the things of the first summer lie in different parts out of 16, each in a cell drawn from its part. A thing that moved is equally likely in every cell of the square round its old place, cut off at the shore. A thing that lies somewhere else, and each hut, can be in any cell of the bay; no two huts share one. Only step 2 uses the other pier.</p>
+    <p><strong>The walrus.</strong> He swims diagonally first and then straight, sees his 5 by 5 cells also from the pier, and picks a thing up when he’s in its cell. Before each step he asks three questions. Is a missing thing in sight? Then he swims there, the nearest first. Is there an unseen cell on his list? Then to the nearest of these. Else to the nearest unseen cell of the bay. His list holds every cell where a missing thing can lie, as far as he knows, for all things together. With every find, the cells in which only this thing could lie drop out. Among equals a lot decides. He keeps his goal until he has seen it, a thing comes into sight, or he recognises a part.</p>
+    <p><strong>The other two.</strong> Row by row, he combs the bay in lanes five cells wide, to and fro, from the corner nearest to him. Squares of moved things he combs one after the other, the nearest first, and single spots he takes as they’re nearest. On a round trip, he stops at each thing in sight and once in each square of a fixed grid of 5 by 5 cells that still holds unseen cells of his list, in the middle of these cells; if the list is done, the whole bay is his list. Up to nine stops he takes the shortest way through all of them, beyond that a good one. He plans anew when a thing comes into sight, when he recognises a part, and when all stops are done. So a thing in sight is one stop among others for him.</p>
+    <p><strong>Two borders.</strong> He’s told how far things have moved at most, so his list holds the squares. As long as a thing stays within sight of its old place, nearly nothing comes back: 2 of 100 for the walrus who swims to the nearest spot, and 4 for the other two. The second border, where half of the search is back, lies at 8.6 cells for him, at 7.0 row by row and at 6.7 on a round trip. It follows the gap between two things, not the fog. With four things in place of eight it moves from 8.5 to 10.4 cells, with sixteen to 6.2, and in a bay twice as wide to 15.8. Four times the sight, 4 cells in place of 1, moves it only from 8.0 to 10.7. (These are the first walrus’s numbers.) In 62 mixtures (32 or 64 cells; 4, 8 or 16 things; a sight of 1 to 4 cells; three kinds of walrus) it lay between 0.5 and 0.8 gaps, and higher only if he sees further than a quarter of the gap.</p>
+    <p><strong>One far, or all a little?</strong> He knows how many things have moved, but not which, so his list holds the eight old places. One thing that lies somewhere else leaves 33, 43 or 38 of 100, by the kind of walrus. All eight moved by up to 4 cells leave 15, 22 or 23. In the bay of 64 cells it’s 41 against 4. The search ends with the last thing, and for one missing thing he must already look through what he hasn’t passed. Forgetting works in the same way: if nothing has moved, but one of the eight places is gone from his list, 40 of 100 are before him, with two it’s 63.</p>
+    <p><strong>Parts that change places.</strong> Each thing keeps its spot within its part. For each missing thing the list holds this spot in every part that he hasn’t recognised yet, and only the right one as soon as he has seen the part. What counts is how many looks that takes. Four parts meet at a corner, so four good looks can settle sixteen parts, but sixteen buoys take sixteen. That’s 8 against 30 of 100, and with 64 small parts 28 against 56.</p>
+    <p><strong>Telling.</strong> Whoever isn’t told swims to the old places, the nearest first, and into the very cell. If nothing is in sight there, he looks at the unseen cells round it, up to 4 cells away, those nearest to the old place first and among them those nearest to him, and then goes on to the next one. A thing in sight always comes first. A walrus who trusts his memory in this way is slower than somebody new from 7 cells on, in all three ways to search. That border hardly moves with our guess of how far he looks round: 7 cells if he looks 1 to 4 cells far, 9 if he looks 8. But if he doesn’t look round at all, things that moved by up to 3 cells already leave 59. Below his sight, telling is of no use, and up to 4 cells it even costs the row-by-row walrus time (22 told, 16 not), because he begins to comb whole squares.</p>
+    <p><strong>Huts and memory.</strong> His list holds each hut in which he has found a thing that is still missing, and after that he searches the whole bay. With eight huts for each thing, less than half of the search is left from summer 15 on, with four from summer 7, with two from summer 4. The other two kinds of walrus need at most one summer more. Whoever remembers only M summers has the finds of the last M summers on his list and none before. He knows in every later summer what the others know in summer M + 1, so he stays there for ever. That’s exact and needs no count: with three summers of memory eight huts never wear out (93 of 100), and two still leave 33.</p>
+    <p><strong>Empty huts.</strong> All that holds only if an empty hut leaves no trace. If he knows a hut when he sees one, his list holds all huts that he has ever seen, whoever they were built for: the nearest comes first, his own finds have no precedence, and a hut stays on the list even if its thing is already found. He never learns for which thing a hut is, not even by a find. In the first summer he sees nine of ten huts, and the second leaves 60 of 100 in place of all. In the bay of 64 cells it’s 45 in place of 97, in the fifth summer 29 in place of 88, and in the tenth 25 in place of 65.</p>
+    <p><strong>If he knew whose hut it is.</strong> If each hut that he has seen also shows for which thing it was built, 47, 31 and 28 of 100 are left in summers 2, 5 and 10, in place of 60, 46 and 41. In the bay of 64 cells it’s 37, 21 and 17. If only a find tells him, 58, 40 and 34 are left, and 44, 26 and 19 with 64 cells. Dummies help, but it takes many: with 64 more huts that are never used, but look like the others, it’s 75 in the second summer in place of 60, with 256 more, a quarter of the bay, 92.</p>
+    <p><strong>Three ways to search.</strong> We expected one of these findings to turn round with another walrus. None did: all three put the ten ways in the same order, in both bays, apart from ties. Only eight huts without a trace and all eight anywhere change places. Whoever goes row by row loses so much time at last summer’s huts that 118 of 100 are left, more than if he remembered nothing.</p>
+    <p><strong>One number beforehand.</strong> Take the way of somebody who knows every place and swims to the nearest; what this one passes is seen for nothing. Then put glances, as wide as the sight, over all that is left to look at, each where it shows most. Weigh each by the chance that something is still missing when its turn comes: a half for one thing that can lie there, two thirds for two, eight ninths for eight, and less if a part of its places was already seen. (With the share p of its places seen for nothing for each such thing, it’s one minus the mean of the product of p + (1 – p)u over all u from 0 to 1.) The sum, as a share of the same sum for somebody new, is the flag. For parts, count only the glances until each is known again; p is then the share of parts that the one who knows passes. If a thing may still lie in last summer’s hut, count that chance as seen, too. For huts that show, add the glances for the whole bay, with the share of the bay that he saw in the first summer as p, and lessen them by the share that is counted already. On 28 ways the flag typically misses the nearest-first walrus by 3 of 100, and never by more than 9. With other sights, other numbers of things or parts, and in the bay of 64 cells it’s 4 to 5, and at worst 19. Row by row needs about 9 more than it says, the round trip about 6. But it puts the ways into the right order for all three. The plain share of cells on his list says little: with squares of 9 by 9 cells 46 of 100 cells are on it and 15 are left, with a friend’s list it’s 6 and 27.</p>
+    <p><strong>What could a program know?</strong> Always: the old places, the huts, this summer’s lot, how far one sees in the fog, how many things there are, and therefore the flag. With a note outside the saved game: which places this player has found or passed before. Never: whether somebody remembers them, looks round, or has a friend’s list. Whether things have moved it can simply say.</p>
+    <p><strong>What isn’t in it.</strong> The bay is flat, and nothing hides behind a rock. The walrus never tires, never gets lost and always finds the shortest way between two spots. Steps aren’t joy: a long search can also be the reason why somebody stops.</p>
+  </div>
+  <h2 data-full-only>Eight more bays</h2>
+  <p class="lede" data-full-only>The first summer of each, with the walrus who swims to the nearest spot. What stays grey he never saw. The names were taken as they came. Click one to see it in step 1.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+  <p class="credit" data-embed-only>
+    After <a href="https://forums.unknownworlds.com/discussion/134904/prefab-areas-the-move-away-from-procedural-generation" target="_blank" rel="noopener">SteveRock, 2014</a>
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="the-walrus-has-been-here-before.html">Open full demo</a>
+  </p>
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Where the ideas come from:
+      <a href="https://forums.unknownworlds.com/discussion/134904/prefab-areas-the-move-away-from-procedural-generation">SteveRock, June 2014</a>, a developer of Subnautica, answered a player who proposed large prepared areas: “is it really worth it just to re-arrange large areas? Not really convinced of that. It’s much simpler for us to, for example, just randomize the player’s start position each time.”
+      <a href="https://www.youtube.com/watch?v=7R-x9NSBS2Y">Charlie Cleveland, GDC 2019</a>, its director, told that a random start is what the game got, that many players therefore took the world for generated, and that they could replay it “maybe a couple times”.
+      <a href="https://www.youtube.com/watch?v=AalP65lrtpo">Sam Duck, Unreal Fest 2026</a>, told that the minerals of Subnautica 2 were to lie elsewhere in every game, and why that was dropped: if “the titanium is like 3 ft to the left”, nobody notices or cares.
+      None of them gives a number for what comes back.
+    </p>
+    <p>
+      The measure, somebody new against somebody who knows, the walrus who swims to the nearest spot, and most of the ways come from <a href="../examples/subnautica/#how-our-numbers-were-made">our own page</a>. What is this page’s own: <strong>the walrus, the puffin and the bay, one thing that lies somewhere else, the two borders, huts that show when they’re empty, a memory that ends, the row-by-row and the round-trip walrus, the glances counted beforehand, the ten ways side by side and every number.</strong> No name, picture, place or creature of a published game is used, and the demo has no connection with the authors.
+    </p>
+    <p>
+      <strong>Counted twice.</strong> This page’s program lays things out by lot, lets each walrus swim cell by cell and finds the nearest spot ring by ring. For eight things and a sight of two cells it did so beforehand: on 20,000 bays for each way of step 10 (10,000 for the round trip, 3,000 to 4,000 with 64 cells), on 4,000 for each distance, and on 4,000 to 8,000 through twenty summers with huts (2,000 if empty ones show). For other settings it counts 100 to 300 bays in your browser, which can be off by about five. A second program, in C++ and with lots of its own, keeps all unseen cells in one list, goes through the whole of it for each new target, and joins its round trips from other first tries. On 4,000 bays for each of 28 ways, and 800 to 1,500 for huts that show, the two agree to 3 of 100, on average to 1. The flags agree to 0.3. For one thing on bays of 5 by 5 and 6 by 6 cells a third program went through every lot of somebody new: 3.589 and 5.317 steps, against 3.583 and 5.311 in 400,000 swims here. What’s said of sixteen things, of forgetting, of dummies, of how far he looks round and of the 62 mixtures comes from the second program alone, on 60 to 1,500 bays each. Knowing whose hut it is was counted by this page’s program on 3,000 bays of 32 cells and 1,500 of 64, and by the second one on 1,500 of 32: they agree to 2 of 100.
+    </p>
+    <p>
+      Everything is deterministic: the name, all settings and your own way are stored in the page’s address, so a copied link reproduces this exact picture. The default name was picked because its steps lie near the averages. The walrus swims only after a click and stops by himself. If your system asks for less motion, each click takes him a sixth of the way instead. There’s no sound.
+      See also the sibling demos <a href="the-key-is-in-there.html">The key is in there, somewhere</a>, on things that are hidden too well, <a href="a-coast-you-can-read.html">A coast you can read</a>, on signs that make a search short, <a href="when-may-the-blue-hut-come-back.html">When may the blue hut come back?</a>, on places that return too soon, and <a href="die-or-bag.html">A die or a bag</a>, on lots that never repeat before all were drawn.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// Small helpers. Everything that comes by lot comes from the name of the bay
+// ---------------------------------------------------------------------------
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v)), range = n => Array.from({ length: n }, (_, i) => i), sum = l => l.reduce((a, b) => a + b, 0);
+const stir = h => { h ^= h >>> 16; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); return (h ^ h >>> 16) >>> 0; };
+function hash(text) { let h = 2166136261; for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); } return stir(h); }
+const lots = a => () => { a = a + 0x6d2b79f5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+function shuffled(n, r) { const l = range(n); for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; }
+const kept_ = new Map();
+function once(key, make) { if (kept_.has(key)) return kept_.get(key); const v = make(); kept_.set(key, v); if (kept_.size > 400) kept_.delete(kept_.keys().next().value); return v; }
+// ---------------------------------------------------------------------------
+// The bay. A cell is a number: its row times the side plus its column. A step goes to one of the eight neighbours,
+// so a distance is the larger one of the two differences
+// ---------------------------------------------------------------------------
+let SIDE = 32, HOME = 4;      // the bay has 32 x 32 cells. The eight things of the first summer lie in eight of its 4 x 4 parts
+const MOST = 12, HUTS = 16, YEARS = 20, NEAREST = 0, ROWS = 1, ROUND = 2;
+const col = c => c % SIDE, row = c => Math.floor(c / SIDE), cellAt = (x, y) => y * SIDE + x, away = (a, b) => Math.max(Math.abs(a % SIDE - b % SIDE), Math.abs((a / SIDE | 0) - (b / SIDE | 0)));
+const boxAround = (c, r) => [Math.max(0, col(c) - r), Math.max(0, row(c) - r), Math.min(SIDE - 1, col(c) + r), Math.min(SIDE - 1, row(c) + r)];
+function cellsIn([x0, y0, x1, y1]) { const l = []; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) l.push(cellAt(x, y)); return l; }
+const partOf = (c, n) => Math.floor(row(c) * n / SIDE) * n + Math.floor(col(c) * n / SIDE), partBox = (p, n) => { const w = SIDE / n, x = (p % n) * w, y = Math.floor(p / n) * w; return [x, y, x + w - 1, y + w - 1]; }, buoyOf = (p, n) => { const [x, y] = partBox(p, n), h = SIDE / n >> 1; return cellAt(x + h, y + h); };
+function theBay(name) {      // everything that comes by lot, once and for all: whoever changes a setting changes nothing else
+  const r = lots(hash(name + "|bay")), pick = n => Math.floor(r() * n), q = SIDE / HOME, mid = (SIDE - SIDE / 4) / 2, pier = () => cellAt(mid + pick(SIDE / 4), mid + pick(SIDE / 4)), a = pier(); let b = pier(); while (away(a, b) < SIDE / 8) b = pier();
+  const parts = shuffled(HOME * HOME, r), things = range(MOST).map(i => { const [x, y] = partBox(parts[i], HOME); return cellAt(x + pick(q), y + pick(q)); });
+  const u = range(MOST).map(() => [r(), r()]), far = shuffled(MOST, r), used = new Set(), anywhere = range(MOST).map(() => { let c = pick(SIDE * SIDE); while (used.has(c)) c = pick(SIDE * SIDE); used.add(c); return c; }), swap = Object.fromEntries([2, 4, 8].map(n => [n, shuffled(n * n, r)]));
+  return { name, piers: [a, b], things, u, far, anywhere, swap };
+}
+function theHuts(name) {      // K x H different cells, and which one is drawn in which year. Fewer huts are always the first ones of more
+  const r = lots(hash(name + "|huts")), all = range(SIDE * SIDE), n = MOST * HUTS; for (let i = 0; i < n; i++) { const j = i + Math.floor(r() * (all.length - i)); [all[i], all[j]] = [all[j], all[i]]; }
+  return { cell: (i, h) => all[h * MOST + i], draw: range(YEARS + 1).map(() => range(MOST).map(() => r())) };
+}
+// ---------------------------------------------------------------------------
+// What somebody brings along into the fog. kind "new": nothing. "list": for each thing the cells where it can lie (boxes, if they’re
+// whole patches). "parts": whole parts have changed places. "trusts": nobody said that anything has moved
+// ---------------------------------------------------------------------------
+const NEW = { kind: "new" }, knowing = things => ({ kind: "list", lists: things.map(c => [c]) });
+const shortWay = (from, stops) => {      // the shortest round through up to nine stops: the best way to each set of stops is worked out once
+  const n = stops.length, full = (1 << n) - 1, d = new Int32Array((full + 1) * n).fill(1e9), by = new Int8Array((full + 1) * n); for (let i = 0; i < n; i++) d[(1 << i) * n + i] = away(from, stops[i]);
+  for (let m = 1; m <= full; m++) for (let i = 0; i < n; i++) { const e = d[m * n + i]; if (e >= 1e9) continue; for (let j = 0; j < n; j++) if (!(m >> j & 1)) { const k = (m | 1 << j) * n + j, f = e + away(stops[i], stops[j]); if (f < d[k]) { d[k] = f; by[k] = i; } } }
+  let e = 0, m = full; for (let i = 1; i < n; i++) if (d[full * n + i] < d[full * n + e]) e = i; const out = []; while (m) { out.push(stops[e]); const g = by[m * n + e]; m &= ~(1 << e); e = g; } return out.reverse();
+};
+function goodWay(from, stops) {      // more stops: two first tries, the nearest next and each where it costs least. Then stretches are turned round and moved as long as that makes the way shorter, and the better one is kept
+  const n = stops.length, M = n + 2, all = stops.concat(from), D = new Uint8Array(M * M); for (let i = 0; i <= n; i++) for (let j = 0; j < i; j++) D[i * M + j] = D[j * M + i] = away(all[i], all[j]);      // stop n is where he is, and stop n + 1 is the end, which is near to everything
+  const better = l => {
+    const t = [n, ...l, n + 1]; for (let go = true, guard = 0; go && guard < 40; guard++) {
+      go = false; for (let i = 1; i < n; i++) for (let j = i + 1; j <= n; j++) { const p = t[i - 1] * M, a = t[i], b = t[j], q = t[j + 1]; if (D[p + b] + D[a * M + q] < D[p + a] + D[b * M + q]) { for (let u = i, v = j; u < v; u++, v--) { const w = t[u]; t[u] = t[v]; t[v] = w; } go = true; } }
+      for (let len = 1; len < 4; len++) for (let i = 1; i + len <= n + 1; i++) {
+        const a = t[i] * M, b = t[i + len - 1] * M, p = t[i - 1], q = t[i + len], win = D[a + p] + D[b + q] - D[p * M + q]; if (win <= 0) continue; let best = win, at = -1, turn = false;
+        for (let j = 0; j <= n; j++) { if (j >= i - 1 && j < i + len) continue; const u = t[j], v = t[j + 1], o = D[u * M + v], d = D[a + u] + D[b + v] - o, e = D[b + u] + D[a + v] - o; if (d < best) { best = d; at = j; turn = false; } if (e < best) { best = e; at = j; turn = true; } }
+        if (at >= 0) { const cut = t.splice(i, len); if (turn) cut.reverse(); t.splice(at < i ? at + 1 : at + 1 - len, 0, ...cut); go = true; }
+      }
+    } let s = 0; for (let i = 0; i < n; i++) s += D[t[i] * M + t[i + 1]]; return [s, t.slice(1, -1)];
+  };
+  const near = [], rest = range(n); for (let at = n; rest.length;) { let b = 0; for (let i = 1; i < rest.length; i++) if (D[at * M + rest[i]] < D[at * M + rest[b]]) b = i; at = rest.splice(b, 1)[0]; near.push(at); }
+  const cheap = [n, n + 1]; for (let c = 0; c < n; c++) { let best = 1e9, at = 0; for (let j = 0; j + 1 < cheap.length; j++) { const d = D[cheap[j] * M + c] + D[c * M + cheap[j + 1]] - D[cheap[j] * M + cheap[j + 1]]; if (d < best) { best = d; at = j + 1; } } cheap.splice(at, 0, c); }
+  const a = better(near), b = better(cheap.slice(1, -1)); return (a[0] <= b[0] ? a : b)[1].map(i => stops[i]);
+}
+const seen_ = new Uint8Array(4096), mark_ = new Uint8Array(4096);
+// One hunt. who: how the hero searches. o.sight, o.round (how far somebody circles who wasn’t told), o.trail: a list that takes up the way
+function hunt(things, pier, mind, who, r, o) {
+  const K = things.length, S = o.sight, W = 2 * S + 1, all = SIDE * SIDE, seen = seen_.fill(0, 0, all), need = new Uint8Array(K).fill(1), known = new Uint8Array(K), found = [], parts = mind.kind === "parts" ? new Uint8Array(mind.n * mind.n) : null, been = new Uint8Array(K);
+  let at = pier, steps = 0, left = K, seenCells = 0, news = true, relist = true, target = -1, list = null, circling = -1, patch = -1, corner = 0, first = -1, tour = [], ti = 0; const listed = mark_; listed.fill(0, 0, all);
+  const look = () => { const x = at % SIDE, y = at / SIDE | 0, x0 = Math.max(0, x - S), x1 = Math.min(SIDE - 1, x + S), y1 = Math.min(SIDE - 1, y + S); for (let b = Math.max(0, y - S); b <= y1; b++) for (let a = x0; a <= x1; a++) { const c = b * SIDE + a; if (seen[c]) continue; seen[c] = 1; seenCells++; for (let i = 0; i < K; i++) if (things[i] === c && need[i]) { known[i] = 1; news = relist = true; } if (parts) { const p = partOf(c, mind.n); if (!parts[p] && (!mind.buoy || c === buoyOf(p, mind.n))) { parts[p] = 1; news = relist = true; } } } };
+  const lot = () => { let best = 1e9, n = 0, w = -1; return { see(d, v) { if (d < best) { best = d; n = 1; w = v; } else if (d === best && r() * ++n < 1) w = v; }, get what() { return w; }, get far() { return best; } }; };
+  const nearestIn = l => { const p = lot(); for (const c of l) p.see(away(at, c), c); return p.what; };
+  const nearestUnseen = () => {      // ring by ring round the hero
+    const x = at % SIDE, y = at / SIDE | 0; for (let d = 1; d < SIDE; d++) { let n = 0, w = -1; const take = (a, b) => { if (a < 0 || b < 0 || a >= SIDE || b >= SIDE) return; const c = b * SIDE + a; if (!seen[c] && r() * ++n < 1) w = c; }; for (let a = x - d; a <= x + d; a++) { take(a, y - d); take(a, y + d); } for (let b = y - d + 1; b < y + d; b++) { take(x - d, b); take(x + d, b); } if (n) return w; } return -1; };
+  const lanes = ([x0, y0, x1, y1], from) => { const n = Math.ceil((y1 - y0 + 1) / W); for (let l = 0; l < n; l++) { const a = y0 + (from & 2 ? n - 1 - l : l) * W, b = Math.min(y1, a + W - 1), back = l % 2 !== (from & 1); for (let k = x0; k <= x1; k++) { const x = back ? x0 + x1 - k : k; for (let y = a; y <= b; y++) if (!seen[y * SIDE + x]) return cellAt(x, Math.min(y1, a + S)); } } return -1; };
+  const from_ = ([x0, y0, x1, y1]) => (at % SIDE * 2 > x0 + x1 ? 1 : 0) + ((at / SIDE | 0) * 2 > y0 + y1 ? 2 : 0), BAY = [0, 0, SIDE - 1, SIDE - 1];
+  const makeList = () => {      // the cells still to be looked at, or null for “the whole bay”
+    for (const c of list || []) listed[c] = 0; list = []; const put = c => { if (!seen[c] && !listed[c]) { listed[c] = 1; list.push(c); } }; for (let i = 0; i < K; i++) { if (!need[i] || known[i]) continue; if (mind.kind === "list") for (const c of mind.lists[i]) put(c);
+      if (parts) { const o_ = mind.old[i], h = partOf(o_, mind.n), [hx, hy] = partBox(h, mind.n), dx = col(o_) - hx, dy = row(o_) - hy, spot = p => { const [x, y] = partBox(p, mind.n); return cellAt(x + dx, y + dy); }, f = mind.where.indexOf(h); if (parts[f]) put(spot(f)); else parts.forEach((k, p) => { if (!k) put(spot(p)); }); } } };
+  const stopsLeft = whole => { const l = []; for (let i = 0; i < K; i++) if (need[i] && known[i]) l.push(things[i]); if (list.length || whole) for (let y = 0; y < SIDE; y += W) for (let x = 0; x < SIDE; x += W) { let a = 99, b = -1, c = 99, d = -1; for (let j = y; j < Math.min(SIDE, y + W); j++) for (let i = x; i < Math.min(SIDE, x + W); i++) if (!seen[j * SIDE + i] && (whole || listed[j * SIDE + i])) { a = Math.min(a, i); b = Math.max(b, i); c = Math.min(c, j); d = Math.max(d, j); } if (b >= 0) l.push(cellAt(a + b >> 1, c + d >> 1)); } return l; };
+  const useful = (c, whole) => { for (let i = 0; i < K; i++) if (need[i] && known[i] && things[i] === c) return true; if (c === at) return false; const x = col(c) - col(c) % W, y = row(c) - row(c) % W; for (let j = y; j < Math.min(SIDE, y + W); j++) for (let i = x; i < Math.min(SIDE, x + W); i++) if (!seen[j * SIDE + i] && (whole || listed[j * SIDE + i])) return true; return false; };
+  const knownThing = () => { const p = lot(); for (let i = 0; i < K; i++) if (need[i] && known[i]) p.see(away(at, things[i]), things[i]); return p.what; };
+  const search = whole => {      // the next place to look at, on the list or in the whole bay
+    if (who === ROUND) { for (let g = 0; g < 3; g++) { if (news || ti >= tour.length) { const s = stopsLeft(whole); tour = s.length > 9 ? goodWay(at, s) : shortWay(at, s); ti = 0; news = false; } while (ti < tour.length && !useful(tour[ti], whole)) ti++; if (ti < tour.length) return tour[ti]; } return -1; }
+    if (target >= 0 && !seen[target] && !news) return target; news = false;
+    if (who === ROWS && whole) { if (first < 0) first = from_(BAY); return lanes(BAY, first); }
+    if (who === ROWS && mind.boxes) { if (patch < 0 || !need[patch] || known[patch] || lanes(mind.boxes[patch], corner) < 0) { const p = lot(); for (let i = 0; i < K; i++) if (need[i] && !known[i]) for (const c of mind.lists[i]) if (!seen[c]) p.see(away(at, c), i); patch = p.what; corner = from_(mind.boxes[patch]); } return lanes(mind.boxes[patch], corner); }
+    return whole ? nearestUnseen() : nearestIn(list);
+  };
+  look(); for (;;) {
+    for (let i = 0; i < K; i++) if (need[i] && things[i] === at) { need[i] = 0; left--; found.push([i, steps]); } if (o.trail) o.trail.push(at); if (!left || steps > 9999) break;
+    if (relist) { makeList(); relist = false; } if (list.length) list = list.filter(c => !seen[c] || (listed[c] = 0)); let goal = -1; const whole = !list.length;
+    if (mind.kind === "trusts") {
+      goal = knownThing(); for (let g = 0; goal < 0 && g < 3 * K + 3; g++) { if (circling >= 0 && (!need[circling] || known[circling])) { circling = -1; target = -1; } if (circling < 0) { const p = lot(); for (let i = 0; i < K; i++) if (need[i] && !known[i] && !been[i]) p.see(away(at, mind.old[i]), i); if (p.what < 0) break; if (p.far > 0) { goal = mind.old[p.what]; break; } been[p.what] = 1; circling = p.what; target = -1; }
+        if (target >= 0 && !seen[target]) { goal = target; break; } const p = lot(), a = mind.old[circling]; for (const c of cellsIn(boxAround(a, o.round))) if (!seen[c]) p.see(away(c, a) * 1e4 + away(c, at), c); if (p.what >= 0) { goal = target = p.what; break; } circling = -1; target = -1; }
+      if (goal < 0) goal = target = search(true);
+    } else if (who === ROUND) goal = search(whole && need.some((n, i) => n && !known[i])); else { goal = knownThing(); if (goal < 0) goal = target = search(whole); else target = -1; }
+    const dx = Math.sign(goal % SIDE - at % SIDE), dy = Math.sign((goal / SIDE | 0) - (at / SIDE | 0)); if (goal < 0 || !dx && !dy) throw new Error("The hero stands still"); at += dy * SIDE + dx; steps++; look();
+  }
+  return { steps, found, seenCells };
+}
+
+// ---------------------------------------------------------------------------
+// The second summer. Each way changes one thing and leaves the rest as it was. Returns where the things lie, the pier and what the hero knows
+// ---------------------------------------------------------------------------
+const nudged = (c, r, [u, v]) => { const [x0, y0, x1, y1] = boxAround(c, r); return cellAt(x0 + Math.floor(u * (x1 - x0 + 1)), y0 + Math.floor(v * (y1 - y0 + 1))); };
+function summer(way, bay, P) {
+  const old = bay.things.slice(0, P.k), pier = bay.piers[0], trusts = { kind: "trusts", old };
+  if (way === "same") return { old, things: old, pier, mind: knowing(old) }; if (way === "pier") return { old, things: old, pier: bay.piers[1], mind: knowing(old) }; if (way === "first") return { old, things: old, pier, mind: NEW };
+  if (way === "nudge") { const boxes = old.map(c => boxAround(c, P.r)); return { old, things: old.map((c, i) => nudged(c, P.r, bay.u[i])), pier, mind: P.told ? { kind: "list", lists: boxes.map(cellsIn), boxes } : trusts }; }
+  if (way === "far") { const m = bay.far.filter(i => i < P.k).slice(0, P.m); return { old, moved: m, things: old.map((c, i) => (m.includes(i) ? bay.anywhere[i] : c)), pier, mind: P.told ? knowing(old) : trusts }; }
+  if (way === "parts") { const n = P.n, where = bay.swap[n]; return { old, things: old.map(c => { const h = partOf(c, n), p = where.indexOf(h), [a, b] = partBox(h, n), [x, y] = partBox(p, n); return cellAt(col(c) - a + x, row(c) - b + y); }), pier, mind: { kind: "parts", n, buoy: P.buoy, old, where } }; }
+  return { old, things: old.map((c, i) => bay.anywhere[i]), pier, mind: NEW };      // “anew”
+}
+// The huts, year after year. know 0: he remembers where he has found each thing. 1: and he knows a hut when he sees one, also an empty one. 2: a friend’s list of all huts of each thing
+function hutYears(bay, P, upto, each) {      // each(year, things, pier, mind, what he has learned) hunts, and returns the way of the hero if P.know is 1
+  const H = theHuts(bay.name), K = P.k, last = range(K).map(() => new Int8Array(P.h)), sighted = new Map(); for (let y = 1; y <= upto; y++) {
+    const drawn = range(K).map(i => Math.floor(H.draw[y][i] * P.h)), things = drawn.map((h, i) => H.cell(i, h)), fresh = v => v > 0 && y - v <= P.mem, lists = range(K).map(i => range(P.h).filter(h => P.know === 2 || fresh(last[i][h])).map(h => H.cell(i, h))); if (P.know === 1) { const l = [...sighted].filter(([, v]) => fresh(v)).map(([c]) => c); lists.forEach((q, i) => { lists[i] = [...new Set([...q, ...l])]; }); }
+    const way = each(y, things, bay.piers[0], { kind: "list", lists }, { drawn, last: last.map(l => l.slice()), cell: H.cell }); drawn.forEach((h, i) => { last[i][h] = y; });
+    if (P.know === 1 && way) { const seen = new Set(); for (const c of way) seen.add(c); const pass = new Uint8Array(SIDE * SIDE); for (const c of seen) for (const e of cellsIn(boxAround(c, P.sight))) pass[e] = 1; for (let i = 0; i < K; i++) for (let h = 0; h < P.h; h++) if (pass[H.cell(i, h)]) sighted.set(H.cell(i, h), y); }
+  }
+}
+// ---------------------------------------------------------------------------
+// One number beforehand: how many glances must be taken again? Somebody who knows every place swims the hunt; what this one sees is free. Then stands are
+// chosen, each where most of what is left can be seen. A glance counts by the chance that something is still missing when its turn comes
+// ---------------------------------------------------------------------------
+const stillNeeded = p => { let s = 0; for (let z = 0; z < 24; z++) { const u = (z + 0.5) / 24; let f = 1; for (const q of p) f *= q + (1 - q) * u; s += f; } return 1 - s / 24; };      // p: for each thing the share of its places that have been seen for nothing
+function stands(free, S, want, chance) {      // want: the cells to look at; chance(cells seen from there): the weight of a glance
+  const n = SIDE * SIDE, todo = new Uint8Array(n), count = new Int16Array(n), out = []; let left = 0; for (const c of want) if (!free[c] && !todo[c]) { todo[c] = 1; left++; for (const e of cellsIn(boxAround(c, S))) count[e]++; }
+  while (left) { let b = 0; for (let e = 1; e < n; e++) if (count[e] > count[b]) b = e; const sees = cellsIn(boxAround(b, S)).filter(c => todo[c]); for (const c of sees) { todo[c] = 0; left--; for (const e of cellsIn(boxAround(c, S))) count[e]--; } out.push({ at: b, sees, w: chance(sees) }); } return out;
+}
+function glances(way, s, P, free, told = {}) {      // free: what the one who knows sees. Returns the stands and their sum, and the sum for somebody new
+  const K = s.things.length, n = SIDE * SIDE, bay = range(n), share = free.reduce((a, b) => a + b, 0) / n, all = k => stillNeeded(range(k).map(() => share)), fresh = all(K), base = stands(free, P.sight, bay, () => fresh), sumOf = l => l.reduce((a, q) => a + q.w, 0), whole = sumOf(base); let l = [];
+  const listed = lists => { const who = new Map(), p = lists.map(q => (q.length ? q.filter(c => free[c]).length / q.length : 1)); lists.forEach((q, i) => q.forEach(c => { if (!who.has(c)) who.set(c, []); who.get(c).push(i); })); return stands(free, P.sight, who.keys(), sees => stillNeeded([...new Set(sees.flatMap(c => who.get(c)))].map(i => p[i]))); }, again = (k, stay) => { const w = stillNeeded(range(k).map(() => stay + (1 - stay) * share)); return base.map(q => ({ ...q, w })); };
+  if (way === "nudge" || way === "friend") l = listed(s.mind.lists); if (way === "far") l = again(P.m, 0); if (way === "anew") l = base; if (way === "silent") l = again(K, 1 / P.h); if (way === "telling") { const a = listed(s.mind.lists), f = 1 - sumOf(a) / whole; l = a.concat(again(K, told.share).map(q => ({ ...q, w: q.w * f, rest: true }))); }
+  if (way === "parts") {      // a part need only be recognised once
+    const m = P.n, ok = new Uint8Array(m * m), shows = c => { const p = partOf(c, m); return !P.buoy || c === buoyOf(p, m) ? p : -1; }; for (let c = 0; c < n; c++) if (free[c]) { const p = shows(c); if (p >= 0) ok[p] = 1; } const w = stillNeeded(range(K).map(() => ok.reduce((a, b) => a + b, 0) / (m * m)));
+    for (;;) { let b = -1, most = 0; for (let e = 0; e < n; e++) { const q = new Set(cellsIn(boxAround(e, P.sight)).map(shows).filter(p => p >= 0 && !ok[p])).size; if (q > most) { most = q; b = e; } } if (b < 0) break; const sees = cellsIn(boxAround(b, P.sight)); sees.forEach(c => { const p = shows(c); if (p >= 0) ok[p] = 1; }); l.push({ at: b, sees, w }); }
+  } return { l, sum: sumOf(l), whole, share: 100 * sumOf(l) / whole };
+}
+// ---------------------------------------------------------------------------
+// Averages over many bays. For eight things and a sight of two cells they were counted beforehand by this page’s own program;
+// for all other settings they’re counted now, in small portions. 0: as fast as somebody who knows every place, 100: as slow as somebody new
+// ---------------------------------------------------------------------------
+const BAKED = {runs:4000,years:2000,0:{told:[0,1,21,69,147,230,314,392,462,527,591,638,681,731,770,804,846],trust:[0,0,4,80,182,491,793,1004,1119,1158,1229,1235,1248,1258,1282,1292,1310],far:[0,334,563,722,825,893,957,989,1048],parts:[[5,76,281],[101,304,562]],huts:[[[1002,-1,0,-1,0,0,0,0,0,-1,0,0,0,0,0,0,0,0,0,0],[1002,799,530,331,201,139,105,82,74,68,66,65,64,64,64,65,63,65,63,64],[994,911,768,610,482,369,293,231,201,162,152,136,132,124,120,118,116,114,112,114],[999,951,865,745,638,555,457,393,342,289,255,232,211,197,189,182,170,168,163,165],[1005,994,932,875,798,735,674,601,562,512,472,422,395,367,339,318,301,291,280,269],[1005,996,971,928,887,830,778,730,677,648,603,573,530,505,474,455,434,407,390,383],[1000,1022,1002,980,947,923,894,856,825,789,774,734,707,689,663,637,621,603,577,557],[1004,1023,1012,1009,978,967,942,918,908,869,852,830,802,799,763,753,731,717,696,682]],[[1019,1,0,0,1,-1,0,-1,0,0,-1,1,0,0,1,-1,1,1,0,-1],[991,278,185,144,119,124,120,119,117,116,121,116,113,115,116,118,118,118,115,120],[998,378,277,237,220,207,201,206,199,199,196,195,194,195,195,196,195,193,191,198],[997,448,347,318,291,281,267,258,264,259,255,256,257,246,259,255,258,254,254,257],[1001,553,435,410,378,376,360,363,350,354,352,351,352,347,339,348,342,351,347,348],[1007,600,513,481,461,437,427,422,429,413,417,424,420,424,415,415,412,424,422,424],[993,684,614,570,548,532,540,537,534,524,528,523,526,523,524,524,519,518,521,526],[1005,755,663,645,635,622,606,609,600,595,593,606,592,598,602,601,608,590,610,594]],[[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[62,62,62,62,62,62,62,62,62,62,62,62,62,62,62,62,62,62,62,62],[115,115,115,115,115,115,115,115,115,115,115,115,115,115,115,115,115,115,115,115],[152,152,152,152,152,152,152,152,152,152,152,152,152,152,152,152,152,152,152,152],[213,213,213,213,213,213,213,213,213,213,213,213,213,213,213,213,213,213,213,213],[266,266,266,266,266,266,266,266,266,266,266,266,266,266,266,266,266,266,266,266],[338,338,338,338,338,338,338,338,338,338,338,338,338,338,338,338,338,338,338,338],[407,407,407,407,407,407,407,407,407,407,407,407,407,407,407,407,407,407,407,407]]],yn:8000},1:{told:[0,1,37,129,219,339,435,502,603,667,742,782,830,882,914,950,978],trust:[0,0,4,70,156,484,815,1070,1211,1292,1339,1376,1399,1408,1424,1433,1431],far:[0,431,716,890,1006,1096,1155,1192,1219],parts:[[3,66,240],[87,265,488]],huts:[[[998,0,0,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[999,968,655,408,235,156,109,80,66,62,58,57,56,55,55,56,55,56,55,55],[1002,1085,935,737,580,431,336,256,207,168,150,129,122,110,105,103,102,100,98,100],[1000,1128,1043,899,769,664,536,444,383,318,275,235,215,194,178,172,161,153,148,146],[1002,1165,1131,1060,968,899,801,713,656,584,535,470,437,387,353,329,309,286,272,258],[1002,1177,1161,1119,1067,1007,942,865,807,741,699,650,602,566,522,493,465,431,405,391],[1000,1184,1197,1178,1155,1116,1077,1010,986,944,909,851,817,794,745,716,687,656,626,591],[999,1197,1215,1216,1188,1166,1142,1112,1071,1021,1014,978,940,912,866,858,822,796,767,749]],[[1000,0,0,0,-1,0,0,0,0,0,0,0,0,0,0,-1,-1,0,0,1],[1000,307,179,136,114,105,102,105,102,98,101,100,98,100,98,103,101,101,98,104],[1000,414,283,227,206,188,180,184,173,176,172,167,164,169,167,169,165,164,167,169],[1000,481,348,292,262,257,242,229,228,230,222,223,223,218,216,217,225,217,219,222],[1000,577,428,372,351,337,327,307,317,314,307,304,299,298,298,295,300,302,302,294],[1000,644,486,446,415,394,382,373,375,370,360,367,356,361,359,358,358,362,358,366],[1000,746,580,535,504,485,462,462,465,465,458,455,456,448,453,458,454,448,446,450],[1000,781,652,592,559,549,538,517,523,520,514,524,517,511,519,514,512,525,511,511]],[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53],[101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101],[129,129,129,129,129,129,129,129,129,129,129,129,129,129,129,129,129,129,129,129],[184,184,184,184,184,184,184,184,184,184,184,184,184,184,184,184,184,184,184,184],[228,228,228,228,228,228,228,228,228,228,228,228,228,228,228,228,228,228,228,228],[297,297,297,297,297,297,297,297,297,297,297,297,297,297,297,297,297,297,297,297],[351,351,351,351,351,351,351,351,351,351,351,351,351,351,351,351,351,351,351,351]]],yn:6000},2:{told:[0,7,40,119,225,336,440,531,602,675,728,778,822,851,883,907,919],trust:[0,60,63,141,242,541,834,1030,1141,1210,1251,1269,1284,1298,1313,1309,1316],far:[0,379,637,783,889,958,1005,1043,1075],parts:[[9,125,367],[138,358,619]],huts:[[[998,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[1001,858,591,388,232,160,130,98,94,89,83,84,82,83,84,83,82,83,80,81],[1000,958,836,670,529,415,341,268,235,200,183,170,159,153,149,148,142,142,140,142],[1000,990,904,813,709,603,516,435,387,329,305,273,256,232,224,216,210,207,202,197],[1000,1027,987,940,855,805,738,665,616,569,520,476,455,424,385,364,358,332,326,317],[1000,1042,1023,987,945,890,858,791,742,700,677,621,590,563,530,498,495,471,450,431],[1003,1055,1057,1033,1007,998,947,914,890,862,830,784,774,747,725,695,678,651,625,614],[996,1057,1063,1058,1039,1029,1005,977,957,930,899,883,872,851,811,811,785,757,756,736]],[[1000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[1000,265,169,148,134,123,122,120,121,117,116,118,117,119,118,118,118,119,116,119],[1000,376,283,244,227,210,208,206,203,201,205,202,198,199,201,200,200,198,197,198],[1000,442,345,304,296,287,273,270,266,266,265,264,263,266,263,259,263,260,264,263],[1000,541,431,415,395,384,380,376,375,369,365,370,368,368,361,361,365,365,363,362],[1000,606,524,483,477,458,456,451,456,449,443,451,445,443,443,440,437,441,439,443],[1000,710,627,606,576,572,572,568,564,551,555,553,555,558,560,553,558,552,557,551],[1000,765,705,663,655,649,648,645,649,641,633,641,647,643,630,635,631,630,633,639]],[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[81,81,81,81,81,81,81,81,81,81,81,81,81,81,81,81,81,81,81,81],[141,141,141,141,141,141,141,141,141,141,141,141,141,141,141,141,141,141,141,141],[187,187,187,187,187,187,187,187,187,187,187,187,187,187,187,187,187,187,187,187],[260,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260],[319,319,319,319,319,319,319,319,319,319,319,319,319,319,319,319,319,319,319,319],[412,412,412,412,412,412,412,412,412,412,412,412,412,412,412,412,412,412,412,412],[479,479,479,479,479,479,479,479,479,479,479,479,479,479,479,479,479,479,479,479]]],yn:4000}}, H_STEPS = [1, 2, 3, 4, 6, 8, 12, 16], N_STEPS_ = [2, 4, 8], usual = P => P.k === 8 && P.sight === 2, BARS = 300, ROW = 200, CURVE = 100, YEARLY = 100;
+const jobs = new Map(); let waiting = [];
+function counting(key, runs, one, size, pooled) {      // one(i, add) hunts in the i-th bay. add(slot, steps of the hero more than of the one who knows, the same for somebody new or nothing)
+  let j = jobs.get(key); if (!j) { j = { key, runs, n: 0, one, more: range(size).map(() => [0, 0]), all: range(size).map(() => [0, 0]) }; jobs.set(key, j); if (jobs.size > 60) jobs.delete(jobs.keys().next().value); }
+  if (j.n < j.runs && !waiting.includes(j)) waiting.push(j); const mean = l => sum(l.map(q => q[0])) / sum(l.map(q => q[1])), whole = pooled ? mean(j.all) : 0; return { n: j.n, runs, done: j.n >= j.runs, left: j.more.map((q, i) => 100 * mean([q]) / (pooled ? whole : mean([j.all[i]]))) };
+}
+function work(until) { while (waiting.length && performance.now() < until) { const j = waiting[0]; j.one(j.n, (i, more, all) => { j.more[i][0] += more; j.more[i][1]++; if (all !== undefined) { j.all[i][0] += all; j.all[i][1]++; } }); if (++j.n >= j.runs) waiting.shift(); } return !waiting.length; }
+const swum = (s, mind, P, r, trail) => hunt(s.things, s.pier, mind, P.who, r, { sight: P.sight, round: P.round, trail }).steps;
+function compare(s, minds, P, r, add) { const a = swum(s, NEW, P, r), e = swum(s, knowing(s.things), P, r); minds.forEach((m, i) => add(i, swum(s, m, P, r) - e, a - e)); }
+const given = (list, runs) => ({ left: list.map(v => v / 10), n: runs, runs, done: true, before: true });
+function countOne(way, P) {      // one number for one way
+  if (["same", "pier"].includes(way) || way === "nudge" && P.r === 0) return given([0], 0); if (way === "first" || way === "anew") return given([1000], 0);
+  const trust = !P.told; if (usual(P) && (!trust || P.round === 4)) { const B = BAKED[P.who]; if (way === "nudge") return given([B[trust ? "trust" : "told"][P.r]], BAKED.runs); if (way === "parts") return given([B.parts[P.buoy][N_STEPS_.indexOf(P.n)]], BAKED.runs); }
+  const key = [way, P.who, P.k, P.sight, way === "nudge" ? P.r : P.n + "/" + P.buoy, trust && way !== "parts" ? "trusts" + P.round : ""].join(" "); return counting(key, BARS, (i, add) => { const s = summer(way, theBay("bay " + i), P); compare(s, [s.mind], P, lots(hash(key + i)), add); }, 1);
+}
+function countFar(P) {      // none, one, two … things somewhere else
+  if (usual(P)) return given(BAKED[P.who].far, BAKED.runs); const key = ["far", P.who, P.k, P.sight].join(" "), c = counting(key, ROW, (i, add) => { const b = theBay("bay " + i); for (let m = 1; m <= P.k; m++) { const s = summer("far", b, { ...P, m, told: 1 }); compare(s, [s.mind], P, lots(hash(key + i + "/" + m)), (_, more, all) => add(m, more, all)); } }, P.k + 1); return { ...c, left: [0, ...c.left.slice(1)] };
+}
+const DISTANCES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 14, 16], oneOf = (c, i) => ({ ...c, left: [c.left[i]] });
+function countCurves(P, both) {      // the same for all distances: for a walrus who was told, and perhaps for one who wasn’t
+  const B = usual(P) && (!both || P.round === 4) && BAKED[P.who]; if (B) return ["told", "trust"].slice(0, both ? 2 : 1).map(t => ({ ...given(DISTANCES.map(r => B[t][r]), BAKED.runs), exact: B[t] })); const n = DISTANCES.length, key = ["curve", P.who, P.k, P.sight, both ? P.round : "told"].join(" ");
+  const c = counting(key, CURVE, (i, add) => { const b = theBay("bay " + i); DISTANCES.forEach((r, j) => { if (!r) return; const s = summer("nudge", b, { ...P, r, told: 1 }); compare(s, both ? [s.mind, { kind: "trusts", old: s.old }] : [s.mind], P, lots(hash(key + i + "/" + r)), (m, more, all) => add(m * n + j, more, all)); }); }, both ? 2 * n : n); return range(both ? 2 : 1).map(m => ({ ...c, left: [0, ...c.left.slice(m * n + 1, m * n + n)] }));
+}
+function countYears(P, h, know) {      // summer 1 to 20 with h huts for each thing. Whoever remembers M summers stands for ever where the others stand in summer M + 1
+  const from100 = c => ({ ...c, left: c.left.map((v, y) => (y || know === 2 ? v : 100)) });      // in the first summer he’s somebody new, whatever is counted
+  if (usual(P)) return from100(given(BAKED[P.who].huts[know][H_STEPS.indexOf(h)], know ? BAKED.years : BAKED[P.who].yn)); const key = ["years", P.who, P.k, P.sight, h, know].join(" "), Q = { ...P, h, know, mem: 99 }, upto = know === 2 ? 4 : YEARS;      // somebody new needs the same in every summer, so every fourth is enough; and a list is as good in the second summer as in the last
+  const c = counting(key, YEARLY, (i, add) => hutYears(theBay("bay " + i), Q, upto, (y, things, pier, mind) => { const r = lots(hash(key + i + "/" + y)), s = { things, pier }, way = know === 1 ? [] : undefined, e = swum(s, knowing(things), Q, r); add(know === 2 ? 0 : y - 1, swum(s, mind, Q, r, way) - e, (i + y) % 4 === 0 ? swum(s, NEW, Q, r) - e : undefined); return way; }), know === 2 ? 1 : YEARS, true); return from100(know === 2 ? { ...c, left: range(YEARS).map(() => c.left[0]) } : c);
+}
+// ---------------------------------------------------------------------------
+// The state. All of it is in the address
+// ---------------------------------------------------------------------------
+const S_ = { FOG: 0, PIER: 1, ASIDE: 2, BORDERS: 3, FAR: 4, PARTS: 5, NOBODY: 6, YEARS: 7, EMPTY: 8, SIDE: 9 }, N_STEPS = 10, NEVER = 20;
+const DEFAULTS = { seed: "Quiet Bay", k: 8, sight: 2, who: 0, pier: 1, r: 4, m: 1, n: 4, buoy: 0, told: 0, round: 4, h: 8, mem: NEVER, year: 10, know: 1, way: 6, sea: 0, swim: "", inside: false };
+const NUMBERS = { k: [1, 12, 1], sight: [1, 4, 1], who: [0, 2, 1], pier: [0, 1, 1], r: [0, 16, 1], m: [0, 12, 1], n: [2, 8, 1], buoy: [0, 1, 1], told: [0, 1, 1], round: [1, 8, 1], h: [1, 16, 1], mem: [1, NEVER, 1], year: [1, YEARS, 1], know: [0, 2, 1], sea: [0, 1, 1] }, TICKBOX = ["inside"];
+const PLAYED = [S_.FOG, S_.PIER, S_.ASIDE, S_.FAR, S_.PARTS], ALL9 = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+const SHOWN = { me0: PLAYED, go: PLAYED.concat(S_.NOBODY, S_.EMPTY), pier0: [1], r: [2, 3, 6], m: [4], buoy0: [5], n2: [5], told0: [6], round: [6], h: [7, 8], mem: [7], year: [7], know0: [8], sea0: [9], way: [9], k: ALL9, sight: ALL9, who0: ALL9 };
+const KEYS = [["me0", "go"], ["pier0", "me0"], ["r", "me0"], ["sight", "k"], ["m", "me0"], ["buoy0", "me0"], ["told0", "r"], ["h", "mem"], ["know0", "h"], ["way", "sea0"]];
+const state = { ...DEFAULTS, me: 1, step: 0, lo: 0, hi: N_STEPS - 1, embed: false, more: false, theme: "", narrow: false }, atFirst = step => (step === S_.FOG ? 1 : 0);      // in the first step the visitor searches, in the others the walrus does until somebody asks
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1)), whole_ = (v, lo, hi) => { const n = parseInt(v, 10); return Number.isFinite(n) ? clamp(n, lo, hi) : null; };
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40); const span = /^(\d+)-(\d+)$/.exec(q.get("steps") || ""); state.lo = span ? clamp(+span[1], 1, N_STEPS) - 1 : 0; state.hi = span ? clamp(+span[2], state.lo + 1, N_STEPS) - 1 : N_STEPS - 1; state.step = clamp(whole_(q.get("step"), 1, N_STEPS) ?? state.lo + 1, state.lo + 1, state.hi + 1) - 1;
+  state.embed = q.get("embed") === "1"; document.body.classList.toggle("embed", state.embed); state.more = q.get("more") === "1"; state.theme = ["light", "dark"].includes(q.get("theme")) ? q.get("theme") : "";
+  for (const [k, [a, b]] of Object.entries(NUMBERS)) state[k] = whole_(q.get(k), a, b) ?? DEFAULTS[k]; state.h = H_STEPS.reduce((a, v) => (Math.abs(v - state.h) < Math.abs(a - state.h) ? v : a)); state.n = state.n < 3 ? 2 : state.n < 6 ? 4 : 8; state.m = Math.min(state.m, state.k); state.way = (whole_(q.get("way"), 1, 10) ?? DEFAULTS.way + 1) - 1;
+  state.me = PLAYED.includes(state.step) ? whole_(q.get("me"), 0, 1) ?? atFirst(state.step) : 0; const t = q.get("swim") || ""; state.swim = state.me && /^([0-9a-v]{2}){1,400}$/.test(t) ? t : ""; for (const k of TICKBOX) state[k] = q.get(k) === "1";
+}
+function stateParams(full) {
+  const q = new URLSearchParams(); q.set("seed", state.seed); q.set("step", state.step + 1); if (!full) { if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", state.lo + 1 + "-" + (state.hi + 1)); if (state.embed) q.set("embed", 1); if (state.more) q.set("more", 1); } if (state.theme) q.set("theme", state.theme);
+  for (const k of Object.keys(NUMBERS)) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]); if (state.way !== DEFAULTS.way) q.set("way", state.way + 1); if (PLAYED.includes(state.step) && state.me !== atFirst(state.step)) q.set("me", state.me); if (state.swim) q.set("swim", state.swim); for (const k of TICKBOX) if (state[k]) q.set(k, 1); return q.toString();
+}
+// ---------------------------------------------------------------------------
+// What a step shows
+// ---------------------------------------------------------------------------
+const WAY = [      // the second summer in ten ways, for step 10: key, settings, name, short name
+  ["pier", {}, "Another pier to start from", "Another pier"], ["nudge", { r: 2, told: 1 }, "All eight by up to 2 cells, in sight", "All, by up to 2 cells"], ["parts", { n: 4, buoy: 0, told: 1 }, "16 parts change places, a corner tells", "Parts, a corner tells"], ["nudge", { r: 4, told: 1 }, "All eight by up to 4 cells", "All, by up to 4 cells"], ["friend", {}, "Eight huts each, and a friend’s list", "8 huts, a friend’s list"],
+  ["parts", { n: 4, buoy: 1, told: 1 }, "16 parts change places, a buoy tells", "Parts, a buoy tells"], ["far", { m: 1, told: 1 }, "One thing anywhere, seven stay", "One thing anywhere"], ["telling", {}, "Eight huts each, empty ones show", "8 huts, empty ones show"], ["silent", {}, "Eight huts each, empty ones don’t show", "8 huts, no hut shows"], ["anew", {}, "All eight anywhere", "All eight anywhere"],
+];
+const TABLE = {left:[[[0.0,2.1,7.6,14.7,26.6,30.4,33.4,60.0,99.6,99.9],[-0.0,3.7,6.6,21.9,22.8,26.5,43.1,64.4,117.7,100.0],[0.0,4.0,12.5,22.5,31.9,35.8,37.9,60.6,104.2,100.0]],[[-0.0,0.4,4.1,3.8,14.8,20.3,41.0,45.0,97.1,100.5],[0.0,0.9,4.0,6.4,14.5,19.9,50.4,53.3,110.2,100.0],[0.0,1.0,6.6,6.2,17.1,23.1,45.9,45.8,99.6,100.0]]],glances:[[0.0,2.1,2.3,14.3,20.9,21.9,35.3,50.6,96.7,100.0],[0.0,0.5,0.8,4.2,9.5,7.7,45.0,41.9,97.6,100.0]],runs:[20000,4000],round:[10000,3000]};      // left: [sea][hero][way], glances: [sea][way], runs: [sea]
+const passes = (way, S) => { const f = new Uint8Array(SIDE * SIDE); for (const c of new Set(way)) for (const e of cellsIn(boxAround(c, S))) f[e] = 1; return f; };
+const wayIn = P => [P.step === S_.PIER && P.pier ? "pier" : "", "same"].find(Boolean), KIND = { [S_.FOG]: () => "first", [S_.PIER]: wayIn, [S_.ASIDE]: () => "nudge", [S_.FAR]: () => "far", [S_.PARTS]: () => "parts", [S_.NOBODY]: () => "nudge" };
+const straight = (a, b) => { const l = []; while (a !== b) { a += Math.sign((b / SIDE | 0) - (a / SIDE | 0)) * SIDE + Math.sign(b % SIDE - a % SIDE); l.push(a); } return l; }, spell = c => col(c).toString(32) + row(c).toString(32);
+function mySwim(s, P) {      // the visitor’s own hunt, from the places in the address
+  const seen = new Uint8Array(SIDE * SIDE), way = [s.pier], found = new Map(), inSight = new Set(), stops = new Set(); let turns = 0; const look = () => { const c = way[way.length - 1]; for (const e of cellsIn(boxAround(c, P.sight))) if (!seen[e]) { seen[e] = 1; s.things.forEach((t, i) => { if (t === e) { inSight.add(i); turns = way.length; } }); } s.things.forEach((t, i) => { if (t === c && !found.has(i)) found.set(i, way.length - 1); }); };
+  const go = to => { for (const c of straight(way[way.length - 1], to)) { if (found.size === s.things.length) return; way.push(c); const n = turns; look(); if (turns !== n) { stops.add(c); return; } } }; look(); for (const q of P.swim.match(/../g) || []) go(cellAt(parseInt(q[0], 32), parseInt(q[1], 32)));
+  return { seen, way, found, inSight, stops, steps: way.length - 1, done: found.size === s.things.length, go: to => { const n = way.length; go(to); return way.length > n ? way[way.length - 1] : -1; } };
+}
+function hutSummer(bay, P, know, upto) {      // the way of the hero through the summers of a name, and what he knows in the last of them
+  let out = null, first = null; hutYears(bay, { ...P, know }, upto, (y, things, pier, mind, learned) => { const way = [], h = hunt(things, pier, mind, P.who, lots(hash(P.seed + "|hunt" + y)), { ...P, trail: way }); if (y === 1) first = way; if (y === upto) out = { old: things, things, pier, mind, learned, way, steps: h.steps, found: h.found }; return way; }); out.first = first; return out;
+}
+function measure(P0) {
+  const P = { ...P0, m: Math.min(P0.m, P0.k) }, s = P.step, D = { s, P }, bay = D.bay = once("bay " + P.seed, () => theBay(P.seed)), dice = () => lots(hash(P.seed + "|hunt")); if (s !== S_.NOBODY) P.told = 1;
+  if (KIND[s]) {
+    const way = D.way = KIND[s](P), S = D.summer = summer(way, bay, P), run = mind => { const w = [], h = hunt(S.things, S.pier, mind, P.who, dice(), { ...P, trail: w }); return { ...h, way: w }; }; D.hero = run(S.mind); D.fresh = run(NEW); D.knows = run(knowing(S.things)); D.count = s === S_.FAR ? oneOf(D.row = countFar(P), P.m) : s === S_.NOBODY ? null : countOne(way, P); if (P.me) D.you = mySwim(S, P);
+    if (s === S_.FAR) { D.all = countOne("nudge", { ...P, r: DEFAULTS.r }); } if (s === S_.PARTS) D.other = countOne("parts", { ...P, buoy: 1 - P.buoy }); if (s === S_.NOBODY) { D.lines = countCurves(P, true); [D.count, D.other] = [P.told ? 0 : 1, P.told].map(k => ({ ...D.lines[k], left: [D.lines[k].done ? at_(D.lines[k], P.r) : NaN] })); D.worse = crossing(D.lines[1], 100); }
+  }
+  if (s === S_.BORDERS) { D.line = countCurves(P, false)[0]; D.half = crossing(D.line, 50); D.gap = SIDE / Math.sqrt(P.k); D.now = P.r ? at_(D.line, P.r) : 0; }
+  if (s === S_.YEARS) { const B = D.board = hutSummer(bay, P, 0, P.year); D.fresh = hunt(B.things, B.pier, NEW, P.who, dice(), P); D.knows = hunt(B.things, B.pier, knowing(B.things), P.who, dice(), P); D.curves = (usual(P) ? H_STEPS : [P.h]).map(h => [h, countYears(P, h, 0)]); D.curve = D.curves.find(([h]) => h === P.h)[1]; D.at = y => D.curve.left[Math.min(y - 1, P.mem >= NEVER ? 99 : P.mem)]; D.halfYear = range(YEARS).map(y => y + 1).find(y => D.at(y) < 50) || 0; }
+  if (s === S_.EMPTY) { D.hunts = range(3).map(k => hutSummer(bay, { ...P, mem: 99 }, k, 2)); D.hunt = D.hunts[P.know]; D.hero = D.hunt; const w = [], S = D.hunt; D.summer = S; D.fresh = hunt(S.things, S.pier, NEW, P.who, dice(), P); D.knows = hunt(S.things, S.pier, knowing(S.things), P.who, dice(), { ...P, trail: w }); D.rows = range(3).map(k => countYears(P, P.h, k)); }
+  if (s === S_.SIDE) {
+    P.k = 8; P.sight = 2; P.h = 8; P.mem = 99; P.round = 4; const [way, more] = WAY[P.way], Q = { ...P, ...more }, huts = { friend: 2, telling: 1, silent: 0 }[way]; D.mini = once(["mini", P.seed, P.who, P.way].join("|"), () => { const S = huts === undefined ? summer(way, bay, Q) : hutSummer(bay, Q, huts, 2), w = []; hunt(S.things, S.pier, knowing(S.things), 0, dice(), { ...Q, trail: w }); const free = passes(w, 2), told = huts === 1 ? { share: sum([...passes(S.first, 2)]) / SIDE ** 2 } : {}; return { S, w, g: glances(way, S, Q, free, told) }; });
+    D.left = TABLE.left[P.sea]; D.glances = TABLE.glances[P.sea]; D.runs = TABLE.runs[P.sea]; D.runs2 = TABLE.round[P.sea];
+  }
+  D.busy = waiting.length > 0; return D;
+}
+const at_ = (line, r) => { if (line.exact) return line.exact[r] / 10; const i = DISTANCES.findIndex(d => d >= r), a = DISTANCES[i]; return a === r ? line.left[i] : line.left[i - 1] + (line.left[i] - line.left[i - 1]) * (r - DISTANCES[i - 1]) / (a - DISTANCES[i - 1]); };
+function crossing(line, v) { for (let i = 1; i < DISTANCES.length; i++) { const a = line.left[i - 1], b = line.left[i]; if (a < v && b >= v) return DISTANCES[i - 1] + (v - a) / (b - a) * (DISTANCES[i] - DISTANCES[i - 1]); } return 0; }      // the distance at which a line first reaches v, or 0
+// ---------------------------------------------------------------------------
+// Drawing: colours, words, simple shapes
+// ---------------------------------------------------------------------------
+const WIDE = [700, 440], PHONE = [372, 532];
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)"), calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+const PALETTES = {
+  light: { bg: "#fbfaf7", ink: "#1f2328", muted: "#535a64", line: "#dcdfe4", halo: "#ffffff", accent: "#2b6cb0", pick: "#e4eefa", fog: "#c5cdd6", fog2: "#d9dfe5", water: "#e9f4f8", water2: "#b9d7e3", sand: "#ead9b3", sand2: "#c4ad7a", path: "#1a5c88", list: "#a84d00", old: "#6d3fa0", wood: "#8a6239", near: "#1f67a8", rows: "#b65300", round: "#7a3aa0", bar: "#9db7cc", barB: "#6f8fa9", glance: "#0f6d63", walrus: "#8d6048", walrus2: "#5b3a29", snout: "#d9b79c", tusk: "#fffdf4", cap: "#c43c2f", beak: "#e8742a", white: "#ffffff", dark: "#23272e", lamp: "#f7c948", hut: "#b98a52", hut2: "#6b4a25", star: "#1f2328" },
+  dark: { bg: "#15171c", ink: "#e6e8eb", muted: "#a9b1bb", line: "#343944", halo: "#0d0f13", accent: "#6fa8f0", pick: "#22304a", fog: "#39414d", fog2: "#2d343f", water: "#12303d", water2: "#29566a", sand: "#5a4e33", sand2: "#8a7748", path: "#8fd0f2", list: "#f3a85c", old: "#cdaaf6", wood: "#b98b5a", near: "#7db8f2", rows: "#f3a04e", round: "#d0a2f0", bar: "#3f5f7c", barB: "#6d93b5", glance: "#5fd1c0", walrus: "#a5765b", walrus2: "#e0bfa6", snout: "#dcbba0", tusk: "#fffdf4", cap: "#e0604f", beak: "#f08a3c", white: "#f4f4f0", dark: "#0b0d11", lamp: "#ffd75e", hut: "#c4965e", hut2: "#f0d3a6", star: "#e6e8eb" },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light"), palette = () => PALETTES[themeName()];
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+let labels = null, figures = null;     // filled only while a test looks for labels that touch each other or lie on a figure
+let hits = [];                         // the places in the picture that can be tapped or pulled
+let phone = false;                     // is the narrow picture being drawn? Its small print is a little larger, because a phone may show it at 343 px
+let sharp = 1;
+const least_ = size => Math.max(size, phone ? 11.8 : 11);
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function say(ctx, s, x, y, o) {          // one line of text; o.max: the widest it may get
+  let size = least_(o.size || 12); setFont(ctx, size, o.bold);
+  if (o.max) { while (size > (phone ? 11.5 : 10.8) && ctx.measureText(s).width > o.max) setFont(ctx, size -= 0.5, o.bold); if (ctx.measureText(s).width > o.max) { const whole_ = s; while (s.length > 2 && ctx.measureText(s + "…").width > o.max) s = s.slice(0, -1); if (whole_[s.length] !== " ") s = s.replace(/\s+\S*$/, ""); s = s.replace(/[\s,.]+$/, "") + "…"; } }
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle"; const w = ctx.measureText(s).width;
+  if (o.halo) { ctx.strokeStyle = o.halo; ctx.lineWidth = 3.5; ctx.lineJoin = "round"; ctx.strokeText(s, x, y); } ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  if (labels) { const q = x - (o.align === "center" ? w / 2 : o.align === "right" ? w : 0); labels.push({ s, x0: q, y0: y - size * 0.45, x1: q + w, y1: y + size * 0.45, size, over: o.over }); }
+  return w;
+}
+function wide(ctx, s, size, bold) { setFont(ctx, least_(size), bold); return ctx.measureText(s).width; }
+const small = (ctx, pal, s, x, y, o) => say(ctx, s, x, y, { size: 11.5, color: pal.muted, ...(o || {}) }), head = (ctx, pal, s, x, y, o) => say(ctx, s, x, y, { size: 12.5, bold: true, color: pal.ink, ...(o || {}) });
+function trace(ctx, pts, close) { ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); if (close) ctx.closePath(); }
+function line(ctx, pts, colour, width, dash) { if (pts.length < 2) return; ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = width || 1; ctx.lineJoin = ctx.lineCap = "round"; if (dash) { ctx.setLineDash(dash); ctx.lineCap = "butt"; } trace(ctx, pts); ctx.stroke(); ctx.restore(); }
+function box(ctx, x, y, w, h, fill_, stroke, width, r) { if (w <= 0 || h <= 0) return; ctx.beginPath(); if (r) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); if (fill_) { ctx.fillStyle = fill_; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.stroke(); } }
+function disc(ctx, x, y, r, fill_, stroke, width) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); if (fill_) { ctx.fillStyle = fill_; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1.5; ctx.stroke(); } }
+function oval(ctx, x, y, a, b, turn, fill_, stroke, width) { ctx.beginPath(); ctx.ellipse(x, y, a, b, turn, 0, 7); if (fill_) { ctx.fillStyle = fill_; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.stroke(); } }
+function hatch(ctx, x, y, w, h, colour, gap = 5) { if (w <= 0 || h <= 0) return; ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.strokeStyle = colour; ctx.lineWidth = 1.2; ctx.beginPath(); for (let a = -h; a < w; a += gap) { ctx.moveTo(x + a, y + h); ctx.lineTo(x + a + h, y); } ctx.stroke(); ctx.restore(); }
+function dots(ctx, x, y, w, h, colour, gap = 5) { ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.fillStyle = colour; for (let a = gap / 2; a < h; a += gap) for (let b = gap / 2; b < w; b += gap) ctx.fillRect(x + b - 0.6, y + a - 0.6, 1.3, 1.3); ctx.restore(); }
+const tap = (x, y, w, h, go) => hits.push({ x, y, w, h, go }), drag = (x, y, w, h, move) => hits.push({ x, y, w, h, move }), solid = (x0, y0, x1, y1, what) => { if (figures) figures.push({ x0, y0, x1, y1, what }); };
+function curve(ctx, pts, fill_, stroke, width) { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) { const p = pts[i]; if (p.length === 2) ctx.lineTo(p[0], p[1]); else if (p.length === 4) ctx.quadraticCurveTo(...p); else ctx.bezierCurveTo(...p); } if (fill_) { ctx.closePath(); ctx.fillStyle = fill_; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.lineJoin = ctx.lineCap = "round"; ctx.stroke(); } }
+function wrap(ctx, t, w, size = 11.5, bold) { const l = []; let a = ""; for (const q of t.split(" ")) { const n = a ? a + " " + q : q; if (a && wide(ctx, n, size, bold) > w) { l.push(a); a = q; } else a = n; } l.push(a); return l; }
+// ---------------------------------------------------------------------------
+// The twelve things, the walrus, the puffin. Each thing has a shape of its own; none is told by its colour
+// ---------------------------------------------------------------------------
+const THING = ["boot", "kettle", "bell", "key", "hat", "umbrella", "spoon", "clock", "mitten", "candle", "cup", "comb"];
+function thing(ctx, pal, i, x, y, k = 1) {      // about 14 by 14
+  const I = pal.ink, F = pal.halo, S = 1.5; ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
+  [() => curve(ctx, [[-4, -6.5], [1, -6.5], [1, 0], [6, 1.5, 6.5, 5.5], [-4, 5.5], [-4, -6.5]], F, I, S), () => { oval(ctx, 0, 1.5, 5, 4.2, 0, F, I, S); curve(ctx, [[-3.6, -2], [0, -9, 3.6, -2]], null, I, S); line(ctx, [[4.4, 0.5], [7.2, -2.4]], I, S + 0.4); }, () => { curve(ctx, [[-5.5, 4], [-3, 2, -4, -5.5], [0, -8, 4, -5.5], [3, 2, 5.5, 4], [-5.5, 4]], F, I, S); disc(ctx, 0, 5.8, 1.5, I); },
+    () => { disc(ctx, -3.6, 0, 3, F, I, S); line(ctx, [[-0.6, 0], [6.6, 0], [6.6, 3]], I, S); line(ctx, [[3.6, 0], [3.6, 2.6]], I, S); }, () => { box(ctx, -3.6, -5.5, 7.2, 8, F, I, S, 1.5); line(ctx, [[-7, 3.2], [7, 3.2]], I, 2.2); line(ctx, [[-3.4, 0.6], [3.4, 0.6]], I, 1.8); }, () => { curve(ctx, [[-6.5, 0], [-5.5, -7, 0, -7], [5.5, -7, 6.5, 0], [-6.5, 0]], F, I, S); line(ctx, [[0, -7], [0, 5.6], [2.6, 5.6]], I, S); },
+    () => { oval(ctx, -0.5, -3.8, 2.8, 3.6, 0, F, I, S); line(ctx, [[-0.5, 0], [-0.5, 7]], I, 1.9); }, () => { disc(ctx, 0, 0, 6, F, I, S); line(ctx, [[0, -3.6], [0, 0], [2.8, 1.4]], I, S); }, () => { curve(ctx, [[-3.8, 6], [-3.8, -3], [-3.8, -7, 0, -7], [3, -7, 3, -3], [3, -0.6], [6.6, -2.6, 6.4, 0.6], [3, 3.4], [3, 6], [-3.8, 6]], F, I, S); line(ctx, [[-3.6, 3.4], [2.8, 3.4]], I, 1.1); },
+    () => { box(ctx, -2.4, -2, 4.8, 8.4, F, I, S, 0.6); curve(ctx, [[0, -2.4], [-2.6, -5, 0, -7.6], [2.6, -5, 0, -2.4]], I, null); }, () => { curve(ctx, [[-5.4, -3.8], [3, -3.8], [2.2, 5], [-4.6, 5], [-5.4, -3.8]], F, I, S); ctx.beginPath(); ctx.arc(3.4, -0.2, 2.8, -1.4, 1.5); ctx.strokeStyle = I; ctx.lineWidth = S; ctx.stroke(); }, () => { box(ctx, -6.4, -4.6, 12.8, 3.4, F, I, S, 1); for (let a = -5.2; a < 6; a += 2.6) line(ctx, [[a, -1.2], [a, 5]], I, 1.3); }][i]();
+  ctx.restore();
+}
+function walrus(ctx, pal, x, y, k, o = {}) {      // his head, from the front, about 28 wide and 30 high; o.lamp: with a lamp in front of him
+  ctx.save(); ctx.translate(x, y); ctx.scale(k, k); if (o.lamp) { disc(ctx, 17, 6, 6.5, pal.lamp, null); box(ctx, 14.4, 2.6, 5.2, 7, pal.halo, pal.dark, 1, 1); disc(ctx, 17, 6.2, 1.6, pal.lamp); line(ctx, [[17, 2.6], [17, -1]], pal.dark, 1); }
+  oval(ctx, 0, 0, 13, 12, 0, pal.walrus, pal.walrus2, 1.2); curve(ctx, [[-11, -5.5], [-9, -15.5, 0, -15.5], [9, -15.5, 11, -5.5], [0, -9.5, -11, -5.5]], pal.cap, pal.walrus2, 0.8); disc(ctx, 0, -15.5, 2.6, pal.halo, pal.walrus2, 0.8);
+  for (const s of [-1, 1]) { curve(ctx, [[s * 1.6, 7], [s * 2.6, 17, s * 5, 17.5], [s * 6, 12, s * 5.6, 7]], pal.tusk, pal.walrus2, 0.9); disc(ctx, s * 5, -3.4, 1.5, "#17130f"); disc(ctx, s * 5 + 0.5, -3.9, 0.5, "#fff"); } for (const s of [-1, 1]) oval(ctx, s * 4, 4.6, 5.2, 4.2, 0, pal.snout, pal.walrus2, 0.8); oval(ctx, 0, 1.2, 2.4, 1.6, 0, "#2b1d15"); for (const s of [-1, 1]) for (const [a, b] of [[3, 4], [5.4, 3.4], [4.4, 6]]) disc(ctx, s * a, b, 0.55, "#2b1d15"); ctx.restore();
+}
+function puffin(ctx, pal, x, y, k, o = {}) {      // stands, about 26 wide and 40 high, x, y: its feet; o.sign: a board with a word
+  ctx.save(); ctx.translate(x, y); ctx.scale(k, k); for (const s of [-1, 1]) curve(ctx, [[s * 4, -5], [s * 4, 0], [s * 8.5, 0.6], [s * 2, 0.8]], pal.beak, pal.beak, 1.5); oval(ctx, 0, -16, 10, 13, 0, "#23272e", pal.line, 0.8); oval(ctx, -1.5, -13.5, 7, 10, 0, "#ffffff"); disc(ctx, 0, -31, 8, "#23272e", pal.line, 0.8); oval(ctx, -2.6, -30.5, 5.4, 5.6, 0, "#ffffff"); curve(ctx, [[-6.4, -35], [-15, -33, -14.5, -28], [-9, -26, -6.4, -27], [-6.4, -35]], pal.beak, "#23272e", 0.8); line(ctx, [[-9.6, -34.2], [-9.4, -26.8]], "#f7e3a1", 1.6); disc(ctx, -2.8, -32, 1.5, "#17130f"); curve(ctx, [[8, -23], [14, -16, 9, -7]], "#23272e", null); ctx.restore();
+}
+// ---- Marks: one shape for each kind of hero ----
+const mark = {
+  near: (ctx, pal, x, y, r) => disc(ctx, x, y, r, pal.near, pal.halo, 1.2), rows: (ctx, pal, x, y, r) => box(ctx, x - r * 0.88, y - r * 0.88, r * 1.76, r * 1.76, pal.rows, pal.halo, 1.2),
+  round: (ctx, pal, x, y, r) => { trace(ctx, [[x, y - r * 1.15], [x + r * 1.1, y + r * 0.85], [x - r * 1.1, y + r * 0.85]], true); ctx.fillStyle = pal.round; ctx.fill(); ctx.strokeStyle = pal.halo; ctx.lineWidth = 1.2; ctx.stroke(); },
+  star: (ctx, pal, x, y, r, c) => { trace(ctx, range(10).map(i => [x + Math.sin(i * Math.PI / 5) * (i % 2 ? r * 0.46 : r), y - Math.cos(i * Math.PI / 5) * (i % 2 ? r * 0.46 : r)]), true); ctx.fillStyle = c || pal.star; ctx.fill(); }, tick: (ctx, pal, x, y, r, c) => line(ctx, [[x - r, y], [x - r * 0.25, y + r * 0.75], [x + r, y - r * 0.8]], c || pal.ink, 2),
+  glance: (ctx, pal, x, y) => { line(ctx, [[x, y - 9], [x, y + 9]], pal.glance, 1.6); trace(ctx, [[x, y - 14], [x + 8, y - 10.8], [x, y - 7.6]], true); ctx.fillStyle = pal.glance; ctx.fill(); },
+};
+const HERO = ["near", "rows", "round"], heroInk = (pal, w) => pal[HERO[w]];
+function hut(ctx, pal, x, y, r, full) { trace(ctx, [[x - r, y + r * 0.8], [x - r, y - r * 0.15], [x, y - r], [x + r, y - r * 0.15], [x + r, y + r * 0.8]], true); ctx.fillStyle = full ? pal.hut : pal.water; ctx.fill(); ctx.strokeStyle = pal.hut2; ctx.lineWidth = full ? 1.3 : 1.2; if (!full) ctx.setLineDash([2, 1.6]); ctx.stroke(); ctx.setLineDash([]); if (full) box(ctx, x - r * 0.25, y, r * 0.5, r * 0.8, pal.hut2); }
+const buoy = (ctx, pal, x, y, k = 1) => { curve(ctx, [[x - 4.5 * k, y + 3 * k], [x - 2 * k, y - 6 * k], [x + 2 * k, y - 6 * k], [x + 4.5 * k, y + 3 * k]], pal.cap, pal.dark, 0.9); box(ctx, x - 5.5 * k, y + 2 * k, 11 * k, 3 * k, pal.white, pal.dark, 0.9, 1.4); };
+const ring = (ctx, pal, x, y, r) => { ctx.save(); ctx.setLineDash([2.6, 2]); disc(ctx, x, y, r, null, pal.halo, 3.4); disc(ctx, x, y, r, null, pal.old, 1.8); ctx.restore(); };
+// ---------------------------------------------------------------------------
+// The bay from above
+// ---------------------------------------------------------------------------
+const mapAt = () => (phone ? { x: 18, y: 10, c: 10.5 } : { x: 14, y: 12, c: 13 }), inMap = (M, c) => [M.x + (col(c) + 0.5) * M.c, M.y + (row(c) + 0.5) * M.c];
+function bayMap(ctx, pal, M, o) {      // o.seen: the cells out of the fog (all of them, if it’s missing). The rest: what lies on the map
+  const { x, y, c } = M, w = c * SIDE, big = c > 8; box(ctx, x - 4, y - 4, w + 8, w + 8, pal.sand, pal.sand2, 1, big ? 8 : 4); box(ctx, x, y, w, w, o.seen ? pal.fog : pal.water); ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, w); ctx.clip();
+  if (o.seen) { ctx.strokeStyle = pal.fog2; ctx.lineWidth = 1.4; ctx.beginPath(); for (let b = 1; b < SIDE; b += 3) for (let a = (b % 2) * 2; a < SIDE; a += 5) { const p = x + a * c, q = y + b * c; ctx.moveTo(p, q); ctx.quadraticCurveTo(p + c * 0.8, q - c * 0.7, p + c * 1.6, q); ctx.quadraticCurveTo(p + c * 2.4, q + c * 0.7, p + c * 3.2, q); } ctx.stroke(); ctx.fillStyle = pal.water; for (let b = 0; b < SIDE; b++) for (let a = 0; a < SIDE; a++) if (o.seen[b * SIDE + a]) { let e = a; while (e + 1 < SIDE && o.seen[b * SIDE + e + 1]) e++; ctx.fillRect(x + a * c, y + b * c - 0.3, (e - a + 1) * c, c + 0.6); a = e; } }
+  if (o.parts) { ctx.strokeStyle = pal.water2; ctx.lineWidth = 1.4; for (let i = 1; i < o.parts; i++) { const p = i * w / o.parts; line(ctx, [[x + p, y], [x + p, y + w]], pal.water2, 1.6); line(ctx, [[x, y + p], [x + w, y + p]], pal.water2, 1.6); } }
+  for (const [a, b, d, e] of o.boxes || []) { const p = x + a * c, q = y + b * c, u = (d - a + 1) * c, v = (e - b + 1) * c; ctx.globalAlpha = 0.28; hatch(ctx, p, q, u, v, pal.list, big ? 7 : 5); ctx.globalAlpha = 1; box(ctx, p + 0.7, q + 0.7, u - 1.4, v - 1.4, null, pal.list, big ? 1.4 : 1); }
+  for (const g of o.glances || []) { const l = boxAround(g.at, 2), p = x + l[0] * c, q = y + l[1] * c, u = (l[2] - l[0] + 1) * c, v = (l[3] - l[1] + 1) * c; ctx.globalAlpha = 0.12 + 0.5 * g.w; box(ctx, p + 0.8, q + 0.8, u - 1.6, v - 1.6, pal.glance, null, 1, 2); ctx.globalAlpha = 1; box(ctx, p + 0.8, q + 0.8, u - 1.6, v - 1.6, null, pal.glance, 1.1, 2); }
+  if (o.path && o.path.length > 1) { const l = o.path.map(e => inMap(M, e)); line(ctx, l, pal.halo, big ? 3.6 : 2.4); line(ctx, l, pal.path, big ? 1.9 : 1.2); } ctx.restore();
+  for (const [a, b] of o.links || []) line(ctx, [inMap(M, a), inMap(M, b)], pal.old, 1.2, [2, 2.4]); for (const e of o.rings || []) ring(ctx, pal, ...inMap(M, e), big ? c * 0.72 : c * 1.1); for (const [e, full] of o.huts || []) hut(ctx, pal, ...inMap(M, e), big ? c * 0.42 : c * 0.8, full); for (const e of o.buoys || []) buoy(ctx, pal, ...inMap(M, e), big ? 1 : 0.6);
+  if (o.pier !== undefined) { const [p, q] = inMap(M, o.pier), k = big ? c / 13 : c / 8; for (let i = -1; i < 2; i++) box(ctx, p - 9 * k, q - 1.6 * k + i * 4.6 * k, 18 * k, 3.4 * k, pal.wood, pal.hut2, 0.8, 1); }
+  for (const [i, e, got] of o.things || []) { const [p, q] = inMap(M, e), r = big ? c * 0.86 : c * 1.5; disc(ctx, p, q, r, pal.halo, got ? pal.ink : pal.muted, got ? 1.5 : 1); thing(ctx, pal, i, p, q, r / 9.6); if (big) solid(p - r, q - r, p + r, q + r, THING[i]); }
+  if (o.names) for (const [t, p] of o.names) {      // in the corner of its part that is furthest from all that lies there
+    const s = SIDE / o.parts, a = p % o.parts * s, b = Math.floor(p / o.parts) * s, far = (l, u, v) => l.reduce((m, e) => Math.min(m, Math.max(Math.abs(col(e) + 0.5 - a - u), Math.abs(row(e) + 0.5 - b - v))), 9), solids = [...(o.things || []).map(q => q[1]), ...(o.buoys || []), ...[o.hero, o.pier].filter(e => e !== undefined)], way = o.path || []; let best = null;
+    for (const [u, v] of [[0.9, 0.8], [s - 0.9, 0.8], [0.9, s - 0.8], [s - 0.9, s - 0.8]]) { const f = far(solids, u, v), g = far(way, u, v), w = f <= 1.9 ? -1 : Math.min(g, 3) + f / 100; if (w >= 0 && (!best || w > best[0])) best = [w, u, v]; } if (best && best[0] > 0.9) small(ctx, pal, String(t), x + (a + best[1]) * c, y + (b + best[2]) * c, { align: "center", bold: true, color: pal.ink, halo: pal.water, size: 11 });
+  }
+  if (o.hero !== undefined) { const [p, q] = inMap(M, o.hero); if (o.view && big) { const l = boxAround(o.hero, o.view); box(ctx, x + l[0] * c + 1, y + l[1] * c + 1, (l[2] - l[0] + 1) * c - 2, (l[3] - l[1] + 1) * c - 2, null, pal.lamp, 2.4, 4); box(ctx, x + l[0] * c - 0.5, y + l[1] * c - 0.5, (l[2] - l[0] + 1) * c + 1, (l[3] - l[1] + 1) * c + 1, null, pal.dark, 0.8, 4); } walrus(ctx, pal, p, q, big ? c / 14.5 : c / 9); }
+}
+// ---------------------------------------------------------------------------
+// Beside the map: steps as bars, and the part of the search that is left as a mark on a scale
+// ---------------------------------------------------------------------------
+const thousands = v => v.toLocaleString("en-US"), side = () => (phone ? { x: 14, y: 370, w: 166, rh: 22 } : { x: 450, y: 20, w: 240, rh: 27 }), other = () => (phone ? { x: 200, y: 370, w: 158 } : { x: 450, y: 160, w: 240 });
+function stepBars(ctx, pal, rows) {      // rows: name, number, colour, bold
+  const B = side(), top = Math.max(...rows.map(q => q[1]), 1); head(ctx, pal, "Steps in this bay", B.x, B.y); rows.forEach(([t, v, colour, bold], i) => { const y = B.y + (phone ? 17 : 20) + i * B.rh; small(ctx, pal, t, B.x, y, { color: pal.ink, bold }); small(ctx, pal, v === null ? "…" : thousands(v), B.x + B.w, y, { align: "right", bold: true, color: pal.ink }); box(ctx, B.x, y + (phone ? 7 : 8.5), B.w, phone ? 3.4 : 5, pal.line, null, 1, 2); if (v) box(ctx, B.x, y + (phone ? 7 : 8.5), B.w * v / top, phone ? 3.4 : 5, colour, null, 1, 2); });
+}
+const inParts = v => (!(Math.abs(v) >= 0.05) ? "0" : v < 0.5 ? "less than 1" : String(Math.round(v)));
+function scale(ctx, pal, c, who, ghosts = []) {      // c: what was counted. ghosts: other values, with a short name, drawn pale
+  const B = other(), v = c.done ? c.left[0] : NaN, top = Math.max(150, ...[v, ...ghosts.map(g => g[0])].filter(Number.isFinite).map(q => Math.ceil(q / 50) * 50)), X = q => B.x + 6 + (B.w - 12) * clamp(q, 0, top) / top, y = B.y + (phone ? 28 : 38); head(ctx, pal, phone ? "Search left:" : "Of the search, left:", B.x, B.y); say(ctx, c.done ? inParts(v).replace("less than ", "<") + " of 100" : "counting …", B.x + B.w, B.y, { size: phone ? 12 : 14, bold: true, align: "right", color: c.done ? heroInk(pal, who) : pal.muted, max: phone ? 84 : 110 });
+  box(ctx, X(0), y - 3, X(100) - X(0), 6, pal.bar, null); hatch(ctx, X(100), y - 3, X(top) - X(100), 6, pal.barB, 4); for (const q of [0, 50, 100, 150].filter(q => q <= top)) line(ctx, [[X(q), y - 6], [X(q), y + 6]], pal.muted, 1); ghosts.forEach(([g]) => { if (Number.isFinite(g)) { ctx.globalAlpha = 0.45; mark[HERO[who]](ctx, pal, X(g), y, 4.6); ctx.globalAlpha = 1; } }); if (c.done) mark[HERO[who]](ctx, pal, X(v), y, 7.5);
+  small(ctx, pal, phone ? "0: knows all" : "0: knows it all", B.x, y + 16, {}); const t = "100: new"; small(ctx, pal, t, clamp(X(100), 0, B.x + B.w - wide(ctx, t, 11.5) / 2), y + 16, { align: "center" }); return y + 16;
+}
+function keyRow(ctx, pal, items, x, y, w) { let a = x; for (const [mark_, text, room_] of items) { const r = room_ ?? 22, b = r + wide(ctx, text, 11.5) + 12; if (a > x && a + b - 12 > x + w) { a = x; y += 17; } mark_(ctx, a + (r - 6) / 2, y); small(ctx, pal, text, a + r, y); a += b; } return y; }
+const keyHeight = (ctx, items, w) => { let a = 0, n = 1; for (const [, text, room_] of items) { const b = (room_ ?? 22) + wide(ctx, text, 11.5) + 12; if (a && a + b - 12 > w) { a = 0; n++; } a += b; } return (n - 1) * 17; };
+function under(ctx, pal, items, full) { const B = full ? { x: phone ? 12 : 16, w: phone ? 350 : 668 } : side(); keyRow(ctx, pal, items, B.x, (phone ? 521 : 427) - keyHeight(ctx, items, B.w), B.w); }
+const K_ = { old: pal => [(c, x, y) => ring(c, pal, x, y, 6), "last summer’s place"], list: pal => [(c, x, y) => { c.globalAlpha = 0.35; hatch(c, x - 7, y - 6, 14, 12, pal.list, 5); c.globalAlpha = 1; box(c, x - 7, y - 6, 14, 12, null, pal.list, 1.4); }, "can lie here"], way: (pal, t) => [(c, x, y) => line(c, [[x - 7, y + 3], [x, y - 3], [x + 7, y + 1]], pal.path, 2), t || "his way"], fog: pal => [(c, x, y) => box(c, x - 7, y - 6, 14, 12, pal.fog, pal.fog2, 1), "never seen"], view: pal => [(c, x, y) => { box(c, x - 6.5, y - 6, 13, 12, null, pal.lamp, 2.4, 3); box(c, x - 7.6, y - 7, 15.2, 14, null, pal.dark, 0.7, 3); }, "what he sees"], buoy: pal => [(c, x, y) => buoy(c, pal, x, y, 0.95), "buoy"], hut: (pal, t) => [(c, x, y) => hut(c, pal, x, y, 5.8, true), t], dim: (pal, t) => [(c, x, y) => hut(c, pal, x, y, 5.8, false), t] };
+const niceTicks = (a, b, n) => { const e = 10 ** Math.floor(Math.log10((b - a) / n)), st = [1, 2, 5, 10].map(v => v * e).find(v => (b - a) / v <= n) || 10 * e, l = []; for (let v = Math.ceil(a / st - 1e-9) * st; v <= b + 1e-9; v += st) l.push(+v.toFixed(6) || 0); return l; };
+function axes(ctx, pal, C, xs, ys) { for (const v of ys) { const y = C.Y(v); line(ctx, [[C.x, y], [C.x + C.w, y]], pal.line, 1); small(ctx, pal, String(v), C.x - 5, y, { align: "right", size: 11 }); } for (const v of xs) small(ctx, pal, String(v), C.X(v), C.y + C.h + 11, { align: "center", size: 11 }); line(ctx, [[C.x, C.y + C.h], [C.x + C.w, C.y + C.h]], pal.ink, 1.1); }
+const dashOf = w => [null, [7, 4], [2, 3]][w];
+// ---------------------------------------------------------------------------
+// The pictures of the steps
+// ---------------------------------------------------------------------------
+let runAt = null, shown = null;      // runAt: how many steps of the way are drawn while the walrus swims, or null
+const FROM = { old: [S_.ASIDE, S_.FAR, S_.NOBODY] };
+function huntMap(ctx, pal, D) {      // the bay for steps 1, 2, 3, 5, 6 and 7
+  const { s, P, summer: S, hero } = D, M = mapAt(), mine = !!P.me, way = mine ? D.you.way : runAt === null ? hero.way : hero.way.slice(0, Math.floor(runAt) + 1), seen = mine ? D.you.seen : passes(way, P.sight), full = !mine && runAt === null, gone = way.length - 1, o = { seen, path: way, pier: S.pier };
+  o.things = S.things.map((c, i) => [i, c, mine ? D.you.found.has(i) : full || hero.found.some(([k, t]) => k === i && t <= gone)]).filter(([, c]) => full || seen[c]); if (s === S_.ASIDE || s === S_.NOBODY && P.told) o.boxes = P.r ? S.mind.boxes : []; if (FROM.old.includes(s) || s === S_.PIER) { o.rings = S.old.filter((c, i) => s !== S_.PIER || !seen[c]); if (full) o.links = S.old.map((c, i) => [c, S.things[i]]).filter(([a, b]) => a !== b); }
+  if (s === S_.PARTS) { const n = P.n, where = S.mind.where; o.parts = n; const ok = range(n * n).map(() => false); for (let c = 0; c < SIDE * SIDE; c++) if (seen[c]) { const p = partOf(c, n); if (!P.buoy || c === buoyOf(p, n)) ok[p] = true; } o.names = where.map((h, p) => [h + 1, p]).filter(([, p]) => full || ok[p]); if (n === 8 && phone) o.names = o.names.filter(([, p]) => ok[p] || full); if (P.buoy) o.buoys = range(n * n).map(p => buoyOf(p, n)).filter(c => full || seen[c]); }
+  o.hero = way[way.length - 1]; o.view = mine || !full ? P.sight : 0; bayMap(ctx, pal, M, o); if (mine && !D.you.done) tap(M.x, M.y, M.c * SIDE, M.c * SIDE, (x, y) => { const c = cellAt(clamp(Math.floor((x - M.x) / M.c), 0, SIDE - 1), clamp(Math.floor((y - M.y) / M.c), 0, SIDE - 1)); swimTo(c); });
+}
+function huntSteps(ctx, pal, D) {
+  const { P, s } = D, rows = [["knows every place", D.knows.steps, pal.barB]], first = s === S_.FOG, name = D.you ? "the walrus" : "the walrus"; rows.push([name, runAt === null ? D.hero.steps : Math.floor(runAt), heroInk(pal, P.who), !D.you]); if (!first) rows.push(["somebody new", D.fresh.steps, pal.bar]); if (D.you) rows.push([D.you.done ? "you" : "you, " + D.you.found.size + " of " + P.k + " found", D.you.steps, pal.accent, true]); stepBars(ctx, pal, rows);
+}
+const room = () => (phone ? { x: 200, y: 426, w: 160, h: 98 } : { x: 450, y: 236, w: 240, h: 148 });      // for what only one step shows
+function foundRow(ctx, pal, D, R) { const n = D.P.k, per = phone ? 6 : 8, g = phone ? 26 : 29; range(n).forEach(i => { const x = R.x + 13 + (i % per) * g, y = R.y + 14 + Math.floor(i / per) * (phone ? 29 : 33), got = D.you ? D.you.found.has(i) : runAt === null || D.hero.found.some(([k, t]) => k === i && t <= runAt); disc(ctx, x, y, phone ? 10.5 : 12, got ? pal.pick : null, got ? pal.accent : pal.line, got ? 1.6 : 1.2); thing(ctx, pal, i, x, y, phone ? 0.95 : 1.05); if (got) { disc(ctx, x + 9, y + 9, 5.6, pal.accent); mark.tick(ctx, pal, x + 9, y + 9, 2.8, pal.halo); } }); }
+function pair(ctx, pal, R, says) { const y = R.y + R.h; puffin(ctx, pal, R.x + (phone ? 128 : 196), y - 4, phone ? 0.95 : 1.35); walrus(ctx, pal, R.x + (phone ? 74 : 122), y - (phone ? 22 : 30), phone ? 0.95 : 1.4, { lamp: true }); }
+const PIC = [
+  (ctx, pal, D) => {      // 1: the first summer
+    huntMap(ctx, pal, D); huntSteps(ctx, pal, D); const R = phone ? { x: 200, y: 362, w: 160, h: 160 } : { x: 450, y: 150, w: 240, h: 200 }; head(ctx, pal, "Lost in the fog", R.x, R.y + 8); foundRow(ctx, pal, D, { ...R, y: R.y + (phone ? 20 : 22) }); if (!phone || D.P.k <= 6) pair(ctx, pal, { ...R, h: phone ? 156 : 206 }); else pair(ctx, pal, { ...R, h: 158 });
+    under(ctx, pal, [K_.fog(pal), K_.way(pal, D.you ? "your way" : "his way"), ...(D.you ? [K_.view(pal)] : [])]);
+  },
+  (ctx, pal, D) => {      // 2: the same places, perhaps another pier
+    huntMap(ctx, pal, D); huntSteps(ctx, pal, D); scale(ctx, pal, D.count, D.P.who); const R = room(); foundRow(ctx, pal, D, R); if (!phone) pair(ctx, pal, { ...R, h: 146 }); under(ctx, pal, [K_.way(pal, D.you ? "your way" : "his way"), ...(D.you ? [K_.old(pal)] : []), [(c, x, y) => { for (let i = -1; i < 2; i++) box(c, x - 7, y - 1.4 + i * 4, 14, 3, pal.wood, pal.hut2, 0.7, 1); }, "pier"]]);
+  },
+  (ctx, pal, D) => {      // 3: a little to the side
+    huntMap(ctx, pal, D); huntSteps(ctx, pal, D); scale(ctx, pal, D.count, D.P.who); const { P } = D, R = room(), c = phone ? 5.4 : 7.4, a = R.x + R.w / 2, b = R.y + (phone ? 50 : 76), S_2 = (P.sight + 0.5) * c, r2 = (P.r + 0.5) * c, lim = Math.min(R.w / 2, phone ? 48 : 70); ctx.save(); ctx.beginPath(); ctx.rect(a - lim * (phone ? 1.6 : 1.7), b - lim, lim * 3.4, lim * 2); ctx.clip(); ctx.globalAlpha = 0.3; if (P.r) hatch(ctx, a - r2, b - r2, 2 * r2, 2 * r2, pal.list, 6); ctx.globalAlpha = 1; if (P.r) box(ctx, a - r2, b - r2, 2 * r2, 2 * r2, null, pal.list, 1.6); ctx.restore(); box(ctx, a - S_2, b - S_2, 2 * S_2, 2 * S_2, pal.halo, pal.lamp, 2.6, 4); box(ctx, a - S_2 - 1.6, b - S_2 - 1.6, 2 * S_2 + 3.2, 2 * S_2 + 3.2, null, pal.dark, 0.8, 5); walrus(ctx, pal, a, b, Math.min(phone ? 0.62 : 0.86, S_2 / 17)); solid(a - S_2, b - S_2, a + S_2, b + S_2, "view");
+    under(ctx, pal, [K_.old(pal), K_.list(pal), [K_.view(pal)[0], phone ? "his view" : "seen from the old place"], ...(phone ? [] : [K_.way(pal, D.you ? "your way" : "his way")])]);
+  },
+  (ctx, pal, D) => {      // 4: two borders
+    const { P } = D, x0 = phone ? 12 : 20, c = phone ? 5 : 9, a = x0 + 16.8 * c, y = phone ? 22 : 24, gap = D.gap * c, lone = P.k === 1, rows_ = [["he sees this far", P.sight, pal.ink, 0], ["the thing lies in here", P.r, pal.list, 1]]; head(ctx, pal, lone ? "The kettle and its old place" : "Two things, and the way between them", x0, y - 6, { max: phone ? 350 : 400 });
+    const base = y + (phone ? 28 : 30); line(ctx, [[x0, base], [x0 + (phone ? 200 : 360), base]], pal.line, 1.2); for (const u of lone ? [a] : [a, a + gap]) { ring(ctx, pal, u, base, phone ? 8.5 : 10); thing(ctx, pal, u === a ? 1 : 0, u, base, phone ? 0.8 : 0.95); } const span = (from, to, b, colour, t, wide_) => { line(ctx, [[from, b], [to, b]], colour, wide_); line(ctx, [[from, b - 4.5], [from, b + 4.5]], colour, wide_); line(ctx, [[to, b - 4.5], [to, b + 4.5]], colour, wide_); };
+    rows_.forEach(([t, v, colour, i]) => { const b = base + (phone ? 20 : 23) + i * (phone ? 18 : 19), h = (v + 0.5) * c, lo = Math.max(x0, a - h), hi = a + h; span(lo, hi, b, colour, t, 2.2); }); const b3 = base + (phone ? 20 : 23) + 2 * (phone ? 18 : 19); if (!lone) span(a, a + gap, b3, pal.old, "", 2.2); const tx = phone ? 222 : 400; [(phone ? "his sight: " : "how far he sees: ") + P.sight, (phone ? "moved by up to " : "where the kettle can lie now: up to ") + P.r, lone ? "no other thing" : (phone ? "to the next: " : "the way to the next thing: ") + D.gap.toFixed(1)].forEach((t, i) => { const b = base + (phone ? 20 : 23) + i * (phone ? 18 : 19); small(ctx, pal, t, tx, b, { color: pal.ink, bold: i === 1 }); });
+    const C = { x: phone ? 38 : 48, w: phone ? 320 : 636, y: phone ? 150 : 152 }; C.h = (phone ? 474 : 382) - C.y; const top = 110; C.X = r => C.x + C.w * r / 16; C.Y = v => C.y + C.h * (1 - clamp(v, 0, top) / top); head(ctx, pal, "Of the search, left: parts of 100", C.x - (phone ? 26 : 28), C.y - 16, { size: 12 }); if (P.sight < 16) { ctx.globalAlpha = 0.5; box(ctx, C.x, C.y, C.X(P.sight) - C.x, C.h, pal.pick); ctx.globalAlpha = 1; } axes(ctx, pal, C, range(9).map(i => 2 * i), [0, 25, 50, 75, 100]); small(ctx, pal, "cells moved, at most", C.x + C.w, C.y + C.h + 27, { align: "right" });
+    line(ctx, [[C.X(P.sight), C.y], [C.X(P.sight), C.y + C.h]], pal.muted, 1.4, [5, 3]); if (D.line.done) { line(ctx, DISTANCES.map((r, i) => [C.X(r), C.Y(D.line.left[i])]), heroInk(pal, P.who), 2.8); if (D.half) { line(ctx, [[C.x, C.Y(50)], [C.X(D.half), C.Y(50)], [C.X(D.half), C.Y(0)]], pal.old, 1.6, [2, 3]); small(ctx, pal, "half: " + D.half.toFixed(1), clamp(C.X(D.half) + 7, 0, C.x + C.w - 70), C.Y(0) - 11, { bold: true, color: pal.ink, halo: pal.bg }); } if (P.r) { line(ctx, [[C.X(P.r), C.y], [C.X(P.r), C.y + C.h]], pal.list, 1.6); mark[HERO[P.who]](ctx, pal, C.X(P.r), C.Y(D.now), 7); const t = inParts(D.now) + " left", right = C.X(P.r) + 12 + wide(ctx, t, 13, true) > C.x + C.w; say(ctx, t, C.X(P.r) + (right ? -12 : 11), C.Y(D.now) + (right ? -13 : 12) - (D.now < 12 ? 24 : 0), { size: 13, bold: true, color: pal.ink, align: right ? "right" : "left", halo: pal.bg }); } } else small(ctx, pal, "counting …", C.x + C.w / 2, C.y + C.h / 2, { align: "center" });
+    small(ctx, pal, "his sight", C.X(P.sight) + 5, C.y + 10, { halo: pal.bg }); drag(C.x - 8, C.y - 4, C.w + 16, C.h + 20, x => { state.r = clamp(Math.round((x - C.x) / C.w * 16), 0, 16); });
+    under(ctx, pal, [[(q, u, v) => box(q, u - 7, v - 6, 14, 12, pal.pick, pal.line, 1), phone ? "in sight" : "still in sight of the old place"], [(q, u, v) => line(q, [[u - 7, v], [u + 7, v]], pal.old, 1.8, [2, 3]), phone ? "half the search" : "half of the search is back"], [(q, u, v) => line(q, [[u, v - 7], [u, v + 7]], pal.list, 1.8), phone ? "chosen" : "the distance that you have chosen"]], true);
+  },
+  (ctx, pal, D) => {      // 5: one thing far away
+    huntMap(ctx, pal, D); huntSteps(ctx, pal, D); scale(ctx, pal, D.count, D.P.who); const { P } = D, R = room(), n = P.k + 1, C = { x: R.x + 24, y: R.y + (phone ? 20 : 26), w: R.w - 26 }; C.h = R.y + R.h - (phone ? 14 : 18) - C.y; const top = 120, bw = C.w / n; C.X = v => C.x + (v + 0.5) * bw; C.Y = v => C.y + C.h * (1 - clamp(v, 0, top) / top); small(ctx, pal, phone ? "left, by things elsewhere" : "left, by how many lie elsewhere", R.x, R.y + (phone ? 6 : 8), { color: pal.ink }); axes(ctx, pal, C, [], [0, 50, 100]); range(n).forEach(i => { if (i % (n > 9 && phone ? 2 : 1) === 0) small(ctx, pal, String(i), C.X(i), C.y + C.h + 11, { align: "center", size: 11, bold: i === P.m, color: i === P.m ? pal.ink : pal.muted }); const h = D.row.done ? C.y + C.h - C.Y(D.row.left[i]) : 0; if (h > 0) { box(ctx, C.X(i) - bw * 0.36, C.Y(D.row.left[i]), bw * 0.72, h, i === P.m ? heroInk(pal, P.who) : pal.bar); } if (i === P.m) box(ctx, C.X(i) - bw * 0.46, C.y, bw * 0.92, C.h, null, pal.accent, 1.6, 2); tap(C.X(i) - bw / 2, C.y - 8, bw, C.h + 24, () => { state.m = i; state.swim = ""; }); }); if (D.all.done) line(ctx, [[C.x, C.Y(D.all.left[0])], [C.x + C.w, C.Y(D.all.left[0])]], pal.list, 2, [6, 3]);
+    under(ctx, pal, [K_.old(pal), [(c, x, y) => line(c, [[x - 7, y], [x + 7, y]], pal.list, 2, [5, 2.5]), phone ? "all, by up to 4" : "all things by up to 4 cells"], ...(phone ? [] : [K_.way(pal, D.you ? "your way" : "his way")])]);
+  },
+  (ctx, pal, D) => {      // 6: the parts change places
+    huntMap(ctx, pal, D); huntSteps(ctx, pal, D); const { P } = D; scale(ctx, pal, D.count, P.who, D.other.done ? [[D.other.left[0]]] : []); const R = room(), size = phone ? 98 : 122, M = { x: R.x + (phone ? 60 : 114), y: R.y + (phone ? -2 : 14), c: size / SIDE }; bayMap(ctx, pal, M, { parts: P.n }); D.summer.old.forEach((c, i) => { const [x, y] = inMap(M, c); thing(ctx, pal, i, x, y, phone ? 0.62 : 0.82); }); if (P.n < 8) range(P.n ** 2).forEach(p => { const [x, y] = partBox(p, P.n), w = SIDE / P.n, spots = (phone ? [[0.3, 0.27], [0.3, 0.76]] : [[0.24, 0.24], [0.24, 0.78], [0.72, 0.24], [0.72, 0.78]]).map(([u, v]) => [x + u * w, y + v * w]), [a, b] = spots.reduce((g, q) => { const d = t => Math.min(99, ...D.summer.old.filter(c => partOf(c, P.n) === p).map(c => Math.hypot(col(c) + 0.5 - t[0], row(c) + 0.5 - t[1]))); return d(q) > d(g) + 0.01 ? q : g; }); small(ctx, pal, String(p + 1), M.x + a * M.c, M.y + b * M.c, { align: "center", size: 11, halo: pal.water }); }); (phone ? ["Last", "summer"] : ["Last summer:", "the parts and", "what lay in them"]).forEach((t, i) => small(ctx, pal, t, R.x, M.y + 14 + i * 15, { color: pal.ink }));
+    under(ctx, pal, [P.buoy ? K_.buoy(pal) : [(c, x, y) => { line(c, [[x - 7, y], [x + 7, y]], pal.water2, 2); line(c, [[x, y - 7], [x, y + 7]], pal.water2, 2); }, "border of parts"], [(c, x, y) => small(c, pal, "7", x, y + 0.5, { align: "center", bold: true, color: pal.ink }), "its old number"], [(c, x, y) => { c.globalAlpha = 0.45; mark[HERO[P.who]](c, pal, x, y, 4.6); c.globalAlpha = 1; }, P.buoy ? "if any corner tells" : "if only a buoy tells"], ...(phone ? [] : [K_.way(pal, D.you ? "your way" : "his way")])]);
+  },
+  (ctx, pal, D) => {      // 7: nobody told him
+    huntMap(ctx, pal, D); huntSteps(ctx, pal, D); const { P } = D; scale(ctx, pal, D.count, P.who); const R = room(), C = { x: R.x + 26, y: R.y + (phone ? 18 : 24), w: R.w - 30 }; C.h = R.y + R.h - (phone ? 14 : 18) - C.y; const done = D.lines.every(l => l.done), top = done ? Math.max(150, ...D.lines[1].left.map(v => Math.ceil(v / 50) * 50)) : 150; C.X = r => C.x + C.w * r / 16; C.Y = v => C.y + C.h * (1 - clamp(v, 0, top) / top); small(ctx, pal, phone ? "left, by cells moved" : "left, by the cells moved at most", R.x, R.y + (phone ? 5 : 7), { color: pal.ink }); axes(ctx, pal, C, [0, 4, 8, 12, 16], range(top / 50 + 1).map(i => 50 * i)); if (done) { const l = k => DISTANCES.map((r, i) => [C.X(r), C.Y(D.lines[k].left[i])]); line(ctx, l(0), pal.list, P.told ? 3 : 2, [6, 3]); line(ctx, l(1), heroInk(pal, P.who), P.told ? 2 : 3); if (D.count.done) mark[HERO[P.who]](ctx, pal, C.X(P.r), C.Y(D.count.left[0]), 5.5); } drag(C.x - 6, C.y - 4, C.w + 12, C.h + 20, x => { state.r = clamp(Math.round((x - C.x) / C.w * 16), 0, 16); });
+    under(ctx, pal, [K_.old(pal), [(c, x, y) => line(c, [[x - 7, y], [x + 7, y]], heroInk(pal, P.who), 3), "not told"], [(c, x, y) => line(c, [[x - 7, y], [x + 7, y]], pal.list, 2.2, [5, 2.5]), "told"], ...(P.told ? [K_.list(pal)] : [])]);
+  },
+  (ctx, pal, D) => {      // 8: huts, summer after summer
+    const { P, board: B } = D, k = P.k, h = P.h, x0 = phone ? 12 : 16, lx = phone ? 24 : 78, bw = phone ? 346 : 300, y0 = phone ? 28 : 34, rh = Math.min(phone ? 24 : 32, (phone ? 216 : 300) / k), cw = Math.min(phone ? 30 : 30, (bw - lx) / h); head(ctx, pal, "Summer " + P.year + ": the huts where he looks first", x0, 14, { max: phone ? 350 : 318 });
+    range(k).forEach(i => { const y = y0 + i * rh, z = Math.min(1, rh / 21); thing(ctx, pal, i, x0 + 8, y + rh / 2, z); if (!phone) small(ctx, pal, THING[i], x0 + 22, y + rh / 2, { color: pal.ink }); range(h).forEach(j => { const last = B.learned.last[i][j], fresh = last > 0 && P.year - last <= (P.mem >= NEVER ? 99 : P.mem), now = B.learned.drawn[i] === j, x = x0 + lx + j * cw, a = Math.min(cw, 30) - 2.5, b = rh - 3; box(ctx, x, y + 1.5, a, b, fresh ? pal.pick : null, fresh ? pal.accent : pal.line, fresh ? 1.5 : 1, 3); if (now) { box(ctx, x - 0.5, y + 1, a + 1, b + 1, null, pal.star, 2.4, 3); } if (cw > 19) { const t = last ? String(last) : ""; if (t) small(ctx, pal, t, x + a / 2 - (now && cw > 26 ? 6 : 0), y + rh / 2 + 0.5, { align: "center", size: 11, bold: fresh, color: fresh ? pal.ink : pal.muted }); } if (now && (cw > 26 || !last || cw <= 19)) mark.star(ctx, pal, x + a / 2 + (last && cw > 26 ? 6.5 : 0), y + rh / 2, Math.min(5.5, a / 2.4, b / 2.4)); }); });
+    const C = phone ? { x: 38, y: 288, w: 306, h: 182 } : { x: 384, y: 42, w: 284, h: 330 }, top = 125; C.X = y => C.x + C.w * (y - 1) / (YEARS - 1); C.Y = v => C.y + C.h * (1 - clamp(v, 0, top) / top); head(ctx, pal, phone ? "Of the search, left: parts of 100" : "Of the search, left: parts of 100", C.x - (phone ? 26 : 28), C.y - (phone ? 16 : 28), { size: 12 }); axes(ctx, pal, C, [1, 5, 10, 15, 20], [0, 50, 100]); small(ctx, pal, "summer", C.x + C.w, C.y + C.h + 26, { align: "right" });
+    const flat = (l, y) => l[Math.min(y - 1, P.mem >= NEVER ? 99 : P.mem)]; for (const [g, c] of D.curves) if (c.done && g !== h && [1, 2, 4, 8, 16].includes(g)) line(ctx, range(YEARS).map(i => [C.X(i + 1), C.Y(c.left[i])]), pal.bar, 1.6); let low = 1e9; D.curves.filter(([g, c]) => c.done && (g === h || [1, 2, 4, 8, 16].includes(g))).map(([g, c]) => [C.Y((g === h ? flat : (l, y) => l[y - 1])(c.left, YEARS)), g]).sort((a, b) => b[0] - a[0]).forEach(([y, g]) => { y = Math.min(y, low - 12); low = y; small(ctx, pal, String(g), C.x + C.w + 9, y, { bold: g === h, color: g === h ? pal.ink : pal.muted }); }); if (D.curve.done) { if (P.mem < NEVER) line(ctx, range(YEARS).map(i => [C.X(i + 1), C.Y(D.curve.left[i])]), heroInk(pal, P.who), 1.6, [3, 3]); line(ctx, range(YEARS).map(i => [C.X(i + 1), C.Y(flat(D.curve.left, i + 1))]), heroInk(pal, P.who), 3); const v = D.at(P.year); line(ctx, [[C.X(P.year), C.y], [C.X(P.year), C.y + C.h]], pal.accent, 1.5); mark[HERO[P.who]](ctx, pal, C.X(P.year), C.Y(v), 7); const t = inParts(v) + " left", right = P.year > 13; say(ctx, t, C.X(P.year) + (right ? -11 : 11), Math.max(C.y + 4, C.Y(v) - 14), { size: 13, bold: true, color: pal.ink, align: right ? "right" : "left", halo: pal.bg }); } else small(ctx, pal, "counting …", C.x + C.w / 2, C.y + C.h / 2, { align: "center" });
+    if (!phone) { small(ctx, pal, "Steps in this bay, in summer " + P.year + ":", x0, 356, { color: pal.ink, bold: true }); [["knows every hut that is in use", D.knows.steps], ["the walrus", B.steps], ["somebody new", D.fresh.steps]].forEach(([t, v], i) => { small(ctx, pal, t, x0, 374 + i * 16, { color: pal.ink }); small(ctx, pal, thousands(v), x0 + 230, 374 + i * 16, { align: "right", bold: true, color: pal.ink }); }); }
+    drag(C.x - 8, C.y - 4, C.w + 16, C.h + 20, x => { state.year = clamp(Math.round((x - C.x) / C.w * (YEARS - 1)) + 1, 1, YEARS); });
+    under(ctx, pal, [[(c, x, y) => { box(c, x - 7, y - 6.5, 14, 13, pal.pick, pal.accent, 1.5, 3); if (cw > 19) small(c, pal, "3", x, y + 0.5, { align: "center", size: 11, bold: true, color: pal.ink }); }, cw <= 19 ? (phone ? "found here" : "found here before") : phone ? "last in summer 3" : "last found here in summer 3"], [(c, x, y) => { box(c, x - 7, y - 6.5, 14, 13, null, pal.star, 2.2, 3); mark.star(c, pal, x, y, 4.5); }, "it’s here now"], ...(D.curves.length > 1 ? [[(c, x, y) => line(c, [[x - 7, y], [x + 7, y]], pal.bar, 1.8), phone ? "other numbers" : "other numbers of huts"]] : [])], true);
+  },
+  (ctx, pal, D) => {      // 9: what an empty hut gives away
+    const { P, hunt: H } = D, M = mapAt(), way = runAt === null ? H.way : H.way.slice(0, Math.floor(runAt) + 1), known = new Set(H.mind.lists.flat()), huts = range(P.k).flatMap(i => range(P.h).map(j => H.learned.cell(i, j))).filter(c => !H.things.includes(c)); bayMap(ctx, pal, M, { path: way, pier: H.pier, huts: huts.map(c => [c, known.has(c)]), things: H.things.map((c, i) => [i, c, known.has(c)]), hero: way[way.length - 1] });
+    const B = phone ? { x: 14, y: 366, w: 344 } : { x: 450, y: 20, w: 240 }, YS = phone ? [2, 3, 5, 10, 20] : [2, 3, 5, 10, 20], nx = phone ? 128 : 0, cw = phone ? (B.w - nx) / 5 : B.w / 5; head(ctx, pal, "Of the search, left in summer …", B.x, B.y); YS.forEach((y, i) => small(ctx, pal, String(y), B.x + nx + (i + 0.5) * cw, B.y + (phone ? 18 : 22), { align: "center", bold: true, color: pal.ink })); D.rows.forEach((q, k) => { const y = B.y + (phone ? 28 : 34) + k * (phone ? 32 : 52), on = k === P.know, hh = phone ? 29 : 48; box(ctx, B.x - 4, y, B.w + 8, hh, on ? pal.pick : null, on ? pal.accent : pal.line, on ? 1.8 : 1, 4); small(ctx, pal, KNOWS[k][phone ? 1 : 0], B.x + 3, y + (phone ? hh / 2 : 12), { bold: on, color: pal.ink, max: phone ? 124 : 232 }); YS.forEach((g, i) => say(ctx, q.done ? inParts(q.left[g - 1]).replace("less than 1", "<1") : "…", B.x + nx + (i + 0.5) * cw, y + (phone ? hh / 2 : 33), { size: phone ? 13 : 15, bold: true, align: "center", color: pal.ink })); tap(B.x - 4, y, B.w + 8, hh, () => { state.know = k; }); });
+    if (!phone) { small(ctx, pal, "Steps in this bay, second summer:", B.x, 232, { color: pal.ink, bold: true }); [["knows every place", D.knows.steps], ["the walrus", runAt === null ? H.steps : Math.floor(runAt)], ["somebody new", D.fresh.steps]].forEach(([t, v], i) => { small(ctx, pal, t, B.x, 251 + i * 17, { color: pal.ink }); small(ctx, pal, thousands(v), B.x + 150, 251 + i * 17, { align: "right", bold: true, color: pal.ink }); }); puffin(ctx, pal, B.x + 204, 356, 1.25); }
+    under(ctx, pal, [K_.hut(pal, "a hut on his list"), K_.dim(pal, "another hut"), ...(phone ? [] : [K_.way(pal, "his second summer")])]);
+  },
+  (ctx, pal, D) => {      // 10: ten ways side by side
+    const { P } = D, x0 = phone ? 8 : 14, y0 = phone ? 40 : 38, rh = phone ? 30.5 : 35.6, top = 125, tx = phone ? 150 : 236, C = { x: tx + 8, w: phone ? 206 : 216 }, X = v => C.x + C.w * clamp(v, 0, top) / top; head(ctx, pal, (phone ? "Left of the search, second summer" : "Of the search, left in the second summer: parts of 100"), x0 + 2, 12, { max: phone ? 356 : 460 }); for (const v of [0, 50, 100]) { line(ctx, [[X(v), y0 - 4], [X(v), y0 + 10 * rh]], v === 100 ? pal.muted : pal.line, 1, v === 100 ? [4, 3] : null); small(ctx, pal, String(v), X(v), y0 - 12, { align: "center", size: 11 }); }
+    WAY.forEach(([, , t, u], w) => { const y = y0 + w * rh, on = w === P.way, m = y + rh / 2; if (on) box(ctx, x0 - 3, y + 1, phone ? 362 : 452, rh - 2, pal.pick, pal.accent, 1.8, 4); small(ctx, pal, phone ? u : t, x0 + 3, m, { color: pal.ink, bold: on, max: tx - x0 - 4 }); line(ctx, [[X(0), m], [X(top), m]], pal.line, 1); const l = D.left.map((q, i) => [q[w], i]); line(ctx, [[X(Math.min(...l.map(q => q[0]))), m], [X(Math.max(...l.map(q => q[0]))), m]], pal.barB, 1.6); mark.glance(ctx, pal, X(D.glances[w]), m + 1); l.sort((a, b) => (a[1] === P.who) - (b[1] === P.who)).forEach(([v, i]) => mark[HERO[i]](ctx, pal, X(v), m, i === P.who ? 6 : 4.8)); tap(x0 - 3, y, phone ? 362 : 452, rh, () => { state.way = w; }); });
+    const S = D.mini.S, g = D.mini.g, B = phone ? { x: 10, y: 356, s: 126 } : { x: 484, y: 30, s: 200 }, M = { x: B.x + 4, y: B.y + 4, c: B.s / SIDE }; bayMap(ctx, pal, M, { path: D.mini.w, glances: g.l, things: S.things.map((c, i) => [i, c, true]) }); const px = phone ? 156 : 484, py = phone ? 366 : 256, pw = phone ? 208 : 206; let q = py; const put = (t, o) => wrap(ctx, t, pw, 11.5, o && o.bold).forEach(v => { small(ctx, pal, v, px, q, { color: pal.ink, ...o }); q += 15; });
+    put("In this bay: " + (g.l.length ? g.l.length + (g.l.length === 1 ? " glance" : " glances") + ", together worth " + g.sum.toFixed(1) + ", of " + g.whole.toFixed(1) + " for somebody new" : "not one glance to take again"), { bold: true }); q += 4; put(NEEDS[P.way], { color: pal.muted });
+    under(ctx, pal, [...range(3).map(i => [(c, x, y) => mark[HERO[i]](c, pal, x, y, 5), phone ? ["nearest", "rows", "round trip"][i] : WHO[i].toLowerCase()]), [(c, x, y) => mark.glance(c, pal, x - 3, y + 1), phone ? "glances" : "glances to take again, counted beforehand"]], true);
+  },
+];
+function draw(canvas, P) {      // the whole picture. Returns what it shows, and how long that took
+  const t0 = performance.now(); phone = P.narrow; const [W, H] = phone ? PHONE : WIDE, ratio = window.devicePixelRatio || 1; sharp = Math.max(1, Math.min(3, ratio)); const cw = Math.round(W * sharp), ch = Math.round(H * sharp); if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+  const ctx = canvas.getContext("2d"), pal = palette(); ctx.save(); ctx.setTransform(sharp, 0, 0, sharp, 0, 0); box(ctx, 0, 0, W, H, pal.bg); hits = []; const D = measure(P); PIC[P.step](ctx, pal, D); ctx.restore(); return { D, ms: performance.now() - t0 };
+}
+// ---------------------------------------------------------------------------
+// Words. Every number in them is taken from what is on show
+// ---------------------------------------------------------------------------
+const NUMBER = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"], word = n => NUMBER[n] ?? String(n), Word = n => word(n).replace(/^./, c => c.toUpperCase()), many = (n, a, b) => n + " " + (n === 1 ? a : b), cells = n => many(n, "cell", "cells"), NB = " ";
+const WHO = ["Nearest first", "Row by row", "Round trip"], HOW = ["He always swims to the nearest spot that he hasn’t seen yet", "He swims row by row, as wide as he sees", "He plans a short round through all that he must look at, and plans anew when something turns up"];
+const KNOWS = [["He remembers where he found each thing", "where he found it"], ["Every hut he saw, not for which thing", "every hut he saw"], ["A friend sends a list of each thing’s huts", "a friend’s list"]];
+const NEEDS = ["The program needs only a second pier. It changes the first view, not the search.", "The program needs the old places and the sight in the fog. It knows both.", "The program needs parts whose borders fit any neighbour. Whether he knows a corner again, it can’t tell.", "The program needs the old places. It can also say that things have moved.", "The program needs the huts. Whether a list goes round, it can’t tell.", "The program needs parts that look alike but for one mark each.", "The program needs the old places, to leave seven of them alone.", "The program needs the huts. It can remember which ones he has passed.", "The program needs huts that leave no trace when they’re empty.", "The program needs a rule for places where nothing looks wrong."];
+const stop_ = t => (/[?.!…]$/.test(t) ? "" : "."), titleOf = D => STEPS[D.s][1](D), textOf = D => STEPS[D.s][2](D), captionOf = D => STEPS[D.s][3](D);
+const partsLeft = v => { const t = inParts(v); return t + " of 100 parts of the search " + (t === "1" || t === "less than 1" ? "is" : "are") + " left"; }, short = v => { const t = inParts(v); return t + " of 100 " + (t === "1" || t === "less than 1" ? "is" : "are") + " left"; }, WAIT = "counting …", got = c => (c.done ? c.left[0] : NaN), told_ = (c, f) => (c.done ? f(c.left[0]) : WAIT), allThings = P => (P.k === 1 ? "the thing" : P.k === 2 ? "both things" : "all " + word(P.k));
+function verdict(D) {      // what is said while the visitor swims, and at the end
+  const { you: Y, P } = D, k = D.knows.steps, h = D.hero.steps, n = D.fresh.steps, first = D.s === S_.FOG; if (!Y.done) return Y.steps ? many(Y.steps, "step", "steps") + ", " + (Y.found.size === 0 ? "nothing" : word(Y.found.size) + " of " + word(P.k)) + " found." + (Y.inSight.size > Y.found.size ? " Something is in sight: swim onto it." : "") : first ? "Tap the fog, and he swims there. He stops when something comes into sight." : "Last summer you were here. Now tap the map and swim.";
+  const v = Y.steps, walrus_ = "the walrus (" + h + ")"; return "All found in " + many(v, "step", "steps") + ": " + (v <= k ? (v < k ? "fewer than" : "as few as") + " the walrus who knows every place (" + k + ")." : v < h ? "better than " + walrus_ + (first ? "." : ", who was told the same.") : v === h ? "exactly as many as " + walrus_ + "." : first ? "more than " + walrus_ + "." : v < n ? "more than " + walrus_ + ", fewer than somebody new (" + n + ")." : (v === n ? "as many as" : "more than") + " somebody new (" + n + ")" + ".");
+}
+const STEPS = [      // name on the button, title, text, one sentence for the small view
+  ["In the fog", D => { const { P, you: Y, hero: H } = D; return Y ? (Y.done ? "You found " + allThings(P) + " in " + many(Y.steps, "step", "steps") + ", the walrus in " + H.steps : Word(P.k) + (P.k === 1 ? " thing lies" : " things lie") + " somewhere in the fog") : "The walrus finds " + allThings(P) + " in " + H.steps + " steps"; },
+    D => "Every summer a puffin hides " + (D.P.k === 1 ? "one thing" : word(D.P.k) + " things") + " in a foggy bay, and a walrus looks for " + (D.P.k === 1 ? "it" : "them") + ". " + HOW[D.P.who] + ". He sees " + word(D.P.sight) + (D.P.sight === 1 ? " cell" : " cells") + " far and needs " + many(D.hero.steps, "step", "steps") + " here, while somebody who knew every place would need " + D.knows.steps + ". The difference is the search, and the question is how much of it comes back in the second summer.",
+    D => (D.you ? verdict(D) : "Press “You” and search the same bay yourself.")],
+  ["The pier", D => (D.P.pier ? "Another pier: nothing is left of the search" : "Same places, same pier: nothing is left of the search"),
+    D => "In the second summer " + (D.P.k === 1 ? "the thing lies where it lay" : "all things lie where they lay") + ", and the walrus remembers every place. He needs " + D.hero.steps + " steps, as many as somebody who knows everything, and we call that 0. If he needed as many as somebody new, we’d call it 100. " + (D.P.pier ? "Another pier changes his round and his first view, but it takes nothing from what he knows." : "Now let him start from another pier."),
+    D => (D.you ? verdict(D) : D.P.pier ? "He takes another round, but he searches for nothing." : "Now let him start from another pier.")],
+  ["Aside", D => { const { P } = D; return P.r === 0 ? "Nothing has moved, and nothing is left of the search" : "Up to " + cells(P.r) + " aside: " + told_(D.count, partsLeft); },
+    D => { const { P } = D, a = 2 * P.r + 1, b = 2 * P.sight + 1; return P.r === 0 ? "Pull the slider, and the puffin lays each thing a little aside." : "The puffin has laid each thing somewhere in a square of " + a + " by " + a + " cells round its old place, and has said so. " + (P.r <= P.sight ? "He sees " + word(P.sight) + " " + (P.sight === 1 ? "cell" : "cells") + " far, so he finds it from the old place at the latest." + (got(D.count) < 6 ? " There’s hardly anything to search." : "") : "From the old place he sees " + b * b + " of these " + a * a + " cells, and the others he has to search."); },
+    D => (D.you ? verdict(D) : D.P.r <= D.P.sight ? "Now pull it past his sight of " + cells(D.P.sight) + "." : "Pull the distance, or press “You” and search.")],
+  ["Two borders", D => { const { P, line: L } = D; if (!L.done) return "Where does a new search begin? " + WAIT; const a = at_(L, P.sight); return "At his sight " + inParts(a) + " of 100 are left, " + (D.half ? "at " + D.half.toFixed(1) + " cells half of the search" : "at 16 cells " + inParts(at_(L, 16))); },
+    D => { const { P, line: L } = D; if (!L.done) return "The same for all distances from 0 to 16 cells, on " + L.runs + " bays each. So far " + L.n + " of them have been counted."; const a = at_(L, P.sight); return "The same for all distances. " + (a < 12 ? "As long as a thing stays in sight of its old place, " + (a < 6 ? "hardly anything" : "only a little") + " comes back: the fog sets the first border. " : "In sight of its old place each thing is found at once, but here the whole search is short, so even small detours weigh much. ") + (D.half ? "Half of the search is back at " + D.half.toFixed(1) + " cells, that’s " + (D.half / D.gap).toFixed(1) + (P.k === 1 ? " times the width of the bay." : " times the way from one thing to the next (" + D.gap.toFixed(1) + " cells, if they lie evenly).") : "Half of the search isn’t reached within 16 cells" + (P.k === 1 ? "." : ", because the next thing is " + D.gap.toFixed(1) + " cells away.")) + (a < 12 ? " So the second border hangs above all on how many things lie in the bay: try it." : " Try a shorter sight, or fewer things."); },
+    () => "Pull the chart, the sight and the number of things."],
+  ["Elsewhere", D => { const { P } = D; return P.m === 0 ? "All things lie where they lay, and nothing is left" : (P.m === 1 ? "One thing lies" : Word(P.m) + " things lie") + " somewhere else: " + told_(D.count, short); },
+    D => { const { P } = D, one = D.row.done ? D.row.left[1] : NaN, all = got(D.all); return (P.m === 0 ? "Here nothing has moved: choose how many things may lie anywhere in the bay" : "Now " + (P.m === 1 ? "one thing" : word(P.m) + " things") + " may lie anywhere in the bay" + (P.m < P.k ? ", and the other" + (P.k - P.m === 1 ? " stays" : "s stay") : "")) + ". The walrus knows how many have moved, but not which: he swims to the old places first, and then he looks everywhere. " + (Number.isFinite(one + all) ? "One thing alone leaves " + inParts(one) + " of 100, " + (one > all + 1 ? "more than" : one < all - 1 ? "less than" : "about as much as") + " " + (P.k === 1 ? "if it moves" : allThings(P) + " moved") + " by up to " + cells(DEFAULTS.r) + " (" + inParts(all) + "). " + (P.k > 1 && one > all + 1 ? "For a single missing thing he must already search the bay until he meets it." : "") : ""); },
+    D => (D.you ? verdict(D) : "Tap a bar: how many things lie somewhere else?")],
+  ["Parts", D => { const { P } = D; return (P.buoy ? "Only a buoy tells the parts apart: " : "Any corner tells the parts apart: ") + told_(D.count, short); },
+    D => { const { P } = D, n = P.n * P.n, o = got(D.other); return "The " + n + " parts of the bay have changed places, with all that lies in them. As soon as the walrus recognises a part, he knows what’s in it and where. " + (P.buoy ? "Now they all look alike, and only the buoy in the middle has a number, so he must look into " + (n > P.k ? "one part after the other" : "the parts one by one") + "." : "Here he knows a part by any piece of its floor, and where four parts meet, one look is enough for four.") + (Number.isFinite(o) ? " " + (P.buoy ? "If any corner told him, " : "If only a buoy in the middle told him, ") + short(o).replace(/ (is|are) left/, " would be left") + "." : ""); },
+    D => (D.you ? verdict(D) : D.P.buoy ? "Go back to parts that he knows by any corner." : "And if only a buoy in the middle tells them apart?")],
+  ["Not told", D => { const { P } = D, v = got(D.count), o = got(D.other); return P.r === 0 ? "Nothing has moved, so there’s nothing to tell" : !Number.isFinite(v + o) ? (P.told ? "He was told: " : "Nobody told him: ") + WAIT : P.told ? "He was told: " + short(v) + "; if not, " + inParts(o) : "Nobody told him: " + inParts(v) + " of 100" + (v >= 100.5 ? ", worse than somebody new" : "; if told, " + inParts(o)); },
+    D => { const { P } = D, l = D.lines.every(q => q.done); if (P.r === 0) return "This summer every thing lies where it lay, so it makes no difference whether somebody tells him. Pull the distance: as soon as things leave his sight, it does."; return "Again each thing has moved by up to " + cells(P.r) + ", " + (P.told ? "and the puffin has said so." : "but nobody told the walrus.") + " Whoever isn’t told swims to each old place, looks round it up to " + cells(P.round) + " away, and only after all of them searches the rest of the bay. " + (!l ? "" : D.worse ? "From " + D.worse.toFixed(1) + " cells on " + (P.told ? "that is" : "he’s") + " slower than somebody who knows nothing. " : "Up to 16 cells " + (P.told ? "that’s" : "he’s") + " never slower than somebody who knows nothing. ") + "How far he looks round is our guess, and it moves that border."; },
+    D => (D.P.told ? "Now don’t tell him." : D.P.r <= D.P.sight ? "Pull the distance past his sight." : D.worse && D.P.r < D.worse && D.P.r < 14 ? "Pull the distance further, past " + Math.ceil(D.worse) + " cells." : "Now tell him that things have moved.")],
+  ["Huts", D => { const { P } = D; return "Summer " + P.year + " with " + (P.h === 1 ? "one hut" : word(P.h) + " huts") + " for each thing: " + (D.curve.done ? short(D.at(P.year)) : WAIT); },
+    D => { const { P } = D, M = P.mem < NEVER, end = D.curve.done ? D.curve.left[P.mem] : 0; return (P.h === 1 ? "Each thing now has one hut of its own, so it lies there every summer. The walrus looks first where he has found it before. " : "Each thing now has " + word(P.h) + " huts of its own, and every summer a lot picks one of them. The walrus looks first where he has found it before, and then everywhere, because an empty hut leaves no trace. ") + (!D.curve.done ? "" : D.halfYear ? (D.halfYear === 1 ? "" : "In summer " + D.halfYear + " less than half of the search is left for the first time. ") : "In twenty summers it never falls below half. ") + (M ? "But he remembers only " + many(P.mem, "summer", "summers") + (D.curve.done ? ", so from summer " + (P.mem + 1) + " on nothing changes any more: " + inParts(end) + (P.h === 1 || inParts(end) === "1" ? " stays" : " stay") + " for ever." : ".") : "And he forgets nothing."); },
+    D => (D.P.mem >= NEVER ? "Pull the summer in the chart, and then his memory." : "Pull the number of huts, and find how many are enough for him.")],
+  ["Empty huts", D => { const { P, rows: R } = D, v = q => (R[q].done ? inParts(R[q].left[1]) : "…"); if (P.h === 1) return "One hut for each thing: nothing is left of the search"; if (!R.every(q => q.done)) return "What does an empty hut give away? " + WAIT; return P.know === 0 ? "No trace of an empty hut: " + v(0) + " of 100 are left in the second summer" : P.know === 1 ? "An empty hut is a hut, too: " + v(1) + " of 100 are left, not " + v(0) : "A friend’s list: " + v(2) + " of 100 are left, in every summer"; },
+    D => { const { P, rows: R } = D, ok = R.every(q => q.done), v = (q, y) => inParts(R[q].left[y - 1]); return P.h === 1 ? "With one hut for each thing nothing changes from summer to summer, so after the first one there’s nothing left to search. Give each thing more huts." : "Whoever has searched the bay once has also seen most of the empty huts. If he knows a hut when he sees one, but not for which thing it is, he swims from hut to hut the next time" + (ok ? ": in the fifth summer " + v(1, 5) + " of 100 are left, where a walrus who only remembers his finds still has " + v(0, 5) : "") + ". So places that were built by hand give themselves away, unless nothing shows that they’re empty. A friend’s list, with the huts of each thing, " + (ok ? "leaves " + v(2, 2) + " at once." : "does it at once."); },
+    D => D.P.h === 1 ? "Pull up the number of huts." : ["Now let him notice the empty huts, too.", "He doesn’t know for which thing each hut is: a friend’s list would tell him.", "Compare that with huts that show when they’re empty."][D.P.know]],
+  ["Side by side", D => { const l = D.left.map(q => inParts(q[D.P.way])); return WAY[D.P.way][2] + ": " + (l.every(t => t === l[0]) ? l[0] : l[0] + ", " + l[1] + " and " + l[2]) + " of 100"; },
+    D => "Ten ways to change the bay, for three kinds of walrus: nearest spot first, row by row, and a planned round trip. Their numbers differ, but they agree on what is little and what is much. The flag needs no walrus at all: it counts the glances that must be taken again, each by the chance that something is still missing then. It says beforehand how much of the search a change leaves, for the first walrus to within " + Math.ceil(Math.max(...D.glances.map((g, w) => Math.abs(g - D.left[0][w])))) + " of 100, and it’s lowest where he must swim to single spots, as with huts and parts.",
+    D => "Tap a way. The flag is the share of glances that he must take again" + "."],
+];
+const SEEN_AS = ["A foggy bay from above, with the way of a searching walrus and bars of steps", "The bay in the second summer, with the way from a pier past the known places", "The bay with squares round the old places, in which each thing now lies", "A chart: how much of the search is left, by the distance that things have moved", "The bay with old places and things that lie elsewhere, and bars by their number", "The bay cut into parts that have changed places, beside last summer’s bay", "The bay with the loops of a walrus who wasn’t told, and two curves", "A board of huts for each thing, and curves over twenty summers", "The bay with many huts, and a table of what is left in later summers", "A table of ten ways with three marks and a flag each, and a small bay with glances"];
+// ---------------------------------------------------------------------------
+// Beside the picture: the legend, what is counted, and the inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id), view = $("view");
+function el(tag_, text, cls) { const e = document.createElement(tag_); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function aside(paint) { const keep_ = [labels, figures, phone, hits, sharp]; labels = figures = null; phone = false; hits = []; paint(); [labels, figures, phone, hits, sharp] = keep_; }      // drawing outside the picture leaves no trace in it
+const countedOn = c => (c.before ? (c.runs ? "Counted beforehand on " + thousands(c.runs) + " bays." : "This needs no count: he does exactly what somebody does who knows everything.") : c.done ? "Counted just now on " + thousands(c.runs) + " bays; that can be off by about five." : "Counting: " + c.n + " of " + c.runs + " bays.");
+function renderSide(D) {
+  const box_ = $("side"), { s, P } = D, pal = palette(), p = x => box_.append(el("p", x)), h3 = t => box_.append(el("h3", t)); box_.textContent = ""; h3("Legend");
+  aside(() => {
+    const lg = el("ul", null, "legend"), item = ([m, text]) => { const li = el("li"), c = el("canvas"); c.width = 76; c.height = 44; c.style.width = "38px"; c.style.height = "22px"; c.style.flex = "none"; const ctx = c.getContext("2d"); ctx.scale(2, 2); m(ctx, 19, 11); li.append(c, el("span", text)); lg.append(li); }, heroMark = i => item([(c, x, y) => mark[HERO[i]](c, pal, x, y, 6), WHO[i].toLowerCase()]);
+    if (KIND[s] || s === S_.EMPTY) { item([(c, x, y) => walrus(c, pal, x, y + 1, 0.62), "the walrus, where he found the last thing"]); item(K_.way(pal, "his way" + (D.you ? ", or yours" : ""))); item([(c, x, y) => { for (let i = -1; i < 2; i++) box(c, x - 9, y - 1.6 + i * 4.6, 18, 3.4, pal.wood, pal.hut2, 0.8, 1); }, "the pier where he starts"]); if (s !== S_.EMPTY) item(K_.fog(pal)); if (D.you) item(K_.view(pal)); }
+    if ([S_.PIER, S_.ASIDE, S_.FAR, S_.NOBODY].includes(s)) item(K_.old(pal)); if (s === S_.ASIDE || s === S_.NOBODY && P.told) item([K_.list(pal)[0], "the thing can lie anywhere in this square"]); if (s === S_.PARTS && P.buoy) item([K_.buoy(pal)[0], "a buoy with the number of its part"]); if (s === S_.EMPTY) { item(K_.hut(pal, "a hut where he looks")); item(K_.dim(pal, "a hut that he doesn’t know of")); }
+    if (s === S_.SIDE) { range(3).forEach(heroMark); item([(c, x, y) => mark.glance(c, pal, x, y + 3), "glances to take again, counted beforehand"]); item([(c, x, y) => { c.globalAlpha = 0.4; box(c, x - 8, y - 8, 16, 16, pal.glance, null, 1, 2); c.globalAlpha = 1; box(c, x - 8, y - 8, 16, 16, null, pal.glance, 1.1, 2); }, "on the small map: one glance. The fuller, the likelier it’s needed"]); } else heroMark(P.who); box_.append(lg);
+  });
+  h3("What counts"); p("A step goes to one of the eight neighbouring cells. " + (s === S_.SIDE && P.sea ? "" : "The bay has 32 by 32 cells. ") + "He sees all cells up to " + word(P.sight) + " columns and rows away" + (P.k === 1 && s !== S_.SIDE ? ", and the hunt ends with the thing in hand." : ", and the hunt ends with the last thing in hand."));
+  if (s !== S_.FOG) p("Left of the search: his steps less those of somebody who knows every place, as a share of the same difference for somebody new. All three search in the same way in the same bay."); if (D.count && s !== S_.FOG) p(countedOn(D.count)); if (s === S_.BORDERS) p(countedOn(D.line)); if (s === S_.YEARS) p(countedOn(D.curve).replace("bays", "bays, through all summers")); if (s === S_.EMPTY) p(countedOn(D.rows[1]).replace("bays", "bays, through all summers")); if (s === S_.SIDE) { p("Counted beforehand, " + (P.sea ? "on " + thousands(D.runs) + " bays of 64 by 64 cells, the size of the sea on our page" : "on " + thousands(D.runs) + " bays of 32 by 32 cells") + ", with eight things and a sight of two cells (the round trip on " + thousands(D.runs2) + "). The small map shows your bay."); p(P.way + 1 + ". " + WAY[P.way][2] + ". " + NEEDS[P.way]); }
+  if (s !== S_.SIDE) p(WHO[P.who] + ": " + HOW[P.who].replace(/^He/, "he") + "."); if (s === S_.NOBODY) p("The program knows how far each thing has moved. It doesn’t know how far somebody will look round."); if (s === S_.YEARS || s === S_.EMPTY) p("The program knows the huts and this summer’s lot. What he remembers, and whether he has a list, it can’t know.");
+  if (!P.inside) return; h3("The inside"); const list = l => { const e = el("div", null, "long num"); e.tabIndex = 0; e.setAttribute("role", "region"); e.setAttribute("aria-label", "List"); l.forEach(t => e.append(el("p", t))); box_.append(e); }, at = c => "column " + (col(c) + 1) + ", row " + (row(c) + 1), f1 = v => (Number.isFinite(v) ? v.toFixed(1) : "…"), when = (H, i) => { const q = H.found.find(([k]) => k === i); return q ? "found after " + many(q[1], "step", "steps") : "not found"; };
+  if (KIND[s]) { if (P.me && !D.you.done) p("Not before you’ve found everything."); else list(D.summer.things.map((c, i) => THING[i] + ": " + at(c) + (D.summer.old[i] !== c ? " (last summer " + at(D.summer.old[i]) + ")" : "") + ", " + when(D.hero, i)).concat("steps: " + D.hero.steps + "; who knows every place " + D.knows.steps + "; somebody new " + D.fresh.steps).concat(s === S_.NOBODY ? DISTANCES.map((r, i) => "up to " + r + ": told " + f1(D.lines[0].left[i]) + ", not told " + f1(D.lines[1].left[i])) : [])); }
+  if (s === S_.BORDERS) list(DISTANCES.map((r, i) => "up to " + r + ": " + f1(D.line.left[i]))); if (s === S_.YEARS) list(range(YEARS).map(y => "summer " + (y + 1) + ": " + f1(D.curve.done ? D.at(y + 1) : NaN) + (P.mem < NEVER ? " (if he forgot nothing " + f1(D.curve.left[y]) + ")" : ""))); if (s === S_.EMPTY) list(range(YEARS).map(y => "summer " + (y + 1) + ": finds " + f1(D.rows[0].left[y]) + ", every hut " + f1(D.rows[1].left[y]) + ", list " + f1(D.rows[2].left[y])));
+  if (s === S_.SIDE) list(WAY.map(([, , t], w) => w + 1 + ". " + t + ": " + D.left.map((q, i) => WHO[i].toLowerCase() + " " + f1(q[w])).join(", ") + "; glances " + f1(D.glances[w])));
+}
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence
+// caption and the step's one or two key controls; everything else moves behind "More".
+// The existing elements are moved, not copied, so every id and listener stays the same.
+// ---------------------------------------------------------------------------
+const LAY = { order: [], placed: -1 };
+const holder = id => $(id).closest("label, .ctl");
+function applyLayout() {
+  if (!state.embed) return;
+  const mk_ = (tag_, cls, html) => { const e = document.createElement(tag_); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  // step buttons: number and name in separate spans, so narrow layouts can show the number only
+  [...$("steps").children].forEach((b, i) => { b.textContent = ""; b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm")); b.lastChild.textContent = " " + STEPS[i][0]; b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0]; });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step");
+  $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement, nav = mk_("div", "cnav"), key_ = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more_ = mk_("div", "cmore");
+  key_.id = "ckey"; cap_.id = "ccap"; more_.id = "more"; cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true"); explain.removeAttribute("aria-live"); nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next")); oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn"; moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), first = credit.querySelector("a:not(#openFull)"), open = $("openFull"); credit.textContent = ""; credit.append(el("span", "After ", "aft"), first, " · ", open); foot.append(moreBtn, credit);
+  // "More": the full text, the numbers under the picture and all settings on the left; the legend and the inside on the right
+  const left = mk_("div"), right = mk_("div"); left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls); right.append($("side")); more_.append(left, right); stage.after(nav, cap_, key_, foot, more_);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key_; LAY.nav = nav; moreBtn.addEventListener("click", () => { state.more = !state.more; update(); }); window.addEventListener("resize", fitNav);
+}
+// Show as many step names as fit on one row: all of them, only the current one, or none.
+function fitNav() {
+  const nav = LAY.nav, over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5;      // measured from the last button, because a row that only runs into the right padding doesn't change scrollWidth
+  nav.classList.remove("tight", "tighter"); if (over()) nav.classList.add("tight"); if (over()) nav.classList.add("tighter");
+}
+function syncCaption(D) { if (!state.embed) return; const cap_ = $("ccap"), t = (state.step + 1) + ". " + titleOf(D), now = t + stop_(t) + " " + captionOf(D); if (cap_.dataset.now === now) return; cap_.dataset.now = now; cap_.textContent = ""; cap_.append(el("strong", t + stop_(t)), " " + captionOf(D)); }
+function syncLayout() {
+  if (!state.embed) return; view.parentElement.style.background = palette().bg; $("more").hidden = !state.more; const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more)); b.title = state.more ? "" : "The full explanation, the legend, the name and every setting"; fitNav();
+  if (LAY.placed === state.step) return; LAY.placed = state.step;      // only move controls when the step changes, never while one is being dragged
+  const keys = KEYS[state.step].map(holder); for (const node of keys) LAY.key.append(node); for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+let written = "";      // the address as this page wrote it last; if it’s another one, a hashchange is on its way and must not be written over
+function writeHash() { history.replaceState(null, "", "#" + stateParams(false)); written = location.hash; $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true); }      // the full demo opens in the same state, without embed, steps and more
+function goTo(i) { const to = clamp(i, state.lo, state.hi); if (to === state.step) return; halt(); state.step = to; state.swim = ""; state.me = atFirst(to); update(); }
+const GROUPS = ["me", "who", "pier", "buoy", "n", "told", "know", "sea"];      // rows of buttons, one of which is pressed
+const SLIDERS = { k: [v => String(v), () => [1, 12]], sight: [v => cells(v), () => [1, 4]], r: [v => (v ? cells(v) : "not at all"), () => [0, 16]], m: [v => v + " of " + state.k, () => [0, state.k]], round: [v => cells(v), () => [1, 8]], h: [v => many(v, "hut", "huts"), () => [0, H_STEPS.length - 1]], mem: [v => (v >= NEVER ? "for ever" : many(v, "summer", "summers")), () => [1, NEVER]], year: [v => String(v), () => [1, YEARS]] };
+const posOf = (k, v) => (k === "h" ? H_STEPS.indexOf(v) : v), valueAt = (k, p) => (k === "h" ? H_STEPS[clamp(p, 0, H_STEPS.length - 1)] : p);
+function buildControls() {
+  STEPS.forEach(([short_], i) => { const b = el("button", (i + 1) + ". " + short_); b.type = "button"; b.dataset.step = i; b.addEventListener("click", () => goTo(i)); $("steps").appendChild(b); });
+  WAY.forEach(([, , , t], i) => { const o = el("option", i + 1 + ". " + t); o.value = i; $("way").append(o); }); for (const k of GROUPS) { const b = document.querySelector("[data-" + k + "='0']") || document.querySelector("[data-" + k + "]"); b.id = k + b.getAttribute("data-" + k); }
+}
+const ANEW = ["seed", "k", "sight", "pier", "r", "m", "buoy", "n", "me"];      // whoever changes one of these gets another hunt: the visitor’s way is forgotten
+function set(k, v) { halt(); if (ANEW.includes(k)) state.swim = ""; state[k] = v; if (k === "k") state.m = Math.min(state.m, v); update(pull ? "pull" : undefined); }
+function swimTo(c) { const D = shown; if (!D || !D.you || D.you.done) return; const at = D.you.way[D.you.way.length - 1]; if (c === at) return; halt(); const to = D.you.go(c); if (to < 0 || state.swim.length >= 800) return; const l = state.swim.match(/../g) || [], cell = q => cellAt(parseInt(q[0], 32), parseInt(q[1], 32)), n = l.length;      // a straight stretch that goes on is kept as one
+  if (n && !D.you.stops.has(cell(l[n - 1]))) { const from = n > 1 ? cell(l[n - 2]) : D.summer.pier, long = straight(from, to), short_ = straight(from, cell(l[n - 1])).concat(straight(cell(l[n - 1]), to)); if (long.join() === short_.join()) l.pop(); } l.push(spell(to)); state.swim = l.join(""); update(); }
+// ---------------------------------------------------------------------------
+// The walrus swims only after a click and stops by himself. If less motion is wished for, each click goes on by a sixth of the way
+// ---------------------------------------------------------------------------
+let frame_ = 0, startAt = 0;
+const swims = () => (shown && shown.hero ? shown.hero.way.length - 1 : 0), PACE = 26;
+function halt() { cancelAnimationFrame(frame_); frame_ = 0; runAt = null; }
+function run() {
+  if (state.me) { set("me", 1); return; } const n = swims(); if (!n) return; if (calm.matches) { const next = (runAt ?? 0) + Math.max(1, Math.ceil(n / 6)); if (next >= n) halt(); else runAt = next; update("run"); return; }
+  if (runAt !== null) { halt(); update(); return; } startAt = 0; runAt = 0; update("run"); frame_ = requestAnimationFrame(goOn);
+}
+function goOn(now) { if (runAt === null) return; if (!startAt) startAt = now; const was = Math.floor(runAt); runAt = (now - startAt) / 1000 * Math.max(PACE, swims() / 9); if (runAt >= swims()) { halt(); update(); return; } if (Math.floor(runAt) !== was) draw(view, state); frame_ = requestAnimationFrame(goOn); }
+function showRun() { $("go").textContent = state.me ? "Start again" : calm.matches ? (runAt === null ? "Watch him, bit by bit" : "Go on") : runAt === null ? "Watch him swim" : "Stop"; $("go").disabled = !!state.me && !state.swim; }
+let galleryTimer = 0, moreTimer = 0, renderCount = 0, galleryFor = "", pull = null, swallow = false, drawnAt = 0;      // pull: what is being pulled; swallow: the click that follows must be ignored
+const SOME = ["Kettle Cove", "Grey Sound", "Lantern Bay", "Cold Elbow", "Mussel Reach", "The Long Bight", "Button Harbour", "Whistle Bay"];
+function drawGallery() {               // other names
+  const box_ = $("gallery"), id = themeName(); if (id === galleryFor) return; galleryFor = id; box_.textContent = "";
+  SOME.forEach((seed, i) => { const b = el("button"), cv = el("canvas"); b.type = "button"; cv.width = 420; cv.height = 420; const t = el("span", seed); b.append(cv, t); box_.appendChild(b); b.addEventListener("click", () => { state.step = clamp(S_.FOG, state.lo, state.hi); state.me = 0; set("seed", seed); window.scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" }); });
+    setTimeout(() => { if (galleryFor !== id) return; const c = cv.getContext("2d"), pal = palette(), D = measure({ ...DEFAULTS, seed, step: S_.FOG, me: 0 }); aside(() => { sharp = 1; c.setTransform(2, 0, 0, 2, 0, 0); box(c, 0, 0, 210, 210, pal.bg); bayMap(c, pal, { x: 9, y: 9, c: 6 }, { seen: passes(D.hero.way, 2), path: D.hero.way, pier: D.summer.pier, things: D.summer.things.map((q, j) => [j, q, true]) }); }); t.textContent = seed + ": " + D.hero.steps + " steps, " + D.knows.steps + " for who knows"; }, 40 * i);
+  });
+}
+// On a narrow page the picture is drawn narrow, at full text size, instead of being scaled down.
+const isNarrow = () => view.parentElement.clientWidth < 520, headOf = D => "Step " + (D.s + 1) + " of " + N_STEPS + ": " + titleOf(D), FIRST = 60, SLICE = 24;
+function update(quiet) {      // quiet: "pull" or "run" while something moves (the address waits), "more" for the next portion of a count
+  // Colour theme: "" follows the system (Auto) and writes no theme to the address.
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme; document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow(); document.body.classList.toggle("narrow", state.narrow); const s = state.step; if (quiet !== "more") {
+    for (const k of Object.keys(SHOWN)) holder(k).hidden = !SHOWN[k].includes(s); for (const k of TICKBOX) $(k).checked = state[k]; $("way").value = state.way;
+    for (const k of GROUPS) document.querySelectorAll("[data-" + k + "]").forEach(b => b.setAttribute("aria-pressed", String(+b.getAttribute("data-" + k) === state[k]))); [...$("steps").children].forEach((b, i) => { b.setAttribute("aria-pressed", String(i === s)); b.hidden = i < state.lo || i > state.hi; }); $("prev").disabled = s <= state.lo; $("next").disabled = s >= state.hi; if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+    syncLayout(); showRun(); if (!quiet) writeHash(); for (const [k, [say_, ends]] of Object.entries(SLIDERS)) { const e = $(k), [a, b] = ends(), t = say_(state[k]); e.min = a; e.max = b; e.step = 1; e.value = posOf(k, state[k]); $(k + "Out").textContent = t; e.setAttribute("aria-valuetext", t); }
+  }
+  waiting = []; const t0 = performance.now(); measure(state); if (waiting.length) work(t0 + (quiet === "more" ? SLICE : FIRST)); waiting = []; const { D, ms } = draw(view, state), title_ = titleOf(D); D.busy = waiting.length > 0; shown = D; drawnAt = performance.now();
+  for (const [id, t] of [["stepTitle", headOf(D)], ["stepText", textOf(D)]]) if ($(id).textContent !== t) $(id).textContent = t; renderSide(D); syncCaption(D);
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms"; $("budgetLine").textContent = "“" + (state.seed.length > 18 ? state.seed.slice(0, 17) + "…" : state.seed) + "”, " + (s === S_.SIDE ? "eight things, a sight of two cells" : many(state.k, "thing", "things") + ", a sight of " + cells(state.sight)); view.setAttribute("aria-label", SEEN_AS[s] + ". Step " + (s + 1) + ": " + title_ + stop_(title_) + " " + captionOf(D));
+  clearTimeout(moreTimer); clearTimeout(galleryTimer); if (D.busy) { moreTimer = setTimeout(portion, 0); if (renderCount === 0) return; }      // the next portion of a count; the test hook waits for the first complete picture
+  renderCount++; window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: renderCount, ms, busy: D.busy }; if (!state.embed && !pull && runAt === null && !D.busy) galleryTimer = setTimeout(drawGallery, 250);
+}
+function portion() { if (pull || runAt !== null) { moreTimer = setTimeout(portion, 200); return; } work(performance.now() + SLICE); if (waiting.length && performance.now() - drawnAt < 400) { moreTimer = setTimeout(portion, 0); return; } update("more"); }
+// ---- By hand: tap and pull, or the keys ----
+const placeAt = e => { const r = view.getBoundingClientRect(), w = state.narrow ? PHONE : WIDE; return [(e.clientX - r.left) * w[0] / r.width, (e.clientY - r.top) * w[1] / r.height]; };
+const under_ = (x, y) => { for (let i = hits.length - 1; i >= 0; i--) { const h = hits[i]; if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) return h; } return undefined; };
+const SWIM = { w: [0, -1], a: [-1, 0], s: [0, 1], d: [1, 0], q: [-1, -1], e: [1, -1], z: [-1, 1], y: [-1, 1], c: [1, 1] };
+function byKey(e) {      // true if the key was for the picture
+  const key = e.key.toLowerCase(), s = state.step; if (pull || !(key in SWIM)) return false; const [dx, dy] = SWIM[key];
+  if (state.me && shown.you) { if (shown.you.done) return true; const at = shown.you.way[shown.you.way.length - 1], x = clamp(col(at) + dx, 0, SIDE - 1), y = clamp(row(at) + dy, 0, SIDE - 1); if (cellAt(x, y) !== at) swimTo(cellAt(x, y)); return true; }
+  if (dx && dy || key === "y") return false; const turn = (k, d) => { const [a, b] = SLIDERS[k] ? SLIDERS[k][1]() : NUMBERS[k] ?? [0, 9]; set(k, valueAt(k, clamp(posOf(k, state[k]) + d, a, b))); return true; }, k = { [S_.PIER]: ["pier", "pier"], [S_.ASIDE]: ["r", "sight"], [S_.BORDERS]: ["r", "sight"], [S_.FAR]: ["m", "k"], [S_.PARTS]: ["buoy", "buoy"], [S_.NOBODY]: ["r", "told"], [S_.YEARS]: ["year", "h"], [S_.EMPTY]: ["h", "know"], [S_.SIDE]: ["sea", "way"] }[s]; if (!k) return false; return dx ? turn(k[0], dx) : turn(k[1], ["way", "know", "told", "pier", "buoy"].includes(k[1]) ? dy : -dy);
+}
+function bind() {
+  const go = d => goTo(state.step + d), on = (id, what) => $(id).addEventListener("click", what); on("prev", () => go(-1)); on("next", () => go(1)); on("go", run);
+  on("reroll", () => { const a = ["Barnacle", "Button", "Cold", "Crooked", "Driftwood", "Foggy", "Grey", "Herring", "Kelp", "Kettle", "Lantern", "Long", "Mussel", "Old Rope", "Pebble", "Quiet", "Seven Step", "Slipper", "Teaspoon", "Whistle"], b = ["Bay", "Bight", "Cove", "Creek", "Elbow", "Harbour", "Haven", "Inlet", "Reach", "Sound"], r = crypto.getRandomValues(new Uint32Array(3)); set("seed", a[r[0] % a.length] + " " + b[r[1] % b.length] + " " + (1 + r[2] % 99)); });      // a new name. Only this choice isn’t seeded
+  $("seed").addEventListener("change", e => { set("seed", e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  for (const k of Object.keys(SLIDERS)) $(k).addEventListener("input", e => set(k, valueAt(k, parseInt(e.target.value, 10) || 0))); $("way").addEventListener("change", e => set("way", clamp(parseInt(e.target.value, 10) || 0, 0, 9)));
+  for (const k of TICKBOX) $(k).addEventListener("change", e => { halt(); state[k] = e.target.checked; update(); }); for (const k of GROUPS) document.querySelectorAll("[data-" + k + "]").forEach(b => b.addEventListener("click", () => set(k, +b.getAttribute("data-" + k))));
+  const go_ = (x, y) => { halt(); pull.h.move(x, y); state.swim = ""; update("pull"); };
+  view.addEventListener("pointerdown", e => { swallow = false; if (e.button) return; const [x, y] = placeAt(e), h = under_(x, y); if (!h || !h.move) return; pull = { h, x, y, moved: e.pointerType !== "touch" }; if (pull.moved) { go_(x, y); try { view.setPointerCapture(e.pointerId); } catch { /* a pointer made by a test */ } } });
+  view.addEventListener("pointermove", e => { const [x, y] = placeAt(e); if (!pull) { if (e.pointerType === "mouse") { const h = under_(x, y); view.style.cursor = h ? (h.move ? "ew-resize" : "pointer") : ""; } return; } if (!pull.moved) { const dx = Math.abs(x - pull.x), dy = Math.abs(y - pull.y); if (Math.max(dx, dy) < 6) return; if (dy > dx) { pull = null; return; } pull.moved = true; try { view.setPointerCapture(e.pointerId); } catch { /* a pointer made by a test */ } } go_(x, y); });      // a finger that moves up or down scrolls the page
+  const letGo = e => { if (!pull) return; if (!pull.moved && e.type === "pointerup") pull.h.move(pull.x, pull.y); pull = null; swallow = true; halt(); update(); }; view.addEventListener("pointerup", letGo); view.addEventListener("pointercancel", letGo);
+  view.addEventListener("click", e => { if (swallow) { swallow = false; return; } const [x, y] = placeAt(e), h = under_(x, y); if (h && !h.move) { halt(); h.go(x, y); update(); } });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { halt(); state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  $("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; } catch { $("copy").textContent = "Copy the address bar"; } setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500); });
+  document.addEventListener("keydown", e => { if (e.target.closest && e.target.closest("input, textarea, select") || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); if (e.key === " " && !holder("go").hidden && !(e.target.closest && e.target.closest("button, a"))) { e.preventDefault(); if (!e.repeat && !$("go").disabled) run(); return; } if (byKey(e)) e.preventDefault(); });
+  window.addEventListener("hashchange", () => { halt(); const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); }); window.addEventListener("resize", () => { if (location.hash === written && isNarrow() !== state.narrow) { halt(); update(); } }); darkQuery.addEventListener("change", () => { halt(); update(); }); calm.addEventListener("change", () => { halt(); update(); }); document.addEventListener("visibilitychange", () => { if (document.hidden && runAt !== null) { halt(); update(); } });
+  // Embedded: tell the parent page how tall we are, so it can size the frame without scroll bars.
+  if (window.parent !== window && "ResizeObserver" in window) { let last_ = 0; new ResizeObserver(() => { if (!state.embed) return; const height = Math.ceil(document.body.getBoundingClientRect().height); if (height !== last_) { last_ = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); } }).observe(document.body); }
+}
+buildControls();
+readHash();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

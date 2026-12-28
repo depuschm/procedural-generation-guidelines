@@ -9,7 +9,7 @@ The makers began with a generator and gave it up in 2014, before anybody could b
 - **Two ways of generating failed, for different reasons.** Pieces of 16 metres, put together by lot, made flat land. Land from formulas felt less special than places made by hand, and the two didn't go together ([SteveRock, June 2014](https://forums.unknownworlds.com/discussion/134904/prefab-areas-the-move-away-from-procedural-generation), [Unknown Worlds, August 2014](https://unknownworlds.com/en/news/friday-subnautica-dev-blog)).
 - **The cheapest lot fooled many players.** Each new game starts at another place, and many thought that the whole sea was generated ([Cleveland, GDC 2019](https://www.youtube.com/watch?v=7R-x9NSBS2Y)).
 - **Years later the studio tried again, with minerals.** For Subnautica 2 a tool was to deal them out anew in every game. That lot was dropped. If "the titanium is like 3 ft to the left", nobody notices ([Duck, Unreal Fest 2026](https://www.youtube.com/watch?v=AalP65lrtpo)).
-- **What counts is how many places a player must look at again.** In [our model](#what-does-a-lot-give-back) a new start gives back nothing of the search, and new places for whole areas hardly anything. Eight fixed places for each rare thing, made by hand and drawn by lot, still give back most of it in the tenth game, as long as nobody publishes a list.
+- **What counts is how many looks a player must take again.** In [our model](#what-does-a-lot-give-back) a new start gives back nothing of the search, and new places for whole areas hardly anything. Eight fixed places for each rare thing, made by hand and drawn by lot, still give back most of it in the tenth game, as long as nobody publishes a list and nothing shows that a place is empty.
 
 A note on evidence. Nearly everything here comes from the makers: their blog, their forum, which is closed but can still be read, two talks and a launch stream. We read the talks and the stream as captions made by a machine, without the pictures, and those of the stream break off before its end. Posts by players are marked Observed. Nothing comes from the game's files. The studio itself has published how its land is stored, and only that text is used here. People of the forum keep the names that they use there. SteveRock did the terrain technology, and Flayra is the director Charlie Cleveland ([Cleveland, October 2014](https://unknownworlds.com/en/news/subnautica-earliest-access-state-game)).
 
@@ -128,15 +128,26 @@ A sea of 64 by 64 cells is divided into 16 areas. Eight things that a player nee
 | Each thing, to any cell of its own area | 20 | 103 | [our model](#how-our-numbers-were-made) |
 | The 16 areas change places, and any corner of one tells which it is | 4 | – | [our model](#how-our-numbers-were-made) |
 | The same, but only the middle of an area tells it | 20 | – | [our model](#how-our-numbers-were-made) |
+| One thing, to any cell of the sea, while seven stay | 41 | – | [our model](#how-our-numbers-were-made) |
 | All things, to any cell of the sea | 100 | 150 | [our model](#how-our-numbers-were-made) |
 
-**Duck is right about the titanium.** As long as a thing stays in sight of its old place, nothing of the search comes back. In the toy the limit is how far one can see.
+**Duck is right about the titanium.** As long as a thing stays in sight of its old place, nothing of the search comes back. In the toy the first limit is how far one can see. A second one, where half of the search is back, lies at about 16 cells here. It follows the gap between two things more than the haze ([demo](../../demos/the-walrus-has-been-here-before.html#step=4)).
+
+**One thing far beats all things a little.** If a single thing lies anywhere and seven stay, 41 of 100 are back. If all eight move by up to 4 cells, it's 4. The search ends with the last thing, and for one that is missing a player must look through everything that wasn't on the way.
 
 **SteveRock's doubt holds, too, if areas can be recognised.** We had expected that new places for the 16 areas would give back a quarter of the search. It was 4 in 100. One look at a corner settles where a whole area is. If only a landmark in its middle tells it, it's 20.
 
 **A new start gives back nothing.** Only somebody who must first find a landmark loses a little. What it changes is the first view. Somebody who stopped the first game after 100 steps has seen 16 in 100 cells of the sea. In 39 of 100 second games this player finds nothing known in the first view. After a first game of 800 steps, with nearly all seen, that happens in fewer than 1 in 100 ([our model](#how-our-numbers-were-made)). So the lot for the start works on people who have seen little. That fits what Cleveland tells: players believed in a new world, and could replay it "maybe a couple times" ([Cleveland, GDC 2019](https://www.youtube.com/watch?v=7R-x9NSBS2Y)).
 
-**Not being told can be worse than being new.** From about 12 cells on, players who trust their memory need longer than a newcomer. They go to the old place, circle around it, and only then look elsewhere. When that begins to hurt depends on how far they circle, which is our guess. The more things move, the more a game should say so.
+**Not being told can be worse than being new.** From about 10 to 12 cells on, players who trust their memory need longer than a newcomer. They go to the old place, circle around it, and only then look elsewhere. When that begins to hurt depends on how far they circle, which is our guess. The more things move, the more a game should say so.
+
+In the next demo a walrus comes back each summer to a foggy bay of 32 by 32 cells, where a puffin has hidden eight things. Other numbers come out than in our larger sea, but the ways stand in the same order.
+
+<div class="demo" data-demo="the-walrus-has-been-here-before" data-step="5" data-steps="2-7" markdown>
+
+[Interactive demo: The walrus has been here before, steps 2 to 7](../../demos/the-walrus-has-been-here-before.html#step=5&steps=2-7)
+
+</div>
 
 ### A few places made by hand
 
@@ -149,11 +160,19 @@ A thing needn't move to just any spot. Say each has a few fixed places, spread o
 | 8 | 97 | 87 | 64 | 33 | 15 | [our model](#how-our-numbers-were-made) |
 | 16 | 99 | 95 | 86 | 66 | 24 | [our model](#how-our-numbers-were-made) |
 
-- **Eight places are nearly as good as any place, at first.** In the second game 97 of 100 parts of the search are back, and in the tenth still 64 ([our model](#how-our-numbers-were-made)).
+- **Eight places are nearly as good as any place, at first, if an empty one leaves no trace.** In the second game 97 of 100 parts of the search are back, and in the tenth still 64 ([our model](#how-our-numbers-were-made)). This player notes only where a thing was found. Our first version didn't say so, and it matters. A player who knows an empty place again when it comes into sight has seen most of the 64 places in the first game. For this one 45 are left in the second game, 29 in the fifth and 25 in the tenth ([demo](../../demos/the-walrus-has-been-here-before.html#step=9)).
 - **A list from other players ends it at once.** With 8 places the search falls to 15, in the second game as in the twentieth ([our model](#how-our-numbers-were-made)). A sea generated anew for each game has no such list, unless players share its seed. A lot over hand-made places does, and players tell each other to look it up ([Forum, on fragments by lot, February 2018](https://steamcommunity.com/app/264710/discussions/0/1700541698690643632/), Observed).
 - **Not where it lay before.** If the lot never repeats a place until all were used, 8 places give the full search for 8 games, and after that 15 ([our model](#how-our-numbers-were-made)). But a program can only do this if it keeps a note outside the single save.
 - **A readable sea has less to give back.** If players know the area of each thing, they search there first, and at most 20 in 100 can come back, however the lot falls ([our model](#how-our-numbers-were-made)). That's the price of step 8, where each material got a place of its own so that nobody searches in vain.
 - **For common things none of this matters.** With one of each kind in the sea, a newcomer needs 770 steps and somebody who knows all places 140. With 16 of each it's 101 against 38, with 64 it's 27 against 20 ([our model](#how-our-numbers-were-made)). A lot is worth its price for the few rare things.
+
+The next demo shows it for the smaller bay, with huts that the walrus remembers, sees or has on a list from a friend. Dummies that are never used help to hide the empty huts, but it takes many: with 64 huts in use and 64 more, 75 of 100 are left in the second summer in place of 60.
+
+<div class="demo" data-demo="the-walrus-has-been-here-before" data-step="9" data-steps="8-10" markdown>
+
+[Interactive demo: The walrus has been here before, steps 8 to 10](../../demos/the-walrus-has-been-here-before.html#step=9&steps=8-10)
+
+</div>
 
 What can the program know? The place that it drew, the haze, and the number of places. It can't know whether the player has read a list or remembers the last game. And our numbers count steps, not joy. A long search can also be the reason why somebody stops.
 
@@ -189,7 +208,7 @@ We found nothing on the following: what the first generator computed, beyond cav
 | Count your people. Three level designers and few programmers are a reason for work by hand | [`TAX-82`](../../general/taxonomy.md#TAX-82) | [SteveRock, on the Destructoid interview, June 2014](https://forums.unknownworlds.com/discussion/134899/destructoid-takes-a-dive-subnautica) |
 | If pieces must line up at the edges, look at what that does to the land. Large forms need a height that is handed on from piece to piece. If they should stand in a certain place, they need a plan | [`CONS-2`](../../general/constraint-solving.md#CONS-2) | [SteveRock, June 2014](https://forums.unknownworlds.com/discussion/134904/prefab-areas-the-move-away-from-procedural-generation) |
 | Before you deal out finds anew in every game, ask what a player would notice. Compare the distance moved with how far one can see | Close to it: [`TAX-57`](../../general/taxonomy.md#TAX-57), test what each setting changes | [Duck, Unreal Fest 2026](https://www.youtube.com/watch?v=AalP65lrtpo), [our model](#what-does-a-lot-give-back) |
-| For players who come back, spread the lot over a few separate places for each rare thing, and expect that lists will go round | [`DUNG-22`](../../specific/dungeons/README.md#DUNG-22), [`TAX-17`](../../general/taxonomy.md#TAX-17), [`TAX-27`](../../general/taxonomy.md#TAX-27) | [Our model](#a-few-places-made-by-hand) |
+| For players who come back, spread the lot over a few separate places for each rare thing, let nothing show that a place is empty, and expect that lists will go round | [`DUNG-22`](../../specific/dungeons/README.md#DUNG-22), [`TAX-17`](../../general/taxonomy.md#TAX-17), [`TAX-27`](../../general/taxonomy.md#TAX-27) | [Our model](#a-few-places-made-by-hand) |
 | Decide between a sea that can be read and one that surprises. Signs help the first game and shorten the second | [`ITEM-23`](../../specific/items/README.md#ITEM-23), [`TAX-66`](../../general/taxonomy.md#TAX-66) | [Unknown Worlds, February 2015](https://unknownworlds.com/en/news/new-loot-system-tech-tree-design), [our model](#a-few-places-made-by-hand) |
 | Before players may dig, count what each change costs to save, and what digging does to the ways that you have closed | [`TAX-96`](../../general/taxonomy.md#TAX-96) | [Flayra, May 2016](https://forums.unknownworlds.com/discussion/142291/no-more-terraformer-digging) |
 | If a tool places things by rule, show the result in the editor, over the whole world, before anybody plays. Count its upkeep, too | Close to it: [`TAX-60`](../../general/taxonomy.md#TAX-60), test a design as it changes, and [`TAX-94`](../../general/taxonomy.md#TAX-94) | [Launch stream, January 2018](https://www.youtube.com/watch?v=QdDkVg6pELQ), [Duck, Unreal Fest 2026](https://www.youtube.com/watch?v=AalP65lrtpo) |

@@ -145,8 +145,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - Heard before: a long strip of pieces that lights up where a stretch comes a second time, and a switch for where the music goes on after a pause (Untitled Goose Game, `AUDIO-53`)
 - Cut to the beat: one short film with music that ignores it, music that follows it, and a film cut to the music (Untitled Goose Game)
 - Bigger kites for bigger winds: more cubes or larger cubes, and who still knows the kite (Avorion)
-- The lighthouse keeper comes back: a second search for eight lost things, after one of six kinds of change, beside a program that remembers everything (Subnautica, `TAX-27`)
-- How many huts until you know them all?: fixed places drawn by lot, a lot that never repeats, and a list from a friend (Subnautica, `TAX-27`)
 - Who told you that it moved?: two players who come back, one with a note at the door (Subnautica)
 - The baker's cat again: a village in which the cats out of sight are forgotten, listed or simulated, and how often one meets a cat twice (S.T.A.L.K.E.R., `CHAR-4`)
 - Who moved into the empty nest box?: empty a place and come back after 5, 10 or 40 minutes, with and without a note (S.T.A.L.K.E.R., `ECO-23`)
