@@ -167,7 +167,15 @@ The number of squads stays the same in all rows. What differs is who replaces th
 | Strong or weak by even lot, and the strong win 80% of their fights against the weak | 62% strong | 64% strong | [our model](#how-our-numbers-were-made) |
 | The same, but the strong always win | 68% strong | 70% strong | [our model](#how-our-numbers-were-made) |
 
-**Even chances don't keep a balance.** If each new squad joins a side by lot, the sides drift apart, because nothing pulls them back. After 100 hours one side has at least three quarters of the squads in 27 of 100 worlds. And the more one side has, the fewer fights there are. **Strong kinds pile up**, but not without end: if the strong win 80% of their fights against the weak, their share climbs from 50% to 64%. GSC repaired an "overpopulation of strong mutant types in long campaigns" in April 2026 and didn't say what caused it ([notes of April 2026](https://www.stalker2.com/patch-notes?id=sealed-truth-content-update)). This is one way in which it can come about, no more. In the toy the strong pile up within 20 hours, while the drift of the sides takes 100, and GSC speaks of more than 100 hours for a game ([GSC, questions and answers](https://www.stalker2.com/faq)). A short test misses it.
+**Even chances don't keep a balance between two sides that only die in fights with each other.** Each fight costs both sides the same, however large they are. If each new squad joins a side by lot, the sides then drift apart, because nothing pulls them back. After 100 hours one side has at least three quarters of the squads in 27 of 100 worlds. And the more one side has, the fewer fights there are. **Strong kinds pile up**, but not without end: if the strong win 80% of their fights against the weak, their share climbs from 50% to 64%. That end comes only because strong squads fight each other, too. GSC repaired an "overpopulation of strong mutant types in long campaigns" in April 2026 and didn't say what caused it ([notes of April 2026](https://www.stalker2.com/patch-notes?id=sealed-truth-content-update)). This is one way in which it can come about, no more. In the toy the strong pile up within 20 hours, while the drift of the sides takes 100, and GSC speaks of more than 100 hours for a game ([GSC, questions and answers](https://www.stalker2.com/faq)). A short test misses it.
+
+Our first version gave the lot alone the blame for the drift, and that was too simple. With a third hostile side the largest one is in more fights than any other and loses more, and no world in 400 tips, even after 200 hours. The same happens if squads also die of other causes. With 2.5 such deaths an hour beside the fights, 2 of 100 worlds tip in place of 27. And if the strong fight only the weak, the weak are gone after about 50 hours. The next demo shows why, in a rock pool with a fixed number of places ([demo](../../demos/heads-a-crab-tails-a-shrimp.html#step=3)).
+
+<div class="demo" data-demo="heads-a-crab-tails-a-shrimp" data-step="3" data-steps="1-6" markdown>
+
+[Interactive demo: Heads a crab, tails a shrimp, steps 1 to 6](../../demos/heads-a-crab-tails-a-shrimp.html#step=3&steps=1-6)
+
+</div>
 
 ### Which guesses matter?
 

@@ -149,7 +149,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - The baker's cat again: a village in which the cats out of sight are forgotten, listed or simulated, and how often one meets a cat twice (S.T.A.L.K.E.R., `CHAR-4`)
 - Who moved into the empty nest box?: empty a place and come back after 5, 10 or 40 minutes, with and without a note (S.T.A.L.K.E.R., `ECO-23`)
 - More hedgehogs around my house than anywhere: why kept and made-up animals crowd around a home, and the count that cures it (S.T.A.L.K.E.R.)
-- Red and blue snails by coin toss: a pond that is refilled by lot drifts to one colour, and strong snails pile up (S.T.A.L.K.E.R., `ECO-3`)
 - Half goose, half goat: join two farm animals part by part, and see what four price formulas say and what the money buys in a field and in a lane (Impossible Creatures, `ITEM-32`)
 - The mountain pass and the meadow: the same two flocks meet on a meadow and on a narrow bridge, and a slider says how many can push at once (Impossible Creatures)
 - How many legs has the child of a spider and a dog?: two bodies are averaged, with the faults and each repair as a switch (Impossible Creatures, `CHAR-30`)
