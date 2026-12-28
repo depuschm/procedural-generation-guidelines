@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "avorion": "lucide/unplug",
     "untitled-goose-game": "lucide/keyboard-music",
     "found-numbers": "lucide/scan-barcode",
     "offworld-trading-company": "lucide/chart-candlestick",
