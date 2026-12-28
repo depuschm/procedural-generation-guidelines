@@ -93,6 +93,7 @@ What came before and after, as far as sources say, with what each one changed in
 | --- | --- | --- | --- | --- | --- |
 | Super Mario Bros. | 1985 | — | The first of this family, with levels made by hand | Wiki | [Wikipedia, Super Mario Bros.](https://en.wikipedia.org/wiki/Super_Mario_Bros.) |
 | Infinite Mario Bros | 2006 | Super Mario Bros. (clone) | New levels without end: segments of five kinds from left to right, drawn by weight, and a map for each of eight worlds | Developer (source code); Analysis | [LevelGenerator.java](https://raw.githubusercontent.com/josago/ATAA2014/0fb05f28d1a5e5462d3c8ebf0523f1846065589d/src/com/mojang/mario/level/LevelGenerator.java), [Shaker et al., 2011](https://julian.togelius.com/Shaker2011The.pdf) |
+| [MarioGAN](../mario-gan/README.md) | 2018 | Super Mario Bros. (based on) | A network learns from one level of Super Mario Bros. to turn 32 numbers into a piece of a level, and a search picks the numbers | Developer | [Volz et al., 2018](https://arxiv.org/abs/1805.00728) |
 | [MarioGPT](../mario-gpt/README.md) | 2023 | Super Mario Bros. (based on) | A language model trained further on 37 levels of Super Mario Bros. and The Lost Levels, which writes new ones from a short request | Developer | [Sudhakaran et al., 2023](https://arxiv.org/abs/2302.05981) |
 
 <!-- /lineage:super-mario-bros -->

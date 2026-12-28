@@ -435,6 +435,7 @@ The next demo tries this on towns with blocked ways: test and make again, take a
 | [Sonancia](../../examples/sonancia/README.md#if-players-stray) | Rooms, doors, monsters and lamps placed so that tension along the shortest way fits a drawn curve; side rooms don't count, and our own model shows what that does to people who get lost (Developer, 2015 to 2017) | [Lopes et al., AIIDE 2015](https://cdn.aaai.org/ojs/12778/12778-52-16295-1-2-20201228.pdf) |
 | [Evolutionary Dungeon Designer](../../examples/evolutionary-dungeon-designer/README.md#from-patterns-to-a-score) | Finds treasure chambers, guard chambers, ambushes, dead ends and guarded treasures in a room, scores the room by them, and shows what can't be reached (Developer, 2017 to 2019) | [Baldwin et al., 2017](https://www.pcgworkshop.com/archive/baldwin2017patternbased.pdf) |
 | [Dungeons of Dredmor](../../examples/dungeons-of-dredmor/README.md) | Joins rooms written by hand as rows of letters at their doors, lets a room come only on certain floors or once on a floor, and cuts stairs and secret nooks into the walls afterwards (Developer; Observed) | [Baumgart, 2010](https://archive-gaslamp.dredmor.com/2010/07/08/dungeon-creation-and-beautification/) |
+| [MarioGAN](../../examples/mario-gan/README.md#what-people-did-with-it) (research, 2020) | A network makes the rooms and a graph grammar plans the dungeon with its doors and keys; 30 players saw no clear difference in enjoyment (Developer) | [Gutierrez and Schrum, 2020](https://arxiv.org/abs/2001.05065) |
 
 ## Tutorials and further reading
 

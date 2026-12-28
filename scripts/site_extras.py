@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "mario-gan": "lucide/sliders-horizontal",
     "cyberpunk-2077": "lucide/speech",
     "species-alre": "lucide/worm",
     "mapgen4": "lucide/brush",
