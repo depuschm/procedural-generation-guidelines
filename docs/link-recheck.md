@@ -12759,6 +12759,7 @@ These sites answer scripted requests with a bot check, so CI's link checks skip 
 | https://cdn.aaai.org/ojs/12661/12661-52-16178-1-2-20201228.pdf | curl on 2026-12-28: HTTP 200, no redirect; PDF of 1 page: "requires an active Internet connection at all times during play" | the download of 2013 | examples/endless-web/README.md |
 | https://www.gamedeveloper.com/design/the-saturday-paper-dream-design | curl on 2026-12-28: HTTP 200, no redirect; article of 26 October 2013: "opens a portal with two exits"; "hopefully being released very soon" | an account that differs | examples/endless-web/README.md |
 | https://api.openalex.org/works/doi:10.1145/3341215.3356288 | curl on 2026-12-28: HTTP 200, no redirect; record with the abstract: "featuring 22 parameters for level design"; "high control elicits significantly higher autonomy than the other conditions" | a study with players | examples/endless-web/README.md |
+| https://www.jmlr.org/papers/v11/cawley10a.html | curl on 2026-12-28: HTTP 200, no redirect; the abstract says that the loss from over-fitting the criterion for choosing a model "can be surprisingly large" and is "often of comparable magnitude to differences in performance between learning algorithms" | Choosing by a score that varies makes the winner's number too good | general/search-based.md |
 
 ## Only partly checked
 

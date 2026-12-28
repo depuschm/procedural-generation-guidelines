@@ -49,7 +49,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3984 sources.
+3985 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -470,6 +470,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Cavanagh, How Enemy AI works in Dicey Dungeons (2018)](https://www.gamedeveloper.com/design/how-enemy-ai-works-in-dicey-dungeons) | [examples/dicey-dungeons](examples/dicey-dungeons/README.md), [specific/behaviour](specific/behaviour/README.md) | 2026-12-24 |
 | 7 | [Caves of Qud Wiki, Modding: Zone Procedural Generation](https://wiki.cavesofqud.com/wiki/Modding:Zone_Procedural_Generation) | [examples/caves-of-qud](examples/caves-of-qud/README.md), [general/noise](general/noise.md) | 2026-12-21 |
 | 7 | [Caves of Qud Wiki, Sultan histories](https://wiki.cavesofqud.com/wiki/Sultan_histories) | [examples/caves-of-qud](examples/caves-of-qud/README.md) | 2026-12-21 |
+| 7 | [Cawley and Talbot, On Over-fitting in Model Selection and Subsequent Selection Bias in Performance Evaluation (JMLR 2010)](https://www.jmlr.org/papers/v11/cawley10a.html) | [general/search-based](general/search-based.md) | 2026-12-28 |
 | 7 | [CCP Mannapi, Awesome looking planets (EVE Online, 2010)](https://www.eveonline.com/news/view/awesome-looking-planets) | [examples/eve-online](examples/eve-online/README.md) | 2026-12-27 |
 | 7 | [Celińska-Kopczyńska and Kopczyński, Generating Tree Structures for Hyperbolic Tessellations (arXiv 2021)](https://arxiv.org/abs/2111.12040) | [examples/hyperrogue](examples/hyperrogue/README.md) | 2026-12-02 |
 | 7 | [CGAL User Manual, Cone-Based Spanners](https://doc.cgal.org/latest/Cone_spanners_2/index.html) | [general/sampling](general/sampling.md) | 2026-12-23 |
