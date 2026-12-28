@@ -13107,11 +13107,10 @@ These sites answer scripted requests with a bot check, so CI's link checks skip 
 | https://rdw.rowan.edu/engineering_facpub/51/ | curl on 2026-12-28: HTTP 200, no redirect; '4147 sources in an urban scene over a period of 3 weeks'; the PDF answers 403 | real windows at night | examples/pixel-city/README.md |
 | https://github.com/torule/rss-glx/blob/2c143df389cae1e07cc737fca3382709802aff4f/ChangeLog | git clone on 2026-12-28: file exists at this commit in our clone; 'Added port of Pixel City, originally by Shamus Young', 'Added --glfinish and --seed global driver options' | seed setting of the port | examples/pixel-city/README.md |
 | https://github.com/torule/rss-glx/blob/2c143df389cae1e07cc737fca3382709802aff4f/src/PixelCity/Building.cpp | git clone on 2026-12-28: file exists at this commit in our clone; CreateRadioTower (..., tower_height), HAVE_GLC | mast height, signs | examples/pixel-city/README.md |
-| https://rss-glx.sourceforge.net/ | curl on 2026-12-28: HTTP 200, no redirect; 'Current Release: 0.10.1 (12/27/2026)' | port still looked after | examples/pixel-city/README.md |
+| https://github.com/torule/rss-glx/blob/2c143df389cae1e07cc737fca3382709802aff4f/README.md | git ls-remote and raw file on 2026-12-28: HTTP 200 at this commit (tag v0.10.1); 'Current Release: 0.10.1'; the project's home page names the same release with its date (12/27/2026), but SourceForge refuses GitHub's link check (403) | port still looked after | examples/pixel-city/README.md |
 | https://github.com/skeeto/pixelcity/commit/b61d0cc67d50c52943187659668741123fbbe2df | git clone on 2026-12-28: commit exists in our clone, branch mingw, 6 February 2017 | building with free tools | examples/pixel-city/README.md |
 | https://github.com/skeeto/pixelcity/commit/8e0a90a34ce2e216cfa3c93b001f50a49f1adcf5 | git clone on 2026-12-28: commit exists in our clone, 13 January 2021; 'quadstrip has 11 indexes to vertexes, but only 10 vertexes are added' | repair | examples/pixel-city/README.md |
 | https://veryspatial.com/2009/05/pixel-city-procedurally-generated-nighttime-cityscape/ | curl on 2026-12-28: HTTP 200, no redirect; 'This cool video shows how programmer Shamus Young created a procedurally-generated 3D nighttime cityscape' | reception | examples/pixel-city/README.md |
-| https://socks-studio.com/2009/07/27/pixel-city-procedurally-generated-city/ | curl on 2026-12-28: HTTP 200, no redirect; 'An online magazine of Art, Architecture, Media, Culture' | reception | examples/pixel-city/README.md |
 
 ## Only partly checked
 

@@ -4093,7 +4093,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-9955 sources.
+9954 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -5376,7 +5376,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Galactic Arms Race, Client Help (website of Evolutionary Games)](https://galacticarmsrace.blogspot.com/p/client-help.html) | [examples/galactic-arms-race](examples/galactic-arms-race/README.md) | 2026-12-27 |
 | 5 | [Galactic Arms Race, Research (website of Evolutionary Games)](https://galacticarmsrace.blogspot.com/p/research.html) | [examples/galactic-arms-race](examples/galactic-arms-race/README.md) | 2026-12-27 |
 | 5 | [Galactic Arms Race, Server Help (website of Evolutionary Games)](https://galacticarmsrace.blogspot.com/p/server-help.html) | [examples/galactic-arms-race](examples/galactic-arms-race/README.md) | 2026-12-27 |
-| 5 | [Galatali, Really Slick Screensavers Port to GLX](https://rss-glx.sourceforge.net/) | [examples/pixel-city](examples/pixel-city/README.md) | 2026-12-28 |
+| 5 | [Galatali, Really Slick Screensavers Port to GLX, README](https://github.com/torule/rss-glx/blob/2c143df389cae1e07cc737fca3382709802aff4f/README.md) | [examples/pixel-city](examples/pixel-city/README.md) | 2026-12-28 |
 | 5 | [Gallotta, Arulkumaran and Soros, Preference-Learning Emitters for Mixed-Initiative Quality-Diversity Algorithms (2023)](https://arxiv.org/abs/2210.13839) | [examples/evolutionary-dungeon-designer](examples/evolutionary-dungeon-designer/README.md), [general/search-based](general/search-based.md) | 2026-12-27 |
 | 5 | [Gamasutra, Surrendering control without letting go: Procedural character movement (2016)](https://www.gamedeveloper.com/design/surrendering-control-without-letting-go-procedural-character-movement) | [examples/grow-home](examples/grow-home/README.md), [specific/animation](specific/animation/README.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-22 |
 | 5 | [Game AI Pro (book site)](https://www.gameaipro.com/) | [examples/supreme-commander-2](examples/supreme-commander-2/README.md) | 2026-12-06 |
@@ -14019,7 +14019,6 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 2 | [Just Cause 4 review (Gamereactor, 2018)](https://www.gamereactor.eu/just-cause-4-review/) | [examples/just-cause](examples/just-cause/README.md) | 2026-12-28 |
 | 2 | [Keiki wiki, API-Docs (2021)](https://raw.githubusercontent.com/wiki/PneuC/Keiki/API-Docs.md) | [examples/keiki](examples/keiki/README.md) | 2026-12-27 |
 | 2 | [KingdomCreator, rand.ts](https://github.com/blakevanlan/KingdomCreator/blob/8e5db9fb926ce0a08e5040fa2f51cdc0c4639e02/src/utils/rand.ts) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
-| 2 | [Lucarelli, Pixel City (SOCKS, 2009)](https://socks-studio.com/2009/07/27/pixel-city-procedurally-generated-city/) | [examples/pixel-city](examples/pixel-city/README.md) | 2026-12-28 |
 | 2 | [MakeHuman community, MakeHuman 1.3.0 has been released (news, 2024)](https://static.makehumancommunity.org/news/2024-05-11-makehuman-1-3-0-has-been-released.html) | [examples/makehuman](examples/makehuman/README.md) | 2026-12-23 |
 | 2 | [McEvoy, Entombed Secrets Partially Unearthed (Hackaday, September 2019)](https://hackaday.com/2019/09/30/emtombed-secrets-partially-unearthed-as-researchers-dissect-clever-maze-generating-algorithm/) | [examples/entombed](examples/entombed/README.md) | 2026-12-27 |
 | 2 | [Micropolis manual, credits](https://github.com/SimHacker/MicropolisCore/blob/86d991a286b8271a20643c421aceeec67db311aa/documentation/manual/credits.html) | [examples/simcity](examples/simcity/README.md) | 2026-12-23 |

@@ -162,10 +162,10 @@ Five of the first six reports are Young's own, to judge by the account, which al
 
 | Who | What | Source |
 | --- | --- | --- |
-| Tugrul Galatali | A port for Linux, in the collection rss-glx since January 2010. It's still looked after: the latest release is of 27 December 2026. Signs need an extra library. The masts now use the height that is drawn for them (Developer of the port) | [Report 29, 2010](https://code.google.com/archive/p/pixelcity/issues/29), [rss-glx, Building.cpp](https://github.com/torule/rss-glx/blob/2c143df389cae1e07cc737fca3382709802aff4f/src/PixelCity/Building.cpp), [rss-glx, home page](https://rss-glx.sourceforge.net/) |
+| Tugrul Galatali | A port for Linux, in the collection rss-glx since January 2010. It's still looked after: release 0.10.1 came out in December 2026. Signs need an extra library. The masts now use the height that is drawn for them (Developer of the port) | [Report 29, 2010](https://code.google.com/archive/p/pixelcity/issues/29), [rss-glx, Building.cpp](https://github.com/torule/rss-glx/blob/2c143df389cae1e07cc737fca3382709802aff4f/src/PixelCity/Building.cpp), [rss-glx, README](https://github.com/torule/rss-glx/blob/2c143df389cae1e07cc737fca3382709802aff4f/README.md) |
 | Others on Linux | A port for XScreenSaver, announced four days after the code came out. Its address no longer opens for us. A patch for Ubuntu in March 2010 (Observed) | [Report 11, 2009](https://code.google.com/archive/p/pixelcity/issues/11), [Report 29, 2010](https://code.google.com/archive/p/pixelcity/issues/29) |
 | Christopher Wellons and Stijn Sanders | A copy of the code with its history on GitHub. In 2017 Wellons made it build with free tools. In 2021 Sanders repaired a fault in the plain boxes that a reader had reported in June 2009 (Developer of the copy) | [pixelcity, commit of 2017](https://github.com/skeeto/pixelcity/commit/b61d0cc67d50c52943187659668741123fbbe2df), [pixelcity, commit of 2021](https://github.com/skeeto/pixelcity/commit/8e0a90a34ce2e216cfa3c93b001f50a49f1adcf5), [Report 23, 2009](https://code.google.com/archive/p/pixelcity/issues/23) |
-| Blogs and teachers | A blog on geography and a magazine on architecture showed the video in 2009, and an art course at Carnegie Mellon University took it up in 2010: "I'll show this in class" (Observed) | [VerySpatial, 2009](https://veryspatial.com/2009/05/pixel-city-procedurally-generated-nighttime-cityscape/), [Lucarelli, 2009](https://socks-studio.com/2009/07/27/pixel-city-procedurally-generated-city/), [Hawkins, 2010](https://ems.andrew.cmu.edu/2010spring/01/31/pixel-city/) |
+| Blogs and teachers | A blog on geography showed the video in 2009, and an art course at Carnegie Mellon University took it up in 2010: "I'll show this in class" (Observed) | [VerySpatial, 2009](https://veryspatial.com/2009/05/pixel-city-procedurally-generated-nighttime-cityscape/), [Hawkins, 2010](https://ems.andrew.cmu.edu/2010spring/01/31/pixel-city/) |
 
 ## What the sources don't say
 
@@ -197,7 +197,7 @@ Five of the first six reports are Young's own, to judge by the account, which al
 
 ## Open-source implementations
 
-- `5` [Really Slick Screensavers Port to GLX](https://rss-glx.sourceforge.net/) (Tugrul Galatali, since 2002, GPL; Developer of the port): the collection in which Pixel City runs on Linux today.
+- `5` [Really Slick Screensavers Port to GLX](https://github.com/torule/rss-glx/blob/2c143df389cae1e07cc737fca3382709802aff4f/README.md) (Tugrul Galatali, since 2002, GPL; Developer of the port): the collection in which Pixel City runs on Linux today.
 
 ## How our numbers were made
 
