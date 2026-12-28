@@ -150,7 +150,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - Who moved into the empty nest box?: empty a place and come back after 5, 10 or 40 minutes, with and without a note (S.T.A.L.K.E.R., `ECO-23`)
 - More hedgehogs around my house than anywhere: why kept and made-up animals crowd around a home, and the count that cures it (S.T.A.L.K.E.R.)
 - How many legs has the child of a spider and a dog?: two bodies are averaged, with the faults and each repair as a switch (Impossible Creatures, `CHAR-30`)
-- The seam under the feathers: two tubes with different numbers of points are joined, and light runs over the joint (Impossible Creatures, `MESH-11`)
 - Turn it up: one tune in a quiet and a loud copy, a fixed scale, its own scale and the difference from what's nearby (Soundodger, `TAX-40`)
 - A firefly to follow: a light that must be caught leads through a dense shower, beside the same shower without it (Soundodger, `BUL-3`)
 - The harbour town seen from the ferry: windows lit one by one, in stretches, by floors and by houses, and a boat that takes you away until each wall is an even grey (Pixel City, `TEX-49`)

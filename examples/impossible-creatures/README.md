@@ -63,11 +63,19 @@ Two later makers know this game well. Oliveira studied it before joining bodies 
 
 | Question | An answer | From | Source |
 | --- | --- | --- | --- |
-| Where the two surfaces meet | Mark the points along the open edge of both parts by hand, in advance. In the game, move each point of the guest onto its partner on the host, and average the directions in which the surface faces there. It works best if both edges have about the same number of points | Bestiarium, by Yanko Oliveira | [Oliveira, May 2016](https://www.gamedeveloper.com/programming/your-problems-are-not-always-what-they-seam-combining-different-meshes-into-seamless-procedural-characters) |
+| Where the two surfaces meet | Mark the points along the open edge of both parts by hand, in advance. In the game, move each point of the guest onto its partner on the host, and average the directions in which the surface faces there. Best is the same number of points on both edges, or nearly the same. If one side has more, change the host as well, or let several points go to one | Bestiarium, by Yanko Oliveira | [Oliveira, May 2016](https://www.gamedeveloper.com/programming/your-problems-are-not-always-what-they-seam-combining-different-meshes-into-seamless-procedural-characters) |
 | One long, one short | Bring both bodies to the same length first. Before that, the back half of a weasel was simply stuck on behind the hamster | Critter Crosser, by RujiK, then without a final name | [RujiK, 2022](https://www.youtube.com/watch?v=ohYIUxmxI-I) |
 | Eight legs and four | Keep the number between those of the parents. At first only the length of the legs was averaged, and a spider with a dog gave twelve | Critter Crosser | [RujiK, 2022](https://www.youtube.com/watch?v=ohYIUxmxI-I) |
 | How it walks | Let no recording decide. A foot stays where it is until it's too far from where its next step would end. The knee follows from hip and foot | Critter Crosser, 2020 | [RujiK, 2020](https://www.youtube.com/watch?v=z_fmMD-Gazw) |
 | Two skeletons, two sets of recordings | Not solved in the article. They would have to be "mashed up together, along with their animations, in runtime" | Bestiarium | [Oliveira, May 2016](https://www.gamedeveloper.com/programming/your-problems-are-not-always-what-they-seam-combining-different-meshes-into-seamless-procedural-characters) |
+
+The next demo takes the first row of the table apart with a plush lizard and a tail from another toy. Moving the points closes the gap, and averaging the directions takes the jump out of the light. Neither does the other's work. "Very close" to the same number, as the article puts it, turns out to be too little. If the edge that moves has 11 points for 12, the hole is as deep as with 6 for 12. So the edge with more points should move.
+
+<div class="demo" data-demo="the-lizard-with-the-borrowed-tail" data-step="3" data-steps="2-6" markdown>
+
+[Interactive demo: The lizard with the borrowed tail, steps 2 to 6](../../demos/the-lizard-with-the-borrowed-tail.html#step=3&steps=2-6)
+
+</div>
 
 **Swapping and blending are two different things.** In Impossible Creatures each part is wholly from one parent, so there are seams to hide. RujiK takes the average of both parents in every segment of the body. That should leave no seam (our reading), but it needs rules for what can't be averaged, such as eyes ([RujiK, 2022](https://www.youtube.com/watch?v=ohYIUxmxI-I)).
 
