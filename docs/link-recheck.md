@@ -12962,6 +12962,7 @@ These sites answer scripted requests with a bot check, so CI's link checks skip 
 | https://store.steampowered.com/app/264710/Subnautica/ | curl on 2026-12-28: HTTP 200, no redirect; text read | store page | examples/subnautica/README.md |
 | https://store.steampowered.com/app/848450/Subnautica_Below_Zero/ | curl on 2026-12-28: HTTP 200, no redirect; text read | store page | examples/subnautica/README.md |
 | https://store.steampowered.com/app/1962700/Subnautica_2/ | curl on 2026-12-28: HTTP 200, no redirect; text read | store page | examples/subnautica/README.md |
+| https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0120644 | curl on 2026-12-28: HTTP 200, no redirect; abstract and introduction read; confirms one subject, intervals from 20 minutes to 31 days and nonsense syllables | the shape of forgetting, as a comparison only | demos/README.md |
 
 ## Only partly checked
 

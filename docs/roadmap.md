@@ -32,7 +32,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - Ten minutes for everybody: testing levels with few people (KenKen, `PUZZ-12`)
 - One small map seen in many views (The Lords of Midnight)
 - What the postcard promised: a description that must agree with the place (Starflight, `TAX-28`)
-- The seventeenth time: when a set of phrases wears out (Daggerfall, `DIAL-4`)
 - A shed with an empty rim on a slope (Starfield, `DUNG-2`, `TERR-31`)
 - How often may the big moment come? (Alto's Odyssey, `TAX-73`)
 - A quilt from threads, patches or scenes (Moon Hunters, `TAX-72`)

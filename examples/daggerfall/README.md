@@ -79,6 +79,14 @@ LeFay once sat on a panel where somebody said that the best role-playing game on
 
 Peterson is more sober about the quests. They came from templates because this was the most efficient way for a team of that size, in the time that it had. Players need enough to do, so that they can earn gold and weapons. The price is that they hear the same words again and again. If you give the speaker some personality, it gets worse: the template shows even more when somebody makes "that same joke" for the 17th time ([Peterson, October 2018](https://www.youtube.com/watch?v=ZzjvWQCND54)).
 
+When do such words wear out? In the next demo a yak says one of 20 lines to everybody who passes. It has one odd line that nobody forgets. If all other lines rest long enough, the odd one is all that a listener recognises, on 5 days of 100, and on 14 if it's the yak's favourite. The other steps ask what lines put together from parts, lines for the weather and more words can do about it.
+
+<div class="demo" data-demo="you-said-that-on-tuesday" data-step="7" data-steps="5-9" markdown>
+
+[Interactive demo: You said that on Tuesday, steps 5 to 9](../../demos/you-said-that-on-tuesday.html#step=7&steps=5-9)
+
+</div>
+
 ### How big is it?
 
 Daggerfall is famous for its size. The figures don't agree, and nobody read here says how the area was measured.
@@ -169,7 +177,7 @@ What other generators can learn from these two. Lessons that no rule covers yet 
 | --- | --- | --- |
 | Count kinds, not things. A hundred thousand deserts are one desert to the player. Before you raise the number of places, write down how many of them somebody could tell apart | [`TAX-6`](../../general/taxonomy.md#TAX-6), [`TAX-83`](../../general/taxonomy.md#TAX-83) | [Nesmith, March 2026](https://www.timeextension.com/features/best-of-2026-im-the-luckiest-son-of-a-bch-in-the-industry-skyrims-bruce-nesmith-on-tsr-elder-scrolls-and-daggerfalls-miserable-crunch) |
 | When a generator works for the first time, look at what it makes, and set limits, before you fill the world with it. Here the dungeons came out too large, and stayed so | [`DUNG-20`](../../specific/dungeons/README.md#DUNG-20), [`DUNG-38`](../../specific/dungeons/README.md#DUNG-38) | [Peterson, May 2024](https://www.youtube.com/watch?v=bkI2goN7xEA), [Starostin, September 2024](https://onlysolitaire.substack.com/p/game-review-the-elder-scrolls-daggerfall) |
-| Keep the words of a template plain if players will meet it often. A joke or a quirk that comes back gives the template away faster than a dull sentence. Put the personality into one-off quests, or into parts that are drawn anew each time | [`DIAL-4`](../../specific/dialogue-and-text/README.md#DIAL-4), [`QUEST-12`](../../specific/quests/README.md#QUEST-12) | [Peterson, October 2018](https://www.youtube.com/watch?v=ZzjvWQCND54) |
+| Keep the words of a template plain if players will meet it often. A joke or a quirk that comes back gives the template away faster than a dull sentence. Put the personality into one-off quests. In parts that are drawn anew each time it comes back, too, only more rarely | [`DIAL-4`](../../specific/dialogue-and-text/README.md#DIAL-4), [`QUEST-12`](../../specific/quests/README.md#QUEST-12) | [Peterson, October 2018](https://www.youtube.com/watch?v=ZzjvWQCND54) |
 | If a deed for one group changes what others think, say so when it happens, or let somebody say it later. Otherwise a clever system looks like bad temper. Daggerfall "didn't always let the player know what was happening" | [`BHV-33`](../../specific/behaviour/README.md#BHV-33), [`CHAR-11`](../../specific/characters/README.md#CHAR-11) | [Peterson, March 2021](https://www.youtube.com/watch?v=nivB0f8NOyM), [Peterson, October 2018](https://www.youtube.com/watch?v=ZzjvWQCND54), [Peterson, May 2024](https://www.youtube.com/watch?v=bkI2goN7xEA) |
 | A check of the parts isn't a check of the whole. If chance picks both the dungeon and the place of the goal, test that the goal can be reached in the finished dungeon | [`DUNG-1`](../../specific/dungeons/README.md#DUNG-1), [`DUNG-3`](../../specific/dungeons/README.md#DUNG-3) | [PC Gamer, November 2016, page 2](https://www.pcgamer.com/the-evolution-of-the-elder-scrolls/2/) |
 | Decide how pieces meet the ground before you draw hundreds of them. Blocks for flat ground make flat towns, wherever they stand | [`CITY-23`](../../specific/cities/README.md#CITY-23) | [Peterson, March 2021](https://www.youtube.com/watch?v=nivB0f8NOyM) |
