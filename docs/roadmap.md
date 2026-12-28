@@ -151,8 +151,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - More hedgehogs around my house than anywhere: why kept and made-up animals crowd around a home, and the count that cures it (S.T.A.L.K.E.R.)
 - How many legs has the child of a spider and a dog?: two bodies are averaged, with the faults and each repair as a switch (Impossible Creatures, `CHAR-30`)
 - The seam under the feathers: two tubes with different numbers of points are joined, and light runs over the joint (Impossible Creatures, `MESH-11`)
-- One step for each drop: a round pond with a frog and eight spouts on the rim, the moment of its one hop per beat, and the same drops timed to arrive on the beat (Soundodger, `AUDIO-27`)
-- Which song was that?: eight rhythms on a drum, and only what flies past the frog to guess them by (Soundodger)
 - Turn it up: one tune in a quiet and a loud copy, a fixed scale, its own scale and the difference from what's nearby (Soundodger, `TAX-40`)
 - A firefly to follow: a light that must be caught leads through a dense shower, beside the same shower without it (Soundodger, `BUL-3`)
 - Six ways to walk round a pond: the same path drawn by six methods, over a field of all paths of a small size (Slitherlink, `SBS-35`)
