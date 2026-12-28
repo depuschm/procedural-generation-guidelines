@@ -12723,6 +12723,7 @@ These sites answer scripted requests with a bot check, so CI's link checks skip 
 | https://github.com/CIGbalance/DagstuhlGAN/blob/bb946bbad80ede0f6403a1e1175fc1e8a8053dd4/cmaes_java_experiment/timeline0.txt | curl on 2026-12-27: HTTP 200, no redirect (asked at raw.githubusercontent.com, since github.com web pages are closed to us); raw file: 200, 672 kB, 1,008 lines of 32 numbers and a score | our counts, first set | examples/mario-gan/README.md |
 | https://github.com/CIGbalance/DagstuhlGAN/blob/80c3913ef6f8afe07e6c45d4e5843e0336173523/cmaes_java_experiment/timeline0.txt | curl on 2026-12-27: HTTP 200, no redirect (asked at raw.githubusercontent.com, since github.com web pages are closed to us); raw file: 200, 668 kB, 1,008 lines of 32 numbers and a score | our counts, second set | examples/mario-gan/README.md |
 | https://github.com/schrum2/GameGAN/blob/b66b4b2f5abe20ab23ce7b977ee62abb42d81466/README.md | curl on 2026-12-27: HTTP 200, no redirect (asked at raw.githubusercontent.com, since github.com web pages are closed to us); raw file: 200, "JDK 8" and "InteractiveMarioGAN.bat" | the tool, its needs and its licence (LICENSE in the clone: MIT) | examples/mario-gan/README.md |
+| https://creativecommons.org/licenses/by/4.0/ | curl on 2026-12-28: HTTP 200, no redirect; the licence's page, "Attribution 4.0 International" | The licence of LibriSpeech Alignments and of Entombed's table | demos/who-closes-the-lips.html |
 
 ## Only partly checked
 
