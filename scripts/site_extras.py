@@ -84,6 +84,7 @@ NAV_ICONS = {
     "rrootage": "lucide/ship",
     "petz": "lucide/dog",
     "hytale": "lucide/blocks",
+    "the-dungeoning": "lucide/lock-keyhole",
     "endless-web": "lucide/bed",
     "just-cause": "lucide/palmtree",
     "mario-gan": "lucide/sliders-horizontal",

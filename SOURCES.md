@@ -49,7 +49,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-3985 sources.
+3986 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -580,6 +580,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Dodge et al., Documenting Large Webtext Corpora: A Case Study on the Colossal Clean Crawled Corpus (arXiv, 2021)](https://arxiv.org/abs/2104.08758) | [general/machine-learning](general/machine-learning.md) | 2026-12-27 |
 | 7 | [Dolson and Ofria, Digital Evolution for Ecology Research: A Review (2021)](https://www.frontiersin.org/journals/ecology-and-evolution/articles/10.3389/fevo.2021.750779/full) | [examples/avida](examples/avida/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md) | 2026-12-23 |
 | 7 | [Dolya, how One Page Dungeon works (itch.io)](https://itch.io/post/11093690) | [examples/procgen-arcana](examples/procgen-arcana/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-23 |
+| 7 | [Donnelly, Procedural Level Generation in The Dungeoning (Game Developer, 2015)](https://www.gamedeveloper.com/design/procedural-level-generation-in-the-dungeoning) | [examples/the-dungeoning](examples/the-dungeoning/README.md), [specific/dungeons](specific/dungeons/README.md), [specific/platformer-levels](specific/platformer-levels/README.md) | 2026-12-28 |
 | 7 | [Dormans, A Table-Top Feel: Designing Unexplored 2's Fortune System To Replace Virtual Dice Rolling (Game Developer, 2021)](https://www.gamedeveloper.com/design/a-table-top-feel-designing-unexplored-2-s-fortune-system-to-replace-virtual-dice-rolling) | [examples/unexplored-2](examples/unexplored-2/README.md) | 2026-12-23 |
 | 7 | [Dormans, The Theory of The Place: A level design philosophy for Unexplored 2 (Game Developer, 2021)](https://www.gamedeveloper.com/game-platforms/the-theory-of-the-place-a-level-design-philosophy-for-unexplored-2) | [examples/unexplored-2](examples/unexplored-2/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-23 |
 | 7 | [Draves et al., The Aesthetics and Fractal Dimension of Electric Sheep (2008)](https://sprott.physics.wisc.edu/pubs/paper303.pdf) | [examples/electric-sheep](examples/electric-sheep/README.md) | 2026-12-26 |
@@ -2012,7 +2013,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Dead Cells patch notes, Update 3: Who's your daily? (2017)](https://deadcells.com/patchnotes/3) | [examples/dead-cells](examples/dead-cells/README.md), [general/randomness](general/randomness.md) | 2026-11-29 |
 | 6 | [Dead Cells patch notes, Update 4: Brutal Update (2017)](https://deadcells.com/patchnotes/4) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
 | 6 | [Dead Cells patch notes, Update 6: The Hand of the King update (2018)](https://deadcells.com/patchnotes/6) | [examples/dead-cells](examples/dead-cells/README.md), [general/taxonomy](general/taxonomy.md) | 2026-11-29 |
-| 6 | [Dead Cells patch notes, Update 7: Back to the roots / Baguette (2018)](https://deadcells.com/patchnotes/7) | [examples/dead-cells](examples/dead-cells/README.md) | 2026-11-29 |
+| 6 | [Dead Cells patch notes, Update 7: Back to the roots / Baguette (2018)](https://deadcells.com/patchnotes/7) | [examples/dead-cells](examples/dead-cells/README.md), [examples/the-dungeoning](examples/the-dungeoning/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-11-29 |
 | 6 | [Debenham, Coming Soon to Shattered: Seeded Runs! (2022)](https://shatteredpixel.com/blog/coming-soon-to-shattered-seeded-runs.html) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md), [general/randomness](general/randomness.md) | 2026-12-02 |
 | 6 | [Debenham, Shattered Pixel Dungeon v0.6.0: New Levelgen! (2017)](https://shatteredpixel.com/blog/shattered-pixel-dungeon-v060.html) | [examples/shattered-pixel-dungeon](examples/shattered-pixel-dungeon/README.md) | 2026-12-02 |
 | 6 | [DeBroglie documentation](https://boristhebrave.github.io/DeBroglie/) | [examples/wavefunctioncollapse](examples/wavefunctioncollapse/README.md), [general/constraint-solving](general/constraint-solving.md) | 2026-11-28 |
@@ -4041,7 +4042,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-9658 sources.
+9671 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -4311,6 +4312,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Bassil, 'Blaseball,' an absurd, terrifying, D&D-style baseball simulation (SYFY WIRE, 2020)](https://www.syfy.com/syfy-wire/blaseball-video-game-baseball-fan-art-simulation) | [examples/blaseball](examples/blaseball/README.md) | 2026-12-23 |
 | 5 | [Bassil, An enormous MTG set has been made entirely by AI (Wargamer, 2022)](https://www.wargamer.com/magic-the-gathering/ai-set-spiral-chaos) | [examples/roborosewater](examples/roborosewater/README.md) | 2026-12-27 |
 | 5 | [Bastet, BastetBlockChooser.cpp](https://github.com/fph/bastet/blob/1b3e6922c1f7d72e87640ea4a58a52e1d36f01e1/BastetBlockChooser.cpp) | [examples/tetris](examples/tetris/README.md) | 2026-12-23 |
+| 5 | [Bates, Making a Procedural 2D World in Unity, Part I (Game Developer, 2017)](https://www.gamedeveloper.com/design/making-a-procedural-2d-world-in-unity-part-i) | [examples/the-dungeoning](examples/the-dungeoning/README.md) | 2026-12-28 |
+| 5 | [Bates, Making a Procedural 2D World in Unity, Part II: Structural Generation (Game Developer, 2017)](https://www.gamedeveloper.com/programming/making-a-procedural-2d-world-in-unity-part-ii-structural-generation) | [examples/the-dungeoning](examples/the-dungeoning/README.md) | 2026-12-28 |
 | 5 | [Batterystaple, EXPERIMENT LIVE: Come make 20XX level pieces! (Steam discussion, December 2016)](https://steamcommunity.com/app/322110/discussions/0/154643785753857539/) | [examples/30xx](examples/30xx/README.md) | 2026-12-22 |
 | 5 | [Battlefield 3 (Wikipedia)](https://en.wikipedia.org/wiki/Battlefield_3) | [examples/battlefield](examples/battlefield/README.md) | 2026-12-06 |
 | 5 | [Battlefield: Bad Company (Wikipedia)](https://en.wikipedia.org/wiki/Battlefield:_Bad_Company) | [examples/battlefield](examples/battlefield/README.md) | 2026-12-06 |
@@ -6955,6 +6958,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Remnants of the Precursors, commit 16c14eb: says what changed for nebulae (Ray Fowler, 2020-12-22)](https://github.com/rayfowler/rotp-public/commit/16c14eb9e42877684193c2c5445b55ed26c971d5) | [examples/remnants-of-the-precursors](examples/remnants-of-the-precursors/README.md) | 2026-12-23 |
 | 5 | [Remnants of the Precursors, commit b511e64: gives the reason for a change; the diff replaces StarType.YELLOW (Ray Fowler, 2021-01-24)](https://github.com/rayfowler/rotp-public/commit/b511e644557dd63a71f8a80661f28a0e1cfe4940) | [examples/remnants-of-the-precursors](examples/remnants-of-the-precursors/README.md) | 2026-12-23 |
 | 5 | [Remo, Audiosurf: A PC Gaming Postmortem (Game Developer, 2008)](https://www.gamedeveloper.com/game-platforms/in-depth-i-audiosurf-i---a-pc-gaming-postmortem) | [examples/audiosurf](examples/audiosurf/README.md) | 2026-12-23 |
+| 5 | [Reparaz, The Rogue Prince of Persia Out Now on Early Access (Ubisoft News, 2024)](https://news.ubisoft.com/en-us/article/6dh5KsPZx7ZXhplDTxbPHX/the-rogue-prince-of-persia-out-now-on-early-access) | [examples/the-dungeoning](examples/the-dungeoning/README.md) | 2026-12-28 |
 | 5 | [RePoE](https://github.com/repoe-fork/repoe) | [examples/path-of-exile](examples/path-of-exile/README.md) | 2026-12-01 |
 | 5 | [Revolutionary Games Studio, Devblog 20: Let's Try to Solve Evolution (2019)](https://www.revolutionarygamesstudio.com/devblog-20-lets-try-to-solve-evolution) | [examples/thrive](examples/thrive/README.md) | 2026-12-22 |
 | 5 | [Revolutionary Games Studio, Devblog 34: Sticky Phylogeny (2022)](https://www.revolutionarygamesstudio.com/devblog-34-sticky-phylogeny) | [examples/thrive](examples/thrive/README.md) | 2026-12-22 |
@@ -8721,6 +8725,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Celis, Love Demo at GDC (2009)](https://gnufool.blogspot.com/2009/03/love-demo-at-gdc.html) | [examples/love](examples/love/README.md) | 2026-12-27 |
 | 4 | [Cerealkillerz, Carrion Interview with Phobia Game Studio (gamescom 2019, video)](https://www.youtube.com/watch?v=pXnlyK8xang) | [examples/carrion](examples/carrion/README.md) | 2026-12-23 |
 | 4 | [Cesium, Graphics Tech in Cesium: the Stack (2015)](https://cesium.com/blog/2015/05/26/graphics-tech-in-cesium-stack/) | [specific/space](specific/space/README.md) | 2026-12-05 |
+| 4 | [Chadwell, PC Review: The Dungeoning (Worthplaying, 2014)](https://worthplaying.com/article/2014/8/15/reviews/93224-pc-review-the-dungeoning/) | [examples/the-dungeoning](examples/the-dungeoning/README.md) | 2026-12-28 |
 | 4 | [Chalk, Alien: Isolation update adds Novice and Nightmare difficulty levels (PC Gamer, 2014)](https://www.pcgamer.com/alien-isolation-update-adds-novice-and-nightmare-difficulty-levels/) | [examples/alien-isolation](examples/alien-isolation/README.md) | 2026-12-23 |
 | 4 | [Chalk, Ghost Recon marks 25 years with a major update and free new missions for Wildlands (PC Gamer, 2026)](https://www.pcgamer.com/games/third-person-shooter/ghost-recon-marks-25-years-with-a-major-update-and-free-new-missions-for-wildlands-and-a-ghost-recon-future-soldier-giveaway/) | [examples/ghost-recon-wildlands](examples/ghost-recon-wildlands/README.md) | 2026-12-15 |
 | 4 | [Chalk, Heat Signature gameplay trailer showcases randomly-generated galaxies (PC Gamer, 2015)](https://www.pcgamer.com/heat-signature-gameplay-trailer-showcases-randomly-generated-galaxies/) | [examples/heat-signature](examples/heat-signature/README.md) | 2026-12-23 |
@@ -9155,6 +9160,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Dome Keeper Wiki, Caves](https://domekeeper.wiki.gg/wiki/Caves) | [examples/dome-keeper](examples/dome-keeper/README.md) | 2026-12-21 |
 | 4 | [Donahue, Transport Fever 3 review (But Why Tho, 2026)](https://butwhytho.net/2026/09/review-transport-fever-3-urban-games/) | [examples/transport-fever](examples/transport-fever/README.md) | 2026-12-26 |
 | 4 | [Donlan, The Swindle review (Eurogamer, July 2015)](https://www.eurogamer.net/the-swindle-review) | [examples/the-swindle](examples/the-swindle/README.md) | 2026-12-23 |
+| 4 | [Donnelly, The Dungeoning: Build notes (Steam forum, 2014 and 2015)](https://steamcommunity.com/app/295870/discussions/0/558755530145716707/) | [examples/the-dungeoning](examples/the-dungeoning/README.md) | 2026-12-28 |
 | 4 | [Doucette, Minesweeper and Random Number Generation (2004)](https://xona.com/2004/07/27b.html) | [examples/minesweeper](examples/minesweeper/README.md), [general/randomness](general/randomness.md) | 2026-12-26 |
 | 4 | [Dowd, Steam Just Quietly Released the Trashiest Game of the Year (Inverse, 2024)](https://www.inverse.com/gaming/the-crush-house-devolver-steam) | [examples/the-crush-house](examples/the-crush-house/README.md) | 2026-12-26 |
 | 4 | [Downwell on Steam (store page)](https://store.steampowered.com/app/360740/Downwell/) | [examples/downwell](examples/downwell/README.md) | 2026-12-23 |
@@ -9253,6 +9259,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Everspace Wiki (Fandom), Supralight events](https://everspace.fandom.com/wiki/Supralight_events) | [examples/everspace](examples/everspace/README.md) | 2026-12-23 |
 | 4 | [Everspace, version 1.0 (Steam, May 2017)](https://steamcommunity.com/games/396750/announcements/detail/1252410711759059753) | [examples/everspace](examples/everspace/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-23 |
 | 4 | [Everspace: Stellar Edition Nintendo Switch Review (Wccftech, 2018)](https://wccftech.com/review/everspace-nintendo-switch/) | [examples/everspace](examples/everspace/README.md) | 2026-12-23 |
+| 4 | [Evil Empire, 'The Rogue Prince of Persia' Reveals 2025 Early Access Development Roadmap (Worthplaying, 2024)](https://worthplaying.com/article/2024/12/17/news/144585-the-rogue-prince-of-persia-reveals-2025-early-access-development-roadmap/) | [examples/the-dungeoning](examples/the-dungeoning/README.md) | 2026-12-28 |
 | 4 | [Evolution source code at commit a4a5b4b (3.0 merge), UniversalBrain.cs](https://raw.githubusercontent.com/keiwando/evolution/a4a5b4baa4e19f2b685058d318b0da170f5b36ba/Assets/Scripts/Creature/Brains/UniversalBrain.cs) | [examples/evolution](examples/evolution/README.md) | 2026-12-15 |
 | 4 | [Evolution source code at commit bf7be3c, BestCreaturesController.cs](https://raw.githubusercontent.com/keiwando/evolution/bf7be3c03d400f697b27916356b83e1d72afffd8/Assets/Scripts/Controllers/BestCreaturesController.cs) | [examples/evolution](examples/evolution/README.md) | 2026-12-15 |
 | 4 | [Evolution source code at commit bf7be3c, DynamicsManager.asset](https://raw.githubusercontent.com/keiwando/evolution/bf7be3c03d400f697b27916356b83e1d72afffd8/ProjectSettings/DynamicsManager.asset) | [examples/evolution](examples/evolution/README.md), [general/search-based](general/search-based.md) | 2026-12-15 |
@@ -11428,6 +11435,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Stay Forever, Starflight (SF 166, podcast with transcript, German, 2026)](https://www.stayforever.de/podcast/starflight) | [examples/starflight](examples/starflight/README.md) | 2026-12-24 |
 | 4 | [Stealth Docs, The Swindle's Imperfect Burglary (video)](https://www.youtube.com/watch?v=GuTdMKqzPCk) | [examples/the-swindle](examples/the-swindle/README.md) | 2026-12-23 |
 | 4 | [Steam forum, Are all maps hand-crafted or not? (February 2024)](https://steamcommunity.com/app/1458140/discussions/0/4348859098828884561) | [examples/pacific-drive](examples/pacific-drive/README.md) | 2026-12-23 |
+| 4 | [Steam forum, The Dungeoning: No door key to pass level 9 (2014)](https://steamcommunity.com/app/295870/discussions/0/558755530422583110/) | [examples/the-dungeoning](examples/the-dungeoning/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-28 |
 | 4 | [Steam forum, Venice islands in map editor? (2021)](https://steamcommunity.com/app/1281630/discussions/0/3073118388431712462/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
 | 4 | [Steam store, Deep Rock Galactic: Rogue Core](https://store.steampowered.com/app/2605790/Deep_Rock_Galactic_Rogue_Core/) | [examples/deep-rock-galactic](examples/deep-rock-galactic/README.md) | 2026-11-30 |
 | 4 | [Steam, 1.2.88](https://steamcommunity.com/games/590380/announcements/detail/3655268188656791501) | [examples/into-the-breach](examples/into-the-breach/README.md) | 2026-12-23 |
@@ -11630,6 +11638,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [The CRPG Addict, Starflight: Earth and Other Planets (2010)](https://crpgaddict.blogspot.com/2010/09/starflight-earth-and-other-planets.html) | [examples/starflight](examples/starflight/README.md) | 2026-12-24 |
 | 4 | [The CRPG Addict, Starflight: Mining and Trade (2010)](https://crpgaddict.blogspot.com/2010/09/starflight-mining-and-trade.html) | [examples/starflight](examples/starflight/README.md) | 2026-12-24 |
 | 4 | [The Digital Game Museum, Rhythm Games: Vib-Ribbon (1999)](https://www.digitalgamemuseum.org/rhythm/vibribbon/) | [examples/vib-ribbon](examples/vib-ribbon/README.md) | 2026-12-26 |
+| 4 | [The Dungeoning on Steam](https://store.steampowered.com/app/295870/The_Dungeoning/) | [examples/the-dungeoning](examples/the-dungeoning/README.md) | 2026-12-28 |
 | 4 | [The first experimental build of the Scary & Sexy update is out! (Steam)](https://steamcommunity.com/games/997380/announcements/detail/4477234095318892692) | [examples/the-sapling](examples/the-sapling/README.md) | 2026-12-23 |
 | 4 | [The Food & Fire update is out! (patch 11.18) (Steam)](https://steamcommunity.com/games/997380/announcements/detail/3855707727955028111) | [examples/the-sapling](examples/the-sapling/README.md) | 2026-12-23 |
 | 4 | [The Fun Pimps, 7 Days to Die (Steam store page)](https://store.steampowered.com/app/251570/7_Days_to_Die/) | [examples/7-days-to-die](examples/7-days-to-die/README.md) | 2026-12-23 |
@@ -12493,6 +12502,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Dogubomb and Raw Fury, Blue Prince Patch 1.1 (Steam, 15 April 2025)](https://steamcommunity.com/games/1569580/announcements/detail/643559577714951543) | [examples/blue-prince](examples/blue-prince/README.md) | 2026-12-23 |
 | 3 | [Dogubomb and Raw Fury, Blue Prince Patch 1.7.3 (Steam, 16 September 2026)](https://steamcommunity.com/games/1569580/announcements/detail/672879825739842764) | [examples/blue-prince](examples/blue-prince/README.md) | 2026-12-23 |
 | 3 | [Dogubomb and Raw Fury, History Extended - A Year of Blue Prince (Steam, 10 April 2026)](https://steamcommunity.com/games/1569580/announcements/detail/505106787182054219) | [examples/blue-prince](examples/blue-prince/README.md) | 2026-12-23 |
+| 3 | [Donnelly in the Steam forum, The Dungeoning: Software for development (2014)](https://steamcommunity.com/app/295870/discussions/0/46476144734809933/) | [examples/the-dungeoning](examples/the-dungeoning/README.md) | 2026-12-28 |
 | 3 | [Donnelly, Planet Coaster will rely on sophisticated 'Guest Brains' (PC Gamer, 2016)](https://www.pcgamer.com/planet-coaster-will-rely-on-sophisticated-guest-brains-to-determine-attendee-behaviour/) | [examples/planet-coaster](examples/planet-coaster/README.md) | 2026-12-23 |
 | 3 | [Downwell, official site](https://downwellgame.com/) | [examples/downwell](examples/downwell/README.md) | 2026-12-23 |
 | 3 | [Downwell, Update 2022 05 31 (Steam)](https://store.steampowered.com/news/app/360740/view/3319728453361219482) | [examples/downwell](examples/downwell/README.md) | 2026-12-23 |
@@ -13349,10 +13359,14 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Steam forum, Monaco 2: Scoring (2026)](https://steamcommunity.com/app/1063030/discussions/0/759556070305965791/) | [examples/monaco-2](examples/monaco-2/README.md), [specific/game-design](specific/game-design/README.md) | 2026-12-27 |
 | 3 | [Steam forum, Monaco 2: The Time Attack medal seems impossible so far (2025)](https://steamcommunity.com/app/1063030/discussions/0/594020751107980113/) | [examples/monaco-2](examples/monaco-2/README.md) | 2026-12-27 |
 | 3 | [Steam forum, Starting islands always the same? (2025)](https://steamcommunity.com/app/3274580/discussions/0/802331141614037940/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
+| 3 | [Steam forum, The Dungeoning: # of levels? (2014 and 2015)](https://steamcommunity.com/app/295870/discussions/0/619568192888912115/) | [examples/the-dungeoning](examples/the-dungeoning/README.md) | 2026-12-28 |
+| 3 | [Steam forum, The Dungeoning: How many levels are there? (2016)](https://steamcommunity.com/app/295870/discussions/0/364040961448579978/) | [examples/the-dungeoning](examples/the-dungeoning/README.md) | 2026-12-28 |
+| 3 | [Steam forum, The Dungeoning: Missing/Requested Features (2014)](https://steamcommunity.com/app/295870/discussions/0/558754899400805785/) | [examples/the-dungeoning](examples/the-dungeoning/README.md) | 2026-12-28 |
 | 3 | [Steam forum, Wait this game only has TWO maps? (2025)](https://steamcommunity.com/app/3274580/discussions/0/802331141614250807/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
 | 3 | [Steam forum, Where did the flow go? (Race The Sun, September 2014)](https://steamcommunity.com/app/253030/discussions/0/613936673569721558/) | [examples/race-the-sun](examples/race-the-sun/README.md) | 2026-12-24 |
 | 3 | [Steam forum, Why error calculating ranks (Race The Sun, 2015 to 2020)](https://steamcommunity.com/app/253030/discussions/0/535152276592998521/) | [examples/race-the-sun](examples/race-the-sun/README.md), [general/randomness](general/randomness.md) | 2026-12-24 |
 | 3 | [Steam forum, World Portal bug? (Race The Sun, June 2014)](https://steamcommunity.com/app/253030/discussions/0/522729901453735211/) | [examples/race-the-sun](examples/race-the-sun/README.md) | 2026-12-24 |
+| 3 | [Steam reviews of The Dungeoning](https://steamcommunity.com/app/295870/reviews/?browsefilter=toprated&p=1) | [examples/the-dungeoning](examples/the-dungeoning/README.md) | 2026-12-28 |
 | 3 | [Steam, ABZU](https://store.steampowered.com/app/384190/ABZU/) | [examples/abzu](examples/abzu/README.md) | 2026-12-23 |
 | 3 | [Steam, Against the Storm](https://store.steampowered.com/app/1336490/Against_the_Storm/) | [examples/against-the-storm](examples/against-the-storm/README.md) | 2026-12-23 |
 | 3 | [Steam, Barotrauma](https://store.steampowered.com/app/602960/Barotrauma/) | [examples/barotrauma](examples/barotrauma/README.md), [examples/dwarf-fortress](examples/dwarf-fortress/README.md) | 2026-12-22 |
