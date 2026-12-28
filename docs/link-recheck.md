@@ -13264,6 +13264,7 @@ These sites answer scripted requests with a bot check, so CI's link checks skip 
 | https://www.honestgamers.com/7318/pc/worms-armageddon/review.html | curl on 2026-12-28: HTTP 200, no redirect; page read, "largely luck based" | luck of placement | examples/worms/README.md |
 | https://www.team17.com/news/team17s-100-games-part-six-1997-98-worms-the-directors-cut-nightlong-more | curl on 2026-12-28: HTTP 200, no redirect; page read, "Graffiti mode" | what the Director's Cut added | examples/worms/README.md |
 | https://store.steampowered.com/app/22600/ | curl on 2026-12-28: HTTP 200, no redirect; page read, "All new vertical landscapes" | tall land, 13 themes, start positions | examples/worms/README.md |
+| https://encyclopediaofmath.org/wiki/Branching_process | curl on 2026-12-28: HTTP 200, no redirect; robots.txt read to its end; confirms that the generating function of time t is a t-fold iteration of that of one step, and that the expected number is A to the power t | exact spread of shapes that fork by lot | demos/README.md |
 
 ## Only partly checked
 
