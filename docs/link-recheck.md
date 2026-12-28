@@ -12753,6 +12753,12 @@ These sites answer scripted requests with a bot check, so CI's link checks skip 
 | https://callofthewild.thehunter.com/en/news/patch-notes-9-0 | curl on 2026-12-28: HTTP 200, no redirect; "trees to not render properly at very long range" | far trees | examples/just-cause/README.md |
 | https://callofthewild.thehunter.com/en/news/patch-notes-9-2 | curl on 2026-12-28: HTTP 200, no redirect; "grounded a floating tree near Ramthali Outpost" | plants mended | examples/just-cause/README.md |
 | https://callofthewild.thehunter.com/en/news/patch-notes-9-4 | curl on 2026-12-28: HTTP 200, no redirect; "Brought some floating rocks and vegetation down to Earth" | plants mended, detail through scopes | examples/just-cause/README.md |
+| https://www.pcgworkshop.com/archive/smith2011pcgbased.pdf | curl on 2026-12-28: HTTP 200, no redirect; PDF of 4 pages with a broken font table, decoded and compared with the page images: "There are six colors of ladder corresponding to three sets of parameters"; "fairly successful" | Rathenn, the earlier version | examples/endless-web/README.md |
+| https://www.pcgworkshop.com/archive/cook2016procedural.pdf | curl on 2026-12-28: HTTP 200, no redirect; PDF read in full: "Endless Web is a major inspiration for the games we describe here"; "42 different instantiations" | CLAY and Tombs of Tomeria | examples/endless-web/README.md |
+| https://arxiv.org/abs/1610.03138 | curl on 2026-12-28: HTTP 200, no redirect; title; the PDF at /pdf/ was read: "This is the earliest example we are aware of"; figure 1 shows the map | place in history, the map, previews | examples/endless-web/README.md |
+| https://cdn.aaai.org/ojs/12661/12661-52-16178-1-2-20201228.pdf | curl on 2026-12-28: HTTP 200, no redirect; PDF of 1 page: "requires an active Internet connection at all times during play" | the download of 2013 | examples/endless-web/README.md |
+| https://www.gamedeveloper.com/design/the-saturday-paper-dream-design | curl on 2026-12-28: HTTP 200, no redirect; article of 26 October 2013: "opens a portal with two exits"; "hopefully being released very soon" | an account that differs | examples/endless-web/README.md |
+| https://api.openalex.org/works/doi:10.1145/3341215.3356288 | curl on 2026-12-28: HTTP 200, no redirect; record with the abstract: "featuring 22 parameters for level design"; "high control elicits significantly higher autonomy than the other conditions" | a study with players | examples/endless-web/README.md |
 
 ## Only partly checked
 
