@@ -23,7 +23,7 @@ This page asks what the machine really works out, what people still make, how a 
 
 *Our own* marks sums and models of this page. Nothing here comes from the files of a game, and no lists of behaviours that others took from such files were used.
 
-Related pages: [Overgrowth](../overgrowth/README.md) does something close with public code. [Evolved Virtual Creatures](../evolved-virtual-creatures/README.md) breeds bodies and nerves together. [ARC Raiders](../arc-raiders/README.md) lets machines learn to walk before release. [Procedural animation](../../specific/animation/README.md) explains the techniques, and the demo [A walk that keeps its balance](../../demos/simbicon-walk.html) shows how little a simulated walk needs.
+Related pages: [Overgrowth](../overgrowth/README.md) does something close with public code. [Evolved Virtual Creatures](../evolved-virtual-creatures/README.md) breeds bodies and nerves together. [ARC Raiders](../arc-raiders/README.md) lets machines learn to walk before release. [DeepMimic](../deepmimic/README.md) does what Euphoria can't: its bodies learn to follow a recorded move. [Procedural animation](../../specific/animation/README.md) explains the techniques, and the demo [A walk that keeps its balance](../../demos/simbicon-walk.html) shows how little a simulated walk needs.
 
 ## At a glance
 

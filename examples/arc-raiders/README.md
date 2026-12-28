@@ -115,5 +115,5 @@ Embark has published two of its machine-learning libraries. No source found says
 
 ## Tutorials and further reading
 
-- `8` [AMP: Adversarial Motion Priors for Stylized Physics-Based Character Control](https://arxiv.org/abs/2104.02180) (Xue Bin Peng, Ze Ma, Pieter Abbeel, Sergey Levine and Angjoo Kanazawa, 2021; research, not about this game): the method behind step 7, from one of the two papers that the talk names.
+- `8` [AMP: Adversarial Motion Priors for Stylized Physics-Based Character Control](https://arxiv.org/abs/2104.02180) (Xue Bin Peng, Ze Ma, Pieter Abbeel, Sergey Levine and Angjoo Kanazawa, 2021; research, not about this game): the method behind step 7, from one of the two papers that the talk names. It succeeds [DeepMimic](../deepmimic/README.md), where the likeness to a clip was still measured by hand-made points.
 - `5` [ARC-RL: A Reinforcement Learning Playground Inspired by ARC Raiders](https://arxiv.org/abs/2605.19503) (Carlo Romeo and Andrew D. Bagdanov, 2026; research, not about how the game works): a study on four robots inspired by the game's machines. It rewards a fixed rhythm of steps instead of comparing with an animation, on flat ground only. The authors "make no claim about the specific control techniques used in the shipped game". Useful for a full reward function written out, with ten terms.
