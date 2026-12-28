@@ -13161,6 +13161,7 @@ These sites answer scripted requests with a bot check, so CI's link checks skip 
 | https://github.com/alemuntoni/StructureSynth/blob/ba8bc542984694166bed40b248b0dce64cd5da91/LICENSE.README | curl of the raw file on 2026-12-28: HTTP 200, no redirect; LGPL 2.1 or GPL 3, depending on the version of Qt | licence | examples/structure-synth/README.md |
 | https://github.com/alemuntoni/StructureSynth/blob/ba8bc542984694166bed40b248b0dce64cd5da91/Examples/Menger.es | curl of the raw file on 2026-12-28: HTTP 200, no redirect; 20 calls at a third of the size, maxdepth 3 > c2 | limit on waiting calls | examples/structure-synth/README.md |
 | https://github.com/alemuntoni/StructureSynth/blob/ba8bc542984694166bed40b248b0dce64cd5da91/Examples/Nabla.es | curl of the raw file on 2026-12-28: HTTP 200, no redirect; set maxdepth 30; four definitions of R1 and an empty one of weight 0.01 | limit on waiting calls | examples/structure-synth/README.md |
+| https://www.w3.org/TR/css-color-4/ | curl on 2026-12-28: HTTP 200, no redirect; robots.txt read to its end; confirms that undoing the gamma encoding gives "linear-light values, which are additive" | adding light before the screen's bent scale | demos/README.md |
 
 ## Only partly checked
 

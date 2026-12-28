@@ -152,7 +152,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - How many legs has the child of a spider and a dog?: two bodies are averaged, with the faults and each repair as a switch (Impossible Creatures, `CHAR-30`)
 - Turn it up: one tune in a quiet and a loud copy, a fixed scale, its own scale and the difference from what's nearby (Soundodger, `TAX-40`)
 - A firefly to follow: a light that must be caught leads through a dense shower, beside the same shower without it (Soundodger, `BUL-3`)
-- The harbour town seen from the ferry: windows lit one by one, in stretches, by floors and by houses, and a boat that takes you away until each wall is an even grey (Pixel City, `TEX-49`)
 - Nine curtains for a hundred windows: wagons painted from nine strips, shifted sideways, upwards or mirrored, and three viewers who hunt for twins (Pixel City, `TEX-21`)
 - Build it from the top down: nested blocks that must stick out somewhere, against sections with ledges from the ground up (Pixel City)
 - Whose turn is it?: three kinds of tents on lots of drawn sizes, dealt by lot or to the kind that is behind, with a lot that insists on its kind (Pixel City, `SEED-24`)
