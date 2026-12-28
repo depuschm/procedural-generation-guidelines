@@ -158,7 +158,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - Stop now!: a shape grows, the reader stops it at any moment, and four orders of work show what is left of it (Structure Synth, `GRAM-14`)
 - Where will the spiral end?: move, turn and shrink a chain, with its end marked before the first link is placed (Structure Synth)
 - Does it hold together?: a chain of bricks, one joint tested for all, and what a printer would drop (Structure Synth, `MESH-18`)
-- The school that taught them backwards: two swimmers, one of them tail first, a score that can't tell them apart, and a sea with food (Ecosystem, `SBS-1`)
 - Time for a new body: a creature gets a new fin, falls back, learns to use it, and is judged by everybody or only by those of the same age (Ecosystem, `SBS-41`)
 - A nerve, read number by number: a wave with three inputs, one joint, one fin, and what a copied fin brings along (Ecosystem, `ANIM-42`)
 - The same sea twice: two runs from one save that differ by one tiny push, and how many runs tell a cure from luck (Ecosystem, `SBS-21`)
