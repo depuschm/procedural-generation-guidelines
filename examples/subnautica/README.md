@@ -56,6 +56,14 @@ The makers give these reasons:
 - **Generated and hand-made didn't mix.** Generated areas "generally felt less special than hand-crafted areas, and those two never played well together" ([Unknown Worlds, August 2014](https://unknownworlds.com/en/news/friday-subnautica-dev-blog)).
 - **The team had other hands.** A player proposed rules for each kind of area. That could be "a full time job", SteveRock answered, and it needs computing time on the player's machine: "we don't have that many programmers. We do have 3 level designers though" ([SteveRock, on the Destructoid interview, June 2014](https://forums.unknownworlds.com/discussion/134899/destructoid-takes-a-dive-subnautica)). A developer who signs as Squeal Like a Pig adds that a strong world generator would have cost "many of the large and important gameplay features" ([Squeal Like a Pig, November 2014](https://steamcommunity.com/app/264710/discussions/0/620696522132523981)).
 
+**Why flat?** The posts don't say which heights the edges of those pieces had. In the next demo a beaver lays a garden from pieces of one metre, and we changed one thing at a time. It's the one height of all edges that makes the land flat, not the lot and not the small size. Two places eight metres apart differ by 6 cm then, and by 98 cm in land that is as steep and was never cut into pieces. If pieces may be lifted until their edges fit, the same lot makes large hills (30 cm), but nobody can say beforehand where. In a sea that may not do, if anything in a piece hangs on its depth. A canyon needs edges that let it through, at any size of the pieces, and somebody who lays its way first.
+
+<div class="demo" data-demo="flat-says-the-heron" data-step="5" data-steps="2-7" markdown>
+
+[Interactive demo: Flat, says the heron, steps 2 to 7](../../demos/flat-says-the-heron.html#step=5&steps=2-7)
+
+</div>
+
 Two sentences of that June look ahead. Is it worth it "just to re-arrange large areas? Not really convinced of that. It's much simpler for us to, for example, just randomize the player's start position each time" ([SteveRock, June 2014](https://forums.unknownworlds.com/discussion/134904/prefab-areas-the-move-away-from-procedural-generation)). That's what the game does.
 
 ## How the finished sea works
@@ -179,7 +187,7 @@ We found nothing on the following: what the first generator computed, beyond cav
 | --- | --- | --- |
 | Compare the generator early with a place made by hand, and stop when the gap stays. The makers tried for months, and stopped before the first sale | [`TAX-65`](../../general/taxonomy.md#TAX-65), [`TAX-20`](../../general/taxonomy.md#TAX-20) | [Unknown Worlds, August 2014](https://unknownworlds.com/en/news/friday-subnautica-dev-blog) |
 | Count your people. Three level designers and few programmers are a reason for work by hand | [`TAX-82`](../../general/taxonomy.md#TAX-82) | [SteveRock, on the Destructoid interview, June 2014](https://forums.unknownworlds.com/discussion/134899/destructoid-takes-a-dive-subnautica) |
-| If pieces must line up at the edges, look at what that does to the land. Large forms have to come from somewhere else | [`CONS-2`](../../general/constraint-solving.md#CONS-2) | [SteveRock, June 2014](https://forums.unknownworlds.com/discussion/134904/prefab-areas-the-move-away-from-procedural-generation) |
+| If pieces must line up at the edges, look at what that does to the land. Large forms need a height that is handed on from piece to piece. If they should stand in a certain place, they need a plan | [`CONS-2`](../../general/constraint-solving.md#CONS-2) | [SteveRock, June 2014](https://forums.unknownworlds.com/discussion/134904/prefab-areas-the-move-away-from-procedural-generation) |
 | Before you deal out finds anew in every game, ask what a player would notice. Compare the distance moved with how far one can see | Close to it: [`TAX-57`](../../general/taxonomy.md#TAX-57), test what each setting changes | [Duck, Unreal Fest 2026](https://www.youtube.com/watch?v=AalP65lrtpo), [our model](#what-does-a-lot-give-back) |
 | For players who come back, spread the lot over a few separate places for each rare thing, and expect that lists will go round | [`DUNG-22`](../../specific/dungeons/README.md#DUNG-22), [`TAX-17`](../../general/taxonomy.md#TAX-17), [`TAX-27`](../../general/taxonomy.md#TAX-27) | [Our model](#a-few-places-made-by-hand) |
 | Decide between a sea that can be read and one that surprises. Signs help the first game and shorten the second | [`ITEM-23`](../../specific/items/README.md#ITEM-23), [`TAX-66`](../../general/taxonomy.md#TAX-66) | [Unknown Worlds, February 2015](https://unknownworlds.com/en/news/new-loot-system-tech-tree-design), [our model](#a-few-places-made-by-hand) |

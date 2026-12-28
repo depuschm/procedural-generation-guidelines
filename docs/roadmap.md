@@ -147,7 +147,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - Bigger kites for bigger winds: more cubes or larger cubes, and who still knows the kite (Avorion)
 - The lighthouse keeper comes back: a second search for eight lost things, after one of six kinds of change, beside a program that remembers everything (Subnautica, `TAX-27`)
 - How many huts until you know them all?: fixed places drawn by lot, a lot that never repeats, and a list from a friend (Subnautica, `TAX-27`)
-- Pieces that must meet: tiles whose edges line up make flat land, and what larger tiles or a free height under them change (Subnautica, `CONS-2`)
 - Who told you that it moved?: two players who come back, one with a note at the door (Subnautica)
 - Six ways to walk round a pond: the same path drawn by six methods, over a field of all paths of a small size (Slitherlink, `SBS-35`)
 - A maker who can't stop improving: what a habit gives away, and how much spoiling hides it (Slitherlink, `SBS-36`)
