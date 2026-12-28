@@ -300,6 +300,7 @@ Showing the rule and the odds ([`DESIGN-30`](#DESIGN-30)) isn't enough when a di
 | [Endless Web](../../examples/endless-web/README.md) | A game designed around an existing level generator: which settings players get, where goals lie among them, and what had to change on both sides (Developer, 2012) | [Smith et al., 2012](https://expressiveintelligence.github.io/papers/smith-fdg12.pdf) |
 | [Impossible Creatures](../../examples/impossible-creatures/README.md) (Relic, 2003) | Tens of thousands of units that players design, of which the head of Relic expected a third to be of use (Developer, reported in 2002), and what a mod had to teach the price over five years | [4Gamer, February 2002](https://www.4gamer.net/games/002/G000250/20020228225545/) |
 | [Soundodger](../../examples/soundodger/README.md) | The hard version of a level is made first, and easier ones by changing its patterns; the automatic mode has no setting for difficulty, and players complain in both directions (Developer, 2023; Observed) | [Stream #32, 2023](https://www.youtube.com/watch?v=xLTTersyOhA), [Steam forum, November 2014](https://steamcommunity.com/app/247140/discussions/0/617320628234735891/) |
+| [Worms](../../examples/worms/README.md) | Teams start on places drawn by lot, which a review calls largely luck (Observed). The page's own model compares five ways to make such starts fairer | [HonestGamers, August 2008](https://www.honestgamers.com/7318/pc/worms-armageddon/review.html) |
 
 ## Tutorials and further reading
 

@@ -49,7 +49,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-4051 sources.
+4054 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1611,6 +1611,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Anuken, v8 Build 157.1 release notes (GitHub, 14 April 2026)](https://github.com/Anuken/Mindustry/releases/tag/v157.1) | [examples/mindustry](examples/mindustry/README.md), [specific/game-design](specific/game-design/README.md) | 2026-12-02 |
 | 6 | [Apple Developer, Knotwords: Gage and Schlesinger at the crossroads (2024)](https://developer.apple.com/news/?id=ti9czxni) | [examples/knotwords](examples/knotwords/README.md) | 2026-12-23 |
 | 6 | [Arbesman, Neal Agarwal on neal.fun (The Orthogonal Bet, podcast, 2025)](https://open.spotify.com/episode/5aXxrf1UmBGaG2TZibNFxo) | [examples/infinite-craft](examples/infinite-craft/README.md), [general/machine-learning](general/machine-learning.md) | 2026-12-22 |
+| 6 | [Arcade Attack, The Creation of Worms, Andy Davidson interview (February 2025, video)](https://www.youtube.com/watch?v=0abz1YdxCJQ) | [examples/worms](examples/worms/README.md), [general/randomness](general/randomness.md), [specific/terrain](specific/terrain/README.md) | 2026-12-28 |
 | 6 | [Arikan, Forsyth and O'Brien, Motion Synthesis from Annotations (SIGGRAPH 2003, record with abstract)](https://history.siggraph.org/learning/motion-synthesis-from-annotations/) | [specific/animation](specific/animation/README.md) | 2026-12-22 |
 | 6 | [Arnis wiki, Contributing to the codebase (state of 13 November 2026)](https://raw.githubusercontent.com/wiki/louis-e/arnis/Contributing-to-the-codebase.md) | [examples/arnis](examples/arnis/README.md) | 2026-12-23 |
 | 6 | [Arnis wiki, Element Processors (state of 13 November 2026)](https://raw.githubusercontent.com/wiki/louis-e/arnis/Element-Processors.md) | [examples/arnis](examples/arnis/README.md) | 2026-12-23 |
@@ -3770,6 +3771,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Tatarchuk, Artist-Directable Real-Time Rain Rendering in City Environments (SIGGRAPH 2006 course notes)](https://advances.realtimerendering.com/s2006/Chapter3-Artist-Directable_Real-Time_Rain_Rendering_in_City_Environments.pdf) | [examples/remember-me](examples/remember-me/README.md) | 2026-12-22 |
 | 6 | [Taveekitworachai et al., ChatGPT4PCG 2 Competition (2024)](https://arxiv.org/abs/2403.02610) | [examples/angry-birds-levels](examples/angry-birds-levels/README.md) | 2026-12-27 |
 | 6 | [Team Five 0, Moon mining revamped (EVE Online, 2017)](https://www.eveonline.com/news/view/moon-mining-revamped-theres-ore-in-them-thar-moons) | [examples/eve-online](examples/eve-online/README.md), [general/randomness](general/randomness.md) | 2026-12-27 |
+| 6 | [Team17's 100 Games, part 17: Worms W.M.D (January 2019)](https://www.team17.com/news/team17s-100-games-part-seventeen-2016-overcooked-worms-w-m-d-and-more) | [examples/worms](examples/worms/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-28 |
 | 6 | [Ten Cate, Around The World, Part 10: Fixing the climate (2024)](https://frozenfractal.com/blog/2024/1/2/around-the-world-10-fixing-the-climate/) | [examples/around-the-world](examples/around-the-world/README.md), [general/simulation](general/simulation.md) | 2026-12-23 |
 | 6 | [Ten Cate, Around The World, Part 17: World generation in the prototype (2024)](https://frozenfractal.com/blog/2024/6/27/around-the-world-17-world-generation-in-the-prototype/) | [examples/around-the-world](examples/around-the-world/README.md) | 2026-12-23 |
 | 6 | [Ten Cate, Around The World, Part 1: Continents (2023)](https://frozenfractal.com/blog/2023/11/2/around-the-world-1-continents/) | [examples/around-the-world](examples/around-the-world/README.md) | 2026-12-23 |
@@ -4059,6 +4061,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 6 | [Worldwalker, Design Journal: Campaign Balance](https://wildermyth.itch.io/wildermyth/devlog/86387/design-journal-campaign-balance) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 6 | [Worldwalker, How to write your own villain, part 1](https://wildermyth.itch.io/wildermyth/devlog/91164/how-to-write-your-own-villain-for-wildermyth-part-1) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 6 | [Worldwalker, The Eponymous Feature](http://yonderinglands.blogspot.com/2015/05/the-eponymous-feature.html) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
+| 6 | [Worms Armageddon, update notes 3.6.25.1a (April 2005)](https://worms2d.info/Worms_Armageddon_ReadMe_%28English%29/v3.6.25.1a_Beta_Update) | [examples/worms](examples/worms/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-28 |
 | 6 | [wraitii, RM generation: improve metal mines generation (2021)](https://gitea.wildfiregames.com/0ad/0ad/commit/e1a0cabf5a162eff48e702dd8244710c7634e7ff) | [examples/0-ad](examples/0-ad/README.md), [specific/ecosystems-and-economies](specific/ecosystems-and-economies/README.md), [specific/terrain](specific/terrain/README.md) | 2026-12-02 |
 | 6 | [Writer's Guide](https://wildermyth.com/wiki/Writer%27s_Guide) | [examples/wildermyth](examples/wildermyth/README.md), [specific/characters](specific/characters/README.md), [specific/dungeons](specific/dungeons/README.md), [specific/items](specific/items/README.md) | 2026-12-02 |
 | 6 | [Wube, factorio-data (GitHub repository)](https://github.com/wube/factorio-data) | [examples/factorio](examples/factorio/README.md) | 2026-12-01 |
@@ -4107,7 +4110,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Further reading (1–5)
 
-10040 sources.
+10089 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -7616,6 +7619,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Taveekitworachai et al., ChatGPT4PCG Competition (2023)](https://arxiv.org/abs/2303.15662) | [examples/angry-birds-levels](examples/angry-birds-levels/README.md) | 2026-12-27 |
 | 5 | [Taylor, The Road Less Travelled: An Interview with Yoan Fanise (Goomba Stomp, 2021)](https://goombastomp.com/road-96-interview/) | [examples/road-96](examples/road-96/README.md) | 2026-12-24 |
 | 5 | [Team Meat, Introducing Meat Grinder and Forever Forge! (Steam, 16 January 2024)](https://steamcommunity.com/games/581660/announcements/detail/5799014051081134130) | [examples/super-meat-boy-forever](examples/super-meat-boy-forever/README.md) | 2026-12-23 |
+| 5 | [Team17's 100 Games, part 13: Worms for Facebook (January 2019)](https://www.team17.com/news/team17s-100-games-part-thirteen-2011-2012-worms-crazy-golf-worms-for-facebook-and-more) | [examples/worms](examples/worms/README.md) | 2026-12-28 |
+| 5 | [Team17's 100 Games, part 8: Worms 3D (November 2018)](https://www.team17.com/news/team17s-100-games-part-eight-2002-2004-worms-3d-worms-blast-more) | [examples/worms](examples/worms/README.md) | 2026-12-28 |
 | 5 | [TechCrunch, Decart's AI simulates a real-time, playable version of Minecraft (October 2024)](https://techcrunch.com/2024/10/31/decarts-ai-simulates-a-real-time-playable-version-of-minecraft/) | [examples/oasis](examples/oasis/README.md) | 2026-12-22 |
 | 5 | [Tellurian, change notes 2.6.3 and 2.7 (Steam Workshop, 2020)](https://steamcommunity.com/sharedfiles/filedetails/changelog/655968653?p=4) | [examples/impossible-creatures](examples/impossible-creatures/README.md) | 2026-12-28 |
 | 5 | [Tellurian, change notes 2.8 and 2.9 (Steam Workshop, 2020 and 2021)](https://steamcommunity.com/sharedfiles/filedetails/changelog/655968653?p=3) | [examples/impossible-creatures](examples/impossible-creatures/README.md), [specific/items](specific/items/README.md) | 2026-12-28 |
@@ -7717,6 +7722,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Thompson, Combat Evolved: The Encounter Design of Halo 3 (2018)](https://www.gamedeveloper.com/design/combat-evolved-the-encounter-design-of-halo-3) | [examples/halo](examples/halo/README.md) | 2026-12-22 |
 | 5 | [Thompson, Watch Dogs 2, 2020](https://www.gamedeveloper.com/design/how-spreadsheets-power-civilian-ai-in-watch-dogs-2) | [examples/watch-dogs-legion](examples/watch-dogs-legion/README.md), [specific/characters](specific/characters/README.md) | 2026-12-03 |
 | 5 | [Thomson, Interview with Oleg Dolya of Medieval Fantasy City Generator (Rand Roll, 2018)](https://www.randroll.com/interview-with-oleg-dolya-of-medieval-fantasy-city-generator/) | [examples/procgen-arcana](examples/procgen-arcana/README.md) | 2026-12-23 |
+| 5 | [Thorpe, Annelid antics: how Worms made an art of refining a timeless genre (GamesRadar, February 2021)](https://www.gamesradar.com/annelid-antics-how-worms-made-an-art-of-refining-a-timeless-genre/) | [examples/worms](examples/worms/README.md) | 2026-12-28 |
 | 5 | [Thorson, Detailing Process (TowerFall blog, 1 October 2014)](https://towerfall.tumblr.com/post/98906957031/detailing-process-i-still-want-to-prototype-a-new) | [examples/towerfall](examples/towerfall/README.md) | 2026-12-22 |
 | 5 | [Thorson, Treasure Changes (TowerFall blog, 25 November 2014)](https://towerfall.tumblr.com/post/103573834820/treasure-changes) | [examples/towerfall](examples/towerfall/README.md) | 2026-12-22 |
 | 5 | [Threesus 0b283c4, Deck.cs (source code)](https://github.com/waltdestler/Threesus/blob/0b283c4fb0638d19f5c2bf04ffcb927fc2a29730/ThreesusCore/Source/CoreGame/Deck.cs) | [examples/threes](examples/threes/README.md) | 2026-12-23 |
@@ -8280,6 +8286,13 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 5 | [Worldwalker, Patch Notes 1.10+453](https://wildermyth.itch.io/wildermyth/devlog/454566/patch-notes-110453-suna-lo-haster) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 5 | [Worldwalker, Patch Notes 1.15+505](https://wildermyth.itch.io/wildermyth/devlog/619434/patch-notes-115505-orien-marten) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 5 | [Worldwalker, Wildermyth 1.0 is live](https://wildermyth.itch.io/wildermyth/devlog/264167/wildermyth-10-is-live) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
+| 5 | [Worms Armageddon, update notes 3.5 Beta 1 (August 2002)](https://worms2d.info/Worms_Armageddon_ReadMe_%28English%29/v3.5_Beta_1_Update) | [examples/worms](examples/worms/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-28 |
+| 5 | [Worms Armageddon, update notes 3.6.19.7 (February 2004)](https://worms2d.info/Worms_Armageddon_ReadMe_%28English%29/v3.6.19.7_Beta_Update) | [examples/worms](examples/worms/README.md) | 2026-12-28 |
+| 5 | [Worms Armageddon, update notes 3.6.26.4 (November 2005)](https://worms2d.info/Worms_Armageddon_ReadMe_%28English%29/v3.6.26.4_Beta_Update) | [examples/worms](examples/worms/README.md), [general/randomness](general/randomness.md) | 2026-12-28 |
+| 5 | [Worms Armageddon, update notes 3.6.28.0 (June 2007)](https://worms2d.info/Worms_Armageddon_ReadMe_%28English%29/v3.6.28.0_Beta_Update) | [examples/worms](examples/worms/README.md) | 2026-12-28 |
+| 5 | [Worms Armageddon, update notes 3.6.30.0 (October 2010)](https://worms2d.info/Worms_Armageddon_ReadMe_%28English%29/v3.6.30.0_Beta_Update) | [examples/worms](examples/worms/README.md) | 2026-12-28 |
+| 5 | [Worms Armageddon, update notes 3.6.31.0 (November 2010)](https://worms2d.info/Worms_Armageddon_ReadMe_%28English%29/v3.6.31.0_Beta_Update) | [examples/worms](examples/worms/README.md) | 2026-12-28 |
+| 5 | [Worms Armageddon, update notes 3.8 (July 2020)](https://worms2d.info/Worms_Armageddon_ReadMe_%28English%29/v3.8_Update) | [examples/worms](examples/worms/README.md) | 2026-12-28 |
 | 5 | [Worthplaying, Roche Fusion review (2015)](https://worthplaying.com/article/2015/2/2/reviews/94816-pc-review-roche-fusion/) | [examples/roche-fusion](examples/roche-fusion/README.md) | 2026-12-26 |
 | 5 | [Wright, Lucas Pope on the challenge of creating Obra Dinn's 1-bit aesthetic (PC Gamer, 2019)](https://www.pcgamer.com/lucas-pope-on-the-challenge-of-creating-obra-dinns-1-bit-aesthetic/) | [examples/return-of-the-obra-dinn](examples/return-of-the-obra-dinn/README.md) | 2026-12-27 |
 | 5 | [Wright, Tinder Meets Royalty in 'Reigns' (Inverse, 2016)](https://www.inverse.com/gaming/23117-reigns-francois-alliot-nerial-developer-interview) | [examples/reigns](examples/reigns/README.md) | 2026-12-24 |
@@ -9135,6 +9148,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [CWSDK, Field.h](https://github.com/coremaze/CWSDK/blob/master/cube/Field.h) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 4 | [CWSDK, World.h](https://github.com/coremaze/CWSDK/blob/master/cube/World.h) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 4 | [CWSDK, Zone.h](https://github.com/coremaze/CWSDK/blob/master/cube/Zone.h) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
+| 4 | [CyberShadow, on worms that must be placed by hand (Team17 forum, January 2011)](https://t17forum.worms2d.info/index.php/t-43180.html) | [examples/worms](examples/worms/README.md) | 2026-12-28 |
 | 4 | [D'Oliveiro, blender_spaceship_generator, __init__.py (ad41dd3)](https://github.com/ldo/blender_spaceship_generator/blob/ad41dd3bc60ac7f79412bac5ceb94f3346aa5009/__init__.py) | [examples/spaceship-generator](examples/spaceship-generator/README.md) | 2026-12-23 |
 | 4 | [d3-geo-projection, README (13 December 2026)](https://github.com/d3/d3-geo-projection/blob/141b70c27f3bae63d37bad264be83a46d4357240/README.md) | [examples/remnants-of-the-precursors](examples/remnants-of-the-precursors/README.md) | 2026-12-23 |
 | 4 | [Dabrowski, Alpha 11 is here! (Tumblr, 2016)](https://streetsofrogue.tumblr.com/post/149707308800/alpha-11-is-here) | [examples/streets-of-rogue](examples/streets-of-rogue/README.md) | 2026-12-23 |
@@ -10295,6 +10309,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [lila modules/puzzle/src/main/PuzzleOpening.scala (commit 28b8676)](https://raw.githubusercontent.com/lichess-org/lila/28b86765feddeb6897bec165383c388517a81392/modules/puzzle/src/main/PuzzleOpening.scala) | [examples/lichess-puzzles](examples/lichess-puzzles/README.md) | 2026-12-15 |
 | 4 | [Limit Theory, FAQ (2012-2018)](https://ltheory.com/faq.html) | [examples/limit-theory](examples/limit-theory/README.md) | 2026-12-22 |
 | 4 | [Limit Theory, News (2012-2018)](https://ltheory.com/news.html) | [examples/limit-theory](examples/limit-theory/README.md) | 2026-12-22 |
+| 4 | [Lindsey, Worms Revolution developer diary 2 (Gamereactor, July 2012)](https://www.gamereactor.eu/worms-rev-developer-diary-2/) | [examples/worms](examples/worms/README.md) | 2026-12-28 |
 | 4 | [LineageScreen.cs](https://github.com/flibitijibibo/RogueLegacy1/blob/main/RogueCastle/src/Screens/LineageScreen.cs) | [examples/rogue-legacy](examples/rogue-legacy/README.md) | 2026-12-01 |
 | 4 | [Linjat (the game)](https://linjat.snellman.net/) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
 | 4 | [Linjat build-puzzle-collection.pl (commit b7e4c20)](https://raw.githubusercontent.com/jsnell/linjat/b7e4c20b6d8bc725fd6e59526cbd28c0bc72e7ff/build-puzzle-collection.pl) | [examples/linjat](examples/linjat/README.md) | 2026-12-06 |
@@ -11875,6 +11890,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Team D-13, Weapons are a thing (Monolith Devlog, 22 July 2016)](https://monolithdevs.tumblr.com/post/147778892468/weapons-are-a-thing-theres-six-of-them-at-the) | [examples/star-of-providence](examples/star-of-providence/README.md), [specific/items](specific/items/README.md) | 2026-12-23 |
 | 4 | [Team Meat, Super Meat Boy Forever (Steam store page)](https://store.steampowered.com/app/581660/Super_Meat_Boy_Forever/) | [examples/super-meat-boy-forever](examples/super-meat-boy-forever/README.md) | 2026-12-23 |
 | 4 | [Team Meat, Super Meat Boy Forever, Non-major update (Steam, 20 April 2023)](https://steamcommunity.com/games/581660/announcements/detail/3726208216248402682) | [examples/super-meat-boy-forever](examples/super-meat-boy-forever/README.md) | 2026-12-23 |
+| 4 | [Team17 forum, Cool maps codes (November 2003)](https://t17forum.worms2d.info/index.php/t-13494.html) | [examples/worms](examples/worms/README.md) | 2026-12-28 |
+| 4 | [Team17 on Steam, Worms Armageddon 3.8 (July 2020)](https://steamcommunity.com/games/217200/announcements/detail/4889171591903920897) | [examples/worms](examples/worms/README.md) | 2026-12-28 |
+| 4 | [Team17's 100 Games, part 4: Worms (October 2018)](https://www.team17.com/news/team17s-100-games-part-four-1995-worms-alien-breed-3d-more) | [examples/worms](examples/worms/README.md) | 2026-12-28 |
+| 4 | [Team17's 100 Games, part 6: The Director's Cut (October 2018)](https://www.team17.com/news/team17s-100-games-part-six-1997-98-worms-the-directors-cut-nightlong-more) | [examples/worms](examples/worms/README.md) | 2026-12-28 |
 | 4 | [TechCrunch, Voxels are in vogue among indie developers (22 September 2016)](https://techcrunch.com/2016/09/22/voxels-are-in-vogue-among-indie-developers/) | [examples/astroneer](examples/astroneer/README.md) | 2026-12-23 |
 | 4 | [TechRadar, Howard on ground vehicles (2023)](https://www.techradar.com/gaming/consoles-pc/starfield-doesnt-have-ground-vehicles-because-they-would-have-changed-the-game-director-says) | [examples/starfield](examples/starfield/README.md), [specific/dungeons](specific/dungeons/README.md) | 2026-12-24 |
 | 4 | [TechRadar, Returnal's latest update rebalances the endless Tower of Sisyphus (2022)](https://www.techradar.com/news/returnals-latest-update-rebalances-the-endless-tower-of-sisyphus) | [examples/returnal](examples/returnal/README.md) | 2026-12-23 |
@@ -12493,6 +12512,11 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 4 | [Worldwalker, Roll Your Party, and Scouting](http://yonderinglands.blogspot.com/2017/06/roll-your-party-and-scouting.html) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 4 | [Worldwalker, Tower Map and Keyboard Love](http://yonderinglands.blogspot.com/2015/03/tower-map-and-keyboard-love.html) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
 | 4 | [Worldwalker, Welcome to the Yondering Lands](https://wildermyth.itch.io/wildermyth/devlog/69777/welcome-to-the-yondering-lands) | [examples/wildermyth](examples/wildermyth/README.md) | 2026-12-02 |
+| 4 | [Worms Armageddon, update notes 3.6.20.1 (July 2004)](https://worms2d.info/Worms_Armageddon_ReadMe_%28English%29/v3.6.20.1_Beta_Update) | [examples/worms](examples/worms/README.md) | 2026-12-28 |
+| 4 | [Worms Armageddon, update notes 3.7.0.0 (December 2012)](https://worms2d.info/Worms_Armageddon_ReadMe_%28English%29/v3.7.0.0_Update) | [examples/worms](examples/worms/README.md) | 2026-12-28 |
+| 4 | [Worms Armageddon, update notes, index and known issues](https://worms2d.info/ReadMe) | [examples/worms](examples/worms/README.md), [general/taxonomy](general/taxonomy.md) | 2026-12-28 |
+| 4 | [Worms Knowledge Base, Map Editor Guide](https://worms2d.info/Map_Editor_Guide) | [examples/worms](examples/worms/README.md) | 2026-12-28 |
+| 4 | [Worms Knowledge Base, Monochrome map (.bit)](https://worms2d.info/Monochrome_map_%28.bit%29) | [examples/worms](examples/worms/README.md), [general/randomness](general/randomness.md) | 2026-12-28 |
 | 4 | [Worthplaying, 'Dead Cells' Explains Its Procedural Generation (2017)](https://worthplaying.com/article/2017/3/29/news/103006-dead-cells-explains-its-procedural-generation-trailer/) | [examples/dead-cells](examples/dead-cells/README.md), [examples/downwell](examples/downwell/README.md), [examples/eldritch](examples/eldritch/README.md), [examples/everspace](examples/everspace/README.md), [examples/luck-be-a-landlord](examples/luck-be-a-landlord/README.md), [examples/mother-machine](examples/mother-machine/README.md), [examples/pacific-drive](examples/pacific-drive/README.md), [examples/slay-the-spire-2](examples/slay-the-spire-2/README.md), [examples/spelunky](examples/spelunky/README.md) | 2026-11-29 |
 | 4 | [Worthplaying, F.E.A.R. v1.04 patch, SDK and server files available (2006)](https://worthplaying.com/article/2006/4/27/news/32867-fear-v104-patch-sdk-server-files-available-now/) | [examples/fear](examples/fear/README.md) | 2026-12-05 |
 | 4 | [WorthPlaying, Left 4 Dead 2 developer interview (2009)](https://worthplaying.com/article/2009/10/8/interviews/69165-left-4-dead-2-all-developer-interview/) | [examples/left-4-dead-2](examples/left-4-dead-2/README.md) | 2026-12-22 |
@@ -12960,6 +12984,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Game Informer, Exploring The Mysteries Of The Deep (Abzu preview, 5 March 2016)](https://gameinformer.com/games/abzu/b/playstation4/archive/2016/03/05/exploring-the-mysteries-of-the-deep) | [examples/abzu](examples/abzu/README.md) | 2026-12-23 |
 | 3 | [Game Informer, Star Wars Galaxies Is No More (2011)](https://gameinformer.com/b/news/archive/2011/12/16/star-wars-galaxies-is-no-more) | [examples/star-wars-galaxies](examples/star-wars-galaxies/README.md) | 2026-12-23 |
 | 3 | [Game Rant, Starseeker: Astroneer Expeditions Co-Founder Talks Ethical Game Design and Wholesome Co-Op (8 October 2025)](https://gamerant.com/starseeker-astroneer-expeditions-co-op-interview/) | [examples/astroneer](examples/astroneer/README.md) | 2026-12-23 |
+| 3 | [GameCloud, Worms W.M.D review (August 2016)](https://gamecloud.net.au/review/worms-w-m-d) | [examples/worms](examples/worms/README.md) | 2026-12-28 |
 | 3 | [GameConnect, A Valley Without Wind 2 Review, page 2 (2013)](https://www.gameconnect.net/content/6615/a-valley-without-wind-2-review/2/) | [examples/a-valley-without-wind](examples/a-valley-without-wind/README.md) | 2026-12-27 |
 | 3 | [GameGPU, From Dust test GPU (2011)](https://en.gamegpu.com/test-gpu/rts-strategii/from-dust-test-gpu) | [examples/from-dust](examples/from-dust/README.md) | 2026-12-23 |
 | 3 | [GameGrin, Developer Interview: Squeakross: Home Squeak Home (September 2024)](https://www.gamegrin.com/articles/developer-interview-squeakross-home-squeak-home) | [examples/nonograms](examples/nonograms/README.md) | 2026-12-26 |
@@ -13020,6 +13045,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Germinate, compiler/package.json (commit 2761bed)](https://raw.githubusercontent.com/ExpressiveIntelligence/Germinate/2761bed74a0ec4fa839057c0059348b1321a2ce2/compiler/package.json) | [examples/gemini-germinate](examples/gemini-germinate/README.md) | 2026-12-22 |
 | 3 | [Geryk, In search of old New Worlds (Computer Games Magazine 182, on Wargame_[space], 2014)](https://www.wargamespace.com/2014/05/05/in-search-of-old-new-worlds/) | [examples/seven-cities-of-gold](examples/seven-cities-of-gold/README.md) | 2026-12-24 |
 | 3 | [Get multiple altars for a boss (Elder) on the map (Steam forum, March 2024)](https://steamcommunity.com/app/892970/discussions/0/4295943916782871349/) | [examples/valheim](examples/valheim/README.md) | 2026-12-23 |
+| 3 | [GGGames, Worms Armageddon review (September 2009)](https://www.gggames.se/worms-armageddon-review/) | [examples/worms](examples/worms/README.md) | 2026-12-28 |
 | 3 | [Ghost Galaxy, Deck Clones](https://keyforging.com/deck-clones/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
 | 3 | [Ghost Galaxy, Enhance Your Vault Experience (2023)](https://keyforging.com/enhance-your-vault-experience/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
 | 3 | [Ghost Galaxy, Ghost Galaxy Acquires KeyForge (2022)](https://keyforging.com/ghost-galaxy-acquires-keyforge/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
@@ -13078,6 +13104,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Hill, What Happens When Artificial Intelligence Makes Magic: The Gathering Cards (Nerdist, 2015)](https://archive.nerdist.com/what-happens-when-artificial-intelligence-makes-magic-the-gathering-cards/) | [examples/roborosewater](examples/roborosewater/README.md) | 2026-12-27 |
 | 3 | [Hogarty, Reinstall: Frontier: First Encounters (PC Gamer, 2012)](https://www.pcgamer.com/frontier-first-encounters-reinstall/) | [examples/frontier-elite-2](examples/frontier-elite-2/README.md) | 2026-12-24 |
 | 3 | [Hogarty, The Swindle is Spelunky meets Deus Ex (PCGamesN, October 2014)](https://www.pcgamesn.com/the-swindle/the-swindle-is-spelunky-meets-deus-ex) | [examples/the-swindle](examples/the-swindle/README.md) | 2026-12-23 |
+| 3 | [HonestGamers, Worms Armageddon review (August 2008)](https://www.honestgamers.com/7318/pc/worms-armageddon/review.html) | [examples/worms](examples/worms/README.md), [specific/game-design](specific/game-design/README.md) | 2026-12-28 |
 | 3 | [Hopkins, comment on Edith and SimAntics (Hacker News, October 2019)](https://news.ycombinator.com/item?id=21310954) | [examples/the-sims](examples/the-sims/README.md) | 2026-12-22 |
 | 3 | [Horowitz, Hands-On: ToeJam & Earl III: Mission to Earth, Xbox (Sega-16, 2005)](https://www.sega-16.com/2005/02/hands-on-toejam-earl-iii-mission-to-earth-xbox/) | [examples/toejam-and-earl](examples/toejam-and-earl/README.md) | 2026-12-24 |
 | 3 | [Horowitz, History of: ToeJam & Earl (Sega-16, 2005)](https://www.sega-16.com/2005/02/history-of-toejam-earl/) | [examples/toejam-and-earl](examples/toejam-and-earl/README.md) | 2026-12-24 |
@@ -13570,6 +13597,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Roguelike Radio, Interview with Gaslamp Games, with comments (2011)](https://www.roguelikeradio.com/2011/10/interview-with-gaslamp-games-developers.html) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
 | 3 | [Rogueliker, Mother Machine Review Impressions (2025)](https://rogueliker.com/mother-machine-review/) | [examples/mother-machine](examples/mother-machine/README.md) | 2026-12-23 |
 | 3 | [Rule Synergy Analysis using LLMs (2025)](https://arxiv.org/abs/2508.19484) | [examples/roborosewater](examples/roborosewater/README.md) | 2026-12-27 |
+| 3 | [Rules of the 2vs2 mini-league (undated)](https://sites.google.com/view/2vs2-mini-league/information-rules) | [examples/worms](examples/worms/README.md) | 2026-12-28 |
 | 3 | [Runestone only shows me first boss (Steam forum, December 2021)](https://steamcommunity.com/app/892970/discussions/0/4345408777060370145/) | [examples/valheim](examples/valheim/README.md) | 2026-12-23 |
 | 3 | [Runix, Train Track Tile Frequencies (Steam forum, October 2025)](https://steamcommunity.com/app/1455840/discussions/0/597415360364390444/) | [examples/dorfromantik](examples/dorfromantik/README.md) | 2026-12-23 |
 | 3 | [RustMaps, map 4500/1586544950 (with a warning on determinism)](https://rustmaps.com/map/4500_1586544950) | [examples/rust](examples/rust/README.md) | 2026-12-04 |
@@ -13634,6 +13662,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Simon, Felix, jacksonmj and others, OpenCl (Powder Toy forum, 2010 to 2014)](https://powdertoy.co.uk/Discussions/Thread/View.html?Thread=238&PageNum=7) | [examples/the-powder-toy](examples/the-powder-toy/README.md) | 2026-12-26 |
 | 3 | [Sinha, Luna Abyss Review: Abyss Watcher (GamingBolt, 21 May 2026)](https://gamingbolt.com/luna-abyss-review-abyss-watcher) | [examples/luna-abyss](examples/luna-abyss/README.md) | 2026-12-23 |
 | 3 | [Sinha, Remnant 2 – Procedural World Generation Randomizes Biomes, Enemies, NPCs and Much More (GamingBolt, 2023)](https://gamingbolt.com/remnant-2-procedural-world-generation-randomizes-biomes-enemies-npcs-and-much-more) | [examples/remnant-ii](examples/remnant-ii/README.md) | 2026-12-23 |
+| 3 | [Skeet, Worms FAQ (undated)](https://jonskeet.uk/worms/faq.html) | [examples/worms](examples/worms/README.md) | 2026-12-28 |
 | 3 | [skiptis, review of Deep Rock Galactic: Survivor (Steam, 28 September 2025)](https://steamcommunity.com/profiles/76561198034150045/recommended/2321470/) | [examples/deep-rock-galactic-survivor](examples/deep-rock-galactic-survivor/README.md) | 2026-12-26 |
 | 3 | [Slashdot, Procedural Textures the Future of Games? (2006, comments)](https://games.slashdot.org/story/06/11/10/1638220/procedural-textures-the-future-of-games) | [examples/roboblitz](examples/roboblitz/README.md) | 2026-12-27 |
 | 3 | [Slater, Golden Ruby submits a Worm Run update (Pocket Gamer, 2013)](https://www.pocketgamer.com/worm-run/golden-ruby-takes-a-leaf-out-of-halfbricks-book-by-submitting-a-worm-run-update/) | [examples/worm-run](examples/worm-run/README.md) | 2026-12-22 |
@@ -13758,6 +13787,8 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Steam forum, The Dungeoning: # of levels? (2014 and 2015)](https://steamcommunity.com/app/295870/discussions/0/619568192888912115/) | [examples/the-dungeoning](examples/the-dungeoning/README.md) | 2026-12-28 |
 | 3 | [Steam forum, The Dungeoning: How many levels are there? (2016)](https://steamcommunity.com/app/295870/discussions/0/364040961448579978/) | [examples/the-dungeoning](examples/the-dungeoning/README.md) | 2026-12-28 |
 | 3 | [Steam forum, The Dungeoning: Missing/Requested Features (2014)](https://steamcommunity.com/app/295870/discussions/0/558754899400805785/) | [examples/the-dungeoning](examples/the-dungeoning/README.md) | 2026-12-28 |
+| 3 | [Steam forum, W.M.D, Countryside after an update (March 2019)](https://steamcommunity.com/app/327030/discussions/2/1768134097432716645/) | [examples/worms](examples/worms/README.md) | 2026-12-28 |
+| 3 | [Steam forum, W.M.D, made and random maps (August 2016)](https://steamcommunity.com/app/327030/discussions/0/353916981472042532/) | [examples/worms](examples/worms/README.md) | 2026-12-28 |
 | 3 | [Steam forum, Wait this game only has TWO maps? (2025)](https://steamcommunity.com/app/3274580/discussions/0/802331141614250807/) | [examples/anno](examples/anno/README.md) | 2026-12-24 |
 | 3 | [Steam forum, Where did the flow go? (Race The Sun, September 2014)](https://steamcommunity.com/app/253030/discussions/0/613936673569721558/) | [examples/race-the-sun](examples/race-the-sun/README.md) | 2026-12-24 |
 | 3 | [Steam forum, Why error calculating ranks (Race The Sun, 2015 to 2020)](https://steamcommunity.com/app/253030/discussions/0/535152276592998521/) | [examples/race-the-sun](examples/race-the-sun/README.md), [general/randomness](general/randomness.md) | 2026-12-24 |
@@ -13811,6 +13842,10 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Steam, The Powder Toy](https://store.steampowered.com/app/1148350/The_Powder_Toy/) | [examples/the-powder-toy](examples/the-powder-toy/README.md) | 2026-12-26 |
 | 3 | [Steam, TowerFall Ascension (store page)](https://store.steampowered.com/app/251470/) | [examples/towerfall](examples/towerfall/README.md) | 2026-12-22 |
 | 3 | [Steam, Wobbledogs (store page)](https://store.steampowered.com/app/1424330/Wobbledogs/) | [examples/wobbledogs](examples/wobbledogs/README.md) | 2026-12-23 |
+| 3 | [Steam, Worms Armageddon](https://store.steampowered.com/app/217200/) | [examples/worms](examples/worms/README.md) | 2026-12-28 |
+| 3 | [Steam, Worms Reloaded](https://store.steampowered.com/app/22600/) | [examples/worms](examples/worms/README.md) | 2026-12-28 |
+| 3 | [Steam, Worms Ultimate Mayhem](https://store.steampowered.com/app/70600/) | [examples/worms](examples/worms/README.md) | 2026-12-28 |
+| 3 | [Steam, Worms W.M.D](https://store.steampowered.com/app/327030/) | [examples/worms](examples/worms/README.md) | 2026-12-28 |
 | 3 | [Steam, X-Plane 12](https://store.steampowered.com/app/2014780/XPlane_12/) | [examples/x-plane](examples/x-plane/README.md) | 2026-12-26 |
 | 3 | [Stegmaier, Is There Value in One-of-a-Kind Products and Rewards? (2018)](https://stonemaiergames.com/is-there-value-in-one-of-a-kind-products-and-rewards-ks-lesson-255/) | [examples/keyforge](examples/keyforge/README.md) | 2026-12-26 |
 | 3 | [Steighner, Riders Republic Review: One Nation, Under Fun (COGconnected, 2021)](https://cogconnected.com/review/riders-republic-review/) | [examples/riders-republic](examples/riders-republic/README.md) | 2026-12-24 |
@@ -13883,6 +13918,9 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [Team D-13, With Demo Day 12 come and gone (Monolith Devlog, 14 January 2017)](https://monolithdevs.tumblr.com/post/155852870212/with-demo-day-12-come-ane-gone-weve-probably) | [examples/star-of-providence](examples/star-of-providence/README.md) | 2026-12-23 |
 | 3 | [Team Meat, Super Meat Boy Forever, Meat Grinder QOL Update (Steam, 1 February 2024)](https://steamcommunity.com/games/581660/announcements/detail/4060626400891877303) | [examples/super-meat-boy-forever](examples/super-meat-boy-forever/README.md) | 2026-12-23 |
 | 3 | [Team Meat, Super Meat Boy Forever, Small fixes to gameplay and Forever Forge (Steam, 17 January 2024)](https://steamcommunity.com/games/581660/announcements/detail/3964923641003408055) | [examples/super-meat-boy-forever](examples/super-meat-boy-forever/README.md) | 2026-12-23 |
+| 3 | [Team17 forum, Cool maps codes, page 2 (November 2003)](https://t17forum.worms2d.info/index.php/t-13494-p-2.html) | [examples/worms](examples/worms/README.md) | 2026-12-28 |
+| 3 | [Team17 forum, Worms Revolution, starting positions (November 2012)](https://t17forum.worms2d.info/index.php/t-60143.html) | [examples/worms](examples/worms/README.md) | 2026-12-28 |
+| 3 | [Team17, New Worms W.M.D trailer (May 2016)](https://www.team17.com/news/new-worms-w-m-d-trailer-news) | [examples/worms](examples/worms/README.md) | 2026-12-28 |
 | 3 | [Technical Infinite Craft Wiki, Nothing](https://technicalinfinitecraft.miraheze.org/wiki/Nothing) | [examples/infinite-craft](examples/infinite-craft/README.md) | 2026-12-22 |
 | 3 | [Technical.ly, Flappy Bird holds the key for figuring out the perfect difficulty (2016)](https://technical.ly/uncategorized/nyu-game-center-flappy-bird-case-study) | [examples/flappy-bird](examples/flappy-bird/README.md) | 2026-12-27 |
 | 3 | [Terrain deformation (Unknown Worlds forum, February 2017)](https://forums.unknownworlds.com/discussion/148084/terrain-deformation) | [examples/subnautica](examples/subnautica/README.md) | 2026-12-28 |
@@ -14076,6 +14114,14 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 3 | [WolframTones Terms and Conditions of Use](https://legal.wolfram.com/terms/wolfram-tones-terms/) | [examples/wolframtones](examples/wolframtones/README.md) | 2026-12-23 |
 | 3 | [Wollay, Xbox controller menus (2026)](https://wollay.com/blog/xbox-controller-menus/) | [examples/cube-world](examples/cube-world/README.md) | 2026-11-28 |
 | 3 | [Woolf, app.py of the demo (2019)](https://github.com/minimaxir/mtg-gpt-2-cloud-run/blob/0361caf157da3105627ded046c9a2f3fa70eb5a8/app.py) | [examples/roborosewater](examples/roborosewater/README.md) | 2026-12-27 |
+| 3 | [Worms Knowledge Base, Armageddon (scheme)](https://worms2d.info/Armageddon_%28scheme%29) | [examples/worms](examples/worms/README.md) | 2026-12-28 |
+| 3 | [Worms Knowledge Base, Cheats (first generation)](https://worms2d.info/Cheats_%28first_generation%29) | [examples/worms](examples/worms/README.md) | 2026-12-28 |
+| 3 | [Worms Knowledge Base, Intermediate](https://worms2d.info/Intermediate) | [examples/worms](examples/worms/README.md) | 2026-12-28 |
+| 3 | [Worms Knowledge Base, Landgen usage (Worms 2)](https://worms2d.info/Landgen_usage_%28Worms_2%29) | [examples/worms](examples/worms/README.md) | 2026-12-28 |
+| 3 | [Worms Knowledge Base, MapGEN](https://worms2d.info/Mapgen) | [examples/worms](examples/worms/README.md) | 2026-12-28 |
+| 3 | [Worms Knowledge Base, Quickdraw](https://worms2d.info/Quickdraw) | [examples/worms](examples/worms/README.md) | 2026-12-28 |
+| 3 | [Worms Knowledge Base, T17 (scheme)](https://worms2d.info/T17) | [examples/worms](examples/worms/README.md) | 2026-12-28 |
+| 3 | [Worms Knowledge Base, Update](https://worms2d.info/Update) | [examples/worms](examples/worms/README.md) | 2026-12-28 |
 | 3 | [Worthplaying, F.E.A.R. v1.02 SDK and server files available (2005)](https://worthplaying.com/article/2005/11/23/news/29233-fear-v102-sdk-win32linux-server-files-available-now) | [examples/fear](examples/fear/README.md) | 2026-12-05 |
 | 3 | [Worthplaying, Sigma Changes Their RTS's Name To Impossible Creatures (November 2001)](https://worthplaying.com/article/2001/11/16/news/1269-sigma-changes-their-rtss-name-to-impossible-creatures-screens/) | [examples/impossible-creatures](examples/impossible-creatures/README.md) | 2026-12-28 |
 | 3 | [WorthPlaying, Weird Worlds: Return to Infinite Space Now Available (29 November 2005)](https://worthplaying.com/article/2005/11/29/news/29348-weird-worlds-return-to-infinite-space-now-available/) | [examples/strange-adventures](examples/strange-adventures/README.md) | 2026-12-26 |
@@ -14138,6 +14184,12 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 2 | [Slug Disco, Patch to address Unity game engine vulnerability (Steam, October 2025)](https://store.steampowered.com/news/app/1133120/view/519725729918748452) | [examples/ecosystem](examples/ecosystem/README.md) | 2026-12-28 |
 | 2 | [Snitchez, Immortal enemy (Steam forum, 4 August 2017)](https://steamcommunity.com/app/603960/discussions/1/3223871682613309751/) | [examples/star-of-providence](examples/star-of-providence/README.md) | 2026-12-23 |
 | 2 | [Steam forum, Graffiti codes](https://steamcommunity.com/app/98800/discussions/0/864944465800133068/) | [examples/dungeons-of-dredmor](examples/dungeons-of-dredmor/README.md) | 2026-12-27 |
+| 2 | [Steam forum, W.M.D, fort seeds (2016)](https://steamcommunity.com/app/327030/discussions/0/343785574523003244/) | [examples/worms](examples/worms/README.md) | 2026-12-28 |
+| 2 | [Steam forum, W.M.D, old seed (March 2022)](https://steamcommunity.com/app/327030/discussions/2/3183489348307617311/) | [examples/worms](examples/worms/README.md) | 2026-12-28 |
+| 2 | [Steam forum, W.M.D, on its landscapes (February 2017)](https://steamcommunity.com/app/327030/discussions/0/133257324790018224/) | [examples/worms](examples/worms/README.md) | 2026-12-28 |
+| 2 | [Steam forum, W.M.D, on random maps (June 2021)](https://steamcommunity.com/app/327030/discussions/0/3073125301387844895/) | [examples/worms](examples/worms/README.md) | 2026-12-28 |
+| 2 | [Steam forum, W.M.D, seeds manager (August 2020)](https://steamcommunity.com/app/327030/discussions/0/2916598577621782271/) | [examples/worms](examples/worms/README.md), [general/randomness](general/randomness.md) | 2026-12-28 |
+| 2 | [Steam forum, W.M.D, way back to a seed (May 2017)](https://steamcommunity.com/app/327030/discussions/0/1326718197213900725/) | [examples/worms](examples/worms/README.md), [general/randomness](general/randomness.md) | 2026-12-28 |
 | 2 | [Steam, Dominion discussions: Banning cards (November 2023)](https://steamcommunity.com/app/1131620/discussions/0/5774239174019888393/) | [examples/dominion](examples/dominion/README.md) | 2026-12-26 |
 | 2 | [Stepney, book notes: Karl Sims](https://www-users.york.ac.uk/~ss44/books/pages/s/KarlSims.htm) | [examples/genetic-images](examples/genetic-images/README.md) | 2026-12-27 |
 | 2 | [The hidden total pop cap, and a bug (Steam forum, May 2022)](https://steamcommunity.com/app/1133120/discussions/0/3272438119351573928/) | [examples/ecosystem](examples/ecosystem/README.md) | 2026-12-28 |
