@@ -96,6 +96,14 @@ Plants can also hide what matters for play. In [Pacific Drive](../../examples/pa
 
 </div>
 
+What if something is narrower than a cell of the map? In the next demo a partridge wants to lead her chicks through a wood on a path of 8 metres, and the map has cells of 16. One map stores the kind of each cell, the other the share of wood in it. The second draws the better edge and loses the path. The steps show how wide a path must be in each direction, what a lower limit and a wider stroke cost, and the path kept as a line ([`VEG-29`](#VEG-29)).
+
+<div class="demo" data-demo="the-path-that-grew-over" data-step="10" data-steps="6-10" markdown>
+
+[Interactive demo: The path that grew over, steps 6 to 10](../../demos/the-path-that-grew-over.html#step=10&steps=6-10)
+
+</div>
+
 Far Cry 5's biome tool gives each species a viability, a score for every spot made from curves over fields such as occlusion, slope and altitude. Where plants crowd each other, the higher priority wins, then the higher viability. The size of a tree comes from its viability or from its distance to the edge of the forest, and later species read the masks that earlier ones leave ([Carrier, GDC 2018](https://media.gdcvault.com/gdc2018/presentations/ProceduralWorldGeneration.pdf)). The demo below shows these steps with land and plants of its own.
 
 <div class="demo" data-demo="forest-viability" data-step="6" data-steps="5-8" markdown>
