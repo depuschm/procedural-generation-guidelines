@@ -130,7 +130,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - A brow that listens: three voices say one line, and each is measured against itself or against everybody (Cyberpunk 2077, `TAX-40`)
 - When to blink: the voice, the words and the time since the last blink, against a clock and against chance (Cyberpunk 2077)
 - What did the counter count?: a creature in front of a wall, a jump key and two counters, one of which stops at the first key that is down (MarioGAN, `SBS-1`)
-- Strips and a check: strips of one small level are pasted until a wish is met, with and without a look for broken huts (MarioGAN, `ML-41`)
 - One sign for a hut: the same small network learns huts from four signs and from one (MarioGAN, `ML-36`)
 - The path that grew over: a path of any width through a wood from a coarse map, stored as kinds, as shares and as a line (Just Cause, `VEG-29`)
 - Find the squares: one forest's edge read in ten ways, and the reader marks where a grid shows before the counts appear (Just Cause, `VEG-22`)
