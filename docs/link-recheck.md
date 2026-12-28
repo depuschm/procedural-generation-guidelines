@@ -12922,6 +12922,7 @@ These sites answer scripted requests with a bot check, so CI's link checks skip 
 | https://store.steampowered.com/news/app/445220/view/679643473055320294 | curl on 2026-12-28: HTTP 200, no redirect; text read in the feed and on avorion.net/news/ | newest version | examples/avorion/README.md |
 | https://magneticmag.com/2023/03/why-you-should-play-avorion-in-2023/ | curl on 2026-12-28: HTTP 200, no redirect; text read | a million sectors; repetitiveness | examples/avorion/README.md |
 | https://www.pcgamer.com/avorion-this-is-the-chunky-space-sandbox-i-didnt-know-i-wanted/ | curl on 2026-12-28: HTTP 200, no redirect; text read | own ships | examples/avorion/README.md |
+| https://www.rfc-editor.org/rfc/rfc9923.html | curl on 2026-12-28: HTTP 200, no redirect; confirms "better hash dispersion for small amounts of data with FNV-1a" and "FNV-1a is suggested for general use" | which form of FNV to use | general/randomness.md |
 
 ## Only partly checked
 

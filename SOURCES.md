@@ -49,7 +49,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 
 ## Recommended (6–8)
 
-4009 sources.
+4010 sources.
 
 | Score | Source | Used in | Verified |
 | --- | --- | --- | --- |
@@ -1154,6 +1154,7 @@ This file is generated from [sources.csv](sources.csv) by `python3 scripts/rank.
 | 7 | [Reproducible Builds, Stable order for inputs](https://reproducible-builds.org/docs/stable-inputs/) | [general/randomness](general/randomness.md) | 2026-12-22 |
 | 7 | [Resner, Frank and Stern, Issues of Autonomous Character Design (CGDC 1997)](https://alumni.media.mit.edu/~benres/verbiage/CDGC97.html) | [examples/petz](examples/petz/README.md), [specific/animation](specific/animation/README.md), [specific/behaviour](specific/behaviour/README.md), [specific/characters](specific/characters/README.md) | 2026-12-22 |
 | 7 | [Revolutionary Games and Quasar, Devblog #5: Thrive vs Species (2016)](https://www.revolutionarygamesstudio.com/devblog-5-thrive-vs-species/) | [examples/species-alre](examples/species-alre/README.md) | 2026-12-27 |
+| 7 | [RFC 9923: The FNV Non-Cryptographic Hash Algorithm (IETF, February 2026)](https://www.rfc-editor.org/rfc/rfc9923.html) | [general/randomness](general/randomness.md) | 2026-12-28 |
 | 7 | [Rich Vreeland, Postmortem: Mini Metro (working draft, 2017)](https://disasterpeace.com/blog/mini-metro.postmortem) | [examples/mini-metro](examples/mini-metro/README.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-05 |
 | 7 | [Rich Vreeland, Postmortem: Mini Motorways (working draft, 2025)](https://disasterpeace.com/blog/mini-motorways.postmortem) | [examples/mini-metro](examples/mini-metro/README.md), [examples/mini-motorways](examples/mini-motorways/README.md), [general/taxonomy](general/taxonomy.md), [specific/sound-and-music](specific/sound-and-music/README.md) | 2026-12-27 |
 | 7 | [Rick Lane, PC Gamer, The challenges of developing the colony sim (PC Gamer #305, 2017)](https://www.pcgamer.com/games/strategy/the-challenges-of-developing-the-colony-sim-from-dungeon-keeper-to-dwarf-fortress-and-beyond/) | [examples/left-4-dead](examples/left-4-dead/README.md), [examples/rimworld](examples/rimworld/README.md) | 2026-12-25 |
