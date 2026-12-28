@@ -118,9 +118,17 @@ All rows have parts of 0.42 seconds and slips. Each rule uses only what the sign
 | **Up at once, down late**: play the highest level of the last second | 99.8% | 0.2% | 16.9 | 26% | [our model](#how-our-numbers-were-made) |
 | The same for 2 seconds | 99.8% | 0.2% | 12.9 | 38% | [our model](#how-our-numbers-were-made) |
 
-**A short look beats a long stay.** Staying put for two seconds forbids quick changes, and with them the correction of a mistake. Whatever slip the program has just followed now lasts at least two seconds. That the slips are to blame shows without them: then *stay* is wrong only 1.9% of the time. To get down to 13 changes a minute, *stay* needs two and a half seconds. Then it answers 72% of the chases and is wrong 26% of the time. The short look has 90% and 12% ([our model](#how-our-numbers-were-made)).
+**A short look beats a long stay.** Staying put for two seconds forbids quick changes, and with them the correction of a mistake. Whatever slip the program has just followed now lasts at least two seconds. That the slips are to blame shows without them: then *stay* is wrong only 1.9% of the time. To get down to 13 changes a minute, *stay* needs two and a half seconds. Then it answers 72% of the chases and is wrong 26% of the time. The short look has 90% and 12% ([our model](#how-our-numbers-were-made)). All this holds because the first sign of a change may be a slip. If a signal only flutters after a true change, staying put is the better rule ([demo](../../demos/giraffe-no-a-tree.html#step=4)).
 
 **Up at once, down late eats the silence.** We had expected this rule to win everywhere, because it never lets a chase wait. It does answer best. But every slip in a calm scene now brings a second or two of music, and music fills 67% or 76% of the time in place of the 48% that the scenes ask for. If the signal never slips while all is calm, this rule is a good one: 7.9 changes a minute, and 9% wrong ([our model](#how-our-numbers-were-made)). So one has to know when the signal slips before one picks a cure.
+
+**What else could calm it?** We asked that in a demo with only two states: a meerkat raises a flag, and somebody has to believe it or not. A running mean of the flag does better than a look, because it takes a mistake back at once. How long to wait follows from the slips: about as long as one slip if there are three in a typical state, and twice as long if there are seven ([demo](../../demos/giraffe-no-a-tree.html#step=6)).
+
+<div class="demo" data-demo="giraffe-no-a-tree" data-step="4" data-steps="1-6" markdown>
+
+[Interactive demo: Giraffe! No, a tree, steps 1 to 6](../../demos/giraffe-no-a-tree.html#step=4&steps=1-6)
+
+</div>
 
 ### Which guesses matter?
 
@@ -144,7 +152,7 @@ One guess is changed at a time. *Follow* and *look* are the first two rules of t
 | Soft parts 1.9 times as long | 96% | 22.4 | 16% | 82% | 12.9 | 13% | [our model](#how-our-numbers-were-made) |
 | In silence, the program looks only every 2 seconds | 80% | 12.4 | 11% | 69% | 8.1 | 11% | [our model](#how-our-numbers-were-made) |
 
-How long the scenes last hardly matters, as far as we changed it. What the signal is like decides. If it doesn't slip, there's nothing to repair, and the short look only costs time. A look catches only slips that are shorter than itself, and it makes many answers one part later. So it pays against short slips and hardly against long ones ([our model](#how-our-numbers-were-made)).
+How long the scenes last hardly matters, as far as we changed it. What the signal is like decides. If it doesn't slip, there's nothing to repair, and the short look only costs time. A look catches only slips that are shorter than itself, and it makes many answers one part later. So it pays against short slips and hardly against long ones ([our model](#how-our-numbers-were-made)). That is so because the look stayed at 0.3 seconds. In the demo with two states a patience that is fitted to longer states gains a lot: 8.6 seconds of 100 are wrong with the usual ones, and 6.2 if they last twice as long ([demo](../../demos/giraffe-no-a-tree.html#step=6)).
 
 Does the real signal slip? We don't know. Disseldorp says that the villagers have "very limited vision", which speaks for it, and "very discrete AI states", which speaks against it ([February 2020](https://www.gamedeveloper.com/game-platforms/road-to-the-igf-house-house-s-i-untitled-goose-game-i-)). If a villager who has seen the goose stays suspicious for a while, the calm is made there, and the music can follow at once (our conclusion).
 

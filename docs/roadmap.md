@@ -143,7 +143,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - The same valley again: ten thousand postcards in a box, and what the back of the card gives away (Offworld Trading Company, `SEED-31`, `SEED-15`)
 - Pulled out too early: a punched card that fills up what wasn't read (Found numbers, `TAX-32`)
 - Two drummers, one count: a loud and a slower soft version of one tune, cut into numbered pieces, and how long a piece may be (Untitled Goose Game, `AUDIO-39`, `AUDIO-20`)
-- The nervous signal: one signal that wavers and four rules side by side: follow, look, stay, up at once and down late (Untitled Goose Game, `AUDIO-7`)
 - Heard before: a long strip of pieces that lights up where a stretch comes a second time, and a switch for where the music goes on after a pause (Untitled Goose Game, `AUDIO-53`)
 - Cut to the beat: one short film with music that ignores it, music that follows it, and a film cut to the music (Untitled Goose Game)
 - A lantern like a stick: paper cubes with hooks, joints, caps, the farthest hook or the end of the chain, and how many lanterns get too long (Avorion, `MESH-34`)

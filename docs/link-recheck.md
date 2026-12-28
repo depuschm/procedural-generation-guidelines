@@ -12923,6 +12923,7 @@ These sites answer scripted requests with a bot check, so CI's link checks skip 
 | https://magneticmag.com/2023/03/why-you-should-play-avorion-in-2023/ | curl on 2026-12-28: HTTP 200, no redirect; text read | a million sectors; repetitiveness | examples/avorion/README.md |
 | https://www.pcgamer.com/avorion-this-is-the-chunky-space-sandbox-i-didnt-know-i-wanted/ | curl on 2026-12-28: HTTP 200, no redirect; text read | own ships | examples/avorion/README.md |
 | https://www.rfc-editor.org/rfc/rfc9923.html | curl on 2026-12-28: HTTP 200, no redirect; confirms "better hash dispersion for small amounts of data with FNV-1a" and "FNV-1a is suggested for general use" | which form of FNV to use | general/randomness.md |
+| https://users.ece.utexas.edu/~valvano/Volume1/E-Book/C8_SwitchLED.htm | curl on 2026-12-28: HTTP 200, no redirect; confirms that a switch bounces "when touched and when released" and that one waits at least 10 ms between two readings | a signal that flutters only after a change | demos/README.md |
 
 ## Only partly checked
 
