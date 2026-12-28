@@ -129,9 +129,15 @@ A map has six places, each with a worth in thousands of dollars of starting debt
 
 Without a clock the map decides. With it, all maps end up about alike. On the wild ones that's a rescue. On the calm ones somebody pays for a difference that isn't there. So the clock is worth it once the best place is ahead by about as much as people usually err. A map that is roughly even needs no clock ([our model](#how-our-numbers-were-made)).
 
+<div class="demo" data-demo="who-pitches-first" data-step="6" data-steps="3-7" markdown>
+
+[Interactive demo: Who pitches first?, steps 3 to 7](../../demos/who-pitches-first.html#step=6&steps=3-7)
+
+</div>
+
 **The one who founds first tends to pay too much.** There are two reasons. One's own favourite is often a place that one overrates, so even with a lot the first one wins only 48 times in 100. And of two players the keener one has often misjudged more, which makes it 44. The second is the winner's curse, which Johnson names for the other auctions of the game ([Notes #6, 2016](https://www.designer-notes.com/otc-designer-notes-6-auctions/)). Careful players know it. If they trust each guess a tenth less and wait until the price is 4 lower still, both win equally often. The lead that remains hardly shrinks, from 11.0 to 9.3. They only change who has it ([our model](#how-our-numbers-were-made)).
 
-**A rising price isn't the cure.** We had expected Cubit32's proposal to do clearly better, because the winner pays only as much as the other was ready to pay. It leaves 10.3 in place of 11.0, and now the first founder is ahead. The mean of both limits does best up to an error of 20, but it needs the sealed bids that Johnson didn't want ([our model](#how-our-numbers-were-made)).
+**A rising price isn't the cure.** We had expected Cubit32's proposal to do clearly better, because the winner pays only as much as the other was ready to pay. It leaves 10.3 in place of 11.0, and now the first founder is ahead. The mean of both limits does best up to an error of 20, but it needs the sealed bids that Johnson didn't want ([our model](#how-our-numbers-were-made)). On even maps it does about half as much harm as the clock, and on wild ones more ([demo](../../demos/who-pitches-first.html)).
 
 **Skill and gamble are both true.** If one player's error is 5 and the other's 20, the better judge wins 56 games in 100 without payment and 62 with the clock. So the clock does reward a good eye. The rest is chance ([our model](#how-our-numbers-were-made)).
 
@@ -144,7 +150,7 @@ Without a clock the map decides. With it, all maps end up about alike. On the wi
 | 18.8, the average gap | 11.0 | 13.3 | 42 | [our model](#how-our-numbers-were-made) |
 | 30 | 11.0 | 18.9 | 68 | [our model](#how-our-numbers-were-made) |
 
-**With more players the order turns round.** With four players and twelve places, a lot and no payment give the first founder 45 wins in 100 and the last one 12. With the clock it's 18 for the first and 32 for the last. The early ones each pay the highest price that anybody would have paid ([our model](#how-our-numbers-were-made)).
+**With more players the order turns round.** With four players and twelve places, a lot and no payment give the first founder 45 wins in 100 and the last one 12. With the clock it's 18 for the first and 32 for the last. The early ones each pay the highest price that anybody would have paid ([our model](#how-our-numbers-were-made)). It needs both, that the keenest goes first and pays. If a lot deals the turns and each pays their own limit, the four win about equally often (24, 23, 24 and 28 of 100, [demo](../../demos/who-pitches-first.html)).
 
 The model leaves out much: that founding destroys deposits, that four companies want different things, that a high price leaves less time to look, and that one can watch the other player. The largest unknown is the error. The makers could measure it: they'd let good players judge the same maps twice and compare ([our remark](#how-our-numbers-were-made)).
 
@@ -225,7 +231,7 @@ Johnson took on Io because the market had proved "remarkably robust": buying and
 | Lesson | Related rules | Source |
 | --- | --- | --- |
 | If a random map has one best place, you can sell the first choice instead of evening the land. The price has to be paid in something that lasts, and it must be able to go below zero, or people wait for each other | [`TERR-54`](../../specific/terrain/README.md#TERR-54). [`TERR-16`](../../specific/terrain/README.md#TERR-16) is the other way | [Notes #7, 2016](https://www.designer-notes.com/otc-designer-notes-7-reveal-map/), [Brams and Sanderson, 2013](https://plus.maths.org/toss-overtime) |
-| Such an auction is only as good as people's judgement. Give them time to look, show in numbers what a place offers, and leave the auction out where starts are about equal (the last two points are ours) | [`TERR-15`](../../specific/terrain/README.md#TERR-15) | [Forum, January 2016](https://forums.offworldgame.com/474927/reflections-of-a-rusty-player-on-double-fuel-cost-balance-and-map-genertaio), [our model](#what-does-the-clock-leave) |
+| Such an auction is only as good as people's judgement. Give them time to look, show in numbers what a place offers, and leave the auction out where starts are about equal (the last two points are ours). Telling even maps from uneven ones pays only if the generator judges places better than the players do. If it's as far off as they are, telling them its numbers helps more ([demo](../../demos/who-pitches-first.html#step=9)) | [`TERR-15`](../../specific/terrain/README.md#TERR-15) | [Forum, January 2016](https://forums.offworldgame.com/474927/reflections-of-a-rusty-player-on-double-fuel-cost-balance-and-map-genertaio), [our model](#what-does-the-clock-leave) |
 | A fixed consolation for those who come second is right on average and wrong on most maps (ours) | [`TAX-11`](../../general/taxonomy.md#TAX-11) | [Update 14, April 2018](https://mohawkgames.com/2018/04/23/offworld-trading-company-update-14/), [our model](#what-does-the-clock-leave) |
 | Place what may take away tiles before you count out a promised minimum, or count again at the end | [`TAX-51`](../../general/taxonomy.md#TAX-51), [`TAX-1`](../../general/taxonomy.md#TAX-1) | [Update 1.23.62045, July 2022](https://www.stardock.com/games/article/513661/offworld-trading-company-update-12362045) |
 | Keep the good things apart, so that each place is known by what it lacks. Then there is a choice between places and not only a best one | [Terrain](../../specific/terrain/README.md): no rule yet. [`TERR-48`](../../specific/terrain/README.md#TERR-48) gives land a meaning in another way | [Notes #18, 2016](https://www.designer-notes.com/otc-designer-notes-18-adaptive-gameplay/) |
