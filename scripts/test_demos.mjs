@@ -6,7 +6,8 @@
 //   4. embedded (embed=1) it hides the full-only parts, links to the full demo, posts its height,
 //      and limits the step buttons to the `steps` range,
 //   5. it doesn't scroll sideways on a 390-pixel-wide phone,
-//   6. on the full page, the Auto / Light / Dark switch stays at the top right, however long the title.
+//   6. on the full page, the Auto / Light / Dark switch stays at the top right, however long the title,
+//   7. a resize alone doesn't write the address again, and a new address that arrives during one isn't lost.
 // Usage: npm test [-- name ...]   (needs `npm ci`; in CI also `npx playwright install chromium`)
 
 import { chromium } from "playwright";
@@ -120,6 +121,34 @@ for (const demo of demos) {
     await page.waitForTimeout(150);
     const search = await page.evaluate(() => location.search);
     if (search !== "?from=%2Fpage%2F%23demo-1") fail(demo, `changing the state dropped the query string (now "${search}")`);
+
+    // Only a change of the demo's state may write the address. If a resize writes it too, an address
+    // that arrives at that moment (a link, Back, a step chosen by the page around it) is lost.
+    const sized = await context.newPage();
+    sized.on("pageerror", (e) => errors.push("resized: " + e.message));
+    await sized.addInitScript(() => {
+      window.addressWrites = 0;
+      const replace = history.replaceState.bind(history);
+      history.replaceState = (...args) => { window.addressWrites++; replace(...args); };
+      // Before the demo's own listeners: this address is there, but no hashchange has told of it yet.
+      window.addEventListener("resize", () => {
+        if (window.addressOnResize) { location.hash = window.addressOnResize; window.addressOnResize = ""; }
+      });
+    });
+    await open(sized, demo, "seed=test&step=1");
+    await sized.waitForTimeout(350); // some demos write their first address a moment after loading
+    const writes = await sized.evaluate(() => window.addressWrites);
+    await sized.setViewportSize({ width: 390, height: 844 });
+    await sized.waitForTimeout(200);
+    const needless = await sized.evaluate(() => window.addressWrites) - writes;
+    if (needless) fail(demo, `a resize wrote the address again (${needless} time(s)), though nothing had changed`);
+    if (steps > 1) {
+      await sized.evaluate(() => { window.addressOnResize = "#seed=test&step=2"; });
+      await sized.setViewportSize({ width: 1100, height: 900 });
+      await sized.waitForFunction(() => window.pggDemo.step === 2, null, { timeout: 5000 })
+        .catch(() => fail(demo, "a new address that arrived during a resize was lost"));
+    }
+    await sized.close();
 
     // The theme switch sits at the top right of the full page: at the header's right edge, and not
     // below the start of the title, even when a long title needs more than one line.

@@ -520,7 +520,7 @@ The address hash holds the whole state, as URL-encoded `key=value` pairs, so a c
 | `theme` | Optional: `light` or `dark`, overriding the system preference, so an embedded demo matches the website's theme toggle |
 | *other keys* | The demo's own settings, such as `freq` or `level`. Missing or invalid values fall back to the defaults, clamped to their range |
 
-The demo updates the hash with `history.replaceState` as the reader changes things, and listens for `hashchange`. It never changes the query string (the part before `#`): on the website, an embedded demo gets `?from=` and `fromtitle=` there, the page and embed it sits in. *(tested)*
+The demo updates the hash with `history.replaceState` as the reader changes things, and listens for `hashchange`. It writes the address only when its own state has changed. Written again on every redraw, a new address that arrives during a resize would be lost. *(tested)* It never changes the query string (the part before `#`): on the website, an embedded demo gets `?from=` and `fromtitle=` there, the page and embed it sits in. *(tested)*
 
 ### Embedded layout (`embed=1`)
 
