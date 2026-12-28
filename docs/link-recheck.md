@@ -13067,7 +13067,7 @@ These sites answer scripted requests with a bot check, so CI's link checks skip 
 | https://steamcommunity.com/profiles/76561198974232764/recommended/247140/ | curl on 2026-12-28: HTTP 200, no redirect; awesome syncs with a good song | opinion on Auto-Gen | examples/soundodger/README.md |
 | https://steamcommunity.com/id/Noxis_/recommended/247140/ | curl on 2026-12-28: HTTP 200, no redirect; you won't even notice they were auto-generated | opinion on Auto-Gen | examples/soundodger/README.md |
 | https://steamcommunity.com/id/Ser_Junie/recommended/247140/ | curl on 2026-12-28: HTTP 200, no redirect; randomized | opinion on Auto-Gen | examples/soundodger/README.md |
-| https://www.um.edu.mt/library/oar//bitstream/123456789/29718/1/Procedural_generation_of_music-guided_weapons_2014.pdf | curl on 2026-12-28: HTTP 200, no redirect; easy to predict | weapons steered by music | examples/soundodger/README.md |
+| https://www.um.edu.mt/library/oar/bitstream/123456789/29718/1/Procedural_generation_of_music-guided_weapons_2014.pdf | curl on 2026-12-28: HTTP 200, no redirect; easy to predict | weapons steered by music | examples/soundodger/README.md |
 | https://soundodger.com/editor/ | curl on 2026-12-28: HTTP 200, no redirect; a zip file containing the mp3 and finished level | list of the lessons | examples/soundodger/README.md |
 | https://soundodger.com/dlc/ | curl on 2026-12-28: HTTP 200, no redirect; Level By | who made the levels of 2017 | examples/soundodger/README.md |
 
