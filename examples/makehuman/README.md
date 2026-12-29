@@ -20,7 +20,7 @@ The page follows one slider from the mouse to the exported file, and then the tw
 
 ## Adopted references
 
-- `7` [human.py](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/apps/human.py) (MakeHuman team, state of June 2024; Developer: source code): the person as data. It holds every large slider, turns it into factors, adds up the shapes in a fixed order, and saves and loads the result.
+- `7` [human.py](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/apps/human.py) (MakeHuman team, state of June 2024; Developer: source code): the person as data. It holds every large slider, turns it into factors, adds up the shapes, and saves and loads the result.
 - `7` [humanmodifier.py](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/apps/humanmodifier.py) (same state; Developer: source code): what a slider is, how the weight of each shape is worked out, and what happens while the mouse moves and when it lets go.
 - `6` [Basemesh and helpers](https://static.makehumancommunity.org/mpfb/docs/assets/concept_basemesh_and_helpers.html) (MakeHuman community, documentation of MPFB; Developer): why everything depends on one mesh that never changes its points, in plain words and with pictures. **Start here.**
 - `6` [What is a target?](https://static.makehumancommunity.org/mpfb/docs/assets/concept_targets.html) (same documentation; Developer): the shape files, and how the large sliders combine several of them. Short, and a good second step.
