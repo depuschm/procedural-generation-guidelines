@@ -66,7 +66,15 @@ The table describes the versions since the Ashlands update of May 2024, unless a
 | 12 | **Save only what changed.** Since 1.0 a world is saved in several smaller files, and only the parts changed since the last save are written again. That is meant to make saving faster and damaged files less likely. A world in the old form is copied before it is converted. Before that, 0.216.9 had already made the files much smaller | Saving in parts | Developer (2023 and 2026) | [0.221.13, public test](https://steamcommunity.com/games/892970/announcements/detail/508485755865137731), [1.0](https://steamcommunity.com/games/892970/announcements/detail/692020124159311903), [0.216.9](https://steamcommunity.com/games/892970/announcements/detail/3680050666246567446) |
 | 13 | **Carry old worlds into new versions.** New terrain, buildings and dungeons go only to unexplored land, "mainly to avoid ruining player-built structures". That protects objects better than heights. In December 2022 Smårs said that the heights of explored land might still change a little. In 2024 the land around the Ashlands sank, explored or not. A ruin made by the game then stays where it was, high above the new ground, and a house built by a player collapses | New content only on new land, with exceptions | Developer (2022 to 2026) | [FAQ](https://www.valheim.com/faq/), [Podheim #48](https://www.youtube.com/watch?v=WjXIrRFgpR0), [Getting Ready for the Ashlands](https://www.valheim.com/support/getting-ready-for-the-ashlands/) |
 
-The demo shows the choice behind step 13 in a walled garden of its own. A new program would make other land from the same seed. Should seen land stay, bend towards the new land, or change under what the visitor built? It counts what each way costs. It was made after the makers of Valheim, Core Keeper and Vintage Story, and all its numbers are its own ([0.212.7](https://steamcommunity.com/games/892970/announcements/detail/3647382900915760341), [0.207.20](https://steamcommunity.com/games/892970/announcements/detail/3131694924763932005)).
+The first demo is about steps 4 to 7. A harvest mouse rows over a round lake whose land gets harder the farther out it lies, and most kinds of land should turn up in every direction ([Podheim #48](https://www.youtube.com/watch?v=WjXIrRFgpR0)). How the game does this isn't published. So the lake, its rules and all counts are the demo's own.
+
+<div class="demo" data-demo="harder-the-farther-you-row" data-step="4" data-steps="1-10" markdown>
+
+[Interactive demo: harder the farther you row, steps 1 to 10](../../demos/harder-the-farther-you-row.html#step=4&steps=1-10)
+
+</div>
+
+The second demo shows the choice behind step 13 in a walled garden of its own. A new program would make other land from the same seed. Should seen land stay, bend towards the new land, or change under what the visitor built? It counts what each way costs. It was made after the makers of Valheim, Core Keeper and Vintage Story, and all its numbers are its own ([0.212.7](https://steamcommunity.com/games/892970/announcements/detail/3647382900915760341), [0.207.20](https://steamcommunity.com/games/892970/announcements/detail/3131694924763932005)).
 
 <div class="demo" data-demo="new-seeds-for-an-old-garden" data-step="2" data-steps="1-9" markdown>
 
@@ -78,7 +86,7 @@ The demo shows the choice behind step 13 in a walled garden of its own. A new pr
 
 **What the platforms do.** PC and Xbox players can share a world, so both must compute the same ground ([Xbox Expansion Pass, 2023](https://www.youtube.com/watch?v=QAUyM1EX-2s)). After the release on Xbox in 2023 some players found their houses broken, and mountains where there should be none. The land was "99.9% identical", Smårs says. The two versions ran on different systems of the Unity engine, an old Mono and IL2CPP, which rounded some numbers a tiny bit differently. That was harmless almost everywhere. But at certain points in the long list of random steps it flipped a decision, and the rest after it was different ([GDC talk, 2024](https://www.youtube.com/watch?v=YoOCUpdYYm4)). In March 2023 the makers changed the Xbox to match the PC, knowing that some buildings on Xbox would collapse ([0.214.300](https://steamcommunity.com/games/892970/announcements/detail/3690176974016351370)).
 
-The next demo shows how such a thing can happen. Two machines read the same seed and round differently. For a while nothing can be seen, then one decision flips, and all later draws shift. It wasn't made after Valheim but after a programmer's article on rounding ([Dawson, 2013](https://randomascii.wordpress.com/2013/07/16/floating-point-determinism/)).
+The third demo shows how such a thing can happen. Two machines read the same seed and round differently. For a while nothing can be seen, then one decision flips, and all later draws shift. It wasn't made after Valheim but after a programmer's article on rounding ([Dawson, 2013](https://randomascii.wordpress.com/2013/07/16/floating-point-determinism/)).
 
 <div class="demo" data-demo="float-seeds" data-step="7" data-steps="2-9" markdown>
 
