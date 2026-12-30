@@ -168,6 +168,14 @@ None of the sources that we read counts how often a net of agents reaches all it
 - **Blocked agents may leave trail.** In Jones's explanation loops close because the way along their inside is shorter and gathers more trail, while agents blocked inside a road leave none. We let the blocked ones leave trail, too, and the loops closed all the same, to 0.9 after 10,000 steps ([our model](#how-our-numbers-were-made), [Jones, Emergence, 2015](https://arxiv.org/abs/1503.06579), section 3.1).
 - **What the agents add is the look.** A plain graph is there at once. The agents bend its roads and gather in squares at the junctions ([our model](#how-our-numbers-were-made)).
 
+The demo lets you choose the moment. A woodlouse lays a toy railway along a net between eight crumbs. The walkers follow Jones's rules, on a small table of the demo's own, so its counts differ a little from those above. Steps 5 and 6 show what a crowd on one spot does to the net, and the ceiling that saves it.
+
+<div class="demo" data-demo="when-do-you-stop-the-slime" data-step="7" data-steps="1-10" markdown>
+
+[Interactive demo: when do you stop the slime, steps 1 to 10](../../demos/when-do-you-stop-the-slime.html#step=7&steps=1-10)
+
+</div>
+
 ## Does one seed give one net?
 
 We ran the first 40 maps again with Jones's rules and one difference each time, and measured how much road the two nets have in common, within 5 cells.

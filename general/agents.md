@@ -76,6 +76,14 @@ SimCity draws its rivers with a walker that turns at random and is now and then 
 
 </div>
 
+Many small agents can also draw a net of roads together, if each one follows the trail that all of them leave ([Physarum](../examples/physarum/README.md)). In the next demo, any number of agents may share a spot. The net then falls apart, because everybody runs to the fullest road, until a ceiling limits how strongly a road can smell ([`WALK-14`](#WALK-14)).
+
+<div class="demo" data-demo="when-do-you-stop-the-slime" data-step="5" data-steps="1-6" markdown>
+
+[Interactive demo: when do you stop the slime, steps 1 to 6](../demos/when-do-you-stop-the-slime.html#step=5&steps=1-6)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |
