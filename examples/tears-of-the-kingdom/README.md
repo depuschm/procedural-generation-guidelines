@@ -121,6 +121,14 @@ Osada shows why the simple rule isn't enough. A cockerel crows at about 100 deci
 
 Older games of the series had echo too, but with so many values to set that it "ended up being a lot of work" ([GDC talk, 2024](https://www.youtube.com/watch?v=N-dPDsLTrTE)). Now the game works it out. NieR:Automata does that with eight random rays in each frame. But for sounds behind walls its designers drew zones by hand ([its page](../nier-automata/README.md)). Here the path through the voxels takes over that work too. A test ray through the voxels is also ten times as fast as one against the real shape of the land, and for sound the coarse grid is good enough ([4Gamer, Ascend, August 2024](https://www.4gamer.net/games/578/G057883/20240825001/)).
 
+The demo lets you hear such a search. An old dog listens to a cat with a bell in a house, and the program looks for the way round the walls through coarse cells. In step 8 a door falls shut, and the way gets 16.5 metres longer. The house, the curves and the numbers are the demo's own. The steps before it follow a talk on the sound of [Overwatch](../overwatch-sound/README.md).
+
+<div class="demo" data-demo="how-far-round-the-wall" data-step="8" data-steps="4-8" markdown>
+
+[Interactive demo: how far round the wall, steps 4 to 8](../../demos/how-far-round-the-wall.html#step=8&steps=4-8)
+
+</div>
+
 ### A second land from the first
 
 The Depths were kept secret until the release. Their first shape took a very short time, says Fujibayashi ([Famitsu, interview, September 2023](https://www.famitsu.com/news/202309/06314767.html)). The team had once divided the surface into areas along its rivers. Turned over, rivers become walls. So the areas below are divided as well, and a second land with a sensible plan was there almost for nothing. A programmer had a first version ready at once. After that people worked on it for a long time ([Famitsu, interview, September 2023](https://www.famitsu.com/news/202309/06314767.html)). Rules kept the two lands in step: where a shrine stands above, there is a checkpoint below. So each land gives hints about the other ([4Gamer, caves, August 2024](https://www.4gamer.net/games/578/G057883/20240824003/), [Famitsu, caves, August 2024](https://www.famitsu.com/article/202408/15204)).

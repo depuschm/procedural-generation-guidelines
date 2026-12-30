@@ -90,6 +90,14 @@ The ranges run from the lowest to the highest of several runs. Three things stan
 - **Tally marks help with sums.** In both orders the prices got better, by 16 and 21 points. A study of larger networks points the same way: how a number is written has "a strong influence" on whether a model learns to add ([Nogueira et al., 2021](https://arxiv.org/abs/2102.13019)).
 - **Random order isn't free.** After 64 rounds this network could still write only 66% to 82% of its cards in a readable form, against 98% with a fixed order. It has to remember which fields are still missing. What you get for it is that you can give it any field first ([mtg-rnn, Readme](https://github.com/billzorn/mtg-rnn/blob/46d0a4088bca5d61876700befc1304c2e1eb0a37/Readme.md)).
 
+The demo asks the same question without cards. A small network sees four flashes of a lighthouse lamp and must say where the next one falls. The lamps and the network stay the same, and only the way of writing a direction changes. With plain numbers it's wrong by 41 degrees on average, and with the turn since the last flash by a sixth of one.
+
+<div class="demo" data-demo="which-way-does-the-lamp-turn" data-step="4" data-steps="1-6" markdown>
+
+[Interactive demo: which way does the lamp turn next, steps 1 to 6](../../demos/which-way-does-the-lamp-turn.html#step=4&steps=1-6)
+
+</div>
+
 Don't read more into it. The network is tiny, the game is ours, and the printed order moves the price and the numbers at the same time, so we can't say how much each does to the price.
 
 There is also the opposite view. In 2021 Woolf wrote that the newer kind of network learns so well "such that mtgencode is overkill", and kept only two of its ideas: labelled fields in a random order, and a sign for the card's own name ([Woolf, May 2021](https://github.com/minimaxir/ai-generated-magic-cards/blob/454d99ca7e56f19cca82ac0a93612617f3c6c152/README.md)). For these networks the random order had a purpose of its own, which comes up [below](#is-the-card-new).
