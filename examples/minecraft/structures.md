@@ -58,3 +58,11 @@ Structures are large decorations, such as villages, strongholds and ocean monume
 | Which use jigsaw | Pillager outposts (Java Edition only), villages, bastion remnants, ancient cities, trail ruins, trial chambers and abandoned camps | Wiki | [Minecraft Wiki, Jigsaw structure](https://minecraft.wiki/w/Jigsaw_structure) |
 | Hardcoded structures | Other types, such as buried treasure, desert pyramids and Nether fortresses, are placed by code; their files only set common options | Wiki | [Minecraft Wiki, Structure definition](https://minecraft.wiki/w/Structure_definition) |
 | Bedrock Edition | Placement parameters are mostly similar, with small differences, but structures generate differently for the same seed. Most jigsaw structures are hardcoded in Bedrock Edition; only abandoned camps, trial chambers and trail ruins are data-driven | Wiki | [Minecraft Wiki, World generation: Structures](https://minecraft.wiki/w/World_generation#Structures), [Jigsaw structure](https://minecraft.wiki/w/Jigsaw_structure), [World seed: Overlap between editions](https://minecraft.wiki/w/World_seed#Overlap_between_editions) |
+
+The demo builds hamlets in this way, with land, pieces and numbers of its own. From the game it takes only the grid of 34 chunks with a gap of 8, which the wiki gives for villages, and the order of the steps ([Minecraft Wiki, Structure set](https://minecraft.wiki/w/Structure_set), [Jigsaw structure](https://minecraft.wiki/w/Jigsaw_structure)). It also shows what a shared salt does, what happens without a second list, and why a plan made beforehand comes out the same in whatever order the chunks are built.
+
+<div class="demo" data-demo="a-village-at-its-open-ends" data-step="5" data-steps="1-9" markdown>
+
+[Interactive demo: a village that grows at its open ends, steps 1 to 9](../../demos/a-village-at-its-open-ends.html#step=5&steps=1-9)
+
+</div>

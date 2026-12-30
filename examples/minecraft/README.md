@@ -62,7 +62,7 @@ The developer's own summary of these steps is shorter: shape the terrain as ston
 | Asked about alternatives such as machine learning, the developer said performance pushed the design most: the world is generated on the fly, and a pre-generated world would have allowed more options | Developer | [Kniberg, Reinventing Minecraft world generation](https://www.youtube.com/watch?v=ob3VwY4JyzE) |
 | Features can spill into neighbouring chunks that already have their features, so two worlds from the same seed and version can differ slightly, depending on the order in which chunks were generated | Wiki | [Minecraft Wiki, World generation: Generation](https://minecraft.wiki/w/World_generation#Generation) |
 
-[Terrain since 1.18](terrain.md) describes step 5 in detail, and [Biomes, features and structures](structures.md) describes steps 2 to 4 and 6.
+[Terrain since 1.18](terrain.md) describes step 5 in detail, and [Biomes, features and structures](structures.md) describes steps 2 to 4 and 6, with a [demo on villages](../../demos/a-village-at-its-open-ends.html).
 
 The demo below builds step 5 on noises of its own: climate noises, splines to a height offset and a factor, a 3D density, caves, aquifers and biomes, from above and in a side view.
 

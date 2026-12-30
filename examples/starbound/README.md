@@ -76,6 +76,14 @@ The second demo rebuilds the karst caves of step 8 with its own noise and settin
 
 </div>
 
+The third demo shows how a building grows from hand-made parts that meet at their connection points, as in step 10. It was made after Minecraft's villages, not after Starbound. The shared idea is that rooms are joined at marked points into new layouts ([Brice, Dungeon Generation](https://playstarbound.com/dungeon-generation/)). The queue, the second list and the limit in it come from the other game, and no source says whether Starbound has them.
+
+<div class="demo" data-demo="a-village-at-its-open-ends" data-step="5" data-steps="4-8" markdown>
+
+[Interactive demo: a village that grows at its open ends, steps 4 to 8](../../demos/a-village-at-its-open-ends.html#step=5&steps=4-8)
+
+</div>
+
 ### Seeds, storage and updates
 
 | Question | Answer | Evidence | Source |
