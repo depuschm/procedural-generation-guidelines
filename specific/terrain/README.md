@@ -108,6 +108,14 @@ What one chunk writes into its neighbours needs a rule too. Luanti generates eac
 
 </div>
 
+If chunks are finished in the order in which a player comes near them, that order can become part of the result. The Minecraft Wiki says that two worlds with one seed can differ slightly for this reason ([Minecraft Wiki, Feature](https://minecraft.wiki/w/Feature)). The next demo compares two walks through one land, and four ways to finish its squares:
+
+<div class="demo" data-demo="same-seed-another-walk" data-step="7" data-steps="6-10" markdown>
+
+[Interactive demo: same seed, another walk, steps 6 to 10](../../demos/same-seed-another-walk.html#step=7&steps=6-10)
+
+</div>
+
 Real landscapes are shaped by water. Particle-based hydraulic erosion drops many droplets on a heightmap; each slides downhill, exchanges sediment with the ground and slowly evaporates. Nick McDonald's implementation needs about 200,000 particles for a good result, which took 10 to 20 seconds. Because each droplet's path depends on the terrain around it, erosion is an explicit pass, not something a point function can compute ([McDonald, Simple Particle-Based Hydraulic Erosion](https://nickmcd.me/2020/04/10/simple-particle-based-hydraulic-erosion/)).
 
 Erosion can also go on during play. In [From Dust](../../examples/from-dust/README.md) water carries soil away and digs its bed while the player moves the land ([Sheffield, 2010](https://www.gamedeveloper.com/design/gdc-europe-eric-chahi-talks-convergence-of-technology-and-design-in-i-project-dust-i-)). [A demo of mud that mends a river](../../demos/mud-that-mends-a-river.html) shows such water on a grid.

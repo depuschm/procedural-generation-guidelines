@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Same seed, another walk: why two worlds from one seed can differ</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  a { color: var(--accent); }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  [hidden] { display: none !important; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  :is(button, input, select, canvas, .side, .long):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on a phone the switch sits above the title. */
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button:focus-visible { position: relative; }
+  .seg button[aria-pressed="true"], .steps button[aria-pressed="true"], .line .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  /* The picture and the legend beside it. The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1000 1 520px; max-width: 700px; min-width: 0; position: relative; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); -webkit-tap-highlight-color: transparent; touch-action: pan-y pinch-zoom; }
+  canvas#view:focus-visible { outline-offset: -3px; }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 14px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 6px; overflow-wrap: anywhere; }
+  .side pre { margin: 0; font: 11.5px/1.3 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .side .long { max-height: 190px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; margin-bottom: 8px; }
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 470px; overflow: auto; } }
+  .legend { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 3px 8px; }
+  .legend li { display: flex; align-items: center; gap: 8px; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn { font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .btn.go { border-color: var(--accent); font-weight: 600; box-shadow: 0 0 0 1px var(--accent); }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label, .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .controls input[type="range"] { width: 100%; margin: 2px 0; }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  :is(.controls, .ckey) :is(input[type="text"], select) { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .row, .line { display: flex; gap: 8px; align-items: center; min-width: 0; }
+  .row input[type="text"] { flex: 1; width: 100%; }
+  .line { gap: 6px; }
+  .line .btn { padding: 4px 11px; white-space: nowrap; flex: none; touch-action: manipulation; }
+  .line input[type="range"] { flex: 1 1 auto; min-width: 40px; width: auto; }
+  .controls .line { flex-wrap: wrap; }
+  .controls .line:has(input[type="range"]) { flex-wrap: nowrap; }
+  .controls .check { flex-direction: row; align-items: center; gap: 8px; color: var(--fg); align-self: end; min-height: 34px; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 20px 0 16px; }
+  .note p { margin: 0 0 8px; max-width: 86ch; } .note p:last-child { margin-bottom: 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { font: inherit; padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .78rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; max-width: 92ch; }
+  .ls { display: none; }
+  [data-embed-only] { display: none; }
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed.narrow canvas#view { max-height: none; }      /* text on the canvas: on a phone the picture is drawn narrower instead of being scaled down */
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter, .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 42px; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label, .ckey .ctl { display: flex; align-items: center; gap: 8px; min-height: 34px; min-width: 0; max-width: 100%; font-size: .84rem; color: var(--muted); }
+  .ckey label:has(input[type="range"]), .ckey .ctl:has(input[type="range"]) { flex: 1 1 230px; max-width: 340px; }
+  .ckey .line { flex: 1 1 auto; }
+  .ckey output { flex: none; min-width: 2.6em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey select, .ckey .btn { font-size: .84rem; min-height: 30px; padding: 3px 9px; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .credit { margin: 0; white-space: nowrap; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {      /* all steps and both arrows on one row */
+    .embed .steps button .nm, .embed .cnav .btn .nm { display: none; }
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; min-height: 36px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; min-height: 36px; padding: 3px 4px; }
+    .embed .ccap { min-height: 5.8em; }      /* the same room in every step, so that the controls stay in place */
+    .embed .ckey { min-height: 80px; align-content: flex-start; gap: 4px 12px; }
+    .ckey .btn { padding: 3px 7px; }
+  }
+  @media (max-width: 380px) {      /* the same row in the frame of the site on a phone, 343 px wide */
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .cnav { padding-left: 5px; padding-right: 5px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 1px; }
+    .embed .cnav .btn { min-width: 28px; padding: 3px 2px; }
+    .embed .credit .aft { display: none; }
+    .ckey .line { gap: 3px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Same seed, another walk</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>Two hedgehogs walk through the same land. It’s made from one seed, the name from which all chance follows. Behind them boulders, trees and mushrooms appear, square by square, and at the end the two lands aren’t quite the same. Why? The idea is from Minecraft: the Minecraft Wiki says that two worlds from one seed can differ slightly, “depending on the players’ travel routes”. This demo shows how that can happen, on a land of its own, and tries ways out. <a href="../examples/minecraft/structures/#features">Our page on Minecraft</a> has the game’s side. The rules behind it are <a href="../general/randomness/#SEED-3">SEED-3</a>, on lots that don’t depend on the order, <a href="../general/density-functions/#DENS-3">DENS-3</a>, on how far a square may reach, and <a href="../general/constraint-solving/#CONS-11">CONS-11</a>, on worlds that don’t follow the player’s walk.</p>
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="440" role="img" tabindex="0" aria-label="A bare land seen from above, on which boulders, trees and bushes appear square by square"></canvas>
+      <div class="meta">
+        <span id="seedLine"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" role="region" tabindex="0" aria-label="Legend and internal state"></div>
+  </div>
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this state</button>
+  </div>
+  <div class="controls">
+    <label><span class="lx">Name of the land, its seed (any text)</span><span class="ls">Name</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Name of the land, the seed of everything random"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <div class="ctl"><span class="lx">Squares finished (or keys A, D; Space plays)</span><span class="ls">Squares</span><div class="line"><button class="btn go" id="play" type="button">Play</button><input type="range" id="done" aria-label="Squares finished"><output id="doneOut"></output></div></div>
+    <label><span class="lx">How far down the chain (or keys A, D)</span><span class="ls">Rules</span> <input type="range" id="rule" aria-label="How many rules of the chain are applied"><output id="ruleOut"></output></label>
+    <label><span class="lx">Tries at the start (or keys W, S)</span><span class="ls">Tries</span> <input type="range" id="tries" aria-label="Tries at the start"><output id="triesOut"></output></label>
+    <div class="ctl"><span class="lx">The square to look at</span><span class="ls">Square</span><div class="line"><button class="btn" id="square" type="button">Another square</button></div></div>
+    <div class="ctl"><span class="lx">How a try draws its height (or keys A, D)</span><span class="ls">Heights</span><div class="line"><button class="btn" data-spread="0" type="button">Evenly</button><button class="btn" data-spread="1" type="button">Mostly in the middle</button></div></div>
+    <label><span class="lx">Upper limit (or keys W, S)</span><span class="ls">Upper limit</span> <input type="range" id="upper" aria-label="Upper limit in metres"><output id="upperOut"></output></label>
+    <label><span class="lx">Lower limit</span><span class="ls">Lower limit</span> <input type="range" id="lower" aria-label="Lower limit in metres"><output id="lowerOut"></output></label>
+    <label><span class="lx">Chance to skip a piece that would lie open (or keys A, D)</span><span class="ls">Skip open pieces</span> <input type="range" id="skip" aria-label="Chance to skip a piece that would lie open to the air"><output id="skipOut"></output></label>
+    <label class="check"><input type="checkbox" id="seen"> <span class="lx">Show only what you could see from the air and the tunnels</span><span class="ls">Only what you could see</span></label>
+    <div class="ctl"><span class="lx">Swap two kinds in the order (or tap the arrows between them)</span><span class="ls">Swap</span><div class="line"><button class="btn" data-swap="0" type="button">1 ↔ 2</button><button class="btn" data-swap="1" type="button">2 ↔ 3</button><button class="btn" data-swap="2" type="button">3 ↔ 4</button><button class="btn" id="asBefore" type="button">As before</button></div></div>
+    <div class="ctl"><span class="lx">Squares (or tap them, or keys A, D)</span><div class="line"><button class="btn go" id="oneMore" type="button">Finish one more</button><button class="btn" id="none" type="button">Start again</button></div></div>
+    <label><span class="lx">Reach of the tree (or keys W, S)</span><span class="ls">Reach</span> <input type="range" id="reach" aria-label="Reach of the tree in metres"><output id="reachOut"></output></label>
+    <label><span class="lx">First hedgehog’s walk</span><span class="ls">First</span><select id="walk1" aria-label="First hedgehog’s walk"></select></label>
+    <label><span class="lx">Second hedgehog’s walk (or keys W, S)</span><span class="ls">Second</span><select id="walk2" aria-label="Second hedgehog’s walk"></select></label>
+    <label><span class="lx">How crowded is the land? (tries for each square)</span><span class="ls">Crowd</span> <input type="range" id="crowd" aria-label="How crowded the land is"><output id="crowdOut"></output></label>
+    <div class="ctl"><span class="lx">Who gets a place that two things want? (or keys A, D)</span><div class="line"><button class="btn" data-way="0" type="button">First come</button><button class="btn" data-way="1" type="button">Off the border</button><button class="btn" data-way="2" type="button">Smaller lot</button></div></div>
+    <label><span class="lx">The way to look at (or tap it, or keys A, D)</span><span class="ls">Way</span><select id="pick" aria-label="The way to look at"></select></label>
+    <div class="ctl"><span class="lx">How crowded is the land? (or keys W, S)</span><span class="ls">Crowd</span><div class="line"><button class="btn" data-dense="0" type="button">2</button><button class="btn" data-dense="1" type="button">4</button><button class="btn" data-dense="2" type="button">8</button></div></div>
+    <label class="check"><input type="checkbox" id="onerow"> <span class="lx">All squares draw from one row of lots, one after another</span><span class="ls">One row of lots</span></label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the lists and numbers behind this step)</span><span class="ls">Show the inside</span></label>
+  </div>
+  <div class="note" data-full-only>
+    <p><strong>What the wiki says.</strong> The Minecraft Wiki describes Java Edition. The world is made in chunks, squares of 16 by 16 blocks. After the terrain come the <em>features</em>, in 11 steps. Each feature has its own rules: the number of tries, where in the chunk, at which height, and a check of the spot. It may write outside its chunk, but only within the 3 × 3 chunks around. So it can spill into chunks that already have their features, and the order of the chunks may decide which of two features wins. For ores the wiki’s table names two ways to spread heights, “uniform” and “triangle”, and the chance that a block is skipped if it’s exposed to air: 0.5 in one of the two rules for coal.</p>
+    <p><strong>What is ours.</strong> The hills, all things, sizes, numbers and chances, the ways out, and that a square is finished when a hedgehog enters it. In the game one feature may also overwrite another; here the one that comes first always stays. So our shares say nothing about how often two worlds of the game differ.</p>
+    <p><strong>The things.</strong> Boulders reach 0.9 to 1.7 metres from their middle, trees 1.7 to 2.9, bushes 0.7 to 1.2. No two of them may overlap. Boulders stand on meadow and bare rock, trees and bushes only on meadow, and nothing stands in water. A mushroom needs a crown above it. The lots of each try follow from the seed, its square and its number, never from the walk.</p>
+    <p><strong>Why backwards differs most.</strong> Only neighbours can quarrel, and our land has 72 pairs of them. “Row by row” and “column by column” finish 32 pairs in the other order, a walk and its reverse all 72. So 13 of 100 squares differ in the first case and 31 in the second, at crowd 2.</p>
+    <p><strong>The ways out.</strong> With <em>smaller lot wins</em>, each square first settles its own list as if it were alone. Then a thing stays only if its lot is smaller than that of every neighbour’s thing that it overlaps, even one that loses elsewhere. So now and then a gap stays empty, but nobody has to follow a chain of quarrels. Mushrooms must know whether their tree stays, and that takes a second ring: 5 × 5 squares. With <em>four rounds</em>, two squares of the same round never touch. Rounds 1 to 4 need 1, 3, 11 and 17 finished squares, their own included.</p>
+  </div>
+  <h2 data-full-only>Eight more lands</h2>
+  <p class="lede" data-full-only>Each was walked twice, row by row and column by column. The names were taken as they came. Click one to see it in step 7.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+  <p class="credit" data-embed-only>
+    After the <a href="https://minecraft.wiki/w/World_generation#Generation" target="_blank" rel="noopener">Minecraft Wiki</a>
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="same-seed-another-walk.html">Open full demo</a>
+  </p>
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Where the idea comes from: the Minecraft Wiki, <a href="https://minecraft.wiki/w/World_generation">World generation</a> (the steps, the 3 × 3 chunks, buildings planned beforehand, the travel routes), <a href="https://minecraft.wiki/w/Feature">Feature</a> (the travel routes), <a href="https://minecraft.wiki/w/Placed_feature">Placed feature</a> (the chain of rules) and <a href="https://minecraft.wiki/w/Ore_(feature)">Ore (feature)</a> (heights, and blocks skipped in the open). It’s a community wiki, not a word from the makers.
+    </p>
+    <p>
+      What is this page’s own: <strong>the hills, the hedgehogs, all things and numbers, the ways out, and every picture.</strong> No scene or picture of the game is used, and the demo has no connection with its makers.
+    </p>
+    <p>
+      <strong>Counted twice.</strong> The averages come from the rules on this page, run on 2,000 lands for each number (step 2: 125,000 squares). A second program in C++, written separately and with other random numbers, came within 1.6 points for every share given here, and mostly within half a point.
+    </p>
+    <p>
+      Everything is deterministic: the name and all settings are in the page’s address, so a copied link gives this exact picture. The first name was chosen because its numbers lie near the averages. The hedgehog walks only after a click, and if your system asks for less motion, each click goes on by one square.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+// === rules ===
+// ---------------------------------------------------------------------------
+// Chance. Every lot is a number from 0 up to 1 that follows from the seed, a place and what it is for.
+// It doesn't matter when it is asked for: that is why the walk alone can't change it
+// ---------------------------------------------------------------------------
+const stir = h => { h ^= h >>> 16; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); return (h ^ h >>> 16) >>> 0; };
+function hash(text) { let h = 2166136261; for (const c of new TextEncoder().encode(text)) { h ^= c; h = Math.imul(h, 16777619); } return stir(h); }
+function lot(seed, a, b, c, d) {
+  let h = seed;
+  for (const v of [a, b, c, d]) h = stir(Math.imul(h ^ v + 4096, 2654435761) + 40503 | 0);
+  return h / 4294967296;
+}
+const range = n => Array.from({ length: n }, (_, i) => i), clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+// ---------------------------------------------------------------------------
+// The land: 5 × 5 squares, 15 metres wide each. Its height is one function of the place, made of two layers of smooth hills
+// ---------------------------------------------------------------------------
+const SIDE = 15, N = 5, SQUARES = N * N, WIDTH = N * SIDE, WATER = 8.5, ROCK = 21.5;
+const lattice = new Map();
+function hills(seed, x, y, layer) {      // smooth hills between random heights on a grid that is shifted by lot
+  let l = lattice.get(seed);
+  if (!l) { if (lattice.size > 300) lattice.clear(); lattice.set(seed, l = new Map()); l.shift = range(4).map(k => lot(seed, k, 0, 9010, 0)); }
+  x += l.shift[2 * layer]; y += l.shift[2 * layer + 1];
+  const i = Math.floor(x), j = Math.floor(y), ease = t => t * t * (3 - 2 * t), u = ease(x - i), v = ease(y - j);
+  const at = (a, b) => { const k = (a + 8) * 64 + b + 8 + layer * 4096; let q = l.get(k); if (q === undefined) l.set(k, q = lot(seed, a, b, 9000 + layer, 0)); return q; };
+  return (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v;
+}
+const heightAt = (seed, x, y) => 30 * (0.72 * hills(seed, x / 33, y / 33, 0) + 0.28 * hills(seed, x / 13, y / 13, 1));
+const WET = 0, SOIL = 1, BARE = 2, groundAt = h => (h < WATER ? WET : h > ROCK ? BARE : SOIL);
+
+// ---------------------------------------------------------------------------
+// The things. tries: how many for each square at crowd 1. lo, hi: smallest and largest radius in metres. on: the ground that suits
+// ---------------------------------------------------------------------------
+const BOULDER = 0, TREE = 1, BUSH = 2, MUSHROOM = 3;
+const KINDS = [
+  { one: "boulder", many: "boulders", tries: 1, lo: 0.9, hi: 1.7, on: [SOIL, BARE] },
+  { one: "tree", many: "trees", tries: 1, lo: 1.7, hi: 2.9, on: [SOIL] },
+  { one: "bush", many: "bushes", tries: 1, lo: 0.7, hi: 1.2, on: [SOIL] },
+  { one: "mushroom", many: "mushrooms", tries: 5, lo: 0.3, hi: 0.3, on: [SOIL] },
+];
+function makeTry(seed, a, b, kind, i, sx, sy, inside) {      // a, b: whose lots these are; sx, sy: the square; inside: keep the whole thing within the square
+  const K = KINDS[kind], id = kind * 100 + i, r = K.lo + (K.hi - K.lo) * lot(seed, a, b, id, 3), u = lot(seed, a, b, id, 1), v = lot(seed, a, b, id, 2);
+  const x = sx * SIDE + (inside ? r + u * (SIDE - 2 * r) : u * SIDE), y = sy * SIDE + (inside ? r + v * (SIDE - 2 * r) : v * SIDE), h = heightAt(seed, x, y);
+  return { kind, i, x, y, r, h, lot: lot(seed, a, b, id, 4), q: sy * N + sx, suits: K.on.includes(groundAt(h)) };
+}
+const stock = new Map();      // tries that were made before
+function triesOf(seed, q, kind, count, inside, turn) {      // turn: undefined, or "this square is the how-manieth", if all squares draw from one row of lots
+  const key = seed + "|" + q + "|" + kind + "|" + (inside ? 1 : 0) + "|" + (turn ?? "");
+  let l = stock.get(key); if (!l) { if (stock.size > 60000) stock.clear(); stock.set(key, l = []); }
+  const sx = q % N, sy = Math.floor(q / N);
+  while (l.length < count) l.push(turn === undefined ? makeTry(seed, sx, sy, kind, l.length, sx, sy, inside) : makeTry(seed, 1000 + turn, 0, kind, l.length, sx, sy, inside));
+  return l.length === count ? l : l.slice(0, count);
+}
+const touch = (a, b) => { const d = a.r + b.r, dx = a.x - b.x, dy = a.y - b.y; return dx * dx + dy * dy < d * d; };
+const shades = (tree, m) => { const d = Math.hypot(tree.x - m.x, tree.y - m.y); return d > 0.7 && d < tree.r - 0.3; };
+const AROUND = range(SQUARES).map(q => { const out = []; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const x = q % N + i, y = Math.floor(q / N) + j; if (x >= 0 && y >= 0 && x < N && y < N) out.push(y * N + x); } return out; });      // a square and its neighbours
+
+// ---------------------------------------------------------------------------
+// The walks: in which order the squares are finished
+// ---------------------------------------------------------------------------
+const WALKS = ["Row by row", "Column by column", "Spiral to the middle", "Spiral from the middle", "Row by row, backwards", "A stroll by lot"];
+function walk(w, seed) {
+  if (w === 4) return walk(0).reverse();
+  if (w === 3) return walk(2).reverse();
+  const out = [];
+  if (w === 0) for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) out.push(y * N + (y % 2 ? N - 1 - x : x));
+  if (w === 1) for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) out.push((x % 2 ? N - 1 - y : y) * N + x);
+  if (w === 2) { let x0 = 0, y0 = 0, x1 = N - 1, y1 = N - 1; while (x0 <= x1) { for (let x = x0; x <= x1; x++) out.push(y0 * N + x); for (let y = y0 + 1; y <= y1; y++) out.push(y * N + x1); for (let x = x1 - 1; x >= x0 && y1 > y0; x--) out.push(y1 * N + x); for (let y = y1 - 1; y > y0 && x1 > x0; y--) out.push(y * N + x0); x0++; y0++; x1--; y1--; } }
+  if (w === 5) {      // always on to a square beside a finished one
+    const been = new Set(); let q = Math.floor(lot(seed, 0, 0, 9100, 0) * SQUARES);
+    for (let n = 1; ; n++) {
+      out.push(q); been.add(q); if (out.length === SQUARES) break;
+      const open = range(SQUARES).filter(p => !been.has(p) && out.some(o => Math.abs(o % N - p % N) + Math.abs(Math.floor(o / N) - Math.floor(p / N)) === 1));
+      q = open[Math.floor(lot(seed, n, 0, 9100, 0) * open.length)];
+    }
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// A world. Four ways to settle who gets a place that two things want
+// ---------------------------------------------------------------------------
+const FIRST = 0, INSIDE = 1, SMALLER = 2, ROUNDS = 3, RIGHT_ORDER = [BOULDER, TREE, BUSH, MUSHROOM];
+const roundOf = q => q % N % 2 + 2 * (Math.floor(q / N) % 2);
+function world(seed, crowd, order, o = {}) {      // o.way, o.kinds: the order of the kinds, o.oneRow: all squares draw from one row of lots, o.upTo: how many squares of the walk are finished
+  const way = o.way || FIRST, kinds = o.kinds || RIGHT_ORDER, stands = range(SQUARES).map(() => []), fate = range(SQUARES).map(() => []), done = new Set(), turn = new Map(order.map((q, i) => [q, i]));
+  const tries = (q, kind) => triesOf(seed, q, kind, KINDS[kind].tries * crowd, way === INSIDE, o.oneRow ? turn.get(q) : undefined);
+  const wishes = new Map(), wish = q => {      // what a square would place if it were alone: boulders, trees and bushes
+    if (!wishes.has(q)) { const l = []; for (const kind of kinds) if (kind !== MUSHROOM) for (const t of tries(q, kind)) if (t.suits && !l.some(b => touch(b, t))) l.push(t); wishes.set(q, l); }
+    return wishes.get(q);
+  };
+  const rival = t => { for (const p of AROUND[t.q]) if (p !== t.q) for (const b of wish(p)) if (b.lot < t.lot && touch(b, t)) return b; return null; };      // somebody beyond the border with a smaller lot
+  function finish(q) {
+    if (done.has(q)) return; done.add(q);
+    if (way === ROUNDS) for (const p of AROUND[q]) if (roundOf(p) < roundOf(q)) finish(p);      // neighbours of an earlier round come first
+    for (const kind of kinds) for (const t of tries(q, kind)) {
+      let why = "", by = null;
+      if (!t.suits) why = "ground";
+      else if (kind === MUSHROOM) {
+        const trees = way === SMALLER ? AROUND[q].flatMap(p => wish(p).filter(b => b.kind === TREE && !rival(b))) : AROUND[q].flatMap(p => stands[p].filter(b => b.kind === TREE));
+        by = trees.find(b => shades(b, t)) || null; if (!by) why = "shade";
+      } else if (way === SMALLER) { by = wish(q).includes(t) ? rival(t) : wish(q).find(b => touch(b, t)); if (by) why = "room"; }
+      else { for (const p of AROUND[q]) { by = stands[p].find(b => b.kind !== MUSHROOM && touch(b, t)); if (by) break; } if (by) why = "room"; }
+      fate[q].push({ t, why, by }); if (!why) stands[q].push(t);
+    }
+  }
+  for (const q of order.slice(0, o.upTo ?? SQUARES)) finish(q);
+  return { stands, fate, done, all: stands.flat() };
+}
+function compare(A, B) {      // what stands in one world only
+  const out = [], squares = new Set(); let shared = 0;
+  for (let q = 0; q < SQUARES; q++) {
+    const inA = new Set(A.stands[q]), inB = new Set(B.stands[q]);
+    for (const t of inA) if (inB.has(t)) shared++; else { out.push({ t, side: 0, other: B.fate[q].find(f => f.t === t) }); squares.add(q); }
+    for (const t of inB) if (!inA.has(t)) { out.push({ t, side: 1, other: A.fate[q].find(f => f.t === t) }); squares.add(q); }
+  }
+  return { list: out, squares, shared, of: shared + out.length };
+}
+const tally = l => KINDS.map((_, k) => l.filter(t => t.kind === k).length);
+
+// ---------------------------------------------------------------------------
+// The chain of rules for trees in one square (step 2), with the two boulders of this square already there
+// ---------------------------------------------------------------------------
+function chain(seed, q, n) {
+  const rocks = []; for (const t of triesOf(seed, q, BOULDER, 2)) if (t.suits && !rocks.some(b => touch(b, t))) rocks.push(t);
+  const trees = [], list = triesOf(seed, q, TREE, n).map(t => {
+    if (!t.suits) return { t, why: "ground", by: null };
+    const by = rocks.find(b => touch(b, t)) || trees.find(b => touch(b, t)); if (by) return { t, why: "room", by };
+    trees.push(t); return { t, why: "", by: null };
+  });
+  return { rocks, trees, list, suit: list.filter(f => f.why !== "ground").length };
+}
+
+// ---------------------------------------------------------------------------
+// The cut through the middle of the land, 60 metres wide (steps 3 and 4)
+// ---------------------------------------------------------------------------
+const CUT = 60, CUT_X = 7.5, CUT_Y = 37.5, DEEP = -8, HIGH = 30, SHELLS = 90, topAt = (seed, x) => Math.max(heightAt(seed, CUT_X + x, CUT_Y), 0);
+const shellHeight = (a, b, spread, lo, hi) => lo + (hi - lo) * (spread ? (a + b) / 2 : a);      // one lot: every height alike. The middle between two lots: mostly in the middle
+const shells = (seed, spread, lo, hi) => range(SHELLS).map(i => { const x = lot(seed, i, 0, 9200, 0) * CUT, y = shellHeight(lot(seed, i, 0, 9200, 1), lot(seed, i, 0, 9200, 2), spread, lo, hi); return { x, y, turn: lot(seed, i, 0, 9200, 3), lost: y > topAt(seed, x) - 0.6 }; });
+const TUNNELS = 3, VEINS = 13, BEAD = 0.62, NEAR_AIR = 1.25;
+function burrows(seed) {      // winding tunnels that begin at the surface
+  return range(TUNNELS).map(k => {
+    let x = CUT * (k + 0.2 + 0.6 * lot(seed, k, 0, 9300, 0)) / TUNNELS, y = topAt(seed, x) + 0.6, a = -Math.PI / 2 + (lot(seed, k, 0, 9300, 1) - 0.5) * 0.9; const p = [[x, y]], side = lot(seed, k, 0, 9300, 2) < 0.5 ? -1 : 1;
+    for (let i = 0; i < 15; i++) { a += side * 0.09 + (lot(seed, k, i, 9301, 0) - 0.5) * 0.8; a = clamp(a, -Math.PI - 0.15, 0.15); x += 1.5 * Math.cos(a); y += 1.5 * Math.sin(a); if (x < 1 || x > CUT - 1) break; y = clamp(y, DEEP + 2.5, topAt(seed, x) - (i > 1 ? 1.8 : 0)); p.push([x, y]); }
+    return p;
+  });
+}
+function toLine(x, y, p) { let best = 1e9; for (let i = 1; i < p.length; i++) { const [ax, ay] = p[i - 1], dx = p[i][0] - ax, dy = p[i][1] - ay, t = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1), 0, 1); best = Math.min(best, Math.hypot(x - ax - t * dx, y - ay - t * dy)); } return best; }
+const HOLE = 1.35, isAir = (seed, holes, x, y) => y > topAt(seed, x) || holes.some(p => toLine(x, y, p) < HOLE);
+function veins(seed, chance) {      // lumps of round pieces. A piece that would lie open to the air is left out with this chance
+  const holes = burrows(seed), out = [];
+  for (let k = 0; k < VEINS; k++) {
+    const L = i => lot(seed, k, i, 9400, 0), cx = 2 + (CUT - 4) * L(0), cy = DEEP + 2 + (topAt(seed, cx) + 1 - DEEP - 2) * L(1), a = Math.PI * L(2), long = 2.6 + 1.8 * L(3), thin = 1.4 + 0.7 * L(4), c = Math.cos(a), s = Math.sin(a);
+    for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) {
+      const u = (i + (j & 1) / 2) * 1.32, v = j * 1.15; if ((u / long) ** 2 + (v / thin) ** 2 > 1) continue;
+      const id = (j + 4) * 9 + i + 4, x = cx + u * c - v * s + (lot(seed, k, id, 9401, 0) - 0.5) * 0.16, y = cy + u * s + v * c + (lot(seed, k, id, 9401, 1) - 0.5) * 0.16;
+      if (x < 0.7 || x > CUT - 0.7 || y < DEEP + 0.7 || isAir(seed, holes, x, y) || out.some(b => Math.hypot(b.x - x, b.y - y) < 2 * BEAD)) continue;      // no rock here, or another lump was first
+      const open = range(12).some(m => isAir(seed, holes, x + NEAR_AIR * Math.cos(m * Math.PI / 6), y + NEAR_AIR * Math.sin(m * Math.PI / 6)));
+      out.push({ x, y, vein: k, open, gone: open && lot(seed, k, id, 9401, 2) < chance });
+    }
+  }
+  return { holes, beads: out, open: out.filter(b => b.open).length, gone: out.filter(b => b.gone).length };
+}
+// === end of rules ===
+
+// ---------------------------------------------------------------------------
+// What was counted beforehand, with the rules above
+// ---------------------------------------------------------------------------
+const DATA = {"n":{"pairs":2000,"order":2000,"ways":2000,"chain":125000},"pairs":{"12":[[63,33],[168,60],[270,84],[350,104],[418,121],[472,137],[513,150],[550,161]],"13":[[61,32],[169,60],[270,83],[353,103],[420,120],[474,134],[518,147],[554,158]],"14":[[73,38],[201,72],[319,99],[416,123],[496,145],[556,162],[605,177],[642,191]],"15":[[65,33],[172,61],[271,84],[353,103],[419,121],[474,135],[520,148],[558,159]],"23":[[122,63],[313,114],[475,157],[593,191],[681,221],[745,245],[789,265],[824,283]],"24":[[68,35],[185,66],[292,92],[377,113],[442,132],[494,147],[536,161],[569,173]],"25":[[73,38],[190,67],[301,94],[391,115],[466,135],[525,152],[570,165],[609,178]],"34":[[57,29],[150,54],[239,75],[314,93],[377,109],[425,123],[462,134],[494,145]],"35":[[52,27],[148,52],[238,73],[314,90],[377,106],[428,118],[470,129],[503,139]],"45":[[60,31],[168,59],[267,83],[353,103],[422,120],[479,135],[522,147],[559,159]],"01":[[51,27],[133,48],[213,68],[274,84],[324,97],[364,109],[398,119],[429,128]],"02":[[56,29],[149,53],[238,74],[310,92],[370,108],[416,122],[450,132],[482,143]],"03":[[68,35],[186,66],[294,93],[381,115],[450,134],[504,150],[547,163],[580,175]],"04":[[121,63],[313,114],[474,156],[593,191],[681,220],[744,245],[789,265],[824,283]],"05":[[64,33],[172,61],[274,84],[355,104],[424,121],[478,136],[525,149],[561,160]]},"chain":[[790.3,583.7],[789.9,532.3],[789.6,489.4],[789.5,453.7],[789.7,423.3],[789.6,397.1],[789.6,374.4],[789.9,354.3],[790,336.3],[790.1,320.1],[790.1,305.4],[790.1,292.3]],"order":[[41.31,24.65,27.95,11.05],[41.31,24.65,27.95,11.05],[41.41,19.81,33.35,8.65],[41.41,19.81,33.35,0.62],[41.31,24.65,27.95,0.73],[41.41,19.81,33.35,0.62],[32.67,32.42,27.02,14.89],[32.67,32.42,27.02,14.89],[29.64,32.43,30.11,14.89],[29.64,32.43,30.11,14.89],[32.67,32.42,27.02,14.89],[29.64,32.43,30.11,14.89],[37.16,19.96,37.7,8.71],[37.16,19.96,37.7,0.62],[30.69,25.86,37.61,11.59],[30.69,25.86,37.61,11.59],[37.16,19.96,37.7,0.62],[30.69,25.86,37.61,0.75],[41.31,24.65,27.95,0.73],[41.41,19.81,33.35,0.62],[32.67,32.42,27.02,0.9],[29.64,32.43,30.11,0.9],[37.16,19.96,37.7,0.62],[30.69,25.86,37.61,0.75]],"oneRow":89.6,"open":20,"ways":{"2":[{"kept":[41.31,24.65,27.95,11.05],"full":[4.15,4.14,4.1,4.15],"rim":12.4,"mid":12.4,"heat":"mmmmnmmmmmmmmmmmmmmmmlmmmmmmllmmmmmmmmmmmmmmmmnmmnmmmmmmnmmnnnnnnmmmnmmmnmmmnnnmmmnnmmnnnmmmnnmmmmnmmnnmmmmmnmmmmmmnmmmmnnnnnnmmmmmnmmmmnnnnmmmmmmmmmmmnnnnnmmmmmmmmmnnnnnnnnmnmmmmmnnonnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnmmnnnnn"},{"kept":[41.9,20.68,25.99,10.49],"full":[3.99,4,3.92,3.94],"rim":1.7,"mid":18.4,"heat":"abcccccccccccbabfhjkkjjjkjjhfbchmoppoppppomiccjorsssrsssrojccjpsuttttttspjccjpsttsstttspjccjostssstttspjccjosttsssttrojccjpstttssssrojccjpstutttttsojccjpstttttttspjccjorssrrsssqoicchmopppooppomhcbfhjjjjjjjjjifbabcccccccccccba"},{"kept":[41.31,24.39,27.59,11.4],"full":[4.14,4.13,4.09,4.13],"rim":12.2,"mid":12.3,"heat":"mmmnnnmmmnnnmmmmmmmnmmmmnnmmmmmmmmmmmmmmmmnmmmmmmnmmmmmmnnnnmnnnnmmmnmmmnnmmmnnmmmnnmmnnnmmmmnmmmmnmmnnmmmmmmmmmmmmmmmmmmmmnnnmmmmmmmmmmnmnmmmmmmmmmmmmnmmmmmmmmmmmmmmmmmmmmmmmmmmmmmnnnmmmmmmmmmmmmmmmmmmmmmmmmnmmmmmnmmmmmmmmmm"},{"kept":[41.33,24.61,27.97,11],"full":[4.35,4.15,4.07,3.97],"rim":12.4,"mid":12.4,"heat":"nnooonmnnnoonnnmmmnooonmnnmmmmnnooommnooooooonmmnnooonnnnnmmmnnnonnmnnnooonnmlmnononmnnnmmnnomnnmmnmnnnnommmnnnmnnmmmnmmmoonnnmnnonnnmmmmmnnnmmnmnmmmmlmnnmmmmmnoooommlmmmnmnnmnmmlllmnnnmmmmmnnommmlmnnnnnnnnmmlmmnnnmmnmlmnnnmmmlmnnmmnnnnmmmmnmmnonnnonnnonnnmnnnnmmmnmmllmmnmnnmnoonmmnnnnnmmmmmmmmmmllmnnnnoonnnmmnonnmmlnmnmmmmmmmmnnnnnooonnonnoonnmmnnnnmmnmmmmnonpnnnoopnnooononnnnnnmnnnnmmnoooonmnpponnoooonnnnnnnmnonmnnooonnnnppnmmooonmnnonmmmnnmnmmmmmnnmnmnmmmmnnmlmmmmmlmnnnmmmmlmmmmmmmmmlmlmmllmmmllmmmmmlmmnmllllmmmmmmmnlllmmmlmmmnmmmmnnmmmlmmmmmnooommmmmmmmmmmnmmmoonmmmmnnmmmoonmmmnnmmmmmmmmmmnoonmmmnnnnnoommlmnnmmmmmmmmmmnoommmmmnnmnnnnmllnmlmmnmmmmmmnonnmmmnnmmnnnnmllmmmmmmmmmmlmnonnmmmmmmmmnnmmllmnnmmmmmnmlmnonnmmmmmmmmmmmmmmmnnmnmmnmllmmnmmmmmmmlmmmmlmmmmmmmnmmmmllmmmmmmllmmmmmnnlmmmmmmmmmmmlllmlnnmmllllllmmmlllmmmmmmmmmllllmmmmllllkllllmllklmmmlllmmmmllmnmmmmmmlmlmllmmllmmmmmmlmmmml"}],"4":[{"kept":[75.1,31.73,44.24,27.15],"full":[6.98,7.04,6.93,7],"rim":18.2,"mid":17.9,"heat":"rrrssrrrrssrrrrqrqqqqqqrrqqqqqrsrrrrrrrrrrrrrstssssrsssrsrrstttssssssssssrssttssssssssssssstssssssssssssrtssssssssssssrstssssssssssssrsttssssssssssrrsstssssssssssrrstttsssssstsssssuuuttttttttttttuvuuuutttuuutuuuutttttsssttttt"},{"kept":[75.26,23.1,41.18,22.06],"full":[6.46,6.5,6.38,6.44],"rim":2.9,"mid":23.8,"heat":"acddeedddddedcacimopoonoooomicdntvvvuuvvvvtndeovxyyxxyyyyvoddowyzyyyyyzywoddovyzyxyyyzyvoddovyyxwxxyyyvnddovyyxxxxyyxvnddovxyyxxxxyxunddovyzzyyyyzyunddovyzyyyyzzyvoddovxyxxxyyyxvnddmsvvvvvuvwvtmdcimnooonnooonicacdddddddddddca"},{"kept":[74.82,30.85,42.93,27.36],"full":[6.85,6.91,6.82,6.88],"rim":17.6,"mid":17.6,"heat":"srrssssrrssssssrrrrssssssrrsssrsrrssrssrrrrsrsssrssrsssrsrrsssssssrsssrrsrrsssssrrsssrsssrrsrssrssssrsssrsrrrrsrsssssrssssrssssssssssrsssrssssssssrrrrrsrrrsssssrrrrsrrrrrrsrrsrrrrrsssrrrrrrssrrrrsrrsrsrrrrsrrssssrssssrrrrrsss"},{"kept":[75.16,31.67,44.25,27.12],"full":[7.47,7.05,6.88,6.56],"rim":18.1,"mid":17.9,"heat":"uvuuuustuuuuuuussstuuttsttttssvwvvvttuvvuvvwvsrrtuuuutuuuussuwvuvttttstuuvusrrsuututtuttsstuutttsstssttstsrrstsstsssssrssvusrrrstsssssssrrrstssrrrrrqrrtutrrsrsstttutsrqrrsstsrrrrqqstussrqssrstustsrrssttsssssrqqrttssrrssststttsqrsssttttssrqrtssttststsssuuutrrsstssstssrqqststsssttsrssttsrrrrsssstsrqqrtttstutsssrtttsrrqrrssssssrqrsuuutuutrssrttttssssrstsstsrqrswvvuuuttussuuuuutuutttttutsrstwvwwvtvvvttuvwvuuuuuutuuuutstuvvuuvtuvtsrsvwvtstuuttstttsssssssstsrrsrrrstsrpqrsrrrrssrqrrrrsrrrrqqqqqrssqqpqqqqqqrrqqqqrtrrqrrrrrqqsssqqqrrrqrrrrrqqqsusrrrssssrstuurrrrssrrssssqqqtutssrrttssrtutrrrsssssssssrqrtutsrrrstttstutrqrttsssssrssrrsutsqrsstssttutrqqsssrsssssrrruusssssstssstutrqqrrsrrssssrqsuuttssssssrrsttrprsssrsssstrqruuttsssrsrrrtttrrrssssttttsrqrstssrrrssrrssttrrrsssststssqqrrsssrqqrssrstutrqrqrrsssssrrqrqssrrqqqqrrrstsrqqqqrrrrrrrqpqqrrqpqpqqqqqrsrqopqqrqqqqrqqpprsrrrrqrqrrrrssrqqrssrrqqqrrrr"}],"8":[{"kept":[128.06,33.13,65.19,53.67],"full":[11.01,11.02,10.83,10.99],"rim":24.2,"mid":23.5,"heat":"xxwxxwxxwxxxwwxwwvvvvvvwwwvuuvxxxwwwwwxxxwwwwyzyxyyxxyyxyxxyyAyyyyyxyyxxyxyyzyyyxyyyyxyxxxzzyyyxxyyxxyxxxzzxxxyxxxxxxxxyzzyyyyxxxyyyxwxzzyyxxxxyyyxxwxyzyxxxwxxxxxxxxyzyyxxxxxyyyxxxBBAzzzzzzzAzzyzCCCBBBABBBBBBABBBAAAAAzAzAAAAA"},{"kept":[125.22,20.31,61.2,35.81],"full":[9.7,9.72,9.57,9.69],"rim":4.4,"mid":28.2,"heat":"adfffffffffffdadottuutttuuutoeftBCCCBBCCCCBtffuCDDDCCDDDECuffuCDCCCCDCDDDufftCDCBBCCCCDCtfftBDCBBBBBCDBtfftBDCCBBBBCDBtffuCDCCBBBCCDBtffuCDCBBCBCDDBtffuCEDCCCCCDECtffuDEDDCDDDDDCtfftBCCCCCBCCCAtfdotutttttttutodaeffffffeefffda"},{"kept":[126.65,31.15,61.48,51.43],"full":[10.52,10.53,10.37,10.52],"rim":22.8,"mid":22.8,"heat":"xxwxxxxxxxxxwxxxwvwxxxxxxxwvwxwwvwwxwxxxwvwwwxwwwxxxxxxwwwwxwxwwxxxxxxwwwwxxwwxxxxyxxxxwxxxxwxxxxyyxwxxxxxwwxxxxxxxxxwxxyxwxxxxxxxxxwwxxxxxxxwxyxxxwwxxxwwwxwxxxwwwwxwwwwwwwwwxxwwwwxwwwwwwxxxxwwwwxwwwwxxxxwwwwwxyxwwxxxxxwwwxxx"},{"kept":[128.09,33.17,65.11,53.69],"full":[11.98,11.02,10.74,10.14],"rim":24.2,"mid":23.4,"heat":"CEBAAAzzAABBBCBzyyABBzAzAAAzyyFGDCByyBCCBABDDzxyABBABABBBAyzCECBAyxyzyzzzCByvwxzzzAzzAzzxyBCBzyxxwxxxyzAAxvwxyyxyyxxyxvxyBzyxwwwyxyxyAAwwwwyyxwxxwwwvwyzzyxxyyyxzyyBAyvwxxxyyyxxxwvwyAAxxwxyyxxyzAzxwwxyzzyyyxywwwzCzxxxyyyyyxyAAxvwyyyyyyyyyxvxAByyzyywyyyxzBAyvwyyyxxxyyyxuvzCyyxxxxyywxyAAxvwxxxwxxyyyvuwAAywyzxwxxwyzBAxvvxxyxwxxyxwwyAAzyzAyxxxyzABzxwwxxyxwxyyxwwyDDDBBzAyzzAABCAyyzAzzyzAAAzxxyEGEDCBCCCABCDFDAzBBCCBBBCBAyyACDCAAzABCzzBDEDAzyABBAAAAAzzxzyxxxxwxxxxwwxyywvwxxwxwxyyxvuwwxwvwvuvwvvuvwvuuuvvwwwwwwvutuyAxwwwwwxxwvxzzvuwwwxwwxxxwvuvzAzxxxxyyyxyyBBxvxxyyyxyyxywwwAByyywxyyyxyzBAwwxyyyyyyyyyxvwABzxxxwyyxyyzAzwvwyzyyyyyxyxvxzBzxxxxyyxxyzBzwvwyyxxxyxxxwvxAAxxxxyyxxxxzBzwvwxxyxwxyxyvuxAAyyxyxxxxxxyBzxvwyyyxxyyyywuwAAzzxxxxxxxxzBAxvxzyyxyzyyywvwzBzywwxyyxwxyBzwvxyyxxyyyyxwvwyzzyxwxxyxxyzBzwvwxxxxyyyyxwvwxyxwwwwxxwxxyzywuvwwwwxxxwwvuvxwwutuuvvvvvvxwuttvvwvvvvvvvuuyzxwvxwwvxwwxyywvvwxxxwwwwwxvw"}]}};
+const N_STEPS = 10, ST = { LAND: 0, CHAIN: 1, HEIGHTS: 2, AIR: 3, ORDER: 4, BORDER: 5, WALKS: 6, SHARE: 7, WAYS: 8, COST: 9 };
+const ORDERS = []; (function arrange(a, rest) { if (!rest.length) ORDERS.push(a); rest.forEach((v, i) => arrange([...a, v], rest.filter((_, j) => j !== i))); })([], RIGHT_ORDER);
+const BASE = 2, DENSE = [2, 4, 8], MAPS = 100;      // the crowd in steps 1, 2 and 5; the crowds to choose from in step 10; the lands in step 8
+const WAY = [
+  { name: "First come", looks: "1 square" },
+  { name: "Off the border", looks: "1 square" },
+  { name: "Smaller lot wins", looks: "up to 25 squares" },
+  { name: "Four rounds", looks: "up to 17 squares" },
+];
+
+// ---------------------------------------------------------------------------
+// The state, and the address that holds it
+// ---------------------------------------------------------------------------
+const DEFAULTS = { seed: "Old Heath", done: 14, rule: 5, tries: 8, square: -1, spread: 1, upper: 24, lower: -6, skip: 50, seen: false, ord: 0, fin: 16, reach: 4, walk1: 0, walk2: 1, mark: 0, crowd: 2, way: 1, pick: 1, dense: 1, onerow: false, inside: false };
+const NUMBERS = { done: [0, SQUARES, 1], rule: [0, 5, 1], tries: [1, 12, 1], square: [-1, SQUARES - 1, 1], spread: [0, 1, 1], upper: [12, 30, 1], lower: [-8, 10, 1], skip: [0, 100, 5], ord: [0, 23, 1], fin: [0, 511, 1], reach: [2, 20, 1], walk1: [0, 5, 1], walk2: [0, 5, 1], mark: [0, 199, 1], crowd: [1, 8, 1], way: [0, 2, 1], pick: [0, 3, 1], dense: [0, 2, 1] };
+const TICKS = ["seen", "onerow", "inside"];
+const SHOWN = { done: [0], rule: [1], tries: [1], square: [1], spread: [2], upper: [2], lower: [2], skip: [3], seen: [3], swap: [4], oneMore: [5], reach: [5], walk1: [6, 7, 8], walk2: [6, 7, 8], crowd: [6, 7, 8], onerow: [6], way: [8], pick: [9], dense: [9] };      // which control belongs to which steps
+const KEYS = [["done"], ["rule", "tries"], ["spread", "upper"], ["skip", "seen"], ["swap"], ["oneMore", "reach"], ["walk1", "walk2"], ["crowd", "walk2"], ["way", "walk2"], ["pick", "dense"]];      // under the picture of a compact embed
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: N_STEPS - 1, embed: false, more: false, theme: "", narrow: false };
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1)), whole = (v, lo, hi) => { const n = parseInt(v, 10); return Number.isFinite(n) ? clamp(n, lo, hi) : null; };
+  state.embed = q.get("embed") === "1"; state.more = q.get("more") === "1"; state.theme = ["light", "dark"].includes(q.get("theme")) ? q.get("theme") : "";
+  document.body.classList.toggle("embed", state.embed);
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40);
+  let lo = 1, hi = N_STEPS; const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || ""); if (m) { lo = clamp(+m[1], 1, N_STEPS); hi = clamp(+m[2], lo, N_STEPS); }
+  state.lo = lo - 1; state.hi = hi - 1; state.step = clamp((whole(q.get("step"), 1, N_STEPS) ?? lo) - 1, state.lo, state.hi);
+  for (const [k, [a, b, by]] of Object.entries(NUMBERS)) { const v = whole(q.get(k), a, b); state[k] = v === null ? DEFAULTS[k] : a + Math.round((v - a) / by) * by; }
+  for (const k of TICKS) state[k] = q.get(k) === "1";
+}
+function stateParams(full) {
+  const q = new URLSearchParams(); q.set("seed", state.seed); q.set("step", state.step + 1);
+  if (!full) { if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", state.lo + 1 + "-" + (state.hi + 1)); if (state.embed) q.set("embed", 1); if (state.more) q.set("more", 1); }
+  if (state.theme) q.set("theme", state.theme);
+  for (const k of Object.keys(NUMBERS)) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]);
+  for (const k of TICKS) if (state[k]) q.set(k, 1);
+  return q.toString();
+}
+
+// ---------------------------------------------------------------------------
+// Words
+// ---------------------------------------------------------------------------
+const NB = " ", num = v => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ","), cap = t => t[0].toUpperCase() + t.slice(1), stop_ = t => (/[.?!]$/.test(t) ? "" : ".");
+const count = (n, one, many = one + "s") => (n === 0 ? "no" : num(n)) + " " + (n === 1 ? one : many), sq = q => "ABCDE"[q % N] + (Math.floor(q / N) + 1), f1 = v => v.toFixed(1), per100 = v => (v > 0 && v < 1 ? f1(v) : String(Math.round(v)));
+const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"], word = n => WORDS[n] ?? num(n);
+const kindOf = t => KINDS[t.kind].one, a_ = t => "a " + kindOf(t);
+const pairOf = (a, b, crowd) => (a === b ? { squares: 0, things: 0 } : (r => ({ squares: r[0] / 10, things: r[1] / 10 }))(DATA.pairs[Math.min(a, b) + "" + Math.max(a, b)][crowd - 1]));      // per 100
+const walkName = w => WALKS[w][0].toLowerCase() + WALKS[w].slice(1), hashNow = P => hash(P.seed);
+
+// ---------------------------------------------------------------------------
+// Drawing: colours, text and simple shapes
+// ---------------------------------------------------------------------------
+const WIDE = [700, 440], PHONE = [372, 640], TAU = 2 * Math.PI, SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)"), calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+const PALETTES = {
+  light: {
+    bg: "#f9f7f1", ink: "#22262b", muted: "#565c66", line: "#d8d4c8", card: "#fffefa", halo: "#fffefa", good: "#2f6b43", bad: "#a8321f", mark: "#b0186f", accent: "#2b6cb0", chip: "#ece8dc",
+    land: ["#9fc6d3", "#bcdbe2", "#e8e5c6", "#e1e6c2", "#d6dfb4", "#dcd8cb", "#cdc8bc"], grid: "rgba(60,60,40,.28)", frame: "#8b8a78",
+    tree: "#7fae68", tree2: "#41703a", treeL: "#9cc485", trunk: "#6b4a2e", rock: "#a9a59d", rock2: "#5f5c56", rockL: "#c9c6be", bush: "#b48ab8", bush2: "#6e4176", bushL: "#ecd6ee", capF: "#d0632b", capR: "#fff3df",
+    hog: "#8a6a4c", hog2: "#4c3726", face: "#e3c7a5", first: "#1f6fa8", second: "#c2571a",
+    sky: "#e3eef2", earth: ["#cdb491", "#c0a37d", "#b2936c"], turf: "#86a65c", hole: "#efe6d6", hole2: "#8d7355", shell: "#f3ead6", shell2: "#6d5335", amber: "#e2a01f", amber2: "#7d4f08", heat0: "#f0eddf", heat1: "#2f6b43", bar: "#8a6a45", roof: "#c98a63", roof2: "#7c4524",
+  },
+  dark: {
+    bg: "#181a1f", ink: "#e8e8ea", muted: "#abb1bb", line: "#3a3e48", card: "#20232a", halo: "#101216", good: "#8fd0a0", bad: "#f19079", mark: "#ff86c8", accent: "#6fa8f0", chip: "#2a2e36",
+    land: ["#17303b", "#1f3f4c", "#383c2a", "#323a28", "#2c3424", "#41413d", "#4d4c47"], grid: "rgba(235,235,210,.22)", frame: "#77796c",
+    tree: "#4f7f42", tree2: "#a5d190", treeL: "#669a55", trunk: "#d8b48c", rock: "#7d7a74", rock2: "#cfccc4", rockL: "#97948d", bush: "#83568a", bush2: "#d9afe0", bushL: "#edd0f2", capF: "#f08a4e", capR: "#3a1d0d",
+    hog: "#94704f", hog2: "#e0c19c", face: "#e9cfae", first: "#6cb7ee", second: "#f5a066",
+    sky: "#1b2831", earth: ["#5a4a35", "#4e3f2c", "#433524"], turf: "#66843f", hole: "#16130f", hole2: "#a48a68", shell: "#e9dcc0", shell2: "#33261a", amber: "#eeb03a", amber2: "#ffe2a0", heat0: "#25282c", heat1: "#6fbf86", bar: "#b8946a", roof: "#8f5636", roof2: "#eab48f",
+  },
+};
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light");
+let g = null, pal = PALETTES.light, phone = false, hits = [], labels = null;      // g: what is being drawn on. hits: places that can be tapped. labels: filled only while a test looks for labels that touch each other
+function onto(ctx, paint) { const keep = [g, pal, phone, hits, labels]; g = ctx; pal = PALETTES[themeName()]; phone = false; hits = []; labels = null; paint(); [g, pal, phone, hits, labels] = keep; }      // drawing outside the picture leaves no trace in it
+const setFont = (size, bold) => { g.font = (bold ? "600 " : "") + size + "px " + SANS; }, wide = (s, size = 12.5, bold = false) => { setFont(size, bold); return g.measureText(s).width; };
+function say(s, x, y, o = {}) {      // one line of text
+  const size = o.size || 12.5; setFont(size, o.bold); g.textAlign = o.align || "left"; g.textBaseline = "middle"; const w = g.measureText(s).width;
+  if (o.halo) { g.strokeStyle = pal.halo; g.lineWidth = 3.5; g.lineJoin = "round"; g.strokeText(s, x, y); }
+  g.fillStyle = o.color || pal.ink; g.fillText(s, x, y);
+  if (labels) labels.push({ s, x: x - (o.align === "center" ? w / 2 : o.align === "right" ? w : 0), y: y - size * 0.55, w, h: size * 1.1 });
+  return w;
+}
+function para(s, x, y, w, o = {}) {      // text in several lines; gives back where the next one begins
+  const size = o.size || 12.5, lh = o.lh || size * 1.36; let l = "";
+  for (const t of s.split(" ")) { const n = l ? l + " " + t : t; if (l && wide(n, size, o.bold) > w) { say(l, x, y, o); y += lh; l = t; } else l = n; }
+  say(l, x, y, o); return y + lh;
+}
+const soft = (s, x, y, o = {}) => say(s, x, y, { color: pal.muted, size: 12, ...o });
+function trace(p, close) { g.beginPath(); p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); if (close) g.closePath(); }
+function paint(fill, stroke, w = 1, dash) { if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = w; g.lineJoin = g.lineCap = "round"; g.setLineDash(dash || []); g.stroke(); g.setLineDash([]); } }
+const box = (x, y, w, h, fill, stroke, lw = 1, r = 0, dash) => { g.beginPath(); if (r) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); paint(fill, stroke, lw, dash); };
+const disc = (x, y, r, fill, stroke, w = 1, dash) => { g.beginPath(); g.arc(x, y, Math.max(0.1, r), 0, TAU); paint(fill, stroke, w, dash); };
+const line = (p, c, w = 1, dash) => { trace(p); paint(null, c, w, dash); };
+const cross = (x, y, r, c, w = 2) => { line([[x - r, y - r], [x + r, y + r]], c, w); line([[x - r, y + r], [x + r, y - r]], c, w); };
+const tick = (x, y, r, c, w = 2.4) => line([[x - r, y], [x - r * 0.25, y + r * 0.75], [x + r, y - r * 0.8]], c, w);
+function arrow(x0, y0, x1, y1, c, w = 2, tip = 7) { const a = Math.atan2(y1 - y0, x1 - x0), at = b => [x1 - Math.cos(b) * tip, y1 - Math.sin(b) * tip]; line([[x0, y0], [x1 - Math.cos(a) * tip * 0.8, y1 - Math.sin(a) * tip * 0.8]], c, w); trace([[x1, y1], at(a - 0.5), at(a + 0.5)], true); paint(c); }
+const badge = (s, x, y, o = {}) => { disc(x, y, o.r || 9, o.fill || pal.card, o.edge || pal.ink, 1.2); say(String(s), x, y + 0.5, { size: 12, bold: true, align: "center", color: o.color || pal.ink }); };
+const tap = (x, y, w, h, go) => hits.push({ x, y, w, h, go });
+
+// ---- The things, seen from above ----
+const salt = (t, i) => stir(Math.floor(t.lot * 2 ** 31) + i * 7919) / 4294967296;      // small differences in shape
+function blob(x, y, r, t, bumps, deep) { const p = [], a0 = TAU * salt(t, 1), b0 = TAU * salt(t, 2); for (let i = 0; i < 40; i++) { const a = i / 40 * TAU; p.push([x + r * Math.cos(a) * (1 - deep + deep * Math.cos(bumps * a + a0) + deep * 0.5 * Math.cos(2 * a + b0)), y + r * Math.sin(a) * (1 - deep + deep * Math.cos(bumps * a + a0) + deep * 0.5 * Math.cos(2 * a + b0))]); } trace(p, true); }
+function thing(t, x, y, r) {
+  const w = clamp(r * 0.08, 0.9, 2.2);
+  if (t.kind === BOULDER) { blob(x, y, r, t, 3, 0.05); paint(pal.rock, pal.rock2, w); if (r > 3) { blob(x - r * 0.18, y - r * 0.2, r * 0.55, t, 3, 0.07); paint(pal.rockL); } }
+  if (t.kind === TREE) {
+    blob(x, y, r, t, 9, 0.05); paint(pal.tree, pal.tree2, w);
+    for (let i = 0; i < 5; i++) { const a = TAU * (i / 5 + salt(t, 3)); disc(x + r * 0.56 * Math.cos(a), y + r * 0.56 * Math.sin(a), r * 0.24, pal.treeL); }
+    disc(x, y, Math.max(1.3, r * 0.13), pal.trunk);
+  }
+  if (t.kind === BUSH) { blob(x, y, r, t, 6, 0.07); paint(pal.bush, pal.bush2, w); for (let i = 0; i < 6; i++) { const a = TAU * (i / 6 + salt(t, 4)), d = r * (i % 2 ? 0.62 : 0.3); disc(x + d * Math.cos(a), y + d * Math.sin(a), Math.max(0.7, r * 0.13), pal.bushL); } }
+  if (t.kind === MUSHROOM) { const m = Math.max(r, 2.6); disc(x, y, m, pal.capF, pal.capR, Math.max(1, m * 0.22)); if (m > 5) disc(x - m * 0.3, y - m * 0.3, m * 0.22, pal.capR); }
+}
+function hedgehog(x, y, r, a, scarf) {      // from above, walking towards a
+  g.save(); g.translate(x, y); g.rotate(a);
+  g.beginPath(); g.ellipse(r * 0.78, 0, r * 0.62, r * 0.42, 0, 0, TAU); paint(pal.face, pal.hog2, 1);
+  for (const s of [-1, 1]) { disc(r * 0.72, s * r * 0.4, r * 0.15, pal.face, pal.hog2, 0.8); disc(r * 1.05, s * r * 0.17, Math.max(0.8, r * 0.07), pal.hog2); }
+  disc(r * 1.4, 0, Math.max(1.1, r * 0.13), pal.hog2);
+  const p = []; for (let i = 0; i <= 30; i++) { const b = 0.75 + (TAU - 1.5) * i / 30, d = i % 2 ? 1.06 : 0.84; p.push([r * 1.12 * d * Math.cos(b) - r * 0.12, r * 0.86 * d * Math.sin(b)]); } trace(p, true); paint(pal.hog, pal.hog2, 1);
+  for (let i = 0; i < 9; i++) { const b = i * 2.4, d = r * 0.2 * Math.sqrt(i); line([[d * Math.cos(b) - r * 0.2, d * Math.sin(b)], [d * Math.cos(b) - r * 0.42, d * Math.sin(b)]], pal.hog2, 0.9); }
+  if (scarf) { g.beginPath(); g.ellipse(r * 0.5, 0, r * 0.17, r * 0.6, 0, 0, TAU); paint(scarf, pal.halo, 0.8); }
+  g.restore();
+}
+function hedgehogSide(x, y, r, dir) {      // from the side; x, y: where the feet stand
+  g.save(); g.translate(x, y); g.scale(dir, 1);
+  for (const f of [-0.5, 0.45]) { g.beginPath(); g.ellipse(r * f, -r * 0.08, r * 0.2, r * 0.13, 0, 0, TAU); paint(pal.face, pal.hog2, 0.8); }
+  trace([[r * 0.45, -r * 0.95], [r * 1.5, -r * 0.32], [r * 0.6, -r * 0.1]], true); paint(pal.face, pal.hog2, 1); disc(r * 1.5, -r * 0.34, r * 0.13, pal.hog2); disc(r * 0.98, -r * 0.52, r * 0.08, pal.hog2);
+  const p = [[r * 0.72, -r * 0.12]]; for (let i = 0; i <= 18; i++) { const b = Math.PI * (0.12 + 0.95 * i / 18), d = i % 2 ? 1.12 : 0.9; p.push([r * 0.98 * d * Math.cos(b) - r * 0.08, -r * 0.12 - r * 0.98 * d * Math.sin(b)]); } trace(p, true); paint(pal.hog, pal.hog2, 1);
+  g.restore();
+}
+
+// ---- The land from above. V: a window on it. x, y, w, h in the picture; x0, y0: the place at its corner; k: pixels for each metre ----
+const landPictures = new Map(), STEPS_OF_LAND = [5.5, WATER, 11.5, 15, ROCK, 25];
+const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), mix = (a, b, t) => "rgb(" + rgb(a).map((v, i) => Math.round(v + (rgb(b)[i] - v) * t)).join(",") + ")";
+function land(V, seed) {
+  const s = clamp(Math.round((window.devicePixelRatio || 1) * 2) / 2, 1, 2), pw = Math.round(V.w * s), ph = Math.round(V.h * s), key = [seed, themeName(), V.x0.toFixed(2), V.y0.toFixed(2), V.k.toFixed(2), pw, ph].join("|"); let cv = landPictures.get(key);
+  if (!cv) {
+    if (landPictures.size > 40) landPictures.clear();
+    cv = document.createElement("canvas"); cv.width = pw; cv.height = ph; const c = cv.getContext("2d"), im = c.createImageData(pw, ph), cols = pal.land.map(rgb), cell = 0.6, m = 1 / (V.k * s), gw = Math.ceil(pw * m / cell) + 2, gh = Math.ceil(ph * m / cell) + 2, H = new Float64Array(gw * gh);
+    for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) H[j * gw + i] = heightAt(seed, V.x0 + i * cell, V.y0 + j * cell);
+    for (let y = 0, o = 0; y < ph; y++) { const fy = y * m / cell, j = Math.floor(fy), v = fy - j; for (let x = 0; x < pw; x++, o += 4) {
+      const fx = x * m / cell, i = Math.floor(fx), u = fx - i, q = j * gw + i, h = (H[q] * (1 - u) + H[q + 1] * u) * (1 - v) + (H[q + gw] * (1 - u) + H[q + gw + 1] * u) * v;
+      let b = 0; while (b < 6 && h > STEPS_OF_LAND[b] + 0.08) b++; const t = b < 6 ? clamp((h - STEPS_OF_LAND[b]) / 0.16 + 0.5, 0, 1) : 0, A = cols[b], B = cols[Math.min(6, b + 1)];
+      for (let n = 0; n < 3; n++) im.data[o + n] = A[n] + (B[n] - A[n]) * t; im.data[o + 3] = 255;
+    } }
+    c.putImageData(im, 0, 0); landPictures.set(key, cv);
+  }
+  g.drawImage(cv, V.x, V.y, V.w, V.h);
+}
+const at = (V, x, y) => [V.x + (x - V.x0) * V.k, V.y + (y - V.y0) * V.k], mapAt = (x, y, w) => ({ x, y, w, h: w, x0: 0, y0: 0, k: w / WIDTH });
+const inside = (V, what) => { g.save(); g.beginPath(); g.rect(V.x, V.y, V.w, V.h); g.clip(); what(); g.restore(); };
+function borders(V, names) {      // the borders of the squares, with letters and numbers outside
+  inside(V, () => { for (let i = 1; i < N; i++) { const [x, y] = at(V, i * SIDE, i * SIDE); line([[x, V.y], [x, V.y + V.h]], pal.grid, 1.1); line([[V.x, y], [V.x + V.w, y]], pal.grid, 1.1); } });
+  if (names) for (let i = 0; i < N; i++) { const [x, y] = at(V, (i + 0.5) * SIDE, (i + 0.5) * SIDE); soft("ABCDE"[i], x, V.y - 8, { align: "center" }); soft(String(i + 1), V.x - 9, y, { align: "center" }); }
+}
+const frame = V => box(V.x, V.y, V.w, V.h, null, pal.frame, 1.2);
+function things(V, list) { for (const kind of [BOULDER, BUSH, TREE, MUSHROOM]) for (const t of list) if (t.kind === kind) { const [x, y] = at(V, t.x, t.y); thing(t, x, y, t.r * V.k); } }
+const middle = q => [(q % N + 0.5) * SIDE, (Math.floor(q / N) + 0.5) * SIDE];
+function route(V, order, n, color) {      // the way of the hedgehog through the middles of the squares, and where it stands
+  if (!n) return; const p = order.slice(0, n).map(q => at(V, ...middle(q))), [x, y] = p[p.length - 1], b = p.length > 1 ? p[p.length - 2] : [x - 1, y];
+  if (n > 1) { g.globalAlpha = 0.75; line(p, color, Math.max(1.6, V.k * 0.42), [1, V.k * 1.5]); g.globalAlpha = 1; } disc(...p[0], Math.max(2.4, V.k * 0.6), color);
+  hedgehog(x, y, clamp(V.k * 1.9, 7, 11), Math.atan2(y - b[1], x - b[0]), color);
+}
+function smallRoute(x, y, w, order, color) {      // the walk as a small drawing, with a dot where it begins
+  const p = order.map(q => [x + (q % N + 0.5) * w / N, y + (Math.floor(q / N) + 0.5) * w / N]), n = p.length - 1; box(x, y, w, w, pal.card, pal.line, 1, 4); line(p, color, 1.5); disc(...p[0], 2.8, color); arrow(...p[n - 1], ...p[n], color, 1.5, 5);
+}
+function halo(V, t, here, strong) {      // marks a difference: a full ring where the thing stands, a dashed one where it is missing
+  const [x, y] = at(V, t.x, t.y), r = Math.max(t.r * V.k, 3) + (strong ? 4.5 : 3); disc(x, y, r, null, pal.halo, strong ? 5 : 3.6); disc(x, y, r, null, pal.mark, strong ? 2.8 : 1.9, here ? null : [3, 3.6]);
+}
+function lens(cx, cy, r, seed, W, d, side) {      // one difference, larger
+  const k = r / 3.9, V = { x: cx - r, y: cy - r, w: 2 * r, h: 2 * r, x0: d.t.x - 3.9, y0: d.t.y - 3.9, k };
+  g.save(); g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.clip(); box(V.x, V.y, V.w, V.h, pal.bg); land(V, seed);
+  for (let i = 0; i <= N; i++) { const [x, y] = at(V, i * SIDE, i * SIDE); line([[x, V.y], [x, V.y + V.h]], pal.frame, 1.4); line([[V.x, y], [V.x + V.w, y]], pal.frame, 1.4); }
+  things(V, W.all.filter(t => Math.hypot(t.x - d.t.x, t.y - d.t.y) < 9)); g.restore(); disc(cx, cy, r, null, pal.frame, 1.6); halo(V, d.t, d.side === side, false);
+}
+
+// ---- The cut through the hill. V: as above, y0 is the height at the upper edge ----
+const cutAt = (V, x, h) => [V.x + x * V.k, V.y + (HIGH - h) * V.k];
+function hill(V, seed, holes) {
+  const xs = range(121).map(i => CUT * i / 120), top = xs.map(x => topAt(seed, x)), under = f => [...xs.map((x, i) => cutAt(V, x, f(top[i]))), [V.x + V.w, V.y + V.h], [V.x, V.y + V.h]];
+  box(V.x, V.y, V.w, V.h, pal.sky);
+  trace([...xs.map(x => cutAt(V, x, WATER)), [V.x + V.w, V.y + V.h], [V.x, V.y + V.h]], true); paint(pal.land[1]);
+  trace(under(h => h), true); paint(pal.earth[0]); trace(under(h => h * 0.62 - 1.5), true); paint(pal.earth[1]); trace(under(h => h * 0.3 - 4), true); paint(pal.earth[2]);
+  const dry = []; xs.forEach((x, i) => { if (top[i] >= WATER) dry.push(cutAt(V, x, top[i])); else if (dry.length) { line(dry, pal.turf, 3.4); dry.length = 0; } }); if (dry.length > 1) line(dry, pal.turf, 3.4);
+  if (holes) { g.save(); trace(under(h => h + 0.12), true); g.clip(); for (const [c, w] of [[pal.hole2, 2 * HOLE * V.k + 2.4], [pal.hole, 2 * HOLE * V.k]]) for (const p of holes) line(p.map(([x, h]) => cutAt(V, x, h)), c, w); g.restore(); }
+}
+const shell = (x, y, r, turn) => { disc(x, y, r, pal.shell, pal.shell2, 1.1); const p = []; for (let i = 0; i <= 26; i++) { const a = TAU * (turn + i / 12), d = r * 0.94 * (1 - i / 28); p.push([x + d * Math.cos(a), y + d * Math.sin(a)]); } line(p, pal.shell2, 1); };
+const bead = (x, y, r) => { disc(x, y, r, pal.amber, pal.amber2, 1); disc(x - r * 0.3, y - r * 0.3, r * 0.25, pal.halo); };
+
+// ---------------------------------------------------------------------------
+// What a step has to know
+// ---------------------------------------------------------------------------
+const BARN = { x: 14, y: 30.5, long: 21, wide: 8.5, turn: -0.24 }, GIANT = { x: 28.3, y: 20.5 }, TURNS = [4, 3, 6, 7, 5, 1, 0, 2, 8];      // step 6: the barn, the tree, and in which order "Finish one more" goes
+const reaches = (x, y, r, i, j) => { const dx = x - clamp(x, i * SIDE, (i + 1) * SIDE), dy = y - clamp(y, j * SIDE, (j + 1) * SIDE); return dx * dx + dy * dy < r * r; };
+function bestSquare(seed) {      // a square in which every rule of the chain has something to do
+  let best = 0, top = -1; for (let q = 0; q < SQUARES; q++) { const c = chain(seed, q, 8), out = 8 - c.suit, room = c.suit - c.trees.length, v = 3 * Math.min(out, 2) + 2 * Math.min(room, 3) + 2 * Math.min(c.trees.length, 3); if (v > top) { top = v; best = q; } } return best;
+}
+const samples = new Map();
+function sample(P) {      // a hundred lands named after this one, each walked twice
+  const key = [P.seed, P.crowd, P.walk1, P.walk2].join("|"); if (samples.has(key)) return samples.get(key); if (samples.size > 60) samples.clear();
+  const list = range(MAPS).map(i => { const s = hash(P.seed + "/" + i), c = compare(world(s, P.crowd, walk(P.walk1, s)), world(s, P.crowd, walk(P.walk2, s))); return { squares: c.squares.size, things: c.list.length, of: c.of }; });
+  const sum = k => list.reduce((a, b) => a + b[k], 0); const all = { list, squares: 100 * sum("squares") / MAPS / SQUARES, things: 100 * sum("things") / sum("of") }; samples.set(key, all); return all;
+}
+function measure(P) {
+  const seed = hashNow(P), s = P.step, D = { P, s, seed };
+  if (s === ST.LAND) { D.order = walk(0); D.W = world(seed, BASE, D.order, { upTo: P.done }); D.tally = tally(D.W.all); }
+  if (s === ST.CHAIN) { D.q = P.square < 0 ? bestSquare(seed) : P.square; D.c = chain(seed, D.q, P.tries); D.left = [1, P.tries, P.tries, P.tries, D.c.suit, D.c.trees.length]; D.avg = DATA.chain[P.tries - 1]; }
+  if (s === ST.HEIGHTS) { D.list = shells(seed, P.spread, P.lower, P.upper); D.lost = D.list.filter(q => q.lost).length; D.third = [0, 0, 0]; for (const q of D.list) D.third[Math.min(2, Math.floor((q.y - P.lower) / (P.upper - P.lower) * 3))]++; }
+  if (s === ST.AIR) { D.v = veins(seed, P.skip / 100); D.shown = D.v.open - D.v.gone; D.hidden = D.v.beads.length - D.v.open; }
+  if (s === ST.ORDER) { D.kinds = ORDERS[P.ord]; D.W = world(seed, BASE, walk(0), { kinds: D.kinds }); D.tally = tally(D.W.all); D.usual = tally(world(seed, BASE, walk(0)).all); D.avg = DATA.order[P.ord]; D.early = D.kinds.indexOf(MUSHROOM) < D.kinds.indexOf(TREE); }
+  if (s === ST.BORDER) { D.fin = range(9).filter(q => P.fin >> q & 1); D.into = range(9).filter(q => reaches(GIANT.x, GIANT.y, P.reach, q % 3, Math.floor(q / 3))); D.refused = GIANT.x + P.reach > 45 || GIANT.y + P.reach > 45 || GIANT.x < P.reach || GIANT.y < P.reach; D.grown = D.fin.includes(4) && !D.refused; }
+  if (s === ST.WALKS || s === ST.WAYS) {
+    const o = s === ST.WAYS ? { way: P.way } : { oneRow: P.onerow }; D.o1 = walk(P.walk1, seed); D.o2 = walk(P.walk2, seed); D.A = world(seed, P.crowd, D.o1, o); D.B = world(seed, P.crowd, D.o2, o); D.d = compare(D.A, D.B); D.m = D.d.list.length ? P.mark % D.d.list.length : -1;
+    if (s === ST.WAYS) { D.F = world(seed, P.crowd, D.o1); D.lost = D.F.all.length - D.A.all.length; D.trees = [tally(D.F.all)[TREE], tally(D.A.all)[TREE]]; }
+  }
+  if (s === ST.SHARE) { D.live = sample(P); D.now = pairOf(P.walk1, P.walk2, P.crowd); }
+  if (s === ST.COST) { D.F = world(seed, DENSE[P.dense], walk(0)); D.W = P.pick ? world(seed, DENSE[P.dense], walk(0), { way: P.pick }) : D.F; D.ways = DATA.ways[DENSE[P.dense]]; D.now = D.ways[P.pick]; D.sum = D.ways.map(w => w.kept.reduce((a, b) => a + b, 0)); D.share = D.sum.map(v => 100 * v / D.sum[0]); D.treeShare = D.ways.map(w => 100 * w.kept[TREE] / D.ways[0].kept[TREE]); }
+  return D;
+}
+
+// ---------------------------------------------------------------------------
+// The pictures, one for each step
+// ---------------------------------------------------------------------------
+const icon = { r: 0 }, sampleOf = [{ kind: 0, lot: 0.31 }, { kind: 1, lot: 0.52 }, { kind: 2, lot: 0.77 }, { kind: 3, lot: 0.5 }], kindIcon = (kind, x, y, r = 11) => thing(sampleOf[kind], x, y, kind === MUSHROOM ? r * 0.55 : kind === BUSH ? r * 0.8 : r);
+const PIC = [
+  function bareLand(D) {      // 1
+    const V = phone ? mapAt(20, 26, 344) : mapAt(24, 24, 404), R = phone ? { x: 20, y: 396, w: 344 } : { x: 452, y: 36, w: 230 }, n = D.P.done;
+    land(V, D.seed); borders(V, true); inside(V, () => { route(V, D.order, n, pal.first); things(V, D.W.all); if (n) { const p = at(V, ...middle(D.order[n - 1])), b = n > 1 ? at(V, ...middle(D.order[n - 2])) : [p[0] - 1, p[1]]; hedgehog(...p, clamp(V.k * 1.9, 7, 11), Math.atan2(p[1] - b[1], p[0] - b[0]), pal.first); } }); frame(V);
+    D.order.forEach((q, i) => tap(V.x + (q % N) * SIDE * V.k, V.y + Math.floor(q / N) * SIDE * V.k, SIDE * V.k, SIDE * V.k, () => { state.done = i + 1; }));
+    say(n === 0 ? "The land is bare" : n + " of " + SQUARES + " squares are finished", R.x, R.y, { size: 15, bold: true });
+    const y1 = para(n === 0 ? "Hills, water and bare rock are there. Nothing grows yet." : "In each square the things come in this order:", R.x, R.y + 24, R.w, { color: pal.muted });
+    KINDS.forEach((K, k) => { const x = R.x + (phone ? (k % 2) * 174 : 0), y = y1 + 16 + (phone ? Math.floor(k / 2) * 42 : k * 46); badge(k + 1, x + 10, y); kindIcon(k, x + 40, y, phone ? 11 : 14); say(D.tally[k] + " " + (D.tally[k] === 1 ? K.one : K.many), x + 62, y, { size: 14 }); });
+    const y2 = y1 + (phone ? 100 : 222), W = phone ? 88 : 76; [["water", 1], ["meadow", 3], ["bare rock", 6]].forEach(([t, c], i) => { box(R.x + i * W, y2 - 6, 12, 12, pal.land[c], pal.frame, 1, 2); soft(t, R.x + i * W + 17, y2); });
+  },
+  function chainOfRules(D) {      // 2
+    const { P, c, q } = D, w = phone ? 330 : 408, m = 2.4, V = { x: phone ? 21 : 16, y: phone ? 8 : 16, w, h: w, k: w / (SIDE + 2 * m), x0: q % N * SIDE - m, y0: Math.floor(q / N) * SIDE - m }, R = phone ? { x: 14, y: 362, w: 346, h: 254 } : { x: 440, y: 22, w: 246, h: 404 }, rule = P.rule;
+    land(V, D.seed); const [x0, y0] = at(V, q % N * SIDE, Math.floor(q / N) * SIDE), side = SIDE * V.k;
+    inside(V, () => {
+      g.beginPath(); g.rect(V.x, V.y, V.w, V.h); g.rect(x0, y0, side, side); g.fillStyle = pal.bg; g.globalAlpha = 0.55; g.fill("evenodd"); g.globalAlpha = 1; box(x0, y0, side, side, null, pal.frame, 1.8);
+      things(V, c.rocks); const col = { ground: pal.bad, room: pal.bad };
+      if (rule === 5) for (const f of c.list) { const [x, y] = at(V, f.t.x, f.t.y); if (!f.why) thing(f.t, x, y, f.t.r * V.k); }
+      if (rule === 5) for (const f of c.list) if (f.why === "room") { const [x, y] = at(V, f.t.x, f.t.y); disc(x, y, f.t.r * V.k, null, pal.halo, 3.4); disc(x, y, f.t.r * V.k, null, pal.bad, 2, [5, 4.5]); }
+      const told = [], spots = []; c.list.forEach(f => { let [x, y] = at(V, f.t.x, f.t.y); for (let n = 0; n < 12; n++) { const b = spots.find(([a, c]) => Math.hypot(a - x, c - y) < 18.5); if (!b) break; const d = Math.hypot(x - b[0], y - b[1]) || 1; x = b[0] + (d === 1 ? 19 : (x - b[0]) / d * 19); y = b[1] + (d === 1 ? 0 : (y - b[1]) / d * 19); } spots.push([x, y]); });      // numbers that would hide each other move apart a little
+      if (rule < 2) for (let i = (rule ? P.tries : 1) - 1; i >= 0; i--) badge(i ? "" : rule ? P.tries : 1, x0 + 12 + i * 5, y0 + 12 + i * 3.4);
+      else c.list.forEach((f, i) => { const [x, y] = spots[i], out = rule >= 4 && f.why === "ground" || rule === 5 && f.why === "room"; badge(i + 1, x, y, out ? { edge: col[f.why], color: col[f.why] } : {}); if (out) cross(x + 11, y - 9, 4.4, pal.halo, 5), cross(x + 11, y - 9, 4.4, pal.bad, 2.4); if (rule === 3) {      // the height beside the number, where there is room for it
+        const s = Math.round(f.t.h) + " m", w = wide(s, 12), free = ([a, b]) => a > V.x + 2 && a + w < V.x + V.w - 2 && b > V.y + 8 && b < V.y + V.h - 8 && !spots.some(([c, d]) => c + 10 > a && c - 10 < a + w && Math.abs(d - b) < 16) && !told.some(([c, d]) => c + w + 3 > a && c - 3 < a + w && Math.abs(d - b) < 14), spot = [[x + 13, y], [x - 13 - w, y], [x - w / 2, y + 17], [x - w / 2, y - 17]].find(free); if (spot) { told.push(spot); say(s, ...spot, { size: 12, halo: true }); }
+      } });
+    });
+    frame(V); say("Square " + sq(q), x0 + side - 4, y0 + side + 12, { size: 12, align: "right", bold: true, halo: true });
+    const hs = c.list.map(f => f.t.h), wet = c.list.filter(f => groundAt(f.t.h) === WET).length, bare = c.list.filter(f => groundAt(f.t.h) === BARE).length, room = c.suit - c.trees.length;
+    const rows = [["How many tries?", count(P.tries, "try", "tries") + ", all in one corner"], ["Where in the square?", "two lots: across and down"], ["At which height?", "on the ground: " + Math.round(Math.min(...hs)) + " to " + Math.round(Math.max(...hs)) + " m"], ["Does the ground suit?", wet || bare ? [wet && wet + " in water", bare && bare + " on bare rock"].filter(Boolean).join(", ") : "yes, everywhere"], ["Is there room?", room ? room + " too close to others" : "yes, for all of them"]];
+    say("Tries left", R.x + R.w, R.y, { size: 12, align: "right", color: pal.muted }); const h = (R.h - 16) / 5;
+    rows.forEach(([a, b], i) => { const y = R.y + 16 + h * i, on = i < rule; box(R.x, y, R.w, h - 8, on ? pal.card : null, on ? pal.frame : pal.line, 1, 8); badge(i + 1, R.x + 18, y + (h - 8) / 2, on ? {} : { edge: pal.line, color: pal.muted }); say(a, R.x + 36, y + (h - 8) / 2 - 9, { bold: true, size: 13, color: on ? pal.ink : pal.muted }); soft(b, R.x + 36, y + (h - 8) / 2 + 9); if (on) say(String(D.left[i + 1]), R.x + R.w - 14, y + (h - 8) / 2, { size: 22, bold: true, align: "right", color: i === 4 ? pal.good : pal.ink }); tap(R.x, y, R.w, h - 8, () => { state.rule = i + 1 === state.rule ? i : i + 1; }); });
+  },
+  function heights(D) {      // 3
+    const { P } = D, w = phone ? 356 : 516, k = w / CUT, V = { x: phone ? 8 : 12, y: 14, w, h: (HIGH - DEEP) * k, k }, H = phone ? { x: 92, y: 268, w: 272, h: 196 } : { x: 548, y: V.y, w: 142, h: V.h }, yOf = m => (phone ? H.y + (P.upper - m) / (P.upper - P.lower) * H.h : cutAt(V, 0, m)[1]);
+    inside(V, () => { hill(V, D.seed); for (const q of D.list) if (q.lost) { const [x, y] = cutAt(V, q.x, q.y); disc(x, y, 0.75 * k, null, pal.muted, 1.2, [2, 3]); } for (const q of D.list) if (!q.lost) { const [x, y] = cutAt(V, q.x, q.y); shell(x, y, 0.78 * k, q.turn); }
+      for (const m of [P.upper, P.lower]) { const y = cutAt(V, 0, m)[1]; line([[V.x, y], [V.x + V.w, y]], pal.halo, 3.6); line([[V.x, y], [V.x + V.w, y]], pal.accent, 1.8, [7, 5]); } }); frame(V);
+    { const y = cutAt(V, 0, P.upper)[1], z = cutAt(V, 0, P.lower)[1]; say("upper limit, " + P.upper + " m", V.x + V.w - 8, y + (P.upper > 27 ? 11 : -10), { size: 12, align: "right", halo: true, color: pal.accent }); say("lower limit, " + P.lower + " m", V.x + V.w - 8, z - 10, { size: 12, align: "right", halo: true, color: pal.accent }); }
+    const bands = 9, got = range(bands).map(i => D.list.filter(q => Math.min(bands - 1, Math.floor((q.y - P.lower) / (P.upper - P.lower) * bands)) === i)), share = t => (P.spread ? (t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2) : t), scale = H.w / (phone ? 25 : 26);
+    { const y1 = yOf(P.lower + (P.upper - P.lower) * 2 / 3), y0 = yOf(P.lower + (P.upper - P.lower) / 3); box(H.x, y1, H.w, y0 - y1, pal.chip); if (!phone) { soft("middle", H.x + H.w - 5, y1 + 10, { align: "right" }); soft("third", H.x + H.w - 5, y1 + 24, { align: "right" }); } }
+    got.forEach((l, i) => { const y1 = yOf(P.lower + (P.upper - P.lower) * (i + 1) / bands), y0 = yOf(P.lower + (P.upper - P.lower) * i / bands), kept = l.filter(q => !q.lost).length; box(H.x, y1 + 1, kept * scale, y0 - y1 - 2, pal.bar); if (l.length > kept) box(H.x + kept * scale, y1 + 1, (l.length - kept) * scale, y0 - y1 - 2, null, pal.muted, 1, 0, [2, 3]); const e = SHELLS * (share((i + 1) / bands) - share(i / bands)) * scale; line([[H.x + e, y1 + 1], [H.x + e, y0 - 1]], pal.accent, 2.6); });
+    line([[H.x, yOf(P.lower)], [H.x, yOf(P.upper)]], pal.frame, 1.4);
+    if (phone) ["upper", "middle", "lower"].forEach((t, i) => { const y = H.y + H.h * (i + 0.5) / 3; soft(t, 84, y - 8, { align: "right" }); soft("third", 84, y + 7, { align: "right" }); if (i) line([[20, H.y + H.h * i / 3], [H.x + H.w, H.y + H.h * i / 3]], pal.line, 1); });
+    const y = phone ? 486 : V.y + V.h + 20, x = V.x + 2, ww = phone ? 352 : 676; say(P.spread ? "Two lots, and the height is halfway between them" : "One lot, and it is the height", x, y, { bold: true, size: 13.5 });
+    let z = para(D.third[1] + " of these " + SHELLS + " tries aim at the middle third of the heights. On average it’s " + (P.spread ? "56" : "33") + " of 100.", x, y + 20, ww);
+    z = para(D.lost ? cap(count(D.lost, "try ends", "tries end")) + " above the ground (dashed) and " + (D.lost === 1 ? "is" : "are") + " lost." : "No try ends above the ground.", x, z, ww);
+    soft(phone ? "Bars: these tries. Blue marks: the average." : "Bars at the right: these tries. Blue marks: the average.", x, z);
+  },
+  function openPieces(D) {      // 4
+    const { P, v } = D, w = phone ? 356 : 516, k = w / CUT, V = { x: phone ? 8 : 12, y: 14, w, h: (HIGH - DEEP) * k, k };
+    const scene = V => {
+      hill(V, D.seed, v.holes);
+      for (const b of v.beads) { const [x, y] = cutAt(V, b.x, b.y), r = BEAD * V.k; if (b.gone) { if (P.seen) continue; disc(x, y, r, null, pal.halo, 3); disc(x, y, r, null, pal.bad, 1.4, [2.4, 2.6]); } else if (b.open || !P.seen) { bead(x, y, r); if (b.open) disc(x, y, r + 1.6, null, pal.ink, 1.4); } }
+      const [x, y] = cutAt(V, h[i][0], h[i][1] - HOLE); hedgehogSide(x, y, 1.3 * V.k, h[Math.min(i + 1, h.length - 1)][0] >= h[i][0] ? 1 : -1);
+    }, h = v.holes[0], i = Math.min(5, h.length - 1);
+    inside(V, () => scene(V)); frame(V);
+    if (phone) { const L = { x: 8, y: 420, w: 356, h: 190 }, z = 13, cx = clamp(h[i][0], L.w / 2 / z, CUT - L.w / 2 / z), cy = h[i][1], big = { x: L.x + L.w / 2 - cx * z, y: L.y + L.h / 2 - (HIGH - cy) * z, w: CUT * z, h: (HIGH - DEEP) * z, k: z }; soft("Larger, around the hedgehog:", 14, 408); inside(L, () => { box(L.x, L.y, L.w, L.h, pal.earth[2]); scene(big); }); frame(L); }
+    const items = [[D.shown, "open, on show", (x, y) => { bead(x, y, 6); disc(x, y, 8, null, pal.ink, 1.4); }], [v.gone, "open, skipped", (x, y) => disc(x, y, 6.5, null, pal.bad, 1.6, [2.4, 2.6])], [D.hidden, "hidden in the rock", (x, y) => bead(x, y, 6)]];
+    items.forEach(([n, t, draw], i) => { if (phone) { const x = 14 + i * 120; draw(x + 9, 268); say(String(n), x + 26, 268, { size: 21, bold: true }); soft(t, x, 292); } else { const y = 50 + i * 92; draw(562, y); say(String(n), 582, y, { size: 24, bold: true }); soft(t, 554, y + 24); } });
+    const y = phone ? 330 : V.y + V.h + 22, ww = phone ? 352 : 676, x = V.x + 2;
+    say(P.skip === 0 ? "Nothing is skipped" : P.skip === 100 ? "No open piece is left" : P.skip + " of 100 open pieces are skipped", x, y, { bold: true, size: 13.5 });
+    const z = para("A piece counts as open if there is air (or water) right beside it. On average that’s " + DATA.open + " of 100 pieces in our hills. All the others stay, whatever the chance.", x, y + 20, ww);
+    if (P.seen && !phone) soft("Hidden and skipped pieces are not drawn now.", x, z);
+  },
+  function orderOfKinds(D) {      // 5
+    const { P } = D, V = phone ? mapAt(20, 26, 344) : mapAt(24, 24, 404), R = phone ? { x: 14, y: 384, w: 346, h: 48, gap: 6 } : { x: 446, y: 44, w: 240, h: 60, gap: 18 };
+    land(V, D.seed); borders(V, true); inside(V, () => things(V, D.W.all)); frame(V);
+    if (!phone) say("In every square:", R.x, 24, { bold: true, size: 13.5 });
+    D.kinds.forEach((k, i) => {
+      const y = R.y + i * (R.h + R.gap), now = D.tally[k], was = D.usual[k]; box(R.x, y, R.w, R.h, pal.card, k === MUSHROOM && D.early ? pal.bad : pal.frame, k === MUSHROOM && D.early ? 2 : 1, 8); badge(i + 1, R.x + 18, y + R.h / 2); kindIcon(k, R.x + 48, y + R.h / 2, 13);
+      say(cap(KINDS[k].many), R.x + 70, y + R.h / 2 - (P.ord ? 9 : 0), { bold: true, size: 13.5 }); if (P.ord) soft("before the swap: " + was, R.x + 70, y + R.h / 2 + 10); say(String(now), R.x + R.w - 12, y + R.h / 2, { size: 22, bold: true, align: "right", color: now < was * 0.5 ? pal.bad : pal.ink });
+    });
+    range(4).forEach(i => {
+      const y = R.y + i * (R.h + R.gap); if (i < 3) { const x = R.x + R.w / 2 + 24, m = y + R.h + R.gap / 2; disc(x, m, 11, pal.chip, pal.frame, 1.2); line([[x - 3, m + 5], [x - 3, m - 5]], pal.ink, 1.6); line([[x - 5.6, m - 2.4], [x - 3, m - 5], [x - 0.4, m - 2.4]], pal.ink, 1.6); line([[x + 3, m - 5], [x + 3, m + 5]], pal.ink, 1.6); line([[x + 0.4, m + 2.4], [x + 3, m + 5], [x + 5.6, m + 2.4]], pal.ink, 1.6); tap(x - 16, m - 14, 32, 28, () => swap(i)); }
+    });
+    const y = phone ? R.y + 4 * 54 + 8 : R.y + 4 * 78 + 6; if (!phone) para("Mushrooms on average over " + num(DATA.n.order) + " lands: " + f1(D.avg[MUSHROOM]) + (P.ord ? ", before the swap " + f1(DATA.order[0][MUSHROOM]) : "") + ".", R.x, y, R.w, { size: 12, color: pal.muted });
+  },
+  function overTheBorder(D) {      // 6
+    const { P } = D, w = phone ? 356 : 408, V = { x: phone ? 8 : 16, y: phone ? 8 : 16, w, h: w, k: w / 45, x0: 0, y0: 0 }, R = phone ? { x: 12, y: 384, w: 348 } : { x: 446, y: 30, w: 240 }, done = q => D.fin.includes(q);
+    box(V.x, V.y, V.w, V.h, pal.land[3]); inside(V, () => {
+      for (let q = 0; q < 9; q++) { const [x, y] = at(V, q % 3 * 15, Math.floor(q / 3) * 15); if (!done(q)) { box(x, y, 15 * V.k, 15 * V.k, pal.land[2]); g.save(); g.beginPath(); g.rect(x, y, 15 * V.k, 15 * V.k); g.clip(); g.globalAlpha = 0.5; for (let i = -9; i < 18; i += 3) line([[x + i * V.k * 1.0, y + 15 * V.k], [x + (i + 15) * V.k, y]], pal.grid, 1); g.restore(); } }
+      const [tx, ty] = at(V, GIANT.x, GIANT.y), r = P.reach * V.k; if (D.grown) thing(sampleOf[TREE], tx, ty, r); else { disc(tx, ty, r, null, D.refused ? pal.bad : pal.tree2, 1.8, [6, 5]); disc(tx, ty, 3, D.refused ? pal.bad : pal.tree2); }
+      const [bx, by] = at(V, BARN.x, BARN.y), L = BARN.long * V.k / 2, B = BARN.wide * V.k / 2, barn = () => { g.save(); g.translate(bx, by); g.rotate(BARN.turn); box(-L, -B, 2 * L, 2 * B, pal.roof, pal.roof2, 2); for (let i = 1; i < 14; i++) line([[-L + 2 * L * i / 14, -B], [-L + 2 * L * i / 14, B]], pal.roof2, 0.6); line([[-L, 0], [L, 0]], pal.roof2, 2.6); g.restore(); };
+      for (const q of D.fin) { const [x, y] = at(V, q % 3 * 15, Math.floor(q / 3) * 15); g.save(); g.beginPath(); g.rect(x, y, 15 * V.k, 15 * V.k); g.clip(); barn(); g.restore(); }
+      g.save(); g.translate(bx, by); g.rotate(BARN.turn); box(-L, -B, 2 * L, 2 * B, null, pal.roof2, 1.5, 0, [6, 5]); g.restore();
+      for (const i of [1, 2]) { const p = V.x + i * 15 * V.k, o = V.y + i * 15 * V.k; line([[p, V.y], [p, V.y + V.h]], pal.frame, 1.4); line([[V.x, o], [V.x + V.w, o]], pal.frame, 1.4); }
+      for (let q = 0; q < 9; q++) { const [x, y] = at(V, q % 3 * 15, Math.floor(q / 3) * 15); say(done(q) ? "finished" : "not yet", x + 7, y + 13, { size: 12, halo: true, color: done(q) ? pal.good : pal.muted, bold: done(q) }); tap(x, y, 15 * V.k, 15 * V.k, () => { state.fin ^= 1 << q; }); }
+    });
+    box(V.x, V.y, V.w, V.h, null, D.refused ? pal.bad : pal.frame, D.refused ? 3 : 1.6);
+    let y = R.y; kindIcon(TREE, R.x + 12, y + 2, 12); say("The tree", R.x + 32, y + 2, { bold: true, size: 14 }); say(D.refused ? "refused" : D.grown ? "stands" : "waits", R.x + R.w, y + 2, { bold: true, align: "right", color: D.refused ? pal.bad : D.grown ? pal.good : pal.muted });
+    y = para(D.refused ? "With a reach of " + P.reach + " metres it would go beyond the 3 × 3 squares. That’s not allowed, so the middle square leaves it out." : "belongs to the middle square. It’s placed at once and whole, and writes into " + count(D.into.length, "square") + ".", R.x, y + 26, R.w);
+    y += phone ? 12 : 26; g.save(); g.translate(R.x + 12, y); g.rotate(-0.24); box(-11, -6, 22, 12, pal.roof, pal.roof2, 1.4); line([[-11, 0], [11, 0]], pal.roof2, 1.6); g.restore(); const parts = D.fin.filter(q => [3, 4, 6, 7].includes(q)).length; say("The barn", R.x + 32, y, { bold: true, size: 14 }); say(parts + " of 4 parts", R.x + R.w, y, { bold: true, align: "right", color: parts === 4 ? pal.good : pal.muted });
+    y = para("was planned as a whole beforehand (dashed). Each square builds only the part that lies in it.", R.x, y + 24, R.w);
+    y += phone ? 8 : 22; para("Tap a square to finish it, or to take it back.", R.x, y, R.w, { color: pal.muted, size: 12 });
+  },
+  function twoWalks(D) { twoMaps(D); },      // 7
+  function shares(D) {      // 8
+    const { P, now, live } = D, C = phone ? { x: 40, y: 34, w: 318, h: 206 } : { x: 46, y: 40, w: 330, h: 320 }, X = c => C.x + (c - 0.5) / 8 * C.w, Y = v => C.y + C.h * (1 - v / 100);
+    say("Of 100, so many differ", C.x - 32, C.y - 20, { bold: true, size: 13 }); for (const v of [0, 25, 50, 75, 100]) { line([[C.x, Y(v)], [C.x + C.w, Y(v)]], pal.line, 1); soft(String(v), C.x - 7, Y(v), { align: "right" }); }
+    box(X(P.crowd) - C.w / 16, C.y, C.w / 8, C.h, pal.chip); for (const v of [0, 25, 50, 75, 100]) line([[X(P.crowd) - C.w / 16, Y(v)], [X(P.crowd) + C.w / 16, Y(v)]], pal.line, 1);
+    const all = range(8).map(i => pairOf(P.walk1, P.walk2, i + 1)); for (const [key, c] of [["squares", pal.first], ["things", pal.second]]) { line(all.map((v, i) => [X(i + 1), Y(v[key])]), c, 2.6); all.forEach((v, i) => disc(X(i + 1), Y(v[key]), i + 1 === P.crowd ? 6 : 3.4, c, pal.halo, 1.4)); }
+    const same = P.walk1 === P.walk2; if (!same) { say("squares", X(8) + 14, Y(all[7].squares) - 15, { bold: true, align: "right", color: pal.first, halo: true }); say("things", X(8) + 14, Y(all[7].things) + 17, { bold: true, align: "right", color: pal.second, halo: true }); }
+    for (let c = 1; c <= 8; c++) { soft(String(c), X(c), C.y + C.h + 13, { align: "center", color: c === P.crowd ? pal.ink : pal.muted, bold: c === P.crowd }); tap(X(c) - C.w / 16, C.y, C.w / 8, C.h + 22, () => { state.crowd = c; }); } soft("how crowded: tries for a tree in each square", C.x - (phone ? 30 : 20), C.y + C.h + 31);
+    if (!phone) say("At " + P.crowd + ": " + per100(now.squares) + " squares, " + per100(now.things) + " things", C.x - 20, C.y + C.h + 56, { bold: true, size: 14 });
+    const G = phone ? { x: 6, y: 318, w: 36, h: 24 } : { x: 408, y: 40, w: 28, h: 28 }; say(phone ? "A hundred lands, and how many of their 25 squares differ" : "A hundred lands from your name", G.x, G.y - 20, { bold: true, size: 13 });
+    live.list.forEach((q, i) => { const x = G.x + i % 10 * G.w, y = G.y + Math.floor(i / 10) * G.h, t = Math.min(1, q.squares / 20); box(x + 1, y + 1, G.w - 2, G.h - 2, mix(pal.card, pal.first, t * 0.9), pal.line, 1, 4); say(String(q.squares), x + G.w / 2, y + G.h / 2 + 0.5, { size: 12.5, align: "center", color: t > 0.55 ? pal.halo : pal.ink }); });
+    const y = G.y + 10 * G.h + 18; if (phone) para("Here " + per100(live.squares) + " of 100 squares and " + per100(live.things) + " of 100 things differ.", G.x, y + 2, 356); else { para("The number: how many of the 25 squares differ. Here that’s " + per100(live.squares) + " of 100 squares and " + per100(live.things) + " of 100 things.", G.x, y, 284); }
+  },
+  function waysOut(D) { twoMaps(D); },      // 9
+  function costs(D) {      // 10
+    const { P, now } = D, z = phone ? 172 : 166, V = phone ? { x: 8, y: 436, w: z } : { x: 12, y: 42, w: z }, cells = P.pick === 3 ? 30 : 15, heat = (i, j) => ABC.indexOf(now.heat[cells === 30 ? j * 30 + i : j % 15 * 15 + i % 15]), top = [18, 25, 35][P.dense];
+    const M = mapAt(V.x + z + (phone ? 12 : 12), V.y, z); if (!phone) say("Any land", V.x, 20, { bold: true, size: 13.5 }); if (!phone) say("Your land", M.x, 20, { bold: true, size: 13.5 }); land(M, D.seed); borders(M); inside(M, () => things(M, D.W.all)); frame(M);
+    const m = 8, soften = (i, j) => { const x = clamp((i + 0.5) / m - 0.5, 0, 29), y = clamp((j + 0.5) / m - 0.5, 0, 29), a = Math.min(28, Math.floor(x)), b = Math.min(28, Math.floor(y)), u = x - a, v = y - b; return (heat(a, b) * (1 - u) + heat(a + 1, b) * u) * (1 - v) + (heat(a, b + 1) * (1 - u) + heat(a + 1, b + 1) * u) * v; };
+    const cv = document.createElement("canvas"); cv.width = cv.height = 30 * m; const c = cv.getContext("2d"), im = c.createImageData(30 * m, 30 * m), h0 = rgb(pal.heat0), h1 = rgb(pal.heat1); for (let j = 0, o = 0; j < 30 * m; j++) for (let i = 0; i < 30 * m; i++, o += 4) { const t = clamp(soften(i, j) / top, 0, 1); for (let n = 0; n < 3; n++) im.data[o + n] = h0[n] + (h1[n] - h0[n]) * t; im.data[o + 3] = 255; } c.putImageData(im, 0, 0); g.drawImage(cv, V.x, V.y, V.w, V.w);
+    box(V.x, V.y, V.w, V.w, null, pal.frame, 1.2); line([[V.x + V.w / 2, V.y - 4], [V.x + V.w / 2, V.y + V.w + 4]], pal.ink, 1, [3, 4]); line([[V.x - 4, V.y + V.w / 2], [V.x + V.w + 4, V.y + V.w / 2]], pal.ink, 1, [3, 4]);
+    if (P.pick === 3) for (let i = 0; i < 4; i++) badge(i + 1, V.x + V.w * (0.25 + 0.5 * (i % 2)), V.y + V.w * (0.25 + 0.5 * (i >> 1)), { r: 11 });
+    const n = D.W.all.length, f = D.F.all.length, y = V.y + z + (phone ? 13 : 22), small = { size: 12, color: phone ? pal.muted : pal.ink };
+    if (phone) { soft(P.pick === 3 ? "Any land, by rounds" : "Any land: greener is fuller", V.x, y); soft("Yours: " + n + (P.pick ? ", first come " + f : " things"), M.x, y); }
+    else {
+      const e = para(P.pick === 3 ? "Thousands of squares, laid on four by their round. The greener, the more often something stands there." : "Thousands of squares, laid on four. The greener, the more often something stands there.", V.x, y, z, small);
+      para(["It’s even: no border shows.", "Along the borders hardly anything does.", "It’s even: no border shows.", "A square of round 1 holds " + f1(now.full[0]) + " things on average, one of round 4 only " + f1(now.full[3]) + "."][P.pick], V.x, e + 6, z, small);
+      const t = tally(D.W.all)[TREE], u = tally(D.F.all)[TREE]; para(count(n, "thing stands", "things stand") + " here, " + t + " of them trees." + (P.pick ? " With first come it’s " + f + " and " + u + "." : ""), M.x, y, z, small);
+    }
+    const R = phone ? { x: 8, y: 8, w: 356, h: 100 } : { x: 368, y: 8, w: 322, h: 104 };
+    WAY.forEach((w, i) => {
+      const y = R.y + i * (R.h + 3), on = i === P.pick, x = R.x + 12, bx = x + 100, bw = R.w - 192; box(R.x, y, R.w, R.h, pal.card, on ? pal.accent : pal.line, on ? 2.6 : 1, 9); say(w.name, x, y + 17, { bold: true, size: 14 });
+      const right = R.x + R.w - 12; if (i) { tick(right - 6, y + 17, 5.5, pal.good); say("same on every walk", right - 18, y + 17, { size: 12, align: "right", color: pal.good }); } else { cross(right - 6, y + 17, 5, pal.bad); say("the walk decides", right - 18, y + 17, { size: 12, align: "right", color: pal.bad }); }
+      [["Things left", D.share[i], pal.first], ["Trees left", D.treeShare[i], pal.tree2]].forEach(([t, v, c], j) => { const yy = y + 40 + j * 20; soft(t, x, yy); box(bx, yy - 5, bw, 10, pal.chip, null, 1, 5); box(bx, yy - 5, bw * Math.min(100, v) / 100, 10, c, null, 1, 5); say(per100(v) + " of 100", right, yy, { size: 12, align: "right" }); });
+      soft("To look at before one is finished:", x, y + 82); say(w.looks, right, y + 82, { size: 12, align: "right", bold: true }); tap(R.x, y, R.w, R.h, () => { state.pick = i; });
+    });
+  },
+];
+const ABC = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+function twoMaps(D) {      // steps 7 and 9: the same land after two walks
+  const { P, d } = D, w = phone ? 246 : 322, maps = phone ? [mapAt(22, 42, w), mapAt(22, 332, w)] : [mapAt(22, 48, w), mapAt(372, 48, w)], sides = [[D.A, D.o1, P.walk1, pal.first], [D.B, D.o2, P.walk2, pal.second]], ways = D.s === ST.WAYS;
+  sides.forEach(([W, order, which, color], i) => {
+    const V = maps[i]; hedgehog(V.x + 2, V.y - 30, 9, 0, color); say(WALKS[which], V.x + 22, V.y - 30, { bold: true, size: 13.5 }); if (phone) { smallRoute(290, V.y + 126, 60, order, color); soft("the walk", 320, V.y + 198, { align: "center" }); } else smallRoute(V.x + V.w - 30, 3, 30, order, color); land(V, D.seed); borders(V, true);
+    inside(V, () => { if (P.inside) { line(order.map(q => at(V, ...middle(q))), color, 2, [1, 6]); } things(V, W.all); d.list.forEach((q, j) => { if (j !== D.m) halo(V, q.t, q.side === i, false); }); if (D.m >= 0) halo(V, d.list[D.m].t, d.list[D.m].side === i, true); }); if (P.inside) order.forEach((q, j) => { const [x, y] = at(V, q % N * SIDE, Math.floor(q / N) * SIDE); say(String(j + 1), x + 4, y + 10, { size: 12, halo: true, color }); }); frame(V);
+    d.list.forEach((q, j) => { const [x, y] = at(V, q.t.x, q.t.y), r = Math.max(10, q.t.r * V.k + 4); tap(x - r, y - r, 2 * r, 2 * r, () => { state.mark = j; }); });
+  });
+  const n = d.list.length, head = n ? cap(count(n, "thing differs", "things differ")) + ", in " + count(d.squares.size, "square") + " of 25" : "Nothing differs", pick = D.m >= 0 ? d.list[D.m] : null, text = pick ? whyText(D, pick) : "";
+  const cost = ways ? (P.way === 0 ? "" : "Against first come " + (D.lost > 0 ? count(D.lost, "thing is", "things are") + " lost" : D.lost < 0 ? count(-D.lost, "thing", "things") + " more " + (D.lost === -1 ? "stands" : "stand") : "nothing is lost") + " here (" + D.F.all.length + " before, " + D.A.all.length + " now), trees: " + D.trees[0] + " before, " + D.trees[1] + " now.") : "";
+  if (phone) {
+    if (pick) { lens(320, 92, 40, D.seed, D.A, pick, 0); lens(320, 382, 40, D.seed, D.B, pick, 1); soft("larger", 320, 144, { align: "center" }); soft("larger", 320, 434, { align: "center" }); }
+    const y = para(head, 14 + (n ? 0 : 18), 592, 350, { bold: true, size: 13.5 }); if (!n) tick(20, 592, 5.5, pal.good); if (!pick && cost) soft(D.F.all.length + " things with first come, " + D.A.all.length + " now; trees " + D.trees[0] + " and " + D.trees[1], 14, y - 1); else if (pick) para((D.m + 1) + " of " + n + ": " + text, 14, y - 2, 350, { size: 12, color: pal.muted, lh: 15.5 });
+  } else {
+    const y = 406; if (pick) { lens(56, y, 31, D.seed, D.A, pick, 0); lens(660, y, 31, D.seed, D.B, pick, 1); }
+    const x = pick ? 102 : 22, ww = pick ? 512 : 660; say(head, x + (n ? 0 : 20), y - 21, { bold: true, size: 14.5 }); if (!n) tick(x + 7, y - 21, 6, pal.good); para(pick ? (D.m + 1) + " of " + n + ": " + text : cost || (P.onerow ? "" : P.walk1 === P.walk2 ? "Both hedgehogs go the same way." : "On these two walks no quarrel ends differently."), x, y - 1, ww);
+  }
+}
+function whyText(D, p) {      // why the thing stands in one land only
+  const { t, side, other } = p, name = cap(a_(t)) + (phone ? " of " : " of square ") + sq(t.q), one = ["first", "second"][side], two = ["first", "second"][1 - side], X = side ? D.B : D.A, Z = side ? D.A : D.B; let s = name + (phone ? ", only in the " : " stands only in the ") + one + " land. ";
+  if (!other) return s + "In the " + two + " land this square drew other lots.";
+  if (other.why === "room") return s + "In the " + two + " one " + a_(other.by) + " of " + (other.by.q === t.q ? "the same square" : sq(other.by.q)) + " was there first.";
+  if (other.why === "shade") { const tree = X.fate[t.q].find(f => f.t === t).by; return s + "In the " + two + " one " + (Z.all.includes(tree) ? "its tree came too late." : "its tree is missing."); }
+  return s;
+}
+function draw(canvas, P) {      // the whole picture. Gives back what it shows, and how long that took
+  const t0 = performance.now(), D = measure(P); phone = P.narrow; const [W, H] = phone ? PHONE : WIDE; sharp = clamp(window.devicePixelRatio || 1, 1, 3);
+  const cw = Math.round(W * sharp), ch = Math.round(H * sharp); if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+  g = canvas.getContext("2d"); pal = PALETTES[themeName()]; hits = []; g.setTransform(sharp, 0, 0, sharp, 0, 0); box(0, 0, W, H, pal.bg); PIC[P.step](D);
+  return { D, ms: performance.now() - t0 };
+}
+let sharp = 1;
+
+// ---------------------------------------------------------------------------
+// The steps: short name, title, text (at most four short sentences), caption
+// ---------------------------------------------------------------------------
+const pairWords = P => (P.walk1 === P.walk2 ? "both hedgehogs go the same way" : "“" + walkName(P.walk1) + "” against “" + walkName(P.walk2) + "”");
+const nothingNew = D => D.kinds.join() === [BOULDER, TREE, MUSHROOM, BUSH].join();      // the one swap that changes nothing
+const STEPS = [
+  ["Land", D => (D.P.done === 0 ? "First the bare land" : D.P.done === SQUARES ? "Every square has its things" : "First the bare land, then one square after another"),
+    () => "First the land is made: hills, water and bare rock. Then a hedgehog walks from square to square, and every square that it enters gets its small things. Move the slider or press Play. The Minecraft Wiki tells it in the same order: first the terrain, then small things such as ores, trees and plants, for one piece of land at a time.",
+    D => D.P.done + " of 25 squares have their boulders, trees, bushes and mushrooms."],
+  ["Chain", D => cap(word(D.P.tries)) + (D.P.tries === 1 ? " try" : " tries") + ", " + (D.P.rule < 5 ? (D.P.tries === 1 ? "and it may drop out" : "and some will drop out") : word(D.c.trees.length) + (D.c.trees.length === 1 ? " tree" : " trees")),
+    D => "Trees come from a short chain of rules: how many tries, where in the square, at which height, does the ground suit, is there room? Each rule works on what the one before has left. With " + count(D.P.tries, "try", "tries") + " in a square, " + per100(D.avg[1] / 10) + " of 100 become a tree on average; " + per100(100 - D.avg[0] / 10) + " end in water or on bare rock, and the rest stand too close to something.",
+    D => "After rule " + D.P.rule + (D.P.rule === 0 ? ", so before the first one, there’s one spot in the corner." : ": " + (D.left[D.P.rule] === 1 ? "one try is" : (D.left[D.P.rule] || "no") + " tries are") + " left of " + D.P.tries + ".")],
+  ["Heights", D => (D.P.spread ? "Mostly in the middle" : "Evenly, every height alike"),
+    D => "A cut through the same hills, with fossil shells in the rock. Each try draws a height between two limits, and there are two ways to do it. Evenly: every height is as likely as any other, and the middle third gets 33 of 100 tries. Mostly in the middle: there it’s 56, and next to the limits hardly any.",
+    D => D.third[1] + " of " + SHELLS + " tries aim at the middle third; " + (D.lost ? count(D.lost, "try ends", "tries end") + " in the air." : "none ends in the air.")],
+  ["Open", D => (D.P.skip === 100 ? "Nothing to see in the tunnels, much in the rock" : D.P.skip === 0 ? "Here open pieces stay" : "What lies open may be left out"),
+    D => "Lumps of amber in the rock, and old tunnels through it. Before a piece is placed there’s one more question: would it lie open to the air? If so, it’s skipped with the chance that you set. " + (D.P.skip === 100 ? "Now a walker in the tunnels sees nothing at all, and " + D.hidden + " pieces lie hidden in the walls." : "Set it to 100% and tick “only what you could see”."),
+    D => (D.P.skip === 100 ? "No piece lies open, but " : D.shown + " pieces lie open, " + D.v.gone + " were skipped, and ") + D.hidden + " are hidden in the rock."],
+  ["Order", D => (D.P.ord === 0 ? "Trees first, then mushrooms" : D.early ? "Too early for mushrooms" : nothingNew(D) ? "This swap changes nothing" : "Whoever comes first gets the room"),
+    D => D.early ? "Our mushrooms grow only in the shade of a tree, and now they come before the trees. So hardly any find one: " + f1(D.avg[MUSHROOM]) + " in a land on average instead of " + f1(DATA.order[0][MUSHROOM]) + ". Those few grow under trees that reach in from squares finished before. So an order inside each square doesn’t hold across the borders."
+      : D.P.ord === 0 ? "The kinds come in a fixed order, the same in every square. The wiki lists 11 steps for the game; ores are in the 7th and 8th, trees in the 10th. Our mushrooms grow only in the shade of a tree. Swap 3 and 4, and nothing happens; then let the mushrooms come before the trees."
+      : nothingNew(D) ? "Bushes and mushrooms don’t get in each other’s way, so their order doesn’t matter. But our mushrooms grow only in the shade of a tree. Now swap 2 and 3."
+      : "Boulders, trees and bushes all want room, and the kind that comes first finds more of it. On average it’s now " + f1(D.avg[TREE]) + " trees in a land instead of " + f1(DATA.order[0][TREE]) + ". Our mushrooms grow only in the shade of a tree, so watch them too. Then let them come before the trees.",
+    D => { const m = D.tally[MUSHROOM]; return D.P.ord === 0 ? "Swap 3 and 4, then 2 and 3, and watch the mushrooms." : cap(count(m, "mushroom")) + " instead of " + D.usual[MUSHROOM] + ", " + count(D.tally[TREE], "tree") + " instead of " + D.usual[TREE] + "."; }],
+  ["Border", D => (D.refused ? "Too large: beyond the 3 × 3 squares" : !D.grown ? "The tree waits for its square" : D.into.length > 1 ? "A tree reaches into the next square" : "This tree stays at home"),
+    D => (D.refused ? "Now the tree would go beyond the nine squares, so it’s left out. " : "The tree stands near the border, so it reaches into the next square, whether that one is finished or not. ") + "The wiki says that such things may only write within the 3 × 3 squares around their own. Large buildings go another way in the game: they’re planned beforehand, and each square places only its own part, like our barn. Tap squares, and make the tree larger until it breaks the rule.",
+    D => (D.refused ? "The tree is refused; " : D.grown ? "The tree writes into " + count(D.into.length, "square") + "; " : "The tree waits for the middle square; ") + "the barn has " + D.fin.filter(q => [3, 4, 6, 7].includes(q)).length + " of its 4 parts."],
+  ["Walks", D => (D.P.walk1 === D.P.walk2 ? "One seed, one walk, one land" : D.d.list.length === 0 ? "One seed, two walks, the same land" : D.P.onerow ? "One row of lots, and nearly everything differs" : "One seed, two walks, two lands"),
+    D => D.P.onerow && D.P.walk1 !== D.P.walk2 ? "Now all squares draw their lots from one row, one after another. So a square gets other lots if its turn comes earlier or later, and hardly a thing stays: " + num(DATA.oneRow) + " of 100 differ on average, row by row against column by column. That’s why it’s better if each square’s lots follow from the seed and its place alone."
+      : "Both lands get the same lots, square for square. But where two things want the same place across a border, the one that comes first wins, and that depends on the walk. " + (D.d.list.length ? "The rings mark what differs; tap one to see why." : D.P.walk1 === D.P.walk2 ? "Now both go the same way, so nothing differs: choose another walk." : "This time no quarrel ends differently: choose another walk or another name."),
+    D => (D.d.list.length ? cap(count(D.d.list.length, "thing differs", "things differ")) + ", in " + count(D.d.squares.size, "square") + " of 25" : "Nothing differs") + ": " + pairWords(D.P) + "."],
+  ["Share", D => (D.P.walk1 === D.P.walk2 ? "The same walk twice: nothing differs" : "The more crowded, the more differs"),
+    D => "How much differs depends on how crowded the land is. With " + D.P.crowd + (D.P.crowd === 1 ? " try" : " tries") + " a square for boulders, for trees and for bushes, " + per100(D.now.squares) + " of 100 squares differ and " + per100(D.now.things) + " of 100 things (" + pairWords(D.P) + "). " + (D.P.walk1 === D.P.walk2 ? "Choose another second walk." : "Let the second hedgehog go the first one’s way backwards, and every quarrel turns round: then the most differs.") + " These shares are ours and say nothing about the game: the wiki only says that two worlds can “differ slightly”.",
+    D => per100(D.now.squares) + " of 100 squares and " + per100(D.now.things) + " of 100 things differ, " + pairWords(D.P) + "."],
+  ["Ways out", D => ["First come: the walk decides", "Keep off the border: same land, bare seams", "Smaller lot wins: same land, no seams"][D.P.way],
+    D => ["This is the rule from before: whoever comes first stays. Now try the other two, and change the walks as often as you like.", "Every thing keeps wholly inside its square, so squares can’t quarrel. Change the walks: the land stays the same. The price is a bare seam along every border, and less room for large things such as trees.", "Before anything is placed, each square works out what its neighbours want. Of two things that overlap across a border, the one with the smaller lot stays, so it no longer matters who comes first. Change the walks: the land stays the same."][D.P.way] + " These ways out are ours: the wiki doesn’t say that the game uses them.",
+    D => (D.d.list.length ? cap(count(D.d.list.length, "thing differs", "things differ")) : "Nothing differs") + " between the walks; " + D.A.all.length + " things stand, " + (D.P.way === 0 ? "and the order decided some of them." : "with first come it was " + D.F.all.length + ".")],
+  ["Cost", D => ["First come costs nothing, except the same land", "Off the border costs trees and leaves a grid", "Smaller lot costs a look at up to 25 squares", "Four rounds favour round 1"][D.P.pick],
+    D => ["The cheapest way: a square looks only at what stands already. But the land depends on the walk. ", "A square needs to know nobody else. But " + per100(100 - D.treeShare[1]) + " of 100 trees are lost, and you can see where the squares end. ", "Hardly anything is lost, and nothing shows. But before one square is finished, the wishes of up to 25 must be worked out: its own, its neighbours’ and those of their neighbours. ", "One more way: every square has a round from 1 to 4 that depends only on its place. Before a square of round 4 is finished, its neighbours of earlier rounds must be. Next to nothing is lost, but round 1 always has first choice and ends up fuller."][D.P.pick] + (D.P.pick < 3 ? "Choose what hurts you least." : ""),
+    D => cap(WAY[D.P.pick].name) + ": " + per100(D.share[D.P.pick]) + " of 100 things are left, " + (D.P.pick ? "the same on every walk" : "but the walk decides which") + "."],
+];
+const titleOf = D => STEPS[D.s][1](D), textOf = D => STEPS[D.s][2](D), captionOf = D => STEPS[D.s][3](D);
+
+// ---------------------------------------------------------------------------
+// Beside the picture: the legend, how it is counted, and the inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id), view = $("view");
+function el(name, text, cls) { const e = document.createElement(name); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+const COUNTS = [
+  () => "Our land has 5 × 5 squares, each 15 metres wide. In this step every square gets 2 tries for a boulder, 2 for a tree, 2 for a bush and 10 for a mushroom.",
+  () => "The two boulders of the square are already there. Neighbouring squares are left out here. A tree needs its whole crown to be free.",
+  () => "The hills are cut from west to east through the middle of the land, 60 metres wide. Two shells may overlap.",
+  () => "A piece is asked in twelve directions, 1.25 metres from its middle. A lump has up to about 20 pieces.",
+  () => "Boulders, trees and bushes need room for themselves. Mushrooms need a tree’s shade, nothing else. The hedgehog went row by row.",
+  () => "The nine squares are ours to finish in any order. The middle one owns the tree. The barn reaches over four squares.",
+  () => "Compared is what stands at the end. Letters and numbers name the squares. A mushroom differs if its tree does.",
+  () => "A square differs if anything that belongs to it stands in one land only. For things: of all that stand in at least one of the two lands. A mushroom gets five tries where a tree gets one.",
+  () => "The lots for the places are the same in every way. Off the border, a place is measured inside the square, so things move a little inwards.",
+  () => "Counted beforehand, row by row, on inner squares for the picture. Rounds: 1 for squares in odd columns and rows, 2 and 3 for mixed ones, 4 for even ones.",
+];
+function legendOf(D) {
+  const s = D.s, kinds = [[(x, y) => kindIcon(BOULDER, x, y, 9), "boulder"], [(x, y) => kindIcon(TREE, x, y, 10), "tree"], [(x, y) => kindIcon(BUSH, x, y, 10), "bush (heather)"], [(x, y) => kindIcon(MUSHROOM, x, y, 9), "mushroom"]];
+  const hog = (c, t) => [(x, y) => hedgehog(x - 3, y, 8, 0, c), t], rings = [[(x, y) => disc(x, y, 7, null, pal.mark, 2.2), "stands only in this land"], [(x, y) => disc(x, y, 7, null, pal.mark, 2.2, [3, 3.4]), "missing here"]];
+  return [
+    [...kinds, hog(pal.first, "the hedgehog, on its way")],
+    [kinds[1], kinds[0], [(x, y) => badge(3, x, y), "a try"], [(x, y) => { badge(3, x - 4, y, { edge: pal.bad, color: pal.bad }); cross(x + 9, y - 5, 4, pal.bad); }, "dropped out"]],
+    [[(x, y) => shell(x, y, 8, 0.2), "a fossil shell"], [(x, y) => disc(x, y, 7, null, pal.muted, 1.2, [2, 3]), "a try in the air, lost"], [(x, y) => line([[x - 14, y], [x + 14, y]], pal.accent, 1.8, [7, 5]), "a limit"]],
+    [[(x, y) => { bead(x, y, 6); disc(x, y, 8, null, pal.ink, 1.4); }, "a piece that lies open"], [(x, y) => bead(x, y, 6), "hidden in the rock"], [(x, y) => disc(x, y, 6.5, null, pal.bad, 1.6, [2.4, 2.6]), "skipped"]],
+    kinds,
+    [[(x, y) => box(x - 13, y - 7, 26, 14, null, pal.roof2, 1.5, 0, [5, 4]), "the barn as planned"], [(x, y) => box(x - 13, y - 7, 26, 14, pal.roof, pal.roof2, 1.5), "a part that is built"], kinds[1]],
+    [...kinds, ...rings, hog(pal.first, "first hedgehog"), hog(pal.second, "second hedgehog")],
+    [[(x, y) => { line([[x - 13, y], [x + 13, y]], pal.first, 2.6); disc(x, y, 4, pal.first); }, "squares that differ"], [(x, y) => { line([[x - 13, y], [x + 13, y]], pal.second, 2.6); disc(x, y, 4, pal.second); }, "things that differ"]],
+    [...kinds, ...rings, hog(pal.first, "first hedgehog"), hog(pal.second, "second hedgehog")],
+    [[(x, y) => box(x - 13, y - 7, 26, 14, pal.heat1, pal.frame), "often taken"], [(x, y) => box(x - 13, y - 7, 26, 14, pal.heat0, pal.frame), "seldom taken"]],
+  ][s];
+}
+function renderSide(D) {
+  const side = $("side"), { s, P } = D, p = t => side.append(el("p", t)), h3 = t => side.append(el("h3", t)); side.textContent = ""; h3("Legend");
+  const list = el("ul", null, "legend"); for (const [mark, text] of legendOf(D)) { const li = el("li"), c = el("canvas"); c.width = 76; c.height = 48; c.style.cssText = "width:38px;height:24px;flex:none"; onto(c.getContext("2d"), () => { g.scale(2, 2); mark(19, 12); }); li.append(c, el("span", text)); list.append(li); } side.append(list);
+  h3("What counts"); p(COUNTS[s]()); if (!P.inside) { p("Tick “Show the inside” for the lists behind this step."); return; } h3("The inside");
+  const table = (head, rows) => { const w = el("div", null, "long"), all = [head, ...rows].map(r => r.map(String)), wd = head.map((_, i) => Math.max(...all.map(r => r[i].length))); w.append(el("pre", all.map(r => r.map((c, i) => c.padEnd(wd[i]))).map(r => r.join("  ").trimEnd()).join("\n"))); w.tabIndex = 0; w.setAttribute("role", "region"); w.setAttribute("aria-label", "Table of numbers"); side.append(w); };
+  const m1 = v => v.toFixed(1), place = t => m1(t.x % SIDE) + ", " + m1(t.y % SIDE), fateWord = f => (!f.why ? "stands" : f.why === "ground" ? "wrong ground" : f.why === "shade" ? "no shade" : (P.way === 2 && s === ST.WAYS ? "loses to " : "no room: ") + kindOf(f.by) + " " + sq(f.by.q));
+  if (s === ST.LAND) { p("The queue, in the order of the walk: " + D.order.map((q, i) => (i < P.done ? "✓" : "") + sq(q)).join(" ")); if (P.done) { const q = D.order[P.done - 1]; p("The last square, " + sq(q) + ", try by try:"); table(["kind", "place", "result"], D.W.fate[q].map(f => [kindOf(f.t), place(f.t), fateWord(f)])); } }
+  if (s === ST.CHAIN) table(["try", "place", "height", "result"], D.c.list.map((f, i) => [i + 1, place(f.t), m1(f.t.h) + " m", f.why === "ground" ? (groundAt(f.t.h) === WET ? "in water" : "bare rock") : f.by ? "too close to a " + kindOf(f.by) : "tree"]));
+  if (s === ST.HEIGHTS) table(["third", "tries", "lost", "per 100"], ["upper", "middle", "lower"].map((t, i) => [t, D.third[2 - i], D.list.filter(q => q.lost && Math.min(2, Math.floor((q.y - P.lower) / (P.upper - P.lower) * 3)) === 2 - i).length, P.spread ? [22, 56, 22][i] : 33]));
+  if (s === ST.AIR) table(["lump", "pieces", "open", "skipped"], range(VEINS).map(k => { const l = D.v.beads.filter(b => b.vein === k); return [k + 1, l.length, l.filter(b => b.open).length, l.filter(b => b.gone).length]; }).filter(r => r[1]));
+  if (s === ST.ORDER) table(["average", ...KINDS.map(K => K.many)], [["this order", ...D.avg.map(m1)], ["before", ...DATA.order[0].map(m1)]]);
+  if (s === ST.BORDER) p("The tree touches the squares " + (D.into.map(q => "ABC"[q % 3] + (Math.floor(q / 3) + 1)).join(", ") || "none") + ". Its middle stands 1.7 metres from the border, so with a reach of up to 16.7 metres it ends within the nine squares.");
+  if (s === ST.WALKS || s === ST.WAYS) { p("The numbers on the map: when each square was finished."); if (D.d.list.length) table(["", "thing", "square", "land", "in the other"], D.d.list.map((q, i) => [i + 1, kindOf(q.t), sq(q.t.q), q.side + 1, q.other ? fateWord(q.other) : "other lots"])); if (s === ST.WAYS && P.way === 2) table(["thing", "square", "lot", "loses to", "with lot"], D.A.fate.flat().filter(f => f.why === "room" && f.by.q !== f.t.q).map(f => [kindOf(f.t), sq(f.t.q), f.t.lot.toFixed(3), kindOf(f.by) + " " + sq(f.by.q), f.by.lot.toFixed(3)])); }
+  if (s === ST.SHARE) table(["crowd", "squares", "things"], range(8).map(i => { const v = pairOf(P.walk1, P.walk2, i + 1); return [i + 1, m1(v.squares), m1(v.things)]; }));
+  if (s === ST.COST) { table(["way", ...KINDS.map(K => K.many)], D.ways.map((w, i) => [WAY[i].name, ...w.kept.map(m1)])); p("Ground taken within a metre of a border: " + D.ways.map(w => m1(w.rim)).join(", ") + " of 100 spots, in the same order. In the middle: " + D.ways.map(w => m1(w.mid)).join(", ") + "."); }
+}
+
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence caption and the step's key controls;
+// everything else moves behind "More". The existing elements are moved, not copied, so every id and listener stays the same
+// ---------------------------------------------------------------------------
+const LAY = { order: [], placed: -1 }, holder = id => $(id).closest("label, .ctl");
+function applyLayout() {
+  if (!state.embed) return;
+  const stage = document.querySelector(".stage"), explain = $("explain"), controls = document.querySelector(".controls");
+  [...$("steps").children].forEach((b, i) => { b.textContent = ""; b.append(el("span", String(i + 1), "num"), el("span", " " + STEPS[i][0], "nm")); b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0]; });      // number and name apart, so narrow layouts can show the number only
+  for (const [id, text, first] of [["prev", "Previous", "←"], ["next", "Next", "→"]]) { const a = el("span", first), n = el("span", id === "prev" ? " " + text : text + " ", "nm"); a.setAttribute("aria-hidden", "true"); $(id).textContent = ""; $(id).append(...(id === "prev" ? [a, n] : [n, a])); $(id).setAttribute("aria-label", text + " step"); $(id).title = "The ← → keys also change the step"; }
+  const oldNav = $("prev").parentElement, nav = el("div", null, "cnav"), key = el("div", null, "ckey"), caption = el("p", null, "ccap"), foot = el("div", null, "cfoot"), more = el("div", null, "cmore");
+  key.id = "ckey"; caption.id = "ccap"; more.id = "more"; caption.setAttribute("aria-live", "polite"); caption.setAttribute("aria-atomic", "true"); explain.removeAttribute("aria-live");
+  nav.append($("steps"), el("span", null, "grow"), $("prev"), $("next")); oldNav.remove();
+  const moreBtn = el("button", null, "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn"; moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more");
+  const credit = document.querySelector(".credit"), source = credit.querySelector("a:not(#openFull)"), open = $("openFull"); credit.textContent = ""; credit.append(el("span", "After the ", "aft"), source, " · ", open); foot.append(moreBtn, credit);
+  const left = el("div"), right = el("div"); left.append(explain, document.querySelector(".meta"), el("h4", "Settings"), controls); right.append($("side")); more.append(left, right); stage.after(nav, caption, key, foot, more);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key; LAY.nav = nav; moreBtn.addEventListener("click", () => { state.more = !state.more; update(); }); window.addEventListener("resize", fitNav);
+}
+function fitNav() {      // as many step names as fit on one row: all of them, only the current one, or none
+  const nav = LAY.nav, over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 5;
+  nav.classList.remove("tight", "tighter"); if (over()) nav.classList.add("tight"); if (over()) nav.classList.add("tighter");
+}
+function syncCaption(D) { if (!state.embed) return; const c = $("ccap"), t = state.step + 1 + ". " + titleOf(D), now = captionOf(D), all = t + stop_(t) + " " + now; if (c.dataset.now === all) return; c.dataset.now = all; c.textContent = ""; c.append(el("strong", t + stop_(t)), " " + now); }
+function syncLayout() {
+  if (!state.embed) return;
+  view.parentElement.style.background = PALETTES[themeName()].bg; $("more").hidden = !state.more; const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more)); b.title = state.more ? "" : "The full explanation, the legend, the name and every setting"; fitNav();
+  if (LAY.placed === state.step) return; LAY.placed = state.step;      // controls move only when the step changes, never while one is being dragged
+  const keys = KEYS[state.step].map(holder); for (const node of keys) LAY.key.append(node); for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+let written = "";      // the address as this page wrote it last. If it's another one, a hashchange is on its way and must not be written over
+function writeHash() {
+  const to = "#" + stateParams(false); if (to !== location.hash) history.replaceState(null, "", to); written = location.hash;
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true);
+}
+
+// ---------------------------------------------------------------------------
+// The controls
+// ---------------------------------------------------------------------------
+const SLIDERS = { done: v => v + " of 25", rule: v => v + " of 5", tries: v => String(v), upper: v => v + " m", lower: v => v + " m", skip: v => v + "%", reach: v => v + " m", crowd: v => String(v) }, GROUPS = ["spread", "way", "dense"], PICKS = ["walk1", "walk2", "pick"];
+function halt() { clearTimeout(timer); timer = 0; playing = false; }
+function goTo(i) { const to = clamp(i, state.lo, state.hi); if (to === state.step) return; halt(); state.step = to; update(); }
+function set(k, v) { halt(); const [a, b] = NUMBERS[k] || []; state[k] = NUMBERS[k] ? clamp(v, a, b) : v; if (k !== "mark") state.mark = 0; update(); }
+function swap(i) { const l = [...ORDERS[state.ord]]; [l[i], l[i + 1]] = [l[i + 1], l[i]]; state.ord = ORDERS.findIndex(o => o.join() === l.join()); }
+function finishNext(back) { const l = back ? [...TURNS].reverse() : TURNS, q = l.find(n => (state.fin >> n & 1) === (back ? 1 : 0)); if (q !== undefined) state.fin ^= 1 << q; }
+let playing = false, timer = 0;      // the hedgehog walks only after a click and stops by itself. If less motion is wished for, each click goes on by one square instead
+function play() { if (state.step !== ST.LAND) return; if (playing) { halt(); update(); return; } if (state.done >= SQUARES) state.done = 0; if (calm.matches) { state.done++; update(); return; } playing = true; onward(); }
+function onward() { if (!playing) return; state.done++; if (state.done >= SQUARES) { halt(); update(); return; } update("run"); timer = setTimeout(onward, 330); }
+function buildControls() {
+  STEPS.forEach(([short], i) => { const b = el("button", i + 1 + ". " + short); b.type = "button"; b.addEventListener("click", () => goTo(i)); $("steps").append(b); });
+  for (const id of PICKS) (id === "pick" ? WAY.map(w => w.name) : WALKS).forEach((t, i) => { const o = el("option", t); o.value = i; $(id).append(o); });
+  for (const k of [...GROUPS, "swap"]) document.querySelector("[data-" + k + "]").id = k;
+}
+
+// ---------------------------------------------------------------------------
+// More lands
+// ---------------------------------------------------------------------------
+const SOME_NAMES = ["Fern Bank", "Low Heath", "Bramble End", "Larch Side", "Stony Rise", "Moss Hollow", "Wren Down", "Sorrel Edge"]; let galleryFor = "", galleryTimer = 0;
+function drawGallery() {
+  const id = themeName(); if (id === galleryFor) return; galleryFor = id; $("gallery").textContent = "";
+  SOME_NAMES.forEach((name, i) => {
+    const b = el("button"), cv = el("canvas"), t = el("span", name); b.type = "button"; cv.width = 440; cv.height = 226; b.append(cv, t); $("gallery").append(b);
+    b.addEventListener("click", () => { halt(); Object.assign(state, { step: clamp(ST.WALKS, state.lo, state.hi), seed: name, walk1: 0, walk2: 1, crowd: 2, mark: 0, onerow: false }); update(); window.scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" }); });
+    setTimeout(() => { if (galleryFor !== id) return; onto(cv.getContext("2d"), () => { const s = hash(name), W = [0, 1].map(w => world(s, 2, walk(w, s))), d = compare(...W); g.setTransform(2, 0, 0, 2, 0, 0); box(0, 0, 220, 113, pal.bg); W.forEach((w, n) => { const V = mapAt(3 + n * 109, 4, 105); land(V, s); borders(V); inside(V, () => { things(V, w.all); for (const q of d.list) halo(V, q.t, q.side === n, false); }); frame(V); }); t.textContent = name + ": " + count(d.list.length, "thing differs", "things differ"); }); }, 50 * i);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Everything on the page follows from the state
+// ---------------------------------------------------------------------------
+let shown = null, renderCount = 0;
+const SEEN_AS = ["A land from above, 5 by 5 squares, on which boulders, trees, bushes and mushrooms appear square by square behind a hedgehog", "One square, larger, with numbered tries for trees, and the five rules of the chain with the tries that are left after each", "A cut through hills with fossil shells between two limits, and bars that count them by height", "A cut through hills with tunnels and lumps of amber, of which open pieces are ringed and skipped ones dashed", "The land from above, and the four kinds in the order in which they come, with their numbers", "Nine squares from above with a tree that reaches over a border and a barn that is built part by part", "The same land twice, after two walks, with rings around the things that differ", "A chart of how many squares and things differ by how crowded the land is, and a hundred lands with their numbers", "The same land twice, after two walks, under the chosen rule", "Four squares coloured by how often a spot is taken, and four ways with what each costs"];
+const isNarrow = () => view.parentElement.clientWidth < 520;      // on a narrow page the picture is drawn narrow, at full text size, instead of being scaled down
+function update(quiet) {
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow(); document.body.classList.toggle("narrow", state.narrow); const s = state.step;
+  for (const k of Object.keys(SHOWN)) holder(k).hidden = !SHOWN[k].includes(s);
+  for (const k of TICKS) $(k).checked = state[k]; for (const k of PICKS) $(k).value = state[k];
+  for (const k of GROUPS) document.querySelectorAll("[data-" + k + "]").forEach(b => b.setAttribute("aria-pressed", String(+b.getAttribute("data-" + k) === state[k])));
+  for (const [k, words] of Object.entries(SLIDERS)) { const e = $(k), [a, b, by] = NUMBERS[k], t = words(state[k]); e.min = a; e.max = b; e.step = by; e.value = state[k]; $(k + "Out").textContent = t; e.setAttribute("aria-valuetext", t); }
+  [...$("steps").children].forEach((b, i) => { b.setAttribute("aria-pressed", String(i === s)); b.hidden = i < state.lo || i > state.hi; });
+  $("prev").disabled = s <= state.lo; $("next").disabled = s >= state.hi; $("asBefore").disabled = state.ord === 0; $("oneMore").disabled = state.fin === 511; $("none").disabled = state.fin === 0; if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  $("play").textContent = playing ? "Stop" : state.done >= SQUARES ? "Again" : calm.matches ? "Go on" : "Play";
+  syncLayout(); if (!quiet) writeHash();      // while the hedgehog walks, the address waits
+  const { D, ms } = draw(view, state), title = titleOf(D); shown = D;
+  for (const [id, t] of [["stepTitle", "Step " + (s + 1) + " of " + N_STEPS + ": " + title], ["stepText", textOf(D)]]) if ($(id).textContent !== t) $(id).textContent = t;
+  if ((!state.embed || state.more) && quiet !== "run") renderSide(D); syncCaption(D);
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms"; $("seedLine").textContent = "“" + (state.seed.length > 18 ? state.seed.slice(0, 17) + "…" : state.seed) + "”";
+  if (quiet !== "run") view.setAttribute("aria-label", SEEN_AS[s] + ". Step " + (s + 1) + ": " + title + stop_(title) + " " + captionOf(D));
+  renderCount++; window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: renderCount, ms }; clearTimeout(galleryTimer); if (!state.embed && !playing) galleryTimer = setTimeout(drawGallery, 400);
+}
+
+// ---- By hand: tap, or the keys ----
+const under = e => { const r = view.getBoundingClientRect(), [w, h] = state.narrow ? PHONE : WIDE, x = (e.clientX - r.left) * w / r.width, y = (e.clientY - r.top) * h / r.height; for (let i = hits.length - 1; i >= 0; i--) { const q = hits[i]; if (x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h) return q; } return null; };
+function byKey(e) {      // true if the key was for the picture. A and D turn the first thing of the step, W and S the second
+  const key = e.key.toLowerCase(), s = state.step, dx = key === "d" ? 1 : key === "a" ? -1 : 0, dy = key === "w" ? 1 : key === "s" ? -1 : 0; if (!dx && !dy) return false;
+  const turn = (k, d) => set(k, state[k] + d * NUMBERS[k][2]), round = (k, d) => { const n = NUMBERS[k][1] + 1; set(k, (state[k] + d + n) % n); };
+  if (dx) { if (s === ST.BORDER) { halt(); finishNext(dx < 0); update(); } else if (s === ST.WALKS) { const n = shown.d.list.length; if (n) set("mark", (shown.m + dx + n) % n); } else if (s === ST.ORDER) round("ord", dx); else turn(["done", "rule", "spread", "skip", "", "", "", "crowd", "way", "pick"][s], dx); }
+  else if (s === ST.AIR) { state.seen = dy > 0; update(); } else { const k = ["done", "tries", "upper", "", "", "reach", "walk2", "walk2", "walk2", "dense"][s]; if (k === "walk2") round(k, -dy); else if (k) turn(k, dy); }
+  return true;
+}
+function bind() {
+  const on = (id, what) => $(id).addEventListener("click", what); on("prev", () => goTo(state.step - 1)); on("next", () => goTo(state.step + 1)); on("play", play);
+  on("square", () => set("square", (shown.q + 1) % SQUARES)); on("asBefore", () => set("ord", 0)); on("oneMore", () => { finishNext(); update(); }); on("none", () => set("fin", 0));
+  document.querySelectorAll("[data-swap]").forEach(b => b.addEventListener("click", () => { swap(+b.dataset.swap); update(); }));
+  on("reroll", () => { const a = ["Thorn", "Bramble", "Fern", "Larch", "Moss", "Stony", "Wren", "Sorrel", "Low", "Upper", "Old", "Quiet", "Birch", "Heather", "Badger", "North", "Hazel", "Windy", "Fox", "Juniper"], b = ["Heath", "Bank", "Hollow", "Down", "Rise", "Edge", "End", "Side", "Common", "Knoll"], r = crypto.getRandomValues(new Uint32Array(3)); state.square = -1; set("seed", a[r[0] % a.length] + " " + b[r[1] % b.length] + " " + (1 + r[2] % 99)); });      // a new name. Only this choice doesn't follow from the seed
+  $("seed").addEventListener("change", e => { state.square = -1; set("seed", e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; });
+  for (const k of Object.keys(SLIDERS)) $(k).addEventListener("input", e => set(k, parseInt(e.target.value, 10) || 0));
+  for (const k of PICKS) $(k).addEventListener("change", e => set(k, parseInt(e.target.value, 10) || 0));
+  for (const k of TICKS) $(k).addEventListener("change", e => set(k, e.target.checked));
+  for (const k of GROUPS) document.querySelectorAll("[data-" + k + "]").forEach(b => b.addEventListener("click", () => set(k, +b.getAttribute("data-" + k))));
+  view.addEventListener("pointermove", e => { if (e.pointerType === "mouse") view.style.cursor = under(e) ? "pointer" : ""; }); view.addEventListener("click", e => { const h = under(e); if (h) { halt(); h.go(); update(); } });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { halt(); state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); }));
+  on("copy", async () => { try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; } catch { $("copy").textContent = "Copy the address bar"; } setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500); });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest && e.target.closest("input, textarea, select") || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === "ArrowRight") goTo(state.step + 1); if (e.key === "ArrowLeft") goTo(state.step - 1);
+    if (e.key === " " && state.step === ST.LAND && !(e.target.closest && e.target.closest("button, a"))) { e.preventDefault(); if (!e.repeat) play(); return; }
+    if (byKey(e)) e.preventDefault();
+  });
+  window.addEventListener("hashchange", () => { halt(); const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); });
+  window.addEventListener("resize", () => { if (location.hash === written && isNarrow() !== state.narrow) { halt(); update(); } });
+  darkQuery.addEventListener("change", () => { halt(); update(); }); calm.addEventListener("change", () => { halt(); update(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && playing) { halt(); update(); } });
+  if (window.parent !== window && "ResizeObserver" in window) { let last = 0; new ResizeObserver(() => { if (!state.embed) return; const height = Math.ceil(document.body.getBoundingClientRect().height); if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); } }).observe(document.body); }      // embedded: tell the page around it how tall this one is
+}
+buildControls();
+readHash();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

@@ -43,6 +43,14 @@ The 11 decoration steps, in the order they run:
 | 10 | `vegetal_decoration` | Trees, bamboo, cacti, kelp and other plants | [Minecraft Wiki, World generation: Decoration steps](https://minecraft.wiki/w/World_generation#Decoration_steps) |
 | 11 | `top_layer_modification` | Freezing the top layer (snow and ice) | [Minecraft Wiki, World generation: Decoration steps](https://minecraft.wiki/w/World_generation#Decoration_steps) |
 
+The demo follows small things from the first try to the finished land, on hills of its own. Then two hedgehogs walk through the same land on different ways, and the two results aren't quite the same. The wiki says that this can happen in the game too, "depending on the players' travel routes" ([Minecraft Wiki, Feature](https://minecraft.wiki/w/Feature)). How often it does there isn't known; the demo's shares are its own, and so are the ways out that it compares.
+
+<div class="demo" data-demo="same-seed-another-walk" data-step="7" data-steps="1-10" markdown>
+
+[Interactive demo: same seed, another walk, steps 1 to 10](../../demos/same-seed-another-walk.html#step=7&steps=1-10)
+
+</div>
+
 ### Structures
 
 Structures are large decorations, such as villages, strongholds and ocean monuments. The [Structure](https://minecraft.wiki/w/Structure) page of the Minecraft Wiki lists them all.
