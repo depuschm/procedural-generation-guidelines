@@ -106,6 +106,14 @@ The steps of the generator that Firaxis added in update 1.2.5 (30 September 2025
 | 9 | Resources (1.2.0, April 2025, and 1.5.0, September 2026, on all map types): resources are randomized for each new game and change more between ages, and some appear in only one hemisphere ("Hemisphere Identity"), while those needed for a Legacy Path are guaranteed. 1.5.0 brings "a new approach to Resource placement", which the notes don't describe | [Items: weighted drop table](../../specific/items/README.md#techniques) | Developer (patch notes) | [Firaxis, Update 1.2.0 notes](https://2k.com/games/civilization/civ-vii/game-update-notes/2025-apr-22-patch-1-2-0/), [Firaxis, Update 1.5.0 notes](https://store.steampowered.com/news/app/1295660/view/683012924902474392) |
 | 10 | Firaxis tuned the settings so that about 95% of maps are "normal", natural-looking with standard play, and left "a small chance for super weird layouts" on purpose | [Taxonomy: judging the output](../../general/taxonomy.md#judging-the-output) | Developer | [Firaxis, Improved Map Generation](https://2k.com/games/civilization/civ-vii/game-guide/gameplay/map-generation/) |
 
+The demo grows two lands in this way, moss and lichen on a broken window pane, with rules and points of its own, because Firaxis gives none. It asks what Firaxis asked: what noise can't promise, how to keep two lands apart, and how loose the rules may be if about 95% of the maps should still be "normal" ([Firaxis, Improved Map Generation](https://2k.com/games/civilization/civ-vii/game-guide/gameplay/map-generation/)).
+
+<div class="demo" data-demo="a-continent-on-cracked-glass" data-step="5" data-steps="1-10" markdown>
+
+[Interactive demo: a continent on cracked glass, steps 1 to 10](../../demos/a-continent-on-cracked-glass.html#step=5&steps=1-10)
+
+</div>
+
 ### Where sources differ
 
 | One source says | Another says | Evidence | Source |

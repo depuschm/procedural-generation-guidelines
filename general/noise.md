@@ -88,6 +88,14 @@ A sum of a few sine waves is cheap, but its pattern comes back ([`NOISE-18`](#NO
 
 </div>
 
+Noise can't promise large shapes ([`NOISE-14`](#NOISE-14)). Firaxis writes that it was "hard to steer towards specific gameplay needs", and since 2025 Civilization VII can grow its continents piece by piece instead ([Firaxis, Improved Map Generation](https://2k.com/games/civilization/civ-vii/game-guide/gameplay/map-generation/)). The next demo asks both ways for two lands of one size with deep water between them. In its small model at most 6 of 100 noise maps fit by luck, and land that grows by rules fits every time. The wish was chosen for rules, and the demo says so.
+
+<div class="demo" data-demo="a-continent-on-cracked-glass" data-step="7" data-steps="4-8" markdown>
+
+[Interactive demo: a continent on cracked glass, steps 4 to 8](../demos/a-continent-on-cracked-glass.html#step=7&steps=4-8)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |
