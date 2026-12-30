@@ -47,6 +47,16 @@ Mapgen2 works backwards from what the game needed. Players had to be able to wal
 
 In short, the game kept the parts that encode gameplay, the island, the elevation that rises to the centre, the rivers and the moisture, and replaced the rest with its own biomes, vegetation and monsters. Amit says the game "doesn't use most of the features of this map generator" ([Polygonal Map Generation for Games](https://theory.stanford.edu/~amitp/game-programming/polygon-map-generation/)).
 
+The first demo is about steps 5, 6 and 10: one height that shapes the land and also says how dangerous it is, rivers that lead newcomers up to the peak, and roads that keep their height. The island, the animals and all counts are the demo's own. In its model the river is a trap mostly for those who land at its mouth, and the demo says how little is left of that on random beaches.
+
+<div class="demo" data-demo="the-river-leads-to-the-bear" data-step="6" data-steps="1-10" markdown>
+
+[Interactive demo: the river leads to the bear, steps 1 to 10](../../demos/the-river-leads-to-the-bear.html#step=6&steps=1-10)
+
+</div>
+
+The second demo shows the beginning of the same article, steps 2, 3 and 4: points, the graph of polygons and a small island.
+
 <div class="demo" data-demo="sampling-and-voronoi" data-step="8" data-steps="6-8" markdown>
 
 [Interactive demo: relaxed points, the dual graph and a small island in the style of mapgen2, steps 6 to 8](../../demos/sampling-and-voronoi.html#step=8&steps=6-8)
