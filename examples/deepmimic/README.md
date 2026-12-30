@@ -100,6 +100,14 @@ All 80 failures are the paper's hop: up and down again, upright. *Off the clip* 
 - **The paper found more.** There, a random start and an end after a fall were enough for a backflip ([Peng et al., paper, 2018](https://arxiv.org/abs/1804.02717)). We changed one thing after another and didn't find the cause (next table). Our body is far simpler, and practised less. But perhaps there's no contradiction: if the authors also ended tries on a wrong pose, as Peng wrote in 2025, paper and toy agree ([Peng, MimicKit, 2025](https://arxiv.org/abs/2510.13794)).
 - **For easy clips the rules don't matter.** A sway and a plain hop were learned in all 120 runs, after about 120,000 decisions ([our toy](#how-our-numbers-were-made)).
 
+The demo asks the same question with a still smaller body: a jerboa with four numbers in place of a network, which practises in the browser. It comes out the same. Without the strict end none of 800 learns the flip, with it all 400 do. The demo also shows the valley between the hop and the flip, and one more way out that we didn't try here: starts that begin near the end of the clip and move back.
+
+<div class="demo" data-demo="the-hop-that-was-good-enough" data-step="5" data-steps="1-10" markdown>
+
+[Interactive demo: the hop that was good enough, steps 1 to 10](../../demos/the-hop-that-was-good-enough.html#step=5&steps=1-10)
+
+</div>
+
 **Which other cures work?** We changed one thing at a time, and kept the random start and the end after a fall:
 
 | Change | Learned the flip | Source |

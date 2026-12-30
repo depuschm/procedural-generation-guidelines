@@ -168,6 +168,14 @@ The next demo is about one part of [`ML-36`](#ML-36): the same lighthouse lamps 
 
 </div>
 
+The last demo of this part is about [`ML-42`](#ML-42). A jerboa learns a backflip from a film and gets points for likeness. A hop without any turn already brings 76 of 100, so practice stops there, unless a whistle ends each try that has strayed too far.
+
+<div class="demo" data-demo="the-hop-that-was-good-enough" data-step="7" data-steps="2-8" markdown>
+
+[Interactive demo: the hop that was good enough, steps 2 to 8](../demos/the-hop-that-was-good-enough.html#step=7&steps=2-8)
+
+</div>
+
 ### Checking and controlling the output
 
 - `9` `ML-4` **Check every learned output as you would any generator's, because a model learns to imitate playable content, not to guarantee it.** Training choices only bias a model toward playable levels: in the studies here, between about 31 and 97 percent of a model's levels could be completed, and most of a GAN's levels couldn't; run an agent or a solver over the output as [`TAX-1`](taxonomy.md#TAX-1) asks. Say which test a result has passed, because each gives another number. Of the cards from 66 networks that had learned the texts of Magic, a program could read 97 to 99.8%, and 70 to 93% passed its sixteen checks. Of about 830 other cards, already picked for show, a person found about 40% playable as written. Put your own content through the same test. Of the pieces by networks that had learned from Super Mario Bros. about 86% could be finished, but of the real levels, cut to the same size, only 93%, because a cut can take away a ledge. A check finds only what stands on its list, so look at some of the pieces that passed as well. ([Summerville et al.](https://arxiv.org/abs/1702.00539), [Summerville and Mateas](https://arxiv.org/abs/1603.00930), [Sudhakaran et al., MarioGPT](https://arxiv.org/abs/2302.05981), [Zhang et al.](https://arxiv.org/abs/2010.06627), [Zorn, notebook, 2015](https://github.com/billzorn/mtgencode/blob/ee5f26590dc77cd252fa0ceb00d88b4665e2a9bf/mtg_sweep1.ipynb), [Wallace, 2017](https://www.gamedeveloper.com/design/urza-s-dream-engine-the-roborosewater-robodraft-creating-a-machine-learning-algorithm-to-illustrate-magic-cards), [Schrum et al., 2025](https://arxiv.org/abs/2507.00184))
