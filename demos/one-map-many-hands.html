@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One map, many hands: a world made by a list of passes</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #1f5fa8; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #7fb2f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #7fb2f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  a { color: var(--accent); }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  /* The theme switch stays at the top right: a long title wraps beside it, and on a phone the switch sits above the title. */
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) { header.top { flex-wrap: wrap; } header.top > .seg { order: -1; margin-left: auto; } header.top > div:first-child { flex-basis: 100%; } }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1000 1 520px; max-width: 700px; min-width: 0; position: relative; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); -webkit-tap-highlight-color: transparent; touch-action: pan-y pinch-zoom; }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 14px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 8px 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; line-height: 1.3; }
+  .side pre { margin: 0; font: 11.5px/1.35 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .side .long { max-height: 190px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; margin-bottom: 8px; }
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 470px; overflow: auto; } }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn { font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; }
+  .steps button[aria-pressed="true"], .ctl .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .ctl .btn[aria-pressed="true"] { font-weight: 600; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn.go { border-color: var(--accent); font-weight: 600; box-shadow: 0 0 0 1px var(--accent); }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  button:focus-visible, input:focus-visible, select:focus-visible, .side:focus-visible, .long:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  canvas#view:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .seg button:focus-visible { position: relative; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label, .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .controls output, .ckey output { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .controls input[type="range"] { width: 100%; margin: 2px 0; }
+  input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; width: 100%; }
+  select { font: inherit; font-size: .88rem; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .row, .ctl .line { display: flex; gap: 6px; align-items: center; min-width: 0; }
+  .controls .ctl .line { flex-wrap: wrap; }
+  .ctl .btn { white-space: nowrap; }
+  .controls .check, .ckey .check { flex-direction: row; align-items: center; gap: 8px; color: var(--fg); }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .note p { margin: 0 0 8px; } .note p:last-child { margin-bottom: 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { font: inherit; padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .8rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+  .ls { display: none; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption, the step's key controls, then "More" and the credit ---- */
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed.narrow canvas#view { width: 100%; max-height: none; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 8px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 9px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 20px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 42px; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label, .ckey .ctl { display: flex; flex-direction: row; align-items: center; gap: 8px; font-size: .84rem; color: var(--muted); min-width: 0; min-height: 34px; }
+  .ckey label:has(input[type="range"]), .ckey .ctl:has(input[type="range"]) { flex: 1 1 220px; max-width: 340px; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 60px; width: auto; margin: 0; }
+  .ckey output { flex: none; min-width: 3.4em; text-align: right; }
+  .ckey #cardOut { min-width: 4em; text-align: left; } .ckey #wideOut { min-width: 5.4em; } .ckey #tOut { min-width: 2em; } .ckey #densOut, .ckey #fromOut { min-width: 1.4em; }
+  .ckey .btn, .ckey select { min-height: 30px; padding: 3px 9px; font-size: .82rem; }
+  #play { min-width: 4.6em; touch-action: manipulation; } #setRule { min-width: 5.4em; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .credit { margin: 0; white-space: nowrap; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {      /* all steps and both arrows on one row, and the same room in every step for the caption and the controls */
+    .embed .steps button .nm, .embed .cnav .btn .nm { display: none; }
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; min-height: 36px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; min-height: 36px; padding: 3px 4px; }
+    .embed.narrow .ccap { min-height: 4.4em; }
+    .embed.narrow .ckey { min-height: 80px; align-content: flex-start; column-gap: 12px; }
+    .ckey .ctl .line { gap: 4px; } .ckey .ctl { gap: 6px; } .ckey .btn, .ckey select { padding: 3px 7px; }
+  }
+  @media (max-width: 380px) {
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .cnav { padding-left: 4px; padding-right: 4px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 1px; }
+    .embed .cnav .btn { min-width: 28px; padding: 3px 2px; }
+    .embed .credit .aft { display: none; }
+    .ckey .btn, .ckey select { padding: 3px 5px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>One map, many hands</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>Nine animals make a hill by the sea. They share one map and work on it one after the other, and each can use only what the others have left. In the wrong order sand hangs in the air, moss drowns and jam jars break. The idea is from the game Terraria, which makes its whole world with a long, fixed list of such jobs: <a href="../examples/terraria/">our page on Terraria</a> tells what’s known. The rules behind it are <a href="../specific/terrain/#TERR-9">TERR-9</a>, on finishing the land before you put things on it, <a href="../specific/dungeons/#DUNG-12">DUNG-12</a>, on giving up after a number of tries, <a href="../specific/dungeons/#DUNG-15">DUNG-15</a>, on writing down what’s taken, and <a href="../general/randomness/#SEED-3">SEED-3</a>, on random numbers of one’s own.</p>
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="440" role="img" tabindex="0" aria-label="A cut through a hill by the sea"></canvas>
+      <div class="meta">
+        <span id="budgetLine"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" role="region" tabindex="0" aria-label="Legend and internal state"></div>
+  </div>
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this state</button>
+  </div>
+  <div class="controls">
+    <label><span class="lx">Name of the hill. It decides everything that comes by chance (any text)</span><span class="ls">Name</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Name of the hill, the seed of everything random"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label><span class="lx">How many hands have been here (or tap a card, or keys A, D)</span><span class="ls">Hands</span> <input type="range" id="hand" aria-label="How many hands have been here"><output id="handOut"></output></label>
+    <div class="ctl"><span class="lx">The snail comes (or keys W, S; A, D pick a floor)</span><span class="ls">The snail comes</span><div class="line"><button class="btn" data-first="0" type="button">before the moles</button><button class="btn" data-first="1" type="button">after them</button></div></div>
+    <div class="ctl"><span class="lx">Time (or Space)</span><div class="line"><button class="btn go" id="play" type="button">Play</button><input type="range" id="t" aria-label="Time in the film"><output id="tOut"></output></div></div>
+    <div class="ctl"><span class="lx">The marked card (drag it, or keys A, D to choose and W, S to move)</span><div class="line"><output id="cardOut"></output><button class="btn" id="earlier" type="button">← Earlier</button><button class="btn" id="later" type="button">Later →</button></div></div>
+    <label><span class="lx">Orders to try</span><span class="ls">Try</span><select id="sample" aria-label="Orders to try"></select></label>
+    <div class="ctl"><span class="lx">The magpie comes (or keys W, S)</span><span class="ls">Magpie</span><div class="line"><button class="btn" data-late="0" type="button">first</button><button class="btn" data-late="1" type="button">last</button></div></div>
+    <label><span class="lx">Size of the jars in cells (or keys A, D)</span><span class="ls">Jars</span> <input type="range" id="size" aria-label="Size of the jars in cells"><output id="sizeOut"></output></label>
+    <label><span class="lx">Size of the jar in cells (or keys A, D)</span><span class="ls">Jar</span> <input type="range" id="big" aria-label="Size of the jar in cells"><output id="bigOut"></output></label>
+    <div class="ctl"><span class="lx">Give up after how many throws? (or keys W, S)</span><span class="ls">Stop after</span><div class="line"><button class="btn" data-limit="0" type="button">30</button><button class="btn" data-limit="1" type="button">300</button><button class="btn" data-limit="2" type="button">3,000</button><button class="btn" data-limit="3" type="button">never</button></div></div>
+    <label><span class="lx">Another jar, with other throws</span><span class="ls">Jar</span> <input type="range" id="jar" aria-label="Which jar, each with other throws"><output id="jarOut"></output></label>
+    <label><span class="lx">Number of dens (or keys A, D)</span><span class="ls">Dens</span> <input type="range" id="dens" aria-label="Number of dens"><output id="densOut"></output></label>
+    <div class="ctl"><span class="lx">Who asks the list of taken areas? (or keys W, S)</span><span class="ls">Who asks?</span><div class="line"><button class="btn" data-ask="0" type="button">nobody</button><button class="btn" data-ask="1" type="button">everybody</button><button class="btn" data-ask="2" type="button">all but one</button></div></div>
+    <div class="ctl"><span class="lx">A rule of yours (or tap the table)</span><div class="line"><select id="ra" aria-label="This hand"></select> <span>before</span> <select id="rb" aria-label="comes before this hand"></select><button class="btn" id="setRule" type="button">Set</button></div></div>
+    <div class="ctl"><span class="lx">All rules</span><div class="line"><button class="btn" id="answer" type="button">Show the five</button><button class="btn" id="clear" type="button">Clear</button></div></div>
+    <label><span class="lx">Who is left out? (or tap a card, or keys A, D)</span><span class="ls">Left out</span><select id="skip" aria-label="Who is left out"></select></label>
+    <div class="ctl"><span class="lx">Random numbers (or keys W, S)</span><span class="ls">Numbers</span><div class="line"><button class="btn" data-own="0" type="button">one row for all</button><button class="btn" data-own="1" type="button">a row for each</button></div></div>
+    <label><span class="lx">Where the frame begins, in columns (or tap the hill, or keys A, D)</span><span class="ls">Place</span> <input type="range" id="from" aria-label="Where the frame begins"><output id="fromOut"></output></label>
+    <label><span class="lx">How wide the frame is (or keys W, S)</span><span class="ls">Width</span> <input type="range" id="wide" aria-label="How wide the frame is"><output id="wideOut"></output></label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (the numbers of this step)</span><span class="ls">Show the inside</span></label>
+  </div>
+  <div class="note" data-full-only>
+    <p><strong>The game.</strong> Terraria builds its finite world completely when it’s created, which takes from a few seconds to several minutes (<a href="../examples/terraria/">our page</a>). Its makers haven’t published how. A community guide lists 107 passes by name. “Gravitating Sand”, “Settle Liquids”, “Buried Chests” and “Moss” come in this order there, and our sound orders need the same: sand, then water, then jars and moss.</p>
+    <p><strong>Our crew.</strong> The hill has 100 by 54 cells. The magpie lays 44 heaps of pebbles through soil, stone and jars. The moles dig seven tunnels, and lumps that would hang free are cleared away. The hare lets sand fall straight down, through water too. The frog fills the sea, lets it rain and gives each dry cave of 40 cells or more some water; each bit falls, then goes to the lowest free place it can reach without going up, and the top row of each pool is filled. The mouse puts out up to five jars, with at most 20,000 throws for each.</p>
+    <p><strong>What counts as a fault</strong> is read from the finished map: sand or water that could still go down, a dry cave, a bare floor, moss with no air above it, and a jar that’s broken, stands in water, has lost its floor or is missing though there’s a place for it.</p>
+    <p><strong>Nine orders.</strong> They are sound on all 1,000 hills that we tried. On 700 hills no other order is. On the other 300 some are lucky, 39 on one of them. So one good hill proves little. The five rules: moles before hare, hare before frog, frog before snail, frog before mouse, magpie before mouse. In each pair the second needs the first to be done, or would be spoilt by it.</p>
+    <p><strong>Random numbers.</strong> Without the magpie 23% of the map changes on average if all share one row, and 4% if each has its own. For the others both ways are nearly equal here, because only the magpie comes before the moles, who change most. Even with rows of their own, lists need a fixed order: the frog goes through the caves from left to right (<a href="../general/randomness/#SEED-30">SEED-30</a>). And passes can work piece by piece if each reaches only a little way (<a href="../general/density-functions/#DENS-3">DENS-3</a>). Ours let water run as far as it can.</p>
+  </div>
+  <h2 data-full-only>Eight more hills</h2>
+  <p class="lede" data-full-only>The same nine hands in the same order, with other names. They were taken as they came. Click one to see it in step 1.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+  <p class="credit" data-embed-only><span class="aft">After the </span><a href="https://github.com/tModLoader/tModLoader/wiki/World-Generation" target="_blank" rel="noopener">tModLoader wiki</a> · <a id="openFull" data-open-full target="_blank" rel="noopener" href="one-map-many-hands.html">Open full demo</a></p>
+  <footer data-full-only>
+    <p>Prototype demo for <em>procedural-generation-guidelines</em>. The idea is from a community guide for tModLoader, a tool for changing Terraria. Its page <a href="https://github.com/tModLoader/tModLoader/wiki/World-Generation">World Generation</a> says that passes run in order, that rough work on the land comes early and things of several cells late, that one throws spots until one fits but with a limit, and that large things note their area. <a href="https://github.com/tModLoader/tModLoader/wiki/Vanilla-World-Generation-Steps">Vanilla World Generation Steps</a> lists the names. The facts about the game are on <a href="../examples/terraria/">our page</a>. Neither guide nor page is by the game’s makers.</p>
+    <p><strong>Our own:</strong> the hill, the crew, all passes, sizes, faults, counts and pictures. Nothing here is the game’s code, art or numbers, and the demo has no connection with its makers.</p>
+    <p><strong>Counted twice:</strong> all counts over 1,000 hills come from this page’s own functions and from a second, separately written C++ program. Both give the same totals.</p>
+    <p>The name and all settings are in the address, so a copied link gives the same picture. The first hill was chosen because its first order shows five kinds of fault and three orders are lucky there. The film runs only after a click. Other way of making such land: <a href="terrain-pipeline.html">A world from one function</a>. See also <a href="look-before-you-place.html">Things that look before they stand</a> and <a href="falling-sand.html">A world where every pixel falls</a>.</p>
+  </footer>
+</main>
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// Chance: every number that is drawn by lot follows from a name
+// ---------------------------------------------------------------------------
+const stir = h => { h ^= h >>> 16; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); return (h ^ h >>> 16) >>> 0; };
+function hash(text) { let h = 2166136261; for (const c of new TextEncoder().encode(text)) { h ^= c; h = Math.imul(h, 16777619); } return stir(h); }
+function row(name) {      // a row of numbers from 0 up to 1. The n-th number follows from the name and from n alone
+  const a = hash(name), b = hash(name + "'"); let n = 0; const draw = () => { n++; return stir((stir((a + Math.imul(n, 2654435769)) | 0) ^ b) >>> 0) / 4294967296; };
+  draw.used = () => n; draw.skip = k => { n += k; }; return draw;
+}
+// ---------------------------------------------------------------------------
+// The map: 100 by 54 cells, and one kind in each. Everybody works on this one map
+// ---------------------------------------------------------------------------
+const W = 100, H = 54, SEA = 27, AIR = 0, SOIL = 1, STONE = 2, SAND = 3, PEBBLE = 4, WATER = 5, JAR = 6, EDGE = 7;
+const CAVE = 40, JARS = 5, SIZE = 3, LIMIT = 20000, WET = 0.14;      // a cave has 40 cells or more; five jars of 3 by 3 cells, and at most 20,000 tries for each
+const at = (x, y) => y * W + x, ground = k => k >= SOIL && k <= PEBBLE, open = k => k === AIR || k === WATER;
+const copy = m => ({ g: m.g.slice(), moss: m.moss.slice(), jars: m.jars.slice(), top: m.top, dip: m.dip, away: m.away });
+function disc(m, cx, cy, rx, ry, what) {      // an oval; what(x, y, i) is done for each of its cells
+  for (let y = Math.max(0, Math.ceil(cy - ry)); y <= Math.min(H - 1, Math.floor(cy + ry)); y++) for (let x = Math.max(0, Math.ceil(cx - rx)); x <= Math.min(W - 1, Math.floor(cx + rx)); x++) { const a = (x - cx) / rx, b = (y - cy) / ry; if (a * a + b * b <= 1) what(x, y, at(x, y)); }
+}
+const smooth = t => t * t * (3 - 2 * t), hill = (l, x, p) => { const k = Math.floor(x / p), t = smooth(x / p - k); return l[k] + (l[k + 1] - l[k]) * t; };
+function land(seed) {      // three hands that always come first: soil, stone, sand. Gives the map after each of them
+  const r = row(seed + "|land"), l1 = [], l2 = [], l3 = [], l4 = []; for (let i = 0; i < 5; i++) l1.push(r()); for (let i = 0; i < 10; i++) l2.push(r()); for (let i = 0; i < 20; i++) l3.push(r()); for (let i = 0; i < 12; i++) l4.push(r());
+  const dip = 16 + 34 * r(), top = new Int16Array(W), m = { g: new Uint8Array(W * H), moss: new Uint8Array(W * H), jars: [], top }, out = [];
+  for (let x = 0; x < W; x++) {
+    let h = 17.5 + 9 * (hill(l1, x, 34) - 0.5) + 5 * (hill(l2, x, 13) - 0.5) + 2 * (hill(l3, x, 6) - 0.5); const d = (x - dip) / 9; if (d * d < 1) h += 6 * (1 - d * d) * (1 - d * d);
+    h = Math.min(23, Math.max(11, h)); if (x > 66) h += (42 - h) * smooth(Math.min(1, (x - 66) / 32)); top[x] = Math.round(h); for (let y = top[x]; y < H; y++) m.g[at(x, y)] = SOIL;
+  }
+  let low = 12; const sunk = x => top[x] - Math.max(Math.min(...top.slice(x - 10, x)), Math.min(...top.slice(x + 1, x + 11))); for (let x = 13; x < 60; x++) if (sunk(x) > sunk(low)) low = x; m.dip = low;
+  out.push(copy(m)); for (let x = 0; x < W; x++) for (let y = top[x] + 6 + Math.round(7 * hill(l4, x, 10)); y < H; y++) m.g[at(x, y)] = STONE;
+  for (let i = 0; i < 16; i++) { const x = W * r(), y = 12 + (H - 12) * r(), a = 2 + 3 * r(), b = 1.5 + 1.5 * r(), k = i % 2 ? STONE : SOIL; disc(m, x, y, a, b, (u, v, j) => { if (m.g[j]) m.g[j] = k; }); }
+  out.push(copy(m)); for (let x = 60; x < W; x++) if (top[x] >= SEA - 3) for (let y = top[x]; y < Math.min(H, top[x] + 4); y++) m.g[at(x, y)] = SAND;
+  for (let i = 0; i < 16; i++) { const x = 3 + 72 * r(), y = r(), a = 2.5 + 3.5 * r(), b = 1.5 + 2 * r(), t = top[Math.floor(x)] + 5; disc(m, x, t + (H - 5 - t) * y, a, b, (u, v, j) => { if (m.g[j] && v > top[u] + 1) m.g[j] = SAND; }); }
+  out.push(m); return out;
+}
+// ---------------------------------------------------------------------------
+// The six hands whose order can change. Each gets the map as the others left it, and a row of random numbers
+// ---------------------------------------------------------------------------
+const MOLES = 7;
+function dig(m, r) {      // the moles: seven tunnels, each with a chamber at its end. The first begins at the surface. Lumps that would hang free are cleared away
+  const { g, top } = m, gone = (x, y, i) => { if ((ground(g[i]) || g[i] === JAR) && y < H - 2) { g[i] = AIR; m.moss[i] = 0; } };
+  for (let i = 0; i < MOLES; i++) {
+    let x = 6 + 62 * r(), way = r() < 0.5 ? -1 : 1, tilt = 0; const deep = (i + r()) / MOLES, len = 14 + Math.floor(18 * r()), wide = 1.6 + 0.8 * r(), start = top[Math.round(x)], here = !m.away || !m.away(x); let y = i ? start + 7 + (H - 7 - start - 7) * deep : start, down = i ? 0 : 9;
+    for (let k = 0; k < len; k++) {
+      if (here) disc(m, x, Math.round(y), wide, wide, gone); tilt = tilt * 0.9 + (r() - 0.5) * 0.45; if (down > 0) { down--; y += 0.9; x += way * 0.5; } else { x += way; y += tilt; }
+      if (x < 5) { x = 5; way = 1; } if (x > 69) { x = 69; way = -1; } const t = top[Math.round(x)]; if (!down) y = Math.min(H - 6, Math.max(t + 6, y));
+    }
+    const a = 5 + 3 * r(), b = 2.8 + 0.8 * r(), f = Math.floor(y) + 2; if (here) disc(m, x, y, a, b, (u, v, j) => { if (v <= f && v > top[u] + 2) gone(u, v, j); });
+  }
+  const held = new Uint8Array(W * H), l = []; for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) if (g[at(x, y)] === EDGE || (x === 0 || x === W - 1 || y === H - 1) && ground(g[at(x, y)])) { held[at(x, y)] = 1; l.push(at(x, y)); }
+  while (l.length) { const i = l.pop(), x = i % W; for (const j of [x ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W]) if (j >= 0 && j < W * H && !held[j] && ground(g[j])) { held[j] = 1; l.push(j); } } for (let i = 0; i < W * H; i++) if (ground(g[i]) && !held[i]) { g[i] = AIR; m.moss[i] = 0; }
+}
+function scatter(m, r, n = 44) {      // the magpie: 44 heaps of pebbles in soil and stone, whatever stands there. Pebbles don't lie in sand, water or air
+  for (let i = 0; i < n; i++) { const x = W * r(), y = 11 + (H - 11) * r(), a = 1.2 + 1.3 * r(); if (!m.away || !m.away(x)) disc(m, x, y, a, a, (u, v, j) => { const k = m.g[j]; if (k === SOIL || k === STONE || k === JAR) { m.g[j] = PEBBLE; m.moss[j] = 0; } }); }
+}
+function stamp(m) {      // the hare: in each column sand falls through air and water until something holds it. Water that was in the way comes to lie on top
+  const { g } = m; for (let x = 0; x < W; x++) for (let y = H - 1; y >= 0; y--) if (g[at(x, y)] === SAND) { let v = y; while (v + 1 < H && open(g[at(x, v + 1)])) { g[at(x, v)] = g[at(x, v + 1)]; g[at(x, ++v)] = SAND; } }
+}
+const deep_ = new Int16Array(W * H), seen_ = new Int32Array(W * H), list_ = new Int32Array(W * H); let stamp_ = 0;
+function depths(g, d = deep_) {      // for each open cell: the lowest row with a free cell that can be reached from here without going up; -1: none. It's the same for a whole open stretch of a row
+  for (let y = H - 1; y >= 0; y--) for (let i = y * W, end = i + W; i < end; i++) if (open(g[i])) { let e = i, v = -1; for (; e < end && open(g[e]); e++) { if (g[e] === AIR && v < y) v = y; if (y < H - 1 && open(g[e + W]) && d[e + W] > v) v = d[e + W]; } d.fill(v, i, e); i = e; } return d;
+}
+function settle(g, paths) {      // the water runs together. From the lowest row up, each cell of water first falls until something is under it. From there it goes to the lowest free row that it can reach, always by the nearest opening on the way there, left before right. At the end the top row of each pool is filled up
+  for (let moved = true; moved;) {
+    moved = false; let d = depths(g); for (let i = W * H - 1 - W; i >= 0; i--) if (g[i] === WATER && d[i] > (i - i % W) / W) {
+      const p = paths && [i]; let c = i, y = (i - i % W) / W, l = 0, r = 0; while (y < H - 1 && g[c + W] === AIR) { c += W; y++; if (p) p.push(c); } const to = d[c]; const bounds = () => { l = r = c; while (l % W && open(g[l - 1])) l--; while (r % W < W - 1 && open(g[r + 1])) r++; };
+      const near = ok => { for (let k = 0; ; k++) { if (c - k >= l && ok(c - k)) return c - k; if (c + k <= r && ok(c + k)) return c + k; } }, walk = u => { if (p) while (c !== u) p.push(c += Math.sign(u - c)); c = u; };
+      for (bounds(); y < to; bounds()) { walk(near(e => open(g[e + W]) && d[e + W] === to)); c += W; y++; if (p) p.push(c); } if (g[c] !== AIR) walk(near(e => g[e] === AIR)); g[i] = AIR; g[c] = WATER; moved = true; if (paths) paths.push(p); let full = true; for (let e = l; e <= r; e++) if (g[e] === AIR) { full = false; break; } if (full) d = depths(g);
+    }
+  }
+  for (let y = 0; y < H; y++) for (let i = y * W, end = i + W; i < end; i++) if (open(g[i])) { let e = i, wet = false; for (; e < end && open(g[e]); e++) if (g[e] === WATER) wet = true; if (wet) g.fill(WATER, i, e); i = e; }
+}
+function caves(m) {      // open places below the old surface that hang together, from left to right. A jar in the way doesn't divide them
+  const { g, top } = m, out = [], s = ++stamp_, ok = i => { const k = g[i]; return (k === AIR || k === WATER || k === JAR) && seen_[i] !== s && (i - i % W) / W > top[i % W] + 1; };
+  for (let x = 0; x < W; x++) for (let y = top[x] + 2; y < H; y++) if (ok(at(x, y))) {
+    let n = 0; const add = i => { if (ok(i)) { seen_[i] = s; list_[n++] = i; } }; add(at(x, y)); for (let k = 0; k < n; k++) { const i = list_[k], u = i % W; if (u) add(i - 1); if (u < W - 1) add(i + 1); add(i - W); if (i + W < W * H) add(i + W); } if (n >= CAVE) out.push(Array.from(list_.subarray(0, n)));
+  } return out;
+}
+function pour(m, r) {      // the frog, first half: the sea, a cloud of rain above the deepest dip of the hill, and a blob of water in each cave that has none
+  const { g } = m, sea = [], fill = i => { if (g[i] === AIR && i >= SEA * W) { g[i] = WATER; sea.push(i); } }; for (let y = SEA; y < H; y++) fill(at(W - 1, y)); while (sea.length) { const i = sea.pop(), x = i % W; if (x) fill(i - 1); if (x < W - 1) fill(i + 1); fill(i - W); if (i + W < W * H) fill(i + W); }
+  if (!m.away || !m.away(m.dip)) for (let y = 3; y < 8; y++) for (let x = m.dip - 4; x <= m.dip + 4; x++) if (g[at(x, y)] === AIR) g[at(x, y)] = WATER;
+  for (const c of caves(m)) {      // the blob: the cells nearest to a spot of the cave, up and down counting one and a half times
+    const q = r(); if (c.some(i => g[i] === WATER)) continue; const free = c.filter(i => g[i] === AIR); if (!free.length) continue; const s = free[Math.floor(q * free.length)], x = s % W, y = (s - x) / W, far = i => 2 * Math.abs(i % W - x) + 3 * Math.abs((i - i % W) / W - y);
+    for (const i of free.sort((a, b) => far(a) - far(b) || a - b).slice(0, Math.ceil(c.length * WET))) g[i] = WATER;
+  }
+}
+function water(m, r) { pour(m, r); settle(m.g); }
+function grow(m, r) {      // the snail: moss on each floor of soil or stone with air right above it, and now and then a flower
+  const { g, moss } = m; for (let x = 0; x < W; x++) for (let y = 1; y < H; y++) { const i = at(x, y); if ((g[i] === SOIL || g[i] === STONE) && g[i - W] === AIR) moss[i] = r() < 0.1 ? 2 : 1; }
+}
+const holds = (g, x, y) => y < H && ground(g[at(x, y)]);
+function room(g, x, y, s) {      // does a jar of s by s cells stand here? x: its left side, y: its lowest row. Says why not
+  if (!open(g[at(x, y)])) return 1; if (x + s > W || y - s + 1 < 0 || y + 1 >= H) return 3; for (let u = 0; u < s; u++) for (let v = 0; v < s; v++) { const k = g[at(x + u, y - v)]; if (k === WATER) return 5; if (k !== AIR) return 3; } for (let u = 0; u < s; u++) if (!holds(g, x + u, y + 1)) return 2; return 0;
+}
+const anyRoom = (g, top, s) => { for (let x = 0; x + s <= W; x++) for (let y = top[x] + 3; y < H - 1; y++) if (g[at(x, y)] === AIR && room(g, x, y, s) === 0) return true; return false; };
+function put(m, r, n = JARS, s = SIZE) {      // the mouse: throws a spot somewhere in the ground, tests it, throws again
+  for (let i = 0; i < n; i++) {
+    let t = 0, x = 0, y = 0, ok = false; if (!anyRoom(m.g, m.top, s)) r.skip(2 * (t = LIMIT));      // no place at all: all its tries would fail, so we only count them
+    while (!ok && t < LIMIT) { t++; x = Math.floor(W * r()); const a = m.top[x] + 3; y = a + Math.floor((H - a) * r()); ok = room(m.g, x, y, s) === 0; } m.jars.push({ x, y, s, ok, t }); if (ok) for (let u = 0; u < s; u++) for (let v = 0; v < s; v++) m.g[at(x + u, y - v)] = JAR;
+  }
+}
+const HANDS = [scatter, dig, stamp, water, grow, put], NAMES = ["pebbles", "dig", "stamp", "water", "moss", "jars"];
+// ---------------------------------------------------------------------------
+// What's wrong? Read from the finished map alone, without knowing in which order the hands came
+// ---------------------------------------------------------------------------
+function clumps(cells) {      // cells that touch, also at a corner, are one fault
+  const left = new Set(cells), out = []; for (const c of cells) if (left.has(c)) { left.delete(c); const l = [c]; for (let k = 0; k < l.length; k++) { const x = l[k] % W; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const i = l[k] + dy * W + dx; if (x + dx >= 0 && x + dx < W && left.has(i)) { left.delete(i); l.push(i); } } } out.push(l); } return out;
+}
+function troubles(m) {      // cells in trouble: 0 sand that hangs, 1 water that hangs, 2 dry caves, 3 bare floors, 4 moss without air, 5 jars
+  const { g, moss } = m, leak = depths(g), sand = [], wet = [], bare = [], dead = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = at(x, y), k = g[i], up = y ? g[i - W] : AIR; if (k === SAND && y + 1 < H && open(g[i + W])) sand.push(i); if ((k === SOIL || k === STONE) && y && up === AIR && !moss[i]) bare.push(i); if (moss[i] && up !== AIR && up !== JAR) dead.push(i);
+    if (k === WATER && leak[i] > y) wet.push(i);
+  }
+  const dry = caves(m).filter(c => !c.some(i => g[i] === WATER)), more = m.jars.some(j => !j.ok) && anyRoom(g, m.top, SIZE), jars = m.jars.map(j => (j.ok ? jarState(g, j) : more ? 1 : 0)); return { sand, wet, dry, bare, dead, jars };
+}
+function jarState(g, j) {      // 0 fine, 1 left over though there's a place, 2 broken, 3 its floor is gone, 4 stands in water, 5 sand lies on it
+  const { x, y, s } = j; for (let u = 0; u < s; u++) for (let v = 0; v < s; v++) if (g[at(x + u, y - v)] !== JAR) return 2; for (let u = 0; u < s; u++) if (!holds(g, x + u, y + 1)) return 3;
+  for (let v = 0; v < s; v++) if (x > 0 && g[at(x - 1, y - v)] === WATER || x + s < W && g[at(x + s, y - v)] === WATER) return 4; for (let u = 0; u < s; u++) if (y - s >= 0) { const k = g[at(x + u, y - s)]; if (k === WATER) return 4; if (k === SAND) return 5; } return 0;
+}
+function faults(m) { const t = troubles(m), n = [clumps(t.sand).length, clumps(t.wet).length, t.dry.length, clumps(t.bare).length, clumps(t.dead).length, t.jars.filter(Boolean).length]; return n; }
+const sound = m => { const t = troubles(m); return !t.sand.length && !t.wet.length && !t.dry.length && !t.bare.length && !t.dead.length && !t.jars.some(Boolean); };
+function build(seed, order, o = {}) {      // o.r: one row of random numbers for all instead of a row for each hand; o.skip: a hand that's left out; o.jars, o.size: other jars; o.see: is told each map on the way
+  const m = copy(o.base || land(seed)[2]); for (const k of order) if (k !== o.skip) { const r = o.r || row(seed + "|" + NAMES[k]); if (k === 5) put(m, r, o.jars, o.size); else HANDS[k](m, r); if (o.see) o.see(k, m, r); } return m;
+}
+const GOOD = [0, 1, 2, 3, 4, 5];
+function piece(seed, from, wide) {      // the whole list, for a crew that sees only some columns. What lies outside is a wall to them, and whoever would begin outside doesn't come
+  const base = copy(land(seed)[2]); base.away = x => x < from || x >= from + wide; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (base.away(x)) base.g[at(x, y)] = EDGE; return build(seed, GOOD, { base, jars: Math.round(JARS * wide / W) });
+}
+const differ = (a, b) => { const l = []; for (let i = 0; i < W * H; i++) if (a.g[i] !== b.g[i] || !a.moss[i] !== !b.moss[i]) l.push(i); return l; };      // cells that hold something else, or moss in only one of the two
+function throwing(m, r, s, limit) {      // one jar of s by s cells: every throw with the reason for its failure
+  const l = []; for (let t = 0; t < limit; t++) { const x = Math.floor(W * r()), a = m.top[x] + 3, y = a + Math.floor((H - a) * r()), why = room(m.g, x, y, s); l.push([x, y, why]); if (!why) break; } return l;
+}
+function places(m, s) { const l = []; let p = 0; for (let x = 0; x < W; x++) for (let y = m.top[x] + 3; y < H; y++) if (room(m.g, x, y, s) === 0) { l.push(at(x, y)); p += 1 / W / (H - m.top[x] - 3); } return { l, p }; }      // all places where it fits, and the chance of one throw
+const DEN_TRIES = 1000, meet = (a, b, gap = 0) => a.x < b.x + b.w + gap && b.x < a.x + a.w + gap && a.y < b.y + b.h + gap && b.y < a.y + a.h + gap;
+function dens(seed, n, ask) {      // n dens in untouched ground. ask: 0 nobody asks the list of taken areas, 1 everybody does, 2 everybody but the last
+  const { top } = land(seed)[2], r = row(seed + "|dens"), out = []; for (let i = 0; i < n; i++) { const w = 13 + Math.floor(5 * r()), h = 7 + Math.floor(3 * r()), asks = ask === 1 || ask === 2 && i < n - 1; let d = null, t = 0; while (!d && t < DEN_TRIES) { t++; const q = { x: 1 + Math.floor((W - w - 1) * r()), y: Math.floor((H - h) * r()), w, h }; let deep = true; for (let u = q.x; u < q.x + w; u++) if (q.y < top[u] + 3) deep = false; if (deep && !(asks && out.some(e => e.d && meet(e.d, q, 1)))) d = q; } out.push({ d, t, w, h }); } return out;
+}
+const crossings = l => { const o = []; l.forEach((a, i) => l.forEach((b, j) => { if (i < j && a.d && b.d && meet(a.d, b.d)) o.push([i, j]); })); return o; };
+// ---------------------------------------------------------------------------
+// All 720 orders of the six hands. Orders that begin differently and still lead to the same map go on together
+// ---------------------------------------------------------------------------
+const ORDERS = []; (function go(o) { if (o.length === 6) ORDERS.push(o); else for (let k = 0; k < 6; k++) if (!o.includes(k)) go([...o, k]); })([]);
+const PLACE = new Map(ORDERS.map((o, i) => [o.join(""), i]));
+function allOrders(seed, base) {      // for each order: does it give a sound world?
+  const out = new Uint8Array(720), known = new Map(); let runs = 0; const sign = m => { let a = 17, b = 5; const { g, moss } = m; for (let i = 0; i < g.length; i++) { const v = g[i] * 2 + (moss[i] ? 1 : 0); a = Math.imul(a ^ v, 16777619); b = Math.imul(b + v, 2654435761) ^ b >>> 15; } return a + "," + b + "," + m.jars.map(j => (j.ok ? j.x + "." + j.y : "-")).join(); };
+  const solve = (m, left) => { const k = left.join("") + "|" + sign(m); let l = known.get(k); if (l) return l; l = []; if (!left.length) { if (sound(m)) l.push(""); } else for (const h of left) { const q = copy(m); HANDS[h](q, row(seed + "|" + NAMES[h])); runs++; for (const e of solve(q, left.filter(v => v !== h))) l.push(h + e); } known.set(k, l); return l; };
+  for (const o of solve(base || land(seed)[2], [0, 1, 2, 3, 4, 5])) out[PLACE.get(o)] = 1; out.runs = runs; return out;
+}
+// ---------------------------------------------------------------------------
+// Drawing the land: the cells are never shown as squares. Around each kind runs an outline whose corners are cut twice
+// ---------------------------------------------------------------------------
+const PALETTES = {
+  light: { bg: "#f8f4ea", ink: "#2a2420", muted: "#5d564e", line: "#d8cfbf", halo: "#fffdf7", sky: "#e3eeee", cave: "#8f7d6d", cave2: "#836f60", soil: "#dcb988", soil2: "#c79f6c", stone: "#b9b6b0", stone2: "#a29e97", sand: "#f2dc9b", sand2: "#c9a855", rim: "#6b4e33", pebble: "#8a6fae", pebble2: "#d9c9f0", water: "#4f97ad", water2: "#a9d6e0", moss: "#4c8a3f", moss2: "#2f6428", dead: "#8a7a2c", jar: "#e2952e", jar2: "#7d4312", glass: "#fff3d9", lid: "#b33c33", accent: "#1f5fa8", bad: "#c02b2b", badP: "#fbe3de", good: "#2f7a3d", goodP: "#dff0dc", mid: "#8f877c", card: "#fffdf7", rope: "#8a6a45", outline: "#33291f" },
+  dark: { bg: "#191a1f", ink: "#ece7de", muted: "#b2aba0", line: "#3d3c42", halo: "#101114", sky: "#1f2a35", cave: "#26211f", cave2: "#2f2927", soil: "#7d6243", soil2: "#927452", stone: "#676a72", stone2: "#7b7e87", sand: "#c9ad68", sand2: "#8a7238", rim: "#e0c39c", pebble: "#a58bd0", pebble2: "#efe6ff", water: "#3a7f97", water2: "#8cc8d8", moss: "#77b85f", moss2: "#a5da8c", dead: "#c0ad4a", jar: "#eba23c", jar2: "#ffe0ae", glass: "#4a3820", lid: "#d9645a", accent: "#7fb2f0", bad: "#ff8278", badP: "#4a2422", good: "#86cf90", goodP: "#22392a", mid: "#8d8780", card: "#454853", rope: "#a98a62", outline: "#16130f" },
+};
+function outline(inside) {      // loops of points around all cells for which inside(x, y) is true. The border of the map counts as going on outside. A point's third number is the cell whose upper side it lies on, or -1
+  const X = W + 4, Y = H + 4, f = new Uint8Array(X * Y); for (let y = 1; y < Y - 1; y++) for (let x = 1; x < X - 1; x++) f[y * X + x] = inside(Math.min(W - 1, Math.max(0, x - 2)), Math.min(H - 1, Math.max(0, y - 2))) ? 1 : 0;
+  const next = new Map(), key = (a, b) => b * 2 * X + a, join = (p, q) => next.set(key(p[0], p[1]), q);      // points in half cells; the inside lies always on the same side of the way
+  for (let y = 0; y < Y - 1; y++) for (let x = 0; x < X - 1; x++) {
+    const n = f[y * X + x] | f[y * X + x + 1] << 1 | f[(y + 1) * X + x + 1] << 2 | f[(y + 1) * X + x] << 3; if (!n || n === 15) continue; const T = [2 * x + 1, 2 * y], R = [2 * x + 2, 2 * y + 1], B = [2 * x + 1, 2 * y + 2], L = [2 * x, 2 * y + 1], go = join;
+    ({ 1: () => go(T, L), 2: () => go(R, T), 3: () => go(R, L), 4: () => go(B, R), 5: () => { go(T, L); go(B, R); }, 6: () => go(B, T), 7: () => go(B, L), 8: () => go(L, B), 9: () => go(T, B), 10: () => { go(R, T); go(L, B); }, 11: () => go(R, B), 12: () => go(L, R), 13: () => go(T, R), 14: () => go(L, T) })[n]();
+  }
+  const loops = []; while (next.size) { const [k0] = next.keys(); let k = k0; const l = []; while (next.has(k)) { const p = next.get(k); next.delete(k); const x = p[0] / 2 - 1.5, y = p[1] / 2 - 1.5, cx = Math.floor(x), cy = Math.round(y); l.push([x, y, p[1] % 2 && cx >= 0 && cx < W && cy >= 0 && cy < H && inside(cx, cy) ? at(cx, cy) : -1]); k = key(p[0], p[1]); } loops.push(l); } return loops;
+}
+const calmer = l => (l.length < 14 ? l : l.map((p, i) => { const a = l[(i + l.length - 1) % l.length], b = l[(i + 1) % l.length]; return [(a[0] + 2 * p[0] + b[0]) / 4, (a[1] + 2 * p[1] + b[1]) / 4, p[2]]; }));
+const loopsOf = inside => outline(inside).map(l => calmer(calmer(l)));
+function bend(path, l, closed) { const n = l.length, mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (closed) { let q = mid(l[n - 1], l[0]); path.moveTo(q[0], q[1]); for (let i = 0; i < n; i++) { q = mid(l[i], l[(i + 1) % n]); path.quadraticCurveTo(l[i][0], l[i][1], q[0], q[1]); } path.closePath(); return; } path.moveTo(l[0][0], l[0][1]); for (let i = 1; i < n - 1; i++) { const q = mid(l[i], l[i + 1]); path.quadraticCurveTo(l[i][0], l[i][1], q[0], q[1]); } path.lineTo(l[n - 1][0], l[n - 1][1]); }
+const shape = inside => { const p = new Path2D(); for (const l of loopsOf(inside)) bend(p, l, true); return p; };
+function levels(g) {      // where the topmost row of a pool isn't full, its water is shown as one level line
+  const part = new Set(), bars = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (open(g[at(x, y)])) { let b = x, n = 0, low = false; for (; b < W && open(g[at(b, y)]); b++) { if (g[at(b, y)] === WATER) n++; if (y + 1 < H && g[at(b, y + 1)] === AIR) low = true; } if (n && !low && n < b - x) { bars.push([x, y, b - x, n / (b - x)]); for (let u = x; u < b; u++) part.add(at(u, y)); } x = b; } return { part, bars };
+}
+function shapes(m) {      // all outlines of a map. They're kept with the map, because they take longer than the passes
+  if (m.shapes) return m.shapes; const { g, top } = m, s = {}, k = (x, y) => g[at(x, y)], L = levels(g), full = (x, y) => x >= 0 && x < W && y >= 0 && y < H && k(x, y) === WATER && !L.part.has(at(x, y));
+  s.old = shape((x, y) => y >= top[x]); s.edge = new Path2D(); bend(s.edge, [[-3, top[0]], ...Array.from(top, (v, x) => [x + 0.5, v]), [W + 3, top[W - 1]]], false); const solid = loopsOf((x, y) => ground(k(x, y))); s.solid = new Path2D(); for (const l of solid) bend(s.solid, l, true); s.stone = shape((x, y) => k(x, y) === STONE); s.sand = shape((x, y) => k(x, y) === SAND); s.pebble = shape((x, y) => k(x, y) === PEBBLE);
+  s.water = shape((x, y) => full(x, y) || ground(k(x, y)) && (full(x - 1, y) || full(x + 1, y) || full(x, y - 1) || full(x - 1, y - 1) || full(x + 1, y - 1))); s.bars = L.bars; s.tops = []; for (let y = 1; y < H; y++) for (let x = 0; x < W; x++) if (full(x, y) && k(x, y - 1) === AIR && !L.part.has(at(x, y - 1))) { let b = x; while (full(b, y) && k(b, y - 1) === AIR) b++; if (b - x > 1) s.tops.push([x, y, b]); x = b; }
+  const strokes = ok => { const path = new Path2D(); for (const l of solid) { const n = l.length, on = i => { const c = l[(i + n) % n][2]; return c >= W && m.moss[c] > 0 && ok(m.g[c - W]); }, bit = i => on(i) || on(i - 1) && on(i + 1); let from = 0, part = []; while (from < n && bit(from)) from++; if (from === n) { bend(path, l, true); continue; } for (let j = 1; j <= n; j++) { const i = (from + j) % n; if (bit(i)) part.push(l[i]); else { if (part.length) bend(path, part.length > 1 ? part : [[part[0][0] - 0.35, part[0][1]], [part[0][0] + 0.35, part[0][1]]], false); part = []; } } } return path; };
+  s.moss = strokes(v => v !== WATER); s.drowned = strokes(v => v === WATER);
+  return m.shapes = s;
+}
+function drawJar(ctx, pal, x, y, s, broken) {      // x, y: the lower left corner on the page, s: its size there
+  ctx.save(); ctx.translate(x, y); ctx.scale(s / 24, s / 24); ctx.lineJoin = "round"; ctx.lineCap = "round"; const body = () => { ctx.beginPath(); ctx.moveTo(6, -18.5); ctx.quadraticCurveTo(1.5, -17, 1.5, -13); ctx.lineTo(1.5, -4); ctx.quadraticCurveTo(1.5, -0.6, 5, -0.6); ctx.lineTo(19, -0.6); ctx.quadraticCurveTo(22.5, -0.6, 22.5, -4); ctx.lineTo(22.5, -13); ctx.quadraticCurveTo(22.5, -17, 18, -18.5); ctx.closePath(); };
+  if (broken) { ctx.fillStyle = pal.jar; ctx.beginPath(); ctx.ellipse(12, -1.6, 11, 2.6, 0, 0, 7); ctx.fill(); ctx.fillStyle = pal.glass; ctx.strokeStyle = pal.jar2; ctx.lineWidth = 1.5; for (const l of [[2, -2, 3, -14, 8, -9, 9, -2], [11, -2, 13, -8, 15, -5, 16, -2], [17, -2, 20, -11, 22, -9, 22, -2]]) { ctx.beginPath(); for (let i = 0; i < l.length; i += 2) ctx[i ? "lineTo" : "moveTo"](l[i], l[i + 1]); ctx.closePath(); ctx.fill(); ctx.stroke(); } ctx.restore(); return; }
+  ctx.fillStyle = pal.glass; body(); ctx.fill(); ctx.save(); body(); ctx.clip(); ctx.fillStyle = pal.jar; ctx.fillRect(0, -13.5, 24, 14); ctx.fillStyle = pal.glass; ctx.globalAlpha = 0.55; ctx.fillRect(4.5, -12, 2.4, 8); ctx.restore(); ctx.strokeStyle = pal.jar2; ctx.lineWidth = 1.6; body(); ctx.stroke(); ctx.fillStyle = pal.lid; ctx.beginPath(); ctx.roundRect(4.6, -23.4, 14.8, 5.4, 1.8); ctx.fill(); ctx.stroke(); ctx.restore();
+}
+function flower(ctx, pal, x, y, u, i) { const h = u * (0.7 + (i % 3) * 0.2); ctx.strokeStyle = pal.moss2; ctx.lineWidth = Math.max(0.8, u * 0.14); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + u * 0.1, y - h); ctx.stroke(); ctx.fillStyle = [pal.halo, pal.sand, pal.pebble2][i % 3]; ctx.strokeStyle = pal.moss2; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.arc(x + u * 0.1, y - h, u * 0.3, 0, 7); ctx.fill(); ctx.stroke(); }
+function world(ctx, pal, m, X, Y, u, o = {}) {      // a map drawn with its upper left corner at X, Y and u pixels for each cell
+  const s = shapes(m), hw = Math.max(0.9, u * 0.2), fill = (p, c) => { ctx.fillStyle = c; ctx.fill(p, "nonzero"); };
+  ctx.save(); ctx.beginPath(); ctx.roundRect(X, Y, W * u, H * u, Math.min(8, u * 1.2)); ctx.clip(); ctx.fillStyle = pal.sky; ctx.fillRect(X, Y, W * u, H * u); ctx.translate(X, Y); ctx.scale(u, u);
+  fill(s.old, pal.cave); ctx.save(); ctx.clip(s.old); ctx.strokeStyle = pal.sky; ctx.lineJoin = "round"; for (const [w, a] of [[10, 0.2], [8, 0.2], [6, 0.25], [4.2, 0.35], [2.6, 0.5], [1.4, 0.7]]) { ctx.globalAlpha = a; ctx.lineWidth = w; ctx.stroke(s.edge); } ctx.restore();
+  if (!o.dry) { fill(s.water, pal.water); ctx.fillStyle = pal.water; for (const [x, y, n, f] of s.bars) ctx.fillRect(x - 0.6, y + 1 - f, n + 1.2, f + 0.3); }
+  fill(s.solid, pal.soil); fill(s.stone, pal.stone); ctx.lineWidth = 0.13; ctx.strokeStyle = pal.stone2; ctx.stroke(s.stone); fill(s.sand, pal.sand); ctx.strokeStyle = pal.sand2; ctx.stroke(s.sand); fill(s.pebble, pal.pebble); ctx.lineWidth = 0.16; ctx.strokeStyle = pal.rim; ctx.stroke(s.pebble);
+  ctx.lineWidth = hw / u; ctx.strokeStyle = pal.rim; ctx.stroke(s.solid); ctx.restore(); ctx.save(); ctx.beginPath(); ctx.rect(X, Y, W * u, H * u); ctx.clip();
+  const px = x => X + x * u, py = y => Y + y * u; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const k = m.g[at(x, y)], q = stir(at(x, y) * 7919 + 13); if (k === PEBBLE && q % 3 === 0) { ctx.fillStyle = pal.pebble2; ctx.beginPath(); ctx.arc(px(x + 0.5), py(y + 0.5), u * 0.26, 0, 7); ctx.fill(); } if (k === SAND && q % 5 === 0) { ctx.fillStyle = pal.sand2; ctx.beginPath(); ctx.arc(px(x + 0.3 + (q >>> 8) % 5 / 10), py(y + 0.3 + (q >>> 12) % 5 / 10), Math.max(0.6, u * 0.11), 0, 7); ctx.fill(); } }
+  if (!o.dry) { ctx.strokeStyle = pal.water2; ctx.lineWidth = Math.max(1, u * 0.2); ctx.beginPath(); for (const [x, y, b] of s.tops) { ctx.moveTo(px(x + 0.2), py(y) + ctx.lineWidth / 2); ctx.lineTo(px(b - 0.2), py(y) + ctx.lineWidth / 2); } for (const [x, y, n, f] of s.bars) { ctx.moveTo(px(x + 0.2), py(y + 1 - f)); ctx.lineTo(px(x + n - 0.2), py(y + 1 - f)); } ctx.stroke(); }
+  ctx.save(); ctx.translate(X, Y); ctx.scale(u, u); ctx.lineCap = ctx.lineJoin = "round"; ctx.translate(0, 0.12); ctx.strokeStyle = pal.dead; ctx.lineWidth = Math.max(1.8 / u, 0.55); ctx.stroke(s.drowned); ctx.strokeStyle = pal.moss2; ctx.lineWidth = Math.max(2.4 / u, 0.75); ctx.stroke(s.moss); ctx.strokeStyle = pal.moss; ctx.lineWidth = Math.max(1.6 / u, 0.42); ctx.stroke(s.moss); ctx.restore();
+  if (u > 2.4) for (let i = W; i < W * H; i++) if (m.moss[i] === 2 && m.g[i - W] === AIR) flower(ctx, pal, px(i % W + 0.5), py(Math.floor(i / W)), u, i);
+  for (const j of m.jars) if (j.ok) drawJar(ctx, pal, px(j.x), py(j.y + 1), j.s * u, jarState(m.g, j) === 2); ctx.restore();
+  ctx.strokeStyle = pal.mid; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(X + 0.5, Y + 0.5, W * u - 1, H * u - 1, Math.min(8, u * 1.2)); ctx.stroke();
+}
+// ---------------------------------------------------------------------------
+// The crew. Each is drawn in a box of 32 by 32 around its middle
+// ---------------------------------------------------------------------------
+const CREW = { badger: 0, tortoise: 1, crab: 2, magpie: 3, mole: 4, hare: 5, frog: 6, snail: 7, mouse: 8 };
+function critter(ctx, pal, who, x, y, size) {
+  const dark = "#3a322d", white = "#fbf6ec", pink = "#e79a98"; ctx.save(); ctx.translate(x, y); ctx.scale(size / 32, size / 32); ctx.lineJoin = ctx.lineCap = "round"; ctx.lineWidth = 1.3; ctx.strokeStyle = pal.outline;
+  const oval = (a, b, rx, ry, fill, stroke = true, turn = 0) => { ctx.beginPath(); ctx.ellipse(a, b, rx, ry, turn, 0, 7); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) ctx.stroke(); }, poly = (l, fill, stroke = true, close = true) => { ctx.beginPath(); l.forEach((p, i) => (p.length === 2 ? ctx[i ? "lineTo" : "moveTo"](p[0], p[1]) : ctx.quadraticCurveTo(p[0], p[1], p[2], p[3]))); if (close) ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) ctx.stroke(); }, eye = (a, b, r = 1.5) => { oval(a, b, r, r, dark, false); oval(a + r * 0.35, b - r * 0.35, r * 0.35, r * 0.35, white, false); };
+  [
+    () => { oval(-9.5, -8, 3.4, 3.4, dark); oval(9.5, -8, 3.4, 3.4, dark); oval(0, 0.5, 12.5, 11.5, white); poly([[-9.6, -6.6], [-6, -9.8, -3.4, -9.6], [-3, 0, -5.5, 6.5], [-10, 4, -9.6, -6.6]], dark, false); poly([[9.6, -6.6], [6, -9.8, 3.4, -9.6], [3, 0, 5.5, 6.5], [10, 4, 9.6, -6.6]], dark, false); oval(-5.8, -1.4, 1.5, 1.5, white, false); oval(5.8, -1.4, 1.5, 1.5, white, false); oval(0, 7.6, 3, 2.2, dark, false); },      // badger
+    () => { oval(-7, 9, 3, 3.6, "#9db36a"); oval(6, 9, 3, 3.6, "#9db36a"); poly([[8, 5], [10, -3, 13, -3.4], [16.4, -3, 15.4, 1.4], [13.6, 5, 9, 7]], "#9db36a"); eye(13, -0.4, 1.2); poly([[-13, 7], [-12.5, -9, -1, -9.4], [10.5, -9, 10.8, 7]], "#8d7a55"); poly([[-6, 6], [-7, 0], [-1.4, -4], [4.4, 0], [3.6, 6]], "#b59c6c"); },      // tortoise
+    () => { for (const s of [-1, 1]) { poly([[7 * s, 6], [12 * s, 8], [12.6 * s, 12]], null, true, false); poly([[5 * s, 8], [8.6 * s, 11], [8.4 * s, 13.4]], null, true, false); poly([[8 * s, 1], [12.6 * s, -1], [12 * s, -5]], null, true, false); oval(11.6 * s, -8, 3.9, 4.3, "#e2714d"); poly([[11.6 * s, -13], [10.2 * s, -7.6], [14 * s, -11.4]], pal.card, false); poly([[4 * s, -3], [4.2 * s, -7]], null, true, false); } oval(0, 3.4, 9.8, 7.2, "#e2714d"); oval(-4.2, -8, 2.2, 2.2, white); oval(4.2, -8, 2.2, 2.2, white); eye(-4, -7.9, 1.1); eye(4.3, -7.9, 1.1); poly([[-3, 5.4], [0, 7.6, 3, 5.4]], null, true, false); },      // crab
+    () => { poly([[-5, 3], [-16, 9], [-14.4, 12], [-3, 8]], "#2e4a5e"); poly([[-2, 10], [-2.6, 14.4]], null, true, false); poly([[2, 10], [2.2, 14.4]], null, true, false); oval(0, 4.4, 8.4, 6.6, white, true, -0.3); poly([[-9, 6], [-6, -3, 3, -3.4], [3, 4, -9, 6]], "#2e4a5e"); oval(5, -5, 6.2, 6, "#2f2b33"); poly([[10.4, -6.6], [15.6, -4], [10.2, -2.8]], "#4a4650"); oval(6.4, -6.2, 1.5, 1.5, white, false); oval(6.8, -6.2, 0.8, 0.8, dark, false); oval(14.4, -1, 2.3, 2.3, pal.pebble); },      // magpie
+    () => { oval(0, 1.6, 12.6, 10.4, "#6a5c6e"); oval(0, 4.6, 5.4, 4.4, "#8b7b8e", false); oval(0, 2.6, 2.7, 2.1, pink); eye(-5, -1.6, 1.1); eye(5, -1.6, 1.1); for (const s of [-1, 1]) { oval(10.4 * s, 8.4, 4.4, 3.8, pink); for (let i = -1; i < 2; i++) poly([[(10.4 + 1.8 * i) * s, 10.4], [(10.6 + 2.2 * i) * s, 13.6]], null, true, false); } },      // mole
+    () => { for (const s of [-1, 1]) { oval(4.4 * s, -8.4, 2.9, 7.6, "#c59a6b", true, 0.16 * s); oval(4.4 * s, -8.2, 1.3, 5.2, pink, false, 0.16 * s); } oval(0, 4.4, 9.2, 8.8, "#c59a6b"); oval(0, 8, 4.8, 3.8, white, false); eye(-4.2, 2.8, 1.5); eye(4.2, 2.8, 1.5); oval(0, 6.2, 1.5, 1.1, pink, false); poly([[-6, 8.2], [-12, 7]], null, true, false); poly([[6, 8.2], [12, 7]], null, true, false); },      // hare
+    () => { oval(-6.2, -5.6, 4.2, 4.2, "#79b35a"); oval(6.2, -5.6, 4.2, 4.2, "#79b35a"); oval(0, 3, 13, 8.8, "#79b35a"); oval(-6.2, -5.8, 2.5, 2.5, white, false); oval(6.2, -5.8, 2.5, 2.5, white, false); eye(-6, -5.6, 1.5); eye(6.4, -5.6, 1.5); poly([[-8.4, 3], [0, 10.4, 8.4, 3]], null, true, false); },      // frog
+    () => { poly([[-13.6, 11.4], [-8, 7, 4, 7.6], [8, 7, 8.4, 0], [9.2, -4.4, 12.4, -2], [15.4, 1, 13.4, 6], [12.4, 11.4, 6, 11.4]], "#d9b27a"); poly([[11, -3], [10, -8.6]], null, true, false); poly([[13, -1.6], [15, -7]], null, true, false); oval(10, -9, 1.1, 1.1, dark, false); oval(15, -7.4, 1.1, 1.1, dark, false); oval(-3.4, 1, 9, 8.6, "#c9705a"); ctx.beginPath(); for (let i = 0; i <= 34; i++) { const a = i * 0.4, r = 0.4 + i * 0.2; ctx[i ? "lineTo" : "moveTo"](-3.4 + r * Math.cos(a), 1.2 + r * Math.sin(a)); } ctx.stroke(); },      // snail
+    () => { poly([[6, 10], [16, 13, 14.6, 4]], null, true, false); for (const s of [-1, 1]) { oval(8 * s, -6, 5.6, 5.6, "#a9a7ad"); oval(8 * s, -6, 3.2, 3.2, pink, false); } oval(0, 3, 9.6, 8.8, "#a9a7ad"); eye(-3.9, 1, 1.5); eye(3.9, 1, 1.5); oval(0, 6, 1.7, 1.3, pink, false); for (const s of [-1, 1]) { poly([[4 * s, 6.4], [11 * s, 5]], null, true, false); poly([[4 * s, 7.6], [10.6 * s, 9]], null, true, false); } },      // mouse
+  ][who](); ctx.restore();
+}
+// ---------------------------------------------------------------------------
+// Counted beforehand on the 1,000 hills named "World 1" to "World 1000", with this page's own functions and again with a second program
+// ---------------------------------------------------------------------------
+const DATA = {"ever":[[0,1000],[1,1000],[4,15],[6,55],[7,55],[8,5],[9,5],[10,10],[11,5],[24,1],[25,1],[120,1000],[121,1000],[124,15],[126,55],[127,55],[128,5],[129,5],[130,10],[131,5],[144,1000],[145,1000],[148,15],[150,1000],[151,1000],[152,1000],[153,250],[154,250],[155,250],[162,5],[164,5],[165,5],[168,55],[169,55],[170,5],[171,5],[172,10],[173,5],[174,55],[175,55],[176,55],[177,16],[178,16],[179,16],[180,5],[181,5],[182,5],[183,1],[184,1],[185,1],[186,2],[187,1],[188,2],[189,2],[190,1],[191,1],[240,1],[241,1],[264,1],[265,1],[270,1],[271,1],[272,1]],"late":[10.8,17.8,26.6,35.1,45.6,53.7],"early":[0,0,0,0,0,0],"fits":[[1000,61.4],[1000,33.8],[1000,21.6],[983,11.3],[895,6.4],[502,1.8],[230,0.7],[109,0.3],[46,0.1],[16,0],[6,0],[2,0]],"dens":[[[0,0],[0,0],[0,0]],[[0.2,0],[0,0],[0.2,0]],[[0.6,0],[0,0],[0.4,0]],[[1.3,0],[0,0],[0.6,0]],[[2.1,0],[0,0],[0.8,0]],[[3.1,0],[0,0],[0.9,0]],[[4.2,0],[0,0],[1.1,0]],[[5.6,0],[0,0.1],[1.3,0]],[[7.3,0],[0,0.3],[1.4,0.1]],[[9.1,0],[0,0.6],[1.5,0.3]],[[11.1,0],[0,1.2],[1.6,0.6]],[[13.4,0],[0,2],[1.7,1.2]],[[15.8,0],[0,2.8],[1.7,2]],[[18.4,0],[0,3.6],[1.7,2.8]]],"rows":[[23.2,4],[16.1,16.2],[4.7,4.5],[8.5,8.4],[2.1,1.6],[0.8,0.8]],"piece":[10.8,10.3,9.3,8,7.1,6.3,6.2,5.8,5.4,5,4.5,3.8,3,2.8,2.5,2.3,2,2,0]};
+// ---------------------------------------------------------------------------
+// State
+// ---------------------------------------------------------------------------
+const N_STEPS = 10, S_ = { LIST: 0, SEES: 1, SETTLE: 2, ORDER: 3, BREAK: 4, TRIES: 5, TAKEN: 6, ALL: 7, ROWS: 8, PIECE: 9 };
+const LIMITS = [30, 300, 3000, LIMIT], SIZES = [1, 2, 3, 4, 5, 6], SOME = 8;
+const DEFAULTS = { seed: "Heather Hill", hand: 5, first: 1, spot: -1, t: 0, order: 417, pick: 2, late: 1, size: 4, big: 3, limit: 2, jar: 1, dens: 8, ask: 0, rules: 0, ra: 1, rb: 2, skip: 0, own: 0, from: 25, wide: 40, inside: false };
+const NUMBERS = { hand: [0, 9, 1], first: [0, 1, 1], spot: [-1, W * H - 1, 1], t: [0, 100, 1], order: [0, 719, 1], pick: [0, 5, 1], late: [0, 1, 1], size: [1, 6, 1], big: [1, 12, 1], limit: [0, 3, 1], jar: [1, 20, 1], dens: [1, 14, 1], ask: [0, 2, 1], rules: [0, 14348906, 1], ra: [0, 5, 1], rb: [0, 5, 1], skip: [0, 5, 1], own: [0, 1, 1], from: [0, 90, 1], wide: [10, 100, 5] }, TICKBOX = ["inside"];
+const SHOWN = { hand: [0], first1: [1], t: [2], earlier: [3], sample: [3], late1: [4], size: [4], big: [5], limit2: [5], jar: [5], dens: [6], ask0: [6], ra: [7], answer: [7], skip: [8], own0: [8], from: [9], wide: [9] };
+const KEYS = [["hand"], ["first1"], ["t"], ["earlier", "sample"], ["late1", "size"], ["big", "limit2"], ["ask0", "dens"], ["ra", "answer"], ["own0", "skip"], ["from", "wide"]];
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: N_STEPS - 1, embed: false, more: false, theme: "", narrow: false };
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v)), range = n => Array.from({ length: n }, (_, i) => i), sum = l => l.reduce((a, b) => a + b, 0);
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1)), whole = (v, lo, hi) => { const n = parseInt(v, 10); return Number.isFinite(n) ? clamp(n, lo, hi) : null; };
+  state.embed = q.get("embed") === "1"; state.more = q.get("more") === "1"; state.theme = ["light", "dark"].includes(q.get("theme")) ? q.get("theme") : ""; document.body.classList.toggle("embed", state.embed);
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40); let lo = 1, hi = N_STEPS; const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || ""); if (m) { lo = clamp(+m[1], 1, N_STEPS); hi = clamp(+m[2], lo, N_STEPS); } state.lo = lo - 1; state.hi = hi - 1; state.step = clamp((whole(q.get("step"), 1, N_STEPS) ?? lo) - 1, state.lo, state.hi);
+  for (const [k, [a, b, by]] of Object.entries(NUMBERS)) { const v = whole(q.get(k), a, b); state[k] = v === null ? DEFAULTS[k] : a + Math.round((v - a) / by) * by; } for (const k of TICKBOX) state[k] = q.get(k) === "1"; tidy();
+}
+function tidy() { state.from = Math.min(state.from, W - state.wide); if (state.ra === state.rb) state.rb = (state.ra + 1) % 6; }
+function stateParams(full) {
+  const q = new URLSearchParams(); q.set("seed", state.seed); q.set("step", state.step + 1); if (!full) { if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", state.lo + 1 + "-" + (state.hi + 1)); if (state.embed) q.set("embed", 1); if (state.more) q.set("more", 1); } if (state.theme) q.set("theme", state.theme);
+  for (const k of Object.keys(NUMBERS)) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]); for (const k of TICKBOX) if (state[k]) q.set(k, 1); return q.toString();
+}
+const kept = new Map(); function once(key, make) { if (kept.has(key)) { const v = kept.get(key); kept.delete(key); kept.set(key, v); return v; } const v = make(); kept.set(key, v); if (kept.size > 160) kept.delete(kept.keys().next().value); return v; }
+// ---------------------------------------------------------------------------
+// The crew and its words
+// ---------------------------------------------------------------------------
+const NB = " ", num = v => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ","), plural = (n, w, ws) => num(n) + NB + (n === 1 ? w : ws || w + "s"), cap = t => t[0].toUpperCase() + t.slice(1), stop_ = t => (/[.?!]$/.test(t) ? "" : "."), pc = v => (v > 0 && v < 1 ? "under 1" : v > 99 && v < 100 ? "over 99" : String(Math.round(v)));
+const LIST = [      // the nine hands of the first step; the last six are the ones that can change places
+  { who: 0, name: "badger", word: "Soil", does: "heaps up the hill", needs: "nothing: it’s the first" }, { who: 1, name: "tortoise", word: "Stone", does: "lays stone deep down", needs: "how high the hill is" }, { who: 2, name: "crab", word: "Sand", does: "brings sand", needs: "where there’s ground" },
+  { who: 3, name: "magpie", word: "Pebbles", does: "hides pebbles in the ground", needs: "where there’s soil or stone" }, { who: 4, name: "moles", word: "Dig", does: "dig seven tunnels", needs: "where there’s ground" }, { who: 5, name: "hare", word: "Stamp", does: "stamps, and loose sand falls", needs: "what’s under each bit of sand" }, { who: 6, name: "frog", word: "Water", does: "pours water, which runs together", needs: "the lowest place it can reach" }, { who: 7, name: "snail", word: "Moss", does: "lays moss on the floors", needs: "whether there’s air above" }, { who: 8, name: "mouse", word: "Jars", does: "puts out five jars of jam", needs: "a level floor and room above" }];
+const SIX = LIST.slice(3), the = k => "the " + SIX[k].name, many = k => k === 1, does = (k, one, more) => the(k) + " " + (many(k) ? more : one);
+const FAULTS = ["sand hangs", "water hangs", "dry caves", "bare floors", "moss covered", "jars in trouble"];
+// ---------------------------------------------------------------------------
+// Pairs and rules: "a comes before b"
+// ---------------------------------------------------------------------------
+const PAIRS = []; for (let a = 0; a < 6; a++) for (let b = a + 1; b < 6; b++) PAIRS.push([a, b]);
+const digit = (r, i) => Math.floor(r / 3 ** i) % 3, isRule = (r, a, b) => (a < b ? digit(r, PAIRS.findIndex(p => p[0] === a && p[1] === b)) === 1 : digit(r, PAIRS.findIndex(p => p[0] === b && p[1] === a)) === 2);
+function setRule(r, a, b, on) { const i = PAIRS.findIndex(p => p[0] === Math.min(a, b) && p[1] === Math.max(a, b)); return r + ((on ? (a < b ? 1 : 2) : 0) - digit(r, i)) * 3 ** i; }
+const NEEDED = [[1, 2], [2, 3], [3, 4], [3, 5], [0, 5]], ANSWER = NEEDED.reduce((r, [a, b]) => setRule(r, a, b, true), 0), rulesOf = r => PAIRS.flatMap(([a, b], i) => [[], [[a, b]], [[b, a]]][digit(r, i)]);
+const keeps = (o, l) => l.every(([a, b]) => o.indexOf(a) < o.indexOf(b));
+const EVER = new Uint16Array(720); (DATA.ever || []).forEach(([i, n]) => { EVER[i] = n; });      // for each order: on how many of the 1,000 hills it was sound
+// ---------------------------------------------------------------------------
+// What each step needs to know
+// ---------------------------------------------------------------------------
+const baseOf = seed => once("land " + seed, () => land(seed)), worldOf = (seed, order) => once("world " + seed + "|" + order.join(""), () => build(seed, order, { base: baseOf(seed)[2] }));
+function stagesOf(seed) { return once("stages " + seed, () => { const blank = copy(baseOf(seed)[0]); blank.g.fill(AIR); const maps = [blank, ...baseOf(seed)], used = [0, 0, 0]; build(seed, GOOD, { base: baseOf(seed)[2], see: (k, m, r) => { maps.push(copy(m)); used.push(r.used()); } }); return { maps, used, changed: maps.map((m, i) => (i ? differ(maps[i - 1], m) : [])) }; }); }
+const floorsOf = m => { const l = []; for (let i = W; i < W * H; i++) if ((m.g[i] === SOIL || m.g[i] === STONE) && m.g[i - W] === AIR) l.push(i); return l; };
+function filmOf(seed) {      // step 3: the sand and the water on their way
+  return once("film " + seed, () => {
+    const start = build(seed, [0, 1], { base: baseOf(seed)[2] }), falls = []; for (let x = 0; x < W; x++) for (let y = H - 1, free = 0; y >= 0; y--) { const k = start.g[at(x, y)]; if (k === SAND && free) falls.push([at(x, y), free]); else if (k === AIR) free++; else if (k !== SAND) free = 0; }
+    const dry = copy(start); stamp(dry); const wet = copy(dry), paths = []; pour(wet, row(seed + "|water")); const poured = copy(wet); settle(wet.g, paths); return { start, falls, most: Math.max(0, ...falls.map(f => f[1])), dry, poured, paths, end: wet };
+  });
+}
+const FLY = 26;      // how many ticks a drop is on its way
+function frameOf(F, t) {      // the map at moment t of 100, and the drops in the air
+  if (t < 40 || t === 40 && !F.paths.length) { const k = Math.floor(t / 40 * F.most + 1e-9), m = copy(F.start); for (const [i] of F.falls) m.g[i] = AIR; let left = 0; for (const [i, n] of F.falls) { m.g[i + W * Math.min(n, k)] = SAND; left += n > k; } return { m, sand: left, water: F.paths.length, drops: [], phase: 0 }; }
+  if (t >= 100) return { m: F.end, sand: 0, water: 0, drops: [], phase: 1 }; const m = copy(F.poured), tick = (t - 40) / 60 * (F.paths.length + FLY), done = Math.max(0, Math.floor(tick - FLY)), drops = []; F.paths.forEach((p, i) => { if (i < done) { m.g[p[0]] = AIR; } }); F.paths.forEach((p, i) => { if (i < done) m.g[p[p.length - 1]] = WATER; else if (i < tick) { m.g[p[0]] = AIR; drops.push(p[Math.min(p.length - 1, Math.floor((tick - i) / FLY * p.length))]); } }); return { m, sand: 0, water: F.paths.length - done, drops, phase: 1 };
+}
+const beforeJars = seed => once("empty " + seed, () => build(seed, [0, 1, 2, 3, 4], { base: baseOf(seed)[2] }));
+function measure(P) {
+  const s = P.step, D = { s, P };
+  if (s === S_.LIST) { D.S = stagesOf(P.seed); D.m = D.S.maps[P.hand]; D.changed = D.S.changed[P.hand]; }
+  if (s === S_.SEES) {
+    D.order = P.first ? GOOD : [0, 4, 1, 2, 3, 5]; D.m = worldOf(P.seed, D.order); D.floors = floorsOf(D.m); D.moss = D.floors.filter(i => D.m.moss[i]).length; const k = D.order.indexOf(4); D.then = worldOf(P.seed, D.order.slice(0, k)); const good = worldOf(P.seed, GOOD), first = baseOf(P.seed)[2].g, both = D.floors.filter(i => first[i - W] !== SAND && first[i - W] !== AIR && i % W > 4 && i % W < 70 && (i - i % W) / W > D.m.top[i % W] + 6 && good.moss[i]);
+    D.spot = D.floors.includes(P.spot) ? P.spot : P.spot >= 0 ? nearest(D.floors, P.spot) : both.length ? longest(both) : D.floors[0]; D.above = D.then.g[D.spot - W]; D.self = D.then.g[D.spot];
+  }
+  if (s === S_.SETTLE) { D.F = filmOf(P.seed); D.f = frameOf(D.F, P.t); D.m = D.f.m; }
+  if (s === S_.ORDER) { D.order = ORDERS[P.order]; D.m = worldOf(P.seed, D.order); D.t = once("troubles " + P.seed + "|" + P.order, () => troubles(D.m)); D.n = faults(D.m); D.sum = sum(D.n); D.kind = D.order[P.pick]; }
+  if (s === S_.BREAK) { const go = late => once("break " + [P.seed, late, P.size].join("|"), () => build(P.seed, late ? [1, 2, 3, 4, 5, 0] : GOOD, { base: baseOf(P.seed)[2], jars: SOME, size: P.size })); D.m = go(P.late); D.put = D.m.jars.filter(j => j.ok); D.broken = D.put.filter(j => jarState(D.m.g, j) === 2); D.share = P.late ? DATA.late : DATA.early; }
+  if (s === S_.TRIES) { D.m = beforeJars(P.seed); D.limit = LIMITS[P.limit]; D.all = once("throws " + [P.seed, P.jar, P.big].join("|"), () => throwing(D.m, row(P.seed + "|a jar|" + P.jar), P.big, LIMIT)); D.l = D.all.slice(0, D.limit); D.ok = D.l.length > 0 && D.l[D.l.length - 1][2] === 0; D.why = [0, 0, 0, 0, 0, 0]; for (const q of D.l) D.why[q[2]]++; D.places = once("places " + P.seed + "|" + P.big, () => places(D.m, P.big)); }
+  if (s === S_.TAKEN) { D.m = once("solid " + P.seed, () => { const m = copy(baseOf(P.seed)[2]); return m; }); D.dens = dens(P.seed, P.dens, P.ask); D.cross = crossings(D.dens); D.built = D.dens.filter(d => d.d).length; D.counted = (DATA.dens || [])[P.dens - 1] || [[0, 0], [0, 0], [0, 0]]; }
+  if (s === S_.ALL) { D.sound = once("all " + P.seed, () => allOrders(P.seed, baseOf(P.seed)[2])); D.rules = rulesOf(P.rules); D.left = ORDERS.map(o => keeps(o, D.rules)); D.here = sum([...D.sound]); D.stay = D.left.filter(Boolean).length; D.stayHere = ORDERS.filter((_, i) => D.left[i] && D.sound[i]).length; D.ever = [...EVER].filter(n => n === 1000).length; D.stayEver = ORDERS.filter((_, i) => D.left[i] && EVER[i] === 1000).length; D.order = ORDERS[P.order]; D.n = sum(faults(worldOf(P.seed, D.order))); D.on = isRule(P.rules, P.ra, P.rb); }
+  if (s === S_.ROWS) {
+    const go = (skip, own) => once("rows " + [P.seed, skip, own].join("|"), () => { const parts = [], r = own ? null : row(P.seed + "|all"); let n = 0; const m = build(P.seed, GOOD, { base: baseOf(P.seed)[2], skip, r, see: (k, _, q) => { parts.push([k, own ? 0 : n, q.used()]); if (!own) n = q.used(); } }); return { m, parts }; });
+    D.a = go(-1, P.own); D.b = go(P.skip, P.own); D.diff = differ(D.a.m, D.b.m); D.other = differ(go(-1, 1 - P.own).m, go(P.skip, 1 - P.own).m).length; D.m = D.a.m;
+  }
+  if (s === S_.PIECE) { D.whole = worldOf(P.seed, GOOD); D.m = once("piece " + [P.seed, P.from, P.wide].join("|"), () => piece(P.seed, P.from, P.wide)); D.diff = differ(D.whole, D.m).filter(i => i % W >= P.from && i % W < P.from + P.wide); D.cells = P.wide * H; }
+  return D;
+}
+const longest = l => { let b = l, n = 0, from = 0; l.forEach((v, i) => { if (i && v !== l[i - 1] + 1) from = i; if (i - from + 1 > n) { n = i - from + 1; b = l[from + (n >> 1)]; } }); return b; };      // the middle of the longest level floor
+const nearest = (l, i) => { const x = i % W, y = (i - x) / W; let b = l[0], d = Infinity; for (const j of l) { const u = j % W, q = (u - x) ** 2 + ((j - u) / W - y) ** 2; if (q < d) { d = q; b = j; } } return b; };
+// ---------------------------------------------------------------------------
+// Drawing: small things
+// ---------------------------------------------------------------------------
+const WIDE = [700, 440], PHONE = [352, 480], darkQuery = window.matchMedia("(prefers-color-scheme: dark)"), calm = window.matchMedia("(prefers-reduced-motion: reduce)"), SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light"), palette = () => PALETTES[themeName()];
+let labels = null, hits = [], phone = false, sharp = 1;      // labels: filled only while a test looks for texts that touch each other. hits: the places of the picture that can be tapped
+const setFont = (ctx, size, bold) => { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; };
+function say(ctx, s, x, y, o = {}) {      // one line of text; o.max: the widest it may get
+  let size = o.size || 12; if (phone) size = Math.max(size, 12.3); setFont(ctx, size, o.bold); if (o.max) while (size > 11 && ctx.measureText(s).width > o.max) setFont(ctx, size -= 0.3, o.bold); ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle"; const w = ctx.measureText(s).width; if (o.halo) { ctx.strokeStyle = o.halo; ctx.lineWidth = 3.5; ctx.lineJoin = "round"; ctx.strokeText(s, x, y); }
+  ctx.fillStyle = o.color; ctx.fillText(s, x, y); if (labels) { const q = x - (o.align === "center" ? w / 2 : o.align === "right" ? w : 0); labels.push({ s, x: q, y: y - size * 0.55, w, h: size * 1.1, size, max: o.max }); } return w;
+}
+const small = (ctx, pal, s, x, y, o = {}) => say(ctx, s, x, y, { size: 12, color: pal.muted, ...o }), head_ = (ctx, pal, s, x, y, o = {}) => say(ctx, s, x, y, { size: 13, bold: true, color: pal.ink, ...o }), widthOf = (ctx, s, size = 12, bold) => { setFont(ctx, size, bold); return ctx.measureText(s).width; };
+function wrap(ctx, s, w, size = 12, bold) { const out = []; let l = ""; for (const t of s.split(" ")) { const n = l ? l + " " + t : t; if (l && widthOf(ctx, n, size, bold) > w) { out.push(l); l = t; } else l = n; } out.push(l); return out; }
+function box(ctx, x, y, w, h, fill, stroke, width = 1, r = 5) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); } }
+function line(ctx, l, c, w, dash) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineCap = ctx.lineJoin = "round"; ctx.setLineDash(dash || []); ctx.beginPath(); l.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); ctx.setLineDash([]); }
+function dot(ctx, x, y, r, fill, stroke, w = 1) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w; ctx.stroke(); } }
+const cross = (ctx, x, y, r, c, w = 2) => { line(ctx, [[x - r, y - r], [x + r, y + r]], c, w); line(ctx, [[x + r, y - r], [x - r, y + r]], c, w); }, tick = (ctx, x, y, r, c, w = 2.2) => line(ctx, [[x - r, y], [x - r * 0.25, y + r * 0.7], [x + r, y - r * 0.75]], c, w), ring = (ctx, pal, x, y, r, c) => { dot(ctx, x, y, r, null, pal.halo, 5); dot(ctx, x, y, r, null, c || pal.bad, 2.6); };
+function arrow(ctx, x0, y0, x1, y1, c, w = 2, k = 6) { line(ctx, [[x0, y0], [x1, y1]], c, w); const a = Math.atan2(y1 - y0, x1 - x0); line(ctx, [[x1 - k * Math.cos(a - 0.6), y1 - k * Math.sin(a - 0.6)], [x1, y1], [x1 - k * Math.cos(a + 0.6), y1 - k * Math.sin(a + 0.6)]], c, w); }
+const tap = (x, y, w, h, go) => hits.push({ x, y, w, h, go });
+function boxes(ctx, pal, l, x, y, w, h) {      // a row of small boxes with a large word and a line or two below or beside it
+  const all = sum(l.map(i => i.wide || 1)), gap = 6; let a = x; l.forEach(i => { const bw = (w - gap * (l.length - 1)) * (i.wide || 1) / all; box(ctx, a, y, bw, h, i.fill || pal.card, i.edge || pal.line, i.edge ? 2 : 1, 6); const L = i.icon ? 37 : 10; if (i.icon) i.icon(a + 19, y + h / 2); const bigW = i.big === undefined ? 0 : widthOf(ctx, i.big, 18, true); let size = phone ? 12.3 : 12, t; const room_ = bw - L - (bigW ? bigW + 7 : 0) - 6, max = Math.floor((h - 6) / 14); for (;;) { t = wrap(ctx, i.text, room_, size); if (t.length <= max && t.every(s => widthOf(ctx, s, size) <= room_ + 0.5) || size <= 11) break; size -= 0.1; }
+    if (bigW) say(ctx, i.big, a + L, y + h / 2 + 0.5, { size: 18, bold: true, color: i.color || pal.ink }); t.forEach((s, k) => small(ctx, pal, s, a + L + (bigW ? bigW + 7 : 0), y + h / 2 + (k - (t.length - 1) / 2) * 14, { size, color: bigW ? pal.muted : pal.ink })); if (i.go) tap(a, y, bw, h, i.go); a += bw + gap; });
+}
+function cards(ctx, pal, l, x, y, w, h, o = {}) {      // the list of hands, pegged to a line. l: { who, word, look: "done", "now", "next", "out" }
+  const n = o.of || l.length, cw = w / n; ctx.strokeStyle = pal.rope; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x, y + 2); ctx.quadraticCurveTo(x + w / 2, y + 7, x + w, y + 2); ctx.stroke(); const spots = [];
+  const one = (c, i, shift) => { const a = x + i * cw + 3 + shift, b = y + 5, W_ = cw - 6, faint = c.look === "next" || c.look === "out"; ctx.save(); if (faint) ctx.globalAlpha = 0.55; box(ctx, a, b, W_, h, pal.card, c.look === "now" ? pal.accent : pal.mid, c.look === "now" ? 2.6 : 1, 5); const big = Math.min(h - 17, W_ - 6, 34), side = W_ > 86; if (side) { critter(ctx, pal, c.who, a + 8 + big / 2, b + h / 2, big); say(ctx, c.word, a + 14 + big, b + h / 2 + 0.5, { size: 12.5, bold: true, color: pal.ink, max: W_ - big - 18 }); } else { critter(ctx, pal, c.who, a + W_ / 2, b + 2 + big / 2 + 1, big); say(ctx, c.word, a + W_ / 2, b + h - 8, { size: 12, bold: c.look === "now", color: pal.ink, align: "center", max: W_ - 2 }); }
+    if (c.look === "out") cross(ctx, a + W_ / 2, b + h / 2, Math.min(W_, h) * 0.38, pal.bad, 3); ctx.restore(); ctx.fillStyle = pal.rope; ctx.fillRect(a + W_ / 2 - 2, b - 5, 4, 8); if (c.go) tap(a, b - 4, W_, h + 6, c.go); spots.push([a, b, W_, h]); };
+  l.forEach((c, i) => { if (i !== o.drag) one(c, i + (o.first || 0), 0); }); if (o.drag >= 0 && l[o.drag]) one(l[o.drag], 0, o.dragX - x - cw / 2); return spots;
+}
+const mapBox = () => (phone ? { x: 6, u: 3.4 } : { x: 8, u: 6.84 }), middleOf = (R, l) => { let a = 0, b = 0; for (const i of l) { a += i % W + 0.5; b += Math.floor(i / W) + 0.5; } return [R.x + a / l.length * R.u, R.y + b / l.length * R.u]; };
+function tint(ctx, pal, R, l, c, a = 0.5) {      // cells marked with a colour and a border
+  if (!l.length) return; const on = new Set(l), p = shape((x, y) => on.has(at(x, y))); ctx.save(); ctx.beginPath(); ctx.rect(R.x, R.y, W * R.u, H * R.u); ctx.clip(); ctx.translate(R.x, R.y); ctx.scale(R.u, R.u); ctx.globalAlpha = a; ctx.fillStyle = c; ctx.fill(p); ctx.globalAlpha = 1; ctx.strokeStyle = c; ctx.lineWidth = 1.3 / R.u; ctx.stroke(p); ctx.restore();
+}
+const mini = {      // small pictures of what can go wrong
+  0: (ctx, pal, x, y) => { dot(ctx, x, y - 4, 7, pal.sand, pal.sand2, 1.4); arrow(ctx, x, y + 4, x, y + 12, pal.ink, 1.6, 4); }, 1: (ctx, pal, x, y) => { box(ctx, x - 6, y - 11, 12, 15, pal.water, pal.water2, 1.6, 3); arrow(ctx, x, y + 6, x, y + 13, pal.ink, 1.6, 4); }, 2: (ctx, pal, x, y) => { box(ctx, x - 12, y - 8, 24, 16, pal.cave, pal.rim, 1.6, 7); cross(ctx, x, y, 3.6, pal.water2, 1.8); },
+  3: (ctx, pal, x, y) => { box(ctx, x - 12, y - 2, 24, 10, pal.soil, pal.rim, 1.4, 2); line(ctx, [[x - 11, y - 3], [x - 5, y - 3]], pal.moss, 4); line(ctx, [[x + 9, y - 3], [x + 11, y - 3]], pal.moss, 4); }, 4: (ctx, pal, x, y) => { box(ctx, x - 12, y - 9, 24, 12, pal.water, null); box(ctx, x - 12, y + 1, 24, 8, pal.soil, pal.rim, 1.4, 2); line(ctx, [[x - 10, y], [x + 10, y]], pal.dead, 4); }, 5: (ctx, pal, x, y) => drawJar(ctx, pal, x - 12, y + 11, 24, true),
+};
+function faultMarks(ctx, pal, R, m, t) {      // a ring around everything that went wrong
+  const r = l => clamp(Math.sqrt(l.length) * R.u * 0.75, phone ? 6 : 9, phone ? 12 : 22); for (const l of [...clumps(t.sand), ...clumps(t.wet), ...clumps(t.bare), ...clumps(t.dead)]) ring(ctx, pal, ...middleOf(R, l), r(l)); for (const l of t.dry) { const [x, y] = middleOf(R, l); ring(ctx, pal, x, y, r(l)); cross(ctx, x, y, r(l) * 0.4, pal.bad, 2.4); }
+  m.jars.forEach((j, i) => { if (t.jars[i] > 1) ring(ctx, pal, R.x + (j.x + j.s / 2) * R.u, R.y + (j.y + 1 - j.s / 2) * R.u, j.s * R.u * 0.8); });
+}
+// ---------------------------------------------------------------------------
+// The pictures
+// ---------------------------------------------------------------------------
+const KIND = ["air", "soil", "stone", "sand", "pebbles", "water", "a jar", "outside"];
+const why = D => { const a = KIND[D.above]; return D.above === AIR ? "There was air above it, so it got moss." : "Above it was " + a + ", so it got no moss."; };
+const SHOWN_THROWS = 1200, WHY = ["it fits", "in the ground", "no level floor", "no room", "", "in water"];
+const DEN_C = ["#e9a15b", "#7fb08a", "#c98bb0", "#7ea6cf", "#d8bf5a", "#b98f6d"], DEN_WHO = [5, 0, 8, 4, 1, 7];
+function drawDen(ctx, pal, R, e, i) {
+  const x = R.x + e.d.x * R.u, y = R.y + e.d.y * R.u, w = e.d.w * R.u, h = e.d.h * R.u, c = DEN_C[i % 6]; box(ctx, x, y, w, h, c, pal.rim, phone ? 1.6 : 2.4, phone ? 5 : 9); const p = phone ? 2.4 : 5; box(ctx, x + p, y + p, w - 2 * p, h - 2 * p, pal.glass, null, 1, phone ? 3 : 6); const f = y + h - p; ctx.fillStyle = c; ctx.fillRect(x + p, f - (phone ? 2 : 4), w - 2 * p, phone ? 2 : 4);
+  const s = Math.min(h * 0.62, 30); critter(ctx, pal, DEN_WHO[i % 6], x + w * 0.42, f - s * 0.5 - (phone ? 1 : 3), s); if (!phone) { box(ctx, x + w - 34, f - 14, 24, 10, c, pal.rim, 1.4, 3); box(ctx, x + w - 33, f - 18, 8, 6, pal.halo, pal.rim, 1.2, 2); } dot(ctx, x + (phone ? 7 : 13), y + (phone ? 7 : 13), phone ? 6.5 : 8, pal.halo, pal.rim, 1.2); const was = labels; labels = null; say(ctx, String(i + 1), x + (phone ? 7 : 13), y + (phone ? 7.5 : 13.5), { size: phone ? 11 : 12, bold: true, color: pal.ink, align: "center" }); labels = was;
+}
+function dotsOf(ctx, pal, D, x0, y0, g, bw, bh) {      // 720 dots in six blocks, one for each hand that may come first
+  range(6).forEach(k => { const x = x0 + (k % 3) * bw, y = y0 + Math.floor(k / 3) * bh; critter(ctx, pal, SIX[k].who, x + 11, y + 9, 19); small(ctx, pal, cap(SIX[k].name) + " first", x + 24, y + 9.5, { max: bw - 30 });
+    for (let j = 0; j < 120; j++) { const i = k * 120 + j, a = x + 5 + (j % 12) * g, b = y + 25 + Math.floor(j / 12) * g, good = D.sound[i], sure = EVER[i] === 1000, in_ = D.left[i]; if (in_) { if (good && sure) dot(ctx, a, b, g * 0.46, pal.good, pal.halo, 0.8); else if (good) dot(ctx, a, b, g * 0.34, pal.halo, pal.good, 1.8); else dot(ctx, a, b, g * 0.24, pal.mid); } else if (good) { dot(ctx, a, b, g * 0.4, null, sure ? pal.bad : pal.line, 1.4); } else dot(ctx, a, b, 0.9, pal.line); if (i === D.P.order) dot(ctx, a, b, g * 0.68, null, pal.accent, 2.2); tap(a - g / 2, b - g / 2, g, g, () => { state.order = i; }); } });
+}
+function table(ctx, pal, D, x, y, c) {      // the table of rules: a hand on the left comes before a hand above
+  range(6).forEach(k => { critter(ctx, pal, SIX[k].who, x + c * (k + 1.5), y + c * 0.5, Math.min(26, c * 0.78)); critter(ctx, pal, SIX[k].who, x + c * 0.5, y + c * (k + 1.5), Math.min(26, c * 0.78)); });
+  for (let a = 0; a < 6; a++) for (let b = 0; b < 6; b++) { const u = x + c * (b + 1), v = y + c * (a + 1), on = a !== b && isRule(D.P.rules, a, b), cut_ = on && ORDERS.some((o, i) => EVER[i] === 1000 && o.indexOf(a) > o.indexOf(b)); if (a === b) { box(ctx, u + 2, v + 2, c - 4, c - 4, pal.line, null, 1, 4); continue; } box(ctx, u + 2, v + 2, c - 4, c - 4, on ? (cut_ ? pal.badP : pal.goodP) : pal.card, a === D.P.ra && b === D.P.rb ? pal.accent : on ? (cut_ ? pal.bad : pal.good) : pal.line, a === D.P.ra && b === D.P.rb ? 2.4 : 1, 4); if (on) (cut_ ? cross : tick)(ctx, u + c / 2, v + c / 2, c * 0.2, cut_ ? pal.bad : pal.good, 2.6); tap(u, v, c, c, () => { state.ra = a; state.rb = b; state.rules = setRule(state.rules, a, b, !isRule(state.rules, a, b)); }); }
+}
+function strip(ctx, pal, D, parts, x, y, w, h, out) {      // the row of random numbers as bars; the colour says whose hands they fell into
+  const own = D.P.own, C = handColours(pal), many_ = phone ? 240 : 456; box(ctx, x, y, w, h, pal.card, pal.line, 1, 3); if (!own) { const r = row(D.P.seed + "|all"), k = w / many_; for (let i = 0; i < many_; i++) { const v = r(), p = parts.find(q => i >= q[1] && i < q[2]); ctx.fillStyle = p ? C[p[0]] : pal.mid; ctx.fillRect(x + i * k, y + h - 1 - (h - 3) * (0.25 + 0.75 * v), Math.max(1, k * 0.8), (h - 3) * (0.25 + 0.75 * v)); } }
+  else [0, 1, 3, 4, 5].forEach((k, j) => { const p = parts.find(q => q[0] === k), a = x + 3 + j * w / 5, room_ = Math.floor(many_ / 5) - 3, g = (w / 5 - 8) / room_; if (!p) { small(ctx, pal, "left out", a + 4, y + h / 2 + 0.5, { max: w / 5 - 10 }); return; } const r = row(D.P.seed + "|" + NAMES[k]); for (let i = 0; i < Math.min(p[2], room_); i++) { const v = r(); ctx.fillStyle = C[k]; ctx.fillRect(a + i * g, y + h - 1 - (h - 3) * (0.25 + 0.75 * v), Math.max(1, g * 0.8), (h - 3) * (0.25 + 0.75 * v)); } });
+}
+const handColours = pal => [pal.pebble, "#b0705a", pal.sand2, pal.water, pal.moss, pal.jar];
+const PIC = [
+  function (ctx, pal, D) {
+    const { P } = D, R = { ...mapBox(), y: phone ? 112 : 20 }, h = P.hand, l = LIST[h - 1], look = i => (i < h - 1 ? "done" : i === h - 1 ? "now" : "next"), all = LIST.map((c, i) => ({ who: c.who, word: c.word, look: look(i), go: () => { state.hand = i + 1; } }));
+    head_(ctx, pal, h ? "After the " + l.name + ", " + h + " of 9" : "Empty paper", R.x + 2, 9); small(ctx, pal, "one map, 100 × 54 cells", R.x + W * R.u, 9, { align: "right" }); world(ctx, pal, D.m, R.x, R.y, R.u); if (h > 1 && D.changed.length) { const on = new Set(D.changed), p = shape((x, y) => on.has(at(x, y))); ctx.save(); ctx.beginPath(); ctx.rect(R.x, R.y, W * R.u, H * R.u); ctx.clip(); ctx.translate(R.x, R.y); ctx.scale(R.u, R.u); ctx.strokeStyle = pal.halo; ctx.lineWidth = 3.4 / R.u; ctx.stroke(p); ctx.strokeStyle = pal.accent; ctx.lineWidth = 1.7 / R.u; ctx.stroke(p); ctx.restore(); }
+    if (phone) { cards(ctx, pal, all.slice(0, 5), 4, 19, 344, 38, { of: 5 }); cards(ctx, pal, all.slice(5), 4, 64, 344, 38, { of: 5 }); } else cards(ctx, pal, all, 12, 24, 676, 46);
+    const I = h ? [{ icon: (x, y) => critter(ctx, pal, l.who, x, y, 32), text: "The " + l.name + " " + l.does + ".", wide: 1.5 }, { big: num(D.changed.length), text: "of 5,400 cells changed (blue line)", wide: 1.1 }, { text: "Has to know: " + l.needs + ".", wide: 1.1 }] : [{ text: "Nobody has been here yet. Move the slider." }]; if (!h || !phone) boxes(ctx, pal, I, R.x, R.y + H * R.u + 5, W * R.u, 42); else { boxes(ctx, pal, I.slice(0, 1), 6, 302, 340, 50); boxes(ctx, pal, I.slice(1, 2), 6, 358, 340, 50); boxes(ctx, pal, I.slice(2), 6, 414, 340, 50); }
+  },
+  function (ctx, pal, D) {
+    const { P } = D, R = { ...mapBox(), y: phone ? 78 : 20 }, n = D.floors.length, x = D.spot % W, y = Math.floor(D.spot / W); head_(ctx, pal, P.first ? "The snail comes after the moles" : "The snail comes before the moles", R.x + 2, 9); world(ctx, pal, D.m, R.x, R.y, R.u);
+    ctx.save(); ctx.beginPath(); ctx.rect(R.x, R.y, W * R.u, H * R.u); ctx.clip(); if (!P.first) for (const c of clumps(D.floors.filter(i => !D.m.moss[i]))) { const l = c.sort((a, b) => a - b); for (const i of l) line(ctx, [[R.x + (i % W + 0.15) * R.u, R.y + Math.floor(i / W) * R.u], [R.x + (i % W + 0.85) * R.u, R.y + Math.floor(i / W) * R.u]], pal.bad, phone ? 2.4 : 4); } ctx.restore();
+    tap(R.x, R.y, W * R.u, H * R.u, (a, b) => { const c = clamp(Math.floor((a - R.x) / R.u), 0, W - 1), d = clamp(Math.floor((b - R.y) / R.u), 0, H - 1); state.spot = nearest(D.floors, at(c, d)); });
+    const seq = [0, ...(P.first ? [1, 2, 3, 4] : [4, 1, 2, 3]), 5].map(k => ({ who: SIX[k].who, word: SIX[k].word, look: k === 4 ? "now" : "done" })); if (phone) cards(ctx, pal, seq, 4, 19, 344, 46); else cards(ctx, pal, seq, 300, 24, 388, 46);
+    const px = R.x + (x + 0.5) * R.u, py = R.y + y * R.u; const T = phone ? { x: 6, y: 272, w: 340, h: 94 } : { x: 14, y: 26, w: 274, h: 56 }, C = [pal.cave, pal.soil, pal.stone, pal.sand, pal.pebble, pal.water, pal.jar, pal.mid]; box(ctx, T.x, T.y, T.w, T.h, pal.card, pal.accent, 1.6, 6); const q = phone ? 34 : 23, ox = T.x + 10, oy = T.y + (T.h - 2 * q) / 2; box(ctx, ox, oy, q, q, D.above === AIR && y - 1 < D.m.top[x] ? pal.sky : C[D.above], pal.rim, 1, 3); box(ctx, ox, oy + q, q, q, C[D.self], pal.rim, 1, 3); if (D.above === AIR) line(ctx, [[ox + 2, oy + q], [ox + q - 2, oy + q]], pal.moss, 5);
+    const tx = ox + q + 9, tw = T.w - q - 26; const L = ["When the snail came, this floor was " + KIND[D.self] + (D.self === AIR || D.self === WATER ? "" : "") + ".", why(D)]; const t = L.flatMap(s => wrap(ctx, s, tw, 12)); t.forEach((s, i) => small(ctx, pal, s, tx, T.y + T.h / 2 + (i - (t.length - 1) / 2) * 14.5, { color: pal.ink })); ring(ctx, pal, px, py, phone ? 6 : 9, pal.accent);
+    const I = [{ big: D.moss + " of " + n, text: "floor cells have moss", color: D.moss < n ? pal.bad : pal.good }, { text: P.first ? "The caves were there when the snail came" : "No cave was there when the snail came. The red floors stay bare", wide: 1.5 }]; if (phone) { boxes(ctx, pal, I.slice(0, 1), 6, 380, 340, 42); boxes(ctx, pal, I.slice(1), 6, 428, 340, 42); } else boxes(ctx, pal, I, R.x, 395, W * R.u, 42);
+  },
+  function (ctx, pal, D) {
+    const { P, f, F } = D, R = { ...mapBox(), y: phone ? 78 : 20 }; head_(ctx, pal, P.t < 40 ? "The hare stamps: sand falls" : P.t < 100 ? "The frog pours: water runs together" : "Settled", R.x + 2, 9); small(ctx, pal, "moment " + P.t + " of 100", R.x + W * R.u, 9, { align: "right" }); world(ctx, pal, f.m, R.x, R.y, R.u); for (const i of f.drops) dot(ctx, R.x + (i % W + 0.5) * R.u, R.y + (Math.floor(i / W) + 0.5) * R.u, R.u * 0.55, pal.water, pal.water2, 1);
+    if (P.t === 0) { const m = new Map(); for (const [i] of F.falls) if (open(F.start.g[i + W])) m.set(i, 1); for (const l of clumps([...m.keys()])) { const [x] = middleOf(R, l), y = R.y + (Math.max(...l.map(i => Math.floor(i / W))) + 1) * R.u; arrow(ctx, x, y + 2, x, y + (phone ? 11 : 17), pal.halo, 5, phone ? 4 : 6); arrow(ctx, x, y + 2, x, y + (phone ? 11 : 17), pal.accent, 2.4, phone ? 4 : 6); } }
+    const seq = [3, 4, 5, 6].map(i => ({ who: LIST[i].who, word: LIST[i].word, look: i < 5 || P.t >= 100 ? "done" : (P.t < 40) === (i === 5) ? "now" : P.t < 40 ? "next" : "done", go: i > 4 ? () => { state.t = i === 5 ? 0 : 40; } : null })); if (phone) cards(ctx, pal, seq, 4, 19, 344, 46); else cards(ctx, pal, seq, 200, 24, 300, 46);
+    const I = [{ big: String(f.sand), text: "of " + F.falls.length + " loose cells of sand still fall", color: f.sand ? pal.bad : pal.good }, { big: P.t < 40 ? "–" : String(f.water), text: P.t < 40 ? "water comes later" : "of " + F.paths.length + " cells of water are on the way or wait", color: f.water && P.t >= 40 ? pal.bad : pal.good }]; if (phone) { boxes(ctx, pal, I.slice(0, 1), 6, 284, 340, 48); boxes(ctx, pal, I.slice(1), 6, 340, 340, 48); boxes(ctx, pal, [{ text: "Sand asks: what’s right under me? Water asks: which free place is the lowest that I can reach without going up?" }], 6, 396, 340, 62); } else boxes(ctx, pal, I, R.x, 395, W * R.u, 42);
+  },
+  function (ctx, pal, D) {
+    const { P } = D, R = { ...mapBox(), y: phone ? 78 : 20 }; head_(ctx, pal, "Your order, from left to right", R.x + 2, 9); say(ctx, D.sum ? plural(D.sum, "fault") : "no fault: a sound world", R.x + W * R.u, 9, { size: 13, bold: true, color: D.sum ? pal.bad : pal.good, align: "right" }); world(ctx, pal, D.m, R.x, R.y, R.u); faultMarks(ctx, pal, R, D.m, D.t);
+    const L = D.order.map((k, i) => ({ who: SIX[k].who, word: SIX[k].word, look: i === P.pick ? "now" : "done" })), g = pull ? { drag: P.pick, dragX: pull.x } : {}; CARDS = phone ? { x: 4, w: 344, y: 19, h: 46 } : { x: 12, w: 676, y: 24, h: 46 }; cards(ctx, pal, L, CARDS.x, CARDS.y, CARDS.w, CARDS.h, g);
+    const I = D.n.map((n, i) => ({ icon: (x, y) => mini[i](ctx, pal, x - 1, y), big: String(n), text: FAULTS[i], color: n ? pal.bad : pal.good, edge: n ? pal.bad : null })); if (phone) { boxes(ctx, pal, I.slice(0, 3), 6, 284, 340, 44); boxes(ctx, pal, I.slice(3), 6, 334, 340, 44); const t = D.sum ? storyOf(D) : "Every hand found what it needs. There are more orders like this one: step 8 counts them."; boxes(ctx, pal, [{ text: t }], 6, 384, 340, 86); } else boxes(ctx, pal, I, R.x, 395, W * R.u, 42);
+  },
+  function (ctx, pal, D) {
+    const { P } = D, R = { ...mapBox(), y: phone ? 112 : 20 }; head_(ctx, pal, P.late ? "The magpie comes last, after the mouse" : "The magpie comes first, long before the mouse", R.x + 2, 9); world(ctx, pal, D.m, R.x, R.y, R.u); for (const j of D.broken) ring(ctx, pal, R.x + (j.x + j.s / 2) * R.u, R.y + (j.y + 1 - j.s / 2) * R.u, Math.max(9, j.s * R.u * 0.78));
+    const X = phone ? 6 : 14, w = phone ? 340 : 672, cw = w / 6, y = phone ? 34 : 38, h = phone ? 72 : 48; small(ctx, pal, "Broken of 100 jars, by size, counted on 1,000 hills" + (phone ? "" : ". Tap a size:"), X + 2, y - (phone ? 10 : 8), { max: w, color: pal.ink }); SIZES.forEach((s, i) => { const a = X + i * cw + 2, on = s === P.size, v = D.share[i]; box(ctx, a, y, cw - 4, h, pal.card, on ? pal.accent : pal.mid, on ? 2.6 : 1, 5); const js = phone ? 7 + s * 3.4 : 9 + s * 5; if (phone) { drawJar(ctx, pal, a + (cw - 4) / 2 - js / 2, y + 31, js); small(ctx, pal, s + "×" + s, a + (cw - 4) / 2, y + 41, { align: "center" }); say(ctx, pc(v), a + (cw - 4) / 2, y + 59, { size: 16, bold: true, color: v ? pal.bad : pal.good, align: "center" }); } else { drawJar(ctx, pal, a + 26 - js / 2, y + 43, js); small(ctx, pal, s + " × " + s, a + 52, y + 14); say(ctx, pc(v), a + 52, y + 33, { size: 17, bold: true, color: v ? pal.bad : pal.good }); } tap(a, y, cw - 4, h, () => { state.size = s; }); });
+    const n = D.put.length, b = D.broken.length, j = D.broken[0], I = [{ big: b + " of " + n, text: plural(n, "jar").replace(/^.*?\s/, "") + " broken on this hill", color: b ? pal.bad : pal.good }, { wide: 1.7, text: !n ? "No place on this hill is large enough for such a jar. Make it smaller, or try another hill" : j ? "One hit is enough. The first broken jar had " + (P.size * P.size === 1 ? "its only cell" : hitsOf(D.m, j) + " of its " + P.size * P.size + " cells") + " hit by pebbles" : P.late ? "This time the pebbles missed every jar. Try another size, or another hill" : "The pebbles were there already, so the mouse put the jars beside them or on top" }]; if (phone) { boxes(ctx, pal, I.slice(0, 1), 6, 314, 340, 48); boxes(ctx, pal, I.slice(1), 6, 370, 340, 62); } else boxes(ctx, pal, I, R.x, 395, W * R.u, 42);
+  },
+  function (ctx, pal, D) {
+    const { P } = D, R = { ...mapBox(), y: phone ? 88 : 20 }, n = D.l.length, C = [pal.good, pal.ink, pal.jar, pal.bad, pal.mid, pal.water2], endless = P.limit === 3; head_(ctx, pal, "A jar of " + P.big + " × " + P.big + " cells looks for a place", R.x + 2, 9); world(ctx, pal, D.m, R.x, R.y, R.u); const M = Math.min(n, SHOWN_THROWS), rr = phone ? 1.3 : 2; for (let i = n - M; i < n; i++) { const [x, y, w] = D.l[i]; if (!w) continue; const a = R.x + (x + 0.5) * R.u, b = R.y + (y + 0.5) * R.u; if (w === 1) { ctx.globalAlpha = 0.5; cross(ctx, a, b, rr * 0.8, pal.ink, phone ? 0.7 : 1); ctx.globalAlpha = 1; } else dot(ctx, a, b, rr, C[w], pal.outline, 0.6); }
+    if (D.ok) { const [x, y] = D.l[n - 1]; drawJar(ctx, pal, R.x + x * R.u, R.y + (y + 1) * R.u, P.big * R.u); ring(ctx, pal, R.x + (x + P.big / 2) * R.u, R.y + (y + 1 - P.big / 2) * R.u, Math.max(9, P.big * R.u * 0.8), pal.good); }
+    const L = [[1, "in the ground"], [3, "no room"], [2, "no level floor"], [5, "in water"]], X = phone ? 6 : 14, w = phone ? 172 : 168; L.forEach(([k, t], i) => { const a = X + (phone ? i % 2 : i) * w, b = phone ? 30 + Math.floor(i / 2) * 26 : 28, z = w - 5, q = phone ? 23 : 44; box(ctx, a, b, z, q, pal.card, pal.mid, 1, 5); if (k === 1) cross(ctx, a + 13, b + q / 2, 3.4, pal.ink, 1.6); else dot(ctx, a + 13, b + q / 2, 4.6, C[k], pal.outline, 0.9); if (phone) { small(ctx, pal, t, a + 24, b + q / 2 + 0.5, { color: pal.ink }); say(ctx, num(D.why[k]), a + z - 8, b + q / 2 + 0.5, { size: 13, bold: true, color: pal.ink, align: "right" }); } else { say(ctx, num(D.why[k]) + " throws", a + 26, b + 14, { size: 13, bold: true, color: pal.ink }); small(ctx, pal, t, a + 26, b + 31); } });
+    const N = D.places.l.length, I = [D.ok ? { big: "Throw " + num(n), text: "stood", color: pal.good, edge: pal.good } : { big: num(n) + " throws", text: endless ? (D.places.l.length ? "and none stood yet. This page stopped it" : "and no end. This page stopped it") : "and none stood. The mouse gives up", color: pal.bad, edge: pal.bad, wide: 1.6 }, { big: num(N), text: N === 1 ? "place on this hill where it fits" : "places on this hill where it fits" }, { big: N ? "1 in " + num(1 / D.places.p) : "never", text: N ? "throws hits one, on average" : "can a throw hit one", wide: 1.15 }]; if (phone) { boxes(ctx, pal, I.slice(0, 1), 6, 290, 340, 54); boxes(ctx, pal, I.slice(1, 2), 6, 352, 340, 44); boxes(ctx, pal, I.slice(2), 6, 404, 340, 44); } else boxes(ctx, pal, I, R.x, 395, W * R.u, 42);
+  },
+  function (ctx, pal, D) {
+    const { P } = D, R = { ...mapBox(), y: phone ? 88 : 20 }, n = P.dens, all = D.dens; head_(ctx, pal, ["Nobody asks what’s taken", "Everybody asks first", "All ask, only the last one doesn’t"][P.ask], R.x + 2, 9); world(ctx, pal, D.m, R.x, R.y, R.u); all.forEach((e, i) => { if (e.d) drawDen(ctx, pal, R, e, i); });
+    for (const [i, j] of D.cross) { const a = all[i].d, b = all[j].d, x0 = Math.max(a.x, b.x), y0 = Math.max(a.y, b.y), x1 = Math.min(a.x + a.w, b.x + b.w), y1 = Math.min(a.y + a.h, b.y + b.h), X = R.x + x0 * R.u, Y = R.y + y0 * R.u, w = (x1 - x0) * R.u, h = (y1 - y0) * R.u; ctx.save(); ctx.beginPath(); ctx.rect(X, Y, w, h); ctx.clip(); for (let k = -h; k < w; k += phone ? 6 : 9) line(ctx, [[X + k, Y + h], [X + k + h, Y]], pal.bad, phone ? 1.4 : 2); ctx.restore(); box(ctx, X, Y, w, h, null, pal.bad, phone ? 1.8 : 2.4, 2); }
+    const X = phone ? 4 : 12, w = phone ? 344 : 676, cw = Math.min(w / (phone ? 7 : 14), 56), y = phone ? 20 : 26; if (P.ask === 0) { box(ctx, X, y, phone ? 344 : 300, phone ? 60 : 30, pal.card, pal.mid, 1, 5); small(ctx, pal, "The list of taken areas is empty.", X + 10, y + (phone ? 30 : 15), { color: pal.ink }); }
+    else all.forEach((e, i) => { const a = X + (phone ? i % 7 : i) * cw, b = y + (phone ? Math.floor(i / 7) * 32 : 0), q = phone ? 29 : 46; box(ctx, a + 1, b, cw - 3, q, pal.card, e.d ? pal.mid : pal.bad, e.d ? 1 : 1.8, 4); if (phone) { say(ctx, String(i + 1), a + 6, b + 15, { bold: true, color: pal.ink }); if (e.d) critter(ctx, pal, DEN_WHO[i % 6], a + 33, b + 15, 20); else cross(ctx, a + 33, b + 15, 6, pal.bad, 2.4); } else { say(ctx, "No. " + (i + 1), a + (cw - 1) / 2, b + 10, { size: 12, bold: true, color: pal.ink, align: "center" }); if (e.d) critter(ctx, pal, DEN_WHO[i % 6], a + (cw - 1) / 2, b + 30, 24); else cross(ctx, a + (cw - 1) / 2, b + 30, 7, pal.bad, 3); } });
+    const miss = n - D.built, I = [{ big: String(D.cross.length), text: (D.cross.length === 1 ? "pair of dens cuts" : "pairs of dens cut") + " into each other", color: D.cross.length ? pal.bad : pal.good }, { big: String(miss), text: miss === 1 ? "den found no place" : "dens found no place", color: miss ? pal.bad : pal.good }, { wide: 1.35, text: "On 1,000 hills, " + n + (n === 1 ? " den" : " dens") + ": " + D.counted[P.ask][0].toFixed(1) + " such pairs and " + D.counted[P.ask][1].toFixed(1) + " without a place on average" }]; if (phone) { boxes(ctx, pal, I.slice(0, 1), 6, 290, 340, 48); boxes(ctx, pal, I.slice(1, 2), 6, 346, 340, 48); boxes(ctx, pal, I.slice(2), 6, 402, 340, 58); } else boxes(ctx, pal, I, R.x, 395, W * R.u, 42);
+  },
+  function (ctx, pal, D) {
+    const { P } = D, n = D.rules.length; head_(ctx, pal, phone ? "All 720 orders on this hill" : "All 720 orders of the six hands, tried on this hill", 8, 9); const lost = D.ever - D.stayEver, done = D.stay === D.ever && !lost;
+    const order = (x, y, w, h) => { box(ctx, x, y, w, h, pal.card, pal.accent, 1.6, 6); const k = phone ? 30 : 38; D.order.forEach((q, i) => critter(ctx, pal, SIX[q].who, x + 20 + i * k, y + h / 2, phone ? 24 : 28)); say(ctx, D.n ? plural(D.n, "fault") : "sound", x + w - 10, y + h / 2 + 0.5, { size: 14, bold: true, color: D.n ? pal.bad : pal.good, align: "right" }); };
+    const I = [{ big: String(D.stay), text: phone ? "of 720 orders are left" : "of 720 orders obey your rules", color: done ? pal.good : pal.ink, edge: done ? pal.good : null }, { big: D.stayEver + " of " + D.ever, text: "big green dots are still there", color: lost ? pal.bad : pal.good }];
+    if (phone) { dotsOf(ctx, pal, D, 4, 20, 9.3, 115, 124); table(ctx, pal, D, 2, 270, 28); small(ctx, pal, "Left before above", 204, 282, { max: 146, color: pal.ink }); boxes(ctx, pal, I.slice(0, 1), 204, 294, 144, 60); boxes(ctx, pal, I.slice(1), 204, 360, 144, 60); small(ctx, pal, "✓ and ✗: your rules", 204, 436, { max: 146 }); small(ctx, pal, "Tap a square", 204, 453, { max: 146 }); }
+    else { dotsOf(ctx, pal, D, 8, 26, 10.6, 134, 142); order(8, 318, 396, 42); small(ctx, pal, "The order you tapped. Step 4 shows its hill.", 12, 371); table(ctx, pal, D, 424, 40, 38); small(ctx, pal, "Your rules: left comes before above", 692, 9, { align: "right" }); boxes(ctx, pal, [{ big: D.here + " of 720", text: "sound here" }, { big: String(D.ever), text: "sound on all 1,000 hills that we tried" }], 8, 390, 396, 46); boxes(ctx, pal, I, 424, 318, 268, 60); boxes(ctx, pal, [{ text: done ? "Solved. These " + n + " rules pick out exactly the orders that always work." : lost ? "A rule of yours throws out orders that work (red rings)." : "Add rules until only the green dots are left.", fill: done ? pal.goodP : pal.card }], 424, 390, 268, 46); }
+  },
+  function (ctx, pal, D) {
+    const { P } = D, u = phone ? 2.8 : 3.38, X = phone ? [36, 36] : [8, 354], Y = phone ? [22, 196] : [94, 94], C = handColours(pal), who = SIX[P.skip].name; const top_ = phone ? 0 : 1; if (top_) { cards(ctx, pal, SIX.map((c, k) => ({ who: c.who, word: c.word, look: k === P.skip ? "out" : "done", go: () => { state.skip = k; } })), 8, 18, 684, 46); head_(ctx, pal, P.own ? "A row of random numbers for each hand" : "One row of random numbers for all", 10, 9); }
+    [["The whole list", D.a.m], ["The same without the " + who, D.b.m]].forEach(([t, m], i) => { head_(ctx, pal, t, X[i] + 2, Y[i] - 10, { color: i ? pal.bad : pal.ink }); world(ctx, pal, m, X[i], Y[i], u); }); tint(ctx, pal, { x: X[1], y: Y[1], u }, D.diff, pal.bad, 0.3);
+    const sy = phone ? [366, 392] : [296, 332], sw = phone ? 282 : 580, sx = phone ? 64 : 112; if (phone) { small(ctx, pal, "all", 60, sy[0] + 10, { align: "right" }); small(ctx, pal, "one less", 60, sy[1] + 10, { align: "right" }); } else { small(ctx, pal, "the whole list", 106, sy[0] + 14, { align: "right" }); small(ctx, pal, "one hand less", 106, sy[1] + 14, { align: "right" }); } strip(ctx, pal, D, D.a.parts, sx, sy[0], sw, phone ? 20 : 28); strip(ctx, pal, D, D.b.parts, sx, sy[1], sw, phone ? 20 : 28);
+    if (!phone) { let a = 112 + small(ctx, pal, "The first random numbers, and who draws them:", 112, 372) + 16; SIX.forEach((c, k) => { if (k === 2) return; dot(ctx, a, 372, 5, C[k]); a += 8 + small(ctx, pal, c.name, a + 8, 372) + 11; }); }
+    const few = v => (v > 0 && v < 1 ? "<1" : pc(v)) + "%", I = [{ big: few(D.diff.length / 54), text: "of the map differs (red)" + (phone ? "" : ", " + num(D.diff.length) + " of 5,400 cells"), color: pal.bad }, { text: (phone ? "" : "With " + (P.own ? "one row for all" : "a row for each") + " it would be " + few(D.other / 54) + ". ") + "On 1,000 hills: " + (DATA.rows ? few(DATA.rows[P.skip][0]) + " with one row, " + few(DATA.rows[P.skip][1]) + " with a row for each" : ""), wide: 1.3 }]; if (phone) boxes(ctx, pal, I, 6, 420, 340, 56); else boxes(ctx, pal, I, 8, 390, 684, 46);
+  },
+  function (ctx, pal, D) {
+    const { P } = D, R = { ...mapBox(), y: phone ? 24 : 20 }; head_(ctx, pal, "The crew sees only the frame", R.x + 2, 9); small(ctx, pal, "outside it: the finished hill", R.x + W * R.u, 9, { align: "right" }); world(ctx, pal, D.whole, R.x, R.y, R.u); const x0 = R.x + P.from * R.u, w = P.wide * R.u, h = H * R.u; ctx.save(); ctx.globalAlpha = 0.62; ctx.fillStyle = pal.bg; ctx.fillRect(R.x, R.y, x0 - R.x, h); ctx.fillRect(x0 + w, R.y, R.x + W * R.u - x0 - w, h); ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.rect(x0, R.y, w, h); ctx.clip(); world(ctx, pal, D.m, R.x, R.y, R.u); tint(ctx, pal, R, D.diff, pal.bad, 0.3); ctx.restore(); box(ctx, x0, R.y, w, h, null, pal.halo, 6, 3); box(ctx, x0, R.y, w, h, null, pal.accent, 3, 3); tap(R.x, R.y, W * R.u, h, a => { state.from = clamp(Math.round((a - R.x) / R.u - P.wide / 2), 0, W - P.wide); });
+    const I = [{ big: pc(100 * D.diff.length / D.cells) + "%", text: "of the frame came out wrong (red)", color: D.diff.length ? pal.bad : pal.good, edge: D.diff.length ? pal.bad : pal.good }, { text: DATA.piece ? "Frames of this width on 1,000 hills: " + pc(DATA.piece[(P.wide - 10) / 5]) + "% wrong on average" : "" }, { big: "0%", text: "wrong with a formula that can be asked cell by cell", color: pal.good }]; if (phone) { boxes(ctx, pal, I.slice(0, 1), 6, 228, 340, 50); boxes(ctx, pal, I.slice(1, 2), 6, 286, 340, 50); boxes(ctx, pal, I.slice(2), 6, 344, 340, 50); boxes(ctx, pal, [{ text: "With the list, all nine hands must finish the whole map before the first step in it." }], 6, 402, 340, 50); } else boxes(ctx, pal, I, R.x, 395, W * R.u, 42);
+  },
+];
+let CARDS = { x: 0, w: 1, y: 0, h: 0 }, pull = null;
+const hitsOf = (m, j) => { let n = 0; for (let u = 0; u < j.s; u++) for (let v = 0; v < j.s; v++) n += m.g[at(j.x + u, j.y - v)] !== JAR; return n; };
+function storyOf(D) {      // the first rule that this order breaks, in words
+  const l = NEEDED.filter(([a, b]) => D.order.indexOf(a) > D.order.indexOf(b)), T = { "1,2": "The hare stamped before the moles dug, so sand hangs over the new caves.", "2,3": "The frog came before the hare: sand falls into the pools and pushes the water up.", "3,4": "The snail came before the frog: water covers some of the moss.", "3,5": "The mouse came before the frog, so jars may stand in water.", "0,5": "The magpie came after the mouse, and pebbles can hit the jars." }; return l.length ? T[l[0].join()] : "";
+}
+function draw(cv, P, scale) {
+  const t0 = performance.now(), D = measure(P); phone = P.narrow; const [w, h] = phone ? PHONE : WIDE; sharp = scale || Math.min(3, Math.max(1.5, window.devicePixelRatio || 1)); if (cv.width !== Math.round(w * sharp) || cv.height !== Math.round(h * sharp)) { cv.width = Math.round(w * sharp); cv.height = Math.round(h * sharp); } const ctx = cv.getContext("2d"), pal = palette(); ctx.save(); ctx.setTransform(sharp, 0, 0, sharp, 0, 0); ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, w, h); if (cv === view) hits = []; PIC[P.step](ctx, pal, D); ctx.restore();      // so that nothing of one picture is left in the next
+  return { D, ms: performance.now() - t0 };
+}
+// ---------------------------------------------------------------------------
+// The words of each step: name, title, text, and one sentence for the compact frame
+// ---------------------------------------------------------------------------
+const STEPS = [
+  ["List", () => "One map, and nine hands one after the other",
+    () => "Each animal does one job on the whole map, then the next one comes. Such a job is called a pass. Nobody has a plan of the hill: all that the next one knows is what the map holds now. Move the slider and watch the land grow.",
+    D => (D.P.hand ? cap(LIST[D.P.hand - 1].does.replace(/^(.)/, "the " + LIST[D.P.hand - 1].name + " $1")) + "." : "The paper is empty.") + " Move the slider and watch the land grow."],
+  ["See", D => (D.P.first ? "The snail finds what the moles left" : "The snail is too early"),
+    D => "The snail lays moss on every floor of soil or stone with air right above it. " + (D.P.first ? "Here the moles dug first, so it found the floors of the caves too." : "Here it came before the moles. There were no caves yet, and nobody goes back later, so their floors stay bare.") + " Tap any floor to see what the snail found at that spot.",
+    D => (D.P.first ? "The caves were there, so their floors got moss." : "No caves yet, so their floors stay bare.") + " Tap a floor."],
+  ["Settle", () => "Sand must fall, and water must run together",
+    () => "Press Play: the hare stamps, and all sand that hangs over a hole falls until something holds it. Then the frog pours water in lumps, and each bit runs to the lowest free place that it can reach without going up. One look at a single cell isn’t enough for that: sand and water must know what’s around them.",
+    D => (D.P.t === 0 ? "The arrows show sand with nothing under it. Press Play." : D.P.t < 40 ? "Sand falls until something holds it." : D.P.t < 100 ? "Each drop looks for the lowest place that it can reach." : "Everything lies still. Nothing can fall any lower.")],
+  ["Order", D => (D.sum ? "Your order, and what went wrong" : "A sound world"),
+    D => "Drag the cards into another order. The six hands work from left to right, and a red ring marks everything that went wrong. " + (D.sum ? storyOf(D) + " Can you get to zero?" : "Nothing went wrong this time. Try to break it: put the frog before the moles, or the hare after the frog."),
+    D => (D.sum ? plural(D.sum, "fault") + ". Drag the cards until none is left." : "No fault. Now try to break it.")],
+  ["Break", D => (D.P.late ? "Big things break when rough work comes late" : "Rough work first, and nothing breaks"),
+    D => "The magpie puts pebbles into the ground and doesn’t look at what else is there. A jar takes up several cells, and one hit is enough to break it. So the bigger a thing is, the more easily late work ruins it. A community guide for people who change Terraria gives the same advice: do rough work on the land early, and put down things that take up several cells late.",
+    D => (!D.put.length ? "No jar of this size finds a place here. Make it smaller." : D.P.late ? plural(D.broken.length, "jar") + " of " + D.put.length + " broken. " + (D.P.size < 6 ? "Make the jars bigger, or let" : "Let") + " the magpie come first." : "No jar is broken. Now let the magpie come after the mouse.")],
+  ["Try", D => (D.ok ? "Throw, test, throw again" : D.P.limit === 3 && !D.places.l.length ? "Without a limit it would never end" : "Give up after a number of tries"),
+    D => "The mouse doesn’t search for a place. It throws a spot by chance, tests it (is there a level floor, and room above?), and throws again if it doesn’t fit. " + (D.places.l.length ? "That works well as long as a place exists. Now make the jar bigger until no place is left." : "Here no place exists, so only a limit can end it. A community guide on making Terraria worlds warns of just this: without a limit the search may never end."),
+    D => (D.ok ? "Throw " + num(D.l.length) + " fits. Make the jar bigger." : D.places.l.length ? "There’s a place, but the limit came first." : "No place exists. Only a limit can end this.")],
+  ["Taken", D => (D.P.ask === 1 ? "A list of what’s taken" : !D.cross.length ? "Nobody is in the way, by luck" : D.P.ask === 0 ? "Without a list, they build into each other" : "One who doesn’t ask is enough"),
+    D => "Whoever builds a den writes down which area it takes, and whoever comes later asks this list first. " + (D.P.ask === 0 ? "Here nobody asks, so " + (D.cross.length ? "dens cut into each other." : "only luck keeps the dens apart.") : D.P.ask === 1 ? "No two dens meet, but when it gets crowded, some find no place at all." : "Only the last one doesn’t ask, and nothing stops it: the list helps only if everybody asks.") + " A community guide says that Terraria keeps such a list too, for things that shouldn’t overlap.",
+    D => (D.P.ask !== 1 && !D.cross.length ? "No two dens meet yet. Add more, or take another hill." : D.P.ask === 0 ? "Red stripes: two dens in one place. Let everybody ask." : D.P.ask === 1 ? "No den cuts into another. Add more and see who’s left over." : "A list helps only if everybody asks it.")],
+  ["All orders", D => (D.stay === D.ever && D.stayEver === D.ever ? "Five small rules are enough" : "How many of 720 orders are sound?"),
+    D => "We tried all 720 orders of the six hands. Only " + D.ever + " give a sound world on every hill that we took (big green dots)" + (D.here > D.ever ? ", and " + (D.here - D.ever) + " more are just lucky here (green rings)" : "") + ". Which rules pick them out? Tap a square in the table: the hand on the left must then come before the one above, and every dot that breaks this rule fades.",
+    D => (D.stay === D.ever && D.stayEver === D.ever ? "Solved: only the orders that always work are left." : "Tap squares in the table until only big green dots are left.")],
+  ["Numbers", D => (D.P.own ? "With a row for each, only what depends on it changes" : D.P.skip ? "One row for all: later hands get other numbers" : "One hand less, another hill"),
+    D => (D.P.own ? "Here each hand has a row of random numbers of its own. Leave one out, and the others still draw the same numbers as before, so only what depends on its work changes." : "Here all six hands draw their random numbers from one long row. Leave one out, and its numbers fall to the next hand, so everybody after it does something else.") + (D.P.narrow ? " Choose who is left out" : " Tap a card to leave that hand out") + " (the hare draws no numbers).",
+    D => "Without the " + SIX[D.P.skip].name + ", " + pc(D.diff.length / 54) + "% of the map differs. " + (D.P.own ? "Now try one row for all." : "Now try a row for each.")],
+  ["Piece", D => (D.P.wide === 100 ? "Only the whole map is right" : "You can’t have just a piece"),
+    () => "Somebody wants to walk on this piece now, so the crew works only inside the frame. But moles that begin outside don’t come, and water from outside doesn’t run in: red cells came out differently from the finished hill. That’s the price of the list: the whole map must be there before the first step in it. A hill made by a formula can be asked cell by cell.",
+    D => (D.P.wide === 100 ? "With the whole map in the frame, nothing is wrong." : pc(100 * D.diff.length / D.cells) + "% of the frame is wrong. Move the frame, or make it wider.")],
+];
+const titleOf = D => STEPS[D.s][1](D), textOf = D => STEPS[D.s][2](D), captionOf = D => STEPS[D.s][3](D), headOf = D => "Step " + (D.s + 1) + " of " + N_STEPS + ": " + titleOf(D);
+const SEEN_AS = ["A cut through a hill by the sea, and nine cards with the animals that work on it one after the other", "A cut through the hill with moss on some floors, and a small picture of what the snail found at one spot", "A cut through the hill while sand falls and water runs together", "A cut through the hill with red rings around faults, and six cards in the order in which the animals work", "A cut through the hill with jars of one size, and how many of 100 such jars break", "A cut through the hill with marks where the mouse threw its spots", "A cut through a hill with numbered dens in it", "720 dots, one for each order of the six animals, and a table of rules", "Two cuts through the same hill, one of them made without one animal, with the differences in red, and the random numbers as bars", "A cut through the hill with a frame in which the animals worked without seeing the rest"];
+// ---------------------------------------------------------------------------
+// Beside the picture: the legend, and the inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id), view = $("view"), el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+const aside = f => { const p = phone, h = hits; phone = false; f(); phone = p; hits = h; };
+const placeOf = i => "column " + (i % W + 1) + ", row " + (Math.floor(i / W) + 1);
+function renderSide(D) {
+  const side = $("side"), { s, P } = D, pal = palette(), p = x => side.append(el("p", x)), h3 = t => side.append(el("h3", t)); side.textContent = ""; const legend = () => { h3("Legend"); aside(() => {
+    const lg = el("ul", null, "legend"), item = (m, text) => { const li = el("li"), c = el("canvas"); c.width = 76; c.height = 56; c.style.width = "38px"; c.style.height = "28px"; c.style.flex = "none"; const ctx = c.getContext("2d"); ctx.scale(2, 2); m(ctx, 19, 14); li.append(c, el("span", text)); lg.append(li); }, patch = c => (ctx, x, y) => box(ctx, x - 13, y - 9, 26, 18, c, pal.rim, 1.4, 6);
+    if (s !== S_.ALL) { item(patch(pal.soil), "soil"); item(patch(pal.stone), "stone"); item(patch(pal.sand), "sand"); item(patch(pal.pebble), "pebbles"); } if (![S_.ALL, S_.TAKEN].includes(s)) { item(patch(pal.cave), "a cave"); item(patch(pal.water), "water"); item((c, x, y) => { box(c, x - 13, y, 26, 9, pal.soil, pal.rim, 1.4, 3); line(c, [[x - 11, y], [x + 11, y]], pal.moss2, 5); line(c, [[x - 11, y], [x + 11, y]], pal.moss, 3); }, "moss on a floor"); if (s !== S_.SETTLE) item((c, x, y) => drawJar(c, pal, x - 12, y + 12, 24), "a jar"); }
+    if (s === S_.ORDER) FAULTS.forEach((t, i) => item((c, x, y) => mini[i](c, pal, x, y), t)); if (s === S_.BREAK) item((c, x, y) => drawJar(c, pal, x - 12, y + 12, 24, true), "a broken jar"); if (s === S_.TRIES) { item((c, x, y) => { dot(c, x - 8, y, 4, pal.bad, pal.outline, 0.8); dot(c, x + 3, y, 4, pal.jar, pal.outline, 0.8); dot(c, x + 14, y, 4, pal.water2, pal.outline, 0.8); }, "throws that failed; the last " + num(SHOWN_THROWS) + " are drawn"); } if (s === S_.TAKEN) item((c, x, y) => box(c, x - 13, y - 9, 26, 18, pal.glass, DEN_C[0], 4, 5), "a den"); if (s === S_.ROWS || s === S_.PIECE) item((c, x, y) => { c.globalAlpha = 0.45; box(c, x - 13, y - 9, 26, 18, pal.bad, null); c.globalAlpha = 1; box(c, x - 13, y - 9, 26, 18, null, pal.bad, 1.4); }, "came out differently");
+    if (s === S_.ALL) { item((c, x, y) => dot(c, x, y, 7, pal.good), "sound on all 1,000 hills"); item((c, x, y) => dot(c, x, y, 5, pal.halo, pal.good, 2.4), "sound here by luck"); item((c, x, y) => dot(c, x, y, 3.4, pal.mid), "has faults"); item((c, x, y) => dot(c, x, y, 6, null, pal.bad, 1.8), "sound, but against your rules"); SIX.forEach(q => item((c, x, y) => critter(c, pal, q.who, x, y, 26), q.name + ": " + q.does)); } side.append(lg);
+  }); };
+  if (!P.inside) { legend(); p("Tick “Show the inside” for the numbers behind this step."); return; } h3("The inside");
+  const table_ = (hd, rows) => { const w = el("div", null, "long"), pre = el("pre"), all = [hd, ...rows].map(r => r.map(String)), wd = hd.map((_, i) => Math.max(...all.map(r => r[i].length))); pre.textContent = all.map(r => r.map((c, i) => (i ? c.padStart(wd[i]) : c.padEnd(wd[i]))).join(hd.length > 5 ? " " : "  ")).join("\n"); w.tabIndex = 0; w.setAttribute("role", "region"); w.setAttribute("aria-label", "Table of numbers"); w.append(pre); side.append(w); };
+  if (s === S_.LIST) { p("Cells that each hand changed, and random numbers that it drew."); table_(["hand", "cells", "numbers"], LIST.map((l, i) => [i + 1 + " " + l.name, num(D.S.changed[i + 1].length), i < 3 ? "–" : num(D.S.used[i])])); p("The three hands of the land share a row of numbers of their own."); }
+  if (s === S_.SEES) { p("The ringed floor is in " + placeOf(D.spot) + ". When the snail came:"); table_(["cell", "held"], [["above", KIND[D.above]], ["floor", KIND[D.self]]]); p("The snail’s question: is this cell soil or stone, and is the one above it air?"); table_(["at the end", "cells"], [["floors", D.floors.length], ["with moss", D.moss], ["bare", D.floors.length - D.moss]]); }
+  if (s === S_.SETTLE) { const len = D.F.paths.map(q => q.length - 1); table_(["", ""], [["loose sand", D.F.falls.length + " cells"], ["longest fall", D.F.most + " cells"], ["water that runs", len.length + " cells"], ["longest way", Math.max(0, ...len) + " cells"]]); p("The first drops on their way, from cell to cell:"); table_(["from (column, row)", "to", "steps"], D.F.paths.slice(0, 12).map(q => [[q[0] % W + 1, Math.floor(q[0] / W) + 1].join(), [q[q.length - 1] % W + 1, Math.floor(q[q.length - 1] / W) + 1].join(), q.length - 1])); }
+  if (s === S_.ORDER) { table_(["fault", "count", "cells"], FAULTS.map((f, i) => [f, D.n[i], i < 5 ? [D.t.sand, D.t.wet, D.t.dry.flat(), D.t.bare, D.t.dead][i].length : "–"])); p("Cells that touch count as one fault. Rules that this order breaks:"); const l = NEEDED.filter(([a, b]) => D.order.indexOf(a) > D.order.indexOf(b)); table_(["first", "later"], l.length ? l.map(q => q.map(k => SIX[k].name)) : [["none", ""]]); }
+  if (s === S_.BREAK) { p("Jars on this hill (" + D.put.length + " of " + SOME + " found a place):"); table_(["jar", "column", "row", "hit"], D.put.map((j, i) => [i + 1, j.x + 1, j.y + 1, hitsOf(D.m, j) + " of " + j.s * j.s])); table_(["size", "last", "first"], SIZES.map((v, i) => [v + "×" + v, (DATA.late || [])[i] + "%", (DATA.early || [])[i] + "%"])); p("Broken on 1,000 hills if the magpie comes last, or first."); }
+  if (s === S_.TRIES) { p("The last throws:"); table_(["throw", "column", "row", "result"], D.l.slice(-12).map((q, i) => [Math.max(0, D.l.length - 12) + i + 1, q[0] + 1, q[1] + 1, WHY[q[2]]])); if (DATA.fits) { p("Hills of 1,000 with a place for such a jar:"); table_(["size", "hills", "places"], DATA.fits.map((v, i) => [i + 1 + "×" + (i + 1), num(v[0]), v[1].toFixed(1)])); p("Places: the average over all hills."); } }
+  if (s === S_.TAKEN) { p(P.ask ? "The list of taken areas:" : "Nobody asks, but this is what the list would say:"); table_(["den", "columns", "rows", "tries"], D.dens.map((e, i) => (e.d ? [i + 1, e.d.x + 1 + "–" + (e.d.x + e.d.w), e.d.y + 1 + "–" + (e.d.y + e.d.h), num(e.t)] : [i + 1, "none", "–", num(e.t)]))); if (DATA.dens) { p("1,000 hills: pairs that cut into each other, and dens without a place."); table_(["dens", "nobody", "all ask", "left over"], DATA.dens.map((v, i) => [i + 1, v[0][0].toFixed(1), v[1][0].toFixed(1), v[1][1].toFixed(1)])); } }
+  if (s === S_.ALL) { const l = ORDERS.filter((_, i) => EVER[i] === 1000); p("Among the orders that always work, how often does the hand on the left come before the one above?"); table_(["", ...SIX.map(c => c.name.slice(0, 3))], SIX.map((c, a) => [c.name, ...range(6).map(b => (a === b ? "·" : l.filter(o => o.indexOf(a) < o.indexOf(b)).length))])); p("Where it says " + l.length + ", the pair must keep its order. The hill of this page needed " + D.sound.runs + " single jobs for all 720 orders, because many of them pass through the same map."); }
+  if (s === S_.ROWS) { p("Which numbers of the row each hand drew:"); table_(["hand", "whole list", "one less"], SIX.map((c, k) => { const f = l => { const q = l.find(v => v[0] === k); return !q ? "left out" : q[2] === q[1] ? "none" : num(q[1] + 1) + "–" + num(q[2]); }; return [c.name, f(D.a.parts), f(D.b.parts)]; })); if (DATA.rows) { p("Map that differs, on 1,000 hills:"); table_(["left out", "one row", "own rows"], SIX.map((c, k) => [c.name, DATA.rows[k][0].toFixed(1) + "%", DATA.rows[k][1].toFixed(1) + "%"])); } }
+  if (s === S_.PIECE) { const c = new Array(8).fill(0); D.diff.forEach(i => c[D.whole.g[i]]++); table_(["the finished hill has", "wrong cells"], [0, 1, 2, 3, 4, 5, 6].filter(k => c[k]).map(k => [KIND[k], c[k]])); if (DATA.piece) { p("Wrong on average, by the width of the frame (1,000 hills, each with the frame at the left, in the middle and at the right):"); table_(["columns", "wrong"], DATA.piece.map((v, i) => [10 + 5 * i, v.toFixed(1) + "%"])); } }
+  legend();
+}
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence caption and the step's one or two key controls;
+// everything else moves behind "More". The elements are moved, not copied, so every id and listener stays the same
+// ---------------------------------------------------------------------------
+const LAY = { order: [], placed: -1 }, holder = id => $(id).closest("label, .ctl");
+function applyLayout() {
+  if (!state.embed) return; const mk = (tag_, cls, text) => { const e = document.createElement(tag_); if (cls) e.className = cls; if (text) e.textContent = text; return e; }, stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  [...$("steps").children].forEach((b, i) => { b.textContent = ""; b.append(mk("span", "num", String(i + 1)), mk("span", "nm", " " + STEPS[i][0])); b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0]; });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step"); $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step"); $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement, nav = mk("div", "cnav"), key_ = mk("div", "ckey"), cap_ = mk("p", "ccap"), foot = mk("div", "cfoot"), more_ = mk("div", "cmore"); key_.id = "ckey"; cap_.id = "ccap"; more_.id = "more"; cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true"); explain.removeAttribute("aria-live"); nav.append($("steps"), mk("span", "grow"), $("prev"), $("next")); oldNav.remove();
+  const moreBtn = mk("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn"; moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more"); foot.append(moreBtn, document.querySelector(".credit"));
+  const left = mk("div"), right = mk("div"); left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), controls); right.append($("side")); more_.append(left, right); stage.after(nav, cap_, key_, foot, more_);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key_; LAY.nav = nav; moreBtn.addEventListener("click", () => { state.more = !state.more; update(); }); window.addEventListener("resize", fitNav);
+}
+function fitNav() {      // as many step names as fit on one row: all of them, only the current one, or none
+  const nav = LAY.nav, over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 4; nav.classList.remove("tight", "tighter"); if (over()) nav.classList.add("tight"); if (over()) nav.classList.add("tighter");
+}
+function syncCaption(D) { if (!state.embed) return; const cap_ = $("ccap"), t = (state.step + 1) + ". " + titleOf(D), now = t + stop_(t) + " " + captionOf(D); if (cap_.dataset.now === now) return; cap_.dataset.now = now; cap_.textContent = ""; cap_.append(el("strong", t + stop_(t)), " " + captionOf(D)); }
+function syncLayout() {
+  if (!state.embed) return; view.parentElement.style.background = palette().bg; $("more").hidden = !state.more; const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more)); b.title = state.more ? "" : "The full explanation, the legend, the name and every setting"; fitNav();
+  if (LAY.placed === state.step) return; LAY.placed = state.step; const keys = KEYS[state.step].map(holder); for (const node of keys) LAY.key.append(node); for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);      // controls move only when the step changes, never while one is being dragged
+}
+// ---------------------------------------------------------------------------
+// The address, the controls and the films
+// ---------------------------------------------------------------------------
+let written = "";      // the address as this page wrote it last. If it's another one, a hashchange is on its way and must not be written over
+function writeHash() { const to = "#" + stateParams(false); if (to !== location.hash) history.replaceState(null, "", to); written = location.hash; $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true); }
+function goTo(i) { const to = clamp(i, state.lo, state.hi); if (to === state.step) return; halt(); state.step = to; update(); }
+const GROUPS = { first: 1, late: 1, limit: 2, ask: 0, own: 0 }, PICKS = ["ra", "rb", "skip"], SAMPLES = [["A sound order", "012345"], ["Water before the moles", "031245"], ["Sand falls after the water", "013245"], ["Moss before the moles", "041235"], ["Jars first", "501234"], ["Pebbles last", "123450"], ["Everything backwards", "543210"]];
+const SLIDERS = { hand: v => v + " of 9", t: v => String(v), size: v => v + " × " + v, big: v => v + " × " + v, jar: v => "no. " + v, dens: v => String(v), from: v => String(v + 1), wide: v => v + " columns" };
+function buildControls() {
+  STEPS.forEach(([short], i) => { const b = el("button", (i + 1) + ". " + short); b.type = "button"; b.addEventListener("click", () => goTo(i)); $("steps").appendChild(b); }); for (const id of PICKS) SIX.forEach((c, k) => { const o = el("option", c.name); o.value = k; $(id).append(o); }); { const o = el("option", "choose …"); o.value = ""; $("sample").append(o); } SAMPLES.forEach(([t, o]) => { const e = el("option", t); e.value = PLACE.get(o); $("sample").append(e); });
+  for (const [k, v] of Object.entries(GROUPS)) document.querySelector("[data-" + k + "='" + v + "']").id = k + v;
+}
+function set(k, v) { halt(); state[k] = v; tidy(); update(); }
+function move(d) { const o = [...ORDERS[state.order]], i = state.pick, j = clamp(i + d, 0, 5); if (i === j) return; const [c] = o.splice(i, 1); o.splice(j, 0, c); halt(); state.order = PLACE.get(o.join("")); state.pick = j; update(); }
+let frame = 0, playing = false, from0 = 0, startAt = 0, lastAt = 0; const FILM = 9;      // the film of step 3 runs only after a click, for nine seconds, and stops by itself
+function halt() { cancelAnimationFrame(frame); frame = 0; playing = false; }
+function play() { if (state.step !== S_.SETTLE) return; if (playing) { halt(); update(); return; } if (calm.matches) { state.t = state.t >= 100 ? 0 : Math.min(100, state.t + 10); update(); return; } if (state.t >= 100) state.t = 0; playing = true; from0 = state.t; startAt = 0; update(true); frame = requestAnimationFrame(goOn); }
+function goOn(now) { if (!playing) return; if (!startAt) startAt = now; const v = Math.min(100, from0 + Math.floor((now - startAt) / 1000 / FILM * 100)); if (v !== state.t && now - lastAt > 40) { lastAt = now; state.t = v; if (v >= 100) { halt(); update(); return; } update(true); } frame = requestAnimationFrame(goOn); }
+let renderCount = 0, galleryTimer = 0, galleryFor = ""; const isNarrow = () => view.parentElement.clientWidth < 520;
+const SOME_NAMES = ["Gorse Hill", "Pilot Hill", "Thimble Hill", "Sallow Hill", "Lantern Hill", "Bracken Hill", "Otter Hill", "Curlew Hill"];
+function drawGallery() {
+  const g = $("gallery"), id = themeName(); if (id === galleryFor) return; galleryFor = id; g.textContent = "";
+  SOME_NAMES.forEach((seed, i) => { const b = el("button"), cv = el("canvas"); b.type = "button"; cv.width = 440; cv.height = 238; b.append(cv, el("span", seed)); g.append(b); b.addEventListener("click", () => { halt(); Object.assign(state, { seed, hand: 9, step: clamp(S_.LIST, state.lo, state.hi) }); update(); window.scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" }); }); setTimeout(() => { if (galleryFor === id) aside(() => world(cv.getContext("2d"), palette(), worldOf(seed, GOOD), 0, 0, 4.4)); }, 60 * i); });
+}
+function update(quiet) {
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme; document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.narrow = isNarrow(); document.body.classList.toggle("narrow", state.narrow); const s = state.step; for (const k of Object.keys(SHOWN)) holder(k).hidden = !SHOWN[k].includes(s); for (const k of TICKBOX) $(k).checked = state[k]; for (const k of PICKS) $(k).value = state[k]; $("sample").value = [...$("sample").options].some(o => o.value === String(state.order)) ? state.order : "";
+  for (const k of Object.keys(GROUPS)) document.querySelectorAll("[data-" + k + "]").forEach(b => b.setAttribute("aria-pressed", String(+b.getAttribute("data-" + k) === state[k]))); [...$("steps").children].forEach((b, i) => { b.setAttribute("aria-pressed", String(i === s)); b.hidden = i < state.lo || i > state.hi; }); $("prev").disabled = s <= state.lo; $("next").disabled = s >= state.hi; if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  for (const [k, word] of Object.entries(SLIDERS)) { const e = $(k), [a, b, by] = NUMBERS[k]; e.min = a; e.max = k === "from" ? Math.max(0, W - state.wide) : b; e.step = by; e.value = state[k]; $(k + "Out").textContent = word(state[k]); e.setAttribute("aria-valuetext", word(state[k])); } $("play").textContent = playing ? "Stop" : state.t >= 100 ? "Again" : calm.matches ? "Go on" : "Play"; $("cardOut").textContent = SIX[ORDERS[state.order][state.pick]].name; $("earlier").disabled = state.pick === 0; $("later").disabled = state.pick === 5; $("setRule").textContent = isRule(state.rules, state.ra, state.rb) ? "Remove" : "Set"; $("answer").disabled = state.rules === ANSWER; $("clear").disabled = !state.rules;
+  syncLayout(); if (!quiet) writeHash();      // while a film runs, the address waits
+  const { D, ms } = draw(view, state); for (const [id, t] of [["stepTitle", headOf(D)], ["stepText", textOf(D)]]) if ($(id).textContent !== t) $(id).textContent = t; if ((!state.embed || state.more) && !quiet) renderSide(D); syncCaption(D);
+  $("summary").textContent = "worked out and drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms"; $("budgetLine").textContent = "“" + (state.seed.length > 18 ? state.seed.slice(0, 17) + "…" : state.seed) + "”"; if (!quiet) view.setAttribute("aria-label", SEEN_AS[s] + ". Step " + (s + 1) + ": " + titleOf(D) + stop_(titleOf(D)) + " " + captionOf(D));
+  renderCount++; window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: renderCount, ms }; clearTimeout(galleryTimer); if (!state.embed && !playing) galleryTimer = setTimeout(drawGallery, 400);
+}
+// ---- By hand: tap, drag, or the keys ----
+const placeAt = e => { const r = view.getBoundingClientRect(), w = state.narrow ? PHONE : WIDE; return [(e.clientX - r.left) * w[0] / r.width, (e.clientY - r.top) * w[1] / r.height]; }, under = (x, y) => { for (let i = hits.length - 1; i >= 0; i--) { const h = hits[i]; if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) return h; } return undefined; };
+const cardAt = (x, y) => (state.step === S_.ORDER && y >= CARDS.y - 2 && y <= CARDS.y + CARDS.h + 8 ? clamp(Math.floor((x - CARDS.x) / CARDS.w * 6), 0, 5) : -1);
+function byKey(e) {      // true if the key was for the picture. A and D turn the first thing of a step, W and S the second
+  const key = e.key.toLowerCase(), dx = key === "d" ? 1 : key === "a" ? -1 : 0, dy = key === "w" ? 1 : key === "s" ? -1 : 0, s = state.step; if (!dx && !dy) return false; if (s === S_.ORDER) { if (dx) set("pick", clamp(state.pick + dx, 0, 5)); else move(dy); return true; } if (s === S_.SEES && dx) { const D = measure(state), l = D.floors, i = l.indexOf(D.spot); set("spot", l[(i + dx + l.length) % l.length]); return true; }
+  const [a, b] = [["hand", "hand"], ["spot", "first"], ["t", "t"], [], ["size", "late"], ["big", "limit"], ["dens", "ask"], ["order", "order"], ["skip", "own"], ["from", "wide"]][s], k = dx ? a : b, [lo, hi, by] = NUMBERS[k]; set(k, clamp(state[k] + (dx || dy) * (k === "t" ? 5 : by), lo, k === "from" ? W - state.wide : hi)); return true;
+}
+function bind() {
+  const on = (id, what) => $(id).addEventListener("click", what); on("prev", () => goTo(state.step - 1)); on("next", () => goTo(state.step + 1)); on("play", play); on("earlier", () => move(-1)); on("later", () => move(1)); on("setRule", () => set("rules", setRule(state.rules, state.ra, state.rb, !isRule(state.rules, state.ra, state.rb)))); on("answer", () => set("rules", ANSWER)); on("clear", () => set("rules", 0));
+  on("reroll", () => { const a = ["Kettle", "Gorse", "Juniper", "Badger", "Pebble", "Harbour", "Marram", "Thrift", "Plover", "Button", "Apple", "Windy", "Quiet", "Copper", "Clover", "Fern"], b = ["Hill", "Head", "Point", "Knoll", "Down", "Ridge", "Hump", "Bluff"], r = crypto.getRandomValues(new Uint32Array(3)); set("seed", a[r[0] % a.length] + " " + b[r[1] % b.length] + " " + (1 + r[2] % 99)); });      // a new name. Only this choice doesn't follow from the seed
+  $("seed").addEventListener("change", e => { set("seed", e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; }); for (const k of Object.keys(SLIDERS)) $(k).addEventListener("input", e => set(k, parseInt(e.target.value, 10) || 0)); for (const k of PICKS) $(k).addEventListener("change", e => { const was = state[k], v = +e.target.value; if (k !== "skip" && v === state[k === "ra" ? "rb" : "ra"]) state[k === "ra" ? "rb" : "ra"] = was; set(k, v); }); $("sample").addEventListener("change", e => { if (e.target.value !== "") set("order", +e.target.value); });
+  for (const k of TICKBOX) $(k).addEventListener("change", e => { halt(); state[k] = e.target.checked; update(); }); for (const k of Object.keys(GROUPS)) document.querySelectorAll("[data-" + k + "]").forEach(b => b.addEventListener("click", () => set(k, +b.getAttribute("data-" + k))));
+  view.addEventListener("pointerdown", e => { const [x, y] = placeAt(e), i = cardAt(x, y); if (i < 0 || e.button) return; halt(); state.pick = i; pull = { x, id: e.pointerId }; try { view.setPointerCapture(e.pointerId); } catch { /* the pointer has gone already */ } update(true); });
+  view.addEventListener("pointermove", e => { const [x, y] = placeAt(e); if (!pull) { if (e.pointerType === "mouse") view.style.cursor = cardAt(x, y) >= 0 ? "grab" : under(x, y) ? "pointer" : ""; return; } pull.x = clamp(x, CARDS.x, CARDS.x + CARDS.w); const j = clamp(Math.floor((pull.x - CARDS.x) / CARDS.w * 6), 0, 5); if (j !== state.pick) { const o = [...ORDERS[state.order]], [c] = o.splice(state.pick, 1); o.splice(j, 0, c); state.order = PLACE.get(o.join("")); state.pick = j; } update(true); });
+  const drop = () => { if (!pull) return; pull = null; update(); }; view.addEventListener("pointerup", drop); view.addEventListener("pointercancel", drop); view.addEventListener("click", e => { const [x, y] = placeAt(e); if (cardAt(x, y) >= 0) return; const h = under(x, y); if (h) { halt(); h.go(x, y); tidy(); update(); } });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { halt(); state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); })); on("copy", async () => { try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; } catch { $("copy").textContent = "Copy the address bar"; } setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500); });
+  document.addEventListener("keydown", e => { if (e.target.closest && e.target.closest("input, textarea, select") || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === "ArrowRight") goTo(state.step + 1); if (e.key === "ArrowLeft") goTo(state.step - 1); if (e.key === " " && state.step === S_.SETTLE && !(e.target.closest && e.target.closest("button, a"))) { e.preventDefault(); if (!e.repeat) play(); return; } if (byKey(e)) e.preventDefault(); });
+  window.addEventListener("hashchange", () => { halt(); const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); }); window.addEventListener("resize", () => { if (location.hash === written && isNarrow() !== state.narrow) { halt(); update(); } }); darkQuery.addEventListener("change", () => { halt(); update(); }); document.addEventListener("visibilitychange", () => { if (document.hidden && playing) { halt(); update(); } });
+  if (window.parent !== window && "ResizeObserver" in window) { let last = 0; new ResizeObserver(() => { if (!state.embed) return; const height = Math.ceil(document.body.getBoundingClientRect().height); if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); } }).observe(document.body); }      // embedded: tell the page around it how tall this one is
+}
+buildControls();
+readHash();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

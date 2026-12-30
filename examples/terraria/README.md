@@ -48,11 +48,13 @@ The table groups the passes into phases, in the order they run in the 1.4.4.9 li
 
 Mods change the generator by editing the list itself. tModLoader passes the list of passes to each mod before generation starts. A mod finds a vanilla pass by its name, inserts its own pass before or after it, or disables a pass: disabling "Planting Trees", for example, gives a world without trees ([tModLoader, ModSystem](https://docs.tmodloader.net/docs/stable/class_mod_system.html)). Inside a pass, code can read any tile, for example to place ore only next to snow ([tModLoader wiki](https://github.com/tModLoader/tModLoader/wiki/World-Generation)).
 
-Many passes depend on the tiles around a position, not only on the position itself. Jungle grass is added to the caves that earlier passes dug, floating sand is allowed to fall, liquids are settled, and dirt walls are removed from the openings of surface caves ([Terraria Wiki, World generation](https://terraria.wiki.gg/wiki/World_generation)). Each of these needs to know which tiles are next to which. The demo below ends with this kind of pass: step 11 computes the terrain one point at a time, and step 12 adds a second pass that looks at each tile's neighbours to let light in, flood caves with water and place grass, dirt and sand.
+Many passes depend on the tiles around a position, not only on the position itself. Jungle grass is added to the caves that earlier passes dug, floating sand is allowed to fall, liquids are settled, and dirt walls are removed from the openings of surface caves ([Terraria Wiki, World generation](https://terraria.wiki.gg/wiki/World_generation)). Each of these needs to know which tiles are next to which.
 
-<div class="demo" data-demo="terrain-pipeline" data-step="12" data-steps="11-12" markdown>
+The demo builds a hill by the sea in this way, with nine animals in place of the passes. All its jobs, faults and counts are its own, not Terraria's. Each animal sees only what the others have left on the map. The reader can put six of them in another order, and then sand hangs in the air, moss drowns and jars break. Of all 720 orders, nine gave a sound hill every time.
 
-[Interactive demo: a world from one function, steps 11 and 12, with a second pass that looks at neighbours](../../demos/terrain-pipeline.html#step=12&steps=11-12)
+<div class="demo" data-demo="one-map-many-hands" data-step="4" data-steps="1-10" markdown>
+
+[Interactive demo: one map, many hands, steps 1 to 10](../../demos/one-map-many-hands.html#step=4&steps=1-10)
 
 </div>
 
@@ -69,7 +71,13 @@ Tippetts' article and Terraria make worlds that look alike, but they are built i
 | What is a world? | A finite map, generated completely when the world is created | Any point can be computed when it's needed | [Terraria Wiki, World generation](https://terraria.wiki.gg/wiki/World_generation), [Tippetts](https://accidentalnoise.sourceforge.net/minecraftworlds.html) |
 | What does it cost? | A Re-Logic programmer says reducing generation time was one of the team's hardest problems in 1.4, and they relied on profilers | Noise is slow, so the article advises using few fractals and few octaves | [Re-Logic, Journey's End Q&A](https://forums.terraria.org/index.php?threads/behind-the-scenes-of-journeys-end-a-q-a-with-the-programmers-and-artists-of-terraria.102130/), [Tippetts](https://accidentalnoise.sourceforge.net/minecraftworlds.html) |
 
-The two approaches combine well: a function can give the large shape, and later passes can add what needs neighbours. That is what the demo above does in its last step.
+The two approaches combine well: a function can give the large shape, and later passes can add what needs neighbours. The next demo, on Tippetts' article, shows both. Step 11 computes the terrain one point at a time. Step 12 adds a second pass that looks at each tile's neighbours to let light in, flood caves with water and place grass, dirt and sand.
+
+<div class="demo" data-demo="terrain-pipeline" data-step="12" data-steps="11-12" markdown>
+
+[Interactive demo: a world from one function, steps 11 and 12, with a second pass that looks at neighbours](../../demos/terrain-pipeline.html#step=12&steps=11-12)
+
+</div>
 
 ## Versions
 

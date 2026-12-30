@@ -178,6 +178,14 @@ A map drawn by hand has such an edge too. The makers of [Project Zomboid](../../
 
 </div>
 
+Land that is made in passes also depends on their order ([`TERR-9`](#TERR-9)). In the next demo nine animals work on one hill, one after the other. The reader changes the order, sees every fault that comes of it, and finds the few rules that all sound orders share ([tModLoader wiki, World Generation](https://github.com/tModLoader/tModLoader/wiki/World-Generation)):
+
+<div class="demo" data-demo="one-map-many-hands" data-step="8" data-steps="3-9" markdown>
+
+[Interactive demo: one map, many hands, steps 3 to 9](../../demos/one-map-many-hands.html#step=8&steps=3-9)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |
