@@ -78,6 +78,14 @@ What each kind of currency item does to an item, as the game's own item texts de
 | Corrupts the item, with a random outcome | Vaal Orb; a corrupted item can get a new implicit modifier, and a corrupted map can't be changed with currency any more | Wiki | [PoEDB community wiki, Modifiers](https://poedb.tw/us/Modifiers), [PoEDB community wiki, Maps](https://poedb.tw/us/Maps) |
 | Lets the player choose part of the result | The crafting bench (since 2014) adds one modifier that the player picks, and "metamods" that change the crafting rules, such as "Prefixes Cannot Be Changed"; since 3.30 it can lock one or two prefixes or suffixes. An essence works like an Orb of Alchemy with one guaranteed modifier. A fossil multiplies the weights of modifiers by their tags: one multiplies the weight of some physical and chaos modifiers by ten, and of elemental ones by zero | Developer, Wiki, Analysis | [Wilson, Master Crafting Metamods](https://www.pathofexile.com/forum/view-thread/1401804), [Patch notes 3.30.0](https://www.pathofexile.com/forum/view-thread/4013680), [Craft of Exile, Basics](https://www.craftofexile.com/basics), [PoEDB community wiki, Modifiers](https://poedb.tw/us/Modifiers) |
 
+The demo hands the reader five such tools, in the workshop of a magpie that makes hats. Each runs a part of the draw again and is used up by it, as in the game ([Wilson, Rethinking Gold as a Currency](https://www.pathofexile.com/forum/view-thread/55102)). The trimmings, weights, prices and plans are the demo's own. For its perfect hat, plain shaking takes 596 boxes on average, and the best of ten plans costs as much as 151.
+
+<div class="demo" data-demo="shake-it-once-more" data-step="1" data-steps="1-10" markdown>
+
+[Interactive demo: shake it once more, steps 1 to 10](../../demos/shake-it-once-more.html#step=1&steps=1-10)
+
+</div>
+
 ### How the developers balance it
 
 | Idea | What Grinding Gear Games did | Evidence | Source |

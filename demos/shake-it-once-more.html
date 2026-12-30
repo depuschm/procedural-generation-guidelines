@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shake it once more: tools that run a part of the draw again</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { font: inherit; padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  @media (max-width: 560px) {   /* all steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; padding: 3px 4px; }
+    .embed .ccap { min-height: 4.35em; }   /* room for three lines, so that the controls stay in place */
+  }
+  @media (max-width: 380px) {   /* the same row in the frame of the site on a phone, 343 px wide */
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .cnav { padding-left: 5px; padding-right: 5px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 1px; }
+    .embed .cnav .btn { min-width: 28px; padding: 3px 2px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 2.6em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .side p + h3, .side .legend + h3 { margin-top: 14px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; position: relative; }
+  /* A slider with a Play button, or a row of buttons. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .ctl .line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ctl input[type="range"] { flex: 1 1 auto; min-width: 60px; width: auto; margin: 0; }
+  .ctl .btn { padding: 4px 11px; min-width: 5.2em; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1.4 1 260px; max-width: 390px; font-size: .84rem; color: var(--muted); min-width: 0; min-height: 34px; }
+  .ckey .ctl .line { flex: 1 1 auto; min-width: 0; }
+  .ckey .ctl output { flex: none; min-width: 3.1em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .controls .ctl output { min-width: 3.1em; }
+  .controls input[type="range"] { width: 100%; margin: 2px 0; }
+  .ckey label.check { flex: 1 1 210px; }
+  .embed .credit { white-space: nowrap; }
+  @media (max-width: 380px) { .embed .credit .aft { display: none; } }
+  .controls label, .controls .ctl { justify-content: flex-start; }
+  .controls .check { align-self: end; min-height: 34px; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ctl.few .btn { min-width: 0; } .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; }
+  .ckey .ctl.few .btn { padding: 3px 10px; } .ckey .line .btn { white-space: nowrap; } .tog .line { gap: 5px; }
+  .tog .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; } .tog .btn:disabled { opacity: 1; }
+  @media (max-width: 380px) { .ckey .ctl.few .btn { padding: 3px 8px; } }
+  /* On a phone every step has the same room: four lines for the caption and two rows for the controls. */
+  .embed.narrow .ccap { min-height: 5.8em; }
+  .embed.narrow .ckey { min-height: 80px; align-content: flex-start; }
+  .side .long { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; } .side .long { margin-bottom: 8px; } .side .long:focus-visible { outline: 3px solid var(--accent); }
+  .note p { margin: 0 0 8px; } .note p:last-child { margin-bottom: 0; }
+  .ckey label:has(select) { flex: 0 1 auto; max-width: 100%; } .ckey select { flex: 0 1 auto; }
+  .ckey label output.word { min-width: 4.4em; } .ckey label output { min-width: 3.4em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } .legend .long-item { grid-column: 1 / -1; }
+  .side .legend + p { margin-top: 8px; }
+  .side pre { margin: 0 0 8px; font: 11px/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: auto; }
+  .btn[hidden] { display: none; }
+  .ckey .ctl:has(select) { flex: 0 1 auto; } .ctl select { min-width: 0; }
+  .ctl.few .btn { min-width: 0; white-space: nowrap; }
+  .controls .ctl.few .line { flex-wrap: wrap; gap: 6px; }
+  .ckey .ctl.few .line { gap: 5px; }
+  .side .long { max-height: 170px; }
+  /* On a wide full page a long legend scrolls beside the picture instead of pushing the steps down. */
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 470px; overflow: auto; } }
+  .side:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  /* ---- This demo ---- */
+  .ctl .btn { min-width: 0; flex: none; white-space: nowrap; }
+  .ckey .ctl.few .btn { padding: 3px 9px; } .ckey .btn:disabled, .ctl .btn:disabled { opacity: .45; }
+  @media (max-width: 420px) { .ckey .ctl .line { gap: 4px; } .ckey .ctl { max-width: 100%; } }
+  .controls .ctl output { white-space: nowrap; flex: none; } .controls .ctl input[type="range"] { min-width: 40px; }
+  canvas#view { -webkit-tap-highlight-color: transparent; touch-action: pan-y pinch-zoom; } canvas#view:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+  @media (max-width: 380px) { .ckey .ctl.few .line { gap: 4px; } }
+  .ctl .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .ckey .ctl { flex: 1 1 250px; } .ckey .ctl.few { flex: 0 1 auto; }
+  .btn.go { border-color: var(--accent); font-weight: 600; box-shadow: 0 0 0 1px var(--accent); }
+  .ckey .ctl.few.tog > .ls, .ckey .ctl.few > .ls { display: inline; white-space: nowrap; }
+  .embed.narrow .ccap { min-height: 5.8em; }   /* room for four lines on every phone */
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+  .ckey select { max-width: 100%; }
+  @media (max-width: 420px) { .embed .ckey { column-gap: 14px; row-gap: 4px; } }
+  @media (max-width: 380px) { .ckey .ctl .btn, .ckey .ctl.few .btn { padding: 3px 5px; } .ckey .ctl.few .line { gap: 3px; } .ckey .ctl.few { gap: 6px; } }
+  /* ---- This demo ---- */
+  .ckey label output, .ckey .ctl output { min-width: 4.6em; } .ckey #kOut { min-width: 2em; } .ckey #takenOut { min-width: 2em; }
+  .ckey .ctl .btn { min-height: 30px; padding: 3px 9px; font-size: .82rem; } #run { min-width: 6.6em; } #tide1, #lifeOn { touch-action: manipulation; }
+  .ckey label:has(input[type="range"]) { max-width: 320px; }
+  @media (max-width: 420px) { .ckey .ctl .btn, .ckey .ctl.few .btn { padding: 3px 7px; } .ckey .ctl.few { gap: 6px; } .embed .ckey { column-gap: 10px; } }
+  @media (max-width: 380px) { .ckey .ctl .btn, .ckey .ctl.few .btn { padding: 3px 6px; } }
+  /* Own: this demo */
+  .lede a[href*="#ITEM"] { white-space: nowrap; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+  .ckey .ctl .btn { min-height: 30px; padding: 3px 9px; font-size: .82rem; } .ckey label output, .ckey .ctl output { min-width: 3.2em; } .ckey #lvOut { min-width: 1.4em; } .ckey #mulOut { min-width: 5.2em; } .ckey #purseOut { min-width: 5em; } #shake { min-width: 6.4em; } #until { min-width: 7.4em; }
+  .ckey label:has(input[type="range"]) { max-width: 320px; } .ckey .ctl:has(input[type="range"]) { max-width: 400px; } .ckey .ctl.few { flex: 0 1 auto; } #steam, #shake, #again1, #sew { touch-action: manipulation; }
+  @media (max-width: 420px) { .ckey .ctl .btn, .ckey .ctl.few .btn { padding: 3px 7px; } .ckey .ctl.few { gap: 6px; } .embed .ckey { column-gap: 10px; } }
+  @media (max-width: 380px) { .ckey .ctl .btn, .ckey .ctl.few .btn { padding: 3px 6px; } }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>Shake it once more</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>A magpie makes hats, and chance picks the trimmings. Nobody is ever happy with the first hat. So there are tools that run a part of the draw again: throw everything off, sew one more on, cut one off. When is which one worth it? The idea is from the game Path of Exile: its makers <a href="https://www.pathofexile.com/forum/view-thread/55102">left out gold</a> and let players trade with the very things that change an item. <a href="../examples/path-of-exile/#crafting-currency">Our page on Path of Exile</a> lists what they do. The rules behind it are <a href="../specific/items/#ITEM-3">ITEM-3</a>, on one of each sort, <a href="../specific/items/#ITEM-2">ITEM-2</a>, on what a level lets in, and <a href="../specific/items/#ITEM-20">ITEM-20</a>, on keeping the best things rare. <strong>The hats, weights, tools and prices are this page’s own.</strong></p>
+  <div class="stage">
+    <div class="board">
+      <canvas id="view" width="700" height="440" role="img" tabindex="-1" aria-label="A hat and five tools"></canvas>
+      <div class="meta"><span id="budgetLine"></span><span id="summary"></span></div>
+    </div>
+    <aside class="side" id="side" tabindex="0" aria-label="Legend and numbers"></aside>
+  </div>
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this state</button>
+  </div>
+  <div class="controls">
+    <label><span class="lx">Name of the shop. It decides everything that comes by lot (any text)</span><span class="ls">Name</span>
+      <span class="row"><input type="text" id="seed" spellcheck="false" aria-label="Name of the shop, the seed of everything random"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <div class="ctl few tog"><span class="lx">The tool (or tap it, or keys A, D)</span><div class="line"><button class="btn" data-tool="0" type="button">Box</button><button class="btn" data-tool="1" type="button">Needle</button><button class="btn" data-tool="2" type="button">Scissors</button><button class="btn" data-tool="3" type="button">Glue</button><button class="btn" data-tool="4" type="button">Steam</button></div></div>
+    <div class="ctl few"><span class="lx">The same tool on the same hat</span><div class="line"><button class="btn go" id="again1" type="button">Once more</button></div></div>
+    <div class="ctl few"><span class="lx">Shake by hand, or on and on</span><div class="line"><button class="btn go" id="shake" type="button">Shake</button><button class="btn" id="until" type="button">Until it’s there</button></div></div>
+    <label><span class="lx">Your wish (or tap it, or keys W, S)</span><span class="ls">Wish</span><select id="wish" aria-label="Your wish"></select></label>
+    <div class="ctl few tog"><span class="lx">What must be on one hat?</span><div class="line"><button class="btn" id="w1" type="button">Feather</button><button class="btn" id="w2" type="button">+ bee</button><button class="btn" id="w3" type="button">+ star</button><button class="btn" id="w4" type="button">4 on the crown</button></div></div>
+    <div class="ctl few"><span class="lx">One trimming (or tap it in the picture)</span><div class="line"><select id="kind" aria-label="One trimming"></select><button class="btn" id="onoff" type="button">Put on</button></div></div>
+    <div class="ctl few"><span class="lx">The needle</span><div class="line"><button class="btn go" id="sew" type="button">Sew one on by lot</button><button class="btn" id="bare" type="button">Take all off</button></div></div>
+    <div class="ctl few tog"><span class="lx">Places that are free (or keys A, D)</span><span class="ls">Free</span><div class="line"><button class="btn" data-kase="0" type="button">2 + 1</button><button class="btn" data-kase="1" type="button">2 + 2</button><button class="btn" data-kase="2" type="button">1 + 1</button></div></div>
+    <label><span class="lx">Pinned on (or tap it, or keys W, S)</span><span class="ls">Pin on</span><select id="pin" aria-label="What you pin on"></select></label>
+    <label><span class="lx">Wishes that are on the hat (or keys A, D)</span><span class="ls">It has</span><select id="combo" aria-label="Wishes that are on the hat"></select></label>
+    <div class="ctl few tog"><span class="lx">Glue first (or keys W, S)</span><span class="ls">Glue</span><div class="line"><button class="btn" data-fix="0" type="button">None</button><button class="btn" data-fix="1" type="button">Crown</button><button class="btn" data-fix="2" type="button">Brim</button></div></div>
+    <label><span class="lx">How fine is the felt? (or tap a bar, or keys A, D)</span><span class="ls">Felt</span> <output id="lvOut"></output><input type="range" id="lv" aria-label="How fine the felt is, 1 to 10"></label>
+    <div class="ctl few tog"><span class="lx">Your wish must be at least</span><span class="ls">At least</span><div class="line"><button class="btn" data-sz="0" type="button">Small</button><button class="btn" data-sz="1" type="button">Fine</button><button class="btn" data-sz="2" type="button">Grand</button></div></div>
+    <div class="ctl few"><span class="lx">Steam by hand</span><div class="line"><button class="btn go" id="steam" type="button">Steam</button><button class="btn" id="steam0" type="button">Back</button></div></div>
+    <label><span class="lx">Your line: stop when it’s reached (or keys A, D)</span><span class="ls">Your line</span> <output id="lineOut"></output><input type="range" id="line" aria-label="Your line to stop at"></label>
+    <div class="ctl few tog"><span class="lx">What counts?</span><span class="ls">Counts</span><div class="line"><button class="btn" data-all6="0" type="button">The feather</button><button class="btn" data-all6="1" type="button">All six together</button></div></div>
+    <label><span class="lx">Shake until (or tap a plan, or keys A, D)</span><span class="ls">Shake until</span><select id="first" aria-label="Shake until"></select></label>
+    <div class="ctl few tog"><span class="lx">And then use</span><span class="ls">Then</span><div class="line"><button class="btn" id="then0" type="button">Needles</button><button class="btn" id="then1" type="button">+ scissors</button><button class="btn" id="then2" type="button">Glue</button></div></div>
+    <div class="ctl few tog"><span class="lx">The felt of all hats</span><span class="ls">Felt</span><div class="line"><button class="btn" data-felt="0" type="button">3</button><button class="btn" data-felt="1" type="button">6</button><button class="btn" data-felt="2" type="button">10</button></div></div>
+    <label><span class="lx">The purse of each hatter (or keys W, S)</span><span class="ls">Purse</span> <output id="purseOut"></output><input type="range" id="purse" aria-label="The purse of each hatter"></label>
+    <div class="ctl few tog"><span class="lx">The tool of which more or less is found (or tap it, or keys A, D)</span><div class="line"><button class="btn" data-mt="0" type="button">Boxes</button><button class="btn" data-mt="1" type="button">Needles</button><button class="btn" data-mt="2" type="button">Scissors</button><button class="btn" data-mt="3" type="button">Glue</button></div></div>
+    <div class="ctl"><span class="lx">How much of it is found (or keys W, S)</span><span class="ls">Found</span><div class="line"><input type="range" id="mul" aria-label="How much of it is found"><output id="mulOut"></output><button class="btn" id="asBefore" type="button">Reset</button></div></div>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (all numbers of this step, and every “?”)</span><span class="ls">Show the inside</span></label>
+  </div>
+  <div class="note" data-full-only>
+    <p><strong>What the makers say.</strong> Path of Exile has no gold. The things that change an item are scarce and useful, and each is used up, so each is <a href="https://www.pathofexile.com/forum/view-thread/55102">“its own sink”</a>. In 2011 the makers wrote that these must change items <a href="https://www.pathofexile.com/forum/view-thread/55152">“randomly rather than converging on perfection”</a>, and in 2021 that perfect items should be <a href="https://www.pathofexile.com/forum/view-thread/3069670">“close to impossible”</a>. A way to craft with certainty had been kept as a rare outcome. Players pooled it, and it was cut.</p>
+    <p><strong>What the community wiki says.</strong> A rare item has <a href="https://poedb.tw/us/Rarity">up to three properties on each of two sides, and 4 to 6 when it drops or is rolled anew</a>. <a href="https://poedb.tw/us/Modifiers">Only one of each group</a> fits on it, the item’s level says which tiers can come, each has a weight, and every value in a tier’s range is equally likely. We took these rules over. Our sources don’t say whether the game picks the side first; here one draw covers both.</p>
+    <p><strong>What’s ours.</strong> The fourteen trimmings, their weights and levels, how often it’s 4, 5 or 6, all sizes, tools and prices. A pot of glue lasts for one box, or for one cut and its needle, and lets nothing on or off its side. In step 7 the coarsest felt that will do is the best for 29 of the 42 wishes. For the others a finer one is, because it lets in the next size of the wish as well.</p>
+    <p><strong>The plans</strong> are simple on purpose. Whoever picks the best tool for every single hat needs 143 boxes on average on felt 10, and our best plan 151. Without glue it’s 277 against 282. In step 6 a hat is worth what it takes to shake one like it, which is a price for selling. A hatter who’d throw the hat back anyway has less to lose, and that’s why scissors help in step 9.</p>
+    <p><strong>The market</strong> is a toy. A real price also depends on how many people want a thing, who hoards it and who knows the best plan. All it shows is that a tool counts only if the cheapest plan needs it.</p>
+  </div>
+  <h2 data-full-only>Eight more shops</h2>
+  <p class="lede" data-full-only>The first hat of each. The names were taken as they came. Click one to try the tools on it.</p>
+  <div class="gallery" id="gallery" data-full-only></div>
+  <p class="credit" data-embed-only>
+    After <a href="https://www.pathofexile.com/forum/view-thread/55102" target="_blank" rel="noopener">Wilson, 2011</a>
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="shake-it-once-more.html">Open full demo</a>
+  </p>
+  <footer data-full-only>
+    <p>
+      Prototype demo for <em>procedural-generation-guidelines</em>. Where the idea comes from: Chris Wilson of Grinding Gear Games on <a href="https://www.pathofexile.com/forum/view-thread/55102">currency without gold</a>, on <a href="https://www.pathofexile.com/forum/view-thread/55152">patch 0.9.3</a> and on <a href="https://www.pathofexile.com/forum/view-thread/3069670">crafting with certainty</a>, and the community wiki PoEDB on <a href="https://poedb.tw/us/Rarity">rarity</a>, <a href="https://poedb.tw/us/Modifiers">modifiers</a> and <a href="https://poedb.tw/us/Currency">what each currency item does</a>. All of it is on <a href="../examples/path-of-exile/">our page on Path of Exile</a>.
+    </p>
+    <p>
+      What is this page’s own: <strong>the magpie, the hats, all weights, sizes, tools, prices, plans and counts, and every picture.</strong> Nothing here is from the game’s files, and the demo has no connection with its makers.
+    </p>
+    <p>
+      <strong>Counted twice.</strong> This page adds up the chances of every hat that a box can bring. A second program of ours, written separately in C++, goes through every order of the draws and finds the same chances. It also played each of the ten plans 40,000 times on each of the three felts: the use of every tool came out within 1.2%, and the share that goes broke within 0.7 of 100. It checked the bets of steps 5, 6 and 8 and the best play of 143 and 277 boxes too.
+    </p>
+    <p>
+      Related demos: <a href="loot-tables.html">Loot, one roll at a time</a> shows how an item gets its first roll, and <a href="both-on-the-same-day.html">Both on the same day</a> looks at waiting for two things at once.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// Chance: everything that comes by lot follows from a name
+// ---------------------------------------------------------------------------
+const TAU = 2 * Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), range = n => Array.from({ length: n }, (_, i) => i), sum = l => l.reduce((a, b) => a + b, 0);
+const stir = h => { h ^= h >>> 16; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); return (h ^ h >>> 16) >>> 0; };
+function hash(text) { let h = 2166136261; for (const c of new TextEncoder().encode(text)) { h ^= c; h = Math.imul(h, 16777619); } return stir(h); }
+function lots(name) {      // a row of numbers from 0 up to 1 that follows from the name
+  let a = hash(name + "|1") | 0, b = hash(name + "|2") | 0, c = hash(name + "|3") | 0, d = 1;
+  const raw = () => { const t = (a + b | 0) + d | 0; d = d + 1 | 0; a = b ^ b >>> 9; b = c + (c << 3) | 0; c = c << 21 | c >>> 11; c = c + t | 0; return (t >>> 0) / 4294967296; };
+  for (let i = 0; i < 12; i++) raw(); return raw;
+}
+// ---------------------------------------------------------------------------
+// The trimmings: name, with its article, side (0 crown, 1 brim), and for small, fine and grand the felt from which on it comes, and its weight
+// ---------------------------------------------------------------------------
+const KINDS = [
+  ["feather", "a feather", 0, [3, 30], [6, 10], [8, 5]], ["star", "a star", 0, [2, 45], [5, 15], [9, 10]], ["bow", "a bow", 0, [1, 110], [4, 60], [7, 30]], ["button", "a button", 0, [1, 140], [4, 70], [6, 30]],
+  ["buckle", "a buckle", 0, [5, 90], [7, 50], [9, 20]], ["pompom", "a pompom", 0, [6, 100], [8, 35], [10, 15]], ["leaf", "a leaf", 0, [4, 80], [7, 35], [10, 20]],
+  ["bee", "a bee", 1, [3, 30], [5, 12], [8, 8]], ["daisy", "a daisy", 1, [1, 130], [4, 70], [7, 30]], ["cherry", "a cherry", 1, [1, 90], [5, 50], [8, 20]], ["bell", "a bell", 1, [2, 60], [4, 30], [6, 10]],
+  ["shell", "a shell", 1, [5, 110], [7, 50], [9, 20]], ["mushroom", "a mushroom", 1, [4, 80], [6, 35], [9, 15]], ["snail", "a snail", 1, [6, 100], [8, 35], [10, 15]],
+];
+const N_KINDS = 14, FEATHER = 0, STAR = 1, BEE = 7, sideOf = g => KINDS[g][2], nameOf = g => KINDS[g][0], aOf = g => KINDS[g][1], SIDES = ["crown", "brim"], SIZE_NAMES = ["small", "fine", "grand"], CM = [[3, 6], [7, 12], [13, 24]], PLACES = 3;
+const CROWN = 127, BRIM = 127 << 7, SIDE_MASK = [CROWN, BRIM], PERFECT = 1 | 2 | 128, bits = m => { let n = 0; for (; m; m &= m - 1) n++; return n; }, has = (m, g) => (m >> g & 1) === 1, listOf = m => range(N_KINDS).filter(g => has(m, g)), onSide = (m, s) => bits(m & SIDE_MASK[s]);
+const partOf = (g, z, felt) => { const [from, w] = KINDS[g][3 + z]; return from <= felt ? w : 0; }, weightOf = (g, felt) => partOf(g, 0, felt) + partOf(g, 1, felt) + partOf(g, 2, felt);
+const HOW_MANY = [[4, 0.5], [5, 0.3], [6, 0.2]];
+// What the next draw can bring on a hat m: every sort that isn't there yet, on a side with room. A glued side takes nothing
+const free = (m, felt, glue = -1) => range(N_KINDS).filter(g => !has(m, g) && sideOf(g) !== glue && onSide(m, sideOf(g)) < PLACES && weightOf(g, felt) > 0);
+function odds(m, felt, glue = -1) { const l = free(m, felt, glue), t = sum(l.map(g => weightOf(g, felt))); return l.map(g => [g, weightOf(g, felt) / t]); }
+const oddsOf = (m, g, felt, glue) => (odds(m, felt, glue).find(q => q[0] === g) || [0, 0])[1];
+// ---------------------------------------------------------------------------
+// By lot. A trimming is { g: sort, z: size, cm, slot: place on its side }
+// ---------------------------------------------------------------------------
+const maskOf = list => list.reduce((m, t) => m | 1 << t.g, 0), cmOf = (r, z) => CM[z][0] + Math.floor(r() * (CM[z][1] - CM[z][0] + 1));
+function sewOn(list, r, felt, glue = -1) {      // one more by lot, or nothing if nothing fits
+  const m = maskOf(list), can = free(m, felt, glue).flatMap(g => [0, 1, 2].map(z => [g, z, partOf(g, z, felt)])).filter(q => q[2]); if (!can.length) return null;
+  let x = r() * sum(can.map(q => q[2])), i = 0; while (i < can.length - 1 && (x -= can[i][2]) >= 0) i++; return putOn(list, can[i][0], can[i][1], cmOf(r, can[i][1]));
+}
+function putOn(list, g, z, cm) { const taken = list.filter(t => sideOf(t.g) === sideOf(g)).map(t => t.slot), t = { g, z, cm, slot: [1, 0, 2].find(s => !taken.includes(s)) }; list.push(t); return t; }
+function shaken(r, felt, kept = [], glue = -1) {      // a new hat out of the box. kept: what is glued on
+  const list = kept.map(t => ({ ...t })), x = r(), n = x < 0.5 ? 4 : x < 0.8 ? 5 : 6; while (list.length < n && sewOn(list, r, felt, glue)); return list;
+}
+// ---------------------------------------------------------------------------
+// Exactly: the chance of every hat that a box can bring
+// ---------------------------------------------------------------------------
+const kept_ = new Map(), keep = (k, make) => { if (!kept_.has(k)) kept_.set(k, make()); return kept_.get(k); };
+const boxOf = felt => keep("box" + felt, () => {
+  const out = new Map(), plus = (map, m, p) => map.set(m, (map.get(m) || 0) + p); let now = new Map([[0, 1]]), sure = 1;      // sure: the chance that the hat gets at least this many
+  for (let n = 1; n <= 6; n++) { const next = new Map(); for (const [m, p] of now) { const l = odds(m, felt); if (l.length) for (const [g, q] of l) plus(next, m | 1 << g, p * q); else plus(next, m, p); } now = next; const stop = (HOW_MANY.find(h => h[0] === n) || [0, 0])[1]; if (stop) for (const [m, p] of now) plus(out, m, p * stop); sure -= stop; if (sure < 1e-9) break; }
+  return out;
+});
+const chanceOf = (wish, felt) => keep("p" + wish + "|" + felt, () => { let s = 0; for (const [m, p] of boxOf(felt)) if ((m & wish) === wish) s += p; return s; });
+const shakesFor = (wish, felt = 10) => { const p = chanceOf(wish, felt); return p > 0 ? 1 / p : Infinity; };
+const chanceSized = (g, z, felt) => (weightOf(g, felt) ? chanceOf(1 << g, felt) * sum([0, 1, 2].filter(i => i >= z).map(i => partOf(g, i, felt))) / weightOf(g, felt) : 0);      // a sort at least this large
+// ---------------------------------------------------------------------------
+// The tools and their prices, in boxes
+// ---------------------------------------------------------------------------
+const BOX = 0, NEEDLE = 1, SCISSORS = 2, GLUE = 3, STEAM = 4, PIN = 5, TOOLS = ["box", "needle", "scissors", "glue", "steam"], PRICE = [1, 6, 4, 8, 2], PER_CM = 2;
+// The scissors and then the needle, on a hat with six: what comes of it. Worth: as many boxes as it takes on average to shake a hat with the same wishes
+const worthOf = m => shakesFor(m & PERFECT);
+function gamble(m, glue) {
+  const off = listOf(m).filter(g => sideOf(g) !== glue), had = bits(m & PERFECT), out = { more: 0, same: 0, fewer: 0, wishOff: 0, worth: 0 };
+  for (const g of off) { if (has(PERFECT, g)) out.wishOff += 1 / off.length; for (const [n, p] of odds(m & ~(1 << g), 10, glue)) { const now = (m & ~(1 << g) | 1 << n) & PERFECT, q = p / off.length, k = bits(now); out[k > had ? "more" : k < had ? "fewer" : "same"] += q; out.worth += q * worthOf(now); } }
+  out.off = off; out.price = PRICE[SCISSORS] + PRICE[NEEDLE] + (glue >= 0 ? PRICE[GLUE] : 0); return out;
+}
+// Steam: n sizes from 0 to 11 above the least, evenly. For every line to stop at: the chance to reach it, the mean of those that do, and what's left on average after the steam is paid
+const sizes = n => keep("cm" + n, () => { let d = [1]; for (let i = 0; i < n; i++) { const e = Array(d.length + 11).fill(0); d.forEach((p, j) => { for (let k = 0; k < 12; k++) e[j + k] += p / 12; }); d = e; } return d; });
+const lines = n => keep("line" + n, () => { const d = sizes(n); return d.map((_, t) => { let p = 0, m = 0; for (let j = t; j < d.length; j++) { p += d[j]; m += d[j] * j; } return { t, p, left: PER_CM * m / p - PRICE[STEAM] * (1 / p - 1) }; }); });
+const bestLine = n => lines(n).reduce((a, b) => (b.left > a.left ? b : a));
+// ---------------------------------------------------------------------------
+// A plan: shake until something is there, then go on in one of three ways
+// ---------------------------------------------------------------------------
+const FIRST = ["the bee is there", "any two are there", "the crown is done", "all three are there"], THEN = ["needles", "needles, scissors", "glue"], THEN_LONG = ["then needles", "then needles and scissors", "then glue and more boxes"], N_PLANS = 10, firstOf = p => Math.floor(p / 3), thenOf = p => (p === 9 ? -1 : p % 3);
+const enough = (m, p) => { const f = firstOf(p); return f === 0 ? has(m, BEE) : f === 1 ? bits(m & PERFECT) >= 2 : f === 2 ? (m & 3) === 3 : (m & PERFECT) === PERFECT; };
+function nextTool(m, p) {      // the plan's next move for this hat
+  if ((m & PERFECT) === PERFECT) return null; if (!enough(m, p)) return { tool: BOX, glue: -1 }; if (thenOf(p) === 2) return { tool: BOX, glue: (m & 3) === 3 ? 0 : 1 };
+  const room = [0, 1].some(s => (m & PERFECT & SIDE_MASK[s]) !== (PERFECT & SIDE_MASK[s]) && onSide(m, s) < PLACES); return room ? { tool: NEEDLE, glue: -1 } : { tool: thenOf(p) === 1 ? SCISSORS : BOX, glue: -1 };
+}
+const drawn = (m, r, w, glue) => { let t = 0; const left = [PLACES - onSide(m, 0), PLACES - onSide(m, 1)]; for (let g = 0; g < N_KINDS; g++) if (!has(m, g) && sideOf(g) !== glue && left[sideOf(g)] > 0) t += w[g]; if (!t) return m; let x = r() * t, last = 0; for (let g = 0; g < N_KINDS; g++) if (!has(m, g) && sideOf(g) !== glue && left[sideOf(g)] > 0 && w[g]) { last = g; if ((x -= w[g]) < 0) break; } return m | 1 << last; };
+function attempt(name, p, felt, purse) {      // one hatter with this plan and this purse
+  const r = lots(name), w = range(N_KINDS).map(g => weightOf(g, felt)), used = [0, 0, 0, 0]; let m = 0, spent = 0;
+  for (;;) { const a = nextTool(m, p); if (!a) return { done: true, m, spent, used }; const cost = PRICE[a.tool] + (a.glue >= 0 ? PRICE[GLUE] : 0); if (spent + cost > purse) return { done: false, m, spent, used }; spent += cost; used[a.tool]++; if (a.glue >= 0) used[GLUE]++;
+    if (a.tool === NEEDLE) m = drawn(m, r, w, -1); else if (a.tool === SCISSORS) { const l = listOf(m); m &= ~(1 << l[Math.floor(r() * l.length)]); } else { m = a.glue >= 0 ? m & SIDE_MASK[a.glue] : 0; const x = r(), n = x < 0.5 ? 4 : x < 0.8 ? 5 : 6; for (let k = bits(m); k < n; k++) m = drawn(m, r, w, a.glue); } }
+}
+// Worked out beforehand for felt 3, 6 and 10 and for each of the ten plans: how many boxes, needles, scissors and pots of glue it uses on average, and how many of 100 hatters go broke with a purse of 50, 100, ... 800 boxes
+const PLANS = {
+  3: [[[23.907, 6.387, 0, 0], [44.7, 19.6, 8.6, 3.8, 1.7, 0.7, 0.3, 0.1, 0.1, 0, 0, 0, 0, 0, 0, 0]], [[8.059, 8.117, 8.065, 0], [57.2, 32.3, 18.3, 10.4, 5.9, 3.3, 1.9, 1.1, 0.6, 0.3, 0.2, 0.1, 0.1, 0, 0, 0]], [[23.881, 0, 0, 20.645], [71.8, 54.7, 41.9, 32.6, 25.7, 20.2, 16.3, 12.9, 10.5, 8.4, 6.8, 5.5, 4.4, 3.6, 2.9, 2.4]], [[19.041, 2.93, 0, 0], [24.4, 5.5, 1.2, 0.3, 0.1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], [[10.624, 4.073, 4.709, 0], [39.3, 15.1, 5.8, 2.2, 0.8, 0.3, 0.1, 0, 0, 0, 0, 0, 0, 0, 0, 0]], [[15.304, 0, 0, 6.278], [49.2, 21.2, 8.6, 3.4, 1.3, 0.5, 0.2, 0.1, 0, 0, 0, 0, 0, 0, 0, 0]], [[27.573, 1.747, 0, 0], [26, 6.4, 1.6, 0.4, 0.1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], [[20.31, 2.464, 1.975, 0], [30.7, 9.1, 2.7, 0.8, 0.2, 0.1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], [[15.478, 0, 0, 3.414], [30.7, 8.3, 2.2, 0.6, 0.2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], [[45.668, 0, 0, 0], [33.1, 10.9, 3.6, 1.2, 0.4, 0.1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]]],
+  6: [[[234.285, 29.054, 0, 0], [88.8, 78.5, 69.4, 61.4, 54.3, 48, 42.4, 37.5, 33.2, 29.3, 25.9, 22.9, 20.3, 17.9, 15.9, 14]], [[75.903, 47.677, 51.464, 0], [91.6, 83.9, 76.8, 70.3, 64.4, 58.9, 54, 49.4, 45.2, 41.4, 37.9, 34.7, 31.8, 29.1, 26.7, 24.4]], [[98.723, 0, 0, 91.558], [93.1, 86.9, 81, 75.7, 70.9, 66.3, 62.2, 58.3, 54.8, 51.4, 48.4, 45.5, 42.9, 40.4, 38.1, 36]], [[202.317, 7.719, 0, 0], [82.7, 67.4, 54.9, 44.8, 36.5, 29.8, 24.3, 19.8, 16.1, 13.1, 10.7, 8.7, 7.1, 5.8, 4.7, 3.9]], [[105.244, 11.386, 13.938, 0], [82.1, 65.6, 52.4, 41.9, 33.5, 26.7, 21.4, 17.1, 13.6, 10.9, 8.7, 7, 5.6, 4.4, 3.5, 2.8]], [[63.705, 0, 0, 11.179], [82.7, 60.2, 41.1, 27, 17.2, 10.8, 6.7, 4.1, 2.5, 1.5, 0.9, 0.5, 0.3, 0.2, 0.1, 0.1]], [[305.057, 4.51, 0, 0], [86.5, 74.3, 63.8, 54.9, 47.1, 40.5, 34.8, 29.9, 25.7, 22.1, 19, 16.3, 14, 12, 10.3, 8.9]], [[206.061, 7.79, 7.933, 0], [85.5, 71.4, 59.7, 49.8, 41.6, 34.8, 29, 24.2, 20.3, 16.9, 14.1, 11.8, 9.9, 8.2, 6.9, 5.7]], [[63.396, 0, 0, 8.645], [79.6, 53.6, 33.5, 20.1, 11.8, 6.9, 3.9, 2.3, 1.3, 0.7, 0.4, 0.2, 0.1, 0.1, 0, 0]], [[445.357, 0, 0, 0], [89.4, 79.9, 71.4, 63.8, 57, 50.9, 45.5, 40.7, 36.4, 32.5, 29, 26, 23.2, 20.7, 18.5, 16.6]]],
+  10: [[[325.202, 37.054, 0, 0], [91.5, 83.5, 76.2, 69.5, 63.4, 57.9, 52.8, 48.2, 44, 40.1, 36.6, 33.4, 30.5, 27.8, 25.4, 23.1]], [[104.064, 62.676, 68.299, 0], [93.6, 87.6, 82, 76.7, 71.8, 67.2, 62.8, 58.8, 55, 51.5, 48.2, 45.1, 42.2, 39.5, 36.9, 34.6]], [[125.796, 0, 0, 118.239], [94.6, 89.6, 84.9, 80.5, 76.3, 72.4, 68.9, 65.4, 62.3, 59.2, 56.4, 53.7, 51.1, 48.8, 46.5, 44.4]], [[274.469, 8.586, 0, 0], [86.6, 74.1, 63.5, 54.3, 46.5, 39.8, 34.1, 29.2, 25, 21.4, 18.3, 15.7, 13.4, 11.5, 9.8, 8.4]], [[141.539, 12.815, 15.904, 0], [85.5, 71.3, 59.4, 49.5, 41.3, 34.4, 28.7, 23.9, 19.9, 16.6, 13.8, 11.5, 9.6, 8, 6.7, 5.6]], [[79.025, 0, 0, 11.805], [85.8, 65.8, 47.4, 33, 22.4, 14.9, 9.8, 6.3, 4.1, 2.6, 1.7, 1, 0.7, 0.4, 0.3, 0.2]], [[403.022, 4.842, 0, 0], [89.5, 79.7, 70.9, 63.1, 56.2, 50, 44.5, 39.6, 35.2, 31.4, 27.9, 24.8, 22.1, 19.7, 17.5, 15.6]], [[271.245, 8.245, 8.334, 0], [88.4, 76.6, 66.3, 57.4, 49.7, 43, 37.2, 32.2, 27.9, 24.1, 20.9, 18.1, 15.6, 13.5, 11.7, 10.1]], [[78.59, 0, 0, 9.069], [83.5, 60.3, 40.4, 26, 16.3, 10, 6.1, 3.7, 2.2, 1.3, 0.8, 0.5, 0.3, 0.2, 0.1, 0.1]], [[595.806, 0, 0, 0], [91.9, 84.5, 77.7, 71.5, 65.7, 60.4, 55.5, 51.1, 47, 43.2, 39.7, 36.5, 33.6, 30.9, 28.4, 26.1]]],
+};
+// ---------------------------------------------------------------------------
+// State
+// ---------------------------------------------------------------------------
+const N_STEPS = 10, S_ = { TOOLS: 0, SHAKE: 1, WISHES: 2, NEEDLE: 3, BLOCK: 4, CUT: 5, FELT: 6, STEAM: 7, PLAN: 8, MARKET: 9 }, FELTS = [3, 6, 10], MULS = [0, 0.25, 0.5, 1, 2, 4], FOUND = [240, 40, 60, 30], TOP = 10;
+const packed = l => l.reduce((s, g, i) => s + (g + 1) * 15 ** i, 0), unpacked = n => { const l = []; for (let i = 0; i < 4; i++, n = Math.floor(n / 15)) { const g = n % 15 - 1; if (g >= 0 && !l.includes(g)) l.push(g); } return l; };
+const DEFAULTS = { seed: "Magpie Lane", tool: 0, n1: 1, wish: 0, n: 0, tr: 1, w: packed([FEATHER, BEE, STAR]), hat: 1 << 2 | 1 << 8, n4: 0, kase: 0, pin: 0, seen5: 0, combo: 0, fix: 0, lv: 10, sz: 0, seen7: 512, all6: 0, n8: 0, l1: 3, l6: 20, pl: 9, felt: 2, purse: 6, seen9: 512, mt: 3, m0: 3, m1: 3, m2: 3, m3: 4, inside: false };
+const NUMBERS = { tool: [0, 4, 1], n1: [1, 999, 1], wish: [0, 13, 1], n: [0, 999, 1], tr: [1, 99, 1], w: [0, 50624, 1], hat: [0, 16383, 1], n4: [0, 999, 1], kase: [0, 2, 1], pin: [0, 14, 1], seen5: [0, 16383, 1], combo: [0, 6, 1], fix: [0, 2, 1], lv: [1, 10, 1], sz: [0, 2, 1], seen7: [0, 1023, 1], all6: [0, 1, 1], n8: [0, 999, 1], l1: [0, 11, 1], l6: [0, 66, 1], pl: [0, 9, 1], felt: [0, 2, 1], purse: [1, 16, 1], seen9: [0, 1023, 1], mt: [0, 3, 1], m0: [0, 5, 1], m1: [0, 5, 1], m2: [0, 5, 1], m3: [0, 5, 1] }, TICKBOX = ["inside"];
+const SHOWN = { tool0: [0], again1: [0], shake: [1], wish: [1, 6], w1: [2], kind: [2, 3], sew: [3], kase0: [4], pin: [4], combo: [5], fix0: [5], lv: [6], sz0: [6], steam: [7], line: [7], all60: [7], first: [8], then0: [8], felt0: [8], purse: [8], mt0: [9], mul: [9] };
+const KEYS = [["tool0", "again1"], ["shake", "wish"], ["w1"], ["sew"], ["kase0", "pin"], ["combo", "fix0"], ["lv", "sz0"], ["steam", "line"], ["first", "then0"], ["mt0", "mul"]];
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: N_STEPS - 1, embed: false, more: false, theme: "", narrow: false };
+function tidy() {      // whatever the address says, a side holds at most three
+  for (const s of [0, 1]) while (onSide(state.hat, s) > PLACES) state.hat &= ~(1 << Math.max(...listOf(state.hat & SIDE_MASK[s]))); if (state.pin && has(CASES[state.kase].hat | 1, state.pin - 1)) state.pin = 0; state.seen5 |= state.pin ? 1 << state.pin - 1 : 0; state.seen7 |= 1 << state.lv - 1; state.seen9 |= 1 << state.pl;
+}
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1)), whole_ = (v, lo, hi) => { const n = parseInt(v, 10); return Number.isFinite(n) ? clamp(n, lo, hi) : null; };
+  state.embed = q.get("embed") === "1"; state.more = q.get("more") === "1"; state.theme = ["light", "dark"].includes(q.get("theme")) ? q.get("theme") : ""; document.body.classList.toggle("embed", state.embed);
+  state.seed = (q.get("seed") || DEFAULTS.seed).slice(0, 40); let lo = 1, hi = N_STEPS; const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || ""); if (m) { lo = clamp(+m[1], 1, N_STEPS); hi = clamp(+m[2], lo, N_STEPS); }
+  state.lo = lo - 1; state.hi = hi - 1; state.step = clamp((whole_(q.get("step"), 1, N_STEPS) ?? lo) - 1, state.lo, state.hi);
+  for (const [k, [a, b]] of Object.entries(NUMBERS)) state[k] = whole_(q.get(k), a, b) ?? DEFAULTS[k]; for (const k of TICKBOX) state[k] = q.get(k) === "1"; tidy();
+}
+function stateParams(full) {
+  const q = new URLSearchParams(); q.set("seed", state.seed); q.set("step", state.step + 1); if (!full) { if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", state.lo + 1 + "-" + (state.hi + 1)); if (state.embed) q.set("embed", 1); if (state.more) q.set("more", 1); } if (state.theme) q.set("theme", state.theme);
+  for (const k of Object.keys(NUMBERS)) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]); for (const k of TICKBOX) if (state[k]) q.set(k, 1); return q.toString();
+}
+// ---------------------------------------------------------------------------
+// Words
+// ---------------------------------------------------------------------------
+const NB = "\u00a0", f1 = v => v.toFixed(1), num = v => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ","), some = v => (v < 20 ? f1(v).replace(/\.0$/, "") : num(v)), plural = (n, w, many = w + "s") => num(n) + NB + (n === 1 ? w : many), stop_ = t => (/[.?!]$/.test(t) ? "" : "."), cap = t => t[0].toUpperCase() + t.slice(1), and = l => (l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]);
+const pct = p => (p === 0 ? "0%" : p < 0.0995 ? f1(100 * p) + "%" : Math.round(100 * p) + "%"), boxes_ = v => some(v) + NB + (some(v) === "1" ? "box" : "boxes"), oneIn = p => (p > 0 ? "1 in " + (1 / p < 9.95 ? some(1 / p) : num(1 / p)) : "never"), ofHundred = p => { const v = 100 * p; return v === 0 ? "0" : v < 0.05 ? "under 0.1" : v < 9.95 ? f1(v).replace(/\.0$/, "") : String(Math.round(v)); };
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
+const WIDE = [700, 440], PHONE = [372, 520], darkQuery = window.matchMedia("(prefers-color-scheme: dark)"), calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+const PALETTES = {
+  light: { bg: "#faf6ee", ink: "#26221c", muted: "#5d574c", line: "#d9d1c0", halo: "#fffdf8", mid: "#8f877a", accent: "#8a2f7a", accentP: "#f3dff0", good: "#2f6b43", goodP: "#dcebdc", bad: "#b1441c", badP: "#f6dccd", felt: "#cdbda0", felt2: "#bba988", feltL: "#7a6748", band: "#6b5739", out: "#3a3226", steel: "#8b97a6", paper: "#e6d5b4", bird: "#23262e", bird2: "#ffffff", bird3: "#3b6ea5", glue: "#e9c46a" },
+  dark: { bg: "#1a1816", ink: "#ece7de", muted: "#b2aa9c", line: "#3f3a33", halo: "#100f0d", mid: "#8f877a", accent: "#e18fd2", accentP: "#46253f", good: "#8fd0a0", goodP: "#24382a", bad: "#f0956a", badP: "#4a2a1b", felt: "#6d6250", felt2: "#5c5242", feltL: "#b8a888", band: "#2d2820", out: "#15120e", steel: "#a5b0bd", paper: "#8d7a57", bird: "#0b0c10", bird2: "#f2f2f2", bird3: "#5f93cb", glue: "#d9b04f" },
+};
+const PAINT = ["#3f86cc", "#7b6bd6", "#2b9e97", "#3a5f9e", "#8f9aa8", "#b761b5", "#4c9a52", "#f0b92e", "#ffffff", "#cc3346", "#d9962a", "#f29c86", "#c4553a", "#a9784a"];      // one colour for each sort, on both backgrounds
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light"), palette = () => PALETTES[themeName()], SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+let labels = null, hits = [], phone = false, sharp = 1;      // labels: filled only while a test looks for labels that touch each other. hits: the places in the picture that can be tapped
+function setFont(ctx, size, bold) { ctx.font = (bold ? "600 " : "") + size + "px " + SANS; }
+function say(ctx, s, x, y, o = {}) {      // one line of text; o.max: the widest it may get
+  let size = Math.max(o.size || 12, 12); setFont(ctx, size, o.bold); if (o.max) while (size > 11 && ctx.measureText(s).width > o.max) setFont(ctx, size -= 0.25, o.bold);
+  ctx.textAlign = o.align || "left"; ctx.textBaseline = "middle"; const w = ctx.measureText(s).width; if (o.halo) { ctx.strokeStyle = o.halo; ctx.lineWidth = 3.5; ctx.lineJoin = "round"; ctx.strokeText(s, x, y); } ctx.fillStyle = o.color; ctx.fillText(s, x, y);
+  if (labels) { const q = x - (o.align === "center" ? w / 2 : o.align === "right" ? w : 0); labels.push({ s, x: q, y: y - size * 0.55, w, h: size * 1.1, size, max: o.max }); } return w;
+}
+const small = (ctx, pal, s, x, y, o = {}) => say(ctx, s, x, y, { size: 12, color: pal.muted, ...o }), head_ = (ctx, pal, s, x, y, o = {}) => say(ctx, s, x, y, { size: 13, bold: true, color: pal.ink, ...o });
+const wide = (ctx, s, size = 12, bold) => { setFont(ctx, Math.max(size, 12), bold); return ctx.measureText(s).width; };
+function lines_(ctx, s, w, size, bold) { const out = []; let l = ""; for (const t of s.split(" ")) { const n = l ? l + " " + t : t; if (l && wide(ctx, n, size, bold) > w) { out.push(l); l = t; } else l = n; } out.push(l); return out; }
+const para = (ctx, pal, s, x, y, w, o = {}) => { const l = lines_(ctx, s, w, o.size || 12, o.bold); l.forEach((t, i) => small(ctx, pal, t, x, y + i * (o.gap || 15), o)); return l.length * (o.gap || 15); };
+function box(ctx, x, y, w, h, fill, stroke, width = 1, r = 0) { ctx.beginPath(); if (r) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); } }
+function trace(ctx, p, shut) { ctx.beginPath(); p.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); if (shut) ctx.closePath(); }
+function line(ctx, p, c, w = 1, dash) { trace(ctx, p); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineJoin = ctx.lineCap = "round"; ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = "butt"; }
+function disc(ctx, x, y, r, fill, stroke, w = 1) { ctx.beginPath(); ctx.arc(x, y, Math.max(0.1, r), 0, TAU); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w; ctx.stroke(); } }
+function arrow(ctx, x0, y0, x1, y1, c, w = 2, tip = 7) { const a = Math.atan2(y1 - y0, x1 - x0); line(ctx, [[x0, y0], [x1 - Math.cos(a) * tip * 0.8, y1 - Math.sin(a) * tip * 0.8]], c, w); trace(ctx, [[x1, y1], [x1 - Math.cos(a - 0.5) * tip, y1 - Math.sin(a - 0.5) * tip], [x1 - Math.cos(a + 0.5) * tip, y1 - Math.sin(a + 0.5) * tip]], true); ctx.fillStyle = c; ctx.fill(); }
+function hatch(ctx, x, y, w, h, c, gap = 5, width = 1) { ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.beginPath(); for (let i = -h; i < w + h; i += gap) { ctx.moveTo(x + i, y + h); ctx.lineTo(x + i + h, y); } ctx.strokeStyle = c; ctx.lineWidth = width; ctx.stroke(); ctx.restore(); }
+const tick = (ctx, x, y, r, c, w = 2.1) => line(ctx, [[x - r, y], [x - r * 0.25, y + r * 0.75], [x + r, y - r * 0.8]], c, w), cross = (ctx, x, y, r, c, w = 2) => { line(ctx, [[x - r, y - r], [x + r, y + r]], c, w); line(ctx, [[x - r, y + r], [x + r, y - r]], c, w); };
+const tap = (x, y, w, h, go) => hits.push({ x, y, w, h, go });
+// ---- The trimmings, each in a circle of radius r ----
+const SHAPES = [
+  c => { c.beginPath(); c.moveTo(-0.55, 0.95); c.bezierCurveTo(-0.95, 0.1, -0.35, -0.85, 0.7, -1); c.bezierCurveTo(0.95, -0.1, 0.35, 0.65, -0.35, 0.72); c.closePath(); },
+  c => { c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? 0.44 : 1; c.lineTo(Math.cos(a) * q, Math.sin(a) * q); } c.closePath(); },
+  c => { c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(-0.4, -0.75, -1, -0.8, -1, -0.45); c.lineTo(-1, 0.45); c.bezierCurveTo(-1, 0.8, -0.4, 0.75, 0, 0); c.bezierCurveTo(0.4, -0.75, 1, -0.8, 1, -0.45); c.lineTo(1, 0.45); c.bezierCurveTo(1, 0.8, 0.4, 0.75, 0, 0); c.closePath(); },
+  c => { c.beginPath(); c.arc(0, 0, 0.88, 0, TAU); },
+  c => { c.beginPath(); c.roundRect(-0.9, -0.72, 1.8, 1.44, 0.3); c.roundRect(-0.5, -0.36, 1, 0.72, 0.12); },
+  c => { c.beginPath(); for (let i = 0; i < 11; i++) { const a = i * TAU / 11, b = (i + 1) * TAU / 11, m = (a + b) / 2; if (!i) c.moveTo(Math.cos(a) * 0.8, Math.sin(a) * 0.8); c.quadraticCurveTo(Math.cos(m) * 1.2, Math.sin(m) * 1.2, Math.cos(b) * 0.8, Math.sin(b) * 0.8); } c.closePath(); },
+  c => { c.beginPath(); c.moveTo(-0.75, 0.75); c.bezierCurveTo(-1.1, -0.4, -0.1, -1, 0.9, -0.9); c.bezierCurveTo(1, 0.1, 0.4, 1.1, -0.75, 0.75); c.closePath(); },
+  c => { c.beginPath(); c.ellipse(0, 0.22, 0.9, 0.58, 0, 0, TAU); },
+  c => { c.beginPath(); for (let i = 0; i < 8; i++) { const a = i * TAU / 8; c.moveTo(Math.cos(a) * 0.62 + 0.3, Math.sin(a) * 0.62); c.ellipse(Math.cos(a) * 0.62, Math.sin(a) * 0.62, 0.38, 0.24, a, 0, TAU); } },
+  c => { c.beginPath(); c.arc(-0.45, 0.45, 0.46, 0, TAU); c.moveTo(0.93, 0.35); c.arc(0.47, 0.35, 0.46, 0, TAU); },
+  c => { c.beginPath(); c.moveTo(-0.9, 0.55); c.bezierCurveTo(-0.55, 0.3, -0.7, -0.75, 0, -0.8); c.bezierCurveTo(0.7, -0.75, 0.55, 0.3, 0.9, 0.55); c.closePath(); },
+  c => { c.beginPath(); c.moveTo(0, 0.85); c.lineTo(-0.95, -0.15); c.bezierCurveTo(-0.95, -0.6, -0.65, -0.7, -0.5, -0.6); c.bezierCurveTo(-0.35, -0.95, 0.35, -0.95, 0.5, -0.6); c.bezierCurveTo(0.65, -0.7, 0.95, -0.6, 0.95, -0.15); c.closePath(); },
+  c => { c.beginPath(); c.moveTo(-0.95, 0.05); c.bezierCurveTo(-0.9, -1.1, 0.9, -1.1, 0.95, 0.05); c.closePath(); },
+  c => { c.beginPath(); c.arc(0.15, -0.1, 0.72, 0, TAU); },
+];
+function trim(ctx, pal, g, x, y, r, o = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(r, r); ctx.globalAlpha = o.alpha ?? 1; const ink = pal.out, lw = Math.max(0.09, 0.9 / r), at = (f, c, s = true) => { f(ctx); ctx.fillStyle = c; ctx.fill(g === 4 ? "evenodd" : "nonzero"); if (s) { ctx.strokeStyle = ink; ctx.lineWidth = lw; ctx.lineJoin = "round"; ctx.stroke(); } }, fine = r > 9;
+  const stroke = (p, c = ink, w = lw) => { ctx.beginPath(); for (const q of p) { ctx.moveTo(...q[0]); ctx.lineTo(...q[1]); } ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineCap = "round"; ctx.stroke(); }, spot = (a, b, q, c) => { ctx.beginPath(); ctx.arc(a, b, q, 0, TAU); ctx.fillStyle = c; ctx.fill(); };
+  if (g === 7) { for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(s * 0.32, -0.5, 0.3, 0.5, s * 0.45, 0, TAU); ctx.fillStyle = "#e9f1f6"; ctx.fill(); ctx.strokeStyle = ink; ctx.lineWidth = lw; ctx.stroke(); } }
+  if (g === 9) stroke([[[-0.45, 0], [0.2, -0.95]], [[0.47, -0.1], [0.2, -0.95]]], "#4c7a3a", lw * 1.5);
+  if (g === 12) { ctx.beginPath(); ctx.roundRect(-0.3, -0.05, 0.6, 1, 0.2); ctx.fillStyle = "#f3e4c8"; ctx.fill(); ctx.strokeStyle = ink; ctx.lineWidth = lw; ctx.stroke(); }
+  if (g === 13) { ctx.beginPath(); ctx.moveTo(-0.95, 0.75); ctx.quadraticCurveTo(-1.1, 0.05, -0.75, -0.05); ctx.quadraticCurveTo(-0.55, 0.45, 0, 0.5); ctx.lineTo(0.95, 0.78); ctx.closePath(); ctx.fillStyle = "#e2c497"; ctx.fill(); ctx.strokeStyle = ink; ctx.lineWidth = lw; ctx.stroke(); }
+  at(SHAPES[g], PAINT[g]);
+  if (g === 0) stroke([[[-0.75, 1.05], [0.45, -0.75]], ...(fine ? [[[-0.2, 0.25], [0.3, 0.2]], [[0, -0.1], [0.5, -0.2]], [[-0.25, 0.25], [-0.45, -0.1]], [[0.05, -0.2], [-0.1, -0.5]]] : [])], "#17405f");
+  if (g === 2) { ctx.beginPath(); ctx.roundRect(-0.24, -0.26, 0.48, 0.52, 0.12); ctx.fillStyle = "#1d736e"; ctx.fill(); ctx.stroke(); }
+  if (g === 3) for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) spot(a * 0.26, b * 0.26, 0.14, "#e8eef8");
+  if (g === 4) stroke([[[-0.2, 0], [0.75, 0]]], ink, lw * 1.4); if (g === 5 && fine) stroke([[[-0.4, -0.35], [-0.15, -0.1]], [[0.3, -0.4], [0.15, -0.1]], [[-0.4, 0.3], [-0.15, 0.15]], [[0.35, 0.35], [0.15, 0.1]]], "#7c3a7a");
+  if (g === 6) stroke([[[-0.95, 0.98], [0.6, -0.6]], ...(fine ? [[[-0.2, 0.2], [-0.2, -0.3]], [[0.15, -0.15], [0.55, -0.1]], [[-0.3, 0.3], [0.1, 0.45]]] : [])], "#25592a");
+  if (g === 7) { stroke([[[-0.25, -0.28], [-0.25, 0.72]], [[0.15, -0.3], [0.15, 0.74]], [[0.5, -0.16], [0.5, 0.6]]], "#33270e", Math.max(0.16, lw)); spot(-0.62, 0.14, 0.09, "#33270e"); }
+  if (g === 8) { spot(0, 0, 0.36, "#f0b92e"); ctx.strokeStyle = ink; ctx.lineWidth = lw; ctx.stroke(); } if (g === 10) { spot(0, 0.7, 0.2, "#8a5a12"); if (fine) stroke([[[-0.72, 0.36], [0.72, 0.36]]], "#8a5a12"); }
+  if (g === 11) stroke([[[0, 0.7], [-0.6, -0.35]], [[0, 0.7], [0, -0.6]], [[0, 0.7], [0.6, -0.35]]], "#b05a48"); if (g === 12) for (const [a, b, q] of [[-0.42, -0.3, 0.15], [0.1, -0.52, 0.16], [0.5, -0.22, 0.13]]) spot(a, b, q, "#ffeede");
+  if (g === 13) { ctx.beginPath(); for (let i = 0; i <= 26; i++) { const a = i * 0.42, q = 0.6 - i * 0.021; ctx.lineTo(0.15 + Math.cos(a) * q, -0.1 + Math.sin(a) * q); } ctx.strokeStyle = "#5d3d1e"; ctx.lineWidth = lw; ctx.stroke(); stroke([[[-0.85, 0], [-1, -0.42]]], ink); }
+  ctx.restore();
+}
+const ring = (ctx, pal, x, y, r, c = pal.accent, w = 2.4) => { disc(ctx, x, y, r, null, pal.halo, w + 2.4); disc(ctx, x, y, r, null, c, w); };
+// A hat, s: half its width. list: its trimmings. o.ring: wishes to ring; o.glue: the side that is glued; o.gone: a trimming that was cut off; o.cm: write the centimetres
+const SPOT = [[[-0.37, -0.27], [0, -0.45], [0.37, -0.27]], [[-0.64, 0.31], [0, 0.42], [0.64, 0.31]]];
+function hat(ctx, pal, x, y, s, list, o = {}) {
+  const lw = Math.max(1, s * 0.016), at = (a, b) => [x + a * s, y + b * s]; ctx.lineJoin = "round"; ctx.beginPath(); ctx.ellipse(...at(0, 0.3), s, s * 0.31, 0, 0, TAU); ctx.fillStyle = pal.felt2; ctx.fill(); ctx.strokeStyle = pal.feltL; ctx.lineWidth = lw; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(...at(-0.61, 0.2)); ctx.bezierCurveTo(...at(-0.62, -0.4), ...at(-0.52, -0.84), ...at(-0.22, -0.8)); ctx.quadraticCurveTo(...at(0, -0.72), ...at(0.22, -0.8)); ctx.bezierCurveTo(...at(0.52, -0.84), ...at(0.62, -0.4), ...at(0.61, 0.2)); ctx.quadraticCurveTo(...at(0, 0.4), ...at(-0.61, 0.2)); ctx.closePath(); ctx.fillStyle = pal.felt; ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(...at(-0.61, 0.2)); ctx.quadraticCurveTo(...at(0, 0.4), ...at(0.61, 0.2)); ctx.lineTo(...at(0.613, 0.04)); ctx.quadraticCurveTo(...at(0, 0.24), ...at(-0.613, 0.04)); ctx.closePath(); ctx.fillStyle = pal.band; ctx.fill();
+  if (s < 26) { list.forEach(t => { const [a, b] = SPOT[sideOf(t.g)][t.slot], p = at(a, b); disc(ctx, p[0], p[1], s * 0.17, PAINT[t.g], pal.out, 0.6); }); return; }
+  if (s > 60) for (const side of [0, 1]) for (let i = 0; i < 3; i++) if (!list.some(t => sideOf(t.g) === side && t.slot === i)) disc(ctx, ...at(...SPOT[side][i]), s * 0.075, null, pal.feltL, 1);      // a free place
+  if (o.glue >= 0) { ctx.save(); ctx.globalAlpha = 0.85; for (const [a, b] of SPOT[o.glue]) { ctx.beginPath(); ctx.ellipse(...at(a, b + 0.03), s * 0.24, s * 0.19, 0, 0, TAU); ctx.fillStyle = pal.glue; ctx.fill(); } ctx.restore(); }
+  for (const t of list) { const [a, b] = at(...SPOT[sideOf(t.g)][t.slot]), r = s * 0.185 * [0.8, 0.95, 1.1][t.z ?? 1], away = o.gone === t; trim(ctx, pal, t.g, a, b, r, { alpha: away ? 0.25 : 1 }); if (o.ring && has(o.ring, t.g)) ring(ctx, pal, a, b, s * 0.215); if (away) cross(ctx, a, b, r * 0.8, pal.bad, 2.6); if (o.cm) say(ctx, String(t.cm), a, b + s * 0.235, { size: 12, bold: true, color: pal.ink, align: "center", halo: pal.halo }); }
+}
+const dress = m => { const list = []; for (const g of listOf(m)) { const r = lots(state.seed + "|dress|" + g), x = r() * weightOf(g, 10), z = x < partOf(g, 0, 10) ? 0 : x < partOf(g, 0, 10) + partOf(g, 1, 10) ? 1 : 2; putOn(list, g, z, cmOf(r, z)); } return list; };
+// ---- The tools and the hatter ----
+function tool(ctx, pal, k, x, y, r) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(r, r); ctx.lineJoin = ctx.lineCap = "round"; const lw = Math.max(0.08, 1.1 / r), st = (c = pal.ink, w = lw) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.stroke(); }, path = (p, shut) => { ctx.beginPath(); p.forEach(([a, b], i) => (i ? ctx.lineTo(a, b) : ctx.moveTo(a, b))); if (shut) ctx.closePath(); };
+  if (k === BOX) { path([[-0.75, -0.1], [0.75, -0.1], [0.65, 0.85], [-0.65, 0.85]], true); ctx.fillStyle = pal.paper; ctx.fill(); st(); path([[-0.75, -0.1], [-1, -0.5], [-0.25, -0.4], [0, -0.1]]); ctx.fill(); st(); path([[0.75, -0.1], [1, -0.5], [0.25, -0.4], [0, -0.1]]); ctx.fill(); st(); for (const [a, b, c] of [[-0.35, -0.75, 9], [0.1, -0.9, 0], [0.45, -0.68, 7]]) { ctx.beginPath(); ctx.arc(a, b, 0.14, 0, TAU); ctx.fillStyle = PAINT[c]; ctx.fill(); } }
+  if (k === NEEDLE) { path([[-0.85, 0.85], [0.7, -0.7]]); st(pal.steel, Math.max(0.17, lw * 1.6)); ctx.beginPath(); ctx.ellipse(0.66, -0.66, 0.22, 0.11, -Math.PI / 4, 0, TAU); ctx.fillStyle = pal.bg; ctx.fill(); st(pal.steel); ctx.beginPath(); ctx.moveTo(0.66, -0.66); ctx.bezierCurveTo(1.2, -0.2, 0.1, 0, 0.55, 0.45); ctx.bezierCurveTo(0.8, 0.75, 0.3, 0.95, 0.1, 0.75); st(PAINT[9], lw * 1.3); }
+  if (k === SCISSORS) { path([[-0.35, 0.35], [0.6, -0.95]]); st(pal.steel, Math.max(0.2, lw * 1.8)); path([[0.35, 0.35], [-0.6, -0.95]]); st(pal.steel, Math.max(0.2, lw * 1.8)); for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(s * 0.48, 0.6, 0.29, 0, TAU); st(PAINT[9], Math.max(0.16, lw * 1.5)); } }
+  if (k === GLUE) { ctx.beginPath(); ctx.roundRect(-0.6, -0.15, 1.2, 1.05, 0.2); ctx.fillStyle = pal.glue; ctx.fill(); st(); path([[-0.3, -0.15], [-0.14, -0.7], [0.14, -0.7], [0.3, -0.15]], true); ctx.fillStyle = PAINT[9]; ctx.fill(); st(); ctx.beginPath(); ctx.roundRect(-0.38, 0.18, 0.76, 0.4, 0.08); ctx.fillStyle = pal.halo; ctx.fill(); st(); }
+  if (k === STEAM) { ctx.beginPath(); ctx.moveTo(-0.65, 0.8); ctx.bezierCurveTo(-0.95, 0.1, -0.5, -0.1, 0, -0.1); ctx.bezierCurveTo(0.5, -0.1, 0.85, 0.1, 0.55, 0.8); ctx.closePath(); ctx.fillStyle = pal.steel; ctx.fill(); st(); path([[0.6, 0.3], [0.95, 0]]); st(pal.ink, lw * 2); for (const a of [-0.45, 0, 0.45]) { ctx.beginPath(); ctx.moveTo(a, -0.3); ctx.bezierCurveTo(a + 0.22, -0.5, a - 0.22, -0.7, a, -0.95); st(pal.mid, lw * 1.4); } }
+  if (k === PIN) { path([[-0.7, 0.85], [0.25, -0.15]]); st(pal.steel, Math.max(0.12, lw * 1.4)); ctx.beginPath(); ctx.arc(0.42, -0.35, 0.36, 0, TAU); ctx.fillStyle = pal.accent; ctx.fill(); st(); }
+  ctx.restore();
+}
+function magpie(ctx, pal, x, y, s, flip) {      // the hatter, from the side, with a tiny hat. (x, y): its feet
+  ctx.save(); ctx.translate(x, y); ctx.scale(flip ? -s : s, s); ctx.lineJoin = ctx.lineCap = "round"; const fill = c => { ctx.fillStyle = c; ctx.fill(); ctx.strokeStyle = pal.feltL; ctx.lineWidth = 0.025; ctx.stroke(); };
+  ctx.strokeStyle = pal.mid; ctx.lineWidth = 0.05; for (const a of [-0.05, 0.13]) { ctx.beginPath(); ctx.moveTo(a, -0.35); ctx.lineTo(a, 0); ctx.lineTo(a + 0.12, 0); ctx.stroke(); }
+  ctx.beginPath(); ctx.moveTo(-0.35, -0.65); ctx.lineTo(-1.45, -0.18); ctx.lineTo(-1.35, -0.05); ctx.lineTo(-0.2, -0.4); ctx.closePath(); fill(pal.bird); ctx.beginPath(); ctx.ellipse(0.02, -0.62, 0.46, 0.33, -0.35, 0, TAU); fill(pal.bird2); ctx.beginPath(); ctx.moveTo(0.3, -0.95); ctx.bezierCurveTo(0.45, -0.62, 0.3, -0.55, 0.12, -0.72); ctx.bezierCurveTo(-0.1, -0.95, 0.05, -1.2, 0.2, -1.2); ctx.closePath(); fill(pal.bird);
+  ctx.beginPath(); ctx.moveTo(0.05, -0.82); ctx.bezierCurveTo(-0.35, -0.85, -0.6, -0.55, -0.72, -0.35); ctx.bezierCurveTo(-0.3, -0.35, 0.05, -0.5, 0.05, -0.82); ctx.closePath(); fill(pal.bird3); ctx.beginPath(); ctx.arc(0.3, -1.12, 0.23, 0, TAU); fill(pal.bird); ctx.beginPath(); ctx.moveTo(0.5, -1.2); ctx.lineTo(0.86, -1.08); ctx.lineTo(0.5, -1.02); ctx.closePath(); fill(pal.mid); ctx.beginPath(); ctx.arc(0.37, -1.16, 0.045, 0, TAU); ctx.fillStyle = "#fff"; ctx.fill();
+  ctx.beginPath(); ctx.ellipse(0.28, -1.32, 0.3, 0.07, -0.08, 0, TAU); fill(pal.felt); ctx.beginPath(); ctx.roundRect(0.1, -1.58, 0.34, 0.26, 0.08); fill(pal.felt); ctx.restore();
+}
+const tinyHat = (ctx, x, y, s, c) => { ctx.beginPath(); ctx.ellipse(x, y + s * 0.35, s, s * 0.3, 0, 0, TAU); ctx.roundRect(x - s * 0.55, y - s * 0.7, s * 1.1, s * 1.05, s * 0.3); ctx.fillStyle = c; ctx.fill(); };
+function boxes(ctx, pal, items, x, y, w, h) {      // a row of numbers. Each: the number, what it is
+  const g = 8, c = (w - g * (items.length - 1)) / items.length; items.forEach((t, i) => { const a = x + i * (c + g); box(ctx, a, y, c, h, t.on ? pal.goodP : pal.halo, t.pick ? pal.accent : pal.line, t.pick ? 2.4 : 1, 5); say(ctx, t.big, a + c / 2, y + 15, { size: t.size || 16, bold: true, color: t.color || pal.ink, align: "center", max: c - 8 }); lines_(ctx, t.text, c - 10).slice(0, 4).forEach((s, j) => small(ctx, pal, s, a + c / 2, y + 33 + j * 14, { align: "center", max: c - 6 })); });
+}
+function shelf(ctx, pal, x, y, w, h, o) {      // all fourteen sorts in two rows. o.on: which are ringed; o.go: what a tap does; o.tag: a word beside one
+  const lab = 44, c = (w - lab) / 7, r = Math.min(c, h) * 0.33; for (const s of [0, 1]) { const b = y + s * (h + 4); box(ctx, x, b, w, h, pal.halo, pal.line, 1, 6); small(ctx, pal, cap(SIDES[s]), x + 7, b + h / 2); range(7).forEach(i => { const g = s * 7 + i, a = x + lab + c * (i + 0.5), m = b + h / 2; trim(ctx, pal, g, a, m, r, { alpha: o.off && o.off(g) ? 0.3 : 1 }); if (o.on(g)) ring(ctx, pal, a, m, r + 5); const t = o.tag && o.tag(g); if (t) { disc(ctx, a + r + 3, m - r - 1, 8, pal.accent); say(ctx, t, a + r + 3, m - r - 0.5, { size: 12, bold: true, color: pal.halo, align: "center" }); } tap(a - c / 2, b, c, h, () => o.go(g)); }); }
+}
+// ---------------------------------------------------------------------------
+// What each step has to know
+// ---------------------------------------------------------------------------
+const CASES = [{ hat: 1 << 3 | 1 << 10 | 1 << 12, room: [2, 1] }, { hat: 1 << 3 | 1 << 10, room: [2, 2] }, { hat: 1 << 3 | 1 << 4 | 1 << 10 | 1 << 12, room: [1, 1] }];
+const COMBOS = [[FEATHER, STAR], [FEATHER, BEE], [STAR, BEE], [FEATHER], [STAR], [BEE], []], FILL = [[3, 2, 4], [8, 11, 9]];
+const filled = l => { let m = l.reduce((a, g) => a | 1 << g, 0); for (const s of [0, 1]) for (const g of FILL[s]) if (onSide(m, s) < PLACES) m |= 1 << g; return m; };
+const foundAt = (seed, wish, tr) => keep("f" + seed + "|" + wish + "|" + tr, () => { for (let i = 1; i < 999; i++) if (has(maskOf(shaken(lots(seed + "|2|" + tr + "|" + i), TOP)), wish)) return i; return 999; });
+const HATTERS = 400, W_TOP = range(N_KINDS).map(g => weightOf(g, TOP));
+const many = (seed, wish) => keep("m" + seed + "|" + wish, () => range(HATTERS).map(i => { const r = lots(seed + "|2m|" + i); for (let k = 1; k < 999; k++) { const x = r(), n = x < 0.5 ? 4 : x < 0.8 ? 5 : 6; let m = 0; for (let j = 0; j < n; j++) m = drawn(m, r, W_TOP, -1); if (has(m, wish)) return k; } return 999; }));
+const costOf = (use, price) => sum(use.map((v, i) => (v ? v * price[i] : 0)));
+function measure(P) {
+  const s = P.step, D = { s, P }, name = P.seed;
+  if (s === S_.TOOLS) {
+    let list, i = 0; do list = shaken(lots(name + "|1|" + i++), TOP); while (list.length > 5); D.before = list; const r = lots(name + "|1|" + TOOLS[P.tool] + "|" + P.n1), t = P.tool; D.lit = [t === BOX || t === GLUE, t !== SCISSORS && t !== STEAM, t !== SCISSORS]; D.after = list.map(q => ({ ...q })); D.fresh = [];
+    if (t === BOX) { D.after = shaken(r, TOP); D.fresh = [...D.after]; } if (t === GLUE) { const on = list.filter(q => sideOf(q.g) === 0); D.after = shaken(r, TOP, on, 0); D.fresh = D.after.slice(on.length); }
+    if (t === NEEDLE) D.fresh = [sewOn(D.after, r, TOP)]; if (t === STEAM) { for (const q of D.after) q.cm = cmOf(r, q.z); D.fresh = [...D.after]; } if (t === SCISSORS) { const k = Math.floor(r() * list.length); D.gone = list[k]; D.after.splice(k, 1); } D.row = t === SCISSORS ? list : D.after;
+  }
+  if (s === S_.SHAKE) { const g = P.wish, p = chanceOf(1 << g, TOP); D.end = foundAt(name, g, P.tr); D.at = Math.min(P.n, D.end); D.there = D.at === D.end; D.p = p; D.avg = 1 / p; D.half = Math.ceil(Math.log(0.5) / Math.log(1 - p) - 1e-9); D.limit = Math.floor(3 / p); D.late = (1 - p) ** D.limit; D.list = D.at ? shaken(lots(name + "|2|" + P.tr + "|" + D.at), TOP) : []; D.all = many(name, g); D.over = D.all.filter(k => k > D.limit).length; D.mine = range(P.tr - 1).map(i => foundAt(name, g, i + 1)); }
+  if (s === S_.WISHES) { const l = unpacked(P.w); let m = 0; D.wishes = l; D.rows = l.map(g => { m |= 1 << g; return { g, m, n: shakesFor(m) }; }); D.full = [0, 1].find(q => onSide(m, q) > PLACES); D.last = D.rows[D.rows.length - 1]; }
+  if (s === S_.NEEDLE) { D.m = P.hat; D.list = dress(D.m); D.odds = odds(D.m, TOP); D.bare = g => oddsOf(0, g, TOP); D.room = [0, 1].map(q => PLACES - onSide(D.m, q)); D.top = [...D.odds].sort((a, b) => b[1] - a[1])[0]; }
+  if (s === S_.BLOCK) { const c = CASES[P.kase]; D.pinned = P.pin - 1; D.base = c.hat; D.m = D.pinned >= 0 ? c.hat | 1 << D.pinned : c.hat; D.room = c.room; D.list = dress(c.hat); if (D.pinned >= 0) putOn(D.list, D.pinned, 0, 4); D.odds = odds(D.m, TOP); D.start = oddsOf(c.hat, FEATHER, TOP); D.with = g => oddsOf(c.hat | 1 << g, FEATHER, TOP); D.cands = free(c.hat, TOP).filter(g => g !== FEATHER); D.now = D.pinned >= 0 ? D.with(D.pinned) : D.start; D.best = Math.max(...D.cands.map(D.with)); D.isBest = g => D.with(g) > D.best - 1e-12; D.known = g => P.inside || has(P.seen5, g); D.got = D.cands.some(g => D.isBest(g) && has(P.seen5, g)); D.tried = D.cands.filter(g => has(P.seen5, g)).length; }
+  if (s === S_.CUT) { D.wishes = COMBOS[P.combo]; D.m = filled(D.wishes); D.list = dress(D.m); D.glue = P.fix - 1; D.worth = worthOf(D.m); D.g = gamble(D.m, D.glue); D.net = D.g.worth - D.g.price; D.wrong = D.g.more < 1e-9 && D.g.fewer > 0; }
+  if (s === S_.FELT) { D.g = P.wish; D.z = P.sz; D.ps = range(10).map(i => chanceSized(D.g, D.z, i + 1)); D.now = D.ps[P.lv - 1]; D.low = KINDS[D.g][3 + D.z][0]; D.best = Math.max(...D.ps); D.bestAt = D.ps.indexOf(D.best) + 1; D.known = i => P.inside || has(P.seen7, i); D.list = shaken(lots(name + "|7|" + P.lv), P.lv); D.sorts = range(N_KINDS).filter(g => weightOf(g, P.lv)).length; D.what = (["", "fine ", "grand "][D.z]) + nameOf(D.g); }
+  if (s === S_.STEAM) {
+    const r = lots(name + "|8"), more = l => { const q = [...l], a = q.splice(Math.floor(r() * q.length), 1)[0]; return [a, q]; }, [c3] = more([2, 3, 4, 5, 6]), [b2, rest] = more([8, 9, 10, 11, 12, 13]), [b3] = more(rest), v = lots(name + "|8|" + P.n8); D.list = []; for (const g of [FEATHER, STAR, c3, BEE, b2, b3]) putOn(D.list, g, 2, 13 + Math.floor(v() * 12));
+    D.many = P.all6 ? 6 : 1; D.x = P.all6 ? sum(D.list.map(t => t.cm - 13)) : D.list[0].cm - 13; D.lines = lines(D.many); D.line = P.all6 ? P.l6 : P.l1; D.mark = D.lines[D.line]; D.best = bestLine(D.many); D.max = 11 * D.many; D.least = 13 * D.many; D.spent = P.n8 * PRICE[STEAM]; D.stop = D.x >= D.line;
+  }
+  if (s === S_.PLAN) { D.felt = FELTS[P.felt]; D.table = PLANS[D.felt]; D.use = D.table[P.pl][0]; D.cost = costOf(D.use, PRICE); D.purse = P.purse * 50; D.broke = D.table[P.pl][1][P.purse - 1]; D.known = i => P.inside || has(P.seen9, i); D.tries = keep(["t", name, P.pl, D.felt, D.purse].join("|"), () => range(100).map(i => attempt(name + "|9|" + i, P.pl, D.felt, D.purse))); D.fell = D.tries.filter(t => !t.done).length; D.costs = D.table.map(q => costOf(q[0], PRICE)); D.cheap = D.costs.indexOf(Math.min(...D.costs)); }
+  if (s === S_.MARKET) {
+    const mu = [P.m0, P.m1, P.m2, P.m3], found = FOUND.map((v, i) => v * MULS[mu[i]]); D.mu = mu; D.moved = range(4).filter(i => mu[i] !== 3); D.found = found; D.price = found.map((v, i) => (!i ? 1 : v && found[0] ? found[0] / v : Infinity)); const can = u => u.every((v, i) => !v || found[i] > 0); D.costs = PLANS[TOP].map(q => (can(q[0]) ? costOf(q[0], D.price) : Infinity)); D.was = PLANS[TOP].map(q => costOf(q[0], PRICE)); D.cheap = D.costs.indexOf(Math.min(...D.costs)); D.before = Math.min(...D.was); D.wasAt = D.was.indexOf(D.before); D.none = !Number.isFinite(D.costs[D.cheap]); D.now = D.costs[D.cheap]; D.nd = [D.before / PRICE[NEEDLE], D.now / D.price[NEEDLE]];
+    const r = lots(name + "|10"), l = []; putOn(l, FEATHER, 2, 20); putOn(l, STAR, 1, 10); putOn(l, BEE, 2, 20); while (l.length < 6 && sewOn(l, r, TOP)); D.list = l;
+  }
+  return D;
+}
+// ---------------------------------------------------------------------------
+// The pictures
+// ---------------------------------------------------------------------------
+const toolName = t => cap(TOOLS[t]);
+function kinds(ctx, pal, x, y, w, row, o) {      // the fourteen sorts in two columns, each with a bar. o.val(g): how long the bar is, 0 to 1; o.text(g): the word at its end; o.dim, o.ring, o.go, o.line(g): a mark, 0 to 1
+  const c = (w - 12) / 2; for (const s of [0, 1]) { const a = x + s * (c + 12); head_(ctx, pal, cap(SIDES[s]), a, y - 11); if (o.note) small(ctx, pal, o.note(s), a + c, y - 11, { align: "right" }); range(7).forEach(i => { const g = s * 7 + i, b = y + i * row, m = b + row / 2, full = c - 82, dim = o.dim(g); box(ctx, a, b + 1, c, row - 3, o.pick && o.pick(g) ? pal.accentP : pal.halo, o.pick && o.pick(g) ? pal.accent : pal.line, o.pick && o.pick(g) ? 2 : 1, 5); trim(ctx, pal, g, a + 16, m - 0.5, Math.min(11, row * 0.34), { alpha: dim ? 0.35 : 1 }); if (o.ring && o.ring(g)) ring(ctx, pal, a + 16, m - 0.5, Math.min(14, row * 0.45), pal.accent, 2); const v = o.val(g); if (v > 0) box(ctx, a + 34, m - 6, Math.max(1.5, full * v), 11, o.color ? o.color(g) : PAINT[g], pal.out, 0.8); if (o.line && o.line(g) > 0) line(ctx, [[a + 34 + full * o.line(g), m - 9], [a + 34 + full * o.line(g), m + 9]], pal.ink, 1.6); small(ctx, pal, o.text(g), a + c - 6, m, { align: "right", color: dim ? pal.muted : pal.ink }); if (o.go) tap(a, b, c, row, () => o.go(g)); }); }
+}
+function strip(ctx, pal, x, y, w, h, odds_, wish) {      // all that the needle may draw from, as wide as it's likely
+  let a = x; for (const [g, p] of odds_) { const c = p * w; box(ctx, a, y, c, h, g === wish ? pal.accent : wish === undefined ? PAINT[g] : pal.felt, pal.halo, 1.5); if (c > 25) { disc(ctx, a + c / 2, y + h / 2, Math.min(13, c / 2 - 1, h / 2 - 2), pal.halo); trim(ctx, pal, g, a + c / 2, y + h / 2, Math.min(9, c / 2 - 4)); } a += c; } box(ctx, x, y, w, h, null, pal.mid, 1.2); if (!odds_.length) small(ctx, pal, "nothing: there’s no place left", x + w / 2, y + h / 2, { align: "center" });
+}
+const PIC = [
+  function (ctx, pal, D) {
+    const { P } = D, s = phone ? 74 : 98, [ax, bx, hy] = phone ? [92, 280, 96] : [128, 572, 122]; head_(ctx, pal, "Before", ax, 13, { align: "center" }); head_(ctx, pal, "After", bx, 13, { align: "center" }); hat(ctx, pal, ax, hy, s, D.before, { gone: D.gone, cm: true, glue: P.tool === GLUE ? 0 : -1 }); hat(ctx, pal, bx, hy, s, D.after, { cm: true, glue: P.tool === GLUE ? 0 : -1 });
+    if (phone) arrow(ctx, 170, 60, 202, 60, pal.accent, 3, 10); else { magpie(ctx, pal, 352, 100, 46); arrow(ctx, 262, 122, 438, 122, pal.accent, 3, 11); const t = ["everything off, all drawn anew", "one more is drawn", "one comes off, by lot", "the crown stays, the box draws the brim anew", "the same trimmings, new sizes"][P.tool]; lines_(ctx, t, 170, 13).forEach((q, i) => small(ctx, pal, q, 350, 142 + i * 16, { align: "center", color: pal.ink, size: 13 })); }
+    const n = 5, tw = phone ? 68 : 130, ty = phone ? 178 : 198, th = phone ? 54 : 46, gap = phone ? 5 : 8; range(n).forEach(i => { const x = (phone ? 6 : 9) + i * (tw + gap), on = P.tool === i; box(ctx, x, ty, tw, th, on ? pal.accentP : pal.halo, on ? pal.accent : pal.line, on ? 2.4 : 1, 7); if (phone) { tool(ctx, pal, i, x + tw / 2, ty + 20, 13); say(ctx, toolName(i), x + tw / 2, ty + 44, { size: 12, bold: on, color: pal.ink, align: "center" }); } else { tool(ctx, pal, i, x + 26, ty + th / 2, 15); say(ctx, toolName(i), x + 52, ty + th / 2, { size: 14, bold: on, color: pal.ink }); } tap(x, ty, tw, th, () => { state.n1 = on ? state.n1 % 999 + 1 : 1; state.tool = i; }); });
+    const X = phone ? 6 : 176, cw = phone ? 60 : 86, names = ["How many?", "Which ones?", "How many cm?"], ys = phone ? [250, 296, 402] : [258, 296, 382], hs = phone ? [24, 84, 34] : [30, 78, 34], W = phone ? 360 : 516; names.forEach((t, i) => { const lit = D.lit[i], y = ys[i], h = hs[i]; if (phone) { if (i) { head_(ctx, pal, i + 1 + ". " + t, X + 2, y - 10, { color: lit ? pal.accent : pal.muted }); } } box(ctx, X, y, W, h, lit ? pal.accentP : null, lit ? pal.accent : pal.line, lit ? 2 : 1, 6); if (!phone) head_(ctx, pal, i + 1 + ". " + t, 164, y + h / 2, { align: "right", color: lit ? pal.accent : pal.muted }); });
+    if (phone) head_(ctx, pal, "1. " + names[0], X + 8, ys[0] + 12, { color: D.lit[0] ? pal.accent : pal.muted }); say(ctx, D.after.length + (phone ? " (4 to 6 by lot)" : P.tool === NEEDLE || P.tool === SCISSORS ? " now" : ", by lot from 4 to 6"), X + (phone ? 112 : 12), ys[0] + hs[0] / 2, { size: 13, bold: true, color: pal.ink });
+    D.row.forEach((t, i) => { const a = X + cw * (i + 0.5), on = D.fresh.includes(t), y = ys[1], off = D.gone === t; trim(ctx, pal, t.g, a, y + (phone ? 28 : 26), (phone ? 15 : 17) * [0.8, 0.95, 1.1][t.z], { alpha: off ? 0.3 : 1 }); if (off) cross(ctx, a, y + 26, 13, pal.bad, 2.6); small(ctx, pal, SIZE_NAMES[t.z], a, y + (phone ? 54 : 51), { align: "center", max: cw - 4 }); small(ctx, pal, nameOf(t.g), a, y + (phone ? 69 : 65), { align: "center", color: pal.ink }); say(ctx, off ? "off" : String(t.cm), a, ys[2] + hs[2] / 2, { size: 14, bold: on, color: off ? pal.bad : on && D.lit[2] ? pal.accent : pal.ink, align: "center" }); });
+    small(ctx, pal, "Coloured: this part is drawn again", phone ? 186 : X + W / 2, phone ? 450 : 428, { align: "center" }); if (phone) lines_(ctx, ["Everything comes off and all is drawn anew.", "One more is drawn, the rest stays.", "One comes off by lot. Nothing is drawn.", "The crown stays, and a box draws the brim anew.", "The same trimmings get new sizes."][P.tool], 340).forEach((q, i) => small(ctx, pal, q, 186, 478 + i * 16, { align: "center", color: pal.ink }));
+  },
+  function (ctx, pal, D) {
+    const { P } = D, [hx, hy, s] = phone ? [92, 112, 78] : [122, 118, 100]; head_(ctx, pal, D.at ? "Shake " + D.at + (D.there ? ": there it is!" : ": no " + nameOf(P.wish)) : "A bare hat", hx, 13, { align: "center", color: D.there ? pal.accent : pal.ink }); hat(ctx, pal, hx, hy, s, D.list, { ring: 1 << P.wish });
+    const [sx, sy, sw, sh] = phone ? [6, 210, 360, 40] : [252, 28, 438, 50]; head_(ctx, pal, "Your wish: " + aOf(P.wish), sx + 2, sy - 12); shelf(ctx, pal, sx, sy, sw, sh, { on: g => g === P.wish, go: g => { state.wish = g; state.n = 0; state.tr = 1; state.seen7 = 1 << state.lv - 1; } });
+    const [tx, ty, cols] = phone ? [196, 40, 14] : [256, 172, 38], show = Math.min(D.at, phone ? 112 : 114); head_(ctx, pal, phone ? "Your shakes" : "Your shakes so far: " + D.at, tx - 4, ty - 18); if (!D.at) small(ctx, pal, "none yet", tx - 4, ty + 2); range(show).forEach(i => { const a = tx + i % cols * (phone ? 12 : 11.3), b = ty + Math.floor(i / cols) * 12, hit = D.there && i === D.at - 1; if (hit) disc(ctx, a, b, 5.2, pal.accent); else disc(ctx, a, b, 3.6, null, pal.mid, 1.4); }); if (D.mine.length) small(ctx, pal, "earlier: " + D.mine.slice(-6).join(", "), phone ? tx - 4 : 690, phone ? 178 : ty - 18, { align: phone ? "left" : "right", max: 170 });
+    const R = phone ? { x: 12, y: 342, w: 348, h: 124 } : { x: 14, y: 246, w: 672, h: 148 }, xm = Math.max(12, Math.ceil(D.avg * 5.5)), bw = Math.max(1, Math.ceil(xm / (phone ? 24 : 48))), nb = Math.ceil(xm / bw), hist = Array(nb + 1).fill(0); D.all.forEach(k => hist[Math.min(nb, Math.floor((k - 1) / bw))]++); const top = Math.max(...hist), cw = R.w / (nb + 1), X = k => R.x + cw * (k / bw), H = v => (R.h - 26) * v / top;
+    head_(ctx, pal, phone ? "400 other hatters: how many shakes?" : "400 other hatters with the same wish: how many shakes did they need?", R.x, R.y - (phone ? 14 : 12)); hist.forEach((v, i) => { const late = (i + 0.999) * bw > D.limit + bw * 0.5; if (v) box(ctx, R.x + i * cw + 0.8, R.y + R.h - H(v), cw - 1.6, H(v), late ? pal.bad : pal.felt, pal.feltL, 0.8); }); line(ctx, [[R.x, R.y + R.h], [R.x + R.w, R.y + R.h]], pal.mid, 1.2);
+    const step = xm > 60 ? 20 : xm > 24 ? 5 : 2; for (let k = step; X(k - 0.5) < R.x + R.w - (phone ? 48 : 60); k += step) small(ctx, pal, String(k), X(k - 0.5), R.y + R.h + 11, { align: "center" }); small(ctx, pal, "more", R.x + R.w - cw / 2, R.y + R.h + 11, { align: cw < 26 ? "right" : "center" });
+    const m1 = X(D.avg - 0.5), m3 = X(D.limit); line(ctx, [[m1, R.y + 10], [m1, R.y + R.h]], pal.accent, 2); say(ctx, "average " + f1(D.avg), m1 + 6, R.y + 10, { size: 12, bold: true, color: pal.accent }); line(ctx, [[m3, R.y + 36], [m3, R.y + R.h]], pal.bad, 1.6, [4, 3]); small(ctx, pal, "over three times that:", m3 + 6, R.y + 40, { color: pal.bad }); small(ctx, pal, D.over + " of 400", m3 + 6, R.y + 55, { color: pal.bad });
+    if (D.at) { const a = X(Math.min(D.at, nb * bw + bw / 2) - 0.5), b = R.y + R.h - 7; trace(ctx, [[a, b + 6], [a - 6, b - 5], [a + 6, b - 5]], true); ctx.fillStyle = pal.ink; ctx.fill(); ctx.strokeStyle = pal.halo; ctx.lineWidth = 1.5; ctx.stroke(); } small(ctx, pal, phone ? "Black mark: you" : "Black mark: you. Half of all hatters are done after " + plural(D.half, "shake") + ".", R.x, R.y + R.h + (phone ? 30 : 30)); if (phone) small(ctx, pal, "half are done by " + D.half, R.x + R.w, R.y + R.h + 30, { align: "right" });
+  },
+  function (ctx, pal, D) {
+    const [sx, sy, sw, sh] = phone ? [6, 28, 360, 42] : [10, 28, 680, 46]; head_(ctx, pal, phone ? "All on one hat, from one box" : "All of these on one hat, from one box", sx + 2, 13); shelf(ctx, pal, sx, sy, sw, sh, { on: g => D.wishes.includes(g), tag: g => (D.wishes.includes(g) ? String(D.wishes.indexOf(g) + 1) : ""), go: g => { const l = D.wishes.includes(g) ? D.wishes.filter(q => q !== g) : [...D.wishes, g].slice(-4); state.w = packed(l); } });
+    const rows = D.rows, n = rows.length, top = phone ? 178 : 182, bottom = phone ? 512 : 434; if (!n) { small(ctx, pal, "Tap up to four trimmings above.", (phone ? 186 : 350), 260, { align: "center" }); return; }
+    const cols = phone && n > 2 ? 2 : n, lines__ = Math.ceil(n / cols), W = phone ? 360 : 680, H = (bottom - top - (lines__ - 1) * 40) / lines__, least = phone ? 160 : 140, fit = p => { for (let q = 0; q < lines__; q++) { const l = rows.slice(q * cols, (q + 1) * cols).map(r => (Number.isFinite(r.n) ? Math.ceil(Math.sqrt(r.n)) * p : 0)); if (sum(l.map(v => Math.max(v, least))) + (l.length - 1) * 14 > W || Math.max(...l) > H) return false; } return true; }; let p = 9; while (p > 1 && !fit(p)) p -= 0.05;
+    const at = []; for (let q = 0; q < lines__; q++) { let x = phone ? 8 : 12; rows.slice(q * cols, (q + 1) * cols).forEach(r => { const w = Math.max(least, Number.isFinite(r.n) ? Math.ceil(Math.sqrt(r.n)) * p : 0); at.push([x, top + q * (H + 40)]); x += w + 14; }); }
+    rows.forEach((r, i) => { const [x, y] = at[i], ok = Number.isFinite(r.n); listOf(r.m).sort((a, b) => D.wishes.indexOf(a) - D.wishes.indexOf(b)).forEach((g, j) => trim(ctx, pal, g, x + 9 + j * 20, y - 34, 8)); say(ctx, ok ? some(r.n) + " shakes" : "never", x, y - 13, { size: 15, bold: true, color: ok ? pal.ink : pal.bad }); if (!ok) { box(ctx, x, y, 130, 74, pal.badP, pal.bad, 1.4, 6); para(ctx, pal, "The " + SIDES[D.full] + " has only three places.", x + 10, y + 18, 112, { color: pal.ink }); return; }
+      const N = Math.round(r.n), c = Math.ceil(Math.sqrt(r.n)), col = i === n - 1 ? pal.accent : pal.mid; ctx.fillStyle = col; if (p > 4) { for (let k = 0; k < N; k++) { ctx.beginPath(); ctx.arc(x + (k % c + 0.5) * p, y + (Math.floor(k / c) + 0.5) * p, p * 0.36, 0, TAU); ctx.fill(); } } else for (let k = 0; k < N; k++) ctx.fillRect(x + k % c * p, y + Math.floor(k / c) * p, p * 0.7, p * 0.7); });
+    small(ctx, pal, "one dot is one shake", phone ? 364 : 688, 13, { align: "right" });
+  },
+  function (ctx, pal, D) {
+    const [hx, hy, s] = phone ? [88, 92, 72] : [132, 132, 112]; head_(ctx, pal, D.list.length ? "Your hat: " + D.list.length + " of 6" : "A bare hat", hx, 13, { align: "center" }); hat(ctx, pal, hx, hy, s, D.list); const on = g => has(D.m, g), full = g => !on(g) && !D.room[sideOf(g)], p = g => (D.odds.find(q => q[0] === g) || [0, 0])[1], most = Math.max(0.2, ...D.odds.map(q => q[1]));
+    const t = D.odds.length ? "Likeliest now: " + aOf(D.top[0]) + ", " + pct(D.top[1]) : "No place left. The needle can’t do anything."; if (phone) para(ctx, pal, t, 178, 60, 186, { color: pal.ink, gap: 16 }); else { small(ctx, pal, t, 132, 228, { align: "center", color: pal.ink, max: 250 }); small(ctx, pal, "Thin line: the chance on a bare hat", 132, 248, { align: "center", max: 250 }); }
+    if (phone) para(ctx, pal, "Thin line: the chance on a bare hat", 178, 104, 186, { gap: 16 });
+    kinds(ctx, pal, phone ? 6 : 280, phone ? 194 : 40, phone ? 360 : 410, phone ? 32 : 37, { val: g => p(g) / most, text: g => (on(g) ? "on" : full(g) ? "no place" : pct(p(g))), dim: g => on(g) || full(g), line: g => (on(g) || full(g) ? 0 : D.bare(g) / most), pick: on, note: q => (D.room[q] ? D.room[q] + " free" : "full"), go: g => { if (on(g)) state.hat &= ~(1 << g); else if (!full(g)) state.hat |= 1 << g; } });
+    const y = phone ? 462 : 360; head_(ctx, pal, phone ? "What the needle draws from" : "What the needle draws from: the wider, the likelier", phone ? 8 : 12, y - 14 + (phone ? 0 : 0)); strip(ctx, pal, phone ? 6 : 10, y, phone ? 360 : 680, phone ? 40 : 50, D.odds);
+  },
+  function (ctx, pal, D) {
+    const { P } = D, [hx, hy, s] = phone ? [88, 92, 72] : [132, 126, 108]; head_(ctx, pal, D.pinned >= 0 ? "Pinned on: " + aOf(D.pinned) : "Nothing pinned on yet", hx, 13, { align: "center" }); hat(ctx, pal, hx, hy, s, D.list, { ring: D.pinned >= 0 ? 1 << D.pinned : 0 });
+    const ones = D.now > 0 ? oneIn(D.now) : "impossible", f = D.now / D.start; if (phone) { say(ctx, ones, 178, 48, { size: 19, bold: true, color: D.now ? pal.accent : pal.bad }); para(ctx, pal, "The chance that the next needle brings the feather.", 178, 72, 186); if (D.pinned >= 0) small(ctx, pal, D.now ? f1(f) + " times the chance before" : "before: " + oneIn(D.start), 178, 124, { color: pal.ink }); }
+    else { say(ctx, ones, 132, 222, { size: 20, bold: true, color: D.now ? pal.accent : pal.bad, align: "center" }); small(ctx, pal, "that the next needle brings the feather", 132, 243, { align: "center", max: 250 }); small(ctx, pal, D.pinned < 0 ? "with nothing pinned on" : D.now ? f1(f) + " times the chance before" : "before it was " + oneIn(D.start), 132, 261, { align: "center", color: pal.ink }); }
+    const top = D.best * 1.02, on = g => has(D.base, g); kinds(ctx, pal, phone ? 6 : 280, phone ? 194 : 40, phone ? 360 : 410, phone ? 32 : 37, { val: g => (g === FEATHER || on(g) || !D.known(g) ? 0 : D.with(g) / top), color: g => (D.isBest(g) ? pal.good : pal.accent), text: g => (g === FEATHER ? "the wish" : on(g) ? "on" : !D.known(g) ? "?" : D.with(g) ? oneIn(D.with(g)) : "never"), dim: on, pick: g => g === D.pinned, ring: g => g === FEATHER, line: g => (g === FEATHER || on(g) || !D.known(g) ? 0 : D.start / top), note: q => D.room[q] + " free", go: g => { if (g === FEATHER || on(g)) return; state.pin = state.pin === g + 1 ? 0 : g + 1; } });
+    const y = phone ? 462 : 372; head_(ctx, pal, phone ? "What the needle draws from. Coloured: the feather" : "What the needle draws from. The coloured piece is the feather", phone ? 8 : 12, y - 14, { max: phone ? 356 : 660 }); strip(ctx, pal, phone ? 6 : 10, y, phone ? 360 : 680, phone ? 40 : 46, D.odds, FEATHER); if (!phone) small(ctx, pal, "Bars: the feather’s chance with this one pinned on. Thin line: with nothing.", 485, 316, { align: "center", max: 408 });
+  },
+  function (ctx, pal, D) {
+    const g = D.g, [hx, hy, s] = phone ? [66, 88, 58] : [96, 116, 82]; head_(ctx, pal, phone ? "Six are on" : "Six are on, no place left", hx, 13, { align: "center" }); hat(ctx, pal, hx, hy, s, D.list, { ring: PERFECT, glue: D.glue });
+    const x0 = phone ? 134 : 196, xa = phone ? 172 : 292, xb = phone ? 236 : 410, xc = phone ? 292 : 528, y0 = phone ? 34 : 34, H = phone ? 150 : 190, gap = phone ? 18 : 22, F = D.flow = gambleFlow(D.m, D.glue), S = H; const a0 = F[0].reduce((a, b) => a + b, 0), a1 = F[1].reduce((a, b) => a + b, 0);
+    const rib = (x1, y1, x2, y2, h, c) => { if (h < 0.3) return; const m = (x1 + x2) / 2; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.bezierCurveTo(m, y1, m, y2, x2, y2); ctx.lineTo(x2, y2 + h); ctx.bezierCurveTo(m, y2 + h, m, y1 + h, x1, y1 + h); ctx.closePath(); ctx.globalAlpha = 0.55; ctx.fillStyle = c; ctx.fill(); ctx.globalAlpha = 1; };
+    const mid = y0 + gap / 2, ya = [y0, y0 + a0 * S + gap], cols = [pal.good, pal.mid, pal.bad], ends = [0, 1, 2].map(k => F[0][k] + F[1][k]), slack = Math.max(gap, phone ? 34 : 30), need = ends.map(e => Math.max(e * S, 26)), ye = []; { let y = y0 - 8; for (let k = 0; k < 3; k++) { ye.push(y + (need[k] - ends[k] * S) / 2); y += need[k] + 10; } }
+    rib(x0, mid, xa, ya[0], a0 * S, pal.feltL); rib(x0, mid + a0 * S, xa, ya[1], a1 * S, pal.bad); tool(ctx, pal, SCISSORS, (x0 + xa) / 2 + 2, phone ? 16 : 16, phone ? 11 : 13); tool(ctx, pal, NEEDLE, (xb + xc) / 2 - 2, phone ? 16 : 16, phone ? 11 : 13);
+    for (const [i, h] of [[0, a0], [1, a1]]) if (h > 0) { box(ctx, xa, ya[i], xb - xa, h * S, i ? pal.badP : pal.halo, i ? pal.bad : pal.feltL, 1.2, 3); const t = i ? (phone ? ["a wish", "is off"] : ["a wish is off"]) : phone ? ["another", "is off"] : ["another one is off"], yy = ya[i] + h * S / 2, all = [...t, ofHundred(h) + (phone ? "" : " of 100")], gap_ = phone ? 14.5 : 19, l = h * S > all.length * gap_ ? all : phone && h * S < 32 ? [i ? "wish off" : "other off"] : t; l.forEach((q, j) => (j === t.length ? say : (c, ...z) => small(c, pal, ...z))(ctx, q, (xa + xb) / 2, yy + (j - (l.length - 1) / 2) * gap_, { align: "center", color: pal.ink, max: xb - xa - 4, ...(j === t.length ? { size: 13, bold: true } : {}) })); }
+    { const from = [ya[0], ya[1]], to = [...ye]; for (const i of [0, 1]) for (const k of [0, 1, 2]) { const h = F[i][k] * S; rib(xb, from[i], xc, to[k], h, cols[k]); from[i] += h; to[k] += h; } }
+    [phone ? "one more" : "one wish more", "as many", "one fewer"].forEach((t, k) => { const h = ends[k] * S, m = ye[k] + h / 2; if (h > 0.3) box(ctx, xc, ye[k], 7, Math.max(1.5, h), cols[k]); say(ctx, ofHundred(ends[k]), xc + 13, m - (phone ? 7 : 0), { size: 15, bold: true, color: k === 1 ? pal.ink : cols[k] }); if (phone) small(ctx, pal, t, xc + 13, m + 8, { color: pal.ink }); else small(ctx, pal, "of 100: " + t, xc + 13 + wide(ctx, ofHundred(ends[k]), 15, true) + 6, m + 1, { color: pal.ink, max: 128 }); });
+    const y1 = phone ? 268 : 280, rows = [["Sell it as it is", D.worth, 0, pal.felt], ["Cut, sew, then sell", g.worth, g.price, pal.accent], ["Throw it back into the box", 0, 0, pal.felt]], best = D.net > D.worth ? 1 : 0, bx = phone ? 8 : 192, bw = phone ? 300 : 380, top = Math.max(D.worth, g.worth, 20); head_(ctx, pal, "Three ways out. What’s left of each, in boxes?", phone ? 8 : 12, y1 - 14 + (phone ? 0 : 0));
+    rows.forEach(([t, v, off, c], i) => { const y = y1 + i * (phone ? 60 : 42) + 8, h = phone ? 26 : 28, yb = phone ? y + 16 : y, w = bw * v / top, lose = Math.min(w, bw * off / top), left = v - off; if (phone) small(ctx, pal, t, 8, y + 4, { color: pal.ink }); else small(ctx, pal, t, 182, y + h / 2, { align: "right", color: pal.ink, max: 172 }); if (w) box(ctx, bx, yb, w, h, c, pal.out, 0.8, 2); if (off) { box(ctx, bx + w - lose, yb, lose, h, pal.halo, pal.accent, 1, 0); hatch(ctx, bx + w - lose, yb, lose, h, pal.accent, 6, 1); } say(ctx, (left < 0 ? "−" + some(-left) : some(left)), bx + w + 9, yb + h / 2, { size: 15, bold: true, color: i === best ? pal.good : pal.ink }); if (i === best) tick(ctx, bx + w + 9 + wide(ctx, some(Math.abs(left)), 15, true) + 16, yb + h / 2, 5, pal.good); });
+    if (phone) { box(ctx, 8, 456, 14, 12, pal.halo, pal.accent, 1); hatch(ctx, 8, 456, 14, 12, pal.accent, 5, 1); small(ctx, pal, "the tools: " + g.price + " boxes", 28, 462); para(ctx, pal, "A hat is worth as many boxes as it takes to shake one like it.", 8, 484, 354); }
+    else { box(ctx, 12, 416, 14, 12, pal.halo, pal.accent, 1); hatch(ctx, 12, 416, 14, 12, pal.accent, 5, 1); small(ctx, pal, "the tools: " + g.price + " boxes. A hat is worth as many boxes as it takes on average to shake one with the same wishes.", 32, 422, { max: 660 }); }
+  },
+  function (ctx, pal, D) {
+    const { P } = D, gx = phone ? 6 : 10, gy = phone ? 40 : 44, col = phone ? 176 : 212, gap = phone ? 8 : 14, row = phone ? 31 : 33, cw = phone ? 46 : 55, lab = phone ? 36 : 44; for (const s of [0, 1]) { const x = gx + s * (col + gap); head_(ctx, pal, cap(SIDES[s]), x + 2, gy - 28); SIZE_NAMES.forEach((t, z) => small(ctx, pal, t, x + lab + cw * (z + 0.5), gy - 10, { align: "center" }));
+      range(7).forEach(i => { const g = s * 7 + i, y = gy + i * row, any = weightOf(g, P.lv) > 0; trim(ctx, pal, g, x + lab / 2, y + row / 2 - 1, 10.5, { alpha: any ? 1 : 0.25 }); if (g === D.g) ring(ctx, pal, x + lab / 2, y + row / 2 - 1, 14, pal.accent, 2); range(3).forEach(z => { const [from, w] = KINDS[g][3 + z], on = from <= P.lv, mine = g === D.g && z >= D.z; box(ctx, x + lab + z * cw + 1.5, y + 2, cw - 3, row - 5, on ? (mine ? pal.accent : pal.felt) : null, mine ? pal.accent : on ? pal.feltL : pal.line, mine ? 2 : 1, 4); small(ctx, pal, on ? String(w) : "from " + from, x + lab + (z + 0.5) * cw, y + row / 2 - 0.5, { align: "center", color: on ? (mine ? pal.halo : pal.ink) : pal.muted, bold: mine && on, max: cw - 5 }); }); tap(x, y, col, row, () => { state.wish = g; state.seen7 = 1 << state.lv - 1; state.n = 0; state.tr = 1; }); }); }
+    if (!phone) { head_(ctx, pal, "One shake with felt " + P.lv, 572, 16, { align: "center" }); hat(ctx, pal, 572, 116, 94, D.list, { ring: 1 << D.g }); say(ctx, D.now ? oneIn(D.now) : "never", 572, 204, { size: 20, bold: true, color: D.now ? pal.accent : pal.bad, align: "center" }); lines_(ctx, D.now ? "shakes brings " + (D.z ? "at least " : "") + "a " + D.what : "no " + D.what + " in the box", 220).forEach((t, i) => small(ctx, pal, t, 572, 226 + i * 15, { align: "center" })); small(ctx, pal, D.sorts + " sorts get in", 572, 262, { align: "center" }); }
+    else { say(ctx, "Felt " + P.lv + ": " + (D.now ? oneIn(D.now) + " shakes" : "never"), 8, 276, { size: 15, bold: true, color: D.now ? pal.accent : pal.bad }); small(ctx, pal, D.sorts + " sorts get in", 364, 276, { align: "right" }); }
+    const bx = phone ? 6 : 10, W = phone ? 360 : 680, by = phone ? 322 : 316, bh = phone ? 156 : 88, w = W / 10; head_(ctx, pal, phone ? "The chance for each felt" : "The chance of your wish in one shake, for each felt", bx + 2, by - (phone ? 22 : 20)); range(10).forEach(i => { const x = bx + i * w, p = D.ps[i], on = P.lv === i + 1, k = D.known(i), h = p / (D.best || 1) * (bh - 18); if (!k) { box(ctx, x + 4, by + bh - 24, w - 8, 24, null, pal.line, 1.2, 3); small(ctx, pal, "?", x + w / 2, by + bh - 12, { align: "center" }); } else { if (h > 0) box(ctx, x + 4, by + bh - h, w - 8, h, on ? pal.accent : pal.felt, on ? pal.accent : pal.feltL, 1, 2); say(ctx, p ? pct(p) : "0", x + w / 2, by + bh - h - 9, { size: 12, bold: on, color: on ? pal.accent : pal.ink, align: "center", max: w - 1 }); } line(ctx, [[x + 2, by + bh], [x + w - 2, by + bh]], pal.mid, 1); say(ctx, String(i + 1), x + w / 2, by + bh + 14, { size: 13, bold: on, color: on ? pal.accent : pal.muted, align: "center" }); tap(x, by - 6, w, bh + 28, () => { state.lv = i + 1; }); });
+    if (phone) small(ctx, pal, "coarse felt", bx + 2, by + bh + 32), small(ctx, pal, "finest felt", bx + W - 2, by + bh + 32, { align: "right" });
+  },
+  function (ctx, pal, D) {
+    const { P } = D, [hx, hy, s] = phone ? [84, 100, 72] : [124, 118, 100], worth = PER_CM * D.x; head_(ctx, pal, P.n8 ? "After " + plural(P.n8, "kettle") : "As it came", hx, 13, { align: "center" }); hat(ctx, pal, hx, hy, s, D.list, { cm: true, ring: P.all6 ? 0 : 1 });
+    const tx = phone ? 172 : 14, ty = phone ? 38 : 226, cm = D.least + D.x; if (phone) { say(ctx, cm + " cm", tx, ty, { size: 17, bold: true, color: pal.ink }); small(ctx, pal, "worth " + worth + " boxes", tx, ty + 24, { color: pal.ink }); small(ctx, pal, "steam so far: " + D.spent, tx, ty + 42); small(ctx, pal, "left: " + (worth - D.spent < 0 ? "−" + -(worth - D.spent) : worth - D.spent), tx, ty + 60, { color: pal.ink, bold: true }); small(ctx, pal, D.stop ? "Your line is reached: stop." : "Under your line: go on.", tx, ty + 84, { color: D.stop ? pal.good : pal.bad, bold: true, max: 196 }); }
+    else { say(ctx, cm + " cm, worth " + worth + " boxes", 124, ty - 14, { size: 15, bold: true, color: pal.ink, align: "center" }); small(ctx, pal, "minus " + D.spent + " for steam leaves " + (worth - D.spent < 0 ? "−" + -(worth - D.spent) : worth - D.spent), 124, ty + 6, { align: "center" }); say(ctx, D.stop ? "Your line is reached: stop." : "Under your line: go on.", 124, ty + 26, { size: 13, bold: true, color: D.stop ? pal.good : pal.bad, align: "center" }); }
+    const R = phone ? { x: 40, y: 212, w: 324, h: 56 } : { x: 318, y: 34, w: 366, h: 82 }, Q = phone ? { x: 40, y: 306, w: 324, h: 92 } : { x: 318, y: 168, w: 366, h: 150 }, d = sizes(D.many), n = d.length, cw = R.w / n, X = t => R.x + (t + 0.5) * cw, top = Math.max(...d), most = D.best.left * 1.12, Y = v => Q.y + Q.h - (Q.h - 4) * clamp(v / most, -50, 1);
+    head_(ctx, pal, phone ? "What one kettle brings" : "What one kettle brings, in cm", R.x - 2, R.y - 14); d.forEach((p, t) => { const h = (R.h - 4) * p / top; box(ctx, R.x + t * cw + (cw > 8 ? 1 : 0), R.y + R.h - h, cw - (cw > 8 ? 2 : 0), h, t >= D.line ? pal.good : pal.felt, cw > 8 ? pal.out : null, 0.6); }); line(ctx, [[R.x, R.y + R.h], [R.x + R.w, R.y + R.h]], pal.mid, 1);
+    { const a = X(D.x), b = R.y + R.h - 6; trace(ctx, [[a, b + 6], [a - 6, b - 5], [a + 6, b - 5]], true); ctx.fillStyle = pal.ink; ctx.fill(); ctx.strokeStyle = pal.halo; ctx.lineWidth = 1.4; ctx.stroke(); } const lx = X(D.line) - cw / 2; line(ctx, [[lx, R.y - 4], [lx, R.y + R.h]], pal.accent, 2.4); line(ctx, [[lx, Q.y], [lx, Q.y + Q.h]], pal.accent, 2.4); small(ctx, pal, D.least + D.line + " cm or more: " + (D.mark.p < 0.0005 ? "almost never" : ofHundred(D.mark.p) + " of 100"), R.x + R.w, R.y - 14, { align: "right", color: pal.accent, bold: true });
+    head_(ctx, pal, phone ? "What’s left on average, by line" : "What’s left on average, for every line to stop at", Q.x - 2, Q.y - 14); box(ctx, Q.x, Q.y, Q.w, Q.h, pal.halo, pal.line); for (const v of D.many === 1 ? [0, 5, 10, 15] : [0, 20, 40, 60, 80]) { line(ctx, [[Q.x, Y(v)], [Q.x + Q.w, Y(v)]], pal.line, 1); small(ctx, pal, String(v), Q.x - 6, Y(v), { align: "right" }); }
+    ctx.save(); ctx.beginPath(); ctx.rect(Q.x, Q.y - 3, Q.w, Q.h + 6); ctx.clip(); const pts = D.lines.map(l => [X(l.t) - cw / 2, Y(l.left)]); line(ctx, pts, pal.ink, 2); if (D.many === 1) pts.forEach(([a, b]) => disc(ctx, a, b, 3, pal.ink)); ctx.restore(); disc(ctx, X(D.best.t) - cw / 2, Y(D.best.left), 6, pal.good, pal.halo, 1.5); if (D.mark.left >= 0) disc(ctx, lx, Y(D.mark.left), 6, pal.accent, pal.halo, 1.5); for (const c of D.many === 1 ? [0, 3, 6, 9] : [0, 15, 30, 45, 60]) small(ctx, pal, String(D.least + c), X(c) - cw / 2 + (c ? 0 : 6), Q.y + Q.h + 12, { align: "center" }); small(ctx, pal, "cm", Q.x + Q.w, Q.y + Q.h + 12, { align: "right" }); tap(R.x, R.y - 6, R.w, Q.y + Q.h - R.y + 6, x => { state[P.all6 ? "l6" : "l1"] = clamp(Math.round((x - R.x) / cw), 0, n - 1); });
+    const rules = [["The first one", D.lines[0]], ["Your line", D.mark], ["The best line", D.best], ["Only the largest", D.lines[n - 1]]]; if (phone) { boxes(ctx, pal, rules.map(([t, l], i) => ({ big: left_(l.left), text: t, color: i === 1 ? pal.accent : i === 2 ? pal.good : pal.ink, size: 15 })), 6, 428, 360, 66); small(ctx, pal, "what’s left on average, in boxes", 186, 507, { align: "center" }); } else { const y0 = 350; rules.forEach(([t, l], i) => { const w = 164, x = 12 + i * (w + 7); box(ctx, x, y0, w, 58, pal.halo, i === 1 ? pal.accent : i === 2 ? pal.good : pal.line, i === 1 || i === 2 ? 2 : 1, 6); small(ctx, pal, t + (l.t ? ": " + (D.least + l.t) + " cm" : ""), x + 10, y0 + 16, { color: pal.ink, max: w - 16 }); say(ctx, left_(l.left), x + 10, y0 + 39, { size: 17, bold: true, color: i === 1 ? pal.accent : i === 2 ? pal.good : l.left < 0 ? pal.bad : pal.ink }); small(ctx, pal, l.left < -9999 ? "" : l.p < 1 ? plural_(1 / l.p - 1, "kettle") : "no steam", x + w - 10, y0 + 40, { align: "right", max: 86 }); }); small(ctx, pal, "What’s left on average, in boxes. A centimetre above the least is worth 2, and so is a kettle.", 350, 424, { align: "center" }); }
+  },
+  function (ctx, pal, D) {
+    const { P } = D, x = phone ? 78 : 108, y = phone ? 46 : 60, cw = phone ? 95 : 84, ch = phone ? 48 : 76; head_(ctx, pal, "Ten plans for feather, star and bee, on felt " + D.felt, phone ? 6 : 10, 13, { max: phone ? 360 : 360 }); THEN.forEach((t, i) => { small(ctx, pal, ["then needles", "+ scissors", "then glue"][i], x + cw * (i + 0.5), y - 11, { align: "center", color: pal.ink, max: cw - 2 }); });
+    const cheap = Math.min(...D.costs), cell = (i, a, b, w) => { const on = P.pl === i, k = D.known(i), c = D.costs[i]; box(ctx, a + 2, b + 2, w - 4, ch - 4, on ? pal.accentP : pal.halo, on ? pal.accent : pal.line, on ? 2.4 : 1, 6); if (k) { say(ctx, num(c), a + w / 2, b + ch / 2 - (phone ? 8 : 9), { size: 17, bold: true, color: c === cheap ? pal.good : pal.ink, align: "center" }); small(ctx, pal, D.table[i][1][P.purse - 1].toFixed(0) + "% broke", a + w / 2, b + ch / 2 + (phone ? 11 : 13), { align: "center", max: w - 8 }); } else small(ctx, pal, "?", a + w / 2, b + ch / 2, { size: 16, align: "center" }); tap(a, b, w, ch, () => { state.pl = i; }); };
+    ["until the bee is there", "until any two are there", "until the crown is done", "until all three are there"].forEach((t, r) => { const b = y + r * ch, l = lines_(ctx, t, x - 14); if (!r) small(ctx, pal, "Shake …", phone ? 6 : 10, y - 11, { color: pal.ink }); l.forEach((q, j) => small(ctx, pal, q, phone ? 6 : 10, b + ch / 2 + (j - (l.length - 1) / 2) * 15, { color: pal.ink, max: x - 10 })); if (r < 3) range(3).forEach(i => cell(r * 3 + i, x + i * cw, b, cw)); else cell(9, x, b, cw * 3); });
+    if (!phone) { small(ctx, pal, "Large: what it costs on average, in boxes.", 10, y + 4 * ch + 16); small(ctx, pal, "Broke: with a purse of " + D.purse + " boxes.", 10, y + 4 * ch + 33); }
+    const X = phone ? 6 : 392, Y = phone ? 254 : 34, W = phone ? 360 : 300; head_(ctx, pal, "Your plan costs " + num(D.cost) + " boxes on average", X, Y - (phone ? 0 : 21), { color: pal.accent }); const rows = range(4), tw = phone ? 90 : 0; if (phone) rows.forEach(t => { const a = X + t * tw; tool(ctx, pal, t, a + 14, Y + 26, 10); say(ctx, some(D.use[t]), a + 30, Y + 20, { size: 13, bold: true, color: D.use[t] ? pal.ink : pal.muted }); small(ctx, pal, "at " + PRICE[t], a + 30, Y + 35); });
+    else rows.forEach(t => { const b = Y + 2 + t * 34, v = D.use[t] * PRICE[t], none = !D.use[t]; tool(ctx, pal, t, X + 14, b + 16, 12); small(ctx, pal, none ? "no " + ["boxes", "needles", "scissors", "glue"][t] : some(D.use[t]) + " " + ["boxes", "needles", "scissors", "pots of glue"][t] + (t ? " at " + PRICE[t] : ""), X + 36, b + 10, { color: none ? pal.muted : pal.ink }); if (!none) { box(ctx, X + 36, b + 20, Math.max(2, (W - 90) * v / D.cost), 8, [pal.paper, pal.steel, PAINT[9], pal.glue][t], pal.out, 0.7); small(ctx, pal, some(v), X + 42 + Math.max(2, (W - 90) * v / D.cost), b + 24, { color: pal.ink }); } });
+    const gy = phone ? 336 : 222, gc = phone ? 20 : 20, p = phone ? 18 : 15, cy = phone ? 21 : 21; head_(ctx, pal, "Your 100 hatters: " + D.fell + (phone ? " went broke" : " went broke with " + D.purse + " boxes"), X, gy - 18, { max: W }); D.tries.forEach((t, i) => { const a = X + (i % gc + 0.5) * p, b = gy + Math.floor(i / gc) * cy + 8; if (t.done) tinyHat(ctx, a, b, phone ? 6.6 : 6, pal.good); else cross(ctx, a, b, 4, pal.bad, 2); });
+    const by = gy + 5 * cy + (phone ? 14 : 14); tinyHat(ctx, X + 7, by, 6, pal.good); small(ctx, pal, "has the perfect hat", X + 18, by + 1); cross(ctx, X + (phone ? 162 : 150), by, 4, pal.bad, 2); small(ctx, pal, "out of boxes", X + (phone ? 172 : 160), by + 1); const best = "Ringed plan: " + f1(D.broke).replace(/\.0$/, "") + " of 100 go broke, worked out exactly"; small(ctx, pal, best, X, by + 20, { max: W });
+    if (phone) small(ctx, pal, "Large: average cost in boxes. Purse: " + D.purse + " boxes.", X, by + 38, { max: W }); else para(ctx, pal, "A hatter stops when the purse can’t pay for the plan’s next tool.", X, by + 40, W);
+  },
+  function (ctx, pal, D) {
+    const { P } = D, w = phone ? 360 : 330, x = phone ? 6 : 10, y = phone ? 28 : 34, h = phone ? 40 : 54; head_(ctx, pal, "Found in a day, and the price in boxes", x + 2, 13); range(4).forEach(t => { const b = y + t * (h + 4), on = P.mt === t, pr = D.price[t], n = D.found[t]; box(ctx, x, b, w, h, on ? pal.accentP : pal.halo, on ? pal.accent : pal.line, on ? 2.2 : 1, 6); tool(ctx, pal, t, x + 22, b + h / 2, phone ? 12 : 15); say(ctx, ["Boxes", "Needles", "Scissors", "Pots of glue"][t], x + 44, b + h / 2 - 8, { size: 13, bold: true, color: pal.ink }); small(ctx, pal, n ? num(n) + " a day" : "none", x + 44, b + h / 2 + 9);
+      const sx = x + 138, q = phone ? 8 : 8.5; if (Number.isFinite(pr)) { const many_ = Math.min(32, Math.floor(pr)), part = pr - Math.floor(pr); range(many_ + (part > 0.01 && pr < 32 ? 1 : 0)).forEach(i => { const a = sx + i % 16 * (q + 1), c = b + h / 2 - (pr > 16 ? q + 0.5 : q / 2) + Math.floor(i / 16) * (q + 1), full = i < many_ ? 1 : part; box(ctx, a, c, q * full, q, pal.paper, pal.out, 0.7); }); } say(ctx, Number.isFinite(pr) ? some(pr) : "–", x + w - 10, b + h / 2, { size: 16, bold: true, color: pal.ink, align: "right" }); tap(x, b, w, h, () => { state.mt = t; }); });
+    const X = phone ? 6 : 360, Y = phone ? 232 : 34, W = phone ? 360 : 330, rh = phone ? 17 : 22.4, lab = phone ? 128 : 132, top = Math.max(...D.was) * 1.02; head_(ctx, pal, "What each plan costs now, in boxes", X + 2, Y - (phone ? 13 : 21)); range(10).forEach(i => { const b = Y + i * rh, c = D.costs[i], on = !D.none && i === D.cheap, f = ["bee", "any two", "crown", "all three"][firstOf(i)], t = i === 9 ? "only boxes" : f + ", " + ["needles", "scissors", "glue"][thenOf(i)], ww = Number.isFinite(c) ? Math.min(1, c / top) * (W - lab - 48) : 0; if (on) box(ctx, X, b, W, rh - 1, pal.goodP, null, 0, 4); small(ctx, pal, t, X + lab - 6, b + rh / 2, { align: "right", color: on ? pal.ink : pal.muted, bold: on, max: lab - 8 }); if (ww) box(ctx, X + lab, b + 3, ww, rh - 7, on ? pal.good : pal.felt, on ? pal.good : pal.feltL, 0.8); const o = X + lab + Math.min(1, D.was[i] / top) * (W - lab - 48); if (Number.isFinite(c)) line(ctx, [[o, b + 1], [o, b + rh - 3]], pal.ink, 1.5); if (Number.isFinite(c) && c > top) for (const q of [14, 9]) line(ctx, [[X + lab + ww - q - 3, b + rh - 4], [X + lab + ww - q + 3, b + 2]], pal.bg, 2.2); small(ctx, pal, Number.isFinite(c) ? num(c) : "can’t be done", X + lab + Math.max(ww, Number.isFinite(c) ? o - X - lab : 0) + 6, b + rh / 2, { color: on ? pal.ink : pal.muted, bold: on }); });
+    const ky = phone ? 412 : 270; small(ctx, pal, "Thin line: as it was. Green: the cheapest plan.", X + 2, ky);
+    const items = [{ big: num(D.before) + " boxes", text: phone ? "a perfect hat, before" : "a perfect hat before" }, { big: D.none ? "none" : num(D.now) + " boxes", text: "a perfect hat now", color: D.none ? pal.bad : pal.accent, pick: true }, { big: some(D.nd[0]) + " → " + (D.none || !D.found[NEEDLE] ? "–" : some(D.nd[1])), text: "the same counted in needles", size: 15 }]; if (phone) boxes(ctx, pal, items, 6, 426, 360, 66); else { hat(ctx, pal, 88, 366, 70, D.list, { ring: PERFECT }); boxes(ctx, pal, items, 186, 314, 504, 66); para(ctx, pal, "Our market: when six boxes are found for every needle, a needle costs six boxes. And a perfect hat costs what the cheapest plan uses up on average.", 186, 401, 500); }
+  },
+];
+const left_ = v => (v < 0 ? "−" + (v < -1e6 ? f1(-v / 1e6) + NB + "million" : some(-v)) : some(v)), plural_ = (v, w) => (v > 1e6 ? f1(v / 1e6) + NB + "million" : some(v)) + NB + w + (some(v) === "1" ? "" : "s");
+function gambleFlow(m, glue) {      // [another falls, a wish falls] by [one more, as many, one fewer]
+  const off = listOf(m).filter(g => sideOf(g) !== glue), had = bits(m & PERFECT), F = [[0, 0, 0], [0, 0, 0]]; for (const g of off) for (const [n, p] of odds(m & ~(1 << g), TOP, glue)) { const k = bits((m & ~(1 << g) | 1 << n) & PERFECT); F[has(PERFECT, g) ? 1 : 0][k > had ? 0 : k < had ? 2 : 1] += p / off.length; } return F;
+}
+function draw(canvas, P) {      // the whole picture. Returns what it shows, and how long that took
+  const t0 = performance.now(); phone = P.narrow; const [W, H] = phone ? PHONE : WIDE; sharp = Math.max(1, Math.min(3, window.devicePixelRatio || 1)); const cw = Math.round(W * sharp), ch = Math.round(H * sharp); if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+  const ctx = canvas.getContext("2d"), pal = palette(); ctx.save(); ctx.setTransform(sharp, 0, 0, sharp, 0, 0); box(ctx, 0, 0, W, H, pal.bg); hits = []; const D = measure(P); PIC[P.step](ctx, pal, D); ctx.restore(); return { D, ms: performance.now() - t0 };
+}
+// ---------------------------------------------------------------------------
+// The steps: short name, title, text (at most four short sentences), caption
+// ---------------------------------------------------------------------------
+const COUNT_WORD = ["No", "One", "Two", "Three", "Four"], withA = D => (D.z ? "a " : "") + (D.z ? D.what : aOf(D.g)), MUL_WORDS = ["none", "a quarter", "half", "as before", "twice", "4 times"], TOOL_MANY = ["boxes", "needles", "scissors", "glue"], perCent = v => Math.round(Math.abs(v) * 100) + "%";
+const noneOr = p => (p < 1e-9 ? "none" : ofHundred(p)), nearly = (a, b) => Math.abs(a - b) < 0.1 * b;
+const STEPS = [
+  ["Tools", D => ["A box draws everything anew", "A needle draws one more", "Scissors take one off, by lot", "Glue holds the crown, and a box draws the brim", "Steam draws only the sizes again"][D.P.tool],
+    () => "A magpie makes hats, and chance decides three things: how many trimmings, which ones, and how many centimetres each has. At most three go on the crown and three on the brim, and no sort comes twice. Each tool runs some of these parts again, the coloured ones, and is used up by it. Tap a tool and compare the two hats.",
+    () => "Tap another tool, or the same one once more."],
+  ["Shake", D => (D.there ? "There’s the " + nameOf(D.P.wish) + ", after " + plural(D.at, "shake") : "Shake until the " + nameOf(D.P.wish) + " is there"),
+    D => "One shake in " + some(D.avg) + " brings " + aOf(D.P.wish) + ", so hatters need " + f1(D.avg) + " shakes on average. The average hides a lot: half of them are done after " + plural(D.half, "shake") + ", but " + D.over + " of our 400 needed more than three times the average. And a long wait doesn’t bring the end any nearer, for the box doesn’t remember.",
+    D => (D.there ? "The average is " + f1(D.avg) + ", but " + D.over + " of 400 hatters needed over three times that." : "One shake in " + some(D.avg) + " brings " + aOf(D.P.wish) + "." + (D.at ? "" : " Press “Shake”."))],
+  ["Wishes", D => { const n = D.rows.length; return !n ? "What must be on one hat?" : D.full !== undefined ? "Four on the " + SIDES[D.full] + " never come" : n === 1 ? "One wish takes " + f1(D.last.n) + " shakes" : COUNT_WORD[n] + " wishes take " + some(D.last.n / D.rows[0].n) + " times as long as one"; },
+    D => "Now one shake must bring everything at once. Each further wish multiplies the wait, because only few of the lucky hats are lucky once more. " + (D.full !== undefined ? "And a side has only three places, so with four wishes there you can shake for ever." : "Two wishes on the same side also get in each other’s way, for it has only three places. Tap other trimmings, and try four on the crown."),
+    D => (!D.rows.length ? "Tap up to four trimmings." : D.full !== undefined ? "The " + SIDES[D.full] + " has three places, so no box can bring that." : cap(and(D.wishes.map(nameOf))) + (D.wishes.length > 1 ? " together" : "") + ": " + some(D.last.n) + " shakes on average.")],
+  ["Needle", D => (!D.odds.length ? "All six are on, and the needle can’t do anything" : D.room.includes(0) ? "The " + SIDES[D.room.indexOf(0)] + " is full, so the " + SIDES[1 - D.room.indexOf(0)] + " gets it all" : "The needle draws from what’s left"),
+    () => "A needle sews on one more trimming and leaves the rest alone. It draws from the strip at the bottom. What’s on the hat is gone from the strip, and a side with three is gone as a whole. So whatever you put on changes the chances of all the others: tap them on and off.",
+    D => (D.odds.length ? "Likeliest next: " + aOf(D.top[0]) + ", with " + pct(D.top[1]) + ". Tap trimmings on and off." : "Take one off to make room.")],
+  ["Block", D => (D.pinned < 0 ? "What would you pin on, to get the feather next?" : !D.now ? "You took the feather’s last place" : !D.isBest(D.pinned) ? "That helps a little, but there’s a better one" : D.P.kase === 1 ? "The best: block what’s likeliest" : "The best: fill the other side"),
+    D => "You hope that the next needle brings the feather. Here’s one more tool, a pin: it puts on one small trimming that you choose yourself. So pin on something that you don’t want, and the needle can’t draw it any more. " + (!D.got && !D.P.inside ? "Which one helps the feather most? Try some." : D.P.kase === 1 ? "With two places free on each side no side gets full, so it’s best to take away the largest rival, the " + nameOf(D.cands.find(D.isBest)) + "." : "Anything on the brim is best, even the lightest: it takes the brim’s last place, and then no rival there can be drawn."),
+    D => (D.pinned < 0 ? "The chance is " + oneIn(D.start) + " now. Tap something to pin it on." : D.now ? "The feather’s chance goes from " + oneIn(D.start) + " to " + oneIn(D.now) + "." : "The crown is full now, so the feather can’t come at all.")],
+  ["Cut", D => (D.wrong ? "The wrong side is glued" : D.net > D.worth ? "Glue the finished side first, then it pays" : D.worth < 1.5 ? "Nothing to lose, and not much to win" : D.g.worth < 0.9 * D.worth ? "Here you mostly lose" : nearly(D.g.worth, D.worth) ? "Nearly a fair bet, if the tools were free" : "It wins a little, and the tools cost more"),
+    D => "The hat is full" + (D.wishes.length ? " and has " + and(D.wishes.map(aOf)) : ", with nothing you wished for") + ". Scissors cut one off, each as likely as the next, and a needle sews one on. Of 100 tries, " + noneOr(D.g.more) + " end with one wish more and " + noneOr(D.g.fewer) + " with one fewer. " + (D.wrong ? "Glue on the other side would have saved what you have." : D.net > D.worth ? "Here that’s worth it, even if you could sell the hat as it is." : D.net > 0 ? "If you can sell the hat as it is, do that; if it would only go back into the box, cut." : "The tools cost more than the hat is worth afterwards, so back into the box with it."),
+    D => "As it is it’s worth " + boxes_(D.worth) + ". After cutting and sewing " + (D.net < 0 ? "you’ve lost " + boxes_(-D.net) : boxes_(D.net) + " are left") + " on average."],
+  ["Felt", D => (!D.now ? "Felt " + D.P.lv + " is too coarse for " + withA(D) : D.P.lv === D.bestAt ? (D.low === D.bestAt ? (D.low === 10 ? "Only the finest felt will do" : "The best felt is the coarsest that will do") : "The best felt here is " + D.bestAt + ", though " + D.low + " would do") : D.P.lv > D.bestAt ? "Finer felt isn’t always better" : "It gets in, but there’s a better felt"),
+    D => "Each sort comes in three sizes, and each size needs a certain felt or a finer one. So finer felt lets in more, but all that gets in takes part in the draw. " + (D.now ? "With felt " + D.P.lv + " one shake in " + some(1 / D.now) + " brings " + (D.z ? "at least " : "") + withA(D) + "." : "With felt " + D.P.lv + " there’s no " + D.what + " in the box.") + (D.P.lv === D.bestAt ? (D.bestAt === D.low ? " Finer felt adds more for the rivals than for your wish." : " There the next size of your wish gets in too, and that counts for more than the rivals.") : " Which felt is best for your wish?"),
+    D => (D.now ? "Felt " + D.P.lv + ": " + oneIn(D.now) + " shakes brings " + (D.z ? "at least " : "") + withA(D) + "." : "It needs felt " + D.low + " or finer.")],
+  ["Steam", D => (D.line === D.best.t ? "That’s the best line to stop at" : D.line === D.max ? "Whoever waits for the largest steams it all away" : D.line === 0 ? "No steam: good, but not the best" : D.line < D.best.t ? "You stop too soon" : "You stop too late"),
+    D => "Steam draws only the centimetres again, and the old ones are lost. A centimetre above the least is worth 2 boxes, and a kettle costs 2. So set a line before you begin, and stop as soon as you reach it. " + (D.line === D.best.t ? "At " + (D.least + D.best.t) + " cm one more kettle brings less on average than it costs." : D.P.all6 ? "All six add up here, and a very large sum is far rarer than a very large feather." : "Whoever stops too soon gives something away, whoever stops too late pays for kettle after kettle."),
+    D => "Stop at " + (D.least + D.line) + " cm or more: " + left_(D.mark.left) + " boxes are left on average, " + (D.line === D.best.t ? "the most possible." : "and " + left_(D.best.left) + " with the best line.")],
+  ["Plan", D => { const p = D.P.pl; return p === D.cheap ? "The cheapest of the ten plans on this felt" : p === 2 ? "The easy side first, then glue: the dearest plan" : p === 8 ? "The hard side first, then glue" : p === 9 ? "Only boxes: easy to plan, and dear" : "This plan costs " + num(D.cost) + " boxes on average"; },
+    D => { const p = D.P.pl, glue = thenOf(p) === 2; return "Your wish is feather, star and bee on one hat, of any size. A plan says how long you shake and what you do after that, and it goes on until the hat is right or the purse is empty. " + (p === 2 ? "Here the bee comes soon, but then every try for the hard crown costs a box and a pot of glue." : glue && p === 8 ? "Glue makes two waits of one: first the crown, for a box a try, then only the bee, with glue." : p === 9 ? "Shaking for all three at once needs no thought and " + num(D.cost) + " boxes." : "It uses " + and(range(4).filter(t => D.use[t]).map(t => some(D.use[t]) + " " + ["boxes", "needles", "scissors", "pots of glue"][t])) + " on average.") + (p !== D.cheap ? " Make a better one, and try coarser felt too." : D.P.felt ? " No other plan here is cheaper, but try it on coarser felt." : " No other plan is cheaper on this felt."); },
+    D => num(D.cost) + " boxes on average, and " + D.fell + " of your 100 hatters go broke with " + D.purse + "."],
+  ["Market", D => { const m = D.moved, t = m[0], d = D.none ? 0 : D.now / D.before - 1; return !m.length ? "The cheapest plan makes the price" : D.none ? "No boxes, no hats" : (m.length === 1 ? cap(MUL_WORDS[D.mu[t]] === "none" ? "no " + TOOL_MANY[t] : D.mu[t] === 5 ? "4 times the " + TOOL_MANY[t] : D.mu[t] === 4 ? (t === GLUE ? "twice the glue" : "twice as many " + TOOL_MANY[t]) : (D.mu[t] === 2 ? "half the " : "a quarter of the ") + TOOL_MANY[t]) + ": " : "All together: ") + (Math.abs(d) < 0.005 ? "a perfect hat costs the same" : "a perfect hat costs " + perCent(d) + (d < 0 ? " less" : " more")); },
+    D => { const m = D.moved, t = m[0], u = PLANS[TOP]; return "Nobody pays with coins here: the tools are the money, and each is used up. The makers of Path of Exile chose that for their game, in place of gold. " + (D.none ? "But without boxes nobody can start a hat." : !m.length ? "Tap a tool and let more or less of it be found." : m.length > 1 ? "The cheapest plan now is the green one, and only the tools that it uses count." : t === BOX ? "Boxes are also what the prices are counted in: when " + (D.mu[0] > 3 ? "more" : "fewer") + " are found, everything else costs " + (D.mu[0] > 3 ? "more" : "fewer") + " of them. Counted in needles the hat got " + (D.nd[1] < D.nd[0] ? "cheaper" : "dearer") + "." : !u[D.wasAt][0][t] && !u[D.cheap][0][t] ? "The cheapest plan uses no " + TOOL_MANY[t] + ", so they don’t change its price." : D.cheap !== D.wasAt ? "The cheapest way was through glue; without it the next best plan sets the price." : "The cheapest plan goes through glue, so its price moves the price of the hat."); },
+    D => (D.none ? "Every plan starts with a box." : "A perfect hat: " + num(D.before) + " boxes before, " + num(D.now) + " now" + (D.found[NEEDLE] ? "; in needles " + some(D.nd[0]) + " before, " + some(D.nd[1]) + " now" + "." : "."))],
+];
+const titleOf = D => STEPS[D.s][1](D), textOf = D => STEPS[D.s][2](D), captionOf = D => STEPS[D.s][3](D);
+// ---------------------------------------------------------------------------
+// Beside the picture: the legend, what is counted, and the inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id), view = $("view");
+function el(tag_, text, cls) { const e = document.createElement(tag_); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function aside(paint) { const keep__ = [labels, phone, hits, sharp]; labels = null; phone = false; hits = []; paint(); [labels, phone, hits, sharp] = keep__; }      // drawing outside the picture leaves no trace in it
+const COUNTS = [
+  () => "The number is 4 in half of all hats, 5 in three of ten and 6 in one of five. Small is 3 to 6 cm, fine 7 to 12, grand 13 to 24, each centimetre with the same chance.",
+  D => "The average, the half and the share of late ones follow from one number, the chance of one shake: " + pct(D.p) + ". The 400 hatters are drawn from the name.",
+  () => "Any size counts. The numbers are exact: we add up the chances of every hat that a box can bring.",
+  () => "Each sort has a weight. Its chance is its weight, divided by the weights of all that can still come. The pictures show felt 10.",
+  D => "Only one needle is counted. " + D.tried + " of " + D.cands.length + " tried so far; “?” is not tried yet.",
+  () => "Only feather, star and bee count as wishes. Six are on, so nothing fits before something is off.",
+  D => "In the fields: weights. “From 6” means that it needs felt 6 or finer. Ringed: your wish. Best for it: felt " + (D.P.inside || has(D.P.seen7, D.bestAt - 1) ? D.bestAt : "?") + ".",
+  () => "All six trimmings are grand here, 13 to 24 cm. The first sizes come with the hat and cost nothing.",
+  () => "“Needles”: sew until it’s right, and without room back into the box. “+ scissors”: without room cut one off; with too few wishes left, back into the box. “Glue”: glue the finished side and shake the other.",
+  () => "Felt 10. With no more needles found, those who need them can’t follow their plan.",
+];
+function renderSide(D) {
+  const box_ = $("side"), { s, P } = D, pal = palette(), p = x => box_.append(el("p", x)), h3 = t => box_.append(el("h3", t)); box_.textContent = ""; h3([5, 7, 8, 9].includes(s) ? "Legend, prices in boxes" : "Legend");
+  aside(() => {
+    const lg = el("ul", null, "legend"), item = (m, text) => { const li = el("li"), c = el("canvas"); c.width = 52; c.height = 44; c.style.width = "26px"; c.style.height = "22px"; c.style.flex = "none"; const ctx = c.getContext("2d"); ctx.scale(2, 2); m(ctx, 13, 11); li.append(c, el("span", text)); lg.append(li); };
+    if ([0, 5, 8, 9].includes(s)) range(s === 0 ? 5 : 4).forEach(t => item((c, x, y) => tool(c, pal, t, x, y + 1, 8), toolName(t) + (s === 0 ? "" : ": " + PRICE[t]))); else if (s === S_.STEAM) item((c, x, y) => tool(c, pal, STEAM, x, y + 1, 8), "Steam: 2"); else if (s === S_.BLOCK) item((c, x, y) => tool(c, pal, PIN, x, y + 1, 8), "the pin");
+    range(N_KINDS).forEach(g => item((c, x, y) => trim(c, pal, g, x, y, 8), nameOf(g))); box_.append(lg);
+  });
+  h3("What counts"); p(COUNTS[s](D)); if (!P.inside) { p("Tick “Show the inside” for the numbers behind this step."); return; } h3("The inside");
+  const table = (hd, rows) => { const w = el("div", null, "long"), pre = el("pre"), all = [hd, ...rows].map(r => r.map(String)), wd = hd.map((_, i) => Math.max(...all.map(r => r[i].length))); pre.textContent = all.map(r => r.map((c, i) => (i ? c.padStart(wd[i]) : c.padEnd(wd[i]))).join("  ")).join("\n"); w.tabIndex = 0; w.setAttribute("role", "region"); w.setAttribute("aria-label", "Table of numbers"); w.append(pre); box_.append(w); };
+  if (s === S_.TOOLS) table(["sort", "small", "fine", "grand"], KINDS.map((k, g) => [k[0], ...[0, 1, 2].map(z => partOf(g, z, TOP))])); if (s === S_.SHAKE) table(["wish", "chance", "shakes"], KINDS.map((k, g) => [k[0], pct(chanceOf(1 << g, TOP)), f1(shakesFor(1 << g))])); if (s === S_.WISHES) table(["together with", "shakes"], D.rows.map(r => [nameOf(r.g), Number.isFinite(r.n) ? num(r.n) : "never"]));
+  if (s === S_.NEEDLE || s === S_.BLOCK) table(["can come", "weight", "chance"], D.odds.map(([g, q]) => [nameOf(g), weightOf(g, TOP), f1(100 * q) + "%"])); if (s === S_.CUT) table(["wishes on it", "worth"], COMBOS.map(l => [l.map(nameOf).join("+") || "none", f1(worthOf(l.reduce((a, g) => a | 1 << g, 0)))]).concat([["all three", f1(worthOf(PERFECT))]]));
+  if (s === S_.FELT) table(["felt", "chance", "shakes"], D.ps.map((q, i) => [i + 1, f1(100 * q) + "%", q ? f1(1 / q) : "–"])); if (s === S_.STEAM) table(["line", "reach it", "left"], D.lines.map(l => [D.least + l.t, ofHundred(l.p) + "%", left_(l.left)])); if (s === S_.PLAN) table(["plan", "box", "ndl.", "scis.", "glue", "cost"], D.table.map((q, i) => [i === 9 ? "only boxes" : ["bee", "two", "crown"][firstOf(i)] + "+" + ["needle", "sciss.", "glue"][thenOf(i)], ...q[0].map(v => some(v)), num(D.costs[i])]));
+  if (s === S_.MARKET) table(["tool", "found", "price"], range(4).map(t => [TOOL_MANY[t], num(D.found[t]), Number.isFinite(D.price[t]) ? f1(D.price[t]) : "–"]));
+}
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence caption and the step's one or two key controls;
+// everything else moves behind "More". The existing elements are moved, not copied, so every id and listener stays the same
+// ---------------------------------------------------------------------------
+const LAY = { order: [], placed: -1 }, holder = id => $(id).closest("label, .ctl");
+function applyLayout() {
+  if (!state.embed) return; const mk_ = (tag_, cls, text) => { const e = document.createElement(tag_); if (cls) e.className = cls; if (text) e.textContent = text; return e; }, stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  [...$("steps").children].forEach((b, i) => { b.textContent = ""; b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm", " " + STEPS[i][0])); b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0]; });      // number and name apart, so narrow layouts can show the number only
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step"); $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step"); $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement, nav = mk_("div", "cnav"), key_ = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more_ = mk_("div", "cmore"); key_.id = "ckey"; cap_.id = "ccap"; more_.id = "more"; cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true"); explain.removeAttribute("aria-live"); nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next")); oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn"; moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more"); const credit = document.querySelector(".credit"), first = credit.querySelector("a:not(#openFull)"), open = $("openFull"); credit.textContent = ""; credit.append(el("span", "After ", "aft"), first, " · ", open); foot.append(moreBtn, credit);
+  const left = mk_("div"), right = mk_("div"); left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls); right.append($("side")); more_.append(left, right); stage.after(nav, cap_, key_, foot, more_);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key_; LAY.nav = nav; moreBtn.addEventListener("click", () => { state.more = !state.more; update(); }); window.addEventListener("resize", fitNav);
+}
+function fitNav() {      // as many step names as fit on one row: all of them, only the current one, or none
+  const nav = LAY.nav, over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5; nav.classList.remove("tight", "tighter"); if (over()) nav.classList.add("tight"); if (over()) nav.classList.add("tighter");
+}
+function syncCaption(D) { if (!state.embed) return; const cap_ = $("ccap"), t = (state.step + 1) + ". " + titleOf(D), c = captionOf(D), now = t + stop_(t) + " " + c; if (cap_.dataset.now === now) return; cap_.dataset.now = now; cap_.textContent = ""; cap_.append(el("strong", t + stop_(t)), " " + c); }
+function syncLayout() {
+  if (!state.embed) return; view.parentElement.style.background = palette().bg; $("more").hidden = !state.more; const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more)); b.title = state.more ? "" : "The full explanation, the legend, the name and every setting"; fitNav();
+  if (LAY.placed === state.step) return; LAY.placed = state.step; const keys = KEYS[state.step].map(holder); for (const node of keys) LAY.key.append(node); for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);      // controls move only when the step changes, never while one is being dragged
+}
+let written = "";      // the address as this page wrote it last; if it’s another one, a hashchange is on its way and must not be written over
+function writeHash() { const to = "#" + stateParams(false); if (to !== location.hash) history.replaceState(null, "", to); written = location.hash;      // an address that stays is not written again: a new one that arrives at that moment would be lost
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true); }
+function goTo(i) { const to = clamp(i, state.lo, state.hi); if (to === state.step) return; halt(); state.step = to; update(); }
+const GROUPS = ["tool", "kase", "fix", "sz", "all6", "felt", "mt"], PICKS = { wish: 14, pin: 15, combo: 7 };      // rows of buttons, one of which is pressed; and lists to choose from
+const lineKey = () => (state.all6 ? "l6" : "l1"), mulKey = () => "m" + state.mt, SLIDERS = {      // which part of the state it moves, and its words
+  lv: [() => "lv", v => String(v)], line: [lineKey, v => (state.all6 ? 78 : 13) + v + NB + "cm"], purse: [() => "purse", v => v * 50 + NB + "boxes"], mul: [mulKey, v => MUL_WORDS[v]] };
+const PRESETS = [[FEATHER], [FEATHER, BEE], [FEATHER, BEE, STAR], [FEATHER, STAR, 2, 3]];
+function buildControls() {
+  STEPS.forEach(([short_], i) => { const b = el("button", (i + 1) + ". " + short_); b.type = "button"; b.dataset.step = i; b.addEventListener("click", () => goTo(i)); $("steps").appendChild(b); });
+  const fill = (id, l) => l.forEach(([v, t]) => { const o = el("option", t); o.value = v; $(id).append(o); }); fill("wish", KINDS.map((k, g) => [g, k[1]])); fill("kind", KINDS.map((k, g) => [g, k[0]])); fill("combo", COMBOS.map((l, i) => [i, l.length ? and(l.map(nameOf)) : "none of the three"])); fill("first", FIRST.map((t, i) => [i, t]));
+  for (const k of GROUPS) document.querySelectorAll("[data-" + k + "]").forEach(b => { b.id = k + b.getAttribute("data-" + k); });
+}
+function fillPins() { if ($("pin").dataset.for === String(state.kase)) return; $("pin").dataset.for = state.kase; $("pin").textContent = ""; [[0, "nothing"], ...free(CASES[state.kase].hat, TOP).filter(g => g !== FEATHER).map(g => [g + 1, aOf(g)])].forEach(([v, t]) => { const o = el("option", t); o.value = v; $("pin").append(o); }); }
+function set(k, v) { halt(); if (k === "wish") { state.n = 0; state.tr = 1; state.seen7 = 1 << state.lv - 1; } if (k === "sz" && v !== state.sz) state.seen7 = 1 << state.lv - 1; if (k === "kase" && v !== state.kase) { state.pin = 0; state.seen5 = 0; } if (k === "felt" && v !== state.felt) state.seen9 = 1 << state.pl; if (k === "tool" && v !== state.tool) state.n1 = 1; state[k] = v; tidy(); update(); }
+// ---------------------------------------------------------------------------
+// Shaking on until the wish is there runs only after a click and stops by itself. If less motion is wished for, it jumps to the end
+// ---------------------------------------------------------------------------
+let frame_ = 0, playing = false, lastAt = 0; const endNow = () => foundAt(state.seed, state.wish, state.tr);
+function halt() { cancelAnimationFrame(frame_); frame_ = 0; playing = false; }
+function play() { if (playing) { halt(); update(); return; } if (state.n >= endNow()) return; if (calm.matches) { state.n = endNow(); update(); return; } playing = true; lastAt = 0; frame_ = requestAnimationFrame(goOn); }
+function goOn(now) { if (!playing) return; if (now - lastAt > Math.max(35, 150 - 5 * state.n)) { lastAt = now; state.n = Math.min(endNow(), state.n + 1); if (state.n >= endNow()) { halt(); update(); return; } update("run"); } frame_ = requestAnimationFrame(goOn); }
+let galleryTimer = 0, galleryFor = "", shown = null, renderCount = 0;
+const SOME_NAMES = ["Crow Street", "Jackdaw Yard", "Wren Steps", "Rook Alley", "Finch Corner", "Heron Quay", "Robin Row", "Owl Passage"];
+function drawGallery() {      // other names
+  const box_ = $("gallery"), id = themeName(); if (id === galleryFor) return; galleryFor = id; box_.textContent = "";
+  SOME_NAMES.forEach(seed => { const b = el("button"), cv = el("canvas"); b.type = "button"; cv.width = 440; cv.height = 250; const t = el("span", seed); b.append(cv, t); box_.appendChild(b); b.addEventListener("click", () => { halt(); Object.assign(state, { step: clamp(0, state.lo, state.hi), seed, n: 0, tr: 1 }); update(); window.scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" }); }); const c = cv.getContext("2d"), pal = palette(); aside(() => { c.setTransform(2, 0, 0, 2, 0, 0); box(c, 0, 0, 220, 125, pal.bg); hat(c, pal, 110, 70, 58, measure({ ...DEFAULTS, step: 0, seed }).before); }); });
+}
+const isNarrow = () => view.parentElement.clientWidth < 520, headOf = D => "Step " + (D.s + 1) + " of " + N_STEPS + ": " + titleOf(D);      // on a narrow page the picture is drawn narrow, at full text size, instead of being scaled down
+const SEEN_AS = ["A hat before and after a tool, five tools, and the three parts of the draw", "A hat, the shakes so far, a shelf of fourteen trimmings, and a chart of how many shakes 400 others needed", "Fourteen trimmings to choose from, and fields of dots, one dot for each shake that the wishes take", "A hat, the chance of every trimming to come next, and a strip as wide as each chance", "A hat with a pinned trimming, the feather’s chance for each trimming that could be pinned on, and the strip from which the needle draws", "A full hat, a stream that splits by what the scissors cut and what the needle sews, and three bars of what is left", "Which sizes of fourteen trimmings each felt lets in, and the chance of the wish for ten felts", "A hat with its centimetres, what a kettle brings, and a curve of what is left for every line to stop at", "Ten plans in a table with their cost, the tools of the ringed one, and a hundred hatters", "Four tools with their prices, ten plans with their cost, and the price of a perfect hat"];
+function update(quiet) {
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme; document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  tidy(); fillPins(); state.narrow = isNarrow(); document.body.classList.toggle("narrow", state.narrow); const s = state.step; for (const k of Object.keys(SHOWN)) holder(k).hidden = !SHOWN[k].includes(s); for (const k of TICKBOX) $(k).checked = state[k]; for (const k of Object.keys(PICKS)) $(k).value = state[k];
+  for (const k of GROUPS) document.querySelectorAll("[data-" + k + "]").forEach(b => b.setAttribute("aria-pressed", String(+b.getAttribute("data-" + k) === state[k]))); $("first").value = firstOf(state.pl); range(3).forEach(t => { $("then" + t).setAttribute("aria-pressed", String(thenOf(state.pl) === t)); $("then" + t).disabled = state.pl === 9; });
+  [...$("steps").children].forEach((b, i) => { b.setAttribute("aria-pressed", String(i === s)); b.hidden = i < state.lo || i > state.hi; }); $("prev").disabled = s <= state.lo; $("next").disabled = s >= state.hi; if (document.activeElement !== $("seed")) $("seed").value = state.seed;
+  syncLayout(); if (!quiet) writeHash();      // while it runs, the address waits
+  for (const [k, [key, words]] of Object.entries(SLIDERS)) { const e = $(k), [a, b] = NUMBERS[key()], v = state[key()], t = words(v); e.min = a; e.max = b; e.step = 1; e.value = v; $(k + "Out").textContent = t; e.setAttribute("aria-valuetext", t); }
+  const { D, ms } = draw(view, state), title_ = titleOf(D); shown = D; if (s === S_.SHAKE) { $("shake").textContent = D.there ? "New hatter" : "Shake"; $("until").textContent = playing ? "Stop" : "Until it’s there"; $("until").disabled = D.there; } if (s === S_.NEEDLE) $("sew").disabled = !D.odds.length; range(4).forEach(i => $("w" + (i + 1)).setAttribute("aria-pressed", String(state.w === packed(PRESETS[i])))); const g = +$("kind").value; $("onoff").textContent = (s === S_.NEEDLE ? has(state.hat, g) : unpacked(state.w).includes(g)) ? "Take off" : "Put on";
+  for (const [id, t] of [["stepTitle", headOf(D)], ["stepText", textOf(D)]]) if ($(id).textContent !== t) $(id).textContent = t; if ((!state.embed || state.more) && quiet !== "run") renderSide(D); syncCaption(D);
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms"; $("budgetLine").textContent = "“" + (state.seed.length > 18 ? state.seed.slice(0, 17) + "…" : state.seed) + "”"; if (quiet !== "run") view.setAttribute("aria-label", SEEN_AS[s] + ". Step " + (s + 1) + ": " + title_ + stop_(title_) + " " + captionOf(D));
+  renderCount++; window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: renderCount, ms }; clearTimeout(galleryTimer); if (!state.embed && !playing) galleryTimer = setTimeout(drawGallery, 300);
+}
+// ---- By hand: tap, or the keys ----
+const placeAt = e => { const r = view.getBoundingClientRect(), w = state.narrow ? PHONE : WIDE; return [(e.clientX - r.left) * w[0] / r.width, (e.clientY - r.top) * w[1] / r.height]; }, under_ = (x, y) => { for (let i = hits.length - 1; i >= 0; i--) { const h = hits[i]; if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) return h; } return undefined; };
+function byKey(e) {      // true if the key was for the picture. A and D turn the first thing of the step, W and S the second
+  const key = e.key.toLowerCase(), dx = key === "d" ? 1 : key === "a" ? -1 : 0, dy = key === "w" ? 1 : key === "s" ? -1 : 0; if (!dx && !dy) return false; const turn = (k, d) => { if (k === "pin") { const l = [0, ...free(CASES[state.kase].hat, TOP).filter(g => g !== FEATHER).map(g => g + 1)]; set(k, l[clamp(l.indexOf(state.pin) + d, 0, l.length - 1)]); } else set(k, clamp(state[k] + d, NUMBERS[k][0], NUMBERS[k][1])); return true; };
+  const [a, b] = [["tool", "n1"], ["wish", "wish"], null, null, ["kase", "pin"], ["combo", "fix"], ["lv", "wish"], [lineKey(), "n8"], ["pl", "purse"], ["mt", mulKey()]][state.step] || []; return a ? turn(dx ? a : b, dx || dy) : false;
+}
+function toggle(g) { halt(); if (state.step === S_.NEEDLE) { if (has(state.hat, g)) state.hat &= ~(1 << g); else if (onSide(state.hat, sideOf(g)) < PLACES) state.hat |= 1 << g; } else { const l = unpacked(state.w); state.w = packed(l.includes(g) ? l.filter(q => q !== g) : [...l, g].slice(-4)); } update(); }
+function bind() {
+  const go = d => goTo(state.step + d), on = (id, what) => $(id).addEventListener("click", what); on("prev", () => go(-1)); on("next", () => go(1));
+  on("again1", () => set("n1", state.n1 % 999 + 1)); on("shake", () => { halt(); if (state.n >= endNow()) { state.tr = state.tr % 99 + 1; state.n = 0; } else state.n++; update(); }); on("until", play); range(4).forEach(i => on("w" + (i + 1), () => set("w", packed(PRESETS[i])))); on("onoff", () => toggle(+$("kind").value)); $("kind").addEventListener("change", () => update());
+  on("sew", () => { halt(); state.hat = drawn(state.hat, lots(state.seed + "|4|" + state.hat + "|" + state.n4), W_TOP, -1); state.n4 = (state.n4 + 1) % 1000; update(); }); on("bare", () => set("hat", 0)); on("steam", () => set("n8", (state.n8 + 1) % 1000)); on("steam0", () => set("n8", 0)); on("asBefore", () => { halt(); state.m0 = state.m1 = state.m2 = state.m3 = 3; update(); });
+  $("first").addEventListener("change", e => { const f = clamp(parseInt(e.target.value, 10) || 0, 0, 3); set("pl", f === 3 ? 9 : f * 3 + Math.max(0, thenOf(state.pl))); }); range(3).forEach(t => on("then" + t, () => set("pl", firstOf(state.pl) * 3 + t)));
+  on("reroll", () => { const a = ["Magpie", "Crow", "Jackdaw", "Rook", "Wren", "Finch", "Robin", "Heron", "Owl", "Swift", "Lark", "Plover", "Siskin", "Dunlin", "Raven", "Linnet"], b = ["Lane", "Street", "Yard", "Steps", "Alley", "Corner", "Quay", "Row", "Passage", "Square"], r = crypto.getRandomValues(new Uint32Array(3)); state.n = 0; state.tr = 1; set("seed", a[r[0] % a.length] + " " + b[r[1] % b.length] + " " + (1 + r[2] % 99)); });      // a new name. Only this choice doesn’t follow from the seed
+  $("seed").addEventListener("change", e => { state.n = 0; state.tr = 1; set("seed", e.target.value.trim().slice(0, 40) || DEFAULTS.seed); e.target.value = state.seed; }); for (const [k, [key]] of Object.entries(SLIDERS)) $(k).addEventListener("input", e => set(key(), clamp(parseInt(e.target.value, 10) || 0, NUMBERS[key()][0], NUMBERS[key()][1]))); for (const k of Object.keys(PICKS)) $(k).addEventListener("change", e => set(k, clamp(parseInt(e.target.value, 10) || 0, 0, PICKS[k] - 1)));
+  for (const k of TICKBOX) $(k).addEventListener("change", e => { halt(); state[k] = e.target.checked; update(); }); for (const k of GROUPS) document.querySelectorAll("[data-" + k + "]").forEach(b => b.addEventListener("click", () => set(k, +b.getAttribute("data-" + k))));
+  view.addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; const [x, y] = placeAt(e); view.style.cursor = under_(x, y) ? "pointer" : ""; }); view.addEventListener("click", e => { const [x, y] = placeAt(e), h = under_(x, y); if (h) { halt(); h.go(x, y); update(); } });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { halt(); state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); })); $("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; } catch { $("copy").textContent = "Copy the address bar"; } setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500); });
+  document.addEventListener("keydown", e => { if (e.target.closest && e.target.closest("input, textarea, select") || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); if (byKey(e)) e.preventDefault(); });
+  window.addEventListener("hashchange", () => { halt(); const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); }); window.addEventListener("resize", () => { if (location.hash === written && isNarrow() !== state.narrow) { halt(); update(); } }); darkQuery.addEventListener("change", () => { halt(); update(); }); document.addEventListener("visibilitychange", () => { if (document.hidden && playing) { halt(); update(); } });
+  if (window.parent !== window && "ResizeObserver" in window) { let last_ = 0; new ResizeObserver(() => { if (!state.embed) return; const height = Math.ceil(document.body.getBoundingClientRect().height); if (height !== last_) { last_ = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); } }).observe(document.body); }      // embedded: tell the page around it how tall this one is
+}
+buildControls();
+readHash();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>
