@@ -75,6 +75,14 @@ SIMBICON places the swing foot where the body is already falling. Grow Home does
 
 </div>
 
+**A hand on anything.** Feet look for a place on the ground, and hands for one on whatever the player takes hold of. In [Lone Echo](../../examples/lone-echo/README.md) a program closes each finger until it touches ([Copenhaver, 2017](https://media.gdcvault.com/gdc2017/Presentations/Copenhaver_Jacob_ItsAllIn.pdf), [`ANIM-53`](#ANIM-53)). The demo does it with a parrot's foot, compares four ways to close a claw, and shows why the best grip nearby can feel worst ([`ANIM-55`](#ANIM-55)).
+
+<div class="demo" data-demo="a-good-grip-in-the-wrong-place" data-step="4" data-steps="1-8" markdown>
+
+[Interactive demo: a good grip in the wrong place, steps 1 to 8](../../demos/a-good-grip-in-the-wrong-place.html#step=4&steps=1-8)
+
+</div>
+
 A generator's animals need the same: no animator will ever see most of them. No Man's Sky's art director said in 2014 that the team made "a template animation and if it's a large creature it gets a lumber" ([Game Informer, Creature Features](https://gameinformer.com/b/features/archive/2014/12/24/a-look-at-no-mans-skys-creature-features)), and a report of his 2015 talk says that similar animals share a rig, as the shark's serves dolphins and whales ([GamesBeat, GDC 2015 report](https://gamesbeat.com/unraveling-the-mysteries-of-no-mans-skys-18-quintillion-planets/)). The demo below fits one walk cycle, which names no bone, to animals built from templates, with legs grouped by length as Spore groups them ([`ANIM-8`](#ANIM-8), [`ANIM-11`](#ANIM-11)).
 
 <div class="demo" data-demo="creature-blueprints" data-step="5" data-steps="5-6" markdown>

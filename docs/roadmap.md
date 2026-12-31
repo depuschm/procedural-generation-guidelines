@@ -86,8 +86,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - What does a mouse hole let through?: a paper wall with listening points, and holes that fall between them (Rainbow Six Siege, `AUDIO-51`, `TAX-96`)
 - How much time does the next gap need?: a kite, washing lines, and the moment when the drawn height starts to count (Flappy Bird, `PLAT-3`)
 - My record grows by itself: skipping stones, and a thrower who never gets better (Flappy Bird, `DESIGN-48`)
-- The gecko that won't be moved: a foot that the visitor drags over stones, least movement against the strongest hold (Lone Echo, `ANIM-55`, `ANIM-44`)
-- Four ways to close a claw: a stored pose, one hinge, one number and joint by joint, round a twig that can be made thicker (Lone Echo, `ANIM-53`, `ANIM-54`)
 - Where is the elbow?: a puppet with only its head and hands fixed, and who looks at it (Lone Echo, `ANIM-52`, `ANIM-3`)
 - Plot, ride, throw away: how fast one mountain runs out of runs that differ (SSX, `TAX-83`)
 - A dot has to hold on to something: a lighthouse room in two colours, and a pattern on the pane, on a sphere or on the walls; large pixels and slow steps, because fine moving patterns flash (Return of the Obra Dinn, `TEX-47`, `TEX-46`)

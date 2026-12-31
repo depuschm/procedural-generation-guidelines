@@ -115,6 +115,14 @@ Three things come out of it:
 
 **What the model can't show.** It has one finger, no thumb and only right angles, and it's seen from the side. A careless player, whose palm is up to 20 cm above the steps and faces any way from left over down to right, was moved farther by every rule: 2.0 and 1.1 cm by the first two on small steps, 1.6 and 1.5 cm on large ones. All sizes are ours, since the studio's aren't public. A second program was written from this description in another language. It tests points in place of exact geometry, and with 3,000 hands it gave the movements to within 0.1 cm for the first three ways of moving the palm, and to within 0.2 cm for the strong grip. A third, written for a last check from this text alone, gave the first three rows and their ratios again.
 
+The demo asks the same with a parrot's foot on bark, with slanted plates in place of steps and toes of three joints. There the ray moved the foot 1.6 times as far as the nearest plate did on small plates and 1.1 times on large ones, and the best grip cost 18 to 20 times the least movement. Its first six steps show how a toe finds where to stop.
+
+<div class="demo" data-demo="a-good-grip-in-the-wrong-place" data-step="8" data-steps="1-10" markdown>
+
+[Interactive demo: a good grip in the wrong place, steps 1 to 10](../../demos/a-good-grip-in-the-wrong-place.html#step=8&steps=1-10)
+
+</div>
+
 ## How should a finger close?
 
 The talk turns each finger as one piece. Whether the outer joints bend as well in the game, it doesn't say. Other makers close a finger in other ways. We tried four of them on one finger seen from the side.
