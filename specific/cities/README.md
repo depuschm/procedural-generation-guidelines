@@ -70,6 +70,14 @@ A town can also grow by what people reach. In the next demo each place has a val
 
 **Roads to race on.** A race track is a road that has to be fun to drive. [MetaDrive](../../examples/metadrive/README.md) joins blocks of road and checks that they don't cross. [DiRT 4](../../examples/dirt-4/README.md) leads a rally road through a finished landscape and puts it together from hand-made pieces that suit each zone ([Coleman, 2017](https://www.youtube.com/watch?v=fDyfhLMMuX4)). [Audiosurf](../../examples/audiosurf/README.md) bends its track after a song. [Riders Republic](../../examples/riders-republic/README.md) gave up a search for the cheapest way and bred its bike trails, with a score for what a line offers ([Kharitonov, 2022](https://news.ubisoft.com/en-us/article/7Jdttfpxq3rykQWpGsVFDa/using-algorithms-to-create-riders-republics-trail-network)). In research, tracks have been bred as well. The judge was a program that drives like a certain person in one study ([Togelius, De Nardi and Lucas, 2006](https://julian.togelius.com/Togelius2006Making.pdf)) and people in another ([Cardamone, Loiacono and Lanzi, 2011](https://groups.csail.mit.edu/EVO-DesignOpt/gecco2011Proceedings/proceedings/p395.pdf)).
 
+The next demo lays such a road from twelve pieces: first with dice alone, then with a look ahead, and then with a box of pieces for each kind of land.
+
+<div class="demo" data-demo="the-one-behind-reads-the-bends" data-step="4" data-steps="1-5" markdown>
+
+[Interactive demo: the one behind reads the bends, steps 1 to 5](../../demos/the-one-behind-reads-the-bends.html#step=4&steps=1-5)
+
+</div>
+
 **Streets for a speed.** How long a street should be depends on who uses it. On foot a kilometre is a long way, and at the wheel it's over in a minute. Bulavina, who worked on the city of Cyberpunk 2077, wants long streets and large shapes for drivers, and bends and detail for walkers ([Bulavina, GDC 2024](https://www.youtube.com/watch?v=Q3Scw3dzxWE)). Real streets need the same: at 5 km/h people take in small things, at 60 km/h only large ones ([Gehl et al., 2016](https://thecityateyelevel.com/stories/close-encounters-with-buildings/), [`CITY-24`](#CITY-24)). The next demo sends a snail, a hen, a cyclist and a tram through a garden village and sets size, streets and detail by one speed. Village, limits and counts are its own.
 
 <div class="demo" data-demo="a-village-at-the-speed-of-a-snail" data-step="3" data-steps="1-5" markdown>

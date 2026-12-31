@@ -65,6 +65,14 @@ Trees and rocks don't move. A row closed by them would stay closed and end every
 
 What the player has against this is freedom. One can hop forward, back and to both sides ([Pocket Gamer, 2021](https://www.pocketgamer.com/crossy-road/high-score-world-record/)). Shortly before 9,000 points Beesley had miscounted the cars. They didn't line up, and only a hop back onto a log saved the run ([video, 2025](https://open.video/@guinnessworldrecords_com/v/joshua-speaks-about-his-crossy-road-high-score)). Whether hopeless places exist, we can't say. The forums and wikis where players would report them weren't open to us.
 
+The demo asks the question of a toy of its own, a bakery at night with a mouse and a cat. There both kinds of failure happen, and one more: rows that move can meet so badly that no gap ever fits. A search that follows every way at once finds such floors before anybody steps on them. Its counts say nothing about Crossy Road.
+
+<div class="demo" data-demo="the-cat-doesnt-wait" data-step="7" data-steps="1-10" markdown>
+
+[Interactive demo: the cat doesn't wait, steps 1 to 10](../../demos/the-cat-doesnt-wait.html#step=7&steps=1-10)
+
+</div>
+
 ### How does it get harder?
 
 Through speed, says Sum, and a guide for players agrees: the levels get "a tad faster" as the score grows ([Pocket Gamer.biz, 2015](https://www.pocketgamer.biz/making-of-crossy-road/), [Pocket Gamer, 2021](https://www.pocketgamer.com/crossy-road/high-score-world-record/)). So at least one number rises. Whether the mix changes too, with more roads or fewer safe rows, nobody tells. The slides of 2015 put "Procedural generation, difficulty curves" on one line and leave it at that ([slide 19](https://media.gdcvault.com/gdc2015/presentations/Hall_Matthew_Crossy_Road_Whale.pdf)). In Korea Sum said that they had put much time into the difficulty, and that a car should be able to catch you at any moment ([Inven, 2015, in Korean](https://www.inven.co.kr/webzine/news/?news=132757&site=mobilegame)). The makers also measured how long people played and where they got stuck ([GameAnalytics](https://www.gameanalytics.com/blog/shooting-for-the-stars-how-the-devs-behind-crossy-road-and-shooty-skies-became-mobile-masters)).

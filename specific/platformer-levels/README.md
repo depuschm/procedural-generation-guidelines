@@ -87,6 +87,14 @@ A piece can fit and still leave no room for what the player does best ([`PLAT-27
 
 </div>
 
+Things that move and a pursuer that doesn't wait add time to the question. In the next demo every row of a floor can have a hole while the floor has no way, and a way can open too late. A search over place and time finds the hopeless floors, and one new row at a time mends them ([Crossy Road](../../examples/crossy-road/README.md#is-there-always-a-way) leaves open whether it checks).
+
+<div class="demo" data-demo="the-cat-doesnt-wait" data-step="4" data-steps="4-8" markdown>
+
+[Interactive demo: the cat doesn't wait, steps 4 to 8](../../demos/the-cat-doesnt-wait.html#step=4&steps=4-8)
+
+</div>
+
 Falling is easy and climbing isn't. So a level can let players in everywhere and still not let them out again. The next demo compares ten ways to help them, with what each costs ([`PLAT-29`](#PLAT-29)).
 
 <div class="demo" data-demo="nine-ledges-of-ten" data-step="10" data-steps="7-10" markdown>

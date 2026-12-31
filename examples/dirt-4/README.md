@@ -71,6 +71,14 @@ Read together, they suggest that both are true: the land lies there from the sta
 
 Where the two meet was hard. Evans calls the "integration into the different landscapes" a huge challenge. It took many new techniques and had "initial teething problems", and he doesn't say what the solutions were ([Evans, April 2017](https://www.bsimracing.com/dirt-4-qa-with-lead-technical-designer-jason-evans/)). A presenter of PlayStation Access expected to see joins and saw none ([PlayStation Access, May 2017](https://www.youtube.com/watch?v=19X9WDpgBB8)), and SPOnG's David Turner wrote that the tracks "aren't pieced together with noticeable stitching" ([Turner, SPOnG, 2017](https://spong.com/feature/10111514/Review-DiRT-4/2)). What gave the generator away to the host of the channel FailRace was something else: water splashes that looked like puddles, on a road with banks on both sides, where no stream could be seen ([FailRace, June 2017](https://www.youtube.com/watch?v=U8RINPtA5rI)).
 
+The demo puts the two pictures together with rules of its own: dice, twelve pieces and a land that was there before. Pure chance hardly ever gets through. Looking ahead and stepping back nearly always do. Later steps show how soon the same three pieces in a row come back.
+
+<div class="demo" data-demo="the-one-behind-reads-the-bends" data-step="3" data-steps="1-7" markdown>
+
+[Interactive demo: the one behind reads the bends, steps 1 to 7](../../demos/the-one-behind-reads-the-bends.html#step=3&steps=1-7)
+
+</div>
+
 ### What the big numbers count
 
 | Number | What it counts | Source |
@@ -94,6 +102,14 @@ If the player has never seen the road, the co-driver "has to be excellent". Cole
 | DiRT Rally 2.0, 2019, stages made by hand | Jon Armstrong, a rally driver, made videos of the stages. Phil Mills, once the co-driver of a world champion, wrote notes from them. The notes went back and forth, Armstrong corrected them, and Mills recorded them in the moving seat (Developer) | [Gowing, Motor Sport, October 2018](https://www.motorsportmagazine.com/articles/e-sports/esports/how-rally-driver-shaping-dirt-rally-20/) |
 
 The even voice may have had its price (this page's link): SPOnG missed emotion in all the voices of the game ([Turner, 2017](https://spong.com/feature/10111514/Review-DiRT-4/2)). The calls themselves were praised. FailRace found them "absolutely spot on", and Sabol "pretty accurate", once they came later than the game had set them ([FailRace, June 2017](https://www.youtube.com/watch?v=U8RINPtA5rI), [Sabol, April 2017](https://www.youtube.com/watch?v=y_P3UYfcHR4)). Notes written by hand can be worse: in those of DiRT Rally 2.0, Armstrong said later, there were "too many errors and outright mistakes" ([Gamereactor, 2023](https://www.gamereactor.eu/we-talk-to-codemasters-about-ea-sports-wrc-1302063/)).
+
+Why calls full of ups and downs sound disjointed in another order can be seen in step 9 of the demo. Step 8 asks when a call comes too late. Choosing the recording that fits the call before is the demo's idea and not reported from the game.
+
+<div class="demo" data-demo="the-one-behind-reads-the-bends" data-step="9" data-steps="8-10" markdown>
+
+[Interactive demo: the one behind reads the bends, steps 8 to 10](../../demos/the-one-behind-reads-the-bends.html#step=9&steps=8-10)
+
+</div>
 
 ### Straights that cost nothing
 
