@@ -6,12 +6,13 @@ Its generator is worth studying for three reasons. First, since 1.18 (2021) the 
 
 > Entries are sorted by score from 1 to 10 ([criteria](../../RANKING.md)): 9–10 start here or strongly recommended, 6–8 recommended, 1–5 further reading or conditional.
 
-This page has three subpages:
+This page has four subpages:
 
 | Page | What it covers | Source |
 | --- | --- | --- |
 | [Terrain since 1.18](terrain.md) | Climate parameters, the noise router and density functions, splines, noise caves, aquifers, what data packs can change, and a comparison with the Accidental Noise article | [Minecraft Wiki, Density function](https://minecraft.wiki/w/Density_function) |
 | [Biomes, features and structures](structures.md) | Biome sources, the decoration steps, structure sets and jigsaw structures | [Minecraft Wiki, World generation](https://minecraft.wiki/w/World_generation) |
+| [Mods](mods.md) | Twelve mods that generate land, rivers, cities, dungeons and trees in other ways, among them TerraForged, The Aether, TerraFirmaCraft and The Lost Cities | [McJty, City generation](https://mcjty.eu/docs/mods/lost-cities/city_generation) |
 | [History](history.md) | How generation and the meaning of seeds changed from 2009 to 26.4 | [Minecraft Wiki, World generation/History](https://minecraft.wiki/w/World_generation/History) |
 
 ## At a glance

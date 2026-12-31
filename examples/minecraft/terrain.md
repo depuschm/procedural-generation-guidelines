@@ -102,6 +102,8 @@ Java Edition only. Every file is JSON under `data/<namespace>/`, mostly in `worl
 | The game's own data | All vanilla worldgen files, stored in the game since 1.19.3 and mirrored per version and snapshot by the community | 1.19.3 | Wiki, Official data | [Minecraft Wiki, Custom world generation](https://minecraft.wiki/w/Custom_world_generation), [mcmeta](https://github.com/misode/mcmeta) |
 | Bedrock Edition | No density functions or noise settings. Add-ons can define some jigsaw structures (abandoned camps, trial chambers, trail ruins) and override structure sets | Current | Wiki | [Minecraft Wiki, Jigsaw structure](https://minecraft.wiki/w/Jigsaw_structure), [Structure set](https://minecraft.wiki/w/Structure_set) |
 
+Mods show how far such files reach. Tectonic uses them to lead rivers under mountains, and The Aether to make floating islands from one noise and two ramps ([Mods](mods.md#the-shape-of-the-land)).
+
 ### Compared with the Accidental Noise article
 
 Joshua Tippetts' "3D Cube World Level Generation" (2011) builds a Minecraft-*style* generator from modules of his Accidental Noise Library (ANL). It is not Minecraft's code, and Minecraft didn't use it. But its module graph and Minecraft's density functions solve the same problems, and most modules have a close counterpart. The names below are as the Minecraft Wiki's Density function page lists them, current and removed.

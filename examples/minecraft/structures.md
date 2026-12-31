@@ -67,6 +67,8 @@ Structures are large decorations, such as villages, strongholds and ocean monume
 | Hardcoded structures | Other types, such as buried treasure, desert pyramids and Nether fortresses, are placed by code; their files only set common options | Wiki | [Minecraft Wiki, Structure definition](https://minecraft.wiki/w/Structure_definition) |
 | Bedrock Edition | Placement parameters are mostly similar, with small differences, but structures generate differently for the same seed. Most jigsaw structures are hardcoded in Bedrock Edition; only abandoned camps, trial chambers and trail ruins are data-driven | Wiki | [Minecraft Wiki, World generation: Structures](https://minecraft.wiki/w/World_generation#Structures), [Jigsaw structure](https://minecraft.wiki/w/Jigsaw_structure), [World seed: Overlap between editions](https://minecraft.wiki/w/World_seed#Overlap_between_editions) |
 
+YUNG's API, a mod, adds limits and conditions to such pieces: a highest number, a least distance from the start, a piece that closes an open end ([Mods](mods.md#limits-for-pieces-yungs-api)).
+
 The demo builds hamlets in this way, with land, pieces and numbers of its own. From the game it takes only the grid of 34 chunks with a gap of 8, which the wiki gives for villages, and the order of the steps ([Minecraft Wiki, Structure set](https://minecraft.wiki/w/Structure_set), [Jigsaw structure](https://minecraft.wiki/w/Jigsaw_structure)). It also shows what a shared salt does, what happens without a second list, and why a plan made beforehand comes out the same in whatever order the chunks are built.
 
 <div class="demo" data-demo="a-village-at-its-open-ends" data-step="5" data-steps="1-9" markdown>

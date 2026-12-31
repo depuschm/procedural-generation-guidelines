@@ -86,6 +86,7 @@ NAV_ICONS = {
     "hytale": "lucide/blocks",
     "physarum": "lucide/chart-network",
     "particle-life": "lucide/magnet",
+    "lenia": "lucide/bubbles",
     "deepmimic": "lucide/rotate-ccw",
     "worms": "lucide/eraser",
     "ecosystem": "lucide/shrimp",

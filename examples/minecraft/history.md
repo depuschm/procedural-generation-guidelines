@@ -49,6 +49,8 @@ How Minecraft's world generation and the meaning of its seeds changed, from the 
 | 26.3, other changes | The `noise`, `surface` and `carvers` chunk statuses become one `terrain` status; surface rules become material rules; aquifers and ore veins move out of the noise router; `worldgen/configured_feature` becomes `worldgen/feature`. Adds dappled forests and abandoned camps | Wiki | [Minecraft Wiki, Chunk format](https://minecraft.wiki/w/Chunk_format), [Noise settings](https://minecraft.wiki/w/Noise_settings), [Configured feature](https://minecraft.wiki/w/Configured_feature), [Java Edition 26.3](https://minecraft.wiki/w/Java_Edition_26.3) |
 | 26.4 (in pre-release; planned for December 2026) | `upscale` replaces `interpolated`, `domain_warp` is added, biomes are stored per block, and ice caves are added. These may still change before release | Wiki | [Minecraft Wiki, Density function: History](https://minecraft.wiki/w/Density_function#History), [Chunk format](https://minecraft.wiki/w/Chunk_format), [Java Edition 26.4](https://minecraft.wiki/w/Java_Edition_26.4) |
 
+What mods do at the border between old and new land is compared on the page on [mods](mods.md#what-happens-to-the-games-own-land).
+
 ## Seeds across versions
 
 A seed only means something together with a version of the generator.

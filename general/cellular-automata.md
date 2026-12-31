@@ -191,6 +191,7 @@ The next demo proves such a promise with 16 small pictures ([`CA-14`](#CA-14)). 
 | [Nonograms](../examples/nonograms/README.md) (Pattern, Simon Tatham) | One step only: each random number becomes the mean of its 3 × 3 square, then the higher half turns black. The blots pass the puzzle's test in one of nine tries at 30 × 30, pure noise in none of 20,000 (Developer: source code; this repository's own count) | [pattern.c](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/puzzles.tar.gz) |
 | [Entombed](../examples/entombed/README.md) | Not quite a cellular automaton: each block depends on two new neighbours and three old ones, from left to right. What the rule assumes beyond the edge decides whether the maze can be passed (Analysis, 2021; Developer, 2022) | [Mächler and Naccache, 2021](https://arxiv.org/abs/2104.09982) |
 | [Sentient Sketchbook](../examples/sentient-sketchbook/README.md) | Turns a sketch of 64 to 256 tiles into a detailed strategy map that keeps its paths and narrow places (Developer, 2013) | [Liapis et al., 2013](https://antoniosliapis.com/papers/sentient_sketchbook.pdf) |
+| [Lenia](../examples/lenia/README.md) | The Game of Life made smooth: a wide soft ring, a growth curve and small steps. Soft creatures glide and spin, but nearly all random starts die or run over (Developer; the count is this repository's own) | [Chan, 2019](https://arxiv.org/abs/1812.05433) |
 
 ## Tutorials and further reading
 

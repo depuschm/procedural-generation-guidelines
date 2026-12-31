@@ -255,6 +255,7 @@ The demo shows [`SIM-29`](#SIM-29) on a planet that turns, on one that never doe
 | [Mapgen4](../examples/mapgen4/README.md) | One wind carries moisture over a mesh and leaves rain shadows, and rivers follow the rain, all counted again at every stroke of a brush (Developer, 2018 and code of 2026) | [Patel, Mapgen4: rainfall](https://simblob.blogspot.com/2018/09/mapgen4-rainfall.html) |
 | [Physarum](../examples/physarum/README.md) | A simulation without a last step: loops go on closing for as long as it runs, so a user must choose when to stop. Millions of agents on a graphics card, with counters that make the order harmless (Developer) | [Jacob, Organic simulations](https://bleuje.com/physarum-explanation/) |
 | [Particle Life](../examples/particle-life/README.md) | Thousands of dots, sorted into boxes as wide as their reach. All new speeds are worked out before anybody moves, and a step that is too long makes tight clumps shake (Developer) | [Mohr, film of 2023](https://www.youtube.com/watch?v=scvuli-zcRc) |
+| [Minecraft mods](../examples/minecraft/mods.md#erosion-without-seams-terraforged-and-reterraforged) | TerraForged lets drops wear down the land in overlapping tiles. Each chunk draws its own drops, so that two tiles agree on the strip between them (our reading) | [ReTerraForged, Erosion.java](https://github.com/racoonman2/ReTerraForged/blob/98fd3a28f2ebd638319e797a9138a3418484150f/common/src/main/java/raccoonman/reterraforged/world/worldgen/tile/filter/Erosion.java) |
 
 ## Tutorials and further reading
 

@@ -14,7 +14,7 @@ To somebody who builds a generator that sounds like a bargain: 36 random numbers
 
 **A note on evidence.** The makers' own pages, films and source code are marked Developer. We read the code and didn't run it. The numbers of the rule are those of Tom Mohr's app, version 1.3.1 of December 2025. *Our reading*, *our calculation* and *our model* mark [this page's own work](#how-our-numbers-were-made).
 
-Related pages: [agents](../../general/agents.md), [simulation](../../general/simulation.md), and [behaviour](../../specific/behaviour/README.md) for flocks and shoals. [Physarum](../physarum/README.md) is another crowd of simple agents, and Lenia a relative that works on a grid.
+Related pages: [agents](../../general/agents.md), [simulation](../../general/simulation.md), and [behaviour](../../specific/behaviour/README.md) for flocks and shoals. [Physarum](../physarum/README.md) is another crowd of simple agents, and [Lenia](../lenia/README.md) a relative that works on a grid.
 
 ## At a glance
 
