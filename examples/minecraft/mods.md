@@ -178,6 +178,14 @@ An island in the air is a poor building site. The Aether's three dungeons deal w
 | Silver | A hand-made temple, filled by a program: 3 × 3 × 3 cells with stairs and chests, and doors set by a random walk from cell to cell | It may hang free. The height is drawn, but never far below the ground, and a bed of clouds goes under it | [The Aether, SilverDungeonStructure.java](https://github.com/The-Aether-Team/The-Aether/blob/e07d30e16fbd0f09cc067b39594035e395dcf996/src/main/java/com/aetherteam/aether/world/structure/SilverDungeonStructure.java), [The Aether, SilverDungeonBuilder.java](https://github.com/The-Aether-Team/The-Aether/blob/e07d30e16fbd0f09cc067b39594035e395dcf996/src/main/java/com/aetherteam/aether/world/structurepiece/silverdungeon/SilverDungeonBuilder.java) |
 | Gold | A hand-made ball of rock, with 8 to 12 smaller balls round it and small caves cut in | It brings its own island. The height is drawn, and the whole is lifted if the entrance would lie in the ground | [The Aether, GoldDungeonStructure.java](https://github.com/The-Aether-Team/The-Aether/blob/e07d30e16fbd0f09cc067b39594035e395dcf996/src/main/java/com/aetherteam/aether/world/structure/GoldDungeonStructure.java) |
 
+The demo asks both questions in a flat sky of its own: how islands come out of one noise and two ramps, and how dormice find rock that is thick enough for an apple cellar. Asking only the four corners misses an open wall in 32 of 100 places there. How often the mod's dungeons meet such a hole, its files don't tell.
+
+<div class="demo" data-demo="a-cellar-in-the-sky" data-step="2" data-steps="1-10" markdown>
+
+[Interactive demo: a cellar in the sky, steps 1 to 10](../../demos/a-cellar-in-the-sky.html#step=2&steps=1-10)
+
+</div>
+
 ## Worlds that players write: Mystcraft
 
 In Mystcraft, players put pages into a book and travel to the world, or Age, that it describes. A page can stand for a kind of land, a weather or a sun. "The Age will automatically select symbols to fill in logic it is missing" (Developer, [Modrinth, Mystcraft](https://modrinth.com/mod/mystcraft)).

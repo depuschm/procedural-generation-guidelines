@@ -84,6 +84,14 @@ Evaluating one point at a time has a price: the function cannot ask about its su
 
 </div>
 
+The last demo of this part shows how little it takes to hang land in the air: a noise, a bar that says from which value on there's rock, and two ramps that raise the bar upwards and downwards. In its third step the bar goes down until the islands grow together into one land.
+
+<div class="demo" data-demo="a-cellar-in-the-sky" data-step="2" data-steps="1-5" markdown>
+
+[Interactive demo: a cellar in the sky, steps 1 to 5](../demos/a-cellar-in-the-sky.html#step=2&steps=1-5)
+
+</div>
+
 ## Techniques
 
 | Technique | What it does | Good for | Source |
