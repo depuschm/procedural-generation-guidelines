@@ -36,7 +36,6 @@ The rounds of new game pages and demos went on after a pause of two days. This l
 - How often may the big moment come? (Alto's Odyssey, `TAX-73`)
 - The inn that never throws a game away (Fallen London, `SEED-51`)
 - The same hall in a new look, which loses one sign at a time (Crossy Road, `QUEST-19`)
-- Two windows on one pond: the same ripples from a number and a clock, until one clock runs ahead (Sea of Thieves, `SPACE-10`)
 - One moment, three pairs of ears: who should hear which line (Overwatch, `DIAL-1`)
 - What hangs on the ferry: an option that takes a part of the world away (Endless Space 2)
 - The first step is always dry: three ways to keep a hidden danger away from the start (Strange Adventures in Infinite Space, `PUZZ-7`)

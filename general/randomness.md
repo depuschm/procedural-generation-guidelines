@@ -227,6 +227,14 @@ When every player's computer builds the world itself, a check value shows whethe
 
 </div>
 
+What follows from a seed and the time alone needs no messages at all, even if it moves. In [Sea of Thieves](../examples/sea-of-thieves/README.md#one-sea-from-a-number-and-a-clock) each computer can recreate the waves "from a starting value and a time" ([Rare, 2016](https://www.youtube.com/watch?v=9nxlmCq4220); [`SPACE-10`](../specific/space/README.md#SPACE-10) says the same of planets). Then the clocks have to agree as well. The next demo shows what a clock that is a little ahead does to a pond.
+
+<div class="demo" data-demo="two-windows-on-one-pond" data-step="4" data-steps="3-9" markdown>
+
+[Interactive demo: two windows on one pond, steps 3 to 9](../demos/two-windows-on-one-pond.html#step=4&steps=3-9)
+
+</div>
+
 Two people can also act at the same moment, so that each computer sees the two acts in another order. Some rules don't mind that, and others do ([`SEED-58`](#SEED-58), [`SEED-59`](#SEED-59)). The next demo tells them apart by trying all orders.
 
 <div class="demo" data-demo="who-bit-first" data-step="6" data-steps="6-10" markdown>

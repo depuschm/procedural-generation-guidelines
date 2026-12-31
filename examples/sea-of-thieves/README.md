@@ -69,6 +69,14 @@ The steps follow a crew through a session. No source gives the order inside the 
 
 In a sea battle, crews plan around the big waves. That only works if all of them see the same ones. "You can't have different ships that are bobbing up and down differently", as one of Rare's engineers put it in 2016. Sending the shape of the sea to everybody, many times a second, would be a lot of data. For the sea Rare sends almost nothing. The water is deterministic: the same input always gives the same result. So each computer can "recreate it from a starting value and a time", and only these two have to agree ([Engineering Great Water, 2016](https://www.youtube.com/watch?v=9nxlmCq4220)). The video is older than the finished game, but no later source describes another way.
 
+The demo does it with a pond of its own, one window for a stork far away and one for a mole at home. They agree on the water after 12 bytes, sent once. The heights themselves would be 13,860 bytes a second.
+
+<div class="demo" data-demo="two-windows-on-one-pond" data-step="3" data-steps="1-3" markdown>
+
+[Interactive demo: two windows on one pond, steps 1 to 3](../../demos/two-windows-on-one-pond.html#step=3&steps=1-3)
+
+</div>
+
 The method behind it is an FFT, short for fast Fourier transform ([Ang et al., SIGGRAPH 2018](https://doi.org/10.1145/3214745.3214820)). It adds up a great many simple waves of different lengths and directions in one go. A few sine waves make soft water at almost no cost ([`NOISE-18`](../../general/noise.md#NOISE-18)). But the pattern of a few waves soon shows from high up, and ships in this game have a crow's nest. Rare uses several simulations: a quiet one for shorelines and bays, where the water is "much more like a pond", and one for the deep ocean, with waves several metres high ([Engineering Great Water, 2016](https://www.youtube.com/watch?v=9nxlmCq4220)). In a storm the waves are "a lot bigger" ([Storms, 2017](https://www.youtube.com/watch?v=v7DgXtX2rXk)).
 
 The look came later than the movement. Stevenson, the art director, tried a more stylised sea first. But "as soon as you start removing some of the essence" of water, it no longer felt like water. So the sea moves realistically. The colours and the way in which light falls through a crest are set by hand, and the foam has one drawn pattern that repeats like the marks of a brush ([Stevenson, GDC 2018](https://www.youtube.com/watch?v=BzppoQTG3m0)). An engineer describes the same order: a photorealistic base first, and style on top ([MCV, 2016](https://mcvuk.com/development-news/rares-sea-of-thieves-started-with-photorealistic-water/)).
@@ -78,6 +86,14 @@ The look came later than the movement. Stevenson, the art director, tried a more
 Sharks ask, too. All creatures are moved by the server, so that every player sees them in the same place. When an early shark left the water and swam on through the air, Bastable added a question about the height of the water, and a push downwards ([Bastable, 2018](https://www.youtube.com/watch?v=3DCTqz6lTmI)). By this page's reading, the server must therefore know the waves as well, although it never draws them.
 
 **The promise needs care.** In March 2026 Rare counted "water desync" among the old faults that it had repaired in the months before ([Community Direct, March 2026](https://steamcommunity.com/games/1172620/announcements/detail/499476200447541892)), and in December it named the fault again as one that had been in the game for a long time ([End of Year Update, 2026](https://www.youtube.com/watch?v=2tdsFBI6sEk)). Neither says what went wrong. A sea that is worked out in many places can come apart in many ways: a clock that runs a little ahead, or a storm that begins a moment later on one computer. Games in which each computer builds the world compare a check value for this reason ([`SEED-26`](../../general/randomness.md#SEED-26)). No source says whether Rare does.
+
+The demo tries seven such faults in its own pond. A clock that is a tenth of a second ahead spoils 14 of 100 hops of a frog, and one that is 0.8 seconds ahead spoils 76. What went wrong in the game isn't known.
+
+<div class="demo" data-demo="two-windows-on-one-pond" data-step="4" data-steps="4-10" markdown>
+
+[Interactive demo: two windows on one pond, steps 4 to 10](../../demos/two-windows-on-one-pond.html#step=4&steps=4-10)
+
+</div>
 
 ## Clouds that can be read from far away
 
