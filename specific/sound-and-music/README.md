@@ -148,6 +148,14 @@ Sometimes two versions sound so different that any fade between them can be hear
 
 </div>
 
+**Chance with small jobs.** For [Rhythm Doggo](../../examples/rhythm-doggo/README.md) Nifflas builds devices in which something written meets a little chance, such as a drum pattern whose reader sometimes jumps, or notes that want to be played more the longer they are silent ([talk, 2025](https://www.youtube.com/watch?v=TztpcVKahYE), [second talk, 2025](https://www.youtube.com/watch?v=WbgdXalXPus)). The next demo does it with mice in a kitchen. It also shows how a few slips carry a whole beat away from its count ([`AUDIO-50`](#AUDIO-50), [`AUDIO-32`](#AUDIO-32)).
+
+<div class="demo" data-demo="the-tap-drips-the-mice-begin" data-step="4" data-steps="1-10" markdown>
+
+[Interactive demo: the tap drips, the mice begin, steps 1 to 10](../../demos/the-tap-drips-the-mice-begin.html#step=4&steps=1-10)
+
+</div>
+
 **Who may be heard?** When many sounds come at once, a program has to choose ([`AUDIO-45`](#AUDIO-45)). In the demo one person looks after a school yard, and somebody is about to fall off a wall. The loudest sound is seldom the right one. Four questions find the right one in 75 of 100 moments. Then it must also stand out against all others together, and with several troubles at once that is the harder part. A small lead that a new first must have keeps two nearly equal sounds from changing places all the time. All counts are the demo's own.
 
 <div class="demo" data-demo="three-places-at-the-front" data-step="10" data-steps="5-10" markdown>

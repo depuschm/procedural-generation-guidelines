@@ -67,7 +67,23 @@ These are the devices of the two talks and the two short videos, in this page's 
 | Monty Hall problem | The puzzle of three doors, a car and two goats, played over and over, 14 times in one example. Settings say how the host behaves, for example whether they know where the car is. The outcomes give a melody, and other settings give another. In the game a dog plays the three doors with you while the same rules make the music | Where the car is. The talk doesn't say what else | [Nifflas, second talk, 2025](https://www.youtube.com/watch?v=WbgdXalXPus) |
 | Koyaanisqatsi | People were asked to write this film's name without looking it up. Each letter is a note of the current scale; the second half of the alphabet uses another instrument, and capitals get another echo. A word gives as many notes as it has letters. Wrong spellings are needed, or it would "always play exactly the same thing" | Which word comes next | [Bluesky, letters](https://bsky.app/profile/nifflas.bsky.social/post/3m6cqshp75s2b), [Bluesky, capitals](https://bsky.app/profile/nifflas.bsky.social/post/3m6cqvlnxj22b), [Bluesky, length](https://bsky.app/profile/nifflas.bsky.social/post/3m6cr7qvemk2b), [Bluesky, September 2025](https://bsky.app/profile/nifflas.bsky.social/post/3m22jhbggvs2s) |
 
+The demo tries the ideas behind three of these devices with mice in a kitchen: the step sequencer with chaos, the desire and the tweet randomizer. All tunes, rules in detail and numbers in it are its own. Play the notes, or follow them in the score with the sound off.
+
+<div class="demo" data-demo="the-tap-drips-the-mice-begin" data-step="4" data-steps="3-9" markdown>
+
+[Interactive demo: the tap drips, the mice begin, steps 3 to 9](../../demos/the-tap-drips-the-mice-begin.html#step=4&steps=3-9)
+
+</div>
+
 **What keeps it from sounding random.** Nifflas shows a list from a random number generator and says that none of it looks random: the numbers are "super evenly distributed", like white noise ([second talk, 2025](https://www.youtube.com/watch?v=WbgdXalXPus)). Put together, the talks and posts give five answers; the list is this page's. Something written lies under almost every device. All devices follow one count. Notes come from a scale. Chance gets small jobs, such as a jump to the next loop. And a device can remember what it has just done.
+
+The last step of the demo lets you take away one of the five answers at a time.
+
+<div class="demo" data-demo="the-tap-drips-the-mice-begin" data-step="10" data-steps="1-10" markdown>
+
+[Interactive demo: the tap drips, the mice begin, steps 1 to 10](../../demos/the-tap-drips-the-mice-begin.html#step=10&steps=1-10)
+
+</div>
 
 **How the maker works by ear.** The awkward values "have to be set by feel", because they say what the composer means and not what is true about the music ([Bluesky, December 2025](https://bsky.app/profile/nifflas.bsky.social/post/3makut5qqj22l), [October 2025](https://bsky.app/profile/nifflas.bsky.social/post/3m3socthk4s2t)). In an interview on Ynglet Nifflas says that the algorithm comes first and that they then find out "what it can sound like musically" ([Gamereactor, 2021](https://www.gamereactor.eu/ynglets-gameplay-inspired-by-ecco-the-dolphin-its-music-by-algorithms/)). To change something heard in the game, the maker copies the whole state of the music out of the running game with the clipboard and pastes it into the music program, which is then in the same state ([Bluesky, October 2025](https://bsky.app/profile/nifflas.bsky.social/post/3m3agepy24c2c)).
 
