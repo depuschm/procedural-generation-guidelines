@@ -68,7 +68,7 @@ Rivers can also come from rainfall, with only the passes in their way cut down (
 
 Land that is made in passes also depends on their order ([`TERR-9`](#TERR-9), [tModLoader wiki, World Generation](https://github.com/tModLoader/tModLoader/wiki/World-Generation), [demo](../../demos/one-map-many-hands.html#step=8)).
 
-Water can go on working during play. In [From Dust](../../examples/from-dust/README.md) water carries soil away and digs its bed while the player moves the land ([Sheffield, 2010](https://www.gamedeveloper.com/design/gdc-europe-eric-chahi-talks-convergence-of-technology-and-design-in-i-project-dust-i-), [demo](../../demos/mud-that-mends-a-river.html)). A falling water level can show new land in steps ([`TERR-27`](#TERR-27), [`TERR-42`](#TERR-42), [demo](../../demos/the-last-low-tide.html#step=5)). And if players may level the land, the differences that the generator made wear away, as [Populous](../../examples/populous/README.md#land-that-the-player-finishes) shows.
+Water can go on working during play. In [From Dust](../../examples/from-dust/README.md) water carries soil away and digs its bed while the player moves the land ([Sheffield, 2010](https://www.gamedeveloper.com/design/gdc-europe-eric-chahi-talks-convergence-of-technology-and-design-in-i-project-dust-i-), [demo](../../demos/mud-that-mends-a-river.html)). A falling water level can show new land in steps ([`TERR-27`](#TERR-27), [`TERR-42`](#TERR-42), [demo](../../demos/the-last-low-tide.html#step=4)). And if players may level the land, the differences that the generator made wear away, as [Populous](../../examples/populous/README.md#land-that-the-player-finishes) shows.
 
 ### Between measured heights
 

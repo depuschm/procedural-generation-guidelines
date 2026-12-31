@@ -123,7 +123,7 @@ Single results hide a generator's biases and gaps, so make many ([`TAX-7`](#TAX-
 
 </div>
 
-Clean tests don't rule out every fault, because a rare one may still be there ([`TAX-89`](#TAX-89), [demo](../demos/how-many-clean-tests.html#step=5)). And if play changes the content, there is more than one result to judge ([`TAX-51`](#TAX-51)). In Endless Legend 2 the sea falls three times. The world was good at the beginning, and at the end "the game becomes one open map" ([Paxton, 2026](https://community.amplitude-studios.com/amplitude-studios/endless-legend-2/blogs/1118-state-of-the-game-november-2026), see [Humankind](../examples/humankind/README.md), [demo](../demos/the-last-low-tide.html#step=7)).
+Clean tests don't rule out every fault, because a rare one may still be there ([`TAX-89`](#TAX-89), [demo](../demos/how-many-clean-tests.html#step=5)). And if play changes the content, there is more than one result to judge ([`TAX-51`](#TAX-51)). In Endless Legend 2 the sea falls three times. The world was good at the beginning, and at the end "the game becomes one open map" ([Paxton, 2026](https://community.amplitude-studios.com/amplitude-studios/endless-legend-2/blogs/1118-state-of-the-game-november-2026), see [Humankind](../examples/humankind/README.md), [demo](../demos/the-last-low-tide.html#step=2)).
 
 ### What players can tell apart
 

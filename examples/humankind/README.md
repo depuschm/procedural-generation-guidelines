@@ -120,11 +120,11 @@ The first versions had eight small falls. They came so often that "you started i
 
 The weak spot was the end. When all the sea is gone, the world is one open plain, "which feels a lot like the big open map you had in the last game". Lakes stay when the sea falls, so the team turned to them. In spring 2026 it added more, and "they were everywhere". In summer it took some back. In November Paxton was still trying settings with fewer but larger lakes than the richest setting, and found that the same values give many lakes on a map of islands and far fewer on a map of continents ([March 2026](https://community.amplitude-studios.com/amplitude-studios/endless-legend-2/blogs/1042-state-of-the-game-march-2026), [June 2026](https://community.amplitude-studios.com/amplitude-studios/endless-legend-2/blogs/1064-state-of-the-game-june-2026), [November 2026](https://community.amplitude-studios.com/amplitude-studios/endless-legend-2/blogs/1118-state-of-the-game-november-2026)).
 
-The demo lets the water of its bay fall, and counts narrow passes, long ways round and pools at every stage. All its bays are good at the start, and about a quarter of them are dull at the end. What counts as dull is the demo's own limit, which the visitor can move.
+The demo lets a small sea fall three times and sends the post over all four maps. When the last water has gone, nothing is in the way any more, and sixty ponds spread by chance hardly change that. A short wall on the sea bed does, though nobody sees it on the first three maps ([Amplitude, November 2026](https://community.amplitude-studios.com/amplitude-studios/endless-legend-2/blogs/1118-state-of-the-game-november-2026), on the lakes and the open map). The wall, the post and all numbers are the demo's own.
 
-<div class="demo" data-demo="the-last-low-tide" data-step="7" data-steps="1-10" markdown>
+<div class="demo" data-demo="the-last-low-tide" data-step="4" data-steps="1-7" markdown>
 
-[Interactive demo: the last low tide, steps 1 to 10](../../demos/the-last-low-tide.html#step=7&steps=1-10)
+[Interactive demo: when the sea has gone, what is still in the way?, steps 1 to 7](../../demos/the-last-low-tide.html#step=4&steps=1-7)
 
 </div>
 
