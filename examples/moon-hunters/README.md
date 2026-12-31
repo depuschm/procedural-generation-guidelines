@@ -126,7 +126,7 @@ The demo follows steps 1 to 8 with a garden of floating islands. In step 6 the m
 
 <div class="demo" data-demo="islands-that-crumble-at-the-edge" data-step="3" data-steps="1-8" markdown>
 
-[Interactive demo: Islands that crumble at the edge, steps 1 to 8](../../demos/islands-that-crumble-at-the-edge.html#step=3&steps=1-8)
+[Interactive demo: How a garden of floating islands is built, steps 1 to 8](../../demos/islands-that-crumble-at-the-edge.html#step=3&steps=1-8)
 
 </div>
 
