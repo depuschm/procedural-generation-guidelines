@@ -15,6 +15,18 @@ There are enough demos to lose the overview, so for now the ones we have get bet
 
 New demos follow their sources, one idea per step ([demos/README.md](../demos/README.md)), and say what they are ([ADR-0008](decisions/0008-every-demo-says-what-it-is.md)). The "Demo ideas" in the [showcase](../general/showcase.md#demo-ideas) list candidates.
 
+## After the demos: learning paths
+
+The maintainer's idea of 31 December 2026, for when the last game pages have their demos: a recommended order in which to read, because some ideas need others first and some are easier than others. "Start here" in the [README](../README.md#start-here) sorts pages by what somebody wants to make, but doesn't say what one should know before.
+
+What it could look like (details open):
+
+1. **A map of ideas.** Which idea needs which, such as seeds before noise, and noise before terrain. Only real needs count; "nice to know" is marked as such. Checked against the pages: an idea may not use something that comes later.
+2. **Several paths, not one.** One short path for everybody (about ten stops), and then one for each goal: worlds, levels, stories, living things, sound. Each stop is one idea with one demo to play, the page to read, and how hard it is.
+3. **"Good to know first"** at the top of each guideline page, with one to three links.
+
+It replaces most of "Start here", so that there aren't two lists that say different things.
+
 ## What could come next (26 December 2026)
 
 The rounds of new game pages and demos went on after a pause of two days. This list is what is left to choose from.

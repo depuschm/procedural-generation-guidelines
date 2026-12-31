@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a game sees what you film</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible, .gallery button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .gallery button { font: inherit; padding: 0; border: 1px solid var(--border); background: none; cursor: pointer; border-radius: 6px; overflow: hidden; }
+  .gallery canvas { width: 100%; display: block; }
+  .gallery span { display: block; font-size: .75rem; color: var(--muted); padding: 2px 6px; text-align: left; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  @media (max-width: 560px) {   /* all steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; padding: 3px 4px; }
+    .embed .ccap { min-height: 4.35em; }   /* room for three lines, so that the controls stay in place */
+  }
+  @media (max-width: 380px) {   /* the same row in the frame of the site on a phone, 343 px wide */
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .cnav { padding-left: 5px; padding-right: 5px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 1px; }
+    .embed .cnav .btn { min-width: 28px; padding: 3px 2px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 2.6em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .side p + h3, .side .legend + h3 { margin-top: 14px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; position: relative; }
+  /* A slider with a Play button, or a row of buttons. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .ctl .line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ctl input[type="range"] { flex: 1 1 auto; min-width: 60px; width: auto; margin: 0; }
+  .ctl .btn { padding: 4px 11px; min-width: 5.2em; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1.4 1 260px; max-width: 390px; font-size: .84rem; color: var(--muted); min-width: 0; min-height: 34px; }
+  .ckey .ctl .line { flex: 1 1 auto; min-width: 0; }
+  .ckey .ctl output { flex: none; min-width: 3.1em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .controls .ctl output { min-width: 3.1em; }
+  .controls input[type="range"] { width: 100%; margin: 2px 0; }
+  .ckey label.check { flex: 1 1 210px; }
+  .embed .credit { white-space: nowrap; }
+  @media (max-width: 380px) { .embed .credit .aft { display: none; } }
+  .controls label, .controls .ctl { justify-content: flex-start; }
+  .controls .check { align-self: end; min-height: 34px; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ctl.few .btn { min-width: 0; } .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; }
+  .ckey .ctl.few .btn { padding: 3px 10px; } .ckey .line .btn { white-space: nowrap; } .tog .line { gap: 5px; }
+  .tog .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; } .tog .btn:disabled { opacity: 1; }
+  @media (max-width: 380px) { .ckey .ctl.few .btn { padding: 3px 8px; } }
+  /* On a phone every step has the same room: four lines for the caption and two rows for the controls. */
+  .embed.narrow .ccap { min-height: 5.8em; }
+  .embed.narrow .ckey { min-height: 80px; align-content: flex-start; }
+  .side .long { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; } .side .long { margin-bottom: 8px; } .side .long:focus-visible { outline: 3px solid var(--accent); }
+  .note p { margin: 0 0 8px; } .note p:last-child { margin-bottom: 0; }
+  .ckey label:has(select) { flex: 0 1 auto; max-width: 100%; } .ckey select { flex: 0 1 auto; }
+  .ckey label output.word { min-width: 4.4em; } .ckey label output { min-width: 3.4em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } .legend .long-item { grid-column: 1 / -1; }
+  .side .legend + p { margin-top: 8px; }
+  .side pre { margin: 0 0 8px; font: 11px/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: auto; }
+  .btn[hidden] { display: none; }
+  .ckey .ctl:has(select) { flex: 0 1 auto; } .ctl select { min-width: 0; }
+  .ctl.few .btn { min-width: 0; white-space: nowrap; }
+  .controls .ctl.few .line { flex-wrap: wrap; gap: 6px; }
+  .ckey .ctl.few .line { gap: 5px; }
+  .side .long { max-height: 170px; }
+  /* On a wide full page a long legend scrolls beside the picture instead of pushing the steps down. */
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 470px; overflow: auto; } }
+  .side:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  /* ---- This demo ---- */
+  .ctl .btn { min-width: 0; flex: none; white-space: nowrap; touch-action: manipulation; }
+  .ctl .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .btn.go { border-color: var(--accent); font-weight: 600; box-shadow: 0 0 0 1px var(--accent); color: var(--fg); }
+  .ckey { min-height: 52px; gap: 6px 10px; } #keys { padding: 8px 2px 0; min-height: 52px; }
+  .ckey .ctl, .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; } .ckey .ctl .btn { min-height: 38px; padding: 3px 13px; font-size: .88rem; } .ckey .ctl .line { flex-wrap: wrap; }
+  /* Where the legend has no room beside the picture, the text comes first and the legend after it. */
+  @media (max-width: 859px) { body:not(.embed) main { display: flex; flex-direction: column; } body:not(.embed) .stage { display: contents; } body:not(.embed) .board { flex: none; width: 100%; } body:not(.embed) .side { flex: none; order: 1; margin-top: 16px; } body:not(.embed) .note, body:not(.embed) footer { order: 2; } }
+  .frame { position: relative; width: 100%; } .embed .frame { width: fit-content; max-width: 100%; margin: 0 auto; }
+  canvas#view { -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .legend { grid-template-columns: minmax(0, 1fr); } .legend li { line-height: 1.3; margin: 2px 0; } .legend .sw { width: 26px; height: 26px; } .embed .legend { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+  .embed.narrow .ckey { min-height: 90px; } .embed.narrow .ccap { min-height: 4.4em; }
+  /* ---- This demo ---- */
+  #finder { position: absolute; padding: 0; margin: 0; border: 0; background: none; pointer-events: none; border-radius: 4px; } #finder:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 7px #1f6fe0; }
+  canvas#view { touch-action: pan-y; }
+  #keys label { display: flex; align-items: center; } .ckey label { max-width: 300px; } .ckey label output { min-width: 2em; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>How a game sees what you film</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>You hold a camera, and a program judges your picture. How can it know what you’re filming? In the game The Crush House the player films a show for several audiences, and in 2024 the level designer Finn Carney told how the game recognises what is in the picture. Here the camera is at a small farm fair, and the mice at home are waiting for a goat. <a href="../examples/the-crush-house/">Our page on the game</a> tells the whole story.</p>
+  <div class="demo-label" data-full-only data-demo-label="outline" style="border: 1px solid var(--border); border-left: 4px solid #2f6f3e; background: var(--card); border-radius: 0 8px 8px 0; padding: 8px 14px; margin: 0 0 16px; max-width: 80ch; font-size: .92rem"><strong style="display: inline-block; color: inherit; border: 1.5px dashed #2f6f3e; border-radius: 999px; padding: 1px 10px; margin-right: 8px">How the game does it, in outline</strong><b>From the sources:</b> Finn Carney on The Crush House: balls that failed, a hidden picture in flat colours, red for windows, dots counted, narrow audiences, focus and position ignored. <b>Our own:</b> the fair, the audiences’ wishes, the test with balls, the colours, how much red, both limits.</div>
+  <div class="stage">
+    <div class="board">
+      <div class="frame">
+        <canvas id="view" width="1400" height="900" role="img" aria-label="A farm fair, seen through a camera"></canvas>
+        <button type="button" id="finder" aria-label="The frame of the camera. The arrow keys move it, plus and minus zoom" hidden></button>
+      </div>
+      <div class="ckey" id="keys"></div>
+      <div class="meta">
+        <span id="budgetLine"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" role="region" tabindex="0" aria-label="Legend and internal state"></div>
+  </div>
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this state</button>
+  </div>
+  <div class="controls">
+    <div class="ctl few" data-group="bet" role="group" aria-label="Your bet"><span class="lx">Your bet</span><div class="line"><button class="btn" data-bet="a" type="button">Photo A</button><button class="btn" data-bet="b" type="button">Photo B</button></div></div>
+    <div class="ctl few" data-group="run"><span class="lx">The fair</span><div class="line"><button class="btn go" id="run" type="button">Let the fair run</button></div></div>
+    <div class="ctl few" data-group="tent"><span class="lx">The tent</span><div class="line"><button class="btn go" id="tent" type="button">Take the tent away</button></div></div>
+    <label data-group="panes"><span class="lx">Panes in front of the camera</span><span class="ls">Panes in front</span><input type="range" id="panes" min="0" max="3" step="1" aria-label="Panes of glass in front of the camera"><output id="panesOut"></output></label>
+    <label data-group="blur"><span class="lx">Blur of photo B</span><span class="ls">Blur</span><input type="range" id="blur" min="0" max="100" step="5" aria-label="Blur of photo B"><output id="blurOut"></output></label>
+    <label data-group="zoom"><span class="lx">Zoom</span><span class="ls">Zoom</span><input type="range" id="zoom" min="0" max="100" step="1" aria-label="Zoom. Further to the right is closer"></label>
+    <div class="ctl few" data-group="back"><span class="lx">The beginning of this step</span><div class="line"><button class="btn" id="back" type="button">Back to the start</button></div></div>
+    <div class="ctl few" data-group="again"><span class="lx">Everything placed anew</span><div class="line"><button class="btn" id="again" type="button">Another fair</button></div></div>
+    <label data-group="name"><span class="lx">Name of the fair. It decides where everything stands</span><span class="ls">Name</span>
+      <span class="row"><input type="text" id="seed" maxlength="40" spellcheck="false" aria-label="Name of the fair, which decides where everything stands"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <label class="check" data-group="inside"><input type="checkbox" id="inside"> <span class="lx">Show the inside (what the program counts)</span><span class="ls">Show the inside</span></label>
+  </div>
+  <div class="note" data-full-only>
+    <p><b>In more detail.</b> The trick is older than this game. To find out what lies under a mouse pointer, a program draws each object in a colour of its own and looks at the colour of one dot. That’s called colour picking, and the picture is an ID buffer. Green and blue have 256 levels each, enough for 65,535 things, and red is left for the windows. The price is a second drawing, and the way back: the graphics card makes the picture, and the program has to fetch it to count. A small picture, five times a second, keeps that cheap. The method is exact about what covers what. It can’t tell what a thing is doing, or whether the picture is beautiful.</p>
+    <p><strong>What Carney tells.</strong> The balls came first. They couldn’t deal with things hidden behind others, and neither the cast nor the house is made of balls. Then came the hidden picture: 320 by 180 dots, five times a second, solid red for what doesn’t matter, green and blue for the number, a little red for each transparent thing in front. The share of dots gives the size. There is a smallest size, and some wishes ask for a close-up. The place in the picture isn’t judged, and the focus is ignored.</p>
+    <p><strong>What’s ours.</strong> The fair, the audiences and their wishes. When exactly a ball counts as in the picture. Which colours, and that a window adds 40 to the red. Both limits, one and ten dots in 100: the article gives no numbers. That the hidden picture has no blur: Carney says that focus is ignored, not how. What the game does with the number of windows isn’t told.</p>
+    <p><strong>What we left out.</strong> In the game, wishes can also be about what people do. The makers mention a tag for everything they want to detect, but not how a quarrel gets its tag. Points for each second, wishes that rest and audiences that are replaced belong to another question: how filming stays fair and varied. <a href="any-two-friends-will-do.html">Any two friends will do</a> is about the scenes in front of the camera.</p>
+  </div>
+  <p class="credit" data-embed-only>
+    After <a href="https://www.gamedeveloper.com/design/deep-dive-developing-a-rating-system-and-recording-tv-in-the-crush-house" target="_blank" rel="noopener">Finn Carney, 2024</a>
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="how-a-game-sees-what-you-film.html">Open full demo</a>
+  </p>
+  <footer data-full-only>
+    <p>
+      Demo for <em>procedural-generation-guidelines</em>. Source: Finn Carney, <a href="https://www.gamedeveloper.com/design/deep-dive-developing-a-rating-system-and-recording-tv-in-the-crush-house">Deep Dive: Developing a rating system and making juicy TV in The Crush House</a>, Game Developer, 19 September 2024. According to the article, the lead programmer Neil Goodman took the idea of the hidden picture from mouse picking. The program and all drawings here are our own. Nothing from the game is in them, and the demo has no connection with its makers.
+    </p>
+    <p>
+      <strong>Counted twice.</strong> A second program, written apart from this page’s code, counted 160 hidden pictures from 20 fairs again: dots, windows, balls, and whether each audience is pleased. Every count agrees. Both pictures are drawn from the same list of outlines. In 48 pairs fewer than two of 10,000 dots differed, apart from the mixed ones at the edges.
+    </p>
+    <p>
+      The name of the fair and all that you choose are in the page’s address, so a copied link brings back the same picture. Nothing moves unless you start it.
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// Chance: every draw follows from the seed
+// ---------------------------------------------------------------------------
+const range = n => Array.from({ length: n }, (_, i) => i), clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v)), lerp = (a, b, t) => a + (b - a) * t;
+function hash(text) { let h = 0x811c9dc5; for (const ch of String(text)) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193); } h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12; h = Math.imul(h, 0x297a2d39); return (h ^ h >>> 15) >>> 0; }
+function dice(text) {      // a small generator of its own for every text
+  let a = hash(text);
+  const next = () => { a = a + 0x6d2b79f5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  return { next, from: (lo, hi) => lo + (hi - lo) * next(), side: () => (next() < 0.5 ? -1 : 1), one: list => list[Math.floor(next() * list.length)], mix(list) { const l = [...list]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(next() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; } };
+}
+// ---------------------------------------------------------------------------
+// The things that count. Each has a number, and the number is split into a green and a blue part, never red
+// ---------------------------------------------------------------------------
+const GOAT = 1, COW = 2, SNAIL = 3, CAT = 4, HEN = 5, GOOSE = 6, FLOWERS = 7, TOMATOES = 8;
+const THINGS = [null, ["goat", 245, 60], ["cow", 80, 255], ["snail", 220, 255], ["cat", 255, 170], ["hen", 125, 10], ["goose", 125, 150], ["sunflowers", 0, 170], ["tomatoes", 70, 70]].map(t => t && { name: t[0], g: t[1], b: t[2] });
+const NO_INTEREST = 200, PER_PANE = 40;      // red of everything that doesn’t count, and the red that one window adds. Both are ours
+// ---------------------------------------------------------------------------
+// Shapes: everything in the scene is a list of flat outlines, from the back to the front. Both pictures are drawn from this one list
+// ---------------------------------------------------------------------------
+const WORLD = [2400, 686], HORIZON = 290, sizeAt = y => (y - HORIZON) / (WORLD[1] - HORIZON) * 1.1;      // the nearer a thing stands, the lower and the larger it is
+function curve(p, n = 5) {      // a closed, round outline through the given points
+  const out = [], m = p.length;
+  for (let i = 0; i < m; i++) { const a = p[(i + m - 1) % m], b = p[i], c = p[(i + 1) % m], d = p[(i + 2) % m]; for (let k = 0; k < n; k++) { const t = k / n, t2 = t * t, t3 = t2 * t; out.push([0, 1].map(q => 0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t2 + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t3))); } }
+  return out;
+}
+const oval = (cx, cy, rx, ry = rx, turn = 0, n = 22) => range(n).map(i => { const a = i / n * 2 * Math.PI, u = Math.cos(a) * rx, v = Math.sin(a) * ry; return [cx + u * Math.cos(turn) - v * Math.sin(turn), cy + u * Math.sin(turn) + v * Math.cos(turn)]; });
+function limb(x1, y1, x2, y2, r1, r2 = r1) {      // a leg, a neck, a stalk: round at both ends
+  const a = Math.atan2(y2 - y1, x2 - x1), out = [];
+  for (let i = 0; i <= 6; i++) { const b = a + Math.PI / 2 + i / 6 * Math.PI; out.push([x1 + Math.cos(b) * r1, y1 + Math.sin(b) * r1]); }
+  for (let i = 0; i <= 6; i++) { const b = a - Math.PI / 2 + i / 6 * Math.PI; out.push([x2 + Math.cos(b) * r2, y2 + Math.sin(b) * r2]); }
+  return out;
+}
+const box = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+function pen(list, who, x, y, size = 1, flip = 1) {      // draws around the point x, y. who: the number of the thing, 0 for all that doesn’t count
+  return (col, pts, glass = false) => { const p = new Float64Array(pts.length * 2); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; pts.forEach(([u, v], i) => { const X = x + u * size * flip, Y = y + v * size; p[2 * i] = X; p[2 * i + 1] = Y; if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y; }); list.push({ who, col, glass, p, x0, x1, y0, y1 }); };
+}
+function mix(a, b, t) { const f = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), A = f(a), B = f(b); return "#" + A.map((v, i) => Math.round(lerp(v, B[i], t)).toString(16).padStart(2, "0")).join(""); }
+const darker = (c, t = 0.2) => mix(c, "#20222c", t), lighter = (c, t = 0.3) => mix(c, "#ffffff", t);
+// ---- Animals and plants. They look to the right, stand on 0, 0, and are as large as if they stood right in front ----
+function goat(put, c, gait = 0, nod = 0) {
+  const [coat, patch, horn] = c, back = darker(coat, 0.22), s = Math.sin(gait) * 16, leg = (x, d, col) => { put(col, limb(x, -86, x + d, -10, 13, 8)); put("#4a3f3a", limb(x + d - 1, -6, x + d + 3, -6, 7)); };
+  leg(-56, -s, back); leg(48, s, back); put(coat, curve([[-88, -128], [-116, -158], [-104, -164], [-78, -144]])); leg(-74, s, coat); leg(62, -s, coat);
+  put(coat, curve([[-94, -118], [-72, -150], [-10, -150], [50, -152], [80, -128], [76, -90], [40, -70], [-30, -68], [-82, -80]])); put(patch, curve([[-70, -146], [-22, -150], [-4, -118], [-34, -92], [-74, -104]]));
+  const h = nod * 6, at = pts => pts.map(([x, y]) => [x + nod * 2, y + h]);
+  put(coat, curve([[36, -140], [82, -204], [116, -186], [102, -136], [72, -94]])); put("#b4483c", limb(66, -134, 104, -148, 6)); put("#f0c24b", oval(98, -132, 11, 12)); put("#8b6a22", oval(98, -125, 3, 3, 0, 10));
+  put(darker(horn, 0.18), at(curve([[112, -220], [106, -254], [76, -276], [66, -270], [90, -248], [98, -214]]))); put(coat, at(curve([[88, -212], [112, -224], [138, -206], [168, -180], [166, -164], [146, -160], [112, -170], [92, -186]])));
+  put(horn, at(curve([[104, -216], [94, -250], [60, -266], [52, -258], [78, -240], [88, -210]]))); put(back, at(curve([[96, -206], [64, -208], [54, -196], [88, -190]]))); put(lighter(coat, 0.55), at(curve([[142, -162], [152, -136], [138, -120], [126, -164]])));
+  put("#fff7dd", at(oval(124, -198, 8, 7.5))); put("#2b2524", at(oval(125.5, -198, 4.6, 2.4))); put("#3a2f2c", at(oval(162, -175, 3, 2.2, 0, 10))); put(darker(coat, 0.35), at(limb(146, -166, 160, -167, 1.5)));
+}
+function cow(put, c, nod = 0) {
+  const [coat, patch] = c, back = darker(coat, 0.18), leg = (x, col) => { put(col, limb(x, -110, x, -12, 20, 14)); put("#4a3f3a", box(x - 14, -14, 28, 14)); };
+  put(back, limb(-186, -196, -212, -90, 5)); put("#5a4a42", oval(-213, -80, 9, 17)); leg(-128, back); leg(104, back); put("#f2b8b0", oval(-84, -84, 34, 24)); leg(-156, coat); leg(132, coat);
+  put(coat, curve([[-192, -170], [-176, -222], [-60, -228], [70, -226], [158, -216], [178, -150], [140, -96], [20, -82], [-120, -86], [-180, -112]])); put(patch, curve([[-130, -224], [-40, -226], [-30, -168], [-86, -140], [-140, -170]])); put(patch, curve([[40, -224], [104, -222], [118, -176], [70, -150], [36, -180]]));
+  const at = pts => pts.map(([x, y]) => [x, y + nod * 10]); put(coat, curve([[130, -210], [196, -256], [214, -200], [166, -130]])); put("#d9c39a", at(curve([[186, -266], [172, -296], [184, -300], [202, -272]]))); put("#d9c39a", at(curve([[222, -268], [238, -296], [248, -290], [236, -262]]))); put(back, at(curve([[182, -258], [146, -262], [148, -244], [180, -240]])));
+  put(patch, at(curve([[178, -262], [214, -274], [242, -256], [254, -206], [240, -180], [204, -184], [186, -220]]))); put(coat, at(curve([[206, -270], [224, -270], [236, -196], [214, -196]]))); put("#f2b8b0", at(oval(232, -192, 28, 22))); put("#8a5a55", at(oval(224, -192, 4, 5, 0, 10))); put("#8a5a55", at(oval(242, -192, 4, 5, 0, 10))); put("#2b2524", at(oval(202, -234, 5, 6, 0, 12))); put("#2b2524", at(oval(238, -234, 5, 6, 0, 12)));
+}
+function cat(put, c, wag = 0) {
+  const [coat, stripe] = c; put(coat, limb(-34, -14, -72, -30 - wag * 14, 10, 8)); put(coat, limb(-72, -30 - wag * 14, -78 + wag * 8, -66 - wag * 12, 8, 6)); put(coat, curve([[-46, -6], [-44, -56], [-18, -96], [22, -96], [38, -50], [40, -4], [0, 2]])); put(stripe, curve([[-44, -58], [-14, -64], [-16, -54], [-45, -46]])); put(stripe, curve([[-46, -36], [-16, -42], [-18, -32], [-46, -26]])); put(lighter(coat, 0.6), curve([[4, -88], [28, -84], [30, -44], [8, -40]])); put(coat, oval(12, -6, 12, 8)); put(coat, oval(34, -6, 12, 8));
+  put(coat, [[-22, -132], [-20, -170], [6, -148]]); put(coat, [[24, -148], [48, -170], [50, -132]]); put("#f0b8ae", [[-16, -140], [-15, -160], [-1, -148]]); put("#f0b8ae", [[30, -148], [43, -160], [44, -140]]); put(coat, oval(14, -122, 38, 31)); put(stripe, curve([[8, -152], [20, -152], [16, -134], [12, -134]])); put(lighter(coat, 0.6), oval(14, -108, 17, 12)); put("#33402c", oval(0, -124, 5, 7, 0, 12)); put("#33402c", oval(28, -124, 5, 7, 0, 12)); put("#d9776c", [[9, -114], [19, -114], [14, -108]]);
+}
+function hen(put, c, peck = 0) {
+  const [coat, wing] = c, h = Math.max(0, peck) * 46, at = pts => pts.map(([x, y]) => [x + h * 0.4, y + h]); put("#d9932f", limb(-8, -34, -10, -3, 3.4)); put("#d9932f", limb(12, -34, 12, -3, 3.4)); put("#d9932f", limb(-14, -3, 2, -3, 3)); put("#d9932f", limb(8, -3, 24, -3, 3)); put(wing, curve([[-34, -62], [-74, -118], [-88, -104], [-86, -78], [-56, -44]]));
+  put(coat, curve([[-62, -66], [-34, -76], [6, -78], [30, -100 + h * 0.6], [52, -92 + h * 0.6], [50, -54], [22, -28], [-22, -28], [-50, -44]])); put("#c9352b", at(curve([[28, -122], [30, -138], [38, -130], [44, -140], [50, -128], [56, -128], [52, -114]]))); put(coat, at(oval(42, -106, 18, 17))); put("#e8a63a", at([[57, -110], [76, -103], [57, -98]])); put("#c9352b", at(oval(56, -92, 5, 8, 0, 12))); put("#2b2524", at(oval(47, -109, 3, 3.4, 0, 10))); put(wing, curve([[-40, -62], [-6, -66], [16, -54], [-6, -38], [-34, -44]]));
+}
+function goose(put, c, gait = 0) {
+  const [coat, wing] = c, s = Math.sin(gait) * 12, r = Math.sin(gait) * 2; put("#e08a2e", limb(-4, -40, -6 - s, -5, 4.5)); put("#e08a2e", curve([[-14 - s, 0], [-10 - s, -8], [14 - s, -3], [14 - s, 2]])); put("#e08a2e", limb(14, -40, 14 + s, -5, 4.5)); put("#e08a2e", curve([[6 + s, 0], [10 + s, -8], [34 + s, -3], [34 + s, 2]]));
+  put(coat, curve([[-92, -92 + r], [-50, -88], [0, -96], [44, -86], [52, -58], [22, -34], [-30, -34], [-66, -54]])); put(coat, limb(38, -70, 50, -146 + r, 19, 11)); put(coat, oval(56, -154 + r, 18, 14)); put("#e08a2e", [[70, -160 + r], [98, -150 + r], [70, -146 + r]]); put("#2b2524", oval(60, -158 + r, 3, 3.4, 0, 10)); put(wing, curve([[-70, -82], [-20, -84], [24, -70], [4, -48], [-36, -48]]));
+}
+function snail(put, c, reach = 0) {
+  const [body, shell] = c, k = reach * 5; put(body, curve([[-78, 0], [-56, -13], [-10, -16], [30, -18], [44, -48], [66, -58], [78, -46], [72, -24], [60, -4], [30, 0]])); put(body, limb(58, -50, 54 + k, -84, 4, 3)); put(body, limb(69, -48, 78 + k, -80, 4, 3)); put("#2b2524", oval(54 + k, -87, 5, 5, 0, 12)); put("#2b2524", oval(79 + k, -83, 5, 5, 0, 12)); put(darker(body, 0.4), curve([[64, -36], [70, -33], [76, -37], [70, -30]]));
+  put(shell, oval(-10, -48, 43, 41, 0, 44)); put(lighter(shell, 0.35), oval(-7, -46, 31, 29, 0, 36)); put(shell, oval(-3, -44, 21, 19, 0, 30)); put(lighter(shell, 0.35), oval(0, -43, 11, 10));
+}
+function pot(put, w, h) { put("#b9623c", [[-w, -h], [w, -h], [w * 0.74, 0], [-w * 0.74, 0]]); put("#cf7a50", box(-w * 1.12, -h * 1.2, w * 2.24, h * 0.32)); }
+function sunflowers(put, sway = 0) {
+  const heads = [[-52, -206, 33], [8, -262, 38], [58, -196, 31]]; for (const [x, y] of heads) put("#4f8b3b", limb(x * 0.25, -56, x + sway * 4, y, 5)); for (const [x, y, a] of [[-34, -112, 0.5], [34, -124, -0.5], [-20, -164, 0.7], [28, -84, -0.3]]) put("#62a246", oval(x, y, 27, 12, a)); pot(put, 46, 58);
+  for (const [x, y, r] of heads) { put("#f3b72c", range(26).map(i => { const a = i / 26 * 2 * Math.PI, q = i % 2 ? r * 0.72 : r * 1.12; return [x + sway * 4 + Math.cos(a) * q, y + Math.sin(a) * q]; })); put("#6b4526", oval(x + sway * 4, y, r * 0.55)); put("#7f5530", oval(x + sway * 4, y, r * 0.32)); }
+}
+function tomatoes(put) { put("#4f8b3b", limb(0, -50, 0, -150, 5)); for (const [x, y, r] of [[-20, -84, 24], [22, -96, 26], [-14, -124, 25], [12, -146, 21]]) put("#5b9a44", oval(x, y, r * 1.1, r)); for (const [x, y] of [[-24, -80], [20, -88], [-8, -112], [28, -110], [8, -140], [-20, -132]]) put("#d8422f", oval(x, y, 9, 8.6, 0, 14)); pot(put, 34, 42); }
+// ---------------------------------------------------------------------------
+// The fair. Four stands in a row; the seed shuffles them and chooses sides, coats and colours
+// ---------------------------------------------------------------------------
+const TENT = "tent", GLASS = "glass", BALE = "bale", POST = "post";
+const memo = new Map(), once = (key, make) => { if (!memo.has(key)) { if (memo.size > 90) memo.clear(); memo.set(key, make()); } return memo.get(key); };
+const planOf = seed => once("plan " + seed, () => {
+  const d = dice(seed + " | fair"), P = { x: {}, side: {} }; d.mix([TENT, GLASS, BALE, POST]).forEach((k, i) => { P.x[k] = Math.round(300 + i * 600 + d.from(-20, 20)); P.side[k] = d.side(); });
+  P.goat = d.one([["#efe6d6", "#b98a5a", "#a08a6c"], ["#c99762", "#f0e2cb", "#8f7a5e"], ["#a9a7a6", "#5d5a5c", "#cbb894"], ["#f4f1ea", "#55504e", "#b09a74"], ["#8a5a3c", "#e6d2b4", "#cbb894"]]); P.cow = d.one([["#f6f1e8", "#3b3738"], ["#f3e3cf", "#a4623a"], ["#efe9e2", "#6d5a50"]]); P.cat = d.one([["#e39a4a", "#c0732c"], ["#8f8f96", "#64646c"], ["#cbb08a", "#94764f"]]); P.hen = d.one([["#b8602f", "#8f4420"], ["#f5efe4", "#d9cdb8"], ["#5a4a48", "#3e3232"]]); P.goose = d.one([["#fbfaf6", "#dfe2e6"], ["#b9b4ad", "#8b857e"]]); P.snail = d.one([["#d9b98c", "#a8623c"], ["#c9bfa0", "#6f7f4a"], ["#dcc3a0", "#7c5a86"]]);
+  P.stripes = d.one([["#d8503f", "#fbf1df"], ["#2f78a8", "#f6f1e3"], ["#e0922f", "#fdf3dc"], ["#7a4f98", "#f5ecdf"], ["#2f8a78", "#f8f2df"]]); P.flags = d.mix(["#e2574a", "#f0b53a", "#3f8fc0", "#5aa05a", "#9a66b4"]); P.wander = d.side(); if (P.x[TENT] < 600) P.wander = 1; if (P.x[TENT] > 1800) P.wander = -1;      // the goat walks towards the middle of the fair
+  P.hills = range(9).map(i => [i * 320 - 80 + d.from(-50, 50), d.from(40, 105), d.from(230, 330)]); P.far = range(13).map(i => [i * 200 + d.from(-70, 70), d.from(18, 36)]); P.clouds = range(5).map(i => [i * 500 + d.from(60, 400), d.from(34, 118), d.from(0.7, 1.25)]); P.sun = d.from(200, 2200); P.balloon = [P.x[POST] + d.from(-120, 120), d.from(96, 130)];
+  P.tufts = range(150).map(() => { const y = 318 + 362 * Math.sqrt(d.next()); return [d.from(0, 2400), y, d.next()]; }).sort((a, b) => a[1] - b[1]); return P;
+});
+// Where the goat stands: on the bale (steps 1, 6 and 7), behind the tent (2 and 3), far away (4), or half behind the greenhouse (5)
+const ON_BALE = "bale", BEHIND_TENT = "tent", FAR_OFF = "far", BEHIND_GLASS = "glass";
+const swing = (t, period) => { const p = (t / period) % 1; return p < 0.5 ? 2 * p : 2 - 2 * p; };      // there and back again
+function goatAt(P, place, t) {
+  if (place === BEHIND_TENT) { const far = 380, p = swing(t, 17), dir = (t / 17) % 1 < 0.5 ? P.wander : -P.wander; return { x: P.x[TENT] + P.wander * p * far, y: 446, flip: dir, gait: t * 7, walks: t > 0 }; }
+  if (place === FAR_OFF) return { x: P.x[POST] + P.side[POST] * (150 + 26 * swing(t, 12)), y: 362, flip: P.side[POST] * ((t / 12) % 1 < 0.5 ? 1 : -1), gait: t * 7, walks: t > 0 };
+  if (place === BEHIND_GLASS) return { x: P.x[GLASS] + P.side[GLASS] * 196, y: 478, flip: P.side[GLASS], gait: 0 };
+  return { x: P.x[BALE], y: 600 - 92, size: sizeAt(600), flip: P.side[BALE], gait: 0 };
+}
+function gooseAt(P, t) {      // the goose walks up and down the whole fair, in front of everything
+  const from = clamp(P.x[TENT] - P.wander * 262, 90, 2310), dir = P.wander, lo = 80, hi = 2320, len = hi - lo; let u = (dir > 0 ? from - lo : hi - from) + t * 58; u %= 2 * len; const back = u > len, s = back ? 2 * len - u : u; return { x: dir > 0 ? lo + s : hi - s, y: 616, flip: back ? -dir : dir, gait: t * 9 };
+}
+function sceneOf(seed, place, t = 0, tent = true) { return once([seed, place, t, tent].join("|"), () => buildScene(planOf(seed), place, t, tent)); }
+function buildScene(P, place, t, withTent) {
+  const list = [], land = (x, y, size = 1, flip = 1) => pen(list, 0, x, y, size, flip), z = land(0, 0), acts = [];
+  // the sky and the land
+  z("#bfe3f2", box(-20, -20, 2440, 330)); z("#d9eef4", box(-20, 190, 2440, 130)); z("#fff0b8", oval(P.sun, 78, 48, 48, 0, 40)); z("#ffe07a", oval(P.sun, 78, 36, 36, 0, 40));
+  for (const [x, y, s] of P.clouds) { const c = land(x + swing(t, 200) * 60, y, s); c("#ffffff", curve([[-62, 14], [-58, -6], [-30, -10], [-14, -30], [16, -28], [30, -10], [58, -6], [62, 14]])); }
+  for (const [x, h, w] of P.hills) z("#a9cfa2", oval(x, 312, w, h, 0, 40)); for (const [x, h, w] of P.hills) z("#8fc083", oval(x + 170, 330, w * 0.8, h * 0.62, 0, 40)); for (const [x, r] of P.far) { z("#6f9a63", oval(x, 296 - r * 0.7, r, r * 0.95)); z("#7aa86c", oval(x + r * 0.8, 299 - r * 0.5, r * 0.7, r * 0.7)); }
+  z("#9ccb78", box(-20, HORIZON, 2440, 420)); z("#a9d583", curve([[-40, 360], [500, 345], [1200, 372], [1900, 348], [2440, 366], [2440, 460], [1300, 440], [600, 470], [-40, 440]])); z("#90c06c", box(-20, 650, 2440, 60));
+  const [bx, by] = P.balloon, b = land(bx + swing(t, 60) * 90, by - swing(t, 22) * 12); b(P.stripes[0], curve([[0, -58], [40, -36], [42, 6], [14, 44], [-14, 44], [-42, 6], [-40, -36]])); b(P.stripes[1], curve([[0, -58], [16, -30], [16, 14], [6, 44], [-6, 44], [-16, 14], [-16, -30]])); b("#8a6440", box(-10, 54, 20, 15)); b("#8a6440", limb(-12, 42, -9, 55, 1)); b("#8a6440", limb(12, 42, 9, 55, 1));
+  for (const [x, y, k] of P.tufts) { const s = sizeAt(y), f = land(x, y, s, k < 0.5 ? -1 : 1), g = k < 0.34 ? "#86b663" : "#8bbb66"; f(g, [[-9, 0], [-12, -20], [-3, -4], [1, -26], [5, -4], [14, -16], [9, 0]]); if (k > 0.8) { f("#fff6e0", oval(1, -28, 6, 6, 0, 8)); f("#f0b53a", oval(1, -28, 2.6, 2.6, 0, 8)); } }
+  // the things, from the back to the front
+  const thing = (who, y, draw, x, size = sizeAt(y), flip = 1) => acts.push([y, () => draw(pen(list, who, x, y, size, flip))]), scenery = (y, draw) => acts.push([y, draw]);
+  const G = goatAt(P, place, t); acts.push([G.size ? 601 : G.y, () => goat(pen(list, GOAT, G.x, G.y, G.size || sizeAt(G.y), G.flip), P.goat, G.walks ? G.gait : 0, Math.sin(t * 2.2) * 0.8)]);
+  const px = P.x[POST], ps = P.side[POST]; thing(COW, 392, p => cow(p, P.cow, Math.sin(t * 1.4)), px - ps * 118, sizeAt(392), -ps);
+  scenery(364, () => {      // strings of flags between poles, far behind the stands
+    const poles = [0, 400, 800, 1200, 1600, 2000, 2400]; for (const x of poles) { const q = land(x, 364); q("#8a6440", box(-3, -124, 6, 124)); q("#d9b98c", oval(0, -127, 6, 6, 0, 14)); }
+    for (let i = 0; i < 6; i++) { const hang = u => [lerp(poles[i], poles[i + 1], u), 246 + 36 * 4 * u * (1 - u)]; for (let k = 0; k < 13; k++) { const [x1, y1] = hang(k / 13), [x2, y2] = hang((k + 1) / 13); z("#8a7a68", limb(x1, y1, x2, y2, 1)); const mx = (x1 + x2) / 2, my = (y1 + y2) / 2; z(P.flags[(k + i) % 5], [[mx - 9, my - 1], [mx + 9, my + 1], [mx + Math.sin(t * 3 + k + i * 2) * 2.5, my + 19]]); } }
+  });
+  const gx = P.x[GLASS], gs = sizeAt(540), house = [[-280, -30], [-280, -210], [-226, -318], [226, -318], [280, -210], [280, -30]];
+  scenery(500, () => { land(gx, 540, gs)("#d5ecf0", house, true); });      // the panes at the back
+  scenery(520, () => { const q = land(gx, 530, gs); q("#9a7148", box(-176, -84, 352, 12)); for (const x of [-166, 0, 154]) q("#7f5b38", box(x, -76, 12, 60)); });
+  const cs = P.side[GLASS]; acts.push([521, () => cat(pen(list, CAT, gx - cs * 72, 530 - 82 * gs, gs * 0.98, cs), P.cat, Math.sin(t * 2))]); acts.push([522, () => tomatoes(pen(list, TOMATOES, gx + cs * 58, 530 - 82 * gs, gs * 0.98))]);
+  scenery(540, () => { const q = land(gx, 540, gs), bar = "#f3f1ea"; q("#c9e9f2", house, true); for (const x of [-280, -140, 0, 140, 280]) q(bar, box(x - 5, -212, 10, 190)); q(bar, box(-286, -216, 572, 11)); q(bar, limb(-280, -210, -226, -318, 5)); q(bar, limb(280, -210, 226, -318, 5)); q(bar, box(-230, -323, 460, 11)); for (const x of [-113, 0, 113]) q(bar, limb(x * 1.24, -210, x, -318, 4)); q("#c27a56", box(-290, -40, 580, 40)); for (let i = 0; i < 9; i++) q("#ad6847", box(-284 + i * 64 + 2, -36, 58, 15)); for (let i = 0; i < 9; i++) q("#b5704e", box(-284 + i * 64 + 2, -17, 58, 14)); });
+  if (withTent) scenery(520, () => {
+    const q = land(P.x[TENT], 520, sizeAt(520)), [a, b2] = P.stripes, n = 9; q("#8a6440", box(-4, -492, 8, 80)); q(P.flags[0], [[4, -490], [62, -474 + Math.sin(t * 4) * 5], [4, -456]]);
+    for (let i = 0; i < n; i++) { const u = i / n, v = (i + 1) / n, X = k => -256 + 512 * k, Y = k => -272 + 544 * k; q(i % 2 ? b2 : a, [[X(u), -236], [X(v) + 0.8, -236], [Y(v) + 0.8, 0], [Y(u), 0]]); } for (let i = 0; i < n; i++) { const u = i / n, v = (i + 1) / n, X = k => -300 + 600 * k; q(i % 2 ? b2 : a, [[0, -430], [X(v) + 0.8, -226], [X(u), -226]]); } q(darker(a, 0.12), box(-300, -230, 600, 10)); for (let i = 0; i < n; i++) { const X = -300 + 600 / n * (i + 0.5); q(i % 2 ? darker(b2, 0.07) : darker(a, 0.12), curve([[X - 33, -222], [X + 33, -222], [X + 26, -198], [X, -190], [X - 26, -198]])); }
+    q(darker(a, 0.28), [[-8, -190], [8, -190], [46, 0], [-46, 0]]); q(a, [[-8, -190], [-2, -190], [-26, 0], [-62, 0]]); q(a, [[8, -190], [2, -190], [26, 0], [62, 0]]);
+  });
+  const hx = P.x[BALE], hs = P.side[BALE]; scenery(600, () => { const q = land(hx, 602, sizeAt(600)), d = dice("straw " + hx); q("#d9ab4e", curve([[-150, -4], [-154, -50], [-148, -104], [0, -108], [148, -104], [154, -50], [150, -4], [0, 0]], 6)); q("#e8c06a", curve([[-146, -86], [-146, -104], [0, -110], [146, -104], [146, -86], [0, -92]])); for (let i = 0; i < 26; i++) { const x = d.from(-136, 130), y = d.from(-80, -12); q(i % 2 ? "#c4953c" : "#ecca7c", limb(x, y, x + d.from(-14, 14), y + d.from(-6, 6), 1.6)); } for (const x of [-72, 72]) q("#a8483a", box(x - 4, -108, 8, 106)); });
+  thing(FLOWERS, 612, p => sunflowers(p, Math.sin(t * 1.6)), hx - hs * 232); thing(HEN, 622, p => hen(p, P.hen, Math.sin(t * 2.6)), hx + hs * 194, sizeAt(622) * 1.06, hs);
+  const W = gooseAt(P, t); acts.push([W.y, () => goose(pen(list, GOOSE, W.x, W.y, sizeAt(W.y), W.flip), P.goose, t > 0 ? W.gait : 0)]);
+  scenery(690, () => { const q = land(px, 700); q("#7f5b38", curve([[-58, 20], [-60, -120], [-54, -172], [-20, -180], [24, -178], [56, -170], [60, -110], [58, 20]], 6)); q("#a87c50", oval(0, -168, 56, 15)); q("#8f6841", oval(0, -168, 34, 8)); q("#6d4c2e", limb(-26, -128, -30, -30, 3)); q("#6d4c2e", limb(18, -118, 22, -50, 3)); q("#90673f", limb(-2, -134, 0, -20, 4)); });
+  acts.push([691, () => snail(pen(list, SNAIL, px + ps * 4, 534, 1.72, ps), P.snail, Math.sin(t * 1.2))]);
+  acts.sort((a, b) => a[0] - b[0]).forEach(a => a[1]());
+  const balls = THINGS.map((q, who) => { if (!q) return null; const l = list.filter(s => s.who === who), x0 = Math.min(...l.map(s => s.x0)), x1 = Math.max(...l.map(s => s.x1)), y0 = Math.min(...l.map(s => s.y0)), y1 = Math.max(...l.map(s => s.y1)); return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, r: Math.max(x1 - x0, y1 - y0) / 2, x0, x1, y0, y1 }; });      // the ball around each thing
+  return { list, balls, P, G };
+}
+// ---------------------------------------------------------------------------
+// The hidden picture: 320 by 180 dots. For each dot: the number of the thing in front, and how many windows are before it
+// ---------------------------------------------------------------------------
+const DOTS_W = 320, DOTS_H = 180, DOTS = DOTS_W * DOTS_H;
+function look(list, frame, extra = 0, wide = DOTS_W, high = DOTS_H) {
+  const who = new Uint8Array(wide * high), panes = new Uint8Array(wide * high), k = wide / frame.w, top = frame.y - frame.w * high / wide / 2, left = frame.x - frame.w / 2, X = new Float64Array(400), Y = new Float64Array(400), at = new Float64Array(400), dir = new Int8Array(400);
+  for (const s of list) {
+    if (s.x1 < left || s.x0 > left + frame.w || s.y1 < top || s.y0 > top + high / k) continue; const n = s.p.length / 2; for (let i = 0; i < n; i++) { X[i] = (s.p[2 * i] - left) * k; Y[i] = (s.p[2 * i + 1] - top) * k; }
+    const y0 = Math.max(0, Math.ceil((s.y0 - top) * k - 0.5)), y1 = Math.min(high - 1, Math.floor((s.y1 - top) * k - 0.5));
+    for (let y = y0; y <= y1; y++) {      // a row of dots: where does the outline cross it?
+      const m = y + 0.5; let c = 0; for (let i = 0, j = n - 1; i < n; j = i++) { const a = Y[j], b = Y[i]; if (a <= m !== b <= m) { let q = X[j] + (m - a) / (b - a) * (X[i] - X[j]), d = b > a ? 1 : -1, e = c++; while (e > 0 && at[e - 1] > q) { at[e] = at[e - 1]; dir[e] = dir[e - 1]; e--; } at[e] = q; dir[e] = d; } }
+      let turns = 0; for (let e = 0; e < c - 1; e++) { turns += dir[e]; if (!turns) continue; const a = Math.max(0, Math.ceil(at[e] - 0.5)), b = Math.min(wide, Math.ceil(at[e + 1] - 0.5)); for (let q = y * wide + a, z = y * wide + b; q < z; q++) { if (s.glass) panes[q]++; else { who[q] = s.who; panes[q] = 0; } } }
+    }
+  }
+  if (extra) for (let i = 0; i < panes.length; i++) panes[i] += extra; return { who, panes, wide, high };
+}
+function tally(dots) {      // counts the dots of each colour, and how many windows are in front of them
+  const all = THINGS.map(() => 0), by = THINGS.map(() => [0, 0, 0, 0, 0, 0, 0]); for (let i = 0; i < dots.who.length; i++) { all[dots.who[i]]++; by[dots.who[i]][dots.panes[i]]++; } return { all, by, share: all.map(n => n / dots.who.length * 100) };
+}
+const colourOf = (who, panes) => (who ? [panes * PER_PANE, THINGS[who].g, THINGS[who].b] : [NO_INTEREST, 0, 0]);
+// ---------------------------------------------------------------------------
+// Drawing: the pretty picture and the hidden one, both from the same shapes
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id), view = $("view"), darkQuery = matchMedia("(prefers-color-scheme: dark)"), calm = matchMedia("(prefers-reduced-motion: reduce)");
+const isDark = () => (state.theme ? state.theme === "dark" : darkQuery.matches);
+const LIGHT = { dark: false, bg: "#fbfaf7", ink: "#1f2328", soft: "#5f6670", card: "#ffffff", line: "#d3d7dd", bar: "#e9ecf0", accent: "#2b6cb0", good: "#2c7a43", bad: "#b3372b", heart: "#d8405a" };
+const DARK = { dark: true, bg: "#15171c", ink: "#e6e8eb", soft: "#a9b0ba", card: "#1d2027", line: "#3b414d", bar: "#2a2f39", accent: "#6fa8f0", good: "#7fcf95", bad: "#f08a7c", heart: "#ff7d92" };
+const palette = () => (isDark() ? DARK : LIGHT), FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+const evening = new Map(), dim = col => { let v = evening.get(col); if (!v) { const c = [1, 3, 5].map(i => parseInt(col.slice(i, i + 2), 16)); v = "rgb(" + Math.round(c[0] * 0.66) + "," + Math.round(c[1] * 0.69) + "," + Math.round(c[2] * 0.8) + ")"; evening.set(col, v); } return v; };      // in dark mode it’s evening at the fair
+function text(x, t, px, py, size, col, how = {}) { x.font = (how.bold ? "600 " : "") + size + "px " + FONT; x.textAlign = how.align || "left"; x.textBaseline = "middle"; if (how.halo) { x.lineJoin = "round"; x.lineWidth = how.wide || 4; x.strokeStyle = how.halo; x.strokeText(t, px, py); } x.fillStyle = col; x.fillText(t, px, py); return x.measureText(t).width; }
+function round(x, a, b, w, h, r) { x.beginPath(); x.roundRect(a, b, w, h, r); }
+function shape(x, pts, col) { x.beginPath(); for (const [a, b] of pts) x.lineTo(a, b); x.fillStyle = col; x.fill(); }
+function paint(x, list, f, px, py, pw, ph) {      // the pretty picture: what the frame f shows, drawn into a rectangle
+  const c = palette(), k = pw / f.w, left = f.x - f.w / 2, top = f.y - ph / k / 2; x.save(); x.beginPath(); x.rect(px, py, pw, ph); x.clip(); x.translate(px, py); x.scale(k, k); x.translate(-left, -top);
+  for (const s of list) { if (s.x1 < left || s.x0 > left + f.w || s.y1 < top || s.y0 > top + ph / k) continue; const p = s.p; x.beginPath(); x.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) x.lineTo(p[i], p[i + 1]); x.closePath(); x.globalAlpha = s.glass ? 0.27 : 1; x.fillStyle = c.dark ? dim(s.col) : s.col; x.fill(); } x.restore();
+}
+const sheet = document.createElement("canvas"); sheet.width = DOTS_W; sheet.height = DOTS_H;
+function putDots(x, dots, px, py, pw, ph) {      // the hidden picture, enlarged without smoothing: one square for every dot
+  const s = sheet.getContext("2d", { willReadFrequently: true }), im = s.createImageData(DOTS_W, DOTS_H); for (let i = 0; i < DOTS; i++) { const [r, g, b] = colourOf(dots.who[i], dots.panes[i]); im.data[4 * i] = r; im.data[4 * i + 1] = g; im.data[4 * i + 2] = b; im.data[4 * i + 3] = 255; } s.putImageData(im, 0, 0);
+  x.imageSmoothingEnabled = false; x.drawImage(sheet, px, py, pw, ph); x.imageSmoothingEnabled = true;
+}
+function paintSoft(x, list, f, px, py, pw, ph, r) {      // the same out of focus: a mean over the dots around each dot, three times over
+  const s = sheet.getContext("2d", { willReadFrequently: true }); s.setTransform(1, 0, 0, 1, 0, 0); paint(s, list, f, 0, 0, DOTS_W, DOTS_H); const im = s.getImageData(0, 0, DOTS_W, DOTS_H), n = 2 * r + 1; let a = new Float32Array(DOTS * 3), b = new Float32Array(DOTS * 3); for (let i = 0; i < DOTS; i++) for (let q = 0; q < 3; q++) a[3 * i + q] = im.data[4 * i + q];
+  const pass = (from, to, len, lines, step, jump) => { for (let l = 0; l < lines; l++) for (let q = 0; q < 3; q++) { const o = l * jump * 3 + q, g = i => from[o + clamp(i, 0, len - 1) * step * 3]; let sum = 0; for (let i = -r; i <= r; i++) sum += g(i); for (let i = 0; i < len; i++) { to[o + i * step * 3] = sum / n; sum += g(i + r + 1) - g(i - r); } } };
+  for (let k = 0; k < 3; k++) { pass(a, b, DOTS_W, DOTS_H, 1, DOTS_W); pass(b, a, DOTS_H, DOTS_W, DOTS_W, 1); } for (let i = 0; i < DOTS; i++) for (let q = 0; q < 3; q++) im.data[4 * i + q] = Math.round(a[3 * i + q]); s.putImageData(im, 0, 0); x.imageSmoothingEnabled = true; x.drawImage(sheet, px, py, pw, ph);
+}
+function icon(x, D, who, cx, cy, size) {      // one thing of the fair, small, taken from the scene itself
+  const b = D.S.balls[who], l = D.S.list.filter(s => s.who === who), k = Math.max(b.x1 - b.x0, b.y1 - b.y0), w = k; paint(x, l, { x: b.x, y: b.y, w }, cx - size / 2, cy - size / 2, size, size);
+}
+function face(x, kind, cx, cy, r) {      // the audiences: mice, a hedgehog and an owl
+  x.save(); x.translate(cx, cy); x.scale(r / 20, r / 20); const e = (a, b, c, d, col) => shape(x, oval(a, b, c, d, 0, 30), col);
+  if (kind === "mouse") { e(-15, -14, 9.5, 9.5, "#8d8b93"); e(15, -14, 9.5, 9.5, "#8d8b93"); e(-15, -14, 6, 6, "#f0b9b4"); e(15, -14, 6, 6, "#f0b9b4"); e(0, 0, 18, 17, "#a5a3ab"); e(0, 8, 10, 7, "#d3d1d6"); e(0, 4.5, 3, 2.3, "#d0686a"); }
+  if (kind === "hedgehog") { shape(x, range(30).map(i => { const a = i / 30 * 2 * Math.PI, q = i % 2 ? 17.5 : 22.5; return [Math.cos(a) * q, Math.sin(a) * q - 1]; }), "#7a5638"); e(0, 3, 14, 13, "#e9cfa8"); e(0, 7.5, 3.2, 2.7, "#3a2a22"); }
+  if (kind === "owl") { shape(x, [[-17, -8], [-15, -23], [-3, -15]], "#8a6238"); shape(x, [[17, -8], [15, -23], [3, -15]], "#8a6238"); e(0, 0, 18, 18, "#9c7146"); e(-7, -2, 8, 8, "#fbf1dc"); e(7, -2, 8, 8, "#fbf1dc"); shape(x, [[-3, 4], [3, 4], [0, 10]], "#e29a34"); }
+  const y = kind === "owl" ? -2 : -2.5; e(-6.5, y, 2.6, 3, "#241f1e"); e(6.5, y, 2.6, 3, "#241f1e"); e(-5.7, y - 1, 0.9, 1, "#ffffff"); e(7.3, y - 1, 0.9, 1, "#ffffff"); x.restore();
+}
+function heart(x, cx, cy, r, col) { x.beginPath(); x.moveTo(cx, cy + r); x.bezierCurveTo(cx - 1.7 * r, cy - 0.1 * r, cx - 0.9 * r, cy - 1.3 * r, cx, cy - 0.4 * r); x.bezierCurveTo(cx + 0.9 * r, cy - 1.3 * r, cx + 1.7 * r, cy - 0.1 * r, cx, cy + r); x.fillStyle = col; x.fill(); }
+function finder(x, a, b, w, h, big) {      // the corners of a view-finder
+  const l = Math.min(big ? 26 : 16, w / 3, h / 3), go = (width, col) => { x.lineWidth = width; x.strokeStyle = col; x.lineCap = "round"; x.lineJoin = "round"; x.beginPath(); for (const [cx, cy, sx, sy] of [[a, b, 1, 1], [a + w, b, -1, 1], [a, b + h, 1, -1], [a + w, b + h, -1, -1]]) { x.moveTo(cx + sx * l, cy); x.lineTo(cx, cy); x.lineTo(cx, cy + sy * l); } x.stroke(); }; go(6, "rgba(20,22,30,.55)"); go(3, "#ffffff");
+}
+// ---------------------------------------------------------------------------
+// The steps: where the goat is, what the frame shows at first, and what is counted
+// ---------------------------------------------------------------------------
+const N_STEPS = 7, [TWO, BALLS, COLOURS, COUNT, WINDOWS, JUDGES, ANSWER] = range(N_STEPS), WIDE = [700, 450], PHONE = [350, 560], PLACE = [ON_BALE, BEHIND_TENT, BEHIND_TENT, FAR_OFF, BEHIND_GLASS, ON_BALE, ON_BALE];
+const TOO_SMALL = 1, CLOSE = 10;      // in dots of 100: less than this doesn’t count, and from here on a goat is large. Both are ours
+const widthAt = z => 1200 * Math.pow(1 / 6, z / 100), zoomFor = w => clamp(Math.round(Math.log(w / 1200) / Math.log(1 / 6) * 100), 0, 100);
+function frameAt(x, y, z) { const w = widthAt(z), h = w * DOTS_H / DOTS_W; return { x: clamp(Math.round(x), Math.ceil(w / 2), Math.floor(WORLD[0] - w / 2)), y: clamp(Math.round(y), Math.ceil(h / 2), Math.floor(WORLD[1] - h / 2)), z, w, h }; }      // the frame never leaves the fair
+const shareOf = (S, f, who) => tally(look(S.list, f)).share[who];
+const photos = seed => once("photos " + seed, () => {      // the two photos of the first step: A neat, with the whole goat in the middle, B from closer by, with half the goat outside
+  const S = sceneOf(seed, ON_BALE), g = S.balls[GOAT], G = S.G, k = G.size; let z = zoomFor(520); while (z > 0 && shareOf(S, frameAt(g.x, g.y + 22, z), GOAT) > 8.4) z--; const A = frameAt(g.x, g.y + 22, z);
+  let B = null; for (z = zoomFor(330); z < 100; z++) { const w = widthAt(z), h = w * DOTS_H / DOTS_W; B = frameAt(G.x + G.flip * (14 * k - w / 2), G.y - 112 * k + 0.2 * h, z); if (shareOf(S, B, GOAT) >= 14) break; } return { A, B };
+});
+const reached = (S, f) => range(8).map(i => i + 1).filter(w => { const b = S.balls[w], dx = Math.max(Math.abs(b.x - f.x) - f.w / 2, 0), dy = Math.max(Math.abs(b.y - f.y) - f.h / 2, 0); return dx * dx + dy * dy < b.r * b.r; });      // whose balls reach into the picture
+function homeOf(seed, step) {      // where the frame stands when a step begins
+  const P = planOf(seed); if (step === BALLS) { const S = sceneOf(seed, BEHIND_TENT), l = [0, 25, -25, 50, -50].map(d => frameAt(P.x[TENT] + d, 398, 48)); return l.find(f => reached(S, f).every(w => w === GOAT || w === GOOSE)) || l[0]; } if (step === COLOURS) return frameAt(P.x[TENT], 420, 14); if (step === COUNT) return frameAt(P.x[POST] + P.side[POST] * 14, 446, 36); if (step === WINDOWS) return frameAt(P.x[GLASS] + P.side[GLASS] * 40, 432, 42); if (step === JUDGES) return frameAt(P.x[BALE] + P.side[BALE] * 16, 408, 64); return photos(seed).B;
+}
+const AUDIENCES = [{ face: "mouse", name: "Goat Friends", wish: "A goat, close up", who: [GOAT], least: CLOSE }, { face: "hedgehog", name: "Plant Friends", wish: "A plant", who: [FLOWERS, TOMATOES], least: TOO_SMALL }, { face: "owl", name: "Bird Friends", wish: "A bird", who: [HEN, GOOSE], least: TOO_SMALL }];
+function measure(P) {
+  const s = P.step, home = homeOf(P.seed, s), frame = P.x === null && P.y === null && P.z === null ? home : frameAt(P.x ?? home.x, P.y ?? home.y, P.z ?? home.z), t = Math.floor(P.t * 5 + 1e-6) / 5, D = { P, s, c: palette(), frame, S: sceneOf(P.seed, PLACE[s], P.t, !P.tent) };
+  D.H = P.t === t ? D.S : sceneOf(P.seed, PLACE[s], t, !P.tent);      // the scene as the hidden picture saw it last, at most a fifth of a second ago
+  const key = [P.seed, s, t, P.tent, frame.x, frame.y, frame.z, P.panes].join("|"); if (measure.key !== key) { measure.key = key; const was = performance.now(); measure.dots = look(D.H.list, frame, s === WINDOWS ? P.panes : 0); measure.count = tally(measure.dots); measure.ms = performance.now() - was; } D.dots = measure.dots; D.n = measure.count; D.lookMs = measure.ms;
+  D.seen = range(8).map(i => i + 1).filter(w => D.n.all[w]).sort((a, b) => D.n.all[b] - D.n.all[a]); D.inBall = reached(D.H, frame); D.wrong = D.inBall.filter(w => !D.n.all[w]);
+  D.judged = AUDIENCES.map(a => { const best = a.who.reduce((m, w) => (D.n.all[w] > D.n.all[m] ? w : m), a.who[0]); return { ...a, best, share: D.n.share[best], happy: D.n.share[best] >= a.least }; });
+  if (s === TWO || s === ANSWER) { const { A } = photos(P.seed); D.A = A; D.dotsA = once("dots A " + P.seed, () => look(sceneOf(P.seed, ON_BALE).list, A)); D.nA = tally(D.dotsA); } return D;
+}
+const show1 = v => (v === 0 ? "0" : v < 0.1 ? "under 0.1" : v.toFixed(1));
+// ---- Where everything lies on the canvas, on a wide page and on a phone ----
+function plan(P) { const n = P.narrow, [W, H] = n ? PHONE : WIDE, pano = { x: 0, y: 0, w: W, h: W * WORLD[1] / WORLD[0] }, one = n ? { x: 15, y: 128, w: 320, h: 180 } : { x: 20, y: 238, w: 320, h: 180 }, two = n ? { x: 15, y: 344, w: 320, h: 180 } : { x: 360, y: 238, w: 320, h: 180 }; return { n, W, H, pano, one, two, foot: n ? 542 : 435 }; }
+function rim(x, c, r, col = c.line, w = 1.5) { x.lineWidth = w; x.strokeStyle = col; x.strokeRect(r.x - w / 2, r.y - w / 2, r.w + w, r.h + w); }
+const onPano = (L, X, Y) => [L.pano.x + X * L.pano.w / WORLD[0], L.pano.y + Y * L.pano.w / WORLD[0]], onPanel = (r, f, X, Y) => [r.x + (X - f.x + f.w / 2) * r.w / f.w, r.y + (Y - f.y + f.h / 2) * r.w / f.w];
+function drawPano(x, D, L) {
+  const { pano } = L, f = D.frame; paint(x, D.S.list, { x: WORLD[0] / 2, y: WORLD[1] / 2, w: WORLD[0] }, pano.x, pano.y, pano.w, pano.h); const [a, b] = onPano(L, f.x - f.w / 2, f.y - f.h / 2), w = f.w * pano.w / WORLD[0], h = w * DOTS_H / DOTS_W;
+  x.save(); x.beginPath(); x.rect(pano.x, pano.y, pano.w, pano.h); x.rect(a, b, w, h); x.clip("evenodd"); x.fillStyle = D.c.dark ? "rgba(8,10,16,.32)" : "rgba(20,26,40,.16)"; x.fillRect(pano.x, pano.y, pano.w, pano.h); x.restore();
+  if (D.s === BALLS) { x.save(); x.beginPath(); x.rect(pano.x, pano.y, pano.w, pano.h); x.clip(); D.S.balls.forEach((q, who) => { if (q) ring(x, ...onPano(L, q.x, q.y), q.r * pano.w / WORLD[0], D.inBall.includes(who), 1.6); }); x.restore(); }
+  if (D.s === WINDOWS && D.P.panes) sheen(x, a, b, w, h, D.P.panes); finder(x, a, b, w, h); hits.push({ id: "finder", kind: "finder", x: a, y: b, w, h });
+}
+function ring(x, cx, cy, r, inside, w) { x.setLineDash([5, 4]); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.lineWidth = w + 2; x.strokeStyle = "rgba(20,22,30,.5)"; x.stroke(); x.lineWidth = w; x.strokeStyle = inside ? "#fff27a" : "#ffffff"; x.stroke(); x.setLineDash([]); }
+function sheen(x, a, b, w, h, n) { x.save(); x.beginPath(); x.rect(a, b, w, h); x.clip(); for (let i = 0; i < n; i++) { x.fillStyle = "rgba(200,232,245,.17)"; x.fillRect(a, b, w, h); x.fillStyle = "rgba(255,255,255,.3)"; const q = a + w * (0.14 + 0.27 * i); shape(x, [[q + h * 0.5, b], [q + h * 0.5 + w * 0.05, b], [q + w * 0.05, b + h], [q, b + h]], "rgba(255,255,255,.3)"); } x.restore(); }
+const head = (x, D, r, t) => text(x, t, r.x, r.y - 14, 14.5, D.c.ink, { bold: 1 });
+function photoPanel(x, D, r, title) { head(x, D, r, title); paint(x, D.S.list, D.frame, r.x, r.y, r.w, r.h); rim(x, D.c, r); hits.push({ kind: "panel", ...r }); }
+function hiddenPanel(x, D, r, title) { head(x, D, r, title); putDots(x, D.dots, r.x, r.y, r.w, r.h); rim(x, D.c, r); hits.push({ kind: "panel", ...r }); }
+function markDot(x, D, r, tag) {      // the dot that the reader has tapped, in either picture
+  if (!D.P.dot) return; const [a, b] = D.P.dot.split(".").map(Number), px = r.x + (a + 0.5) * r.w / DOTS_W, py = r.y + (b + 0.5) * r.h / DOTS_H, i = b * DOTS_W + a, who = D.dots.who[i]; x.beginPath(); x.arc(px, py, 7, 0, 7); x.lineWidth = 5; x.strokeStyle = "rgba(20,22,30,.6)"; x.stroke(); x.lineWidth = 2.5; x.strokeStyle = "#fff"; x.stroke();
+  if (!tag) return; const t = who ? THINGS[who].name + (D.P.inside ? ": red " + colourOf(who, D.dots.panes[i]).join(", green ").replace(/, green (\d+)$/, ", blue $1") : "") : "doesn’t count"; x.font = "600 13px " + FONT; const w = x.measureText(t).width + 14, X = clamp(px - w / 2, r.x + 4, r.x + r.w - w - 4), Y = py < r.y + 40 ? py + 12 : py - 34; round(x, X, Y, w, 22, 6); x.fillStyle = "rgba(20,22,30,.86)"; x.fill(); text(x, t, X + 7, Y + 11.5, 13, "#fff", { bold: 1 });
+}
+function rows(x, D, r, title, list, line, none) { head(x, D, r, title); round(x, r.x, r.y, r.w, r.h, 8); x.fillStyle = D.c.card; x.fill(); x.lineWidth = 1; x.strokeStyle = D.c.line; x.stroke(); const h = Math.min(28, (r.h - 12) / Math.max(1, list.length)); list.forEach((w, i) => line(w, r.y + 6 + h * (i + 0.5), Math.min(24, h - 2))); if (!list.length) text(x, none, r.x + r.w / 2, r.y + r.h / 2, 14, D.c.soft, { align: "center" }); }
+function swatch(x, D, who, panes, cx, cy, s = 15) { const [r, g, b] = colourOf(who, panes); x.fillStyle = "rgb(" + r + "," + g + "," + b + ")"; x.fillRect(cx - s / 2, cy - s / 2, s, s); x.lineWidth = 1; x.strokeStyle = D.c.dark ? "#8b93a1" : "#5b616b"; x.strokeRect(cx - s / 2, cy - s / 2, s, s); }
+function pane(x, D, cx, cy, s = 13) { x.fillStyle = D.c.dark ? "#33566a" : "#cfeaf4"; x.fillRect(cx - s / 2, cy - s / 2, s, s); x.lineWidth = 1.6; x.strokeStyle = D.c.dark ? "#a9cfe0" : "#3f7690"; x.strokeRect(cx - s / 2, cy - s / 2, s, s); x.beginPath(); x.moveTo(cx, cy - s / 2); x.lineTo(cx, cy + s / 2); x.moveTo(cx - s / 2, cy); x.lineTo(cx + s / 2, cy); x.lineWidth = 1; x.stroke(); }
+// ---- The seven pictures ----
+function telly(x, D, r, chosen, n) {      // a screen on two legs
+  if (!n) { x.lineWidth = 7; x.lineCap = "round"; x.strokeStyle = D.c.dark ? "#6b5a48" : "#8a6d50"; x.beginPath(); for (const s of [-1, 1]) { x.moveTo(r.x + r.w / 2 + s * 70, r.y + r.h + 4); x.lineTo(r.x + r.w / 2 + s * 92, r.y + r.h + 40); } x.stroke(); }
+  round(x, r.x - 9, r.y - 9, r.w + 18, r.h + 18, 12); x.fillStyle = D.c.dark ? "#444a56" : "#4b4f59"; x.fill(); if (chosen) { x.lineWidth = 4; x.strokeStyle = D.c.accent; x.stroke(); }
+}
+function tagOn(x, D, r, t, col) { x.font = "600 14px " + FONT; const w = x.measureText(t).width + 16; round(x, r.x + 6, r.y + 6, w, 24, 6); x.fillStyle = col || "rgba(20,22,30,.82)"; x.fill(); text(x, t, r.x + 14, r.y + 18.5, 14, "#fff", { bold: 1 }); }
+function twoScene(x, D, L) {
+  const { c, P } = D, n = L.n, a = n ? { x: 15, y: 46, w: 320, h: 180 } : { x: 25, y: 64, w: 312, h: 175.5 }, b = n ? { x: 15, y: 250, w: 320, h: 180 } : { x: 363, y: 64, w: 312, h: 175.5 }; text(x, n ? "Which photo pleases the mice?" : "Which photo pleases the mice in front of the screens?", L.W / 2, n ? 18 : 29, n ? 18 : 20, c.ink, { bold: 1, align: "center" });
+  telly(x, D, a, P.bet === "a", n); telly(x, D, b, P.bet === "b", n); paint(x, D.S.list, D.A, a.x, a.y, a.w, a.h); paintSoft(x, D.S.list, photos(P.seed).B, b.x, b.y, b.w, b.h, softness(DEFAULTS.blur)); tagOn(x, D, a, P.bet === "a" ? "Photo A: your bet" : "Photo A", P.bet === "a" ? "#2b6cb0" : ""); tagOn(x, D, b, P.bet === "b" ? "Photo B: your bet" : "Photo B", P.bet === "b" ? "#2b6cb0" : "");
+  hits.push({ kind: "bet", bet: "a", ...a }, { kind: "bet", bet: "b", ...b }); const y = n ? 506 : 366, r = n ? 21 : 41, gap = n ? 47 : 104, x0 = n ? 40 : 84; x.fillStyle = c.dark ? "#4a3f36" : "#d8c3a0"; round(x, x0 - gap * 0.6, y + r * 0.66, gap * 3.2, n ? 20 : 36, 10); x.fill(); for (let i = 0; i < 3; i++) face(x, "mouse", x0 + gap * i, y - (i % 2 ? r * 0.12 : 0), r);
+  const t = "A goat, close up, please!", s = n ? 13.5 : 19; x.font = "600 " + s + "px " + FONT; const w = x.measureText(t).width + (n ? 18 : 40), bx = n ? 160 : 400, by = n ? 472 : 322, bh = n ? 36 : 56; x.fillStyle = c.card; x.strokeStyle = c.line; x.lineWidth = 1.5; round(x, bx, by, w, bh, n ? 11 : 16); x.fill(); x.stroke(); x.beginPath(); x.moveTo(bx + 0.8, by + bh * 0.42); x.lineTo(bx - (n ? 14 : 30), by + bh * 0.76); x.lineTo(bx + 0.8, by + bh * 0.76); x.fill(); x.stroke(); x.fillRect(bx, by + bh * 0.42 + 1, 3, bh * 0.34 - 2); text(x, t, bx + w / 2, by + bh / 2 + 1, s, c.ink, { bold: 1, align: "center" });
+}
+function ballScene(x, D, L) {
+  const { c } = D, r = L.one; drawPano(x, D, L); photoPanel(x, D, r, "What you film"); x.save(); x.beginPath(); x.rect(r.x, r.y, r.w, r.h); x.clip(); const k = r.w / D.frame.w; for (const w of D.inBall) { const b = D.S.balls[w], [cx, cy] = onPanel(r, D.frame, b.x, b.y); ring(x, cx, cy, b.r * k, true, 2.4); } for (const w of D.inBall) { const b = D.S.balls[w], [cx, cy] = onPanel(r, D.frame, b.x, b.y); text(x, THINGS[w].name, clamp(cx, r.x + 34, r.x + r.w - 34), clamp(cy, r.y + 14, r.y + r.h - 12), 14, "#fff", { bold: 1, align: "center", halo: "rgba(20,22,30,.85)" }); } x.restore();
+  rows(x, D, L.two, "What the balls report", D.inBall, (w, y, s) => { icon(x, D, w, L.two.x + 20, y, s); text(x, THINGS[w].name, L.two.x + 40, y, 14.5, c.ink, { bold: 1 }); const ok = !D.wrong.includes(w); text(x, ok ? "✓ to be seen" : "✗ not to be seen", L.two.x + L.two.w - 12, y, 14, ok ? c.good : c.bad, { bold: 1, align: "right" }); }, "No ball reaches into this picture");
+  text(x, D.wrong.length ? words(D.wrong.length, true) + " of " + words(D.inBall.length) + (D.wrong.length > 1 ? " reports are wrong" : D.inBall.length > 1 ? " reports is wrong" : " report is wrong") : "Nothing wrong with this picture", L.two.x, L.foot, 14, D.wrong.length ? c.bad : c.good, { bold: 1 });
+}
+function colourScene(x, D, L) { drawPano(x, D, L); photoPanel(x, D, L.one, "What you film"); hiddenPanel(x, D, L.two, "The hidden picture"); markDot(x, D, L.one); markDot(x, D, L.two, true); text(x, "320 by 180 dots, five times a second", L.two.x, L.foot, 13.5, D.c.soft); if (!L.n) text(x, "Tap a spot to compare the two", L.one.x, L.foot, 13.5, D.c.soft); }
+function countScene(x, D, L) {
+  const { c } = D, r = L.two; drawPano(x, D, L); hiddenPanel(x, D, L.one, "The hidden picture"); markDot(x, D, L.one, true); const top = Math.max(1, ...D.seen.map(w => D.n.share[w]));
+  rows(x, D, r, "Dots in 100", D.seen, (w, y, s) => { const v = D.n.share[w], small = v < TOO_SMALL; x.globalAlpha = small ? 0.55 : 1; icon(x, D, w, r.x + 18, y, s); swatch(x, D, w, 0, r.x + 42, y); x.globalAlpha = 1; text(x, THINGS[w].name, r.x + 57, y, 14, small ? c.soft : c.ink, { bold: !small }); if (small) text(x, "too small: " + show1(v), r.x + r.w - 10, y, 13.5, c.soft, { align: "right" }); else { const bw = 104; x.fillStyle = c.bar; x.fillRect(r.x + 148, y - 7, bw, 14); const [a, g, b] = colourOf(w, 0); x.fillStyle = c.accent; x.fillRect(r.x + 148, y - 7, bw * v / top, 14); text(x, show1(v), r.x + r.w - 10, y, 14.5, c.ink, { bold: 1, align: "right" }); } }, "Nothing here counts");
+  text(x, "All " + DOTS.toLocaleString("en-US") + " dots are counted", L.one.x, L.foot, 13.5, c.soft);
+}
+function windowScene(x, D, L) {
+  const { c } = D, r = L.two, most = D.P.panes; drawPano(x, D, L); hiddenPanel(x, D, L.one, "The hidden picture"); markDot(x, D, L.one, true);
+  rows(x, D, r, "What it says about each thing", D.seen, (w, y, s) => { icon(x, D, w, r.x + 18, y, s); text(x, THINGS[w].name, r.x + 36, y, 14, c.ink, { bold: 1 }); const parts = D.n.by[w].map((n, k) => [k, n]).filter(q => q[1] >= 12); let X = r.x + r.w - 8; for (const [k] of [...parts].reverse()) { const wide = k ? k * 17 : 30; X -= wide; if (k) for (let i = 0; i < k; i++) pane(x, D, X + 8 + i * 17, y); else text(x, "none", X, y, 12.5, c.soft); X -= 13; swatch(x, D, w, k, X, y); X -= 16; } }, "Nothing here counts");
+  text(x, "Colour, and windows in front of it", r.x, L.foot, 13.5, c.soft);
+}
+function judgeScene(x, D, L) {
+  const { c } = D, r = L.two; drawPano(x, D, L); photoPanel(x, D, L.one, "What you film"); head(x, D, r, "What the audiences say"); D.judged.forEach((a, i) => { const y = r.y + i * 62, h = 56; round(x, r.x, y, r.w, h, 8); x.fillStyle = c.card; x.fill(); x.lineWidth = a.happy ? 2 : 1; x.strokeStyle = a.happy ? c.good : c.line; x.stroke(); face(x, a.face, r.x + 29, y + 30, 17); text(x, a.wish, r.x + 58, y + 18, 15, c.ink, { bold: 1 }); text(x, "needs " + a.least + (a.least > 1 ? " dots" : " dot") + " in 100, has " + show1(a.share), r.x + 58, y + 39, 13.5, c.soft); if (a.happy) heart(x, r.x + r.w - 26, y + 27, 11, c.heart); else { x.fillStyle = c.line; x.fillRect(r.x + r.w - 34, y + 26, 16, 3); } });
+  for (const a of D.judged) if (a.happy) { let sx = 0, sy = 0, m = 0; for (let i = 0; i < DOTS; i++) if (D.dots.who[i] === a.best) { sx += i % DOTS_W; sy += Math.floor(i / DOTS_W); m++; } const X = clamp(L.one.x + sx / m, L.one.x + 18, L.one.x + L.one.w - 18), Y = clamp(L.one.y + sy / m, L.one.y + 18, L.one.y + L.one.h - 18); x.beginPath(); x.arc(X, Y, 16, 0, 7); x.fillStyle = "rgba(255,255,255,.92)"; x.fill(); x.lineWidth = 2; x.strokeStyle = c.heart; x.stroke(); face(x, a.face, X, Y + 1.5, 10.5); }
+  const k = D.judged.filter(a => a.happy).length; text(x, k === 3 ? "All three are pleased" : words(k, true) + " of three pleased", r.x, L.foot, 14, k === 3 ? c.good : c.soft, { bold: 1 });
+}
+function answerScene(x, D, L) {
+  const { c, P } = D, n = L.n, col = n ? [{ x: 15, y: 26, w: 157, h: 88.3 }, { x: 178, y: 26, w: 157, h: 88.3 }, { x: 15, y: 168, w: 320, h: 180 }, { x: 15, y: 354, w: 320, h: 180 }] : [{ x: 20, y: 24, w: 320, h: 180 }, { x: 20, y: 210, w: 320, h: 180 }, { x: 360, y: 24, w: 320, h: 180 }, { x: 360, y: 210, w: 320, h: 180 }], r = softness(P.blur), your = k => (P.bet === k ? ", your bet" : ""), say = v => (v >= CLOSE ? "the mice cheer" : v > 0 ? "too small for the mice" : "no goat at all");
+  text(x, "Photo A" + your("a"), col[0].x, 12, 14.5, c.ink, { bold: 1 }); paint(x, D.S.list, D.A, col[0].x, col[0].y, col[0].w, col[0].h); rim(x, c, col[0]); putDots(x, D.dotsA, col[1].x, col[1].y, col[1].w, col[1].h); rim(x, c, col[1]);
+  text(x, "Photo B" + your("b") + (n ? ": drag it" : ". Drag it, or blur it"), col[2].x, n ? 155 : 12, 14.5, c.ink, { bold: 1 }); if (r) paintSoft(x, D.S.list, D.frame, col[2].x, col[2].y, col[2].w, col[2].h, r); else paint(x, D.S.list, D.frame, col[2].x, col[2].y, col[2].w, col[2].h); rim(x, c, col[2]); putDots(x, D.dots, col[3].x, col[3].y, col[3].w, col[3].h); rim(x, c, col[3]); hits.push({ kind: "panel", ...col[2] }, { kind: "panel", ...col[3] }, { id: "finder", kind: "finderB", ...col[2] });
+  const line = (v, X, y) => { const w = text(x, "Goat: " + show1(v) + " dots in 100", X + 38, y, 16, c.ink, { bold: 1 }); text(x, say(v), X + 38, y + 20, 14, v >= CLOSE ? c.good : c.bad, { bold: 1 }); face(x, "mouse", X + 16, y + 9, 14); if (v >= CLOSE) heart(x, X + 54 + w, y, 9, c.heart); };
+  if (n) { const u = D.nA.share[GOAT]; text(x, "Goat: " + show1(u) + " in 100, " + say(u), 15, 128, 14, u >= CLOSE ? c.good : c.bad, { bold: 1 }); const v = D.n.share[GOAT]; text(x, "Goat: " + show1(v) + " in 100, " + say(v), 15, 548, 14, v >= CLOSE ? c.good : c.bad, { bold: 1 }); if (v >= CLOSE) heart(x, 324, 547, 7, c.heart); } else { line(D.nA.share[GOAT], 20, 409); line(D.n.share[GOAT], 360, 409); }
+}
+const softness = b => Math.round(b * 0.2);      // the slider goes from 0 to 100; the mean is taken over up to 20 dots to each side
+const SCENES = [twoScene, ballScene, colourScene, countScene, windowScene, judgeScene, answerScene]; let hits = [];
+function draw(cv, P) {
+  const t0 = performance.now(), D = measure(P), L = plan(P); if (cv.width !== L.W * 2 || cv.height !== L.H * 2) { cv.width = L.W * 2; cv.height = L.H * 2; } const x = cv.getContext("2d"); x.setTransform(2, 0, 0, 2, 0, 0); x.fillStyle = D.c.bg; x.fillRect(0, 0, L.W, L.H); hits = []; SCENES[D.s](x, D, L); return { D, L, ms: performance.now() - t0 };
+}
+// ---------------------------------------------------------------------------
+// The state, and how the address keeps it
+// ---------------------------------------------------------------------------
+const HOME = "Clover Fair 7", DEFAULTS = { seed: HOME, bet: "", x: null, y: null, z: null, t: 0, tent: 0, panes: 0, blur: 60, dot: "", inside: false };      // x, y, z: the middle of the frame and how far it’s zoomed in, if the reader has moved it. t: seconds since the fair began to move. tent: 1 when it’s taken away
+const STEP_OWN = ["x", "y", "z", "t", "tent", "panes", "blur", "dot"], NUMBERS = { x: [0, WORLD[0]], y: [0, WORLD[1]], z: [0, 100], t: [0, 3600], tent: [0, 1], panes: [0, 3], blur: [0, 100] };
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: N_STEPS - 1, embed: false, more: false, theme: "", narrow: false };
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1)), num = (k, lo, hi) => { const v = Number(q.get(k)); return q.has(k) && q.get(k) !== "" && Number.isFinite(v) ? clamp(k === "t" ? Math.round(v * 5) / 5 : Math.round(v), lo, hi) : null; };
+  state.embed = q.get("embed") === "1"; state.more = q.get("more") === "1"; state.theme = ["light", "dark"].includes(q.get("theme")) ? q.get("theme") : ""; document.body.classList.toggle("embed", state.embed); state.seed = (q.get("seed") || HOME).slice(0, 40);
+  let lo = 1, hi = N_STEPS; const m = /^(\d+)-(\d+)$/.exec(q.get("steps") || ""); if (m) { lo = clamp(+m[1], 1, N_STEPS); hi = clamp(+m[2], lo, N_STEPS); } state.lo = lo - 1; state.hi = hi - 1; state.step = clamp((num("step", 1, N_STEPS) ?? lo) - 1, state.lo, state.hi);
+  for (const [k, [a, b]] of Object.entries(NUMBERS)) state[k] = num(k, a, b) ?? DEFAULTS[k]; state.bet = ["a", "b"].includes(q.get("bet")) ? q.get("bet") : ""; const d = /^(\d+)\.(\d+)$/.exec(q.get("dot") || ""); state.dot = d && +d[1] < DOTS_W && +d[2] < DOTS_H ? +d[1] + "." + +d[2] : ""; state.inside = q.get("inside") === "1";
+}
+function stateParams(full) {
+  const q = new URLSearchParams(); q.set("seed", state.seed); q.set("step", state.step + 1); if (!full) { if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", state.lo + 1 + "-" + (state.hi + 1)); if (state.embed) q.set("embed", 1); if (state.more) q.set("more", 1); } if (state.theme) q.set("theme", state.theme);
+  if (state.bet) q.set("bet", state.bet); for (const k of STEP_OWN) if (state[k] !== DEFAULTS[k]) q.set(k, k === "t" ? +state.t.toFixed(1) : state[k]); if (state.inside) q.set("inside", 1); return q.toString();
+}
+const reset = keys => { for (const k of keys) state[k] = DEFAULTS[k]; };
+// ---------------------------------------------------------------------------
+// The words. Every number in them is counted, not written by hand
+// ---------------------------------------------------------------------------
+function words(n, capital) { const w = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight"][n] || String(n); return capital ? w[0].toUpperCase() + w.slice(1) : w; }
+const listOf = l => (l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]), theName = w => "the " + THINGS[w].name;
+const STEPS = [      // [name on the button, title, text, caption]
+  ["Two photos", () => "Which of the two photos wins?", D => "Three mice are watching, and they want to see a goat close up. A program decides which photo pleases them. In A the whole goat stands in the middle. B is blurred, and half the goat is outside. " + (D.P.bet ? "Your bet stands. The next steps show how a program can find a goat at all." : "Which one would you bet on? Tap it."), D => (D.P.bet ? "Your bet stands. The answer comes at the end." : "A program decides for the mice. Which one would you bet on? Tap it.")],
+  ["Balls", () => "First try: an invisible ball around everything", D => "The makers began like this: around each thing that counts lies an invisible ball, and a ball in the picture means that the thing is being filmed. " + (D.wrong.includes(GOAT) && !D.P.tent ? "But here you film a tent, and the program reports a goat. The goat stands behind it, and a ball doesn’t know what is in front of it. Take the tent away, or drag the frame and look for more mistakes." : D.wrong.length ? "Here that’s wrong for " + listOf(D.wrong.map(theName)) + ". A ball doesn’t know what is in front of it, and it’s wider than the thing inside." : "Here that’s right. Drag the frame until it’s wrong: a ball doesn’t know what stands in front of it, and it’s wider than the thing inside."), D => (D.wrong.includes(GOAT) && !D.P.tent ? "You film a tent, but a ball behind it reports a goat." : D.wrong.length ? "A ball doesn’t know what is in front of it." : "This time the balls are right. Drag the frame until they’re wrong.")],
+  ["Colours", () => "So the game draws a second picture, in secret", () => "The same view is drawn once more, small, and the player never gets to see it. Each thing has one flat colour of its own, and all that doesn’t count is red. What hides a thing from you hides it here as well. Let the fair run: the hidden picture is drawn anew five times a second, and soon the goat walks out from behind the tent.", D => (D.n.all[GOAT] ? "Each thing has one flat colour, and whatever doesn’t count is red." : "What hides the goat from you hides it here too. Let the fair run!")],
+  ["Dots", () => "Now the program counts dots", D => "It goes through all the dots and counts each colour. That tells it what is in the picture, and how large it is. " + (D.n.all[SNAIL] > D.n.all[COW] && D.n.all[COW] ? "Large means large in the picture: the snail right in front of the camera beats the cow far away. Can you make the cow win? " : D.n.all[COW] > D.n.all[SNAIL] ? "Large means large in the picture, and now the cow is larger than the snail. " : "Large means large in the picture. ") + "A thing below a smallest size doesn’t count. " + (D.n.share[GOAT] > 0 && D.n.share[GOAT] < TOO_SMALL ? "Here we set it at one dot in 100, so the goat is too small." : "Here we set it at one dot in 100."), D => (D.n.all[SNAIL] > D.n.all[COW] && D.n.all[COW] ? "The snail in front beats the cow far away. Drag and zoom until the cow wins." : "Large means large in the picture, not in life.")],
+  ["Windows", () => "A window adds a little red", () => "Half the goat stands behind a greenhouse. You see it through the glass, so it should count. That’s why only green and blue say which thing it is. A window leaves both as they are and adds a little red. So the program still knows the goat, and it knows how many windows are in between. Hold more panes in front of the camera: the goat turns yellowish, and it’s still the goat.", () => "Green and blue say which thing it is, and red how many windows are in front."],
+  ["Audiences", () => "Three audiences, each with one narrow taste", D => "What makes a picture good? The makers didn’t want to decide that. So they invented audiences with narrow tastes, and we made up these three. Each looks for one thing only, and at how many dots it has. " + (D.judged.every(a => a.happy) ? "Now all three are pleased with the same picture, and none of them asks whether it’s a fine one." : "Drag and zoom until all three are pleased with the same picture."), D => (D.judged.every(a => a.happy) ? "All three are pleased, and none asks whether it’s a fine picture." : "Please all three with one picture: zoom out a little.")],
+  ["The answer", D => (D.n.share[GOAT] >= CLOSE ? "The spoiled photo wins, because nobody looked at it" : "Photo B has lost: too little goat"), D => (D.n.share[GOAT] >= CLOSE ? "The program never saw your photo. It drew its own, and counted the goat’s dots. " + (D.P.blur ? "There is no blur in it, and it makes no difference where the goat stands." : "Blur your photo as much as you like: its own stays sharp. And it makes no difference where the goat stands.") + " The makers left out both on purpose. The camera focuses by itself, so nobody should lose for that, and they didn’t find it fun to have to centre things." : "The program never sees your photo. It draws its own and counts the goat’s dots, and now there are too few of them. Drag photo B back to the goat, or zoom in. However blurred it is, enough dots win."), D => (D.n.share[GOAT] >= CLOSE ? "The program drew its own, without any blur, and counted the goat’s dots." : "Too few dots are goat now. Drag photo B back to it, or zoom in.")]
+];
+const titleOf = D => STEPS[D.s][1](D), textOf = D => STEPS[D.s][2](D), captionOf = D => STEPS[D.s][3](D), stop_ = t => (/[?!.]$/.test(t) ? "" : ".");
+const seenNow = D => (D.seen.length ? listOf(D.seen.map(w => THINGS[w].name + " " + show1(D.n.share[w]))) : "nothing that counts");
+const SEEN_AS = [() => "Two photos on two screens: a sharp one of a whole goat on a straw bale, and a blurred one. Three mice sit in front of them and ask for a goat, close up", D => "A farm fair with a frame on it. The balls report: " + (listOf(D.inBall.map(w => THINGS[w].name + (D.wrong.includes(w) ? " (not to be seen)" : ""))) || "nothing"), D => "What the camera shows, and beside it the hidden picture in flat colours. In it, in dots of 100: " + seenNow(D), D => "The hidden picture, and a list of dots in 100: " + seenNow(D), D => "The hidden picture, and a list of what stands behind how many windows: " + seenNow(D), D => "What the camera shows, and three audiences: " + D.judged.map(a => a.wish.toLowerCase() + (a.happy ? ", pleased" : ", not pleased")).join("; "), D => "Photo A and photo B, and under each its hidden picture. Goat, in dots of 100: " + show1(D.nA.share[GOAT]) + " in A, " + show1(D.n.share[GOAT]) + " in B"];
+function el(tag_, text_, cls) { const e = document.createElement(tag_); if (text_ != null) e.textContent = text_; if (cls) e.className = cls; return e; }
+// The legend: a small drawing for every word
+const flat = (r, g, b) => x => { x.fillStyle = "rgb(" + r + "," + g + "," + b + ")"; x.fillRect(5, 5, 42, 42); }, LEGEND = {
+  mice: ["the audience: mice who want a goat", x => face(x, "mouse", 26, 29, 18)], frame: ["the frame: what the camera sees. Drag it", (x, D) => { x.fillStyle = "#7fb0c4"; x.fillRect(2, 2, 48, 48); finder(x, 10, 14, 32, 24); }],
+  ball: ["a ball that reaches into the picture", x => { x.fillStyle = "#7fae66"; x.fillRect(2, 2, 48, 48); ring(x, 26, 26, 17, true, 2.4); }], off: ["a ball outside", x => { x.fillStyle = "#7fae66"; x.fillRect(2, 2, 48, 48); ring(x, 26, 26, 17, false, 2.4); }],
+  red: ["doesn’t count", flat(NO_INTEREST, 0, 0)], pane: ["one window in front", (x, D) => pane(x, D, 26, 26, 30)], hedgehog: ["wants a plant", x => face(x, "hedgehog", 26, 27, 18)], owl: ["wants a bird", x => face(x, "owl", 26, 29, 18)], mouse: ["wants a goat, close up", x => face(x, "mouse", 26, 29, 18)], heart: ["pleased", (x, D) => heart(x, 26, 26, 15, D.c.heart)]
+}, LEGENDS = [["mice"], ["frame", "ball", "off"], ["frame", "red", "things"], ["frame", "red", "things"], ["frame", "red", "pane", "things"], ["frame", "mouse", "hedgehog", "owl", "heart"], ["mice", "red", "things"]];
+const place = f => "middle at " + f.x + ", " + f.y + ", " + Math.round(f.w) + " wide", dotsOf = (D, n, l = D.seen) => l.map(w => THINGS[w].name + ": " + n.all[w].toLocaleString("en-US") + " dots");
+const INSIDE = [
+  D => ["The program gets neither of the two photos. It gets only the scene and where the camera points:", "A: " + place(D.A) + ".", "B: " + place(D.frame) + ".", "The whole fair is 2,400 by 686 units."],
+  D => ["The frame: " + place(D.frame) + ". Each ball is as wide as its thing at the widest:", ...range(8).map(i => { const b = D.H.balls[i + 1]; return THINGS[i + 1].name + ": middle at " + Math.round(b.x) + ", " + Math.round(b.y) + ", radius " + Math.round(b.r) + (D.inBall.includes(i + 1) ? ". Reaches in." : "."); })],
+  D => ["Seconds since the start: " + D.P.t.toFixed(1) + ". The hidden picture is from " + (Math.floor(D.P.t * 5 + 1e-6) / 5).toFixed(1) + ".", ...D.seen.map(w => THINGS[w].name + ": green " + THINGS[w].g + ", blue " + THINGS[w].b + ", so number " + (THINGS[w].g * 256 + THINGS[w].b).toLocaleString("en-US")), "What doesn’t count: red " + NO_INTEREST + ", green 0, blue 0."],
+  D => ["Of " + DOTS.toLocaleString("en-US") + " dots:", ...dotsOf(D, D.n), "Doesn’t count: " + D.n.all[0].toLocaleString("en-US") + " dots", "Our limit is " + (DOTS * TOO_SMALL / 100) + " dots."],
+  D => ["Each window adds " + PER_PANE + " to the red:", ...D.seen.map(w => THINGS[w].name + ": " + D.n.by[w].map((n, k) => [n, k]).filter(q => q[0]).map(([n, k]) => n.toLocaleString("en-US") + " dots with red " + k * PER_PANE).join(", "))],
+  D => D.judged.map(a => a.wish + ": the largest is " + theName(a.best) + " with " + D.n.all[a.best].toLocaleString("en-US") + " dots, and it takes " + (DOTS * a.least / 100).toLocaleString("en-US") + "."),
+  D => ["Goat in A: " + D.nA.all[GOAT].toLocaleString("en-US") + " dots.", "Goat in B: " + D.n.all[GOAT].toLocaleString("en-US") + " dots.", "It takes " + (DOTS * CLOSE / 100).toLocaleString("en-US") + ". The blur slider changes only the photo: " + (softness(D.P.blur) ? "each dot becomes the mean of those up to " + softness(D.P.blur) + " dots away, three times over." : "it’s off now.")]
+];
+function renderSide(D) {
+  const side = $("side"); side.textContent = ""; side.append(el("h3", "What you see")); const list = el("ul", null, "legend"), add = (label, paint_) => { const li = el("li"), cv = el("canvas", null, "sw"); cv.width = cv.height = 78; const x = cv.getContext("2d"); x.scale(1.5, 1.5); paint_(x, D); li.append(cv, el("span", label)); list.append(li); };
+  for (const k of LEGENDS[D.s]) if (k === "things") { const l = D.s === ANSWER ? range(8).map(i => i + 1).filter(w => D.n.all[w] || D.nA.all[w]) : D.seen; for (const w of l) add(THINGS[w].name, flat(0, THINGS[w].g, THINGS[w].b)); } else add(...LEGEND[k]); side.append(list);
+  if (D.P.inside) { side.append(el("h3", "The inside")); for (const t of INSIDE[D.s](D)) side.append(el("p", t)); }
+}
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a caption and the step’s one or two key controls; everything
+// else moves behind “More”. The elements are moved, not copied, so every id and listener stays the same
+// ---------------------------------------------------------------------------
+const KEYS = [["bet", "again"], ["tent", "zoom"], ["run", "zoom"], ["zoom"], ["panes", "zoom"], ["zoom"], ["blur", "zoom"]], group = k => document.querySelector('[data-group="' + k + '"]');
+const SHOWN = { bet: [0], tent: [1], run: [1, 2, 3, 4, 5], zoom: [1, 2, 3, 4, 5, 6], panes: [4], blur: [6], back: [1, 2, 3, 4, 5, 6], again: range(7), name: range(7), inside: range(7) };
+const LAY = { order: [], placed: -1, key: $("keys"), controls: document.querySelector(".controls") };
+function applyLayout() {
+  LAY.order = [...LAY.controls.children]; if (!state.embed) return; $("keys").remove(); const mk = (tag_, cls, text_) => el(tag_, text_ || null, cls), stage = document.querySelector(".stage"), explain = $("explain"), controls = LAY.controls;
+  [...$("steps").children].forEach((b, i) => { b.textContent = ""; b.append(mk("span", "num", String(i + 1)), mk("span", "nm", " " + STEPS[i][0])); b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0]; });
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step"); $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step");
+  const oldNav = $("prev").parentElement, nav = mk("div", "cnav"), keys = mk("div", "ckey"), cap = mk("p", "ccap"), foot = mk("div", "cfoot"), more = mk("div", "cmore"); keys.id = "ckey"; cap.id = "ccap"; more.id = "more"; cap.setAttribute("aria-live", "polite"); cap.setAttribute("aria-atomic", "true"); explain.removeAttribute("aria-live"); nav.append($("steps"), mk("span", "grow"), $("prev"), $("next")); oldNav.remove();
+  const button = mk("button", "morebtn"); button.type = "button"; button.id = "moreBtn"; button.setAttribute("data-more-toggle", ""); button.setAttribute("aria-controls", "more"); const credit = document.querySelector(".credit"), first = credit.querySelector("a:not(#openFull)"), open = $("openFull"); credit.textContent = ""; credit.append(el("span", "After ", "aft"), first, " · ", open); foot.append(button, credit);
+  const left = mk("div"), right = mk("div"); left.append(explain, document.querySelector(".meta"), mk("h4", "", "Settings"), controls); right.append($("side")); more.append(left, right); stage.after(nav, cap, keys, foot, more); LAY.key = keys; LAY.nav = nav; button.addEventListener("click", () => { state.more = !state.more; update(); }); window.addEventListener("resize", fitNav);
+}
+function fitNav() { const nav = LAY.nav, over = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5; nav.classList.remove("tight", "tighter"); if (over()) nav.classList.add("tight"); if (over()) nav.classList.add("tighter"); }      // as many step names as fit on one row
+function syncCaption(D) { if (!state.embed) return; const cap = $("ccap"), t = state.step + 1 + ". " + titleOf(D), now = t + stop_(t) + " " + captionOf(D); if (cap.dataset.now === now) return; cap.dataset.now = now; cap.textContent = ""; cap.append(el("strong", t + stop_(t)), " " + captionOf(D)); }
+function syncLayout() {
+  if (state.embed) { $("more").hidden = !state.more; const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more)); fitNav(); }
+  if (LAY.placed === state.step) return; LAY.placed = state.step; const keys = KEYS[state.step].map(group); for (const node of keys) LAY.key.append(node); for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);      // the controls of this step stand right under the picture
+}
+let written = "";      // the address as this page wrote it last. If it’s another one, a hashchange is on its way and must not be written over
+function writeHash() { const to = "#" + stateParams(false); if (to !== location.hash) history.replaceState(null, "", to); written = location.hash; $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true); }
+function syncFinder(L) {      // the frame once more, as a button that the keyboard can reach
+  const b = $("finder"), h = hits.find(q => q.id === "finder"); b.hidden = !h; if (h) b.style.cssText = "left:" + h.x / L.W * 100 + "%;top:" + h.y / L.H * 100 + "%;width:" + h.w / L.W * 100 + "%;height:" + h.h / L.H * 100 + "%";
+}
+// ---------------------------------------------------------------------------
+// What the reader can do
+// ---------------------------------------------------------------------------
+function goTo(i) { const to = clamp(i, state.lo, state.hi); if (to === state.step) return; halt(); reset(STEP_OWN); state.step = to; update(); }
+function change(what) { Object.assign(state, what); if (!film) update(); else update("run"); }
+function rename(name) { halt(); reset(STEP_OWN); state.bet = ""; state.seed = name.trim().slice(0, 40) || HOME; update(); }
+function nextFair() { const m = /^(.*?)(\d+)$/.exec(state.seed); rename(m ? m[1] + (Number(m[2]) + 1) % 1e6 : state.seed.slice(0, 36) + " 2"); }
+function moveTo(x, y, z) { const f = frameAt(x, y, z), h = homeOf(state.seed, state.step), same = f.x === h.x && f.y === h.y && f.z === h.z; change(same ? { x: null, y: null, z: null, dot: "" } : { x: f.x, y: f.y, z: f.z, dot: "" }); }
+const moveBy = (dx, dy) => { const f = shown.D.frame; moveTo(f.x + dx, f.y + dy, f.z); };
+// ---- The fair moves only after a click. If less motion is wished for, each click brings the next second instead ----
+let film = null;
+function halt() { if (!film) return; cancelAnimationFrame(film.id); film = null; state.t = Math.floor(state.t * 5 + 1e-6) / 5; }
+function run() { if (film) { halt(); update(); return; } if (calm.matches) { change({ t: state.t + 1, dot: "" }); return; } state.dot = ""; const from = state.t, f = film = { id: 0, start: 0 }, tick = now => { if (film !== f) return; f.start ||= now; state.t = (from + (now - f.start) / 1000) % 3600; f.id = requestAnimationFrame(tick); update("run"); }; f.id = requestAnimationFrame(tick); update(); }
+// ---------------------------------------------------------------------------
+// Drawing everything anew
+// ---------------------------------------------------------------------------
+let renderCount = 0, shown = null; const isNarrow = () => view.parentElement.parentElement.clientWidth < 520;      // on a phone the picture is laid out anew instead of being scaled down
+function update(quiet) {
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme; const s = state.step, run_ = quiet === "run", set = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; };
+  if (!run_) { document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto")))); state.narrow = isNarrow(); document.body.classList.toggle("narrow", state.narrow); for (const [k, l] of Object.entries(SHOWN)) group(k).hidden = !l.includes(s); $("inside").checked = state.inside; [...$("steps").children].forEach((b, i) => { b.setAttribute("aria-pressed", String(i === s)); b.hidden = i < state.lo || i > state.hi; }); $("prev").disabled = s <= state.lo; $("next").disabled = s >= state.hi; if (document.activeElement !== $("seed")) $("seed").value = state.seed; syncLayout(); writeHash(); }      // while the fair moves, the address waits
+  const { D, L, ms } = draw(view, state); shown = { D, L }; $("zoom").value = D.frame.z; $("panes").value = state.panes; $("panesOut").textContent = state.panes; $("blur").value = state.blur; $("blurOut").textContent = state.blur; set("run", film ? "Stop" : calm.matches ? "One second later" : state.t ? "Let it run on" : "Let the fair run"); set("tent", state.tent ? "Put the tent back" : "Take the tent away"); document.querySelectorAll("[data-bet]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.bet === state.bet))); $("back").disabled = state.x === null && state.y === null && state.z === null && !state.t;
+  if (!run_ || Math.floor(state.t * 2) !== update.beat) { update.beat = Math.floor(state.t * 2); set("stepTitle", "Step " + (s + 1) + " of " + N_STEPS + ": " + titleOf(D)); set("stepText", textOf(D)); if (!state.embed || state.more) renderSide(D); syncCaption(D); }
+  if (!run_) { set("summary", "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms"); set("budgetLine", s === TWO ? "Tap a photo to bet on it" : s === ANSWER ? "Drag photo B" : "Drag the frame"); view.setAttribute("aria-label", SEEN_AS[s](D) + ". Step " + (s + 1) + ": " + titleOf(D) + stop_(titleOf(D)) + " " + captionOf(D)); }
+  syncFinder(L); renderCount++; window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: renderCount, ms };
+}
+const placeAt = e => { const r = view.getBoundingClientRect(), L = plan(state); return [(e.clientX - r.left) * L.W / r.width, (e.clientY - r.top) * L.H / r.height]; }, inside_ = (h, x, y) => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h, under = (x, y) => hits.find(h => h.kind !== "finderB" && inside_(h, x, y));
+function buildControls() { STEPS.forEach(([short_], i) => { const b = el("button", i + 1 + ". " + short_); b.type = "button"; b.dataset.step = i; b.addEventListener("click", () => goTo(i)); $("steps").appendChild(b); }); }
+function bindPicture() {      // dragging: the frame on the fair goes with the finger, a photo is pulled like a map
+  let drag = null; const onFair = (x, y) => state.step > TWO && state.step < ANSWER && y <= shown.L.pano.h, scale = () => WORLD[0] / shown.L.pano.w;
+  view.addEventListener("pointerdown", e => { if (e.button) return; const [x, y] = placeAt(e), h = under(x, y), f = shown.D.frame; if (h && h.kind === "bet") { drag = { bet: h.bet, x, y }; return; } if (onFair(x, y)) { const at = h && h.kind === "finder" ? f : frameAt(x * scale(), y * scale(), f.z); drag = { x, y, fx: at.x, fy: at.y, k: scale(), moved: false, jump: !(h && h.kind === "finder") }; if (drag.jump) moveTo(at.x, at.y, f.z); } else if (h && h.kind === "panel") drag = { x, y, fx: f.x, fy: f.y, k: -f.w / h.w, moved: false, panel: h }; else return; view.setPointerCapture(e.pointerId); });
+  view.addEventListener("pointermove", e => { const [x, y] = placeAt(e); if (!drag) { if (e.pointerType === "mouse") { const h = under(x, y); view.style.cursor = h ? (h.kind === "bet" ? "pointer" : "grab") : onFair(x, y) ? "crosshair" : ""; } return; } if (drag.bet) return; if (!drag.moved && Math.hypot(x - drag.x, y - drag.y) < 4) return; drag.moved = true; view.style.cursor = "grabbing"; moveTo(drag.fx + (x - drag.x) * drag.k, drag.fy + (y - drag.y) * drag.k, shown.D.frame.z); });
+  const end = e => { const d = drag; drag = null; view.style.cursor = ""; if (!d || e.type === "pointercancel") return; const [x, y] = placeAt(e); if (d.bet) { const h = under(x, y); if (h && h.bet === d.bet) change({ bet: state.bet === d.bet ? "" : d.bet }); return; } if (d.panel && !d.moved && [COLOURS, COUNT, WINDOWS].includes(state.step) && !film) { const r = d.panel, dot = clamp(Math.floor((x - r.x) / r.w * DOTS_W), 0, DOTS_W - 1) + "." + clamp(Math.floor((y - r.y) / r.h * DOTS_H), 0, DOTS_H - 1); change({ dot: state.dot && Math.hypot(...state.dot.split(".").map((v, i) => v - dot.split(".")[i])) < 9 ? "" : dot }); } };
+  view.addEventListener("pointerup", end); view.addEventListener("pointercancel", end);
+  $("finder").addEventListener("keydown", e => { const s = shown.D.frame.w / 12, go = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s] }[e.key], f = shown.D.frame; if (e.altKey || e.ctrlKey || e.metaKey) return; if (go) moveBy(...go); else if (e.key === "+" || e.key === "=") moveTo(f.x, f.y, Math.min(100, f.z + 4)); else if (e.key === "-") moveTo(f.x, f.y, Math.max(0, f.z - 4)); else return; e.preventDefault(); e.stopPropagation(); });
+}
+function bind() {
+  const on = (id, what) => $(id).addEventListener("click", what); on("prev", () => goTo(state.step - 1)); on("next", () => goTo(state.step + 1)); on("run", run); on("tent", () => change({ tent: state.tent ? 0 : 1 })); on("again", nextFair); on("back", () => { halt(); reset(["x", "y", "z", "t", "dot"]); update(); }); document.querySelectorAll("[data-bet]").forEach(b => b.addEventListener("click", () => change({ bet: state.bet === b.dataset.bet ? "" : b.dataset.bet })));
+  $("zoom").addEventListener("input", e => { const f = shown.D.frame; moveTo(f.x, f.y, +e.target.value); }); $("panes").addEventListener("input", e => change({ panes: +e.target.value })); $("blur").addEventListener("input", e => change({ blur: +e.target.value })); $("inside").addEventListener("change", e => change({ inside: e.target.checked }));
+  $("seed").addEventListener("change", e => { rename(e.target.value); e.target.value = state.seed; }); on("reroll", () => { const a = ["Clover", "Barley", "Plum", "Thistle", "Poppy", "Hazel", "Willow", "Turnip"], r = crypto.getRandomValues(new Uint32Array(2)); rename(a[r[0] % a.length] + " Fair " + (1 + r[1] % 999)); });      // a new name. Only this choice doesn’t follow from the seed
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { change({ theme: b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn }); if (film) document.querySelectorAll("[data-theme-btn]").forEach(q => q.setAttribute("aria-pressed", String(q === b))); })); on("copy", async () => { try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; } catch { $("copy").textContent = "Copy the address bar"; } setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500); });
+  document.addEventListener("keydown", e => { if (e.target.closest && e.target.closest("input, textarea, select") || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === "ArrowRight") goTo(state.step + 1); if (e.key === "ArrowLeft") goTo(state.step - 1); });
+  window.addEventListener("hashchange", () => { if (location.hash === written) return; halt(); const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); }); window.addEventListener("resize", () => { if (location.hash === written && isNarrow() !== state.narrow) { halt(); update(); } }); for (const q of [darkQuery, calm]) q.addEventListener("change", () => { halt(); update(); }); document.addEventListener("visibilitychange", () => { if (document.hidden && film) { halt(); update(); } });
+  if (window.parent !== window && "ResizeObserver" in window) { let last = 0; new ResizeObserver(() => { if (!state.embed) return; const height = Math.ceil(document.body.getBoundingClientRect().height); if (height !== last) { last = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); } }).observe(document.body); }
+}
+buildControls();
+readHash();
+bindPicture();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

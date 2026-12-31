@@ -115,7 +115,15 @@ Players choose a landing place from space. If it looks different when they arriv
 | V4 | The same table that colours the ground. It also knows how many trees stand there, so that a forest is green from space and not brown like its soil | The colour agrees. But far away one pixel covers many climates | [Terra Firmer, 2019](https://www.youtube.com/watch?v=IfCc_aDNsAw) |
 | V5 | The rules that place the plants are asked what would grow there | No table painted by hand. In Alpha 5.0 a forest "reads as forest from the air" | [Brave New Worlds, 2024](https://www.youtube.com/watch?v=wYvPpQ25XGc), [Alpha 5.0](https://robertsspaceindustries.com/en/comm-link/Patch-Notes/21486-Star-Citizen-Alpha-50) |
 
-The last fault of V4 has a neat repair. Take a mountain, half snow and half grass. From far away the computer averages the climate and looks up the result. But the middle between snow and grass is a third thing, polar desert. So the whole mountain would get the colour of a land that covers little of it. The team therefore stores beside the climate how much it varies within a pixel. The program then reads a whole region of the table instead of one point, and gets half snow and half grass ([Terra Firmer, 2019](https://www.youtube.com/watch?v=IfCc_aDNsAw); compare [`VEG-22`](../../specific/vegetation/README.md#VEG-22)).
+Alistair Brown calls the last fault of V4 "one slight flaw". Take a range of mountains with shrubs, snow and polar desert. From far away the computer averages the climate and looks up the result. That gives neither a mixture nor all three, but only what lies in the middle: polar desert. The team therefore stores beside the climate how much it varies within a pixel. The program then adds up an area of the table instead of reading one point, so that land that is half snow and half grass looks half and half from space, too ([Terra Firmer, 2019](https://www.youtube.com/watch?v=IfCc_aDNsAw); compare [`VEG-22`](../../specific/vegetation/README.md#VEG-22)).
+
+The demo does this with one mountain of our own, half snow and half meadow. From space it first turns red, the colour of gravel, which covers hardly any of it. With the average alone, 208 of the 716 dots of its planet are more than half wrong. With the stored variation it's 11. The planet, its lands and the counts are ours.
+
+<div class="demo" data-demo="one-mountain-from-far-and-near" data-step="5" data-steps="3-8" markdown>
+
+[Interactive demo: One mountain, seen from far and near, steps 3 to 8](../../demos/one-mountain-from-far-and-near.html#step=5&steps=3-8)
+
+</div>
 
 ## Rules that failed, and came back
 

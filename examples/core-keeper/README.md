@@ -61,6 +61,14 @@ The table describes worlds made since version 1.0, unless a row says otherwise. 
 
 What the sources don't say: which noise the terrain uses, how the shapes of biomes are drawn and mixed, how far from the Core each biome begins, and when a piece of land is made as a player comes near. They don't give a reason why some dungeons and scenes move although the seed is the same. They also don't say whether every graphics card computes exactly the same land. Westin's sentence on noise names no version, so it may describe the generator before 1.0, the one since then, or both.
 
+**A world as a picture.** The demo carries out steps 3 to 5 with a small world of its own. A black picture turns out to hold caves, ponds and ore, because its colours are numbers that a second program reads. The noise, the limits and the meaning of each number are ours.
+
+<div class="demo" data-demo="a-world-painted-as-a-picture" data-step="3" data-steps="1-8" markdown>
+
+[Interactive demo: A world painted as a picture, steps 1 to 8](../../demos/a-world-painted-as-a-picture.html#step=3&steps=1-8)
+
+</div>
+
 **An old garden and a new program.** The demo follows a visitor who has seen half of a walled garden when a new version of its program arrives. It compares cutting, bending, asking and putting things in by themselves, with counts of its own. Nobody has published how often the additions of Core Keeper find a free place, or how much they overwrite.
 
 <div class="demo" data-demo="new-seeds-for-an-old-garden" data-step="7" data-steps="2-10" markdown>

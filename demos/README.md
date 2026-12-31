@@ -6,8 +6,8 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 <!-- overview -->
 
-- **How the game does it** (169 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
-- **How the game does it, in outline** (163 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
+- **How the game does it** (170 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
+- **How the game does it, in outline** (166 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
 - **A known method** (107 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
 - **Our own question** (152 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
 
@@ -84,10 +84,11 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Textures and sprites
 
-20 demos. The guidelines: [Textures and sprites](../specific/textures/README.md).
+21 demos. The guidelines: [Textures and sprites](../specific/textures/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
+| 9 | [One mountain, seen from far and near](one-mountain-from-far-and-near.html) | Why a mountain of snow and meadow can look like gravel from space, and how storing its variation repairs that. | How the game does it, in outline | [Star Citizen](../examples/star-citizen/README.md) |
 | 9 | [Swirls from curl noise on a sphere](curl-noise.html) | How noise makes swirls like a gas giant's: turn its slope arrows sideways and let coloured dots drift. | A known method | [Space Nerds In Space](../examples/space-nerds-in-space/README.md) |
 | 8 | [A crowd from one grey picture](crowd-from-one-picture.html) | How Left 4 Dead 2 gives a horde many looks: one grey picture, colour tables and random stains. | How the game does it | [Left 4 Dead 2](../examples/left-4-dead-2/README.md) |
 | 8 | [Content from a recipe of operators](kkrieger-operators.html) | How .kkrieger fits in 96 KB: it stores the steps that make each texture and model, not results. | How the game does it | [.kkrieger](../examples/kkrieger/README.md) |
@@ -187,7 +188,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Terrain
 
-49 demos. The guidelines: [Terrain](../specific/terrain/README.md).
+50 demos. The guidelines: [Terrain](../specific/terrain/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
@@ -196,6 +197,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 | 9 | [Same seed, another walk](same-seed-another-walk.html) | Why two worlds from one seed can differ: across a border, the thing that is made first wins. | How the game does it |  |
 | 9 | [The same land for every player](same-land-for-all.html) | How to make land alike for every player, and why each later pass can break the match again. | How the game does it | [OpenRA](../examples/openra/README.md) |
 | 9 | [A continent on cracked glass](a-continent-on-cracked-glass.html) | How continents grow piece by piece from rules, which can promise things that noise only gives by luck. | How the game does it, in outline | [Civilization](../examples/civilization/README.md) |
+| 9 | [A world painted as a picture](a-world-painted-as-a-picture.html) | How colours can carry a whole world as numbers, and why nobody may make such a picture prettier. | How the game does it, in outline | [Core Keeper](../examples/core-keeper/README.md) |
 | 9 | [The river leads to the bear](the-river-leads-to-the-bear.html) | If height also means danger, rivers lead beginners straight to the top; a road along the slope helps. | How the game does it, in outline | [Realm of the Mad God](../examples/realm-of-the-mad-god/README.md) |
 | 9 | [When the sea has gone, what is still in the way?](the-last-low-tide.html) | If water shapes a map and then leaves, what replaces it has to be in the ground from the start. | How the game does it, in outline | [Humankind](../examples/humankind/README.md) |
 | 9 | [Why do the mountains wobble?](why-do-the-mountains-wobble.html) | Why ground from a formula wobbles when its points move with the viewer, and how fixed points cure it. | A known method | [Kerbal Space Program](../examples/kerbal-space-program/README.md) |
@@ -563,12 +565,13 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Game rules and whole games
 
-20 demos. The guidelines: [Game rules and whole games](../specific/game-design/README.md).
+21 demos. The guidelines: [Game rules and whole games](../specific/game-design/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
 | 9 | [A deck from a table of facts](a-deck-from-a-table.html) | How a table of facts becomes a card game in which nearly every card can win. | How the game does it | [Data games](../examples/data-games/README.md) |
 | 9 | [One number for each gate](one-number-for-each-gate.html) | A game can draw almost nothing and be hard: fixed settings leave the hand too little time for each tap. | How the game does it | [Flappy Bird](../examples/flappy-bird/README.md) |
+| 9 | [How a game sees what you film](how-a-game-sees-what-you-film.html) | A program knows what you film because it secretly draws the view again in flat colours and counts dots. | How the game does it, in outline | [The Crush House](../examples/the-crush-house/README.md) |
 | 8 | [Games from a concept map](concept-map-games.html) | How a map of nouns and verbs becomes a small arcade game, by hand-written patterns chosen by score. | How the game does it, in outline | [Game-O-Matic](../examples/game-o-matic/README.md) |
 | 8 | [New board games, judged by playing themselves](board-games.html) | How a program invents board games: it breeds rules and lets two artificial players test each game. | How the game does it, in outline | [Yavalath](../examples/yavalath/README.md) |
 | 8 | [A button that changes one number](mechanic-miner.html) | How a program finds new game mechanics: a button changes one variable, and a blocked exit becomes reachable. | A known method | [ANGELINA](../examples/angelina/README.md) |
@@ -622,10 +625,11 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Seeds and randomness
 
-39 demos. The guidelines: [Seeds and randomness](../general/randomness.md).
+40 demos. The guidelines: [Seeds and randomness](../general/randomness.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
+| 10 | [How a game’s title turns into its own sounds](a-title-that-makes-its-own-sounds.html) | A title becomes one number, and that number picks a recipe and fills it in. Neighbouring numbers give near twins. | How the game does it | [crisp-game-lib](../examples/crisp-game-lib/README.md) |
 | 9 | [A fair way to mix up a puzzle](fair-scrambles.html) | Why the cube scrambler draws a random state, not random moves: only then are all states equally likely. | How the game does it | [TNoodle](../examples/tnoodle/README.md) |
 | 9 | [A garden that comes back](a-garden-that-comes-back.html) | Why boards come back when a place is read from the last digits of a simple random number. | How the game does it | [Minesweeper](../examples/minesweeper/README.md) |
 | 9 | [A list used twice](a-list-used-twice.html) | Why a shuffled list is no longer fair after a first use, and how shuffling again mends it. | How the game does it | [A Link to the Past Randomizer](../examples/alttpr/README.md) |

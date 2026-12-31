@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a game’s title turns into its own sounds</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5f6670; --accent: #2b6cb0; --accent-fg: #fff;
+    --card: #ffffff; --border: #d9dce1; --chip: #eef1f5; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #15171c; --fg: #e6e8eb; --muted: #a2a9b3; --accent: #6fa8f0; --accent-fg: #0d1117;
+      --card: #1d2027; --border: #343944; --chip: #262a33; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 64px; }
+  header.top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .stage { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .board { flex: 1 1 520px; max-width: 700px; min-width: 0; }
+  canvas#view { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 6px 2px 0; }
+  .side { flex: 1 1 240px; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; font-size: .88rem; }
+  .side h3 { margin: 10px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .side h3:first-child { margin-top: 0; }
+  .side p { margin: 0 0 4px; overflow-wrap: anywhere; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side li { margin: 1px 0; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 18px; height: 18px; flex: none; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .sw.round { border-radius: 50%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .side code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+  .steps button, .btn {
+    font: inherit; font-size: .88rem; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip); color: var(--fg); cursor: pointer;
+  }
+  .seg { display: inline-flex; }
+  .seg button { font: inherit; font-size: .86rem; padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); background: var(--chip); color: var(--fg); cursor: pointer; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .steps button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .steps button:focus-visible, .btn:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .explain { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .explain h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .explain p { margin: 0; max-width: 78ch; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 18px 0 4px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); }
+  .controls output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls input[type="text"] { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--fg) !important; }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  [data-embed-only] { display: none; }
+  .embed [data-full-only] { display: none !important; }
+  .embed [data-embed-only] { display: block; }
+  .embed main { padding: 8px 8px 10px; }
+  .embed .controls { margin-top: 12px; }
+  .credit { font-size: .8rem; color: var(--muted); margin: 12px 2px 0; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 40px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  footer p { margin: 0 0 8px; }
+  /* ---- Compact embedded layout (embed=1), see demos/README.md: the picture, one row of steps, a caption,
+     the step's key controls, then "More" and the credit. Everything else sits behind "More". ---- */
+  .ls { display: none; }
+  .embed main { padding: 0 0 9px; max-width: none; }
+  .embed .stage { display: block; }
+  .embed .board { max-width: none; border-bottom: 1px solid var(--border); }
+  .embed canvas#view { width: auto; max-width: 100%; max-height: 450px; margin: 0 auto; border: 0; border-radius: 0; }
+  .embed input[type="range"], .embed input[type="checkbox"] { accent-color: var(--accent); }
+  .embed .steps { margin: 0; gap: 4px; flex-wrap: nowrap; }
+  .embed .steps button, .embed .cnav .btn { min-height: 32px; padding: 3px 10px; font-size: .82rem; white-space: nowrap; }
+  .embed .steps button .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .embed .steps button[aria-pressed="true"] { font-weight: 600; }
+  .cnav { display: flex; gap: 4px; align-items: center; padding: 8px 10px 0; }
+  .cnav .grow { flex: 1 1 auto; }
+  .cnav.tight .steps button:not([aria-pressed="true"]) .nm, .cnav.tighter .steps button .nm { display: none; }
+  .cnav.tight .steps button { min-width: 32px; padding: 3px 8px; }
+  .cnav.tighter { flex-wrap: wrap; }
+  .cnav.tighter .steps { flex-wrap: wrap; }
+  .ccap { margin: 8px 12px 0; font-size: .95rem; line-height: 1.45; min-height: 2.9em; }
+  .ckey { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 6px 12px 0; min-height: 40px; }
+  .ckey label { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 210px; max-width: 330px; font-size: .84rem; color: var(--muted); min-width: 0; }
+  .ckey .lx { display: none; }
+  .ckey .ls { display: inline; white-space: nowrap; }
+  .ckey label output { flex: none; display: inline-block; min-width: 2.3em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ckey input[type="range"] { flex: 1 1 auto; min-width: 70px; width: auto; margin: 0; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ckey .row { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .ckey input[type="text"] { font: inherit; font-size: .84rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; width: 100%; flex: 1; }
+  .ckey .btn { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .cfoot { display: flex; gap: 2px 14px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin: 6px 12px 0; font-size: .8rem; color: var(--muted); }
+  .cfoot .credit { margin: 0; }
+  .morebtn { font: inherit; background: none; border: 0; padding: 3px 0; margin: 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 600; min-height: 26px; }
+  .morebtn:hover { text-decoration: underline; }
+  .morebtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cmore { margin: 8px 12px 0; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .cmore > div { min-width: 0; }
+  .cmore .explain, .cmore .side { border: 0; background: none; padding: 0; }
+  .cmore .meta { margin: 10px 0 0; justify-content: flex-start; }
+  .cmore .controls { margin: 6px 0 0; }
+  .cmore h4 { margin: 14px 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  @media (max-width: 600px) { .cmore { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .embed .steps button .nm, .embed .cnav .btn .nm, .embed .credit .nm { display: none; }
+    .embed .steps button, .embed .cnav .btn { min-width: 36px; min-height: 36px; padding: 3px 8px; }
+  }
+  header.top > div:first-child { flex: 1 1 300px; min-width: 0; }
+  header.top .seg { flex: none; }
+  /* ---- This demo: text on the canvas, so the picture is drawn narrower on a phone instead of being scaled down ---- */
+  .embed.narrow canvas#view { max-height: none; }
+  @media (max-width: 560px) {   /* all steps and both arrows on one row */
+    .embed .steps, .embed .cnav { gap: 3px; }
+    .embed .cnav { padding-left: 6px; padding-right: 6px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 27px; padding: 3px 2px; }
+    .embed .cnav .btn { min-width: 30px; padding: 3px 4px; }
+    .embed .ccap { min-height: 4.35em; }   /* room for three lines, so that the controls stay in place */
+  }
+  @media (max-width: 380px) {   /* the same row in the frame of the site on a phone, 343 px wide */
+    .embed .steps, .embed .cnav { gap: 2px; }
+    .embed .cnav { padding-left: 5px; padding-right: 5px; }
+    .embed .steps button, .embed .cnav.tight .steps button { min-width: 25px; padding: 3px 1px; }
+    .embed .cnav .btn { min-width: 28px; padding: 3px 2px; }
+  }
+  /* The theme switch stays at the top right of the full page: a long title wraps beside it, and on
+     a phone the switch sits above the title. */
+  header.top { flex-wrap: nowrap; }
+  header.top > div:first-child { flex: 1 1 auto; min-width: 0; }
+  header.top > .seg { flex: none; }
+  @media (max-width: 560px) {
+    header.top { flex-wrap: wrap; }
+    header.top > .seg { order: -1; margin-left: auto; }
+    header.top > div:first-child { flex-basis: 100%; }
+  }
+  .controls select, .ckey select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+  .ckey select { font-size: .84rem; padding: 3px 8px; flex: 1 1 auto; }
+  .ckey label output { min-width: 2.6em; }
+  .ckey { min-height: 42px; }
+  .ckey label { min-height: 34px; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .side .legend + p { margin-top: 10px; }
+  .side p + h3, .side .legend + h3 { margin-top: 14px; }
+  /* The picture gets its full 700 px before the legend grows, so its text stays at real size. */
+  .board { flex: 1000 1 520px; position: relative; }
+  /* A slider with a Play button, or a row of buttons. */
+  .controls .ctl { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; color: var(--muted); min-width: 0; }
+  .ctl .line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ctl input[type="range"] { flex: 1 1 auto; min-width: 60px; width: auto; margin: 0; }
+  .ctl .btn { padding: 4px 11px; min-width: 5.2em; }
+  .ckey .ctl { display: flex; align-items: center; gap: 8px; flex: 1.4 1 260px; max-width: 390px; font-size: .84rem; color: var(--muted); min-width: 0; min-height: 34px; }
+  .ckey .ctl .line { flex: 1 1 auto; min-width: 0; }
+  .ckey .ctl output { flex: none; min-width: 3.1em; text-align: right; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .controls .ctl output { min-width: 3.1em; }
+  .controls input[type="range"] { width: 100%; margin: 2px 0; }
+  .ckey label.check { flex: 1 1 210px; }
+  .embed .credit { white-space: nowrap; }
+  @media (max-width: 380px) { .embed .credit .aft { display: none; } }
+  .controls label, .controls .ctl { justify-content: flex-start; }
+  .controls .check { align-self: end; min-height: 34px; }
+  .ckey label.check { flex: 0 1 auto; }
+  .ctl.few .btn { min-width: 0; } .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; }
+  .ckey .ctl.few .btn { padding: 3px 10px; } .ckey .line .btn { white-space: nowrap; } .tog .line { gap: 5px; }
+  .tog .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; } .tog .btn:disabled { opacity: 1; }
+  @media (max-width: 380px) { .ckey .ctl.few .btn { padding: 3px 8px; } }
+  /* On a phone every step has the same room: four lines for the caption and two rows for the controls. */
+  .embed.narrow .ccap { min-height: 5.8em; }
+  .embed.narrow .ckey { min-height: 80px; align-content: flex-start; }
+  .side .long { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; } .side .long { margin-bottom: 8px; } .side .long:focus-visible { outline: 3px solid var(--accent); }
+  .note p { margin: 0 0 8px; } .note p:last-child { margin-bottom: 0; }
+  .ckey label:has(select) { flex: 0 1 auto; max-width: 100%; } .ckey select { flex: 0 1 auto; }
+  .ckey label output.word { min-width: 4.4em; } .ckey label output { min-width: 3.4em; }
+  .legend { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } .legend .long-item { grid-column: 1 / -1; }
+  .side .legend + p { margin-top: 8px; }
+  .side pre { margin: 0 0 8px; font: 11px/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: auto; }
+  .btn[hidden] { display: none; }
+  .ckey .ctl:has(select) { flex: 0 1 auto; } .ctl select { min-width: 0; }
+  .ctl.few .btn { min-width: 0; white-space: nowrap; }
+  .controls .ctl.few .line { flex-wrap: wrap; gap: 6px; }
+  .ckey .ctl.few .line { gap: 5px; }
+  .side .long { max-height: 170px; }
+  /* On a wide full page a long legend scrolls beside the picture instead of pushing the steps down. */
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 470px; overflow: auto; } }
+  .side:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  /* ---- This demo ---- */
+  .ctl .btn { min-width: 0; flex: none; white-space: nowrap; touch-action: manipulation; }
+  .ctl .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .btn.go { border-color: var(--accent); font-weight: 600; box-shadow: 0 0 0 1px var(--accent); }
+  .ckey .ctl { flex: 1 1 200px; } .ckey .ctl .btn { min-height: 38px; padding: 3px 13px; font-size: .88rem; } .ckey .ctl.few { flex: 0 1 auto; max-width: 100%; } .ckey .ctl:has(input[type="range"]) { flex: 1 1 250px; max-width: 480px; } .ckey .ctl output, .controls .ctl output { min-width: 3.2em; white-space: nowrap; } .ckey .ctl .ls { display: inline; white-space: nowrap; } .controls .ctl .ls { display: none; }
+  .ckey .ctl .line { flex-wrap: wrap; } .ckey .ctl:has(input[type="range"]) .line { flex-wrap: nowrap; } .ckey input[type="range"] { min-height: 34px; }
+  /* Where the legend has no room beside the picture, the text comes first and the legend after it. */
+  @media (max-width: 859px) { body:not(.embed) main { display: flex; flex-direction: column; } body:not(.embed) .stage { display: contents; } body:not(.embed) .board { flex: none; width: 100%; } body:not(.embed) .side { flex: none; order: 1; margin-top: 16px; } body:not(.embed) .note, body:not(.embed) footer { order: 2; } }
+  .ckey { min-height: 52px; } #keys { padding: 8px 2px 0; min-height: 52px; }
+  @media (min-width: 900px) { body:not(.embed) .side { max-height: 560px; } }
+  .frame { position: relative; width: 100%; } .embed .frame { width: fit-content; max-width: 100%; margin: 0 auto; }
+  canvas#view { -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  /* The same places again as buttons. A tap goes straight to the picture. */
+  #hots { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: 8px; } #hots button { position: absolute; padding: 0; margin: 0; border: 0; background: none; color: transparent; font-size: 1px; overflow: hidden; border-radius: 10px; pointer-events: none; } #hots button:focus-visible { outline: 3px solid #fff; outline-offset: 1px; box-shadow: 0 0 0 6px #8a3a22; }
+  .legend { grid-template-columns: minmax(0, 1fr); } .legend li { line-height: 1.3; margin: 2px 0; } .legend .sw { width: 24px; height: 24px; } .embed .legend { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+  .side pre { white-space: pre; } .side .long { max-height: 220px; }
+  .embed.narrow .ckey { min-height: 90px; } .embed.narrow .ccap { min-height: 5.8em; }
+  /* ---- This demo ---- */
+  .legend { grid-template-columns: minmax(0, 1fr); } .legend .sw { width: 40px; height: 28px; } .side p { max-width: 60ch; }
+  .embed .legend { grid-template-columns: minmax(0, 1fr); }
+  .embed.narrow .ccap { min-height: 4.5em; } .embed.narrow .ckey { min-height: 92px; }
+  .embed.narrow .xt { display: none; }
+  .ckey label:has(#seed) { flex: 1 1 250px; max-width: 360px; } #keys label:has(#seed) .ls { display: inline; }
+  .ckey #letters { min-width: 60px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" data-full-only>
+    <div>
+      <h1>How a game’s title turns into its own sounds</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-btn="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-btn="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <p class="lede" data-full-only>A tiny game asks its program for “a coin”, and gets a sound that nobody has recorded. Where does it come from? Follow it step by step, from the first letter to the last note. You can hear every sound, and see it as well. The steps are those of crisp-game-lib, Kenta Cho’s library for small browser games. <a href="../examples/crisp-game-lib/#how-do-you-make-sounds-from-a-number">Our page on it</a> tells more, and the guideline behind it is <a href="../general/randomness/#SEED-4">SEED-4</a>.</p>
+  <div class="demo-label" data-full-only data-demo-label="game" style="border: 1px solid var(--border); border-left: 4px solid #2f6f3e; background: var(--card); border-radius: 0 8px 8px 0; padding: 8px 14px; margin: 0 0 16px; max-width: 80ch; font-size: .92rem"><strong style="display: inline-block; background: #2f6f3e; color: #fff; border: 1.5px solid #2f6f3e; border-radius: 999px; padding: 1px 10px; margin-right: 8px">How the game does it</strong><b>From the sources:</b> Kenta Cho&#x27;s open code: letters times 31, the sum that turns the wheels, all recipes and their shares, the added number, the older library&#x27;s coin. <b>Our own:</b> the games, their boxes, the strips and wheels as pictures, counting up by one, a simpler synthesiser.</div>
+  <div class="stage">
+    <div class="board">
+      <div class="frame">
+        <canvas id="view" width="700" height="470" role="img" aria-label="Three game boxes on a shelf, and under each a strip of paper with its sound"></canvas>
+        <div id="hots" role="group" aria-label="In the picture"></div>
+      </div>
+      <div class="ckey" id="keys"></div>
+      <div class="meta">
+        <span id="budgetLine"></span>
+        <span id="summary"></span>
+      </div>
+    </div>
+    <div class="side" id="side" role="region" tabindex="0" aria-label="Legend and internal state"></div>
+  </div>
+  <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+  <div class="explain" id="explain" aria-live="polite">
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+  </div>
+  <div class="nav">
+    <button class="btn" id="prev" type="button">← Previous step</button>
+    <button class="btn" id="next" type="button">Next step →</button>
+    <button class="btn" id="copy" type="button" data-full-only>Copy link to this state</button>
+  </div>
+  <div class="controls">
+    <label><span class="lx">Title of the game. Everything follows from it</span><span class="ls">Title</span>
+      <span class="row"><input type="text" id="seed" maxlength="28" spellcheck="false" autocomplete="off" aria-label="Title of the game, which decides every sound"><button class="btn" id="reroll" type="button">Random</button></span>
+    </label>
+    <div class="ctl few tog"><div class="line"><button class="btn" id="snd0" data-snd="0" type="button">Coin</button><button class="btn" data-snd="1" type="button">Jump</button><button class="btn" data-snd="2" type="button">Explosion</button></div></div>
+    <div class="ctl"><span class="lx">How many letters are read</span><span class="ls">Read</span><div class="line"><button class="btn go" id="nextLetter" type="button">Next letter</button><input type="range" id="letters" min="1" max="10" step="1" aria-label="How many letters are read"><output id="lettersOut"></output></div></div>
+    <div class="ctl few"><div class="line"><button class="btn go" id="turn" type="button">Turn again</button></div></div>
+    <div class="ctl few"><div class="line"><button class="btn go" id="hear4" type="button">▶ Hear it</button><button class="btn" id="back4" type="button">Back to the title’s own</button></div></div>
+    <div class="ctl"><span class="lx">Turn the chosen wheel by hand</span><span class="ls" id="handName">Wheel</span><div class="line"><input type="range" id="hand" min="0" max="999" step="1" aria-label="Turn the chosen wheel by hand"></div></div>
+    <div class="ctl few"><div class="line"><button class="btn go" id="hear5" type="button">▶ Hear it</button><button class="btn" id="back5" type="button">Undo</button></div></div>
+    <div class="ctl few tog"><div class="line"><button class="btn" id="guess1" data-guess="1" type="button">None</button><button class="btn" data-guess="2" type="button">About half</button><button class="btn" data-guess="3" type="button">Nearly all</button></div></div>
+    <div class="ctl few tog"><div class="line"><button class="btn" id="lib0" data-lib="0" type="button">Newer library</button><button class="btn" data-lib="1" type="button">Older library</button></div></div>
+    <div class="ctl few"><span class="lx">Add to the number, and listen</span><span class="ls xt">Add and listen</span><div class="line"><button class="btn go" id="add1" data-add="1" type="button">+1</button><button class="btn" data-add="10" type="button">+10</button><button class="btn" data-add="100" type="button">+100</button><button class="btn" data-add="1000" type="button">+1,000</button><button class="btn" id="back7" type="button">Back to 0</button></div></div>
+    <label><span class="lx">Volume</span><span class="ls">Volume</span> <span class="row"><input type="range" id="vol" min="0" max="100" step="5" aria-label="Volume"><output id="volOut"></output></span></label>
+    <label class="check"><input type="checkbox" id="inside"> <span class="lx">Show the inside (every number, as the program has it)</span><span class="ls">Show the inside</span></label>
+  </div>
+  <div class="note" data-full-only>
+    <p><strong>What the sources tell.</strong> The library is open, so steps 2 to 8 carry out its own sums, its recipes for the three sounds and the size of each slice. The number a maker adds is told too: if you don’t like a sound, give the program some whole number, and go on drawing until you like what comes, wrote Kenta Cho in 2021. The library’s instructions advise doing this last, once title and description are fixed.</p>
+    <p><strong>What is ours.</strong> The games, their titles and boxes, the paper strips, and the wheels as a picture for the random numbers. That a maker counts 1, 2, 3 is our guess at the plainest way. The library also adds a number made from the game’s description. Ours have none. The sounds come from a small synthesiser of our own. It’s simpler than the library’s: plain waves, plain noise, very high tones left out, and everything ends after one second.</p>
+    <p><strong>In more detail.</strong> The rows of numbers come from a linear congruential generator: multiply by 1,664,525, add 1,013,904,223, keep 32 bits. Its first result grows in a straight line with the seed, by 0.04% of a turn for each 1. So neighbouring seeds share their recipe, in 99.8% of cases for a coin. The older library uses another generator, xorshift, and throws its first 32 results away. The next seed then has as many hopping tones in 66% of cases. If a program should give neighbours unrelated results, it can mix the seed first, for example with a hash. Neither way is wrong. One is good for finer choices, the other for new ideas.</p>
+    <p><strong>Is a coin really the title’s own?</strong> Not quite. Leaving out loudness, the four recipes allow only 49 different coins, and two titles share one in about 1 of 45 cases. What makes a game’s sound its own is the whole set: coin, jump, explosion and seven more, all from the same number.</p>
+  </div>
+  <p class="credit" data-embed-only>
+    After <a href="https://github.com/abagames/algo-chip/blob/3d5e3de95c1c282f4c18b246f9bc2bdea1eebc85/packages/core/src/se/seGenerator.ts" target="_blank" rel="noopener">Kenta Cho’s sound library</a>
+    <a id="openFull" data-open-full target="_blank" rel="noopener" href="a-title-that-makes-its-own-sounds.html">Open full demo</a>
+  </p>
+  <footer data-full-only>
+    <p>
+      Demo for <em>procedural-generation-guidelines</em>. After the source code of Kenta Cho (ABA Games): crisp-game-lib’s <a href="https://github.com/abagames/crisp-game-lib/blob/4df7621bdacd97e6f66ce481902d2188d02b9930/src/main.ts">main.ts</a> (title to number, the added number) and <a href="https://github.com/abagames/crisp-game-lib/blob/4df7621bdacd97e6f66ce481902d2188d02b9930/README.md">README</a>; algo-chip 1.1.0, the newer sound library: <a href="https://github.com/abagames/algo-chip/blob/3d5e3de95c1c282f4c18b246f9bc2bdea1eebc85/packages/core/src/se/seGenerator.ts">seGenerator.ts</a> and its <a href="https://github.com/abagames/algo-chip/blob/3d5e3de95c1c282f4c18b246f9bc2bdea1eebc85/packages/core/motifs/se-templates.json">templates</a>; sounds-some-sounds 3.1.1, the older one: <a href="https://github.com/abagames/sounds-some-sounds/blob/f89e93c5dd183a76b24c5d25d5eca4b55bfbd434/src/random.ts">random.ts</a> and <a href="https://github.com/abagames/sounds-some-sounds/blob/f89e93c5dd183a76b24c5d25d5eca4b55bfbd434/lib/jsfx/index.js">presets</a>. The advice to go on drawing is from <a href="https://aba.hatenablog.com/entry/2021/04/02/204732">Cho’s post of April 2021</a> (in Japanese). The three libraries are open under the MIT licence. We wrote our own code. Only the numbers in the recipes are the library’s (© 2025 abagames). The demo has no connection with its maker.
+    </p>
+    <p><strong>Checked twice.</strong> We ran the library’s own files beside this page for 40,009 numbers: every value of every sound agrees. Two more programs, written apart in Python and C++, went through all 4,294,967,296 numbers for the shares of the newer library, tried four million for the older one, and got the same results as this page for 250 titles.</p>
+    <p>
+      The title and all choices are in the page’s address, so a copied link brings back the same picture and the same sounds. The first title was chosen because its coin has the recipe with the most to turn, and because its next twelve numbers show the difference between the libraries well. How a sound is built from a wave and a few numbers is shown in <a href="sound-effects.html">Sound from a few numbers</a>, and why neighbouring seeds can matter more elsewhere in <a href="which-harbour-which-parcel.html">Which harbour, which parcel?</a>
+    </p>
+  </footer>
+</main>
+<script>
+"use strict";
+const TAU = 2 * Math.PI, clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v)), range = n => Array.from({ length: n }, (_, i) => i), fmt = n => Math.round(n).toLocaleString("en-US");
+// ---------------------------------------------------------------------------
+// The rules, after the source code of Kenta Cho's libraries: a title becomes a number, the number
+// a row of wheels, and the wheels a sound. The first four functions decide everything else
+// ---------------------------------------------------------------------------
+// MODEL>>>
+const SOUNDS = ["coin", "jump", "explosion"];
+// Each recipe: share: its part of the first wheel. use: which wheels follow, in the order of the library
+const RECIPES = {
+  coin: [
+    { share: 1.5, loud: [102, 124], first: [72, 84], tone: [0.5], hops: [0, 4], beats: [0.04, 0.16] },
+    { share: 1, loud: [98, 120], first: [76, 84], tone: [0.5], hops: [0, 4, 12], beats: [0.04, 0.04, 0.16] },
+    { share: 1, loud: [120, 127], first: [74, 82], tone: [0.25, 0.5], hops: [0, 7, 12], beats: [0.03, 0.05, 0.14] },
+    { share: 0.7, loud: [90, 116], first: [64, 72], tone: [0.25], hops: [0, 3, 7], beats: [0.04, 0.04, 0.1] },
+  ],
+  jump: [
+    { share: 1.5, loud: [96, 122], first: [50, 62], last: [72, 84], tone: [0.25, 0.5], bends: ["even", "late"], long: [0.14, 0.26] },
+    { share: 1, loud: [94, 120], first: [40, 52], last: [64, 76], tone: [0.5], bends: ["even", "late"], long: [0.16, 0.32] },
+    { share: 1, loud: [98, 124], first: [56, 64], last: [84, 96], tone: [0.125, 0.25], bends: ["late"], long: [0.1, 0.18] },
+    { share: 0.7, loud: [82, 108], first: [45, 55], last: [67, 79], bends: ["even", "late"], long: [0.24, 0.38], soft: true },
+    { share: 1, time: [0.15, 0.28], loud: [100, 127], first: [60, 72], toneRange: [0.25, 0.5], stairs: true },
+  ],
+  explosion: [
+    { share: 1, time: [0.8, 1.2], noise: [92, 120], fade: [0.5, 0.8], loud: [78, 104], wait: [0.01, 0.025], first: [36, 43], last: [24, 31], bends: ["even"], soft: true },
+    { share: 1.5, time: [0.4, 0.6], noise: [90, 118], fade: [0.22, 0.4], bright: true },
+    { share: 0.8, time: [0.65, 0.95], noise: [86, 112], fade: [0.42, 0.7], loud: [82, 106], wait: [0.015, 0.035], first: [31, 38], last: [18, 26], bends: ["late"], soft: true },
+    { share: 1, time: [0.18, 0.32], noise: [98, 124], fade: [0.16, 0.28], loud: [86, 108], wait: [0.006, 0.018], first: [34, 43], tone: [0.125], bright: true },
+  ],
+};
+function numberOf(title) { let n = 0; for (let i = 0; i < title.length; i++) n = Math.imul(n, 31) + title.charCodeAt(i) >>> 0; return n; }      // the title as a number of 32 bits
+const turnOn = n => (n * 1664525 + 1013904223) % 4294967296;      // one turn: the next number of 32 bits. The product stays below 2 ** 53, so nothing is rounded
+function wheels(seed, count = 10) { const out = []; let n = seed >>> 0 || 1; for (let i = 0; i < count; i++) { n = turnOn(n); out.push(n / 4294967295); } return out; }      // where each wheel stops, from 0 to 1
+function pickRecipe(list, at) { let rest = at * list.reduce((s, r) => s + r.share, 0); for (let i = 0; i < list.length; i++) { if (rest < list[i].share) return i; rest -= list[i].share; } return list.length - 1; }
+const within = ([lo, hi], at) => lo + at * (hi - lo), whole = ([lo, hi], at) => Math.floor(lo + at * (hi - lo + 1)), oneOf = (list, at) => list[Math.floor(at * list.length)], heard = (range, at, part) => Math.round(Math.min(127, within(range, at) * part));
+function recipeSound(kind, stops) {      // reads the wheels in the library's order
+  const list = RECIPES[kind], recipe = pickRecipe(list, stops[0]), R = list[recipe], S = { kind, recipe }; let i = 1; const next = () => stops[i++], time = next(); if (R.time) S.time = within(R.time, time);
+  if (R.noise) { S.noise = heard(R.noise, next(), 0.85); S.fade = within(R.fade, next()); if (R.bends) next(); }
+  if (R.first) { S.loud = heard(R.loud, next(), R.soft ? 1 : 0.8); if (R.wait) S.wait = within(R.wait, next()); S.first = whole(R.first, next()); if (R.last) S.last = whole(R.last, next()); if (R.toneRange) S.tone = within(R.toneRange, next()); if (R.tone) S.tone = oneOf(R.tone, next()); if (R.bends) S.bend = oneOf(R.bends, next()); if (R.long) S.time = within(R.long, next()); }
+  return S;
+}
+// The older library: 32 empty rounds, then two tones, each from its own seven or five numbers
+function olderWheels(seed, count) { let x = 123456789, y = 362436069, z = 521288629, w = seed >>> 0; const out = [], next = () => { const t = x ^ x << 11; x = y; y = z; z = w; w = (w ^ w >>> 19 ^ t ^ t >>> 8) >>> 0; return w; }; for (let i = 0; i < 32; i++) next(); for (let i = 0; i < count; i++) out.push(next() / 4294967295); return out; }
+function olderCoin(seed) {
+  const at = olderWheels(seed, 14); let i = 0; const tone = () => { const T = { hz: 660 + 880 * at[i++], hold: 0.1 * at[i++], fall: 0.1 + 0.4 * at[i++], punch: 0.3 + 0.3 * at[i++] }; if (at[i++] < 0.5) { T.after = 0.1 + 0.15 * at[i++]; T.times = 1 + (4 + 8 * at[i++]) / 12; } T.long = 0.01 + T.hold + T.fall; T.hops = T.times !== undefined && T.after < T.long; return T; };
+  const tones = [tone(), tone()]; return { kind: "older", tones, recipe: tones.filter(t => t.hops).length };      // a hop that would come after the tone has faded can’t be heard and doesn’t count
+}
+// <<<MODEL
+const TURN = 4294967296, SMALL_STEP = 1664525 / TURN;      // SMALL_STEP: how far the first pointer moves if the number grows by 1, as part of a turn
+const coinOf = n => recipeSound("coin", wheels(n)), recipesOf = n => SOUNDS.map(k => recipeSound(k, wheels(n)).recipe);
+function toNextRecipe(n) { const now = coinOf(n).recipe; let k = 1; while (coinOf(n + k >>> 0).recipe === now) k++; return k; }      // how often one has to add 1 until the coin has another recipe
+
+// ---------------------------------------------------------------------------
+// From the numbers of a sound to its shape: voices made of runs, and each run a list of [time, pitch, loudness].
+// Pitch counts in semitones. The picture and the synthesiser both read these shapes
+// ---------------------------------------------------------------------------
+const LONGEST = 1, TOO_HIGH = 108, pitchOf = hz => 69 + 12 * Math.log2(hz / 440), hzOf = m => 440 * 2 ** ((m - 69) / 12);
+function shapeOf(S) {
+  const V = [], R = S.kind === "older" ? null : RECIPES[S.kind][S.recipe], a = (S.loud || 0) / 127;
+  if (S.kind === "coin") { let t = 0; V.push({ thin: S.tone < 0.375, tone: S.tone, runs: R.hops.map((up, i) => { const run = [[t, S.first + up, a], [t + R.beats[i], S.first + up, a]]; t += R.beats[i]; return run; }) }); }
+  if (S.kind === "older") for (const T of S.tones) {      // each tone rises for a hundredth of a second, holds and falls. If it hops, the pitch is multiplied once
+    const top = 1 / (1 + T.punch), loud = t => (t < 0.01 ? t / 0.01 * top : t < 0.01 + T.hold ? 1 - (t - 0.01) / T.hold * (1 - top) : Math.max(0, 1 - (t - 0.01 - T.hold) / T.fall) * top) * 0.8, part = (from, to, m) => range(13).map(i => { const t = from + (to - from) * i / 12; return [t, m, loud(t)]; }), m = pitchOf(T.hz);
+    V.push({ thin: false, tone: 0.5, runs: T.hops ? [part(0, T.after, m), part(T.after, T.long, pitchOf(T.hz * T.times))] : [part(0, T.long, m)] });
+  }
+  if (S.kind !== "coin" && S.first !== undefined) {
+    const from = S.wait || 0, run = [], f0 = hzOf(S.first), soft = !!R.soft;
+    if (R.stairs) { let p = Math.max(8, Math.round(1789773 / (16 * f0) - 1)), m = S.first; for (let t = 0; t < S.time && m < TOO_HIGH; t += 1 / 60) { run.push([t, m, a], [Math.min(S.time, t + 1 / 60) - 1e-4, m, a]); p -= p >> 2; m = pitchOf(1789773 / (16 * (p + 1))); } }      // like the old console’s chip: sixty times a second the wave gets a quarter shorter
+    else { const f1 = hzOf(S.last === undefined ? S.first : S.last), fades = S.kind === "explosion"; for (const i of range(33)) { const q = i / 32, k = S.bend === "late" ? q ** 3 : q; run.push([from + q * S.time, pitchOf(f0 + (f1 - f0) * k), a * (fades ? 1 - 0.75 * q : 1)]); } }
+    V.push({ thin: S.tone < 0.375, tone: S.tone, soft, runs: [run] });
+  }
+  if (S.noise) V.push({ noise: true, bright: !!R.bright, runs: [[[0, 0, S.noise / 127], [0.7 * S.time, 0, 0]]] });      // the noise fades away within seven tenths of its time
+  return { voices: V, long: Math.max(...V.flatMap(v => v.runs.map(r => r[r.length - 1][0]))) };
+}
+const at_ = (run, t) => { let i = 1; while (i < run.length - 1 && run[i][0] < t) i++; const A = run[i - 1], B = run[i], q = clamp((t - A[0]) / Math.max(1e-6, B[0] - A[0]), 0, 1); return [A[1] + (B[1] - A[1]) * q, A[2] + (B[2] - A[2]) * q]; };
+
+// ---------------------------------------------------------------------------
+// The synthesiser: small and our own. Square waves with rounded corners, a triangle wave and noise
+// ---------------------------------------------------------------------------
+const RATE = 44100, corner = (x, d) => (x < d ? (x /= d, 2 * x - x * x - 1) : x > 1 - d ? (x = (x - 1) / d, x * x + 2 * x + 1) : 0);
+function samplesOf(S) {
+  const A = shapeOf(S), n = Math.ceil(Math.min(LONGEST, A.long + 0.02) * RATE), out = new Float32Array(n); let dust = 2463534242; const grain = () => { dust ^= dust << 13; dust ^= dust >>> 17; dust ^= dust << 5; return (dust >>> 0) / 2147483648 - 1; };
+  for (const v of A.voices) {
+    let ph = 0, kept = 0, slow = 0; const loud = v.noise ? 0.6 : v.soft ? (S.noise ? 0.5 : 0.7) : v.tone === undefined ? 0.5 : 0.42;
+    for (const run of v.runs) {
+      const t0 = run[0][0], t1 = run[run.length - 1][0], a = Math.round(t0 * RATE), b = Math.min(n, Math.round((t1 + 0.012) * RATE));
+      for (let i = a; i < b; i++) {
+        const t = i / RATE, [m, amp] = at_(run, Math.min(t, t1)), edge = Math.min(1, (t - t0) / 0.002, (t1 + 0.012 - t) / 0.012); if (edge <= 0) continue; let x;
+        if (v.noise) { if (i % (v.bright ? 3 : 9) === 0) kept = grain(); slow += (kept - slow) * (v.bright ? 0.5 : 0.22); x = slow; }
+        else { const step = hzOf(m) / RATE; ph = (ph + step) % 1; if (v.soft) x = 4 * Math.abs(ph - 0.5) - 1; else { const d = v.tone; x = (ph < d ? 1 : -1) + corner(ph, step) - corner((ph - d + 1) % 1, step) - (2 * d - 1); } }
+        out[i] += x * amp * edge * loud;
+      }
+    }
+  }
+  let y = 0; for (let i = 0; i < n; i++) { y += (out[i] - y) * 0.55; out[i] = clamp(y, -1, 1) * Math.min(1, (n - i) / (0.05 * RATE)); } return out;
+}
+
+// ---------------------------------------------------------------------------
+// Drawing: colours and small tools
+// ---------------------------------------------------------------------------
+const PALETTES = {
+  light: { bg: "#f7f5ee", paper: "#fffdf6", ink: "#25282e", muted: "#5a5f69", line: "#d0cbbc", faint: "#e9e5d8", accent: "#2b6cb0", shelf: "#cfa873", edge: "#a77f4b", face: "#efeadb", grey: "#d9d5c8", other: "#fbdccf", otherInk: "#a33c22", deep: ["#946600", "#1f7a6e", "#5b4fc0", "#b8452c", "#2c6aa8"], shade: 0 },
+  dark: { bg: "#191b21", paper: "#262a33", ink: "#e9e9ea", muted: "#b0b5bf", line: "#474c59", faint: "#333843", accent: "#7fb2f2", shelf: "#6f5737", edge: "#4d3b24", face: "#30343f", grey: "#444954", other: "#51342d", otherInk: "#f5a78f", deep: ["#f0c256", "#7fcabf", "#b5acee", "#f0a08c", "#93c3ea"], shade: 0.14 },
+}, TINT = ["#f0c256", "#7fcabf", "#b5acee", "#f0a08c", "#93c3ea"], FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', DARK = "#2b2622", PAPER = "#fffdf6";
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)"), calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+const themeName = () => state.theme || (darkQuery.matches ? "dark" : "light"), palette = () => PALETTES[themeName()];
+let shape = null, sharp = 1, hits = [], labels = null, sounding = null;      // shape: the layout in use, hits: what can be tapped, labels: for the check that no two texts overlap, sounding: the strip that is being played
+const setFont = (ctx, size, bold) => { ctx.font = (bold ? "600 " : "") + size + "px " + FONT; };
+const shorten = (ctx, text, max) => { if (ctx.measureText(text).width <= max) return text; let k = text.length; while (k > 1 && ctx.measureText(text.slice(0, k).trimEnd() + "…").width > max) k--; return text.slice(0, k).trimEnd() + "…"; };
+function say(ctx, text, x, y, { size = 14, bold = false, align = "left", color = "", max = 0 } = {}) {      // one line of text, y is its middle
+  setFont(ctx, size, bold); let w = ctx.measureText(text).width; if (max && w > max) { size = Math.max(12, size * max / w); setFont(ctx, size, bold); text = shorten(ctx, text, max); w = ctx.measureText(text).width; }
+  ctx.textAlign = align; ctx.textBaseline = "middle"; ctx.fillStyle = color || palette().ink; ctx.fillText(text, x, y + 0.5); if (labels) labels.push({ s: text, size, x: align === "center" ? x - w / 2 : align === "right" ? x - w : x, y: y - size * 0.6, w, h: size * 1.2 }); return w;
+}
+function box(ctx, x, y, w, h, fill, stroke, width = 1, r = 0) { ctx.beginPath(); if (r) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); } }
+function disc(ctx, x, y, r, fill, stroke, w = 1) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w; ctx.stroke(); } }
+function oval(ctx, x, y, a, b, fill, stroke, w = 1, turn = 0) { ctx.beginPath(); ctx.ellipse(x, y, a, b, turn, 0, TAU); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w; ctx.stroke(); } }
+function trace(ctx, p, shut) { ctx.beginPath(); p.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); if (shut) ctx.closePath(); }
+function poly(ctx, p, fill, stroke, w = 1) { trace(ctx, p, true); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w; ctx.lineJoin = "round"; ctx.stroke(); } }
+function line(ctx, p, c, w = 1) { trace(ctx, p); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineJoin = ctx.lineCap = "round"; ctx.stroke(); ctx.lineCap = "butt"; }
+function arrow(ctx, x0, y0, x1, y1, c, w = 2) { const a = Math.atan2(y1 - y0, x1 - x0), s = 4 + w * 1.6; line(ctx, [[x0, y0], [x1 - Math.cos(a) * s * 0.7, y1 - Math.sin(a) * s * 0.7]], c, w); poly(ctx, [[x1, y1], [x1 - s * Math.cos(a - 0.5), y1 - s * Math.sin(a - 0.5)], [x1 - s * Math.cos(a + 0.5), y1 - s * Math.sin(a + 0.5)]], c); }
+function badge(ctx, i, x, y, r = 11) { disc(ctx, x, y, r, TINT[i], DARK, 1); say(ctx, String(i + 1), x, y, { size: Math.max(12, r * 1.2), bold: true, align: "center", color: DARK }); }
+function playSign(ctx, x, y, r, on) { disc(ctx, x, y, r, palette().accent); const c = themeName() === "dark" ? "#0d1117" : "#fff"; if (on) box(ctx, x - r * 0.36, y - r * 0.36, r * 0.72, r * 0.72, c); else poly(ctx, [[x - r * 0.32, y - r * 0.5], [x + r * 0.55, y], [x - r * 0.32, y + r * 0.5]], c); }
+
+// ---------------------------------------------------------------------------
+// The strip of paper: a sound as a line. Right is later, up is higher, thick is loud
+// ---------------------------------------------------------------------------
+const VIEW = { coin: { lo: 61, hi: 98, time: 0.3 }, jump: { lo: 37, hi: 110, time: 0.4 }, explosion: { lo: 14, hi: 60, time: 1 }, older: { lo: 73, hi: 105, time: 0.62 } };
+function curve(ctx, S, X, Y, thick, color, core) {      // the line itself. A thin tone gets a hollow line
+  const A = shapeOf(S);
+  for (const v of A.voices) {
+    if (v.noise) { const [t0, , a0] = v.runs[0][0], [t1] = v.runs[0][1], x0 = X(t0), x1 = X(Math.min(t1, LONGEST)), mid = Y(null), n = Math.round((x1 - x0) * thick * (v.bright ? 0.5 : 0.3)); ctx.fillStyle = color; for (let i = 0; i < n; i++) { const q = (i + 0.5) / n, t = t0 + (t1 - t0) * q, r1 = lot_("grain", i), r2 = lot_("speck", i), h = a0 * (1 - q) * thick * 6, s = v.bright ? 1.7 : 2.7; ctx.globalAlpha = 0.45 + 0.55 * r2; ctx.fillRect(X(t) + (r2 - 0.5) * 3, mid + (r1 - 0.5) * h - s / 2, s, s); } ctx.globalAlpha = 1; continue; }
+    v.runs.forEach((run, k) => {
+      if (k) { const a = v.runs[k - 1], b = a[a.length - 1]; ctx.setLineDash([1.5, 3]); line(ctx, [[X(b[0]), Y(b[1])], [X(run[0][0]), Y(run[0][1])]], color, 1.2); ctx.setLineDash([]); }
+      const paint = (c, f) => { for (let i = 1; i < run.length; i++) { const p = run[i - 1], q = run[i]; if (p[0] >= LONGEST) break; ctx.beginPath(); ctx.moveTo(X(p[0]), Y(p[1])); ctx.lineTo(X(q[0]), Y(q[1])); ctx.strokeStyle = c; ctx.lineWidth = Math.max(f > 0.9 ? 1 : 0.4, (p[2] + q[2]) / 2 * thick * f); ctx.lineCap = run.length > 2 ? "round" : "butt"; ctx.lineJoin = "round"; ctx.stroke(); } ctx.lineCap = "butt"; };
+      paint(color, 1); if (v.thin && core) paint(core, 0.42);
+    });
+  }
+}
+function strip(ctx, S, x, y, w, h, o = {}) {
+  const p = palette(), V = VIEW[S.kind], bar = o.small ? 0 : 38, on = sounding && sounding.id === o.id, x0 = x + bar + (o.small ? 7 : 6), x1 = x + w - (o.small ? 6 : 10), y0 = y + (o.top || (o.small ? 9 : 14)), y1 = y + h - (o.small ? 8 : 13), fill = o.fill || p.paper;
+  const X = t => x0 + (x1 - x0) * t / V.time, Y = m => (m === null ? y0 + (y1 - y0) * 0.36 : y1 - (y1 - y0) * (m - V.lo) / (V.hi - V.lo)), thick = o.thick || clamp(h * 0.095, 6, 15), color = o.color || p.ink;
+  box(ctx, x, y, w, h, fill, o.stroke || p.line, o.strong ? 2.5 : 1, 7); for (const i of [1, 2, 3]) line(ctx, [[x0, y + h * i / 4], [x1, y + h * i / 4]], o.fill ? "rgba(128,120,110,0.25)" : p.faint, 1);
+  if (o.ghost) { ctx.globalAlpha = 0.5; curve(ctx, o.ghost, X, Y, thick * 0.55, p.muted, null); ctx.globalAlpha = 1; } curve(ctx, S, X, Y, thick, color, fill);
+  if (!o.small) { say(ctx, "high", x + 6, y + 12, { size: 12, color: p.muted }); say(ctx, "low", x + 6, y + h - 12, { size: 12, color: p.muted }); playSign(ctx, x + 19, y + h / 2, Math.min(13, h * 0.15), on); if (o.later !== false && S.kind !== "explosion") say(ctx, "later →", x + w - 8, y + h - 11, { size: 12, color: p.muted, align: "right" }); }
+  if (on) { box(ctx, x, y, w, h, null, p.accent, 2.5, 7); if (sounding.t >= 0) line(ctx, [[Math.min(x1, X(sounding.t)), y + 4], [Math.min(x1, X(sounding.t)), y + h - 4]], p.accent, 2); }
+  if (o.label) hit(o.id, x, y, w, h, o.label, () => hear(o.id, S));
+}
+
+// ---------------------------------------------------------------------------
+// The wheels
+// ---------------------------------------------------------------------------
+const around = (cx, cy, r, at) => [cx + r * Math.sin(at * TAU), cy - r * Math.cos(at * TAU)];
+function wheel(ctx, cx, cy, r, at, o = {}) {      // at: where the pointer stops, from 0 at the top once round to 1
+  const p = palette(), faded = o.off ? 0.45 : 1; ctx.globalAlpha = faded; disc(ctx, cx, cy, r, o.swell ? "#efeadb" : p.face, DARK, r > 70 ? 2 : 1.3);
+  if (o.slices) { const sum = o.slices.reduce((s, q) => s + q.share, 0); let a = 0; o.slices.forEach(q => { const b = a + q.share / sum; if (o.slices.length > 1) { ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, a * TAU - TAU / 4, b * TAU - TAU / 4); ctx.closePath(); } else { ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); } ctx.fillStyle = q.fill; ctx.fill(); ctx.strokeStyle = q.edge || DARK; ctx.lineWidth = r > 70 ? 1.4 : 0.8; ctx.stroke(); a = b; }); }
+  if (o.swell) { const pts = [], n = 60; for (let i = 0; i <= n; i++) pts.push(around(cx, cy, r * (0.35 + 0.65 * i / n), i / n)); for (let i = n; i >= 0; i--) pts.push(around(cx, cy, r * 0.3, i / n)); poly(ctx, pts, o.swell); disc(ctx, cx, cy, r, null, DARK, 1.3); }      // a band that swells: quiet at the start, loud at the end
+  if (o.ticks) for (const i of range(20)) line(ctx, [around(cx, cy, r * 0.86, i / 20), around(cx, cy, r * 0.97, i / 20)], p.muted, 1);
+  const hand = (q, c, w) => { const tip = around(cx, cy, r * 0.88, q); arrow(ctx, cx, cy, tip[0], tip[1], c, w); }; if (o.was !== undefined) { ctx.globalAlpha = 0.45; hand(o.was, p.muted === "#b0b5bf" && !o.slices ? p.ink : DARK, Math.max(1.6, r * 0.024)); } ctx.globalAlpha = faded; hand(at, o.slices || o.swell ? DARK : p.ink, Math.max(2, r * 0.035)); disc(ctx, cx, cy, Math.max(4, r * 0.09), o.slices || o.swell ? DARK : p.ink); ctx.globalAlpha = 1;
+  if (o.ring) disc(ctx, cx, cy, r + 4, null, p.accent, 3);
+}
+const slicesOf = kind => RECIPES[kind].map((R, i) => ({ share: R.share, fill: TINT[i] })), sharesOf = kind => { const l = RECIPES[kind], s = l.reduce((a, r) => a + r.share, 0); return l.map(r => r.share / s); };
+
+// ---------------------------------------------------------------------------
+// The boxes of the games. Their pictures are drawn from the title by a chance of our own
+// ---------------------------------------------------------------------------
+const mix = h => { h ^= h >>> 16; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); return (h ^ h >>> 16) >>> 0; }, lot_ = (name, n) => mix(numberOf(name) + n * 7919 >>> 0) / TURN;
+const SKY = [["#bfe3ee", "#e8f3e6"], ["#ffd9b0", "#ffeed2"], ["#cfd4f2", "#f2e4f1"], ["#bfe5d3", "#f1f5dc"], ["#f6cfd0", "#fdeadd"], ["#3c4a7a", "#7a6fa0"]], LAND = ["#86b56a", "#d9b36a", "#7fae9c", "#c58f6d", "#9bb95f", "#5c7d8e"];
+const HERO = [      // each about 1 high and wide around (0, 0)
+  c => { oval(c, 0.16, -0.08, 0.5, 0.46, "#c98a5a", DARK, 0.06); c.beginPath(); c.arc(0.16, -0.08, 0.26, 0, 4.4); c.strokeStyle = DARK; c.lineWidth = 0.06; c.stroke(); poly(c, [[-0.8, 0.42], [-0.72, -0.12], [-0.46, -0.12], [-0.3, 0.2], [0.75, 0.42]], "#f1d9a6", DARK, 0.06); for (const s of [-0.72, -0.52]) { line(c, [[s, -0.12], [s - 0.04, -0.4]], DARK, 0.05); disc(c, s - 0.04, -0.42, 0.06, DARK); } },      // a snail
+  c => { disc(c, 0, 0, 0.52, "#f7d24a", DARK, 0.06); poly(c, [[-0.5, -0.08], [-0.82, 0.04], [-0.48, 0.16]], "#ef8a34", DARK, 0.05); disc(c, -0.22, -0.16, 0.07, DARK); oval(c, 0.2, 0.08, 0.24, 0.16, "#e9b92e", DARK, 0.05, -0.5); for (const s of [-0.12, 0.14]) line(c, [[s, 0.5], [s, 0.72]], "#ef8a34", 0.07); },      // a chick
+  c => { box(c, -0.24, -0.1, 0.48, 0.62, "#f6ecd6", DARK, 0.06, 0.16); c.beginPath(); c.ellipse(0, -0.06, 0.66, 0.54, 0, Math.PI, 0); c.closePath(); c.fillStyle = "#d4553c"; c.fill(); c.strokeStyle = DARK; c.lineWidth = 0.06; c.stroke(); for (const [x, y] of [[-0.32, -0.24], [0.06, -0.42], [0.36, -0.2]]) disc(c, x, y, 0.09, PAPER); for (const s of [-0.1, 0.1]) disc(c, s, 0.14, 0.05, DARK); },      // a mushroom
+  c => { oval(c, 0, 0.05, 0.62, 0.48, "#d9503f", DARK, 0.06); line(c, [[0.05, -0.42], [0.12, 0.52]], DARK, 0.05); disc(c, -0.6, 0.05, 0.24, DARK); disc(c, -0.68, 0, 0.06, PAPER); for (const [x, y] of [[-0.2, -0.12], [0.34, -0.1], [-0.12, 0.26], [0.38, 0.22]]) disc(c, x, y, 0.08, DARK); for (const s of [-0.3, 0, 0.3]) line(c, [[s, 0.5], [s - 0.06, 0.66]], DARK, 0.06); },      // a ladybird
+  c => { c.beginPath(); c.arc(0.56, 0.02, 0.26, -1.4, 1.5); c.strokeStyle = DARK; c.lineWidth = 0.17; c.stroke(); c.strokeStyle = "#5b8fb8"; c.lineWidth = 0.07; c.stroke(); poly(c, [[-0.44, 0.1], [-0.88, -0.22], [-0.8, -0.32], [-0.36, -0.14]], "#5b8fb8", DARK, 0.06); oval(c, 0, 0.08, 0.54, 0.44, "#6fa3cc", DARK, 0.06); oval(c, 0, -0.34, 0.32, 0.09, "#5b8fb8", DARK, 0.05); disc(c, 0, -0.47, 0.08, "#f0c256", DARK, 0.05); for (const s of [-0.16, 0.14]) disc(c, s, 0.04, 0.05, DARK); },      // a teapot
+];
+function titleLines(ctx, title, max, size) { setFont(ctx, size, true); if (ctx.measureText(title).width <= max || !title.includes(" ")) return [title]; const words = title.split(" "); let best = [title], wide = 1e9; for (let i = 1; i < words.length; i++) { const two = [words.slice(0, i).join(" "), words.slice(i).join(" ")], w = Math.max(...two.map(t => ctx.measureText(t).width)); if (w < wide) { wide = w; best = two; } } return best; }
+function cover(ctx, title, art, x, y, w, h, snd, mark = -1) {      // art: the text that decides the picture. snd: which of the three sounds the picture stresses. mark: a letter that was changed
+  const n = i => lot_(art, i), k = Math.floor(n(85) * SKY.length), hero = Math.floor(n(84) * HERO.length), land = LAND[Math.floor(n(3) * LAND.length)], u = Math.min(w, h * 1.25), size = clamp(w * 0.092, 13, 17), lines = titleLines(ctx, title, w - 14, size), top = lines.length * (size + 3) + 9, g = y + h * 0.8, dim = i => { ctx.globalAlpha = i === snd ? 1 : 0.35; };
+  ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, 6); ctx.clip(); box(ctx, x, y, w, h, SKY[k][0]); box(ctx, x, y + h * 0.55, w, h * 0.45, SKY[k][1]); disc(ctx, x + w * (0.14 + 0.12 * n(4)), y + top + (h - top) * 0.2, u * 0.05, k === 5 ? "#fdf3c4" : "#fff3b0");
+  const form = Math.floor(n(5) * 3); if (form === 0) { oval(ctx, x + w * 0.22, g + h * 0.16, w * 0.42, h * 0.24, land); oval(ctx, x + w * 0.85, g + h * 0.18, w * 0.4, h * 0.3, land); } else if (form === 1) for (const i of range(4)) { const s = Math.round(n(20 + i) * 3) * h * 0.035; box(ctx, x + w * i / 4, g - s, w / 4 + 1, h, land); line(ctx, [[x + w * i / 4, g - s], [x + w * (i + 1) / 4, g - s]], "rgba(43,38,34,0.35)", 2); } else { trace(ctx, [...range(25).map(i => [x + w * i / 24, g + Math.sin(i / 24 * TAU * 2 + n(6) * 6) * h * 0.025]), [x + w, y + h], [x, y + h]], true); ctx.fillStyle = land; ctx.fill(); } box(ctx, x, g + h * 0.1, w, h, land);
+  const hx = x + w * 0.4, hy = y + top + (h - top) * 0.42, s = u * 0.17; dim(1); ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(x + w * 0.12, g - h * 0.02); ctx.quadraticCurveTo(x + w * 0.2, hy + s * 0.2, hx - s * 1.1, hy + s * 0.35); ctx.strokeStyle = DARK; ctx.lineWidth = snd === 1 ? 2.4 : 1.6; ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1; ctx.save(); ctx.translate(hx, hy); ctx.scale(s, s); ctx.lineJoin = "round"; HERO[hero](ctx); ctx.restore();
+  dim(0); const cx = x + w * 0.66, cy = y + top + (h - top) * 0.24, cr = u * (snd === 0 ? 0.075 : 0.06); oval(ctx, cx, cy, cr * 0.8, cr, "#f6cf4e", DARK, 1.4); line(ctx, [[cx, cy - cr * 0.45], [cx, cy + cr * 0.45]], "#a9811c", 2); if (snd === 0) for (const a of [-0.9, -0.2, 0.5]) line(ctx, [[cx + Math.cos(a) * cr * 1.4, cy + Math.sin(a) * cr * 1.4], [cx + Math.cos(a) * cr * 1.9, cy + Math.sin(a) * cr * 1.9]], DARK, 1.6);
+  dim(2); const bx = x + w * 0.84, by = g - h * 0.08, br = u * (snd === 2 ? 0.115 : 0.08); poly(ctx, range(18).map(i => around(bx, by, br * (i % 2 ? 0.6 : 1), i / 18)), "#f08a4b", DARK, 1.3); poly(ctx, range(14).map(i => around(bx, by, br * (i % 2 ? 0.3 : 0.55), i / 14)), "#ffe07a"); ctx.globalAlpha = 1;
+  if (palette().shade) box(ctx, x, y, w, h, "rgba(12,14,22," + palette().shade + ")"); box(ctx, x, y, w, top, PAPER); line(ctx, [[x, y + top], [x + w, y + top]], DARK, 1.2); let seen = 0;
+  lines.forEach((t0, i) => { let t = t0; const ty = y + 5 + (size + 3) * (i + 0.5); setFont(ctx, size, true); const full = ctx.measureText(t).width, fit = Math.min(1, (w - 12) / full), sz = Math.max(12, size * fit); setFont(ctx, sz, true); t = shorten(ctx, t, w - 10); say(ctx, t, x + w / 2, ty, { size: sz, bold: true, align: "center", color: DARK, max: w - 10 }); const j = mark - seen; if (mark >= 0 && j >= 0 && j < t.length) { setFont(ctx, sz, true); const tw = ctx.measureText(t).width, a = x + w / 2 - tw / 2 + ctx.measureText(t.slice(0, j)).width, b = ctx.measureText(t[j]).width; box(ctx, a - 1, ty - sz * 0.62, b + 2, sz * 1.24, "#ffd9c9", "#a33c22", 1.2, 3); const keep = labels; labels = null; say(ctx, t[j], a, ty, { size: sz, bold: true, color: "#a33c22" }); labels = keep; } seen += t0.length + 1; });
+  ctx.restore(); box(ctx, x, y, w, h, null, DARK, 1.6, 6);
+}
+function shelf(ctx, x, y, w) { const p = palette(); box(ctx, x, y, w, 9, p.shelf, null, 0, 2); box(ctx, x, y + 7, w, 4, p.edge, null, 0, 2); }
+
+// ---------------------------------------------------------------------------
+// State and address
+// ---------------------------------------------------------------------------
+const N_STEPS = 8, HOME = "Moth Submarine", LONG_TITLE = 28;
+const DEFAULTS = { seed: HOME, snd: 0, letters: 0, turns: 0, recipe: 0, wheel: 4, hand: -1, guess: 0, lib: 0, add: 0, letter: 0, vol: 50, inside: false };
+// snd: coin, jump or explosion in steps 1 and 8. letters: how many are read in step 2, 0 is all. turns: how often the wheels of step 3 were turned again. recipe: the one picked by hand in step 4, 0 is the title's own.
+// wheel, hand: which wheel of step 5 is turned by hand, and where to (-1: not turned). guess: the answer of step 6. lib: its library, 0 the newer. add: the number added in step 7. letter: which one is changed in step 8 (0 is the first)
+const NUMBERS = { snd: [0, 2], letters: [0, LONG_TITLE], turns: [0, 30], recipe: [0, 4], wheel: [1, 5], hand: [-1, 999], guess: [0, 3], lib: [0, 1], add: [0, 99999], letter: [0, LONG_TITLE - 1], vol: [0, 100] }, TICKBOX = ["inside"];
+const SHOWN = { seed: range(N_STEPS), snd0: [0, 7], letters: [1], turn: [2], hear4: [3], hand: [4], hear5: [4], guess1: [5], lib0: [5], add1: [6], vol: [0, 3, 4, 5, 6, 7], inside: range(N_STEPS) };      // which controls belong to which step
+const KEYS = [["seed", "snd0"], ["letters"], ["turn"], ["hear4"], ["hand", "hear5"], ["guess1", "lib0"], ["add1"], ["seed", "snd0"]];      // those that stay in sight in the compact layout
+const state = { ...DEFAULTS, step: 0, lo: 0, hi: N_STEPS - 1, embed: false, more: false, theme: "", form: "" };
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1)), whole_ = (v, lo, hi) => { const n = parseInt(v, 10); return Number.isFinite(n) ? clamp(n, lo, hi) : null; };
+  state.embed = q.get("embed") === "1"; state.more = q.get("more") === "1"; state.theme = ["light", "dark"].includes(q.get("theme")) ? q.get("theme") : ""; document.body.classList.toggle("embed", state.embed); state.seed = (q.get("seed") || "").trim() ? q.get("seed").slice(0, LONG_TITLE) : DEFAULTS.seed;
+  const r = /^(\d+)-(\d+)$/.exec(q.get("steps") || ""); state.lo = 0; state.hi = N_STEPS - 1; if (r) { const a = clamp(+r[1], 1, N_STEPS) - 1, b = clamp(+r[2], 1, N_STEPS) - 1; state.lo = Math.min(a, b); state.hi = Math.max(a, b); }
+  state.step = clamp((whole_(q.get("step"), 1, N_STEPS) ?? state.lo + 1) - 1, state.lo, state.hi); for (const [k, [lo, hi]] of Object.entries(NUMBERS)) state[k] = whole_(q.get(k), lo, hi) ?? DEFAULTS[k]; for (const k of TICKBOX) state[k] = q.get(k) === "1";
+}
+function stateParams(full) {
+  const q = new URLSearchParams(); q.set("seed", state.seed); q.set("step", state.step + 1); if (!full) { if (state.lo > 0 || state.hi < N_STEPS - 1) q.set("steps", state.lo + 1 + "-" + (state.hi + 1)); if (state.embed) q.set("embed", 1); if (state.more) q.set("more", 1); } if (state.theme) q.set("theme", state.theme);
+  for (const k of Object.keys(NUMBERS)) if (state[k] !== DEFAULTS[k]) q.set(k, state[k]); for (const k of TICKBOX) if (state[k]) q.set(k, 1); return q.toString();
+}
+
+// ---------------------------------------------------------------------------
+// What the program works out for the present state
+// ---------------------------------------------------------------------------
+const OTHERS = ["Pickle Laundry", "Acorn Bakery", "Haddock Circus", "Walrus Laundry"];
+const can = c => /[\p{L}\p{N}]/u.test(c), nextLetter = c => (/[zZ9\uDFFF]/.test(c) ? String.fromCharCode(c.charCodeAt(0) - 1) : String.fromCharCode(c.charCodeAt(0) + 1));      // the next letter of the alphabet. After z it goes back to y
+const swapAt = (t, i) => t.slice(0, i) + nextLetter(t[i]) + t.slice(i + 1);
+function measure(P) {
+  const s = P.step, title = P.seed, num = numberOf(title), stops = wheels(num, 5), D = { P, s, title, num, stops, coin: coinOf(num) }, kind = SOUNDS[P.snd];
+  if (s === 0) { const seen = [D.coin.recipe], two = OTHERS.filter(t => { const r = coinOf(numberOf(t)).recipe; if (t === title || seen.includes(r)) return false; seen.push(r); return true; }).slice(0, 2); D.games = [title, ...two].map((t, i) => ({ id: "g" + i, title: t, art: t, S: recipeSound(kind, wheels(numberOf(t))) })); }
+  if (s === 1) { D.k = clamp(P.letters || title.length, 1, title.length); D.before = numberOf(title.slice(0, D.k - 1)); D.code = title.charCodeAt(D.k - 1); D.raw = D.before * 31 + D.code; D.after = D.raw % TURN; D.laps = Math.floor(D.raw / TURN); }
+  if (s === 3) { D.cuts = sharesOf("coin"); D.list = RECIPES.coin.map((_, i) => { let a = 0; for (let j = 0; j < i; j++) a += D.cuts[j]; return recipeSound("coin", [a + D.cuts[i] / 2, ...stops.slice(1)]); }); D.now = P.recipe ? P.recipe - 1 : D.coin.recipe; D.list[D.coin.recipe] = D.coin; D.at = P.recipe && P.recipe - 1 !== D.coin.recipe ? D.cuts.slice(0, D.now).reduce((a, b) => a + b, 0) + D.cuts[D.now] / 2 : stops[0]; }
+  if (s === 4) { D.mine = [...stops]; if (P.hand >= 0) D.mine[P.wheel - 1] = P.hand / 1000; D.S = recipeSound("coin", D.mine); D.R = RECIPES.coin[D.S.recipe]; D.turned = P.hand >= 0; }
+  if (s === 5) { const make = P.lib ? olderCoin : coinOf; D.first = make(num); D.next = range(12).map(i => make(num + i + 1 >>> 0)); D.changed = D.next.filter(S => S.recipe !== D.first.recipe).length; D.open = P.guess > 0; }
+  if (s === 6) { D.to = num + P.add >>> 0; D.at = wheels(D.to, 1)[0]; D.S = coinOf(D.to); D.way = P.add * SMALL_STEP; D.need = toNextRecipe(num); }
+  if (s === 7) {
+    const spots = range(title.length).filter(i => can(title[i])); D.spots = spots.length ? spots : [title.length - 1]; D.last = D.spots[D.spots.length - 1]; const rest = D.spots.length > 1 ? D.spots.slice(0, -1) : D.spots; D.c = rest.reduce((b, i) => (Math.abs(i - P.letter) < Math.abs(b - P.letter) ? i : b), rest[0]); D.rest = rest;
+    D.games = [[title, -1], [swapAt(title, D.c), D.c], [swapAt(title, D.last), D.last]].map(([t, mark], i) => ({ id: "g" + i, title: t, art: title, mark, num: numberOf(t), S: recipeSound(kind, wheels(numberOf(t))), kinds: recipesOf(numberOf(t)) })); for (const g of D.games) g.same = g.kinds.filter((r, i) => r === D.games[0].kinds[i]).length;
+  }
+  return D;
+}
+
+// ---------------------------------------------------------------------------
+// The pictures
+// ---------------------------------------------------------------------------
+const SIZE = { big: [700, 470], emb: [700, 440], phone: [360, 452] };
+const hit = (id, x, y, w, h, label, go, on) => hits.push({ id, x, y, w, h, label, go, on });
+function tiles(ctx, D, x, y, w, max, paint) {      // the letters of the title, in as many rows as it takes. Returns where they end
+  const n = D.title.length, rows = Math.max(1, Math.ceil(n * 24 / w)), per = Math.ceil(n / rows), size = Math.min(max, Math.floor(w / per)), g = size > 30 ? 4 : 2;
+  range(n).forEach(i => { const r = Math.floor(i / per), inRow = Math.min(per, n - r * per), x0 = x + (w - inRow * size) / 2; paint(i, x0 + (i - r * per) * size + g / 2, y + r * (size + 3), size - g, size - g); }); return { bottom: y + rows * (size + 3), size };
+}
+function tile(ctx, t, x, y, s, fill, stroke, w = 1) { box(ctx, x, y, s, s, fill, stroke, w, Math.min(6, s * 0.2)); say(ctx, t === " " ? "␣" : t, x + s / 2, y + s / 2, { size: Math.max(12, s * 0.58), bold: true, align: "center", color: DARK }); }
+
+// ---- Steps 1 and 8: three boxes on a shelf, and under each its strip ----
+function threeGames(D, F, ctx, top) {
+  const p = palette(), end = D.s === 7, H = F.h, kind = SOUNDS[D.P.snd];
+  D.games.forEach((g, i) => {
+    const label = "Play the " + kind + " of " + g.title, words = "recipe " + (g.S.recipe + 1) + (i ? (g.S.recipe === D.games[0].S.recipe ? ": the same" : ": another") : "");
+    if (F.form === "phone") { const rh = (H - top - 6) / 3, y = top + i * rh, h = rh - 17; shelf(ctx, 8, y + h, 126); cover(ctx, g.title, g.art, 14, y + 3, 114, h - 3, D.P.snd, g.mark ?? -1); strip(ctx, g.S, 142, y + 3, 210, h - (end ? 14 : 0), { id: g.id, label, later: !end }); if (end) { badge(ctx, g.S.recipe, 152, y + h + 1, 8.5); say(ctx, words, 166, y + h + 1, { size: 13, bold: i > 0 }); } }
+    else { const w = 206, x = 20 + i * 227, sh = top + (end ? 128 : 190) - (F.form === "emb" ? 14 : 0), y1 = sh + 24, y2 = H - (end ? 40 : 18); cover(ctx, g.title, g.art, x + 10, top, w - 20, sh - top, D.P.snd, g.mark ?? -1); if (!i) shelf(ctx, 10, sh, 680); strip(ctx, g.S, x, y1, w, y2 - y1, { id: g.id, label }); if (end) { badge(ctx, g.S.recipe, x + 12, H - 21, 10.5); say(ctx, words, x + 28, H - 21, { size: 14, bold: i > 0 }); } }
+  });
+  if (F.form !== "phone") shelf(ctx, 10, top + (end ? 128 : 190) - (F.form === "emb" ? 14 : 0), 680);
+}
+function sceneGames(D, F, ctx) { threeGames(D, F, ctx, F.form === "phone" ? 6 : 18); }
+function sceneLetters(D, F, ctx) {      // step 8
+  const phone = F.form === "phone", p = palette(), e = tiles(ctx, D, phone ? 8 : 20, 8, phone ? 344 : 660, phone ? 30 : 34, (i, x, y, s) => { const live = D.rest.includes(i), now = i === D.c, last = i === D.last; tile(ctx, D.title[i], x, y, s, now ? "#ffd9c9" : live ? PAPER : last ? "#dce8f5" : "#d9d5c8", now ? "#a33c22" : DARK, now ? 2.4 : 1); if (live && D.rest.length > 1) hit("t" + i, x, y, s, s, "In the second title, change letter " + (i + 1) + ", " + D.title[i], () => set("letter", i), now); });
+  if (!phone) { say(ctx, "Tap the letter that the second title changes", 350, e.bottom + 8, { size: 13, color: p.muted, align: "center" }); threeGames(D, F, ctx, e.bottom + 22); } else threeGames(D, F, ctx, e.bottom + 1);
+}
+
+// ---- Step 2: the title becomes a number ----
+function sceneNumber(D, F, ctx) {
+  const phone = F.form === "phone", p = palette(), W = F.W, cx = W / 2, e = tiles(ctx, D, phone ? 8 : 20, phone ? 14 : 24, phone ? 344 : 660, phone ? 38 : 50, (i, x, y, s) => { const read = i < D.k, now = i === D.k - 1; tile(ctx, D.title[i], x, y, s, now ? "#f0c256" : read ? "#fbeac2" : "#d9d5c8", now ? DARK : read ? "#b59a5c" : "#a9a493", now ? 2.4 : 1); hit("l" + i, x, y, s, s, "Read as far as letter " + (i + 1) + ", " + D.title[i], () => set("letters", i + 1), now); });
+  const gap = F.h - e.bottom, y0 = e.bottom + gap * (phone ? 0.1 : 0.13), row = clamp(gap * 0.135, 34, 48), what = "“" + (D.title[D.k - 1] === " " ? "space" : D.title[D.k - 1]) + "”", wide = phone ? 336 : 470, x0 = cx - wide / 2;
+  const list = [["So far", fmt(D.before)], ["times 31", fmt(D.before * 31)], ["plus " + D.code + ", the number of " + what, fmt(D.raw)]]; if (D.laps) list.push(["rolls over " + (D.laps === 1 ? "once" : D.laps + " times"), "at " + fmt(TURN)]);
+  list.forEach(([a, b], i) => { const y = y0 + i * row; if (i) line(ctx, [[x0, y - row / 2], [x0 + wide, y - row / 2]], p.line, 1); say(ctx, a, x0 + 4, y, { size: phone ? 14 : 16, color: i === 2 ? p.ink : p.muted, max: wide * 0.62 }); say(ctx, b, x0 + wide - 4, y, { size: phone ? 15 : 18, bold: i === 2, align: "right", color: i === 3 ? p.muted : p.ink }); });
+  const digits = String(D.after).padStart(10, "0"), dw = phone ? 30 : 40, dh = dw * 1.4, gx = phone ? 5 : 8, total = 10 * dw + 3 * gx, oy = F.h - dh - (phone ? 38 : 40); let x = cx - total / 2, lead = true; box(ctx, x - 9, oy - 9, total + 18, dh + 18, themeName() === "dark" ? "#11131a" : "#3a3f4a", DARK, 1.5, 9);
+  for (let i = 0; i < 10; i++) { if (i === 1 || i === 4 || i === 7) x += gx; if (digits[i] !== "0") lead = false; box(ctx, x + 1.5, oy, dw - 3, dh, "#fffdf6", null, 0, 4); box(ctx, x + 1.5, oy + dh / 2 - 0.5, dw - 3, 1, "#d9d5c8"); say(ctx, digits[i], x + dw / 2, oy + dh / 2, { size: dw * 0.82, bold: true, align: "center", color: lead && i < 9 ? "#c4beb0" : DARK }); x += dw; }
+  say(ctx, D.k === D.title.length ? "This is the number of “" + D.title + "”" : "The number after “" + D.title.slice(0, D.k) + "”", cx, F.h - 15, { size: 14, bold: D.k === D.title.length, align: "center", max: W - 20 });
+}
+
+// ---- Step 3: the number turns the wheels ----
+const ORD = ["1st", "2nd", "3rd", "4th", "5th"], pct = v => Math.min(99, Math.floor(v * 100)) + "%";
+function sceneWheels(D, F, ctx, o) {
+  const phone = F.form === "phone", p = palette(), W = F.W, x0 = phone ? 70 : 142, dx = phone ? 63 : 122, r = phone ? 27 : 50, cy = phone ? 118 : 146;
+  const words = "“" + D.title + "” = " + fmt(D.num); setFont(ctx, phone ? 14 : 17, true); const w = Math.min(W - 24, ctx.measureText(words).width + 32); box(ctx, W / 2 - w / 2, 16, w, phone ? 32 : 36, "#fbeac2", "#b59a5c", 1.4, 9); say(ctx, words, W / 2, 16 + (phone ? 16 : 18), { size: phone ? 14 : 17, bold: true, align: "center", color: DARK, max: w - 14 });
+  line(ctx, [[W / 2 - w / 2 + 14, phone ? 48 : 52], [W / 2 - w / 2 + 14, phone ? 66 : 74], [x0, phone ? 66 : 74]], p.muted, 1.8); arrow(ctx, x0, phone ? 66 : 74, x0, cy - r - 3, p.muted, 1.8);
+  D.stops.forEach((v, i) => { const x = x0 + i * dx, spin = o.spin === undefined ? 0 : (1 - Math.min(1, o.spin * 1.6 - i * 0.14 > 0 ? Math.max(0, o.spin * 1.6 - i * 0.14) : 0)); wheel(ctx, x, cy, r, v + (spin > 0 ? spin ** 2 * 4 : 0), { ticks: true }); if (i) arrow(ctx, x - dx + r + 4, cy, x - r - 5, cy, p.muted, phone ? 1.4 : 2); });
+  const rows = Math.min(phone ? 6 : 6, D.P.turns + 1), ty = cy + r + (phone ? 26 : 30), rh = phone ? 34 : 32; say(ctx, phone ? "Where the pointers stop, as part of a turn" : "Where each pointer stops, as part of a full turn", W / 2, ty, { size: 13, color: p.muted, align: "center" });
+  for (let k = rows; k < 6; k++) { const y = ty + 28 + k * rh; if (y > F.h - 12) break; ctx.setLineDash([4, 4]); box(ctx, 10, y - rh / 2 + 2, W - 20, rh - 4, null, p.line, 1, 7); ctx.setLineDash([]); if (k === rows) { say(ctx, (phone ? "no. " : "Turn no. ") + (D.P.turns + 2), phone ? 16 : 22, y, { size: phone ? 12 : 13, color: p.muted }); D.stops.forEach((_, i) => say(ctx, "?", x0 + i * dx, y, { size: phone ? 14 : 16, bold: true, align: "center", color: p.muted })); } }
+  range(rows).forEach(k => { const turn = D.P.turns + 1 - rows + k + 1, y = ty + 28 + k * rh, now = k === rows - 1, hide = now && o.spin !== undefined; if (y > F.h - 12) return; box(ctx, 10, y - rh / 2 + 2, W - 20, rh - 4, now ? "#fbeac2" : p.paper, now ? "#b59a5c" : p.line, 1, 7); say(ctx, phone ? "no. " + turn : "Turn no. " + turn, phone ? 16 : 22, y, { size: phone ? 12 : 13, color: now ? DARK : p.muted }); if (!hide) D.stops.forEach((v, i) => say(ctx, pct(v), x0 + i * dx, y, { size: phone ? 14 : 16, bold: true, align: "center", color: now ? DARK : p.ink })); });
+}
+
+// ---- Step 4: the first wheel picks a recipe ----
+const HOPS = ["One hop up", "A short hop, then a long one", "A long hop, then a shorter one", "Two short hops, and all lower"];
+function sceneRecipe(D, F, ctx) {
+  const phone = F.form === "phone", p = palette(), cx = phone ? 92 : 172, cy = phone ? 96 : F.h / 2 - 14, r = phone ? 80 : 138; wheel(ctx, cx, cy, r, D.at, { slices: slicesOf("coin"), was: D.P.recipe && D.now !== D.coin.recipe ? D.stops[0] : undefined });
+  const hands = D.P.recipe && D.now !== D.coin.recipe ? [D.at, D.stops[0]] : [D.at]; let a = 0; D.cuts.forEach((c, i) => { const near = hands.find(q => Math.abs(q - a - c / 2) < 0.055), [x, y] = around(cx, cy, r * (phone ? 0.62 : 0.68), a + c * (near === undefined ? 0.5 : near > a + c / 2 ? 0.2 : 0.8)); say(ctx, String(i + 1), x, y - (phone ? 7 : 9), { size: phone ? 17 : 22, bold: true, align: "center", color: DARK }); say(ctx, Math.round(c * 100) + "%", x, y + (phone ? 9 : 12), { size: phone ? 12 : 14, align: "center", color: DARK }); a += c; });
+  const words = D.P.recipe && D.now !== D.coin.recipe ? "Set by hand. The pale pointer is the title’s" : "“" + D.title + "” stops here"; if (phone) { say(ctx, "First wheel", 186, 34, { size: 15, bold: true }); const parts = D.P.recipe && D.now !== D.coin.recipe ? ["Set by hand. The pale", "pointer is the title’s."] : ["It stops in slice " + (D.coin.recipe + 1) + ",", "so the coin is made", "with recipe " + (D.coin.recipe + 1) + "."]; parts.forEach((t, i) => say(ctx, t, 186, 58 + i * 20, { size: 14, color: p.muted, max: 168 })); } else say(ctx, words, cx, cy + r + 26, { size: 14, align: "center", color: p.muted, max: 320 });
+  D.list.forEach((S, i) => {
+    const on = i === D.now, own = i === D.coin.recipe, go = () => { const id = "r" + i; if (state.recipe !== (own ? 0 : i + 1)) { state.recipe = own ? 0 : i + 1; update(); } hear(id, measure(state).list[i]); }, label = "Recipe " + (i + 1) + ": " + HOPS[i] + ". Pick it and play the coin", id = "r" + i;
+    if (phone) { const w = 168, h = 122, x = 8 + (i % 2) * 176, y = 190 + (i >> 1) * 130; box(ctx, x, y, w, h, p.paper, on ? p.accent : p.line, on ? 3 : 1, 9); badge(ctx, i, x + 17, y + 17, 10.5); say(ctx, own ? "the title’s" : on ? "by hand" : "", x + 34, y + 17, { size: 13, color: p.muted }); playSign(ctx, x + w - 18, y + 17, 10, sounding && sounding.id === id); strip(ctx, S, x + 7, y + 33, w - 14, h - 60, { small: true, id, stroke: p.line }); const t = HOPS[i].split(", "); say(ctx, t[0] === "One hop up" ? t[0] : ["", "Short hop, long hop", "Long hop, shorter hop", "Two short hops, lower"][i], x + 8, y + h - 14, { size: 13, max: w - 14 }); hit(id, x, y, w, h, label, go, on); }
+    else { const x = 344, w = 340, h = (F.h - 28 - 3 * 8) / 4, y = 14 + i * (h + 8); box(ctx, x, y, w, h, p.paper, on ? p.accent : p.line, on ? 3 : 1, 9); badge(ctx, i, x + 22, y + h / 2, 13); strip(ctx, S, x + 44, y + 8, 130, h - 16, { small: true, id, stroke: p.line }); const t = HOPS[i].split(", "); t.forEach((q, k) => say(ctx, k ? q : q + (t.length > 1 ? "," : ""), x + 186, y + h / 2 - (own || on ? 9 : 0) + (k - (t.length - 1) / 2) * 19, { size: 14, bold: on, max: 116 })); if (own || on) say(ctx, own ? "the title’s own" : "picked by hand", x + 186, y + h / 2 + (t.length > 1 ? 30 : 20) - 3, { size: 13, color: p.muted }); playSign(ctx, x + w - 22, y + h / 2, 12, sounding && sounding.id === id); hit(id, x, y, w, h, label, go, on); }
+  });
+}
+
+// ---- Step 5: the other wheels fill in the numbers ----
+const WHEEL_NAMES = ["recipe", "length", "loudness", "start note", "tone"], widthWord = t => (t < 0.375 ? "thin" : "full");
+function valuesOf(D) { const R = D.R, S = D.S, notes = R.first[1] - R.first[0] + 1; return ["no. " + (S.recipe + 1), "not used", Math.round(S.loud / 1.27) + "%", S.first - R.first[0] + 1 + " of " + notes, widthWord(S.tone)]; }
+function sceneFill(D, F, ctx) {
+  const phone = F.form === "phone", p = palette(), r = phone ? 28 : 50, x0 = phone ? 38 : 76, dx = phone ? 71 : 137, cy = phone ? 42 : 68, vals = valuesOf(D), R = D.R, notes = R.first[1] - R.first[0] + 1, grow = i => "hsl(" + (40 - 0 * i) + " " + 60 + "% " + (92 - 34 * i / (notes - 1)) + "%)";
+  const looks = [{ slices: slicesOf("coin") }, { off: true }, { swell: "#f0c256" }, { slices: range(notes).map(i => ({ share: 1, fill: grow(i) })) }, { slices: R.tone.map((t, i) => ({ share: 1, fill: t < 0.375 ? "#dcebf7" : "#93c3ea" })) }];
+  looks.forEach((o, i) => {
+    const x = x0 + i * dx, on = D.P.wheel === i + 1, was = on && D.turned ? D.stops[i] : undefined; if (phone && i) { /* no arrows: the wheels stand close */ } else if (i) arrow(ctx, x - dx + r + 9, cy, x - r - 10, cy, p.muted, 1.8);
+    wheel(ctx, x, cy, r, D.mine[i], { ...o, was, ring: on }); say(ctx, phone ? ["recipe", "length", "loud", "start", "tone"][i] : WHEEL_NAMES[i], x, cy + r + (phone ? 17 : 20), { size: phone ? 13 : 15, bold: true, align: "center" }); say(ctx, vals[i], x, cy + r + (phone ? 34 : 39), { size: phone ? 12.5 : 14, align: "center", color: p.muted }); hit("w" + (i + 1), x - dx / 2 + 2, cy - r - 6, dx - 4, 2 * r + (phone ? 52 : 58), "Take hold of wheel " + (i + 1) + ", " + WHEEL_NAMES[i] + ", now " + vals[i], () => { halt(); state.wheel = i + 1; state.hand = -1; update(); }, on);
+  });
+  const y = cy + r + (phone ? 54 : 64); strip(ctx, D.S, phone ? 8 : 20, y, phone ? 344 : 660, F.h - y - (phone ? 10 : 14), { id: "coin5", label: "Play this coin", color: p.deep[D.S.recipe], thick: phone ? 15 : 18, ghost: D.turned ? D.coin : null });
+  if (D.turned) say(ctx, "grey: the title’s own coin", (phone ? 8 : 20) + 52, y + 13, { size: 12, color: p.muted });
+}
+
+// ---- Step 6: the next twelve numbers ----
+function sceneNext(D, F, ctx, o) {
+  const phone = F.form === "phone", p = palette(), n = o.shown ?? 12, head = D.P.lib ? "Older library" : "Newer library", A = phone ? { x: 8, y: 26, w: 172, h: 76 } : { x: 16, y: 44, w: 224, h: 170 };
+  say(ctx, phone ? "“" + D.title + "” + 0" : "“" + D.title + "” + 0", A.x + 2, A.y - 13, { size: phone ? 13 : 15, bold: true, max: A.w - 4 }); strip(ctx, D.first, A.x, A.y, A.w, A.h, { id: "n0", label: "Play the title’s own coin", thick: (phone ? 6 : 10) * (D.P.lib ? 1.4 : 1), color: p.ink });
+  const tx = phone ? 190 : 16, ty = phone ? 22 : A.y + A.h + 34; if (!D.open) { (phone ? ["How many of", "the next twelve", "get another", "recipe?"] : ["How many of the next twelve", "coins get another recipe?"]).forEach((t, i) => say(ctx, t, tx, ty + i * (phone ? 21 : 24), { size: phone ? 15 : 16, bold: true, max: phone ? 164 : 226 })); if (!phone) say(ctx, "Guess below.", tx, ty + 56, { size: 14, color: p.muted }); }
+  else { say(ctx, head, tx, ty, { size: phone ? 14 : 15, color: p.muted }); if (n >= 12) { say(ctx, D.changed + " of 12", tx, ty + (phone ? 28 : 38), { size: phone ? 24 : 34, bold: true, color: D.changed ? p.otherInk : p.ink }); (D.P.lib ? [D.changed === 1 ? "is another kind" : "are another kind", "of coin"] : [D.changed === 1 ? "has another" : "have another", "recipe"]).forEach((t, i) => say(ctx, t, tx, ty + (phone ? 54 : 72) + i * (phone ? 18 : 21), { size: phone ? 14 : 16 })); } }
+  const cols = phone ? 3 : 4, rows = 12 / cols, gx = phone ? 8 : 254, gy = phone ? 112 : 14, gw = (phone ? 344 : 432) / cols, gh = (F.h - gy - (phone ? 6 : 12)) / rows;
+  D.next.forEach((S, i) => { const x = gx + (i % cols) * gw, y = gy + Math.floor(i / cols) * gh, w = gw - 7, h = gh - 7, other = S.recipe !== D.first.recipe, name = "+" + (i + 1); if (!D.open || i >= n) { box(ctx, x, y, w, h, p.face, p.line, 1, 7); say(ctx, "?", x + w / 2, y + h / 2 + 4, { size: phone ? 22 : 30, bold: true, align: "center", color: p.muted }); } else strip(ctx, S, x, y, w, h, { small: true, top: 21, id: "n" + (i + 1), label: "Play the coin of the number plus " + (i + 1) + (other ? ", another kind" : ", the same kind"), fill: other ? p.other : p.paper, stroke: other ? p.otherInk : p.line, color: other ? p.otherInk : p.ink, thick: (phone ? 5 : 7) * (D.P.lib ? 1.5 : 1) }); say(ctx, name, x + 7, y + 13, { size: 13, bold: true, color: D.open && i < n && other ? p.otherInk : p.ink }); });
+}
+
+// ---- Step 7: how far one has to jump ----
+function sceneJump(D, F, ctx) {
+  const phone = F.form === "phone", p = palette(), n = D.P.add, cx = phone ? 98 : 176, cy = phone ? 104 : F.h / 2 - 20, r = phone ? 76 : 130, from = D.stops[0], full = D.way >= 1; wheel(ctx, cx, cy, r, D.at, { slices: slicesOf("coin"), was: n ? from : undefined });
+  let a = 0; sharesOf("coin").forEach((c, i) => { const near = [D.at, from].find(q => Math.abs(q - a - c / 2) < 0.045), [x, y] = around(cx, cy, r * 0.7, a + c * (near === undefined ? 0.5 : near > a + c / 2 ? 0.2 : 0.8)); say(ctx, String(i + 1), x, y, { size: phone ? 17 : 22, bold: true, align: "center", color: DARK }); a += c; });
+  if (n) { ctx.beginPath(); ctx.arc(cx, cy, r + (phone ? 8 : 11), full ? 0 : from * TAU - TAU / 4, full ? TAU : (from + Math.max(0.004, D.way)) * TAU - TAU / 4); ctx.strokeStyle = p.accent; ctx.lineWidth = phone ? 4 : 5; ctx.stroke(); }
+  const once = Math.round(D.way * 100) === 100, deg = D.way * 360, moved = !n ? "The first wheel" : D.way < 0.1 ? "The pointer moved by " + (deg < 0.95 ? (Math.round(deg * 100) / 100) : Math.round(deg * 10) / 10) + "°" : once ? "The pointer went once round" : full ? "The pointer went round " + D.way.toFixed(1) + " times" : "The pointer moved by " + Math.round(D.way * 100) + "% of a turn";
+  if (phone) { say(ctx, "+" + fmt(n), 198, 34, { size: 26, bold: true, color: n ? p.accent : p.muted }); const parts = !n ? ["Nothing added yet"] : ["The pointer", ...(once ? ["went once round"] : full ? ["went round", D.way.toFixed(1) + " times"] : ["moved by", D.way < 0.1 ? moved.split("by ")[1] : Math.round(D.way * 100) + "% of a turn"])]; parts.forEach((t, i) => say(ctx, t, 198, 62 + i * 20, { size: 14, color: p.muted, max: 156 })); } else say(ctx, moved, cx, cy + r + 34, { size: 15, align: "center", color: p.muted });
+  const x = phone ? 8 : 356, w = phone ? 344 : 328, top = phone ? 204 : 14, H = (F.h - top - (phone ? 4 : 10)) / 2, row = (k, S, name, id, strong) => { const y = top + k * H; badge(ctx, S.recipe, x + 12, y + 11, 10.5); say(ctx, name, x + 29, y + 11, { size: phone ? 14 : 15, bold: strong, max: w - 34 }); strip(ctx, S, x, y + 27, w, H - 37, { id, label: "Play the coin of " + name, color: p.deep[S.recipe], thick: phone ? 8 : 13 }); };
+  row(0, D.coin, "“" + D.title + "”: recipe " + (D.coin.recipe + 1), "own7", false); row(1, D.S, "plus " + fmt(n) + ": " + (D.S.recipe === D.coin.recipe ? (!n ? "recipe " : n < D.need ? "still recipe " : "again recipe ") : "now recipe ") + (D.S.recipe + 1), "add7", true);
+}
+
+const SCENES = [sceneGames, sceneNumber, sceneWheels, sceneRecipe, sceneFill, sceneNext, sceneJump, sceneLetters];
+function draw(canvas, P, o = {}) {
+  const t0 = performance.now(), D = measure(P), [W, h] = SIZE[P.form], F = { form: P.form, W, h }; sharp = Math.min(3, Math.max(1, window.devicePixelRatio || 1)); if (canvas.width !== Math.round(W * sharp) || canvas.height !== Math.round(h * sharp)) { canvas.width = Math.round(W * sharp); canvas.height = Math.round(h * sharp); }
+  const ctx = canvas.getContext("2d"); ctx.setTransform(sharp, 0, 0, sharp, 0, 0); box(ctx, 0, 0, W, h, palette().bg); hits = []; shape = F; ctx.save(); SCENES[D.s](D, F, ctx, o); ctx.restore(); return { D, ms: performance.now() - t0 };
+}
+
+// ---------------------------------------------------------------------------
+// The steps: short name, title, text (at most four or five short sentences), caption
+// ---------------------------------------------------------------------------
+const q_ = t => "“" + t + "”", stop_ = t => (/[?!.]$/.test(t) ? "" : "."), hopWords = ["one hop up", "a short hop, then a long one", "a long hop, then a shorter one", "two short hops, and all of it lower"], nWord = n => ["none", "one", "two", "all three"][n];
+const guessWord = D => { const right = D.changed === 0 ? 1 : D.changed >= 4 && D.changed <= 8 ? 2 : D.changed > 8 ? 3 : 0; return D.P.guess === right ? "You guessed it. " : ""; };
+const whereNow = D => { const r = D.S.recipe + 1, own = D.coin.recipe + 1, n = D.P.add; return r === own ? "With " + fmt(n) + " added, " + q_(D.title) + (n < D.need ? " still has recipe " + own + "." : " has recipe " + own + " again.") : "With " + fmt(n) + " added, " + q_(D.title) + " has recipe " + r + " in place of " + own + "."; };
+const STEPS = [
+  ["Three coins", D => "Three small games, and each has its own " + SOUNDS[D.P.snd],
+    D => "Each of these games asks its program for “" + ["a coin", "a jump", "an explosion"][D.P.snd] + "”, and each gets another sound. Tap the strips to hear them, or read them: further right is later, further up is higher, a thicker line is louder. Nobody recorded these sounds. So where do they come from? A hint: give the first game another title.",
+    () => "Nobody recorded these. Where do they come from? Try another title."],
+  ["A number", () => "The title becomes one number",
+    D => "They come from the title. For a computer every letter has a number: " + q_(D.title[0] === " " ? "space" : D.title[0]) + " is " + D.title.charCodeAt(0) + ". The program starts at 0, and for each letter it multiplies what it has by 31 and adds the letter’s number. If that gets too big, it rolls over to 0 and goes on, like the counter in an old car. One number made from a whole text is called a hash.",
+    () => "For each letter: times 31, plus the letter’s own number."],
+  ["Wheels", D => (D.P.turns ? "The same number always turns the wheels the same way" : "The number turns five wheels, one after the other"),
+    D => (D.P.turns ? "They stop where they stopped before, however often you turn them. It looks like chance, but the number has settled it all: a short sum gives the first stop, and the same sum again gives the next. Such rows are called pseudorandom numbers, and the number they start from is the seed." : "Now chance seems to take over. The number turns the first wheel, the first wheel the second, and so on, and each pointer stops somewhere. If you turn them all again, will they stop at other places?"),
+    D => (D.P.turns ? "Always the same stops. The number has settled it all." : "Will they stop somewhere else if you turn them again?")],
+  ["Recipe", () => "The first wheel picks a recipe",
+    D => "The sound library has four recipes for a coin. Each says how many notes there are, how long they last and how far the tone hops up. A recipe with a wider slice comes more often. " + (D.P.recipe && D.now !== D.coin.recipe ? "You have picked recipe " + (D.now + 1) + ": " + hopWords[D.now] + ". The title itself gets recipe " + (D.coin.recipe + 1) + "." : q_(D.title) + " stops in slice " + (D.coin.recipe + 1) + ": " + hopWords[D.coin.recipe] + ". Tap the other recipes and compare."),
+    D => (D.P.recipe && D.now !== D.coin.recipe ? "Recipe " + (D.now + 1) + ": " + hopWords[D.now] + "." : "It stops in slice " + (D.coin.recipe + 1) + ". Tap the other recipes, too.")],
+  ["Details", () => "The other wheels fill in the rest",
+    D => "The recipe leaves gaps, and the next wheels fill them: how loud the coin is, on which note it starts, and whether its tone is full or thin. Tap a wheel, turn it by hand, and watch the strip. " + (D.P.wheel === 2 ? "Wheel 2 changes nothing: it would set the length, but a coin’s notes have fixed lengths. It turns all the same." : "Then the coin is ready, and all of it came from one number."),
+    D => (D.P.wheel === 2 ? "Wheel 2 sets the length, and coins have a fixed one. Turn it: nothing happens." : "Tap a wheel, turn it with the slider, and watch the strip.")],
+  ["The next one", D => (!D.open ? "Is the next number another coin?" : D.P.lib ? "In the older library, " + D.changed + " of the next twelve are another kind" : D.changed ? D.changed + " of the next twelve " + (D.changed > 1 ? "have" : "has") + " another recipe" : "None of the next twelve has another recipe"),
+    D => (!D.open ? "Suppose the coin isn’t quite right, but the title is. Then the maker of the game can add a number: 1, 2, 3 and so on, until the coin sounds right. The strip on the left is the title’s own coin. How many of the next twelve will be made with another recipe? Guess."
+      : D.P.lib ? "The library used before this one makes a coin from two tones. For each tone a wheel decides whether it hops up. And it turns its wheels 32 times before it reads the first one, so neighbouring numbers drift apart. Here the next number may be another kind of coin at once: " + D.changed + " of 12 are."
+        : guessWord(D) + (D.changed ? (D.changed < 12 ? "Up to +" + (12 - D.changed) + ", the coins are built like the title’s. Then the first pointer slips into the next slice" : "The first pointer stood at the very edge of its slice, and slips into the next one") : "All twelve are built like the title’s coin. Only the start note, the loudness or the tone changes") + ". So counting up gives small variations of one coin, which helps if you nearly like it. Now look at the older library."),
+    D => (!D.open ? "The maker may add 1, 2, 3 … How many of these get another recipe?" : D.P.lib ? "Two tones each. The next number may be another kind of coin at once." : "Counting up gives small variations of one coin. Now try the older library.")],
+  ["Jump", D => (D.S.recipe === D.coin.recipe ? "Counting up moves the first pointer by a hair" : "Another recipe, " + fmt(D.P.add) + " numbers further on"),
+    D => (D.P.add ? whereNow(D) + " " : "Back to the newer library. Why does the recipe stay? ") + "Each 1 moves the first pointer by only a seventh of a degree. So by counting, " + q_(D.title) + " would come to another recipe after " + fmt(D.need) + " steps. But 1,000 at once is more than a third of the way round, and no slice is that wide. So a jump of 1,000 always leads to another recipe than the one before.",
+    D => (D.P.add ? whereNow(D) + (D.P.add < 1000 ? " Try +1,000." : "") : "Press +1 a few times and watch the pointer. Then press +1,000.")],
+  ["Letters", D => (D.games[1].same < D.games[2].same ? "The coin comes from the letters, and the last one counts least" : "The coin comes from the letters of the title"),
+    D => { const a = D.games[1], b = D.games[2], first = D.c === D.spots[0], what = g => (g.same === 0 ? "gets other recipes for all three sounds" : g.same === 3 ? "keeps all three recipes" : "keeps " + (g.same === 1 ? "one of the three recipes" : "two of the three recipes")); if (D.spots.length < 2) return "Here the title changes by one letter, and that moves the number by 1, like the 1 that a maker adds. So the recipe hardly ever changes. Give the game a longer title, and change a letter further left."; return (first ? "Change the first letter, and the game " : "Put " + q_(a.title[D.c]) + " in place of " + q_(D.title[D.c]) + ", and the game ") + what(a) + ". Change the last one, and it " + what(b) + ": the number moves by only 1, just like the 1 that a maker adds. Every letter counts 31 times as much as the one to its right. So nobody recorded the coin. It was in the title."; },
+    D => (D.spots.length < 2 ? "Give the game a longer title." : "Another last letter is like adding 1. Tap a letter further left.")],
+];
+const titleOf = D => STEPS[D.s][1](D), textOf = D => STEPS[D.s][2](D), captionOf = D => STEPS[D.s][3](D);
+
+// ---------------------------------------------------------------------------
+// Beside the picture: the legend, and the inside
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id), view = $("view");
+function el(tag_, text, cls) { const e = document.createElement(tag_); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+const GOOD = [
+  () => "Every strip in this demo is drawn from the same numbers that its sound is made from. So you miss nothing without sound.",
+  D => "Change one letter in the title, and this number changes. Which letter matters most? That’s the last step.",
+  () => "A real wheel would stop somewhere else each time. These can’t. That’s why a title always gets the same sounds back.",
+  () => "The number on each slice says how many of 100 titles get this recipe.",
+  () => "Wheel 2 would set the length. An explosion uses it, but a coin’s notes have fixed lengths. So here it turns for nothing.",
+  D => (D.open ? "Tap any strip to hear its coin." : "The strips stay blank until you have guessed."),
+  () => "To jump by 1,000, press the button once. To get there by counting, you’d press +1 a thousand times.",
+  D => "All three boxes show the same picture, because only a letter of the title has changed.",
+];
+function renderSide(D) {
+  const side = $("side"), { s, P } = D, c = palette(), p = x => side.append(el("p", x)), h3 = t => side.append(el("h3", t)); side.textContent = ""; h3("Legend"); const lg = el("ul", null, "legend"), keep = labels, keepHits = hits; labels = null;
+  const row = (draw_, t) => { const li = el("li"), q = el("canvas", null, "sw"); q.width = 80; q.height = 56; const ctx = q.getContext("2d"); ctx.scale(2, 2); ctx.fillStyle = c.paper; ctx.fillRect(0, 0, 40, 28); draw_(ctx); li.append(q, el("span", t)); lg.append(li); };
+  const strips = [0, 3, 4, 5, 6, 7].includes(s); if (strips) { row(ctx => { line(ctx, [[5, 21], [17, 21]], c.ink, 4); line(ctx, [[22, 8], [35, 8]], c.ink, 4); }, "low tone, then a high one"); row(ctx => { line(ctx, [[5, 14], [17, 14]], c.ink, 7); line(ctx, [[23, 14], [35, 14]], c.ink, 2.5); }, "loud, then soft"); row(ctx => { line(ctx, [[5, 14], [35, 14]], c.ink, 7); line(ctx, [[5, 14], [35, 14]], c.paper, 2.8); }, "hollow line: a thin tone"); }
+  if ((s === 0 || s === 7) && P.snd === 2) row(ctx => { ctx.fillStyle = c.ink; for (const i of range(46)) { const q = i / 46; ctx.globalAlpha = 0.5 + 0.5 * lot_("a", i); ctx.fillRect(4 + q * 32, 14 + (lot_("b", i) - 0.5) * 20 * (1 - q), 2, 2); } ctx.globalAlpha = 1; }, "noise that dies away");
+  if (s === 3 || s === 6 || s === 7) for (const i of range(s === 7 ? RECIPES[SOUNDS[P.snd]].length : 4)) row(ctx => badge(ctx, i, 20, 14, 10), s === 7 ? "recipe " + (i + 1) + " for “" + SOUNDS[P.snd] + "”" : hopWords[i]);
+  if (s === 2 || s === 3 || s === 4 || s === 6) row(ctx => wheel(ctx, 20, 14, 12, 0.12, {}), "a wheel and where its pointer stops"); if (s === 5 && D.open) row(ctx => box(ctx, 5, 4, 30, 20, c.other, c.otherInk, 1.2, 4), P.lib ? "another kind of coin" : "another recipe");
+  if (s === 1) { row(ctx => tile(ctx, D.title[D.k - 1], 9, 3, 22, "#f0c256", DARK, 2), "the letter being read"); row(ctx => tile(ctx, "a", 9, 3, 22, "#d9d5c8", "#a9a493"), "not read yet"); }
+  if (s === 7) { row(ctx => box(ctx, 9, 3, 22, 22, "#ffd9c9", "#a33c22", 2, 4), "the letter changed in the second title"); row(ctx => box(ctx, 9, 3, 22, 22, "#dce8f5", DARK, 1, 4), "the last letter, changed in the third"); }
+  side.append(lg); labels = keep; hits = keepHits; h3("Good to know"); p(GOOD[s](D)); if (!P.inside) return; h3("The inside");
+  const table = (hd, rows) => { const w = el("div", null, "long"), pre = el("pre"), all = [hd, ...rows].map(q => q.map(String)), wd = hd.map((_, i) => Math.max(...all.map(q => q[i].length))); pre.textContent = all.map(q => q.map((c_, i) => c_.padStart(wd[i])).join("  ")).join("\n"); w.tabIndex = 0; w.setAttribute("role", "region"); w.setAttribute("aria-label", "Table of numbers"); w.append(pre); side.append(w); }, f3 = v => v.toFixed(4);
+  if (s === 0) { p("The title as a number, and the recipe that the first wheel picks:"); table(["title", "number", "recipe"], D.games.map(g => [g.title, fmt(numberOf(g.title)), g.S.recipe + 1])); }
+  if (s === 1) { p("Every letter with its number, and what the program has after it. It rolls over at 2 × 2 × … × 2, 32 times: " + fmt(TURN) + "."); table(["letter", "no.", "after it"], range(D.title.length).map(i => [D.title[i] === " " ? "space" : D.title[i], D.title.charCodeAt(i), fmt(numberOf(D.title.slice(0, i + 1)))])); }
+  if (s === 2) { p("The sum: times 1,664,525, plus 1,013,904,223, rolling over at " + fmt(TURN) + ". The result, as a part of the largest number, is where the pointer stops."); let n = D.num || 1; table(["wheel", "result", "stop"], D.stops.map((v, i) => { n = turnOn(n); return [i + 1, fmt(n), f3(v)]; })); }
+  if (s === 3) { p("The slices are 1.5, 1, 1 and 0.7 parts wide, 4.2 together. The first wheel stops at " + f3(D.stops[0]) + " of a turn, and that is " + (D.stops[0] * 4.2).toFixed(3) + " parts."); table(["slice", "ends at"], [1.5, 2.5, 3.5, 4.2].map((v, i) => [i + 1, v.toFixed(1)])); }
+  if (s === 4) { const R = D.R; p("What each wheel means for recipe " + (D.S.recipe + 1) + ". Notes are counted in semitones, and 69 is the A of a tuning fork."); table(["wheel", "stop", "gives"], [["recipe", D.S.recipe + 1], ["length", "-"], ["loudness", D.S.loud + " of 127"], ["start note", D.S.first], ["tone", D.S.tone]].map(([a, b], i) => [a, f3(D.mine[i]), b])); p("Range of the start note: " + R.first.join(" to ") + ". Tone: the part of each wave that is “up”, " + R.tone.join(" or ") + "."); }
+  if (s === 5 && D.open) { p(P.lib ? "In the older library, for each number: the start pitch of both tones in hertz, and how many of them hop before they have faded." : "For each number: where the first wheel stops, the recipe, the start note."); table(P.lib ? ["plus", "tone 1", "tone 2", "hops"] : ["plus", "wheel 1", "recipe", "note"], [D.first, ...D.next].map((S, i) => (P.lib ? [i, Math.round(S.tones[0].hz), Math.round(S.tones[1].hz), S.recipe] : [i, f3(wheels(D.num + i >>> 0, 1)[0]), S.recipe + 1, S.first]))); }
+  if (s === 6) p("The number is multiplied by 1,664,525 and rolls over at " + fmt(TURN) + ". So each 1 moves the first stop by 1,664,525 / " + fmt(TURN) + " = " + (SMALL_STEP * 100).toFixed(4) + "% of a turn. From " + f3(D.stops[0]) + " it’s now at " + f3(D.at) + ". 2,580 steps go once round, nearly to a hair. So a jump of 2,580 leads back to the old recipe, almost always.");
+  if (s === 7) { p("The three titles, how far their numbers are from the first, and the recipes for coin, jump and explosion:"); table(["title", "further", "recipes"], D.games.map((g, i) => [g.title, fmt((g.num - D.num + TURN + TURN / 2) % TURN - TURN / 2), g.kinds.map(k => k + 1).join(" ")])); }
+}
+// ---------------------------------------------------------------------------
+// Compact embedded layout (embed=1): under the picture come one row of step buttons, a one-sentence caption and the step's one or two key controls;
+// everything else moves behind "More". The existing elements are moved, not copied, so every id and listener stays the same
+// ---------------------------------------------------------------------------
+const LAY = { order: [], placed: -1, key: $("keys"), controls: document.querySelector(".controls") }, holder = id => $(id).closest("label, .ctl");
+function applyLayout() {
+  if (!state.embed) { LAY.order = [...LAY.controls.children]; return; } $("keys").remove(); const mk_ = (tag_, cls, text) => { const e = document.createElement(tag_); if (cls) e.className = cls; if (text) e.textContent = text; return e; }, stage = document.querySelector(".stage"), explain = document.querySelector(".explain"), controls = document.querySelector(".controls");
+  [...$("steps").children].forEach((b, i) => { b.textContent = ""; b.append(mk_("span", "num", String(i + 1)), mk_("span", "nm", " " + STEPS[i][0])); b.setAttribute("aria-label", "Step " + (i + 1) + ": " + STEPS[i][0]); b.title = STEPS[i][0]; });      // number and name apart, so narrow layouts can show the number only
+  $("prev").innerHTML = '<span aria-hidden="true">←</span><span class="nm"> Previous</span>'; $("prev").setAttribute("aria-label", "Previous step"); $("next").innerHTML = '<span class="nm">Next </span><span aria-hidden="true">→</span>'; $("next").setAttribute("aria-label", "Next step"); $("prev").title = $("next").title = "The ← → keys also change the step";
+  const oldNav = $("prev").parentElement, nav = mk_("div", "cnav"), key_ = mk_("div", "ckey"), cap_ = mk_("p", "ccap"), foot = mk_("div", "cfoot"), more_ = mk_("div", "cmore"); key_.id = "ckey"; cap_.id = "ccap"; more_.id = "more"; cap_.setAttribute("aria-live", "polite"); cap_.setAttribute("aria-atomic", "true"); explain.removeAttribute("aria-live"); nav.append($("steps"), mk_("span", "grow"), $("prev"), $("next")); oldNav.remove();
+  const moreBtn = mk_("button", "morebtn"); moreBtn.type = "button"; moreBtn.id = "moreBtn"; moreBtn.setAttribute("data-more-toggle", ""); moreBtn.setAttribute("aria-controls", "more"); const credit = document.querySelector(".credit"), first = credit.querySelector("a:not(#openFull)"), open = $("openFull"); credit.textContent = ""; credit.append(el("span", "After ", "aft"), first, " · ", open); foot.append(moreBtn, credit);
+  const left = mk_("div"), right = mk_("div"); left.append(explain, document.querySelector(".meta"), mk_("h4", "", "Settings"), controls); right.append($("side")); more_.append(left, right); stage.after(nav, cap_, key_, foot, more_);
+  LAY.order = [...controls.children]; LAY.controls = controls; LAY.key = key_; LAY.nav = nav; moreBtn.addEventListener("click", () => { state.more = !state.more; update(); }); window.addEventListener("resize", fitNav);
+}
+function fitNav() {      // as many step names as fit on one row: all of them, only the current one, or none
+  const nav = LAY.nav, over_ = () => nav.scrollWidth > nav.clientWidth + 1 || $("next").getBoundingClientRect().right > nav.getBoundingClientRect().right - 9.5; nav.classList.remove("tight", "tighter"); if (over_()) nav.classList.add("tight"); if (over_()) nav.classList.add("tighter");
+}
+function syncCaption(D) { if (!state.embed) return; const cap_ = $("ccap"), t = (state.step + 1) + ". " + titleOf(D), c = captionOf(D), now = t + stop_(t) + " " + c; if (cap_.dataset.now === now) return; cap_.dataset.now = now; cap_.textContent = ""; cap_.append(el("strong", t + stop_(t)), " " + c); }
+function putKeys() {      // the controls that belong to this step stand right under the picture
+  if (LAY.placed === state.step) return; LAY.placed = state.step; const keys = KEYS[state.step].map(holder); for (const node of keys) LAY.key.append(node); for (const node of LAY.order) if (!keys.includes(node)) LAY.controls.append(node);
+}
+function syncLayout() {
+  if (!state.embed) { putKeys(); return; } $("more").hidden = !state.more; const b = $("moreBtn"); b.textContent = state.more ? "Less ▴" : "More ▾"; b.setAttribute("aria-expanded", String(state.more)); b.title = state.more ? "" : "The full explanation, the legend, the name and every setting"; fitNav(); putKeys();
+}
+let written = "";      // the address as this page wrote it last; if it’s another one, a hashchange is on its way and must not be written over
+function writeHash() { const to = "#" + stateParams(false); if (to !== location.hash) history.replaceState(null, "", to); written = location.hash;      // an address that stays is not written again: a new one that arrives at that moment would be lost
+  $("openFull").href = location.pathname.split("/").pop() + "#" + stateParams(true); }
+const afresh = (all = true) => { for (const k of ["letters", "turns", "recipe", "wheel", "hand", "add", "letter", ...(all ? ["snd", "guess", "lib"] : [])]) state[k] = DEFAULTS[k]; };
+function goTo(i) { const to = clamp(i, state.lo, state.hi); if (to === state.step) return; halt(); afresh(); state.step = to; update(); }      // each step begins as it’s meant to be seen first
+function buildControls() { STEPS.forEach(([short_], i) => { const b = el("button", (i + 1) + ". " + short_); b.type = "button"; b.dataset.step = i; b.addEventListener("click", () => goTo(i)); $("steps").appendChild(b); }); }
+function set(k, v) { halt(); state[k] = v; update(); }
+
+// ---------------------------------------------------------------------------
+// Sound: only after a press, never two at once, at most a second long. Without a loudspeaker the line on the strip moves all the same
+// ---------------------------------------------------------------------------
+let ear = null, voice = null, film = 0, renderCount = 0, shown = null; const wave = { key: "", data: null };
+const loudness = () => 0.5 * (state.vol / 100) ** 1.6;
+function hush() { if (!voice) return; const { src, gain } = voice, t = ear.currentTime; voice = null; try { gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(gain.gain.value, t); gain.gain.linearRampToValueAtTime(0, t + 0.012); src.stop(t + 0.015); } catch { /* it has ended by itself */ } }
+function halt() { cancelAnimationFrame(film); film = 0; sounding = null; hush(); }
+function hear(id, S) {
+  const again = sounding && sounding.id === id; halt(); if (again) { draw(view, state); return; } const key = JSON.stringify(S); if (wave.key !== key) { wave.key = key; wave.data = samplesOf(S); } const data = wave.data, long = data.length / RATE;
+  if (state.vol) try { const AC = window.AudioContext || window.webkitAudioContext; ear = ear || new AC(); if (ear.state === "suspended") ear.resume(); const buf = ear.createBuffer(1, data.length, RATE), src = ear.createBufferSource(), gain = ear.createGain(); buf.copyToChannel(data, 0); src.buffer = buf; gain.gain.value = loudness(); src.connect(gain); gain.connect(ear.destination); src.start(ear.currentTime + 0.02); voice = { src, gain }; } catch { voice = null; }
+  sounding = { id, t: calm.matches ? -1 : 0 }; draw(view, state); let start = 0;
+  const go = now => { if (!start) start = now; const t = (now - start) / 1000; if (t > long + 0.12) { film = 0; sounding = null; voice = null; draw(view, state); return; } if (!calm.matches) { sounding.t = Math.min(t, long); draw(view, state); } film = requestAnimationFrame(go); }; film = requestAnimationFrame(go);
+}
+// Pictures that move for a moment, unless the reader prefers calm
+function play(ms, frame, done) { if (calm.matches) { done(); return; } let start = 0; const go = now => { if (!start) start = now; const t = Math.min(1, (now - start) / ms); if (t < 1) { frame(t); film = requestAnimationFrame(go); } else { film = 0; done(); } }; film = requestAnimationFrame(go); }
+function turnAgain() { halt(); state.turns = Math.min(NUMBERS.turns[1], state.turns + 1); update(); play(1500, t => draw(view, state, { spin: t }), () => draw(view, state)); }
+function guessed(v) { halt(); const first = !state.guess; state.guess = v; update(); if (first) play(1300, t => draw(view, state, { shown: Math.floor(t * 12.9) }), () => draw(view, state)); }
+function addOn(n) { halt(); state.add = n ? Math.min(99999, state.add + n) : 0; update(); if (n) hear("add7", shown.D.S); }
+
+const NAME_A = ["Turnip", "Haddock", "Gravy", "Walrus", "Pickle", "Badger", "Kettle", "Marmot", "Noodle", "Acorn", "Radish", "Herring"], NAME_B = ["Regatta", "Orchestra", "Harbour", "Laundry", "Wedding", "Trampoline", "Umbrella", "Bakery", "Circus", "Ladder", "Lighthouse", "Sledge"];
+const formOf = () => (view.closest(".board").clientWidth < 520 ? "phone" : state.embed ? "emb" : "big"), headOf = D => "Step " + (D.s + 1) + " of " + N_STEPS + ": " + titleOf(D);      // on a narrow page the picture is drawn narrow, at full text size, instead of being scaled down
+const SEEN_AS = ["Three game boxes on a shelf, and under each a strip of paper with its sound", "The letters of the title, the sum for one letter, and a counter with ten digits", "Five wheels in a row, each with a pointer, and below a table of where they stopped", "A large wheel with four slices, and beside it the four recipes for a coin", "Five wheels in a row, and below a strip with the finished coin", "The strip of the title’s own coin, and twelve more for the next twelve numbers", "A large wheel with four slices, and beside it the title’s own coin and the one with a number added", "The letters of the title, and three game boxes whose titles differ in one letter, with their sounds"];
+const inWords = S => "recipe " + (S.recipe + 1), heard_ = D => (D.games ? " " + D.games.map(g => g.title + ": " + SOUNDS[D.P.snd] + ", " + inWords(g.S)).join("; ") + "." : D.s === 1 ? " After " + D.k + " letters: " + fmt(D.after) + "." : D.s === 2 ? " They stop at " + D.stops.map(pct).join(", ") + " of a turn." : D.s === 3 ? " Recipe " + (D.now + 1) + " is picked." : D.s === 4 ? " " + valuesOf(D).map((v, i) => WHEEL_NAMES[i] + ": " + v).join(", ") + "." : D.s === 5 && D.open ? " " + D.changed + " of 12 are of another kind." : D.s === 6 ? " " + fmt(D.P.add) + " added: " + inWords(D.S) + "." : "");
+function syncHots() {      // the places in the picture once more, as buttons that the keyboard can reach
+  const holder_ = $("hots"), W = [shape.W, shape.h], old = new Map([...holder_.children].map(b => [b.dataset.id, b])); for (const [id, b] of old) if (!hits.some(h => h.id === id)) b.remove();
+  hits.forEach((h, i) => {
+    let b = old.get(h.id); if (!b || !b.isConnected) { b = el("button"); b.type = "button"; b.dataset.id = h.id; b.addEventListener("click", () => { const q = hits.find(k => k.id === h.id); if (q) q.go(); }); }
+    if (b.textContent !== h.label) { b.textContent = h.label; b.setAttribute("aria-label", h.label); } if (h.on === undefined) b.removeAttribute("aria-pressed"); else b.setAttribute("aria-pressed", String(h.on)); b.style.cssText = "left:" + h.x / W[0] * 100 + "%;top:" + h.y / W[1] * 100 + "%;width:" + h.w / W[0] * 100 + "%;height:" + h.h / W[1] * 100 + "%"; if (holder_.children[i] !== b) holder_.insertBefore(b, holder_.children[i] || null);
+  });
+}
+function update(o = {}) {      // quiet: something is still being typed or moved, so the address waits until that is done
+  if (state.theme) document.documentElement.dataset.theme = state.theme; else delete document.documentElement.dataset.theme; document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === (state.theme || "auto"))));
+  state.form = formOf(); document.body.classList.toggle("narrow", state.form === "phone"); const s = state.step; for (const k of Object.keys(SHOWN)) holder(k).hidden = !SHOWN[k].includes(s) || k === "guess1" && state.guess > 0 || k === "lib0" && !state.guess; for (const k of TICKBOX) $(k).checked = state[k];
+  [...$("steps").children].forEach((b, i) => { b.setAttribute("aria-pressed", String(i === s)); b.hidden = i < state.lo || i > state.hi; }); $("prev").disabled = s <= state.lo; $("next").disabled = s >= state.hi; if (document.activeElement !== $("seed") || !o.quiet) $("seed").value = state.seed; if (!o.quiet) { syncLayout(); writeHash(); }
+  const { D, ms } = draw(view, state, o), title_ = titleOf(D); shown = { D };
+  for (const k of ["snd", "guess", "lib"]) document.querySelectorAll("[data-" + k + "]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset[k] === state[k])));
+  $("letters").max = state.seed.length; $("letters").value = state.letters || state.seed.length; $("lettersOut").textContent = $("letters").value + " of " + state.seed.length; $("nextLetter").textContent = D.k === state.seed.length ? "From the start" : "Next letter"; $("back4").disabled = !state.recipe; $("back5").disabled = state.hand < 0; $("back7").disabled = !state.add; $("vol").value = state.vol; $("volOut").textContent = state.vol ? state.vol + "%" : "off";
+  if (s === 4) { $("handName").textContent = "Wheel " + state.wheel + " (" + WHEEL_NAMES[state.wheel - 1] + ")"; const at = state.hand >= 0 ? state.hand : Math.min(999, Math.round(D.stops[state.wheel - 1] * 1000)); $("hand").value = at; $("hand").setAttribute("aria-valuetext", WHEEL_NAMES[state.wheel - 1] + ": " + valuesOf(D)[state.wheel - 1]); }
+  for (const [id, t] of [["stepTitle", headOf(D)], ["stepText", textOf(D)]]) if ($(id).textContent !== t) $(id).textContent = t; if (!state.embed || state.more) renderSide(D); syncCaption(D); syncHots();
+  $("summary").textContent = "drawn in " + (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms"; $("budgetLine").textContent = "The title “" + state.seed + "” is the number " + fmt(D.num); view.setAttribute("aria-label", SEEN_AS[s] + "." + heard_(D) + " Step " + (s + 1) + ": " + title_ + stop_(title_));
+  renderCount++; window.pggDemo = { steps: N_STEPS, step: s + 1, rendered: renderCount, ms };
+}
+// ---- Tap, or the keys ----
+const placeAt = e => { const r = view.getBoundingClientRect(); return [(e.clientX - r.left) * shape.W / r.width, (e.clientY - r.top) * shape.h / r.height]; }, under_ = (x, y) => hits.find(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h);
+function bind() {
+  const on = (id, what) => $(id).addEventListener("click", what); on("prev", () => goTo(state.step - 1)); on("next", () => goTo(state.step + 1)); on("turn", turnAgain); on("nextLetter", () => { const k = shown.D.k; set("letters", k >= state.seed.length ? 1 : k + 1); });
+  on("hear4", () => hear("r" + shown.D.now, shown.D.list[shown.D.now])); on("back4", () => set("recipe", 0)); on("hear5", () => hear("coin5", shown.D.S)); on("back5", () => set("hand", -1)); on("back7", () => addOn(0));
+  document.querySelectorAll("[data-snd]").forEach(b => b.addEventListener("click", () => set("snd", +b.dataset.snd))); document.querySelectorAll("[data-lib]").forEach(b => b.addEventListener("click", () => set("lib", +b.dataset.lib))); document.querySelectorAll("[data-guess]").forEach(b => b.addEventListener("click", () => guessed(+b.dataset.guess))); document.querySelectorAll("[data-add]").forEach(b => b.addEventListener("click", () => addOn(+b.dataset.add)));
+  for (const k of ["letters", "hand", "vol"]) { $(k).addEventListener("input", e => { if (k !== "vol") halt(); state[k] = +e.target.value; if (k === "vol" && voice) voice.gain.gain.value = loudness(); update({ quiet: true }); }); $(k).addEventListener("change", () => update()); } for (const k of TICKBOX) $(k).addEventListener("change", e => set(k, e.target.checked));
+  const fresh = (seed, o) => { halt(); afresh(false); state.seed = seed; update(o); }; on("reroll", () => { const r = crypto.getRandomValues(new Uint32Array(2)); fresh(NAME_A[r[0] % NAME_A.length] + " " + NAME_B[r[1] % NAME_B.length]); });      // a new title. Only this choice doesn’t follow from the seed
+  $("seed").addEventListener("input", e => { if (e.target.value.trim()) fresh(e.target.value.slice(0, LONG_TITLE), { quiet: true }); }); $("seed").addEventListener("change", e => { const to = e.target.value.trim().slice(0, LONG_TITLE) || DEFAULTS.seed; if (to !== state.seed) fresh(to); else update(); e.target.value = state.seed; });
+  view.addEventListener("pointermove", e => { if (e.pointerType === "mouse") view.style.cursor = under_(...placeAt(e)) ? "pointer" : ""; }); view.addEventListener("click", e => { const h = under_(...placeAt(e)); if (h) h.go(); });
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { halt(); state.theme = b.dataset.themeBtn === "auto" ? "" : b.dataset.themeBtn; update(); })); $("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(location.href); $("copy").textContent = "Link copied"; } catch { $("copy").textContent = "Copy the address bar"; } setTimeout(() => { $("copy").textContent = "Copy link to this state"; }, 1500); });
+  document.addEventListener("keydown", e => { if (e.target.closest && e.target.closest("input, textarea, select") || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === "ArrowRight") goTo(state.step + 1); else if (e.key === "ArrowLeft") goTo(state.step - 1); });
+  window.addEventListener("hashchange", () => { halt(); const was = state.embed; readHash(); if (state.embed !== was) { location.reload(); return; } update(); }); window.addEventListener("resize", () => { if (location.hash === written && formOf() !== state.form) { halt(); update(); } }); darkQuery.addEventListener("change", () => { halt(); update(); }); document.addEventListener("visibilitychange", () => { if (document.hidden && film) { halt(); update(); } });
+  if (window.parent !== window && "ResizeObserver" in window) { let last_ = 0; new ResizeObserver(() => { if (!state.embed) return; const height = Math.ceil(document.body.getBoundingClientRect().height); if (height !== last_) { last_ = height; parent.postMessage({ type: "pgg-demo:height", height }, "*"); } }).observe(document.body); }      // embedded: tell the page around it how tall this one is
+}
+buildControls();
+readHash();
+bind();
+applyLayout();
+update();
+</script>
+</body>
+</html>

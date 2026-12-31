@@ -169,7 +169,7 @@ How does the person choose among the ideas? In January 2026 Cho took one of five
 
 ## How do you make sounds from a number?
 
-A maker who uses the library writes `play("coin")`, and there is a sound. Music is one switch ([README](https://github.com/abagames/crisp-game-lib/blob/4df7621bdacd97e6f66ce481902d2188d02b9930/README.md)). The number behind it comes from the title and the description of the game, so two games hardly ever sound the same. If you don't like it, you add a number of your own ([main.ts](https://github.com/abagames/crisp-game-lib/blob/4df7621bdacd97e6f66ce481902d2188d02b9930/src/main.ts)). In 2021 Cho told readers to go on drawing seeds, like prizes from a capsule machine, until they like the sound ([April 2021](https://aba.hatenablog.com/entry/2021/04/02/204732)). The README warns to do this last, because a new title changes all sounds ([README](https://github.com/abagames/crisp-game-lib/blob/4df7621bdacd97e6f66ce481902d2188d02b9930/README.md)).
+A maker who uses the library writes `play("coin")`, and there is a sound. Music is one switch ([README](https://github.com/abagames/crisp-game-lib/blob/4df7621bdacd97e6f66ce481902d2188d02b9930/README.md)). The number behind it comes from the title and the description of the game, so two games seldom sound the same. If you don't like it, you add a number of your own ([main.ts](https://github.com/abagames/crisp-game-lib/blob/4df7621bdacd97e6f66ce481902d2188d02b9930/src/main.ts)). In 2021 Cho told readers to go on drawing seeds, like prizes from a capsule machine, until they like the sound ([April 2021](https://aba.hatenablog.com/entry/2021/04/02/204732)). The README warns to do this last, because a new title changes all sounds ([README](https://github.com/abagames/crisp-game-lib/blob/4df7621bdacd97e6f66ce481902d2188d02b9930/README.md)).
 
 Here you can see the person at work. Of 184 games in the two collections up to June 2024, 180 have generated music, and in 171 of these a number was set by hand. In 117 it is ten or less (our own count, after the [first](https://github.com/abagames/crisp-game-lib-games/tree/cfb39d2f988feb5918eb83697145b5a35adabf58/docs) and the [second collection](https://github.com/abagames/crisp-game-lib-11-games/tree/6fea4eefe2deaa42706051d96a04ec9e36104696/docs)). If Cho counted up from one, that number says how many versions they heard. They don't say that they did, and values such as 2,000 or 9,000 look like jumps.
 
@@ -185,6 +185,14 @@ Does the next number give another sound? That depends on the sound library:
 | Start pitch, any two seeds | 2.3 to 18 semitones apart | 3.7 to 11 | Our own model, after [random.ts](https://github.com/abagames/sounds-some-sounds/blob/f89e93c5dd183a76b24c5d25d5eca4b55bfbd434/src/random.ts) and [seGenerator.ts](https://github.com/abagames/algo-chip/blob/3d5e3de95c1c282f4c18b246f9bc2bdea1eebc85/packages/core/src/se/seGenerator.ts) |
 
 A *recipe* is here the template, or the same answers to all yes-or-no questions. In the newer library you count through 516 to 645 seeds on average before the template changes. A step of one gives a variation of the same sound. That is useful if you nearly like it. If you want another kind of sound, jump by thousands, or [mix the seed](../../general/randomness.md#SEED-4) first. In [Slay the Spire 2](../slay-the-spire-2/README.md), first numbers that followed the seed in straight lines told players what was coming. Here they do no such harm. All this is our reading of the source code, and a model of the numbers only. We listened to nothing, and the music isn't in the table. There the library draws the style with a generator of the older kind ([audio.ts](https://github.com/abagames/crisp-game-lib/blob/4df7621bdacd97e6f66ce481902d2188d02b9930/src/audio.ts)).
+
+The demo goes this way step by step, with three invented games: from the letters of a title to a number, from the number to a recipe, and from the recipe to a coin that one can hear and see. It also shows that one coin alone isn't unique. The library's four recipes allow 49 different coins if one leaves out how loud they are, and two titles share one in about 1 of 45 cases (our own count, after [seGenerator.ts](https://github.com/abagames/algo-chip/blob/3d5e3de95c1c282f4c18b246f9bc2bdea1eebc85/packages/core/src/se/seGenerator.ts)). It's the whole set of sounds that belongs to one game.
+
+<div class="demo" data-demo="a-title-that-makes-its-own-sounds" data-step="4" data-steps="1-8" markdown>
+
+[Interactive demo: How a game’s title turns into its own sounds, steps 1 to 8](../../demos/a-title-that-makes-its-own-sounds.html#step=4&steps=1-8)
+
+</div>
 
 ## How does the difficulty grow?
 
