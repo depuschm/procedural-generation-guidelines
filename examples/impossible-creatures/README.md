@@ -53,6 +53,14 @@ The steps follow the player's path. No source tells in which order the program w
 
 **What isn't allowed** is little. There are never more than two parents. Armour stops at 90%. A creature that flies is at least of level 3. One of level 1 can't swim, fly or shoot ([Ghoul King, Customization, 2018](https://vigaroeentertainment.blogspot.com/2018/09/impossible-creatures-customization.html)). We found no source that says which parts look bad together, or whether the makers barred any.
 
+The demo goes through rows 3 to 8 with animals and numbers of our own. Speed is added up, sight comes from the head, and an ability comes with its part. Then a mouse gets a whale's tail. The last step has six animals, and 480 creatures can be made from them. Its best pair is almost never the two tallest animals: size counts for the whole creature, and a gap, such as no legs, can't be made up for by a good head.
+
+<div class="demo" data-demo="one-creature-from-two-animals" data-step="5" data-steps="1-8" markdown>
+
+[Interactive demo: How one creature is made from two animals, steps 1 to 8](../../demos/one-creature-from-two-animals.html#step=5&steps=1-8)
+
+</div>
+
 ## How do two bodies become one?
 
 A short statement by a person from Relic has come down to us. Yanko Oliveira quotes it from a forum that no longer answers. The animals "are made out of bezier patch meshes". What says which part hangs on which limb "is dropped after combining", so "they essentially become one limb post-combine" ([Oliveira, April 2016](https://yankooliveira.tumblr.com/post/142813974028/digital-archaeology-is-an-impossible-creature)). A Bézier patch is a curved piece of surface that a few points steer. As we read it, joining two such surfaces means making the points along the cut agree, and the triangles come later. The address of the thread shows what the question was: can finished creatures serve as base animals again? With the marks gone, that isn't simple (our reading). The rest of Oliveira's post looks at shapes captured from the running game and at tools of modders. We left it out.

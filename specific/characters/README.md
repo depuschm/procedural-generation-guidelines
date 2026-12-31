@@ -52,6 +52,16 @@ If every size of a body is drawn for itself, long legs meet a short neck. Rune S
 
 Looks can also say how a creature will behave, as in [No Man's Sky](../../examples/no-mans-sky/README.md) ([Game Informer, Creature Features](https://gameinformer.com/b/features/archive/2014/12/24/a-look-at-no-mans-skys-creature-features), [`CHAR-8`](#CHAR-8), [demo](../../demos/creature-blueprints.html#step=8)). And if a child inherits from its parents with some variation, players can see who is related ([`CHAR-15`](#CHAR-15), [demo](../../demos/creature-blueprints.html#step=10)).
 
+### A body from ready-made parts
+
+The other way is to build a body from finished parts. In [Impossible Creatures](../../examples/impossible-creatures/README.md) each part comes from one of two animals. Most numbers are added up, sight comes from the head alone, and size from the larger parent ([Ghoul King, 2018](https://vigaroeentertainment.blogspot.com/2018/09/impossible-creatures-customization.html), a player's analysis). So the parts can't be judged one by one: a tiny part of a giant can make the whole creature large. Try it with animals of our own:
+
+<div class="demo" data-demo="one-creature-from-two-animals" data-step="5" data-steps="2-8" markdown>
+
+[Interactive demo: How one creature is made from two animals, steps 2 to 8](../../demos/one-creature-from-two-animals.html#step=5&steps=2-8)
+
+</div>
+
 ### Traits and personalities
 
 Games model personality in three main ways. Some use numbers: [Dwarf Fortress](../../examples/dwarf-fortress/README.md) gives every creature 50 facets from 0 to 100, and describes in words only the values outside a neutral middle band ([Dwarf Fortress Wiki, Personality facet](https://dwarffortresswiki.org/index.php/Personality_facet)). Some use named traits: a [RimWorld](../../examples/rimworld/README.md) character has one to three, and The Sims 3 gives up to five out of eighty ([RimWorld Wiki, Traits](https://rimworldwiki.com/wiki/Traits), [Ryan](https://escholarship.org/content/qt1340j5h2/qt1340j5h2.pdf)). Some use weights: each civilian of Watch Dogs 2 mixes five traits, such as violent and heroic, which weight the rules that choose how they react ([Thompson, Watch Dogs 2, 2020](https://www.gamedeveloper.com/design/how-spreadsheets-power-civilian-ai-in-watch-dogs-2); [`CHAR-16`](#CHAR-16)).

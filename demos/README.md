@@ -7,7 +7,7 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 <!-- overview -->
 
 - **How the game does it** (168 demos): The rules are those of a real game or program, known from its code, its data or a careful analysis. The setting is often ours, and where a number is ours too, the demo says so.
-- **How the game does it, in outline** (153 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
+- **How the game does it, in outline** (154 demos): The makers describe what their game does, step by step or in a few sentences, but not the exact rules. We filled the gaps, and the demo says with what.
 - **A known method** (105 demos): The steps follow a paper, an article or a well-known technique, as its source describes it.
 - **Our own question** (152 demos): The demo takes one idea from a source and then asks something of its own. The rules and counts are ours, so it tells little about the game it names.
 
@@ -387,12 +387,13 @@ Every demo carries a label that says how much of it comes from the sources ([ADR
 
 ### Characters and NPCs
 
-11 demos. The guidelines: [Characters and NPCs](../specific/characters/README.md).
+12 demos. The guidelines: [Characters and NPCs](../specific/characters/README.md).
 
 | Score | Demo | What you learn | Label | Game page |
 | --- | --- | --- | --- | --- |
 | 10 | [Leaves learned from leaves](learned-from-leaves.html) | How a generator is computed from examples: take their average and the main ways in which they differ. | How the game does it | [FaceGen](../examples/facegen/README.md) |
 | 8 | [Stories cast from the heroes](wildermyth-casting.html) | How a game picks a written story: it looks for one whose roles the player's heroes can fill. | How the game does it | [Wildermyth](../examples/wildermyth/README.md) |
+| 8 | [How one creature is made from two animals](one-creature-from-two-animals.html) | Why the best parts of two animals rarely make the best creature: size and gaps belong to the pair. | How the game does it, in outline | [Impossible Creatures](../examples/impossible-creatures/README.md) |
 | 8 | [Long legs, short neck, no supper](long-legs-short-neck-no-supper.html) | Drawing related sizes from a shared parent value makes nearly all random animals work, without making them alike. | How the game does it, in outline | [The Big Forest](../examples/the-big-forest/README.md) |
 | 8 | [How related are two guinea pigs?](how-related-are-two-guinea-pigs.html) | How to keep track of who is related: one number for every two animals, averaged at each birth. | A known method | [Mewgenics](../examples/mewgenics/README.md) |
 | 7 | [What does everyone want from each other?](weighted-wishes.html) | How characters decide what they want from each other: hundreds of small rules add up, past events included. | How the game does it | [Prom Week](../examples/prom-week/README.md) |
