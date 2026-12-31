@@ -2,8 +2,8 @@
 """Labels and overview of the interactive demos, from demos/demos.csv.
 
 demos/demos.csv has one row for each demo: its short title, its kind, what comes from the sources, what is our own,
-what a reader learns, the topic it is listed under, and its points (RANKING.md, "Scoring demos"). The game pages in the overview are those that
-embed the demo. From that, `fix` writes
+what a reader learns, the topic it is listed under, its points (RANKING.md, "Scoring demos"), and the steps that turn
+to something else, if there are any. The game pages in the overview are those that embed the demo. From that, `fix` writes
   - the label box under the introduction of every demo,
   - the overview by topic in demos/README.md, between the two "overview" comments.
 A demo that no longer teaches enough isn't deleted: a row in demos/archive.csv (which game pages it was on, since
@@ -59,6 +59,31 @@ def day(iso):
     return f"{date.day} {date:%B %Y}"
 
 
+def spoken(steps):
+    """[1, 2, 3, 6] as "1 to 3 and 6"."""
+    runs = []
+    for step in steps:
+        if runs and step == runs[-1][-1] + 1:
+            runs[-1].append(step)
+        else:
+            runs.append([step])
+    parts = []
+    for run in runs:
+        parts += [f"{run[0]} to {run[-1]}"] if len(run) > 2 else map(str, run)
+    return " and ".join(filter(None, [", ".join(parts[:-1]), parts[-1]]))
+
+
+def extras(row):
+    """The sentence on the steps that turn to something else, and the dashed border of their buttons."""
+    steps = [int(step) for step in row["extra"].split()]
+    if not steps:
+        return ""
+    turn = "Steps {} turn" if len(steps) > 1 else "Step {} turns"
+    buttons = ", ".join(f"body:not(.embed) #steps > button:nth-child({step})" for step in steps)
+    return (f'<span data-extra-steps="{row["extra"]}" style="display: block; margin-top: 6px"><b>{turn.format(spoken(steps))} to something else:</b> '
+            f'{html.escape(row["about"])}. The other steps make sense without {"them" if len(steps) > 1 else "it"}.</span><style>{buttons} {{ border-style: dashed; }}</style>')
+
+
 def box(row, archived=None, data=None):
     label, colour, _ = KINDS[row["kind"]]
     text = html.escape
@@ -72,7 +97,7 @@ def box(row, archived=None, data=None):
     return (f'\n  <div class="demo-label" data-full-only data-demo-label="{row["kind"]}" style="border: 1px solid var(--border); border-left: 4px solid {colour};'
             f' background: var(--card); border-radius: 0 8px 8px 0; padding: 8px 14px; margin: 0 0 16px; max-width: 80ch; font-size: .92rem">{note}'
             f'<strong style="display: inline-block; {chip}; border: 1.5px {line} {colour}; border-radius: 999px; padding: 1px 10px; margin-right: 8px">{label}</strong>'
-            f'<b>From the sources:</b> {text(row["told"])}. <b>Our own:</b> {text(row["ours"])}.</div>')
+            f'<b>From the sources:</b> {text(row["told"])}. <b>Our own:</b> {text(row["ours"])}.{extras(row)}</div>')
 
 
 def labelled(page, row, archived=None, data=None):
@@ -161,12 +186,16 @@ def problems(data, archive):
         if name not in archive:
             found += [f"{name}: {field} must be a number from 0 to {most}" for field, most in POINTS.items()
                       if row[field] not in map(str, range(most + 1))]
+        if bool(row["extra"].strip()) != bool(row["about"].strip()):
+            found.append(f"{name}: extra and about belong together")
+        if row["extra"].split() != [str(step) for step in sorted({int(step) for step in re.findall(r"\d+", row["extra"])})]:
+            found.append(f"{name}: extra must be step numbers in order, such as 8 9 10")
         if row["kind"] not in KINDS:
             found.append(f"{name}: unknown kind {row['kind']!r}")
         if row["topic"] not in known:
             found.append(f"{name}: unknown topic {row['topic']!r}")
         found += [f"{name}: {field} is too long ({len(row[field].split())} words, at most {most})"
-                  for field, most in (("told", 28), ("ours", 20), ("learn", 20)) if len(row[field].split()) > most]
+                  for field, most in (("told", 28), ("ours", 20), ("learn", 20), ("about", 20)) if len(row[field].split()) > most]
     for name, row in archive.items():
         found += [f"{name}: {field} is empty in {ARCHIVE}" for field in ("since", "why") if not row[field].strip()]
         found += [f"{name}: {ARCHIVE} names the unknown demo {other}" for other in [name, *row["instead"].split()] if other not in data]

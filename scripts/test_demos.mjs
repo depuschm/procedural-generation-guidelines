@@ -184,6 +184,13 @@ async function check(browser, demo) {
 
     // The label (scripts/demos.py) says what the demo is. A script of the demo's own must not hide it.
     if (!await page.locator(".demo-label").isVisible()) fail(demo, "the full page doesn't show its label");
+    // Steps that turn to something else have dashed buttons, and only they.
+    const dashed = await page.evaluate(() => {
+      const extra = document.querySelector("[data-extra-steps]");
+      const found = [...document.querySelectorAll("#steps > button")].flatMap((button, i) => getComputedStyle(button).borderTopStyle === "dashed" ? [i + 1] : []);
+      return { wanted: extra ? extra.dataset.extraSteps : "", found: found.join(" ") };
+    });
+    if (dashed.wanted !== dashed.found) fail(demo, `the extra steps should be ${dashed.wanted || "none"}, but the dashed buttons are ${dashed.found || "none"}`);
 
     // Phone width: no sideways scrolling.
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

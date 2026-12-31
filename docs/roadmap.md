@@ -6,9 +6,10 @@ Plans that the maintainer has decided on but not scheduled. Read this before add
 
 There are enough demos to lose the overview, so for now the ones we have get better before new ones are added ([demo-review.md](demo-review.md) has the list):
 
-1. Rebuild the weak ones on the real rules, where a game's page tells them. The old version goes into the [archive](../demos/README.md#archive).
+1. ~~Rebuild the weak ones on the real rules.~~ Done on 31 December 2026.
 2. Look through the game pages whose demos are all questions of our own, and show how the game does it wherever that is known.
-3. Shorten the demos that ask two or three questions at once.
+3. Repair the texts on the list. Demos that ask two or three questions at once say so since 31 December 2026, and mark the extra steps.
+4. Shorten the guideline pages that embed more than nine demos ([CONTRIBUTING.md](../CONTRIBUTING.md)).
 
 New demos follow their sources, one idea per step ([demos/README.md](../demos/README.md)), and say what they are ([ADR-0008](decisions/0008-every-demo-says-what-it-is.md)). The "Demo ideas" in the [showcase](../general/showcase.md#demo-ideas) list candidates.
 

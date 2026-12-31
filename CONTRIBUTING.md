@@ -148,6 +148,7 @@ To embed a demo in a page, put this where the reader needs it, usually right aft
 
 - `data-demo` is the file name in `demos/` without `.html`.
 - `data-step` is the step it opens at, and `data-steps` limits the step buttons to a range. Both are optional. One demo can be embedded at different steps on different pages.
+- A page in `general/` or `specific/` embeds at most nine demos, in "How it works", and the ones with the best scores that explain its basics. Any other demo gets a plain link behind the sentence or the rule that it shows. It stays embedded on its game page, and [the overview](demos/README.md) lists it by topic. When a better demo comes, it takes the place of a weaker one.
 - `data-seed` sets the seed, and `data-hash` adds any other settings, in the demo's own address format.
 - The link inside is what readers see without JavaScript, and what GitHub shows. Keep it pointing at the same demo and steps, and keep the blank lines around it: without them, GitHub shows the raw Markdown.
 

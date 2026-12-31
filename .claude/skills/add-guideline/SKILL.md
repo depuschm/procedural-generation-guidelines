@@ -52,7 +52,7 @@ Score every new source and rule from 1 to 10 using the criteria tables in [RANKI
 
 ## 6. Demos
 
-If a demo in `demos/` illustrates the text, embed it right after the paragraph it illustrates, at the right steps (CONTRIBUTING.md, section 5). Check the step numbers against the demo's own step list. If a demo would help but none exists, say so in your summary: demos are built separately, following the contract in `demos/README.md`.
+If a demo in `demos/` illustrates the text, embed it right after the paragraph it illustrates, at the right steps (CONTRIBUTING.md, section 5). Check the step numbers against the demo's own step list. A page in `general/` or `specific/` embeds at most nine demos: link the others, or replace a weaker one. If a demo would help but none exists, say so in your summary: demos are built separately, following the contract in `demos/README.md`.
 
 ## 7. Update the indexes (new files, content types or examples)
 

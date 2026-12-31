@@ -826,6 +826,7 @@ Every demo has a row in [`demos.csv`](demos.csv), and `python3 scripts/demos.py 
 | `learn` | What a reader learns, in one plain sentence of at most 20 words that makes sense without the title |
 | `topic` | The guideline page under which a reader would look for it, such as `specific/dungeons` |
 | `focus`, `insight`, `ease` | Points for staying with one question (0 to 2), for what a reader takes away (0 to 3) and for how easy it is to use and read (0 to 2). [RANKING.md](../RANKING.md#scoring-demos) says when to give which. With 1 to 3 points for the label they add up to the score |
+| `extra`, `about` | Optional: the steps that turn to something else, such as `8 9 10`, and in at most 20 words what they are about. The label box says so, and their buttons get a dashed border. A new demo needs no such steps: give a second question a demo of its own |
 
 The box has the class `demo-label` and the attribute `data-demo-label`. Don't use either name for anything else in a demo.
 
